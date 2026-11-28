@@ -92,6 +92,7 @@ Items that touch the running game come first; the play-session findings (pf) lea
 
 The table and its prompts are live; the items below polish them.
 
+- [ ] (uw1f) At 1920x1080 a Two-Headed Giant pod draws its "Team" chip over the "SHARED" life label, and a four-seat table draws the right-hand seat's cards small and cramped beside the other boards
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws each card in its precon art instead of the card's default picture
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step." (Stasis Field and Stasis Cell are Verified)
 - [ ] (dk1b2b) The other Sieges' unread clauses: the enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn (X lands) and Regatha (two targets), and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
