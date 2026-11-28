@@ -23,7 +23,8 @@ pub use fight::{BossSeat, FightPlan, HeroSeat};
 pub use map::{FloorMap, Node, RoomKind};
 pub use relics::{DeckMakeup, Want};
 pub use run::{
-    Forfeit, GambleRoll, Hero, HeroDeck, Offer, Pick, Resolved, Run, RunEvent, ShopItem, Status,
+    Ballot, Forfeit, GambleRoll, Hero, HeroDeck, Offer, Pick, Resolved, Run, RunEvent, ShopItem,
+    Status, Subject,
 };
 pub use scale::Scale;
 pub use upgrade::{Bane, Boon, CommanderFacts, Gift, Upgrade};

@@ -1,6 +1,6 @@
 /** The runs `/dev/delve` shows: one per state of a run, with a fuller party and ladder than the tests use. */
 import { CONTENT, delveView, hero } from '../fakeDelves'
-import type { DelveContent, DelveFightView, DelveView, Offer, Resolved } from '@/protocol/generated'
+import type { Ballot, DelveContent, DelveFightView, DelveView, Offer, Resolved } from '@/protocol/generated'
 
 /** The states `/dev/delve?state=` can show. */
 export const DEV_STATES = [
@@ -20,6 +20,8 @@ export const DEV_STATES = [
   'victory',
   'defeat',
   'descent',
+  'ballot',
+  'party-event',
 ] as const
 
 /** One state of `/dev/delve`. */
@@ -225,6 +227,26 @@ const OFFERS: Partial<Record<DevState, Offer>> = {
   descent: { Relics: { relics: ['idol', 'tithe', 'mend'] } },
 }
 
+/** The party votes of the vote states: Bo asks for a risky relic, and the party votes on the toll. */
+const DEV_BALLOTS: Partial<Record<DevState, Ballot>> = {
+  ballot: {
+    number: 1,
+    subject: { Relic: { hero: 1, relic: 'pact' } },
+    choices: ['Take it', 'Refuse it'],
+    shut: [null, null],
+    safe: 1,
+    votes: { 1: 0, 2: 1 },
+  },
+  'party-event': {
+    number: 2,
+    subject: { Event: { event: 'toll' } },
+    choices: ['Pay the toll', 'Push past', 'Reach into the sack', 'Turn back'],
+    shut: [null, 'Cyra needs more than 8 life', null, null],
+    safe: 2,
+    votes: { 1: 0, 2: null },
+  },
+}
+
 /** The run of one state. */
 export function devView(state: DevState): DelveView {
   const log = ['Ana joined the party.', 'Bo joined the party.', 'Cyra (bot) joined the party.']
@@ -240,9 +262,15 @@ export function devView(state: DevState): DelveView {
   }
   const offer = OFFERS[state]
   // The event hero is short of gold, so the toll shows why it is shut.
-  const heroes = party.map((h, i) =>
+  let heroes = party.map((h, i) =>
     i === 0 && offer ? { ...h, offers: [offer], ...(state === 'event' ? { gold: 18 } : {}) } : h,
   )
+  const ballot = DEV_BALLOTS[state]
+  if (state === 'ballot') {
+    heroes = heroes.map((h, i) => (i === 1 ? { ...h, offers: [{ Relics: { relics: ['pact', 'idol'] } }] } : h))
+  } else if (state === 'party-event') {
+    heroes = heroes.map((h) => ({ ...h, offers: [{ Event: { event: 'toll' } }] }))
+  }
   const fighting = state === 'fight' || state === 'rework'
   const status =
     state === 'map'
@@ -271,9 +299,11 @@ export function devView(state: DevState): DelveView {
         ['grimgut', 170],
       ],
       ...(fight === undefined ? {} : { fight }),
+      ...(ballot === undefined ? {} : { ballot_seconds: 84 }),
     },
     {
       map,
+      ...(ballot === undefined ? {} : { ballot, content: 21 }),
       heat: 1,
       hearts: state === 'defeat' ? 0 : 2,
       heroes,

@@ -901,6 +901,7 @@
   },
   {
    "id": "fairy_ring",
+   "party": true,
    "since": 18,
    "title": "The Fairy Ring",
    "text": "A perfect circle of pale mushrooms glows in the dusk. Whatever steps inside is weighed, and paid for.",

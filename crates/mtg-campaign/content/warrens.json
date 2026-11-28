@@ -567,6 +567,7 @@
   },
   {
    "id": "collapsed_tunnel_trade",
+   "party": true,
    "title": "Collapsed Tunnel",
    "text": "The way ahead is half buried. Digging through will take effort.",
    "options": [
