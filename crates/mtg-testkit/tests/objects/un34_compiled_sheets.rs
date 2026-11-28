@@ -1,7 +1,7 @@
 //! Goal: the Unfinity sticker sheets as the compiler reads them from their Oracle text play at tables of two to four
 //! seats: a free name sticker, a keyword sticker, a run of keywords on one sticker and a power/toughness sticker each
-//! change the permanent they are put on for their printed tickets, and every sheet that reads whole is `Verified` by
-//! what the engine runs.
+//! change the permanent they are put on for their printed tickets, a trigger sticker mills twice the combat damage, one
+//! counts the generic mana of the spell cast, and every sheet reads whole and is `Verified` by what the engine runs.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::path::Path;
@@ -16,6 +16,7 @@ use mtg_cards::compile::compile;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::support::{PrintedCard, PrintedFace, Support, support};
 use mtg_cards::value::CounterKind;
+use mtg_core::color::Color;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{ChoiceOption, OptionChoice};
 use mtg_engine::decision::{Answer, DecisionKind};
@@ -193,5 +194,110 @@ fn every_whole_sheet_is_verified_by_what_the_engine_runs() {
             record.clauses
         );
     }
-    assert_eq!(whole, 32);
+    assert_eq!(whole, 48);
+}
+
+/// Seat 0 casts the stickerer and puts the sticker of `sheet` whose words contain `words` on its Bear.
+fn put_sticker(driver: &mut Driver, sheet: &str, words: &str) -> Result<(), ScriptError> {
+    driver.cast("Stickerer")?;
+    while !driver.state().stack().is_empty() {
+        let decision = driver.decision()?.clone();
+        if let DecisionKind::ChooseOption(options) = &decision.kind {
+            let at = options
+                .options
+                .iter()
+                .position(|option| {
+                    matches!(option, ChoiceOption::Label(text)
+                        if text.starts_with(&format!("{sheet}: ")) && text.contains(words))
+                })
+                .unwrap_or_else(|| panic!("{sheet}: {words} among {:?}", options.options));
+            driver.answer(Answer::ChooseOption(OptionChoice(at)))?;
+        } else {
+            driver.answer_passively()?;
+        }
+    }
+    Ok(())
+}
+
+#[rstest]
+fn a_sticker_of_a_newly_read_line_plays(#[values(2, 4)] seats: usize) -> Result<(), ScriptError> {
+    // "Whenever this creature deals combat damage to a player, that player mills twice that many cards." for 4 tickets.
+    let sheet_name = "Unassuming Gelatinous Serpent";
+    let library = || (0..10).map(|_| mtg_testkit::cards::bear());
+    let mut scenario = Scenario::new(seats)
+        .at(1, 0, Step::Main1)
+        .stickers(0, [sheet(sheet_name)])
+        .counters(0, ticket(), HELD)
+        .hand(0, [un34_stickerer("Stickerer")])
+        .battlefield(0, [ready(mtg_testkit::cards::bear())]);
+    for seat in 1..seats {
+        scenario = scenario.library(seat, library());
+    }
+    let setup = scenario.clone().setup().unwrap();
+    let mut driver = Driver::from_scenario(scenario)?;
+    put_sticker(&mut driver, sheet_name, "twice that many")?;
+    assert_eq!(
+        driver
+            .state()
+            .player(pid(0))
+            .unwrap()
+            .counters_of(&ticket()),
+        HELD - 4
+    );
+    driver.pass_until(Step::DeclareAttackers)?;
+    driver.attack(&[("Grizzly Bears", 1)])?;
+    driver.idle_until(1, Step::EndCombat)?;
+    let graveyard = |seat: usize| driver.state().zone(Zone::Graveyard(pid(seat))).len();
+    // The Bear deals 2 to seat 1, who mills 4; no other seat mills.
+    assert_eq!(graveyard(1), 4);
+    for seat in 2..seats {
+        assert_eq!(graveyard(seat), 0);
+    }
+    let replayed = replay(&setup, driver.engine().events()).unwrap();
+    assert_eq!(replayed.state_hash(), driver.engine().state_hash());
+    Ok(())
+}
+
+#[rstest]
+#[case::three_generic(3, &[Color::Green], 3)]
+#[case::only_colored(0, &[Color::Green, Color::Green], 0)]
+#[case::one_generic(1, &[Color::Green, Color::Green], 1)]
+fn a_sticker_counts_the_generic_mana_of_the_cast_spell(
+    #[values(2, 3)] seats: usize,
+    #[case] generic: u32,
+    #[case] colored: &[Color],
+    #[case] bonus: i32,
+) -> Result<(), ScriptError> {
+    // "Whenever you cast a spell, this creature gets +X/+X until end of turn, where X is the amount of generic mana in
+    // that spell's mana cost." for 2 tickets.
+    let sheet_name = "Misunderstood Trapeze Elf";
+    let mut scenario = Scenario::new(seats)
+        .at(1, 0, Step::Main1)
+        .stickers(0, [sheet(sheet_name)])
+        .counters(0, ticket(), HELD)
+        .hand(
+            0,
+            [
+                un34_stickerer("Stickerer"),
+                mtg_testkit::cards::instant("Trick", generic, colored),
+            ],
+        )
+        .battlefield(0, [ready(mtg_testkit::cards::bear())])
+        .battlefield(0, (0..4).map(|_| ready(mtg_testkit::cards::forest())));
+    for seat in 1..seats {
+        scenario = scenario.battlefield(seat, [ready(mtg_testkit::cards::bear())]);
+    }
+    let mut driver = Driver::from_scenario(scenario)?;
+    let bear = bear_of(&driver, 0);
+    put_sticker(&mut driver, sheet_name, "generic mana")?;
+    driver.cast("Trick")?;
+    while !driver.state().stack().is_empty() {
+        driver.answer_passively()?;
+    }
+    let chars = mtg_engine::characteristics::characteristics(driver.state(), bear).unwrap();
+    assert_eq!(
+        (chars.power, chars.toughness),
+        (Some(2 + bonus), Some(2 + bonus))
+    );
+    Ok(())
 }

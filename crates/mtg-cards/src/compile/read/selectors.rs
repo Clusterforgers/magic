@@ -467,6 +467,12 @@ fn protection_from(r: &mut Reader<'_>) -> Option<Keyword> {
     if r.static_grant && r.words("the chosen player") {
         return Some(Keyword::Protection(chosen_player()));
     }
+    if let Some(phrase) = keywords::quality_phrases()
+        .into_iter()
+        .find(|phrase| r.words(phrase))
+    {
+        return keywords::phrase_quality(phrase).map(Keyword::Protection);
+    }
     if let Some(quality) = r.peek_word().and_then(keywords::quality) {
         r.skip();
         return Some(Keyword::Protection(quality));

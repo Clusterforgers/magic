@@ -45,6 +45,7 @@ fn stat_word(stat: StatKind) -> &'static str {
         StatKind::TreasureManaSpent => "mana from Treasures spent",
         StatKind::ArtifactManaSpent => "mana from artifact sources spent",
         StatKind::ColoredManaSymbols => "colored mana symbols",
+        StatKind::R107GenericMana => "generic mana",
         StatKind::Kicks => "times kicked",
         StatKind::CounterKinds => "kinds of counters",
         StatKind::R374Types => "types",

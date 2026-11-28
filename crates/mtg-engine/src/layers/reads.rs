@@ -559,6 +559,7 @@ fn reads_of_stat(stat: StatKind) -> Traits {
         | StatKind::TreasureManaSpent
         | StatKind::ArtifactManaSpent
         | StatKind::ColoredManaSymbols
+        | StatKind::R107GenericMana
         | StatKind::Kicks
         | StatKind::Name
         | StatKind::CounterKinds

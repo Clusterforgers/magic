@@ -260,6 +260,7 @@ const RUNS: &[&str] = &[
     "Stat.R6104LifePaid",
     "Stat.R6500StationValue",
     "Stat.R112ModesChosen",
+    "Stat.R107GenericMana",
     "Pred.R112Modal",
     "Pred.R119CanBeBeamedUp",
     "Amount.R374AtMost",

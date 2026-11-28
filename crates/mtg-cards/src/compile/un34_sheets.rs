@@ -159,6 +159,10 @@ fn current_wording(rest: &str) -> String {
             "Whenever this creature leaves the battlefield",
             "When this creature leaves the battlefield",
         ),
+        (
+            "As long as seven or more cards are in your graveyard",
+            "As long as there are seven or more cards in your graveyard",
+        ),
     ] {
         text = text.replace(old, new);
     }
@@ -216,6 +220,14 @@ mod tests {
     #[case(
         "{TK}{TK} \u{2014} {T}: Add {2}.",
         "{TK}{TK} \u{2014} {T}: Add {C}{C}."
+    )]
+    #[case(
+        "{TK}{TK}{TK} \u{2014} Threshold \u{2014} As long as seven or more cards are in your graveyard, this creature has trample.",
+        "{TK}{TK}{TK} \u{2014} Threshold \u{2014} As long as there are seven or more cards in your graveyard, this creature has trample."
+    )]
+    #[case(
+        "{TK} \u{2014} As long as six or more cards are in your graveyard, this creature has trample.",
+        "{TK} \u{2014} As long as six or more cards are in your graveyard, this creature has trample."
     )]
     #[case("{TK}{TK} \u{2014} Flying", "{TK}{TK} \u{2014} Flying")]
     fn a_sheet_line_reads_in_todays_wording(#[case] line: &str, #[case] current: &str) {

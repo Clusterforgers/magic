@@ -493,6 +493,7 @@ fn stat_text(stat: StatKind) -> &'static str {
         StatKind::TreasureManaSpent => "mana from Treasures spent",
         StatKind::ArtifactManaSpent => "mana from artifact sources spent",
         StatKind::ColoredManaSymbols => "number of colored mana symbols in its mana cost",
+        StatKind::R107GenericMana => "amount of generic mana in its mana cost",
         StatKind::Kicks => "number of times kicked",
         StatKind::CounterKinds => "kinds of counters",
         StatKind::R374Types => "number of types",

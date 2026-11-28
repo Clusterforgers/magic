@@ -23,26 +23,6 @@ fn sheets() -> Vec<PrintedCard> {
         .collect()
 }
 
-/// The sheets with a line no reader knows yet (`docs/cards-backlog.md`): they compile `Partial`.
-const PARTIAL: [&str; 16] = [
-    "Elemental Time Flamingo",
-    "Eternal Acrobat Toast",
-    "Misunderstood Trapeze Elf",
-    "Mystic Doom Sandwich",
-    "Notorious Sliver War",
-    "Squid Fire Knight",
-    "Trained Blessed Mind",
-    "Unassuming Gelatinous Serpent",
-    "Unhinged Beast Hunt",
-    "Unique Charmed Pants",
-    "Unstable Robot Dragon",
-    "Vampire Champion Fury",
-    "Weird Angel Flame",
-    "Werewolf Lightning Mage",
-    "Wild Ogre Bupkis",
-    "Wrinkly Monkey Shenanigans",
-];
-
 /// What keeps a sheet's rules from passing the checks or reading back, or none; `whole` says whether every line read.
 fn blocker(sheet: &PrintedCard, tokens: &Library) -> (bool, Option<String>) {
     let whole = compile(sheet).clauses.iter().all(|clause| clause.read);
@@ -67,7 +47,7 @@ fn blocker(sheet: &PrintedCard, tokens: &Library) -> (bool, Option<String>) {
 }
 
 #[test]
-fn every_sheet_passes_the_checks_and_reads_back_and_all_but_the_partial_ones_whole() {
+fn every_sheet_passes_the_checks_reads_back_and_reads_whole() {
     let tokens = Library::from_sources(&common::token_sources()).unwrap();
     let sheets = sheets();
     assert_eq!(sheets.len(), 48);
@@ -82,7 +62,7 @@ fn every_sheet_passes_the_checks_and_reads_back_and_all_but_the_partial_ones_who
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));
     partial.sort_unstable();
-    assert_eq!(partial, PARTIAL);
+    assert_eq!(partial, Vec::<&str>::new());
 }
 
 #[test]
