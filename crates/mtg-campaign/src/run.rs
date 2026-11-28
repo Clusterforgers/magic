@@ -1880,40 +1880,15 @@ impl Run {
             Status::Room => {
                 let bots: Vec<(u8, &Hero)> = bots.collect();
                 // An open party vote first: each bot votes at once, by its own worth.
-                if let Some(ballot) = &self.ballot {
-                    for (hero, h) in &bots {
-                        if !ballot.votes.contains_key(hero) {
-                            let choice = Some(self.bot_ballot(content, h, ballot));
-                            out.push(RunEvent::Balloted {
-                                hero: *hero,
-                                choice,
-                            });
-                        }
-                    }
-                    if !out.is_empty() {
-                        return out;
-                    }
+                let votes = self.bot_votes(content, &bots);
+                if !votes.is_empty() {
+                    return votes;
                 }
                 // At most one risky relic asks the party at a time.
                 let mut asking = self.ballot.is_some();
                 for (hero, h) in bots {
-                    if self.content >= PARTY_VOTES_FROM {
-                        let waits = match (h.offers.first(), &self.ballot) {
-                            (Some(Offer::Relics { relics }), _) => {
-                                let risky = relics
-                                    .first()
-                                    .and_then(|id| content.cards.get(id))
-                                    .is_some_and(|c| c.role == "Risky");
-                                let wait = risky && asking;
-                                asking |= risky;
-                                wait
-                            }
-                            (Some(Offer::Event { .. }), Some(_)) => true,
-                            _ => false,
-                        };
-                        if waits {
-                            continue;
-                        }
+                    if self.bot_waits(content, h, &mut asking) {
+                        continue;
                     }
                     let pick = match h.offers.first() {
                         Some(Offer::Cards { cards }) if !cards.is_empty() => Pick::Take(0),

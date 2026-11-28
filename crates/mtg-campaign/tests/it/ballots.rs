@@ -176,6 +176,7 @@ fn at_relics(content: &Content, version: u32, players: usize) -> Run {
     run
 }
 
+#[allow(clippy::needless_pass_by_value)]
 fn send(run: &mut Run, event: RunEvent) -> Result<(), String> {
     let content = content().unwrap();
     run.accepts(content, &event)
@@ -241,7 +242,7 @@ fn the_party_decides_a_risky_relic_at_one_to_six_heroes(
             "{log}"
         );
     } else {
-        assert!(run.heroes[0].relics.is_empty());
+        assert_eq!(run.heroes[0].relics, Vec::<String>::new());
         assert_eq!(
             run.heroes[0].offers.first(),
             Some(&Offer::Relics {
@@ -312,7 +313,11 @@ fn the_asker_waits_and_a_second_risky_relic_waits_for_the_vote() {
     send(&mut run, RunEvent::Balloted { hero: 1, choice: R }).unwrap();
     assert!(run.ballot.is_some());
     send(&mut run, RunEvent::Balloted { hero: 2, choice: R }).unwrap();
-    assert!(run.heroes[0].relics.is_empty(), "two against one");
+    assert_eq!(
+        run.heroes[0].relics,
+        Vec::<String>::new(),
+        "two against one"
+    );
     send(&mut run, ask(1)).unwrap();
     assert!(
         run.ballot.is_some(),

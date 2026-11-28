@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 use mtg_core::house::Timers;
 use serde::{Deserialize, Serialize};
 
-use super::{Hero, Offer, PARTY_VOTES_FROM, Pick, Run, list_of, refused, relic_name, worth};
+use super::{
+    Hero, Offer, PARTY_VOTES_FROM, Pick, Run, RunEvent, list_of, refused, relic_name, worth,
+};
 use crate::CampaignError;
 use crate::content::{Content, EventSpec, Needs};
 use crate::relics::usable;
@@ -381,6 +383,38 @@ impl Run {
             }
         }
         self.after_picks(content)
+    }
+
+    /// The votes of the bot allies who have not voted in the open party vote; none with no vote open.
+    pub(super) fn bot_votes(&self, content: &Content, bots: &[(u8, &Hero)]) -> Vec<RunEvent> {
+        let Some(ballot) = &self.ballot else {
+            return Vec::new();
+        };
+        bots.iter()
+            .filter(|(hero, _)| !ballot.votes.contains_key(hero))
+            .map(|(hero, h)| RunEvent::Balloted {
+                hero: *hero,
+                choice: Some(self.bot_ballot(content, h, ballot)),
+            })
+            .collect()
+    }
+
+    /// Whether a bot ally holds its answer for a party vote: a risky relic while another asks the party (`asking`,
+    /// which a risky first relic sets), or a party event while a vote is open.
+    pub(super) fn bot_waits(&self, content: &Content, h: &Hero, asking: &mut bool) -> bool {
+        if self.content < PARTY_VOTES_FROM {
+            return false;
+        }
+        match (h.offers.first(), &self.ballot) {
+            (Some(Offer::Relics { relics }), _) => {
+                let first_risky = relics.first().is_some_and(|id| risky(content, id));
+                let wait = first_risky && *asking;
+                *asking |= first_risky;
+                wait
+            }
+            (Some(Offer::Event { .. }), Some(_)) => true,
+            _ => false,
+        }
     }
 
     /// A bot ally's vote: a risky relic only when its own deck can use it too, since an effect that helps only the
