@@ -3,7 +3,7 @@
 
 use crate::run::{
     BOSS_SCALE_FROM, PARTY_SCALE_FROM, REINFORCEMENTS_FADE_FROM, THEME_REINFORCEMENTS_FROM,
-    THEME_SUPPLIES_FROM,
+    THEME_SUPPLIES_FROM, WARBANDS_GROWN_FROM,
 };
 
 /// The most heroes in a party.
@@ -28,6 +28,9 @@ pub const PARTY_BASE: usize = 3;
 /// The [`WARBAND`]s a boss brings by the heroes after [`PARTY_BASE`] (none to three), from [`PARTY_SCALE_FROM`]: a
 /// sixth hero brings two.
 pub const WARBANDS: [usize; MOST - PARTY_BASE + 1] = [0, 1, 2, 4];
+/// The [`WARBAND`]s a boss brings by the heroes after [`PARTY_BASE`] from [`WARBANDS_GROWN_FROM`]: one more than
+/// [`WARBANDS`] for the fourth and fifth hero, two more for the sixth.
+pub const WARBANDS_GROWN: [usize; MOST - PARTY_BASE + 1] = [0, 2, 3, 6];
 /// The relic count from which a boss brings no reinforcement, from [`REINFORCEMENTS_FADE_FROM`].
 pub const FADE_RELICS: usize = 6;
 /// The bosses of a run whose depth counts one point each; beyond them every second boss adds a point.
@@ -65,6 +68,17 @@ impl Scale {
         }
     }
 
+    /// The [`WARBAND`]s a boss brings against `heroes` heroes in a run of content `generation`: [`WARBANDS`] from
+    /// [`PARTY_SCALE_FROM`], [`WARBANDS_GROWN`] from [`WARBANDS_GROWN_FROM`], none before.
+    pub fn warbands(heroes: usize, generation: u32) -> usize {
+        let beyond = Self::beyond(heroes, generation);
+        if generation >= WARBANDS_GROWN_FROM {
+            WARBANDS_GROWN[beyond]
+        } else {
+            WARBANDS[beyond]
+        }
+    }
+
     /// The reinforcements a boss brings against `heroes` heroes in a run of content `generation`: one
     /// [`REINFORCEMENT`] for each hero after the first, none before [`BOSS_SCALE_FROM`], and from
     /// [`PARTY_SCALE_FROM`] none for the heroes after [`PARTY_BASE`].
@@ -82,8 +96,8 @@ impl Scale {
     /// none from [`REINFORCEMENTS_FADE_FROM`] with [`FADE_RELICS`] relics or more, and from
     /// [`THEME_SUPPLIES_FROM`] the theme's [`SUPPLIES`] against two or more heroes; from
     /// [`THEME_REINFORCEMENTS_FROM`] at most `most` (`Theme::boss_reinforcements_most`) reinforcements, each further one
-    /// coming as [`SUPPLIES`]; from [`PARTY_SCALE_FROM`] the [`WARBANDS`] of the heroes after [`PARTY_BASE`] in place
-    /// of their reinforcements, faded or not.
+    /// coming as [`SUPPLIES`]; from [`PARTY_SCALE_FROM`] the [`Scale::warbands`] of the heroes after [`PARTY_BASE`] in
+    /// place of their reinforcements, faded or not.
     pub fn theme_reinforcements(
         heroes: usize,
         generation: u32,
@@ -104,7 +118,7 @@ impl Scale {
         }
         all.extend(std::iter::repeat_n(
             WARBAND.to_owned(),
-            WARBANDS[Self::beyond(heroes, generation)],
+            Self::warbands(heroes, generation),
         ));
         all
     }

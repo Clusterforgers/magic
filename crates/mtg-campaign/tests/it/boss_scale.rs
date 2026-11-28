@@ -5,16 +5,17 @@
 //! reinforcement (the theme's supplies stay); from `THEME_RELICS_FROM` a theme may cap its bosses' relics, the
 //! Warrens at three; from `THEME_REINFORCEMENTS_FROM` a theme may cap its bosses' reinforcements, each further one
 //! coming as supplies, the Warrens at one; from `PARTY_SCALE_FROM` each hero after the third brings a Warband in place
-//! of a reinforcement, so one to three heroes meet the boss of the generation before.
+//! of a reinforcement, so one to three heroes meet the boss of the generation before; from `WARBANDS_GROWN_FROM` the
+//! fourth to sixth hero bring more Warbands, and a run keeps the Warbands of its generation.
 
 use mtg_campaign::boss_relics::{self, MOST_BOSS_RELICS, RELIC_OFFSET};
 use mtg_campaign::content::FOUNDRY_FROM;
 use mtg_campaign::run::{
     BOSS_SCALE_FROM, CONTENT, CROWN_CASCADE_FROM, PARTY_SCALE_FROM, REINFORCEMENTS_FADE_FROM,
-    THEME_REINFORCEMENTS_FROM, THEME_RELICS_FROM, THEME_SUPPLIES_FROM,
+    THEME_REINFORCEMENTS_FROM, THEME_RELICS_FROM, THEME_SUPPLIES_FROM, WARBANDS_GROWN_FROM,
 };
 use mtg_campaign::scale::{
-    FADE_RELICS, MOST, PARTY_BASE, REINFORCEMENT, SUPPLIES, WARBAND, WARBANDS,
+    FADE_RELICS, MOST, PARTY_BASE, REINFORCEMENT, SUPPLIES, WARBAND, WARBANDS, WARBANDS_GROWN,
 };
 use mtg_campaign::{CardKind, HeroDeck, Run, RunEvent, Scale, content};
 use proptest::prelude::*;
@@ -429,7 +430,7 @@ proptest! {
             // The reinforcements of three heroes, faded and capped alike, and the Warbands of the further heroes.
             let three = Scale::theme_reinforcements(heroes.min(PARTY_BASE), generation, (supplies, most), relics);
             let beyond = heroes.min(MOST).saturating_sub(PARTY_BASE);
-            prop_assert_eq!(warbands, WARBANDS[beyond]);
+            prop_assert_eq!(warbands, Scale::warbands(heroes, generation));
             prop_assert_eq!(&now[..now.len() - warbands], &three[..]);
         } else {
             prop_assert_eq!(warbands, 0);
@@ -455,13 +456,13 @@ fn a_party_of_four_to_six_meets_warbands_in_place_of_reinforcements(
             .filter(|card| *card == id)
             .count()
     };
-    assert_eq!(count(&now, WARBAND), WARBANDS[beyond]);
+    assert_eq!(count(&now, WARBAND), WARBANDS_GROWN[beyond]);
     assert_eq!(count(&now, REINFORCEMENT), count(&three, REINFORCEMENT));
     assert_eq!(count(&now, SUPPLIES), count(&three, SUPPLIES));
     // Each Warband is an emblem from the start, named on the sheet with the other reinforcements.
     assert_eq!(
         now.emblems().iter().filter(|id| *id == WARBAND).count(),
-        WARBANDS[beyond]
+        WARBANDS_GROWN[beyond]
     );
     assert_eq!(
         now.sheet(content).unwrap().relics.len(),
@@ -475,4 +476,29 @@ fn a_party_of_four_to_six_meets_warbands_in_place_of_reinforcements(
     }
     now.reinforcements.clone_from(&old.reinforcements);
     assert_eq!(now, old);
+}
+
+#[rstest]
+fn a_run_keeps_the_warbands_of_its_generation(
+    #[values(("warrens", 1), ("spire", 1), ("foundry", 3), ("gloamwood", 1))] theme: (&str, u8),
+    #[values(1, 2, 3, 4, 5, 6)] heroes: u8,
+) {
+    let (theme, heat) = theme;
+    let beyond = usize::from(heroes).saturating_sub(PARTY_BASE);
+    let warbands = |generation: u32| {
+        first_boss(theme, heroes, heat, generation)
+            .reinforcements
+            .iter()
+            .filter(|card| *card == WARBAND)
+            .count()
+    };
+    for generation in PARTY_SCALE_FROM..WARBANDS_GROWN_FROM {
+        assert_eq!(warbands(generation), WARBANDS[beyond], "generation {generation}");
+    }
+    assert_eq!(warbands(WARBANDS_GROWN_FROM), WARBANDS_GROWN[beyond]);
+    // The grown count adds to the old one from the fourth hero on, more for each further hero.
+    assert_eq!(WARBANDS_GROWN[beyond] > WARBANDS[beyond], beyond > 0);
+    if beyond > 0 {
+        assert!(WARBANDS_GROWN[beyond] > WARBANDS_GROWN[beyond - 1]);
+    }
 }
