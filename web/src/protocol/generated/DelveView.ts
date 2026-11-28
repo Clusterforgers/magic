@@ -64,4 +64,9 @@ descent: Array<string>,
  * the nonland cards of their deck (less those given up) and their Satchel, each name once, in name order; left out
  * otherwise.
  */
-mirror?: Array<string>, };
+mirror?: Array<string>, 
+/**
+ * The seconds left before the open party vote closes, those who have not voted abstaining; absent with no vote
+ * open or no clock on it.
+ */
+ballot_seconds?: number, };

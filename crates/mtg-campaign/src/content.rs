@@ -440,6 +440,9 @@ pub struct EventSpec {
     /// The last content generation that meets it; a later run meets the trade version that replaced it instead.
     #[serde(default)]
     pub until: Option<u32>,
+    /// Whether the party votes on one option every hero takes, from `PARTY_VOTES_FROM` on.
+    #[serde(default)]
+    pub party: bool,
 }
 
 impl EventSpec {

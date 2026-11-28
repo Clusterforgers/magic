@@ -1,6 +1,7 @@
 //! The integration tests of the campaign crate, one binary.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+mod ballots;
 mod boss_decks;
 mod boss_scale;
 mod boss_switch;
