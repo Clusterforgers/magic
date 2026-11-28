@@ -1188,4 +1188,23 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
       await expect.poll(scrolls, { message: `${query} at ${width}x${height}: your pod column` }).toBe(0)
     }
   })
+
+  test('draws the figures of a seat tile whole or not at all on a phone', async ({ page }) => {
+    for (const query of ['seats=4&teams=2hg', 'seats=4&boss=1', 'seats=4']) {
+      await at(page, query, 390, 844)
+      const cut = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('[data-slot="tile-figures"]')].flatMap((line) => {
+            const box = line.getBoundingClientRect()
+            return [...line.children]
+              .filter((figure) => {
+                const rect = figure.getBoundingClientRect()
+                return rect.width > 0 && rect.top < box.bottom - 1 && rect.right > box.right + 0.5
+              })
+              .map((figure) => figure.textContent ?? '')
+          }),
+        )
+      await expect.poll(cut, { message: `${query}: figures cut across` }).toEqual([])
+    }
+  })
 })

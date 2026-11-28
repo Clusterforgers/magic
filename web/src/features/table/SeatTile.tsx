@@ -196,11 +196,12 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
           </LifeFx>
         </span>
       </span>
-      {/* What does not fit the tile is cut, the last figure first; the spoken name has it all. */}
+      {/* A figure that does not fit the tile wraps to a line it hides, the last first, so none is cut across; the
+          spoken name has it all. */}
       <span
         data-slot="tile-figures"
         className={cn(
-          'flex h-5 items-center gap-x-1.5 overflow-hidden whitespace-nowrap text-muted-foreground',
+          'flex h-5 flex-wrap content-start items-center gap-x-1.5 overflow-hidden whitespace-nowrap text-muted-foreground [&>*]:shrink-0',
           line && 'hidden',
         )}
       >

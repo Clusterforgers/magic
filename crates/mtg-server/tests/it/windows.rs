@@ -484,12 +484,25 @@ async fn the_seat_is_told_a_cleared_stop_after_the_events_and_before_the_next_de
     table.pass(&first).await;
     let second = table.window().await.unwrap();
     assert_eq!((second.ask.seat, second.ask.step), (ME, Step::End));
+    // The seat's own pass in the upkeep makes that step one it may go back to: the offer changed, so it is told once,
+    // after the stops and before the window, like every other notice of a change.
     assert_eq!(
         order(&second.told),
-        ["events", "stops", "decision"],
-        "the notice follows the events of the pass that ended the step and comes before the next window"
+        ["events", "stops", "take-back", "decision"],
+        "the notices follow the events of the pass that ended the step and come before the next window"
     );
     assert_eq!(stops_told(&second.told), [vec![opponent(Step::End, true)]]);
+    let offers: Vec<_> = second
+        .told
+        .iter()
+        .filter_map(|m| match m {
+            ServerMessage::GoBackOffer { offer } => {
+                Some(offer.as_ref().map(|o| (o.player.index(), o.step)))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(offers, [Some((ME, Step::Upkeep))]);
 }
 
 #[rstest]

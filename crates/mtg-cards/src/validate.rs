@@ -1689,6 +1689,11 @@ impl<'a> Walker<'a> {
                 self.at("to", |w| w.reference(to, Kind::Either));
                 self.at("players", |w| w.reference(players, Kind::Player));
             }
+            Amount::DamageToFromSources { to, by } => {
+                self.uses("Amount", "DamageToFromSources");
+                self.at("to", |w| w.reference(to, Kind::Either));
+                self.at("by", |w| w.selector(by));
+            }
             Amount::CommanderColors(who) => self.player_amount("CommanderColors", who),
             Amount::Speed(who) => self.player_amount("Speed", who),
             Amount::TriggeringTargets => self.triggering_targets(),

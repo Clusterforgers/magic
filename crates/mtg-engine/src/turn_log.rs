@@ -1,5 +1,6 @@
 //! The turn's log of what was done: damage, attacks, blocks, activations and counters put, as records of references that the
-//! fold appends in event order and `Pred::DidThisTurn` and `Amount::Tally` read. It lives one turn and is derived from events.
+//! fold appends in event order and `Pred::DidThisTurn`, `Amount::Tally` and `Amount::DamageToFromSources` read. It lives one
+//! turn and is derived from events.
 //!
 //! A record names an object only while the object is public (a permanent, a spell, a card in a graveyard or in exile face up).
 //! A hidden object leaves a record with no object: it counts, and no filter on a characteristic selects it.
@@ -277,6 +278,31 @@ impl Scope<'_> {
             .filter(|record| {
                 record.event == TallyEvent::Damaged
                     && record.other.is_some_and(|other| to.contains(&other))
+            })
+            .map(|record| i64::from(record.amount))
+            .sum()
+    }
+
+    /// The damage dealt this turn, after prevention, to what `to` names by sources `by` selects, each as it was when it
+    /// dealt the damage (`Amount::DamageToFromSources`): a source that has left or changed its name since is judged by the
+    /// name it had then. A source no one could see matches an empty filter only.
+    pub(crate) fn r378d_damage_to_from_sources(&self, to: &[Target], by: &Selector) -> i64 {
+        self.state
+            .tallies
+            .records
+            .iter()
+            .filter(|record| {
+                record.event == TallyEvent::Damaged
+                    && record.other.is_some_and(|other| to.contains(&other))
+            })
+            .filter(|record| {
+                by.is_empty()
+                    || record.shot.as_ref().is_some_and(|shot| {
+                        let mut one = self.clone();
+                        one.as_was = true;
+                        one.snapshots.insert(0, shot);
+                        one.selects(by, shot.reference()).unwrap_or(false)
+                    })
             })
             .map(|record| i64::from(record.amount))
             .sum()
