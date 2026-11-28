@@ -1,6 +1,6 @@
 /** The boards of boss mode as `splitBoss` reads them: their widths in the table's frames and what each row spends besides lanes. */
-import { allyShares, holdBoss, OWN_POD_PX, POD_MIN_PX } from './bossSplit'
-import type { BossBoard, BossSplit } from './bossSplit'
+import { allyShares, holdBoss, leadCard, OWN_POD_PX, POD_MIN_PX } from './bossSplit'
+import type { BossBoard, BossSplit, BossSplitInput } from './bossSplit'
 import type { LaneCounts } from './laneFit'
 import { BOSS_ABILITIES_PX, BOSS_SPAN, POD_COLUMN_PX, ZONE_GAP_PX } from './layout'
 import type { Regions, SeatPlan } from './layout'
@@ -35,7 +35,7 @@ export function bossSplitOf(
   reserve: number,
   overhang: number,
   held: BossSplit | null = null,
-): { split: BossSplit; shares: number[]; chrome: number } {
+): { split: BossSplit; shares: number[]; chrome: number; lead: number } {
   const main = regions.main.width
   const inner = main - 2 * ZONE_GAP_PX
   const minions = Math.max(0, seats.boards.length - 1)
@@ -61,21 +61,19 @@ export function bossSplitOf(
     width: main - 2 * ZONE_GAP_PX - POD_COLUMN_PX - ZONE_GAP_PX - 2 * ZONE_PAD_PX,
     counts: counts.own,
   }
-  const split = holdBoss(
-    {
-      room: regions.opponents + regions.own,
-      boss,
-      bossChrome,
-      bossFloor: bossChrome - 2 * ZONE_PAD_PX + POD_MIN_PX + sheet - reserve,
-      allies,
-      allyChrome: 2 * ALLY_FRAME_PX + ALLY_TILE_PX + 2 * ZONE_PAD_PX,
-      own,
-      ownChrome: 2 * ZONE_GAP_PX + 2 * ZONE_PAD_PX,
-      ownReady: counts.ownReady,
-      ownFloor: 2 * ZONE_GAP_PX + OWN_POD_PX,
-      gap: ZONE_GAP_PX,
-    },
-    held,
-  )
-  return { split, shares, chrome: bossChrome }
+  const input: BossSplitInput = {
+    room: regions.opponents + regions.own,
+    boss,
+    bossChrome,
+    bossFloor: bossChrome - 2 * ZONE_PAD_PX + POD_MIN_PX + sheet - reserve,
+    allies,
+    allyChrome: 2 * ALLY_FRAME_PX + ALLY_TILE_PX + 2 * ZONE_PAD_PX,
+    own,
+    ownChrome: 2 * ZONE_GAP_PX + 2 * ZONE_PAD_PX,
+    ownReady: counts.ownReady,
+    ownFloor: 2 * ZONE_GAP_PX + OWN_POD_PX,
+    gap: ZONE_GAP_PX,
+  }
+  const split = holdBoss(input, held)
+  return { split, shares, chrome: bossChrome, lead: leadCard(input, split) }
 }

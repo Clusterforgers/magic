@@ -1,4 +1,4 @@
-// Goal: on the development table (a duel, a grid of six, two teams, Two-Headed Giant and the boss) every decision kind has one home, the strip between the boards stays one status line and no board, card, hand or column moves from one prompt to the next: a card's question stands under its card in the Stack panel with the column open, in the dock with it folded or on its Log tab, and in the bar on a phone, whose payment grows into a sheet of at most 330 px; the answers are in the window and uncovered (your cards size anew, in place, only where the dock grows over their corner), and the dock and the bar never scroll. The dock above the pass controls never scrolls for a request to the table or its switches.
+// Goal: on the development table (a duel, a grid of six, two teams, Two-Headed Giant and the boss) every decision kind has one home, the strip between the boards stays one status line and no board, card, hand or column moves from one prompt to the next: a card's question stands under its card in the Stack panel with the column open, in the dock with it folded or on its Log tab, and in the bar on a phone, whose payment grows into a sheet of at most 330 px; the answers are in the window and uncovered (your cards size anew, in place, only where the dock grows over their corner), and the dock and the bar never scroll. The dock above the pass controls never scrolls for a request to the table or its switches, also under a finger, where its buttons and switch lines are 44 px high.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -305,6 +305,40 @@ test.describe('the dock above the pass controls', () => {
         await expect
           .poll(() => upper.evaluate((zone) => zone.scrollHeight - zone.clientHeight), { message: ask })
           .toBeLessThanOrEqual(0)
+      }
+    })
+  }
+})
+
+test.describe('the dock above the pass controls under a finger', () => {
+  test.use({ hasTouch: true })
+  for (const table of ['seats=2&board=duel', 'seats=4', 'seats=4&teams=2hg', 'seats=4&boss=1']) {
+    test(`never scrolls and keeps 44 px press areas on ${table}`, async ({ page }) => {
+      for (const [width, height] of [
+        [1400, 900],
+        [1920, 1080],
+        [390, 844],
+      ] as const) {
+        await page.setViewportSize({ width, height })
+        for (const ask of ['goback=ask', 'goback=wait', 'takeback=1', 'prompt=priority']) {
+          await page.goto(`${DEV_WEB_URL}/dev/table?${table}&${ask}`)
+          const upper = page.locator('[data-slot="dock-upper"]')
+          await upper.waitFor({ state: 'attached' })
+          const label = `${ask} at ${width}x${height}`
+          await expect
+            .poll(() => upper.evaluate((zone) => zone.scrollHeight - zone.clientHeight), { message: label })
+            .toBeLessThanOrEqual(0)
+          // A switch's track is small; its press area is the line around it, which the label draws.
+          const short = await upper.evaluate((zone) =>
+            [...zone.querySelectorAll<HTMLElement>('button:not([role="switch"]), label')]
+              .filter((control) => {
+                const height = control.getBoundingClientRect().height
+                return height > 0 && height < 43.5
+              })
+              .map((control) => control.getAttribute('aria-label') ?? control.textContent ?? ''),
+          )
+          expect(short, `${label}: controls under 44 px`).toEqual([])
+        }
       }
     })
   }

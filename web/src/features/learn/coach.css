@@ -44,6 +44,14 @@
   transform: rotate(180deg);
 }
 
+.coach-pointer[data-side='right'] {
+  transform: rotate(90deg);
+}
+
+.coach-pointer[data-side='left'] {
+  transform: rotate(-90deg);
+}
+
 .coach-card[data-shake] {
   outline: 2px solid var(--destructive);
 }
@@ -63,6 +71,14 @@
 
   .coach-pointer[data-side='below'] {
     animation-name: coach-bob-up;
+  }
+
+  .coach-pointer[data-side='right'] {
+    animation-name: coach-bob-left;
+  }
+
+  .coach-pointer[data-side='left'] {
+    animation-name: coach-bob-right;
   }
 
   .coach-card {
@@ -106,6 +122,26 @@
   }
   50% {
     translate: 0 -2px;
+  }
+}
+
+@keyframes coach-bob-left {
+  0%,
+  100% {
+    translate: 4px 0;
+  }
+  50% {
+    translate: -2px 0;
+  }
+}
+
+@keyframes coach-bob-right {
+  0%,
+  100% {
+    translate: -4px 0;
+  }
+  50% {
+    translate: 2px 0;
   }
 }
 
