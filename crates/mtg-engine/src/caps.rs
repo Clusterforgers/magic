@@ -1098,6 +1098,7 @@ const RUNS: &[&str] = &[
     "Amount.R110RemovedThisWay",
     "Amount.R119PutThisWay",
     "Amount.DamageToFromPlayers",
+    "Amount.DamageToFromSources",
     "Rule.SpendManaAs.AbilitiesOnly",
     "Amount.Drafted",
     "Amount.CommanderColors",
@@ -1831,6 +1832,7 @@ mod tests {
     #[case::commander_colors("Amount.CommanderColors", true)]
     #[case::turn_number("Amount.TurnNumber", true)]
     #[case::damage_dealt_by_to("Amount.DamageDealtByTo", true)]
+    #[case::r378d_damage_to_from_sources("Amount.DamageToFromSources", true)]
     #[case::triggering_targets("Amount.TriggeringTargets", true)]
     #[case::starting_player("Condition.StartingPlayer", true)]
     #[case::among_players("Condition.Among", true)]

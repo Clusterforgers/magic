@@ -1,4 +1,4 @@
-//! Goal: the turn's log records damage, attacks, blocks, activations and counters in event order, `Pred::DidThisTurn` and `Amount::Tally` read it by player, target and combat, `Amount::SourcesDealtDamage` counts each source once and `Amount::MostDamageBySource` adds up the hits of one, a spell's counters count for its controller and an unattributed one for nobody, a new turn clears it, and an object that is not public leaves a record that counts but that no filter on its characteristics selects.
+//! Goal: the turn's log records damage, attacks, blocks, activations and counters in event order, `Pred::DidThisTurn` and `Amount::Tally` read it by player, target and combat, `Amount::SourcesDealtDamage` counts each source once and `Amount::MostDamageBySource` adds up the hits of one, a spell's counters count for its controller and an unattributed one for nobody, the damage dealt to an object by sources of a name adds up each source as it was when it dealt the damage, a new turn clears it, and an object that is not public leaves a record that counts but that no filter on its characteristics selects.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -15,7 +15,7 @@ use crate::abilities::PutOnStack;
 use crate::choose::{Choices, Target};
 use crate::combat::{AttackTarget, DamageForm, DamageTarget};
 use crate::counters::CountersChanged;
-use crate::events::Event;
+use crate::events::{Event, ZoneCause};
 use crate::fixtures::{creature, state};
 use crate::fold::apply_event;
 use crate::object::ObjectRef;
@@ -23,6 +23,7 @@ use crate::resolve::{Resolving, Scope};
 use crate::snapshot::snapshot;
 use crate::state::GameState;
 use crate::turn::Step;
+use crate::zones::Zone;
 
 const ME: PlayerId = PlayerId(0);
 const FOE: PlayerId = PlayerId(1);
@@ -384,4 +385,127 @@ fn r6008_the_most_damage_one_source_dealt_adds_its_hits_up(
     };
     assert_eq!(most(Ref::You), mine);
     assert_eq!(most(Ref::Opponents), theirs);
+}
+
+const EFFIGY: &str = "Blazing Effigy";
+
+/// Seat 0 controls two Blazing Effigies and a Bear; seat 1 controls a third Effigy.
+fn effigies() -> GameState {
+    state(
+        vec![vec![creature("Card", 1, 1)], Vec::new()],
+        vec![
+            vec![
+                creature(EFFIGY, 0, 3),
+                creature(EFFIGY, 0, 3),
+                creature("Bear", 2, 2),
+            ],
+            vec![creature(EFFIGY, 0, 3)],
+        ],
+    )
+}
+
+/// The object a label names: `e1` and `e2` are seat 0's Effigies, `e3` is seat 1's, in order, and `bear` is the Bear.
+fn labelled(state: &GameState, label: &str) -> ObjectId {
+    let effigy = |nth: usize| {
+        state
+            .objects()
+            .filter(|o| o.card().name == EFFIGY)
+            .map(crate::object::GameObject::id)
+            .nth(nth)
+            .unwrap()
+    };
+    match label {
+        "e1" => effigy(0),
+        "e2" => effigy(1),
+        "e3" => effigy(2),
+        _ => id(state, "Bear"),
+    }
+}
+
+fn hits_between(state: &mut GameState, hits: &[(&str, &str, u32)]) {
+    for (source, to, amount) in hits {
+        let event = Event::DamageDealt {
+            source: labelled(state, source),
+            target: DamageTarget::Object(labelled(state, to)),
+            amount: *amount,
+            deathtouch: false,
+            form: DamageForm::Normal,
+            toxic: 0,
+            unpreventable: false,
+        };
+        fold(state, &[event]);
+    }
+}
+
+/// "The amount of damage dealt to this creature this turn by other sources named Blazing Effigy", read by the first
+/// Effigy.
+fn from_other_effigies(state: &GameState) -> i64 {
+    let first = state.object(labelled(state, "e1")).unwrap().reference();
+    let by = Selector(vec![Pred::Other, Pred::Named(EFFIGY.to_owned())]);
+    Scope::announcing(state, ME, first)
+        .amount(&Amount::DamageToFromSources { to: Ref::This, by })
+        .unwrap()
+}
+
+#[rstest]
+#[case::nothing(&[], 0)]
+#[case::another_effigy(&[("e2", "e1", 2)], 2)]
+#[case::two_effigies_add_up(&[("e2", "e1", 2), ("e3", "e1", 1)], 3)]
+#[case::one_effigy_hitting_twice(&[("e2", "e1", 1), ("e2", "e1", 2)], 3)]
+#[case::a_bear_is_another_name(&[("bear", "e1", 2)], 0)]
+#[case::a_bear_beside_an_effigy(&[("bear", "e1", 2), ("e2", "e1", 1)], 1)]
+#[case::its_own_damage_is_no_other_source(&[("e1", "e1", 1)], 0)]
+#[case::damage_to_a_bear_is_not_to_it(&[("e2", "bear", 2)], 0)]
+#[case::damage_to_another_effigy_is_not_to_it(&[("e2", "e3", 2), ("e1", "e2", 1)], 0)]
+fn r378d_damage_by_other_sources_of_the_name_is_added_up(
+    #[case] hits: &[(&str, &str, u32)],
+    #[case] expected: i64,
+) {
+    let mut game = effigies();
+    hits_between(&mut game, hits);
+    assert_eq!(from_other_effigies(&game), expected);
+}
+
+#[test]
+fn r378d_damage_of_an_earlier_turn_is_not_counted_and_a_source_that_left_still_is() {
+    let mut game = effigies();
+    hits_between(&mut game, &[("e2", "e1", 2)]);
+    game.clear_turn_uses();
+    assert_eq!(from_other_effigies(&game), 0, "dealt before this turn");
+    hits_between(&mut game, &[("e3", "e1", 1)]);
+    let dying = labelled(&game, "e3");
+    fold(
+        &mut game,
+        &[Event::ZoneChanged {
+            object: dying,
+            from: Zone::Battlefield,
+            to: Zone::Graveyard(FOE),
+            cause: ZoneCause::Destroyed,
+        }],
+    );
+    assert_eq!(
+        from_other_effigies(&game),
+        1,
+        "the Effigy that dealt it is in a graveyard now"
+    );
+}
+
+#[test]
+fn r378d_a_hidden_source_matches_only_an_empty_filter() {
+    let mut game = effigies();
+    let first = game.object(labelled(&game, "e1")).unwrap().reference();
+    let card = id(&game, "Card");
+    game.record(
+        TallyEvent::Damaged,
+        None,
+        (card, Some(Target::Object(first))),
+        2,
+    );
+    assert_eq!(from_other_effigies(&game), 0);
+    let anything = Amount::DamageToFromSources {
+        to: Ref::This,
+        by: Selector(Vec::new()),
+    };
+    let read = Scope::announcing(&game, ME, first).amount(&anything);
+    assert_eq!(read.unwrap(), 2);
 }
