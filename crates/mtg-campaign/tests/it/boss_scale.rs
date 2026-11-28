@@ -15,7 +15,7 @@ use mtg_campaign::run::{
     THEME_REINFORCEMENTS_FROM, THEME_RELICS_FROM, THEME_SUPPLIES_FROM, WARBANDS_GROWN_FROM,
 };
 use mtg_campaign::scale::{
-    FADE_RELICS, MOST, PARTY_BASE, REINFORCEMENT, SUPPLIES, WARBAND, WARBANDS, WARBANDS_GROWN,
+    FADE_RELICS, PARTY_BASE, REINFORCEMENT, SUPPLIES, WARBAND, WARBANDS, WARBANDS_GROWN,
 };
 use mtg_campaign::{CardKind, HeroDeck, Run, RunEvent, Scale, content};
 use proptest::prelude::*;
@@ -429,7 +429,6 @@ proptest! {
         if generation >= PARTY_SCALE_FROM {
             // The reinforcements of three heroes, faded and capped alike, and the Warbands of the further heroes.
             let three = Scale::theme_reinforcements(heroes.min(PARTY_BASE), generation, (supplies, most), relics);
-            let beyond = heroes.min(MOST).saturating_sub(PARTY_BASE);
             prop_assert_eq!(warbands, Scale::warbands(heroes, generation));
             prop_assert_eq!(&now[..now.len() - warbands], &three[..]);
         } else {
