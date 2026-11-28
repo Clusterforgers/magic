@@ -1112,16 +1112,18 @@ async fn event_of(
         DelveAction::Start => host_only(RunEvent::Started),
         DelveAction::Vote { node } => Ok(RunEvent::Voted { hero: member, node }),
         DelveAction::FloorVote { descend } => Ok(floor_vote(member, descend)),
-        DelveAction::Ballot { choice } => Ok(RunEvent::Balloted {
-            hero: member,
-            choice,
-        }),
+        DelveAction::Ballot { choice } => Ok(ballot_vote(member, choice)),
         DelveAction::Pick { pick } => pick_event(app, loaded, member, pick).await,
         DelveAction::Abandon => host_only(RunEvent::Abandoned),
         DelveAction::Retreat => host_only(RunEvent::FightForfeited {
             cause: Forfeit::Retreat,
         }),
     }
+}
+
+/// A hero's vote in the open party vote; `None` abstains.
+fn ballot_vote(hero: u8, choice: Option<u8>) -> RunEvent {
+    RunEvent::Balloted { hero, choice }
 }
 
 /// A hero's vote on a cleared floor.

@@ -70,8 +70,8 @@ fn spawn_close(app: AppState, id: Uuid, number: u32, closes: Instant) {
             return;
         }
         let from = loaded.events.len();
-        let closed = push(&mut loaded, RunEvent::BallotClosed);
-        if let Err(error) = closed {
+        let timed_out = push(&mut loaded, RunEvent::BallotClosed);
+        if let Err(error) = timed_out {
             tracing::warn!(?error, delve = %id, "a party vote could not close on time");
             return;
         }
