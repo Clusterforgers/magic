@@ -338,6 +338,7 @@ export function DelveOffer({
   find,
   mirror = NO_CARDS,
   hero,
+  partyVotes = false,
   onPick,
 }: {
   offer: Offer
@@ -355,6 +356,8 @@ export function DelveOffer({
   mirror?: readonly string[]
   /** The hero the offer is for, whose life cap, relics and commander gate an event's choices. */
   hero?: Hero
+  /** Whether taking a risky relic asks the party first (`docs/delves.md`, Party votes). */
+  partyVotes?: boolean
   onPick: (pick: Pick) => void
 }) {
   const take = (i: number) => onPick({ Take: i })
@@ -442,7 +445,11 @@ export function DelveOffer({
         label="Relic pick"
         icon={GemIcon}
         title="Pick a relic"
-        blurb="Take one for free. Relics last the whole run. Dangerous ones help the boss too."
+        blurb={
+          partyVotes
+            ? 'Take one for free. Relics last the whole run. Dangerous ones help the boss too: the party votes on them.'
+            : 'Take one for free. Relics last the whole run. Dangerous ones help the boss too.'
+        }
       >
         <ul className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4">
           {relics.map((relic, i) => (
@@ -454,9 +461,11 @@ export function DelveOffer({
                   variant={isRisky(relic) ? 'destructive' : 'default'}
                   disabled={busy}
                   onClick={() => take(i)}
-                  aria-label={`Take ${relic.name}`}
+                  aria-label={
+                    partyVotes && isRisky(relic) ? `Ask the party for ${relic.name}` : `Take ${relic.name}`
+                  }
                 >
-                  Take
+                  {partyVotes && isRisky(relic) ? 'Ask the party' : 'Take'}
                 </Button>
               </CustomCardFrame>
             </li>

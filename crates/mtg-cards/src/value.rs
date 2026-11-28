@@ -905,6 +905,15 @@ pub enum Amount {
         /// The players who controlled the sources.
         players: Ref,
     },
+    /// The damage dealt this turn, after prevention, to the players and objects `to` names (as they were then) by sources
+    /// the filter selects as each was when it dealt the damage, one that has left included: "the amount of damage dealt to
+    /// this creature this turn by other sources named Blazing Effigy".
+    DamageToFromSources {
+        /// The players and objects it was dealt to.
+        to: Ref,
+        /// The sources, judged as they were when they dealt it.
+        by: Selector,
+    },
     /// The number of the turn, counting from 1 (CR 500).
     TurnNumber,
     /// The stickers on the objects the reference names (CR 123), only those of the kind when one is given ("for each name
@@ -1304,6 +1313,10 @@ enum Tagged {
         to: Ref,
         players: Ref,
     },
+    DamageToFromSources {
+        to: Ref,
+        by: Selector,
+    },
     CommanderColors(Ref),
     TurnNumber,
     Stickers {
@@ -1557,6 +1570,10 @@ enum TaggedRef<'a> {
         to: &'a Ref,
         players: &'a Ref,
     },
+    DamageToFromSources {
+        to: &'a Ref,
+        by: &'a Selector,
+    },
     CommanderColors(&'a Ref),
     TurnNumber,
     Stickers {
@@ -1747,6 +1764,7 @@ impl From<Tagged> for Amount {
             Tagged::DamageToFromPlayers { to, players } => {
                 Amount::DamageToFromPlayers { to, players }
             }
+            Tagged::DamageToFromSources { to, by } => Amount::DamageToFromSources { to, by },
             Tagged::CommanderColors(who) => Amount::CommanderColors(who),
             Tagged::SourcesDealtDamage(who) => Amount::SourcesDealtDamage(who),
             Tagged::MostDamageBySource(who) => Amount::MostDamageBySource(who),
@@ -1941,6 +1959,9 @@ impl Serialize for Amount {
             .serialize(serializer),
             Amount::DamageToFromPlayers { to, players } => {
                 TaggedRef::DamageToFromPlayers { to, players }.serialize(serializer)
+            }
+            Amount::DamageToFromSources { to, by } => {
+                TaggedRef::DamageToFromSources { to, by }.serialize(serializer)
             }
             Amount::DamageDealtByTo { by, to } => {
                 TaggedRef::DamageDealtByTo { by, to }.serialize(serializer)
@@ -2510,6 +2531,10 @@ mod tests {
     #[case::r6008_damage_to_from_players(
         Amount::DamageToFromPlayers { to: Ref::This, players: Ref::You },
         r#"{"DamageToFromPlayers":{"to":"This","players":"You"}}"#
+    )]
+    #[case::r378d_damage_to_from_sources(
+        Amount::DamageToFromSources { to: Ref::This, by: Selector(vec![Pred::Other, Pred::Named("Blazing Effigy".to_owned())]) },
+        r#"{"DamageToFromSources":{"to":"This","by":["Other",{"Named":"Blazing Effigy"}]}}"#
     )]
     #[case::r6008_most_damage_by_one_source(
         Amount::MostDamageBySource(Ref::You),

@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -47,11 +48,18 @@ export const P170aAssignSectorsPrompt: PromptComponent<'P170aAssignSectors'> = (
                         key={sector}
                         type="button"
                         variant="outline"
-                        className={cn('h-9 min-w-16 px-2', on && 'border-primary bg-primary/10')}
+                        className={cn(
+                          'h-9 min-w-16 gap-1 px-2',
+                          on && 'border-primary bg-primary/20 font-semibold',
+                        )}
                         aria-label={`${name(creature)} in ${sector.toLowerCase()}`}
                         aria-pressed={on}
                         onClick={() => setSectors((was) => moveToSector(was, creature, sector))}
                       >
+                        {/* The chosen sector carries a tick, so colour is never the only sign of it. */}
+                        {on ? (
+                          <Check aria-hidden="true" data-slot="sector-chosen" className="size-3.5 shrink-0" />
+                        ) : null}
                         {sector}
                       </Button>
                     )

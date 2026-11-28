@@ -1,4 +1,4 @@
-// Goal: on the development table (a duel, a grid of six, two teams, Two-Headed Giant and the boss) every decision kind has one home, the strip between the boards stays one status line and no board, card, hand or column moves from one prompt to the next: a card's question stands under its card in the Stack panel with the column open, in the dock with it folded or on its Log tab, and in the bar on a phone, whose payment grows into a sheet of at most 330 px; the answers are in the window and uncovered (your cards size anew, in place, only where the dock grows over their corner), and the dock and the bar never scroll.
+// Goal: on the development table (a duel, a grid of six, two teams, Two-Headed Giant and the boss) every decision kind has one home, the strip between the boards stays one status line and no board, card, hand or column moves from one prompt to the next: a card's question stands under its card in the Stack panel with the column open, in the dock with it folded or on its Log tab, and in the bar on a phone, whose payment grows into a sheet of at most 330 px; the answers are in the window and uncovered (your cards size anew, in place, only where the dock grows over their corner), and the dock and the bar never scroll. The dock above the pass controls never scrolls for a request to the table or its switches.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -215,7 +215,14 @@ test.describe('the decision homes', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     const quiet = await show(page, 'seats=2&board=duel', null)
     expect(quiet.strip?.[3]).toBe(28)
-    for (const prompt of [...(PROMPTS.slice(1) as string[]), 'priority', 'attack', 'block', 'mulligan']) {
+    for (const prompt of [
+      ...(PROMPTS.slice(1) as string[]),
+      'priority',
+      'attack',
+      'block',
+      'mulligan',
+      'reassemble',
+    ]) {
       const shown = await show(page, 'seats=2&board=duel', prompt)
       const label = `${prompt} on a phone`
       expect(shown.homes, label).toEqual(['bar'])
@@ -283,6 +290,22 @@ test.describe('the decision homes', () => {
       expect(
         box !== null && box.y >= 0 && box.x >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844,
       ).toBe(true)
+    })
+  }
+})
+
+test.describe('the dock above the pass controls', () => {
+  for (const table of ['seats=2&board=duel', 'seats=4']) {
+    test(`never scrolls for a request or its switches on ${table}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1400, height: 900 })
+      for (const ask of ['goback=ask', 'goback=wait', 'takeback=1', 'prompt=priority']) {
+        await page.goto(`${DEV_WEB_URL}/dev/table?${table}&${ask}`)
+        const upper = page.locator('[data-slot="dock-upper"]')
+        await upper.waitFor()
+        await expect
+          .poll(() => upper.evaluate((zone) => zone.scrollHeight - zone.clientHeight), { message: ask })
+          .toBeLessThanOrEqual(0)
+      }
     })
   }
 })

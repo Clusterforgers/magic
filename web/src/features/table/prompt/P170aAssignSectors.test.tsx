@@ -1,4 +1,4 @@
-/** Goal: in every table layout (grid, focus, the boss table) at two to four seats, the sector prompt lists the viewer's creatures with one toggle per sector, starts them spread over the sectors in turn with Confirm focused, moves a creature to the sector pressed, shows the summary and answers the sectors; the helpers spread, move and word the sectors. */
+/** Goal: in every table layout (grid, focus, the boss table) at two to four seats, the sector prompt lists the viewer's creatures with one toggle per sector, starts them spread over the sectors in turn with Confirm focused, moves a creature to the sector pressed, marks the chosen sector with a tick besides its colour, shows the summary and answers the sectors; the helpers spread, move and word the sectors. */
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ObjectId, P170aSectorsOptions, Sector } from '@/protocol/generated'
@@ -51,6 +51,12 @@ describe.each<[number, TableMode | undefined]>([
       'aria-pressed',
       'false',
     )
+    // The chosen sector carries a tick besides its colour; the others none.
+    const ticks = (sector: string) =>
+      screen
+        .getByRole('button', { name: `${nameOf(seats, second)} in ${sector}` })
+        .querySelectorAll('[data-slot="sector-chosen"]').length
+    expect([ticks('alpha'), ticks('beta'), ticks('gamma')]).toEqual([0, 0, 1])
     expect(screen.getByText(new RegExp(`Gamma: ${nameOf(seats, second)}`))).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Confirm sectors' }))
     expect(answer).toHaveBeenCalledWith({

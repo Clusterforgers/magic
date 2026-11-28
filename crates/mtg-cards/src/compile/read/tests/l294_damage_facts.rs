@@ -56,6 +56,55 @@ fn l294_losing_the_game_reads_and_writes_back(#[case] text: &str, #[case] json: 
     reads_as(text, ClauseKind::Triggered, false, json);
 }
 
+/// Blazing Effigy with the damage amount's `to` and `by` as JSON.
+fn effigy(to: &str, by: &str) -> String {
+    format!(
+        r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":["This"],"from":"Battlefield","to":"Graveyard"}}}},"targets":[{{"what":{{"Object":[{{"Type":"Creature"}}]}}}}],"effects":[{{"DealDamage":{{"to":{{"Target":0}},"amount":{{"Sum":[3,{{"DamageToFromSources":{{"to":{to},"by":{by}}}}}]}}}}}}]}}}}"#
+    )
+}
+
+const EFFIGY_TEXT: &str = "When this creature dies, it deals X damage to target creature, where X is 3 plus the amount of damage dealt to this creature this turn by other sources named Blazing Effigy.";
+const OTHER_EFFIGIES: &str = r#"["Other",{"Named":"Blazing Effigy"}]"#;
+
+#[rstest]
+#[case::other_sources_of_the_name(&effigy(r#""This""#, OTHER_EFFIGIES), EFFIGY_TEXT, true)]
+#[case::any_order(
+    &effigy(r#""This""#, r#"[{"Named":"Blazing Effigy"},"Other"]"#),
+    EFFIGY_TEXT,
+    true
+)]
+#[case::this_one_too(
+    &effigy(r#""This""#, r#"[{"Named":"Blazing Effigy"}]"#),
+    EFFIGY_TEXT,
+    false
+)]
+#[case::another_name(
+    &effigy(r#""This""#, r#"["Other",{"Named":"Blazing Defigy"}]"#),
+    EFFIGY_TEXT,
+    false
+)]
+#[case::another_recipient(&effigy(r#"{"Target":0}"#, OTHER_EFFIGIES), EFFIGY_TEXT, false)]
+#[case::more_than_the_name(
+    &effigy(r#""This""#, r#"["Other",{"Named":"Blazing Effigy"},{"Type":"Creature"}]"#),
+    EFFIGY_TEXT,
+    false
+)]
+#[case::any_other_source(&effigy(r#""This""#, r#"["Other"]"#), EFFIGY_TEXT, false)]
+fn r378d_damage_by_sources_of_a_name_writes_back(
+    #[case] json: &str,
+    #[case] text: &str,
+    #[case] same: bool,
+) {
+    let written = written_variants(&ability(json));
+    assert_eq!(
+        written
+            .iter()
+            .any(|wording| same_written_text(wording, text)),
+        same,
+        "{written:?}"
+    );
+}
+
 #[rstest]
 #[case::life("When ~ enters, target opponent loses 2 life.")]
 #[case::all_counters("When ~ enters, target opponent loses all rad counters.")]

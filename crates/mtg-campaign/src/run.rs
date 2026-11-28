@@ -2,6 +2,8 @@
 //! (each a fresh game; life carries over), takes loot after each win and votes for a camp between two bosses. Every
 //! random draw comes from the run's seed keyed by room and hero, so folding the same events always gives the same run.
 
+mod ballot;
+
 use std::collections::BTreeMap;
 
 use mtg_core::house::Timers;
@@ -18,6 +20,7 @@ use crate::relics::{
 };
 use crate::rng::Stream;
 use crate::upgrade::{CommanderFacts, Upgrade, fitting};
+pub use ballot::{Ballot, REFUSE, Subject, TAKE, Tally};
 
 /// The most heroes a party has.
 pub const PARTY: usize = crate::scale::MOST;
@@ -54,8 +57,8 @@ pub const UPGRADE_PRICE: u32 = 50;
 /// that brings the most relics brings no reinforcement; from 15 a theme may bring its bosses fewer relics; from 16 the
 /// Maelstrom Crown is a real cascade for instants; from 17 a theme may bring its bosses Supplies in place of
 /// reinforcements beyond a cap; from 18 the Gloamwood opens; from 19 a hero after the third brings the boss a Warband
-/// in place of a reinforcement; from 20 each boss weighs the heroes' threat by its personality; from 21 the fourth to
-/// sixth hero bring the boss more Warbands.
+/// in place of a reinforcement; from 20 each boss weighs the heroes' threat by its personality; from 21 a risky relic
+/// and a party event are party votes; from 22 the fourth to sixth hero bring the boss more Warbands.
 /// Every run plays the boss of `docs/delves.md` (Bosses), whatever its generation.
 pub const CONTENT: u32 = WARBANDS_GROWN_FROM;
 /// The content generation from which a boss brings relics at low depth and a reinforcement for each hero after the
@@ -79,8 +82,10 @@ pub const THEME_REINFORCEMENTS_FROM: u32 = 17;
 pub const PARTY_SCALE_FROM: u32 = 19;
 /// The content generation from which each boss weighs the heroes' threat by its personality (`Run::boss_seat`).
 pub const PERSONALITY_FROM: u32 = 20;
+/// The content generation from which a risky relic and a party event are party votes (`Ballot`).
+pub const PARTY_VOTES_FROM: u32 = 21;
 /// The content generation from which the heroes after the third bring the boss more Warbands (`Scale::warbands`).
-pub const WARBANDS_GROWN_FROM: u32 = 21;
+pub const WARBANDS_GROWN_FROM: u32 = 22;
 /// The content generation from which each descent leads into another open theme (`Content::next_theme`).
 pub const THEMES_FROM: u32 = 9;
 /// The content generation from which the Drowned Spire's ladder draws from its grown roster.
@@ -464,6 +469,30 @@ pub enum RunEvent {
         /// Whether they vote to descend.
         descend: bool,
     },
+    /// A hero voted in the open party vote: a choice, or `None` to abstain.
+    Balloted {
+        /// Their index.
+        hero: u8,
+        /// The choice.
+        choice: Option<u8>,
+    },
+    /// The party vote's clock ran out: every hero who has not voted abstains.
+    BallotClosed,
+}
+
+/// Whether no party vote was opened yet, so a run stored before party votes serializes as it did.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn none_yet(ballots: &u32) -> bool {
+    *ballots == 0
+}
+
+/// Names in a sentence: "Ana", "Ana and Bo", "Ana, Bo and Cy".
+fn list_of(names: &[String]) -> String {
+    match names.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} and {last}", rest.join(", ")),
+        Some((last, _)) => last.clone(),
+        None => String::new(),
+    }
 }
 
 fn first_floor() -> u8 {
@@ -534,6 +563,14 @@ pub struct Run {
     pub fights: Vec<FoughtFight>,
     /// What the heroes' answers in the camp last visited did, in order; cleared when the next camp opens or a fight is won.
     pub results: Vec<Resolved>,
+    /// The party vote that is open: a risky relic or a party event.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub ballot: Option<Ballot>,
+    /// The party votes opened so far, which numbers the next one.
+    #[serde(default, skip_serializing_if = "none_yet")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<u32>", optional))]
+    pub ballots: u32,
 }
 
 fn refused(text: impl Into<String>) -> CampaignError {
@@ -566,6 +603,8 @@ impl Run {
             log: Vec::new(),
             fights: Vec::new(),
             results: Vec::new(),
+            ballot: None,
+            ballots: 0,
         })
     }
 
@@ -792,19 +831,24 @@ impl Run {
                 if self.status != Status::Room {
                     return Err(refused("nothing to pick now"));
                 }
-                self.pick(content, *hero, pick.clone())?;
-                if self.heroes.iter().all(|h| h.offers.is_empty()) {
-                    if self.descending {
-                        self.descending = false;
-                        return self.descend(content);
-                    }
-                    // A single way on (a camp's next boss) needs no vote: the party walks into it.
-                    match self.map.choices(self.at).as_slice() {
-                        [] => self.status = Status::Victory,
-                        [only] => self.enter(content, *only)?,
-                        _ => self.status = Status::Map,
-                    }
+                if self.party_pick(content, *hero, pick)? {
+                    return Ok(());
                 }
+                self.pick(content, *hero, pick.clone())?;
+                self.after_picks(content)?;
+            }
+            RunEvent::Balloted { hero, choice } => {
+                if self.status != Status::Room {
+                    return Err(refused("no party vote now"));
+                }
+                self.cast(*hero, *choice)?;
+                self.close_when_voted(content)?;
+            }
+            RunEvent::BallotClosed => {
+                if self.status != Status::Room {
+                    return Err(refused("no party vote now"));
+                }
+                self.ballot_timed_out(content)?;
             }
             RunEvent::Abandoned => {
                 if self.is_over() {
@@ -836,6 +880,24 @@ impl Run {
                     }
                 }
             }
+        }
+        Ok(())
+    }
+
+    /// Once every hero answered every offer, the party moves on: the descent it voted for, else the way on.
+    fn after_picks(&mut self, content: &Content) -> Result<(), CampaignError> {
+        if !self.heroes.iter().all(|h| h.offers.is_empty()) {
+            return Ok(());
+        }
+        if self.descending {
+            self.descending = false;
+            return self.descend(content);
+        }
+        // A single way on (a camp's next boss) needs no vote: the party walks into it.
+        match self.map.choices(self.at).as_slice() {
+            [] => self.status = Status::Victory,
+            [only] => self.enter(content, *only)?,
+            _ => self.status = Status::Map,
         }
         Ok(())
     }
@@ -1139,6 +1201,9 @@ impl Run {
                             event: event.clone(),
                         },
                     );
+                }
+                if let Some(spec) = theme.event(&event) {
+                    self.open_event_ballot(content, spec);
                 }
             }
             RoomKind::Campfire => {
@@ -1815,7 +1880,18 @@ impl Run {
                 }
             }
             Status::Room => {
+                let bots: Vec<(u8, &Hero)> = bots.collect();
+                // An open party vote first: each bot votes at once, by its own worth.
+                let votes = self.bot_votes(content, &bots);
+                if !votes.is_empty() {
+                    return votes;
+                }
+                // At most one risky relic asks the party at a time.
+                let mut asking = self.ballot.is_some();
                 for (hero, h) in bots {
+                    if self.bot_waits(content, h, &mut asking) {
+                        continue;
+                    }
                     let pick = match h.offers.first() {
                         Some(Offer::Cards { cards }) if !cards.is_empty() => Pick::Take(0),
                         Some(Offer::Relics { relics }) if !relics.is_empty() => Pick::Take(0),

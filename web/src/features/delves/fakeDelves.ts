@@ -231,6 +231,7 @@ export function run(over: Partial<Run> = {}): Run {
     log: ['Ana joined the party.'],
     fights: [],
     results: [],
+    ballots: 0,
     ...over,
   }
 }

@@ -1010,6 +1010,7 @@
   },
   {
    "id": "ore_cart",
+   "party": true,
    "since": 11,
    "title": "The Runaway Ore Cart",
    "text": "A cart of raw ore rattles past on its rails, sparks flying. There is coin in it, for whoever dares.",
