@@ -56,6 +56,14 @@ const LIST: ReadonlySet<string> = new Set([
 /** Up to this many options stand as buttons beside the question; more are a list. */
 export const INLINE_OPTIONS = 4
 
+/** A phone's bar holds one row of answers under its sentence: more options than this are a list in its window. */
+export const BAR_INLINE_OPTIONS = 2
+
+/** How many options stand as buttons beside the question in `home`; more are a list. */
+export function inlineOptions(home: Home | null): number {
+  return home === 'bar' ? BAR_INLINE_OPTIONS : INLINE_OPTIONS
+}
+
 /** More cards than this are chosen in a window wherever the home is. */
 export const WINDOW_FROM = 12
 
@@ -95,7 +103,7 @@ export function detailPlace(kind: string, home: Home, count: number, offTable = 
   }
   if (INLINE.has(kind) || !askedByCard(kind)) return 'inline'
   if (kind === 'ChooseOption')
-    return count <= INLINE_OPTIONS ? 'inline' : home === 'panel' ? 'list' : 'window'
+    return count <= inlineOptions(home) ? 'inline' : home === 'panel' ? 'list' : 'window'
   if (LIST.has(kind)) return home === 'panel' ? 'list' : 'window'
   return 'inline'
 }

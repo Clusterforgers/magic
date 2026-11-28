@@ -14,11 +14,11 @@ import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
+import { useDecisionHome } from '../useDecisionHome'
+import { inlineOptions } from '../home'
 
 /** More options than this get a filter field: a card name is chosen among all the cards of the game. */
 const FILTER_FROM = 12
-/** Up to this many options stand beside the sentence in the band (`PromptLayout` `inline`). */
-const INLINE_OPTIONS = 4
 
 /**
  * ChooseOption: one of a short list (a color, a player, a name). Each option is a big button that answers at once,
@@ -29,6 +29,7 @@ const INLINE_OPTIONS = 4
  */
 export const ChooseOptionPrompt: PromptComponent<'ChooseOption'> = ({ options }) => {
   const { answer } = usePrompt()
+  const { home } = useDecisionHome()
   const seatName = useSeatNamer()
   const me = usePlay((state) => state.seat)
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
@@ -65,7 +66,7 @@ export const ChooseOptionPrompt: PromptComponent<'ChooseOption'> = ({ options })
           <span className="sr-only"> {numberKeysWords(choices.length)}</span>
         </>
       }
-      inline={!filtering && choices.length <= INLINE_OPTIONS}
+      inline={!filtering && choices.length <= inlineOptions(home)}
       choices={
         <>
           {filtering ? (

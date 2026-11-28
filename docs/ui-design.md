@@ -240,7 +240,7 @@ Every decision has one home that holds its question and its answers; who asks an
 
 | Detail | Panel is the home | Dock or bar is the home |
 |---|---|---|
-| yes or no, a number, up to four options, a mana colour | buttons under the question | in the dock or bar |
+| yes or no, a number, up to four options (two in a phone's bar, whose one row of answers holds no more), a mana colour | buttons under the question | in the dock or bar |
 | modes, optional costs, trigger order, divided amounts, damage assignment, piles, replacements, a name | a list one column wide under the question | a window anchored over the dock; a sheet on a phone |
 | a payment | circles, then the sources by what they make, with Untap and the colour buttons | the meter and answers in the dock, sources pressed on the board, a colour asked at the card; the full list one press away in the panel; the sheet on a phone |
 | cards on the table (targets, sacrifices) | pressed on the table | pressed on the table |

@@ -48,6 +48,8 @@ export function AutoSkipToggle({ passTurn = true }: { passTurn?: boolean }) {
       <label className="flex h-8 items-center gap-1.5 px-1 text-xs font-medium">
         <Switch
           data-slot="auto-skip-switch"
+          // Its press target ends at the 32 px line, so the dock that holds it never scrolls for it.
+          className="after:-inset-y-1.5"
           checked={on}
           disabled={!online}
           aria-label="Auto-skip triggers"
