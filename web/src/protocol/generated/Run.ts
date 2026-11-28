@@ -98,4 +98,4 @@ ballot?: Ballot,
 /**
  * The party votes opened so far, which numbers the next one.
  */
-ballots: number, };
+ballots?: number, };

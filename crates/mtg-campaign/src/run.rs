@@ -567,7 +567,7 @@ pub struct Run {
     pub ballot: Option<Ballot>,
     /// The party votes opened so far, which numbers the next one.
     #[serde(default, skip_serializing_if = "none_yet")]
-    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "ts", ts(as = "Option<u32>", optional))]
     pub ballots: u32,
 }
 
