@@ -1,4 +1,4 @@
-/** Goal: `?prompt=targets|targets-two|targets-trigger|targets-many|order|yesno|option|option-players|reassemble|mode|mode-two|mode-trigger` and those on a clock hand the viewer, at every seat count, a decision the wire parser accepts and whose players and cards are on the table, a spell that can be taken back and a triggered ability that cannot, and each can be drawn and answered on the dev table, which clears it. */
+/** Goal: `?prompt=targets|targets-two|targets-trigger|targets-many|order|yesno|option|option-players|reassemble|mode|mode-two|mode-trigger` and those on a clock hand the viewer, at every seat count, a decision the wire parser accepts and whose players and cards are on the table, a spell that can be taken back and a triggered ability that cannot, and each can be drawn and answered on the dev table, which clears it; the reassembly asks through a Contraption of the viewer's on the battlefield, with or without `?states=1`. */
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -139,6 +139,24 @@ describe('the mode decisions', () => {
     }
     expect([can('mode'), can('mode-two'), can('mode-trigger')]).toEqual([true, true, false])
   })
+})
+
+describe('the reassembly', () => {
+  it.each([{ seats: 2 }, { seats: 4 }, { seats: 4, states: true as const }, { seats: 4, boss: 1 }])(
+    'asks through one Contraption of the viewer on the battlefield at %j',
+    (options) => {
+      const { pending, view } = fixtureGame({ ...options, prompt: 'reassemble' }).session.store.getState()
+      const kind = must(pending).decision.kind
+      if (!('ChooseOption' in kind)) throw new Error('not an option decision')
+      const source = must(view).objects.find((o) => o.id === kind.ChooseOption.source)
+      expect(source?.zone).toBe('Battlefield')
+      expect(source?.controller).toBe(must(view).viewer)
+      expect(source?.subtypes).toContain('Contraption')
+      expect(source?.types).not.toContain('Creature')
+      const assembled = must(view).objects.filter((o) => o.permanent?.sprocket != null && o.controller === 0)
+      expect(assembled).toHaveLength(1)
+    },
+  )
 })
 
 describe('the target decisions', () => {

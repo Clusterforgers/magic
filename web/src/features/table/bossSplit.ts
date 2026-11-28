@@ -259,3 +259,18 @@ export function holdBoss(
     better(bossCard, fresh.bossCard, roomy.bossCard)
   return grows ? fresh : { ...held, heroCard, bossCard }
 }
+
+/**
+ * The widest card the boss's own board may draw in `split`: its minions narrow the side's card (`bossCard`), but the
+ * boss's wide board takes up to `BOSS_SCALE` of the card your board draws in its row, so it fills its row rather than
+ * a short band; its own fit in its box keeps it whole. 0 where the side has no card (each board its own fit).
+ */
+export function leadCard(input: BossSplitInput, split: BossSplit, limits: LaneLimits = LANE_LIMITS): number {
+  if (split.bossCard === 0) return 0
+  const { at, rungs } = ladderOf(limits)
+  const gap = input.allies.length === 0 ? 0 : finite(input.gap)
+  const counts = permanentsIn(input.own.counts) > 0 ? input.own.counts : OWN_READY_COUNTS
+  const room = split.own - split.band - gap - finite(input.ownChrome)
+  const own = at(highestRung(rungs, (rung) => laneHeight(input.own.width, counts, at(rung), limits) <= room))
+  return Math.max(split.bossCard, Math.floor(Math.max(split.heroCard, own) * BOSS_SCALE))
+}

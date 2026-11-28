@@ -8,7 +8,7 @@ One item is one piece of about 15 minutes and one line: the outcome, the cards i
 
 - The game is live at https://magic.hivemindcloud.dk (k3s; `docs/deploy.md`); `scripts/release.sh` releases a landed batch.
 - Live: foundations, team play (Two-Headed Giant and N v N teams), card data, engine core, protocol and server, game flow, Commander, the web table with prompts for every decision kind, lobby, deck builder and precon browser, manual play, card review, tutorials and the Learn page, Delves (four themes, bosses balanced for one to six heroes), deployment.
-- Cards: 94.7% of the 32,116 Commander cards play automatically (Verified 22,622, Read 4,863, Unverified 2,935); Partial (973) and Manual (723) cards play through by-hand clauses. Run `mtg-cli compile` and `coverage` before quoting newer numbers.
+- Cards: 99.95% of the 32,643 Commander cards play automatically (Verified 24,821, Read 4,641, Unverified 3,164); Partial (16, the sticker sheets) and Manual (1) cards play through by-hand clauses. Run `mtg-cli compile` and `coverage` before quoting newer numbers.
 - In progress: tutorial fixes and card coverage (`docs/cards-backlog.md`).
 - Open: the database commit time (db1).
 
@@ -92,6 +92,7 @@ Items that touch the running game come first; the play-session findings (pf) lea
 
 The table and its prompts are live; the items below polish them.
 
+- [ ] (uw1f) At 1920x1080 a Two-Headed Giant pod draws its "Team" chip over the "SHARED" life label, and a four-seat table draws the right-hand seat's cards small and cramped beside the other boards
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws each card in its precon art instead of the card's default picture
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step." (Stasis Field and Stasis Cell are Verified)
 - [ ] (dk1b2b) The other Sieges' unread clauses: the enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn (X lands) and Regatha (two targets), and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
@@ -99,11 +100,6 @@ The table and its prompts are live; the items below polish them.
 - [ ] (dk1c5c) Rooms: a token copy of a half (Blu) and the copiable door state (CR 707.2)
 - [ ] (mb5) `/dev/table?cards=real` over a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
-- [ ] (uw1a) The boss's board in a boss fight fills its row at 1920x1080: its cards keep at least 60 % of the heroes' size instead of a short band under empty felt
-- [ ] (uw1b) The coach's pointer stands on the side of the lit part that faces the coach card and covers no text of the page (the lexicon's search on a phone and at 1400 px)
-- [ ] (uw1c) The side column's pod of a team seat keeps its name, team chip, "you" and priority dot on one line, so the life total stands where it does in a duel
-- [ ] (uw1d) `/dev/table?prompt=reassemble` asks through one of the viewer's Contraptions on the battlefield without `states=1`, never a creature
-- [ ] (uw1e) The dock above the pass controls never scrolls under a coarse pointer: the 44 px press areas of its buttons and switches stay inside it
 
 - [ ] Playwright games with corpus decks that ask every decision kind
 

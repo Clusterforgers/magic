@@ -33,6 +33,8 @@ interface BossSideProps {
   pod: PodPlace
   /** The widest card the boss's side draws in px (`PartyRows.bossCard`); null leaves each board its own fit. */
   card?: number | null
+  /** The widest card the boss's own board draws in px (`PartyRows.leadCard`); `card` when left out. */
+  lead?: number | null
   onFocusSeat: (seat: PlayerId) => void
   /** The boss's pod line keeps its figures to one row (a phone). */
   oneRow?: boolean
@@ -108,10 +110,19 @@ function StripZones({ seat }: { seat: PlayerId | null }) {
   )
 }
 
-function BossSideBody({ plan, size, pod, card, onFocusSeat, oneRow = false, fold = false }: BossSideProps) {
+function BossSideBody({
+  plan,
+  size,
+  pod,
+  card,
+  lead,
+  onFocusSeat,
+  oneRow = false,
+  fold = false,
+}: BossSideProps) {
   const [boss, ...minions] = plan.boards
   const { gone, playing } = useGone(minions)
-  const bossGrid = useCapped(null, card)
+  const bossGrid = useCapped(null, lead ?? card)
   const abilities = boss === undefined ? null : <BossAbilitiesBar seat={boss} />
   if (plan.tiles.length > 0) {
     // A short phone draws the focused board's zones at the end of the tiles' line rather than on a line of their own.

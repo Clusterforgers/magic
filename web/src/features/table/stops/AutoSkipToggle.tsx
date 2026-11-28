@@ -45,10 +45,10 @@ export function AutoSkipToggle({ passTurn = true }: { passTurn?: boolean }) {
       data-slot="auto-skip"
       className="inline-flex flex-wrap items-center justify-end gap-1"
     >
-      <label className="flex h-8 items-center gap-1.5 px-1 text-xs font-medium">
+      <label className="flex h-8 items-center gap-1.5 px-1 text-xs font-medium pointer-coarse:h-11">
         <Switch
           data-slot="auto-skip-switch"
-          // Its press target ends at the 32 px line, so the dock that holds it never scrolls for it.
+          // Its press target ends at the line (32 px, 44 under a finger), so the dock that holds it never scrolls for it.
           className="after:-inset-y-1.5"
           checked={on}
           disabled={!online}
