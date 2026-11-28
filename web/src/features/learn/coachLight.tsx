@@ -1,5 +1,7 @@
 import type { Target } from './anchors'
-import { POINTER_PX, pointerPlace } from './coachPlace'
+import { useLayoutEffect, useState } from 'react'
+import { POINTER_PX, pointerBox, pointerChoices } from './coachPlace'
+import type { PointerPlace } from './coachPlace'
 import type { Box } from './resolve'
 import './coach.css'
 
@@ -16,9 +18,49 @@ function Scrim({ holes, size }: { holes: readonly Box[]; size: { width: number; 
   )
 }
 
+const meets = (a: Box, b: DOMRect): boolean =>
+  a.x < b.right && b.left < a.x + a.width && a.y < b.bottom && b.top < a.y + a.height
+
+/** Whether page text lies in `box` where it shows: the topmost element under it, past the coach's own layer. */
+function textUnder(box: Box): boolean {
+  if (typeof document.elementsFromPoint !== 'function') return false
+  const points: [number, number][] = [
+    [box.x + box.width / 2, box.y + box.height / 2],
+    [box.x + 2, box.y + 2],
+    [box.x + box.width - 2, box.y + 2],
+    [box.x + 2, box.y + box.height - 2],
+    [box.x + box.width - 2, box.y + box.height - 2],
+  ]
+  return points.some(([x, y]) => {
+    const top = document.elementsFromPoint(x, y).find((each) => each.closest('[data-coach-layer]') === null)
+    if (top === undefined) return false
+    const walker = document.createTreeWalker(top, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      if ((node.textContent ?? '').trim() === '') continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      if ([...range.getClientRects()].some((rect) => rect.width > 0 && meets(box, rect))) return true
+    }
+    return false
+  })
+}
+
+/** The first of `choices` that covers no text of the page, else the first. */
+function usePointer(choices: readonly PointerPlace[]): PointerPlace | null {
+  const key = JSON.stringify(choices)
+  const [picked, setPicked] = useState(0)
+  useLayoutEffect(() => {
+    const free = choices.findIndex((each) => !textUnder(pointerBox(each)))
+    setPicked(free < 0 ? 0 : free)
+    // The choices are read by their key: a new array of the same places measures nothing anew.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return choices[picked] ?? choices[0] ?? null
+}
+
 /**
  * The coach's light: the scrim with its holes, a ring on each lit box and the pointer that bobs toward the first, from
- * the side that faces the coach card (`pointerPlace`).
+ * the side that faces the coach card where that covers no text (`pointerChoices`).
  */
 export function Light({
   rings,
@@ -34,7 +76,7 @@ export function Light({
   card?: Box | null
 }) {
   const first = rings[0]
-  const pointer = first === undefined ? null : pointerPlace(first, card)
+  const pointer = usePointer(first === undefined ? [] : pointerChoices(first, card))
   return (
     <>
       <Scrim holes={rings} size={size} />

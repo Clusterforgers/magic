@@ -109,6 +109,7 @@ export function CoachTour({
       data-tour-index={index}
       data-tour-count={count}
       data-coach-lit={page.lit.map((each) => each.via ?? each.target).join('|')}
+      data-coach-layer
       className={cn('fixed inset-0 z-[60]', passThrough && 'pointer-events-none')}
     >
       <Light

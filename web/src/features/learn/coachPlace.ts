@@ -66,6 +66,32 @@ export function pointerPlace(ring: Box, card: Box | null): PointerPlace {
   return ring.y < 24 ? below : above
 }
 
+/**
+ * Every place of `ring`'s pointer, `pointerPlace` first, then the other sides (each across from the card where it can
+ * be): the light takes the first that covers no text of the page.
+ */
+export function pointerChoices(ring: Box, card: Box | null): PointerPlace[] {
+  const first = pointerPlace(ring, card)
+  const half = POINTER_OFF + POINTER_PX / 2
+  const toward = card ?? ring
+  const x = clamp(toward.x + toward.width / 2, ring.x + 8, ring.x + ring.width - 8)
+  const y = clamp(toward.y + toward.height / 2, ring.y + 8, ring.y + ring.height - 8)
+  const all: PointerPlace[] = [
+    { side: 'below', x, y: ring.y + ring.height + half },
+    { side: 'above', x, y: ring.y - half },
+    { side: 'right', x: ring.x + ring.width + half, y },
+    { side: 'left', x: ring.x - half, y },
+  ]
+  return [first, ...all.filter((each) => each.side !== first.side)]
+}
+
+/** The box the pointer's triangle covers at `place`. */
+export function pointerBox(place: PointerPlace): Box {
+  const upright = place.side === 'above' || place.side === 'below'
+  const [width, height] = upright ? [16, POINTER_PX] : [POINTER_PX, 16]
+  return { x: place.x - width / 2, y: place.y - height / 2, width, height }
+}
+
 const overlap = (a: Box, b: Box, pad = 0): number => {
   const width = Math.min(a.x + a.width, b.x + b.width + pad) - Math.max(a.x, b.x - pad)
   const height = Math.min(a.y + a.height, b.y + b.height + pad) - Math.max(a.y, b.y - pad)
