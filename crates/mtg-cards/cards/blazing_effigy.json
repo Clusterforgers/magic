@@ -19,9 +19,9 @@
                     "Sum": [
                       3,
                       {
-                        "DamageDealtByTo": {
-                          "by": { "Each": ["Other", { "Named": "Blazing Effigy" }] },
-                          "to": "This"
+                        "DamageToFromSources": {
+                          "to": "This",
+                          "by": ["Other", { "Named": "Blazing Effigy" }]
                         }
                       }
                     ]
