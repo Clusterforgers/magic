@@ -716,6 +716,10 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             crate::rules::fold_expired(state, *effect)?;
         }
         Event::R509PilesAssigned { .. } => state.rng_index += 1,
+        Event::P170aSectorsAssigned { sectors, .. } => {
+            crate::p170a_sectors::p170a_fold_assigned(state, sectors)?;
+        }
+        Event::P170aSectorsLost => crate::p170a_sectors::p170a_fold_lost(state),
         Event::R706VisitAsks { .. } => state.un33.r706_visit = Some(Vec::new()),
         Event::DieRolled { player, result, .. } => {
             crate::r6401_history::r6401_note_roll(state, *result);
@@ -1195,6 +1199,26 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
         Event::AttractionDeckShuffled { player, order } => {
             state.rng_index += 1;
             crate::un33_attractions::fold_shuffled(state, *player, order)
+        }
+        Event::P170bContraptionDeckShuffled { player, order } => {
+            state.rng_index += 1;
+            crate::p170b_contraptions::fold_shuffled(state, *player, order)
+        }
+        Event::P170bAssembled {
+            contraption,
+            sprocket,
+            ..
+        } => crate::p170b_contraptions::fold_assembled(state, *contraption, *sprocket),
+        Event::P170bSprocketMoved { player, sprocket } => {
+            crate::p170b_contraptions::fold_moved(state, *player, *sprocket);
+            Ok(())
+        }
+        Event::P170bCranked { .. } => {
+            crate::p170b_contraptions::fold_cranked(state);
+            Ok(())
+        }
+        Event::P170bReassembled { moved, .. } => {
+            crate::p170b_contraptions::fold_reassembled(state, *moved)
         }
         Event::RolledToVisit {
             player, visited, ..

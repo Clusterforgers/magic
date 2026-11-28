@@ -55,6 +55,11 @@ pub enum HiddenEvent {
         /// Owner of the deck.
         player: PlayerId,
     },
+    /// A Contraption deck was shuffled; the new order is known to nobody.
+    P170bContraptionDeckShuffled {
+        /// Owner of the deck.
+        player: PlayerId,
+    },
     /// A library was shuffled; the new order is known to nobody.
     LibraryShuffled {
         /// Owner of the library.
@@ -335,6 +340,9 @@ fn redact(before: &GameState, event: &Event, viewer: PlayerId) -> Option<HiddenE
         Event::AttractionDeckShuffled { player, .. } => {
             Some(HiddenEvent::AttractionDeckShuffled { player: *player })
         }
+        Event::P170bContraptionDeckShuffled { player, .. } => {
+            Some(HiddenEvent::P170bContraptionDeckShuffled { player: *player })
+        }
         Event::LibraryRefilled { player, order } => Some(HiddenEvent::LibraryRefilled {
             player: *player,
             count: count(order.len()),
@@ -534,6 +542,12 @@ fn redact(before: &GameState, event: &Event, viewer: PlayerId) -> Option<HiddenE
         | Event::Unprepared { .. }
         | Event::Suspected { .. }
         | Event::Unsuspected { .. }
+        | Event::P170aSectorsAssigned { .. }
+        | Event::P170bAssembled { .. }
+        | Event::P170bSprocketMoved { .. }
+        | Event::P170bCranked { .. }
+        | Event::P170bReassembled { .. }
+        | Event::P170aSectorsLost
         | Event::Solved { .. }
         | Event::Harnessed { .. }
         | Event::DayNightChanged { .. }
@@ -1113,8 +1127,7 @@ fn note_names(state: &GameState, viewer: PlayerId, names: &mut BTreeMap<ObjectId
 fn shown_now(state: &GameState) -> Vec<Shown> {
     state
         .resolving()
-        .map(|resolving| resolving.shown().to_vec())
-        .unwrap_or_default()
+        .map_or_default(|resolving| resolving.shown().to_vec())
 }
 
 /// Adds to each viewer's sightings the cards shown to them since `known`, as they see them now (the first sighting of

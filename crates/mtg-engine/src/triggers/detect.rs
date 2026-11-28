@@ -302,6 +302,11 @@ enum Happened {
         player: PlayerId,
         attraction: ObjectId,
     },
+    /// A player cranked a Contraption, once for each cranked.
+    P170bCranked {
+        player: PlayerId,
+        contraption: ObjectId,
+    },
     /// A campaign phase of a player began, its emblem the new object.
     PhaseBegan { player: PlayerId, emblem: ObjectId },
     /// A player claimed the prize of an Attraction.
@@ -1557,6 +1562,18 @@ fn about_players_and_permanents(
             player: *player,
             emblem: *emblem,
         }),
+        Event::P170bCranked {
+            player,
+            contraptions,
+            ..
+        } => found.extend(
+            contraptions
+                .iter()
+                .map(|contraption| Happened::P170bCranked {
+                    player: *player,
+                    contraption: *contraption,
+                }),
+        ),
         Event::PrizeClaimed { player, attraction } => found.push(Happened::PrizeClaimed {
             player: *player,
             attraction: *attraction,
@@ -1877,8 +1894,7 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
                     // "If mana from a Treasure was spent to cast it" stays readable after the spell resolves.
                     cause.r113_spent_from = state
                         .object(reference.id)
-                        .map(|spell| spell.mana_spent_from().to_vec())
-                        .unwrap_or_default();
+                        .map_or_default(|spell| spell.mana_spent_from().to_vec());
                     cause
                 },
             )
@@ -2122,6 +2138,16 @@ fn matching_player_action(
                     .is_some_and(|lights| lights.lit(*result)))
             .then(|| counted(state, vec![Target::Player(*player)], 0))
         }
+        // A crank ability triggers for the Contraption its controller cranks.
+        (
+            TriggerPattern::P170bCranked {},
+            Happened::P170bCranked {
+                player,
+                contraption,
+            },
+        ) => (scope.source.id == *contraption
+            && crate::characteristics::controller_of(state, scope.source.id) == Some(*player))
+        .then(|| counted(state, vec![Target::Player(*player)], 0)),
         // A prize ability triggers for the Attraction whose prize its controller claims.
         (TriggerPattern::Prize {}, Happened::PrizeClaimed { player, attraction }) => {
             (scope.source.id == *attraction
@@ -2991,12 +3017,10 @@ fn causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) -> V
         // "Whenever a +1/+1 counter is removed from ~" triggers once for each counter removed (CR 603.2c), each with
         // an amount of one; "one or more counters" is a `Batch`.
         (TriggerPattern::CountersRemoved { .. }, Happened::Counters { delta, .. }) => {
-            matching(pattern, happened, scope)
-                .map(|cause| {
-                    let one = Cause { amount: 1, ..cause };
-                    (0..delta.unsigned_abs()).map(|_| one.clone()).collect()
-                })
-                .unwrap_or_default()
+            matching(pattern, happened, scope).map_or_default(|cause| {
+                let one = Cause { amount: 1, ..cause };
+                (0..delta.unsigned_abs()).map(|_| one.clone()).collect()
+            })
         }
         _ => matching(pattern, happened, scope).into_iter().collect(),
     }

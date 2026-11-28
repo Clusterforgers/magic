@@ -315,6 +315,7 @@ pub(crate) fn reads_of_ref(reference: &Ref) -> Traits {
         | Ref::R111LastDamagedYou(_)
         | Ref::R111BlockedController { .. }
         | Ref::R111Object(_)
+        | Ref::R6072Source { .. }
         | Ref::R115Causer
         | Ref::R4700OtherChosen
         | Ref::Promised
@@ -451,7 +452,8 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::BlockedThisTurn(_)
         | Pred::DealtDamageThisTurn(_)
         | Pred::R6100DamagedThisGameBy(_)
-        | Pred::EnteredSinceLastTurn(_) => Traits::NONE,
+        | Pred::EnteredSinceLastTurn(_)
+        | Pred::P170aInSector(_) => Traits::NONE,
         Pred::WasCast { by, .. } => by.as_ref().map_or(Traits::NONE, reads_of_ref),
         Pred::DidThisTurn { by, to, .. } => by
             .iter()

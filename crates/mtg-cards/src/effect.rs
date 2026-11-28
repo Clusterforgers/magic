@@ -559,6 +559,8 @@ pub enum ValueKind {
     OptionsNotNoted(Vec<String>),
     /// A letter of the English alphabet ("choose a letter"), remembered as a word of one lowercase letter.
     Letter,
+    /// A sector of space sculptor: alpha, beta or gamma ("the sector of your choice"), remembered as its word.
+    P170aSector,
     /// One of the spells the player `caster` names cast this turn that the selector matches as cast ("one of those sorcery
     /// spells"), remembered as the damage it dealt this turn after prevention.
     R111SpellDamage {
@@ -1532,6 +1534,17 @@ pub enum Effect {
         #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
         who: Ref,
         /// How many Attractions.
+        #[serde(default = "Amount::one", skip_serializing_if = "Amount::is_one")]
+        count: Amount,
+    },
+    /// "Assemble a Contraption" (Unstable): the player puts the top card of their Contraption deck onto the battlefield
+    /// and assigns it to one of their three sprockets, once for each of `count`; a player without a Contraption deck
+    /// assembles nothing.
+    P170bAssemble {
+        /// Who assembles.
+        #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
+        who: Ref,
+        /// How many Contraptions.
         #[serde(default = "Amount::one", skip_serializing_if = "Amount::is_one")]
         count: Amount,
     },

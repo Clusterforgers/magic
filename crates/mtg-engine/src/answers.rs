@@ -144,8 +144,8 @@ fn table_answer(
     }
 }
 
-/// The answer to a choice among options: the untap step's choice of a card type (`r112_untap_type`), else a question
-/// of the announcement or the resolution.
+/// The answer to a choice among options: the untap step's choice of a card type (`r112_untap_type`), the end step's
+/// reassembly of a Contraption, else a question of the announcement or the resolution.
 fn option_or_untap(
     state: &GameState,
     player: mtg_core::ids::PlayerId,
@@ -155,6 +155,8 @@ fn option_or_untap(
 ) -> Result<Outcome, EngineError> {
     if !announcing && crate::r112_untap_type::r112_asks(state) {
         crate::r112_untap_type::r112_answer(state, player, choice).map(Outcome::Events)
+    } else if !announcing && crate::p170b_contraptions::asks_reassembly(state) {
+        crate::p170b_contraptions::reassembly_answer(state, player, choice).map(Outcome::Events)
     } else {
         choose::option_answer(player, options, choice, announcing)
     }
@@ -170,7 +172,7 @@ fn undo(announcing: bool, kind: &DecisionKind) -> Result<Outcome, EngineError> {
 }
 
 /// The answer to a choice of cards the game itself asks outside any resolution: which permanents stay tapped in the untap
-/// step, and else the legend rule.
+/// step, which Contraptions to crank, and else the legend rule.
 fn table_cards(
     state: &GameState,
     options: &choose::CardsOptions,
@@ -178,6 +180,8 @@ fn table_cards(
 ) -> Result<Outcome, EngineError> {
     if crate::steps::asks_untap(state) {
         crate::steps::untap_answer(state, options, choice)
+    } else if crate::p170b_contraptions::asks_crank(state, options) {
+        crate::p170b_contraptions::crank_answer(state, options, choice)
     } else {
         crate::legend::answer(state, options, choice)
     }
@@ -330,6 +334,9 @@ pub(crate) fn handle(
         }
         (DecisionKind::R509BlockPiles(options), Answer::R509BlockPiles(piles)) => {
             crate::r509_piles::r509_answer(state, player, options, &piles)
+        }
+        (DecisionKind::P170aAssignSectors(options), Answer::P170aAssignSectors(sectors)) => {
+            crate::p170a_sectors::p170a_answer(player, options, &sectors)
         }
         (kind, Answer::Undo) => undo(pending.is_some(), kind),
         (kind, answer) => Err(IllegalAnswer::WrongKind {

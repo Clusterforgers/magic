@@ -74,6 +74,7 @@ mod counters;
 mod create;
 mod created_other;
 mod cx8_wholes;
+mod cx8a_wholes;
 mod d14_wordings;
 mod damage;
 mod day_night;
@@ -189,6 +190,7 @@ mod p164_wholes;
 mod p165_wholes;
 mod p166_wholes;
 mod p170_wholes;
+mod p170a_wholes;
 mod pairs;
 mod pay_phrases;
 mod payments;
@@ -254,6 +256,7 @@ mod r122_02_wholes;
 mod r123_01_wholes;
 mod r123_02_wholes;
 pub(crate) use r116_reminder_tokens::r116_is_reminder_token;
+mod p170c_contraptions;
 mod r117_01_joins;
 mod r11w_tallies;
 mod r120_01_atoms;
@@ -969,6 +972,9 @@ fn clause_read(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<
     if let Some(found) = p166_wholes::p166_whole_read(text) {
         return Some(found);
     }
+    if let Some(found) = p170a_wholes::p170a_whole_read(text) {
+        return Some(found);
+    }
     if let Some(found) = p163_wholes::p163_whole_read(text) {
         return Some(found);
     }
@@ -976,6 +982,9 @@ fn clause_read(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<
         return Some(found);
     }
     if let Some(found) = cx8_wholes::cx8_whole_read(text) {
+        return Some(found);
+    }
+    if let Some(found) = cx8a_wholes::cx8a_whole_read(text) {
         return Some(found);
     }
     if let Some(found) = r123_02_wholes::r123_02_whole_read(text) {

@@ -215,7 +215,11 @@ pub fn apply_answer(
                     | IllegalAnswer::TooLittleValue { .. }
                     | IllegalAnswer::TooFewCardTypes { .. }
                     | IllegalAnswer::WrongPick(
-                        R5518_ALIKE_SAME_NAME | R5518_ALIKE_SHARE_COLOR | R112_ONE_GRAVEYARD,
+                        R5518_ALIKE_SAME_NAME
+                        | R5518_ALIKE_SHARE_COLOR
+                        | R702_ALIKE_SHARE_CARD_TYPE
+                        | R6012_ALIKE_SHARE_CREATURE_TYPE
+                        | R112_ONE_GRAVEYARD,
                     ),
                 ),
             ) => error,
@@ -286,6 +290,10 @@ pub fn apply_answer(
 const R5518_ALIKE_SAME_NAME: &str = "cards with the same name";
 /// The refusal of a pick of cards that share no color.
 const R5518_ALIKE_SHARE_COLOR: &str = "cards that share a color";
+/// The refusal of a pick of cards that share no card type (Craft with two that share a card type).
+const R702_ALIKE_SHARE_CARD_TYPE: &str = "cards that share a card type";
+/// The refusal of a pick of objects that share no creature type (a behold before its type is chosen).
+const R6012_ALIKE_SHARE_CREATURE_TYPE: &str = "objects that share a creature type";
 
 /// Whether a pick of cards may take every card offered: its upper bound reaches them all.
 fn takes_all(options: &CardsOptions) -> bool {
@@ -894,7 +902,22 @@ impl RandomBot {
                 let chosen = self.subset(&creatures, count);
                 Answer::R509BlockPiles(options.spread(&chosen))
             }
+            DecisionKind::P170aAssignSectors(options) => {
+                Answer::P170aAssignSectors(self.p170a_sectors(&options.creatures))
+            }
         }
+    }
+
+    /// Each creature in a sector at random.
+    fn p170a_sectors(
+        &mut self,
+        creatures: &[ObjectId],
+    ) -> Vec<(ObjectId, mtg_engine::p170a_sectors::Sector)> {
+        let all = mtg_engine::p170a_sectors::Sector::ALL;
+        creatures
+            .iter()
+            .map(|creature| (*creature, all[self.rng.index(all.len())]))
+            .collect()
     }
 
     fn pick<T: Copy>(&mut self, from: &[T], count: usize) -> Vec<T> {

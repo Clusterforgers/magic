@@ -1445,8 +1445,7 @@ impl<'a> Scope<'a> {
             .state
             .object(self.source.id)
             .filter(|object| object.counter() == self.source.counter)
-            .map(|object| object.delved().to_vec())
-            .unwrap_or_default();
+            .map_or_default(|object| object.delved().to_vec());
         delved
             .into_iter()
             .filter(|card| {
@@ -1465,8 +1464,7 @@ impl<'a> Scope<'a> {
             .object(self.source.id)
             .filter(|object| object.counter() == self.source.counter)
             .and_then(|object| object.permanent.as_ref())
-            .map(|permanent| permanent.r6702_crafted.clone())
-            .unwrap_or_default()
+            .map_or_default(|permanent| permanent.r6702_crafted.clone())
             .into_iter()
             .filter(|card| {
                 self.state.object(card.id).is_some_and(|object| {
@@ -1560,6 +1558,10 @@ impl<'a> Scope<'a> {
             Ref::R111LastDamagedYou(by) => self.r111_last_damaged_you(by)?,
             Ref::R111BlockedController { of, by } => self.r111_blocked_controller(of, by)?,
             Ref::R111Object(id) => crate::r111_triggering::r111_object(state, *id),
+            Ref::R6072Source { id, counter } => vec![Target::Object(ObjectRef {
+                id: *id,
+                counter: *counter,
+            })],
             Ref::Opponents | Ref::Teammates => self.r4710_side(reference),
             Ref::EachPlayer | Ref::R6501PlayersFromYou => self.r6501_turn_order(reference),
             Ref::This => vec![Target::Object(self.source)],
@@ -2311,10 +2313,7 @@ impl<'a> Scope<'a> {
         seen: &Seen<'_>,
     ) -> Result<bool, ResolveError> {
         let types = |one: &Seen<'_>| -> (Vec<Subtype>, bool, Vec<Subtype>) {
-            let printed = one
-                .card
-                .map(|c| c.card().subtypes.clone())
-                .unwrap_or_default();
+            let printed = one.card.map_or_default(|c| c.card().subtypes.clone());
             let listed = one
                 .chars
                 .subtypes
@@ -2649,6 +2648,12 @@ impl<'a> Scope<'a> {
             Pred::R6500StartedTurnUntapped => {
                 seen.zone == Zone::Battlefield
                     && self.state.r5522.r6500_untapped.contains(&reference)
+            }
+            Pred::P170aInSector(name) => {
+                seen.zone == Zone::Battlefield
+                    && matches!(self.chosen_value(name), Some(Chosen::Word(word))
+                        if crate::p170a_sectors::p170a_sector_of(state, reference.id)
+                            .is_some_and(|sector| sector.word() == word))
             }
             Pred::Modified
             | Pred::RingBearer
@@ -3212,8 +3217,7 @@ impl<'a> Scope<'a> {
                 let name = self
                     .state
                     .source_object(self.source.id)
-                    .map(|source| source.card().name.clone())
-                    .unwrap_or_default();
+                    .map_or_default(|source| source.card().name.clone());
                 self.players(who)?
                     .into_iter()
                     .map(|player| {

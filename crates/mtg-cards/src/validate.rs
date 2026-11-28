@@ -695,7 +695,7 @@ impl<'a> Walker<'a> {
         if *r == Ref::R115Causer {
             self.uses("Ref", "R115Causer");
         }
-        if matches!(r, Ref::R111Object(_)) {
+        if matches!(r, Ref::R111Object(_) | Ref::R6072Source { .. }) {
             self.problem("an object is fixed by the engine and never named in a card file");
         }
         if matches!(r, Ref::R110Seat(_)) {
@@ -737,7 +737,12 @@ impl<'a> Walker<'a> {
             | Ref::Defending => {
                 self.expect(Kind::Player, want);
             }
-            Ref::This | Ref::Attached | Ref::Granter | Ref::Convoked | Ref::R111Object(_) => {
+            Ref::This
+            | Ref::Attached
+            | Ref::Granter
+            | Ref::Convoked
+            | Ref::R111Object(_)
+            | Ref::R6072Source { .. } => {
                 self.expect(Kind::Object, want);
             }
             Ref::PlayersWhere { who, test } => {
@@ -1070,7 +1075,9 @@ impl<'a> Walker<'a> {
             // An Aura is attached to a permanent, or to a player it enchants ("Curses attached to you").
             Pred::AttachedTo(r) => self.reference(r, Kind::Either),
             Pred::EnchantableBy(r) => self.reference(r, Kind::Object),
-            Pred::ChosenAs(name) | Pred::R6600OnlyControllersColor(name) => self.chosen_as(name),
+            Pred::ChosenAs(name)
+            | Pred::R6600OnlyControllersColor(name)
+            | Pred::P170aInSector(name) => self.chosen_as(name),
             Pred::Named(name) => self
                 .names
                 .push((self.face, self.current_path(), name.clone())),
@@ -3532,6 +3539,7 @@ impl<'a> Walker<'a> {
             TriggerPattern::PutOnStack { what } => self.at("what", |w| w.selector(what)),
             TriggerPattern::DayNightChanges { .. }
             | TriggerPattern::DoorUnlocked { .. }
+            | TriggerPattern::P170bCranked {}
             | TriggerPattern::Visit {}
             | TriggerPattern::Prize {}
             | TriggerPattern::R115ChoosesTargets { .. }
@@ -3772,6 +3780,7 @@ impl<'a> Walker<'a> {
                 | TriggerPattern::BecomesMonarch { .. }
                 | TriggerPattern::TakesInitiative { .. }
                 | TriggerPattern::Ventured { .. }
+                | TriggerPattern::P170bCranked {}
                 | TriggerPattern::Visit {}
                 | TriggerPattern::RolledToVisit { .. }
                 | TriggerPattern::VisitedAttraction { .. }
@@ -4372,6 +4381,7 @@ impl Walker<'_> {
             | Ref::Departed(_)
             | Ref::SourceOf(_)
             | Ref::R111Object(_)
+            | Ref::R6072Source { .. }
             | Ref::Each(_) => Kind::Object,
             Ref::Target(index) => self
                 .scope
@@ -5205,7 +5215,9 @@ impl Walker<'_> {
                     w.problem("one sticker is `up_to` 0");
                 }
             }
-            Effect::Incubate { who, count } | Effect::OpenAttraction { who, count } => {
+            Effect::Incubate { who, count }
+            | Effect::OpenAttraction { who, count }
+            | Effect::P170bAssemble { who, count } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("count", |w| w.amount(count));
             }
@@ -7458,6 +7470,7 @@ impl Walker<'_> {
             | GameRule::Draft(_)
             | GameRule::ReverseTurnOrder
             | GameRule::R509BlockPiles
+            | GameRule::P170aSectorBlocks
             | GameRule::AttackOnlyNearest(_)
             | GameRule::DamageAsWither
             | GameRule::ManaBurn
@@ -7841,6 +7854,7 @@ impl Walker<'_> {
             | ReplaceWhen::TurnedFaceUp { what }
             | ReplaceWhen::Explores { what }
             | ReplaceWhen::Connives { what }
+            | ReplaceWhen::P170bAssembles { what }
             | ReplaceWhen::Enters { what }
             | ReplaceWhen::R6105Uncycled { what }
             | ReplaceWhen::R115UntapStep { what }
@@ -7919,6 +7933,11 @@ impl Walker<'_> {
         }
         if matches!(when, ReplaceWhen::LifeLoss { .. }) != matches!(by, ReplaceBy::LossTimes(_)) {
             self.problem("a loss of life is replaced only by a multiple of it, and only it is");
+        }
+        if matches!(when, ReplaceWhen::P170bAssembles { .. })
+            && !matches!(by, ReplaceBy::Multiply(_))
+        {
+            self.problem("an assembly is replaced only by a multiple of it");
         }
         crate::r406_actions::r406_check(when, by, |problem| self.problem(problem));
         crate::r4708_actions::r4708_check(when, by, |problem| self.problem(problem));

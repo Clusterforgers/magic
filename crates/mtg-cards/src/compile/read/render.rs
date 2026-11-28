@@ -653,7 +653,9 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
         super::lc4_wholes::lc4_add_wholes(ability, &mut texts);
         super::p170_wholes::p170_add_wholes(ability, &mut texts);
         super::p166_wholes::p166_add_wholes(ability, &mut texts);
+        super::p170a_wholes::p170a_add_wholes(ability, &mut texts);
         super::cx8_wholes::cx8_add_wholes(ability, &mut texts);
+        super::cx8a_wholes::cx8a_add_wholes(ability, &mut texts);
         super::r123_02_wholes::r123_02_add_wholes(ability, &mut texts);
         super::p158_wholes::p158_add_wholes(ability, &mut texts);
         super::p160_wholes::p160_add_wholes(ability, &mut texts);
@@ -776,7 +778,9 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
     super::lc4_wholes::lc4_add_wholes(ability, &mut texts);
     super::p170_wholes::p170_add_wholes(ability, &mut texts);
     super::p166_wholes::p166_add_wholes(ability, &mut texts);
+    super::p170a_wholes::p170a_add_wholes(ability, &mut texts);
     super::cx8_wholes::cx8_add_wholes(ability, &mut texts);
+    super::cx8a_wholes::cx8a_add_wholes(ability, &mut texts);
     super::r123_02_wholes::r123_02_add_wholes(ability, &mut texts);
     super::p158_wholes::p158_add_wholes(ability, &mut texts);
     super::p160_wholes::p160_add_wholes(ability, &mut texts);
@@ -3797,6 +3801,7 @@ impl Writer<'_> {
             Effect::OpenAttraction { .. }
             | Effect::RollToVisit { .. }
             | Effect::ClaimPrize { .. } => super::un33_attractions::un33_effect_text(effect)?,
+            Effect::P170bAssemble { .. } => super::p170c_contraptions::p170c_assemble_text(effect)?,
             Effect::PutSticker {
                 who,
                 on,

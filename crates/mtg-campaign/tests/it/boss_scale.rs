@@ -493,7 +493,11 @@ fn a_run_keeps_the_warbands_of_its_generation(
             .count()
     };
     for generation in PARTY_SCALE_FROM..WARBANDS_GROWN_FROM {
-        assert_eq!(warbands(generation), WARBANDS[beyond], "generation {generation}");
+        assert_eq!(
+            warbands(generation),
+            WARBANDS[beyond],
+            "generation {generation}"
+        );
     }
     assert_eq!(warbands(WARBANDS_GROWN_FROM), WARBANDS_GROWN[beyond]);
     // The grown count adds to the old one from the fourth hero on, more for each further hero.

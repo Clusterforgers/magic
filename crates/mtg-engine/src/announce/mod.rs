@@ -331,8 +331,7 @@ impl Needs {
             .ways
             .iter()
             .find(|way| way.is(choices))
-            .map(|way| way.parts.clone())
-            .unwrap_or_default();
+            .map_or_default(|way| way.parts.clone());
         parts.extend(optional::parts_paid(&self.optional, choices));
         parts.extend(splice::parts_paid(&self.splice, choices));
         parts.extend(self.r110_sacrifices.iter().cloned());
@@ -414,6 +413,9 @@ pub(crate) struct Done {
     pub(crate) rewound: Option<Unplayable>,
     /// The detail of `rewound`, read off the step that could not be met.
     pub(crate) rewound_why: Option<Why>,
+    /// The log notes for targets chosen at a hero other than the one a boss's side eyes (`spotlight_aim`), ahead of the
+    /// cast or activation that carries them.
+    pub(crate) aim_notes: Vec<crate::events::Event>,
 }
 
 impl Done {
@@ -530,8 +532,7 @@ impl Pending {
         let mut parts: Vec<Part> = self
             .needs
             .as_ref()
-            .map(|needs| needs.cost_parts(&self.choices))
-            .unwrap_or_default()
+            .map_or_default(|needs| needs.cost_parts(&self.choices))
             .iter()
             .map(|part| part.at(x))
             .collect();
