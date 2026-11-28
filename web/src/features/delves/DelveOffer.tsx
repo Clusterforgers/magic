@@ -461,7 +461,9 @@ export function DelveOffer({
                   variant={isRisky(relic) ? 'destructive' : 'default'}
                   disabled={busy}
                   onClick={() => take(i)}
-                  aria-label={partyVotes && isRisky(relic) ? `Ask the party for ${relic.name}` : `Take ${relic.name}`}
+                  aria-label={
+                    partyVotes && isRisky(relic) ? `Ask the party for ${relic.name}` : `Take ${relic.name}`
+                  }
                 >
                   {partyVotes && isRisky(relic) ? 'Ask the party' : 'Take'}
                 </Button>

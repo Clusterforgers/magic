@@ -15,17 +15,19 @@ import { clockWords, partyVotes, REFUSE, TAKE, tieRule } from './partyVote'
 
 /** Seconds left, counting down between the server's frames from the last one's figure. */
 function useCountdown(seconds: number | undefined, key: number): number | undefined {
-  const [left, setLeft] = useState(seconds)
+  // The seconds passed since the figure of this frame and vote; a new frame or vote starts from zero.
+  const [passed, setPassed] = useState({ seconds, key, elapsed: 0 })
   useEffect(() => {
-    setLeft(seconds)
     if (seconds === undefined) return
     const started = Date.now()
     const timer = setInterval(() => {
-      setLeft(Math.max(0, seconds - Math.floor((Date.now() - started) / 1000)))
+      setPassed({ seconds, key, elapsed: Math.floor((Date.now() - started) / 1000) })
     }, 1000)
     return () => clearInterval(timer)
   }, [seconds, key])
-  return left
+  if (seconds === undefined) return undefined
+  const elapsed = passed.seconds === seconds && passed.key === key ? passed.elapsed : 0
+  return Math.max(0, seconds - elapsed)
 }
 
 /** The party vote; nothing while none is open. */
@@ -47,7 +49,8 @@ export function BallotPanel({
   const me = view.me
   const mine = me === undefined ? undefined : ballot.votes[me]
   const voter = me !== undefined
-  const vote = (choice: number | undefined) => act(choice === undefined ? { kind: 'ballot' } : { kind: 'ballot', choice })
+  const vote = (choice: number | undefined) =>
+    act(choice === undefined ? { kind: 'ballot' } : { kind: 'ballot', choice })
   const torch = torchOf(run)
   const subject = ballot.subject
   const relicVote = 'Relic' in subject ? subject.Relic : null
@@ -93,8 +96,8 @@ export function BallotPanel({
           <CustomCardFrame card={relic} />
           <div className="grid gap-3">
             <p className="text-sm">
-              <strong className="text-destructive">Dangerous:</strong> its effect helps the boss too. The party decides
-              whether {asker ?? 'the hero'} takes it.
+              <strong className="text-destructive">Dangerous:</strong> its effect helps the boss too. The
+              party decides whether {asker ?? 'the hero'} takes it.
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               {[TAKE, REFUSE].map((choice) => (
@@ -102,7 +105,10 @@ export function BallotPanel({
                   key={choice}
                   aria-pressed={mine === choice}
                   variant={choice === TAKE ? 'destructive' : 'outline'}
-                  className={cn('min-h-11', mine === choice && 'ring-2 ring-delve ring-offset-2 ring-offset-delve-stone')}
+                  className={cn(
+                    'min-h-11',
+                    mine === choice && 'ring-2 ring-delve ring-offset-2 ring-offset-delve-stone',
+                  )}
                   disabled={busy || !voter}
                   onClick={() => vote(choice)}
                 >
@@ -144,7 +150,9 @@ export function BallotPanel({
                 {part.name}
                 {part.hero === me ? ' (you)' : ''}
               </span>
-              {torch === part.hero ? <FlameIcon aria-label="torch bearer" className="size-3.5 text-delve" /> : null}
+              {torch === part.hero ? (
+                <FlameIcon aria-label="torch bearer" className="size-3.5 text-delve" />
+              ) : null}
               <span className="text-muted-foreground">
                 {part.state === 'voted'
                   ? labelOf(part.choice).toLowerCase()

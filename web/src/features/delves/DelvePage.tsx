@@ -271,7 +271,11 @@ function RoomPanel({
   // The party vote stands in for the offer it decides: the asker's relic pick, a party event.
   const ballot = view.run.ballot
   const held =
-    asks(ballot, view.me) || (offer !== undefined && typeof offer === 'object' && 'Event' in offer && votesOn(ballot, offer.Event.event))
+    asks(ballot, view.me) ||
+    (offer !== undefined &&
+      typeof offer === 'object' &&
+      'Event' in offer &&
+      votesOn(ballot, offer.Event.event))
   const waiting = view.run.heroes.filter((h) => h.offers.length > 0).map((h) => h.name)
   const boss = content.bosses.find((entry) => entry.id === view.boss)
   const ways = view.run.map.nodes.find((n) => n.id === view.run.at)?.next.length ?? 0

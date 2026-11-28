@@ -25,7 +25,10 @@ function relicBallot(votes: Ballot['votes'] = { 0: 0 }): Ballot {
   }
 }
 
-function eventBallot(votes: Ballot['votes'] = {}, shut: (string | null)[] = [null, null, null, null]): Ballot {
+function eventBallot(
+  votes: Ballot['votes'] = {},
+  shut: (string | null)[] = [null, null, null, null],
+): Ballot {
   return {
     number: 2,
     subject: { Event: { event: 'toll' } },
@@ -61,7 +64,9 @@ describe('BallotPanel', () => {
     const act = panel(voting(relicBallot({ 0: 0, 2: 1 })))
     const vote = screen.getByRole('region', { name: 'Ana asks to take Wildfire Pact' })
     expect(within(vote).getByText(/Dangerous:/)).toBeInTheDocument()
-    expect(within(vote).getByText(/A tie refuses the relic, else goes to the torch bearer, Bo\./)).toBeInTheDocument()
+    expect(
+      within(vote).getByText(/A tie refuses the relic, else goes to the torch bearer, Bo\./),
+    ).toBeInTheDocument()
     expect(within(vote).getByRole('timer')).toHaveTextContent('1:35')
     const votes = within(within(vote).getByRole('list', { name: 'Party votes' }))
     expect(votes.getByText('Ana').closest('li')).toHaveTextContent('take it')

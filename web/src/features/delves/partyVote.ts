@@ -28,7 +28,9 @@ export function partyVotes(run: Run, ballot: Ballot): PartyVote[] {
 export function tieRule(run: Run, ballot: Ballot): string {
   const torch = run.heroes[torchOf(run)]?.name
   const safe =
-    'Relic' in ballot.subject ? 'refuses the relic' : `keeps “${ballot.choices[ballot.safe] ?? 'the free option'}”`
+    'Relic' in ballot.subject
+      ? 'refuses the relic'
+      : `keeps “${ballot.choices[ballot.safe] ?? 'the free option'}”`
   const then = torch === undefined ? '' : `, else goes to the torch bearer, ${torch}`
   return `Most votes win. A tie ${safe}${then}. Whoever has not voted when time runs out abstains.`
 }

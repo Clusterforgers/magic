@@ -267,7 +267,9 @@ export function devView(state: DevState): DelveView {
   )
   const ballot = DEV_BALLOTS[state]
   if (state === 'ballot') {
-    heroes = heroes.map((h, i) => (i === 1 ? { ...h, offers: [{ Relics: { relics: ['pact', 'idol'] } }] } : h))
+    heroes = heroes.map((h, i) =>
+      i === 1 ? { ...h, offers: [{ Relics: { relics: ['pact', 'idol'] } }] } : h,
+    )
   } else if (state === 'party-event') {
     heroes = heroes.map((h) => ({ ...h, offers: [{ Event: { event: 'toll' } }] }))
   }
