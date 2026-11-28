@@ -948,6 +948,9 @@ fn protection(rest: &str) -> Option<Selector> {
 /// The sources a protection names by a creature type or a kind of creature, as the card prints them: "Goblins",
 /// "monocolored", "snow", "legendary creatures", "non-Spirit creatures", "God creatures".
 fn kind_quality(words: &str) -> Option<Selector> {
+    if let Some(found) = phrase_quality(words) {
+        return Some(found);
+    }
     let creature = Pred::Type(CardType::Creature);
     let subtype = |name: &str| {
         let known = |one: &str| super::read::subtypes::is_subtype(one);
@@ -994,6 +997,9 @@ fn kind_quality(words: &str) -> Option<Selector> {
 
 /// The words after "protection from" of a quality `kind_quality` reads.
 pub fn kind_quality_word(quality: &Selector) -> Option<String> {
+    if let Some(phrase) = phrase_quality_word(quality) {
+        return Some(phrase.to_owned());
+    }
     let creature = Pred::Type(CardType::Creature);
     Some(match quality.0.as_slice() {
         [
@@ -1018,6 +1024,60 @@ pub fn kind_quality_word(quality: &Selector) -> Option<String> {
         [Pred::Subtype(Subtype(name))] => super::read::subtypes::plural_subtype(name),
         _ => return None,
     })
+}
+
+/// The qualities a protection names in several words, each with the sources it names: "even mana values" (0 is even, so
+/// a land is one), "creatures with two or more creature types", "noncreature permanents" (a spell on the stack is none).
+fn phrase_qualities() -> [(&'static str, Selector); 4] {
+    let parity = |odd| {
+        Selector(vec![Pred::R113Parity {
+            stat: StatKind::ManaValue,
+            odd,
+        }])
+    };
+    [
+        ("even mana values", parity(false)),
+        ("odd mana values", parity(true)),
+        (
+            "creatures with two or more creature types",
+            Selector(vec![
+                Pred::Type(CardType::Creature),
+                Pred::Compare {
+                    stat: StatKind::R374CreatureTypes,
+                    op: Cmp::Ge,
+                    to: Amount::Fixed(2),
+                },
+            ]),
+        ),
+        (
+            "noncreature permanents",
+            Selector(vec![
+                Pred::Not(Box::new(Pred::Type(CardType::Creature))),
+                Pred::In(crate::refs::ZoneKind::Battlefield),
+            ]),
+        ),
+    ]
+}
+
+/// The sources a protection names in several words (`phrase_qualities`).
+pub fn phrase_quality(words: &str) -> Option<Selector> {
+    phrase_qualities()
+        .into_iter()
+        .find(|(phrase, _)| phrase.eq_ignore_ascii_case(words))
+        .map(|(_, quality)| quality)
+}
+
+/// The words of a quality `phrase_quality` reads.
+fn phrase_quality_word(quality: &Selector) -> Option<&'static str> {
+    phrase_qualities()
+        .into_iter()
+        .find(|(_, known)| known == quality)
+        .map(|(phrase, _)| phrase)
+}
+
+/// The phrases `phrase_quality` reads, as the protection reader of a static meets them.
+pub fn quality_phrases() -> [&'static str; 4] {
+    phrase_qualities().map(|(phrase, _)| phrase)
 }
 
 /// The qualities of a protection that names several: "from white and from blue" is one protection for each.
@@ -1352,6 +1412,28 @@ mod tests {
     )]
     #[case::snow("Protection from snow", &[protects(Pred::Supertype(Supertype::Snow))])]
     #[case::instants("Protection from instants", &[protects(Pred::Type(CardType::Instant))])]
+    #[case::even_mana_values(
+        "Protection from even mana values",
+        &[protects(Pred::R113Parity { stat: StatKind::ManaValue, odd: false })]
+    )]
+    #[case::odd_mana_values(
+        "Protection from odd mana values",
+        &[protects(Pred::R113Parity { stat: StatKind::ManaValue, odd: true })]
+    )]
+    #[case::two_creature_types(
+        "Protection from creatures with two or more creature types",
+        &[Keyword::Protection(Selector(vec![
+            Pred::Type(CardType::Creature),
+            Pred::Compare { stat: StatKind::R374CreatureTypes, op: Cmp::Ge, to: Amount::Fixed(2) },
+        ]))]
+    )]
+    #[case::noncreature_permanents(
+        "Protection from noncreature permanents",
+        &[Keyword::Protection(Selector(vec![
+            Pred::Not(Box::new(Pred::Type(CardType::Creature))),
+            Pred::In(crate::refs::ZoneKind::Battlefield),
+        ]))]
+    )]
     #[case::two_colours(
         "Protection from white and from blue",
         &[protects(Pred::Color(Color::White)), protects(Pred::Color(Color::Blue))]
@@ -1452,6 +1534,10 @@ mod tests {
     #[case::a_bound_without_a_number("Protection from mana value many or less")]
     #[case::not_a_keyword("Draw a card.")]
     #[case::undeclared("Horsemanship and from white")]
+    #[case::a_parity_of_power("Protection from even powers")]
+    #[case::one_mana_value("Protection from odd mana value")]
+    #[case::three_creature_types("Protection from creatures with three or more creature types")]
+    #[case::noncreature_spells("Protection from noncreature permanent")]
     fn an_item_with_a_quality_it_does_not_model_reads_as_no_keyword(#[case] item: &str) {
         assert_eq!(read_all(item), None);
     }
@@ -1482,6 +1568,16 @@ mod tests {
     #[case("")]
     fn any_other_word_is_no_protection_quality(#[case] word: &str) {
         assert_eq!(quality(word), None);
+    }
+
+    #[rstest]
+    #[case("even mana values")]
+    #[case("odd mana values")]
+    #[case("creatures with two or more creature types")]
+    #[case("noncreature permanents")]
+    fn a_quality_in_several_words_is_written_as_it_is_read(#[case] phrase: &str) {
+        let quality = phrase_quality(phrase).unwrap();
+        assert_eq!(kind_quality_word(&quality).as_deref(), Some(phrase));
     }
 
     #[test]

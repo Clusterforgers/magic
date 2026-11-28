@@ -935,7 +935,29 @@ impl GameState {
                 .any(|keyword| matches!(keyword, mtg_cards::keyword::Keyword::Protection(_)))
         });
         self.possible.protection = protection;
+        self.note_ability_stickers();
         self.note_designations();
+    }
+
+    /// Notes what the ability stickers of the seats' sheets can give a permanent (CR 123), as a card would: a game whose
+    /// only trigger or protection is on a sticker watches for it too.
+    fn note_ability_stickers(&mut self) {
+        use crate::ability_reader as reader;
+        let Some(stuck) = crate::un34_stickers::ability_sticker_rules(&self.un34) else {
+            return;
+        };
+        self.triggers_possible |= reader::definition_triggers(&stuck);
+        self.statics_possible |= reader::definition_has_static(&stuck);
+        self.rules_possible |= reader::definition_has_rule(&stuck);
+        self.possible.elsewhere |= reader::definition_works_elsewhere(&stuck);
+        self.possible.states |= reader::definition_has_state_trigger(&stuck);
+        self.possible.attachments |= crate::attach::definition_attaches(&stuck);
+        self.possible.supertypes |= reader::definition_gives_supertype(&stuck);
+        self.possible.legends |= self.possible.supertypes;
+        self.possible.pools |= reader::r5523_static_reads_pool(&stuck);
+        self.possible.costs |= reader::definition_has_cost_modifier(&stuck);
+        self.possible.replacements |= reader::definition_has_replacement(&stuck);
+        self.possible.protection |= reader::definition_has_protection(&stuck);
     }
 
     /// Notes whether some card can bring day and night, the city's blessing, an enduring story or speed.

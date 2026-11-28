@@ -43,6 +43,9 @@ pub enum StatKind {
     ArtifactManaSpent,
     /// How many colored mana symbols its mana cost has (a hybrid symbol is one); none without a mana cost.
     ColoredManaSymbols,
+    /// The amount of generic mana in its mana cost (CR 107.4b): its generic symbols and, on the stack, the value of each
+    /// {X}; none without a mana cost.
+    R107GenericMana,
     /// How many times its kicker costs were paid, while it is a spell or the permanent it became (CR 702.33).
     Kicks,
     /// Its name: no number, so only `Amount::Distinct` reads it (the different names among the objects).

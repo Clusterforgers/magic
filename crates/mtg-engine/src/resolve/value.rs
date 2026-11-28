@@ -2805,6 +2805,7 @@ impl<'a> Scope<'a> {
                         i64::try_from(colored).unwrap_or(i64::MAX)
                     })
                 }),
+            StatKind::R107GenericMana => r107_generic_mana(seen),
             StatKind::TreasureManaSpent | StatKind::ArtifactManaSpent => seen
                 .card
                 .map(|c| r5511_spent_from(c.mana_spent_from(), stat)),
@@ -4551,6 +4552,27 @@ fn r5511_spent_from(spent: &[mtg_cards::spend::SpentFrom], stat: StatKind) -> i6
 }
 
 /// Whether a mana symbol is a colored mana symbol (CR 107.4: it has a color; a hybrid symbol of two colors is one symbol).
+/// The generic mana in the mana cost of what `seen` shows (CR 107.4b): its generic symbols and, on the stack, the value
+/// of each {X}; none for a face-down object.
+fn r107_generic_mana(seen: &Seen<'_>) -> Option<i64> {
+    let card = seen.card.filter(|card| card.face_down().is_none())?;
+    let printed = card.mana_cost().map_or(0, |cost| {
+        cost.symbols()
+            .iter()
+            .map(|symbol| match symbol {
+                mtg_core::mana::ManaSymbol::Generic(amount) => i64::from(*amount),
+                _ => 0,
+            })
+            .sum::<i64>()
+    });
+    let x = if seen.zone == Zone::Stack {
+        i64::from(card.card().x_in_cost) * i64::from(seen.x)
+    } else {
+        0
+    };
+    Some(printed + x)
+}
+
 const fn r5511_is_colored(symbol: mtg_core::mana::ManaSymbol) -> bool {
     use mtg_core::mana::ManaSymbol;
     matches!(

@@ -139,6 +139,25 @@ pub(crate) fn r114_ability_stickers_on(
     found
 }
 
+/// The abilities of the ability stickers the seats brought, as the rules of one definition; none without one.
+pub(crate) fn ability_sticker_rules(stickers: &Stickers) -> Option<CardDefinition> {
+    let abilities: Vec<Ability> = stickers
+        .brought
+        .values()
+        .flatten()
+        .flat_map(|sheet| stickers_of(sheet))
+        .filter_map(|sticker| match sticker {
+            Sticker::Ability { ability, .. } => Some((**ability).clone()),
+            _ => None,
+        })
+        .collect();
+    (!abilities.is_empty()).then(|| {
+        abilities
+            .into_iter()
+            .fold(CardDefinition::new("stickers"), CardDefinition::with_rules)
+    })
+}
+
 /// The object the sticker is on, if it has been put on one.
 pub(crate) fn r114_sticker_holder(state: &GameState, at: StickerAt) -> Option<ObjectId> {
     state
@@ -325,6 +344,12 @@ pub fn sticker_text(sticker: &Sticker) -> String {
         Sticker::Ability { ability, .. } => {
             // A keyword has no sentence of its own: it is written as the keyword ("Flying").
             mtg_cards::compile::render_ability(ability)
+                // A line only a whole-text table reads is written as the sheet prints it.
+                .or_else(|| {
+                    mtg_cards::compile::written_variants(ability)
+                        .into_iter()
+                        .next()
+                })
                 .or_else(|| match &**ability {
                     Ability::Keyword(keyword) => {
                         mtg_cards::compile::keyword_text(keyword).map(|text| capitalized(&text))
