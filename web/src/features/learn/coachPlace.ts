@@ -27,6 +27,45 @@ export interface Place {
   crowded: boolean
 }
 
+/** The side of the lit box the pointer stands on: it points from there at the box. */
+export type PointerSide = 'above' | 'below' | 'left' | 'right'
+
+/** The pointer: its side and the centre of its 16 by 10 px triangle. */
+export interface PointerPlace {
+  side: PointerSide
+  x: number
+  y: number
+}
+
+/** The pointer's length toward the box, and the room it keeps from the box's edge. */
+export const POINTER_PX = 10
+const POINTER_OFF = 2
+
+/**
+ * The pointer of `ring` in the gap toward the coach card (`card`), where it covers neither the lit box nor the page
+ * beside it: on the side that faces the card, across from the card's middle as far as the box reaches. Without a card
+ * or with one over the box it stands above the box, or below near the window's top.
+ */
+export function pointerPlace(ring: Box, card: Box | null): PointerPlace {
+  const middle = (low: number, high: number, at: number): number => clamp(at, low, high)
+  const across = (start: number, length: number, from: number, size: number): number =>
+    middle(
+      start + 8,
+      start + length - 8,
+      Math.max(start, from) / 2 + Math.min(start + length, from + size) / 2,
+    )
+  const half = POINTER_OFF + POINTER_PX / 2
+  const below = { side: 'below' as const, x: ring.x + ring.width / 2, y: ring.y + ring.height + half }
+  const above = { side: 'above' as const, x: ring.x + ring.width / 2, y: ring.y - half }
+  if (card === null) return ring.y < 24 ? below : above
+  if (card.y >= ring.y + ring.height) return { ...below, x: across(ring.x, ring.width, card.x, card.width) }
+  if (card.y + card.height <= ring.y) return { ...above, x: across(ring.x, ring.width, card.x, card.width) }
+  const y = across(ring.y, ring.height, card.y, card.height)
+  if (card.x >= ring.x + ring.width) return { side: 'right', x: ring.x + ring.width + half, y }
+  if (card.x + card.width <= ring.x) return { side: 'left', x: ring.x - half, y }
+  return ring.y < 24 ? below : above
+}
+
 const overlap = (a: Box, b: Box, pad = 0): number => {
   const width = Math.min(a.x + a.width, b.x + b.width + pad) - Math.max(a.x, b.x - pad)
   const height = Math.min(a.y + a.height, b.y + b.height + pad) - Math.max(a.y, b.y - pad)

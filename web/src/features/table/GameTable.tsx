@@ -201,6 +201,7 @@ const Table = memo(function Table() {
                                         size={size}
                                         pod={table.opponentPod}
                                         card={regions.party?.bossCard}
+                                        lead={regions.party?.leadCard}
                                         onFocusSeat={setChosen}
                                         oneRow={regions.phone}
                                         fold={short}

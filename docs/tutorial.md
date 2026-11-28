@@ -244,7 +244,7 @@ The gate is a teaching aid of the client. The server runs an ordinary game and c
 
 `features/learn/Coach.tsx` draws over the table in one layer that takes no pointer except on its own card; its light (`coachLight.tsx`) and its measuring and placing (`coachLook.ts`, `coachPlace`) also draw the tours (`CoachTour`).
 
-- Light: a scrim of 40 % over the table with a hole at each lit box, a 3 px ring in the coach colour (`--coach`, a hue no table ring uses) that pulses twice and rests, and a pointer beside the ring that bobs toward it. A press step lights one box; a read step at most two.
+- Light: a scrim of 40 % over the table with a hole at each lit box, a 3 px ring in the coach colour (`--coach`, a hue no table ring uses) that pulses twice and rests, and a pointer that bobs toward the ring from the side facing the card, in the gap between them (`pointerPlace`), so it covers neither the lit box nor the page's text. A press step lights one box; a read step at most two.
 - Card: the lesson's name and dots for its steps, the step's title, its text, and one foot line: Next for a read step, "Your move" with the action for a do step, "Watch" for a watch step. A menu holds Leave lesson, Restart lesson and Play on without the coach. Back returns to earlier read steps.
 - Place (`coachPlace`): beside the lit box on the first side with room, never over a lit box, the prompt band, the primary button, an open decision sheet or the card preview. With no free side it docks in the corner farthest from the lit box.
 - Phone: the card is a bar across the window with at most three lines of text, docked under the top bar while the lit box is in the lower half and above the hand dock otherwise. It folds to its title on a press and never covers the band's answers.

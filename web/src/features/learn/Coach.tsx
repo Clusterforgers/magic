@@ -360,7 +360,12 @@ export function Coach({
       data-coach-moment={`${facts.turn}:${facts.step ?? ''}:${facts.decision ?? ''}:${state.pending?.id ?? ''}`}
       className="pointer-events-none fixed inset-0 z-[60]"
     >
-      <Light rings={rings} targets={page.lit.map((each) => each.target)} size={page.window} />
+      <Light
+        rings={rings}
+        targets={page.lit.map((each) => each.target)}
+        size={page.window}
+        card={{ x: place.x, y: place.y, width: Number(style.width), height: cardSize.height }}
+      />
       <section
         ref={card}
         aria-label={`Lesson: ${lesson.title}`}

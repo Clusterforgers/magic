@@ -1,4 +1,4 @@
-// Goal: on the development table at a desktop, a tablet and a phone size, with two and four seats, the help menu runs the table tour through every step with its card inside the window and, at every step but the first, one anchor lit with the coach's ring on it, and opens the rules lexicon, whose search finds a rules term; at a desktop and a phone the page tours of the lexicon and of Create a game light each anchor with the ring, keep the card inside the window and lead on to the next page.
+// Goal: on the development table at a desktop, a tablet and a phone size, with two and four seats, the help menu runs the table tour through every step with its card inside the window and, at every step but the first, one anchor lit with the coach's ring on it, and opens the rules lexicon, whose search finds a rules term; at a desktop and a phone the page tours of the lexicon and of Create a game light each anchor with the ring, the pointer between the ring and the card over no text, keep the card inside the window and lead on to the next page.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -102,6 +102,51 @@ for (const seats of [2, 4])
     })
   }
 
+/**
+ * The coach's pointer at rest stands between its ring and the tour card, on the side that faces the card, and covers
+ * neither the lit box nor any text of the page.
+ */
+async function pointerClear(page: Page, label: string): Promise<void> {
+  // The card slides to its place in 220 ms.
+  await page.waitForTimeout(300)
+  const seen = await page.evaluate(() => {
+    const pointer = document.querySelector<HTMLElement>('[data-slot="coach-pointer"]')
+    const ring = document.querySelector('[data-slot="coach-ring"]')?.getBoundingClientRect()
+    const card = document.querySelector('[data-slot="tour-card"]')?.getBoundingClientRect()
+    if (pointer === null || ring === undefined || card === undefined) return null
+    const side = pointer.getAttribute('data-side')
+    const upright = side === 'above' || side === 'below'
+    const [x, y] = [Number.parseFloat(pointer.style.left) + 8, Number.parseFloat(pointer.style.top) + 5]
+    const [w, h] = upright ? [16, 10] : [10, 16]
+    const box = { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 }
+    const meets = (a: typeof box, b: DOMRect): boolean =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    const faces =
+      side === 'below'
+        ? card.top >= ring.bottom
+        : side === 'above'
+          ? card.bottom <= ring.top
+          : side === 'right'
+            ? card.left >= ring.right
+            : card.right <= ring.left
+    const texts: string[] = []
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      if ((node.textContent ?? '').trim() === '') continue
+      if (node.parentElement?.closest('[data-slot="tour-card"], [aria-hidden="true"]')) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      if ([...range.getClientRects()].some((rect) => rect.width > 0 && meets(box, rect)))
+        texts.push((node.textContent ?? '').trim().slice(0, 30))
+    }
+    return { faces, onRing: meets(box, ring), texts }
+  })
+  expect(seen, label).not.toBeNull()
+  expect(seen?.faces, `${label}: the pointer faces the card`).toBe(true)
+  expect(seen?.onRing, `${label}: the pointer covers the lit box`).toBe(false)
+  expect(seen?.texts, `${label}: text under the pointer`).toEqual([])
+}
+
 /** Starts the Learn page's tutorial called `title`. */
 async function startTutorial(page: Page, title: string): Promise<void> {
   await page.goto('/learn')
@@ -122,6 +167,7 @@ for (const size of [SIZES[0], SIZES[2]].filter((each) => each !== undefined)) {
     for (let step = 0; step < 4; step += 1) {
       await expect(root).toHaveAttribute('data-tour-index', String(step))
       if (step < 3) await ringOn(page, 'page-tour')
+      if (step < 3) await pointerClear(page, `step ${step} at ${size.width}x${size.height}`)
       await inside(page, size)
       await page
         .locator('[data-slot="tour-card"]')

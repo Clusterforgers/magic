@@ -1,4 +1,4 @@
-// Goal: the table is exactly the window at the six sizes of the design (1920x1080, 1440x900, 1366x768, 1280x720, 1024x768 and a 390x844 phone): in a real two-seat game, at the opening hands and at the first priority window, and on the development table at 2, 4, 6 and 12 seats, and at 16, 24 and 40 in both themes, with 40 permanents a seat, and also at 2560x1440, 1600x1000, 1400x900, 768x1024 and 360x740, the page never scrolls either way, every region of the grid stays inside the window, and your hand, the primary pass button (or Keep), and your life are in view and not covered, no battlefield card in view lies under the prompt sheet or the turn banner, the divider after the commanders stays inside the hand dock, three targeting items on the stack at rest fit too; the game-over screen of a real game fits the window too; with the attachments scene (`equip=1`, also on the duel board) the table fits as well, every grant mark is written in whole words of 11 px or more, and a pod column draws its corner as pictures inside it or as chips with no card; on the crowded scene (`crowd=1`) the stack's chips and its "+N more" button stay inside the strip with every item counted once, and the three bundles of the big attack carry whole labels in the window and off the strip. In every game mode with bare boards (duel, three to twelve seats, teams, Two-Headed Giant, boss fights of one to four heroes and with minions) the opening hand stands centred over the table between the top bar and the dock, every card whole in one row, its answers clear of the sentence and the panel not scrolling, as in a real game; and on an empty first turn the opponents' row keeps a quarter of the boards' room and never outgrows yours. At 1280x720 to 1920x1080 your board keeps its cards clear of the grown controls dock in the duel, at four seats and in a boss fight, a Satchel of twelve leaves the hand two whole cards, a prompt card under 76 px draws the compact face whole, and a card prompt shows its question and a first row of whole cards in the Stack panel and the window, wrapping more than eight; an eight-seat grid shows a row of each opponent's cards, and your pod column in boss mode shows every chip without scrolling.
+// Goal: the table is exactly the window at the six sizes of the design (1920x1080, 1440x900, 1366x768, 1280x720, 1024x768 and a 390x844 phone): in a real two-seat game, at the opening hands and at the first priority window, and on the development table at 2, 4, 6 and 12 seats, and at 16, 24 and 40 in both themes, with 40 permanents a seat, and also at 2560x1440, 1600x1000, 1400x900, 768x1024 and 360x740, the page never scrolls either way, every region of the grid stays inside the window, and your hand, the primary pass button (or Keep), and your life are in view and not covered, no battlefield card in view lies under the prompt sheet or the turn banner, the divider after the commanders stays inside the hand dock, three targeting items on the stack at rest fit too; the game-over screen of a real game fits the window too; with the attachments scene (`equip=1`, also on the duel board) the table fits as well, every grant mark is written in whole words of 11 px or more, and a pod column draws its corner as pictures inside it or as chips with no card; on the crowded scene (`crowd=1`) the stack's chips and its "+N more" button stay inside the strip with every item counted once, and the three bundles of the big attack carry whole labels in the window and off the strip. In every game mode with bare boards (duel, three to twelve seats, teams, Two-Headed Giant, boss fights of one to four heroes and with minions) the opening hand stands centred over the table between the top bar and the dock, every card whole in one row, its answers clear of the sentence and the panel not scrolling, as in a real game; and on an empty first turn the opponents' row keeps a quarter of the boards' room and never outgrows yours. At 1280x720 to 1920x1080 your board keeps its cards clear of the grown controls dock in the duel, at four seats and in a boss fight, a Satchel of twelve leaves the hand two whole cards, a prompt card under 76 px draws the compact face whole, and a card prompt shows its question and a first row of whole cards in the Stack panel and the window, wrapping more than eight; an eight-seat grid shows a row of each opponent's cards, and your pod column in boss mode shows every chip without scrolling, and the boss's board beside its minions draws its cards at 60 % of yours or more, inside it, and the name, team chip, "you" and priority dot of your pod column stand on one line.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { playToTheEnd, Run } from './driver'
@@ -1186,6 +1186,76 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
             .reduce((a, b) => Math.max(a, b), 0)
         })
       await expect.poll(scrolls, { message: `${query} at ${width}x${height}: your pod column` }).toBe(0)
+    }
+  })
+
+  test("draws the boss's cards at 60 % of yours or more, inside its board, beside minions", async ({
+    page,
+  }) => {
+    for (const [query, width, height] of [
+      ['seats=4&boss=1', 1920, 1080],
+      ['seats=5&boss=1', 1920, 1080],
+      ['seats=4&boss=0', 1920, 1080],
+      ['seats=4&boss=1', 1400, 900],
+    ] as const) {
+      await at(page, query, width, height)
+      const sizes = () =>
+        page.evaluate(() => {
+          const widest = (board: Element | null): { width: number; outside: number } => {
+            if (board === null) return { width: 0, outside: -1 }
+            const box = board.getBoundingClientRect()
+            const cards = [...board.querySelectorAll('[data-lane="creatures"] [data-object-id]')]
+              .map((card) => card.getBoundingClientRect())
+              .filter((card) => card.width > 0)
+            return {
+              width: Math.max(0, ...cards.map((card) => card.width)),
+              outside: cards.filter((card) => card.top < box.top - 1 || card.bottom > box.bottom + 1).length,
+            }
+          }
+          return {
+            boss: widest(document.querySelector('[data-slot="boss-frame"] [data-battlefield-seat]')),
+            own: widest(document.querySelector('[data-battlefield-seat="0"]')),
+          }
+        })
+      const label = `${query} at ${width}x${height}`
+      await expect.poll(async () => (await sizes()).boss.outside, { message: `${label}: inside` }).toBe(0)
+      const { boss, own } = await sizes()
+      expect(boss.width, `${label}: the boss's cards`).toBeGreaterThanOrEqual(own.width * 0.6)
+    }
+  })
+
+  test("keeps your pod column's name, team chip, you and priority dot on one line", async ({ page }) => {
+    for (const [width, height] of [
+      [1400, 900],
+      [1920, 1080],
+    ] as const) {
+      for (const query of [
+        'seats=4&teams=2hg',
+        'seats=4&teams=2',
+        'seats=2&board=duel',
+        'seats=4',
+        'seats=4&boss=1',
+      ]) {
+        await at(page, query, width, height)
+        const lines = () =>
+          page.evaluate(() => {
+            const row = document.querySelector(
+              '[data-slot="pod-column"] [data-you] [data-slot="pod-name-row"]',
+            )
+            if (row === null) return -1
+            const parts = [
+              ...row.querySelectorAll(
+                '[data-slot="seat-dot"], h3, [data-slot="team-badge"], [data-slot="you-mark"], [data-slot="priority-dot"]',
+              ),
+            ]
+            const middles = parts.map((part) => {
+              const box = part.getBoundingClientRect()
+              return (box.top + box.bottom) / 2
+            })
+            return parts.length < 3 ? -1 : Math.max(...middles) - Math.min(...middles)
+          })
+        await expect.poll(lines, { message: `${query} at ${width}x${height}` }).toBeLessThan(8)
+      }
     }
   })
 

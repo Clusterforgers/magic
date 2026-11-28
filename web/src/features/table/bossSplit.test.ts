@@ -1,4 +1,4 @@
-// Goal: the boss-mode split shares the table's height by what each board draws: the rows add up to the room, a board with more permanents gets more, the boss's side stays under its cap and its cards under the heroes', the boss's side without permanents keeps the room of its first ones, an ally's or an idle own board without permanents is one line, a hand that will fill an empty board keeps your row, your pod column is held whole where the room allows, and a room too small for boards leaves the allies a strip of tiles; the hand dock of a seat with nothing to play is a slim bar in boss mode only.
+// Goal: the boss-mode split shares the table's height by what each board draws: the rows add up to the room, a board with more permanents gets more, the boss's side stays under its cap and its cards under the heroes' (the boss's own board at 60 % of your card or more where its minions hold the side at the floor), the boss's side without permanents keeps the room of its first ones, an ally's or an idle own board without permanents is one line, a hand that will fill an empty board keeps your row, your pod column is held whole where the room allows, and a room too small for boards leaves the allies a strip of tiles; the hand dock of a seat with nothing to play is a slim bar in boss mode only.
 import { describe, expect, it } from 'vitest'
 import {
   ALLY_LINE_PX,
@@ -11,6 +11,7 @@ import {
   OWN_POD_PX,
   allyShares,
   holdBoss,
+  leadCard,
   permanentsIn,
   splitBoss,
 } from './bossSplit'
@@ -326,6 +327,35 @@ describe("the boss's fair share", () => {
     expect(held.bossCard).toBeGreaterThanOrEqual(held.heroCard * 0.6)
     // A fair split held stays as it is.
     expect(holdBoss(shape, fresh)).toEqual(fresh)
+  })
+
+  it.each([
+    // [room, boss permanents, minions, allies]
+    [800, 34, [34], [34]],
+    [900, 34, [34, 34], [34, 34]],
+    [650, 20, [30], [10]],
+    [1100, 15, [40], []],
+  ])(
+    'draws the boss board at 60 percent of your card or more where its minions sit at the floor (room %i)',
+    (room, boss, minions, allies) => {
+      const shape = input({ room, boss, minions, allies, own: 34 })
+      const split = splitBoss(shape)
+      if (split.bossCard === 0) return
+      const lead = leadCard(shape, split)
+      const { at, rungs } = ladderOf(LANE_LIMITS)
+      const ownRoom = split.own - split.band - (allies.length === 0 ? 0 : shape.gap) - shape.ownChrome
+      let own = at(0)
+      for (let rung = 0; rung <= rungs; rung += 1)
+        if (laneHeight(shape.own.width, shape.own.counts, at(rung), LANE_LIMITS) <= ownRoom) own = at(rung)
+      expect(lead).toBeGreaterThanOrEqual(split.bossCard)
+      expect(lead).toBeGreaterThanOrEqual(Math.floor(own * 0.6))
+      expect(lead).toBeLessThanOrEqual(Math.max(split.bossCard, Math.max(own, split.heroCard) * BOSS_SCALE))
+    },
+  )
+
+  it('leaves every board its own fit where the side has no card', () => {
+    const shape = input({ room: 200, boss: 40, allies: [40, 40], own: 40 })
+    expect(leadCard(shape, { ...splitBoss(shape), bossCard: 0 })).toBe(0)
   })
 })
 

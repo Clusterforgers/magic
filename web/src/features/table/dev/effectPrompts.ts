@@ -193,8 +193,8 @@ const optionPlayers: DevPrompt = ({ view }) => ({
 })
 
 /**
- * The end step's reassembly: keep each of the viewer's Contraptions on its sprocket or move one to another; with
- * `?states=1` the viewer's assembled Contraption asks, else one of their creatures.
+ * The end step's reassembly: keep each of the viewer's Contraptions on its sprocket or move one to another:
+ * the viewer's assembled Contraption asks, which its moment (`contraptionMoment`) lays out where the table has none.
  */
 const reassemble: DevPrompt = ({ view }) => {
   const contraption = view.objects.find(
@@ -450,9 +450,36 @@ const orderCards: DevPrompt = ({ view }) => ({
 })
 
 /** The moments the dev table needs for some of the decisions above, by `?prompt=` name. */
+/** The viewer has an assembled Contraption on its sprocket (as `?states=1` gives it), so the reassembly asks through it. */
+const contraptionMoment: DevMoment = (fixture) => {
+  const { view } = fixture
+  const assembled = view.objects.some(
+    (o) => o.zone === 'Battlefield' && o.controller === view.viewer && o.permanent?.sprocket != null,
+  )
+  if (assembled) return fixture
+  const gizmo: ObjectView = {
+    id: Math.max(...view.objects.map((o) => o.id)) + 1,
+    owner: view.viewer,
+    controller: view.viewer,
+    zone: 'Battlefield',
+    name: 'Genome Project',
+    mana_cost: null,
+    supertypes: [],
+    types: ['Artifact'],
+    subtypes: ['Contraption'],
+    colors: [],
+    power: null,
+    toughness: null,
+    abilities: [],
+    permanent: { tapped: false, damage: 0, summoning_sick: false, sprocket: 2 },
+  }
+  return { ...fixture, view: { ...view, objects: [...view.objects, gizmo] } }
+}
+
 export const EFFECT_MOMENTS: Record<string, DevMoment> = {
   'cards-many': searchMoment,
   'cards-many-clock': searchMoment,
+  reassemble: contraptionMoment,
 }
 
 /** The decisions by their `?prompt=` name; the viewer is not the active seat, so these run on a response clock. */

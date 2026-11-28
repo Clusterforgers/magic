@@ -1,6 +1,6 @@
-// Goal: the coach card is placed inside the window and never over a lit box or a kept-clear one (the band, the primary button, an open sheet, the preview) wherever a free place exists, at the three layouts the course is tested at; a phone docks it as a bar away from the lit box and folds it when nothing else fits.
+// Goal: the coach card is placed inside the window and never over a lit box or a kept-clear one (the band, the primary button, an open sheet, the preview) wherever a free place exists, at the three layouts the course is tested at; a phone docks it as a bar away from the lit box and folds it when nothing else fits; the pointer stands in the gap between the lit box and the card, on the side that faces the card.
 import { describe, expect, it } from 'vitest'
-import { EDGE, coachPlace } from './coachPlace'
+import { EDGE, POINTER_PX, coachPlace, pointerPlace } from './coachPlace'
 import type { PlaceInput } from './coachPlace'
 import type { Box } from './resolve'
 
@@ -133,5 +133,39 @@ describe('coachPlace on a phone', () => {
     const lit = [box(0, 50, 390, 200), box(0, 300, 390, 120), box(0, 560, 390, 140)]
     const place = coachPlace({ window: PHONE, card: { width: 374, height: 220 }, lit, clear: [band], phone })
     expect(place.folded).toBe(true)
+  })
+})
+
+describe('pointerPlace', () => {
+  const ring = box(400, 300, 300, 50)
+  it.each([
+    ['below', box(500, 362, 300, 160)],
+    ['above', box(200, 120, 300, 168)],
+    ['right', box(712, 250, 300, 160)],
+    ['left', box(88, 260, 300, 160)],
+  ] as const)('stands %s the ring, in the gap toward the card', (side, card) => {
+    const pointer = pointerPlace(ring, card)
+    expect(pointer.side).toBe(side)
+    const upright = side === 'above' || side === 'below'
+    const [w, h] = upright ? [16, POINTER_PX] : [POINTER_PX, 16]
+    const tip = box(pointer.x - w / 2, pointer.y - h / 2, w, h)
+    expect(overlaps(tip, ring)).toBe(false)
+    expect(overlaps(tip, card)).toBe(false)
+    // Across from where the ring and the card face each other.
+    if (upright) {
+      expect(pointer.x).toBeGreaterThanOrEqual(Math.max(ring.x, card.x))
+      expect(pointer.x).toBeLessThanOrEqual(Math.min(ring.x + ring.width, card.x + card.width))
+    } else {
+      expect(pointer.y).toBeGreaterThanOrEqual(Math.max(ring.y, card.y))
+      expect(pointer.y).toBeLessThanOrEqual(Math.min(ring.y + ring.height, card.y + card.height))
+    }
+  })
+
+  it('stands above without a card, below at the window top, and stays over the ring for a card far aside', () => {
+    expect(pointerPlace(ring, null).side).toBe('above')
+    expect(pointerPlace(box(10, 4, 200, 40), null).side).toBe('below')
+    const far = pointerPlace(ring, box(1200, 600, 300, 160))
+    expect(far.side).toBe('below')
+    expect(far.x).toBeLessThanOrEqual(ring.x + ring.width - 8)
   })
 })

@@ -111,7 +111,12 @@ export function CoachTour({
       data-coach-lit={page.lit.map((each) => each.via ?? each.target).join('|')}
       className={cn('fixed inset-0 z-[60]', passThrough && 'pointer-events-none')}
     >
-      <Light rings={rings} targets={page.lit.map((each) => each.target)} size={page.window} />
+      <Light
+        rings={rings}
+        targets={page.lit.map((each) => each.target)}
+        size={page.window}
+        card={{ x: place.x, y: place.y, width: Number(style.width), height: cardSize.height }}
+      />
       <section
         ref={card}
         role="dialog"

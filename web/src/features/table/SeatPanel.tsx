@@ -284,14 +284,20 @@ export const SeatPanel = memo(function SeatPanel({
     <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
       <SeatDot seat={seat} />
       <h3 className="truncate font-display text-sm leading-5 font-semibold">{owner}</h3>
-      {team === null || !team.badge ? null : <TeamBadge team={team.team} size="chip" />}
+      {/* A pod column's name row keeps one line, as in a duel: its badge is the dot and the number. */}
+      {team === null || !team.badge ? null : <TeamBadge team={team.team} size={line ? 'chip' : 'mini'} />}
       {player.boss ? <BossChip compact={!line} /> : null}
       {player.spirit ? <SpiritMark compact={line} /> : null}
       {defender.state === 'chosen' ? (
         <Crosshair aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
       ) : null}
       {flags.you ? (
-        <span className={cn('shrink-0 text-xs text-muted-foreground', line && '@max-sm:hidden')}>you</span>
+        <span
+          data-slot="you-mark"
+          className={cn('shrink-0 text-xs text-muted-foreground', line && '@max-sm:hidden')}
+        >
+          you
+        </span>
       ) : null}
       {showsPriorityDot(flags.active, flags.priority) ? (
         <PriorityDot label={priorityName(owner, flags.you)} />

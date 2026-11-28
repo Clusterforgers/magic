@@ -1,4 +1,5 @@
 import type { Target } from './anchors'
+import { POINTER_PX, pointerPlace } from './coachPlace'
 import type { Box } from './resolve'
 import './coach.css'
 
@@ -15,19 +16,25 @@ function Scrim({ holes, size }: { holes: readonly Box[]; size: { width: number; 
   )
 }
 
-/** The coach's light: the scrim with its holes, a ring on each lit box and the pointer that bobs toward the first. */
+/**
+ * The coach's light: the scrim with its holes, a ring on each lit box and the pointer that bobs toward the first, from
+ * the side that faces the coach card (`pointerPlace`).
+ */
 export function Light({
   rings,
   targets,
   size,
+  card = null,
 }: {
   rings: readonly Box[]
   /** The target of each ring, which keys it. */
   targets: readonly Target[]
   size: { width: number; height: number }
+  /** The coach card's box, which the pointer stands toward. */
+  card?: Box | null
 }) {
-  const pointer = rings[0]
-  const below = pointer !== undefined && pointer.y < 24
+  const first = rings[0]
+  const pointer = first === undefined ? null : pointerPlace(first, card)
   return (
     <>
       <Scrim holes={rings} size={size} />
@@ -40,16 +47,13 @@ export function Light({
           style={{ left: ring.x, top: ring.y, width: ring.width, height: ring.height }}
         />
       ))}
-      {pointer === undefined ? null : (
+      {pointer === null ? null : (
         <div
           aria-hidden="true"
           data-slot="coach-pointer"
-          data-side={below ? 'below' : 'above'}
+          data-side={pointer.side}
           className="coach-pointer pointer-events-none fixed size-0"
-          style={{
-            left: pointer.x + pointer.width / 2 - 8,
-            top: below ? pointer.y + pointer.height + 4 : pointer.y - 14,
-          }}
+          style={{ left: pointer.x - 8, top: pointer.y - POINTER_PX / 2 }}
         />
       )}
     </>

@@ -99,11 +99,6 @@ The table and its prompts are live; the items below polish them.
 - [ ] (dk1c5c) Rooms: a token copy of a half (Blu) and the copiable door state (CR 707.2)
 - [ ] (mb5) `/dev/table?cards=real` over a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
-- [ ] (uw1a) The boss's board in a boss fight fills its row at 1920x1080: its cards keep at least 60 % of the heroes' size instead of a short band under empty felt
-- [ ] (uw1b) The coach's pointer stands on the side of the lit part that faces the coach card and covers no text of the page (the lexicon's search on a phone and at 1400 px)
-- [ ] (uw1c) The side column's pod of a team seat keeps its name, team chip, "you" and priority dot on one line, so the life total stands where it does in a duel
-- [ ] (uw1d) `/dev/table?prompt=reassemble` asks through one of the viewer's Contraptions on the battlefield without `states=1`, never a creature
-- [ ] (uw1e) The dock above the pass controls never scrolls under a coarse pointer: the 44 px press areas of its buttons and switches stay inside it
 
 - [ ] Playwright games with corpus decks that ask every decision kind
 

@@ -16,6 +16,7 @@ import { StopsDock } from './stops/StopsDock'
 import { GoBackControl } from './GoBackControl'
 import { TakeBackControls } from './TakeBackControls'
 import { useEdgeFade } from './useEdgeFade'
+import { hasCoarsePointer } from './useCoarsePointer'
 import { YieldIndicator } from './YieldIndicator'
 
 // `undefined`: no dock around, controls draw where they are. `null`: the dock is there but not in the page yet.
@@ -264,14 +265,17 @@ function useDockFit(
         if (held !== null) return box.clientHeight > held + 1 ? null : held
         return zone.scrollHeight > zone.clientHeight + 1 ? box.clientHeight : null
       })
-      // A request to the table is a question to answer: it holds the room it needs, never scrolled away.
-      const asked = zone.querySelector('[data-request]') !== null
+      // A request to the table is a question to answer: it holds the room it needs, never scrolled away. Under a
+      // finger every control is 44 px high, so the folded ones hold their room too rather than scroll.
+      const asked = zone.querySelector('[data-request]') !== null || hasCoarsePointer()
       setLeast(asked ? zone.scrollHeight : Math.min(zone.scrollHeight, UPPER_MOST_PX))
     }
     measure()
     const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
     sizes?.observe(box)
     sizes?.observe(zone)
+    // The zone keeps its height while it overflows in both forms: its slots tell when the unfolded form came back.
+    for (const slot of zone.children) sizes?.observe(slot)
     // A take-back or yield line that comes or goes changes what the full form needs: try it again.
     const content =
       typeof MutationObserver === 'function' ? new MutationObserver(() => setTightAt(null)) : null

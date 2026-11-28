@@ -288,6 +288,8 @@ export interface Regions {
 export interface PartyRows {
   band: number
   bossCard: number
+  /** The widest card the boss's own board draws in px (`leadCard`): its minions keep `bossCard`. */
+  leadCard?: number
   heroCard: number
   shares: number[]
 }
