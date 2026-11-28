@@ -15,7 +15,8 @@ import type { CardSize } from './cardSize'
 import { GridCardContext, useGridCard } from './gridCard'
 import type { GridCard } from './gridCard'
 import { handIdle } from './handIdle'
-import { ALLY_STRIP_PX, ALLY_WIDE_SPAN, BOSS_SPAN } from './layout'
+import { ALLY_STRIP_PX, ALLY_WIDE_SPAN } from './layout'
+import { sideColumns } from './bossRows'
 import type { PartyRows, PodPlace, SeatPlan } from './layout'
 import { LeftStrip, SeatArea, TileStrip } from './Seats'
 import { SeatTile } from './SeatTile'
@@ -35,6 +36,8 @@ interface BossSideProps {
   card?: number | null
   /** The widest card the boss's own board draws in px (`PartyRows.leadCard`); `card` when left out. */
   lead?: number | null
+  /** The widths in px of the side's columns, the boss's first, then each minion's (`PartyRows.columns`); `BOSS_SPAN` shares when left out. */
+  columns?: readonly number[]
   onFocusSeat: (seat: PlayerId) => void
   /** The boss's pod line keeps its figures to one row (a phone). */
   oneRow?: boolean
@@ -116,6 +119,7 @@ function BossSideBody({
   pod,
   card,
   lead,
+  columns: widths,
   onFocusSeat,
   oneRow = false,
   fold = false,
@@ -154,10 +158,7 @@ function BossSideBody({
     )
   }
   const columns: CSSProperties = {
-    gridTemplateColumns:
-      playing.length === 0
-        ? 'minmax(0, 1fr)'
-        : `minmax(0, ${BOSS_SPAN}fr) repeat(${playing.length}, minmax(0, 1fr))`,
+    gridTemplateColumns: sideColumns(plan.boards, playing, widths),
   }
   return (
     <div

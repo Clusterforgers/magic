@@ -1571,6 +1571,7 @@ impl<'a> Walker<'a> {
             StatKind::R6104LifePaid => "R6104LifePaid",
             StatKind::R6500StationValue => "R6500StationValue",
             StatKind::R112ModesChosen => "R112ModesChosen",
+            StatKind::R107GenericMana => "R107GenericMana",
             _ => return,
         };
         self.uses("Stat", name);

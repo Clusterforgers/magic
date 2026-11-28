@@ -255,6 +255,7 @@ mod r122_01_wholes;
 mod r122_02_wholes;
 mod r123_01_wholes;
 mod r123_02_wholes;
+mod un34s_wholes;
 pub(crate) use r116_reminder_tokens::r116_is_reminder_token;
 mod p170c_contraptions;
 mod r117_01_joins;
@@ -796,6 +797,11 @@ pub fn r6603_whole(text: &str) -> Option<Ability> {
 /// A wording of the r67-00 table, read whole whatever its kind and reminder text.
 pub fn r6700_whole(text: &str) -> Option<Ability> {
     r6700_wholes::r6700_whole_read(text)
+}
+
+/// A sticker line of the un34s table, read whole whatever its kind and reminder text.
+pub fn un34s_whole(text: &str) -> Option<Ability> {
+    un34s_wholes::un34s_whole_read(text)
 }
 
 /// A wording of the r64-01 or r66-01 table, read whole whatever its kind and reminder text.

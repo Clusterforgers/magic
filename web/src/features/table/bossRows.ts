@@ -1,7 +1,8 @@
 /** The boards of boss mode as `splitBoss` reads them: their widths in the table's frames and what each row spends besides lanes. */
-import { allyShares, holdBoss, leadCard, OWN_POD_PX, POD_MIN_PX } from './bossSplit'
+import { allyShares, holdBoss, leadCard, OWN_POD_PX, POD_MIN_PX, sideShares } from './bossSplit'
 import type { BossBoard, BossSplit, BossSplitInput } from './bossSplit'
 import type { LaneCounts } from './laneFit'
+import type { PlayerId } from '@/protocol/generated'
 import { BOSS_ABILITIES_PX, BOSS_SPAN, POD_COLUMN_PX, ZONE_GAP_PX } from './layout'
 import type { Regions, SeatPlan } from './layout'
 
@@ -35,17 +36,25 @@ export function bossSplitOf(
   reserve: number,
   overhang: number,
   held: BossSplit | null = null,
-): { split: BossSplit; shares: number[]; chrome: number; lead: number } {
+): { split: BossSplit; shares: number[]; columns: number[]; chrome: number; lead: number } {
   const main = regions.main.width
   const inner = main - 2 * ZONE_GAP_PX
   const minions = Math.max(0, seats.boards.length - 1)
   const room = inner - minions * ZONE_GAP_PX
-  const column = minions === 0 ? inner : (room * BOSS_SPAN) / (BOSS_SPAN + minions)
-  const minion = minions === 0 ? 0 : room / (BOSS_SPAN + minions)
+  // The side's lanes are shared by what each board shows (`sideShares`); the boss's column adds its pod beside them.
+  const frame = 2 * FRAME_PX + 2 * ZONE_PAD_PX
+  const pod = minions === 0 ? 0 : POD_COLUMN_PX + ZONE_GAP_PX
+  const sideWeights = sideShares(counts.theirs.slice(0, 1 + minions))
+  const weight = sideWeights.reduce((a, b) => a + b, 0)
+  const lanes = Math.max(0, room - pod - (1 + minions) * frame)
+  const columns =
+    minions === 0
+      ? [inner]
+      : sideWeights.map((each, at) => (lanes * each) / weight + frame + (at === 0 ? pod : 0))
   const boss: BossBoard[] = counts.theirs.map((each, at) =>
     at === 0
-      ? { width: column - 2 * FRAME_PX - POD_COLUMN_PX - ZONE_GAP_PX - 2 * ZONE_PAD_PX, counts: each }
-      : { width: minion - 2 * FRAME_PX - 2 * ZONE_PAD_PX, counts: each, head: MINION_HEAD_PX },
+      ? { width: (columns[0] ?? inner) - frame - POD_COLUMN_PX - ZONE_GAP_PX, counts: each }
+      : { width: (columns[at] ?? 0) - frame, counts: each, head: MINION_HEAD_PX },
   )
   const shares = allyShares(counts.allies)
   const allyGaps = Math.max(0, counts.allies.length - 1) * ZONE_GAP_PX
@@ -75,5 +84,24 @@ export function bossSplitOf(
     gap: ZONE_GAP_PX,
   }
   const split = holdBoss(input, held)
-  return { split, shares, chrome: bossChrome, lead: leadCard(input, split) }
+  return { split, shares, columns, chrome: bossChrome, lead: leadCard(input, split) }
+}
+/**
+ * The grid columns of the boss's side: the boss's board and each minion still playing at its width of `widths` (the
+ * split's, indexed like `boards`) as a share of the row, or `BOSS_SPAN` shares beside one per minion without them.
+ */
+export function sideColumns(
+  boards: readonly PlayerId[],
+  playing: readonly PlayerId[],
+  widths: readonly number[] | undefined,
+): string {
+  if (playing.length === 0) return 'minmax(0, 1fr)'
+  const shares = [boards[0], ...playing].map((seat) => {
+    const width = seat === undefined ? undefined : widths?.[boards.indexOf(seat)]
+    return width !== undefined && Number.isFinite(width) && width > 0 ? width : null
+  })
+  if (shares.some((share) => share === null)) {
+    return `minmax(0, ${BOSS_SPAN}fr) repeat(${playing.length}, minmax(0, 1fr))`
+  }
+  return shares.map((share) => `minmax(0, ${Math.round(share ?? 1)}fr)`).join(' ')
 }

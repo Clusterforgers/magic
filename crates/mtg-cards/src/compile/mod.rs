@@ -395,6 +395,9 @@ fn read_clause(
     if let Some(found) = read::r6700_whole(text) {
         return (Some(found), Vec::new());
     }
+    if let Some(found) = read::un34s_whole(text) {
+        return (Some(found), Vec::new());
+    }
     match kind {
         ClauseKind::Keyword => {
             // `check_printed` accepts Enchant on an Aura only.

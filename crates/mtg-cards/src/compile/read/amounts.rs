@@ -141,6 +141,7 @@ pub const fn stat_name(stat: StatKind) -> Option<&'static str> {
         | StatKind::TreasureManaSpent
         | StatKind::ArtifactManaSpent
         | StatKind::ColoredManaSymbols
+        | StatKind::R107GenericMana
         | StatKind::Kicks => None,
     }
 }
