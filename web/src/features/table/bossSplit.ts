@@ -1,5 +1,5 @@
 /** Pure split of the table's height in boss mode: the boss's side, the other heroes' row and your board, each by what it draws. */
-import { ALLY_STRIP_PX } from './layout'
+import { ALLY_STRIP_PX, BOSS_SPAN } from './layout'
 import { POD_CRAMPED_PX } from './cornerFit'
 import { GROW_SHARE, padded } from './holdFit'
 import { LANE_LIMITS, highestRung, ladderOf, laneHeight } from './laneFit'
@@ -92,6 +92,17 @@ export const permanentsIn = (counts: LaneCounts): number => counts.lands + count
 /** The shares of the party's row for allies with these boards: by what each shows, at least `ALLY_MIN_SHARE`. */
 export function allyShares(allies: readonly LaneCounts[]): number[] {
   return allies.map((counts) => Math.max(ALLY_MIN_SHARE, permanentsIn(counts)))
+}
+
+/**
+ * The shares of the boss's side's lanes, the boss's board first, then each minion's: by what each shows, the boss's
+ * at least `BOSS_SPAN` times `ALLY_MIN_SHARE` and a minion's at least `ALLY_MIN_SHARE`, so a minion as full as the boss
+ * draws cards as large rather than cramped in a narrow column.
+ */
+export function sideShares(theirs: readonly LaneCounts[]): number[] {
+  return theirs.map((counts, at) =>
+    Math.max(at === 0 ? BOSS_SPAN * ALLY_MIN_SHARE : ALLY_MIN_SHARE, permanentsIn(counts)),
+  )
 }
 
 /**

@@ -292,6 +292,8 @@ export interface PartyRows {
   leadCard?: number
   heroCard: number
   shares: number[]
+  /** The widths in px of the boss's side's columns, the boss's first, then each minion's (`sideShares`); `BOSS_SPAN` shares when left out. */
+  columns?: number[]
 }
 
 const finite = (value: number): number => (Number.isFinite(value) ? Math.max(0, value) : 0)

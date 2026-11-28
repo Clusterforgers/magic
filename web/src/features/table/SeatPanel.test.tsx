@@ -324,11 +324,11 @@ describe('the one-line pod', () => {
     expect([...status.children].map((child) => child.getAttribute('data-slot'))).toEqual(['mana-sources'])
   })
 
-  it('wraps the chips under the name only when its row is too narrow, never the name away', () => {
+  it('wraps the chips under the name only when its row is too narrow, never the name away or a team chip into the life', () => {
     show(2, undefined, 'line')
     const row = must(panel('Cy').firstElementChild)
     expect(row).toHaveClass('flex-wrap')
-    expect(must(row.firstElementChild)).toHaveClass('min-w-24', 'flex-1')
+    expect(must(row.firstElementChild)).toHaveClass('min-w-fit', 'flex-1')
     expect(within(panel('Cy')).getByRole('group', { name: "Cy's zones" })).toHaveClass('flex-wrap')
   })
 
