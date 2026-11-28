@@ -1259,6 +1259,76 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
     }
   })
 
+  test("keeps every pod's team chip and name clear of its life", async ({ page }) => {
+    for (const [width, height] of [
+      [1400, 900],
+      [1920, 1080],
+      [2560, 1440],
+      [390, 844],
+    ] as const) {
+      for (const query of ['seats=4&teams=2hg', 'seats=4&teams=2v2', 'seats=4', 'seats=4&boss=1']) {
+        await at(page, query, width, height)
+        const overlaps = () =>
+          page.evaluate(() => {
+            const meet = (a: DOMRect, b: DOMRect) =>
+              a.width > 0 &&
+              b.width > 0 &&
+              a.left < b.right - 0.5 &&
+              b.left < a.right - 0.5 &&
+              a.top < b.bottom - 0.5 &&
+              b.top < a.bottom - 0.5
+            const pods = [
+              ...document.querySelectorAll(
+                '[data-variant="line"], [data-variant="panel"], [data-variant="tile"]',
+              ),
+            ]
+            return pods.flatMap((pod) => {
+              const life = pod.querySelector('[data-slot="life"]')
+              if (life === null) return []
+              const box = life.getBoundingClientRect()
+              return [...pod.querySelectorAll('[data-slot="team-badge"], h3')]
+                .filter((part) => meet(part.getBoundingClientRect(), box))
+                .map((part) => `${part.textContent ?? ''} over ${life.textContent ?? ''}`)
+            })
+          })
+        await expect.poll(overlaps, { message: `${query} at ${width}x${height}` }).toEqual([])
+      }
+    }
+  })
+
+  test("draws the smallest opponent's cards at 70 % of the largest opponent's or more", async ({ page }) => {
+    for (const [width, height] of [
+      [1400, 900],
+      [1920, 1080],
+      [2560, 1440],
+    ] as const) {
+      for (const query of ['seats=4', 'seats=4&teams=2hg', 'seats=4&boss=1', 'seats=5&boss=1']) {
+        await at(page, query, width, height)
+        const widest = () =>
+          page.evaluate(() =>
+            [
+              ...document.querySelectorAll(
+                '[data-slot="seat-frame"], [data-slot="boss-frame"], [data-slot="minion-frame"]',
+              ),
+            ].map((frame) =>
+              Math.max(
+                0,
+                ...[...frame.querySelectorAll('[data-battlefield-seat] [data-object-id]')].map(
+                  (card) => card.getBoundingClientRect().width,
+                ),
+              ),
+            ),
+          )
+        const label = `${query} at ${width}x${height}`
+        await expect.poll(async () => (await widest()).length, { message: label }).toBeGreaterThan(1)
+        const sizes = await widest()
+        expect(Math.min(...sizes), `${label}: ${sizes.join(', ')}`).toBeGreaterThanOrEqual(
+          Math.max(...sizes) * 0.7,
+        )
+      }
+    }
+  })
+
   test('draws the figures of a seat tile whole or not at all on a phone', async ({ page }) => {
     for (const query of ['seats=4&teams=2hg', 'seats=4&boss=1', 'seats=4']) {
       await at(page, query, 390, 844)

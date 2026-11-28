@@ -324,7 +324,9 @@ export const SeatPanel = memo(function SeatPanel({
         )}
       >
         <div className={cn('flex min-w-0 gap-x-2 gap-y-1', oneRow ? 'flex-col' : 'flex-wrap items-center')}>
-          <div className="flex min-w-24 flex-1 items-center justify-between gap-2">
+          {/* The name and life keep one line where the pod is wide enough: the figures after them wrap first, so a team chip
+              never runs into the life beside it. */}
+          <div className="flex min-w-fit flex-1 items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <CommanderPortrait ids={commanders} className={oneRow ? 'size-6' : 'size-8'} />
               {name}
