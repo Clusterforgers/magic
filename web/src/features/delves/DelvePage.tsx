@@ -27,7 +27,9 @@ import type { DelvesApi } from '@/net/delves'
 import { cn } from '@/lib/utils'
 import type { DelveAction, DelveContent, DelveView } from '@/protocol/generated'
 import { BossLadder } from './BossLadder'
+import { BallotPanel } from './BallotPanel'
 import { DelveOffer } from './DelveOffer'
+import { asks, PARTY_VOTES_FROM, votesOn } from './partyVote'
 import { loadPickerDecks, notePlayed, readPlayed } from './deckPicker'
 import type { LastPlayed, PickerDecks } from './deckPicker'
 import { BossIntro } from './BossIntro'
@@ -266,6 +268,14 @@ function RoomPanel({
 }) {
   const me = view.me === undefined ? undefined : view.run.heroes[view.me]
   const offer = me?.offers[0]
+  // The party vote stands in for the offer it decides: the asker's relic pick, a party event.
+  const ballot = view.run.ballot
+  const held =
+    asks(ballot, view.me) ||
+    (offer !== undefined &&
+      typeof offer === 'object' &&
+      'Event' in offer &&
+      votesOn(ballot, offer.Event.event))
   const waiting = view.run.heroes.filter((h) => h.offers.length > 0).map((h) => h.name)
   const boss = content.bosses.find((entry) => entry.id === view.boss)
   const ways = view.run.map.nodes.find((n) => n.id === view.run.at)?.next.length ?? 0
@@ -283,7 +293,8 @@ function RoomPanel({
             : 'Each hero heals 15, takes 50 gold and picks loot.'}
         </p>
       ) : null}
-      {offer && me ? (
+      <BallotPanel view={view} content={content} act={act} busy={busy} />
+      {offer && me && !held ? (
         <DelveOffer
           offer={offer}
           gold={me.gold}
@@ -293,10 +304,11 @@ function RoomPanel({
           find={find}
           mirror={view.mirror ?? []}
           hero={me}
+          partyVotes={view.run.content >= PARTY_VOTES_FROM && view.run.heroes.length > 1}
           onPick={(pick) => act({ kind: 'pick', pick })}
         />
       ) : null}
-      {waiting.length > 0 && !offer ? (
+      {waiting.length > 0 && !offer && ballot === undefined ? (
         <p role="status" className="rounded-xl border bg-surface p-4 text-sm text-muted-foreground">
           Waiting for {listOf(waiting)} to pick.{' '}
           {view.run.descending

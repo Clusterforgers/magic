@@ -54,6 +54,13 @@ pub enum DelveAction {
         /// Whether to descend.
         descend: bool,
     },
+    /// A vote in the open party vote (a risky relic, a party event): a choice, or none to abstain.
+    Ballot {
+        /// The choice; absent to abstain.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        choice: Option<u8>,
+    },
     /// An answer to the caller's first offer.
     Pick {
         /// The answer.
@@ -111,6 +118,11 @@ pub struct DelveView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<String>>", optional)]
     pub mirror: Vec<String>,
+    /// The seconds left before the open party vote closes, those who have not voted abstaining; absent with no vote
+    /// open or no clock on it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub ballot_seconds: Option<u32>,
 }
 
 /// The boss's side of a fight as the engine gets it: what the intro screen lists.

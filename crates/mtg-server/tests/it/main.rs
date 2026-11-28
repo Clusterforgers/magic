@@ -68,6 +68,7 @@ mod pg_conjure;
 mod pg_deck_groups;
 mod pg_deck_import_printings;
 mod pg_decks;
+mod pg_delve_ballots;
 mod pg_delve_descend;
 mod pg_delve_end_closes_fight;
 mod pg_delve_fight_end_live;

@@ -4,6 +4,7 @@
 //! a finished fight back into the run.
 
 mod board;
+mod clock;
 mod ended;
 mod hooks;
 mod live;
@@ -73,6 +74,8 @@ pub(crate) struct Delves {
     board: board::BoardCache,
     /// The id of each run whose log grew, for the sockets that follow it.
     changed: tokio::sync::broadcast::Sender<Uuid>,
+    /// The clocks of the runs' open party votes.
+    clocks: clock::Clocks,
 }
 
 impl Delves {
@@ -83,6 +86,7 @@ impl Delves {
             turn: Arc::new(tokio::sync::Mutex::new(())),
             board: board::BoardCache::default(),
             changed: tokio::sync::broadcast::channel(CHANGES).0,
+            clocks: clock::Clocks::default(),
         }
     }
 }
@@ -641,6 +645,7 @@ fn view(loaded: &Loaded, user: UserId, deck_problems: Vec<DelveDeckProblem>) -> 
         fight: fight_view(&loaded.run),
         descent: campaign().map_or_default(|content| loaded.run.descent_words(content)),
         mirror: Vec::new(),
+        ballot_seconds: None,
     }
 }
 
@@ -692,6 +697,9 @@ async fn view_for(
     deck_problems: Vec<DelveDeckProblem>,
 ) -> Result<DelveView, ApiError> {
     let mut shown = view(loaded, user, deck_problems);
+    if let Some(delves) = app.delves() {
+        shown.ballot_seconds = delves.clocks.arm(app, loaded.header.id, &loaded.run);
+    }
     if let Some(me) = shown.me {
         shown.mirror = mirror_cards(app, loaded, usize::from(me)).await?;
     }
@@ -1104,12 +1112,18 @@ async fn event_of(
         DelveAction::Start => host_only(RunEvent::Started),
         DelveAction::Vote { node } => Ok(RunEvent::Voted { hero: member, node }),
         DelveAction::FloorVote { descend } => Ok(floor_vote(member, descend)),
+        DelveAction::Ballot { choice } => Ok(ballot_vote(member, choice)),
         DelveAction::Pick { pick } => pick_event(app, loaded, member, pick).await,
         DelveAction::Abandon => host_only(RunEvent::Abandoned),
         DelveAction::Retreat => host_only(RunEvent::FightForfeited {
             cause: Forfeit::Retreat,
         }),
     }
+}
+
+/// A hero's vote in the open party vote; `None` abstains.
+fn ballot_vote(hero: u8, choice: Option<u8>) -> RunEvent {
+    RunEvent::Balloted { hero, choice }
 }
 
 /// A hero's vote on a cleared floor.

@@ -1048,6 +1048,7 @@
   },
   {
    "id": "whispering_current",
+   "party": true,
    "since": 8,
    "title": "The Whispering Current",
    "text": "A current pulls through the stairwell, murmuring the names of spells long lost.",

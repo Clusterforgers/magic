@@ -29,7 +29,11 @@ node: number, } | { "kind": "floor_vote",
 /**
  * Whether to descend.
  */
-descend: boolean, } | { "kind": "pick", 
+descend: boolean, } | { "kind": "ballot", 
+/**
+ * The choice; absent to abstain.
+ */
+choice?: number, } | { "kind": "pick", 
 /**
  * The answer.
  */
