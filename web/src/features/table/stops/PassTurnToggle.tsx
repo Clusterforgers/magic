@@ -43,6 +43,8 @@ export function PassTurnToggle() {
       >
         <Switch
           data-slot="pass-turn-switch"
+          // Its press target ends at the 32 px line, so the dock that holds it never scrolls for it.
+          className="after:-inset-y-1.5"
           checked={on}
           disabled={!online || paused}
           aria-label={WORDS.action}
