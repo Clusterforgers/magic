@@ -539,7 +539,11 @@ pub(super) fn control(r: &mut Reader<'_>) -> Option<Condition> {
         let number = number_word(r.take_word()?)?;
         (Cmp::Ge, number, phrase(r, Form::All)?)
     } else {
-        let number = number_word(r.take_word()?)?;
+        // "nine or fewer" and "9 or fewer" ("Name Sticker" Goblin).
+        let number = match r.number() {
+            Some(number) => number,
+            None => number_word(r.take_word()?)?,
+        };
         let op = if r.words("or more") {
             Cmp::Ge
         } else if r.words("or fewer") {
@@ -1967,7 +1971,10 @@ pub(super) fn control_texts(condition: &Condition) -> Vec<String> {
                 return Vec::new();
             };
             let more = if *op == Cmp::Ge { "more" } else { "fewer" };
-            let mut texts = vec![format!("{verb} {words} or {more} {group}")];
+            let mut texts = vec![
+                format!("{verb} {words} or {more} {group}"),
+                format!("{verb} {number} or {more} {group}"),
+            ];
             // "you control at least three other enchantments" (Invasion of Theros).
             if *op == Cmp::Ge {
                 texts.push(format!("{verb} at least {words} {group}"));

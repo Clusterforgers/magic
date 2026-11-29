@@ -136,21 +136,68 @@ pub(super) fn is_grouped(what: &Targetable) -> bool {
     }
 }
 
-/// "not named ~": an object without the card's own name (CR 201.2), as a phrase ends.
-pub(super) fn lx1a_suffix(r: &mut Reader<'_>) -> Option<Pred> {
+/// "not named ~" and "named ~": an object without or with the card's own name (CR 201.2), as a phrase ends.
+pub(super) fn lx1a_suffix(r: &mut Reader<'_>, form: Form) -> Option<Pred> {
     r.attempt(|r| {
-        r.need("not named")?;
+        let not = r.word("not");
+        (not || form != Form::Each).then_some(())?;
+        r.need("named")?;
         r.source().then_some(())?;
-        Some(Pred::Not(Box::new(Pred::SharesName(Ref::This))))
+        let named = Pred::SharesName(Ref::This);
+        Some(if not {
+            Pred::Not(Box::new(named))
+        } else {
+            named
+        })
     })
 }
 
-/// The words of [`lx1a_suffix`].
-pub(super) fn lx1a_suffix_text(pred: &Pred) -> Option<String> {
-    let Pred::Not(inner) = pred else {
-        return None;
-    };
-    (**inner == Pred::SharesName(Ref::This)).then(|| "not named ~".to_owned())
+/// Adds the wordings of each text with "named ~" said as the card's own name shared ("each other creature with the same
+/// name as it", "other creatures with the same name as this creature").
+pub(super) fn lx1a_same_name_wordings(texts: &mut Vec<String>) {
+    let mut more = Vec::new();
+    for text in texts.iter() {
+        let Some(at) = text.find(" named ~") else {
+            continue;
+        };
+        if text[..at].ends_with(" not") {
+            continue;
+        }
+        let (head, tail) = (&text[..at], &text[at + " named ~".len()..]);
+        for said in [
+            " with the same name as it",
+            " with the same name as this creature",
+        ] {
+            more.push(format!("{head}{said}{tail}"));
+        }
+        // "creatures named ~" are the card and each other one ("This creature and each other creature with the same
+        // name as it get +3/+3").
+        if let Some(before) = head
+            .strip_suffix("creatures")
+            .or_else(|| head.strip_suffix("Creatures"))
+        {
+            more.push(format!(
+                "{before}~ and each other creature with the same name as it{tail}"
+            ));
+        }
+    }
+    for text in more {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
+}
+
+/// The words of [`lx1a_suffix`]. "each creature named ~" is left to the wordings that say the card and each other one
+/// ("This creature and each other creature with the same name as it").
+pub(super) fn lx1a_suffix_text(pred: &Pred, form: Form) -> Option<String> {
+    match pred {
+        Pred::SharesName(Ref::This) if form != Form::Each => Some("named ~".to_owned()),
+        Pred::Not(inner) => {
+            (**inner == Pred::SharesName(Ref::This)).then(|| "not named ~".to_owned())
+        }
+        _ => None,
+    }
 }
 
 /// The target and the permanents that share its name.

@@ -244,7 +244,13 @@ pub fn condition_texts(condition: &Condition) -> Vec<String> {
             "this is the {time} time this ability has resolved this turn"
         )];
     }
-    counters_text(condition).map_or_else(|| as_long_as::texts(condition), |text| vec![text])
+    let texts =
+        counters_text(condition).map_or_else(|| as_long_as::texts(condition), |text| vec![text]);
+    if texts.is_empty() {
+        triggers::both_conditions_texts(condition)
+    } else {
+        texts
+    }
 }
 
 /// "first", "second", "third": the resolution of the ability this turn that the condition asks for (r5b).
