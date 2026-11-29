@@ -1274,6 +1274,7 @@ mod r121_01_up_to;
 mod r376_seats;
 mod r376_secret;
 mod r390_elsewhere;
+mod r390c_hand;
 mod r5508_readers;
 mod r5519_oddities;
 mod r5520_foretold_named;

@@ -1784,6 +1784,7 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             TriggerPattern::ZoneChangeExcept {
                 what,
                 except,
+                owner,
                 nor,
                 to: entered,
             },
@@ -1795,7 +1796,16 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             },
         ) => {
             let reference = object(*moved)?;
-            (zone_kind(*from) != *except
+            // "Other than your hand" spares only that player's hand: an opponent's hand is another zone.
+            let owners = owner
+                .as_ref()
+                .map(|who| scope.players(who))
+                .transpose()
+                .ok()?;
+            let barred = zone_kind(*from) == *except
+                && owners
+                    .is_none_or(|owners| from.owner().is_some_and(|seat| owners.contains(&seat)));
+            (!barred
                 && nor.is_none_or(|kind| zone_kind(*from) != kind)
                 && entered.is_none_or(|kind| zone_kind(*to) == kind)
                 && scope.selects(what, reference).ok()?)

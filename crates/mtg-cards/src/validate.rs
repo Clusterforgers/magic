@@ -3498,7 +3498,6 @@ impl<'a> Walker<'a> {
         self.dk1c5_pattern(pattern);
         match pattern {
             TriggerPattern::ZoneChange { what, .. }
-            | TriggerPattern::ZoneChangeExcept { what, .. }
             | TriggerPattern::ResolvedToGraveyard { what }
             | TriggerPattern::FirstDrawRevealed { what }
             | TriggerPattern::Attacks { what }
@@ -3510,6 +3509,26 @@ impl<'a> Walker<'a> {
             | TriggerPattern::AttacksPlayerOrPlaneswalker { what, at } => {
                 self.at("what", |w| w.selector(what));
                 self.at("at", |w| w.reference(at, Kind::Player));
+            }
+            TriggerPattern::ZoneChangeExcept {
+                what,
+                except,
+                owner,
+                ..
+            } => {
+                self.at("what", |w| w.selector(what));
+                if let Some(owner) = owner {
+                    self.at("owner", |w| w.reference(owner, Kind::Player));
+                    if !matches!(
+                        except,
+                        ZoneKind::Hand
+                            | ZoneKind::Library
+                            | ZoneKind::Graveyard
+                            | ZoneKind::Command
+                    ) {
+                        self.problem("an owner names a hand, library, graveyard or command zone");
+                    }
+                }
             }
             TriggerPattern::PlayerAttacks { by, at } => {
                 self.at("by", |w| w.reference(by, Kind::Player));
