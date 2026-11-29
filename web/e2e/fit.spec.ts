@@ -1286,10 +1286,9 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
         continue
       }
       expect(boss.width, `${label}: the boss's cards`).toBeGreaterThanOrEqual(own.width * 0.6)
-      // The allies hold 60 % of the card the split plans for you, rounded down to a 2 px rung; your board may draw a
-      // rung more than planned where the room allows, so the bound is two rungs under 60 % of what you draw.
+      // The allies draw the rung at or over 60 % of the card you draw (`allyLeast`); 2 px allow for a rounded box.
       for (const ally of allies)
-        expect(ally.width, `${label}: an ally's cards`).toBeGreaterThanOrEqual(own.width * 0.6 - 4)
+        expect(ally.width, `${label}: an ally's cards`).toBeGreaterThanOrEqual(own.width * 0.6 - 2)
       for (const minion of minions) {
         expect(minion.outside, `${label}: a minion's cards inside`).toBe(0)
         expect(boss.width, `${label}: over a minion's`).toBeGreaterThan(minion.width + 8)

@@ -12,17 +12,8 @@
           "Activated": {
             "cost": ["Tap", "SacrificeSelf"],
             "effects": [
-              {
-                "RollDice": {
-                  "sides": 6,
-                  "results": [
-                    {
-                      "from": 1,
-                      "effects": [{ "GainLife": { "amount": { "DieResult": "Only" } } }]
-                    }
-                  ]
-                }
-              }
+              { "RollDice": { "sides": 6, "results": [] } },
+              { "GainLife": { "amount": { "DieResult": "Only" } } }
             ]
           }
         }

@@ -5,6 +5,7 @@
   "multiverse_ids": [
     567232
   ],
+  "resource_id": "2D8982B1DF6207C7FDD3C19DF8DFCC69ED9345300E727AF0292E832F6A302E2E",
   "tcgplayer_id": 273534,
   "cardmarket_id": 661293,
   "name": "Mocking Doppelganger",
@@ -111,12 +112,12 @@
   "textless": false,
   "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 5552,
+  "edhrec_rank": 5629,
   "prices": {
-    "usd": "4.35",
+    "usd": "3.86",
     "usd_foil": null,
     "usd_etched": null,
-    "eur": "4.56",
+    "eur": "4.95",
     "eur_foil": null,
     "tix": null
   },

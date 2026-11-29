@@ -315,6 +315,22 @@ export const SeatPanel = memo(function SeatPanel({
   )
 
   if (line) {
+    const hand =
+      theirHand === null ? (
+        <CountChip zone="hand" count={counts.hand} density="line" />
+      ) : (
+        <ZoneButton zone="hand" owner={owner} ids={theirHand} density="line" />
+      )
+    const grave = (
+      <ZoneButton
+        zone="graveyard"
+        owner={owner}
+        ids={graveyard}
+        density="line"
+        thumbs={!oneRow}
+        coach={graveyardCoach}
+      />
+    )
     return (
       <section
         {...marks}
@@ -338,6 +354,18 @@ export const SeatPanel = memo(function SeatPanel({
               {name}
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
+              {/* A two-line pod keeps the hand and the graveyard beside the life, in view while its figures' row scrolls. */}
+              {oneRow ? (
+                <div
+                  role="group"
+                  aria-label={`${owner}'s hand and graveyard`}
+                  data-slot="pod-key"
+                  className="flex items-center gap-1"
+                >
+                  {hand}
+                  {grave}
+                </div>
+              ) : null}
               <AttackBadges seat={seat} />
               <SeatForecast seat={seat} />
               <WalkerForecast seat={seat} />
@@ -400,11 +428,7 @@ export const SeatPanel = memo(function SeatPanel({
               )}
             >
               {timers}
-              {theirHand === null ? (
-                <CountChip zone="hand" count={counts.hand} density="line" />
-              ) : (
-                <ZoneButton zone="hand" owner={owner} ids={theirHand} density="line" />
-              )}
+              {oneRow ? null : hand}
               <LibraryChip seat={seat} owner={owner} count={counts.library} density="line" />
               {flags.you ? <LibraryTopChip player={player} /> : null}
               <RevealedChip owner={owner} player={player} density="line" />
@@ -421,14 +445,7 @@ export const SeatPanel = memo(function SeatPanel({
                 <CountChip zone="contraptions" count={counts.contraptions} density="line" />
               ) : null}
               {oneRow ? null : <LandSummary seat={seat} owner={owner} density="line" />}
-              <ZoneButton
-                zone="graveyard"
-                owner={owner}
-                ids={graveyard}
-                density="line"
-                thumbs={!oneRow}
-                coach={graveyardCoach}
-              />
+              {oneRow ? null : grave}
               <ZoneButton zone="exile" owner={owner} ids={exile} density="line" thumbs={!oneRow} />
               {commanders.length > 0 ? (
                 <ZoneButton zone="command" owner={owner} ids={commanders} density="line" thumbs={!oneRow} />

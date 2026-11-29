@@ -93,7 +93,6 @@ Items that touch the running game come first; the play-session findings (pf) lea
 
 The table and its prompts are live; the items below polish them.
 
-- [ ] (uw1i) A five-seat Delve boss fight at 1920x1080 draws the other heroes at 0.56 of your card size (46 against 82; the fit bound allows 0.6 less 4 px), and a narrow minion pod keeps its zone chips in a row that scrolls out of view
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws each card in its precon art instead of the card's default picture
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step." (Stasis Field and Stasis Cell are Verified)
 - [ ] (dk1b2b) The other Sieges' unread clauses: the enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn (X lands) and Regatha (two targets), and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
@@ -114,7 +113,7 @@ Open card, compiler and wording items: `docs/cards-backlog.md`.
 - [ ] (fg2) Audit before promoting translated cards: read the review sheets of 100 random translated cards the checker calls Verified and count the wrong ones (an Opus or Sonnet reader, sheet beside the printed text); promote in bulk only when the error rate is low, and show "from Forge" in the review dialog of translated drafts (`meta/<slug>.json` `source`)
 - [ ] (fg3t) `translate-forge` gaps by cards blocked, as `translate-gaps.tsv` ranks them: `duration:Perpetual` (116), `keyword:StickerSheet` (48), `trigger:CrankContraption` (45), `effect:Draft` (39), `key:Seek.RememberFound` (28), `key:Trigger.SpellCast.Static` (26) and `effect:StoreSVar` (24); nodes the language lacks are in `engine-needs.tsv`
 - [ ] (fg3c) `translate-forge`: the whole translations the checker reads back as other text (`Mismatch`): separate wording differences from wrong translations and fix the mappers
-- [ ] (r390b) A token that enters the battlefield matches "enters from anywhere other than <zone>" as the rulings say (now it never does): the "Name Sticker" Goblin and The Lost and the Damned (`crates/mtg-engine/src/triggers/detect.rs`)
+- [ ] (r390c) "Enters from anywhere other than your hand" (The Lost and the Damned) names the hand's owner: `ZoneChangeExcept` compares zone kinds only, and the reader (`from_elsewhere`) has no form for "your hand"
 - [ ] (r4e2) A static ability that gives replicate or emerge at its card's mana cost (Ian Chesterton): the optional costs and ways read the printed card, not the layered keywords
 - [ ] (rt1n) A 4-seat bot game with 16 copies of Exotic Orchard takes 94 s for 2,635 answers (about 40 ms an answer, against 0.1 ms usual), so the smoke gate stops it at its 20 s limit; find the slow step of its mana ability and make it fast (`crates/mtg-engine` mana; no dependency)
 - [ ] (un33c) Stickers left: the kinds a card names ("put a name sticker", art stickers) for Bird Gets the Worm, O-Saurus and Rocketship; "whenever you put a sticker" (Make a Splash); "with a name sticker on it" and Forge `stickered`; stickers kept through public zones; the translator's `StickerSheet` and `StickerPlaced`

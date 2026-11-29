@@ -10,31 +10,20 @@
         {
           "Spell": {
             "effects": [
+              { "RollDice": { "sides": 6, "results": [] } },
               {
-                "RollDice": {
-                  "sides": 6,
-                  "results": [
-                    {
-                      "from": 1,
-                      "effects": [
-                        {
-                          "CreateToken": {
-                            "token": {
-                              "Custom": {
-                                "name": "Goblin",
-                                "colors": ["Red"],
-                                "types": ["Creature"],
-                                "subtypes": ["Goblin"],
-                                "power": 1,
-                                "toughness": 1
-                              }
-                            },
-                            "count": { "DieResult": "Only" }
-                          }
-                        }
-                      ]
+                "CreateToken": {
+                  "token": {
+                    "Custom": {
+                      "name": "Goblin",
+                      "colors": ["Red"],
+                      "types": ["Creature"],
+                      "subtypes": ["Goblin"],
+                      "power": 1,
+                      "toughness": 1
                     }
-                  ]
+                  },
+                  "count": { "DieResult": "Only" }
                 }
               }
             ]

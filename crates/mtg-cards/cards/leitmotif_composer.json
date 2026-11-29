@@ -33,7 +33,7 @@
             "effects": [
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Named": "Leitmotif Composer" }] },
+                  "affected": { "Each": [{ "Type": "Creature" }, { "SharesName": "This" }] },
                   "mods": ["CantBeBlocked"],
                   "duration": "UntilEndOfTurn"
                 }
