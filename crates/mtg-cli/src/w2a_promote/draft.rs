@@ -469,7 +469,8 @@ mod partial_tests {
 
     use super::*;
 
-    const ROLL: &str = "{2}, {T}: Roll a six-sided die.";
+    /// Made-up words, so a reader that lands later never makes the line automatic; the translator leaves it as a gap.
+    const ROLL: &str = "{2}, {T}: Frobnicate the quux.";
 
     fn angel(text: &str) -> PrintedCard {
         PrintedCard {
@@ -500,16 +501,11 @@ mod partial_tests {
     fn rows(keyword: &str) -> Vec<LedgerLine> {
         vec![
             row("K", keyword, &[0], None),
-            row(
-                "A",
-                "{2}, {T}: Roll a six-sided die.",
-                &[],
-                Some("effect:RollDice"),
-            ),
+            row("A", ROLL, &[], Some("effect:Frobnicate")),
         ]
     }
 
-    /// The decision for a card of `keyword` and the roll line, which the translator leaves as a gap.
+    /// The decision for a card of `keyword` and the made-up line, which the translator leaves as a gap.
     fn decided(
         keyword: &str,
         (matches, compiled): (bool, bool),
@@ -524,7 +520,7 @@ mod partial_tests {
         let meta = DraftMeta {
             source: Some("forge".into()),
             oracle_matches: matches,
-            gaps: vec!["effect:RollDice".into()],
+            gaps: vec!["effect:Frobnicate".into()],
             lines,
             proof: None,
             differs: false,

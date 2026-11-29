@@ -146,6 +146,7 @@ Assimilation Assessor
 Astute Terraformer
 Atlantean Skirmisher
 Atmospheric Greenhouse
+Atomwheel Acrobats
 Atraxa, Grand Unifier
 Atreus, Impulsive Son
 Atzocan Seer
@@ -356,6 +357,7 @@ Borrowing 100,000 Arrows
 Bosh, Iron Golem
 Bounty of Skemfar
 Bounty of the Hunt
+Box of Free-Range Goblins
 Boxing Ring
 Brad Boimler, Eager Ensign
 Braids, Arisen Nightmare
@@ -555,6 +557,7 @@ Colossus Hammer
 Combadge
 Combat Celebrant
 Combustion Technique
+Comet, Stellar Pup
 Command Tower
 Commandeer
 Commander Raffi Musiker
@@ -1166,6 +1169,7 @@ Gearshift Ace
 Gemhide Sliver
 Gempalm Sorcerer
 Gemrazer
+Genasi Enforcers
 General Jarkeld
 General Kreat, the Boltbringer
 General's Enforcer
@@ -1314,9 +1318,11 @@ Grimoire Thief
 Grisly Salvage
 Grizzlegom, Hurloon Hero
 Grothama, All-Devouring
+Ground Pounder
 Ground Seal
 Growing Ranks
 Growth Spiral
+Growth Spurt
 Grumgully, the Generous
 Gruul Cluestone
 Gruul Ragebeast
@@ -1702,6 +1708,7 @@ Legion Lieutenant
 Legion Loyalty
 Legion Warboss
 Legolas Greenleaf
+Leitmotif Composer
 Leonardo, the Balance
 Leonin Arbiter
 Leori, Sparktouched Hunter
@@ -2148,6 +2155,7 @@ Ox Drover
 Oyobi, Who Split the Heavens
 Pacifism
 Pah-Wraith
+Painiac
 Palace Jailer
 Paladin's Arms
 Pale Bears
@@ -3329,6 +3337,7 @@ Vazi, Keen Negotiator
 Vedalken Engineer
 Vedalken Shackles
 Vedalken Squirrel-Whacker
+Vegetation Abomination
 Vengeance Mission
 Vengeful Dead
 Vengeful Vampire
