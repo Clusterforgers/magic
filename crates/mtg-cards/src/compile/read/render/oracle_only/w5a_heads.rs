@@ -191,6 +191,7 @@ pub(super) fn event(when: &TriggerPattern) -> Option<(TriggerPattern, String)> {
         TriggerPattern::ZoneChangeExcept {
             what,
             except: ZoneKind::Hand,
+            nor: None,
             to: Some(ZoneKind::Battlefield),
         } => Some((
             TriggerPattern::ZoneChange {

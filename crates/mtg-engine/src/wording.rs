@@ -988,21 +988,28 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
                 false,
             )
         }
-        TriggerPattern::ZoneChangeExcept { what, except, to } => {
+        TriggerPattern::ZoneChangeExcept {
+            what,
+            except,
+            nor,
+            to,
+        } => {
+            let place = |kind: ZoneKind| {
+                zone_phrase(kind, false)
+                    .trim_start_matches("in ")
+                    .trim_start_matches("on ")
+                    .to_owned()
+            };
+            let mut not = place(*except);
+            if let Some(nor) = nor {
+                not = format!("{not} or {}", place(*nor));
+            }
             let moves = match to {
                 Some(to) => format!(
-                    "moves to {} from anywhere but {}",
+                    "moves to {} from anywhere but {not}",
                     zone_phrase(*to, false).trim_start_matches("in "),
-                    zone_phrase(*except, false)
-                        .trim_start_matches("in ")
-                        .trim_start_matches("on ")
                 ),
-                None => format!(
-                    "leaves a zone other than {}",
-                    zone_phrase(*except, false)
-                        .trim_start_matches("in ")
-                        .trim_start_matches("on ")
-                ),
+                None => format!("leaves a zone other than {not}"),
             };
             (format!("{} {moves}", subject(what)), false)
         }

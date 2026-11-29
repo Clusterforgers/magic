@@ -123,4 +123,24 @@ describe('the table in boss mode', () => {
     await user.click(first)
     expect(container.querySelectorAll('[data-slot="ally-frame"][data-wide]')).toHaveLength(0)
   })
+
+  it.each([
+    [1920, 1080, 2, 2],
+    [1400, 900, 2, 2],
+    [3840, 1600, 1, 0],
+  ])(
+    "at %ix%i a minion's pod over a narrow board keeps its name to one row over one row of figures (%i minions, %i narrow)",
+    (width, height, minions, narrow) => {
+      const fixture = withBoss(buildFixture({ seats: minions + 2 }), minions)
+      const { container } = renderTable({ fixture, options: { viewport: { width, height } } })
+      const pods = [...container.querySelectorAll('[data-slot="minion-frame"] [data-variant="line"]')]
+      expect(pods).toHaveLength(minions)
+      const narrowPods = pods.filter((pod) => pod.querySelector('[data-slot="pod-figures"]') !== null)
+      expect(narrowPods).toHaveLength(narrow)
+      for (const pod of narrowPods) {
+        expect(pod.querySelector('[data-slot="pod-name"]')).toHaveClass('flex-nowrap')
+        expect(pod.querySelector('h3')).toHaveAttribute('title')
+      }
+    },
+  )
 })

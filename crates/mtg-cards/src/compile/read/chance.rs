@@ -79,12 +79,15 @@ pub fn roll(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     } else {
         r.word("two").then_some(2)?
     };
-    let sides = r
-        .take_word()?
-        .strip_prefix('d')?
-        .parse::<u32>()
-        .ok()
-        .filter(|sides| (2..=MOST_SIDES).contains(sides))?;
+    let word = r.take_word()?;
+    let sides = if let Some(sides) = word.strip_prefix('d') {
+        sides.parse::<u32>().ok()
+    } else {
+        // "roll a six-sided die", "roll a 20-sided die": one die named by its faces.
+        let sides = sided(word)?;
+        (dice == 1 && r.word("die")).then_some(sides)
+    }
+    .filter(|sides| (2..=MOST_SIDES).contains(sides))?;
     // "Roll two d20 and ignore the lower roll.": both dice are rolled and only the higher counts.
     if dice == 2
         && r.attempt(|r| r.words("and ignore the lower roll").then_some(()))
@@ -127,6 +130,17 @@ pub(super) const R4703_SIDES: [(&str, u32); 4] = [
     ("eight-sided", 8),
     ("twenty-sided", 20),
 ];
+
+/// The faces a die word names: "six-sided" and "20-sided" are 6 and 20.
+fn sided(word: &str) -> Option<u32> {
+    let faces = word.strip_suffix("-sided")?;
+    faces.parse::<u32>().ok().or_else(|| {
+        R4703_SIDES
+            .iter()
+            .find(|(name, _)| *name == word)
+            .map(|(_, sides)| *sides)
+    })
+}
 
 /// "Roll three six-sided dice": several dice whose results are read together, none chosen.
 fn r4703_several_dice(r: &mut Reader<'_>) -> Option<Vec<Effect>> {

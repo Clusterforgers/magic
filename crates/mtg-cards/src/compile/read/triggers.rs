@@ -926,8 +926,17 @@ fn verb_list(r: &mut Reader<'_>, what: &Selector) -> Option<Vec<TriggerPattern>>
     Some(found)
 }
 
-/// "is put into a graveyard from anywhere other than the battlefield", also "into your graveyard" (the cards it owns).
+/// "is put into a graveyard from anywhere other than the battlefield", also "into your graveyard" (the cards it owns),
+/// and "enters from anywhere other than a graveyard or exile".
 fn from_elsewhere(r: &mut Reader<'_>, what: &Selector) -> Option<TriggerPattern> {
+    if r.words(ELSEWHERE_BUT_GRAVEYARD_OR_EXILE) {
+        return Some(TriggerPattern::ZoneChangeExcept {
+            what: what.clone(),
+            except: ZoneKind::Graveyard,
+            nor: Some(ZoneKind::Exile),
+            to: Some(ZoneKind::Battlefield),
+        });
+    }
     r.need("is put into")?;
     let mut picked = what.clone();
     if r.words("your graveyard") {
@@ -939,12 +948,15 @@ fn from_elsewhere(r: &mut Reader<'_>, what: &Selector) -> Option<TriggerPattern>
     Some(TriggerPattern::ZoneChangeExcept {
         what: picked,
         except: ZoneKind::Battlefield,
+        nor: None,
         to: Some(ZoneKind::Graveyard),
     })
 }
 
 fn verb(r: &mut Reader<'_>, what: &Selector) -> Option<TriggerPattern> {
-    let (from, to) = if r.word("enters") {
+    let (from, to) = if let Some(elsewhere) = r.attempt(|r| from_elsewhere(r, what)) {
+        return Some(elsewhere);
+    } else if r.word("enters") {
         if r.words("from a graveyard") {
             (Some(ZoneKind::Graveyard), Some(ZoneKind::Battlefield))
         } else {
@@ -954,8 +966,6 @@ fn verb(r: &mut Reader<'_>, what: &Selector) -> Option<TriggerPattern> {
         }
     } else if r.word("dies") || r.words("is put into a graveyard from the battlefield") {
         (Some(ZoneKind::Battlefield), Some(ZoneKind::Graveyard))
-    } else if let Some(elsewhere) = r.attempt(|r| from_elsewhere(r, what)) {
-        return Some(elsewhere);
     } else if r.words("is put into a graveyard from anywhere") {
         (None, Some(ZoneKind::Graveyard))
     } else if r.words("leaves the battlefield") {
@@ -1143,6 +1153,72 @@ fn damage_dealt(r: &mut Reader<'_>, source: &Selector) -> Option<TriggerPattern>
         to,
         combat,
     })
+}
+
+/// An intervening "if" of one condition, or of two joined by "and" that both must hold ("if it's on the battlefield and
+/// you control nine or fewer creatures named ~").
+pub fn both_conditions(r: &mut Reader<'_>) -> Option<Condition> {
+    let first = r.attempt(on_the_battlefield).or_else(|| condition(r))?;
+    let second = r.attempt(|r| {
+        r.word("and").then_some(())?;
+        condition(r)
+    });
+    Some(match second {
+        Some(second) => Condition::All(vec![first, second]),
+        None => first,
+    })
+}
+
+/// "it's on the battlefield": the card the trigger is about is still there (Animate Dead, "Name Sticker" Goblin).
+fn on_the_battlefield(r: &mut Reader<'_>) -> Option<Condition> {
+    r.it.as_ref()
+        .is_none_or(|it| *it == Ref::This)
+        .then_some(())?;
+    (r.words("it's on the battlefield") || (r.source() && r.words("is on the battlefield")))
+        .then_some(())?;
+    // A lone "it's on the battlefield" stays with the readers that word the whole ability (Animate Dead).
+    r.lookahead(|r| r.word("and").then_some(()))?;
+    Some(on_the_battlefield_condition())
+}
+
+/// The condition [`on_the_battlefield`] reads.
+fn on_the_battlefield_condition() -> Condition {
+    Condition::Matches {
+        subject: Ref::This,
+        selector: Selector(vec![Pred::In(ZoneKind::Battlefield)]),
+    }
+}
+
+/// The words of an intervening "if" of "it's on the battlefield" and another condition, each in all its wordings.
+pub(super) fn both_conditions_texts(condition: &Condition) -> Vec<String> {
+    let Condition::All(parts) = condition else {
+        return Vec::new();
+    };
+    let [first, second] = parts.as_slice() else {
+        return Vec::new();
+    };
+    // Other pairs keep the writers that word them ("an Urza's Mine and an Urza's Power-Plant").
+    if *first != on_the_battlefield_condition() {
+        return Vec::new();
+    }
+    let firsts = ["it's on the battlefield", "~ is on the battlefield"];
+    let mut seconds: Vec<String> = condition_text(second).into_iter().collect();
+    for text in super::conditional::condition_texts(second)
+        .into_iter()
+        .chain(super::statics::control_texts(second))
+    {
+        if !seconds.contains(&text) {
+            seconds.push(text);
+        }
+    }
+    firsts
+        .iter()
+        .flat_map(|one| {
+            seconds
+                .iter()
+                .map(move |other| format!("{one} and {other}"))
+        })
+        .collect()
 }
 
 /// The condition of an intervening "if": "you have 40 or more life", "you're the monarch", "there is no monarch".
@@ -1351,6 +1427,9 @@ pub fn monarch_text(condition: &Condition) -> Option<String> {
 
 /// The condition as the card words it, after "if".
 pub fn condition_text(condition: &Condition) -> Option<String> {
+    if let Some(both) = both_conditions_texts(condition).into_iter().next() {
+        return Some(both);
+    }
     if let Some(attacked) = super::r5513_events::r5513_condition_text(condition) {
         return Some(attacked);
     }
@@ -1505,6 +1584,44 @@ pub(super) fn happening(pattern: &TriggerPattern) -> Option<(Selector, String)> 
     one_happening(pattern)
 }
 
+/// The verb of a permanent entering from any zone but a graveyard or exile ("Name Sticker" Goblin).
+const ELSEWHERE_BUT_GRAVEYARD_OR_EXILE: &str =
+    "enters from anywhere other than a graveyard or exile";
+
+/// The subject and the verb of a move from anywhere but one or two zones.
+fn elsewhere_happening(pattern: &TriggerPattern) -> Option<(Selector, String)> {
+    match pattern {
+        TriggerPattern::ZoneChangeExcept {
+            what,
+            except: ZoneKind::Battlefield,
+            nor: None,
+            to: Some(ZoneKind::Graveyard),
+        } => {
+            let mut rest = what.clone();
+            let own = rest
+                .0
+                .iter()
+                .position(|pred| *pred == Pred::OwnedBy(Ref::You));
+            let whose = if let Some(at) = own {
+                rest.0.remove(at);
+                "your"
+            } else {
+                "a"
+            };
+            let verb =
+                format!("is put into {whose} graveyard from anywhere other than the battlefield");
+            Some((rest, verb))
+        }
+        TriggerPattern::ZoneChangeExcept {
+            what,
+            except: ZoneKind::Graveyard,
+            nor: Some(ZoneKind::Exile),
+            to: Some(ZoneKind::Battlefield),
+        } => Some((what.clone(), ELSEWHERE_BUT_GRAVEYARD_OR_EXILE.to_owned())),
+        _ => None,
+    }
+}
+
 /// The subject and the verb of `happening`.
 fn one_happening(pattern: &TriggerPattern) -> Option<(Selector, String)> {
     let said = |what: &Selector, verb: &str| Some((what.clone(), verb.to_owned()));
@@ -1522,27 +1639,7 @@ fn one_happening(pattern: &TriggerPattern) -> Option<(Selector, String)> {
             };
             said(what, verb)
         }
-        TriggerPattern::ZoneChangeExcept {
-            what,
-            except: ZoneKind::Battlefield,
-            to: Some(ZoneKind::Graveyard),
-        } => {
-            let mut rest = what.clone();
-            let own = rest
-                .0
-                .iter()
-                .position(|pred| *pred == Pred::OwnedBy(Ref::You));
-            let whose = if let Some(at) = own {
-                rest.0.remove(at);
-                "your"
-            } else {
-                "a"
-            };
-            said(
-                &rest,
-                &format!("is put into {whose} graveyard from anywhere other than the battlefield"),
-            )
-        }
+        TriggerPattern::ZoneChangeExcept { .. } => elsewhere_happening(pattern),
         TriggerPattern::Attacks { what } => said(what, "attacks"),
         TriggerPattern::AttacksAlone { what } => said(what, "attacks alone"),
         TriggerPattern::AttacksPlayer { what, at } => {
@@ -2169,6 +2266,7 @@ fn about(what: &Selector, verbs: &[String]) -> Option<String> {
                     verb.as_str(),
                     "enters"
                         | "enters from a graveyard"
+                        | ELSEWHERE_BUT_GRAVEYARD_OR_EXILE
                         | "dies"
                         | "is put into a graveyard from anywhere"
                         | "leaves the battlefield"

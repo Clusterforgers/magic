@@ -42,7 +42,7 @@ async fn started(server: &TestServer, host: &Browser, heat: u8) -> String {
 }
 
 /// Wins the fight the run is in, then answers offers and votes until the next fight's game is made; an event's card
-/// cost gives up the first Satchel card.
+/// cost gives up the first Satchel card and a party vote takes its safe choice.
 async fn win(server: &TestServer, pool: &PgPool, id: &str, host: &Browser) {
     let event = json!({"FightEnded": {"won": true, "lives": [30, 30], "spirits": []}});
     sqlx::query(
@@ -60,7 +60,10 @@ async fn win(server: &TestServer, pool: &PgPool, id: &str, host: &Browser) {
         if run["status"]["Fight"]["game"].is_string() {
             return;
         }
-        let action = if run["status"] == "Map" {
+        let action = if run["ballot"].is_object() {
+            // A party vote (a risky relic, a party event) waits first: the host takes the safe choice.
+            json!({"kind": "ballot", "choice": run["ballot"]["safe"]})
+        } else if run["status"] == "Map" {
             let at = usize::try_from(run["at"].as_u64().unwrap()).unwrap();
             json!({"kind": "vote", "node": run["map"]["nodes"][at]["next"][0]})
         } else {
