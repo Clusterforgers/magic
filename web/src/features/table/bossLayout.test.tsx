@@ -2,6 +2,7 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderTable } from '@/test-utils/tableHarness'
+import { must } from '@/test-utils/batches'
 import { buildFixture } from './dev/fixture'
 import { withBoss } from './dev/devGame'
 import {
@@ -140,6 +141,15 @@ describe('the table in boss mode', () => {
       for (const pod of narrowPods) {
         expect(pod.querySelector('[data-slot="pod-name"]')).toHaveClass('flex-nowrap')
         expect(pod.querySelector('h3')).toHaveAttribute('title')
+        // The hand and the graveyard stand beside the life, out of the figures' row that scrolls.
+        const key = must(pod.querySelector('[data-slot="pod-key"]'))
+        for (const zone of ['hand', 'graveyard']) {
+          expect(key.querySelector(`[data-zone="${zone}"]`)).not.toBeNull()
+          expect(pod.querySelector(`[data-slot="pod-figures"] [data-zone="${zone}"]`)).toBeNull()
+        }
+      }
+      for (const pod of pods.filter((each) => !narrowPods.includes(each))) {
+        expect(pod.querySelector('[data-slot="pod-key"]')).toBeNull()
       }
     },
   )
