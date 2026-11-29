@@ -1,10 +1,20 @@
-//! Goal: a zone-change pattern that names one or two zones it must not come from ("is put into a graveyard from anywhere other than the battlefield", "enters from anywhere other than a graveyard or exile") triggers for every object that moves to the named zone from any other zone, and not for one that leaves an excluded zone, one that goes elsewhere or one the selector does not pick.
+//! Goal: a zone-change pattern that names one or two zones it must not come from ("is put into a graveyard from anywhere other than the battlefield", "enters from anywhere other than a graveyard or exile") triggers for every object that moves to the named zone from any other zone, and not for one that leaves an excluded zone, one that goes elsewhere, one the selector does not pick or a token that is created and so comes from no zone.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use std::sync::Arc;
+
+use mtg_cards::CardDefinition;
+use mtg_cards::ability::Ability;
+use mtg_cards::effect::Effect;
+use mtg_cards::refs::{Ref, ZoneKind};
+use mtg_cards::value::Amount;
+use mtg_core::card::CardType;
 use rstest::rstest;
 
-use super::detect_events::{ME, board, fired, fold, id};
+use super::detect_events::{FOE, ME, board, fired, fold, id, pattern};
 use crate::events::{Event, ZoneCause};
+use crate::fixtures::state;
+use crate::tokens::TokenCreated;
 use crate::zones::Zone;
 
 /// The pattern for a Watcher: an object matching `what` enters `to` from anywhere but `except`.
@@ -139,4 +149,108 @@ fn a_creature_entering_from_anywhere_but_two_zones_triggers(
         cause: ZoneCause::Moved,
     };
     assert_eq!(fired(&pre, &[event]), expected);
+}
+
+/// How the Goblin comes onto the battlefield.
+#[derive(Debug, Clone, Copy)]
+enum Entry {
+    /// A card moves to the battlefield from this zone.
+    From(Zone),
+    /// An effect creates a token with the Goblin's characteristics and abilities.
+    TokenMade,
+    /// An effect creates a token that is a copy of the Goblin.
+    TokenCopy,
+}
+
+/// The ability of "Name Sticker" Goblin, and the plain "When ~ enters" of the same Goblin as a control.
+const GOBLIN_WHEN: &str = r#"{"ZoneChangeExcept":{"what":["This"],"except":"Graveyard","nor":"Exile","to":"Battlefield"}}"#;
+const PLAIN_ENTERS: &str = r#"{"ZoneChange":{"what":["This"],"to":"Battlefield"}}"#;
+
+/// How many abilities the Goblin with `when` triggers by coming onto the battlefield as `entry`.
+fn goblin_enters(when: &str, entry: Entry) -> usize {
+    let goblin = Arc::new(
+        CardDefinition::new("Goblin")
+            .with_type(CardType::Creature)
+            .with_power_toughness(2, 2)
+            .with_rules(Ability::Triggered {
+                when: pattern(when),
+                intervening_if: None,
+                limit: None,
+                from: ZoneKind::Battlefield,
+                targets: Vec::new(),
+                effects: vec![Effect::GainLife {
+                    who: Ref::You,
+                    amount: Amount::Fixed(1),
+                }],
+            }),
+    );
+    let table = state(
+        vec![Vec::new(), Vec::new()],
+        vec![vec![goblin.clone()], Vec::new()],
+    );
+    match entry {
+        Entry::From(from) => {
+            let away = Event::ZoneChanged {
+                object: id(&table, "Goblin"),
+                from: Zone::Battlefield,
+                to: from,
+                cause: ZoneCause::Moved,
+            };
+            let pre = fold(&table, &[away]);
+            let back = Event::ZoneChanged {
+                object: id(&pre, "Goblin"),
+                from,
+                to: Zone::Battlefield,
+                cause: ZoneCause::Moved,
+            };
+            fired(&pre, &[back])
+        }
+        Entry::TokenMade | Entry::TokenCopy => {
+            let copy_of = matches!(entry, Entry::TokenCopy)
+                .then(|| table.object(id(&table, "Goblin")).unwrap().reference());
+            let made = Event::TokenCreated(TokenCreated {
+                object: table.next_object(),
+                copy_of,
+                controller: ME,
+                name: "Goblin".into(),
+                tapped: false,
+                attacking: None,
+                blocking: None,
+                definition: goblin,
+            });
+            fired(&table, &[made])
+        }
+    }
+}
+
+// A token is created, not moved: the glossary says a nontoken permanent enters "when it's moved onto the battlefield from
+// another zone" and "a token enters the battlefield as it's created" (CR, Enters the Battlefield; 111.1, 701.7a). It
+// comes from no zone, so "enters from anywhere other than a graveyard or exile" names an origin it does not have. No
+// Gatherer or Scryfall ruling and no release note (Unfinity, Warhammer 40,000 Commander) says otherwise for "Name
+// Sticker" Goblin or The Lost and the Damned.
+#[rstest]
+#[case::from_a_hand(Entry::From(Zone::Hand(ME)), 1)]
+#[case::from_an_opponents_hand(Entry::From(Zone::Hand(FOE)), 1)]
+#[case::from_a_library(Entry::From(Zone::Library(ME)), 1)]
+#[case::from_the_stack_a_permanent_spell_or_its_copy(Entry::From(Zone::Stack), 1)]
+#[case::not_from_a_graveyard(Entry::From(Zone::Graveyard(ME)), 0)]
+#[case::not_from_an_opponents_graveyard(Entry::From(Zone::Graveyard(FOE)), 0)]
+#[case::not_from_exile(Entry::From(Zone::Exile), 0)]
+#[case::a_token_made_comes_from_no_zone(Entry::TokenMade, 0)]
+#[case::a_token_copy_comes_from_no_zone(Entry::TokenCopy, 0)]
+fn the_goblin_triggers_only_for_a_card_that_comes_from_a_zone_but_a_graveyard_or_exile(
+    #[case] entry: Entry,
+    #[case] expected: usize,
+) {
+    assert_eq!(goblin_enters(GOBLIN_WHEN, entry), expected);
+}
+
+#[rstest]
+#[case::from_a_hand(Entry::From(Zone::Hand(ME)))]
+#[case::from_a_graveyard(Entry::From(Zone::Graveyard(ME)))]
+#[case::from_exile(Entry::From(Zone::Exile))]
+#[case::a_token_made(Entry::TokenMade)]
+#[case::a_token_copy(Entry::TokenCopy)]
+fn a_plain_enters_ability_sees_every_entry_a_token_included(#[case] entry: Entry) {
+    assert_eq!(goblin_enters(PLAIN_ENTERS, entry), 1);
 }
