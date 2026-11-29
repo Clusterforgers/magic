@@ -279,11 +279,17 @@ export const SeatPanel = memo(function SeatPanel({
       <TurnTimeMark seat={seat} />
     </>
   )
-  // The name keeps its width and the chips after it wrap to a second line, so a narrow pod never cuts the name.
+  // The name keeps its width and the chips after it wrap to a second line, so a narrow pod never cuts the name; a
+  // two-line pod (`oneRow`) keeps the name line to one row instead: the name is cut short, its title the whole name.
   const name = (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+    <div
+      data-slot="pod-name"
+      className={cn('flex min-w-0 items-center gap-x-1.5 gap-y-0.5', oneRow ? 'flex-nowrap' : 'flex-wrap')}
+    >
       <SeatDot seat={seat} />
-      <h3 className="truncate font-display text-sm leading-5 font-semibold">{owner}</h3>
+      <h3 title={owner} className="truncate font-display text-sm leading-5 font-semibold">
+        {owner}
+      </h3>
       {/* A pod column's name row keeps one line, as in a duel: its badge is the dot and the number. */}
       {team === null || !team.badge ? null : <TeamBadge team={team.team} size={line ? 'chip' : 'mini'} />}
       {player.boss ? <BossChip compact={!line} /> : null}

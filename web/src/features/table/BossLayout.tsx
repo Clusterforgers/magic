@@ -16,7 +16,7 @@ import { GridCardContext, useGridCard } from './gridCard'
 import type { GridCard } from './gridCard'
 import { handIdle } from './handIdle'
 import { ALLY_STRIP_PX, ALLY_WIDE_SPAN } from './layout'
-import { sideColumns } from './bossRows'
+import { minionColumnOneRow, sideColumns } from './bossRows'
 import type { PartyRows, PodPlace, SeatPlan } from './layout'
 import { LeftStrip, SeatArea, TileStrip } from './Seats'
 import { SeatTile } from './SeatTile'
@@ -61,15 +61,17 @@ function useCapped(grid: GridCard | null, cap: number | null | undefined): GridC
   }, [grid, cap])
 }
 
-/** The minions' boards, framed, at one card size. */
+/** The minions' boards, framed, at one card size; the pods of those in `narrow` keep to two lines so their lanes keep the height planned for them. */
 function Minions({
   seats,
   size,
   card,
+  narrow,
 }: {
   seats: readonly PlayerId[]
   size: CardSize
   card: number | null | undefined
+  narrow: ReadonlySet<PlayerId>
 }) {
   const grid = useCapped(useGridCard(seats), card)
   return (
@@ -80,7 +82,7 @@ function Minions({
           data-slot="minion-frame"
           className="flex min-h-0 min-w-0 rounded-xl border-2 border-boss/40 p-1"
         >
-          <SeatArea seat={seat} size={size} facing="far" pod="line" />
+          <SeatArea seat={seat} size={size} facing="far" pod="line" oneRow={narrow.has(seat)} />
         </div>
       ))}
     </GridCardContext>
@@ -160,6 +162,7 @@ function BossSideBody({
   const columns: CSSProperties = {
     gridTemplateColumns: sideColumns(plan.boards, playing, widths),
   }
+  const narrow = new Set(playing.filter((seat) => minionColumnOneRow(widths?.[plan.boards.indexOf(seat)])))
   return (
     <div
       data-layout="boss"
@@ -181,7 +184,7 @@ function BossSideBody({
             </GridCardContext>
           </div>
         )}
-        <Minions seats={playing} size={size} card={card} />
+        <Minions seats={playing} size={size} card={card} narrow={narrow} />
       </div>
     </div>
   )

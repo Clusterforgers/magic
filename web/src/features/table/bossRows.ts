@@ -1,5 +1,5 @@
 /** The boards of boss mode as `splitBoss` reads them: their widths in the table's frames and what each row spends besides lanes. */
-import { allyShares, holdBoss, OWN_POD_PX, POD_MIN_PX, sideFit, sideShares } from './bossSplit'
+import { allyShares, holdBoss, minionOneRow, OWN_POD_PX, POD_MIN_PX, sideFit, sideShares } from './bossSplit'
 import type { BossBoard, BossSplit, BossSplitInput } from './bossSplit'
 import type { LaneCounts } from './laneFit'
 import type { PlayerId } from '@/protocol/generated'
@@ -15,6 +15,8 @@ export const ALLY_FRAME_PX = 4
 const ALLY_TILE_PX = 56 + 4
 /** A minion's pod line over its board, and the gap under it. */
 const MINION_HEAD_PX = 40 + ZONE_GAP_PX
+/** What a seat frame of the boss's side takes besides its lanes: its border and padding and its board's padding, both sides. */
+const SIDE_FRAME_PX = 2 * FRAME_PX + 2 * ZONE_PAD_PX
 
 /** What the boss-mode split reads of the table: the counts of every board and whether your hand has a card to play. */
 export interface BossCounts {
@@ -42,7 +44,7 @@ export function bossSplitOf(
   const minions = Math.max(0, seats.boards.length - 1)
   const room = inner - minions * ZONE_GAP_PX
   // The side's lanes are shared by what each board shows (`sideShares`); the boss's column adds its pod beside them.
-  const frame = 2 * FRAME_PX + 2 * ZONE_PAD_PX
+  const frame = SIDE_FRAME_PX
   const pod = minions === 0 ? 0 : POD_COLUMN_PX + ZONE_GAP_PX
   const sideWeights = sideShares(counts.theirs.slice(0, 1 + minions))
   const weight = sideWeights.reduce((a, b) => a + b, 0)
@@ -89,6 +91,11 @@ export function bossSplitOf(
   const columns = minions === 0 ? given : side.widths.map((each, at) => each + frame + (at === 0 ? pod : 0))
   return { split, shares, columns, chrome: bossChrome, lead: side.lead, card: side.card }
 }
+/** Whether the minion in a column `column` px wide (`sideColumns`' widths) draws its pod as two lines (`minionOneRow`); false without a width. */
+export function minionColumnOneRow(column: number | undefined): boolean {
+  return column !== undefined && Number.isFinite(column) && minionOneRow(column - SIDE_FRAME_PX)
+}
+
 /**
  * The grid columns of the boss's side: the boss's board and each minion still playing at its width of `widths` (the
  * split's, indexed like `boards`) as a share of the row, or `BOSS_SPAN` shares beside one per minion without them.

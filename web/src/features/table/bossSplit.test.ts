@@ -10,7 +10,8 @@ import {
   BOSS_SIDE_MOST,
   MINION_GAP_PX,
   MINION_LINE_PX,
-  MINION_WRAP_PX,
+  MINION_ROWS_PX,
+  minionOneRow,
   OWN_LINE_PX,
   OWN_POD_PX,
   allyShares,
@@ -24,7 +25,7 @@ import type { BossBoard, BossSplitInput } from './bossSplit'
 import { LANE_LIMITS, ladderOf, laneHeight } from './laneFit'
 import type { LaneCounts } from './laneFit'
 import { must } from '@/test-utils/batches'
-import { ALLY_FRAME_PX, bossSplitOf, sideColumns } from './bossRows'
+import { ALLY_FRAME_PX, bossSplitOf, minionColumnOneRow, sideColumns } from './bossRows'
 import { fixtureState, withBoss } from './dev/devGame'
 import { buildFixture } from './dev/fixture'
 import { seatCounts } from './boardSplit'
@@ -435,7 +436,7 @@ describe("the boss's side's columns", () => {
     expect(side.lead).toBeGreaterThan(side.card)
     expect(laneHeight(must(side.widths[0]), full, side.lead)).toBeLessThanOrEqual(height)
     const minion = must(side.widths[1])
-    const head = 48 + (Math.ceil(MINION_LINE_PX / minion) - 1) * MINION_WRAP_PX
+    const head = 48 + (minionOneRow(minion) ? MINION_ROWS_PX : 0)
     expect(head + laneHeight(minion, full, side.card)).toBeLessThanOrEqual(height)
     // Your card is not given up for it, the ally holds its share of yours and the boss stands over its minion.
     expect(split.heroCard).toBeGreaterThanOrEqual(90)
@@ -454,6 +455,26 @@ describe("the boss's side's columns", () => {
     expect(sideColumns([1, 2], [2], [Number.NaN, 400])).toBe(
       `minmax(0, ${BOSS_SPAN}fr) repeat(1, minmax(0, 1fr))`,
     )
+  })
+})
+
+describe("a minion's pod", () => {
+  it.each([
+    [0, false],
+    [MINION_LINE_PX - 1, true],
+    [MINION_LINE_PX, false],
+    [2 * MINION_LINE_PX, false],
+    [200, true],
+  ])('over lanes %i px wide is two lines: %s', (width, narrow) => {
+    expect(minionOneRow(width)).toBe(narrow)
+  })
+
+  it('reads the same verdict from its column, the frame left out, and none without a width', () => {
+    const frame = 2 * 6 + 2 * 4
+    expect(minionColumnOneRow(MINION_LINE_PX - 1 + frame)).toBe(true)
+    expect(minionColumnOneRow(MINION_LINE_PX + frame)).toBe(false)
+    expect(minionColumnOneRow(undefined)).toBe(false)
+    expect(minionColumnOneRow(Number.NaN)).toBe(false)
   })
 })
 
