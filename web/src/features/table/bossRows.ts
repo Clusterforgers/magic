@@ -86,9 +86,7 @@ export function bossSplitOf(
   const split = holdBoss(input, held)
   // The boss's board widens over its share where its card needs it (`sideFit`); the minions take the rest.
   const side = sideFit(input, split)
-  const columns =
-    minions === 0 ? given : side.widths.map((each, at) => each + frame + (at === 0 ? pod : 0))
-  ;(globalThis as { __boss?: unknown }).__boss = { input, split, side }
+  const columns = minions === 0 ? given : side.widths.map((each, at) => each + frame + (at === 0 ? pod : 0))
   return { split, shares, columns, chrome: bossChrome, lead: side.lead, card: side.card }
 }
 /**
