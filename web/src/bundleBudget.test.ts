@@ -34,7 +34,7 @@ function budgetOf(chunk: string): number {
   // React and the router, which every page loads.
   if (chunk === 'vendor') return 105
   // The game, watch and replay pages share the table, in the chunk of `GamePage` or a chunk of its own.
-  if (chunk === 'GamePage' || chunk === 'GameTable') return 256
+  if (chunk === 'GamePage' || chunk === 'GameTable') return 250
   return 52
 }
 
