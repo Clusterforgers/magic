@@ -926,8 +926,17 @@ fn verb_list(r: &mut Reader<'_>, what: &Selector) -> Option<Vec<TriggerPattern>>
     Some(found)
 }
 
-/// "is put into a graveyard from anywhere other than the battlefield", also "into your graveyard" (the cards it owns).
+/// "is put into a graveyard from anywhere other than the battlefield", also "into your graveyard" (the cards it owns),
+/// and "enters from anywhere other than a graveyard or exile".
 fn from_elsewhere(r: &mut Reader<'_>, what: &Selector) -> Option<TriggerPattern> {
+    if r.words(ELSEWHERE_BUT_GRAVEYARD_OR_EXILE) {
+        return Some(TriggerPattern::ZoneChangeExcept {
+            what: what.clone(),
+            except: ZoneKind::Graveyard,
+            nor: Some(ZoneKind::Exile),
+            to: Some(ZoneKind::Battlefield),
+        });
+    }
     r.need("is put into")?;
     let mut picked = what.clone();
     if r.words("your graveyard") {
@@ -945,16 +954,11 @@ fn from_elsewhere(r: &mut Reader<'_>, what: &Selector) -> Option<TriggerPattern>
 }
 
 fn verb(r: &mut Reader<'_>, what: &Selector) -> Option<TriggerPattern> {
-    let (from, to) = if r.word("enters") {
+    let (from, to) = if let Some(elsewhere) = r.attempt(|r| from_elsewhere(r, what)) {
+        return Some(elsewhere);
+    } else if r.word("enters") {
         if r.words("from a graveyard") {
             (Some(ZoneKind::Graveyard), Some(ZoneKind::Battlefield))
-        } else if r.words("from anywhere other than a graveyard or exile") {
-            return Some(TriggerPattern::ZoneChangeExcept {
-                what: what.clone(),
-                except: ZoneKind::Graveyard,
-                nor: Some(ZoneKind::Exile),
-                to: Some(ZoneKind::Battlefield),
-            });
         } else {
             // The older wording, "enters the battlefield", says the same.
             r.words("the battlefield");
@@ -962,8 +966,6 @@ fn verb(r: &mut Reader<'_>, what: &Selector) -> Option<TriggerPattern> {
         }
     } else if r.word("dies") || r.words("is put into a graveyard from the battlefield") {
         (Some(ZoneKind::Battlefield), Some(ZoneKind::Graveyard))
-    } else if let Some(elsewhere) = r.attempt(|r| from_elsewhere(r, what)) {
-        return Some(elsewhere);
     } else if r.words("is put into a graveyard from anywhere") {
         (None, Some(ZoneKind::Graveyard))
     } else if r.words("leaves the battlefield") {
@@ -1586,23 +1588,9 @@ pub(super) fn happening(pattern: &TriggerPattern) -> Option<(Selector, String)> 
 const ELSEWHERE_BUT_GRAVEYARD_OR_EXILE: &str =
     "enters from anywhere other than a graveyard or exile";
 
-/// The subject and the verb of `happening`.
-fn one_happening(pattern: &TriggerPattern) -> Option<(Selector, String)> {
-    let said = |what: &Selector, verb: &str| Some((what.clone(), verb.to_owned()));
+/// The subject and the verb of a move from anywhere but one or two zones.
+fn elsewhere_happening(pattern: &TriggerPattern) -> Option<(Selector, String)> {
     match pattern {
-        TriggerPattern::ZoneChange { what, from, to } => {
-            let verb = match (from, to) {
-                (None, Some(ZoneKind::Battlefield)) => "enters",
-                (Some(ZoneKind::Graveyard), Some(ZoneKind::Battlefield)) => {
-                    "enters from a graveyard"
-                }
-                (Some(ZoneKind::Battlefield), Some(ZoneKind::Graveyard)) => "dies",
-                (None, Some(ZoneKind::Graveyard)) => "is put into a graveyard from anywhere",
-                (Some(ZoneKind::Battlefield), None) => "leaves the battlefield",
-                _ => return None,
-            };
-            said(what, verb)
-        }
         TriggerPattern::ZoneChangeExcept {
             what,
             except: ZoneKind::Battlefield,
@@ -1620,17 +1608,38 @@ fn one_happening(pattern: &TriggerPattern) -> Option<(Selector, String)> {
             } else {
                 "a"
             };
-            said(
-                &rest,
-                &format!("is put into {whose} graveyard from anywhere other than the battlefield"),
-            )
+            let verb =
+                format!("is put into {whose} graveyard from anywhere other than the battlefield");
+            Some((rest, verb))
         }
         TriggerPattern::ZoneChangeExcept {
             what,
             except: ZoneKind::Graveyard,
             nor: Some(ZoneKind::Exile),
             to: Some(ZoneKind::Battlefield),
-        } => said(what, ELSEWHERE_BUT_GRAVEYARD_OR_EXILE),
+        } => Some((what.clone(), ELSEWHERE_BUT_GRAVEYARD_OR_EXILE.to_owned())),
+        _ => None,
+    }
+}
+
+/// The subject and the verb of `happening`.
+fn one_happening(pattern: &TriggerPattern) -> Option<(Selector, String)> {
+    let said = |what: &Selector, verb: &str| Some((what.clone(), verb.to_owned()));
+    match pattern {
+        TriggerPattern::ZoneChange { what, from, to } => {
+            let verb = match (from, to) {
+                (None, Some(ZoneKind::Battlefield)) => "enters",
+                (Some(ZoneKind::Graveyard), Some(ZoneKind::Battlefield)) => {
+                    "enters from a graveyard"
+                }
+                (Some(ZoneKind::Battlefield), Some(ZoneKind::Graveyard)) => "dies",
+                (None, Some(ZoneKind::Graveyard)) => "is put into a graveyard from anywhere",
+                (Some(ZoneKind::Battlefield), None) => "leaves the battlefield",
+                _ => return None,
+            };
+            said(what, verb)
+        }
+        TriggerPattern::ZoneChangeExcept { .. } => elsewhere_happening(pattern),
         TriggerPattern::Attacks { what } => said(what, "attacks"),
         TriggerPattern::AttacksAlone { what } => said(what, "attacks alone"),
         TriggerPattern::AttacksPlayer { what, at } => {
