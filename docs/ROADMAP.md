@@ -93,7 +93,6 @@ Items that touch the running game come first; the play-session findings (pf) lea
 
 The table and its prompts are live; the items below polish them.
 
-- [ ] (uw1g) In a four-seat Delve boss fight at 1920x1080 the boss band is short, so the boss (50 px cards) and its minion (46 px) sit level and the boss does not stand out; the band takes the height the boss side needs
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws each card in its precon art instead of the card's default picture
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step." (Stasis Field and Stasis Cell are Verified)
 - [ ] (dk1b2b) The other Sieges' unread clauses: the enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn (X lands) and Regatha (two targets), and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
