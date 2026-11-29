@@ -43,8 +43,10 @@ add_web_unit() {
   add_unit web web "$1" "$web_threads" "" "$(printf '%s\n' bash -c "$web_script" _ "$2" "$3")"
 }
 
-# unit_secs_file: the seconds of the last passing run of each unit, one "<unit> <seconds>" line per run.
-unit_secs_file="${stamp_file%/*}/unit-secs"
+# unit_secs_file: the seconds of the last passing run of each unit, one "<unit> <seconds>" line per run. A run of every
+# test keeps `unit-secs.full`, a gate or seed-slice run `unit-secs.gate` (check.sh switches it): a binary whose slow
+# tests the gate skips is not sized by its gate seconds in a run of every test.
+unit_secs_file="${stamp_file%/*}/unit-secs.full"
 
 # record_unit_secs: remember how long each test binary of the run took, once the scheduler is done (the newest 500
 # runs are kept). Only units that passed are in unit_secs then: the first failure ends the check.

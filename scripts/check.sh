@@ -121,8 +121,12 @@ esac
 [[ -d web ]] || web_sel=none
 seed_slice "$mode" "${head_rev:-HEAD}" || exit 2
 seed_slice="$REPLY"
-# A gate pass, and a run of one seed slice, leaves a `gate-test` stamp that `affected` does not accept.
-if ((gate)) || [[ "$seed_slice" != all ]]; then test_kind="gate-test"; fi
+# A gate pass, and a run of one seed slice, leaves a `gate-test` stamp that `affected` does not accept and keeps the
+# seconds of its binaries apart from the runs of every test.
+if ((gate)) || [[ "$seed_slice" != all ]]; then
+  test_kind="gate-test"
+  unit_secs_file="${unit_secs_file%.full}.gate"
+fi
 
 # The content of the working tree names what was checked; a diff of two commits checks nothing.
 if [[ -z "$head_rev" ]] && { ((!list)) || [[ -s "$stamp_file" ]]; }; then
@@ -173,6 +177,7 @@ print_plan() {
   echo "web: $web_sel"
   ((!gate)) || echo "slow tests skipped: $(slow_entries | wc -l) entries of $slow_file"
   echo "seed slice: $seed_slice (suites of $slice_file)"
+  echo "binary seconds: ${unit_secs_file##*/}"
 }
 
 if ((list)); then

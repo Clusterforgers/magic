@@ -688,18 +688,34 @@ fn any_commander_rules() -> impl Strategy<Value = HouseRules> {
         )
 }
 
+/// One bot game of `players` seats under `house`, seeded with `seed`, plays to its end.
+fn plays_to_its_end(house: &HouseRules, players: usize, seed: u64) -> Result<(), TestCaseError> {
+    prop_assert_eq!(house.validate_for(players), Ok(()));
+    let outcome = play_game(game_under(players, seed, house), seed);
+    prop_assert!(outcome.is_ok(), "{:?}", outcome.err());
+    Ok(())
+}
+
+// Two tables of sizes, six games each, so the long games of five and six seats run beside the shorter ones.
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(12))]
+    #![proptest_config(ProptestConfig::with_cases(6))]
 
     #[test]
-    fn a_commander_game_under_any_commander_rules_plays_to_its_end(
+    fn a_commander_game_under_any_commander_rules_plays_to_its_end_at_two_to_four_seats(
         house in any_commander_rules(),
-        players in 2usize..=6,
+        players in 2usize..=4,
         seed in 0u64..10_000,
     ) {
-        prop_assert_eq!(house.validate_for(players), Ok(()));
-        let outcome = play_game(game_under(players, seed, &house), seed);
-        prop_assert!(outcome.is_ok(), "{:?}", outcome.err());
+        plays_to_its_end(&house, players, seed)?;
+    }
+
+    #[test]
+    fn a_commander_game_under_any_commander_rules_plays_to_its_end_at_five_or_six_seats(
+        house in any_commander_rules(),
+        players in 5usize..=6,
+        seed in 0u64..10_000,
+    ) {
+        plays_to_its_end(&house, players, seed)?;
     }
 }
 
