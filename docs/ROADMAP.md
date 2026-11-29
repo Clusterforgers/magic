@@ -8,7 +8,7 @@ One item is one piece of about 15 minutes and one line: the outcome, the cards i
 
 - The game is live at https://magic.hivemindcloud.dk (k3s; `docs/deploy.md`); `scripts/release.sh` releases a landed batch.
 - Live: foundations, team play (Two-Headed Giant and N v N teams), card data, engine core, protocol and server, game flow, Commander, the web table with prompts for every decision kind, lobby, deck builder and precon browser, manual play, card review, tutorials and the Learn page, Delves (four themes, bosses balanced for one to six heroes), deployment.
-- Cards: 32,642 of the 32,643 Commander cards play automatically (Verified 24,837, Read 4,641, Unverified 3,164); one Manual card plays through by-hand clauses. Run `mtg-cli compile` and `coverage` before quoting newer numbers.
+- Cards: all 32,643 Commander cards play automatically (Verified 24,862, Read 4,623, Unverified 3,158). Run `mtg-cli compile` and `coverage` before quoting newer numbers.
 - In progress: tutorial fixes and card coverage (`docs/cards-backlog.md`).
 - Open: the database commit time (db1).
 
