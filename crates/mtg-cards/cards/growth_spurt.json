@@ -11,30 +11,19 @@
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
+              { "RollDice": { "sides": 6, "results": [] } },
               {
-                "RollDice": {
-                  "sides": 6,
-                  "results": [
+                "Continuous": {
+                  "affected": { "Target": 0 },
+                  "mods": [
                     {
-                      "from": 1,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": { "Target": 0 },
-                            "mods": [
-                              {
-                                "ModifyPT": {
-                                  "power": { "DieResult": "Only" },
-                                  "toughness": { "DieResult": "Only" }
-                                }
-                              }
-                            ],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
+                      "ModifyPT": {
+                        "power": { "DieResult": "Only" },
+                        "toughness": { "DieResult": "Only" }
+                      }
                     }
-                  ]
+                  ],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

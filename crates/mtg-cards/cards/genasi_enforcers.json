@@ -18,7 +18,7 @@
                     "Each": [
                       { "Type": "Creature" },
                       { "ControlledBy": "You" },
-                      { "Named": "Genasi Enforcers" }
+                      { "SharesName": "This" }
                     ]
                   },
                   "mods": [{ "ModifyPT": { "power": 1, "toughness": 0 } }],

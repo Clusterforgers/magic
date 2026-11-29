@@ -11,30 +11,19 @@
           "Activated": {
             "cost": "{3}{G}",
             "effects": [
+              { "RollDice": { "sides": 6, "results": [] } },
               {
-                "RollDice": {
-                  "sides": 6,
-                  "results": [
+                "Continuous": {
+                  "affected": "This",
+                  "mods": [
                     {
-                      "from": 1,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [
-                              {
-                                "ModifyPT": {
-                                  "power": { "DieResult": "Only" },
-                                  "toughness": { "DieResult": "Only" }
-                                }
-                              }
-                            ],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
+                      "ModifyPT": {
+                        "power": { "DieResult": "Only" },
+                        "toughness": { "DieResult": "Only" }
+                      }
                     }
-                  ]
+                  ],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]
