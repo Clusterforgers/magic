@@ -32,7 +32,7 @@ interface BossSideProps {
   size: CardSize
   /** The boss's pod: a column beside its board, a line over it, or none under a strip of tiles. */
   pod: PodPlace
-  /** The widest card the boss's side draws in px (`PartyRows.bossCard`); null leaves each board its own fit. */
+  /** The widest card the boss's minions draw in px (`PartyRows.minionCard`); null leaves each board its own fit. */
   card?: number | null
   /** The widest card the boss's own board draws in px (`PartyRows.leadCard`); `card` when left out. */
   lead?: number | null

@@ -148,7 +148,7 @@ export function splitRegions(
 ): Regions {
   // Boss mode splits three rows by what each shows (`splitBoss`); a phone's tiles and a board-less call use the two rows.
   if (seats.shape === 'boss' && !regions.phone && seats.tiles.length === 0 && counts.allies !== undefined) {
-    const { split, shares, columns, lead } = bossSplitOf(
+    const { split, shares, columns, lead, card } = bossSplitOf(
       regions,
       seats,
       { own: counts.own, theirs: counts.theirs, allies: counts.allies, ownReady: counts.ownReady ?? true },
@@ -168,6 +168,7 @@ export function splitRegions(
       band: split.band,
       bossCard: split.bossCard,
       leadCard: lead,
+      minionCard: card,
       heroCard: split.heroCard,
       shares,
       columns,

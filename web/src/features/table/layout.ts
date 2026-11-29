@@ -288,11 +288,13 @@ export interface Regions {
 export interface PartyRows {
   band: number
   bossCard: number
-  /** The widest card the boss's own board draws in px (`leadCard`): its minions keep `bossCard`. */
+  /** The widest card the boss's own board draws in px (`sideFit`). */
   leadCard?: number
+  /** The widest card its minions draw in px (`sideFit`); `bossCard` when left out. */
+  minionCard?: number
   heroCard: number
   shares: number[]
-  /** The widths in px of the boss's side's columns, the boss's first, then each minion's (`sideShares`); `BOSS_SPAN` shares when left out. */
+  /** The widths in px of the boss's side's columns, the boss's first, then each minion's (`sideFit`); `BOSS_SPAN` shares when left out. */
   columns?: number[]
 }
 

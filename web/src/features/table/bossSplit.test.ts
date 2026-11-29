@@ -1,18 +1,22 @@
-// Goal: the boss-mode split shares the table's height by what each board draws: the rows add up to the room, a board with more permanents gets more, the boss's side stays under its cap and its cards under the heroes' (the boss's own board at 60 % of your card or more where its minions hold the side at the floor), the boss's side without permanents keeps the room of its first ones, an ally's or an idle own board without permanents is one line, a hand that will fill an empty board keeps your row, your pod column is held whole where the room allows, and a room too small for boards leaves the allies a strip of tiles; the boss's side shares its lanes between the boss and its minions by what each shows; the hand dock of a seat with nothing to play is a slim bar in boss mode only.
+// Goal: the boss-mode split shares the table's height by what each board draws: the rows add up to the room, a board with more permanents gets more, the boss's side stays under its cap and its cards under the heroes' (the boss's own board at 60 % of your card or more where its minions hold the side at the floor), the boss's side without permanents keeps the room of its first ones, an ally's or an idle own board without permanents is one line, a hand that will fill an empty board keeps your row, your pod column is held whole where the room allows, and a room too small for boards leaves the allies a strip of tiles; the boss's side starts its lanes from shares by what each shows and widens the boss's board for its card, its minions whole in the rest, your card held as large as beside allies at their share; the hand dock of a seat with nothing to play is a slim bar in boss mode only.
 import { describe, expect, it } from 'vitest'
 import {
   ALLY_LINE_PX,
   ALLY_MIN_SHARE,
   ALLY_ROW_MIN_PX,
+  ALLY_SHARE,
   BOSS_FAIR_SHARE,
   BOSS_SCALE,
   BOSS_SIDE_MOST,
+  MINION_GAP_PX,
+  MINION_LINE_PX,
+  MINION_WRAP_PX,
   OWN_LINE_PX,
   OWN_POD_PX,
   allyShares,
   sideShares,
   holdBoss,
-  leadCard,
+  sideFit,
   permanentsIn,
   splitBoss,
 } from './bossSplit'
@@ -266,7 +270,7 @@ describe('splitBoss', () => {
     [2, 1400, 900, 76],
     [4, 1400, 900, 56],
   ])(
-    "%i heroes at 10 permanents at %i x %i draw cards of %i px or more, the allies' lanes inside their band",
+    "%i heroes at 10 permanents at %i x %i draw cards of %i px or more, the allies' lanes inside their band and at their share of yours",
     (heroes, width, height, least) => {
       const state = fixtureState(withBoss(buildFixture({ seats: heroes + 1, permanents: 10 }), 0))
       const plan = planTable({
@@ -289,11 +293,12 @@ describe('splitBoss', () => {
       const inner = regions.main.width - 2 * ZONE_GAP_PX
       const gaps = (counts.allies.length - 1) * ZONE_GAP_PX
       const sum = shares.reduce((a, b) => a + b, 0)
+      // The allies draw `least` and `ALLY_SHARE` of your card at the least.
+      const room = split.band - 2 * ALLY_FRAME_PX - 60 - 2 * 4
+      const allies = Math.max(least, Math.floor(split.heroCard * ALLY_SHARE) - 1)
       counts.allies.forEach((each, at) => {
         const lanes = ((inner - gaps) * (shares[at] ?? 0)) / sum - 2 * ALLY_FRAME_PX - 2 * 4
-        expect(split.band - 2 * ALLY_FRAME_PX - 60 - 2 * 4).toBeGreaterThanOrEqual(
-          laneHeight(lanes, each, split.heroCard) - 1e-6,
-        )
+        expect(laneHeight(lanes, each, allies)).toBeLessThanOrEqual(room + 1e-6)
       })
     },
   )
@@ -309,11 +314,11 @@ describe('splitBoss', () => {
 
 describe("the boss's fair share", () => {
   it.each([560, 650, 800, 1100, 1500])(
-    'keeps the boss at 60 percent of the heroes or more in a room of %i px where its board is like theirs',
+    'keeps the boss at 60 percent of your card or more in a room of %i px where its board is like yours, short of its cap',
     (room) => {
       for (const allies of [[], [15], [15, 15], [15, 15, 15]]) {
         const split = splitBoss(input({ room, boss: 15, allies, own: 15 }))
-        if (split.heroCard === 0) continue
+        if (split.heroCard === 0 || split.opponents >= room * BOSS_SIDE_MOST - 1) continue
         expect(split.bossCard).toBeGreaterThanOrEqual(split.heroCard * BOSS_FAIR_SHARE * 0.9)
         expect(split.bossCard).toBeGreaterThanOrEqual(split.heroCard * 0.6)
       }
@@ -343,7 +348,7 @@ describe("the boss's fair share", () => {
       const shape = input({ room, boss, minions, allies, own: 34 })
       const split = splitBoss(shape)
       if (split.bossCard === 0) return
-      const lead = leadCard(shape, split)
+      const lead = sideFit(shape, split).lead
       const { at, rungs } = ladderOf(LANE_LIMITS)
       const ownRoom = split.own - split.band - (allies.length === 0 ? 0 : shape.gap) - shape.ownChrome
       let own = at(0)
@@ -357,7 +362,7 @@ describe("the boss's fair share", () => {
 
   it('leaves every board its own fit where the side has no card', () => {
     const shape = input({ room: 200, boss: 40, allies: [40, 40], own: 40 })
-    expect(leadCard(shape, { ...splitBoss(shape), bossCard: 0 })).toBe(0)
+    expect(sideFit(shape, { ...splitBoss(shape), bossCard: 0 }).lead).toBe(0)
   })
 })
 
@@ -378,25 +383,66 @@ describe("the boss's side's columns", () => {
     { name: 'an empty minion', theirs: [30, 0] },
     { name: 'a crowded minion beside an empty boss', theirs: [0, 40] },
     { name: 'two minions', theirs: [20, 20, 10] },
-  ])('gives each board lanes by its share, filling the row: $name', ({ theirs }) => {
-    const counts = {
-      own: permanents(10),
-      theirs: theirs.map(permanents),
-      allies: [],
-      ownReady: true,
-    }
-    const seats = { ...planTable({ viewport: { width, height: 1000 }, seatCount: 2, viewer: 0 }).seats }
-    const plan = { ...seats, shape: 'boss' as const, boards: theirs.map((_, at) => at + 1), allies: [] }
-    const { columns } = bossSplitOf(regions, plan, counts, 0, 0)
-    const minions = theirs.length - 1
-    const room = regions.main.width - 2 * ZONE_GAP_PX - minions * ZONE_GAP_PX
-    expect(columns.reduce((a, b) => a + b, 0)).toBeCloseTo(room, 6)
-    const shares = sideShares(counts.theirs)
-    // Each column: its frame and padding (20 px), the boss's pod column beside its board, then the lanes.
-    const lanes = columns.map((each, at) => each - 20 - (at === 0 ? POD_COLUMN_PX + ZONE_GAP_PX : 0))
-    lanes.forEach((each, at) => {
-      expect(each / must(lanes[0])).toBeCloseTo(must(shares[at]) / must(shares[0]), 1)
-    })
+  ])(
+    'gives the boss its share at the least and the minions the rest by theirs, filling the row: $name',
+    ({ theirs }) => {
+      const counts = {
+        own: permanents(10),
+        theirs: theirs.map(permanents),
+        allies: [],
+        ownReady: true,
+      }
+      const seats = { ...planTable({ viewport: { width, height: 1000 }, seatCount: 2, viewer: 0 }).seats }
+      const plan = { ...seats, shape: 'boss' as const, boards: theirs.map((_, at) => at + 1), allies: [] }
+      const { columns } = bossSplitOf(regions, plan, counts, 0, 0)
+      const minions = theirs.length - 1
+      const room = regions.main.width - 2 * ZONE_GAP_PX - minions * ZONE_GAP_PX
+      expect(columns.reduce((a, b) => a + b, 0)).toBeCloseTo(room, 6)
+      const shares = sideShares(counts.theirs)
+      // Each column: its frame and padding (20 px), the boss's pod column beside its board, then the lanes.
+      const lanes = columns.map((each, at) => each - 20 - (at === 0 ? POD_COLUMN_PX + ZONE_GAP_PX : 0))
+      const total = lanes.reduce((a, b) => a + b, 0)
+      const weight = shares.reduce((a, b) => a + b, 0)
+      expect(must(lanes[0])).toBeGreaterThanOrEqual((total * must(shares[0])) / weight - 1e-6)
+      lanes.slice(1).forEach((each, at) => {
+        expect(each / must(lanes[1])).toBeCloseTo(must(shares[at + 1]) / must(shares[1]), 6)
+      })
+    },
+  )
+
+  // `/dev/table?seats=4&boss=1` at 1920 x 1080: a boss and a minion of 34 permanents each beside one ally.
+  const full = permanents(34)
+  const fight: BossSplitInput = {
+    room: 827,
+    boss: [board(688, full), board(688, full, 48)],
+    bossChrome: 76,
+    bossFloor: 172,
+    allies: [board(1584, full)],
+    allyChrome: 76,
+    own: board(1416, full),
+    ownChrome: 24,
+    ownReady: true,
+    ownFloor: 256,
+    gap: 8,
+  }
+  it("widens the boss's board over its share for its card, the minion whole in the rest", () => {
+    const split = splitBoss(fight)
+    const side = sideFit(fight, split)
+    const height = split.opponents - fight.bossChrome
+    expect(must(side.widths[0])).toBeGreaterThan(688)
+    expect(side.widths.reduce((a, b) => a + b, 0)).toBeCloseTo(2 * 688, 6)
+    // The boss's card is the side's largest and its board holds it; the minion's lanes and wrapped pod line fit too.
+    expect(side.lead).toBeGreaterThan(side.card)
+    expect(laneHeight(must(side.widths[0]), full, side.lead)).toBeLessThanOrEqual(height)
+    const minion = must(side.widths[1])
+    const head = 48 + (Math.ceil(MINION_LINE_PX / minion) - 1) * MINION_WRAP_PX
+    expect(head + laneHeight(minion, full, side.card)).toBeLessThanOrEqual(height)
+    // Your card is not given up for it, the ally holds its share of yours and the boss stands over its minion.
+    expect(split.heroCard).toBeGreaterThanOrEqual(90)
+    const ally = Math.floor(split.heroCard * ALLY_SHARE) - 1
+    expect(fight.allyChrome + laneHeight(1584, full, ally)).toBeLessThanOrEqual(split.band + 1e-6)
+    expect(side.lead).toBeGreaterThanOrEqual(side.card + MINION_GAP_PX)
+    expect(side.lead).toBeGreaterThanOrEqual(Math.floor(split.heroCard * 0.6))
   })
 
   it('draws the columns of the minions still playing at their widths, BOSS_SPAN shares without them', () => {
