@@ -348,5 +348,25 @@ From content generation 5 (`ENDLESS_FROM`) a run continues below its first floor
 - The deep Warrens at generation 14 is hard by its relics: without them the party wins 80 %, without the cost relics (Spendthrift's Purse, the prisms and foci, Crystal Geode, Spellbinder's Ring) 50 %, without the board relics (the anthems, Battle Frenzy, Blight Censer, Frostbound Anchor, Banner of Multitudes and the like) 45 %, with the first three 55 %; generation 11 (no Reinforcements), Supplies in place of the Reinforcements and four relics win 20 %, 20 % and 15 %, the innate at level III 35 %. Its creature decks cast their hand by round 2 to 4 and a hero falls to half life in round 2 to 4 in most losses (Skrix, Mossjaw, Valdric, Aurenne), where the Spire's and the Foundry's come in rounds 4 to 8. Seeds 21 to 40 win 70 % at generation 14 and 65 % at 15, so all 40 fights win 45 % and 58 %; three of the 40 generation-14 wins (seeds 4, 17 and 36) are a boss's Maelstrom Crown exiling its library in round 2 when it casts a Satchel instant of mana value 1, which generation 16 ends.
 - Generation 16 at the same cell (seeds 1 to 20) plays the Warrens as 15 (50 %, 8, 45 %, 10 %), the Spire 40 %, 8, 45 %, 15 % and the Foundry 40 %, 9, 60 %, 5 %, and no boss ends a fight with an empty library; seeds 4, 17 and 36 at generation 14 with the cascade Crown in place of the old one (`DELVE_SIM_DROP=maelstrom_crown DELVE_SIM_ADD=maelstrom_crown_cascade`) keep 74 to 78 cards and the boss wins in round 4 or 5.
 - Generation 20 (personalities) plays the Warrens as 19 at 12 fights a cell (`fights 12 <heroes> hard 1 4 1 1`, seeds 1 to 12): one to four heroes win 33, 42, 42 and 67 % against 33, 42, 50 and 67 % at generation 19; the most pressed hero takes 63 % with two heroes and 46 to 53 % with three or four.
+- Generations 20 and 22 at 30 fights a cell (`fights 30 <heroes> hard 1 4 1 1`, each cell as above). Generation 20 plays its heroes without upgrades (`DELVE_SIM_NO_UPGRADES`); generation 22 plays them with upgrades on, and without upgrades it wins 60, 50 and 63 % with four to six heroes in the Warrens. Up to three heroes generation 22 meets the boss of generation 20:
+
+| Theme | Heroes | Generation 20 | Generation 22 |
+|---|---|---|---|
+| Warrens | 1 | 47 %, 7, 33 %, 0 % | 47 %, 7, 30 %, 0 % |
+| Warrens | 2 | 47 %, 9, 53 %, 13 %, 65 % | 40 %, 9, 57 %, 13 %, 65 % |
+| Warrens | 3 | 57 %, 9, 53 %, 10 %, 48 % | not measured |
+| Warrens | 4 | 70 %, 9, 57 %, 10 %, 46 % | 60 %, 9, 53 %, 10 %, 46 % |
+| Warrens | 5 | 67 %, 9, 60 %, 3 %, 38 % | 53 %, 8, 43 %, 13 %, 43 % |
+| Warrens | 6 | 77 %, 8, 43 %, 17 %, 49 % | 57 %, 8, 50 %, 7 %, 46 % |
+| Drowned Spire | 1 | 60 %, 9, 57 %, 3 % | not measured |
+| Drowned Spire | 2 | 43 %, 10, 67 %, 17 %, 63 % | not measured |
+| Drowned Spire | 4 | not measured | 67 %, 11, 73 %, 13 %, 43 % |
+| Ember Foundry | 1 | 67 %, 8, 43 %, 7 % | not measured |
+| Ember Foundry | 2 | 53 %, 10, 63 %, 17 %, 60 % | not measured |
+| Ember Foundry | 3 | 47 %, 10, 70 %, 7 %, 48 % | not measured |
+| Gloamwood | 1 | 67 %, 9, 53 %, 0 % | not measured |
+| Gloamwood | 2 | 57 %, 9, 63 %, 13 %, 60 % | not measured |
+
+- A cell of four to six heroes takes two to seven hours on four threads.
 
 - What each part is worth at generation 11 (the Spire unless named, 24 to 60 fights): 150 % life ends in round 9 and reaches Phase 1 in 59 % and Phase 2 in 8 %, still won 95 %; the Foundry at 200 % life ends in round 8 and is won every time; a hand of 10 with 150 % life wins 97 %; the innate and phases at level V win 92 %, round 10, Phase 1 58 %, Phase 2 17 %. Without reinforcements the boss's side rarely attacks: it declares 0 or 1 attackers to the party's 15 to 25, because two heroes' blockers outclass its creatures.
