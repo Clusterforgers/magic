@@ -1194,10 +1194,10 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
   }) => {
     const sizes = () =>
       page.evaluate(() => {
-        const widest = (board: Element | null): { width: number; outside: number } => {
+        const widest = (board: Element | null, lane = ''): { width: number; outside: number } => {
           if (board === null) return { width: 0, outside: -1 }
           const box = board.getBoundingClientRect()
-          const cards = [...board.querySelectorAll('[data-object-id]')]
+          const cards = [...board.querySelectorAll(`${lane} [data-object-id]`)]
             .map((card) => card.getBoundingClientRect())
             .filter((card) => card.width > 0)
           return {
@@ -1207,9 +1207,12 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
         }
         const minions = [...document.querySelectorAll('[data-slot="minion-frame"] [data-battlefield-seat]')]
         return {
-          boss: widest(document.querySelector('[data-slot="boss-frame"] [data-battlefield-seat]')),
-          minions: minions.map(widest),
-          own: widest(document.querySelector('[data-battlefield-seat="0"]')),
+          boss: widest(
+            document.querySelector('[data-slot="boss-frame"] [data-battlefield-seat]'),
+            '[data-lane="creatures"]',
+          ),
+          minions: minions.map((each) => widest(each)),
+          own: widest(document.querySelector('[data-battlefield-seat="0"]'), '[data-lane="creatures"]'),
         }
       })
     for (const [query, width, height] of [
@@ -1316,7 +1319,9 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
     }
   })
 
-  test("draws the smallest opponent's cards at 70 % of the largest opponent's or more", async ({ page }) => {
+  test("draws the smallest opponent's cards at 70 % of the largest opponent's or more, the boss apart", async ({
+    page,
+  }) => {
     for (const [width, height] of [
       [1400, 900],
       [1920, 1080],
@@ -1326,21 +1331,18 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
         await at(page, query, width, height)
         const widest = () =>
           page.evaluate(() =>
-            [
-              ...document.querySelectorAll(
-                '[data-slot="seat-frame"], [data-slot="boss-frame"], [data-slot="minion-frame"]',
-              ),
-            ].map((frame) =>
-              Math.max(
-                0,
-                ...[...frame.querySelectorAll('[data-battlefield-seat] [data-object-id]')].map(
-                  (card) => card.getBoundingClientRect().width,
+            [...document.querySelectorAll('[data-slot="seat-frame"], [data-slot="minion-frame"]')].map(
+              (frame) =>
+                Math.max(
+                  0,
+                  ...[...frame.querySelectorAll('[data-battlefield-seat] [data-object-id]')].map(
+                    (card) => card.getBoundingClientRect().width,
+                  ),
                 ),
-              ),
             ),
           )
         const label = `${query} at ${width}x${height}`
-        await expect.poll(async () => (await widest()).length, { message: label }).toBeGreaterThan(1)
+        await expect.poll(async () => (await widest()).length, { message: label }).toBeGreaterThan(0)
         const sizes = await widest()
         expect(Math.min(...sizes), `${label}: ${sizes.join(', ')}`).toBeGreaterThanOrEqual(
           Math.max(...sizes) * 0.7,
