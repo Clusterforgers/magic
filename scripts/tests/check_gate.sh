@@ -85,6 +85,14 @@ done
 check "slice: the gate lists its slice" \
   "$(MTG_SEED_SLICE=3/4 scripts/check.sh gate --list "$head" "$(probe_commit docs/ROADMAP.md)" | grep '^seed slice')" \
   "seed slice: 3/4 (suites of scripts/seed-slices.txt)"
+# A run that skips tests keeps the seconds of its binaries apart from the runs of every test.
+for row in "gate - unit-secs.gate" "affected all unit-secs.full" "affected 1/2 unit-secs.gate"; do
+  read -r mode spec want <<<"$row"
+  [[ "$spec" != - ]] || spec=""
+  check "seconds file: $mode ${spec:-default}" \
+    "$(MTG_SEED_SLICE="$spec" scripts/check.sh "$mode" --list "$head" "$(probe_commit docs/ROADMAP.md)" |
+      sed -n 's/^binary seconds: //p')" "$want"
+done
 check "slice: a bad value stops the check" \
   "$(MTG_SEED_SLICE=9/4 scripts/check.sh gate --list "$head" "$head" >/dev/null 2>&1 && echo ran || echo "stopped $?")" "stopped 2"
 

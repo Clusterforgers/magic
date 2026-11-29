@@ -1,7 +1,7 @@
 //! Goal: seeded mirror games between bot brains on the duel decks: Normal and Hard beat Easy clearly at tables of 2 to
-//! 4 seats, Hard beats Normal, a team never aims harm at itself in 2v2 or Two-Headed Giant, and every brain (the tree
-//! search with a small budget included) plays games of 2 to 6 seats, teams included, to the end without a stall or a
-//! broken invariant. Very Hard's share is measured with `examples/bot_tournament.rs`.
+//! 4 seats, Hard beats Normal (paced, as at a live table), a team never aims harm at itself in 2v2 or Two-Headed Giant,
+//! and every brain plays games of 2 to 6 seats, teams included, to the end without a stall or a broken invariant (the
+//! searching ones on small budgets). Very Hard's share is measured with `examples/bot_tournament.rs`.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::house::HouseRules;
@@ -12,7 +12,7 @@ use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::{Decision, Engine, GameResult};
 use mtg_testkit::bot::apply_answer;
-use mtg_testkit::brain::{Deep, HeuristicBot, Level, SeatBrain, Settings, brain};
+use mtg_testkit::brain::{Deep, HeuristicBot, Level, SeatBrain, Settings, brain, paced_brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::harness::{PlayOptions, play_brains};
 use rstest::rstest;
@@ -28,13 +28,14 @@ fn decks(seats: usize, seed: u64) -> Vec<Duel> {
     vec![duel; seats]
 }
 
-/// Plays game `seed` with `levels` by seat and answers the seat that won, if one did.
+/// Plays game `seed` with paced brains of `levels` by seat ([`paced_brain`]: a tree search does the work its clock buys
+/// at a live table, and the game replays with the seed) and answers the seat that won, if one did.
 fn winner(levels: &[Level], seed: u64) -> Option<PlayerId> {
     let setup = duel_setup(&decks(levels.len(), seed), seed, HouseRules::default()).unwrap();
     let mut brains: Vec<Box<dyn SeatBrain>> = levels
         .iter()
         .enumerate()
-        .map(|(seat, level)| brain(*level, seed, PlayerId::from_index(seat), false))
+        .map(|(seat, level)| paced_brain(*level, seed, PlayerId::from_index(seat)))
         .collect();
     let options = PlayOptions {
         max_answers: 20_000,
@@ -178,29 +179,37 @@ fn a_team_never_harms_itself_and_normal_teams_win(#[case] mode: TeamMode) {
     assert!(wins >= 8);
 }
 
-/// The brain of `seat` for the long games: Easy, Normal, Hard, then Hard voting over redealt worlds and the tree
-/// search with small budgets (so the games stay quick in tests), round the table.
+/// `settings` untimed with small search budgets: every part of the level's search runs (combat search, lookahead,
+/// sequences, the tree search of `deep`), on fewer simulations, forecasts and rollouts, so a long game of several such
+/// seats stays quick in tests.
+fn small(settings: Settings, deep: Option<Deep>) -> Settings {
+    Settings {
+        sims: 24,
+        forecasts: 60,
+        deep: deep.map(|deep| Deep {
+            iterations: 6,
+            forecasts: 12,
+            ..deep.untimed()
+        }),
+        ..settings.untimed()
+    }
+}
+
+/// The brain of `seat` for the long games: Easy, Normal, Hard, then Hard voting over redealt worlds and Very Hard's
+/// tree search, the searching seats on small budgets ([`small`]), round the table.
 fn every_brain(seed: u64, seat: usize) -> Box<dyn SeatBrain> {
     let player = PlayerId::from_index(seat);
-    match seat % 5 {
-        0 => brain(Level::Easy, seed, player, false),
-        1 => brain(Level::Normal, seed, player, false),
-        2 => brain(Level::Hard, seed, player, false),
-        3 => {
-            let mut settings = Settings::VERY_HARD.untimed();
-            settings.votes = 3;
-            settings.deep = None;
-            Box::new(HeuristicBot::new(seed, player, settings))
-        }
-        _ => {
-            let mut settings = Settings::HARD.untimed();
-            settings.deep = Some(Deep {
-                iterations: 24,
-                ..Deep::FULL.untimed()
-            });
-            Box::new(HeuristicBot::new(seed, player, settings))
-        }
-    }
+    let settings = match seat % 5 {
+        0 => return brain(Level::Easy, seed, player, false),
+        1 => return brain(Level::Normal, seed, player, false),
+        2 => small(Settings::HARD, Some(Deep::LIGHT)),
+        3 => Settings {
+            votes: 3,
+            ..small(Settings::VERY_HARD, None)
+        },
+        _ => small(Settings::VERY_HARD, Some(Deep::FULL)),
+    };
+    Box::new(HeuristicBot::new(seed, player, settings))
 }
 
 #[rstest]
