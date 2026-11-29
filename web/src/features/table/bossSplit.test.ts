@@ -14,6 +14,7 @@ import {
   minionOneRow,
   OWN_LINE_PX,
   OWN_POD_PX,
+  allyLeast,
   allyShares,
   sideShares,
   holdBoss,
@@ -22,7 +23,8 @@ import {
   splitBoss,
 } from './bossSplit'
 import type { BossBoard, BossSplitInput } from './bossSplit'
-import { LANE_LIMITS, ladderOf, laneHeight } from './laneFit'
+import { LANE_LIMITS, fitLanes, ladderOf, laneHeight } from './laneFit'
+import { rungAtMost } from './holdFit'
 import type { LaneCounts } from './laneFit'
 import { must } from '@/test-utils/batches'
 import { ALLY_FRAME_PX, bossSplitOf, minionColumnOneRow, sideColumns } from './bossRows'
@@ -294,9 +296,9 @@ describe('splitBoss', () => {
       const inner = regions.main.width - 2 * ZONE_GAP_PX
       const gaps = (counts.allies.length - 1) * ZONE_GAP_PX
       const sum = shares.reduce((a, b) => a + b, 0)
-      // The allies draw `least` and `ALLY_SHARE` of your card at the least.
+      // The allies draw `least` and their share of the rung your card draws (`allyLeast`) at the least.
       const room = split.band - 2 * ALLY_FRAME_PX - 60 - 2 * 4
-      const allies = Math.max(least, Math.floor(split.heroCard * ALLY_SHARE) - 1)
+      const allies = Math.max(least, allyLeast(split.heroCard))
       counts.allies.forEach((each, at) => {
         const lanes = ((inner - gaps) * (shares[at] ?? 0)) / sum - 2 * ALLY_FRAME_PX - 2 * 4
         expect(laneHeight(lanes, each, allies)).toBeLessThanOrEqual(room + 1e-6)
@@ -456,6 +458,55 @@ describe("the boss's side's columns", () => {
       `minmax(0, ${BOSS_SPAN}fr) repeat(1, minmax(0, 1fr))`,
     )
   })
+})
+
+describe("the allies' share of your card", () => {
+  it.each([
+    [44, 44],
+    [76, 46],
+    [82, 50],
+    [90, 54],
+    [126, 76],
+  ])('holds allies beside your %i px card at the %i px rung', (card, least) => {
+    expect(allyLeast(card)).toBe(least)
+    expect(least).toBeGreaterThanOrEqual(Math.min(card, card * ALLY_SHARE))
+  })
+
+  const full = permanents(34)
+  // A five-seat fight at 1920 px: two allies side by side under the boss and one minion.
+  const party = (room: number, allies: number): BossSplitInput => ({
+    room,
+    boss: [board(688, full), board(688, full, 48)],
+    bossChrome: 76,
+    bossFloor: 172,
+    allies: Array.from({ length: allies }, () => board(allies === 1 ? 1584 : 780, full)),
+    allyChrome: 76,
+    own: board(1416, full),
+    ownChrome: 24,
+    ownReady: true,
+    ownFloor: 256,
+    gap: 8,
+  })
+  const drawn = (width: number, height: number): number => {
+    const fit = fitLanes({ width, height }, full, 'near')
+    return fit.scrolls ? 0 : rungAtMost(fit.cardWidth, LANE_LIMITS.minWidth)
+  }
+  it.each([1, 2])(
+    'draws %i allies at their share of the card you draw in every room that plans cards',
+    (allies) => {
+      const short: number[] = []
+      for (let room = 780; room <= 1500; room += 10) {
+        const input = party(room, allies)
+        const split = splitBoss(input)
+        if (split.heroCard === 0) continue
+        const own = drawn(1416, split.own - split.band - input.gap - input.ownChrome)
+        const ally = drawn(must(input.allies[0]).width, split.band - input.allyChrome)
+        if (ally < allyLeast(own)) short.push(room)
+        expect(split.own - split.band - input.gap).toBeGreaterThanOrEqual(input.ownFloor)
+      }
+      expect(short).toEqual([])
+    },
+  )
 })
 
 describe("a minion's pod", () => {
