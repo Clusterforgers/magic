@@ -1,4 +1,4 @@
-//! Goal: a zone-change pattern that names one or two zones it must not come from ("is put into a graveyard from anywhere other than the battlefield", "enters from anywhere other than a graveyard or exile") triggers for every object that moves to the named zone from any other zone, and not for one that leaves an excluded zone, one that goes elsewhere, one the selector does not pick or a token that is created and so comes from no zone.
+//! Goal: a zone-change pattern that names one or two zones it must not come from ("is put into a graveyard from anywhere other than the battlefield", "enters from anywhere other than a graveyard or exile", "from anywhere other than your hand") triggers for every object that moves to the named zone from any other zone, and not for one that leaves an excluded zone (the hand of the player named, when an owner is named), one that goes elsewhere, one the selector does not pick or a token that is created and so comes from no zone.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -253,4 +253,79 @@ fn the_goblin_triggers_only_for_a_card_that_comes_from_a_zone_but_a_graveyard_or
 #[case::a_token_copy(Entry::TokenCopy)]
 fn a_plain_enters_ability_sees_every_entry_a_token_included(#[case] entry: Entry) {
     assert_eq!(goblin_enters(PLAIN_ENTERS, entry), 1);
+}
+
+/// The pattern of "a land enters from anywhere other than your hand" (The Lost and the Damned) with the hand's owner named.
+const NOT_YOUR_HAND: &str = r#"{"ZoneChangeExcept":{"what":[{"Type":"Land"}],"except":"Hand","owner":"You","to":"Battlefield"}}"#;
+
+// The hand spared is the watcher's own: a land from an opponent's hand comes from anywhere but your hand, a card of
+// another owner in your hand comes from your hand.
+#[rstest]
+#[case::from_your_hand("Forest", Zone::Hand(ME), 0)]
+#[case::from_an_opponents_hand("Forest", Zone::Hand(FOE), 1)]
+#[case::an_opponents_land_from_your_hand("Their Forest", Zone::Hand(ME), 0)]
+#[case::an_opponents_land_from_their_hand("Their Forest", Zone::Hand(FOE), 1)]
+#[case::from_your_library("Forest", Zone::Library(ME), 1)]
+#[case::from_your_graveyard("Forest", Zone::Graveyard(ME), 1)]
+#[case::from_exile("Forest", Zone::Exile, 1)]
+fn a_land_enters_from_anywhere_but_your_hand(
+    #[case] land: &str,
+    #[case] from: Zone,
+    #[case] expected: usize,
+) {
+    let board = board(NOT_YOUR_HAND);
+    let away = Event::ZoneChanged {
+        object: id(&board, land),
+        from: Zone::Battlefield,
+        to: from,
+        cause: ZoneCause::Moved,
+    };
+    let pre = fold(&board, &[away]);
+    let back = Event::ZoneChanged {
+        object: id(&pre, land),
+        from,
+        to: Zone::Battlefield,
+        cause: ZoneCause::Moved,
+    };
+    assert_eq!(fired(&pre, &[back]), expected);
+}
+
+const GOBLIN_NOT_YOUR_HAND: &str =
+    r#"{"ZoneChangeExcept":{"what":["This"],"except":"Hand","owner":"You","to":"Battlefield"}}"#;
+
+#[rstest]
+#[case::from_your_hand(Entry::From(Zone::Hand(ME)), 0)]
+#[case::from_an_opponents_hand(Entry::From(Zone::Hand(FOE)), 1)]
+#[case::from_your_graveyard(Entry::From(Zone::Graveyard(ME)), 1)]
+#[case::a_token_made_comes_from_no_zone(Entry::TokenMade, 0)]
+#[case::a_token_copy_comes_from_no_zone(Entry::TokenCopy, 0)]
+fn a_token_made_enters_from_no_hand_and_so_not_from_anywhere_but_yours(
+    #[case] entry: Entry,
+    #[case] expected: usize,
+) {
+    assert_eq!(goblin_enters(GOBLIN_NOT_YOUR_HAND, entry), expected);
+}
+
+// A pattern that names no owner spares every hand.
+#[rstest]
+#[case::your_hand(Zone::Hand(ME), 0)]
+#[case::an_opponents_hand(Zone::Hand(FOE), 0)]
+#[case::your_library(Zone::Library(ME), 1)]
+fn a_hand_without_an_owner_is_every_hand(#[case] from: Zone, #[case] expected: usize) {
+    let any_hand = NOT_YOUR_HAND.replace(r#""owner":"You","#, "");
+    let board = board(&any_hand);
+    let away = Event::ZoneChanged {
+        object: id(&board, "Forest"),
+        from: Zone::Battlefield,
+        to: from,
+        cause: ZoneCause::Moved,
+    };
+    let pre = fold(&board, &[away]);
+    let back = Event::ZoneChanged {
+        object: id(&pre, "Forest"),
+        from,
+        to: Zone::Battlefield,
+        cause: ZoneCause::Moved,
+    };
+    assert_eq!(fired(&pre, &[back]), expected);
 }

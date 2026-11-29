@@ -74,6 +74,9 @@ pub enum TriggerPattern {
         what: Selector,
         /// The zone it does not leave.
         except: ZoneKind,
+        /// The player whose `except` zone it is ("anywhere other than your hand"); the zone of any player when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        owner: Option<Ref>,
         /// A second zone it does not leave ("from anywhere other than a graveyard or exile").
         #[serde(default, skip_serializing_if = "Option::is_none")]
         nor: Option<ZoneKind>,

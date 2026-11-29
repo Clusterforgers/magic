@@ -31,6 +31,17 @@ impl Zone {
     pub const fn is_permanent_zone(self) -> bool {
         matches!(self, Zone::Battlefield | Zone::PhasedOut)
     }
+
+    /// The player a per-player zone belongs to; the shared zones have none.
+    pub const fn owner(self) -> Option<PlayerId> {
+        match self {
+            Zone::Library(owner)
+            | Zone::Hand(owner)
+            | Zone::Graveyard(owner)
+            | Zone::Command(owner) => Some(owner),
+            Zone::Battlefield | Zone::Stack | Zone::Exile | Zone::PhasedOut => None,
+        }
+    }
 }
 
 /// Where in an ordered zone an object is inserted.

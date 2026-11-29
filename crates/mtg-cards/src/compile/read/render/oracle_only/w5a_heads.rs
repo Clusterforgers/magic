@@ -22,7 +22,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     let (stand, said, keep_if) = match damage_at_least(ability) {
         Some((stand, said)) => (stand, said, false),
-        None if pattern_text(when).is_none() => {
+        None if pattern_text(when).is_none() || joined_by_and(when) => {
             let Some((stand, said)) = event(when) else {
                 return;
             };
@@ -127,6 +127,14 @@ fn that_object(when: &TriggerPattern, head: &str, texts: &[String]) -> Vec<Strin
         .collect()
 }
 
+/// Whether the other writers word the head as two clauses ("Whenever ... and whenever ..."), which the oracle text joins
+/// with "or" ("Whenever a land you control enters from anywhere other than your hand or you cast a spell from anywhere
+/// other than your hand").
+fn joined_by_and(when: &TriggerPattern) -> bool {
+    matches!(when, TriggerPattern::AnyOf(parts) if parts.len() == 2)
+        && pattern_text(when).is_some_and(|said| said.contains(" and whenever "))
+}
+
 /// The event after "When" or "Whenever".
 fn body(head: &str) -> Option<&str> {
     head.strip_prefix("Whenever ")
@@ -186,22 +194,6 @@ pub(super) fn event(when: &TriggerPattern) -> Option<(TriggerPattern, String)> {
                 "Whenever {} is put into the command zone{}",
                 subject_text(what)?,
                 if from.is_none() { " from anywhere" } else { "" }
-            ),
-        )),
-        TriggerPattern::ZoneChangeExcept {
-            what,
-            except: ZoneKind::Hand,
-            nor: None,
-            to: Some(ZoneKind::Battlefield),
-        } => Some((
-            TriggerPattern::ZoneChange {
-                what: what.clone(),
-                from: None,
-                to: Some(ZoneKind::Battlefield),
-            },
-            format!(
-                "Whenever {} enters from anywhere other than your hand",
-                subject_text(what)?
             ),
         )),
         TriggerPattern::AnyOf(parts) => any_of(parts),

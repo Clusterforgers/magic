@@ -15,6 +15,7 @@
                   "ZoneChangeExcept": {
                     "what": [{ "Type": "Land" }, { "ControlledBy": "You" }],
                     "except": "Hand",
+                    "owner": "You",
                     "to": "Battlefield"
                   }
                 },

@@ -435,6 +435,14 @@ fn an_event_word_outside_a_trigger_is_refused(#[case] json: &str) {
     r#"{"Triggered":{"when":{"ZoneChangeExcept":{"what":[{"ControlledBy":"This"}],"except":"Battlefield"}},"effects":[{"Draw":{}}]}}"#,
     "expected a player"
 )]
+#[case::an_owner_of_a_shared_zone(
+    r#"{"Triggered":{"when":{"ZoneChangeExcept":{"what":[],"except":"Battlefield","owner":"You"}},"effects":[{"Draw":{}}]}}"#,
+    "an owner names a hand, library, graveyard or command zone"
+)]
+#[case::an_owner_that_is_no_player(
+    r#"{"Triggered":{"when":{"ZoneChangeExcept":{"what":[],"except":"Hand","owner":"This"}},"effects":[{"Draw":{}}]}}"#,
+    "expected a player"
+)]
 #[case::a_count_of_something_else(
     r#"{"Triggered":{"when":{"Nth":{"event":{"Blocks":{"what":["This"]}},"nth":1}},"effects":[{"Draw":{}}]}}"#,
     "are counted in a turn"

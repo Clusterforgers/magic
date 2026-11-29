@@ -991,6 +991,7 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
         TriggerPattern::ZoneChangeExcept {
             what,
             except,
+            owner,
             nor,
             to,
         } => {
@@ -1000,15 +1001,18 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
                     .trim_start_matches("on ")
                     .to_owned()
             };
-            let mut not = place(*except);
+            let mut not = match owner {
+                Some(Ref::You) => zone_phrase(*except, true),
+                Some(Ref::Opponents) => owned_zone_phrase(*except, "an opponent's"),
+                _ => place(*except),
+            }
+            .trim_start_matches("in ")
+            .to_owned();
             if let Some(nor) = nor {
                 not = format!("{not} or {}", place(*nor));
             }
             let moves = match to {
-                Some(to) => format!(
-                    "moves to {} from anywhere but {not}",
-                    zone_phrase(*to, false).trim_start_matches("in "),
-                ),
+                Some(to) => format!("moves to {} from anywhere but {not}", place(*to)),
                 None => format!("leaves a zone other than {not}"),
             };
             (format!("{} {moves}", subject(what)), false)
@@ -2403,6 +2407,18 @@ mod tests {
     #[case::the_monarchs_end_step(
         r#"{"StepBegins":{"step":"End","whose":"Monarch"}}"#,
         "At the beginning of the monarch's end step"
+    )]
+    #[case::entering_from_anywhere_but_a_hand(
+        r#"{"ZoneChangeExcept":{"what":[{"Type":"Land"}],"except":"Hand","to":"Battlefield"}}"#,
+        "Whenever a land moves to the battlefield from anywhere but a hand"
+    )]
+    #[case::entering_from_anywhere_but_your_hand(
+        r#"{"ZoneChangeExcept":{"what":[{"Type":"Land"}],"except":"Hand","owner":"You","to":"Battlefield"}}"#,
+        "Whenever a land moves to the battlefield from anywhere but your hand"
+    )]
+    #[case::entering_from_anywhere_but_an_opponents_graveyard(
+        r#"{"ZoneChangeExcept":{"what":[{"Type":"Land"}],"except":"Graveyard","owner":"Opponents","to":"Battlefield"}}"#,
+        "Whenever a land moves to the battlefield from anywhere but an opponent's graveyard"
     )]
     fn a_trigger_pattern_reads_as_a_card_says_it(#[case] json: &str, #[case] expected: &str) {
         assert_eq!(words(json), expected);
