@@ -13,15 +13,17 @@ import { DeclareAttackersPrompt } from './kinds/DeclareAttackers'
 import { DeclareBlockersPrompt } from './kinds/DeclareBlockers'
 import { DiscardPrompt } from './kinds/Discard'
 import { DivideAmountPrompt } from './kinds/DivideAmount'
-import { LoopPrompt } from './kinds/Loop'
-import { R509BlockPilesPrompt } from './kinds/R509BlockPiles'
-import { P170aAssignSectorsPrompt } from './kinds/P170aAssignSectors'
-import { R706ChooseDicePrompt } from './kinds/R706ChooseDice'
 import { MulliganPrompt } from './kinds/Mulligan'
 import { OrderCardsPrompt } from './kinds/OrderCards'
 import { ScryPrompt } from './kinds/Scry'
 import { OrderTriggersPrompt } from './kinds/OrderTriggers'
 import { PayManaPrompt } from './kinds/PayMana'
+import {
+  LoopPrompt,
+  P170aAssignSectorsPrompt,
+  R509BlockPilesPrompt,
+  R706ChooseDicePrompt,
+} from './rarePrompts'
 import { PriorityPrompt } from './kinds/Priority'
 import { YesNoPrompt } from './kinds/YesNo'
 import type { PromptComponent } from './types'

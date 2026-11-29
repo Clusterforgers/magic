@@ -1,10 +1,11 @@
 /** Goal: in every table layout (grid, focus, the boss table) at two to four seats, the sector prompt lists the viewer's creatures with one toggle per sector, starts them spread over the sectors in turn with Confirm focused, moves a creature to the sector pressed, marks the chosen sector with a tick besides its colour, shows the summary and answers the sectors; the helpers spread, move and word the sectors. */
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import type { ObjectId, P170aSectorsOptions, Sector } from '@/protocol/generated'
 import type { TableMode } from '../layout'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
+import { preloadRarePrompts } from './rarePrompts'
 import { moveToSector, sectorWords, spreadSectors } from './sectorsText'
 
 function optionsOf(seats: number): { options: P170aSectorsOptions; mine: ObjectId[] } {
@@ -25,6 +26,9 @@ function mount(options: P170aSectorsOptions, seats = 2, mode?: TableMode) {
     { seats, options: mode === undefined ? {} : { mode } },
   )
 }
+
+// The table loads this prompt once it is idle; the tests draw it at once.
+beforeAll(preloadRarePrompts)
 
 describe.each<[number, TableMode | undefined]>([
   [2, undefined],

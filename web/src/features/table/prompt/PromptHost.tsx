@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { PendingDecision } from '@/play/store'
@@ -9,6 +9,8 @@ import { ownDecision } from './ownDecision'
 import { PromptContext } from './PromptContext'
 import type { PromptApi, Selection } from './PromptContext'
 import { UnsupportedPrompt } from './PromptLayout'
+import { whenIdle } from '@/features/cards/prefetch'
+import { preloadRarePrompts } from './rarePrompts'
 import { PROMPTS } from './registry'
 
 const NOTHING: ReadonlySet<ObjectId> = new Set()
@@ -80,10 +82,12 @@ function PromptScope({ pending }: { pending: PendingDecision }) {
 
 /**
  * The prompt for the decision this seat must answer, mounted once by the table; it draws in the decision's home. The
- * prompt is keyed by decision id: a new decision remounts it with an empty selection.
+ * prompt is keyed by decision id: a new decision remounts it with an empty selection. Once the table is idle it loads
+ * the rare prompts, so one asked later draws at once.
  */
 export function PromptHost() {
   const pending = usePlay(ownDecision)
+  useEffect(() => whenIdle(() => void preloadRarePrompts()), [])
   if (pending === null) return null
   return <PromptScope key={pending.id} pending={pending} />
 }

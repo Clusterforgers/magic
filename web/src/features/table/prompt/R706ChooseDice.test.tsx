@@ -1,9 +1,10 @@
 /** Goal: in every table layout (grid, focus, the boss table) at two to four seats, the dice prompt states the question and the roll; a reroll toggles any dice, confirms them with the cost on the button, keeps the results with Keep or K, which has the focus; the roll to ignore answers with the die pressed or its number key; and the words of the roll read right for one die and several. */
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import type { R706DiceOptions } from '@/protocol/generated'
 import type { TableMode } from '../layout'
 import { renderDecision } from '@/test-utils/combatTable'
+import { preloadRarePrompts } from './rarePrompts'
 import { rerollLabel, resultsWords, rollWords } from './diceText'
 
 const reroll: R706DiceOptions = {
@@ -29,6 +30,9 @@ const ignore: R706DiceOptions = {
 function mount(options: R706DiceOptions, seats = 2, mode?: TableMode) {
   return renderDecision({ R706ChooseDice: options }, { seats, options: mode === undefined ? {} : { mode } })
 }
+
+// The table loads this prompt once it is idle; the tests draw it at once.
+beforeAll(preloadRarePrompts)
 
 describe.each<[number, TableMode | undefined]>([
   [2, undefined],

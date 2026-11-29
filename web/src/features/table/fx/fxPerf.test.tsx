@@ -240,6 +240,8 @@ describe('a table of 12 seats with 40 permanents each, decorations on', () => {
 
   it('starts one timer for a batch of one kind of effect, whatever the number of cards', () => {
     const { send, view } = mount()
+    // The table's idle preloads of its rare parts are the only timers of a fresh mount.
+    vi.runOnlyPendingTimers()
     const victims = [0, 1, 2, 3, 4, 5].map((nth) => creatureOf(view(), 6, nth))
     send(
       (draft) => {
