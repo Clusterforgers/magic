@@ -8,6 +8,7 @@ import {
   BOSS_FAIR_SHARE,
   BOSS_SCALE,
   BOSS_SIDE_MOST,
+  MINION_GAP_PX,
   MINION_LINE_PX,
   MINION_WRAP_PX,
   OWN_LINE_PX,
@@ -262,14 +263,14 @@ describe('splitBoss', () => {
     expect(split.own - split.band - gap - 2 * ZONE_GAP_PX).toBeGreaterThanOrEqual(OWN_POD_PX)
   })
 
-  // `/dev/table?seats=4&boss=0&permanents=10` with the side column open: your faces stay whole (76 px and up).
+  // `/dev/table?seats=4&boss=0&permanents=10` with the side column open: every hero's face stays whole (76 px and up).
   it.each([
     [3, 1400, 900, 76],
     [3, 1920, 1080, 76],
     [2, 1400, 900, 76],
     [4, 1400, 900, 56],
   ])(
-    "%i heroes at 10 permanents at %i x %i: your cards of %i px or more, the allies' at their share of yours inside their band",
+    "%i heroes at 10 permanents at %i x %i draw cards of %i px or more, the allies' lanes inside their band and at their share of yours",
     (heroes, width, height, least) => {
       const state = fixtureState(withBoss(buildFixture({ seats: heroes + 1, permanents: 10 }), 0))
       const plan = planTable({
@@ -292,9 +293,9 @@ describe('splitBoss', () => {
       const inner = regions.main.width - 2 * ZONE_GAP_PX
       const gaps = (counts.allies.length - 1) * ZONE_GAP_PX
       const sum = shares.reduce((a, b) => a + b, 0)
-      // The allies draw `ALLY_SHARE` of your card at the least.
+      // The allies draw `least` and `ALLY_SHARE` of your card at the least.
       const room = split.band - 2 * ALLY_FRAME_PX - 60 - 2 * 4
-      const allies = Math.max(ladderOf(LANE_LIMITS).at(0), Math.floor(split.heroCard * ALLY_SHARE) - 1)
+      const allies = Math.max(least, Math.floor(split.heroCard * ALLY_SHARE) - 1)
       counts.allies.forEach((each, at) => {
         const lanes = ((inner - gaps) * (shares[at] ?? 0)) / sum - 2 * ALLY_FRAME_PX - 2 * 4
         expect(laneHeight(lanes, each, allies)).toBeLessThanOrEqual(room + 1e-6)
@@ -436,9 +437,12 @@ describe("the boss's side's columns", () => {
     const minion = must(side.widths[1])
     const head = 48 + (Math.ceil(MINION_LINE_PX / minion) - 1) * MINION_WRAP_PX
     expect(head + laneHeight(minion, full, side.card)).toBeLessThanOrEqual(height)
-    // Your card is not given up for it: the allies hold the floor, the boss what is left.
+    // Your card is not given up for it, the ally holds its share of yours and the boss stands over its minion.
     expect(split.heroCard).toBeGreaterThanOrEqual(90)
-    expect(side.lead).toBeGreaterThanOrEqual(Math.floor(split.heroCard * 0.66))
+    const ally = Math.floor(split.heroCard * ALLY_SHARE) - 1
+    expect(fight.allyChrome + laneHeight(1584, full, ally)).toBeLessThanOrEqual(split.band + 1e-6)
+    expect(side.lead).toBeGreaterThanOrEqual(side.card + MINION_GAP_PX)
+    expect(side.lead).toBeGreaterThanOrEqual(Math.floor(split.heroCard * 0.6))
   })
 
   it('draws the columns of the minions still playing at their widths, BOSS_SPAN shares without them', () => {

@@ -17,9 +17,9 @@ export const ALLY_MIN_SHARE = 4
  */
 export const BOSS_FAIR_SHARE = 0.66
 /** The allies' cards are held at this share of yours at the least, the boss growing only into what that leaves. */
-export const ALLY_SHARE = 0.45
+export const ALLY_SHARE = 0.6
 /** The allies' cards are held larger, up to yours, while that leaves your card this share of what it is beside them at `ALLY_SHARE`. */
-export const ALLY_YIELD = 0.85
+export const ALLY_YIELD = 1
 /** The party's row of boards is shown from this height in px; under it the heroes are a strip of tiles. */
 export const ALLY_ROW_MIN_PX = 120
 
@@ -113,6 +113,8 @@ export const MINION_LANES_LEAST_PX = 200
 export const MINION_LINE_PX = 680
 /** A wrapped line of a minion's pod line, in px. */
 export const MINION_WRAP_PX = 32
+/** The minions' cards stay at least this many px under the boss's, so the boss stands out. */
+export const MINION_GAP_PX = 10
 /** The step in px of the search for the boss's board's width. */
 const WIDTH_STEP_PX = 8
 
@@ -244,7 +246,9 @@ function fitSide(boards: readonly BossBoard[], height: number, most: number, lim
   const width = least + low * WIDTH_STEP_PX
   const widths = widthsWith(boards, width)
   const minions = (rung: number): boolean => minionsNeed(boards, width, at(rung), limits) <= height
-  const card = at(highestRung(rungAtMost(Math.floor(lead * BOSS_SCALE), limits), minions))
+  const card = at(
+    highestRung(rungAtMost(Math.min(Math.floor(lead * BOSS_SCALE), lead - MINION_GAP_PX), limits), minions),
+  )
   return { lead, card, widths }
 }
 
@@ -274,7 +278,6 @@ export function splitBoss(input: BossSplitInput, limits: LaneLimits = LANE_LIMIT
   const ownKeeps = ownShows || input.ownReady
   const ownBoard: BossBoard = ownShows ? input.own : { ...input.own, counts: OWN_READY_COUNTS }
   const gap = input.allies.length === 0 ? 0 : finite(input.gap)
-  const lead = (card: number): number => shareOf(card, BOSS_SCALE, limits)
   // The boss's row with its board's cards `boss` wide and its minions' at their share of them.
   const bossRows = new Map<number, number>()
   const bossRow = (boss: number): number => {
@@ -298,8 +301,11 @@ export function splitBoss(input: BossSplitInput, limits: LaneLimits = LANE_LIMIT
   const floor = at(0)
   // Your card grows first, the boss's held meanwhile at its fair share of it and the allies' at `least` px up to
   // yours, never under `ALLY_SHARE` of yours: your largest rung for allies held so, or null where none fits. Beside
-  // your row as a line the allies' card is the heroes' card.
-  const fair = (card: number): number => shareOf(card, BOSS_FAIR_SHARE, limits)
+  // your row as a line the allies' card is the heroes' card. Beside minions the boss keeps `MINION_GAP_PX` over the
+  // floor they can fall to, so it stands over them.
+  const standout = input.boss.length > 1 ? floor + MINION_GAP_PX : floor
+  const fair = (card: number): number => Math.max(standout, shareOf(card, BOSS_FAIR_SHARE, limits))
+  const lead = (card: number): number => Math.max(standout, shareOf(card, BOSS_SCALE, limits))
   const allyAt = (least: number, card: number): number =>
     ownKeeps ? Math.min(card, Math.max(least, shareOf(card, ALLY_SHARE, limits))) : card
   const yours = (least: number): number | null => {
