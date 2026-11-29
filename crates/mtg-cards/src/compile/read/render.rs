@@ -250,6 +250,7 @@ pub fn variants(ability: &Ability) -> Vec<String> {
     super::their_top::possessive_wordings(&mut texts);
     super::r117_04_x_target::r117_04_sized_wordings(ability, variants, &mut texts);
     super::lx1a_exiles::lx1a_wordings(ability, &mut texts);
+    super::fix23_dice::die_named_by_faces(&mut texts);
     texts
 }
 
@@ -964,15 +965,7 @@ fn written_anew(ability: &Ability) -> Vec<String> {
             texts.push(text);
         }
     }
-    let six_sided: Vec<String> = texts
-        .iter()
-        .filter_map(|text| super::fix23_dice::fix23_six_sided(text))
-        .collect();
-    for text in six_sided {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    super::fix23_dice::die_named_by_faces(&mut texts);
     texts
 }
 
@@ -1207,6 +1200,16 @@ fn head_wordings(head: Vec<String>, condition: Option<&Condition>) -> Vec<Vec<St
             .map(|fact| vec![head[0].clone(), format!("if {fact},")])
             .collect();
         others
+    }));
+    // Two conditions joined by "and", each in its other wordings, and a count of what you control in digits.
+    heads.extend(condition.iter().flat_map(|held| {
+        super::triggers::both_conditions_texts(held)
+            .into_iter()
+            .skip(1)
+            .chain(super::statics::control_texts(held))
+            .map(|both| vec![head[0].clone(), format!("if {both},")])
+            .filter(|found| !head.ends_with(&found[1..]))
+            .collect::<Vec<_>>()
     }));
     // The spell of a cast is "it" or "that spell" ("if no mana was spent to cast that spell").
     if let Some(spent) = condition.and_then(super::spent::amount_spent_text)

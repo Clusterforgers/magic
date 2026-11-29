@@ -173,7 +173,7 @@ pub fn triggered(r: &mut Reader<'_>) -> Option<Ability> {
     }
     let intervening_if = r.attempt(|r| {
         r.word("if").then_some(())?;
-        let condition = triggers::condition(r)?;
+        let condition = triggers::both_conditions(r)?;
         r.punct(',').then(|| r117_it_after_if(r, condition))
     });
     let intervening_if = match (saddled, intervening_if) {

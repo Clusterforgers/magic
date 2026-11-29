@@ -136,21 +136,30 @@ pub(super) fn is_grouped(what: &Targetable) -> bool {
     }
 }
 
-/// "not named ~": an object without the card's own name (CR 201.2), as a phrase ends.
+/// "not named ~" and "named ~": an object without or with the card's own name (CR 201.2), as a phrase ends.
 pub(super) fn lx1a_suffix(r: &mut Reader<'_>) -> Option<Pred> {
     r.attempt(|r| {
-        r.need("not named")?;
+        let not = r.word("not");
+        r.need("named")?;
         r.source().then_some(())?;
-        Some(Pred::Not(Box::new(Pred::SharesName(Ref::This))))
+        let named = Pred::SharesName(Ref::This);
+        Some(if not {
+            Pred::Not(Box::new(named))
+        } else {
+            named
+        })
     })
 }
 
 /// The words of [`lx1a_suffix`].
 pub(super) fn lx1a_suffix_text(pred: &Pred) -> Option<String> {
-    let Pred::Not(inner) = pred else {
-        return None;
-    };
-    (**inner == Pred::SharesName(Ref::This)).then(|| "not named ~".to_owned())
+    match pred {
+        Pred::SharesName(Ref::This) => Some("named ~".to_owned()),
+        Pred::Not(inner) => {
+            (**inner == Pred::SharesName(Ref::This)).then(|| "not named ~".to_owned())
+        }
+        _ => None,
+    }
 }
 
 /// The target and the permanents that share its name.

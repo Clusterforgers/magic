@@ -1784,6 +1784,7 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             TriggerPattern::ZoneChangeExcept {
                 what,
                 except,
+                nor,
                 to: entered,
             },
             Happened::Moved {
@@ -1795,6 +1796,7 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
         ) => {
             let reference = object(*moved)?;
             (zone_kind(*from) != *except
+                && nor.is_none_or(|kind| zone_kind(*from) != kind)
                 && entered.is_none_or(|kind| zone_kind(*to) == kind)
                 && scope.selects(what, reference).ok()?)
             .then(|| cause(state, vec![Target::Object(reference)]))

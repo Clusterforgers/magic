@@ -60,6 +60,44 @@ pub fn fix23_six_sided(text: &str) -> Option<String> {
     (out != text).then_some(out)
 }
 
+/// Adds the wordings of each text with its die named by its faces: "roll a six-sided die", "roll a 20-sided die".
+pub fn die_named_by_faces(texts: &mut Vec<String>) {
+    let named: Vec<String> = texts
+        .iter()
+        .flat_map(|text| [fix23_six_sided(text), numbered_sides(text)])
+        .flatten()
+        .collect();
+    for text in named {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
+}
+
+/// The wording with one die named by its number of faces ("roll a d20" is "roll a 20-sided die"), none without one.
+fn numbered_sides(text: &str) -> Option<String> {
+    let mut out = text.to_owned();
+    for roll in ["roll a d", "Roll a d"] {
+        let mut at = 0;
+        while let Some(found) = out.get(at..).and_then(|rest| rest.find(roll)) {
+            let start = at + found + roll.len();
+            let digits = out
+                .get(start..)
+                .map_or(0, |rest| rest.chars().take_while(char::is_ascii_digit).count());
+            if digits == 0 {
+                at = start;
+                continue;
+            }
+            let faces = out.get(start..start + digits).unwrap_or_default().to_owned();
+            let head = &roll[..roll.len() - 1];
+            let said = format!("{head}{faces}-sided die");
+            out.replace_range(start - roll.len()..start + digits, &said);
+            at = start - roll.len() + said.len();
+        }
+    }
+    (out != text).then_some(out)
+}
+
 /// "If the result is 3 or less, you lose that much life.": the row of the lowest results of a roll, its amount of the
 /// result said as "that much".
 pub fn fix23_low_row(highest: u32, steps: &str) -> String {
