@@ -1,9 +1,10 @@
 /** Goal: in every table layout (grid, focus, the boss table) at two to four seats, the Loop prompt names the loop's cards and what one iteration changes, repeats it 10, 100 or 1,000 times or a typed number up to its cap, refuses a number out of range with the reason, stops it with Stop or S, offers the draw only for a loop that never ends by itself, and starts on the answer the response clock gives. */
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import type { LoopOptions } from '@/protocol/generated'
 import type { TableMode } from '../layout'
 import { renderDecision } from '@/test-utils/combatTable'
+import { preloadRarePrompts } from './rarePrompts'
 
 const polyraptor: LoopOptions = {
   cards: ['Polyraptor', 'Where Ancients Tread'],
@@ -24,6 +25,9 @@ function mount(given: Partial<LoopOptions> = {}, seats = 2, mode?: TableMode) {
     { seats, options: mode === undefined ? {} : { mode } },
   )
 }
+
+// The table loads this prompt once it is idle; the tests draw it at once.
+beforeAll(preloadRarePrompts)
 
 describe.each<[number, TableMode | undefined]>([
   [2, undefined],

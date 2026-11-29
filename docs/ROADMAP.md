@@ -80,6 +80,7 @@ One item is one piece of about 15 minutes and one line: the outcome, the cards i
 - Browser tests: the accounts server's registration limit is `MTG_REGISTER_PER_IP`, so one full Playwright run registers every spec's accounts while production keeps ten an address; a page resized in place takes no clicks, a precon game's clicks land on the card on top and a pile's covered target is pressed where it shows (`docs/server.md`, `docs/web.md`).
 - Card packs: p158 (Xu-Ifit, Garth One-Eye, Heirloom Epic, The Unluckiest Planeswalker, Caller of the Untamed, Reprieve, Firkraag, Urza, March of Reckless Joy), p159 (Cryptic Spires, Enduring Angel, Professor Hojo, Yavimaya Bloomsage), p160 (Rod of Absorption, Baron Helmut Zemo, Nicol Bolas), p160w (Master Warcraft, Martyrdom, Close Encounter, Ghostly Flame, Guardian Beast), cx8 (Dack Fayden, Celestial Reunion, Q, Massimo, The Mimeoplasm, Eye of Ojer Taq), p162 (Parallel Thoughts, Piracy, Land Equilibrium, Ertai's Meddling, Grimoire Thief, Vulcan Mind-Meld, Sahir; a spell's X can't be 0), p163 (Tahngarth, Soul Echo, Cyclopean Tomb), p164 (Chorus of the Conclave, Eriette, Equinox, Spy Kit, Panglacial Wurm) and p170a (Space Beleren, its sectors of space sculptor) play automatically and are Verified; their engine pieces are in `docs/engine.md` and `docs/cards-dsl.md`.
 - Game log reasons: a state-based move to the graveyard names its rule (0 loyalty, 0 toughness, lethal damage, deathtouch, the legend rule, an unattached Aura, 0 defense, an extra Role).
+- Bundle size: every chunk within its gzip budget (the table at 250 kB), the rare prompts and the go-back request loaded apart from the table once it is idle (`docs/performance.md`, `docs/web.md`).
 
 ## Live game
 
@@ -131,7 +132,6 @@ Open card, compiler and wording items: `docs/cards-backlog.md`.
 - [ ] (dep) Cargo and web dependencies are current; the piece runs alone between rounds (`docs/agents.md`)
 - [ ] (t5b) The `mtg-testkit` `it` binary needs fewer test-seconds: over 90% is `Engine::apply` (`priority_options` 36%, `triggers::detect` 24%, `layers::compute` 14%, whole-object clones), so the next cut is in the engine; opt-level 3 for `mtg-cards` and mimalloc save about 5% and slow every rebuild, so they are not adopted
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` (mtg-server) is stable under parallel load: it reads a card as `manual_play` instead of `verified` when the batch runs beside other suites
-- [ ] (pf10) The `GameTable` chunk fits its old 250 kB gzip budget again: the rarer prompts (sectors, reassembly, go-back consent, party votes, sticker chooser) load on demand (`web/src/bundleBudget.test.ts`, now 256 kB)
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load
 - [ ] (t3c) DSL amounts for what an earlier effect did and for the mana value a cost took, and a partner by creature type (Foul-Tongue Shriek, The Knight of Land Drops)
 - [ ] Coverage dashboard in the web over `Library::support`: states, reasons and clause spans per card, ranked by saved-deck demand (`docs/deck-check.md`)

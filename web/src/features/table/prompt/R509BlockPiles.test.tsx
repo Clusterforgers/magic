@@ -1,10 +1,11 @@
 /** Goal: in every table layout (grid, focus, the boss table) at two to four seats, the pile prompt lists the viewer's creatures with a toggle for each pile and the attackers by name; toggling builds the piles the summary shows and Confirm answers them; a creature joins no more piles than it may and one that can block additional creatures joins as many; No blocks and N answer with every pile empty, No blocks having the focus. */
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import type { ObjectId, R509PilesOptions } from '@/protocol/generated'
 import type { TableMode } from '../layout'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
+import { preloadRarePrompts } from './rarePrompts'
 import { confirmPilesLabel, togglePile } from './pilesText'
 
 function optionsOf(seats: number, extra = false): { options: R509PilesOptions; mine: ObjectId[] } {
@@ -27,6 +28,9 @@ function nameOf(seats: number, id: ObjectId): string {
 function mount(options: R509PilesOptions, seats = 2, mode?: TableMode) {
   return renderDecision({ R509BlockPiles: options }, { seats, options: mode === undefined ? {} : { mode } })
 }
+
+// The table loads this prompt once it is idle; the tests draw it at once.
+beforeAll(preloadRarePrompts)
 
 describe.each<[number, TableMode | undefined]>([
   [2, undefined],
