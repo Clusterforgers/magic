@@ -109,10 +109,12 @@ export function sideShares(theirs: readonly LaneCounts[]): number[] {
 
 /** A minion's lanes keep at least this width in px while the boss's board widens over its share. */
 export const MINION_LANES_LEAST_PX = 200
-/** The width in px a minion's pod line takes on one line; a narrower board wraps it, `MINION_WRAP_PX` a line. */
+/** The lanes' width in px a minion's pod takes on one line; a narrower board draws it as two lines, the figures in one row. */
 export const MINION_LINE_PX = 680
-/** A wrapped line of a minion's pod line, in px. */
-export const MINION_WRAP_PX = 32
+/** What a minion's two-line pod adds to the head of its one-line pod, in px. */
+export const MINION_ROWS_PX = 14
+/** Whether a minion's pod keeps to two lines (`SeatPanel` `oneRow`) over lanes `width` px wide, so its head has a known height. */
+export const minionOneRow = (width: number): boolean => width > 0 && width < MINION_LINE_PX
 /** The minions' cards stay at least this many px under the boss's, so the boss stands out. */
 export const MINION_GAP_PX = 10
 /** The step in px of the search for the boss's board's width. */
@@ -157,9 +159,8 @@ function minionsNeed(boards: readonly BossBoard[], width: number, card: number, 
     0,
     ...boards.slice(1).map((board, at) => {
       const width = widths[at + 1] ?? 0
-      // A minion's pod line wraps in a narrow board.
-      const lines = width > 0 ? Math.ceil(MINION_LINE_PX / width) : 1
-      const head = finite(board.head ?? 0) + Math.max(0, lines - 1) * MINION_WRAP_PX
+      // A minion's pod is two lines in a narrow board.
+      const head = finite(board.head ?? 0) + (minionOneRow(width) ? MINION_ROWS_PX : 0)
       return head + laneHeight(width, board.counts, card, limits)
     }),
   )
