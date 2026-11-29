@@ -6,18 +6,18 @@ import { LANE_LIMITS, highestRung, ladderOf, laneHeight } from './laneFit'
 import type { LaneCounts, LaneLimits } from './laneFit'
 
 /** The most of the boards' room the boss's side takes. */
-export const BOSS_SIDE_MOST = 0.45
-/** The boss's cards are this share of the heroes': the party plays from its boards, so its cards are the larger. */
+export const BOSS_SIDE_MOST = 0.5
+/** The boss's cards are this share of yours: you play from your board, so its cards are the larger. */
 export const BOSS_SCALE = 0.85
 /** An ally's column takes at least this many shares of the party's row, as for a board of that many permanents. */
 export const ALLY_MIN_SHARE = 4
-/** The boss's cards are held at this width in px, at the least, while the heroes' cards grow. */
-export const BOSS_CARD_FLOOR_PX = 60
 /**
- * The boss's cards are held at this share of the heroes' at the least while the heroes' grow (up to `BOSS_SCALE` and
- * `BOSS_SIDE_MOST`), so the boss's board stays readable beside theirs; a step of the card ladder under it leaves 0.6.
+ * The boss's cards are held at this share of yours at the least while yours grow, and the minions' at this share of the
+ * boss's where the room allows; a held boss under it gives way. A step of the card ladder under it leaves 0.6.
  */
 export const BOSS_FAIR_SHARE = 0.66
+/** The allies' cards are held at this share of yours while yours grow; they give way to the floor for the boss's. */
+export const ALLY_SHARE = 0.5
 /** The party's row of boards is shown from this height in px; under it the heroes are a strip of tiles. */
 export const ALLY_ROW_MIN_PX = 120
 
@@ -79,7 +79,7 @@ export interface BossSplit {
   own: number
   /** The allies' row (`ALLY_STRIP_PX` where the heroes are a strip of tiles); 0 without allies. */
   band: number
-  /** The widest card of the boss's side and of the heroes, in px; 0 where nothing fits or no board has a permanent. */
+  /** The boss's card and yours, in px; 0 where nothing fits or no board has a permanent. */
   bossCard: number
   heroCard: number
 }
@@ -105,15 +105,147 @@ export function sideShares(theirs: readonly LaneCounts[]): number[] {
   )
 }
 
+/** A minion's lanes keep at least this width in px while the boss's board widens over its share. */
+export const MINION_LANES_LEAST_PX = 200
+/** The second line a minion's pod line takes where its board is narrowed under its share, in px. */
+export const MINION_WRAP_PX = 32
+/** The step in px of the search for the boss's board's width. */
+const WIDTH_STEP_PX = 8
+
+/** The highest rung of the card ladder at or under `card`. */
+function rungAtMost(card: number, limits: LaneLimits): number {
+  const { at, rungs } = ladderOf(limits)
+  const step = Math.max(1, at(1) - at(0))
+  return Math.max(0, Math.min(rungs, Math.floor((card - at(0)) / step)))
+}
+
+/** `share` of `card` on the ladder, never under its floor. */
+function shareOf(card: number, share: number, limits: LaneLimits): number {
+  const { at } = ladderOf(limits)
+  return at(rungAtMost(Math.floor(card * share), limits))
+}
+
+/** The boss's board's height at a width and card: its lanes, never under the room of its first permanents. */
+const bossNeed = (board: BossBoard, width: number, card: number, limits: LaneLimits): number =>
+  finite(board.head ?? 0) +
+  Math.max(laneHeight(width, board.counts, card, limits), laneHeight(width, BOSS_READY_COUNTS, card, limits))
+
+/** The lane widths of the boss's side with the boss's board `width` wide: the minions share the rest as their given widths do. */
+function widthsWith(boards: readonly BossBoard[], width: number): number[] {
+  const total = boards.reduce((sum, board) => sum + finite(board.width), 0)
+  const minions = boards.slice(1)
+  const weight = minions.reduce((sum, board) => sum + finite(board.width), 0)
+  const rest = Math.max(0, total - width)
+  return [
+    width,
+    ...minions.map((board) =>
+      weight > 0 ? (rest * finite(board.width)) / weight : rest / Math.max(1, minions.length),
+    ),
+  ]
+}
+
+/** The tallest minion's board at a card with the boss's board `width` wide. */
+function minionsNeed(boards: readonly BossBoard[], width: number, card: number, limits: LaneLimits): number {
+  const widths = widthsWith(boards, width)
+  return Math.max(
+    0,
+    ...boards
+      .slice(1)
+      .map((board, at) => {
+        const width = widths[at + 1] ?? 0
+        // A minion's pod line narrowed under its share may wrap.
+        const head = finite(board.head ?? 0) + (width < finite(board.width) - 0.5 ? MINION_WRAP_PX : 0)
+        return head + laneHeight(width, board.counts, card, limits)
+      }),
+  )
+}
+
+/**
+ * The least lanes' height of the boss's side with the boss's cards `lead` and its minions' `card` wide, and the boss's
+ * board's width for it: the boss's board widens from its share (never narrows) while that lowers the side, the minions
+ * keeping `MINION_LANES_LEAST_PX` each.
+ */
+function sideNeed(
+  boards: readonly BossBoard[],
+  lead: number,
+  card: number,
+  limits: LaneLimits,
+): { height: number; width: number } {
+  const first = boards[0]
+  if (first === undefined) return { height: 0, width: 0 }
+  const least = finite(first.width)
+  const total = boards.reduce((sum, board) => sum + finite(board.width), 0)
+  const minions = boards.length - 1
+  const steps =
+    minions === 0 ? 0 : Math.max(0, Math.floor((total - minions * MINION_LANES_LEAST_PX - least) / WIDTH_STEP_PX))
+  const widthAt = (step: number): number => least + step * WIDTH_STEP_PX
+  const heights = (step: number): [number, number] => [
+    bossNeed(first, widthAt(step), lead, limits),
+    minionsNeed(boards, widthAt(step), card, limits),
+  ]
+  // The boss's board needs less as it widens and the minions more: the least of the taller lies where they cross.
+  let low = 0
+  let high = steps
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    const [boss, theirs] = heights(middle)
+    if (boss <= theirs) high = middle
+    else low = middle + 1
+  }
+  const tallest = (step: number): number => Math.max(...heights(step))
+  const step = low > 0 && tallest(low - 1) < tallest(low) ? low - 1 : low
+  return { height: tallest(step), width: widthAt(step) }
+}
+
+/** The boss's side as drawn: the boss's card, its minions' card and the lane widths, the boss's board first. */
+export interface SideFit {
+  lead: number
+  card: number
+  widths: number[]
+}
+
+/**
+ * The boss's side in a lanes' height: the largest boss's card up to `most` that fits with the minions at the ladder's
+ * floor, the boss's board as narrow as that card allows (never under its share), and the minions' card in the rest, at
+ * most `BOSS_SCALE` of the boss's.
+ */
+function fitSide(boards: readonly BossBoard[], height: number, most: number, limits: LaneLimits): SideFit {
+  const { at, rungs } = ladderOf(limits)
+  const given = boards.map((board) => finite(board.width))
+  const first = boards[0]
+  if (first === undefined) return { lead: 0, card: 0, widths: given }
+  const floor = at(0)
+  const top = Math.min(rungs, rungAtMost(most, limits))
+  const lead = at(highestRung(top, (rung) => sideNeed(boards, at(rung), floor, limits).height <= height))
+  if (boards.length === 1) return { lead, card: lead, widths: given }
+  const widest = sideNeed(boards, lead, floor, limits).width
+  const least = finite(first.width)
+  const steps = Math.max(0, Math.floor((widest - least) / WIDTH_STEP_PX))
+  // The narrowest board of the boss that draws its card: the minions take the rest.
+  let low = 0
+  let high = steps
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    if (bossNeed(first, least + middle * WIDTH_STEP_PX, lead, limits) <= height) high = middle
+    else low = middle + 1
+  }
+  const width = least + low * WIDTH_STEP_PX
+  const widths = widthsWith(boards, width)
+  const minions = (rung: number): boolean => minionsNeed(boards, width, at(rung), limits) <= height
+  const card = at(highestRung(rungAtMost(Math.floor(lead * BOSS_SCALE), limits), minions))
+  return { lead, card, widths }
+}
+
 /**
  * Splits `room` between the boss's side, the allies' row and your board so that every board draws as large a card as
- * the room holds: the heroes' cards are the largest rung of the ladder at which the heroes' rows fit with the boss's row
- * at `BOSS_CARD_FLOOR_PX` cards; the boss then takes what is left, up to `BOSS_SCALE` of the heroes' card and
- * `BOSS_SIDE_MOST` of the room. The boss's side without permanents keeps the room of `BOSS_READY_COUNTS`; an ally's
- * board or yours without permanents takes one line (`ALLY_LINE_PX`, `OWN_LINE_PX`), and a hand that will fill an empty
- * board of yours keeps your row. What is
- * left goes to the allies' row and yours in proportion to what they need. Without a fit at the floor the boss takes
- * what it needs there up to its cap, your row what it needs there, and the allies the rest: a strip of tiles where low.
+ * the room holds: your card is the largest rung of the ladder at which the three fit with the boss's board at
+ * `BOSS_SCALE` of it (its minions at `BOSS_FAIR_SHARE` of the boss's, its board widened over theirs as far as that
+ * lowers the side) and the allies at `BOSS_FAIR_SHARE` of yours, the boss's side at most `BOSS_SIDE_MOST` of the room.
+ * The boss's side without permanents keeps the room of `BOSS_READY_COUNTS`; an ally's board or yours without
+ * permanents takes one line (`ALLY_LINE_PX`, `OWN_LINE_PX`), and a hand that will fill an empty board of yours keeps
+ * your row. What is left goes to the allies' row and yours in proportion to what they need. Without a fit at the floor
+ * the boss takes what it needs there up to its cap, your row what it needs there, and the allies the rest: a strip of
+ * tiles where low.
  */
 export function splitBoss(input: BossSplitInput, limits: LaneLimits = LANE_LIMITS): BossSplit {
   const room = finite(input.room)
@@ -130,13 +262,12 @@ export function splitBoss(input: BossSplitInput, limits: LaneLimits = LANE_LIMIT
   const ownKeeps = ownShows || input.ownReady
   const ownBoard: BossBoard = ownShows ? input.own : { ...input.own, counts: OWN_READY_COUNTS }
   const gap = input.allies.length === 0 ? 0 : finite(input.gap)
-  const bossCard = (card: number): number => Math.floor(card * BOSS_SCALE)
-  // The boss's board keeps at least the room of a few permanents, empty too, so its first ones move no row.
-  const first = input.boss[0]
-  const bossBoards =
-    first === undefined ? input.boss : [...input.boss, { ...first, counts: BOSS_READY_COUNTS }]
-  const bossRow = (card: number): number =>
-    Math.min(cap, Math.max(finite(input.bossFloor), finite(input.bossChrome) + need(bossBoards, card)))
+  const lead = (card: number): number => shareOf(card, BOSS_SCALE, limits)
+  // The boss's row with its board's cards `boss` wide and its minions' at their share of them.
+  const bossRow = (boss: number): number => {
+    const side = sideNeed(input.boss, boss, shareOf(boss, BOSS_FAIR_SHARE, limits), limits).height
+    return Math.min(cap, Math.max(finite(input.bossFloor), finite(input.bossChrome) + side))
+  }
   const allyRow = (card: number): number =>
     input.allies.length === 0
       ? 0
@@ -147,46 +278,47 @@ export function splitBoss(input: BossSplitInput, limits: LaneLimits = LANE_LIMIT
     ownKeeps
       ? Math.max(finite(input.ownFloor), finite(input.ownChrome) + need([ownBoard], card))
       : OWN_LINE_PX
-  const heroes = (rung: number): number => allyRow(at(rung)) + gap + ownRow(at(rung))
   const floor = at(0)
-  // The heroes grow first; the boss's row is held meanwhile at the least that draws its fair share of their card, and
-  // never under the ladder's floor, the least the boss is then drawn at.
-  const bossLeast = (card: number): number =>
-    Math.max(
-      floor,
-      Math.min(bossCard(card), Math.max(BOSS_CARD_FLOOR_PX, Math.floor(card * BOSS_FAIR_SHARE))),
-    )
-  const total = (rung: number): number => bossRow(bossLeast(at(rung))) + heroes(rung)
+  // Your card grows first, the boss's held meanwhile at its fair share of it and the allies' at `ALLY_SHARE`.
+  const least = (card: number): number => Math.min(lead(card), shareOf(card, BOSS_FAIR_SHARE, limits))
+  const allyCard = (card: number): number => shareOf(card, ALLY_SHARE, limits)
+  const total = (rung: number): number =>
+    bossRow(least(at(rung))) + allyRow(allyCard(at(rung))) + gap + ownRow(at(rung))
   // Nothing fits at the floor: each row takes its share of what it needs there.
   if (!(total(0) <= room)) {
     return squeezed(room, [bossRow(floor), allyRow(floor), ownRow(floor)], cap, input, allyShows, gap)
   }
-  const rung = highestRung(rungs, (each) => total(each) <= room)
-  const card = at(rung)
-  // What the heroes leave goes to the boss, up to its cap and its share of the heroes' card.
-  const budget = Math.min(cap, room - heroes(rung))
-  const step = Math.max(1, at(1) - at(0))
-  const most = Math.max(0, Math.min(rungs, Math.floor((bossCard(card) - floor) / step)))
-  const bossRung = highestRung(most, (each) => bossRow(at(each)) <= budget)
-  const boss = bossRow(at(bossRung))
-  const allies = allyRow(card)
+  const card = at(highestRung(rungs, (each) => total(each) <= room))
+  const allies = allyRow(allyCard(card))
   const own = ownRow(card)
+  // The boss then grows up to `BOSS_SCALE` of your card, the allies giving way down to the floor, and they take the rest.
+  const budget = room - (allyRow(floor) + gap + own)
+  const top = rungAtMost(lead(card), limits)
+  const boss = bossRow(at(highestRung(top, (rung) => bossRow(at(rung)) <= budget)))
   const spare = room - (boss + allies + gap + own)
   // Only a row that draws permanents grows; a line stays a line and your row takes the rest.
   const wantA = allyShows ? allies : 0
   const wantO = ownKeeps ? own : 0
   const band =
-    input.allies.length === 0 ? 0 : wantA + wantO === 0 ? allies : allies + (spare * wantA) / (wantA + wantO)
+    input.allies.length === 0
+      ? 0
+      : spare < 0
+        ? allies + spare
+        : wantA + wantO === 0
+          ? allies
+          : allies + (spare * wantA) / (wantA + wantO)
+  const side = fitSide(input.boss, boss - finite(input.bossChrome), lead(card), limits)
   return {
     opponents: boss,
     own: room - boss,
     band,
-    bossCard: bossShows ? at(bossRung) : 0,
+    bossCard: bossShows ? side.lead : 0,
     heroCard: anyShown(bossShows, allyShows, ownShows) ? card : 0,
   }
 }
 
 const anyShown = (...shown: boolean[]): boolean => shown.some(Boolean)
+
 
 /** The room split by what each row needs at the floor, the boss's at most `cap`; the allies a strip of tiles where their row is low. */
 function squeezed(
@@ -211,6 +343,7 @@ function squeezed(
   const band = input.allies.length === 0 ? 0 : low ? Math.min(ALLY_STRIP_PX, rest) : scaled
   return { opponents, own: party, band, bossCard: 0, heroCard: 0 }
 }
+
 
 /**
  * `splitBoss`, holding the rows of `held` while the room is the same, every board still fits its row at the held
@@ -238,13 +371,18 @@ export function holdBoss(
   const most = (boards: readonly BossBoard[], card: number): number =>
     Math.max(0, ...boards.map((board) => need(board, card)))
   const gap = input.allies.length === 0 ? 0 : finite(input.gap)
-  // What each row lacks for its boards at a card; the boss's row may be capped and a row squeezed, so a held row serves
-  // at a card while it lacks no more there than the fresh split's row does at the fresh card.
+  // What each row lacks for its boards at a card (the allies at their share of yours); the boss's row may be capped
+  // and a row squeezed, so a held row serves at a card while it lacks no more there than the fresh split's row does at
+  // the fresh card.
   const bossShort = (split: BossSplit, card: number): number =>
-    finite(input.bossChrome) + most(input.boss, card) - split.opponents
+    finite(input.bossChrome) +
+    sideNeed(input.boss, card, shareOf(card, BOSS_FAIR_SHARE, limits), limits).height -
+    split.opponents
   const heroShort = (split: BossSplit, card: number): number =>
     Math.max(
-      input.allies.length === 0 ? 0 : finite(input.allyChrome) + most(input.allies, card) - split.band,
+      input.allies.length === 0
+        ? 0
+        : finite(input.allyChrome) + most(input.allies, shareOf(card, ALLY_SHARE, limits)) - split.band,
       finite(input.ownChrome) + need(input.own, card) - (split.own - split.band - gap),
     )
   const bossSlack = Math.max(0, bossShort(fresh, fresh.bossCard)) + 1
@@ -254,7 +392,7 @@ export function holdBoss(
   const heroFits = (rung: number): boolean => heroShort(held, at(rung)) <= heroSlack
   if (!bossFits(0) || !heroFits(0)) return fresh
   const heroCard = at(highestRung(rungs, heroFits))
-  const bossCard = Math.min(at(highestRung(rungs, bossFits)), Math.floor(heroCard * BOSS_SCALE))
+  const bossCard = Math.min(at(highestRung(rungs, bossFits)), shareOf(heroCard, BOSS_SCALE, limits))
   const more = (board: BossBoard): BossBoard => ({ ...board, counts: padded(board.counts) })
   const roomy = splitBoss(
     { ...input, boss: input.boss.map(more), allies: input.allies.map(more), own: more(input.own) },
@@ -272,16 +410,17 @@ export function holdBoss(
 }
 
 /**
- * The widest card the boss's own board may draw in `split`: its minions narrow the side's card (`bossCard`), but the
- * boss's wide board takes up to `BOSS_SCALE` of the card your board draws in its row, so it fills its row rather than
- * a short band; its own fit in its box keeps it whole. 0 where the side has no card (each board its own fit).
+ * The boss's side as `split` draws it: the boss's board takes up to `BOSS_SCALE` of the card your board draws in its
+ * row (never under `bossCard`), widened over its minions' share as far as that card needs, and the minions draw the
+ * largest card their rest of the row holds. No card (each board its own fit) where the side has none.
  */
-export function leadCard(input: BossSplitInput, split: BossSplit, limits: LaneLimits = LANE_LIMITS): number {
-  if (split.bossCard === 0) return 0
+export function sideFit(input: BossSplitInput, split: BossSplit, limits: LaneLimits = LANE_LIMITS): SideFit {
+  if (split.bossCard === 0) return { lead: 0, card: 0, widths: input.boss.map((board) => finite(board.width)) }
   const { at, rungs } = ladderOf(limits)
   const gap = input.allies.length === 0 ? 0 : finite(input.gap)
   const counts = permanentsIn(input.own.counts) > 0 ? input.own.counts : OWN_READY_COUNTS
   const room = split.own - split.band - gap - finite(input.ownChrome)
   const own = at(highestRung(rungs, (rung) => laneHeight(input.own.width, counts, at(rung), limits) <= room))
-  return Math.max(split.bossCard, Math.floor(Math.max(split.heroCard, own) * BOSS_SCALE))
+  const most = Math.max(split.bossCard, Math.floor(Math.max(split.heroCard, own) * BOSS_SCALE))
+  return fitSide(input.boss, split.opponents - finite(input.bossChrome), most, limits)
 }

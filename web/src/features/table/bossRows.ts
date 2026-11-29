@@ -1,5 +1,5 @@
 /** The boards of boss mode as `splitBoss` reads them: their widths in the table's frames and what each row spends besides lanes. */
-import { allyShares, holdBoss, leadCard, OWN_POD_PX, POD_MIN_PX, sideShares } from './bossSplit'
+import { allyShares, holdBoss, OWN_POD_PX, POD_MIN_PX, sideFit, sideShares } from './bossSplit'
 import type { BossBoard, BossSplit, BossSplitInput } from './bossSplit'
 import type { LaneCounts } from './laneFit'
 import type { PlayerId } from '@/protocol/generated'
@@ -36,7 +36,7 @@ export function bossSplitOf(
   reserve: number,
   overhang: number,
   held: BossSplit | null = null,
-): { split: BossSplit; shares: number[]; columns: number[]; chrome: number; lead: number } {
+): { split: BossSplit; shares: number[]; columns: number[]; chrome: number; lead: number; card: number } {
   const main = regions.main.width
   const inner = main - 2 * ZONE_GAP_PX
   const minions = Math.max(0, seats.boards.length - 1)
@@ -47,14 +47,14 @@ export function bossSplitOf(
   const sideWeights = sideShares(counts.theirs.slice(0, 1 + minions))
   const weight = sideWeights.reduce((a, b) => a + b, 0)
   const lanes = Math.max(0, room - pod - (1 + minions) * frame)
-  const columns =
+  const given =
     minions === 0
       ? [inner]
       : sideWeights.map((each, at) => (lanes * each) / weight + frame + (at === 0 ? pod : 0))
   const boss: BossBoard[] = counts.theirs.map((each, at) =>
     at === 0
-      ? { width: (columns[0] ?? inner) - frame - POD_COLUMN_PX - ZONE_GAP_PX, counts: each }
-      : { width: (columns[at] ?? 0) - frame, counts: each, head: MINION_HEAD_PX },
+      ? { width: (given[0] ?? inner) - frame - POD_COLUMN_PX - ZONE_GAP_PX, counts: each }
+      : { width: (given[at] ?? 0) - frame, counts: each, head: MINION_HEAD_PX },
   )
   const shares = allyShares(counts.allies)
   const allyGaps = Math.max(0, counts.allies.length - 1) * ZONE_GAP_PX
@@ -84,7 +84,12 @@ export function bossSplitOf(
     gap: ZONE_GAP_PX,
   }
   const split = holdBoss(input, held)
-  return { split, shares, columns, chrome: bossChrome, lead: leadCard(input, split) }
+  // The boss's board widens over its share where its card needs it (`sideFit`); the minions take the rest.
+  const side = sideFit(input, split)
+  const columns =
+    minions === 0 ? given : side.widths.map((each, at) => each + frame + (at === 0 ? pod : 0))
+  ;(globalThis as { __boss?: unknown }).__boss = { input, split, side }
+  return { split, shares, columns, chrome: bossChrome, lead: side.lead, card: side.card }
 }
 /**
  * The grid columns of the boss's side: the boss's board and each minion still playing at its width of `widths` (the
