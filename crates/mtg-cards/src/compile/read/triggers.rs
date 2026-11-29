@@ -1156,9 +1156,7 @@ fn damage_dealt(r: &mut Reader<'_>, source: &Selector) -> Option<TriggerPattern>
 /// An intervening "if" of one condition, or of two joined by "and" that both must hold ("if it's on the battlefield and
 /// you control nine or fewer creatures named ~").
 pub fn both_conditions(r: &mut Reader<'_>) -> Option<Condition> {
-    let first = r
-        .attempt(on_the_battlefield)
-        .or_else(|| condition(r))?;
+    let first = r.attempt(on_the_battlefield).or_else(|| condition(r))?;
     let second = r.attempt(|r| {
         r.word("and").then_some(())?;
         condition(r)
@@ -1171,7 +1169,9 @@ pub fn both_conditions(r: &mut Reader<'_>) -> Option<Condition> {
 
 /// "it's on the battlefield": the card the trigger is about is still there (Animate Dead, "Name Sticker" Goblin).
 fn on_the_battlefield(r: &mut Reader<'_>) -> Option<Condition> {
-    r.it.as_ref().is_none_or(|it| *it == Ref::This).then_some(())?;
+    r.it.as_ref()
+        .is_none_or(|it| *it == Ref::This)
+        .then_some(())?;
     (r.words("it's on the battlefield") || (r.source() && r.words("is on the battlefield")))
         .then_some(())?;
     // A lone "it's on the battlefield" stays with the readers that word the whole ability (Animate Dead).
@@ -1211,7 +1211,11 @@ pub(super) fn both_conditions_texts(condition: &Condition) -> Vec<String> {
     }
     firsts
         .iter()
-        .flat_map(|one| seconds.iter().map(move |other| format!("{one} and {other}")))
+        .flat_map(|one| {
+            seconds
+                .iter()
+                .map(move |other| format!("{one} and {other}"))
+        })
         .collect()
 }
 
@@ -1579,7 +1583,8 @@ pub(super) fn happening(pattern: &TriggerPattern) -> Option<(Selector, String)> 
 }
 
 /// The verb of a permanent entering from any zone but a graveyard or exile ("Name Sticker" Goblin).
-const ELSEWHERE_BUT_GRAVEYARD_OR_EXILE: &str = "enters from anywhere other than a graveyard or exile";
+const ELSEWHERE_BUT_GRAVEYARD_OR_EXILE: &str =
+    "enters from anywhere other than a graveyard or exile";
 
 /// The subject and the verb of `happening`.
 fn one_happening(pattern: &TriggerPattern) -> Option<(Selector, String)> {

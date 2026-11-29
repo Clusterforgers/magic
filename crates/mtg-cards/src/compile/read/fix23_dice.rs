@@ -81,14 +81,17 @@ fn numbered_sides(text: &str) -> Option<String> {
         let mut at = 0;
         while let Some(found) = out.get(at..).and_then(|rest| rest.find(roll)) {
             let start = at + found + roll.len();
-            let digits = out
-                .get(start..)
-                .map_or(0, |rest| rest.chars().take_while(char::is_ascii_digit).count());
+            let digits = out.get(start..).map_or(0, |rest| {
+                rest.chars().take_while(char::is_ascii_digit).count()
+            });
             if digits == 0 {
                 at = start;
                 continue;
             }
-            let faces = out.get(start..start + digits).unwrap_or_default().to_owned();
+            let faces = out
+                .get(start..start + digits)
+                .unwrap_or_default()
+                .to_owned();
             let head = &roll[..roll.len() - 1];
             let said = format!("{head}{faces}-sided die");
             out.replace_range(start - roll.len()..start + digits, &said);

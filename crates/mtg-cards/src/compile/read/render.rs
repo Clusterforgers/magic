@@ -966,6 +966,7 @@ fn written_anew(ability: &Ability) -> Vec<String> {
         }
     }
     super::fix23_dice::die_named_by_faces(&mut texts);
+    super::lx1a_exiles::lx1a_same_name_wordings(&mut texts);
     texts
 }
 

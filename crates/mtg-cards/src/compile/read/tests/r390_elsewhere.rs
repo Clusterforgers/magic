@@ -1,4 +1,4 @@
-//! Goal: "enters from anywhere other than a graveyard or exile", a die named by its faces ("roll a 20-sided die"), "creatures named ~" in a count, "9 or fewer" in digits and an intervening "if" of two conditions joined by "and" read into the DSL and write back as the same text, and their near misses stay unread or read as something else.
+//! Goal: "enters from anywhere other than a graveyard or exile", a die named by its faces ("roll a 20-sided die"), "creatures named ~" in a count, "9 or fewer" in digits and an intervening "if" of two conditions joined by "and" read into the DSL and write back as the same text, the card's own name shared is also written "with the same name as it" and "~ and each other creature with the same name as it", and the near misses stay unread or read as something else.
 use super::*;
 
 const WHEN: &str = r#"{"ZoneChangeExcept":{"what":["This"],"except":"Graveyard","nor":"Exile","to":"Battlefield"}}"#;
@@ -66,6 +66,33 @@ fn reads_and_writes_back(#[case] text: &str, #[case] json: String) {
 )]
 fn near_misses_stay_unread(#[case] text: &str) {
     assert_eq!(clause(text, ClauseKind::Triggered, false), None, "{text}");
+}
+
+const PUMP: &str = r#"{"Activated":{"cost":"{1}","effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"SharesName":"This"}]},"mods":[{"ModifyPT":{"power":1,"toughness":1}}],"duration":"UntilEndOfTurn"}}]}}"#;
+
+#[rstest]
+#[case::the_card_and_each_other_one(
+    "{1}: This creature and each other creature with the same name as it get +1/+1 until end of turn.",
+    true
+)]
+#[case::the_same_name_as_this_creature(
+    "{1}: Creatures with the same name as this creature get +1/+1 until end of turn.",
+    true
+)]
+#[case::not_another_name(
+    "{1}: This creature and each other creature with the same name as that creature get +1/+1 until end of turn.",
+    false
+)]
+fn the_cards_own_name_shared_is_written_as_cards_print_it(
+    #[case] text: &str,
+    #[case] expected: bool,
+) {
+    let written = super::super::render::written_variants(&ability(PUMP));
+    assert_eq!(
+        written.iter().any(|said| same_text(said, text)),
+        expected,
+        "{written:?}"
+    );
 }
 
 #[test]

@@ -661,7 +661,7 @@ pub(super) fn suffix(r: &mut Reader<'_>, form: Form) -> Option<Pred> {
     if let Some(pred) = others_control(r, form) {
         return Some(pred);
     }
-    if let Some(pred) = this_turn_suffix(r).or_else(|| super::lx1a_exiles::lx1a_suffix(r)) {
+    if let Some(pred) = this_turn_suffix(r).or_else(|| super::lx1a_exiles::lx1a_suffix(r, form)) {
         return Some(pred);
     }
     if r.words("enchanted player controls") {
@@ -779,7 +779,7 @@ pub(super) fn suffix_text(pred: &Pred, form: Form) -> Option<String> {
         .or_else(|| super::w19d_suffixes::w19d_suffix_text(pred, form))
         .or_else(|| super::vp20_atoms::vp20_suffix_text(pred, form))
         .or_else(|| super::r4707_printed::r4707_suffix_text(pred))
-        .or_else(|| super::lx1a_exiles::lx1a_suffix_text(pred))
+        .or_else(|| super::lx1a_exiles::lx1a_suffix_text(pred, form))
 }
 
 #[allow(clippy::too_many_lines)]
