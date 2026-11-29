@@ -8,7 +8,7 @@ One item is one piece of about 15 minutes and one line: the outcome, the cards i
 
 - The game is live at https://magic.hivemindcloud.dk (k3s; `docs/deploy.md`); `scripts/release.sh` releases a landed batch.
 - Live: foundations, team play (Two-Headed Giant and N v N teams), card data, engine core, protocol and server, game flow, Commander, the web table with prompts for every decision kind, lobby, deck builder and precon browser, manual play, card review, tutorials and the Learn page, Delves (four themes, bosses balanced for one to six heroes), deployment.
-- Cards: 99.95% of the 32,643 Commander cards play automatically (Verified 24,821, Read 4,641, Unverified 3,164); Partial (16, the sticker sheets) and Manual (1) cards play through by-hand clauses. Run `mtg-cli compile` and `coverage` before quoting newer numbers.
+- Cards: 32,642 of the 32,643 Commander cards play automatically (Verified 24,837, Read 4,641, Unverified 3,164); one Manual card plays through by-hand clauses. Run `mtg-cli compile` and `coverage` before quoting newer numbers.
 - In progress: tutorial fixes and card coverage (`docs/cards-backlog.md`).
 - Open: the database commit time (db1).
 
@@ -93,6 +93,7 @@ Items that touch the running game come first; the play-session findings (pf) lea
 
 The table and its prompts are live; the items below polish them.
 
+- [ ] (uw1h) A Delve boss fight with two minions at 1920x1080 (`/dev/table?boss=2`) wraps a minion's name line to four lines in its narrow column, so its lands row is cut
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws each card in its precon art instead of the card's default picture
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step." (Stasis Field and Stasis Cell are Verified)
 - [ ] (dk1b2b) The other Sieges' unread clauses: the enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn (X lands) and Regatha (two targets), and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
