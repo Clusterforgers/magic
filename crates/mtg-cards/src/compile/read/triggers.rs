@@ -1187,7 +1187,7 @@ fn on_the_battlefield_condition() -> Condition {
     }
 }
 
-/// The words of an intervening "if" of two conditions, each in all its wordings.
+/// The words of an intervening "if" of "it's on the battlefield" and another condition, each in all its wordings.
 pub(super) fn both_conditions_texts(condition: &Condition) -> Vec<String> {
     let Condition::All(parts) = condition else {
         return Vec::new();
@@ -1195,11 +1195,11 @@ pub(super) fn both_conditions_texts(condition: &Condition) -> Vec<String> {
     let [first, second] = parts.as_slice() else {
         return Vec::new();
     };
-    let firsts = if *first == on_the_battlefield_condition() {
-        vec!["it's on the battlefield".to_owned(), "~ is on the battlefield".to_owned()]
-    } else {
-        super::conditional::condition_texts(first)
-    };
+    // Other pairs keep the writers that word them ("an Urza's Mine and an Urza's Power-Plant").
+    if *first != on_the_battlefield_condition() {
+        return Vec::new();
+    }
+    let firsts = ["it's on the battlefield", "~ is on the battlefield"];
     let mut seconds: Vec<String> = condition_text(second).into_iter().collect();
     for text in super::conditional::condition_texts(second)
         .into_iter()
