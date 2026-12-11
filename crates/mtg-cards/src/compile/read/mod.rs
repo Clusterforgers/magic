@@ -179,6 +179,7 @@ mod mana_trigger;
 mod manifest;
 mod mass_moves;
 mod modal;
+mod opponent_attacks;
 mod outside;
 mod p158_wholes;
 mod p159_wholes;

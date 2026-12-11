@@ -11,12 +11,15 @@
         {
           "Triggered": {
             "when": {
-              "GroupAttacks": {
-                "what": [
-                  { "ControlledBy": "Opponents" },
-                  { "AttackingPlayerOrPlaneswalker": "You" }
-                ],
-                "at_least": 2
+              "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] }
+            },
+            "if": {
+              "Compare": {
+                "left": {
+                  "Count": [{ "Is": "Triggering" }, { "AttackingPlayerOrPlaneswalker": "You" }]
+                },
+                "op": "Ge",
+                "right": 2
               }
             },
             "effects": [{ "Draw": {} }]

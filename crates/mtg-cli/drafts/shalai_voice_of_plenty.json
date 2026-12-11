@@ -8,7 +8,18 @@
       "oracle_fingerprint": "49da82575504d0f1ba3cfdc8292a041b",
       "abilities": [
         { "Keyword": "Flying" },
-        { "Static": { "affected": "You", "mods": [{ "AddKeyword": "Hexproof" }] } },
+        {
+          "Static": {
+            "affected": {
+              "Union": [
+                "You",
+                { "Each": [{ "Type": "Planeswalker" }, { "ControlledBy": "You" }] },
+                { "Each": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }] }
+              ]
+            },
+            "mods": [{ "AddKeyword": "Hexproof" }]
+          }
+        },
         {
           "Activated": {
             "cost": "{4}{G}{G}",
@@ -20,22 +31,6 @@
                 }
               }
             ]
-          }
-        },
-        {
-          "Static": {
-            "affected": {
-              "Each": [
-                {
-                  "AnyOf": [
-                    { "Type": "Planeswalker" },
-                    { "Not": { "AnyOf": [{ "Not": { "Type": "Creature" } }, { "Not": "Other" }] } }
-                  ]
-                },
-                { "ControlledBy": "You" }
-              ]
-            },
-            "mods": [{ "AddKeyword": "Hexproof" }]
           }
         }
       ]

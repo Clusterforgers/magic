@@ -382,6 +382,7 @@ mod multiply_counters;
 mod mutations;
 mod named_tokens;
 mod number_of;
+mod opponent_attacks;
 mod oracle_only_writers;
 mod paid_reads;
 mod party;
