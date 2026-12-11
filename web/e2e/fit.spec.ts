@@ -1183,7 +1183,7 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
         page.evaluate(() => {
           const column = document.querySelector('[data-slot="pod-column"]:has([data-seat="0"])')
           if (column === null) return -1
-          // The chips' row is apart from the mana's (a snug or roomy pod), which alone may scroll sideways.
+          // The chips' row is apart from the mana's (a roomy pod, or a snug one of `OWN_POD_PX`), which alone may scroll sideways.
           const chips = column.querySelector('[data-slot="pod-counts"]')
           if (chips === null) return -2
           return Math.max(column.scrollHeight - column.clientHeight, chips.scrollWidth - chips.clientWidth)
@@ -1200,8 +1200,10 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
         const found: string[] = []
         for (const row of document.querySelectorAll('[data-slot="pod-name"], [data-slot="tile-name-row"]')) {
           const box = row.getBoundingClientRect()
+          // A pod column of a large screen draws its pod larger (`podScale`): its lines are that many times as high.
+          const zoom = Number(row.closest<HTMLElement>('[data-slot="pod-zoom"]')?.style.zoom ?? 1) || 1
           // One line is 20 px of name or 24 of a chip.
-          if (box.width > 0 && box.height > 26) {
+          if (box.width > 0 && box.height / zoom > 26) {
             found.push(`the name line of ${row.textContent ?? ''} is ${Math.round(box.height)} px high`)
           }
         }

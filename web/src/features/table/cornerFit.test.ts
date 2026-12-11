@@ -119,7 +119,7 @@ describe('the rows of a pod', () => {
     ['a tight column whose three pictures are as wide as the pod allows', 209, 3, false, 'tight', 48],
     ['the last tight column', 209, 2, false, 'tight', 48],
     ['the mana on two lines, the chips after the pool, from 210 px', 210, 3, false, 'snug', 44],
-    ['the 240 px pod of a boss fight: the mana on two lines', 240, 2, false, 'snug', 48],
+    ['the 240 px pod of a boss fight: the mana on two lines', 240, 2, false, 'snug', 44],
     ['the last snug column: two pictures no wider than three would be', 247, 2, false, 'snug', 48],
     ['the mana block from 248 px', 248, 3, false, 'roomy', 44],
     ['three slots as wide as the pod allows', 254, 3, false, 'roomy', 48],
@@ -146,6 +146,23 @@ describe('the rows of a pod', () => {
     expect(cornerRoom(40, 'roomy')).toBe(0)
   })
 
+  it.each<[string, number, boolean, boolean]>([
+    ['a snug pod under 240 px: the chips follow the pool', 239, false, false],
+    ["a snug pod from 240 px, boss mode's floor for yours: a row of their own", 240, false, true],
+    ['the last snug column', 247, false, true],
+    ['a roomy pod', 248, false, true],
+    ['a tight pod', 205, false, false],
+    ['a cramped pod', 150, false, false],
+    ['a snug pod under a finger, whose rows are higher', 247, true, false],
+    ['a snug pod under a finger from 248 px', 248, true, true],
+    ['a roomy pod under a finger', 256, true, true],
+  ])(
+    'give the chips a row of their own where the column holds it: %s (%s px)',
+    (_name, height, coarse, row) => {
+      expect(planPod({ height, slots: 3, coarse }).chipsRow).toBe(row)
+    },
+  )
+
   it('keep the room of a note: the pod plans as in a column 64 px lower', () => {
     for (const height of [150, 200, 260, 300, 340, 420]) {
       expect(planPod({ height, slots: 3, note: true })).toEqual(
@@ -162,14 +179,18 @@ describe('the rows of a pod', () => {
           let last = { tier: 0, width: 0 }
           for (let height = 0; height <= 700; height += 1) {
             const plan = planPod({ height, slots, extra, coarse })
-            const now = { tier: rank.indexOf(plan.tier), width: plan.corner?.width ?? 0 }
+            // The chips' row of a snug pod is a step of its own: it takes the pictures' room as a tier does.
+            const now = {
+              tier: rank.indexOf(plan.tier) * 2 + (plan.chipsRow ? 1 : 0),
+              width: plan.corner?.width ?? 0,
+            }
             expect(now.tier).toBeGreaterThanOrEqual(last.tier)
             expect(now.width).toBeGreaterThanOrEqual(now.tier === last.tier ? last.width : last.width - 4)
             expect(plan.corner === null).toBe(plan.tier === 'cramped')
             if (plan.tier !== 'roomy') expect(now.width).toBeLessThanOrEqual(CORNER_SNUG_PX)
             last = now
           }
-          expect(last).toEqual({ tier: 3, width: slots === 2 ? CORNER_MAX_PX : 48 })
+          expect(last).toEqual({ tier: 7, width: slots === 2 ? CORNER_MAX_PX : 48 })
         }
       }
     }

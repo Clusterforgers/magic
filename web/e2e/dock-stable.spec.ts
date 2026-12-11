@@ -184,7 +184,6 @@ test.describe('the controls dock holds still', () => {
       test(`the ${prompt} sentence reads whole at ${width}x${height}`, async ({ page }) => {
         await page.setViewportSize({ width, height })
         await page.goto(`${DEV_WEB_URL}/dev/table?seats=2&turn=you&prompt=${prompt}`)
-        await page.locator('[data-slot="primary-action"]').waitFor()
         const text = page.locator('[data-region="controls"] [data-slot="prompt-text"]')
         await expect(text).toBeVisible()
         await settled(page, 'the dock')

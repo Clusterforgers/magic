@@ -499,8 +499,9 @@ export const SeatPanel = memo(function SeatPanel({
   // The rows of a panel and its pictures follow from the column's height alone (`planPod`): nothing the pod shows
   // resizes or moves them.
   const commandSlot = commanderGame && (player.commanders?.length ?? 0) > 0
-  const { tier, corner } = planPod({
-    height: room.height,
+  const { tier, corner, chipsRow } = planPod({
+    // A boss's pod has a border all round: 2 px more than a seat's top edge.
+    height: room.height === null || !player.boss ? room.height : room.height - 2,
     coarse,
     note: (player.boss != null && !barred) || player.lost !== null || flags.mulligan,
     ...cornerSlots(commanders.length, flags.you, commandSlot),
@@ -606,9 +607,9 @@ export const SeatPanel = memo(function SeatPanel({
           <div data-slot="mana-sources-row" className={cn(POD_LINE, 'h-5')}>
             {sources}
           </div>
-          <div data-slot="mana-slot" className={cn(POD_LINE, roomy ? 'h-6' : POD_LINE_H)}>
+          <div data-slot="mana-slot" className={cn(POD_LINE, chipsRow ? 'h-6' : POD_LINE_H)}>
             {mana}
-            {roomy ? null : extraChips}
+            {chipsRow ? null : extraChips}
           </div>
         </div>
       ) : (
@@ -631,7 +632,7 @@ export const SeatPanel = memo(function SeatPanel({
         plan={corner}
       />
       {/* The chips under the pictures: the first of them lengthens the pod at its foot and moves nothing above it. */}
-      {roomy ? (
+      {chipsRow ? (
         <div data-slot="pod-counts" className={cn(POD_LINE, POD_LINE_H, 'empty:hidden')}>
           {extraChips}
         </div>

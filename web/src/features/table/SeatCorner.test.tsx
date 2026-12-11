@@ -294,7 +294,7 @@ describe('the size of the pictures', () => {
   it.each<[string, PodRoom, number]>([
     ['the least column with pictures', { height: 196 }, 44],
     ['a tight column of 205 px', { height: 205 }, 48],
-    ['a snug column of 240 px', { height: 240 }, 48],
+    ['a snug column of 235 px', { height: 235 }, 48],
     ['a roomy column of 300 px', { height: 300 }, 48],
     ['a column not measured', { height: null }, 44],
   ])('is %s', (_name, room, picture) => {
@@ -409,7 +409,13 @@ describe('the rows of a pod by its column', () => {
       ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts'],
     ],
     ['roomy', 320, 'roomy', ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts']],
-    ['snug', 240, 'snug', ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner']],
+    ['snug', 230, 'snug', ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner']],
+    [
+      "snug at boss mode's floor",
+      240,
+      'snug',
+      ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts'],
+    ],
     ['tight', 205, 'tight', ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner']],
     [
       "at the split's floor for pictures",
@@ -442,7 +448,7 @@ describe('the rows of a pod by its column', () => {
   })
 
   it('keeps the sources and the pool of a snug pod on a line each, the chips after the pool, so the mana reads without scrolling', () => {
-    show({ room: { height: 240 } })
+    show({ room: { height: 230 } })
     const bo = pod('Bo')
     expect(bo.querySelector('[data-slot="pod-more"]')).toBeNull()
     expect(bo.querySelector('[data-slot="pod-counts"]')).toBeNull()
