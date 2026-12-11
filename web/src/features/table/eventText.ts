@@ -8,6 +8,7 @@ import type {
   Choice,
   ContinuousEffect,
   Chosen,
+  Counted,
   CounterKind,
   DamageTarget,
   DeathCause,
@@ -131,6 +132,8 @@ function abilityOwner(n: EventNames, source: ObjectId, origin: AbilitySource | u
 }
 
 const cards = (count: number): string => `${count} ${count === 1 ? 'card' : 'cards'}`
+/** What a search found: "no cards" for none, so an empty search reads as one. */
+const found = (count: number): string => (count === 0 ? 'no cards' : cards(count))
 
 /** The longest clause the log quotes whole. */
 const QUOTE_CHARS = 160
@@ -1066,7 +1069,7 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
     return line(`${n.seat(player)} looks at ${whose} hand: ${joinWords(looked.map(n.card))}`)
   }
   if ('CardsFound' in event) {
-    return line(`${n.seat(event.CardsFound.player)} finds ${cards(event.CardsFound.cards.length)}`)
+    return line(`${n.seat(event.CardsFound.player)} finds ${found(event.CardsFound.cards.length)}`)
   }
   if ('Scried' in event) {
     const { player, top, bottom } = event.Scried
@@ -1822,7 +1825,7 @@ function describeHidden(event: HiddenEvent, n: EventNames): LogLine {
     return line(`${n.seat(player)} looks at ${cards(count)} of ${whose} hand`)
   }
   if ('CardsFound' in event)
-    return line(`${n.seat(event.CardsFound.player)} finds ${cards(event.CardsFound.count)}`)
+    return line(`${n.seat(event.CardsFound.player)} finds ${found(event.CardsFound.count)}`)
   if ('PickedAtRandom' in event) {
     const { count } = event.PickedAtRandom
     return line(`${cards(count)} from a hidden zone ${count === 1 ? 'is' : 'are'} picked at random`)
@@ -1924,4 +1927,28 @@ export function describeEvent(
   return 'Public' in event
     ? describePublic(event.Public, names, context)
     : describeHidden(event.Hidden, names)
+}
+
+/** One counted amount as words: "the number of creatures you control is 3". */
+export function countedWords(counted: Counted): string {
+  return `${counted.reason} is ${counted.value}`
+}
+
+/**
+ * The line of the variable amounts a step of a resolution worked out, named by what resolves: "An ability of Oreskos
+ * Explorer: the number of players who control more lands than you is 0". Null when the step counted nothing.
+ */
+export function countedLine(
+  amounts: readonly Counted[] | undefined,
+  resolving: ObjectId | undefined,
+  n: EventNames,
+): string | null {
+  if (amounts === undefined || amounts.length === 0) return null
+  const by = resolving === undefined ? 'The resolution' : stackName(n, resolving, true)
+  return `${by}: ${amounts.map(countedWords).join('; ')}`
+}
+
+/** A trigger line for an ability that triggered `count` times in a row: "An ability of Soul Warden triggers 3 times". */
+export function triggeredTimes(text: string, count: number): string {
+  return count < 2 ? text : text.replace(' triggers', ` triggers ${count} times`)
 }

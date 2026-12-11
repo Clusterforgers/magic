@@ -84,6 +84,7 @@ One item is one piece of about 15 minutes and one line: the outcome, the cards i
 - Card packs: p158 (Xu-Ifit, Garth One-Eye, Heirloom Epic, The Unluckiest Planeswalker, Caller of the Untamed, Reprieve, Firkraag, Urza, March of Reckless Joy), p159 (Cryptic Spires, Enduring Angel, Professor Hojo, Yavimaya Bloomsage), p160 (Rod of Absorption, Baron Helmut Zemo, Nicol Bolas), p160w (Master Warcraft, Martyrdom, Close Encounter, Ghostly Flame, Guardian Beast), cx8 (Dack Fayden, Celestial Reunion, Q, Massimo, The Mimeoplasm, Eye of Ojer Taq), p162 (Parallel Thoughts, Piracy, Land Equilibrium, Ertai's Meddling, Grimoire Thief, Vulcan Mind-Meld, Sahir; a spell's X can't be 0), p163 (Tahngarth, Soul Echo, Cyclopean Tomb), p164 (Chorus of the Conclave, Eriette, Equinox, Spy Kit, Panglacial Wurm) and p170a (Space Beleren, its sectors of space sculptor) play automatically and are Verified; their engine pieces are in `docs/engine.md` and `docs/cards-dsl.md`.
 - Game log reasons: a state-based move to the graveyard names its rule (0 loyalty, 0 toughness, lethal damage, deathtouch, the legend rule, an unattached Aura, 0 defense, an extra Role).
 - Bundle size: every chunk within its gzip budget (the table at 250 kB), the rare prompts and the go-back request loaded apart from the table once it is idle (`docs/performance.md`, `docs/web.md`).
+- Counted amounts: a resolution step notes each variable amount it worked out with what it counts (`StepDone.amounts`), the log says it before the step's lines, a stack item previews the value now, and an ability that triggers several times in a row is one "triggers N times" line (`docs/engine.md`, Counted amounts).
 
 ## Live game
 
@@ -92,6 +93,8 @@ Items that touch the running game come first; the play-session findings (pf) lea
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release, so a release needs no dev machine (`docs/deploy.md`)
 - [ ] (db1) Game event commits take milliseconds instead of 1 to 1.8 s on the replicated volume, by an owner-chosen fix: a larger `shared_buffers`, `synchronous_commit` off for event writes, or a local volume (`docs/performance.md`, Deck lists)
 - [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: the trigger scan, the target lists and the state-based actions of each step no longer read every permanent
+- [ ] (ca1a) The log says which optional cost or branch a spell took and its count ("Desolation Giant was kicked: destroys all other creatures (13 destroyed)"): kicker and additional costs on the cast line, the condition a step judged on its `StepDone`
+- [ ] (ca1b) Counted reasons read from the viewer's side ("you" is the controller for other seats), and a modal item previews the amounts of its chosen modes
 
 ## M5 Table and prompts
 

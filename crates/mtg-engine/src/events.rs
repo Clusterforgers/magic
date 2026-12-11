@@ -856,6 +856,10 @@ pub enum Event {
         bound: Vec<(String, Vec<Target>)>,
         /// Objects the step moved away, as they were.
         snapshots: Vec<Snapshot>,
+        /// The variable amounts the step worked out, each with what it counts; left out when it counted none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Counted>>", optional))]
+        amounts: Vec<Counted>,
     },
     /// A replacement effect run in the middle of the resolution reached a spell cast (CR 608.2g): the cast and the steps
     /// after it go on as part of the resolving spell or ability once its step is done, before its next effect.
@@ -1840,6 +1844,16 @@ pub enum Event {
         /// The new value of X.
         x: u32,
     },
+}
+
+/// A variable amount a step of a resolution worked out: its number and what it counts, so the log can say why.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct Counted {
+    /// The number the amount stood for.
+    pub value: i64,
+    /// What it counts, in the card writer's words ("the number of creatures you control"); `~` names the source.
+    pub reason: String,
 }
 
 /// How the resolution of a spell or ability ended.

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::abilities::Cause;
 use mtg_engine::apply_event;
-use mtg_engine::events::{Event, ZoneCause};
+use mtg_engine::events::{Counted, Event, ZoneCause};
 use mtg_engine::manual::{ManualAction, ManualZone};
 use mtg_engine::object::{GameObject, ObjectRef};
 use mtg_engine::resolve::Shown;
@@ -176,6 +176,10 @@ pub enum HiddenEvent {
     StepDone {
         /// Where the next step runs.
         position: Vec<usize>,
+        /// The variable amounts the step worked out, which are public; left out when it counted none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<Vec<Counted>>", optional)]
+        amounts: Vec<Counted>,
     },
     /// A triggered ability triggered on a card the viewer cannot see (a card drawn, say): which ability, never the card.
     AbilityTriggered {
@@ -697,6 +701,7 @@ fn r115_redact_continued(
             .all(|shot| snapshot_known(before, shot, viewer));
     unseen.then(|| HiddenEvent::StepDone {
         position: position.clone(),
+        amounts: Vec::new(),
     })
 }
 
@@ -784,6 +789,7 @@ fn redact_effects(before: &GameState, event: &Event, viewer: PlayerId) -> Option
             position,
             bound,
             snapshots,
+            amounts,
         } if !bound
             .iter()
             .flat_map(|(_, targets)| targets)
@@ -795,6 +801,7 @@ fn redact_effects(before: &GameState, event: &Event, viewer: PlayerId) -> Option
         {
             Some(HiddenEvent::StepDone {
                 position: position.clone(),
+                amounts: amounts.clone(),
             })
         }
         _ => None,
@@ -1504,6 +1511,7 @@ mod tests {
             position: vec![2],
             bound,
             snapshots,
+            amounts: Vec::new(),
         };
         let named = |object: ObjectId| {
             vec![(
@@ -1520,7 +1528,10 @@ mod tests {
         assert_eq!(told(&t.state, &hidden, OWNER), Ok(()));
         assert_eq!(
             told(&t.state, &hidden, OTHER),
-            Err(HiddenEvent::StepDone { position: vec![2] })
+            Err(HiddenEvent::StepDone {
+                position: vec![2],
+                amounts: Vec::new()
+            })
         );
         // A player named in a binding is always known.
         let player = vec![("p".to_owned(), vec![Target::Player(OWNER)])];

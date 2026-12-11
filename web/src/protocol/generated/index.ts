@@ -101,6 +101,7 @@ export type { CopyView } from "./CopyView";
 export type { CostTaken } from "./CostTaken";
 export type { CostsChoice } from "./CostsChoice";
 export type { CostsOptions } from "./CostsOptions";
+export type { Counted } from "./Counted";
 export type { CounterKind } from "./CounterKind";
 export type { CountersChanged } from "./CountersChanged";
 export type { Counts } from "./Counts";

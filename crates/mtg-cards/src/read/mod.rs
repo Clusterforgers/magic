@@ -40,6 +40,12 @@ impl Step {
     }
 }
 
+/// What an amount counts, in words: the card writer's ("the number of creatures you control"), else the review sheet's.
+pub fn amount_words(amount: &crate::value::Amount) -> String {
+    crate::compile::counting_text(amount)
+        .unwrap_or_else(|| phrase::amount(&phrase::Ctx::none(), amount))
+}
+
 /// How the rules stand against one clause of the printed text.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
