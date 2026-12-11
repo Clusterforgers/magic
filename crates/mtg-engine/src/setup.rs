@@ -116,9 +116,8 @@ pub struct PlayerSetup {
     pub boss_sheet: Option<Arc<crate::boss_sheet::BossSheet>>,
     /// How a Delves boss weighs the heroes' threat when it eyes one ([`crate::spotlight::threat`]).
     pub personality: mtg_core::personality::Personality,
-    /// The share of the window's pressure, in percent, one of two standing heroes may take before a Delves boss leaves
-    /// them alone, when not the default ([`crate::spotlight::cap_percent`]).
-    pub duo_cap: Option<u32>,
+    /// How a Delves boss spreads its pressure over two standing heroes, when not the default ([`crate::spotlight::Duo`]).
+    pub duo: Option<crate::spotlight::Duo>,
     /// Cards the seat starts with in its command zone that nothing lets it cast from there; only an effect casts them (a
     /// Delves boss's commander card, cast by its last phase).
     pub held: Vec<Arc<CardDefinition>>,
@@ -528,7 +527,7 @@ fn starting_player(
     player.held = setup.held.iter().map(|card| card.name.clone()).collect();
     player.sheet = crate::boss_sheet::SheetSlot(setup.boss_sheet.clone());
     player.personality = crate::spotlight::PersonalitySlot(setup.personality);
-    player.duo_cap = crate::spotlight::DuoCapSlot(setup.duo_cap);
+    player.duo = crate::spotlight::DuoSlot(setup.duo);
     for (kind, count) in &setup.counters {
         if *count > 0 {
             *player.counters.entry(kind.clone()).or_default() += count;

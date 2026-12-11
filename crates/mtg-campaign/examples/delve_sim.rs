@@ -5,7 +5,7 @@
 //! every game is seeded and paced as at a live table, so a result replays with its seed.
 //! The depth is the bosses defeated before the fight; the modifier is `rolled`, `none` or a modifier's id. Each boss
 //! gets one `key=value` line: wins, the round each fight ended in, the share that reached each phase, turns, minutes.
-//! A run plays the newest content generation (`DELVE_SIM_CONTENT` sets another); `DELVE_SIM_THEME` picks the theme
+//! A run plays the newest content generation (`DELVE_SIM_CONTENT` sets another, `DELVE_SIM_DUO` the spread over two heroes); `DELVE_SIM_THEME` picks the theme
 //! (`warrens` by default), `DELVE_SIM_BOSSES` the bosses and `DELVE_SIM_NO_UPGRADES` leaves the heroes without upgrades.
 #![allow(
     clippy::unwrap_used,
@@ -707,9 +707,16 @@ fn main() {
                         if let Some(modifier) = &modifier {
                             plan.boss.modifier.clone_from(modifier);
                         }
-                        // `DELVE_SIM_DUO_CAP` sets the boss's share cap for two standing heroes (percent).
-                        if let Ok(cap) = std::env::var("DELVE_SIM_DUO_CAP") {
-                            plan.boss.duo_cap = Some(cap.parse().unwrap());
+                        // `DELVE_SIM_DUO` sets the boss's spread over two heroes: `cap` or `cap,life gap` (`none`
+                        // for the engine's default).
+                        if let Ok(duo) = std::env::var("DELVE_SIM_DUO") {
+                            let mut parts = duo.split(',');
+                            plan.boss.duo = parts.next().filter(|c| *c != "none").map(|cap| {
+                                mtg_engine::spotlight::Duo {
+                                    cap: cap.parse().unwrap(),
+                                    life_gap: parts.next().map(|g| g.parse().unwrap()),
+                                }
+                            });
                         }
                         // `DELVE_SIM_LEVEL` plays the innate and leveled phases at that level, the relics kept.
                         if let Ok(level) = std::env::var("DELVE_SIM_LEVEL") {

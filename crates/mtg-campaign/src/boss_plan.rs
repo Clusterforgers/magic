@@ -69,7 +69,7 @@ impl Run {
             } else {
                 mtg_core::personality::Personality::Watchful
             },
-            duo_cap: Scale::duo_cap(heroes, self.content),
+            duo: Scale::duo(heroes, self.content),
         })
     }
 }

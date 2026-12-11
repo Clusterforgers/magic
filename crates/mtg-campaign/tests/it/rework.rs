@@ -304,7 +304,7 @@ fn seat(innate: &str, relics: Vec<String>) -> mtg_campaign::BossSeat {
         round_phases: Vec::new(),
         satchel: Vec::new(),
         personality: mtg_core::personality::Personality::Watchful,
-        duo_cap: None,
+        duo: None,
     }
 }
 

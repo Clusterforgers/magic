@@ -5,6 +5,7 @@ use crate::run::{
     BOSS_SCALE_FROM, DUO_SPREAD_FROM, PARTY_SCALE_FROM, REINFORCEMENTS_FADE_FROM,
     THEME_REINFORCEMENTS_FROM, THEME_SUPPLIES_FROM, WARBANDS_GROWN_FROM,
 };
+use mtg_engine::spotlight::Duo;
 
 /// The most heroes in a party.
 pub const MOST: usize = 6;
@@ -36,6 +37,8 @@ pub const FADE_RELICS: usize = 6;
 /// The share of the window's pressure, in percent, either of two heroes may take from [`DUO_SPREAD_FROM`] before the
 /// boss leaves them alone (the engine's default is 60).
 pub const DUO_CAP: u32 = 50;
+/// The life either of two heroes may trail the other by from [`DUO_SPREAD_FROM`] before the boss leaves them alone.
+pub const DUO_LIFE_GAP: u32 = 10;
 /// The bosses of a run whose depth counts one point each; beyond them every second boss adds a point.
 pub const FULL_DEPTH: u32 = 4;
 
@@ -71,10 +74,13 @@ impl Scale {
         }
     }
 
-    /// The share cap a boss sets against `heroes` heroes in a run of content `generation`: [`DUO_CAP`] against two
-    /// heroes from [`DUO_SPREAD_FROM`], else none (the engine's default).
-    pub fn duo_cap(heroes: usize, generation: u32) -> Option<u32> {
-        (heroes == 2 && generation >= DUO_SPREAD_FROM).then_some(DUO_CAP)
+    /// How a boss spreads its pressure against `heroes` heroes in a run of content `generation`: [`DUO_CAP`] and
+    /// [`DUO_LIFE_GAP`] against two heroes from [`DUO_SPREAD_FROM`], else none (the engine's default).
+    pub fn duo(heroes: usize, generation: u32) -> Option<Duo> {
+        (heroes == 2 && generation >= DUO_SPREAD_FROM).then_some(Duo {
+            cap: DUO_CAP,
+            life_gap: Some(DUO_LIFE_GAP),
+        })
     }
 
     /// The [`WARBAND`]s a boss brings against `heroes` heroes in a run of content `generation`: [`WARBANDS`] from
