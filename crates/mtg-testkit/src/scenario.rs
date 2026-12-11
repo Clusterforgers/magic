@@ -432,11 +432,11 @@ impl Scenario {
         self
     }
 
-    /// Gives a boss seat its spread over two standing heroes (`mtg_engine::spotlight::Duo`).
+    /// Gives a boss seat a share cap for two standing heroes, in percent (`mtg_engine::spotlight::cap_percent`).
     #[must_use]
-    pub fn duo(mut self, player: usize, duo: mtg_engine::spotlight::Duo) -> Self {
+    pub fn duo_cap(mut self, player: usize, cap: u32) -> Self {
         if let Some(seat) = self.seat(player) {
-            seat.duo = Some(duo);
+            seat.duo_cap = Some(cap);
         }
         self
     }

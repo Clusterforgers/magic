@@ -68,9 +68,10 @@ pub struct BossSeat {
     /// How it weighs the heroes' threat; a plan stored before personalities carries the default.
     #[serde(default, skip_serializing_if = "Personality::is_watchful")]
     pub personality: Personality,
-    /// How it spreads its pressure over two standing heroes; none keeps the engine's default.
+    /// The share of the window's pressure, in percent, either of two standing heroes may take before it leaves them alone;
+    /// none keeps the engine's default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub duo: Option<mtg_engine::spotlight::Duo>,
+    pub duo_cap: Option<u32>,
 }
 
 impl BossSeat {
@@ -205,7 +206,7 @@ impl FightPlan {
         take_satchel(boss, &self.boss.satchel);
         boss.boss_sheet = Some(std::sync::Arc::new(self.boss.sheet(content)?));
         boss.personality = self.boss.personality;
-        boss.duo = self.boss.duo;
+        boss.duo_cap = self.boss.duo_cap;
         setup.validate_decks = false;
         Ok(setup)
     }

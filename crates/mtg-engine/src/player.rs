@@ -98,8 +98,8 @@ pub struct Player {
     pub(crate) sheet: crate::boss_sheet::SheetSlot,
     /// How a Delves boss seat weighs the heroes' threat ([`crate::spotlight`]).
     pub(crate) personality: crate::spotlight::PersonalitySlot,
-    /// How a Delves boss seat spreads its pressure over two standing heroes, when not the default ([`crate::spotlight`]).
-    pub(crate) duo: crate::spotlight::DuoSlot,
+    /// A Delves boss seat's share cap for two standing heroes, when not the default ([`crate::spotlight`]).
+    pub(crate) duo_cap: crate::spotlight::DuoCapSlot,
 }
 
 impl Player {
@@ -132,7 +132,7 @@ impl Player {
             held: Vec::new(),
             sheet: crate::boss_sheet::SheetSlot::default(),
             personality: crate::spotlight::PersonalitySlot::default(),
-            duo: crate::spotlight::DuoSlot::default(),
+            duo_cap: crate::spotlight::DuoCapSlot::default(),
         }
     }
 
@@ -171,9 +171,9 @@ impl Player {
         self.personality.0
     }
 
-    /// How the seat spreads its pressure over two standing heroes as a Delves boss, when not the default.
-    pub fn duo(&self) -> Option<crate::spotlight::Duo> {
-        self.duo.0
+    /// The share cap for two standing heroes the seat sets as a Delves boss, when not the default.
+    pub fn duo_cap(&self) -> Option<u32> {
+        self.duo_cap.0
     }
 
     /// The player's boss phases, in the order they begin.

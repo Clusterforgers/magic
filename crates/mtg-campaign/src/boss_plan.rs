@@ -43,7 +43,7 @@ impl Run {
         Ok(BossSeat {
             boss: boss.id.clone(),
             name: boss.name.clone(),
-            life: Scale::boss_life(heroes),
+            life: Scale::boss_life_in(heroes, self.content),
             hand: HAND,
             brain: Brain::Hard,
             deck: deck.cards.clone(),
@@ -69,7 +69,7 @@ impl Run {
             } else {
                 mtg_core::personality::Personality::Watchful
             },
-            duo: Scale::duo(heroes, self.content),
+            duo_cap: Scale::duo_cap(heroes, self.content),
         })
     }
 }

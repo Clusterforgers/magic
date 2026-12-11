@@ -337,15 +337,15 @@ fn a_deep_warrens_boss_brings_at_most_three_relics_from_the_cap(
         most
     );
     let old = deep_boss(theme, REINFORCEMENTS_FADE_FROM, depth);
-    let mut now = deep_boss(theme, CONTENT, depth);
+    let mut now = deep_boss(theme, WARBANDS_GROWN_FROM, depth);
     let all = boss_relics::count(depth, 3, CONTENT);
     assert_eq!(old.relics.len(), all);
     assert_eq!(now.relics.len(), most.map_or(all, |most| all.min(most)));
     if now.relics.len() == all {
         assert_eq!(now.relics, old.relics);
     }
-    // Apart from the relics and the personality, the boss is the one of generation 14, its reinforcements faded by the
-    // depth's count.
+    // Apart from the relics and the personality, the two heroes of generation 22 (the last before the two-hero boss of
+    // `DUO_SPREAD_FROM`) meet the boss of generation 14, its reinforcements faded by the depth's count.
     now.relics.clone_from(&old.relics);
     now.personality = old.personality;
     assert_eq!(now, old);
@@ -446,8 +446,8 @@ fn a_party_of_four_to_six_meets_warbands_in_place_of_reinforcements(
     let content = content().unwrap();
     assert_eq!(content.card(WARBAND).unwrap().kind, CardKind::Reinforcement);
     let old = first_boss(theme, heroes, heat, PARTY_SCALE_FROM - 1);
-    let mut now = first_boss(theme, heroes, heat, CONTENT);
-    let three = first_boss(theme, heroes.min(3), heat, CONTENT);
+    let mut now = first_boss(theme, heroes, heat, WARBANDS_GROWN_FROM);
+    let three = first_boss(theme, heroes.min(3), heat, WARBANDS_GROWN_FROM);
     let beyond = usize::from(heroes).saturating_sub(PARTY_BASE);
     let count = |seat: &mtg_campaign::BossSeat, id: &str| {
         seat.reinforcements

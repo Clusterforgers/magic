@@ -64,30 +64,14 @@ impl std::hash::Hash for PersonalitySlot {
     }
 }
 
-/// How a boss spreads its pressure over exactly two standing heroes, in place of the default [`DUO_CAP`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub struct Duo {
-    /// The share of the window's pressure, in percent, either hero may take before the boss leaves them alone.
-    pub cap: u32,
-    /// The life a hero may trail the other by before the boss leaves them alone; none keeps life out of it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub life_gap: Option<u32>,
-    /// The boss's turn from which its side attacks, in place of [`LULL_TURNS`]; none keeps the default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub lull: Option<u32>,
-    /// Whether the cap reads the whole fight's pressure (`received`) in place of the window's.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub whole_fight: bool,
-}
-
-/// A boss seat's [`Duo`]; none leaves the game's hash as it was.
+/// A boss seat's share cap for two standing heroes; none leaves the game's hash as it was.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub(crate) struct DuoSlot(pub(crate) Option<Duo>);
+pub(crate) struct DuoCapSlot(pub(crate) Option<u32>);
 
-impl std::hash::Hash for DuoSlot {
+impl std::hash::Hash for DuoCapSlot {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        if let Some(duo) = self.0 {
-            duo.hash(state);
+        if let Some(cap) = self.0 {
+            cap.hash(state);
         }
     }
 }
@@ -180,53 +164,27 @@ pub fn received(state: &GameState, hero: PlayerId) -> u32 {
     state.spotlight.total.get(&hero).copied().unwrap_or(0)
 }
 
-/// The share of the window's pressure one hero may take: 60 % with two heroes standing (or the boss's [`duo`] cap),
+/// The share of the window's pressure one hero may take: 60 % with two heroes standing (or the boss's [`duo_cap`]),
 /// 40 % with more.
 pub fn cap_percent(state: &GameState, standing: usize) -> u32 {
     if standing <= 2 {
-        duo(state).map_or(DUO_CAP, |d| d.cap)
+        duo_cap(state).unwrap_or(DUO_CAP)
     } else {
         40
     }
 }
 
-/// How a boss-side seat spreads its pressure over two standing heroes (a Delves boss from content generation 23), if
-/// it sets it.
-pub fn duo(state: &GameState) -> Option<Duo> {
+/// The share cap for two standing heroes a boss-side seat sets (a Delves boss from content generation 23), if any.
+pub fn duo_cap(state: &GameState) -> Option<u32> {
     state
         .players()
         .iter()
         .filter(|p| is_boss_side(state, p.id()))
-        .find_map(crate::player::Player::duo)
-}
-
-/// Whether `hero`, one of exactly two standing `heroes`, trails the other's life by more than the boss's [`Duo`] life
-/// gap.
-fn trails(state: &GameState, hero: PlayerId, heroes: &[PlayerId]) -> bool {
-    let Some(gap) = duo(state).and_then(|d| d.life_gap) else {
-        return false;
-    };
-    let gap = i32::try_from(gap).unwrap_or(i32::MAX);
-    let life = |p: PlayerId| state.player(p).map_or(0, crate::player::Player::life);
-    heroes.len() == 2
-        && heroes
-            .iter()
-            .any(|other| *other != hero && life(*other).saturating_sub(life(hero)) > gap)
-}
-
-/// The pressure on `hero` the cap reads among `standing` heroes: the window's, or the whole fight's with two standing
-/// under a boss's [`Duo`] that reads the whole fight.
-fn measured(state: &GameState, hero: PlayerId, standing: usize) -> u32 {
-    if standing == 2 && duo(state).is_some_and(|d| d.whole_fight) {
-        received(state, hero)
-    } else {
-        attention(state, hero)
-    }
+        .find_map(crate::player::Player::duo_cap)
 }
 
 /// Whether `hero` took more than their share of the window's pressure while another hero stands: the boss's side
-/// leaves them alone unless they are an overwhelming threat. Against two heroes a boss with a [`Duo`] life gap also
-/// leaves alone the hero who trails the other's life by more than it.
+/// leaves them alone unless they are an overwhelming threat.
 pub fn capped(state: &GameState, hero: PlayerId) -> bool {
     let heroes = standing(state);
     if heroes.len() < 2 || !heroes.contains(&hero) {
@@ -234,12 +192,11 @@ pub fn capped(state: &GameState, hero: PlayerId) -> bool {
     }
     let total: u32 = heroes
         .iter()
-        .map(|h| measured(state, *h, heroes.len()))
+        .map(|h| attention(state, *h))
         .fold(0, u32::saturating_add);
-    (total >= LEAST_PRESSURE
-        && measured(state, hero, heroes.len()).saturating_mul(100)
-            > total.saturating_mul(cap_percent(state, heroes.len())))
-        || trails(state, hero, &heroes)
+    total >= LEAST_PRESSURE
+        && attention(state, hero).saturating_mul(100)
+            > total.saturating_mul(cap_percent(state, heroes.len()))
 }
 
 /// A hero's presence on the table as the boss reads it: their creatures' power, 2 for each other nonland permanent
@@ -323,20 +280,15 @@ pub fn ranking(state: &GameState) -> Vec<PlayerId> {
         other => weighed(state, &heroes, other.weights()),
     };
     let attentions: Vec<u32> = heroes.iter().map(|h| attention(state, *h)).collect();
-    let measures: Vec<u32> = heroes
-        .iter()
-        .map(|h| measured(state, *h, heroes.len()))
-        .collect();
-    let total = measures.iter().copied().fold(0, u32::saturating_add);
+    let total = attentions.iter().copied().fold(0, u32::saturating_add);
     let cap = cap_percent(state, heroes.len());
     let mut keyed: Vec<(bool, i64, usize, PlayerId)> = heroes
         .iter()
         .enumerate()
         .map(|(at, hero)| {
-            let capped = (heroes.len() >= 2
+            let capped = heroes.len() >= 2
                 && total >= LEAST_PRESSURE
-                && measures[at].saturating_mul(100) > total.saturating_mul(cap))
-                || trails(state, *hero, &heroes);
+                && attentions[at].saturating_mul(100) > total.saturating_mul(cap);
             let held = capped && !towers(&presences, at);
             let score = threats[at] - i64::from(attentions[at]);
             (held, -score, (at + count - rotation) % count, *hero)
@@ -376,22 +328,15 @@ pub fn boss_turns(state: &GameState) -> u32 {
         .unwrap_or(0)
 }
 
-/// The boss's turn from which its side attacks and sets schemes in motion: [`LULL_TURNS`], or the boss's [`Duo`] lull.
-pub fn lull_turns(state: &GameState) -> u32 {
-    duo(state).and_then(|d| d.lull).unwrap_or(LULL_TURNS)
-}
-
-/// Whether the lull holds for `player`: a seat of a boss's side before the boss's [`lull_turns`]th turn, whose
+/// Whether the lull holds for `player`: a seat of a boss's side before the boss's [`LULL_TURNS`]th turn, whose
 /// creatures can't attack and whose schemes wait.
 pub fn lull(state: &GameState, player: PlayerId) -> bool {
-    is_boss_side(state, player) && active(state) && boss_turns(state) < lull_turns(state)
+    is_boss_side(state, player) && active(state) && boss_turns(state) < LULL_TURNS
 }
 
 /// Whether the lull still holds for the turn `player` is about to begin, read before it begins (schemes).
 pub fn lull_ahead(state: &GameState, player: PlayerId) -> bool {
-    is_boss_side(state, player)
-        && active(state)
-        && boss_turns(state).saturating_add(1) < lull_turns(state)
+    is_boss_side(state, player) && active(state) && boss_turns(state).saturating_add(1) < LULL_TURNS
 }
 
 /// Whether the boss's side can't yet make a hero fall: some hero still standing has finished fewer than

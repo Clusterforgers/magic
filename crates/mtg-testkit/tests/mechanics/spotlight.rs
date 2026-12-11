@@ -2,7 +2,7 @@
 //! attention on the hero hit, a hero past their share of the window is capped, the boss eyes the standing hero with the
 //! most presence less attention (minions the next ones), so a "hero in the spotlight" effect goes round the party;
 //! the grace keeps every hero above 0 against the boss's side until each had three turns, but not against their own
-//! cards; a boss's spread over two heroes (a tighter cap, a hero trailing the other's life left alone) holds only while two stand; the lull keeps the boss's side from attacking and its schemes waiting until the boss's third turn; a boss
+//! cards; a boss's share cap for two heroes replaces the default 60 % only while two stand; the lull keeps the boss's side from attacking and its schemes waiting until the boss's third turn; a boss
 //! takes commander damage as damage and never loses to 21 of it; the bots of the boss's side spare a capped hero.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -318,28 +318,20 @@ fn a_boss_takes_commander_damage_but_never_loses_to_it(
 
 #[rstest]
 #[case::two_heroes_default(2, None, 6, false)]
-#[case::two_heroes_tighter_cap(2, Some((50, None)), 6, true)]
-#[case::two_heroes_even(2, Some((50, None)), 5, false)]
-#[case::two_heroes_trailing_life(2, Some((90, Some(10))), 16, true)]
-#[case::two_heroes_within_the_gap(2, Some((90, Some(10))), 15, false)]
-#[case::three_heroes_keep_forty_over_a_loose_cap(3, Some((90, Some(1))), 8, true)]
-#[case::three_heroes_keep_forty_over_a_tight_cap(3, Some((30, Some(1))), 6, false)]
-fn a_boss_spread_over_two_heroes_holds_only_with_two(
+#[case::two_heroes_duo_cap(2, Some(50), 6, true)]
+#[case::two_heroes_duo_cap_even(2, Some(50), 5, false)]
+#[case::three_heroes_keep_forty_over_a_loose_duo_cap(3, Some(90), 8, true)]
+#[case::three_heroes_keep_forty_over_a_tight_duo_cap(3, Some(30), 6, false)]
+fn a_boss_duo_cap_holds_only_with_two_heroes(
     #[case] heroes: usize,
-    #[case] duo: Option<(u32, Option<u32>)>,
+    #[case] duo_cap: Option<u32>,
     #[case] first: u32,
     #[case] capped: bool,
 ) -> Result<(), ScriptError> {
     let boss = heroes;
-    let duo = duo.map(|(cap, life_gap)| spotlight::Duo {
-        cap,
-        life_gap,
-        lull: None,
-        whole_fight: false,
-    });
     let mut scenario = fight(&vec![30; heroes], 0, r#"{"GainLife":{"amount":1}}"#);
-    if let Some(duo) = duo {
-        scenario = scenario.duo(boss, duo);
+    if let Some(cap) = duo_cap {
+        scenario = scenario.duo_cap(boss, cap);
     }
     let driver = Driver::from_scenario(scenario)?;
     let source = driver.id_of(&format!("Bear {boss}"))?;
@@ -360,7 +352,7 @@ fn a_boss_spread_over_two_heroes_holds_only_with_two(
         )
         .unwrap();
     }
-    assert_eq!(spotlight::duo(&state), duo);
+    assert_eq!(spotlight::duo_cap(&state), duo_cap);
     assert_eq!(spotlight::capped(&state, pid(0)), capped);
     if capped {
         assert_ne!(spotlight::focus(&state, pid(boss)), Some(pid(0)));

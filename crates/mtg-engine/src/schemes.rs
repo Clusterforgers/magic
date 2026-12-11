@@ -21,7 +21,7 @@ use crate::zones::{Placement, Zone};
 /// first.
 fn first_scheme_turn(state: &GameState, player: PlayerId) -> u32 {
     if crate::spotlight::active(state) && crate::spotlight::is_boss_side(state, player) {
-        crate::spotlight::lull_turns(state)
+        crate::spotlight::LULL_TURNS
     } else {
         1
     }
@@ -44,7 +44,7 @@ pub fn omen_in(state: &GameState, player: PlayerId) -> Option<u32> {
     // A turn that has begun has set its scheme already.
     let taken = state.rmt8_turns_taken(player);
     let next = taken.saturating_add(1);
-    (next..next.saturating_add(seat.scheme_every.max(1) + crate::spotlight::lull_turns(state)))
+    (next..next.saturating_add(seat.scheme_every.max(1) + crate::spotlight::LULL_TURNS))
         .find(|turn| is_scheme_turn(state, player, *turn))
         .map(|turn| turn - taken)
 }

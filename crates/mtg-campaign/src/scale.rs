@@ -5,7 +5,6 @@ use crate::run::{
     BOSS_SCALE_FROM, DUO_SPREAD_FROM, PARTY_SCALE_FROM, REINFORCEMENTS_FADE_FROM,
     THEME_REINFORCEMENTS_FROM, THEME_SUPPLIES_FROM, WARBANDS_GROWN_FROM,
 };
-use mtg_engine::spotlight::Duo;
 
 /// The most heroes in a party.
 pub const MOST: usize = 6;
@@ -37,8 +36,8 @@ pub const FADE_RELICS: usize = 6;
 /// The share of the window's pressure, in percent, either of two heroes may take from [`DUO_SPREAD_FROM`] before the
 /// boss leaves them alone (the engine's default is 60).
 pub const DUO_CAP: u32 = 50;
-/// The life either of two heroes may trail the other by from [`DUO_SPREAD_FROM`] before the boss leaves them alone.
-pub const DUO_LIFE_GAP: u32 = 10;
+/// A boss's starting life against two heroes from [`DUO_SPREAD_FROM`], in place of [`Scale::boss_life`]'s 55.
+pub const DUO_BOSS_LIFE: i32 = 75;
 /// The bosses of a run whose depth counts one point each; beyond them every second boss adds a point.
 pub const FULL_DEPTH: u32 = 4;
 
@@ -65,6 +64,16 @@ impl Scale {
         BOSS_LIFE + BOSS_LIFE_PER_HERO * extra
     }
 
+    /// A boss's starting life against `heroes` heroes in a run of content `generation`: [`DUO_BOSS_LIFE`] against two
+    /// heroes from [`DUO_SPREAD_FROM`], else [`Scale::boss_life`].
+    pub fn boss_life_in(heroes: usize, generation: u32) -> i32 {
+        if heroes == 2 && generation >= DUO_SPREAD_FROM {
+            DUO_BOSS_LIFE
+        } else {
+            Self::boss_life(heroes)
+        }
+    }
+
     /// The heroes after [`PARTY_BASE`] in a party of `heroes` from [`PARTY_SCALE_FROM`]; none before.
     fn beyond(heroes: usize, generation: u32) -> usize {
         if generation >= PARTY_SCALE_FROM {
@@ -74,15 +83,10 @@ impl Scale {
         }
     }
 
-    /// How a boss spreads its pressure against `heroes` heroes in a run of content `generation`: [`DUO_CAP`] and
-    /// [`DUO_LIFE_GAP`] against two heroes from [`DUO_SPREAD_FROM`], else none (the engine's default).
-    pub fn duo(heroes: usize, generation: u32) -> Option<Duo> {
-        (heroes == 2 && generation >= DUO_SPREAD_FROM).then_some(Duo {
-            cap: DUO_CAP,
-            life_gap: Some(DUO_LIFE_GAP),
-            lull: None,
-            whole_fight: false,
-        })
+    /// The share cap a boss sets against `heroes` heroes in a run of content `generation`: [`DUO_CAP`] against two
+    /// heroes from [`DUO_SPREAD_FROM`], else none (the engine's default).
+    pub fn duo_cap(heroes: usize, generation: u32) -> Option<u32> {
+        (heroes == 2 && generation >= DUO_SPREAD_FROM).then_some(DUO_CAP)
     }
 
     /// The [`WARBAND`]s a boss brings against `heroes` heroes in a run of content `generation`: [`WARBANDS`] from
@@ -114,7 +118,8 @@ impl Scale {
     /// [`THEME_SUPPLIES_FROM`] the theme's [`SUPPLIES`] against two or more heroes; from
     /// [`THEME_REINFORCEMENTS_FROM`] at most `most` (`Theme::boss_reinforcements_most`) reinforcements, each further one
     /// coming as [`SUPPLIES`]; from [`PARTY_SCALE_FROM`] the [`Scale::warbands`] of the heroes after [`PARTY_BASE`] in
-    /// place of their reinforcements, faded or not.
+    /// place of their reinforcements, faded or not; from [`DUO_SPREAD_FROM`] [`SUPPLIES`] in place of each
+    /// [`REINFORCEMENT`] against two heroes.
     pub fn theme_reinforcements(
         heroes: usize,
         generation: u32,
@@ -128,6 +133,11 @@ impl Scale {
         if let Some(most) = most.filter(|_| generation >= THEME_REINFORCEMENTS_FROM) {
             for beyond in all.iter_mut().skip(most) {
                 SUPPLIES.clone_into(beyond);
+            }
+        }
+        if generation >= DUO_SPREAD_FROM && heroes == 2 {
+            for card in all.iter_mut().filter(|card| *card == REINFORCEMENT) {
+                SUPPLIES.clone_into(card);
             }
         }
         if generation >= THEME_SUPPLIES_FROM && heroes >= 2 {
