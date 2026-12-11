@@ -7,6 +7,7 @@ import {
   boardFrames,
   MIN_ROW_SHARE,
   FLOOR_OWN_CARD_PX,
+  ownPodFloor,
   podColumnFloor,
   shareSplit,
   splitBoards,
@@ -428,6 +429,42 @@ describe('rows split before the pods were measured', () => {
   })
 })
 
+describe('the floor of your pod', () => {
+  const base = { room: 700, ownChrome: 24, theirChrome: 80, ownWidth: 1200, theirWidth: 500 }
+  const light = counts(3, 2, 1)
+
+  it.each([
+    ['a duel', 2, 1920, 1080, 210 + 16],
+    ['four seats', 4, 1400, 900, 210 + 16],
+    ['a large screen: the pod at its scale', 4, 2560, 1440, 280 + 16],
+    ['a phone, whose pod is a line', 2, 390, 844, 0],
+  ])('is the height of a snug pod in %s', (_name, seats, width, height, floor) => {
+    const table = planTable({ viewport: { width, height }, seatCount: seats, viewer: 0 })
+    expect(ownPodFloor(table.regions)).toBe(floor)
+  })
+
+  it('keeps your row that high beside boards that leave it the room', () => {
+    const theirs = [counts(10, 14, 10), counts(10, 14, 10), counts(10, 14, 10)]
+    const without = splitBoards({ ...base, own: light, theirs })
+    const kept = splitBoards({ ...base, own: light, theirs, ownFloor: 226 })
+    expect(without.own).toBeLessThan(226)
+    expect(kept.own).toBeGreaterThanOrEqual(226)
+    expect(kept.own + kept.opponents).toBeCloseTo(base.room)
+  })
+
+  it("never takes the opponents' boards under their smallest cards, nor more than half the room", () => {
+    const crowded = [counts(14, 18, 14), counts(14, 18, 14), counts(14, 18, 14)]
+    const floor = laneHeight(base.theirWidth, crowded[0] ?? NONE, LANE_LIMITS.minWidth) + base.theirChrome
+    const split = splitBoards({ ...base, own: light, theirs: crowded, ownFloor: 400 })
+    expect(split.opponents).toBeGreaterThanOrEqual(Math.min(floor, base.room * (1 - MIN_ROW_SHARE)))
+    const roomy = splitBoards({ ...base, own: NONE, theirs: [light], ownFloor: 600 })
+    expect(roomy.own).toBeLessThanOrEqual(base.room - base.room * MIN_ROW_SHARE)
+    expect(
+      splitBoards({ ...base, own: light, theirs: [light], ownFloor: 600 }).opponents,
+    ).toBeGreaterThanOrEqual(base.room * MIN_ROW_SHARE)
+  })
+})
+
 describe('the pod column of a large screen', () => {
   it.each([
     [1920, 1080, 168],
@@ -442,7 +479,9 @@ describe('the pod column of a large screen', () => {
   it('asks the opponents row for the floor of a pod drawn at its scale', () => {
     const at = (width: number, height: number): number => {
       const table = planTable({ viewport: { width, height }, seatCount: 2, viewer: 0 })
-      return podColumnFloor(table.regions, table.seats, 0) - boardFrames(table.regions, table.seats).theirs.chrome
+      return (
+        podColumnFloor(table.regions, table.seats, 0) - boardFrames(table.regions, table.seats).theirs.chrome
+      )
     }
     expect(at(1920, 1080)).toBe(200)
     expect(at(2560, 1440)).toBe(Math.ceil((200 * 224) / 168))

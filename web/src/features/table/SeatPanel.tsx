@@ -550,8 +550,9 @@ export const SeatPanel = memo(function SeatPanel({
       style={seatHueStyle(seat)}
       className={cn(
         '@container relative flex min-w-0 flex-col plaque rounded-xl p-2 text-card-foreground',
-        // A cramped pod's rows stand closer, so it fits the least column the split leaves (`POD_CRAMPED_PX`).
-        tier === 'cramped' ? 'gap-1.5' : 'gap-2',
+        // A cramped pod's rows stand closer, so it fits the least column the split leaves (`POD_CRAMPED_PX`); a snug
+        // pod's too, so the mana's two lines come 6 px sooner (`POD_SNUG_PX`).
+        tier === 'cramped' || tier === 'snug' ? 'gap-1.5' : 'gap-2',
         ring,
         eliminated && 'border-l-4 border-destructive',
         player.boss ? 'border-2 border-boss' : SEAT_EDGE,

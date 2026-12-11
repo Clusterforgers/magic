@@ -293,7 +293,7 @@ describe('the size of the pictures', () => {
 
   it.each<[string, PodRoom, number]>([
     ['the least column with pictures', { height: 196 }, 44],
-    ['a tight column of 210 px', { height: 210 }, 48],
+    ['a tight column of 205 px', { height: 205 }, 48],
     ['a snug column of 240 px', { height: 240 }, 48],
     ['a roomy column of 300 px', { height: 300 }, 48],
     ['a column not measured', { height: null }, 44],
@@ -410,7 +410,7 @@ describe('the rows of a pod by its column', () => {
     ],
     ['roomy', 320, 'roomy', ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts']],
     ['snug', 240, 'snug', ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner']],
-    ['tight', 210, 'tight', ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner']],
+    ['tight', 205, 'tight', ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner']],
     [
       "at the split's floor for pictures",
       POD_PICTURES_PX,

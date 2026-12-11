@@ -1,7 +1,7 @@
 /** Pure height split between the opponents' boards and yours, weighted by the lanes each must hold. */
 import { LANE_LIMITS, highestRung, ladderOf, laneHeight } from './laneFit'
 import type { LaneCounts, LaneLimits } from './laneFit'
-import { POD_CRAMPED_PX, POD_PICTURES_PX } from './cornerFit'
+import { POD_CRAMPED_PX, POD_PICTURES_PX, POD_SNUG_PX } from './cornerFit'
 import {
   BOSS_ABILITIES_PX,
   BOSS_SPAN,
@@ -199,6 +199,7 @@ export function splitRegions(
       theirScale: seats.shape === 'columns' ? GRID_THEIR_SCALE : THEIR_SCALE,
       ownCrowd: seats.shape === 'columns' && !regions.phone ? OWN_CROWD_PX : 0,
       ownFirst: regions.phone ? PHONE_FLOOR_PX : 0,
+      ownFloor: ownPodFloor(regions),
       ownWidth: frames.own.width,
       theirWidth: frames.theirs.width,
       own: counts.own,
@@ -210,6 +211,14 @@ export function splitRegions(
       : held,
   )
   return withSplit(regions, split)
+}
+
+/**
+ * The height your row keeps for your pod column off a phone: a snug pod (`POD_SNUG_PX`) at the column's scale and the
+ * row's padding, so your mana reads without scrolling. 0 on a phone, whose pod is a line.
+ */
+export function ownPodFloor(regions: Regions): number {
+  return regions.phone ? 0 : Math.ceil(POD_SNUG_PX * podScale(regions.main)) + 2 * ZONE_GAP_PX
 }
 
 /** The least width in px of your creatures for which the split gives an opponent's pod column its floor. */
@@ -264,6 +273,8 @@ export interface SplitInput {
    * than its chrome (their pods and tiles) and its least share, so a short window lowers their board first; 0 when left out.
    */
   ownFirst?: number
+  /** The height your row keeps for your pod (`ownPodFloor`), never more than half the room nor what the opponents' boards at their smallest cards leave; 0 when left out. */
+  ownFloor?: number
   /** The width of the lanes of your board and of each opponent's board in px. */
   ownWidth: number
   theirWidth: number
@@ -305,14 +316,16 @@ export function splitBoards(input: SplitInput, limits: LaneLimits = LANE_LIMITS)
   const room = finite(input.room)
   const { at, rungs } = ladderOf(limits)
   const least = room * MIN_ROW_SHARE
-  const ownRow = (card: number): number =>
-    Math.max(least, laneHeight(input.ownWidth, input.own, card, limits) + finite(input.ownChrome))
   const theirNeed = (card: number): number =>
     Math.max(0, ...input.theirs.map((counts) => laneHeight(input.theirWidth, counts, card, limits)))
   const rows = Math.max(1, Math.floor(finite(input.theirRows ?? 1)))
   const theirLanes = (card: number): number =>
     rows * theirNeed(card) + finite(input.theirChrome) + (rows - 1) * finite(input.theirRowChrome ?? 0)
   const theirRow = (card: number): number => Math.max(least + finite(input.theirLead ?? 0), theirLanes(card))
+  // Your pod's floor never takes the opponents' boards under their smallest cards, nor more than half the room.
+  const ownKeep = Math.max(least, Math.min(finite(input.ownFloor ?? 0), room / 2, room - theirRow(at(0))))
+  const ownRow = (card: number): number =>
+    Math.max(ownKeep, laneHeight(input.ownWidth, input.own, card, limits) + finite(input.ownChrome))
   const theirCard = (card: number): number =>
     Math.max(at(0), Math.floor(card * finite(input.theirScale ?? THEIR_SCALE)))
   const fits = (rung: number): boolean => ownRow(at(rung)) + theirRow(theirCard(at(rung))) <= room

@@ -262,9 +262,7 @@ describe('the words', () => {
 
   it('says it is a response when there is a spell on the stack', () => {
     const { container } = renderPriority(options({ castable: [spell1] }))
-    expect(text(container)).toBe(
-      'Responding to your Lightning Bolt: cast a spell, or let it resolve.',
-    )
+    expect(text(container)).toBe('Responding to your Lightning Bolt: cast a spell, or let it resolve.')
   })
 
   it('leads with the spell answered as a part of its own, which a sentence of one line leaves out', () => {

@@ -8,6 +8,8 @@ export const CORNER_MIN_PX = 44
 /** The padding of a pod panel (`p-2`) and the gap between its blocks (`gap-2`) in px. */
 export const POD_PAD_PX = 8
 export const POD_GAP_PX = 8
+/** The gap between the blocks of a snug or cramped pod (`gap-1.5`) in px: its rows stand closer. */
+export const POD_GAP_CLOSE_PX = 6
 /** The seat's coloured top edge of a pod panel (`SEAT_EDGE`, `border-t-2`) in px. */
 export const POD_EDGE_PX = 2
 /** The width inside a pod panel in px: the pictures of a corner lie in it. */
@@ -84,13 +86,20 @@ export const POD_ROW = {
  */
 export const POD_PICTURES_PX = 200
 
+/**
+ * The least pod column of a snug pod, whose mana reads on two lines without scrolling: the name row, the life row, the
+ * sources' line, the pool's row and a picture `CORNER_MIN_PX` wide, with its closer gaps, the edge and padding; the
+ * split's floor for your own pod.
+ */
+export const POD_SNUG_PX = 210
+
 /** The least pod column the split leaves: it holds a cramped pod, whose zones are a row of chips (156 px). */
 export const POD_CRAMPED_PX = 160
 
 /**
  * How a pod panel lays its rows out: `roomy` keeps the mana block (sources over pool) above the pictures and the
  * chips under them; `snug` keeps the block, so the mana reads without scrolling, and its chips follow the pool on its
- * line; `tight` folds mana and chips into one row; `cramped` also draws the zones as chips. A row of chips scrolls
+ * line, in closer gaps; `tight` folds mana and chips into one row; `cramped` also draws the zones as chips. A row of chips scrolls
  * sideways where it is too short.
  */
 export type PodTier = 'roomy' | 'snug' | 'tight' | 'cramped'
@@ -123,14 +132,15 @@ export interface PodPlan {
 /** The room of a `tier` pod's corner in a column of `height` px: the column less the pod's fixed rows, gaps, edge and padding. */
 export function cornerRoom(height: number, tier: Exclude<PodTier, 'cramped'>, coarse = false): number {
   const line = coarse ? POD_ROW.lineCoarse : POD_ROW.line
-  const head = POD_EDGE_PX + 2 * POD_PAD_PX + POD_ROW.name + POD_GAP_PX + POD_ROW.life + POD_GAP_PX
+  const gap = tier === 'snug' ? POD_GAP_CLOSE_PX : POD_GAP_PX
+  const head = POD_EDGE_PX + 2 * POD_PAD_PX + POD_ROW.name + gap + POD_ROW.life + gap
   const rows =
     tier === 'roomy'
       ? POD_ROW.sources + POD_ROW.pool + POD_GAP_PX + line
       : tier === 'snug'
         ? POD_ROW.sources + line
         : line
-  return Math.max(0, whole(height) - head - rows - POD_GAP_PX)
+  return Math.max(0, whole(height) - head - rows - gap)
 }
 
 /**
