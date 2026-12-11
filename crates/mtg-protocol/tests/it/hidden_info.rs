@@ -80,6 +80,8 @@ const SCALAR_KEYS: &[&str] = &[
     "printed_toughness",
     "set",
     "amount",
+    // The number a counted amount stood for (`Counted.value`).
+    "value",
     // The faces of a die rolled by hand and the number that came up.
     "sides",
     "result",
