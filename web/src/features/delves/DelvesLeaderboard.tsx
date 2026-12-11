@@ -18,10 +18,10 @@ function Entry({ entry, rank }: { entry: DelveBoardEntry; rank: number }) {
       <span className="text-sm text-muted-foreground tabular-nums">{rank}</span>
       <span className="truncate text-sm font-medium">{entry.player}</span>
       <span className="text-sm font-medium tabular-nums">{depthWords(entry)}</span>
-      <span className="col-span-2 col-start-2 flex min-w-0 items-center gap-1.5 text-xs">
+      <span className="col-span-2 col-start-2 flex min-w-0 items-center gap-2 text-xs">
         <span className="truncate">{entry.commanders.join(' & ')}</span>
         {origin === null ? null : (
-          <Badge variant="outline" title={origin.title} aria-label={origin.title} className="h-5 px-1.5">
+          <Badge variant="outline" title={origin.title} aria-label={origin.title} className="h-5 px-2">
             {origin.label}
           </Badge>
         )}
