@@ -73,9 +73,9 @@ import { WaitingMark } from './WaitingMark'
 
 interface SeatPanelProps {
   seat: PlayerId
-  /** `panel` is the pod for a column 168 px wide; `line` is one row, for a column of boards or a narrow window. */
+  /** `panel` is the pod for a column 168 px wide; `line` is rows as wide as a board, for a column of boards or a narrow window. */
   variant?: 'panel' | 'line'
-  /** A line keeps its figures to one row under the name, scrolling sideways where they do not fit (a grid of opponents). */
+  /** A line keeps all its figures in one row under the name (a crowded grid of opponents, a phone). */
   oneRow?: boolean
   /** A `oneRow` line keeps to its name row, a toggle beside the life showing its figures (a short phone's boss). */
   fold?: boolean
@@ -165,9 +165,10 @@ function Life({ seat, life, as, className, team, spirit = false }: LifeProps) {
  * with the number of cards in the hand, library, graveyard and exile, and the commander once the command zone holds
  * one. A slot with nothing to say draws nothing. The root carries `data-seat` for the decision layer and `data-state`,
  * a list of `active` and `priority`. The active seat has a 3 px edge inside the pod, yours the your-turn glow with it,
- * and a seat that holds priority without the turn has a dot beside its name. As a `panel` it fits a column 168 px wide, with the
- * commander beside the chips; as a `line` it keeps to one row of the essentials and wraps the chips only when the
- * row is too narrow.
+ * and a seat that holds priority without the turn has a dot beside its name. As a `panel` it fits a column 168 px wide: the
+ * name, the life, the mana and the zones' pictures, laid out by the column's height (`planPod`); as a `line` it is three
+ * rows (the name with the life, the zones, the mana), two in a crowded grid. Every row is one line of a fixed height, so
+ * no figure that changes resizes the pod.
  */
 export const SeatPanel = memo(function SeatPanel({
   seat,
