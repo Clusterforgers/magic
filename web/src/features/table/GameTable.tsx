@@ -97,8 +97,9 @@ const Table = memo(function Table() {
       spectator: state.view?.spectator === true,
     })),
   )
-  // A spectator holds no seat, so the table is drawn from the first seat's side, its hand face down.
-  const viewer = spectator ? 0 : (seat ?? 0)
+  // A spectator holds no seat, so the table is drawn from the first seat's side, its hand face down; a replay holds the
+  // seat it is seen from.
+  const viewer = spectator && (seat === null || seat >= seatCount) ? 0 : (seat ?? 0)
   const followed = usePlay(defaultFocusOf)
   const active = usePlay((state) => (turnLeft(state) ? null : (state.view?.turn.active ?? null)))
   const lowered = usePlay(promptInStrip)
