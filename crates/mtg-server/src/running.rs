@@ -163,7 +163,8 @@ pub(crate) enum Halt {
 pub(crate) struct Running {
     pub(crate) engine: Engine,
     pending: Option<Pending>,
-    /// The other seats' opening decisions, asked together with the engine's own, each with its own id.
+    /// The decisions asked together with the engine's own, each with its own id: the other seats' in the opening, the
+    /// teammates' priority beside the holder's under shared team turns (`team.rs`).
     side: Vec<Pending>,
     last_id: u64,
     pace: Pace,
@@ -205,6 +206,7 @@ fn asked(engine: &Engine) -> Vec<PlayerId> {
 
 mod manual;
 mod opening;
+mod team;
 
 impl Running {
     /// Wraps `engine`; call [`settle`](Running::settle) to issue the first decision id.
@@ -431,7 +433,10 @@ impl Running {
         if self.engine.state().stage() == Stage::Mulligan && halt == Halt::Ask {
             return self.settle_opening();
         }
-        self.side.clear();
+        // The teammates' decisions are settled after, with the stops (`settle_team`); a dwell asks none.
+        if halt == Halt::Dwell {
+            self.side.clear();
+        }
         self.settle_one(keep_unchanged, halt).into_iter().collect()
     }
 
@@ -659,7 +664,9 @@ impl Running {
             return Err(Rejection::stale());
         }
         let passes = answer == pace::pass();
-        self.step(seat, false, |engine| engine.apply_for(seat, answer))
+        // A teammate's answer beside the holder leaves the holder's decision, its id and its clock as they were.
+        let beside = self.is_team_side(id);
+        self.step(seat, beside, |engine| engine.apply_for(seat, answer))
             .map(|step| Step {
                 passed: passes,
                 ..step

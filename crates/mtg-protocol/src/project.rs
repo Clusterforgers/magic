@@ -847,6 +847,7 @@ impl TableView {
             priority: state.priority().map(|p| PriorityView {
                 holder: p.holder(),
                 passed: p.passed().iter().copied().collect(),
+                team: state.priority_holders().into_iter().skip(1).collect(),
             }),
             players: state
                 .players()

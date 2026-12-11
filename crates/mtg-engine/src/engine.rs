@@ -213,7 +213,42 @@ impl Engine {
         if self.opening() {
             return mulligan::open_decisions(&self.state);
         }
-        self.shown.iter().cloned().collect()
+        let mut asked: Vec<Decision> = self.shown.iter().cloned().collect();
+        asked.extend(self.team_priority().into_iter().map(|(shown, _)| shown));
+        asked
+    }
+
+    /// The priority decisions of the holder's teammates who hold their team's priority with them (CR 805.5), each as
+    /// its answerer sees it and as the engine asks it; empty unless the pending decision is a plain priority decision.
+    fn team_priority(&self) -> Vec<(Decision, Decision)> {
+        let plain = self.pending.is_none()
+            && self.held.is_none()
+            && self.state.loop_offer().is_none()
+            && self
+                .decision
+                .as_ref()
+                .is_some_and(|d| matches!(d.kind, crate::decision::DecisionKind::Priority(_)));
+        if !plain {
+            return Vec::new();
+        }
+        self.state
+            .priority_holders()
+            .into_iter()
+            .skip(1)
+            .map(|player| {
+                let mut options = crate::priority::priority_decision_options(&self.state, player);
+                options.undo_mana = self.mana_undo(player);
+                let owned = Decision {
+                    player,
+                    kind: crate::decision::DecisionKind::Priority(Box::new(options)),
+                };
+                let shown = Decision {
+                    player: crate::player_control::answerer(&self.state, &owned),
+                    kind: owned.kind.clone(),
+                };
+                (shown, owned)
+            })
+            .collect()
     }
 
     /// Validates `player`'s answer to its decision among [`decisions`](Engine::decisions) and advances, as
@@ -227,11 +262,17 @@ impl Engine {
         if primary.player == player {
             return self.apply(answer);
         }
-        let decision = self
-            .opening()
-            .then(|| mulligan::seat_decision(&self.state, player))
-            .flatten()
-            .ok_or(EngineError::NoDecision)?;
+        if !self.opening() {
+            let side = self
+                .team_priority()
+                .into_iter()
+                .find(|(shown, _)| shown.player == player)
+                .map(|(_, owned)| owned)
+                .ok_or(EngineError::NoDecision)?;
+            return self.apply_to(Some(side), answer);
+        }
+        let decision =
+            mulligan::seat_decision(&self.state, player).ok_or(EngineError::NoDecision)?;
         let outcome = handle(&self.state, None, false, &decision, answer)?;
         let checkpoint = self.checkpoint();
         let result = self.run(outcome, player).and_then(|()| self.advance());
@@ -259,7 +300,19 @@ impl Engine {
         if self.state.loop_offer().is_some() && !self.looping {
             return self.answer_loop(answer);
         }
-        let decision = self.decision.as_ref().ok_or(EngineError::NoDecision)?;
+        self.apply_to(None, answer)
+    }
+
+    /// [`apply`](Engine::apply) to `side`, a decision asked beside the pending one, or else to the pending one.
+    fn apply_to(
+        &mut self,
+        side: Option<Decision>,
+        answer: Answer,
+    ) -> Result<Vec<Event>, EngineError> {
+        let decision = match &side {
+            Some(decision) => decision,
+            None => self.decision.as_ref().ok_or(EngineError::NoDecision)?,
+        };
         if let Answer::Priority(crate::decision::PriorityAction::UndoMana(source)) = answer
             && matches!(decision.kind, crate::decision::DecisionKind::Priority(_))
         {
@@ -327,12 +380,12 @@ impl Engine {
     }
 
     /// The sources `player` tapped for mana at priority since they last did anything else, each with why its mana
-    /// ability cannot be undone, if it cannot (`mana_undo.rs`); empty unless they hold priority now. It lives in this
+    /// ability cannot be undone, if it cannot (`mana_undo.rs`); empty unless they hold priority now (alone or with their team). It lives in this
     /// engine only: a rebuilt engine offers nothing, as it offers no take-back.
     pub fn mana_undo(&self, player: PlayerId) -> Vec<crate::mana_undo::ManaUndo> {
         let holds = self.decision.as_ref().is_some_and(|decision| {
-            decision.player == player
-                && matches!(decision.kind, crate::decision::DecisionKind::Priority(_))
+            matches!(decision.kind, crate::decision::DecisionKind::Priority(_))
+                && (decision.player == player || self.state.priority_holders().contains(&player))
         });
         match self.mana_run.as_ref() {
             Some(run) if holds && run.player == player && self.held.is_none() => {

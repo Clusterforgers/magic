@@ -1452,9 +1452,21 @@ fn flip(state: &mut GameState, id: ObjectId) -> Result<(), EngineError> {
 fn pass_priority(state: &mut GameState, player: PlayerId) -> Result<(), EngineError> {
     let holder = state.priority.as_ref().map(|p| p.holder);
     if holder != Some(player) {
+        // A teammate of the holder passes for themself while their team keeps priority (CR 805.5b).
+        if state.priority_holders().contains(&player)
+            && let Some(priority) = &mut state.priority
+        {
+            priority.passed.insert(player);
+            return Ok(());
+        }
         return Err(invalid(format!("{player:?} passed without priority")));
     }
-    let order = state.turn_order_from(state.next_alive_after(player).unwrap_or(player));
+    let mut order = state.turn_order_from(state.next_alive_after(player).unwrap_or(player));
+    // Where teams share their turns the team keeps priority until each of them passed, then the next team gets it
+    // (CR 805.5b), whatever order the seats sit in.
+    if state.shares_turns() {
+        order.sort_by_key(|p| !state.are_teammates(player, *p));
+    }
     if let Some(priority) = &mut state.priority {
         priority.passed.insert(player);
         if let Some(next) = order.into_iter().find(|p| !priority.passed.contains(p)) {
