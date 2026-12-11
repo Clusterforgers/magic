@@ -1,76 +1,94 @@
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { anchor } from '@/features/learn/anchors'
-import { Gamepad2 } from 'lucide-react'
+import { FastForward, Gamepad2, Layers, SkipForward, SlidersHorizontal } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { usePlay } from '@/features/game/gameContext'
+import { stackStopsOf } from '@/play/stackStops'
 import { canSetStops } from '../selectors'
-import { stopsButtonName } from './stopModel'
-import { AutoSkipToggle } from './AutoSkipToggle'
-import { PassTurnToggle } from './PassTurnToggle'
+import { paceMarks, stopsButtonName } from './stopModel'
+import type { PaceMark } from './stopModel'
+import { PASS_TURN } from './PassTurnToggle'
 import { StopsBar } from './StopsBar'
 
+const MARK_ICON: Record<PaceMark, typeof Gamepad2> = {
+  fullControl: Gamepad2,
+  passTurn: FastForward,
+  skipTriggers: SkipForward,
+  stackStops: Layers,
+}
+
 /**
- * The stops in the controls dock: the ladder and Full Control in one line when the dock has the room (`row`), else one
- * "Stops" button that opens the same content as a popover above it. Never both. The popover stays in the page while
- * shut, so the Keep toggle and the picked side keep their state and the Control keys go on working. The "Auto-skip
- * triggers" switch stays in sight beside Full Control in the row and beside the Stops button on a wider dock; a phone's dock
- * has no room for it beside the Stops button and the primary button, so there it is in the popover with Full Control.
- * A short dock tucks what one line beside the button cannot hold (`tuck`): under a question both switches (`all`), and
- * where its controls fold the Auto-skip group alone (`skip`), "Pass until my turn" staying beside the button.
+ * The pace settings of the controls dock: one small "Stops" button that opens them all as a popover above it (the
+ * stops' side and Keep, the step ladder where the top bar has no room for it, Full Control and its menu, "Auto-skip
+ * triggers", "Pass until my turn" and the stack stops), so they take no room of the dock until they are wanted. The
+ * button says at a glance what is held: the count of stops and a mark for each setting that is not at rest (Full
+ * Control on, passing until the own turn, triggers auto-skipped, a stack-stop level other than the first). The popover
+ * stays in the page while shut, so the Keep toggle and the picked side keep their state and the Control keys go on
+ * working. Beside a question's sentence (`compact`) the button is its icon and marks, named for a screen reader.
  */
-export function StopsDock({ row, tuck }: { row: boolean; tuck?: 'all' | 'skip' }) {
-  const { shown, count, mode } = usePlay(
+export function StopsDock({ compact = false }: { compact?: boolean }) {
+  const { shown, count, mode, passing, skipping, level } = usePlay(
     useShallow((state) => ({
       shown: canSetStops(state),
       count: state.stops.length,
       mode: state.fullControl,
+      passing: state.yielding === PASS_TURN,
+      skipping: state.autoChoices.skip_triggers === true,
+      level: stackStopsOf(state.autoChoices),
     })),
   )
-  const phone = useMediaQuery('(max-width: 639px)', false)
-  const tucked = phone ? 'all' : tuck
   if (!shown) return null
-  if (row) return <StopsBar layout="row" />
+  const marks = paceMarks({ mode, passing, skipping, level })
   return (
-    <>
-      <Popover>
-        <PopoverTrigger
-          render={
-            <Button
-              data-slot="stops-button"
-              {...anchor('stops.open')}
-              variant="outline"
-              size="sm"
-              aria-label={stopsButtonName(count, mode)}
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            data-slot="stops-button"
+            {...anchor('stops.open')}
+            variant="outline"
+            size="sm"
+            className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
+            title="Stops, Full Control and auto-pass settings"
+            aria-label={stopsButtonName(count, mode, marks)}
+          />
+        }
+      >
+        <SlidersHorizontal aria-hidden="true" />
+        {compact ? null : <span aria-hidden="true">Stops</span>}
+        {count > 0 ? (
+          <span
+            aria-hidden="true"
+            data-slot="stops-count"
+            className="rounded bg-foreground/15 px-1 text-xs leading-4 tabular-nums"
+          >
+            {count}
+          </span>
+        ) : null}
+        {marks.map((mark) => {
+          const Icon = MARK_ICON[mark]
+          return (
+            <Icon
+              key={mark}
+              aria-hidden="true"
+              data-slot="pace-mark"
+              data-mark={mark}
+              className="text-primary"
             />
-          }
-        >
-          <span aria-hidden="true">Stops</span>
-          {count > 0 ? (
-            <span aria-hidden="true" className="rounded bg-foreground/15 px-1 text-xs leading-4">
-              {count}
-            </span>
-          ) : null}
-          {mode === 'Off' ? null : <Gamepad2 aria-hidden="true" />}
-        </PopoverTrigger>
-        <PopoverContent
-          keepMounted
-          side="top"
-          align="end"
-          className="w-auto max-w-[calc(100vw-1rem)] gap-0 p-2"
-        >
-          <PopoverTitle className="sr-only">Stops and Full Control</PopoverTitle>
-          <StopsBar layout="panel" />
-          {tucked === undefined ? null : (
-            <div className="mt-2 flex justify-end">
-              <AutoSkipToggle passTurn={tucked === 'all'} />
-            </div>
-          )}
-        </PopoverContent>
-      </Popover>
-      {tucked === undefined ? <AutoSkipToggle /> : null}
-      {tucked === 'skip' ? <PassTurnToggle /> : null}
-    </>
+          )
+        })}
+      </PopoverTrigger>
+      <PopoverContent
+        keepMounted
+        side="top"
+        align="end"
+        data-stops-panel=""
+        className="w-[21rem] max-w-[calc(100vw-1rem)] gap-0 p-0"
+      >
+        <PopoverTitle className="sr-only">Stops and Full Control</PopoverTitle>
+        <StopsBar />
+      </PopoverContent>
+    </Popover>
   )
 }

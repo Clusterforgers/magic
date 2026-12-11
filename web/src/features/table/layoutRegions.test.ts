@@ -28,7 +28,6 @@ import {
   STRIP_PHONE_PX,
   STRIP_PX,
   DECISION_BAR_PX,
-  STOPS_ROW_MIN_WIDTH_PX,
 } from './layout'
 import type { Breakpoint, TableMode, Viewport } from './layout'
 
@@ -326,31 +325,6 @@ describe('planTable', () => {
     expect(plan.pod).toBe(viewport.width < 640 ? 'line' : 'aside')
   })
 
-  it('draws the stop ladder as one row in the controls dock from the XL breakpoint up, at any height', () => {
-    for (const [, viewport] of SIZES) {
-      const plan = planTable({ viewport, seatCount: 2, viewer: 0 })
-      expect(plan.stopsRow).toBe(viewport.width >= STOPS_ROW_MIN_WIDTH_PX)
-    }
-    expect(STOPS_ROW_MIN_WIDTH_PX).toBe(1600)
-  })
-
-  it.each([
-    [1920, 1080, true],
-    [1600, 1000, true],
-    [1440, 900, false],
-    [1366, 768, false],
-    [1280, 720, false],
-    [1280, 480, false],
-    // One pixel short of XL: the same content opens from the dock's "Stops" button.
-    [1599, 1000, false],
-    [1024, 768, false],
-    [768, 1024, false],
-    [844, 390, false],
-    [390, 844, false],
-  ])('draws the ladder of a %ix%i window as a row: %s', (width, height, row) => {
-    expect(planTable({ viewport: { width, height }, seatCount: 2, viewer: 0 }).stopsRow).toBe(row)
-  })
-
   it.each([
     [1440, 900, true],
     [1366, 768, true],
@@ -366,13 +340,12 @@ describe('planTable', () => {
     },
   )
 
-  it('holds the controls dock at one width, wider while it holds the ladder row, and puts a phone dock under the hand', () => {
+  it('holds the controls dock at one width and puts a phone dock under the hand', () => {
     const main = (width: number) => ({ width, height: 900 })
     // Below the full form's room the short dock; above it as wide as the hand's row leaves, up to the widest.
     expect(mainColumns({ phone: false, main: main(DOCK_FULL_MIN_MAIN_PX - 1) })).toBe('minmax(0, 1fr) 288px')
     expect(controlsWidth({ phone: false, main: main(DOCK_FULL_MIN_MAIN_PX) })).toBe(CONTROLS_MAX_PX)
-    expect(controlsWidth({ phone: false, main: main(4000) }, true)).toBe(760)
-    expect(controlsWidth({ phone: false, main: main(4000) }, false)).toBe(CONTROLS_MAX_PX)
+    expect(controlsWidth({ phone: false, main: main(4000) })).toBe(CONTROLS_MAX_PX)
     expect(mainColumns({ phone: true, main: main(390) })).toBe('minmax(0, 1fr) 0px')
     // One width whatever the dock holds: the column never depends on its content.
     for (let width = 600; width <= 2600; width += 100) {

@@ -164,7 +164,7 @@ const Table = memo(function Table() {
             <MarksContext value={marks}>
               <ManualMenuProvider>
                 <StopControlsProvider inBar={table.ladderInBar}>
-                  <ControlsSlotProvider form={table.dock} wide={table.stopsRow}>
+                  <ControlsSlotProvider form={table.dock}>
                     <section
                       ref={section}
                       aria-label="Game table"
@@ -182,7 +182,6 @@ const Table = memo(function Table() {
                               <ChoiceOverlayContext value={choice.value}>
                                 <TableGrid
                                   regions={regions}
-                                  stopsRow={table.stopsRow}
                                   bar={
                                     <TopBar
                                       mode={plan.mode}
@@ -253,9 +252,7 @@ const Table = memo(function Table() {
                                       peek={regions.phone}
                                     />
                                   }
-                                  controls={
-                                    spectator ? <Watching /> : <ControlsDock stopsRow={table.stopsRow} />
-                                  }
+                                  controls={spectator ? <Watching /> : <ControlsDock />}
                                   side={<SideTabs />}
                                   sidePanel={
                                     <SidePanelMount

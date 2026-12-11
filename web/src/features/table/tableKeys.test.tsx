@@ -47,6 +47,7 @@ function mount({ mode = 'Off', pending = 'priority', moment = 'main', focus = 'n
       <>
         <GameTable />
         <input aria-label="A text field of the page" />
+        <button type="button">A button of the page</button>
       </>
     ),
     state: (state) => {
@@ -63,7 +64,7 @@ function mount({ mode = 'Off', pending = 'priority', moment = 'main', focus = 'n
     },
   })
   if (focus === 'field') act(() => screen.getByRole('textbox', { name: 'A text field of the page' }).focus())
-  if (focus === 'button') act(() => screen.getByRole('button', { name: 'Keep stops' }).focus())
+  if (focus === 'button') act(() => screen.getByRole('button', { name: 'A button of the page' }).focus())
   return { ...table, asked }
 }
 
@@ -237,7 +238,7 @@ describe('what has the keyboard', () => {
     const { user, asked } = mount({ focus: 'button' })
     await user.keyboard(`${SPACE}${ENTER}`)
     expect(asked).toEqual([])
-    expect(screen.getByRole('button', { name: 'Keep stops' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'A button of the page' })).toHaveFocus()
   })
 
   it('takes the keys again once the field is left', async () => {

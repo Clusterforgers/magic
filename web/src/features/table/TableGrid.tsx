@@ -13,8 +13,6 @@ import { usePhase } from './turn/usePhase'
 
 interface TableGridProps {
   regions: Regions
-  /** The controls dock draws the stop ladder as one row, which makes it wider. */
-  stopsRow: boolean
   /** The top bar. */
   bar: ReactNode
   /** The opponents' area. */
@@ -75,7 +73,6 @@ function Area({
  */
 export function TableGrid({
   regions,
-  stopsRow,
   bar,
   opponents,
   shared,
@@ -117,7 +114,7 @@ export function TableGrid({
         style={
           {
             gridTemplateRows: gridRows(regions, swap),
-            gridTemplateColumns: mainColumns(regions, stopsRow),
+            gridTemplateColumns: mainColumns(regions),
             gridTemplateAreas: tableAreas(regions.phone, swap),
           } as CSSProperties
         }

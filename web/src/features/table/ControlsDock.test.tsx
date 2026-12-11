@@ -1,4 +1,4 @@
-// Goal: the controls dock is where the pass controls of a Priority prompt are drawn, wherever the prompt itself is: in the dock while the table has one, in place where it has none, never twice, with the prompt still owning them (its state and its answers); the dock says that the server is passing for the seat, and holds the stop ladder as one row where the table says it has room and behind one Stops button where it has not.
+// Goal: the controls dock is where the pass controls of a Priority prompt are drawn, wherever the prompt itself is: in the dock while the table has one, in place where it has none, never twice, with the prompt still owning them (its state and its answers); the dock says that the server is passing for the seat, and holds every pace setting (the stop ladder, Full Control, the auto-passes) behind one Stops button.
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { useState } from 'react'
@@ -51,7 +51,7 @@ describe('InControlsDock', () => {
                 <Counter />
               </InControlsDock>
             </div>
-            <ControlsDock stopsRow={false} />
+            <ControlsDock />
           </ControlsSlotProvider>
         </StopControlsProvider>
       ),
@@ -70,7 +70,7 @@ describe('InControlsDock', () => {
             <InControlsDock>
               <Counter />
             </InControlsDock>
-            <ControlsDock stopsRow={false} />
+            <ControlsDock />
           </ControlsSlotProvider>
         </StopControlsProvider>
       ),
@@ -138,40 +138,30 @@ describe('the dock of the table', () => {
     expect(dock.querySelector('[data-slot="primary-action"]')).toBeNull()
   })
 
-  it('draws the stop ladder as a row when the table says it has room, and one Stops button otherwise', () => {
-    const { unmount } = renderTable({
-      seats: 2,
-      ui: (
-        <StopControlsProvider inBar>
-          <ControlsSlotProvider>
-            <ControlsDock stopsRow />
-          </ControlsSlotProvider>
-        </StopControlsProvider>
-      ),
-    })
-    expect(document.querySelector('[data-region="controls"] [data-slot="stop-ladder"]')).not.toBeNull()
-    expect(document.querySelector('[data-slot="stops-button"]')).toBeNull()
-    unmount()
+  it('holds one Stops button for the pace settings, the ladder and Full Control behind it', () => {
     renderTable({
       seats: 2,
       ui: (
         <StopControlsProvider inBar>
           <ControlsSlotProvider>
-            <ControlsDock stopsRow={false} />
+            <ControlsDock />
           </ControlsSlotProvider>
         </StopControlsProvider>
       ),
     })
     expect(document.querySelector('[data-region="controls"] [data-slot="stop-ladder"]')).toBeNull()
-    expect(document.querySelector('[data-region="controls"] [data-slot="stops-button"]')).not.toBeNull()
+    expect(document.querySelector('[data-region="controls"] [data-slot="full-control"]')).toBeNull()
+    expect(document.querySelectorAll('[data-region="controls"] [data-slot="stops-button"]')).toHaveLength(1)
+    // The panel stays in the page while shut, so the Control keys go on working.
+    expect(document.querySelectorAll('[data-slot="full-control"]')).toHaveLength(1)
   })
 
   it('scrolls only the controls above the pass buttons when it holds more than it has room for, with the edge fade, never the page', () => {
     renderTable({ seats: 2 })
     const dock = screen.getByRole('region', { name: 'Pass controls' })
     expect(dock).toHaveClass('min-h-0', 'min-w-0')
-    // The body is at least the cell's height and grows upwards from its foot; only the part above the pass controls scrolls.
-    expect(dock.querySelector('[data-slot="dock-body"]')).toHaveClass('absolute', 'bottom-0', 'min-h-full')
+    // The body stands on the cell's foot at its resting height and grows upwards; only the part above the pass controls scrolls.
+    expect(dock.querySelector('[data-slot="dock-body"]')).toHaveClass('absolute', 'bottom-0', 'max-h-[70dvh]')
     expect(dock.querySelector('[data-slot="dock-upper"]')).toHaveClass('fade-scroll', 'min-h-0')
   })
 })

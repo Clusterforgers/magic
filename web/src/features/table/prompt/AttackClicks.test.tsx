@@ -52,12 +52,12 @@ describe('the clicks of an attack', () => {
   it('has a bar of icon buttons in one row and no list, panel or defender choice at two seats', () => {
     const t = table(2, attackers(2, [{ Player: 1 }]))
     const bar = must(t.container.querySelector('[data-slot="combat-bar"]'))
-    expect([...bar.querySelectorAll('button')].map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Attack with all',
-      'Clear',
-      'Confirm attack',
-      'No attack',
-    ])
+    // The Stops button stands beside the sentence; the bar's own buttons follow.
+    expect(
+      [...bar.querySelectorAll('button:not([data-slot="stops-button"])')].map((button) =>
+        button.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Attack with all', 'Clear', 'Confirm attack', 'No attack'])
     expect(screen.queryByRole('combobox', { name: 'Attack at' })).toBeNull()
     expect(t.container.querySelector('[data-defender]')).toBeNull()
   })

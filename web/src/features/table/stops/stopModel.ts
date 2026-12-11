@@ -2,7 +2,7 @@
 import { sharesTurn } from '@/lib/teams'
 import { STOP_STEPS } from '@/play/stops'
 import type { StopStep } from '@/play/stops'
-import type { FullControlMode, PlayerId, Step, Stop, StopSide, Teams } from '@/protocol/generated'
+import type { FullControlMode, PlayerId, StackStops, Step, Stop, StopSide, Teams } from '@/protocol/generated'
 import { STEP_LABEL } from '../turnText'
 import { FULL_CONTROL_STATE } from './fullControlWords'
 
@@ -27,8 +27,34 @@ export function stopState(stops: readonly Stop[], side: StopSide, step: Step): S
   return held.keep ? 'lasting' : 'turn'
 }
 
-/** Where the ladder is drawn: `row` is one line in the controls dock, `panel` wraps the steps for a popover. */
-export type StopsLayout = 'row' | 'panel'
+/** A pace setting that is not at rest, marked on the dock's "Stops" button. */
+export type PaceMark = 'fullControl' | 'passTurn' | 'skipTriggers' | 'stackStops'
+
+/** What the server holds of the pace settings, as `paceMarks` reads it. */
+export interface PaceHeld {
+  mode: FullControlMode
+  /** The seat passes until its own turn. */
+  passing: boolean
+  /** "Auto-skip triggers" is on. */
+  skipping: boolean
+  level: StackStops
+}
+
+/** The marks of the "Stops" button, in a fixed order: every setting that is not at rest. Full Control sets the auto-passes aside, so it stands alone. */
+export function paceMarks({ mode, passing, skipping, level }: PaceHeld): PaceMark[] {
+  if (mode !== 'Off') return ['fullControl']
+  const marks: PaceMark[] = []
+  if (passing) marks.push('passTurn')
+  if (skipping) marks.push('skipTriggers')
+  if (level !== 'All') marks.push('stackStops')
+  return marks
+}
+
+const MARK_WORDS: Record<Exclude<PaceMark, 'fullControl'>, string> = {
+  passTurn: 'passing until my turn',
+  skipTriggers: 'auto-skipping triggers',
+  stackStops: 'fewer stack stops',
+}
 
 /** The two sides of the ladder, in the words of the switch that picks the row on show. */
 export const SIDE_WORD: Record<StopSide, string> = { Own: 'Mine', Opponent: 'Theirs' }
@@ -128,10 +154,15 @@ export function sideTitle(side: StopSide): string {
   return side === 'Own' ? 'Show the stops for your own turns' : "Show the stops for opponents' turns"
 }
 
-/** The name of the "Stops" button that opens the ladder where the dock has no room for a row: "Stops, 2 set, Full Control held". */
-export function stopsButtonName(count: number, fullControl: FullControlMode): string {
+/** The name of the dock's "Stops" button: "Stops, 2 set, Full Control held", or with the auto-passes that are on ("Stops, 2 set, passing until my turn"). */
+export function stopsButtonName(
+  count: number,
+  fullControl: FullControlMode,
+  marks: readonly PaceMark[] = [],
+): string {
   const held = fullControl === 'Off' ? '' : `, Full Control ${FULL_CONTROL_STATE[fullControl]}`
-  return `Stops, ${stopCount(count)}${held}`
+  const rest = marks.flatMap((mark) => (mark === 'fullControl' ? [] : [`, ${MARK_WORDS[mark]}`]))
+  return `Stops, ${stopCount(count)}${held}${rest.join('')}`
 }
 
 /** What the pace settings say about the saved default stops: "Default: 3 pinned stops" or "No default stops". */

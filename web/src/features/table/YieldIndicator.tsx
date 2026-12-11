@@ -22,15 +22,22 @@ export function YieldIndicator() {
     <div
       data-slot="yield-indicator"
       data-yield={yielding}
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-1 text-sm text-muted-foreground"
+      // One line beside its button, two lines of words at most: it never makes the dock's head taller than a control.
+      className="flex max-w-full min-w-0 items-center gap-2 text-xs leading-4 text-muted-foreground"
     >
-      <p role="status" aria-live="polite" aria-atomic="true">
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        title={words}
+        className="line-clamp-2 min-w-0 flex-1"
+      >
         {words}
       </p>
       <Button
         size="sm"
         variant="outline"
-        className="max-sm:h-9 max-sm:px-3"
+        className="shrink-0 max-sm:h-9 max-sm:px-3"
         disabled={!online}
         onClick={() => session.cancelYield()}
       >

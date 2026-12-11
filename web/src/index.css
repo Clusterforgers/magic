@@ -482,6 +482,13 @@
   border-top: 1px solid color-mix(in oklch, var(--brass) 55%, transparent);
 }
 
+/* The body of the controls dock stands over the corner of your board: an edge and a corner of its own. */
+@utility dock-body {
+  border-left: 1px solid color-mix(in oklch, var(--brass) 55%, transparent);
+  border-top-left-radius: 0.625rem;
+  box-shadow: -8px -8px 20px -14px rgb(0 0 0 / 0.7);
+}
+
 /* The main action of the table: the primary colour with depth and a soft glow. */
 @utility action-glow {
   background: linear-gradient(
