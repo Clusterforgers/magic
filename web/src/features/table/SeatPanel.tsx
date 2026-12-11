@@ -364,7 +364,7 @@ export const SeatPanel = memo(function SeatPanel({
     )
     const rest = (
       <>
-        {flags.you ? <LibraryTopChip player={player} /> : null}
+        {flags.you ? <LibraryTopChip player={player} thumb={16} /> : null}
         <RevealedChip owner={owner} player={player} density="line" />
         <RingChip owner={owner} player={player} density="line" />
         <SpeedChip owner={owner} player={player} density="line" />
