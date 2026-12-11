@@ -595,6 +595,7 @@ fn unbound(resolving: &Resolving, object: &GameObject) -> bool {
 }
 
 /// The step of `rules`, the rules of `object`, at which `resolving` stands.
+#[allow(clippy::too_many_lines)]
 fn run_step(
     state: &GameState,
     resolving: &Resolving,
@@ -679,10 +680,7 @@ fn run_step(
     let legal = scope.w7d_legal_at_start(resolving.position == START);
     let noted = std::cell::RefCell::new(Vec::new());
     let cx = Cx {
-        scope: Scope {
-            noted: Some(&noted),
-            ..scope
-        },
+        scope: scope.noting(&noted),
         resolving,
     };
     match run(&cx, effect)? {

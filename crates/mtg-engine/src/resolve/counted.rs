@@ -102,3 +102,13 @@ pub fn amounts_ahead(state: &GameState, id: ObjectId) -> Vec<Counted> {
     );
     named(state, source, noted.take())
 }
+
+impl<'a> Scope<'a> {
+    /// The scope with the amounts it works out noted in `noted`.
+    pub(super) fn noting(self, noted: &'a RefCell<Vec<Counted>>) -> Self {
+        Scope {
+            noted: Some(noted),
+            ..self
+        }
+    }
+}
