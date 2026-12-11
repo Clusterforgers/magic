@@ -1,4 +1,4 @@
-// Goal: a seat's corner draws its commanders, the top card of its graveyard and of its exile as pictures with their counts (the commander with its tax), an empty zone as a faint outline with its name, sizes the pictures by the lane card and the room its pod column leaves and keeps the chips, the tax among them, in one row where the least picture does not fit, opens the zone's list from a press or the keyboard, and leaves your own commanders to the hand dock.
+// Goal: a seat's corner draws its commanders, the top card of its graveyard and of its exile as pictures with their counts (the commander with its tax), an empty zone as a faint outline with its name, sizes the pictures and picks the pod's rows by the height of its column alone, whatever the pod shows, and keeps the chips, the tax among them, in one row where the least picture does not fit, opens the zone's list from a press or the keyboard, and leaves your own commanders to the hand dock.
 import { screen, within } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -9,7 +9,7 @@ import type { StateView } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
-import { POD_CRAMPED_PX } from './cornerFit'
+import { POD_CRAMPED_PX, POD_PICTURES_PX } from './cornerFit'
 import { NO_ROOM, PodRoomContext } from './podRoom'
 import type { PodRoom } from './podRoom'
 import { SeatPanel } from './SeatPanel'
@@ -214,13 +214,12 @@ describe('an empty zone', () => {
   })
 
   it('writes the whole name where the picture is wide enough and a short one where it is not', () => {
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100)
     const emptyYard = (view: StateView): void => {
       must(view.players[0]).graveyard = { count: 0, cards: [] }
     }
-    const { unmount } = show({ seat: 0, room: { height: 420, card: 154 }, edit: emptyYard })
+    const { unmount } = show({ seat: 0, room: { height: 460 }, edit: emptyYard })
     const wide = within(corner('Alice (you)')).getByRole('button', { name: 'Graveyard 0 cards' })
-    expect(size(wide)).toBe('92px')
+    expect(size(wide)).toBe('74px')
     expect(wide).toHaveTextContent('Graveyard')
     unmount()
     show({ seat: 0, edit: emptyYard })
@@ -285,9 +284,6 @@ describe('opening the list', () => {
 })
 
 describe('the size of the pictures', () => {
-  const above = (height: number) =>
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(height)
-
   it('is the least picture while the column is not measured', () => {
     show()
     const bo = corner('Bo')
@@ -296,29 +292,52 @@ describe('the size of the pictures', () => {
   })
 
   it.each<[string, PodRoom, number]>([
-    ['a column of 183 px beside cards of 120 px', { height: 183, card: 120 }, 48],
-    ['a column of 232 px beside cards of 160 px', { height: 232, card: 160 }, 48],
-    ['a column of 183 px beside cards of 60 px', { height: 183, card: 60 }, 44],
-    ['a column not measured beside cards of 120 px', { height: null, card: 120 }, 44],
+    ['the least column with pictures', { height: 196 }, 44],
+    ['a tight column of 232 px', { height: 232 }, 48],
+    ['a roomy column of 300 px', { height: 300 }, 48],
+    ['a column not measured', { height: null }, 44],
   ])('is %s', (_name, room, picture) => {
-    above(74)
     show({ room })
     const bo = corner('Bo')
     expect(bo).toHaveAttribute('data-picture', String(picture))
     expect(size(within(bo).getByRole('button', { name: /^Graveyard/ }))).toBe(`${picture}px`)
   })
 
-  it('stacks two zones in one column of large pictures beside a large board, as yours does', () => {
-    above(100)
-    show({ seat: 0, room: { height: 412, card: 154 } })
+  it('sets your two zones side by side at the widest picture, which fills the pod', () => {
+    show({ seat: 0, room: { height: 460 } })
     const alice = corner('Alice (you)')
-    expect(alice).toHaveAttribute('data-picture', '92')
-    expect(alice.style.gridTemplateColumns).toBe('repeat(1, 92px)')
+    expect(alice).toHaveAttribute('data-picture', '74')
+    expect(alice.style.gridTemplateColumns).toBe('repeat(2, 74px)')
+  })
+
+  it.each<[string, (view: StateView) => void]>([
+    ['mana floats', (view) => void (must(view.players[1]).mana = { counts: [2, 1, 0, 3, 1, 2] })],
+    [
+      'every permanent is tapped',
+      (view) => view.objects.forEach((object) => object.permanent && (object.permanent.tapped = true)),
+    ],
+    [
+      'the seat took commander damage and has counters',
+      (view) => {
+        const bo = must(view.players[1])
+        bo.commander_damage = [{ commander: 1, name: 'A very long commander name', damage: 20 }]
+        bo.life = 3
+      },
+    ],
+    ['the life has four figures', (view) => void (must(view.players[1]).life = 1234)],
+  ])('follows the column alone: the pictures keep their size when %s', (_name, edit) => {
+    for (const height of [200, 230, 260, 340]) {
+      const plain = show({ room: { height } })
+      const before = corner('Bo').getAttribute('data-picture')
+      plain.unmount()
+      const changed = show({ room: { height }, edit })
+      expect(corner('Bo').getAttribute('data-picture')).toBe(before)
+      changed.unmount()
+    }
   })
 
   it('keeps one row of zone chips, with no card cut by the column, where there is no room for the least picture', () => {
-    above(74)
-    show({ room: { height: 100, card: 120 } })
+    show({ room: { height: 100 } })
     const bo = pod('Bo')
     expect(bo.querySelector('[data-slot="seat-corner"]')).toBeNull()
     expect(within(bo).getByRole('button', { name: 'Graveyard 5 cards, opens the list' })).toHaveTextContent(
@@ -350,8 +369,7 @@ describe('the size of the pictures', () => {
       3,
     ],
   ])('keeps the chips in one row with %s: %s', (_name, edit, layout, chips) => {
-    above(74)
-    show({ room: { height: 100, card: 120 }, edit })
+    show({ room: { height: 100 }, edit })
     const row = must(pod('Bo').querySelector<HTMLElement>('[data-slot="corner-chips"]'))
     expect(row).toHaveClass(layout)
     // The zone chips, and the tax chip when the commander has one, all as direct children of the one row.
@@ -362,11 +380,10 @@ describe('the size of the pictures', () => {
   })
 
   it.each<[string, number, 'picture' | 'chips']>([
-    ['a column of 162 px (a room of 62 px under the blocks and the seat edge)', 162, 'picture'],
-    ['a column of 161 px (a room of 61 px under the blocks and the seat edge)', 161, 'chips'],
+    ["a column of 196 px (a room of 62 px under the pod's rows)", 196, 'picture'],
+    ["a column of 195 px (a room of 61 px under the pod's rows)", 195, 'chips'],
   ])('is a picture or chips whole, never a cut card: %s', (_name, height, form) => {
-    above(74)
-    show({ room: { height, card: 120 } })
+    show({ room: { height } })
     const bo = pod('Bo')
     expect(bo.querySelector('[data-slot="seat-corner"]') !== null).toBe(form === 'picture')
     expect(bo.querySelector('[data-slot="corner-chips"]') !== null).toBe(form === 'chips')
@@ -377,59 +394,57 @@ describe('the size of the pictures', () => {
   })
 })
 
-describe('a cramped column', () => {
-  const above = (height: number) =>
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(height)
+describe('the rows of a pod by its column', () => {
+  const slots = (name: string): Array<string | null> =>
+    [...pod(name).children]
+      .filter((child) => !child.classList.contains('sr-only'))
+      .map((child) => child.getAttribute('data-slot'))
 
-  it('keeps the name row and life over the corner and lays the pool, sources and other chips under it', () => {
-    // 20 px above and 20 under the corner leave a column of 150 px a room of 76 px: a picture.
-    above(20)
-    show({ room: { height: 150, card: 120 } })
+  it.each<[string, number | null, string, string[]]>([
+    [
+      'not measured',
+      null,
+      'roomy',
+      ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts'],
+    ],
+    ['roomy', 320, 'roomy', ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts']],
+    ['tight', 220, 'tight', ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner']],
+    [
+      "at the split's floor for pictures",
+      POD_PICTURES_PX,
+      'tight',
+      ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner'],
+    ],
+    ['cramped', 180, 'cramped', ['pod-name-row', 'pod-life-row', 'pod-more', 'corner-chips']],
+    [
+      "at the split's least floor",
+      POD_CRAMPED_PX,
+      'cramped',
+      ['pod-name-row', 'pod-life-row', 'pod-more', 'corner-chips'],
+    ],
+  ])('in a column %s (%s px) is %s', (_name, height, tier, rows) => {
+    show({ room: { height } })
+    expect(pod('Bo')).toHaveAttribute('data-tier', tier)
+    expect(slots('Bo')).toEqual(rows)
+  })
+
+  it('folds pool, sources and chips of a tight or cramped pod into one line that scrolls sideways', () => {
+    show({ room: { height: 180 } })
     const bo = pod('Bo')
     expect(bo.querySelector('[data-slot="mana-slot"]')).toBeNull()
-    expect(
-      must(bo.querySelector('[data-slot="pod-top"]')).querySelector('[data-slot="mana-sources"]'),
-    ).toBeNull()
-    const picture = must(bo.querySelector('[data-slot="seat-corner"]'))
-    expect(picture.nextElementSibling).toBe(bo.querySelector('[data-slot="pod-more"]'))
-    // One line of chips that scrolls sideways, so the cramped column keeps a single row under the corner.
-    expect(bo.querySelector('[data-slot="pod-more"]')).toHaveClass('overflow-x-auto', 'whitespace-nowrap')
-    expect(bo.querySelector('[data-slot="pod-more"]')).not.toHaveClass('flex-wrap')
+    const more = must(bo.querySelector('[data-slot="pod-more"]'))
+    expect(more).toHaveClass('overflow-x-auto', 'whitespace-nowrap', 'h-7', 'shrink-0')
+    expect(more).not.toHaveClass('flex-wrap')
+    expect(more.querySelector('[data-slot="mana-sources"]')).not.toBeNull()
+    expect(more.querySelector('[data-slot="commander-damage"]')).not.toBeNull()
   })
 
-  it('draws chips where the chips under the corner leave less than the least picture, so the column does not scroll', () => {
-    // 20 px above and 60 under: a column of 150 px leaves the corner 36 px.
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.dataset['slot'] === 'pod-more' ? 60 : 20
-    })
-    show({ room: { height: 150, card: 120 } })
+  it("has no scroller and no cap of its own: the corner is the pod's own row and the column scrolls a pod it cannot hold", () => {
+    show({ room: { height: 240 } })
     const bo = pod('Bo')
-    expect(bo.querySelector('[data-slot="seat-corner"]')).toBeNull()
-    expect(bo.querySelector('[data-slot="corner-chips"]')).not.toBeNull()
-  })
-
-  it('leaves a column at the cramped limit with the full blocks', () => {
-    show({ room: { height: POD_CRAMPED_PX, card: 120 } })
-    expect(pod('Bo').querySelector('[data-slot="mana-slot"]')).not.toBeNull()
-    expect(pod('Bo').querySelector('[data-slot="pod-more"]')).toBeEmptyDOMElement()
-  })
-})
-
-describe('a pod taller than its column', () => {
-  it('keeps the zones in view: the blocks above the corner shrink and scroll, the corner does not', () => {
-    show({ room: { height: 240, card: 120 } })
-    const bo = pod('Bo')
-    expect(bo).toHaveClass('flex', 'flex-col', 'max-h-full')
-    const scroller = must(bo.querySelector('[data-slot="pod-top-scroll"]'))
-    expect(scroller).toHaveClass('fade-scroll', 'min-h-0')
-    expect(scroller.querySelector('[data-slot="pod-top"]')).not.toBeNull()
+    expect(bo).toHaveClass('flex', 'flex-col')
+    expect(bo.querySelector('.fade-scroll')).toBeNull()
     const zones = must(bo.querySelector('[data-slot="seat-corner"], [data-slot="corner-chips"]'))
-    expect(scroller.contains(zones)).toBe(false)
     expect(zones.parentElement).toBe(bo)
-  })
-
-  it('leaves a cramped pod uncapped, so its name row and life stay over the corner and the column scrolls', () => {
-    show({ room: { height: POD_CRAMPED_PX - 1, card: 120 } })
-    expect(pod('Bo')).not.toHaveClass('max-h-full')
   })
 })

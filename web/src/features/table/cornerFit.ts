@@ -1,12 +1,10 @@
-/** Pure sizes of a seat's corner: how large the pictures of its commanders, graveyard and exile are drawn in the room a pod column leaves. */
+/** Pure sizes of a seat's pod panel: its rows by the height of its column, and how large the pictures of its commanders, graveyard and exile are drawn in the room they leave. */
 import { POD_COLUMN_PX } from './layout'
 
 /** The space between the pictures of a corner in px. */
 export const CORNER_GAP_PX = 4
 /** The smallest picture a corner draws, the width of the smallest card the fit engine draws; under it the corner keeps its chips. */
 export const CORNER_MIN_PX = 44
-/** A picture is this share of the lane card width, so the corner reads smaller than the cards of the board beside it. */
-export const CORNER_SHARE = 0.6
 /** The padding of a pod panel (`p-2`) and the gap between its blocks (`gap-2`) in px. */
 export const POD_PAD_PX = 8
 export const POD_GAP_PX = 8
@@ -14,6 +12,8 @@ export const POD_GAP_PX = 8
 export const POD_EDGE_PX = 2
 /** The width inside a pod panel in px: the pictures of a corner lie in it. */
 export const CORNER_ROOM_PX = POD_COLUMN_PX - 2 * POD_PAD_PX
+/** The widest picture a corner draws: two of them fill the pod's width. */
+export const CORNER_MAX_PX = Math.floor((CORNER_ROOM_PX - CORNER_GAP_PX) / 2)
 /** The px a second partner adds to its slot: its head shows above the one over it. */
 export const PARTNER_HEAD_PX = 16
 
@@ -28,13 +28,11 @@ export interface CornerInput {
   width: number
   /** The height left for the corner in px; null while the pod is not measured. */
   height: number | null
-  /** The width of the creatures of the board beside the pod in px; null while it is not measured. */
-  card: number | null
   /** The px the tallest slot grows by: a partner pair's second head. */
   extra?: number
 }
 
-/** The grid of pictures: their columns and their box in px. */
+/** The row of pictures: how many stand in it and their box in px. */
 export interface CornerPlan {
   columns: number
   width: number
@@ -48,72 +46,94 @@ export function pictureHeight(width: number): number {
   return Math.round(whole(width) * ASPECT)
 }
 
-/** The width of a picture on a board of `card` px: `CORNER_SHARE` of it, at least `CORNER_MIN_PX`; the minimum while the board is not measured. */
-export function pictureWidth(card: number | null): number {
-  return card === null ? CORNER_MIN_PX : Math.max(CORNER_MIN_PX, whole(card * CORNER_SHARE))
-}
-
 /**
- * The largest picture of the grid that fits: at most `pictureWidth(card)`, in as many columns as give the widest
- * picture in the room (fewer rows win a tie). Null where even the least picture does not fit the height, so the corner
- * keeps its chips. With no height measured (a test, a hidden zone) the least picture is drawn in one row.
+ * The pictures of a corner in one row: the widest that fits the room across and up, at most `CORNER_MAX_PX`. Null
+ * where even the least picture does not fit, so the corner keeps its chips. With no height measured (a test, a hidden
+ * zone) the least picture is drawn.
  */
 export function planCorner(input: CornerInput): CornerPlan | null {
   const slots = whole(input.slots)
   if (slots === 0) return null
-  const room = whole(input.width)
-  const extra = whole(input.extra ?? 0)
-  // A height that is not measured cannot be checked: the least picture, whatever the card.
-  const cap = input.height === null ? CORNER_MIN_PX : pictureWidth(input.card)
-  let best: CornerPlan | null = null
-  for (let columns = slots; columns >= 1; columns -= 1) {
-    const rows = Math.ceil(slots / columns)
-    const across = Math.floor((room - (columns - 1) * CORNER_GAP_PX) / columns)
-    const up =
-      input.height === null
-        ? Infinity
-        : Math.floor((whole(input.height) - extra - (rows - 1) * CORNER_GAP_PX) / rows / ASPECT)
-    const width = Math.min(cap, across, up)
-    if (width >= CORNER_MIN_PX && (best === null || width > best.width)) {
-      best = { columns, width, height: pictureHeight(width) }
-    }
-  }
-  return best
+  const across = Math.floor((whole(input.width) - (slots - 1) * CORNER_GAP_PX) / slots)
+  const up =
+    input.height === null
+      ? CORNER_MIN_PX
+      : Math.floor((whole(input.height) - whole(input.extra ?? 0)) / ASPECT)
+  const width = Math.min(CORNER_MAX_PX, across, up)
+  return width >= CORNER_MIN_PX ? { columns: slots, width, height: pictureHeight(width) } : null
 }
+
+/** The heights in px of a pod panel's fixed rows: none of them wraps, so the pod's height follows from its tier alone. */
+export const POD_ROW = {
+  /** The name row. */
+  name: 24,
+  /** The life figure's row. */
+  life: 40,
+  /** The untapped sources' line of the mana block. */
+  sources: 20,
+  /** The pool's line of the mana block. */
+  pool: 24,
+  /** A row of chips that scrolls sideways; `lineCoarse` under a coarse pointer, whose chips are 32 px high. */
+  line: 28,
+  lineCoarse: 36,
+} as const
 
 /**
- * The room a pod column leaves for the corner: its height less the pod's padding, the blocks above and the gap
- * between, and the chips `below` it (with their gap) where a cramped column lays them there.
- */
-export function cornerHeight(
-  column: number | null,
-  above: number | null,
-  below: number | null = null,
-): number | null {
-  if (column === null || above === null) return null
-  const under = below === null || below <= 0 ? 0 : below + POD_GAP_PX
-  return Math.max(0, column - POD_EDGE_PX - 2 * POD_PAD_PX - above - POD_GAP_PX - under)
-}
-
-/** A pod column shorter than this (px) cannot hold the pod's full blocks and the least picture: the pod folds its chips into the name and pool rows. */
-export const POD_TIGHT_PX = 220
-
-/** Whether a column of `height` px is tight; one that is not measured is not. */
-export function podIsTight(height: number | null): boolean {
-  return height !== null && height < POD_TIGHT_PX
-}
-
-/** A pod column shorter than this (px) cannot hold the least picture under the tight blocks: only the name row and life stay above the corner. */
-export const POD_CRAMPED_PX = 160
-
-/** Whether a column of `height` px is cramped; one that is not measured is not. */
-/**
- * The least pod column that draws the corner's least picture under the tight blocks: the name row, the figures beside
- * the life, a pool and its chips on two lines (112 px), the gap and a picture `CORNER_MIN_PX` wide, with the panel's
- * edge and padding.
+ * The least pod column that draws the corner's least picture: the name row, the life row, one row of chips and a
+ * picture `CORNER_MIN_PX` wide, with the gaps, the panel's edge and padding (196 px); the split's floor for it.
  */
 export const POD_PICTURES_PX = 200
 
-export function podIsCramped(height: number | null): boolean {
-  return height !== null && height < POD_CRAMPED_PX
+/** The least pod column the split leaves: it holds a cramped pod, whose zones are a row of chips (156 px). */
+export const POD_CRAMPED_PX = 160
+
+/**
+ * How a pod panel lays its rows out: `roomy` keeps the mana block (sources over pool) above the pictures and the
+ * chips under them; `tight` folds pool, sources and chips into one row that scrolls sideways; `cramped` also draws
+ * the zones as chips.
+ */
+export type PodTier = 'roomy' | 'tight' | 'cramped'
+
+/** What `planPod` needs: all of it comes from the column and the game's format, none from what the pod shows. */
+export interface PodInput {
+  /** The height of the pod's column in px; null while it is not measured. */
+  height: number | null
+  /** The pictures of the corner (`CornerInput.slots`) and the px a partner pair adds (`CornerInput.extra`). */
+  slots: number
+  extra?: number
+  /** The main pointer is a finger: a row of chips is 8 px higher. */
+  coarse?: boolean
+}
+
+/** The rows of a pod and the pictures of its corner; `corner` is null where the corner is chips. */
+export interface PodPlan {
+  tier: PodTier
+  corner: CornerPlan | null
+}
+
+/** The room of a `tier` pod's corner in a column of `height` px: the column less the pod's fixed rows, gaps, edge and padding. */
+export function cornerRoom(height: number, tier: Exclude<PodTier, 'cramped'>, coarse = false): number {
+  const line = coarse ? POD_ROW.lineCoarse : POD_ROW.line
+  const head = POD_EDGE_PX + 2 * POD_PAD_PX + POD_ROW.name + POD_GAP_PX + POD_ROW.life + POD_GAP_PX
+  const rows = tier === 'roomy' ? POD_ROW.sources + POD_ROW.pool + POD_GAP_PX + line : line
+  return Math.max(0, whole(height) - head - rows - POD_GAP_PX)
+}
+
+/**
+ * The rows and pictures of a pod panel from the height of its column alone, so nothing the pod shows (mana, chips,
+ * clocks, a card size of the board) resizes or moves a picture. A column takes the roomy rows only where they leave
+ * the pictures as wide as the tight rows would, so a picture never shrinks as the column grows. A column that is not
+ * measured is roomy with the least pictures.
+ */
+export function planPod(input: PodInput): PodPlan {
+  const { slots, extra = 0, coarse = false } = input
+  const fit = (height: number | null): CornerPlan | null =>
+    planCorner({ slots, width: CORNER_ROOM_PX, height, extra })
+  if (input.height === null) return { tier: 'roomy', corner: fit(null) }
+  const tight = fit(cornerRoom(input.height, 'tight', coarse))
+  if (tight === null) return { tier: 'cramped', corner: null }
+  const roomy = fit(cornerRoom(input.height, 'roomy', coarse))
+  return roomy !== null && roomy.width >= tight.width
+    ? { tier: 'roomy', corner: roomy }
+    : { tier: 'tight', corner: tight }
 }

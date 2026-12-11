@@ -82,7 +82,7 @@ function FilledZone({ zone, owner, ids, width, height, coach }: ZonePictureProps
         {...handlers}
         className={cn(
           BOX,
-          'outline-offset-2 outline-primary focus-visible:outline-2',
+          'ring-1 ring-foreground/15 outline-offset-2 outline-primary transition-shadow hover:ring-2 hover:ring-foreground/40 focus-visible:outline-2 motion-reduce:transition-none',
           name === undefined && 'bg-muted',
           legal > 0 && LEGAL_RING,
         )}
@@ -91,7 +91,7 @@ function FilledZone({ zone, owner, ids, width, height, coach }: ZonePictureProps
         <span
           aria-hidden="true"
           data-slot="zone-count"
-          className="absolute right-0 bottom-0 inline-flex items-center gap-1 rounded-tl-md rounded-br-md bg-foreground px-1 text-xs leading-4 font-semibold text-background tabular-nums"
+          className="absolute inset-x-0 bottom-0 flex h-5 items-center justify-center gap-1 rounded-b-md bg-black/75 text-xs font-semibold text-white tabular-nums"
         >
           <Icon className="size-3" />
           {ids.length}

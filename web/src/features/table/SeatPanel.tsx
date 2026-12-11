@@ -1,6 +1,6 @@
 import { useSeatAnchor } from '@/features/learn/seatAnchors'
 import { ChevronDown, Crosshair, GhostIcon } from 'lucide-react'
-import { memo, useContext, useRef, useState } from 'react'
+import { memo, useContext, useState } from 'react'
 import { BossBarContext } from './campaign/useBossAbilities'
 import type { MouseEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
@@ -9,7 +9,7 @@ import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
 import { DamageChips, TaxChips, useCommanderChips } from './CommanderChips'
-import { cornerHeight, podIsCramped, podIsTight } from './cornerFit'
+import { planPod } from './cornerFit'
 import { useEnchantChips } from './enchantChips'
 import { EnchantChips } from './EnchantChips'
 import { useDefender } from './combat/defender'
@@ -51,9 +51,8 @@ import {
   shownHandOf,
 } from './selectors'
 import { describeMulligan } from './turnText'
-import { useBoxHeight } from './useBoxHeight'
-import { useEdgeFade } from './useEdgeFade'
-import { SeatCorner } from './SeatCorner'
+import { useCoarsePointer } from './useCoarsePointer'
+import { cornerSlots, SeatCorner } from './SeatCorner'
 import { LibraryTopChip } from './LibraryTopChip'
 import { RevealedChip } from './RevealedChip'
 import { RingChip } from './RingChip'
@@ -81,6 +80,19 @@ interface SeatPanelProps {
   /** A `oneRow` line keeps to its name row, a toggle beside the life showing its figures (a short phone's boss). */
   fold?: boolean
 }
+
+/**
+ * One row of a pod that never wraps: what does not fit scrolls sideways under a fading end, so the row keeps its height
+ * whatever it holds.
+ */
+const POD_LINE =
+  'flex min-w-0 shrink-0 items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain pe-2 whitespace-nowrap [scrollbar-width:none] *:shrink-0 [mask-image:linear-gradient(to_right,black_calc(100%-0.5rem),transparent)]'
+
+/** The floating mana of a pod: one line in a tinted pill, so it reads apart from the untapped sources beside it. */
+const POOL_PILL = 'h-5 flex-nowrap gap-x-1.5 rounded-full bg-primary/15 px-1.5 text-xs ring-1 ring-primary/30'
+
+/** The height of a row of chips: 2 px around a chip for its ring, more under a finger (`POD_ROW.line`). */
+const POD_LINE_H = 'h-7 pointer-coarse:h-9'
 
 /** How a pod reads while an attack is aimed: a seat that may be attacked has an outline, the one chosen a filled one. */
 function defenderClass(state: DefenderState | undefined): string | undefined {
@@ -188,15 +200,8 @@ export const SeatPanel = memo(function SeatPanel({
   const attacked = useAttacked(seat)
   const team = useSeatTeam(seat)
   const commanderGame = usePlay((state) => state.view?.format.toLowerCase() === 'commander')
-  // The blocks above the corner: its room is the column less these (the column is measured by `PodColumn`).
-  const above = useRef<HTMLDivElement>(null)
-  const aboveHeight = useBoxHeight(above)
-  const topScroll = useRef<HTMLDivElement>(null)
-  useEdgeFade(topScroll)
-  // The chips a cramped column lays under the corner, which the corner leaves room for, so the column never scrolls.
-  const below = useRef<HTMLDivElement>(null)
-  const belowHeight = useBoxHeight(below)
   const room = usePodRoom()
+  const coarse = useCoarsePointer()
   // Over a boss's side the abilities bar carries the phase track, so the boss's pod leaves it out.
   const barred = useContext(BossBarContext)
   if (player === undefined) return null
@@ -257,7 +262,7 @@ export const SeatPanel = memo(function SeatPanel({
     attacked && ATTACKED_EDGE,
   )
   const line = variant === 'line'
-  const mana = <LiveManaPool pool={player.mana} />
+  const mana = <LiveManaPool pool={player.mana} className={POOL_PILL} />
   const notes = (
     <>
       {player.boss && !barred ? <BossTrack boss={player.boss} /> : null}
@@ -279,13 +284,9 @@ export const SeatPanel = memo(function SeatPanel({
       <TurnTimeMark seat={seat} />
     </>
   )
-  // The name keeps its width and the chips after it wrap to a second line, so a narrow pod never cuts the name; a
-  // two-line pod (`oneRow`) keeps the name line to one row instead: the name is cut short, its title the whole name.
+  // The name line is one row in every pod: a name too long for it is cut short, its title the whole name.
   const name = (
-    <div
-      data-slot="pod-name"
-      className={cn('flex min-w-0 items-center gap-x-1.5 gap-y-0.5', oneRow ? 'flex-nowrap' : 'flex-wrap')}
-    >
+    <div data-slot="pod-name" className="flex min-w-0 flex-nowrap items-center gap-x-1.5">
       <SeatDot seat={seat} />
       <h3 title={owner} className="truncate font-display text-sm leading-5 font-semibold">
         {owner}
@@ -321,6 +322,7 @@ export const SeatPanel = memo(function SeatPanel({
       ) : (
         <ZoneButton zone="hand" owner={owner} ids={theirHand} density="line" />
       )
+    const library = <LibraryChip seat={seat} owner={owner} count={counts.library} density="line" />
     const grave = (
       <ZoneButton
         zone="graveyard"
@@ -331,175 +333,192 @@ export const SeatPanel = memo(function SeatPanel({
         coach={graveyardCoach}
       />
     )
+    // The cards a seat owns outside the game's piles, each chip opening its list.
+    const zones = (
+      <>
+        <ZoneButton zone="exile" owner={owner} ids={exile} density="line" thumbs={!oneRow} />
+        {commanders.length > 0 ? (
+          <ZoneButton zone="command" owner={owner} ids={commanders} density="line" thumbs={!oneRow} />
+        ) : null}
+        {satchel}
+      </>
+    )
+    const marksOfSeat = (
+      <>
+        <TaxChips chips={chips.tax} density="line" />
+        <DamageChips chips={chips.damage} density="line" />
+        <PlayerCounterChips owner={owner} player={player} density="line" />
+        <EnchantChips chips={enchants} density="line" />
+        <PlayerEffectChips owner={owner} player={player} density="line" />
+        {notes}
+      </>
+    )
+    const rest = (
+      <>
+        {flags.you ? <LibraryTopChip player={player} /> : null}
+        <RevealedChip owner={owner} player={player} density="line" />
+        <RingChip owner={owner} player={player} density="line" />
+        <SpeedChip owner={owner} player={player} density="line" />
+        <CompanionChip owner={owner} player={player} />
+        <StickerSheetsChip player={player} />
+        {counts.attractions > 0 ? (
+          <CountChip zone="attractions" count={counts.attractions} density="line" />
+        ) : null}
+        {counts.contraptions > 0 ? (
+          <CountChip zone="contraptions" count={counts.contraptions} density="line" />
+        ) : null}
+      </>
+    )
+    const lands = <LandSummary seat={seat} owner={owner} density="line" />
+    const pool = <LiveManaPool pool={player.mana} className={POOL_PILL} />
     return (
       <section
         {...marks}
         data-variant="line"
         style={seatHueStyle(seat)}
         className={cn(
-          '@container relative plaque flex min-w-0 flex-col gap-1 rounded-xl px-2 text-card-foreground',
-          oneRow ? 'py-0.5' : 'py-1',
+          '@container relative plaque flex min-w-0 flex-col rounded-xl px-2 text-card-foreground',
+          oneRow ? 'gap-1 py-0.5' : 'gap-0.5 py-1',
           ring,
           eliminated && 'border-l-4 border-destructive',
           player.boss ? 'border-2 border-boss' : SEAT_EDGE,
           defenderClass(defender.state),
         )}
       >
-        <div className={cn('flex min-w-0 gap-x-2 gap-y-1', oneRow ? 'flex-col' : 'flex-wrap items-center')}>
-          {/* The name and life keep one line where the pod is wide enough: the figures after them wrap first, so a team chip
-              never runs into the life beside it. */}
-          <div className="flex min-w-fit flex-1 items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <CommanderPortrait ids={commanders} className={oneRow ? 'size-6' : 'size-8'} />
-              {name}
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {/* A two-line pod keeps the hand and the graveyard beside the life, in view while its figures' row scrolls. */}
-              {oneRow ? (
-                <div
-                  role="group"
-                  aria-label={`${owner}'s hand and graveyard`}
-                  data-slot="pod-key"
-                  className="flex items-center gap-1"
-                >
-                  {hand}
-                  {grave}
-                </div>
-              ) : null}
-              <AttackBadges seat={seat} />
-              <SeatForecast seat={seat} />
-              <WalkerForecast seat={seat} />
-              <LifeForecast seat={seat} />
-              <Life
-                seat={seat}
-                life={player.life}
-                as="span"
-                // Two lines of a crowded grid's pod are as high as its figures' row: the life keeps its size on a 24 px line.
-                className={cn('text-2xl font-semibold tabular-nums', oneRow && 'leading-6')}
-                team={team}
-                spirit={player.spirit === true}
-              />
-              {fold && oneRow ? (
-                <button
-                  type="button"
-                  data-slot="pod-fold"
-                  aria-expanded={!folded}
-                  aria-label={folded ? `Show ${owner}'s zones` : `Hide ${owner}'s zones`}
-                  title={folded ? `Show ${owner}'s zones` : `Hide ${owner}'s zones`}
-                  onClick={() => setUnfolded((was) => !was)}
-                  // The hit area reaches past the 16 px chevron, a thumb's width.
-                  className="-my-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                      'size-4 transition-transform motion-reduce:transition-none',
-                      !folded && 'rotate-180',
-                    )}
-                  />
-                </button>
-              ) : null}
-            </div>
+        {/* The name row never wraps: the name is cut short before the figures beside the life give way. */}
+        <div
+          data-slot="pod-head"
+          className={cn('flex min-w-0 shrink-0 items-center justify-between gap-2', oneRow ? 'h-6' : 'h-8')}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <CommanderPortrait ids={commanders} className={oneRow ? 'size-6' : 'size-8'} />
+            {name}
           </div>
-          {/* One row of figures: a crowded grid keeps every pod two lines high, so the boards under them keep their room. */}
-          <div
-            data-slot={oneRow ? 'pod-figures' : undefined}
-            className={
-              folded
-                ? 'hidden'
-                : oneRow
-                  ? 'flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1rem),transparent)] *:shrink-0'
-                  : 'contents'
-            }
-          >
-            {/* The lands lead the row: their chip and what they leave untapped stay in view however many figures follow (a phone, whose lands show it, keeps the chip). */}
-            {oneRow ? (
-              <>
-                <LandSummary seat={seat} owner={owner} density="line" />
-                <UntappedSources seat={seat} className="flex-nowrap max-sm:hidden" />
-              </>
-            ) : null}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {/* Beside the life, in view while the rows under it scroll: the hand with the graveyard of a two-line pod,
+                with the library of a roomy one, whose zones have a row of their own. */}
             <div
               role="group"
-              aria-label={`${owner}'s zones`}
-              className={cn(
-                'flex max-w-full min-w-0 items-center gap-1',
-                oneRow ? 'max-w-none shrink-0' : 'flex-wrap',
-              )}
+              aria-label={oneRow ? `${owner}'s hand and graveyard` : `${owner}'s hand and library`}
+              data-slot="pod-key"
+              className="flex items-center gap-1"
             >
-              {timers}
-              {oneRow ? null : hand}
-              <LibraryChip seat={seat} owner={owner} count={counts.library} density="line" />
-              {flags.you ? <LibraryTopChip player={player} /> : null}
-              <RevealedChip owner={owner} player={player} density="line" />
-              <RingChip owner={owner} player={player} density="line" />
-              <SpeedChip owner={owner} player={player} density="line" />
-              <PlayerCounterChips owner={owner} player={player} density="line" />
-              <PlayerEffectChips owner={owner} player={player} density="line" />
-              <CompanionChip owner={owner} player={player} />
-              <StickerSheetsChip player={player} />
-              {counts.attractions > 0 ? (
-                <CountChip zone="attractions" count={counts.attractions} density="line" />
-              ) : null}
-              {counts.contraptions > 0 ? (
-                <CountChip zone="contraptions" count={counts.contraptions} density="line" />
-              ) : null}
-              {oneRow ? null : <LandSummary seat={seat} owner={owner} density="line" />}
-              {oneRow ? null : grave}
-              <ZoneButton zone="exile" owner={owner} ids={exile} density="line" thumbs={!oneRow} />
-              {commanders.length > 0 ? (
-                <ZoneButton zone="command" owner={owner} ids={commanders} density="line" thumbs={!oneRow} />
-              ) : null}
-              {satchel}
+              {hand}
+              {oneRow ? grave : library}
             </div>
-            {/* The status flows on after the zones in the same lines, so a pod head takes as few lines as its width allows. */}
-            <div
-              data-slot="pod-status"
-              className={cn(
-                'contents empty:hidden',
-                oneRow && '*:shrink-0 *:flex-nowrap *:whitespace-nowrap',
-              )}
-            >
-              {/* A phone keeps the pod to its figures: the lands under it show what is untapped. */}
-              {oneRow ? null : <UntappedSources seat={seat} className="max-sm:hidden" />}
-              {mana}
-              <TaxChips chips={chips.tax} density="line" />
-              <DamageChips chips={chips.damage} density="line" />
-              <EnchantChips chips={enchants} density="line" />
-              {notes}
-            </div>
+            <AttackBadges seat={seat} />
+            <SeatForecast seat={seat} />
+            <WalkerForecast seat={seat} />
+            <LifeForecast seat={seat} />
+            <Life
+              seat={seat}
+              life={player.life}
+              as="span"
+              // Two lines of a crowded grid's pod are as high as its figures' row: the life keeps its size on a 24 px line.
+              className={cn('font-semibold tabular-nums', oneRow ? 'text-2xl leading-6' : 'text-3xl')}
+              team={team}
+              spirit={player.spirit === true}
+            />
+            {fold && oneRow ? (
+              <button
+                type="button"
+                data-slot="pod-fold"
+                aria-expanded={!folded}
+                aria-label={folded ? `Show ${owner}'s zones` : `Hide ${owner}'s zones`}
+                title={folded ? `Show ${owner}'s zones` : `Hide ${owner}'s zones`}
+                onClick={() => setUnfolded((was) => !was)}
+                // The hit area reaches past the 16 px chevron, a thumb's width.
+                className="-my-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    'size-4 transition-transform motion-reduce:transition-none',
+                    !folded && 'rotate-180',
+                  )}
+                />
+              </button>
+            ) : null}
           </div>
         </div>
+        {oneRow ? (
+          // One row of figures: a crowded grid keeps every pod two lines high, so the boards under them keep their room.
+          <div data-slot="pod-figures" className={folded ? 'hidden' : cn(POD_LINE, POD_LINE_H)}>
+            {/* The lands lead the row: their chip and what they leave untapped stay in view however many figures follow
+                (a phone, whose lands show it, keeps the chip). */}
+            {lands}
+            <UntappedSources seat={seat} className="flex-nowrap max-sm:hidden" />
+            <div role="group" aria-label={`${owner}'s zones`} className="flex items-center gap-1">
+              {timers}
+              {library}
+              {rest}
+              {zones}
+            </div>
+            <div data-slot="pod-status" className="contents">
+              {pool}
+              {marksOfSeat}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* A roomy pod has two rows under the name, each one line whatever it holds: the zones with what marks
+                the seat, then its mana. Tapping a land or floating mana changes a figure and moves no row. */}
+            <div data-slot="pod-zones" className={cn(POD_LINE, POD_LINE_H)}>
+              <div role="group" aria-label={`${owner}'s zones`} className="flex items-center gap-1">
+                {grave}
+                {zones}
+              </div>
+              <div data-slot="pod-status" className="contents">
+                {marksOfSeat}
+              </div>
+            </div>
+            <div data-slot="pod-mana" className={cn(POD_LINE, POD_LINE_H)}>
+              {lands}
+              {/* A phone keeps the pod to its figures: the lands under it show what is untapped. */}
+              <UntappedSources seat={seat} className="flex-nowrap max-sm:hidden" />
+              {pool}
+              {timers}
+              {rest}
+            </div>
+          </>
+        )}
         {words === '' ? null : <p className="sr-only">{words}</p>}
       </section>
     )
   }
 
-  // A short column folds the other chips into the pool's row, so the corner keeps the room for its pictures.
-  const tight = podIsTight(room.height)
-  // A column too short for the least picture under even the tight blocks keeps only the name row and life above the
-  // corner; the pool, the untapped sources and the other chips lie under it, where the column scrolls to them.
-  const cramped = podIsCramped(room.height)
+  // The rows of a panel and its pictures follow from the column's height alone (`planPod`): nothing the pod shows
+  // resizes or moves them.
+  const commandSlot = commanderGame && (player.commanders?.length ?? 0) > 0
+  const { tier, corner } = planPod({
+    height: room.height,
+    coarse,
+    ...cornerSlots(commanders.length, flags.you, commandSlot),
+  })
+  const roomy = tier === 'roomy'
   // Beside the life the hand and library are quiet figures without a chip's background.
   const handChips = (
     <>
       {theirHand === null ? (
         <CountChip zone="hand" count={counts.hand} density="tile" />
       ) : (
-        <ZoneButton zone="hand" owner={owner} ids={theirHand} density="line" />
+        <ZoneButton zone="hand" owner={owner} ids={theirHand} density="line" className="h-5" />
       )}
       <LibraryChip seat={seat} owner={owner} count={counts.library} density="tile" />
-      <LandSummary seat={seat} owner={owner} density="tile" />
     </>
   )
   const extraChips = (
     <>
+      <LandSummary seat={seat} owner={owner} density="line" />
       {flags.you ? <LibraryTopChip player={player} /> : null}
       {satchel}
+      {/* One damage chip is the figure alone; with several each keeps the name of its commander. */}
+      <DamageChips chips={chips.damage} density="line" compact={chips.damage.length === 1} />
+      <TaxChips chips={taxLoose} density="line" compact />
+      <PlayerCounterChips owner={owner} player={player} density="line" />
       <RevealedChip owner={owner} player={player} density="line" />
       <RingChip owner={owner} player={player} density="line" />
       <SpeedChip owner={owner} player={player} density="line" />
-      <PlayerCounterChips owner={owner} player={player} density="line" />
       <PlayerEffectChips owner={owner} player={player} density="line" />
       <CompanionChip owner={owner} player={player} />
       <StickerSheetsChip player={player} />
@@ -509,99 +528,82 @@ export const SeatPanel = memo(function SeatPanel({
       {counts.contraptions > 0 ? (
         <CountChip zone="contraptions" count={counts.contraptions} density="line" />
       ) : null}
-      {/* One damage chip is the figure alone; with several each keeps the name of its commander. */}
-      <DamageChips
-        chips={chips.damage}
-        density="line"
-        compact={chips.damage.length === 1}
-        className="max-w-full"
-      />
-      <TaxChips chips={taxLoose} density="line" className="max-w-full" />
       <EnchantChips chips={enchants} density="line" />
     </>
   )
+  const sources = <UntappedSources seat={seat} dense className="flex-nowrap" />
   return (
     <section
       {...marks}
       data-variant="panel"
-      data-tight={tight || undefined}
+      data-tier={tier}
       style={seatHueStyle(seat)}
       className={cn(
-        '@container relative flex min-w-0 flex-col gap-2 plaque rounded-xl p-2 text-card-foreground',
-        // The column's height caps the pod: the blocks above the corner give way and scroll, so the zones stay in view.
-        // A cramped pod keeps its name row and life over the corner, and the column scrolls to the chips under it.
-        !cramped && 'max-h-full',
+        '@container relative flex min-w-0 flex-col plaque rounded-xl p-2 text-card-foreground',
+        // A cramped pod's rows stand closer, so it fits the least column the split leaves (`POD_CRAMPED_PX`).
+        tier === 'cramped' ? 'gap-1.5' : 'gap-2',
         ring,
         eliminated && 'border-l-4 border-destructive',
         player.boss ? 'border-2 border-boss' : SEAT_EDGE,
         defenderClass(defender.state),
       )}
     >
-      {/* Everything above the corner: its height does not depend on how the corner is drawn, so the corner can be sized by it.
-          It is measured inside its scroller, at its whole height, however much of it the column shows. */}
-      <div ref={topScroll} data-slot="pod-top-scroll" className="fade-scroll min-h-0 shrink">
-        <div ref={above} data-slot="pod-top" className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-          {/* The name has the whole width; under it the clocks and the hand and library stand beside the life figure,
-            at its right, so the largest figure never shares a row with words that could run into it. */}
-          <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1">
-            <div
-              data-slot="pod-name-row"
-              className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1"
-            >
-              {name}
-              {/* The attacks at the seat and what they would do stand at the end of its name row, clear of the figures
-                  beside the life. */}
-              <span className="ml-auto flex shrink-0 items-center gap-1 empty:hidden">
-                <AttackBadges seat={seat} />
-                <WalkerForecast seat={seat} short />
-                <LifeForecast seat={seat} />
-              </span>
-            </div>
-            <div
-              data-slot="pod-meta"
-              className="flex min-w-0 flex-wrap content-center items-center gap-x-2 gap-y-0.5 self-stretch"
-            >
-              {handChips}
-              {timers}
-            </div>
-            <div className="flex items-center gap-1.5 justify-self-end">
-              <SeatForecast seat={seat} />
-              <Life
-                seat={seat}
-                life={player.life}
-                as="p"
-                // The display face's figures reach 2 px under a `leading-none` line: the padding keeps them inside the
-                // blocks' scroller, which would otherwise scroll and fade for them.
-                className={cn('pb-0.5', cramped ? 'text-3xl font-semibold tabular-nums' : 'text-life')}
-                team={team}
-                spirit={player.spirit === true}
-              />
-            </div>
-            {cramped ? null : (
-              <div {...manaCoach} className="col-span-full grid grid-cols-[minmax(0,1fr)] gap-0.5">
-                {/* Room for the pool is kept under the name, so nothing moves when mana floats. */}
-                <div
-                  data-slot="mana-slot"
-                  className={cn('min-h-5', tight && 'flex flex-wrap items-center gap-1')}
-                >
-                  {mana}
-                  {tight ? extraChips : null}
-                </div>
-                <UntappedSources seat={seat} />
-              </div>
-            )}
-          </header>
-          {words === '' ? null : <p className="sr-only">{words}</p>}
-          <div data-slot="pod-status" className="grid content-start gap-1 empty:hidden">
-            {notes}
-          </div>
-          {tight ? null : (
-            <div data-slot="pod-counts" className="flex flex-wrap gap-1 empty:hidden">
-              {extraChips}
-            </div>
-          )}
+      {/* Every row above the corner has one height and one line: a figure that changes never moves a row or a picture. */}
+      <div
+        data-slot="pod-name-row"
+        // Beside attack badges the name keeps the room of the "you" mark: the pod at your own board needs no word for it.
+        className="flex h-6 min-w-0 shrink-0 items-center justify-between gap-1.5 [&:has([data-slot=attack-badge])_[data-slot=you-mark]]:hidden"
+      >
+        {name}
+        {/* The attacks at the seat and what they would do stand at the end of its name row; the name gives way to them. */}
+        <span className="flex max-w-[60%] shrink-0 items-center gap-1 overflow-hidden empty:hidden">
+          <AttackBadges seat={seat} />
+          <WalkerForecast seat={seat} short />
+          <LifeForecast seat={seat} />
+        </span>
+      </div>
+      <div data-slot="pod-life-row" className="flex h-10 min-w-0 shrink-0 items-center justify-between gap-2">
+        <div className="flex min-w-0 shrink-0 items-center gap-1.5">
+          <Life
+            seat={seat}
+            life={player.life}
+            as="p"
+            className="text-life"
+            team={team}
+            spirit={player.spirit === true}
+          />
+          <SeatForecast seat={seat} />
+        </div>
+        {/* Two lines of quiet figures at the life's right: the hand and library over the clocks. */}
+        <div
+          data-slot="pod-meta"
+          className="grid min-w-0 grid-rows-[1.25rem_1.25rem] justify-items-end overflow-hidden"
+        >
+          <span className="flex min-w-0 items-center gap-2">{handChips}</span>
+          <span className="flex min-w-0 items-center gap-1.5">{timers}</span>
         </div>
       </div>
+      {words === '' ? null : <p className="sr-only">{words}</p>}
+      {roomy ? (
+        // The mana block: what the seat could still make over what floats, each on a line of its own that is always
+        // there, so tapping a land moves nothing.
+        <div {...manaCoach} data-slot="pod-mana" className="grid shrink-0 grid-cols-[minmax(0,1fr)]">
+          <div data-slot="mana-sources-row" className={cn(POD_LINE, 'h-5')}>
+            {sources}
+          </div>
+          <div data-slot="mana-slot" className={cn(POD_LINE, 'h-6')}>
+            {mana}
+            {notes}
+          </div>
+        </div>
+      ) : (
+        <div {...manaCoach} data-slot="pod-more" className={cn(POD_LINE, POD_LINE_H)}>
+          {notes}
+          {mana}
+          {sources}
+          {extraChips}
+        </div>
+      )}
       <SeatCorner
         owner={owner}
         graveyardCoach={graveyardCoach}
@@ -609,26 +611,16 @@ export const SeatPanel = memo(function SeatPanel({
         exile={exile}
         commanders={commanders}
         inDock={flags.you}
-        commandSlot={commanderGame && (player.commanders?.length ?? 0) > 0}
+        commandSlot={commandSlot}
         tax={taxOnCards}
-        height={cornerHeight(room.height, aboveHeight, cramped ? belowHeight : null)}
-        card={room.card}
+        plan={corner}
       />
-      {/* Always in the page, so it is measured from the start; empty (and hidden) unless the column is cramped. One row
-          that scrolls sideways, its end fading, so the cramped column keeps one line of chips under the corner. */}
-      <div
-        ref={below}
-        data-slot="pod-more"
-        className="flex shrink-0 items-center gap-1 overflow-x-auto overscroll-x-contain pe-4 whitespace-nowrap [&>*]:shrink-0 [mask-image:linear-gradient(to_right,black_calc(100%-1rem),transparent)] [scrollbar-width:none] empty:hidden"
-      >
-        {cramped ? (
-          <>
-            {mana}
-            <UntappedSources seat={seat} />
-            {extraChips}
-          </>
-        ) : null}
-      </div>
+      {/* The chips under the pictures: the first of them lengthens the pod at its foot and moves nothing above it. */}
+      {roomy ? (
+        <div data-slot="pod-counts" className={cn(POD_LINE, POD_LINE_H, 'empty:hidden')}>
+          {extraChips}
+        </div>
+      ) : null}
     </section>
   )
 })

@@ -19,13 +19,14 @@ const TONE: Record<ManaType, PipTone> = {
 }
 
 /** One mana symbol, a coloured dot with the kind's letter; decoration, so name the mana in words beside it. */
-export function ManaDot({ type }: { type: ManaType }) {
+export function ManaDot({ type, className }: { type: ManaType; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
         'inline-flex size-4 items-center justify-center rounded-full text-xs font-bold ring-1 ring-foreground/25',
         PIP[TONE[type]],
+        className,
       )}
     >
       {manaLetter(type)}

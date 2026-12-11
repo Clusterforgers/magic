@@ -169,8 +169,6 @@ interface BattlefieldProps {
   size: CardSize
   /** `near` is the viewer's own side, `far` an opponent's: the bands mirror each other top to bottom. */
   facing: 'near' | 'far'
-  /** Told the creatures' card width of the fit in px (null before the zone is measured), which the seat's corner follows. */
-  onCardWidth?: (width: number | null) => void
 }
 
 /**
@@ -181,7 +179,7 @@ interface BattlefieldProps {
  * as it needs each one. The zone fits the largest card at which every lane fits its box (`layoutSeat`); what cannot
  * fit even at the smallest card scrolls inside, with the edge fade and a count of the boxes below.
  */
-export const Battlefield = memo(function Battlefield({ seat, size, facing, onCardWidth }: BattlefieldProps) {
+export const Battlefield = memo(function Battlefield({ seat, size, facing }: BattlefieldProps) {
   const coach = useSeatAnchor(seat, 'board')
   const own = usePlay((state) => state.seat === seat)
   const owner = useSeatNamer()(seat)
@@ -299,13 +297,9 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing, onCar
     })
   }, [])
   const { fit } = layout
-  const cardWidth = fit?.cardWidth ?? null
   useLayoutEffect(() => {
     hold.current = fit === null || fit.scrolls ? null : { width: fit.cardWidth, shape: fit.shape }
   }, [fit])
-  useLayoutEffect(() => {
-    onCardWidth?.(cardWidth)
-  }, [onCardWidth, cardWidth])
   // The bands' heights since the last size step: a band keeps its height until the card size or shape changes, so a
   // line that empties or a pile that shortens moves no lane beyond it (an opponent's board stands from the middle out).
   const bandHold = useRef<BandHold | null>(null)
