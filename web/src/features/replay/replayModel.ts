@@ -68,11 +68,11 @@ export function createCursor(steps: readonly EventBatch[]): ((index: number) => 
 
 /**
  * `view` laid out for `seat`: the table turns so that seat sits nearest, and it stays a spectator's view, so nothing can
- * be done on it. What the view holds is unchanged: a seat other than the viewer's own shows no hidden card.
+ * be done on it. What the view holds is unchanged: the replay of a seat holds that seat's hand and every card it knew.
  */
 export function withPerspective(view: StateView, seat: PlayerId): StateView {
   return { ...view, viewer: seat, spectator: true }
 }
 
-/** The seat a replay opens at: the asking account's own, else the first. */
-export const startSeat = (replay: Replay): PlayerId => replay.seat ?? 0
+/** The seat a replay opens at: the one its steps are seen from. */
+export const startSeat = (replay: Replay): PlayerId => replay.viewer
