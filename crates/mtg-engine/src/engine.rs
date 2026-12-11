@@ -306,10 +306,10 @@ impl Engine {
     /// [`apply`](Engine::apply) to `side`, a decision asked beside the pending one, or else to the pending one.
     fn apply_to(
         &mut self,
-        side: Option<Decision>,
+        side: Option<&Decision>,
         answer: Answer,
     ) -> Result<Vec<Event>, EngineError> {
-        let decision = match &side {
+        let decision = match side {
             Some(decision) => decision,
             None => self.decision.as_ref().ok_or(EngineError::NoDecision)?,
         };
