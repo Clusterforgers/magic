@@ -60,7 +60,10 @@ pub(super) fn named(state: &GameState, source: ObjectRef, noted: Vec<Counted>) -
 /// The variable amounts the spell or ability `id` on the stack would work out if it resolved now, each effect of its
 /// rules read in the state as it is: a preview that changes with the game, empty when it counts nothing.
 pub fn amounts_ahead(state: &GameState, id: ObjectId) -> Vec<Counted> {
-    let Some(object) = state.object(id).filter(|object| state.stack().contains(&object.id())) else {
+    let Some(object) = state
+        .object(id)
+        .filter(|object| state.stack().contains(&object.id()))
+    else {
         return Vec::new();
     };
     let Some(rules) = rules_of(state, object) else {
@@ -93,8 +96,9 @@ pub fn amounts_ahead(state: &GameState, id: ObjectId) -> Vec<Counted> {
             return named(state, source, noted.take());
         }
     }
-    let source = object
-        .ability()
-        .map_or_else(|| object.reference(), crate::abilities::AbilityObject::source);
+    let source = object.ability().map_or_else(
+        || object.reference(),
+        crate::abilities::AbilityObject::source,
+    );
     named(state, source, noted.take())
 }

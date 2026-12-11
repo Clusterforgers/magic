@@ -27,7 +27,11 @@ const stepDone = (amounts?: Counted[]): EventView =>
 
 describe('the words of a counted amount', () => {
   it.each([
-    [[LANDS], 20, 'An ability of Oreskos Explorer: the number of players who control more lands than you is 0'],
+    [
+      [LANDS],
+      20,
+      'An ability of Oreskos Explorer: the number of players who control more lands than you is 0',
+    ],
     [[CREATURES], 20, 'An ability of Oreskos Explorer: the number of creatures you control is 3'],
     [[X, CREATURES], 9, 'Fireball: X is 5; the number of creatures you control is 3'],
     [[X], undefined, 'The resolution: X is 5'],
@@ -78,16 +82,26 @@ describe('a step that counted in the log', () => {
   })
 })
 
+const CAUSE = { subjects: [], snapshots: [], amount: 0 }
+
 describe('an ability that triggered several times', () => {
-  const triggered = pub({ AbilityTriggered: { source: { id: 6, counter: 0 }, ability: 1, controller: 0 } as never })
-  const other = pub({ AbilityTriggered: { source: { id: 5, counter: 0 }, ability: 0, controller: 0 } as never })
+  const triggered = pub({
+    AbilityTriggered: { source: { id: 6, counter: 0 }, ability: 1, controller: 0, cause: CAUSE } as never,
+  })
+  const other = pub({
+    AbilityTriggered: { source: { id: 5, counter: 0 }, ability: 0, controller: 0, cause: CAUSE } as never,
+  })
   const onStack = pub({
     AbilityPutOnStack: { object: 30, source: { id: 6, counter: 0 }, controller: 0, ability: 1 } as never,
   })
 
   it.each([1, 2, 3, 5])('says it triggered %i times in one line', (times) => {
     const lines = fold(Array.from({ length: times }, () => triggered))
-    expect(lines).toEqual([times === 1 ? 'An ability of Soul Warden triggers' : `An ability of Soul Warden triggers ${times} times`])
+    expect(lines).toEqual([
+      times === 1
+        ? 'An ability of Soul Warden triggers'
+        : `An ability of Soul Warden triggers ${times} times`,
+    ])
   })
 
   it('counts on across the quiet lines between, but not across another ability', () => {
@@ -100,7 +114,9 @@ describe('an ability that triggered several times', () => {
   })
 
   it('keeps the words after "triggers"', () => {
-    expect(triggeredTimes('The Ring triggers (Bo): it tempts you', 2)).toBe('The Ring triggers 2 times (Bo): it tempts you')
+    expect(triggeredTimes('The Ring triggers (Bo): it tempts you', 2)).toBe(
+      'The Ring triggers 2 times (Bo): it tempts you',
+    )
     expect(triggeredTimes('An ability of Soul Warden triggers', 1)).toBe('An ability of Soul Warden triggers')
   })
 })

@@ -59,10 +59,18 @@ fn card(name: &str, kind: CardType) -> Arc<CardDefinition> {
 }
 
 /// The fount's ability on the stack with `x` announced, and the state it stands in.
-fn on_stack(amount: &Amount, mine: Vec<Arc<CardDefinition>>, theirs: Vec<Arc<CardDefinition>>, x: u32) -> GameState {
+fn on_stack(
+    amount: &Amount,
+    mine: Vec<Arc<CardDefinition>>,
+    theirs: Vec<Arc<CardDefinition>>,
+    x: u32,
+) -> GameState {
     let mut battlefield = vec![fount(amount)];
     battlefield.extend(mine);
-    let mut game = state(vec![vec![card("Bear", CardType::Creature)], vec![]], vec![battlefield, theirs]);
+    let mut game = state(
+        vec![vec![card("Bear", CardType::Creature)], vec![]],
+        vec![battlefield, theirs],
+    );
     let source = game.zone(Zone::Battlefield)[0];
     let object = game.object(source).unwrap();
     let put = Event::AbilityPutOnStack(Box::new(PutOnStack {
@@ -109,9 +117,30 @@ fn bears(n: usize) -> Vec<Arc<CardDefinition>> {
 }
 
 #[rstest]
-#[case::no_player_has_more_lands(OPPONENT_HAS_MORE_LANDS, plains(2), plains(2), 0, 0, "the number of players who control more lands than you")]
-#[case::one_player_has_more_lands(OPPONENT_HAS_MORE_LANDS, plains(1), plains(3), 0, 1, "the number of players who control more lands than you")]
-#[case::creatures_you_control(CREATURES_YOU_CONTROL, bears(3), bears(1), 0, 3, "the number of creatures you control")]
+#[case::no_player_has_more_lands(
+    OPPONENT_HAS_MORE_LANDS,
+    plains(2),
+    plains(2),
+    0,
+    0,
+    "the number of players who control more lands than you"
+)]
+#[case::one_player_has_more_lands(
+    OPPONENT_HAS_MORE_LANDS,
+    plains(1),
+    plains(3),
+    0,
+    1,
+    "the number of players who control more lands than you"
+)]
+#[case::creatures_you_control(
+    CREATURES_YOU_CONTROL,
+    bears(3),
+    bears(1),
+    0,
+    3,
+    "the number of creatures you control"
+)]
 #[case::x_from_the_cost(r#""X""#, vec![], vec![], 5, 5, "X")]
 fn a_variable_amount_is_noted_with_its_value_and_what_it_counts(
     #[case] amount: &str,
@@ -129,7 +158,11 @@ fn a_variable_amount_is_noted_with_its_value_and_what_it_counts(
     }];
     assert_eq!(resolved(&game), expected, "as it resolves");
     let id = *game.stack().last().unwrap();
-    assert_eq!(amounts_ahead(&game, id), expected, "on the stack before it resolves");
+    assert_eq!(
+        amounts_ahead(&game, id),
+        expected,
+        "on the stack before it resolves"
+    );
 }
 
 #[test]

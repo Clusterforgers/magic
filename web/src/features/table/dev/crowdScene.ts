@@ -2,7 +2,15 @@
  * The crowded table of `?crowd=1`: a stack of fourteen items (a board of triggers, a spell and a response) and an attack
  * of twelve creatures spread over three defenders with five blocks, to look at a crowded stack and a big combat.
  */
-import type { AttackerView, Counted, ObjectId, ObjectView, PlayerId, StateView, Target } from '@/protocol/generated'
+import type {
+  AttackerView,
+  Counted,
+  ObjectId,
+  ObjectView,
+  PlayerId,
+  StateView,
+  Target,
+} from '@/protocol/generated'
 import type { Fixture } from './fixture'
 
 /** How many creatures the active seat attacks with. */

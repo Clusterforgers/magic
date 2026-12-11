@@ -5,6 +5,7 @@ import type { CardIdentity } from "./CardIdentity";
 import type { CardType } from "./CardType";
 import type { Color } from "./Color";
 import type { CopyView } from "./CopyView";
+import type { Counted } from "./Counted";
 import type { CounterKind } from "./CounterKind";
 import type { ForecastChange } from "./ForecastChange";
 import type { GivesView } from "./GivesView";
@@ -149,6 +150,11 @@ targets_legal?: Array<Array<boolean>>,
  * seat. Left out for any other object, and when the result hangs on a choice, a hidden card or chance.
  */
 forecast?: Array<ForecastChange>, 
+/**
+ * The variable amounts a spell or ability on the stack would work out if it resolved now (`resolve::amounts_ahead`),
+ * each with what it counts: a live preview, public and the same for every seat. Left out for any other object.
+ */
+amounts?: Array<Counted>, 
 /**
  * The counters on a permanent, by kind and number in a fixed order; left out while there are none. A planeswalker's
  * loyalty is its loyalty counters, public like the rest.

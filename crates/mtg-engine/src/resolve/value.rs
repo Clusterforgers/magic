@@ -2643,7 +2643,9 @@ impl<'a> Scope<'a> {
             Pred::Test { left, op, right } => {
                 // The amounts read the object judged as `Ref::Candidate`.
                 let before = self.candidate.replace(Some(reference));
-                let amounts = self.amount_of(left, None).and_then(|l| Ok((l, self.amount_of(right, None)?)));
+                let amounts = self
+                    .amount_of(left, None)
+                    .and_then(|l| Ok((l, self.amount_of(right, None)?)));
                 self.candidate.set(before);
                 let (left, right) = amounts?;
                 op.holds(left, right)
@@ -4384,7 +4386,10 @@ impl<'a> Scope<'a> {
                 selector,
                 op,
                 right,
-            } => op.holds(self.count_of(subject, selector)?, self.amount_of(right, None)?),
+            } => op.holds(
+                self.count_of(subject, selector)?,
+                self.amount_of(right, None)?,
+            ),
             Condition::Kicked => self.payments(OptionalKind::Kicker) > 0,
             Condition::KickedWith(cost) => self
                 .state
