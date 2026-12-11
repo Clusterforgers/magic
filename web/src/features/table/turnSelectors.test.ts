@@ -113,7 +113,7 @@ describe('holdsPriority', () => {
     }
   })
 
-  it('names the holder and the teammates who hold their team's priority with them (CR 805.5)', () => {
+  it('names the holder and the teammates who hold the team priority with them (CR 805.5)', () => {
     const game = state((draft) => {
       must(draft.view).priority = { holder: 1, passed: [0], team: [3] }
     })

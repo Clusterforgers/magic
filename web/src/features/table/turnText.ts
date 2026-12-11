@@ -189,10 +189,6 @@ export function priorityText(priority: PriorityView | null, stage: Stage, name: 
   const holders = priorityHolders(priority)
   const who = holders.map(name).join(' & ')
   return `${who} ${holders.length === 1 ? 'has' : 'have'} priority${passed === 0 ? '' : ` · ${passed} passed`}`
-}| null, stage: Stage, name: Names): string {
-  if (priority === null) return stage === 'Turns' ? 'Nobody has priority' : ''
-  const passed = priority.passed.length
-  return `${name(priority.holder)} has priority${passed === 0 ? '' : ` · ${passed} passed`}`
 }
 
 /** Opening-hand progress of one seat. */

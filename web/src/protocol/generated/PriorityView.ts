@@ -12,4 +12,9 @@ holder: PlayerId,
 /**
  * Players who have passed since the last action.
  */
-passed: Array<PlayerId>, };
+passed: Array<PlayerId>, 
+/**
+ * The holder's teammates who hold their team's priority with them and have not passed, in turn order, where teams
+ * share their turns (CR 805.5: any of them may act, and the team passes once all have); absent when none.
+ */
+team?: Array<PlayerId>, };
