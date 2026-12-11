@@ -158,6 +158,7 @@ Open card, compiler and wording items: `docs/cards-backlog.md`.
 - [ ] (dl8a) Boss brain priorities: the boss and its minions focus the biggest threat, punish the healer and break combos, at Very Hard once its clock suits the server
 - [ ] (dl8b) Whole runs won in 20 to 35 % at every party size, measured for 1 to 6 heroes and with Very Hard heroes
 - [ ] (dl13) A fifth and further themes, each with its own bosses (lieutenants of every colour and colour pair, two final bosses), events, reward pool and look
+- [ ] (dl14) The Delve leaderboard tags each run with its deck's origin: a self-made deck or a precon (and which precon)
 - [ ] (rw7) Measure the reworked bosses at each Heat and depths 0, 3 and 7 with two and four Hard heroes; tune life and the level steps
 
 ## M8 Polish and deploy
