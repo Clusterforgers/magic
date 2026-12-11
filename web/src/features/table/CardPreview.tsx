@@ -1,6 +1,7 @@
 import { anchor } from '@/features/learn/anchors'
-import { BookOpen, Crosshair, Play, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { BookOpen, ChevronDown, Crosshair, Hand, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { ReadDialog } from '@/features/reads/ReadDialog'
 import { readableOf } from '@/features/reads/readable'
@@ -11,20 +12,26 @@ import { SupportMark } from '@/features/decks/SupportMark'
 import { BY_HAND_TITLE } from '@/lib/byHand'
 import { READ_IT, UNVERIFIED_MEANING } from '@/lib/toRead'
 import { cn } from '@/lib/utils'
-import {
-  abilityText,
-  costPips,
-  costText,
-  keywordLine,
-  powerToughness,
-  statusWords,
-  typeLine,
-} from './cardModel'
+import type { ObjectView } from '@/protocol/generated'
+import { costPips, costText, typeLine } from './cardModel'
+import { keywordNotes, manaSaid, rulesOf, stateFacts } from './inspect'
+import { tapsFor } from './manaMade'
 import { ManaPips } from './ManaPips'
 import { AbilityLine, RulesText } from './RulesText'
-import { reminderTerms } from './reminders'
 import { ManaPreviewLine } from './ManaStrip'
 import { PreviewCard } from './PreviewCard'
+import { usePreviewFaces } from './usePreviewFaces'
+import { ASPECT, INFO_COLUMN_PX, PANEL_PADDING_PX } from './previewFit'
+import type { FitRoom } from './previewFit'
+import {
+  DoorList,
+  FaceSwitch,
+  KeywordNotes,
+  NowTag,
+  PreviewSection,
+  RuleLines,
+  StateChips,
+} from './PreviewParts'
 import { PreviewModifiers } from './PreviewModifiers'
 import { useCreatureOutlook } from './combat/drawn'
 import { outlookText } from './combat/forecastText'
@@ -109,34 +116,30 @@ function ShownBody({ target, onRead }: { target: PreviewTarget; onRead: (card: R
   )
 }
 
-/** The tag after an ability the viewer can activate now, in the look of the reason tag under the card's name. */
-function NowTag() {
+/** The row of a fact under the state chips: its name in the quiet colour, then its value. */
+function FactRow({ label, slot, children }: { label: string; slot?: string; children: ReactNode }) {
   return (
-    <span
-      data-slot="preview-now"
-      className="ml-1.5 inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 align-middle text-xs font-medium text-foreground"
-    >
-      <Play aria-hidden="true" className="size-3 fill-current text-primary" />
-      Can activate now
-    </span>
+    <div data-slot={slot} className="contents">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd>{children}</dd>
+    </div>
   )
 }
 
-/** The small heading over a group of the preview's lines; the list under it carries the same name for a screen reader. */
-function PreviewHeading({ children }: { children: string }) {
+/** A quiet foot on a hovered panel whose lines run past its height: the rest shows once the card is pinned. */
+function MoreHint() {
   return (
-    <p
-      aria-hidden="true"
-      className="mt-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-    >
-      {children}
-    </p>
+    <div aria-hidden="true" data-slot="preview-more" className="pointer-events-none sticky bottom-0 h-0">
+      <p className="absolute inset-x-0 bottom-0 -mx-3 -mb-3 flex items-center justify-center gap-1 bg-linear-to-t from-popover from-60% to-transparent px-3 pt-7 pb-2.5 text-xs font-medium text-muted-foreground">
+        <ChevronDown aria-hidden="true" className="size-3.5" />
+        More below
+      </p>
+    </div>
   )
 }
 
 function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card: Reading) => void }) {
   const store = usePreviewStore()
-  const name = useVoicedNamer()
   const { id } = target
   const live = usePlay((state) => state.objectsById[id])
   // A card shown at a reveal is drawn as it was shown, which the view may hold no longer.
@@ -145,6 +148,50 @@ function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card:
     held?.source === undefined ? undefined : state.objectsById[held.source],
   )
   const object = held === undefined ? undefined : shownObject(held, sourceObject)
+  const gone = held === undefined
+  const { pinned } = target
+  useEffect(() => {
+    // A pinned card that left the game would otherwise stay "shown" with nothing to draw.
+    if (gone) store.dismiss()
+    const close = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return
+      // A pinned preview takes the press for itself: a prompt's Undo waits for the next one.
+      if (pinned) event.preventDefault()
+      store.dismiss()
+    }
+    document.addEventListener('keydown', close)
+    return () => document.removeEventListener('keydown', close)
+  }, [gone, store, pinned])
+  if (object === undefined || held === undefined) return null
+  // The face switch starts over with every card.
+  return (
+    <PreviewPanel
+      key={id}
+      target={target}
+      held={held}
+      object={object}
+      sourceObject={sourceObject}
+      onRead={onRead}
+    />
+  )
+}
+
+interface PanelProps {
+  target: PreviewTarget
+  /** The object as the view holds it. */
+  held: ObjectView
+  /** The object as the preview shows it: an ability on the stack as its source. */
+  object: ObjectView
+  sourceObject: ObjectView | undefined
+  onRead: (card: Reading) => void
+}
+
+const ROOM: FitRoom = { info: INFO_COLUMN_PX, sheet: true }
+
+function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps) {
+  const store = usePreviewStore()
+  const name = useVoicedNamer()
+  const { id, pinned } = target
   const entry = useStackEntries().find((candidate) => candidate.id === id)
   const targetNames = useTargetNamer()
   const role = usePlay((state) => combatRoleIn(state, id))
@@ -158,43 +205,62 @@ function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card:
   const links = useLinks(object)
   const note = useCardMark(id).note
   const reason = note?.line
-  const gone = held === undefined
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const clear = useKeepClear()
-  const fit = usePreviewFit(target, clear)
-
-  const { pinned } = target
+  const fit = usePreviewFit(target, clear, ROOM)
+  const { faces, own, flips } = usePreviewFaces(object)
+  const [turned, setTurned] = useState<number | null>(null)
   const panel = useRef<HTMLDivElement>(null)
   usePreviewDismiss(target, panel, store)
-  useEffect(() => {
-    // A pinned card that left the game would otherwise stay "shown" with nothing to draw.
-    if (gone) store.dismiss()
-    const close = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return
-      // A pinned preview takes the press for itself: a prompt's Undo waits for the next one.
-      if (pinned) event.preventDefault()
-      store.dismiss()
-    }
-    document.addEventListener('keydown', close)
-    return () => document.removeEventListener('keydown', close)
-  }, [gone, store, pinned])
+  const [clipped, setClipped] = useState(false)
+  useLayoutEffect(() => {
+    const box = panel.current
+    const over = !pinned && box !== null && box.scrollHeight > box.clientHeight + 1
+    setClipped((was) => (was === over ? was : over))
+  })
 
-  if (object === undefined || held === undefined) return null
+  const shown = flips && pinned ? (turned ?? own) : own
+  const other = shown !== own
+  const face = faces[shown]
   const summary = isStacked(held) ? stackSummary(held, sourceObject, entry, name, targetNames) : null
   const { dock, beside } = fit
-  const pt = powerToughness(object)
-  const keywords = keywordLine(object)
-  const activated = activatedLines(object, note?.usable)
-  const manual = clausesOf(object)
-  const reminders = reminderTerms(object, [
-    ...activated.map((line) => line.text),
-    ...manual.map((clause) => clause.text),
-  ])
-  const status = statusWords(object, role)
+  const wide = (fit.info ?? 0) > 0
+  const doors = links.doors
+  const mana = other ? null : tapsFor(object)
+  // An ability on the stack is told by its summary; the card drawn is its source, whose other rules stay out.
+  const ability = held.kind === 'Ability'
+  // The other face of a card is read as printed: the marks of the game belong to the face in use.
+  const activated = other || ability ? [] : activatedLines(object, note?.usable)
+  const manual = other || ability ? [] : clausesOf(object)
+  const printed = doors !== undefined || ability ? null : (face?.oracle_text ?? null)
+  const rules = rulesOf(object, printed, activated, manual, mana !== null)
+  // The "Combat" group says whom the card attacks or blocks, so no chip repeats its part in it.
+  const facts = stateFacts(
+    object,
+    object.zone === 'Battlefield' ? (faces[own] ?? null) : null,
+    fight === null ? role : null,
+  )
+  const notes = keywordNotes(object, rules)
   const hosted = hostLine(object, links.host)
   const paired = pairLine(links.partner)
   const attaches = links.attaches ?? []
-  const readable = signedIn ? readableOf(object, manual.length) : null
+  const readable = signedIn ? readableOf(object, clausesOf(object).length) : null
+  const lights = object.lights ?? []
+  const stickers = object.stickers ?? []
+  const showMana = mana !== null && !manaSaid(mana, rules)
+  const hasFacts = object.cost_now !== undefined || showMana || lights.length > 0 || stickers.length > 0
+  const close = (): void => {
+    // The card that opened the preview takes the focus back, so the keyboard goes on from it: while the pin
+    // still holds, as focus on a card shows its preview otherwise.
+    document.querySelector<HTMLElement>(`[data-object-id="${id}"]`)?.focus()
+    store.dismiss()
+  }
+  const read = (): void => {
+    if (readable === null) return
+    onRead(readable)
+    store.dismiss()
+  }
+  const high = Math.ceil(fit.picture * ASPECT) + PANEL_PADDING_PX
   return (
     <div
       role="group"
@@ -203,51 +269,112 @@ function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card:
       ref={panel}
       data-testid="card-preview"
       data-dock={dock}
+      data-layout={wide ? 'wide' : fit.sheet === true ? 'sheet' : beside ? 'beside' : 'stacked'}
       data-picture={fit.picture}
-      data-pinned={target.pinned || undefined}
+      data-pinned={pinned || undefined}
       style={{
         top: fit.top ?? undefined,
         bottom: fit.bottom ?? undefined,
         width: fit.width ?? undefined,
         maxHeight: fit.maxHeight,
+        // Beside its text the panel is as tall as its picture whatever the card says, so it never changes size.
+        height: wide ? Math.min(fit.maxHeight, high) : undefined,
       }}
       className={cn(
-        'fixed z-[60] overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/15',
+        'fixed z-[60] rounded-xl bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/15',
         DOCK[dock],
+        wide ? 'flex gap-3 overflow-hidden' : 'overflow-x-hidden overflow-y-auto',
         beside ? 'flex gap-3' : null,
-        target.pinned ? null : 'pointer-events-none',
+        pinned ? null : 'pointer-events-none',
       )}
     >
-      {/* Beside the text this column is exactly the picture wide, so the oracle text under it wraps there and never widens it. */}
+      {/* Beside the text this column is exactly the picture wide, so the text never widens it. */}
       <div
         data-slot="preview-picture"
-        className={beside ? 'shrink-0' : 'mx-auto w-fit max-w-full'}
-        style={beside ? { width: fit.picture } : undefined}
+        className={wide || beside ? 'shrink-0' : 'mx-auto w-fit max-w-full'}
+        style={wide || beside ? { width: fit.picture } : undefined}
       >
         <PreviewCard
-          key={id}
           object={object}
           role={role}
           size={beside ? 'medium' : 'large'}
           width={fit.picture}
           revealed={place !== undefined || target.shown !== undefined}
-          usable={note?.usable}
+          shown={shown}
+          shownName={face?.name}
         />
       </div>
       {/* One column that may shrink to nothing and words that break anywhere: no line widens the panel. */}
       <div
         data-slot="preview-details"
+        // A column that scrolls is reached by the keyboard.
+        tabIndex={wide ? 0 : undefined}
+        aria-label={wide ? 'Card details' : undefined}
+        role={wide ? 'region' : undefined}
         className={cn(
-          'grid grid-cols-[minmax(0,1fr)] content-start gap-1 text-sm [overflow-wrap:anywhere]',
-          beside ? 'min-w-0 flex-1' : 'mt-3',
+          'grid grid-cols-[minmax(0,1fr)] content-start gap-2.5 text-sm [overflow-wrap:anywhere]',
+          wide
+            ? 'min-w-0 flex-1 overflow-y-auto pe-1 outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            : null,
+          beside ? 'min-w-0 flex-1' : null,
+          wide || beside ? null : 'mt-3',
         )}
       >
-        <p className="font-semibold">{roomTitle(object.name, links.doors)}</p>
+        <div
+          data-slot="preview-head"
+          className={cn(
+            'flex items-start gap-2',
+            pinned ? 'sticky z-10 bg-popover' : null,
+            pinned ? (wide || beside ? 'top-0 pb-1' : 'top-0 -mx-3 -my-2 px-3 py-2') : null,
+          )}
+        >
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            <p data-slot="preview-name" className="text-base leading-tight font-semibold">
+              {other ? (face?.name ?? object.name) : roomTitle(object.name, doors)}
+            </p>
+            <p data-slot="preview-type" className="leading-snug text-muted-foreground">
+              <span className="sr-only">Type: </span>
+              {other ? (face?.type_line ?? '') : typeLine(object)}
+            </p>
+          </div>
+          {object.mana_cost === null || other ? null : (
+            <span data-slot="preview-cost" className="mt-0.5 shrink-0">
+              <span className="sr-only">Mana cost: {costText(object.mana_cost)}</span>
+              <ManaPips
+                pips={costPips(object.mana_cost)}
+                sizeClass="size-4.5 text-xs"
+                label="Mana cost"
+                className="[&]:inline-flex"
+              />
+            </span>
+          )}
+          {pinned ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Close preview"
+              title="Close (Esc)"
+              className="-mt-1 -mr-1 shrink-0"
+              onClick={close}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          ) : null}
+        </div>
+        {reason === undefined ? null : (
+          <p
+            data-slot="preview-reason"
+            className="w-fit rounded-md border border-border bg-muted px-2 py-1 text-sm leading-snug font-medium text-foreground"
+          >
+            {reason.endsWith('.') ? reason : `${reason}.`}
+          </p>
+        )}
+        {flips && pinned ? <FaceSwitch faces={faces} own={own} shown={shown} onShow={setTurned} /> : null}
         {summary === null ? null : (
-          <div data-slot="preview-stack" className="grid gap-0.5 rounded-md bg-muted px-2 py-1">
-            <p className="font-medium">{speak(summary.heading)}</p>
+          <div data-slot="preview-stack" className="grid gap-1 rounded-md bg-muted px-2.5 py-2">
+            <p className="font-semibold">{speak(summary.heading)}</p>
             {summary.rules.map((line, index) => (
-              <p key={index} data-slot="preview-stack-rules" className="select-text">
+              <p key={index} data-slot="preview-stack-rules" className="leading-snug select-text">
                 <RulesText text={line} />
               </p>
             ))}
@@ -262,44 +389,18 @@ function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card:
                 ))}
               </ul>
             )}
-            {held === undefined ? null : <AutoPassButton object={held} />}
+            <AutoPassButton object={held} />
           </div>
         )}
-        {reason === undefined ? null : (
-          <p
-            data-slot="preview-reason"
-            className="w-fit rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
+        <StateChips facts={facts} />
+        {/* What the game adds to the card: each fact named in the quiet colour. */}
+        {hasFacts ? (
+          <dl
+            data-slot="preview-facts"
+            className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1"
           >
-            {reason.endsWith('.') ? reason : `${reason}.`}
-          </p>
-        )}
-        {/* What the card is: cost, type and size, each fact named in bold. */}
-        <dl
-          data-slot="preview-facts"
-          className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5"
-        >
-          {object.mana_cost === null ? null : (
-            <>
-              <dt className="font-semibold">
-                Mana cost<span className="sr-only">: </span>
-              </dt>
-              <dd>
-                <span className="sr-only">{costText(object.mana_cost)}</span>
-                <ManaPips
-                  pips={costPips(object.mana_cost)}
-                  sizeClass="size-4 text-xs"
-                  label="Mana cost"
-                  className="[&]:inline-flex"
-                />
-              </dd>
-            </>
-          )}
-          {object.cost_now === undefined ? null : (
-            <>
-              <dt className="font-semibold text-primary">
-                Costs now<span className="sr-only">: </span>
-              </dt>
-              <dd data-slot="preview-cost-now">
+            {object.cost_now === undefined ? null : (
+              <FactRow label="Costs now" slot="preview-cost-now">
                 <span className="sr-only">{costText(object.cost_now)}</span>
                 <ManaPips
                   pips={costPips(object.cost_now)}
@@ -307,83 +408,48 @@ function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card:
                   label="Costs now"
                   className="[&]:inline-flex"
                 />
-              </dd>
-            </>
-          )}
-          <dt className="font-semibold">
-            Type<span className="sr-only">: </span>
-          </dt>
-          <dd>{typeLine(object)}</dd>
-          {pt === null ? null : (
-            <>
-              <dt className="font-semibold">
-                Power/toughness<span className="sr-only">: </span>
-              </dt>
-              <dd className="tabular-nums">{pt}</dd>
-            </>
-          )}
-          {keywords === null ? null : (
-            <>
-              <dt className="font-semibold">
-                Keywords<span className="sr-only">: </span>
-              </dt>
-              <dd data-slot="preview-keywords" {...anchor('preview.keywords')}>
-                {keywords}
-              </dd>
-            </>
-          )}
-          {object.lights === undefined || object.lights.length === 0 ? null : (
-            <>
-              <dt className="font-semibold">
-                Lit up<span className="sr-only">: </span>
-              </dt>
-              <dd data-slot="preview-lights">{object.lights.join(', ')}</dd>
-            </>
-          )}
-          {object.stickers === undefined || object.stickers.length === 0 ? null : (
-            <>
-              <dt className="font-semibold">
-                Stickers<span className="sr-only">: </span>
-              </dt>
-              <dd data-slot="preview-stickers">{object.stickers.join('; ')}</dd>
-            </>
-          )}
-        </dl>
-        {object.abilities.length === 0 ? (
-          activated.length === 0 && manual.length === 0 ? (
-            <p className="text-muted-foreground">No abilities.</p>
-          ) : null
-        ) : (
-          <>
-            <PreviewHeading>Abilities</PreviewHeading>
-            <ul aria-label="Abilities" className="grid gap-1">
-              {object.abilities.map((ability, index) => (
-                <li key={index}>
-                  <RulesText text={abilityText(ability)} />
-                </li>
-              ))}
-            </ul>
-          </>
+              </FactRow>
+            )}
+            {showMana && mana !== null ? <ManaPreviewLine gives={mana} /> : null}
+            {lights.length === 0 ? null : (
+              <FactRow label="Lit up" slot="preview-lights">
+                {lights.join(', ')}
+              </FactRow>
+            )}
+            {stickers.length === 0 ? null : (
+              <FactRow label="Stickers" slot="preview-stickers">
+                {stickers.join('; ')}
+              </FactRow>
+            )}
+          </dl>
+        ) : null}
+        {fight === null && outlook === null ? null : (
+          <PreviewSection title="Combat" slot="preview-combat">
+            {fight === null ? null : <p>{speak(fight)}.</p>}
+            {outlook === null ? null : (
+              <p data-slot="preview-forecast">Combat forecast: {outlookText(outlook)}.</p>
+            )}
+          </PreviewSection>
         )}
-        <ManaPreviewLine object={object} />
-        {manual.length === 0 ? null : (
-          <div data-slot="preview-by-hand">
-            <p className="font-medium">{BY_HAND_TITLE}:</p>
-            <ul aria-label={BY_HAND_TITLE} className="grid gap-0.5">
-              {manual.map((clause, index) => (
-                <li key={index}>
-                  <RulesText text={clause.text} />
-                </li>
-              ))}
-            </ul>
-          </div>
+        {doors === undefined ? null : (
+          <PreviewSection title="Doors">
+            <DoorList object={object} doors={doors} faces={faces} usable={note?.usable ?? []} />
+          </PreviewSection>
         )}
-        {activated.length === 0 ? null : (
-          <>
-            <PreviewHeading>Activated abilities</PreviewHeading>
+        {rules.lines.length === 0 ? null : (
+          <PreviewSection title={printed === null ? 'Abilities' : 'Rules text'}>
+            <RuleLines label={printed === null ? 'Abilities' : 'Rules text'} lines={rules.lines} />
+          </PreviewSection>
+        )}
+        {rules.extra.length === 0 ? null : (
+          <PreviewSection title="Activated abilities">
             {/* The ones offered now come first in the eye: an edge, and the words "Can activate now" after them. */}
-            <ul aria-label="Activated abilities" data-slot="preview-activated" className="grid gap-1">
-              {activated.map((line) => (
+            <ul
+              aria-label="Activated abilities"
+              data-slot="preview-activated"
+              className="grid gap-1.5 leading-snug"
+            >
+              {rules.extra.map((line) => (
                 <li
                   key={line.key}
                   data-now={line.now || undefined}
@@ -394,87 +460,93 @@ function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card:
                 </li>
               ))}
             </ul>
-          </>
+          </PreviewSection>
         )}
+        {rules.unplaced.length === 0 ? null : (
+          <PreviewSection slot="preview-by-hand">
+            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <Hand aria-hidden="true" className="size-3.5 text-support-manual" />
+              {BY_HAND_TITLE}
+              <span className="sr-only">:</span>
+            </p>
+            <ul aria-label={BY_HAND_TITLE} className="grid gap-1.5 leading-snug">
+              {rules.unplaced.map((clause, index) => (
+                <li
+                  key={index}
+                  className="rounded-e-md border-s-2 border-support-manual bg-support-manual/12 py-1 ps-2 pe-1.5"
+                >
+                  <RulesText text={clause.text} />
+                </li>
+              ))}
+            </ul>
+          </PreviewSection>
+        )}
+        <KeywordNotes notes={notes} />
         <PreviewModifiers object={object} />
-        {reminders.length === 0 ? null : (
-          <ul
-            aria-label="Keyword reminders"
-            data-slot="preview-reminders"
-            className="grid gap-0.5 text-xs text-muted-foreground"
-          >
-            {reminders.map((term) => (
-              <li key={term.title}>
-                <span className="font-medium text-foreground">{term.title}</span>: {term.text}
-              </li>
-            ))}
-          </ul>
-        )}
-        {object.unverified === true ? (
-          <p data-slot="preview-unverified" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <SupportMark support="unverified" />
-            <span className="text-muted-foreground">{UNVERIFIED_MEANING}.</span>
-            {readable === null ? null : (
-              <button
-                type="button"
-                data-slot="preview-unverified-read"
-                className="font-medium text-primary underline-offset-2 hover:underline focus-visible:underline"
-                onClick={() => {
-                  onRead(readable)
-                  store.dismiss()
-                }}
+        {hosted === null && paired === null && attaches.length === 0 ? null : (
+          <PreviewSection title="Attached">
+            {hosted === null ? null : <p data-slot="preview-host">{hosted}.</p>}
+            {paired === null ? null : <p data-slot="preview-paired">{paired}.</p>}
+            {attaches.length === 0 ? null : (
+              <ul
+                aria-label="Attachments"
+                data-slot="preview-attachments"
+                className="grid gap-1 leading-snug"
               >
-                {READ_IT}
-              </button>
+                {attaches.map((attach) => (
+                  <li key={attach.id} data-foreign={attach.foreign ?? undefined}>
+                    {speak(attachLine(attach, name))}
+                  </li>
+                ))}
+              </ul>
             )}
+          </PreviewSection>
+        )}
+        <PreviewSection slot="preview-where">
+          {place === undefined ? null : (
+            <p data-slot="preview-revealed">{speak(revealedLine(place, name(object.owner)))}</p>
+          )}
+          {object.note === undefined ? null : <p data-slot="preview-note">{noteName(object.note)}</p>}
+          <p data-slot="preview-zone">
+            {speak(zoneText(object.zone, name))}. {speak(controlText(object, name))}.
           </p>
-        ) : null}
-        {status.length === 0 ? null : <p>Status: {status.join(', ')}</p>}
-        {hosted === null ? null : <p data-slot="preview-host">{hosted}.</p>}
-        {paired === null ? null : <p data-slot="preview-paired">{paired}.</p>}
-        {attaches.length === 0 ? null : (
-          <ul aria-label="Attachments" data-slot="preview-attachments" className="grid gap-0.5">
-            {attaches.map((attach) => (
-              <li key={attach.id} data-foreign={attach.foreign ?? undefined}>
-                {speak(attachLine(attach, name))}
-              </li>
-            ))}
-          </ul>
-        )}
-        {place === undefined ? null : (
-          <p data-slot="preview-revealed">{speak(revealedLine(place, name(object.owner)))}</p>
-        )}
-        {object.note === undefined ? null : <p data-slot="preview-note">{noteName(object.note)}</p>}
-        {fight === null ? null : <p>{speak(fight)}</p>}
-        {outlook === null ? null : (
-          <p data-slot="preview-forecast">Combat forecast: {outlookText(outlook)}.</p>
-        )}
-        <p className="text-muted-foreground">
-          {speak(zoneText(object.zone, name))}. {speak(controlText(object, name))}.
-        </p>
-        {target.pinned ? (
-          // Stays at the foot of the panel while the lines above it scroll.
-          <div className="sticky -bottom-3 -mb-3 flex flex-wrap gap-2 bg-popover pt-1 pb-3">
-            <Button variant="outline" size="sm" onClick={() => store.dismiss()}>
-              <X aria-hidden="true" />
-              Close preview
-            </Button>
-            {readable === null ? null : (
-              <Button
-                variant="outline"
-                size="sm"
-                data-slot="preview-read"
-                onClick={() => {
-                  onRead(readable)
-                  store.dismiss()
-                }}
-              >
-                <BookOpen aria-hidden="true" />
-                Read its rules
-              </Button>
+          {object.unverified === true ? (
+            <p data-slot="preview-unverified" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <SupportMark support="unverified" />
+              <span className="text-muted-foreground">{UNVERIFIED_MEANING}.</span>
+              {readable === null ? null : (
+                <button
+                  type="button"
+                  data-slot="preview-unverified-read"
+                  className="font-medium text-primary underline-offset-2 hover:underline focus-visible:underline"
+                  onClick={read}
+                >
+                  {READ_IT}
+                </button>
+              )}
+            </p>
+          ) : object.read === true ? (
+            <p data-slot="preview-on-read" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <SupportMark support="read" />
+              <span className="text-muted-foreground">Runs on a player&apos;s read.</span>
+            </p>
+          ) : null}
+        </PreviewSection>
+        {pinned && readable !== null ? (
+          // Stays at the foot while the lines above it scroll.
+          <div
+            className={cn(
+              'sticky flex flex-wrap gap-2 bg-popover pt-1',
+              wide ? 'bottom-0' : '-bottom-3 -mb-3 pb-3',
             )}
+          >
+            <Button variant="outline" size="sm" data-slot="preview-read" onClick={read}>
+              <BookOpen aria-hidden="true" />
+              Read its rules
+            </Button>
           </div>
         ) : null}
+        {clipped ? <MoreHint /> : null}
       </div>
     </div>
   )

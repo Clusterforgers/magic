@@ -1,4 +1,4 @@
-// Goal: the preview of a card lists its activated abilities in the card's words, without its mana abilities, and tags the ones the Priority prompt offers as available now; it lists them for an opponent's card too, but marks none there, and says "No abilities." only for a card with nothing to list, and lists the rules played by hand of a card that has them.
+// Goal: the preview of a card lists its activated abilities in the card's words, without its mana abilities, and tags the ones the Priority prompt offers as available now; it lists them for an opponent's card too, but marks none there, has no list for a card with nothing to list, and lists the rules played by hand of a card that has them.
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { indexById } from '@/play/view'
@@ -130,18 +130,15 @@ describe('the activated abilities in the preview', () => {
     expect(now()).toEqual([])
   })
 
-  it('says "No abilities." only for a card with nothing to list', async () => {
-    const plain = renderPreview([[mine, draw(mine)]], [])
-    await plain.user.hover(plain.card(mine.id))
-    expect(plain.preview()).not.toHaveTextContent('No abilities.')
-    plain.unmount()
+  it('has no list, and no words in its place, for a card with nothing to list', async () => {
     const bare = renderPreview([[mine]], [])
     await bare.user.hover(bare.card(mine.id))
-    expect(bare.preview()).toHaveTextContent('No abilities.')
+    expect(bare.preview()).not.toHaveTextContent('No abilities.')
+    expect(bare.preview()).not.toHaveTextContent('Activated abilities')
     expect(bare.list()).toBeNull()
   })
 
-  it('lists the rules played by hand in place of "No abilities." for a card whose abilities the table applies', async () => {
+  it('lists the rules played by hand of a card whose abilities the table applies', async () => {
     const clause = {
       text: 'Whenever an enchantment you control enters, draw a card.',
       reason: 'a triggered ability',
