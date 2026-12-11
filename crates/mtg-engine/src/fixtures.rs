@@ -50,6 +50,7 @@ pub(crate) fn setup(
             opening_lands: None,
             boss_sheet: None,
             personality: mtg_core::personality::Personality::Watchful,
+            duo_cap: None,
             held: Vec::new(),
             spirit: None,
             phases: Vec::new(),

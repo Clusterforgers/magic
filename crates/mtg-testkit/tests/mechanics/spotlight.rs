@@ -2,7 +2,7 @@
 //! attention on the hero hit, a hero past their share of the window is capped, the boss eyes the standing hero with the
 //! most presence less attention (minions the next ones), so a "hero in the spotlight" effect goes round the party;
 //! the grace keeps every hero above 0 against the boss's side until each had three turns, but not against their own
-//! cards; the lull keeps the boss's side from attacking and its schemes waiting until the boss's third turn; a boss
+//! cards; a boss's share cap for two heroes replaces the default 60 % only while two stand; the lull keeps the boss's side from attacking and its schemes waiting until the boss's third turn; a boss
 //! takes commander damage as damage and never loses to 21 of it; the bots of the boss's side spare a capped hero.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -313,5 +313,49 @@ fn a_boss_takes_commander_damage_but_never_loses_to_it(
     let foe = driver.state().player(pid(1)).unwrap();
     assert_eq!(foe.life(), 40 - power);
     assert_eq!(foe.is_in_game(), stays);
+    Ok(())
+}
+
+#[rstest]
+#[case::two_heroes_default(2, None, 6, false)]
+#[case::two_heroes_duo_cap(2, Some(50), 6, true)]
+#[case::two_heroes_duo_cap_even(2, Some(50), 5, false)]
+#[case::three_heroes_keep_forty_over_a_loose_duo_cap(3, Some(90), 8, true)]
+#[case::three_heroes_keep_forty_over_a_tight_duo_cap(3, Some(30), 6, false)]
+fn a_boss_duo_cap_holds_only_with_two_heroes(
+    #[case] heroes: usize,
+    #[case] duo_cap: Option<u32>,
+    #[case] first: i32,
+    #[case] capped: bool,
+) -> Result<(), ScriptError> {
+    let boss = heroes;
+    let mut scenario = fight(&vec![30; heroes], 0, r#"{"GainLife":{"amount":1}}"#);
+    if let Some(cap) = duo_cap {
+        scenario = scenario.duo_cap(boss, cap);
+    }
+    let driver = Driver::from_scenario(scenario)?;
+    let source = driver.id_of(&format!("Bear {boss}"))?;
+    let mut state = driver.state().clone();
+    // The first hero takes `first`, every other hero 5.
+    for seat in 0..heroes {
+        mtg_engine::apply_event(
+            &mut state,
+            &Event::DamageDealt {
+                source,
+                target: mtg_engine::combat::DamageTarget::Player(pid(seat)),
+                amount: if seat == 0 { first } else { 5 },
+                deathtouch: false,
+                form: mtg_engine::combat::DamageForm::default(),
+                toxic: 0,
+                unpreventable: false,
+            },
+        )
+        .unwrap();
+    }
+    assert_eq!(spotlight::duo_cap(&state), duo_cap);
+    assert_eq!(spotlight::capped(&state, pid(0)), capped);
+    if capped {
+        assert_ne!(spotlight::focus(&state, pid(boss)), Some(pid(0)));
+    }
     Ok(())
 }

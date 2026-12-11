@@ -707,6 +707,10 @@ fn main() {
                         if let Some(modifier) = &modifier {
                             plan.boss.modifier.clone_from(modifier);
                         }
+                        // `DELVE_SIM_DUO_CAP` sets the boss's share cap for two standing heroes (percent).
+                        if let Ok(cap) = std::env::var("DELVE_SIM_DUO_CAP") {
+                            plan.boss.duo_cap = Some(cap.parse().unwrap());
+                        }
                         // `DELVE_SIM_LEVEL` plays the innate and leveled phases at that level, the relics kept.
                         if let Ok(level) = std::env::var("DELVE_SIM_LEVEL") {
                             let level: u8 = level.parse().unwrap();

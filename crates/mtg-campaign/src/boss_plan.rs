@@ -1,6 +1,6 @@
 //! The boss's seat: its precon deck, its innate at the level of the run's depth and Heat, one encounter modifier and
 //! its relics drawn by the seed keyed by floor and room, two phases by round, its satchel, its life and reinforcements
-//! by party size only, its personality and the Hard brain. A phase written with levels (as an innate is) plays at the
+//! by party size only, its personality, its share cap against two heroes and the Hard brain. A phase written with levels (as an innate is) plays at the
 //! innate's level.
 
 use mtg_engine::boss_sheet::{BossSheet, SheetCard};
@@ -69,6 +69,7 @@ impl Run {
             } else {
                 mtg_core::personality::Personality::Watchful
             },
+            duo_cap: Scale::duo_cap(heroes, self.content),
         })
     }
 }

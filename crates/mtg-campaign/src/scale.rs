@@ -2,8 +2,8 @@
 //! reinforcements by party size only, and the rounds its two phases begin in (`docs/delves.md`, Difficulty).
 
 use crate::run::{
-    BOSS_SCALE_FROM, PARTY_SCALE_FROM, REINFORCEMENTS_FADE_FROM, THEME_REINFORCEMENTS_FROM,
-    THEME_SUPPLIES_FROM, WARBANDS_GROWN_FROM,
+    BOSS_SCALE_FROM, DUO_SPREAD_FROM, PARTY_SCALE_FROM, REINFORCEMENTS_FADE_FROM,
+    THEME_REINFORCEMENTS_FROM, THEME_SUPPLIES_FROM, WARBANDS_GROWN_FROM,
 };
 
 /// The most heroes in a party.
@@ -33,6 +33,9 @@ pub const WARBANDS: [usize; MOST - PARTY_BASE + 1] = [0, 1, 2, 4];
 pub const WARBANDS_GROWN: [usize; MOST - PARTY_BASE + 1] = [0, 2, 3, 6];
 /// The relic count from which a boss brings no reinforcement, from [`REINFORCEMENTS_FADE_FROM`].
 pub const FADE_RELICS: usize = 6;
+/// The share of the window's pressure, in percent, either of two heroes may take from [`DUO_SPREAD_FROM`] before the
+/// boss leaves them alone (the engine's default is 60).
+pub const DUO_CAP: u32 = 50;
 /// The bosses of a run whose depth counts one point each; beyond them every second boss adds a point.
 pub const FULL_DEPTH: u32 = 4;
 
@@ -66,6 +69,12 @@ impl Scale {
         } else {
             0
         }
+    }
+
+    /// The share cap a boss sets against `heroes` heroes in a run of content `generation`: [`DUO_CAP`] against two
+    /// heroes from [`DUO_SPREAD_FROM`], else none (the engine's default).
+    pub fn duo_cap(heroes: usize, generation: u32) -> Option<u32> {
+        (heroes == 2 && generation >= DUO_SPREAD_FROM).then_some(DUO_CAP)
     }
 
     /// The [`WARBAND`]s a boss brings against `heroes` heroes in a run of content `generation`: [`WARBANDS`] from
