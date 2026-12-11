@@ -7,11 +7,10 @@ import type { FitBox, FitNotch } from './fit'
 export const NOTCH_GAP_PX = 4
 
 /**
- * The resting height of the dock's body in px (`ControlsDock`): its head line, a sentence and the pass controls, and
- * the answers of the common decisions (a block, a choice of targets, a payment, an order). The body is never lower, so
- * the corner it covers is clear at all times and those decisions move no card; a taller one adds its own height.
+ * The height in px the dock's body takes at the common decisions (a choice of targets, a payment, an order): the corner
+ * it grows over is kept clear at all times, so those decisions move no card; a taller one adds its own height.
  */
-export const DOCK_DECISION_PX = 180
+export const DOCK_DECISION_PX = 172
 
 /** The dock's cell, which keeps the hand row's height. */
 const DOCK_CELL = '[data-region="controls"]'

@@ -57,6 +57,7 @@ test('the Full Control settings and Auto-skip triggers carry into the next game'
     if ((await item(page, 'Play sounds').count()) === 0) await openMenu(page)
     await expect(item(page, 'Play sounds')).toHaveAttribute('aria-checked', 'false')
     await page.getByRole('menuitemradio', { name: /^Held until I turn it off/ }).click()
+    await openStops(page)
     await expect(fullControl(page, 'held')).toHaveAttribute('aria-pressed', 'true')
     await openStops(page)
     await autoSkip(page).click()
@@ -86,6 +87,7 @@ test('the Full Control settings and Auto-skip triggers carry into the next game'
     await fullControl(next, 'held').click()
     await expect(fullControl(next, 'off')).toHaveAttribute('aria-pressed', 'false')
     await next.reload()
+    await openStops(next)
     await expect(fullControl(next, 'off')).toHaveAttribute('aria-pressed', 'false')
 
     for (const player of [...first, ...second])

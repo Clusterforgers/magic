@@ -252,9 +252,7 @@ const Table = memo(function Table() {
                                       peek={regions.phone}
                                     />
                                   }
-                                  controls={
-                                    spectator ? <Watching /> : <ControlsDock />
-                                  }
+                                  controls={spectator ? <Watching /> : <ControlsDock />}
                                   side={<SideTabs />}
                                   sidePanel={
                                     <SidePanelMount

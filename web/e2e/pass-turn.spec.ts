@@ -54,8 +54,9 @@ test('Pass until my turn passes through the other turn and turns itself off at t
     await expect(yourTurn(waiting.page)).toBeVisible()
 
     // Its own turn turned the switch off and took the line away.
-    await expect(passTurn(waiting.page)).not.toBeChecked()
     await expect(waiting.page.locator('[data-slot="stops-button"] [data-mark="passTurn"]')).toHaveCount(0)
+    await openStops(waiting.page)
+    await expect(passTurn(waiting.page)).not.toBeChecked()
     await expect(line(waiting.page)).toHaveCount(0)
     for (const player of players) expect(player.errors, `${player.name}'s page errors`).toEqual([])
   } finally {

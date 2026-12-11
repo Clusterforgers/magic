@@ -11,7 +11,6 @@ import { KeyHint } from './prompt/KeyHint'
 import { ownDecision } from './prompt/ownDecision'
 import { HomeSlotsContext, useDecisionHome } from './prompt/useDecisionHome'
 import { DockFormContext, useDockForm } from './dockLayout'
-import { DOCK_DECISION_PX } from './dockNotch'
 import type { DockForm } from './dockLayout'
 import { StopsDock } from './stops/StopsDock'
 import { GoBackControl } from './GoBackControl'
@@ -54,10 +53,10 @@ export function InControlsDock({ children }: { children: ReactNode }) {
  * a stack of two or more, then the primary button: "Next: Combat", "Resolve Lightning Bolt"). Its head is one quiet
  * line: the "Stops" button, which opens every pace setting (`StopsDock`), at the right edge, and to its left what
  * comes and goes by itself (the seat's "Take back" and "Back to" buttons, a request of the table, the line that says
- * the server is passing for this seat). Off a phone the body keeps one height (`DOCK_DECISION_PX`, or the hand row
- * where that is taller) in every prompt and between prompts, so a line that comes or goes moves nothing; it grows
- * upwards only for a decision that needs more. The pass controls never scroll or leave the dock: the head gives way
- * first.
+ * the server is passing for this seat). Off a phone the body fills its cell, the hand row's height, and has one form:
+ * the head, a priority sentence and the pass controls fit the lowest cell, so a line that comes or goes moves nothing.
+ * It grows upwards over the corner of your board only for a decision that needs more. The pass controls never scroll or
+ * leave the dock: the head gives way first.
  */
 export function ControlsDock() {
   const phone = useContext(HomeSlotsContext)?.phone === true
@@ -78,12 +77,18 @@ function Dock() {
     state.goBackRequest !== null ? 'goBack' : state.takeBackRequest !== null ? 'takeBack' : null,
   )
   const lineTaken = phone ? requested : null
-  // On a phone a question other than priority answered in the bar takes the line: its home holds the Stops button.
+  // A question other than priority answered here has the Stops button on its own first line (`PromptLayout`), so it
+  // costs the dock no line.
   const asking = usePlay((state) => {
     const own = ownDecision(state)
-    return own !== null && !('Priority' in own.decision.kind)
+    // The opening hand answers in its centred panel off a phone: the dock keeps its head then.
+    return (
+      own !== null &&
+      !('Priority' in own.decision.kind) &&
+      !('Mulligan' in own.decision.kind && homes?.phone !== true)
+    )
   })
-  const folded = phone && asking && home !== 'panel'
+  const folded = asking && home !== 'panel'
   const upperZone = (
     <div
       ref={upper}
@@ -176,8 +181,8 @@ function Dock() {
       </section>
     )
   return (
-    // The cell keeps the hand row's height. The body stands on its foot and reaches over the corner of your board to
-    // its resting height, the same in every prompt; a decision that needs more grows it further up.
+    // The cell keeps the hand row's height in every prompt. Its body is at least that high and grows upwards over the
+    // corner of your board when a decision needs more, so a short window cuts nothing off.
     <section
       aria-label="Pass controls"
       data-region="controls"
@@ -187,8 +192,7 @@ function Dock() {
     >
       <div
         data-slot="dock-body"
-        style={{ minHeight: `max(100%, ${DOCK_DECISION_PX}px)` }}
-        className="absolute inset-x-0 bottom-0 flex max-h-[70dvh] flex-col items-end gap-1.5 overflow-hidden dock-body px-2.5 pt-1.5 pb-2 dock"
+        className="absolute inset-x-0 bottom-0 flex max-h-[70dvh] min-h-full flex-col items-end gap-1 overflow-hidden dock-body px-2 py-1.5 dock"
       >
         {upperZone}
         {lower}

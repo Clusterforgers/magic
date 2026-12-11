@@ -1,11 +1,10 @@
-// Goal: the controls dock keeps one form and one resting height at every window size and in every state: its body is at least `DOCK_DECISION_PX` high whatever it holds (nothing, a take-back, a go-back, the passing line, Full Control, a question), its head is one line that holds the Stops button alone of the pace settings and wraps only for a sentence, the pass controls stand outside the part that may scroll, and a question keeps the same head instead of a second Stops button.
+// Goal: the controls dock keeps one form at every window size and in every state: its body fills its cell and never measures what it holds to pick a form (nothing, a take-back, a go-back, the passing line, Full Control, a question), its head is one line that holds the Stops button alone of the pace settings and wraps only for a sentence, the pass controls stand outside the part that may scroll, and a question has the one Stops button, as an icon, on its own first line.
 import { act } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { GoBackOffer, TakeBackOffer } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import type { PlayState } from '@/play/store'
-import { DOCK_DECISION_PX } from './dockNotch'
 
 const TAKE_BACK: TakeBackOffer = { player: 0, kind: 'Cast', name: 'Lightning Bolt', at: 0 }
 const GO_BACK: GoBackOffer = { player: 0, step: 'Main1', active: 0, at: 0 }
@@ -40,18 +39,23 @@ const SIZES = [
 ] as const
 
 describe.each(SIZES)('the controls dock at %i x %i', (width, height) => {
-  it.each(STATES)('keeps its form and its resting height %s', (_name, change) => {
+  it.each(STATES)('keeps its form %s', (name, change) => {
     const { store } = renderTable({ options: { viewport: { width, height } } })
     const form = dock().getAttribute('data-dock-form')
     const classes = upper().className
     act(() => store.setState((state) => ({ ...state, status: 'open', phase: 'playing', ...change(state) })))
-    // The body's least height is a constant, never a measure of what it holds.
-    expect(body().style.minHeight).toBe(`max(100%, ${DOCK_DECISION_PX}px)`)
+    // The body's least height is its cell's, never a measure of what it holds.
+    expect(body()).toHaveClass('min-h-full')
+    expect(body().getAttribute('style')).toBeNull()
     expect(dock()).toHaveAttribute('data-dock-form', form)
+    expect(dock()).not.toHaveAttribute('data-tight')
     expect(upper().className).toBe(classes)
-    // The pace settings are behind the Stops button alone, once.
+    // The pace settings are behind the Stops button alone, once: in the head, or on a question's first line.
     expect(dock().querySelectorAll('[data-slot="stops-button"]')).toHaveLength(1)
-    expect(upper().querySelector('[data-slot="stops-slot"] [data-slot="stops-button"]')).not.toBeNull()
+    const asked = dock().querySelector('[data-slot="decision-dock"] [data-slot="home-stops"]') !== null
+    expect(asked).toBe(name === 'under a question')
+    expect(upper().querySelector('[data-slot="stops-slot"] [data-slot="stops-button"]') === null).toBe(asked)
+    expect(must(dock().querySelector('[data-slot="stops-button"]')).textContent === '').toBe(asked)
     for (const slot of ['stops-bar', 'full-control', 'auto-skip', 'pass-turn', 'stop-ladder'])
       expect(dock().querySelector(`[data-slot="${slot}"]`), slot).toBeNull()
   })

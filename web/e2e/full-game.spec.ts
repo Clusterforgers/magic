@@ -42,6 +42,7 @@ test('two seats play a vanilla game to the end in the browser', async ({ browser
     // Both seats start with the server's defaults: Full Control is off and their own declare attackers and postcombat
     // main are pinned, already pressable during the opening hands.
     for (const { page } of players) {
+      await openStops(page)
       await expect(fullControl(page, 'off')).toHaveAttribute('aria-pressed', 'false')
       for (const step of ['declare attackers', 'postcombat main'])
         await expect(stop(page, `Your ${step} stop: on every turn`)).toHaveAttribute('data-keep', 'lasting')

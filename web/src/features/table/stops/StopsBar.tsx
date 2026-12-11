@@ -34,10 +34,7 @@ export function StopsBar() {
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div data-slot="stops-part" className="grid min-w-0 gap-1.5 px-3 py-2.5">
-      <p
-        aria-hidden="true"
-        className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-      >
+      <p aria-hidden="true" className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
         {title}
       </p>
       {children}

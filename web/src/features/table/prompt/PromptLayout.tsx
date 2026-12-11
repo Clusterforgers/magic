@@ -35,7 +35,6 @@ import { clockKind } from './clockText'
 import { askedByCard } from './home'
 import type { Home } from './home'
 import { ResponseClock } from './ResponseClock'
-import { useDockForm } from '../dockLayout'
 import { StopsDock } from '../stops/StopsDock'
 import { HomeSlotsContext, useDecisionHome } from './useDecisionHome'
 import { PickOnBoardContext, usePickOnBoardHost } from './pickOnBoard'
@@ -369,7 +368,6 @@ export function PromptLayout({
   const { id, name, decision } = usePrompt()
   const { home: found, element } = useDecisionHome()
   const slots = useContext(HomeSlotsContext)
-  const dockForm = useDockForm()
   const home = here ? null : found
   const side = useContext(SideContext)
   const at = choicesAt(name, home, inline, folded)
@@ -387,10 +385,9 @@ export function PromptLayout({
       Your decision: {Object.hasOwn(DECISION_LABEL, name) ? DECISION_LABEL[name as DecisionName] : name}
     </p>
   )
-  // A phone's bar and a short dock have no line to spare under a combat declaration: in the bar Stops stands beside
-  // its sentence, and the combat total takes the room the last line of answers leaves (a line of its own only when it
-  // needs more).
-  const stopsBeside = home === 'bar' || (home === 'dock' && dockForm === 'short')
+  // A phone's bar and the dock have no line to spare under a combat declaration: Stops stands beside its sentence,
+  // and the combat total takes the room the last line of answers leaves (a line of its own only when it needs more).
+  const stopsBeside = home === 'bar' || home === 'dock'
   const meterBeside = compact && stopsBeside && hasContent(meter)
   const answers =
     children === undefined ? null : (
@@ -411,12 +408,12 @@ export function PromptLayout({
       </div>
     )
   const clock = <ResponseClock id={id} kind={clockKind(decision.kind)} compact />
-  // A question other than priority takes the stops' line of a phone's bar: they stay one press away beside it. The
-  // dock keeps its own Stops button in its head.
+  // A question other than priority takes the head line of the dock or bar: the Stops button stays one press away on
+  // the question's first line.
   const stops =
-    home === 'bar' && name !== 'Priority' ? (
+    (home === 'dock' || home === 'bar') && name !== 'Priority' ? (
       <div data-slot="home-stops">
-        <StopsDock />
+        <StopsDock compact={home === 'dock'} />
       </div>
     ) : null
   const body = compact ? (

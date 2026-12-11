@@ -25,9 +25,9 @@ const MARK_ICON: Record<PaceMark, typeof Gamepad2> = {
  * button says at a glance what is held: the count of stops and a mark for each setting that is not at rest (Full
  * Control on, passing until the own turn, triggers auto-skipped, a stack-stop level other than the first). The popover
  * stays in the page while shut, so the Keep toggle and the picked side keep their state and the Control keys go on
- * working.
+ * working. Beside a question's sentence (`compact`) the button is its icon and marks, named for a screen reader.
  */
-export function StopsDock() {
+export function StopsDock({ compact = false }: { compact?: boolean }) {
   const { shown, count, mode, passing, skipping, level } = usePlay(
     useShallow((state) => ({
       shown: canSetStops(state),
@@ -56,7 +56,7 @@ export function StopsDock() {
         }
       >
         <SlidersHorizontal aria-hidden="true" />
-        <span aria-hidden="true">Stops</span>
+        {compact ? null : <span aria-hidden="true">Stops</span>}
         {count > 0 ? (
           <span
             aria-hidden="true"

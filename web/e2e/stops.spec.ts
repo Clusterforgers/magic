@@ -77,9 +77,10 @@ test('stops and Full Control are set in the browser, shown as the server holds t
     await expect(stop(ada.page, 'Your end step stop: on every turn')).toHaveAttribute('aria-pressed', 'true')
     await openStops(ada.page)
     await ada.page.getByRole('button', { name: 'Keep stops' }).click()
-    await ada.page.keyboard.press('Escape')
 
     // The keys: Control asks for the next window (and again takes it back), Control with Shift for Full Control held.
+    // The panel stays open to read the mode; the keys are the table's once nothing has the focus.
+    await openStops(ada.page)
     await releaseFocus(ada.page)
     await ada.page.keyboard.press('Control')
     await expect(fullControl(ada.page, 'next window')).toHaveAttribute('aria-pressed', 'true')
@@ -103,6 +104,7 @@ test('stops and Full Control are set in the browser, shown as the server holds t
 
     // The server keeps both for the seat: a reload joins again and the Welcome brings them back.
     await ada.page.reload()
+    await openStops(ada.page)
     await expect(fullControl(ada.page, 'held')).toHaveAttribute('aria-pressed', 'true')
     await side(ada.page, 'Theirs')
     await expect(lit(ada.page)).toHaveCount(1)
