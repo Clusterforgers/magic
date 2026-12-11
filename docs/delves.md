@@ -294,6 +294,7 @@ From content generation 5 (`ENDLESS_FROM`) a run continues below its first floor
 - `GET /api/delves/leaderboard` ([server.md](server.md), Delves) folds every stored run past its lobby, abandoned ones included, into one board per Heat the run was started at (Legendary, Heroic, Seasoned, Casual), the greatest first.
 - Depth (`Run::depth`): the floors whose final boss fell, then the bosses beaten on the floor below them (none while the party stands on a cleared floor). A deeper run ranks first by floors, then by bosses; a tie goes to the run that last changed earlier, then by name.
 - Each signed-in player stands once per board with their deepest run: their name in it, its depth, their commanders (the deck name for a deck chosen before commanders were read), the party size with bot allies and the day the run last changed. A run with no boss beaten and a bot ally never stand on it; a board lists at most 20 (`BOARD_LIMIT`).
+- Each entry carries its deck's origin (`DeckOrigin`), read from the stored deck id: a precon (`precon:<code>`) with its name, a built-in deck, or a deck of the player's own; the web shows it as a chip beside the commanders, the precon's name on hover.
 
 ## Content
 

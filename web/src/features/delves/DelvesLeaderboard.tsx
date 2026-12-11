@@ -6,17 +6,26 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { DelvesApi } from '@/net/delves'
 import type { DelveBoard, DelveBoardEntry } from '@/protocol/generated'
-import { depthWords, heatTier, orderBoards } from './model'
+import { Badge } from '@/components/ui/badge'
+import { depthWords, heatTier, orderBoards, originChip } from './model'
 import { errorText } from './words'
 
 function Entry({ entry, rank }: { entry: DelveBoardEntry; rank: number }) {
   const party = entry.party === 1 ? 'Solo' : `Party of ${entry.party}`
+  const origin = originChip(entry.origin)
   return (
     <li className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-baseline gap-x-2 border-b py-2 last:border-b-0">
       <span className="text-sm text-muted-foreground tabular-nums">{rank}</span>
       <span className="truncate text-sm font-medium">{entry.player}</span>
       <span className="text-sm font-medium tabular-nums">{depthWords(entry)}</span>
-      <span className="col-span-2 col-start-2 text-xs">{entry.commanders.join(' & ')}</span>
+      <span className="col-span-2 col-start-2 flex min-w-0 items-center gap-1.5 text-xs">
+        <span className="truncate">{entry.commanders.join(' & ')}</span>
+        {origin === null ? null : (
+          <Badge variant="outline" title={origin.title} aria-label={origin.title} className="h-5 px-1.5">
+            {origin.label}
+          </Badge>
+        )}
+      </span>
       <span className="col-span-2 col-start-2 text-xs text-muted-foreground tabular-nums">
         {party} · <time dateTime={entry.date}>{entry.date}</time>
       </span>
