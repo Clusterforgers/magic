@@ -107,6 +107,24 @@ impl GameState {
             .unwrap_or(player)
     }
 
+    /// The players who hold priority now: the holder and, where teams share their turns, the holder's teammates in the
+    /// game who have not passed, in turn order from the holder (CR 805.5: the team has priority and any of them may act).
+    pub fn priority_holders(&self) -> Vec<PlayerId> {
+        let Some(priority) = self.priority() else {
+            return Vec::new();
+        };
+        let holder = priority.holder();
+        if !self.shares_turns() {
+            return vec![holder];
+        }
+        let mut order = self.turn_order_from(holder);
+        order.retain(|player| {
+            *player == holder
+                || (self.are_teammates(holder, *player) && !priority.passed().contains(player))
+        });
+        order
+    }
+
     /// The teammates of `player` who share their life total (Two-Headed Giant, CR 810.9), `player` excluded.
     pub fn life_sharers(&self, player: PlayerId) -> Vec<PlayerId> {
         if !self.shares_life() {

@@ -241,6 +241,13 @@ describe('priorityText', () => {
     expect(priorityText({ holder: 1, passed: [0, 2] }, 'Turns', name)).toBe('Bo has priority · 2 passed')
   })
 
+  it('names the whole team that holds priority under shared team turns (CR 805.5)', () => {
+    expect(priorityText({ holder: 1, passed: [], team: [3] }, 'Turns', name)).toBe('Bo & Dee have priority')
+    expect(priorityText({ holder: 1, passed: [0, 2], team: [] }, 'Turns', name)).toBe(
+      'Bo has priority · 2 passed',
+    )
+  })
+
   it('says nobody has it during a turn, and nothing outside one', () => {
     expect(priorityText(null, 'Turns', name)).toBe('Nobody has priority')
     for (const stage of ['PreGame', 'Mulligan', 'Finished'] as const)
@@ -293,6 +300,17 @@ describe('waitingOn', () => {
     })
     expect(waitingOn(state)).toEqual({ kind: 'others', seats: [2] })
     expect(waitingText(waitingOn(state), name)).toBe('Waiting for Cy')
+  })
+
+  it('waits for each seat of the team that holds priority but this one', () => {
+    const state = quiet((view) => {
+      view.priority = { holder: 2, passed: [], team: [0] }
+    })
+    expect(waitingOn(state)).toEqual({ kind: 'others', seats: [2] })
+    const apart = quiet((view) => {
+      view.priority = { holder: 1, passed: [], team: [3] }
+    })
+    expect(waitingOn(apart)).toEqual({ kind: 'others', seats: [1, 3] })
   })
 
   it('has nothing to wait for when this seat holds priority but its decision has not arrived', () => {

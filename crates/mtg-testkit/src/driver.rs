@@ -84,6 +84,18 @@ impl Driver {
         Ok(events)
     }
 
+    /// Applies `player`'s answer to their decision among [`Engine::decisions`] (a teammate's beside the holder of
+    /// priority, a seat's in the opening) and checks invariants; returns the events it produced.
+    pub fn answer_for(
+        &mut self,
+        player: PlayerId,
+        answer: Answer,
+    ) -> Result<Vec<Event>, ScriptError> {
+        let events = self.engine.apply_for(player, answer)?;
+        self.checker.observe_engine(&self.engine)?;
+        Ok(events)
+    }
+
     /// A player concedes and the invariants are checked; returns the events it produced.
     pub fn concede(&mut self, player: PlayerId) -> Result<Vec<Event>, ScriptError> {
         let events = self.engine.concede(player)?;

@@ -66,6 +66,7 @@ One item is one piece of about 15 minutes and one line: the outcome, the cards i
 - Reach gate: every control and line of text in reach at 27 screens (short and zoomed laptops, windows under browser bars, high-DPI, ultrawide), the controls dock growing upwards instead of cutting its decision off, a short dock folding to one line, the opening status on one line of the strip, least heights for the builder and Decks and a phone tab row that scrolls (`reach.spec.ts`).
 - Controls dock: one form at every width and the hand row's height at every priority prompt, whatever its head holds, the sentence and the pass buttons its focus, every pace setting (the stops' side and Keep, Full Control, the auto-passes) in the panel of one Stops button that marks what is not at rest.
 - Team sight: a teammate's zones open from every layout and teammates see each other's hands (`team_hands`, on at every team table), never an opponent or a spectator.
+- Priority by team: under shared team turns the holder's teammate is asked beside the holder and may act or pass, and a team passes once each of them has (CR 805.5; `docs/engine.md`, Teams).
 - Loops (CR 104.4b, 732): a loop found at priority points, a draw for a mandatory loop that never ends, a shortcut of N iterations its driver chooses, run as one batch with a summary line, bot answers, and the prompt in every layout (`docs/engine.md`, Loops).
 - Choosing faster: quick selection buttons (all, owned, allied in team modes, none) in prompts that pick several objects, a random precon or own deck in every mode, hidden until the start, and "Always pay for me" for payments without a real choice (`docs/web.md`, `docs/server.md`).
 - Team tables: a tournament match has no player host, so its seat 0 gets only what every player gets in the lobby (`tournament_match`); at a table of three or more the pods of the seats the game waits on carry a "waiting for" mark in every layout; teams set in the lobby are stored at once and survive a restart, and My games carries each seat's team so a team's win counts for its members; an effect that sets each player's life sets a shared total once.
@@ -139,7 +140,8 @@ Open card, compiler and wording items: `docs/cards-backlog.md`.
 
 ## M7 Product
 
-- [ ] (tm1c) Two-Headed Giant choices by team: the team mulligan, priority by team, and the team choosing which player an effect that sets each player's life affects (now its first player named; CR 810)
+- [ ] (tm1d) The Two-Headed Giant team mulligan: each teammate sees the other's keep-or-mulligan and bottom decision as it is made and may consult on it (CR 805.3a)
+- [ ] (tm1e) The team chooses which of its players an effect that sets each player's life affects (now its first player named; CR 810.9d)
 - [ ] The importer fixtures of `mtg-import` hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked as synthetic
 - [ ] Verify the MTGO and Arena export parsers against real exports, with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more; Normal with Hard's former searches beats main's Normal 59.6% but aims Pacifism at a teammate in Two-Headed Giant (target ranking of auras), so it waits for that fix (`crates/mtg-testkit/src/brain`, `examples/bot_tournament.rs`)

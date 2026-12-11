@@ -889,6 +889,11 @@ pub struct PriorityView {
     pub holder: PlayerId,
     /// Players who have passed since the last action.
     pub passed: Vec<PlayerId>,
+    /// The holder's teammates who hold their team's priority with them and have not passed, in turn order, where teams
+    /// share their turns (CR 805.5: any of them may act, and the team passes once all have); absent when none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PlayerId>>", optional)]
+    pub team: Vec<PlayerId>,
 }
 
 /// An attacking creature and what blocks it.
