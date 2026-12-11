@@ -100,6 +100,8 @@ struct Fought {
     haunts: u64,
     /// The pressure each hero received from the boss's side (`mtg_engine::spotlight::received`).
     pressure: Vec<u32>,
+    /// The pressure each hero received until a hero first fell (all of it when none did).
+    standing_pressure: Vec<u32>,
     /// The round in which a hero first fell to half their starting life or below, if one did.
     first_half: Option<u32>,
     /// The round in which a hero first fell, if one did.
@@ -430,6 +432,23 @@ fn fight(plan: &FightPlan, cards: &[Vec<String>], seed: u64, heroes: Level) -> F
                     matches!(e, mtg_engine::events::Event::AbilityActivated { source, .. } if emblems.contains(&source.id))
                 })
                 .count() as u64;
+            // The pressure up to the first fall: the cap reads only the heroes standing.
+            let standing_pressure = match outcome
+                .events
+                .iter()
+                .position(|e| matches!(e, mtg_engine::events::Event::BecameSpirit { .. }))
+            {
+                None => pressure.clone(),
+                Some(at) => mtg_engine::replay(&setup_of(plan, cards, seed), &outcome.events[..at])
+                    .map(|engine| {
+                        (0..party)
+                            .map(|h| {
+                                mtg_engine::spotlight::received(&engine, PlayerId::from_index(h))
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default(),
+            };
             let (first_half, first_fall) =
                 life_marks(&setup_of(plan, cards, seed), &outcome.events, party);
             let length = Some(FightLength::of(round, &outcome.events, party));
@@ -444,6 +463,7 @@ fn fight(plan: &FightPlan, cards: &[Vec<String>], seed: u64, heroes: Level) -> F
                 rises,
                 haunts,
                 pressure,
+                standing_pressure,
                 first_half,
                 first_fall,
                 length,
@@ -463,6 +483,7 @@ fn fight(plan: &FightPlan, cards: &[Vec<String>], seed: u64, heroes: Level) -> F
                 rises: 0,
                 haunts: 0,
                 pressure: Vec::new(),
+                standing_pressure: Vec::new(),
                 first_half: None,
                 first_fall: None,
                 length: None,
@@ -485,6 +506,8 @@ struct Tally {
     haunts: u64,
     /// The largest share of the boss's pressure one hero received, per fight with any pressure.
     max_shares: Vec<f64>,
+    /// The same share until a hero first fell, per fight with any pressure by then.
+    standing_shares: Vec<f64>,
     /// The round a hero first fell to half life, per fight in which one did.
     halves: Vec<u32>,
     /// The round a hero first fell, per fight in which one did.
@@ -510,6 +533,12 @@ impl Tally {
             let most = *fought.pressure.iter().max().unwrap();
             self.max_shares.push(f64::from(most) / f64::from(total));
         }
+        let total: u32 = fought.standing_pressure.iter().sum();
+        if total > 0 {
+            let most = *fought.standing_pressure.iter().max().unwrap();
+            self.standing_shares
+                .push(f64::from(most) / f64::from(total));
+        }
         self.halves.extend(fought.first_half);
         self.first_falls.extend(fought.first_fall);
         if let Some(length) = fought.length {
@@ -529,22 +558,25 @@ impl Tally {
         self.rises += other.rises;
         self.haunts += other.haunts;
         self.max_shares.extend(&other.max_shares);
+        self.standing_shares.extend(&other.standing_shares);
         self.halves.extend(&other.halves);
         self.first_falls.extend(&other.first_falls);
         self.lengths.merge(&other.lengths);
         self.modifiers.extend(other.modifiers.iter().cloned());
     }
 
-    /// The spotlight's measures: the mean largest share of pressure on one hero, the round a hero first fell to half
+    /// The spotlight's measures: the mean largest share of pressure on one hero (over the fight and until a hero first
+    /// fell), the round a hero first fell to half
     /// life and first fell (means over the fights in which it happened, with their count).
     fn spotlight_line(&self) -> String {
         let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len().max(1) as f64;
         let rounds =
             |v: &[u32]| v.iter().map(|r| f64::from(*r)).sum::<f64>() / v.len().max(1) as f64;
         format!(
-            "max hero share {:.0}% (worst {:.0}%), half life in round {:.1} ({}/{}), first fall in round {:.1} ({}/{})",
+            "max hero share {:.0}% (worst {:.0}%, {:.0}% until the first fall), half life in round {:.1} ({}/{}), first fall in round {:.1} ({}/{})",
             100.0 * mean(&self.max_shares),
             100.0 * self.max_shares.iter().copied().fold(0.0, f64::max),
+            100.0 * mean(&self.standing_shares),
             rounds(&self.halves),
             self.halves.len(),
             self.n,
