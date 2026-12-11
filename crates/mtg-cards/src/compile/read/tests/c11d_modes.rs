@@ -66,6 +66,9 @@ fn c11d_a_mode_not_chosen_ever_reads_and_writes_back(#[case] text: &str, #[case]
 #[case::small_words("Hire a Mercenary", "Hire a Mercenary \u{2014} Draw a card.")]
 #[case::capitals("AV Bead", "AV Bead \u{2014} Draw a card.")]
 #[case::plain("Sell Contraband", "Sell Contraband \u{2014} Draw a card.")]
+#[case::for_word("Pray for Protection", "Pray for Protection \u{2014} Draw a card.")]
+#[case::in_word("Strength in Numbers", "Strength in Numbers \u{2014} Draw a card.")]
+#[case::with_word("Fight with Fire", "Fight with Fire \u{2014} Draw a card.")]
 fn c11d_mode_names_read_whole(#[case] label: &str, #[case] first: &str) {
     let text = c11d_lines("Choose one or more \u{2014}", &[first, "You gain 2 life."]);
     let read = golden(&text, ClauseKind::Modal, false);
@@ -73,6 +76,23 @@ fn c11d_mode_names_read_whole(#[case] label: &str, #[case] first: &str) {
         panic!("not one modal: {read:?}");
     };
     assert_eq!(modes[0].label.as_deref(), Some(label));
+}
+
+#[test]
+fn c11d_named_modes_with_small_words_read_a_whole_card() {
+    let text = c11d_lines(
+        "Choose one \u{2014}",
+        &[
+            "Pray for Protection \u{2014} Creatures you control gain indestructible until end of turn.",
+            "Strike a Deal \u{2014} You and target opponent each draw two cards.",
+        ],
+    );
+    let read = golden(&text, ClauseKind::Modal, false);
+    let [Effect::Modal { modes, .. }] = read.effects() else {
+        panic!("not one modal: {read:?}");
+    };
+    let labels: Vec<_> = modes.iter().map(|mode| mode.label.as_deref()).collect();
+    assert_eq!(labels, [Some("Pray for Protection"), Some("Strike a Deal")]);
 }
 
 #[test]

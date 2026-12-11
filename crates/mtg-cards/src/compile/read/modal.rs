@@ -114,8 +114,10 @@ fn both_instead(r: &mut Reader<'_>) -> Option<Condition> {
     Some(condition)
 }
 
-/// The small words a mode's name may hold between its capitalized ones: "Hire a Mercenary —".
-const C11D_SMALL: [&str; 6] = ["a", "an", "the", "of", "and", "to"];
+/// The small words a mode's name may hold between its capitalized ones: "Hire a Mercenary —", "Pray for Protection —".
+const C11D_SMALL: [&str; 11] = [
+    "a", "an", "the", "of", "and", "to", "for", "in", "on", "with", "from",
+];
 
 /// The name a card gives a mode before its text: "Thay —", "Typhoid Mary —", "AV Bead —", "Hire a Mercenary —".
 fn label(r: &mut Reader<'_>) -> Option<String> {
