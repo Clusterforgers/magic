@@ -137,3 +137,20 @@ export function planPod(input: PodInput): PodPlan {
     ? { tier: 'roomy', corner: roomy }
     : { tier: 'tight', corner: tight }
 }
+
+/**
+ * What the corner of a seat draws, for `planPod`: a slot each for the graveyard and the exile and one for the command
+ * zone (its cards, or its outline in a Commander game) unless the commanders wait in the viewer's hand dock, and the
+ * px a partner pair's second head adds.
+ */
+export function cornerSlots(
+  commanders: number,
+  inDock: boolean,
+  commandSlot: boolean,
+): { slots: number; extra: number } {
+  const drawn = inDock ? 0 : commanders
+  return {
+    slots: (drawn > 0 || (!inDock && commandSlot) ? 1 : 0) + 2,
+    extra: Math.max(0, drawn - 1) * PARTNER_HEAD_PX,
+  }
+}

@@ -46,7 +46,11 @@ export function UntappedSources({
       )}
     >
       {shown.map(({ type, count }) => (
-        <span key={type} data-source={type} className={cn('inline-flex items-center', dense ? 'gap-px' : 'gap-0.5')}>
+        <span
+          key={type}
+          data-source={type}
+          className={cn('inline-flex items-center', dense ? 'gap-px' : 'gap-0.5')}
+        >
           <ManaDot type={type} className={dense ? 'size-3.5' : undefined} />
           <span className="font-semibold tabular-nums" aria-hidden="true">
             {count}

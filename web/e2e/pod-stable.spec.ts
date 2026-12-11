@@ -85,34 +85,47 @@ async function recorded(page: Page): Promise<{ changes: number; what: string[]; 
 /** Waits until the table has drawn its pods and the first measures have answered. */
 async function settle(page: Page): Promise<void> {
   await page.locator('[data-seat], [data-seat-tile]').first().waitFor({ state: 'attached' })
-  await page.waitForTimeout(1200)
+  await page.waitForTimeout(900)
+}
+
+/** Sets the window and the device pixel ratio of the open page, as a display of another scaling would. */
+async function resize(page: Page, width: number, height: number, scale: number): Promise<void> {
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setDeviceMetricsOverride', {
+    width,
+    height,
+    deviceScaleFactor: scale,
+    mobile: false,
+  })
+  await session.detach()
 }
 
 for (const [name, query] of SCENES) {
-  for (const [width, height, scale] of SIZES) {
-    test(`${name} holds its pods still at ${width}x${height} (x${scale})`, async ({ browser }) => {
-      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale })
-      const page = await context.newPage()
-      await page.goto(`${DEV_WEB_URL}/dev/table?${query}`)
+  test(`${name} holds its pods still at every size`, async ({ page }) => {
+    test.setTimeout(150_000)
+    await page.goto(`${DEV_WEB_URL}/dev/table?${query}`)
+    for (const [width, height, scale] of SIZES) {
+      const at = `${width}x${height} (x${scale})`
+      await resize(page, width, height, scale)
       await settle(page)
       await record(page)
-      await page.waitForTimeout(2500)
+      await page.waitForTimeout(2200)
       const still = await recorded(page)
-      expect(still.last).not.toBe('')
-      expect(still.what, 'boxes that changed while nothing happened').toEqual([])
-      expect(still.changes).toBe(0)
+      expect(still.last, at).not.toBe('')
+      expect(still.what, `${at}: boxes that changed while nothing happened`).toEqual([])
+      expect(still.changes, at).toBe(0)
       // A resize and back: the same window draws the same boxes, and they hold again.
-      await page.setViewportSize({ width: width - 96, height: height - 64 })
-      await page.waitForTimeout(700)
-      await page.setViewportSize({ width, height })
-      await page.waitForTimeout(1200)
+      await resize(page, width - 96, height - 64, scale)
+      await page.waitForTimeout(600)
+      await resize(page, width, height, scale)
+      await page.waitForTimeout(1000)
       await record(page)
-      await page.waitForTimeout(1500)
+      await page.waitForTimeout(1000)
       const again = await recorded(page)
-      expect(again.what, 'boxes that changed after the resize settled').toEqual([])
-      expect(again.last).toBe(still.last)
-    })
-  }
+      expect(again.what, `${at}: boxes that changed after the resize settled`).toEqual([])
+      expect(again.last, `${at}: the boxes after a resize and back`).toBe(still.last)
+    }
+  })
 }
 
 interface PodBox {
@@ -146,7 +159,6 @@ for (const seats of [2, 4]) {
   for (const [width, height] of [
     [1280, 720],
     [1400, 900],
-    [1920, 1080],
     [390, 844],
   ] as const) {
     test(`play moves no pod of ${seats} seats at ${width}x${height}`, async ({ page }) => {

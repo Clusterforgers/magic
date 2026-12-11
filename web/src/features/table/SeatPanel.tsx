@@ -9,7 +9,7 @@ import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
 import { DamageChips, TaxChips, useCommanderChips } from './CommanderChips'
-import { planPod } from './cornerFit'
+import { cornerSlots, planPod } from './cornerFit'
 import { useEnchantChips } from './enchantChips'
 import { EnchantChips } from './EnchantChips'
 import { useDefender } from './combat/defender'
@@ -52,7 +52,7 @@ import {
 } from './selectors'
 import { describeMulligan } from './turnText'
 import { useCoarsePointer } from './useCoarsePointer'
-import { cornerSlots, SeatCorner } from './SeatCorner'
+import { SeatCorner } from './SeatCorner'
 import { LibraryTopChip } from './LibraryTopChip'
 import { RevealedChip } from './RevealedChip'
 import { RingChip } from './RingChip'
@@ -298,7 +298,8 @@ export const SeatPanel = memo(function SeatPanel({
       {defender.state === 'chosen' ? (
         <Crosshair aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
       ) : null}
-      {flags.you ? (
+      {/* A panel under attack gives the mark's room to the name: the pod at your own board needs no word for it. */}
+      {flags.you && (line || !attacked) ? (
         <span
           data-slot="you-mark"
           className={cn('shrink-0 text-xs text-muted-foreground', line && '@max-sm:hidden')}
@@ -551,8 +552,7 @@ export const SeatPanel = memo(function SeatPanel({
       {/* Every row above the corner has one height and one line: a figure that changes never moves a row or a picture. */}
       <div
         data-slot="pod-name-row"
-        // Beside attack badges the name keeps the room of the "you" mark: the pod at your own board needs no word for it.
-        className="flex h-6 min-w-0 shrink-0 items-center justify-between gap-1.5 [&:has([data-slot=attack-badge])_[data-slot=you-mark]]:hidden"
+        className="flex h-6 min-w-0 shrink-0 items-center justify-between gap-1.5"
       >
         {name}
         {/* The attacks at the seat and what they would do stand at the end of its name row; the name gives way to them. */}
