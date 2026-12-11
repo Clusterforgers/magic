@@ -1,5 +1,5 @@
 /** Goal: the seat's own ability asking yes or no on top of the stack offers "Always Yes" and "Always No", which send the rule keyed by the ability's name and words and then the answer, and no other question offers them; the trigger-order prompt sends "Always use this order" as the confirmed order by source name and ability before the answer, and only when ticked; an "Auto-skip triggers" switch is in sight beside Full Control at every width, asks for the other value and moves at once until the server answers, its list is one click away and removes each rule, and the top stack chip offers "Auto-pass this trigger" for an ability, never for a spell or under Full Control. */
-import { act, screen } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { PlayState } from '@/play/store'
 import type {
@@ -14,6 +14,7 @@ import type {
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf } from '@/test-utils/combatTable'
 import { renderTable } from '@/test-utils/tableHarness'
+import { openStops } from '@/test-utils/stopsPanel'
 import { answerKeyOf, autoSkipListName, orderRule, ruleKey, ruleWords } from '../autoSkips'
 
 const fixture = fixtureOf(2)
@@ -208,18 +209,14 @@ describe('the Auto-skip triggers switch', () => {
   }
   const choices = { order_triggers: true, assign_damage: false, smart_stops: false }
 
-  it.each([
-    [1920, true],
-    [1600, true],
-    [1280, false],
-    [390, false],
-  ])(
-    'at %i px is in sight beside Full Control without opening anything (in its group: %s)',
-    (width, inGroup) => {
+  it.each([1920, 1600, 1280, 390])(
+    'at %i px waits in the Stops panel, one press away, in the auto-pass group',
+    async (width) => {
       renderTable({ options: { viewport: { width, height: 900 } } })
-      const toggle = screen.getByRole('switch', { name: 'Auto-skip triggers' })
-      expect(toggle.closest('[data-slot="full-control"]') !== null).toBe(inGroup)
+      expect(screen.queryByRole('switch', { name: 'Auto-skip triggers' })).toBeNull()
+      const toggle = within(await openStops()).getByRole('switch', { name: 'Auto-skip triggers' })
       expect(toggle.closest('[data-slot="auto-skip"]')).not.toBeNull()
+      expect(toggle.closest('[data-region="controls"]')).toBeNull()
     },
   )
 
@@ -231,7 +228,7 @@ describe('the Auto-skip triggers switch', () => {
         session: { setAutoChoices },
         state: (state) => ({ ...state, autoChoices: { ...choices, skip_triggers: on } }),
       })
-      const toggle = screen.getByRole('switch', { name: 'Auto-skip triggers' })
+      const toggle = within(await openStops()).getByRole('switch', { name: 'Auto-skip triggers' })
       expect(toggle).toHaveAttribute('aria-checked', String(on))
       await user.click(toggle)
       expect(setAutoChoices).toHaveBeenCalledExactlyOnceWith({ ...choices, skip_triggers: !on })
@@ -246,7 +243,7 @@ describe('the Auto-skip triggers switch', () => {
         session: { setAutoChoices },
         state: (state) => ({ ...state, autoChoices: { ...choices, skip_triggers: on } }),
       })
-      const toggle = screen.getByRole('switch', { name: 'Auto-skip triggers' })
+      const toggle = within(await openStops()).getByRole('switch', { name: 'Auto-skip triggers' })
       await user.click(toggle)
       expect(toggle).toHaveAttribute('aria-checked', String(!on))
       act(() => store.setState({ autoChoices: { ...choices, skip_triggers: on } }))
@@ -260,7 +257,7 @@ describe('the Auto-skip triggers switch', () => {
       session: { setAutoChoices },
       state: (state) => ({ ...state, autoChoices: { ...choices, skip_triggers: false } }),
     })
-    const toggle = screen.getByRole('switch', { name: 'Auto-skip triggers' })
+    const toggle = within(await openStops()).getByRole('switch', { name: 'Auto-skip triggers' })
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-checked', 'false')
   })
@@ -283,7 +280,7 @@ describe('the Auto-skip triggers switch', () => {
           fullControl: mode,
         }),
       })
-      await user.click(screen.getByRole('button', { name: 'Auto-skip list, 3 rules' }))
+      await user.click(within(await openStops()).getByRole('button', { name: 'Auto-skip list, 3 rules' }))
       const title = await screen.findByText('Auto-skips')
       expect(title.textContent).toBe(mode === 'Off' ? 'Auto-skips' : 'Auto-skips (off in Full Control)')
       const list = must(document.querySelector('[data-slot="auto-skip-list"]'))

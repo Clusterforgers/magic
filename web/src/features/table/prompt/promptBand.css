@@ -228,15 +228,11 @@
     'answers answers answers answers';
 }
 
-/* Priority in the dock: its sentence is one short line over the pass controls, so the stops above keep their room. */
+/* Priority in the dock: its sentence stands on the pass controls, two lines at most in the room the dock's body keeps. */
 .decision-home[data-home='dock'][data-decision='Priority'] {
   row-gap: 0;
 }
 .decision-home[data-home='dock'][data-decision='Priority'] [data-slot='prompt-sentence'] {
-  & .prompt-sentence-clamp {
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
-  }
   & [data-slot='prompt-text'] {
     font-size: 0.875rem;
     line-height: 1.125rem;

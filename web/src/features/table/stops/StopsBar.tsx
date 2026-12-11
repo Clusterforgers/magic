@@ -1,34 +1,46 @@
+import type { ReactNode } from 'react'
 import { usePlay } from '@/features/game/gameContext'
-import { cn } from '@/lib/utils'
 import { canSetStops } from '../selectors'
 import { StepLadder } from '../turn/StepLadder'
+import { AutoSkipToggle } from './AutoSkipToggle'
 import { FullControlToggle } from './FullControlToggle'
 import { StopLadder } from './StopLadder'
-import type { StopsLayout } from './stopModel'
 
 /**
- * The stops' controls (side switch and Keep) with the Full Control toggle beside them, for a seat that is still in a
- * running game: one line in the controls dock (`row`), or wrapped for the popover that opens from the dock's "Stops"
- * button (`panel`). The popover also holds the step ladder when the top bar has no room for it. In the row the
- * "Auto-skip triggers" switch sits in the Full Control group; with the popover it stands in the dock (`StopsDock`).
+ * The pace settings of a seat that is still in a running game, as the panel the dock's "Stops" button opens
+ * (`StopsDock`): the stops (the side switch and Keep, and the step ladder when the top bar has no room for it), Full
+ * Control with its menu, and the auto-pass group ("Auto-skip triggers" with its list, "Pass until my turn" and the
+ * stack stops), each under a small heading and a line of its own.
  */
-export function StopsBar({ layout }: { layout: StopsLayout }) {
+export function StopsBar() {
   const shown = usePlay(canSetStops)
   if (!shown) return null
   return (
-    <section
-      aria-label="Stops and Full Control"
-      data-slot="stops-bar"
-      data-layout={layout}
-      className={cn('flex items-center gap-2', layout === 'row' ? 'flex-nowrap' : 'flex-wrap justify-end')}
-    >
-      <StopLadder layout={layout} />
-      <FullControlToggle autoSkip={layout === 'row'} />
-      {layout === 'panel' ? (
-        <div className="basis-full">
-          <StepLadder place="panel" />
-        </div>
-      ) : null}
+    <section aria-label="Stops and Full Control" data-slot="stops-bar" className="grid min-w-0 divide-y">
+      <Part title="Stops">
+        <StopLadder />
+        <StepLadder place="panel" />
+      </Part>
+      <Part title="Full Control">
+        <FullControlToggle />
+      </Part>
+      <Part title="Auto-pass">
+        <AutoSkipToggle />
+      </Part>
     </section>
+  )
+}
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div data-slot="stops-part" className="grid min-w-0 gap-1.5 px-3 py-2.5">
+      <p
+        aria-hidden="true"
+        className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+      >
+        {title}
+      </p>
+      {children}
+    </div>
   )
 }

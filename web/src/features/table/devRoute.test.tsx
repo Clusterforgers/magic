@@ -6,6 +6,7 @@ import { must } from '@/test-utils/batches'
 import { flushFakeClock, installFakeClock, settle } from '@/test-utils/fakeClock'
 import { scaled } from '@/test-utils/loadFactor'
 import { maybePrimaryButton, primaryButton } from '@/test-utils/passControls'
+import { openStops } from '@/test-utils/stopsPanel'
 import { TEST_VIEWPORT } from '@/test-utils/tableHarness'
 import { FIRST_MOVE_MS } from './dev/DevFxControls'
 import { FIXTURE_MARKER } from './dev/fixture'
@@ -325,6 +326,11 @@ describe('/dev/table with table effects', () => {
 })
 
 describe('/dev/table with stops', () => {
+  /** The dock's Stops panel, opened once the table is drawn. */
+  const panel = async (): Promise<HTMLElement> => {
+    await screen.findByRole('button', { name: /^Stops/ })
+    return openStops()
+  }
   const lit = (): string[] =>
     [...document.querySelectorAll<HTMLElement>('[data-slot="stop"][aria-pressed="true"]')].map(
       (stop) => `${stop.dataset['side']}:${stop.dataset['step']}:${stop.dataset['keep']}`,
@@ -339,7 +345,7 @@ describe('/dev/table with stops', () => {
 
   it('shows the ladder with nothing lit when the address says nothing', async () => {
     await visit('/dev/table?seats=2')
-    await screen.findByRole('group', { name: 'Stops' })
+    await panel()
     expect(document.querySelectorAll('[data-slot="stop"]')).toHaveLength(10)
     expect(lit()).toEqual([])
     expect(screen.getByRole('button', { name: 'Full Control: off' })).toHaveAttribute('aria-pressed', 'false')
@@ -347,7 +353,7 @@ describe('/dev/table with stops', () => {
 
   it('lights the stops of ?stops=, a lasting one with its pin', async () => {
     await visit('/dev/table?seats=2&stops=own:main1,opp:end:keep,own:upkeep:keep')
-    await screen.findByRole('group', { name: 'Stops' })
+    await panel()
     // The ladder shows one side at a time: the side of the turn (an opponent's), then the other once picked.
     expect(lit()).toEqual(['Opponent:End:lasting'])
     await act(async () => screen.getByRole('button', { name: /^Mine/ }).click())
@@ -362,7 +368,7 @@ describe('/dev/table with stops', () => {
 
   it('lets a stop be set and cleared as the server would: the icon follows the answer', async () => {
     await visit('/dev/table?seats=2&stops=own:main1')
-    await screen.findByRole('group', { name: 'Stops' })
+    await panel()
     await act(async () => screen.getByRole('button', { name: /^Mine/ }).click())
     await act(async () => stop('Own', 'Draw').click())
     expect(lit()).toEqual(['Own:Draw:turn', 'Own:Main1:turn'])
@@ -375,6 +381,7 @@ describe('/dev/table with stops', () => {
     ['next', 'Full Control: next window'],
   ])('shows ?fc=%s as "%s"', async (fc, name) => {
     await visit(`/dev/table?seats=2&fc=${fc}`)
+    await panel()
     expect(await screen.findByRole('button', { name })).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -390,7 +397,7 @@ describe('/dev/table with stops', () => {
     'ignores the nonsense in %s',
     async (search) => {
       await visit(`/dev/table${search}`)
-      await screen.findByRole('group', { name: 'Stops' })
+      await panel()
       expect(lit()).toEqual([])
       expect(screen.getByRole('button', { name: 'Full Control: off' })).toBeInTheDocument()
     },
