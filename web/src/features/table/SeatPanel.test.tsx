@@ -46,7 +46,7 @@ describe.each(VARIANTS)('the %s pod', (variant) => {
   it('keeps life the largest figure of the pod', () => {
     show(2, undefined, variant)
     const life = must(panel('Cy').querySelector<HTMLElement>('[data-slot="life"]'))
-    expect(life).toHaveClass(variant === 'panel' ? 'text-life' : 'text-2xl')
+    expect(life).toHaveClass(variant === 'panel' ? 'text-life' : 'text-3xl')
   })
 
   it('draws no mana pool while nothing floats, and lists each kind held, in words, when it does', () => {
@@ -310,29 +310,50 @@ describe('graveyard and exile', () => {
   })
 })
 
-describe('the one-line pod', () => {
-  it('keeps the whole pod in a single row: identity first, then the chips', () => {
-    // Without the commander damage it took, Cy has nothing for the status row.
-    show(2, (view) => void (must(view.players[2]).commander_damage = undefined), 'line')
-    const cy = panel('Cy')
-    const row = must(cy.firstElementChild)
-    expect(row).toContainElement(cy.querySelector('h3'))
-    expect(row).toContainElement(within(cy).getByRole('group', { name: "Cy's zones" }))
-    const status = must(cy.querySelector('[data-slot="pod-status"]'))
-    expect(status).toHaveClass('empty:hidden')
-    // The untapped sources share the status row; nothing else is in it.
-    expect([...status.children].map((child) => child.getAttribute('data-slot'))).toEqual(['mana-sources'])
-  })
+/** The rows of a pod that hold chips: each is one line that scrolls sideways, never a wrapping one. */
+function expectOneLine(row: Element | null): void {
+  expect(row).toHaveClass('overflow-x-auto', 'whitespace-nowrap', 'shrink-0')
+  expect(row).not.toHaveClass('flex-wrap')
+}
 
-  it('wraps the chips under the name only when its row is too narrow, never the name away or a team chip into the life', () => {
+describe('the rows of a line pod', () => {
+  it('is three rows of one line each: the name with the life, the zones, the mana', () => {
     show(2, undefined, 'line')
-    const row = must(panel('Cy').firstElementChild)
-    expect(row).toHaveClass('flex-wrap')
-    expect(must(row.firstElementChild)).toHaveClass('min-w-fit', 'flex-1')
-    expect(within(panel('Cy')).getByRole('group', { name: "Cy's zones" })).toHaveClass('flex-wrap')
+    const cy = panel('Cy')
+    expect(cy).toHaveClass('flex-col')
+    expect([...cy.children].slice(0, 3).map((row) => row.getAttribute('data-slot'))).toEqual([
+      'pod-head',
+      'pod-zones',
+      'pod-mana',
+    ])
+    const [head, zones, mana] = [...cy.children]
+    expect(head).toHaveClass('h-8', 'shrink-0')
+    expect(head).toContainElement(cy.querySelector('h3'))
+    expect(head).toContainElement(cy.querySelector('[data-slot="life"]'))
+    expect(cy.querySelector('h3')).toHaveClass('truncate')
+    expectOneLine(must(zones))
+    expectOneLine(must(mana))
+    expect(zones).toHaveClass('h-9')
+    expect(mana).toHaveClass('h-7')
+    expect(zones).toContainElement(within(cy).getByRole('group', { name: "Cy's zones" }))
+    expect(must(mana).querySelector('[data-slot="mana-sources"]')).not.toBeNull()
   })
 
-  it('puts the mana pool and the notes in a row of their own under it, only while there is one', () => {
+  it('keeps the hand and library beside the life, and the commander damage with the zones', () => {
+    show(2, undefined, 'line')
+    const cy = panel('Cy')
+    const key = within(cy).getByRole('group', { name: "Cy's hand and library" })
+    expect(must(cy.querySelector('[data-slot="pod-head"]'))).toContainElement(key)
+    expect(within(key).getByRole('img', { name: /^Hand / })).toBeInTheDocument()
+    const status = must(cy.querySelector('[data-slot="pod-status"]'))
+    expect(status.closest('[data-slot="pod-zones"]')).not.toBeNull()
+    expect(status.querySelector('[data-slot="commander-damage"]')).not.toBeNull()
+  })
+
+  it('draws floating mana in the mana row, which is there with or without it', () => {
+    const empty = show(0, undefined, 'line')
+    const before = must(panel('Alice (you)').querySelector('[data-slot="pod-mana"]')).className
+    empty.unmount()
     show(
       0,
       (view) => {
@@ -340,46 +361,52 @@ describe('the one-line pod', () => {
       },
       'line',
     )
-    const status = must(panel('Alice (you)').querySelector<HTMLElement>('[data-slot="pod-status"]'))
-    expect(within(status).getByRole('group', { name: 'Mana pool' })).toBeInTheDocument()
+    const row = panel('Alice (you)').querySelector<HTMLElement>('[data-slot="pod-mana"]')
+    expect(within(must(row)).getByRole('group', { name: 'Mana pool' })).toBeInTheDocument()
+    expect(must(row).className).toBe(before)
   })
 })
 
 describe('the panel', () => {
-  it('keeps room for the mana pool, so the chips do not move when mana floats', () => {
+  it('keeps a line for the untapped sources and one for the mana pool, so nothing moves when a land taps or mana floats', () => {
     show(2)
-    const slot = must(panel('Cy').querySelector<HTMLElement>('[data-slot="mana-slot"]'))
-    expect(slot).toHaveClass('min-h-5')
-    expect(slot).toBeEmptyDOMElement()
-    // The slot heads the block under the name row, which holds the name and then the life.
-    const header = must(panel('Cy').querySelector('header'))
-    expect(slot.previousElementSibling).toBeNull()
-    expect(slot.parentElement).toBe(header.lastElementChild)
+    const mana = must(panel('Cy').querySelector<HTMLElement>('[data-slot="pod-mana"]'))
+    const [sources, pool] = [...mana.children]
+    expect(sources).toHaveAttribute('data-slot', 'mana-sources-row')
+    expect(sources).toHaveClass('h-5')
+    expectOneLine(must(sources))
+    expect(pool).toHaveAttribute('data-slot', 'mana-slot')
+    expect(pool).toHaveClass('h-6')
+    expectOneLine(must(pool))
+    expect(pool).toBeEmptyDOMElement()
   })
 
-  it('gives the name the whole first row and sets the clocks, hand and library beside the life under it', () => {
+  it('gives every row above the pictures one height: the name, then the life beside the hand, library and clocks', () => {
     show(0, (view) => {
       const alice = must(view.players[0])
       alice.bank = 1
       alice.turn_time_ms = 125_000
     })
-    const header = must(panel('Alice (you)').querySelector('header'))
-    expect(header).toHaveClass('grid-cols-[minmax(0,1fr)_auto]')
-    const [name, meta, life] = [...header.children]
+    const [name, life] = [...panel('Alice (you)').children]
     expect(name).toHaveAttribute('data-slot', 'pod-name-row')
-    expect(name).toHaveClass('col-span-full')
+    expect(name).toHaveClass('h-6', 'shrink-0')
+    expect(name).not.toHaveClass('flex-wrap')
     expect(name?.querySelector('h3')).toHaveClass('truncate')
+    expect(name?.querySelector('[data-slot="pod-name"]')).toHaveClass('flex-nowrap')
     expect(name?.querySelector('[data-slot="turn-time"], [data-slot="bank-mark"]')).toBeNull()
-    expect(meta).toHaveAttribute('data-slot', 'pod-meta')
+    expect(life).toHaveAttribute('data-slot', 'pod-life-row')
+    expect(life).toHaveClass('h-10', 'shrink-0')
+    expect(life?.firstElementChild?.querySelector('[data-slot="life"]')).not.toBeNull()
+    const meta = must(life?.querySelector<HTMLElement>('[data-slot="pod-meta"]'))
+    expect(meta).toHaveClass('overflow-hidden')
     for (const slot of ['turn-time', 'bank-mark']) {
-      expect(meta?.querySelector(`[data-slot="${slot}"]`)).not.toBeNull()
+      expect(meta.querySelector(`[data-slot="${slot}"]`)).not.toBeNull()
     }
-    expect(within(must(meta as HTMLElement)).getByRole('img', { name: /^Hand / })).toBeInTheDocument()
-    expect(within(must(meta as HTMLElement)).getByRole('img', { name: /^Library / })).toBeInTheDocument()
-    expect(life?.querySelector('[data-slot="life"]')).not.toBeNull()
+    expect(within(meta).getByRole('img', { name: /^Hand / })).toBeInTheDocument()
+    expect(within(meta).getByRole('img', { name: /^Library / })).toBeInTheDocument()
   })
 
-  it('leaves the clocks out of the name of a one-line pod, so the name keeps its room', () => {
+  it('leaves the clocks out of the name of a line pod, so the name keeps its room', () => {
     show(
       0,
       (view) => {
@@ -390,19 +417,20 @@ describe('the panel', () => {
     const pod = panel('Alice (you)')
     const heading = must(within(pod).getByRole('heading', { name: 'Alice' }).parentElement)
     expect(heading.querySelector('[data-slot="turn-time"]')).toBeNull()
-    expect(
-      within(pod).getByRole('group', { name: "Alice's zones" }).querySelector('[data-slot="turn-time"]'),
-    ).not.toBeNull()
+    expect(pod.querySelector('[data-slot="pod-mana"] [data-slot="turn-time"]')).not.toBeNull()
   })
 
-  it('is one column that may shrink, so a long commander chip is cut inside the pod and life stays in its column', () => {
+  it('measures nothing of itself: its chips are one row under the pictures, cut inside the pod', () => {
     show(0)
     const pod = panel('Alice (you)')
     expect(pod).toHaveClass('flex-col', 'min-w-0')
-    expect(pod.querySelector('[data-slot="pod-top"]')).toHaveClass('grid-cols-[minmax(0,1fr)]')
+    expect(pod).toHaveAttribute('data-tier', 'roomy')
+    expect(pod.querySelector('[data-slot="pod-top-scroll"]')).toBeNull()
     const chips = must(pod.querySelector<HTMLElement>('[data-slot="pod-counts"]'))
-    const texts = [...chips.querySelectorAll<HTMLElement>('[data-slot^="commander-"] > .truncate')]
-    expect(texts.length).toBeGreaterThan(1)
-    for (const text of texts) expect(text).toHaveClass('truncate')
+    expectOneLine(chips)
+    expect(chips).toHaveClass('empty:hidden')
+    // The chips come after the corner, so the first of them lengthens the pod at its foot.
+    expect(chips.previousElementSibling).toHaveAttribute('role', 'group')
+    expect(chips.querySelectorAll('[data-slot^="commander-"]').length).toBeGreaterThan(1)
   })
 })

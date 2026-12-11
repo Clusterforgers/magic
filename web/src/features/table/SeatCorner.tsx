@@ -1,12 +1,12 @@
 import type { CoachMark } from '@/features/learn/anchors'
-import { useMemo } from 'react'
 import type { CSSProperties } from 'react'
 import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import { CardRow } from './CardRow'
 import { TaxChips } from './CommanderChips'
 import type { CommanderChip } from './CommanderChips'
-import { CORNER_GAP_PX, CORNER_ROOM_PX, PARTNER_HEAD_PX, planCorner } from './cornerFit'
+import { CORNER_GAP_PX, PARTNER_HEAD_PX } from './cornerFit'
+import type { CornerPlan } from './cornerFit'
 import { ZoneButton } from './ZoneButton'
 import { ZonePicture } from './ZonePicture'
 import { ZONE_ICON } from './PodParts'
@@ -30,9 +30,8 @@ interface SeatCornerProps {
   tax: readonly CommanderChip[]
   /** The coach's anchor of the graveyard. */
   graveyardCoach?: CoachMark | undefined
-  /** The room under the pod's other blocks in px, and the lane card width beside it; null while they are not measured. */
-  height: number | null
-  card: number | null
+  /** The pictures' row (`planPod`); null where the column has no room for the least picture, so the corner is chips. */
+  plan: CornerPlan | null
 }
 
 /** The command zone with nothing in it: a faint outline, as the other empty zones. */
@@ -88,7 +87,7 @@ function CommanderSlot({ owner, ids, width, height, tax }: CommanderSlotProps) {
 }
 
 /**
- * The corner of a seat's pod: its commanders, graveyard and exile as pictures in a grid sized by `planCorner`, each with
+ * The corner of a seat's pod: its commanders, graveyard and exile as pictures in a row sized by `planPod`, each with
  * its count, the commanders with their tax. Where the pod column leaves no room for the least picture it keeps the
  * zone chips alone, in one row, and the tax chips in it (the figure alone, "+4"), so no row of its own is needed.
  */
@@ -100,17 +99,10 @@ export function SeatCorner({
   inDock,
   commandSlot,
   tax,
-  height,
-  card,
+  plan,
   graveyardCoach,
 }: SeatCornerProps) {
   const drawn = inDock ? NO_IDS : commanders
-  const slots = (drawn.length > 0 || (!inDock && commandSlot) ? 1 : 0) + 2
-  const extra = Math.max(0, drawn.length - 1) * PARTNER_HEAD_PX
-  const plan = useMemo(
-    () => planCorner({ slots, width: CORNER_ROOM_PX, height, card, extra }),
-    [slots, height, card, extra],
-  )
   const group = `${owner}'s zones`
   if (plan === null) {
     // No room for the least picture is none for a small card either (it is as high), so the chips come whole.
