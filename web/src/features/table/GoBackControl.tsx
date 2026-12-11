@@ -107,7 +107,7 @@ export function GoBackControl() {
         >
           <Undo2 aria-hidden className="size-4 shrink-0" />
           {iconOnly ? null : <span className="min-w-0 truncate">{goBackLabel(offer.step)}</span>}
-          {form === 'full' ? <KeyHint>⌫</KeyHint> : null}
+          {form === 'full' && !iconOnly ? <KeyHint>⌫</KeyHint> : null}
         </Button>
       )}
     </div>

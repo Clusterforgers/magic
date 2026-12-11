@@ -2,6 +2,7 @@
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { createAndJoin, everyoneReady } from './lobby'
+import { openStops } from './stopsPanel'
 
 const passTurn = (page: Page) => page.getByRole('switch', { name: 'Pass until my turn' })
 const line = (page: Page) => page.locator('[data-slot="yield-indicator"]')
@@ -32,9 +33,13 @@ test('Pass until my turn passes through the other turn and turns itself off at t
     const [active, waiting] = activeFirst ? [ada, bo] : [bo, ada]
 
     // The switch shows what the server holds: on once it says the seat passes, with the line that says so.
+    await openStops(waiting.page)
     await expect(passTurn(waiting.page)).not.toBeChecked()
     await passTurn(waiting.page).click()
     await expect(passTurn(waiting.page)).toBeChecked()
+    // The panel shuts; the dock's button goes on saying that the seat passes.
+    await waiting.page.keyboard.press('Escape')
+    await expect(waiting.page.locator('[data-slot="stops-button"] [data-mark="passTurn"]')).toBeVisible()
     await expect(line(waiting.page)).toContainText('Passing until your turn')
     await expect(line(waiting.page)).toHaveAttribute('data-yield', 'MyTurnThrough')
 
@@ -50,6 +55,7 @@ test('Pass until my turn passes through the other turn and turns itself off at t
 
     // Its own turn turned the switch off and took the line away.
     await expect(passTurn(waiting.page)).not.toBeChecked()
+    await expect(waiting.page.locator('[data-slot="stops-button"] [data-mark="passTurn"]')).toHaveCount(0)
     await expect(line(waiting.page)).toHaveCount(0)
     for (const player of players) expect(player.errors, `${player.name}'s page errors`).toEqual([])
   } finally {

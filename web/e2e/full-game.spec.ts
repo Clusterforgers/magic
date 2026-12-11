@@ -2,6 +2,7 @@ import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { playToTheEnd, Run } from './driver'
 import { createAndJoin, everyoneReady } from './lobby'
+import { openStops } from './stopsPanel'
 
 /** Decisions both seats may answer before the run is called stuck; a vanilla game takes a few hundred. */
 const MAX_DECISIONS = 2_500
@@ -16,12 +17,14 @@ const standings = (page: Page) => page.getByRole('list', { name: 'How each seat 
 
 /** The Full Control button of a page, by the state it says ("off", "next window", "held"). */
 const stop = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) })
-/** Shows one side of the stops row: "Mine" for your own turns or "Theirs" for the opponents'. */
-const side = (page: Page, name: 'Mine' | 'Theirs') =>
-  page
+/** Shows one side of the step ladder, from the dock's Stops panel: "Mine" for your own turns or "Theirs" for the opponents'. */
+const side = async (page: Page, name: 'Mine' | 'Theirs') => {
+  await openStops(page)
+  await page
     .getByRole('group', { name: 'Stops for' })
     .getByRole('button', { name: new RegExp(`^${name}`) })
     .click()
+}
 const fullControl = (page: Page, state: string) =>
   page.getByRole('button', { name: `Full Control: ${state}` })
 
@@ -45,9 +48,12 @@ test('two seats play a vanilla game to the end in the browser', async ({ browser
     }
     // Bo holds Full Control and lets it go again; each press shows only once the server has said so, and Ada's page
     // hears nothing of it.
+    await openStops(bo.page)
     await fullControl(bo.page, 'off').click()
     await expect(fullControl(bo.page, 'held')).toHaveAttribute('aria-pressed', 'true')
+    await openStops(ada.page)
     await expect(fullControl(ada.page, 'off')).toBeVisible()
+    await ada.page.keyboard.press('Escape')
     await fullControl(bo.page, 'held').click()
     await expect(fullControl(bo.page, 'off')).toHaveAttribute('aria-pressed', 'false')
     // Bo stops at the end step of every opponent turn (shift for a lasting stop). A server that gives a stop its window

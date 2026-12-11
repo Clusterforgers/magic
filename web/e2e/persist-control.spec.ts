@@ -3,10 +3,14 @@ import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { createAndJoin, everyoneReady } from './lobby'
 import type { Player } from './lobby'
+import { openStops } from './stopsPanel'
 
 const fullControl = (page: Page, state: string) =>
   page.getByRole('button', { name: `Full Control: ${state}` })
-const openMenu = (page: Page) => page.getByRole('button', { name: 'Full Control options' }).click()
+const openMenu = async (page: Page) => {
+  await openStops(page)
+  await page.getByRole('button', { name: 'Full Control options' }).click()
+}
 const item = (page: Page, name: string) => page.getByRole('menuitemcheckbox', { name, exact: true })
 const autoSkip = (page: Page) => page.getByRole('switch', { name: 'Auto-skip triggers' })
 
@@ -21,8 +25,10 @@ const TOGGLED = [
 
 async function startGame(players: Player[]): Promise<void> {
   await everyoneReady(players)
-  for (const { page } of players)
+  for (const { page } of players) {
+    await openStops(page)
     await expect(fullControl(page, 'off').or(fullControl(page, 'held'))).toBeVisible()
+  }
 }
 
 test('the Full Control settings and Auto-skip triggers carry into the next game', async ({ browser }) => {
@@ -52,6 +58,7 @@ test('the Full Control settings and Auto-skip triggers carry into the next game'
     await expect(item(page, 'Play sounds')).toHaveAttribute('aria-checked', 'false')
     await page.getByRole('menuitemradio', { name: /^Held until I turn it off/ }).click()
     await expect(fullControl(page, 'held')).toHaveAttribute('aria-pressed', 'true')
+    await openStops(page)
     await autoSkip(page).click()
     await expect(autoSkip(page)).toBeChecked()
 
@@ -75,6 +82,7 @@ test('the Full Control settings and Auto-skip triggers carry into the next game'
     await next.keyboard.press('Escape')
 
     // Turning Full Control off is kept too: a reload of the new game leaves it off.
+    await openStops(next)
     await fullControl(next, 'held').click()
     await expect(fullControl(next, 'off')).toHaveAttribute('aria-pressed', 'false')
     await next.reload()
