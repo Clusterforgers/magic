@@ -300,10 +300,14 @@ export const SeatPanel = memo(function SeatPanel({
         <Crosshair aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
       ) : null}
       {/* A panel under attack gives the mark's room to the name: the pod at your own board needs no word for it. */}
-      {flags.you && (line || !attacked) ? (
+      {flags.you ? (
         <span
           data-slot="you-mark"
-          className={cn('shrink-0 text-xs text-muted-foreground', line && '@max-sm:hidden')}
+          className={cn(
+            'shrink-0 text-xs text-muted-foreground',
+            line && '@max-sm:hidden',
+            !line && attacked && 'sr-only',
+          )}
         >
           you
         </span>
@@ -555,9 +559,9 @@ export const SeatPanel = memo(function SeatPanel({
         data-slot="pod-name-row"
         className="flex h-6 min-w-0 shrink-0 items-center justify-between gap-1.5"
       >
-        {name}
+        <div className="flex min-w-14 flex-1">{name}</div>
         {/* The attacks at the seat and what they would do stand at the end of its name row; the name gives way to them. */}
-        <span className="flex max-w-[60%] shrink-0 items-center gap-1 overflow-hidden empty:hidden">
+        <span className="flex min-w-0 shrink items-center gap-1 overflow-hidden empty:hidden">
           <AttackBadges seat={seat} />
           <WalkerForecast seat={seat} short />
           <LifeForecast seat={seat} />
