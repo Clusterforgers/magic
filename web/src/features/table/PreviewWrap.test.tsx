@@ -100,20 +100,24 @@ describe('the preview panel with lines that never break', () => {
     for (const pin of [false, true]) {
       const { panel, picture, details, unmount } = await shown(pin)
       // The panel hides what it cannot wrap and never offers a sideways scroll.
-      expect(panel).toHaveClass('overflow-x-hidden')
-      expect(panel.classList.contains('flex')).toBe(beside)
+      expect(panel.className).toMatch(/\boverflow(-x)?-hidden\b/)
+      // Pinned on a wide window the text stands in its own column beside the picture.
+      const side = beside || (pin && width >= 640)
+      expect(panel.classList.contains('flex')).toBe(side)
       expect(panel.hasAttribute('data-pinned')).toBe(pin)
       // The oracle text is on show, breaks anywhere and sits in a column that may shrink to nothing.
-      const oracle = must(panel.querySelector<HTMLElement>('[data-slot="preview-oracle"]'))
+      const oracle = must(panel.querySelector<HTMLElement>('[data-slot="preview-rules"]'))
       expect(oracle).toHaveTextContent(UNBROKEN)
-      expect(oracle).toHaveClass('[overflow-wrap:anywhere]')
-      expect(must(oracle.closest('div.grid'))).toHaveClass('grid-cols-[minmax(0,1fr)]')
+      expect(must(oracle.closest('[data-slot="preview-details"]'))).toBe(details)
+      // Nothing but the picture stands in the picture's column.
+      expect(picture.querySelector('[data-slot="preview-card"]')?.nextElementSibling ?? null).toBeNull()
+      expect(picture).not.toContainElement(oracle)
       // The details are one such column too, and take what the picture leaves.
       expect(details).toHaveTextContent(UNBROKEN)
       expect(details).toHaveClass('grid-cols-[minmax(0,1fr)]', '[overflow-wrap:anywhere]')
-      expect(details.classList.contains('min-w-0')).toBe(beside)
-      expect(details.classList.contains('flex-1')).toBe(beside)
-      if (beside) {
+      expect(details.classList.contains('min-w-0')).toBe(side)
+      expect(details.classList.contains('flex-1')).toBe(side)
+      if (side) {
         // A column exactly the picture wide: the text under the picture wraps in it and cannot push the details away.
         expect(picture.style.width).toBe(`${panel.dataset.picture}px`)
         expect(picture).toHaveClass('shrink-0')

@@ -433,6 +433,7 @@ mod tests {
                 inline: None,
                 entering: None,
                 r118_by: None,
+                noted: None,
             };
             (
                 scope.all_targets_illegal(),

@@ -168,7 +168,7 @@ impl Scope<'_> {
         if self.r374_every_type(inner)? {
             return Ok(i64::from(most));
         }
-        Ok(self.amount(inner)?.min(i64::from(most)))
+        Ok(self.amount_of(inner, None)?.min(i64::from(most)))
     }
 
     /// How many different mana costs or color combinations there are among the objects; `None` for another

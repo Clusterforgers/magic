@@ -5,19 +5,19 @@ import type { AutoChoices, StackStops } from '@/protocol/generated'
 import type { PlayState } from '@/play/store'
 import { flowPrefs, resetFlowPrefs, saveAutoChoices, settingRequests } from '@/play/flowPrefs'
 import { isStackStops, stackStopsOf, withStackStops } from '@/play/stackStops'
-import { renderTable } from '@/test-utils/tableHarness'
+import { renderTableWithStops } from '@/test-utils/stopsPanel'
 import { STACK_STOPS_WORDS } from './stackStops'
 
 const OFF: AutoChoices = { order_triggers: false, assign_damage: false, smart_stops: false }
 const LEVELS: StackStops[] = ['All', 'Opponents', 'Aimed']
 
-function renderMenu(
+async function renderMenu(
   auto: AutoChoices,
   change: (state: PlayState) => PlayState = (state) => state,
   width = 1600,
 ) {
   const setAutoChoices = vi.fn((_choices: AutoChoices) => true)
-  const table = renderTable({
+  const table = await renderTableWithStops({
     options: { viewport: { width, height: 900 } },
     session: { setAutoChoices },
     state: (state) => change({ ...state, autoChoices: auto, pending: null }),
@@ -27,15 +27,18 @@ function renderMenu(
 }
 
 describe('the stack stops button', () => {
-  it.each([1920, 1600, 1280, 1024, 390])('at %i px sits in the group of Auto-skip triggers', (width) => {
-    const { button } = renderMenu(OFF, undefined, width)
-    const group = button().closest('[data-slot="auto-skip"]')
-    expect(group).not.toBeNull()
-    expect(group).toContainElement(screen.getByRole('switch', { name: 'Auto-skip triggers' }))
-  })
+  it.each([1920, 1600, 1280, 1024, 390])(
+    'at %i px sits in the group of Auto-skip triggers',
+    async (width) => {
+      const { button } = await renderMenu(OFF, undefined, width)
+      const group = button().closest('[data-slot="auto-skip"]')
+      expect(group).not.toBeNull()
+      expect(group).toContainElement(screen.getByRole('switch', { name: 'Auto-skip triggers' }))
+    },
+  )
 
-  it.each(LEVELS)('names and marks the level %s the server holds', (level) => {
-    const { button } = renderMenu(withStackStops(OFF, level))
+  it.each(LEVELS)('names and marks the level %s the server holds', async (level) => {
+    const { button } = await renderMenu(withStackStops(OFF, level))
     expect(button()).toHaveAccessibleName(`Stack stops: ${STACK_STOPS_WORDS[level].label.toLowerCase()}`)
     expect(button()).toHaveAttribute('data-level', level)
   })
@@ -44,7 +47,7 @@ describe('the stack stops button', () => {
     'from %s asks the server for %s, keeps the other choices and moves when the server answers',
     async (from, to) => {
       const held: AutoChoices = withStackStops({ ...OFF, skip_triggers: true, auto_pay: true }, from)
-      const { button, user, setAutoChoices, store } = renderMenu(held)
+      const { button, user, setAutoChoices, store } = await renderMenu(held)
       await user.click(button())
       const item = await screen.findByRole('menuitemradio', { name: STACK_STOPS_WORDS[to].label })
       expect(item).toHaveAccessibleDescription(STACK_STOPS_WORDS[to].description)
@@ -58,13 +61,13 @@ describe('the stack stops button', () => {
     },
   )
 
-  it('cannot be opened while the connection is down', () => {
-    const { button } = renderMenu(OFF, (state) => ({ ...state, status: 'closed' }))
+  it('cannot be opened while the connection is down', async () => {
+    const { button } = await renderMenu(OFF, (state) => ({ ...state, status: 'closed' }))
     expect(button()).toBeDisabled()
   })
 
-  it('says it is off while Full Control is on', () => {
-    const { button } = renderMenu(withStackStops(OFF, 'Aimed'), (state) => ({
+  it('says it is off while Full Control is on', async () => {
+    const { button } = await renderMenu(withStackStops(OFF, 'Aimed'), (state) => ({
       ...state,
       fullControl: 'Held',
     }))

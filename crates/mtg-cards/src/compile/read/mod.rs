@@ -547,6 +547,12 @@ pub fn condition_text(condition: &crate::value::Condition) -> Option<String> {
     conditional::condition_texts(condition).into_iter().next()
 }
 
+/// A counted amount in the card writer's words ("the number of creatures you control"); none when the writer has no
+/// words for it.
+pub fn counting_text(amount: &crate::value::Amount) -> Option<String> {
+    defining::counting_text(amount)
+}
+
 use super::{ClauseKind, classify};
 use crate::ability::Ability;
 use crate::cost::Cost;

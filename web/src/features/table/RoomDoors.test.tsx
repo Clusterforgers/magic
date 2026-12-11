@@ -11,7 +11,9 @@ import { permanent } from '@/test-utils/cards'
 import { renderTable } from '@/test-utils/tableHarness'
 import { Card } from './Card'
 import type { CardSize } from './cardSize'
-import { PreviewCard } from './PreviewCard'
+import { usePreviewFaces } from './usePreviewFaces'
+import { DoorList, FaceSwitch } from './PreviewParts'
+import { useDoors } from './useDoors'
 import { setDetailFetcher } from './printed'
 
 const ROOM = 910
@@ -188,10 +190,24 @@ describe('the door badge on a picture', () => {
   })
 })
 
+const CARDS = api()
+
+/** The doors and the face switch as the preview's panel draws them for a card. */
+function Halves({ object, usable = [] }: { object: ObjectView; usable?: string[] }) {
+  const { faces, own, flips } = usePreviewFaces(object, CARDS)
+  const doors = useDoors(object)
+  return (
+    <>
+      {flips ? <FaceSwitch faces={faces} own={own} shown={own} onShow={() => undefined} /> : null}
+      {doors === undefined ? null : <DoorList object={object} doors={doors} faces={faces} usable={usable} />}
+    </>
+  )
+}
+
 describe('the preview of a Room', () => {
   async function drawn(doors: [boolean, boolean]) {
     const view = renderTable({
-      ui: <PreviewCard object={room(doors)} role={null} size="large" api={api()} />,
+      ui: <Halves object={room(doors)} />,
     })
     await arrived()
     return view
@@ -209,7 +225,7 @@ describe('the preview of a Room', () => {
       `${ENTRYWAY} ${doors[0] ? 'unlocked' : 'locked'}`,
       `${ROTUNDA} ${doors[1] ? 'unlocked' : 'locked'}`,
     ])
-    expect(screen.getByText('Flying')).toHaveClass('select-text')
+    expect(screen.getByText('Flying').closest('[data-slot="preview-oracle"]')).toHaveClass('select-text')
     expect(screen.getByText(/create a 1\/1 white Glimmer/)).toBeInTheDocument()
   })
 
@@ -220,7 +236,7 @@ describe('the preview of a Room', () => {
     ['another Room’s door', ['unlock-911-0'], []],
   ])('marks the doors the viewer can unlock now: %s', async (_case, usable, marked) => {
     const { container } = renderTable({
-      ui: <PreviewCard object={room([false, false])} role={null} size="large" api={api()} usable={usable} />,
+      ui: <Halves object={room([false, false])} usable={usable} />,
     })
     await arrived()
     const items = [...container.querySelectorAll('[data-slot="preview-doors"] > li')]

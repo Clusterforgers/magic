@@ -177,11 +177,18 @@ function controlWords(input: BannerInput, viewer: PlayerId | null, name: Names):
   return ` · ${name(by)} controls ${input.active === viewer ? 'you' : 'them'}`
 }
 
-/** Who has priority and how many have passed it on. */
+/** The seats that hold priority now: the holder, then the teammates who hold their team's priority with them (CR 805.5). */
+export function priorityHolders(priority: PriorityView): PlayerId[] {
+  return [priority.holder, ...(priority.team ?? [])]
+}
+
+/** Who has priority (a whole team where teams share it) and how many have passed it on. */
 export function priorityText(priority: PriorityView | null, stage: Stage, name: Names): string {
   if (priority === null) return stage === 'Turns' ? 'Nobody has priority' : ''
   const passed = priority.passed.length
-  return `${name(priority.holder)} has priority${passed === 0 ? '' : ` · ${passed} passed`}`
+  const holders = priorityHolders(priority)
+  const who = holders.map(name).join(' & ')
+  return `${who} ${holders.length === 1 ? 'has' : 'have'} priority${passed === 0 ? '' : ` · ${passed} passed`}`
 }
 
 /** Opening-hand progress of one seat. */
@@ -318,7 +325,7 @@ export function waitingOn(state: PlayState): Waiting {
     )
     return others(deciding.map((player) => player.seat).filter((who) => who !== seat))
   }
-  if (view.priority !== null) return others(view.priority.holder === seat ? [] : [view.priority.holder])
+  if (view.priority !== null) return others(priorityHolders(view.priority).filter((who) => who !== seat))
   if (
     view.turn.step === 'DeclareAttackers' &&
     !view.combat.attackers_declared &&

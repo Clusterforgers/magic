@@ -110,13 +110,14 @@ export function TakeBackControls() {
   const canAsk = offer !== null && playing && offer.player === me
   if (!canAsk && noticeLine === false) return null
   return (
-    <div data-slot="take-back" className="flex flex-col items-end gap-1">
+    <div data-slot="take-back" className="flex max-w-full min-w-0 flex-col items-end gap-1">
       {noticeLine}
       {canAsk && (
         <Button
           size="sm"
           variant="outline"
-          className="max-sm:h-9 max-sm:px-3"
+          className="max-w-full max-sm:h-9 max-sm:px-3"
+          title={`Take back ${takeBackAction(offer.kind, offer.name)}`}
           disabled={!online}
           onClick={() => session.takeBack()}
         >

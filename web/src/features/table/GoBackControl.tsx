@@ -38,8 +38,8 @@ export function GoBackControl() {
   const seat = useSeatNamer()
   const form = useDockForm()
   const canGo = offer !== null && playing && online && offer.player === me && request === null
-  // A phone's line holds the take-back, the stops and the Stack chip too: beside a take-back the button is its icon.
-  const iconOnly = form === 'compact' && takeBack
+  // The dock's head is one line, with the Stops button at its end: beside a take-back the button is its icon.
+  const iconOnly = takeBack
 
   // Loaded while the table is idle, so a request that comes later shows its buttons at once.
   useEffect(() => whenIdle(() => void REQUEST.load()), [])
@@ -77,7 +77,7 @@ export function GoBackControl() {
   const open = request !== null && playing
   if (!canGo && line === null && !open) return null
   return (
-    <div data-slot="go-back" className="flex max-w-full flex-col items-end gap-1">
+    <div data-slot="go-back" className="flex max-w-full min-w-0 flex-col items-end gap-1">
       {line !== null && (
         <div data-slot="go-back-notice" className="flex items-center gap-2 text-sm text-muted-foreground">
           <p role="status" aria-live="polite">
@@ -107,7 +107,7 @@ export function GoBackControl() {
         >
           <Undo2 aria-hidden className="size-4 shrink-0" />
           {iconOnly ? null : <span className="min-w-0 truncate">{goBackLabel(offer.step)}</span>}
-          {form === 'full' ? <KeyHint>⌫</KeyHint> : null}
+          {form === 'full' && !iconOnly ? <KeyHint>⌫</KeyHint> : null}
         </Button>
       )}
     </div>

@@ -164,6 +164,8 @@ pub struct Scope<'a> {
     /// The kind of the resolving ability, which hexproof from a kind of ability reads in the recheck of its targets;
     /// `None` for a spell.
     pub(crate) r118_by: Option<mtg_cards::refs::AbilityKind>,
+    /// Where the variable amounts a running step works out are noted for the log (`counted.rs`); none elsewhere.
+    pub(crate) noted: Option<&'a std::cell::RefCell<Vec<crate::events::Counted>>>,
 }
 
 /// The targets a spell being cast has chosen so far (CR 601.2c).
@@ -482,6 +484,7 @@ impl<'a> Scope<'a> {
             inline: None,
             entering: None,
             r118_by: None,
+            noted: None,
         }
     }
 
@@ -784,7 +787,7 @@ impl<'a> Scope<'a> {
                 controller: player,
                 ..self.clone()
             };
-            let count = each.amount(&counted)?;
+            let count = each.amount_of(&counted, None)?;
             least = Some(least.map_or(count, |least| least.min(count)));
         }
         Ok(least.unwrap_or(0))
@@ -822,7 +825,7 @@ impl<'a> Scope<'a> {
                 controller: player,
                 ..self.clone()
             };
-            most = most.max(each.amount(&counted)?);
+            most = most.max(each.amount_of(&counted, None)?);
         }
         Ok(most)
     }
@@ -2628,10 +2631,10 @@ impl<'a> Scope<'a> {
             }
             // Alone it holds when the object fits in the total; the choice keeps the sum (`r6003_total`).
             Pred::TotalAtMost { stat, most } => {
-                Self::stat(seen, *stat).unwrap_or(0) <= self.amount(most)?
+                Self::stat(seen, *stat).unwrap_or(0) <= self.amount_of(most, None)?
             }
             Pred::Compare { stat, op, to } => match Self::stat(seen, *stat) {
-                Some(value) => op.holds(value, self.amount(to)?),
+                Some(value) => op.holds(value, self.amount_of(to, None)?),
                 None => false,
             },
             Pred::R113Parity { stat, odd } => {
@@ -2640,7 +2643,9 @@ impl<'a> Scope<'a> {
             Pred::Test { left, op, right } => {
                 // The amounts read the object judged as `Ref::Candidate`.
                 let before = self.candidate.replace(Some(reference));
-                let amounts = self.amount(left).and_then(|l| Ok((l, self.amount(right)?)));
+                let amounts = self
+                    .amount_of(left, None)
+                    .and_then(|l| Ok((l, self.amount_of(right, None)?)));
                 self.candidate.set(before);
                 let (left, right) = amounts?;
                 op.holds(left, right)
@@ -2869,7 +2874,11 @@ impl<'a> Scope<'a> {
 
     /// The number an amount stands for.
     pub fn amount(&self, amount: &Amount) -> Result<i64, ResolveError> {
-        self.amount_of(amount, None)
+        let value = self.amount_of(amount, None)?;
+        if let Some(noted) = self.noted {
+            super::counted::note(noted, amount, value);
+        }
+        Ok(value)
     }
 
     /// The number an amount stands for as one recipient of the running effect reads it (`share`, see `share.rs`).
@@ -4359,7 +4368,7 @@ impl<'a> Scope<'a> {
                 holds
             }
             Condition::Compare { left, op, right } => {
-                op.holds(self.amount(left)?, self.amount(right)?)
+                op.holds(self.amount_of(left, None)?, self.amount_of(right, None)?)
             }
             // No object has the characteristics: "if it's a creature card" of a card never drawn is false (CR 614.6).
             Condition::Matches { subject, selector } => {
@@ -4377,7 +4386,10 @@ impl<'a> Scope<'a> {
                 selector,
                 op,
                 right,
-            } => op.holds(self.count_of(subject, selector)?, self.amount(right)?),
+            } => op.holds(
+                self.count_of(subject, selector)?,
+                self.amount_of(right, None)?,
+            ),
             Condition::Kicked => self.payments(OptionalKind::Kicker) > 0,
             Condition::KickedWith(cost) => self
                 .state

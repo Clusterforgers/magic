@@ -617,6 +617,7 @@ impl ObjectView {
             } else {
                 Vec::new()
             },
+            amounts: mtg_engine::resolve::amounts_ahead(state, id),
             // Counters and attachments are public facts of a permanent, shown to every seat that sees the permanent.
             counters: counters_view(object),
             // The abilities of a planeswalker on the battlefield are printed on the card every seat can read.
@@ -687,6 +688,7 @@ impl ObjectView {
             targets: Vec::new(),
             targets_legal: Vec::new(),
             forecast: Vec::new(),
+            amounts: Vec::new(),
             counters: Vec::new(),
             loyalty_abilities: Vec::new(),
             attached_to: None,
@@ -847,6 +849,7 @@ impl TableView {
             priority: state.priority().map(|p| PriorityView {
                 holder: p.holder(),
                 passed: p.passed().iter().copied().collect(),
+                team: state.priority_holders().into_iter().skip(1).collect(),
             }),
             players: state
                 .players()

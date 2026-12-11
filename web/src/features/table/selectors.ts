@@ -10,7 +10,7 @@ import { combatRoleOf, rowOf } from './cardModel'
 import type { CombatRole, RowKind } from './cardModel'
 import { defaultFocus } from './layout'
 import type { BossSides } from './layout'
-import type { BannerInput } from './turnText'
+import { priorityHolders, type BannerInput } from './turnText'
 
 /** One shared empty list, so "nothing" is the same value every time. */
 export const NO_IDS: readonly ObjectId[] = []
@@ -150,9 +150,10 @@ export function turnLeft(state: PlayState): boolean {
   return turnsRunning(state) && state.view?.turn.active_left === true
 }
 
-/** Whether `seat` holds priority; public, like the turn. */
+/** Whether `seat` holds priority, alone or with their team (CR 805.5); public, like the turn. */
 export function holdsPriority(state: PlayState, seat: PlayerId): boolean {
-  return state.view?.priority?.holder === seat
+  const priority = state.view?.priority
+  return priority !== undefined && priority !== null && priorityHolders(priority).includes(seat)
 }
 
 /** Whether it is this seat's own turn in a running game; a boolean, so it needs no `useShallow`. */

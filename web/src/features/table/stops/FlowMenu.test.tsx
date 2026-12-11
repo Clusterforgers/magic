@@ -5,7 +5,7 @@ import { flowPrefs, resetDefaultStops, resetFlowPrefs, saveDefaultStops } from '
 import type { PlayState } from '@/play/store'
 import type { AutoChoices, AutoYield, Stop } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
-import { renderTable } from '@/test-utils/tableHarness'
+import { renderTableWithStops } from '@/test-utils/stopsPanel'
 
 const trigger = (): HTMLElement => screen.getByRole('button', { name: 'Full Control options' })
 const pinned: Stop = { side: 'Own', step: 'Main1', keep: true }
@@ -24,7 +24,7 @@ describe('end my turn by hand', () => {
     'held %s: checked as the server says and a click asks for the other',
     async (held) => {
       const setEndTurnByHand = vi.fn((_on: boolean) => true)
-      const { user } = renderTable({
+      const { user } = await renderTableWithStops({
         session: { setEndTurnByHand },
         state: withState({ endTurnByHand: held }),
       })
@@ -68,7 +68,7 @@ describe('auto choices', () => {
     ],
   ] as const)('%s from %o asks for %o', async (name, held, asked) => {
     const setAutoChoices = vi.fn((_choices: AutoChoices) => true)
-    const { user } = renderTable({
+    const { user } = await renderTableWithStops({
       session: { setAutoChoices },
       state: withState({ autoChoices: held }),
     })
@@ -81,7 +81,7 @@ describe('auto choices', () => {
   })
 
   it('offers "Even with life, sacrifices and other costs" only with "Always pay for me" on, unchecked while off', async () => {
-    const { user } = renderTable({
+    const { user } = await renderTableWithStops({
       state: withState({ autoChoices: { ...none, auto_pay_all: true } }),
     })
     await user.click(trigger())
@@ -101,7 +101,7 @@ describe('always yielding to', () => {
   const ornithopter: AutoYield = { name: 'Ornithopter', text: '' }
 
   it('lists nothing while the seat yields to no ability', async () => {
-    const { user } = renderTable({ state: withState({ autoYields: [] }) })
+    const { user } = await renderTableWithStops({ state: withState({ autoYields: [] }) })
     await user.click(trigger())
     await screen.findByRole('menuitemcheckbox', { name: /End my turn by hand/ })
     expect(screen.queryByText('Always yielding to')).toBeNull()
@@ -112,7 +112,7 @@ describe('always yielding to', () => {
     [[warden, ornithopter], 1, 'Stop yielding to Ornithopter'],
   ] as const)('lists %o and a click on item %i (%s) takes that one back', async (held, at, name) => {
     const clearAutoYield = vi.fn((_ability: AutoYield) => true)
-    const { user } = renderTable({
+    const { user } = await renderTableWithStops({
       session: { clearAutoYield },
       state: withState({ autoYields: [...held] }),
     })
@@ -128,14 +128,14 @@ describe('always yielding to', () => {
 
 describe('default stops', () => {
   it('says the two pinned by default for a viewer who saved none', async () => {
-    const { user } = renderTable({ state: withState({ stops: [] }) })
+    const { user } = await renderTableWithStops({ state: withState({ stops: [] }) })
     await user.click(trigger())
     expect(await screen.findByText('Default: 2 pinned stops')).toBeInTheDocument()
   })
 
   it('saves the pinned stops only, and says how many are saved', async () => {
     resetDefaultStops()
-    const { user } = renderTable({ state: withState({ stops: [pinned, oneTurn] }) })
+    const { user } = await renderTableWithStops({ state: withState({ stops: [pinned, oneTurn] }) })
     await user.click(trigger())
     expect(await screen.findByText('No default stops')).toBeInTheDocument()
     await user.click(await screen.findByRole('menuitem', { name: 'Save pinned stops as default' }))
@@ -149,14 +149,14 @@ describe('default stops', () => {
     ['no default to reset', [pinned], 'Reset default stops'],
   ] as const)('is disabled with %s', async (_, stops, name) => {
     resetDefaultStops()
-    const { user } = renderTable({ state: withState({ stops: [...stops] }) })
+    const { user } = await renderTableWithStops({ state: withState({ stops: [...stops] }) })
     await user.click(trigger())
     expect(await screen.findByRole('menuitem', { name })).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('reset forgets the saved default', async () => {
     saveDefaultStops([pinned])
-    const { user } = renderTable()
+    const { user } = await renderTableWithStops()
     await user.click(trigger())
     await user.click(await screen.findByRole('menuitem', { name: 'Reset default stops' }))
     expect(flowPrefs().defaultStops).toEqual([])

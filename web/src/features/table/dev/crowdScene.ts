@@ -2,7 +2,15 @@
  * The crowded table of `?crowd=1`: a stack of fourteen items (a board of triggers, a spell and a response) and an attack
  * of twelve creatures spread over three defenders with five blocks, to look at a crowded stack and a big combat.
  */
-import type { AttackerView, ObjectId, ObjectView, PlayerId, StateView, Target } from '@/protocol/generated'
+import type {
+  AttackerView,
+  Counted,
+  ObjectId,
+  ObjectView,
+  PlayerId,
+  StateView,
+  Target,
+} from '@/protocol/generated'
 import type { Fixture } from './fixture'
 
 /** How many creatures the active seat attacks with. */
@@ -17,6 +25,8 @@ interface Item {
   times: number
   /** Targets the opponents in turn, one each. */
   aims?: true
+  /** Counts the creatures its controller has, which the row previews as the live value. */
+  counts?: true
 }
 
 /** From the bottom up: the spell that started it, then the triggers it set off, then the viewer's response on top. */
@@ -24,7 +34,7 @@ const ITEMS: readonly Item[] = [
   { seat: 'active', nth: 0, text: 'Whenever another creature enters, you gain 1 life.', times: 6 },
   { seat: 'third', nth: 1, text: 'Whenever a creature dies, each opponent loses 1 life.', times: 4 },
   { seat: 'active', nth: 2, text: 'Deal 1 damage to any target.', times: 2, aims: true },
-  { seat: 'viewer', nth: 0, text: 'Draw a card.', times: 1 },
+  { seat: 'viewer', nth: 0, text: 'Draw a card for each creature you control.', times: 1, counts: true },
 ]
 
 const creaturesOf = (view: StateView, seat: PlayerId): ObjectView[] =>
@@ -34,7 +44,13 @@ const creaturesOf = (view: StateView, seat: PlayerId): ObjectView[] =>
   )
 
 /** An ability of `source` on the stack, as the server shows one: named after its source, with no types or cost. */
-function ability(id: ObjectId, source: ObjectView, text: string, targets: Target[]): ObjectView {
+function ability(
+  id: ObjectId,
+  source: ObjectView,
+  text: string,
+  targets: Target[],
+  amounts: Counted[] = [],
+): ObjectView {
   return {
     id,
     owner: source.controller,
@@ -54,6 +70,7 @@ function ability(id: ObjectId, source: ObjectView, text: string, targets: Target
     source: source.id,
     rules_text: text,
     ...(targets.length === 0 ? {} : { targets: [targets], targets_legal: [targets.map(() => true)] }),
+    ...(amounts.length === 0 ? {} : { amounts }),
   }
 }
 
@@ -74,7 +91,11 @@ function crowdedStack(view: StateView): StateView {
     for (let time = 0; time < item.times; time += 1) {
       const rival = others(seat)[time % Math.max(1, others(seat).length)]
       const targets: Target[] = item.aims === true && rival !== undefined ? [{ Player: rival }] : []
-      added.push(ability(next, source, item.text, targets))
+      const amounts: Counted[] =
+        item.counts === true
+          ? [{ value: creaturesOf(view, seat).length, reason: 'the number of creatures you control' }]
+          : []
+      added.push(ability(next, source, item.text, targets, amounts))
       next += 1
     }
   }

@@ -4,7 +4,7 @@ import type { RefObject } from 'react'
 import { anchorOf } from './preview'
 import type { Anchor, PreviewTarget } from './preview'
 import { GAP_PX } from './previewFit'
-import type { PreviewFit } from './previewFit'
+import type { FitRoom, PreviewFit } from './previewFit'
 import { boxOf, fitClear, meets, panelBox } from './previewClear'
 import type { Box, ClearBox } from './previewClear'
 
@@ -74,6 +74,8 @@ export function boardCardBoxes(): Anchor[] {
   return [...document.querySelectorAll('[data-battlefield-seat] [data-object-id]')].map(anchorOf)
 }
 
+const NO_ROOM: FitRoom = {}
+
 const sideDock = (fit: PreviewFit): boolean => fit.dock === 'left' || fit.dock === 'right'
 
 /**
@@ -81,7 +83,11 @@ const sideDock = (fit: PreviewFit): boolean => fit.dock === 'left' || fit.dock =
  * cards each time it draws. A pinned one is placed once for its card, window and `clear`: over empty room where there
  * is some, and otherwise its panel is reserved (`reservePreview`), so the boards it lies over narrow beside it.
  */
-export function usePreviewFit(target: PreviewTarget, clear: readonly ClearBox[]): PreviewFit {
+export function usePreviewFit(
+  target: PreviewTarget,
+  clear: readonly ClearBox[],
+  room: FitRoom = NO_ROOM,
+): PreviewFit {
   const width = window.innerWidth
   const height = window.innerHeight
   const placed = useMemo(() => {
@@ -89,11 +95,11 @@ export function usePreviewFit(target: PreviewTarget, clear: readonly ClearBox[])
     const viewport = { width, height }
     // While boards stand narrowed their cards are clear of the panel already: keep the panel where it is.
     const narrowed = reserved !== null
-    const fit = fitClear(target.anchor, viewport, clear, narrowed ? [] : boardCardBoxes())
+    const fit = fitClear(target.anchor, viewport, clear, narrowed ? [] : boardCardBoxes(), room)
     const panel = sideDock(fit) ? panelBox(fit, viewport) : null
     const covers = panel !== null && (narrowed || boardCardBoxes().some((card) => meets(panel, boxOf(card))))
     return { fit, reserve: covers ? panel : null }
-  }, [target, width, height, clear])
+  }, [target, width, height, clear, room])
   useLayoutEffect(() => reservePreview(placed?.reserve ?? null), [placed])
   useLayoutEffect(() => () => reservePreview(null), [])
   return placed?.fit ?? fitClear(target.anchor, { width, height }, clear, boardCardBoxes())

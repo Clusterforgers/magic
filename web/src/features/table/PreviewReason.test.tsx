@@ -72,7 +72,7 @@ describe('the line of the reason in the preview of a dimmed hand card', () => {
     await user.hover(card(spell))
     const preview = screen.getByTestId('card-preview')
     const line = must(preview.querySelector('[data-slot="preview-reason"]'))
-    expect(line.previousElementSibling).toHaveClass('font-semibold')
+    expect(line.previousElementSibling).toHaveAttribute('data-slot', 'preview-head')
   })
 })
 

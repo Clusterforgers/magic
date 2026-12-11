@@ -17,6 +17,7 @@ import type { Chosen } from "./Chosen";
 import type { CoinSide } from "./CoinSide";
 import type { Color } from "./Color";
 import type { ContinuousEffect } from "./ContinuousEffect";
+import type { Counted } from "./Counted";
 import type { CounterKind } from "./CounterKind";
 import type { CountersChanged } from "./CountersChanged";
 import type { DamageForm } from "./DamageForm";
@@ -817,7 +818,11 @@ bound: Array<[string, Array<Target>]>,
 /**
  * Objects the step moved away, as they were.
  */
-snapshots: Array<Snapshot>, } } | { "R115Continued": { 
+snapshots: Array<Snapshot>, 
+/**
+ * The variable amounts the step worked out, each with what it counts; left out when it counted none.
+ */
+amounts?: Array<Counted>, } } | { "R115Continued": { 
 /**
  * The object with the replacement effect.
  */

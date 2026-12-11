@@ -187,7 +187,8 @@ impl<S: EventStore> GameActor<S> {
                     .map(|(seat, until)| (seat, ServerMessage::Yielding { until }))
                     .collect();
                 notices.extend(self.stops.replace(stops));
-                let next = running.settle(keep_unchanged, halt);
+                let mut next = running.settle(keep_unchanged, halt);
+                next.extend(running.settle_team(&self.stops, &self.yields));
                 let result = running.engine.result();
                 // Before anyone hears `GameOver`, so a client that saw it can trust the record.
                 if let (Some(recorder), Some(result)) = (&self.recorder, result) {

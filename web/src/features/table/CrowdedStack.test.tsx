@@ -62,7 +62,7 @@ describe('the chips of a crowded stack', () => {
         .filter((button) => button.hasAttribute('data-stack-chip'))
         .map((chip) => chip.getAttribute('aria-label')),
     ).toEqual([
-      'Top of the stack: Ability of Grizzly Bears (Draw a card.), controlled by Alice',
+      'Top of the stack: Ability of Grizzly Bears (Draw a card for each creature you control.), controlled by Alice',
       'Ability of Air Elemental (Deal 1 damage to any target.), controlled by Bo, 2 times, targeting Cy',
       'Ability of Goblin Chieftain (Whenever a creature dies, each opponent loses 1 life.), controlled by Dee, 4 times',
       'Ability of Serra Angel (Whenever another creature enters, you gain 1 life.), controlled by Bo, 6 times',
