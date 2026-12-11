@@ -325,7 +325,7 @@ fn a_boss_takes_commander_damage_but_never_loses_to_it(
 fn a_boss_duo_cap_holds_only_with_two_heroes(
     #[case] heroes: usize,
     #[case] duo_cap: Option<u32>,
-    #[case] first: i32,
+    #[case] first: u32,
     #[case] capped: bool,
 ) -> Result<(), ScriptError> {
     let boss = heroes;
