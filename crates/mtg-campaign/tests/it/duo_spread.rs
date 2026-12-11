@@ -24,6 +24,8 @@ fn only_two_heroes_of_a_new_run_meet_the_spread(
     let expected = (heroes == 2 && generation >= DUO_SPREAD_FROM).then_some(Duo {
         cap: DUO_CAP,
         life_gap: Some(DUO_LIFE_GAP),
+        lull: None,
+        whole_fight: false,
     });
     assert_eq!(Scale::duo(usize::from(heroes), generation), expected);
     let content = content().unwrap();

@@ -80,6 +80,8 @@ impl Scale {
         (heroes == 2 && generation >= DUO_SPREAD_FROM).then_some(Duo {
             cap: DUO_CAP,
             life_gap: Some(DUO_LIFE_GAP),
+            lull: None,
+            whole_fight: false,
         })
     }
 

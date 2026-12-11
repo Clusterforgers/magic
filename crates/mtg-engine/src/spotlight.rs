@@ -72,6 +72,12 @@ pub struct Duo {
     /// The life a hero may trail the other by before the boss leaves them alone; none keeps life out of it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub life_gap: Option<u32>,
+    /// The boss's turn from which its side attacks, in place of [`LULL_TURNS`]; none keeps the default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lull: Option<u32>,
+    /// Whether the cap reads the whole fight's pressure (`received`) in place of the window's.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub whole_fight: bool,
 }
 
 /// A boss seat's [`Duo`]; none leaves the game's hash as it was.
@@ -208,6 +214,16 @@ fn trails(state: &GameState, hero: PlayerId, heroes: &[PlayerId]) -> bool {
             .any(|other| *other != hero && life(*other).saturating_sub(life(hero)) > gap)
 }
 
+/// The pressure on `hero` the cap reads among `standing` heroes: the window's, or the whole fight's with two standing
+/// under a boss's [`Duo`] that reads the whole fight.
+fn measured(state: &GameState, hero: PlayerId, standing: usize) -> u32 {
+    if standing == 2 && duo(state).is_some_and(|d| d.whole_fight) {
+        received(state, hero)
+    } else {
+        attention(state, hero)
+    }
+}
+
 /// Whether `hero` took more than their share of the window's pressure while another hero stands: the boss's side
 /// leaves them alone unless they are an overwhelming threat. Against two heroes a boss with a [`Duo`] life gap also
 /// leaves alone the hero who trails the other's life by more than it.
@@ -218,10 +234,10 @@ pub fn capped(state: &GameState, hero: PlayerId) -> bool {
     }
     let total: u32 = heroes
         .iter()
-        .map(|h| attention(state, *h))
+        .map(|h| measured(state, *h, heroes.len()))
         .fold(0, u32::saturating_add);
     (total >= LEAST_PRESSURE
-        && attention(state, hero).saturating_mul(100)
+        && measured(state, hero, heroes.len()).saturating_mul(100)
             > total.saturating_mul(cap_percent(state, heroes.len())))
         || trails(state, hero, &heroes)
 }
@@ -307,7 +323,11 @@ pub fn ranking(state: &GameState) -> Vec<PlayerId> {
         other => weighed(state, &heroes, other.weights()),
     };
     let attentions: Vec<u32> = heroes.iter().map(|h| attention(state, *h)).collect();
-    let total = attentions.iter().copied().fold(0, u32::saturating_add);
+    let measures: Vec<u32> = heroes
+        .iter()
+        .map(|h| measured(state, *h, heroes.len()))
+        .collect();
+    let total = measures.iter().copied().fold(0, u32::saturating_add);
     let cap = cap_percent(state, heroes.len());
     let mut keyed: Vec<(bool, i64, usize, PlayerId)> = heroes
         .iter()
@@ -315,7 +335,7 @@ pub fn ranking(state: &GameState) -> Vec<PlayerId> {
         .map(|(at, hero)| {
             let capped = (heroes.len() >= 2
                 && total >= LEAST_PRESSURE
-                && attentions[at].saturating_mul(100) > total.saturating_mul(cap))
+                && measures[at].saturating_mul(100) > total.saturating_mul(cap))
                 || trails(state, *hero, &heroes);
             let held = capped && !towers(&presences, at);
             let score = threats[at] - i64::from(attentions[at]);
@@ -356,15 +376,22 @@ pub fn boss_turns(state: &GameState) -> u32 {
         .unwrap_or(0)
 }
 
-/// Whether the lull holds for `player`: a seat of a boss's side before the boss's [`LULL_TURNS`]th turn, whose
+/// The boss's turn from which its side attacks and sets schemes in motion: [`LULL_TURNS`], or the boss's [`Duo`] lull.
+pub fn lull_turns(state: &GameState) -> u32 {
+    duo(state).and_then(|d| d.lull).unwrap_or(LULL_TURNS)
+}
+
+/// Whether the lull holds for `player`: a seat of a boss's side before the boss's [`lull_turns`]th turn, whose
 /// creatures can't attack and whose schemes wait.
 pub fn lull(state: &GameState, player: PlayerId) -> bool {
-    is_boss_side(state, player) && active(state) && boss_turns(state) < LULL_TURNS
+    is_boss_side(state, player) && active(state) && boss_turns(state) < lull_turns(state)
 }
 
 /// Whether the lull still holds for the turn `player` is about to begin, read before it begins (schemes).
 pub fn lull_ahead(state: &GameState, player: PlayerId) -> bool {
-    is_boss_side(state, player) && active(state) && boss_turns(state).saturating_add(1) < LULL_TURNS
+    is_boss_side(state, player)
+        && active(state)
+        && boss_turns(state).saturating_add(1) < lull_turns(state)
 }
 
 /// Whether the boss's side can't yet make a hero fall: some hero still standing has finished fewer than

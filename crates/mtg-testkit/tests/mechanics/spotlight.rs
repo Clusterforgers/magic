@@ -331,7 +331,12 @@ fn a_boss_spread_over_two_heroes_holds_only_with_two(
     #[case] capped: bool,
 ) -> Result<(), ScriptError> {
     let boss = heroes;
-    let duo = duo.map(|(cap, life_gap)| spotlight::Duo { cap, life_gap });
+    let duo = duo.map(|(cap, life_gap)| spotlight::Duo {
+        cap,
+        life_gap,
+        lull: None,
+        whole_fight: false,
+    });
     let mut scenario = fight(&vec![30; heroes], 0, r#"{"GainLife":{"amount":1}}"#);
     if let Some(duo) = duo {
         scenario = scenario.duo(boss, duo);

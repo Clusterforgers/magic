@@ -707,14 +707,16 @@ fn main() {
                         if let Some(modifier) = &modifier {
                             plan.boss.modifier.clone_from(modifier);
                         }
-                        // `DELVE_SIM_DUO` sets the boss's spread over two heroes: `cap` or `cap,life gap` (`none`
+                        // `DELVE_SIM_DUO` sets the boss's spread over two heroes: `cap[,life gap[,lull[,whole]]]`, `-` for none (`none`
                         // for the engine's default).
                         if let Ok(duo) = std::env::var("DELVE_SIM_DUO") {
                             let mut parts = duo.split(',');
                             plan.boss.duo = parts.next().filter(|c| *c != "none").map(|cap| {
                                 mtg_engine::spotlight::Duo {
                                     cap: cap.parse().unwrap(),
-                                    life_gap: parts.next().map(|g| g.parse().unwrap()),
+                                    life_gap: parts.next().and_then(|g| g.parse().ok()),
+                                    lull: parts.next().and_then(|l| l.parse().ok()),
+                                    whole_fight: parts.next() == Some("whole"),
                                 }
                             });
                         }
