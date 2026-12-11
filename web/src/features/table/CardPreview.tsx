@@ -234,7 +234,12 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
   const manual = other || ability ? [] : clausesOf(object)
   const printed = doors !== undefined || ability ? null : (face?.oracle_text ?? null)
   const rules = rulesOf(object, printed, activated, manual, mana !== null)
-  const facts = stateFacts(object, object.zone === 'Battlefield' ? (faces[own] ?? null) : null, role)
+  // The "Combat" group says whom the card attacks or blocks, so no chip repeats its part in it.
+  const facts = stateFacts(
+    object,
+    object.zone === 'Battlefield' ? (faces[own] ?? null) : null,
+    fight === null ? role : null,
+  )
   const notes = keywordNotes(object, rules)
   const hosted = hostLine(object, links.host)
   const paired = pairLine(links.partner)

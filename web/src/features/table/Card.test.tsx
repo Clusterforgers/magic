@@ -311,8 +311,9 @@ describe('the preview', () => {
     expect([...state.querySelectorAll('li > [aria-hidden]')].map((chip) => chip.textContent)).toEqual([
       '4/4',
       'Tapped',
-      'Attacking, blocked',
     ])
+    // Its part in combat is said once, under "Combat".
+    expect(preview.textContent?.split('blocked')).toHaveLength(2)
     // A card with nothing more to say has no such section.
     expect(preview).not.toHaveTextContent('No abilities.')
     expect(preview.querySelector('[data-slot="preview-rules"]')).toBeNull()

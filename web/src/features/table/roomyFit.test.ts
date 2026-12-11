@@ -81,3 +81,26 @@ describe('fitClear for a pinned preview', () => {
     expect(meets(panelBox(kept, phone), answer)).toBe(false)
   })
 })
+
+describe('the side of a pinned panel with its text column', () => {
+  const viewport: Viewport = { width: 1400, height: 900 }
+  const pods: Anchor[] = [
+    { left: 8, top: 52, width: 168, height: 170 },
+    { left: 8, top: 258, width: 168, height: 254 },
+  ]
+  const kept = pods.map((pod) => ({ ...pod, kind: 'pod' as const }))
+
+  it.each<[string, Anchor]>([
+    ['a card on the right half', { left: 900, top: 400, width: 76, height: 106 }],
+    ['a card on the left half', { left: 300, top: 400, width: 76, height: 106 }],
+  ])('stands off the pods at the left for %s, as the board narrows beside it', (_case, card) => {
+    const fit = fitClear(card, viewport, kept, [card], ROOM)
+    expect(fit.dock).toBe('right')
+    expect(fit.info).toBe(INFO_COLUMN_PX)
+  })
+
+  it('still keeps a hovered panel off its card before the pods', () => {
+    const card: Anchor = { left: 900, top: 400, width: 76, height: 106 }
+    expect(fitClear(card, viewport, kept, [card]).dock).toBe('left')
+  })
+})
