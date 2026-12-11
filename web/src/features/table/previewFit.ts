@@ -62,7 +62,7 @@ export interface PreviewFit {
 }
 
 /** The text column of a pinned side panel, in px, with its gap to the picture. */
-export const INFO_COLUMN_PX = 296
+export const INFO_COLUMN_PX = 284
 /** The share of a wide window's width a pinned panel with its text column may take; a wider one keeps its text under the picture. */
 export const INFO_SHARE = 0.6
 

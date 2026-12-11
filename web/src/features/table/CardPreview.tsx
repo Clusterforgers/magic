@@ -129,7 +129,7 @@ function FactRow({ label, slot, children }: { label: string; slot?: string; chil
 /** A quiet foot on a hovered panel whose lines run past its height: the rest shows once the card is pinned. */
 function MoreHint() {
   return (
-    <div aria-hidden="true" data-slot="preview-more" className="pointer-events-none sticky -bottom-3 h-0">
+    <div aria-hidden="true" data-slot="preview-more" className="pointer-events-none sticky bottom-0 h-0">
       <p className="absolute inset-x-0 bottom-0 -mx-3 -mb-3 flex items-center justify-center gap-1 bg-linear-to-t from-popover from-60% to-transparent px-3 pt-7 pb-2.5 text-xs font-medium text-muted-foreground">
         <ChevronDown aria-hidden="true" className="size-3.5" />
         More below
@@ -227,10 +227,12 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
   const wide = (fit.info ?? 0) > 0
   const doors = links.doors
   const mana = other ? null : tapsFor(object)
+  // An ability on the stack is told by its summary; the card drawn is its source, whose other rules stay out.
+  const ability = held.kind === 'Ability'
   // The other face of a card is read as printed: the marks of the game belong to the face in use.
-  const activated = other ? [] : activatedLines(object, note?.usable)
-  const manual = other ? [] : clausesOf(object)
-  const printed = doors !== undefined || isStacked(held) ? null : (face?.oracle_text ?? null)
+  const activated = other || ability ? [] : activatedLines(object, note?.usable)
+  const manual = other || ability ? [] : clausesOf(object)
+  const printed = doors !== undefined || ability ? null : (face?.oracle_text ?? null)
   const rules = rulesOf(object, printed, activated, manual, mana !== null)
   const facts = stateFacts(object, object.zone === 'Battlefield' ? (faces[own] ?? null) : null, role)
   const notes = keywordNotes(object, rules)
@@ -274,7 +276,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
         height: wide ? Math.min(fit.maxHeight, high) : undefined,
       }}
       className={cn(
-        'fixed z-[60] rounded-xl bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/15 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-base',
+        'fixed z-[60] rounded-xl bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/15',
         DOCK[dock],
         wide ? 'flex gap-3 overflow-hidden' : 'overflow-x-hidden overflow-y-auto',
         beside ? 'flex gap-3' : null,
@@ -318,7 +320,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
           className={cn(
             'flex items-start gap-2',
             pinned ? 'sticky z-10 bg-popover' : null,
-            pinned ? (wide ? 'top-0 pb-1' : '-top-3 -mx-3 -my-1 px-3 py-1') : null,
+            pinned ? (wide || beside ? 'top-0 pb-1' : 'top-0 -mx-3 -my-2 px-3 py-2') : null,
           )}
         >
           <div className="grid min-w-0 flex-1 gap-0.5">
