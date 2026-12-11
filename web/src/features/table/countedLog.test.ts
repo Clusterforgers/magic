@@ -1,4 +1,4 @@
-// Goal: the log says what a resolution step counted before the lines of what it did ("An ability of Oreskos Explorer: the number of players who control more lands than you is 0"), for a step the viewer sees whole or hidden, says nothing for a step that counted nothing, and folds an ability that triggered several times in a row into one line that says how many times; a cast line says the optional costs paid and the alternative cost ("kicked twice", "overloaded"), a branch on how the spell was cast is a line of its own with the cards its effects moved ("Desolation Giant was kicked (2 destroyed)"), and counted reasons read from the viewer's side ("you" only for the controller).
+// Goal: the log says what a resolution step counted before the lines of what it did ("An ability of Oreskos Explorer: the number of players who control more lands than you is 0"), for a step the viewer sees whole or hidden, says nothing for a step that counted nothing, and folds an ability that triggered several times in a row into one line that says how many times; a cast line says the optional costs paid and the alternative cost ("with overload", "kicked twice"), a branch on how the spell was cast is a line of its own with the cards its effects moved ("Desolation Giant was kicked (2 destroyed)"), and counted reasons read from the viewer's side ("you" only for the controller).
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
 import type { Counted, EventView, PlayerId } from '@/protocol/generated'
@@ -123,14 +123,12 @@ describe('an ability that triggered several times', () => {
 
 describe('how a spell was cast', () => {
   it.each([
-    [undefined, undefined, ''],
-    [['kicked'], undefined, ', kicked'],
-    [['kicked twice', 'with buyback'], undefined, ', kicked twice and with buyback'],
-    [undefined, 'Overload', ', overloaded'],
-    [['entwined'], 'Flashback', ', with flashback and entwined'],
-    [undefined, 'Free', ''],
-  ] as const)('paid %j and cast for %s read "%s"', (paid, way, words) => {
-    expect(castWith(paid, way)).toBe(words)
+    [undefined, ''],
+    [[], ''],
+    [['kicked'], ', kicked'],
+    [['with overload', 'kicked twice', 'with buyback'], ', with overload, kicked twice and with buyback'],
+  ] as const)('paid %j reads "%s"', (paid, words) => {
+    expect(castWith(paid)).toBe(words)
   })
 
   it('stands on the cast line before the targets', () => {
@@ -148,7 +146,7 @@ describe('a branch on how the spell was cast', () => {
   it.each([
     [{}, 'Desolation Giant was kicked'],
     [{ destroyed: 13 }, 'Desolation Giant was kicked (13 destroyed)'],
-    [{ destroyed: 2, exiled: 0, sacrificed: 1 }, 'Desolation Giant was kicked (2 destroyed, 1 sacrificed)'],
+    [{ destroyed: 2, sacrificed: 1 }, 'Desolation Giant was kicked (2 destroyed, 1 sacrificed)'],
   ])('with %j moved reads "%s"', (tally, text) => {
     expect(branchLine('Desolation Giant was kicked', tally)).toBe(text)
   })

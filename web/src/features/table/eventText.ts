@@ -4,7 +4,6 @@ import type {
   AbilitySource,
   AimWhy,
   AttackTarget,
-  CastWay,
   Cause,
   Choice,
   ContinuousEffect,
@@ -1599,7 +1598,7 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     const castChoice = choices?.cost_taken?.r110_chosen
     const chose = castChoice === undefined ? '' : chosenWords(castChoice, n)
     return line(
-      `${n.seat(player)} casts ${n.card(object)}${castWith(paid, choices?.way)}${chose}${targetingWords(choices?.targets?.flat(), n)}`,
+      `${n.seat(player)} casts ${n.card(object)}${castWith(paid)}${chose}${targetingWords(choices?.targets?.flat(), n)}`,
     )
   }
   if ('SpellResolved' in event) return line(`${n.card(event.SpellResolved.object)} resolves`)
@@ -1936,13 +1935,10 @@ export function describeEvent(
  */
 export function fromSide(reason: string, whose: string | undefined): string {
   if (whose === undefined) return reason
-  return reason
-    .replace(/\byou control\b/g, `${whose} controls`)
-    .replace(/\byou have\b/g, `${whose} has`)
-    .replace(/\byou own\b/g, `${whose} owns`)
-    .replace(/\byou've\b/g, `${whose} has`)
-    .replace(/\byour\b/g, `${whose}'s`)
-    .replace(/\byou\b/g, whose)
+  return reason.replace(
+    /\byou(r| have| control| own)?\b/g,
+    (_, rest = '') => whose + (rest === 'r' ? "'s" : rest === ' have' ? ' has' : rest && `${rest}s`),
+  )
 }
 
 /** One counted amount as words: "the number of creatures you control is 3"; `whose` as in `fromSide`. */
@@ -1966,46 +1962,9 @@ export function countedLine(
   return `${by}: ${amounts.map((counted) => countedWords(counted, whose)).join('; ')}`
 }
 
-/** The words of an alternative cost a spell was cast for, on its cast line; none for a way the line need not say. */
-const WAY_WORDS: Partial<Record<CastWay, string>> = {
-  Overload: 'overloaded',
-  Evoke: 'evoked',
-  Dash: 'dashed',
-  Blitz: 'blitzed',
-  Escape: 'escaped',
-  Flashback: 'with flashback',
-  Madness: 'with madness',
-  Miracle: 'as a miracle',
-  Foretold: 'foretold',
-  Plotted: 'plotted',
-  Spectacle: 'with spectacle',
-  Surge: 'with surge',
-  Prowl: 'with prowl',
-  Emerge: 'with emerge',
-  Bestow: 'bestowed',
-  Disturb: 'disturbed',
-  Awaken: 'with awaken',
-  JumpStart: 'with jump-start',
-  Retrace: 'with retrace',
-  Cleave: 'cleaved',
-  Prototype: 'as a prototype',
-  Freerunning: 'with freerunning',
-  Mayhem: 'with mayhem',
-  Warp: 'warped',
-  Harmonize: 'harmonized',
-  Impending: 'with impending',
-  WebSlinging: 'with web-slinging',
-  Sneak: 'sneaked',
-  Offering: 'as an offering',
-}
-
-/** How a spell was cast, after its name on the cast line: ", kicked twice and with buyback"; empty for a plain cast. */
-export function castWith(paid: readonly string[] | undefined, way: CastWay | undefined): string {
-  const words = [
-    ...(way === undefined || WAY_WORDS[way] === undefined ? [] : [WAY_WORDS[way]]),
-    ...(paid ?? []),
-  ]
-  return words.length === 0 ? '' : `, ${joinWords(words)}`
+/** How a spell was cast, after its name on the cast line: ", with overload and kicked twice"; empty for a plain cast. */
+export function castWith(paid: readonly string[] | undefined): string {
+  return paid === undefined || paid.length === 0 ? '' : `, ${joinWords(paid)}`
 }
 
 /**
@@ -2013,9 +1972,7 @@ export function castWith(paid: readonly string[] | undefined, way: CastWay | und
  * branch did after it when it moved cards ("(13 destroyed)").
  */
 export function branchLine(branch: string, tally: Readonly<Record<string, number>>): string {
-  const done = Object.entries(tally)
-    .filter(([, count]) => count > 0)
-    .map(([what, count]) => `${count} ${what}`)
+  const done = Object.entries(tally).map(([what, count]) => `${count} ${what}`)
   return done.length === 0 ? branch : `${branch} (${done.join(', ')})`
 }
 

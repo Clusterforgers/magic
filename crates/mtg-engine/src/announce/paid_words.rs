@@ -12,32 +12,34 @@ use crate::keywords::{OptionalKind, gift};
 use crate::price::Price;
 use crate::state::GameState;
 
-/// The words of each optional cost `choices` paid for `spell`, in the order the card prints them; a cost paid more
-/// than once says how often. Empty when none was paid.
+/// The words of the alternative cost `choices` cast `spell` for ("with overload"), then of each optional cost paid, in
+/// the order the card prints them; a cost paid more than once says how often. Empty for a plain cast.
 pub(crate) fn paid_words(state: &GameState, spell: ObjectId, choices: &Choices) -> Vec<String> {
+    let way = choices
+        .way
+        .filter(|way| !unsaid(*way))
+        .map(|way| format!("with {}", way_words(way).replace(' ', "-")));
     if choices.optional_costs.is_empty() {
-        return Vec::new();
+        return way.into_iter().collect();
     }
     let costs = read(state, &What::Spell(spell));
     let mut indices = choices.optional_costs.clone();
     indices.sort_unstable();
     indices.dedup();
-    indices
-        .into_iter()
-        .filter_map(|index| {
-            let times = choices
-                .optional_costs
-                .iter()
-                .filter(|paid| **paid == index)
-                .count();
-            let words = if index >= gift::SEAT_BASE {
-                "promising a gift".to_owned()
-            } else {
-                cost_words(costs.get(index)?)?
-            };
-            Some(format!("{words}{}", times_words(times)))
-        })
-        .collect()
+    let paid = indices.into_iter().filter_map(|index| {
+        let times = choices
+            .optional_costs
+            .iter()
+            .filter(|paid| **paid == index)
+            .count();
+        let words = if index >= gift::SEAT_BASE {
+            "promising a gift".to_owned()
+        } else {
+            cost_words(costs.get(index)?)?
+        };
+        Some(format!("{words}{}", times_words(times)))
+    });
+    way.into_iter().chain(paid).collect()
 }
 
 /// The words of one optional cost paid; none for a cost the log tells otherwise (mana paid for counters).
@@ -125,6 +127,22 @@ pub(crate) fn branch_words(
     Some(format!("{name} was {not}{done}"))
 }
 
+/// Whether the cast line leaves the way unsaid: no keyword stands for it, or another line tells it.
+fn unsaid(way: CastWay) -> bool {
+    matches!(
+        way,
+        CastWay::Free
+            | CastWay::Alternative
+            | CastWay::FaceDown
+            | CastWay::R6008FaceDown
+            | CastWay::Suspend
+            | CastWay::R122SuspendCost
+            | CastWay::Mutate
+            | CastWay::Offering
+            | CastWay::R116BeamMeUp
+    )
+}
+
 /// An alternative cost in lower-case words: `JumpStart` is "jump start".
 fn way_words(way: CastWay) -> String {
     let debug = format!("{way:?}");
@@ -140,7 +158,7 @@ fn way_words(way: CastWay) -> String {
 #[cfg(test)]
 mod tests {
     //! Goal: each optional cost paid reads as the log says it (kicked, with buyback, entwined, bargained, a promised
-    //! gift, an additional cost by its words), once per cost, with how often a repeated cost was paid, and a
+    //! gift, an additional cost by its words), once per cost after the alternative cost ("with overload"), with how often a repeated cost was paid, and a
     //! condition on how the spell was cast reads as what it judged ("Desolation Giant was kicked", "was not bargained").
     use rstest::rstest;
 
@@ -216,6 +234,28 @@ mod tests {
         let spell = game.zone(crate::zones::Zone::Hand(mtg_core::ids::PlayerId(0)))[0];
         let choices = Choices {
             optional_costs: paid,
+            ..Choices::default()
+        };
+        assert_eq!(paid_words(&game, spell, &choices), words);
+    }
+
+    #[rstest]
+    #[case::overload(Some(CastWay::Overload), vec![0], vec!["with overload", "kicked"])]
+    #[case::jump_start(Some(CastWay::JumpStart), vec![], vec!["with jump-start"])]
+    #[case::for_free(Some(CastWay::Free), vec![], vec![])]
+    #[case::face_down(Some(CastWay::FaceDown), vec![0], vec!["kicked"])]
+    fn a_cast_says_its_alternative_cost_first(
+        #[case] way: Option<CastWay>,
+        #[case] paid: Vec<usize>,
+        #[case] words: Vec<&str>,
+    ) {
+        let kicker = mtg_cards::keyword::Keyword::Kicker(kicker("{1}"));
+        let game =
+            crate::fixtures::state(vec![vec![card(vec![kicker])], vec![]], vec![vec![], vec![]]);
+        let spell = game.zone(crate::zones::Zone::Hand(mtg_core::ids::PlayerId(0)))[0];
+        let choices = Choices {
+            optional_costs: paid,
+            way,
             ..Choices::default()
         };
         assert_eq!(paid_words(&game, spell, &choices), words);

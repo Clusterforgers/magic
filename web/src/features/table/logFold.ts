@@ -29,12 +29,18 @@ export interface FoldedLine {
   manual?: true
 }
 
-/** The ways a branch moves cards that its line counts, by the cause of the move. */
-const MOVED: Partial<Record<string, string>> = {
-  Destroyed: 'destroyed',
-  Sacrificed: 'sacrificed',
-  Exiled: 'exiled',
-}
+/** A line of the folded log that is no fold of passes. */
+const lineOf = (seq: number, text: string, minor = false, kind: LineKind = 'play'): FoldedLine => ({
+  seq,
+  text,
+  minor,
+  kind,
+  passed: [],
+  spoken: '',
+})
+
+/** The causes of a move that a branch line counts, read in lower case ("destroyed"). */
+const MOVED = ['Destroyed', 'Sacrificed', 'Exiled']
 
 /** The events that mean something on the stack was passed over: it is about to resolve. */
 const RESOLVES = ['ResolutionBegan', 'SpellResolved', 'ResolutionEnded'] as const
@@ -111,14 +117,10 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     if ('SpellCast' in view) controllers.set(view.SpellCast.object, view.SpellCast.player)
     if ('AbilityPutOnStack' in view)
       controllers.set(view.AbilityPutOnStack.object, view.AbilityPutOnStack.controller)
-    if (branch === null) return
-    if ('ResolutionEnded' in view || 'SpellResolved' in view) {
-      branch = null
-      return
-    }
-    const cause = 'ZoneChanged' in view ? view.ZoneChanged.cause : undefined
-    const moved = typeof cause === 'string' ? MOVED[cause] : undefined
-    if (moved === undefined) return
+    if ('ResolutionEnded' in view) branch = null
+    const cause = 'ZoneChanged' in view ? view.ZoneChanged.cause : 0
+    if (branch === null || typeof cause !== 'string' || !MOVED.includes(cause)) return
+    const moved = cause.toLowerCase()
     branch.tally[moved] = (branch.tally[moved] ?? 0) + 1
     branch.line.text = branchLine(branch.text, branch.tally)
   }
@@ -143,18 +145,11 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
       const resolving = contexts[index]?.resolving ?? began
       const counted = countedLine(done.amounts, resolving, names, whose(resolving))
       if (counted !== null) {
-        lines.splice(stepStart, 0, { seq, text: counted, minor: false, kind: 'play', passed: [], spoken: '' })
+        lines.splice(stepStart, 0, lineOf(seq, counted))
         trigger = null
       }
       if (done.branch !== undefined) {
-        const line: FoldedLine = {
-          seq,
-          text: done.branch,
-          minor: false,
-          kind: 'play',
-          passed: [],
-          spoken: '',
-        }
+        const line = lineOf(seq, done.branch)
         lines.push(line)
         branch = { line, text: done.branch, tally: {} }
         trigger = null
@@ -170,38 +165,28 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     flush(view ?? undefined)
     if (view !== null && typeof view !== 'string' && 'StepBegan' in view) {
       const text = STEP_LABEL[view.StepBegan.step]
-      lines.push({ seq, text, minor: true, kind: 'step', passed: [], spoken: '' })
+      lines.push(lineOf(seq, text, true, 'step'))
       return
     }
     const manual = manualRun(log, index)
     if (manual !== null) {
       told = manual.consumed
       lines.push({
-        seq,
-        text: manualText(
-          event,
-          manual.from,
-          remember(names, manual.names, manual.owners),
-          manual.shown,
-          manual.rolled,
+        ...lineOf(
+          seq,
+          manualText(
+            event,
+            manual.from,
+            remember(names, manual.names, manual.owners),
+            manual.shown,
+            manual.rolled,
+          ),
         ),
-        minor: false,
-        kind: 'play',
-        passed: [],
-        spoken: '',
         manual: true,
       })
       const entered = byHandLine(event, names)
       if (entered !== null) {
-        lines.push({
-          seq: seq + 0.5,
-          text: entered,
-          minor: false,
-          kind: 'play',
-          passed: [],
-          spoken: '',
-          manual: true,
-        })
+        lines.push({ ...lineOf(seq + 0.5, entered), manual: true })
       }
       return
     }
@@ -229,14 +214,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     }
     if (triggered) trigger = { at: lines.length, text: line.text, count: 1 }
     else if (!line.minor) trigger = null
-    lines.push({
-      seq,
-      text: line.text,
-      minor: line.minor,
-      kind: turn ? 'turn' : 'play',
-      passed: [],
-      spoken: '',
-    })
+    lines.push(lineOf(seq, line.text, line.minor, turn ? 'turn' : 'play'))
     if (view !== null && typeof view !== 'string' && 'ResolutionBegan' in view) {
       began = view.ResolutionBegan.object
       stepStart = lines.length
@@ -244,15 +222,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     const byHand = byHandLine(event, names)
     // Half a step after its event: a line of its own that keeps the keys of the lines unique.
     if (byHand !== null) {
-      lines.push({
-        seq: seq + 0.5,
-        text: byHand,
-        minor: false,
-        kind: 'play',
-        passed: [],
-        spoken: '',
-        manual: true,
-      })
+      lines.push({ ...lineOf(seq + 0.5, byHand), manual: true })
     }
   })
   flush(undefined)
