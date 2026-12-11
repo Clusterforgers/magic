@@ -119,6 +119,8 @@ const SCALAR_KEYS: &[&str] = &[
     "holder",
     "viewer",
     "passed",
+    // The holder's teammates who hold their team's priority with them (`PriorityView.team`).
+    "team",
     "first_player",
     "blockers_declared",
     "Player",
