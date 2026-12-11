@@ -106,6 +106,7 @@ pub(super) fn r115_step(
     };
     let Some(effect) = tree::effect_at(&hung.effects, &[], &at.position) else {
         return Some(Ok(Progress::Done(vec![Event::StepDone {
+            branch: None,
             position: at.position.clone(),
             bound: Vec::new(),
             snapshots: Vec::new(),
@@ -131,6 +132,7 @@ pub(super) fn r115_step(
         } => {
             let position = tree::after(&hung.effects, &[], &at.position, next);
             events.push(Event::StepDone {
+                branch: None,
                 position,
                 bound,
                 snapshots,

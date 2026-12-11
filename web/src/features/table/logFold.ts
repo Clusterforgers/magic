@@ -4,7 +4,7 @@ import type { Event, ObjectId, PlayerId, PlayerView } from '@/protocol/generated
 import { commanderDamageLine } from './commander'
 import { commanderHits } from './commanderLog'
 import { abilityGranters, abilitySources, eventContexts, tokenCopies } from './eventContext'
-import { countedLine, describeEvent, joinWords, triggeredTimes } from './eventText'
+import { branchLine, countedLine, describeEvent, joinWords, triggeredTimes } from './eventText'
 import type { EventNames } from './eventText'
 import { byHandLine, manualRun, manualText, remember } from './manual/manualLog'
 import { STEP_LABEL } from './turnText'
@@ -27,6 +27,13 @@ export interface FoldedLine {
   spoken: string
   /** Set for a line that tells something a seat did by hand. */
   manual?: true
+}
+
+/** The ways a branch moves cards that its line counts, by the cause of the move. */
+const MOVED: Partial<Record<string, string>> = {
+  Destroyed: 'destroyed',
+  Sacrificed: 'sacrificed',
+  Exiled: 'exiled',
 }
 
 /** The events that mean something on the stack was passed over: it is about to resolve. */
@@ -92,6 +99,29 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
   let stepStart = 0
   // The spell or ability whose resolution began last, which names the counted line of a step hidden from the viewer.
   let began: ObjectId | undefined
+  // Who controls each spell or ability put on the stack, whose counted reasons read from the viewer's side.
+  const controllers = new Map<ObjectId, PlayerId>()
+  const whose = (id: ObjectId | undefined): string | undefined => {
+    const controller = id === undefined ? undefined : controllers.get(id)
+    return controller === undefined || controller === options.viewer ? undefined : given.seat(controller)
+  }
+  // The line of the branch the running resolution took on how its spell was cast, and the cards its effects moved since.
+  let branch: { line: FoldedLine; text: string; tally: Record<string, number> } | null = null
+  const noteMoves = (view: Exclude<Event, string>): void => {
+    if ('SpellCast' in view) controllers.set(view.SpellCast.object, view.SpellCast.player)
+    if ('AbilityPutOnStack' in view)
+      controllers.set(view.AbilityPutOnStack.object, view.AbilityPutOnStack.controller)
+    if (branch === null) return
+    if ('ResolutionEnded' in view || 'SpellResolved' in view) {
+      branch = null
+      return
+    }
+    const cause = 'ZoneChanged' in view ? view.ZoneChanged.cause : undefined
+    const moved = typeof cause === 'string' ? MOVED[cause] : undefined
+    if (moved === undefined) return
+    branch.tally[moved] = (branch.tally[moved] ?? 0) + 1
+    branch.line.text = branchLine(branch.text, branch.tally)
+  }
   // The last trigger line and how many times in a row its ability triggered, while no other line of play came between.
   let trigger: { at: number; text: string; count: number } | null = null
   log.forEach(({ seq, event, hostBefore }, index) => {
@@ -101,6 +131,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     }
     const view = 'Public' in event ? event.Public : null
     if (view !== null && typeof view !== 'string' && 'PriorityGranted' in view) return
+    if (view !== null && typeof view !== 'string') noteMoves(view)
     // A step of a resolution is bookkeeping: the lines of what the step did tell it, after what it counted.
     const done =
       view !== null && typeof view !== 'string' && 'StepDone' in view
@@ -109,9 +140,23 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
           ? event.Hidden.StepDone
           : null
     if (done !== null) {
-      const counted = countedLine(done.amounts, contexts[index]?.resolving ?? began, names)
+      const resolving = contexts[index]?.resolving ?? began
+      const counted = countedLine(done.amounts, resolving, names, whose(resolving))
       if (counted !== null) {
         lines.splice(stepStart, 0, { seq, text: counted, minor: false, kind: 'play', passed: [], spoken: '' })
+        trigger = null
+      }
+      if (done.branch !== undefined) {
+        const line: FoldedLine = {
+          seq,
+          text: done.branch,
+          minor: false,
+          kind: 'play',
+          passed: [],
+          spoken: '',
+        }
+        lines.push(line)
+        branch = { line, text: done.branch, tally: {} }
         trigger = null
       }
       stepStart = lines.length

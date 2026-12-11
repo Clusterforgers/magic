@@ -20,6 +20,7 @@ pub(crate) mod foretell;
 mod legality;
 mod modes;
 mod modifiers;
+pub(crate) use paid_words::{branch_words, paid_words};
 
 pub use modifiers::{CostChangeBy, cost_changes_by_source};
 
@@ -31,6 +32,7 @@ pub(crate) fn r6018_reduced(
     modifiers::reduced(cost, less)
 }
 mod optional;
+mod paid_words;
 mod parts;
 mod payment;
 pub(crate) mod plot;

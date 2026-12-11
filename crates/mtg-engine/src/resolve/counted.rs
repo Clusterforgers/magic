@@ -112,3 +112,14 @@ impl<'a> Scope<'a> {
         }
     }
 }
+
+/// How the step `effect` judged a condition on the way its source was cast, in words ("Desolation Giant was kicked");
+/// none for a step that is no `If` or judges anything else.
+pub(super) fn branch(cx: &Cx<'_>, effect: &mtg_cards::effect::Effect) -> Option<String> {
+    let mtg_cards::effect::Effect::If { condition, .. } = effect else {
+        return None;
+    };
+    let source = cx.scope.state.object(cx.scope.source.id)?;
+    let held = cx.scope.holds(condition).ok()?;
+    crate::announce::branch_words(&source.card().name, source.card(), condition, held)
+}

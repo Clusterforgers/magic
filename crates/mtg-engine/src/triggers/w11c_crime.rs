@@ -67,6 +67,7 @@ mod tests {
             })
             .collect();
         Event::SpellCast {
+            paid: Vec::new(),
             player,
             object: id(state, name),
             choices: Choices {

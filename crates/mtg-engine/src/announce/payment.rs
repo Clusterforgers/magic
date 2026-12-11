@@ -37,7 +37,13 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Next {
                 && total.life == 0
                 && ctx.needs.cost_parts(work.choices).is_empty() =>
         {
-            Next::Commit(spell_cast(ctx.player, *spell, work.choices, true))
+            Next::Commit(spell_cast(
+                ctx.state,
+                ctx.player,
+                *spell,
+                work.choices,
+                true,
+            ))
         }
         (What::Spell(spell), Some(cost)) => pay(
             ctx,

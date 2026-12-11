@@ -617,6 +617,7 @@ pub(crate) fn pay_answer(
 /// The events of a spell being cast: `SpellCast`, and for a cast that the resolution of another spell or ability allowed
 /// (`granted`) the yes that resolution reads back from its journal to go on (`resolve/prim/cast_from_zone.rs`).
 pub(crate) fn spell_cast(
+    state: &GameState,
     player: PlayerId,
     spell: ObjectId,
     choices: &Choices,
@@ -634,6 +635,7 @@ pub(crate) fn spell_cast(
         player,
         object: spell,
         choices: choices.clone(),
+        paid: crate::announce::paid_words(state, spell, choices),
     });
     if granted {
         events.push(Event::ChoiceMade {
@@ -670,6 +672,7 @@ pub(crate) fn spell_events(
     shots.extend(parts::r300_random_shots(state, player, parts));
     events.extend(r114_sticker_kicks(state, player, spell, choices));
     events.extend(spell_cast(
+        state,
         player,
         spell,
         &choices.clone().with_cost_shots(shots),
@@ -1177,6 +1180,7 @@ mod tests {
     ) -> Result<Outcome, EngineError> {
         let tapped: Vec<ObjectId> = tapped.iter().map(|o| ObjectId(*o)).collect();
         let cast = Event::SpellCast {
+            paid: Vec::new(),
             player: PlayerId(0),
             object: options.spell,
             choices: Choices::default(),

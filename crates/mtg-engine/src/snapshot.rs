@@ -333,6 +333,7 @@ mod tests {
         apply_event(
             &mut game,
             &Event::SpellCast {
+                paid: Vec::new(),
                 player: PlayerId(0),
                 object: card,
                 choices: crate::choose::Choices::default(),

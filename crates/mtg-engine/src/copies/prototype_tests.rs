@@ -45,6 +45,7 @@ fn cast_and_enter(way: Option<CastWay>) -> (GameState, ObjectRef) {
     };
     for event in [
         Event::SpellCast {
+            paid: Vec::new(),
             player: ME,
             object: id,
             choices,

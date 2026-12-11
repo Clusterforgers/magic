@@ -1185,6 +1185,7 @@ mod tests {
         apply_event(
             &mut cast,
             &Event::SpellCast {
+                paid: Vec::new(),
                 player: ME,
                 object: other,
                 choices: crate::choose::Choices::default(),

@@ -4,6 +4,7 @@ import type {
   AbilitySource,
   AimWhy,
   AttackTarget,
+  CastWay,
   Cause,
   Choice,
   ContinuousEffect,
@@ -1594,11 +1595,11 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return line(`${n.seat(event.LandPlayed.player)} plays ${n.card(event.LandPlayed.object)}`)
   }
   if ('SpellCast' in event) {
-    const { player, object, choices } = event.SpellCast
+    const { player, object, choices, paid } = event.SpellCast
     const castChoice = choices?.cost_taken?.r110_chosen
     const chose = castChoice === undefined ? '' : chosenWords(castChoice, n)
     return line(
-      `${n.seat(player)} casts ${n.card(object)}${chose}${targetingWords(choices?.targets?.flat(), n)}`,
+      `${n.seat(player)} casts ${n.card(object)}${castWith(paid, choices?.way)}${chose}${targetingWords(choices?.targets?.flat(), n)}`,
     )
   }
   if ('SpellResolved' in event) return line(`${n.card(event.SpellResolved.object)} resolves`)
@@ -1929,23 +1930,93 @@ export function describeEvent(
     : describeHidden(event.Hidden, names)
 }
 
-/** One counted amount as words: "the number of creatures you control is 3". */
-export function countedWords(counted: Counted): string {
-  return `${counted.reason} is ${counted.value}`
+/**
+ * A counted reason read by a viewer who is not the controller: the second person of the card's words names
+ * `whose` instead ("the number of creatures Bo controls"). Unchanged when `whose` is undefined (the viewer controls it).
+ */
+export function fromSide(reason: string, whose: string | undefined): string {
+  if (whose === undefined) return reason
+  return reason
+    .replace(/\byou control\b/g, `${whose} controls`)
+    .replace(/\byou have\b/g, `${whose} has`)
+    .replace(/\byou own\b/g, `${whose} owns`)
+    .replace(/\byou've\b/g, `${whose} has`)
+    .replace(/\byour\b/g, `${whose}'s`)
+    .replace(/\byou\b/g, whose)
+}
+
+/** One counted amount as words: "the number of creatures you control is 3"; `whose` as in `fromSide`. */
+export function countedWords(counted: Counted, whose?: string): string {
+  return `${fromSide(counted.reason, whose)} is ${counted.value}`
 }
 
 /**
  * The line of the variable amounts a step of a resolution worked out, named by what resolves: "An ability of Oreskos
- * Explorer: the number of players who control more lands than you is 0". Null when the step counted nothing.
+ * Explorer: the number of players who control more lands than you is 0". Null when the step counted nothing. `whose`
+ * names the controller for a viewer who is not it (`fromSide`).
  */
 export function countedLine(
   amounts: readonly Counted[] | undefined,
   resolving: ObjectId | undefined,
   n: EventNames,
+  whose?: string,
 ): string | null {
   if (amounts === undefined || amounts.length === 0) return null
   const by = resolving === undefined ? 'The resolution' : stackName(n, resolving, true)
-  return `${by}: ${amounts.map(countedWords).join('; ')}`
+  return `${by}: ${amounts.map((counted) => countedWords(counted, whose)).join('; ')}`
+}
+
+/** The words of an alternative cost a spell was cast for, on its cast line; none for a way the line need not say. */
+const WAY_WORDS: Partial<Record<CastWay, string>> = {
+  Overload: 'overloaded',
+  Evoke: 'evoked',
+  Dash: 'dashed',
+  Blitz: 'blitzed',
+  Escape: 'escaped',
+  Flashback: 'with flashback',
+  Madness: 'with madness',
+  Miracle: 'as a miracle',
+  Foretold: 'foretold',
+  Plotted: 'plotted',
+  Spectacle: 'with spectacle',
+  Surge: 'with surge',
+  Prowl: 'with prowl',
+  Emerge: 'with emerge',
+  Bestow: 'bestowed',
+  Disturb: 'disturbed',
+  Awaken: 'with awaken',
+  JumpStart: 'with jump-start',
+  Retrace: 'with retrace',
+  Cleave: 'cleaved',
+  Prototype: 'as a prototype',
+  Freerunning: 'with freerunning',
+  Mayhem: 'with mayhem',
+  Warp: 'warped',
+  Harmonize: 'harmonized',
+  Impending: 'with impending',
+  WebSlinging: 'with web-slinging',
+  Sneak: 'sneaked',
+  Offering: 'as an offering',
+}
+
+/** How a spell was cast, after its name on the cast line: ", kicked twice and with buyback"; empty for a plain cast. */
+export function castWith(paid: readonly string[] | undefined, way: CastWay | undefined): string {
+  const words = [
+    ...(way === undefined || WAY_WORDS[way] === undefined ? [] : [WAY_WORDS[way]]),
+    ...(paid ?? []),
+  ]
+  return words.length === 0 ? '' : `, ${joinWords(words)}`
+}
+
+/**
+ * The line of a branch the resolution took on how the spell was cast ("Desolation Giant was kicked"), with what the
+ * branch did after it when it moved cards ("(13 destroyed)").
+ */
+export function branchLine(branch: string, tally: Readonly<Record<string, number>>): string {
+  const done = Object.entries(tally)
+    .filter(([, count]) => count > 0)
+    .map(([what, count]) => `${count} ${what}`)
+  return done.length === 0 ? branch : `${branch} (${done.join(', ')})`
 }
 
 /** A trigger line for an ability that triggered `count` times in a row: "An ability of Soul Warden triggers 3 times". */

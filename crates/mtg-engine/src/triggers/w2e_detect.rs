@@ -18,6 +18,7 @@ use crate::state::GameState;
 /// `pre` after "Spell", an instant in my hand, is cast.
 fn cast(pre: &GameState) -> (GameState, Event) {
     let event = Event::SpellCast {
+        paid: Vec::new(),
         player: ME,
         object: id(pre, "Spell"),
         choices: Choices::default(),

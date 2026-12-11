@@ -1119,6 +1119,7 @@ mod tests {
             Place::Hand => zap,
             Place::Stack => {
                 let cast = Event::SpellCast {
+                    paid: Vec::new(),
                     player: ME,
                     object: zap,
                     choices: Choices::default(),

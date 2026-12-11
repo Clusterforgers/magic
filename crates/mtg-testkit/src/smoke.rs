@@ -496,6 +496,7 @@ mod tests {
             player,
             object,
             choices: Choices::default(),
+            paid: Vec::new(),
         };
         let events = vec![
             cast(ours),

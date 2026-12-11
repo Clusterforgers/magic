@@ -1137,6 +1137,7 @@ fn every_event_view_variant_round_trips() {
         },
         HiddenEvent::ChoiceMade { player },
         HiddenEvent::StepDone {
+            branch: None,
             position: vec![1, 0, 2],
             amounts: Vec::new(),
         },
@@ -1898,6 +1899,7 @@ fn pipeline_events() -> Vec<Event> {
     };
     vec![
         Event::SpellCast {
+            paid: Vec::new(),
             player,
             object: a,
             choices: choices.clone(),
@@ -1954,6 +1956,7 @@ fn pipeline_events() -> Vec<Event> {
             choice: Choice::YesNo(false),
         },
         Event::StepDone {
+            branch: None,
             position: vec![2, 0, 1],
             bound: vec![("found".into(), vec![target])],
             snapshots: vec![shot],

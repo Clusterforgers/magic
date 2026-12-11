@@ -323,6 +323,7 @@ mod tests {
             apply_event(
                 &mut game,
                 &Event::SpellCast {
+                    paid: Vec::new(),
                     player: ME,
                     object: object.id,
                     choices: Choices::default(),
@@ -360,6 +361,7 @@ mod tests {
         apply_event(
             &mut game,
             &Event::SpellCast {
+                paid: Vec::new(),
                 player: ME,
                 object: ritual.id,
                 choices: Choices::default(),

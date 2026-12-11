@@ -95,6 +95,7 @@ mod tests {
         let mut game = state(vec![vec![card], vec![]], vec![vec![], vec![]]);
         let id = game.zone(Zone::Hand(PlayerId(0)))[0];
         let event = Event::SpellCast {
+            paid: Vec::new(),
             player: PlayerId(0),
             object: id,
             choices: Choices {

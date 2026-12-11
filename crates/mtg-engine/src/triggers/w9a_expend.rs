@@ -17,6 +17,7 @@ fn w9a_cast(state: &GameState, player: PlayerId, name: &str, mana: usize) -> Eve
         ..Choices::default()
     };
     Event::SpellCast {
+        paid: Vec::new(),
         player,
         object: id(state, name),
         choices,

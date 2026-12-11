@@ -357,6 +357,10 @@ pub enum Event {
         #[serde(default, skip_serializing_if = "Choices::is_empty")]
         #[cfg_attr(feature = "ts", ts(as = "Option<Choices>", optional))]
         choices: Choices,
+        /// The optional costs paid, in words for the log ("kicked twice", "with buyback"); left out when none was.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
+        paid: Vec<String>,
     },
     /// The top spell of the stack resolved.
     SpellResolved {
@@ -860,6 +864,11 @@ pub enum Event {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Counted>>", optional))]
         amounts: Vec<Counted>,
+        /// How the step judged a condition on the way the spell was cast, in words ("Desolation Giant was kicked");
+        /// left out for any other step.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        branch: Option<String>,
     },
     /// A replacement effect run in the middle of the resolution reached a spell cast (CR 608.2g): the cast and the steps
     /// after it go on as part of the resolving spell or ability once its step is done, before its next effect.
@@ -2261,6 +2270,7 @@ mod tests {
     #[test]
     fn a_cast_without_announcements_has_the_two_fields_it_always_had() {
         let cast = Event::SpellCast {
+            paid: Vec::new(),
             player: PlayerId(1),
             object: ObjectId(7),
             choices: Choices::default(),
@@ -2276,6 +2286,7 @@ mod tests {
     #[test]
     fn a_cast_with_targets_says_which() {
         let cast = Event::SpellCast {
+            paid: Vec::new(),
             player: PlayerId(0),
             object: ObjectId(3),
             choices: Choices {

@@ -44,7 +44,13 @@ impl Engine {
             .as_ref()
             .filter(|p| p.what == What::Spell(spell))
         {
-            let cast = crate::cast::spell_cast(pending.player, spell, &pending.choices, false);
+            let cast = crate::cast::spell_cast(
+                &probe.state,
+                pending.player,
+                spell,
+                &pending.choices,
+                false,
+            );
             let events =
                 settle(&mut scratch, &cast, &mut Picks::default()).map_err(PreviewError::Engine)?;
             for event in &events {

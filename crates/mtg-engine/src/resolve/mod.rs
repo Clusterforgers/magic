@@ -717,6 +717,7 @@ fn run_step(
                 bound,
                 snapshots,
                 amounts: counted::named(state, cx.scope.source, noted.take()),
+                branch: counted::branch(&cx, effect),
             });
             Ok(Progress::Done(events))
         }

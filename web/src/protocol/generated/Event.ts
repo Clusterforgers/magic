@@ -321,7 +321,11 @@ object: ObjectId,
 /**
  * What the caster announced: targets, modes, X and the like.
  */
-choices?: Choices, } } | { "SpellResolved": { 
+choices?: Choices, 
+/**
+ * The optional costs paid, in words for the log ("kicked twice", "with buyback"); left out when none was.
+ */
+paid?: Array<string>, } } | { "SpellResolved": { 
 /**
  * The spell.
  */
@@ -822,7 +826,12 @@ snapshots: Array<Snapshot>,
 /**
  * The variable amounts the step worked out, each with what it counts; left out when it counted none.
  */
-amounts?: Array<Counted>, } } | { "R115Continued": { 
+amounts?: Array<Counted>, 
+/**
+ * How the step judged a condition on the way the spell was cast, in words ("Desolation Giant was kicked");
+ * left out for any other step.
+ */
+branch?: string, } } | { "R115Continued": { 
 /**
  * The object with the replacement effect.
  */

@@ -108,6 +108,7 @@ fn put_totem_ability(game: &GameState) -> Event {
 
 fn cast_zap(game: &GameState, at: Target) -> Event {
     Event::SpellCast {
+        paid: Vec::new(),
         player: PlayerId(0),
         object: game.zone(Zone::Hand(PlayerId(0)))[0],
         choices: Choices {
@@ -155,6 +156,7 @@ fn an_ability_that_resolved_has_ceased_to_exist_and_the_active_player_gets_prior
         &[
             Event::ResolutionBegan { object: id },
             Event::StepDone {
+                branch: None,
                 position: vec![1],
                 bound: Vec::new(),
                 snapshots: Vec::new(),
@@ -353,6 +355,7 @@ fn the_journal_collects_answers_and_every_step_clears_it_and_binds_names() {
     fold(
         &mut game,
         &[Event::StepDone {
+            branch: None,
             position: vec![1],
             bound: vec![("bear".to_owned(), vec![Target::Object(bear)])],
             snapshots: vec![shot.clone()],
@@ -432,7 +435,7 @@ fn trigger_of(game: &GameState, ability: usize) -> Event {
     |_: &GameState| Event::ChoiceMade { player: PlayerId(0), choice: Choice::YesNo(true) }
 )]
 #[case::a_step_when_nothing_resolves(
-    |_: &GameState| Event::StepDone { position: vec![1], bound: Vec::new(), snapshots: Vec::new(), amounts: Vec::new() }
+    |_: &GameState| Event::StepDone { branch: None, position: vec![1], bound: Vec::new(), snapshots: Vec::new(), amounts: Vec::new() }
 )]
 #[case::the_end_of_what_is_not_on_the_stack(
     |g: &GameState| Event::ResolutionEnded { object: totem_id(g), outcome: ResolutionOutcome::Countered }
@@ -502,6 +505,7 @@ fn a_second_resolution_cannot_begin_and_a_name_cannot_be_bound_twice() {
     fold(&mut game, &[Event::ResolutionBegan { object: id }]);
     assert!(apply_event(&mut game, &Event::ResolutionBegan { object: id }).is_err());
     let step = Event::StepDone {
+        branch: None,
         position: vec![1],
         bound: vec![("x".to_owned(), Vec::new())],
         snapshots: Vec::new(),
@@ -611,6 +615,7 @@ fn a_name_is_bound_again_only_to_the_objects_it_named_after_they_moved_on(
             .collect()
     };
     let bind = |bound: Vec<Target>| Event::StepDone {
+        branch: None,
         position: vec![1],
         bound: vec![("cards".to_owned(), bound)],
         snapshots: Vec::new(),
@@ -629,6 +634,7 @@ fn a_cleared_name_is_bound_again_and_one_that_is_not_cleared_is_not() {
     game.resolving = Some(crate::resolve::Resolving::begin(totem_id(&game)));
     let player = |n: u64| vec![Target::Player(PlayerId(n))];
     let step = |bound: Vec<(String, Vec<Target>)>| Event::StepDone {
+        branch: None,
         position: vec![1],
         bound,
         snapshots: Vec::new(),
@@ -1014,6 +1020,7 @@ fn the_state_hash_sees_the_journal_the_position_and_what_was_announced() {
             choice: Choice::Number(2),
         },
         Event::StepDone {
+            branch: None,
             position: vec![1],
             bound: Vec::new(),
             snapshots: Vec::new(),
@@ -1387,6 +1394,7 @@ fn each_payment_of_a_resolution_binds_what_it_took_anew() {
     fold(&mut game, &[Event::ResolutionBegan { object: id }]);
     for (position, player) in [(1, 0), (2, 1)] {
         let step = Event::StepDone {
+            branch: None,
             position: vec![position],
             bound: vec![(
                 crate::resolve::R5520_PAID.to_owned(),

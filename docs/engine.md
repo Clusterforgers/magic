@@ -537,6 +537,9 @@ A step that works out a variable amount (X, "for each", "the number of", a turn'
 - An amount that reads a hand or a library is never noted: a count of a kind of card there is hidden information.
 - `resolve::amounts_ahead(state, id)` runs each top-level effect of a stack item with the recorder and drops the result: the live preview of `ObjectView.amounts` for every seat, which may change before the item resolves.
 - The projection keeps the amounts on a `StepDone` it hides (`HiddenEvent::StepDone.amounts`): the numbers are public even when the cards are not.
+- A cast says how it was paid: `SpellCast.paid` words each optional cost paid ("kicked twice", "with buyback", "entwined", "bargained"; `announce/paid_words.rs`), and the log adds the alternative cost from `choices.way` ("overloaded").
+- An `If` step that judges how its source was cast (kicked, kicked with one kicker, its additional cost paid, an alternative cost) says so on its `StepDone.branch` ("Desolation Giant was kicked", "was not bargained"), hidden steps included; the log writes it as a line that counts the cards the rest of the resolution destroys, sacrifices or exiles ("(13 destroyed)").
+- The web reads a counted reason from the viewer's side: for any seat but the controller, "you" and "your" name the controller ("the number of creatures Bo controls").
 
 ## Verification
 

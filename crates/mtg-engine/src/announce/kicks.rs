@@ -280,6 +280,7 @@ fn the_spell_remembers_what_it_paid_while_it_is_on_the_stack_and_the_permanent_a
     );
 
     let cast = Event::SpellCast {
+        paid: Vec::new(),
         player: SEAT,
         object: card,
         choices: Choices {
@@ -339,6 +340,7 @@ fn a_bargained_spell_and_its_permanent_hold_the_additional_cost_predicate(
         ..Choices::default()
     };
     let cast = Event::SpellCast {
+        paid: Vec::new(),
         player: SEAT,
         object: card,
         choices,
@@ -358,6 +360,7 @@ fn an_instant_that_resolves_forgets_what_it_paid() {
         ..Choices::default()
     };
     let cast = Event::SpellCast {
+        paid: Vec::new(),
         player: SEAT,
         object: card,
         choices,
