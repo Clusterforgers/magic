@@ -528,6 +528,15 @@ The turn sequence is the fixed run of steps (`turn.rs`, `steps.rs`) with two que
 - None while something resolves, when nothing public changes, and when the result is not the public state's alone: a question of the resolution or of the replacement step, a random number drawn, a card drawn, looked at, revealed or searched, a card leaving a hand or library, a library reordered, a face-down card turned up.
 - `Engine::preview_targets(seat, &answer)` (`engine/preview_targets.rs`) is the same list for a `ChooseTargets` answer of a spell being cast: the answer goes through `apply` on a copy of the engine and the spell is put on that copy's stack with its announced choices, unpaid.
 
+### Counted amounts
+
+A step that works out a variable amount (X, "for each", "the number of", a turn's tally) says so: `StepDone.amounts` lists each as `Counted { value, reason }`, the reason in the card writer's words (`mtg_cards::read::amount_words`) with the source's name for `~`.
+
+- The resolving step's scope carries a recorder (`Scope.noted`, `resolve/counted.rs`); `Scope::amount` notes every amount that is not a printed number or an announced share, at most four per step, each once. Values that the scope works out inside a condition or another amount (`amount_of`) are not noted.
+- An amount that reads a hand or a library is never noted: a count of a kind of card there is hidden information.
+- `resolve::amounts_ahead(state, id)` runs each top-level effect of a stack item with the recorder and drops the result: the live preview of `ObjectView.amounts` for every seat, which may change before the item resolves.
+- The projection keeps the amounts on a `StepDone` it hides (`HiddenEvent::StepDone.amounts`): the numbers are public even when the cards are not.
+
 ## Verification
 
 - Invariants (`InvariantChecker`, `mtg-testkit`): per-event checks on every event; whole-state checks and the replay hash comparison every 25 answers and at game end. Every bot-game campaign runs under every invariant and replays a seeded game twice.

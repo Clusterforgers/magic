@@ -109,6 +109,7 @@ pub(super) fn r115_step(
             position: at.position.clone(),
             bound: Vec::new(),
             snapshots: Vec::new(),
+            amounts: Vec::new(),
         }])));
     };
     let mut scope = Scope::announcing(state, hung.controller, hung.source);
@@ -133,6 +134,7 @@ pub(super) fn r115_step(
                 position,
                 bound,
                 snapshots,
+                amounts: Vec::new(),
             });
             Progress::Done(events)
         }

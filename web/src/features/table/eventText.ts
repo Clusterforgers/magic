@@ -8,6 +8,7 @@ import type {
   Choice,
   ContinuousEffect,
   Chosen,
+  Counted,
   CounterKind,
   DamageTarget,
   DeathCause,
@@ -1924,4 +1925,28 @@ export function describeEvent(
   return 'Public' in event
     ? describePublic(event.Public, names, context)
     : describeHidden(event.Hidden, names)
+}
+
+/** One counted amount as words: "the number of creatures you control is 3". */
+export function countedWords(counted: Counted): string {
+  return `${counted.reason} is ${counted.value}`
+}
+
+/**
+ * The line of the variable amounts a step of a resolution worked out, named by what resolves: "An ability of Oreskos
+ * Explorer: the number of players who control more lands than you is 0". Null when the step counted nothing.
+ */
+export function countedLine(
+  amounts: readonly Counted[] | undefined,
+  resolving: ObjectId | undefined,
+  n: EventNames,
+): string | null {
+  if (amounts === undefined || amounts.length === 0) return null
+  const by = resolving === undefined ? 'The resolution' : stackName(n, resolving, true)
+  return `${by}: ${amounts.map(countedWords).join('; ')}`
+}
+
+/** A trigger line for an ability that triggered `count` times in a row: "An ability of Soul Warden triggers 3 times". */
+export function triggeredTimes(text: string, count: number): string {
+  return count < 2 ? text : text.replace(' triggers', ` triggers ${count} times`)
 }

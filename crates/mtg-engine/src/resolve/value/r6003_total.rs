@@ -20,7 +20,7 @@ impl Scope<'_> {
         }) else {
             return Ok(None);
         };
-        let most = i32::try_from(self.amount(most)?).unwrap_or(i32::MAX);
+        let most = i32::try_from(self.amount_of(most, None)?).unwrap_or(i32::MAX);
         let values = from
             .iter()
             .map(|id| {

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import type { Change, ObjectId } from '@/protocol/generated'
 import { forecastWords } from './fx/forecastWords'
 import { CardFace } from './CardFace'
-import { targetName } from './eventText'
+import { countedWords, targetName } from './eventText'
 import { cardLabel, costPips, typeLine } from './cardModel'
 import { SIZE } from './cardSize'
 import { ByHandMark } from './manual/ByHand'
@@ -171,6 +171,15 @@ const StackItem = memo(function StackItem({
           : `${typeLine(object)} · cast by ${controller}`}
         {top ? ' · resolves first' : ''}
       </span>
+      {object.amounts === undefined || object.amounts.length === 0 ? null : (
+        <span
+          data-slot="row-amounts"
+          title="The value right now; it can change before it resolves"
+          className="text-xs text-muted-foreground"
+        >
+          Now: {object.amounts.map(countedWords).join('; ')}
+        </span>
+      )}
       {top || aims === '' ? null : (
         <span
           data-slot="row-targets"

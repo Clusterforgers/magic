@@ -1138,6 +1138,7 @@ fn every_event_view_variant_round_trips() {
         HiddenEvent::ChoiceMade { player },
         HiddenEvent::StepDone {
             position: vec![1, 0, 2],
+            amounts: Vec::new(),
         },
         HiddenEvent::AbilityLeftToTable {
             source: Some(ObjectRef {
@@ -1956,6 +1957,7 @@ fn pipeline_events() -> Vec<Event> {
             position: vec![2, 0, 1],
             bound: vec![("found".into(), vec![target])],
             snapshots: vec![shot],
+            amounts: Vec::new(),
         },
         Event::ResolutionEnded {
             object: a,

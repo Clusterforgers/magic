@@ -1244,6 +1244,7 @@ impl Engine {
             position,
             bound: Vec::new(),
             snapshots: Vec::new(),
+            amounts: Vec::new(),
         }])
     }
 

@@ -420,6 +420,11 @@ pub struct ObjectView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ForecastChange>>", optional)]
     pub forecast: Vec<ForecastChange>,
+    /// The variable amounts a spell or ability on the stack would work out if it resolved now (`resolve::amounts_ahead`),
+    /// each with what it counts: a live preview, public and the same for every seat. Left out for any other object.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<mtg_engine::events::Counted>>", optional)]
+    pub amounts: Vec<mtg_engine::events::Counted>,
     /// The counters on a permanent, by kind and number in a fixed order; left out while there are none. A planeswalker's
     /// loyalty is its loyalty counters, public like the rest.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

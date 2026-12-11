@@ -7,6 +7,9 @@
 //! stands at the same step (`docs/cards-dsl.md`, Execution).
 
 pub mod asked;
+mod counted;
+#[cfg(test)]
+mod counted_tests;
 mod inline;
 mod left;
 pub(crate) mod prim;
@@ -45,6 +48,7 @@ pub(crate) use inline::{
     Inline, R114Replaced, r114_run_bound, r304_run_then_count, r370_run_instead_bound, run_inline,
     w5d_run_instead,
 };
+pub use counted::amounts_ahead;
 pub use left::LeftToTable;
 pub(crate) use prim::{first_step_done, lower};
 pub use value::{Bindings, ResolveError, Scope};
@@ -429,6 +433,7 @@ fn scope_of<'a>(
         inline: None,
         entering: None,
         r118_by: crate::choose::r118_kind_of(Some(rules)),
+        noted: None,
     }
 }
 
@@ -672,7 +677,14 @@ fn run_step(
         return Ok(Progress::Done(finish(state, object)));
     };
     let legal = scope.w7d_legal_at_start(resolving.position == START);
-    let cx = Cx { scope, resolving };
+    let noted = std::cell::RefCell::new(Vec::new());
+    let cx = Cx {
+        scope: Scope {
+            noted: Some(&noted),
+            ..scope
+        },
+        resolving,
+    };
     match run(&cx, effect)? {
         Run::Ask(decision) => Ok(Progress::Ask(decision)),
         Run::Cast(cast) => Ok(Progress::Cast(cast)),
@@ -706,6 +718,7 @@ fn run_step(
                 position,
                 bound,
                 snapshots,
+                amounts: counted::named(state, cx.scope.source, noted.take()),
             });
             Ok(Progress::Done(events))
         }

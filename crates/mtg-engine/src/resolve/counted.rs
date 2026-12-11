@@ -1,0 +1,100 @@
+//! The variable amounts a step works out ("X", "for each", "the number of"), noted with what they count so the log and
+//! the stack say why an effect did as much as it did (`docs/engine.md`, Counted amounts).
+
+use std::cell::RefCell;
+
+use mtg_cards::value::Amount;
+use mtg_core::ids::ObjectId;
+
+use super::{Cx, Resolving, Scope, prim, rules_of, scope_of, tree};
+use crate::events::Counted;
+use crate::object::ObjectRef;
+use crate::state::GameState;
+
+/// The most amounts one step notes; a step that counts more says the first ones.
+const MOST: usize = 4;
+
+/// Notes that `amount` stood for `value`, once, when it varies and reads nothing hidden.
+pub(super) fn note(noted: &RefCell<Vec<Counted>>, amount: &Amount, value: i64) {
+    if !varies(amount) || reads_hidden(amount) {
+        return;
+    }
+    let counted = Counted {
+        value,
+        reason: mtg_cards::read::amount_words(amount),
+    };
+    let mut list = noted.borrow_mut();
+    if list.len() < MOST && !list.contains(&counted) {
+        list.push(counted);
+    }
+}
+
+/// Whether the amount is more than a printed number or a share announced with the spell.
+fn varies(amount: &Amount) -> bool {
+    !matches!(
+        amount,
+        Amount::Fixed(_) | Amount::Divided | Amount::EvenShare(_) | Amount::Drafted(_)
+    )
+}
+
+/// Whether the amount looks into a hand or a library, whose count of a kind of card is no one else's to read.
+fn reads_hidden(amount: &Amount) -> bool {
+    serde_json::to_string(amount)
+        .is_ok_and(|json| json.contains("\"Hand\"") || json.contains("\"Library\""))
+}
+
+/// The noted amounts with the name of `source` for `~`.
+pub(super) fn named(state: &GameState, source: ObjectRef, noted: Vec<Counted>) -> Vec<Counted> {
+    let name = state
+        .object(source.id)
+        .map_or_else(|| "this".to_owned(), |object| object.card().name.clone());
+    noted
+        .into_iter()
+        .map(|counted| Counted {
+            reason: counted.reason.replace('~', &name),
+            ..counted
+        })
+        .collect()
+}
+
+/// The variable amounts the spell or ability `id` on the stack would work out if it resolved now, each effect of its
+/// rules read in the state as it is: a preview that changes with the game, empty when it counts nothing.
+pub fn amounts_ahead(state: &GameState, id: ObjectId) -> Vec<Counted> {
+    let Some(object) = state.object(id).filter(|object| state.stack().contains(&object.id())) else {
+        return Vec::new();
+    };
+    let Some(rules) = rules_of(state, object) else {
+        return Vec::new();
+    };
+    let resolving = Resolving::begin(id);
+    let noted = RefCell::new(Vec::new());
+    let effects = rules.effects();
+    for index in 0..effects.len() {
+        let position = [index];
+        let Some(effect) = tree::effect_at(effects, &object.choices().modes, &position) else {
+            continue;
+        };
+        let at = Resolving {
+            position: position.to_vec(),
+            ..resolving.clone()
+        };
+        let scope = Scope {
+            noted: Some(&noted),
+            ..scope_of(state, object, &at, &rules)
+        };
+        let source = scope.source;
+        let cx = Cx {
+            scope,
+            resolving: &at,
+        };
+        // A step that asks or needs an earlier step's names still notes what it counted before it stopped.
+        let _ = prim::run(&cx, effect);
+        if noted.borrow().len() >= MOST {
+            return named(state, source, noted.take());
+        }
+    }
+    let source = object
+        .ability()
+        .map_or_else(|| object.reference(), crate::abilities::AbilityObject::source);
+    named(state, source, noted.take())
+}
