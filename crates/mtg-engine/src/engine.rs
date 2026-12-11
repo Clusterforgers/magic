@@ -269,7 +269,7 @@ impl Engine {
                 .find(|(shown, _)| shown.player == player)
                 .map(|(_, owned)| owned)
                 .ok_or(EngineError::NoDecision)?;
-            return self.apply_to(Some(side), answer);
+            return self.apply_to(Some(&side), answer);
         }
         let decision =
             mulligan::seat_decision(&self.state, player).ok_or(EngineError::NoDecision)?;
