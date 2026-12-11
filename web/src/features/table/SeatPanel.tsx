@@ -563,12 +563,11 @@ export const SeatPanel = memo(function SeatPanel({
         data-slot="pod-name-row"
         className="flex h-6 min-w-0 shrink-0 items-center justify-between gap-1.5"
       >
-        <div className="flex min-w-14 flex-1">{name}</div>
+        <div className="flex min-w-0 flex-1">{name}</div>
         {/* The attacks at the seat and what they would do stand at the end of its name row; the name gives way to them. */}
-        <span className="flex min-w-0 shrink items-center gap-1 overflow-hidden empty:hidden">
+        <span className="flex shrink-0 items-center gap-1 empty:hidden">
           <AttackBadges seat={seat} />
           <WalkerForecast seat={seat} short />
-          <LifeForecast seat={seat} />
         </span>
       </div>
       <div data-slot="pod-life-row" className="flex h-10 min-w-0 shrink-0 items-center justify-between gap-2">
@@ -582,6 +581,7 @@ export const SeatPanel = memo(function SeatPanel({
             spirit={player.spirit === true}
           />
           <SeatForecast seat={seat} />
+          <LifeForecast seat={seat} />
         </div>
         {/* Two lines of quiet figures at the life's right: the hand and library over the clocks. */}
         <div
