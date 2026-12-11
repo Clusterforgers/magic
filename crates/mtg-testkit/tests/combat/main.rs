@@ -103,6 +103,7 @@ mod soulbond;
 mod spectacle;
 mod t20a_tribute;
 mod team_damage;
+mod those_attacking;
 mod undaunted;
 mod vehicle_shapes;
 mod vehicles;
