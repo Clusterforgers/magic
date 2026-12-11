@@ -25,7 +25,9 @@ export function withTeams(moment: Fixture, mode: DevTeams): Fixture {
           ...held,
           team: moment.view.players
             .map((player) => player.seat)
-            .filter((seat) => seat !== held.holder && seat % 2 === held.holder % 2 && !held.passed.includes(seat)),
+            .filter(
+              (seat) => seat !== held.holder && seat % 2 === held.holder % 2 && !held.passed.includes(seat),
+            ),
         }
       : held
   return { ...moment, view: { ...moment.view, players, house_rules, priority } }

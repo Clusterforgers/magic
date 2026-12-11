@@ -243,7 +243,9 @@ describe('priorityText', () => {
 
   it('names the whole team that holds priority under shared team turns (CR 805.5)', () => {
     expect(priorityText({ holder: 1, passed: [], team: [3] }, 'Turns', name)).toBe('Bo & Dee have priority')
-    expect(priorityText({ holder: 1, passed: [0, 2], team: [] }, 'Turns', name)).toBe('Bo has priority · 2 passed')
+    expect(priorityText({ holder: 1, passed: [0, 2], team: [] }, 'Turns', name)).toBe(
+      'Bo has priority · 2 passed',
+    )
   })
 
   it('says nobody has it during a turn, and nothing outside one', () => {
