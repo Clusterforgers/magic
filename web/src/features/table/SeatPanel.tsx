@@ -94,6 +94,9 @@ const POOL_PILL = 'h-5 flex-nowrap gap-x-1.5 rounded-full bg-primary/15 px-1.5 t
 /** The height of a row of chips: 2 px around a chip for its ring, more under a finger (`POD_ROW.line`). */
 const POD_LINE_H = 'h-7 pointer-coarse:h-9'
 
+/** The height of a line pod's row of zones, whose chips carry a 28 px picture of the top card. */
+const POD_ZONES_H = 'h-9'
+
 /** How a pod reads while an attack is aimed: a seat that may be attacked has an outline, the one chosen a filled one. */
 function defenderClass(state: DefenderState | undefined): string | undefined {
   if (state === undefined) return undefined
@@ -469,7 +472,7 @@ export const SeatPanel = memo(function SeatPanel({
           <>
             {/* A roomy pod has two rows under the name, each one line whatever it holds: the zones with what marks
                 the seat, then its mana. Tapping a land or floating mana changes a figure and moves no row. */}
-            <div data-slot="pod-zones" className={cn(POD_LINE, POD_LINE_H)}>
+            <div data-slot="pod-zones" className={cn(POD_LINE, POD_ZONES_H)}>
               <div role="group" aria-label={`${owner}'s zones`} className="flex items-center gap-1">
                 {grave}
                 {zones}
@@ -499,6 +502,7 @@ export const SeatPanel = memo(function SeatPanel({
   const { tier, corner } = planPod({
     height: room.height,
     coarse,
+    note: (player.boss != null && !barred) || player.lost !== null || flags.mulligan,
     ...cornerSlots(commanders.length, flags.you, commandSlot),
   })
   const roomy = tier === 'roomy'
@@ -589,6 +593,10 @@ export const SeatPanel = memo(function SeatPanel({
         </div>
       </div>
       {words === '' ? null : <p className="sr-only">{words}</p>}
+      {/* A note (a mulligan, a loss, a boss's phases) is whole words on lines of its own; the plan keeps its room. */}
+      <div data-slot="pod-status" className="grid shrink-0 content-start gap-1 empty:hidden">
+        {notes}
+      </div>
       {roomy ? (
         // The mana block: what the seat could still make over what floats, each on a line of its own that is always
         // there, so tapping a land moves nothing.
@@ -598,15 +606,14 @@ export const SeatPanel = memo(function SeatPanel({
           </div>
           <div data-slot="mana-slot" className={cn(POD_LINE, 'h-6')}>
             {mana}
-            {notes}
           </div>
         </div>
       ) : (
+        // One row for the mana, what floats first; a tight pod's chips follow in it.
         <div {...manaCoach} data-slot="pod-more" className={cn(POD_LINE, POD_LINE_H)}>
-          {notes}
           {mana}
           {sources}
-          {extraChips}
+          {tier === 'snug' ? null : extraChips}
         </div>
       )}
       <SeatCorner
@@ -621,7 +628,7 @@ export const SeatPanel = memo(function SeatPanel({
         plan={corner}
       />
       {/* The chips under the pictures: the first of them lengthens the pod at its foot and moves nothing above it. */}
-      {roomy ? (
+      {roomy || tier === 'snug' ? (
         <div data-slot="pod-counts" className={cn(POD_LINE, POD_LINE_H, 'empty:hidden')}>
           {extraChips}
         </div>

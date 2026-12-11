@@ -89,12 +89,18 @@ export const POD_CRAMPED_PX = 160
 
 /**
  * How a pod panel lays its rows out: `roomy` keeps the mana block (sources over pool) above the pictures and the
- * chips under them; `tight` folds pool, sources and chips into one row that scrolls sideways; `cramped` also draws
- * the zones as chips.
+ * chips under them; `snug` folds the mana block into one row; `tight` folds mana and chips into one row; `cramped`
+ * also draws the zones as chips. A row of chips scrolls sideways where it is too short.
  */
-export type PodTier = 'roomy' | 'tight' | 'cramped'
+export type PodTier = 'roomy' | 'snug' | 'tight' | 'cramped'
 
-/** What `planPod` needs: all of it comes from the column and the game's format, none from what the pod shows. */
+/** The widest picture of a pod that is not roomy: its rows come before its pictures. */
+export const CORNER_SNUG_PX = 48
+
+/** The px a pod keeps for its note (a mulligan, a loss, a boss's phases) while it shows one. */
+export const POD_NOTE_PX = 56
+
+/** What `planPod` needs: all of it comes from the column and the game, none from what the pod's rows hold. */
 export interface PodInput {
   /** The height of the pod's column in px; null while it is not measured. */
   height: number | null
@@ -103,6 +109,8 @@ export interface PodInput {
   extra?: number
   /** The main pointer is a finger: a row of chips is 8 px higher. */
   coarse?: boolean
+  /** The pod shows a note, which takes `POD_NOTE_PX` of the column. */
+  note?: boolean
 }
 
 /** The rows of a pod and the pictures of its corner; `corner` is null where the corner is chips. */
@@ -115,27 +123,39 @@ export interface PodPlan {
 export function cornerRoom(height: number, tier: Exclude<PodTier, 'cramped'>, coarse = false): number {
   const line = coarse ? POD_ROW.lineCoarse : POD_ROW.line
   const head = POD_EDGE_PX + 2 * POD_PAD_PX + POD_ROW.name + POD_GAP_PX + POD_ROW.life + POD_GAP_PX
-  const rows = tier === 'roomy' ? POD_ROW.sources + POD_ROW.pool + POD_GAP_PX + line : line
+  const rows =
+    tier === 'roomy'
+      ? POD_ROW.sources + POD_ROW.pool + POD_GAP_PX + line
+      : tier === 'snug'
+        ? line + POD_GAP_PX + line
+        : line
   return Math.max(0, whole(height) - head - rows - POD_GAP_PX)
 }
 
 /**
- * The rows and pictures of a pod panel from the height of its column alone, so nothing the pod shows (mana, chips,
- * clocks, a card size of the board) resizes or moves a picture. A column takes the roomy rows only where they leave
- * the pictures as wide as the tight rows would, so a picture never shrinks as the column grows. A column that is not
- * measured is roomy with the least pictures.
+ * The rows and pictures of a pod panel from the height of its column alone, so nothing the pod's rows hold (mana,
+ * chips, clocks) and no card size of the board resizes or moves a picture: the roomiest rows that leave the least
+ * picture its height. Only a roomy pod draws pictures wider than `CORNER_SNUG_PX`, so a step between tiers changes a
+ * picture by 4 px at most. A column that is not measured is roomy with the least pictures.
  */
 export function planPod(input: PodInput): PodPlan {
-  const { slots, extra = 0, coarse = false } = input
-  const fit = (height: number | null): CornerPlan | null =>
-    planCorner({ slots, width: CORNER_ROOM_PX, height, extra })
-  if (input.height === null) return { tier: 'roomy', corner: fit(null) }
-  const tight = fit(cornerRoom(input.height, 'tight', coarse))
-  if (tight === null) return { tier: 'cramped', corner: null }
-  const roomy = fit(cornerRoom(input.height, 'roomy', coarse))
-  return roomy !== null && roomy.width >= tight.width
-    ? { tier: 'roomy', corner: roomy }
-    : { tier: 'tight', corner: tight }
+  const { slots, extra = 0, coarse = false, note = false } = input
+  if (input.height === null) {
+    return { tier: 'roomy', corner: planCorner({ slots, width: CORNER_ROOM_PX, height: null, extra }) }
+  }
+  const height = Math.max(0, input.height - (note ? POD_NOTE_PX + POD_GAP_PX : 0))
+  for (const tier of ['roomy', 'snug', 'tight'] as const) {
+    const found = planCorner({
+      slots,
+      width: CORNER_ROOM_PX,
+      height: cornerRoom(height, tier, coarse),
+      extra,
+    })
+    if (found === null) continue
+    const width = tier === 'roomy' ? found.width : Math.min(found.width, CORNER_SNUG_PX)
+    return { tier, corner: { columns: found.columns, width, height: pictureHeight(width) } }
+  }
+  return { tier: 'cramped', corner: null }
 }
 
 /**

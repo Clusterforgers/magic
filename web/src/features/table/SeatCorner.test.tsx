@@ -293,7 +293,8 @@ describe('the size of the pictures', () => {
 
   it.each<[string, PodRoom, number]>([
     ['the least column with pictures', { height: 196 }, 44],
-    ['a tight column of 232 px', { height: 232 }, 48],
+    ['a tight column of 220 px', { height: 220 }, 48],
+    ['a snug column of 240 px', { height: 240 }, 48],
     ['a roomy column of 300 px', { height: 300 }, 48],
     ['a column not measured', { height: null }, 44],
   ])('is %s', (_name, room, picture) => {
@@ -397,7 +398,7 @@ describe('the size of the pictures', () => {
 describe('the rows of a pod by its column', () => {
   const slots = (name: string): Array<string | null> =>
     [...pod(name).children]
-      .filter((child) => !child.classList.contains('sr-only'))
+      .filter((child) => !child.classList.contains('sr-only') && child.childElementCount > 0)
       .map((child) => child.getAttribute('data-slot'))
 
   it.each<[string, number | null, string, string[]]>([
@@ -408,6 +409,7 @@ describe('the rows of a pod by its column', () => {
       ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts'],
     ],
     ['roomy', 320, 'roomy', ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts']],
+    ['snug', 240, 'snug', ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner', 'pod-counts']],
     ['tight', 220, 'tight', ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner']],
     [
       "at the split's floor for pictures",

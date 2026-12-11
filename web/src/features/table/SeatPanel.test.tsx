@@ -333,7 +333,7 @@ describe('the rows of a line pod', () => {
     expect(cy.querySelector('h3')).toHaveClass('truncate')
     expectOneLine(must(zones))
     expectOneLine(must(mana))
-    expect(zones).toHaveClass('h-7')
+    expect(zones).toHaveClass('h-9')
     expect(mana).toHaveClass('h-7')
     expect(zones).toContainElement(within(cy).getByRole('group', { name: "Cy's zones" }))
     expect(must(mana).querySelector('[data-slot="mana-sources"]')).not.toBeNull()

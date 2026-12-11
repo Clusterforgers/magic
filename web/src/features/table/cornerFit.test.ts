@@ -1,9 +1,11 @@
-// Goal: the corner of a seat's pod draws its pictures in one row, the widest of 44 to 74 px that fits the pod's width and the room under the pod's fixed rows, and chips where the least does not fit; the pod's rows (roomy, tight, cramped) and that room follow from the height of its column alone, a picture never shrinks as the column grows, and a cramped pod fits the least column the split leaves.
+// Goal: the corner of a seat's pod draws its pictures in one row, the widest of 44 to 74 px that fits the pod's width and the room under the pod's fixed rows, and chips where the least does not fit; the pod's rows (roomy, snug, tight, cramped) and that room follow from the height of its column alone, a growing column never takes a row away and steps a picture down by 4 px at most, a note keeps its room, and a cramped pod fits the least column the split leaves.
 import { describe, expect, it } from 'vitest'
 import {
   CORNER_GAP_PX,
   CORNER_MAX_PX,
   CORNER_MIN_PX,
+  CORNER_SNUG_PX,
+  POD_NOTE_PX,
   CORNER_ROOM_PX,
   PARTNER_HEAD_PX,
   POD_CRAMPED_PX,
@@ -115,14 +117,17 @@ describe('the rows of a pod', () => {
     ['a px under it: chips', 195, 3, false, 'cramped', null],
     ['a column of no height', 0, 3, false, 'cramped', null],
     ['a tight column whose three pictures are as wide as the pod allows', 220, 3, false, 'tight', 48],
-    ['three slots: roomy once its rows leave the 48 px pictures', 254, 3, false, 'roomy', 48],
-    ['a px under it stays tight, at the same pictures', 253, 3, false, 'tight', 48],
-    ['two slots: tight until the roomy rows leave the widest pictures', 289, 2, false, 'tight', 74],
-    ['two slots: roomy from there', 290, 2, false, 'roomy', 74],
+    ['the last tight column', 231, 2, false, 'tight', 48],
+    ['a row for the mana and one for the chips from 232 px', 232, 3, false, 'snug', 44],
+    ['the last snug column: two pictures no wider than three would be', 247, 2, false, 'snug', 48],
+    ['the mana block from 248 px', 248, 3, false, 'roomy', 44],
+    ['three slots as wide as the pod allows', 254, 3, false, 'roomy', 48],
+    ['two slots fill the pod from 290 px', 290, 2, false, 'roomy', 74],
     ['a tall column', 600, 2, false, 'roomy', 74],
     ['under a finger a row of chips is 8 px higher: pictures from 204 px', 204, 3, true, 'tight', 44],
     ['a px under it under a finger', 203, 3, true, 'cramped', null],
-    ['roomy under a finger', 262, 3, true, 'roomy', 48],
+    ['snug under a finger', 248, 3, true, 'snug', 44],
+    ['roomy under a finger', 256, 3, true, 'roomy', 44],
   ])('are %s (%s px, %s slots)', (_name, height, slots, coarse, tier, picture) => {
     const plan = planPod({ height, slots, coarse })
     expect(plan.tier).toBe(tier)
@@ -130,26 +135,38 @@ describe('the rows of a pod', () => {
   })
 
   it('leave the corner the column less the fixed rows, gaps, edge and padding', () => {
-    // Edge 2, padding 16, name 24, life 40, two gaps: 98; then the chips' row and the gap over the corner.
+    // Edge 2, padding 16, name 24, life 40, two gaps: 98; then the rows of chips and the gap over the corner.
     expect(cornerRoom(300, 'tight')).toBe(300 - 98 - POD_ROW.line - 8)
+    expect(cornerRoom(300, 'snug')).toBe(300 - 98 - POD_ROW.line - 8 - POD_ROW.line - 8)
     expect(cornerRoom(300, 'roomy')).toBe(300 - 98 - POD_ROW.sources - POD_ROW.pool - 8 - POD_ROW.line - 8)
     expect(cornerRoom(300, 'tight', true)).toBe(cornerRoom(300, 'tight') - 8)
     expect(cornerRoom(40, 'roomy')).toBe(0)
   })
 
-  it('never shrink a picture as the column grows, with any slots, partners and pointer', () => {
+  it('keep the room of a note: the pod plans as in a column 64 px lower', () => {
+    for (const height of [150, 200, 260, 300, 340, 420]) {
+      expect(planPod({ height, slots: 3, note: true })).toEqual(
+        planPod({ height: height - POD_NOTE_PX - 8, slots: 3 }),
+      )
+    }
+  })
+
+  it('never take a row away as the column grows, and step a picture down by 4 px at most', () => {
+    const rank: PodTier[] = ['cramped', 'tight', 'snug', 'roomy']
     for (const slots of [2, 3]) {
       for (const extra of [0, PARTNER_HEAD_PX]) {
         for (const coarse of [false, true]) {
-          let last = 0
+          let last = { tier: 0, width: 0 }
           for (let height = 0; height <= 700; height += 1) {
             const plan = planPod({ height, slots, extra, coarse })
-            const width = plan.corner?.width ?? 0
-            expect(width).toBeGreaterThanOrEqual(last)
+            const now = { tier: rank.indexOf(plan.tier), width: plan.corner?.width ?? 0 }
+            expect(now.tier).toBeGreaterThanOrEqual(last.tier)
+            expect(now.width).toBeGreaterThanOrEqual(now.tier === last.tier ? last.width : last.width - 4)
             expect(plan.corner === null).toBe(plan.tier === 'cramped')
-            last = width
+            if (plan.tier !== 'roomy') expect(now.width).toBeLessThanOrEqual(CORNER_SNUG_PX)
+            last = now
           }
-          expect(last).toBe(slots === 2 ? CORNER_MAX_PX : 48)
+          expect(last).toEqual({ tier: 3, width: slots === 2 ? CORNER_MAX_PX : 48 })
         }
       }
     }
