@@ -10,10 +10,11 @@ import {
   INSET_NARROW_PX,
   PANEL_PADDING_PX,
   previewFit,
+  roomyFit,
   TOP_NARROW_PX,
   TOP_SIDE_PX,
 } from './previewFit'
-import type { PreviewFit } from './previewFit'
+import type { FitRoom, PreviewFit } from './previewFit'
 
 /** A rectangle by its four edges, in window px. */
 export interface Box {
@@ -194,14 +195,17 @@ export function fitClear(
   viewport: Viewport,
   clear: readonly ClearBox[],
   cards: readonly Anchor[] = [],
+  room: FitRoom = {},
 ): PreviewFit {
-  const base = previewFit(anchor, viewport)
+  const base = roomyFit(previewFit(anchor, viewport), viewport, room)
   const side = viewport.width >= SIDE_DOCK_FROM
   const kept: Kept[] = clear
     .filter((box) => box.width > 0 && box.height > 0)
     .map((box) => ({ box: boxOf(box), rank: rankOf(box) }))
+    // A sheet is read in place of the table behind it: only the answers and the docks keep it away.
+    .filter((each) => base.sheet !== true || each.rank !== 'pod')
   const board = side ? cards.filter((card) => card.width > 0 && card.height > 0).map(boxOf) : []
-  const card = anchor.width > 0 && anchor.height > 0 ? boxOf(anchor) : null
+  const card = base.sheet !== true && anchor.width > 0 && anchor.height > 0 ? boxOf(anchor) : null
   const cost = (fit: PreviewFit): number[] => costOf(panelBox(fit, viewport), card, kept, board)
   let best = base
   let bestCost = cost(base)

@@ -1,22 +1,23 @@
 import { useMemo } from 'react'
 import { usePlay } from '@/features/game/gameContext'
-import type { ObjectId, ObjectView } from '@/protocol/generated'
+import type { ObjectId } from '@/protocol/generated'
 import { SIZE } from './cardSize'
-import { foldGives, givesNow, manaAbilitiesOf } from './manaMade'
+import { givesNow } from './manaMade'
+import type { Gives } from './manaMade'
 import { ManaMade } from './ManaMade'
 
 // The compact symbol of a card face: a 14 px disc whose letter keeps the 12 px floor, whatever the card's size.
 const SYMBOL = SIZE.compact.pip
 
-/** The preview's line for a permanent that taps for mana: "Taps for" and the symbols, in words to a screen reader. */
-export function ManaPreviewLine({ object }: { object: ObjectView }) {
-  const gives = useMemo(() => foldGives(manaAbilitiesOf(object).filter((ability) => ability.taps)), [object])
-  if (gives === null || object.zone !== 'Battlefield' || (!gives.any && gives.ways.length === 0)) return null
+/** The preview's row for what a tap of a permanent gives (`tapsFor`): "Taps for" and the symbols, in words to a screen reader. */
+export function ManaPreviewLine({ gives }: { gives: Gives }) {
   return (
-    <p data-slot="preview-mana" className="flex flex-wrap items-center gap-x-1.5">
-      <span>Taps for</span>
-      <ManaMade gives={gives} sizeClass="size-4 text-xs" words />
-    </p>
+    <div data-slot="preview-mana" className="contents">
+      <dt className="text-muted-foreground">Taps for</dt>
+      <dd>
+        <ManaMade gives={gives} sizeClass="size-4 text-xs" words />
+      </dd>
+    </div>
   )
 }
 

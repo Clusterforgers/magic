@@ -284,7 +284,7 @@ describe('the preview', () => {
     expect(screen.queryByTestId('card-preview')).toBeNull()
     await user.hover(land)
     const preview = screen.getByTestId('card-preview')
-    expect(preview).toHaveTextContent('{T}: Add {')
+    expect(preview.querySelector('[data-slot="preview-mana"]')).toHaveTextContent('Taps for')
     expect(preview).toHaveTextContent('Basic Land')
     expect(preview).toHaveTextContent('On the battlefield. Controlled by Bo.')
     await user.unhover(land)
@@ -307,8 +307,15 @@ describe('the preview', () => {
     await user.hover(must(container.querySelector<HTMLElement>(`button[data-object-id="${attacker}"]`)))
     const preview = screen.getByTestId('card-preview')
     expect(preview).toHaveTextContent('Attacking you, blocked')
-    expect(preview).toHaveTextContent('Status: tapped, attacking, blocked')
-    expect(preview).toHaveTextContent('No abilities.')
+    const state = within(preview).getByRole('list', { name: 'State' })
+    expect([...state.querySelectorAll('li > [aria-hidden]')].map((chip) => chip.textContent)).toEqual([
+      '4/4',
+      'Tapped',
+      'Attacking, blocked',
+    ])
+    // A card with nothing more to say has no such section.
+    expect(preview).not.toHaveTextContent('No abilities.')
+    expect(preview.querySelector('[data-slot="preview-rules"]')).toBeNull()
     expect(preview.querySelector('[data-slot="preview-keywords"]')).toBeNull()
   })
 
@@ -327,10 +334,11 @@ describe('the preview', () => {
     const attacker = must(fixture.view.combat.attackers[0]).object
     await user.hover(must(container.querySelector<HTMLElement>(`button[data-object-id="${attacker}"]`)))
     const preview = screen.getByTestId('card-preview')
-    expect(preview.querySelector('[data-slot="preview-keywords"]')).toHaveTextContent('Flying, First strike')
-    expect(preview.querySelector('[data-slot="preview-facts"]')).toHaveTextContent(
-      'Keywords: Flying, First strike',
-    )
+    const keywords = must(preview.querySelector('[data-slot="preview-keywords"]'))
+    expect([...keywords.querySelectorAll('li > span:first-child')].map((word) => word.textContent)).toEqual([
+      'Flying',
+      'First strike',
+    ])
   })
 
   it('names the numbers lit up on an Attraction, and nothing for another card', async () => {
@@ -376,6 +384,8 @@ describe('the preview', () => {
     expect(screen.getByTestId('card-preview')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close preview' }))
     expect(screen.queryByTestId('card-preview')).toBeNull()
+    // The card takes the focus back, and that focus opens nothing.
+    expect(land).toHaveFocus()
     await user.click(land)
     expect(screen.getByTestId('card-preview')).toBeInTheDocument()
     await user.keyboard('{Escape}')
