@@ -27,9 +27,16 @@ function orList(items: readonly string[]): string {
 /** What a seat held at its by-hand window reads: the clauses of its resolved card `card` are its to apply, then it goes on. */
 export const byHandText = (card: string): string => `Apply ${card}'s text by hand, then continue.`
 
+/** The words that lead `priorityText` over a stack ("Responding to Bo's Giant Growth: "); empty over none. */
+export function priorityLead(top: StackTop | null, viewer: PlayerId, name: Names): string {
+  if (top === null) return ''
+  return `Responding to ${top.controller === viewer ? 'your' : `${name(top.controller)}'s`} ${top.name}: `
+}
+
 /**
- * What the player may do in one line ("Play a land, cast a spell or tap for mana, or pass."), led over a non-empty stack by
- * the spell they respond to ("Responding to Bo's Giant Growth: …"); `byHand` (the card the seat is
+ * What the player may do in a sentence short enough for the narrow dock ("Play a land or cast a spell, or pass."), led
+ * over a non-empty stack by the spell they respond to ("Responding to Bo's Giant Growth: cast a spell, or let it
+ * resolve."). Tapping for mana is named only where it is all there is to do: a spell or an ability says it. `byHand` (the card the seat is
  * held at its by-hand window for, `PlayState.byHand`) says what is left to do by hand instead.
  */
 export function priorityText(
@@ -41,13 +48,10 @@ export function priorityText(
 ): string {
   if (byHand !== null) return byHandText(byHand)
   // One short line, as Arena words it: the strip's corner already says who holds priority.
-  const lead =
-    top === null
-      ? ''
-      : `Responding to ${top.controller === viewer ? 'your' : `${name(top.controller)}'s`} ${top.name}: `
+  const lead = priorityLead(top, viewer, name)
   const say = (rest: string): string =>
     lead === '' ? rest.charAt(0).toUpperCase() + rest.slice(1) : lead + rest
-  const can = [
+  const acts = [
     options.playable_lands.length > 0 ? 'play a land' : null,
     options.castable.length > 0 ? 'cast a spell' : null,
     (options.abilities?.length ?? 0) > 0 ? 'use an ability' : null,
@@ -56,15 +60,16 @@ export function priorityText(
     (options.ignorable?.length ?? 0) > 0 ? 'pay to ignore an effect' : null,
     (options.r114_payable?.length ?? 0) > 0 ? 'pay for an effect' : null,
     options.companion === true ? 'bring your companion to hand' : null,
-    options.mana_abilities.length > 0 ? 'tap for mana' : null,
   ].filter((what) => what !== null)
-  const after = top === null ? '' : ' to let it resolve'
+  const can = acts.length === 0 && options.mana_abilities.length > 0 ? ['tap for mana'] : acts
+  // The primary button beside the sentence names what passing does ("Resolve Lightning Bolt").
+  const pass = top === null ? 'pass' : 'let it resolve'
   if (can.length === 0) {
     return options.can_pass
-      ? say(`nothing to play; pass${top === null ? ' to go on' : after}.`)
+      ? say(top === null ? 'nothing to play; pass to go on.' : `nothing to play; ${pass}.`)
       : say('no legal move.')
   }
-  return options.can_pass ? say(`${orList(can)}, or pass${after}.`) : say(`${orList(can)}.`)
+  return options.can_pass ? say(`${orList(can)}, or ${pass}.`) : say(`${orList(can)}.`)
 }
 
 /** The legal mana abilities grouped by permanent, in the order the options list them. */

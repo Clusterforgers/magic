@@ -399,6 +399,56 @@ describe('the split of a grid of opponents', () => {
   })
 })
 
+describe('rows split before the pods were measured', () => {
+  const state = fixtureState(buildFixture({ seats: 4, board: 'heavy', permanents: 20 }))
+  const table = planTable({ viewport: { width: 1920, height: 1080 }, seatCount: 4, viewer: 0 })
+  const tally = boardCounts(state, table.seats)
+  const rows = (head: number, held: Parameters<typeof splitRegions>[6] = null) =>
+    splitRegions(table.regions, table.seats, tally, 0, head, 0, held)
+
+  it('are not held once the pods are: the split is the one a fresh table of that head draws, with no room left over the boards', () => {
+    const first = rows(0)
+    const measured = rows(136, { opponents: first.opponents, own: first.own, head: 0 })
+    expect(measured.opponents).toBe(rows(136).opponents)
+    expect(measured.opponents).not.toBe(first.opponents)
+  })
+
+  it('are held while the head is the same, and by a caller that names no head', () => {
+    const drawn = rows(136)
+    const lower = { opponents: drawn.opponents - 16, own: drawn.own + 16 }
+    expect(rows(136, { ...lower, head: 136 }).opponents).toBe(lower.opponents)
+    expect(rows(136, lower).opponents).toBe(lower.opponents)
+    // A head that rounds to the same chrome is the same head.
+    expect(rows(136, { ...lower, head: 132 }).opponents).toBe(lower.opponents)
+  })
+
+  it('counts the frame around a board of a grid in the width of its lanes', () => {
+    const column = (table.regions.main.width - 16 - 2 * 8) / 3
+    expect(boardFrames(table.regions, table.seats).theirs.width).toBe(column - 10 - 8)
+  })
+})
+
+describe('the pod column of a large screen', () => {
+  it.each([
+    [1920, 1080, 168],
+    [2560, 1440, 224],
+  ])('leaves a duel board at %ix%i the main area less a %i px column', (width, height, column) => {
+    const table = planTable({ viewport: { width, height }, seatCount: 2, viewer: 0 })
+    const frames = boardFrames(table.regions, table.seats)
+    expect(frames.own.width).toBe(table.regions.main.width - 16 - column - 8 - 8)
+    expect(frames.theirs.width).toBe(frames.own.width)
+  })
+
+  it('asks the opponents row for the floor of a pod drawn at its scale', () => {
+    const at = (width: number, height: number): number => {
+      const table = planTable({ viewport: { width, height }, seatCount: 2, viewer: 0 })
+      return podColumnFloor(table.regions, table.seats, 0) - boardFrames(table.regions, table.seats).theirs.chrome
+    }
+    expect(at(1920, 1080)).toBe(200)
+    expect(at(2560, 1440)).toBe(Math.ceil((200 * 224) / 168))
+  })
+})
+
 describe('a four-seat table', () => {
   it.each([
     [1920, 1080, 'duel', 120, 90],

@@ -6,10 +6,11 @@ import {
   BOSS_ABILITIES_PX,
   BOSS_SPAN,
   OWN_SHARE,
-  POD_COLUMN_PX,
   ZONE_GAP_PX,
   alliesBandPx,
   bossGapPx,
+  podColumnPx,
+  podScale,
   tileStripPx,
 } from './layout'
 import type { Regions, SeatPlan } from './layout'
@@ -118,7 +119,8 @@ export const BOARD_KEEP_PX = 64
  * The least height of the opponents' row where an opponent's pod stands as a column beside the board (off a phone,
  * not in columns): the column holds the pod's tight blocks and the least picture (`POD_PICTURES_PX`) above a sheet
  * standing `overhang` px over the row, so it neither scrolls nor folds its chips under the corner; with a `column` of
- * `POD_CRAMPED_PX`, the least that holds the tight blocks with the corner's chips. 0 elsewhere.
+ * `POD_CRAMPED_PX`, the least that holds the tight blocks with the corner's chips. The column is in the pod's design
+ * px, drawn `podScale` times as large. 0 elsewhere.
  */
 export function podColumnFloor(
   regions: Regions,
@@ -127,7 +129,8 @@ export function podColumnFloor(
   column = POD_PICTURES_PX,
 ): number {
   if (regions.phone || seats.shape === 'columns') return 0
-  return boardFrames(regions, seats).theirs.chrome + column + Math.ceil(finite(overhang) / 8) * 8
+  const drawn = Math.ceil(column * podScale(regions.main))
+  return boardFrames(regions, seats).theirs.chrome + drawn + Math.ceil(finite(overhang) / 8) * 8
 }
 
 /**
@@ -201,7 +204,10 @@ export function splitRegions(
       own: counts.own,
       theirs: counts.theirs,
     },
-    held,
+    // Rows drawn for other chrome (the pods were not measured yet) are not held: they would keep room no card uses.
+    held !== null && held.head !== undefined && theirChromeOf(frames.theirs.chrome, held.head) !== theirChrome
+      ? null
+      : held,
   )
   return withSplit(regions, split)
 }
@@ -223,6 +229,8 @@ export const GRID_THEIR_SCALE = 0.85
 export const MIN_ROW_SHARE = 0.25
 /** The padding of a battlefield's zone around its lanes (`p-1`). */
 export const ZONE_PAD_PX = 4
+/** The frame around a board of a grid: its border and padding (`p-1`) on each side. */
+const GRID_FRAME_PX = 5
 /** The one-line pod over a board of the columns shape, and the tile strip of focus mode (`h-14`). */
 const LINE_POD_PX = 40
 /** A phone's pod line under your board: the name row and one row of figures (`SeatPanel` `oneRow`), and the gap over it. */
@@ -386,7 +394,7 @@ export interface BoardFrame {
 /** The width of a board's lanes and what its row spends besides them, for each seat shape. */
 export function boardFrames(regions: Regions, seats: SeatPlan): { own: BoardFrame; theirs: BoardFrame } {
   const main = regions.main.width
-  const aside = main - 2 * ZONE_GAP_PX - POD_COLUMN_PX - ZONE_GAP_PX - 2 * ZONE_PAD_PX
+  const aside = main - 2 * ZONE_GAP_PX - podColumnPx(regions.main) - ZONE_GAP_PX - 2 * ZONE_PAD_PX
   const full = main - 2 * ZONE_GAP_PX - 2 * ZONE_PAD_PX
   const pads = 2 * ZONE_GAP_PX + 2 * ZONE_PAD_PX
   const ownPod = regions.phone ? ONE_ROW_POD_PX + ONE_ROW_GAP_PX : 0
@@ -395,7 +403,7 @@ export function boardFrames(regions: Regions, seats: SeatPlan): { own: BoardFram
     const column = (main - 2 * ZONE_GAP_PX - (seats.columns - 1) * ZONE_GAP_PX) / seats.columns
     const rows = Math.max(1, Math.ceil(seats.boards.length / seats.columns))
     const chrome = pads + LINE_POD_PX + ZONE_GAP_PX
-    return { own, theirs: { width: column - 2 * ZONE_PAD_PX, chrome, rows } }
+    return { own, theirs: { width: column - 2 * GRID_FRAME_PX - 2 * ZONE_PAD_PX, chrome, rows } }
   }
   if (seats.shape === 'boss') return bossFrames(regions, seats, own, { aside, full, pads })
   const strip = seats.shape === 'focus' ? TILE_STRIP_PX + ZONE_GAP_PX : 0
@@ -430,7 +438,7 @@ function bossFrames(
   return {
     own: party,
     theirs: {
-      width: column - POD_COLUMN_PX - ZONE_GAP_PX - 2 * ZONE_PAD_PX,
+      width: column - podColumnPx(regions.main) - ZONE_GAP_PX - 2 * ZONE_PAD_PX,
       chrome: widths.pads + BOSS_ABILITIES_PX + ZONE_GAP_PX,
     },
   }
@@ -446,7 +454,10 @@ export const SPLIT_DRIFT_SHARE = 0.08
 
 /** The rows a split drew last, which the next split holds where they still serve (`holdSplit`). */
 export type HeldRows = Pick<BoardSplit, 'opponents' | 'own'> &
-  Partial<Pick<BossSplit, 'band' | 'bossCard' | 'heroCard'>>
+  Partial<Pick<BossSplit, 'band' | 'bossCard' | 'heroCard'>> & {
+    /** The `head` the rows were split for (`splitRegions`). */
+    head?: number
+  }
 
 /**
  * `splitBoards`, holding the rows of `held` while the room is the same and both rows still fit their boards at the

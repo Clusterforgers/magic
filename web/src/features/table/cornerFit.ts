@@ -89,8 +89,9 @@ export const POD_CRAMPED_PX = 160
 
 /**
  * How a pod panel lays its rows out: `roomy` keeps the mana block (sources over pool) above the pictures and the
- * chips under them; `snug` folds the mana block into one row; `tight` folds mana and chips into one row; `cramped`
- * also draws the zones as chips. A row of chips scrolls sideways where it is too short.
+ * chips under them; `snug` keeps the block, so the mana reads without scrolling, and its chips follow the pool on its
+ * line; `tight` folds mana and chips into one row; `cramped` also draws the zones as chips. A row of chips scrolls
+ * sideways where it is too short.
  */
 export type PodTier = 'roomy' | 'snug' | 'tight' | 'cramped'
 
@@ -127,7 +128,7 @@ export function cornerRoom(height: number, tier: Exclude<PodTier, 'cramped'>, co
     tier === 'roomy'
       ? POD_ROW.sources + POD_ROW.pool + POD_GAP_PX + line
       : tier === 'snug'
-        ? line + POD_GAP_PX + line
+        ? POD_ROW.sources + line
         : line
   return Math.max(0, whole(height) - head - rows - POD_GAP_PX)
 }

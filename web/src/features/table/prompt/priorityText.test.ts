@@ -1,4 +1,4 @@
-/** Goal: the Priority prompt tells the player in plain words what they may do (play a land, cast a spell, use an ability, unlock a door, tap for mana, pass), says when they are responding to a spell on the stack, and groups mana abilities by permanent. */
+/** Goal: the Priority prompt tells the player in plain words what they may do (play a land, cast a spell, use an ability, unlock a door, pass), names tapping for mana only where it is all there is to do, says when they are responding to a spell on the stack in a sentence two lines of the narrow dock hold, and groups mana abilities by permanent. */
 import { describe, expect, it } from 'vitest'
 import type { ManaOption, PriorityOptions } from '@/protocol/generated'
 import { byHandText, manaByPermanent, priorityText } from './priorityText'
@@ -29,7 +29,7 @@ describe('priorityText', () => {
       'an ability and mana',
       options({ abilities: [{ object: 7, ability: 0 }], mana_abilities: [mana] }),
       null,
-      'Use an ability or tap for mana, or pass.',
+      'Use an ability, or pass.',
     ],
     [
       'a door to unlock',
@@ -41,7 +41,7 @@ describe('priorityText', () => {
       'an ability over a stack',
       options({ abilities: [{ object: 7, ability: 0 }] }),
       growth,
-      "Responding to Bo's Giant Growth: use an ability, or pass to let it resolve.",
+      "Responding to Bo's Giant Growth: use an ability, or let it resolve.",
     ],
     [
       'a land and a spell',
@@ -53,7 +53,7 @@ describe('priorityText', () => {
       'everything',
       options({ playable_lands: [1], castable: [2], mana_abilities: [mana] }),
       null,
-      'Play a land, cast a spell or tap for mana, or pass.',
+      'Play a land or cast a spell, or pass.',
     ],
     ['a land but no pass', options({ playable_lands: [1], can_pass: false }), null, 'Play a land.'],
     ['no move at all', options({ can_pass: false }), null, 'No legal move.'],
@@ -61,19 +61,19 @@ describe('priorityText', () => {
       'your own spell on the stack',
       options({ castable: [2] }),
       bolt,
-      'Responding to your Lightning Bolt: cast a spell, or pass to let it resolve.',
+      'Responding to your Lightning Bolt: cast a spell, or let it resolve.',
     ],
     [
       'an opponent spell on the stack',
       options({ castable: [2], mana_abilities: [mana] }),
       growth,
-      "Responding to Bo's Giant Growth: cast a spell or tap for mana, or pass to let it resolve.",
+      "Responding to Bo's Giant Growth: cast a spell, or let it resolve.",
     ],
     [
       'a stack and nothing to cast',
       options(),
       growth,
-      "Responding to Bo's Giant Growth: nothing to play; pass to let it resolve.",
+      "Responding to Bo's Giant Growth: nothing to play; let it resolve.",
     ],
     [
       'a stack and no pass',

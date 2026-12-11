@@ -26,12 +26,14 @@ import {
   alliesBandPx,
   handGrowMost,
   planTable,
-  POD_COLUMN_PX,
+  podColumnPx,
+  podScale,
   shortPhone,
   sidePanelRows,
   ZONE_GAP_PX,
 } from './layout'
 import type { TableMode } from './layout'
+import { PodScaleContext } from './podRoom'
 import { ChoiceOverlayContext, useChoiceOverlayHost } from './prompt/choiceOverlay'
 import { createMarksStore, MarksContext } from './prompt/marks'
 import { promptInStrip } from './prompt/ownDecision'
@@ -158,143 +160,147 @@ const Table = memo(function Table() {
   )
 
   return (
-    <AttackLinesContext value={party}>
-      <FxContext value={fx}>
-        <MomentsContext value={moments}>
-          <PreviewContext value={previews}>
-            <MarksContext value={marks}>
-              <ManualMenuProvider>
-                <StopControlsProvider inBar={table.ladderInBar}>
-                  <ControlsSlotProvider form={table.dock}>
-                    <section
-                      ref={section}
-                      aria-label="Game table"
-                      data-mode={plan.mode}
-                      className="relative h-dvh w-full overflow-hidden bg-table"
-                      style={fx.slow === 1 ? undefined : ({ '--fx-slow': fx.slow } as CSSProperties)}
-                    >
-                      <h1 className="sr-only">Game table</h1>
-                      {!ready || seat === null ? (
-                        <p className="p-6 text-sm text-muted-foreground">Waiting for the table…</p>
-                      ) : (
-                        <SideProvider kind={regions.side} foldable={regions.foldable}>
-                          <HomeSlotsProvider phone={regions.phone}>
-                            <BoardContexts phone={regions.phone}>
-                              <ChoiceOverlayContext value={choice.value}>
-                                <TableGrid
-                                  regions={regions}
-                                  bar={
-                                    <TopBar
-                                      mode={plan.mode}
-                                      onMode={setMode}
-                                      bossFight={sides !== null}
-                                      pinnedFocus={chosen !== null}
-                                      onFollow={() => setChosen(null)}
-                                      stopsInMenu={false}
-                                      compact={regions.landscape}
-                                    />
-                                  }
-                                  opponents={
-                                    plan.shape === 'boss' ? (
-                                      <BossSide
-                                        plan={plan}
-                                        size={size}
-                                        pod={table.opponentPod}
-                                        card={regions.party?.minionCard ?? regions.party?.bossCard}
-                                        lead={regions.party?.leadCard}
-                                        columns={regions.party?.columns}
-                                        onFocusSeat={setChosen}
-                                        oneRow={regions.phone}
-                                        fold={short}
+    <PodScaleContext value={podScale(regions.main)}>
+      <AttackLinesContext value={party}>
+        <FxContext value={fx}>
+          <MomentsContext value={moments}>
+            <PreviewContext value={previews}>
+              <MarksContext value={marks}>
+                <ManualMenuProvider>
+                  <StopControlsProvider inBar={table.ladderInBar}>
+                    <ControlsSlotProvider form={table.dock}>
+                      <section
+                        ref={section}
+                        aria-label="Game table"
+                        data-mode={plan.mode}
+                        className="relative h-dvh w-full overflow-hidden bg-table"
+                        style={fx.slow === 1 ? undefined : ({ '--fx-slow': fx.slow } as CSSProperties)}
+                      >
+                        <h1 className="sr-only">Game table</h1>
+                        {!ready || seat === null ? (
+                          <p className="p-6 text-sm text-muted-foreground">Waiting for the table…</p>
+                        ) : (
+                          <SideProvider kind={regions.side} foldable={regions.foldable}>
+                            <HomeSlotsProvider phone={regions.phone}>
+                              <BoardContexts phone={regions.phone}>
+                                <ChoiceOverlayContext value={choice.value}>
+                                  <TableGrid
+                                    regions={regions}
+                                    bar={
+                                      <TopBar
+                                        mode={plan.mode}
+                                        onMode={setMode}
+                                        bossFight={sides !== null}
+                                        pinnedFocus={chosen !== null}
+                                        onFollow={() => setChosen(null)}
+                                        stopsInMenu={false}
+                                        compact={regions.landscape}
                                       />
-                                    ) : (
-                                      <Opponents
-                                        plan={plan}
-                                        size={size}
-                                        pod={table.opponentPod}
-                                        onFocusSeat={setChosen}
-                                        foldLands={regions.phone && foldsLands(plan, folding, true)}
-                                      />
-                                    )
-                                  }
-                                  shared={
-                                    <SharedStrip
-                                      inset={table.pod === 'aside' ? POD_COLUMN_PX + ZONE_GAP_PX : 0}
-                                    />
-                                  }
-                                  own={
-                                    plan.shape === 'boss' ? (
-                                      <PartySide
-                                        plan={plan}
-                                        size={size}
-                                        pod={table.pod}
-                                        band={
-                                          regions.party?.band ?? alliesBandPx(regions, plan.allies.length)
+                                    }
+                                    opponents={
+                                      plan.shape === 'boss' ? (
+                                        <BossSide
+                                          plan={plan}
+                                          size={size}
+                                          pod={table.opponentPod}
+                                          card={regions.party?.minionCard ?? regions.party?.bossCard}
+                                          lead={regions.party?.leadCard}
+                                          columns={regions.party?.columns}
+                                          onFocusSeat={setChosen}
+                                          oneRow={regions.phone}
+                                          fold={short}
+                                        />
+                                      ) : (
+                                        <Opponents
+                                          plan={plan}
+                                          size={size}
+                                          pod={table.opponentPod}
+                                          onFocusSeat={setChosen}
+                                          foldLands={regions.phone && foldsLands(plan, folding, true)}
+                                        />
+                                      )
+                                    }
+                                    shared={
+                                      <SharedStrip
+                                        inset={
+                                          table.pod === 'aside' ? podColumnPx(regions.main) + ZONE_GAP_PX : 0
                                         }
-                                        shares={regions.party?.shares}
-                                        phone={regions.phone}
-                                        short={short}
                                       />
-                                    ) : (
-                                      <SeatArea
-                                        seat={plan.viewer}
-                                        size={size}
-                                        facing="near"
-                                        pod={table.pod}
-                                        foldLands={foldsLands(plan, folding, regions.phone)}
-                                        oneRow={regions.phone}
+                                    }
+                                    own={
+                                      plan.shape === 'boss' ? (
+                                        <PartySide
+                                          plan={plan}
+                                          size={size}
+                                          pod={table.pod}
+                                          band={
+                                            regions.party?.band ?? alliesBandPx(regions, plan.allies.length)
+                                          }
+                                          shares={regions.party?.shares}
+                                          phone={regions.phone}
+                                          short={short}
+                                        />
+                                      ) : (
+                                        <SeatArea
+                                          seat={plan.viewer}
+                                          size={size}
+                                          facing="near"
+                                          pod={table.pod}
+                                          foldLands={foldsLands(plan, folding, regions.phone)}
+                                          oneRow={regions.phone}
+                                        />
+                                      )
+                                    }
+                                    hand={
+                                      <HandDock
+                                        seat={handFrom}
+                                        growMost={handGrowMost(regions)}
+                                        peek={regions.phone}
                                       />
-                                    )
-                                  }
-                                  hand={
-                                    <HandDock
-                                      seat={handFrom}
-                                      growMost={handGrowMost(regions)}
-                                      peek={regions.phone}
-                                    />
-                                  }
-                                  controls={spectator ? <Watching /> : <ControlsDock />}
-                                  side={<SideTabs />}
-                                  sidePanel={
-                                    <SidePanelMount
-                                      rows={sidePanelRows(regions, lowered)}
-                                      lowered={lowered}
-                                    />
-                                  }
-                                  // Inside the grid's own stacking context, so the lines run under the shared strip and above the boards.
-                                  overlay={
-                                    <>
-                                      <CombatOverlay />
-                                      <AskMarks />
-                                    </>
-                                  }
-                                  sheet={spectator ? null : <DecisionSheet phone={regions.phone} />}
-                                  choice={choice}
-                                />
-                                {/* Once at the table: the prompt draws into the decision's home (`useDecisionHome`). */}
-                                {spectator ? null : <PromptHost />}
-                              </ChoiceOverlayContext>
-                            </BoardContexts>
-                            <SideSheet />
-                          </HomeSlotsProvider>
-                          <TableTour />
-                        </SideProvider>
-                      )}
-                      <FxTravel />
-                      <FxStrikes />
-                    </section>
-                  </ControlsSlotProvider>
-                </StopControlsProvider>
-                <CardPreview />
-                <BlockedTell />
-                <TableMoments />
-                <LexiconDialog />
-              </ManualMenuProvider>
-            </MarksContext>
-          </PreviewContext>
-        </MomentsContext>
-      </FxContext>
-    </AttackLinesContext>
+                                    }
+                                    controls={spectator ? <Watching /> : <ControlsDock />}
+                                    side={<SideTabs />}
+                                    sidePanel={
+                                      <SidePanelMount
+                                        rows={sidePanelRows(regions, lowered)}
+                                        lowered={lowered}
+                                      />
+                                    }
+                                    // Inside the grid's own stacking context, so the lines run under the shared strip and above the boards.
+                                    overlay={
+                                      <>
+                                        <CombatOverlay />
+                                        <AskMarks />
+                                      </>
+                                    }
+                                    sheet={spectator ? null : <DecisionSheet phone={regions.phone} />}
+                                    choice={choice}
+                                  />
+                                  {/* Once at the table: the prompt draws into the decision's home (`useDecisionHome`). */}
+                                  {spectator ? null : <PromptHost />}
+                                </ChoiceOverlayContext>
+                              </BoardContexts>
+                              <SideSheet />
+                            </HomeSlotsProvider>
+                            <TableTour />
+                          </SideProvider>
+                        )}
+                        <FxTravel />
+                        <FxStrikes />
+                      </section>
+                    </ControlsSlotProvider>
+                  </StopControlsProvider>
+                  <CardPreview />
+                  <BlockedTell />
+                  <TableMoments />
+                  <LexiconDialog />
+                </ManualMenuProvider>
+              </MarksContext>
+            </PreviewContext>
+          </MomentsContext>
+        </FxContext>
+      </AttackLinesContext>
+    </PodScaleContext>
   )
 })
 

@@ -45,6 +45,8 @@ const SCENES = [
 const SIZES = [
   [1280, 720],
   [1920, 1080],
+  // A large screen draws its pod columns wider and their pods larger (`podScale`).
+  [2560, 1440],
 ] as const
 
 /**
@@ -161,7 +163,7 @@ for (const [name, query, scaled] of SCENES) {
   test(`${name} holds its pods still at ${SIZES.map((size) => size.join('x')).join(', ')}`, async ({
     page,
   }) => {
-    test.setTimeout(150_000)
+    test.setTimeout(210_000)
     await page.goto(`${DEV_WEB_URL}/dev/table?${query}`)
     await page.locator('[data-seat], [data-seat-tile]').first().waitFor({ state: 'attached' })
     await record(page)

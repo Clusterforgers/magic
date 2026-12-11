@@ -116,9 +116,10 @@ describe('the rows of a pod', () => {
     ['the least column with pictures', 196, 3, false, 'tight', 44],
     ['a px under it: chips', 195, 3, false, 'cramped', null],
     ['a column of no height', 0, 3, false, 'cramped', null],
-    ['a tight column whose three pictures are as wide as the pod allows', 220, 3, false, 'tight', 48],
-    ['the last tight column', 231, 2, false, 'tight', 48],
-    ['a row for the mana and one for the chips from 232 px', 232, 3, false, 'snug', 44],
+    ['a tight column whose three pictures are as wide as the pod allows', 212, 3, false, 'tight', 48],
+    ['the last tight column', 215, 2, false, 'tight', 48],
+    ['the mana on two lines, the chips after the pool, from 216 px', 216, 3, false, 'snug', 44],
+    ['the 240 px pod of a boss fight: the mana on two lines', 240, 2, false, 'snug', 48],
     ['the last snug column: two pictures no wider than three would be', 247, 2, false, 'snug', 48],
     ['the mana block from 248 px', 248, 3, false, 'roomy', 44],
     ['three slots as wide as the pod allows', 254, 3, false, 'roomy', 48],
@@ -126,7 +127,8 @@ describe('the rows of a pod', () => {
     ['a tall column', 600, 2, false, 'roomy', 74],
     ['under a finger a row of chips is 8 px higher: pictures from 204 px', 204, 3, true, 'tight', 44],
     ['a px under it under a finger', 203, 3, true, 'cramped', null],
-    ['snug under a finger', 248, 3, true, 'snug', 44],
+    ['the last tight column under a finger', 223, 3, true, 'tight', 48],
+    ['snug under a finger', 224, 3, true, 'snug', 44],
     ['roomy under a finger', 256, 3, true, 'roomy', 44],
   ])('are %s (%s px, %s slots)', (_name, height, slots, coarse, tier, picture) => {
     const plan = planPod({ height, slots, coarse })
@@ -137,7 +139,7 @@ describe('the rows of a pod', () => {
   it('leave the corner the column less the fixed rows, gaps, edge and padding', () => {
     // Edge 2, padding 16, name 24, life 40, two gaps: 98; then the rows of chips and the gap over the corner.
     expect(cornerRoom(300, 'tight')).toBe(300 - 98 - POD_ROW.line - 8)
-    expect(cornerRoom(300, 'snug')).toBe(300 - 98 - POD_ROW.line - 8 - POD_ROW.line - 8)
+    expect(cornerRoom(300, 'snug')).toBe(300 - 98 - POD_ROW.sources - POD_ROW.line - 8)
     expect(cornerRoom(300, 'roomy')).toBe(300 - 98 - POD_ROW.sources - POD_ROW.pool - 8 - POD_ROW.line - 8)
     expect(cornerRoom(300, 'tight', true)).toBe(cornerRoom(300, 'tight') - 8)
     expect(cornerRoom(40, 'roomy')).toBe(0)

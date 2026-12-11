@@ -597,23 +597,25 @@ export const SeatPanel = memo(function SeatPanel({
       <div data-slot="pod-status" className="grid shrink-0 content-start gap-1 empty:hidden">
         {notes}
       </div>
-      {roomy ? (
+      {roomy || tier === 'snug' ? (
         // The mana block: what the seat could still make over what floats, each on a line of its own that is always
-        // there, so tapping a land moves nothing.
+        // there, so tapping a land moves nothing and neither figure scrolls out of view. A snug pod's chips follow
+        // what floats on its line.
         <div {...manaCoach} data-slot="pod-mana" className="grid shrink-0 grid-cols-[minmax(0,1fr)]">
           <div data-slot="mana-sources-row" className={cn(POD_LINE, 'h-5')}>
             {sources}
           </div>
-          <div data-slot="mana-slot" className={cn(POD_LINE, 'h-6')}>
+          <div data-slot="mana-slot" className={cn(POD_LINE, roomy ? 'h-6' : POD_LINE_H)}>
             {mana}
+            {roomy ? null : extraChips}
           </div>
         </div>
       ) : (
-        // One row for the mana, what floats first; a tight pod's chips follow in it.
+        // One row for the mana, what floats first; the pod's chips follow in it.
         <div {...manaCoach} data-slot="pod-more" className={cn(POD_LINE, POD_LINE_H)}>
           {mana}
           {sources}
-          {tier === 'snug' ? null : extraChips}
+          {extraChips}
         </div>
       )}
       <SeatCorner
@@ -628,7 +630,7 @@ export const SeatPanel = memo(function SeatPanel({
         plan={corner}
       />
       {/* The chips under the pictures: the first of them lengthens the pod at its foot and moves nothing above it. */}
-      {roomy || tier === 'snug' ? (
+      {roomy ? (
         <div data-slot="pod-counts" className={cn(POD_LINE, POD_LINE_H, 'empty:hidden')}>
           {extraChips}
         </div>
