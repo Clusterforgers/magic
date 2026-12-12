@@ -73,7 +73,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ts1n) `scripts/check.sh` puts `scripts/warm-bin` first in `PATH` and runs `scripts/tests/warm_target.sh`, so a warm worktree needs no prefix
 - [ ] (ts1m) A workspace-hack crate (cargo-hakari) fixes dependency features, so `cargo test -p mtg-engine` in a warm worktree compiles nothing
 - [ ] (dep) Cargo and web dependencies are current; runs alone between rounds (`docs/agents.md`)
-- [ ] (t5c) Bot games need fewer CPU seconds still: `ways::of` per card per priority round (alternative casts, way labels), `Spend::for_spell` traits per card, mana options per activated ability, and the `cast_way` fuzz family's 30 s
+- [ ] (t5d) Bot games need fewer CPU seconds still: the layers pass of each face view of a card outside the battlefield, and trigger detection reading every card outside the battlefield on each event
 - [ ] (ts1p) `Library::with_drafts` loads drafts on every core, so the `mtg-cli` drafts test ends within 90 s (now 170 s, half of it loading one draft at a time)
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load
@@ -82,8 +82,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Product
 
-- [ ] (tm1f) In Two-Headed Giant the starting team declares keep or mulligan first, then the other team (CR 805.3a)
-- [ ] (tm1g) An effect that would exchange life totals between teammates in Two-Headed Giant does nothing (CR 810.9e)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more; Normal stops aiming Pacifism at a teammate in Two-Headed Giant

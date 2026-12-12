@@ -1,4 +1,4 @@
-//! Goal: teams decide who is an opponent at four and six seats, a team wins once all its opponents have lost (CR 808), and Two-Headed Giant shares the turn, the life total (an effect that sets each player's life sets it once, through the player the team chooses), the poison counters and the loss of a team (CR 810), each with the turn order, the draws, the sorcery timing, the land plays and the combat of a shared turn; bot games of every mode finish under every invariant.
+//! Goal: teams decide who is an opponent at four and six seats, a team wins once all its opponents have lost (CR 808), and Two-Headed Giant shares the turn, the life total (an effect that sets each player's life sets it once, through the player the team chooses; teammates exchange no life totals), the poison counters and the loss of a team (CR 810), each with the turn order, the draws, the sorcery timing, the land plays and the combat of a shared turn; bot games of every mode finish under every invariant.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common::seeds::{for_each_seed, fuzz_games};
@@ -328,4 +328,40 @@ fn seeded_team_games_finish_with_a_team_or_a_draw(
             outcome.result
         );
     });
+}
+
+/// A player can't exchange life totals with their teammate in Two-Headed Giant: nothing changes (CR 810.9e); where
+/// teams keep their own totals, teammates exchange them as any two players do.
+#[rstest]
+#[case::giant(TeamMode::TwoHeadedGiant, [30, 30], false)]
+#[case::teams(TeamMode::Teams, [25, 10], true)]
+fn teammates_exchange_life_only_where_teams_keep_their_own(
+    #[case] mode: TeamMode,
+    #[case] after: [i32; 2],
+    #[case] changes: bool,
+) -> Result<(), ScriptError> {
+    let swap = spell(
+        "Swap",
+        CardType::Instant,
+        "[]",
+        r#"[{"ExchangeLife":{"with":"Teammates"}}]"#,
+    );
+    let mut scenario = Scenario::new(4).hand(0, [swap]).house_rules(rules(mode, 4));
+    if mode == TeamMode::Teams {
+        scenario = scenario.life(0, 10).life(1, 25).life(2, 25).life(3, 25);
+    }
+    let mut driver = Driver::from_scenario(scenario)?;
+    driver.cast("Swap")?;
+    while !driver.state().stack().is_empty() {
+        driver.pass()?;
+    }
+    let mate = driver.state().r4710_teammates_of(pid(0))[0].index();
+    assert_eq!([life(driver.state(), 0), life(driver.state(), mate)], after);
+    let changed = driver
+        .engine()
+        .events()
+        .iter()
+        .any(|event| matches!(event, Event::LifeGained { .. } | Event::LifeLost { .. }));
+    assert_eq!(changed, changes);
+    Ok(())
 }

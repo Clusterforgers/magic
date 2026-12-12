@@ -106,6 +106,16 @@ impl Spend {
 
     /// `caster` casting `spell`; `has_x` when its cost has {X}.
     pub fn for_spell(state: &GameState, spell: ObjectId, caster: PlayerId, has_x: bool) -> Self {
+        crate::faces::remembered(
+            state,
+            crate::faces::spend_table,
+            (spell, caster, has_x),
+            || Spend::for_spell_now(state, spell, caster, has_x),
+        )
+    }
+
+    /// [`Spend::for_spell`], worked out afresh.
+    fn for_spell_now(state: &GameState, spell: ObjectId, caster: PlayerId, has_x: bool) -> Self {
         let mut traits = traits_of(state, spell);
         if let Some(object) = state.object(spell) {
             traits.not_owned = object.owner() != caster;
@@ -286,6 +296,13 @@ pub(crate) fn source_kind(state: &GameState, id: ObjectId) -> SpendTraits {
 
 /// What a restriction reads of the object: its types, supertypes, subtypes and number of colors as the game sees it now.
 pub(crate) fn traits_of(state: &GameState, id: ObjectId) -> SpendTraits {
+    crate::faces::remembered(state, crate::faces::traits_table, id, || {
+        traits_now(state, id)
+    })
+}
+
+/// [`traits_of`], worked out afresh.
+fn traits_now(state: &GameState, id: ObjectId) -> SpendTraits {
     let (Some(object), Some(chars)) = (state.object(id), characteristics(state, id)) else {
         return SpendTraits::default();
     };

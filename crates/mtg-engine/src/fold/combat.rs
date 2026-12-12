@@ -197,11 +197,12 @@ fn record_hit(state: &mut GameState, source: mtg_core::ids::ObjectId) {
         return;
     };
     let (types, every_type) = crate::characteristics::creature_types(state, source);
+    let commander = state.is_commander(source);
     state.tallies.hits.push(CombatHit {
         controller,
         types,
         every_type,
-        commander: state.is_commander(source),
+        commander,
     });
 }
 

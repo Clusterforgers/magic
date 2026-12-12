@@ -583,6 +583,13 @@ fn mana_forbidden(state: &GameState, player: PlayerId, id: ObjectId, taps: bool)
 /// The mana abilities `player` can activate now: the printed ones of an untapped permanent they control and the
 /// ones in its rules whose cost can be paid. A creature that came under their control this turn cannot tap (CR 302.6).
 pub(crate) fn options(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
+    crate::faces::remembered(state, crate::faces::mana_table, player, || {
+        options_now(state, player)
+    })
+}
+
+/// [`options`], worked out afresh.
+fn options_now(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
     let mut found = Vec::new();
     for &id in state.zone(Zone::Battlefield) {
         let Some(object) = state.object(id) else {

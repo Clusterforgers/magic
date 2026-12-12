@@ -87,7 +87,7 @@ fn set_each(cx: &Cx<'_>, named: &[PlayerId], target: i64) -> Result<Run, Stop> {
 }
 
 /// The first player each reference names who is in the game swap totals; if either swap is barred nothing is exchanged
-/// (CR 119.7). The same player on both sides exchanges nothing.
+/// (CR 119.7). The same player on both sides exchanges nothing, nor do Two-Headed Giant teammates (CR 810.9e).
 pub(super) fn exchange(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::ExchangeLife { who, with } = effect else {
         return Err(wrong_effect("ExchangeLife"));
@@ -102,7 +102,11 @@ pub(super) fn exchange(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError
     let (Some((a, life_a)), Some((b, life_b))) = (pick(who)?, pick(with)?) else {
         return Ok(Run::events(Vec::new()));
     };
-    if a == b || blocked(cx, a, life_a, life_b) || blocked(cx, b, life_b, life_a) {
+    if a == b
+        || cx.state().life_sharers(a).contains(&b)
+        || blocked(cx, a, life_a, life_b)
+        || blocked(cx, b, life_b, life_a)
+    {
         return Ok(Run::events(Vec::new()));
     }
     let events = [

@@ -99,21 +99,38 @@ async fn consult(handle: &GameHandle, client: &Client, to: usize, advice: Openin
 async fn advice_reaches_the_team_only(#[case] mode: TeamMode) {
     let (_registry, handle, mut clients) = table(mode).await;
     heard(&mut clients);
-    let before = handle.status().await.unwrap().events;
-    consult(&handle, &clients[0], 1, OpeningAdvice::Mulligan).await;
+    let status = handle.status().await.unwrap();
+    let before = status.events;
+    // The starting team declares first (CR 805.3a): its seats consult now, the other team's later.
+    let lead = status.waiting_on.unwrap().index();
+    let ([a, b], [c, d]) = if lead < 2 {
+        ([0, 1], [2, 3])
+    } else {
+        ([2, 3], [0, 1])
+    };
+    consult(&handle, &clients[a], b, OpeningAdvice::Mulligan).await;
     let told = heard(&mut clients);
-    let note = vec![(0, 1, OpeningAdvice::Mulligan)];
-    assert_eq!(told[0], (note.clone(), false));
-    assert_eq!(told[1], (note, false));
-    assert_eq!(told[2], (vec![], false));
-    assert_eq!(told[3], (vec![], false));
+    let note = vec![(a, b, OpeningAdvice::Mulligan)];
+    assert_eq!(told[a], (note.clone(), false));
+    assert_eq!(told[b], (note, false));
+    assert_eq!(told[c], (vec![], false));
+    assert_eq!(told[d], (vec![], false));
     // Advice answers nothing: the game has not moved.
     assert_eq!(handle.status().await.unwrap().events, before);
 
-    consult(&handle, &clients[0], 2, OpeningAdvice::Keep).await;
+    consult(&handle, &clients[a], c, OpeningAdvice::Keep).await;
     let told = heard(&mut clients);
-    assert_eq!(told[0], (vec![], true));
-    assert!(told[1..].iter().all(|seat| *seat == (vec![], false)));
+    assert_eq!(told[a], (vec![], true));
+    assert!(
+        (0..4)
+            .filter(|seat| *seat != a)
+            .all(|seat| told[seat] == (vec![], false))
+    );
+
+    // The waiting team may not consult before its turn to declare.
+    consult(&handle, &clients[c], d, OpeningAdvice::Keep).await;
+    let told = heard(&mut clients);
+    assert_eq!(told[c], (vec![], true));
 }
 
 #[tokio::test(start_paused = true)]
