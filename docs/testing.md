@@ -56,7 +56,7 @@ A test that waits for another piece of work is `#[ignore = "<piece>"]` and runs 
 - Each test process loads the built-in library once (`OnceLock`, `builtin::library()`, read-only and shared), so one process per test (nextest) pays the load per test; libtest in one process pays it once.
 - Server tests look a card id up by name through `common::oracle_id_of`, which parses the corpus once per process.
 - The `mtg-cards` integration tests read the repository's fixture (about 11 000 Scryfall files) and load its card directory once per process (`Corpus::records_with_files`, `printed`, `library` in `tests/it/common/checks.rs`) and hand each test a copy; a corpus a test copies and changes is read from its own files. `common::compiled` compiles that corpus once per process on every core and hands each test the compiled card; a card a test changes is compiled anew. Corpus walks that check every card (`proposal_merge`, the drafts of `mtg-cli`) spread their cards over the cores.
-- A test over 5 s belongs on `scripts/slow-tests.txt`; the long tail of slow and fuzz tests decides the wall clock of `affected`.
+- A test over 5 s belongs on `scripts/slow-tests.txt`. With the binaries in shards `affected` keeps every core busy, so its wall clock is its CPU seconds over the cores: about 40 minutes of tests for the whole workspace on 24 cores (no process over 10 minutes), two thirds of it bot games (`Engine::apply`, mostly `priority_options`).
 
 ## Warm worktrees
 
