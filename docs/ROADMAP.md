@@ -82,8 +82,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Product
 
-- [ ] (tm1f) In Two-Headed Giant the starting team declares keep or mulligan first, then the other team (CR 805.3a)
-- [ ] (tm1g) An effect that would exchange life totals between teammates in Two-Headed Giant does nothing (CR 810.9e)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more; Normal stops aiming Pacifism at a teammate in Two-Headed Giant

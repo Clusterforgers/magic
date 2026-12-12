@@ -1,4 +1,4 @@
-//! Goal: under shared team turns a player may consult on a living teammate's opening decision only (CR 805.3a): keep or mulligan while the teammate decides, exactly the owed cards of their hand while they bottom, never an opponent, oneself, a teammate who is done, a table whose teams take their own turns or a game past the opening; advice never answers the teammate's decision, who may still take a mulligan.
+//! Goal: under shared team turns a player may consult on a living teammate's opening decision only (CR 805.3a): keep or mulligan while the teammate declares (the starting team first), exactly the owed cards of their hand while they bottom, never an opponent, oneself, a teammate who is done, a table whose teams take their own turns or a game past the opening; advice never answers the teammate's decision, who may still take a mulligan.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common::pid;
@@ -52,6 +52,15 @@ fn allowed(engine: &Engine, from: usize, to: usize, advice: &OpeningAdvice) -> b
         .is_ok()
 }
 
+/// The seats of the starting team and of the other team, at a table with the teams 0+1 and 2+3.
+fn starting(engine: &Engine) -> ([usize; 2], [usize; 2]) {
+    if engine.state().first_player().index() < 2 {
+        ([0, 1], [2, 3])
+    } else {
+        ([2, 3], [0, 1])
+    }
+}
+
 fn hand(engine: &Engine, seat: usize) -> Vec<mtg_core::ids::ObjectId> {
     engine.state().zone(Zone::Hand(pid(seat))).to_vec()
 }
@@ -64,7 +73,13 @@ fn a_giant_teammate_consults_on_the_keep_and_the_bottom(
     #[case] mate: usize,
 ) {
     let mut engine = opening(TeamMode::TwoHeadedGiant, layout);
-    // Every seat decides at once; each may consult on its teammate only.
+    // The starting team declares first (CR 805.3a): while seat 0's team waits, the other team keeps.
+    while consulted(&engine, 0).is_empty() {
+        let foe = engine.decisions()[0].player;
+        assert!(!engine.state().are_teammates(foe, pid(0)));
+        engine.apply_for(foe, KEEP).unwrap();
+    }
+    // Each may consult on its teammate only.
     assert_eq!(consulted(&engine, 0), [mate]);
     assert!(allowed(&engine, 0, mate, &OpeningAdvice::Keep));
     assert!(allowed(&engine, 0, mate, &OpeningAdvice::Mulligan));
@@ -80,17 +95,16 @@ fn a_giant_teammate_consults_on_the_keep_and_the_bottom(
     ));
 
     // Advice to keep answers nothing: the teammate takes mulligans until keeping puts a card on the bottom.
-    for seat in (0..4).filter(|seat| *seat != mate) {
-        engine.apply_for(pid(seat), KEEP).unwrap();
-    }
-    assert!(consulted(&engine, 0).contains(&mate));
+    // Every other seat keeps.
+    engine.apply_for(pid(0), KEEP).unwrap();
     while !matches!(status(&engine, mate), MulliganStatus::Bottoming(_)) {
-        assert_eq!(status(&engine, mate), MulliganStatus::Deciding);
-        let decision = engine
-            .decisions()
-            .into_iter()
-            .find(|d| d.player == pid(mate))
-            .unwrap();
+        let decisions = engine.decisions();
+        let Some(decision) = decisions.iter().find(|d| d.player == pid(mate)) else {
+            let other = decisions.iter().find(|d| d.player != pid(0)).unwrap();
+            engine.apply_for(other.player, KEEP).unwrap();
+            continue;
+        };
+        assert!(consulted(&engine, 0).contains(&mate));
         let DecisionKind::Mulligan(options) = &decision.kind else {
             panic!("{decision:?}");
         };
@@ -143,16 +157,21 @@ fn a_giant_teammate_consults_on_the_keep_and_the_bottom(
 #[case::giant(TeamMode::TwoHeadedGiant)]
 fn only_teams_that_share_their_turns_consult(#[case] mode: TeamMode) {
     let engine = opening(mode, &[0, 0, 1, 1]);
+    let ([a, b], [c, d]) = starting(&engine);
     let shares = mode != TeamMode::Teams;
-    assert_eq!(consulted(&engine, 0), if shares { vec![1] } else { vec![] });
-    assert_eq!(allowed(&engine, 0, 1, &OpeningAdvice::Keep), shares);
+    assert_eq!(consulted(&engine, a), if shares { vec![b] } else { vec![] });
+    assert_eq!(allowed(&engine, a, b, &OpeningAdvice::Keep), shares);
+    // A team that declares after the starting team is not consulted on yet (CR 805.3a).
+    assert_eq!(consulted(&engine, c), Vec::<usize>::new());
+    assert!(!allowed(&engine, c, d, &OpeningAdvice::Keep));
 }
 
 #[test]
 fn a_teammate_who_kept_is_no_longer_consulted() {
     let mut engine = opening(TeamMode::TwoHeadedGiant, &[0, 0, 1, 1]);
-    engine.apply_for(pid(1), KEEP).unwrap();
-    assert_eq!(consulted(&engine, 0), Vec::<usize>::new());
-    assert_eq!(consulted(&engine, 1), [0]);
-    assert!(!allowed(&engine, 0, 1, &OpeningAdvice::Mulligan));
+    let ([a, b], _) = starting(&engine);
+    engine.apply_for(pid(b), KEEP).unwrap();
+    assert_eq!(consulted(&engine, a), Vec::<usize>::new());
+    assert_eq!(consulted(&engine, b), [a]);
+    assert!(!allowed(&engine, a, b, &OpeningAdvice::Mulligan));
 }

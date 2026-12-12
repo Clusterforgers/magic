@@ -14,7 +14,7 @@ import type {
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
-import { adviceText, consultable, currentAdvice } from './consult'
+import { adviceText, consultable, currentAdvice, declaresAfter } from './consult'
 
 const hand = must(buildFixture({ seats: 4 }).view.players[0]?.hand.cards)
 
@@ -24,15 +24,18 @@ interface Opening {
   status?: MulliganStatus[]
   stage?: StateView['stage']
   advice?: Record<PlayerId, ConsultNote>
+  /** The starting player. */
+  first?: PlayerId
 }
 
 /** Seat 0's state at a four-seat table, teams 0+2 and 1+3, in the opening hands; seat 2 sees its teammate's hand. */
 function openingState(
   state: PlayState,
-  { mode = 'two_headed_giant', status = [], stage = 'Mulligan', advice = {} }: Opening,
+  { mode = 'two_headed_giant', status = [], stage = 'Mulligan', advice = {}, first = 0 }: Opening,
 ) {
   const view = clone(must(state.view))
   view.stage = stage
+  view.first_player = first
   view.house_rules = { ...view.house_rules, teams: { mode, seats: [0, 1, 0, 1] } }
   for (const player of view.players) {
     player.mulligan = status[player.seat] ?? 'Kept'
@@ -50,6 +53,16 @@ describe('consultable', () => {
     ['a bottoming teammate', { status: ['Kept', 'Kept', { Bottoming: 2 }, 'Kept'] }, [2]],
     ['a teammate who kept', { status: ['Deciding', 'Deciding', 'Kept', 'Deciding'] }, []],
     ['shared team turns', { mode: 'shared_turns', status: ['Kept', 'Kept', 'Deciding', 'Kept'] }, [2]],
+    [
+      'a teammate whose team declares after the starting team',
+      { first: 1, status: ['Kept', 'Deciding', 'Deciding', 'Kept'] },
+      [],
+    ],
+    [
+      'a teammate once the starting team kept',
+      { first: 1, status: ['Kept', 'Kept', 'Deciding', 'Kept'] },
+      [2],
+    ],
     ['a Teams table', { mode: 'teams', status: ['Kept', 'Deciding', 'Deciding', 'Deciding'] }, []],
     ['after the opening', { stage: 'Turns', status: ['Kept', 'Kept', 'Deciding', 'Kept'] }, []],
   ])('of %s', (_, opening, want) => {
@@ -173,5 +186,35 @@ describe.each([
     expect(screen.getByText(/suggests bottoming/)).toBeInTheDocument()
     await harness.user.click(screen.getByRole('button', { name: 'Use suggestion' }))
     expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled()
+  })
+})
+
+describe('declaresAfter', () => {
+  const base = (): PlayState =>
+    ({ ...initialPlayState(), ...buildFixture({ seats: 4 }), seat: 0 }) as PlayState
+  it.each<[string, Opening, (number | null)[]]>([
+    [
+      'the starting team first',
+      { first: 1, status: ['Deciding', 'Deciding', 'Deciding', 'Deciding'] },
+      [1, null, 1, null],
+    ],
+    [
+      'the other team once it kept',
+      { first: 1, status: ['Deciding', 'Kept', 'Deciding', 'Kept'] },
+      [null, null, null, null],
+    ],
+    [
+      'a bottoming seat at once',
+      { first: 0, status: [{ Bottoming: 1 }, 'Deciding', 'Deciding', 'Kept'] },
+      [null, 0, null, null],
+    ],
+    [
+      'every seat at a Teams table',
+      { mode: 'teams', status: ['Deciding', 'Deciding', 'Deciding', 'Deciding'] },
+      [null, null, null, null],
+    ],
+  ])('waits for %s', (_, opening, want) => {
+    const { view } = openingState(base(), opening)
+    expect([0, 1, 2, 3].map((seat) => declaresAfter(view, seat))).toEqual(want)
   })
 })

@@ -3,7 +3,8 @@ import { cn } from '@/lib/utils'
 import type { MulliganStatus } from '@/protocol/generated'
 import { useSeatNamer } from './names'
 import { TeamConsult } from './TeamConsult'
-import { consultable } from './consult'
+import { consultable, declaresAfter } from './consult'
+import { teamLabel } from '@/lib/teams'
 import { useOpeningInOverlay, useOverlayRoom } from './prompt/choiceOverlay'
 import { describeOpening } from './turnText'
 
@@ -23,6 +24,7 @@ export function OpeningStatus({ floating = false }: { floating?: boolean } = {})
   const name = useSeatNamer()
   const stage = usePlay((state) => state.view?.stage)
   const players = usePlay((state) => state.view?.players)
+  const view = usePlay((state) => state.view)
   const me = usePlay((state) => state.seat)
   const phone = useOverlayRoom().phone
   const advise = usePlay((state) => consultable(state).length > 0) && !phone
@@ -48,7 +50,8 @@ export function OpeningStatus({ floating = false }: { floating?: boolean } = {})
         )}
       >
         {players.map((player) => {
-          const kind = kindOf(player.mulligan)
+          const after = declaresAfter(view, player.seat)
+          const kind = after === null ? kindOf(player.mulligan) : 'waiting'
           return (
             <li
               key={player.seat}
@@ -58,7 +61,7 @@ export function OpeningStatus({ floating = false }: { floating?: boolean } = {})
             >
               <span className="font-medium">{player.seat === me ? 'You' : name(player.seat)}:</span>{' '}
               <span className={cn(kind === 'choosing' ? 'text-foreground' : 'text-muted-foreground')}>
-                {describeOpening(player.mulligan, player.mulligans)}
+                {describeOpening(player.mulligan, player.mulligans, after === null ? null : teamLabel(after))}
               </span>
             </li>
           )
