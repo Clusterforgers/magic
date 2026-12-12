@@ -485,7 +485,7 @@ pub struct Theme {
     pub min_heat: u8,
     /// The [`SUPPLIES`](crate::scale::SUPPLIES) each of its bosses brings against two or more heroes, from generation
     /// [`THEME_SUPPLIES_FROM`](crate::run::THEME_SUPPLIES_FROM), against three or more from
-    /// [`DUO_SUPPLIES_FROM`](crate::run::DUO_SUPPLIES_FROM).
+    /// [`DUO_SUPPLIES_FROM`](crate::run::DUO_SUPPLIES_FROM), as as many Warbands.
     #[serde(default)]
     pub boss_supplies: usize,
     /// The most relics each of its bosses brings from generation

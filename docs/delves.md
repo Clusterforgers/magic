@@ -64,7 +64,7 @@ Every boss (`boss_plan.rs`) has one innate, one encounter modifier, two phases b
 
 - Boss relics come from the heroes' pool of the run's generation, risky ones included, never one naming teammates (`team`), only those the deck's makeup can use. Each is Rare by chance (10, 15, 20 or 25 % at Heat 0 to 3 with one relic, 10 points more per further relic, at most 60 %) or, from four relics at Heat 1 and above (`MYTHIC_FROM`), Mythic (5 % at four, 10 at five, 15 at six); copies can repeat. The draw is keyed by floor and room.
 - Life: 40 plus 15 per hero after the first (`Scale::boss_life`); a theme eased for two (`boss_eased_for_two`: the Warrens) has 75 against two heroes (`DUO_BOSS_LIFE`, `Scale::eased`). Heat and depth do not change it.
-- Reinforcements (`Scale::reinforcements`, `Scale::warbands`, emblems in `content/cards.json`): the second and third hero each bring one Reinforcements (an additional draw and an additional land each turn). A theme may cap them (`boss_reinforcements_most`: the Warrens at one), each further one coming as Supplies (the draw without the land); a theme may add Supplies against three or more heroes (`boss_supplies`: the Foundry one). The fourth, fifth and sixth hero bring Warbands (+1/+1 for the boss's creatures): 2, 3 and 6 in all (`PARTY_BASE`, `WARBANDS_GROWN`). A boss with six relics (`FADE_RELICS`) brings no Reinforcements; Supplies and Warbands stay. An eased boss brings Supplies in place of Reinforcements against two heroes.
+- Reinforcements (`Scale::reinforcements`, `Scale::warbands`, emblems in `content/cards.json`): the second and third hero each bring one Reinforcements (an additional draw and an additional land each turn). A theme may cap them (`boss_reinforcements_most`: the Warrens at one), each further one coming as Supplies (the draw without the land); a theme may add Warbands against three or more heroes (`boss_supplies`: the Foundry one). The fourth, fifth and sixth hero bring Warbands (+1/+1 for the boss's creatures): 2, 3 and 6 in all (`PARTY_BASE`, `WARBANDS_GROWN`). A boss with six relics (`FADE_RELICS`) brings no Reinforcements; Supplies and Warbands stay. An eased boss brings Supplies in place of Reinforcements against two heroes.
 - Its advantages are open: the innate, modifier, relics and reinforcements are emblems in its command zone from the start, named on the seat's sheet (`boss_sheet.rs`, `BossSeat::sheet`). The fight intro (`DelveFightView`) lists them with the phases' rounds and the satchel; at the table the boss bar shows the innate with its level, modifier and relics as chips and the top bar counts down to the next phase ("Phase 1 in 3 rounds"); each opens its card. A reusable satchel card reads "returns · +{N}", a once card "once" (`BossView`).
 - Opening hand: 7 cards with 2 to 4 lands, no mulligan (`OpeningLands::BOSS`).
 - Loops: the boss answers a loop offer with at most 5 iterations or Stop, never a draw (`loop_answer_in`, `BOSS_LOOP_CAP`).
@@ -286,7 +286,7 @@ A new run stores the content generation it is made with (`RunEvent::Content`, `C
 | 21 | `PARTY_VOTES_FROM` | party votes on risky relics and party events |
 | 22 | `WARBANDS_GROWN_FROM` | more Warbands for four to six heroes |
 | 23 | `DUO_SPREAD_FROM` | the two-hero spotlight cap; the Warrens eased against two |
-| 24 | `DUO_SUPPLIES_FROM` | theme Supplies from three heroes (the Foundry against two: none) |
+| 24 | `DUO_SUPPLIES_FROM` | theme Supplies from three heroes, as Warbands (the Foundry against two: none) |
 
 ## Interface
 

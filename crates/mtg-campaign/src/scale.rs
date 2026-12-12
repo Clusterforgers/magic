@@ -121,8 +121,8 @@ impl Scale {
     /// The reinforcements a boss of a theme that adds `supplies` (`Theme::boss_supplies`) and brings `relics` relics
     /// brings against `heroes` heroes in a run of content `generation`: [`Scale::reinforcements`], but
     /// none from [`REINFORCEMENTS_FADE_FROM`] with [`FADE_RELICS`] relics or more, and from
-    /// [`THEME_SUPPLIES_FROM`] the theme's [`SUPPLIES`] against two or more heroes (three or more from
-    /// [`DUO_SUPPLIES_FROM`]); from
+    /// [`THEME_SUPPLIES_FROM`] the theme's [`SUPPLIES`] against two or more heroes (as many [`WARBAND`]s
+    /// against three or more from [`DUO_SUPPLIES_FROM`]); from
     /// [`THEME_REINFORCEMENTS_FROM`] at most `most` (`Theme::boss_reinforcements_most`) reinforcements, each further one
     /// coming as [`SUPPLIES`]; from [`PARTY_SCALE_FROM`] the [`Scale::warbands`] of the heroes after [`PARTY_BASE`] in
     /// place of their reinforcements, faded or not; [`SUPPLIES`] in place of each [`REINFORCEMENT`] when
@@ -147,13 +147,14 @@ impl Scale {
                 SUPPLIES.clone_into(card);
             }
         }
-        let least = if generation >= DUO_SUPPLIES_FROM {
-            3
+        // From three heroes a stronger board pays more than further draws (`docs/delves.md`, Tuning).
+        let (least, card) = if generation >= DUO_SUPPLIES_FROM {
+            (3, WARBAND)
         } else {
-            2
+            (2, SUPPLIES)
         };
         if generation >= THEME_SUPPLIES_FROM && heroes >= least {
-            all.extend(std::iter::repeat_n(SUPPLIES.to_owned(), supplies));
+            all.extend(std::iter::repeat_n(card.to_owned(), supplies));
         }
         all.extend(std::iter::repeat_n(
             WARBAND.to_owned(),

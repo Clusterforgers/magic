@@ -98,7 +98,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Delves
 
 - [ ] (dl3e) Generation 22 measured over 30 fights in the open cells (Warrens with three heroes, Spire with four and six, Gloamwood with six, Foundry with four) and at a deeper depth
-- [ ] (dl3j) The Foundry with three heroes wins 50 to 60 % (now 47 %)
 - [ ] (dl3h) The most pressed of two heroes takes less than 60 % of a fight's pressure (`docs/delves.md`, Tuning)
 - [ ] (dl3i) The Delves roster shows a Warrens boss's life against two heroes, not only 40 and 15 per hero
 - [ ] (dl4b) Bot allies see their deck list, so they can give up a deck card for an event's cost
