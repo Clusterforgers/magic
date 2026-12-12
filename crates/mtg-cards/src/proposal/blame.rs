@@ -5,6 +5,9 @@ use serde_json::{Value, json};
 use crate::ability::Ability;
 use crate::compile::written_variants;
 
+#[cfg(test)]
+mod tests;
+
 /// An event that the renderers write, to test the parts of an ability that come after it.
 fn known_when() -> Value {
     json!({ "ZoneChange": { "what": ["This"], "to": "Battlefield" } })
@@ -43,6 +46,9 @@ pub(super) fn construct(ability: &Ability) -> String {
     let parts = match head.as_str() {
         "Spell" | "Triggered" | "Activated" | "Loyalty" => action_parts(&head, body),
         "Static" => static_parts(body),
+        "Rule" => frame_parts(&head, body, &RULE),
+        "Replacement" => frame_parts(&head, body, &REPLACEMENT),
+        "CostModifier" => frame_parts(&head, body, &COST_MODIFIER),
         _ => Vec::new(),
     };
     if parts.is_empty() {
@@ -70,18 +76,27 @@ fn action_parts(head: &str, body: &serde_json::Map<String, Value>) -> Vec<String
         json!({ head: frame })
     };
     if head == "Triggered" {
-        let mut probe = frame(get("when"), draw.clone());
-        if let Some(held) = get("intervening_if") {
-            probe[head]["intervening_if"] = held;
-        }
-        if !writes(&probe) {
-            let name = get("when").map_or_default(|when| variant(&when));
-            parts.push(format!("trigger {name} or its condition"));
+        let name = get("when").map_or_default(|when| variant(&when));
+        let probe = frame(get("when"), draw.clone());
+        if writes(&probe) {
+            // The trigger writes: each of its condition, limit and zone is probed with it.
+            for key in ["if", "limit", "from"] {
+                let Some(part) = get(key) else { continue };
+                let mut probe = probe.clone();
+                probe[head][key] = part;
+                if !writes(&probe) {
+                    let named = narrowed(&probe, &format!("/{head}/{key}"));
+                    let key = if key == "if" { "condition" } else { key };
+                    parts.push(format!("trigger {name} with {key} {named}"));
+                }
+            }
+        } else {
+            parts.push(format!("trigger {name}"));
         }
     }
     if head == "Activated" {
         let mut probe = frame(None, draw);
-        for key in ["cost", "timing", "condition", "limit", "from"] {
+        for key in ["cost", "timing", "condition", "limit", "from", "by"] {
             if let Some(part) = get(key) {
                 probe[head][key] = part;
             }
@@ -90,14 +105,42 @@ fn action_parts(head: &str, body: &serde_json::Map<String, Value>) -> Vec<String
             parts.push("cost, timing, condition or limit".to_owned());
         }
     }
-    let effects = get("effects").and_then(|list| list.as_array().cloned());
-    for effect in effects.into_iter().flatten() {
+    let effects = get("effects")
+        .and_then(|list| list.as_array().cloned())
+        .unwrap_or_default();
+    for effect in &effects {
         let mut probe = frame(None, json!([effect]));
         if let Some(targets) = get("targets") {
             probe[head]["targets"] = targets;
         }
         if !writes(&probe) {
             parts.push(format!("effect {}", variant(&effect)));
+        }
+    }
+    let in_frame = |list: &[Value]| {
+        let mut probe = frame(None, json!(list));
+        if let Some(targets) = get("targets") {
+            probe[head]["targets"] = targets;
+        }
+        writes(&probe)
+    };
+    // Each effect writes alone: the first that stops writing after the ones before it names the pair.
+    if parts.is_empty()
+        && effects.len() > 1
+        && let Some(end) = (2..=effects.len()).find(|&end| !in_frame(&effects[..end]))
+    {
+        let pair = (variant(&effects[end - 2]), variant(&effects[end - 1]));
+        parts.push(format!("effects {} then {}", pair.0, pair.1));
+    }
+    // The effects write together in a known frame: what does not is the trigger or the cost with them.
+    if parts.is_empty() && !effects.is_empty() {
+        match head {
+            "Triggered" => {
+                let when = get("when").map_or_default(|when| variant(&when));
+                parts.push(format!("trigger {when} with its effects"));
+            }
+            "Activated" | "Loyalty" => parts.push("cost with its effects".to_owned()),
+            _ => {}
         }
     }
     parts
@@ -118,4 +161,129 @@ fn static_parts(body: &serde_json::Map<String, Value>) -> Vec<String> {
         })
         .map(|modification| format!("modification {}", variant(modification)))
         .collect()
+}
+
+/// Bodies of an ability kind the renderers write, and the groups of its fields probed in them.
+struct Frame {
+    /// Bodies that write; a group is written into each in turn until one writes.
+    bases: &'static [&'static str],
+    /// The groups of fields: each is probed in a base on its own, with its fields together.
+    groups: &'static [&'static [&'static str]],
+}
+
+/// A rule of the game: the rule with its zone, then its condition.
+const RULE: Frame = Frame {
+    bases: &[
+        r#"{ "rule": { "NoMaxHandSize": "You" } }"#,
+        r#"{ "rule": { "MustAttack": "This" } }"#,
+    ],
+    groups: &[&["rule", "from"], &["condition"]],
+};
+
+/// A replacement: the event with what replaces it, then its condition.
+const REPLACEMENT: Frame = Frame {
+    bases: &[r#"{ "when": { "Enters": { "what": ["This"] } }, "by": "Tapped" }"#],
+    groups: &[&["when", "by", "from"], &["condition"]],
+};
+
+/// A cost change: the objects and abilities it applies to, the change, how many times, its condition.
+const COST_MODIFIER: Frame = Frame {
+    bases: &[r#"{ "applies_to": ["This"], "change": "Reduce", "mana": "{1}" }"#],
+    groups: &[
+        &["applies_to", "activating", "targeting"],
+        &["change", "mana", "least", "life"],
+        &["per"],
+        &["condition"],
+    ],
+};
+
+/// The groups of fields of an ability that have no writer, each written into a known-good body of its kind.
+fn frame_parts(head: &str, body: &serde_json::Map<String, Value>, frame: &Frame) -> Vec<String> {
+    let bases: Vec<Value> = frame
+        .bases
+        .iter()
+        .filter_map(|text| serde_json::from_str(text).ok())
+        .collect();
+    let mut parts = Vec::new();
+    for group in frame.groups {
+        let present: Vec<(&str, &Value)> = group
+            .iter()
+            .filter_map(|key| body.get(*key).map(|value| (*key, value)))
+            .collect();
+        if present.is_empty() {
+            continue;
+        }
+        let written = bases.iter().any(|base| {
+            let mut probe = base.clone();
+            for (key, value) in &present {
+                probe[*key] = (*value).clone();
+            }
+            writes(&json!({ head: probe }))
+        });
+        if written {
+            continue;
+        }
+        let named: Vec<String> = match (present.as_slice(), bases.first()) {
+            ([(key, value)], Some(base)) => {
+                let mut probe = base.clone();
+                probe[*key] = (*value).clone();
+                let probe = json!({ head: probe });
+                vec![format!(
+                    "{key} {}",
+                    narrowed(&probe, &format!("/{head}/{key}"))
+                )]
+            }
+            _ => present
+                .iter()
+                .map(|(key, value)| format!("{key} {}", leaf(value)))
+                .collect(),
+        };
+        parts.push(named.join(", "));
+    }
+    parts
+}
+
+/// The variant of the value at `pointer` in `probe`, with the fields of its body that stop the probe from writing:
+/// those whose removal lets it write.
+fn narrowed(probe: &Value, pointer: &str) -> String {
+    let Some(value) = probe.pointer(pointer) else {
+        return "?".to_owned();
+    };
+    let name = variant(value);
+    let Some(fields) = value.get(&name).and_then(Value::as_object) else {
+        return leaf(value);
+    };
+    let blamed: Vec<&str> = fields
+        .keys()
+        .filter(|field| {
+            let mut without = probe.clone();
+            without
+                .pointer_mut(&format!("{pointer}/{name}"))
+                .and_then(Value::as_object_mut)
+                .map(|body| body.remove(*field));
+            writes(&without)
+        })
+        .map(String::as_str)
+        .collect();
+    if blamed.is_empty() {
+        // No field alone: the shape names it, with the variant of each field that holds one.
+        let shape: Vec<String> = fields
+            .iter()
+            .map(|(field, inner)| match inner {
+                Value::Object(map) if map.len() == 1 => format!("{field}:{}", variant(inner)),
+                _ => field.clone(),
+            })
+            .collect();
+        format!("{name} {}", shape.join("+"))
+    } else {
+        format!("{name} {}", blamed.join("+"))
+    }
+}
+
+/// The variant names of a value: its own, or those of the entries of a list.
+fn leaf(value: &Value) -> String {
+    match value {
+        Value::Array(list) => list.iter().map(variant).collect::<Vec<_>>().join("+"),
+        _ => variant(value),
+    }
 }
