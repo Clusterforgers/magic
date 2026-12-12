@@ -28,7 +28,7 @@ How bot thinking shares the server with requests, sockets and the database.
 How many CPU seconds the seeded bot games of `mtg-testkit` take; most of a game is the priority options (`priority::priority_options`), which the server works out for every decision too.
 
 - Method: `cargo run -p mtg-testkit --example priority_digest [games] [family...]` plays seeded games of several deck families at two and four seats and prints a digest of every decision offered per family; a change that only speeds the engine up leaves every digest as it was. The CPU seconds of the `game` and `mechanics` test binaries are read with `/usr/bin/time`.
-- Rules: the abilities of the battlefield that every card judged reads (the static abilities that name spells, the rules that let mana be spent as another type) are picked once per state and kept with the layers, also in a state with nothing to derive (`layers/picked.rs`); a card with no way to be cast from its zone is judged before anything a way would read (`ways::hindrance_noting`); the keywords given to a spell are read once per card.
+- Rules: the abilities of the battlefield that every card judged reads (the static abilities that name spells, the rules that let mana be spent as another type) are picked once per state and kept with the layers, also in a state with nothing to derive (`layers/picked.rs`); a card with no way to be cast from its zone is judged before anything a way would read (`ways::hindrance_noting`); the keywords given to a spell are read once per card; a price of mana alone reads no mana sources for the objects it takes; the Commander fuzz decks read each corpus card's color identity once per process (`commander_cards.rs`).
 
 ## Paying on a crowded board
 
