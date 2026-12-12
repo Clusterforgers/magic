@@ -1,4 +1,4 @@
-/** Which cards of the table offer a read (docs/web.md, Reading cards), pure. */
+/** Which cards of the table offer a read (docs/web.md, Reviewing cards), pure. */
 import type { ObjectView } from '@/protocol/generated'
 
 /** A card to open in `ReadDialog`. */

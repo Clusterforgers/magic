@@ -13,7 +13,7 @@ interface ReadDialogProps {
 
 /**
  * One card's read sheet and verdict in a dialog, opened from the table's card preview: a player who sees a card misbehave
- * reads it beside the game's words where it happens (docs/web.md, Reading cards).
+ * reads it beside the game's words where it happens (docs/web.md, Reviewing cards).
  */
 export function ReadDialog({ oracleId, name, onClose }: ReadDialogProps) {
   const api = useContext(ReadsApiContext)

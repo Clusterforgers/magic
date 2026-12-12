@@ -1,4 +1,4 @@
-/** Loads one card's draft for reading and sends the verdict on it (docs/web.md, Reading cards). */
+/** Loads one card's draft for reading and sends the verdict on it (docs/web.md, Reviewing cards). */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DeckError } from '@/net/decks'
 import type { ReadsApi } from '@/net/reads'
