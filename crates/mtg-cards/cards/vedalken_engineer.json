@@ -16,7 +16,7 @@
                   "mana": { "AnyColor": 2 },
                   "only": [
                     { "Spell": { "types": ["Artifact"] } },
-                    { "Ability": { "types": ["Artifact"] } }
+                    { "Ability": { "types": ["Artifact"], "facts": ["OnBattlefield"] } }
                   ]
                 }
               }

@@ -119,19 +119,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 11861,
-  "penny_rank": 16351,
+  "edhrec_rank": 12016,
+  "penny_rank": 18023,
   "preview": {
     "source": "Wizards of the Coast",
     "source_uri": "https://www.twitch.tv/videos/1678101037",
     "previewed_at": "2022-12-13"
   },
   "prices": {
-    "usd": "0.27",
-    "usd_foil": "0.33",
+    "usd": "0.26",
+    "usd_foil": "0.35",
     "usd_etched": null,
-    "eur": "0.15",
-    "eur_foil": "0.26",
+    "eur": "0.16",
+    "eur_foil": "0.32",
     "tix": "0.02"
   },
   "related_uris": {

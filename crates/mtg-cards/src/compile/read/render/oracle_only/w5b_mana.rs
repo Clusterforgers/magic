@@ -51,12 +51,25 @@ fn times(value: &Value, mana: &Value) -> Vec<String> {
         let Some(symbols) = symbols.strip_suffix('.') else {
             continue;
         };
+        // "Add {R}. Spend this mana only to ...": the amount goes after the symbols, the sentences after them stay.
+        let (symbols, after) = symbols
+            .split_once(". ")
+            .map_or((symbols, String::new()), |(symbols, rest)| {
+                (symbols, format!(". {rest}."))
+            });
         for gain in &gains {
             if let Some(equal) = gain
                 .strip_prefix(head)
                 .and_then(|rest| rest.strip_prefix("You gain life equal to "))
             {
-                found.push(format!("{head}Add an amount of {symbols} equal to {equal}"));
+                found.push(format!(
+                    "{head}Add an amount of {symbols} equal to {}{after}",
+                    if after.is_empty() {
+                        equal
+                    } else {
+                        equal.trim_end_matches('.')
+                    }
+                ));
             }
         }
     }

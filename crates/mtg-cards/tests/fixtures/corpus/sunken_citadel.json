@@ -48,7 +48,7 @@
   ],
   "legalities": {
     "standard": "legal",
-    "future": "legal",
+    "future": "not_legal",
     "historic": "legal",
     "timeless": "legal",
     "gladiator": "legal",
@@ -113,19 +113,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 6236,
-  "penny_rank": 492,
+  "edhrec_rank": 6287,
+  "penny_rank": 491,
   "preview": {
     "source": "Journal du Geek",
     "source_uri": "https://www.journaldugeek.com/2023/10/26/decouvrez-deux-cartes-magic-exclusives-de-lextension-les-cavernes-oubliees-dixalan-celles-avec-du-jurassic-world/",
     "previewed_at": "2023-10-26"
   },
   "prices": {
-    "usd": "0.50",
-    "usd_foil": "1.02",
+    "usd": "0.37",
+    "usd_foil": "0.98",
     "usd_etched": null,
-    "eur": "0.58",
-    "eur_foil": "0.86",
+    "eur": "0.54",
+    "eur_foil": "1.09",
     "tix": "0.16"
   },
   "related_uris": {
