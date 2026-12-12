@@ -435,6 +435,7 @@ mod statics;
 mod stations;
 pub(super) mod subtypes;
 mod t15a_alt_costs;
+mod t15d_spend;
 mod t17b_attached;
 mod t18_binds;
 mod t18_dead;

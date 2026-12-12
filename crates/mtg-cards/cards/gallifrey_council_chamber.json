@@ -28,7 +28,9 @@
                   "mana": { "AnyColor": 1 },
                   "only": [
                     { "Spell": { "subtypes": ["Time Lord", "Alien"] } },
-                    { "Ability": { "subtypes": ["Time Lord", "Alien"] } }
+                    {
+                      "Ability": { "subtypes": ["Time Lord", "Alien"], "facts": ["OnBattlefield"] }
+                    }
                   ]
                 }
               }

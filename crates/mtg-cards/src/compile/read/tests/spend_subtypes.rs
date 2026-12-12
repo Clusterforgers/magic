@@ -8,15 +8,15 @@ use super::*;
 )]
 #[case::spells_and_abilities_of_a_type(
     "{T}: Add one mana of any color. Spend this mana only to cast Elemental spells or activate abilities of Elementals.",
-    r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1},"only":[{"Spell":{"subtypes":["Elemental"]}},{"Ability":{"subtypes":["Elemental"]}}]}}]}}"#
+    r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1},"only":[{"Spell":{"subtypes":["Elemental"]}},{"Ability":{"subtypes":["Elemental"],"facts":["OnBattlefield"]}}]}}]}}"#
 )]
 #[case::an_irregular_plural(
     "{T}: Add {G}. Spend this mana only to cast Elf spells or activate abilities of Elves.",
-    r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Green"]},"only":[{"Spell":{"subtypes":["Elf"]}},{"Ability":{"subtypes":["Elf"]}}]}}]}}"#
+    r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Green"]},"only":[{"Spell":{"subtypes":["Elf"]}},{"Ability":{"subtypes":["Elf"],"facts":["OnBattlefield"]}}]}}]}}"#
 )]
 #[case::the_storage_land_of_dragons(
     "{T}, Remove X storage counters from this land: Add X mana in any combination of colors. Spend this mana only to cast Dragon spells or activate abilities of Dragons.",
-    r#"{"Activated":{"cost":["Tap",{"RemoveCounters":{"counter":{"Other":"storage"},"count":"X"}}],"effects":[{"AddMana":{"mana":{"AnyCombination":{"count":"X"}},"only":[{"Spell":{"subtypes":["Dragon"]}},{"Ability":{"subtypes":["Dragon"]}}]}}]}}"#
+    r#"{"Activated":{"cost":["Tap",{"RemoveCounters":{"counter":{"Other":"storage"},"count":"X"}}],"effects":[{"AddMana":{"mana":{"AnyCombination":{"count":"X"}},"only":[{"Spell":{"subtypes":["Dragon"]}},{"Ability":{"subtypes":["Dragon"],"facts":["OnBattlefield"]}}]}}]}}"#
 )]
 #[case::sources_instead_of_the_plural(
     "{T}: Add one mana of any color. Spend this mana only to cast Elemental spells or activate abilities of Elemental sources.",
@@ -32,7 +32,7 @@ use super::*;
 )]
 #[case::a_card_type_and_its_abilities(
     "{T}: Add two mana of any one color. Spend this mana only to cast artifact spells or activate abilities of artifacts.",
-    r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":2},"only":[{"Spell":{"types":["Artifact"]}},{"Ability":{"types":["Artifact"]}}]}}]}}"#
+    r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":2},"only":[{"Spell":{"types":["Artifact"]}},{"Ability":{"types":["Artifact"],"facts":["OnBattlefield"]}}]}}]}}"#
 )]
 fn restrictions_by_a_subtype_read_and_write_back(#[case] text: &str, #[case] json: &str) {
     reads_as(text, ClauseKind::Activated, false, json);

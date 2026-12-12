@@ -31,7 +31,9 @@ fn joined<T>(r: &mut Reader<'_>, one: impl Fn(&mut Reader<'_>) -> Option<T>) -> 
             })
             .is_some();
         let either = !both && r.word("or");
-        (comma || both || either).then_some(())?;
+        // "instant and sorcery spells": the spells of either kind.
+        let and = !both && !either && r.word("and");
+        (comma || both || either || and).then_some(())?;
         one(r)
     }) {
         found.push(next);
@@ -197,7 +199,7 @@ fn qualifiers(r: &mut Reader<'_>, filter: &mut SpendFilter) {
 }
 
 /// "creature spells", "a creature spell", "spells" or "a spell", then what is said of the spell.
-fn spells(r: &mut Reader<'_>) -> Option<SpendFilter> {
+pub(super) fn spells(r: &mut Reader<'_>) -> Option<SpendFilter> {
     let mut filter = r
         .attempt(|r| {
             let filter = r.attempt(kind).unwrap_or_default();
@@ -225,34 +227,39 @@ fn chosen_source(r: &mut Reader<'_>) -> Option<SpendFilter> {
 }
 
 /// The kind of source the abilities of a card are said to come from: "Elves", "Elemental sources", "artifacts", "a Hero
-/// source" or "an artifact", as subtypes or card types.
-fn source_kind(r: &mut Reader<'_>) -> Option<(Vec<Subtype>, Vec<CardType>)> {
+/// source" or "an artifact", as subtypes or card types, and whether the words name permanents. A kind without
+/// "source" names permanents (CR 109.2): "abilities of creatures" are those of creatures on the battlefield.
+pub(super) fn source_kind(r: &mut Reader<'_>) -> Option<(Vec<Subtype>, Vec<CardType>, bool)> {
     let subtypes = |names: Vec<String>| names.into_iter().map(Subtype).collect();
     if r.words("an ability of") {
         (r.word("a") || r.word("an")).then_some(())?;
-        let found = match r.attempt(|r| joined(r, subtype)) {
+        let (names, types) = match r.attempt(|r| joined(r, subtype)) {
             Some(names) => (subtypes(names), Vec::new()),
             None => (Vec::new(), joined(r, singular_type)?),
         };
-        r.word("source");
-        return Some(found);
+        let source = r.word("source");
+        return Some((names, types, !source));
     }
     r.need("abilities of")?;
     if r.words("outlaw sources") {
-        return Some((subtypes(OUTLAWS.map(str::to_owned).to_vec()), Vec::new()));
+        return Some((
+            subtypes(OUTLAWS.map(str::to_owned).to_vec()),
+            Vec::new(),
+            false,
+        ));
     }
     if let Some(names) = r.attempt(|r| joined(r, plural_subtype)) {
-        return Some((subtypes(names), Vec::new()));
+        return Some((subtypes(names), Vec::new(), true));
     }
     if let Some(types) = r.attempt(|r| joined(r, plural_type)) {
-        return Some((Vec::new(), types));
+        return Some((Vec::new(), types, true));
     }
-    let found = match r.attempt(|r| joined(r, subtype)) {
+    let (names, types) = match r.attempt(|r| joined(r, subtype)) {
         Some(names) => (subtypes(names), Vec::new()),
         None => (Vec::new(), joined(r, singular_type)?),
     };
     r.need("sources")?;
-    Some(found)
+    Some((names, types, false))
 }
 
 /// "activate abilities of Elves" (or "to activate an ability of a Dragon source"): the abilities of sources of the kind
@@ -264,15 +271,32 @@ fn abilities_like(r: &mut Reader<'_>, spell: &SpendFilter) -> Option<SpendFilter
         if spell.chosen_type {
             return chosen_source(r);
         }
-        let plain = SpendFilter {
+        let colorless = spell.facts.contains(&SpendFact::Colorless);
+        let mut plain = SpendFilter {
             types: spell.types.clone(),
             subtypes: spell.subtypes.clone(),
             ..SpendFilter::default()
         };
-        let (subtypes, types) = source_kind(r)?;
+        // "abilities of colorless Eldrazi" after "colorless Eldrazi spells".
+        if colorless {
+            r.need("abilities of colorless")?;
+            plain.facts.push(SpendFact::Colorless);
+            let names = joined(r, plural_subtype)?;
+            let same = spell.types.is_empty()
+                && names
+                    .iter()
+                    .map(|one| Subtype(one.clone()))
+                    .eq(spell.subtypes.iter().cloned());
+            plain.facts.push(SpendFact::OnBattlefield);
+            return same.then_some(plain);
+        }
+        let (subtypes, types, permanents) = source_kind(r)?;
         let same = (spell.subtypes.is_empty() != spell.types.is_empty())
             && subtypes == spell.subtypes
             && types == spell.types;
+        if permanents {
+            plain.facts.push(SpendFact::OnBattlefield);
+        }
         same.then_some(plain)
     })
 }
@@ -400,12 +424,18 @@ pub(super) fn only(r: &mut Reader<'_>) -> Option<Vec<SpendOn>> {
         if let Some(only) = r.attempt(not_of_type) {
             return Some(only);
         }
+        if let Some(rider) = super::t15d_spend::t15d_rider(r) {
+            return Some(rider);
+        }
         r.need(LEAD)?;
         if r.words("on costs that contain") {
             return (r.symbol()? == "X").then(|| vec![SpendOn::CostWithX]);
         }
         r.need("to")?;
         if let Some(uses) = r6103_uses(r) {
+            return Some(uses);
+        }
+        if let Some(uses) = super::t15d_spend::t15d_abilities_of(r) {
             return Some(uses);
         }
         if r.words("activate abilities") {
@@ -439,6 +469,7 @@ pub(super) fn only(r: &mut Reader<'_>) -> Option<Vec<SpendOn>> {
         }) {
             uses.push(next);
         }
+        super::t15d_spend::t15d_uncounterable(r, &mut uses);
         // An "or" left over is a use no reader knows.
         (r.peek_word() != Some("or")).then_some(uses)
     })
@@ -497,7 +528,7 @@ fn kind_text(filter: &SpendFilter) -> Option<String> {
 }
 
 /// The kind of spell as `kind_text` reads it, without the colour words.
-fn plain_kind_text(filter: &SpendFilter) -> Option<String> {
+pub(super) fn plain_kind_text(filter: &SpendFilter) -> Option<String> {
     let SpendFilter {
         types,
         without,
@@ -626,7 +657,7 @@ fn spells_text(filter: &SpendFilter) -> Option<String> {
 }
 
 /// The same with one spell and its article: "a creature spell of the chosen type".
-fn one_spell_text(filter: &SpendFilter) -> Option<String> {
+pub(super) fn one_spell_text(filter: &SpendFilter) -> Option<String> {
     if unworded(filter) {
         return None;
     }
@@ -641,6 +672,9 @@ fn one_spell_text(filter: &SpendFilter) -> Option<String> {
 
 /// The sentence the uses are written as, with its capital and no period; `None` for uses the readers do not write.
 pub(super) fn text(only: &[SpendOn]) -> Option<String> {
+    if let Some(text) = super::t15d_spend::t15d_text(only) {
+        return Some(text);
+    }
     if let Some(text) = super::ep33_spend::ep33_spend_text(only) {
         return Some(text);
     }
@@ -706,11 +740,21 @@ pub(super) fn text(only: &[SpendOn]) -> Option<String> {
                 super::triggers::article(&kind)
             )
         }
-        [SpendOn::Spell(spell), SpendOn::Ability(source)] if spell == source => {
+        [SpendOn::Spell(spell), SpendOn::Ability(source)] if *source == battlefield(spell) => {
             format!(
                 "Spend this mana only to cast {} or activate abilities of {}",
                 spells_text(spell)?,
                 plural_sources(spell)?
+            )
+        }
+        // "abilities of Elemental sources": of a source of the kind in any zone.
+        [SpendOn::Spell(spell), SpendOn::Ability(source)]
+            if spell == source && spell.facts.is_empty() && !spell.chosen_type =>
+        {
+            format!(
+                "Spend this mana only to cast {} or activate abilities of {}sources",
+                spells_text(spell)?,
+                plain_kind_text(spell)?
             )
         }
         // "Spend this mana only to cast an Assassin spell or a spell that has freerunning, or to activate an ability of an
@@ -848,12 +892,14 @@ fn enters_forms(text: &str) -> Vec<String> {
 
 /// The sources whose abilities are paid for, as the plural names them: "Elves", "artifacts"; `None` for a kind that
 /// has a subtype with a card type, a filter of other parts, or none.
-fn plural_sources(spell: &SpendFilter) -> Option<String> {
+pub(super) fn plural_sources(spell: &SpendFilter) -> Option<String> {
+    let colorless = spell.facts == [SpendFact::Colorless];
     let plain = spell.without.is_empty()
         && spell.supertypes.is_empty()
         && !spell.multicolored
         && spell.min_value == 0
-        && spell.facts.is_empty();
+        && !spell.chosen_type
+        && (spell.facts.is_empty() || colorless && spell.types.is_empty());
     if !plain || spell.subtypes.is_empty() == spell.types.is_empty() {
         return None;
     }
@@ -871,7 +917,30 @@ fn plural_sources(spell: &SpendFilter) -> Option<String> {
             .collect()
     };
     let names: Vec<&str> = plurals.iter().map(String::as_str).collect();
-    Some(list_words(&names, "or"))
+    let names = list_words(&names, "or");
+    Some(if colorless {
+        format!("colorless {names}")
+    } else {
+        names
+    })
+}
+
+/// The abilities of the permanents of the kind of `spell` (CR 109.2): its types or subtypes, "colorless" when the
+/// spells say it, and `OnBattlefield`.
+fn battlefield(spell: &SpendFilter) -> SpendFilter {
+    let mut facts: Vec<SpendFact> = spell
+        .facts
+        .iter()
+        .copied()
+        .filter(|fact| *fact == SpendFact::Colorless)
+        .collect();
+    facts.push(SpendFact::OnBattlefield);
+    SpendFilter {
+        types: spell.types.clone(),
+        subtypes: spell.subtypes.clone(),
+        facts,
+        ..SpendFilter::default()
+    }
 }
 
 /// The wording with one spell in place of spells ("cast creature spells" is "cast a creature spell").
@@ -989,12 +1058,13 @@ fn abilities(text: &str) -> Vec<String> {
     let article = super::triggers::article(kind);
     let mut found = Vec::new();
     for to in ["", "to "] {
-        for ability in [
-            format!("abilities of {plurals}"),
-            format!("abilities of {kind} sources"),
-            format!("an ability of {article} {kind}"),
-            format!("an ability of {article} {kind} source"),
-        ] {
+        // A kind said with "source" is of any zone, one without it of permanents (CR 109.2).
+        let one = if plurals.ends_with(" sources") {
+            format!("an ability of {article} {kind} source")
+        } else {
+            format!("an ability of {article} {kind}")
+        };
+        for ability in [format!("abilities of {plurals}"), one] {
             found.push(format!("{head} or {to}activate {ability}{tail}"));
         }
     }

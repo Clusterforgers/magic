@@ -31,7 +31,7 @@
                   "mana": { "AnyCombination": { "count": "X" } },
                   "only": [
                     { "Spell": { "subtypes": ["Dragon"] } },
-                    { "Ability": { "subtypes": ["Dragon"] } }
+                    { "Ability": { "subtypes": ["Dragon"], "facts": ["OnBattlefield"] } }
                   ]
                 }
               }
