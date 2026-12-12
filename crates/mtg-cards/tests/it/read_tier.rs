@@ -840,10 +840,7 @@ fn names(cards: &[PrintedCard]) -> BTreeSet<String> {
 }
 
 fn records(library: &Library, cards: &[PrintedCard], caps: &Caps) -> Vec<SupportRecord> {
-    cards
-        .iter()
-        .map(|card| library.support(card, caps))
-        .collect()
+    common::par_map(cards, |card| library.support(card, caps))
 }
 
 fn verified_count(records: &[SupportRecord]) -> usize {
@@ -904,15 +901,16 @@ fn approved_drafts_never_turn_a_verified_compiled_row_into_anything_else() {
         names(&cards),
         Library::from_sources(&common::token_sources()).unwrap(),
     );
-    let rows: Vec<GeneratedRules> = cards
-        .iter()
-        .filter_map(|shown| match generate(shown, &tokens, &all) {
+    let rows: Vec<GeneratedRules> =
+        common::par_map(&cards, |shown| match generate(shown, &tokens, &all) {
             Generation::Rules(rules) => Some(GeneratedRules {
                 oracle_id: shown.oracle_id.clone(),
                 rules: serde_json::to_value(&*rules).unwrap(),
             }),
             _ => None,
         })
+        .into_iter()
+        .flatten()
         .collect();
     let (compiled, left_out) = tokens.with_generated(&rows);
     assert!(left_out.is_empty(), "{left_out:?}");

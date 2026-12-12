@@ -4,6 +4,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::panic::resume_unwind;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use mtg_cards::card::Card;
 use mtg_cards::compile::compile;
@@ -187,27 +189,57 @@ pub fn misfits(
 
 /// [`misfits`] for drafts that may carry a proof: a partial draft loads when its proof backs its by-hand lines.
 pub fn misfits_proved(library: &Library, caps: &Caps, items: &[DraftItem]) -> Vec<Option<Misfit>> {
-    let rows: Vec<DraftRules> = items
-        .iter()
-        .map(|(printed, card, proof)| row(printed, card, *proof, ReadState::Pending))
-        .collect();
+    // A row reads its draft back (`differing`): the drafts share the cores.
+    let rows: Vec<DraftRules> = par_map(items, |(printed, card, proof)| {
+        row(printed, card, *proof, ReadState::Pending)
+    });
     let (_, left_out) = library.with_drafts(&rows);
     let broken = broken_rows(&left_out);
-    items
-        .iter()
-        .map(|(printed, card, proof)| {
-            if let Some(message) = broken.get(printed.oracle_id.as_str()) {
-                return Some(Misfit::Unloadable(message.clone()));
-            }
-            if support(Some(card), printed, caps).support == Support::Stale {
-                return Some(Misfit::Stale);
-            }
-            let compiled = compile(printed).card;
-            let verified = support(compiled.as_ref(), printed, caps).support == Support::Verified;
-            (verified || corpus_outranks(library, printed, caps, proof.is_none()))
-                .then_some(Misfit::Outranked)
-        })
-        .collect()
+    // Each draft compiles its printed card again: the drafts share the cores.
+    par_map(items, |(printed, card, proof)| {
+        if let Some(message) = broken.get(printed.oracle_id.as_str()) {
+            return Some(Misfit::Unloadable(message.clone()));
+        }
+        if support(Some(card), printed, caps).support == Support::Stale {
+            return Some(Misfit::Stale);
+        }
+        let compiled = compile(printed).card;
+        let verified = support(compiled.as_ref(), printed, caps).support == Support::Verified;
+        (verified || corpus_outranks(library, printed, caps, proof.is_none()))
+            .then_some(Misfit::Outranked)
+    })
+}
+
+/// `f` over `items` on every core, in the order of `items`; a panic in `f` is raised again in the caller.
+fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    const CHUNK: usize = 32;
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    let next = AtomicUsize::new(0);
+    let mut done: Vec<(usize, Vec<R>)> = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads.min(items.len().div_ceil(CHUNK)).max(1))
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut out = Vec::new();
+                    loop {
+                        let start = next.fetch_add(CHUNK, Ordering::Relaxed);
+                        let chunk = items.get(start..items.len().min(start + CHUNK));
+                        match chunk {
+                            Some(chunk) if !chunk.is_empty() => {
+                                out.push((start, chunk.iter().map(&f).collect()));
+                            }
+                            _ => break out,
+                        }
+                    }
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|worker| worker.join().unwrap_or_else(|panic| resume_unwind(panic)))
+            .collect()
+    });
+    done.sort_by_key(|(start, _)| *start);
+    done.into_iter().flat_map(|(_, out)| out).collect()
 }
 
 /// The definition the engine runs for each draft once a player approved it, in the order of `items`, or why the engine
@@ -226,10 +258,10 @@ pub fn read_definitions_proved(
     caps: &Caps,
     items: &[DraftItem],
 ) -> Vec<Result<CardDefinition, String>> {
-    let rows: Vec<DraftRules> = items
-        .iter()
-        .map(|(printed, card, proof)| row(printed, card, *proof, ReadState::Approved))
-        .collect();
+    // A row reads its draft back (`differing`): the drafts share the cores.
+    let rows: Vec<DraftRules> = par_map(items, |(printed, card, proof)| {
+        row(printed, card, *proof, ReadState::Approved)
+    });
     let (library, left_out) = library.with_drafts(&rows);
     let broken = broken_rows(&left_out);
     items
@@ -724,5 +756,29 @@ mod tests {
         ] {
             assert!(text.contains(part), "{part} in {text}");
         }
+    }
+}
+
+#[cfg(test)]
+mod par_tests {
+    //! Goal: the drafts judged on every core come back in their order, at any length, and a panic in one reaches the caller.
+    use rstest::rstest;
+
+    use super::par_map;
+
+    #[rstest]
+    fn the_results_keep_the_order_of_the_items(#[values(0, 1, 31, 32, 33, 1000)] len: usize) {
+        let items: Vec<usize> = (0..len).collect();
+        assert_eq!(
+            par_map(&items, |n| n * 2),
+            items.iter().map(|n| n * 2).collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "item 700")]
+    fn a_panic_in_one_item_reaches_the_caller() {
+        let items: Vec<usize> = (0..1000).collect();
+        par_map(&items, |&n| assert!(n != 700, "item {n}"));
     }
 }
