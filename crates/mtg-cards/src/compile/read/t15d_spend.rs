@@ -7,7 +7,9 @@ use mtg_core::mana::ManaType;
 
 use super::amounts::{count_word, number_word};
 use super::effects::mana_type;
-use super::spend::{one_spell_text, plain_kind_text, plural_sources, source_kind, spells};
+use super::spend::{
+    battlefield, one_spell_text, plain_kind_text, plural_sources, source_kind, spells, spells_text,
+};
 use super::tokens::Reader;
 use crate::spend::{SpendFact, SpendFilter, SpendOn};
 
@@ -77,6 +79,24 @@ pub(super) fn t15d_text(only: &[SpendOn]) -> Option<String> {
         [SpendOn::Ability(source)] if source.subtypes.is_empty() != source.types.is_empty() => {
             abilities_text(source)
         }
+        // "abilities of artifacts": of permanents of the kind (CR 109.2).
+        [SpendOn::Spell(spell), SpendOn::Ability(source)] if *source == battlefield(spell) => {
+            Some(format!(
+                "Spend this mana only to cast {} or activate abilities of {}",
+                spells_text(spell)?,
+                plural_sources(spell)?
+            ))
+        }
+        // "abilities of Elemental sources": of a source of the kind in any zone.
+        [SpendOn::Spell(spell), SpendOn::Ability(source)]
+            if spell == source && spell.facts.is_empty() && !spell.chosen_type =>
+        {
+            Some(format!(
+                "Spend this mana only to cast {} or activate abilities of {}sources",
+                spells_text(spell)?,
+                plain_kind_text(spell)?
+            ))
+        }
         _ => None,
     }
 }
@@ -136,7 +156,7 @@ fn counted_symbol(text: &str) -> Option<String> {
     let run = &symbols[..end];
     let one = run.get(..3)?;
     let count = run.len() / 3;
-    let same = run.len() % 3 == 0
+    let same = run.len().is_multiple_of(3)
         && count >= 5
         && run
             .as_bytes()

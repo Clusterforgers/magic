@@ -645,7 +645,7 @@ fn qualifier_text(filter: &SpendFilter) -> String {
 }
 
 /// "creature spells of the chosen type": the spells of a kind with what is said of them.
-fn spells_text(filter: &SpendFilter) -> Option<String> {
+pub(super) fn spells_text(filter: &SpendFilter) -> Option<String> {
     if unworded(filter) {
         return None;
     }
@@ -738,23 +738,6 @@ pub(super) fn text(only: &[SpendOn]) -> Option<String> {
             format!(
                 "Spend this mana only to cast {kind}spells{CHOSEN_TYPE} or activate an ability of {} {kind}source{CHOSEN_TYPE}",
                 super::triggers::article(&kind)
-            )
-        }
-        [SpendOn::Spell(spell), SpendOn::Ability(source)] if *source == battlefield(spell) => {
-            format!(
-                "Spend this mana only to cast {} or activate abilities of {}",
-                spells_text(spell)?,
-                plural_sources(spell)?
-            )
-        }
-        // "abilities of Elemental sources": of a source of the kind in any zone.
-        [SpendOn::Spell(spell), SpendOn::Ability(source)]
-            if spell == source && spell.facts.is_empty() && !spell.chosen_type =>
-        {
-            format!(
-                "Spend this mana only to cast {} or activate abilities of {}sources",
-                spells_text(spell)?,
-                plain_kind_text(spell)?
             )
         }
         // "Spend this mana only to cast an Assassin spell or a spell that has freerunning, or to activate an ability of an
@@ -927,7 +910,7 @@ pub(super) fn plural_sources(spell: &SpendFilter) -> Option<String> {
 
 /// The abilities of the permanents of the kind of `spell` (CR 109.2): its types or subtypes, "colorless" when the
 /// spells say it, and `OnBattlefield`.
-fn battlefield(spell: &SpendFilter) -> SpendFilter {
+pub(super) fn battlefield(spell: &SpendFilter) -> SpendFilter {
     let mut facts: Vec<SpendFact> = spell
         .facts
         .iter()
