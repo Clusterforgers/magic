@@ -75,7 +75,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ts1n) `scripts/check.sh` puts `scripts/warm-bin` first in `PATH` and runs `scripts/tests/warm_target.sh`, so a warm worktree needs no prefix
 - [ ] (ts1m) A workspace-hack crate (cargo-hakari) fixes dependency features, so `cargo test -p mtg-engine` in a warm worktree compiles nothing
 - [ ] (dep) Cargo and web dependencies are current; runs alone between rounds (`docs/agents.md`)
-- [ ] (t5b) The `mtg-testkit` `it` binary needs fewer test-seconds: over 90% is `Engine::apply` (`priority_options`, `triggers::detect`, `layers::compute`, whole-object clones)
+- [ ] (t5b) Bot games need fewer CPU seconds (two thirds of `affected`): in `priority_options` (70% of a game) the reason each card in hand is unplayable (`ways::hindrance_noting`), the activated abilities (`abilities_now`) and `spell_keywords::mods_naming_spell`, which walks the statics of the battlefield for every spell
+- [ ] (ts1p) `Library::with_drafts` loads drafts on every core, so the `mtg-cli` drafts test ends within 90 s (now 170 s, half of it loading one draft at a time)
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load
 - [ ] (rt1n) A 4-seat bot game with 16 Exotic Orchards answers in about 0.1 ms instead of 40 ms, so the smoke gate's 20 s limit holds

@@ -128,3 +128,61 @@ pub fn draft_names() -> std::collections::BTreeSet<String> {
     }
     names
 }
+
+/// `f` over `items` on every core, in the order of `items`: for the corpus walks that would take minutes on one thread.
+/// A panic in `f` is raised again in the caller.
+pub fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let next = AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut out = Vec::new();
+                    loop {
+                        let index = next.fetch_add(1, Ordering::Relaxed);
+                        let Some(item) = items.get(index) else {
+                            break out;
+                        };
+                        out.push((index, f(item)));
+                    }
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|worker| {
+                worker
+                    .join()
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+            })
+            .collect()
+    });
+    done.sort_by_key(|(index, _)| *index);
+    done.into_iter().map(|(_, result)| result).collect()
+}
+
+/// What the compiler makes of `shown`: the repository's corpus is compiled once per process on every core and shared, so
+/// the many tests that walk it pay one compile; a card outside it, or changed from it, is compiled now.
+pub fn compiled(shown: &PrintedCard) -> mtg_cards::compile::Compiled {
+    use std::collections::HashMap;
+    use std::sync::OnceLock;
+
+    static REPO: OnceLock<HashMap<String, (PrintedCard, mtg_cards::compile::Compiled)>> =
+        OnceLock::new();
+    let repo = REPO.get_or_init(|| {
+        let cards = printed();
+        let compiled = par_map(&cards, mtg_cards::compile::compile);
+        cards
+            .into_iter()
+            .zip(compiled)
+            .map(|(card, compiled)| (card.oracle_id.clone(), (card, compiled)))
+            .collect()
+    });
+    match repo.get(&shown.oracle_id) {
+        Some((card, compiled)) if card == shown => compiled.clone(),
+        _ => mtg_cards::compile::compile(shown),
+    }
+}

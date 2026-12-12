@@ -16,7 +16,7 @@ fn compiled_corpus() -> Vec<(PrintedCard, Compiled)> {
     printed()
         .into_iter()
         .map(|card| {
-            let compiled = compile(&card);
+            let compiled = common::compiled(&card);
             (card, compiled)
         })
         .collect()
@@ -119,4 +119,26 @@ fn the_keywords_read_are_in_the_hand_written_files() {
             }
         }
     }
+}
+
+#[test]
+fn the_shared_compile_of_the_corpus_is_the_compilers_output_and_a_changed_card_is_compiled_anew() {
+    for card in printed().iter().step_by(97) {
+        assert_eq!(common::compiled(card), compile(card), "{}", card.name);
+    }
+    let mut changed = printed()
+        .into_iter()
+        .find(|card| card.name == "Giant Growth")
+        .unwrap();
+    changed.faces[0].oracle_text = "Target creature gets +4/+4 until end of turn.".into();
+    assert_eq!(common::compiled(&changed), compile(&changed));
+    assert_ne!(
+        common::compiled(&changed),
+        common::compiled(
+            &printed()
+                .into_iter()
+                .find(|c| c.name == "Giant Growth")
+                .unwrap()
+        )
+    );
 }

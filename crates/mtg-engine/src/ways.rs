@@ -1806,18 +1806,19 @@ pub(crate) fn hx29_unhosted_mutate(
     ways: &[Way],
 ) -> Option<Way> {
     let card = state.object(id)?;
-    if card.zone() != Zone::Hand(player)
-        || !is_creature(state, id)
-        || merged::announceable(state, player, id)
-    {
+    if card.zone() != Zone::Hand(player) || !is_creature(state, id) {
         return None;
     }
+    // The keyword first: looking for a host walks every creature, and most cards in hand have no mutate.
     let cost = keywords_of(state, id)
         .into_iter()
         .find_map(|keyword| match keyword {
             Keyword::Mutate(cost) => Some(cost.clone()),
             _ => None,
         })?;
+    if merged::announceable(state, player, id) {
+        return None;
+    }
     Some(Way {
         alternative: Some(CastWay::Mutate),
         label: "Mutate".to_owned(),

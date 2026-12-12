@@ -9,15 +9,15 @@
 # A phase that passed on the same content (sources of a crate and of its workspace dependencies, Cargo.lock, toolchain)
 # leaves a stamp in ~/.cache/mtg-check; every worktree with that content skips it unless --force.
 # Test binaries and the web checks run side by side within a thread budget: the cores (MTG_TEST_THREADS) split among
-# the checks running, the biggest binary first with the most threads (RUST_TEST_THREADS fixes them); a binary is killed
-# after MTG_TEST_TIMEOUT minutes (default 40; a float is fine). Outside gate the heaviest binaries (MTG_ALONE_UNITS)
-# run one at a time on the whole share after the rest. CARGO_BUILD_JOBS (default 4) bounds the compiles.
+# the checks running, the longest first with the most threads (RUST_TEST_THREADS fixes them); a binary whose recorded
+# tests weigh enough runs as shards (MTG_SHARD_MIN, MTG_SHARD_TARGET seconds); a process is killed after
+# MTG_TEST_TIMEOUT minutes (default 40; a float is fine). CARGO_BUILD_JOBS (default: the thread share) bounds the compiles.
 # Each Postgres test binary gets a throwaway server (docker); without docker or with MTG_PG_SHARED=1 they share
 # DATABASE_URL one at a time under a machine-wide lock.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
+build_jobs="${CARGO_BUILD_JOBS:-}"
 # shellcheck source=lib/check-plan.sh
 source scripts/lib/check-plan.sh
 # shellcheck source=lib/check-run.sh
@@ -45,7 +45,7 @@ if [[ "$mode" == gate ]]; then gate=1; else run_alone=1; fi
 
 phases=("fmt" "web format" "clippy" "check" "script tests" "test build" "tests" "lock wait" "web")
 declare -A secs=()
-trap 'kill_units; pg_stop_all; [[ -z "$run_dir" ]] || rm -rf "$run_dir"; rm -f "$lease_dir/run.$$"' EXIT
+trap 'kill_units; pg_stop_all; keep_logs; [[ -z "$run_dir" ]] || rm -rf "$run_dir"; rm -f "$lease_dir/run.$$"' EXIT
 trap 'exit 130' INT TERM
 
 # --- Diff --------------------------------------------------------------------------------------------------------
@@ -246,6 +246,8 @@ on_unit_ok() {
 
 root=$(pwd)
 take_lease
+# The compiles take the thread share of this check unless CARGO_BUILD_JOBS fixes them.
+export CARGO_BUILD_JOBS="${build_jobs:-$(current_share)}"
 init_units
 # The web checks do not touch cargo: start them first, they run while the Rust phases compile.
 if [[ "$web_sel" != none ]]; then
@@ -286,6 +288,7 @@ tests_start=$SECONDS
 run_units
 secs["tests"]=$((SECONDS - tests_start))
 record_unit_secs
+record_test_history
 report_units
 
 for name in "${phases[@]}"; do
