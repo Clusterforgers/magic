@@ -1,9 +1,9 @@
 # Magic web platform
 
-Browser-hosted Magic: The Gathering for friends. Rust backend + engine, React/TypeScript client, Postgres. Design: `docs/PLAN.md`. Progress: `docs/ROADMAP.md` (continue with "Live game", then "Next up"); open card and compiler items: `docs/cards-backlog.md`. Agent briefs: `docs/agents.md`. Design notes: `docs/engine.md`, `docs/protocol.md`, `docs/server.md`, `docs/web.md`, `docs/deploy.md`, `docs/testing.md`, `docs/bots.md`, `docs/performance.md`, `docs/tutorial.md`.
+Browser-hosted Magic: The Gathering for friends. Rust backend + engine, React/TypeScript client, Postgres. Design: `docs/PLAN.md`. Work order: `docs/ROADMAP.md` (Order of work); card items: `docs/cards-backlog.md`; agent briefs: `docs/agents.md`. Design notes: `docs/engine.md`, `docs/cards-dsl.md`, `docs/protocol.md`, `docs/server.md`, `docs/web.md`, `docs/ui-design.md` (UX principles), `docs/deck-check.md`, `docs/tutorial.md`, `docs/delves.md`, `docs/bots.md`, `docs/data-sources.md`, `docs/deploy.md`, `docs/testing.md`, `docs/performance.md`.
 
 ## Layout
-- `crates/mtg-core` shared value types · `mtg-engine` rules engine (no IO) · `mtg-cards` card DSL · `mtg-import` Scryfall/MTGJSON/deck parsing · `mtg-db` Postgres schema + repositories · `mtg-cli` fetch and ingest card data · `mtg-protocol` wire types · `mtg-server` axum + sqlx · `mtg-testkit` scenarios/invariants
+- `crates/mtg-core` shared value types · `mtg-engine` rules engine (no IO) · `mtg-cards` card DSL and compiler · `mtg-import` Scryfall/MTGJSON/deck parsing · `mtg-db` Postgres schema + repositories · `mtg-cli` card data, compile, coverage · `mtg-protocol` wire types · `mtg-server` axum + sqlx · `mtg-campaign` Delves · `mtg-testkit` scenarios/invariants/bots
 - `web/` React + Vite + Tailwind + shadcn/ui + TanStack Router client; live game state in a zustand store keyed by object id
 
 ## Rules of the house
@@ -18,7 +18,7 @@ Browser-hosted Magic: The Gathering for friends. Rust backend + engine, React/Ty
 - Every change ships with tests that justify it.
 
 ## Commands
-- `scripts/check.sh [fast|rust|web|all|affected [BASE]|gate [BASE]]` runs fmt, clippy, tests (fail-fast, binaries side by side); `gate` (agents) tests only the crates the diff against the merge-base with origin/main changes, without `scripts/slow-tests.txt` and with one seed slice of `scripts/seed-slices.txt` (`MTG_SEED_SLICE`), and gates a release; `affected` (orchestrator, on main after a release) tests what the diff can break, slow tests and every seed included (`--list` shows the selection); content that passed skips its phases (`--force` reruns); `scripts/setup.sh` enables the git hooks once.
+- `scripts/check.sh [fast|rust|web|all|affected [BASE]|gate [BASE]] [--force] [--list]` runs fmt, clippy and tests (`docs/testing.md`). Agents run `gate`: the crates the diff against origin/main changes, without `scripts/slow-tests.txt`, one seed slice (`MTG_SEED_SLICE`). The orchestrator runs `affected` or `all` once per batch. Phases that passed on the same content are skipped (`--force` reruns); `--list` shows the selection. `scripts/setup.sh` enables the git hooks once.
 - `scripts/release.sh [vX.Y.Z]` builds the two images, pushes them to the cluster registry, points the manifests at the tag and waits for the rollout; `--rollback vX.Y.Z` returns to an older tag (`docs/deploy.md`).
 - Raw: `cargo fmt --all` · `cargo clippy --workspace --all-targets -- -D warnings` · `cargo test --workspace`
 - `docker compose up -d db` starts local Postgres; DB tests use `sqlx::test`, and `sqlx::query!` is checked offline against committed `.sqlx/` (refresh steps in `.cargo/config.toml`).
@@ -31,9 +31,9 @@ Browser-hosted Magic: The Gathering for friends. Rust backend + engine, React/Ty
 - Keep context small: short tool output (`-q`, `tail`, `grep`), never re-read files already seen, delegate big work to agents with short briefs (`docs/agents.md`), suggest `/compact` between roadmap items.
 - Delegate in pieces of about 15 minutes; agents commit after every finished module (`wip:` prefix for unfinished checkpoints).
 - Build in roadmap order (`docs/ROADMAP.md`, Order of work): structure before additions, and a new event, decision or view field comes with its web support in the same piece.
-- Finish a roadmap item in its own commit: delete its line, make a leftover a new lettered item and name a new area under Done. After a restart, run `git worktree list` and read each worktree's status before resuming work.
+- Finish a roadmap item in its own commit: delete its line, make a leftover a new lettered item and add a new area under Done. After a restart, run `git worktree list` and read each worktree's status before resuming work.
 - Review agent output against these rules and run `scripts/check.sh` on the merged result before accepting it.
 
 ## Git
 Never add Claude as co-author or any attribution line to commits or PR descriptions.
-The `commit-msg` hook rejects attribution lines and runs fmt + clippy unless the message starts with `wip:`.
+The `commit-msg` hook rejects attribution lines and runs `scripts/check.sh fast` unless the message starts with `wip:`.

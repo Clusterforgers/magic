@@ -207,7 +207,7 @@ function VerdictBar({ card, ready, sending, send, reload, keys, className }: Ver
 }
 
 /**
- * One card to read (docs/web.md, Reading cards): its name and read state, the read sheet, and the verdict. Correct and
+ * One card to read (docs/web.md, Reviewing cards): its name and read state, the read sheet, and the verdict. Correct and
  * Wrong wait `READ_DELAY_MS` after the card appears, a `wrong` needs a note, and a draft that changed meanwhile asks to
  * be loaded again.
  */

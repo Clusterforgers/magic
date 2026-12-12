@@ -1,17 +1,17 @@
 # Cards backlog
 
-Open card, compiler and wording items by code area; the rules of `docs/ROADMAP.md` apply (one line per item, claims, ids). The gap ledger (`mtg-cli check-rules --gaps`, `coverage --all`) ranks them by the popularity of the cards they hold back. Design: `docs/cards-dsl.md`.
+Open card, compiler and wording items by code area, under the rules of `docs/ROADMAP.md`; the gap ledger (`mtg-cli check-rules --gaps`, `coverage --all`) ranks them by the popularity of the cards they hold back. Design: `docs/cards-dsl.md`.
 
 ## Generality
 
 - [ ] (gn1a) Blame names the unwritten part of a `Replacement`, `Rule` and `CostModifier` ability instead of "the combination"; splits 54 ledger cards into node gaps (Academy Manufactor, Harmonic Prodigy, Urza's Incubator); `mtg-cards/src/proposal/blame.rs`
-- [ ] (gn1b2) Reader atoms and writers for the general amounts (`BasePower`, `Distinct` colors, `CommanderColors`, `TriggeringTargets`, `Tally`, `TurnNumber`, `StartingPlayer`) and the amount of damage prevented this way; War Room, Faeburrow Elder, Kutzil, Idol of Oblivion, Ashling, Flame Dancer; `compile/read/amounts.rs`, `facts.rs`, `resolve/mod.rs` (Resolving record of prevented damage)
+- [ ] (gn1b2) Reader atoms and writers for the general amounts (`BasePower`, `Distinct` colors, `CommanderColors`, `TriggeringTargets`, `Tally`, `TurnNumber`, `StartingPlayer`) and damage prevented this way (War Room, Kutzil, Idol of Oblivion); `compile/read/amounts.rs`, `facts.rs`
 - [ ] (gn1e2) Mana abilities still `Ability.ManaAbility.Other`: an amount that depends on the chosen colour (Nykthos, Shrine to Nyx: devotion to that colour), effects before the mana beyond a counter on the source, a granted mana ability (Urza's Saga), and a mana-free cost without {T}; `mana_shape` in `mtg-cards/src/assemble.rs`, `mana_ability.rs`
 - [ ] (gn1i) Zone statics: `Static.affected` on the stack, hand, graveyard or exile for cast keywords, `uses` for "the next spell" and `Shield.uses` for "the next time"; frees about 11 ledger cards (Imoti, Lier, Archway of Innovation, Words of Worship); `ability.rs`, `effect.rs`, engine casting
 - [ ] (gn1j) Writer composition: a frame writes with parts that write alone, for the combinations gn1a names (after gn1a); frees about 27 ledger cards (Sylvan Library, Vanquisher's Banner, Emry, Lurker of the Loch); `compile/read/render`
 - [ ] (gn1k) Activated-ability modifiers: a `CostModifier` with `change: Instead(cost)` and loyalty abilities activated twice (`activating` already names the ability kind); frees about 10 ledger cards; `ability.rs`, engine announcement
 - [ ] (gn1la) A permanent that returns to the battlefield with its card types set ("it's an enchantment", Enduring Vitality); `Destination::Battlefield`
-- [ ] (p170d) Contraption wordings left: the effects of 21 crank abilities no reader knows yet (dice differences, granted abilities, "becomes an artifact", "must be blocked"), an object that assembles ("this creature assembles", "it assembles"), "assemble X Contraptions" and an amount ("a number of Contraptions equal to"), "reassembles target Contraption" (Suspicious Nanny) and moving the CRANK! counter by an ability (Clock of DOOOOOOOOOOOOM!); `compile/read/p170c_contraptions.rs`
+- [ ] (p170d) Contraption wordings left: 21 crank effects no reader knows, "this creature assembles", "assemble X Contraptions", "reassembles target Contraption" (Suspicious Nanny), moving the CRANK! counter (Clock of DOOOOOOOOOOOOM!); `compile/read/p170c_contraptions.rs`
 
 ## Forge coverage
 
@@ -26,11 +26,11 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (fe1s) Actions of `Did` that need an event first (`Voted`, `Sought`, `AbilityResolved`, `Stationed`, `Trained`, `GameStarted`) with web support, and the reader and writer wordings of `Did`; `detect/did.rs`
 - [ ] (ep26a) Changes of targets with a condition on the old target (Meddle, Quicksilver Dragon: "only one target and that target is a creature"); `replace.rs`, `resolve/prim/retarget.rs`
 - [ ] (ep27a) Engine families of the API notes (`ep27-families.tsv`) still open: boast, exhaust and ninjutsu as mana spending restrictions (an exhaust marker distinct from "Activate only once"); a random look at one card of a hand (Urza's Bauble); conditional flash that checks the spell (its X, targets or teamwork); `replace.rs`, `parts/`, `activation_kind.rs`
-- [ ] (ep28a) History and duration families still open: Forge `Effect | EffectOwner$` with a turn duration ("until that player's next turn": Sphinx's Decree, Willie Lumpkin) and previous-turn object tallies; target players of other facts (dealt damage by this source, more X than the active player for the Oaths, other than the card's owner or the enchanted player); Forge's `UntilYourNextUpkeep` still maps to `UntilYourNextTurn` (a g13h test pins it); entering with a variable or several counter kinds; `effects.rs`, `turn_summary.rs`, `translate/valid.rs`, `translate/effects_obj.rs`
-- [ ] (ep30a) Open families: a damage shield over two recipients whose prevented damage is dealt elsewhere (Channel Harm, Comeuppance, Refraction Trap: `DamageDone-DealDamage`, `ReplaceDamage`) or gains life from a source of a colour (Shadowbane), a remembered player and their permanents (Lightning, Army of One); two repeatable costs counted apart (Primitive Justice); "any number of" counters between two targets with the same controller (Bioshift); `replacements_damage.rs`, `ep30_paid.rs`, `effects_verbs.rs`
-- [ ] (ep31a) Copy and predicate leftovers: an ability copy from a colorless or emblem source (Abstruse Archaic), a named token attached on entering (Domesticated Mammoth), copies of a spell with `ChooseOnlyOne`/`CantCopy` (Gogo), "has an activated ability" of other shapes (`hasAbility Activated`), `firstTurnControlled`, `attackedLastTurn`, `SharesCMCWith`; `modify.rs`, `rules.rs`, `translate/effects_effect.rs`, `translate/effects_verbs3.rs`, `translate/filter.rs`
+- [ ] (ep28a) History and duration families: Forge `Effect | EffectOwner$` until that player's next turn (Sphinx's Decree), previous-turn object tallies, target players of other facts (the Oaths), Forge `UntilYourNextUpkeep` (now `UntilYourNextTurn`), entering with variable or several counter kinds; `effects.rs`, `turn_summary.rs`, `translate/valid.rs`
+- [ ] (ep30a) Open families: a damage shield whose prevented damage is dealt elsewhere (Channel Harm, Refraction Trap), life from a source of a colour (Shadowbane), a remembered player (Army of One), two repeatable costs counted apart (Primitive Justice), counters moved between two targets (Bioshift); `replacements_damage.rs`, `effects_verbs.rs`
+- [ ] (ep31a) Copy and predicate leftovers: an ability copy from a colorless or emblem source (Abstruse Archaic), a named token attached on entering (Domesticated Mammoth), `ChooseOnlyOne`/`CantCopy` (Gogo), `hasAbility Activated`, `firstTurnControlled`, `attackedLastTurn`, `SharesCMCWith`; `translate/filter.rs`, `translate/effects_*.rs`
 - [ ] (ep26b) A mana ability whose amount reads the exiled creature (Food Chain: one way per creature the cost may take); `parts/`, `mana_ability.rs`
-- [ ] (gn1ha) Combat and lock leftovers: Forge `CantHaveKeyword$` without a matching `RemoveKeyword$` and of `AnimateAll`, `RemoveKeywords$` of `AnimateAll` onto `LockKeyword`, "must be blocked by exactly one / two or more creatures" (`MaxBlockers`, `MinBlockers` with `MustBeBlocked`), `IgnoreShroud`, statics carried by an `Effect` SVar (`StaticAbilities$ CanAttack`), ward that does not trigger under `IgnoreHexproof`; `translate/statics_rules.rs`, `compile/read`
+- [ ] (gn1ha) Combat and lock leftovers: Forge `CantHaveKeyword$`/`RemoveKeywords$` of `AnimateAll` onto `LockKeyword`, `MaxBlockers`/`MinBlockers` with `MustBeBlocked`, `IgnoreShroud`, statics in an `Effect` SVar, ward under `IgnoreHexproof`; `translate/statics_rules.rs`
 - [ ] (fe1q) Keyword macro that waits for another node: Double team (a conjured duplicate: `fe1j`); `macros.rs`, `compile/keywords.rs`
 - [ ] (fe1h) `Duration::Perpetual`: a modification that follows the card across zones (Alchemy), and clearing it; frees 158 scripts (Begin Anew, Cottontail Caretaker, Ethereal Grasp); `modify.rs`, engine card identity and `layers.rs`
 - [ ] (fe1j) `Heist` and intensity (`Starting intensity`, `Intensify`, `Amount::Intensity`) beside the existing `Effect::Conjure`; frees scripts with spellbook cards (Argothian Uprooting, Bladehold Cleaver); `effect.rs`, `resolve/prim/`, web spellbook prompt
@@ -41,14 +41,21 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (fe1mf) `AltCast.then`: the abilities of a way carried on the node and gated by `CastWith` by the engine (a new `AbilitySource`), so a table row holds its riders; and `Effect::CastFromZone { way }` for the table ways
 - [ ] (fe1ka) Costs in the announcement that are left: flash at a price and the compiler readers and renderers for Spree and Tiered mode costs (Requisition Raid, Great Train Heist); `keyword.rs`, `effect.rs`, `announce/price.rs`
 - [ ] (fe1oa) `Waterbend` in an optional additional cost and in ward of a spell: the helpers are offered for activated abilities and required additional costs only; `cost.rs`, engine `price.rs`, `announce/total.rs`
-- [ ] (fe2) Split into pieces the rest of the matrix: `MayLook`, `GainAbilitiesOf`, `AssignAsUnblocked` (184 scripts), planar deck and die (176), Vanguard (106), Archenemy (102), stickers (88), contraptions (66), the Ring (54), mana replacement and conversion (52), conspiracies (50), speed (49), durations (48), attractions (45), `ReplaceWhen::Did` (41), `SetStatus` with Case (40), library position N (36), outside the game (26), combat changes (19), specialize (19), Mindslaver (15), meld (14), text changes (14), turn face down (11), ante (9), ownership and turn order (8), one-offs (63); `orch/forge-matrix/matrix.tsv`
+- [ ] (fe2) Split the rest of the Forge matrix into pieces (`orch/forge-matrix/matrix.tsv`): `MayLook`, `GainAbilitiesOf`, `AssignAsUnblocked` (184 scripts), planar deck (176), Vanguard (106), Archenemy (102), stickers (88), contraptions (66), the Ring (54), mana conversion (52), conspiracies (50), speed (49), and smaller families
 
-## Costs and casting
+## Costs, casting and mana
 
 - [ ] (g2e) The mode prompt offers a mode with X in its target filter only when some payable X has its targets, so choosing a mode never backs the cast out
 - [ ] (g5c) Convoke and delve picks are public to every seat in the protocol projection, with a hidden-information test
 - [ ] (g6d) Cost parts other than mana for multikicker, suspend, overload and foretell; frees about 5 cards (Arrogant Poet, Owlin Shieldmage, Skullmane Baku)
 - [ ] (r6003c) Names beyond one chosen as the permanent enters: a land name chosen by a trigger (Petrified Hamlet)
+- [ ] (c1j) A mana ability that takes permanents and is used more than once in a payment may take its own source with its last use (Skirk Prospector)
+- [ ] (c1k) The triggered mana abilities of a nonland permanent and with a condition (Kinnan, Bonder Prodigy)
+- [ ] (c1l) Mana abilities still unread: Domain counts, X mana by a where clause, counted sacrifices, mana not for generic costs (Springjack Pasture)
+- [ ] (r2d) Costs in the engine: `PayLife.Counted`, `PayEnergy.Counted`, `Discard.Counted`, `Untap`, `OneOf`, `ReturnToHand`, `Pay.ExileSelf`; frees about 12 cards (G'raha Tia, Confiscation Coup, Order of Whiteclay)
+- [ ] (r1va) Reductions of other activated abilities: "abilities of Foods", "the first activated ability each turn"; frees about 12 cards (Sam, Loyal Attendant, Tezzeret, Betrayer of Flesh)
+- [ ] (r1vb) Reductions granted for later spells: counts of opponents attacked or energy paid, the first face-down or X spell; frees about 12 cards (Kaza, Roil Chaser, Kadena)
+- [ ] (c14a) The rest of the top coverage blockers: Multiclass Baldric, six spell lines and rules for the 61 other prepare cards; frees about 70 cards (Ponder)
 
 ## Faces and copies
 
@@ -60,20 +67,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (o2fc) Token copies that attack a player ("for each opponent, create a token copy that attacks that opponent") and storm riders (Skull Storm's "each opponent who can't loses half their life"); frees about 10 cards (Skull Storm, The Scarab God)
 - [ ] (o2fd) Populate X times and populate for each (Full Flowering)
 - [ ] (o1d) A copy-granted static reads its trigger from the copy that left in the same batch
-
-## Attachments
-
-- [ ] (m4) A Fortification that is also a creature (CR 301.6): the attachment check and a test
-
-## Mana and costs
-
-- [ ] (c1j) A mana ability that takes permanents and is used more than once in a payment may take its own source with its last use (Skirk Prospector)
-- [ ] (c1k) The triggered mana abilities of a nonland permanent and with a condition (Kinnan, Bonder Prodigy)
-- [ ] (c1l) Mana abilities still unread: Domain counts, X mana by a where clause, counted sacrifices, mana not for generic costs (Springjack Pasture)
-- [ ] (r2d) Costs in the engine: `PayLife.Counted`, `PayEnergy.Counted`, `Discard.Counted`, `Untap`, `OneOf`, `ReturnToHand`, `Pay.ExileSelf`; frees about 12 cards (G'raha Tia, Confiscation Coup, Order of Whiteclay)
-- [ ] (r1va) Reductions of other activated abilities: "abilities of Foods", "the first activated ability each turn"; frees about 12 cards (Sam, Loyal Attendant, Tezzeret, Betrayer of Flesh)
-- [ ] (r1vb) Reductions granted for later spells: counts of opponents attacked or energy paid, the first face-down or X spell; frees about 12 cards (Kaza, Roil Chaser, Kadena)
-- [ ] (c14a) The rest of the top coverage blockers: Multiclass Baldric, six spell lines and rules for the 61 other prepare cards; frees about 70 cards (Ponder)
 
 ## Keywords and cast ways
 
@@ -96,6 +89,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 ## Statics, attachments and mutate
 
+- [ ] (m4) A Fortification that is also a creature (CR 301.6): the attachment check and a test
 - [ ] (c7l) The attacking player who chooses the target and the mode of a trigger the Curse controls (Curse of Inertia)
 - [ ] (c7m) Quoted abilities that are rules or make tokens (Nerd Rage)
 - [ ] (c7n) "they gain decayed" after a choice of a card in each player's graveyard (Ghouls' Night Out)
@@ -109,7 +103,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 ## Compiler wordings
 
-- [ ] (dl1) The four Delves boss deck cards on the content test's pending list play automatically: Leonin Relic-Warder (its compiled linked triggers read back as printed: a corpus card), Wayta, Trainer Prodigy (an activation's reduction counts its own targets), Ripples of Potential (proliferate binds the permanents it put counters on), Plumb the Forbidden (its draft lacks "copy this spell for each creature sacrificed this way", and the checker files that sentence under the additional cost).
+- [ ] (dl1) The four Delves boss deck cards on the content test's pending list play automatically: Leonin Relic-Warder (linked triggers), Wayta, Trainer Prodigy (a reduction counting its own targets), Ripples of Potential (proliferate binds its permanents), Plumb the Forbidden (the per-sacrifice copy)
 - [ ] (dl2) The 146 boss deck cards that play from Forge or read drafts reach the test corpus, so the simulator plays them: a corpus that loads approved drafts, or drafts the checker accepts.
 - [ ] (t16c) The follow-up of a destroy read and written by the compiler ("If an artifact is destroyed this way, its controller draws a card" as an `If` of `Performed`; the checker writes it, the compiler does not read it); frees Acolyte Hybrid
 - [ ] (t16d) The single wording left on Warhammer 40,000 cards: "the next spell you cast this turn has cascade", "life lost this turn" as an amount, "a card exiled with it", "choose ... at random"

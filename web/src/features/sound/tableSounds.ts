@@ -1,5 +1,5 @@
 /**
- * The sounds of what a batch did at the table (docs/ui-audit.md, Game feel): pure over the batch's events, so it is
+ * The sounds of what a batch did at the table (docs/ui-design.md, Feel): pure over the batch's events, so it is
  * tested without audio. Every sound comes from an event every seat's log holds (a draw or a shuffle of another seat
  * is its hidden event, which says no more than that it happened), so every seat hears the same; nothing reads timing.
  */
