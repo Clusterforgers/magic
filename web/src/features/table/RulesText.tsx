@@ -3,12 +3,10 @@
  * "target …" phrase with a crosshair and set apart, and keywords as `KeywordText` does. Every symbol keeps its printed
  * form for a screen reader and for copying, so the text reads the same without the pictures.
  */
-import { Crosshair, RotateCcw, RotateCw } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { Crosshair } from 'lucide-react'
 import { KeywordText } from './Keyword'
-import { Pip } from './ManaPips'
-import { PIP } from './cardSize'
 import { rulesPieces, splitCost } from './rulesText'
+import { ManaMark, TapMark } from './SymbolText'
 
 const SYMBOL = 'mx-px inline-flex size-4 align-[-3px] text-xs'
 
@@ -21,43 +19,10 @@ export function RulesText({ text, className }: { text: string; className?: strin
           case 'text':
             return <KeywordText key={index} text={piece.text} />
           case 'mana':
-            return (
-              <span key={index} data-symbol={piece.pip.symbol}>
-                <span className="sr-only">{piece.text}</span>
-                {piece.pip.split === undefined ? (
-                  // The letter is drawn by CSS, so the line's text stays the card's words.
-                  <span
-                    aria-hidden="true"
-                    data-letter={piece.pip.text}
-                    className={cn(
-                      SYMBOL,
-                      'items-center justify-center rounded-full leading-none font-bold ring-1 ring-foreground/25 before:content-[attr(data-letter)]',
-                      PIP[piece.pip.tone],
-                    )}
-                  />
-                ) : (
-                  <Pip pip={piece.pip} sizeClass={SYMBOL} />
-                )}
-              </span>
-            )
+            return <ManaMark key={index} pip={piece.pip} text={piece.text} sizeClass={SYMBOL} />
           case 'tap':
-          case 'untap': {
-            const Icon = piece.kind === 'tap' ? RotateCw : RotateCcw
-            return (
-              <span key={index} data-symbol={piece.kind}>
-                <span className="sr-only">{piece.text}</span>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    SYMBOL,
-                    'items-center justify-center rounded-full bg-muted text-foreground ring-1 ring-foreground/25',
-                  )}
-                >
-                  <Icon className="size-2.5" strokeWidth={3} />
-                </span>
-              </span>
-            )
-          }
+          case 'untap':
+            return <TapMark key={index} kind={piece.kind} text={piece.text} sizeClass={SYMBOL} />
           case 'target':
             return (
               <span key={index} data-slot="rules-target" className="font-medium text-foreground">

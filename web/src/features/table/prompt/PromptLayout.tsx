@@ -39,6 +39,7 @@ import { StopsDock } from '../stops/StopsDock'
 import { HomeSlotsContext, useDecisionHome } from './useDecisionHome'
 import { PickOnBoardContext, usePickOnBoardHost } from './pickOnBoard'
 import { PickOnBoardButton } from './PickOnBoardButton'
+import { SymbolText } from '../SymbolText'
 
 /** The coach's anchors of a decision's home: its question and its primary answer. */
 const QUESTION = anchor('ask.question')
@@ -73,7 +74,7 @@ function LiveText({
       aria-atomic="true"
       className={cn('text-sm font-medium', className)}
     >
-      {words}
+      {typeof words === 'string' ? <SymbolText text={words} /> : words}
     </p>
   )
 }

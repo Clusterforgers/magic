@@ -9,6 +9,7 @@ import { useSeatNamer } from './names'
 import { anchorOf, useBlockedTell, waitingLine } from './blockedTell'
 import type { TellAnchor } from './blockedTell'
 import { waitingOn, waitingText } from './turnText'
+import { SymbolText } from './SymbolText'
 
 /** The gutter the line keeps from the window's sides, in px. */
 const GUTTER = 16
@@ -83,7 +84,7 @@ export function BlockedTell() {
       style={{ left, width, ...place }}
     >
       <p className="rounded-md bg-popover px-3 py-1.5 text-center text-sm leading-5 text-popover-foreground shadow-md ring-1 ring-foreground/15">
-        {line}
+        <SymbolText text={line} />
       </p>
     </div>
   )

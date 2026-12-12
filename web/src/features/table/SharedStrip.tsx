@@ -105,7 +105,8 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
       data-region="shared"
       {...anchor('shared')}
       data-your-turn={yourTurn || undefined}
-      className="relative z-20 min-h-0 max-sm:[&_[data-slot=combat-key]]:hidden"
+      // Only the sheet takes presses: the corner beside it is the pod column's.
+      className="pointer-events-none relative z-20 min-h-0 max-sm:[&_[data-slot=combat-key]]:hidden"
     >
       <div
         data-slot="shared-sheet"
@@ -116,7 +117,7 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
         // The edge takes the colour of the phase; on your turn the gold glow of `your-turn-cue` lies outside it.
         data-themed=""
         className={cn(
-          'strip-room absolute inset-0 flex items-center overflow-hidden plaque rounded-xl border-2 border-phase px-3 max-sm:px-2',
+          'strip-room pointer-events-auto absolute inset-0 flex items-center overflow-hidden plaque rounded-xl border-2 border-phase px-3 max-sm:px-2',
           yourTurn && 'your-turn-cue',
         )}
       >

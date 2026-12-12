@@ -14,7 +14,7 @@ import { crowdFoldsLands, gridPodsOneRow } from './boardSplit'
 import { LandSummary } from './LandSummary'
 import { BoardZoomContext, useZoomClose } from './boardZoom'
 import type { CardSize } from './cardSize'
-import { POD_COLUMN_PX } from './layout'
+import { POD_COLUMN_PX, POD_LIFT_VARS } from './layout'
 import type { PodPlace, SeatPlan } from './layout'
 import { useSeatNamer } from './names'
 import { SeatDot } from './PodParts'
@@ -47,15 +47,18 @@ interface SeatAreaProps {
   oneRow?: boolean
   /** A one-row line pod keeps to its name row, its figures a tap away (`SeatPanel` `fold`). */
   foldPod?: boolean
+  /** The pod column also takes the corner the strip leaves beside it (`podLift`): your own pod off a boss fight. */
+  liftPod?: boolean
 }
 
 /**
  * The pod of a seat as a column beside its board. The pod lays its rows and sizes its pictures by the column's height
  * alone, which the board split gives and nothing inside the pod changes; a column too short for a cramped pod scrolls.
  * On a large screen the column is wider (`podColumnPx`) and the pod inside is drawn that many times its design size
- * (`zoom`), so its words, figures and pictures grow with the cards beside it.
+ * (`zoom`), so its words, figures and pictures grow with the cards beside it. A lifted column (`lift`) reaches over
+ * the corner the strip leaves free, by the margins the table's frame sets (`podLift`).
  */
-function PodColumn({ seat }: { seat: PlayerId }) {
+function PodColumn({ seat, lift = false }: { seat: PlayerId; lift?: boolean }) {
   const column = useRef<HTMLDivElement>(null)
   useEdgeFade(column)
   const box = useContentBox(column)
@@ -67,7 +70,8 @@ function PodColumn({ seat }: { seat: PlayerId }) {
       ref={column}
       data-slot="pod-column"
       data-scale={scale === 1 ? undefined : scale}
-      style={{ width: POD_COLUMN_PX * scale } as CSSProperties}
+      data-lift={lift || undefined}
+      style={{ width: POD_COLUMN_PX * scale, ...(lift ? POD_LIFT_STYLE : null) } as CSSProperties}
       // No scrollbar: one that came and went would change the pod's width under it.
       className="fade-scroll min-h-0 shrink-0 [scrollbar-width:none]"
     >
@@ -84,6 +88,12 @@ function PodColumn({ seat }: { seat: PlayerId }) {
   )
 }
 
+/** The margins of a lifted pod column: the frame's lift above and below, nothing outside a table. */
+const POD_LIFT_STYLE: CSSProperties = {
+  marginTop: `calc(-1 * var(${POD_LIFT_VARS.top}, 0px))`,
+  marginBottom: `calc(-1 * var(${POD_LIFT_VARS.bottom}, 0px))`,
+}
+
 /** One seat: its pod and its battlefield, side by side or one over the other. */
 export const SeatArea = memo(function SeatArea({
   seat,
@@ -95,6 +105,7 @@ export const SeatArea = memo(function SeatArea({
   zones = true,
   oneRow = false,
   foldPod = false,
+  liftPod = false,
 }: SeatAreaProps) {
   const aside = pod === 'aside'
   const defender = useDefenderClick(seat)
@@ -139,7 +150,7 @@ export const SeatArea = memo(function SeatArea({
             <LandSummary seat={seat} owner={owner} density="tile" />
           </div>
         ) : null}
-        {pod === 'aside' ? <PodColumn seat={seat} /> : null}
+        {pod === 'aside' ? <PodColumn seat={seat} lift={liftPod} /> : null}
         {/* A line pod is on the table's middle side of its board: over an opponent's, under yours, by your hand. */}
         {pod === 'line' && facing === 'far' ? (
           <SeatPanel seat={seat} variant="line" oneRow={oneRow} fold={foldPod} />

@@ -20,6 +20,7 @@ import type { EffectFacts, EffectIcon, EffectTone } from './playerEffects'
 import { useStable } from './useStable'
 import { usePreviewHandlers } from './usePreviewHandlers'
 import { useSeatNamer } from './names'
+import { SymbolText } from './SymbolText'
 
 const ICON: Record<EffectIcon, LucideIcon> = {
   shield: Shield,
@@ -122,7 +123,7 @@ function EffectChip({ effect, density }: { effect: EffectFacts; density: Exclude
     <Tooltip>
       <TooltipTrigger render={chip} />
       <TooltipContent side="bottom" className="max-w-64">
-        {effect.detail}
+        <SymbolText text={effect.detail} />
       </TooltipContent>
     </Tooltip>
   )
