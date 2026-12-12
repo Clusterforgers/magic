@@ -137,17 +137,36 @@ const sentenceEnd = (text: string, from: number): number => {
   return at < 0 ? text.length : at + 1
 }
 
+/** Whether `at` lies inside parentheses of `text`: reminder text, which no question asks about. */
+const inReminder = (text: string, at: number): boolean =>
+  text.lastIndexOf('(', at) > text.lastIndexOf(')', at)
+
+/** The starts of `words` in `lower` outside reminder text. */
+const startsOf = (lower: string, words: string): number[] => {
+  const found: number[] = []
+  for (let at = lower.indexOf(words); at >= 0; at = lower.indexOf(words, at + 1)) {
+    if (!inReminder(lower, at)) found.push(at)
+  }
+  return found
+}
+
 /**
  * The "you may" clause of a card's own text that `question` asks about ("Pay {1}?"), with the sentences that depend on
- * it: for a spell, whose text the server does not send. The same rule as the server's for an ability.
+ * it: for a spell, whose text the server does not send. The same rule as the server's for an ability, except that the
+ * card's text holds all its abilities and reminder text: a question whose words are not found marks the card's one
+ * "you may", and nothing when it has more than one.
  */
 export function mayClause(text: string, question: string): readonly [number, number] | undefined {
   const lower = text.toLowerCase()
   const stem = question.trim().replace(/\?+$/, '').toLowerCase()
   const may = 'you may '
-  let start = stem === '' ? -1 : lower.indexOf(stem)
+  let start = stem === '' ? -1 : (startsOf(lower, stem)[0] ?? -1)
   if (start >= 0 && lower.slice(0, start).endsWith(may)) start -= may.length
-  if (start < 0) start = lower.indexOf(may)
+  if (start < 0) {
+    const mays = startsOf(lower, may)
+    if (mays.length !== 1) return undefined
+    start = mays[0] ?? -1
+  }
   if (start < 0) return undefined
   let end = sentenceEnd(text, start)
   for (;;) {

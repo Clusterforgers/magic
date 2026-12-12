@@ -166,6 +166,8 @@ pub struct AttemptLimits {
     pub read_requests_per_user: u32,
     /// Marks and unmarks of cards to fix one account may make inside `window`; both count.
     pub fix_mark_writes_per_user: u32,
+    /// Crash reports of the web client one address may send inside `lobby_window`; the rest are dropped.
+    pub client_errors_per_ip: u32,
 }
 
 impl Default for AttemptLimits {
@@ -184,6 +186,7 @@ impl Default for AttemptLimits {
             favourite_writes_per_user: 200,
             read_requests_per_user: 120,
             fix_mark_writes_per_user: 200,
+            client_errors_per_ip: 10,
         }
     }
 }

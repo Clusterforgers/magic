@@ -6,6 +6,7 @@ Abominable Treefolk
 Abomination, World Ravager
 Aboroth
 Absolver Thrull
+Abstract Paintmage
 Abuelo's Awakening
 Abundant Growth
 Abzan Advantage
@@ -893,6 +894,7 @@ Elder Deep-Fiend
 Elder Gargaroth
 Elder Owyn Lyons
 Eldrazi Conscription
+Eldrazi Temple
 Eldritch Immunity
 Electric Revelation
 Electro's Bolt
@@ -3074,6 +3076,7 @@ The Eleventh Doctor
 The Everforger
 The Face of Boe
 The Fallen
+The Flux
 The Gaffer
 The Great Henge
 The Guardian of Forever

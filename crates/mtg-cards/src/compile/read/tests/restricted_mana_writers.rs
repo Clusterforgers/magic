@@ -17,7 +17,9 @@ fn any_color(only: &str) -> String {
 
 const TURTLE: &str = r#"[{"Spell":{"subtypes":["Ninja","Turtle"]}}]"#;
 const HERO: &str = r#"[{"Spell":{"subtypes":["Hero"]}},{"Ability":{"subtypes":["Hero"]}}]"#;
-const TIME_LORD: &str = r#"[{"Spell":{"subtypes":["Time Lord","Alien"]}},{"Ability":{"subtypes":["Time Lord","Alien"]}}]"#;
+const TIME_LORD: &str = r#"[{"Spell":{"subtypes":["Time Lord","Alien"]}},{"Ability":{"subtypes":["Time Lord","Alien"],"facts":["OnBattlefield"]}}]"#;
+/// Heroes on the battlefield ("abilities of Heroes", CR 109.2).
+const HERO_PERMANENTS: &str = r#"[{"Spell":{"subtypes":["Hero"]}},{"Ability":{"subtypes":["Hero"],"facts":["OnBattlefield"]}}]"#;
 
 #[rstest]
 #[case::turtle_lair(
@@ -37,7 +39,7 @@ const TIME_LORD: &str = r#"[{"Spell":{"subtypes":["Time Lord","Alien"]}},{"Abili
     "{T}: Add one mana of any color. Spend this mana only to cast a Hero spell or to activate an ability of a Hero source."
 )]
 #[case::heroes_in_the_plural(
-    HERO,
+    HERO_PERMANENTS,
     "{T}: Add one mana of any color. Spend this mana only to cast Hero spells or activate abilities of Heroes."
 )]
 #[case::gallifrey_council_chamber(
@@ -45,7 +47,7 @@ const TIME_LORD: &str = r#"[{"Spell":{"subtypes":["Time Lord","Alien"]}},{"Abili
     "{T}: Add one mana of any color. Spend this mana only to cast a Time Lord or Alien spell or activate an ability of a Time Lord or Alien."
 )]
 #[case::an_ability_of_an_elemental(
-    r#"[{"Spell":{"subtypes":["Elemental"]}},{"Ability":{"subtypes":["Elemental"]}}]"#,
+    r#"[{"Spell":{"subtypes":["Elemental"]}},{"Ability":{"subtypes":["Elemental"],"facts":["OnBattlefield"]}}]"#,
     "{T}: Add one mana of any color. Spend this mana only to cast an Elemental spell or activate an ability of an Elemental."
 )]
 fn restricted_mana_is_written_as_the_card_words_it(#[case] only: &str, #[case] text: &str) {
@@ -134,7 +136,7 @@ fn another_use_is_not_the_text(#[case] only: &str, #[case] text: &str) {
     "{T}: Add one mana of any color. Spend this mana only to cast Vampire, Cleric, and/or Demon spells."
 )]
 #[case::vedalken_engineer(
-    r#"[{"Spell":{"types":["Artifact"]}},{"Ability":{"types":["Artifact"]}}]"#,
+    r#"[{"Spell":{"types":["Artifact"]}},{"Ability":{"types":["Artifact"],"facts":["OnBattlefield"]}}]"#,
     "{T}: Add one mana of any color. Spend this mana only to cast artifact spells or activate abilities of artifacts."
 )]
 #[case::flamebraider(

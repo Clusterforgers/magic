@@ -30,7 +30,7 @@
                   "mana": { "AnyColor": 1 },
                   "only": [
                     { "Spell": { "subtypes": ["Elemental"] } },
-                    { "Ability": { "subtypes": ["Elemental"] } }
+                    { "Ability": { "subtypes": ["Elemental"], "facts": ["OnBattlefield"] } }
                   ]
                 }
               }

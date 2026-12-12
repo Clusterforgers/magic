@@ -60,4 +60,9 @@ total?: Total,
  * The legal objects the cost of the same spell or ability already takes and moves (sacrificed, exiled, returned):
  * such a target is a new object by then and the spell or ability will not reach it (CR 400.7, 608.2b).
  */
-paid?: Array<ObjectId>, };
+paid?: Array<ObjectId>, 
+/**
+ * For a specification of a mode of a modal spell or ability, the mode's index on the card and the specification's
+ * index among that mode's; `None` for any other.
+ */
+mode?: [number, number], };

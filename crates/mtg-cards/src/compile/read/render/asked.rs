@@ -94,6 +94,12 @@ pub fn asked_clause(
     None
 }
 
+/// The span of the bullet line of `mode` (counted from 0) in `text`, without its bullet, in bytes; `None` when the
+/// text has no such line.
+pub fn mode_line(text: &str, mode: usize) -> Option<Range<usize>> {
+    bullet(text, 0..text.len(), mode)
+}
+
 /// The words of an ability as the table shows them: the writer's, else the first of the wordings written for its
 /// effects as a whole (`written_variants`); `None` when neither words it.
 pub fn rules_words(ability: &Ability) -> Option<String> {
