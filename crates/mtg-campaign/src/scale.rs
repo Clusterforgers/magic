@@ -36,7 +36,7 @@ pub const FADE_RELICS: usize = 6;
 /// The share of the window's pressure, in percent, either of two heroes may take from [`DUO_SPREAD_FROM`] before the
 /// boss leaves them alone (the engine's default is 60).
 pub const DUO_CAP: u32 = 50;
-/// A boss's starting life against two heroes from [`DUO_SPREAD_FROM`], in place of [`Scale::boss_life`]'s 55.
+/// The starting life of an eased boss ([`Scale::eased`]), in place of [`Scale::boss_life`]'s 55 against two heroes.
 pub const DUO_BOSS_LIFE: i32 = 75;
 /// The bosses of a run whose depth counts one point each; beyond them every second boss adds a point.
 pub const FULL_DEPTH: u32 = 4;
@@ -64,10 +64,16 @@ impl Scale {
         BOSS_LIFE + BOSS_LIFE_PER_HERO * extra
     }
 
-    /// A boss's starting life against `heroes` heroes in a run of content `generation`: [`DUO_BOSS_LIFE`] against two
-    /// heroes from [`DUO_SPREAD_FROM`], else [`Scale::boss_life`].
-    pub fn boss_life_in(heroes: usize, generation: u32) -> i32 {
-        if heroes == 2 && generation >= DUO_SPREAD_FROM {
+    /// Whether a boss of a theme that `eases` its bosses against two heroes (`Theme::boss_eased_for_two`) is eased
+    /// against `heroes` heroes in a run of content `generation`: two heroes from [`DUO_SPREAD_FROM`].
+    pub fn eased(heroes: usize, generation: u32, eases: bool) -> bool {
+        eases && heroes == 2 && generation >= DUO_SPREAD_FROM
+    }
+
+    /// A boss's starting life against `heroes` heroes: [`DUO_BOSS_LIFE`] when [`Scale::eased`], else
+    /// [`Scale::boss_life`].
+    pub fn boss_life_in(heroes: usize, eased: bool) -> i32 {
+        if eased {
             DUO_BOSS_LIFE
         } else {
             Self::boss_life(heroes)
@@ -118,13 +124,13 @@ impl Scale {
     /// [`THEME_SUPPLIES_FROM`] the theme's [`SUPPLIES`] against two or more heroes; from
     /// [`THEME_REINFORCEMENTS_FROM`] at most `most` (`Theme::boss_reinforcements_most`) reinforcements, each further one
     /// coming as [`SUPPLIES`]; from [`PARTY_SCALE_FROM`] the [`Scale::warbands`] of the heroes after [`PARTY_BASE`] in
-    /// place of their reinforcements, faded or not; from [`DUO_SPREAD_FROM`] [`SUPPLIES`] in place of each
-    /// [`REINFORCEMENT`] against two heroes.
+    /// place of their reinforcements, faded or not; [`SUPPLIES`] in place of each [`REINFORCEMENT`] when
+    /// `eased` ([`Scale::eased`]).
     pub fn theme_reinforcements(
         heroes: usize,
         generation: u32,
         (supplies, most): (usize, Option<usize>),
-        relics: usize,
+        (relics, eased): (usize, bool),
     ) -> Vec<String> {
         let mut all = Self::reinforcements(heroes, generation);
         if generation >= REINFORCEMENTS_FADE_FROM && relics >= FADE_RELICS {
@@ -135,7 +141,7 @@ impl Scale {
                 SUPPLIES.clone_into(beyond);
             }
         }
-        if generation >= DUO_SPREAD_FROM && heroes == 2 {
+        if eased {
             for card in all.iter_mut().filter(|card| *card == REINFORCEMENT) {
                 SUPPLIES.clone_into(card);
             }

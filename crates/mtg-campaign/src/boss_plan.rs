@@ -40,10 +40,15 @@ impl Run {
             (self.seed, self.floor, node),
             theme.and_then(|t| t.boss_relics_most),
         );
+        let eased = Scale::eased(
+            heroes,
+            self.content,
+            theme.is_some_and(|t| t.boss_eased_for_two),
+        );
         Ok(BossSeat {
             boss: boss.id.clone(),
             name: boss.name.clone(),
-            life: Scale::boss_life_in(heroes, self.content),
+            life: Scale::boss_life_in(heroes, eased),
             hand: HAND,
             brain: Brain::Hard,
             deck: deck.cards.clone(),
@@ -55,7 +60,7 @@ impl Run {
                 self.content,
                 theme.map_or((0, None), |t| (t.boss_supplies, t.boss_reinforcements_most)),
                 // The fade follows the depth's count, not a theme's cap.
-                boss_relics::count(depth, self.heat, self.content),
+                (boss_relics::count(depth, self.heat, self.content), eased),
             ),
             round_phases: boss
                 .round_phases

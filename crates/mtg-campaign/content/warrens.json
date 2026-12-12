@@ -4,6 +4,7 @@
  "text": "Grimgut, the Warren King, rules the tunnels under the old mines. Three of his lieutenants stand between the party and his throne.",
  "boss_relics_most": 3,
  "boss_reinforcements_most": 1,
+ "boss_eased_for_two": true,
  "events": [
   {
    "id": "goblin_toll",

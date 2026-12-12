@@ -214,7 +214,10 @@ fn a_reworked_fight_plan_holds_only_the_reworked_parts(
     let plan = run.fight_plan(content).unwrap().unwrap();
     let boss = &plan.boss;
     let rework = boss;
-    assert_eq!(boss.life, Scale::boss_life_in(heroes, CONTENT));
+    assert_eq!(
+        boss.life,
+        Scale::boss_life_in(heroes, Scale::eased(heroes, CONTENT, true))
+    );
     assert_eq!(boss.brain, Brain::Hard);
     assert!(rework.modifier.is_some());
     assert_eq!(rework.relics.len(), boss_relics::count(0, heat, CONTENT));

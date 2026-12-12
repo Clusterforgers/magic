@@ -1,6 +1,7 @@
 //! Goal: from `DUO_SPREAD_FROM` a boss against exactly two heroes sets the tighter share cap `DUO_CAP` (its fight plan
-//! and its game seat carry it, a plan stored without one reads as none), draws Supplies in place of Reinforcements and
-//! starts with `DUO_BOSS_LIFE`; other party sizes and older runs meet the boss of generation 22.
+//! and its game seat carry it, a plan stored without one reads as none), and a boss of a theme that eases its bosses
+//! for two (the Warrens) draws Supplies in place of Reinforcements and starts with `DUO_BOSS_LIFE`; other party sizes,
+//! other themes and older runs meet the boss of generation 22.
 
 use std::sync::Arc;
 
@@ -25,10 +26,13 @@ fn only_two_heroes_of_a_new_run_meet_the_eased_boss(
     let content = content().unwrap();
     let plan = first_fight(theme, heat, generation, heroes, 21);
     assert_eq!(plan.boss.duo_cap, expected, "{theme} {heroes} {generation}");
-    // Against two heroes the boss draws Supplies in place of Reinforcements and starts with more life; every other
-    // party meets the boss of the generation before.
+    // Against two heroes a Warrens boss draws Supplies in place of Reinforcements and starts with more life; every other
+    // boss is the one of the generation before.
     let older = first_fight(theme, heat, WARBANDS_GROWN_FROM, heroes, 21).boss;
-    let duo = expected.is_some();
+    let eases = content.theme(theme).unwrap().boss_eased_for_two;
+    assert_eq!(eases, theme == "warrens");
+    let duo = expected.is_some() && eases;
+    assert_eq!(Scale::eased(usize::from(heroes), generation, eases), duo);
     let swapped: Vec<String> = older
         .reinforcements
         .iter()
@@ -45,7 +49,7 @@ fn only_two_heroes_of_a_new_run_meet_the_eased_boss(
     assert_eq!(plan.boss.life, if duo { DUO_BOSS_LIFE } else { older.life });
     assert_eq!(
         plan.boss.life,
-        Scale::boss_life_in(usize::from(heroes), generation)
+        Scale::boss_life_in(usize::from(heroes), duo)
     );
     let heroes = usize::from(heroes);
     let land = || mtg_testkit::cards::land(mtg_core::color::Color::Green);

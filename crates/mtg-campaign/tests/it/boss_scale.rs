@@ -157,7 +157,7 @@ proptest! {
         supplies in 0usize..3,
     ) {
         let base = Scale::reinforcements(heroes, generation);
-        let now = Scale::theme_reinforcements(heroes, generation, (supplies, None), 0);
+        let now = Scale::theme_reinforcements(heroes, generation, (supplies, None), (0, false));
         prop_assert_eq!(&now[..base.len()], &base[..]);
         let added = if generation < THEME_SUPPLIES_FROM || heroes < 2 { 0 } else { supplies };
         prop_assert_eq!(&now[base.len()..], &vec![SUPPLIES.to_owned(); added][..]);
@@ -231,8 +231,8 @@ proptest! {
         supplies in 0usize..3,
         relics in 0usize..=MOST_BOSS_RELICS,
     ) {
-        let now = Scale::theme_reinforcements(heroes, generation, (supplies, None), relics);
-        let before = Scale::theme_reinforcements(heroes, generation.min(THEME_SUPPLIES_FROM), (supplies, None), relics);
+        let now = Scale::theme_reinforcements(heroes, generation, (supplies, None), (relics, false));
+        let before = Scale::theme_reinforcements(heroes, generation.min(THEME_SUPPLIES_FROM), (supplies, None), (relics, false));
         if generation < REINFORCEMENTS_FADE_FROM || relics < FADE_RELICS {
             // Every older generation, and a boss with fewer relics, keeps the reinforcements of generation 13.
             prop_assert_eq!(&now, &before);
@@ -360,8 +360,8 @@ proptest! {
         relics in 0usize..=MOST_BOSS_RELICS,
         most in proptest::option::of(0usize..4),
     ) {
-        let now = Scale::theme_reinforcements(heroes, generation, (supplies, most), relics);
-        let before = Scale::theme_reinforcements(heroes, generation, (supplies, None), relics);
+        let now = Scale::theme_reinforcements(heroes, generation, (supplies, most), (relics, false));
+        let before = Scale::theme_reinforcements(heroes, generation, (supplies, None), (relics, false));
         let count = |all: &[String], id: &str| all.iter().filter(|card| *card == id).count();
         match most {
             Some(most) if generation >= THEME_REINFORCEMENTS_FROM => {
@@ -424,11 +424,11 @@ proptest! {
         relics in 0usize..=MOST_BOSS_RELICS,
         most in proptest::option::of(0usize..4),
     ) {
-        let now = Scale::theme_reinforcements(heroes, generation, (supplies, most), relics);
+        let now = Scale::theme_reinforcements(heroes, generation, (supplies, most), (relics, false));
         let warbands = now.iter().filter(|card| *card == WARBAND).count();
         if generation >= PARTY_SCALE_FROM {
             // The reinforcements of three heroes, faded and capped alike, and the Warbands of the further heroes.
-            let three = Scale::theme_reinforcements(heroes.min(PARTY_BASE), generation, (supplies, most), relics);
+            let three = Scale::theme_reinforcements(heroes.min(PARTY_BASE), generation, (supplies, most), (relics, false));
             prop_assert_eq!(warbands, Scale::warbands(heroes, generation));
             prop_assert_eq!(&now[..now.len() - warbands], &three[..]);
         } else {
