@@ -12,11 +12,9 @@ use mtg_core::color::Color;
 use mtg_core::ids::PlayerId;
 use mtg_core::mana::{ManaCost, ManaSymbol, ManaType, Resolution};
 
-use crate::ability_reader::abilities_of;
 use crate::characteristics::controller_of_object;
 use crate::resolve::Scope;
 use crate::state::GameState;
-use crate::zones::Zone;
 
 /// For each colored symbol and `{C}` (by `ManaType::index`), the types of mana that pay it, one bit per type.
 pub type R111Pays = [u8; 6];
@@ -42,11 +40,26 @@ pub(crate) fn r112_pays_for(
     ability_of: Option<mtg_core::ids::ObjectId>,
 ) -> Option<R111Pays> {
     let mut rules = Vec::new();
-    for id in state.zone(Zone::Battlefield).iter().copied() {
+    let holders = crate::layers::picked(
+        state,
+        crate::layers::Reading::SpendRules,
+        |_| true,
+        |ability| {
+            matches!(
+                ability,
+                Ability::Rule {
+                    rule: GameRule::R111SpendColorAs { .. },
+                    ..
+                }
+            )
+        },
+    );
+    for (id, abilities) in holders.iter() {
+        let id = *id;
         let Some(holder) = state.object(id) else {
             continue;
         };
-        for (_, ability) in abilities_of(state, id) {
+        for ability in abilities {
             let Ability::Rule {
                 rule:
                     GameRule::R111SpendColorAs {
@@ -58,7 +71,7 @@ pub(crate) fn r112_pays_for(
                     },
                 condition,
                 ..
-            } = &*ability
+            } = &**ability
             else {
                 continue;
             };

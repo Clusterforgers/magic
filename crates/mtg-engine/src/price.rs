@@ -427,6 +427,10 @@ impl Price {
         source: ObjectId,
         leave: &[ObjectId],
     ) -> Option<Vec<Vec<ObjectId>>> {
+        // A price of mana alone takes no object, and the mana sources need not be read.
+        if self.parts.is_empty() {
+            return Some(Vec::new());
+        }
         let mut spare: Vec<ObjectId> = mana_options(state, player)
             .iter()
             .map(|option| option.source.object)
