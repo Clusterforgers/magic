@@ -19,7 +19,7 @@ use crate::layers::LayersCache;
 use crate::object::{Chosen, Designations, FaceDown, GameObject, ObjectRef, PermanentState};
 use crate::player::{MulliganStatus, Player};
 use crate::rules::{RulesCache, changes_costs};
-use crate::state::{GameState, Possible, Stage, Tallies};
+use crate::state::{GameState, Possible, Stage};
 use crate::turn::{Step, TurnState};
 use crate::zones::{Zone, Zones};
 
@@ -684,8 +684,8 @@ impl GameState {
             stage,
             first_player,
             players,
-            objects,
-            ceased: BTreeMap::new(),
+            objects: objects.into(),
+            ceased: crate::shared_objects::Objects::new(),
             zones,
             extra_turns: Vec::new(),
             turn: TurnState {
@@ -737,7 +737,7 @@ impl GameState {
             r5515_power_ups: BTreeMap::new(),
             loyalty_used: BTreeMap::new(),
             modes_ever: BTreeSet::new(),
-            tallies: Tallies::default(),
+            tallies: crate::shared_objects::Shared::default(),
             r379_votes: Vec::new(),
             r379_cast_game: BTreeMap::new(),
             r5512_creature_cast_at: None,
@@ -754,14 +754,14 @@ impl GameState {
             loop_draw: None,
             loop_offer: None,
             day_night: None,
-            seat_turns: std::collections::BTreeMap::new(),
+            seat_turns: crate::shared_objects::Shared::default(),
             cast_names: std::collections::BTreeMap::new(),
             p158_limit_uses: std::collections::BTreeMap::new(),
-            r5522: Box::new(crate::r5522_history::R5522Game {
+            r5522: crate::shared_objects::Shared::new(crate::r5522_history::R5522Game {
                 r119_deck_sizes: r119_deck_sizes(setup),
                 ..Default::default()
             }),
-            r111: Box::default(),
+            r111: crate::shared_objects::Shared::default(),
             rmt8_turns: crate::rmt8_turns::turns_before(turn.0, first_player, seats),
             rmt8_lives: lives,
             rmt8_upkeeps: std::collections::BTreeMap::new(),
