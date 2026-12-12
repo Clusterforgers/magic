@@ -2,7 +2,7 @@
 //! boss's side hurts them (damage, life loss, permanents removed), the boss eyes the hero whose presence on the table,
 //! weighed by the boss's personality, minus attention is highest, a hero past their share of the recent pressure is left alone, and no hero falls to the
 //! boss's side before every hero has had three turns. The lull opens a fight: the boss's side attacks and sets schemes
-//! in motion from the boss's third turn (`docs/delves.md`, Spotlight and ramp-up).
+//! in motion from the boss's third turn (`docs/delves.md`, Spotlight).
 
 use std::collections::BTreeMap;
 
