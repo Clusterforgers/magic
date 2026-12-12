@@ -59,9 +59,10 @@ pub const UPGRADE_PRICE: u32 = 50;
 /// reinforcements beyond a cap; from 18 the Gloamwood opens; from 19 a hero after the third brings the boss a Warband
 /// in place of a reinforcement; from 20 each boss weighs the heroes' threat by its personality; from 21 a risky relic
 /// and a party event are party votes; from 22 the fourth to sixth hero bring the boss more Warbands; from 23 a boss
-/// against two heroes spreads its pressure more evenly, and a theme may ease its bosses against two heroes.
+/// against two heroes spreads its pressure more evenly, and a theme may ease its bosses against two heroes; from 24
+/// a theme's supplies come against three or more heroes only.
 /// Every run plays the boss of `docs/delves.md` (Bosses), whatever its generation.
-pub const CONTENT: u32 = DUO_SPREAD_FROM;
+pub const CONTENT: u32 = DUO_SUPPLIES_FROM;
 /// The content generation from which a boss brings relics at low depth and a reinforcement for each hero after the
 /// first (`boss_relics::count`, `Scale::reinforcements`).
 pub const BOSS_SCALE_FROM: u32 = 12;
@@ -90,6 +91,9 @@ pub const WARBANDS_GROWN_FROM: u32 = 22;
 /// The content generation from which a boss against two heroes leaves one alone past a smaller share of the pressure
 /// (`Scale::duo_cap`) and a theme may ease its bosses against two heroes (`Scale::eased`).
 pub const DUO_SPREAD_FROM: u32 = 23;
+/// The content generation from which a theme's bosses bring its supplies (`Theme::boss_supplies`) against three or more
+/// heroes only (`Scale::theme_reinforcements`).
+pub const DUO_SUPPLIES_FROM: u32 = 24;
 /// The content generation from which each descent leads into another open theme (`Content::next_theme`).
 pub const THEMES_FROM: u32 = 9;
 /// The content generation from which the Drowned Spire's ladder draws from its grown roster.
