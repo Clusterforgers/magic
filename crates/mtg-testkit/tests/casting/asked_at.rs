@@ -164,3 +164,35 @@ fn a_decision_is_asked_at_its_place_in_the_effects(
     }
     assert_eq!(asked(&driver), (kind, expected));
 }
+
+/// A creature drawn on, a player made to draw, or two creatures: modes 0, 1 and 2, each with targets of its own.
+const TARGET_CHARM: &str = r#"{"Spell":{"effects":[{"Modal":{"choose":{"min":1,"max":3},"modes":[
+    {"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"GainLife":{"amount":1}}]},
+    {"targets":[{"what":"Player"}],"effects":[{"Draw":{}}]},
+    {"targets":[{"what":{"Object":[{"Type":"Creature"}]}},{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Draw":{}}]}
+]}}]}}"#;
+
+#[rstest]
+#[case::the_only_mode_chosen(&[1], vec![Some((1, 0))])]
+#[case::each_mode_in_turn(&[0, 2], vec![Some((0, 0)), Some((2, 0)), Some((2, 1))])]
+fn a_target_of_a_mode_names_the_mode_on_the_card_and_its_place_in_it(
+    #[case] modes: &[usize],
+    #[case] expected: Vec<Option<(u16, u16)>>,
+) {
+    let mut driver = table(TARGET_CHARM);
+    driver.begin_cast("Spell").expect("cast");
+    driver
+        .answer(Answer::ChooseMode(ModeChoice::Modes(modes.to_vec())))
+        .expect("modes");
+    let mut places = Vec::new();
+    while let DecisionKind::ChooseTargets(options) = &driver.decision().expect("decision").kind {
+        places.push(options.mode);
+        let first = options.legal[0];
+        driver
+            .answer(Answer::ChooseTargets(
+                mtg_engine::choose::TargetChoice::Targets(vec![first]),
+            ))
+            .expect("target");
+    }
+    assert_eq!(places, expected);
+}

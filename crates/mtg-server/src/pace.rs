@@ -993,6 +993,7 @@ mod tests {
             together: None,
             total: None,
             paid: Box::default(),
+            mode: None,
         })
     }
 
@@ -1011,6 +1012,7 @@ mod tests {
             together: None,
             total: None,
             paid: Box::default(),
+            mode: None,
         })
     }
 

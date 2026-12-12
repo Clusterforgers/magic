@@ -1,7 +1,9 @@
 /**
  * The decisions the Stack column explains, on a board of their own: `?prompt=ask-may` (a "you may" of one trigger),
  * `ask-chain` and `ask-chain-first` (a run of three triggers), `ask-order` (four triggers to order), `ask-pay` and
- * `ask-pay-paid` (a cost with two-colour lands and a Signet) and `ask-departed` (the source has left the battlefield).
+ * `ask-pay-paid` (a cost with two-colour lands and a Signet), `ask-departed` (the source has left the battlefield),
+ * `ask-fight` (the second of two targets worded alike) and `ask-charm` (the target of the second mode, after a dash
+ * and bullets).
  * The viewer's battlefield is a white-blue one: Brago, King Eternal has just entered.
  */
 import type { PendingDecision } from '@/play/store'
@@ -40,6 +42,8 @@ interface Card {
   makes?: ManaType[]
   /** It makes all of `makes` at once for {1} (a Signet). */
   signet?: boolean
+  /** A spell cast in a scene of its own, kept off the battlefield. */
+  spell?: true
 }
 
 const W: ManaCost[number] = { Colored: 'White' }
@@ -100,6 +104,23 @@ const CARDS: readonly Card[] = [
     subtypes: ['Spirit', 'Noble'],
     legendary: true,
     stats: [2, 4],
+  },
+  {
+    name: 'Prey Upon',
+    cost: [{ Colored: 'Green' }],
+    colors: ['Green'],
+    types: ['Sorcery'],
+    rules: "Target creature you control fights target creature you don't control.",
+    spell: true,
+  },
+  {
+    name: 'Orzhov Charm',
+    cost: [W, { Colored: 'Black' }],
+    colors: ['White', 'Black'],
+    types: ['Instant'],
+    rules:
+      "Choose one —\n• Return target creature you control and all Auras you control attached to it to their owner's hand.\n• Destroy target creature and you lose life equal to its toughness.\n• Return target creature card with mana value 1 or less from your graveyard to the battlefield.",
+    spell: true,
   },
   { name: 'Plains', cost: [], colors: [], types: ['Land'], subtypes: ['Plains'], makes: ['White'] },
   { name: 'Island', cost: [], colors: [], types: ['Land'], subtypes: ['Island'], makes: ['Blue'] },
@@ -173,8 +194,8 @@ interface Scene {
   ids: Readonly<Record<string, ObjectId>>
 }
 
-/** What the scene puts on the stack: the triggers of these cards, the last on top; or Brago as a spell. */
-type Stacked = { triggers: readonly string[] } | { spell: true }
+/** What the scene puts on the stack: the triggers of these cards, the last on top; or a spell (Brago when unnamed). */
+type Stacked = { triggers: readonly string[] } | { spell: true; name?: string }
 
 function scene(fixture: Fixture, stacked: Stacked): Scene {
   const { view } = fixture
@@ -184,15 +205,13 @@ function scene(fixture: Fixture, stacked: Stacked): Scene {
   )
   let next = Math.max(...view.objects.map((object) => object.id)) + 1
   const ids: Record<string, ObjectId> = {}
-  const spell = 'spell' in stacked
-  const own = CARDS.map((card): ObjectView => {
+  const cast = 'spell' in stacked ? (stacked.name ?? 'Brago, King Eternal') : undefined
+  const own = CARDS.filter((card) => card.spell !== true || card.name === cast).map((card): ObjectView => {
     const id = next
     next += 1
     ids[card.name] = id
     const object = permanent(card, id, viewer)
-    return spell && card.name === 'Brago, King Eternal'
-      ? { ...object, zone: 'Stack', permanent: null }
-      : object
+    return card.name === cast || card.spell === true ? { ...object, zone: 'Stack', permanent: null } : object
   })
   const abilities = ('triggers' in stacked ? stacked.triggers : []).map((name): ObjectView => {
     const card = CARDS.find((one) => one.name === name)
@@ -222,7 +241,7 @@ function scene(fixture: Fixture, stacked: Stacked): Scene {
   })
   const field = own.filter((object) => object.zone === 'Battlefield').map((object) => object.id)
   const others = (view.battlefield.cards ?? []).filter((id) => kept.some((object) => object.id === id))
-  const stack = spell ? [ids['Brago, King Eternal'] ?? 0] : abilities.map((object) => object.id)
+  const stack = cast === undefined ? abilities.map((object) => object.id) : [ids[cast] ?? 0]
   return {
     ids,
     fixture: {
@@ -357,6 +376,44 @@ function payOf(fixture: Fixture): PendingDecision {
   }
 }
 
+/**
+ * The target `spec` of the spell `name` being cast, its words `wording`, with the clause the server marks for it
+ * (UTF-16 offsets): the viewer's creatures may be chosen.
+ */
+function targetOf(
+  fixture: Fixture,
+  name: string,
+  spec: number,
+  wording: string,
+  clause: [number, number],
+  mode?: [number, number],
+): PendingDecision {
+  const ids = idsOf(fixture)
+  const spell = ids[name] ?? 0
+  const legal = fixture.view.objects
+    .filter((object) => object.zone === 'Battlefield' && object.types.includes('Creature'))
+    .map((object) => ({ Object: { id: object.id, counter: 0 } }))
+  return {
+    id: 1,
+    decision: {
+      player: fixture.view.viewer,
+      kind: {
+        ChooseTargets: {
+          source: spell,
+          spec,
+          legal,
+          min: 1,
+          max: 1,
+          can_cancel: true,
+          wording,
+          ...(mode === undefined ? {} : { mode }),
+        },
+      },
+    },
+    asking: { stack: spell, source: spell, name, text: cardOf(name).rules ?? '', clause },
+  }
+}
+
 /** The tables of the scene, by `?prompt=` name. */
 export const ASK_TABLES: Record<string, (fixture: Fixture) => Fixture> = {
   'ask-may': (fixture) => scene(fixture, { triggers: ['Mentor of the Meek'] }).fixture,
@@ -365,6 +422,8 @@ export const ASK_TABLES: Record<string, (fixture: Fixture) => Fixture> = {
   'ask-chain': (fixture) => scene(fixture, { triggers: [...CHAIN.slice(1)].reverse() }).fixture,
   'ask-order': (fixture) => scene(fixture, { triggers: [] }).fixture,
   'ask-pay': (fixture) => scene(fixture, { spell: true }).fixture,
+  'ask-fight': (fixture) => scene(fixture, { spell: true, name: 'Prey Upon' }).fixture,
+  'ask-charm': (fixture) => scene(fixture, { spell: true, name: 'Orzhov Charm' }).fixture,
   // The source died in response: its ability still asks, by name alone.
   'ask-departed': (fixture) => {
     const made = scene(fixture, { triggers: ['Mentor of the Meek'] })
@@ -392,6 +451,8 @@ export const ASK_PROMPTS: Record<string, (fixture: Fixture) => PendingDecision> 
   'ask-chain': (fixture) => mayOf(fixture, 'Suture Priest', { index: 2, order: CHAIN }),
   'ask-order': orderOf,
   'ask-pay': payOf,
+  'ask-fight': (fixture) => targetOf(fixture, 'Prey Upon', 1, 'target creature', [35, 50]),
+  'ask-charm': (fixture) => targetOf(fixture, 'Orzhov Charm', 0, 'target creature', [124, 139], [1, 0]),
   'ask-departed': (fixture) => {
     const pending = mayOf(fixture, 'Mentor of the Meek')
     const { source: _gone, ...asking } = pending.asking ?? {}
