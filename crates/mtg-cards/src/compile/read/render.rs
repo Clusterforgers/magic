@@ -838,6 +838,8 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
     if matches!(ability, Ability::CostModifier { life, .. } if *life > 0) {
         texts.retain(|text| text.contains(" life to ") || text.contains(" life more to "));
     }
+    // Steps no writer words together are worded as the steps before the last and the last naming its target again.
+    super::gn1j_compose::gn1j_wordings(ability, written_variants, &mut texts);
     texts
 }
 

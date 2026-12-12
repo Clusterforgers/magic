@@ -1,0 +1,166 @@
+//! gn1j writer composition: steps that each write alone write together as the sentences of the steps before the last
+//! and the last step's own sentence, with its target named again by a pronoun ("Untap it.", "They each get +2/+2").
+
+use serde_json::{Value, json};
+
+use crate::ability::Ability;
+use crate::effect::Effect;
+use crate::refs::TargetSpec;
+
+/// The most wordings taken of each part.
+const GN1J_TAKE: usize = 12;
+
+/// The targets and steps of an ability with steps.
+fn gn1j_steps(ability: &Ability) -> Option<(&[TargetSpec], &[Effect])> {
+    match ability {
+        Ability::Spell { targets, effects }
+        | Ability::Triggered {
+            targets, effects, ..
+        }
+        | Ability::Activated {
+            targets, effects, ..
+        }
+        | Ability::Loyalty {
+            targets, effects, ..
+        } => Some((targets, effects)),
+        _ => None,
+    }
+}
+
+/// The words of the one target, in lower case ("target artifact or creature", "up to two target creatures"), from the
+/// wording of a step that names only it.
+fn gn1j_target_phrase(
+    targets: &[TargetSpec],
+    written: fn(&Ability) -> Vec<String>,
+) -> Option<String> {
+    let probes: [(Value, &str, &str); 2] = [
+        (
+            json!({ "Untap": { "what": { "Target": 0 } } }),
+            "Untap ",
+            ".",
+        ),
+        (
+            json!({ "LoseLife": { "amount": 1, "who": { "Target": 0 } } }),
+            "",
+            " loses 1 life.",
+        ),
+    ];
+    probes.into_iter().find_map(|(step, before, after)| {
+        let step: Effect = serde_json::from_value(step).ok()?;
+        let probe = Ability::Spell {
+            targets: targets.to_vec(),
+            effects: vec![step],
+        };
+        written(&probe).into_iter().find_map(|text| {
+            let phrase = text.strip_prefix(before)?.strip_suffix(after)?;
+            phrase
+                .contains("target")
+                .then(|| super::r5516_reflexive::r5516_lower_first(phrase))
+        })
+    })
+}
+
+/// The text with its first letter in upper case.
+fn gn1j_upper_first(text: &str) -> String {
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map_or_default(|first| first.to_uppercase().chain(chars).collect())
+}
+
+/// The wordings of a later step's sentence with the target's words said again by a pronoun or "that"/"those" and its
+/// noun; the sentence as it is when it does not name the target.
+fn gn1j_said_again(sentence: &str, phrase: &str) -> Vec<String> {
+    let upper = gn1j_upper_first(phrase);
+    if !sentence.contains(phrase) && !sentence.contains(&upper) {
+        return vec![sentence.to_owned()];
+    }
+    let noun = phrase
+        .rsplit_once("target ")
+        .map_or(phrase, |(_, noun)| noun);
+    let plural = noun.ends_with('s') && !phrase.starts_with("target ");
+    let pronouns: Vec<(String, String)> = if plural {
+        vec![
+            ("them".to_owned(), "they".to_owned()),
+            (format!("those {noun}"), format!("those {noun}")),
+        ]
+    } else {
+        vec![
+            ("it".to_owned(), "it".to_owned()),
+            (format!("that {noun}"), format!("that {noun}")),
+        ]
+    };
+    pronouns
+        .into_iter()
+        .map(|(object, subject)| {
+            sentence
+                .replace(&upper, &gn1j_upper_first(&subject))
+                .replace(&format!(", {phrase}"), &format!(", {subject}"))
+                .replace(phrase, &object)
+        })
+        // A subject that keeps a capital after a comma, or a doubled "each", is not English.
+        .filter(|text| {
+            !text.contains("each each")
+                && ![", It ", ", That ", ", They ", ", Those "]
+                    .iter()
+                    .any(|capital| text.contains(capital))
+        })
+        .collect()
+}
+
+/// Adds the wordings of an ability with two or more steps and at most one target that no other writer words: those
+/// of all steps but the last, then the last step's sentence as a spell with the same target, naming it again.
+pub(super) fn gn1j_wordings(
+    ability: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
+    if !texts.is_empty() {
+        return;
+    }
+    let Some((targets, effects)) = gn1j_steps(ability) else {
+        return;
+    };
+    let Some((last, before)) = effects.split_last() else {
+        return;
+    };
+    if before.is_empty() || targets.len() > 1 {
+        return;
+    }
+    let Some(head) = super::r5516_reflexive::r5516_with_steps(ability, before) else {
+        return;
+    };
+    let heads: Vec<String> = written(&head).into_iter().take(GN1J_TAKE).collect();
+    if heads.is_empty() {
+        return;
+    }
+    let alone = |targets: &[TargetSpec]| {
+        let spell = Ability::Spell {
+            targets: targets.to_vec(),
+            effects: vec![last.clone()],
+        };
+        written(&spell)
+            .into_iter()
+            .take(GN1J_TAKE)
+            .collect::<Vec<_>>()
+    };
+    let mut lasts = alone(targets);
+    if lasts.is_empty() && !targets.is_empty() {
+        lasts = alone(&[]);
+    }
+    let phrase = gn1j_target_phrase(targets, written);
+    for head in &heads {
+        for sentence in &lasts {
+            let again = match &phrase {
+                Some(phrase) => gn1j_said_again(sentence, phrase),
+                None => vec![sentence.clone()],
+            };
+            for sentence in again {
+                let text = format!("{head} {sentence}");
+                if !texts.contains(&text) {
+                    texts.push(text);
+                }
+            }
+        }
+    }
+}
