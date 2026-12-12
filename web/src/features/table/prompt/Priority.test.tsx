@@ -262,9 +262,16 @@ describe('the words', () => {
 
   it('says it is a response when there is a spell on the stack', () => {
     const { container } = renderPriority(options({ castable: [spell1] }))
-    expect(text(container)).toBe(
-      'Responding to your Lightning Bolt: cast a spell, or pass to let it resolve.',
-    )
+    expect(text(container)).toBe('Responding to your Lightning Bolt: cast a spell, or let it resolve.')
+  })
+
+  it('leads with the spell answered as a part of its own, which a sentence of one line leaves out', () => {
+    const { container } = renderPriority(options({ castable: [spell1] }))
+    const lead = must(container.querySelector('[data-slot="prompt-text"] > [data-slot="prompt-lead"]'))
+    expect(lead).toHaveTextContent('Responding to your Lightning Bolt:')
+    expect(lead.nextSibling?.textContent).toBe('cast a spell, or let it resolve.')
+    const empty = renderPriority(options({ playable_lands: [play1] }), { emptyStack: true })
+    expect(empty.container.querySelector('[data-slot="prompt-lead"]')).toBeNull()
   })
 
   it('says what may be done when the stack is empty', () => {

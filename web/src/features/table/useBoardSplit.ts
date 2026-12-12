@@ -76,7 +76,7 @@ export function useBoardSplit(
     const party = split.party
     held.current =
       party === undefined
-        ? { opponents: split.opponents, own: split.own }
+        ? { opponents: split.opponents, own: split.own, head }
         : {
             opponents: split.opponents,
             own: split.own,
@@ -84,6 +84,6 @@ export function useBoardSplit(
             bossCard: party.bossCard,
             heroCard: party.heroCard,
           }
-  }, [split])
+  }, [split, head])
   return split
 }

@@ -19,7 +19,7 @@ import type { PodPlace, SeatPlan } from './layout'
 import { useSeatNamer } from './names'
 import { SeatDot } from './PodParts'
 import { playerOf } from './selectors'
-import { PodRoomContext } from './podRoom'
+import { PodRoomContext, PodScaleContext } from './podRoom'
 import { SeatPanel } from './SeatPanel'
 import { SeatTile } from './SeatTile'
 import { FOLD_LANDS_BY_DEFAULT, TableOptionsContext } from './tableOptions'
@@ -52,23 +52,33 @@ interface SeatAreaProps {
 /**
  * The pod of a seat as a column beside its board. The pod lays its rows and sizes its pictures by the column's height
  * alone, which the board split gives and nothing inside the pod changes; a column too short for a cramped pod scrolls.
+ * On a large screen the column is wider (`podColumnPx`) and the pod inside is drawn that many times its design size
+ * (`zoom`), so its words, figures and pictures grow with the cards beside it.
  */
 function PodColumn({ seat }: { seat: PlayerId }) {
   const column = useRef<HTMLDivElement>(null)
   useEdgeFade(column)
   const box = useContentBox(column)
-  const height = box?.height ?? null
+  const scale = useContext(PodScaleContext)
+  const height = box === null ? null : Math.floor(box.height / scale)
   const room = useMemo(() => ({ height }), [height])
   return (
     <div
       ref={column}
       data-slot="pod-column"
-      style={{ width: POD_COLUMN_PX } as CSSProperties}
+      data-scale={scale === 1 ? undefined : scale}
+      style={{ width: POD_COLUMN_PX * scale } as CSSProperties}
       // No scrollbar: one that came and went would change the pod's width under it.
       className="fade-scroll min-h-0 shrink-0 [scrollbar-width:none]"
     >
       <PodRoomContext.Provider value={room}>
-        <SeatPanel seat={seat} />
+        {scale === 1 ? (
+          <SeatPanel seat={seat} />
+        ) : (
+          <div data-slot="pod-zoom" style={{ zoom: scale } as CSSProperties}>
+            <SeatPanel seat={seat} />
+          </div>
+        )}
       </PodRoomContext.Provider>
     </div>
   )

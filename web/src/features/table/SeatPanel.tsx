@@ -499,8 +499,9 @@ export const SeatPanel = memo(function SeatPanel({
   // The rows of a panel and its pictures follow from the column's height alone (`planPod`): nothing the pod shows
   // resizes or moves them.
   const commandSlot = commanderGame && (player.commanders?.length ?? 0) > 0
-  const { tier, corner } = planPod({
-    height: room.height,
+  const { tier, corner, chipsRow } = planPod({
+    // A boss's pod has a border all round: 2 px more than a seat's top edge.
+    height: room.height === null || !player.boss ? room.height : room.height - 2,
     coarse,
     note: (player.boss != null && !barred) || player.lost !== null || flags.mulligan,
     ...cornerSlots(commanders.length, flags.you, commandSlot),
@@ -550,8 +551,9 @@ export const SeatPanel = memo(function SeatPanel({
       style={seatHueStyle(seat)}
       className={cn(
         '@container relative flex min-w-0 flex-col plaque rounded-xl p-2 text-card-foreground',
-        // A cramped pod's rows stand closer, so it fits the least column the split leaves (`POD_CRAMPED_PX`).
-        tier === 'cramped' ? 'gap-1.5' : 'gap-2',
+        // A cramped pod's rows stand closer, so it fits the least column the split leaves (`POD_CRAMPED_PX`); a snug
+        // pod's too, so the mana's two lines come 6 px sooner (`POD_SNUG_PX`).
+        tier === 'cramped' || tier === 'snug' ? 'gap-1.5' : 'gap-2',
         ring,
         eliminated && 'border-l-4 border-destructive',
         player.boss ? 'border-2 border-boss' : SEAT_EDGE,
@@ -597,23 +599,25 @@ export const SeatPanel = memo(function SeatPanel({
       <div data-slot="pod-status" className="grid shrink-0 content-start gap-1 empty:hidden">
         {notes}
       </div>
-      {roomy ? (
+      {roomy || tier === 'snug' ? (
         // The mana block: what the seat could still make over what floats, each on a line of its own that is always
-        // there, so tapping a land moves nothing.
+        // there, so tapping a land moves nothing and neither figure scrolls out of view. A snug pod's chips follow
+        // what floats on its line.
         <div {...manaCoach} data-slot="pod-mana" className="grid shrink-0 grid-cols-[minmax(0,1fr)]">
           <div data-slot="mana-sources-row" className={cn(POD_LINE, 'h-5')}>
             {sources}
           </div>
-          <div data-slot="mana-slot" className={cn(POD_LINE, 'h-6')}>
+          <div data-slot="mana-slot" className={cn(POD_LINE, chipsRow ? 'h-6' : POD_LINE_H)}>
             {mana}
+            {chipsRow ? null : extraChips}
           </div>
         </div>
       ) : (
-        // One row for the mana, what floats first; a tight pod's chips follow in it.
+        // One row for the mana, what floats first; the pod's chips follow in it.
         <div {...manaCoach} data-slot="pod-more" className={cn(POD_LINE, POD_LINE_H)}>
           {mana}
           {sources}
-          {tier === 'snug' ? null : extraChips}
+          {extraChips}
         </div>
       )}
       <SeatCorner
@@ -628,7 +632,7 @@ export const SeatPanel = memo(function SeatPanel({
         plan={corner}
       />
       {/* The chips under the pictures: the first of them lengthens the pod at its foot and moves nothing above it. */}
-      {roomy || tier === 'snug' ? (
+      {chipsRow ? (
         <div data-slot="pod-counts" className={cn(POD_LINE, POD_LINE_H, 'empty:hidden')}>
           {extraChips}
         </div>

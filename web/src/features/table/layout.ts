@@ -499,8 +499,31 @@ export function sidePanelRows(
 
 /** Space around the zones of the table and between them, in px. */
 export const ZONE_GAP_PX = 8
-/** The width of a seat's pod beside its board. */
+/** The width of a seat's pod beside its board at its design size: a main area up to that of a 1920x1080 window. */
 export const POD_COLUMN_PX = 168
+/** The main area a pod column keeps its design size up to: the main area of a 1920x1080 window with its side column. */
+export const POD_SCALE_FROM = { width: 1616, height: 1080 } as const
+/** The widest pod column, as a multiple of `POD_COLUMN_PX`. */
+export const POD_SCALE_MOST = 1.5
+
+/**
+ * The width in px of a seat's pod column in a main area: `POD_COLUMN_PX` up to `POD_SCALE_FROM`, then growing with
+ * the smaller of the area's width and height in steps of 4 px, up to `POD_SCALE_MOST` times, so the pod keeps its
+ * size beside the cards of a large screen (224 px at 2560x1440).
+ */
+export function podColumnPx(main: { width: number; height: number }): number {
+  const grown = Math.min(
+    finite(main.width) / POD_SCALE_FROM.width,
+    finite(main.height) / POD_SCALE_FROM.height,
+  )
+  const scale = Math.min(POD_SCALE_MOST, Math.max(1, grown))
+  return Math.floor((POD_COLUMN_PX * scale) / 4) * 4
+}
+
+/** How many times its design size a pod column of this main area is drawn (`podColumnPx`): the zoom of its pod. */
+export function podScale(main: { width: number; height: number }): number {
+  return podColumnPx(main) / POD_COLUMN_PX
+}
 /** A board column narrower than this is not drawn: the table switches to focus mode. */
 export const MIN_COLUMN_PX = 280
 

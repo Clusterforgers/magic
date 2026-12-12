@@ -3,7 +3,7 @@ import { allyShares, holdBoss, minionOneRow, OWN_POD_PX, POD_MIN_PX, sideFit, si
 import type { BossBoard, BossSplit, BossSplitInput } from './bossSplit'
 import type { LaneCounts } from './laneFit'
 import type { PlayerId } from '@/protocol/generated'
-import { BOSS_ABILITIES_PX, BOSS_SPAN, POD_COLUMN_PX, ZONE_GAP_PX } from './layout'
+import { BOSS_ABILITIES_PX, BOSS_SPAN, ZONE_GAP_PX, podColumnPx, podScale } from './layout'
 import type { Regions, SeatPlan } from './layout'
 
 /** The padding of a battlefield's zone and the border and padding of a seat frame, one side, in px (`p-1`, `border-2 p-1`). */
@@ -45,7 +45,9 @@ export function bossSplitOf(
   const room = inner - minions * ZONE_GAP_PX
   // The side's lanes are shared by what each board shows (`sideShares`); the boss's column adds its pod beside them.
   const frame = SIDE_FRAME_PX
-  const pod = minions === 0 ? 0 : POD_COLUMN_PX + ZONE_GAP_PX
+  const column = podColumnPx(regions.main)
+  const scale = podScale(regions.main)
+  const pod = minions === 0 ? 0 : column + ZONE_GAP_PX
   const sideWeights = sideShares(counts.theirs.slice(0, 1 + minions))
   const weight = sideWeights.reduce((a, b) => a + b, 0)
   const lanes = Math.max(0, room - pod - (1 + minions) * frame)
@@ -55,7 +57,7 @@ export function bossSplitOf(
       : sideWeights.map((each, at) => (lanes * each) / weight + frame + (at === 0 ? pod : 0))
   const boss: BossBoard[] = counts.theirs.map((each, at) =>
     at === 0
-      ? { width: (given[0] ?? inner) - frame - POD_COLUMN_PX - ZONE_GAP_PX, counts: each }
+      ? { width: (given[0] ?? inner) - frame - column - ZONE_GAP_PX, counts: each }
       : { width: (given[at] ?? 0) - frame, counts: each, head: MINION_HEAD_PX },
   )
   const shares = allyShares(counts.allies)
@@ -69,20 +71,20 @@ export function bossSplitOf(
     2 * ZONE_GAP_PX + BOSS_ABILITIES_PX + ZONE_GAP_PX + 2 * FRAME_PX + 2 * ZONE_PAD_PX + reserve
   const sheet = Math.ceil(Math.max(0, overhang) / 8) * 8
   const own: BossBoard = {
-    width: main - 2 * ZONE_GAP_PX - POD_COLUMN_PX - ZONE_GAP_PX - 2 * ZONE_PAD_PX,
+    width: main - 2 * ZONE_GAP_PX - column - ZONE_GAP_PX - 2 * ZONE_PAD_PX,
     counts: counts.own,
   }
   const input: BossSplitInput = {
     room: regions.opponents + regions.own,
     boss,
     bossChrome,
-    bossFloor: bossChrome - 2 * ZONE_PAD_PX + POD_MIN_PX + sheet - reserve,
+    bossFloor: bossChrome - 2 * ZONE_PAD_PX + Math.ceil(POD_MIN_PX * scale) + sheet - reserve,
     allies,
     allyChrome: 2 * ALLY_FRAME_PX + ALLY_TILE_PX + 2 * ZONE_PAD_PX,
     own,
     ownChrome: 2 * ZONE_GAP_PX + 2 * ZONE_PAD_PX,
     ownReady: counts.ownReady,
-    ownFloor: 2 * ZONE_GAP_PX + OWN_POD_PX,
+    ownFloor: 2 * ZONE_GAP_PX + Math.ceil(OWN_POD_PX * scale),
     gap: ZONE_GAP_PX,
   }
   const split = holdBoss(input, held)

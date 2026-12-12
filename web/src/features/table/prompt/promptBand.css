@@ -253,6 +253,47 @@
 }
 
 /*
+ * A Priority sentence of one line (a low window's dock, a phone's bar) leaves out the spell it answers ("Responding to
+ * your Lightning Bolt: "): the strip outlines it and the primary button names it, so what the player may do reads
+ * whole. A screen reader hears it, and the sentence opened shows it. The narrow dock writes its one line a size smaller,
+ * which holds "Play a land or cast a spell, or let it resolve.".
+ */
+@media (max-height: 839.98px) {
+  [data-dock-form='short']
+    .decision-home[data-home='dock'][data-decision='Priority']
+    [data-slot='prompt-sentence']
+    [data-slot='prompt-text'] {
+    font-size: 0.8125rem;
+  }
+  .decision-home[data-home='dock'][data-decision='Priority'] .prompt-sentence-clamp {
+    & > [data-slot='prompt-lead'] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    &:has(> [data-slot='prompt-lead'])::first-letter {
+      text-transform: uppercase;
+    }
+  }
+}
+.decision-home[data-home='bar'][data-decision='Priority'] .prompt-sentence-clamp {
+  & > [data-slot='prompt-lead'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  &:has(> [data-slot='prompt-lead'])::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+/*
  * Priority in a phone's bar: one line too, so the line of take-backs, stops and the Stack chip above it and the pass
  * controls under it fit the bar; it sits on the pass controls.
  */

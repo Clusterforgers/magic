@@ -1,4 +1,4 @@
-// Goal: the seat arrangement is right for every table size from 2 up (12, 13 and 64 seats among them) and every viewer seat: opponents in turn order after the viewer, grid mode with 1 to 3 columns, focus mode with one large opponent and a tile for each, and a default focus that follows the turn.
+// Goal: a pod column keeps its design width up to a 1920x1080 window and grows with a larger one in whole steps, never past its cap; and the seat arrangement is right for every table size from 2 up (12, 13 and 64 seats among them) and every viewer seat: opponents in turn order after the viewer, grid mode with 1 to 3 columns, focus mode with one large opponent and a tile for each, and a default focus that follows the turn.
 import { describe, expect, it } from 'vitest'
 import {
   arrangeSeats,
@@ -7,12 +7,46 @@ import {
   defaultMode,
   GRID_MAX_SEATS,
   opponentsOf,
+  POD_COLUMN_PX,
+  POD_SCALE_MOST,
+  podColumnPx,
+  podScale,
+  regionSizes,
 } from './layout'
 import type { TableMode } from './layout'
 
 const COUNTS = [...Array.from({ length: 11 }, (_, index) => index + 2), 13, 16, 24, 40, 64]
 const viewersOf = (count: number): number[] => Array.from({ length: count }, (_, viewer) => viewer)
 const MODES: TableMode[] = ['grid', 'focus']
+
+describe('the pod column by the screen', () => {
+  it.each([
+    ['a phone', 390, 844, 168],
+    ['a small laptop', 1280, 720, 168],
+    ['1400x900', 1400, 900, 168],
+    ['1920x1080', 1920, 1080, 168],
+    ['a wide and low window: the height holds it', 2560, 1080, 168],
+    ['a narrow and high window: the width holds it', 1920, 1440, 168],
+    ['2560x1440', 2560, 1440, 224],
+    ['4K: the cap', 3840, 2160, 252],
+  ])('is as wide as the window asks on %s', (_name, width, height, column) => {
+    const { main } = regionSizes({ width, height })
+    expect(podColumnPx(main)).toBe(column)
+    expect(podScale(main)).toBe(column / POD_COLUMN_PX)
+  })
+
+  it('never shrinks as the window grows, steps by 4 px and stays between its design width and its cap', () => {
+    let last = 0
+    for (let width = 320; width <= 4200; width += 20) {
+      const column = podColumnPx(regionSizes({ width, height: (width * 9) / 16 }).main)
+      expect(column % 4).toBe(0)
+      expect(column).toBeGreaterThanOrEqual(Math.max(last, POD_COLUMN_PX))
+      expect(column).toBeLessThanOrEqual(POD_COLUMN_PX * POD_SCALE_MOST)
+      last = column
+    }
+    expect(podColumnPx({ width: Number.NaN, height: -1 })).toBe(POD_COLUMN_PX)
+  })
+})
 
 describe('defaultMode', () => {
   it.each(COUNTS)('picks the mode of a table of %i seats by the grid limit', (count) => {

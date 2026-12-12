@@ -1,4 +1,4 @@
-// Goal: the controls dock keeps one box over time: through the thirty states of the layout script (a duel, four seats, Two-Headed Giant and the boss, from 1280x720 to 1920x1080, and a phone's bar) its body has one width and one foot, fills its cell at every priority prompt and between prompts, and leaves that height only to grow for a decision that needs more; a take-back, a held stop, Full Control, the Stops panel opening and every switch in it move nothing; it never changes from one frame to the next while nothing happens; and a window resized away and back gives the box it had.
+// Goal: the controls dock keeps one box over time: through the thirty states of the layout script (a duel, four seats, Two-Headed Giant and the boss, from 1280x720 to 1920x1080, and a phone's bar) its body has one width and one foot, fills its cell at every priority prompt and between prompts, and leaves that height only to grow for a decision that needs more; a take-back, a held stop, Full Control, the Stops panel opening and every switch in it move nothing; it never changes from one frame to the next while nothing happens; and a window resized away and back gives the box it had; the narrow dock and a phone's bar hold the usual priority sentences whole in that height.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -172,4 +172,38 @@ test.describe('the controls dock holds still', () => {
       seen.set(size, box)
     }
   })
+
+  // The narrow dock (288 px) and a phone's bar hold the usual priority sentences whole: nothing is cut and no button
+  // has to open them, in the hand row's height.
+  for (const [width, height] of [
+    [1280, 720],
+    [1400, 900],
+    [390, 844],
+  ] as const) {
+    for (const prompt of ['priority', 'priority-main', 'priority-end']) {
+      test(`the ${prompt} sentence reads whole at ${width}x${height}`, async ({ page }) => {
+        await page.setViewportSize({ width, height })
+        await page.goto(`${DEV_WEB_URL}/dev/table?seats=2&turn=you&prompt=${prompt}`)
+        const text = page.locator('[data-region="controls"] [data-slot="prompt-text"]')
+        await expect(text).toBeVisible()
+        await settled(page, 'the dock')
+        const seen = await text.evaluate((words) => ({
+          cut: words.scrollHeight > words.clientHeight + 1 || words.scrollWidth > words.clientWidth + 1,
+          lead: [...words.querySelectorAll<HTMLElement>('[data-slot="prompt-lead"]')].map(
+            (lead) => lead.getBoundingClientRect().width,
+          ),
+        }))
+        expect(seen.cut, 'the sentence is cut').toBe(false)
+        await expect(page.locator('[data-region="controls"] [data-slot="prompt-expand"]')).toHaveCount(0)
+        // A sentence of one line leaves the spell answered to the strip and the button; two lines show it.
+        const oneLine = height < 840 || width < 640
+        for (const lead of seen.lead) expect(lead > 2, 'the spell answered shows').toBe(!oneLine)
+        if (width >= 640) {
+          const cell = await page.locator('[data-region="controls"]').boundingBox()
+          const body = await page.locator('[data-slot="dock-body"]').boundingBox()
+          expect(Math.round(body?.height ?? 0)).toBe(Math.round(cell?.height ?? -1))
+        }
+      })
+    }
+  }
 })

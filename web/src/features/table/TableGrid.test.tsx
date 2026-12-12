@@ -101,7 +101,19 @@ describe('the seats', () => {
     for (const name of ['opponents', 'own']) {
       const column = must(area(container, name).querySelector<HTMLElement>('[data-slot="pod-column"]'))
       expect(column.style.width).toBe('168px')
+      expect(column.querySelector('[data-slot="pod-zoom"]')).toBeNull()
       expect(column.nextElementSibling).toHaveAttribute('data-battlefield-seat')
+    }
+  })
+
+  it('draws the pod columns of a 2560x1440 window 224 px wide, their pods a third larger', () => {
+    const { container } = renderTable({ seats: 2, options: { viewport: { width: 2560, height: 1440 } } })
+    for (const name of ['opponents', 'own']) {
+      const column = must(area(container, name).querySelector<HTMLElement>('[data-slot="pod-column"]'))
+      expect(column.style.width).toBe('224px')
+      const zoom = must(column.querySelector<HTMLElement>(':scope > [data-slot="pod-zoom"]'))
+      expect(Number(zoom.style.zoom)).toBeCloseTo(224 / 168)
+      expect(zoom.querySelector('section[data-seat]')).toHaveAttribute('data-variant', 'panel')
     }
   })
 
