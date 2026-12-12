@@ -7,14 +7,62 @@ use mtg_cards::CardDefinition;
 use mtg_cards::value::{CastWay, Condition};
 
 use super::optional::{Optional, listed, read};
+use super::price::ModeCosts;
 use crate::choose::Choices;
+use crate::choose::{label_of, modal_of};
 use crate::keywords::{OptionalKind, gift};
 use crate::price::Price;
+use crate::resolve::spell_ability;
 use crate::state::GameState;
 
 /// The words of the alternative cost `choices` cast `spell` for ("with overload"), then of each optional cost paid, in
-/// the order the card prints them; a cost paid more than once says how often. Empty for a plain cast.
+/// the order the card prints them, then of each mode chosen that has a cost of its own (Spree); a cost paid more than
+/// once says how often. Empty for a plain cast.
 pub(crate) fn paid_words(state: &GameState, spell: ObjectId, choices: &Choices) -> Vec<String> {
+    let mut words = cost_list(state, spell, choices);
+    words.extend(mode_words(state, spell, &choices.modes));
+    words
+}
+
+/// The most letters of a mode's text the cast line quotes.
+const MODE_LETTERS: usize = 80;
+
+/// Each mode of `chosen` that adds a cost of its own, in the order chosen: `paying {1} for "Destroy target artifact"`.
+fn mode_words(state: &GameState, spell: ObjectId, chosen: &[usize]) -> Vec<String> {
+    if chosen.is_empty() {
+        return Vec::new();
+    }
+    let Some((_, rules)) = spell_ability(state, spell) else {
+        return Vec::new();
+    };
+    let (Some(costs), Some(modal)) = (ModeCosts::of(Some(&rules)), modal_of(&rules)) else {
+        return Vec::new();
+    };
+    let name = state.object(spell).map(|object| object.card().name.clone());
+    chosen
+        .iter()
+        .filter_map(|index| {
+            let cost = costs.label(*index)?;
+            let text = label_of(modal.modes.get(*index)?, name.as_deref());
+            Some(mode_paid(cost, text.as_deref()))
+        })
+        .collect()
+}
+
+/// The words of one mode paid for: its cost and its text, cut to `MODE_LETTERS` and without its full stop.
+fn mode_paid(cost: &str, text: Option<&str>) -> String {
+    let Some(text) = text.map(|text| text.trim().trim_end_matches('.')) else {
+        return format!("paying {cost} for a mode");
+    };
+    if text.chars().count() <= MODE_LETTERS {
+        return format!("paying {cost} for \"{text}\"");
+    }
+    let cut: String = text.chars().take(MODE_LETTERS).collect();
+    format!("paying {cost} for \"{}…\"", cut.trim_end())
+}
+
+/// The alternative cost and the optional costs paid (`paid_words`).
+fn cost_list(state: &GameState, spell: ObjectId, choices: &Choices) -> Vec<String> {
     let way = choices
         .way
         .filter(|way| !unsaid(*way))
@@ -190,6 +238,26 @@ mod tests {
         #[case] words: Option<&str>,
     ) {
         assert_eq!(cost_words(&cost(label, kind)).as_deref(), words);
+    }
+
+    #[rstest]
+    #[case::whole(
+        "{1}",
+        Some("Destroy target artifact."),
+        r#"paying {1} for "Destroy target artifact""#
+    )]
+    #[case::no_text("{2}{R}", None, "paying {2}{R} for a mode")]
+    #[case::long(
+        "{1}",
+        Some("Put a +1/+1 counter on each creature target player controls, then that player draws a card for each creature they control."),
+        r#"paying {1} for "Put a +1/+1 counter on each creature target player controls, then that player dr…""#
+    )]
+    fn a_mode_paid_for_reads_as_its_cost_and_its_text(
+        #[case] cost: &str,
+        #[case] text: Option<&str>,
+        #[case] words: &str,
+    ) {
+        assert_eq!(mode_paid(cost, text), words);
     }
 
     #[rstest]

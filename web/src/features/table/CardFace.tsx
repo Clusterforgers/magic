@@ -327,7 +327,9 @@ export function TextFace({
           dark ? 'bg-black/25' : 'bg-foreground/5',
         )}
       >
-        <ByHandMark object={object} spot="chip" compact={size === 'compact'} text={classes.text} />
+        {size === 'compact' ? null : (
+          <ByHandMark object={object} spot="chip" compact={false} text={classes.text} />
+        )}
         <ReadMark object={object} spot="chip" compact={size === 'compact'} text={classes.text} />
         {chips.map((chip) => {
           const { label, tone } = chip
@@ -462,6 +464,8 @@ export function TextFace({
         )}
         {shortTurned ? <TurnedMarks chips={chips} statText={statText} statClass={statClass} /> : null}
       </span>
+      {/* In a corner: on a small face a chip in the art lies on the middle, and a press there is the card's. */}
+      {size === 'compact' ? <ByHandMark object={object} spot="foot" compact text={classes.text} /> : null}
       {/* A corner badge: the art slot shrinks to nothing on a small card, which would hide the label. */}
       {note?.label === undefined ? null : narrow ? (
         <GlyphMark

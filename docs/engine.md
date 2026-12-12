@@ -416,9 +416,9 @@ The turn is a fixed run of steps (`turn.rs`, `steps.rs`) with two queues (CR 500
 A step that works out a variable amount says so: `StepDone.amounts` lists `Counted { value, reason }`, the reason in the card writer's words (`mtg_cards::read::amount_words`).
 
 - `Scope.noted` (`resolve/counted.rs`) records each amount that is not a printed number or announced share, at most four per step; amounts inside conditions or other amounts are not noted, nor any that reads a hand or library.
-- `resolve::amounts_ahead(state, id)` previews them for `ObjectView.amounts`.
+- `resolve::amounts_ahead(state, id)` previews them for `ObjectView.amounts`: each effect of the rules, and for a `Modal` the effects of the modes chosen, in the order chosen.
 - Amounts stay on a hidden `StepDone` (`HiddenEvent::StepDone.amounts`).
-- A `SpellPaid` note after `SpellCast` words the alternative and optional costs paid (`announce/paid_words.rs`); an `If` on how the source was cast says so on `StepDone.branch`.
+- A `SpellPaid` note after `SpellCast` words the alternative and optional costs paid and each mode chosen that has a cost of its own (Spree, Tiered: `paying {1} for "Destroy target artifact"`, the text cut at 80 letters; `announce/paid_words.rs`); an `If` on how the source was cast says so on `StepDone.branch`.
 - The web words a reason from the viewer's side ("the number of creatures Bo controls").
 
 ## Verification
