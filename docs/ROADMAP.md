@@ -69,6 +69,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)
 - [ ] (ts1f) A diff of card files tests only those cards, the modules and fixture decks that name them and a fixed sample (`scripts/check.sh`)
 - [ ] (ts1j) The built-in library loads from a build-time snapshot instead of 1.1 s of parsing per process, so nextest with per-test timeouts can replace the run cap
+- [ ] (ts1l) The random bot of the `mtg-protocol` game tests never answers a block it cannot pay for (four precon decks, Commander seed 8: `BlockUnaffordable`)
 - [ ] (ts1o) `scripts/check.sh all` sets `MTG_FUZZ_GAMES` to the long count and the fuzz binary still ends within the run cap (`docs/testing.md`)
 - [ ] (ts1n) `scripts/check.sh` puts `scripts/warm-bin` first in `PATH` and runs `scripts/tests/warm_target.sh`, so a warm worktree needs no prefix
 - [ ] (ts1m) A workspace-hack crate (cargo-hakari) fixes dependency features, so `cargo test -p mtg-engine` in a warm worktree compiles nothing

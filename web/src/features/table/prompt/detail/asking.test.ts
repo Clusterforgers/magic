@@ -132,6 +132,17 @@ describe('the asked clause', () => {
     expect(clauseParts(text, clause)).toEqual({ before, marked, after })
   })
 
+  // The server counts its offsets in UTF-16 code units, as JavaScript strings do: a dash, a bullet and a letter outside
+  // the Basic Multilingual Plane (two units) before the clause.
+  const modal = 'Choose one —\n• {T}: Add {B}.\n• 𝔅 deals 1 damage to you. Destroy target artifact.'
+  it.each<[string, readonly [number, number], string]>([
+    ['after a dash and a bullet', [20, 28], 'Add {B}.'],
+    ['after a letter of two units', [57, 81], 'Destroy target artifact.'],
+    ['a mana symbol whole', [24, 28], '{B}.'],
+  ])('marks UTF-16 offsets %s', (_what, clause, marked) => {
+    expect(clauseParts(modal, clause).marked).toBe(marked)
+  })
+
   it.each<[string, readonly [number, number] | undefined, string | null]>([
     ['the words marked', [28, 44], 'you may pay {1}.'],
     ['without the space around them', [27, 45], 'you may pay {1}.'],
@@ -164,6 +175,30 @@ describe('the asked clause', () => {
     ],
     ['the first may for no question', 'At your upkeep, you may scry 1.', '', 'you may scry 1.'],
     ['nothing in a text with no may and no such words', 'Each player loses 1 life.', 'Pay {2}?', undefined],
+    [
+      'the may past a dash, bullets and mana symbols',
+      'Choose one —\n• {T}: Add {B}.\n• Lim-Dûl deals 1 damage to you. You may pay {W/P}. If you do, draw a card.',
+      'Pay {W/P}?',
+      'You may pay {W/P}. If you do, draw a card.',
+    ],
+    [
+      'the may of the rules, not of reminder text',
+      'Kicker {2} (You may pay an additional {2} as you cast this spell.)\nYou may draw a card.',
+      'Draw a card?',
+      'You may draw a card.',
+    ],
+    [
+      'the one may outside reminder text for a question in other words',
+      'Kicker {2} (You may pay an additional {2} as you cast this spell.)\nYou may draw a card.',
+      'Look?',
+      'You may draw a card.',
+    ],
+    [
+      'nothing for a question in other words on a card of two mays',
+      'When it enters, you may draw a card.\nWhenever it attacks, you may scry 1.',
+      'Look?',
+      undefined,
+    ],
   ])('finds %s', (_what, words, question, clause) => {
     const found = mayClause(words, question)
     expect(found === undefined ? undefined : words.slice(found[0], found[1])).toBe(clause)

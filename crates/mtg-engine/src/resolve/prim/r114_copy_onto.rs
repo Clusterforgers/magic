@@ -172,6 +172,7 @@ fn r114_pick(
                 together: None,
                 total: None,
                 paid: Box::default(),
+                mode: None,
             }),
         })),
         Some((who, Choice::Targets(picked))) if *who == player => match picked.as_slice() {

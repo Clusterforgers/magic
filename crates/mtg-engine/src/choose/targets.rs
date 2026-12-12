@@ -186,6 +186,16 @@ pub struct TargetOptions {
     #[serde(default, skip_serializing_if = "crate::choose::none_listed")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectId>>", optional))]
     pub paid: Box<Vec<ObjectId>>,
+    /// For a specification of a mode of a modal spell or ability, the mode's index on the card and the specification's
+    /// index among that mode's; `None` for any other.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub mode: Option<(u16, u16)>,
+}
+
+/// A target specification in the words of a card: "target creature you control", "any target".
+pub fn spec_words(spec: &TargetSpec) -> String {
+    crate::wording::spec(spec)
 }
 
 /// A most for the mana values of the chosen targets added up ("with total mana value 3 or less").
@@ -566,6 +576,7 @@ pub(crate) fn options_for(
         together,
         total,
         paid: Box::default(),
+        mode: None,
     })
 }
 
@@ -1197,6 +1208,7 @@ mod tests {
             together: None,
             total: None,
             paid: Box::default(),
+            mode: None,
         }
     }
 
