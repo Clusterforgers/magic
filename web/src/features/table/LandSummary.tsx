@@ -20,10 +20,13 @@ export function LandSummary({
   seat,
   owner,
   density,
+  short = false,
 }: {
   seat: PlayerId
   owner: string
   density: ChipDensity
+  /** A pod column's chip keeps to "Lands 7" while the lands are laid out too: its chevron and name say which way it turns. */
+  short?: boolean
 }) {
   const coach = useSeatAnchor(seat, 'lands-chip')
   const fold = useContext(LandFoldContext)
@@ -58,13 +61,16 @@ export function LandSummary({
     >
       <MountainIcon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon)} />
       <span aria-hidden="true" className="min-w-0 truncate tabular-nums">
-        {fold.open ? (
+        {fold.open && !short ? (
           'Hide lands'
         ) : (
           <>
             Lands {tally.count}
             {tally.tapped === 0 ? null : (
-              <span className="font-normal max-sm:hidden"> · {tally.tapped} tapped</span>
+              <span className={cn('font-normal max-sm:hidden', short && 'hidden')}>
+                {' '}
+                · {tally.tapped} tapped
+              </span>
             )}
           </>
         )}

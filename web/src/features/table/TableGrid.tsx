@@ -3,7 +3,16 @@ import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import { anchor } from '@/features/learn/anchors'
 import type { CoachMark } from '@/features/learn/anchors'
-import { gridColumns, gridRows, mainColumns, podColumnPx, tableAreas } from './layout'
+import {
+  gridColumns,
+  gridRows,
+  mainColumns,
+  POD_LIFT_VARS,
+  podColumnPx,
+  podLift,
+  STRIP_PX,
+  tableAreas,
+} from './layout'
 import type { Regions } from './layout'
 import { openingPlace, useOpeningInOverlay } from './prompt/choiceOverlay'
 import { kindKey } from './prompt/detail/asking'
@@ -35,6 +44,8 @@ interface TableGridProps {
   sheet?: ReactNode
   /** The centre overlay of a card prompt (`prompt/choiceOverlay`): its element's ref and whether it is open. */
   choice?: { open: boolean; ref: Ref<HTMLDivElement> }
+  /** The width in px of the corner beside the strip that your pod column reaches into (`podLift`); 0 where it keeps to its row. */
+  podCorner?: number
 }
 
 // A one-cell grid whose track may shrink below its content (`minmax(0, 1fr)`), so the region's content is cut or scrolls
@@ -84,6 +95,7 @@ export function TableGrid({
   overlay,
   sheet,
   choice,
+  podCorner = 0,
 }: TableGridProps) {
   // Read here, so a change of phase redraws the frame alone: the regions are elements made by the table and stay as they were.
   const phase = usePhase()
@@ -97,6 +109,7 @@ export function TableGrid({
   const opening = useOpeningInOverlay()
   const swap = choice?.open === true && !opening
   const place = openingPlace(regions.main.width, podColumnPx(regions.main))
+  const lift = podCorner > 0 ? podLift(swap) : null
   return (
     <div
       data-slot="table-grid"
@@ -116,6 +129,9 @@ export function TableGrid({
             gridTemplateRows: gridRows(regions, swap),
             gridTemplateColumns: mainColumns(regions),
             gridTemplateAreas: tableAreas(regions.phone, swap),
+            ...(lift === null
+              ? null
+              : { [POD_LIFT_VARS.top]: `${lift.top}px`, [POD_LIFT_VARS.bottom]: `${lift.bottom}px` }),
           } as CSSProperties
         }
         className="felt grid min-h-0 min-w-0"
@@ -141,8 +157,26 @@ export function TableGrid({
           <div
             aria-hidden="true"
             data-slot="opening-scrim"
-            style={{ gridRow: '2 / 4', gridColumn: '1 / -1' }}
+            style={{
+              gridRow: '2 / 4',
+              gridColumn: '1 / -1',
+              // Your pod's head stands in the corner beside the strip and stays lit with the rest of it.
+              ...(lift === null
+                ? null
+                : {
+                    clipPath: `polygon(0 0, 100% 0, 100% 100%, ${podCorner}px 100%, ${podCorner}px calc(100% - ${STRIP_PX}px), 0 calc(100% - ${STRIP_PX}px))`,
+                  }),
+            }}
             className="pointer-events-none relative z-25 bg-scrim"
+          />
+        ) : null}
+        {swap && lift !== null ? (
+          // The foot of your pod beside the strip dims with the rest of it under a choice overlay.
+          <div
+            aria-hidden="true"
+            data-slot="pod-foot-scrim"
+            style={{ gridRow: '4', gridColumn: '1 / -1', width: podCorner }}
+            className="pointer-events-none relative z-15 bg-scrim"
           />
         ) : null}
         {choice === undefined ? null : (

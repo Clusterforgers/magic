@@ -43,6 +43,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Table and prompts
 
 - [ ] (uw2a) The By-hand mark of a small battlefield card (about 60 px, four seats or 2HG at 1400x900) moves from the face's centre to a corner, so a press pins the card
+- [ ] (pd1) A line pod's tax and damage chips read whole at 1400 px with four seats, and your cards at four seats on 1920 px are 90 px again
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
