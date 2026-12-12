@@ -133,6 +133,8 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     }
     const view = 'Public' in event ? event.Public : null
     if (view !== null && typeof view !== 'string' && 'PriorityGranted' in view) return
+    // The cast line before it says how the spell was paid.
+    if (view !== null && typeof view !== 'string' && 'SpellPaid' in view) return
     if (view !== null && typeof view !== 'string') noteMoves(view)
     // A step of a resolution is bookkeeping: the lines of what the step did tell it, after what it counted.
     const done =

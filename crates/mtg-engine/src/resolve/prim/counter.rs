@@ -118,7 +118,6 @@ mod tests {
             apply_event(
                 game,
                 &Event::SpellCast {
-                    paid: Vec::new(),
                     player,
                     object: object.id,
                     choices: Choices::default(),

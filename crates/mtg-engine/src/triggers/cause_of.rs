@@ -70,7 +70,6 @@ fn cause_of_batch(pre: &GameState, events: &[Event], post: &GameState) -> Option
                 });
             }
             Event::SpellCast {
-                paid: _,
                 player,
                 object,
                 choices,

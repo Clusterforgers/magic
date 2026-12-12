@@ -748,7 +748,6 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                 found.extend(r5502_at_or_walkers(post, attackers));
             }
             Event::SpellCast {
-                paid: _,
                 player,
                 object,
                 choices,
@@ -3883,7 +3882,6 @@ mod tests {
 
     fn cast(state: &GameState, player: PlayerId, name: &str, targets: Vec<Target>) -> Event {
         Event::SpellCast {
-            paid: Vec::new(),
             player,
             object: id(state, name),
             choices: Choices {
@@ -3962,7 +3960,6 @@ mod tests {
         let pre = state(vec![vec![watcher], vec![]], vec![vec![], vec![]]);
         let spell = id(&pre, "Watcher");
         let cast = Event::SpellCast {
-            paid: Vec::new(),
             player: ME,
             object: spell,
             choices: Choices::default(),
@@ -4705,7 +4702,7 @@ mod tests {
     }], false)]
     #[case::a_land_played(vec![Event::LandPlayed { player: ME, object: ObjectId(1), face: None }], false)]
     #[case::a_draw(vec![Event::CardDrawn { player: ME, object: ObjectId(1) }], false)]
-    #[case::a_spell_cast(vec![Event::SpellCast { paid: Vec::new(), player: ME, object: ObjectId(1), choices: Choices::default() }], false)]
+    #[case::a_spell_cast(vec![Event::SpellCast { player: ME, object: ObjectId(1), choices: Choices::default() }], false)]
     #[case::a_step(vec![Event::StepBegan { step: Step::Upkeep }], false)]
     #[case::nothing(Vec::new(), false)]
     fn only_a_batch_that_looks_back_needs_the_state_before_it(

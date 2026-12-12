@@ -195,8 +195,10 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         | Event::R115Continued { .. }
         | Event::ResolutionEnded { .. } => resolution::apply(state, event),
         // A note for the table: the game state does not change.
+        // How a spell was paid is told to the log only.
         // A prevention changes nothing of its own; triggers read it.
         Event::AbilityLeftToTable(_)
+        | Event::SpellPaid { .. }
         | Event::ByHandDue(_)
         | Event::ConditionsFailed { .. }
         | Event::DamagePrevented { .. }

@@ -45,7 +45,6 @@ fn bot_games_with_mayhem_keep_every_invariant_and_cast_only_what_was_discarded_t
                         discarded.insert((player.index(), *object));
                     }
                     Event::SpellCast {
-                        paid: _,
                         player,
                         object,
                         choices,

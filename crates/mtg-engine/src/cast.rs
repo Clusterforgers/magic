@@ -635,12 +635,18 @@ pub(crate) fn spell_cast(
         player,
         object: spell,
         choices: choices.clone(),
-        paid: crate::announce::paid_words(state, spell, choices),
     });
     if granted {
         events.push(Event::ChoiceMade {
             player,
             choice: Choice::YesNo(true),
+        });
+    }
+    let words = crate::announce::paid_words(state, spell, choices);
+    if !words.is_empty() {
+        events.push(Event::SpellPaid {
+            object: spell,
+            words,
         });
     }
     events
@@ -1180,7 +1186,6 @@ mod tests {
     ) -> Result<Outcome, EngineError> {
         let tapped: Vec<ObjectId> = tapped.iter().map(|o| ObjectId(*o)).collect();
         let cast = Event::SpellCast {
-            paid: Vec::new(),
             player: PlayerId(0),
             object: options.spell,
             choices: Choices::default(),

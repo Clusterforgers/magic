@@ -1594,12 +1594,15 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return line(`${n.seat(event.LandPlayed.player)} plays ${n.card(event.LandPlayed.object)}`)
   }
   if ('SpellCast' in event) {
-    const { player, object, choices, paid } = event.SpellCast
+    const { player, object, choices } = event.SpellCast
     const castChoice = choices?.cost_taken?.r110_chosen
     const chose = castChoice === undefined ? '' : chosenWords(castChoice, n)
     return line(
-      `${n.seat(player)} casts ${n.card(object)}${castWith(paid)}${chose}${targetingWords(choices?.targets?.flat(), n)}`,
+      `${n.seat(player)} casts ${n.card(object)}${castWith(context?.paid)}${chose}${targetingWords(choices?.targets?.flat(), n)}`,
     )
+  }
+  if ('SpellPaid' in event) {
+    return quiet(`${n.card(event.SpellPaid.object)} was cast${castWith(event.SpellPaid.words)}`)
   }
   if ('SpellResolved' in event) return line(`${n.card(event.SpellResolved.object)} resolves`)
   if ('PermanentTapped' in event) return quiet(`${n.card(event.PermanentTapped.object)} becomes tapped`)

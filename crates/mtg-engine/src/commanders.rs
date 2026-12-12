@@ -418,7 +418,6 @@ mod tests {
         for (commander, owner, times) in [(0, 0, 2), (1, 0, 1), (2, 1, 3)] {
             for _ in 0..times {
                 let cast = Event::SpellCast {
-                    paid: Vec::new(),
                     player: PlayerId::from_index(owner),
                     object: commanders[commander],
                     choices: crate::choose::Choices::default(),
@@ -445,7 +444,6 @@ mod tests {
         let mut game = game(2, &[&["A"], &[]]);
         let commander = ids(&game)[0];
         let cast = Event::SpellCast {
-            paid: Vec::new(),
             player: PlayerId(0),
             object: commander,
             choices: crate::choose::Choices::default(),

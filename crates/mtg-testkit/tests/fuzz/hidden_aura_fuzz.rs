@@ -22,7 +22,6 @@ fn aura_spells_always_carry_their_target(#[values(2, 3, 4)] players: usize) {
         let end = replay(&setup, &outcome.events).unwrap();
         for event in &outcome.events {
             let Event::SpellCast {
-                paid: _,
                 player,
                 object,
                 choices,

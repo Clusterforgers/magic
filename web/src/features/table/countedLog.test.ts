@@ -131,9 +131,13 @@ describe('how a spell was cast', () => {
     expect(castWith(paid)).toBe(words)
   })
 
-  it('stands on the cast line before the targets', () => {
-    const cast = pub({ SpellCast: { player: 0, object: 9, paid: ['kicked 3 times'] } })
-    expect(fold([cast])).toEqual(['Alice casts Fireball, kicked 3 times'])
+  it('stands on the cast line from the note after it, before the targets, and the note is no line of its own', () => {
+    const cast = pub({ SpellCast: { player: 0, object: 9, choices: { targets: [[{ Player: 1 }]] } } })
+    const paid = pub({ SpellPaid: { object: 9, words: ['with overload', 'kicked 3 times'] } })
+    expect(fold([cast, paid])).toEqual([
+      'Alice casts Fireball, with overload and kicked 3 times targeting Bo',
+    ])
+    expect(fold([cast])).toEqual(['Alice casts Fireball targeting Bo'])
   })
 })
 

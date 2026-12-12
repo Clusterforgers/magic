@@ -43,7 +43,6 @@ fn cast(game: &mut GameState, x: Option<u32>) -> crate::object::ObjectRef {
         ..Choices::default()
     };
     let event = Event::SpellCast {
-        paid: Vec::new(),
         player: SEAT,
         object: card,
         choices,

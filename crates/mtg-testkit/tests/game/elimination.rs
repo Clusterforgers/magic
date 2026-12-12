@@ -225,7 +225,6 @@ fn a_losing_players_spells_leave_the_stack_with_them() -> Result<(), ScriptError
     let crafted = vec![
         Event::PriorityGranted { player: pid(1) },
         Event::SpellCast {
-            paid: Vec::new(),
             player: pid(1),
             object: spell,
             choices: Choices::default(),

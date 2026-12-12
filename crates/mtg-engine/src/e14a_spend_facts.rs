@@ -130,7 +130,6 @@ fn a_spell_on_the_stack_remembers_where_it_was_cast_from(
         .map(crate::object::GameObject::id)
         .unwrap();
     let cast = Event::SpellCast {
-        paid: Vec::new(),
         player: PlayerId(0),
         object: id,
         choices: crate::choose::Choices::default(),

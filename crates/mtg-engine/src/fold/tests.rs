@@ -108,7 +108,6 @@ fn put_totem_ability(game: &GameState) -> Event {
 
 fn cast_zap(game: &GameState, at: Target) -> Event {
     Event::SpellCast {
-        paid: Vec::new(),
         player: PlayerId(0),
         object: game.zone(Zone::Hand(PlayerId(0)))[0],
         choices: Choices {

@@ -113,7 +113,6 @@ mod tests {
         );
         let card = game.zone(Zone::Hand(ME))[0];
         let cast = Event::SpellCast {
-            paid: Vec::new(),
             player: ME,
             object: card,
             choices: Choices::default(),

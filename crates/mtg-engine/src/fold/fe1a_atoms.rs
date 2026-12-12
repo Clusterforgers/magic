@@ -72,7 +72,6 @@ fn holds(state: &GameState, pred: Pred, name: &str) -> bool {
 fn cast(game: &mut GameState, name: &str, choices: Choices) {
     let object = id(game, name);
     let event = Event::SpellCast {
-        paid: Vec::new(),
         player: ME,
         object,
         choices,

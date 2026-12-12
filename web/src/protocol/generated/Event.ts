@@ -321,11 +321,15 @@ object: ObjectId,
 /**
  * What the caster announced: targets, modes, X and the like.
  */
-choices?: Choices, 
+choices?: Choices, } } | { "SpellPaid": { 
 /**
- * The optional costs paid, in words for the log ("kicked twice", "with buyback"); left out when none was.
+ * The spell.
  */
-paid?: Array<string>, } } | { "SpellResolved": { 
+object: ObjectId, 
+/**
+ * The words, in order.
+ */
+words: Array<string>, } } | { "SpellResolved": { 
 /**
  * The spell.
  */

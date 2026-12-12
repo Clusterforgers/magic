@@ -98,7 +98,6 @@ fn only_a_spell_cast_with_warp_counts_as_warped(
 ) {
     let mut game = table();
     let cast = Event::SpellCast {
-        paid: Vec::new(),
         player: ME,
         object: id(&game, "Rat"),
         choices: Choices {

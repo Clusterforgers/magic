@@ -126,7 +126,6 @@ fn events(pre: &GameState, hits: &[(By, &str)]) -> Vec<Event> {
                     let name = format!("Spell {seat}.{}", cast[seat]);
                     cast[seat] += 1;
                     Event::SpellCast {
-                        paid: Vec::new(),
                         player: PlayerId(u8::try_from(seat).unwrap().into()),
                         object: id(pre, &name),
                         choices,
@@ -242,7 +241,6 @@ fn a_spell_that_names_a_permanent_twice_targets_it_once() {
     let pre = table(2, MINE_ONCE);
     let watcher = target(&pre, "Watcher");
     let cast = |name: &str, targets: Vec<Vec<Target>>| Event::SpellCast {
-        paid: Vec::new(),
         player: ME,
         object: id(&pre, name),
         choices: Choices {
@@ -309,7 +307,6 @@ fn a_permanent_that_changed_zones_is_a_new_object_and_counts_from_the_start() {
     let returned = fold(&first, &[leave, back]);
     // A spell at the object that came back is its first.
     let new = Event::SpellCast {
-        paid: Vec::new(),
         player: ME,
         object: id(&pre, "Spell 0.1"),
         choices: Choices {

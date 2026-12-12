@@ -713,7 +713,6 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             face,
         } => land_played(state, *player, *object, *face)?,
         Event::SpellCast {
-            paid: _,
             player,
             object,
             choices,

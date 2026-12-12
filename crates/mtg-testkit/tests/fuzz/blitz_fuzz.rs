@@ -43,7 +43,6 @@ fn bot_games_with_blitz_keep_every_invariant_and_use_each_part_of_it() {
             for event in &outcome.events {
                 match event {
                     Event::SpellCast {
-                        paid: _,
                         player,
                         object,
                         choices,

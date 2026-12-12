@@ -458,6 +458,7 @@ fn redact(before: &GameState, event: &Event, viewer: PlayerId) -> Option<HiddenE
         | Event::PriorityPassed { .. }
         | Event::LandPlayed { .. }
         | Event::SpellCast { .. }
+        | Event::SpellPaid { .. }
         | Event::SpellResolved { .. }
         | Event::PermanentTapped { .. }
         | Event::PermanentUntapped { .. }

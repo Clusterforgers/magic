@@ -1899,7 +1899,6 @@ fn pipeline_events() -> Vec<Event> {
     };
     vec![
         Event::SpellCast {
-            paid: Vec::new(),
             player,
             object: a,
             choices: choices.clone(),

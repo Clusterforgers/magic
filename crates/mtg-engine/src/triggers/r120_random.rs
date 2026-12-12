@@ -256,7 +256,6 @@ mod tests {
             ..Choices::default()
         };
         let cast = Event::SpellCast {
-            paid: Vec::new(),
             player: FOE,
             object: ObjectId(9),
             choices,

@@ -234,11 +234,14 @@ fn a_branch_on_the_cast_says_what_it_judged(
     #[case] branch: &str,
 ) {
     let (game, cast) = kicked_sorcery(paid);
-    let said = cast.iter().find_map(|event| match event {
-        Event::SpellCast { paid, .. } => Some(paid.clone()),
-        _ => None,
-    });
-    assert_eq!(said.unwrap(), words);
+    let said = cast
+        .iter()
+        .find_map(|event| match event {
+            Event::SpellPaid { words, .. } => Some(words.clone()),
+            _ => None,
+        })
+        .unwrap_or_default();
+    assert_eq!(said, words);
     let Progress::Done(events) = step(&game).unwrap() else {
         panic!("the step asks nothing");
     };
