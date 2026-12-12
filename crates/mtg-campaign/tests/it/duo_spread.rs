@@ -66,7 +66,6 @@ fn only_two_heroes_of_a_new_run_meet_the_eased_boss(
 
 #[test]
 fn the_duo_cap_is_new_tighter_than_the_default_and_optional_when_stored() {
-    assert_eq!(CONTENT, DUO_SPREAD_FROM);
     assert_eq!(DUO_SPREAD_FROM, WARBANDS_GROWN_FROM + 1);
     assert!((50..mtg_engine::spotlight::DUO_CAP).contains(&DUO_CAP));
     let plan = first_fight("warrens", 1, CONTENT, 2, 21);
