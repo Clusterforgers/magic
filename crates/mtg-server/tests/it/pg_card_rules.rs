@@ -260,6 +260,24 @@ fn growth_pack() -> PreconDeck {
     }
 }
 
+/// The precon list once the server has judged the precons under the rules of now. After a change a request waits half
+/// a second for the new judgements and is else served the list from before, marked `judging`; a slow machine reads
+/// it again, as the page does.
+async fn settled_precons(server: &TestServer) -> Value {
+    let started = std::time::Instant::now();
+    loop {
+        let list = net::get(server.addr, "/api/precons").await.json();
+        if list["judging"] == false {
+            return list;
+        }
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(120),
+            "the precons were never judged under the rules of now"
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+}
+
 #[sqlx::test(migrations = false)]
 async fn the_precon_list_and_the_precon_view_follow_the_compiled_rules(pool: PgPool) {
     let (server, db, _ann) = serve(&pool).await;
@@ -269,13 +287,13 @@ async fn the_precon_list_and_the_precon_view_follow_the_compiled_rules(pool: PgP
         .unwrap();
     let state = |list: &Value| list["precons"][0]["state"].clone();
 
-    let list = net::get(server.addr, "/api/precons").await.json();
+    let list = settled_precons(&server).await;
     assert_eq!(state(&list), "manual_play");
     assert_eq!(list["precons"][0]["summary"]["counts"]["manual"], 4);
 
     store(&db, &without(&[GROWTH]), GROWTH).await;
 
-    let list = net::get(server.addr, "/api/precons").await.json();
+    let list = settled_precons(&server).await;
     assert_eq!(state(&list), "verified");
     assert_eq!(list["precons"][0]["verified"], true);
     let code = list["precons"][0]["code"].as_str().unwrap().to_owned();
@@ -293,7 +311,7 @@ async fn the_precon_list_and_the_precon_view_follow_the_compiled_rules(pool: PgP
 
     make_it_plus_four(&pool).await;
     remove_row(&db).await;
-    let list = net::get(server.addr, "/api/precons").await.json();
+    let list = settled_precons(&server).await;
     assert_eq!(state(&list), "manual_play", "the index was built again");
 }
 
