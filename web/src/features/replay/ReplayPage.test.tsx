@@ -1,8 +1,9 @@
-// Goal: the replay page loads a finished game and walks it with first, back, play, forward and last, plays on by itself one step every PLAY_STEP_MS until the end, turns the table to any seat, sends the session cookie, never offers an action at the table, says whose turn and step it is in the strip with no wait on any layout, and says why when there is no replay or no connection.
-import { act, fireEvent, screen } from '@testing-library/react'
+// Goal: the replay page loads a finished game and walks it with first, back, play, forward and last, plays on by itself one step every PLAY_STEP_MS until the end, loads the view of any seat it is turned to (once, with a word while it loads or when it fails), sends the session cookie, never offers an action at the table, says whose turn and step it is in the strip with no wait on any layout, and says why when there is no replay or no connection.
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EventBatch, Replay } from '@/protocol/generated'
 import { jsonResponse, fakeFetch } from '@/test-utils/fakeFetch'
+import type { FetchCall } from '@/test-utils/fakeFetch'
 import { renderInRouter } from '@/test-utils/router'
 import { TEST_VIEWPORT } from '@/test-utils/tableHarness'
 import { lobbyStart } from '@/test-utils/transcripts'
@@ -14,14 +15,24 @@ import { PLAY_STEP_MS, ReplayPage } from './ReplayPage'
 const steps: EventBatch[] = lobbyStart.messages.flatMap((message) =>
   message.type === 'Events' ? [message] : [],
 )
-const replay: Replay = { seat: 0, names: ['Ann', 'Bo'], result: null, steps }
+const replay: Replay = {
+  seat: 0,
+  viewer: 0,
+  names: ['Ann', 'Bo'],
+  result: null,
+  total: steps.length,
+  first: 0,
+  steps,
+}
 const GAME = '8f2c1a52-31de-4c77-9a35-0d1d3f6a7b10'
 
 afterEach(() => {
   vi.useRealTimers()
 })
 
-async function open(answer: () => Response | Promise<Response> = () => jsonResponse(200, replay)) {
+async function open(
+  answer: (call: FetchCall) => Response | Promise<Response> = () => jsonResponse(200, replay),
+) {
   const server = fakeFetch(answer)
   await renderInRouter(<ReplayPage game={GAME} fetch={server.fetch} options={{ viewport: TEST_VIEWPORT }} />)
   return server
@@ -70,12 +81,115 @@ describe('the replay page', () => {
     expect(at()).toBe(`4 / ${steps.length}`)
   })
 
-  it('turns the table to another seat', async () => {
-    await open()
+  /** A server that answers the replay in pages of `size` steps, page `hold` only once `release` is called. */
+  function pagedServer(size: number, hold = -1) {
+    let release = () => {}
+    const held = new Promise<void>((done) => {
+      release = done
+    })
+    const answer = async ({ url }: FetchCall) => {
+      const query = new URL(url, 'http://test.invalid').searchParams
+      const page = Number(query.get('page') ?? 0)
+      const viewer = Number(query.get('seat') ?? 0)
+      if (page === hold) await held
+      const part = steps.slice(page * size, (page + 1) * size)
+      return jsonResponse(200, { ...replay, viewer, first: page * size, steps: part })
+    }
+    return { answer, release }
+  }
+
+  it('shows the first page at once and loads the others in order behind it', async () => {
+    const { answer, release } = pagedServer(2, 1)
+    const server = await open(answer)
     await screen.findByRole('toolbar', { name: 'Replay' })
+    expect(at()).toBe(`1 / ${steps.length}`)
+    fireEvent.click(button('Last step'))
+    expect(at()).toBe(`${steps.length} / ${steps.length}`)
+    expect(screen.getByText('Loading steps…')).toBeInTheDocument()
+    release()
+    await waitFor(() => expect(screen.queryByText('Loading steps…')).toBeNull())
+    const pages = Math.ceil(steps.length / 2)
+    expect(server.calls.map((call) => call.url)).toEqual([
+      `/api/games/${GAME}/replay`,
+      ...Array.from({ length: pages - 1 }, (_, page) => `/api/games/${GAME}/replay?seat=0&page=${page + 1}`),
+    ])
+  })
+
+  it('plays on to a step once it has loaded', async () => {
+    const { answer, release } = pagedServer(2, 1)
+    await open(answer)
+    await screen.findByRole('toolbar', { name: 'Replay' })
+    vi.useFakeTimers()
+    fireEvent.click(button('Play'))
+    for (let n = 0; n < 3; n += 1) act(() => vi.advanceTimersByTime(PLAY_STEP_MS))
+    expect(at()).toBe('2 / ' + steps.length)
+    vi.useRealTimers()
+    release()
+    await waitFor(() => expect(at()).not.toBe('2 / ' + steps.length), { timeout: PLAY_STEP_MS * 3 })
+  })
+
+  it('says when later steps did not load and loads them on Try again', async () => {
+    let fail = true
+    const { answer } = pagedServer(2)
+    await open((call) =>
+      fail && call.url.includes('page=2')
+        ? jsonResponse(500, { error: 'internal', message: 'x' })
+        : answer(call),
+    )
+    await screen.findByRole('toolbar', { name: 'Replay' })
+    expect(await screen.findByText('Some steps did not load.')).toBeInTheDocument()
+    fail = false
+    fireEvent.click(button('Try again'))
+    await waitFor(() => expect(screen.queryByText('Some steps did not load.')).toBeNull())
+    fireEvent.click(button('Last step'))
+    expect(screen.queryByText('Loading steps…')).toBeNull()
+  })
+
+  it('loads another seat’s view once when chosen, keeps the step, and comes back without asking again', async () => {
+    let release = () => {}
+    const held = new Promise<void>((done) => {
+      release = done
+    })
+    const server = await open(async ({ url }) => {
+      if (!url.endsWith('?seat=1')) return jsonResponse(200, replay)
+      await held
+      return jsonResponse(200, { ...replay, viewer: 1 })
+    })
+    await screen.findByRole('toolbar', { name: 'Replay' })
+    fireEvent.click(button('Step forward'))
     fireEvent.change(screen.getByLabelText('Seen from'), { target: { value: '1' } })
     expect(screen.getByLabelText('Seen from')).toHaveValue('1')
-    expect(at()).toBe(`1 / ${steps.length}`)
+    expect(await screen.findByText('Loading Bo’s view…')).toBeInTheDocument()
+    release()
+    await waitFor(() => expect(screen.queryByText('Loading Bo’s view…')).toBeNull())
+    expect(server.calls.map((call) => call.url)).toEqual([
+      `/api/games/${GAME}/replay`,
+      `/api/games/${GAME}/replay?seat=1`,
+    ])
+    expect(at()).toBe(`2 / ${steps.length}`)
+    fireEvent.change(screen.getByLabelText('Seen from'), { target: { value: '0' } })
+    fireEvent.change(screen.getByLabelText('Seen from'), { target: { value: '1' } })
+    expect(screen.getByLabelText('Seen from')).toHaveValue('1')
+    expect(server.calls).toHaveLength(2)
+  })
+
+  it('says when a seat’s view did not load and tries again', async () => {
+    let fail = true
+    const server = await open(({ url }) =>
+      url.endsWith('?seat=1')
+        ? fail
+          ? jsonResponse(500, { error: 'internal', message: 'x' })
+          : jsonResponse(200, { ...replay, viewer: 1 })
+        : jsonResponse(200, replay),
+    )
+    await screen.findByRole('toolbar', { name: 'Replay' })
+    fireEvent.change(screen.getByLabelText('Seen from'), { target: { value: '1' } })
+    expect(await screen.findByText('Bo’s view did not load.')).toBeInTheDocument()
+    fail = false
+    fireEvent.click(button('Try again'))
+    await waitFor(() => expect(screen.queryByText('Bo’s view did not load.')).toBeNull())
+    expect(server.calls).toHaveLength(3)
+    expect(screen.getByLabelText('Seen from')).toHaveValue('1')
   })
 
   const PHONE = { width: 390, height: 844 }

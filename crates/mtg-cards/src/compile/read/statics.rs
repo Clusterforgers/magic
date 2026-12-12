@@ -2260,6 +2260,8 @@ pub(super) fn subjects(affected: &Ref, itself: bool) -> Vec<(String, bool)> {
     }
     match affected {
         Ref::You => vec![("You".to_owned(), true)],
+        Ref::Union(parts) => super::player_keywords::union_subject(parts)
+            .map_or_default(|subject| vec![(subject, true)]),
         Ref::This if itself => vec![("~".to_owned(), false)],
         Ref::Attached => vec![
             ("Equipped creature".to_owned(), false),

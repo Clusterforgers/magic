@@ -50,21 +50,22 @@ interface SeatAreaProps {
 }
 
 /**
- * The pod of a seat as a column beside its board. Its corner draws pictures sized by the column's height and by the
- * cards `card` px wide of the board beside it; a column too short for the least picture scrolls its chips inside.
+ * The pod of a seat as a column beside its board. The pod lays its rows and sizes its pictures by the column's height
+ * alone, which the board split gives and nothing inside the pod changes; a column too short for a cramped pod scrolls.
  */
-function PodColumn({ seat, card }: { seat: PlayerId; card: number | null }) {
+function PodColumn({ seat }: { seat: PlayerId }) {
   const column = useRef<HTMLDivElement>(null)
   useEdgeFade(column)
   const box = useContentBox(column)
   const height = box?.height ?? null
-  const room = useMemo(() => ({ height, card }), [height, card])
+  const room = useMemo(() => ({ height }), [height])
   return (
     <div
       ref={column}
       data-slot="pod-column"
       style={{ width: POD_COLUMN_PX } as CSSProperties}
-      className="fade-scroll min-h-0 shrink-0"
+      // No scrollbar: one that came and went would change the pod's width under it.
+      className="fade-scroll min-h-0 shrink-0 [scrollbar-width:none]"
     >
       <PodRoomContext.Provider value={room}>
         <SeatPanel seat={seat} />
@@ -86,8 +87,6 @@ export const SeatArea = memo(function SeatArea({
   foldPod = false,
 }: SeatAreaProps) {
   const aside = pod === 'aside'
-  // The creatures' card width of the board, which the pod's corner follows.
-  const [card, setCard] = useState<number | null>(null)
   const defender = useDefenderClick(seat)
   // A board that carries the chip lays its lands out or folds them as the table does (`landPrefs.ts`), and its chip turns
   // that for this board alone until the table changes; a phone's board without a drawn pod carries the chip itself.
@@ -130,12 +129,12 @@ export const SeatArea = memo(function SeatArea({
             <LandSummary seat={seat} owner={owner} density="tile" />
           </div>
         ) : null}
-        {pod === 'aside' ? <PodColumn seat={seat} card={card} /> : null}
+        {pod === 'aside' ? <PodColumn seat={seat} /> : null}
         {/* A line pod is on the table's middle side of its board: over an opponent's, under yours, by your hand. */}
         {pod === 'line' && facing === 'far' ? (
           <SeatPanel seat={seat} variant="line" oneRow={oneRow} fold={foldPod} />
         ) : null}
-        {collapsed ? null : <Battlefield seat={seat} size={size} facing={facing} onCardWidth={setCard} />}
+        {collapsed ? null : <Battlefield seat={seat} size={size} facing={facing} />}
         {pod === 'line' && facing === 'near' ? (
           <SeatPanel seat={seat} variant="line" oneRow={oneRow} fold={foldPod} />
         ) : null}

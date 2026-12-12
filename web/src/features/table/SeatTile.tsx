@@ -201,7 +201,8 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
       <span
         data-slot="tile-figures"
         className={cn(
-          'flex h-5 flex-wrap content-start items-center gap-x-1.5 overflow-hidden whitespace-nowrap text-muted-foreground [&>*]:shrink-0',
+          // Every figure is as high as the row, so the line a figure wraps to lies wholly under the row's edge.
+          'flex h-5 flex-wrap content-start items-center gap-x-1.5 overflow-hidden whitespace-nowrap text-muted-foreground [&>*]:h-5 [&>*]:shrink-0',
           line && 'hidden',
         )}
       >

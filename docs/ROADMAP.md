@@ -85,6 +85,7 @@ One item is one piece of about 15 minutes and one line: the outcome, the cards i
 - Game log reasons: a state-based move to the graveyard names its rule (0 loyalty, 0 toughness, lethal damage, deathtouch, the legend rule, an unattached Aura, 0 defense, an extra Role).
 - Bundle size: every chunk within its gzip budget (the table at 250 kB), the rare prompts and the go-back request loaded apart from the table once it is idle (`docs/performance.md`, `docs/web.md`).
 - Counted amounts: a resolution step notes each variable amount it worked out with what it counts (`StepDone.amounts`), the log says it before the step's lines, a stack item previews the value now, and an ability that triggers several times in a row is one "triggers N times" line (`docs/engine.md`, Counted amounts).
+- Replays: a finished game opens to any account from any seat with that seat's hand and every card it knew, built once per seat in pages on background threads and kept, so the first step shows in well under a second while the rest load behind it (`docs/server.md`, `docs/web.md`).
 
 ## Live game
 

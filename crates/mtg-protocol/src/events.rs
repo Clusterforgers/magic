@@ -949,51 +949,155 @@ pub fn project_events(
     from_seq: u64,
 ) -> Result<Vec<EventBatch>, ProtocolError> {
     let mut state = before.clone();
+    let seen = viewers
+        .iter()
+        .map(|viewer| visible_objects(before, *viewer))
+        .collect();
+    project_into(&mut state, events, viewers, from_seq, seen).map(|(batches, _)| batches)
+}
+
+/// Projects consecutive steps of a log for one viewer, folding one state through them: each step gets the batch
+/// [`project_events`] gives for it from the state before it, and the viewer's view of the state after a step is kept as
+/// the next one's view before, so it is worked out once.
+pub struct StepProjector {
+    state: GameState,
+    seen: Vec<ObjectView>,
+    viewer: PlayerId,
+    from_seq: u64,
+}
+
+impl StepProjector {
+    /// A projector for `viewer` from `state`, the state before the event at log position `from_seq`.
+    pub fn new(state: GameState, viewer: PlayerId, from_seq: u64) -> StepProjector {
+        let seen = visible_objects(&state, viewer);
+        StepProjector {
+            state,
+            seen,
+            viewer,
+            from_seq,
+        }
+    }
+
+    /// The batch of the next step, `events`, folded in.
+    pub fn step(&mut self, events: &[Event]) -> Result<EventBatch, ProtocolError> {
+        let Folded {
+            views,
+            sightings,
+            skipped,
+        } = fold_for(&mut self.state, events, &[self.viewer])?;
+        let (batch, now) = finish_batch(
+            &self.state,
+            self.viewer,
+            self.from_seq,
+            skipped,
+            views.into_iter().flatten().collect(),
+            sightings.into_iter().flatten().collect(),
+            &self.seen,
+        );
+        self.seen = now;
+        self.from_seq += events.len() as u64;
+        Ok(batch)
+    }
+}
+
+/// Folds `events` into `state` (the state before them) and projects them for each of `viewers`, whose views of that
+/// state are `seen`; answers the batches and each viewer's view of the folded state.
+fn project_into(
+    state: &mut GameState,
+    events: &[Event],
+    viewers: &[PlayerId],
+    from_seq: u64,
+    seen: Vec<Vec<ObjectView>>,
+) -> Result<(Vec<EventBatch>, Vec<Vec<ObjectView>>), ProtocolError> {
+    let folded = fold_for(state, events, viewers)?;
+    Ok(viewers
+        .iter()
+        .zip(folded.views)
+        .zip(folded.sightings)
+        .zip(seen)
+        .map(|(((viewer, events), sighted), seen)| {
+            finish_batch(
+                state,
+                *viewer,
+                from_seq,
+                folded.skipped,
+                events,
+                sighted,
+                &seen,
+            )
+        })
+        .unzip())
+}
+
+/// What folding a batch's events tells each viewer: the events as each sees them and the cards shown to each.
+struct Folded {
+    views: Vec<Vec<EventView>>,
+    sightings: Vec<Vec<ObjectView>>,
+    /// How many events a loop's summary stands for.
+    skipped: u64,
+}
+
+/// Folds `events` into `state`, judging each against the state just before it for each of `viewers`.
+fn fold_for(
+    state: &mut GameState,
+    events: &[Event],
+    viewers: &[PlayerId],
+) -> Result<Folded, ProtocolError> {
     let mut views: Vec<Vec<EventView>> = viewers.iter().map(|_| Vec::new()).collect();
     let mut sightings: Vec<Vec<ObjectView>> = viewers.iter().map(|_| Vec::new()).collect();
-    let mut known = shown_now(before);
+    let mut known = shown_now(state);
     let folded = folded_by_loops(events);
     let skipped =
         u64::try_from(folded.iter().filter(|folded| **folded).count()).unwrap_or(u64::MAX);
     for (event, folded) in events.iter().zip(&folded) {
         // A loop's iterations reach the client as its summary alone: the table and object diff carry their result.
         if *folded {
-            apply_event(&mut state, event)?;
+            apply_event(state, event)?;
             continue;
         }
         for (list, viewer) in views.iter_mut().zip(viewers) {
-            list.push(match redact(&state, event, *viewer) {
+            list.push(match redact(state, event, *viewer) {
                 Some(hidden) => EventView::Hidden(hidden),
                 None => EventView::Public(event.clone()),
             });
         }
-        apply_event(&mut state, event)?;
-        record_sightings(&state, &mut known, viewers, &mut sightings);
+        apply_event(state, event)?;
+        record_sightings(state, &mut known, viewers, &mut sightings);
     }
-    Ok(viewers
-        .iter()
-        .zip(views)
-        .zip(sightings)
-        .map(|((viewer, events), sighted)| {
-            let seen = visible_objects(before, *viewer);
-            let now = visible_objects(&state, *viewer);
-            // Nothing precedes the first batch, so a client that joined before the game starts needs every object.
-            let ObjectDiff { objects, gone } = diff(&seen, &now, from_seq == 0);
-            let shown = sighted
-                .into_iter()
-                .filter(|card| !now.iter().any(|object| object.id == card.id))
-                .collect();
-            EventBatch {
-                from_seq,
-                events,
-                table: Box::new(TableView::of(&state, *viewer)),
-                objects,
-                gone,
-                shown,
-                folded: skipped,
-            }
-        })
-        .collect())
+    Ok(Folded {
+        views,
+        sightings,
+        skipped,
+    })
+}
+
+/// The batch of `viewer` for a batch folded into `state`, whose view before it was `seen`, with its view of `state`.
+fn finish_batch(
+    state: &GameState,
+    viewer: PlayerId,
+    from_seq: u64,
+    skipped: u64,
+    events: Vec<EventView>,
+    sighted: Vec<ObjectView>,
+    seen: &[ObjectView],
+) -> (EventBatch, Vec<ObjectView>) {
+    let now = visible_objects(state, viewer);
+    // Nothing precedes the first batch, so a client that joined before the game starts needs every object.
+    let ObjectDiff { objects, gone } = diff(seen, &now, from_seq == 0);
+    let shown = sighted
+        .into_iter()
+        .filter(|card| !now.iter().any(|object| object.id == card.id))
+        .collect();
+    let batch = EventBatch {
+        from_seq,
+        events,
+        table: Box::new(TableView::of(state, viewer)),
+        objects,
+        gone,
+        shown,
+        folded: skipped,
+    };
+    (batch, now)
 }
 
 /// How many of the latest events a [`ServerMessage::Snapshot`](crate::ServerMessage::Snapshot) carries as `log`.

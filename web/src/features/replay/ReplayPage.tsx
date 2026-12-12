@@ -19,6 +19,7 @@ import { createPlayStore, initialPlayState } from '@/play/store'
 import { indexById } from '@/play/view'
 import type { PlayerId, Replay } from '@/protocol/generated'
 import { createCursor, startSeat, withPerspective } from './replayModel'
+import { createReplayPages } from './replayPages'
 import { replaySession } from './replaySession'
 
 /** How long each step shows while the replay plays. */
@@ -50,7 +51,7 @@ export function ReplayPage({ game, fetch, options, start = 0 }: ReplayPageProps)
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   useEffect(() => {
     const abort = new AbortController()
-    loadReplay(game, fetch, abort.signal).then(
+    loadReplay(game, null, fetch, abort.signal).then(
       (replay) => setLoad({ state: 'ready', replay }),
       (error: unknown) => {
         if (abort.signal.aborted) return
@@ -96,64 +97,107 @@ export function ReplayPage({ game, fetch, options, start = 0 }: ReplayPageProps)
       </PageShell>
     )
   }
-  return <ReplayTable game={game} replay={load.replay} options={options} start={start} />
+  return <ReplayTable game={game} first={load.replay} fetch={fetch} options={options} start={start} />
 }
+
+/** A seat's view being loaded after it was chosen, or one that did not load. */
+type Switch = { seat: PlayerId; state: 'loading' | 'failed' } | null
 
 /** The table of a loaded replay with its controls. */
 function ReplayTable({
   game,
-  replay,
+  first,
+  fetch,
   options,
   start,
 }: {
   game: string
-  replay: Replay
+  first: Replay
+  fetch?: Fetch
   options?: TableOptions
   start: number
 }) {
   const tableOptions = useMemo(() => ({ ...OPTIONS, ...options }), [options])
-  const cursor = useMemo(() => createCursor(replay.steps), [replay])
-  const last = replay.steps.length - 1
+  // Each seat's view loads once, page by page, when first chosen; every seat's replay has the same steps.
+  const [, setLoaded] = useState(0)
+  const [pages] = useState(() => {
+    const made = createReplayPages(game, fetch, () => setLoaded((count) => count + 1))
+    made.start(first)
+    return made
+  })
+  useEffect(() => {
+    pages.resume()
+    return () => pages.stop()
+  }, [pages])
+  const [seat, setSeat] = useState<PlayerId>(() => startSeat(first))
+  const [switching, setSwitching] = useState<Switch>(null)
+  const shown = pages.get(seat)
+  const steps = shown?.steps ?? first.steps
+  const cursor = useMemo(() => createCursor(steps), [steps])
+  const last = first.total - 1
+  // Steps grow in place as pages arrive; the table shows the wanted step once it has loaded, the last loaded till then.
+  const loaded = steps.length
   const [index, setIndex] = useState(() => Math.max(0, Math.min(last, Math.trunc(start))))
+  const at = Math.min(index, loaded - 1)
   const [playing, setPlaying] = useState(false)
-  const [seat, setSeat] = useState<PlayerId>(() => startSeat(replay))
   const [store] = useState(createPlayStore)
+  const open = (to: PlayerId) => {
+    pages.choose(to)
+    setSwitching({ seat: to, state: 'loading' })
+    pages.open(to).then(
+      () => {
+        if (pages.chosen() !== to) return
+        setSeat(to)
+        setSwitching(null)
+      },
+      () => {
+        if (pages.chosen() === to) setSwitching({ seat: to, state: 'failed' })
+      },
+    )
+  }
+  const choose = (to: PlayerId) => {
+    if (pages.get(to) === undefined) return open(to)
+    pages.choose(to)
+    setSeat(to)
+    setSwitching(null)
+  }
   const context = useMemo<GameContextValue>(() => {
-    const seats = replay.names.map((name, at) => ({ seat: at, name }))
+    const seats = first.names.map((name, at) => ({ seat: at, name }))
     return {
       game,
       session: replaySession(store),
       lookup: {
-        game: { started: true, seats, connected: [], ready: [], result: replay.result ?? null },
+        game: { started: true, seats, connected: [], ready: [], result: first.result ?? null },
         missing: false,
         failed: false,
       },
     }
-  }, [game, replay, store])
+  }, [game, first, store])
 
   useEffect(() => {
     if (cursor === null) return
-    const frame = cursor(index)
+    const frame = cursor(at)
     store.setState({
       ...initialPlayState(),
       status: 'open',
       seat,
-      seatCount: replay.names.length,
+      seatCount: first.names.length,
       view: withPerspective(frame.view, seat),
       objectsById: indexById(frame.view.objects),
       seq: frame.seq,
       log: frame.log,
       phase: 'playing',
     })
-  }, [cursor, index, seat, replay, store])
+  }, [cursor, at, seat, first, store])
 
-  // Playing stops by itself at the last step.
+  // Playing stops by itself at the last step and waits at a step that has not loaded yet.
   const running = playing && index < last
+  const waiting = running && index + 1 >= loaded
   useEffect(() => {
-    if (!running) return undefined
+    if (!running || waiting) return undefined
     const timer = window.setTimeout(() => setIndex((at) => Math.min(last, at + 1)), PLAY_STEP_MS)
     return () => window.clearTimeout(timer)
-  }, [running, index, last])
+  }, [running, waiting, index, last])
 
   if (cursor === null) {
     return (
@@ -168,6 +212,21 @@ function ReplayTable({
     setPlaying(false)
     setIndex(Math.max(0, Math.min(last, to)))
   }
+  const name = (of: PlayerId) => first.names[of] ?? ''
+  const status =
+    switching?.state === 'loading'
+      ? { text: `Loading ${name(switching.seat)}’s view…`, failed: false, retry: null }
+      : switching?.state === 'failed'
+        ? {
+            text: `${name(switching.seat)}’s view did not load.`,
+            failed: true,
+            retry: () => open(switching.seat),
+          }
+        : shown?.failed === true
+          ? { text: 'Some steps did not load.', failed: true, retry: () => pages.retry(seat) }
+          : index >= loaded
+            ? { text: 'Loading steps…', failed: false, retry: null }
+            : null
   // In the pass controls' place, which a replay has no use for: it covers no card, log line or board.
   const controls = (
     <div
@@ -243,15 +302,35 @@ function ReplayTable({
         className="max-w-full"
         aria-label="Seen from"
         data-slot="replay-seat"
-        value={String(seat)}
-        onChange={(event) => setSeat(Number(event.target.value))}
+        value={String(switching?.seat ?? seat)}
+        aria-describedby="replay-status"
+        onChange={(event) => choose(Number(event.target.value))}
       >
-        {replay.names.map((name, at) => (
+        {first.names.map((name, at) => (
           <NativeSelectOption key={at} value={String(at)}>
-            {`Seen from ${name}${replay.seat === at ? ' (you)' : ''}`}
+            {`Seen from ${name}${first.seat === at ? ' (you)' : ''}`}
           </NativeSelectOption>
         ))}
       </NativeSelect>
+      <span
+        id="replay-status"
+        role="status"
+        data-slot="replay-status"
+        className={cn('flex shrink-0 items-center gap-1 text-xs', status === null && 'sr-only')}
+      >
+        {status === null ? null : (
+          <>
+            <span className={status.failed ? 'text-destructive' : 'text-muted-foreground'}>
+              {status.text}
+            </span>
+            {status.retry === null ? null : (
+              <Button size="sm" variant="ghost" onClick={status.retry}>
+                Try again
+              </Button>
+            )}
+          </>
+        )}
+      </span>
     </div>
   )
   return (
