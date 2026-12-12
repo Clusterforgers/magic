@@ -47,6 +47,26 @@ async function someCards(page: Page): Promise<Locator[]> {
   return [cards.first(), cards.nth(Math.floor(count / 2)), cards.nth(count - 1)]
 }
 
+/**
+ * A point of `card`, relative to it, off its marks (its middle where every point is one): a press on a mark is the
+ * mark's (the By-hand chip opens its clause list), and on a small face a mark can stand in the middle.
+ */
+async function faceSpot(card: Locator): Promise<{ x: number; y: number }> {
+  return card.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    for (const fy of [0.5, 0.15, 0.85, 0.3, 0.7]) {
+      for (const fx of [0.5, 0.25, 0.75]) {
+        const x = rect.width * fx
+        const y = rect.height * fy
+        const hit = document.elementFromPoint(rect.left + x, rect.top + y)
+        if (hit?.closest('[data-slot="card-support"]') !== null) continue
+        return { x, y }
+      }
+    }
+    return { x: rect.width / 2, y: rect.height / 2 }
+  })
+}
+
 for (const [mode, query] of MODES) {
   for (const [width, height] of SIZES) {
     test(`${mode} at ${width}x${height}: the pinned preview fits, keeps its picture and says nothing twice`, async ({
@@ -58,13 +78,14 @@ for (const [mode, query] of MODES) {
       const sizes: Rect[] = []
       for (const card of await someCards(page)) {
         await card.scrollIntoViewIfNeeded()
+        const position = await faceSpot(card)
         let hovered: string | null = null
         if (!phone) {
-          await card.hover({ force: true })
+          await card.hover({ force: true, position })
           await expect(panel).toBeVisible()
           hovered = await panel.getAttribute('data-picture')
         }
-        await card.click({ force: true })
+        await card.click({ force: true, position })
         await expect(panel).toHaveAttribute('data-pinned', 'true')
         await expect(panel).toHaveAttribute('data-layout', phone ? 'sheet' : 'wide')
         // The picture is the hovered one's: the text never costs it a pixel.
@@ -113,7 +134,7 @@ for (const [mode, query] of MODES) {
       }
       // Escape closes a pinned preview too.
       const [first] = await someCards(page)
-      await first?.click({ force: true })
+      if (first !== undefined) await first.click({ force: true, position: await faceSpot(first) })
       await expect(panel).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(panel).toHaveCount(0)
