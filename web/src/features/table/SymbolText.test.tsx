@@ -119,7 +119,9 @@ describe('the lines of the table that hold a cost', () => {
   it('draws the tax of a commander chip and the cost in a refusal', () => {
     const chips = render(
       <TaxChips
-        chips={[{ key: 1, text: 'Cast 2× · tax {4}', figure: '+4', words: 'Atraxa: tax 4 mana' }]}
+        chips={[
+          { key: 1, text: 'Cast 2× · tax {4}', figure: '+4', brief: '+4', words: 'Atraxa: tax 4 mana' },
+        ]}
         density="line"
       />,
     )

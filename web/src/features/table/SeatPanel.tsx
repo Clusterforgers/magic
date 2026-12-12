@@ -354,8 +354,8 @@ export const SeatPanel = memo(function SeatPanel({
     )
     const marksOfSeat = (
       <>
-        <TaxChips chips={chips.tax} density="line" />
-        <DamageChips chips={chips.damage} density="line" />
+        <TaxChips chips={chips.tax} density="line" brief />
+        <DamageChips chips={chips.damage} density="line" brief />
         <PlayerCounterChips owner={owner} player={player} density="line" />
         <EnchantChips chips={enchants} density="line" />
         <PlayerEffectChips owner={owner} player={player} density="line" />

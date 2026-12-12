@@ -18,7 +18,7 @@ import type { PlayState } from '@/play/store'
 import type { PlayerId } from '@/protocol/generated'
 import { bossSplitOf } from './bossRows'
 import type { BossSplit } from './bossSplit'
-import { GROW_SHARE, padded } from './holdFit'
+import { GROW_SHARE, padded, rungAtMost } from './holdFit'
 import { PHONE_FLOOR_PX } from './boardFloor'
 import { handIdle } from './handIdle'
 import { handSeat } from './selectors'
@@ -198,6 +198,7 @@ export function splitRegions(
       theirLead: theirChrome - frames.theirs.chrome,
       theirScale: seats.shape === 'columns' ? GRID_THEIR_SCALE : THEIR_SCALE,
       ownCrowd: seats.shape === 'columns' && !regions.phone ? OWN_CROWD_PX : 0,
+      ownComfort: seats.shape === 'columns' && !regions.phone ? OWN_COMFORT_PX : 0,
       ownFirst: regions.phone ? PHONE_FLOOR_PX : 0,
       ownFloor: ownPodFloor(regions),
       ownWidth: frames.own.width,
@@ -229,6 +230,12 @@ export const FLOOR_OWN_CARD_PX = 100
  * opponents' boards grow past their floor, since you play from your board and each opponent's enlarges from its pod.
  */
 export const OWN_CROWD_PX = 60
+
+/**
+ * The width in px your creatures read at with ease at a grid of opponents: under it their boards give up one rung of
+ * the card ladder where that lifts yours to it.
+ */
+export const OWN_COMFORT_PX = 90
 
 /** An opponent's cards are this share of yours, never under the floor card: their board shrinks first. */
 export const THEIR_SCALE = 0.8
@@ -268,6 +275,8 @@ export interface SplitInput {
   theirLead?: number
   /** Your creatures' least width in px before the opponents' boards grow past their floor (`OWN_CROWD_PX`); 0 when left out. */
   ownCrowd?: number
+  /** The width in px your creatures reach before the opponents' boards keep their last rung (`OWN_COMFORT_PX`); 0 when left out. */
+  ownComfort?: number
   /**
    * A phone: the card width of the one band of your board that your row keeps before the opponents' row keeps more
    * than its chrome (their pods and tiles) and its least share, so a short window lowers their board first; 0 when left out.
@@ -381,19 +390,33 @@ export function splitBoards(input: SplitInput, limits: LaneLimits = LANE_LIMITS)
     return lifted >= FLOOR_OWN_CARD_PX && floor <= ceilFor(lifted) ? { floor, lifted } : null
   }
   const chosen = liftTo(input.theirFloor) ?? liftTo(input.theirFloorLeast)
-  const card = chosen?.lifted ?? at(highestRung(rungs, fits))
+  const fitted = chosen?.lifted ?? at(highestRung(rungs, fits))
+  let theirs = theirCard(fitted)
+  while (theirs + limits.step <= fitted && theirRow(theirs + limits.step) <= room - ownRow(fitted))
+    theirs += limits.step
+  // A board draws the rung at or under its fit (`CARD_RUNGS`): the opponents' row keeps what that rung needs, and
+  // your cards grow into what it leaves, so no band of a row stands empty above cards that could not use it.
+  const fit = rungAtMost(theirs, at(0))
+  const pod = Math.min(chosen?.floor ?? finite(input.theirFloor ?? 0), ceilFor(fitted), room - ownRow(fitted))
+  const grown = (rung: number): number => {
+    const kept = Math.max(theirRow(rung), pod)
+    return at(highestRung(rungs, (each) => at(each) <= fitted || ownRow(at(each)) <= room - kept))
+  }
+  // Under `ownComfort` the opponents' boards step one rung down where that lifts your creatures to it.
+  const comfort = finite(input.ownComfort ?? 0)
+  const lower = rungAtMost(fit - 1, at(0))
+  const drawn = grown(fit) < comfort && lower < fit && grown(lower) >= comfort ? lower : fit
+  const card = grown(drawn)
   const ceil = ceilFor(card)
   const floor = Math.min(chosen?.floor ?? finite(input.theirFloor ?? 0), ceil)
   const spare = room - ownRow(card)
-  let theirs = theirCard(card)
-  while (theirs + limits.step <= card && theirRow(theirs + limits.step) <= spare) theirs += limits.step
-  const held = Math.max(theirRow(theirs), Math.min(floor, spare))
+  const held = Math.max(theirRow(drawn), Math.min(floor, spare))
   // Room your cards cannot use even all of it (the next card is too wide for a band more, or the largest) is shared
   // evenly, so a nearly empty board keeps its place and the strip stays between the boards instead of riding up; the
   // opponents' share never draws their cards wider than yours.
   const grows = card + limits.step <= limits.maxWidth && ownRow(card + limits.step) <= room - held
   const opponents = grows ? held : Math.max(held, Math.min(ceil, held + Math.max(0, spare - held) / 2))
-  return yieldTo({ opponents, own: room - opponents, ownCard: card, theirCard: theirs })
+  return yieldTo({ opponents, own: room - opponents, ownCard: card, theirCard: drawn })
 }
 
 /** A board's lanes: their width, and the px its row spends on other things. */

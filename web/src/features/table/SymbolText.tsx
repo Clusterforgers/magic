@@ -12,8 +12,8 @@ import { PIP } from './cardSize'
 import { Pip } from './ManaPips'
 import { symbolPieces } from './rulesText'
 
-/** A symbol as high as the line's words, whatever their size: its letter is 0.8 of theirs, and the em of the disc are the letter's. */
-export const SYMBOL_INLINE = 'relative -top-[0.08em] mx-px inline-flex size-[1.5em] align-middle text-[0.8em]'
+/** A symbol as high as the line's words, whatever their size: its letter is as large as theirs, in a disc of 1.25 em. */
+export const SYMBOL_INLINE = 'relative -top-[0.06em] mx-px inline-flex size-[1.25em] align-middle text-[1em]'
 
 /** One mana symbol in a line of words: its disc, and the printed symbol (`text`, "{G}") for a screen reader. */
 export function ManaMark({
