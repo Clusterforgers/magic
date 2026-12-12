@@ -14,6 +14,7 @@ import {
   returnNoLabel,
   returnQuestion,
   shortName,
+  briefName,
   taxChip,
   taxWords,
 } from './commander'
@@ -206,5 +207,19 @@ describe('a short name', () => {
     [', odd', ', odd'],
   ])('%s is %s', (name, short) => {
     expect(shortName(name)).toBe(short)
+  })
+})
+
+describe('the name a narrow chip writes', () => {
+  it.each([
+    ["Atraxa, Praetors' Voice", 'Atraxa'],
+    ['Tymna the Weaver', 'Tymna'],
+    ['Meren of Clan Nel Toth', 'Meren'],
+    ['Kenrith, the Returned King', 'Kenrith'],
+    ['The Ur-Dragon', 'The Ur-Dragon'],
+    ['Edgar Markov', 'Edgar Markov'],
+    [', odd', ', odd'],
+  ])('%s is %s', (name, brief) => {
+    expect(briefName(name)).toBe(brief)
   })
 })
