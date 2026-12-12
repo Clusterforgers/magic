@@ -1,5 +1,5 @@
 //! `forge-check`: a cross-check of the compiler and the hand-written rules against Forge's card scripts, read at run
-//! time from a local checkout (`docs/reference-engines.md`).
+//! time from a local checkout (`docs/data-sources.md`, Forge scripts).
 //!
 //! Nothing of a script is stored: the report holds card names, the names of Forge's APIs, modes and keys, and counts.
 

@@ -149,7 +149,7 @@ export function delveSocketUrl(id: string, origin: string): string {
 }
 
 /**
- * Follows run `id` over its socket (docs/protocol.md, Delves socket): each frame is a `DelveView`; a closed socket
+ * Follows run `id` over its socket (docs/server.md, Delves): each frame is a `DelveView`; a closed socket
  * reports `lost` and reconnects with the game socket's backoff. Answers the function that stops following.
  */
 export function followDelve(

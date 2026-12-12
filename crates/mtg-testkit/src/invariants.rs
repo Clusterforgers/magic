@@ -392,7 +392,7 @@ fn check_attachments_settled(state: &GameState) -> Result<(), Violation> {
             let scope = Scope::announcing(state, controller, object.reference());
             for keyword in keywords_of(state, id) {
                 // An Aura that enchants a card in a graveyard and returned it is judged on the battlefield by the rest of
-                // its restriction (`docs/engine.md`, attachments).
+                // its restriction (`docs/engine.md`, Spells and abilities).
                 let judged = keyword_selector_here(keyword, host.zone() == Zone::Battlefield);
                 if let Some(selector) = judged
                     && !scope.selects(&selector, host.reference()).unwrap_or(false)
