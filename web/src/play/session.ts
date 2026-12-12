@@ -14,6 +14,8 @@ import type {
   FullControlMode,
   ManualAction,
   ObjectId,
+  OpeningAdvice,
+  PlayerId,
   ServerMessage,
   Step,
   StopSide,
@@ -146,6 +148,8 @@ export interface Session {
   dismissGoBackNotice(): void
   /** Says `text` to the table (trimmed, at most `MAX_CHAT_CHARS` characters). */
   chat(text: string): boolean
+  /** Advises teammate `to` on their opening decision (CR 805.3a). False when the socket is not open. */
+  consult(to: PlayerId, advice: OpeningAdvice): boolean
   /** Asks the server for a fresh snapshot; the escape hatch when the game looks stuck. */
   resync(): boolean
   /** Clears the notice. */
@@ -356,6 +360,18 @@ export function createSession(deps: SessionDeps): Session {
         return
       case 'Chat':
         setState((state) => ({ chat: appendChat(state.chat, { from: message.from, text: message.text }) }))
+        return
+      case 'Consulted':
+        setState((state) => ({
+          advice: {
+            ...state.advice,
+            [message.to]: {
+              from: message.from,
+              advice: message.advice,
+              mulligans: state.view?.players.find((player) => player.seat === message.to)?.mulligans ?? 0,
+            },
+          },
+        }))
         return
       case 'Error':
         onError(message)
@@ -792,6 +808,7 @@ export function createSession(deps: SessionDeps): Session {
       }
       return socket.send({ type: 'Chat', text: line })
     },
+    consult: (to, advice) => socket.send({ type: 'Consult', to, advice }),
     resync: () => socket.send({ type: 'Resync' }),
     dismissNotice: () => setState({ notice: null }),
     clearDueLines: () => setState({ dueLines: [] }),

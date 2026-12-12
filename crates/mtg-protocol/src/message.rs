@@ -11,6 +11,7 @@ use mtg_engine::manual::ManualAction;
 use mtg_engine::stack_forecast::ForecastChange;
 use mtg_engine::state::GameResult;
 use mtg_engine::take_back::{TakeBackOffer, TakeBackRefusal};
+use mtg_engine::tm1d_consult::OpeningAdvice;
 use mtg_engine::turn::Step;
 use mtg_engine::{Answer, Decision, DecisionKind};
 use serde::{Deserialize, Serialize};
@@ -313,6 +314,14 @@ pub enum ClientMessage {
         /// The text.
         text: String,
     },
+    /// Advises teammate `to` on their keep or mulligan, or on the cards they bottom (CR 805.3a); under shared team turns
+    /// only. The server tells the team with [`ServerMessage::Consulted`], or refuses with `Error{IllegalAnswer}`.
+    Consult {
+        /// The teammate advised.
+        to: PlayerId,
+        /// The advice.
+        advice: OpeningAdvice,
+    },
     /// Does something by hand at any time, whoever the pending decision belongs to (a seat in the game only).
     ///
     /// The server applies it between decisions, answers a refusal with `Error{IllegalAnswer}` and shows the change to
@@ -582,6 +591,15 @@ pub enum ServerMessage {
         from: PlayerId,
         /// The text.
         text: String,
+    },
+    /// A player's advice on a teammate's opening decision, sent to their team only (CR 805.3a).
+    Consulted {
+        /// The adviser.
+        from: PlayerId,
+        /// The teammate advised.
+        to: PlayerId,
+        /// The advice.
+        advice: OpeningAdvice,
     },
     /// The last client message was rejected.
     Error {

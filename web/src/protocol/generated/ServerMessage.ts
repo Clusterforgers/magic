@@ -18,6 +18,7 @@ import type { GoBackRefusal } from "./GoBackRefusal";
 import type { LobbySeat } from "./LobbySeat";
 import type { LogHost } from "./LogHost";
 import type { LogName } from "./LogName";
+import type { OpeningAdvice } from "./OpeningAdvice";
 import type { PictureCard } from "./PictureCard";
 import type { PlayerId } from "./PlayerId";
 import type { Refusal } from "./Refusal";
@@ -172,7 +173,19 @@ from: PlayerId,
 /**
  * The text.
  */
-text: string, } | { "type": "Error", 
+text: string, } | { "type": "Consulted", 
+/**
+ * The adviser.
+ */
+from: PlayerId, 
+/**
+ * The teammate advised.
+ */
+to: PlayerId, 
+/**
+ * The advice.
+ */
+advice: OpeningAdvice, } | { "type": "Error", 
 /**
  * Machine-readable reason.
  */

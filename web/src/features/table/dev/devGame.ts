@@ -276,6 +276,20 @@ export function fixtureSession(store: PlayStore, options: FixtureSessionOptions 
       store.setState((state) => ({ chat: appendChat(state.chat, { from: state.seat ?? 0, text: line }) }))
       return true
     },
+    consult(to, advice) {
+      // The team hears it at once, as the server would tell it (`Consulted`).
+      store.setState((state) => ({
+        advice: {
+          ...state.advice,
+          [to]: {
+            from: state.seat ?? 0,
+            advice,
+            mulligans: state.view?.players.find((player) => player.seat === to)?.mulligans ?? 0,
+          },
+        },
+      }))
+      return true
+    },
     resync: () => false,
     dismissNotice: () => store.setState({ notice: null }),
     clearDueLines: () => store.setState({ dueLines: [] }),

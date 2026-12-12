@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { CombatLegend } from './combat/CombatLegend'
 import { useSeatNamer } from './names'
 import { OpeningStatus } from './OpeningStatus'
+import { TeamConsult } from './TeamConsult'
 import { AwayMark } from './PodParts'
 import { awaySeats, awayText, untimed } from './presenceText'
 import { NothingToDoBanner } from './prompt/NothingToDoBanner'
@@ -156,6 +157,7 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
             <div className="contents max-sm:hidden">
               <OpeningStatus />
             </div>
+            <TeamConsult phone />
             <StripMeta holder={mine && ownPriority ? '' : holder} className="ms-auto shrink-0 items-end" />
           </div>
           <div className="max-w-[40%] min-w-0 shrink">
