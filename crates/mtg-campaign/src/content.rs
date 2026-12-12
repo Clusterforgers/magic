@@ -496,6 +496,11 @@ pub struct Theme {
     /// [`SUPPLIES`](crate::scale::SUPPLIES); none for one reinforcement for each hero after the first.
     #[serde(default)]
     pub boss_reinforcements_most: Option<usize>,
+    /// Whether its bosses against two heroes from [`DUO_SPREAD_FROM`](crate::run::DUO_SPREAD_FROM) bring
+    /// [`SUPPLIES`](crate::scale::SUPPLIES) in place of each reinforcement and start with
+    /// [`DUO_BOSS_LIFE`](crate::scale::DUO_BOSS_LIFE) (`Scale::eased`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub boss_eased_for_two: bool,
 }
 
 impl Theme {

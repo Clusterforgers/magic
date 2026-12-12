@@ -432,6 +432,15 @@ impl Scenario {
         self
     }
 
+    /// Gives a boss seat a share cap for two standing heroes, in percent (`mtg_engine::spotlight::cap_percent`).
+    #[must_use]
+    pub fn duo_cap(mut self, player: usize, cap: u32) -> Self {
+        if let Some(seat) = self.seat(player) {
+            seat.duo_cap = Some(cap);
+        }
+        self
+    }
+
     /// Gives a player the Spirit emblem they get on becoming a Spirit (`mtg_engine::spirits`).
     #[must_use]
     pub fn spirit(mut self, player: usize, card: Arc<CardDefinition>) -> Self {
