@@ -1,4 +1,4 @@
-//! The reflexive "When you do," (CR 603.12) read into the steps that exist: after "sacrifice it" the follow-up is an `If`
+//! The reflexive "When you do," (CR 603.12) read into the steps that exist: after "sacrifice it" or a "you may" step the follow-up is an `If`
 //! of `Performed`, after "surveil N" and "scry N" (done at once) it is the next steps, and after "you may pay {C}" or
 //! "you may sacrifice a creature" it is the `paid` steps when they choose a target. After a sacrifice, surveil or scry a "When you do" whose steps choose
 //! a target stays unread. "Put a +1/+1 counter on ~, then it
@@ -24,6 +24,8 @@ enum W20bLink {
 fn w20b_link_of(step: &Effect) -> Option<W20bLink> {
     match step {
         Effect::Sacrifice { .. } | Effect::Discard { .. } => Some(W20bLink::Performed),
+        // A choice the player made (CR 603.12): "you may tap it. When you do, destroy target creature".
+        Effect::May { .. } => Some(W20bLink::Performed),
         Effect::Surveil { .. } | Effect::Scry { .. } => Some(W20bLink::Sequence),
         _ => None,
     }
@@ -296,7 +298,7 @@ fn w20b_flattened(ability: &Ability) -> Option<(Ability, W20bAfter)> {
                 _ => None,
             },
             Effect::Reflexive { .. } => match effects.get(at.checked_sub(1)?)? {
-                Effect::Sacrifice { .. } | Effect::Discard { .. } => {
+                Effect::Sacrifice { .. } | Effect::Discard { .. } | Effect::May { .. } => {
                     Some((at, W20bAfter::Sacrifice))
                 }
                 Effect::Surveil { .. } | Effect::Scry { .. } => Some((at, W20bAfter::Action)),

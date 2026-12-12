@@ -440,6 +440,7 @@ mod t18_binds;
 mod t18_dead;
 mod t18_demorgan;
 mod t18_words;
+mod t20e_payments;
 mod target_phrases;
 mod tc34_control;
 #[cfg(test)]
@@ -1522,3 +1523,5 @@ fn clause_read(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<
         .any(|written| same_text(written, text))
         .then_some(ability)
 }
+#[cfg(test)]
+mod zz_probe;

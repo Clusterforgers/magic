@@ -415,6 +415,9 @@ fn may(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     if let Some(got) = r.attempt(super::w13b_mill_rad::w13b_may_get) {
         return Some(got);
     }
+    if let Some(had) = r.attempt(super::t20e_payments::t20e_may_have) {
+        return Some(had);
+    }
     IMPERATIVES
         .iter()
         .chain(&conditional::IMPERATIVES)
@@ -1224,6 +1227,9 @@ fn return_any_number(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
 /// "Return this card from your graveyard to the battlefield [tapped].", "... to your hand.": the card returns itself
 /// from the graveyard, where only an ability that works from there (`Reader::from_graveyard`) finds it.
 fn return_itself(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
+    if let Some(found) = r.attempt(|r| super::t20e_payments::t20e_return_itself(r, false)) {
+        return Some(found);
+    }
     r.from_graveyard.then_some(())?;
     r.need("return")?;
     r.source().then_some(())?;

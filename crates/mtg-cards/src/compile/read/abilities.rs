@@ -171,6 +171,11 @@ pub fn triggered(r: &mut Reader<'_>) -> Option<Ability> {
         r.it = Some(Ref::This);
         r.from_graveyard = true;
     }
+    // "return this card from your graveyard" ahead: the card waits there for its own trigger, unless the event is the
+    // card's own (it dies, enters or attacks), which happens to it elsewhere.
+    if triggers::event_creature(&when) != Some(Ref::This) {
+        r.from_graveyard |= super::t20e_payments::t20e_names_itself_in_graveyard(r);
+    }
     let intervening_if = r.attempt(|r| {
         r.word("if").then_some(())?;
         let condition = triggers::both_conditions(r)?;
@@ -202,6 +207,7 @@ pub fn triggered(r: &mut Reader<'_>) -> Option<Ability> {
         || triggers::cycled_itself(&when)
         || triggers::graveyard_itself(&when)
         || (effects::returns_itself(&effects) && !r.others_died)
+        || super::t20e_payments::t20e_from_graveyard(&effects)
     {
         ZoneKind::Graveyard
     } else {
