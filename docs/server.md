@@ -25,6 +25,7 @@ The `mtg-server` crate: one actor per game behind an axum REST and WebSocket tra
 - The origin guard (`origin.rs`) covers both socket routes and every method but GET, HEAD and OPTIONS: a request without `Origin` passes, else the origin must be in `MTG_ALLOWED_ORIGINS` or name the `Host`, or it is 403 `forbidden_origin`. CORS answers listed origins only, with credentials.
 - `GET /ws/{game}/{token}` is a seat's link, `GET /ws/{game}` the seat bound to the session's user, `GET /ws/{game}/watch` a spectator's. A socket checks the origin, then the credential (one 404 for unknown game, malformed id and wrong token), then expects `Join` ([protocol.md](protocol.md), Sync contract): a wrong version gets `Error{UnsupportedVersion}`, a foreign game `Error{UnknownGame}`, else `Error{BadMessage}`, each closing with 1002.
 - A second socket for a seat replaces the first; a closing socket drops its queue and never calls `leave`.
+- `POST /api/client-errors` takes a `ClientErrorReport` (16 KiB at most, unknown fields refused), cuts every field, drops the path's query and logs it at warn; nothing is stored. Ten reports per address per minute (`client_errors_per_ip`), then 429.
 - Shutdown (SIGTERM, ctrl-c) stops accepting, sends every socket 1001, waits up to 5 s, then abandons what is open.
 
 Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of 40 messages, then 20 per second (the client paces under it, `web/src/net/pacer.ts`); 5 malformed messages in a row; a ping every 20 s and a close after 60 s without a pong.

@@ -34,6 +34,7 @@ fn roomy_limits() -> AttemptLimits {
         favourite_writes_per_user: 10_000,
         read_requests_per_user: 10_000,
         fix_mark_writes_per_user: 10_000,
+        client_errors_per_ip: 10_000,
     }
 }
 

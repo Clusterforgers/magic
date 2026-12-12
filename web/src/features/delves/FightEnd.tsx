@@ -89,7 +89,7 @@ function FightResult(props: {
     useShallow((state) => ({ result: state.result, seat: state.seat, view: state.view })),
   )
   const heading = useRef<HTMLHeadingElement>(null)
-  useEffect(() => heading.current?.focus(), [])
+  useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   if (result === null) return null
   const name = (who: number): string => seatName(lookup, who)
   const players = view?.players ?? []

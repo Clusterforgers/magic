@@ -5,7 +5,9 @@ WORKDIR /src/web
 COPY web/package.json web/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY web ./
-RUN pnpm build
+# The release tag, which crash reports carry.
+ARG VITE_BUILD=dev
+RUN VITE_BUILD=$VITE_BUILD pnpm build
 
 FROM nginxinc/nginx-unprivileged:alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf

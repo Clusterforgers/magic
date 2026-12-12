@@ -91,6 +91,7 @@ mod bulk_reads;
 mod card_api;
 mod card_support;
 mod cards;
+mod client_errors;
 pub mod config;
 mod cookie;
 mod credentials;

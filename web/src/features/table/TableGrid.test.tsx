@@ -27,7 +27,7 @@ describe('the frame', () => {
   it('is exactly the window high, clips, and holds the table in one grid', () => {
     const { container } = renderTable({ seats: 2 })
     const table = screen.getByRole('region', { name: 'Game table' })
-    expect(table).toHaveClass('h-dvh', 'overflow-hidden')
+    expect(table).toHaveClass('h-dvh', 'overflow-clip')
     expect(table).toContainElement(grid(container))
     expect(grid(container)).toHaveClass('relative', 'isolate', 'grid', 'h-full', 'min-h-0')
   })

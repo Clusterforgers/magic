@@ -48,13 +48,18 @@ enum Key {
     ListAddress(IpAddr),
     /// Requests for the precon list or one precon from one network, answered or not.
     PreconAddress(IpAddr),
+    /// Crash reports of the web client from one network.
+    ClientErrorAddress(IpAddr),
 }
 
 /// How long a counter of this kind lasts.
 fn window_of(limits: &AttemptLimits, key: &Key) -> Duration {
     match key {
         Key::CodeAddress(_) => limits.code_window,
-        Key::ListAddress(_) | Key::PreconAddress(_) | Key::ReadRequest(_) => limits.lobby_window,
+        Key::ListAddress(_)
+        | Key::PreconAddress(_)
+        | Key::ReadRequest(_)
+        | Key::ClientErrorAddress(_) => limits.lobby_window,
         Key::LoginAddress(_)
         | Key::LoginName(_)
         | Key::RegisterAddress(_)
@@ -207,6 +212,15 @@ impl Throttle {
         let wanted = [(
             Key::PreconAddress(network(address)),
             self.limits.precon_requests_per_ip,
+        )];
+        self.admit(now, &wanted).map(|_| ())
+    }
+
+    /// Counts a crash report of the web client from `address`, or says to drop it.
+    pub(crate) fn begin_client_error(&self, now: Instant, address: IpAddr) -> Result<(), Blocked> {
+        let wanted = [(
+            Key::ClientErrorAddress(network(address)),
+            self.limits.client_errors_per_ip,
         )];
         self.admit(now, &wanted).map(|_| ())
     }
@@ -379,6 +393,7 @@ mod tests {
             favourite_writes_per_user: 3,
             read_requests_per_user: 3,
             fix_mark_writes_per_user: 3,
+            client_errors_per_ip: 2,
         }
     }
 
@@ -919,6 +934,36 @@ mod tests {
         }
         assert!(throttle.begin_code(t0, ip("10.0.0.3")).is_err());
         assert!(throttle.begin_listing(t0, ip("10.0.0.3")).is_ok());
+    }
+
+    #[test]
+    fn client_error_reports_block_at_their_count_per_network_and_share_no_budget() {
+        let throttle = Throttle::new(limits());
+        let t0 = Instant::now();
+        for n in 0..2 {
+            assert!(
+                throttle
+                    .begin_client_error(t0 + secs(n), ip("10.0.0.1"))
+                    .is_ok()
+            );
+        }
+        assert!(
+            throttle
+                .begin_client_error(t0 + secs(2), ip("10.0.0.1"))
+                .is_err()
+        );
+        assert!(
+            throttle
+                .begin_client_error(t0 + secs(2), ip("10.0.0.2"))
+                .is_ok()
+        );
+        assert!(throttle.begin_precons(t0, ip("10.0.0.1")).is_ok());
+        assert!(throttle.begin_listing(t0, ip("10.0.0.1")).is_ok());
+        assert!(
+            throttle
+                .begin_client_error(t0 + secs(10), ip("10.0.0.1"))
+                .is_ok()
+        );
     }
 
     #[test]
