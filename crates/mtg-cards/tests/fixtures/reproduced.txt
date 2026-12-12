@@ -894,6 +894,7 @@ Elder Deep-Fiend
 Elder Gargaroth
 Elder Owyn Lyons
 Eldrazi Conscription
+Eldrazi Temple
 Eldritch Immunity
 Electric Revelation
 Electro's Bolt
