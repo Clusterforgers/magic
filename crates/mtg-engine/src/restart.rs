@@ -10,7 +10,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use crate::events::{Event, ZoneCause};
 use crate::object::{GameObject, ObjectKind};
 use crate::player::MulliganStatus;
-use crate::state::{GameState, Stage, Tallies};
+use crate::state::{GameState, Stage};
 use crate::turn::TurnState;
 use crate::zones::{Placement, Zone, Zones};
 
@@ -59,7 +59,7 @@ pub(crate) fn fold(state: &mut GameState, by: PlayerId, kept: &[ObjectId]) {
         zones.insert(zone, id, Placement::Top);
         objects.insert(id, card);
     }
-    state.objects = objects;
+    state.objects = objects.into();
     state.zones = zones;
     for (cards, owner) in merged {
         let cards = cards.into_iter().map(|(card, _)| (card, None)).collect();
@@ -94,7 +94,7 @@ pub(crate) fn fold(state: &mut GameState, by: PlayerId, kept: &[ObjectId]) {
     state.r5515_power_ups.clear();
     state.loyalty_used.clear();
     state.modes_ever.clear();
-    state.tallies = Tallies::default();
+    state.tallies = crate::shared_objects::Shared::default();
     state.day_night = None;
     state.seat_turns.clear();
     *state.r111 = crate::r111_history::R111Game::default();

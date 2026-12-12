@@ -50,6 +50,7 @@ impl GameState {
         if let Some(object) = view.objects.get_mut(&id) {
             object.choices.face = face;
         }
+        self.layers.share_with_face(&mut view.layers, id, face);
         let view = Rc::new(view);
         VIEWS.with_borrow_mut(|views| {
             if let Some(views) = views
@@ -82,11 +83,93 @@ impl Deref for Faced<'_> {
     }
 }
 
-/// The face views made of one state while a [`FaceViews`] scope is open on this thread.
-struct Views {
+/// The face views made of one state while a [`FaceViews`] scope is open on this thread, and the readings kept of them.
+pub(crate) struct Views {
     /// The address of the state the views are of.
     base: usize,
     made: BTreeMap<(ObjectId, Option<u8>), Rc<GameState>>,
+    /// The ways of casting a card, by the address of the state read (the base or one of its views), player and card.
+    ways: BTreeMap<(usize, (PlayerId, ObjectId)), Vec<ways::Way>>,
+    /// The mana abilities a player can activate, by the address of the state read and the player.
+    mana: BTreeMap<(usize, PlayerId), Vec<ManaOption>>,
+    /// What the mana restrictions read of an object, by the address of the state read and the object.
+    traits: BTreeMap<(usize, ObjectId), mtg_cards::spend::SpendTraits>,
+    /// The payment of a spell, by the address of the state read, the spell, its caster and whether its cost has {X}.
+    spend: BTreeMap<(usize, (ObjectId, PlayerId, bool)), crate::spend::Spend>,
+}
+
+impl Views {
+    /// Whether `state` is the base of the scope or one of its views: a state that lives as long as the scope and does not
+    /// change under it.
+    fn holds(&self, state: usize) -> bool {
+        state == self.base
+            || self
+                .made
+                .values()
+                .any(|view| std::ptr::from_ref::<GameState>(view) as usize == state)
+    }
+}
+
+/// The table of [`Views`] a [`remembered`] reading keeps its answers in.
+pub(crate) type Table<K, V> = fn(&mut Views) -> &mut BTreeMap<(usize, K), V>;
+
+/// The ways of casting kept by a scope.
+pub(crate) fn ways_table(
+    views: &mut Views,
+) -> &mut BTreeMap<(usize, (PlayerId, ObjectId)), Vec<ways::Way>> {
+    &mut views.ways
+}
+
+/// The mana abilities kept by a scope.
+pub(crate) fn mana_table(views: &mut Views) -> &mut BTreeMap<(usize, PlayerId), Vec<ManaOption>> {
+    &mut views.mana
+}
+
+/// The spend traits kept by a scope.
+pub(crate) fn traits_table(
+    views: &mut Views,
+) -> &mut BTreeMap<(usize, ObjectId), mtg_cards::spend::SpendTraits> {
+    &mut views.traits
+}
+
+/// The payments of spells kept by a scope.
+pub(crate) fn spend_table(
+    views: &mut Views,
+) -> &mut BTreeMap<(usize, (ObjectId, PlayerId, bool)), crate::spend::Spend> {
+    &mut views.spend
+}
+
+/// `work`, a reading of `state` that depends on nothing else, worked out once per [`FaceViews`] scope: while one is open
+/// over `state` or a view of it, and no pass of the layers or the rules is under way (which reads objects only partly).
+pub(crate) fn remembered<K: Ord, V: Clone>(
+    state: &GameState,
+    table: Table<K, V>,
+    key: K,
+    work: impl FnOnce() -> V,
+) -> V {
+    let address = std::ptr::from_ref(state) as usize;
+    let open = crate::layers::settled()
+        && !crate::rules::gathering()
+        && VIEWS.with_borrow(|views| views.as_ref().is_some_and(|views| views.holds(address)));
+    if !open {
+        return work();
+    }
+    let key = (address, key);
+    let kept = VIEWS.with_borrow_mut(|views| {
+        views
+            .as_mut()
+            .and_then(|views| table(views).get(&key).cloned())
+    });
+    if let Some(kept) = kept {
+        return kept;
+    }
+    let value = work();
+    VIEWS.with_borrow_mut(|views| {
+        if let Some(views) = views.as_mut() {
+            table(views).insert(key, value.clone());
+        }
+    });
+    value
 }
 
 thread_local! {
@@ -113,6 +196,10 @@ impl<'a> FaceViews<'a> {
             *views = Some(Views {
                 base: std::ptr::from_ref(state) as usize,
                 made: BTreeMap::new(),
+                ways: BTreeMap::new(),
+                mana: BTreeMap::new(),
+                traits: BTreeMap::new(),
+                spend: BTreeMap::new(),
             });
             true
         });
@@ -288,4 +375,87 @@ pub(crate) fn describe(
             (card.name.clone(), card.mana_cost.clone())
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: a reading kept by a face-view scope is worked out once for each state the scope holds (its base and its face views) and afresh for any other state or with no scope open, and the layers a face view keeps with its state go when the state changes.
+    use std::cell::Cell;
+
+    use mtg_core::ids::PlayerId;
+
+    use super::{FaceViews, mana_table, remembered};
+    use crate::fixtures::{creature, state};
+
+    /// Reads `state` through the scope's mana table, counting each time the reading is worked out.
+    fn read(state: &crate::state::GameState, worked: &Cell<u32>) {
+        remembered(state, mana_table, PlayerId(0), || {
+            worked.set(worked.get() + 1);
+            Vec::new()
+        });
+    }
+
+    #[test]
+    fn a_reading_is_kept_only_for_the_states_the_scope_holds() {
+        let game = state(
+            vec![vec![creature("Bear", 2, 2)], vec![]],
+            vec![vec![], vec![]],
+        );
+        let other = game.clone();
+        let worked = Cell::new(0);
+        read(&game, &worked);
+        read(&game, &worked);
+        assert_eq!(
+            worked.get(),
+            2,
+            "with no scope open every reading is worked out"
+        );
+        {
+            let _scope = FaceViews::open(&game);
+            read(&game, &worked);
+            read(&game, &worked);
+            assert_eq!(worked.get(), 3, "the base is read once");
+            let id = game.zone(crate::zones::Zone::Hand(PlayerId(0)))[0];
+            let view = game.with_face(id, Some(1));
+            read(&view, &worked);
+            read(&view, &worked);
+            assert_eq!(worked.get(), 4, "a view of the scope is read once");
+            read(&other, &worked);
+            read(&other, &worked);
+            assert_eq!(
+                worked.get(),
+                6,
+                "a state the scope does not hold is read afresh"
+            );
+        }
+        read(&game, &worked);
+        assert_eq!(worked.get(), 7, "the readings go with the scope");
+    }
+
+    #[test]
+    fn the_layers_of_a_face_view_go_when_its_state_changes() {
+        let mut game = state(
+            vec![vec![creature("Bear", 2, 2)], vec![]],
+            vec![vec![], vec![]],
+        );
+        let id = game.zone(crate::zones::Zone::Hand(PlayerId(0)))[0];
+        // A state with something to derive works out its layers rather than reading the empty ones.
+        game.statics_possible = true;
+        let mut view = game.clone();
+        game.layers.share_with_face(&mut view.layers, id, Some(1));
+        let mut again = game.clone();
+        game.layers.share_with_face(&mut again.layers, id, Some(1));
+        let _ = view.layers();
+        assert!(
+            std::ptr::eq(view.layers(), again.layers()),
+            "a second view shares the first's layers"
+        );
+        game.layers.reset();
+        let mut fresh = game.clone();
+        game.layers.share_with_face(&mut fresh.layers, id, Some(1));
+        assert!(
+            !std::ptr::eq(view.layers(), fresh.layers()),
+            "a changed state shares nothing old"
+        );
+    }
 }

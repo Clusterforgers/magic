@@ -18,7 +18,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
@@ -70,6 +70,14 @@ thread_local! {
     /// What the count under way reads of the objects it looks at, innermost last: an object seen from inside it is
     /// worked out only as far as that.
     static NEEDED: RefCell<Vec<Traits>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Whether no pass, characteristic-defining ability or count of the layers is under way on this thread: what an object
+/// is read as then is all of it.
+pub(crate) fn settled() -> bool {
+    !COMPUTING.with(Cell::get)
+        && DEFINING.with(|open| open.borrow().is_empty())
+        && NEEDED.with(|open| open.borrow().is_empty())
 }
 
 #[cfg(test)]
@@ -642,9 +650,15 @@ static EMPTY: Layers = Layers::bare();
 /// empty reading of a state with nothing to derive, which keeps the picks of its battlefield all the same.
 #[derive(Default)]
 pub(crate) struct LayersCache {
-    derived: OnceLock<Layers>,
+    derived: Slot,
     bare: OnceLock<Layers>,
+    /// The layers of the face views of this state (`GameState::with_face`), by card and face: a view differs from the
+    /// state by the face of one card, so its layers change exactly when the state's do and are dropped with them.
+    faced: Mutex<BTreeMap<(ObjectId, Option<u8>), Slot>>,
 }
+
+/// The layers of one state, filled when first read.
+type Slot = Arc<OnceLock<Layers>>;
 
 impl LayersCache {
     /// Forgets the result: the state it was built for has changed.
@@ -654,8 +668,17 @@ impl LayersCache {
 
     /// Forgets the result if there is one.
     pub(crate) fn reset_if_built(&mut self) {
-        if self.derived.get().is_some() || self.bare.get().is_some() {
+        let faced = self.faced.get_mut().map_or(true, |faced| !faced.is_empty());
+        if self.derived.get().is_some() || self.bare.get().is_some() || faced {
             self.reset();
+        }
+    }
+
+    /// Has `view`, this state with the card `id` as `face`, keep its layers with this state's: worked out once for as
+    /// long as this state's are kept.
+    pub(crate) fn share_with_face(&self, view: &mut LayersCache, id: ObjectId, face: Option<u8>) {
+        if let Ok(mut faced) = self.faced.lock() {
+            view.derived = Arc::clone(faced.entry((id, face)).or_default());
         }
     }
 }
@@ -1058,6 +1081,37 @@ struct Pass<'a> {
     registered: Vec<&'a ContinuousEffect>,
     started: BTreeMap<AbilityRef, Started>,
     done: BTreeSet<Key>,
+    /// The static abilities of the cards outside the battlefield that work where their cards are, with their holders and
+    /// zones, in object order: read once for every layer of the pass.
+    elsewhere: Vec<(ObjectRef, ZoneKind, HeldAbility)>,
+}
+
+/// The static abilities of the cards of `state` outside the battlefield that work where their cards are (`Pass::elsewhere`).
+fn statics_elsewhere(state: &GameState) -> Vec<(ObjectRef, ZoneKind, HeldAbility)> {
+    if !state.possible.elsewhere {
+        return Vec::new();
+    }
+    let mut found = Vec::new();
+    for object in state.objects() {
+        if object.zone() == Zone::Battlefield || object.kind() == ObjectKind::Ability {
+            continue;
+        }
+        for (address, rules) in working_here(object) {
+            if matches!(**rules, Ability::Static { .. }) {
+                found.push((
+                    object.reference(),
+                    zone_kind(object.zone()),
+                    HeldAbility {
+                        address,
+                        body: Arc::clone(rules),
+                        since: 0,
+                        keyword: None,
+                    },
+                ));
+            }
+        }
+    }
+    found
 }
 
 /// Works out what the layers make of every permanent of `state`.
@@ -1205,6 +1259,7 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
         registered,
         started: BTreeMap::new(),
         done: BTreeSet::new(),
+        elsewhere: statics_elsewhere(state),
     };
     for layer in LAYERS {
         pass.run(Some(layer));
@@ -1365,27 +1420,8 @@ impl<'a> Pass<'a> {
         }
         // A static ability of a card that is not on the battlefield applies while the card is in the zone it names; its
         // timestamp is 0, since only permanents are stamped.
-        if self.state.possible.elsewhere {
-            for object in self.state.objects() {
-                if object.zone() == Zone::Battlefield || object.kind() == ObjectKind::Ability {
-                    continue;
-                }
-                for (address, rules) in working_here(object) {
-                    let ability = HeldAbility {
-                        address,
-                        body: Arc::clone(rules),
-                        since: 0,
-                        keyword: None,
-                    };
-                    self.static_candidates(
-                        &mut found,
-                        layer,
-                        (object.reference(), zone_kind(object.zone())),
-                        0,
-                        &ability,
-                    );
-                }
-            }
+        for (holder, zone, ability) in &self.elsewhere {
+            self.static_candidates(&mut found, layer, (*holder, *zone), 0, ability);
         }
         for (address, started) in &self.started {
             let held = self.held.get(&address.object).is_some_and(|held| {

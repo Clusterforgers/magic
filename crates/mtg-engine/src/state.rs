@@ -342,10 +342,10 @@ pub struct GameState {
     pub(crate) stage: Stage,
     pub(crate) first_player: PlayerId,
     pub(crate) players: Vec<Player>,
-    pub(crate) objects: BTreeMap<ObjectId, GameObject>,
+    pub(crate) objects: crate::shared_objects::Objects,
     /// Tokens that left the battlefield and so cease to exist, and objects that left the game with their owner, kept
     /// for the abilities of theirs still to come.
-    pub(crate) ceased: BTreeMap<ObjectId, GameObject>,
+    pub(crate) ceased: crate::shared_objects::Objects,
     pub(crate) zones: Zones,
     pub(crate) turn: TurnState,
     /// The extra turns still to take, the latest added last: it is taken first (CR 500.7).
@@ -388,7 +388,7 @@ pub struct GameState {
     /// from, its index, the mode); a source that changed zones is a new object with none.
     pub(crate) modes_ever: BTreeSet<(ObjectRef, AbilitySource, usize, usize)>,
     /// What the game has counted this turn, from zero at the turn's start.
-    pub(crate) tallies: Tallies,
+    pub(crate) tallies: crate::shared_objects::Shared<Tallies>,
     /// The ballots of every vote of the game, in order: each voter with the place of the choice they voted for.
     pub(crate) r379_votes: Vec<Vec<(PlayerId, u32)>>,
     /// The spells each player has cast this game.
@@ -423,7 +423,8 @@ pub struct GameState {
     /// Day or night (CR 726); neither until a permanent with daybound or nightbound appears.
     pub(crate) day_night: Option<crate::day_night::DayNight>,
     /// Each seat's latest finished turn, kept as it ends.
-    pub(crate) seat_turns: BTreeMap<PlayerId, crate::turn_summary::TurnSummary>,
+    pub(crate) seat_turns:
+        crate::shared_objects::Shared<BTreeMap<PlayerId, crate::turn_summary::TurnSummary>>,
     /// The seat whose turn ended last.
     pub(crate) last_turn_of: Option<PlayerId>,
     /// How many spells of each name each player has cast this game ("you've cast another spell named ~ this game").
@@ -432,9 +433,9 @@ pub struct GameState {
     /// object it names ("You may play up to two of those cards until the end of your next turn").
     pub(crate) p158_limit_uses: BTreeMap<(ObjectRef, ObjectRef), u32>,
     /// The cards each player cycled by name, the damage dealt to players and the lands untapped as the turn began (`r5522_history`).
-    pub(crate) r5522: Box<crate::r5522_history::R5522Game>,
+    pub(crate) r5522: crate::shared_objects::Shared<crate::r5522_history::R5522Game>,
     /// What each player did during their latest turn and attacked in their latest combat (`r111_history`).
-    pub(crate) r111: Box<crate::r111_history::R111Game>,
+    pub(crate) r111: crate::shared_objects::Shared<crate::r111_history::R111Game>,
     /// How many turns each player has begun this game (`rmt8_turns`).
     pub(crate) rmt8_turns: BTreeMap<PlayerId, u32>,
     /// Each player's life total as the current turn began (`rmt8_turns`).
@@ -777,7 +778,7 @@ impl GameState {
     pub(crate) fn clear_turn_uses(&mut self) {
         self.limits_spent.clear();
         self.loyalty_used.clear();
-        self.tallies = Tallies::default();
+        self.tallies = crate::shared_objects::Shared::default();
         self.tallies.monarch_began = self.monarch;
     }
 

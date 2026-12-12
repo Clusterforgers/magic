@@ -98,6 +98,7 @@ mod replace_dry;
 mod rmt3_skips;
 mod saga;
 mod sba;
+mod shared_objects;
 mod sneak;
 mod soulbond;
 mod spell_keywords;

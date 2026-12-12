@@ -233,7 +233,9 @@ fn both_halves(card: &GameObject) -> bool {
 /// Every way `player` may cast the card `id` from where it is, whatever the timing and the mana in hand. Each way takes
 /// the required additional costs of the card (`announce/required.rs`).
 pub(crate) fn of(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
-    with_required(state, player, id, listed(state, player, id))
+    crate::faces::remembered(state, crate::faces::ways_table, (player, id), || {
+        with_required(state, player, id, listed(state, player, id))
+    })
 }
 
 /// `ways` with the required additional costs of the card `id` added to each, their counts counted for `player` now.

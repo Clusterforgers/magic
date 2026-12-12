@@ -22,7 +22,7 @@ impl GameState {
     }
 
     /// The monarch as the current turn began, or nobody.
-    pub const fn monarch_at_turn_start(&self) -> Option<PlayerId> {
+    pub fn monarch_at_turn_start(&self) -> Option<PlayerId> {
         self.tallies.monarch_began
     }
 }

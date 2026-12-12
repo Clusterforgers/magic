@@ -2889,6 +2889,11 @@ thread_local! {
     static GATHERING: Cell<bool> = const { Cell::new(false) };
 }
 
+/// Whether the rules of a state are being gathered on this thread.
+pub(crate) fn gathering() -> bool {
+    GATHERING.with(Cell::get)
+}
+
 /// Ends the gathering of this thread, whether it returned or unwound.
 struct Gathering;
 

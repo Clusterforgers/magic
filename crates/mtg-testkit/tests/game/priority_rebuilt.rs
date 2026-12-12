@@ -1,4 +1,4 @@
-//! Goal: the priority options a game offers, read through the caches a state keeps between events (the layers and the battlefield picks kept with them), equal those of the same game rebuilt from its log, in bot games of plain decks and of the cards that give spells keywords, change costs and spend mana as another type.
+//! Goal: the priority options a game offers, read through the caches a state keeps between events (the layers, the battlefield picks and the layers of face views kept with them, the objects and histories shared with its clones), equal those of the same game rebuilt from its log, in bot games of plain decks, of the cards that give spells keywords, change costs and spend mana as another type, and of the cards with several faces or unusual ways to be cast.
 
 use mtg_engine::Engine;
 use mtg_engine::decision::DecisionKind;
@@ -18,6 +18,8 @@ const EVERY: usize = 9;
 #[case::statics(|p, s| mtg_testkit::statics_fuzz_setup(p, s).unwrap())]
 #[case::reductions(|p, s| mtg_testkit::reduction_fuzz_setup(p, s).unwrap())]
 #[case::rules(|p, s| mtg_testkit::rules_fuzz_setup(p, s).unwrap())]
+#[case::faces(mtg_testkit::face_fuzz_setup)]
+#[case::cast_ways(mtg_testkit::cast_way_fuzz_setup)]
 fn priority_options_equal_those_of_the_game_rebuilt_from_its_log(
     #[case] setup: fn(usize, u64) -> GameSetup,
 ) {

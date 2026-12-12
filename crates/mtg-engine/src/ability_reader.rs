@@ -5,6 +5,7 @@
 //! are not printed on the card can be named and read through the same two functions (`docs/engine.md`, Spells and
 //! abilities).
 
+use std::rc::Rc;
 use std::sync::Arc;
 
 use mtg_cards::ability::{Ability, Timing};
@@ -271,12 +272,37 @@ pub(crate) fn working_here(
 pub(crate) fn definition_has_static(definition: &CardDefinition) -> bool {
     definition.rules.iter().any(|rules| match &**rules {
         Ability::Static { .. } => true,
-        Ability::Keyword(keyword) => keywords::rules(keyword)
-            .adds_abilities(keyword)
-            .iter()
-            .any(|added| matches!(added, Ability::Static { .. })),
+        Ability::Keyword(keyword) => keyword_adds_static(keyword),
         _ => false,
     })
+}
+
+thread_local! {
+    /// The abilities each keyword adds, as [`added_by`] built them on this thread.
+    static ADDED: std::cell::RefCell<std::collections::HashMap<Keyword, Rc<[Arc<Ability>]>>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+/// The abilities `keyword` adds (`KeywordRules::adds_abilities`): they depend on the keyword alone, so each keyword's
+/// are built once per thread.
+fn added_by(keyword: &Keyword) -> Rc<[Arc<Ability>]> {
+    if let Some(known) = ADDED.with_borrow(|known| known.get(keyword).cloned()) {
+        return known;
+    }
+    let added: Rc<[Arc<Ability>]> = keywords::rules(keyword)
+        .adds_abilities(keyword)
+        .into_iter()
+        .map(Arc::new)
+        .collect();
+    ADDED.with_borrow_mut(|known| known.insert(keyword.clone(), Rc::clone(&added)));
+    added
+}
+
+/// Whether `keyword` adds a static ability.
+fn keyword_adds_static(keyword: &Keyword) -> bool {
+    added_by(keyword)
+        .iter()
+        .any(|added| matches!(**added, Ability::Static { .. }))
 }
 
 /// Whether a card with this definition has a static ability or an effect that gives or takes a supertype (CR 205.4).
@@ -589,11 +615,15 @@ pub(crate) fn provided(
     keyword: &Keyword,
     source: AbilitySource,
 ) -> Vec<(AbilityRef, Arc<Ability>)> {
-    keywords::rules(keyword)
-        .adds_abilities(keyword)
-        .into_iter()
+    added_by(keyword)
+        .iter()
         .enumerate()
-        .map(|(index, added)| (AbilityRef::keyword(object, source, index), Arc::new(added)))
+        .map(|(index, added)| {
+            (
+                AbilityRef::keyword(object, source, index),
+                Arc::clone(added),
+            )
+        })
         .collect()
 }
 
