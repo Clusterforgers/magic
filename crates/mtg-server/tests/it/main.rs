@@ -147,6 +147,7 @@ mod team_sickness;
 mod timer_bank;
 mod tm1_teams;
 mod tm1c_team_priority;
+mod tm1d_consult;
 mod tm38_team_turns;
 mod turn_time;
 mod tutorial;

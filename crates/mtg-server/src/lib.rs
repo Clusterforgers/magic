@@ -143,6 +143,7 @@ mod stops;
 mod store;
 mod take_backs;
 mod throttle;
+mod tm1d_consult;
 mod tournaments;
 mod turn_time;
 pub mod tutorial;

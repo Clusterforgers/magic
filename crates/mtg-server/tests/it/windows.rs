@@ -306,6 +306,7 @@ fn order(messages: &[ServerMessage]) -> Vec<&'static str> {
             ServerMessage::Snapshot { .. } => "snapshot",
             ServerMessage::Welcome { .. } => "welcome",
             ServerMessage::Chat { .. } => "chat",
+            ServerMessage::Consulted { .. } => "consulted",
             ServerMessage::Forecast { .. } => "forecast",
             ServerMessage::Lobby { .. } => "lobby",
             ServerMessage::Bank { .. } => "bank",

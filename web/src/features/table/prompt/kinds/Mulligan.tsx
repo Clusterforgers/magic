@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import { useSeatNamer } from '../../names'
 import { OpeningStatus } from '../../OpeningStatus'
+import { OwnAdvice } from '../../TeamConsult'
 import { useOpeningOverlay, useOverlayRoom } from '../choiceOverlay'
 import { decidingText, mulliganText, othersDeciding } from '../mulliganText'
 import { usePrompt } from '../PromptContext'
@@ -87,6 +88,7 @@ export const MulliganPrompt: PromptComponent<'Mulligan'> = ({ options }) => {
           Exile hand and draw
         </Button>
       ))}
+      <OwnAdvice />
       {others.length === 0 || floating ? null : (
         // Beside the answers on their row, cut with an ellipsis where it is long: whole in its tooltip.
         <p

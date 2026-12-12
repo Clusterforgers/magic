@@ -514,6 +514,21 @@ const openingTable =
     return withView(fixture, { stage: 'Mulligan', players })
   }
 
+/**
+ * The opening hands with the viewer's teammate (seat 2 with `?teams=2hg`) deciding too, its hand in sight, so the
+ * viewer may advise on it (CR 805.3a).
+ */
+const consultTable: DevTable = (fixture) => {
+  const opening = openingTable('Deciding')(fixture)
+  const own = opening.view.players.find((player) => player.seat === opening.view.viewer)?.hand.cards ?? []
+  const players = opening.view.players.map((player) =>
+    player.seat === 2
+      ? { ...player, mulligan: 'Deciding' as const, mulligans: 0, hand: { ...player.hand, cards: [...own] } }
+      : player,
+  )
+  return withView(opening, { players })
+}
+
 /** The spell being paid for gets the hybrid cost too, so its card in the hand draws the symbols. */
 const hybridTable: DevTable = (fixture) => {
   const { objects } = fixture.view
@@ -632,6 +647,17 @@ export const DEV_PROMPTS: Record<string, DevPrompt> = {
     },
   })),
   bottom: aboutHand((hand) => ({ BottomCards: { hand, count: 2 } })),
+  // The keep beside a teammate still deciding (`?teams=2hg`), whom the viewer may advise.
+  consult: aboutHand((hand) => ({
+    Mulligan: {
+      hand,
+      mulligans_taken: 0,
+      can_mulligan: true,
+      free_mulligans: 1,
+      bottom_if_keep: 0,
+      bottom_if_mulligan: 0,
+    },
+  })),
   discard: aboutHand((hand) => ({ Discard: { hand: hand.slice(0, -1), count: 2 } })),
   damage: assignDamage(2),
   damage3: assignDamage(3),
@@ -702,6 +728,7 @@ export const DEV_TABLES: Record<string, DevTable> = {
   mulligan: openingTable('Deciding'),
   'mulligan-free': openingTable('Deciding'),
   bottom: openingTable({ Bottoming: 2 }),
+  consult: consultTable,
   // Priority over the fixture's own stack is `priority`: the opponent's turn, three spells, "Resolve <the top one>".
   'priority-main': quietMoment('Main1', true),
   'priority-end': quietMoment('End', true),

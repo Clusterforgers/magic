@@ -42,7 +42,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Table and prompts
 
 - [ ] (pd1a) Your creatures at four seats of 34 permanents each on 1400x900 are 60 px or more (58 with opponents at the 44 px floor)
-- [ ] (uw2b) The By-hand chip on larger text faces (two players at 1400 px) sits clear of the face's centre, so a press pins the card
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
@@ -79,13 +78,12 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load
 - [ ] (rt1n) A 4-seat bot game with 16 Exotic Orchards answers in about 0.1 ms instead of 40 ms, so the smoke gate's 20 s limit holds
-- [ ] (pf11) The `GameTable` chunk is back under 250 kB gzip (budget 252 in `web/src/bundleBudget.test.ts`)
 - [ ] (cv1) Coverage dashboard in the web over `Library::support`: states, reasons and clause spans per card, ranked by saved-deck demand (`docs/deck-check.md`)
 
 ## Product
 
-- [ ] (tm1d) Two-Headed Giant team mulligan: each teammate sees and may consult on the other's keep and bottom decision (CR 805.3a)
-- [ ] (tm1e) The team chooses which of its players an effect that sets each player's life affects (CR 810.9d)
+- [ ] (tm1f) In Two-Headed Giant the starting team declares keep or mulligan first, then the other team (CR 805.3a)
+- [ ] (tm1g) An effect that would exchange life totals between teammates in Two-Headed Giant does nothing (CR 810.9e)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more; Normal stops aiming Pacifism at a teammate in Two-Headed Giant

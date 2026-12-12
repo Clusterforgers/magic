@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Answer, ObjectId } from '@/protocol/generated'
 import { countedText, refusalText } from './countedText'
@@ -20,6 +21,8 @@ export interface CountedChoiceProps {
   intro?: string
   /** The answer for the chosen cards, in the order they were chosen. */
   answerWith(chosen: ObjectId[]): Answer
+  /** More beside Confirm (a teammate's suggestion and its button). */
+  extra?: ReactNode
 }
 
 /**
@@ -27,7 +30,7 @@ export interface CountedChoiceProps {
  * toggles it, the sentence counts "2 of 3 chosen", a card beyond the count is refused with a spoken hint, and Confirm
  * waits until the count is met.
  */
-export function CountedChoice({ offered, count, what, intro, answerWith }: CountedChoiceProps) {
+export function CountedChoice({ offered, count, what, intro, answerWith, extra }: CountedChoiceProps) {
   const { answer, selection } = usePrompt()
   const own = useOwnCardIds()
   const need = Math.min(count, offered.length)
@@ -83,6 +86,7 @@ export function CountedChoice({ offered, count, what, intro, answerWith }: Count
       <Button className="h-10 px-4" disabled={!ready} onClick={confirm}>
         Confirm
       </Button>
+      {extra}
     </PromptLayout>
   )
 }

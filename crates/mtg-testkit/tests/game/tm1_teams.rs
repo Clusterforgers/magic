@@ -1,4 +1,4 @@
-//! Goal: teams decide who is an opponent at four and six seats, a team wins once all its opponents have lost (CR 808), and Two-Headed Giant shares the turn, the life total (an effect that sets each player's life sets it once), the poison counters and the loss of a team (CR 810), each with the turn order, the draws, the sorcery timing, the land plays and the combat of a shared turn; bot games of every mode finish under every invariant.
+//! Goal: teams decide who is an opponent at four and six seats, a team wins once all its opponents have lost (CR 808), and Two-Headed Giant shares the turn, the life total (an effect that sets each player's life sets it once, through the player the team chooses), the poison counters and the loss of a team (CR 810), each with the turn order, the draws, the sorcery timing, the land plays and the combat of a shared turn; bot games of every mode finish under every invariant.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common::seeds::{for_each_seed, fuzz_games};
@@ -11,7 +11,8 @@ use mtg_core::card::CardType;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::{TeamMode, Teams};
-use mtg_engine::decision::DecisionKind;
+use mtg_engine::choose::{ChoiceOption, OptionChoice};
+use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::format::Commander;
 use mtg_engine::player::Player;
 use mtg_engine::state::Stage;
@@ -154,14 +155,16 @@ fn a_two_headed_giant_team_shares_life_poison_and_its_loss() -> Result<(), Scrip
     Ok(())
 }
 
-/// "Each player's life total becomes 10" sets a shared total once, through one player of each team (CR 810.9e), and
-/// each player's own total where teams keep their own.
+/// "Each player's life total becomes 10" sets a shared total once, through the player each team chooses (CR 810.9d),
+/// the team's first player named answering among its players, and each player's own total where teams keep their own.
 #[rstest]
-#[case::giant(TeamMode::TwoHeadedGiant, 30, &[0, 2])]
-#[case::teams(TeamMode::Teams, 20, &[0, 1, 2, 3])]
+#[case::giant_second(TeamMode::TwoHeadedGiant, 30, &[1, 0], &[1, 2])]
+#[case::giant_first(TeamMode::TwoHeadedGiant, 30, &[0, 1], &[0, 3])]
+#[case::teams(TeamMode::Teams, 20, &[], &[0, 1, 2, 3])]
 fn an_effect_that_sets_each_players_life_sets_a_shared_total_once(
     #[case] mode: TeamMode,
     #[case] start: u32,
+    #[case] picks: &[usize],
     #[case] changed: &[usize],
 ) -> Result<(), ScriptError> {
     let set = spell(
@@ -173,9 +176,26 @@ fn an_effect_that_sets_each_players_life_sets_a_shared_total_once(
     let mut driver =
         Driver::from_scenario(Scenario::new(4).hand(0, [set]).house_rules(rules(mode, 4)))?;
     driver.cast("Reset")?;
+    let mut asked = Vec::new();
     while !driver.state().stack().is_empty() {
-        driver.pass()?;
+        let decision = driver.decision()?.clone();
+        if let DecisionKind::ChooseOption(options) = &decision.kind {
+            let offered: Vec<ChoiceOption> = options.options.clone();
+            asked.push((decision.player.index(), offered));
+            let pick = picks[asked.len() - 1];
+            driver.answer(Answer::ChooseOption(OptionChoice(pick)))?;
+        } else {
+            driver.pass()?;
+        }
     }
+    let team =
+        |a: usize, b: usize| vec![ChoiceOption::Player(pid(a)), ChoiceOption::Player(pid(b))];
+    let want_asked: Vec<(usize, Vec<ChoiceOption>)> = if picks.is_empty() {
+        Vec::new()
+    } else {
+        vec![(0, team(0, 1)), (2, team(2, 3))]
+    };
+    assert_eq!(asked, want_asked);
     for seat in 0..4 {
         assert_eq!(life(driver.state(), seat), 10, "seat {seat}");
     }

@@ -1,5 +1,5 @@
 // Goal: a card with clauses left to the table shows a mark on its face (picture or text) that a press and the `h` key of the focused card turn into the list of exactly those clauses, in a dialog that takes the focus and gives it back; a card the engine runs whole has no mark, and neither the touch path nor the keyboard path disturbs the card's own press, tab stop or menu.
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resetImageMemory } from '@/features/cards/CardImage'
 import { resetImageChoice, setImageChoice } from '@/features/cards/imageSetting'
@@ -11,6 +11,7 @@ import { renderTable } from '@/test-utils/tableHarness'
 import { Card } from '../Card'
 import { buildFixture } from '../dev/fixture'
 import { setDetailFetcher } from '../printed'
+import { ByHandMark } from './ByHand'
 import { ManualMenuProvider } from './ManualMenu'
 import { LONG_PRESS_MS } from './useManualMenu'
 
@@ -59,10 +60,10 @@ afterEach(() => {
 })
 
 describe('which cards show the mark', () => {
-  it.each<[string, Partial<ObjectView>, 'chip' | null]>([
-    ['a Partial Aura with two clauses', { manual: STASIS, subtypes: ['Aura'] }, 'chip'],
-    ['a permanent with one clause', { manual: ONE }, 'chip'],
-    ['a card in the hand with a clause', { manual: ONE, zone: { Hand: 0 }, permanent: null }, 'chip'],
+  it.each<[string, Partial<ObjectView>, 'foot' | null]>([
+    ['a Partial Aura with two clauses', { manual: STASIS, subtypes: ['Aura'] }, 'foot'],
+    ['a permanent with one clause', { manual: ONE }, 'foot'],
+    ['a card in the hand with a clause', { manual: ONE, zone: { Hand: 0 }, permanent: null }, 'foot'],
     ['a card the engine runs whole', {}, null],
     ['an empty list of clauses', { manual: [] }, null],
     ['a face-down card the seat may not look at', { face_down: true, manual: [], name: '' }, null],
@@ -71,10 +72,10 @@ describe('which cards show the mark', () => {
     expect(mark()?.getAttribute('data-spot') ?? null).toBe(spot)
   })
 
-  it.each<[string, 'compact' | 'normal', 'foot' | 'chip', boolean]>([
-    ['a compact text face keeps it in a corner, off the art in its middle', 'compact', 'foot', false],
-    ['a larger text face keeps it among the chips of its art', 'normal', 'chip', true],
-  ])('%s', (_name, size, spot, inArt) => {
+  it.each<[string, 'compact' | 'normal', string]>([
+    ['a compact text face keeps it in a corner, off the art in its middle', 'compact', 'h-5 min-w-5'],
+    ['a larger text face keeps it there too, at the full size', 'normal', 'h-6 min-w-6'],
+  ])('%s', (_name, size, height) => {
     const onSelect = vi.fn()
     renderTable({
       fixture: buildFixture({ seats: 2, permanents: 4, hand: 2 }),
@@ -90,19 +91,21 @@ describe('which cards show the mark', () => {
       },
     })
     expect(document.querySelectorAll('[data-slot="card-support"]')).toHaveLength(1)
-    expect(mark()?.getAttribute('data-spot')).toBe(spot)
-    expect(must(document.querySelector('[data-slot="card-art"]')).contains(mark())).toBe(inArt)
-    if (spot === 'foot') expect(mark()?.className).toMatch(/absolute bottom-0\.5 left-0\.5/)
+    expect(mark()?.getAttribute('data-spot')).toBe('foot')
+    expect(must(document.querySelector('[data-slot="card-art"]')).contains(mark())).toBe(false)
+    expect(mark()?.className).toMatch(/absolute bottom-0\.5 left-0\.5/)
+    expect(mark()?.className).toContain(height)
+    expect(mark()?.textContent).toBe('')
     // The art in the middle is the card's to press.
     fireEvent.click(must(document.querySelector('[data-slot="card-art"]')))
     expect(onSelect).toHaveBeenCalledTimes(1)
   })
 
-  it('is a chip of the text face while the picture loads and a mark at the head of the corner once it has', async () => {
+  it('is in the foot corner of the text face while the picture loads and a mark at the head of the corner once it has', async () => {
     setDetailFetcher(() => Promise.reject(new Error('offline')))
     const { container } = renderHand({ object: card({ manual: STASIS, identity: { oracle_id: 'x' } }) })
     expect(container.querySelectorAll('[data-slot="card-support"]')).toHaveLength(1)
-    expect(mark()?.getAttribute('data-spot')).toBe('chip')
+    expect(mark()?.getAttribute('data-spot')).toBe('foot')
     act(() => fireEvent.load(must(container.querySelector('img'))))
     await act(async () => {
       await Promise.resolve()
@@ -291,7 +294,11 @@ describe('what the mark says of the card', () => {
       'Played by hand',
     ],
   ])('%s', (_name, over, word, colour, title) => {
-    renderHand({ object: card(over) })
+    // A chip of a stack row carries the word; a face carries the icon alone.
+    const { container } = render(
+      <ByHandMark object={card(over)} spot="chip" compact={false} text="text-xs" />,
+    )
+    const mark = (): HTMLElement | null => container.querySelector<HTMLElement>('[data-slot="card-support"]')
     expect(mark()).toHaveTextContent(new RegExp(`^${word}$`))
     expect(mark()?.className).toContain(colour)
     expect(mark()?.getAttribute('title')).toMatch(new RegExp(`^${title}:`))

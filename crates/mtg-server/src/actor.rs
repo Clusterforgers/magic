@@ -531,6 +531,7 @@ impl<S: EventStore> GameActor<S> {
                 Rejection::new(ErrorCode::BadMessage, "join through the game handle"),
             ),
             ClientMessage::Chat { text } => self.chat(seat, text),
+            ClientMessage::Consult { to, advice } => self.consult(seat, to, advice),
             ClientMessage::Ready => return self.ready(seat).await,
             ClientMessage::NotReady => self.not_ready(seat),
             ClientMessage::Answer { decision, answer } => {

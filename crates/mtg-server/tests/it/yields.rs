@@ -190,6 +190,7 @@ fn shape(message: &ServerMessage) -> String {
         ServerMessage::Events(_) => "events".into(),
         ServerMessage::Snapshot { .. } => "snapshot".into(),
         ServerMessage::Chat { .. } => "chat".into(),
+        ServerMessage::Consulted { .. } => "consulted".into(),
         ServerMessage::Error { code, .. } => format!("error {code:?}"),
         ServerMessage::GameOver { .. } | ServerMessage::EndedByAdmin { .. } => "game over".into(),
         ServerMessage::Forecast { .. } => "forecast".into(),

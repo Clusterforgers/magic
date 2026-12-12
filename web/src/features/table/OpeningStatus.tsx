@@ -2,7 +2,9 @@ import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { MulliganStatus } from '@/protocol/generated'
 import { useSeatNamer } from './names'
-import { useOpeningInOverlay } from './prompt/choiceOverlay'
+import { TeamConsult } from './TeamConsult'
+import { consultable } from './consult'
+import { useOpeningInOverlay, useOverlayRoom } from './prompt/choiceOverlay'
 import { describeOpening } from './turnText'
 
 /** How a status groups for the eye: still choosing, done, or going again. */
@@ -22,6 +24,8 @@ export function OpeningStatus({ floating = false }: { floating?: boolean } = {})
   const stage = usePlay((state) => state.view?.stage)
   const players = usePlay((state) => state.view?.players)
   const me = usePlay((state) => state.seat)
+  const phone = useOverlayRoom().phone
+  const advise = usePlay((state) => consultable(state).length > 0) && !phone
   // The floating decision carries the list itself; the strip leaves it out while that is open.
   const carried = useOpeningInOverlay()
   if (stage !== 'Mulligan' || players === undefined || (carried && !floating)) return null
@@ -59,6 +63,11 @@ export function OpeningStatus({ floating = false }: { floating?: boolean } = {})
             </li>
           )
         })}
+        {advise ? (
+          <li className="shrink-0">
+            <TeamConsult phone={false} />
+          </li>
+        ) : null}
       </ul>
     </section>
   )
