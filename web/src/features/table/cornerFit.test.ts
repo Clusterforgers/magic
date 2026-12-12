@@ -1,59 +1,33 @@
-// Goal: the corner of a seat's pod picks the widest picture of 44 px or more that fits the pod's width and the height its column leaves, at most 0.6 of the lane card width, in as few rows as that allows, and gives no picture where the least does not fit, so the column keeps its chips instead of scrolling.
+// Goal: the corner of a seat's pod draws its pictures in one row, the widest of 44 to 74 px that fits the pod's width and the room under the pod's fixed rows, and chips where the least does not fit; the pod's rows (roomy, snug, tight, cramped) and that room follow from the height of its column alone, a growing column never takes a row away and steps a picture down by 4 px at most, a note keeps its room, and a cramped pod fits the least column the split leaves.
 import { describe, expect, it } from 'vitest'
 import {
   CORNER_GAP_PX,
+  CORNER_MAX_PX,
   CORNER_MIN_PX,
+  CORNER_SNUG_PX,
+  POD_NOTE_PX,
   CORNER_ROOM_PX,
   PARTNER_HEAD_PX,
-  POD_TIGHT_PX,
-  cornerHeight,
-  podIsCramped,
-  podIsTight,
   POD_CRAMPED_PX,
+  POD_PICTURES_PX,
+  POD_ROW,
+  cornerRoom,
   pictureHeight,
-  pictureWidth,
   planCorner,
+  planPod,
 } from './cornerFit'
-import type { CornerPlan } from './cornerFit'
+import type { CornerPlan, PodTier } from './cornerFit'
 import { POD_COLUMN_PX } from './layout'
 
-describe('the picture width', () => {
-  it.each<[string, number | null, number]>([
-    ['not measured', null, 44],
-    ['0.6 of a card of 120 px', 120, 72],
-    ['0.6 of a card of 154 px', 154, 92],
-    ['at least 44 px on a small card', 60, 44],
-    ['at least 44 px on a tiny card', 20, 44],
-    ['0.6 of the least card, rounded down', 88, 52],
-  ])('is %s', (_name, card, width) => {
-    expect(pictureWidth(card)).toBe(width)
-  })
-
-  it('keeps the card shape of 5 to 7', () => {
+describe('the pictures', () => {
+  it('keep the card shape of 5 to 7', () => {
     expect([44, 48, 74, 92].map(pictureHeight)).toEqual([62, 67, 104, 129])
   })
 
-  it('works inside the pod column: its width less the padding of both sides', () => {
+  it('lie inside the pod column, its width less the padding of both sides, where two of the widest fill a row', () => {
     expect(CORNER_ROOM_PX).toBe(POD_COLUMN_PX - 16)
-  })
-})
-
-describe('the room under the blocks of the pod', () => {
-  it.each<[string, number | null, number | null, number | null]>([
-    ['a column of 183 px with 74 px above (and the 2 px seat edge)', 183, 74, 83],
-    ['a column not measured', null, 74, null],
-    ['blocks not measured', 183, null, null],
-    ['a column shorter than its blocks', 60, 74, 0],
-  ])('is %s: %s', (_name, column, above, room) => {
-    expect(cornerHeight(column, above)).toBe(room)
-  })
-
-  it.each<[string, number | null, number]>([
-    ['52 px of chips under the corner, and their gap', 52, 23],
-    ['no chips under it (hidden, 0 px)', 0, 83],
-    ['chips not measured', null, 83],
-  ])('leaves room for %s', (_name, below, room) => {
-    expect(cornerHeight(183, 74, below)).toBe(room)
+    expect(CORNER_MAX_PX).toBe(74)
+    expect(2 * CORNER_MAX_PX + CORNER_GAP_PX).toBe(CORNER_ROOM_PX)
   })
 })
 
@@ -62,52 +36,43 @@ describe('planning the corner', () => {
 
   it.each<[string, Parameters<typeof planCorner>[0], CornerPlan | null]>([
     [
-      'three slots beside cards of 120 px in 85 px: one row of 48 px pictures',
-      { slots: 3, width: 152, height: 85, card: 120 },
+      'three slots in 85 px: one row of 48 px pictures, as wide as the pod allows',
+      { slots: 3, width: 152, height: 85 },
       { columns: 3, width: 48, height: 67 },
     ],
     [
-      'three slots with nothing measured: one row of the least picture',
-      { slots: 3, width: 152, height: null, card: null },
+      'three slots on a tall column: still one row, never a second',
+      { slots: 3, width: 152, height: 400 },
+      { columns: 3, width: 48, height: 67 },
+    ],
+    [
+      'three slots with no height measured: the least picture, since the fit cannot be checked',
+      { slots: 3, width: 152, height: null },
       { columns: 3, width: 44, height: 62 },
     ],
     [
-      'three slots beside cards of 120 px with no height measured: the least picture, since the fit cannot be checked',
-      { slots: 3, width: 152, height: null, card: 120 },
-      { columns: 3, width: 44, height: 62 },
+      'two slots on a tall column: side by side at the widest',
+      { slots: 2, width: 152, height: 262 },
+      { columns: 2, width: 74, height: 104 },
     ],
     [
-      'two slots on a tall column beside cards of 154 px: one column of 0.6 of a card',
-      { slots: 2, width: 152, height: 262, card: 154 },
-      { columns: 1, width: 92, height: 129 },
-    ],
-    [
-      'two slots in a column of 100 px: side by side, as high as the room allows',
-      { slots: 2, width: 152, height: 100, card: 154 },
+      'two slots in a column of 100 px: as high as the room allows',
+      { slots: 2, width: 152, height: 100 },
       { columns: 2, width: 71, height: 99 },
     ],
     [
       'three slots with a partner pair: the second head takes 16 px of the height',
-      { slots: 3, width: 152, height: 85, card: 120, extra: PARTNER_HEAD_PX },
+      { slots: 3, width: 152, height: 85, extra: PARTNER_HEAD_PX },
       { columns: 3, width: 48, height: 67 },
     ],
     [
       'three slots with a partner pair in 80 px: the picture gives way to the head',
-      { slots: 3, width: 152, height: 80, card: 120, extra: PARTNER_HEAD_PX },
+      { slots: 3, width: 152, height: 80, extra: PARTNER_HEAD_PX },
       { columns: 3, width: 45, height: 63 },
     ],
-    [
-      'three slots in 57 px: the least picture does not fit',
-      { slots: 3, width: 152, height: 57, card: 120 },
-      null,
-    ],
-    ['no slot', { slots: 0, width: 152, height: 200, card: 120 }, null],
-    ['a pod narrower than the least picture', { slots: 3, width: 40, height: 200, card: 120 }, null],
-    [
-      'a small card on a tall column: the least picture, two columns of two rows are not wider',
-      { slots: 3, width: 152, height: 300, card: 60 },
-      { columns: 3, width: 44, height: 62 },
-    ],
+    ['three slots in 57 px: the least picture does not fit', { slots: 3, width: 152, height: 57 }, null],
+    ['no slot', { slots: 0, width: 152, height: 200 }, null],
+    ['a pod narrower than the least picture', { slots: 3, width: 40, height: 200 }, null],
   ])('draws %s', (_name, input, expected) => {
     expect(plan(input)).toEqual(expected)
   })
@@ -116,64 +81,101 @@ describe('planning the corner', () => {
   it.each<[string, number, number, number | null]>([
     ['a room of 61 px keeps the chips', 61, 0, null],
     ['a room of 62 px draws the least picture', 62, 0, 44],
-    ['a room of 77 px with a partner pair keeps the chips', 77, PARTNER_HEAD_PX, null],
-    ['a room of 78 px with a partner pair draws the least picture', 78, PARTNER_HEAD_PX, 44],
-    ['a room of 0 px keeps the chips', 0, 0, null],
+    ['a partner pair in 77 px keeps the chips', 77, PARTNER_HEAD_PX, null],
+    ['a partner pair in 78 px draws the least picture', 78, PARTNER_HEAD_PX, 44],
   ])('%s', (_name, height, extra, picture) => {
-    expect(plan({ slots: 3, width: 152, height, card: 120, extra })?.width ?? null).toBe(picture)
+    expect(plan({ slots: 3, width: 152, height, extra })?.width ?? null).toBe(picture)
   })
 
-  it('prefers fewer rows when two shapes give the same width', () => {
-    // At 44 px every shape from one to three columns fits a card of 60 px; one row of three is the fewest rows.
-    expect(plan({ slots: 3, width: 152, height: 400, card: 60 })?.columns).toBe(3)
+  it('never draws a picture outside its room, under 44 px or over 74, and never shrinks one when the room grows', () => {
+    for (const slots of [2, 3]) {
+      for (const extra of [0, PARTNER_HEAD_PX]) {
+        let last = 0
+        for (let height = 0; height <= 400; height += 3) {
+          const found = plan({ slots, width: CORNER_ROOM_PX, height, extra })
+          const width = found?.width ?? 0
+          expect(width).toBeGreaterThanOrEqual(last)
+          last = width
+          if (found === null) continue
+          expect(found.width).toBeGreaterThanOrEqual(CORNER_MIN_PX)
+          expect(found.width).toBeLessThanOrEqual(CORNER_MAX_PX)
+          expect(found.columns).toBe(slots)
+          expect(found.height + extra).toBeLessThanOrEqual(height)
+          expect(found.columns * found.width + (found.columns - 1) * CORNER_GAP_PX).toBeLessThanOrEqual(
+            CORNER_ROOM_PX,
+          )
+        }
+      }
+    }
+  })
+})
+
+describe('the rows of a pod', () => {
+  it.each<[string, number | null, number, boolean, PodTier, number | null]>([
+    ['a column not measured: the least pictures', null, 3, false, 'roomy', 44],
+    ['the least column with pictures', 196, 3, false, 'tight', 44],
+    ['a px under it: chips', 195, 3, false, 'cramped', null],
+    ['a column of no height', 0, 3, false, 'cramped', null],
+    ['a tight column whose three pictures are as wide as the pod allows', 220, 3, false, 'tight', 48],
+    ['the last tight column', 231, 2, false, 'tight', 48],
+    ['a row for the mana and one for the chips from 232 px', 232, 3, false, 'snug', 44],
+    ['the last snug column: two pictures no wider than three would be', 247, 2, false, 'snug', 48],
+    ['the mana block from 248 px', 248, 3, false, 'roomy', 44],
+    ['three slots as wide as the pod allows', 254, 3, false, 'roomy', 48],
+    ['two slots fill the pod from 290 px', 290, 2, false, 'roomy', 74],
+    ['a tall column', 600, 2, false, 'roomy', 74],
+    ['under a finger a row of chips is 8 px higher: pictures from 204 px', 204, 3, true, 'tight', 44],
+    ['a px under it under a finger', 203, 3, true, 'cramped', null],
+    ['snug under a finger', 248, 3, true, 'snug', 44],
+    ['roomy under a finger', 256, 3, true, 'roomy', 44],
+  ])('are %s (%s px, %s slots)', (_name, height, slots, coarse, tier, picture) => {
+    const plan = planPod({ height, slots, coarse })
+    expect(plan.tier).toBe(tier)
+    expect(plan.corner?.width ?? null).toBe(picture)
   })
 
-  it('never draws a picture outside its room, under 44 px, or over 0.6 of a card', () => {
-    for (const slots of [1, 2, 3]) {
-      for (const height of [null, 60, 70, 85, 100, 134, 200, 262, 400]) {
-        for (const card of [null, 40, 70, 88, 120, 154, 190]) {
-          for (const extra of [0, PARTNER_HEAD_PX]) {
-            const found = plan({ slots, width: CORNER_ROOM_PX, height, card, extra })
-            if (found === null) continue
-            const rows = Math.ceil(slots / found.columns)
-            expect(found.width).toBeGreaterThanOrEqual(CORNER_MIN_PX)
-            expect(found.width).toBeLessThanOrEqual(pictureWidth(card))
-            expect(found.columns * found.width + (found.columns - 1) * CORNER_GAP_PX).toBeLessThanOrEqual(
-              CORNER_ROOM_PX,
-            )
-            if (height !== null) {
-              expect(rows * found.height + (rows - 1) * CORNER_GAP_PX + extra).toBeLessThanOrEqual(height + 1)
-            }
+  it('leave the corner the column less the fixed rows, gaps, edge and padding', () => {
+    // Edge 2, padding 16, name 24, life 40, two gaps: 98; then the rows of chips and the gap over the corner.
+    expect(cornerRoom(300, 'tight')).toBe(300 - 98 - POD_ROW.line - 8)
+    expect(cornerRoom(300, 'snug')).toBe(300 - 98 - POD_ROW.line - 8 - POD_ROW.line - 8)
+    expect(cornerRoom(300, 'roomy')).toBe(300 - 98 - POD_ROW.sources - POD_ROW.pool - 8 - POD_ROW.line - 8)
+    expect(cornerRoom(300, 'tight', true)).toBe(cornerRoom(300, 'tight') - 8)
+    expect(cornerRoom(40, 'roomy')).toBe(0)
+  })
+
+  it('keep the room of a note: the pod plans as in a column 64 px lower', () => {
+    for (const height of [150, 200, 260, 300, 340, 420]) {
+      expect(planPod({ height, slots: 3, note: true })).toEqual(
+        planPod({ height: height - POD_NOTE_PX - 8, slots: 3 }),
+      )
+    }
+  })
+
+  it('never take a row away as the column grows, and step a picture down by 4 px at most', () => {
+    const rank: PodTier[] = ['cramped', 'tight', 'snug', 'roomy']
+    for (const slots of [2, 3]) {
+      for (const extra of [0, PARTNER_HEAD_PX]) {
+        for (const coarse of [false, true]) {
+          let last = { tier: 0, width: 0 }
+          for (let height = 0; height <= 700; height += 1) {
+            const plan = planPod({ height, slots, extra, coarse })
+            const now = { tier: rank.indexOf(plan.tier), width: plan.corner?.width ?? 0 }
+            expect(now.tier).toBeGreaterThanOrEqual(last.tier)
+            expect(now.width).toBeGreaterThanOrEqual(now.tier === last.tier ? last.width : last.width - 4)
+            expect(plan.corner === null).toBe(plan.tier === 'cramped')
+            if (plan.tier !== 'roomy') expect(now.width).toBeLessThanOrEqual(CORNER_SNUG_PX)
+            last = now
           }
+          expect(last).toEqual({ tier: 3, width: slots === 2 ? CORNER_MAX_PX : 48 })
         }
       }
     }
   })
 
-  it('never shrinks a picture when the room grows', () => {
-    for (const slots of [2, 3]) {
-      let last = 0
-      for (let height = 40; height <= 400; height += 4) {
-        const width = plan({ slots, width: CORNER_ROOM_PX, height, card: 154 })?.width ?? 0
-        expect(width).toBeGreaterThanOrEqual(last)
-        last = width
-      }
-    }
-  })
-})
-
-describe('podIsTight', () => {
-  it('folds the chips into the name and pool rows only in a measured column under the limit', () => {
-    expect(podIsTight(null)).toBe(false)
-    expect(podIsTight(POD_TIGHT_PX - 1)).toBe(true)
-    expect(podIsTight(POD_TIGHT_PX)).toBe(false)
-  })
-})
-
-describe('podIsCramped', () => {
-  it('keeps only the name row and life over the corner in a measured column under the limit', () => {
-    expect(podIsCramped(null)).toBe(false)
-    expect(podIsCramped(POD_CRAMPED_PX - 1)).toBe(true)
-    expect(podIsCramped(POD_CRAMPED_PX)).toBe(false)
+  it('draw pictures at the floor the split keeps for them, and fit a cramped pod in the least floor', () => {
+    expect(planPod({ height: POD_PICTURES_PX, slots: 3 }).tier).toBe('tight')
+    // Edge and padding, the name, life and chip rows, and the corner's chips with a cramped pod's 6 px gaps.
+    const cramped = 2 + 16 + POD_ROW.name + POD_ROW.life + 2 * POD_ROW.line + 3 * 6
+    expect(cramped).toBeLessThanOrEqual(POD_CRAMPED_PX)
   })
 })

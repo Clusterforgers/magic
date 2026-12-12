@@ -374,16 +374,22 @@ pub struct MyGames {
     pub games: Vec<MyGame>,
 }
 
-/// The answer of `GET /api/games/{id}/replay`: a finished game step by step, as one viewer may know it.
+/// The answer of `GET /api/games/{id}/replay?seat=N&page=P`: one page of a finished game step by step, as one seat knew it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct Replay {
-    /// The seat whose hidden cards the steps show, the asking account's own; null for public information only.
+    /// The seat the asking account held; null when it held none.
     pub seat: Option<PlayerId>,
+    /// The seat the steps are seen from: its hand and every card it knew are in them.
+    pub viewer: PlayerId,
     /// Every seat's name, in seat order.
     pub names: Vec<String>,
     /// How the game ended.
     pub result: Option<GameResult>,
-    /// The game in steps, each one batch of the log; the first is at `from_seq` 0 and starts the view, each other folds
-    /// into the view before it (`StateView::apply`).
+    /// How many steps the whole replay has.
+    pub total: u32,
+    /// The index of the first of `steps` in the whole replay: a page of `?page=P` starts at `P` times the page size.
+    pub first: u32,
+    /// One page of the game in steps, each one batch of the log; the replay's first step is at `from_seq` 0 and starts
+    /// the view, each other folds into the view before it (`StateView::apply`).
     pub steps: Vec<crate::events::EventBatch>,
 }

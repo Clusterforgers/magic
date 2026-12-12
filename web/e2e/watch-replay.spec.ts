@@ -1,4 +1,4 @@
-// Goal: on a real server and database a signed-in stranger watches a running game of two accounts with no seat and no hand of its own, the game ends when a seat concedes and the watcher is told, and the finished game replays to a seat while a visitor who is not signed in is asked to sign in.
+// Goal: on a real server and database a signed-in stranger watches a running game of two accounts with no seat and no hand of its own, the game ends when a seat concedes and the watcher is told, and the finished game replays to a seat, the stranger sees each seat's hand face up from that seat's side at 1400 and 390 px, and a visitor who is not signed in is asked to sign in.
 import { expect, test } from './test'
 import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { ACCOUNTS_DATABASE_URL, ACCOUNTS_WEB_URL } from './ports'
@@ -48,7 +48,7 @@ async function createGame(page: Page): Promise<string[]> {
   return links.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href') ?? ''))
 }
 
-test('a stranger watches a running game to its end, and the finished game replays to its seats only', async ({
+test('a stranger watches a running game to its end, and the finished game replays from every seat with its hand', async ({
   browser,
 }) => {
   test.setTimeout(120_000)
@@ -96,6 +96,19 @@ test('a stranger watches a running game to its end, and the finished game replay
     // The replay opens for a seat and asks a guest to sign in.
     await ada.page.goto(`/replay/${game}`)
     await expect(ada.page.getByLabel('Replay', { exact: true })).toBeVisible()
+    // The game is over, so the stranger may see any seat's hand: the first seat's and the second's, at both widths.
+    const faceUp = eve.page.locator('[data-region="hand"] [data-slot="hand-slot"]:not([data-back])')
+    for (const width of [1400, 390]) {
+      await eve.page.setViewportSize({ width, height: 900 })
+      await eve.page.goto(`/replay/${game}`)
+      await expect(eve.page.getByLabel('Replay', { exact: true })).toBeVisible()
+      await expect(eve.page.getByLabel('Seen from')).toHaveValue('0')
+      await eve.page.getByRole('button', { name: 'Last step' }).click()
+      await expect(faceUp).not.toHaveCount(0)
+      await eve.page.getByLabel('Seen from').selectOption('1')
+      await expect(eve.page.getByText(/’s view…$/)).toHaveCount(0)
+      await expect(faceUp).not.toHaveCount(0)
+    }
     await guest.page.goto(`/replay/${game}`)
     await expect(guest.page.getByText('Sign in to watch replays')).toBeVisible()
 

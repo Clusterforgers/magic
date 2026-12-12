@@ -148,8 +148,11 @@ describe('the table in boss mode', () => {
           expect(pod.querySelector(`[data-slot="pod-figures"] [data-zone="${zone}"]`)).toBeNull()
         }
       }
+      // A roomy pod keeps the hand and library there, and the graveyard in its zones' row.
       for (const pod of pods.filter((each) => !narrowPods.includes(each))) {
-        expect(pod.querySelector('[data-slot="pod-key"]')).toBeNull()
+        const key = must(pod.querySelector('[data-slot="pod-key"]'))
+        expect(key.querySelector('[data-zone="graveyard"]')).toBeNull()
+        expect(pod.querySelector('[data-slot="pod-zones"] [data-zone="graveyard"]')).not.toBeNull()
       }
     },
   )
