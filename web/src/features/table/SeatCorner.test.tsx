@@ -293,8 +293,8 @@ describe('the size of the pictures', () => {
 
   it.each<[string, PodRoom, number]>([
     ['the least column with pictures', { height: 196 }, 44],
-    ['a tight column of 220 px', { height: 220 }, 48],
-    ['a snug column of 240 px', { height: 240 }, 48],
+    ['a tight column of 205 px', { height: 205 }, 48],
+    ['a snug column of 235 px', { height: 235 }, 48],
     ['a roomy column of 300 px', { height: 300 }, 48],
     ['a column not measured', { height: null }, 44],
   ])('is %s', (_name, room, picture) => {
@@ -409,8 +409,14 @@ describe('the rows of a pod by its column', () => {
       ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts'],
     ],
     ['roomy', 320, 'roomy', ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts']],
-    ['snug', 240, 'snug', ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner', 'pod-counts']],
-    ['tight', 220, 'tight', ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner']],
+    ['snug', 230, 'snug', ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner']],
+    [
+      "snug at boss mode's floor",
+      240,
+      'snug',
+      ['pod-name-row', 'pod-life-row', 'pod-mana', 'seat-corner', 'pod-counts'],
+    ],
+    ['tight', 205, 'tight', ['pod-name-row', 'pod-life-row', 'pod-more', 'seat-corner']],
     [
       "at the split's floor for pictures",
       POD_PICTURES_PX,
@@ -439,6 +445,22 @@ describe('the rows of a pod by its column', () => {
     expect(more).not.toHaveClass('flex-wrap')
     expect(more.querySelector('[data-slot="mana-sources"]')).not.toBeNull()
     expect(more.querySelector('[data-slot="commander-damage"]')).not.toBeNull()
+  })
+
+  it('keeps the sources and the pool of a snug pod on a line each, the chips after the pool, so the mana reads without scrolling', () => {
+    show({ room: { height: 230 } })
+    const bo = pod('Bo')
+    expect(bo.querySelector('[data-slot="pod-more"]')).toBeNull()
+    expect(bo.querySelector('[data-slot="pod-counts"]')).toBeNull()
+    const sources = must(bo.querySelector('[data-slot="mana-sources-row"]'))
+    expect(sources).toHaveClass('h-5', 'shrink-0')
+    expect(sources.querySelector('[data-slot="mana-sources"]')).not.toBeNull()
+    expect(sources.querySelector('[data-slot="commander-damage"]')).toBeNull()
+    const pool = must(bo.querySelector('[data-slot="mana-slot"]'))
+    expect(pool).toHaveClass('overflow-x-auto', 'whitespace-nowrap', 'h-7', 'shrink-0')
+    expect(pool.querySelector('[data-slot="commander-damage"]')).not.toBeNull()
+    // What floats leads its line: the chips come after it.
+    expect(pool.firstElementChild?.querySelector('[data-slot="commander-damage"]') ?? null).toBeNull()
   })
 
   it("has no scroller and no cap of its own: the corner is the pod's own row and the column scrolls a pod it cannot hold", () => {

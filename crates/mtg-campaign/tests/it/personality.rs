@@ -29,7 +29,7 @@ fn every_boss_has_a_personality_and_each_theme_all_three(
 }
 
 /// The first fight of a run of the `theme` at `heat` in content `version` with `heroes` heroes, seeded by `seed`.
-fn first_fight(theme: &str, heat: u8, version: u32, heroes: u8, seed: u64) -> FightPlan {
+pub(crate) fn first_fight(theme: &str, heat: u8, version: u32, heroes: u8, seed: u64) -> FightPlan {
     let mut events = vec![RunEvent::Content { version }];
     for at in 0..heroes {
         events.push(RunEvent::Joined {

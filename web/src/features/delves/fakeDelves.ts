@@ -269,6 +269,7 @@ export const LEADERBOARD: DelveLeaderboard = {
           commanders: ['Atraxa, Praetors’ Voice'],
           party: 3,
           date: '2026-11-12',
+          origin: { Precon: { name: 'Corrupting Influence' } },
         },
         {
           player: 'Bodil',
@@ -277,6 +278,7 @@ export const LEADERBOARD: DelveLeaderboard = {
           commanders: ['Thrasios, Triton Hero', 'Tymna the Weaver'],
           party: 1,
           date: '2026-11-10',
+          origin: 'Own',
         },
       ],
     },

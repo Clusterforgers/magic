@@ -1294,6 +1294,7 @@ impl Engine {
             .resolving()
             .map_or_default(|resolving| resolving.r115_step_position().to_vec());
         self.commit(vec![Event::StepDone {
+            branch: None,
             position,
             bound: Vec::new(),
             snapshots: Vec::new(),

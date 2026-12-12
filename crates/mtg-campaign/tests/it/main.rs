@@ -10,6 +10,7 @@ mod common;
 mod content;
 mod descent_loot;
 mod discard_cost;
+mod duo_spread;
 mod endless;
 mod events;
 mod foundry;

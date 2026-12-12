@@ -358,6 +358,14 @@ pub enum Event {
         #[cfg_attr(feature = "ts", ts(as = "Option<Choices>", optional))]
         choices: Choices,
     },
+    /// How the spell just cast was paid, in words for the log: its alternative cost, then each optional cost ("with
+    /// overload", "kicked twice"); a note right after its `SpellCast`, only when it paid any.
+    SpellPaid {
+        /// The spell.
+        object: ObjectId,
+        /// The words, in order.
+        words: Vec<String>,
+    },
     /// The top spell of the stack resolved.
     SpellResolved {
         /// The spell.
@@ -860,6 +868,11 @@ pub enum Event {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Counted>>", optional))]
         amounts: Vec<Counted>,
+        /// How the step judged a condition on the way the spell was cast, in words ("Desolation Giant was kicked");
+        /// left out for any other step.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        branch: Option<String>,
     },
     /// A replacement effect run in the middle of the resolution reached a spell cast (CR 608.2g): the cast and the steps
     /// after it go on as part of the resolving spell or ability once its step is done, before its next effect.
@@ -2167,6 +2180,7 @@ impl Event {
             | Event::R406TurnedUp { object }
             | Event::R707PutBack { object, .. }
             | Event::SpellCast { object, .. }
+            | Event::SpellPaid { object, .. }
             | Event::CompanionBrought { object, .. }
             | Event::ZoneChanged { object, .. }
             | Event::SpellResolved { object }

@@ -34,8 +34,8 @@ export const BOSS_READY_COUNTS: LaneCounts = OWN_READY_COUNTS
 /** The least height of a pod column beside a board that has permanents, in px. */
 export const POD_MIN_PX = 104
 /**
- * The least height of your pod column in boss mode, in px: the tight blocks (name, the figures on two lines, the pool
- * with a damage and a tax chip on three, the untapped sources on two) over the corner's chips, so none scrolls away.
+ * The least height of your pod column in boss mode, in px: a snug pod with a row for its chips (`planPod`,
+ * `POD_CHIPS_ROW_PX`), whose untapped sources and pool read on a line each above the pictures, so none scrolls away.
  */
 export const OWN_POD_PX = 240
 

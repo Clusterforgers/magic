@@ -76,7 +76,7 @@ One item is one piece of about 15 minutes and one line: the outcome, the cards i
 - Delves encounter modifiers: the 22 rules of the pool as emblems with their `not_with` lists, no commander tax for the heroes, and "first instant or sorcery each turn" counting only the spells it names (`docs/delves.md`).
 - Delves boss rework: every boss plays its stored precon (drafts loaded as live games load them), an innate in five levels by depth and Heat, one encounter modifier, two phases by round, a public satchel and relics by depth, with life by party size only; the old boss systems are gone and the rework closed the runs open at the time (`docs/delves.md`).
 - Delves Ember Foundry: a third theme drawn from Heat 3 (Legendary), fifteen lieutenants of every colour and colour pair and two final bosses on swapped precons, with its events and reward pool (`docs/delves.md`).
-- Delves boss strength: a boss brings relics from the first fight by depth and Heat and a Reinforcements emblem (an extra card and land each turn) for each hero after the first, from generation 12; two Hard heroes at Heat 1 win 50 to 63 % instead of 87 to 98 %, the Foundry with Supplies (an extra draw) against two or more heroes from generation 13, and a boss with six relics without Reinforcements from generation 14 (two heroes at Heat 3, depth 7 win the Spire 45 % and the Foundry 40 % instead of 15 and 5 %), and the Warrens' bosses with at most three relics from generation 15 (the deep Warrens 50 % instead of 20 % on seeds 1 to 20, 58 % instead of 45 % on 40), and the Warrens' bosses with one Reinforcements and Supplies for each further hero from generation 17 (three heroes at Heat 1, depth 1 win 53 % instead of 43 %, and Warbands (+1/+1 for the boss's creatures) in place of reinforcements for the heroes after the third from generation 19 (four to six heroes in the Warrens win 56 to 62 % over 16 fights instead of 62 to 100 %), and two Warbands for the fourth hero, three for the fifth and six for the sixth from generation 22 (four to six heroes in the Warrens win 53 to 60 % over 30 fights instead of 67 to 77 %; `docs/delves.md`, Tuning).
+- Delves boss strength: a boss brings relics from the first fight by depth and Heat and a Reinforcements emblem (an extra card and land each turn) for each hero after the first, from generation 12; two Hard heroes at Heat 1 win 50 to 63 % instead of 87 to 98 %, the Foundry with Supplies (an extra draw) against two or more heroes from generation 13, and a boss with six relics without Reinforcements from generation 14 (two heroes at Heat 3, depth 7 win the Spire 45 % and the Foundry 40 % instead of 15 and 5 %), and the Warrens' bosses with at most three relics from generation 15 (the deep Warrens 50 % instead of 20 % on seeds 1 to 20, 58 % instead of 45 % on 40), and the Warrens' bosses with one Reinforcements and Supplies for each further hero from generation 17 (three heroes at Heat 1, depth 1 win 53 % instead of 43 %, and Warbands (+1/+1 for the boss's creatures) in place of reinforcements for the heroes after the third from generation 19 (four to six heroes in the Warrens win 56 to 62 % over 16 fights instead of 62 to 100 %), and two Warbands for the fourth hero, three for the fifth and six for the sixth from generation 22 (four to six heroes in the Warrens win 53 to 60 % over 30 fights instead of 67 to 77 %, and the spotlight cap at 50 % for two heroes with the Warrens' bosses eased against two heroes (Supplies in place of Reinforcements, 75 life) from generation 23 (two heroes win the Warrens 60 % instead of 40 %); `docs/delves.md`, Tuning).
 - Tokens entering: replacements over how a permanent enters (counters, a form, a token's own copy) apply to each token as it is created, and Coiled Growth gives tokens its counters as they enter (`docs/cards-dsl.md`).
 - Header and replay: the header folds tabs that overflow into a More menu (marked on its pages, counting the cards to read) and a replay's turn badge and banner name the active player in the third person from any seat (`docs/web.md`).
 - Face-down permanents: a card put onto the battlefield face down with listed characteristics (an instant or sorcery card too) and its name noted for a copy, a face-down cast that turns up before it taps, deals or takes damage, and views that show every seat the listed characteristics and only the controller the card (Magar of the Magic Strings, Illusionary Mask; `docs/cards-dsl.md`, `docs/protocol.md`).
@@ -94,13 +94,13 @@ Items that touch the running game come first; the play-session findings (pf) lea
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release, so a release needs no dev machine (`docs/deploy.md`)
 - [ ] (db1) Game event commits take milliseconds instead of 1 to 1.8 s on the replicated volume, by an owner-chosen fix: a larger `shared_buffers`, `synchronous_commit` off for event writes, or a local volume (`docs/performance.md`, Deck lists)
 - [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: the trigger scan, the target lists and the state-based actions of each step no longer read every permanent
-- [ ] (ca1a) The log says which optional cost or branch a spell took and its count ("Desolation Giant was kicked: destroys all other creatures (13 destroyed)"): kicker and additional costs on the cast line, the condition a step judged on its `StepDone`
-- [ ] (ca1b) Counted reasons read from the viewer's side ("you" is the controller for other seats), and a modal item previews the amounts of its chosen modes
+- [ ] (ca1c) A modal item previews the amounts of its chosen modes, and the cast line names the spree modes chosen
 
 ## M5 Table and prompts
 
 The table and its prompts are live; the items below polish them.
 
+- [ ] (uw2a) On small battlefield cards (about 60 px wide, four seats or 2HG at 1400x900) the By-hand mark sits at the face's centre, so a press meant to pin the card opens the clause list instead; the mark moves to a corner
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws each card in its precon art instead of the card's default picture
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step." (Stasis Field and Stasis Cell are Verified)
 - [ ] (dk1b2b) The other Sieges' unread clauses: the enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn (X lands) and Regatha (two targets), and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
@@ -138,6 +138,7 @@ Open card, compiler and wording items: `docs/cards-backlog.md`.
 - [ ] (dep) Cargo and web dependencies are current; the piece runs alone between rounds (`docs/agents.md`)
 - [ ] (t5b) The `mtg-testkit` `it` binary needs fewer test-seconds: over 90% is `Engine::apply` (`priority_options` 36%, `triggers::detect` 24%, `layers::compute` 14%, whole-object clones), so the next cut is in the engine; opt-level 3 for `mtg-cards` and mimalloc save about 5% and slow every rebuild, so they are not adopted
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` (mtg-server) is stable under parallel load: it reads a card as `manual_play` instead of `verified` when the batch runs beside other suites
+- [ ] (pf11) The `GameTable` chunk is back under 250 kB gzip (now about 250.1 kB, budget 252 in `web/src/bundleBudget.test.ts`): more rare prompts and panels load on demand
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load
 - [ ] (t3c) DSL amounts for what an earlier effect did and for the mana value a cost took, and a partner by creature type (Foul-Tongue Shriek, The Knight of Land Drops)
 - [ ] Coverage dashboard in the web over `Library::support`: states, reasons and clause spans per card, ranked by saved-deck demand (`docs/deck-check.md`)
@@ -157,15 +158,16 @@ Open card, compiler and wording items: `docs/cards-backlog.md`.
 
 ## Delves
 
-- [ ] (dl3e) Delves at generation 22 measured over 30 fights in the open cells (the Warrens with three heroes, the Spire with two and six, the Gloamwood with two and six, the Foundry with two and four) and at a deeper depth; the Spire with four heroes (67 %) checked first
-- [ ] (dl3f) Two heroes win 40 to 57 % with the most pressed hero at 60 to 65 % on every theme (the Warrens 40 %): ease the boss's offence against two heroes so the spotlight cap holds
+- [ ] (dl3e) Delves at generation 22 measured over 30 fights in the open cells (the Warrens with three heroes, the Spire with six, the Gloamwood with six, the Foundry with four) and at a deeper depth; the Spire with four heroes (67 %) checked first
+- [ ] (dl3g) The Foundry with two heroes wins 37 to 47 % (generations 22 and 23), below the 50 to 60 % target
+- [ ] (dl3h) The most pressed of two heroes takes 60 to 66 % of a fight's pressure at every cap tried (`docs/delves.md`, Tuning): a cap on the size of one blow or a target that reads it
+- [ ] (dl3i) The Delves roster shows a Warrens boss's life against two heroes (75 from generation 23) and not only 40 and 15 per hero
 - [ ] (dl4b) Bot allies see their deck list, so they can give up a deck card for an event's cost and not only a Satchel card
 - [ ] (dl5) Campfire upgrades put a sticker on a card of the hero's deck for the rest of the run
 - [ ] (dl7) The scouts' forecast: background bot fights measure each boss of a new ladder and the ladder shows the measured win rate
 - [ ] (dl8a) Boss brain priorities: the boss and its minions focus the biggest threat, punish the healer and break combos, at Very Hard once its clock suits the server
 - [ ] (dl8b) Whole runs won in 20 to 35 % at every party size, measured for 1 to 6 heroes and with Very Hard heroes
 - [ ] (dl13) A fifth and further themes, each with its own bosses (lieutenants of every colour and colour pair, two final bosses), events, reward pool and look
-- [ ] (dl14) The Delve leaderboard tags each run with its deck's origin: a self-made deck or a precon (and which precon)
 - [ ] (rw7) Measure the reworked bosses at each Heat and depths 0, 3 and 7 with two and four Hard heroes; tune life and the level steps
 
 ## M8 Polish and deploy

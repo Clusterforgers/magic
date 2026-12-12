@@ -203,8 +203,16 @@ export function reach(ask: ReachAsk): Reach {
       }
       if (upStyle.display !== 'contents') {
         const box = up.getBoundingClientRect()
-        const across = { start: box.left + up.clientLeft, end: box.left + up.clientLeft + up.clientWidth }
-        const down = { start: box.top + up.clientTop, end: box.top + up.clientTop + up.clientHeight }
+        // A box inside a zoomed pod (`pod-zoom`) measures its own px: the window's are that many times larger.
+        const zoom = Number(up.closest<HTMLElement>('[data-slot="pod-zoom"]')?.style.zoom ?? 1) || 1
+        const across = {
+          start: box.left + up.clientLeft * zoom,
+          end: box.left + (up.clientLeft + up.clientWidth) * zoom,
+        }
+        const down = {
+          start: box.top + up.clientTop * zoom,
+          end: box.top + (up.clientTop + up.clientHeight) * zoom,
+        }
         const before = (x.end - x.start) * (y.end - y.start)
         if (scrolling.has(upStyle.overflowX)) x = scrolled(x, across)
         else if (clipping.has(upStyle.overflowX)) x = cut(x, across)
@@ -336,8 +344,16 @@ export function reach(ask: ReachAsk): Reach {
         }
         if (upStyle.display !== 'contents' && upStyle.display !== 'inline') {
           const box = up.getBoundingClientRect()
-          const across = { start: box.left + up.clientLeft, end: box.left + up.clientLeft + up.clientWidth }
-          const down = { start: box.top + up.clientTop, end: box.top + up.clientTop + up.clientHeight }
+          // A box inside a zoomed pod (`pod-zoom`) measures its own px: the window's are that many times larger.
+          const zoom = Number(up.closest<HTMLElement>('[data-slot="pod-zoom"]')?.style.zoom ?? 1) || 1
+          const across = {
+            start: box.left + up.clientLeft * zoom,
+            end: box.left + (up.clientLeft + up.clientWidth) * zoom,
+          }
+          const down = {
+            start: box.top + up.clientTop * zoom,
+            end: box.top + (up.clientTop + up.clientHeight) * zoom,
+          }
           const before = (x.end - x.start) * (y.end - y.start)
           if (scrolling.has(upStyle.overflowX)) x = slid(x, across)
           else if (clipping.has(upStyle.overflowX)) x = cut(x, across)

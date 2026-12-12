@@ -1,6 +1,6 @@
 //! The boss's seat: its precon deck, its innate at the level of the run's depth and Heat, one encounter modifier and
 //! its relics drawn by the seed keyed by floor and room, two phases by round, its satchel, its life and reinforcements
-//! by party size only, its personality and the Hard brain. A phase written with levels (as an innate is) plays at the
+//! by party size only, its personality, its share cap against two heroes and the Hard brain. A phase written with levels (as an innate is) plays at the
 //! innate's level.
 
 use mtg_engine::boss_sheet::{BossSheet, SheetCard};
@@ -40,10 +40,15 @@ impl Run {
             (self.seed, self.floor, node),
             theme.and_then(|t| t.boss_relics_most),
         );
+        let eased = Scale::eased(
+            heroes,
+            self.content,
+            theme.is_some_and(|t| t.boss_eased_for_two),
+        );
         Ok(BossSeat {
             boss: boss.id.clone(),
             name: boss.name.clone(),
-            life: Scale::boss_life(heroes),
+            life: Scale::boss_life_in(heroes, eased),
             hand: HAND,
             brain: Brain::Hard,
             deck: deck.cards.clone(),
@@ -55,7 +60,7 @@ impl Run {
                 self.content,
                 theme.map_or((0, None), |t| (t.boss_supplies, t.boss_reinforcements_most)),
                 // The fade follows the depth's count, not a theme's cap.
-                boss_relics::count(depth, self.heat, self.content),
+                (boss_relics::count(depth, self.heat, self.content), eased),
             ),
             round_phases: boss
                 .round_phases
@@ -69,6 +74,7 @@ impl Run {
             } else {
                 mtg_core::personality::Personality::Watchful
             },
+            duo_cap: Scale::duo_cap(heroes, self.content),
         })
     }
 }

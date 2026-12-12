@@ -3,7 +3,7 @@ import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import { anchor } from '@/features/learn/anchors'
 import type { CoachMark } from '@/features/learn/anchors'
-import { gridColumns, gridRows, mainColumns, tableAreas } from './layout'
+import { gridColumns, gridRows, mainColumns, podColumnPx, tableAreas } from './layout'
 import type { Regions } from './layout'
 import { openingPlace, useOpeningInOverlay } from './prompt/choiceOverlay'
 import { kindKey } from './prompt/detail/asking'
@@ -96,7 +96,7 @@ export function TableGrid({
   // dims the opponents and the strip only, so your board, your life and the hand dock stay in view while you decide.
   const opening = useOpeningInOverlay()
   const swap = choice?.open === true && !opening
-  const place = openingPlace(regions.main.width)
+  const place = openingPlace(regions.main.width, podColumnPx(regions.main))
   return (
     <div
       data-slot="table-grid"

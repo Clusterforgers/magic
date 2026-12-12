@@ -1,6 +1,7 @@
 /** The Delves run page's pure rules of display: room states and votes, boss life, life bars, stages and ready heroes. */
 import type { DeckEntry } from '@/features/game/deckEntries'
 import type {
+  DeckOrigin,
   Brain,
   CustomCardView,
   DelveBoard,
@@ -252,4 +253,12 @@ export function descentNotice(view: DelveView): string | null {
   if (run.theme_from === undefined || run.cleared.length > 0) return null
   if (run.status === 'Victory' || run.status === 'Defeat' || run.status === 'Abandoned') return null
   return `The party descends into ${view.theme.replace(/^The /, 'the ')}`
+}
+
+/** The chip of where a leaderboard run's deck came from: its words and what hovering it says; null for a run that says nothing. */
+export function originChip(origin: DeckOrigin | undefined): { label: string; title: string } | null {
+  if (origin === undefined) return null
+  if (origin === 'Own') return { label: 'Own deck', title: 'A deck the player built' }
+  if (origin === 'BuiltIn') return { label: 'Starter', title: 'A built-in starter deck' }
+  return { label: 'Precon', title: `Precon: ${origin.Precon.name}` }
 }

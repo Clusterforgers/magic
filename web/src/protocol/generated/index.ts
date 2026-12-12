@@ -136,6 +136,7 @@ export type { DeckLineBody } from "./DeckLineBody";
 export type { DeckLineView } from "./DeckLineView";
 export type { DeckList } from "./DeckList";
 export type { DeckListItem } from "./DeckListItem";
+export type { DeckOrigin } from "./DeckOrigin";
 export type { DeckPicture } from "./DeckPicture";
 export type { DeckReport } from "./DeckReport";
 export type { DeckRules } from "./DeckRules";

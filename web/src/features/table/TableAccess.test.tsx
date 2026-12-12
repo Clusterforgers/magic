@@ -137,7 +137,7 @@ describe('turn badge and decision line', () => {
 
   it.each([
     ['the waiting line', false, /^Waiting for/],
-    ['the prompt text', true, /^Responding to/],
+    ['the prompt text', true, /let it resolve\.$/],
   ] as const)('announces %s politely', (_what, decides, words) => {
     renderTable({
       seats: 2,

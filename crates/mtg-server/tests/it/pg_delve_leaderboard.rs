@@ -1,5 +1,5 @@
 //! Goal: on Postgres the Delves leaderboard lists one board per Heat from Heroic down, each with every player's deepest
-//! run once, deeper first, with the player's commanders, party size and day; a run with no boss beaten and a bot ally
+//! run once, deeper first, with the player's commanders, party size, day and deck origin (a precon by name); a run with no boss beaten and a bot ally
 //! never stand on it, a run that moves on moves its entry, and a caller who is not signed in is refused.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -153,6 +153,13 @@ async fn the_leaderboard_ranks_each_players_deepest_run_per_heat(pool: PgPool) {
         "{entry}"
     );
     assert_eq!(entry["date"].as_str().unwrap().len(), 10, "{entry}");
+    assert!(
+        !entry["origin"]["Precon"]["name"]
+            .as_str()
+            .unwrap()
+            .is_empty(),
+        "a precon run names its precon: {entry}"
+    );
 
     // The deeper run moves on, and its entry with it.
     win(&server, &pool, &deep, &ana).await;

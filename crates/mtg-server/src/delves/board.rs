@@ -9,7 +9,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::HeaderMap;
 use mtg_campaign::Run;
-use mtg_protocol::rest::{DelveBoard, DelveBoardEntry, DelveLeaderboard};
+use mtg_protocol::rest::{DeckOrigin, DelveBoard, DelveBoardEntry, DelveLeaderboard};
 use uuid::Uuid;
 
 use super::{campaign, service, unavailable};
@@ -60,10 +60,24 @@ pub(crate) fn marks(run: &Run, heat: u8, stamp: &str) -> Vec<Mark> {
                     commanders,
                     party,
                     date: date.clone(),
+                    origin: hero.deck.as_ref().map(|deck| origin(&deck.id, &deck.name)),
                 },
             })
         })
         .collect()
+}
+
+/// Where the deck `id` named `name` came from: a precon (`precon:<code>`), a built-in deck, else a stored deck.
+fn origin(id: &str, name: &str) -> DeckOrigin {
+    if crate::deck_choice::precon_code(id).is_some() {
+        DeckOrigin::Precon {
+            name: name.to_owned(),
+        }
+    } else if crate::demo::find(id).is_some() {
+        DeckOrigin::BuiltIn
+    } else {
+        DeckOrigin::Own
+    }
 }
 
 /// The order of a board: deeper first (floors cleared, then bosses beaten below them), then whoever got there first.
@@ -173,7 +187,7 @@ pub(crate) async fn leaderboard(
 mod tests {
     //! Goal: the boards rank deeper first (floors cleared, then bosses beaten below them, then the earlier day), keep
     //! one best mark per player and Heat, come from the greatest Heat to 0 with an empty board for a Heat nobody played, and stop at
-    //! the limit.
+    //! the limit, and each entry tags its deck's origin: a precon by name, a built-in deck or a deck of the player's own.
     use proptest::prelude::*;
     use rstest::rstest;
 
@@ -190,6 +204,7 @@ mod tests {
                 commanders: vec!["Atraxa".to_owned()],
                 party: 2,
                 date: date.to_owned(),
+                origin: None,
             },
         }
     }
@@ -222,6 +237,21 @@ mod tests {
             .map(|e| e.player.clone())
             .collect();
         assert_eq!(names, expected);
+    }
+
+    #[rstest]
+    #[case::precon("precon:cmd-bear-pack", Some("Bear Pack"))]
+    #[case::built_in("mono-green", None)]
+    #[case::stored("0b7e2f3c-5a1d-4c9e-8f21-6d3b9a4e7c10", None)]
+    fn a_run_tags_where_its_deck_came_from(#[case] id: &str, #[case] precon: Option<&str>) {
+        let expected = match precon {
+            Some(name) => DeckOrigin::Precon {
+                name: name.to_owned(),
+            },
+            None if id == "mono-green" => DeckOrigin::BuiltIn,
+            None => DeckOrigin::Own,
+        };
+        assert_eq!(origin(id, "Bear Pack"), expected);
     }
 
     #[test]

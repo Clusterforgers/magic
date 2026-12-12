@@ -16,6 +16,8 @@ use crate::object::ObjectKind;
 use crate::state::GameState;
 use crate::zones::Zone;
 
+/// The share of the window's pressure, in percent, one of two standing heroes may take by default.
+pub const DUO_CAP: u32 = 60;
 /// The fewest rounds of the table the share of pressure is measured over.
 pub const WINDOW_ROUNDS: u32 = 3;
 /// The attention a removed nontoken permanent adds; a token adds 1.
@@ -58,6 +60,18 @@ impl std::hash::Hash for PersonalitySlot {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
         if !self.0.is_watchful() {
             self.0.hash(state);
+        }
+    }
+}
+
+/// A boss seat's share cap for two standing heroes; none leaves the game's hash as it was.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) struct DuoCapSlot(pub(crate) Option<u32>);
+
+impl std::hash::Hash for DuoCapSlot {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        if let Some(cap) = self.0 {
+            cap.hash(state);
         }
     }
 }
@@ -150,9 +164,23 @@ pub fn received(state: &GameState, hero: PlayerId) -> u32 {
     state.spotlight.total.get(&hero).copied().unwrap_or(0)
 }
 
-/// The share of the window's pressure one hero may take: 60 % with two heroes standing, 40 % with more.
-pub fn cap_percent(standing: usize) -> u32 {
-    if standing <= 2 { 60 } else { 40 }
+/// The share of the window's pressure one hero may take: 60 % with two heroes standing (or the boss's [`duo_cap`]),
+/// 40 % with more.
+pub fn cap_percent(state: &GameState, standing: usize) -> u32 {
+    if standing <= 2 {
+        duo_cap(state).unwrap_or(DUO_CAP)
+    } else {
+        40
+    }
+}
+
+/// The share cap for two standing heroes a boss-side seat sets (a Delves boss from content generation 23), if any.
+pub fn duo_cap(state: &GameState) -> Option<u32> {
+    state
+        .players()
+        .iter()
+        .filter(|p| is_boss_side(state, p.id()))
+        .find_map(crate::player::Player::duo_cap)
 }
 
 /// Whether `hero` took more than their share of the window's pressure while another hero stands: the boss's side
@@ -168,7 +196,7 @@ pub fn capped(state: &GameState, hero: PlayerId) -> bool {
         .fold(0, u32::saturating_add);
     total >= LEAST_PRESSURE
         && attention(state, hero).saturating_mul(100)
-            > total.saturating_mul(cap_percent(heroes.len()))
+            > total.saturating_mul(cap_percent(state, heroes.len()))
 }
 
 /// A hero's presence on the table as the boss reads it: their creatures' power, 2 for each other nonland permanent
@@ -253,7 +281,7 @@ pub fn ranking(state: &GameState) -> Vec<PlayerId> {
     };
     let attentions: Vec<u32> = heroes.iter().map(|h| attention(state, *h)).collect();
     let total = attentions.iter().copied().fold(0, u32::saturating_add);
-    let cap = cap_percent(heroes.len());
+    let cap = cap_percent(state, heroes.len());
     let mut keyed: Vec<(bool, i64, usize, PlayerId)> = heroes
         .iter()
         .enumerate()

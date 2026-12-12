@@ -1598,8 +1598,11 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     const castChoice = choices?.cost_taken?.r110_chosen
     const chose = castChoice === undefined ? '' : chosenWords(castChoice, n)
     return line(
-      `${n.seat(player)} casts ${n.card(object)}${chose}${targetingWords(choices?.targets?.flat(), n)}`,
+      `${n.seat(player)} casts ${n.card(object)}${castWith(context?.paid)}${chose}${targetingWords(choices?.targets?.flat(), n)}`,
     )
+  }
+  if ('SpellPaid' in event) {
+    return quiet(`${n.card(event.SpellPaid.object)} was cast${castWith(event.SpellPaid.words)}`)
   }
   if ('SpellResolved' in event) return line(`${n.card(event.SpellResolved.object)} resolves`)
   if ('PermanentTapped' in event) return quiet(`${n.card(event.PermanentTapped.object)} becomes tapped`)
@@ -1929,23 +1932,51 @@ export function describeEvent(
     : describeHidden(event.Hidden, names)
 }
 
-/** One counted amount as words: "the number of creatures you control is 3". */
-export function countedWords(counted: Counted): string {
-  return `${counted.reason} is ${counted.value}`
+/**
+ * A counted reason read by a viewer who is not the controller: the second person of the card's words names
+ * `whose` instead ("the number of creatures Bo controls"). Unchanged when `whose` is undefined (the viewer controls it).
+ */
+export function fromSide(reason: string, whose: string | undefined): string {
+  if (whose === undefined) return reason
+  return reason.replace(
+    /\byou(r| have| control| own)?\b/g,
+    (_, rest = '') => whose + (rest === 'r' ? "'s" : rest === ' have' ? ' has' : rest && `${rest}s`),
+  )
+}
+
+/** One counted amount as words: "the number of creatures you control is 3"; `whose` as in `fromSide`. */
+export function countedWords(counted: Counted, whose?: string): string {
+  return `${fromSide(counted.reason, whose)} is ${counted.value}`
 }
 
 /**
  * The line of the variable amounts a step of a resolution worked out, named by what resolves: "An ability of Oreskos
- * Explorer: the number of players who control more lands than you is 0". Null when the step counted nothing.
+ * Explorer: the number of players who control more lands than you is 0". Null when the step counted nothing. `whose`
+ * names the controller for a viewer who is not it (`fromSide`).
  */
 export function countedLine(
   amounts: readonly Counted[] | undefined,
   resolving: ObjectId | undefined,
   n: EventNames,
+  whose?: string,
 ): string | null {
   if (amounts === undefined || amounts.length === 0) return null
   const by = resolving === undefined ? 'The resolution' : stackName(n, resolving, true)
-  return `${by}: ${amounts.map(countedWords).join('; ')}`
+  return `${by}: ${amounts.map((counted) => countedWords(counted, whose)).join('; ')}`
+}
+
+/** How a spell was cast, after its name on the cast line: ", with overload and kicked twice"; empty for a plain cast. */
+export function castWith(paid: readonly string[] | undefined): string {
+  return paid === undefined || paid.length === 0 ? '' : `, ${joinWords(paid)}`
+}
+
+/**
+ * The line of a branch the resolution took on how the spell was cast ("Desolation Giant was kicked"), with what the
+ * branch did after it when it moved cards ("(13 destroyed)").
+ */
+export function branchLine(branch: string, tally: Readonly<Record<string, number>>): string {
+  const done = Object.entries(tally).map(([what, count]) => `${count} ${what}`)
+  return done.length === 0 ? branch : `${branch} (${done.join(', ')})`
 }
 
 /** A trigger line for an ability that triggered `count` times in a row: "An ability of Soul Warden triggers 3 times". */

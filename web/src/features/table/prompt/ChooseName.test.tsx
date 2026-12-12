@@ -1,11 +1,12 @@
 /** Goal: the ChooseName prompt searches the whole catalog by what is typed (no list comes with the decision), offers at most eight hits and drops lands when the card says nonland (creatures for noncreature, all but nonbasic lands for a nonbasic land name, basic lands for a name other than a basic land name), answers with the name of the hit clicked, Enter takes the exact or only hit, "Name no card" answers with an empty name, and a hand looked at before naming is offered by its names. */
 import { screen, waitFor, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cardsApi } from '@/net/cards'
 import type { CardHit, NameOptions } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
 import { nameable } from './kinds/ChooseName'
+import { preloadRarePrompts } from './rarePrompts'
 
 const source = must(creaturesOf(fixtureOf(2), 0)[0])
 
@@ -21,6 +22,8 @@ function mount(hits: CardHit[], given: Partial<NameOptions> = {}) {
 }
 
 afterEach(() => vi.restoreAllMocks())
+
+beforeAll(preloadRarePrompts)
 
 describe('the prompt', () => {
   it('searches what is typed and answers with the name of the hit clicked', async () => {

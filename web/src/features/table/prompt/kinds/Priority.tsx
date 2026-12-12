@@ -27,7 +27,7 @@ import { SpiritPanel } from '../../campaign/SpiritPanel'
 import { spiritEmblem } from '../../campaign/haunt'
 import { PromptLayout } from '../PromptLayout'
 import { usePrompt } from '../PromptContext'
-import { manaByPermanent, priorityText, topOfStack } from '../priorityText'
+import { manaByPermanent, priorityLead, priorityText, topOfStack } from '../priorityText'
 import type { PromptComponent } from '../types'
 
 const focusCard = (id: ObjectId): void =>
@@ -142,9 +142,21 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
   }
 
   const manaChoice = choosing !== undefined && choices !== undefined && choices.length > 1
+  const sentence = priorityText(options, top, decision.player, name, byHand)
+  // The spell answered leads the sentence as a part of its own: a sentence of one line leaves it out (`promptBand.css`).
+  const lead = byHand === null ? priorityLead(top, decision.player, name) : ''
   return (
     <PromptLayout
-      text={priorityText(options, top, decision.player, name, byHand)}
+      text={
+        lead === '' ? (
+          sentence
+        ) : (
+          <>
+            <span data-slot="prompt-lead">{lead}</span>
+            {sentence.slice(lead.length)}
+          </>
+        )
+      }
       inline={ownSeat?.spirit !== true}
       choices={
         manaChoice || ownSeat?.spirit === true ? (
