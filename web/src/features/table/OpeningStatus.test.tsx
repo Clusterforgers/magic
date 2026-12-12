@@ -1,4 +1,4 @@
-// Goal: during the opening hands the table lists every seat with its public status (deciding, kept, taking a mulligan, how many mulligans taken), whatever the table size or layout, names this seat "You", follows the statuses as batches change them, and is not there before or after that stage.
+// Goal: during the opening hands the table lists every seat with its public status (deciding, declaring after the team ahead under shared team turns, kept, taking a mulligan, how many mulligans taken), whatever the table size or layout, names this seat "You", follows the statuses as batches change them, and is not there before or after that stage.
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { buildFixture } from '@/features/table/dev/fixture'
@@ -58,6 +58,11 @@ describe('describeOpening', () => {
   ])('says %j after %i mulligans as "%s"', (status, mulligans, text) => {
     expect(describeOpening(status, mulligans)).toBe(text)
   })
+
+  it('says whom a seat waits for while its team declares after another', () => {
+    expect(describeOpening('Deciding', 1, 'Team 1')).toBe('declares after Team 1 · 1 mulligan taken')
+    expect(describeOpening('Kept', 0, 'Team 1')).toBe('kept')
+  })
 })
 
 describe.each([2, 3, 4, 6, 12])('the opening hands at a table of %i seats', (seats) => {
@@ -91,6 +96,35 @@ describe.each([2, 3, 4, 6, 12])('the opening hands at a table of %i seats', (sea
 })
 
 describe('the opening hands list', () => {
+  it.each([1400, 390])('says which team a Two-Headed Giant team declares after, at %i px', (width) => {
+    const giant = (state: PlayState): PlayState => {
+      const next = openingState(() => ['Deciding', 0])(state)
+      const view = must(next.view)
+      return {
+        ...next,
+        view: {
+          ...view,
+          first_player: 0,
+          house_rules: { ...view.house_rules, teams: { mode: 'two_headed_giant', seats: [0, 1, 0, 1] } },
+        },
+      }
+    }
+    renderTable({ seats: 4, state: giant, options: { viewport: { width, height: 900 } } })
+    const seats = Array.from(list().querySelectorAll('[data-seat-status]'))
+    expect(seats.map((item) => item.textContent)).toEqual([
+      YOU_WAIT,
+      'Bo: declares after Team 1',
+      'Cy: deciding',
+      'Dee: declares after Team 1',
+    ])
+    expect(seats.map((item) => item.getAttribute('data-status'))).toEqual([
+      'choosing',
+      'waiting',
+      'choosing',
+      'waiting',
+    ])
+  })
+
   it('marks who is still choosing apart from who is done, for tests and styling to use', () => {
     opening(3, (seat) => (seat === 1 ? ['Deciding', 0] : ['Kept', 0]))
     const kinds = within(list())

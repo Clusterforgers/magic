@@ -433,6 +433,27 @@ fn opening_turn(state: &GameState, player: PlayerId) -> bool {
             == Some(&player)
 }
 
+/// Whether `player` declares keep or mulligan now: under shared team turns the starting team declares first, then
+/// each other team in turn order (CR 103.5d, 805.3a); otherwise every seat declares at once.
+fn declares_now(state: &GameState, player: PlayerId) -> bool {
+    if !state.shares_turns() {
+        return true;
+    }
+    // A team's place is that of its first seat in turn order from the starting player.
+    let order = state.turn_order_from(state.first_player());
+    let place = |seat: PlayerId| {
+        order
+            .iter()
+            .position(|each| *each == seat || state.are_teammates(*each, seat))
+    };
+    order
+        .iter()
+        .filter(|seat| status(state, **seat) == Some(MulliganStatus::Deciding))
+        .filter_map(|seat| place(*seat))
+        .min()
+        .is_none_or(|first| place(player) == Some(first))
+}
+
 /// The question the opening asks `player` now, if any: the cards to bottom, the scry, or keep or mulligan.
 pub(crate) fn seat_decision(state: &GameState, player: PlayerId) -> Option<Decision> {
     let kind = match status(state, player)? {
@@ -471,6 +492,9 @@ pub(crate) fn seat_decision(state: &GameState, player: PlayerId) -> Option<Decis
             })
         }
         MulliganStatus::Deciding => {
+            if !declares_now(state, player) {
+                return None;
+            }
             let taken = state.player(player).map_or(0, Player::mulligans);
             DecisionKind::Mulligan(MulliganOptions {
                 r115_powders: r115_powders(state, player),

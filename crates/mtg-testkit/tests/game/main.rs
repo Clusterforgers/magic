@@ -126,6 +126,7 @@ mod tc34_player_control;
 mod tm1_teams;
 mod tm1c_team_priority;
 mod tm1d_consult;
+mod tm1f_team_mulligan;
 mod tm38_team_turns;
 mod turn_burn;
 mod turn_structure;
