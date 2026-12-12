@@ -5,9 +5,11 @@ use mtg_cards::effect::Effect;
 use mtg_core::ids::PlayerId;
 
 use super::wrong_effect;
+use crate::choose::{ChoiceOption, Questions, Stop};
 use crate::events::Event;
 use crate::resolve::{Cx, ResolveError, Run};
 use crate::rules::{cant_gain_life, life_total_cant_change};
+use crate::wording;
 
 /// Whether a change from `from` to `to` is barred: the total can't change, or the change is a gain that can't happen.
 pub(super) fn blocked(cx: &Cx<'_>, player: PlayerId, from: i64, to: i64) -> bool {
@@ -42,20 +44,45 @@ pub(super) fn set(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Err(wrong_effect("SetLife"));
     };
     let target = cx.scope.amount(amount)?;
+    let named = cx.scope.players(who)?;
+    Stop::settle(set_each(cx, &named, target))
+}
+
+/// Sets the total of each of `named`; a shared total once, through the member its team chooses.
+fn set_each(cx: &Cx<'_>, named: &[PlayerId], target: i64) -> Result<Run, Stop> {
+    let mut questions = Questions::new(cx);
     let mut events = Vec::new();
-    let mut set: Vec<PlayerId> = Vec::new();
-    for player in cx.scope.players(who)? {
-        // A shared total is set once: of a team the effect names whole, only its first player named is affected
-        // (CR 810.9e), so the team ends on the number instead of losing the difference twice.
-        let sharers = cx.state().life_sharers(player);
-        if set.iter().any(|done| sharers.contains(done)) {
+    let mut done: Vec<PlayerId> = Vec::new();
+    for player in named.iter().copied() {
+        if done.contains(&player) {
             continue;
         }
-        set.push(player);
-        if let Some(life) = life_of(cx, player) {
-            events.extend(move_to(cx, player, life, target));
+        // A shared total is set once: of a team the effect names whole, the team chooses the one member affected
+        // (CR 810.9d), so the team ends on the number instead of losing the difference twice.
+        let sharers = cx.state().life_sharers(player);
+        let team: Vec<PlayerId> = named
+            .iter()
+            .copied()
+            .filter(|other| {
+                (*other == player || sharers.contains(other)) && life_of(cx, *other).is_some()
+            })
+            .collect();
+        done.push(player);
+        done.extend(&team);
+        let chosen = match team.as_slice() {
+            [] => continue,
+            [only] => *only,
+            several => {
+                let options = several.iter().copied().map(ChoiceOption::Player).collect();
+                let at = questions.w9b_option(player, options, wording::tm1e_team_life(target))?;
+                several[at.min(several.len() - 1)]
+            }
+        };
+        if let Some(life) = life_of(cx, chosen) {
+            events.extend(move_to(cx, chosen, life, target));
         }
     }
+    questions.end()?;
     Ok(Run::events(events))
 }
 

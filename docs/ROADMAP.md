@@ -86,7 +86,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Product
 
 - [ ] (tm1d) Two-Headed Giant team mulligan: each teammate sees and may consult on the other's keep and bottom decision (CR 805.3a)
-- [ ] (tm1e) The team chooses which of its players an effect that sets each player's life affects (CR 810.9d)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more; Normal stops aiming Pacifism at a teammate in Two-Headed Giant
