@@ -113,6 +113,13 @@ describe('holdsPriority', () => {
     }
   })
 
+  it('names the holder and the teammates who hold the team priority with them (CR 805.5)', () => {
+    const game = state((draft) => {
+      must(draft.view).priority = { holder: 1, passed: [0], team: [3] }
+    })
+    expect([0, 1, 2, 3].filter((seat) => holdsPriority(game, seat))).toEqual([1, 3])
+  })
+
   it('names nobody while the view has no priority, or no view', () => {
     const none = state((draft) => {
       must(draft.view).priority = null

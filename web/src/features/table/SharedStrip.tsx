@@ -13,7 +13,7 @@ import { bannerInputOf, isYourTurn } from './selectors'
 import { StackChips } from './StackChips'
 import { TurnTicker } from './turn/TurnTicker'
 import { useIsReplay } from './tableOptions'
-import { priorityText, replayLine, waitingOn, waitingText } from './turnText'
+import { priorityHolders, priorityText, replayLine, waitingOn, waitingText } from './turnText'
 import { useStable } from './useStable'
 
 /** The note that this seat has nothing to do or that a play was taken back; drawn only while it says something. */
@@ -98,7 +98,7 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
   const holder = priorityText(priority, stage, name)
   const seat = usePlay((state) => state.seat)
   // Beside this seat's own decision, "You have priority" says what the home already shows.
-  const ownPriority = priority !== null && priority.holder === seat
+  const ownPriority = priority !== null && seat !== null && priorityHolders(priority).includes(seat)
   return (
     <section
       aria-label="Turn and priority"

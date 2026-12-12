@@ -248,12 +248,6 @@ export const SIDE_MAX_PX = 304
 export const RAIL_PX = 44
 /** A window lower than this and wider than it is high is a phone on its side. */
 export const LANDSCAPE_MAX_HEIGHT = 500
-/**
- * The narrowest window whose controls dock draws the stop ladder and Full Control as one row above the pass buttons
- * (XL and up): at 1280 the hand dock beside it would get a third of the width. A narrower dock holds the same content
- * behind its "Stops" button.
- */
-export const STOPS_ROW_MIN_WIDTH_PX = BREAKPOINT_FROM.xl
 /** The window width from which the step ladder, which also sets the stops, sits in the top bar; below it the stops popover holds it. */
 export const LADDER_IN_BAR_MIN_WIDTH_PX = BREAKPOINT_FROM.m
 
@@ -427,12 +421,8 @@ export function handGrowMost(regions: Pick<Regions, 'phone' | 'main'>): number {
 
 const weight = (px: number | undefined): number => Math.round((px ?? 0) * 100) / 100
 
-/**
- * The widest the controls dock gets, in px: the pass buttons in one row; with the stop ladder and Full Control in a
- * row of their own above them.
- */
+/** The widest the controls dock gets, in px: the pass buttons in one row with their key hints. */
 export const CONTROLS_MAX_PX = 480
-export const CONTROLS_STOPS_MAX_PX = 760
 
 /** The controls dock where the hand would not keep its row beside the full dock: its short form, in px. */
 export const CONTROLS_SHORT_PX = 288
@@ -442,16 +432,16 @@ export const CONTROLS_SHORT_PX = 288
  * moves for a question. The short form where the main area is under `DOCK_FULL_MIN_MAIN_PX`, else as wide as the hand's
  * row leaves up to its widest; 0 on a phone, whose dock is the bar under the hand.
  */
-export function controlsWidth(regions: Pick<Regions, 'phone' | 'main'>, stopsRow = false): number {
+export function controlsWidth(regions: Pick<Regions, 'phone' | 'main'>): number {
   if (regions.phone) return 0
   if (regions.main.width < DOCK_FULL_MIN_MAIN_PX) return CONTROLS_SHORT_PX
   const room = regions.main.width - handRowPx(DOCK_HAND_CARDS, DOCK_HAND_COMMANDERS)
-  return Math.floor(Math.min(stopsRow ? CONTROLS_STOPS_MAX_PX : CONTROLS_MAX_PX, room))
+  return Math.floor(Math.min(CONTROLS_MAX_PX, room))
 }
 
 /** The `grid-template-columns` of the main area: the hand dock, then the controls dock (`controlsWidth`). */
-export function mainColumns(regions: Pick<Regions, 'phone' | 'main'>, stopsRow = false): string {
-  return `minmax(0, 1fr) ${controlsWidth(regions, stopsRow)}px`
+export function mainColumns(regions: Pick<Regions, 'phone' | 'main'>): string {
+  return `minmax(0, 1fr) ${controlsWidth(regions)}px`
 }
 
 /** The cards of the hand the controls dock leaves one row for: an opening hand, with a pair of partners to cast beside it. */
@@ -659,8 +649,6 @@ export interface TablePlan {
   pod: PodPlace
   /** The pod of the opponent whose board is drawn large: as yours, but none on a phone, where the tile above the board has the figures. */
   opponentPod: PodPlace
-  /** Whether the controls dock draws the stop ladder and Full Control as one row; otherwise they open from its "Stops" button. */
-  stopsRow: boolean
   /** Whether the step ladder (the stop buttons) sits in the top bar; otherwise it is in the dock's "Stops" popover. */
   ladderInBar: boolean
   /** How much the controls dock writes (`dockForm`). */
@@ -694,7 +682,6 @@ export function planTable(input: TableInput): TablePlan {
     seats,
     pod,
     opponentPod: regions.phone && tiled ? 'none' : pod,
-    stopsRow: BREAKPOINT_FROM[regions.breakpoint] >= STOPS_ROW_MIN_WIDTH_PX,
     ladderInBar: BREAKPOINT_FROM[regions.breakpoint] >= LADDER_IN_BAR_MIN_WIDTH_PX,
     dock: dockForm(regions),
   }

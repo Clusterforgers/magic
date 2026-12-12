@@ -379,7 +379,10 @@ function isTableView(value: unknown): value is TableView {
     isText(value.turn.step) &&
     isCount(value.turn.lands_played) &&
     (value.priority === null ||
-      (isRecord(value.priority) && isCount(value.priority.holder) && isIdList(value.priority.passed))) &&
+      (isRecord(value.priority) &&
+        isCount(value.priority.holder) &&
+        isIdList(value.priority.passed) &&
+        (value.priority.team === undefined || isIdList(value.priority.team)))) &&
     isListOf(value.players, isPlayerView) &&
     isZone(value.battlefield) &&
     isZone(value.stack) &&

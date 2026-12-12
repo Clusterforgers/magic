@@ -739,6 +739,9 @@ fn player_event(r: &mut Reader<'_>) -> Option<TriggerPattern> {
         if by == Ref::You && r.peek_word() == Some("with") {
             return attack_with(r);
         }
+        if r.peek_word() == Some("with") {
+            return super::opponent_attacks::attacks_with(r, &by);
+        }
         // "Whenever you attack, ...": one or more creatures you control attack (CR 508.1).
         if by == Ref::You && r.at_punct(',') {
             return Some(TriggerPattern::GroupAttacks {
@@ -1236,6 +1239,9 @@ pub(super) fn both_conditions_texts(condition: &Condition) -> Vec<String> {
 
 /// The condition of an intervening "if": "you have 40 or more life", "you're the monarch", "there is no monarch".
 pub fn condition(r: &mut Reader<'_>) -> Option<Condition> {
+    if let Some(those) = r.attempt(super::opponent_attacks::those_attacking) {
+        return Some(those);
+    }
     if let Some(kind) = super::as_long_as::r116_this_kind(r) {
         return Some(kind);
     }

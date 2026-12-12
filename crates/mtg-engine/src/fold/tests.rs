@@ -158,6 +158,7 @@ fn an_ability_that_resolved_has_ceased_to_exist_and_the_active_player_gets_prior
                 position: vec![1],
                 bound: Vec::new(),
                 snapshots: Vec::new(),
+                amounts: Vec::new(),
             },
         ],
     );
@@ -355,6 +356,7 @@ fn the_journal_collects_answers_and_every_step_clears_it_and_binds_names() {
             position: vec![1],
             bound: vec![("bear".to_owned(), vec![Target::Object(bear)])],
             snapshots: vec![shot.clone()],
+            amounts: Vec::new(),
         }],
     );
     let resolving = game.resolving().unwrap();
@@ -430,7 +432,7 @@ fn trigger_of(game: &GameState, ability: usize) -> Event {
     |_: &GameState| Event::ChoiceMade { player: PlayerId(0), choice: Choice::YesNo(true) }
 )]
 #[case::a_step_when_nothing_resolves(
-    |_: &GameState| Event::StepDone { position: vec![1], bound: Vec::new(), snapshots: Vec::new() }
+    |_: &GameState| Event::StepDone { position: vec![1], bound: Vec::new(), snapshots: Vec::new(), amounts: Vec::new() }
 )]
 #[case::the_end_of_what_is_not_on_the_stack(
     |g: &GameState| Event::ResolutionEnded { object: totem_id(g), outcome: ResolutionOutcome::Countered }
@@ -503,6 +505,7 @@ fn a_second_resolution_cannot_begin_and_a_name_cannot_be_bound_twice() {
         position: vec![1],
         bound: vec![("x".to_owned(), Vec::new())],
         snapshots: Vec::new(),
+        amounts: Vec::new(),
     };
     fold(&mut game, std::slice::from_ref(&step));
     assert!(apply_event(&mut game, &step).is_err(), "`x` is bound twice");
@@ -611,6 +614,7 @@ fn a_name_is_bound_again_only_to_the_objects_it_named_after_they_moved_on(
         position: vec![1],
         bound: vec![("cards".to_owned(), bound)],
         snapshots: Vec::new(),
+        amounts: Vec::new(),
     };
     fold(&mut game, &[bind(targets(&first))]);
     assert_eq!(
@@ -628,6 +632,7 @@ fn a_cleared_name_is_bound_again_and_one_that_is_not_cleared_is_not() {
         position: vec![1],
         bound,
         snapshots: Vec::new(),
+        amounts: Vec::new(),
     };
     fold(&mut game, &[step(vec![("x".to_owned(), player(0))])]);
     let freed = step(vec![
@@ -1012,6 +1017,7 @@ fn the_state_hash_sees_the_journal_the_position_and_what_was_announced() {
             position: vec![1],
             bound: Vec::new(),
             snapshots: Vec::new(),
+            amounts: Vec::new(),
         },
     ] {
         fold(&mut game, &[event]);
@@ -1387,6 +1393,7 @@ fn each_payment_of_a_resolution_binds_what_it_took_anew() {
                 vec![Target::Player(PlayerId(player))],
             )],
             snapshots: Vec::new(),
+            amounts: Vec::new(),
         };
         assert!(apply_event(&mut game, &step).is_ok(), "payment {position}");
     }

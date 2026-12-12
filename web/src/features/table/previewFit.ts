@@ -55,6 +55,23 @@ export interface PreviewFit {
   bottom: number | null
   /** The text sits beside the picture (a window that is narrow and short) and not under it. */
   beside: boolean
+  /** The width in px of the text column a pinned side panel adds beside its picture (`roomyFit`); left out without one. */
+  info?: number
+  /** The panel is a phone's sheet: it rises from above the hand as tall as its lines need (`roomyFit`). */
+  sheet?: boolean
+}
+
+/** The text column of a pinned side panel, in px, with its gap to the picture. */
+export const INFO_COLUMN_PX = 284
+/** The share of a wide window's width a pinned panel with its text column may take; a wider one keeps its text under the picture. */
+export const INFO_SHARE = 0.6
+
+/** What a pinned preview asks beyond the hovered one's fit. */
+export interface FitRoom {
+  /** The width of a text column beside the picture of a side panel, in px. */
+  info?: number
+  /** A tall narrow window's panel becomes a sheet over the hand. */
+  sheet?: boolean
 }
 
 /** The widest the picture goes for a height the panel may take: what the text lines leave of it. */
@@ -150,4 +167,28 @@ function shortFit(anchor: Anchor, viewport: Viewport): PreviewFit {
 export function previewFit(anchor: Anchor, viewport: Viewport): PreviewFit {
   if (viewport.width >= SIDE_DOCK_FROM) return sideFit(anchor, viewport)
   return viewport.height >= viewport.width ? portraitFit(anchor, viewport) : shortFit(anchor, viewport)
+}
+
+/**
+ * The fit of a pinned preview from the hovered one's: the picture keeps its size, a side panel grows by the text column
+ * where `INFO_SHARE` of the window holds both, and a tall narrow window's panel becomes a sheet that rises from above
+ * the hand through the whole band under the top bar.
+ */
+export function roomyFit(fit: PreviewFit, viewport: Viewport, room: FitRoom): PreviewFit {
+  const info = room.info ?? 0
+  if (fit.width !== null) {
+    return info > 0 && fit.width + info <= viewport.width * INFO_SHARE
+      ? { ...fit, width: fit.width + info, info }
+      : fit
+  }
+  if (room.sheet !== true || fit.beside) return fit
+  const bottom = Math.round(clampedHeight(HAND_PHONE_CLAMP, viewport.height) + GAP_PX)
+  return {
+    ...fit,
+    dock: 'bottom',
+    top: null,
+    bottom,
+    maxHeight: Math.max(fit.maxHeight, Math.floor(viewport.height - bottom - TOP_NARROW_PX)),
+    sheet: true,
+  }
 }

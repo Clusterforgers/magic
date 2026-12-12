@@ -80,6 +80,8 @@ const SCALAR_KEYS: &[&str] = &[
     "printed_toughness",
     "set",
     "amount",
+    // The number a counted amount stood for (`Counted.value`).
+    "value",
     // The faces of a die rolled by hand and the number that came up.
     "sides",
     "result",
@@ -119,6 +121,8 @@ const SCALAR_KEYS: &[&str] = &[
     "holder",
     "viewer",
     "passed",
+    // The holder's teammates who hold their team's priority with them (`PriorityView.team`).
+    "team",
     "first_player",
     "blockers_declared",
     "Player",

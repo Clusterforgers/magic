@@ -66,7 +66,7 @@ pub use claims::{ClaimError, Entrance, HOST, SeatClaim, Seated, TableError};
 pub use departure::Departure;
 pub use listing::{ListedGame, MAX_LISTED_LOBBIES};
 use practice::Practice;
-pub use replays::ReplayRefusal;
+pub use replays::{ReplayBody, ReplayRefusal};
 pub use resume::ResumeReport;
 
 pub(crate) use cause::Cause;
@@ -406,10 +406,15 @@ struct Shared {
     bots: crate::bots::BotPace,
     /// The id of each recorded game once its end is written, for whoever settles what hangs on it.
     ended: tokio::sync::broadcast::Sender<GameId>,
+    /// The replays built lately, by game and seat.
+    replays: crate::replay::ReplayCache,
 }
 
 /// Ended games a listener may fall behind by before it misses some.
 const ENDED: usize = 64;
+
+/// How many bytes of replay steps the registry keeps built (`ReplayCache`).
+const REPLAY_BYTES: usize = 64 << 20;
 
 /// The games of one server, by id. Cheap to clone.
 #[derive(Clone)]
@@ -458,6 +463,7 @@ impl Registry {
                     thinkers: crate::bots::Thinkers::new(config.bot_thinkers),
                 },
                 ended: tokio::sync::broadcast::channel(ENDED).0,
+                replays: crate::replay::ReplayCache::new(REPLAY_BYTES),
             }),
         }
     }

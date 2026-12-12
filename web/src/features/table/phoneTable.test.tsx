@@ -1,4 +1,4 @@
-// Goal: a phone held upright keeps its table to the essentials: the combat answers keep their words, the controls dock shows the auto-skip switch without its label (the switch keeps its name), the pod drops the untapped sources the lands already show, the hand dock is 104 to 140 px, the boards fold their lands into chips and draw no card under the phone floor, the strip is one line, the decision stands in the bar under the hand, and a row of choice cards never widens its box past the screen. The bar loses no line: priority's Stack chip stands beside a take-back and the stops, the Stops button beside a combat declaration's sentence and its total at the end of the last answers, and a phone on its side lays choice cards out at a phone's sizes.
+// Goal: a phone held upright keeps its table to the essentials: the combat answers keep their words, the controls dock keeps the auto-skip switch, named for a screen reader, in its Stops panel, the pod drops the untapped sources the lands already show, the hand dock is 104 to 140 px, the boards fold their lands into chips and draw no card under the phone floor, the strip is one line, the decision stands in the bar under the hand, and a row of choice cards never widens its box past the screen. The bar loses no line: priority's Stack chip stands beside a take-back and the stops, the Stops button beside a combat declaration's sentence and its total at the end of the last answers, and a phone on its side lays choice cards out at a phone's sizes.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, render } from '@testing-library/react'
@@ -27,9 +27,9 @@ describe('the phone table', () => {
     }
   })
 
-  it('names the auto-skip switch for a screen reader and hides its label on a phone', () => {
+  it('names the auto-skip switch for a screen reader and keeps its words in the Stops panel at every width', () => {
     const toggle = read('stops/AutoSkipToggle.tsx')
-    expect(toggle).toContain("cn('max-sm:sr-only'")
+    expect(toggle).not.toContain('max-sm:sr-only')
     expect(toggle).toMatch(/aria-label="Auto-skip triggers"/)
   })
 

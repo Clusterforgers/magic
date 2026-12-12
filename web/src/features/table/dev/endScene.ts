@@ -17,7 +17,20 @@ export function withTeams(moment: Fixture, mode: DevTeams): Fixture {
         }))
       : moment.view.players
   const house_rules = { ...moment.view.house_rules, teams: { mode, seats } }
-  return { ...moment, view: { ...moment.view, players, house_rules } }
+  // In Two-Headed Giant the holder's teammate who has not passed holds the team's priority too (CR 805.5).
+  const held = moment.view.priority
+  const priority =
+    mode === 'two_headed_giant' && held !== null
+      ? {
+          ...held,
+          team: moment.view.players
+            .map((player) => player.seat)
+            .filter(
+              (seat) => seat !== held.holder && seat % 2 === held.holder % 2 && !held.passed.includes(seat),
+            ),
+        }
+      : held
+  return { ...moment, view: { ...moment.view, players, house_rules, priority } }
 }
 
 /** The game's result and the players as they finished: who won, and every other seat lost on life. */

@@ -3,6 +3,7 @@ import type { ObjectView } from '@/protocol/generated'
 import { cn } from '@/lib/utils'
 import { modifierLines, useSourceLit } from './modifiers'
 import type { ModifierLine } from './modifiers'
+import { PreviewSection } from './PreviewParts'
 
 /** The words of one line: the effect, then its source and duration in the quieter colour. */
 function LineWords({ line }: { line: ModifierLine }) {
@@ -34,14 +35,8 @@ export function PreviewModifiers({ object }: { object: ObjectView }) {
   const lines = modifierLines(object)
   if (lines.length === 0) return null
   return (
-    <>
-      <p
-        aria-hidden="true"
-        className="mt-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-      >
-        Modified by
-      </p>
-      <ul aria-label="Modified by" data-slot="preview-modifiers" className="grid gap-0.5">
+    <PreviewSection title="Modified by">
+      <ul aria-label="Modified by" data-slot="preview-modifiers" className="grid gap-1 leading-snug">
         {lines.map((line) => {
           const on = line.sources.length > 0 && line.sources.every((id) => lit.includes(id))
           return (
@@ -91,6 +86,6 @@ export function PreviewModifiers({ object }: { object: ObjectView }) {
           )
         })}
       </ul>
-    </>
+    </PreviewSection>
   )
 }

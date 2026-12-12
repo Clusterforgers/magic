@@ -10,10 +10,11 @@ import {
   INSET_NARROW_PX,
   PANEL_PADDING_PX,
   previewFit,
+  roomyFit,
   TOP_NARROW_PX,
   TOP_SIDE_PX,
 } from './previewFit'
-import type { PreviewFit } from './previewFit'
+import type { FitRoom, PreviewFit } from './previewFit'
 
 /** A rectangle by its four edges, in window px. */
 export interface Box {
@@ -78,14 +79,23 @@ interface Kept {
 /**
  * The cost of a panel at `panel`, compared entry by entry: how many of the primary answer, the other answers, the docks,
  * the sentence and the strip it covers, then whether it covers the card it shows, how many pods, and whether any board card.
+ * With `podsFirst` (a pinned panel with its text column, beside which a board narrows and frees its card) the pods count
+ * before the card shown.
  */
-function costOf(panel: Box, card: Box | null, kept: readonly Kept[], cards: readonly Box[]): number[] {
+function costOf(
+  panel: Box,
+  card: Box | null,
+  kept: readonly Kept[],
+  cards: readonly Box[],
+  podsFirst = false,
+): number[] {
   const counts = RANKS.map(
     (rank) => kept.filter((each) => each.rank === rank && meets(panel, each.box)).length,
   )
   const shown = card !== null && meets(panel, card) ? 1 : 0
   const pods = kept.filter((each) => each.rank === 'pod' && meets(panel, each.box)).length
-  return [...counts, shown, pods, cards.some((each) => meets(panel, each)) ? 1 : 0]
+  const main = podsFirst ? [pods, shown] : [shown, pods]
+  return [...counts, ...main, cards.some((each) => meets(panel, each)) ? 1 : 0]
 }
 
 /** Whether cost `a` is lower than cost `b`. */
@@ -187,6 +197,8 @@ function bandCandidates(
  * clear. Of the places on either side (a phone's: above or below the card) it takes the one that covers, in order, not
  * the primary answer, the fewest other answers, docks (`clear` without a kind), the sentence and the strip (`soft`), not
  * the card itself, the fewest pods and no board card of `cards` (a wide window's only); among equals the tallest, the natural place first.
+ * `room` is what a pinned preview asks (`roomyFit`): its wider panel keeps off the pods before its own card, which the
+ * narrowed board frees, and a sheet keeps off the answers and docks only.
  * A box without size is ignored.
  */
 export function fitClear(
@@ -194,15 +206,19 @@ export function fitClear(
   viewport: Viewport,
   clear: readonly ClearBox[],
   cards: readonly Anchor[] = [],
+  room: FitRoom = {},
 ): PreviewFit {
-  const base = previewFit(anchor, viewport)
+  const base = roomyFit(previewFit(anchor, viewport), viewport, room)
   const side = viewport.width >= SIDE_DOCK_FROM
   const kept: Kept[] = clear
     .filter((box) => box.width > 0 && box.height > 0)
     .map((box) => ({ box: boxOf(box), rank: rankOf(box) }))
+    // A sheet is read in place of the table behind it: only the answers and the docks keep it away.
+    .filter((each) => base.sheet !== true || each.rank !== 'pod')
   const board = side ? cards.filter((card) => card.width > 0 && card.height > 0).map(boxOf) : []
-  const card = anchor.width > 0 && anchor.height > 0 ? boxOf(anchor) : null
-  const cost = (fit: PreviewFit): number[] => costOf(panelBox(fit, viewport), card, kept, board)
+  const card = base.sheet !== true && anchor.width > 0 && anchor.height > 0 ? boxOf(anchor) : null
+  const cost = (fit: PreviewFit): number[] =>
+    costOf(panelBox(fit, viewport), card, kept, board, (base.info ?? 0) > 0)
   let best = base
   let bestCost = cost(base)
   if (bestCost.every((each) => each === 0)) return base

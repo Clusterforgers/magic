@@ -28,7 +28,7 @@ pub use asking::{AskingCause, AskingView, RunEntryView, RunView};
 pub use error::ProtocolError;
 pub use events::{
     EventBatch, EventView, HiddenEvent, LogHost, LogName, LogWindow, SNAPSHOT_LOG, SNAPSHOT_NAMES,
-    project_events, project_log, project_window,
+    StepProjector, project_events, project_log, project_window,
 };
 pub use forecast_cache::forecasts_worked_out;
 pub use message::{

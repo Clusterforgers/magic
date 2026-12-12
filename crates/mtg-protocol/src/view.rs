@@ -420,6 +420,11 @@ pub struct ObjectView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ForecastChange>>", optional)]
     pub forecast: Vec<ForecastChange>,
+    /// The variable amounts a spell or ability on the stack would work out if it resolved now (`resolve::amounts_ahead`),
+    /// each with what it counts: a live preview, public and the same for every seat. Left out for any other object.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<mtg_engine::events::Counted>>", optional)]
+    pub amounts: Vec<mtg_engine::events::Counted>,
     /// The counters on a permanent, by kind and number in a fixed order; left out while there are none. A planeswalker's
     /// loyalty is its loyalty counters, public like the rest.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -889,6 +894,11 @@ pub struct PriorityView {
     pub holder: PlayerId,
     /// Players who have passed since the last action.
     pub passed: Vec<PlayerId>,
+    /// The holder's teammates who hold their team's priority with them and have not passed, in turn order, where teams
+    /// share their turns (CR 805.5: any of them may act, and the team passes once all have); absent when none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PlayerId>>", optional)]
+    pub team: Vec<PlayerId>,
 }
 
 /// An attacking creature and what blocks it.

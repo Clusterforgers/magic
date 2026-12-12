@@ -170,3 +170,10 @@ export function givesNow(object: ObjectView, seat: PlayerId | null): Gives | nul
   const gives = foldGives(abilities)
   return gives === null || (!gives.any && gives.ways.length === 0) ? null : gives
 }
+
+/** What a tap of a permanent on the battlefield gives, whoever may tap it, for the preview; null for a card that taps for nothing. */
+export function tapsFor(object: ObjectView): Gives | null {
+  if (object.zone !== 'Battlefield') return null
+  const gives = foldGives(manaAbilitiesOf(object).filter((ability) => ability.taps))
+  return gives === null || (!gives.any && gives.ways.length === 0) ? null : gives
+}

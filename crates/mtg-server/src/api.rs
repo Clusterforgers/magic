@@ -1,8 +1,8 @@
 //! The REST endpoints: create a game, look one up, list the demo decks, health.
 
 use axum::Json;
-use axum::extract::rejection::PathRejection;
-use axum::extract::{Path, Request, State};
+use axum::extract::rejection::{PathRejection, QueryRejection};
+use axum::extract::{Path, Query, Request, State};
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode};
 use axum::middleware::Next;
@@ -602,18 +602,33 @@ pub(crate) fn is_unsafe_in_names(c: char) -> bool {
         )
 }
 
-/// `GET /api/games/{id}/replay`: a finished recorded game step by step. The account that held a seat sees its own hidden
-/// cards; any other signed-in account the public view a spectator has. A bad id is 404 whoever asks; then no session is
-/// 401; then an unknown game and one that has not ended look alike (404).
+/// The query of `GET /api/games/{id}/replay`.
+#[derive(Debug, Deserialize)]
+pub(crate) struct ReplayQuery {
+    /// The seat whose view the steps show; the asker's own, else the first, when absent.
+    seat: Option<usize>,
+    /// The page of steps, the first when absent.
+    page: Option<usize>,
+}
+
+/// `GET /api/games/{id}/replay?seat=N&page=P`: a page of a finished recorded game step by step as seat N knew it, for
+/// any signed-in account (a finished game hides nothing). A bad id is 404 whoever asks; then no session is 401; then a
+/// seat or page that is not a number is 400; then an unknown game, one that has not ended and a seat or page it does
+/// not have look alike (404).
 pub(crate) async fn replay(
     State(app): State<AppState>,
     path: Result<Path<String>, PathRejection>,
+    query: Result<Query<ReplayQuery>, QueryRejection>,
     headers: HeaderMap,
-) -> Result<Json<mtg_protocol::Replay>, ApiError> {
+) -> Result<Json<crate::registry::ReplayBody>, ApiError> {
     let Path(id) = path.map_err(|_| ApiError::not_found())?;
     let id: GameId = id.parse().map_err(|_| ApiError::not_found())?;
     let user = app.auth().require_user(&headers).await?;
-    match app.registry().replay(id, Some(user.id)).await {
+    let Query(query) = query.map_err(|_| ApiError::invalid("seat and page are numbers"))?;
+    let replay = app
+        .registry()
+        .replay(id, Some(user.id), query.seat, query.page.unwrap_or(0));
+    match replay.await {
         Ok(replay) => Ok(Json(replay)),
         Err(crate::registry::ReplayRefusal::NotFound) => Err(ApiError::not_found()),
         Err(crate::registry::ReplayRefusal::Failed) => Err(ApiError::internal()),

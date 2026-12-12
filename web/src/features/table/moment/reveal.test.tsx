@@ -88,7 +88,7 @@ describe('the preview of a revealed card', () => {
     })
     const preview = screen.getByTestId('card-preview')
     expect(within(preview).getByText(SHOWN[1]?.name ?? '', { selector: 'p.font-semibold' })).toBeVisible()
-    expect(preview.querySelector('[data-slot="preview-oracle"]')).toHaveTextContent(
+    expect(preview.querySelector('[data-slot="preview-rules"]')).toHaveTextContent(
       'Create three 1/1 white Soldier',
     )
     expect(preview).not.toHaveAttribute('data-pinned')

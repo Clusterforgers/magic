@@ -7,6 +7,9 @@
 //! stands at the same step (`docs/cards-dsl.md`, Execution).
 
 pub mod asked;
+mod counted;
+#[cfg(test)]
+mod counted_tests;
 mod inline;
 mod left;
 pub(crate) mod prim;
@@ -41,6 +44,7 @@ use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 pub use asked::{AskedAt, AskedPart, asked_at, effect_on_card, stack_rules};
+pub use counted::amounts_ahead;
 pub(crate) use inline::{
     Inline, R114Replaced, r114_run_bound, r304_run_then_count, r370_run_instead_bound, run_inline,
     w5d_run_instead,
@@ -429,6 +433,7 @@ fn scope_of<'a>(
         inline: None,
         entering: None,
         r118_by: crate::choose::r118_kind_of(Some(rules)),
+        noted: None,
     }
 }
 
@@ -590,6 +595,7 @@ fn unbound(resolving: &Resolving, object: &GameObject) -> bool {
 }
 
 /// The step of `rules`, the rules of `object`, at which `resolving` stands.
+#[allow(clippy::too_many_lines)]
 fn run_step(
     state: &GameState,
     resolving: &Resolving,
@@ -672,7 +678,11 @@ fn run_step(
         return Ok(Progress::Done(finish(state, object)));
     };
     let legal = scope.w7d_legal_at_start(resolving.position == START);
-    let cx = Cx { scope, resolving };
+    let noted = std::cell::RefCell::new(Vec::new());
+    let cx = Cx {
+        scope: scope.noting(&noted),
+        resolving,
+    };
     match run(&cx, effect)? {
         Run::Ask(decision) => Ok(Progress::Ask(decision)),
         Run::Cast(cast) => Ok(Progress::Cast(cast)),
@@ -706,6 +716,7 @@ fn run_step(
                 position,
                 bound,
                 snapshots,
+                amounts: counted::named(state, cx.scope.source, noted.take()),
             });
             Ok(Progress::Done(events))
         }

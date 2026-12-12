@@ -1,10 +1,10 @@
 /** The game log as the panel draws it: a line for every event worth one, and each round of priority passes folded into one line. */
 import type { LogEntry } from '@/play/store'
-import type { Event, PlayerId, PlayerView } from '@/protocol/generated'
+import type { Event, ObjectId, PlayerId, PlayerView } from '@/protocol/generated'
 import { commanderDamageLine } from './commander'
 import { commanderHits } from './commanderLog'
 import { abilityGranters, abilitySources, eventContexts, tokenCopies } from './eventContext'
-import { describeEvent, joinWords } from './eventText'
+import { countedLine, describeEvent, joinWords, triggeredTimes } from './eventText'
 import type { EventNames } from './eventText'
 import { byHandLine, manualRun, manualText, remember } from './manual/manualLog'
 import { STEP_LABEL } from './turnText'
@@ -88,6 +88,12 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
   const contexts = eventContexts(log.map((entry) => entry.event))
   // The events after a manual action that its sentence already tells.
   let told = 0
+  // Where the lines of the running step of a resolution begin: what the step counted goes before them.
+  let stepStart = 0
+  // The spell or ability whose resolution began last, which names the counted line of a step hidden from the viewer.
+  let began: ObjectId | undefined
+  // The last trigger line and how many times in a row its ability triggered, while no other line of play came between.
+  let trigger: { at: number; text: string; count: number } | null = null
   log.forEach(({ seq, event, hostBefore }, index) => {
     if (told > 0) {
       told -= 1
@@ -95,8 +101,22 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     }
     const view = 'Public' in event ? event.Public : null
     if (view !== null && typeof view !== 'string' && 'PriorityGranted' in view) return
-    // A step of a resolution is bookkeeping: the lines of what the step did tell it.
-    if (view !== null && typeof view !== 'string' && 'StepDone' in view) return
+    // A step of a resolution is bookkeeping: the lines of what the step did tell it, after what it counted.
+    const done =
+      view !== null && typeof view !== 'string' && 'StepDone' in view
+        ? view.StepDone
+        : 'Hidden' in event && typeof event.Hidden !== 'string' && 'StepDone' in event.Hidden
+          ? event.Hidden.StepDone
+          : null
+    if (done !== null) {
+      const counted = countedLine(done.amounts, contexts[index]?.resolving ?? began, names)
+      if (counted !== null) {
+        lines.splice(stepStart, 0, { seq, text: counted, minor: false, kind: 'play', passed: [], spoken: '' })
+        trigger = null
+      }
+      stepStart = lines.length
+      return
+    }
     if (view !== null && typeof view !== 'string' && 'PriorityPassed' in view) {
       if (passed.length === 0) first = seq
       if (!passed.includes(view.PriorityPassed.player)) passed.push(view.PriorityPassed.player)
@@ -155,6 +175,15 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
             minor: false,
           }
     const turn = view !== null && typeof view !== 'string' && 'TurnBegan' in view
+    const triggered = view !== null && typeof view !== 'string' && 'AbilityTriggered' in view
+    if (triggered && trigger !== null && trigger.text === line.text) {
+      trigger.count += 1
+      const kept = lines[trigger.at]
+      if (kept !== undefined) kept.text = triggeredTimes(trigger.text, trigger.count)
+      return
+    }
+    if (triggered) trigger = { at: lines.length, text: line.text, count: 1 }
+    else if (!line.minor) trigger = null
     lines.push({
       seq,
       text: line.text,
@@ -163,6 +192,10 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
       passed: [],
       spoken: '',
     })
+    if (view !== null && typeof view !== 'string' && 'ResolutionBegan' in view) {
+      began = view.ResolutionBegan.object
+      stepStart = lines.length
+    }
     const byHand = byHandLine(event, names)
     // Half a step after its event: a line of its own that keeps the keys of the lines unique.
     if (byHand !== null) {

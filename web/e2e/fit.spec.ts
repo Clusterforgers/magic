@@ -1167,7 +1167,9 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
     }
   })
 
-  test('shows every chip of your pod column in boss mode without scrolling', async ({ page }) => {
+  test('shows every chip of your pod column in boss mode: the column does not scroll and the chips have a row of their own', async ({
+    page,
+  }) => {
     // With a party beside you the table has the room from 900 px high; without one, from 768.
     for (const [query, width, height] of [
       ['boss=1', 1400, 900],
@@ -1181,9 +1183,10 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
         page.evaluate(() => {
           const column = document.querySelector('[data-slot="pod-column"]:has([data-seat="0"])')
           if (column === null) return -1
-          return [column, ...column.querySelectorAll('[data-slot="pod-top-scroll"], [data-slot="pod-more"]')]
-            .map((box) => Math.max(box.scrollHeight - box.clientHeight, box.scrollWidth - box.clientWidth))
-            .reduce((a, b) => Math.max(a, b), 0)
+          // The chips' row is apart from the mana's (a snug or roomy pod), which alone may scroll sideways.
+          const chips = column.querySelector('[data-slot="pod-counts"]')
+          if (chips === null) return -2
+          return Math.max(column.scrollHeight - column.clientHeight, chips.scrollWidth - chips.clientWidth)
         })
       await expect.poll(scrolls, { message: `${query} at ${width}x${height}: your pod column` }).toBe(0)
     }

@@ -144,7 +144,7 @@ describe('the clicks of a block', () => {
     expect(screen.queryByRole('combobox', { name: /^Attacker .* blocks$/ })).toBeNull()
     await t.user.click(t.card(b1))
     expect(screen.getByRole('combobox', { name: /^Attacker .* blocks$/ })).toBeInTheDocument()
-    expect(bar.querySelectorAll('button')).toHaveLength(2)
+    expect(bar.querySelectorAll('button:not([data-slot="stops-button"])')).toHaveLength(2)
   })
 
   it('works from the keyboard: Enter on a blocker, Enter on its attacker, Enter on Confirm blocks', async () => {

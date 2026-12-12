@@ -8,6 +8,7 @@ import { must } from '@/test-utils/batches'
 import { startSession } from '@/test-utils/harness'
 import { welcome } from '@/test-utils/socketSetup'
 import { renderLiveTable, renderTable } from '@/test-utils/tableHarness'
+import { openStops, renderTableWithStops } from '@/test-utils/stopsPanel'
 import { fixtureLookup } from '../dev/devGame'
 import { buildFixture } from '../dev/fixture'
 
@@ -19,8 +20,8 @@ const withMode =
   (state: PlayState): PlayState => ({ ...state, fullControl })
 
 describe('the toggle', () => {
-  it('is a labelled group with a button that says Full Control is off, in words and in aria-pressed', () => {
-    renderTable()
+  it('is a labelled group with a button that says Full Control is off, in words and in aria-pressed', async () => {
+    await renderTableWithStops()
     expect(screen.getByRole('group', { name: 'Full Control' })).toHaveAttribute('data-mode', 'Off')
     const button = must(toggle())
     expect(button).toHaveAccessibleName('Full Control: off')
@@ -35,8 +36,8 @@ describe('the toggle', () => {
     ['Held', 'Full Control: held', 'held', 'true'],
   ] satisfies [FullControlMode, string, string, string][])(
     'shows %s as "%s" with aria-pressed %s',
-    (mode, name, word, pressed) => {
-      renderTable({ state: withMode(mode) })
+    async (mode, name, word, pressed) => {
+      await renderTableWithStops({ state: withMode(mode) })
       const button = must(toggle())
       expect(button).toHaveAccessibleName(name)
       expect(button).toHaveAttribute('aria-pressed', pressed)
@@ -45,8 +46,8 @@ describe('the toggle', () => {
     },
   )
 
-  it('describes what pressing does and names the keys, to a screen reader and in the tooltip', () => {
-    renderTable()
+  it('describes what pressing does and names the keys, to a screen reader and in the tooltip', async () => {
+    await renderTableWithStops()
     const button = must(toggle())
     expect(button).toHaveAccessibleDescription(expect.stringContaining('Press to be asked at every step'))
     expect(button).toHaveAttribute('title', expect.stringContaining('Ctrl asks for the next window'))
@@ -54,13 +55,13 @@ describe('the toggle', () => {
     expect(button).toHaveAttribute('aria-keyshortcuts', 'Control Control+Shift')
   })
 
-  it('looks pressed when it is on', () => {
-    renderTable({ state: withMode('Held') })
+  it('looks pressed when it is on', async () => {
+    await renderTableWithStops({ state: withMode('Held') })
     expect(must(toggle())).toHaveClass('bg-primary')
   })
 
-  it('follows the server when the mode changes underneath it', () => {
-    const { update } = renderTable()
+  it('follows the server when the mode changes underneath it', async () => {
+    const { update } = await renderTableWithStops()
     update(() => ({ fullControl: 'NextWindow' }))
     expect(must(toggle())).toHaveAccessibleName('Full Control: next window')
     update(() => ({ fullControl: 'Off' }))
@@ -75,14 +76,14 @@ describe('pressing it', () => {
     ['Held', 'Off'],
   ] satisfies [FullControlMode, FullControlMode][])('in %s asks the session for %s', async (mode, asked) => {
     const setFullControl = vi.fn((_mode: FullControlMode) => true)
-    const { user } = renderTable({ session: { setFullControl }, state: withMode(mode) })
+    const { user } = await renderTableWithStops({ session: { setFullControl }, state: withMode(mode) })
     await user.click(must(toggle()))
     expect(setFullControl).toHaveBeenCalledExactlyOnceWith(asked)
   })
 
   it('shows nothing new until the server says so', async () => {
     const setFullControl = vi.fn((_mode: FullControlMode) => true)
-    const { user, store } = renderTable({ session: { setFullControl } })
+    const { user, store } = await renderTableWithStops({ session: { setFullControl } })
     await user.click(must(toggle()))
     expect(store.getState().fullControl).toBe('Off')
     expect(must(toggle())).toHaveAccessibleName('Full Control: off')
@@ -90,7 +91,7 @@ describe('pressing it', () => {
   })
 
   it('shows the word the server answers with', async () => {
-    const { user } = renderTable()
+    const { user } = await renderTableWithStops()
     await user.click(must(toggle()))
     expect(must(toggle())).toHaveAccessibleName('Full Control: held')
     await user.click(must(toggle()))
@@ -102,7 +103,7 @@ describe('pressing it', () => {
     ['Enter', '{Enter}'],
   ])('works from the keyboard with %s', async (_name, key) => {
     const setFullControl = vi.fn((_mode: FullControlMode) => true)
-    const { user } = renderTable({ session: { setFullControl } })
+    const { user } = await renderTableWithStops({ session: { setFullControl } })
     act(() => must(toggle()).focus())
     await user.keyboard(key)
     expect(setFullControl).toHaveBeenCalledExactlyOnceWith('Held')
@@ -113,7 +114,7 @@ describe('the menu', () => {
   const items = async (): Promise<HTMLElement[]> => screen.findAllByRole('menuitemradio')
 
   it('is closed until it is asked for, and lists the three modes with the keys beside them', async () => {
-    const { user } = renderTable()
+    const { user } = await renderTableWithStops()
     expect(screen.queryByRole('menu')).toBeNull()
     expect(trigger()).toHaveAttribute('aria-haspopup', 'menu')
     await user.click(trigger())
@@ -132,7 +133,7 @@ describe('the menu', () => {
   })
 
   it.each(MODES)('checks the mode the server holds: %s', async (mode) => {
-    const { user } = renderTable({ state: withMode(mode) })
+    const { user } = await renderTableWithStops({ state: withMode(mode) })
     await user.click(trigger())
     const checked = (await items()).filter((item) => item.getAttribute('aria-checked') === 'true')
     expect(checked.map((item) => item.getAttribute('data-mode'))).toEqual([mode])
@@ -146,7 +147,7 @@ describe('the menu', () => {
     '"%s" asks for the mode it names',
     async (label, before, asked) => {
       const setFullControl = vi.fn((_mode: FullControlMode) => true)
-      const { user } = renderTable({ session: { setFullControl }, state: withMode(before) })
+      const { user } = await renderTableWithStops({ session: { setFullControl }, state: withMode(before) })
       await user.click(trigger())
       await user.click(await screen.findByRole('menuitemradio', { name: new RegExp(`^${label}`) }))
       expect(setFullControl).toHaveBeenCalledExactlyOnceWith(asked)
@@ -155,7 +156,7 @@ describe('the menu', () => {
   )
 
   it('lists the keys to a screen reader too', async () => {
-    const { user } = renderTable()
+    const { user } = await renderTableWithStops()
     await user.click(trigger())
     const list = await items()
     expect(list.map((item) => item.getAttribute('aria-keyshortcuts'))).toEqual([
@@ -167,7 +168,7 @@ describe('the menu', () => {
 
   it('works from the keyboard alone and gives focus back to the trigger on Escape', async () => {
     const setFullControl = vi.fn((_mode: FullControlMode) => true)
-    const { user } = renderTable({ session: { setFullControl } })
+    const { user } = await renderTableWithStops({ session: { setFullControl } })
     act(() => trigger().focus())
     await user.keyboard('{Enter}')
     await screen.findByRole('menu')
@@ -189,7 +190,10 @@ describe('without a connection', () => {
     'cannot be used while the socket is %s',
     async (status) => {
       const setFullControl = vi.fn((_mode: FullControlMode) => true)
-      const { user } = renderTable({ session: { setFullControl }, state: (state) => ({ ...state, status }) })
+      const { user } = await renderTableWithStops({
+        session: { setFullControl },
+        state: (state) => ({ ...state, status }),
+      })
       expect(must(toggle())).toHaveAttribute('aria-disabled', 'true')
       expect(trigger()).toBeDisabled()
       await user.click(must(toggle()))
@@ -197,8 +201,8 @@ describe('without a connection', () => {
     },
   )
 
-  it('can be used while the socket is open', () => {
-    renderTable()
+  it('can be used while the socket is open', async () => {
+    await renderTableWithStops()
     expect(must(toggle())).not.toHaveAttribute('aria-disabled')
     expect(trigger()).toBeEnabled()
   })
@@ -247,26 +251,28 @@ describe('who sees it', () => {
     ['a seat that is out', lost],
     ['a game that is over', (state: PlayState): PlayState => ({ ...state, phase: 'over' })],
     ['a table with no view yet', (state: PlayState): PlayState => ({ ...state, view: null })],
-  ])('is not drawn for %s', (_label, change) => {
-    renderTable({ state: change })
+  ])('is not drawn for %s', async (_label, change) => {
+    await renderTableWithStops({ state: change })
     expect(toggle()).toBeNull()
     expect(screen.queryByRole('group', { name: 'Full Control' })).toBeNull()
   })
 })
 
 describe('over a live session', () => {
-  function mount(mode: FullControlMode = 'Off') {
+  async function mount(mode: FullControlMode = 'Off', open = true) {
     const h = startSession()
     h.session.connect()
     h.net.last.open()
     const fixture = buildFixture({ seats: 2 })
     h.deliver({ ...welcome, full_control: mode })
     act(() => h.deliver({ type: 'Snapshot', seq: 1, state: fixture.view }))
-    return { h, ...renderLiveTable(h.session, fixtureLookup(fixture)) }
+    const table = renderLiveTable(h.session, fixtureLookup(fixture))
+    if (open) await openStops()
+    return { h, ...table }
   }
 
   it('sends FullControl over the socket and reads on only when the server says so', async () => {
-    const { h, user } = mount()
+    const { h, user } = await mount()
     await user.click(must(toggle()))
     expect(h.sentOf('FullControl')).toEqual([{ type: 'FullControl', mode: 'Held' }])
     expect(must(toggle())).toHaveAccessibleName('Full Control: off')
@@ -283,28 +289,30 @@ describe('over a live session', () => {
   })
 
   it('sends the keys the same way, and shows the mode going off by itself after the next window', async () => {
-    const { h, user } = mount()
+    // The keys are the table's while nothing has the keyboard: the panel opens after them.
+    const { h, user } = await mount('Off', false)
     await user.keyboard('{Control}')
     expect(h.sentOf('FullControl')).toEqual([{ type: 'FullControl', mode: 'NextWindow' }])
+    await openStops()
     act(() => h.deliver({ type: 'FullControl', mode: 'NextWindow' }))
     expect(must(toggle())).toHaveAccessibleName('Full Control: next window')
     act(() => h.deliver({ type: 'FullControl', mode: 'Off' }))
     expect(must(toggle())).toHaveAccessibleName('Full Control: off')
   })
 
-  it.each(MODES)('shows the mode the server reports in a Welcome: %s', (mode) => {
-    mount(mode)
+  it.each(MODES)('shows the mode the server reports in a Welcome: %s', async (mode) => {
+    await mount(mode)
     expect(must(toggle())).toHaveAccessibleName(
       `Full Control: ${mode === 'NextWindow' ? 'next window' : mode.toLowerCase()}`,
     )
   })
 
   it('keeps "Held until I turn it off" for the next game, and the button letting go forgets it', async () => {
-    const { h, user } = mount()
+    const { h, user } = await mount()
     await user.click(trigger())
     await user.click(await screen.findByRole('menuitemradio', { name: /^Held until I turn it off/ }))
     expect(flowPrefs().fullControlHeld).toBe(true)
-    const next = mount()
+    const next = await mount()
     expect(next.h.sentOf('FullControl')).toEqual([{ type: 'FullControl', mode: 'Held' }])
     act(() => h.deliver({ type: 'FullControl', mode: 'Held' }))
     next.unmount()
@@ -313,7 +321,7 @@ describe('over a live session', () => {
   })
 
   it('goes back to what the server holds after a reconnect', async () => {
-    const { h, user } = mount('Held')
+    const { h, user } = await mount('Held')
     expect(must(toggle())).toHaveAccessibleName('Full Control: held')
     act(() => h.net.last.fail())
     expect(must(toggle())).toHaveAttribute('aria-disabled', 'true')

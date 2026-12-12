@@ -12,7 +12,6 @@ import {
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { FullControlMode } from '@/protocol/generated'
 import { canSetStops } from '../selectors'
-import { AutoSkipToggle } from './AutoSkipToggle'
 import { FlowMenuItems } from './FlowMenu'
 import {
   FULL_CONTROL_DESCRIPTION,
@@ -35,9 +34,9 @@ const CHOICES: { mode: FullControlMode; label: string; keys?: string }[] = [
  * or Control with Shift do the same from the keyboard. It shows what the server holds, in words, so it changes when
  * the server says so and not when it is pressed; the server also turns it off by itself after the next window. It is
  * drawn only for a seat that is still in a running game, and cannot be used while the connection is down. The menu ends
- * with the pace settings (`FlowMenuItems`). With `autoSkip` the "Auto-skip triggers" switch follows in the same group.
+ * with the pace settings (`FlowMenuItems`).
  */
-export function FullControlToggle({ autoSkip = false }: { autoSkip?: boolean }) {
+export function FullControlToggle() {
   const { session } = useGame()
   const { shown, mode, online } = usePlay(
     useShallow((state) => ({
@@ -60,7 +59,7 @@ export function FullControlToggle({ autoSkip = false }: { autoSkip?: boolean }) 
       data-slot="full-control"
       {...anchor('fullcontrol')}
       data-mode={mode}
-      className="inline-flex items-center gap-0.5"
+      className="flex items-center gap-0.5"
     >
       <Button
         data-slot="full-control-toggle"
@@ -72,12 +71,12 @@ export function FullControlToggle({ autoSkip = false }: { autoSkip?: boolean }) 
         aria-keyshortcuts="Control Control+Shift"
         aria-disabled={online ? undefined : true}
         title={`${FULL_CONTROL_DESCRIPTION[mode]} ${FULL_CONTROL_KEYS.NextWindow} asks for the next window, ${FULL_CONTROL_KEYS.Held} holds it.`}
-        className="gap-1.5 px-2 text-xs aria-disabled:pointer-events-none aria-disabled:opacity-50"
+        className="min-w-0 flex-1 justify-start gap-1.5 px-2 text-xs aria-disabled:pointer-events-none aria-disabled:opacity-50"
         onClick={() => ask(toggledMode(mode))}
       >
         <Gamepad2 aria-hidden="true" />
         <span>Full Control</span>
-        <span data-slot="full-control-state" className="font-normal opacity-80">
+        <span data-slot="full-control-state" className="ml-auto font-normal opacity-80">
           {FULL_CONTROL_STATE[mode]}
         </span>
       </Button>
@@ -110,7 +109,6 @@ export function FullControlToggle({ autoSkip = false }: { autoSkip?: boolean }) 
           <FlowMenuItems />
         </DropdownMenuContent>
       </DropdownMenu>
-      {autoSkip ? <AutoSkipToggle /> : null}
     </div>
   )
 }

@@ -85,6 +85,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             position,
             bound,
             snapshots,
+            ..
         } => {
             spend_when_done(state, bound);
             let resolving = resolving_mut(state)?;

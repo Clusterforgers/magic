@@ -179,6 +179,7 @@ mod mana_trigger;
 mod manifest;
 mod mass_moves;
 mod modal;
+mod opponent_attacks;
 mod outside;
 mod p158_wholes;
 mod p159_wholes;
@@ -545,6 +546,12 @@ pub use un33_attractions::{is_visit_line, un33_visit_block as visit_block};
 /// A condition in the card writer's words, after "if" ("you control a Wizard"); none when the writer has no words for it.
 pub fn condition_text(condition: &crate::value::Condition) -> Option<String> {
     conditional::condition_texts(condition).into_iter().next()
+}
+
+/// A counted amount in the card writer's words ("the number of creatures you control"); none when the writer has no
+/// words for it.
+pub fn counting_text(amount: &crate::value::Amount) -> Option<String> {
+    defining::counting_text(amount)
 }
 
 use super::{ClauseKind, classify};

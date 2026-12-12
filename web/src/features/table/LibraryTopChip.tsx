@@ -15,12 +15,13 @@ import { TopFace } from './TopFace'
 
 /** The width of the top card's picture in the chip, in px. */
 const THUMB_PX = 20
-const THUMB_H = Math.round(THUMB_PX * 1.4)
 
 interface LibraryTopChipProps {
   /** Your own seat; the chip draws nothing for another seat or while no top card is seen. */
   player: PlayerView
   density?: Exclude<ChipDensity, 'tile'>
+  /** The width of the picture in px: 16 where the chip stands in a 28 px row (a pod panel). */
+  thumb?: number
 }
 
 /**
@@ -28,7 +29,7 @@ interface LibraryTopChipProps {
  * a legal card while a permission (Sigarda, Future Sight, Bolas's Citadel) lets you cast or play it now. The click opens
  * the card, and a click on it there casts or plays it, as a card of the graveyard does.
  */
-export function LibraryTopChip({ player, density = 'line' }: LibraryTopChipProps) {
+export function LibraryTopChip({ player, density = 'line', thumb = THUMB_PX }: LibraryTopChipProps) {
   const top = seenTop(player)
   const name = usePlay((state) => (top === undefined ? undefined : state.objectsById[top]?.name))
   const ids = useMemo(() => (top === undefined ? [] : [top]), [top])
@@ -59,9 +60,9 @@ export function LibraryTopChip({ player, density = 'line' }: LibraryTopChipProps
         <span
           aria-hidden="true"
           className="pointer-events-none relative block shrink-0 overflow-hidden rounded-[3px]"
-          style={{ width: THUMB_PX, height: THUMB_H }}
+          style={{ width: thumb, height: Math.round(thumb * 1.4) }}
         >
-          <TopFace id={top} width={THUMB_PX} />
+          <TopFace id={top} width={thumb} />
         </span>
         <Icon aria-hidden="true" className={line ? 'size-3.5' : 'size-4'} />
         <span aria-hidden="true">Top</span>

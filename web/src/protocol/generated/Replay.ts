@@ -4,13 +4,17 @@ import type { GameResult } from "./GameResult";
 import type { PlayerId } from "./PlayerId";
 
 /**
- * The answer of `GET /api/games/{id}/replay`: a finished game step by step, as one viewer may know it.
+ * The answer of `GET /api/games/{id}/replay?seat=N&page=P`: one page of a finished game step by step, as one seat knew it.
  */
 export type Replay = { 
 /**
- * The seat whose hidden cards the steps show, the asking account's own; null for public information only.
+ * The seat the asking account held; null when it held none.
  */
 seat: PlayerId | null, 
+/**
+ * The seat the steps are seen from: its hand and every card it knew are in them.
+ */
+viewer: PlayerId, 
 /**
  * Every seat's name, in seat order.
  */
@@ -20,7 +24,15 @@ names: Array<string>,
  */
 result: GameResult | null, 
 /**
- * The game in steps, each one batch of the log; the first is at `from_seq` 0 and starts the view, each other folds
- * into the view before it (`StateView::apply`).
+ * How many steps the whole replay has.
+ */
+total: number, 
+/**
+ * The index of the first of `steps` in the whole replay: a page of `?page=P` starts at `P` times the page size.
+ */
+first: number, 
+/**
+ * One page of the game in steps, each one batch of the log; the replay's first step is at `from_seq` 0 and starts
+ * the view, each other folds into the view before it (`StateView::apply`).
  */
 steps: Array<EventBatch>, };

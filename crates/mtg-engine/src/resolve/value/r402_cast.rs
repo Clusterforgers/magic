@@ -42,7 +42,7 @@ impl Scope<'_> {
                         .bounds
                         .max
                         .as_ref()
-                        .and_then(|max| self.amount(max).ok())
+                        .and_then(|max| self.amount_of(max, None).ok())
                         .and_then(|max| usize::try_from(max).ok());
                     found += most.map_or(matching, |most| matching.min(most));
                 }

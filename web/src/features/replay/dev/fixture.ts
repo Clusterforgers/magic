@@ -9,7 +9,15 @@ export const REPLAY_FIXTURE_MARKER = 'replay-fixture'
 /** The recorded two-seat game of the protocol fixture, from the coin toss to the third turn, seen from seat 0. */
 export function duelReplay(): Replay {
   const steps = lobbyStart.messages.flatMap((message) => (message.type === 'Events' ? [message] : []))
-  return { seat: 0, names: ['Ada', 'Bo'], result: { Winner: 0 }, steps }
+  return {
+    seat: 0,
+    viewer: 0,
+    names: ['Ada', 'Bo'],
+    result: { Winner: 0 },
+    total: steps.length,
+    first: 0,
+    steps,
+  }
 }
 
 /** How many steps the Commander replay has: the board, then one life lost by each opponent in turn. */
@@ -26,5 +34,5 @@ export function commanderReplay(): Replay {
     players = players.map((player, seat) => (seat === hit ? { ...player, life: player.life - 3 } : player))
     steps.push({ from_seq: 0, events: [], table: { ...table, players }, objects: [], gone: [] })
   }
-  return { seat: 0, names, result: null, steps }
+  return { seat: 0, viewer: 0, names, result: null, total: steps.length, first: 0, steps }
 }
