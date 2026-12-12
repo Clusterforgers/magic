@@ -42,6 +42,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Table and prompts
 
 - [ ] (pd1a) Your creatures at four seats of 34 permanents each on 1400x900 are 60 px or more (58 with opponents at the 44 px floor)
+- [ ] (uw2b) The By-hand chip on larger text faces (two players at 1400 px) sits clear of the face's centre, so a press pins the card
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
