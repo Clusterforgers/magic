@@ -82,6 +82,9 @@ reset
 sched 'for i in 1 2 3; do unit p$i pg "$(work p$i 1)"; done'
 check "postgres units run one at a time" "$(peak)" 1
 check "postgres units all run" "$(grep -c ' e$' "$scratch/events")" 3
+reset
+sched 'for i in 1 2; do unit "p::x#$i" pg "$(work x$i 2)"; done; unit "p::y#1" pg "$(work y1 1)"'
+check "postgres shards of one binary share the lock" "$(peak) $(tail -n 2 "$scratch/events" | tr "\n" " ")" "2 y1 s y1 e "
 
 # With a server each, the Postgres units run side by side past a held lock, each on its own URL, and stop their servers.
 pg_start() { echo "srv$BASHPID postgres://fake/$BASHPID"; }
@@ -173,7 +176,7 @@ check "cap: names the hung test" "$(grep -c 'exceeded .* a hung test' <<<"$out")
 hist="$scratch/test-secs"
 printf 'u::x\tm::a\t200\nu::x\tm::b\t100\nu::x\tm::c\t60\nu::x\tm::d\t40\nu::y\tm::a\t9\n' >"$hist"
 check "shards: plan" "$(printf 'm::d\nm::c\nm::b\nm::a\nm::new\n' | shard_plan u::x "$hist" 240 | tr '\t\n' ' |')" \
-  "1 200.2 m::a|2 200.0 m::b|2 200.0 m::c|2 200.0 m::d|1 200.2 m::new|"
+  "1 200.0 m::a|2 200.0 m::b|2 200.0 m::c|2 200.0 m::d|1 200.0 m::new|"
 check "shards: one shard under the target" "$(printf 'm::a\nm::b\n' | shard_plan u::y "$hist" 240 | cut -f1 | sort -u)" 1
 check "shards: weight" "$(history_total u::x "$hist") $(history_total u::none "$hist")" "400 0"
 fake="$scratch/fake-test"

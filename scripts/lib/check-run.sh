@@ -102,7 +102,9 @@ declare -A unit_rerun=() unit_sliced=() u_expect=() u_alone=() u_seeds=()
 # shard_first when its first one started.
 declare -A shard_total=() shard_left=() shard_first=() shard_secs=()
 queue=()
-used=0 lock_held=0 tick_pid="" run_dir="" pg_fd_open=0
+# lock_held: the units running under the Postgres lock, all shards of lock_base: shards of one binary hold different
+# tests, so their databases never meet and they share one hold of the lock.
+used=0 lock_held=0 lock_base="" tick_pid="" run_dir="" pg_fd_open=0
 
 init_units() {
   run_dir=$(mktemp -d "${TMPDIR:-/tmp}/mtg-check-run.XXXXXX")
@@ -209,12 +211,13 @@ start_ready() {
       continue
     fi
     if ((u_lock[$name])); then
-      if ((lock_held)) || { ((pg_fd_open)) && ! flock -n 9; }; then
+      if { ((lock_held)) && [[ "$lock_base" != "${name%%#*}" || "$name" != *"#"* ]]; } ||
+        { ((!lock_held && pg_fd_open)) && ! flock -n 9; }; then
         rest+=("$name")
         blocked=1
         continue
       fi
-      lock_held=1
+      lock_held=$((lock_held + 1)) lock_base="${name%%#*}"
     fi
     u_need[$name]="$need"
     launch_unit "$name" "$need"
@@ -246,8 +249,11 @@ finished_unit() {
   secs=$((SECONDS - u_start[$name]))
   used=$((used - u_need[$name]))
   if ((u_lock[$name])); then
-    ((!pg_fd_open)) || flock -u 9
-    lock_held=0
+    lock_held=$((lock_held - 1))
+    if ((lock_held <= 0)); then
+      ((!pg_fd_open)) || flock -u 9
+      lock_held=0 lock_base=""
+    fi
   fi
   unit_secs[$name]="$secs"
   if ((rc != 0)); then

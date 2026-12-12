@@ -597,9 +597,9 @@ fn no_hidden_object_reaches_any_viewer_in_games_of_planeswalkers(
     #[case] seed: u64,
 ) {
     let viewers: Vec<PlayerId> = (0..players).map(PlayerId::from_index).collect();
-    let (mut checked, mut activations, mut walker_views) = (0usize, 0usize, 0usize);
-    // A game of random bots may never cast a planeswalker, so a few seeds are played from each case.
-    for seed in seed..seed + 2 {
+    // A game of random bots may never cast a planeswalker, so a few seeds are played from each case, side by side.
+    let play = |seed: u64| {
+        let (mut checked, mut activations, mut walker_views) = (0usize, 0usize, 0usize);
         let setup = with_unique_names(loyalty_fuzz_setup(players, seed).unwrap());
         let mut shown: BTreeMap<PlayerId, std::collections::BTreeSet<ObjectId>> = BTreeMap::new();
         let engine = run_game(setup, seed, |step: &Step| {
@@ -676,7 +676,24 @@ fn no_hidden_object_reaches_any_viewer_in_games_of_planeswalkers(
             }
         });
         assert!(engine.result().is_some(), "game should finish");
-    }
+        (checked, activations, walker_views)
+    };
+    let play = &play;
+    let counts: Vec<(usize, usize, usize)> = std::thread::scope(|scope| {
+        let games: Vec<_> = (seed..seed + 2)
+            .map(|seed| scope.spawn(move || play(seed)))
+            .collect();
+        games
+            .into_iter()
+            .map(|game| {
+                game.join()
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+            })
+            .collect()
+    });
+    let (checked, activations, walker_views) = counts
+        .iter()
+        .fold((0, 0, 0), |(a, b, c), (x, y, z)| (a + x, b + y, c + z));
     assert!(
         checked > 500 && activations > 0 && walker_views > 0,
         "test must not be vacuous: {checked} hidden, {activations} activations, {walker_views} views of planeswalkers"

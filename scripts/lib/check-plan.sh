@@ -253,7 +253,7 @@ slice_tests() {
 shard_min="${MTG_SHARD_MIN:-120}"
 shard_target="${MTG_SHARD_TARGET:-240}"
 # A test without a recorded time counts this many seconds.
-shard_unknown=0.2
+shard_unknown=0.01
 
 # history_total <unit> <history file>: the recorded test-seconds of the unit, rounded down.
 history_total() {

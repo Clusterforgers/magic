@@ -149,7 +149,7 @@ unit_name() {
 # its last run, then the biggest; the first takes the most threads. A binary runs from its crate folder with the
 # environment cargo gives a test, so the feature set of the one build is the one tested.
 add_test_units() {
-  local json="$1" root kind dir target tkind exe id crate ver name env_lines row
+  local json="$1" root kind dir target tkind exe id crate ver name env_lines row weight
   local -A crate_of_dir=() bin_env=() last_secs=()
   local -a rows=() sorted=() words
   shift
@@ -179,7 +179,13 @@ add_test_units() {
     ver="${ver##*@}"
     unit_name "$crate" "$target" "$tkind"
     name="$REPLY"
-    [[ -z "${last_secs[$name]:-}" ]] || u_expect[$name]="${last_secs[$name]}"
+    # Shards weigh test-seconds: so does a whole binary with recorded tests, else the seconds of its last run.
+    weight=$(history_total "$name" "$test_secs_file")
+    if ((weight > 0)); then
+      u_expect[$name]="$weight"
+    elif [[ -n "${last_secs[$name]:-}" ]]; then
+      u_expect[$name]="${last_secs[$name]}"
+    fi
     env_lines="CARGO_MANIFEST_DIR=$dir"$'\n'"CARGO_PKG_NAME=$crate"$'\n'"CARGO_PKG_VERSION=$ver"$'\n'"RUSTC_BOOTSTRAP=1"
     env_lines+=$'\n'"${bin_env[$dir]:-}"
     words=("$exe" -Z unstable-options --report-time "$@")
@@ -192,8 +198,7 @@ add_test_units() {
     [[ "$pg_crates" != *" $crate "* ]] || kind=pg
     unit_crate[$name]="$crate"
     if [[ "${seed_slice:-all}" != all ]] && sliced_unit "$name"; then unit_sliced[$name]=1; fi
-    # A shared Postgres runs one unit at a time, so its binaries stay whole.
-    if ! is_alone "$name" && [[ "$kind" != pg || "$pg_mode" == own ]] && shard_words "$exe" "$name" "$@"; then
+    if ! is_alone "$name" && shard_words "$exe" "$name" "$@"; then
       add_shards "$name" "$kind" "$dir" "$env_lines" "$exe"
       crate_left[$crate]=$((${crate_left[$crate]:-0} + ${shard_left[$name]}))
       continue
