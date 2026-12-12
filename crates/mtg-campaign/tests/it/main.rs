@@ -11,6 +11,7 @@ mod content;
 mod descent_loot;
 mod discard_cost;
 mod duo_spread;
+mod duo_supplies;
 mod endless;
 mod events;
 mod foundry;
