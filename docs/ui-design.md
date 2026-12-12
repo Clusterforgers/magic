@@ -155,7 +155,7 @@ The table root carries `data-phase` and `phase.css` points `phase`, `phase-soft`
 
 ## Playing is legible
 
-Every play reads on the table without the log: what was played, from where, at what and what it did. The moves decorate the batch that arrived and come from public events only, as the effects of [web.md](web.md) (Table feedback).
+Every play reads on the table without the log: what was played, from where, at what and what it did. A cost in a sentence (a reason, a log line, a question, a chip) is drawn as the mana symbols of a card's cost, at the height of its words. The moves decorate the batch that arrived and come from public events only, as the effects of [web.md](web.md) (Table feedback).
 
 ### Moments
 

@@ -7,6 +7,7 @@ import { containerOf, usePlaced, useReturnFocus } from '../manual/popup'
 import { roomTitle } from '../rooms'
 import { useDoors } from '../useDoors'
 import type { Blocked, Play } from './activations'
+import { SymbolText } from '../SymbolText'
 
 /** Props of `AbilityChooser`. */
 export interface AbilityChooserProps {
@@ -106,10 +107,12 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
             onClick={() => onPick(play)}
             className="flex w-full min-w-0 flex-col rounded-md px-3 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground pointer-coarse:min-h-11 pointer-coarse:justify-center"
           >
-            <span className="break-words">{play.label}</span>
+            <span className="break-words">
+              <SymbolText text={play.label} />
+            </span>
             {play.detail === undefined ? null : (
               <span id={`${idBase}-${play.key}`} className="text-xs break-words text-muted-foreground">
-                {play.detail}
+                <SymbolText text={play.detail} />
               </span>
             )}
           </button>

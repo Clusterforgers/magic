@@ -16,6 +16,7 @@ import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 import { useDecisionHome } from '../useDecisionHome'
 import { inlineOptions } from '../home'
+import { SymbolText } from '../../SymbolText'
 
 /** More options than this get a filter field: a card name is chosen among all the cards of the game. */
 const FILTER_FROM = 12
@@ -100,7 +101,7 @@ export const ChooseOptionPrompt: PromptComponent<'ChooseOption'> = ({ options })
                 >
                   {'Color' in option ? <ManaDot type={option.Color} /> : null}
                   {'Side' in option ? <Coins aria-hidden="true" /> : null}
-                  {label}
+                  <SymbolText text={label} />
                   {key === undefined ? null : <KeyHint>{key}</KeyHint>}
                 </Button>
               )

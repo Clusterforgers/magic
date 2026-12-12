@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import type { GenericOffer } from './genericChoices'
 import { usePrompt } from './PromptContext'
 import { useUndoKey } from './undo'
+import { SymbolText } from '../SymbolText'
 
 /**
  * A button for each answer on offer, the one that backs out of the cast last, which Escape also presses. Draws nothing
@@ -29,7 +30,7 @@ export function GenericAnswers({ offer }: { offer: GenericOffer }) {
           data-cancel={choice.cancel === true ? '' : undefined}
           onClick={() => void answer(choice.answer)}
         >
-          {choice.label}
+          <SymbolText text={choice.label} />
         </Button>
       ))}
       {offer.unlisted === 0 ? null : (

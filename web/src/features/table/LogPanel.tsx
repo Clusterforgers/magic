@@ -3,6 +3,9 @@ import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import { KeywordText } from './Keyword'
+
+/** The words of a log line between its symbols, keywords marked. */
+const keywords = (text: string) => <KeywordText text={text} />
 import { cn } from '@/lib/utils'
 import { foldLog } from './logFold'
 import type { FoldedLine } from './logFold'
@@ -11,6 +14,7 @@ import { knownDoorFaces, usePrintedVersion } from './printed'
 import { doorNameOf } from './rooms'
 import { SeatDot } from './PodParts'
 import { bossOwner } from './campaign/bossAbilities'
+import { SymbolText } from './SymbolText'
 
 /** The card types of a permanent card: what a spell of another type is not. */
 const PERMANENT_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land', 'Planeswalker']
@@ -38,7 +42,7 @@ const LogLine = memo(function LogLine({ line }: { line: FoldedLine }) {
         </span>
       )}
       <span>
-        <KeywordText text={text} />
+        <SymbolText text={text} words={keywords} />
       </span>
       {spoken === '' ? null : <span className="sr-only">: {spoken}</span>}
     </li>

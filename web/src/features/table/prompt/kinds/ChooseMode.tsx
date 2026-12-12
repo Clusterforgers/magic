@@ -19,6 +19,7 @@ import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
+import { SymbolText } from '../../SymbolText'
 
 /**
  * ChooseMode: the modes of a modal spell or ability. A choice of exactly one answers at once from a button or from
@@ -114,7 +115,9 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
                   onClick={() => press(mode.index)}
                 >
                   {key === undefined ? null : <KeyHint>{key}</KeyHint>}
-                  <span className="ml-2 min-w-0">{label}</span>
+                  <span className="ml-2 min-w-0">
+                    <SymbolText text={label} />
+                  </span>
                   {count > 1 ? <span className="ml-2 text-xs">x{count}</span> : null}
                 </Button>
               )

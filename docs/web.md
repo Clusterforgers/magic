@@ -152,6 +152,7 @@ Teams (`table/teamLife.ts`, `useSeatTeam`, over the view's `house_rules.teams`):
 - Companion (`companion.ts`, `CompanionChip.tsx`, `prompt/BringCompanion.tsx`): a pod chip; the Priority prompt offers "Bring <name> to hand ({3})" while `PriorityOptions.companion` is set.
 - Player counters and effects (`playerCounters.ts`, `PlayerCounterChips.tsx`, `playerEffects.ts`, `PlayerEffectChips.tsx`): a chip per counter kind and per emblem or rule on the player (`PlayerView.effects`), with its source (`PlayerView.sources`).
 - Outside the table a card picture shows large on hover (`HoverPicture`, `hoverPreview.ts`, `hoverFit`); a deck preview card opens large on a click (`CardZoom`).
+- Symbols in sentences (`SymbolText.tsx`, `symbolPieces`): a line with braces (`{5}{U}`, `{X}`, `{T}`) draws each as `ManaMark` or `TapMark`, sized in em, the printed symbol kept `sr-only`; used by the preview's reason, the blocked tell, the log, the ticker, the decision sentence (`LiveText`), option, mode and ability labels, the attack cost line, tax chips, effect tooltips and the server notice. `RulesText` draws the same marks.
 - Card preview (`CardPreview`, `PreviewParts.tsx`, `inspect.ts`, `RulesText`, `rulesText.ts`): the picture alone in its column, each fact said once.
   - Layout: hovered, the text under the picture; pinned on a wide window, the text in a scrolling column beside it (`roomyFit`, `INFO_COLUMN_PX`, `INFO_SHARE`).
   - Head: name, type line and cost; the reason a card cannot be used; the face switch; a stack entry's summary.

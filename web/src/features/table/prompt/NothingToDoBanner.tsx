@@ -1,5 +1,6 @@
 import { NOTE_SHORT, NOTE_TEXT, useNothingToDo } from './nothingToDo'
 import { useRewound } from './rewound'
+import { SymbolText } from '../SymbolText'
 
 /**
  * Says in plain words that the player has no attackers or blockers, or that a play they began was taken back and why.
@@ -17,7 +18,7 @@ export function NothingToDoBanner({ beside = false }: { beside?: boolean }) {
     <div aria-live="polite" data-slot="nothing-to-do-region" className="basis-full empty:hidden">
       {rewound === null ? null : (
         <p data-slot="rewound" title={beside ? rewound.text : undefined} className={look}>
-          {rewound.text}
+          <SymbolText text={rewound.text} />
         </p>
       )}
       {note === null ? null : (
