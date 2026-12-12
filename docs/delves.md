@@ -322,7 +322,7 @@ A new run stores the content generation it is made with (`RunEvent::Content`, `C
 |---|---|---|---|---|---|---|
 | Warrens | 47 %, 7, 30 %, 0 % | 60 %, 8, 40 %, 13 %, 66 % | 57 %, 9, 53 %, 10 %, 48 % | 60 %, 9, 53 %, 10 %, 46 % | 53 %, 8, 43 %, 13 %, 43 % | 57 %, 8, 50 %, 7 %, 46 % |
 | Drowned Spire | 60 %, 9, 57 %, 3 % | 53 %, 9, 63 %, 13 %, 61 % | | 67 %, 11, 73 %, 13 %, 43 % | | |
-| Ember Foundry | 67 %, 8, 43 %, 7 % | 57 %, 9, 57 %, 17 %, 62 % | 47 %, 10, 70 %, 7 %, 48 % | | | |
+| Ember Foundry | 67 %, 8, 43 %, 7 % | 57 %, 9, 57 %, 17 %, 62 % | 53 %, 9, 67 %, 7 %, 45 % | | | |
 | Gloamwood | 67 %, 9, 53 %, 0 % | 60 %, 9, 57 %, 20 %, 63 % | 57 %, 9, 63 %, 7 %, 47 % | 63 %, 10, 67 %, 7 %, 44 % | | |
 
-- Levers found: the boss's additional land is the strongest lever for small parties (Supplies in place of Reinforcements move two heroes by about 20 points; dropping the Foundry's Supplies against two moves it from 37 to 57 %); beyond three heroes more draws stop paying (the boss empties its library), so the party grows the boss's offence instead (Warbands); deep runs are set by the boss's relics. The most pressed of two heroes takes 60 to 66 % at every cap tried, since pressure comes in a few large blows. A cell of four to six heroes takes two to seven hours on four threads.
+- Levers found: the boss's additional land is the strongest lever for small parties (Supplies in place of Reinforcements move two heroes by about 20 points; dropping the Foundry's Supplies against two moves it from 37 to 57 %, while against three they are worth 30 points and come as a Warband, 45 to 58 % over 60 fights); beyond three heroes more draws stop paying (the boss empties its library), so the party grows the boss's offence instead (Warbands); deep runs are set by the boss's relics. The most pressed of two heroes takes 60 to 66 % at every cap tried, since pressure comes in a few large blows. A cell of four to six heroes takes two to seven hours on four threads.
