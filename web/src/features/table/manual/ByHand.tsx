@@ -29,8 +29,8 @@ export function ByHandList({
 }
 
 /**
- * Where a mark sits: over the picture, at the head of its corner; as a chip among the text face's; or in the bottom
- * left corner of a small text face, whose middle stays the card's own to press.
+ * Where a mark sits: over the picture, at the head of its corner; as a chip in a stack row; or in the bottom left
+ * corner of a text face (the icon alone), whose middle stays the card's own to press.
  */
 export type ByHandSpot = 'corner' | 'chip' | 'foot'
 
@@ -86,7 +86,7 @@ export function ByHandMark({ object, spot, compact, text }: ByHandMarkProps) {
       )}
     >
       <Hand aria-hidden="true" className="size-3 shrink-0" />
-      {compact ? null : <span>{partial ? 'Partial' : 'By hand'}</span>}
+      {compact || spot === 'foot' ? null : <span>{partial ? 'Partial' : 'By hand'}</span>}
     </span>
   )
 }

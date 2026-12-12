@@ -49,8 +49,7 @@ async function someCards(page: Page): Promise<Locator[]> {
 
 /**
  * A point of `card`, relative to it, off its marks (its middle where every point is one): a press on a mark is the
- * mark's (the By-hand chip opens its clause list), and on a text face above the smallest the chip can stand in the
- * middle.
+ * mark's (the By-hand mark opens its clause list).
  */
 async function faceSpot(card: Locator): Promise<{ x: number; y: number }> {
   return card.evaluate((element) => {
@@ -68,14 +67,13 @@ async function faceSpot(card: Locator): Promise<{ x: number; y: number }> {
   })
 }
 
-/** The small faces (70 px and under) of marked cards whose middle is on the By-hand mark: none, the mark is in a corner. */
+/** The faces of marked cards whose middle is on the By-hand mark: none, the mark is in a corner. */
 async function coveredMiddles(page: Page): Promise<number> {
   return page.evaluate(() => {
     let covered = 0
     for (const card of document.querySelectorAll<HTMLElement>('button[data-object-id]')) {
       const rect = card.getBoundingClientRect()
-      if (rect.width === 0 || rect.width > 70 || card.querySelector('[data-slot="card-support"]') === null)
-        continue
+      if (rect.width === 0 || card.querySelector('[data-slot="card-support"]') === null) continue
       const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
       if (card.contains(hit) && hit?.closest('[data-slot="card-support"]') != null) covered += 1
     }
@@ -91,7 +89,7 @@ for (const [mode, query] of MODES) {
       await open(page, query, width, height)
       const panel = page.getByTestId('card-preview')
       const phone = width < 640
-      // A press on the middle of a small card is the card's: its By-hand mark stands in a corner.
+      // A press on the middle of a card is the card's: its By-hand mark stands in a corner.
       expect(await coveredMiddles(page)).toBe(0)
       const sizes: Rect[] = []
       for (const card of await someCards(page)) {

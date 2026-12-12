@@ -13,6 +13,7 @@ import { playerOf } from '../../selectors'
 import { clockKind } from '../../prompt/clockText'
 import { ownDecision } from '../../prompt/ownDecision'
 import { ResponseClock } from '../../prompt/ResponseClock'
+import { lazyPart } from '../../lazyPart'
 import { GAME_OVER, MANA_KINDS, OUT_OF_GAME } from '../offers'
 import { AmountField } from './AmountField'
 import { pendingLook } from './arrange'
@@ -25,7 +26,7 @@ import { COMMAND_ICONS } from './icons'
 import { LifeCounter } from './LifeCounter'
 import { RollChoice } from './RollChoice'
 import { RowButton } from './RowButton'
-import { TokenChoice } from './TokenChoice'
+
 import { useRevealOnOpen } from './reveal'
 import type { Command, CommandId, PanelDraft, PanelGroup, PanelInput, PanelSeat } from './commands'
 
@@ -34,6 +35,10 @@ const loadLook = () => import('./LookTopBody')
 const loadTutor = () => import('./TutorBody')
 const LookTopBody = lazy(() => loadLook().then((module) => ({ default: module.LookTopBody })))
 const TutorBody = lazy(() => loadTutor().then((module) => ({ default: module.TutorBody })))
+const TOKEN = lazyPart(() => import('./TokenChoice').then((module) => module.TokenChoice))
+
+/** Loads the code of the token chooser; the panel calls it as it mounts, so the Tokens row opens whole. */
+export const preloadTokenChoice = TOKEN.load
 
 const NO_COUNTERS: readonly (readonly [CounterKind, number])[] = []
 const NO_CARDS: readonly ObjectId[] = []
@@ -170,6 +175,7 @@ export function CommandsPanel({ initialOpen = null }: { initialOpen?: CommandId 
   useEffect(() => {
     void loadLook()
     void loadTutor()
+    void TOKEN.load()
   }, [])
   if (input === null) return null
   const groups = panelGroups(input)
@@ -382,7 +388,7 @@ function Choice({
   set,
   offers,
 }: PartProps & { kind: 'token' | 'mana'; offers: readonly TokenOfferView[] }) {
-  if (kind === 'token') return <TokenChoice draft={draft} set={set} offers={offers} />
+  if (kind === 'token') return <TOKEN.Part draft={draft} set={set} offers={offers} />
   return (
     <NativeSelect
       aria-label="Mana"

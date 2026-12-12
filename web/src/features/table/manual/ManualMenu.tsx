@@ -5,12 +5,13 @@ import { FixMarksApiContext } from '@/features/fixmarks/apiContext'
 import { FixMarkButton } from '@/features/fixmarks/FixMarkButton'
 import { describeMarkError } from '@/features/fixmarks/errors'
 import { useFixMarks } from '@/features/fixmarks/useFixMarks'
+import { whenIdle } from '@/features/cards/prefetch'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ManualAction } from '@/protocol/generated'
 import { useSeatNamer } from '../names'
 import { fixMarkGroup, fixMarkWords } from './fixMark'
-import { ManualForm } from './ManualForm'
+import { lazyPart } from '../lazyPart'
 import { ByHandList } from './ByHand'
 import { ByHandPanel } from './ByHandPanel'
 import { createMenuStore, ManualMenuContext, useMenuStore, useMenuTarget } from './menuStore'
@@ -22,6 +23,12 @@ import { manualMenu } from './offers'
 import type { Ask, ManualGroup, ManualItem } from './offers'
 import { containerOf, useCloseOutside, usePlaced, useReturnFocus } from './popup'
 import { useMenuInput } from './useMenuInput'
+
+// The form of an action that asks for more (a number, a target) is opened from the menu: its code loads apart from the table.
+const FORM = lazyPart(() => import('./ManualForm').then((module) => module.ManualForm))
+
+/** Loads the code of the manual form; the table calls it once it is idle, so the form draws without a gap. */
+export const preloadManualForm = FORM.load
 
 function focusables(panel: HTMLElement): HTMLElement[] {
   return [...panel.querySelectorAll<HTMLElement>('[role="menuitem"]')]
@@ -94,6 +101,8 @@ function Panel({ target }: { target: MenuTarget }) {
   const store = useMenuStore()
   const sender = useManualSender()
   const picks = usePickStore()
+  // An open menu is one press from its form.
+  useEffect(() => void FORM.load(), [])
   const nameOf = useSeatNamer()
   const panel = useRef<HTMLDivElement>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
@@ -211,7 +220,7 @@ function Panel({ target }: { target: MenuTarget }) {
       </div>
     ) : (
       <div className="min-h-0 overflow-y-auto overscroll-contain">
-        <ManualForm
+        <FORM.Part
           ask={ask}
           input={input}
           objects={objects}
@@ -301,6 +310,7 @@ export function ManualMenuHost() {
 export function ManualMenuProvider({ children }: { children: ReactNode }) {
   const [store] = useState(createMenuStore)
   const [picks] = useState(createPickStore)
+  useEffect(() => whenIdle(() => void FORM.load()), [])
   return (
     <ManualMenuContext value={store}>
       <PickContext value={picks}>
