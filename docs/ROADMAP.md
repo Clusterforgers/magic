@@ -78,7 +78,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load
 - [ ] (rt1n) A 4-seat bot game with 16 Exotic Orchards answers in about 0.1 ms instead of 40 ms, so the smoke gate's 20 s limit holds
-- [ ] (pf11) The `GameTable` chunk is back under 250 kB gzip (budget 252 in `web/src/bundleBudget.test.ts`)
 - [ ] (cv1) Coverage dashboard in the web over `Library::support`: states, reasons and clause spans per card, ranked by saved-deck demand (`docs/deck-check.md`)
 
 ## Product

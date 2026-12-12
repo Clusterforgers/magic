@@ -1,9 +1,9 @@
 // Goal: the Tokens row of the Commands panel also makes a custom creature: "Custom creature…" asks for a name, a power and a toughness, builds the same CreateToken action the card menu's form built (a creature, the name as its one subtype when it is letters only and no subtypes are typed), also takes colors, artifact and enchantment types, keyword abilities and typed subtypes, says what is wrong before Apply, and leaves the common tokens as they were.
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { ManualAction } from '@/protocol/generated'
 import { renderTable } from '@/test-utils/tableHarness'
-import { CommandsPanel } from './CommandsPanel'
+import { CommandsPanel, preloadTokenChoice } from './CommandsPanel'
 import { CUSTOM, START_TOKEN, tokenPreview } from './customToken'
 import type { TokenDraft } from './customToken'
 
@@ -19,6 +19,8 @@ const custom = (more: Partial<TokenDraft> = {}): TokenDraft => ({
 const creature = (name: string, power: number, toughness: number, subtypes: string[]) => ({
   Custom: { name, colors: [], types: ['Creature'], subtypes, power, toughness },
 })
+
+beforeAll(preloadTokenChoice)
 
 describe('the preview of a custom creature', () => {
   it.each<[string, TokenDraft, number, string, string, object]>([

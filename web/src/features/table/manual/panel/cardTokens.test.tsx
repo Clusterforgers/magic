@@ -1,9 +1,9 @@
 // Goal: the Tokens row offers the tokens the seat's cards make (`TableView.tokens`) between the common tokens and "Custom creature…", shows the chosen one's abilities in its own words and the card that makes it, and sends `ManualToken.Card` with the card and place; a seat whose cards make none sees no such group, and a choice the list no longer has is refused before Apply.
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { ManualAction, TokenOfferView } from '@/protocol/generated'
 import { renderTable } from '@/test-utils/tableHarness'
-import { CommandsPanel } from './CommandsPanel'
+import { CommandsPanel, preloadTokenChoice } from './CommandsPanel'
 import { cardChoice, START_TOKEN, tokenPreview } from './customToken'
 
 const SCION: TokenOfferView = {
@@ -28,6 +28,8 @@ const CLUE: TokenOfferView = {
 }
 
 const OFFERS = [SCION, CLUE]
+
+beforeAll(preloadTokenChoice)
 
 describe('the preview of a token of the seat’s cards', () => {
   it.each<[string, number, number, string, string]>([
