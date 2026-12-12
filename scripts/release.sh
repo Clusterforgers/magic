@@ -66,7 +66,7 @@ build_and_push() { # tag
   for name in server web; do
     echo "release: building magic-$name:$1"
     docker buildx build --builder "$BUILDER" --platform linux/amd64 -f "deploy/$name.Dockerfile" \
-      -t "$REGISTRY/magic-$name:$1" --push .
+      --build-arg VITE_BUILD="$1" -t "$REGISTRY/magic-$name:$1" --push .
   done
 }
 

@@ -7,6 +7,14 @@ import { lexiconStore } from '@/features/table/lexicon/lexiconStore'
 import { tourStore } from '@/features/table/tour/tourStore'
 import { FULL_CONTROL_KEY, resetFlowPrefs } from '@/play/flowPrefs'
 import { scaled } from '@/test-utils/loadFactor'
+import { guardRenderLoops } from '@/test-utils/renderLoopGuard'
+
+// A component that sets state in a loop fails its test, as it would blank the page in a game (React #185).
+const renderLoops = guardRenderLoops()
+afterEach(() => {
+  const found = renderLoops.take()
+  if (found.length > 0) throw new Error(`A component looped its renders:\n${found.join('\n')}`)
+})
 
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(cleanup)

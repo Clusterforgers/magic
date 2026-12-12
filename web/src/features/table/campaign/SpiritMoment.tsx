@@ -25,7 +25,7 @@ export function SpiritMoment() {
   )
   useEffect(() => {
     if (!open) return undefined
-    button.current?.focus()
+    button.current?.focus({ preventScroll: true })
     const close = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') setOpen(false)
     }

@@ -1,4 +1,4 @@
-import { memo, useCallback, useContext, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useFullBleed } from '@/components/appChrome'
@@ -55,6 +55,7 @@ import { useBoardSplit } from './useBoardSplit'
 import { handIdle } from './handIdle'
 import { useTheirHead } from './useTheirHead'
 import { noteResize } from './resizeSettle'
+import { noteScreen } from '@/net/clientErrors'
 import { foldsLands } from './boardSplit'
 import {
   AttackLinesContext,
@@ -154,6 +155,12 @@ const Table = memo(function Table() {
   useTheirHead(section, onHead, `${ready}|${plan.shape}|${plan.boards.join(',')}`)
   const regions = useBoardSplit(table.regions, plan, 0, head, 0)
   const size: CardSize = plan.compact ? 'compact' : 'normal'
+  // A crash report says which table it happened at.
+  const screenHint = `table ${plan.mode} ${seatCount} seats${regions.phone ? ' phone' : ''}`
+  useEffect(() => {
+    noteScreen(screenHint)
+    return () => noteScreen(null)
+  }, [screenHint])
   // A short phone keeps the boss's pod and the party's strip to one line each, so your row keeps a band of your cards.
   const short = regions.phone && shortPhone(regions.main.height)
   const folding = options.foldLands ?? FOLD_LANDS_BY_DEFAULT
@@ -182,7 +189,7 @@ const Table = memo(function Table() {
                         ref={section}
                         aria-label="Game table"
                         data-mode={plan.mode}
-                        className="relative h-dvh w-full overflow-hidden bg-table"
+                        className="relative h-dvh w-full overflow-clip bg-table"
                         style={fx.slow === 1 ? undefined : ({ '--fx-slow': fx.slow } as CSSProperties)}
                       >
                         <h1 className="sr-only">Game table</h1>

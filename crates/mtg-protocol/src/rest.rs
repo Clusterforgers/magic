@@ -12,6 +12,7 @@ mod admin_games;
 mod bulk_reads;
 mod card_support;
 mod cards;
+mod client_errors;
 mod deck_groups;
 mod decks;
 mod delves;
@@ -44,6 +45,10 @@ pub use cards::{
     CardColor, CardDetail, CardFaceView, CardHit, CardImages, CardSearchPage, DEFAULT_PER_PAGE,
     ImageLinks, MAX_PAGE, MAX_PER_PAGE, PreferredPrintingBody, PreferredPrintings, PrintingList,
     PrintingView, RulingView,
+};
+pub use client_errors::{
+    ClientErrorReport, MAX_CLIENT_ERROR_FIELD_CHARS, MAX_CLIENT_ERROR_MESSAGE_CHARS,
+    MAX_CLIENT_ERROR_STACK_CHARS,
 };
 pub use deck_groups::{
     DeckGroupChange, DeckGroupOrder, DeckGroupView, DeckGroups, MAX_DECK_GROUP_NAME_CHARS,
