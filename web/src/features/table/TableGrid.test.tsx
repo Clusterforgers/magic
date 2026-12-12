@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { must } from '@/test-utils/batches'
 import { renderTable, tablePlanOf } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
-import { gridColumns, gridRows, mainColumns } from './layout'
+import { gridColumns, gridRows, mainColumns, POD_LIFT_VARS, podLift, STRIP_PX } from './layout'
 import type { Viewport } from './layout'
 
 const SIZES: ReadonlyArray<[string, Viewport]> = [
@@ -188,5 +188,53 @@ describe('the mode at each window size', () => {
   it('opens four seats in focus mode in a window of a tablet, where three columns would be under 280 px', () => {
     const { container } = renderTable({ seats: 4, options: { viewport: { width: 768, height: 1024 } } })
     expect(container.querySelector('[data-layout]')).toHaveAttribute('data-layout', 'focus')
+  })
+})
+
+describe("the corner beside the strip is your pod's", () => {
+  const WIDE: Viewport = { width: 1440, height: 900 }
+  const main = (container: HTMLElement): HTMLElement =>
+    must(container.querySelector<HTMLElement>('[data-slot="table-main"]'))
+  const ownColumn = (container: HTMLElement): HTMLElement =>
+    must(area(container, 'own').querySelector<HTMLElement>('[data-slot="pod-column"]'))
+
+  it.each([2, 4])('lifts your pod column over the strip at a table of %i, and no other', (seats) => {
+    const { container } = renderTable({ seats, options: { viewport: WIDE } })
+    const lift = podLift(false)
+    expect(lift).toEqual({ top: STRIP_PX + 8, bottom: 0 })
+    expect(main(container).style.getPropertyValue(POD_LIFT_VARS.top)).toBe(`${lift.top}px`)
+    expect(main(container).style.getPropertyValue(POD_LIFT_VARS.bottom)).toBe('0px')
+    expect(ownColumn(container)).toHaveAttribute('data-lift')
+    expect(ownColumn(container).style.marginTop).toContain(POD_LIFT_VARS.top)
+    for (const column of area(container, 'opponents').querySelectorAll('[data-slot="pod-column"]')) {
+      expect(column).not.toHaveAttribute('data-lift')
+    }
+  })
+
+  it('keeps the pod where it stands while a choice overlay trades the strip and your board', () => {
+    const [open, closed] = [podLift(true), podLift(false)]
+    expect(open.top + open.bottom).toBe(closed.top + closed.bottom)
+    expect(open.bottom).toBe(STRIP_PX)
+  })
+
+  it('lets presses in the corner through to the pod: only the sheet of the strip takes them', () => {
+    const { container } = renderTable({ seats: 4, options: { viewport: WIDE } })
+    const strip = must(container.querySelector<HTMLElement>('[data-region="shared"]'))
+    expect(strip).toHaveClass('pointer-events-none')
+    expect(must(strip.querySelector('[data-slot="shared-sheet"]'))).toHaveClass('pointer-events-auto')
+  })
+
+  it('lifts nothing on a phone, whose pod is a line', () => {
+    const { container } = renderTable({ seats: 2, options: { viewport: { width: 390, height: 844 } } })
+    expect(main(container).style.getPropertyValue(POD_LIFT_VARS.top)).toBe('')
+    expect(container.querySelector('[data-lift]')).toBeNull()
+  })
+
+  it('says "Lands 7" on the chip of a pod column while its lands are laid out', () => {
+    const { container } = renderTable({ seats: 4, options: { viewport: WIDE, foldLands: true } })
+    const chip = must(ownColumn(container).querySelector<HTMLElement>('[data-slot="land-summary"]'))
+    expect(chip).toHaveAttribute('aria-expanded', 'true')
+    expect(chip.textContent).toMatch(/^Lands \d+/)
+    expect(chip).toHaveAccessibleName(/^Hide /)
   })
 })

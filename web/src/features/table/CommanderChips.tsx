@@ -8,6 +8,7 @@ import type { DamageLevel } from './commander'
 import { CHIP } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { playerOf } from './selectors'
+import { SymbolText } from './SymbolText'
 
 type Objects = Readonly<Record<ObjectId, ObjectView>>
 
@@ -109,7 +110,7 @@ export function TaxChips({ chips, density, className, compact = false }: ChipsPr
     >
       <Crown aria-hidden="true" className="size-3.5 shrink-0" />
       <span aria-hidden="true" className="min-w-0 truncate tabular-nums">
-        {compact ? chip.figure : chip.text}
+        {compact ? chip.figure : <SymbolText text={chip.text} />}
       </span>
     </span>
   ))

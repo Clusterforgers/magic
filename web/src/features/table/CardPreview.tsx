@@ -63,6 +63,7 @@ import { useLinks } from './useLinks'
 import { CustomPreviewBody } from './campaign/CustomPreview'
 import { emblemCard, emblemShown } from './campaign/customCards'
 import { KIND_WORDS, useTableContent } from './campaign/useBossAbilities'
+import { SymbolText } from './SymbolText'
 
 // Whole class names, so Tailwind can see them.
 const DOCK: Record<Dock, string> = {
@@ -366,7 +367,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
             data-slot="preview-reason"
             className="w-fit rounded-md border border-border bg-muted px-2 py-1 text-sm leading-snug font-medium text-foreground"
           >
-            {reason.endsWith('.') ? reason : `${reason}.`}
+            <SymbolText text={reason.endsWith('.') ? reason : `${reason}.`} />
           </p>
         )}
         {flips && pinned ? <FaceSwitch faces={faces} own={own} shown={shown} onShow={setTurned} /> : null}

@@ -393,6 +393,18 @@ export function gridRows(
   return regions.phone ? `${rows} ${DECISION_BAR_PX}px` : rows
 }
 
+/** The custom properties a lifted pod column reads its margins from (`podLift`). */
+export const POD_LIFT_VARS = { top: '--pod-lift-top', bottom: '--pod-lift-bottom' } as const
+
+/**
+ * How far your pod column reaches out of your board's row, in px: the strip starts beside the pod column, so the corner
+ * left of it is the pod's. Over the row it takes the strip and the row's padding; while a choice overlay trades the
+ * strip and your board (`choice`) the strip lies under the row, and the pod keeps the same place in the window.
+ */
+export function podLift(choice: boolean): { top: number; bottom: number } {
+  return choice ? { top: ZONE_GAP_PX, bottom: STRIP_PX } : { top: STRIP_PX + ZONE_GAP_PX, bottom: 0 }
+}
+
 /** A phone's decision bar under the hand, in px: one height in every prompt and between prompts. */
 export const DECISION_BAR_PX = 164
 

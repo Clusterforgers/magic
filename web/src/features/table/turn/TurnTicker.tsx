@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import type { TickerLine } from './feed'
 import { TICKER_LINE_MS } from './timing'
 import { useCueOptions, useTurnFeed } from './useTurnFeed'
+import { SymbolText } from '../SymbolText'
 
 interface Run {
   lines: readonly TickerLine[]
@@ -48,7 +49,7 @@ export function TurnTicker() {
           data-kind={line.kind}
           className={cn(line.kind !== 'event' && 'font-medium text-foreground')}
         >
-          {line.text}
+          <SymbolText text={line.text} />
         </span>
       )}
     </p>

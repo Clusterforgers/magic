@@ -246,6 +246,7 @@ const Table = memo(function Table() {
                                           size={size}
                                           facing="near"
                                           pod={table.pod}
+                                          liftPod
                                           foldLands={foldsLands(plan, folding, regions.phone)}
                                           oneRow={regions.phone}
                                         />
@@ -275,6 +276,11 @@ const Table = memo(function Table() {
                                     }
                                     sheet={spectator ? null : <DecisionSheet phone={regions.phone} />}
                                     choice={choice}
+                                    podCorner={
+                                      table.pod === 'aside' && plan.shape !== 'boss'
+                                        ? podColumnPx(regions.main) + ZONE_GAP_PX
+                                        : 0
+                                    }
                                   />
                                   {/* Once at the table: the prompt draws into the decision's home (`useDecisionHome`). */}
                                   {spectator ? null : <PromptHost />}

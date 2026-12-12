@@ -33,6 +33,7 @@ import type { PromptComponent } from '../types'
 import { usePrimaryKey } from '../usePrimaryKey'
 import { useObjects, useTargetNames } from '../useCombatNames'
 import { brokenJoins, joinWords } from '../r286Joins'
+import { SymbolText } from '../../SymbolText'
 
 /** The attacker's defender that is `aim`, else its first defender; undefined for an attacker with none. */
 function aimedAt(option: AttackerOption, aim: AttackTarget | undefined): AttackTarget | undefined {
@@ -424,7 +425,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       )}
       {taxed ? (
         <p data-slot="attack-cost" className="basis-full text-xs text-muted-foreground">
-          {costLine(costs, true, options.mana)}
+          <SymbolText text={costLine(costs, true, options.mana)} />
         </p>
       ) : null}
       {(options.most_at ?? []).map(([target, most]) => (
