@@ -1,4 +1,4 @@
-// Goal: a pinned card preview fits and reads at 1400x900, 1920x1080 and a 390x844 phone, in a duel, four seats, Two-Headed Giant and the boss fight: its panel is whole inside the window, the picture is as wide as the hovered preview's, the text stands beside the picture on a wide window (a panel as tall as the picture that does not change size from card to card) and in a sheet over the hand on a phone, the card it shows is not under it, no line of its text is said twice, and Close and Escape close it.
+// Goal: a pinned card preview fits and reads at 1400x900, 1920x1080 and a 390x844 phone, in a duel, four seats, Two-Headed Giant and the boss fight: its panel is whole inside the window, the picture is as wide as the hovered preview's, the text stands beside the picture on a wide window (a panel as tall as the picture that does not change size from card to card) and in a sheet over the hand on a phone, the card it shows is not under it, no line of its text is said twice, the middle of a small face is clear of its By-hand mark, and Close and Escape close it.
 import { expect, test } from './test'
 import type { Locator, Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -49,7 +49,8 @@ async function someCards(page: Page): Promise<Locator[]> {
 
 /**
  * A point of `card`, relative to it, off its marks (its middle where every point is one): a press on a mark is the
- * mark's (the By-hand chip opens its clause list), and on a small face a mark can stand in the middle.
+ * mark's (the By-hand chip opens its clause list), and on a text face above the smallest the chip can stand in the
+ * middle.
  */
 async function faceSpot(card: Locator): Promise<{ x: number; y: number }> {
   return card.evaluate((element) => {
@@ -67,6 +68,21 @@ async function faceSpot(card: Locator): Promise<{ x: number; y: number }> {
   })
 }
 
+/** The small faces (70 px and under) of marked cards whose middle is on the By-hand mark: none, the mark is in a corner. */
+async function coveredMiddles(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    let covered = 0
+    for (const card of document.querySelectorAll<HTMLElement>('button[data-object-id]')) {
+      const rect = card.getBoundingClientRect()
+      if (rect.width === 0 || rect.width > 70 || card.querySelector('[data-slot="card-support"]') === null)
+        continue
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+      if (card.contains(hit) && hit?.closest('[data-slot="card-support"]') != null) covered += 1
+    }
+    return covered
+  })
+}
+
 for (const [mode, query] of MODES) {
   for (const [width, height] of SIZES) {
     test(`${mode} at ${width}x${height}: the pinned preview fits, keeps its picture and says nothing twice`, async ({
@@ -75,6 +91,8 @@ for (const [mode, query] of MODES) {
       await open(page, query, width, height)
       const panel = page.getByTestId('card-preview')
       const phone = width < 640
+      // A press on the middle of a small card is the card's: its By-hand mark stands in a corner.
+      expect(await coveredMiddles(page)).toBe(0)
       const sizes: Rect[] = []
       for (const card of await someCards(page)) {
         await card.scrollIntoViewIfNeeded()

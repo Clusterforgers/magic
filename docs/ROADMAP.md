@@ -42,7 +42,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Table and prompts
 
-- [ ] (uw2a) The By-hand mark of a small battlefield card (about 60 px, four seats or 2HG at 1400x900) moves from the face's centre to a corner, so a press pins the card
 - [ ] (pd1a) Your creatures at four seats of 34 permanents each on 1400x900 are 60 px or more (58 with opponents at the 44 px floor)
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
