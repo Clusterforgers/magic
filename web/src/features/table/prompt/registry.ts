@@ -4,7 +4,6 @@ import { BottomCardsPrompt } from './kinds/BottomCards'
 import { ChooseCardsPrompt } from './kinds/ChooseCards'
 import { ChooseCostsPrompt } from './kinds/ChooseCosts'
 import { ChooseModePrompt } from './kinds/ChooseMode'
-import { ChooseNamePrompt } from './kinds/ChooseName'
 import { ChooseNumberPrompt } from './kinds/ChooseNumber'
 import { ChooseOptionPrompt } from './kinds/ChooseOption'
 import { ChooseReplacementPrompt } from './kinds/ChooseReplacement'
@@ -19,6 +18,7 @@ import { ScryPrompt } from './kinds/Scry'
 import { OrderTriggersPrompt } from './kinds/OrderTriggers'
 import { PayManaPrompt } from './kinds/PayMana'
 import {
+  ChooseNamePrompt,
   LoopPrompt,
   P170aAssignSectorsPrompt,
   R509BlockPilesPrompt,

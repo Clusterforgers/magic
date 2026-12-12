@@ -1,11 +1,11 @@
-// Goal: the leaderboard opens on the greatest Heat whatever order the boards come in, offers one tab per Heat from Heroic to Casual that a keyboard reaches, lists each entry with its rank, depth in words (floors cleared, then bosses beaten below them), commanders, party size and day, says when a Heat has no run yet, and says when it could not load.
+// Goal: the leaderboard opens on the greatest Heat whatever order the boards come in, offers one tab per Heat from Heroic to Casual that a keyboard reaches, lists each entry with its rank, depth in words (floors cleared, then bosses beaten below them), commanders, party size, day and a chip of its deck's origin (a precon names itself on hover; an older run has none), says when a Heat has no run yet, and says when it could not load.
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { DelveError } from '@/net/delves'
 import { renderInRouter } from '@/test-utils/router'
 import { DelvesLeaderboard } from './DelvesLeaderboard'
-import { depthWords } from './model'
+import { depthWords, originChip } from './model'
 import { delveView, fakeDelves, LEADERBOARD } from './fakeDelves'
 
 describe('depthWords', () => {
@@ -20,7 +20,33 @@ describe('depthWords', () => {
   })
 })
 
+describe('originChip', () => {
+  it.each([
+    [undefined, null],
+    ['Own', { label: 'Own deck', title: 'A deck the player built' }],
+    ['BuiltIn', { label: 'Starter', title: 'A built-in starter deck' }],
+    [
+      { Precon: { name: 'Corrupting Influence' } },
+      { label: 'Precon', title: 'Precon: Corrupting Influence' },
+    ],
+  ] as const)('%j reads %j', (origin, chip) => {
+    expect(originChip(origin)).toEqual(chip)
+  })
+})
+
 describe('DelvesLeaderboard', () => {
+  it('tags each run with its deck origin, a precon by name, and an older run with none', async () => {
+    await renderInRouter(<DelvesLeaderboard client={fakeDelves(delveView())} />)
+    const list = await screen.findByRole('list', { name: 'Heroic leaderboard' })
+    const rows = within(list).getAllByRole('listitem')
+    const precon = within(rows[0]!).getByText('Precon')
+    expect(precon).toHaveAttribute('title', 'Precon: Corrupting Influence')
+    expect(within(rows[1]!).getByText('Own deck')).toBeVisible()
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Casual' }))
+    const casual = within(screen.getByRole('list', { name: 'Casual leaderboard' })).getAllByRole('listitem')
+    expect(within(casual[0]!).queryByText(/Precon|Own deck|Starter/)).toBeNull()
+  })
+
   it.each([
     ['as sent', LEADERBOARD.boards],
     ['lowest first', [...LEADERBOARD.boards].reverse()],

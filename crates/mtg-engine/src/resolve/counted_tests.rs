@@ -1,5 +1,6 @@
 //! Goal: a step that works out a variable amount notes its value and what it counts on its `StepDone`, the stack
-//! previews the same before it resolves, and a printed number or a hidden zone is never noted.
+//! previews the same before it resolves, and a printed number or a hidden zone is never noted; an `If` on how the
+//! spell was cast says what it judged on its `StepDone.branch`, and a cast says the optional costs it paid.
 
 use std::sync::Arc;
 
@@ -188,4 +189,65 @@ fn a_printed_number_or_a_hidden_zone_is_not_noted(#[case] amount: Amount) {
     let game = on_stack(&amount, vec![], vec![], 0);
     assert_eq!(resolved(&game), []);
     assert_eq!(amounts_ahead(&game, *game.stack().last().unwrap()), []);
+}
+
+/// A kicker sorcery whose effect asks whether it was kicked, cast with the optional costs `paid`, as it begins to
+/// resolve; and the events of its cast.
+fn kicked_sorcery(paid: &[usize]) -> (GameState, Vec<Event>) {
+    let kicker = mtg_cards::keyword::Keyword::Kicker(Cost::mana("{W}{W}".parse().unwrap()));
+    let effect = Effect::If {
+        condition: mtg_cards::value::Condition::Kicked,
+        then: vec![Effect::GainLife {
+            who: Ref::You,
+            amount: Amount::Fixed(1),
+        }],
+        otherwise: Vec::new(),
+    };
+    let card = CardDefinition::new("Desolation Giant")
+        .with_type(CardType::Sorcery)
+        .with_rules(Ability::Keyword(kicker))
+        .with_rules(Ability::Spell {
+            targets: Vec::new(),
+            effects: vec![effect],
+        });
+    let mut game = state(vec![vec![Arc::new(card)], vec![]], vec![vec![], vec![]]);
+    let spell = game.zone(Zone::Hand(PlayerId(0)))[0];
+    let choices = Choices {
+        optional_costs: paid.to_vec(),
+        ..Choices::default()
+    };
+    let cast = crate::cast::spell_cast(&game, PlayerId(0), spell, &choices, false);
+    for event in &cast {
+        apply_event(&mut game, event).unwrap();
+    }
+    let object = *game.stack().last().unwrap();
+    apply_event(&mut game, &Event::ResolutionBegan { object }).unwrap();
+    (game, cast)
+}
+
+#[rstest]
+#[case::kicked(&[0], &["kicked"], "Desolation Giant was kicked")]
+#[case::not_kicked(&[], &[], "Desolation Giant was not kicked")]
+fn a_branch_on_the_cast_says_what_it_judged(
+    #[case] paid: &[usize],
+    #[case] words: &[&str],
+    #[case] branch: &str,
+) {
+    let (game, cast) = kicked_sorcery(paid);
+    let said = cast
+        .iter()
+        .find_map(|event| match event {
+            Event::SpellPaid { words, .. } => Some(words.clone()),
+            _ => None,
+        })
+        .unwrap_or_default();
+    assert_eq!(said, words);
+    let Progress::Done(events) = step(&game).unwrap() else {
+        panic!("the step asks nothing");
+    };
+    let judged = events.into_iter().find_map(|event| match event {
+        Event::StepDone { branch, .. } => Some(branch),
+        _ => None,
+    });
+    assert_eq!(judged.unwrap().as_deref(), Some(branch));
 }

@@ -174,7 +174,11 @@ position: Array<number>,
 /**
  * The variable amounts the step worked out, which are public; left out when it counted none.
  */
-amounts?: Array<Counted>, } } | { "AbilityTriggered": { 
+amounts?: Array<Counted>, 
+/**
+ * How the step judged a condition on the way the spell was cast, which is public; left out for any other step.
+ */
+branch?: string, } } | { "AbilityTriggered": { 
 /**
  * The object with the ability, as it was; none while the viewer cannot identify it (a card in a hand).
  */

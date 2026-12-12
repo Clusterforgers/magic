@@ -57,7 +57,7 @@ pub use decks::{
     MAX_IMPORT_LINES, TableRules, UnresolvedLine, UnresolvedReason,
 };
 pub use delves::{
-    BossArtView, CreateDelve, CustomCardView, DelveAction, DelveBoard, DelveBoardEntry,
+    BossArtView, CreateDelve, CustomCardView, DeckOrigin, DelveAction, DelveBoard, DelveBoardEntry,
     DelveBossView, DelveContent, DelveDeckProblem, DelveEventView, DelveFightView,
     DelveLeaderboard, DelveList, DelveOptionView, DelveSummary, DelveView,
 };

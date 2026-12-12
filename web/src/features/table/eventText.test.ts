@@ -398,6 +398,7 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
   ],
   LoopStopped: [{ LoopStopped: { player: 1 } }, 'Bo plays on by hand instead of repeating the loop'],
   SpellCast: [{ SpellCast: { player: 1, object: 4 } }, 'Bo casts Lightning Bolt'],
+  SpellPaid: [{ SpellPaid: { object: 4, words: ['kicked'] } }, 'Lightning Bolt was cast, kicked'],
   SpellResolved: [{ SpellResolved: { object: 4 } }, 'Lightning Bolt resolves'],
   PermanentTapped: [{ PermanentTapped: { object: 3 } }, 'Forest becomes tapped'],
   PermanentUntapped: [{ PermanentUntapped: { object: 3 } }, 'Forest becomes untapped'],

@@ -1,9 +1,9 @@
-// Goal: the log says what a resolution step counted before the lines of what it did ("An ability of Oreskos Explorer: the number of players who control more lands than you is 0"), for a step the viewer sees whole or hidden, says nothing for a step that counted nothing, and folds an ability that triggered several times in a row into one line that says how many times.
+// Goal: the log says what a resolution step counted before the lines of what it did ("An ability of Oreskos Explorer: the number of players who control more lands than you is 0"), for a step the viewer sees whole or hidden, says nothing for a step that counted nothing, and folds an ability that triggered several times in a row into one line that says how many times; a cast line says the optional costs paid and the alternative cost ("with overload", "kicked twice"), a branch on how the spell was cast is a line of its own with the cards its effects moved ("Desolation Giant was kicked (2 destroyed)"), and counted reasons read from the viewer's side ("you" only for the controller).
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
 import type { Counted, EventView, PlayerId } from '@/protocol/generated'
 import { hid, pub } from '@/test-utils/turnEvents'
-import { countedLine, countedWords, triggeredTimes } from './eventText'
+import { branchLine, castWith, countedLine, countedWords, fromSide, triggeredTimes } from './eventText'
 import { foldLog } from './logFold'
 
 const NAMES = ['Alice', 'Bo']
@@ -118,5 +118,84 @@ describe('an ability that triggered several times', () => {
       'The Ring triggers 2 times (Bo): it tempts you',
     )
     expect(triggeredTimes('An ability of Soul Warden triggers', 1)).toBe('An ability of Soul Warden triggers')
+  })
+})
+
+describe('how a spell was cast', () => {
+  it.each([
+    [undefined, ''],
+    [[], ''],
+    [['kicked'], ', kicked'],
+    [['with overload', 'kicked twice', 'with buyback'], ', with overload, kicked twice and with buyback'],
+  ] as const)('paid %j reads "%s"', (paid, words) => {
+    expect(castWith(paid)).toBe(words)
+  })
+
+  it('stands on the cast line from the note after it, before the targets, and the note is no line of its own', () => {
+    const cast = pub({ SpellCast: { player: 0, object: 9, choices: { targets: [[{ Player: 1 }]] } } })
+    const paid = pub({ SpellPaid: { object: 9, words: ['with overload', 'kicked 3 times'] } })
+    expect(fold([cast, paid])).toEqual([
+      'Alice casts Fireball, with overload and kicked 3 times targeting Bo',
+    ])
+    expect(fold([cast])).toEqual(['Alice casts Fireball targeting Bo'])
+  })
+})
+
+describe('a branch on how the spell was cast', () => {
+  const branch = (text: string): EventView =>
+    pub({ StepDone: { position: [0, 0], bound: [], snapshots: [], branch: text } })
+  const destroyed = (object: number): EventView =>
+    pub({ ZoneChanged: { object, from: 'Battlefield', to: { Graveyard: 1 }, cause: 'Destroyed' } as never })
+
+  it.each([
+    [{}, 'Desolation Giant was kicked'],
+    [{ destroyed: 13 }, 'Desolation Giant was kicked (13 destroyed)'],
+    [{ destroyed: 2, sacrificed: 1 }, 'Desolation Giant was kicked (2 destroyed, 1 sacrificed)'],
+  ])('with %j moved reads "%s"', (tally, text) => {
+    expect(branchLine('Desolation Giant was kicked', tally)).toBe(text)
+  })
+
+  it('is a line of its own that counts the cards its resolution destroys, until the resolution ends', () => {
+    const lines = fold([
+      pub({ ResolutionBegan: { object: 9 } }),
+      branch('Fireball was kicked'),
+      destroyed(31),
+      destroyed(32),
+      stepDone(),
+      pub({ ResolutionEnded: { object: 9, outcome: 'Resolved' } as never }),
+      destroyed(33),
+    ])
+    expect(lines.slice(0, 2)).toEqual(['Fireball begins to resolve', 'Fireball was kicked (2 destroyed)'])
+  })
+})
+
+describe('a counted reason from the viewer side', () => {
+  it.each([
+    ['the number of creatures you control', 'the number of creatures Bo controls'],
+    ['your life total', "Bo's life total"],
+    [
+      'the number of players who control more lands than you',
+      'the number of players who control more lands than Bo',
+    ],
+    ['the number of cards in your graveyard', "the number of cards in Bo's graveyard"],
+    ['X', 'X'],
+  ])('"%s" reads "%s" for another seat', (reason, words) => {
+    expect(fromSide(reason, 'Bo')).toBe(words)
+    expect(fromSide(reason, undefined)).toBe(reason)
+  })
+
+  const castBy = (player: PlayerId): EventView[] => [
+    pub({ SpellCast: { player, object: 9 } }),
+    pub({ ResolutionBegan: { object: 9 } }),
+    stepDone([CREATURES]),
+  ]
+
+  it.each([
+    [0, 1, 'Fireball: the number of creatures Bo controls is 3'],
+    [1, 1, 'Fireball: the number of creatures you control is 3'],
+    [null, 0, 'Fireball: the number of creatures Alice controls is 3'],
+  ] as const)('viewer %s reads the step of seat %i as "%s"', (viewer, caster, text) => {
+    const lines = foldLog(logOf(castBy(caster)), names, { seats: [0, 1], viewer }).map((line) => line.text)
+    expect(lines).toContain(text)
   })
 })

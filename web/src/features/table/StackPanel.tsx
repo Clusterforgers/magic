@@ -13,7 +13,7 @@ import { SIZE } from './cardSize'
 import { ByHandMark } from './manual/ByHand'
 import { granterHolder } from './granter'
 import { ManaPips } from './ManaPips'
-import { useSeatNamer } from './names'
+import { useSeatNamer, useViewerSeat } from './names'
 import { SeatDot } from './PodParts'
 import { StackYieldMenu, yieldKeyOf } from './StackYieldMenu'
 import { hasDetail, kindKey, namedSource } from './prompt/detail/asking'
@@ -120,6 +120,7 @@ const StackItem = memo(function StackItem({
   )
   const name = useSeatNamer()
   const targetNames = useTargetNamer()
+  const viewer = useViewerSeat()
   const handlers = usePreviewHandlers(id)
   if (object === undefined) return null
   const controller = name(object.controller)
@@ -177,7 +178,10 @@ const StackItem = memo(function StackItem({
           title="The value right now; it can change before it resolves"
           className="text-xs text-muted-foreground"
         >
-          Now: {object.amounts.map(countedWords).join('; ')}
+          Now:{' '}
+          {object.amounts
+            .map((counted) => countedWords(counted, object.controller === viewer ? undefined : controller))
+            .join('; ')}
         </span>
       )}
       {top || aims === '' ? null : (

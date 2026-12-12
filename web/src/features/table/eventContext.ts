@@ -8,6 +8,8 @@ export interface EventContext {
   resolving?: ObjectId
   /** For an activation: the targets of the ability that went on the stack from the same source right after it. */
   targets?: readonly Target[]
+  /** For a cast: how it was paid, from the `SpellPaid` note after it ("with overload", "kicked twice"). */
+  paid?: readonly string[]
   /** For an answer by option index: what it answered when a coin flip follows it (the call, then which coin to keep). */
   coin?: CoinAnswer
 }
@@ -19,6 +21,25 @@ export type CoinAnswer = 'call' | 'keep'
 const LOOKAHEAD = 24
 
 const publicEvent = (view: EventView): Event | null => ('Public' in view ? view.Public : null)
+
+/** The words of the `SpellPaid` note that follows the cast of `object` at `from`, past a granted cast's yes. */
+function paidAfter(
+  events: readonly EventView[],
+  from: number,
+  object: ObjectId,
+): readonly string[] | undefined {
+  for (const view of events.slice(from + 1, from + 3)) {
+    const event = publicEvent(view)
+    if (
+      event !== null &&
+      typeof event !== 'string' &&
+      'SpellPaid' in event &&
+      event.SpellPaid.object === object
+    )
+      return event.SpellPaid.words
+  }
+  return undefined
+}
 
 /** The targets of the ability `source` put on the stack, looking at the events after `from`. */
 function activatedTargets(
@@ -93,6 +114,10 @@ export function eventContexts(events: readonly EventView[]): (EventContext | und
       return targets === undefined || targets.length === 0 ? undefined : { targets }
     }
     const by = resolving.at(-1)
+    if ('SpellCast' in event) {
+      const paid = paidAfter(events, index, event.SpellCast.object)
+      if (paid !== undefined) return by === undefined ? { paid } : { resolving: by, paid }
+    }
     if ('ChoiceMade' in event && 'Option' in event.ChoiceMade.choice) {
       const coin = coinAnswer(events, index, event.ChoiceMade.player)
       if (coin !== undefined) return by === undefined ? { coin } : { resolving: by, coin }

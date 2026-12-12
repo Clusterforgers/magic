@@ -94,8 +94,7 @@ Items that touch the running game come first; the play-session findings (pf) lea
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release, so a release needs no dev machine (`docs/deploy.md`)
 - [ ] (db1) Game event commits take milliseconds instead of 1 to 1.8 s on the replicated volume, by an owner-chosen fix: a larger `shared_buffers`, `synchronous_commit` off for event writes, or a local volume (`docs/performance.md`, Deck lists)
 - [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: the trigger scan, the target lists and the state-based actions of each step no longer read every permanent
-- [ ] (ca1a) The log says which optional cost or branch a spell took and its count ("Desolation Giant was kicked: destroys all other creatures (13 destroyed)"): kicker and additional costs on the cast line, the condition a step judged on its `StepDone`
-- [ ] (ca1b) Counted reasons read from the viewer's side ("you" is the controller for other seats), and a modal item previews the amounts of its chosen modes
+- [ ] (ca1c) A modal item previews the amounts of its chosen modes, and the cast line names the spree modes chosen
 
 ## M5 Table and prompts
 
@@ -165,7 +164,6 @@ Open card, compiler and wording items: `docs/cards-backlog.md`.
 - [ ] (dl8a) Boss brain priorities: the boss and its minions focus the biggest threat, punish the healer and break combos, at Very Hard once its clock suits the server
 - [ ] (dl8b) Whole runs won in 20 to 35 % at every party size, measured for 1 to 6 heroes and with Very Hard heroes
 - [ ] (dl13) A fifth and further themes, each with its own bosses (lieutenants of every colour and colour pair, two final bosses), events, reward pool and look
-- [ ] (dl14) The Delve leaderboard tags each run with its deck's origin: a self-made deck or a precon (and which precon)
 - [ ] (rw7) Measure the reworked bosses at each Heat and depths 0, 3 and 7 with two and four Hard heroes; tune life and the level steps
 
 ## M8 Polish and deploy

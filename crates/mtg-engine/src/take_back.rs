@@ -337,6 +337,7 @@ pub(crate) fn class(event: &Event, player: PlayerId) -> Option<TakeBackRefusal> 
         | Event::PriorityPassed { .. }
         | Event::LandPlayed { .. }
         | Event::SpellCast { .. }
+        | Event::SpellPaid { .. }
         | Event::PermanentTapped { .. }
         | Event::PermanentUntapped { .. }
         | Event::PermanentPhasedOut { .. }

@@ -222,6 +222,24 @@ pub struct DelveBoardEntry {
     pub party: u8,
     /// The day the run last changed, `YYYY-MM-DD`.
     pub date: String,
+    /// Where the player's deck came from; left out for a run whose deck says nothing of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub origin: Option<DeckOrigin>,
+}
+
+/// Where the deck of a run on the leaderboard came from.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub enum DeckOrigin {
+    /// A deck the player built and stored.
+    Own,
+    /// A preconstructed deck, by its name.
+    Precon {
+        /// The precon's name.
+        name: String,
+    },
+    /// One of the built-in decks the site ships with.
+    BuiltIn,
 }
 
 /// A custom card as the web draws it.

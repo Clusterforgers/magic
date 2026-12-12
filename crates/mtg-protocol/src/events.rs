@@ -180,6 +180,10 @@ pub enum HiddenEvent {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[ts(as = "Option<Vec<Counted>>", optional)]
         amounts: Vec<Counted>,
+        /// How the step judged a condition on the way the spell was cast, which is public; left out for any other step.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        branch: Option<String>,
     },
     /// A triggered ability triggered on a card the viewer cannot see (a card drawn, say): which ability, never the card.
     AbilityTriggered {
@@ -454,6 +458,7 @@ fn redact(before: &GameState, event: &Event, viewer: PlayerId) -> Option<HiddenE
         | Event::PriorityPassed { .. }
         | Event::LandPlayed { .. }
         | Event::SpellCast { .. }
+        | Event::SpellPaid { .. }
         | Event::SpellResolved { .. }
         | Event::PermanentTapped { .. }
         | Event::PermanentUntapped { .. }
@@ -702,6 +707,7 @@ fn r115_redact_continued(
     unseen.then(|| HiddenEvent::StepDone {
         position: position.clone(),
         amounts: Vec::new(),
+        branch: None,
     })
 }
 
@@ -790,6 +796,7 @@ fn redact_effects(before: &GameState, event: &Event, viewer: PlayerId) -> Option
             bound,
             snapshots,
             amounts,
+            branch,
         } if !bound
             .iter()
             .flat_map(|(_, targets)| targets)
@@ -802,6 +809,7 @@ fn redact_effects(before: &GameState, event: &Event, viewer: PlayerId) -> Option
             Some(HiddenEvent::StepDone {
                 position: position.clone(),
                 amounts: amounts.clone(),
+                branch: branch.clone(),
             })
         }
         _ => None,
@@ -1612,6 +1620,7 @@ mod tests {
     fn a_step_is_shown_whole_unless_it_bound_or_moved_cards_the_viewer_cannot_see() {
         let t = table();
         let step = |bound: Vec<(String, Vec<Target>)>, snapshots| Event::StepDone {
+            branch: None,
             position: vec![2],
             bound,
             snapshots,
@@ -1634,7 +1643,8 @@ mod tests {
             told(&t.state, &hidden, OTHER),
             Err(HiddenEvent::StepDone {
                 position: vec![2],
-                amounts: Vec::new()
+                amounts: Vec::new(),
+                branch: None,
             })
         );
         // A player named in a binding is always known.
@@ -1717,11 +1727,10 @@ mod tests {
                 player: OWNER,
                 cards: vec![t.hand],
             }),
-            Event::SpellCast {
-                player: OWNER,
-                object: t.hand,
-                choices: Choices::default(),
-            },
+            serde_json::from_value(
+                serde_json::json!({"SpellCast": {"player": OWNER, "object": t.hand}}),
+            )
+            .unwrap(),
             Event::DieRolled {
                 player: OWNER,
                 sides: 20,
