@@ -101,6 +101,8 @@ describe.each([
     expect(advise).toHaveLength(1)
     await user.click(must(advise[0]))
     const panel = await screen.findByRole('dialog')
+    // The panel loads once it first opens.
+    await within(panel).findByRole('button', { name: 'Suggest keep' })
     expect(within(panel).getAllByRole('listitem')).toHaveLength(hand.length)
     await user.click(within(panel).getByRole('button', { name: 'Suggest keep' }))
     await user.click(within(panel).getByRole('button', { name: 'Suggest mulligan' }))
@@ -114,7 +116,7 @@ describe.each([
     const { user, consult } = table({ status: ['Kept', 'Kept', { Bottoming: 2 }, 'Kept'] })
     await user.click(screen.getByRole('button', { name: /^Advise / }))
     const panel = await screen.findByRole('dialog')
-    const send = within(panel).getByRole('button', { name: 'Suggest 0 of 2' })
+    const send = await within(panel).findByRole('button', { name: 'Suggest 0 of 2' })
     expect(send).toBeDisabled()
     const cards = within(panel).getAllByRole('button', { pressed: false })
     await user.click(must(cards[0]))
