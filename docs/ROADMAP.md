@@ -38,7 +38,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release (`docs/deploy.md`)
 - [ ] (db1) Game event commits take milliseconds instead of 1 to 1.8 s on the replicated volume, by an owner-chosen fix (`docs/performance.md`)
 - [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: trigger scan, target lists and state-based actions no longer read every permanent
-- [ ] (ca1c) A modal item previews the amounts of its chosen modes, and the cast line names the spree modes chosen
 
 ## Table and prompts
 

@@ -72,13 +72,13 @@ pub fn amounts_ahead(state: &GameState, id: ObjectId) -> Vec<Counted> {
     let resolving = Resolving::begin(id);
     let noted = RefCell::new(Vec::new());
     let effects = rules.effects();
-    for index in 0..effects.len() {
-        let position = [index];
-        let Some(effect) = tree::effect_at(effects, &object.choices().modes, &position) else {
+    let chosen = &object.choices().modes;
+    for position in steps_ahead(effects, chosen) {
+        let Some(effect) = tree::effect_at(effects, chosen, &position) else {
             continue;
         };
         let at = Resolving {
-            position: position.to_vec(),
+            position,
             ..resolving.clone()
         };
         let scope = Scope {
@@ -101,6 +101,23 @@ pub fn amounts_ahead(state: &GameState, id: ObjectId) -> Vec<Counted> {
         crate::abilities::AbilityObject::source,
     );
     named(state, source, noted.take())
+}
+
+/// The positions `amounts_ahead` reads: each effect of the list, and for a `Modal` the effects of the modes chosen in
+/// the order they happen (a branch per mode chosen, `tree`), since which run is known from the announcement.
+fn steps_ahead(effects: &[mtg_cards::effect::Effect], chosen: &[usize]) -> Vec<Vec<usize>> {
+    let mut positions = Vec::new();
+    for (index, effect) in effects.iter().enumerate() {
+        let mtg_cards::effect::Effect::Modal { modes, .. } = effect else {
+            positions.push(vec![index]);
+            continue;
+        };
+        for (branch, mode) in chosen.iter().enumerate() {
+            let steps = modes.get(*mode).map_or(0, |mode| mode.effects.len());
+            positions.extend((0..steps).map(|step| vec![index, branch, step]));
+        }
+    }
+    positions
 }
 
 impl<'a> Scope<'a> {

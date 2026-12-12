@@ -275,3 +275,44 @@ fn the_cheapest_modes_are_an_answer_the_player_can_pay_when_the_first_ones_are_n
         .unwrap();
     assert_eq!(engine.decision().unwrap().kind.name(), "pay-mana");
 }
+
+// The cast line names each mode paid for (Spree, Tiered); Escalate's modes cost nothing of their own.
+#[rstest]
+#[case::spree_two_modes(vec![mana("{1}"), mana("{2}"), mana("{1}")], None, vec![0, 2], vec!["{1}", "{1}"])]
+#[case::spree_one_mode(vec![mana("{1}"), mana("{2}"), mana("{1}")], None, vec![1], vec!["{2}"])]
+#[case::escalate(Vec::new(), Some(mana("{1}")), vec![0, 1], vec![])]
+fn the_cast_names_the_modes_paid_for(
+    #[case] costs: Vec<Cost>,
+    #[case] extra: Option<Cost>,
+    #[case] chosen: Vec<usize>,
+    #[case] paid: Vec<&str>,
+) {
+    let spell = Spell {
+        costs,
+        extra,
+        min: 1,
+        max: None,
+    };
+    let (mut engine, card) = spell.engine(6, 0);
+    let options = cast(&mut engine, card).expect("modes to choose");
+    let expected: Vec<String> = chosen
+        .iter()
+        .zip(&paid)
+        .map(|(index, cost)| {
+            let text = options.modes[*index].label.clone().expect("a mode reads");
+            format!("paying {cost} for \"{}\"", text.trim_end_matches('.'))
+        })
+        .collect();
+    engine
+        .apply(Answer::ChooseMode(ModeChoice::Modes(chosen)))
+        .unwrap();
+    let events = engine.apply(Answer::PayMana(PayChoice::Auto)).unwrap();
+    let said = events
+        .iter()
+        .find_map(|event| match event {
+            Event::SpellPaid { words, .. } => Some(words.clone()),
+            _ => None,
+        })
+        .unwrap_or_default();
+    assert_eq!(said, expected);
+}
