@@ -40,7 +40,10 @@ use crate::state::GameState;
 use crate::text_change::TextWord;
 use crate::zones::Zone;
 
+mod picked;
 mod reads;
+
+pub(crate) use picked::{Reading, picked};
 
 use reads::{
     Traits, reads_of_condition, reads_of_modification, reads_of_ref, writes, writes_of_wanted,
@@ -591,6 +594,8 @@ pub(crate) struct Layers {
     held: BTreeMap<ObjectId, Held>,
     /// What static abilities give to players ("You have hexproof.").
     players: BTreeMap<PlayerId, PlayerHeld>,
+    /// The abilities of the battlefield readings pick from these layers.
+    pub(crate) picks: picked::Picks,
 }
 
 /// What the layers gave a player: their keywords, and the record of the effects that changed them.
@@ -603,6 +608,15 @@ pub(crate) struct PlayerHeld {
 }
 
 impl Layers {
+    /// The layers of a state with nothing to derive.
+    const fn bare() -> Layers {
+        Layers {
+            held: BTreeMap::new(),
+            players: BTreeMap::new(),
+            picks: picked::Picks::new(),
+        }
+    }
+
     /// What the layers made of the permanent `id`, or none for an object that is not on the battlefield.
     pub(crate) fn get(&self, id: ObjectId) -> Option<&Held> {
         self.held.get(&id)
@@ -621,25 +635,26 @@ impl Layers {
     }
 }
 
-/// The reading of a game that has no effect and no static ability, and of one whose pass is under way.
-static EMPTY: Layers = Layers {
-    held: BTreeMap::new(),
-    players: BTreeMap::new(),
-};
+/// The reading of a state whose pass is under way.
+static EMPTY: Layers = Layers::bare();
 
-/// The layers of a state, built when first asked for and dropped when the state changes.
+/// The layers of a state, built when first asked for and dropped when the state changes: the pass's result, or the
+/// empty reading of a state with nothing to derive, which keeps the picks of its battlefield all the same.
 #[derive(Default)]
-pub(crate) struct LayersCache(OnceLock<Layers>);
+pub(crate) struct LayersCache {
+    derived: OnceLock<Layers>,
+    bare: OnceLock<Layers>,
+}
 
 impl LayersCache {
     /// Forgets the result: the state it was built for has changed.
     pub(crate) fn reset(&mut self) {
-        self.0 = OnceLock::new();
+        *self = LayersCache::default();
     }
 
     /// Forgets the result if there is one.
     pub(crate) fn reset_if_built(&mut self) {
-        if self.0.get().is_some() {
+        if self.derived.get().is_some() || self.bare.get().is_some() {
             self.reset();
         }
     }
@@ -669,10 +684,13 @@ impl GameState {
             && !self.statics_possible
             && !self.possible.counters
             && !self.possible.suspected;
-        if nothing_to_derive || COMPUTING.with(Cell::get) {
+        if COMPUTING.with(Cell::get) {
             return &EMPTY;
         }
-        self.layers.0.get_or_init(|| {
+        if nothing_to_derive {
+            return self.layers.bare.get_or_init(Layers::bare);
+        }
+        self.layers.derived.get_or_init(|| {
             #[cfg(test)]
             COMPUTED.with(|count| count.set(count.get() + 1));
             let _computing = Computing::enter();
@@ -1157,10 +1175,7 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
         && !hasty_in_play
         && !riders_in_play
     {
-        return Layers {
-            held: BTreeMap::new(),
-            players: BTreeMap::new(),
-        };
+        return Layers::bare();
     }
     let mut held = BTreeMap::new();
     for &id in state.zone(Zone::Battlefield) {
@@ -1203,6 +1218,7 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
     Layers {
         held: pass.held,
         players: pass.players,
+        picks: picked::Picks::new(),
     }
 }
 

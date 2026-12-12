@@ -244,7 +244,7 @@ pub(crate) fn every_mode_is_legal(
 
 /// What a mode is called in the prompt: the label the card gives it, else the oracle wording of what it does (a
 /// compiled mode has no label), with the card's own name where the wording says `~`.
-fn label_of(mode: &Mode, card: Option<&str>) -> Option<String> {
+pub(crate) fn label_of(mode: &Mode, card: Option<&str>) -> Option<String> {
     mode.label.clone().or_else(|| {
         render_mode(mode).map(|text| match card {
             Some(name) => text.replace('~', name),

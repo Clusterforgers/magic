@@ -38,12 +38,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release (`docs/deploy.md`)
 - [ ] (db1) Game event commits take milliseconds instead of 1 to 1.8 s on the replicated volume, by an owner-chosen fix (`docs/performance.md`)
 - [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: trigger scan, target lists and state-based actions no longer read every permanent
-- [ ] (ca1c) A modal item previews the amounts of its chosen modes, and the cast line names the spree modes chosen
 
 ## Table and prompts
 
-- [ ] (uw2a) The By-hand mark of a small battlefield card (about 60 px, four seats or 2HG at 1400x900) moves from the face's centre to a corner, so a press pins the card
 - [ ] (pd1a) Your creatures at four seats of 34 permanents each on 1400x900 are 60 px or more (58 with opponents at the 44 px floor)
+- [ ] (uw2b) The By-hand chip on larger text faces (two players at 1400 px) sits clear of the face's centre, so a press pins the card
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
@@ -75,7 +74,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ts1n) `scripts/check.sh` puts `scripts/warm-bin` first in `PATH` and runs `scripts/tests/warm_target.sh`, so a warm worktree needs no prefix
 - [ ] (ts1m) A workspace-hack crate (cargo-hakari) fixes dependency features, so `cargo test -p mtg-engine` in a warm worktree compiles nothing
 - [ ] (dep) Cargo and web dependencies are current; runs alone between rounds (`docs/agents.md`)
-- [ ] (t5b) Bot games need fewer CPU seconds (two thirds of `affected`): in `priority_options` (70% of a game) the reason each card in hand is unplayable (`ways::hindrance_noting`), the activated abilities (`abilities_now`) and `spell_keywords::mods_naming_spell`, which walks the statics of the battlefield for every spell
+- [ ] (t5c) Bot games need fewer CPU seconds still: `ways::of` per card per priority round (alternative casts, way labels), `Spend::for_spell` traits per card, mana options per activated ability, and the `cast_way` fuzz family's 30 s
 - [ ] (ts1p) `Library::with_drafts` loads drafts on every core, so the `mtg-cli` drafts test ends within 90 s (now 170 s, half of it loading one draft at a time)
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load

@@ -266,24 +266,28 @@ fn spend_as_any(permissions: &[&Cast], ways: &mut [Way], printed: Option<&ManaCo
     }
 }
 
-/// The ways of an emerge cost a static ability gives the spell and its card does not have ("Each creature spell you cast
-/// has emerge", CR 702.119).
+/// The ways of an emerge cost a static ability gives the spell (`given`, [`crate::spell_keywords::given_to_spell`]) and
+/// its card does not have ("Each creature spell you cast has emerge", CR 702.119).
 fn r5510_given_emerge(
     state: &GameState,
-    player: PlayerId,
     id: ObjectId,
+    given: &[Keyword],
     instant: bool,
 ) -> Vec<Way> {
+    let emerge = |keyword: &&Keyword| {
+        matches!(
+            keyword,
+            Keyword::Emerge(_) | Keyword::R6701EmergeFromArtifact(_)
+        )
+    };
+    if !given.iter().any(|keyword| emerge(&keyword)) {
+        return Vec::new();
+    }
     let own_keywords: Vec<Keyword> = keywords_of(state, id).into_iter().cloned().collect();
-    crate::spell_keywords::given_to_spell(state, player, id)
-        .into_iter()
-        .filter(|keyword| {
-            matches!(
-                keyword,
-                Keyword::Emerge(_) | Keyword::R6701EmergeFromArtifact(_)
-            ) && !own_keywords.contains(keyword)
-        })
-        .flat_map(|keyword| crate::c9_emerge_ways::c9_emerge_ways(state, id, &keyword, instant))
+    given
+        .iter()
+        .filter(|keyword| emerge(keyword) && !own_keywords.contains(keyword))
+        .flat_map(|keyword| crate::c9_emerge_ways::c9_emerge_ways(state, id, keyword, instant))
         .collect()
 }
 
@@ -406,10 +410,11 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     {
         ways.push(way);
     }
-    ways.extend(r5510_given_emerge(state, player, id, instant));
+    let given = crate::spell_keywords::given_to_spell(state, player, id);
+    ways.extend(r5510_given_emerge(state, id, &given, instant));
     // An alternative cost a static ability gives the spell as it is cast ("Each creature spell you cast ... has blitz").
-    for keyword in crate::spell_keywords::given_to_spell(state, player, id) {
-        if let Some(way) = keyword_way(state, player, id, &keyword, instant)
+    for keyword in &given {
+        if let Some(way) = keyword_way(state, player, id, keyword, instant)
             && !ways.iter().any(|w| w.alternative == way.alternative)
         {
             ways.push(way);
@@ -1522,6 +1527,16 @@ fn hindrance_noting(
     if crate::prohibit::forbidden(state, crate::prohibit::Doing::Cast { player, card: id }) {
         return Some(Unplayable::Restricted);
     }
+    let ways = of(state, player, id);
+    // A card with no way, and none a mutate would give it, is judged by nothing below.
+    let unhosted = if ways.is_empty() {
+        hx29_unhosted_mutate(state, player, id, &ways)
+    } else {
+        None
+    };
+    if ways.is_empty() && unhosted.is_none() {
+        return Some(Unplayable::Cost);
+    }
     let printed_spend = Spend::for_spell(state, id, player, card.card().x_in_cost > 0);
     let all_sources = sources;
     let no_pool = ManaPool::default();
@@ -1585,7 +1600,6 @@ fn hindrance_noting(
         (cost.is_none() || !parts_payable(state, player, id, &parts)).then_some(Unplayable::Cost)
     };
     let mut nearest = None;
-    let ways = of(state, player, id);
     for way in &ways {
         match hindrance(way) {
             None => {
@@ -1597,7 +1611,7 @@ fn hindrance_noting(
     }
     // A mutating creature with nothing to merge with has no mutate way; judged as one, only its host is missing.
     if nearest < Some(Unplayable::Targets)
-        && let Some(way) = hx29_unhosted_mutate(state, player, id, &ways)
+        && let Some(way) = unhosted.or_else(|| hx29_unhosted_mutate(state, player, id, &ways))
     {
         nearest = nearest.max(hindrance(&way));
     }

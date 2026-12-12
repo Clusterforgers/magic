@@ -127,6 +127,10 @@ describe('how a spell was cast', () => {
     [[], ''],
     [['kicked'], ', kicked'],
     [['with overload', 'kicked twice', 'with buyback'], ', with overload, kicked twice and with buyback'],
+    [
+      ['paying {1} for "Destroy target artifact"', 'paying {2} for "Draw two cards"'],
+      ', paying {1} for "Destroy target artifact" and paying {2} for "Draw two cards"',
+    ],
   ] as const)('paid %j reads "%s"', (paid, words) => {
     expect(castWith(paid)).toBe(words)
   })
@@ -138,6 +142,11 @@ describe('how a spell was cast', () => {
       'Alice casts Fireball, with overload and kicked 3 times targeting Bo',
     ])
     expect(fold([cast])).toEqual(['Alice casts Fireball targeting Bo'])
+    // A spree's modes are words of the same note.
+    const spree = pub({ SpellPaid: { object: 9, words: ['paying {1} for "Destroy target artifact"'] } })
+    expect(fold([cast, spree])).toEqual([
+      'Alice casts Fireball, paying {1} for "Destroy target artifact" targeting Bo',
+    ])
   })
 })
 

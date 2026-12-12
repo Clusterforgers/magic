@@ -71,6 +71,33 @@ describe('which cards show the mark', () => {
     expect(mark()?.getAttribute('data-spot') ?? null).toBe(spot)
   })
 
+  it.each<[string, 'compact' | 'normal', 'foot' | 'chip', boolean]>([
+    ['a compact text face keeps it in a corner, off the art in its middle', 'compact', 'foot', false],
+    ['a larger text face keeps it among the chips of its art', 'normal', 'chip', true],
+  ])('%s', (_name, size, spot, inArt) => {
+    const onSelect = vi.fn()
+    renderTable({
+      fixture: buildFixture({ seats: 2, permanents: 4, hand: 2 }),
+      ui: (
+        <ManualMenuProvider>
+          <Card id={ID} size={size} highlight="legal" onSelect={onSelect} />
+        </ManualMenuProvider>
+      ),
+      state: (first) => {
+        const view = clone(must(first.view))
+        view.objects = [...view.objects, { ...card({ manual: ONE }), id: ID }]
+        return { ...first, view, objectsById: indexById(view.objects) }
+      },
+    })
+    expect(document.querySelectorAll('[data-slot="card-support"]')).toHaveLength(1)
+    expect(mark()?.getAttribute('data-spot')).toBe(spot)
+    expect(must(document.querySelector('[data-slot="card-art"]')).contains(mark())).toBe(inArt)
+    if (spot === 'foot') expect(mark()?.className).toMatch(/absolute bottom-0\.5 left-0\.5/)
+    // The art in the middle is the card's to press.
+    fireEvent.click(must(document.querySelector('[data-slot="card-art"]')))
+    expect(onSelect).toHaveBeenCalledTimes(1)
+  })
+
   it('is a chip of the text face while the picture loads and a mark at the head of the corner once it has', async () => {
     setDetailFetcher(() => Promise.reject(new Error('offline')))
     const { container } = renderHand({ object: card({ manual: STASIS, identity: { oracle_id: 'x' } }) })

@@ -66,7 +66,25 @@ fn on_stack(
     theirs: Vec<Arc<CardDefinition>>,
     x: u32,
 ) -> GameState {
-    let mut battlefield = vec![fount(amount)];
+    put_on_stack(
+        fount(amount),
+        mine,
+        theirs,
+        Choices {
+            x: Some(x),
+            ..Choices::default()
+        },
+    )
+}
+
+/// The first ability of `source` on the stack with `choices` announced, and the state it stands in.
+fn put_on_stack(
+    source: Arc<CardDefinition>,
+    mine: Vec<Arc<CardDefinition>>,
+    theirs: Vec<Arc<CardDefinition>>,
+    choices: Choices,
+) -> GameState {
+    let mut battlefield = vec![source];
     battlefield.extend(mine);
     let mut game = state(
         vec![vec![card("Bear", CardType::Creature)], vec![]],
@@ -81,10 +99,7 @@ fn on_stack(
         snapshot: snapshot(&game, source).unwrap(),
         ability: 0,
         controller: PlayerId(0),
-        choices: Choices {
-            x: Some(x),
-            ..Choices::default()
-        },
+        choices,
         cause: None,
         delayed: None,
     }));
@@ -250,4 +265,68 @@ fn a_branch_on_the_cast_says_what_it_judged(
         _ => None,
     });
     assert_eq!(judged.unwrap().as_deref(), Some(branch));
+}
+
+/// An artifact with a free modal ability: gain life equal to the creatures you control; to the lands you control; or 2.
+fn modal_fount() -> Arc<CardDefinition> {
+    let gain = |amount: &str| -> serde_json::Value {
+        let amount: Amount = serde_json::from_str(amount).unwrap();
+        let effect = Effect::GainLife {
+            who: Ref::You,
+            amount,
+        };
+        serde_json::json!({ "effects": [effect] })
+    };
+    let lands = r#"{"Count":[{"Type":"Land"},{"ControlledBy":"You"}]}"#;
+    let modal = serde_json::json!({ "Modal": {
+        "choose": { "min": 1, "max": null },
+        "modes": [gain(CREATURES_YOU_CONTROL), gain(lands), gain("2")],
+    }});
+    Arc::new(
+        CardDefinition::new("Fount")
+            .with_type(CardType::Artifact)
+            .with_rules(Ability::Activated {
+                cost: Cost(Vec::new()),
+                timing: Timing::Instant,
+                condition: None,
+                limit: None,
+                by: mtg_cards::ability::Activators::Controller,
+                from: ZoneKind::Battlefield,
+                targets: Vec::new(),
+                effects: vec![serde_json::from_value(modal).unwrap()],
+            }),
+    )
+}
+
+#[rstest]
+#[case::the_first_mode(&[0], &[(3, "the number of creatures you control")])]
+#[case::the_second_mode(&[1], &[(2, "the number of lands you control")])]
+#[case::both_in_the_order_chosen(
+    &[1, 0],
+    &[(2, "the number of lands you control"), (3, "the number of creatures you control")]
+)]
+#[case::a_mode_with_a_printed_number(&[2], &[])]
+#[case::no_mode_chosen_yet(&[], &[])]
+fn a_modal_item_previews_the_amounts_of_the_modes_chosen(
+    #[case] modes: &[usize],
+    #[case] expected: &[(i64, &str)],
+) {
+    let mut mine = bears(3);
+    mine.extend(plains(2));
+    let choices = Choices {
+        modes: modes.to_vec(),
+        ..Choices::default()
+    };
+    let game = put_on_stack(modal_fount(), mine, vec![], choices);
+    let expected: Vec<Counted> = expected
+        .iter()
+        .map(|(value, reason)| Counted {
+            value: *value,
+            reason: (*reason).to_owned(),
+        })
+        .collect();
+    assert_eq!(
+        amounts_ahead(&game, *game.stack().last().unwrap()),
+        expected
+    );
 }

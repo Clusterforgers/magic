@@ -61,7 +61,8 @@ pub(crate) use cards::{
 };
 pub(crate) use mode::{
     C11dOnce, Modal, announceable, announced_mode_options, announced_specs, enough_modes,
-    every_mode_is_legal, modal_of, mode_options, spec_bases, targets_before, unmet_target,
+    every_mode_is_legal, label_of, modal_of, mode_options, spec_bases, targets_before,
+    unmet_target,
 };
 pub(crate) use option::{OptionChooser, Optioned, pick_options};
 pub(crate) use targets::{
