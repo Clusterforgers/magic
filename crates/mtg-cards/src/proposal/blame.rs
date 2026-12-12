@@ -114,7 +114,7 @@ fn action_parts(head: &str, body: &serde_json::Map<String, Value>) -> Vec<String
             probe[head]["targets"] = targets;
         }
         if !writes(&probe) {
-            parts.push(format!("effect {}", variant(&effect)));
+            parts.push(format!("effect {}", variant(effect)));
         }
     }
     let in_frame = |list: &[Value]| {
