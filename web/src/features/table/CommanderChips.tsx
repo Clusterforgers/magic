@@ -3,7 +3,15 @@ import { useMemo } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId, ObjectView, PlayerId, PlayerView } from '@/protocol/generated'
-import { damageFraction, damageLevel, damageWords, shortName, taxChip, taxWords } from './commander'
+import {
+  briefName,
+  damageFraction,
+  damageLevel,
+  damageWords,
+  shortName,
+  taxChip,
+  taxWords,
+} from './commander'
 import type { DamageLevel } from './commander'
 import { CHIP } from './PodParts'
 import type { ChipDensity } from './PodParts'
@@ -18,6 +26,8 @@ export interface CommanderChip {
   text: string
   /** The figure alone, for a corner with no room for a name: "+4" for tax, "14/21" for damage. */
   figure: string
+  /** The short form a narrow line pod writes: "+4", "Tymna 6/21". */
+  brief: string
   words: string
   level?: DamageLevel
 }
@@ -43,11 +53,13 @@ export function taxChips(player: PlayerView | undefined, objects: Objects): Comm
     const text = taxChip(commander)
     if (text === null) return []
     const name = objects[commander.object]?.name ?? 'Commander'
+    const figure = commander.tax > 0 ? `+${commander.tax}` : `${commander.casts}×`
     return [
       {
         key: commander.object,
         text: commanders.length > 1 ? `${shortName(name)} · ${text}` : text,
-        figure: commander.tax > 0 ? `+${commander.tax}` : `${commander.casts}×`,
+        figure,
+        brief: commanders.length > 1 ? `${briefName(name)} ${figure}` : figure,
         words: taxWords(name, commander),
       },
     ]
@@ -68,6 +80,7 @@ export function damageChips(player: PlayerView | undefined, objects: Objects): C
         key: entry.commander,
         text: `${shortName(name)} ${damageFraction(entry.damage, lethal)}`,
         figure: damageFraction(entry.damage, lethal),
+        brief: `${briefName(name)} ${damageFraction(entry.damage, lethal)}`,
         words: damageWords(name, entry.damage, lethal),
         level: damageLevel(entry.damage, lethal),
       }
@@ -90,10 +103,16 @@ interface ChipsProps {
   className?: string
   /** Write the figure alone ("14/21"); the name stays in the chip's spoken name and tooltip. */
   compact?: boolean
+  /** A line pod: the chip never shrinks and writes its short form (`CommanderChip.brief`) in a pod under 28 rem. */
+  brief?: boolean
 }
 
+/** The words of a chip that has a short form: both are drawn and the pod's width shows one. */
+const FULL = 'tabular-nums @max-md:hidden'
+const BRIEF = 'hidden tabular-nums @max-md:inline'
+
 /** Tax chips, each an image named in words ("Atraxa: cast 2 times from the command zone, tax 4 mana"). */
-export function TaxChips({ chips, density, className, compact = false }: ChipsProps) {
+export function TaxChips({ chips, density, className, compact = false, brief = false }: ChipsProps) {
   return chips.map((chip) => (
     <span
       key={chip.key}
@@ -104,20 +123,26 @@ export function TaxChips({ chips, density, className, compact = false }: ChipsPr
       className={cn(
         SHAPE[density],
         density !== 'tile' && 'bg-muted',
-        'min-w-0 max-w-full text-muted-foreground',
+        brief ? 'shrink-0' : 'min-w-0 max-w-full',
+        'text-muted-foreground',
         className,
       )}
     >
       <Crown aria-hidden="true" className="size-3.5 shrink-0" />
-      <span aria-hidden="true" className="min-w-0 truncate tabular-nums">
+      <span aria-hidden="true" className={brief ? FULL : 'min-w-0 truncate tabular-nums'}>
         {compact ? chip.figure : <SymbolText text={chip.text} />}
       </span>
+      {brief ? (
+        <span aria-hidden="true" data-slot="chip-brief" className={BRIEF}>
+          {chip.brief}
+        </span>
+      ) : null}
     </span>
   ))
 }
 
 /** Commander damage chips, toned by how close each is to lethal and named in words. */
-export function DamageChips({ chips, density, className, compact = false }: ChipsProps) {
+export function DamageChips({ chips, density, className, compact = false, brief = false }: ChipsProps) {
   return chips.map((chip) => {
     const level = chip.level ?? 'plain'
     return (
@@ -130,16 +155,21 @@ export function DamageChips({ chips, density, className, compact = false }: Chip
         data-level={level}
         className={cn(
           SHAPE[density],
-          'min-w-0 max-w-full',
+          brief ? 'shrink-0' : 'min-w-0 max-w-full',
           LEVEL_TONE[level],
           level !== 'plain' && 'font-semibold',
           className,
         )}
       >
         <Swords aria-hidden="true" className="size-3.5 shrink-0" />
-        <span aria-hidden="true" className="min-w-0 truncate tabular-nums">
+        <span aria-hidden="true" className={brief ? FULL : 'min-w-0 truncate tabular-nums'}>
           {compact ? chip.figure : chip.text}
         </span>
+        {brief ? (
+          <span aria-hidden="true" data-slot="chip-brief" className={BRIEF}>
+            {chip.brief}
+          </span>
+        ) : null}
       </span>
     )
   })

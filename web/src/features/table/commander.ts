@@ -17,6 +17,13 @@ export function shortName(name: string): string {
   return head.trim() === '' ? name : head.trim()
 }
 
+/** The name a narrow chip writes: "Tymna" for "Tymna the Weaver", "Atraxa" for "Atraxa, Praetors' Voice". */
+export function briefName(name: string): string {
+  const short = shortName(name)
+  const [head = short] = short.split(/\s+(?:the|of)\s+/)
+  return head.trim() === '' ? short : head.trim()
+}
+
 /** "Cast 2× · tax {4}" while a commander was cast from the command zone or carries tax; null while neither. */
 export function taxChip(commander: Pick<CommanderView, 'casts' | 'tax'>): string | null {
   if (commander.casts === 0 && commander.tax === 0) return null

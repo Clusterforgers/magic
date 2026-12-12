@@ -54,6 +54,7 @@ import { TableGrid } from './TableGrid'
 import { useBoardSplit } from './useBoardSplit'
 import { handIdle } from './handIdle'
 import { useTheirHead } from './useTheirHead'
+import { noteResize } from './resizeSettle'
 import { foldsLands } from './boardSplit'
 import {
   AttackLinesContext,
@@ -140,7 +141,15 @@ const Table = memo(function Table() {
   )
   const [head, setHead] = useState(0)
   // Steps of 8 px, so a pod that grows by a pixel does not move the boards.
-  const onHead = useCallback((px: number) => setHead(Math.ceil(px / 8) * 8), [])
+  // A head measured anew moves both rows, as a resize does: the boards fit afresh instead of holding the size of the
+  // rows drawn before the pods were measured.
+  const headNow = useRef(0)
+  const onHead = useCallback((px: number) => {
+    const next = Math.ceil(px / 8) * 8
+    if (next !== headNow.current) noteResize(performance.now())
+    headNow.current = next
+    setHead(next)
+  }, [])
   const section = useRef<HTMLElement>(null)
   useTheirHead(section, onHead, `${ready}|${plan.shape}|${plan.boards.join(',')}`)
   const regions = useBoardSplit(table.regions, plan, 0, head, 0)

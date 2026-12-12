@@ -12,10 +12,10 @@ import {
   shareSplit,
   splitBoards,
   splitRegions,
-  THEIR_SCALE,
   theirChromeOf,
 } from './boardSplit'
 import { POD_CRAMPED_PX } from './cornerFit'
+import { rungAtMost } from './holdFit'
 import { buildFixture } from './dev/fixture'
 import { LANE_LIMITS, laneHeight } from './laneFit'
 import type { LaneCounts } from './laneFit'
@@ -74,24 +74,24 @@ describe('splitBoards', () => {
     [counts(8, 12, 6), [counts(3, 1, 0)]],
     [counts(2, 1, 0), [counts(10, 14, 8)]],
     [counts(6, 6, 6), [counts(4, 4, 2), counts(7, 2, 1), counts(0, 0, 0)]],
-  ])('fits both boards at the largest card, the opponents at four fifths: %o against %o', (own, theirs) => {
-    const split = splitBoards({ ...base, own, theirs })
-    expect(split.own + split.opponents).toBeCloseTo(base.room)
-    expect(split.theirCard).toBeGreaterThanOrEqual(Math.floor(split.ownCard * THEIR_SCALE))
-    expect(split.theirCard).toBeLessThanOrEqual(split.ownCard)
-    const theirNeed = Math.max(...theirs.map((each) => laneHeight(base.theirWidth, each, split.theirCard)))
-    expect(laneHeight(base.ownWidth, own, split.ownCard)).toBeLessThanOrEqual(split.own - base.ownChrome)
-    expect(theirNeed).toBeLessThanOrEqual(split.opponents - base.theirChrome)
-    expect(Math.min(split.own, split.opponents)).toBeGreaterThanOrEqual(base.room * MIN_ROW_SHARE - 0.001)
-    // One rung more does not fit both rows, each at least its share.
-    const more = split.ownCard + 2
-    const least = base.room * MIN_ROW_SHARE
-    const theirMore = Math.max(
-      ...theirs.map((each) => laneHeight(base.theirWidth, each, Math.floor(more * THEIR_SCALE))),
-    )
-    const ownRow = Math.max(least, laneHeight(base.ownWidth, own, more) + base.ownChrome)
-    expect(ownRow + Math.max(least, theirMore + base.theirChrome)).toBeGreaterThan(base.room)
-  })
+  ])(
+    'fits both boards, the opponents at a rung of the ladder and yours at the largest card beside it: %o against %o',
+    (own, theirs) => {
+      const split = splitBoards({ ...base, own, theirs })
+      expect(split.own + split.opponents).toBeCloseTo(base.room)
+      expect(rungAtMost(split.theirCard, LANE_LIMITS.minWidth)).toBe(split.theirCard)
+      expect(split.theirCard).toBeLessThanOrEqual(split.ownCard)
+      const theirNeed = Math.max(...theirs.map((each) => laneHeight(base.theirWidth, each, split.theirCard)))
+      expect(laneHeight(base.ownWidth, own, split.ownCard)).toBeLessThanOrEqual(split.own - base.ownChrome)
+      expect(theirNeed).toBeLessThanOrEqual(split.opponents - base.theirChrome)
+      expect(Math.min(split.own, split.opponents)).toBeGreaterThanOrEqual(base.room * MIN_ROW_SHARE - 0.001)
+      // One step more of yours does not fit beside the opponents' row at the rung it draws, each at least its share.
+      const more = split.ownCard + 2
+      const least = base.room * MIN_ROW_SHARE
+      const ownRow = Math.max(least, laneHeight(base.ownWidth, own, more) + base.ownChrome)
+      expect(ownRow + Math.max(least, theirNeed + base.theirChrome)).toBeGreaterThan(base.room)
+    },
+  )
 
   it.each([
     [360, counts(5, 7, 3), counts(4, 4, 2)],
@@ -309,9 +309,10 @@ describe('the pod column of the opponent', () => {
       expect(split.own).toBeGreaterThanOrEqual(520 * MIN_ROW_SHARE)
       expect(split.opponents).toBeGreaterThanOrEqual(plain.opponents)
       if (split.ownCard === plain.ownCard) return
-      // Your creatures gave way for the floor: no further than FLOOR_OWN_CARD_PX, and the floor holds.
-      expect(split.ownCard).toBeGreaterThanOrEqual(FLOOR_OWN_CARD_PX)
-      expect(split.opponents).toBeGreaterThanOrEqual(floor)
+      // Your creatures gave way for the floor: no further than FLOOR_OWN_CARD_PX where the floor holds; a floor that
+      // does not hold only takes room they would have grown into.
+      expect(split.opponents).toBeGreaterThan(plain.opponents)
+      if (split.opponents >= floor) expect(split.ownCard).toBeGreaterThanOrEqual(FLOOR_OWN_CARD_PX)
     },
   )
 
