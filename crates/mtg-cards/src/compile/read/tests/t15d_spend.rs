@@ -133,3 +133,14 @@ fn another_zone_or_rider_is_not_the_text(#[case] json: &str, #[case] text: &str)
         "{text}: {written:?}"
     );
 }
+
+#[test]
+fn an_amount_of_mana_keeps_the_sentence_of_its_uses_after_it() {
+    let slobad = r#"{"Activated":{"cost":["Tap",{"Sacrifice":{"filter":[{"Type":"Artifact"}]}}],"effects":[{"AddMana":{"mana":{"Fixed":["Red"]},"times":{"Stat":{"of":"Paid","stat":"ManaValue"}},"only":[{"Spell":{"types":["Artifact"]}},{"Ability":{"types":["Artifact"],"facts":["OnBattlefield"]}}]}}]}}"#;
+    let text = "{T}, Sacrifice an artifact: Add an amount of {R} equal to the sacrificed artifact's mana value. Spend this mana only to cast artifact spells or activate abilities of artifacts.";
+    let written = written_variants(&ability(slobad));
+    assert!(
+        written.iter().any(|one| same_text(one, text)),
+        "{written:?}"
+    );
+}
