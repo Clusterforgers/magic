@@ -26,6 +26,7 @@ import type {
   LogName,
   ObjectKind,
   ObjectView,
+  OpeningAdvice,
   Refusal,
   Unplayable,
   Why,
@@ -80,6 +81,7 @@ const MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   Events: true,
   Snapshot: true,
   Chat: true,
+  Consulted: true,
   Error: true,
   GameOver: true,
   Yielding: true,
@@ -256,6 +258,13 @@ export function parseMessage(value: unknown): ParsedFrame {
 }
 
 const isIdList = (value: unknown): value is number[] => isListOf(value, isCount)
+
+/** A teammate's advice on an opening decision: Keep, Mulligan, or the cards to bottom. */
+function isOpeningAdvice(value: unknown): value is OpeningAdvice {
+  if (value === 'Keep' || value === 'Mulligan') return true
+  return isRecord(value) && Object.keys(value).length === 1 && isIdList(value.Bottom)
+}
+
 const isLogName = (value: unknown): value is LogName =>
   isRecord(value) && isCount(value.object) && isText(value.name) && value.name !== ''
 // An externally tagged enum value: a bare name for a unit variant, a one-key object for the others.
@@ -803,6 +812,11 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
       if (!isCount(v.from)) return '"from" must be a seat number'
       if (!isText(v.text)) return '"text" must be text'
       return { type, from: v.from, text: v.text }
+    case 'Consulted':
+      if (!isCount(v.from)) return '"from" must be a seat number'
+      if (!isCount(v.to)) return '"to" must be a seat number'
+      if (!isOpeningAdvice(v.advice)) return '"advice" must be Keep, Mulligan or Bottom with a list of cards'
+      return { type, from: v.from, to: v.to, advice: v.advice }
     case 'Error':
       if (!isErrorCode(v.code)) return '"code" is not a known error code'
       if (!isText(v.message)) return '"message" must be text'

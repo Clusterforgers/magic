@@ -20,6 +20,7 @@ import type {
   GoBackOffer,
   GoBackRefusal,
   ObjectView,
+  OpeningAdvice,
   PictureCard,
   PlayerId,
   SeatList,
@@ -236,6 +237,15 @@ export interface PlayState {
   goBackRequest: GoBackRequest | null
   /** How the last go-back request ended (`GoBackEnded`), until it is dismissed or a new request opens. */
   goBackNotice: GoBackNotice | null
+  /** The last advice each seat was given by a teammate on its opening hand (`Consulted`, CR 805.3a), by seat. */
+  advice: Readonly<Record<PlayerId, ConsultNote>>
+}
+
+/** A teammate's advice on a seat's opening decision, with the mulligans the seat had taken when it came. */
+export interface ConsultNote {
+  from: PlayerId
+  advice: OpeningAdvice
+  mulligans: number
 }
 
 /** A request to the table: the seats still to answer and its clock. */
@@ -314,6 +324,7 @@ export function initialPlayState(): PlayState {
     goBackRefused: null,
     goBackRequest: null,
     goBackNotice: null,
+    advice: {},
   }
 }
 

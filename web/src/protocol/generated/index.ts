@@ -302,6 +302,7 @@ export type { ObjectKind } from "./ObjectKind";
 export type { ObjectRef } from "./ObjectRef";
 export type { ObjectView } from "./ObjectView";
 export type { Offer } from "./Offer";
+export type { OpeningAdvice } from "./OpeningAdvice";
 export type { OptionChoice } from "./OptionChoice";
 export type { OptionOptions } from "./OptionOptions";
 export type { OptionalCost } from "./OptionalCost";

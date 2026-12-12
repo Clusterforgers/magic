@@ -6,6 +6,7 @@ Wire protocol of `mtg-protocol`: messages, per-seat views, hidden information an
 
 - `ClientMessage` and `ServerMessage` (`message.rs`) are flat JSON objects tagged with `type`. `PROTOCOL_VERSION` rides in `Join` and `Welcome`.
 - `Manual {action}` takes a `ManualAction` at any time, outside any decision ([server.md](server.md), Manual actions); `Answer` with `PriorityAction::Manual` takes one while holding priority. An action the state does not allow is `Error{IllegalAnswer}`.
+- `Consult {to, advice}` advises a teammate on their opening decision under shared team turns (CR 805.3a); the team's seats only are told `Consulted {from, to, advice}`. Advice answers nothing.
 - ts-rs writes the TypeScript bindings to `web/src/protocol/generated/`; `MTG_UPDATE_BINDINGS=1 cargo test -p mtg-protocol bindings::` regenerates them and the drift test fails while they are stale. `mtg-core` and `mtg-engine` derive `TS` behind a `ts` feature only this crate enables.
 - Optional fields are left out while empty or false (`field?:` in TypeScript), so a game that never uses a feature has an unchanged wire form; a client reads absence as the empty value.
 

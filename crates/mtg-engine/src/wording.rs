@@ -1843,6 +1843,13 @@ pub(crate) fn choose_objects(from: &Ref, min: usize, most: usize) -> String {
     format!("Choose {up_to}{most} {}.", join(&plural(&head), &tail))
 }
 
+/// The question of a Two-Headed Giant team whose players' life totals an effect sets to `total` (CR 810.9d).
+pub(crate) fn tm1e_team_life(total: i64) -> String {
+    format!(
+        "Your team chooses one of its players: that player's life total becomes {total}, and only that player gains or loses the life."
+    )
+}
+
 #[cfg(test)]
 mod tests {
     //! Goal: target specifications, trigger patterns and the questions of discards, sacrifices, choices and library orders read as the cards say them, for the shapes the corpus and the prompts use, and a predicate with no phrase is left out instead of breaking the sentence.

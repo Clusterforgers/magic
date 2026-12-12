@@ -7,6 +7,8 @@ import type { DecisionId } from "./DecisionId";
 import type { FullControlMode } from "./FullControlMode";
 import type { ManualAction } from "./ManualAction";
 import type { ObjectId } from "./ObjectId";
+import type { OpeningAdvice } from "./OpeningAdvice";
+import type { PlayerId } from "./PlayerId";
 import type { Step } from "./Step";
 import type { StopSide } from "./StopSide";
 import type { YieldUntil } from "./YieldUntil";
@@ -46,7 +48,15 @@ answer: Answer, } | { "type": "Chat",
 /**
  * The text.
  */
-text: string, } | { "type": "Manual", 
+text: string, } | { "type": "Consult", 
+/**
+ * The teammate advised.
+ */
+to: PlayerId, 
+/**
+ * The advice.
+ */
+advice: OpeningAdvice, } | { "type": "Manual", 
 /**
  * What the seat does.
  */

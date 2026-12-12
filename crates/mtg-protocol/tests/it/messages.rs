@@ -38,6 +38,7 @@ use mtg_engine::spend::Spend;
 use mtg_engine::stack_forecast::{Change, Fate, ForecastChange, Forecasted};
 use mtg_engine::state::GameResult;
 use mtg_engine::take_back::{TakeBackKind, TakeBackOffer, TakeBackRefusal};
+use mtg_engine::tm1d_consult::OpeningAdvice;
 use mtg_engine::tokens::TokenCreated;
 use mtg_engine::triggers::{DelayedId, Triggered};
 use mtg_engine::turn::Step;
@@ -56,8 +57,8 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 
-const CLIENT_VARIANTS: usize = 26;
-const SERVER_VARIANTS: usize = 31;
+const CLIENT_VARIANTS: usize = 27;
+const SERVER_VARIANTS: usize = 32;
 
 const YIELDS: [YieldUntil; 3] = [
     YieldUntil::Resolve,
@@ -121,6 +122,7 @@ fn client_index(message: &ClientMessage) -> usize {
         ClientMessage::GoBack => 23,
         ClientMessage::GoBackVote { .. } => 24,
         ClientMessage::CancelGoBack => 25,
+        ClientMessage::Consult { .. } => 26,
     }
 }
 
@@ -158,6 +160,7 @@ fn server_index(message: &ServerMessage) -> usize {
         ServerMessage::GoBackRefused { .. } => 28,
         ServerMessage::GoBackAsked { .. } => 29,
         ServerMessage::GoBackEnded { .. } => 30,
+        ServerMessage::Consulted { .. } => 31,
     }
 }
 
@@ -675,6 +678,14 @@ fn client_samples() -> Vec<ClientMessage> {
         ClientMessage::GoBackVote { approve: true },
         ClientMessage::GoBackVote { approve: false },
         ClientMessage::CancelGoBack,
+        ClientMessage::Consult {
+            to: PlayerId(1),
+            advice: OpeningAdvice::Bottom(vec![ObjectId(4), ObjectId(9)]),
+        },
+        ClientMessage::Consult {
+            to: PlayerId(3),
+            advice: OpeningAdvice::Keep,
+        },
         ClientMessage::Join {
             protocol_version: PROTOCOL_VERSION,
             game: "table-1".into(),
@@ -1030,6 +1041,17 @@ fn server_samples() -> Vec<ServerMessage> {
             outcome,
         });
     }
+    for advice in [
+        OpeningAdvice::Keep,
+        OpeningAdvice::Mulligan,
+        OpeningAdvice::Bottom(vec![ObjectId(2)]),
+    ] {
+        out.push(ServerMessage::Consulted {
+            from: PlayerId(0),
+            to: PlayerId(1),
+            advice,
+        });
+    }
     out.push(ServerMessage::Deciding {
         seats: vec![
             DecidingView {
@@ -1244,6 +1266,14 @@ fn every_event_view_variant_round_trips() {
 #[case(
     ClientMessage::Chat { text: "hi".into() },
     json!({"type": "Chat", "text": "hi"})
+)]
+#[case(
+    ClientMessage::Consult { to: PlayerId(1), advice: OpeningAdvice::Bottom(vec![ObjectId(3)]) },
+    json!({"type": "Consult", "to": 1, "advice": {"Bottom": [3]}})
+)]
+#[case(
+    ClientMessage::Consult { to: PlayerId(1), advice: OpeningAdvice::Mulligan },
+    json!({"type": "Consult", "to": 1, "advice": "Mulligan"})
 )]
 #[case(
     ClientMessage::Preview { decision: DecisionId(7), answer: Answer::DeclareBlockers(vec![(ObjectId(3), ObjectId(4))]) },
