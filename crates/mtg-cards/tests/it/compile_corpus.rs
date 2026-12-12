@@ -28,7 +28,7 @@ fn compiled_corpus() -> Vec<(PrintedCard, Compiled)> {
     printed()
         .into_iter()
         .map(|card| {
-            let compiled = compile(&card);
+            let compiled = common::compiled(&card);
             (card, compiled)
         })
         .collect()
@@ -135,7 +135,7 @@ pub fn reproduced(corpus: &Corpus) -> BTreeSet<String> {
         .filter(|shown| {
             library
                 .card(&shown.oracle_id)
-                .is_some_and(|by_hand| reproduces(&compile(shown), by_hand))
+                .is_some_and(|by_hand| reproduces(&common::compiled(shown), by_hand))
         })
         .map(|shown| shown.name)
         .collect()

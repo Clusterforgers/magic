@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use mtg_cards::card::{Card, ImplStatus, TokenFile};
-use mtg_cards::compile::compile;
 use mtg_cards::load::{Library, Source, canonical, parse_json, slug};
 use mtg_cards::support::{PrintedCard, has_rules_text, oracle_fingerprint};
 use mtg_import::scryfall::{CardRecord, cards};
@@ -372,7 +371,7 @@ impl Corpus {
     pub fn status_problems(&self) -> Vec<String> {
         let mut problems = Vec::new();
         for shown in self.printed() {
-            let compiled = compile(&shown);
+            let compiled = super::compiled(&shown);
             let has_text = shown
                 .faces
                 .iter()
@@ -414,7 +413,7 @@ impl Corpus {
         let printed = self.printed();
         let mut sources: Vec<Source> = printed
             .iter()
-            .filter_map(|shown| compile(shown).card)
+            .filter_map(|shown| super::compiled(shown).card)
             .map(|card| source_of(&card))
             .collect();
         let with_text = printed
