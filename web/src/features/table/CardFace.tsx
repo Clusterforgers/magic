@@ -28,6 +28,7 @@ import { DoorMarks } from './DoorMarks'
 import { GrantMarks } from './GrantMarks'
 import { NoteMark, RevealedMark } from './HandMarks'
 import { ByHandMark } from './manual/ByHand'
+import { clausesOf } from './manual/clauses'
 import { ReadMark } from './manual/ReadMark'
 import { ManaPips } from './ManaPips'
 import { GlyphMark, counterGlyph, linkGlyph, noteGlyph, statusGlyph, turnedMarks } from './narrowMarks'
@@ -282,6 +283,7 @@ export function TextFace({
   const dark = token && !card
   const statText = pt ?? stat?.count ?? null
   const shortTurned = turned && size === 'compact'
+  const marked = full && clausesOf(object).length > 0
   // A compact turned face pads its stat box less, so a 50 px creature keeps room for one mark beside it.
   const statClass = cn(classes.name, parts.stat, 'leading-snug font-bold tabular-nums', shortTurned && 'px-1')
   return (
@@ -327,9 +329,6 @@ export function TextFace({
           dark ? 'bg-black/25' : 'bg-foreground/5',
         )}
       >
-        {size === 'compact' ? null : (
-          <ByHandMark object={object} spot="chip" compact={false} text={classes.text} />
-        )}
         <ReadMark object={object} spot="chip" compact={size === 'compact'} text={classes.text} />
         {chips.map((chip) => {
           const { label, tone } = chip
@@ -464,8 +463,8 @@ export function TextFace({
         )}
         {shortTurned ? <TurnedMarks chips={chips} statText={statText} statClass={statClass} /> : null}
       </span>
-      {/* In a corner: on a small face a chip in the art lies on the middle, and a press there is the card's. */}
-      {size === 'compact' ? <ByHandMark object={object} spot="foot" compact text={classes.text} /> : null}
+      {/* In a corner: a chip in the art lies on the middle of the face, and a press there is the card's. */}
+      <ByHandMark object={object} spot="foot" compact={!full} text={classes.text} />
       {/* A corner badge: the art slot shrinks to nothing on a small card, which would hide the label. */}
       {note?.label === undefined ? null : narrow ? (
         <GlyphMark
@@ -509,6 +508,8 @@ export function TextFace({
           data-slot="card-foot"
           className={cn(
             'h-1 shrink-0 group-has-[[data-slot=mana-strip]]/card:h-5',
+            // The by-hand mark stands in the bottom left corner: the type line ends above it.
+            marked && 'h-7 group-has-[[data-slot=mana-strip]]/card:h-12',
             // Two px more for the marks row of a compact turned face, so a tapped land's mark fits whole.
             turned && size === 'compact' && 'h-0.5',
           )}
@@ -519,6 +520,8 @@ export function TextFace({
           data-modified={modified ?? undefined}
           className={cn(
             statClass,
+            // The by-hand mark beside the box is taller than a short one: the lines above end clear of it.
+            marked && 'mt-1.5',
             modified === 'up' && 'border-background bg-support-verified text-background',
             modified === 'down' && 'border-background bg-destructive text-background',
           )}
