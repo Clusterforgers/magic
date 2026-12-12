@@ -96,7 +96,11 @@ declare -A u_kind=() u_dir=() u_cmd=() u_env=() u_need=() u_lock=() u_log=() u_s
 # unit_rerun <unit>: the cargo command that runs one of its tests; unit_sliced <unit>: it ran a seed slice;
 # u_expect <unit>: the seconds of its last passing run, when known.
 # u_alone <unit>: it starts once nothing else runs, takes the whole share and nothing starts beside it.
-declare -A unit_rerun=() unit_sliced=() u_expect=() u_alone=()
+# u_seeds <unit>: a shard of one seeded campaign, whose threads play its seeds (MTG_SEED_WORKERS).
+declare -A unit_rerun=() unit_sliced=() u_expect=() u_alone=() u_seeds=()
+# A binary that runs as shards (units "<binary>#<k>"): shard_total <binary> its shards, shard_left those still to end,
+# shard_first when its first one started.
+declare -A shard_total=() shard_left=() shard_first=() shard_secs=()
 queue=()
 used=0 lock_held=0 tick_pid="" run_dir="" pg_fd_open=0
 
@@ -107,6 +111,12 @@ init_units() {
     exec 9>"$pg_lock"
     pg_fd_open=1
   fi
+}
+
+# keep_logs: copy the logs of the units into MTG_CHECK_LOGS when it is set (the seconds of every test of a run).
+keep_logs() {
+  [[ -n "${MTG_CHECK_LOGS:-}" && -n "$run_dir" && -d "$run_dir" ]] || return 0
+  mkdir -p "$MTG_CHECK_LOGS" && cp "$run_dir"/*.log "$MTG_CHECK_LOGS"/ 2>/dev/null || true
 }
 
 # add_unit <name> <kind: tests|pg|web> <dir> <threads> <env lines> <command words, one per line>
@@ -140,7 +150,12 @@ launch_unit() {
       }
       envs+=("DATABASE_URL=${server#* }")
     fi
-    "${limit[@]}" env "RUST_TEST_THREADS=$threads" "${envs[@]}" "${words[@]}" || rc=$?
+    if ((${u_seeds[$name]:-0})); then
+      envs=("RUST_TEST_THREADS=1" "MTG_SEED_WORKERS=$threads" "${envs[@]}")
+    else
+      envs=("RUST_TEST_THREADS=$threads" "${envs[@]}")
+    fi
+    "${limit[@]}" env "${envs[@]}" "${words[@]}" || rc=$?
     [[ -z "$server" ]] || pg_stop "${server%% *}"
     echo "$rc" >"$log.rc"
     exit "$rc"
@@ -149,6 +164,7 @@ launch_unit() {
   set +m
   running[$pid]="$name"
   u_start[$name]=$SECONDS
+  [[ "$name" != *"#"* || -v shard_first[${name%%#*}] ]] || shard_first[${name%%#*}]=$SECONDS
   used=$((used + u_need[$name]))
 }
 
@@ -182,6 +198,7 @@ start_ready() {
       need="$RUST_TEST_THREADS"
     elif [[ "$need" == auto ]] && ((expect > 0)); then
       need=$(expected_threads "$free" "$expect" "$secs_left")
+      ((!${u_seeds[$name]:-0})) || need=$(seed_threads "$free" "$expect")
     elif [[ "$need" == auto ]]; then
       need=$(unit_threads "$free" "$left")
     fi
@@ -210,6 +227,17 @@ start_ready() {
   fi
 }
 
+# shard_done <unit> <seconds>: fails for a unit that is no shard; for a shard prints the line of its binary once its last
+# shard ended ("<binary> ok (<seconds since its first shard started>s, <n> shards)") and nothing before.
+shard_done() {
+  local base="${1%%#*}"
+  [[ "$1" == *"#"* ]] || return 1
+  shard_left[$base]=$((${shard_left[$base]:-1} - 1))
+  ((shard_left[$base] > 0)) && return 0
+  shard_secs[$base]=$((SECONDS - ${shard_first[$base]:-$SECONDS}))
+  echo "[${u_kind[$1]}] $base ok (${shard_secs[$base]}s, ${shard_total[$base]:-1} shards)"
+}
+
 # finished_unit <pid> <exit code>: record a finished unit; a failure stops the run.
 finished_unit() {
   local pid="$1" rc="$2" name secs
@@ -225,7 +253,7 @@ finished_unit() {
   if ((rc != 0)); then
     unit_failed "$name" "$rc" "$secs"
   fi
-  echo "[${u_kind[$name]}] $name ok (${secs}s)"
+  shard_done "$name" "$secs" || echo "[${u_kind[$name]}] $name ok (${secs}s)"
   if declare -F on_unit_ok >/dev/null; then on_unit_ok "$name"; fi
 }
 
@@ -376,7 +404,10 @@ report_units() {
     echo "$warn"
   fi
   slowest_tests
-  for name in "${!unit_secs[@]}"; do echo "${unit_secs[$name]} $name"; done | sort -rn |
+  {
+    for name in "${!unit_secs[@]}"; do [[ "$name" == *"#"* ]] || echo "${unit_secs[$name]} $name"; done
+    for name in "${!shard_secs[@]}"; do echo "${shard_secs[$name]} $name"; done
+  } | sort -rn |
     awk '{ printf "%s%s %ss", (NR > 1 ? ", " : "units: "), $2, $1 } END { print "" }'
 }
 

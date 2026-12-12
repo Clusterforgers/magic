@@ -6,7 +6,6 @@ use std::collections::BTreeSet;
 use mtg_cards::Caps;
 use mtg_cards::ability::Ability;
 use mtg_cards::card::ImplStatus;
-use mtg_cards::compile::compile;
 use mtg_cards::proposal::{check, merge};
 
 use crate::common::{Corpus, printed};
@@ -29,16 +28,12 @@ fn the_merge_of_the_compiler_and_the_rest_of_the_hand_written_file_is_the_hand_w
     let cards = printed();
     let names: BTreeSet<String> = cards.iter().map(|c| c.name.to_lowercase()).collect();
     let caps = Caps::everything();
-    let (mut tried, mut whole) = (0, 0);
-    for printed in &cards {
-        let Some(by_hand) = library.card(&printed.oracle_id) else {
-            continue;
-        };
-        let Some(compiled) = compile(printed).card else {
-            continue;
-        };
+    // Each card merges on its own: the cards share the cores. A card that merges says whether it came out whole.
+    let merged_whole = crate::common::par_map(&cards, |printed| {
+        let by_hand = library.card(&printed.oracle_id)?;
+        let compiled = crate::common::compiled(printed).card?;
         if compiled.impl_status == ImplStatus::Full {
-            continue;
+            return None;
         }
         let read: BTreeSet<String> = compiled
             .abilities()
@@ -51,11 +46,8 @@ fn the_merge_of_the_compiler_and_the_rest_of_the_hand_written_file_is_the_hand_w
         }
         let text = serde_json::to_string(&rest).unwrap();
         let proposal = check(&text, printed, &library, &names, &caps);
-        let Some(merged) = merge(&proposal, printed, &library, &names, &caps) else {
-            continue;
-        };
-        let Some(card) = merged.rules else { continue };
-        tried += 1;
+        let merged = merge(&proposal, printed, &library, &names, &caps)?;
+        let card = merged.rules?;
         let written: BTreeSet<String> = by_hand.abilities().map(|(_, a)| data(a)).collect();
         for (_, ability) in card.abilities().filter(|(_, a)| !a.is_manual()) {
             assert!(
@@ -91,15 +83,22 @@ fn the_merge_of_the_compiler_and_the_rest_of_the_hand_written_file_is_the_hand_w
                 printed.name
             );
         }
-        if card.impl_status == ImplStatus::Full && merged.problems.is_empty() {
-            whole += 1;
+        let whole = card.impl_status == ImplStatus::Full && merged.problems.is_empty();
+        if whole {
             assert!(
                 card.abilities().all(|(_, a)| !a.is_manual()),
                 "{}: whole with a Manual ability",
                 printed.name
             );
         }
-    }
+        Some(whole)
+    });
+    let tried = merged_whole.iter().flatten().count();
+    let whole = merged_whole
+        .iter()
+        .flatten()
+        .filter(|whole| **whole)
+        .count();
     assert!(tried >= 100, "only {tried} cards merged");
     assert!(
         whole >= 50,

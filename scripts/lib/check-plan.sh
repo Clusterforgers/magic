@@ -246,6 +246,76 @@ slice_tests() {
     }'
 }
 
+# --- Shards ------------------------------------------------------------------------------------------------------
+
+# A binary whose recorded tests add up to shard_min seconds or more runs as shards: processes of about shard_target
+# test-seconds each, so its long tests start first and its tail spreads over the free threads.
+shard_min="${MTG_SHARD_MIN:-120}"
+shard_target="${MTG_SHARD_TARGET:-240}"
+# A test without a recorded time counts this many seconds.
+shard_unknown=0.2
+
+# history_total <unit> <history file>: the recorded test-seconds of the unit, rounded down.
+history_total() {
+  [[ -s "$2" ]] || {
+    echo 0
+    return
+  }
+  awk -F'\t' -v u="$1" '$1 == u { s += $3 } END { printf "%d\n", s }' "$2"
+}
+
+# shard_plan <unit> <history file> <target>: of the test names on stdin, lines "<shard>\t<seconds of the shard>\t<name>":
+# the longest test first, each into the shard with the least seconds (shard 1 the heaviest), as many shards as the
+# total takes at <target> seconds each; a test over the target fills a shard alone.
+shard_plan() {
+  local unit="$1" history="$2" target="$3"
+  [[ -f "$history" ]] || history=/dev/null
+  awk -F'\t' -v u="$unit" -v d="$shard_unknown" -v h="$history" '
+    FILENAME == h { if ($1 == u) s[$2] = $3; next }
+    $0 != "" { printf "%s\t%s\n", (($0 in s) ? s[$0] : d), $0 }' "$history" - |
+    sort -t$'\t' -k1,1gr -k2,2 |
+    awk -F'\t' -v target="$target" '
+      { t[NR] = $1; name[NR] = $2; total += $1 }
+      END {
+        n = int(total / target) + (total % target > 0 ? 1 : 0)
+        if (n < 1) n = 1
+        if (n > NR) n = NR
+        for (i = 1; i <= NR; i++) {
+          k = 1
+          for (j = 2; j <= n; j++) if (load[j] < load[k]) k = j
+          load[k] += t[i]
+          at[i] = k
+        }
+        # Number the shards heaviest first.
+        for (j = 1; j <= n; j++) {
+          r = 1
+          for (m = 1; m <= n; m++) if (load[m] > load[j] || (load[m] == load[j] && m < j)) r++
+          rank[j] = r
+        }
+        for (i = 1; i <= NR; i++) printf "%d\t%.1f\t%s\n", rank[at[i]], load[at[i]], name[i]
+      }'
+}
+
+# record_test_secs <history file> <unit>=<libtest log>...: keep the seconds of every test that passed in the logs
+# (tests under half a second are dropped, so the file holds the ones that weigh); the other entries stay.
+record_test_secs() {
+  local history="$1" arg tmp
+  shift
+  mkdir -p "$(dirname "$history")"
+  touch "$history"
+  tmp=$(mktemp "$history.XXXXXX")
+  for arg in "$@"; do
+    awk -v u="${arg%%=*}" '/^test .* \.\.\. ok <[0-9.]+s>$/ { t = $NF; gsub(/[<>s]/, "", t); printf "%s\t%s\t%s\n", u, $2, t }' \
+      "${arg#*=}"
+  done >"$tmp.new"
+  awk -F'\t' -v new="$tmp.new" '
+    FILENAME == new { ran[$1 "\t" $2] = $3; next }
+    !(($1 "\t" $2) in ran) { print }
+    END { for (k in ran) if (ran[k] + 0 >= 0.5) print k "\t" ran[k] }' "$tmp.new" "$history" >"$tmp"
+  rm -f "$tmp.new"
+  mv "$tmp" "$history"
+}
+
 # --- Thread budget -----------------------------------------------------------------------------------------------
 
 # thread_share <cores> <checks running>: the threads one check may use at once, at least 4.
@@ -268,4 +338,13 @@ unit_threads() {
 expected_threads() {
   local t=$((($1 * $2 + $3 - 1) / ($3 > 0 ? $3 : 1)))
   echo $((t < 2 ? 2 : t > 12 ? 12 : t))
+}
+
+# seed_threads <free threads> <seconds of the campaign>: the threads of a shard of one seeded campaign, about one per
+# 90 s of its last run, between 2 and 8 and within the free threads (at least 2).
+seed_threads() {
+  local t=$((($2 + 89) / 90))
+  ((t <= 8)) || t=8
+  ((t <= $1)) || t=$1
+  echo $((t < 2 ? 2 : t))
 }

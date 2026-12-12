@@ -168,4 +168,39 @@ sched 'test_timeout=0.02; unit stuck tests "echo test m::stuck has been running 
 check "cap: exit code" "$rc" 1
 check "cap: names the hung test" "$(grep -c 'exceeded .* a hung test' <<<"$out")" 1
 
+# Shards: a binary whose recorded tests weigh enough runs as processes of about the target seconds, the longest test
+# first; a shard of one seeded campaign plays its seeds on its threads, and the binary reports once.
+hist="$scratch/test-secs"
+printf 'u::x\tm::a\t200\nu::x\tm::b\t100\nu::x\tm::c\t60\nu::x\tm::d\t40\nu::y\tm::a\t9\n' >"$hist"
+check "shards: plan" "$(printf 'm::d\nm::c\nm::b\nm::a\nm::new\n' | shard_plan u::x "$hist" 240 | tr '\t\n' ' |')" \
+  "1 200.2 m::a|2 200.0 m::b|2 200.0 m::c|2 200.0 m::d|1 200.2 m::new|"
+check "shards: one shard under the target" "$(printf 'm::a\nm::b\n' | shard_plan u::y "$hist" 240 | cut -f1 | sort -u)" 1
+check "shards: weight" "$(history_total u::x "$hist") $(history_total u::none "$hist")" "400 0"
+fake="$scratch/fake-test"
+cat >"$fake" <<EOF
+#!/bin/sh
+if [ "\$1" = --list ]; then printf 'm::a: test\nm::b: test\nm::c: test\nm::d: test\n'; exit 0; fi
+shift 4
+for n in "\$@"; do echo "test \$n ... ok <1.5s>"; echo "\$n \$RUST_TEST_THREADS \${MTG_SEED_WORKERS:--}" >>$scratch/runs; done
+EOF
+chmod +x "$fake"
+: >"$scratch/runs"
+MTG_TEST_THREADS=24 sched 'unset RUST_TEST_THREADS; test_secs_file='"$hist"' seed_units=u::
+  unit_crate[u::x]=c unit_rerun[u::x]="cargo test -p c --test x --"
+  shard_words '"$fake"' u::x && add_shards u::x tests '"$scratch"' "" '"$fake"'; order_queue
+  echo "queue: ${queue[*]}"; run_units; record_test_history'
+check "shards: all ok" "$rc" 0
+check "shards: heaviest first" "$(grep '^queue:' <<<"$out")" "queue: u::x#1 u::x#2"
+check "shards: every test once" "$(cut -d' ' -f1 "$scratch/runs" | sort | tr '\n' ' ')" "m::a m::b m::c m::d "
+check "shards: the campaign plays its seeds on the threads" "$(grep '^m::a ' "$scratch/runs")" "m::a 1 3"
+check "shards: the others run as tests" "$(grep -c ' -$' "$scratch/runs")" 3
+check "shards: one line for the binary" "$(grep -c '^\[tests\] u::x' <<<"$out") $(grep -c '^\[tests\] u::x ok (.*, 2 shards)$' <<<"$out")" "1 1"
+check "shards: history follows the run" "$(grep -c $'^u::x\tm::[abcd]\t1.5$' "$hist") $(grep -c '^u::y' "$hist")" "4 1"
+printf 'u::x\tm::a\t50\n' >"$hist"
+check "shards: a light binary stays whole" "$(test_secs_file="$hist"; shard_words "$fake" u::x && echo sharded || echo whole)" whole
+check "shards: seed threads" "$(seed_threads 24 200) $(seed_threads 24 5000) $(seed_threads 4 5000) $(seed_threads 1 10)" "3 8 4 2"
+echo "test m::a ... ok <0.1s>" >"$scratch/fast.log"
+record_test_secs "$hist" "u::x=$scratch/fast.log"
+check "shards: a test that got fast leaves the history" "$(wc -l <"$hist")" 0
+
 finish check_sched
