@@ -134,7 +134,7 @@ function RuleGroup({
 }
 
 /**
- * The bulk read screen's body (docs/web.md, Bulk reads): the drafts whose clauses differ from the card only in wording,
+ * The bulk read screen's body (docs/web.md, Reviewing cards): the drafts whose clauses differ from the card only in wording,
  * grouped by the equivalence they need, every card checked; "Approve N" records one `correct` verdict per checked card.
  */
 export function BulkReadView({ api }: { api: BulkReadsApi }) {

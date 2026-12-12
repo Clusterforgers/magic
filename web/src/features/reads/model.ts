@@ -1,4 +1,4 @@
-/** The words and rules of the review screen, pure (docs/web.md, Reading cards). */
+/** The words and rules of the review screen, pure (docs/web.md, Reviewing cards). */
 import type { ReadCard, ReadQueueCard, ReadRow, ReadState } from '@/protocol/generated'
 import { BY_HAND_TITLE } from '@/lib/byHand'
 import { TO_READ } from '@/lib/toRead'

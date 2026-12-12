@@ -283,7 +283,7 @@ test.describe('the development table with 40 permanents a seat', () => {
     page,
   }) => {
     // The opening hands come before any permanent, so the boards are bare as in a real game (`bare=1`): a phone's sheet
-    // grows over the opponents' board for the hand (docs/web.md, Prompt band), which holds nothing yet.
+    // grows over the opponents' board for the hand (docs/web.md, Opening hands), which holds nothing yet.
     await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&prompt=mulligan&bare=1`)
     await page.locator(THINGS.keep).first().waitFor()
     await atEverySize(page, ['hand', 'life', 'keep'], onTable('the opening hands'))
@@ -337,7 +337,7 @@ test.describe('the development table with 40 permanents a seat', () => {
   test('fits at every size with three targeting items on the stack at rest', async ({ page }) => {
     await page.goto(`${DEV_WEB_URL}/dev/table?board=duel&prompt=priority&turn=you`)
     await page.locator(THINGS.primary).waitFor()
-    // The band keeps the stack chips to a fifth of its width (docs/ui-design.md, The band): the chips on show and the
+    // The band keeps the stack chips to a fifth of its width (docs/ui-design.md, The stack): the chips on show and the
     // "+N more" button count the three items.
     await expect
       .poll(() =>

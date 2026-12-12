@@ -477,7 +477,7 @@ fn commander_ends(run: &Run) {
     mine(run.last(), COMMANDER);
 }
 
-/// Asserts the end state each lesson names (`docs/tutorial.md`, the lesson's step table).
+/// Asserts the end state each lesson names (its last step's `done` in `web/src/features/learn/lessons/<id>.ts`).
 fn ends_where_the_lesson_says(lesson: &Lesson, run: &Run) {
     let last = run.last();
     let (turn, step) = (last.table.turn.number, last.table.turn.step);

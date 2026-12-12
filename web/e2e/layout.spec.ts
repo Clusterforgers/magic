@@ -74,7 +74,7 @@ async function foldSheet(page: Page): Promise<void> {
 /**
  * The development table at a moment of a game: the hand and your life are always in view, and so is `primary`. Where a
  * decision's detail stands in the sheet over the hand (no side column), the sheet covers them by design
- * (docs/ui-design.md, Sheet): they are judged with the sheet folded, and a stop with `sheet: 'open'` judges the open
+ * (docs/ui-design.md, Decisions): they are judged with the sheet folded, and a stop with `sheet: 'open'` judges the open
  * sheet with the answers alone.
  */
 function tableStop(
