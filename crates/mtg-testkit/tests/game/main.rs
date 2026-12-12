@@ -89,6 +89,7 @@ mod partner_with;
 mod party_scenarios;
 mod player_keywords;
 mod priority_can_act;
+mod priority_rebuilt;
 mod priority_stack;
 mod r111_graveyard;
 mod r111_history;

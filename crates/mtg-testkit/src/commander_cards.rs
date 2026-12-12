@@ -1,7 +1,7 @@
 //! Commander games for tests: legendary commanders and pairs of partners, 100-card singleton decks built from the corpus
 //! within the color identity of their commanders, and setups of 2 to 6 seats.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
@@ -79,11 +79,41 @@ fn playable() -> Result<Vec<Arc<CardDefinition>>, CorpusError> {
     Ok(playable)
 }
 
+/// A corpus card the engine plays whole, with what the deck builders read of it.
+struct Playable {
+    card: Arc<CardDefinition>,
+    /// Its color identity (CR 903.4).
+    identity: ColorSet,
+    /// Whether a singleton deck holds one copy of it.
+    single: bool,
+    /// Whether it can lead a deck.
+    leader: bool,
+}
+
+/// The corpus cards the engine plays whole, read once for the process: the identity of a card scans all its rules.
+fn playable_read() -> Result<&'static [Playable], CorpusError> {
+    static PLAYABLE: OnceLock<Result<Vec<Playable>, CorpusError>> = OnceLock::new();
+    PLAYABLE
+        .get_or_init(|| {
+            Ok(playable()?
+                .into_iter()
+                .map(|card| Playable {
+                    identity: card.color_identity(),
+                    single: card.singleton_limit() == Some(1),
+                    leader: card.can_be_commander(),
+                    card,
+                })
+                .collect())
+        })
+        .as_deref()
+        .map_err(Clone::clone)
+}
+
 /// `size` cards for the deck of `commanders`: the `required` cards, distinct playable corpus cards within their color
 /// identities together, and basic lands to fill.
 fn deck_for(
     rng: &mut GameRng,
-    playable: Vec<Arc<CardDefinition>>,
+    playable: &[Playable],
     commanders: &[&CardDefinition],
     required: &[Arc<CardDefinition>],
     size: usize,
@@ -92,11 +122,12 @@ fn deck_for(
         card.color_identity().iter().fold(all, ColorSet::with)
     });
     let mut spells: Vec<_> = playable
-        .into_iter()
+        .iter()
+        .filter(|read| read.single && read.identity.is_subset_of(identity))
+        .map(|read| &read.card)
         .filter(|card| commanders.iter().all(|leader| card.name != leader.name))
         .filter(|card| required.iter().all(|kept| card.name != kept.name))
-        .filter(|card| card.color_identity().is_subset_of(identity))
-        .filter(|card| card.singleton_limit() == Some(1))
+        .cloned()
         .collect();
     rng.shuffle(&mut spells);
     spells.truncate(MOST_SPELLS.saturating_sub(required.len()));
@@ -118,11 +149,11 @@ fn deck_for(
 pub fn commander_deck(
     rng: &mut GameRng,
 ) -> Result<(Vec<Arc<CardDefinition>>, Arc<CardDefinition>), CorpusError> {
-    let playable = playable()?;
+    let playable = playable_read()?;
     let leaders: Vec<_> = playable
         .iter()
-        .filter(|card| card.can_be_commander())
-        .cloned()
+        .filter(|read| read.leader)
+        .map(|read| Arc::clone(&read.card))
         .collect();
     let commander = leaders
         .get(rng.index(leaders.len().max(1)))
@@ -145,7 +176,13 @@ pub fn partner_deck(rng: &mut GameRng) -> Result<PartnerDeck, CorpusError> {
         partner_legend("First Partner", 1, &[first], 2, 2),
         partner_legend("Second Partner", 1, &[second], 2, 2),
     ];
-    let deck = deck_for(rng, playable()?, &[&pair[0], &pair[1]], &[], DECK_CARDS - 1);
+    let deck = deck_for(
+        rng,
+        playable_read()?,
+        &[&pair[0], &pair[1]],
+        &[],
+        DECK_CARDS - 1,
+    );
     Ok((deck, pair))
 }
 
@@ -210,7 +247,7 @@ pub fn cast_kind_deck(
     rng.shuffle(&mut watched);
     watched.truncate(24);
     required.extend(watched);
-    let deck = deck_for(rng, playable()?, &[&commander], &required, DECK_CARDS);
+    let deck = deck_for(rng, playable_read()?, &[&commander], &required, DECK_CARDS);
     Ok((deck, commander))
 }
 

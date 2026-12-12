@@ -23,6 +23,13 @@ How bot thinking shares the server with requests, sockets and the database.
 - Method: `cargo run --release -p mtg-server --example bot_load` plays three in-memory games of one passive person and three Very Hard bots, pinned to 8 cores for 90 s, and prints the latencies of the game browser's list, a static list and one game's page.
 - Rules: every search stops at its deadline and frees its thinking slot ([bots.md](bots.md), Approach); thinking slots are half the cores and one per game ([server.md](server.md), Bot seats); lists read each table's published status within `STATUS_WAIT` (150 ms) instead of waiting on a slow write; a game whose person left closes after `MTG_BOTS_ALONE_SECS` however its bots play on.
 
+## Bot games
+
+How many CPU seconds the seeded bot games of `mtg-testkit` take; most of a game is the priority options (`priority::priority_options`), which the server works out for every decision too.
+
+- Method: `cargo run -p mtg-testkit --example priority_digest [games] [family...]` plays seeded games of several deck families at two and four seats and prints a digest of every decision offered per family; a change that only speeds the engine up leaves every digest as it was. The CPU seconds of the `game` and `mechanics` test binaries are read with `/usr/bin/time`.
+- Rules: the abilities of the battlefield that every card judged reads (the static abilities that name spells, the rules that let mana be spent as another type) are picked once per state and kept with the layers, also in a state with nothing to derive (`layers/picked.rs`); a card with no way to be cast from its zone is judged before anything a way would read (`ways::hindrance_noting`); the keywords given to a spell are read once per card; a price of mana alone reads no mana sources for the objects it takes; the Commander fuzz decks read each corpus card's color identity once per process (`commander_cards.rs`).
+
 ## Paying on a crowded board
 
 - Bounds: `crates/mtg-engine/src/mana_scale_tests.rs` (60 and 120 sources of every kind), `web/src/features/table/prompt/paymentScale.test.tsx` and `web/e2e/pay-crowd.spec.ts` (`?prompt=pay-crowd`, `pay-crowd-120`; the pay step opens in under 1 s at 2 and 4 seats, 1400 and 390 wide).

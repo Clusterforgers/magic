@@ -74,7 +74,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ts1n) `scripts/check.sh` puts `scripts/warm-bin` first in `PATH` and runs `scripts/tests/warm_target.sh`, so a warm worktree needs no prefix
 - [ ] (ts1m) A workspace-hack crate (cargo-hakari) fixes dependency features, so `cargo test -p mtg-engine` in a warm worktree compiles nothing
 - [ ] (dep) Cargo and web dependencies are current; runs alone between rounds (`docs/agents.md`)
-- [ ] (t5b) Bot games need fewer CPU seconds (two thirds of `affected`): in `priority_options` (70% of a game) the reason each card in hand is unplayable (`ways::hindrance_noting`), the activated abilities (`abilities_now`) and `spell_keywords::mods_naming_spell`, which walks the statics of the battlefield for every spell
+- [ ] (t5c) Bot games need fewer CPU seconds still: `ways::of` per card per priority round (alternative casts, way labels), `Spend::for_spell` traits per card, mana options per activated ability, and the `cast_way` fuzz family's 30 s
 - [ ] (ts1p) `Library::with_drafts` loads drafts on every core, so the `mtg-cli` drafts test ends within 90 s (now 170 s, half of it loading one draft at a time)
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load

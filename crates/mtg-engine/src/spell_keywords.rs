@@ -14,13 +14,12 @@ use mtg_cards::modify::{Modification, SpellBenefit};
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use crate::ability_reader::{abilities_of, definition_has_static};
+use crate::ability_reader::definition_has_static;
 use crate::characteristics::controller_of_object;
 use crate::object::{GameObject, ObjectKind};
 use crate::resolve::Scope;
 use crate::rules::Rule;
 use crate::state::GameState;
-use crate::zones::Zone;
 
 /// The keywords that static abilities of the permanents in play give to `spell`, which `caster` casts, each once, in
 /// the order they were found.
@@ -66,23 +65,25 @@ fn mods_naming_spell(state: &GameState, caster: PlayerId, spell: ObjectId) -> Ve
     let Some(target) = state.object(spell).map(GameObject::reference) else {
         return found;
     };
-    for &id in state.zone(Zone::Battlefield) {
-        let Some(object) = state
-            .object(id)
-            .filter(|object| object.kind() != ObjectKind::Ability)
-            .filter(|object| definition_has_static(object.card()))
-        else {
+    let statics = crate::layers::picked(
+        state,
+        crate::layers::Reading::SpellStatics,
+        |object| object.kind() != ObjectKind::Ability && definition_has_static(object.card()),
+        |ability| naming_spells(ability).is_some(),
+    );
+    for (id, abilities) in statics.iter() {
+        let Some(object) = state.object(*id) else {
             continue;
         };
         let controller = controller_of_object(state, object);
         if !state.is_alive(controller) {
             continue;
         }
-        for (_, ability) in abilities_of(state, id) {
-            let Some((selector, mods)) = naming_spells(&ability) else {
+        for ability in abilities {
+            let Some((selector, mods)) = naming_spells(ability) else {
                 continue;
             };
-            let Ability::Static { condition, .. } = &*ability else {
+            let Ability::Static { condition, .. } = &**ability else {
                 continue;
             };
             let scope = Scope {
@@ -121,14 +122,14 @@ pub(crate) fn r6701_alt_casts_given(
 }
 
 /// The selector and changes of a static ability of the battlefield that names spells.
-fn naming_spells(ability: &Arc<Ability>) -> Option<(&Selector, &[Modification])> {
+fn naming_spells(ability: &Ability) -> Option<(&Selector, &[Modification])> {
     let Ability::Static {
         affected: Ref::Each(selector),
         mods,
         defining: false,
         from,
         ..
-    } = &**ability
+    } = ability
     else {
         return None;
     };
