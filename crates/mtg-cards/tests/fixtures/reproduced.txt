@@ -928,6 +928,7 @@ Empyrial Archangel
 Empyrial Plate
 Empyrial Storm
 Emrakul, the Promised End
+Encounter the Unknown
 Encroach
 End-Raze Forerunners
 Endless Obedience
@@ -2678,6 +2679,7 @@ Siege Smash
 Siege Wurm
 Siege-Gang Commander
 Siege-Gang Lieutenant
+Sigarda, Heron's Grace
 Sigil Tracer
 Sigiled Paladin
 Sigiled Sentinel
