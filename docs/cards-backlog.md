@@ -140,7 +140,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r1auhb) Villainous choices left: "Then" before the subject, "that opponent" and "each opponent who" subjects, a target's owner; frees about 10 cards (This Is How It Ends)
 - [ ] (r1auj) Piles that the controller separates or of permanents and targets (Steam Augury, Boneyard Parley, Make an Example)
 - [ ] (mo1a) Mode effects no writer words, by the blame's "effect Modal mode" leaves: Move (Aerith Rescue Mission), Continuous, Rule, Choose then Move or Exile (Doomfall's "reveals their hand. You choose"), If, Discard then Draw ("discard up to two cards, then draw that many"), Destroy (Scaled Destruction), CreateToken then Continuous
-- [ ] (mo1b) Mode headers left: "Choose X" and "choose up to X" (Doomsday Confluence, The Ruinous Wrecking Crew), "you may pay {1} up to three times. When you do, choose up to that many" (Hawkeye, Tranquil Frillback), a condition with no words in "If you have exactly 13 life, you may choose both instead" (Disciple of Perdition)
+- [ ] (mo1d) Mode headers left: "Choose X. You may choose the same mode more than once." (Doomsday Confluence: the engine asks X after the modes, CR 601.2b), "you may pay {G} up to three times. When you pay this cost one or more times, choose up to that many" (Tranquil Frillback, Hawkeye; `PayAnyTimes` with a most, a reflexive choice of modes)
 
 ## Checker and proposals
 

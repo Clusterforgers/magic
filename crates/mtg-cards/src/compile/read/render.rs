@@ -3287,6 +3287,10 @@ impl Writer<'_> {
                 let subject = self.acting(who)?;
                 format!("{subject} {}", super::their_top::phrase(effect)?)
             }
+            // "Target player scries 3." (Bumi, King of Three Trials); "you" scries above.
+            Effect::Scry { who, count } if matches!(who, Ref::Target(_)) => {
+                format!("{} scries {}", self.acting(who)?, points_text(count)?)
+            }
             Effect::Draw { who, .. }
             | Effect::Mill { who, .. }
             | Effect::Discard { who, .. }

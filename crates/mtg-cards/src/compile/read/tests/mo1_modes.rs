@@ -67,6 +67,13 @@ fn widened(condition: &str, least: i32, most: i32) -> String {
     "Choose one. If this spell was kicked, you may choose two instead.\n\u{2022} Draw a card.\n\u{2022} You gain 2 life.\n\u{2022} Draw two cards.",
     modal(&widened(r#""Kicked""#, 1, 2), THREE)
 )]
+#[case::exactly_13_life_may_both(
+    "Choose one. If you have exactly 13 life, you may choose both instead.\n\u{2022} Draw a card.\n\u{2022} You gain 2 life.",
+    modal(
+        &widened(r#"{"Compare":{"left":{"Life":"You"},"op":"Eq","right":13}}"#, 1, 2),
+        TWO
+    )
+)]
 fn modes_with_costs_and_widened_choices_read_and_write_back(
     #[case] text: &str,
     #[case] json: String,
@@ -103,6 +110,10 @@ fn a_player_exiles_what_they_choose(#[case] text: &str, #[case] json: &str) {
 )]
 #[case::widened_past_the_modes(
     "Choose one. If this spell was kicked, choose three instead.\n\u{2022} Draw a card.\n\u{2022} You gain 2 life.",
+    ClauseKind::Modal
+)]
+#[case::thirteen_life_without_exactly(
+    "Choose one. If you have 13 life, you may choose both instead.\n\u{2022} Draw a card.\n\u{2022} You gain 2 life.",
     ClauseKind::Modal
 )]
 #[case::exiles_without_a_controller("Target opponent exiles a creature.", ClauseKind::Spell)]
@@ -146,7 +157,7 @@ fn mode_costs_write_only_as_printed(#[case] json: String, #[case] wanted: &str) 
 fn a_widened_choice_always_has_its_header() {
     let json = modal(
         &widened(
-            r#"{"Compare":{"left":{"Life":"You"},"op":"Eq","right":13}}"#,
+            r#"{"Compare":{"left":{"Life":"You"},"op":"Gt","right":13}}"#,
             1,
             2,
         ),
