@@ -1,4 +1,4 @@
-//! Goal: round 2 pack g reads the engine facts it added: a power-up ability (once, cheaper by the permanent's own mana cost while it entered this turn), colors added to the ones an object has, a sacrifice of any number, landwalk ignored, crew and saddle power counted another way, a face-down permanent turned up and a life floor; each reads exactly what the card prints and the lines that differ stay gaps.
+//! Goal: round 2 pack g reads the engine facts it added: a power-up ability (`Limit::PowerUp`: once, cheaper by the permanent's own mana cost while it entered this turn), colors added to the ones an object has, a sacrifice of any number, landwalk ignored, crew and saddle power counted another way, a face-down permanent turned up and a life floor; each reads exactly what the card prints and the lines that differ stay gaps.
 #![allow(clippy::unwrap_used)]
 
 use rstest::rstest;
@@ -16,15 +16,8 @@ fn first(script: &str) -> Value {
 fn a_power_up_ability_is_once_and_cheaper_while_the_permanent_entered_this_turn() {
     let script = "Name:Subject\nManaCost:2 U\nTypes:Artifact Creature Robot\nPT:1/1\nA:AB$ PutCounter | Cost$ 5 U | Defined$ Self | CounterType$ P1P1 | CounterNum$ 3 | PowerUp$ True | SpellDescription$ x\n";
     let ability = &first(script)["Activated"];
-    assert_eq!(ability["limit"], "OncePerGame");
-    assert_eq!(
-        ability["cost"],
-        json!([
-            {"Mana": "{5}{U}"},
-            {"Changed": {"change": "Reduce", "mana": "{2}{U}", "condition":
-                {"Compare": {"left": {"Count": ["This", "EnteredThisTurn"]}, "op": "Ge", "right": 1}}}}
-        ])
-    );
+    assert_eq!(ability["limit"], "PowerUp");
+    assert_eq!(ability["cost"], json!("{5}{U}"));
 }
 
 #[test]

@@ -1,6 +1,7 @@
 //! More Oracle wordings of the same trigger: the card that triggered calls itself "it" when nothing else was named
 //! before, the two events of "~ dies or deals combat damage" in either order, "a blue or red card" for "a card that's
-//! blue or red", "you don't control an Ogre" for "you control no Ogres", and "and/or" in a list of kinds.
+//! blue or red", "you don't control an Ogre" for "you control no Ogres", "and/or" in a list of kinds, and the attached
+//! creature an intervening "if" names as "it" after it.
 
 /// The colors a "that's" phrase names.
 const COLORS: [&str; 5] = ["white", "blue", "black", "red", "green"];
@@ -25,6 +26,7 @@ pub(super) fn rewrites(text: &str) -> Vec<String> {
     out.extend(colors_before(text));
     out.extend(none_controlled(text));
     out.extend(and_or(text));
+    out.extend(attached_as_it(text));
     out
 }
 
@@ -191,6 +193,39 @@ fn and_or(text: &str) -> Vec<String> {
             let mut changed: Vec<&str> = words.clone();
             changed[at] = other;
             out.push(changed.join(" "));
+        }
+    }
+    out
+}
+
+/// "if enchanted creature is untapped, tap enchanted creature" as "..., tap it" and "..., tap that creature" (gn1je): the
+/// attached creature the intervening "if" names is "it" in the step after it while no other object was named between.
+fn attached_as_it(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for noun in ["enchanted creature", "equipped creature"] {
+        let Some(at) = text.find(&format!(", if {noun} is ")) else {
+            continue;
+        };
+        let Some(comma) = text[at + 2..].find(", ").map(|found| at + 2 + found + 2) else {
+            continue;
+        };
+        let rest = &text[comma..];
+        let Some(named) = rest.find(noun) else {
+            continue;
+        };
+        if rest.matches(noun).count() != 1
+            || OBJECTS.iter().any(|word| rest[..named].contains(word))
+            || rest[..named].contains(". ")
+        {
+            continue;
+        }
+        let tail = &rest[named + noun.len()..];
+        for pronoun in ["it", "that creature"] {
+            out.push(format!(
+                "{}{}{pronoun}{tail}",
+                &text[..comma],
+                &rest[..named]
+            ));
         }
     }
     out

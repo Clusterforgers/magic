@@ -215,9 +215,9 @@ fn activated(ctx: &mut Ctx, p: &Params) -> Tr<Value> {
         return loyalty_ability(p, text, &effects, &targets);
     }
     let mut cost_items = super::cost::activated(ctx, text)?;
-    let mut changes: Vec<Value> = reduce_cost(ctx, p)?.into_iter().collect();
+    let changes: Vec<Value> = reduce_cost(ctx, p)?.into_iter().collect();
     if power_up {
-        changes.push(power_up_discount(ctx)?);
+        power_up_has_mana_cost(ctx)?;
     }
     for less in changes {
         cost_items = match cost_items {
@@ -267,9 +267,9 @@ fn activated(ctx: &mut Ctx, p: &Params) -> Tr<Value> {
         }
         Some(other) => return unmapped(format!("key:AB.ActivationLimit={other}")),
     }
-    // Once a game is stricter than once a turn, so it replaces it.
-    if game_limited || power_up {
-        ability["limit"] = json!("OncePerGame");
+    // Once a game is stricter than once a turn, so it replaces it; a power-up ability is its own limit and discount.
+    if power_up || game_limited {
+        ability["limit"] = json!(if power_up { "PowerUp" } else { "OncePerGame" });
     }
     match (p.get("ActivationZone"), words.from) {
         (None | Some("Battlefield"), None) => {}
@@ -322,20 +322,13 @@ fn reduce_cost(ctx: &Ctx, p: &Params) -> Tr<Option<Value>> {
     ))
 }
 
-/// The discount of a power-up ability: the permanent's own mana cost comes off the cost while it entered this turn.
-fn power_up_discount(ctx: &Ctx) -> Tr<Value> {
-    let mana: String = ctx
-        .mana_cost
-        .split_whitespace()
-        .map(super::cost::symbol)
-        .collect();
-    if mana.is_empty() {
+/// A power-up ability (`Limit::PowerUp`) takes the permanent's own mana cost off its cost while it entered this turn;
+/// a card without a mana cost stays a gap.
+fn power_up_has_mana_cost(ctx: &Ctx) -> Tr<()> {
+    if ctx.mana_cost.split_whitespace().next().is_none() {
         return unmapped("key:AB.PowerUp.no-mana-cost");
     }
-    Ok(
-        json!({"Changed": {"change": "Reduce", "mana": mana, "condition":
-        {"Compare": {"left": {"Count": ["This", "EnteredThisTurn"]}, "op": "Ge", "right": 1}}}}),
-    )
+    Ok(())
 }
 
 /// Whether the line is used once each game: `GameActivationLimit$ 1`, or `Exhaust$ True` ("activate each exhaust ability
