@@ -1,4 +1,4 @@
-// Goal: the driver's own helpers read a prompt as the pages draw it: which cards of a hand are for casting and which for an ability alone, how a click on a card with an ability is answered in the chooser, the turn number of the banner, the cards a Priority window marks legal in the hand, the command zone and the battlefield and the zones that hold one, which windows count as idle (a land with an ability to activate and a legal card in the graveyard or exile are plays), which defender an attack aims at, that a target under the next card of a pile is pressed where it shows, and that a play which comes back to its window unanswered is tried twice there.
+// Goal: the driver's own helpers read a prompt as the pages draw it: which cards of a hand are for casting and which for an ability alone, how a click on a card with an ability is answered in the chooser, the turn number of the banner, the cards a Priority window marks legal in the hand, the command zone and the battlefield and the zones that hold one, which windows count as idle (a land with an ability to activate and a legal card in the graveyard or exile are plays), which defender an attack aims at, that a target under the next card of a pile is pressed where it shows, that targets in an open choice overlay are pressed there and not on the dimmed boards under it, and that a play which comes back to its window unanswered is tried twice there.
 import { expect, test } from './test'
 import {
   aimAt,
@@ -6,6 +6,7 @@ import {
   hasAbility,
   isIdle,
   isPlayable,
+  legalTargets,
   look,
   pickPlay,
   pressShown,
@@ -209,6 +210,22 @@ test.describe('driver helpers', () => {
       await pressShown(page.locator('#under'))
       await expect(page.locator('#under')).toHaveAttribute('aria-pressed', 'true')
       await expect(page.locator('#over')).not.toHaveAttribute('aria-pressed', 'true')
+    })
+  }
+
+  for (const overlay of [true, false]) {
+    test(`targets are pressed ${overlay ? 'in the open choice overlay' : 'on the table'}`, async ({
+      page,
+    }) => {
+      // The table's card wears the legal mark under the overlay as well, as a long list of targets draws it.
+      const list = `<div role="group" aria-label="Legal targets"><button data-candidate="7">Thopter</button></div>`
+      await page.setContent(`
+        <div data-area="opponents"><button data-object-id="7" data-highlight="legal">Thopter</button></div>
+        <div data-decision="ChooseTargets" data-decision-id="2"><button>Confirm targets</button></div>
+        ${overlay ? `<div data-slot="choice-overlay" data-decision="ChooseTargets" data-decision-id="2">${list}</div>` : ''}`)
+      const legal = await legalTargets(page)
+      await expect(legal).toHaveCount(1)
+      await expect(legal).toHaveAttribute(overlay ? 'data-candidate' : 'data-object-id', '7')
     })
   }
 

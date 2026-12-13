@@ -400,6 +400,21 @@ export async function pickPlay(page: Page, was: string, play: 'land' | 'cast'): 
   return ' from the chooser'
 }
 
+/**
+ * The targets a ChooseTargets prompt offers to press. A player and a card the table does not draw are buttons of the
+ * "Legal targets" group; a card on the table is pressed there, where it wears the legal mark. While the choice overlay
+ * is open (a long list, or every choice on a phone) it lies dimmed over the boards, so only its own buttons are pressed.
+ */
+export async function legalTargets(page: Page): Promise<Locator> {
+  const group =
+    '[data-decision] [role="group"][aria-label="Legal targets"] button:not([disabled]):not([aria-disabled="true"])'
+  if ((await page.locator('[data-slot="choice-overlay"][data-decision="ChooseTargets"]').count()) > 0)
+    return page.locator(group)
+  const board =
+    ':is([data-area="opponents"], [data-area="own"], [data-area="hand"]) button[data-object-id][data-highlight="legal"]'
+  return page.locator(`${group}, ${board}`)
+}
+
 /** Each decision kind's answer; the string says what was done, for the trail. */
 const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   async Mulligan({ player, style, seen }) {
@@ -559,14 +574,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   // with the prompt's words, which is the finding.
   async ChooseTargets({ player }) {
     const { page } = player
-    // A player and a card the table does not draw are buttons of the "Legal targets" group; a card on the table is
-    // pressed there, where it wears the legal mark.
-    const legal = page.locator(
-      [
-        '[data-decision] [role="group"][aria-label="Legal targets"] button:not([disabled]):not([aria-disabled="true"])',
-        ':is([data-area="opponents"], [data-area="own"], [data-area="hand"]) button[data-object-id][data-highlight="legal"]',
-      ].join(', '),
-    )
+    const legal = await legalTargets(page)
     const confirm = button(page, 'Confirm targets')
     const count = await legal.count()
     if (count === 0) {
