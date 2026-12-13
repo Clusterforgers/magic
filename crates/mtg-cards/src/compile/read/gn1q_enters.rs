@@ -51,14 +51,14 @@ pub(super) fn gn1q_enters_texts(counter: &CounterKind, count: &Amount) -> Vec<St
     if matches!(count, Amount::Fixed(_) | Amount::X) {
         return Vec::new();
     }
-    let (factor, counted) = match count {
+    let (factor, per) = match count {
         Amount::Times { by, of } if *by > 1 => (*by, of.as_ref()),
         other => (1, other),
     };
     let mut out = Vec::new();
     if let Some(some) = counters::text(counter, &Amount::Fixed(factor)) {
-        for counted in each(counted) {
-            out.push(format!("~ enters with {some} on it for each {counted}"));
+        for what in each(per) {
+            out.push(format!("~ enters with {some} on it for each {what}"));
         }
     }
     if let Some(kind) = counters::kind_text(counter) {
