@@ -379,6 +379,7 @@ mod manifest;
 mod mass_moves;
 mod may;
 mod mo1_modes;
+mod mo1a_writers;
 mod model_writers;
 mod modes;
 mod modes_both;

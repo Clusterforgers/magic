@@ -1,4 +1,4 @@
-//! Goal: a modal spell or ability with X in the target filter of a mode is offered at priority only when some X it can pay leaves enough modes with a target (CR 601.2c, 700.2a), as a spell without modes is, and is still asked for its modes, X and targets when it is.
+//! Goal: a modal spell or ability with X in the target filter of a mode is offered at priority only when some X it can pay leaves enough modes with a target (CR 601.2c, 700.2a), as a spell without modes is, and is still asked for its modes, X and targets when it is; an enters trigger chooses up to the X its creature was cast with (CR 107.3m).
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -279,5 +279,50 @@ fn a_modal_loyalty_ability_with_x_in_a_mode_is_offered_only_when_some_x_has_the_
     let effect = modal(1, 1, false, &[DESTROY, EXILE]);
     let offered = ability_offered(walker(&effect), 0, creatures, artifacts)?;
     assert_eq!(offered, expected);
+    Ok(())
+}
+
+/// "You gain 3 life", a second mode with no target.
+const GAIN_THREE: &str = r#"{"label":"Gain three","effects":[{"GainLife":{"amount":3}}]}"#;
+
+/// A 1/1 creature for `{R}{X}` with "When this creature enters, choose up to X —" and two modes with no target.
+fn wrecking_crew() -> Arc<CardDefinition> {
+    let ability = format!(
+        r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":["This"],"to":"Battlefield"}}}},"effects":[{{"Modal":{{"choose":{{"min":0,"max":"X"}},"modes":[{GAIN},{GAIN_THREE}]}}}}]}}}}"#
+    );
+    Arc::new(
+        CardDefinition::new("Crew")
+            .with_type(CardType::Creature)
+            .with_power_toughness(1, 1)
+            .with_mana_cost(ManaCost::parse("{R}").unwrap())
+            .with_x_in_cost(1)
+            .with_rules(serde_json::from_str(&ability).unwrap()),
+    )
+}
+
+// The enters trigger reads the X the creature was cast with as its modes are chosen (CR 107.3m, 700.2): up to X of them,
+// at most every mode, none asked at X 0.
+#[rstest]
+#[case::x_zero(0, None)]
+#[case::x_one(1, Some(1))]
+#[case::x_two(2, Some(2))]
+#[case::x_above_the_modes(3, Some(2))]
+fn an_enters_trigger_chooses_up_to_the_x_its_creature_was_cast_with(
+    #[case] x: u32,
+    #[case] most: Option<u32>,
+) -> Result<(), ScriptError> {
+    let scenario = Scenario::new(2)
+        .hand(0, [wrecking_crew()])
+        .battlefield(0, mountains(4));
+    let mut driver = Driver::from_scenario(scenario)?;
+    driver.begin_cast("Crew")?;
+    driver.answer(Answer::ChooseNumber(NumberChoice::Number(x)))?;
+    pay(&mut driver)?;
+    resolve(&mut driver)?;
+    let asked = match &driver.decision()?.kind {
+        DecisionKind::ChooseMode(options) => Some((options.min, options.max)),
+        _ => None,
+    };
+    assert_eq!(asked, most.map(|most| (0, most)));
     Ok(())
 }

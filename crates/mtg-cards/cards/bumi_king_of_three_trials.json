@@ -18,8 +18,8 @@
                     "max": {
                       "Count": [
                         { "Subtype": "Lesson" },
-                        { "OwnedBy": "You" },
-                        { "In": "Graveyard" }
+                        { "In": "Graveyard" },
+                        { "OwnedBy": "You" }
                       ]
                     }
                   },

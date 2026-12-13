@@ -1,4 +1,4 @@
-//! Goal: an intervening "if you have N or more life" and "you win the game" read in a trigger and a spell, and every other condition on a life total, other way to win and other player stays with the table.
+//! Goal: an intervening "if you have N or more life" (or "exactly N life") and "you win the game" read in a trigger and a spell, and every other condition on a life total, other way to win and other player stays with the table.
 use super::*;
 
 fn trigger(text: &str) -> Option<Ability> {
@@ -23,6 +23,10 @@ fn felidar_sovereign_reads_in_the_shape_of_its_file() {
 #[case::a_spell_effect_after_the_condition(
     "At the beginning of each upkeep, if you have 20 or more life, draw a card. You gain 1 life.",
     r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep"}},"if":{"Compare":{"left":{"Life":"You"},"op":"Ge","right":20}},"effects":[{"Draw":{}},{"GainLife":{"amount":1}}]}}"#
+)]
+#[case::exactly(
+    "At the beginning of your upkeep, if you have exactly 1 life, you win the game.",
+    r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"if":{"Compare":{"left":{"Life":"You"},"op":"Eq","right":1}},"effects":[{"WinGame":{}}]}}"#
 )]
 fn an_intervening_if_reads_in_the_shape_of_the_hand_written_files(
     #[case] text: &str,
@@ -59,6 +63,9 @@ fn winning_reads_in_a_spell(#[case] text: &str) {
     "At the beginning of your upkeep, if you have 40 life or more, you win the game."
 )]
 #[case::exactly("At the beginning of your upkeep, if you have 40 life, you win the game.")]
+#[case::exactly_or_more(
+    "At the beginning of your upkeep, if you have exactly 13 or more life, you win the game."
+)]
 #[case::an_opponent(
     "At the beginning of your upkeep, if an opponent has 0 or less life, you win the game."
 )]

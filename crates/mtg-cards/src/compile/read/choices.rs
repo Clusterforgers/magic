@@ -182,7 +182,10 @@ pub(super) fn texts(
     all_if: Option<&Condition>,
 ) -> Vec<String> {
     let Some(header) = header(choose, modes.len(), flags.repeat) else {
-        return Vec::new();
+        return mo1b_up_to_x(choose, flags, all_if)
+            .iter()
+            .flat_map(|head| with_bullets(head, modes))
+            .collect();
     };
     // "choose one at random —" and "choose one that hasn't been chosen this turn —", which a card may end with a period.
     let one = header.starts_with("choose one ") && choose.is_one();
@@ -191,9 +194,26 @@ pub(super) fn texts(
     }
     // The wordings of a header that comes in several are put in front once the bullets are written, so they do not
     // use up the room for the wordings of the modes.
-    let Some((mut texts, headers)) = c11d_headers(header, one, flags, all_if) else {
+    let Some((heads, headers)) = c11d_headers(header, one, flags, all_if) else {
         return Vec::new();
     };
+    let texts: Vec<String> = heads
+        .iter()
+        .flat_map(|head| with_bullets(head, modes))
+        .collect();
+    // A condition with no words leaves the header unwritten, never empty.
+    if headers.is_empty() {
+        return if all_if.is_some() { Vec::new() } else { texts };
+    }
+    headers
+        .iter()
+        .flat_map(|head| texts.iter().map(move |text| format!("{head}{text}")))
+        .collect()
+}
+
+/// The header and a bullet line for each mode, in every wording of each mode, at most 64; the last bullet has no period.
+fn with_bullets(head: &str, modes: &[Mode]) -> Vec<String> {
+    let mut texts = vec![head.to_owned()];
     for (at, mode) in modes.iter().enumerate() {
         let lines = bullets(mode);
         let stop = if at + 1 == modes.len() { "" } else { "." };
@@ -207,12 +227,24 @@ pub(super) fn texts(
             .take(64)
             .collect();
     }
-    // A condition with no words leaves the header unwritten, never empty.
-    if headers.is_empty() {
-        return if all_if.is_some() { Vec::new() } else { texts };
+    texts
+}
+
+/// "choose up to X —" with the X of the spell (CR 107.3m for a permanent's enters trigger), and "choose up to X, where
+/// X is the number of Lesson cards in your graveyard —" with a count, for a plain choice of none up to that many.
+fn mo1b_up_to_x(choose: &Bounds, flags: C11dFlags, all_if: Option<&Condition>) -> Vec<String> {
+    let plain =
+        all_if.is_none() && !flags.repeat && !flags.at_random && flags.once == (false, false);
+    match (&choose.min, &choose.max) {
+        (Amount::Fixed(0), Some(Amount::X)) if plain => vec![format!("choose up to X {DASH}")],
+        (Amount::Fixed(0), Some(count))
+            if plain && !matches!(count, Amount::Fixed(_) | Amount::When { .. }) =>
+        {
+            super::defining::value_texts(count)
+                .iter()
+                .map(|said| format!("choose up to X, where X is {said} {DASH}"))
+                .collect()
+        }
+        _ => Vec::new(),
     }
-    headers
-        .iter()
-        .flat_map(|head| texts.iter().map(move |text| format!("{head}{text}")))
-        .collect()
 }
