@@ -109,7 +109,7 @@ fn ask_to_change(
             };
             Ok(Some(Retargeted::Ask(Decision {
                 player,
-                kind: DecisionKind::YesNo(YesNoOptions::new(
+                kind: DecisionKind::YesNo(YesNoOptions::foreign(
                     original.id,
                     format!("Choose new targets for {of}{}?", original.name),
                 )),

@@ -1,9 +1,10 @@
-// Goal: every decision kind either brings the Stack column forward or leaves it alone, the asker is the server's `asking` (else the object the decision names), a clause splits its text in three and is quoted alone, a bad one marking nothing, the "you may" of a card's own text is found with the sentences that depend on it, and the kicker, a run's rows and the sheet's line say where the question stands.
+// Goal: every decision kind either brings the Stack column forward or leaves it alone, the asker is the server's `asking` (else the object the decision names), a clause splits its text in three and is quoted alone, a bad one marking nothing, a question not in the card's words marking nothing, the "you may" of a card's own text is found with the sentences that depend on it, and the kicker, a run's rows and the sheet's line say where the question stands.
 import { describe, expect, it } from 'vitest'
 import type { PendingDecision } from '@/play/store'
 import type { AskingView, DecisionKind, RunView } from '@/protocol/generated'
 import { KINDS } from '@/test-utils/decisions'
 import {
+  shownWords,
   askedWords,
   askerOf,
   askKicker,
@@ -202,6 +203,36 @@ describe('the asked clause', () => {
   ])('finds %s', (_what, words, question, clause) => {
     const found = mayClause(words, question)
     expect(found === undefined ? undefined : words.slice(found[0], found[1])).toBe(clause)
+  })
+})
+
+describe('the asked text', () => {
+  const ISPERIA =
+    'Flying\nWhenever a creature attacks you or a planeswalker you control, you may draw a card.'
+  const RETURN = 'Put Isperia, Supreme Judge into the command zone?'
+
+  it.each<
+    [
+      string,
+      { text?: string; clause?: [number, number]; foreign?: boolean },
+      string | null,
+      string | undefined,
+    ]
+  >([
+    ['the server clause', { text: 'You may pay {1}.', clause: [0, 16] }, 'Pay {1}?', 'You may pay {1}.'],
+    ['the one may of the card for a question in other words', {}, 'Draw?', 'you may draw a card.'],
+    ['nothing of the card for a rule question', { foreign: true }, RETURN, undefined],
+    [
+      'nothing of the server text for a rule question',
+      { text: 'You may draw.', clause: [0, 13], foreign: true },
+      RETURN,
+      undefined,
+    ],
+    ['nothing for a decision that is no yes or no', {}, null, undefined],
+  ])('marks %s', (_what, asker, question, clause) => {
+    const shown = shownWords({ text: undefined, clause: undefined, ...asker }, ISPERIA, question)
+    const found = shown?.clause
+    expect(found === undefined ? undefined : shown?.text.slice(found[0], found[1])).toBe(clause)
   })
 })
 

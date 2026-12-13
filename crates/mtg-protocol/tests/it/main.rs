@@ -7,6 +7,7 @@ mod active_left_view;
 mod announced_mana_view;
 mod asked_clause_sweep;
 mod asked_clause_view;
+mod asked_rule_view;
 mod asking_view;
 mod attachment_view;
 mod aura_target_wire;

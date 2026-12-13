@@ -2,8 +2,9 @@
  * The decisions the Stack column explains, on a board of their own: `?prompt=ask-may` (a "you may" of one trigger),
  * `ask-chain` and `ask-chain-first` (a run of three triggers), `ask-order` (four triggers to order), `ask-pay` and
  * `ask-pay-paid` (a cost with two-colour lands and a Signet), `ask-departed` (the source has left the battlefield),
- * `ask-fight` (the second of two targets worded alike) and `ask-charm` (the target of the second mode, after a dash
- * and bullets).
+ * `ask-fight` (the second of two targets worded alike), `ask-charm` (the target of the second mode, after a dash
+ * and bullets), `ask-path` (Path to Exile on the viewer's commander asks its controller's "may search") and
+ * `ask-commander` (then the rule's question to return the commander, which marks none of its "you may").
  * The viewer's battlefield is a white-blue one: Brago, King Eternal has just entered.
  */
 import type { PendingDecision } from '@/play/store'
@@ -44,6 +45,8 @@ interface Card {
   signet?: boolean
   /** A spell cast in a scene of its own, kept off the battlefield. */
   spell?: true
+  /** The viewer's commander, in exile after Path to Exile in a scene of its own; kept off the battlefield. */
+  exiled?: true
 }
 
 const W: ManaCost[number] = { Colored: 'White' }
@@ -121,6 +124,26 @@ const CARDS: readonly Card[] = [
     rules:
       "Choose one —\n• Return target creature you control and all Auras you control attached to it to their owner's hand.\n• Destroy target creature and you lose life equal to its toughness.\n• Return target creature card with mana value 1 or less from your graveyard to the battlefield.",
     spell: true,
+  },
+  {
+    name: 'Path to Exile',
+    cost: [W],
+    colors: ['White'],
+    types: ['Instant'],
+    rules:
+      'Exile target creature. Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.',
+    spell: true,
+  },
+  {
+    name: 'Isperia, Supreme Judge',
+    cost: [generic(2), W, W, U, U],
+    colors: ['White', 'Blue'],
+    types: ['Creature'],
+    subtypes: ['Sphinx'],
+    legendary: true,
+    stats: [6, 4],
+    rules: 'Flying\nWhenever a creature attacks you or a planeswalker you control, you may draw a card.',
+    exiled: true,
   },
   { name: 'Plains', cost: [], colors: [], types: ['Land'], subtypes: ['Plains'], makes: ['White'] },
   { name: 'Island', cost: [], colors: [], types: ['Land'], subtypes: ['Island'], makes: ['Blue'] },
@@ -206,13 +229,17 @@ function scene(fixture: Fixture, stacked: Stacked): Scene {
   let next = Math.max(...view.objects.map((object) => object.id)) + 1
   const ids: Record<string, ObjectId> = {}
   const cast = 'spell' in stacked ? (stacked.name ?? 'Brago, King Eternal') : undefined
-  const own = CARDS.filter((card) => card.spell !== true || card.name === cast).map((card): ObjectView => {
-    const id = next
-    next += 1
-    ids[card.name] = id
-    const object = permanent(card, id, viewer)
-    return card.name === cast || card.spell === true ? { ...object, zone: 'Stack', permanent: null } : object
-  })
+  const own = CARDS.filter((card) => card.exiled !== true && (card.spell !== true || card.name === cast)).map(
+    (card): ObjectView => {
+      const id = next
+      next += 1
+      ids[card.name] = id
+      const object = permanent(card, id, viewer)
+      return card.name === cast || card.spell === true
+        ? { ...object, zone: 'Stack', permanent: null }
+        : object
+    },
+  )
   const abilities = ('triggers' in stacked ? stacked.triggers : []).map((name): ObjectView => {
     const card = CARDS.find((one) => one.name === name)
     const source = own.find((object) => object.name === name)
@@ -414,6 +441,57 @@ function targetOf(
   }
 }
 
+const ISPERIA = 'Isperia, Supreme Judge'
+
+/** `made` with the viewer's commander Isperia in exile, where Path to Exile put it. */
+function withExiled(made: Scene): Fixture {
+  const { view } = made.fixture
+  const id = Math.max(...view.objects.map((object) => object.id)) + 1
+  const card = { ...permanent(cardOf(ISPERIA), id, view.viewer), zone: 'Exile' as const, permanent: null }
+  return {
+    ...made.fixture,
+    view: {
+      ...view,
+      objects: [...view.objects, card],
+      exile: { ...view.exile, count: view.exile.count + 1, cards: [...(view.exile.cards ?? []), id] },
+    },
+  }
+}
+
+/** Path to Exile resolving: its controller's "may search", marked in the spell's words. */
+function pathOf(fixture: Fixture): PendingDecision {
+  const path = idsOf(fixture)['Path to Exile'] ?? 0
+  const text = cardOf('Path to Exile').rules ?? ''
+  const start = text.indexOf('Its controller may')
+  return {
+    id: 1,
+    decision: { player: fixture.view.viewer, kind: { YesNo: { source: path } } },
+    asking: {
+      stack: path,
+      resolving: true,
+      source: path,
+      name: 'Path to Exile',
+      text,
+      clause: [start, text.length],
+    },
+  }
+}
+
+/** The rule's question to return the exiled commander (CR 903.9a): its card shows, none of its words marked. */
+function commanderOf(fixture: Fixture): PendingDecision {
+  const commander = fixture.view.objects.find((object) => object.name === ISPERIA)?.id ?? 0
+  return {
+    id: 1,
+    decision: {
+      player: fixture.view.viewer,
+      kind: {
+        YesNo: { source: commander, text: `Put ${ISPERIA} into the command zone?`, commander_return: true },
+      },
+    },
+    asking: { source: commander, name: ISPERIA, text: cardOf(ISPERIA).rules ?? '', foreign: true },
+  }
+}
+
 /** The tables of the scene, by `?prompt=` name. */
 export const ASK_TABLES: Record<string, (fixture: Fixture) => Fixture> = {
   'ask-may': (fixture) => scene(fixture, { triggers: ['Mentor of the Meek'] }).fixture,
@@ -424,6 +502,8 @@ export const ASK_TABLES: Record<string, (fixture: Fixture) => Fixture> = {
   'ask-pay': (fixture) => scene(fixture, { spell: true }).fixture,
   'ask-fight': (fixture) => scene(fixture, { spell: true, name: 'Prey Upon' }).fixture,
   'ask-charm': (fixture) => scene(fixture, { spell: true, name: 'Orzhov Charm' }).fixture,
+  'ask-path': (fixture) => withExiled(scene(fixture, { spell: true, name: 'Path to Exile' })),
+  'ask-commander': (fixture) => withExiled(scene(fixture, { triggers: [] })),
   // The source died in response: its ability still asks, by name alone.
   'ask-departed': (fixture) => {
     const made = scene(fixture, { triggers: ['Mentor of the Meek'] })
@@ -453,6 +533,8 @@ export const ASK_PROMPTS: Record<string, (fixture: Fixture) => PendingDecision> 
   'ask-pay': payOf,
   'ask-fight': (fixture) => targetOf(fixture, 'Prey Upon', 1, 'target creature', [35, 50]),
   'ask-charm': (fixture) => targetOf(fixture, 'Orzhov Charm', 0, 'target creature', [124, 139], [1, 0]),
+  'ask-path': pathOf,
+  'ask-commander': commanderOf,
   'ask-departed': (fixture) => {
     const pending = mayOf(fixture, 'Mentor of the Meek')
     const { source: _gone, ...asking } = pending.asking ?? {}

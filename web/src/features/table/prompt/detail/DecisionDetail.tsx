@@ -10,7 +10,7 @@ import { usePreviewHandlers } from '../../usePreviewHandlers'
 import { useOracleText } from '../oracleWords'
 import { ownDecision } from '../ownDecision'
 import { ArtDisc, ASK_CARD } from './AskerChip'
-import { askKicker, clauseParts, kindKey, mayClause, runRowWords } from './asking'
+import { shownWords, askKicker, clauseParts, kindKey, runRowWords } from './asking'
 import { lightHandlers } from './boardBadges'
 import { outcomeOf } from './runMemory'
 import { HomeSlotsContext } from '../useDecisionHome'
@@ -53,7 +53,7 @@ export function MarkedRules({
   )
 }
 
-/** The words of the asking card: the ability's text from the server, else the card's own text with its "you may" found here. */
+/** The words of the asking card and its asked clause (`shownWords`), the card's own text read where the server sent none. */
 function useAskedText(
   asker: ShownAsker,
 ): { text: string; clause: readonly [number, number] | undefined } | null {
@@ -63,9 +63,7 @@ function useAskedText(
   })
   // The card's own text is read only where the server sent none (a spell).
   const own = useOracleText(asker.text === undefined ? asker.object : undefined)
-  if (asker.text !== undefined) return { text: asker.text, clause: asker.clause }
-  if (own === null) return null
-  return { text: own, clause: question === null ? undefined : mayClause(own, question) }
+  return shownWords(asker, own, question)
 }
 
 /** The asking card as a card frame with its tag, name and rules text. */

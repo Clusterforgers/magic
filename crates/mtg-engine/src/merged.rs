@@ -319,7 +319,7 @@ pub(crate) fn question(state: &GameState) -> Option<Decision> {
     let onto = state.object(merge_target(state, spell.id())?)?;
     Some(Decision {
         player: spell.controller(),
-        kind: DecisionKind::YesNo(YesNoOptions::new(
+        kind: DecisionKind::YesNo(YesNoOptions::foreign(
             spell.id(),
             format!(
                 "Put {} on top of {}? No puts it under.",
