@@ -25,10 +25,30 @@
                     {
                       "effects": [
                         { "Draw": {} },
-                        { "May": { "effects": [
-                          { "Choose": { "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }, { "Type": "Land" }] }, "as": "card" } },
-                          { "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": { "tapped": true } } } }
-                        ] } }
+                        {
+                          "May": {
+                            "effects": [
+                              {
+                                "Choose": {
+                                  "from": {
+                                    "Each": [
+                                      { "In": "Hand" },
+                                      { "OwnedBy": "You" },
+                                      { "Type": "Land" }
+                                    ]
+                                  },
+                                  "as": "card"
+                                }
+                              },
+                              {
+                                "Move": {
+                                  "what": { "Bound": "card" },
+                                  "to": { "Battlefield": { "tapped": true } }
+                                }
+                              }
+                            ]
+                          }
+                        }
                       ]
                     }
                   ]

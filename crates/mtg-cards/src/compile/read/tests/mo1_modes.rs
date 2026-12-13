@@ -217,3 +217,21 @@ fn escalate_reads_into_the_modes(#[case] text: &str, #[case] cost: Option<&str>)
         ),
     }
 }
+
+/// A choice widened when the spell's additional cost was paid reads only beside a cost the card offers.
+#[rstest]
+#[case::unread_cost(
+    "As an additional cost to cast this spell, you may blight 2. (You may put two -1/-1 counters on a creature you control.)\nChoose one. If this spell's additional cost was paid, choose both instead.\n\u{2022} Draw a card.\n\u{2022} You gain 2 life.",
+    false
+)]
+#[case::teamwork(
+    "Teamwork 3 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 3 or more.)\nChoose one. If this spell was cast using teamwork, choose both instead.\n\u{2022} Draw a card.\n\u{2022} You gain 2 life.",
+    true
+)]
+fn a_paid_widening_needs_the_cost(#[case] text: &str, #[case] read: bool) {
+    let abilities = instant(text);
+    let modal = abilities
+        .iter()
+        .any(|json| json.contains("AdditionalCostPaid"));
+    assert_eq!(modal, read, "{abilities:?}");
+}

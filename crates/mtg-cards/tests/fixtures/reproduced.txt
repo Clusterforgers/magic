@@ -1540,6 +1540,7 @@ Inniaz, the Gale Force
 Inquisition of Kozilek
 Inquisitive Glimmer
 Insatiable Hemophage
+Insidious Fungus
 Inspired Skypainter // Maestro's Gift
 Inspired Sphinx
 Inspiring Overseer
@@ -2818,6 +2819,7 @@ Soul Echo
 Soul Immolation
 Soul Manipulation
 Soul Shepherd
+Soul Transfer
 Soul of New Phyrexia
 Soul of Zendikar
 Soul's Attendant

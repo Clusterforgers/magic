@@ -12,25 +12,36 @@
             "effects": [
               {
                 "Modal": {
-                  "all_if": {
-                    "All": [
-                      {
-                        "Compare": {
-                          "left": { "Count": [{ "Type": "Artifact" }, { "ControlledBy": "You" }] },
-                          "op": "Ge",
-                          "right": 1
-                        }
-                      },
-                      {
-                        "Compare": {
-                          "left": {
-                            "Count": [{ "Type": "Enchantment" }, { "ControlledBy": "You" }]
-                          },
-                          "op": "Ge",
-                          "right": 1
-                        }
+                  "choose": {
+                    "min": 1,
+                    "max": {
+                      "When": {
+                        "condition": {
+                          "All": [
+                            {
+                              "Compare": {
+                                "left": {
+                                  "Count": [{ "Type": "Artifact" }, { "ControlledBy": "You" }]
+                                },
+                                "op": "Ge",
+                                "right": 1
+                              }
+                            },
+                            {
+                              "Compare": {
+                                "left": {
+                                  "Count": [{ "Type": "Enchantment" }, { "ControlledBy": "You" }]
+                                },
+                                "op": "Ge",
+                                "right": 1
+                              }
+                            }
+                          ]
+                        },
+                        "then": 2,
+                        "otherwise": 1
                       }
-                    ]
+                    }
                   },
                   "modes": [
                     {

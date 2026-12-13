@@ -239,9 +239,39 @@ fn read_face(
     abilities
 }
 
+/// A choice of modes widened when "this spell's additional cost was paid" stays unread while no optional additional cost
+/// of the face is read (Pyrrhic Strike's "you may blight 2"): the condition would ask about a cost the card never offers.
+fn mo1_paid_needs_cost(pending: &mut [Pending]) {
+    let offered = pending.iter().any(|clause| {
+        matches!(
+            clause.ability,
+            Some(
+                Ability::AdditionalCost {
+                    required: false,
+                    ..
+                } | Ability::Keyword(Keyword::Macro { .. })
+            )
+        )
+    });
+    if offered {
+        return;
+    }
+    for clause in pending.iter_mut() {
+        let asks = clause.ability.as_ref().is_some_and(|ability| {
+            serde_json::to_string(ability)
+                .is_ok_and(|json| json.contains("\"Modal\"") && json.contains("AdditionalCostPaid"))
+        });
+        if asks {
+            clause.ability = None;
+            clause.read = false;
+        }
+    }
+}
+
 /// Escalate (CR 702.120): the keyword line "Escalate {1}" is the cost the face's one read choice of more than one mode
 /// adds for each mode beyond the first; the line reads into that spell, and stays unread without one.
 fn mo1_escalate(pending: &mut [Pending]) {
+    mo1_paid_needs_cost(pending);
     let Some((line, cost)) = pending.iter().enumerate().find_map(|(at, clause)| {
         let unread = clause.kind == ClauseKind::Keyword && !clause.read;
         unread
