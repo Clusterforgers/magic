@@ -168,6 +168,7 @@ mod look_split;
 mod lowercase_until;
 mod may_have_player;
 mod minus_amount;
+mod mo1e_modes;
 mod no_max_hand;
 mod non_lists;
 mod nonlegendary;
@@ -591,6 +592,7 @@ pub(super) fn add_last(ability: &Ability, texts: &mut Vec<String>) {
 /// "each player ..., then ..." join.
 fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
     fix9_wordings::add(ability, texts);
+    mo1e_modes::add(ability, texts);
     r7c_searches::add(ability, texts);
     fix20_each_then::add(texts);
     f25_wordings::add(ability, texts);

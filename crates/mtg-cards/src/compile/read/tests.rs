@@ -1283,6 +1283,7 @@ mod gn1q_cast;
 mod gn1q_combat;
 mod gn1q_enters;
 mod gn1q_rules;
+mod mo1e_modes;
 mod r115_pack_tactics;
 mod r116_03_tokens;
 mod r121_01_up_to;

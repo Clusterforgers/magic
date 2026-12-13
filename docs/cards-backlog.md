@@ -139,7 +139,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r1auha) Votes left: more than two choices (Council Guardian), names of two words (Travel Through Caradhras), votes for players and objects with counts (Círdan); frees about 15 cards
 - [ ] (r1auhb) Villainous choices left: "Then" before the subject, "that opponent" and "each opponent who" subjects, a target's owner; frees about 10 cards (This Is How It Ends)
 - [ ] (r1auj) Piles that the controller separates or of permanents and targets (Steam Augury, Boneyard Parley, Make an Example)
-- [ ] (mo1e) Mode effects no writer words, one card each by the blame's "effect Modal mode" leaves: Continuous (Gruul Charm, Stone by Sunlight, Tifa's Limit Break), Rule (Atarka's Command, Incite War, Tax Collector, Suncleanser), Move (Primal Command, Get Out, Resistance Is Futile), Destroy (Piety Charm, Bumi Bash, Scaled Destruction), CreateToken, If, RemoveCounters
+- [ ] (mo1e2) Mode effects no writer words, one card each by the blame's "effect Modal mode" leaves: Continuous (Stone by Sunlight, Tifa's Limit Break), Rule (Incite War, Tax Collector, Suncleanser), Move (Get Out, Resistance Is Futile), Destroy (Bumi Bash, Scaled Destruction), CreateToken, If, RemoveCounters; `render/oracle_only/mo1e_modes.rs`
 - [ ] (mo1d) Mode headers left: "Choose X. You may choose the same mode more than once." (Doomsday Confluence: the engine asks X after the modes, CR 601.2b), "you may pay {G} up to three times. When you pay this cost one or more times, choose up to that many" (Tranquil Frillback, Hawkeye; `PayAnyTimes` with a most, a reflexive choice of modes)
 
 ## Checker and proposals

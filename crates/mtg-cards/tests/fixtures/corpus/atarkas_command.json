@@ -55,7 +55,7 @@
     "legacy": "legal",
     "pauper": "not_legal",
     "vintage": "legal",
-    "penny": "not_legal",
+    "penny": "legal",
     "commander": "legal",
     "oathbreaker": "legal",
     "standardbrawl": "not_legal",
@@ -110,15 +110,15 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 6623,
-  "penny_rank": 1314,
+  "edhrec_rank": 6657,
+  "penny_rank": 1309,
   "prices": {
-    "usd": "1.17",
-    "usd_foil": "1.65",
+    "usd": "1.00",
+    "usd_foil": "1.52",
     "usd_etched": null,
-    "eur": "0.82",
-    "eur_foil": "1.64",
-    "tix": "0.07"
+    "eur": "0.62",
+    "eur_foil": "1.90",
+    "tix": "0.08"
   },
   "related_uris": {
     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=571509&printed=false",
