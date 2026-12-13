@@ -120,19 +120,19 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 10191,
-  "penny_rank": 6619,
+  "edhrec_rank": 10125,
+  "penny_rank": 6615,
   "preview": {
     "source": "Screen Rant",
     "source_uri": "https://screenrant.com/magic-gathering-atla-exclusive-card-reveal-mtg/",
     "previewed_at": "2025-11-03"
   },
   "prices": {
-    "usd": "0.19",
-    "usd_foil": "0.32",
+    "usd": "0.23",
+    "usd_foil": "0.33",
     "usd_etched": null,
-    "eur": "0.04",
-    "eur_foil": "0.12",
+    "eur": "0.12",
+    "eur_foil": "0.17",
     "tix": "0.03"
   },
   "related_uris": {

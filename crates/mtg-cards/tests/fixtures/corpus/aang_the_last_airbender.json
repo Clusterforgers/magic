@@ -120,14 +120,14 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 6002,
+  "edhrec_rank": 5823,
   "prices": {
-    "usd": "0.24",
-    "usd_foil": "0.31",
+    "usd": "0.26",
+    "usd_foil": "0.32",
     "usd_etched": null,
-    "eur": "0.15",
-    "eur_foil": "0.24",
-    "tix": "0.04"
+    "eur": "0.09",
+    "eur_foil": "0.16",
+    "tix": "0.03"
   },
   "related_uris": {
     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAang%252C%2Bthe%2BLast%2BAirbender",
