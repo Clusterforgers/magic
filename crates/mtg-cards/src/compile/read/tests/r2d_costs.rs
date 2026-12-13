@@ -57,7 +57,7 @@ fn costing(cost: &str) -> String {
 )]
 #[case::another_creature_or_an_artifact(
     "{1}, Sacrifice another creature or an artifact",
-    r#"[{"Mana":"{1}"},{"OneOf":[[{"Sacrifice":{"filter":[{"Type":"Creature"},"Other"]}}],[{"Sacrifice":{"filter":[{"Type":"Artifact"}]}}]]}]"#
+    r#"[{"Mana":"{1}"},{"Sacrifice":{"filter":[{"AnyOf":[{"Type":"Creature"},{"Type":"Artifact"}]},"Other"]}}]"#
 )]
 #[case::an_artifact_or_another_creature(
     "{2}, Sacrifice an artifact or another creature",
