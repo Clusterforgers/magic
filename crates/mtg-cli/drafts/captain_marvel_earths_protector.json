@@ -12,23 +12,8 @@
         { "Keyword": "Lifelink" },
         {
           "Activated": {
-            "cost": [
-              { "Mana": "{5}{W}{W}" },
-              {
-                "Changed": {
-                  "change": "Reduce",
-                  "mana": "{3}{W}{W}",
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": ["This", "EnteredThisTurn"] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  }
-                }
-              }
-            ],
-            "limit": "OncePerGame",
+            "cost": "{5}{W}{W}",
+            "limit": "PowerUp",
             "effects": [
               { "PutCounters": { "on": "This", "counter": "+1/+1" } },
               { "PutCounters": { "on": "This", "counter": { "Other": "indestructible" } } }

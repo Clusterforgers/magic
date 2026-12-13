@@ -13,13 +13,25 @@ use crate::value::Condition;
 /// What the sentence says, in the order of the parts.
 pub(super) type Restrictions = (Timing, Option<Limit>, Option<Condition>);
 
-/// A moment of the turn after "during", as the conditions that hold in it.
+/// A moment of the turn after "during", as the conditions that hold in it; a longer wording comes before its start.
 pub(super) fn moments() -> Vec<(&'static str, Vec<Condition>)> {
     vec![
+        (
+            "your turn before the end step",
+            vec![
+                Condition::YourTurn,
+                Condition::Not(Box::new(Condition::Step(Step::End))),
+                Condition::Not(Box::new(Condition::Step(Step::Cleanup))),
+            ],
+        ),
         ("your turn", vec![Condition::YourTurn]),
         (
             "your upkeep",
             vec![Condition::YourTurn, Condition::Step(Step::Upkeep)],
+        ),
+        (
+            "your draw step",
+            vec![Condition::YourTurn, Condition::Step(Step::Draw)],
         ),
         (
             "an opponent's turn",

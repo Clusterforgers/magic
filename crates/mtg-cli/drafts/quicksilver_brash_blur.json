@@ -11,23 +11,8 @@
         { "Keyword": "Haste" },
         {
           "Activated": {
-            "cost": [
-              { "Mana": "{4}{R}" },
-              {
-                "Changed": {
-                  "change": "Reduce",
-                  "mana": "{R}",
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": ["This", "EnteredThisTurn"] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  }
-                }
-              }
-            ],
-            "limit": "OncePerGame",
+            "cost": "{4}{R}",
+            "limit": "PowerUp",
             "effects": [
               { "PutCounters": { "on": "This", "counter": "+1/+1" } },
               { "PutCounters": { "on": "This", "counter": { "Other": "double strike" } } }

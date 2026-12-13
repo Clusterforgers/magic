@@ -9,23 +9,8 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [
-              { "Mana": "{5}{G}" },
-              {
-                "Changed": {
-                  "change": "Reduce",
-                  "mana": "{1}{G}",
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": ["This", "EnteredThisTurn"] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  }
-                }
-              }
-            ],
-            "limit": "OncePerGame",
+            "cost": "{5}{G}",
+            "limit": "PowerUp",
             "effects": [
               { "PutCounters": { "on": "This", "counter": "+1/+1" } },
               {

@@ -161,10 +161,10 @@ pub(super) fn rmt7_any_player_texts(
     texts(&controller)
         .into_iter()
         .map(|text| match text.split_once(" Activate only ") {
-            // "Any player may activate this ability but only as a sorcery.", "... but only during their turn."
+            // "Any player may activate this ability but only as a sorcery.", "... but only during their draw step."
             Some((body, only)) => format!(
                 "{body} Any player may activate this ability but only {}",
-                only.replace("during your turn", "during their turn")
+                only.replace("during your ", "during their ")
             ),
             None => format!("{text} Any player may activate this ability."),
         })

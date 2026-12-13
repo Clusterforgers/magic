@@ -144,6 +144,7 @@ mod g8e_attached;
 mod g9a_blocks;
 mod g9c_blocks;
 mod gn1k_facts;
+mod gn1l_costs;
 mod gn1m_facts;
 mod group_copies;
 mod group_phrases;

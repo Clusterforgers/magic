@@ -312,6 +312,8 @@ mod w16a_entry_if;
 mod w16a_named_yours;
 // dk1b
 mod dk1b_attached;
+mod gn1l_active;
+mod gn1m_tapped_attached;
 mod r281_wordings;
 mod r408_turn_cost;
 mod r408_wordings;
@@ -323,7 +325,6 @@ mod w16a_state_trigger;
 mod w16a_static_and;
 mod w20_exile_x;
 mod w20_fishing;
-mod gn1m_tapped_attached;
 mod w21_attached;
 mod w21_conditions;
 mod w21_controls;
@@ -729,6 +730,7 @@ fn add_w4b(ability: &Ability, texts: &mut Vec<String>) {
     w4b_conditions::add(ability, texts);
     w21_conditions::add(ability, texts);
     w21_attached::add(ability, texts);
+    gn1l_active::add(ability, texts);
     gn1m_tapped_attached::add(ability, texts);
     w4b_grants::add(ability, texts);
     w4b_pumps::add(ability, texts);

@@ -337,6 +337,7 @@ mod g9a_writers;
 mod g9c_writers;
 mod gn1je_attached;
 mod gn1k_activations;
+mod gn1l_modifiers;
 mod gn1m_r2e_activations;
 mod goad;
 mod granted_mana;
