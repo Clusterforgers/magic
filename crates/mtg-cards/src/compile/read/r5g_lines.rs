@@ -112,14 +112,17 @@ pub fn escalate_cost(ability: &Ability) -> Option<&Cost> {
 
 /// Whether a keyword line is "Escalate {1}" or "Escalate—Discard a card." for exactly this cost.
 pub fn escalate_reads(line: &str, cost: &Cost) -> bool {
-    let Some(rest) = line.strip_prefix("Escalate") else {
-        return false;
-    };
+    escalate_line_cost(line).is_some_and(|read| read == *cost)
+}
+
+/// The cost of an Escalate keyword line ("Escalate {1}", "Escalate—Discard a card.").
+pub fn escalate_line_cost(line: &str) -> Option<Cost> {
+    let rest = line.strip_prefix("Escalate")?;
     let rest = rest
         .strip_prefix('\u{2014}')
         .or_else(|| rest.strip_prefix(' '))
         .unwrap_or(rest)
         .trim()
         .trim_end_matches('.');
-    super::cost_in_words(rest).is_some_and(|read| read == *cost)
+    super::cost_in_words(rest)
 }

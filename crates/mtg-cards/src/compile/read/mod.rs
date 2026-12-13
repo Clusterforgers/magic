@@ -181,6 +181,8 @@ mod lx1a_exiles;
 mod mana_trigger;
 mod manifest;
 mod mass_moves;
+mod mo1_exiles;
+mod mo1_modes;
 mod modal;
 mod opponent_attacks;
 mod outside;
@@ -542,7 +544,9 @@ pub use equip_options::equip_line;
 pub use group_phrases::{all_groups, subject_group};
 pub use levels::block as level_block;
 pub use levels::{Plan as BlockPlan, given as keyword_grant, plan as block_plan, without_header};
-pub use r5g_lines::{escalate_cost, escalate_reads, forecast_lines, reinforce_line};
+pub use r5g_lines::{
+    escalate_cost, escalate_line_cost, escalate_reads, forecast_lines, reinforce_line,
+};
 pub use r303_forms::form_text;
 pub use r304b_writers::r304b_triple_texts;
 pub use r4708_reveal::r4708_reveal_group_texts;

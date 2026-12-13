@@ -44,7 +44,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (fe1mg) Craft: materials beyond one type with a count (several kinds, "four or more") and the back faces that read the cards exiled with the card (`ExiledWith`, shared keywords); `keywords/craft.rs`, `parts/exile.rs`
 - [ ] (fe1mh) Assist: an assisted payment can be backed out of with the helper's mana returned; `announce/assist.rs`
 - [ ] (fe1mf) `AltCast.then`: the abilities of a way carried on the node and gated by `CastWith` by the engine (a new `AbilitySource`), so a table row holds its riders; and `Effect::CastFromZone { way }` for the table ways
-- [ ] (fe1ka) Costs in the announcement that are left: flash at a price and the compiler readers and renderers for Spree and Tiered mode costs (Requisition Raid, Great Train Heist); `keyword.rs`, `effect.rs`, `announce/price.rs`
+- [ ] (fe1kb) Flash at a price, the cost in the announcement that is left; `keyword.rs`, `announce/price.rs`
 - [ ] (fe1oa) `Waterbend` in an optional additional cost and in ward of a spell: the helpers are offered for activated abilities and required additional costs only; `cost.rs`, engine `price.rs`, `announce/total.rs`
 - [ ] (fe2) Split the rest of the Forge matrix into pieces (`orch/forge-matrix/matrix.tsv`): `MayLook`, `GainAbilitiesOf`, `AssignAsUnblocked` (184 scripts), planar deck (176), Vanguard (106), Archenemy (102), stickers (88), contraptions (66), the Ring (54), mana conversion (52), conspiracies (50), speed (49), and smaller families
 
@@ -139,6 +139,9 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r1auha) Votes left: more than two choices (Council Guardian), names of two words (Travel Through Caradhras), votes for players and objects with counts (Círdan); frees about 15 cards
 - [ ] (r1auhb) Villainous choices left: "Then" before the subject, "that opponent" and "each opponent who" subjects, a target's owner; frees about 10 cards (This Is How It Ends)
 - [ ] (r1auj) Piles that the controller separates or of permanents and targets (Steam Augury, Boneyard Parley, Make an Example)
+- [ ] (mo1a) Mode effects no writer words, by the blame's "effect Modal mode" leaves: Move (Aerith Rescue Mission), Continuous, Rule, Choose then Move or Exile (Doomfall's "reveals their hand. You choose"), If, Discard then Draw ("discard up to two cards, then draw that many"), Destroy (Scaled Destruction), CreateToken then Continuous
+- [ ] (mo1b) Mode headers left: "Choose X" and "choose up to X" (Doomsday Confluence, The Ruinous Wrecking Crew), "you may pay {1} up to three times. When you do, choose up to that many" (Hawkeye, Tranquil Frillback), a condition with no words in "If you have exactly 13 life, you may choose both instead" (Disciple of Perdition)
+- [ ] (mo1c) Lively Dirge: "Return up to two creature cards with total mana value 4 or less from your graveyard" untargeted (`ChooseWithin` with a most); its targeted draft was removed
 
 ## Checker and proposals
 
@@ -159,7 +162,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (t20e-a) Triggered payments left: "you may tap two other untapped creatures" and "remove a counter from it" as costs, writers for "you may have it fight/connive", "choose a color, then" (Crosis), a delayed return after "you may exile ~" (Hikari)
 - [ ] (t20c-a) A card named like the source as an amount ("for each card named ~ in each graveyard") and the mana sentence "Add {R}{R}, then add {R} for each ...": Rite of Flame
 - [ ] (t20c-b) A writer for "Its controller can't cast spells this turn" after a counter (Render Silent)
-- [ ] (t19c-a) Collective Resistance (Escalate and "choose one or more") reads back once the cost for each mode chosen of fe1ka exists: the Spree and Escalate readers and the header writers
 - [ ] (t19c-b) "Choose a creature type" while a spell resolves (Kindred Dominance, Crippling Fear, Distant Melody, Harmonized Crescendo): readers and writers for the choice the resolving spell keeps (`ChooseValue` as `chosen`, `ChosenAs`)
 - [ ] (t9a-c) The attack triggers that backup gives on Bright-Palm, Soul Awakener (backup itself plays)
 - [ ] (t9d) The bodies of the combat-only spells (Cauldron Dance, Mandate of Peace, Spinal Embrace), and `CastOnly` read by a cast an effect makes

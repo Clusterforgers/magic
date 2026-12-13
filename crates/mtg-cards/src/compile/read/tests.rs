@@ -378,6 +378,7 @@ mod mana_wordings;
 mod manifest;
 mod mass_moves;
 mod may;
+mod mo1_modes;
 mod model_writers;
 mod modes;
 mod modes_both;

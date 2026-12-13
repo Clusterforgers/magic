@@ -114,7 +114,8 @@ fn action_parts(head: &str, body: &serde_json::Map<String, Value>) -> Vec<String
             probe[head]["targets"] = targets;
         }
         if !writes(&probe) {
-            parts.push(format!("effect {}", variant(effect)));
+            parts
+                .push(modal_parts(effect).unwrap_or_else(|| format!("effect {}", variant(effect))));
         }
     }
     let in_frame = |list: &[Value]| {
@@ -144,6 +145,47 @@ fn action_parts(head: &str, body: &serde_json::Map<String, Value>) -> Vec<String
         }
     }
     parts
+}
+
+/// A choice of modes that has no writer, named by what of it has none: a mode's own unwritten part (each mode is
+/// probed as a spell with its targets and effects), else its header fields probed with two written modes, else the
+/// modes together. None when the effect is no choice of modes.
+fn modal_parts(effect: &Value) -> Option<String> {
+    let body = effect.get("Modal")?.as_object()?;
+    let modes = body.get("modes")?.as_array()?;
+    for mode in modes {
+        let mut spell = serde_json::Map::new();
+        let effects = mode.get("effects").cloned().unwrap_or_else(|| json!([]));
+        spell.insert("effects".to_owned(), effects);
+        if let Some(targets) = mode.get("targets") {
+            spell.insert("targets".to_owned(), targets.clone());
+        }
+        if !writes(&json!({ "Spell": spell })) {
+            let inner = action_parts("Spell", &spell);
+            let named = if inner.is_empty() {
+                "(the combination or its shape)".to_owned()
+            } else {
+                inner.join("; ")
+            };
+            return Some(format!("effect Modal mode {named}"));
+        }
+    }
+    let mut header = body.clone();
+    let two =
+        json!([{ "effects": [{ "Draw": {} }] }, { "effects": [{ "GainLife": { "amount": 1 } }] }]);
+    header.insert("modes".to_owned(), two);
+    for parallel in ["mode_costs", "pawprints"] {
+        if let Some(list) = header.get_mut(parallel).and_then(Value::as_array_mut) {
+            list.truncate(2);
+        }
+    }
+    let probe = json!({ "Spell": { "effects": [{ "Modal": header }] } });
+    if writes(&probe) {
+        Some("effect Modal (its modes together)".to_owned())
+    } else {
+        let named = narrowed(&probe, "/Spell/effects/0");
+        Some(format!("effect Modal header {named}"))
+    }
 }
 
 /// The modifications of a static ability that have no writer.

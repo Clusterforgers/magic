@@ -39,6 +39,7 @@ mod l31b_writers;
 mod l31d_cards;
 mod l32a_cards;
 mod linked_exile;
+mod mo1_cards;
 mod p158_cards;
 mod p158a_cards;
 mod p160_cards;

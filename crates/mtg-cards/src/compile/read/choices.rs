@@ -68,9 +68,26 @@ fn c11d_where_x(mode: &Mode) -> Vec<String> {
         .collect()
 }
 
+/// The wordings the writers give a mode as a spell of its own that its sentences do not ("Target creature's owner
+/// puts it on their choice of the top or bottom of their library."), without the last period; a few, since the lines
+/// of every mode multiply.
+fn mo1_wholes(mode: &Mode, found: &mut Vec<String>) {
+    let spell = Ability::Spell {
+        targets: mode.targets.clone(),
+        effects: mode.effects.clone(),
+    };
+    let wholes: Vec<String> = super::render::written_variants(&spell)
+        .into_iter()
+        .map(|text| text.strip_suffix('.').unwrap_or(&text).to_owned())
+        .filter(|text| !text.contains('\n') && !found.contains(text))
+        .take(4)
+        .collect();
+    found.extend(wholes);
+}
+
 /// The lines of one mode: its sentences capitalized, in each wording, and with its name in front when it has one. A name
 /// is a prompt for the player, so the card may print the mode with or without it.
-fn bullets(mode: &Mode) -> Vec<String> {
+pub(super) fn bullets(mode: &Mode) -> Vec<String> {
     let mut found = Vec::new();
     for sentences in alternatives(&mode.targets, &mode.effects) {
         let capitalized: Vec<String> = sentences.iter().map(|s| capitalize(s)).collect();
@@ -82,6 +99,7 @@ fn bullets(mode: &Mode) -> Vec<String> {
         found.push(text);
     }
     found.extend(c11d_where_x(mode));
+    mo1_wholes(mode, &mut found);
     if let Some(label) = &mode.label {
         let mut named: Vec<String> = found
             .iter()
@@ -189,8 +207,9 @@ pub(super) fn texts(
             .take(64)
             .collect();
     }
+    // A condition with no words leaves the header unwritten, never empty.
     if headers.is_empty() {
-        return texts;
+        return if all_if.is_some() { Vec::new() } else { texts };
     }
     headers
         .iter()

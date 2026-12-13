@@ -104,7 +104,9 @@ pub fn spell(r: &mut Reader<'_>) -> Option<Ability> {
 
 /// The modes of an instant or sorcery: "Choose one —" and its bullets, as the only effect.
 pub fn modal_spell(r: &mut Reader<'_>) -> Option<Ability> {
-    let effects = modal::modal(r)?;
+    let effects = r
+        .attempt(super::mo1_modes::mo1_read_costs)
+        .or_else(|| modal::modal(r))?;
     r.end().then_some(Ability::Spell {
         targets: Vec::new(),
         effects,
