@@ -219,7 +219,7 @@ fn at_most(cx: &Cx<'_>, amount: &Amount, total: usize) -> Result<usize, ResolveE
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a choice binds what the player chose and, when asked, the rest: players are chosen from a choice of options and objects from a choice of cards, both in the words of the card; the player asked is the one named, anyone with nothing to choose between is not asked, bounds are kept and clamped to what there is, a choice that mixes players with objects or takes more than one player is refused, and objects chosen apart ("with different powers") take no two of one power.
+    //! Goal: a choice binds what the player chose and, when asked, the rest: players are chosen from a choice of options and objects from a choice of cards, both in the words of the card; the player asked is the one named, anyone with nothing to choose between is not asked, bounds are kept and clamped to what there is, a choice that mixes players with objects or takes more than one player is refused, objects chosen apart ("with different powers") take no two of one power, and a counted choice with a total ("up to two ... with total power 4 or less") keeps both.
     use rstest::rstest;
 
     use super::*;
@@ -524,5 +524,43 @@ mod tests {
             run_with(&game(2), vec![], &effect(r#"{"Draw":{}}"#)).unwrap_err(),
             ResolveError::Invalid("the Choose primitive was given another effect".into())
         );
+    }
+
+    /// "Up to two creature cards with total power 4 or less": the count and the total hold together.
+    const UP_TO_TWO_WITHIN: &str = r#"{"Choose":{"from":{"Each":[{"Type":"Creature"},{"TotalAtMost":{"stat":"Power","most":4}}]},"count":{"min":0,"max":2},"as":"picked"}}"#;
+
+    #[rstest]
+    #[case::twins_at_four(&[1, 2], true)]
+    #[case::source_and_big_at_four(&[0, 3], true)]
+    #[case::one_alone(&[3], true)]
+    #[case::none(&[], true)]
+    #[case::twin_and_big_over_four(&[1, 3], false)]
+    #[case::source_and_twin_at_three(&[0, 1], true)]
+    #[case::three_cards(&[0, 1, 2], false)]
+    fn a_counted_choice_with_a_total_keeps_both(#[case] picks: &[usize], #[case] allowed: bool) {
+        let game = r4709_game(2);
+        let Run::Ask(decision) = run_with(&game, vec![], &effect(UP_TO_TWO_WITHIN)).unwrap() else {
+            panic!("the controller is asked which creatures");
+        };
+        let DecisionKind::ChooseCards(options) = decision.kind else {
+            panic!("a choice of cards was expected");
+        };
+        assert_eq!((options.min, options.max), (0, 2));
+        assert_eq!(options.total.as_ref().map(|total| total.most), Some(4));
+        let field = game.zone(Zone::Battlefield);
+        let picked: Vec<ObjectId> = picks.iter().map(|at| field[*at]).collect();
+        let journal = vec![(ME, Choice::Cards(picked.clone()))];
+        let run = run_with(&game, journal, &effect(UP_TO_TWO_WITHIN));
+        assert_eq!(run.is_ok(), allowed, "{picks:?}");
+        if allowed {
+            let done = bound(run.unwrap());
+            let ids: Vec<ObjectId> = done[0]
+                .1
+                .iter()
+                .filter_map(|t| t.object())
+                .map(|o| o.id)
+                .collect();
+            assert_eq!(ids, picked);
+        }
     }
 }
