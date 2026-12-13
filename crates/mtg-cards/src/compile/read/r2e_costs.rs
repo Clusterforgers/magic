@@ -58,7 +58,9 @@ fn life_for_each(r: &mut Reader<'_>) -> Option<CostItem> {
 /// The words of a part this module reads; `None` for another part.
 pub(super) fn r2e_item_text(item: &CostItem) -> Option<String> {
     match item {
-        CostItem::DiscardSelf => Some("Discard ~".to_owned()),
+        // Said "this card" (as the Oracle text of a hand ability does), not as the card's name, which the ability view
+        // would put in place of `~`.
+        CostItem::DiscardSelf => Some("Discard this card".to_owned()),
         CostItem::ExileFromGraveyard {
             filter,
             count,
