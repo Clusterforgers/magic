@@ -62,6 +62,12 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub clause: Option<(u32, u32)>,
+    /// Whether the question is not in the words of the source (`YesNoOptions::foreign`): a rule of the game asks it,
+    /// such as a commander's return to the command zone (CR 903.9), or another object's effect does. Nothing of the
+    /// source's text is marked, here or by the table.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub foreign: bool,
     /// What triggered the asking ability, while every player sees that object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -125,6 +131,7 @@ pub struct RunEntryView {
 /// The object a decision names as what asks, and the question in the card's words where the decision carries one.
 fn asked(kind: &DecisionKind) -> Option<(ObjectId, Question<'_>)> {
     Some(match kind {
+        DecisionKind::YesNo(options) if options.foreign => (options.source, Question::None),
         DecisionKind::YesNo(options) => (options.source, Question::May(&options.text)),
         DecisionKind::ChooseTargets(options) => (options.source, Question::Target(options)),
         DecisionKind::PayMana(options) => (options.spell, Question::None),
@@ -157,6 +164,16 @@ impl AskingView {
     /// What asks `decision`, as `viewer` may see it; `None` for a decision no spell or ability asks (priority, combat,
     /// the opening hand).
     pub fn of(state: &GameState, viewer: PlayerId, decision: &Decision) -> Option<AskingView> {
+        let mut view = Self::named(state, viewer, decision)?;
+        if matches!(&decision.kind, DecisionKind::YesNo(options) if options.foreign) {
+            view.foreign = true;
+            view.clause = None;
+        }
+        Some(view)
+    }
+
+    /// What asks `decision` by the object it names, its clause found in that object's words.
+    fn named(state: &GameState, viewer: PlayerId, decision: &Decision) -> Option<AskingView> {
         let (named, question) = asked(&decision.kind)?;
         let stack = asking_stack_object(state, named);
         let Some(stack) = stack else {
@@ -236,6 +253,7 @@ impl AskingView {
             clause: marked,
             cause,
             run: run_of(state, viewer, stack),
+            foreign: false,
         })
     }
 }
@@ -415,7 +433,12 @@ fn clause_of(text: &str, question: Question<'_>) -> Option<(u32, u32)> {
                         at
                     }
                 });
-            let start = found.or_else(|| lower.find(MAY))?;
+            // A question in other words marks the text's one "you may"; of two or more, none.
+            let only_may = || {
+                let mut mays = lower.match_indices(MAY).map(|(at, _)| at);
+                mays.next().filter(|_| mays.next().is_none())
+            };
+            let start = found.or_else(only_may)?;
             let mut end = sentence_end(text, start);
             // "If you do, draw a card." belongs to the question it follows.
             while let Some(rest) = text.get(end..).map(str::trim_start)
@@ -521,6 +544,11 @@ mod tests {
         "When Seer enters, you may put a +1/+1 counter on it. Draw a card.",
         "Grow?",
         Some("you may put a +1/+1 counter on it.")
+    )]
+    #[case::a_question_in_other_words_marks_none_of_two_mays(
+        "When Seer enters, you may draw a card. Then you may discard a card.",
+        "Grow?",
+        None
     )]
     #[case::no_question_marks_the_first_may(
         "At the beginning of your upkeep, you may scry 1.",

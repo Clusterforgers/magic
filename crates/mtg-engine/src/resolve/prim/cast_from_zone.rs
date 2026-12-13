@@ -227,6 +227,6 @@ fn question(
     };
     Decision {
         player,
-        kind: DecisionKind::YesNo(YesNoOptions::new(card, text)),
+        kind: DecisionKind::YesNo(YesNoOptions::foreign(card, text)),
     }
 }

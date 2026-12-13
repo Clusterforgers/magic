@@ -69,6 +69,8 @@ export interface Asker {
   cause: AskingCause | undefined
   /** The run of triggers it is one of. */
   run: RunView | undefined
+  /** The question is not in the source's words (a rule of the game, another object's effect): nothing is marked. */
+  foreign?: boolean
 }
 
 /**
@@ -103,6 +105,7 @@ export function askerOf(pending: PendingDecision | null): Asker | null {
     clause: asking.clause,
     cause: asking.cause,
     run: asking.run,
+    ...(asking.foreign === true ? { foreign: true } : {}),
   }
 }
 
@@ -175,6 +178,23 @@ export function mayClause(text: string, question: string): readonly [number, num
     end = sentenceEnd(text, text.length - rest.length)
   }
   return [start, end]
+}
+
+/**
+ * The words to show for `asker` and the clause to mark: the server's, else the card's own text `own` with the "you may"
+ * that `question` (a yes-or-no question's words; null for any other decision) asks about. A question that is not in
+ * the source's words (`foreign`) marks nothing.
+ */
+export function shownWords(
+  asker: Pick<Asker, 'text' | 'clause' | 'foreign'>,
+  own: string | null,
+  question: string | null,
+): { text: string; clause: readonly [number, number] | undefined } | null {
+  if (asker.text !== undefined)
+    return { text: asker.text, clause: asker.foreign === true ? undefined : asker.clause }
+  if (own === null) return null
+  const marks = question !== null && asker.foreign !== true
+  return { text: own, clause: marks ? mayClause(own, question) : undefined }
 }
 
 /** "trigger 2 of 3" for a run. */
