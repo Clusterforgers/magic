@@ -3,7 +3,7 @@ use super::*;
 use serde_json::{Value, json};
 
 /// A spell with the steps and one target of the shape.
-fn spell(target: Value, effects: Value) -> Ability {
+fn spell(target: &Value, effects: &Value) -> Ability {
     serde_json::from_value(json!({ "Spell": { "targets": [target], "effects": effects } }))
         .expect("a spell")
 }
@@ -44,7 +44,7 @@ fn and(mut steps: Value, last: Value) -> Value {
     "Untap one or two target creatures. They each get +2/+2 until end of turn."
 )]
 fn steps_write_together(#[case] target: Value, #[case] effects: Value, #[case] printed: &str) {
-    let texts = written_variants(&spell(target, effects));
+    let texts = written_variants(&spell(&target, &effects));
     assert!(
         texts.iter().any(|text| text == printed),
         "{printed} not in {texts:#?}"

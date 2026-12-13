@@ -76,11 +76,11 @@ fn gn1j_upper_first(text: &str) -> String {
 }
 
 /// The wordings of a later step's sentence with the target's words said again by a pronoun or "that"/"those" and its
-/// noun; the sentence as it is when it does not name the target.
+/// noun; none when it does not name the target.
 fn gn1j_said_again(sentence: &str, phrase: &str) -> Vec<String> {
     let upper = gn1j_upper_first(phrase);
     if !sentence.contains(phrase) && !sentence.contains(&upper) {
-        return vec![sentence.to_owned()];
+        return Vec::new();
     }
     let noun = gn1j_noun(phrase);
     let plural = noun.ends_with('s') && !phrase.starts_with("target ");
@@ -162,7 +162,10 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
     if heads.is_empty() {
         return;
     }
-    let phrase = gn1j_target_phrase(targets, written);
+    // Only a last step that names the one target again is composed: the others are a writer's own join.
+    let Some(phrase) = gn1j_target_phrase(targets, written) else {
+        return;
+    };
     let mut seen = std::collections::HashSet::new();
     heads.retain(|head| seen.insert(head.clone()));
     // A capital after a leading duration is not a sentence the card prints.
@@ -171,17 +174,15 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
             .strip_prefix("Until end of turn, ")
             .is_some_and(|rest| rest.starts_with(char::is_uppercase))
     });
-    if let Some(phrase) = &phrase {
-        let named = gn1j_named_again(&heads, gn1j_noun(phrase));
-        heads.splice(0..0, named);
+    // The cost of an activated ability comes first: nothing is said before it.
+    if matches!(ability, Ability::Activated { .. } | Ability::Loyalty { .. }) {
+        heads.retain(|head| !head.starts_with("Until "));
     }
+    let named = gn1j_named_again(&heads, gn1j_noun(&phrase));
+    heads.splice(0..0, named);
     for head in &heads {
         for sentence in &lasts {
-            let again = match &phrase {
-                Some(phrase) => gn1j_said_again(sentence, phrase),
-                None => vec![sentence.clone()],
-            };
-            for sentence in again {
+            for sentence in gn1j_said_again(sentence, &phrase) {
                 let text = format!("{head} {sentence}");
                 if texts.len() >= GN1J_MOST {
                     return;
