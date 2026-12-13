@@ -139,7 +139,7 @@ fn w4a_counters(on: &Ref, kind: &str, op: Cmp, number: i32) -> Vec<String> {
 /// "that card was all colors", "that card's mana value is less than or equal to the number of experience counters you
 /// have", "the exiled card's mana value is 4 or greater".
 fn w4a_stat(of: &Ref, stat: StatKind, op: Cmp, right: &Amount) -> Vec<String> {
-    if !matches!(of, Ref::Target(0)) {
+    if !matches!(of, Ref::Target(0) | Ref::Bound(_)) {
         return Vec::new();
     }
     if (stat, op, right) == (StatKind::Colors, Cmp::Eq, &Amount::Fixed(5)) {
@@ -172,7 +172,13 @@ fn w4a_stat(of: &Ref, stat: StatKind, op: Cmp, right: &Amount) -> Vec<String> {
         _ => Vec::new(),
     };
     let mut out = Vec::new();
-    for subject in ["that card's", "the exiled card's", "its"] {
+    // A card an earlier step chose is "the card" or "that card" (Soul Search).
+    let subjects: &[&str] = if matches!(of, Ref::Bound(_)) {
+        &["that card's", "the card's"]
+    } else {
+        &["that card's", "the exiled card's", "its"]
+    };
+    for subject in subjects {
         for rest in &compared {
             out.push(format!("{subject} {word} {rest}"));
         }

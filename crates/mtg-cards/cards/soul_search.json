@@ -12,6 +12,9 @@
             "targets": [{ "what": "Opponent" }],
             "effects": [
               {
+                "Reveal": { "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] } }
+              },
+              {
                 "Choose": {
                   "from": {
                     "Each": [
@@ -27,10 +30,9 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled2" },
-                      "selector": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": 1 } }],
-                      "op": "Ge",
+                    "Compare": {
+                      "left": { "Stat": { "of": { "Bound": "exiled2" }, "stat": "ManaValue" } },
+                      "op": "Le",
                       "right": 1
                     }
                   },

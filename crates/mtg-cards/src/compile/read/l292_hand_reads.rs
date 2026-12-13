@@ -241,7 +241,7 @@ pub(super) fn l292_hand_text(
         return None;
     };
     let kind = chosen.get(..chosen.len().checked_sub(2)?)?.to_vec();
-    (effects.get(..3)? == chosen_exile(&who, kind.clone()).as_slice()).then_some(())?;
+    l292_same_pick(effects.get(..3)?, &chosen_exile(&who, kind.clone())).then_some(())?;
     // The cards of a hand are cards: "nonland card", not "nonland permanent".
     let noun = phrase_text(&Selector(kind), Form::Count)?;
     let noun = noun.strip_suffix(" permanent").unwrap_or(&noun);
@@ -253,4 +253,35 @@ pub(super) fn l292_hand_text(
         ),
         3,
     ))
+}
+
+/// Whether the steps are the chosen exile: the revealed hand's predicates in any order, and the exiled card also
+/// named for a later step ("If an instant card ... is exiled this way").
+fn l292_same_pick(steps: &[Effect], pick: &[Effect]) -> bool {
+    let unbound = |step: &Effect| match step {
+        Effect::Reveal {
+            what: Ref::Each(Selector(preds)),
+        } => {
+            let mut preds = preds.clone();
+            preds.sort_by_key(|pred| format!("{pred:?}"));
+            Effect::Reveal {
+                what: Ref::Each(Selector(preds)),
+            }
+        }
+        Effect::Exile {
+            what,
+            bind: Some(_),
+            duration: None,
+        } => Effect::Exile {
+            what: what.clone(),
+            bind: None,
+            duration: None,
+        },
+        other => other.clone(),
+    };
+    steps.len() == pick.len()
+        && steps
+            .iter()
+            .zip(pick)
+            .all(|(step, other)| unbound(step) == unbound(other))
 }
