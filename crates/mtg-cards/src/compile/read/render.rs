@@ -253,6 +253,9 @@ pub fn variants(ability: &Ability) -> Vec<String> {
     super::fix23_dice::die_named_by_faces(&mut texts);
     super::t20e_payments::t20e_article_wordings(&mut texts);
     super::t20e_payments::t20e_size_and_type_wordings(&mut texts);
+    super::t20e_payments::t20e_may_have_wordings(&mut texts);
+    super::t20e_payments::t20e_enters_with_wordings(&mut texts);
+    super::t20e_payments::t20e_while_in_graveyard_wordings(&mut texts);
     texts
 }
 

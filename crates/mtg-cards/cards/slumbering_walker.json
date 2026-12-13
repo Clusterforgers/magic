@@ -17,30 +17,22 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "End", "whose": "You" } },
             "effects": [
+              { "May": { "effects": [{ "RemoveCounters": { "from": "This" } }] } },
               {
-                "Pay": {
-                  "cost": [{ "RemoveCounters": {} }],
-                  "paid": [
+                "Reflexive": {
+                  "targets": [
                     {
-                      "Reflexive": {
-                        "targets": [
-                          {
-                            "what": {
-                              "Object": [
-                                { "Type": "Creature" },
-                                { "OwnedBy": "You" },
-                                { "Compare": { "stat": "Power", "op": "Le", "to": 2 } },
-                                { "In": "Graveyard" }
-                              ]
-                            }
-                          }
-                        ],
-                        "effects": [
-                          { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
+                      "what": {
+                        "Object": [
+                          { "Type": "Creature" },
+                          { "Compare": { "stat": "Power", "op": "Le", "to": 2 } },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" }
                         ]
                       }
                     }
-                  ]
+                  ],
+                  "effects": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }]
                 }
               }
             ]

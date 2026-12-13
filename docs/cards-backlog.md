@@ -151,6 +151,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (t20b-d) A writer for the replacement of the mana a permanent produces as it is tapped (`GameRule::ManaProduced`, Nyxbloom Ancient)
 - [ ] (t20d) Triggered shapes whose stored rules are right but lack a primitive: Lunar Convocation, Bloodchief Ascension
 - [ ] (t20e) The other `Triggered:` rows of the gap ledger (effects If, May, Move, CreateToken, RepeatEach, BecomeCopy, DealDamage, Untap; about 40 cards): most stored rules of "the combination or its shape" are the model's mistakes (Enduring Tenacity) and need a better proposal or a repair
+- [ ] (t20e-a) Triggered payments left: "you may tap two other untapped creatures" and "remove a counter from it" as costs, writers for "you may have it fight/connive", "choose a color, then" (Crosis), a delayed return after "you may exile ~" (Hikari)
 - [ ] (t20c-a) A card named like the source as an amount ("for each card named ~ in each graveyard") and the mana sentence "Add {R}{R}, then add {R} for each ...": Rite of Flame
 - [ ] (t20c-b) A writer for "Its controller can't cast spells this turn" after a counter (Render Silent)
 - [ ] (t19c-a) Collective Resistance (Escalate and "choose one or more") reads back once the cost for each mode chosen of fe1ka exists: the Spree and Escalate readers and the header writers

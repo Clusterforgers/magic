@@ -10,15 +10,18 @@
         {
           "Triggered": {
             "when": { "Attacks": { "what": ["This"] } },
-            "targets": [
-              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "Defending" }] } }
-            ],
             "effects": [
               { "May": { "effects": [{ "Discard": {} }] } },
               {
-                "If": {
-                  "condition": "Performed",
-                  "then": [
+                "Reflexive": {
+                  "targets": [
+                    {
+                      "what": {
+                        "Object": [{ "Type": "Creature" }, { "ControlledBy": "Defending" }]
+                      }
+                    }
+                  ],
+                  "effects": [
                     {
                       "Continuous": {
                         "affected": { "Target": 0 },

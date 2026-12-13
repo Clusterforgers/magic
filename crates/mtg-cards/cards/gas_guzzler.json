@@ -21,8 +21,8 @@
                       {
                         "Sacrifice": {
                           "filter": [
-                            "Other",
-                            { "AnyOf": [{ "Type": "Creature" }, { "Subtype": "Vehicle" }] }
+                            { "AnyOf": [{ "Type": "Creature" }, { "Subtype": "Vehicle" }] },
+                            "Other"
                           ]
                         }
                       }

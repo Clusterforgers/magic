@@ -3,7 +3,7 @@
 //! exiles the card from there as the payment; its words name the zone, so the ability works from the graveyard (CR
 //! 113.6k). Besides: an either-or sacrifice ("another creature or a token") and the processors' exiled cards put into
 //! their owners' graveyards, as costs anywhere, and the copy exception "it's 1/1 and it's a Nightmare" said as two
-//! clauses.
+//! clauses, and "you may have ~ deal 3 damage" (Valakut).
 
 use super::tokens::Reader;
 use crate::cost::CostItem;
@@ -117,8 +117,8 @@ fn t20e_returns_itself(steps: &[Effect]) -> bool {
         )
     };
     match steps {
-        [step] => returns(step),
-        [
+        [step]
+        | [
             step,
             Effect::JoinAttack {
                 what: Ref::This,
@@ -221,7 +221,8 @@ pub(super) fn t20e_either_sacrifice(r: &mut Reader<'_>) -> Option<CostItem> {
     let article = r.word("a") || r.word("an");
     let second = t20e_kind(r)?;
     // "a land or Lander": a subtype after "or" goes without its article, a card type or a token with it.
-    (article != matches!(second, Pred::Subtype(_))).then_some(())?;
+    // "another creature or token" (Ice Cream Kitty) says a token either way.
+    (article != matches!(second, Pred::Subtype(_)) || second == Pred::Token).then_some(())?;
     (first != second).then_some(())?;
     // Two card types with one article are the phrase reader's; with two only after "another" (`t20e_article_wordings`).
     let types = matches!((&first, &second), (Pred::Type(_), Pred::Type(_)));
@@ -327,11 +328,14 @@ const T20E_TYPES: [&str; 5] = [
     "planeswalker",
 ];
 
-/// "sacrifice another creature or an artifact" beside "sacrifice another creature or artifact": the second card type of
-/// an either-or sacrifice may say its article.
+/// "sacrifice another creature or an artifact" beside "sacrifice another creature or artifact", and "or token" beside "or
+/// a token": the second kind of an either-or sacrifice may say its article.
 pub(super) fn t20e_article_wordings(texts: &mut Vec<String>) {
     let mut said = Vec::new();
     for text in texts.iter() {
+        if text.contains("acrifice another ") && text.contains(" or a token") {
+            said.push(text.replacen(" or a token", " or token", 1));
+        }
         for first in T20E_TYPES {
             for second in T20E_TYPES.iter().filter(|second| **second != first) {
                 let plain = format!("acrifice another {first} or {second}");
@@ -385,13 +389,12 @@ pub(super) fn t20e_size_and_type_wordings(texts: &mut Vec<String>) {
 }
 
 /// The bare verbs "you may have" puts after another subject, with their forms after that subject alone.
-const T20E_VERBS: [(&str, &str); 6] = [
+// A player's life change is left out: "you may have target player lose 1 life" stays with the table.
+const T20E_VERBS: [(&str, &str); 4] = [
     ("deal", "deals"),
     ("fight", "fights"),
     ("connive", "connives"),
     ("assign", "assigns"),
-    ("gain", "gains"),
-    ("lose", "loses"),
 ];
 
 /// After "you may": "have ~ deal 3 damage to any target", "have it fight target creature you don't control": one step
@@ -418,4 +421,84 @@ pub(super) fn t20e_may_have(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         who: Ref::You,
         effects: found,
     }])
+}
+
+/// "you may have ~ deal 3 damage to any target" for the "you may ~ deals 3 damage to any target" the writer puts together
+/// from a choice and a step of another subject ([`t20e_may_have`]).
+pub(super) fn t20e_may_have_wordings(texts: &mut Vec<String>) {
+    let mut said = Vec::new();
+    for text in texts.iter() {
+        let Some(at) = text.find("you may ") else {
+            continue;
+        };
+        let rest = &text[at + "you may ".len()..];
+        let words: Vec<&str> = rest.split(' ').collect();
+        let Some((verb, bare)) = words
+            .iter()
+            .take(5)
+            .enumerate()
+            .skip(1)
+            .find_map(|(i, word)| {
+                T20E_VERBS
+                    .iter()
+                    .find(|(_, form)| form == word)
+                    .map(|(bare, _)| (i, *bare))
+            })
+        else {
+            continue;
+        };
+        let mut had = words.clone();
+        had[verb] = bare;
+        said.push(format!("{}you may have {}", &text[..at], had.join(" ")));
+    }
+    texts.extend(said);
+}
+
+/// "As ~ enters, you may put two cards ... If you do, ~ enters with four +1/+1 counters on it." beside "If you do, put four
+/// +1/+1 counters on ~.": counters put as the card enters are the counters it enters with (Ulamog's Despoiler).
+pub(super) fn t20e_enters_with_wordings(texts: &mut Vec<String>) {
+    let mut said = Vec::new();
+    for text in texts.iter() {
+        if !text.starts_with("As ~ enters, you may ") {
+            continue;
+        }
+        let Some(at) = text.find(". If you do, put ") else {
+            continue;
+        };
+        let Some(counters) = text[at + ". If you do, put ".len()..].strip_suffix(" on ~.") else {
+            continue;
+        };
+        if counters.contains(['.', ',']) {
+            continue;
+        }
+        said.push(format!(
+            "{}. If you do, ~ enters with {counters} on it.",
+            &text[..at]
+        ));
+    }
+    texts.extend(said);
+}
+
+/// "Whenever a Dragon you control dies while ~ is in your graveyard, you may pay {1}{B}. If you do, return ~ from your
+/// graveyard ...": a payment that brings the card back from its graveyard may name the zone in the event too (Boneyard
+/// Scourge).
+pub(super) fn t20e_while_in_graveyard_wordings(texts: &mut Vec<String>) {
+    let mut said = Vec::new();
+    for text in texts.iter() {
+        if !(text.starts_with("When") && text.contains(" ~ from your graveyard")) {
+            continue;
+        }
+        let Some(at) = text.find(", you may ") else {
+            continue;
+        };
+        if text[..at].contains('~') || text[..at].contains(" if ") {
+            continue;
+        }
+        said.push(format!(
+            "{} while ~ is in your graveyard{}",
+            &text[..at],
+            &text[at..]
+        ));
+    }
+    texts.extend(said);
 }

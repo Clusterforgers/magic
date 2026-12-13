@@ -1,4 +1,4 @@
-//! Goal: a trigger that pays to return its card from the graveyard (to the battlefield, tapped and attacking, with a counter, or to the hand), an either-or sacrifice, the processors' exiled cards, a "you may" with a reflexive "When you do" and a copy exception of a size and a creature type read whole, work from the graveyard where their words say so, and write back as the same text; near misses stay with the table.
+//! Goal: a trigger that pays to return its card from the graveyard (to the battlefield, tapped and attacking, with a counter, or to the hand), an either-or sacrifice, the processors' exiled cards, a "you may" with a reflexive "When you do", a "you may have ~ deal" step of another subject and a copy exception of a size and a creature type read whole, work from the graveyard where their words say so, and write back as the same text; near misses stay with the table.
 use super::*;
 
 /// The JSON of a payment trigger from the graveyard with this event, cost and paid steps.
@@ -87,6 +87,12 @@ fn returns_from_the_graveyard(#[case] text: &str, #[case] json: String) {
 #[case::nightmare_shepherd(
     "Whenever another nontoken creature you control dies, you may exile it. If you do, create a token that's a copy of that creature, except it's 1/1 and it's a Nightmare in addition to its other types."
 )]
+#[case::valakut(
+    "Whenever a Mountain you control enters, if you control at least five other Mountains, you may have ~ deal 3 damage to any target."
+)]
+#[case::ice_cream_kitty(
+    "{2}, Sacrifice another creature or token: Draw a card. Activate only as a sorcery."
+)]
 #[case::generous_plunderer(
     "At the beginning of your upkeep, you may create a Treasure token. When you do, target opponent creates a tapped Treasure token."
 )]
@@ -115,6 +121,41 @@ fn reads_whole_and_writes_back(#[case] text: &str) {
 #[case::a_card_you_own_from_exile(
     "When ~ enters, you may put a card you own from exile into your graveyard. If you do, draw a card."
 )]
+#[case::have_with_the_said_verb(
+    "Whenever a Mountain you control enters, you may have ~ deals 3 damage to any target."
+)]
+#[case::have_without_a_subject(
+    "Whenever a Mountain you control enters, you may have deal 3 damage to any target."
+)]
+#[case::a_card_that_left_exiles_itself(
+    "When ~ dies, you may exile this card. When you do, return target creature card from your graveyard to your hand."
+)]
 fn near_misses_stay_unread(#[case] text: &str) {
     assert_eq!(clause(text, ClauseKind::Triggered, false), None, "{text}");
+}
+
+#[test]
+fn counters_put_as_the_card_enters_are_said_as_entering_with_them() {
+    let ability: crate::ability::Ability = serde_json::from_str(
+        r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"AsEnters":[{"Pay":{"cost":[{"ExiledToGraveyard":{"filter":[{"OwnedBy":"Opponents"}],"count":2}}],"paid":[{"PutCounters":{"on":"This","counter":"+1/+1","count":4}}]}}]}}}"#,
+    )
+    .expect("the ability parses");
+    let written = crate::compile::read::render::variants(&ability);
+    assert!(
+        written.iter().any(|text| text == "As ~ enters, you may put two cards your opponents own from exile into their owners' graveyards. If you do, ~ enters with four +1/+1 counters on it."),
+        "{written:?}"
+    );
+}
+
+#[test]
+fn a_return_from_the_graveyard_may_name_the_zone_in_its_event() {
+    let ability: crate::ability::Ability = serde_json::from_str(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Subtype":"Dragon"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Graveyard"}},"from":"Graveyard","effects":[{"Pay":{"cost":"{1}{B}","paid":[{"Move":{"what":"This","to":{"Battlefield":{}}}}]}}]}}"#,
+    )
+    .expect("the ability parses");
+    let written = crate::compile::read::render::variants(&ability);
+    assert!(
+        written.iter().any(|text| text == "Whenever a Dragon you control dies while ~ is in your graveyard, you may pay {1}{B}. If you do, return ~ from your graveyard to the battlefield."),
+        "{written:?}"
+    );
 }

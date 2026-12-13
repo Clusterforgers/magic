@@ -5,6 +5,7 @@
   "multiverse_ids": [
     108898
   ],
+  "resource_id": "45B48079EC4AFC452D363D97DAEB6D53E28790D2977C8988827EA2EF16923060",
   "mtgo_id": 25461,
   "mtgo_foil_id": 25462,
   "tcgplayer_id": 14435,
@@ -112,13 +113,13 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 24468,
-  "penny_rank": 18339,
+  "edhrec_rank": 24661,
+  "penny_rank": 18386,
   "prices": {
-    "usd": "0.20",
-    "usd_foil": "0.68",
+    "usd": "0.19",
+    "usd_foil": "0.78",
     "usd_etched": null,
-    "eur": "0.08",
+    "eur": "0.17",
     "eur_foil": "0.47",
     "tix": "0.03"
   },

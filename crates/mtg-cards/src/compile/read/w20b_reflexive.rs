@@ -23,9 +23,24 @@ enum W20bLink {
 /// The kind of link the step before offers.
 fn w20b_link_of(step: &Effect) -> Option<W20bLink> {
     match step {
-        Effect::Sacrifice { .. } | Effect::Discard { .. } => Some(W20bLink::Performed),
-        // A choice the player made (CR 603.12): "you may tap it. When you do, destroy target creature".
-        Effect::May { .. } => Some(W20bLink::Performed),
+        // A choice the player made counts too (CR 603.12): "you may tap it. When you do, destroy target creature".
+        // Not "you may exile this card" though: after the card left the battlefield it is a new object there.
+        Effect::May { effects, .. }
+            if effects.iter().any(|inner| {
+                matches!(
+                    inner,
+                    Effect::Exile {
+                        what: Ref::This,
+                        ..
+                    }
+                )
+            }) =>
+        {
+            None
+        }
+        Effect::Sacrifice { .. } | Effect::Discard { .. } | Effect::May { .. } => {
+            Some(W20bLink::Performed)
+        }
         Effect::Surveil { .. } | Effect::Scry { .. } => Some(W20bLink::Sequence),
         _ => None,
     }
