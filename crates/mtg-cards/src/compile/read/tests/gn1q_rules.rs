@@ -53,3 +53,9 @@ fn rules_read_back(#[case] json: &str, #[case] clause: &str) {
 fn near_misses_do_not(#[case] json: &str, #[case] clause: &str) {
     assert!(!written(&rule(json), clause));
 }
+
+#[test]
+fn a_copy_with_haste_and_dethrone_reads_back() {
+    let json = r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"AsCopy":{"of":[{"Type":"Creature"}],"except":[{"AddKeyword":"Haste"},{"AddKeyword":"Dethrone"}]}}}}"#;
+    assert!(written(json, "You may have ~ enter as a copy of any creature on the battlefield, except it has haste and dethrone."));
+}
