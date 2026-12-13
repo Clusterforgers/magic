@@ -209,6 +209,20 @@ test.describe('the decision homes', () => {
     await expect(page.getByRole('tab', { name: /^Log/ })).toHaveAttribute('aria-selected', 'true')
   })
 
+  test('marks the spell`s own "may" and none of a commander`s words for the rule`s return question', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1400, height: 900 })
+    const clause = page.locator('[data-slot="decision-detail"] [data-slot="asked-clause"]')
+    await show(page, 'seats=2&board=duel', 'ask-path')
+    await expect(clause).toHaveText(/^Its controller may search .*then shuffle\.$/)
+    await show(page, 'seats=2&board=duel', 'ask-commander')
+    await expect(page.locator('[data-slot="decision-detail"] [data-slot="detail-rules"]')).toContainText(
+      'you may draw a card',
+    )
+    await expect(clause).toHaveCount(0)
+  })
+
   test('answers every kind in the bar on a phone, the payment in a sheet of at most 330 px', async ({
     page,
   }) => {

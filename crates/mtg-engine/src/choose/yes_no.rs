@@ -14,6 +14,8 @@ use crate::events::Event;
 use crate::resolve::{Cx, ResolveError};
 
 /// A yes-or-no question.
+// Each flag is a separate fact about the question, any of them may hold together.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct YesNoOptions {
@@ -38,6 +40,12 @@ pub struct YesNoOptions {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub commander_return: bool,
+    /// Whether the question is not in the words of `source`: a rule of the game asks it (a commander's return, a
+    /// mutating spell's place) or another object's effect does (a cast a resolution offers, new targets for a spell).
+    /// The table marks nothing in the source's text. Not sent.
+    #[serde(skip)]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub foreign: bool,
 }
 
 impl YesNoOptions {
@@ -49,6 +57,7 @@ impl YesNoOptions {
             only_no: false,
             unseen: false,
             commander_return: false,
+            foreign: false,
         }
     }
 
@@ -56,6 +65,15 @@ impl YesNoOptions {
     pub fn commander_return(source: ObjectId, text: impl Into<String>) -> Self {
         YesNoOptions {
             commander_return: true,
+            foreign: true,
+            ..YesNoOptions::new(source, text)
+        }
+    }
+
+    /// A question asked about `source` that is not in its words (`foreign`).
+    pub fn foreign(source: ObjectId, text: impl Into<String>) -> Self {
+        YesNoOptions {
+            foreign: true,
             ..YesNoOptions::new(source, text)
         }
     }

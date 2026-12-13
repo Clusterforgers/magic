@@ -47,6 +47,12 @@ text?: string,
  */
 clause?: [number, number], 
 /**
+ * Whether the question is not in the words of the source (`YesNoOptions::foreign`): a rule of the game asks it,
+ * such as a commander's return to the command zone (CR 903.9), or another object's effect does. Nothing of the
+ * source's text is marked, here or by the table.
+ */
+foreign?: boolean, 
+/**
  * What triggered the asking ability, while every player sees that object.
  */
 cause?: AskingCause, 
