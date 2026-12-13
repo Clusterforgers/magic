@@ -204,3 +204,23 @@ fn counters_on_the_card_are_its_condition(#[case] who: &str, #[case] clause: &st
         written_variants(&ability(&json))
     );
 }
+
+#[rstest]
+#[case::your_turn(r#"{"Rule":{"rule":{"Combat":{"who":{"Each":[{"Type":"Creature"}]},"quirk":"AssignsByToughness"}},"condition":"YourTurn"}}"#, "During your turn, each creature assigns combat damage equal to its toughness rather than its power.")]
+#[case::landwalk(r#"{"Rule":{"rule":{"Combat":{"who":{"Each":[{"Type":"Creature"}]},"quirk":"IgnoreAllLandwalk"}}}}"#, "Creatures with landwalk abilities can be blocked as though they didn't have those abilities.")]
+fn printed_wordings_read_back(#[case] json: &str, #[case] clause: &str) {
+    assert!(
+        written(json, clause),
+        "{:?}",
+        written_variants(&ability(json))
+    );
+}
+
+#[test]
+fn landwalk_is_not_a_blockers_quirk() {
+    let json = rule(YOURS, r#""IgnoreAllLandwalk""#, None);
+    assert!(!written(
+        &json,
+        "Creatures you control can block creatures with landwalk abilities as though they didn't have those abilities."
+    ));
+}

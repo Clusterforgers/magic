@@ -37,7 +37,8 @@
               "MayCast": {
                 "what": [{ "Not": { "Type": "Land" } }, { "ExiledWith": "This" }],
                 "from": "Exile",
-                "once": true
+                "once": true,
+                "any_turn": true
               }
             }
           }

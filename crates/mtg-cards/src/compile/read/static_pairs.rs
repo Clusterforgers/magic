@@ -241,6 +241,10 @@ pub fn texts(first: &Ability, second: &Ability) -> Vec<String> {
     if !held.is_empty() {
         return held;
     }
+    let looked = super::gn1q_cast::gn1q_look_pair_texts(first, second);
+    if !looked.is_empty() {
+        return looked;
+    }
     let alone = super::wf25_writers::wf25_pair_texts(first, second);
     if !alone.is_empty() {
         return alone;

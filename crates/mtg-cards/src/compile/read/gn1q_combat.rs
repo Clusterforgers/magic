@@ -31,10 +31,6 @@ fn predicate(quirk: &CombatQuirk, plural: bool) -> Option<String> {
         CombatQuirk::MustBeBlocked(Blocking::AtLeastOne) => "must be blocked if able".to_owned(),
         CombatQuirk::AssignsNoCombatDamage => format!("assign{s} no combat damage"),
         CombatQuirk::BlockWhileTapped => format!("can block as though {it} were untapped"),
-        CombatQuirk::IgnoreAllLandwalk => {
-            "can block creatures with landwalk abilities as though they didn't have those abilities"
-                .to_owned()
-        }
         _ => return None,
     })
 }
@@ -43,6 +39,15 @@ fn predicate(quirk: &CombatQuirk, plural: bool) -> Option<String> {
 fn sentences(who: &Ref, quirk: &CombatQuirk) -> Vec<(String, bool)> {
     if *quirk == CombatQuirk::AssignsAsUnblocked {
         return unblocked(who);
+    }
+    // Staff of the Ages: every creature with a landwalk ability is blocked as though it had none.
+    if *quirk == CombatQuirk::IgnoreAllLandwalk
+        && *who == Ref::Each(Selector(vec![Pred::Type(CardType::Creature)]))
+    {
+        return vec![(
+            "Creatures with landwalk abilities can be blocked as though they didn't have those abilities".to_owned(),
+            true,
+        )];
     }
     subjects(who, true)
         .into_iter()
@@ -147,6 +152,9 @@ pub(super) fn gn1q_combat_texts(rule: &GameRule, condition: Option<&Condition>) 
                 texts.push(format!("as long as {held}, {front}"));
             }
             texts.push(format!("{sentence} as long as {held}"));
+        }
+        if *condition == Condition::YourTurn {
+            texts.push(format!("During your turn, {}", lower_first(sentence)));
         }
     }
     texts

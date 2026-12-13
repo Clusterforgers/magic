@@ -8,6 +8,7 @@ use mtg_core::card::CardType;
 use super::as_long_as;
 use super::selectors::{Form, phrase_text};
 use super::triggers::article;
+use crate::ability::Ability;
 use crate::modify::{CastPermission, GameRule, SpendAs};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::value::Condition;
@@ -31,7 +32,6 @@ fn normal(permission: &CastPermission) -> CastPermission {
 fn plain(permission: &CastPermission) -> bool {
     !permission.free
         && permission.only.is_none()
-        && !permission.any_turn
         && permission.additional.is_none()
         && permission.rather.is_none()
         && permission.spend_as == SpendAs::Normal
@@ -51,6 +51,21 @@ fn spells(preds: &[Pred]) -> Vec<String> {
     with_spell.extend(preds.iter().cloned());
     out.extend(phrase_text(&Selector(with_spell), Form::All));
     if let [Pred::AnyOf(parts)] = preds {
+        // Every permanent type but land (CR 110.4): "permanent spells".
+        let permanent = [
+            CardType::Artifact,
+            CardType::Battle,
+            CardType::Creature,
+            CardType::Enchantment,
+            CardType::Planeswalker,
+        ];
+        if parts.len() == permanent.len()
+            && permanent
+                .iter()
+                .all(|kind| parts.contains(&Pred::Type(*kind)))
+        {
+            out.push("permanent spells".to_owned());
+        }
         let each: Option<Vec<String>> = parts
             .iter()
             .map(|part| spells(std::slice::from_ref(part)).into_iter().next())
@@ -127,10 +142,7 @@ fn verbs(permission: &CastPermission) -> Vec<String> {
             .collect();
     }
     match preds {
-        [] => vec![
-            "play lands and cast spells".to_owned(),
-            "play cards".to_owned(),
-        ],
+        [] => vec!["play lands and cast spells".to_owned()],
         [one] if *one == land => vec!["play lands".to_owned()],
         [Pred::AnyOf(parts)] if parts.contains(&land) => {
             let rest: Vec<Pred> = parts
@@ -189,21 +201,42 @@ fn sentences(permission: &CastPermission) -> Vec<String> {
     let Some((zone, rest)) = place(&permission) else {
         return Vec::new();
     };
-    let head = if rest.once {
-        "Once during each of your turns, you may"
-    } else {
-        "You may"
+    if rest.any_turn && !rest.once {
+        return Vec::new();
+    }
+    let head = match (rest.once, rest.any_turn) {
+        (true, false) => "Once during each of your turns, you may",
+        (true, true) => "Once each turn, you may",
+        _ => "You may",
     };
-    verbs(&rest)
+    let mut out: Vec<String> = verbs(&rest)
         .into_iter()
         .map(|verb| format!("{head} {verb} {zone}"))
-        .collect()
+        .collect();
+    // "You may play cards from your graveyard": lands and spells alike.
+    if rest.play && !rest.once && rest.what.0.is_empty() && zone == "from your graveyard" {
+        out.push(format!("You may play cards {zone}"));
+    }
+    // "You may cast spells from among cards exiled with ~. You can't cast more than one spell this way each turn."
+    if rest.once && rest.any_turn && !rest.play {
+        let unlimited = CastPermission {
+            once: false,
+            any_turn: false,
+            ..rest.clone()
+        };
+        for verb in verbs(&unlimited) {
+            out.push(format!(
+                "You may {verb} {zone}. You can't cast more than one spell this way each turn"
+            ));
+        }
+    }
+    out
 }
 
 /// "You may cast sorcery spells as though they had flash.", "Any player may cast creature spells as though they had
 /// flash.": spells from a hand at any time they could cast an instant.
 fn flash(permission: &CastPermission) -> Vec<String> {
-    if permission.from.is_some() || permission.play || permission.once {
+    if permission.from.is_some() || permission.play || permission.once || permission.any_turn {
         return Vec::new();
     }
     let who = match permission.who {
@@ -249,4 +282,47 @@ pub(super) fn gn1q_cast_texts(rule: &GameRule, condition: Option<&Condition>) ->
         }
     }
     texts
+}
+
+/// "You may look at the cards exiled with ~, and you may play lands and cast spells from among those cards.": a look at
+/// the cards exiled with the card and a permission over them, in either order, as one sentence.
+pub(super) fn gn1q_look_pair_texts(first: &Ability, second: &Ability) -> Vec<String> {
+    let look = |ability: &Ability| {
+        matches!(ability, Ability::Rule {
+            rule: GameRule::LookAtExiled { who: Ref::You, what, only: None },
+            condition: None,
+            from: ZoneKind::Battlefield,
+        } if what.0.contains(&Pred::ExiledWith(Ref::This)))
+    };
+    let permission = match (first, second) {
+        (one, other) if look(one) => other,
+        (one, other) if look(other) => one,
+        _ => return Vec::new(),
+    };
+    let Ability::Rule {
+        rule: GameRule::MayCast(permission),
+        condition: None,
+        from: ZoneKind::Battlefield,
+    } = permission
+    else {
+        return Vec::new();
+    };
+    if permission.from != Some(ZoneKind::Exile) || permission.once {
+        return Vec::new();
+    }
+    let Some((zone, rest)) = place(&normal(permission)) else {
+        return Vec::new();
+    };
+    if zone != "from among cards exiled with ~" || !plain(&rest) || rest.who != Ref::You {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for verb in verbs(&rest) {
+        for the in ["the ", ""] {
+            out.push(format!(
+                "You may look at {the}cards exiled with ~, and you may {verb} from among those cards."
+            ));
+        }
+    }
+    out
 }

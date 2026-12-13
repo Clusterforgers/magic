@@ -24,7 +24,8 @@
                   }
                 ],
                 "from": "Library",
-                "play": true
+                "play": true,
+                "riders": [{ "EntersWithCounter": "+1/+1" }]
               }
             }
           }
