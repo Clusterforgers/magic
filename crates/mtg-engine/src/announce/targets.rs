@@ -115,6 +115,25 @@ pub(super) fn bases(ctx: &Ctx<'_>, choices: &Choices, count: usize) -> Vec<usize
     from_modes.unwrap_or_else(|| vec![0; count])
 }
 
+/// The mode on the card the specification `index` (of `count`) is of, with its index among that mode's; `None` when
+/// the specifications do not come from the ability's modes.
+fn mode_place(ctx: &Ctx<'_>, choices: &Choices, count: usize, index: usize) -> Option<(u16, u16)> {
+    let modal = ctx.ability.and_then(crate::choose::modal_of)?;
+    let mut before = 0;
+    let mut place = None;
+    for &mode in &choices.modes {
+        let here = modal.modes.get(mode)?.targets.len();
+        if place.is_none() && index < before + here {
+            place = Some((
+                u16::try_from(mode).ok()?,
+                u16::try_from(index - before).ok()?,
+            ));
+        }
+        before += here;
+    }
+    place.filter(|_| before == count)
+}
+
 pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     let specs = specs(ctx, work.choices);
     let bases = bases(ctx, work.choices, specs.len());
@@ -172,6 +191,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             continue;
         }
         options.triggered = ctx.triggered.is_some();
+        options.mode = mode_place(ctx, work.choices, specs.len(), index);
         let moved = super::parts::r6012h_moved(ctx, work.choices);
         options.paid = Box::new(
             options

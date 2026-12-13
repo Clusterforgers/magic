@@ -1848,6 +1848,8 @@ fn produced(r: &mut Reader<'_>, counted: &mut Option<Amount>) -> Option<Produce>
             Produce::OneOfLists(lists)
         } else if let Some(list) = r.attempt(choice) {
             Produce::OneOf(list)
+        } else if let Some(list) = super::t15d_spend::t15d_counted_mana(r) {
+            Produce::Fixed(list)
         } else {
             let mut list = Vec::new();
             while let Some(mana) = r.attempt(|r| mana_type(r.symbol()?)) {

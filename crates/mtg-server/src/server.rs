@@ -33,8 +33,8 @@ use crate::records::RecordError;
 use crate::registry::{Registry, ResumeReport};
 use crate::tournaments::Tournaments;
 use crate::{
-    api, bulk_reads, deck_groups, decks, delves, favourites, fix_marks, lobbies, my_games,
-    precon_api, prefs, printings, reads, tournaments, tutorial, ws,
+    api, bulk_reads, client_errors, deck_groups, decks, delves, favourites, fix_marks, lobbies,
+    my_games, precon_api, prefs, printings, reads, tournaments, tutorial, ws,
 };
 
 struct Inner {
@@ -498,6 +498,7 @@ pub(crate) fn router(state: AppState) -> Router {
             put(fix_marks::put).delete(fix_marks::remove),
         )
         .merge(read_routes())
+        .route("/api/client-errors", post(client_errors::report))
         .route("/api/precons", get(precon_api::list))
         .route("/api/precons/{code}", get(precon_api::get_one))
         .route("/api/tutorial", post(tutorial::start))

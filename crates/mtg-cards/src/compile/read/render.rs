@@ -331,6 +331,11 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
     texts.extend(kinds);
     let singulars: Vec<String> = texts.iter().flat_map(|text| spend::more(text)).collect();
     texts.extend(singulars);
+    let t15d: Vec<String> = texts
+        .iter()
+        .flat_map(|text| super::t15d_spend::t15d_forms(text))
+        .collect();
+    texts.extend(t15d);
     texts = texts.into_iter().flat_map(cast::impulse_wordings).collect();
     let controller = create::other_wordings(&texts);
     texts.extend(controller);

@@ -13,13 +13,13 @@ use crate::message::{ClientMessage, PROTOCOL_VERSION, ServerMessage};
 use crate::rest::{
     AccountDeletion, AccountList, AccountOptions, AccountRow, AuthErrorCode, BulkApprovalBody,
     BulkApprovalResult, BulkReads, CardDetail, CardSearchPage, CheckRequest, ChooseDeck,
-    CreatedAccount, Credentials, DeckBlockedBody, DeckBody, DeckChoiceErrorCode, DeckErrorCode,
-    DeckGroupChange, DeckGroupOrder, DeckGroups, DeckList, DeckView, FavouritePrecons, FixMarkBody,
-    FixMarkList, GameInfo, ImportRequest, ImportResult, JoinCodeRequest, JoinRequest, Joined,
-    LinePrintingBody, LobbyErrorCode, LobbyList, MyGames, NewDeckGroup, PasswordChange,
-    PasswordReset, PreconErrorCode, PreconList, PreconView, PreferredPrintingBody,
-    PreferredPrintings, PrintingList, ReadBody, ReadCard, ReadQueue, Replay, SeatTeamBody,
-    TeamsBody, UserPrefs, UserView, VisibilityBody,
+    ClientErrorReport, CreatedAccount, Credentials, DeckBlockedBody, DeckBody, DeckChoiceErrorCode,
+    DeckErrorCode, DeckGroupChange, DeckGroupOrder, DeckGroups, DeckList, DeckView,
+    FavouritePrecons, FixMarkBody, FixMarkList, GameInfo, ImportRequest, ImportResult,
+    JoinCodeRequest, JoinRequest, Joined, LinePrintingBody, LobbyErrorCode, LobbyList, MyGames,
+    NewDeckGroup, PasswordChange, PasswordReset, PreconErrorCode, PreconList, PreconView,
+    PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody, ReadCard, ReadQueue, Replay,
+    SeatTeamBody, TeamsBody, UserPrefs, UserView, VisibilityBody,
 };
 use crate::rest::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody};
 use crate::rest::{CardSupport, MissingCards};
@@ -93,6 +93,7 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     DeckView::export_all(&config)?;
     DeckList::export_all(&config)?;
     CheckRequest::export_all(&config)?;
+    ClientErrorReport::export_all(&config)?;
     ImportRequest::export_all(&config)?;
     ImportResult::export_all(&config)?;
     DeckErrorCode::export_all(&config)?;

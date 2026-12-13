@@ -441,6 +441,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             together: None,
             total: None,
             paid: Box::default(),
+            mode: None,
         }),
         DecisionKind::ChooseMode(ModeOptions {
             source: b,
@@ -2167,6 +2168,7 @@ fn the_new_decisions_and_answers_have_their_documented_wire_shape() {
             together: None,
             total: None,
             paid: Box::default(),
+            mode: None,
         }),
     };
     assert_eq!(

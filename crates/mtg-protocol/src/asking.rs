@@ -7,8 +7,10 @@ use std::sync::Arc;
 
 use mtg_cards::CardIdentity;
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::{AskedPlace, asked_clause, rules_words};
+use mtg_cards::compile::{AskedPlace, asked_clause, mode_line, rules_words};
+use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_engine::choose::{TargetOptions, spec_words};
 use mtg_engine::resolve::{AskedAt, AskedPart, asked_at, stack_rules};
 use mtg_engine::state::GameState;
 use mtg_engine::triggers::{effect_words, public_cause};
@@ -124,9 +126,7 @@ pub struct RunEntryView {
 fn asked(kind: &DecisionKind) -> Option<(ObjectId, Question<'_>)> {
     Some(match kind {
         DecisionKind::YesNo(options) => (options.source, Question::May(&options.text)),
-        DecisionKind::ChooseTargets(options) => {
-            (options.source, Question::Phrase(&options.wording))
-        }
+        DecisionKind::ChooseTargets(options) => (options.source, Question::Target(options)),
         DecisionKind::PayMana(options) => (options.spell, Question::None),
         DecisionKind::ChooseMode(options) => (options.source, Question::None),
         DecisionKind::ChooseNumber(options) => (options.source, Question::None),
@@ -149,8 +149,8 @@ enum Question<'a> {
     None,
     /// A "you may": the question in the card's words ("Pay {1}?").
     May(&'a str),
-    /// Words of the text itself ("target creature you control").
-    Phrase(&'a str),
+    /// A target specification: its words ("target creature you control") at its place among the targets.
+    Target(&'a TargetOptions),
 }
 
 impl AskingView {
@@ -207,9 +207,15 @@ impl AskingView {
             .clone()
             .filter(|_| seen.is_none() && !view.name.is_empty());
         let text = view.rules_text;
-        let marked = text
-            .as_deref()
-            .and_then(|text| marked(text, asked.as_ref(), &view.name, question));
+        let marked = text.as_deref().and_then(|text| {
+            marked(
+                text,
+                asked.as_ref(),
+                Some(ability.rules()),
+                &view.name,
+                question,
+            )
+        });
         let cause = ability.cause().and_then(|cause| {
             let object = public_cause(state, cause)?;
             let name = ObjectView::of(state, viewer, object)?.name;
@@ -271,27 +277,35 @@ fn spell_words(
     question: Question<'_>,
 ) -> (Option<String>, Option<(u32, u32)>) {
     let asked = asked_at(state, id, kind);
-    let text = asked
+    let rules = asked
         .as_ref()
         .map(|asked| Arc::clone(&asked.rules))
         .or_else(|| stack_rules(state, id))
-        .filter(|_| !name.is_empty())
-        .and_then(|rules| rules_words(&rules))
+        .filter(|_| !name.is_empty());
+    let text = rules
+        .as_deref()
+        .and_then(rules_words)
         .map(|words| words.replace('~', name));
     let clause = text
         .as_deref()
-        .and_then(|text| marked(text, asked.as_ref(), name, question));
+        .and_then(|text| marked(text, asked.as_ref(), rules.as_deref(), name, question));
     (text, clause)
 }
 
-/// The clause of `text` (the words of the asking rules, `name` for `~`) the decision asks about, in UTF-16 code units:
-/// the place the engine asks at, else the words of the question.
+/// The clause of `text` (the words of the asking rules `rules`, `name` for `~`) the decision asks about, in UTF-16 code
+/// units: a target's own words at its place, else the place the engine asks at, else the words of the question.
 fn marked(
     text: &str,
     asked: Option<&AskedAt>,
+    rules: Option<&Ability>,
     name: &str,
     question: Question<'_>,
 ) -> Option<(u32, u32)> {
+    if let Question::Target(options) = question
+        && let Some((start, end)) = target_words(text, rules, options)
+    {
+        return utf16_span(text, start, end);
+    }
     let placed = asked.and_then(|asked| {
         let place = match &asked.part {
             AskedPart::Modes(path) => AskedPlace::Modes(path),
@@ -383,12 +397,9 @@ fn clause_of(text: &str, question: Question<'_>) -> Option<(u32, u32)> {
     let lower = text.to_ascii_lowercase();
     let (start, end) = match question {
         Question::None => return None,
-        Question::Phrase(words) => {
-            let words = words.trim().to_ascii_lowercase();
-            if words.is_empty() {
-                return None;
-            }
-            let at = lower.find(&words)?;
+        Question::Target(options) => {
+            let words = options.wording.trim().to_ascii_lowercase();
+            let at = phrase_at(&lower, &words, 0..lower.len())?;
             (at, at + words.len())
         }
         Question::May(asked) => {
@@ -416,6 +427,57 @@ fn clause_of(text: &str, question: Question<'_>) -> Option<(u32, u32)> {
         }
     };
     utf16_span(text, start, end)
+}
+
+/// The words of the target specification `options` asks for in `text` (the words of `rules`), in bytes: the line of its
+/// mode, and in it the specifications' words in their order, so that two specifications worded alike ("Target creature
+/// you control fights target creature you don't control") each mark their own.
+fn target_words(
+    text: &str,
+    rules: Option<&Ability>,
+    options: &TargetOptions,
+) -> Option<(usize, usize)> {
+    let lower = text.to_ascii_lowercase();
+    let (range, specs, index) = match options.mode {
+        Some((mode, index)) => {
+            let (mode, index) = (usize::from(mode), usize::from(index));
+            let [Effect::Modal { modes, .. }] = rules?.effects() else {
+                return None;
+            };
+            let range = mode_line(text, mode).unwrap_or(0..text.len());
+            (range, &modes.get(mode)?.targets[..], index)
+        }
+        None => (
+            0..text.len(),
+            rules.map_or(&[][..], Ability::targets),
+            options.spec,
+        ),
+    };
+    let asked = options.wording.trim().to_ascii_lowercase();
+    let mut from = range.start;
+    for spec in specs.iter().take(index) {
+        let words = spec_words(spec).to_ascii_lowercase();
+        if let Some(at) = phrase_at(&lower, &words, from..range.end) {
+            from = at + words.len();
+        }
+    }
+    let at = phrase_at(&lower, &asked, from..range.end)
+        .or_else(|| phrase_at(&lower, &asked, range.clone()))?;
+    Some((at, at + asked.len()))
+}
+
+/// Where `words` first stand in `lower` within `range` as whole words, in bytes.
+fn phrase_at(lower: &str, words: &str, range: std::ops::Range<usize>) -> Option<usize> {
+    if words.is_empty() {
+        return None;
+    }
+    let part = lower.get(range.clone())?;
+    let edge = |c: Option<char>| !c.is_some_and(char::is_alphanumeric);
+    part.match_indices(words)
+        .map(|(at, _)| range.start + at)
+        .find(|&at| {
+            edge(lower[..at].chars().next_back()) && edge(lower[at + words.len()..].chars().next())
+        })
 }
 
 /// One past the period that ends the sentence `from` lies in; the end of `text` when it has none.
@@ -480,21 +542,109 @@ mod tests {
         assert_eq!(marked(text, Question::May(question)).as_deref(), clause);
     }
 
+    /// A creature you control, then any creature.
+    const FIGHT: &str = r#"{"Spell":{"targets":[
+        {"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}},
+        {"what":{"Object":[{"Type":"Creature"}]}}
+    ],"effects":[]}}"#;
+
+    /// A bounce of a creature you control, or a creature destroyed.
+    const CHARM: &str = r#"{"Spell":{"effects":[{"Modal":{"choose":{"min":1,"max":1},"modes":[
+        {"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[]},
+        {"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[]}
+    ]}}]}}"#;
+
+    /// The words of the target `spec` (of the mode `mode`, as its `index`) of `rules` that `text` marks.
+    fn target_marked(
+        text: &str,
+        rules: &str,
+        spec: usize,
+        mode: Option<(u16, u16)>,
+    ) -> Option<(u32, String)> {
+        let place = mode.map(|(mode, index)| (usize::from(mode), usize::from(index)));
+        let rules: Ability = serde_json::from_str(rules).expect("rules");
+        let specs = match (place, rules.effects()) {
+            (Some((mode, _)), [Effect::Modal { modes, .. }]) => modes[mode].targets.clone(),
+            _ => rules.targets().to_vec(),
+        };
+        let index = place.map_or(spec, |(_, index)| index);
+        let options = TargetOptions {
+            source: ObjectId(1),
+            spec,
+            legal: Vec::new(),
+            min: 1,
+            max: 1,
+            can_cancel: false,
+            wording: spec_words(&specs[index]),
+            triggered: false,
+            apart: Vec::new(),
+            together: None,
+            total: None,
+            paid: Box::default(),
+            mode,
+        };
+        let (start, end) =
+            super::marked(text, None, Some(&rules), "Seer", Question::Target(&options))?;
+        let units: Vec<u16> = text.encode_utf16().collect();
+        Some((
+            start,
+            String::from_utf16(&units[start as usize..end as usize]).ok()?,
+        ))
+    }
+
     #[rstest]
-    #[case::found(
-        "When Seer enters, destroy target creature you don't control.",
-        "target creature you don't control",
-        Some("target creature you don't control")
+    #[case::the_first_of_two_alike(
+        "Target creature you control fights target creature you don't control.",
+        FIGHT,
+        0,
+        None,
+        "Target creature you control",
+        0
     )]
-    #[case::any_case("Target player draws a card.", "target player", Some("Target player"))]
-    #[case::absent("Draw a card.", "target player", None)]
-    #[case::empty("Draw a card.", "", None)]
-    fn a_target_marks_its_words(
+    #[case::the_second_of_two_alike(
+        "Target creature you control fights target creature you don't control.",
+        FIGHT,
+        1,
+        None,
+        "target creature",
+        35
+    )]
+    #[case::the_second_after_mana_symbols(
+        "{T}, Pay {B/P}: Target creature you control fights another target creature.",
+        FIGHT,
+        1,
+        None,
+        "target creature",
+        59
+    )]
+    #[case::in_the_first_mode(
+        "Choose one —\n• Return target creature you control to its owner's hand.\n• Destroy target creature.",
+        CHARM,
+        0,
+        Some((0, 0)),
+        "target creature you control",
+        22
+    )]
+    #[case::in_the_second_mode_alone(
+        "Choose one —\n• Return target creature you control to its owner's hand.\n• Destroy target creature.",
+        CHARM,
+        0,
+        Some((1, 0)),
+        "target creature",
+        81
+    )]
+    fn a_target_marks_its_own_words_at_its_place(
         #[case] text: &str,
+        #[case] rules: &str,
+        #[case] spec: usize,
+        #[case] mode: Option<(u16, u16)>,
         #[case] words: &str,
-        #[case] clause: Option<&str>,
+        #[case] start: u32,
     ) {
-        assert_eq!(marked(text, Question::Phrase(words)).as_deref(), clause);
+        assert_eq!(
+            target_marked(text, rules, spec, mode),
+            Some((start, words.to_owned()))
+        );
     }
 
     #[test]

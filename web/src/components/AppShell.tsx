@@ -76,7 +76,7 @@ export function AppShell() {
         data-fit={fit || undefined}
         className={cn(
           'flex flex-col bg-background text-foreground',
-          bleed ? 'h-dvh overflow-hidden' : fit ? 'h-dvh' : 'min-h-dvh',
+          bleed ? 'h-dvh overflow-clip' : fit ? 'h-dvh' : 'min-h-dvh',
         )}
       >
         {/* A button rather than a `#main` link: a hash would replace the seat token in the game address. */}

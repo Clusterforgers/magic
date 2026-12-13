@@ -142,7 +142,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (t17f) Corpus cards and testkit scenarios for the attachment groups and counts of `t17b_attached.rs` (Kor Blademaster, Syr Armont, Kor Spiritdancer, Civic Saber, Thran Power Suit): fixtures from the Scryfall cache, rules files, a scenario with an attachment moved and removed
 - [ ] (t17h) Writers for a quoted triggered ability granted by a spell to its target (Undying Malice, Supernatural Stamina), "for each Aura you control that's attached to a creature" (Sage's Reverie) and a target that becomes a color
 - [ ] (t15b) Checker writers for two accepted-in-principle popular proposals: Boseiju, Who Endures (search for a basic-typed land) and Sink into Stupor ("target spell or nonland permanent an opponent controls")
-- [ ] (t15d) Mana whose spell can't be countered ("Spend this mana only to cast a creature spell of the chosen type, and that spell can't be countered"): Cavern of Souls, Delighted Halfling
+- [ ] (t15da) Mana wordings left: riders by mana value ("When you spend this mana to cast a spell with mana value 6 or greater", Gilanra), uses joined by "and" (Woodland Weavemaster), a spell or source of the chosen type (Eclipsed Realms), a keyword granted by a rider (Domri, Chaos Bringer), a cost that taps a creature for mana (Grand Architect)
 - [ ] (t15h) The event "you create a token" and the tally "created a token this turn": Mirkwood Bats, Bennie Bracks, Idol of Oblivion
 - [ ] (t15j) An alternative cost of life equal to the mana value paid from the top of the library (Bolas's Citadel)
 - [ ] (t15l) Cards to try with the existing nodes: The One Ring, Malakir Rebirth // Malakir Mire, Arcane Denial (a draw of up to two cards)

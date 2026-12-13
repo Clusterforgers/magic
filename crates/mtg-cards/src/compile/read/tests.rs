@@ -1282,6 +1282,7 @@ mod r5519_oddities;
 mod r5520_foretold_named;
 mod r6402_change_roll;
 mod r6402_dice_facts;
+mod t15d_spend;
 mod tc34_control;
 mod their_top;
 mod w20_attached;

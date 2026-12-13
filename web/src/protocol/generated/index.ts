@@ -81,6 +81,7 @@ export type { Choices } from "./Choices";
 export type { ChooseDeck } from "./ChooseDeck";
 export type { Chosen } from "./Chosen";
 export type { ClauseKind } from "./ClauseKind";
+export type { ClientErrorReport } from "./ClientErrorReport";
 export type { ClientMessage } from "./ClientMessage";
 export type { CoinSide } from "./CoinSide";
 export type { Color } from "./Color";

@@ -66,6 +66,12 @@ impl Registry {
         self.shared.throttle.begin_precons(now, address)
     }
 
+    /// Counts a crash report of the web client from `address` at `now` against
+    /// `AttemptLimits::client_errors_per_ip` inside `lobby_window`.
+    pub fn admit_client_error(&self, address: IpAddr, now: Instant) -> Result<(), Blocked> {
+        self.shared.throttle.begin_client_error(now, address)
+    }
+
     /// The public games that are still in their lobby, newest first, at most
     /// [`MAX_LISTED_LOBBIES`]. Invite games, started games and games whose actor is gone are
     /// never in it.
