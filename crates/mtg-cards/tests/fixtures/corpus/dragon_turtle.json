@@ -114,19 +114,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 11742,
-  "penny_rank": 7246,
+  "edhrec_rank": 11948,
+  "penny_rank": 7325,
   "preview": {
     "source": "Kotaku",
     "source_uri": "https://www.kotaku.com.au/2021/06/magics-new-dragon-turtle-is-a-straight-up-bomb/",
     "previewed_at": "2021-06-29"
   },
   "prices": {
-    "usd": "0.37",
-    "usd_foil": "0.40",
+    "usd": "0.33",
+    "usd_foil": "0.38",
     "usd_etched": null,
-    "eur": "0.25",
-    "eur_foil": "0.40",
+    "eur": "0.32",
+    "eur_foil": "0.43",
     "tix": "0.02"
   },
   "related_uris": {

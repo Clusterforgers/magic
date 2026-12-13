@@ -857,6 +857,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     }
     // Steps no writer words together are worded as the steps before the last and the last naming its target again.
     super::gn1j_compose::gn1j_wordings(ability, written_variants, &mut texts);
+    // A source and its one target named together.
+    super::gn1jg_pairs::gn1jg_wordings(ability, written_variants, &mut texts);
     texts
 }
 
