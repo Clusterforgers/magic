@@ -77,7 +77,7 @@ fn gn1j_upper_first(text: &str) -> String {
 
 /// The wordings of a later step's sentence with the target's words said again by a pronoun or "that"/"those" and its
 /// noun; none when it does not name the target.
-fn gn1j_said_again(sentence: &str, phrase: &str) -> Vec<String> {
+fn gn1j_said_again(sentence: &str, phrase: &str, entered: bool) -> Vec<String> {
     let upper = gn1j_upper_first(phrase);
     if !sentence.contains(phrase) && !sentence.contains(&upper)
         // The Oracle says "your" of a target you control, which the sentence alone cannot.
@@ -110,6 +110,10 @@ fn gn1j_said_again(sentence: &str, phrase: &str) -> Vec<String> {
     if !plural && phrase.contains(" card") {
         for words in ["that card".to_owned(), format!("that {noun} card")] {
             pronouns.push((words.clone(), words));
+        }
+        // A card an earlier step put onto the battlefield is "that permanent" (Okiba Salvage).
+        if entered {
+            pronouns.push(("that permanent".to_owned(), "that permanent".to_owned()));
         }
     }
     let mut said: Vec<String> = pronouns
@@ -159,8 +163,7 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
         return;
     }
     // A pronoun is the target only when the steps before name no other object ("tap ~ and target creature").
-    let names_source = serde_json::to_string(before).is_ok_and(|text| text.contains("\"This\""));
-    if names_source {
+    if serde_json::to_string(before).is_ok_and(|text| text.contains("\"This\"")) {
         return;
     }
     // A step under the opposite condition of the last is the step the last replaces ("... instead").
@@ -170,10 +173,12 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
         (before.last(), last),
         (Some(Effect::If { .. }), Effect::If { .. })
     );
+    super::gn1jb_steps::gn1jb_merged_wordings(ability, (before, last), written, texts);
     let before = replaced.as_deref().unwrap_or(before);
     if before.is_empty() || (both && replaced.is_none()) {
         return;
     }
+    let (last, rider) = super::gn1jb_steps::gn1jb_unregenerated(last);
     let conditional = matches!(last, Effect::If { .. });
     let cards = serde_json::to_string(targets).is_ok_and(|text| text.contains("\"In\""));
     let alone = |targets: &[TargetSpec]| {
@@ -196,6 +201,7 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
     if lasts.is_empty() && !targets.is_empty() {
         lasts = alone(&[]);
     }
+    super::gn1jb_steps::gn1jb_add_rider(&mut lasts, rider);
     // The last step alone is the cheaper part: an ability whose last step does not write stops here.
     if lasts.is_empty() {
         return;
@@ -237,7 +243,7 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
     let subjects = super::gn1j_join::gn1j_subjects(&phrase, &nouns);
     for head in &heads {
         for sentence in &lasts {
-            let mut again = gn1j_said_again(sentence, &phrase);
+            let mut again = gn1j_said_again(sentence, &phrase, gn1j_entered(before));
             if conditional && replaced.is_none() {
                 let then = super::gn1jb_steps::gn1jb_then(&again);
                 again.extend(then);
@@ -272,6 +278,12 @@ fn gn1j_noun(phrase: &str) -> &str {
         "other ",
     ] {
         noun = noun.strip_prefix(quality).unwrap_or(noun);
+    }
+    // "target nonblack creature" is "that creature" again.
+    if noun.starts_with("non")
+        && let Some((_, rest)) = noun.split_once(' ')
+    {
+        noun = rest;
     }
     let ends = [
         " you ",
@@ -334,4 +346,18 @@ fn gn1j_named_again(heads: &[String], noun: &str) -> Vec<String> {
         }
     }
     named
+}
+
+/// Whether a step put the one target onto the battlefield: the card is "that permanent" after it.
+fn gn1j_entered(before: &[Effect]) -> bool {
+    before.iter().any(|step| {
+        matches!(
+            step,
+            Effect::Move {
+                what: crate::refs::Ref::Target(0),
+                to: crate::effect::Destination::Battlefield { .. },
+                ..
+            }
+        )
+    })
 }

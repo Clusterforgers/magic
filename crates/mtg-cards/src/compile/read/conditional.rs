@@ -222,7 +222,18 @@ pub fn condition_texts(condition: &Condition) -> Vec<String> {
         return vec![turns];
     }
     if let Some(paid) = triggers::cost_paid_text(condition, true) {
-        return vec![paid];
+        // The one optional additional cost of a spell is also its bargain (CR 702.166) or its teamwork.
+        let mut texts = vec![paid];
+        if *condition == Condition::AdditionalCostPaid {
+            texts.extend(
+                [
+                    "this spell was bargained",
+                    "this spell was cast using teamwork",
+                ]
+                .map(str::to_owned),
+            );
+        }
+        return texts;
     }
     if *condition == Condition::Performed {
         return vec!["you do".to_owned()];

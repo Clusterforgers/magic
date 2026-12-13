@@ -110,18 +110,18 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 20513,
+  "edhrec_rank": 20810,
   "preview": {
     "source": "Carol Anet",
     "source_uri": "https://twitter.com/carolanet/status/1488886798508040193",
     "previewed_at": "2022-02-02"
   },
   "prices": {
-    "usd": "0.16",
-    "usd_foil": "0.18",
+    "usd": "0.17",
+    "usd_foil": "0.15",
     "usd_etched": null,
-    "eur": "0.04",
-    "eur_foil": "0.13",
+    "eur": "0.05",
+    "eur_foil": "0.16",
     "tix": "0.01"
   },
   "related_uris": {

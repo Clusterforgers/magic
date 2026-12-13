@@ -653,8 +653,15 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// Every wording the proposal checker accepts for an ability: the wordings of [`variants`], which the templates read,
 /// and the wordings of the oracle text that no template reads ("you" after another player's event, "Then" opening a
 /// sentence, "deals damage equal to its power").
-#[allow(clippy::too_many_lines)]
 pub fn written_variants(ability: &Ability) -> Vec<String> {
+    let mut texts = written_variants_all(ability);
+    super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
+    texts
+}
+
+/// [`written_variants`] before the riders are checked.
+#[allow(clippy::too_many_lines)]
+fn written_variants_all(ability: &Ability) -> Vec<String> {
     // A choice whose chosen objects differ in a quality is worded only with that rule.
     if let Some(mut texts) = super::r4709_differ::r4709_differ_texts(ability, written_variants) {
         super::p159_wholes::p159_add_wholes(ability, &mut texts);

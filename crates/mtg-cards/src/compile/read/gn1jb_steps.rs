@@ -247,3 +247,165 @@ pub(super) fn gn1jb_color_phrase(selector: &Selector) -> Option<String> {
         .collect::<Option<_>>()?;
     gn1jb_colors(&names.join(" or "))
 }
+
+/// The effects that move a card between zones or tap or untap one: a step of them can change what a later condition
+/// counts or sees.
+const GN1JB_CHANGES: [&str; 9] = [
+    "\"Move\"",
+    "\"Destroy\"",
+    "\"Exile\"",
+    "\"Sacrifice\"",
+    "\"Discard\"",
+    "\"Mill\"",
+    "\"Draw\"",
+    "\"Tap\"",
+    "\"Untap\"",
+];
+
+/// Whether the steps leave the condition as it was: none of them moves a card or taps one when the condition counts
+/// cards or asks whether something is tapped.
+fn gn1jb_keeps(condition: &Condition, steps: &[Effect]) -> bool {
+    let (Ok(condition), Ok(steps)) = (
+        serde_json::to_string(condition),
+        serde_json::to_string(steps),
+    ) else {
+        return false;
+    };
+    let watched = ["\"In\"", "Tapped", "Count", "Hand", "Graveyard", "Library"]
+        .iter()
+        .any(|word| condition.contains(word));
+    !watched || !GN1JB_CHANGES.iter().any(|effect| steps.contains(effect))
+}
+
+/// The steps with the last two, under opposite conditions, as one step and its other branch, each condition first:
+/// "If it's tapped, put a stun counter on it. Otherwise, tap it." and "... deals 3 damage instead if ...". None when the
+/// earlier step could change what the later condition sees.
+pub(super) fn gn1jb_merged(before: &[Effect], last: &Effect) -> Vec<Vec<Effect>> {
+    let (
+        Some(Effect::If {
+            condition: first,
+            then: first_then,
+            otherwise: first_otherwise,
+        }),
+        Effect::If {
+            condition: second,
+            then: second_then,
+            otherwise: second_otherwise,
+        },
+    ) = (before.last(), last)
+    else {
+        return Vec::new();
+    };
+    if !first_otherwise.is_empty()
+        || !second_otherwise.is_empty()
+        || !(gn1jb_opposite(first, second) || gn1jb_tapped_pair(first, second))
+        || !gn1jb_keeps(second, first_then)
+    {
+        return Vec::new();
+    }
+    let head = &before[..before.len() - 1];
+    [
+        (first, first_then, second_then),
+        (second, second_then, first_then),
+    ]
+    .into_iter()
+    .map(|(condition, then, otherwise)| {
+        let mut steps = head.to_vec();
+        steps.push(Effect::If {
+            condition: condition.clone(),
+            then: then.clone(),
+            otherwise: otherwise.clone(),
+        });
+        steps
+    })
+    .collect()
+}
+
+/// Two kinds alike but for one being tapped where the other is untapped: an object is exactly one of them.
+fn gn1jb_tapped_or_not(first: &Selector, second: &Selector) -> bool {
+    use crate::refs::Pred;
+    let flipped: Vec<Pred> = first
+        .0
+        .iter()
+        .map(|pred| match pred {
+            Pred::Tapped => Pred::Untapped,
+            Pred::Untapped => Pred::Tapped,
+            other => other.clone(),
+        })
+        .collect();
+    flipped != first.0 && gn1jb_same_selector(&Selector(flipped), second)
+}
+
+/// The last step with its one destruction under a condition able to be regenerated, and whether it was not: "instead
+/// destroy that creature. It can't be regenerated." says the rider after the step.
+pub(super) fn gn1jb_unregenerated(last: &Effect) -> (Effect, bool) {
+    if let Effect::If {
+        condition,
+        then,
+        otherwise,
+    } = last
+        && otherwise.is_empty()
+        && let [
+            Effect::Destroy {
+                what,
+                regenerate: false,
+                bind: None,
+            },
+        ] = then.as_slice()
+    {
+        let then = vec![Effect::Destroy {
+            what: what.clone(),
+            regenerate: true,
+            bind: None,
+        }];
+        return (
+            Effect::If {
+                condition: condition.clone(),
+                then,
+                otherwise: Vec::new(),
+            },
+            true,
+        );
+    }
+    (last.clone(), false)
+}
+
+/// Adds the wordings of the ability with its last two steps under opposite conditions as one step and its other
+/// branch, which the writers of "Otherwise" and "instead" word.
+pub(super) fn gn1jb_merged_wordings(
+    ability: &crate::ability::Ability,
+    (before, last): (&[Effect], &Effect),
+    written: fn(&crate::ability::Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
+    for steps in gn1jb_merged(before, last) {
+        let Some(merged) = super::r5516_reflexive::r5516_with_steps(ability, &steps) else {
+            continue;
+        };
+        for text in written(&merged) {
+            if !texts.contains(&text) {
+                texts.push(text);
+            }
+        }
+    }
+}
+
+/// Whether the one object is of a kind in one condition and of the same kind but tapped where the other says
+/// untapped: "If it's tapped, ... Otherwise, ...".
+fn gn1jb_tapped_pair(first: &Condition, second: &Condition) -> bool {
+    match (gn1jb_kind(first), gn1jb_kind(second)) {
+        (Some((subject, kind, true)), Some((other, other_kind, true))) => {
+            subject == other && gn1jb_tapped_or_not(kind, other_kind)
+        }
+        _ => false,
+    }
+}
+
+/// The rider of a destruction that can't be regenerated after each wording of the last step.
+pub(super) fn gn1jb_add_rider(lasts: &mut [String], rider: bool) {
+    if rider {
+        for text in lasts {
+            text.push_str(" It can't be regenerated.");
+        }
+    }
+}
