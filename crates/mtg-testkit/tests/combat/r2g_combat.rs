@@ -153,3 +153,52 @@ fn crewing_counts_the_power_a_rule_gives_the_creature(
     assert_eq!(!driver.offered_abilities("Skiff")?.is_empty(), offered);
     Ok(())
 }
+
+#[rstest]
+#[case::crewing_alone_counts_toughness(
+    3, (1, 4), Some(format!(r#"{{"Combat":{{"who":{MEMBER},"quirk":{{"CrewPower":"Toughness"}}}}}}"#)), true
+)]
+#[case::crewing_alone_two_greater(
+    3, (1, 1), Some(format!(r#"{{"Combat":{{"who":{MEMBER},"quirk":{{"CrewPower":{{"Plus":2}}}}}}}}"#)), true
+)]
+#[case::crewing_alone_two_greater_is_not_always_enough(
+    4, (1, 1), Some(format!(r#"{{"Combat":{{"who":{MEMBER},"quirk":{{"CrewPower":{{"Plus":2}}}}}}}}"#)), false
+)]
+fn a_crew_only_rule_counts_for_crewing(
+    #[case] crew: u32,
+    #[case] (power, toughness): (i32, i32),
+    #[case] rule: Option<String>,
+    #[case] offered: bool,
+) -> Result<(), ScriptError> {
+    crewing_counts_the_power_a_rule_gives_the_creature(crew, (power, toughness), rule, offered)
+}
+
+fn mount(saddle: u32) -> Arc<CardDefinition> {
+    Arc::new(
+        CardDefinition::new("Mount")
+            .with_type(CardType::Creature)
+            .with_power_toughness(4, 4)
+            .with_rules(Ability::Keyword(Keyword::Saddle(saddle))),
+    )
+}
+
+#[rstest]
+#[case::power_alone_is_too_little(None, false)]
+#[case::saddle_and_crew_counts_toughness(Some(r#"{"TapPower":"Toughness"}"#), true)]
+#[case::crew_alone_leaves_saddle_to_power(Some(r#"{"CrewPower":"Toughness"}"#), false)]
+#[case::crew_alone_adds_nothing_to_saddle(Some(r#"{"CrewPower":{"Plus":2}}"#), false)]
+fn saddling_counts_only_a_rule_for_saddling(
+    #[case] quirk: Option<&str>,
+    #[case] offered: bool,
+) -> Result<(), ScriptError> {
+    // CR 702.171a: saddle taps other creatures with total power N or more; a rule for crewing alone (CR 702.122a) leaves it.
+    let mut mine = vec![ready(mount(3)), ready(free_creature("Member", 1, 4))];
+    mine.extend(quirk.map(|quirk| {
+        ready(rule_card(&format!(
+            r#"{{"Combat":{{"who":{MEMBER},"quirk":{quirk}}}}}"#
+        )))
+    }));
+    let driver = Driver::from_scenario(Scenario::new(2).battlefield(0, mine))?;
+    assert_eq!(!driver.offered_abilities("Mount")?.is_empty(), offered);
+    Ok(())
+}

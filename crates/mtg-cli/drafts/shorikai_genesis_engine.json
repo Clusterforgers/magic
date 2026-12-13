@@ -26,7 +26,7 @@
                         {
                           "Rule": {
                             "rule": {
-                              "Combat": { "who": "This", "quirk": { "TapPower": { "Plus": 2 } } }
+                              "Combat": { "who": "This", "quirk": { "CrewPower": { "Plus": 2 } } }
                             }
                           }
                         }

@@ -920,6 +920,12 @@ fn combat_quirk(who: &str, quirk: &CombatQuirk) -> String {
         CombatQuirk::TapPower(TapPowerAs::Plus(more)) => {
             format!("{who} crew and saddle as though their power were {more} greater")
         }
+        CombatQuirk::CrewPower(TapPowerAs::Toughness) => {
+            format!("{who} crew using their toughness rather than their power")
+        }
+        CombatQuirk::CrewPower(TapPowerAs::Plus(more)) => {
+            format!("{who} crew as though their power were {more} greater")
+        }
         CombatQuirk::BlockIgnoringLandwalk => {
             format!("{who} can block creatures with landwalk as though they didn't have it")
         }

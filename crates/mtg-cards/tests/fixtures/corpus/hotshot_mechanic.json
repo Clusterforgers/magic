@@ -112,19 +112,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 9461,
-  "penny_rank": 1970,
+  "edhrec_rank": 9580,
+  "penny_rank": 1977,
   "preview": {
     "source": "Zan Syed",
     "source_uri": "https://www.youtube.com/watch?v=kewsEp2JjWw",
     "previewed_at": "2022-01-28"
   },
   "prices": {
-    "usd": "0.16",
-    "usd_foil": "0.50",
+    "usd": "0.12",
+    "usd_foil": "0.42",
     "usd_etched": null,
-    "eur": "0.14",
-    "eur_foil": "0.33",
+    "eur": "0.10",
+    "eur_foil": "0.36",
     "tix": "0.03"
   },
   "related_uris": {

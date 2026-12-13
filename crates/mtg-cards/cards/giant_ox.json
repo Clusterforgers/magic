@@ -8,7 +8,7 @@
       "oracle_fingerprint": "f89a6a0479aea60e778b719951b20129",
       "abilities": [
         {
-          "Rule": { "rule": { "Combat": { "who": "This", "quirk": { "TapPower": "Toughness" } } } }
+          "Rule": { "rule": { "Combat": { "who": "This", "quirk": { "CrewPower": "Toughness" } } } }
         }
       ]
     }

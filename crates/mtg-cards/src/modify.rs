@@ -753,6 +753,9 @@ pub enum CombatQuirk {
     BlockIgnoringShadow,
     /// Tapped to crew or saddle, they count for another amount than their power.
     TapPower(TapPowerAs),
+    /// Tapped to crew a Vehicle (CR 702.122a), and not to saddle a Mount, they count for another amount than their power:
+    /// "This creature crews Vehicles using its toughness rather than its power."
+    CrewPower(TapPowerAs),
     /// Divides damage among defender and creatures.
     R109AssignsAmongDefenders,
     /// Unblocked: all damage to one creature.

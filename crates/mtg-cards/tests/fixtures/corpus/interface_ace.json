@@ -112,18 +112,18 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 7382,
+  "edhrec_rank": 7275,
   "preview": {
     "source": "jacERROR",
     "source_uri": "https://www.bilibili.com/video/BV1wjfGYoE28/?spm_id_from=333.1387.homepage.video_card.click",
     "previewed_at": "2025-01-23"
   },
   "prices": {
-    "usd": "0.21",
-    "usd_foil": "0.30",
+    "usd": "0.28",
+    "usd_foil": "0.29",
     "usd_etched": null,
-    "eur": "0.05",
-    "eur_foil": "0.20",
+    "eur": "0.14",
+    "eur_foil": "0.18",
     "tix": "0.03"
   },
   "related_uris": {
