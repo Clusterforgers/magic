@@ -19,7 +19,8 @@
                   "TopOfLibrary"
                 ],
                 "from": "Library",
-                "once": true
+                "once": true,
+                "any_turn": true
               }
             }
           }

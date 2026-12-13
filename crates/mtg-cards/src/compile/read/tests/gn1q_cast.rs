@@ -150,3 +150,96 @@ fn a_look_and_a_permission_over_the_exiled_cards_are_one_sentence(#[case] look_f
         "{texts:?}"
     );
 }
+
+const CITADEL: &str = r#""what":["TopOfLibrary"],"from":"Library","play":true,"rather":[{"PayLife":{"Stat":{"of":"This","stat":"ManaValue"}}}]"#;
+const CITADEL_CLAUSE: &str = "You may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.";
+
+#[rstest]
+#[case::citadel(CITADEL, CITADEL_CLAUSE, true)]
+#[case::paying(
+    CITADEL,
+    "You may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than paying its mana cost.",
+    true
+)]
+#[case::without_the_life(
+    CITADEL,
+    "You may play lands and cast spells from the top of your library.",
+    false
+)]
+#[case::power_is_not_mana_value(r#""what":["TopOfLibrary"],"from":"Library","play":true,"rather":[{"PayLife":{"Stat":{"of":"This","stat":"Power"}}}]"#, CITADEL_CLAUSE, false)]
+#[case::free_is_not_life(
+    r#""what":["TopOfLibrary"],"from":"Library","play":true,"free":true"#,
+    CITADEL_CLAUSE,
+    false
+)]
+fn a_cast_for_life_reads_back(#[case] fields: &str, #[case] clause: &str, #[case] expected: bool) {
+    let json = may_cast(fields, None);
+    assert_eq!(
+        written(&json, clause),
+        expected,
+        "{:?}",
+        written_variants(&ability(&json))
+    );
+}
+
+#[rstest]
+#[case::each_of_your_turns(r#""what":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}],"from":"Hand","free":true,"once":true"#, "Once during each of your turns, you may cast an instant or sorcery spell from your hand without paying its mana cost.", true)]
+#[case::each_turn(
+    r#""what":["Colorless"],"from":"Hand","free":true,"once":true,"any_turn":true"#,
+    "Once each turn, you may pay {0} rather than pay the mana cost for a colorless spell you cast from your hand.",
+    true
+)]
+#[case::each_turn_is_not_your_turns(
+    r#""what":["Colorless"],"from":"Hand","free":true,"once":true"#,
+    "Once each turn, you may pay {0} rather than pay the mana cost for a colorless spell you cast from your hand.",
+    false
+)]
+#[case::graveyard_is_not_hand(r#""what":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}],"from":"Graveyard","free":true,"once":true"#, "Once during each of your turns, you may cast an instant or sorcery spell from your hand without paying its mana cost.", false)]
+#[case::paid_is_not_free(
+    r#""what":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}],"from":"Hand","once":true"#,
+    "Once during each of your turns, you may cast an instant or sorcery spell from your hand without paying its mana cost.",
+    false
+)]
+fn a_free_cast_once_a_turn_reads_back(
+    #[case] fields: &str,
+    #[case] clause: &str,
+    #[case] expected: bool,
+) {
+    let json = may_cast(fields, None);
+    assert_eq!(
+        written(&json, clause),
+        expected,
+        "{:?}",
+        written_variants(&ability(&json))
+    );
+}
+
+#[rstest]
+#[case::play_exiled(None, "You may play cards exiled with ~.", true)]
+#[case::during_your_turn_for_life(
+    Some(r#""YourTurn""#),
+    "During your turn, you may play cards exiled with ~. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.",
+    true
+)]
+#[case::cast_is_not_play(None, "You may cast spells exiled with ~.", false)]
+fn cards_exiled_with_the_card_are_played(
+    #[case] condition: Option<&str>,
+    #[case] clause: &str,
+    #[case] expected: bool,
+) {
+    let rather = if condition.is_some() {
+        r#","rather":[{"PayLife":{"Stat":{"of":"This","stat":"ManaValue"}}}]"#
+    } else {
+        ""
+    };
+    let json = may_cast(
+        &format!(r#""what":[{{"ExiledWith":"This"}}],"from":"Exile","play":true{rather}"#),
+        condition,
+    );
+    assert_eq!(
+        written(&json, clause),
+        expected,
+        "{:?}",
+        written_variants(&ability(&json))
+    );
+}

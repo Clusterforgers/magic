@@ -45,7 +45,7 @@
   "keywords": [],
   "legalities": {
     "standard": "legal",
-    "future": "legal",
+    "future": "not_legal",
     "historic": "legal",
     "timeless": "legal",
     "gladiator": "legal",
@@ -111,19 +111,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": true,
-  "edhrec_rank": 4728,
-  "penny_rank": 4490,
+  "edhrec_rank": 4850,
+  "penny_rank": 4540,
   "preview": {
     "source": "ChannelFireball",
     "source_uri": "https://www.channelfireball.com/article/ChannelFireball-s-Exclusive-Murders-at-Karlov-Manor-Preview-Card-Assemble-the-Players/ae174cc5-98f4-493e-b537-2b3d19c375eb/",
     "previewed_at": "2024-01-17"
   },
   "prices": {
-    "usd": "0.37",
-    "usd_foil": "0.38",
+    "usd": "0.32",
+    "usd_foil": "0.37",
     "usd_etched": null,
     "eur": "0.35",
-    "eur_foil": "0.45",
+    "eur_foil": "0.44",
     "tix": "0.02"
   },
   "related_uris": {

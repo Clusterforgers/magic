@@ -15,19 +15,19 @@
         },
         {
           "Rule": {
+            "rule": { "LookAtExiled": { "what": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
+          }
+        },
+        {
+          "Rule": {
             "rule": {
               "MayCast": { "what": [{ "ExiledWith": "This" }], "from": "Exile", "play": true }
             }
           }
         },
-        { "Rule": { "rule": { "Cant": { "who": "You", "action": { "SkipStep": "Draw" } } } } },
+        { "Rule": { "rule": { "SkipDrawStep": "You" } } },
         {
           "Rule": { "rule": { "Cant": { "who": "You", "action": { "Cast": { "more_than": 1 } } } } }
-        },
-        {
-          "Rule": {
-            "rule": { "LookAtExiled": { "what": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
-          }
         }
       ]
     }

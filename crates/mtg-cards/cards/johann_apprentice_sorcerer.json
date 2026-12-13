@@ -18,7 +18,8 @@
                   { "Not": { "Type": "Land" } }
                 ],
                 "from": "Library",
-                "once": true
+                "once": true,
+                "any_turn": true
               }
             }
           }

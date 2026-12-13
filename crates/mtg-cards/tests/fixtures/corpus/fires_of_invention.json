@@ -111,19 +111,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 14787,
-  "penny_rank": 1043,
+  "edhrec_rank": 14943,
+  "penny_rank": 1050,
   "preview": {
     "source": "Vandal",
     "source_uri": "https://vandal.elespanol.com/noticia/1350726991/os-desvelamos-una-carta-exclusiva-para-la-nueva-ampliacion-de-magic-the-gathering/",
     "previewed_at": "2019-09-14"
   },
   "prices": {
-    "usd": "0.25",
-    "usd_foil": "0.45",
+    "usd": "0.32",
+    "usd_foil": "0.54",
     "usd_etched": null,
-    "eur": "0.17",
-    "eur_foil": "0.48",
+    "eur": "0.16",
+    "eur_foil": "0.45",
     "tix": "0.02"
   },
   "related_uris": {

@@ -9,13 +9,11 @@
       "abilities": [
         {
           "Rule": {
-            "rule": {
-              "Cant": {
-                "who": "You",
-                "action": { "Cast": { "more_than": 2, "unless": "YourTurn" } }
-              }
-            }
+            "rule": { "Cant": { "who": "You", "action": { "Cast": { "unless": "YourTurn" } } } }
           }
+        },
+        {
+          "Rule": { "rule": { "Cant": { "who": "You", "action": { "Cast": { "more_than": 2 } } } } }
         },
         {
           "Rule": {
@@ -30,7 +28,8 @@
                     }
                   }
                 ],
-                "free": true
+                "free": true,
+                "any_cast": true
               }
             }
           }

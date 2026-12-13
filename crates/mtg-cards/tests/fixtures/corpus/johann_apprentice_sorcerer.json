@@ -49,7 +49,7 @@
   "keywords": [],
   "legalities": {
     "standard": "legal",
-    "future": "legal",
+    "future": "not_legal",
     "historic": "legal",
     "timeless": "legal",
     "gladiator": "legal",
@@ -117,18 +117,18 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 12887,
+  "edhrec_rank": 13125,
   "preview": {
     "source": "Wizards of the Coast",
     "source_uri": "",
     "previewed_at": "2023-08-15"
   },
   "prices": {
-    "usd": "0.25",
-    "usd_foil": "0.28",
+    "usd": "0.17",
+    "usd_foil": "0.31",
     "usd_etched": null,
-    "eur": "0.06",
-    "eur_foil": "0.20",
+    "eur": "0.07",
+    "eur_foil": "0.32",
     "tix": "0.03"
   },
   "related_uris": {
