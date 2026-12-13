@@ -79,7 +79,10 @@ fn gn1j_upper_first(text: &str) -> String {
 /// noun; none when it does not name the target.
 fn gn1j_said_again(sentence: &str, phrase: &str) -> Vec<String> {
     let upper = gn1j_upper_first(phrase);
-    if !sentence.contains(phrase) && !sentence.contains(&upper) {
+    if !sentence.contains(phrase) && !sentence.contains(&upper)
+        // The Oracle says "your" of a target you control, which the sentence alone cannot.
+        || (phrase.ends_with(" you control") && sentence.contains("its controller's "))
+    {
         return Vec::new();
     }
     let noun = gn1j_noun(phrase);
@@ -135,6 +138,12 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
         return;
     };
     if before.is_empty() || before.len() >= GN1J_STEPS || targets.len() > 1 {
+        return;
+    }
+    // A pronoun is the target only when the steps before name no other object ("tap ~ and target creature"), and a
+    // condition on the target joins the sentence before it rather than following as one of its own.
+    let names_source = serde_json::to_string(before).is_ok_and(|text| text.contains("\"This\""));
+    if names_source || matches!(last, Effect::If { .. }) {
         return;
     }
     let alone = |targets: &[TargetSpec]| {
