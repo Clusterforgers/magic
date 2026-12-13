@@ -9,8 +9,8 @@ use super::selectors::{Form, phrase, phrase_text, subtype};
 use super::tokens::Reader;
 use super::triggers::article;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
-use mtg_core::card::Subtype;
 use crate::value::{Amount, Cmp, Condition, CounterKind, StatKind, TallyEvent, TurnTally};
+use mtg_core::card::Subtype;
 
 /// A number of the condition as a fixed amount.
 fn fixed(number: u32) -> Option<Amount> {
@@ -42,16 +42,22 @@ fn own_power() -> Amount {
     }
 }
 
-/// The tally of what the controller did this turn that a row words.
-const YOU_DID: [(TurnTally, &str, &str); 2] = [
+/// The tally of what the controller did this turn, the wordings of one and the plural of several.
+const YOU_DID: [(TurnTally, &[&str], &str); 2] = [
     (
         TurnTally::InstantsAndSorceriesCast,
-        "you've cast an instant or sorcery spell this turn",
+        &[
+            "you've cast an instant or sorcery spell this turn",
+            "you cast an instant or sorcery spell this turn",
+        ],
         "instant and/or sorcery spells",
     ),
     (
         TurnTally::Discarded,
-        "you've discarded a card this turn",
+        &[
+            "you've discarded a card this turn",
+            "you discarded a card this turn",
+        ],
         "cards",
     ),
 ];
@@ -91,8 +97,7 @@ fn entered_kind(left: &Amount) -> Option<Selector> {
         return None;
     };
     let (last, kind) = filter.0.split_last()?;
-    (*last == Pred::ControlledBy(Ref::You) && !kind.is_empty())
-        .then(|| Selector(kind.to_vec()))
+    (*last == Pred::ControlledBy(Ref::You) && !kind.is_empty()).then(|| Selector(kind.to_vec()))
 }
 
 /// The words after the kind of an entered permanent.
@@ -100,7 +105,10 @@ const ENTERED: &str = "entered the battlefield under your control this turn";
 
 /// Reads one of the facts.
 pub(super) fn gn1k_read(r: &mut Reader<'_>) -> Option<Condition> {
-    if let Some(found) = YOU_DID.iter().find(|(_, words, _)| r.words(words)) {
+    if let Some(found) = YOU_DID
+        .iter()
+        .find(|(_, wordings, _)| wordings.iter().any(|words| r.words(words)))
+    {
         return at_least(
             Amount::Tallied {
                 who: Ref::You,
@@ -169,8 +177,7 @@ fn attacking_or_blocking(r: &mut Reader<'_>) -> Option<Condition> {
 /// your control this turn", "two or more creatures entered ...", "this artifact or another artifact entered ...".
 fn entered(r: &mut Reader<'_>) -> Option<Condition> {
     if r.words("you had") {
-        (r.word("a") || r.word("an")).then_some(())?;
-        let kind = one_kind(r)?;
+        let kind = articled(r)?;
         r.need("enter the battlefield under your control this turn")?;
         return at_least(entered_under_you(kind), 1);
     }
@@ -191,10 +198,7 @@ fn entered(r: &mut Reader<'_>) -> Option<Condition> {
             Some(())
         })
         .is_some();
-    if !own {
-        (r.word("a") || r.word("an")).then_some(())?;
-    }
-    let kind = one_kind(r)?;
+    let kind = if own { one_kind(r)? } else { articled(r)? };
     if own && !matches!(kind.0.as_slice(), [Pred::Type(_)]) {
         return None;
     }
@@ -229,11 +233,14 @@ pub(super) fn gn1k_texts(condition: &Condition) -> Vec<String> {
             .map(|words| pattern(words))
             .collect()
     };
-    if let Amount::Tallied { who: Ref::You, what } = left
+    if let Amount::Tallied {
+        who: Ref::You,
+        what,
+    } = left
         && let Some((_, one, many)) = YOU_DID.iter().find(|(tally, ..)| tally == what)
     {
         return match number {
-            1 => vec![(*one).to_owned()],
+            1 => one.iter().map(|words| (*words).to_owned()).collect(),
             _ if *what == TurnTally::InstantsAndSorceriesCast => {
                 counted(&|n| format!("you've cast {n} or more {many} this turn"))
             }
@@ -261,7 +268,12 @@ pub(super) fn gn1k_texts(condition: &Condition) -> Vec<String> {
     let Some(what) = phrase_text(&kind, Form::Subject) else {
         return Vec::new();
     };
-    let one = format!("{} {what}", article(&what));
+    // "another creature" takes no article of its own.
+    let one = if what.starts_with("another ") {
+        what.clone()
+    } else {
+        format!("{} {what}", article(&what))
+    };
     let mut texts = vec![
         format!("{one} {ENTERED}"),
         format!("you had {one} enter the battlefield under your control this turn"),
@@ -310,14 +322,24 @@ pub(super) fn gn1k_power_texts(condition: &Condition) -> Vec<String> {
             left,
             op: Cmp::Ge,
             right: Amount::Fixed(number @ 0..),
-        } if *left == own_power() => u32::try_from(*number)
-            .map(|number| {
-                quantity_texts(number)
-                    .iter()
-                    .map(|n| format!("~'s power is {n} or greater"))
-                    .collect()
-            })
-            .unwrap_or_default(),
+        } if *left == own_power() => u32::try_from(*number).map_or_default(|number| {
+            quantity_texts(number)
+                .iter()
+                .map(|n| format!("~'s power is {n} or greater"))
+                .collect()
+        }),
         _ => Vec::new(),
     }
+}
+
+/// "a creature", "an Angel or Berserker", "another creature": one entered permanent of a kind, the card itself excluded
+/// after "another".
+fn articled(r: &mut Reader<'_>) -> Option<Selector> {
+    if r.word("another") {
+        let mut kind = one_kind(r)?;
+        kind.0.push(Pred::Other);
+        return Some(kind);
+    }
+    (r.word("a") || r.word("an")).then_some(())?;
+    one_kind(r)
 }

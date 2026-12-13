@@ -11,7 +11,9 @@ fn restricted(tail: &str) -> String {
 
 /// The JSON of that ability with the condition and limit.
 fn drawn(condition: &str, limit: &str) -> String {
-    format!(r#"{{"Activated":{{"cost":["Tap"],"condition":{condition}{limit},"effects":[{{"Draw":{{}}}}]}}}}"#)
+    format!(
+        r#"{{"Activated":{{"cost":["Tap"],"condition":{condition}{limit},"effects":[{{"Draw":{{}}}}]}}}}"#
+    )
 }
 
 #[rstest]
@@ -42,6 +44,11 @@ fn drawn(condition: &str, limit: &str) -> String {
 )]
 #[case::discarded(
     "Activate only if you've discarded a card this turn.",
+    r#"{"Compare":{"left":{"Tallied":{"who":"You","what":"Discarded"}},"op":"Ge","right":1}}"#,
+    ""
+)]
+#[case::discarded_without_have(
+    "Activate only if you discarded a card this turn.",
     r#"{"Compare":{"left":{"Tallied":{"who":"You","what":"Discarded"}},"op":"Ge","right":1}}"#,
     ""
 )]
@@ -83,6 +90,16 @@ fn drawn(condition: &str, limit: &str) -> String {
 #[case::this_or_another_artifact(
     "Activate only if this artifact or another artifact entered the battlefield under your control this turn.",
     r#"{"Compare":{"left":{"Tally":{"event":"Entered","who":"EachPlayer","filter":[{"Type":"Artifact"},{"ControlledBy":"You"}]}},"op":"Ge","right":1}}"#,
+    ""
+)]
+#[case::another_creature_entered(
+    "Activate only if another creature entered the battlefield under your control this turn.",
+    r#"{"Compare":{"left":{"Tally":{"event":"Entered","who":"EachPlayer","filter":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}]}},"op":"Ge","right":1}}"#,
+    ""
+)]
+#[case::you_had_another_creature_enter(
+    "Activate only if you had another creature enter the battlefield under your control this turn.",
+    r#"{"Compare":{"left":{"Tally":{"event":"Entered","who":"EachPlayer","filter":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}]}},"op":"Ge","right":1}}"#,
     ""
 )]
 #[case::two_creatures_entered(
@@ -131,7 +148,9 @@ fn three_restrictions_read_as_a_list() {
 }
 
 #[rstest]
-#[case::poison_of_a_player("{T}: Draw a card. Activate only if a player has three or more poison counters.")]
+#[case::poison_of_a_player(
+    "{T}: Draw a card. Activate only if a player has three or more poison counters."
+)]
 #[case::power_or_less("{T}: Draw a card. Activate only if this creature's power is 4 or less.")]
 #[case::entered_under_an_opponent(
     "{T}: Draw a card. Activate only if an artifact entered the battlefield under an opponent's control this turn."

@@ -130,8 +130,10 @@ pub(super) fn read(r: &mut Reader<'_>) -> Option<Restrictions> {
         part(r, &mut timing, &mut limit, &mut held)?;
         // "only A and only B", or a list: "only A, only B, and only C"
         if !(r.words("and only")
-            || r.attempt(|r| (r.punct(',') && (r.words("only") || r.words("and only"))).then_some(()))
-                .is_some())
+            || r.attempt(|r| {
+                (r.punct(',') && (r.words("only") || r.words("and only"))).then_some(())
+            })
+            .is_some())
         {
             break;
         }

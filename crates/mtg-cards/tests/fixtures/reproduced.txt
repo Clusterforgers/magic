@@ -1481,6 +1481,7 @@ Ice-Fang Coatl
 Icefeather Aven
 Ichor Elixir
 Ichor Rats
+Idol of Oblivion
 Idyllic Beachfront
 Igneous Inspiration
 Ill-Tempered Cyclops
@@ -3585,4 +3586,5 @@ Zulaport Cutthroat
 Zur's Weirding
 Zygon Infiltrator
 _____ _____ Rocketship
+Éowyn, Shieldmaiden
 Óin the Brave
