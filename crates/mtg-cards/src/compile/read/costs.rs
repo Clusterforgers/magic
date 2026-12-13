@@ -98,6 +98,9 @@ fn worded(r: &mut Reader<'_>) -> Option<CostItem> {
     if let Some(item) = r.attempt(super::r2d_costs::r2d_item) {
         return Some(item);
     }
+    if let Some(item) = r.attempt(super::r2e_costs::r2e_item) {
+        return Some(item);
+    }
     if r.word("pay") {
         if let Some(energy) = r.attempt(energy) {
             return Some(CostItem::PayEnergy(energy));
@@ -727,6 +730,9 @@ fn item_text(item: &CostItem) -> Option<String> {
         return Some(text);
     }
     if let Some(text) = super::r2d_costs::r2d_item_text(item) {
+        return Some(text);
+    }
+    if let Some(text) = super::r2e_costs::r2e_item_text(item) {
         return Some(text);
     }
     if let Some(text) = r4709_apart_text(item) {

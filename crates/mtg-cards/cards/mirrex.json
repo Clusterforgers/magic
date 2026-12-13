@@ -16,13 +16,7 @@
         {
           "Activated": {
             "cost": ["Tap"],
-            "condition": {
-              "Compare": {
-                "left": { "Count": ["This", "EnteredThisTurn"] },
-                "op": "Ge",
-                "right": 1
-              }
-            },
+            "condition": { "Matches": { "subject": "This", "selector": ["EnteredThisTurn"] } },
             "effects": [{ "AddMana": { "mana": { "AnyColor": 1 } } }]
           }
         },

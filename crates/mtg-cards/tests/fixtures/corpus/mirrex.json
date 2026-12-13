@@ -140,19 +140,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 2880,
-  "penny_rank": 207,
+  "edhrec_rank": 2926,
+  "penny_rank": 226,
   "preview": {
     "source": "大やけどした節約家のMTGアリーナ",
     "source_uri": "https://www.youtube.com/watch?v=XvoUgZDrtd4",
     "previewed_at": "2023-01-24"
   },
   "prices": {
-    "usd": "0.75",
-    "usd_foil": "0.94",
+    "usd": "0.90",
+    "usd_foil": "0.99",
     "usd_etched": null,
-    "eur": "1.05",
-    "eur_foil": "1.16",
+    "eur": "1.06",
+    "eur_foil": "1.38",
     "tix": "0.03"
   },
   "related_uris": {

@@ -112,19 +112,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 7625,
-  "penny_rank": 2678,
+  "edhrec_rank": 7745,
+  "penny_rank": 2676,
   "preview": {
     "source": "Cedric Phillips",
     "source_uri": "https://twitter.com/CedricAPhillips/status/1561397718760640513",
     "previewed_at": "2022-08-21"
   },
   "prices": {
-    "usd": "0.31",
-    "usd_foil": "0.36",
+    "usd": "0.30",
+    "usd_foil": "0.38",
     "usd_etched": null,
-    "eur": "0.13",
-    "eur_foil": "0.28",
+    "eur": "0.18",
+    "eur_foil": "0.23",
     "tix": "0.03"
   },
   "related_uris": {

@@ -103,6 +103,7 @@ fn part(
 /// player controls, or how the game stands.
 fn held_if(r: &mut Reader<'_>) -> Option<Condition> {
     r.attempt(super::gn1k_facts::gn1k_activation_read)
+        .or_else(|| r.attempt(super::gn1m_facts::gn1m_read))
         .or_else(|| r.attempt(statics::control))
         .or_else(|| r.attempt(|r| as_long_as::body(r, Some(&crate::refs::Ref::This))))
 }

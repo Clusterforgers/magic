@@ -30,7 +30,7 @@
               "Untap",
               {
                 "UntapPermanents": {
-                  "filter": [{ "Type": "Creature" }, { "Color": "Blue" }, { "ControlledBy": "You" }],
+                  "filter": [{ "Type": "Creature" }, { "Color": "Blue" }],
                   "count": 2
                 }
               }

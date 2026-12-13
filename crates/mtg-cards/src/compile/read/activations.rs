@@ -94,12 +94,16 @@ fn held(condition: &Condition) -> Option<Vec<Vec<String>>> {
                         joined = joined
                             .iter()
                             .flat_map(|so_far| {
-                                texts.iter().map(move |text| {
+                                texts.iter().flat_map(move |text| {
                                     if so_far.is_empty() {
-                                        text.clone()
-                                    } else {
-                                        format!("{so_far} or {text}")
+                                        return vec![text.clone()];
                                     }
+                                    // "if you control a Desert or there is a Desert card in your graveyard"
+                                    let bare = text.strip_prefix("if ").unwrap_or(text);
+                                    vec![
+                                        format!("{so_far} or {text}"),
+                                        format!("{so_far} or {bare}"),
+                                    ]
                                 })
                             })
                             .collect();
@@ -124,6 +128,8 @@ fn if_texts(condition: &Condition) -> Vec<String> {
     let mut said = control_texts(condition);
     said.extend(as_long_as::texts(condition));
     said.extend(super::gn1k_facts::gn1k_power_texts(condition));
+    said.extend(super::gn1ja_counts::gn1ja_phrases(condition));
+    said.extend(super::gn1m_facts::gn1m_texts(condition));
     said.into_iter().map(|held| format!("if {held}")).collect()
 }
 

@@ -165,10 +165,12 @@ pub(super) fn r2d_item_text(item: &CostItem) -> Option<String> {
             count: Amount::Fixed(number),
         } => {
             let mut said = filter.clone();
-            for pred in [Pred::Tapped, Pred::ControlledBy(Ref::You)] {
-                if !said.0.contains(&pred) {
-                    said.0.push(pred);
-                }
+            // "two tapped blue creatures": the state comes before a color.
+            if !said.0.contains(&Pred::Tapped) {
+                said.0.insert(0, Pred::Tapped);
+            }
+            if !said.0.contains(&Pred::ControlledBy(Ref::You)) {
+                said.0.push(Pred::ControlledBy(Ref::You));
             }
             let number = u32::try_from(*number).ok()?;
             Some(if number == 1 {
