@@ -165,7 +165,11 @@ pub(super) fn r2d_item_text(item: &CostItem) -> Option<String> {
             count: Amount::Fixed(number),
         } => {
             let mut said = filter.clone();
-            said.0.extend([Pred::Tapped, Pred::ControlledBy(Ref::You)]);
+            for pred in [Pred::Tapped, Pred::ControlledBy(Ref::You)] {
+                if !said.0.contains(&pred) {
+                    said.0.push(pred);
+                }
+            }
             let number = u32::try_from(*number).ok()?;
             Some(if number == 1 {
                 let text = phrase_text(&said, Form::Subject)?;
@@ -197,9 +201,7 @@ pub(super) fn r2d_item_text(item: &CostItem) -> Option<String> {
             "Exile the top {} cards of your library",
             count_word(u32::try_from(*number).ok()?)?
         )),
-        CostItem::Blight(Amount::Fixed(number)) if *number > 1 => {
-            Some(format!("Blight {number}"))
-        }
+        CostItem::Blight(Amount::Fixed(number)) if *number > 1 => Some(format!("Blight {number}")),
         CostItem::Sacrifice { filter, count } if filter.0.is_empty() => match count {
             Amount::Fixed(1) => Some("Sacrifice a permanent".to_owned()),
             Amount::Fixed(number) => Some(format!(
@@ -214,7 +216,8 @@ pub(super) fn r2d_item_text(item: &CostItem) -> Option<String> {
         } if filter.0.contains(&Pred::Other) => {
             let mut said = filter.clone();
             said.0.retain(|pred| *pred != Pred::Other);
-            said.0.extend([Pred::Untapped, Pred::ControlledBy(Ref::You)]);
+            said.0
+                .extend([Pred::Untapped, Pred::ControlledBy(Ref::You)]);
             Some(format!(
                 "Tap {} other {}",
                 count_word(u32::try_from(*number).ok()?)?,

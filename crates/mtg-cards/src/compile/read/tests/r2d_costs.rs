@@ -51,7 +51,10 @@ fn costing(cost: &str) -> String {
     r#"[{"Mana":"{R}"},{"ExileTop":10}]"#
 )]
 #[case::blight("{T}, Blight 2", r#"["Tap",{"Blight":2}]"#)]
-#[case::any_permanent("{1}, Sacrifice a permanent", r#"[{"Mana":"{1}"},{"Sacrifice":{"filter":[]}}]"#)]
+#[case::any_permanent(
+    "{1}, Sacrifice a permanent",
+    r#"[{"Mana":"{1}"},{"Sacrifice":{"filter":[]}}]"#
+)]
 #[case::another_creature_or_an_artifact(
     "{1}, Sacrifice another creature or an artifact",
     r#"[{"Mana":"{1}"},{"OneOf":[[{"Sacrifice":{"filter":[{"Type":"Creature"},"Other"]}}],[{"Sacrifice":{"filter":[{"Type":"Artifact"}]}}]]}]"#
@@ -71,7 +74,6 @@ fn costing(cost: &str) -> String {
 fn cost_parts_read_as_the_card_means_them(#[case] cost: &str, #[case] json: &str) {
     reads_as(&paid(cost), ClauseKind::Activated, false, &costing(json));
 }
-
 
 #[rstest]
 #[case::grandeur_of_another_name("Discard another card named Island: Draw a card.")]
