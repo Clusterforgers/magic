@@ -97,3 +97,15 @@ fn costs_and_conditions_read_and_write_back(#[case] text: &str) {
 fn a_near_miss_stays_unread(#[case] text: &str) {
     assert_eq!(clause(text, ClauseKind::Activated, false), None, "{text}");
 }
+
+#[rstest]
+#[case::discard_alone(MACABRE)]
+#[case::with_mana(&MACABRE.replace(r#"["DiscardSelf"]"#, r#"[{"Mana":"{2}"},"DiscardSelf"]"#))]
+fn the_discard_is_written_as_this_card_not_as_the_name(#[case] json: &str) {
+    let written = written_variants(&ability(json));
+    assert!(!written.is_empty(), "{json}");
+    for wording in &written {
+        assert!(wording.contains("Discard this card"), "{wording}");
+        assert!(!wording.contains('~'), "{wording}");
+    }
+}
