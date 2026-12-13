@@ -47,6 +47,7 @@ Ainok Bond-Kin
 Ainok Survivalist
 Air Bladder
 Ajani's Pridemate
+Akal Pakal, First Among Equals
 Akim, the Soaring Wind
 Akki War Paint
 Akrasan Squire
@@ -101,6 +102,7 @@ Animate Dead
 Ant-Man, Elusive Avenger
 Anthropological Mission
 Apex Altisaur
+Apostle of Invasion
 Aquastrand Spider
 Aradesh, the Founder
 Arashin Sunshield
@@ -127,6 +129,7 @@ Argentum Armor
 Argentum Masticore
 Argoth, Sanctum of Nature
 Armguard Familiar
+Armory Mice
 Army of the Damned
 Arrest
 Arrogant Wurm
@@ -336,6 +339,7 @@ Bonders' Enclave
 Bone Shredder
 Bonecaller Cleric
 Bonehoard
+Bonepicker Skirge
 Bonesplitter
 Bontu's Monument
 Booby Trap
@@ -1147,6 +1151,7 @@ Galactic Wayfarer
 Galadhrim Brigade
 Galadriel, Gift-Giver
 Galea, Kindler of Hope
+Gallant Pie-Wielder
 Gallifrey Falls // No More
 Galvanic Giant // Storm Reading
 Galvanic Iteration
@@ -1155,6 +1160,7 @@ Galvanizing Tenor
 Game Trail
 Game of Chaos
 Game-Trail Changeling
+Gargoyle Flock
 Garruk Wildspeaker
 Garruk's Packleader
 Garruk's Uprising
@@ -1284,6 +1290,7 @@ Gowron, Eager for Battle
 Grabby Tabby
 Graf Rats
 Grafted Wargear
+Grand Ball Guest
 Grand Entryway // Elegant Rotunda
 Grapeshot
 Grappling Kraken
@@ -1350,6 +1357,7 @@ H.E.R.B.I.E., Lovable Robot
 Hackrobat
 Hada Spy Patrol
 Hagra Mauling // Hagra Broodpit
+Hall of Oracles
 Hall of Triumph
 Hallowed Ground
 Hallowed Spiritkeeper
@@ -1706,6 +1714,7 @@ Lazotep Reaver
 Leader, Super-Genius
 Leadership Vacuum
 Leafkin Druid
+Leapfrog
 Legerdemain
 Legion Lieutenant
 Legion Loyalty
@@ -1992,6 +2001,7 @@ Mukotai Ambusher
 Mulch
 Mulldrifter
 Multani, Maro-Sorcerer
+Multani, Yavimaya's Avatar
 Mungha Wurm
 Murder
 Murderous Betrayal
@@ -2085,8 +2095,10 @@ Nylea's Colossus
 Nylea's Huntmaster
 Nyxborn Behemoth
 O'aka, Traveling Merchant
+Oath of Chandra
 Oath of Gideon
 Oath of Jace
+Oath of Liliana
 Oathsworn Vampire
 Ob Nixilis Reignited
 Ob Nixilis, the Ascended
@@ -2192,6 +2204,7 @@ Patron of the Vein
 Pattern Buffer Preservation
 Pavel Chekov, First Posting
 Peacewalker Colossus
+Pearl Lake Ancient
 Pearl-Ear, Imperial Advisor
 Peema Outrider
 Pensive Professor
@@ -2297,6 +2310,7 @@ Prison Sentence
 Prisoner's Dilemma
 Prize Wall
 Prizefight
+Processor Assault
 Profane Command
 Professional Face-Breaker
 Professor Hojo
@@ -2762,6 +2776,7 @@ Solemn Simulacrum
 Solstice Zealot
 Soltari Foot Soldier
 Songs of the Damned
+Soratami Mirror-Mage
 Soraya the Falconer
 Soul Burn
 Soul Echo
@@ -2884,6 +2899,7 @@ Storm-Kiln Artist
 Stormchaser's Talent
 Stormscape Battlemage
 Stormsurge Kraken
+Stormwing Entity
 Storrev, Devkarin Lich
 Storvald, Frost Giant Jarl
 Storyweave
@@ -2917,6 +2933,7 @@ Sulfur Elemental
 Sultai Devotee
 Sultai Soothsayer
 Sulu, Heroic Helmsman
+Sulu, Space Swashbuckler
 Summer Bloom
 Summon: G.F. Ifrit
 Sunblast Angel
@@ -3248,7 +3265,9 @@ True Identity
 True-Name Nemesis
 Trumpeting Gnarr
 Trygon Predator
+Tuinvale Guide
 Tumble Magnet
+Tunnel Tipster
 Tunnel of Love
 Turn // Burn
 Turn to Frog
@@ -3315,6 +3334,7 @@ Uthros Research Craft
 Uthros Scanship
 Utopia Sprawl
 Utter End
+Uyo, Silent Prophet
 Valiant Rescuer
 Valki, God of Lies // Tibalt, Cosmic Impostor
 Valko Indorian
@@ -3421,6 +3441,7 @@ Wall of Shields
 Wall of Stolen Identity
 Wanderbrine Preacher
 Wandering Eye
+Wandering Troubadour
 Wandertale Mentor
 Wanderwine Hub
 Waning Wurm
@@ -3493,6 +3514,7 @@ Wipe Away
 Wirewood Channeler
 Wistful Selkie
 Witch's Clinic
+Witherbloom Charm
 Withering Boon
 Withering Curse
 Withering Torment

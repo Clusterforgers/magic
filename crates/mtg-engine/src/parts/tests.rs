@@ -615,3 +615,39 @@ fn r6601_blight_x_puts_the_x_announced_on_one_creature(#[values(0, 1, 4)] x: u32
         Part::Pick(Pick { kind: Kind::Blight(n), count: 1, .. }) if n == x
     ));
 }
+
+/// `game` with the Source attached to the tapped Ogre, or to the Giant of seat 1.
+fn attached_game(host: (usize, usize)) -> GameState {
+    let mut game = setup(
+        vec![vec![], vec![]],
+        vec![
+            vec![
+                creature("Source", 1, 1),
+                creature("Wolf", 2, 2),
+                creature("Ogre", 3, 3),
+            ],
+            vec![creature("Giant", 5, 5)],
+        ],
+    );
+    game.players[0].battlefield[0].attached_to = Some(host);
+    game.players[0].battlefield[2].tapped = true;
+    GameState::from_setup(&game).unwrap()
+}
+
+#[rstest]
+#[case::tap_the_enchanted_creature(r#"{"TapPermanents":{"filter":[{"Is":"Attached"},{"Type":"Creature"}]}}"#, (0, 1), &["Wolf"])]
+#[case::a_tapped_host_is_no_tap(r#"{"TapPermanents":{"filter":[{"Is":"Attached"},{"Type":"Creature"}]}}"#, (0, 2), &[])]
+#[case::sacrifice_the_enchanted_creature(r#"{"Sacrifice":{"filter":[{"Is":"Attached"},{"Type":"Creature"}]}}"#, (0, 2), &["Ogre"])]
+#[case::not_a_host_of_another_player(r#"{"Sacrifice":{"filter":[{"Is":"Attached"},{"Type":"Creature"}]}}"#, (1, 0), &[])]
+#[case::untap_the_tapped_creatures(r#"{"UntapPermanents":{"filter":[{"Type":"Creature"}],"count":2}}"#, (0, 1), &["Ogre"])]
+fn gn1k_a_pick_of_the_enchanted_permanent_is_only_that_one(
+    #[case] json: &str,
+    #[case] host: (usize, usize),
+    #[case] expected: &[&str],
+) {
+    let game = attached_game(host);
+    let Part::Pick(pick) = part(json) else {
+        panic!("a pick was expected");
+    };
+    assert_eq!(names(&game, &pick.candidates(&payer(&game, &[]))), expected);
+}

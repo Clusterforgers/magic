@@ -44,6 +44,7 @@ pub(super) fn read(r: &mut Reader<'_>) -> Option<Condition> {
         .or_else(|| r.attempt(super::r5522_facts::r5522_read))
         .or_else(|| r.attempt(super::r6402_dice_facts::r6402_read))
         .or_else(|| r.attempt(p158_had_to_attack))
+        .or_else(|| r.attempt(super::gn1k_facts::gn1k_read))
 }
 
 /// What `died_under_you` reads, written back.
@@ -337,6 +338,10 @@ fn p158_had_to_attack(r: &mut Reader<'_>) -> Option<Condition> {
 
 /// What `read` reads, written back after "if" or "as long as", one text for each wording.
 pub(super) fn texts(condition: &Condition) -> Vec<String> {
+    let gn1k = super::gn1k_facts::gn1k_texts(condition);
+    if !gn1k.is_empty() {
+        return gn1k;
+    }
     match condition {
         Condition::P158HadToAttack(Ref::Dealer) => {
             vec!["that creature had to attack this combat".to_owned()]

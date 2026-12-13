@@ -83,14 +83,28 @@ fn part(
             held.push(Condition::BeforeAttackers);
         }
     } else if r.word("if") {
-        let condition = r
-            .attempt(statics::control)
-            .or_else(|| r.attempt(|r| as_long_as::body(r, Some(&crate::refs::Ref::This))))?;
-        held.push(condition);
+        let first = held_if(r)?;
+        // "if this land entered this turn or if you control a basic land"
+        let mut either = vec![first];
+        while r.words("or if") {
+            either.push(held_if(r)?);
+        }
+        held.push(match either.len() {
+            1 => either.pop()?,
+            _ => Condition::Any(either),
+        });
     } else {
         return None;
     }
     Some(())
+}
+
+/// The state after "if": a fact of the turn (first, so "attacking or blocking" is not read as "attacking"), what a
+/// player controls, or how the game stands.
+fn held_if(r: &mut Reader<'_>) -> Option<Condition> {
+    r.attempt(super::gn1k_facts::gn1k_activation_read)
+        .or_else(|| r.attempt(statics::control))
+        .or_else(|| r.attempt(|r| as_long_as::body(r, Some(&crate::refs::Ref::This))))
 }
 
 /// "You can't activate this ability during combat": the ability is activated only outside the combat phase.
@@ -114,7 +128,11 @@ pub(super) fn read(r: &mut Reader<'_>) -> Option<Restrictions> {
     let (mut timing, mut limit, mut held) = (Timing::Instant, None, Vec::new());
     loop {
         part(r, &mut timing, &mut limit, &mut held)?;
-        if !r.words("and only") {
+        // "only A and only B", or a list: "only A, only B, and only C"
+        if !(r.words("and only")
+            || r.attempt(|r| (r.punct(',') && (r.words("only") || r.words("and only"))).then_some(()))
+                .is_some())
+        {
             break;
         }
     }

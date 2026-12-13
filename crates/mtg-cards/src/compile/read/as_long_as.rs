@@ -19,12 +19,13 @@ use crate::value::{Amount, Cmp, Condition, CounterKind, StatKind};
 
 /// What a permanent can be that a condition names: "untapped", "tapped", "attacking", "blocking", "monstrous",
 /// "prepared", "legendary" (a color is another).
-const STATES: [(&str, Pred); 8] = [
+const STATES: [(&str, Pred); 9] = [
     ("modified", Pred::Modified),
     ("untapped", Pred::Untapped),
     ("tapped", Pred::Tapped),
     ("attacking", Pred::Attacking),
     ("blocking", Pred::Blocking),
+    ("blocked", Pred::Blocked),
     ("monstrous", Pred::Monstrous),
     ("prepared", Pred::Prepared),
     ("legendary", Pred::Supertype(Supertype::Legendary)),
@@ -87,7 +88,10 @@ fn quantity_text(number: u32) -> String {
 fn subject(r: &mut Reader<'_>, it: Option<&Ref>) -> Option<Ref> {
     if r.source() {
         Some(Ref::This)
-    } else if r.words("equipped creature") || r.words("enchanted creature") {
+    } else if r.words("equipped creature")
+        || r.words("enchanted creature")
+        || r.words("enchanted land")
+    {
         Some(Ref::Attached)
     } else if r.word("it") {
         it.cloned()
@@ -456,6 +460,7 @@ fn subject_texts(subject: &Ref, verb: &str) -> Vec<String> {
         Ref::Attached => vec![
             format!("equipped creature {verb}"),
             format!("enchanted creature {verb}"),
+            format!("enchanted land {verb}"),
             contracted("it"),
         ],
         _ => Vec::new(),

@@ -14,7 +14,11 @@
             "if": {
               "Compare": {
                 "left": {
-                  "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "EnteredThisTurn"]
+                  "Tally": {
+                    "event": "Entered",
+                    "who": "EachPlayer",
+                    "filter": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                  }
                 },
                 "op": "Ge",
                 "right": 1
