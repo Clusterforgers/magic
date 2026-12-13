@@ -106,6 +106,12 @@ fn gn1j_said_again(sentence: &str, phrase: &str) -> Vec<String> {
         };
         pronouns.push((words.clone(), words));
     }
+    // A target card is also "that card" or "that permanent card" (Court of Ardenvale, Shepherd of the Clouds).
+    if !plural && phrase.contains(" card") {
+        for words in ["that card".to_owned(), format!("that {noun} card")] {
+            pronouns.push((words.clone(), words));
+        }
+    }
     let mut said: Vec<String> = pronouns
         .into_iter()
         .map(|(object, subject)| {

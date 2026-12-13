@@ -109,20 +109,25 @@ pub(super) fn gn1jb_replaced(before: &[Effect], last: &Effect) -> Option<Vec<Eff
     Some(steps)
 }
 
-/// The wordings of a step that replaces the one before: "If C, S instead." and "If C, instead S.".
+/// The wordings of a step that replaces the one before: "If C, S instead.", "If C, instead S." and "S instead if C.".
 pub(super) fn gn1jb_instead(wordings: &[String]) -> Vec<String> {
     wordings
         .iter()
-        .filter_map(|text| {
-            let rest = text.strip_prefix("If ")?;
-            let (condition, sentence) = rest.split_once(", ")?;
-            let sentence = sentence.strip_suffix('.')?;
-            Some([
-                format!("If {condition}, {sentence} instead."),
-                format!("If {condition}, instead {sentence}."),
-            ])
+        .flat_map(|text| {
+            if let Some(rest) = text.strip_prefix("If ")
+                && let Some((condition, sentence)) = rest.split_once(", ")
+                && let Some(sentence) = sentence.strip_suffix('.')
+            {
+                return vec![
+                    format!("If {condition}, {sentence} instead."),
+                    format!("If {condition}, instead {sentence}."),
+                ];
+            }
+            text.rsplit_once(" if ")
+                .map(|(sentence, condition)| format!("{sentence} instead if {condition}"))
+                .into_iter()
+                .collect()
         })
-        .flatten()
         .collect()
 }
 

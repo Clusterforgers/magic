@@ -135,3 +135,39 @@ fn colors_follow_the_wheel(#[case] phrase: &str, #[case] colors: Option<&str>) {
         colors
     );
 }
+
+/// Whether you control a Mount (`op` 1).
+fn mounts(op: &str) -> Value {
+    json!({ "Compare": { "left": { "Count": [{ "Subtype": "Mount" }, { "ControlledBy": "You" }] }, "op": op, "right": 1 } })
+}
+
+#[rstest]
+#[case::that_card_instead_if(
+    "Return target permanent card with mana value 3 or less from your graveyard to your hand. Return that card to the battlefield instead if you control a Mount."
+)]
+#[case::that_permanent_card(
+    "Return target permanent card with mana value 3 or less from your graveyard to your hand. If you control a Mount, return that permanent card to the battlefield instead."
+)]
+fn a_target_card_is_that_card(#[case] printed: &str) {
+    let card = target(&json!([
+        { "OwnedBy": "You" },
+        { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } },
+        { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Battle" }, { "Type": "Creature" }, { "Type": "Enchantment" }, { "Type": "Land" }, { "Type": "Planeswalker" }] },
+        { "In": "Graveyard" }
+    ]));
+    let effects = json!([
+        when(
+            &mounts("Lt"),
+            &json!([{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }])
+        ),
+        when(
+            &mounts("Ge"),
+            &json!([{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }])
+        )
+    ]);
+    let texts = written_variants(&spell(&card, &effects));
+    assert!(
+        texts.iter().any(|text| text == printed),
+        "{printed} not in {texts:#?}"
+    );
+}
