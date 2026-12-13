@@ -17,14 +17,14 @@
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }, "Attacking"] } }],
             "effects": [
               { "Untap": { "what": { "Target": 0 } } },
+              { "RemoveFromCombat": { "what": { "Target": 0 } } },
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
                   "mods": [{ "SetController": "You" }],
                   "duration": "UntilEndOfTurn"
                 }
-              },
-              { "RemoveFromCombat": { "what": { "Target": 0 } } }
+              }
             ]
           }
         }

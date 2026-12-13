@@ -87,7 +87,7 @@ fn gn1j_said_again(sentence: &str, phrase: &str) -> Vec<String> {
     }
     let noun = gn1j_noun(phrase);
     let plural = noun.ends_with('s') && !phrase.starts_with("target ");
-    let pronouns: Vec<(String, String)> = if plural {
+    let mut pronouns: Vec<(String, String)> = if plural {
         vec![
             ("them".to_owned(), "they".to_owned()),
             (format!("those {noun}"), format!("those {noun}")),
@@ -98,7 +98,15 @@ fn gn1j_said_again(sentence: &str, phrase: &str) -> Vec<String> {
             (format!("that {noun}"), format!("that {noun}")),
         ]
     };
-    pronouns
+    if let Some(permanent) = gn1j_permanent(noun) {
+        let words = if plural {
+            format!("those {permanent}")
+        } else {
+            format!("that {permanent}")
+        };
+        pronouns.push((words.clone(), words));
+    }
+    let mut said: Vec<String> = pronouns
         .into_iter()
         .map(|(object, subject)| {
             sentence
@@ -113,7 +121,11 @@ fn gn1j_said_again(sentence: &str, phrase: &str) -> Vec<String> {
                     .iter()
                     .any(|capital| text.contains(capital))
         })
-        .collect()
+        .collect();
+    if plural {
+        said.extend(super::gn1j_join::gn1j_each_of_them(sentence, &upper));
+    }
+    said
 }
 
 /// Adds the wordings of an ability with two or more steps and at most one target that no other writer words: those
@@ -187,12 +199,21 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
     if matches!(ability, Ability::Activated { .. } | Ability::Loyalty { .. }) {
         heads.retain(|head| !head.starts_with("Until "));
     }
-    let named = gn1j_named_again(&heads, gn1j_noun(&phrase));
+    let noun = gn1j_noun(&phrase);
+    let mut nouns = vec![noun];
+    nouns.extend(gn1j_permanent(noun));
+    let named: Vec<String> = nouns
+        .iter()
+        .flat_map(|noun| gn1j_named_again(&heads, noun))
+        .collect();
     heads.splice(0..0, named);
+    let subjects = super::gn1j_join::gn1j_subjects(&phrase, &nouns);
     for head in &heads {
         for sentence in &lasts {
-            for sentence in gn1j_said_again(sentence, &phrase) {
-                let text = format!("{head} {sentence}");
+            let again = gn1j_said_again(sentence, &phrase);
+            let joined = super::gn1j_join::gn1j_joins(head, sentence, &again, &subjects);
+            let apart = again.iter().map(|sentence| format!("{head} {sentence}"));
+            for text in apart.chain(joined) {
                 if texts.len() >= GN1J_MOST {
                     return;
                 }
@@ -232,6 +253,35 @@ fn gn1j_noun(phrase: &str) -> &str {
     ];
     let end = ends.iter().filter_map(|end| noun.find(end)).min();
     end.map_or(noun, |end| &noun[..end])
+}
+
+/// "permanent" for a noun that lists only permanent types ("artifact or creature"): the Oracle says "that permanent".
+pub(super) fn gn1j_permanent(noun: &str) -> Option<&'static str> {
+    const TYPES: [&str; 6] = [
+        "artifact",
+        "creature",
+        "enchantment",
+        "land",
+        "planeswalker",
+        "battle",
+    ];
+    let words: Vec<&str> = noun
+        .split([',', ' '])
+        .filter(|word| !word.is_empty() && *word != "or")
+        .collect();
+    let plural = |word: &str| {
+        word.strip_suffix('s')
+            .is_some_and(|word| TYPES.contains(&word))
+    };
+    if words.len() < 2 {
+        None
+    } else if words.iter().all(|word| TYPES.contains(word)) {
+        Some("permanent")
+    } else if words.iter().all(|word| plural(word)) {
+        Some("permanents")
+    } else {
+        None
+    }
 }
 
 /// The wordings with the target said again by "that" and its noun where a later sentence says "it" or "them".
