@@ -1,4 +1,4 @@
-//! Goal: the real cards that cast or play from the top of the library (Sigarda, Font of Blessings as drafted; Future Sight; Courser of Kruphix) offer the top card at two to four seats only when the permission covers it and at its timing, the cast takes it to the battlefield, and the owner then knows the next top card.
+//! Goal: the real cards that cast or play from the top of the library (Sigarda, Font of Blessings; Future Sight; Courser of Kruphix) offer the top card at two to four seats only when the permission covers it and at its timing, the cast takes it to the battlefield, and the owner then knows the next top card.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -14,8 +14,6 @@ use mtg_testkit::cards::{cost, plains};
 use mtg_testkit::corpus;
 use mtg_testkit::{Driver, Scenario, ScriptError, ready};
 use rstest::rstest;
-
-use crate::fb27_reported::draft;
 
 /// A white 2/2 costing {W} with the subtype.
 fn white(name: &str, subtype: &str) -> Arc<CardDefinition> {
@@ -56,7 +54,7 @@ enum Holder {
 
 fn holder(holder: Holder) -> Arc<CardDefinition> {
     match holder {
-        Holder::Sigarda => draft("sigarda_font_of_blessings"),
+        Holder::Sigarda => corpus::card("Sigarda, Font of Blessings").unwrap(),
         Holder::FutureSight => corpus::card("Future Sight").unwrap(),
         Holder::Courser => corpus::card("Courser of Kruphix").unwrap(),
     }
@@ -175,7 +173,7 @@ fn sigarda_cast_from_the_hand_opens_the_top_card(
     let mut driver = Driver::from_scenario(
         Scenario::new(seats)
             .at(2, 0, Step::Main1)
-            .hand(0, [draft("sigarda_font_of_blessings")])
+            .hand(0, [corpus::card("Sigarda, Font of Blessings").unwrap()])
             .library(0, [card(Top::Angel), white("Under", "Angel")])
             .battlefield(0, mine),
     )?;
