@@ -264,6 +264,7 @@ pub(crate) use r116_reminder_tokens::r116_is_reminder_token;
 mod gn1j_compose;
 mod gn1j_join;
 mod gn1ja_counts;
+mod gn1q_combat;
 mod p170c_contraptions;
 mod r117_01_joins;
 mod r11w_tallies;

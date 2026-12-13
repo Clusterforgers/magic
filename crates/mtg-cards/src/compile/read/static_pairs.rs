@@ -233,6 +233,14 @@ pub fn texts(first: &Ability, second: &Ability) -> Vec<String> {
     if !r303c.is_empty() {
         return r303c;
     }
+    let combat = super::gn1q_combat::gn1q_combat_pair_texts(first, second);
+    if !combat.is_empty() {
+        return combat;
+    }
+    let held = super::gn1q_combat::gn1q_held_pair_texts(first, second);
+    if !held.is_empty() {
+        return held;
+    }
     let alone = super::wf25_writers::wf25_pair_texts(first, second);
     if !alone.is_empty() {
         return alone;

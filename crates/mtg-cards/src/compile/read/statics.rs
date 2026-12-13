@@ -2118,6 +2118,17 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
     if let (GameRule::Cant { who, action }, ZoneKind::Battlefield) = (rule, from) {
         return super::r9w_cant::r9w_cant_texts(who, action, condition);
     }
+    if condition.is_some()
+        && matches!(
+            (rule, from),
+            (GameRule::Combat { .. }, ZoneKind::Battlefield)
+        )
+    {
+        let written = super::gn1q_combat::gn1q_combat_texts(rule, condition);
+        if !written.is_empty() {
+            return written;
+        }
+    }
     if let Some(condition) = condition {
         return super::w14a_limits::w14a_limit_while_texts(rule, condition);
     }
@@ -2197,6 +2208,11 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
         (GameRule::Combat { .. }, ZoneKind::Battlefield) => {
             let mut written = super::r7d_statics::combat_texts(rule);
             written.extend(super::r5502_blocked_by_one::r5502_texts(rule));
+            for text in super::gn1q_combat::gn1q_combat_texts(rule, None) {
+                if !written.contains(&text) {
+                    written.push(text);
+                }
+            }
             written
         }
         (GameRule::UntapDuring { .. } | GameRule::UntapLimit { .. }, ZoneKind::Battlefield) => {
