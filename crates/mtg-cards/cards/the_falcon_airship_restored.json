@@ -12,29 +12,21 @@
           "Triggered": {
             "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
             "effects": [
+              { "May": { "effects": [{ "Sacrifice": { "filter": ["This"] } }] } },
               {
-                "Pay": {
-                  "cost": ["SacrificeSelf"],
-                  "paid": [
+                "Reflexive": {
+                  "targets": [
                     {
-                      "Reflexive": {
-                        "targets": [
-                          {
-                            "what": {
-                              "Object": [
-                                { "Type": "Creature" },
-                                { "OwnedBy": "You" },
-                                { "In": "Graveyard" }
-                              ]
-                            }
-                          }
-                        ],
-                        "effects": [
-                          { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
+                      "what": {
+                        "Object": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" }
                         ]
                       }
                     }
-                  ]
+                  ],
+                  "effects": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }]
                 }
               }
             ]

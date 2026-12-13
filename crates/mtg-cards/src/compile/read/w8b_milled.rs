@@ -69,9 +69,12 @@ pub(super) fn w8b_in_graveyard_wordings(texts: &[String]) -> Vec<String> {
         .filter(|text| text.contains("return ~ to its owner's hand"))
         .filter_map(|text| {
             let (event, tail) = text.split_once(", ")?;
-            let tail = tail.replace("return ~ to its owner's hand", "return it to your hand");
-            Some(format!("{event}, if ~ is in your graveyard, {tail}"))
+            // The card names itself again or as "it" (Blood Operative: "return this card to your hand").
+            let forms = ["return it to your hand", "return ~ to your hand"]
+                .map(|back| tail.replace("return ~ to its owner's hand", back));
+            Some(forms.map(|tail| format!("{event}, if ~ is in your graveyard, {tail}")))
         })
+        .flatten()
         .collect()
 }
 

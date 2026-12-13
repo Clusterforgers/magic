@@ -134,7 +134,10 @@ fn worded(r: &mut Reader<'_>) -> Option<CostItem> {
         return Some(CostItem::Forage);
     }
     if r.word("put") {
-        return r.attempt(blight).or_else(|| put_on_source(r));
+        return r
+            .attempt(blight)
+            .or_else(|| r.attempt(super::t20e_payments::t20e_exiled_to_graveyard))
+            .or_else(|| put_on_source(r));
     }
     // "waterbend {X}" (Avatar): X announced with the cost (CR 601.2b); fixed waterbend costs read whole elsewhere.
     if r.word("waterbend") {
@@ -584,6 +587,9 @@ pub(super) fn energy(r: &mut Reader<'_>) -> Option<Amount> {
 
 /// What is sacrificed: "a creature", "another artifact", "two Goblins".
 fn sacrifice(r: &mut Reader<'_>) -> Option<CostItem> {
+    if let Some(either) = r.attempt(super::t20e_payments::t20e_either_sacrifice) {
+        return Some(either);
+    }
     if let Some(filter) = r.attempt(w9c_either_subtype) {
         return Some(CostItem::Sacrifice {
             filter,
@@ -714,6 +720,9 @@ pub fn text(cost: &Cost) -> Option<String> {
 
 #[allow(clippy::too_many_lines)]
 fn item_text(item: &CostItem) -> Option<String> {
+    if let Some(text) = super::t20e_payments::t20e_exiled_to_graveyard_text(item) {
+        return Some(text);
+    }
     if let Some(text) = r4709_apart_text(item) {
         return (!text.is_empty()).then_some(text);
     }
@@ -946,6 +955,11 @@ fn taken_text(said: &Selector, count: &Amount) -> Option<String> {
 
 /// "a creature", "another creature", "two other creatures".
 fn sacrifice_text(filter: &Selector, count: &Amount) -> Option<String> {
+    if *count == Amount::one()
+        && let Some(text) = super::t20e_payments::t20e_either_sacrifice_text(filter)
+    {
+        return Some(format!("Sacrifice {text}"));
+    }
     if filter.0.is_empty() || !filter.0.iter().all(is_cost_filter) {
         return None;
     }

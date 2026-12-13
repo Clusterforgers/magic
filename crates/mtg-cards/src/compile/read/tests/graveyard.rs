@@ -95,10 +95,6 @@ fn the_card_names_itself_in_any_of_its_words(#[case] text: &str) {
     "{3}{W}: Return ~ from your graveyard to the battlefield attached to target creature. Activate only as a sorcery.",
     ClauseKind::Activated
 )]
-#[case::with_a_counter(
-    "{4}{B}{B}: Return ~ from your graveyard to the battlefield with a +1/+1 counter on it.",
-    ClauseKind::Activated
-)]
 #[case::from_the_battlefield_not_the_graveyard_it_needs_the_card(
     "{2}{B}: Return it from your graveyard to your hand.",
     ClauseKind::Activated

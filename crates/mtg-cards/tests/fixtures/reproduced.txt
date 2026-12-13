@@ -127,6 +127,7 @@ Argentum Armor
 Argentum Masticore
 Argoth, Sanctum of Nature
 Armguard Familiar
+Armix, Filigree Thrasher
 Army of the Damned
 Arrest
 Arrogant Wurm
@@ -198,6 +199,7 @@ Balduvian Shaman
 Balduvian Warlord
 Balefang the Unslayable
 Baleful Strix
+Balustrade Wurm
 Bamboozling Beeble
 Bandit's Haul
 Bane of Progress
@@ -596,6 +598,7 @@ Cordial Vampire
 Cormela, Glamour Thief
 Corpse Hauler
 Coruscation Mage
+Cosi's Ravager
 Cosima, God of the Voyage // The Omenkeel
 Cosmic Intervention
 Cosmos Charger
@@ -935,6 +938,7 @@ Encroach
 End-Raze Forerunners
 Endless Obedience
 Endless One
+Endless Ranks of HYDRA
 Energize
 Enigma Thief
 Enraged Revolutionary
@@ -1004,6 +1008,7 @@ Exquisite Huntmaster
 Exterminate!
 Exterminator Magmarch
 Extraction Integrant
+Exuberant Firestoker
 Eye of Duskmantle
 Eye of Nidhogg
 Eyeblight Massacre
@@ -1065,6 +1070,7 @@ Fiery Confluence
 Fiery Fall
 Fiery Temper
 Fight Rigging
+Fight the _____ Fight
 Final Frontier
 Finale of Eternity
 Finch Formation
@@ -1087,6 +1093,7 @@ Flash Photography
 Flash of Insight
 Flatline
 Flawless Maneuver
+Flaxen Intruder // Welcome Home
 Flayer of Loyalties
 Fleecemane Lion
 Fleetfeather Cockatrice
@@ -1107,6 +1114,7 @@ Font of Agonies
 Fool's Demise
 Forbidding Spirit
 Forced March
+Forerunner of the Empire
 Forgotten Cave
 Fork
 Fortified Area
@@ -1139,6 +1147,7 @@ Fury Storm
 Furycalm Snarl
 Fyndhorn Elves
 Fíli the Pathfinder
+Gabriel Lorca, Mirror Menace
 Gadwick, the Wizened
 Gaea's Cradle
 Gaea's Liege
@@ -1161,7 +1170,9 @@ Garruk's Uprising
 Garruk, Primal Hunter
 Garth One-Eye
 Garza's Assassin
+Gas Guzzler
 Gaseous Anomaly
+Gastal Blockbuster
 Gastal Raider
 Gatebreaker Ram
 Gather Specimens
@@ -1256,6 +1267,7 @@ Goblin Game
 Goblin Glasswright // Craft with Pride
 Goblin Lackey
 Goblin Matron
+Goblin Razerunners
 Goblin Sharpshooter
 Goblin Spy
 Goblin Trashmaster
@@ -1428,6 +1440,7 @@ High Ground
 High Market
 Highspire Artisan
 Hinterland Harbor
+Hissing Iguanar
 History of Benalia
 Hivis of the Scale
 Hoarder's Greed
@@ -1443,6 +1456,7 @@ Honor's Reward
 Hoofprints of the Stag
 Hordeling Outburst
 Horizon Canopy
+Hormagaunt Horde
 Hoshi Sato, Exolinguist
 Hostile Desert
 Hound Tamer // Untamed Pup
@@ -1573,6 +1587,7 @@ Jaspera Sentinel
 Jazal Goldmane
 Jedit Ojanen of Efrava
 Jegantha, the Wellspring
+Jennifer Walters // The Sensational She-Hulk
 Jeska's Will
 Jessica Jones, Private Eye
 Jet, Freedom Fighter
@@ -1617,6 +1632,7 @@ Karn, Legacy Reforged
 Kathari Screecher
 Kaya's Wrath
 Kazandu Tuskcaller
+Kederekt Parasite
 Keep Watch
 Keiga, the Tide Star
 Keleth, Sunmane Familiar
@@ -1632,6 +1648,7 @@ Kessig Wolf Run
 Khan, Despot by Design
 Kiki-Jiki, Mirror Breaker
 Kill! Maim! Burn!
+Killian's Confidence
 Kimoyo Beads
 Kindred Boon
 Kindred Discovery
@@ -1687,6 +1704,7 @@ Kurn, Son of Mogh
 Kuroki, Thief of Talents
 Kydele, Chosen of Kruphix
 Kyler, Sigardian Emissary
+Kyren Sniper
 L'Rell, Fierce Visionary
 Land Equilibrium
 Land Grant
@@ -1740,6 +1758,7 @@ Lilah, Undefeated Slickshot
 Liliana's Mastery
 Liliana's Reaver
 Liliana's Standard Bearer
+Lingering Phantom
 Lion Sash
 Lionheart Glimmer
 Liquid Fire
@@ -1793,6 +1812,7 @@ Lurching Rotbeast
 Luxurious Locomotive
 Lwaxana Troi, Charming Guest
 Lyra Dawnbringer
+Lys Alana Bowmaster
 M'Baku, Jabari Chieftain
 MACH-1, Swooping Scoundrel
 Mabel, Bitter Recluse
@@ -1851,12 +1871,14 @@ Marwyn, the Nurturer
 Mask of Griselbrand
 Mask of Memory
 Mask of Riddles
+Masked Admirers
 Mass Diminish
 Massimo, the Magician
 Master Thief
 Master Trinketeer
 Master Warcraft
 Master of Dark Rites
+Master of Death
 Master of Etherium
 Master of Pearls
 Master of the Pearl Trident
@@ -1993,6 +2015,7 @@ Mulch
 Mulldrifter
 Multani, Maro-Sorcerer
 Mungha Wurm
+Murasa Pyromancer
 Murder
 Murderous Betrayal
 Murderous Cut
@@ -2068,6 +2091,7 @@ Ninja of the New Moon
 Nirkana Revenant
 No Way Out
 Nog, Ambitious Cadet
+Noggle Hedge-Mage
 Nori, Teller of Tales
 Norn's Annex
 Norn's Choirmaster
@@ -2157,6 +2181,7 @@ Overzealous Muscle
 Ox Drover
 Oyobi, Who Split the Heavens
 Pacifism
+Pack Guardian
 Pah-Wraith
 Painiac
 Palace Jailer
@@ -2297,6 +2322,7 @@ Prison Sentence
 Prisoner's Dilemma
 Prize Wall
 Prizefight
+Processor Assault
 Profane Command
 Professional Face-Breaker
 Professor Hojo
@@ -2318,6 +2344,7 @@ Psychic Whorl
 Psychosis Crawler
 Pteramander
 Pulmonic Sliver
+Punishing Fire
 Pure // Simple
 Purple Dragon Punks
 Putrefy
@@ -2389,6 +2416,7 @@ Ravenous Slime
 Ravenous Squirrel
 Ray Fillet, Wave Warrior
 Razorkin Hordecaller
+Razormane Masticore
 Reality Shift
 Realm Seekers
 Realmwalker
@@ -2408,6 +2436,7 @@ Red Room Recruit
 Redcap Heelslasher
 Redemption Choir
 Redress Fate
+Redtooth Vanguard
 Reed Richards, Smartest Man
 Referee Squad
 Reflecting Mirror
@@ -2447,6 +2476,7 @@ Restoration Seminar
 Retaliation
 Retreat to Coralhelm
 Retreat to Kazandu
+Retrofitted Transmogrant
 Return of the Wildspeaker
 Revel Ruiner
 Revelation
@@ -2647,6 +2677,7 @@ Shadowspear
 Shah of Naar Isle
 Shaman of the Great Hunt
 Shamanic Revelation
+Shambling Cie'th
 Shambling Shell
 Shambling Swarm
 Shapesharer
@@ -2744,6 +2775,7 @@ Slippery Karst
 Slither Blade
 Slitherhead
 Sluiceway Scorpion
+Slumbering Walker
 Smaug the Magnificent
 Smell Fear
 Smoke
@@ -2781,6 +2813,7 @@ Souvenir Snatcher
 Sower of Temptation
 Space Beleren
 Space Marine Devastator
+Spark Mage
 Spatial Anomaly
 Spatial Contortion
 Spawn of Mayhem
@@ -2816,6 +2849,7 @@ Spirit Bonds
 Spirit of the Aldergard
 Spirit of the Hearth
 Spiritual Visit
+Spit Flame
 Spiteful Visions
 Spitting Image
 Splicer's Skill
@@ -2983,6 +3017,7 @@ Tainted Field
 Tainted Isle
 Tainted Remedy
 Tainted Wood
+Tajuru Archer
 Takeno, Samurai General
 Takklemaggot
 Talas Lookout
@@ -3075,6 +3110,7 @@ The Elder Dragon War
 The Eleventh Doctor
 The Everforger
 The Face of Boe
+The Falcon, Airship Restored
 The Fallen
 The Flux
 The Gaffer
@@ -3284,6 +3320,7 @@ Unblinking Observer
 Unbound Flourishing
 Unbreakable Bond
 Unclaimed Territory
+Unconventional Tactics
 Undead Augur
 Undead Warchief
 Underworld Dreams
@@ -3379,6 +3416,7 @@ Vish Kal, Blood Arbiter
 Visionary Augmenter
 Vital Surge
 Vitality Hunter
+Vivi's Persistence
 Vivid Crag
 Vivid Creek
 Vivid Grove
@@ -3450,6 +3488,7 @@ Weirding Wood
 Well Rested
 Well-Laid Plans
 Werewolf Pack Leader
+Where Ancients Tread
 Whim of Volrath
 Whims of the Fates
 Whiptongue Hydra

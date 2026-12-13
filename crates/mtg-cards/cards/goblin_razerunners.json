@@ -25,7 +25,6 @@
                   "effects": [
                     {
                       "DealDamage": {
-                        "source": "This",
                         "to": { "Target": 0 },
                         "amount": { "Counters": { "on": "This", "counter": "+1/+1" } }
                       }

@@ -441,6 +441,7 @@ mod t18_binds;
 mod t18_dead;
 mod t18_demorgan;
 mod t18_words;
+mod t20e_payments;
 mod target_phrases;
 mod tc34_control;
 #[cfg(test)]
