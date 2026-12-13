@@ -118,18 +118,18 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 4160,
+  "edhrec_rank": 4043,
   "preview": {
     "source": "Good Luck High Five",
     "source_uri": "https://bsky.app/profile/glhfmagic.bsky.social/post/3m4vh2eeihc2f",
     "previewed_at": "2025-11-05"
   },
   "prices": {
-    "usd": "0.31",
-    "usd_foil": "0.41",
+    "usd": "0.28",
+    "usd_foil": "0.35",
     "usd_etched": null,
-    "eur": "0.16",
-    "eur_foil": "0.28",
+    "eur": "0.20",
+    "eur_foil": "0.22",
     "tix": "0.03"
   },
   "related_uris": {
