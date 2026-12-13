@@ -106,6 +106,7 @@ fn w4e_phrases(condition: &Condition) -> Vec<String> {
     found.extend(event_counters(condition));
     found.extend(life_lost(condition));
     found.extend(counters_on_self(condition));
+    found.extend(super::super::super::gn1ja_counts::gn1ja_phrases(condition));
     found
 }
 

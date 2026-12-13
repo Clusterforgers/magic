@@ -15,8 +15,12 @@
                   "modes": [
                     {
                       "effects": [
-                        { "May": { "effects": [{ "Sacrifice": { "filter": [] } }] } },
-                        { "If": { "condition": "Performed", "then": [{ "Draw": { "count": 2 } }] } }
+                        {
+                          "Pay": {
+                            "cost": [{ "Sacrifice": { "filter": [] } }],
+                            "paid": [{ "Draw": { "count": 2 } }]
+                          }
+                        }
                       ]
                     },
                     { "effects": [{ "GainLife": { "amount": 5 } }] },

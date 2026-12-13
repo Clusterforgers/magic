@@ -442,17 +442,19 @@ const PADEEM: &str = "Name:Alpha\nTypes:Enchantment\nT:Mode$ Phase | Phase$ Upke
 
 #[rstest]
 #[case::among_all_artifacts(
-    "At the beginning of your upkeep, if you control an artifact with the greatest mana value, draw a card."
+    "At the beginning of your upkeep, if you control an artifact with the greatest mana value, draw a card.",
+    Verdict::Mismatch
 )]
 #[case::the_printed_wording(
-    "At the beginning of your upkeep, if you control the artifact with the greatest mana value or tied for the greatest mana value, draw a card."
+    "At the beginning of your upkeep, if you control the artifact with the greatest mana value or tied for the greatest mana value, draw a card.",
+    Verdict::Accepted
 )]
-fn an_extreme_beside_a_controller_has_no_words(#[case] oracle: &str) {
+fn an_extreme_beside_a_controller_reads_back_only_as_printed(
+    #[case] oracle: &str,
+    #[case] expected: Verdict,
+) {
     assert_eq!(gaps(PADEEM), Vec::<String>::new());
-    assert_eq!(
-        verdict("Enchantment", oracle, &abilities(PADEEM)),
-        Verdict::Unchecked
-    );
+    assert_eq!(verdict("Enchantment", oracle, &abilities(PADEEM)), expected);
 }
 
 #[test]

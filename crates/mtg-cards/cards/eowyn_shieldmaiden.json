@@ -14,12 +14,11 @@
             "if": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Subtype": "Human" },
-                    "Other",
-                    { "ControlledBy": "You" },
-                    "EnteredThisTurn"
-                  ]
+                  "Tally": {
+                    "event": "Entered",
+                    "who": "EachPlayer",
+                    "filter": [{ "Subtype": "Human" }, "Other", { "ControlledBy": "You" }]
+                  }
                 },
                 "op": "Ge",
                 "right": 1

@@ -35,7 +35,19 @@ pub(super) fn tails(timing: Timing, condition: &Condition, limit: Option<Limit>)
     parts.extend(held);
     orders(&parts)
         .into_iter()
-        .map(|order| format!("Activate only {}.", order.join(" and only ")))
+        .flat_map(|order| {
+            let mut said = vec![format!("Activate only {}.", order.join(" and only "))];
+            // Three parts or more as a list: "only during ..., only if ..., and only once each turn".
+            if let [init @ .., last] = order.as_slice()
+                && init.len() > 1
+            {
+                said.push(format!(
+                    "Activate only {}, and only {last}.",
+                    init.join(", only ")
+                ));
+            }
+            said
+        })
         .collect()
 }
 
@@ -73,16 +85,46 @@ fn held(condition: &Condition) -> Option<Vec<Vec<String>>> {
             parts.push(vec!["before attackers are declared".to_owned()]);
             at += 1;
         } else {
-            let mut said = control_texts(list[at]);
-            said.extend(as_long_as::texts(list[at]));
+            let said = match list[at] {
+                // "if this land entered this turn or if you control a basic land"
+                Condition::Any(either) => {
+                    let mut joined = vec![String::new()];
+                    for one in either {
+                        let texts = if_texts(one);
+                        joined = joined
+                            .iter()
+                            .flat_map(|so_far| {
+                                texts.iter().map(move |text| {
+                                    if so_far.is_empty() {
+                                        text.clone()
+                                    } else {
+                                        format!("{so_far} or {text}")
+                                    }
+                                })
+                            })
+                            .collect();
+                    }
+                    joined
+                }
+                one => if_texts(one),
+            };
             if said.is_empty() {
                 return None;
             }
-            parts.push(said.into_iter().map(|held| format!("if {held}")).collect());
+            parts.push(said);
             at += 1;
         }
     }
     Some(parts)
+}
+
+/// "if" and one state of the game in each of its wordings: what a player controls, how the game stands, or the card's own
+/// power; none when no writer words it.
+fn if_texts(condition: &Condition) -> Vec<String> {
+    let mut said = control_texts(condition);
+    said.extend(as_long_as::texts(condition));
+    said.extend(super::gn1k_facts::gn1k_power_texts(condition));
+    said.into_iter().map(|held| format!("if {held}")).collect()
 }
 
 /// Every order of the parts, each part in each of its wordings.

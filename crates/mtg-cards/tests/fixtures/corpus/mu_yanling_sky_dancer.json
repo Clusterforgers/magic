@@ -1,0 +1,158 @@
+{
+  "object": "card",
+  "id": "483f5d0c-26d1-467c-b5d8-96e8aa259a7e",
+  "oracle_id": "1e825298-7c99-40cc-81c9-280cc7ed98d3",
+  "multiverse_ids": [
+    682616
+  ],
+  "arena_id": 93112,
+  "tcgplayer_id": 590589,
+  "cardmarket_id": 378858,
+  "name": "Mu Yanling, Sky Dancer",
+  "lang": "en",
+  "released_at": "2024-11-15",
+  "uri": "https://api.scryfall.com/cards/483f5d0c-26d1-467c-b5d8-96e8aa259a7e",
+  "scryfall_uri": "https://scryfall.com/card/j25/329/mu-yanling-sky-dancer?utm_source=api",
+  "layout": "normal",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T02:12:46Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.jpg?1783908766",
+    "normal": "https://cards.scryfall.io/normal/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.jpg?1783908766",
+    "large": "https://cards.scryfall.io/large/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.jpg?1783908766",
+    "png": "https://cards.scryfall.io/png/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.png?1783908766",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.jpg?1783908766",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.jpg?1783908766",
+    "thumb": "https://cards.scryfall.io/thumb/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.webp?1783908766",
+    "grid": "https://cards.scryfall.io/grid/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.webp?1783908766",
+    "display": "https://cards.scryfall.io/display/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.webp?1783908766",
+    "art": "https://cards.scryfall.io/art/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.webp?1783908766",
+    "crop": "https://cards.scryfall.io/crop/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.webp?1783908766",
+    "jpeg": "https://cards.scryfall.io/normal/front/4/8/483f5d0c-26d1-467c-b5d8-96e8aa259a7e.jpg?1783908766"
+  },
+  "mana_cost": "{1}{U}{U}",
+  "cmc": 3.0,
+  "type_line": "Legendary Planeswalker — Yanling",
+  "oracle_text": "+2: Until your next turn, up to one target creature gets -2/-0 and loses flying.\n−3: Create a 4/4 blue Elemental Bird creature token with flying.\n−8: You get an emblem with \"Islands you control have '{T}: Draw a card.'\"",
+  "loyalty": "2",
+  "colors": [
+    "U"
+  ],
+  "color_identity": [
+    "U"
+  ],
+  "keywords": [],
+  "all_parts": [
+    {
+      "object": "related_card",
+      "id": "483f5d0c-26d1-467c-b5d8-96e8aa259a7e",
+      "component": "combo_piece",
+      "name": "Mu Yanling, Sky Dancer",
+      "type_line": "Legendary Planeswalker — Yanling",
+      "uri": "https://api.scryfall.com/cards/483f5d0c-26d1-467c-b5d8-96e8aa259a7e"
+    },
+    {
+      "object": "related_card",
+      "id": "a5582cd9-97e7-426f-a084-c05e2113ad13",
+      "component": "token",
+      "name": "Elemental Bird",
+      "type_line": "Token Creature — Elemental Bird",
+      "uri": "https://api.scryfall.com/cards/a5582cd9-97e7-426f-a084-c05e2113ad13"
+    },
+    {
+      "object": "related_card",
+      "id": "cdc0849c-3a2b-4666-8fa9-755f3ea27706",
+      "component": "combo_piece",
+      "name": "Mu Yanling, Sky Dancer Emblem",
+      "type_line": "Emblem",
+      "uri": "https://api.scryfall.com/cards/cdc0849c-3a2b-4666-8fa9-755f3ea27706"
+    }
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+  },
+  "games": [
+    "paper",
+    "arena"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": false,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": true,
+  "variation": false,
+  "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+  "set": "j25",
+  "set_name": "Foundations Jumpstart",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/483f5d0c-26d1-467c-b5d8-96e8aa259a7e/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1e825298-7c99-40cc-81c9-280cc7ed98d3&unique=prints",
+  "collector_number": "329",
+  "digital": false,
+  "rarity": "mythic",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist": "G-host Lee",
+  "artist_ids": [
+    "009fe350-a82b-430f-92bc-04fe08d78f50"
+  ],
+  "illustration_id": "5d075a1e-f54f-424f-a6bb-a3413536d729",
+  "border_color": "black",
+  "frame": "2015",
+  "security_stamp": "oval",
+  "full_art": false,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "edhrec_rank": 13454,
+  "penny_rank": 1564,
+  "prices": {
+    "usd": "0.43",
+    "usd_foil": null,
+    "usd_etched": null,
+    "eur": "0.23",
+    "eur_foil": null,
+    "tix": null
+  },
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=682616&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMu%2BYanling%252C%2BSky%2BDancer",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMu%2BYanling%252C%2BSky%2BDancer",
+    "edhrec": "https://edhrec.com/route/?cc=Mu+Yanling%2C+Sky+Dancer"
+  },
+  "purchase_uris": {
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590589%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=378858&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Mu+Yanling%2C+Sky+Dancer&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+  }
+}
