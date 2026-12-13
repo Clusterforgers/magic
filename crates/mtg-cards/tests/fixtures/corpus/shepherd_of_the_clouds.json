@@ -50,7 +50,7 @@
   ],
   "legalities": {
     "standard": "legal",
-    "future": "legal",
+    "future": "not_legal",
     "historic": "legal",
     "timeless": "legal",
     "gladiator": "legal",
@@ -115,18 +115,18 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 15406,
-  "penny_rank": 11958,
+  "edhrec_rank": 15556,
+  "penny_rank": 11993,
   "preview": {
     "source": "Good Games",
     "source_uri": "https://www.goodgames.com.au/articles/magic-the-gathering/outlaws-of-thunder-junction-spoiler-card/",
     "previewed_at": "2024-03-29"
   },
   "prices": {
-    "usd": "0.21",
-    "usd_foil": "0.24",
+    "usd": "0.18",
+    "usd_foil": "0.28",
     "usd_etched": null,
-    "eur": "0.05",
+    "eur": "0.09",
     "eur_foil": "0.15",
     "tix": "0.03"
   },

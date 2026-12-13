@@ -78,7 +78,7 @@
     "legacy": "legal",
     "pauper": "not_legal",
     "vintage": "legal",
-    "penny": "legal",
+    "penny": "not_legal",
     "commander": "legal",
     "oathbreaker": "legal",
     "standardbrawl": "legal",
@@ -139,13 +139,13 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 15689,
-  "penny_rank": 8456,
+  "edhrec_rank": 15441,
+  "penny_rank": 8764,
   "prices": {
-    "usd": "0.25",
-    "usd_foil": "0.33",
+    "usd": "0.17",
+    "usd_foil": "0.32",
     "usd_etched": null,
-    "eur": "0.10",
+    "eur": "0.06",
     "eur_foil": "0.13",
     "tix": "0.03"
   },
