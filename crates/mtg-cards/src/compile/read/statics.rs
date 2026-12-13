@@ -2118,13 +2118,9 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
     if let (GameRule::Cant { who, action }, ZoneKind::Battlefield) = (rule, from) {
         return super::r9w_cant::r9w_cant_texts(who, action, condition);
     }
-    if condition.is_some()
-        && matches!(
-            (rule, from),
-            (GameRule::Combat { .. }, ZoneKind::Battlefield)
-        )
-    {
-        let written = super::gn1q_combat::gn1q_combat_texts(rule, condition);
+    if condition.is_some() && from == ZoneKind::Battlefield {
+        let mut written = super::gn1q_combat::gn1q_combat_texts(rule, condition);
+        written.extend(super::gn1q_cast::gn1q_cast_texts(rule, condition));
         if !written.is_empty() {
             return written;
         }
@@ -2150,6 +2146,7 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
                 .into_iter()
                 .chain(lands::cast_from_the_top_text(permission))
                 .chain(super::c11b_once::c11b_once_text(permission))
+                .chain(super::gn1q_cast::gn1q_cast_texts(rule, None))
                 .collect()
         }
         (GameRule::CantGainLife(who), ZoneKind::Battlefield) => life_gain::rule_sentences(who),

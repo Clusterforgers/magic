@@ -1277,6 +1277,7 @@ mod g13d_writers;
 mod gn1j_compose;
 mod gn1j_join;
 mod gn1ja_writers;
+mod gn1q_cast;
 mod gn1q_combat;
 mod r115_pack_tactics;
 mod r116_03_tokens;
