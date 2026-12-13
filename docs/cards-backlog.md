@@ -4,18 +4,18 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 ## Generality
 
-- [ ] (gn1a) Blame names the unwritten part of a `Replacement`, `Rule` and `CostModifier` ability instead of "the combination"; splits 54 ledger cards into node gaps (Academy Manufactor, Harmonic Prodigy, Urza's Incubator); `mtg-cards/src/proposal/blame.rs`
 - [ ] (gn1b2) Reader atoms and writers for the general amounts (`BasePower`, `Distinct` colors, `CommanderColors`, `TriggeringTargets`, `Tally`, `TurnNumber`, `StartingPlayer`) and damage prevented this way (War Room, Kutzil, Idol of Oblivion); `compile/read/amounts.rs`, `facts.rs`
 - [ ] (gn1e2) Mana abilities still `Ability.ManaAbility.Other`: an amount that depends on the chosen colour (Nykthos, Shrine to Nyx: devotion to that colour), effects before the mana beyond a counter on the source, a granted mana ability (Urza's Saga), and a mana-free cost without {T}; `mana_shape` in `mtg-cards/src/assemble.rs`, `mana_ability.rs`
 - [ ] (gn1i) Zone statics: `Static.affected` on the stack, hand, graveyard or exile for cast keywords, `uses` for "the next spell" and `Shield.uses` for "the next time"; frees about 11 ledger cards (Imoti, Lier, Archway of Innovation, Words of Worship); `ability.rs`, `effect.rs`, engine casting
-- [ ] (gn1j) Writer composition: a frame writes with parts that write alone, for the combinations gn1a names (after gn1a); frees about 27 ledger cards (Sylvan Library, Vanquisher's Banner, Emry, Lurker of the Loch); `compile/read/render`
+- [ ] (gn1ja) Trigger conditions the ledger names (`trigger StepBegins with condition Compare left:Count`, `left:Tally`, `Attacks with condition`): writers for the counted selector of an intervening "if"; about 100 cards alone (Agent of Treachery, Padeem, Nightpack Ambusher, Bennie Bracks); `compile/read/render`, `proposal/blame.rs`
+- [ ] (gn1jb) Composition left: a conditional last step joined to the sentence before ("effects X then If", Divine Smite, Teyo), a source and a target named together ("tap it and up to one target creature", Dragon Turtle), and the `Static`, `Rule` and `AdditionalCost` combinations (Sylvan Library, Vanquisher's Banner, Emry); `compile/read/gn1j_compose.rs`
 - [ ] (gn1k) Activated-ability modifiers: a `CostModifier` with `change: Instead(cost)` and loyalty abilities activated twice (`activating` already names the ability kind); frees about 10 ledger cards; `ability.rs`, engine announcement
 - [ ] (gn1la) A permanent that returns to the battlefield with its card types set ("it's an enchantment", Enduring Vitality); `Destination::Battlefield`
 - [ ] (p170d) Contraption wordings left: 21 crank effects no reader knows, "this creature assembles", "assemble X Contraptions", "reassembles target Contraption" (Suspicious Nanny), moving the CRANK! counter (Clock of DOOOOOOOOOOOOM!); `compile/read/p170c_contraptions.rs`
 
 ## Forge coverage
 
-Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `gn1a` and `gn1j` are writer items beside this list; a new decision comes with its web prompt in the same piece.
+Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `gn1ja` and `gn1jb` are writer items beside this list; a new decision comes with its web prompt in the same piece.
 
 - [ ] (ep21b) A variable number of flips with the wins counted after them (Yusri); repeats whose loop state is a stored count (`StoreSVar`: Delina, Mana Clash, Fiery Gambit), another player deciding to go on (Game of Chaos), a choice before the first pass (Dance with Calamity) and Tainted Pact
 - [ ] (r5513a) An uncalled flip ("if it comes up heads") has no winner or loser: `CoinFlipped` marks it, so `CoinFlipWon` and `Did LostCoinFlip` skip it
