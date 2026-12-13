@@ -47,7 +47,7 @@
   "keywords": [],
   "legalities": {
     "standard": "legal",
-    "future": "legal",
+    "future": "not_legal",
     "historic": "legal",
     "timeless": "legal",
     "gladiator": "legal",
@@ -115,14 +115,14 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 17607,
-  "penny_rank": 12455,
+  "edhrec_rank": 18034,
+  "penny_rank": 12479,
   "prices": {
-    "usd": "0.13",
-    "usd_foil": "0.20",
+    "usd": "0.20",
+    "usd_foil": "0.24",
     "usd_etched": null,
-    "eur": "0.11",
-    "eur_foil": "0.12",
+    "eur": "0.08",
+    "eur_foil": "0.16",
     "tix": "0.03"
   },
   "related_uris": {

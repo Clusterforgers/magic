@@ -110,13 +110,13 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 10222,
+  "edhrec_rank": 10386,
   "prices": {
-    "usd": "0.25",
-    "usd_foil": "0.28",
+    "usd": "0.33",
+    "usd_foil": "0.27",
     "usd_etched": null,
-    "eur": "0.13",
-    "eur_foil": "0.29",
+    "eur": "0.08",
+    "eur_foil": "0.10",
     "tix": "0.03"
   },
   "related_uris": {

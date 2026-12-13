@@ -32,7 +32,7 @@
             "targets": [
               {
                 "what": {
-                  "Object": [{ "Type": "Artifact" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
+                  "Object": [{ "Type": "Artifact" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
                 },
                 "bounds": { "min": 0, "max": 2 }
               }

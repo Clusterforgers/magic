@@ -1279,6 +1279,7 @@ mod g13d_writers;
 mod gn1j_compose;
 mod gn1j_join;
 mod gn1ja_writers;
+mod gn1jb_steps;
 mod gn1q_cast;
 mod gn1q_combat;
 mod gn1q_enters;
