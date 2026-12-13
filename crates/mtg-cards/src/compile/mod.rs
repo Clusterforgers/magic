@@ -209,6 +209,7 @@ fn read_face(
             only.read = only.ability.is_some();
         }
     }
+    mo1_escalate(&mut pending);
     tables::attach(&mut pending, x_free, &own);
     give_backup(&mut pending);
     linked::exile_pair(&mut pending);
@@ -236,6 +237,48 @@ fn read_face(
         });
     }
     abilities
+}
+
+/// Escalate (CR 702.120): the keyword line "Escalate {1}" is the cost the face's one read choice of more than one mode
+/// adds for each mode beyond the first; the line reads into that spell, and stays unread without one.
+fn mo1_escalate(pending: &mut [Pending]) {
+    let Some((line, cost)) = pending.iter().enumerate().find_map(|(at, clause)| {
+        let unread = clause.kind == ClauseKind::Keyword && !clause.read;
+        unread
+            .then(|| read::escalate_line_cost(&clause.text))
+            .flatten()
+            .map(|cost| (at, cost))
+    }) else {
+        return;
+    };
+    let mut spells = pending
+        .iter_mut()
+        .filter_map(|clause| match &mut clause.ability {
+            Some(Ability::Spell { effects, .. }) if clause.read => Some(effects),
+            _ => None,
+        });
+    let (Some(effects), None) = (spells.next(), spells.next()) else {
+        return;
+    };
+    let [
+        crate::effect::Effect::Modal {
+            choose,
+            extra_mode_cost: extra @ None,
+            mode_costs,
+            ..
+        },
+    ] = effects.as_mut_slice()
+    else {
+        return;
+    };
+    let several = !matches!(&choose.max, Some(crate::value::Amount::Fixed(1)));
+    if !several || !mode_costs.is_empty() {
+        return;
+    }
+    *extra = Some(cost);
+    if let Some(clause) = pending.get_mut(line) {
+        clause.read = true;
+    }
 }
 
 /// The ability of a sticker line after its tickets, read as a line of its own; a run of keywords ("Vigilance, reach")

@@ -138,7 +138,22 @@ pub(super) fn l31d_x_color_variants(
                 written(&twin)
                     .into_iter()
                     .filter(|text| text.contains("{X}"))
-                    .map(|text| format!("{text} {line}"))
+                    .flat_map(|text| {
+                        // A choice of modes may say it after each mode (Atalya, Samite Master).
+                        let each = text.contains("\n\u{2022} ").then(|| {
+                            text.lines()
+                                .map(|row| {
+                                    if row.starts_with('\u{2022}') {
+                                        format!("{row} {line}")
+                                    } else {
+                                        row.to_owned()
+                                    }
+                                })
+                                .collect::<Vec<_>>()
+                                .join("\n")
+                        });
+                        std::iter::once(format!("{text} {line}")).chain(each)
+                    })
                     .collect(),
             )
         }

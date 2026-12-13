@@ -3,7 +3,7 @@
 use super::Writer;
 use crate::compile::read::effects::EXILED_CARD;
 use crate::effect::Effect;
-use crate::refs::{Bounds, Pred, Ref, Targetable, ZoneKind};
+use crate::refs::{Pred, Ref, Targetable, ZoneKind};
 
 impl Writer<'_> {
     /// A player's choice of a card of their graveyard or hand and its exile, as one sentence, and the number of effects it
@@ -26,29 +26,19 @@ impl Writer<'_> {
                 bind: None,
                 duration: None,
             },
-            ..,
+            rest @ ..,
         ] = effects
         else {
             return None;
         };
-        let zone = match selector.0.as_slice() {
-            [Pred::In(ZoneKind::Graveyard), Pred::OwnedBy(owner)] if owner == who => "graveyard",
-            [Pred::In(ZoneKind::Hand), Pred::OwnedBy(owner)] if owner == who => "hand",
-            _ => return None,
-        };
-        (*count == Bounds::default()
-            && bind == EXILED_CARD
-            && exiled == bind
+        let chosen = crate::compile::read::mo1_exiles::chosen_text(count, selector, who)?;
+        // Another name is fine when no step after the exile names the cards.
+        (exiled == bind
+            && (bind == EXILED_CARD || rest.is_empty())
             && self.single(who)
             && self.target_is(|what| matches!(what, Targetable::Player | Targetable::Opponent)))
         .then_some(())?;
-        Some((
-            vec![format!(
-                "{} exiles a card from their {zone}",
-                self.name_target()?
-            )],
-            2,
-        ))
+        Some((vec![format!("{} exiles {chosen}", self.name_target()?)], 2))
     }
 
     /// An exile of every card in one graveyard or in each of an opponent's.

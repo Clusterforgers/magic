@@ -166,6 +166,7 @@ pub fn classify(text: &str, spell: bool) -> ClauseKind {
             || body.ends_with(", you may choose both instead.")
             || body.ends_with(". You may choose the same mode more than once.")))
         || body == "Spree"
+        || (body == "Tiered" && text.contains('\n'))
     {
         ClauseKind::Modal
     } else if spell && !is_spell_rule(body) {

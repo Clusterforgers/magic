@@ -33,13 +33,28 @@ pub fn modal(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     } else {
         r.attempt(both_instead)
     };
+    let plain = single && all_if.is_none() && !at_random && !once_each_turn && !once_ever;
+    let widened = if plain {
+        r.attempt(super::mo1_modes::mo1_read_widened)
+    } else {
+        None
+    };
     // The sentence of the header may end with a period when the modes follow as bullet lines.
-    (repeat || r.punct(DASH) || (once_each_turn || all_if.is_some()) && r.punct('.'))
-        .then_some(())?;
+    (repeat
+        || widened.is_some()
+        || r.punct(DASH)
+        || (once_each_turn || all_if.is_some()) && r.punct('.'))
+    .then_some(())?;
     let mut modes = Vec::new();
     while r.punct(BULLET) {
         modes.push(mode(r)?);
     }
+    let choose = match widened {
+        Some((condition, least, most)) => {
+            super::mo1_modes::mo1_widened_bounds(&condition, least, most, modes.len())?
+        }
+        None => choose,
+    };
     let fits = c11d_fits(&choose, repeat, modes.len());
     (fits && (all_if.is_none() || modes.len() == 2)).then(|| {
         vec![Effect::Modal {
@@ -120,7 +135,7 @@ const C11D_SMALL: [&str; 11] = [
 ];
 
 /// The name a card gives a mode before its text: "Thay —", "Typhoid Mary —", "AV Bead —", "Hire a Mercenary —".
-fn label(r: &mut Reader<'_>) -> Option<String> {
+pub(super) fn label(r: &mut Reader<'_>) -> Option<String> {
     let mut name = r.opening_name().or_else(|| r.name().map(str::to_owned))?;
     loop {
         if let Some(next) = r.name() {
@@ -146,11 +161,16 @@ fn c11d_small<'a>(r: &mut Reader<'a>) -> Option<&'a str> {
 /// The sentences of one bullet, up to the next bullet or the end, with targets of their own and a
 /// fresh "it": nothing a mode names is known to the others.
 pub(super) fn mode(r: &mut Reader<'_>) -> Option<Mode> {
+    mode_until(r, BULLET)
+}
+
+/// The sentences of one mode up to the mark that opens the next (a bullet, or "+" for a Spree cost).
+pub(super) fn mode_until(r: &mut Reader<'_>, stop: char) -> Option<Mode> {
     let outer = (std::mem::take(&mut r.targets), r.it.take());
     let label = r.attempt(label);
     let mut effects = Vec::new();
     let mut read = true;
-    while read && !r.end() && !r.at_punct(BULLET) {
+    while read && !r.end() && !r.at_punct(stop) {
         read = effects::sentence(r, &mut effects);
     }
     let (targets, it) = outer;

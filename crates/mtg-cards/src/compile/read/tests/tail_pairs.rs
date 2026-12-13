@@ -258,7 +258,6 @@ fn a_player_exiles_a_card_of_their_own_graveyard_or_hand(
 #[rstest]
 #[case::your_own("{T}: Exile a card from your graveyard.")]
 #[case::a_library("{T}: Target player exiles a card from their library.")]
-#[case::two_cards("{T}: Target player exiles two cards from their graveyard.")]
 #[case::any_graveyard("{T}: Target player exiles a card from a graveyard.")]
 #[case::your_graveyard("{T}: Target player exiles a card from your graveyard.")]
 #[case::each_player("{T}: Each player exiles a card from their graveyard.")]
