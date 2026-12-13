@@ -18,13 +18,7 @@
               }
             },
             "effects": [
-              {
-                "May": {
-                  "effects": [
-                    { "DealDamage": { "source": "This", "to": "Triggering", "amount": 1 } }
-                  ]
-                }
-              }
+              { "May": { "effects": [{ "DealDamage": { "to": "Triggering", "amount": 1 } }] } }
             ]
           }
         }

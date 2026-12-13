@@ -251,6 +251,11 @@ pub fn variants(ability: &Ability) -> Vec<String> {
     super::r117_04_x_target::r117_04_sized_wordings(ability, variants, &mut texts);
     super::lx1a_exiles::lx1a_wordings(ability, &mut texts);
     super::fix23_dice::die_named_by_faces(&mut texts);
+    super::t20e_payments::t20e_article_wordings(&mut texts);
+    super::t20e_payments::t20e_size_and_type_wordings(&mut texts);
+    super::t20e_payments::t20e_may_have_wordings(&mut texts);
+    super::t20e_payments::t20e_enters_with_wordings(&mut texts);
+    super::t20e_payments::t20e_while_in_graveyard_wordings(&mut texts);
     texts
 }
 
@@ -843,6 +848,8 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
     if matches!(ability, Ability::CostModifier { life, .. } if *life > 0) {
         texts.retain(|text| text.contains(" life to ") || text.contains(" life more to "));
     }
+    // Steps no writer words together are worded as the steps before the last and the last naming its target again.
+    super::gn1j_compose::gn1j_wordings(ability, written_variants, &mut texts);
     texts
 }
 
@@ -1300,6 +1307,7 @@ fn written_from(when: &TriggerPattern, effects: &[Effect]) -> ZoneKind {
         || graveyard_itself(when)
         || returns_itself(effects)
         || from_graveyard::pays_to_return(effects)
+        || super::t20e_payments::t20e_from_graveyard(effects)
     {
         ZoneKind::Graveyard
     } else {
@@ -3929,6 +3937,9 @@ impl Writer<'_> {
                 Some(format!("{happens} {unless}"))
             }
             ([_, ..], []) if *who == Ref::You => {
+                if let Some(back) = super::t20e_payments::t20e_attacking_text(paid) {
+                    return payments::may_pay_text(cost, &back);
+                }
                 let mut texts = Vec::new();
                 for effect in paid {
                     texts.push(self.effect(effect)?);

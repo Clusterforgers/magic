@@ -11,25 +11,17 @@
           "Triggered": {
             "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
             "effects": [
+              { "May": { "effects": [{ "Sacrifice": { "filter": ["This"] } }] } },
               {
-                "Pay": {
-                  "cost": ["SacrificeSelf"],
-                  "paid": [
+                "Reflexive": {
+                  "targets": [
                     {
-                      "Reflexive": {
-                        "targets": [
-                          {
-                            "what": {
-                              "Object": [
-                                { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }
-                              ]
-                            }
-                          }
-                        ],
-                        "effects": [{ "Destroy": { "what": { "Target": 0 } } }]
+                      "what": {
+                        "Object": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }]
                       }
                     }
-                  ]
+                  ],
+                  "effects": [{ "Destroy": { "what": { "Target": 0 } } }]
                 }
               }
             ]

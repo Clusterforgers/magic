@@ -76,5 +76,9 @@ pub(super) fn say(texts: &mut Vec<String>) {
             said.iter()
                 .map(|text| text.replace("return ~ to its owner's hand", "return it to your hand")),
         )
+        .chain(
+            said.iter()
+                .map(|text| text.replace("return ~ to its owner's hand", "return ~ to your hand")),
+        )
         .collect();
 }

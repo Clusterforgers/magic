@@ -52,16 +52,18 @@ pub fn may_pay(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     } else {
         let cost = costs::cost(r)?;
         // A payment the player announces (an X) is not asked in the middle of a resolution.
-        matches!(
-            cost.0.as_slice(),
-            [CostItem::Discard {
-                count: Amount::Fixed(_),
-                filter: None
-            } | CostItem::Sacrifice {
-                count: Amount::Fixed(_),
-                ..
-            } | CostItem::Forage]
-        )
+        let more = super::t20e_payments::t20e_may_cost(r, &cost);
+        (more
+            || matches!(
+                cost.0.as_slice(),
+                [CostItem::Discard {
+                    count: Amount::Fixed(_),
+                    filter: None
+                } | CostItem::Sacrifice {
+                    count: Amount::Fixed(_),
+                    ..
+                } | CostItem::Forage]
+            ))
         .then_some(cost)?
     };
     r.sentence_end().then_some(())?;
@@ -78,7 +80,7 @@ pub fn may_pay(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         && costs::takes_objects(&cost)
         && cost.0.iter().any(|item| matches!(item, CostItem::Mana(_)));
     r.paid |= took;
-    let mut paid = one_sentence(r);
+    let mut paid = super::t20e_payments::t20e_returned(r).or_else(|| one_sentence(r));
     // Every sentence after "When you do" is the reflexive trigger (CR 603.12): "It gains trample until end of turn."
     while reflexive && paid.is_some() && r117_04_more(r) {
         r.punct('.');
@@ -219,8 +221,13 @@ pub(super) fn phrase(cost: &Cost) -> Option<String> {
             filter: None,
         } => Some(format!("discard {}", cards_text(count)?)),
         CostItem::SacrificeSelf => Some("sacrifice ~".to_owned()),
+        CostItem::ExileSelf => Some("exile ~ from your graveyard".to_owned()),
         CostItem::Forage => Some("forage".to_owned()),
         CostItem::PayEnergy(Amount::Fixed(_))
+        | CostItem::ExiledToGraveyard {
+            count: Amount::Fixed(_),
+            ..
+        }
         | CostItem::ReturnToHand {
             count: Amount::Fixed(_),
             ..
