@@ -46,7 +46,13 @@ pub(super) fn all_texts(condition: &Condition) -> Vec<String> {
     let Some((subject, selector, positive)) = kind_count(condition) else {
         return Vec::new();
     };
-    let Some(phrase) = phrase_text(selector, Form::Subject) else {
+    // "black or red": colors alone have no noun to name (Inquisitor's Snare).
+    let named = phrase_text(selector, Form::Subject);
+    let colors = named
+        .is_none()
+        .then(|| super::gn1jb_steps::gn1jb_color_phrase(selector))
+        .flatten();
+    let Some(phrase) = named.or_else(|| colors.clone()) else {
         return Vec::new();
     };
     let subjects: Vec<String> = match subject {
@@ -75,6 +81,15 @@ pub(super) fn all_texts(condition: &Condition) -> Vec<String> {
         && !adjective.starts_with("non")
     {
         kinds.insert(0, adjective.to_owned());
+    }
+    // "it's red or green", "an opponent controls that creature", "it isn't a creature": the kind as the card says it.
+    if let Some(colors) = super::gn1jb_steps::gn1jb_colors(&phrase)
+        && !kinds.contains(&colors)
+    {
+        kinds.push(colors);
+    }
+    if colors.is_some() {
+        kinds = vec![phrase.clone()];
     }
     let mut out = Vec::new();
     for subject in &subjects {
@@ -128,6 +143,9 @@ pub(super) fn all_texts(condition: &Condition) -> Vec<String> {
                 out.push(format!("{subject} {verb} {rest}"));
             }
         }
+    }
+    if positive {
+        out.extend(super::gn1jb_steps::gn1jb_kind_forms(&phrase, &subjects));
     }
     out
 }
