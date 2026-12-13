@@ -95,6 +95,9 @@ pub(super) fn mana(r: &mut Reader<'_>) -> Option<ManaCostX> {
 
 /// "Pay 2 life", "Sacrifice ~", "Sacrifice a creature", "Discard a card".
 fn worded(r: &mut Reader<'_>) -> Option<CostItem> {
+    if let Some(item) = r.attempt(super::r2d_costs::r2d_item) {
+        return Some(item);
+    }
     if r.word("pay") {
         if let Some(energy) = r.attempt(energy) {
             return Some(CostItem::PayEnergy(energy));
@@ -723,6 +726,9 @@ fn item_text(item: &CostItem) -> Option<String> {
     if let Some(text) = super::t20e_payments::t20e_exiled_to_graveyard_text(item) {
         return Some(text);
     }
+    if let Some(text) = super::r2d_costs::r2d_item_text(item) {
+        return Some(text);
+    }
     if let Some(text) = r4709_apart_text(item) {
         return (!text.is_empty()).then_some(text);
     }
@@ -1229,6 +1235,9 @@ pub(super) fn r4701_tap(r: &mut Reader<'_>) -> Option<CostItem> {
 /// "or" are the alternatives the player chooses between as they activate it (CR 602.2b, `CostItem::OneOf`); `first` alone
 /// without an "or".
 fn r115_or(r: &mut Reader<'_>, first: CostItem) -> CostItem {
+    if let Some(either) = r.attempt(|r| super::r2d_costs::r2d_sacrifice_or(r, &first)) {
+        return either;
+    }
     let mut rest = Vec::new();
     while let Some(next) = r.attempt(|r| {
         r.word("or").then_some(())?;

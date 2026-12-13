@@ -33,7 +33,7 @@
             "cost": [
               {
                 "ReturnToHand": {
-                  "filter": [{ "Supertype": "Snow" }, { "Type": "Land" }],
+                  "filter": [{ "Type": "Land" }, { "Supertype": "Snow" }],
                   "count": 3
                 }
               }
