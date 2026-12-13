@@ -1407,10 +1407,14 @@ fn ability_texts(ability: &Ability) -> Vec<String> {
             condition,
             limit,
             by: Activators::Controller,
-            from: from @ (ZoneKind::Battlefield | ZoneKind::Graveyard),
+            from,
             targets,
             effects,
-        } => {
+        } if super::r2e_costs::r2e_from(cost, condition.as_ref()).map_or(
+            matches!(from, ZoneKind::Battlefield | ZoneKind::Graveyard),
+            |zone| zone == *from,
+        ) =>
+        {
             let Some(heads) = super::ep26_mana::ep26_cost_heads(cost, *from) else {
                 return Vec::new();
             };

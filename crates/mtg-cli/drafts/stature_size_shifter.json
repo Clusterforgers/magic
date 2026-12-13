@@ -21,23 +21,8 @@
         },
         {
           "Activated": {
-            "cost": [
-              { "Mana": "{X}{U}{U}" },
-              {
-                "Changed": {
-                  "change": "Reduce",
-                  "mana": "{U}",
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": ["This", "EnteredThisTurn"] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  }
-                }
-              }
-            ],
-            "limit": "OncePerGame",
+            "cost": "{X}{U}{U}",
+            "limit": "PowerUp",
             "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1", "count": "X" } }]
           }
         }

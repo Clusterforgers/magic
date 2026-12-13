@@ -379,6 +379,11 @@ pub fn activated(r: &mut Reader<'_>) -> Option<Ability> {
         cost.0.push(less);
     }
     let (timing, limit, condition) = restrictions::read(r)?;
+    let from = match super::r2e_costs::r2e_from(&cost, condition.as_ref()) {
+        Some(zone) => zone,
+        None if in_graveyard => ZoneKind::Graveyard,
+        None => ZoneKind::Battlefield,
+    };
     let targets = std::mem::take(&mut r.targets);
     // An ability without targets that adds mana is a mana ability (CR 605.1a) whatever else it does and plays
     // without the stack; the data holds it whole, and the engine plays the shapes it reads (`mana_shape`).
@@ -388,11 +393,7 @@ pub fn activated(r: &mut Reader<'_>) -> Option<Ability> {
         condition,
         limit,
         by: crate::ability::Activators::Controller,
-        from: if in_graveyard {
-            ZoneKind::Graveyard
-        } else {
-            ZoneKind::Battlefield
-        },
+        from,
         targets,
         effects,
     })

@@ -26,6 +26,10 @@ fn costing(cost: &str) -> String {
     "{T}, Untap two tapped creatures you control",
     r#"["Tap",{"UntapPermanents":{"filter":[{"Type":"Creature"}],"count":2}}]"#
 )]
+#[case::untap_blue(
+    "{U/R}{U/R}, {Q}, Untap two tapped blue creatures you control",
+    r#"[{"Mana":"{U/R}{U/R}"},"Untap",{"UntapPermanents":{"filter":[{"Type":"Creature"},{"Color":"Blue"}],"count":2}}]"#
+)]
 #[case::tap_enchanted_creature(
     "Tap enchanted creature",
     r#"[{"TapPermanents":{"filter":[{"Is":"Attached"},{"Type":"Creature"}]}}]"#
@@ -81,7 +85,6 @@ fn cost_parts_read_as_the_card_means_them(#[case] cost: &str, #[case] json: &str
 #[case::processor_into_your_graveyard(
     "Put a card an opponent owns from exile into your graveyard: Draw a card."
 )]
-#[case::top_card_of_a_graveyard("Exile the top card of your graveyard: Draw a card.")]
 #[case::blight_one_as_a_word("Blight one: Draw a card.")]
 fn a_near_miss_stays_unread(#[case] text: &str) {
     assert_eq!(clause(text, ClauseKind::Activated, false), None, "{text}");

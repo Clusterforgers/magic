@@ -86,8 +86,40 @@ fn c11a_two_types_text(per: &Amount) -> Option<String> {
     ))
 }
 
+/// A change of {1} times "N if the condition holds, else 0" as the change of {N} under the condition, the shape the
+/// reader gives "This ability costs {3} less to activate if ..." (gn1l).
+fn c11a_when_as_condition(item: &CostItem) -> Option<CostItem> {
+    let CostItem::Changed {
+        change,
+        mana,
+        per:
+            Amount::When {
+                condition,
+                then,
+                otherwise,
+            },
+        condition: None,
+    } = item
+    else {
+        return None;
+    };
+    let (Amount::Fixed(times @ 1..), Amount::Fixed(0)) = (then.as_ref(), otherwise.as_ref()) else {
+        return None;
+    };
+    (mana.to_string() == "{1}").then_some(())?;
+    Some(CostItem::Changed {
+        change: *change,
+        mana: format!("{{{times}}}").parse().ok()?,
+        per: Amount::one(),
+        condition: Some(condition.as_ref().clone()),
+    })
+}
+
 /// The wordings of the change, with its closing period.
 fn c11a_less_texts(item: &CostItem) -> Vec<String> {
+    if let Some(changed) = c11a_when_as_condition(item) {
+        return c11a_less_texts(&changed);
+    }
     let CostItem::Changed {
         change,
         mana,

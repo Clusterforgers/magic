@@ -27,6 +27,7 @@ pub(super) fn trailing(r: &mut Reader<'_>) -> Option<Condition> {
 /// The facts a cost change can depend on.
 fn condition(r: &mut Reader<'_>) -> Option<Condition> {
     r.attempt(counted_on_the_battlefield)
+        .or_else(|| r.attempt(super::gn1l_costs::gn1l_read))
         .or_else(|| r.attempt(counted_in_all_graveyards))
         .or_else(|| r.attempt(opponent_lacks))
         .or_else(|| as_long_as::body(r, None))
@@ -99,6 +100,7 @@ fn opponent_lacks(r: &mut Reader<'_>) -> Option<Condition> {
 /// What `condition` reads, written back after "if", one text for each wording.
 pub(super) fn texts(held: &Condition) -> Vec<String> {
     let mut written = counted_texts(held);
+    written.extend(super::gn1l_costs::gn1l_texts(held));
     written.extend(as_long_as::texts(held));
     written
 }
