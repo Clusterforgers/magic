@@ -819,24 +819,18 @@ fn verb_phrase(r: &mut Reader<'_>, who: &Ref) -> Option<Vec<Effect>> {
     predicate(r, who).map(|effect| vec![effect])
 }
 
-/// "Target player exiles a card from their graveyard." (or "from their hand", Karn Liberated): that player chooses the
-/// card, bound as `exiled_card`, and it is exiled.
+/// "Target player exiles a card from their graveyard." (or "from their hand", Karn Liberated), "Target opponent exiles
+/// two cards from their hand." and "Target opponent exiles a creature they control.": that player chooses the cards,
+/// bound as `exiled_card`, and they are exiled.
 fn exiles_from_graveyard(r: &mut Reader<'_>, who: &Ref) -> Option<Vec<Effect>> {
     matches!(who, Ref::Target(_)).then_some(())?;
     (r.word("exile") || r.word("exiles")).then_some(())?;
-    r.need("a card from their")?;
-    let zone = if r.word("graveyard") {
-        ZoneKind::Graveyard
-    } else if r.word("hand") {
-        ZoneKind::Hand
-    } else {
-        return None;
-    };
+    let (count, from) = super::mo1_exiles::chosen(r, who)?;
     Some(vec![
         Effect::Choose {
             who: who.clone(),
-            from: Ref::Each(Selector(vec![Pred::In(zone), Pred::OwnedBy(who.clone())])),
-            count: Bounds::default(),
+            from: Ref::Each(from),
+            count,
             bind: EXILED_CARD.to_owned(),
             rest_as: None,
             differ: None,

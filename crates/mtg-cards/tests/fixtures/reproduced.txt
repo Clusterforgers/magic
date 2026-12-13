@@ -490,6 +490,7 @@ Changeling Outcast
 Changing Loyalty
 Chaos Dragon
 Charcoal Diamond
+Charge the Sanctum
 Charmbreaker Devils
 Charred Graverobber
 Chartooth Cougar
@@ -555,6 +556,7 @@ Coastal Discovery
 Coffin Puppets
 Cogwork Assembler
 Cold-Eyed Selkie
+Collective Resistance
 Collective Restraint
 Collective Unconscious
 Colonel Autumn
@@ -1538,6 +1540,7 @@ Inniaz, the Gale Force
 Inquisition of Kozilek
 Inquisitive Glimmer
 Insatiable Hemophage
+Insidious Fungus
 Inspired Skypainter // Maestro's Gift
 Inspired Sphinx
 Inspiring Overseer
@@ -2680,6 +2683,7 @@ Serra Avatar
 Serra's Liturgy
 Serum Powder
 Servant of the Conduit
+Set Phasers to . . .
 Setessan Champion
 Seven of Nine
 Seven of Nine, Unassimilated
@@ -2815,6 +2819,7 @@ Soul Echo
 Soul Immolation
 Soul Manipulation
 Soul Shepherd
+Soul Transfer
 Soul of New Phyrexia
 Soul of Zendikar
 Soul's Attendant
@@ -3015,6 +3020,7 @@ Sword of Vengeance
 Sword of the Animist
 Sword-Swallowing Seraph
 Swords to Plowshares
+Sygg's Command
 Sylvan Advocate
 Sylvia Tilly, Joy of Discovery
 Sylvok Battle-Chair
@@ -3490,6 +3496,7 @@ Warg Rider
 Wargate
 Warmonger Hellkite
 Warp Speed
+Warping Wail
 Warren Warleader
 Warrior's Sword
 Wash Away

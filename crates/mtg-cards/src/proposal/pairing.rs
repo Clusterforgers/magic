@@ -659,6 +659,14 @@ impl<'a> Pairer<'a> {
             });
             if let Some(slot) = found {
                 self.slots[slot].state = Some(ClauseState::Reads { ability: at });
+            } else if let Some(slot) = self.slot_of[at]
+                && matches!(self.slots[slot].state, Some(ClauseState::Reads { .. }))
+            {
+                // The modes are written without the cost: with no Escalate line the cost reads nowhere.
+                self.slots[slot].state = Some(ClauseState::Unwritten {
+                    ability: at,
+                    construct: "Spell (Escalate without its keyword line)".to_owned(),
+                });
             }
         }
     }

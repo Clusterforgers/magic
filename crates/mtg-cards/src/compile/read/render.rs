@@ -1531,14 +1531,19 @@ pub(super) fn alternatives(targets: &[TargetSpec], effects: &[Effect]) -> Vec<Ve
             once_ever,
             all_if,
             mode_costs,
-            extra_mode_cost: None,
+            // Escalate's cost is the keyword line of its own, which the pairing reads beside this clause.
+            extra_mode_cost: _,
             pawprints,
         },
     ] = effects
     {
-        if !targets.is_empty() || modes.len() < 2 || !mode_costs.is_empty() || !pawprints.is_empty()
-        {
+        if !targets.is_empty() || modes.len() < 2 || !pawprints.is_empty() {
             return Vec::new();
+        }
+        let plain = !*repeat && !*at_random && !*once_each_turn && !*once_ever && all_if.is_none();
+        let widened = super::mo1_modes::mo1_texts(plain, choose, modes, mode_costs);
+        if !mode_costs.is_empty() {
+            return widened.into_iter().map(|text| vec![text]).collect();
         }
         let flags = choices::C11dFlags {
             repeat: *repeat,
@@ -1566,6 +1571,7 @@ pub(super) fn alternatives(targets: &[TargetSpec], effects: &[Effect]) -> Vec<Ve
         return choices::texts(choose, modes, flags, all_if)
             .into_iter()
             .chain(either::texts(choose, modes).into_iter().filter(|_| !repeat))
+            .chain(widened)
             .map(|text| vec![text])
             .collect();
     }
