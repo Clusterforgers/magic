@@ -5,6 +5,7 @@
   "multiverse_ids": [
     562978
   ],
+  "resource_id": "FEB2C53D8252845630B130671771C9DE0F78225450903025F780CB18D73772F5",
   "mtgo_id": 100194,
   "tcgplayer_id": 272570,
   "cardmarket_id": 658462,
@@ -149,7 +150,7 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 17848,
+  "edhrec_rank": 18155,
   "preview": {
     "source": "Wizards of the Coast",
     "source_uri": "https://magic.wizards.com/en/articles/archive/card-image-gallery/commander-legends-battle-for-baldurs-gate",
@@ -157,9 +158,9 @@
   },
   "prices": {
     "usd": "0.08",
-    "usd_foil": "0.14",
+    "usd_foil": "0.17",
     "usd_etched": null,
-    "eur": "0.13",
+    "eur": "0.08",
     "eur_foil": "0.14",
     "tix": "1.88"
   },
