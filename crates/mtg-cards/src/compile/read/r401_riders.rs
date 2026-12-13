@@ -227,6 +227,18 @@ fn entering(r: &mut Reader<'_>) -> Option<CastRider> {
 
 /// The one permanent type the permission's cards have, as a rider names their spell; none for another selector.
 fn noun(permission: &CastPermission) -> Option<&'static str> {
+    // Creature types and lands: a spell cast through it is a creature spell (gn1q, Mikey & Don).
+    if let [Pred::AnyOf(parts)] = permission.what.0.as_slice()
+        && permission.play
+        && parts.iter().all(|part| match part {
+            Pred::Type(CardType::Land) => true,
+            Pred::Subtype(kind) => kind.is_creature_type(),
+            _ => false,
+        })
+        && parts.iter().any(|part| matches!(part, Pred::Subtype(_)))
+    {
+        return Some("creature");
+    }
     let mut named = permission.what.0.iter().filter_map(|pred| match pred {
         Pred::Type(card_type) => NOUNS
             .iter()
@@ -337,6 +349,10 @@ fn rider_texts(permission: &CastPermission) -> Vec<String> {
     let Some(gets) = entering_text(first) else {
         return Vec::new();
     };
+    // A counter in addition to any it enters with: "enters with an additional +1/+1 counter on it".
+    let more = matches!(first, CastRider::EntersWithCounter(_))
+        .then(|| gets.replacen("enters with a ", "enters with an additional ", 1));
+    let gets: Vec<String> = std::iter::once(gets).chain(more).collect();
     let also = match rest {
         [] => String::new(),
         [CastRider::AlsoSubtype(Subtype(kind))] => {
@@ -356,7 +372,11 @@ fn rider_texts(permission: &CastPermission) -> Vec<String> {
         .flat_map(|head| {
             objects
                 .iter()
-                .map(|object| format!("If you cast {head} this way, {object} {gets}{also}"))
+                .flat_map(|object| {
+                    gets.iter()
+                        .map(|gets| format!("If you cast {head} this way, {object} {gets}{also}"))
+                        .collect::<Vec<_>>()
+                })
                 .collect::<Vec<_>>()
         })
         .collect()

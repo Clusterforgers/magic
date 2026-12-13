@@ -1701,11 +1701,17 @@ fn entering_texts(by: &ReplaceBy, condition: Option<&Condition>) -> Vec<String> 
                 Some(said) => (Amount::X, format!(", where X is {said}")),
                 None => (count.clone(), String::new()),
             };
+            let counted = if *tapped {
+                Vec::new()
+            } else {
+                super::gn1q_enters::gn1q_enters_texts(counter, count)
+            };
             let Some(counters) = counters::entering_text(counter, &shown) else {
-                return Vec::new();
+                return counted;
             };
             ways.iter()
                 .map(|way| format!("~ enters{way} with {counters} on it{tail}"))
+                .chain(counted)
                 .collect()
         }
         (
@@ -2118,8 +2124,21 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
     if let (GameRule::Cant { who, action }, ZoneKind::Battlefield) = (rule, from) {
         return super::r9w_cant::r9w_cant_texts(who, action, condition);
     }
+    if condition.is_some() && from == ZoneKind::Battlefield {
+        let mut written = super::gn1q_combat::gn1q_combat_texts(rule, condition);
+        written.extend(super::gn1q_cast::gn1q_cast_texts(rule, condition));
+        if !written.is_empty() {
+            return written;
+        }
+    }
     if let Some(condition) = condition {
         return super::w14a_limits::w14a_limit_while_texts(rule, condition);
+    }
+    if from == ZoneKind::Battlefield {
+        let written = super::gn1q_rules::gn1q_rule_texts(rule);
+        if !written.is_empty() {
+            return written;
+        }
     }
     match (rule, from) {
         (GameRule::CantBeCountered(Ref::This), ZoneKind::Stack) => {
@@ -2139,6 +2158,7 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
                 .into_iter()
                 .chain(lands::cast_from_the_top_text(permission))
                 .chain(super::c11b_once::c11b_once_text(permission))
+                .chain(super::gn1q_cast::gn1q_cast_texts(rule, None))
                 .collect()
         }
         (GameRule::CantGainLife(who), ZoneKind::Battlefield) => life_gain::rule_sentences(who),
@@ -2197,6 +2217,11 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
         (GameRule::Combat { .. }, ZoneKind::Battlefield) => {
             let mut written = super::r7d_statics::combat_texts(rule);
             written.extend(super::r5502_blocked_by_one::r5502_texts(rule));
+            for text in super::gn1q_combat::gn1q_combat_texts(rule, None) {
+                if !written.contains(&text) {
+                    written.push(text);
+                }
+            }
             written
         }
         (GameRule::UntapDuring { .. } | GameRule::UntapLimit { .. }, ZoneKind::Battlefield) => {

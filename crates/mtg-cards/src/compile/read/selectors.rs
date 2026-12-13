@@ -91,6 +91,7 @@ const KEYWORDS: &[&str] = &[
     "decayed",
     "exploit",
     "banding",
+    "dethrone",
 ];
 
 /// How a phrase is introduced, which decides its number, how it joins card types and how it names
