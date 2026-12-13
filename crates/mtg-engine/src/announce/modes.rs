@@ -35,6 +35,11 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             work.done.modes = true;
             return None;
         }
+        // A trigger that reads the X of the spell its permanent came from knows it before its modes: "choose up to X"
+        // (CR 107.3m) reads it.
+        if ctx.needs.x.is_none() && work.choices.x.is_none() {
+            work.choices.x = ctx.triggered.and_then(super::x::remembered);
+        }
         modal.used = chosen_before(ctx, modal.once == crate::choose::C11dOnce::Ever);
         let Some(mut options) = announced_mode_options(
             ctx.state,

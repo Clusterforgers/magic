@@ -120,19 +120,19 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 6170,
-  "penny_rank": 6615,
+  "edhrec_rank": 5993,
+  "penny_rank": 6609,
   "preview": {
     "source": "The Command Zone",
     "source_uri": "https://www.youtube.com/watch?v=DxIomU_20bc",
     "previewed_at": "2025-10-31"
   },
   "prices": {
-    "usd": "0.24",
+    "usd": "0.31",
     "usd_foil": "0.34",
     "usd_etched": null,
-    "eur": "0.10",
-    "eur_foil": "0.22",
+    "eur": "0.08",
+    "eur_foil": "0.19",
     "tix": "0.03"
   },
   "related_uris": {

@@ -1,0 +1,53 @@
+{
+  "oracle_id": "0b23d9aa-d4ed-4ccf-8810-4a4d11d6fb9c",
+  "name": "Lively Dirge",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Lively Dirge",
+      "oracle_fingerprint": "d787ffbe7b2c68110715b3da0bec176a",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              {
+                "Modal": {
+                  "choose": { "min": 1, "max": 2 },
+                  "mode_costs": ["{1}", "{2}"],
+                  "modes": [
+                    {
+                      "effects": [
+                        { "Search": { "filter": [], "as": "found" } },
+                        { "Move": { "what": { "Bound": "found" }, "to": "Graveyard" } },
+                        { "Shuffle": {} }
+                      ]
+                    },
+                    {
+                      "effects": [
+                        {
+                          "Choose": {
+                            "from": {
+                              "Each": [
+                                { "Type": "Creature" },
+                                { "In": "Graveyard" },
+                                { "OwnedBy": "You" },
+                                { "TotalAtMost": { "stat": "ManaValue", "most": 4 } }
+                              ]
+                            },
+                            "count": { "min": 0, "max": 2 },
+                            "as": "picked"
+                          }
+                        },
+                        { "Move": { "what": { "Bound": "picked" }, "to": { "Battlefield": {} } } }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
