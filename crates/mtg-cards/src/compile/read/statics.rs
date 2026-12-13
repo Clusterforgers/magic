@@ -1701,11 +1701,17 @@ fn entering_texts(by: &ReplaceBy, condition: Option<&Condition>) -> Vec<String> 
                 Some(said) => (Amount::X, format!(", where X is {said}")),
                 None => (count.clone(), String::new()),
             };
+            let counted = if *tapped {
+                Vec::new()
+            } else {
+                super::gn1q_enters::gn1q_enters_texts(counter, count)
+            };
             let Some(counters) = counters::entering_text(counter, &shown) else {
-                return Vec::new();
+                return counted;
             };
             ways.iter()
                 .map(|way| format!("~ enters{way} with {counters} on it{tail}"))
+                .chain(counted)
                 .collect()
         }
         (

@@ -266,6 +266,7 @@ mod gn1j_join;
 mod gn1ja_counts;
 mod gn1q_cast;
 mod gn1q_combat;
+mod gn1q_enters;
 mod p170c_contraptions;
 mod r117_01_joins;
 mod r11w_tallies;
