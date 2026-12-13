@@ -2134,6 +2134,12 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
     if let Some(condition) = condition {
         return super::w14a_limits::w14a_limit_while_texts(rule, condition);
     }
+    if from == ZoneKind::Battlefield {
+        let written = super::gn1q_rules::gn1q_rule_texts(rule);
+        if !written.is_empty() {
+            return written;
+        }
+    }
     match (rule, from) {
         (GameRule::CantBeCountered(Ref::This), ZoneKind::Stack) => {
             vec!["~ can't be countered".to_owned()]
