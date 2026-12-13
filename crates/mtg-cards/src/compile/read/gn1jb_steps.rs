@@ -24,7 +24,7 @@ fn gn1jb_opposite(first: &Condition, second: &Condition) -> bool {
         ) => {
             gn1jb_same_amount(left, other_left)
                 && gn1jb_same_amount(right, other_right)
-                && gn1jb_negated(*op) == Some(*other_op)
+                && gn1jb_negated(*op) == *other_op
         }
         (Condition::CountOf { .. }, Condition::CountOf { .. }) => {
             match (gn1jb_kind(first), gn1jb_kind(second)) {
@@ -39,15 +39,15 @@ fn gn1jb_opposite(first: &Condition, second: &Condition) -> bool {
 }
 
 /// The comparison that holds exactly when `op` does not.
-fn gn1jb_negated(op: Cmp) -> Option<Cmp> {
-    Some(match op {
+fn gn1jb_negated(op: Cmp) -> Cmp {
+    match op {
         Cmp::Eq => Cmp::Ne,
         Cmp::Ne => Cmp::Eq,
         Cmp::Lt => Cmp::Ge,
         Cmp::Ge => Cmp::Lt,
         Cmp::Le => Cmp::Gt,
         Cmp::Gt => Cmp::Le,
-    })
+    }
 }
 
 /// Two amounts that count the same: a count's predicates in any order.
