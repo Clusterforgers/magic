@@ -17,11 +17,14 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "if": {
-              "CountOf": {
-                "subject": { "Each": [{ "Type": "Artifact" }, { "ControlledBy": "You" }] },
-                "selector": [
-                  { "GreatestAmong": { "stat": "ManaValue", "group": [{ "Type": "Artifact" }] } }
-                ],
+              "Compare": {
+                "left": {
+                  "Count": [
+                    { "Type": "Artifact" },
+                    { "GreatestAmong": { "stat": "ManaValue", "group": [{ "Type": "Artifact" }] } },
+                    { "ControlledBy": "You" }
+                  ]
+                },
                 "op": "Ge",
                 "right": 1
               }

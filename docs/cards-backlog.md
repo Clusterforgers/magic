@@ -7,7 +7,7 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (gn1b2) Reader atoms and writers for the general amounts (`BasePower`, `Distinct` colors, `CommanderColors`, `TriggeringTargets`, `Tally`, `TurnNumber`, `StartingPlayer`) and damage prevented this way (War Room, Kutzil, Idol of Oblivion); `compile/read/amounts.rs`, `facts.rs`
 - [ ] (gn1e2) Mana abilities still `Ability.ManaAbility.Other`: an amount that depends on the chosen colour (Nykthos, Shrine to Nyx: devotion to that colour), effects before the mana beyond a counter on the source, a granted mana ability (Urza's Saga), and a mana-free cost without {T}; `mana_shape` in `mtg-cards/src/assemble.rs`, `mana_ability.rs`
 - [ ] (gn1i) Zone statics: `Static.affected` on the stack, hand, graveyard or exile for cast keywords, `uses` for "the next spell" and `Shield.uses` for "the next time"; frees about 11 ledger cards (Imoti, Lier, Archway of Innovation, Words of Worship); `ability.rs`, `effect.rs`, engine casting
-- [ ] (gn1ja) Trigger conditions the ledger names (`trigger StepBegins with condition Compare left:Count`, `left:Tally`, `Attacks with condition`): writers for the counted selector of an intervening "if"; about 100 cards alone (Agent of Treachery, Padeem, Nightpack Ambusher, Bennie Bracks); `compile/read/render`, `proposal/blame.rs`
+- [ ] (gn1jc) Counted trigger conditions left: a token you created as `TokenCreated` in the translator (Bennie Bracks reads "entered"), a died subtype with no creature type (Phyrexian), sums and choices of tallies ("both a creature and a noncreature spell", "attacked with a Hero or a Hero entered"), attackers counted this combat, "all X are Y" (Quicksilver Fountain), and the same wordings in statics and activation conditions once the writers beside them read back whole; `compile/read/gn1ja_counts.rs`
 - [ ] (gn1jb) Composition left: a conditional last step joined to the sentence before ("effects X then If", Divine Smite, Teyo), a source and a target named together ("tap it and up to one target creature", Dragon Turtle), and the `Static`, `Rule` and `AdditionalCost` combinations (Sylvan Library, Vanquisher's Banner, Emry); `compile/read/gn1j_compose.rs`
 - [ ] (gn1k) Activated-ability modifiers: a `CostModifier` with `change: Instead(cost)` and loyalty abilities activated twice (`activating` already names the ability kind); frees about 10 ledger cards; `ability.rs`, engine announcement
 - [ ] (gn1la) A permanent that returns to the battlefield with its card types set ("it's an enchantment", Enduring Vitality); `Destination::Battlefield`
@@ -15,7 +15,7 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 ## Forge coverage
 
-Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `gn1ja` and `gn1jb` are writer items beside this list; a new decision comes with its web prompt in the same piece.
+Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `gn1jb` and `gn1jc` are writer items beside this list; a new decision comes with its web prompt in the same piece.
 
 - [ ] (ep21b) A variable number of flips with the wins counted after them (Yusri); repeats whose loop state is a stored count (`StoreSVar`: Delina, Mana Clash, Fiery Gambit), another player deciding to go on (Game of Chaos), a choice before the first pass (Dance with Calamity) and Tainted Pact
 - [ ] (r5513a) An uncalled flip ("if it comes up heads") has no winner or loser: `CoinFlipped` marks it, so `CoinFlipWon` and `Did LostCoinFlip` skip it

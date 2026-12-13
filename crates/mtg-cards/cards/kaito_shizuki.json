@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "StepBegins": { "step": "End" } },
+            "when": { "StepBegins": { "step": "End", "whose": "You" } },
             "if": {
               "Compare": {
                 "left": { "Count": ["This", "EnteredThisTurn"] },
