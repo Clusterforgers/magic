@@ -165,8 +165,13 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
     }
     // A step under the opposite condition of the last is the step the last replaces ("... instead").
     let replaced = super::gn1jb_steps::gn1jb_replaced(before, last);
+    // Two conditions that are not opposite are one sentence of two conditional predicates, which this does not word.
+    let both = matches!(
+        (before.last(), last),
+        (Some(Effect::If { .. }), Effect::If { .. })
+    );
     let before = replaced.as_deref().unwrap_or(before);
-    if before.is_empty() {
+    if before.is_empty() || (both && replaced.is_none()) {
         return;
     }
     let conditional = matches!(last, Effect::If { .. });

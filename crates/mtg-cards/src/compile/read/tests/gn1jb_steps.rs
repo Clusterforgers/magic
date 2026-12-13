@@ -171,3 +171,28 @@ fn a_target_card_is_that_card(#[case] printed: &str) {
         "{printed} not in {texts:#?}"
     );
 }
+
+/// Two last steps under conditions that are not opposite are left to a writer of both conditions (gn1jf): the
+/// composition words neither.
+#[test]
+fn two_conditions_are_left_alone() {
+    let effects = json!([
+        gains("Hexproof"),
+        when(
+            &kind(&json!([{ "Type": "Creature" }]), true),
+            &json!([counter(&json!("+1/+1"))])
+        ),
+        when(
+            &kind(&json!([{ "Type": "Planeswalker" }]), true),
+            &json!([counter(&json!("loyalty"))])
+        )
+    ]);
+    let texts = written_variants(&spell(
+        &target(&json!([{ "ControlledBy": "You" }])),
+        &effects,
+    ));
+    assert!(
+        !texts.iter().any(|text| text.contains("a planeswalker")),
+        "{texts:#?}"
+    );
+}
