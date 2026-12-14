@@ -65,7 +65,7 @@
   ],
   "legalities": {
     "standard": "legal",
-    "future": "legal",
+    "future": "not_legal",
     "historic": "legal",
     "timeless": "legal",
     "gladiator": "legal",
@@ -130,7 +130,7 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 23713,
+  "edhrec_rank": 23991,
   "penny_rank": 501,
   "preview": {
     "source": "katiekarlov",
@@ -138,11 +138,11 @@
     "previewed_at": "2024-01-22"
   },
   "prices": {
-    "usd": "0.15",
-    "usd_foil": "0.19",
+    "usd": "0.17",
+    "usd_foil": "0.16",
     "usd_etched": null,
-    "eur": "0.05",
-    "eur_foil": "0.14",
+    "eur": "0.02",
+    "eur_foil": "0.13",
     "tix": "0.03"
   },
   "related_uris": {

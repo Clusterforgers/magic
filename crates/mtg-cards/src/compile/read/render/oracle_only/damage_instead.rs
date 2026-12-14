@@ -1,6 +1,7 @@
 //! A bigger blow when a count of the graveyard is big enough: "~ deals 2 damage to target creature or planeswalker.
 //! Delirium — ~ deals 6 damage instead if there are four or more card types among cards in your graveyard." The data is
-//! an `If` over the two amounts of one blow at one recipient; the two sentences are worded from the blow alone.
+//! an `If` over the two amounts of one blow at one recipient; the two sentences are worded from the blow alone, the
+//! condition also first ("If there are two or more instant and/or sorcery cards in your graveyard, ~ deals 3 damage instead.").
 
 use super::super::variants;
 use super::bare::with_effects;
@@ -17,7 +18,8 @@ fn blow(effects: &[Effect]) -> Option<(&crate::refs::Ref, i32)> {
                 source: None,
                 to,
                 amount: Amount::Fixed(amount),
-                ..
+                excess: None,
+                unpreventable: false,
             },
         ] => Some((to, *amount)),
         _ => None,
@@ -67,6 +69,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             let head = &second[..at + " damage".len()];
             for phrase in &phrases {
                 texts.push(format!("{first} {head} instead if {phrase}."));
+                texts.push(format!("{first} If {phrase}, {head} instead."));
                 if delirium {
                     texts.push(format!("{first} Delirium — {head} instead if {phrase}."));
                 }
