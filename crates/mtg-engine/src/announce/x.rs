@@ -519,7 +519,7 @@ impl Offer {
 
 /// The X a waiting trigger reads (`triggers::x_read`): that of the spell or ability that set it up, of the spell its
 /// permanent came from or of the spell cast; 0 for any other trigger.
-fn remembered(waiting: &PendingTrigger) -> Option<u32> {
+pub(super) fn remembered(waiting: &PendingTrigger) -> Option<u32> {
     let trigger = waiting.trigger();
     let Ability::Triggered { when, .. } = waiting.rules() else {
         return trigger.delayed.and(trigger.snapshot.x);

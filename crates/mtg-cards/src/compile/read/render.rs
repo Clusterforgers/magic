@@ -653,8 +653,15 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// Every wording the proposal checker accepts for an ability: the wordings of [`variants`], which the templates read,
 /// and the wordings of the oracle text that no template reads ("you" after another player's event, "Then" opening a
 /// sentence, "deals damage equal to its power").
-#[allow(clippy::too_many_lines)]
 pub fn written_variants(ability: &Ability) -> Vec<String> {
+    let mut texts = written_variants_all(ability);
+    super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
+    texts
+}
+
+/// [`written_variants`] before the riders are checked.
+#[allow(clippy::too_many_lines)]
+fn written_variants_all(ability: &Ability) -> Vec<String> {
     // A choice whose chosen objects differ in a quality is worded only with that rule.
     if let Some(mut texts) = super::r4709_differ::r4709_differ_texts(ability, written_variants) {
         super::p159_wholes::p159_add_wholes(ability, &mut texts);
@@ -850,6 +857,8 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
     }
     // Steps no writer words together are worded as the steps before the last and the last naming its target again.
     super::gn1j_compose::gn1j_wordings(ability, written_variants, &mut texts);
+    // A source and its one target named together.
+    super::gn1jg_pairs::gn1jg_wordings(ability, written_variants, &mut texts);
     texts
 }
 
@@ -1799,6 +1808,7 @@ fn written(
             .or_else(|| writer.rmt0_hand_pick(&effects[start..]))
             .or_else(|| writer.r280_random_reveal(&effects[start..]))
             .or_else(|| writer.r121_up_to(&effects[start..]))
+            .or_else(|| writer.mo1a_airbend(&effects[start..]))
             .or_else(|| instead::pair(targets, &effects[start..], wording))
         {
             unsplit(mask, start, used)?;
@@ -3287,6 +3297,10 @@ impl Writer<'_> {
                 let subject = self.acting(who)?;
                 format!("{subject} {}", super::their_top::phrase(effect)?)
             }
+            // "Target player scries 3." (Bumi, King of Three Trials); "you" scries above.
+            Effect::Scry { who, count } if matches!(who, Ref::Target(_)) => {
+                format!("{} scries {}", self.acting(who)?, points_text(count)?)
+            }
             Effect::Draw { who, .. }
             | Effect::Mill { who, .. }
             | Effect::Discard { who, .. }
@@ -4298,6 +4312,36 @@ impl Writer<'_> {
         let (text, used) = super::l292_hand_reads::l292_hand_text(effects, self.targets)?;
         self.named = true;
         Some((vec![text], used))
+    }
+
+    /// An exile and the rule that lets each exiled card's owner cast it for {2} rather than its mana cost are one word:
+    /// "airbend another target creature", "airbend up to two target creatures".
+    fn mo1a_airbend(&mut self, effects: &[Effect]) -> Option<(Vec<String>, usize)> {
+        let [
+            Effect::Exile {
+                what,
+                bind: Some(exiled),
+                duration: None,
+            },
+            Effect::Rule {
+                rule: crate::modify::GameRule::MayCastRather { only, cost },
+                duration: Duration::Forever,
+            },
+            ..,
+        ] = effects
+        else {
+            return None;
+        };
+        (*only == Ref::Bound(exiled.clone()) && cost.to_string() == "{2}").then_some(())?;
+        let exile = self.effect(&Effect::Exile {
+            what: what.clone(),
+            bind: None,
+            duration: None,
+        })?;
+        Some((
+            vec![format!("airbend {}", exile.strip_prefix("exile ")?)],
+            2,
+        ))
     }
 
     /// A number chosen from none and that many counters put, as one sentence ("put up to three lore counters on it").

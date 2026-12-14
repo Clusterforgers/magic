@@ -1,4 +1,4 @@
-//! Goal: the choice of modes is written as the card words it (how many are chosen, a mode's name before its text or not, "that creature" for the creature of the event), and another number, name or mode is not its text.
+//! Goal: the choice of modes is written as the card words it (how many are chosen, a mode's name before its text or not, "that creature" for the creature of the event), "up to X" with the X of the spell or a count named after it, and another number, name or mode is not its text.
 use super::*;
 
 /// Whether one of the wordings of the ability is the text.
@@ -38,6 +38,12 @@ fn entering(choose: &str, modes: &[&str]) -> String {
     &[DRAW_NAMED, GAIN],
     "When ~ enters, choose one \u{2014}\n\u{2022} Draw a card.\n\u{2022} You gain 2 life."
 )]
+#[case::up_to_x(r#""choose":{"min":0,"max":"X"},"#, &[DRAW, GAIN], "When ~ enters, choose up to X \u{2014}\n\u{2022} Draw a card.\n\u{2022} You gain 2 life.")]
+#[case::up_to_a_count(
+    r#""choose":{"min":0,"max":{"Count":[{"Subtype":"Lesson"},{"In":"Graveyard"},{"OwnedBy":"You"}]}},"#,
+    &[DRAW, GAIN],
+    "When ~ enters, choose up to X, where X is the number of Lesson cards in your graveyard \u{2014}\n\u{2022} Draw a card.\n\u{2022} You gain 2 life."
+)]
 fn a_choice_is_written_as_the_card_words_it(
     #[case] choose: &str,
     #[case] modes: &[&str],
@@ -76,6 +82,17 @@ fn a_choice_is_written_as_the_card_words_it(
     "",
     &[DRAW, GAIN],
     "When ~ enters, choose one \u{2014}\n\u{2022} Sort Inventory \u{2014} Draw a card.\n\u{2022} You gain 2 life."
+)]
+#[case::x_for_up_to_x(r#""choose":{"min":0,"max":"X"},"#, &[DRAW, GAIN], "When ~ enters, choose X \u{2014}\n\u{2022} Draw a card.\n\u{2022} You gain 2 life.")]
+#[case::up_to_x_for_a_count(
+    r#""choose":{"min":0,"max":{"Count":[{"Subtype":"Lesson"},{"In":"Graveyard"},{"OwnedBy":"You"}]}},"#,
+    &[DRAW, GAIN],
+    "When ~ enters, choose up to X \u{2014}\n\u{2022} Draw a card.\n\u{2022} You gain 2 life."
+)]
+#[case::another_count(
+    r#""choose":{"min":0,"max":{"Count":[{"Subtype":"Lesson"},{"In":"Graveyard"},{"OwnedBy":"You"}]}},"#,
+    &[DRAW, GAIN],
+    "When ~ enters, choose up to X, where X is the number of creature cards in your graveyard \u{2014}\n\u{2022} Draw a card.\n\u{2022} You gain 2 life."
 )]
 fn another_choice_is_not_the_text(
     #[case] choose: &str,

@@ -7,11 +7,13 @@
 use super::as_long_as;
 use super::statics::subjects;
 use crate::ability::Ability;
-use crate::modify::{Blocking, CombatQuirk, GameRule, Modification};
+use crate::modify::{Blocking, CombatQuirk, GameRule, Modification, TapPowerAs};
 use mtg_core::card::CardType;
 
+use super::selectors::{Form, phrase_text};
+use super::triggers::article;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
-use crate::value::{Amount, Condition};
+use crate::value::{Amount, Cmp, Condition, StatKind, TallyEvent};
 
 /// What a combat rule says of its subject, after it: "can attack as though it didn't have defender".
 fn predicate(quirk: &CombatQuirk, plural: bool) -> Option<String> {
@@ -31,6 +33,15 @@ fn predicate(quirk: &CombatQuirk, plural: bool) -> Option<String> {
         CombatQuirk::MustBeBlocked(Blocking::AtLeastOne) => "must be blocked if able".to_owned(),
         CombatQuirk::AssignsNoCombatDamage => format!("assign{s} no combat damage"),
         CombatQuirk::BlockWhileTapped => format!("can block as though {it} were untapped"),
+        CombatQuirk::CrewPower(TapPowerAs::Toughness) => {
+            format!("crew{s} Vehicles using {its} toughness rather than {its} power")
+        }
+        CombatQuirk::CrewPower(TapPowerAs::Plus(more)) => {
+            format!("crew{s} Vehicles as though {its} power were {more} greater")
+        }
+        CombatQuirk::TapPower(TapPowerAs::Toughness) => format!(
+            "saddle{s} Mounts and crew{s} Vehicles using {its} toughness rather than {its} power"
+        ),
         _ => return None,
     })
 }
@@ -126,6 +137,7 @@ pub(super) fn gn1q_combat_texts(rule: &GameRule, condition: Option<&Condition>) 
     let mut helds = as_long_as::texts(condition);
     helds.extend(keyword_held(condition));
     helds.extend(counters_held(condition));
+    helds.extend(gn1qa_held(condition));
     let mut texts = Vec::new();
     for (sentence, plural) in &written {
         // A condition before the rule names a single subject again as "it": "As long as ~ is monstrous, it can ...".
@@ -376,4 +388,109 @@ fn written(ability: &Ability) -> Vec<String> {
         }
     }
     texts
+}
+
+/// The conditions a combat rule holds under that `as_long_as` does not word: "you've cast an instant or sorcery spell
+/// this turn", "there are two or more counters among creatures you control", "equipped creature's toughness is greater
+/// than its power".
+fn gn1qa_held(condition: &Condition) -> Vec<String> {
+    match condition {
+        Condition::Compare {
+            left,
+            op: Cmp::Ge,
+            right: Amount::Fixed(at_least),
+        } => u32::try_from(*at_least)
+            .ok()
+            .filter(|at_least| *at_least >= 1)
+            .map_or_default(|at_least| match left {
+                Amount::Tally {
+                    event: TallyEvent::SpellCast,
+                    who: Ref::EachPlayer,
+                    filter,
+                } => spells_cast(filter, at_least),
+                Amount::AnyCounters(Ref::Each(group)) => counters_among(group, at_least),
+                _ => Vec::new(),
+            }),
+        Condition::Matches { subject, selector } => match selector.0.as_slice() {
+            [Pred::Test { left, op, right }] => stats_test(subject, left, *op, right),
+            _ => Vec::new(),
+        },
+        _ => Vec::new(),
+    }
+}
+
+/// A count as a card says it: "two", "11".
+fn many(number: u32) -> String {
+    super::amounts::count_word(number)
+        .filter(|_| number <= 10)
+        .map_or_else(|| number.to_string(), str::to_owned)
+}
+
+/// "you've cast an instant or sorcery spell this turn", "you've cast two or more spells this turn": the spells the
+/// controller cast this turn, counted among every player's casts by "you control".
+fn spells_cast(filter: &Selector, at_least: u32) -> Vec<String> {
+    let yours = Pred::ControlledBy(Ref::You);
+    if !filter.0.contains(&yours) {
+        return Vec::new();
+    }
+    let mut kind = vec![Pred::Spell];
+    kind.extend(filter.0.iter().filter(|pred| **pred != yours).cloned());
+    let kind = Selector(kind);
+    let spells = if at_least == 1 {
+        phrase_text(&kind, Form::Subject).map(|one| format!("{} {one}", article(&one)))
+    } else {
+        phrase_text(&kind, Form::All).map(|all| format!("{} or more {all}", many(at_least)))
+    };
+    spells.map_or_default(|spells| vec![format!("you've cast {spells} this turn")])
+}
+
+/// "there are two or more counters among creatures you control": counters of any kind on the group, all told.
+fn counters_among(group: &Selector, at_least: u32) -> Vec<String> {
+    let Some(among) = phrase_text(group, Form::All) else {
+        return Vec::new();
+    };
+    let counters = if at_least == 1 {
+        "is a counter".to_owned()
+    } else {
+        format!("are {} or more counters", many(at_least))
+    };
+    vec![format!("there {counters} among {among}")]
+}
+
+/// "equipped creature's toughness is greater than its power": the one creature's power set against its toughness.
+fn stats_test(subject: &Ref, left: &Amount, op: Cmp, right: &Amount) -> Vec<String> {
+    let stat = |amount: &Amount| match amount {
+        Amount::Stat {
+            of: Ref::Candidate,
+            stat: StatKind::Power,
+        } => Some("power"),
+        Amount::Stat {
+            of: Ref::Candidate,
+            stat: StatKind::Toughness,
+        } => Some("toughness"),
+        _ => None,
+    };
+    let (Some(left), Some(right)) = (stat(left), stat(right)) else {
+        return Vec::new();
+    };
+    let (more, less) = match op {
+        _ if left == right => return Vec::new(),
+        Cmp::Gt => (left, right),
+        Cmp::Lt => (right, left),
+        _ => return Vec::new(),
+    };
+    let nouns: &[&str] = match subject {
+        Ref::This => &["~"],
+        Ref::Attached => &["equipped creature", "enchanted creature"],
+        _ => &[],
+    };
+    nouns
+        .iter()
+        .flat_map(|noun| {
+            [
+                format!("{noun}'s {more} is greater than its {less}"),
+                format!("{noun}'s {less} is less than its {more}"),
+            ]
+        })
+        .collect()
 }

@@ -1,4 +1,4 @@
-//! Goal: the choice of a card or permanent and its move, as the translator binds it ("picked", numbered names, zones in any order, "up to one" as the player's option), reads back as "return a creature you control to its owner's hand", "put a land card from your hand onto the battlefield", "return a creature card from your graveyard to your hand" and "put a card from your hand on top of your library", and a rule of another zone, owner, count, option, tapped state or kind never reads back as the clause.
+//! Goal: the choice of a card or permanent and its move, as the translator binds it (a total such as "with total mana value 4 or less" kept, "picked", numbered names, zones in any order, "up to one" as the player's option), reads back as "return a creature you control to its owner's hand", "put a land card from your hand onto the battlefield", "return a creature card from your graveyard to your hand" and "put a card from your hand on top of your library", and a rule of another zone, owner, count, option, tapped state or kind never reads back as the clause.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -25,6 +25,7 @@ const HAND: &str = r#"[{"Type":"Land"},{"In":"Hand"},{"OwnedBy":"You"}]"#;
 const THEIR_HAND: &str = r#"[{"Type":"Land"},{"In":"Hand"},{"OwnedBy":"Opponents"}]"#;
 const YARD: &str = r#"[{"Type":"Creature"},{"In":"Graveyard"},{"OwnedBy":"You"}]"#;
 const THEIR_YARD: &str = r#"[{"Type":"Creature"},{"In":"Graveyard"},{"OwnedBy":"Opponents"}]"#;
+const YARD_WITHIN_4: &str = r#"[{"Type":"Creature"},{"In":"Graveyard"},{"OwnedBy":"You"},{"TotalAtMost":{"stat":"ManaValue","most":4}}]"#;
 const ZONE_FIRST: &str = r#"[{"In":"Hand"},{"OwnedBy":"You"},{"Type":"Land"}]"#;
 const BF: &str = r#"{"Battlefield":{}}"#;
 const BF_TAPPED: &str = r#"{"Battlefield":{"tapped":true}}"#;
@@ -248,6 +249,31 @@ fn w14_put_onto_the_battlefield(#[case] json: String, #[case] clause: &str, #[ca
 #[case::three_for_two(
     spell(YARD, THREE, "picked", r#""Hand""#),
     "Return up to two creature cards from your graveyard to your hand.",
+    false
+)]
+#[case::up_to_two_within_a_total(
+    spell(YARD_WITHIN_4, UP_TO_TWO, "picked", BF),
+    "Return up to two creature cards with total mana value 4 or less from your graveyard to the battlefield.",
+    true
+)]
+#[case::total_left_out(
+    spell(YARD, UP_TO_TWO, "picked", BF),
+    "Return up to two creature cards with total mana value 4 or less from your graveyard to the battlefield.",
+    false
+)]
+#[case::total_not_on_the_card(
+    spell(YARD_WITHIN_4, UP_TO_TWO, "picked", BF),
+    "Return up to two creature cards from your graveyard to the battlefield.",
+    false
+)]
+#[case::other_total(
+    spell(YARD_WITHIN_4, UP_TO_TWO, "picked", BF),
+    "Return up to two creature cards with total mana value 5 or less from your graveyard to the battlefield.",
+    false
+)]
+#[case::total_power_for_mana_value(
+    spell(YARD_WITHIN_4, UP_TO_TWO, "picked", BF),
+    "Return up to two creature cards with total power 4 or less from your graveyard to the battlefield.",
     false
 )]
 fn w14_return_from_the_graveyard(#[case] json: String, #[case] clause: &str, #[case] reads: bool) {

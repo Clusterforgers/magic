@@ -242,16 +242,23 @@ fn combat(who: &Value, quirk: impl Into<Value>) -> Value {
 }
 
 /// `TapPowerValue`: the creatures count their toughness (`Value$ Toughness`) or `Value$ N` more power when tapped to crew
-/// a Vehicle or saddle a Mount. A line that reaches stations or spacecraft is another rule.
+/// a Vehicle or saddle a Mount (`CrewPower` for a Vehicle alone). A line that reaches stations or spacecraft is another rule.
 fn tap_power_value(ctx: &Ctx, p: &Params) -> Tr<Value> {
     keys(p, "TapPowerValue", &["ValidSA", "ValidCard", "Value"])?;
-    let crews = p.get("ValidSA").is_some_and(|sa| {
-        sa.split(',')
-            .all(|part| matches!(part, "Activated.Crew+Vehicle" | "Activated.Saddle+Mount"))
-    });
-    if !crews {
-        return unmapped("static:TapPowerValue.ValidSA");
-    }
+    let parts: Vec<&str> = p
+        .get("ValidSA")
+        .map_or_default(|sa| sa.split(',').collect());
+    let known = parts
+        .iter()
+        .all(|part| matches!(*part, "Activated.Crew+Vehicle" | "Activated.Saddle+Mount"));
+    let crew = parts.contains(&"Activated.Crew+Vehicle");
+    let saddle = parts.contains(&"Activated.Saddle+Mount");
+    // Crewing alone is its own rule (CR 702.122a): such a creature saddles with its power.
+    let quirk = match (known, crew, saddle) {
+        (true, true, true) => "TapPower",
+        (true, true, false) => "CrewPower",
+        _ => return unmapped("static:TapPowerValue.ValidSA"),
+    };
     let value = match p.get("Value") {
         Some("Toughness") => json!("Toughness"),
         Some(n) => match n.parse::<u32>() {
@@ -264,7 +271,9 @@ fn tap_power_value(ctx: &Ctx, p: &Params) -> Tr<Value> {
         Some(word) => object_word(ctx, word)?,
         None => return unmapped("static:TapPowerValue.no-ValidCard"),
     };
-    Ok(combat(&who, json!({"TapPower": value})))
+    let mut named = serde_json::Map::new();
+    named.insert(quirk.to_owned(), value);
+    Ok(combat(&who, named))
 }
 
 /// `IgnoreLandWalk`: creatures with a landwalk ability (`ValidKeyword$ Landwalk:Forest`, any when absent) can be blocked

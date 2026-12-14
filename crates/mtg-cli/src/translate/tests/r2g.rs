@@ -104,7 +104,22 @@ fn landwalk_that_is_ignored_is_a_combat_rule(#[case] line: &str, #[case] quirk: 
     "Activated.Crew+Vehicle,Activated.Saddle+Mount",
     Some(r#""TapPower":"Toughness""#)
 )]
-#[case::two_more("Value$ 2", "Activated.Crew+Vehicle", Some(r#""TapPower":{"Plus":2}"#))]
+#[case::two_more(
+    "Value$ 2",
+    "Activated.Crew+Vehicle,Activated.Saddle+Mount",
+    Some(r#""TapPower":{"Plus":2}"#)
+)]
+#[case::crew_alone(
+    "Value$ 2",
+    "Activated.Crew+Vehicle",
+    Some(r#""CrewPower":{"Plus":2}"#)
+)]
+#[case::crew_alone_toughness(
+    "Value$ Toughness",
+    "Activated.Crew+Vehicle",
+    Some(r#""CrewPower":"Toughness""#)
+)]
+#[case::saddle_alone_is_another_rule("Value$ 2", "Activated.Saddle+Mount", None)]
 #[case::a_station_is_another_rule("Value$ 2", "Activated.Station", None)]
 fn crew_power_counts_another_way(
     #[case] value: &str,

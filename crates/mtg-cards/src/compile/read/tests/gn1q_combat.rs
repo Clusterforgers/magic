@@ -224,3 +224,102 @@ fn landwalk_is_not_a_blockers_quirk() {
         "Creatures you control can block creatures with landwalk abilities as though they didn't have those abilities."
     ));
 }
+
+const SPELLS_CAST: &str = r#"{"Compare":{"left":{"Tally":{"event":"SpellCast","who":"EachPlayer","filter":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]},{"ControlledBy":"You"}]}},"op":"Ge","right":1}}"#;
+const COUNTERS_AMONG: &str = r#"{"Compare":{"left":{"AnyCounters":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"op":"Ge","right":2}}"#;
+const TOUGHER: &str = r#"{"Each":[{"Type":"Creature"},{"Is":"Attached"},{"Test":{"left":{"Stat":{"of":"Candidate","stat":"Power"}},"op":"Lt","right":{"Stat":{"of":"Candidate","stat":"Toughness"}}}}]}"#;
+const STRONGER: &str = r#"{"Each":[{"Type":"Creature"},{"Is":"Attached"},{"Test":{"left":{"Stat":{"of":"Candidate","stat":"Power"}},"op":"Gt","right":{"Stat":{"of":"Candidate","stat":"Toughness"}}}}]}"#;
+
+#[rstest]
+#[case::spells_cast(
+    r#""This""#,
+    DEFENDER,
+    Some(SPELLS_CAST),
+    "As long as you've cast an instant or sorcery spell this turn, ~ can attack as though it didn't have defender.",
+    true
+)]
+#[case::spells_cast_other_kind(
+    r#""This""#,
+    DEFENDER,
+    Some(SPELLS_CAST),
+    "As long as you've cast a creature spell this turn, ~ can attack as though it didn't have defender.",
+    false
+)]
+#[case::counters_among(
+    r#""This""#,
+    DEFENDER,
+    Some(COUNTERS_AMONG),
+    "As long as there are two or more counters among creatures you control, ~ can attack as though it didn't have defender.",
+    true
+)]
+#[case::counters_among_count(
+    r#""This""#,
+    DEFENDER,
+    Some(COUNTERS_AMONG),
+    "As long as there are three or more counters among creatures you control, ~ can attack as though it didn't have defender.",
+    false
+)]
+#[case::tougher(
+    TOUGHER,
+    TOUGHNESS,
+    None,
+    "As long as equipped creature's toughness is greater than its power, it assigns combat damage equal to its toughness rather than its power.",
+    true
+)]
+#[case::tougher_is_not_stronger(
+    STRONGER,
+    TOUGHNESS,
+    None,
+    "As long as equipped creature's toughness is greater than its power, it assigns combat damage equal to its toughness rather than its power.",
+    false
+)]
+#[case::crews_by_toughness(
+    r#""This""#,
+    r#"{"CrewPower":"Toughness"}"#,
+    None,
+    "~ crews Vehicles using its toughness rather than its power.",
+    true
+)]
+#[case::crews_more(
+    r#""This""#,
+    r#"{"CrewPower":{"Plus":2}}"#,
+    None,
+    "~ crews Vehicles as though its power were 2 greater.",
+    true
+)]
+#[case::crew_is_not_saddle(
+    r#""This""#,
+    r#"{"CrewPower":"Toughness"}"#,
+    None,
+    "~ saddles Mounts and crews Vehicles using its toughness rather than its power.",
+    false
+)]
+#[case::saddles_and_crews(
+    r#""This""#,
+    r#"{"TapPower":"Toughness"}"#,
+    None,
+    "~ saddles Mounts and crews Vehicles using its toughness rather than its power.",
+    true
+)]
+#[case::saddle_is_not_crew_alone(
+    r#""This""#,
+    r#"{"TapPower":"Toughness"}"#,
+    None,
+    "~ crews Vehicles using its toughness rather than its power.",
+    false
+)]
+fn gn1qa_conditions_and_crews_read_back(
+    #[case] who: &str,
+    #[case] quirk: &str,
+    #[case] condition: Option<&str>,
+    #[case] clause: &str,
+    #[case] expected: bool,
+) {
+    let json = rule(who, quirk, condition);
+    assert_eq!(
+        written(&json, clause),
+        expected,
+        "{:?}",
+        written_variants(&ability(&json))
+    );
+}

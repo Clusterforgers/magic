@@ -1286,8 +1286,12 @@ pub fn condition(r: &mut Reader<'_>) -> Option<Condition> {
         return Some(control);
     }
     r.need("you have")?;
+    // "you have exactly 13 life" (Disciple of Perdition, Jerren).
+    let exactly = r.word("exactly");
     let number = i32::try_from(r.number()?).ok()?;
-    let op = if r.words("or more") {
+    let op = if exactly {
+        Cmp::Eq
+    } else if r.words("or more") {
         Cmp::Ge
     } else if r.words("or less") {
         Cmp::Le
@@ -1526,6 +1530,7 @@ pub fn condition_text(condition: &Condition) -> Option<String> {
     let more = match op {
         Cmp::Ge => "more",
         Cmp::Le => "less",
+        Cmp::Eq => return Some(format!("you have exactly {number} life")),
         _ => return None,
     };
     Some(format!("you have {number} or {more} life"))
