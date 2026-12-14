@@ -15,19 +15,6 @@
           }
         },
         {
-          "Rule": {
-            "rule": {
-              "MayCast": {
-                "what": [{ "ExiledWith": "This" }],
-                "from": "Exile",
-                "play": true,
-                "rather": [{ "PayLife": { "Stat": { "of": "This", "stat": "ManaValue" } } }]
-              }
-            },
-            "condition": "YourTurn"
-          }
-        },
-        {
           "Replacement": {
             "when": {
               "ZoneChange": {
@@ -40,6 +27,19 @@
               }
             },
             "by": { "MoveTo": "Exile" }
+          }
+        },
+        {
+          "Rule": {
+            "rule": {
+              "MayCast": {
+                "what": [{ "ExiledWith": "This" }],
+                "from": "Exile",
+                "play": true,
+                "rather": [{ "PayLife": { "Stat": { "of": "This", "stat": "ManaValue" } } }]
+              }
+            },
+            "condition": "YourTurn"
           }
         }
       ]
