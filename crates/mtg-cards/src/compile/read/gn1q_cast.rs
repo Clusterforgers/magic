@@ -9,9 +9,10 @@ use super::as_long_as;
 use super::selectors::{Form, phrase_text};
 use super::triggers::article;
 use crate::ability::Ability;
+use crate::cost::{Cost, CostItem};
 use crate::modify::{CastPermission, GameRule, SpendAs};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
-use crate::value::Condition;
+use crate::value::{Amount, Condition, StatKind};
 
 /// The permission with what its zone already says left out: only the top card of a library is cast (`ways.rs`), and a
 /// land is never cast, so "nonland" in a permission without land plays says nothing.
@@ -186,9 +187,83 @@ fn place(permission: &CastPermission) -> Option<(&'static str, CastPermission)> 
     Some((words, rest))
 }
 
+/// Whether the cost is life equal to the mana value of the card cast ("pay life equal to its mana value").
+fn life_by_mana_value(cost: &Cost) -> bool {
+    matches!(
+        cost.0.as_slice(),
+        [CostItem::PayLife(Amount::Stat {
+            of: Ref::This,
+            stat: StatKind::ManaValue,
+        })]
+    )
+}
+
+/// The sentences of a permission whose spells cost life equal to their mana value (CR 118.9): "You may play lands and
+/// cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather
+/// than pay its mana cost."
+fn for_life(permission: &CastPermission) -> Vec<String> {
+    let Some(rather) = &permission.rather else {
+        return Vec::new();
+    };
+    if !life_by_mana_value(rather) || permission.free || permission.flash {
+        return Vec::new();
+    }
+    let paid = CastPermission {
+        rather: None,
+        ..permission.clone()
+    };
+    let mut out = Vec::new();
+    for sentence in sentences(&paid) {
+        for paying in ["pay", "paying"] {
+            out.push(format!(
+                "{sentence}. If you cast a spell this way, pay life equal to its mana value rather than {paying} its mana cost"
+            ));
+        }
+    }
+    out
+}
+
+/// The sentences of a free cast from a hand once a turn: "Once during each of your turns, you may cast an instant or
+/// sorcery spell from your hand without paying its mana cost.", "Once each turn, you may pay {0} rather than pay the
+/// mana cost for a colorless spell you cast from your hand."
+fn free_once(permission: &CastPermission) -> Vec<String> {
+    let paid = CastPermission {
+        free: false,
+        ..permission.clone()
+    };
+    let shape = permission.free
+        && permission.once
+        && !permission.play
+        && !permission.flash
+        && permission.who == Ref::You
+        && permission.from == Some(ZoneKind::Hand)
+        && plain(&paid);
+    if !shape {
+        return Vec::new();
+    }
+    let Some(spell) = a_spell(&permission.what.0) else {
+        return Vec::new();
+    };
+    if permission.any_turn {
+        vec![format!(
+            "Once each turn, you may pay {{0}} rather than pay the mana cost for {spell} you cast from your hand"
+        )]
+    } else {
+        vec![format!(
+            "Once during each of your turns, you may cast {spell} from your hand without paying its mana cost"
+        )]
+    }
+}
+
 /// The sentences of a permission without its condition.
 fn sentences(permission: &CastPermission) -> Vec<String> {
     let permission = normal(permission);
+    if permission.rather.is_some() {
+        return for_life(&permission);
+    }
+    if permission.free && permission.once {
+        return free_once(&permission);
+    }
     if !plain(&permission) {
         return Vec::new();
     }
@@ -216,6 +291,11 @@ fn sentences(permission: &CastPermission) -> Vec<String> {
     // "You may play cards from your graveyard": lands and spells alike.
     if rest.play && !rest.once && rest.what.0.is_empty() && zone == "from your graveyard" {
         out.push(format!("You may play cards {zone}"));
+    }
+    // "You may play cards exiled with ~": lands and spells alike, the cards the card exiled.
+    if rest.play && !rest.once && rest.what.0.is_empty() && zone == "from among cards exiled with ~"
+    {
+        out.push("You may play cards exiled with ~".to_owned());
     }
     // "You may cast spells from among cards exiled with ~. You can't cast more than one spell this way each turn."
     if rest.once && rest.any_turn && !rest.play {

@@ -14,8 +14,8 @@ fn seven_names() -> Value {
 #[rstest]
 #[case::written_whole(json!({ "Rule": { "rule": { "LookAtTopAnyTime": "You" } } }), "Rule (the combination or its shape)")]
 #[case::rule_shape(
-    json!({ "Rule": { "rule": { "MayCast": { "from": "Library", "play": true, "what": ["TopOfLibrary"], "rather": [{ "PayLife": { "Stat": { "of": "This", "stat": "ManaValue" } } }] } } } }),
-    "Rule (rule MayCast rather)"
+    json!({ "Rule": { "rule": { "MayCast": { "who": "EachPlayer", "rather": [{ "Discard": { "filter": [{ "SharesColor": "This" }] } }], "any_cast": true } } } }),
+    "Rule (rule MayCast any_cast+rather+who)"
 )]
 #[case::replacement_pair(
     json!({ "Replacement": { "when": { "LifeGain": { "who": "EachPlayer" } }, "by": "Prevent" } }),

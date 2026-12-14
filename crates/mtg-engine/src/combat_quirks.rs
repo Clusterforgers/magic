@@ -160,7 +160,7 @@ pub(crate) fn rmt6_blocks_as_though_reach(
 }
 
 /// What a creature counts for when it is tapped to crew or saddle (CR 702.122): its power, or its toughness when a rule
-/// says so, and the greater amounts rules add to it; never below nothing. A crew cost (`crew`) counts its power as many
+/// says so, and the greater amounts rules add to it (`CombatQuirk::CrewPower` only to a crew cost); never below nothing. A crew cost (`crew`) counts its power as many
 /// times as a rule says (`CombatQuirk::R122CrewStationTimes`).
 pub(crate) fn tap_value(
     state: &GameState,
@@ -172,11 +172,13 @@ pub(crate) fn tap_value(
     let quirks = &state.rules().quirks;
     let by_toughness = quirks.has(id, |q| {
         matches!(q, CombatQuirk::TapPower(TapPowerAs::Toughness))
+            || (crew && matches!(q, CombatQuirk::CrewPower(TapPowerAs::Toughness)))
     });
     let more: i64 = quirks.quirks.get(&id).map_or(0, |held| {
         held.iter()
             .map(|q| match q {
                 CombatQuirk::TapPower(TapPowerAs::Plus(more)) => i64::from(*more),
+                CombatQuirk::CrewPower(TapPowerAs::Plus(more)) if crew => i64::from(*more),
                 _ => 0,
             })
             .sum()
