@@ -1,4 +1,4 @@
-//! Goal: what only the Postgres store promises: real game logs survive the jsonb round trip and a new connection pool, reads can start anywhere, a batch that fails midway leaves no rows, and a damaged or unreachable table is reported instead of guessed at.
+//! Goal: what only the Postgres store promises: real game logs survive the jsonb round trip and a new connection pool, reads can start anywhere, a batch that fails midway leaves no rows, and a damaged or unreachable table is reported instead of guessed at, and only the log commits without waiting for the disk.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -206,4 +206,68 @@ async fn a_store_before_migration_is_reported_as_unavailable(pool: PgPool) {
     let store = PgEventStore::new(pool);
     let load = store.load(game_id(1)).await;
     assert!(matches!(load, Err(StoreError::Unavailable(_))), "{load:?}");
+}
+
+/// A trigger notes each `game_events` row's commit mode as the writing transaction sees it, keyed by game.
+const NOTE_COMMIT_MODE: &str = "
+    CREATE TABLE commit_modes (game_id uuid, seq bigint, mode text);
+    CREATE FUNCTION note_commit_mode() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+        INSERT INTO commit_modes VALUES (NEW.game_id, NEW.seq, current_setting('synchronous_commit'));
+        RETURN NEW;
+    END $$;
+    CREATE TRIGGER note_commit_mode AFTER INSERT ON game_events
+        FOR EACH ROW EXECUTE FUNCTION note_commit_mode()";
+
+async fn commit_mode(pool: &PgPool, game: u128, seq: i64) -> String {
+    sqlx::query_scalar("SELECT mode FROM commit_modes WHERE game_id = $1 AND seq = $2")
+        .bind(game_id(game).uuid())
+        .bind(seq)
+        .fetch_one(pool)
+        .await
+        .unwrap()
+}
+
+#[sqlx::test(migrations = false)]
+async fn the_log_commits_without_waiting_for_the_disk_and_the_connection_keeps_its_default(
+    pool: PgPool,
+) {
+    // One connection, so the plain write below reuses the one an append just released. The session
+    // default is `on`, as on the live server; the local development database sets it off.
+    let options = (*pool.connect_options())
+        .clone()
+        .options([("synchronous_commit", "on")]);
+    let single = PgPoolOptions::new()
+        .max_connections(1)
+        .connect_with(options)
+        .await
+        .unwrap();
+    let store = store(single.clone()).await;
+    sqlx::raw_sql(NOTE_COMMIT_MODE)
+        .execute(&single)
+        .await
+        .unwrap();
+
+    store.append(game_id(1), 0, &numbered(2)).await.unwrap();
+    store.rewind(game_id(1), 1, &numbered(1)).await.unwrap();
+    let mut plain = single.begin().await.unwrap();
+    sqlx::query("INSERT INTO game_events (game_id, seq, event) VALUES ($1, 0, '{}')")
+        .bind(game_id(2).uuid())
+        .execute(&mut *plain)
+        .await
+        .unwrap();
+    plain.commit().await.unwrap();
+
+    for (game, seq) in [(1, 0), (1, 1)] {
+        assert_eq!(commit_mode(&single, game, seq).await, "off", "{game}/{seq}");
+    }
+    assert_eq!(commit_mode(&single, 2, 0).await, "on", "a plain write");
+    let after: String = sqlx::query_scalar("SELECT current_setting('synchronous_commit')")
+        .fetch_one(&single)
+        .await
+        .unwrap();
+    assert_eq!(
+        after, "on",
+        "the setting ends with the append's transaction"
+    );
 }

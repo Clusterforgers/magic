@@ -14,7 +14,8 @@ const APPEND_LOCK_CLASS: i32 = 0x4d54_4745;
 ///
 /// Each event is one jsonb row keyed by `(game_id, seq)`. An append is a single transaction that
 /// holds a per-game advisory lock, so concurrent appends to one game take turns and all but the
-/// first see the log has moved on.
+/// first see the log has moved on. The transaction commits with `synchronous_commit` off: it does
+/// not wait for the disk, so a database crash can lose the last moments of acknowledged moves.
 #[derive(Debug, Clone)]
 pub struct PgEventStore {
     pool: PgPool,
@@ -82,6 +83,12 @@ impl PgEventStore {
             .map_err(|e| StoreError::Corrupt(format!("game {game}: event does not encode: {e}")))?;
 
         let mut tx = self.pool.begin().await?;
+        // The commit's WAL flush costs 1 to 1.8 s on the replicated volume. The log is the only
+        // write that skips it: a database crash can lose the last ~0.5 s of moves, never corrupt
+        // the log. `SET LOCAL` ends with the transaction, so the connection returns to the default.
+        sqlx::query("SET LOCAL synchronous_commit TO OFF")
+            .execute(&mut *tx)
+            .await?;
         sqlx::query!(
             "SELECT pg_advisory_xact_lock($1, hashtext($2::text))",
             APPEND_LOCK_CLASS,
