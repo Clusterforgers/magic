@@ -49,6 +49,8 @@ const MP1_CHEERING_CROWD: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"
 const MP1_CHEERING_CROWD_TEXT: &str = "At the beginning of each player's first main phase, that player may put a +1/+1 counter on this creature. If they do, they add {C} for each counter on it.";
 const MP1_OGRE_MARAUDER: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"Pay":{"who":"Defending","cost":[{"Sacrifice":{"filter":[{"Type":"Creature"}]}}],"unpaid":[{"Continuous":{"affected":"This","mods":[{"GrantAbility":{"Static":{"affected":"This","mods":["CantBeBlocked"]}}}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
 const MP1_OGRE_MARAUDER_TEXT: &str = "Whenever this creature attacks, it gains \"this creature can't be blocked\" until end of turn unless defending player sacrifices a creature of their choice.";
+const MP1_CURSE_OF_CHAOS: &str = r#"{"Triggered":{"when":{"PlayerAttacks":{"at":"AttachedPlayer"}},"effects":[{"May":{"who":"Triggering","effects":[{"Discard":{"who":"Triggering"}}]}},{"If":{"condition":"Performed","then":[{"Draw":{"who":"Triggering"}}]}}]}}"#;
+const MP1_CURSE_OF_CHAOS_TEXT: &str = "Whenever a player attacks enchanted player with one or more creatures, that attacking player may discard a card. If the player does, they draw a card.";
 
 #[rstest]
 #[case::blight_if_you_do(MP1_BOGGART_MISCHIEF, MP1_BOGGART_MISCHIEF_TEXT)]
@@ -69,6 +71,7 @@ const MP1_OGRE_MARAUDER_TEXT: &str = "Whenever this creature attacks, it gains \
 #[case::defending_player_may_have_you(MP1_SHAKEDOWN_HEAVY, MP1_SHAKEDOWN_HEAVY_TEXT)]
 #[case::that_player_may_put(MP1_CHEERING_CROWD, MP1_CHEERING_CROWD_TEXT)]
 #[case::unless_defending_player_sacrifices(MP1_OGRE_MARAUDER, MP1_OGRE_MARAUDER_TEXT)]
+#[case::that_attacking_player_may(MP1_CURSE_OF_CHAOS, MP1_CURSE_OF_CHAOS_TEXT)]
 fn mp1_the_printed_wording_reads_back(#[case] json: &str, #[case] clause: &str) {
     assert!(
         mp1_written(json, clause),
@@ -110,6 +113,7 @@ fn mp1_the_printed_wording_reads_back(#[case] json: &str, #[case] clause: &str) 
     "At the beginning of each player's first main phase, that player may draw a card. If they do, they add {C} for each counter on it."
 )]
 #[case::you_sacrifice(&MP1_OGRE_MARAUDER.replace(r#""who":"Defending","#, ""), MP1_OGRE_MARAUDER_TEXT)]
+#[case::you_may_have_them_discard(&MP1_CURSE_OF_CHAOS.replace(r#"{"May":{"who":"Triggering","#, r#"{"May":{"#), MP1_CURSE_OF_CHAOS_TEXT)]
 fn mp1_other_rules_never_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(
         !mp1_written(json, clause),

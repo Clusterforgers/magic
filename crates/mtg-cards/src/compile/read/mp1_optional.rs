@@ -120,7 +120,25 @@ pub(super) fn mp1_wordings(
         .filter(|text| text.contains(".\" "))
         .map(|text| text.replace(".\" ", "\" "))
         .collect();
-    for text in found.into_iter().chain(searched).chain(quoted) {
+    // The player of an attack is "that attacking player" when its choice opens the steps (Curse of Chaos).
+    let attacks = matches!(
+        ability,
+        Ability::Triggered {
+            when: crate::trigger::TriggerPattern::PlayerAttacks { .. },
+            ..
+        }
+    );
+    let attacking: Vec<String> = found
+        .iter()
+        .filter(|text| attacks && text.contains(", that player may "))
+        .map(|text| text.replacen(", that player may ", ", that attacking player may ", 1))
+        .collect();
+    for text in found
+        .into_iter()
+        .chain(searched)
+        .chain(quoted)
+        .chain(attacking)
+    {
         if !texts.contains(&text) {
             texts.push(text);
         }
@@ -647,11 +665,20 @@ fn mp1_lowered(text: &str) -> Option<String> {
 }
 
 impl Mp1Parts<'_> {
-    /// The words of the player who may pay to stop a step: "that player", "its controller", "target opponent".
+    /// The words of the player who may pay to stop a step: "that player", "its controller", "target opponent"; the
+    /// player of an attack is "that attacking player".
     fn payers(&self, payer: &Ref) -> Vec<String> {
         match payer {
             Ref::Triggering | Ref::TriggeringPlayer => {
-                vec!["that player".to_owned(), "they".to_owned()]
+                let mut names = vec!["that player".to_owned(), "they".to_owned()];
+                if let Ability::Triggered {
+                    when: crate::trigger::TriggerPattern::PlayerAttacks { .. },
+                    ..
+                } = self.ability
+                {
+                    names.push("that attacking player".to_owned());
+                }
+                names
             }
             Ref::ControllerOf(of) if matches!(**of, Ref::Triggering) => {
                 vec!["its controller".to_owned(), "that player".to_owned()]
