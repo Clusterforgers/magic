@@ -553,8 +553,9 @@ fn token_text(token: &TokenRef) -> Option<Described> {
             let named = spec.name != subtypes.join(" ");
             let plain = (spec.supertypes.is_empty() || legendary)
                 && legendary <= named
-                // A land token that only a name tells apart: "a tapped land token named Sanctum with ...".
-                && (!subtypes.is_empty() || (sizeless && named && r118_mana_land(spec)))
+                // A token that only a name tells apart: "a colorless artifact token named Scrap", "a tapped land token named
+                // Sanctum with ..." (a land only when its abilities add mana).
+                && (!subtypes.is_empty() || (sizeless && named && (!land || r118_mana_land(spec))))
                 && !types.is_empty()
                 && power >= 0
                 && toughness >= 0;

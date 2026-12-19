@@ -325,6 +325,17 @@ pub(super) fn value_texts(amount: &Amount) -> Vec<String> {
 }
 
 pub(super) fn value_text(amount: &Amount) -> Option<String> {
+    // "twice the number of ...", "three times the number of ..." (dt1).
+    if let Amount::Times { by, of } = amount
+        && *by > 1
+        && !matches!(**of, Amount::Fixed(_) | Amount::X)
+    {
+        let counted = value_text(of)?;
+        return Some(match by {
+            2 => format!("twice {counted}"),
+            _ => format!("{} times {counted}", count_word(u32::try_from(*by).ok()?)?),
+        });
+    }
     let Amount::Sum(parts) = amount else {
         return counting_text(amount);
     };

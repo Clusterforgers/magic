@@ -263,6 +263,7 @@ mod r123_01_wholes;
 mod r123_02_wholes;
 mod un34s_wholes;
 pub(crate) use r116_reminder_tokens::r116_is_reminder_token;
+mod dt1_damage;
 mod dt1_instead;
 mod dt1_tokens;
 mod gn1j_compose;

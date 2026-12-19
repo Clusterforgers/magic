@@ -388,7 +388,10 @@ pub fn keyword_text(keyword: &Keyword) -> Option<String> {
         };
     }
     let name = keyword.name().to_lowercase();
-    KEYWORDS.contains(&name.as_str()).then_some(name)
+    if KEYWORDS.contains(&name.as_str()) {
+        return Some(name);
+    }
+    super::dt1_tokens::dt1_keyword_text(keyword)
 }
 
 /// What one phrase of a list of keywords gives: a keyword by its words, or "protection from white and from black", one

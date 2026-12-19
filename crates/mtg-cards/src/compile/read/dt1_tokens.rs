@@ -4,9 +4,11 @@
 
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
-use crate::effect::Effect;
+use crate::effect::{Effect, TokenRef};
+use crate::keyword::Keyword;
 use crate::refs::{Pred, Ref, Selector};
 use crate::value::{Amount, TallyEvent};
+use serde_json::Value;
 
 /// Whether the tokens an effect creates are counted by something a card words "a token for each ...", beyond the
 /// counts `wording_choices` names itself.
@@ -78,6 +80,54 @@ pub(super) fn dt1_token_wordings(ability: &Ability, texts: &mut Vec<String>) {
     if counted {
         dt1_each_first(texts);
     }
+    let equipment = ability.effects().iter().any(|effect| {
+        matches!(effect, Effect::CreateToken { token: TokenRef::Custom(spec), .. }
+            if spec.abilities.iter().any(|found| matches!(found, Ability::Keyword(Keyword::Equip(_)))))
+    });
+    if equipment {
+        dt1_equip_last(texts);
+    }
+}
+
+/// The wordings of an Equipment token with its quoted abilities first and equip last, as cards print them: `with
+/// "Equipped creature gets +1/+0" and equip {2}`, `with "Equipped creature gets +2/+0," "Whenever ...," and equip {2}`.
+fn dt1_equip_last(texts: &mut Vec<String>) {
+    let mut more = Vec::new();
+    for text in texts.iter() {
+        let Some((head, rest)) = text.split_once(" with equip ") else {
+            continue;
+        };
+        let Some((cost, quoted)) = rest.split_once(" and \"") else {
+            continue;
+        };
+        // The quoted abilities end the sentence: `"Equipped creature gets +1/+0.".` or `"... +1/+0."`.
+        let Some(body) = quoted
+            .strip_suffix(".\".")
+            .or_else(|| quoted.strip_suffix(".\""))
+        else {
+            continue;
+        };
+        let quotes: Vec<&str> = body.split(".\" and \"").collect();
+        if quotes.iter().any(|quote| quote.contains('"')) {
+            continue;
+        }
+        let listed = match quotes.as_slice() {
+            [one] => format!("\"{one}\" and equip {cost}"),
+            many => format!(
+                "{} and equip {cost}",
+                many.iter()
+                    .map(|quote| format!("\"{quote},\""))
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            ),
+        };
+        more.push(format!("{head} with {listed}."));
+    }
+    for text in more {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
 }
 
 /// The wordings with the count first: "for each nontoken creature you controlled that died this turn, create a 2/2
@@ -122,4 +172,30 @@ fn dt1_counter_pronouns(texts: &mut Vec<String>) {
         .filter(|text| !texts.contains(text))
         .collect();
     texts.extend(more);
+}
+
+/// The words of a keyword that the keyword reader reads back as the same keyword: "firebending 1", "devour 2",
+/// "equip {2}", "flanking".
+pub(super) fn dt1_keyword_text(keyword: &Keyword) -> Option<String> {
+    let name = keyword.shown_name().to_lowercase();
+    let mut candidates = vec![name.clone()];
+    if let Ok(Value::Object(map)) = serde_json::to_value(keyword) {
+        let mut values: Vec<&Value> = Vec::new();
+        for value in map.values() {
+            match value {
+                Value::Object(fields) => values.extend(fields.values()),
+                other => values.push(other),
+            }
+        }
+        for value in values {
+            match value {
+                Value::Number(number) => candidates.push(format!("{name} {number}")),
+                Value::String(said) => candidates.push(format!("{name} {said}")),
+                _ => {}
+            }
+        }
+    }
+    candidates
+        .into_iter()
+        .find(|text| crate::compile::keywords::read(text).as_ref() == Some(keyword))
 }
