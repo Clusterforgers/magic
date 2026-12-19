@@ -120,6 +120,14 @@ fn sizes_instead_read_back(#[case] json: &str, #[case] clause: &str) {
     r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]},{"In":"Graveyard"},{"OwnedBy":"You"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":{"Harmonize":["OwnManaCost"]}}],"duration":"UntilEndOfTurn"}}]}}"#,
     "When this creature enters, target instant or sorcery card in your graveyard gains harmonize until end of turn. Its harmonize cost is equal to its mana cost."
 )]
+#[case::cost_equal_to_a_count(
+    r#"{"Activated":{"cost":["Tap",{"ExileFromGraveyard":{"filter":[],"count":{"Players":"Opponents"}}}],"targets":[{"what":{"Object":[{"Type":"Creature"},{"In":"Graveyard"},{"OwnedBy":"You"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":{"Encore":["OwnManaCost"]}}],"duration":"UntilEndOfTurn"}}]}}"#,
+    "{T}, Exile cards from your graveyard equal to the number of opponents you have: Target creature card in your graveyard gains encore until end of turn. The encore cost is equal to its mana cost."
+)]
+#[case::spells_you_cast(
+    r#"{"Static":{"affected":{"Each":[{"Subtype":"Saga"},{"ControlledBy":"You"},{"In":"Stack"}]},"mods":[{"AddKeyword":{"Replicate":["OwnManaCost"]}}]}}"#,
+    "Each Saga spell you cast has replicate. The replicate cost is equal to its mana cost."
+)]
 fn own_cost_keywords_read_back(#[case] json: &str, #[case] clause: &str) {
     reads_back(json, clause);
 }
@@ -202,6 +210,10 @@ fn block_counts_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::each_other(
     r#"{"Static":{"affected":"This","mods":[{"GainAbilitiesOf":{"Each":[{"Type":"Creature"},"Other",{"HasCounter":"+1/+1"}]}}]}}"#,
     "~ has all activated abilities of each other creature with a +1/+1 counter on it."
+)]
+#[case::not_the_same_name(
+    r#"{"Static":{"affected":"This","mods":[{"GainAbilitiesOf":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"},{"Not":{"SharesName":"This"}}]}}]}}"#,
+    "~ has all activated abilities of creatures you control that don't have the same name as this creature."
 )]
 fn abilities_of_others_read_back(#[case] json: &str, #[case] clause: &str) {
     reads_back(json, clause);
@@ -361,6 +373,10 @@ fn groups_and_word_order_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::grants_static_in_quotes(
     r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},"Commander",{"OwnedBy":"You"}]},"mods":[{"GrantAbility":{"Static":{"affected":{"Each":[{"Type":"Creature"},"Token",{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":2,"toughness":2}}]}}}]}}"#,
     "Commander creatures you own have \"Creature tokens you control get +1/+1.\""
+)]
+#[case::instead_zero_with_keywords(
+    r#"{"Spell":{"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":{"When":{"condition":"Kicked","then":1,"otherwise":0}},"toughness":{"When":{"condition":"Kicked","then":1,"otherwise":0}}}},{"AddKeyword":"FirstStrike"}],"duration":"UntilEndOfTurn"}}]}}"#,
+    "Creatures you control gain first strike and get +0/+0 until end of turn. If this spell was kicked, instead until end of turn, each creature you control gains first strike and gets +1/+1."
 )]
 fn near_misses_are_refused(#[case] json: &str, #[case] clause: &str) {
     assert!(!written(json, clause), "{clause}");

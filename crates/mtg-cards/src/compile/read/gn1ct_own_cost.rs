@@ -117,10 +117,29 @@ fn each_forms(text: &str, affected: Option<&Ref>) -> Vec<String> {
             }
         }
     }
+    // A spell you control on the stack is one you cast: "Each Saga spell you cast has replicate".
+    let cast: Vec<String> = found
+        .iter()
+        .filter(|text| text.contains(" spell you control") || text.contains(" spells you control"))
+        .map(|text| {
+            text.replace(" spell you control", " spell you cast")
+                .replace(" spells you control", " spells you cast")
+        })
+        .collect();
+    found.extend(cast);
+    // The cards the grant names are "in your graveyard", whatever a cost says before them: each place in turn.
     let inside: Vec<String> = found
         .iter()
-        .filter(|text| text.contains(" from your graveyard"))
-        .map(|text| text.replace(" from your graveyard", " in your graveyard"))
+        .flat_map(|text| {
+            text.match_indices(" from your graveyard")
+                .map(|(at, words)| {
+                    format!(
+                        "{} in your graveyard{}",
+                        &text[..at],
+                        &text[at + words.len()..]
+                    )
+                })
+        })
         .collect();
     found.extend(inside);
     found

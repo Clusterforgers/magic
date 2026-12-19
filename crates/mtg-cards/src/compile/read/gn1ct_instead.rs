@@ -174,6 +174,14 @@ pub(super) fn gn1ct_instead_wordings(
         return;
     }
     let (smaller, bigger) = (picked(mods, false), picked(mods, true));
+    // A size change of nothing is no first sentence: "+0/+0 ... instead" is said as the condition alone.
+    let nothing = json!({ "ModifyPT": { "power": 0, "toughness": 0 } });
+    if smaller
+        .as_array()
+        .is_some_and(|list| list.contains(&nothing))
+    {
+        return;
+    }
     let mut base = value.clone();
     let count = base
         .pointer(&format!("/{head}/effects"))

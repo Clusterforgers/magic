@@ -27,7 +27,8 @@ fn sources(of: &Selector) -> Vec<String> {
             .replace(" from a graveyard", " in all graveyards")
             .replace(" from your graveyard", " in your graveyard");
         let it = every.replace("exiled with ~", "exiled with it");
-        more.extend([every, it]);
+        let name = every.replace(" not named ~", " that don't have the same name as ~");
+        more.extend([every, it, name]);
     }
     for text in more {
         if !found.contains(&text) {
