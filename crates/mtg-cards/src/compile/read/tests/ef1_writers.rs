@@ -3,7 +3,8 @@
 //! one. At the beginning of that turn's end step, you lose the game.", "Prevent the next 1 combat damage that would be
 //! dealt to you this turn.", "Draw two cards. If you control a Jace planeswalker, draw three cards instead."), and near
 //! misses (another color, this turn's end step, a replacement said as a prevention, all damage for the next time,
-//! another count, the condition's numbers swapped, a creature type without "creature") are never written so.
+//! another count, the condition's numbers swapped, a creature type without "creature", an artifact creature named
+//! "that artifact", one of two shields) are never written so.
 use super::*;
 use serde_json::{Value, json};
 
@@ -66,6 +67,27 @@ fn exile_and_return(counters: Value) -> Ability {
                 { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": { "counters": counters } } } }
             ] } }
         ]),
+    )
+}
+
+/// Puts one +1/+1 counter on target creature, or three if a creature died this turn.
+fn morbid_counters() -> Ability {
+    let died = json!({ "Compare": { "left": { "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" } }, "op": "Ge", "right": 1 } });
+    spell(
+        creature(),
+        json!([{ "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1", "count": { "When": { "condition": died, "then": 3, "otherwise": 1 } } } }]),
+    )
+}
+
+/// Draws a card when the target of the kind dies this turn.
+fn draw_when_target_dies(kind: Value) -> Ability {
+    spell(
+        json!([{ "what": { "Object": kind } }]),
+        json!([{ "DelayedTrigger": {
+            "when": { "ZoneChange": { "what": [{ "Is": { "Target": 0 } }], "from": "Battlefield", "to": "Graveyard" } },
+            "this_turn": true,
+            "effects": [{ "Draw": {} }]
+        } }]),
     )
 }
 
@@ -157,6 +179,14 @@ fn draw_per_death(filter: Value) -> Ability {
     "Sacrifice ~: Until end of turn, if a nontoken creature would enter and it wasn't cast, exile it instead."
 )]
 #[case::more_cards_instead(jace_draw(3, 2), "Draw two cards. If you control a Jace planeswalker, draw three cards instead.")]
+#[case::more_counters_instead_if(
+    morbid_counters(),
+    "Put a +1/+1 counter on target creature. Put three +1/+1 counters on that creature instead if a creature died this turn."
+)]
+#[case::artifact_creature_named_back(
+    draw_when_target_dies(json!([{ "Type": "Artifact" }, { "Type": "Creature" }])),
+    "Choose target artifact creature. When that creature dies this turn, draw a card."
+)]
 #[case::creatures_died_this_turn(draw_per_death(json!([{ "Type": "Creature" }])), "Draw a card for each creature that died this turn.")]
 #[case::returned_with_a_counter(
     exile_and_return(json!([["+1/+1", 1]])),
@@ -193,6 +223,17 @@ fn an_ef1_shape_writes(#[case] ability: Ability, #[case] printed: &str) {
 #[case::another_count_prevented(
     activated(json!("{1}{W}"), json!([]), json!([shield(json!({ "Damage": { "to": "You", "combat": true } }), json!({ "PreventUpTo": 2 }))])),
     "{1}{W}: Prevent the next 1 combat damage that would be dealt to you this turn."
+)]
+#[case::artifact_creature_named_by_its_first_type(
+    draw_when_target_dies(json!([{ "Type": "Artifact" }, { "Type": "Creature" }])),
+    "Choose target artifact creature. When that artifact dies this turn, draw a card."
+)]
+#[case::two_shields_said_apart(
+    spell(json!([]), json!([
+        shield(json!({ "Damage": { "to": "Opponents", "source": [{ "ControlledBy": "You" }] } }), json!({ "Multiply": 2 })),
+        shield(json!({ "Damage": { "to": { "Each": [{ "Type": "Battle" }] }, "source": [{ "ControlledBy": "You" }] } }), json!({ "Multiply": 2 }))
+    ])),
+    "If a source you control would deal damage to an opponent this turn, it deals double that damage to that player instead."
 )]
 #[case::numbers_swapped(jace_draw(2, 3), "Draw two cards. If you control a Jace planeswalker, draw three cards instead.")]
 #[case::a_creature_type_alone(draw_per_death(json!([{ "Subtype": "Zubera" }])), "Draw a card for each Zubera that died this turn.")]

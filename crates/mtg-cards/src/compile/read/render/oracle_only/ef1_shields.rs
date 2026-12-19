@@ -23,9 +23,15 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Some((value, effects)) = parts(ability) else {
         return;
     };
-    let Some(at) = effects.iter().position(|effect| effect.get("Shield").is_some()) else {
+    // One shield: two of them said as one sentence ("to an opponent or a permanent an opponent controls") are left
+    // to the other writers.
+    let shields: Vec<usize> = (0..effects.len())
+        .filter(|at| effects[*at].get("Shield").is_some())
+        .collect();
+    let [at] = shields.as_slice() else {
         return;
     };
+    let at = *at;
     let shield = &effects[at];
     let Some(fields) = shield.get("Shield") else {
         return;

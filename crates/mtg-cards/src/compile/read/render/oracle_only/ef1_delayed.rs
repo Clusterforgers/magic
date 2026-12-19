@@ -87,7 +87,12 @@ fn event_later(value: &Value, effects: &[Value]) -> Vec<String> {
     let plain = map
         .keys()
         .all(|key| matches!(key.as_str(), "when" | "effects" | "this_turn" | "once"));
-    let Some(when) = delayed.get("when").filter(|when| plain && when.get("StepBegins").is_none()) else {
+    // A move ("dies") or a cast ("When you next cast an artifact spell this turn"): the events whose object the steps
+    // name as the writers of triggers do.
+    let Some(when) = delayed
+        .get("when")
+        .filter(|when| plain && (when.get("ZoneChange").is_some() || when.get("SpellCast").is_some()))
+    else {
         return Vec::new();
     };
     let once = delayed.get("once").is_none_or(|once| *once == json!(true));
@@ -233,14 +238,21 @@ fn named_back(sentence: &str, name: &str) -> String {
     }
 }
 
-/// The kind a target is named back by: "spell" or its first card type ("creature"), else "permanent".
+/// The kind a target is named back by: "creature" for any creature ("that creature" of an artifact creature), else its
+/// first card type ("spell", "artifact"), else "permanent".
 fn noun(target: &Value) -> String {
     let filter = target.pointer("/what/Object").and_then(Value::as_array);
     let filter = filter.map_or_default(Vec::as_slice);
-    filter
+    let types: Vec<&str> = filter
         .iter()
-        .find_map(|part| part.get("Type").and_then(Value::as_str))
-        .map_or_else(|| "permanent".to_owned(), str::to_lowercase)
+        .filter_map(|part| part.get("Type").and_then(Value::as_str))
+        .collect();
+    let kind = if types.contains(&"Creature") {
+        Some("Creature")
+    } else {
+        types.first().copied()
+    };
+    kind.map_or_else(|| "permanent".to_owned(), str::to_lowercase)
 }
 
 /// The target as the renderers name it ("target creature you control").

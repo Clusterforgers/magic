@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use super::super::super::conditional::condition_texts;
 use super::super::super::selectors::{Form, phrase_text, spec_text};
 use super::twin_json::{inner_mut, lowered};
-use super::w4d_parts::{heads, parts, with_effects};
+use super::w4d_parts::{capitalized, heads, parts, with_effects};
 use crate::ability::Ability;
 use crate::refs::{TargetSpec, Targetable};
 use crate::value::Condition;
@@ -32,6 +32,10 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     else {
         return;
     };
+    // Draws and counters; the other steps (tokens, damage, copies) say the bigger number in their own words.
+    if !matches!(kind.as_str(), "Draw" | "PutCounters") {
+        return;
+    }
     let Some(when) = fields.get("count").and_then(|count| count.get("When")) else {
         return;
     };
@@ -64,6 +68,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             for condition in &held {
                 found.push(format!("{first} If {condition}, {step} instead."));
                 found.push(format!("{first} If {condition}, instead {step}."));
+                found.push(format!("{first} {} instead if {condition}.", capitalized(step)));
             }
         }
     }
