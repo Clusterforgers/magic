@@ -545,7 +545,7 @@ fn crackle_with_power_deals_five_times_x_to_each_target(
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(
         Scenario::new(seats)
-            .hand(0, [draft("crackle_with_power")])
+            .hand(0, [corpus::card("Crackle with Power").unwrap()])
             .battlefield(0, (0..5).map(|_| ready(mountain()))),
     )?;
     let target = driver.target_player(1);
