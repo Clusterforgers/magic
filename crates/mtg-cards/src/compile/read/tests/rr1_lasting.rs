@@ -10,29 +10,47 @@ fn ability(value: Value) -> Ability {
     serde_json::from_value(value).expect("an ability")
 }
 
+/// The JSON object of one key and the fields.
+fn object_of(key: &str, fields: Vec<(&str, Value)>) -> Value {
+    let body = fields
+        .into_iter()
+        .map(|(name, value)| (name.to_owned(), value))
+        .collect();
+    json!({ key: Value::Object(body) })
+}
+
 /// A spell of the targets and the steps.
 fn spell(targets: Value, effects: Value) -> Ability {
-    ability(json!({ "Spell": { "targets": targets, "effects": effects } }))
+    ability(object_of(
+        "Spell",
+        vec![("targets", targets), ("effects", effects)],
+    ))
 }
 
 /// An activated ability of the cost, the targets and the steps.
 fn activated(cost: Value, targets: Value, effects: Value) -> Ability {
-    ability(json!({ "Activated": { "cost": cost, "targets": targets, "effects": effects } }))
+    ability(object_of(
+        "Activated",
+        vec![("cost", cost), ("targets", targets), ("effects", effects)],
+    ))
 }
 
 /// A trigger of the event, the targets and the steps.
 fn triggered(when: Value, targets: Value, effects: Value) -> Ability {
-    ability(json!({ "Triggered": { "when": when, "targets": targets, "effects": effects } }))
+    ability(object_of(
+        "Triggered",
+        vec![("when", when), ("targets", targets), ("effects", effects)],
+    ))
 }
 
 /// A rule for the duration.
 fn rule(rule: Value, duration: &str) -> Value {
-    json!({ "Rule": { "rule": rule, "duration": duration } })
+    object_of("Rule", vec![("rule", rule), ("duration", json!(duration))])
 }
 
 /// One target of the predicates.
 fn object(preds: Value) -> Value {
-    json!({ "what": { "Object": preds } })
+    object_of("what", vec![("Object", preds)])
 }
 
 /// "Whenever ~ attacks".
@@ -47,27 +65,32 @@ fn enters() -> Value {
 
 /// The players can't cast spells but those the filter keeps out.
 fn cant_cast(who: Value, filter: Value) -> Value {
-    json!({ "Cant": { "who": who, "action": { "Cast": { "filter": filter } } } })
+    let action = object_of("Cast", vec![("filter", filter)]);
+    object_of("Cant", vec![("who", who), ("action", action)])
 }
 
 /// The two steps of detaining the permanents for the duration, both halves or only the combat half.
 fn detain(what: Value, duration: &str, whole: bool) -> Value {
-    let mut steps = vec![
-        json!({ "Continuous": { "affected": what, "mods": ["CantAttack", "CantBlock"], "duration": duration } }),
+    let held = vec![
+        ("affected", what.clone()),
+        ("mods", json!(["CantAttack", "CantBlock"])),
+        ("duration", json!(duration)),
     ];
+    let mut steps = vec![object_of("Continuous", held)];
     if whole {
+        let action = json!({ "ActivateKind": { "kind": "Every" } });
         steps.push(rule(
-            json!({ "Cant": { "who": what, "action": { "ActivateKind": { "kind": "Every" } } } }),
+            object_of("Cant", vec![("who", what), ("action", action)]),
             duration,
         ));
     }
-    json!(steps)
+    Value::Array(steps)
 }
 
 /// The next spell of the kind gets the benefit this turn.
 fn next_spell(what: Value, benefit: Value) -> Value {
     rule(
-        json!({ "NextSpell": { "what": what, "benefit": benefit } }),
+        object_of("NextSpell", vec![("what", what), ("benefit", benefit)]),
         "UntilEndOfTurn",
     )
 }
@@ -188,6 +211,38 @@ fn next_spell(what: Value, benefit: Value) -> Value {
     spell(json!([]), json!([next_spell(json!([{ "Type": "Creature" }]), json!("Flash")), { "Draw": {} }])),
     "The next creature card you play this turn can be played as though it had flash. Draw a card."
 )]
+#[case::rules_then_a_target(
+    spell(json!([{ "what": { "Either": ["Player", { "Object": [{ "Type": "Planeswalker" }] }] } }]), json!([
+        rule(json!({ "CantGainLife": "EachPlayer" }), "UntilEndOfTurn"),
+        { "DealDamage": { "to": { "Target": 0 }, "amount": 3 } }
+    ])),
+    "Players can't gain life this turn. ~ deals 3 damage to target player or planeswalker."
+)]
+#[case::that_creature_blocks(
+    spell(json!([object(json!([{ "Type": "Creature" }, { "Not": { "ControlledBy": "You" } }]))]), json!([{ "Untap": { "what": { "Target": 0 } } }, rule(json!({ "MustBlock": { "Target": 0 } }), "UntilEndOfTurn")])),
+    "Untap target creature you don't control. That creature blocks this turn if able."
+)]
+#[case::two_next_spells(
+    triggered(attacks(), json!([]), json!([
+        next_spell(json!([{ "Type": "Instant" }]), json!({ "Keyword": "Cascade" })),
+        next_spell(json!([{ "Type": "Sorcery" }]), json!({ "Keyword": "Cascade" }))
+    ])),
+    "Whenever ~ attacks, the next instant spell and the next sorcery spell you cast this turn each have cascade."
+)]
+#[case::two_next_spells_apart(
+    triggered(attacks(), json!([]), json!([
+        next_spell(json!([{ "Type": "Instant" }]), json!({ "Keyword": "Cascade" })),
+        next_spell(json!([{ "Type": "Sorcery" }]), json!({ "Keyword": "Cascade" }))
+    ])),
+    "Whenever ~ attacks, the next instant spell you cast this turn has cascade. The next sorcery spell you cast this turn has cascade."
+)]
+#[case::dealt_damage_this_way(
+    spell(json!([{ "what": "AnyTarget" }]), json!([
+        { "DealDamage": { "source": "This", "to": { "Target": 0 }, "amount": 3 } },
+        rule(json!({ "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, { "DamagedBy": "This" }] } }), "UntilEndOfTurn")
+    ])),
+    "~ deals 3 damage to any target. A creature dealt damage this way can't be regenerated this turn."
+)]
 fn a_lasting_rule_writes(#[case] ability: Ability, #[case] printed: &str) {
     let texts = written_variants(&ability);
     assert!(
@@ -236,6 +291,17 @@ fn a_lasting_rule_writes(#[case] ability: Ability, #[case] printed: &str) {
 #[case::and_after_another_subject(
     spell(json!([object(json!([{ "Type": "Creature" }]))]), json!([{ "DealDamage": { "to": { "Target": 0 }, "amount": 1 } }, rule(json!({ "MustAttack": { "Target": 0 } }), "UntilEndOfTurn")])),
     "~ deals 1 damage to target creature and attacks this turn if able."
+)]
+#[case::two_next_spells_of_two_benefits(
+    triggered(attacks(), json!([]), json!([
+        next_spell(json!([{ "Type": "Instant" }]), json!({ "Keyword": "Cascade" })),
+        next_spell(json!([{ "Type": "Sorcery" }]), json!({ "Keyword": "Storm" }))
+    ])),
+    "Whenever ~ attacks, the next instant spell and the next sorcery spell you cast this turn each have cascade."
+)]
+#[case::no_damage_this_way(
+    spell(json!([]), json!([rule(json!({ "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, { "DamagedBy": "This" }] } }), "UntilEndOfTurn")])),
+    "Creatures dealt damage this way can't be regenerated this turn."
 )]
 fn a_near_miss_is_not_written(#[case] ability: Ability, #[case] wrong: &str) {
     let texts = written_variants(&ability);

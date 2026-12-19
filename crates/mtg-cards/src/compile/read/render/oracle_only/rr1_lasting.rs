@@ -31,6 +31,8 @@ struct Said<'a> {
     named: bool,
     /// The name a step before the rules binds one chosen object to: "that creature".
     chosen: Option<&'a str>,
+    /// Whether a step before the rules deals damage from the source: "dealt damage this way".
+    dealt: bool,
 }
 
 impl Said<'_> {
@@ -75,7 +77,14 @@ impl Said<'_> {
                 // "Up to one target creature" takes the verb of one.
                 let one = spec.bounds.max == Some(Amount::one());
                 match (self.named, one) {
-                    (true, true) => vec![("it".to_owned(), false)],
+                    (true, true) => {
+                        let mut found = vec![("it".to_owned(), false)];
+                        if matches!(&spec.what, Targetable::Object(Selector(preds)) if preds.contains(&Pred::Type(CardType::Creature)))
+                        {
+                            found.push(("that creature".to_owned(), false));
+                        }
+                        found
+                    }
                     (true, false) => vec![("they".to_owned(), true)],
                     (false, _) => spec_text(spec)
                         .map(|text| (text, !one))
@@ -85,6 +94,26 @@ impl Said<'_> {
             }
             Ref::Each(selector) => {
                 let mut found = Vec::new();
+                // The objects the source dealt damage to as the ability resolved: "creatures dealt damage this way".
+                let damaged = Pred::DamagedBy(Ref::This);
+                if self.dealt && selector.0.contains(&damaged) {
+                    let rest = Selector(
+                        selector
+                            .0
+                            .iter()
+                            .filter(|pred| **pred != damaged)
+                            .cloned()
+                            .collect(),
+                    );
+                    if let (Some(one), Some(all)) = (
+                        phrase_text(&rest, Form::Each),
+                        phrase_text(&rest, Form::All),
+                    ) {
+                        found.push((format!("each {one} dealt damage this way"), false));
+                        found.push((format!("a {one} dealt damage this way"), false));
+                        found.push((format!("{all} dealt damage this way"), true));
+                    }
+                }
                 if let Some(each) = phrase_text(selector, Form::Each) {
                     found.push((format!("each {each}"), false));
                 }
@@ -229,7 +258,7 @@ fn static_sentences(said: &Said, rule: &GameRule, duration: &Duration) -> Vec<St
         from: ZoneKind::Battlefield,
     });
     let mut found = Vec::new();
-    for text in statics.iter().take(3) {
+    for text in &statics {
         let Some(text) = text.strip_suffix('.') else {
             continue;
         };
@@ -375,6 +404,51 @@ fn next_spell(what: &Selector, benefit: &SpellBenefit, duration: &Duration) -> V
         found.push(format!(
             "the next {card} card you play{when} can be played as though it had flash"
         ));
+    }
+    found
+}
+
+/// "the next instant spell and the next sorcery spell you cast this turn each have cascade": two next spells of one
+/// benefit for one while, also each in a sentence of its own.
+fn next_spells(first: &Effect, second: &Effect) -> Vec<String> {
+    let (
+        Effect::Rule {
+            rule: GameRule::NextSpell { what: one, benefit },
+            duration,
+        },
+        Effect::Rule {
+            rule:
+                GameRule::NextSpell {
+                    what: other,
+                    benefit: same,
+                },
+            duration: again,
+        },
+    ) = (first, second)
+    else {
+        return Vec::new();
+    };
+    let when = match duration {
+        Duration::UntilEndOfTurn => " this turn",
+        Duration::Forever => "",
+        _ => return Vec::new(),
+    };
+    let (true, Some(one_kind), Some(other_kind), Some(gets)) = (
+        benefit == same && duration == again,
+        spell_kind(one),
+        spell_kind(other),
+        benefit_words(benefit).and_then(|gets| gets.strip_prefix("has ").map(str::to_owned)),
+    ) else {
+        return Vec::new();
+    };
+    let mut found = vec![format!(
+        "the next {one_kind} and the next {other_kind} you cast{when} each have {gets}"
+    )];
+    if let (Some(alone), Some(then)) = (
+        next_spell(one, benefit, duration).first(),
+        next_spell(other, benefit, duration).first(),
+    ) {
+        found.push(format!("{alone}. {}", upper_first(then)));
     }
     found
 }
@@ -537,7 +611,11 @@ fn rule_run(said: &Said, effects: &[Effect]) -> Option<(Vec<Vec<String>>, Range<
     let mut at = 0;
     while at < effects.len() {
         let pair = match effects.get(at + 1) {
-            Some(next) => detained(said, &effects[at], next),
+            Some(next) => {
+                let mut pair = detained(said, &effects[at], next);
+                pair.extend(next_spells(&effects[at], next));
+                pair
+            }
             None => Vec::new(),
         };
         let (unit, width) = if pair.is_empty() {
@@ -602,6 +680,19 @@ pub(super) fn with_steps(ability: &Ability, kept: &[Effect]) -> Ability {
         *effects = kept.to_vec();
     }
     part
+}
+
+/// Whether a step deals damage from the source of the ability.
+fn dealt(steps: &[Effect]) -> bool {
+    steps.iter().any(|step| {
+        matches!(
+            step,
+            Effect::DealDamage {
+                source: None | Some(Ref::This),
+                ..
+            }
+        )
+    })
 }
 
 /// The name the last step that chooses one object binds it to.
@@ -673,6 +764,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             targets,
             named,
             chosen: chosen(effects),
+            dealt: dealt(effects),
         };
         rule_run(&said, effects)
     }) else {
@@ -684,6 +776,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         targets,
         named,
         chosen: chosen(before),
+        dealt: dealt(before),
     };
     let Some((units, again)) = rule_run(&said, effects) else {
         return;
@@ -694,9 +787,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let tails: Vec<String> = if after.is_empty() {
         vec![String::new()]
     } else {
-        // Steps after the rules are written alone, so they name no target.
+        // Steps after the rules name the targets first only when nothing before them names a target.
+        let first = !serde_json::to_string(&effects[..run.end])
+            .is_ok_and(|text| text.contains("{\"Target\":"));
         let spell = Ability::Spell {
-            targets: Vec::new(),
+            targets: if first { targets.to_vec() } else { Vec::new() },
             effects: after.to_vec(),
         };
         written_variants(&spell)

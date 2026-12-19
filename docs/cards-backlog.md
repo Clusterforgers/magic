@@ -113,7 +113,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (dl1) The four Delves boss deck cards on the content test's pending list play automatically: Leonin Relic-Warder (linked triggers), Wayta, Trainer Prodigy (a reduction counting its own targets), Ripples of Potential (proliferate binds its permanents), Plumb the Forbidden (the per-sacrifice copy)
 - [ ] (dl2) The 146 boss deck cards that play from Forge or read drafts reach the test corpus, so the simulator plays them: a corpus that loads approved drafts, or drafts the checker accepts.
 - [ ] (t16c) The follow-up of a destroy read and written by the compiler ("If an artifact is destroyed this way, its controller draws a card" as an `If` of `Performed`; the checker writes it, the compiler does not read it); frees Acolyte Hybrid
-- [ ] (t16d) The single wording left on Warhammer 40,000 cards: "the next spell you cast this turn has cascade", "life lost this turn" as an amount, "a card exiled with it", "choose ... at random"
+- [ ] (t16d) The single wording left on Warhammer 40,000 cards: "life lost this turn" as an amount, "a card exiled with it", "choose ... at random"
 - [ ] (c10) Unread spell, trigger and activated wordings ranked by `mtg-cli coverage`: one piece per family left (quoted tokens, goad, counters, pump, manlands, graveyard, flicker, damage, draw and discard)
 - [ ] (c10s-a) Mana spent to cast a spell as an amount ("the amount of mana spent to cast this spell", "that spell"): Wurmquake, Manaform Hellkite, Prossh, Gyrus, Kurbis, Marath
 - [ ] (c10s-b) Differences and "whichever is greater" as amounts: Sandstone Oracle, Slithermuse, Hit the Mother Lode, Tales of the Ancestors, Prophet of the Scarab, Willowdusk
@@ -141,7 +141,8 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r1auha) Votes left: more than two choices (Council Guardian), names of two words (Travel Through Caradhras), votes for players and objects with counts (Círdan); frees about 15 cards
 - [ ] (r1auhb) Villainous choices left: "Then" before the subject, "that opponent" and "each opponent who" subjects, a target's owner; frees about 10 cards (This Is How It Ends)
 - [ ] (r1auj) Piles that the controller separates or of permanents and targets (Steam Augury, Boneyard Parley, Make an Example)
-- [ ] (mo1e2) Mode effects no writer words, one card each by the blame's "effect Modal mode" leaves: Continuous (Stone by Sunlight, Tifa's Limit Break), Rule (Incite War, Tax Collector, Suncleanser), Move (Get Out, Resistance Is Futile), Destroy (Bumi Bash, Scaled Destruction), CreateToken, If, RemoveCounters; `render/oracle_only/mo1e_modes.rs`
+- [ ] (mo1e2) Mode effects no writer words, one card each by the blame's "effect Modal mode" leaves: Continuous (Stone by Sunlight, Tifa's Limit Break), Rule (Tax Collector, Suncleanser), Move (Get Out, Resistance Is Futile), Destroy (Bumi Bash, Scaled Destruction), CreateToken, If, RemoveCounters; `render/oracle_only/mo1e_modes.rs`
+- [ ] (rr1b) Rules and passes the ledger still names: exiles with a permission to play the card (about 250 clauses with other heads, "Choose one of them. You may play that card this turn."), a chosen object's forced block (Crashing Boars), a group said again ("Those creatures attack this turn if able."), choices for each player in a pass
 - [ ] (mo1d) Mode headers left: "Choose X. You may choose the same mode more than once." (Doomsday Confluence: the engine asks X after the modes, CR 601.2b), "you may pay {G} up to three times. When you pay this cost one or more times, choose up to that many" (Tranquil Frillback, Hawkeye; `PayAnyTimes` with a most, a reflexive choice of modes)
 
 ## Checker and proposals

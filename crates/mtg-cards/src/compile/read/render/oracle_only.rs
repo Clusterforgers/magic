@@ -473,8 +473,6 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     per_spell_cast::add(ability, texts);
     pump_and_unblockable::add(ability, texts);
     repeat_modes::add(ability, texts);
-    rr1_lasting::add(ability, texts);
-    rr1_passes::add(ability, texts);
     search_up_to_x::add(ability, texts);
     shield_group::add(ability, texts);
     triggering_pump::add(ability, texts);
@@ -592,9 +590,11 @@ pub(super) fn add_last(ability: &Ability, texts: &mut Vec<String>) {
     r304c_wordings::add(ability, texts);
 }
 
-/// Adds the wordings of fix pass 9 and of round 7 (r7c), a search of your library and/or graveyard, and fix20's
-/// "each player ..., then ..." join.
+/// Adds the wordings of fix pass 9 and of round 7 (r7c), a search of your library and/or graveyard, fix20's "each
+/// player ..., then ..." join, and rr1's lasting rules and passes over the targets.
 fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
+    rr1_lasting::add(ability, texts);
+    rr1_passes::add(ability, texts);
     fix9_wordings::add(ability, texts);
     mo1e_modes::add(ability, texts);
     r7c_searches::add(ability, texts);

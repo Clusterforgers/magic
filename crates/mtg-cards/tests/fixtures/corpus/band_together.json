@@ -1,0 +1,131 @@
+{
+  "object": "card",
+  "id": "500d4158-a29c-425e-a492-001061e5d286",
+  "oracle_id": "a8631e87-bfc3-463b-bdd1-974ea1d79ae4",
+  "multiverse_ids": [
+    683266
+  ],
+  "arena_id": 93192,
+  "tcgplayer_id": 590129,
+  "cardmarket_id": 796790,
+  "name": "Band Together",
+  "lang": "en",
+  "released_at": "2024-11-15",
+  "uri": "https://api.scryfall.com/cards/500d4158-a29c-425e-a492-001061e5d286",
+  "scryfall_uri": "https://scryfall.com/card/j25/634/band-together?utm_source=api",
+  "layout": "normal",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T02:10:54Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/5/0/500d4158-a29c-425e-a492-001061e5d286.jpg?1783908654",
+    "normal": "https://cards.scryfall.io/normal/front/5/0/500d4158-a29c-425e-a492-001061e5d286.jpg?1783908654",
+    "large": "https://cards.scryfall.io/large/front/5/0/500d4158-a29c-425e-a492-001061e5d286.jpg?1783908654",
+    "png": "https://cards.scryfall.io/png/front/5/0/500d4158-a29c-425e-a492-001061e5d286.png?1783908654",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/5/0/500d4158-a29c-425e-a492-001061e5d286.jpg?1783908654",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/5/0/500d4158-a29c-425e-a492-001061e5d286.jpg?1783908654",
+    "thumb": "https://cards.scryfall.io/thumb/front/5/0/500d4158-a29c-425e-a492-001061e5d286.webp?1783908654",
+    "grid": "https://cards.scryfall.io/grid/front/5/0/500d4158-a29c-425e-a492-001061e5d286.webp?1783908654",
+    "display": "https://cards.scryfall.io/display/front/5/0/500d4158-a29c-425e-a492-001061e5d286.webp?1783908654",
+    "art": "https://cards.scryfall.io/art/front/5/0/500d4158-a29c-425e-a492-001061e5d286.webp?1783908654",
+    "crop": "https://cards.scryfall.io/crop/front/5/0/500d4158-a29c-425e-a492-001061e5d286.webp?1783908654",
+    "jpeg": "https://cards.scryfall.io/normal/front/5/0/500d4158-a29c-425e-a492-001061e5d286.jpg?1783908654"
+  },
+  "mana_cost": "{2}{G}",
+  "cmc": 3.0,
+  "type_line": "Instant",
+  "oracle_text": "Up to two target creatures you control each deal damage equal to their power to another target creature.",
+  "colors": [
+    "G"
+  ],
+  "color_identity": [
+    "G"
+  ],
+  "keywords": [],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+  },
+  "games": [
+    "paper",
+    "arena"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": false,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": true,
+  "variation": false,
+  "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+  "set": "j25",
+  "set_name": "Foundations Jumpstart",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/500d4158-a29c-425e-a492-001061e5d286/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aa8631e87-bfc3-463b-bdd1-974ea1d79ae4&unique=prints",
+  "collector_number": "634",
+  "digital": false,
+  "rarity": "common",
+  "flavor_text": "In times of peril, the vision the ancient paruns had for their city comes into focus.",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist": "Josh Hass",
+  "artist_ids": [
+    "8fa1fdf0-96d6-46f4-a7ff-b1c0257c3735"
+  ],
+  "illustration_id": "04577678-4683-46ea-97d0-f148fd86093b",
+  "border_color": "black",
+  "frame": "2015",
+  "full_art": false,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "edhrec_rank": 13176,
+  "penny_rank": 15606,
+  "prices": {
+    "usd": "0.28",
+    "usd_foil": null,
+    "usd_etched": null,
+    "eur": "0.06",
+    "eur_foil": null,
+    "tix": null
+  },
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=683266&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBand%2BTogether",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBand%2BTogether",
+    "edhrec": "https://edhrec.com/route/?cc=Band+Together"
+  },
+  "purchase_uris": {
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590129%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796790&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Band+Together&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+  }
+}

@@ -3,23 +3,34 @@
 //! equal to its power to another target as "each deal damage equal to their power to"; near misses (a group sacrificed
 //! one at a time, toughness for power, another source) are never written so.
 use super::*;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 /// A spell of the targets and the steps.
 fn spell(targets: Value, effects: Value) -> Ability {
-    serde_json::from_value(json!({ "Spell": { "targets": targets, "effects": effects } }))
-        .expect("a spell")
+    let body = Map::from_iter([
+        ("targets".to_owned(), targets),
+        ("effects".to_owned(), effects),
+    ]);
+    serde_json::from_value(json!({ "Spell": Value::Object(body) })).expect("a spell")
 }
 
 /// A target of the predicates and bounds.
 fn target(preds: Value, min: u32, max: u32) -> Value {
-    json!({ "what": { "Object": preds }, "bounds": { "min": min, "max": max } })
+    let what = Map::from_iter([("Object".to_owned(), preds)]);
+    json!({ "what": Value::Object(what), "bounds": { "min": min, "max": max } })
 }
 
 /// A pass over the first target that does the steps at the beginning of the next end step.
 fn later(steps: Value) -> Value {
+    let delayed = Map::from_iter([
+        (
+            "when".to_owned(),
+            json!({ "StepBegins": { "step": "End" } }),
+        ),
+        ("effects".to_owned(), steps),
+    ]);
     json!({ "RepeatEach": { "over": { "Target": 0 }, "as": "it", "effects": [
-        { "DelayedTrigger": { "when": { "StepBegins": { "step": "End" } }, "effects": steps } }
+        { "DelayedTrigger": Value::Object(delayed) }
     ] } })
 }
 
