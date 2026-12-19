@@ -17,11 +17,6 @@ pub(super) fn w4a_condition_texts(condition: &Condition) -> Vec<String> {
     out.extend(crate::compile::read::rmt7_atoms::rmt7_none_controlled(
         condition,
     ));
-    for more in super::super::super::gn1js_objects::gn1js_more(condition) {
-        if !out.contains(&more) {
-            out.push(more);
-        }
-    }
     match condition {
         Condition::Not(inner) if **inner == Condition::Performed => {
             out.push("you can't".to_owned());
@@ -30,6 +25,12 @@ pub(super) fn w4a_condition_texts(condition: &Condition) -> Vec<String> {
         Condition::Matches { subject, selector } => out.extend(w4a_matches(subject, selector)),
         Condition::Compare { left, op, right } => out.extend(w4a_compare(left, *op, right)),
         _ => {}
+    }
+    // Last, so that the wordings before keep their places: one wording of a chain says each condition alike (gn1js).
+    for more in super::super::super::gn1js_objects::gn1js_more(condition) {
+        if !out.contains(&more) {
+            out.push(more);
+        }
     }
     out
 }

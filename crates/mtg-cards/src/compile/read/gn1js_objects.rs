@@ -602,8 +602,10 @@ const GN1JS_PAID_COSTS: [(&str, &str); 6] = [
     ("returned", "Return"),
 ];
 
-/// Whether a wording of an activated ability names as paid ("the returned creature", "the discarded card") only
-/// objects its cost pays that way: the cost says the verb, and a card type the object has when it names any.
+/// Whether a wording of an activated ability names an object by what was done to it only after the cost or an earlier
+/// step did it: "a Saproling was sacrificed this way" after the cost or an earlier sentence, "the discarded card's mana
+/// value" after any words that discard, and a paid object of its cost's card type ("the returned creature" is not a
+/// returned land). "The exiled card" may be one another ability exiled (CR 607), so it is any.
 pub(super) fn gn1js_paid_named(ability: &Ability, text: &str) -> bool {
     if !matches!(ability, Ability::Activated { .. }) {
         return true;
@@ -611,20 +613,6 @@ pub(super) fn gn1js_paid_named(ability: &Ability, text: &str) -> bool {
     let Some((cost, effect)) = text.split_once(": ") else {
         return true;
     };
-    // "a Saproling was sacrificed this way": the cost or an earlier sentence did it; "the discarded card's mana value":
-    // the cost or any words before.
-    let done = GN1JS_PAID_COSTS.iter().all(|(past, verb)| {
-        let verb_said = |before: &str| {
-            cost.contains(verb) || before.to_lowercase().contains(&verb.to_lowercase())
-        };
-        let this_way = effect
-            .match_indices(&format!(" {past} this way"))
-            .all(|(at, _)| verb_said(&effect[..effect[..at].rfind(". ").map_or(0, |dot| dot + 2)]));
-        let named = effect
-            .match_indices(&format!("the {past} "))
-            .all(|(at, _)| verb_said(&effect[..at]));
-        this_way && named
-    });
     let types = [
         "creature",
         "artifact",
@@ -632,23 +620,32 @@ pub(super) fn gn1js_paid_named(ability: &Ability, text: &str) -> bool {
         "enchantment",
         "planeswalker",
     ];
-    done && GN1JS_PAID
-        .iter()
-        .filter(|phrase| effect.contains(*phrase))
-        .all(|phrase| {
-            let mut words = phrase.split(' ').skip(1);
-            let (Some(past), Some(noun)) = (words.next(), words.next()) else {
-                return true;
-            };
-            let imperative = GN1JS_PAID_COSTS
-                .iter()
-                .find(|(said, _)| *said == past)
-                .map(|(_, imperative)| *imperative);
-            let of_its_kind = !types.contains(&noun)
-                || cost.contains(noun)
-                || !types.iter().any(|kind| cost.contains(kind));
-            imperative.is_some_and(|imperative| cost.contains(imperative)) && of_its_kind
-        })
+    GN1JS_PAID_COSTS.iter().all(|(past, verb)| {
+        let said = |before: &str| before.to_lowercase().contains(&verb.to_lowercase());
+        let this_way = effect
+            .match_indices(&format!(" {past} this way"))
+            .all(|(at, _)| {
+                cost.contains(verb)
+                    || said(&effect[..effect[..at].rfind(". ").map_or(0, |dot| dot + 2)])
+            });
+        let named = *past == "exiled"
+            || effect
+                .match_indices(&format!("the {past} "))
+                .all(|(at, _)| {
+                    if !cost.contains(verb) {
+                        return said(&effect[..at]);
+                    }
+                    // A paid object of a card type is of the cost's type, when the cost names one.
+                    let noun = effect[at..].split(' ').nth(2).unwrap_or_default();
+                    let noun = noun.trim_end_matches(|c: char| !c.is_alphabetic());
+                    let noun = noun.strip_suffix("'s").unwrap_or(noun);
+                    !types.contains(&noun)
+                        || cost.contains(noun)
+                        || !types.iter().any(|kind| cost.contains(kind))
+                        || said(&effect[..at])
+                });
+        this_way && named
+    })
 }
 
 /// Adds "draw an additional card" for a last step that draws one card under a condition after an earlier step that
