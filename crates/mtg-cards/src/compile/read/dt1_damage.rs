@@ -635,7 +635,16 @@ pub(super) fn dt1_for_each_wordings(
             let Some(at) = text.rfind(&dealt) else {
                 continue;
             };
-            let end = text[at..].find('.').map_or(text.len(), |end| at + end);
+            // The count follows the recipient, before the next step of the sentence.
+            let rest = &text[at..];
+            let end = [".", " and ", ", "]
+                .iter()
+                .filter_map(|mark| rest.find(mark))
+                .min()
+                .map_or(text.len(), |end| at + end);
+            if text[at..end].contains(" for each ") {
+                continue;
+            }
             let new = format!("{} {counted}{}", &text[..end], &text[end..]);
             if !texts.contains(&new) {
                 texts.push(new);
