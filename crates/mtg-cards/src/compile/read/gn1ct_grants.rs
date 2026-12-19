@@ -302,3 +302,82 @@ pub(super) fn gn1ct_same_name_wordings(
         }
     }
 }
+
+/// Adds the wordings of a static ability that makes a group Equipment with an equip cost and an ability for the
+/// creature they equip: "Clues you control are Equipment in addition to their other types and have "Equipped creature
+/// gets +2/+0" and equip {2}.", "Each noncreature Food you control is an Equipment with equip {1} and "Equipped
+/// creature gets +1/+1."".
+pub(super) fn gn1ct_equipment_wordings(ability: &Ability, texts: &mut Vec<String>) {
+    use super::render::capitalize;
+    use super::selectors::{Form, phrase_text};
+    use crate::keyword::Keyword;
+    use crate::modify::Modification;
+    let Ability::Static {
+        affected: crate::refs::Ref::Each(group),
+        mods,
+        condition: None,
+        defining: false,
+        ..
+    } = ability
+    else {
+        return;
+    };
+    let (mut equip, mut given, mut typed) = (None, None, false);
+    for change in mods {
+        match change {
+            Modification::AddKeyword(keyword @ Keyword::Equip(_)) if equip.is_none() => {
+                equip = Some(keyword.clone());
+            }
+            Modification::AddSubtype(kind) if kind.0 == "Equipment" => typed = true,
+            Modification::GrantAbility(inner) if given.is_none() => given = Some(inner),
+            _ => return,
+        }
+    }
+    let (Some(Keyword::Equip(crate::cost::Cost(items))), Some(given), true) = (equip, given, typed)
+    else {
+        return;
+    };
+    let [crate::cost::CostItem::Mana(mana)] = items.as_slice() else {
+        return;
+    };
+    let equip = format!("equip {mana}");
+    let quoted: Vec<String> = super::render::variants(given)
+        .iter()
+        .map(|text| text.trim_end_matches('.').to_owned())
+        .collect();
+    let mut more = Vec::new();
+    for inner in &quoted {
+        if let Some(all) = phrase_text(group, Form::All) {
+            more.push(format!(
+                "{} are Equipment in addition to their other types and have \"{inner}\" and {equip}.",
+                capitalize(&all)
+            ));
+        }
+        if let Some(each) = phrase_text(group, Form::Each) {
+            more.push(format!(
+                "Each {each} is an Equipment with {equip} and \"{inner}.\""
+            ));
+        }
+    }
+    for text in more {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
+}
+
+/// Adds "Commander creatures you own have ..." beside "Your commander creatures have ...", as cards print the group.
+pub(super) fn gn1ct_commander_wordings(texts: &mut Vec<String>) {
+    let more: Vec<String> = texts
+        .iter()
+        .filter_map(|text| {
+            text.strip_prefix("Your commander creatures ")
+                .map(|rest| format!("Commander creatures you own {rest}"))
+        })
+        .collect();
+    for text in more {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
+}

@@ -46,6 +46,22 @@ fn reads_back(json: &str, clause: &str) {
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":2,"toughness":0}}],"duration":"UntilEndOfTurn"}},{"Continuous":{"affected":{"Target":0},"mods":[{"GrantAbility":{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Move":{"what":"This","to":{"Battlefield":{}}}}]}}}],"duration":"UntilEndOfTurn"}}]}}"#,
     "Until end of turn, target creature gets +2/+0 and gains \"When this creature dies, return it to the battlefield under its owner's control.\""
 )]
+#[case::equipment_maker(
+    r#"{"Static":{"affected":{"Each":[{"Subtype":"Clue"},{"ControlledBy":"You"}]},"mods":[{"AddKeyword":{"Equip":"{2}"}},{"AddSubtype":"Equipment"},{"GrantAbility":{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":2,"toughness":0}}]}}}]}}"#,
+    "Clues you control are Equipment in addition to their other types and have \"Equipped creature gets +2/+0\" and equip {2}."
+)]
+#[case::each_an_equipment(
+    r#"{"Static":{"affected":{"Each":[{"Subtype":"Food"},{"Not":{"Type":"Creature"}},{"ControlledBy":"You"}]},"mods":[{"AddKeyword":{"Equip":"{1}"}},{"AddSubtype":"Equipment"},{"GrantAbility":{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":1,"toughness":1}}]}}}]}}"#,
+    "Each noncreature Food you control is an Equipment with equip {1} and \"Equipped creature gets +1/+1.\""
+)]
+#[case::static_in_quotes(
+    r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},"Commander",{"OwnedBy":"You"}]},"mods":[{"GrantAbility":{"Static":{"affected":{"Each":[{"Type":"Creature"},"Token",{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":2,"toughness":2}}]}}}]}}"#,
+    "Commander creatures you own have \"Creature tokens you control get +2/+2.\""
+)]
+#[case::static_with_condition_in_quotes(
+    r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},{"Subtype":"Sliver"}]},"mods":[{"GrantAbility":{"Static":{"affected":"This","mods":[{"ModifyPT":{"power":1,"toughness":1}}],"condition":{"Compare":{"left":{"Count":[{"Subtype":"Swamp"},{"ControlledBy":"You"}]},"op":"Ge","right":1}}}}}]}}"#,
+    "All Sliver creatures have \"This creature gets +1/+1 as long as you control a Swamp.\""
+)]
 fn granted_abilities_read_back(#[case] json: &str, #[case] clause: &str) {
     reads_back(json, clause);
 }
@@ -337,6 +353,14 @@ fn groups_and_word_order_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::order_same_name(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":2,"toughness":2}}],"duration":"UntilEndOfTurn"}},{"Continuous":{"affected":{"Each":[{"SharesName":{"Target":0}},{"Not":{"Is":{"Target":0}}},{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":2,"toughness":2}}],"duration":"UntilEndOfTurn"}}]}}"#,
     "Target creature and each other creature that shares a color with it get +2/+2 until end of turn."
+)]
+#[case::grants_equipment_maker(
+    r#"{"Static":{"affected":{"Each":[{"Subtype":"Clue"},{"ControlledBy":"You"}]},"mods":[{"AddKeyword":{"Equip":"{2}"}},{"AddSubtype":"Equipment"},{"GrantAbility":{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":2,"toughness":0}}]}}}]}}"#,
+    "Clues you control are Equipment in addition to their other types and have \"Equipped creature gets +2/+0\" and equip {3}."
+)]
+#[case::grants_static_in_quotes(
+    r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},"Commander",{"OwnedBy":"You"}]},"mods":[{"GrantAbility":{"Static":{"affected":{"Each":[{"Type":"Creature"},"Token",{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":2,"toughness":2}}]}}}]}}"#,
+    "Commander creatures you own have \"Creature tokens you control get +1/+1.\""
 )]
 fn near_misses_are_refused(#[case] json: &str, #[case] clause: &str) {
     assert!(!written(json, clause), "{clause}");
