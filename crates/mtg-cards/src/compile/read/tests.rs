@@ -1286,6 +1286,7 @@ mod gn1jh_hand_pick;
 mod gn1q_cast;
 mod gn1q_combat;
 mod gn1q_enters;
+mod gn1ct_writers;
 mod gn1q_rules;
 mod gn1qb_casts;
 mod mo1e_modes;
