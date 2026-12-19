@@ -948,7 +948,12 @@ fn taken_text(said: &Selector, count: &Amount) -> Option<String> {
         return Some(format!("X {}", phrase_text(said, Form::Targets)?));
     }
     let Amount::Fixed(number) = count else {
-        return None;
+        // "cards from your graveyard equal to the number of opponents you have".
+        return Some(format!(
+            "{} equal to {}",
+            phrase_text(said, Form::Targets)?,
+            super::defining::value_text(count)?
+        ));
     };
     if *number == 1 {
         let text = phrase_text(said, Form::Subject)?;

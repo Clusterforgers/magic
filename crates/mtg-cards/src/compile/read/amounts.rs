@@ -390,6 +390,9 @@ pub fn for_each_text(counted: &Amount) -> Option<String> {
     if let Some(text) = super::r374_counts::r374_each_text(counted) {
         return Some(text);
     }
+    if let Some(text) = super::gn1ct_counts::gn1ct_each_text(counted) {
+        return Some(text);
+    }
     Some(match counted {
         Amount::Sum(parts) if parts.len() > 1 => parts
             .iter()

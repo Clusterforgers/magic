@@ -1181,6 +1181,13 @@ pub(super) fn given_text(mods: &[Modification]) -> Option<String> {
                 super::rmt7_atoms::rmt7_bracketed_loyalty(ability, render::ability(ability)?)?
             ))
         }
+        // A static ability in quotes: "Creature tokens you control get +2/+2".
+        [Modification::GrantAbility(ability)]
+            if matches!(**ability, Ability::Static { .. })
+                && super::e10c_granted::e10c_given_text(mods).is_none() =>
+        {
+            Some(format!("\"{}\"", render::ability(ability)?))
+        }
         [Modification::GrantAbility(_), ..] => super::e10c_granted::e10c_given_text(mods),
         [
             keyword @ Modification::AddKeyword(_),

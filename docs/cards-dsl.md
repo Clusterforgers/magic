@@ -93,7 +93,7 @@ A printed gap makes the card `Manual` and attaches no rules; `support` computes 
 - `Target(i)` is the set chosen for the i-th `TargetSpec`; an effect on a set applies to each member.
 - A `Selector` is a list of `Pred`s that must all hold; the zone is the battlefield unless `In(zone)` says otherwise. A side of an `AnyOf` that is several qualities is an `R117AllOf`.
 - Values (`Ref`, `Selector`, `Amount`, `Condition`) are evaluated when an effect runs or a pattern is matched and produce no events.
-- One reader and one writer turn every object phrase into a `Selector` and back (`selectors::phrase`, `selectors::phrase_text`), so a new atom works in every effect, trigger, condition and static.
+- One reader and one writer turn every object phrase into a `Selector` and back (`selectors::phrase`, `selectors::phrase_text`), so a new atom works in every effect, trigger, condition and static. The writer says the other card types before "creature" whatever their order in the data, and the zone of a targeted card or of cards whose abilities are had before its owner.
 - "This way" counts (`Destroyed`, `Exiled`, `LifeLostThisWay`) count what the resolving spell or ability has done so far, as the objects last existed.
 - A keyword action abilities wait for ("whenever you investigate") is logged by `Effect::Performed` after its steps and read as `TriggerPattern::Did`.
 - "That much" and "that many" name the amount of an event (`Amount::Triggering`), so only a triggered ability reads them.

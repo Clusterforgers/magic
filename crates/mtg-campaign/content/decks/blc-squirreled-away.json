@@ -397,9 +397,9 @@
       "Warrior": 4,
       "Zombie": 1
     },
-    "tokens": 22,
+    "tokens": 23,
     "counters": 7,
-    "graveyard": 3,
+    "graveyard": 4,
     "creature_commanders": 0
   }
 }

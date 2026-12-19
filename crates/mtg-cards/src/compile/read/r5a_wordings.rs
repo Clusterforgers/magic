@@ -26,6 +26,10 @@ const ROWS: &[(&str, &str)] = &[
         "For each creature card in your graveyard, put a +1/+1 counter on each creature you control",
     ),
     (
+        "Put a +1/+1 counter on each creature you control for each creature card in your graveyard",
+        "For each creature card in your graveyard, put a +1/+1 counter on each creature you control",
+    ),
+    (
         " from an opponent's graveyard to its owner's hand",
         " from an opponent's graveyard to their hand",
     ),
