@@ -180,8 +180,8 @@ fn becomes_part(r: &mut Reader<'_>) -> Option<Vec<Modification>> {
 }
 
 /// The words after "becomes" for colors, creature types and a size at the front of the modifications, and how many
-/// modifications they used.
-fn becoming_text(mods: &[Modification]) -> Option<(String, usize)> {
+/// modifications they used: "a red Elemental", and the colors alone without an article ("red").
+fn becoming_text(mods: &[Modification], plural: bool) -> Option<(String, usize)> {
     let mut used = 0;
     let mut words = Vec::new();
     let mut names = Vec::new();
@@ -197,9 +197,16 @@ fn becoming_text(mods: &[Modification]) -> Option<(String, usize)> {
         words.push(colors_text(found));
         used += 1;
     }
+    let named = !names.is_empty();
     words.extend(names);
     (used > 0).then_some(())?;
     let mut text = words.join(" ");
+    let colors_only = !named && !matches!(mods.get(used), Some(Modification::SetPT { .. }));
+    if colors_only {
+        return Some((text, used));
+    }
+    // A creature type after the colors names one creature: "becomes a black Zombie".
+    (!plural).then_some(())?;
     if let Some(Modification::SetPT { power, toughness }) = mods.get(used) {
         text = format!(
             "{text} with base power and toughness {}/{}",
@@ -293,7 +300,7 @@ fn part_texts(mods: &[Modification], plural: bool) -> Option<(Vec<String>, Strin
     let mut tail = String::new();
     let mut rest = mods;
     while let Some((first, after)) = rest.split_first() {
-        if let Some((text, used)) = becoming_text(rest) {
+        if let Some((text, used)) = becoming_text(rest, plural) {
             parts.push(format!("{} {text}", verbs.becomes));
             rest = &rest[used..];
             continue;
@@ -362,6 +369,16 @@ fn part_texts(mods: &[Modification], plural: bool) -> Option<(Vec<String>, Strin
                 size_text(power)?,
                 size_text(toughness)?
             )),
+            Modification::SetPower(power) => {
+                parts.push(format!("{} base power {}", verbs.has, size_text(power)?));
+            }
+            Modification::SetToughness(toughness) => {
+                parts.push(format!(
+                    "{} base toughness {}",
+                    verbs.has,
+                    size_text(toughness)?
+                ));
+            }
             _ => return None,
         }
     }

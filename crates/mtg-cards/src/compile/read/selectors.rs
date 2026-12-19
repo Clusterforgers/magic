@@ -1549,8 +1549,11 @@ fn names_own_commander(preds: &[Pred]) -> bool {
 
 /// A selector as a phrase, the way `phrase` reads it.
 pub fn phrase_text(selector: &Selector, form: Form) -> Option<String> {
+    if let Some(typed) = super::gn1ct_order::gn1ct_types_first(&selector.0) {
+        return phrase_text(&Selector(typed), form);
+    }
     phrase_text_as_ordered(selector, form).or_else(|| {
-        let zone_first = super::gn1ct_counts::gn1ct_zone_first(&selector.0)?;
+        let zone_first = super::gn1ct_order::gn1ct_zone_first(&selector.0)?;
         phrase_text_as_ordered(&Selector(zone_first), form)
     })
 }
@@ -2150,6 +2153,9 @@ pub fn spec_text(spec: &TargetSpec) -> Option<String> {
             count_word(count)?,
             phrase_text(selector, Form::Targets)?
         ));
+    }
+    if let Some(text) = super::gn1ct_order::gn1ct_one_or_more(spec, selector) {
+        return Some(text);
     }
     if spec.bounds.fixed_min() != Some(0) {
         return None;

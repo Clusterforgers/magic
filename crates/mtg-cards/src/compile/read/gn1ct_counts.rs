@@ -3,7 +3,7 @@
 
 use mtg_core::card::CardType;
 
-use crate::refs::{Pred, Ref, ZoneKind};
+use crate::refs::{Pred, Ref};
 use crate::value::Amount;
 
 /// The words after "for each" of a count of the creatures blocking the card or the creature of the event, or of those
@@ -26,23 +26,4 @@ pub(super) fn gn1ct_each_text(counted: &Amount) -> Option<String> {
         _ => return None,
     };
     Some(format!("{words}{beyond}"))
-}
-
-/// The predicates with the zone of a card moved before its owner, as the words say them ("Elf cards in your
-/// graveyard"); none when no owner comes before a zone.
-pub(super) fn gn1ct_zone_first(preds: &[Pred]) -> Option<Vec<Pred>> {
-    let owner = preds
-        .iter()
-        .position(|pred| matches!(pred, Pred::OwnedBy(_)))?;
-    let zone = preds.iter().position(|pred| {
-        matches!(
-            pred,
-            Pred::In(ZoneKind::Graveyard | ZoneKind::Hand | ZoneKind::Exile)
-        )
-    })?;
-    (owner < zone).then_some(())?;
-    let mut preds = preds.to_vec();
-    let pred = preds.remove(zone);
-    preds.insert(owner, pred);
-    Some(preds)
 }

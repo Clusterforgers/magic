@@ -767,6 +767,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1ct_evasion::gn1ct_evasion_wordings(ability, written_variants, &mut texts);
     super::gn1ct_gains_of::gn1ct_gains_of_wordings(ability, &mut texts);
     super::gn1ct_grants::gn1ct_same_name_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_bite::gn1ct_bite_wordings(ability, written_variants, &mut texts);
     super::r5510_wholes::r5510_add_wholes(ability, &mut texts);
     super::r6018_wholes::r6018_add_wholes(ability, &mut texts);
     super::r6100_wholes::r6100_add_wholes(ability, &mut texts);
