@@ -851,6 +851,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r4704_hooks::r4704_wordings(ability, &mut texts);
     // "that spell or ability's controller" has a meaning only after a trigger about what targets the card.
     texts.retain(|text| super::w19d_suffixes::w19d_targeting_controller(ability, text));
+    // "the discarded card" names what the cost of an activated ability discards (gn1js).
+    texts.retain(|text| super::gn1js_objects::gn1js_paid_named(ability, text));
     // A cost change in life is written only by the wording that names the life; a wording of its mana alone drops it.
     if matches!(ability, Ability::CostModifier { life, .. } if *life > 0) {
         texts.retain(|text| text.contains(" life to ") || text.contains(" life more to "));
@@ -859,6 +861,12 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1j_compose::gn1j_wordings(ability, written_variants, &mut texts);
     // A source and its one target named together.
     super::gn1jg_pairs::gn1jg_wordings(ability, written_variants, &mut texts);
+    // Two last steps under opposite conditions, also beside the wordings of other writers.
+    super::gn1js_objects::gn1js_opposite_wordings(ability, written_variants, &mut texts);
+    super::gn1js_objects::gn1js_same_wordings(ability, written_variants, &mut texts);
+    super::gn1js_objects::gn1js_additional_draws(ability, &mut texts);
+    super::gn1js_objects::gn1js_main_phases(&mut texts);
+    super::gn1js_objects::gn1js_those_counters(&mut texts);
     texts
 }
 
@@ -1694,11 +1702,7 @@ fn wording_choices(effects: &[Effect]) -> Vec<Wording> {
     let conditions = effects
         .iter()
         .filter_map(|effect| match effect {
-            Effect::If { condition, .. } => Some(
-                conditional::condition_texts(condition)
-                    .len()
-                    .max(super::r6d_kind::all_texts(condition).len()),
-            ),
+            Effect::If { condition, .. } => Some(super::gn1js_objects::gn1js_count(condition)),
             _ => None,
         })
         .max()
@@ -3823,8 +3827,7 @@ impl Writer<'_> {
                 then,
                 otherwise,
             } if otherwise.is_empty() => {
-                let texts = super::r6d_kind::texts(condition, self.targets)
-                    .unwrap_or_else(|| conditional::condition_texts(condition));
+                let texts = super::gn1js_objects::gn1js_if_texts(condition, self.targets);
                 let text = texts.get(self.condition).or(texts.first())?;
                 format!("if {text}, {}", self.consequence(condition, then)?)
             }

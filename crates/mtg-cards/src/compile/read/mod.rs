@@ -269,6 +269,8 @@ mod gn1ja_counts;
 mod gn1jb_steps;
 mod gn1jf_riders;
 mod gn1jg_pairs;
+mod gn1js_objects;
+mod gn1js_states;
 mod gn1q_cast;
 mod gn1q_combat;
 mod gn1q_enters;
