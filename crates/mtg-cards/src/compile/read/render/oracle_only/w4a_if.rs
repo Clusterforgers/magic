@@ -131,7 +131,12 @@ fn w4a_if_texts(ability: &Ability, i: usize) -> Vec<String> {
     if !otherwise.is_empty() && i > 0 && matches!(effects.get(i - 1), Some(Effect::If { .. })) {
         return Vec::new();
     }
-    let conditions = w4a_condition_texts(condition);
+    let mut conditions = w4a_condition_texts(condition);
+    super::super::super::gn1js_objects::gn1js_no_card_for_permanent(
+        condition,
+        ability.targets(),
+        &mut conditions,
+    );
     let thens = w4a_steps_texts(ability, i, then);
     let mut out = Vec::new();
     for condition in &conditions {

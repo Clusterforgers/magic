@@ -40,12 +40,12 @@
             "effects": [
               {
                 "Search": {
-                  "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
+                  "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
                   "reveal": true,
-                  "as": "found"
+                  "as": "land"
                 }
               },
-              { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
+              { "Move": { "what": { "Bound": "land" }, "to": "Hand" } },
               { "Shuffle": {} },
               { "GainLife": { "amount": 3 } }
             ]

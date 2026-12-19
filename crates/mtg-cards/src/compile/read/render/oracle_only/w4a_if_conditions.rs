@@ -26,6 +26,14 @@ pub(super) fn w4a_condition_texts(condition: &Condition) -> Vec<String> {
         Condition::Compare { left, op, right } => out.extend(w4a_compare(left, *op, right)),
         _ => {}
     }
+    // Last, so that the wordings before keep their places: one wording of a chain says each condition alike (gn1js).
+    // These wordings know no targets: ~ is never "it" here.
+    for more in super::super::super::gn1js_objects::gn1js_more(condition) {
+        let itself = super::super::super::gn1js_objects::gn1js_it_of_this(condition, &more);
+        if !itself && !out.contains(&more) {
+            out.push(more);
+        }
+    }
     out
 }
 

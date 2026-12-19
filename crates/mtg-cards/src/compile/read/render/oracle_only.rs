@@ -183,6 +183,8 @@ mod paid_return;
 mod paid_steps;
 mod paired_returns;
 mod pay_two_costs;
+mod pe1_exiles;
+mod pe1_permissions;
 mod per_spell_cast;
 mod performed_steps;
 mod plus_one_counters;
@@ -250,6 +252,8 @@ mod rmt1_wholes;
 mod rmt3_wordings;
 mod rmt6_writers;
 mod rmt8_wordings;
+mod rr1_lasting;
+mod rr1_passes;
 mod sacrifice_it;
 mod sacrifice_search;
 mod sacrifice_unless;
@@ -588,9 +592,12 @@ pub(super) fn add_last(ability: &Ability, texts: &mut Vec<String>) {
     r304c_wordings::add(ability, texts);
 }
 
-/// Adds the wordings of fix pass 9 and of round 7 (r7c), a search of your library and/or graveyard, and fix20's
-/// "each player ..., then ..." join.
+/// Adds the wordings of fix pass 9 and of round 7 (r7c), a search of your library and/or graveyard, fix20's "each
+/// player ..., then ..." join, rr1's lasting rules and passes over the targets, and pe1's permissions to play exiled cards.
 fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
+    rr1_lasting::add(ability, texts);
+    rr1_passes::add(ability, texts);
+    pe1_permissions::add(ability, texts);
     fix9_wordings::add(ability, texts);
     mo1e_modes::add(ability, texts);
     r7c_searches::add(ability, texts);

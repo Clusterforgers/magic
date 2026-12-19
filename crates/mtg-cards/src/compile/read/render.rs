@@ -33,6 +33,7 @@ mod g10d_colors;
 mod g11b_redirect;
 mod g11b_unpreventable;
 mod g8e_prevent;
+mod gn1ct_groups;
 mod graveyards;
 mod group_becomes;
 mod hand_returns;
@@ -758,6 +759,17 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r403_hooks::r403_wordings(ability, written_variants, &mut texts);
     super::r4711_drafted::r4711_wordings(ability, written_variants, &mut texts);
     super::r5510_own_cost::r5510_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_grants::gn1ct_grant_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_grants::gn1ct_joined_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_grants::gn1ct_dies_return_wordings(ability, &mut texts);
+    super::gn1ct_instead::gn1ct_instead_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_own_cost::gn1ct_own_cost_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_evasion::gn1ct_evasion_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_gains_of::gn1ct_gains_of_wordings(ability, &mut texts);
+    super::gn1ct_grants::gn1ct_same_name_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_bite::gn1ct_bite_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_grants::gn1ct_equipment_wordings(ability, &mut texts);
+    super::gn1ct_grants::gn1ct_commander_wordings(&mut texts);
     super::r5510_wholes::r5510_add_wholes(ability, &mut texts);
     super::r6018_wholes::r6018_add_wholes(ability, &mut texts);
     super::r6100_wholes::r6100_add_wholes(ability, &mut texts);
@@ -851,6 +863,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r4704_hooks::r4704_wordings(ability, &mut texts);
     // "that spell or ability's controller" has a meaning only after a trigger about what targets the card.
     texts.retain(|text| super::w19d_suffixes::w19d_targeting_controller(ability, text));
+    // "the discarded card" names what the cost of an activated ability discards (gn1js).
+    texts.retain(|text| super::gn1js_objects::gn1js_paid_named(ability, text));
     // A cost change in life is written only by the wording that names the life; a wording of its mana alone drops it.
     if matches!(ability, Ability::CostModifier { life, .. } if *life > 0) {
         texts.retain(|text| text.contains(" life to ") || text.contains(" life more to "));
@@ -859,6 +873,20 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1j_compose::gn1j_wordings(ability, written_variants, &mut texts);
     // A source and its one target named together.
     super::gn1jg_pairs::gn1jg_wordings(ability, written_variants, &mut texts);
+    // Two last steps under opposite conditions, also beside the wordings of other writers.
+    super::gn1js_objects::gn1js_opposite_wordings(ability, written_variants, &mut texts);
+    super::gn1js_objects::gn1js_same_wordings(ability, written_variants, &mut texts);
+    super::gn1js_objects::gn1js_additional_draws(ability, &mut texts);
+    super::gn1js_objects::gn1js_main_phases(&mut texts);
+    super::gn1js_objects::gn1js_those_counters(&mut texts);
+    // An optional first step or a payment around steps the other writers word.
+    super::mp1_optional::mp1_wordings(ability, written_variants, &mut texts);
+    // A trigger event no event writer words, before the steps the others word for a stand-in event.
+    super::zm1_events::zm1_event_wordings(ability, written_variants, &mut texts);
+    // The other wordings of a move and of the card a flicker returns.
+    super::zm1_moves::zm1_move_wordings(ability, &mut texts);
+    // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
+    rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
 }
 
@@ -1312,6 +1340,9 @@ fn written_from(when: &TriggerPattern, effects: &[Effect]) -> ZoneKind {
     ) {
         // "When this card becomes plotted" works from exile, where plotting puts it (CR 702.170a).
         ZoneKind::Exile
+    } else if super::gn1ct_grants::gn1ct_leaves_itself(when) {
+        // "When ~ dies, return it to the battlefield": a leaves-the-battlefield ability looks back (CR 603.10a).
+        ZoneKind::Battlefield
     } else if cycled_itself(when)
         || graveyard_itself(when)
         || returns_itself(effects)
@@ -1694,11 +1725,7 @@ fn wording_choices(effects: &[Effect]) -> Vec<Wording> {
     let conditions = effects
         .iter()
         .filter_map(|effect| match effect {
-            Effect::If { condition, .. } => Some(
-                conditional::condition_texts(condition)
-                    .len()
-                    .max(super::r6d_kind::all_texts(condition).len()),
-            ),
+            Effect::If { condition, .. } => Some(super::gn1js_objects::gn1js_count(condition)),
             _ => None,
         })
         .max()
@@ -3440,6 +3467,7 @@ impl Writer<'_> {
             .or_else(|| hand_returns::all_text(effect))
             .or_else(|| cast::text(effect))
             .or_else(|| self.keyword_action(effect))
+            .or_else(|| super::zm1_moves::zm1_move_text(effect))
     }
 
     /// The effects with a wording of their own: a card returned to the battlefield, the casting and the keyword actions.
@@ -3575,6 +3603,7 @@ impl Writer<'_> {
             .or_else(|| rmt3_enters::rmt3_flash_text(effect))
             .or_else(|| r287_words::r287_text(effect))
             .or_else(|| r307c_words::r307c_text(effect))
+            .or_else(|| super::zm1_moves::zm1_move_text(effect))
     }
 
     /// An exile face down that no player may look at (CR 406.3) reads as the same exile with "face down" after it: "exile
@@ -3823,8 +3852,7 @@ impl Writer<'_> {
                 then,
                 otherwise,
             } if otherwise.is_empty() => {
-                let texts = super::r6d_kind::texts(condition, self.targets)
-                    .unwrap_or_else(|| conditional::condition_texts(condition));
+                let texts = super::gn1js_objects::gn1js_if_texts(condition, self.targets);
                 let text = texts.get(self.condition).or(texts.first())?;
                 format!("if {text}, {}", self.consequence(condition, then)?)
             }
@@ -4645,19 +4673,18 @@ impl Writer<'_> {
         mods: &[Modification],
         duration: &Duration,
     ) -> Option<String> {
-        if let Some(sentence) = self.r7d_land_type(affected, mods, duration).or_else(|| {
-            self.r7d_blocks_source(&Effect::Continuous {
-                affected: affected.clone(),
-                mods: mods.to_vec(),
-                duration: duration.clone(),
+        if let Some(sentence) = self
+            .r7d_land_type(affected, mods, duration)
+            .or_else(|| {
+                self.r7d_blocks_source(&Effect::Continuous {
+                    affected: affected.clone(),
+                    mods: mods.to_vec(),
+                    duration: duration.clone(),
+                })
             })
-        }) {
-            return Some(sentence);
-        }
-        if let Some(sentence) = self.switched(affected, mods, duration) {
-            return Some(sentence);
-        }
-        if let Some(sentence) = self.control(affected, mods, duration) {
+            .or_else(|| self.switched(affected, mods, duration))
+            .or_else(|| self.control(affected, mods, duration))
+        {
             return Some(sentence);
         }
         if *duration == Duration::UntilEndOfTurn
@@ -4698,6 +4725,9 @@ impl Writer<'_> {
             }
             Ref::Target(0) if self.target_is(|what| matches!(what, Targetable::Object(_))) => {
                 (self.name_target()?, true)
+            }
+            Ref::Each(selector) if let Some(subject) = self.gn1ct_shared_subject(selector) => {
+                (subject, true)
             }
             Ref::Each(selector) => {
                 let phrase = phrase_text(selector, Form::All)?;

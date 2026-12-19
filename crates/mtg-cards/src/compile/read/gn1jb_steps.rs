@@ -12,6 +12,16 @@ const GN1JB_LAST: usize = 12;
 
 /// Whether two conditions are each other's opposite: exactly one of them holds.
 fn gn1jb_opposite(first: &Condition, second: &Condition) -> bool {
+    // One object of a kind in any shape, held in one and not in the other (gn1js).
+    if let (Some((subject, kind, held)), Some((other, other_kind, other_held))) = (
+        super::gn1js_objects::gn1js_one(first),
+        super::gn1js_objects::gn1js_one(second),
+    ) && subject == other
+        && gn1jb_same_selector(&kind, &other_kind)
+        && held != other_held
+    {
+        return true;
+    }
     match (first, second) {
         (Condition::Not(inner), other) | (other, Condition::Not(inner)) => **inner == *other,
         (
@@ -264,7 +274,7 @@ const GN1JB_CHANGES: [&str; 9] = [
 
 /// Whether the steps leave the condition as it was: none of them moves a card or taps one when the condition counts
 /// cards or asks whether something is tapped.
-fn gn1jb_keeps(condition: &Condition, steps: &[Effect]) -> bool {
+pub(super) fn gn1jb_keeps(condition: &Condition, steps: &[Effect]) -> bool {
     let (Ok(condition), Ok(steps)) = (
         serde_json::to_string(condition),
         serde_json::to_string(steps),

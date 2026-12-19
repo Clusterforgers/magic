@@ -362,6 +362,17 @@ fn part_texts(mods: &[Modification], plural: bool) -> Option<(Vec<String>, Strin
                 size_text(power)?,
                 size_text(toughness)?
             )),
+            // A fixed base power or toughness; a counted one "becomes equal to" a number.
+            Modification::SetPower(power @ Amount::Fixed(_)) => {
+                parts.push(format!("{} base power {}", verbs.has, size_text(power)?));
+            }
+            Modification::SetToughness(toughness @ Amount::Fixed(_)) => {
+                parts.push(format!(
+                    "{} base toughness {}",
+                    verbs.has,
+                    size_text(toughness)?
+                ));
+            }
             _ => return None,
         }
     }

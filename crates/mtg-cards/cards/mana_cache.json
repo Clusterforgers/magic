@@ -16,7 +16,7 @@
                   "on": "This",
                   "counter": "charge",
                   "count": {
-                    "Count": [{ "Type": "Land" }, "Untapped", { "ControlledBy": "ActivePlayer" }]
+                    "Count": [{ "Type": "Land" }, "Untapped", { "ControlledBy": "Triggering" }]
                   }
                 }
               }

@@ -16,7 +16,7 @@
                   "Tally": {
                     "event": "Entered",
                     "who": "EachPlayer",
-                    "filter": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Other"]
+                    "filter": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }]
                   }
                 },
                 "op": "Ge",

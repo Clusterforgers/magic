@@ -286,7 +286,11 @@ fn the_one_ring_draws_one_card_for_each_burden_counter_after_adding_one(
     #[case] drawn: usize,
 ) -> Result<(), ScriptError> {
     let burden = CounterKind::Other("burden".into());
-    let ring = with_counters(ready(draft("the_one_ring")), burden.clone(), burdens);
+    let ring = with_counters(
+        ready(corpus::card("The One Ring").unwrap()),
+        burden.clone(),
+        burdens,
+    );
     let mut driver = Driver::from_scenario(
         Scenario::new(seats)
             .battlefield(0, [ring])
