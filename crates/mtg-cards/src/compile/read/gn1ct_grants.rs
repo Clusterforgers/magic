@@ -226,3 +226,79 @@ pub(super) fn gn1ct_dies_return_wordings(ability: &Ability, texts: &mut Vec<Stri
         }
     }
 }
+
+/// Whether the trigger is the card itself leaving the battlefield for a graveyard ("When ~ dies"): an ability that
+/// works from the battlefield even when it returns the card (CR 603.10a).
+pub(super) fn gn1ct_leaves_itself(when: &crate::trigger::TriggerPattern) -> bool {
+    matches!(
+        when,
+        crate::trigger::TriggerPattern::ZoneChange {
+            what,
+            from: Some(crate::refs::ZoneKind::Battlefield),
+            to: Some(crate::refs::ZoneKind::Graveyard),
+        } if what.0 == [crate::refs::Pred::This]
+    )
+}
+
+/// Whether the second change is the first one's for the other creatures with the target's name.
+fn same_named(first: &Value, second: &Value) -> bool {
+    let named = json!({ "Each": [
+        { "SharesName": { "Target": 0 } },
+        { "Not": { "Is": { "Target": 0 } } },
+        { "Type": "Creature" }
+    ] });
+    first.get("affected") == Some(&json!({ "Target": 0 }))
+        && second.get("affected") == Some(&named)
+        && first.get("mods") == second.get("mods")
+        && first.get("duration") == second.get("duration")
+}
+
+/// Adds the wordings of an ability that changes its target and the other creatures with its name alike: "Target
+/// creature and all other creatures with the same name as that creature get +2/+2 until end of turn."
+pub(super) fn gn1ct_same_name_wordings(
+    ability: &Ability,
+    written: impl Fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
+    let Ok(mut value) = serde_json::to_value(ability) else {
+        return;
+    };
+    let Some(head) = variant(&value).map(str::to_owned) else {
+        return;
+    };
+    let Some(effects) = value
+        .pointer_mut(&format!("/{head}/effects"))
+        .and_then(Value::as_array_mut)
+    else {
+        return;
+    };
+    let Some(at) = effects.windows(2).position(|pair| {
+        matches!(
+            (pair[0].get("Continuous"), pair[1].get("Continuous")),
+            (Some(first), Some(second)) if same_named(first, second)
+        )
+    }) else {
+        return;
+    };
+    effects.remove(at + 1);
+    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+        return;
+    };
+    let group = "and all other creatures with the same name as that creature";
+    let mut more = Vec::new();
+    for text in written(&twin) {
+        for (one, many) in [("gets", "get"), ("gains", "gain"), ("has", "have")] {
+            for target in ["target creature", "Target creature"] {
+                let from = format!("{target} {one} ");
+                if text.matches(&from).count() == 1 {
+                    more.push(text.replace(&from, &format!("{target} {group} {many} ")));
+                }
+            }
+        }
+    }
+    for text in more {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
+}

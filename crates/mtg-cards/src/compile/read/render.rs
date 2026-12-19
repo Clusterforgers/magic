@@ -33,6 +33,7 @@ mod g10d_colors;
 mod g11b_redirect;
 mod g11b_unpreventable;
 mod g8e_prevent;
+mod gn1ct_groups;
 mod graveyards;
 mod group_becomes;
 mod hand_returns;
@@ -764,6 +765,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1ct_instead::gn1ct_instead_wordings(ability, written_variants, &mut texts);
     super::gn1ct_own_cost::gn1ct_own_cost_wordings(ability, written_variants, &mut texts);
     super::gn1ct_evasion::gn1ct_evasion_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_gains_of::gn1ct_gains_of_wordings(ability, &mut texts);
+    super::gn1ct_grants::gn1ct_same_name_wordings(ability, written_variants, &mut texts);
     super::r5510_wholes::r5510_add_wholes(ability, &mut texts);
     super::r6018_wholes::r6018_add_wholes(ability, &mut texts);
     super::r6100_wholes::r6100_add_wholes(ability, &mut texts);
@@ -1318,6 +1321,9 @@ fn written_from(when: &TriggerPattern, effects: &[Effect]) -> ZoneKind {
     ) {
         // "When this card becomes plotted" works from exile, where plotting puts it (CR 702.170a).
         ZoneKind::Exile
+    } else if super::gn1ct_grants::gn1ct_leaves_itself(when) {
+        // "When ~ dies, return it to the battlefield": a leaves-the-battlefield ability looks back (CR 603.10a).
+        ZoneKind::Battlefield
     } else if cycled_itself(when)
         || graveyard_itself(when)
         || returns_itself(effects)
@@ -4704,6 +4710,9 @@ impl Writer<'_> {
             }
             Ref::Target(0) if self.target_is(|what| matches!(what, Targetable::Object(_))) => {
                 (self.name_target()?, true)
+            }
+            Ref::Each(selector) if let Some(subject) = self.gn1ct_shared_subject(selector) => {
+                (subject, true)
             }
             Ref::Each(selector) => {
                 let phrase = phrase_text(selector, Form::All)?;

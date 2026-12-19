@@ -1548,8 +1548,16 @@ fn names_own_commander(preds: &[Pred]) -> bool {
 }
 
 /// A selector as a phrase, the way `phrase` reads it.
-#[allow(clippy::too_many_lines)]
 pub fn phrase_text(selector: &Selector, form: Form) -> Option<String> {
+    phrase_text_as_ordered(selector, form).or_else(|| {
+        let zone_first = super::gn1ct_counts::gn1ct_zone_first(&selector.0)?;
+        phrase_text_as_ordered(&Selector(zone_first), form)
+    })
+}
+
+/// The phrase of a selector whose predicates come in the order its words do.
+#[allow(clippy::too_many_lines)]
+fn phrase_text_as_ordered(selector: &Selector, form: Form) -> Option<String> {
     if !super::vp20_atoms::vp20_fits(selector, form) {
         return None;
     }
