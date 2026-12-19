@@ -46,7 +46,7 @@ fn triggered(when: Value, targets: Value, effects: Value) -> Ability {
 }
 
 /// The permission to play or cast the cards bound to `name` from the zone for the duration, with more fields.
-fn may(name: &str, zone: &str, duration: &str, more: Value) -> Value {
+fn may(name: &str, zone: &str, duration: &str, more: &Value) -> Value {
     let mut permission = json!({ "from": zone, "only": { "Bound": name } });
     if let (Some(fields), Some(extra)) = (permission.as_object_mut(), more.as_object()) {
         fields.extend(extra.clone());
@@ -55,7 +55,7 @@ fn may(name: &str, zone: &str, duration: &str, more: Value) -> Value {
 }
 
 /// The exile of the top cards of the player's library, bound to "exiled".
-fn exile_top(who: Value, count: u32) -> Value {
+fn exile_top(who: &Value, count: u32) -> Value {
     json!({ "ExileTop": { "who": who, "count": count, "as": "exiled" } })
 }
 
@@ -71,26 +71,26 @@ fn enters() -> Value {
 
 #[rstest]
 #[case::each_players_library_any_type(
-    spell(json!([]), json!([exile_top(json!("EachPlayer"), 1), may("exiled", "Exile", "UntilEndOfYourNextTurn", json!({ "play": true, "spend_as": "AnyType" }))])),
+    spell(json!([]), json!([exile_top(&json!("EachPlayer"), 1), may("exiled", "Exile", "UntilEndOfYourNextTurn", &json!({ "play": true, "spend_as": "AnyType" }))])),
     "Exile the top card of each player's library. Until the end of your next turn, you may play those cards, and you may spend mana as though it were mana of any type to cast those spells."
 )]
 #[case::target_opponent_exiles(
-    spell(json!([{ "what": "Opponent" }]), json!([exile_top(json!({ "Target": 0 }), 2), may("exiled", "Exile", "UntilEndOfTurn", json!({ "play": true }))])),
+    spell(json!([{ "what": "Opponent" }]), json!([exile_top(&json!({ "Target": 0 }), 2), may("exiled", "Exile", "UntilEndOfTurn", &json!({ "play": true }))])),
     "Target opponent exiles the top two cards of their library. You may play those cards this turn."
 )]
 #[case::that_players_library_cast(
-    triggered(combat_damage(), json!([]), json!([exile_top(json!("Triggering"), 1), may("exiled", "Exile", "UntilEndOfTurn", json!({}))])),
+    triggered(combat_damage(), json!([]), json!([exile_top(&json!("Triggering"), 1), may("exiled", "Exile", "UntilEndOfTurn", &json!({}))])),
     "Whenever ~ deals combat damage to a player, exile the top card of that player's library. You may cast that card this turn."
 )]
 #[case::creature_spells_from_among(
-    spell(json!([]), json!([exile_top(json!("You"), 3), may("exiled", "Exile", "UntilEndOfTurn", json!({ "what": [{ "Type": "Creature" }] }))])),
+    spell(json!([]), json!([exile_top(&json!("You"), 3), may("exiled", "Exile", "UntilEndOfTurn", &json!({ "what": [{ "Type": "Creature" }] }))])),
     "Exile the top three cards of your library. You may cast creature spells from among them this turn."
 )]
 #[case::choose_one_of_them(
     activated(json!("{1}"), json!([]), json!([
-        exile_top(json!("You"), 2),
+        exile_top(&json!("You"), 2),
         { "Choose": { "from": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] }, "as": "chosen" } },
-        may("chosen", "Exile", "UntilEndOfYourNextTurn", json!({ "play": true }))
+        may("chosen", "Exile", "UntilEndOfYourNextTurn", &json!({ "play": true }))
     ])),
     "{1}: Exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card."
 )]
@@ -98,7 +98,7 @@ fn enters() -> Value {
     triggered(combat_damage(), json!([]), json!([
         { "LookAtTop": { "who": "Triggering", "as": "top" } },
         { "ExileHidden": { "what": { "Bound": "top" }, "held": true, "as": "exiled" } },
-        may("exiled", "Exile", "Forever", json!({ "play": true, "spend_as": "AnyType" }))
+        may("exiled", "Exile", "Forever", &json!({ "play": true, "spend_as": "AnyType" }))
     ])),
     "Whenever ~ deals combat damage to a player, look at the top card of that player's library, then exile it face down. You may play that card for as long as it remains exiled, and mana of any type can be spent to cast that spell."
 )]
@@ -106,7 +106,7 @@ fn enters() -> Value {
     spell(json!([{ "what": "Opponent" }]), json!([
         { "LookAtTop": { "who": { "Target": 0 }, "count": 2, "as": "top" } },
         { "ExileHidden": { "what": { "Bound": "top" }, "held": true, "as": "exiled" } },
-        may("exiled", "Exile", "Forever", json!({ "play": true }))
+        may("exiled", "Exile", "Forever", &json!({ "play": true }))
     ])),
     "Exile the top two cards of target opponent's library face down. You may look at and play those cards for as long as they remain exiled."
 )]
@@ -116,7 +116,7 @@ fn enters() -> Value {
         { "Choose": { "from": { "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }] }, "as": "kept" } },
         { "ExileHidden": { "what": { "Bound": "kept" }, "held": true, "as": "exiled" } },
         { "Move": { "what": { "Bound": "top" }, "to": { "Library": { "place": "Bottom", "order": "Random" } } } },
-        may("exiled", "Exile", "Forever", json!({ "what": [{ "Not": { "Type": "Land" } }], "spend_as": "AnyType" }))
+        may("exiled", "Exile", "Forever", &json!({ "what": [{ "Not": { "Type": "Land" } }], "spend_as": "AnyType" }))
     ])),
     "When ~ enters, look at the top four cards of target opponent's library, exile one of them face down, then put the rest on the bottom of that library in a random order. You may cast that card for as long as it remains exiled, and mana of any type can be spent to cast that spell."
 )]
@@ -124,16 +124,16 @@ fn enters() -> Value {
     spell(json!([]), json!([
         { "Exile": { "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] }, "as": "exiled" } },
         { "Draw": { "count": { "Bound": "exiled~moved" } } },
-        may("exiled", "Exile", "UntilEndOfYourNextTurn", json!({ "play": true }))
+        may("exiled", "Exile", "UntilEndOfYourNextTurn", &json!({ "play": true }))
     ])),
     "Exile all the cards from your hand, then draw that many cards. Until the end of your next turn, you may play cards exiled this way."
 )]
 #[case::free_until_end_of_turn(
-    spell(json!([]), json!([exile_top(json!("You"), 1), may("exiled", "Exile", "UntilEndOfTurn", json!({ "free": true }))])),
+    spell(json!([]), json!([exile_top(&json!("You"), 1), may("exiled", "Exile", "UntilEndOfTurn", &json!({ "free": true }))])),
     "Exile the top card of your library. You may cast that card this turn without paying its mana cost."
 )]
 #[case::one_of_those_cards(
-    spell(json!([]), json!([exile_top(json!("You"), 2), may("exiled", "Exile", "UntilEndOfTurn", json!({ "play": true, "limit": 1 }))])),
+    spell(json!([]), json!([exile_top(&json!("You"), 2), may("exiled", "Exile", "UntilEndOfTurn", &json!({ "play": true, "limit": 1 }))])),
     "Exile the top two cards of your library. Until end of turn, you may play one of those cards."
 )]
 #[case::graveyard_target_first(
@@ -152,19 +152,19 @@ fn a_permission_writes(#[case] ability: Ability, #[case] printed: &str) {
 
 #[rstest]
 #[case::this_turn_for_until_your_next_turn(
-    spell(json!([]), json!([exile_top(json!("You"), 1), may("exiled", "Exile", "UntilEndOfTurn", json!({ "play": true }))])),
+    spell(json!([]), json!([exile_top(&json!("You"), 1), may("exiled", "Exile", "UntilEndOfTurn", &json!({ "play": true }))])),
     "Exile the top card of your library. Until the end of your next turn, you may play that card."
 )]
 #[case::play_for_cast(
-    spell(json!([]), json!([exile_top(json!("You"), 1), may("exiled", "Exile", "UntilEndOfTurn", json!({}))])),
+    spell(json!([]), json!([exile_top(&json!("You"), 1), may("exiled", "Exile", "UntilEndOfTurn", &json!({}))])),
     "Exile the top card of your library. You may play that card this turn."
 )]
 #[case::another_library(
-    spell(json!([]), json!([exile_top(json!("You"), 1), may("exiled", "Exile", "UntilEndOfTurn", json!({ "play": true }))])),
+    spell(json!([]), json!([exile_top(&json!("You"), 1), may("exiled", "Exile", "UntilEndOfTurn", &json!({ "play": true }))])),
     "Exile the top card of each opponent's library. You may play that card this turn."
 )]
 #[case::once_a_turn_is_not_one_of_them(
-    spell(json!([]), json!([exile_top(json!("You"), 2), may("exiled", "Exile", "UntilEndOfTurn", json!({ "play": true, "once": true }))])),
+    spell(json!([]), json!([exile_top(&json!("You"), 2), may("exiled", "Exile", "UntilEndOfTurn", &json!({ "play": true, "once": true }))])),
     "Exile the top two cards of your library. Until end of turn, you may play one of those cards."
 )]
 #[case::a_target_the_exile_moved(
@@ -177,15 +177,15 @@ fn a_permission_writes(#[case] ability: Ability, #[case] printed: &str) {
 #[case::remains_exiled_from_a_graveyard(
     spell(json!([]), json!([
         { "Mill": { "count": 1, "as": "milled" } },
-        may("milled", "Graveyard", "Forever", json!({}))
+        may("milled", "Graveyard", "Forever", &json!({}))
     ])),
     "Mill a card. You may cast that card for as long as it remains exiled."
 )]
 #[case::a_choice_of_many(
     activated(json!("{1}"), json!([]), json!([
-        exile_top(json!("You"), 3),
+        exile_top(&json!("You"), 3),
         { "Choose": { "from": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] }, "count": { "min": 2, "max": 2 }, "as": "chosen" } },
-        may("chosen", "Exile", "UntilEndOfTurn", json!({ "play": true }))
+        may("chosen", "Exile", "UntilEndOfTurn", &json!({ "play": true }))
     ])),
     "{1}: Exile the top three cards of your library. Choose one of them. You may play that card this turn."
 )]

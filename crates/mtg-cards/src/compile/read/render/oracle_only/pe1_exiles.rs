@@ -412,7 +412,7 @@ fn hand_redrawn_texts(exile: &Effect, draw: &Effect) -> Vec<String> {
     if owner != Some(who) || !preds.contains(&Pred::In(ZoneKind::Hand)) {
         return Vec::new();
     }
-    let (hand, draws): (&str, &str) = match who {
+    let (hand, draw_words): (&str, &str) = match who {
         Ref::You => ("your hand", "draw"),
         Ref::Triggering | Ref::TriggeringPlayer | Ref::Defending => {
             ("that player's hand", "they draw")
@@ -421,7 +421,7 @@ fn hand_redrawn_texts(exile: &Effect, draw: &Effect) -> Vec<String> {
     };
     ["all cards", "all the cards"]
         .iter()
-        .map(|cards| format!("exile {cards} from {hand}, then {draws} that many cards"))
+        .map(|cards| format!("exile {cards} from {hand}, then {draw_words} that many cards"))
         .collect()
 }
 
