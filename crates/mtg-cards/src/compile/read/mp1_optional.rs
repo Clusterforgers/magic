@@ -1,8 +1,9 @@
 //! mp1: the optional steps and payments of a triggered ability written whole from the words of the same ability without
 //! the option, so every step another writer words can be optional: "you may X.", "you may X. If you do, Y.", "you may
 //! pay C. If you do, Y." and "When you do, Y." (CR 603.12), "you may C. If you don't, Z." and "Z unless you C." (CR
-//! 118.12), "Z unless that player pays C.", "any opponent may C. If a player does, Y.". The steps are worded by the
-//! other writers in the frame of the ability, and this module words only what stands around them.
+//! 118.12), "Z unless that player pays C.", "that player may pay C. If the player does, Y.", "defending player may
+//! draw a card.", "any opponent may C. If a player does, Y." and "pay {1} for each card in your hand". The steps are
+//! worded by the other writers in the frame of the ability, and this module words only what stands around them.
 
 use crate::ability::Ability;
 use crate::cost::Cost;
@@ -160,8 +161,8 @@ fn mp1_with(ability: &Ability, targets: Vec<TargetSpec>, effects: Vec<Effect>) -
     Some(Ability::Triggered {
         when: when.clone(),
         intervening_if: intervening_if.clone(),
-        limit: limit.clone(),
-        from: from.clone(),
+        limit: *limit,
+        from: *from,
         targets,
         effects,
     })
@@ -504,54 +505,10 @@ impl Mp1Parts<'_> {
             (payer, [_, ..], [])
                 if !matches!(payer, Ref::You | Ref::Opponents | Ref::EachPlayer) =>
             {
-                for name in self.payers(payer) {
-                    for (head, body) in self.bodies(paid) {
-                        for body in mp1_forms(&body, paid)
-                            .iter()
-                            .flat_map(|body| mp1_they(body))
-                        {
-                            for did in ["they do", "the player does", "that player does"] {
-                                out.push(format!("{head}{name} may {phrase}. If {did}, {body}"));
-                            }
-                        }
-                    }
-                }
+                self.theirs_paid(phrase, payer, paid, out);
             }
             (payer, [], [_, ..]) if *payer != Ref::You => {
-                for name in self.payers(payer) {
-                    for (head, body) in self.bodies(unpaid) {
-                        for body in mp1_forms(&body, unpaid)
-                            .iter()
-                            .flat_map(|body| mp1_they(body))
-                        {
-                            for did in ["they don't", "the player doesn't", "that player doesn't"] {
-                                out.push(format!("{head}{name} may {phrase}. If {did}, {body}"));
-                            }
-                        }
-                    }
-                    // A sacrifice of another player's is "of their choice" in newer wordings.
-                    let chosen = mp1_their_choice(phrase);
-                    let verbs: Vec<String> = [phrase, chosen.as_str()]
-                        .iter()
-                        .filter_map(|said| {
-                            if name == "they" {
-                                Some((*said).to_owned())
-                            } else {
-                                mp1_third_person(said)
-                            }
-                        })
-                        .collect();
-                    for (head, body) in self.bodies(unpaid) {
-                        for body in mp1_renamed(&body, unpaid) {
-                            for verb in verbs.iter().take(if chosen == phrase { 1 } else { 2 }) {
-                                out.extend(
-                                    mp1_unless(&body, &format!("{name} {verb}"))
-                                        .map(|unless| format!("{head}{unless}")),
-                                );
-                            }
-                        }
-                    }
-                }
+                self.theirs_unpaid(phrase, payer, unpaid, out);
             }
             (Ref::Opponents | Ref::EachPlayer, [_, ..], []) => {
                 let any = if *who == Ref::Opponents {
@@ -570,6 +527,63 @@ impl Mp1Parts<'_> {
                 }
             }
             _ => {}
+        }
+    }
+
+    /// "that player may pay C. If they do, Y.": another player's payment and the steps it buys.
+    fn theirs_paid(&self, phrase: &str, payer: &Ref, paid: &[Effect], out: &mut Vec<String>) {
+        for name in self.payers(payer) {
+            for (head, body) in self.bodies(paid) {
+                for body in mp1_forms(&body, paid)
+                    .iter()
+                    .flat_map(|body| mp1_they(body))
+                {
+                    for did in ["they do", "the player does", "that player does"] {
+                        out.push(format!("{head}{name} may {phrase}. If {did}, {body}"));
+                    }
+                }
+            }
+        }
+    }
+
+    /// "Z unless that player pays C." and "that player may pay C. If they don't, Z.": another player's payment and the
+    /// steps it stops; a payment any of several players may make is only "unless".
+    fn theirs_unpaid(&self, phrase: &str, payer: &Ref, unpaid: &[Effect], out: &mut Vec<String>) {
+        let one = !matches!(payer, Ref::Opponents | Ref::EachPlayer);
+        // A sacrifice of another player's is "of their choice" in newer wordings.
+        let chosen = mp1_their_choice(phrase);
+        let said: Vec<&str> = if chosen == phrase {
+            vec![phrase]
+        } else {
+            vec![phrase, chosen.as_str()]
+        };
+        for name in self.payers(payer) {
+            for (head, body) in self.bodies(unpaid) {
+                if one {
+                    for form in mp1_forms(&body, unpaid)
+                        .iter()
+                        .flat_map(|body| mp1_they(body))
+                    {
+                        for did in ["they don't", "the player doesn't", "that player doesn't"] {
+                            out.push(format!("{head}{name} may {phrase}. If {did}, {form}"));
+                        }
+                    }
+                }
+                for form in mp1_renamed(&body, unpaid) {
+                    for verb in &said {
+                        let verb = if name == "they" {
+                            Some((*verb).to_owned())
+                        } else {
+                            mp1_third_person(verb)
+                        };
+                        let Some(verb) = verb else { continue };
+                        out.extend(
+                            mp1_unless(&form, &format!("{name} {verb}"))
+                                .map(|unless| format!("{head}{unless}")),
+                        );
+                    }
+                }
+            }
         }
     }
 
@@ -1110,7 +1124,7 @@ fn mp1_any_number(search: &mut serde_json::Value) {
     let kind_of = |pred: &serde_json::Value| {
         *pred == library || *pred == serde_json::json!({ "OwnedBy": "You" })
     };
-    let same = counted.iter().any(|pred| *pred == library)
+    let same = counted.contains(&library)
         && filter.iter().all(|pred| counted.contains(pred))
         && counted
             .iter()
