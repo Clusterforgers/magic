@@ -758,6 +758,12 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r403_hooks::r403_wordings(ability, written_variants, &mut texts);
     super::r4711_drafted::r4711_wordings(ability, written_variants, &mut texts);
     super::r5510_own_cost::r5510_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_grants::gn1ct_grant_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_grants::gn1ct_joined_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_grants::gn1ct_dies_return_wordings(ability, &mut texts);
+    super::gn1ct_instead::gn1ct_instead_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_own_cost::gn1ct_own_cost_wordings(ability, written_variants, &mut texts);
+    super::gn1ct_evasion::gn1ct_evasion_wordings(ability, written_variants, &mut texts);
     super::r5510_wholes::r5510_add_wholes(ability, &mut texts);
     super::r6018_wholes::r6018_add_wholes(ability, &mut texts);
     super::r6100_wholes::r6100_add_wholes(ability, &mut texts);

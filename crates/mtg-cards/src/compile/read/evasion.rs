@@ -85,9 +85,15 @@ fn negated(pred: Pred) -> Pred {
     Pred::Not(Box::new(pred))
 }
 
-/// What `except` was given, if the blockers were made that way.
+/// What `except` was given, if the blockers were made that way; the creature type beside it says nothing, since every
+/// blocker is a creature.
 fn allowed(blockers: &Selector) -> Option<Vec<Pred>> {
-    match blockers.0.as_slice() {
+    let preds: Vec<&Pred> = blockers
+        .0
+        .iter()
+        .filter(|pred| **pred != creature())
+        .collect();
+    match preds.as_slice() {
         [Pred::Not(only)] => Some(vec![(**only).clone()]),
         [Pred::AnyOf(nots)] => nots
             .iter()
@@ -101,7 +107,7 @@ fn allowed(blockers: &Selector) -> Option<Vec<Pred>> {
 }
 
 /// The wordings of blockers a creature can't be blocked except by: "creatures with flying", "Slivers".
-fn allowed_texts(blockers: &Selector) -> Vec<String> {
+pub(super) fn allowed_texts(blockers: &Selector) -> Vec<String> {
     let Some(qualities) = allowed(blockers) else {
         return Vec::new();
     };
