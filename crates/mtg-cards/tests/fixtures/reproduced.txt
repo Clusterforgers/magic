@@ -131,6 +131,7 @@ Argoth, Sanctum of Nature
 Armguard Familiar
 Armix, Filigree Thrasher
 Armory Mice
+Armus, Skin of Evil
 Army of the Damned
 Arrest
 Arrogant Wurm
@@ -258,6 +259,7 @@ Beledros Witherbloom
 Belfry Spirit
 Belisarius Cawl
 Bell Borca, Spectral Sergeant
+Belligerent of the Ball
 Bellowing Aegisaur
 Benthic Biomancer
 Benthic Explorers
@@ -622,6 +624,7 @@ Crash
 Crashing Drawbridge
 Crawlspace
 Crazed Firecat
+Creative Outburst
 Creeping Bloodsucker
 Creeping Tar Pit
 Crib Swap
@@ -684,6 +687,7 @@ Damocles Base, Sword of Kang
 Dampen Thought
 Damping Field
 Daniels, Temporal Agent
+Danitha, New Benalia's Light
 Danny Pink
 Dark Inquiry
 Darkblast
@@ -910,6 +914,7 @@ Electro's Bolt
 Electrodominance
 Elegant Edgecrafters
 Elemental Bond
+Elemental Masterpiece
 Elenda and Azor
 Elenda's Hierophant
 Elenda, the Dusk Rose
@@ -942,6 +947,7 @@ Emrakul, the Promised End
 Encounter the Unknown
 Encroach
 End-Raze Forerunners
+Endless Atlas
 Endless Obedience
 Endless One
 Endless Ranks of HYDRA
@@ -1219,6 +1225,7 @@ Ghoulcaller Gisa
 Giant Beaver
 Giant Cindermaw
 Giant Growth
+Gideon's Memorial
 Gideon, Champion of Justice
 Gift of Doom
 Gift of Paradise
@@ -1393,6 +1400,7 @@ Harrow
 Harsh Scrutiny
 Haruspex
 Harvest Season
+Harvester of Misery
 Hate Mirage
 Hatut Zeraze Strike Force
 Haughty Djinn
@@ -1590,6 +1598,7 @@ Jace, Multiverse Architect
 Jack-o'-Lantern
 Jacked Rabbit
 Jadelight Ranger
+Jadzia Dax, Living Legacy
 Jagged Barrens
 Janice Rand, Essential Aide
 Jarad, Golgari Lich Lord
@@ -1718,6 +1727,7 @@ Kydele, Chosen of Kruphix
 Kyler, Sigardian Emissary
 Kyren Sniper
 L'Rell, Fierce Visionary
+Lady of Laughter
 Land Equilibrium
 Land Grant
 Landslide
@@ -1790,6 +1800,7 @@ Llanowar Reborn
 Llanowar Tribe
 Llanowar Wastes
 Locket of Yesterdays
+Locutus, the One Who Speaks
 Loki's Scepter
 Loki, the Deceiver
 Long List of the Ents
@@ -1848,6 +1859,7 @@ Majestic Heliopterus
 Make Disappear
 Makeshift Mauler
 Malakir Blood-Priest
+Malcator, Purity Overseer
 Malleable Impostor
 Mana Bloom
 Mana Geyser
@@ -2246,6 +2258,7 @@ Personal Sanctuary
 Pestermite
 Pestilent Cauldron // Restorative Burst
 Pestilent Syphoner
+Pests of Honor
 Peter Parker // Amazing Spider-Man
 Peter Parker's Camera
 Petrified Wood-Kin
@@ -2388,6 +2401,7 @@ Rabble Rousing
 Rabid Wolverines
 Radagast, Wizard of Wilds
 Radiant Fountain
+Radiant Solar
 Radiate
 Radical Idea
 Raffine's Informant
@@ -2626,6 +2640,7 @@ Scarring Memories
 Scatter to the Winds
 Scavenger Grounds
 Scavenging Ooze
+Sceptre of Eternal Glory
 Schema Thief
 Scheming Aspirant
 Scion of Calamity
@@ -2911,6 +2926,7 @@ Steamflogger Boss
 Steampath Charger
 Steel Leaf Champion
 Steel Overseer
+Steel Wrecking Ball
 Steelburr Champion
 Steelclaw Lance
 Stensia Masquerade
@@ -2992,6 +3008,7 @@ Supernatural Rescue
 Suppression Bonds
 Supreme Phantom
 Supreme Verdict
+Sureshot Sower
 Surgehacker Mech
 Surgespanner
 Surgical Suite // Hospital Room
@@ -3305,6 +3322,7 @@ Trove of Temptation
 Troyan, Gutsy Explorer
 True Identity
 True-Name Nemesis
+Trumpeting Carnosaur
 Trumpeting Gnarr
 Trygon Predator
 Tuinvale Guide
@@ -3333,6 +3351,7 @@ Ulamog's Crusher
 Ulamog's Dreadsire
 Ulamog, the Defiler
 Ultimecia, Temporal Threat
+Ultimo, Civilization's End
 Ultramarines Honour Guard
 Ultron, Machine Overlord
 Ultron, Unlimited

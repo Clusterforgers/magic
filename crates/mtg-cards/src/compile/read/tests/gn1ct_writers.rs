@@ -265,6 +265,10 @@ fn bites_read_back(#[case] json: &str, #[case] clause: &str) {
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":2,"toughness":2}}],"duration":"UntilEndOfTurn"}},{"Continuous":{"affected":{"Each":[{"SharesName":{"Target":0}},{"Not":{"Is":{"Target":0}}},{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":2,"toughness":2}}],"duration":"UntilEndOfTurn"}}]}}"#,
     "Target creature and all other creatures with the same name as that creature get +2/+2 until end of turn."
 )]
+#[case::targets_in_your_graveyard(
+    r#"{"Activated":{"cost":[{"Mana":"{2}"},"Tap","ExileSelf"],"targets":[{"what":{"Object":[{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":5}}],"effects":[{"Move":{"what":{"Target":0},"to":{"Library":{"place":"Shuffled"}}}}]}}"#,
+    "{2}, {T}, Exile ~: Shuffle up to five target cards from your graveyard into your library."
+)]
 fn groups_and_word_order_read_back(#[case] json: &str, #[case] clause: &str) {
     reads_back(json, clause);
 }
@@ -377,6 +381,10 @@ fn groups_and_word_order_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::instead_zero_with_keywords(
     r#"{"Spell":{"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":{"When":{"condition":"Kicked","then":1,"otherwise":0}},"toughness":{"When":{"condition":"Kicked","then":1,"otherwise":0}}}},{"AddKeyword":"FirstStrike"}],"duration":"UntilEndOfTurn"}}]}}"#,
     "Creatures you control gain first strike and get +0/+0 until end of turn. If this spell was kicked, instead until end of turn, each creature you control gains first strike and gets +1/+1."
+)]
+#[case::order_targets_in_your_graveyard(
+    &r#"{"Activated":{"cost":[{"Mana":"{2}"},"Tap","ExileSelf"],"targets":[{"what":{"Object":[{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":5}}],"effects":[{"Move":{"what":{"Target":0},"to":{"Library":{"place":"Shuffled"}}}}]}}"#.replace(r#""max":5"#, r#""max":4"#),
+    "{2}, {T}, Exile ~: Shuffle up to five target cards from your graveyard into your library."
 )]
 fn near_misses_are_refused(#[case] json: &str, #[case] clause: &str) {
     assert!(!written(json, clause), "{clause}");

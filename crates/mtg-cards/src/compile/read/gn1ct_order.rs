@@ -41,6 +41,15 @@ pub(super) fn gn1ct_zone_first(preds: &[Pred]) -> Option<Vec<Pred>> {
     Some(preds)
 }
 
+/// The phrase of targeted cards, their zone said before their owner: "target cards from your graveyard".
+pub(super) fn gn1ct_targeted_phrase(preds: &[Pred], form: Form) -> Option<String> {
+    let zone_first = gn1ct_zone_first(preds);
+    phrase_text(
+        &Selector(zone_first.unwrap_or_else(|| preds.to_vec())),
+        form,
+    )
+}
+
 /// "one or more target creatures": at least one target and no most, or as many as there are of the kind.
 pub(super) fn gn1ct_one_or_more(spec: &TargetSpec, selector: &Selector) -> Option<String> {
     (spec.bounds.fixed_min() == Some(1)).then_some(())?;

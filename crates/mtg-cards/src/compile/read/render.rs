@@ -4660,19 +4660,18 @@ impl Writer<'_> {
         mods: &[Modification],
         duration: &Duration,
     ) -> Option<String> {
-        if let Some(sentence) = self.r7d_land_type(affected, mods, duration).or_else(|| {
-            self.r7d_blocks_source(&Effect::Continuous {
-                affected: affected.clone(),
-                mods: mods.to_vec(),
-                duration: duration.clone(),
+        if let Some(sentence) = self
+            .r7d_land_type(affected, mods, duration)
+            .or_else(|| {
+                self.r7d_blocks_source(&Effect::Continuous {
+                    affected: affected.clone(),
+                    mods: mods.to_vec(),
+                    duration: duration.clone(),
+                })
             })
-        }) {
-            return Some(sentence);
-        }
-        if let Some(sentence) = self.switched(affected, mods, duration) {
-            return Some(sentence);
-        }
-        if let Some(sentence) = self.control(affected, mods, duration) {
+            .or_else(|| self.switched(affected, mods, duration))
+            .or_else(|| self.control(affected, mods, duration))
+        {
             return Some(sentence);
         }
         if *duration == Duration::UntilEndOfTurn

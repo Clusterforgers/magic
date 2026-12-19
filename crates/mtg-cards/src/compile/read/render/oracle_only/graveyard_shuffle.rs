@@ -2,7 +2,8 @@
 //! into your library."
 
 use super::super::super::amounts::count_word;
-use super::super::super::selectors::{Form, phrase_text};
+use super::super::super::gn1ct_order::gn1ct_targeted_phrase;
+use super::super::super::selectors::Form;
 use super::standin::with_effects;
 use crate::ability::Ability;
 use crate::effect::{Destination, Effect, Place};
@@ -43,7 +44,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     {
         return;
     }
-    let Some(phrase) = phrase_text(&Selector(preds.clone()), Form::Targets) else {
+    let Some(phrase) = gn1ct_targeted_phrase(preds, Form::Targets) else {
         return;
     };
     let opening = match (spec.bounds.fixed_min(), &spec.bounds.max) {

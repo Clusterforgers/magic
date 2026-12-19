@@ -61,7 +61,7 @@ fn picked(value: &Value, then: bool) -> Value {
 fn predicates(
     mods: &Value,
     duration: &Value,
-    affected: Value,
+    affected: &Value,
     subject: &str,
     written: &impl Fn(&Ability) -> Vec<String>,
 ) -> Vec<String> {
@@ -86,7 +86,7 @@ fn anaphors(
     duration: &Value,
     written: &impl Fn(&Ability) -> Vec<String>,
 ) -> Vec<(String, String)> {
-    let one = || predicates(mods, duration, json!("This"), "~ ", written);
+    let one = || predicates(mods, duration, &json!("This"), "~ ", written);
     let names: &[&str] = match affected {
         Value::String(name) if name == "This" => &["~", "it"],
         Value::String(name) if name == "Triggering" => &["that creature", "it"],
@@ -95,7 +95,7 @@ fn anaphors(
             let many = predicates(
                 mods,
                 duration,
-                json!({ "Each": [{ "Type": "Creature" }] }),
+                &json!({ "Each": [{ "Type": "Creature" }] }),
                 "All creatures ",
                 written,
             );

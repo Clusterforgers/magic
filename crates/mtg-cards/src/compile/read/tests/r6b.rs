@@ -122,6 +122,8 @@ const STALWART: &str = r#"{"Activated":{"cost":["Tap",{"TapPermanents":{"filter"
 const ORZHOVA: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":1,"toughness":1}},{"AddKeyword":"Lifelink"},{"AddKeyword":"Flying"}]}}"#;
 const KASMINA: &str = r#"{"Static":{"affected":"Attached","mods":[{"SetPT":{"power":1,"toughness":1}},"LoseAbilities"]}}"#;
 const PATH: &str = r#"{"Static":{"affected":"Attached","condition":{"Matches":{"selector":[{"Type":"Land"}],"subject":"Attached"}},"mods":[{"GrantAbility":{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Green","Green"]}}}]}}}]}}"#;
+const WISPS: &str = r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetColors":["Green"]},{"ModifyPT":{"power":1,"toughness":0}}],"duration":"UntilEndOfTurn"}}]}}"#;
+const CRIMSON: &str = r#"{"Spell":{"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"mods":[{"SetColors":["Red"]}],"duration":"UntilEndOfTurn"}}]}}"#;
 const GRIFFIN: &str = r#"{"Activated":{"cost":"{W}","effects":[{"Continuous":{"affected":{"Target":0},"duration":"UntilEndOfTurn","mods":[{"SetColors":["White"]}]}}],"targets":[{"what":{"Object":[]}}]}}"#;
 const SAGE: &str = r#"{"Activated":{"cost":[{"Mana":"{2}"},{"RemoveCounters":{"counter":"+1/+1","from":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"Draw":{}}]}}"#;
 const SEARCH: &str = r#"{"Activated":{"cost":[{"Mana":"{3}"},"Tap"],"effects":[{"Search":{"as":"found","filter":[{"Subtype":"Goblin"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]}]}},{"Move":{"to":{"Battlefield":{}},"what":{"Bound":"found"}}},{"Shuffle":{}}]}}"#;
@@ -210,6 +212,14 @@ const SEARCH: &str = r#"{"Activated":{"cost":[{"Mana":"{3}"},"Tap"],"effects":[{
     true
 )]
 #[case::bare_color_blue(&GRIFFIN.replace("White", "Blue"), "{W}: Target permanent becomes white until end of turn.", false)]
+#[case::bare_color_and_size(
+    WISPS,
+    "Target creature becomes green and gets +1/+0 until end of turn.",
+    true
+)]
+#[case::bare_color_and_other_size(&WISPS.replace(r#""power":1"#, r#""power":2"#), "Target creature becomes green and gets +1/+0 until end of turn.", false)]
+#[case::bare_color_of_a_group(CRIMSON, "Creatures you control become red until end of turn.", true)]
+#[case::bare_color_of_another_group(&CRIMSON.replace("You", "Opponents"), "Creatures you control become red until end of turn.", false)]
 #[case::counter_of_your_creature(
     SAGE,
     "{2}, Remove a +1/+1 counter from a creature you control: Draw a card.",
