@@ -182,6 +182,7 @@ fn zm1_own_verbs(
     };
     let battlefield = ZoneKind::Battlefield;
     let enters = own(None, Some(battlefield));
+    let yours = rest.contains(&Pred::OwnedBy(Ref::You));
     Some(match (from, to) {
         (None, Some(ZoneKind::Battlefield)) if zone == battlefield => {
             let verb = if rest.contains(&Pred::Untapped) {
@@ -197,10 +198,13 @@ fn zm1_own_verbs(
         {
             (vec!["enters"], enters, battlefield)
         }
-        (Some(ZoneKind::Hand), Some(ZoneKind::Battlefield)) if zone == battlefield => {
+        // A permanent's controller may not own it: "your hand" and "your graveyard" say the owner.
+        (Some(ZoneKind::Hand), Some(ZoneKind::Battlefield)) if zone == battlefield && yours => {
             (vec!["enters from your hand"], enters, battlefield)
         }
-        (Some(ZoneKind::Graveyard), Some(ZoneKind::Battlefield)) if zone == battlefield => {
+        (Some(ZoneKind::Graveyard), Some(ZoneKind::Battlefield))
+            if zone == battlefield && yours =>
+        {
             (vec!["enters from your graveyard"], enters, battlefield)
         }
         (Some(ZoneKind::Battlefield), Some(ZoneKind::Graveyard)) if zone == battlefield => (

@@ -10,6 +10,7 @@
 use crate::ability::Ability;
 use crate::effect::{Destination, Effect};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::value::Amount;
 
 /// The kind of the cards exiled with ~ a selector names, before "exiled with": "card", "creature card", "permanent
 /// card"; `None` for any other selector.
@@ -211,19 +212,23 @@ pub(super) fn zm1_move_wordings(ability: &Ability, texts: &mut Vec<String>) {
         .map(zm1_move_phrases)
         .filter(|phrases| !phrases.is_empty())
         .collect();
-    if zm1_flickers(effects) {
-        pairs.push(vec![
+    // One card is "that card" or "it", more are "those cards" or "them" under "their owners'" or "their owner's" control.
+    match zm1_flickers(ability) {
+        Some(true) => pairs.push(vec![
             ", then return that card to the battlefield".to_owned(),
             ", then return it to the battlefield".to_owned(),
-        ]);
-        pairs.push(vec![
-            ", then return those cards to the battlefield".to_owned(),
-            ", then return them to the battlefield".to_owned(),
-        ]);
-        pairs.push(vec![
-            " under their owners' control".to_owned(),
-            " under their owner's control".to_owned(),
-        ]);
+        ]),
+        Some(false) => {
+            pairs.push(vec![
+                ", then return those cards to the battlefield".to_owned(),
+                ", then return them to the battlefield".to_owned(),
+            ]);
+            pairs.push(vec![
+                " under their owners' control".to_owned(),
+                " under their owner's control".to_owned(),
+            ]);
+        }
+        None => {}
     }
     for phrases in pairs {
         let mut found = Vec::new();
@@ -252,9 +257,10 @@ pub(super) fn zm1_move_wordings(ability: &Ability, texts: &mut Vec<String>) {
     }
 }
 
-/// Whether the effects exile the one target and return it to the battlefield.
-fn zm1_flickers(effects: &[Effect]) -> bool {
-    effects.windows(2).any(|pair| {
+/// Whether the effects exile the first target and return it to the battlefield: `Some(true)` when the target is at most
+/// one card, `Some(false)` when it may be more.
+fn zm1_flickers(ability: &Ability) -> Option<bool> {
+    let flickers = ability.effects().windows(2).any(|pair| {
         matches!(pair, [
             Effect::Exile {
                 what: Ref::Target(0),
@@ -267,7 +273,10 @@ fn zm1_flickers(effects: &[Effect]) -> bool {
                 ..
             },
         ] if exiled == moved)
-    })
+    });
+    flickers.then_some(())?;
+    let most = ability.targets().first()?.bounds.max.clone();
+    Some(most == Some(Amount::one()))
 }
 
 /// The phrase with its first letter capital, as a sentence opens with it.

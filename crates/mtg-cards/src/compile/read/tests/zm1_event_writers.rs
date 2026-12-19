@@ -290,6 +290,11 @@ fn zm1_moves_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::into_a_graveyard(&ZM1_WATCHER_FOR_TOMORROW.replace(r#""to":"Hand""#, r#""to":"Graveyard""#), ZM1_WATCHER_FOR_TOMORROW_TEXT)]
 #[case::flicker_untapped(&ZM1_THE_MIGHTY_THOR_JANE_FOSTER.replace(r#"{"tapped":true}"#, "{}"), ZM1_THE_MIGHTY_THOR_JANE_FOSTER_TEXT)]
 #[case::not_transformed(&ZM1_HARVEST_HAND_SCROUNGED_SCYTHE.replace(r#","transformed":true"#, ""), ZM1_HARVEST_HAND_SCROUNGED_SCYTHE_TEXT)]
+#[case::a_graveyard_not_yours(&ZM1_PHYREXIAN_DRAGON_ENGINE.replace(r#",{"OwnedBy":"You"}"#, ""), ZM1_PHYREXIAN_DRAGON_ENGINE_TEXT)]
+#[case::many_cards_as_that_card(
+    &ZM1_GANDALF_SHADOWS_FOE.replace(r#""max":3"#, r#""max":2"#),
+    "When ~ enters, exile up to two target lands you control, then return that card to the battlefield tapped under its owner's control."
+)]
 fn zm1_other_rules_never_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(
         !zm1_written(json, clause),
