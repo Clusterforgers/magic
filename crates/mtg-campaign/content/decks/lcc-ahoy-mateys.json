@@ -68,6 +68,10 @@
     {
       "out": "Crumbling Necropolis",
       "into": "Swamp"
+    },
+    {
+      "out": "Breeches, Brazen Plunderer",
+      "into": "Breeches, Eager Pillager"
     }
   ],
   "cards": [
@@ -260,7 +264,7 @@
       1
     ],
     [
-      "Breeches, Brazen Plunderer",
+      "Breeches, Eager Pillager",
       1
     ],
     [
@@ -433,7 +437,7 @@
       "Warrior": 1,
       "Wizard": 5
     },
-    "tokens": 11,
+    "tokens": 12,
     "counters": 0,
     "graveyard": 9,
     "creature_commanders": 0
