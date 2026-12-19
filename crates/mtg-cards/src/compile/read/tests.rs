@@ -1291,6 +1291,7 @@ mod gn1q_rules;
 mod gn1qb_casts;
 mod mo1e_modes;
 mod mp1_optional_writers;
+mod pe1_permissions;
 mod r115_pack_tactics;
 mod r116_03_tokens;
 mod r121_01_up_to;
