@@ -42,6 +42,8 @@ const ZM1A_SCOURGE_OF_THE_SKYCLAVES_TEXT: &str =
     "When you cast this spell, if it was kicked, each player loses half their life, rounded up.";
 const ZM1A_DECREE_OF_ANNIHILATION: &str = r#"{"Triggered":{"when":{"Cycled":{"what":["This"]}},"from":"Graveyard","effects":[{"Destroy":{"what":{"Each":[{"Type":"Land"}]}}}]}}"#;
 const ZM1A_DECREE_OF_ANNIHILATION_TEXT: &str = "When you cycle this card, destroy all lands.";
+const ZM1A_CAST: &str = r#"{"Triggered":{"when":{"SpellCast":{"what":["This"]}},"from":"Stack","effects":[{"Draw":{}}]}}"#;
+const ZM1A_CAST_TEXT: &str = "When you cast this spell, draw a card.";
 
 #[rstest]
 #[case::discarded_by_an_opponent(ZM1A_GORILLA_TACTICS, ZM1A_GORILLA_TACTICS_TEXT)]
@@ -56,6 +58,7 @@ const ZM1A_DECREE_OF_ANNIHILATION_TEXT: &str = "When you cycle this card, destro
 #[case::into_a_graveyard_from_anywhere(ZM1A_PURITY, ZM1A_PURITY_TEXT)]
 #[case::cast_kicked(ZM1A_SCOURGE_OF_THE_SKYCLAVES, ZM1A_SCOURGE_OF_THE_SKYCLAVES_TEXT)]
 #[case::cycled(ZM1A_DECREE_OF_ANNIHILATION, ZM1A_DECREE_OF_ANNIHILATION_TEXT)]
+#[case::cast(ZM1A_CAST, ZM1A_CAST_TEXT)]
 fn zm1a_own_events_read_back_from_where_they_trigger(#[case] json: &str, #[case] clause: &str) {
     assert!(
         zm1a_written(json, clause),
@@ -79,6 +82,7 @@ fn zm1a_own_events_read_back_from_where_they_trigger(#[case] json: &str, #[case]
 #[case::discarded_not_milled(&ZM1A_NARCOMOEBA.replace(r#"{"ZoneChange":{"what":["This"],"from":"Library","to":"Graveyard"}}"#, r#"{"Discarded":{"what":["This"]}}"#), ZM1A_NARCOMOEBA_TEXT)]
 #[case::milled_not_discarded(&ZM1A_TITANBONES.replace(r#"{"Discarded":{"what":["This"]}}"#, r#"{"ZoneChange":{"what":["This"],"from":"Library","to":"Graveyard"}}"#), ZM1A_TITANBONES_TEXT)]
 #[case::discarded_not_cycled(&ZM1A_DECREE_OF_ANNIHILATION.replace(r#"{"Cycled":{"what":["This"]}}"#, r#"{"Discarded":{"what":["This"]}}"#), ZM1A_DECREE_OF_ANNIHILATION_TEXT)]
+#[case::cast_on_the_battlefield(&zm1a_from(ZM1A_CAST, "Battlefield"), ZM1A_CAST_TEXT)]
 #[case::unkicked(&ZM1A_SCOURGE_OF_THE_SKYCLAVES.replace(r#","Kicked""#, ""), ZM1A_SCOURGE_OF_THE_SKYCLAVES_TEXT)]
 #[case::dies_not_from_anywhere(&ZM1A_PURITY.replace(r#""to":"Graveyard"}"#, r#""from":"Battlefield","to":"Graveyard"}"#), ZM1A_PURITY_TEXT)]
 fn zm1a_other_zones_causes_and_cards_never_read_back(#[case] json: &str, #[case] clause: &str) {
@@ -109,8 +113,8 @@ fn zm1a_other_zones_causes_and_cards_never_read_back(#[case] json: &str, #[case]
     "Whenever you cycle another card, draw a card.",
     Some(ZoneKind::Battlefield)
 )]
-#[case::another_put_into_a_graveyard(
-    "Whenever a land card is put into your graveyard from anywhere, you gain 1 life.",
+#[case::another_dies(
+    "Whenever another creature you control dies, draw a card.",
     Some(ZoneKind::Battlefield)
 )]
 fn zm1a_reads_the_zone_an_event_triggers_in(#[case] text: &str, #[case] from: Option<ZoneKind>) {

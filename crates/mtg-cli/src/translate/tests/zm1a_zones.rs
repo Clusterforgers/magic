@@ -5,8 +5,6 @@ use rstest::rstest;
 
 use super::{abilities, gaps};
 
-const TOKENS: &str =
-    "SVar:Trig:DB$ Token | TokenAmount$ 4 | TokenScript$ c_1_1_a_gnome | TokenOwner$ You";
 const LIFE: &str = "SVar:Trig:DB$ GainLife | Defined$ You | LifeAmount$ 2";
 
 /// The zone the translation of a card with the given type and lines names for its trigger, and its gaps.
@@ -26,12 +24,12 @@ fn zone(types: &str, lines: &str) -> (Option<String>, Vec<String>) {
 #[rstest]
 #[case::discarded_by_an_opponent(
     "Artifact",
-    &format!("T:Mode$ Discarded | ValidCard$ Card.Self | ValidCause$ SpellAbility.OppCtrl | Execute$ Trig\n{TOKENS}"),
+    &format!("T:Mode$ Discarded | ValidCard$ Card.Self | ValidCause$ SpellAbility.OppCtrl | Execute$ Trig\n{LIFE}"),
     Some("Graveyard")
 )]
 #[case::discarded(
     "Artifact",
-    &format!("T:Mode$ Discarded | ValidCard$ Card.Self | Execute$ Trig\n{TOKENS}"),
+    &format!("T:Mode$ Discarded | ValidCard$ Card.Self | Execute$ Trig\n{LIFE}"),
     Some("Graveyard")
 )]
 #[case::milled(
