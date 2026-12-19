@@ -36,6 +36,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Live game
 
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release (`docs/deploy.md`)
+- [ ] (db1a) A game whose log lost its last events in a database crash reloads from the stored log when an append returns `OutOfOrder`, instead of failing each later save until a server restart (`pg_store.rs`, `docs/server.md` Resume)
 - [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: trigger scan, target lists and state-based actions no longer read every permanent
 
 ## Table and prompts
