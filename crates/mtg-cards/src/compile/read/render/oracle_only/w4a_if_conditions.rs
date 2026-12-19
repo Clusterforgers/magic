@@ -17,6 +17,11 @@ pub(super) fn w4a_condition_texts(condition: &Condition) -> Vec<String> {
     out.extend(crate::compile::read::rmt7_atoms::rmt7_none_controlled(
         condition,
     ));
+    for more in super::super::super::gn1js_objects::gn1js_more(condition) {
+        if !out.contains(&more) {
+            out.push(more);
+        }
+    }
     match condition {
         Condition::Not(inner) if **inner == Condition::Performed => {
             out.push("you can't".to_owned());

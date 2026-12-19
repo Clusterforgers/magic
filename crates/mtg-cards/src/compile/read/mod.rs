@@ -267,6 +267,8 @@ mod gn1j_compose;
 mod gn1j_join;
 mod gn1ja_counts;
 mod gn1jb_steps;
+mod gn1js_objects;
+mod gn1js_states;
 mod gn1jf_riders;
 mod gn1jg_pairs;
 mod gn1q_cast;

@@ -46,6 +46,16 @@ pub(super) fn all_texts(condition: &Condition) -> Vec<String> {
     let Some((subject, selector, positive)) = kind_count(condition) else {
         return Vec::new();
     };
+    kind_texts(subject, selector, positive)
+}
+
+/// The wordings after "if" of one object of a kind (`positive`) or not, named by `subject` (gn1js: also the object of
+/// the trigger and of a paid cost).
+pub(super) fn kind_texts(
+    subject: &Ref,
+    selector: &crate::refs::Selector,
+    positive: bool,
+) -> Vec<String> {
     // "black or red": colors alone have no noun to name (Inquisitor's Snare).
     let named = phrase_text(selector, Form::Subject);
     let colors = named
@@ -59,6 +69,7 @@ pub(super) fn all_texts(condition: &Condition) -> Vec<String> {
         Ref::This => std::iter::once("~".to_owned())
             .chain(NOUNS.iter().map(|noun| format!("this {noun}")))
             .collect(),
+        Ref::Paid | Ref::Bound(_) => super::gn1js_objects::gn1js_subjects(subject),
         _ => std::iter::once("it".to_owned())
             .chain(NOUNS.iter().map(|noun| format!("that {noun}")))
             .collect(),
@@ -146,6 +157,11 @@ pub(super) fn all_texts(condition: &Condition) -> Vec<String> {
     }
     if positive {
         out.extend(super::gn1jb_steps::gn1jb_kind_forms(&phrase, &subjects));
+    }
+    for extra in super::gn1js_objects::gn1js_kind_extras(subject, &subjects, &phrase, positive) {
+        if !out.contains(&extra) {
+            out.push(extra);
+        }
     }
     out
 }
