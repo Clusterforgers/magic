@@ -537,6 +537,9 @@ mod wf26_writers;
 mod wf27_writers;
 mod where_x;
 mod written_memo;
+mod zm1_casts;
+mod zm1_events;
+mod zm1_moves;
 mod zone_moves;
 
 pub use champion::champion_line;
