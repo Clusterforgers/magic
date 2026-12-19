@@ -881,6 +881,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1js_objects::gn1js_those_counters(&mut texts);
     // An optional first step or a payment around steps the other writers word.
     super::mp1_optional::mp1_wordings(ability, written_variants, &mut texts);
+    // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
+    rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
 }
 

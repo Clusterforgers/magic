@@ -1285,6 +1285,7 @@ mod gn1jf_steps;
 mod gn1jg_pairs;
 mod gn1jh_hand_pick;
 mod gn1js_conditions;
+mod gn1js_target_kinds;
 mod gn1q_cast;
 mod gn1q_combat;
 mod gn1q_enters;

@@ -464,7 +464,27 @@ pub(super) fn gn1js_if_texts(
             texts.push(text);
         }
     }
+    gn1js_no_card_for_permanent(condition, targets, &mut texts);
     texts
+}
+
+/// Drops the wordings that call the one target a card ("it was a creature card", "that permanent is a land card") when
+/// its spec is a permanent: a kind said without "card" names a permanent (CR 109.2); only a target in another zone is
+/// a card.
+pub(super) fn gn1js_no_card_for_permanent(
+    condition: &Condition,
+    targets: &[crate::refs::TargetSpec],
+    texts: &mut Vec<String>,
+) {
+    let permanent = matches!(
+        targets.first(),
+        Some(crate::refs::TargetSpec { what: crate::refs::Targetable::Object(selector), .. })
+            if !selector.0.iter().any(|pred| matches!(pred, Pred::In(_) | Pred::Spell))
+    );
+    let of_target = gn1js_one(condition).is_some_and(|(subject, ..)| subject == Ref::Target(0));
+    if permanent && of_target {
+        texts.retain(|text| !text.ends_with(" card"));
+    }
 }
 
 /// Whether a wording names ~ as "it", which only an ability without targets may: "it" after "exile target card" is
