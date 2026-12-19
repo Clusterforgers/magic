@@ -885,6 +885,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::zm1_events::zm1_event_wordings(ability, written_variants, &mut texts);
     // The other wordings of a move and of the card a flicker returns.
     super::zm1_moves::zm1_move_wordings(ability, &mut texts);
+    // Statics that set colors, delayed triggers, shields and counters no other writer words (ef1).
+    oracle_only::ef1_add(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
