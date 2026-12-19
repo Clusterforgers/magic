@@ -3450,7 +3450,7 @@ impl Writer<'_> {
             .or_else(|| hand_returns::all_text(effect))
             .or_else(|| cast::text(effect))
             .or_else(|| self.keyword_action(effect))
-            .or_else(|| super::zm1_moves::zm1_move_phrases(effect).into_iter().next())
+            .or_else(|| super::zm1_moves::zm1_move_text(effect))
     }
 
     /// The effects with a wording of their own: a card returned to the battlefield, the casting and the keyword actions.
@@ -3586,7 +3586,7 @@ impl Writer<'_> {
             .or_else(|| rmt3_enters::rmt3_flash_text(effect))
             .or_else(|| r287_words::r287_text(effect))
             .or_else(|| r307c_words::r307c_text(effect))
-            .or_else(|| super::zm1_moves::zm1_move_phrases(effect).into_iter().next())
+            .or_else(|| super::zm1_moves::zm1_move_text(effect))
     }
 
     /// An exile face down that no player may look at (CR 406.3) reads as the same exile with "face down" after it: "exile

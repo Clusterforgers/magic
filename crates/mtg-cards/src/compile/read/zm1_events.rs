@@ -68,9 +68,9 @@ pub(super) fn zm1_event_wordings(
     let plan = zm1_move_plan(when, *from, *limit, written)
         .or_else(|| super::zm1_casts::zm1_cast_plan(when, *from, *limit, written));
     // A stand-in that is the event itself has no other words; it also ends the writers' recursion.
-    let Some(plan) = plan.filter(|plan| {
-        !plan.heads.is_empty() && (plan.stand_in != *when || plan.zone != *from)
-    }) else {
+    let Some(plan) = plan
+        .filter(|plan| !plan.heads.is_empty() && (plan.stand_in != *when || plan.zone != *from))
+    else {
         return;
     };
     let stands = zm1_stand_heads(&plan.stand_in, plan.zone, written);
@@ -250,12 +250,21 @@ fn zm1_own_move(
         Some(ZoneKind::Hand | ZoneKind::Graveyard | ZoneKind::Library)
     );
     rest.retain(|pred| {
-        let untapped = *pred == Pred::Untapped && from.is_none() && to == Some(ZoneKind::Battlefield);
+        let untapped =
+            *pred == Pred::Untapped && from.is_none() && to == Some(ZoneKind::Battlefield);
         !(untapped || said_owner && *pred == Pred::OwnedBy(Ref::You))
     });
     // An alternative cost says the card was cast: "its surge cost was paid" needs no "it was cast".
     if rest.iter().any(|pred| matches!(pred, Pred::CastWith(_))) {
-        rest.retain(|pred| !matches!(pred, Pred::WasCast { by: None, from: None }));
+        rest.retain(|pred| {
+            !matches!(
+                pred,
+                Pred::WasCast {
+                    by: None,
+                    from: None
+                }
+            )
+        });
     }
     // A spell cast from a graveyard is its owner's: "if it was cast from your graveyard".
     if rest.iter().any(|pred| {
@@ -326,7 +335,10 @@ pub(super) fn zm1_condition_words(pred: &Pred, past: bool) -> Vec<String> {
                 return Vec::new();
             };
             vec![
-                format!("it had {} {kind} counter on it", super::triggers::article(kind)),
+                format!(
+                    "it had {} {kind} counter on it",
+                    super::triggers::article(kind)
+                ),
                 format!("it had one or more {kind} counters on it"),
             ]
         }
@@ -353,7 +365,10 @@ pub(super) fn zm1_condition_words(pred: &Pred, past: bool) -> Vec<String> {
             };
             one(format!("its power was {number} {how}"))
         }
-        Pred::WasCast { by: None, from: None } => one("it was cast".to_owned()),
+        Pred::WasCast {
+            by: None,
+            from: None,
+        } => one("it was cast".to_owned()),
         Pred::WasCast {
             by: Some(Ref::You),
             from: None,
@@ -389,7 +404,10 @@ fn zm1_negated_words(inner: &Pred) -> Vec<String> {
             None => Vec::new(),
         },
         Pred::Blocking => vec!["it wasn't blocking".to_owned()],
-        Pred::WasCast { by: None, from: None } => vec!["it wasn't cast".to_owned()],
+        Pred::WasCast {
+            by: None,
+            from: None,
+        } => vec!["it wasn't cast".to_owned()],
         _ => Vec::new(),
     }
 }
@@ -496,15 +514,23 @@ fn zm1_this_or_another(
     let plain = matches!(
         (from, to),
         (None, Some(ZoneKind::Battlefield))
-            | (Some(ZoneKind::Battlefield), Some(ZoneKind::Graveyard) | None)
+            | (
+                Some(ZoneKind::Battlefield),
+                Some(ZoneKind::Graveyard) | None
+            )
     );
     (plain && zone == ZoneKind::Battlefield).then_some(())?;
-    let (at, other) = what.0.iter().enumerate().find_map(|(at, pred)| match pred {
-        Pred::AnyOf(either) if either.len() == 2 && either.contains(&Pred::This) => {
-            either.iter().find(|pred| **pred != Pred::This).map(|other| (at, other))
-        }
-        _ => None,
-    })?;
+    let (at, other) = what
+        .0
+        .iter()
+        .enumerate()
+        .find_map(|(at, pred)| match pred {
+            Pred::AnyOf(either) if either.len() == 2 && either.contains(&Pred::This) => either
+                .iter()
+                .find(|pred| **pred != Pred::This)
+                .map(|other| (at, other)),
+            _ => None,
+        })?;
     let second = Selector(zm1_conjuncts(other));
     let qualities: Vec<&Pred> = what
         .0
@@ -610,7 +636,9 @@ fn zm1_other_move(
             let heads = zm1_stand_heads(&stand_in, zone, written)
                 .into_iter()
                 .filter(|head| head.contains(" is put into your graveyard from the battlefield, "))
-                .map(|head| head.replacen(" into your graveyard ", " into an opponent's graveyard ", 1))
+                .map(|head| {
+                    head.replacen(" into your graveyard ", " into an opponent's graveyard ", 1)
+                })
                 .collect();
             Some(Zm1Plan {
                 stand_in,
@@ -635,12 +663,18 @@ fn zm1_other_move(
         }
         (Some(ZoneKind::Graveyard), None) => {
             let noun = zm1_card_noun(&subject)?;
-            let stand_in = moved(subject, Some(ZoneKind::Battlefield), Some(ZoneKind::Graveyard));
+            let stand_in = moved(
+                subject,
+                Some(ZoneKind::Battlefield),
+                Some(ZoneKind::Graveyard),
+            );
             let article = super::triggers::article(&noun);
             Some(Zm1Plan {
                 stand_in,
                 zone,
-                heads: vec![format!("Whenever {article} {noun} card leaves your graveyard, ")],
+                heads: vec![format!(
+                    "Whenever {article} {noun} card leaves your graveyard, "
+                )],
             })
         }
         _ => None,
@@ -651,7 +685,12 @@ fn zm1_other_move(
 fn zm1_without(selector: &Selector, pred: &Pred) -> Option<Selector> {
     selector.0.contains(pred).then_some(())?;
     Some(Selector(
-        selector.0.iter().filter(|kept| *kept != pred).cloned().collect(),
+        selector
+            .0
+            .iter()
+            .filter(|kept| *kept != pred)
+            .cloned()
+            .collect(),
     ))
 }
 
@@ -693,9 +732,15 @@ fn zm1_returned(
     let stand_in = leaves(owner_free.clone());
     let zone = ZoneKind::Battlefield;
     let returned: &[&str] = if yours.is_some() {
-        &[" is returned to your hand, ", " is returned to your hand from the battlefield, "]
+        &[
+            " is returned to your hand, ",
+            " is returned to your hand from the battlefield, ",
+        ]
     } else {
-        &[" is returned to its owner's hand, ", " is returned to its owner's hand from the battlefield, "]
+        &[
+            " is returned to its owner's hand, ",
+            " is returned to its owner's hand from the battlefield, ",
+        ]
     };
     let mut heads: Vec<String> = Vec::new();
     for head in zm1_stand_heads(&stand_in, zone, written) {
@@ -709,7 +754,9 @@ fn zm1_returned(
         for head in zm1_stand_heads(&batch, zone, written) {
             if let Some(subject_words) = head.strip_suffix(" leave the battlefield, ") {
                 heads.push(format!("{subject_words} are returned to hand, "));
-                heads.push(format!("{subject_words} are returned to their owners' hands, "));
+                heads.push(format!(
+                    "{subject_words} are returned to their owners' hands, "
+                ));
             }
         }
     }
@@ -796,7 +843,10 @@ fn zm1_without_dying(
         to: None,
     };
     let (stand_in, verb) = if batch {
-        (TriggerPattern::Batch(Box::new(leaves)), " leave the battlefield")
+        (
+            TriggerPattern::Batch(Box::new(leaves)),
+            " leave the battlefield",
+        )
     } else {
         (leaves, " leaves the battlefield")
     };

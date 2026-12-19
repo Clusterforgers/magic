@@ -35,11 +35,9 @@ pub(super) fn zm1_cast_plan(
         TriggerPattern::SpellCast { what, by } if zone == ZoneKind::Battlefield => {
             zm1_spell_cast(what, by, written)
         }
-        TriggerPattern::Caused {
-            inner,
-            by,
-            source,
-        } if source.is_empty() && zone == ZoneKind::Battlefield => {
+        TriggerPattern::Caused { inner, by, source }
+            if source.is_empty() && zone == ZoneKind::Battlefield =>
+        {
             zm1_caused(inner, by.as_ref(), limit)
         }
         _ => None,
@@ -137,7 +135,12 @@ fn zm1_spell_cast(
         by,
     };
     if !changed {
-        if stand_in == (TriggerPattern::SpellCast { what: what.clone(), by: caster.clone() }) {
+        if stand_in
+            == (TriggerPattern::SpellCast {
+                what: what.clone(),
+                by: caster.clone(),
+            })
+        {
             return None;
         }
         // The same spells without a redundant "spell" or with the caster named as the spell's controller.
@@ -292,11 +295,7 @@ fn zm1_same_name(names: &Ref) -> Option<String> {
 }
 
 /// The plan of an event a spell or ability causes.
-fn zm1_caused(
-    inner: &TriggerPattern,
-    by: Option<&Ref>,
-    limit: Option<Limit>,
-) -> Option<Zm1Plan> {
+fn zm1_caused(inner: &TriggerPattern, by: Option<&Ref>, limit: Option<Limit>) -> Option<Zm1Plan> {
     let zone = ZoneKind::Battlefield;
     let (stand_in, heads) = match (inner, by) {
         (TriggerPattern::Tapped { what }, Some(Ref::You)) => {
@@ -406,6 +405,8 @@ fn zm1_counters_together(batched: &TriggerPattern) -> Option<(TriggerPattern, Ve
     };
     Some((
         stand_in,
-        vec![format!("Whenever you put one or more {kind}counters on {on}, ")],
+        vec![format!(
+            "Whenever you put one or more {kind}counters on {on}, "
+        )],
     ))
 }

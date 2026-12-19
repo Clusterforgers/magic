@@ -44,6 +44,11 @@ fn zm1_permanent_kinds(kinds: &[Pred]) -> bool {
             .all(|kind| kinds.contains(&Pred::Type(*kind)))
 }
 
+/// The one wording the writer gives a move the other writers do not word.
+pub(super) fn zm1_move_text(effect: &Effect) -> Option<String> {
+    zm1_move_phrases(effect).into_iter().next()
+}
+
 /// The wordings of a move the other writers do not word, the first the one the writer gives; empty for any other move.
 pub(super) fn zm1_move_phrases(effect: &Effect) -> Vec<String> {
     let Effect::Move { what, to, .. } = effect else {
@@ -81,10 +86,18 @@ fn zm1_exiled_with(selector: &Selector, to: &Destination) -> Option<Vec<String>>
                 counters,
             } if counters.is_empty() => match under {
                 Some(Ref::You) => {
-                    phrases.push(format!("return {each} to the battlefield under your control"));
-                    phrases.push(format!("return {all} to the battlefield under your control"));
-                    phrases.push(format!("return {the} to the battlefield under your control"));
-                    phrases.push(format!("put {each} onto the battlefield under your control"));
+                    phrases.push(format!(
+                        "return {each} to the battlefield under your control"
+                    ));
+                    phrases.push(format!(
+                        "return {all} to the battlefield under your control"
+                    ));
+                    phrases.push(format!(
+                        "return {the} to the battlefield under your control"
+                    ));
+                    phrases.push(format!(
+                        "put {each} onto the battlefield under your control"
+                    ));
                     phrases.push(format!("put {all} onto the battlefield under your control"));
                     phrases.push(format!("put {each} onto the battlefield"));
                     phrases.push(format!("put {all} onto the battlefield"));
@@ -121,8 +134,14 @@ fn zm1_exiled_with(selector: &Selector, to: &Destination) -> Option<Vec<String>>
     if kind == "card" {
         let (one, many) = match to {
             Destination::Hand => (
-                ["put the exiled card into its owner's hand", "return the exiled card to its owner's hand"],
-                ["put the exiled cards into their owners' hands", "return the exiled cards to their owner's hand"],
+                [
+                    "put the exiled card into its owner's hand",
+                    "return the exiled card to its owner's hand",
+                ],
+                [
+                    "put the exiled cards into their owners' hands",
+                    "return the exiled cards to their owner's hand",
+                ],
             ),
             Destination::Battlefield { under: None, .. } => (
                 ["return the exiled card to the battlefield under its owner's control"; 2],
@@ -174,7 +193,9 @@ fn zm1_itself(to: &Destination) -> Vec<String> {
             phrases.push(format!(
                 "return ~ from your graveyard to the battlefield {how}"
             ));
-            phrases.push(format!("put ~ from your graveyard onto the battlefield {how}"));
+            phrases.push(format!(
+                "put ~ from your graveyard onto the battlefield {how}"
+            ));
         }
         _ => {}
     }
