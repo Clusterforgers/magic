@@ -458,11 +458,20 @@ pub(super) fn gn1js_if_texts(
         .unwrap_or_else(|| super::conditional::condition_texts(condition));
     let names_target = gn1js_one(condition).is_some_and(|(subject, ..)| subject == Ref::Target(0));
     for text in gn1js_more(condition) {
-        if (!names_target || gn1js_fits(&text, targets)) && !texts.contains(&text) {
+        let named = !names_target || gn1js_fits(&text, targets);
+        let itself = targets.is_empty() || !gn1js_it_of_this(condition, &text);
+        if named && itself && !texts.contains(&text) {
             texts.push(text);
         }
     }
     texts
+}
+
+/// Whether a wording names ~ as "it", which only an ability without targets may: "it" after "exile target card" is
+/// the target.
+pub(super) fn gn1js_it_of_this(condition: &Condition, text: &str) -> bool {
+    gn1js_one(condition).is_some_and(|(subject, ..)| subject == Ref::This)
+        && (text.starts_with("it ") || text.starts_with("it's "))
 }
 
 /// How many wordings of the condition an ability's writers try: at most those of [`gn1js_if_texts`].
