@@ -867,6 +867,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1js_objects::gn1js_additional_draws(ability, &mut texts);
     super::gn1js_objects::gn1js_main_phases(&mut texts);
     super::gn1js_objects::gn1js_those_counters(&mut texts);
+    // An optional first step or a payment around steps the other writers word.
+    super::mp1_optional::mp1_wordings(ability, written_variants, &mut texts);
     texts
 }
 
