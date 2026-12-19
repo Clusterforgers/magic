@@ -798,7 +798,12 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             .iter()
             .take(RR1_TAKE)
             .filter_map(|text| text.strip_suffix('.'))
-            .map(|text| format!(". {text}"))
+            .flat_map(|text| {
+                // The first step after the rules may also end their sentence: "... has cascade and you may planeswalk."
+                let joined =
+                    (!text.starts_with("Then ")).then(|| format!(" and {}", lower_first(text)));
+                std::iter::once(format!(". {text}")).chain(joined)
+            })
             .collect()
     };
     let heads: Vec<String> = if before.is_empty() {

@@ -243,6 +243,13 @@ fn next_spell(what: Value, benefit: Value) -> Value {
     ])),
     "~ deals 3 damage to any target. A creature dealt damage this way can't be regenerated this turn."
 )]
+#[case::rules_and_a_step(
+    spell(json!([]), json!([
+        next_spell(json!([]), json!({ "Keyword": "Cascade" })),
+        { "May": { "effects": [{ "Planechase": { "act": "Planeswalk" } }] } }
+    ])),
+    "The next spell you cast this turn has cascade and you may planeswalk."
+)]
 fn a_lasting_rule_writes(#[case] ability: Ability, #[case] printed: &str) {
     let texts = written_variants(&ability);
     assert!(
@@ -302,6 +309,13 @@ fn a_lasting_rule_writes(#[case] ability: Ability, #[case] printed: &str) {
 #[case::no_damage_this_way(
     spell(json!([]), json!([rule(json!({ "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, { "DamagedBy": "This" }] } }), "UntilEndOfTurn")])),
     "Creatures dealt damage this way can't be regenerated this turn."
+)]
+#[case::a_step_and_rules(
+    spell(json!([]), json!([
+        { "May": { "effects": [{ "Planechase": { "act": "Planeswalk" } }] } },
+        next_spell(json!([]), json!({ "Keyword": "Cascade" }))
+    ])),
+    "The next spell you cast this turn has cascade and you may planeswalk."
 )]
 fn a_near_miss_is_not_written(#[case] ability: Ability, #[case] wrong: &str) {
     let texts = written_variants(&ability);
