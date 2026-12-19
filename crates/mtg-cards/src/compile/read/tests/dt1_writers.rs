@@ -9,7 +9,8 @@ fn dt1_written(json: &str, clause: &str) -> bool {
 }
 
 const DT1_BRIMSTONE_VOLLEY: &str = r#"{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":{"When":{"condition":{"Compare":{"left":{"Tallied":{"who":"EachPlayer","what":"CreaturesDied"}},"op":"Ge","right":1}},"then":5,"otherwise":3}}}}]}}"#;
-const DT1_BRIMSTONE_VOLLEY_TEXT: &str = "~ deals 3 damage to any target. ~ deals 5 damage instead if a creature died this turn.";
+const DT1_BRIMSTONE_VOLLEY_TEXT: &str =
+    "~ deals 3 damage to any target. ~ deals 5 damage instead if a creature died this turn.";
 const DT1_CONQUERORS_PLEDGE: &str = r#"{"Spell":{"effects":[{"CreateToken":{"token":{"Custom":{"name":"Kor Soldier","colors":["White"],"types":["Creature"],"subtypes":["Kor","Soldier"],"power":1,"toughness":1}},"count":{"When":{"condition":"Kicked","then":12,"otherwise":6}}}}]}}"#;
 const DT1_CONQUERORS_PLEDGE_TEXT: &str = "Create six 1/1 white Kor Soldier creature tokens. If this spell was kicked, create twelve of those tokens instead.";
 const DT1_BRING_LOW: &str = r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":{"When":{"condition":{"Compare":{"left":{"CountOf":{"of":{"Target":0},"filter":[{"Type":"Creature"},{"HasCounter":"+1/+1"}]}},"op":"Ge","right":1}},"then":5,"otherwise":3}}}}]}}"#;
@@ -29,19 +30,24 @@ const DT1_HELLRIDER_TEXT: &str = "Whenever a creature you control attacks, this 
 const DT1_RAKDOS_ROUSTABOUT: &str = r#"{"Triggered":{"when":{"BecomesBlocked":{"what":["This"]}},"effects":[{"DealDamage":{"to":"Against","amount":1}}]}}"#;
 const DT1_RAKDOS_ROUSTABOUT_TEXT: &str = "Whenever this creature becomes blocked, it deals 1 damage to the player or planeswalker it's attacking.";
 const DT1_ACOLYTE_OF_THE_INFERNO: &str = r#"{"Triggered":{"when":{"BecomesBlocked":{"what":["This"],"by":[{"Type":"Creature"}]}},"effects":[{"DealDamage":{"to":"Dealer","amount":2}}]}}"#;
-const DT1_ACOLYTE_OF_THE_INFERNO_TEXT: &str = "Whenever this creature becomes blocked by a creature, it deals 2 damage to that creature.";
+const DT1_ACOLYTE_OF_THE_INFERNO_TEXT: &str =
+    "Whenever this creature becomes blocked by a creature, it deals 2 damage to that creature.";
 const DT1_BATTLE_STRAIN: &str = r#"{"Triggered":{"when":{"Blocks":{"what":[{"Type":"Creature"}]}},"effects":[{"DealDamage":{"to":{"ControllerOf":"Dealer"},"amount":1}}]}}"#;
-const DT1_BATTLE_STRAIN_TEXT: &str = "Whenever a creature blocks, this enchantment deals 1 damage to that creature's controller.";
+const DT1_BATTLE_STRAIN_TEXT: &str =
+    "Whenever a creature blocks, this enchantment deals 1 damage to that creature's controller.";
 const DT1_RETROMANCER: &str = r#"{"Triggered":{"when":{"BecomesTarget":{"what":["This"]}},"effects":[{"DealDamage":{"to":{"ControllerOf":"Dealer"},"amount":3}}]}}"#;
 const DT1_RETROMANCER_TEXT: &str = "Whenever this creature becomes the target of a spell or ability, this creature deals 3 damage to that spell or ability's controller.";
 const DT1_GREMLIN_INFESTATION: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"effects":[{"DealDamage":{"to":{"ControllerOf":"Attached"},"amount":2}}]}}"#;
 const DT1_GREMLIN_INFESTATION_TEXT: &str = "At the beginning of your end step, this Aura deals 2 damage to enchanted artifact's controller.";
 const DT1_ENSLAVE: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"effects":[{"DealDamage":{"source":"Attached","to":{"OwnerOf":"Attached"},"amount":1}}]}}"#;
-const DT1_ENSLAVE_TEXT: &str = "At the beginning of your upkeep, enchanted creature deals 1 damage to its owner.";
+const DT1_ENSLAVE_TEXT: &str =
+    "At the beginning of your upkeep, enchanted creature deals 1 damage to its owner.";
 const DT1_FATAL_ATTRACTION: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"effects":[{"DealDamage":{"to":"Attached","amount":4}}]}}"#;
-const DT1_FATAL_ATTRACTION_TEXT: &str = "At the beginning of your upkeep, this Aura deals 4 damage to enchanted creature.";
+const DT1_FATAL_ATTRACTION_TEXT: &str =
+    "At the beginning of your upkeep, this Aura deals 4 damage to enchanted creature.";
 const DT1_BARBED_WIRE: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"DealDamage":{"to":"ActivePlayer","amount":1}}]}}"#;
-const DT1_BARBED_WIRE_TEXT: &str = "At the beginning of each player's upkeep, this artifact deals 1 damage to that player.";
+const DT1_BARBED_WIRE_TEXT: &str =
+    "At the beginning of each player's upkeep, this artifact deals 1 damage to that player.";
 const DT1_GENEROUS_PLUNDERER: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"DealDamage":{"to":"Defending","amount":{"Count":[{"Type":"Artifact"},{"ControlledBy":"Defending"}]}}}]}}"#;
 const DT1_GENEROUS_PLUNDERER_TEXT: &str = "Whenever this creature attacks, it deals damage to defending player equal to the number of artifacts they control.";
 const DT1_ANCIENT_RUNES: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"DealDamage":{"to":"Triggering","amount":{"Count":[{"Type":"Artifact"},{"ControlledBy":"ActivePlayer"}]}}}]}}"#;
@@ -49,19 +55,22 @@ const DT1_ANCIENT_RUNES_TEXT: &str = "At the beginning of each player's upkeep, 
 const DT1_JOVIAL_EVIL: &str = r#"{"Spell":{"targets":[{"what":"Opponent"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":{"Times":{"by":2,"of":{"Count":[{"Type":"Creature"},{"Color":"White"},{"ControlledBy":{"Target":0}}]}}}}}]}}"#;
 const DT1_JOVIAL_EVIL_TEXT: &str = "~ deals X damage to target opponent, where X is twice the number of white creatures that player controls.";
 const DT1_NIKO_ARIS: &str = r#"{"Loyalty":{"cost":{"Minus":1},"targets":[{"what":{"Object":[{"Type":"Creature"},"Tapped"]}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":{"Times":{"by":2,"of":{"Tallied":{"who":"You","what":"Drawn"}}}}}}]}}"#;
-const DT1_NIKO_ARIS_TEXT: &str = "−1: ~ deals 2 damage to target tapped creature for each card you've drawn this turn.";
+const DT1_NIKO_ARIS_TEXT: &str =
+    "−1: ~ deals 2 damage to target tapped creature for each card you've drawn this turn.";
 const DT1_FURIOUS_REPRISAL: &str = r#"{"Spell":{"targets":[{"what":"AnyTarget","bounds":{"min":2,"max":2}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":2}}]}}"#;
 const DT1_FURIOUS_REPRISAL_TEXT: &str = "~ deals 2 damage to each of two targets.";
 const DT1_STORM_OF_STEEL: &str = r#"{"Spell":{"targets":[{"what":"AnyTarget","bounds":{"min":1,"max":2}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":2}}]}}"#;
 const DT1_STORM_OF_STEEL_TEXT: &str = "~ deals 2 damage to each of one or two targets.";
 const DT1_BLACK_PANTHER: &str = r#"{"Triggered":{"when":{"Batch":{"DealsDamage":{"source":[],"to":"This"}}},"targets":[{"what":{"Either":[{"Object":[{"Type":"Creature"},"Other"]},"Player",{"Object":[{"Type":"Planeswalker"},"Other"]},{"Object":[{"Type":"Battle"},"Other"]}]}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":"Triggering"}}]}}"#;
-const DT1_BLACK_PANTHER_TEXT: &str = "Whenever ~ is dealt damage, he deals that much damage to any other target.";
+const DT1_BLACK_PANTHER_TEXT: &str =
+    "Whenever ~ is dealt damage, he deals that much damage to any other target.";
 const DT1_CINDERVINES: &str = r#"{"Activated":{"cost":[{"Mana":"{1}"},"SacrificeSelf"],"targets":[{"what":{"Object":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Enchantment"}]}]}}],"effects":[{"Destroy":{"what":{"Target":0}}},{"DealDamage":{"to":{"ControllerOf":{"Target":0}},"amount":2}}]}}"#;
 const DT1_CINDERVINES_TEXT: &str = "{1}, Sacrifice this enchantment: Destroy target artifact or enchantment. This enchantment deals 2 damage to that permanent's controller.";
 const DT1_CRACKLE_WITH_POWER: &str = r#"{"Spell":{"targets":[{"what":"AnyTarget","bounds":{"min":0,"max":"X"}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":{"Times":{"by":5,"of":"X"}}}}]}}"#;
 const DT1_CRACKLE_WITH_POWER_TEXT: &str = "~ deals five times X damage to each of up to X targets.";
 const DT1_FIRE_NATION_ATTACKS: &str = r#"{"Spell":{"effects":[{"CreateToken":{"token":{"Custom":{"name":"Soldier","colors":["Red"],"types":["Creature"],"subtypes":["Soldier"],"power":2,"toughness":2,"abilities":[{"Keyword":{"Macro":{"name":"firebending","amount":1}}}]}},"count":2}}]}}"#;
-const DT1_FIRE_NATION_ATTACKS_TEXT: &str = "Create two 2/2 red Soldier creature tokens with firebending 1.";
+const DT1_FIRE_NATION_ATTACKS_TEXT: &str =
+    "Create two 2/2 red Soldier creature tokens with firebending 1.";
 const DT1_DRAGON_BROODMOTHER: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Dragon","colors":["Red","Green"],"types":["Creature"],"subtypes":["Dragon"],"power":1,"toughness":1,"abilities":[{"Keyword":"Flying"},{"Keyword":{"Devour":{"counters":2,"of":[{"Type":"Creature"}]}}}]}}}}]}}"#;
 const DT1_DRAGON_BROODMOTHER_TEXT: &str = "At the beginning of each upkeep, create a 1/1 red and green Dragon creature token with flying and devour 2.";
 const DT1_FARID: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Artifact"},{"Not":"Token"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Scrap","types":["Artifact"]}}}}]}}"#;

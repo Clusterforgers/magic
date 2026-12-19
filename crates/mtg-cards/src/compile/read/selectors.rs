@@ -388,10 +388,7 @@ pub fn keyword_text(keyword: &Keyword) -> Option<String> {
         };
     }
     let name = keyword.name().to_lowercase();
-    if KEYWORDS.contains(&name.as_str()) {
-        return Some(name);
-    }
-    super::dt1_tokens::dt1_keyword_text(keyword)
+    KEYWORDS.contains(&name.as_str()).then_some(name)
 }
 
 /// What one phrase of a list of keywords gives: a keyword by its words, or "protection from white and from black", one
@@ -561,7 +558,10 @@ pub fn granted_text(mods: &[Modification]) -> Option<String> {
             parts.push(format!("crew {power}"));
             protecting = false;
         } else {
-            parts.push(keyword_text(keyword)?);
+            // A keyword of no plain word in the words the keyword reader reads back ("firebending 1", "devour 2").
+            parts.push(
+                keyword_text(keyword).or_else(|| super::dt1_tokens::dt1_keyword_text(keyword))?,
+            );
             protecting = false;
         }
     }
