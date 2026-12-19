@@ -13,7 +13,7 @@ use mtg_core::card::CardType;
 use serde_json::Value;
 
 /// How many wordings of the stand-in are changed.
-const DT1_TAKE: usize = 8;
+pub(super) const DT1_TAKE: usize = 8;
 
 /// The words of "you" in a count and of the player dealt the damage in their place.
 const DT1_THEIRS: [(&str, [&str; 2]); 7] = [
@@ -212,7 +212,7 @@ fn same_player(ability: &Ability, to: &Ref, player: &Value) -> bool {
     );
     each_step
         && matches!(to, Ref::Triggering | Ref::TriggeringPlayer)
-        && *player == Value::from("ActivePlayer")
+        && player.as_str() == Some("ActivePlayer")
 }
 
 /// The players a count names as the one whose things it counts.
@@ -313,26 +313,22 @@ fn phrases(ability: &Ability, to: &Ref, source: Option<&Ref>) -> Vec<Phrase> {
                 matches!(when, TriggerPattern::StepBegins { whose, .. }
                     if matches!(whose, Ref::EachPlayer | Ref::Opponents))
             })
-            .map(|_| vec![Phrase::plain("that player")])
-            .unwrap_or_default(),
+            .map_or_default(|_| vec![Phrase::plain("that player")]),
         // What an attacker attacks (an attack names it; a block does not).
         Ref::Against => when
             .filter(|when| matches!(when, TriggerPattern::Attacks { .. }))
-            .map(|_| {
+            .map_or_default(|_| {
                 vec![
                     Phrase::plain("the player or planeswalker it's attacking"),
                     Phrase::plain("the player or planeswalker that creature is attacking"),
                 ]
-            })
-            .unwrap_or_default(),
+            }),
         Ref::Dealer => when
             .and_then(dealer_noun)
-            .map(|noun| vec![Phrase::plain(format!("that {noun}"))])
-            .unwrap_or_default(),
+            .map_or_default(|noun| vec![Phrase::plain(format!("that {noun}"))]),
         Ref::TriggeringFirst => when
             .and_then(|when| subject_noun(when, true))
-            .map(|noun| vec![Phrase::plain(format!("that {noun}"))])
-            .unwrap_or_default(),
+            .map_or_default(|noun| vec![Phrase::plain(format!("that {noun}"))]),
         // The source itself, dealt damage by another object: "that artifact deals damage equal to its mana value to
         // this creature".
         Ref::This if source.is_some_and(|source| *source != Ref::This) => vec![Phrase::plain("~")],
@@ -598,7 +594,8 @@ pub(super) fn dt1_times_wordings(
 
 /// Adds the wordings of an ability whose one damage is a number of points for each thing counted ("deals 2 damage to
 /// you for each Treasure you control"): the ability is written with that number and the count put at the end of its
-/// sentence.
+/// sentence; one point for each is also "deals damage equal to the number of artifacts you control to target player"
+/// and "deals damage to target player equal to ...".
 pub(super) fn dt1_for_each_wordings(
     ability: &Ability,
     written: fn(&Ability) -> Vec<String>,
@@ -630,6 +627,11 @@ pub(super) fn dt1_for_each_wordings(
         *amount = Amount::Fixed(each);
     }
     let dealt = format!(" deals {each} damage ");
+    let saids = if each == 1 {
+        super::defining::value_texts(amount)
+    } else {
+        Vec::new()
+    };
     super::written_memo::as_parts(|| {
         for text in written(&stand).into_iter().take(DT1_TAKE) {
             let Some(at) = text.rfind(&dealt) else {
@@ -645,9 +647,18 @@ pub(super) fn dt1_for_each_wordings(
             if text[at..end].contains(" for each ") {
                 continue;
             }
-            let new = format!("{} {counted}{}", &text[..end], &text[end..]);
-            if !texts.contains(&new) {
-                texts.push(new);
+            let mut made = vec![format!("{} {counted}{}", &text[..end], &text[end..])];
+            if let Some(to) = text[at..end].strip_prefix(" deals 1 damage to ") {
+                for said in &saids {
+                    let (head, tail) = (&text[..at], &text[end..]);
+                    made.push(format!("{head} deals damage equal to {said} to {to}{tail}"));
+                    made.push(format!("{head} deals damage to {to} equal to {said}{tail}"));
+                }
+            }
+            for new in made {
+                if !texts.contains(&new) {
+                    texts.push(new);
+                }
             }
         }
     });
@@ -797,7 +808,7 @@ fn target_noun(what: &Selector) -> String {
                 types.extend(options.iter().filter_map(|option| match option {
                     Pred::Type(kind) => Some(*kind),
                     _ => None,
-                }))
+                }));
             }
             _ => {}
         }
@@ -805,5 +816,61 @@ fn target_noun(what: &Selector) -> String {
     match types.as_slice() {
         [kind] => type_name(*kind).to_owned(),
         _ => "permanent".to_owned(),
+    }
+}
+
+/// The damage of a counted amount said with "equal to" in the wordings the passes above made: "deals damage equal to
+/// that creature's toughness to the creature's controller" and "deals damage to the creature's controller equal to
+/// ...", from "deals X damage to the creature's controller, where X is that creature's toughness".
+pub(super) fn dt1_equal_wordings(ability: &Ability, texts: &mut Vec<String>) {
+    let damage: Vec<&Effect> = ability
+        .effects()
+        .iter()
+        .filter(|effect| matches!(effect, Effect::DealDamage { .. }))
+        .collect();
+    let [Effect::DealDamage { amount, .. }] = damage.as_slice() else {
+        return;
+    };
+    if matches!(amount, Amount::Fixed(_) | Amount::X) {
+        return;
+    }
+    let says_x = |part: &str| {
+        part.split(|c: char| !c.is_alphanumeric())
+            .any(|word| word == "X")
+    };
+    let mut more = Vec::new();
+    let worded = texts
+        .iter()
+        .filter(|text| text.contains(" deals X damage to ") && text.contains(", where X is "));
+    for text in worded.take(DT1_TAKE) {
+        let Some(at) = text.find(" deals X damage to ") else {
+            continue;
+        };
+        let rest = &text[at + " deals X damage to ".len()..];
+        let Some(comma) = rest.find(", where X is ") else {
+            continue;
+        };
+        let recipient = &rest[..comma];
+        let after = &rest[comma + ", where X is ".len()..];
+        let end = after.find('.').unwrap_or(after.len());
+        let (value, tail) = after.split_at(end);
+        let head = &text[..at];
+        if [head, recipient, value, tail]
+            .iter()
+            .any(|part| says_x(part))
+        {
+            continue;
+        }
+        more.push(format!(
+            "{head} deals damage to {recipient} equal to {value}{tail}"
+        ));
+        more.push(format!(
+            "{head} deals damage equal to {value} to {recipient}{tail}"
+        ));
+    }
+    for text in more {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
     }
 }

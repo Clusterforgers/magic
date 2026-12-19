@@ -2,12 +2,15 @@
 //! trigger is about, each color of mana spent and each creature that died this turn ("for each Zubera that died this
 //! turn", "for each nontoken creature you controlled that died this turn").
 
+use super::dt1_damage::DT1_TAKE;
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
 use crate::effect::{Effect, TokenRef};
 use crate::keyword::Keyword;
 use crate::refs::{Pred, Ref, Selector};
+use crate::trigger::TriggerPattern;
 use crate::value::{Amount, TallyEvent};
+use mtg_core::card::CardType;
 use serde_json::Value;
 
 /// Whether the tokens an effect creates are counted by something a card words "a token for each ...", beyond the
@@ -25,15 +28,6 @@ pub(super) fn dt1_counted_per(effect: &Effect) -> bool {
 /// What one counted thing is after "for each", for the counts `for_each_text` leaves out.
 pub(super) fn dt1_each_text(counted: &Amount) -> Option<String> {
     match counted {
-        // "for each counter on that creature" (Sporogenesis: "for each fungus counter on that creature").
-        Amount::AnyCounters(Ref::Triggering) => Some("counter on that creature".to_owned()),
-        Amount::Counters {
-            on: Ref::Triggering,
-            counter,
-        } => Some(format!(
-            "{} counter on that creature",
-            super::counters::kind_text(counter)?
-        )),
         // Converge: "for each color of mana spent to cast this spell".
         Amount::ColorsSpent => Some("color of mana spent to cast this spell".to_owned()),
         Amount::Tally {
@@ -61,7 +55,11 @@ fn died_one(filter: &Selector) -> Option<String> {
 }
 
 /// The wordings the token writers add to an ability's: see [`dt1_counter_pronouns`].
-pub(super) fn dt1_token_wordings(ability: &Ability, texts: &mut Vec<String>) {
+pub(super) fn dt1_token_wordings(
+    ability: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
     let counts_counters = ability.effects().iter().any(|effect| {
         matches!(
             effect,
@@ -74,6 +72,8 @@ pub(super) fn dt1_token_wordings(ability: &Ability, texts: &mut Vec<String>) {
     if counts_counters {
         dt1_counter_pronouns(texts);
     }
+    dt1_trigger_counters(ability, written, texts);
+    dt1_spent_on_it(ability, texts);
     let counted = ability.effects().iter().any(|effect| {
         matches!(effect, Effect::CreateToken { count, .. } if !matches!(count, Amount::Fixed(_) | Amount::X))
     });
@@ -107,11 +107,11 @@ fn dt1_equip_last(texts: &mut Vec<String>) {
         else {
             continue;
         };
-        let quotes: Vec<&str> = body.split(".\" and \"").collect();
-        if quotes.iter().any(|quote| quote.contains('"')) {
+        let parts: Vec<&str> = body.split(".\" and \"").collect();
+        if parts.iter().any(|quote| quote.contains('"')) {
             continue;
         }
-        let listed = match quotes.as_slice() {
+        let listed = match parts.as_slice() {
             [one] => format!("\"{one}\" and equip {cost}"),
             many => format!(
                 "{} and equip {cost}",
@@ -156,22 +156,86 @@ fn dt1_each_first(texts: &mut Vec<String>) {
     texts.extend(more);
 }
 
-/// The other wordings of a text that makes tokens for each counter: "for each counter on it" for the card in its own
-/// trigger, and "for each fungus counter on it" for the creature the trigger is about.
+/// The other wording of a text that makes tokens for each counter on the card in its own trigger: "for each counter on
+/// it".
 fn dt1_counter_pronouns(texts: &mut Vec<String>) {
     let more: Vec<String> = texts
         .iter()
         .filter_map(|text| {
             let at = text.find("for each ")?;
             let (head, tail) = text.split_at(at);
-            [" counter on ~", " counter on that creature"]
-                .iter()
-                .find(|from| tail.contains(**from))
-                .map(|from| format!("{head}{}", tail.replacen(from, " counter on it", 1)))
+            tail.contains(" counter on ~").then(|| {
+                format!(
+                    "{head}{}",
+                    tail.replacen(" counter on ~", " counter on it", 1)
+                )
+            })
         })
         .filter(|text| !texts.contains(text))
         .collect();
     texts.extend(more);
+}
+
+/// Tokens for each counter on the creature a dies or leaves trigger is about: "create a 1/1 green Saproling creature
+/// token for each fungus counter on that creature" (or "on it"), written with the card's own counters as stand-in.
+fn dt1_trigger_counters(
+    ability: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
+    let creature = matches!(ability, Ability::Triggered { when: TriggerPattern::ZoneChange { what, .. }, .. }
+        if what.0.contains(&Pred::Type(CardType::Creature)) && !what.0.contains(&Pred::This));
+    let counted: Vec<usize> = ability
+        .effects()
+        .iter()
+        .enumerate()
+        .filter(|(_, effect)| {
+            matches!(
+                effect,
+                Effect::CreateToken {
+                    count: Amount::AnyCounters(Ref::Triggering)
+                        | Amount::Counters {
+                            on: Ref::Triggering,
+                            ..
+                        },
+                    ..
+                }
+            )
+        })
+        .map(|(at, _)| at)
+        .collect();
+    let [at] = counted.as_slice() else {
+        return;
+    };
+    if !creature || !super::written_memo::may_join() {
+        return;
+    }
+    let mut stand = ability.clone();
+    if let Some(Effect::CreateToken { count, .. }) =
+        stand.effects_mut().and_then(|list| list.get_mut(*at))
+    {
+        match count {
+            Amount::AnyCounters(on) | Amount::Counters { on, .. } => *on = Ref::This,
+            _ => return,
+        }
+    }
+    super::written_memo::as_parts(|| {
+        for text in written(&stand).into_iter().take(DT1_TAKE) {
+            let Some(at) = text.find("for each ") else {
+                continue;
+            };
+            let (head, tail) = text.split_at(at);
+            if !tail.contains(" counter on ~") {
+                continue;
+            }
+            for to in [" counter on that creature", " counter on it"] {
+                let made = format!("{head}{}", tail.replacen(" counter on ~", to, 1));
+                if !made.contains('~') && !texts.contains(&made) {
+                    texts.push(made);
+                }
+            }
+        }
+    });
 }
 
 /// The words of a keyword that the keyword reader reads back as the same keyword: "firebending 1", "devour 2",
@@ -198,4 +262,20 @@ pub(super) fn dt1_keyword_text(keyword: &Keyword) -> Option<String> {
     candidates
         .into_iter()
         .find(|text| crate::compile::keywords::read(text).as_ref() == Some(keyword))
+}
+
+/// Converge on a permanent names the permanent: "enters with a +1/+1 counter on it for each color of mana spent to cast
+/// it".
+fn dt1_spent_on_it(ability: &Ability, texts: &mut Vec<String>) {
+    if matches!(ability, Ability::Spell { .. }) {
+        return;
+    }
+    let spent = "for each color of mana spent to cast this spell";
+    let more: Vec<String> = texts
+        .iter()
+        .filter(|text| text.matches(spent).count() == 1)
+        .map(|text| text.replace(spent, "for each color of mana spent to cast it"))
+        .filter(|text| !texts.contains(text))
+        .collect();
+    texts.extend(more);
 }

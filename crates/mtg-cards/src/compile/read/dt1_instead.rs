@@ -54,8 +54,7 @@ fn target_nouns(targets: &[TargetSpec]) -> Vec<&'static str> {
         Targetable::Object(selector) => {
             let creature = selector
                 .0
-                .iter()
-                .any(|pred| *pred == Pred::Type(mtg_core::card::CardType::Creature));
+                .contains(&Pred::Type(mtg_core::card::CardType::Creature));
             if creature && selector.0.len() <= 4 {
                 nouns.push("that creature");
             }
@@ -123,7 +122,7 @@ pub(super) fn dt1_instead_wordings(
             other == condition && *then != Amount::Fixed(0) && *otherwise != Amount::Fixed(0)
         })
     });
-    if !one || lead.iter().any(|effect| contains_when(effect)) {
+    if !one || lead.iter().any(contains_when) {
         return;
     }
     // The amount it has otherwise first; or, for a condition that has an opposite, the other amount first and the
@@ -249,6 +248,11 @@ fn condition_texts(condition: &Condition, ability: &Ability) -> Vec<String> {
             op: Cmp::Ge,
             right: Amount::Fixed(number),
         } => at_least_texts(left, *number, ability),
+        // "If that creature is a Kraken, Leviathan, Octopus, or Serpent" (Krothuss, Lord of the Deep).
+        Condition::Matches {
+            subject: Ref::Target(0),
+            selector,
+        } => target_quality_texts(selector, ability.targets()),
         // A party of four is full (CR 700.8).
         Condition::Compare {
             left: Amount::Party(Ref::You),
@@ -293,15 +297,15 @@ fn at_least_texts(left: &Amount, number: i32, ability: &Ability) -> Vec<String> 
         Amount::Stat {
             of: Ref::Triggering,
             stat: StatKind::ManaSpent,
-        } => word
-            .map(|word| vec![format!("{word} or more mana was spent to cast that spell")])
-            .unwrap_or_default(),
+        } => word.map_or_default(|word| {
+            vec![format!("{word} or more mana was spent to cast that spell")]
+        }),
         Amount::Tallied {
             who: Ref::You,
             what: TurnTally::Drawn,
-        } => word
-            .map(|word| vec![format!("you've drawn {word} or more cards this turn")])
-            .unwrap_or_default(),
+        } => {
+            word.map_or_default(|word| vec![format!("you've drawn {word} or more cards this turn")])
+        }
         Amount::Tallied {
             who: Ref::You,
             what: TurnTally::DungeonsCompleted,
@@ -363,6 +367,16 @@ fn quality_texts(pred: &Pred) -> Option<Vec<String>> {
     Some(match pred {
         Pred::Color(color) => vec![format!("is {}", super::selectors::color_name(*color))],
         Pred::AnyOf(options) => {
+            let subtypes: Option<Vec<&str>> = options
+                .iter()
+                .map(|option| match option {
+                    Pred::Subtype(subtype) => Some(subtype.0.as_str()),
+                    _ => None,
+                })
+                .collect();
+            if let Some(names) = subtypes {
+                return subtypes_text(&names).map(|said| vec![said]);
+            }
             let colors: Vec<&str> = options
                 .iter()
                 .map(|option| match option {
@@ -396,6 +410,17 @@ fn quality_texts(pred: &Pred) -> Option<Vec<String>> {
         }
         _ => return None,
     })
+}
+
+/// "is a Kraken, Leviathan, Octopus, or Serpent" for two or more subtypes.
+fn subtypes_text(names: &[&str]) -> Option<String> {
+    let (final_name, others) = names.split_last()?;
+    let first = others.first()?;
+    let listed = match others {
+        [only] => format!("{only} or {final_name}"),
+        _ => format!("{}, or {final_name}", others.join(", ")),
+    };
+    Some(format!("is {} {listed}", super::triggers::article(first)))
 }
 
 /// Whether an effect changes an amount under a condition.

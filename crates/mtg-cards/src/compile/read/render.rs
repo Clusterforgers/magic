@@ -870,13 +870,14 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     // An optional first step or a payment around steps the other writers word.
     super::mp1_optional::mp1_wordings(ability, written_variants, &mut texts);
     // Token counts the writers above word one way only (dt1).
-    super::dt1_tokens::dt1_token_wordings(ability, &mut texts);
+    super::dt1_tokens::dt1_token_wordings(ability, written_variants, &mut texts);
     super::dt1_instead::dt1_instead_wordings(ability, written_variants, &mut texts);
     super::dt1_damage::dt1_recipient_wordings(ability, written_variants, &mut texts);
     super::dt1_damage::dt1_their_wordings(ability, written_variants, &mut texts);
     super::dt1_damage::dt1_times_wordings(ability, written_variants, &mut texts);
     super::dt1_damage::dt1_for_each_wordings(ability, written_variants, &mut texts);
     super::dt1_damage::dt1_target_wordings(ability, written_variants, &mut texts);
+    super::dt1_damage::dt1_equal_wordings(ability, &mut texts);
     texts
 }
 

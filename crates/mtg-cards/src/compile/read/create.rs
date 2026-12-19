@@ -9,7 +9,7 @@ use mtg_core::color::Color;
 use super::amounts::{count_word, counted, counted_parts, number_word, stat_name};
 use super::render;
 use super::selectors::{
-    Form, card_type, color, color_name, granted_text, keyword, phrase, phrase_text, subtype,
+    Form, card_type, color, color_name, keyword, phrase, phrase_text, subtype, token_keywords_text,
     type_name,
 };
 use super::statics;
@@ -621,7 +621,7 @@ fn keywords_text(token: &TokenRef) -> Option<String> {
     }
     let mut parts = Vec::new();
     if !granted.is_empty() {
-        parts.push(granted_text(&granted)?);
+        parts.push(token_keywords_text(&granted)?);
     }
     parts.extend(quoted);
     if parts.is_empty() {

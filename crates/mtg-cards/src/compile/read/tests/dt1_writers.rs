@@ -1,4 +1,4 @@
-//! Goal: damage and tokens read back in the words cards print for them: an amount or count that changes under a condition ("... instead"), a recipient only the trigger or the attachment names, counts of the player dealt damage, multiples and "for each", several targets and any other target, token keywords, named tokens and Equipment; data with another condition, recipient, count, number or keyword never does.
+//! Goal: damage and tokens read back in the words cards print for them: an amount or count that changes under a condition ("... instead"), a recipient only the trigger or the attachment names, counts of the player dealt damage, multiples, "for each" and "equal to", the colors of mana spent, several targets and any other target, token keywords, named tokens and Equipment; data with another condition, recipient, count, number or keyword never does.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -82,6 +82,18 @@ const DT1_SWEEP_THE_SKIES_TEXT: &str = "Create a 1/1 colorless Thopter artifact 
 const DT1_SPOROGENESIS: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"HasCounter":{"Other":"fungus"}}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Saproling","colors":["Green"],"types":["Creature"],"subtypes":["Saproling"],"power":1,"toughness":1}},"count":{"Counters":{"on":"Triggering","counter":{"Other":"fungus"}}}}}]}}"#;
 const DT1_SPOROGENESIS_TEXT: &str = "Whenever a creature with a fungus counter on it dies, create a 1/1 green Saproling creature token for each fungus counter on that creature.";
 
+const DT1_ARCANE_OMENS: &str = r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"Discard":{"who":{"Target":0},"count":"ColorsSpent"}}]}}"#;
+const DT1_ARCANE_OMENS_TEXT: &str = "Target player discards X cards, where X is the number of colors of mana spent to cast this spell.";
+const DT1_SENTINEL_SARAH_LYONS: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"if":{"AtTrigger":{"Compare":{"left":{"Count":[{"Type":"Creature"},"Attacking","Other"]},"op":"Ge","right":2}}},"targets":[{"what":"Player"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":{"Count":[{"Type":"Artifact"},{"ControlledBy":"You"}]}}}]}}"#;
+const DT1_SENTINEL_SARAH_LYONS_TEXT: &str = "Whenever ~ and at least two other creatures attack, ~ deals damage equal to the number of artifacts you control to target player.";
+const DT1_GLINTING_CREEPER: &str = r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"WithCounters":{"counter":"+1/+1","count":{"Times":{"by":2,"of":"ColorsSpent"}}}}}}"#;
+const DT1_GLINTING_CREEPER_TEXT: &str =
+    "~ enters with two +1/+1 counters on it for each color of mana spent to cast it.";
+const DT1_KROTHUSS: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":{"Object":["Other",{"Type":"Creature"},"Attacking"]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0}}},"count":{"When":{"condition":{"Matches":{"subject":{"Target":0},"selector":[{"AnyOf":[{"Subtype":"Kraken"},{"Subtype":"Leviathan"},{"Subtype":"Octopus"},{"Subtype":"Serpent"}]}]}},"then":2,"otherwise":1}},"tapped":true,"attacking":true}}]}}"#;
+const DT1_KROTHUSS_TEXT: &str = "Whenever ~ attacks, create a tapped and attacking token that's a copy of another target attacking creature. If that creature is a Kraken, Leviathan, Octopus, or Serpent, create two of those tokens instead.";
+const DT1_CREATURE_BOND: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Is":"Attached"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"DealDamage":{"to":{"ControllerOf":"Triggering"},"amount":{"Stat":{"of":"Triggering","stat":"Toughness"}}}}]}}"#;
+const DT1_CREATURE_BOND_TEXT: &str = "When enchanted creature dies, ~ deals damage equal to that creature's toughness to the creature's controller.";
+
 #[rstest]
 #[case::instead_if_a_creature_died(DT1_BRIMSTONE_VOLLEY, DT1_BRIMSTONE_VOLLEY_TEXT)]
 #[case::those_tokens_instead(DT1_CONQUERORS_PLEDGE, DT1_CONQUERORS_PLEDGE_TEXT)]
@@ -114,6 +126,11 @@ const DT1_SPOROGENESIS_TEXT: &str = "Whenever a creature with a fungus counter o
 #[case::equip_last(DT1_IRON_HILLS_BLACKSMITH, DT1_IRON_HILLS_BLACKSMITH_TEXT)]
 #[case::each_color_spent(DT1_SWEEP_THE_SKIES, DT1_SWEEP_THE_SKIES_TEXT)]
 #[case::each_counter_on_that_creature(DT1_SPOROGENESIS, DT1_SPOROGENESIS_TEXT)]
+#[case::instead_if_the_target_is_of_a_subtype(DT1_KROTHUSS, DT1_KROTHUSS_TEXT)]
+#[case::colors_spent_as_x(DT1_ARCANE_OMENS, DT1_ARCANE_OMENS_TEXT)]
+#[case::colors_spent_to_cast_it(DT1_GLINTING_CREEPER, DT1_GLINTING_CREEPER_TEXT)]
+#[case::damage_equal_to_a_count(DT1_SENTINEL_SARAH_LYONS, DT1_SENTINEL_SARAH_LYONS_TEXT)]
+#[case::damage_equal_to_a_stat_to_a_named_player(DT1_CREATURE_BOND, DT1_CREATURE_BOND_TEXT)]
 fn dt1_damage_and_tokens_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(
         dt1_written(json, clause),
@@ -147,6 +164,15 @@ fn dt1_damage_and_tokens_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::equip_three(&DT1_IRON_HILLS_BLACKSMITH.replace("{2}", "{3}"), DT1_IRON_HILLS_BLACKSMITH_TEXT)]
 #[case::colors_not_counted(&DT1_SWEEP_THE_SKIES.replace(r#""count":"ColorsSpent""#, r#""count":2"#), DT1_SWEEP_THE_SKIES_TEXT)]
 #[case::counters_on_this(&DT1_SPOROGENESIS.replace(r#"{"Counters":{"on":"Triggering""#, r#"{"Counters":{"on":"This""#), DT1_SPOROGENESIS_TEXT)]
+#[case::a_spell_is_not_it(
+    DT1_ARCANE_OMENS,
+    "Target player discards a card for each color of mana spent to cast it."
+)]
+#[case::not_a_serpent(&DT1_KROTHUSS.replace(r#",{"Subtype":"Serpent"}"#, ""), DT1_KROTHUSS_TEXT)]
+#[case::party_not_colors(&DT1_ARCANE_OMENS.replace(r#""count":"ColorsSpent""#, r#""count":{"Party":"You"}"#), DT1_ARCANE_OMENS_TEXT)]
+#[case::creatures_not_artifacts(&DT1_SENTINEL_SARAH_LYONS.replace(r#"{"Type":"Artifact"}"#, r#"{"Type":"Creature"}"#), DT1_SENTINEL_SARAH_LYONS_TEXT)]
+#[case::power_not_toughness(&DT1_CREATURE_BOND.replace(r#""stat":"Toughness""#, r#""stat":"Power""#), DT1_CREATURE_BOND_TEXT)]
+#[case::counters_on_an_artifact(&DT1_SPOROGENESIS.replace(r#"{"Type":"Creature"}"#, r#"{"Type":"Artifact"}"#), "Whenever an artifact with a fungus counter on it is put into a graveyard from the battlefield, create a 1/1 green Saproling creature token for each fungus counter on that creature.")]
 fn dt1_other_rules_never_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(
         !dt1_written(json, clause),
