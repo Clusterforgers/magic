@@ -6,7 +6,7 @@
 use super::selectors::type_name;
 use crate::ability::Ability;
 use crate::effect::Effect;
-use crate::refs::{Pred, Ref, Selector};
+use crate::refs::{Bounds, Pred, Ref, Selector, TargetSpec, Targetable};
 use crate::trigger::TriggerPattern;
 use crate::value::Amount;
 use mtg_core::card::CardType;
@@ -16,9 +16,13 @@ use serde_json::Value;
 const DT1_TAKE: usize = 8;
 
 /// The words of "you" in a count and of the player dealt the damage in their place.
-const DT1_THEIRS: [(&str, [&str; 2]); 6] = [
+const DT1_THEIRS: [(&str, [&str; 2]); 7] = [
     ("you control", ["they control", "that player controls"]),
     ("your hand", ["their hand", "that player's hand"]),
+    (
+        "your graveyard",
+        ["their graveyard", "that player's graveyard"],
+    ),
     ("you've cast", ["they've cast", "that player has cast"]),
     ("you've drawn", ["they've drawn", "that player has drawn"]),
     (
@@ -58,11 +62,13 @@ pub(super) fn dt1_recipient_wordings(
         let Effect::DealDamage { to, source, .. } = effect else {
             continue;
         };
-        // Damage to "you" would be taken for the stand-in.
-        if *to == Ref::You || found.is_some() && is_named(to) {
+        let other = *to == Ref::This && source.as_ref().is_some_and(|source| *source != Ref::This);
+        let named = is_named(to) || other;
+        // Damage to "you" would be taken for the stand-in, and one recipient is changed.
+        if *to == Ref::You || found.is_some() && named {
             return;
         }
-        if is_named(to) {
+        if named {
             found = Some((to, source.as_ref()));
         }
     }
@@ -286,7 +292,7 @@ fn is_named(to: &Ref) -> bool {
         | Ref::TriggeringFirst => true,
         Ref::ControllerOf(of) | Ref::OwnerOf(of) => matches!(
             **of,
-            Ref::Dealer | Ref::Attached | Ref::Triggering | Ref::TriggeringFirst
+            Ref::Dealer | Ref::Attached | Ref::Triggering | Ref::TriggeringFirst | Ref::Target(0)
         ),
         _ => false,
     }
@@ -327,20 +333,22 @@ fn phrases(ability: &Ability, to: &Ref, source: Option<&Ref>) -> Vec<Phrase> {
             .and_then(|when| subject_noun(when, true))
             .map(|noun| vec![Phrase::plain(format!("that {noun}"))])
             .unwrap_or_default(),
-        Ref::ControllerOf(of) => whose_phrases(when, of, source, "controller"),
-        Ref::OwnerOf(of) => whose_phrases(when, of, source, "owner"),
+        // The source itself, dealt damage by another object: "that artifact deals damage equal to its mana value to
+        // this creature".
+        Ref::This if source.is_some_and(|source| *source != Ref::This) => vec![Phrase::plain("~")],
+        Ref::ControllerOf(of) => whose_phrases(ability, of, source, "controller"),
+        Ref::OwnerOf(of) => whose_phrases(ability, of, source, "owner"),
         _ => Vec::new(),
     }
 }
 
 /// The words of the controller or owner of an object the trigger or the attachment names.
-fn whose_phrases(
-    when: Option<&TriggerPattern>,
-    of: &Ref,
-    source: Option<&Ref>,
-    whose: &str,
-) -> Vec<Phrase> {
+fn whose_phrases(ability: &Ability, of: &Ref, source: Option<&Ref>, whose: &str) -> Vec<Phrase> {
     // The source of the damage is "it": "enchanted creature deals 1 damage to its owner".
+    let when = match ability {
+        Ability::Triggered { when, .. } => Some(when),
+        _ => None,
+    };
     let mut out = Vec::new();
     if source == Some(of) {
         out.push(Phrase::plain(format!("its {whose}")));
@@ -364,6 +372,10 @@ fn whose_phrases(
         }
         Ref::Triggering => when.and_then(|when| subject_noun(when, false)),
         Ref::TriggeringFirst => when.and_then(|when| subject_noun(when, true)),
+        Ref::Target(0) => match ability.targets().first().map(|spec| &spec.what) {
+            Some(Targetable::Object(what)) => Some(target_noun(what)),
+            _ => None,
+        },
         _ => None,
     };
     if let Some(noun) = noun {
@@ -630,4 +642,159 @@ pub(super) fn dt1_for_each_wordings(
             }
         }
     });
+}
+
+/// Adds the wordings of an ability whose damage goes to a target that is any number of any targets ("each of up to
+/// six targets", "each of two targets") or any target but one ("any other target"): the ability is written for one
+/// any target and its words are changed.
+pub(super) fn dt1_target_wordings(
+    ability: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
+    let hits: Vec<u8> = ability
+        .effects()
+        .iter()
+        .filter_map(|effect| match effect {
+            Effect::DealDamage {
+                to: Ref::Target(at),
+                amount,
+                ..
+            } if *amount != Amount::Divided => Some(*at),
+            _ => None,
+        })
+        .collect();
+    let [at] = hits.as_slice() else {
+        return;
+    };
+    let at = usize::from(*at);
+    let Some(spec) = ability.targets().get(at) else {
+        return;
+    };
+    let said = match &spec.what {
+        _ if spec.divide.is_some() => return,
+        Targetable::AnyTarget => match many_text(&spec.bounds) {
+            Some(count) => format!("each of {count} targets"),
+            None => return,
+        },
+        Targetable::Either(kinds) if spec.bounds.is_one() && is_any_other(kinds, at) => {
+            "any other target".to_owned()
+        }
+        _ => return,
+    };
+    if !super::written_memo::may_join() {
+        return;
+    }
+    let mut stand = ability.clone();
+    if let Some(chosen) = stand_targets(&mut stand).and_then(|list| list.get_mut(at)) {
+        *chosen = TargetSpec {
+            what: Targetable::AnyTarget,
+            bounds: Bounds::exactly(&Amount::one()),
+            divide: None,
+        };
+    }
+    super::written_memo::as_parts(|| {
+        for text in written(&stand).into_iter().take(DT1_TAKE) {
+            if text.matches(" to any target").count() != 1 {
+                continue;
+            }
+            let new = text.replacen(" to any target", &format!(" to {said}"), 1);
+            if !texts.contains(&new) {
+                texts.push(new);
+            }
+        }
+    });
+}
+
+/// The targets of an ability, to change.
+fn stand_targets(ability: &mut Ability) -> Option<&mut Vec<TargetSpec>> {
+    match ability {
+        Ability::Spell { targets, .. }
+        | Ability::Activated { targets, .. }
+        | Ability::Loyalty { targets, .. }
+        | Ability::Triggered { targets, .. } => Some(targets),
+        _ => None,
+    }
+}
+
+/// "two", "one or two", "up to six", "up to X": how many targets of more than one.
+fn many_text(bounds: &Bounds) -> Option<String> {
+    let word = |amount: &Amount| match amount {
+        Amount::X => Some("X".to_owned()),
+        Amount::Fixed(number) => u32::try_from(*number)
+            .ok()
+            .and_then(super::amounts::count_word)
+            .map(str::to_owned),
+        _ => None,
+    };
+    let max = bounds.max.as_ref()?;
+    match (&bounds.min, max) {
+        (min, max) if min == max && *max != Amount::one() => word(max),
+        (Amount::Fixed(1), Amount::Fixed(2)) => Some("one or two".to_owned()),
+        (Amount::Fixed(0), max) if *max != Amount::one() => Some(format!("up to {}", word(max)?)),
+        _ => None,
+    }
+}
+
+/// Whether the kinds are any target but the source or but an earlier target: a player, and a creature, a planeswalker
+/// and a battle that are each "other".
+fn is_any_other(kinds: &[Targetable], at: usize) -> bool {
+    let others = [
+        Pred::Other,
+        Pred::Not(Box::new(Pred::This)),
+        Pred::Not(Box::new(Pred::Is(Ref::Target(0)))),
+    ];
+    let mut players = 0;
+    let mut found: Vec<CardType> = Vec::new();
+    for kind in kinds {
+        match kind {
+            Targetable::Player => players += 1,
+            Targetable::Object(selector) => {
+                let (other, rest): (Vec<&Pred>, Vec<&Pred>) =
+                    selector.0.iter().partition(|pred| others.contains(pred));
+                // Other than an earlier target only for a later one.
+                if other.len() != 1 || at == 0 && *other[0] == others[2] {
+                    return false;
+                }
+                for pred in rest {
+                    match pred {
+                        Pred::Type(kind) => found.push(*kind),
+                        Pred::AnyOf(options) => {
+                            for option in options {
+                                let Pred::Type(kind) = option else {
+                                    return false;
+                                };
+                                found.push(*kind);
+                            }
+                        }
+                        _ => return false,
+                    }
+                }
+            }
+            _ => return false,
+        }
+    }
+    found.sort_by_key(|kind| type_name(*kind));
+    players == 1 && found == [CardType::Battle, CardType::Creature, CardType::Planeswalker]
+}
+
+/// The noun of a target object: its one card type ("land", "creature"), "permanent" for more than one.
+fn target_noun(what: &Selector) -> String {
+    let mut types: Vec<CardType> = Vec::new();
+    for pred in &what.0 {
+        match pred {
+            Pred::Type(kind) => types.push(*kind),
+            Pred::AnyOf(options) => {
+                types.extend(options.iter().filter_map(|option| match option {
+                    Pred::Type(kind) => Some(*kind),
+                    _ => None,
+                }))
+            }
+            _ => {}
+        }
+    }
+    match types.as_slice() {
+        [kind] => type_name(*kind).to_owned(),
+        _ => "permanent".to_owned(),
+    }
 }

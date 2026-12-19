@@ -876,6 +876,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::dt1_damage::dt1_their_wordings(ability, written_variants, &mut texts);
     super::dt1_damage::dt1_times_wordings(ability, written_variants, &mut texts);
     super::dt1_damage::dt1_for_each_wordings(ability, written_variants, &mut texts);
+    super::dt1_damage::dt1_target_wordings(ability, written_variants, &mut texts);
     texts
 }
 
