@@ -15,6 +15,7 @@ An item is one piece of about 15 minutes and one line: the outcome. The commit t
 2. Table and prompts, one validator walk per batch.
 3. Cards (`docs/cards-backlog.md`): the Forge translator drafts, the checker judges, agents build the readers, writers and engine pieces at the top of the gap ledger (`mtg-cli check-rules --gaps`, `coverage --all`).
 4. Tooling, Product, Delves, Polish in any order; (dep) runs alone between rounds.
+5. The sweep (pf1 to pf3) runs beside the card rounds: pf1 measures first and each finding becomes a pf line; pf3 runs while no card writer agent works.
 
 Rules: structure (how abilities, characteristics, events, costs or views are shaped) runs first and alone; a stub fill follows in any order. Support is computed, so a card turns Verified without an edit once the engine runs its primitives. A cluster ends with its corpus cards Verified, templates and goldens for its wordings, a fuzz deck under every invariant, hidden-information tests and current bindings. A new event, decision or view field comes with its web support in the same piece.
 
@@ -66,6 +67,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Tooling
 
+- [ ] (pf1) A measured profile ranks the slow spots in `docs/performance.md`: engine time per action in seeded four-player Commander bot games, server time per move (live logs and a local load test), the checker's costliest abilities, the web bundle and a crowded board's renders, and test and gate times per crate; each top finding becomes a roadmap line with a benchmark or time budget
+- [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs
+- [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold), so no late writer misses a fold and an ability's wordings stay bounded
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)
 - [ ] (ts1f) A diff of card files tests only those cards, the modules and fixture decks that name them and a fixed sample (`scripts/check.sh`)
 - [ ] (ts1j) The built-in library loads from a build-time snapshot instead of 1.1 s of parsing per process, so nextest with per-test timeouts can replace the run cap
