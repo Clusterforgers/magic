@@ -18,8 +18,8 @@
             "cost": [{ "Mana": "{1}{B}" }, "DiscardSelf"],
             "from": "Hand",
             "effects": [
-              { "Search": { "filter": [{ "Subtype": "Plan" }], "reveal": true, "as": "found" } },
-              { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
+              { "Search": { "filter": [{ "Subtype": "Plan" }], "reveal": true, "as": "card" } },
+              { "Move": { "what": { "Bound": "card" }, "to": "Hand" } },
               { "Shuffle": {} }
             ]
           }

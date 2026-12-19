@@ -39,6 +39,7 @@ mod forecast_replacement;
 mod g10b_remember;
 mod g12f_memory;
 mod g9c_shadow;
+mod gn1l_mana_cache;
 mod granted_mana;
 mod group_statics;
 mod gy36_ghyrson;
