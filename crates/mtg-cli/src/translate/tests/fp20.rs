@@ -164,13 +164,19 @@ fn verdict(oracle: &str, script: &str) -> Verdict {
     report.verdict()
 }
 
-// "Can't cast spells" for a player has no writer yet: the draft stays `Unchecked` whatever the text says, never `Accepted`.
+// A fixed player's "can't cast spells this turn" reads back as printed, and the near-miss player reads `Differs`.
 #[rstest]
-#[case::as_printed("Counter target spell. Its controller can't cast spells this turn.")]
-#[case::its_owner("Counter target spell. Its owner can't cast spells this turn.")]
-fn a_fixed_player_without_a_writer_stays_unchecked(#[case] oracle: &str) {
+#[case::as_printed(
+    "Counter target spell. Its controller can't cast spells this turn.",
+    Verdict::Accepted
+)]
+#[case::its_owner(
+    "Counter target spell. Its owner can't cast spells this turn.",
+    Verdict::Mismatch
+)]
+fn a_fixed_player_reads_back_as_printed(#[case] oracle: &str, #[case] expected: Verdict) {
     let script = counter_then_effect("TargetedController");
-    assert_eq!(verdict(oracle, &script), Verdict::Unchecked);
+    assert_eq!(verdict(oracle, &script), expected);
 }
 
 fn aura_verdict(oracle: &str, word: &str) -> Verdict {

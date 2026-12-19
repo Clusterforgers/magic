@@ -59,7 +59,6 @@
             ]
           }
         },
-        { "Keyword": "Vigilance" },
         {
           "Triggered": {
             "when": { "Chapter": { "number": 4 } },
@@ -91,7 +90,8 @@
               }
             ]
           }
-        }
+        },
+        { "Keyword": "Vigilance" }
       ]
     }
   ]
