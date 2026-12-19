@@ -71,7 +71,11 @@ pub(super) fn gn1js_one(condition: &Condition) -> Option<(Ref, Selector, bool)> 
             let (Pred::This, rest) = preds.split_first()? else {
                 return None;
             };
-            (Ref::This, Selector(rest.to_vec()), gn1js_held(*op, *number)?)
+            (
+                Ref::This,
+                Selector(rest.to_vec()),
+                gn1js_held(*op, *number)?,
+            )
         }
         Condition::Compare {
             left: Amount::CountOf { of, filter },
@@ -120,9 +124,16 @@ pub(super) fn gn1js_subjects(subject: &Ref) -> Vec<String> {
 /// mill ("milled", "milled2"); none for a name of no such step.
 fn gn1js_bound_verb(name: &str) -> Option<&'static str> {
     let stem = name.trim_end_matches(|c: char| c.is_ascii_digit());
-    ["milled", "exiled", "discarded", "revealed", "sacrificed", "destroyed"]
-        .into_iter()
-        .find(|verb| *verb == stem)
+    [
+        "milled",
+        "exiled",
+        "discarded",
+        "revealed",
+        "sacrificed",
+        "destroyed",
+    ]
+    .into_iter()
+    .find(|verb| *verb == stem)
 }
 
 /// The subject's possessive: "its", "~'s", "that spell's".
@@ -215,15 +226,24 @@ fn gn1js_quality(pred: &Pred, held: bool) -> Vec<String> {
         (Pred::Token, true) => both("is a token", "was a token"),
         (Pred::Token, false) => both("isn't a token", "wasn't a token"),
         (Pred::HasAttached(Selector(kind)), true) => match kind.as_slice() {
-            [Pred::Subtype(subtype)] if subtype.0 == "Equipment" => both("is equipped", "was equipped"),
-            [Pred::Subtype(subtype)] if subtype.0 == "Aura" => both("is enchanted", "was enchanted"),
+            [Pred::Subtype(subtype)] if subtype.0 == "Equipment" => {
+                both("is equipped", "was equipped")
+            }
+            [Pred::Subtype(subtype)] if subtype.0 == "Aura" => {
+                both("is enchanted", "was enchanted")
+            }
             _ => Vec::new(),
         },
         (Pred::HasKeyword(keyword), true) => super::selectors::keyword_text(keyword)
             .map(|text| both(&format!("has {text}"), &format!("had {text}")))
             .unwrap_or_default(),
         (Pred::HasKeyword(keyword), false) => super::selectors::keyword_text(keyword)
-            .map(|text| both(&format!("doesn't have {text}"), &format!("didn't have {text}")))
+            .map(|text| {
+                both(
+                    &format!("doesn't have {text}"),
+                    &format!("didn't have {text}"),
+                )
+            })
             .unwrap_or_default(),
         (Pred::HasKeywordNamed(name), true) => {
             let text = name.to_lowercase();
@@ -252,7 +272,11 @@ fn gn1js_quality(pred: &Pred, held: bool) -> Vec<String> {
             else {
                 return Vec::new();
             };
-            let plural = if *to == 1 && *op == Cmp::Eq { "counter" } else { "counters" };
+            let plural = if *to == 1 && *op == Cmp::Eq {
+                "counter"
+            } else {
+                "counters"
+            };
             vec![
                 format!("{{}} has {counted} {kind} {plural} on it"),
                 format!("there are {counted} {kind} {plural} on {{}}"),
@@ -297,6 +321,9 @@ pub(super) fn gn1js_texts(condition: &Condition) -> Vec<String> {
     let Some((subject, Selector(preds), held)) = gn1js_one(condition) else {
         return Vec::new();
     };
+    if matches!(subject, Ref::Bound(_)) {
+        return Vec::new();
+    }
     let subjects = gn1js_subjects(&subject);
     let (quality, noun) = match preds.as_slice() {
         [quality] => (quality, None),
@@ -355,11 +382,15 @@ pub(super) fn gn1js_more(condition: &Condition) -> Vec<String> {
     let mut out = Vec::new();
     let mut kinds = super::r6d_kind::all_texts(condition);
     let one = gn1js_one(condition);
+    // The objects an earlier step named are counted, never "it": the step may name more than one.
+    if let Some((Ref::Bound(name), selector, true)) = &one {
+        return gn1js_bound_texts(name, selector);
+    }
     if kinds.is_empty()
         && let Some((subject, selector, held)) = &one
         && matches!(
             subject,
-            Ref::This | Ref::Target(0) | Ref::Triggering | Ref::Paid | Ref::Bound(_)
+            Ref::This | Ref::Target(0) | Ref::Triggering | Ref::Paid
         )
     {
         out = super::r6d_kind::kind_texts(subject, selector, *held);
@@ -376,6 +407,43 @@ pub(super) fn gn1js_more(condition: &Condition) -> Vec<String> {
     }
     out.extend(gn1js_texts(condition));
     out.extend(super::gn1js_states::gn1js_state_texts(condition));
+    out
+}
+
+/// The wordings of a count of the objects an earlier step named, in the same order for every kind so that one
+/// wording of an ability says each such condition alike: "a land card was milled this way", "a land card is milled
+/// this way", then "at least one ..."; none for a kind no noun names or a name of no known step.
+fn gn1js_bound_texts(name: &str, selector: &Selector) -> Vec<String> {
+    let kind_only = selector.0.iter().all(|pred| {
+        let pred = match pred {
+            Pred::Not(inner) => inner.as_ref(),
+            other => other,
+        };
+        matches!(
+            pred,
+            Pred::Type(_) | Pred::Subtype(_) | Pred::Supertype(_) | Pred::Color(_)
+        )
+    });
+    let (Some(verb), true) = (gn1js_bound_verb(name), kind_only) else {
+        return Vec::new();
+    };
+    let Some(phrase) = super::selectors::phrase_text(selector, super::selectors::Form::Subject)
+    else {
+        return Vec::new();
+    };
+    let noun = phrase.strip_suffix(" permanent").unwrap_or(&phrase);
+    let named = if matches!(verb, "sacrificed" | "destroyed") || noun.ends_with(" card") {
+        noun.to_owned()
+    } else {
+        format!("{noun} card")
+    };
+    let article = super::triggers::article(&named);
+    let mut out = Vec::new();
+    for many in [article, "at least one"] {
+        for tense in ["was", "is"] {
+            out.push(format!("{many} {named} {tense} {verb} this way"));
+        }
+    }
     out
 }
 
@@ -444,21 +512,6 @@ pub(super) fn gn1js_kind_extras(
             }
         }
     }
-    // "a land card was milled this way", "a creature card is exiled this way": an object an earlier step named.
-    if let Ref::Bound(name) = subject
-        && let Some(verb) = gn1js_bound_verb(name)
-    {
-        let noun = phrase.strip_suffix(" permanent").unwrap_or(phrase);
-        let named = if verb == "sacrificed" || verb == "destroyed" || noun.ends_with(" card") {
-            noun.to_owned()
-        } else {
-            format!("{noun} card")
-        };
-        let article = super::triggers::article(&named);
-        for tense in ["was", "is"] {
-            out.push(format!("{article} {named} {tense} {verb} this way"));
-        }
-    }
     if *subject == Ref::Paid {
         let noun = phrase.strip_suffix(" permanent").unwrap_or(phrase);
         let card = if noun.ends_with(" card") {
@@ -467,7 +520,11 @@ pub(super) fn gn1js_kind_extras(
             format!("{noun} card")
         };
         for verb in GN1JS_PAID_VERBS {
-            let named = if verb == "sacrificed" { noun } else { card.as_str() };
+            let named = if verb == "sacrificed" {
+                noun
+            } else {
+                card.as_str()
+            };
             let article = super::triggers::article(named);
             out.push(format!("{article} {named} was {verb} this way"));
         }
@@ -530,8 +587,9 @@ pub(super) fn gn1js_opposite_wordings(
 }
 
 /// The verbs of the objects a cost pays as a paid object's wordings name them, with the verb of the cost.
-const GN1JS_PAID_COSTS: [(&str, &str); 5] = [
+const GN1JS_PAID_COSTS: [(&str, &str); 6] = [
     ("sacrificed", "Sacrifice"),
+    ("tapped", "Tap"),
     ("discarded", "Discard"),
     ("exiled", "Exile"),
     ("revealed", "Reveal"),
@@ -547,8 +605,28 @@ pub(super) fn gn1js_paid_named(ability: &Ability, text: &str) -> bool {
     let Some((cost, effect)) = text.split_once(": ") else {
         return true;
     };
-    let types = ["creature", "artifact", "land", "enchantment", "planeswalker"];
-    GN1JS_PAID
+    // "a Saproling was sacrificed this way": the cost or an earlier sentence did it; "the discarded card's mana value":
+    // the cost or any words before.
+    let done = GN1JS_PAID_COSTS.iter().all(|(past, verb)| {
+        let verb_said = |before: &str| {
+            cost.contains(verb) || before.to_lowercase().contains(&verb.to_lowercase())
+        };
+        let this_way = effect
+            .match_indices(&format!(" {past} this way"))
+            .all(|(at, _)| verb_said(&effect[..effect[..at].rfind(". ").map_or(0, |dot| dot + 2)]));
+        let named = effect
+            .match_indices(&format!("the {past} "))
+            .all(|(at, _)| verb_said(&effect[..at]));
+        this_way && named
+    });
+    let types = [
+        "creature",
+        "artifact",
+        "land",
+        "enchantment",
+        "planeswalker",
+    ];
+    done && GN1JS_PAID
         .iter()
         .filter(|phrase| effect.contains(*phrase))
         .all(|phrase| {
@@ -571,7 +649,13 @@ pub(super) fn gn1js_paid_named(ability: &Ability, text: &str) -> bool {
 /// draws ("You may draw a card. You may draw an additional card if ~ is enchanted.").
 pub(super) fn gn1js_additional_draws(ability: &Ability, texts: &mut Vec<String>) {
     let effects = ability.effects();
-    let Some((Effect::If { then, otherwise, .. }, before)) = effects.split_last() else {
+    let Some((
+        Effect::If {
+            then, otherwise, ..
+        },
+        before,
+    )) = effects.split_last()
+    else {
         return;
     };
     let one = |steps: &[Effect]| {
@@ -579,7 +663,10 @@ pub(super) fn gn1js_additional_draws(ability: &Ability, texts: &mut Vec<String>)
             json == r#"[{"Draw":{}}]"# || json == r#"[{"May":{"effects":[{"Draw":{}}]}}]"#
         })
     };
-    if !otherwise.is_empty() || !one(then) || !before.iter().any(|step| one(std::slice::from_ref(step))) {
+    if !otherwise.is_empty()
+        || !one(then)
+        || !before.iter().any(|step| one(std::slice::from_ref(step)))
+    {
         return;
     }
     let more: Vec<String> = texts
@@ -639,4 +726,95 @@ fn gn1js_capital(text: &str) -> String {
         .next()
         .map(|first| first.to_uppercase().chain(chars).collect())
         .unwrap_or_default()
+}
+
+/// Adds the wordings of an ability whose last two steps are under the same condition as one step under it ("If at
+/// least one Zombie card is milled this way, each opponent loses 2 life and you gain 2 life."), when the first step
+/// leaves the condition as it was.
+pub(super) fn gn1js_same_wordings(
+    ability: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
+    let effects = ability.effects();
+    let Some((
+        Effect::If {
+            condition,
+            then: second,
+            otherwise: second_otherwise,
+        },
+        before,
+    )) = effects.split_last()
+    else {
+        return;
+    };
+    let Some((
+        Effect::If {
+            condition: first_condition,
+            then: first,
+            otherwise: first_otherwise,
+        },
+        head,
+    )) = before.split_last()
+    else {
+        return;
+    };
+    if condition != first_condition
+        || !first_otherwise.is_empty()
+        || !second_otherwise.is_empty()
+        || !super::gn1jb_steps::gn1jb_keeps(condition, first)
+        || !super::written_memo::may_join()
+    {
+        return;
+    }
+    let mut steps = head.to_vec();
+    steps.push(Effect::If {
+        condition: condition.clone(),
+        then: first.iter().chain(second).cloned().collect(),
+        otherwise: Vec::new(),
+    });
+    super::written_memo::as_parts(|| {
+        let Some(merged) = super::r5516_reflexive::r5516_with_steps(ability, &steps) else {
+            return;
+        };
+        for text in written(&merged) {
+            if !texts.contains(&text) {
+                texts.push(text);
+            }
+        }
+    });
+}
+
+/// Adds "remove those counters" ("remove them") for a removal of all counters of the kind a condition just counted on
+/// the card, and "transform it" after it: "Then if there are four or more charge counters on it, you may remove those
+/// counters and transform it."
+pub(super) fn gn1js_those_counters(texts: &mut Vec<String>) {
+    let mut more = Vec::new();
+    for text in texts.iter() {
+        let Some(at) = text.find("remove all ") else {
+            continue;
+        };
+        let (before, rest) = text.split_at(at);
+        let Some((kind, tail)) = rest["remove all ".len()..].split_once(" counters from ~") else {
+            continue;
+        };
+        let counted = [" on it", " on ~"]
+            .iter()
+            .any(|on| before.contains(&format!("{kind} counters{on}, ")));
+        if !counted || kind.contains(' ') {
+            continue;
+        }
+        let tail = tail.strip_prefix(" and transform ~").map_or_else(
+            || tail.to_owned(),
+            |after| format!(" and transform it{after}"),
+        );
+        for those in ["those counters", "them"] {
+            more.push(format!("{before}remove {those}{tail}"));
+        }
+    }
+    for text in more {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
 }

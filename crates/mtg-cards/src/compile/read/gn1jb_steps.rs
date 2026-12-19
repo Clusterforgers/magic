@@ -274,7 +274,7 @@ const GN1JB_CHANGES: [&str; 9] = [
 
 /// Whether the steps leave the condition as it was: none of them moves a card or taps one when the condition counts
 /// cards or asks whether something is tapped.
-fn gn1jb_keeps(condition: &Condition, steps: &[Effect]) -> bool {
+pub(super) fn gn1jb_keeps(condition: &Condition, steps: &[Effect]) -> bool {
     let (Ok(condition), Ok(steps)) = (
         serde_json::to_string(condition),
         serde_json::to_string(steps),

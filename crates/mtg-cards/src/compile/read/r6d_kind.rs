@@ -69,7 +69,7 @@ pub(super) fn kind_texts(
         Ref::This => std::iter::once("~".to_owned())
             .chain(NOUNS.iter().map(|noun| format!("this {noun}")))
             .collect(),
-        Ref::Paid | Ref::Bound(_) => super::gn1js_objects::gn1js_subjects(subject),
+        Ref::Paid => super::gn1js_objects::gn1js_subjects(subject),
         _ => std::iter::once("it".to_owned())
             .chain(NOUNS.iter().map(|noun| format!("that {noun}")))
             .collect(),

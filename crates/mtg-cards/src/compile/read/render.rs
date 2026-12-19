@@ -863,8 +863,10 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1jg_pairs::gn1jg_wordings(ability, written_variants, &mut texts);
     // Two last steps under opposite conditions, also beside the wordings of other writers.
     super::gn1js_objects::gn1js_opposite_wordings(ability, written_variants, &mut texts);
+    super::gn1js_objects::gn1js_same_wordings(ability, written_variants, &mut texts);
     super::gn1js_objects::gn1js_additional_draws(ability, &mut texts);
     super::gn1js_objects::gn1js_main_phases(&mut texts);
+    super::gn1js_objects::gn1js_those_counters(&mut texts);
     texts
 }
 

@@ -86,18 +86,24 @@ fn gn1js_life_texts(left: &Amount, op: Cmp, right: &Amount) -> Vec<String> {
 /// "you control fewer creatures than an opponent", "an opponent controls more lands than you": your count of a kind
 /// against the largest count of an opponent (each opponent counted alone).
 fn gn1js_count_texts(left: &Amount, op: Cmp, right: &Amount) -> Vec<String> {
-    let (Amount::Count(yours), Amount::Largest { who: Ref::Opponents, of }) = (left, right) else {
+    let (
+        Amount::Count(yours),
+        Amount::Largest {
+            who: Ref::Opponents,
+            of,
+        },
+    ) = (left, right)
+    else {
         return Vec::new();
     };
     if yours != of || !matches!(op, Cmp::Lt) {
         return Vec::new();
     }
-    let kind: Vec<Pred> = of
-        .0
-        .iter()
-        .filter(|pred| **pred != Pred::ControlledBy(Ref::You))
-        .cloned()
-        .collect();
+    let kind: Vec<Pred> =
+        of.0.iter()
+            .filter(|pred| **pred != Pred::ControlledBy(Ref::You))
+            .cloned()
+            .collect();
     if kind.len() + 1 != of.0.len() {
         return Vec::new();
     }
@@ -196,7 +202,13 @@ fn gn1js_stat_texts(left: &Amount, op: Cmp, right: &Amount) -> Vec<String> {
             }
         }
         // "it has the same mana value as the discarded card".
-        if let (Cmp::Eq, Amount::Stat { of: other, stat: same }) = (op, right)
+        if let (
+            Cmp::Eq,
+            Amount::Stat {
+                of: other,
+                stat: same,
+            },
+        ) = (op, right)
             && same == stat
         {
             for subject in super::gn1js_objects::gn1js_subjects(of) {

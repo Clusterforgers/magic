@@ -1,7 +1,8 @@
 //! Goal: a condition inside an effect writes as the card says it: one object's kind or quality ("If it's renowned"),
 //! a paid object ("If the sacrificed creature was legendary"), life and creatures against an opponent, the main phase,
-//! counters on an object; steps under opposite conditions on one object say "instead"; and the near misses (all
-//! opponents' creatures together, life below each opponent's, a cost that pays another kind) are never written.
+//! counters on an object, the cards a step milled counted alike in each condition; steps under opposite conditions on
+//! one object say "instead" and steps under one condition join; and the near misses (all opponents' creatures together,
+//! life below each opponent's, a cost that pays another kind, "it" for many cards) are never written.
 use super::*;
 
 /// Enshrouding Mist, as its draft words it.
@@ -45,6 +46,24 @@ const INSIGHT: &str = r#"{"Spell":{"effects":[{"Draw":{"count":2}},{"If":{"condi
 
 /// Feudkiller's Verdict, as its draft words it.
 const VERDICT: &str = r#"{"Spell":{"effects":[{"GainLife":{"amount":10}},{"If":{"condition":{"Compare":{"left":{"Life":"You"},"op":"Gt","right":{"LowestLife":"Opponents"}}},"then":[{"CreateToken":{"token":{"Custom":{"name":"Giant Warrior","colors":["White"],"types":["Creature"],"subtypes":["Giant","Warrior"],"power":5,"toughness":5}}}}]}}]}}"#;
+
+/// Old Rutstein's mills, as its draft words it.
+const RUTSTEIN: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChange":{"what":["This"],"to":"Battlefield"}},{"StepBegins":{"step":"Upkeep","whose":"You"}}]},"effects":[{"Mill":{"as":"milled"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"milled"},"selector":[{"Type":"Land"}],"op":"Ge","right":1}},"then":[{"CreateToken":{"token":{"Named":"treasure"}}}]}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"milled"},"selector":[{"Type":"Creature"}],"op":"Ge","right":1}},"then":[{"CreateToken":{"token":{"Custom":{"name":"Insect","colors":["Green"],"types":["Creature"],"subtypes":["Insect"],"power":1,"toughness":1}}}}]}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"milled"},"selector":[{"Not":{"Type":"Creature"}},{"Not":{"Type":"Land"}}],"op":"Ge","right":1}},"then":[{"CreateToken":{"token":{"Named":"blood"}}}]}}]}}"#;
+
+/// Liliana, Untouched by Death's +1, as its draft words it.
+const LILIANA: &str = r#"{"Loyalty":{"cost":{"Plus":1},"effects":[{"Mill":{"count":3,"as":"milled"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"milled"},"selector":[{"Subtype":"Zombie"}],"op":"Ge","right":1}},"then":[{"LoseLife":{"who":"Opponents","amount":2}}]}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"milled"},"selector":[{"Subtype":"Zombie"}],"op":"Ge","right":1}},"then":[{"GainLife":{"amount":2}}]}}]}}"#;
+
+/// Primal Amulet's charge, as its draft words it.
+const AMULET: &str = r#"{"Triggered":{"when":{"SpellCast":{"what":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}],"by":"You"}},"effects":[{"PutCounters":{"on":"This","counter":"charge"}},{"If":{"condition":{"Matches":{"subject":"This","selector":[{"CounterCount":{"kind":"charge","op":"Ge","to":4}}]}},"then":[{"May":{"effects":[{"RemoveAllCounters":{"from":"This","counter":"charge"}},{"Transform":{"what":"This"}}]}}]}}]}}"#;
+
+/// Garruk, Veiled Butcher's -2: a sacrifice of yours, which no kind names, as its draft words it.
+const GARRUK: &str = r#"{"Loyalty":{"cost":{"Minus":2},"effects":[{"Sacrifice":{"who":"EachPlayer","filter":[{"Type":"Creature"}],"as":"sacrificed"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"sacrificed"},"selector":[{"ControlledBy":"You"}],"op":"Ge","right":1}},"then":[{"CreateToken":{"token":{"Custom":{"name":"Beast","colors":["Green"],"types":["Creature"],"subtypes":["Beast"],"power":4,"toughness":4,"abilities":[{"Keyword":"Trample"}]}}}}]}}]}}"#;
+
+/// Kaya, Orzhov Usurper's +1: up to two cards exiled by a step of no known verb, as its draft words it.
+const KAYA: &str = r#"{"Loyalty":{"cost":{"Plus":1},"targets":[{"what":{"Together":{"what":{"Object":[{"In":"Graveyard"}]},"rule":"SameController"}},"bounds":{"min":0,"max":2}}],"effects":[{"Exile":{"what":{"Target":0},"as":"e"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"e"},"selector":[{"Type":"Creature"}],"op":"Ge","right":1}},"then":[{"GainLife":{"amount":2}}]}}]}}"#;
+
+/// Wonderscape Sage's draw: a returned land, discarded by no earlier step, as its draft words it.
+const WONDERSCAPE: &str = r#"{"Activated":{"cost":["Tap",{"ReturnToHand":{"filter":[{"Type":"Land"}]}}],"effects":[{"Draw":{}},{"If":{"condition":{"Not":{"Matches":{"subject":"Paid","selector":[{"AnyOf":[{"Subtype":"Cave"},{"Subtype":"Cloud"},{"Subtype":"Desert"},{"Subtype":"Gate"},{"Subtype":"Lair"},{"Subtype":"Locus"},{"Subtype":"Mine"},{"Subtype":"Power-Plant"},{"Subtype":"Sphere"},{"Subtype":"Tower"},{"Subtype":"Town"},{"Subtype":"Urza's"},{"Subtype":"Planet"}]}]}}},"then":[{"Discard":{}}]}}]}}"#;
 
 /// Rayne's trigger with only the conditional draw.
 const RAYNE_ALONE: &str = r#"{"Triggered":{"when":{"PlayerBecomesTarget":{"who":"You","by":[{"ControlledBy":"Opponents"}]}},"effects":[{"If":{"condition":{"Matches":{"subject":"This","selector":[{"HasAttached":[{"Subtype":"Aura"}]}]}},"then":[{"May":{"effects":[{"Draw":{}}]}}]}}]}}"#;
@@ -122,6 +141,18 @@ fn ability(json: &str) -> Ability {
     INSIGHT,
     "Draw two cards. If you cast this spell during your main phase, you gain 2 life."
 )]
+#[case::milled_kinds_alike(
+    RUTSTEIN,
+    "When ~ enters and at the beginning of your upkeep, mill a card. If a land card is milled this way, create a Treasure token. If a creature card is milled this way, create a 1/1 green Insect creature token. If a noncreature, nonland card is milled this way, create a Blood token."
+)]
+#[case::two_steps_under_one_condition(
+    LILIANA,
+    "+1: Mill three cards. If at least one Zombie card is milled this way, each opponent loses 2 life and you gain 2 life."
+)]
+#[case::those_counters(
+    AMULET,
+    "Whenever you cast an instant or sorcery spell, put a charge counter on ~. Then if there are four or more charge counters on it, you may remove those counters and transform it."
+)]
 #[case::more_life_than_an_opponent(
     VERDICT,
     "You gain 10 life. Then if you have more life than an opponent, create a 5/5 white Giant Warrior creature token."
@@ -143,6 +174,9 @@ fn conditions_write_as_printed(#[case] json: &str, #[case] printed: &str) {
 #[case::the_same_condition_is_no_instead(BOTH_KICKED, " instead")]
 #[case::phases_without_the_main_phase(PHASES, "after this phase, followed by")]
 #[case::a_target_creature_is_no_artifact(MIST, "that artifact is renowned")]
+#[case::a_sacrifice_of_yours_is_no_kind(GARRUK, "that card")]
+#[case::many_exiled_cards_are_not_it(KAYA, "if that card was a creature card")]
+#[case::nothing_was_discarded_before(WONDERSCAPE, "was discarded this way")]
 fn near_misses_are_not_written(#[case] json: &str, #[case] wrong: &str) {
     let texts = written_variants(&ability(json));
     assert!(
