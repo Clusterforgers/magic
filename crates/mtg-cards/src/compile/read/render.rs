@@ -859,6 +859,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1j_compose::gn1j_wordings(ability, written_variants, &mut texts);
     // A source and its one target named together.
     super::gn1jg_pairs::gn1jg_wordings(ability, written_variants, &mut texts);
+    // An optional first step or a payment around steps the other writers word.
+    super::mp1_optional::mp1_wordings(ability, written_variants, &mut texts);
     texts
 }
 
