@@ -17,13 +17,7 @@
             "when": { "StepBegins": { "step": "BeginCombat", "whose": "You" } },
             "if": {
               "Compare": {
-                "left": {
-                  "Tally": {
-                    "event": "SpellCast",
-                    "who": "EachPlayer",
-                    "filter": [{ "Not": { "Type": "Creature" } }, { "ControlledBy": "You" }]
-                  }
-                },
+                "left": { "Tallied": { "who": "You", "what": "NoncreatureSpellsCast" } },
                 "op": "Ge",
                 "right": 1
               }

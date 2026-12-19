@@ -10,7 +10,7 @@
         { "Keyword": "Dethrone" },
         {
           "Static": {
-            "affected": { "Each": ["Other", { "Type": "Creature" }, { "ControlledBy": "You" }] },
+            "affected": { "Each": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }] },
             "mods": [{ "AddKeyword": "Dethrone" }]
           }
         },
