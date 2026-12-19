@@ -28,9 +28,7 @@
             "effects": [
               {
                 "Rule": {
-                  "rule": {
-                    "MayCast": { "from": "Graveyard", "only": { "Target": 0 }, "play": true }
-                  },
+                  "rule": { "MayCast": { "from": "Graveyard", "only": { "Target": 0 } } },
                   "duration": "UntilEndOfTurn"
                 }
               }

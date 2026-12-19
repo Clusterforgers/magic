@@ -10,58 +10,66 @@
         {
           "Static": {
             "affected": {
-              "Each": [{ "Type": "Creature" }, { "Subtype": "Sliver" }, { "ControlledBy": "You" }]
+              "Each": [
+                {
+                  "Type": "Creature"
+                },
+                {
+                  "Subtype": "Sliver"
+                },
+                {
+                  "ControlledBy": "You"
+                }
+              ]
             },
             "mods": [
               {
                 "GrantAbility": {
                   "Triggered": {
-                    "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+                    "when": {
+                      "ZoneChange": {
+                        "what": [
+                          "This"
+                        ],
+                        "to": "Battlefield"
+                      }
+                    },
                     "effects": [
                       {
                         "If": {
                           "condition": {
-                            "Compare": {
-                              "left": {
-                                "When": {
-                                  "condition": { "Monarch": "You" },
-                                  "then": 1,
-                                  "otherwise": 0
-                                }
-                              },
-                              "op": "Eq",
-                              "right": 1
-                            }
+                            "Monarch": "You"
                           },
                           "then": [
                             {
                               "Continuous": {
                                 "affected": {
-                                  "Each": [{ "Subtype": "Sliver" }, { "ControlledBy": "You" }]
+                                  "Each": [
+                                    {
+                                      "Subtype": "Sliver"
+                                    },
+                                    {
+                                      "ControlledBy": "You"
+                                    }
+                                  ]
                                 },
-                                "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }],
+                                "mods": [
+                                  {
+                                    "ModifyPT": {
+                                      "power": 1,
+                                      "toughness": 1
+                                    }
+                                  }
+                                ],
                                 "duration": "UntilEndOfTurn"
                               }
                             }
-                          ]
-                        }
-                      },
-                      {
-                        "If": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "When": {
-                                  "condition": { "Monarch": "You" },
-                                  "then": 1,
-                                  "otherwise": 0
-                                }
-                              },
-                              "op": "Eq",
-                              "right": 0
+                          ],
+                          "otherwise": [
+                            {
+                              "BecomeMonarch": {}
                             }
-                          },
-                          "then": [{ "BecomeMonarch": {} }]
+                          ]
                         }
                       }
                     ]

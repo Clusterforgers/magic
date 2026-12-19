@@ -13,35 +13,13 @@
               "AnyOf": [
                 {
                   "ZoneChange": {
-                    "what": [
-                      { "Type": "Creature" },
-                      { "ControlledBy": "You" },
-                      {
-                        "Compare": {
-                          "stat": "Power",
-                          "op": "Gt",
-                          "to": { "Stat": { "of": "This", "stat": "Power" } }
-                        }
-                      },
-                      "Other"
-                    ],
+                    "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Other"],
                     "to": "Battlefield"
                   }
                 },
                 {
                   "ZoneChange": {
-                    "what": [
-                      { "Type": "Creature" },
-                      { "ControlledBy": "You" },
-                      {
-                        "Compare": {
-                          "stat": "Power",
-                          "op": "Gt",
-                          "to": { "Stat": { "of": "This", "stat": "Power" } }
-                        }
-                      },
-                      "Other"
-                    ],
+                    "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Other"],
                     "from": "Battlefield",
                     "to": "Graveyard"
                   }

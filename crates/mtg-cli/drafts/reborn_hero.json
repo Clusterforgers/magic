@@ -22,7 +22,14 @@
                       {
                         "Pay": {
                           "cost": "{W}{W}",
-                          "paid": [{ "Move": { "what": "This", "to": { "Battlefield": {} } } }]
+                          "paid": [
+                            {
+                              "Move": {
+                                "what": "This",
+                                "to": { "Battlefield": { "under": "You" } }
+                              }
+                            }
+                          ]
                         }
                       }
                     ]

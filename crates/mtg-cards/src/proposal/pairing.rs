@@ -171,7 +171,11 @@ fn stripped(text: &str) -> &str {
     let numerals = word
         .chars()
         .all(|c| matches!(c, 'I' | 'V' | 'X' | ',' | ' '));
-    if ability_word || numerals { rest } else { text }
+    // The name of a chapter after its numerals is flavor too ("I, II — Heavenly Strike — ...").
+    if numerals {
+        return stripped(rest);
+    }
+    if ability_word { rest } else { text }
 }
 
 /// The clause without the ability words that open a later sentence ("Draw three cards. Adamant — If ..."), which are
@@ -1472,6 +1476,14 @@ mod c11g_stripped_tests {
         "Whenever a land you control enters, draw a card."
     )]
     #[case::chapter("I, II — Draw a card.", "Draw a card.")]
+    #[case::gn1js3_chapter_name(
+        "I, II — Heavenly Strike — Tap target creature.",
+        "Tap target creature."
+    )]
+    #[case::gn1js3_chapter_sentence(
+        "III — Draw a card. Modular — Scry 1.",
+        "Draw a card. Modular — Scry 1."
+    )]
     #[case::mode_name(
         "Choose one —\n• Disarm — Destroy target artifact.\n• Detonate — Draw a card.",
         "Choose one —\n• Disarm — Destroy target artifact.\n• Detonate — Draw a card."

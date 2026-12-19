@@ -35,26 +35,8 @@
                       "YourTurn"
                     ]
                   },
-                  "then": [{ "Tap": { "what": { "Target": 0 } } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "All": [
-                      {
-                        "CountOf": {
-                          "subject": "This",
-                          "selector": [{ "WasCast": {} }],
-                          "op": "Ge",
-                          "right": 1
-                        }
-                      },
-                      { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] },
-                      "YourTurn"
-                    ]
-                  },
                   "then": [
+                    { "Tap": { "what": { "Target": 0 } } },
                     {
                       "Continuous": {
                         "affected": { "Target": 0 },

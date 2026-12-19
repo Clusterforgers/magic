@@ -21,8 +21,16 @@
                           "When": {
                             "condition": {
                               "All": [
-                                "YourTurn",
-                                { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] }
+                                {
+                                  "CountOf": {
+                                    "subject": "This",
+                                    "selector": [{ "WasCast": {} }],
+                                    "op": "Ge",
+                                    "right": 1
+                                  }
+                                },
+                                { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] },
+                                "YourTurn"
                               ]
                             },
                             "then": 4,
@@ -33,8 +41,16 @@
                           "When": {
                             "condition": {
                               "All": [
-                                "YourTurn",
-                                { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] }
+                                {
+                                  "CountOf": {
+                                    "subject": "This",
+                                    "selector": [{ "WasCast": {} }],
+                                    "op": "Ge",
+                                    "right": 1
+                                  }
+                                },
+                                { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] },
+                                "YourTurn"
                               ]
                             },
                             "then": 4,

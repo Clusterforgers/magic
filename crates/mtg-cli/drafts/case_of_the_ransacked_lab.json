@@ -32,16 +32,7 @@
                 },
                 {
                   "Compare": {
-                    "left": {
-                      "Tally": {
-                        "event": "SpellCast",
-                        "who": "EachPlayer",
-                        "filter": [
-                          { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                          { "ControlledBy": "You" }
-                        ]
-                      }
-                    },
+                    "left": { "Tallied": { "who": "You", "what": "InstantsAndSorceriesCast" } },
                     "op": "Ge",
                     "right": 4
                   }

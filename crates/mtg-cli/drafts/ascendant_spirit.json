@@ -37,25 +37,14 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "PutCounters": { "on": "This", "counter": { "Other": "flying" } } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": ["This", { "Subtype": "Warrior" }] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
                   "then": [
+                    { "PutCounters": { "on": "This", "counter": { "Other": "flying" } } },
                     {
                       "Continuous": {
                         "affected": "This",
                         "mods": [
                           { "SetPT": { "power": 4, "toughness": 4 } },
-                          { "SetCreatureTypes": ["Angel", "Spirit", "Warrior"] }
+                          { "SetCreatureTypes": ["Spirit", "Warrior", "Angel"] }
                         ],
                         "duration": "Forever"
                       }
@@ -79,19 +68,8 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "PutCounters": { "on": "This", "counter": "+1/+1", "count": 2 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": ["This", { "Subtype": "Angel" }] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
                   "then": [
+                    { "PutCounters": { "on": "This", "counter": "+1/+1", "count": 2 } },
                     {
                       "Continuous": {
                         "affected": "This",

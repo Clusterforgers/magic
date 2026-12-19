@@ -17,7 +17,7 @@
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
-                  "mods": [{ "SetToughness": 1 }, { "AddKeyword": "Flying" }],
+                  "mods": [{ "AddKeyword": "Flying" }, { "SetToughness": 1 }],
                   "duration": "UntilEndOfTurn"
                 }
               }

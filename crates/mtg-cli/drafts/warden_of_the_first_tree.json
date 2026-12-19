@@ -42,7 +42,7 @@
                       "Continuous": {
                         "affected": "This",
                         "mods": [
-                          { "SetCreatureTypes": ["Human", "Warrior", "Spirit"] },
+                          { "SetCreatureTypes": ["Human", "Spirit", "Warrior"] },
                           { "AddKeyword": "Trample" },
                           { "AddKeyword": "Lifelink" }
                         ],

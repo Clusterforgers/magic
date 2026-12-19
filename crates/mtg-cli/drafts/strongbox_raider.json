@@ -18,25 +18,19 @@
               }
             },
             "effects": [
+              { "ExileTop": { "count": 2, "as": "exiled" } },
               {
-                "May": {
-                  "effects": [
-                    { "ExileTop": { "count": 2, "as": "exiled" } },
-                    {
-                      "Choose": {
-                        "from": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
-                        "as": "card2"
-                      }
-                    },
-                    {
-                      "Rule": {
-                        "rule": {
-                          "MayCast": { "from": "Exile", "only": { "Bound": "card2" }, "play": true }
-                        },
-                        "duration": "UntilEndOfYourNextTurn"
-                      }
-                    }
-                  ]
+                "Choose": {
+                  "from": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
+                  "as": "card2"
+                }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "MayCast": { "from": "Exile", "only": { "Bound": "card2" }, "play": true }
+                  },
+                  "duration": "UntilEndOfYourNextTurn"
                 }
               }
             ]

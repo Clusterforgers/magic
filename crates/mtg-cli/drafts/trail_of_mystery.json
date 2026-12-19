@@ -36,9 +36,7 @@
         },
         {
           "Triggered": {
-            "when": {
-              "TurnedFaceUp": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
-            },
+            "when": { "TurnedFaceUp": { "what": [{ "ControlledBy": "You" }] } },
             "effects": [
               {
                 "If": {

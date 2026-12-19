@@ -11,11 +11,7 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [
-                  { "Type": "Creature" },
-                  { "ControlledBy": "You" },
-                  { "HasCounter": { "Other": "oil" } }
-                ],
+                "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
                 "to": "Battlefield"
               }
             },
@@ -25,7 +21,7 @@
                   "condition": {
                     "CountOf": {
                       "subject": "Triggering",
-                      "selector": [{ "Type": "Creature" }, { "HasCounter": { "Other": "oil" } }],
+                      "selector": [{ "HasCounter": { "Other": "oil" } }],
                       "op": "Ge",
                       "right": 1
                     }

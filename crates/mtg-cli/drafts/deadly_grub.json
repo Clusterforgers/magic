@@ -20,7 +20,6 @@
             "effects": [
               {
                 "CreateToken": {
-                  "who": { "ControllerOf": "Triggering" },
                   "token": {
                     "Custom": {
                       "name": "Insect",

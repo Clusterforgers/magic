@@ -1,6 +1,7 @@
 //! Forms of w18 that mean the same to the rules: a permanent that becomes a creature with base stats, abilities lost and
 //! keywords gained in any wording, "any number of" targets bounded by their own count, mana that may not pay for a kind of
-//! spell, damage prevented from a kind of source, and a second action on the same object.
+//! spell, damage prevented from a kind of source, a second action on the same object, and a trigger's object that
+//! enters under your control.
 
 /// The text with each of the forms below written one way.
 pub(super) fn normal(text: &str) -> String {
@@ -11,6 +12,7 @@ pub(super) fn normal(text: &str) -> String {
         mana_restriction,
         prevent_damage,
         small_forms,
+        enters_under_you,
         owner_shuffles,
         self_it,
         lower_starts,
@@ -77,7 +79,7 @@ fn per_sentence(text: &str, change: impl Fn(&str) -> Option<String>) -> Option<S
 }
 
 /// The keywords a permanent may gain in a list.
-const KEYWORDS: [&str; 17] = [
+const KEYWORDS: [&str; 19] = [
     "flying",
     "haste",
     "hexproof",
@@ -92,6 +94,9 @@ const KEYWORDS: [&str; 17] = [
     "shroud",
     "first strike",
     "double strike",
+    // The two-word keywords as w17 joins them before its lists sort.
+    "firststrike",
+    "doublestrike",
     "fear",
     "intimidate",
     "flash",
@@ -126,6 +131,13 @@ fn becomes_sentence(sentence: &str) -> Option<String> {
             (&sentence[..cost.len() + 2], rest)
         }
         _ => ("", sentence),
+    };
+    // A condition before the change stays as it is: "If this creature is a Spirit, it becomes ...".
+    let (cost, rest) = match rest.split_once(", ") {
+        Some((condition, tail)) if condition.starts_with("If ") && !condition.contains('"') => {
+            (&sentence[..cost.len() + condition.len() + 2], tail)
+        }
+        _ => (cost, rest),
     };
     let mut rest = rest.to_owned();
     let mut until = false;
@@ -183,8 +195,26 @@ fn becomes_sentence(sentence: &str) -> Option<String> {
                 Some((kind, with)) => (kind, Some(with)),
                 None => (rest, None),
             };
+            // "with trample" after the kind is a keyword it gains; "a 3/2 Human Faerie Rogue" sets its base size.
+            let (kind, given) = match kind.split_once(" with ") {
+                Some((kind, given)) if KEYWORDS.contains(&given) => (kind, Some(given)),
+                _ => (kind, None),
+            };
+            let kind = match kind.split_once(' ') {
+                Some((first, kind)) if is_size(first) => {
+                    if size.replace(first).is_some() {
+                        return None;
+                    }
+                    kind
+                }
+                _ => kind,
+            };
             if kind.is_empty() {
                 return None;
+            }
+            if let Some(given) = given {
+                gains.push(given);
+                listing = true;
             }
             kinds.push(kind);
             if let Some(with) = with {
@@ -210,7 +240,12 @@ fn becomes_sentence(sentence: &str) -> Option<String> {
             return None;
         }
     }
-    let size = size?;
+    // A kind alone keeps the size the permanent has: "becomes a Human Spirit Warrior with trample".
+    let size = match size {
+        Some(size) => size,
+        None if !kinds.is_empty() && !gains.is_empty() => "unchanged",
+        None => return None,
+    };
     gains.sort_unstable();
     Some(format!(
         "{cost}{subject} becomes [{}] with bpt {size}, gains [{}], loses {loses}{}",
@@ -360,6 +395,31 @@ fn replace_words(text: &str, from: &str, to: &str) -> String {
 
 /// Small forms of one meaning: a list of "and/or" is a list of "and", energy is said as symbols or as counters, "that
 /// card" is "it", and "that land" is "that permanent" (the noun repeats what the text already says).
+/// "Whenever a land enters under your control" is "Whenever a land you control enters": the trigger's object is
+/// yours as it enters either way (gn1js3).
+fn enters_under_you(text: &str) -> Option<String> {
+    let mut out = text.to_owned();
+    for verb in ["enters", "enter"] {
+        let said = format!(" {verb} under your control");
+        while let Some(at) = out.find(&said) {
+            let opening = ["Whenever ", "When "]
+                .iter()
+                .filter_map(|word| out[..at].rfind(word).map(|start| start + word.len()))
+                .max()?;
+            let subject = &out[opening..at];
+            if subject.contains([',', '.', '"']) || subject.contains(" you control") {
+                return None;
+            }
+            out = format!(
+                "{}{subject} you control {verb}{}",
+                &out[..opening],
+                &out[at + said.len()..]
+            );
+        }
+    }
+    (out != text).then_some(out)
+}
+
 fn small_forms(text: &str) -> Option<String> {
     let mut changed = text
         .replace(" and/or ", " and ")

@@ -24,11 +24,8 @@
           "Triggered": {
             "when": {
               "SpellCast": {
-                "what": [
-                  "Colorless",
-                  { "Compare": { "stat": "ManaValue", "op": "Ge", "to": 7 } },
-                  { "ControlledBy": "You" }
-                ]
+                "what": ["Colorless", { "Compare": { "stat": "ManaValue", "op": "Ge", "to": 7 } }],
+                "by": "You"
               }
             },
             "from": "Graveyard",

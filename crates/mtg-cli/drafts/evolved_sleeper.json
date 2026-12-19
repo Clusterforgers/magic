@@ -16,8 +16,7 @@
                   "affected": "This",
                   "mods": [
                     { "SetPT": { "power": 2, "toughness": 2 } },
-                    { "AddSubtype": "Human" },
-                    { "AddSubtype": "Cleric" }
+                    { "SetCreatureTypes": ["Human", "Cleric"] }
                   ],
                   "duration": "Forever"
                 }
@@ -39,28 +38,13 @@
                     }
                   },
                   "then": [
-                    { "PutCounters": { "on": "This", "counter": { "Other": "deathtouch" } } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": ["This", { "Subtype": "Cleric" }] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                    { "PutCounters": { "on": "This", "counter": { "Other": "deathtouch" } } },
                     {
                       "Continuous": {
                         "affected": "This",
                         "mods": [
                           { "SetPT": { "power": 3, "toughness": 3 } },
-                          { "AddSubtype": "Phyrexian" },
-                          { "AddSubtype": "Human" },
-                          { "AddSubtype": "Cleric" }
+                          { "SetCreatureTypes": ["Phyrexian", "Human", "Cleric"] }
                         ],
                         "duration": "Forever"
                       }
@@ -84,31 +68,11 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": ["This", { "Subtype": "Phyrexian" }] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Draw": {} }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": ["This", { "Subtype": "Phyrexian" }] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "LoseLife": { "amount": 1 } }]
+                  "then": [
+                    { "PutCounters": { "on": "This", "counter": "+1/+1" } },
+                    { "Draw": {} },
+                    { "LoseLife": { "amount": 1 } }
+                  ]
                 }
               }
             ]

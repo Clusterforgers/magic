@@ -21,30 +21,7 @@
                       "right": 2
                     }
                   },
-                  "then": [
-                    { "Draw": {} },
-                    {
-                      "If": {
-                        "condition": {
-                          "CountOf": {
-                            "subject": "This",
-                            "selector": [
-                              {
-                                "CounterCount": {
-                                  "kind": { "Other": "invitation" },
-                                  "op": "Ge",
-                                  "to": 3
-                                }
-                              }
-                            ],
-                            "op": "Ge",
-                            "right": 1
-                          }
-                        },
-                        "then": [{ "Transform": { "what": "This" } }]
-                      }
-                    }
-                  ],
+                  "then": [{ "Draw": {} }],
                   "otherwise": [
                     {
                       "CreateToken": {
@@ -59,29 +36,25 @@
                           }
                         }
                       }
-                    },
-                    {
-                      "If": {
-                        "condition": {
-                          "CountOf": {
-                            "subject": "This",
-                            "selector": [
-                              {
-                                "CounterCount": {
-                                  "kind": { "Other": "invitation" },
-                                  "op": "Ge",
-                                  "to": 3
-                                }
-                              }
-                            ],
-                            "op": "Ge",
-                            "right": 1
-                          }
-                        },
-                        "then": [{ "Transform": { "what": "This" } }]
-                      }
                     }
                   ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": "This",
+                      "selector": [
+                        {
+                          "CounterCount": { "kind": { "Other": "invitation" }, "op": "Ge", "to": 3 }
+                        }
+                      ],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [{ "Transform": { "what": "This" } }]
                 }
               }
             ]

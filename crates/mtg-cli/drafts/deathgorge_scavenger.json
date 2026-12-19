@@ -39,9 +39,9 @@
                         "condition": {
                           "CountOf": {
                             "subject": { "Bound": "exiled" },
-                            "selector": [{ "Type": "Creature" }],
-                            "op": "Eq",
-                            "right": 0
+                            "selector": [{ "Not": { "Type": "Creature" } }],
+                            "op": "Ge",
+                            "right": 1
                           }
                         },
                         "then": [

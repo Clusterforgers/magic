@@ -885,6 +885,15 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::zm1_events::zm1_event_wordings(ability, written_variants, &mut texts);
     // The other wordings of a move and of the card a flicker returns.
     super::zm1_moves::zm1_move_wordings(ability, &mut texts);
+    // The cards a step named, said of one card as "it" or of the controller's step as "you" (gn1js3).
+    super::gn1js3_named::gn1js3_named_wordings(ability, &mut texts);
+    // A Case's "To solve" and "Solved" abilities.
+    super::gn1js3_cases::gn1js3_case_wordings(ability, written_variants, &mut texts);
+    // Wordings of one meaning the other writers say another way (gn1cte).
+    super::gn1cte_wordings::gn1cte_wordings(ability, &mut texts);
+    super::gn1js3_phrases::gn1js3_phrase_wordings(ability, &mut texts);
+    // A target chosen before the steps that act on it (gn1js3).
+    super::gn1js3_choose::gn1js3_choose_wordings(ability, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
