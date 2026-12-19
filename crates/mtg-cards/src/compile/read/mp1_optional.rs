@@ -251,6 +251,7 @@ fn mp1_optional(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<
         heads: &heads,
         targets,
         written,
+        nouns: mp1_nouns(ability),
     };
     match shape {
         Mp1Shape::May { inner, after } => parts.may(inner, after),
@@ -294,6 +295,7 @@ struct Mp1Parts<'a> {
     heads: &'a [String],
     targets: &'a [TargetSpec],
     written: fn(&Ability) -> Vec<String>,
+    nouns: Vec<&'static str>,
 }
 
 impl Mp1Parts<'_> {
@@ -353,7 +355,7 @@ impl Mp1Parts<'_> {
                 for (head, first, then) in self.after(self.targets, steps, &then_steps) {
                     if let (Some(may), Some(then)) = (mp1_may_sentence(&first), mp1_lowered(&then))
                     {
-                        for then in mp1_forms(&then, &then_steps) {
+                        for then in mp1_forms(&then, &then_steps, &self.nouns) {
                             out.push(format!("{head}{may} If you do, {then}"));
                         }
                     }
@@ -403,7 +405,7 @@ impl Mp1Parts<'_> {
                         else {
                             continue;
                         };
-                        for then in mp1_forms(&then, then_steps)
+                        for then in mp1_forms(&then, then_steps, &self.nouns)
                             .iter()
                             .flat_map(|then| mp1_they(then))
                         {
@@ -476,14 +478,14 @@ impl Mp1Parts<'_> {
             }
             (Ref::You, [_, ..], []) => {
                 for (head, body) in self.bodies(paid) {
-                    for body in mp1_forms(&body, paid) {
+                    for body in mp1_forms(&body, paid, &self.nouns) {
                         out.push(format!("{head}you may {phrase}. If you do, {body}"));
                     }
                 }
             }
             (Ref::You, [], [_, ..]) => {
                 for (head, body) in self.bodies(unpaid) {
-                    for form in mp1_forms(&body, unpaid) {
+                    for form in mp1_forms(&body, unpaid, &self.nouns) {
                         out.push(format!("{head}you may {phrase}. If you don't, {form}"));
                     }
                     if let Some(unless) = mp1_unless(&body, &format!("you {phrase}")) {
@@ -518,7 +520,7 @@ impl Mp1Parts<'_> {
                 };
                 let phrase = mp1_their_choice(phrase);
                 for (head, body) in self.bodies(paid) {
-                    for body in mp1_forms(&body, paid) {
+                    for body in mp1_forms(&body, paid, &self.nouns) {
                         out.push(format!(
                             "{head}{any} may {phrase}. If a player does, {body}"
                         ));
@@ -534,7 +536,7 @@ impl Mp1Parts<'_> {
     fn theirs_paid(&self, phrase: &str, payer: &Ref, paid: &[Effect], out: &mut Vec<String>) {
         for name in self.payers(payer) {
             for (head, body) in self.bodies(paid) {
-                for body in mp1_forms(&body, paid)
+                for body in mp1_forms(&body, paid, &self.nouns)
                     .iter()
                     .flat_map(|body| mp1_they(body))
                 {
@@ -560,7 +562,7 @@ impl Mp1Parts<'_> {
         for name in self.payers(payer) {
             for (head, body) in self.bodies(unpaid) {
                 if one {
-                    for form in mp1_forms(&body, unpaid)
+                    for form in mp1_forms(&body, unpaid, &self.nouns)
                         .iter()
                         .flat_map(|body| mp1_they(body))
                     {
@@ -569,7 +571,7 @@ impl Mp1Parts<'_> {
                         }
                     }
                 }
-                for form in mp1_renamed(&body, unpaid) {
+                for form in mp1_renamed(&body, unpaid, &self.nouns) {
                     for verb in &said {
                         let verb = if name == "they" {
                             Some((*verb).to_owned())
@@ -809,20 +811,75 @@ fn mp1_lower(text: &str) -> Option<String> {
     Some(format!("{}{}", first.to_lowercase(), chars.as_str()))
 }
 
-/// Nouns a sentence after "If you do," names the object of the trigger with where the other writers say "it".
-const MP1_NOUNS: [&str; 7] = [
-    "that creature",
-    "that card",
-    "that permanent",
-    "that spell",
-    "that artifact",
-    "that land",
-    "that spell or ability",
-];
+/// The nouns a sentence after "If you do," may name the object of the trigger with where the other writers say "it":
+/// a type the trigger's object has ("that creature" for a creature that dies, never "that land" for an artifact that
+/// enters), "that permanent" on the battlefield, "that card" in another zone, "that spell" cast and "that spell or
+/// ability" that targets.
+fn mp1_nouns(ability: &Ability) -> Vec<&'static str> {
+    let Ability::Triggered { when, .. } = ability else {
+        return Vec::new();
+    };
+    let Ok(value) = serde_json::to_value(when) else {
+        return Vec::new();
+    };
+    let mut types = Vec::new();
+    mp1_types(&value, &mut types);
+    let text = value.to_string();
+    let has = |keys: &[&str]| keys.iter().any(|key| text.contains(key));
+    let mut nouns = Vec::new();
+    for (kind, noun) in [
+        ("Creature", "that creature"),
+        ("Artifact", "that artifact"),
+        ("Land", "that land"),
+    ] {
+        if types.contains(&kind) {
+            nouns.push(noun);
+        }
+    }
+    if has(&["\"to\":\"Battlefield\""]) {
+        nouns.push("that permanent");
+    }
+    if has(&[
+        "\"to\":\"Graveyard\"",
+        "\"to\":\"Hand\"",
+        "\"to\":\"Exile\"",
+        "\"Discarded\"",
+        "\"Milled\"",
+    ]) {
+        nouns.push("that card");
+    }
+    if has(&["\"SpellCast\"", "\"SpellCopied\""]) {
+        nouns.push("that spell");
+    }
+    if has(&["BecomesTarget\""]) {
+        nouns.push("that spell or ability");
+    }
+    nouns
+}
 
+/// The card types a trigger's selectors ask for, leaving out those it asks not to have ("noncreature").
+fn mp1_types<'a>(value: &'a serde_json::Value, types: &mut Vec<&'a str>) {
+    match value {
+        serde_json::Value::Object(map) => {
+            for (key, inner) in map {
+                match (key.as_str(), inner) {
+                    ("Not", _) => {}
+                    ("Type", serde_json::Value::String(kind)) => types.push(kind),
+                    _ => mp1_types(inner, types),
+                }
+            }
+        }
+        serde_json::Value::Array(items) => {
+            for item in items {
+                mp1_types(item, types);
+            }
+        }
+        _ => {}
+    }
+}
 /// The words of steps after "If you do," and the same words naming the object again as the card does: the object of
 /// the trigger as "that creature" where the writers say "it", and the card itself as "it" after it is named once.
-fn mp1_renamed(body: &str, steps: &[Effect]) -> Vec<String> {
+fn mp1_renamed(body: &str, steps: &[Effect], nouns: &[&str]) -> Vec<String> {
     let mut found = vec![body.to_owned()];
     let json = serde_json::to_string(steps).unwrap_or_default();
     let names_this = json.contains("\"This\"");
@@ -833,7 +890,7 @@ fn mp1_renamed(body: &str, steps: &[Effect]) -> Vec<String> {
     }
     match (names_this, names_triggering) {
         (false, true) => {
-            for noun in MP1_NOUNS {
+            for noun in nouns {
                 found.extend(mp1_replace_word(body, "it", noun));
             }
         }
@@ -1026,10 +1083,10 @@ fn mp1_joined(body: &str) -> Option<String> {
 
 /// The words of steps after "If you do," in every way the card may say them: as written, joined into one sentence,
 /// and with the objects named again.
-fn mp1_forms(body: &str, steps: &[Effect]) -> Vec<String> {
-    let mut found = mp1_renamed(body, steps);
+fn mp1_forms(body: &str, steps: &[Effect], nouns: &[&str]) -> Vec<String> {
+    let mut found = mp1_renamed(body, steps, nouns);
     if let Some(joined) = mp1_joined(body) {
-        for form in mp1_renamed(&joined, steps) {
+        for form in mp1_renamed(&joined, steps, nouns) {
             if !found.contains(&form) {
                 found.push(form);
             }
