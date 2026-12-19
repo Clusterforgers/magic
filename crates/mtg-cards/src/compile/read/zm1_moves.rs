@@ -63,11 +63,14 @@ fn zm1_exiled_with(selector: &Selector, to: &Destination) -> Option<Vec<String>>
     for with in ["~", "it"] {
         let each = format!("each {kind} exiled with {with}");
         let all = format!("all {kind}s exiled with {with}");
+        let the = format!("the {kind}s exiled with {with}");
         match to {
             Destination::Hand => {
                 phrases.push(format!("put {each} into its owner's hand"));
                 phrases.push(format!("put {all} into their owners' hands"));
                 phrases.push(format!("put {all} into their owner's hand"));
+                phrases.push(format!("put {the} into their owners' hands"));
+                phrases.push(format!("put {the} into their owner's hand"));
                 phrases.push(format!("return {each} to its owner's hand"));
                 phrases.push(format!("return {all} to their owners' hands"));
             }
@@ -80,6 +83,7 @@ fn zm1_exiled_with(selector: &Selector, to: &Destination) -> Option<Vec<String>>
                 Some(Ref::You) => {
                     phrases.push(format!("return {each} to the battlefield under your control"));
                     phrases.push(format!("return {all} to the battlefield under your control"));
+                    phrases.push(format!("return {the} to the battlefield under your control"));
                     phrases.push(format!("put {each} onto the battlefield under your control"));
                     phrases.push(format!("put {all} onto the battlefield under your control"));
                     phrases.push(format!("put {each} onto the battlefield"));
@@ -91,6 +95,9 @@ fn zm1_exiled_with(selector: &Selector, to: &Destination) -> Option<Vec<String>>
                     ));
                     phrases.push(format!(
                         "return {all} to the battlefield under their owners' control"
+                    ));
+                    phrases.push(format!(
+                        "return {the} to the battlefield under their owners' control"
                     ));
                     phrases.push(format!(
                         "put {each} onto the battlefield under its owner's control"
@@ -110,18 +117,26 @@ fn zm1_exiled_with(selector: &Selector, to: &Destination) -> Option<Vec<String>>
             _ => return None,
         }
     }
-    // Only one card is ever exiled with some permanents: "the exiled card".
+    // The cards an earlier step exiled are "the exiled card" or "the exiled cards".
     if kind == "card" {
-        match to {
-            Destination::Hand => {
-                phrases.push("put the exiled card into its owner's hand".to_owned());
-                phrases.push("return the exiled card to its owner's hand".to_owned());
+        let (one, many) = match to {
+            Destination::Hand => (
+                ["put the exiled card into its owner's hand", "return the exiled card to its owner's hand"],
+                ["put the exiled cards into their owners' hands", "return the exiled cards to their owner's hand"],
+            ),
+            Destination::Battlefield { under: None, .. } => (
+                ["return the exiled card to the battlefield under its owner's control"; 2],
+                ["return the exiled cards to the battlefield under their owners' control"; 2],
+            ),
+            _ => (
+                ["return the exiled card to the battlefield under your control"; 2],
+                ["return the exiled cards to the battlefield under your control"; 2],
+            ),
+        };
+        for phrase in one.into_iter().chain(many) {
+            if !phrases.iter().any(|known| known == phrase) {
+                phrases.push(phrase.to_owned());
             }
-            Destination::Battlefield { under: None, .. } => phrases
-                .push("return the exiled card to the battlefield under its owner's control".to_owned()),
-            Destination::Battlefield { .. } => phrases
-                .push("return the exiled card to the battlefield under your control".to_owned()),
-            _ => {}
         }
     }
     Some(phrases)

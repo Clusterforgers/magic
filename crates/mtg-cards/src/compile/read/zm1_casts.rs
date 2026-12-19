@@ -105,10 +105,9 @@ fn zm1_spell_cast(
     let owned = what.0.contains(&Pred::OwnedBy(Ref::You));
     for pred in &what.0 {
         match pred {
-            // A spell is what is cast; the caster of a spell controls it.
-            Pred::Spell => {}
+            // A spell is what is cast; the caster of a spell controls it; "your graveyard" says the owner.
+            Pred::Spell | Pred::OwnedBy(Ref::You) => {}
             Pred::ControlledBy(caster) if by == Ref::EachPlayer => by = caster.clone(),
-            Pred::OwnedBy(Ref::You) => {}
             Pred::Kicked if said.adjective.is_none() => said.adjective = Some("kicked"),
             Pred::HasKeyword(crate::keyword::Keyword::Convoke) => {
                 said.after.push(" that has convoke".to_owned());
@@ -329,35 +328,7 @@ fn zm1_caused(
                 vec![format!("Whenever you put {article} {kind}counter on {subject}, ")],
             )
         }
-        (TriggerPattern::Batch(batched), Some(Ref::You)) => {
-            let TriggerPattern::CountersPut {
-                what,
-                counter,
-                each,
-            } = batched.as_ref()
-            else {
-                return None;
-            };
-            let kind = match counter {
-                Some(counter) => format!("{} ", super::counters::kind_text(counter)?),
-                None => String::new(),
-            };
-            let objects = zm1_on_battlefield(what);
-            let on = if *each {
-                super::triggers::subject_text(&objects)?
-            } else {
-                format!("one or more {}", phrase_text(&objects, Form::All)?)
-            };
-            let stand_in = TriggerPattern::CountersPut {
-                what: objects.clone(),
-                counter: counter.clone(),
-                each: false,
-            };
-            (
-                stand_in,
-                vec![format!("Whenever you put one or more {kind}counters on {on}, ")],
-            )
-        }
+        (TriggerPattern::Batch(batched), Some(Ref::You)) => zm1_counters_together(batched)?,
         (TriggerPattern::TurnedFaceUp { what }, Some(Ref::You)) if what.is_empty() => (
             inner.clone(),
             vec!["Whenever you turn a permanent face up, ".to_owned()],
@@ -405,4 +376,36 @@ fn zm1_caused(
         zone,
         heads,
     })
+}
+
+/// "Whenever you put one or more +1/+1 counters on a Goblin you control" (the counters on each permanent an event,
+/// CR 603.2c) and "... on one or more other Heroes you control" (the batch one event): the stand-in is one put.
+fn zm1_counters_together(batched: &TriggerPattern) -> Option<(TriggerPattern, Vec<String>)> {
+    let TriggerPattern::CountersPut {
+        what,
+        counter,
+        each,
+    } = batched
+    else {
+        return None;
+    };
+    let kind = match counter {
+        Some(counter) => format!("{} ", super::counters::kind_text(counter)?),
+        None => String::new(),
+    };
+    let objects = zm1_on_battlefield(what);
+    let on = if *each {
+        super::triggers::subject_text(&objects)?
+    } else {
+        format!("one or more {}", phrase_text(&objects, Form::All)?)
+    };
+    let stand_in = TriggerPattern::CountersPut {
+        what: objects,
+        counter: counter.clone(),
+        each: false,
+    };
+    Some((
+        stand_in,
+        vec![format!("Whenever you put one or more {kind}counters on {on}, ")],
+    ))
 }

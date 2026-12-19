@@ -359,16 +359,17 @@ pub(super) fn zm1_condition_words(pred: &Pred, past: bool) -> Vec<String> {
             from: None,
         } => one("you cast it".to_owned()),
         Pred::WasCast {
-            by,
+            by: None | Some(Ref::You),
             from: Some(ZoneKind::Graveyard),
-        } if matches!(by, None | Some(Ref::You)) => vec![
+        } => vec![
             "you cast it from your graveyard".to_owned(),
             "it was cast from your graveyard".to_owned(),
         ],
         Pred::Kicked => one("it was kicked".to_owned()),
-        Pred::CastWith(way) => zm1_cost_name(*way)
-            .map(|name| one(format!("its {name} cost was paid")))
-            .unwrap_or_default(),
+        Pred::CastWith(way) => match zm1_cost_name(*way) {
+            Some(name) => one(format!("its {name} cost was paid")),
+            None => Vec::new(),
+        },
         // "historic": an artifact, a legendary or a Saga (CR 700.6).
         Pred::AnyOf(kinds) if zm1_historic(kinds) => one("it was historic".to_owned()),
         // "you didn't cast it from your hand": not cast by you from a hand of yours.
@@ -383,9 +384,10 @@ pub(super) fn zm1_condition_words(pred: &Pred, past: bool) -> Vec<String> {
 fn zm1_negated_words(inner: &Pred) -> Vec<String> {
     match inner {
         Pred::Token => vec!["it's not a token".to_owned(), "it isn't a token".to_owned()],
-        Pred::HasCounter(counter) => super::counters::kind_text(counter)
-            .map(|kind| vec![format!("it had no {kind} counters on it")])
-            .unwrap_or_default(),
+        Pred::HasCounter(counter) => match super::counters::kind_text(counter) {
+            Some(kind) => vec![format!("it had no {kind} counters on it")],
+            None => Vec::new(),
+        },
         Pred::Blocking => vec!["it wasn't blocking".to_owned()],
         Pred::WasCast { by: None, from: None } => vec!["it wasn't cast".to_owned()],
         _ => Vec::new(),
@@ -617,7 +619,7 @@ fn zm1_other_move(
             })
         }
         (Some(ZoneKind::Battlefield), Some(ZoneKind::Hand)) => {
-            zm1_returned(&subject, limit, written)
+            Some(zm1_returned(&subject, limit, written))
         }
         (Some(ZoneKind::Library), Some(ZoneKind::Graveyard)) => {
             let noun = zm1_card_noun(&subject)?;
@@ -680,7 +682,7 @@ fn zm1_returned(
     subject: &Selector,
     limit: Option<Limit>,
     written: fn(&Ability) -> Vec<String>,
-) -> Option<Zm1Plan> {
+) -> Zm1Plan {
     let yours = zm1_without(subject, &Pred::OwnedBy(Ref::You));
     let owner_free = yours.clone().unwrap_or_else(|| subject.clone());
     let leaves = |selector: Selector| TriggerPattern::ZoneChange {
@@ -711,11 +713,11 @@ fn zm1_returned(
             }
         }
     }
-    Some(Zm1Plan {
+    Zm1Plan {
         stand_in,
         zone,
         heads,
-    })
+    }
 }
 
 /// One or more cards of yours put into your graveyard from your library: "Whenever one or more land cards are put into
@@ -807,6 +809,13 @@ fn zm1_without_dying(
             }
         }
     }
+    // A creature with the ability is one of the creatures you control: "~ or another creature you control".
+    let creatures = heads
+        .iter()
+        .filter_map(|head| head.strip_prefix("Whenever a creature you control "))
+        .map(|rest| format!("Whenever ~ or another creature you control {rest}"))
+        .collect::<Vec<_>>();
+    heads.extend(creatures);
     Some(Zm1Plan {
         stand_in,
         zone,

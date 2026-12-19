@@ -254,3 +254,21 @@ fn zm1_other_rules_never_read_back(#[case] json: &str, #[case] clause: &str) {
         written_variants(&ability(json))
     );
 }
+
+const ZM1_TOLUZ_CLEVER_CONDUCTOR: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Move":{"what":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"to":"Hand"}}]}}"#;
+const ZM1_THREE_TREE_SCRIBE: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Hand"}},{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Library"}},{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Exile"}},{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Command"}}]},"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1"}}]}}"#;
+
+#[rstest]
+#[case::the_cards_into_their_owners_hand(ZM1_TOLUZ_CLEVER_CONDUCTOR, "When ~ dies, put the cards exiled with it into their owner's hand.")]
+#[case::this_or_another_without_dying(ZM1_THREE_TREE_SCRIBE, "Whenever this creature or another creature you control leaves the battlefield without dying, put a +1/+1 counter on target creature you control.")]
+#[case::the_exiled_cards_to_hand(
+    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Move":{"what":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"to":"Hand"}}]}}"#,
+    "When this enchantment is put into a graveyard from the battlefield, return the exiled cards to their owner's hand."
+)]
+fn zm1_whole_drafts_read_back(#[case] json: &str, #[case] clause: &str) {
+    assert!(
+        zm1_written(json, clause),
+        "{clause}\n{:#?}",
+        written_variants(&ability(json))
+    );
+}
