@@ -180,7 +180,7 @@ fn becomes_part(r: &mut Reader<'_>) -> Option<Vec<Modification>> {
 }
 
 /// The words after "becomes" for colors, creature types and a size at the front of the modifications, and how many
-/// modifications they used: "a red Elemental", and the colors alone without an article ("red").
+/// modifications they used.
 fn becoming_text(mods: &[Modification]) -> Option<(String, usize)> {
     let mut used = 0;
     let mut words = Vec::new();
@@ -197,14 +197,9 @@ fn becoming_text(mods: &[Modification]) -> Option<(String, usize)> {
         words.push(colors_text(found));
         used += 1;
     }
-    let named = !names.is_empty();
     words.extend(names);
     (used > 0).then_some(())?;
     let mut text = words.join(" ");
-    let colors_only = !named && !matches!(mods.get(used), Some(Modification::SetPT { .. }));
-    if colors_only {
-        return Some((text, used));
-    }
     if let Some(Modification::SetPT { power, toughness }) = mods.get(used) {
         text = format!(
             "{text} with base power and toughness {}/{}",

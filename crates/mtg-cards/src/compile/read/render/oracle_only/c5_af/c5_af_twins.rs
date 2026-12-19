@@ -96,7 +96,7 @@ const C5_AF_TWINS: [C5AfTwin; 19] = [
         )],
         drop_if: None,
         words: &[(
-            "Target permanent becomes white ",
+            "Target permanent becomes a white ",
             "Target spell or permanent becomes white ",
         )],
     },

@@ -12,6 +12,9 @@ use crate::refs::{Pred, Ref, Selector, ZoneKind};
 /// The wordings of the objects whose abilities are had: "all creature cards in all graveyards", "each other creature
 /// with a +1/+1 counter on it", "the exiled card".
 fn sources(of: &Selector) -> Vec<String> {
+    // The zone of the cards is said before their owner: "all Elf cards in your graveyard".
+    let zone_first = super::gn1ct_order::gn1ct_zone_first(&of.0).map(Selector);
+    let of = zone_first.as_ref().unwrap_or(of);
     let mut found = Vec::new();
     if let Some(all) = phrase_text(of, Form::All) {
         found.push(format!("all {all}"));

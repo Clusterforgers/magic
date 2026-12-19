@@ -368,12 +368,15 @@ fn also(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// "becomes a white until end of turn" said as "becomes white until end of turn": a color alone has no article.
+/// "becomes a white until end of turn" said as "becomes white until end of turn", and "become a red" of a group as
+/// "become red": a color alone has no article.
 fn bare_color(text: &str) -> Option<String> {
     COLORS.iter().find_map(|color| {
-        let written = format!(" becomes a {color} until end of turn");
-        text.contains(&written)
-            .then(|| text.replacen(&written, &format!(" becomes {color} until end of turn"), 1))
+        ["becomes", "become"].into_iter().find_map(|verb| {
+            let written = format!(" {verb} a {color} until end of turn");
+            text.contains(&written)
+                .then(|| text.replacen(&written, &format!(" {verb} {color} until end of turn"), 1))
+        })
     })
 }
 

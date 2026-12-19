@@ -1552,10 +1552,7 @@ pub fn phrase_text(selector: &Selector, form: Form) -> Option<String> {
     if let Some(typed) = super::gn1ct_order::gn1ct_types_first(&selector.0) {
         return phrase_text(&Selector(typed), form);
     }
-    phrase_text_as_ordered(selector, form).or_else(|| {
-        let zone_first = super::gn1ct_order::gn1ct_zone_first(&selector.0)?;
-        phrase_text_as_ordered(&Selector(zone_first), form)
-    })
+    phrase_text_as_ordered(selector, form)
 }
 
 /// The phrase of a selector whose predicates come in the order its words do.
@@ -2037,8 +2034,22 @@ fn either_objects(kinds: &[Targetable]) -> Option<String> {
 }
 
 /// A target as the card words it.
-#[allow(clippy::too_many_lines)]
 pub fn spec_text(spec: &TargetSpec) -> Option<String> {
+    spec_text_as_ordered(spec).or_else(|| {
+        // A card is targeted in a zone before its owner is said: "target creature card from your graveyard".
+        let Targetable::Object(selector) = &spec.what else {
+            return None;
+        };
+        let zone_first = super::gn1ct_order::gn1ct_zone_first(&selector.0)?;
+        let mut ordered = spec.clone();
+        ordered.what = Targetable::Object(Selector(zone_first));
+        spec_text_as_ordered(&ordered)
+    })
+}
+
+/// A target as the card words it, its predicates in the order given.
+#[allow(clippy::too_many_lines)]
+fn spec_text_as_ordered(spec: &TargetSpec) -> Option<String> {
     if spec.divide.is_some() {
         return None;
     }
