@@ -28,6 +28,7 @@
         {
           "Triggered": {
             "when": { "SpellCast": { "what": ["This"] } },
+            "from": "Stack",
             "targets": [{ "what": { "Object": [{ "Not": "Colorless" }] } }],
             "effects": [{ "Exile": { "what": { "Target": 0 } } }]
           }

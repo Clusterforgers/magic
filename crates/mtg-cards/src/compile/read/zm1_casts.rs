@@ -27,13 +27,25 @@ pub(super) fn zm1_cast_plan(
     written: fn(&Ability) -> Vec<String>,
 ) -> Option<Zm1Plan> {
     match when {
-        // The engine finds a trigger on its own card's cast with a quality only where the ability works from.
+        // A trigger on its own card's cast with a quality is written to work from the stack (CR 113.6j).
         TriggerPattern::SpellCast { what, .. } if what.0.contains(&Pred::This) => {
             (zone == ZoneKind::Stack).then_some(())?;
             zm1_own_cast(what, written)
         }
         TriggerPattern::SpellCast { what, by } if zone == ZoneKind::Battlefield => {
             zm1_spell_cast(what, by, written)
+        }
+        // The card's own discard triggers in the graveyard it was discarded to (CR 113.6j).
+        TriggerPattern::Caused {
+            inner,
+            by: Some(Ref::Opponents),
+            source,
+        } if source.is_empty() && zone == ZoneKind::Graveyard => zm1a_own_discard(
+            inner,
+            "a spell or ability an opponent controls causes you to discard",
+        ),
+        TriggerPattern::Discarded { .. } if zone == ZoneKind::Graveyard => {
+            zm1a_own_discard(when, "you discard")
         }
         TriggerPattern::Caused { inner, by, source }
             if source.is_empty() && zone == ZoneKind::Battlefield =>
@@ -74,6 +86,23 @@ fn zm1_own_cast(what: &Selector, written: fn(&Ability) -> Vec<String>) -> Option
         stand_in,
         zone: ZoneKind::Stack,
         heads,
+    })
+}
+
+/// "When a spell or ability an opponent controls causes you to discard ~," and "When you discard ~,": the card's own
+/// discard by its owner, worded around the steps of its cycling, which finds the card in the same graveyard.
+fn zm1a_own_discard(discarded: &TriggerPattern, verb: &str) -> Option<Zm1Plan> {
+    let TriggerPattern::Discarded { what, by } = discarded else {
+        return None;
+    };
+    (*what == Selector::this() && matches!(by, Ref::You | Ref::EachPlayer)).then_some(())?;
+    Some(Zm1Plan {
+        stand_in: TriggerPattern::Cycled {
+            what: Selector::this(),
+            by: Ref::You,
+        },
+        zone: ZoneKind::Graveyard,
+        heads: vec![format!("When {verb} ~, ")],
     })
 }
 

@@ -17,6 +17,7 @@
         {
           "Triggered": {
             "when": { "Cycled": { "what": ["This"] } },
+            "from": "Graveyard",
             "effects": [{ "DealDamage": { "to": "Opponents", "amount": 1 } }]
           }
         }

@@ -17,6 +17,7 @@
         {
           "Triggered": {
             "when": { "Discarded": { "what": ["This"] } },
+            "from": "Graveyard",
             "effects": [{ "GainLife": { "amount": 3 } }]
           }
         }

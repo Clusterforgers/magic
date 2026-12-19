@@ -128,12 +128,10 @@ pub(crate) fn printed_rules(definition: &CardDefinition) -> impl Iterator<Item =
     definition.rules.iter()
 }
 
-/// The zone an ability works from, for the kinds that name one (`from`): where its source must be for it to be
-/// activated, to trigger, to apply or to replace. A trigger on the casting of its own card works from the stack,
-/// whatever zone it names: "this spell" is only ever there (`cast_itself`).
+/// The zone an ability names as the one it works from (`from`): where its source must be for it to be activated, to
+/// apply or to replace. A triggered ability's events may function in other zones (`works_in`).
 pub(crate) fn works_from(ability: &Ability) -> Option<ZoneKind> {
     match ability {
-        Ability::Triggered { when, .. } if cast_itself(when) => Some(ZoneKind::Stack),
         Ability::Activated { from, .. }
         | Ability::Triggered { from, .. }
         | Ability::Static { from, .. }
@@ -143,10 +141,26 @@ pub(crate) fn works_from(ability: &Ability) -> Option<ZoneKind> {
     }
 }
 
-/// Whether the pattern is the casting of the ability's own card ("When you cast this spell"), by whoever casts it: the
-/// caster of a spell is its controller, so "you" never tells one cast from another.
-pub(crate) fn cast_itself(when: &mtg_cards::trigger::TriggerPattern) -> bool {
-    matches!(when, mtg_cards::trigger::TriggerPattern::SpellCast { what, .. } if *what == mtg_cards::refs::Selector::this())
+/// Whether the ability works while its source is in `zone`: the zone it names, and for a triggered ability each zone
+/// an event of its own card that can't happen on the battlefield functions in, whatever zone it names ("When you cast
+/// this spell" on the stack, "causes you to discard this card" in the graveyard; CR 113.6j).
+pub(crate) fn works_in(ability: &Ability, zone: ZoneKind) -> bool {
+    match ability {
+        Ability::Triggered { when, from, .. } => {
+            crate::r1136j_zones::r1136j_triggers_in(when, *from, zone)
+        }
+        other => works_from(other) == Some(zone),
+    }
+}
+
+/// Whether the ability works in a zone other than the battlefield (`works_in`).
+pub(crate) fn works_elsewhere(ability: &Ability) -> bool {
+    match ability {
+        Ability::Triggered { when, from, .. } => {
+            crate::r1136j_zones::r1136j_triggers_elsewhere(when, *from)
+        }
+        other => works_from(other).is_some_and(|from| !from.is_battlefield()),
+    }
 }
 
 /// Whether the ability replaces its own object's move to a graveyard from anywhere ("If ~ would be put into a graveyard
@@ -170,7 +184,7 @@ pub(crate) fn works_anywhere(ability: &Ability) -> bool {
 /// (`GameState::possible`).
 pub(crate) fn definition_works_elsewhere(definition: &CardDefinition) -> bool {
     let elsewhere = |rules: &Ability| {
-        works_from(rules).is_some_and(|from| !from.is_battlefield())
+        works_elsewhere(rules)
             || works_anywhere(rules)
             || crate::l292_haunt::works_in_exile_too(rules)
     };
@@ -232,22 +246,21 @@ pub(crate) fn provided_here(
                         AbilitySource::PrintedKeyword(address.ability),
                     )
                     .into_iter()
-                    .filter(|(_, rules)| works_from(rules) == Some(zone)),
+                    .filter(|(_, rules)| works_in(rules, zone)),
                 );
             }
         }
         found.extend(
             crate::r111_way_riders::r111_riders(object)
                 .into_iter()
-                .filter(|(_, rules)| works_from(rules) == Some(zone)),
+                .filter(|(_, rules)| works_in(rules, zone)),
         );
         return found;
     };
     held.abilities
         .iter()
         .filter(|held| {
-            !matches!(held.address.source, AbilitySource::Printed)
-                && works_from(&held.body) == Some(zone)
+            !matches!(held.address.source, AbilitySource::Printed) && works_in(&held.body, zone)
         })
         .map(|held| (held.address, Arc::clone(&held.body)))
         .collect()
@@ -263,8 +276,7 @@ pub(crate) fn working_here(
     // A permanent that is phased out is treated as though it does not exist (CR 702.26b): none of its abilities work.
     let phased_out = object.zone() == Zone::PhasedOut;
     printed(object).filter(move |(_, rules)| {
-        !phased_out
-            && (works_from(rules) == Some(zone) || crate::l292_haunt::works_here_too(rules, zone))
+        !phased_out && (works_in(rules, zone) || crate::l292_haunt::works_here_too(rules, zone))
     })
 }
 
@@ -1461,7 +1473,7 @@ mod tests {
         let reference: Vec<AbilityRef> = printed_and_provided(object)
             .into_iter()
             .filter(|(address, rules)| {
-                !matches!(address.source, AbilitySource::Printed) && works_from(rules) == Some(zone)
+                !matches!(address.source, AbilitySource::Printed) && works_in(rules, zone)
             })
             .map(|(address, _)| address)
             .collect();

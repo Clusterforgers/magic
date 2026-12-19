@@ -981,3 +981,4 @@ mod w18;
 mod w19;
 mod w20;
 mod wf24;
+mod zm1a_zones;

@@ -10,6 +10,7 @@
         {
           "Triggered": {
             "when": { "SpellCast": { "what": ["This"] } },
+            "from": "Stack",
             "effects": [{ "Draw": { "count": 4 } }]
           }
         },
@@ -17,6 +18,7 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Graveyard" } },
+            "from": "Graveyard",
             "effects": [
               {
                 "Move": {

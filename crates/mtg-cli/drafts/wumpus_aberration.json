@@ -12,6 +12,7 @@
           "Triggered": {
             "when": { "SpellCast": { "what": ["This"] } },
             "if": { "Not": { "ManaSpent": "Colorless" } },
+            "from": "Stack",
             "targets": [{ "what": "Opponent" }],
             "effects": [
               {

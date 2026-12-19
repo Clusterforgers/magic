@@ -1,5 +1,6 @@
 //! Triggers: a `T:` line as the DSL's `Triggered` ability, its event pattern and the effects of its `Execute$` part.
 
+use mtg_cards::refs::ZoneKind;
 use serde_json::{Value, json};
 
 use super::condition::{condition, strip};
@@ -154,11 +155,23 @@ pub fn triggered(ctx: &mut Ctx, body: &str) -> Tr<Value> {
     Ok(ability)
 }
 
-/// The zone a trigger works from when not the battlefield: its `TriggerZones`, and the stack for "When you cast this
-/// spell", where Forge names no zone.
+/// The zone a trigger works from when not the battlefield: where an event of its own card that can't happen on the
+/// battlefield triggers, for which Forge names no zone ("When you cast this spell, if it was kicked" on the stack,
+/// "causes you to discard this card" in the graveyard; CR 113.6j), else its `TriggerZones`.
 fn trigger_zone(p: &Params, when: &Value) -> Tr<Option<&'static str>> {
-    if when.pointer("/SpellCast/what") == Some(&json!(["This"])) {
-        return Ok(Some("Stack"));
+    let own = serde_json::from_value::<mtg_cards::trigger::TriggerPattern>(when.clone())
+        .ok()
+        .and_then(|pattern| mtg_cards::r1136j_own_zone::r1136j_own_zone(&pattern));
+    if let Some(zone) = own {
+        return Ok(match zone {
+            ZoneKind::Battlefield | ZoneKind::Outside => None,
+            ZoneKind::Hand => Some("Hand"),
+            ZoneKind::Library => Some("Library"),
+            ZoneKind::Graveyard => Some("Graveyard"),
+            ZoneKind::Stack => Some("Stack"),
+            ZoneKind::Exile => Some("Exile"),
+            ZoneKind::Command => Some("Command"),
+        });
     }
     Ok(match p.get("TriggerZones") {
         None | Some("Battlefield") => None,

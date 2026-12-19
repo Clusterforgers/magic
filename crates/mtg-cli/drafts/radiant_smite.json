@@ -55,6 +55,7 @@
                 "right": 0
               }
             },
+            "from": "Graveyard",
             "effects": [{ "GainLife": { "amount": 2 } }]
           }
         }

@@ -17,6 +17,7 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Graveyard" } },
+            "from": "Graveyard",
             "effects": [
               { "Move": { "what": "This", "to": { "Library": { "place": "Shuffled" } } } }
             ]

@@ -22,6 +22,7 @@
         {
           "Triggered": {
             "when": { "Discarded": { "what": ["This"] } },
+            "from": "Graveyard",
             "effects": [
               {
                 "Pay": {

@@ -15,6 +15,7 @@
         {
           "Triggered": {
             "when": { "Cycled": { "what": ["This"] } },
+            "from": "Graveyard",
             "effects": [
               {
                 "CreateToken": {

@@ -13,6 +13,7 @@
             "when": {
               "Caused": { "inner": { "Discarded": { "what": ["This"] } }, "by": "Opponents" }
             },
+            "from": "Graveyard",
             "effects": [
               { "GainLife": { "amount": 2 } },
               {
