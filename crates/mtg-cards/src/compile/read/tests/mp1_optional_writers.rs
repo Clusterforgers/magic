@@ -43,6 +43,12 @@ const MP1_SIGIL_OF_THE_NEW_DAWN: &str = r#"{"Triggered":{"when":{"ZoneChange":{"
 const MP1_SIGIL_OF_THE_NEW_DAWN_TEXT: &str = "Whenever a creature is put into your graveyard from the battlefield, you may pay {1}{W}. If you do, return that card to your hand.";
 const MP1_KNIGHT_OF_THE_MISTS: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":[{"Subtype":"Knight"}]}}],"effects":[{"Pay":{"cost":"{U}","unpaid":[{"Destroy":{"what":{"Target":0},"regenerate":false}}]}}]}}"#;
 const MP1_KNIGHT_OF_THE_MISTS_TEXT: &str = "When this creature enters, you may pay {U}. If you don't, destroy target Knight and it can't be regenerated.";
+const MP1_SHAKEDOWN_HEAVY: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"May":{"who":"Defending","effects":[{"Draw":{}}]}},{"If":{"condition":"Performed","then":[{"Untap":{"what":"This"}},{"RemoveFromCombat":{"what":"This"}}]}}]}}"#;
+const MP1_SHAKEDOWN_HEAVY_TEXT: &str = "Whenever this creature attacks, defending player may have you draw a card. If they do, untap this creature and remove it from combat.";
+const MP1_CHEERING_CROWD: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Main1"}},"effects":[{"May":{"who":"TriggeringPlayer","effects":[{"PutCounters":{"on":"This","counter":"+1/+1"}}]}},{"If":{"condition":"Performed","then":[{"AddMana":{"who":"TriggeringPlayer","mana":{"Fixed":["Colorless"]},"times":{"AnyCounters":"This"}}}]}}]}}"#;
+const MP1_CHEERING_CROWD_TEXT: &str = "At the beginning of each player's first main phase, that player may put a +1/+1 counter on this creature. If they do, they add {C} for each counter on it.";
+const MP1_OGRE_MARAUDER: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"Pay":{"who":"Defending","cost":[{"Sacrifice":{"filter":[{"Type":"Creature"}]}}],"unpaid":[{"Continuous":{"affected":"This","mods":[{"GrantAbility":{"Static":{"affected":"This","mods":["CantBeBlocked"]}}}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
+const MP1_OGRE_MARAUDER_TEXT: &str = "Whenever this creature attacks, it gains \"this creature can't be blocked\" until end of turn unless defending player sacrifices a creature of their choice.";
 
 #[rstest]
 #[case::blight_if_you_do(MP1_BOGGART_MISCHIEF, MP1_BOGGART_MISCHIEF_TEXT)]
@@ -60,6 +66,9 @@ const MP1_KNIGHT_OF_THE_MISTS_TEXT: &str = "When this creature enters, you may p
 #[case::defending_player_may(MP1_SIBILANT_SPIRIT, MP1_SIBILANT_SPIRIT_TEXT)]
 #[case::return_that_card(MP1_SIGIL_OF_THE_NEW_DAWN, MP1_SIGIL_OF_THE_NEW_DAWN_TEXT)]
 #[case::if_you_dont_joined(MP1_KNIGHT_OF_THE_MISTS, MP1_KNIGHT_OF_THE_MISTS_TEXT)]
+#[case::defending_player_may_have_you(MP1_SHAKEDOWN_HEAVY, MP1_SHAKEDOWN_HEAVY_TEXT)]
+#[case::that_player_may_put(MP1_CHEERING_CROWD, MP1_CHEERING_CROWD_TEXT)]
+#[case::unless_defending_player_sacrifices(MP1_OGRE_MARAUDER, MP1_OGRE_MARAUDER_TEXT)]
 fn mp1_the_printed_wording_reads_back(#[case] json: &str, #[case] clause: &str) {
     assert!(
         mp1_written(json, clause),
@@ -95,6 +104,12 @@ fn mp1_the_printed_wording_reads_back(#[case] json: &str, #[case] clause: &str) 
     &MP1_WARREN_TORCHMASTER.replace(r#""paid""#, r#""unpaid""#),
     MP1_WARREN_TORCHMASTER_TEXT
 )]
+#[case::they_draw(&MP1_SHAKEDOWN_HEAVY.replace(r#"{"Draw":{}}"#, r#"{"Draw":{"who":"Defending"}}"#), MP1_SHAKEDOWN_HEAVY_TEXT)]
+#[case::that_player_draws(
+    &MP1_CHEERING_CROWD.replace(r#"{"PutCounters":{"on":"This","counter":"+1/+1"}}"#, r#"{"Draw":{}}"#),
+    "At the beginning of each player's first main phase, that player may draw a card. If they do, they add {C} for each counter on it."
+)]
+#[case::you_sacrifice(&MP1_OGRE_MARAUDER.replace(r#""who":"Defending","#, ""), MP1_OGRE_MARAUDER_TEXT)]
 fn mp1_other_rules_never_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(
         !mp1_written(json, clause),

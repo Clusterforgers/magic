@@ -113,7 +113,14 @@ pub(super) fn mp1_wordings(
         .iter()
         .flat_map(|text| mp1_search_forms(text))
         .collect();
-    for text in found.into_iter().chain(searched) {
+    // A quoted ability in the middle of a sentence ends without its period in older texts: gains "~ can't be blocked"
+    // until end of turn.
+    let quoted: Vec<String> = found
+        .iter()
+        .filter(|text| text.contains(".\" "))
+        .map(|text| text.replace(".\" ", "\" "))
+        .collect();
+    for text in found.into_iter().chain(searched).chain(quoted) {
         if !texts.contains(&text) {
             texts.push(text);
         }
@@ -365,7 +372,7 @@ impl Mp1Parts<'_> {
             match &follow {
                 Mp1Follow::Nothing => {
                     for (head, body) in self.bodies(steps) {
-                        if let Some(may) = mp1_their_may(&body, &name) {
+                        if let Some(may) = mp1_their_may(&body, &name, steps) {
                             out.push(format!("{head}{may}"));
                         }
                     }
@@ -373,7 +380,7 @@ impl Mp1Parts<'_> {
                 Mp1Follow::IfYouDo(then_steps) => {
                     for (head, first, then) in self.after(self.targets, steps, then_steps) {
                         let (Some(may), Some(then)) =
-                            (mp1_their_may(&first, &name), mp1_lowered(&then))
+                            (mp1_their_may(&first, &name, steps), mp1_lowered(&then))
                         else {
                             continue;
                         };
@@ -504,18 +511,26 @@ impl Mp1Parts<'_> {
                             }
                         }
                     }
-                    let verb = if name == "they" {
-                        Some(phrase.to_owned())
-                    } else {
-                        mp1_third_person(phrase)
-                    };
-                    let Some(verb) = verb else { continue };
+                    // A sacrifice of another player's is "of their choice" in newer wordings.
+                    let chosen = mp1_their_choice(phrase);
+                    let verbs: Vec<String> = [phrase, chosen.as_str()]
+                        .iter()
+                        .filter_map(|said| {
+                            if name == "they" {
+                                Some((*said).to_owned())
+                            } else {
+                                mp1_third_person(said)
+                            }
+                        })
+                        .collect();
                     for (head, body) in self.bodies(unpaid) {
                         for body in mp1_renamed(&body, unpaid) {
-                            out.extend(
-                                mp1_unless(&body, &format!("{name} {verb}"))
-                                    .map(|unless| format!("{head}{unless}")),
-                            );
+                            for verb in verbs.iter().take(if chosen == phrase { 1 } else { 2 }) {
+                                out.extend(
+                                    mp1_unless(&body, &format!("{name} {verb}"))
+                                        .map(|unless| format!("{head}{unless}")),
+                                );
+                            }
                         }
                     }
                 }
@@ -1133,14 +1148,25 @@ fn mp1_article(phrase: &str) -> &'static str {
 }
 
 /// Another player's optional step as one sentence: "defending player draws a card." as "defending player may draw a
-/// card.", "put a +1/+1 counter on ~." as "that player may put a +1/+1 counter on ~.".
-fn mp1_their_may(body: &str, name: &str) -> Option<String> {
+/// card."; a step of yours as "defending player may have you draw a card.", and a step no player performs ("put a
+/// +1/+1 counter on ~.") as "that player may put a +1/+1 counter on ~.".
+fn mp1_their_may(body: &str, name: &str, steps: &[Effect]) -> Option<String> {
     if mp1_sentences(body) != 1 || body.contains(" may ") {
         return None;
     }
     let first = body.split(' ').next()?;
     if MP1_IMPERATIVE.contains(&first) {
-        return Some(format!("{name} may {body}"));
+        let anyone = steps.iter().all(|step| {
+            matches!(
+                step,
+                Effect::PutCounters { .. } | Effect::Tap { .. } | Effect::Untap { .. }
+            )
+        });
+        return Some(if anyone {
+            format!("{name} may {body}")
+        } else {
+            format!("{name} may have you {body}")
+        });
     }
     let rest = body.strip_prefix(name)?.strip_prefix(' ')?;
     let (verb, tail) = rest.split_once(' ')?;
