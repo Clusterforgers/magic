@@ -250,6 +250,8 @@ mod rmt1_wholes;
 mod rmt3_wordings;
 mod rmt6_writers;
 mod rmt8_wordings;
+mod rr1_lasting;
+mod rr1_passes;
 mod sacrifice_it;
 mod sacrifice_search;
 mod sacrifice_unless;
@@ -471,6 +473,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     per_spell_cast::add(ability, texts);
     pump_and_unblockable::add(ability, texts);
     repeat_modes::add(ability, texts);
+    rr1_lasting::add(ability, texts);
+    rr1_passes::add(ability, texts);
     search_up_to_x::add(ability, texts);
     shield_group::add(ability, texts);
     triggering_pump::add(ability, texts);

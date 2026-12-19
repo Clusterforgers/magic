@@ -1301,6 +1301,8 @@ mod r5519_oddities;
 mod r5520_foretold_named;
 mod r6402_change_roll;
 mod r6402_dice_facts;
+mod rr1_lasting;
+mod rr1_passes;
 mod t15d_spend;
 mod t20e_payments;
 mod tc34_control;
