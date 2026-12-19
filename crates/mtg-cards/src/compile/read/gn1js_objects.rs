@@ -235,22 +235,23 @@ fn gn1js_quality(pred: &Pred, held: bool) -> Vec<String> {
             _ => Vec::new(),
         },
         (Pred::HasKeyword(keyword), true) => super::selectors::keyword_text(keyword)
-            .map(|text| both(&format!("has {text}"), &format!("had {text}")))
-            .unwrap_or_default(),
-        (Pred::HasKeyword(keyword), false) => super::selectors::keyword_text(keyword)
-            .map(|text| {
+            .map_or_else(Vec::new, |text| {
+                both(&format!("has {text}"), &format!("had {text}"))
+            }),
+        (Pred::HasKeyword(keyword), false) => {
+            super::selectors::keyword_text(keyword).map_or_else(Vec::new, |text| {
                 both(
                     &format!("doesn't have {text}"),
                     &format!("didn't have {text}"),
                 )
             })
-            .unwrap_or_default(),
+        }
         (Pred::HasKeywordNamed(name), true) => {
             let text = name.to_lowercase();
             both(&format!("has {text}"), &format!("had {text}"))
         }
-        (Pred::HasCounter(counter), true) => counters::kind_text(counter)
-            .map(|kind| {
+        (Pred::HasCounter(counter), true) => {
+            counters::kind_text(counter).map_or_else(Vec::new, |kind| {
                 let article = super::triggers::article(kind);
                 vec![
                     format!("{{}} has {article} {kind} counter on it"),
@@ -258,15 +259,15 @@ fn gn1js_quality(pred: &Pred, held: bool) -> Vec<String> {
                     format!("there is {article} {kind} counter on {{}}"),
                 ]
             })
-            .unwrap_or_default(),
-        (Pred::HasCounter(counter), false) => counters::kind_text(counter)
-            .map(|kind| {
+        }
+        (Pred::HasCounter(counter), false) => {
+            counters::kind_text(counter).map_or_else(Vec::new, |kind| {
                 vec![
                     format!("{{}} has no {kind} counters on it"),
                     format!("there are no {kind} counters on {{}}"),
                 ]
             })
-            .unwrap_or_default(),
+        }
         (Pred::CounterCount { kind, op, to }, true) => {
             let (Some(kind), Some(counted)) = (counters::kind_text(kind), gn1js_counted(*op, *to))
             else {
@@ -486,19 +487,20 @@ pub(super) fn gn1js_count(condition: &Condition) -> usize {
 /// this way".
 const GN1JS_PAID_VERBS: [&str; 3] = ["sacrificed", "exiled", "discarded"];
 
-/// The wordings `r6d_kind` adds for this pack after `words` name the subject: the adjective of a kind of the subject's
-/// own noun ("that creature is attacking", "the sacrificed creature was legendary") and the objects of a paid cost
-/// counted ("an outlaw was sacrificed this way").
+/// Adds to `out` the wordings `r6d_kind` adds for this pack after `words` name the subject: the adjective of a kind of
+/// the subject's own noun ("that creature is attacking", "the sacrificed creature was legendary") and the objects of a
+/// paid cost counted ("an outlaw was sacrificed this way").
 pub(super) fn gn1js_kind_extras(
     subject: &Ref,
     words: &[String],
     phrase: &str,
     positive: bool,
-) -> Vec<String> {
-    let mut out = Vec::new();
+    out: &mut Vec<String>,
+) {
     if !positive {
-        return out;
+        return;
     }
+    let mut more = Vec::new();
     for word in words {
         let Some((_, noun)) = word.rsplit_once(' ') else {
             continue;
@@ -508,7 +510,7 @@ pub(super) fn gn1js_kind_extras(
             && !adjective.starts_with("non")
         {
             for verb in ["is", "was"] {
-                out.push(format!("{word} {verb} {adjective}"));
+                more.push(format!("{word} {verb} {adjective}"));
             }
         }
     }
@@ -526,10 +528,14 @@ pub(super) fn gn1js_kind_extras(
                 card.as_str()
             };
             let article = super::triggers::article(named);
-            out.push(format!("{article} {named} was {verb} this way"));
+            more.push(format!("{article} {named} was {verb} this way"));
         }
     }
-    out
+    for text in more {
+        if !out.contains(&text) {
+            out.push(text);
+        }
+    }
 }
 
 /// How many wordings of the steps before the replacing step an "instead" wording is joined to.
@@ -634,14 +640,14 @@ pub(super) fn gn1js_paid_named(ability: &Ability, text: &str) -> bool {
             let (Some(past), Some(noun)) = (words.next(), words.next()) else {
                 return true;
             };
-            let verb = GN1JS_PAID_COSTS
+            let imperative = GN1JS_PAID_COSTS
                 .iter()
                 .find(|(said, _)| *said == past)
-                .map(|(_, verb)| *verb);
-            let typed = !types.contains(&noun)
+                .map(|(_, imperative)| *imperative);
+            let of_its_kind = !types.contains(&noun)
                 || cost.contains(noun)
                 || !types.iter().any(|kind| cost.contains(kind));
-            verb.is_some_and(|verb| cost.contains(verb)) && typed
+            imperative.is_some_and(|imperative| cost.contains(imperative)) && of_its_kind
         })
 }
 
@@ -722,10 +728,9 @@ pub(super) fn gn1js_main_phases(texts: &mut Vec<String>) {
 /// The text with its first letter in capitals.
 fn gn1js_capital(text: &str) -> String {
     let mut chars = text.chars();
-    chars
-        .next()
-        .map(|first| first.to_uppercase().chain(chars).collect())
-        .unwrap_or_default()
+    chars.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
 }
 
 /// Adds the wordings of an ability whose last two steps are under the same condition as one step under it ("If at

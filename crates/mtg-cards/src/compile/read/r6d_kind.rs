@@ -158,11 +158,7 @@ pub(super) fn kind_texts(
     if positive {
         out.extend(super::gn1jb_steps::gn1jb_kind_forms(&phrase, &subjects));
     }
-    for extra in super::gn1js_objects::gn1js_kind_extras(subject, &subjects, &phrase, positive) {
-        if !out.contains(&extra) {
-            out.push(extra);
-        }
-    }
+    super::gn1js_objects::gn1js_kind_extras(subject, &subjects, &phrase, positive, &mut out);
     out
 }
 
