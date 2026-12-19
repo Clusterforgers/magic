@@ -34,3 +34,13 @@ How many CPU seconds the seeded bot games of `mtg-testkit` take; most of a game 
 
 - Bounds: `crates/mtg-engine/src/mana_scale_tests.rs` (60 and 120 sources of every kind), `web/src/features/table/prompt/paymentScale.test.tsx` and `web/e2e/pay-crowd.spec.ts` (`?prompt=pay-crowd`, `pay-crowd-120`; the pay step opens in under 1 s at 2 and 4 seats, 1400 and 390 wide).
 - Rules: permanents alike are one choice in every payment search; a payment stops growing once it has more parts than mana to use; the client tries the greedy payment first, caches its answers per decision, adds at most four sources that cost mana and gives the benefit of the doubt after 60 payments; the engine answers affordability from one-mana sources first and refuses at once a cost above everything the sources make.
+
+## Game log commits
+
+How long a move waits for its event append to be stored.
+
+- Measurement: on the live database over 5 days, 537 `COMMIT`s of the log took over 1 s (mean 1.32 s, max 3.56 s). Only the commit is slow; the statements before it take milliseconds.
+- Cause: a commit waits for the WAL flush, and the flush waits for the replicated volume (Longhorn).
+- Rules: the append transaction of `PgEventStore` (also the take-back rewrite) runs `SET LOCAL synchronous_commit TO OFF` first, so its commit returns without the flush, in milliseconds. No server-wide or pod setting changes, and accounts, seats, games and decks keep the default.
+- Trade-off: a database crash can lose the last ~0.5 s of acknowledged moves (the WAL writer flushes within that); the log stays consistent.
+- Bound: `crates/mtg-server/tests/it/pg_store.rs` reads the commit mode inside the write through a trigger and checks that a plain write on the same connection still has `on`.
