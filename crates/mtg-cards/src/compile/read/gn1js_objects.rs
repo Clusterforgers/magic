@@ -24,15 +24,15 @@ const GN1JS_NOUNS: [&str; 10] = [
     "Equipment",
 ];
 
-/// What a paid cost's object is called: "the sacrificed creature", "the discarded card".
-const GN1JS_PAID: [&str; 9] = [
+/// What a paid cost's object is called: "the sacrificed creature", "the discarded card" (not "the exiled card", which
+/// may be another ability's, CR 607).
+const GN1JS_PAID: [&str; 8] = [
     "the sacrificed creature",
     "the sacrificed permanent",
     "the sacrificed artifact",
     "the sacrificed land",
     "the sacrificed enchantment",
     "the discarded card",
-    "the exiled card",
     "the revealed card",
     "the returned creature",
 ];
@@ -641,8 +641,11 @@ pub(super) fn gn1js_paid_named(ability: &Ability, text: &str) -> bool {
             || effect
                 .match_indices(&format!("the {past} "))
                 .all(|(at, _)| {
+                    // A paid object's name ("the discarded card") follows the cost or an earlier sentence.
+                    let sentence = effect[..at].rfind(". ").map_or(0, |dot| dot + 2);
+                    let paid = GN1JS_PAID.iter().any(|name| effect[at..].starts_with(name));
                     if !cost.contains(verb) {
-                        return said(&effect[..at]);
+                        return said(&effect[..if paid { sentence } else { at }]);
                     }
                     // A paid object of a card type is of the cost's type, when the cost names one.
                     let noun = effect[at..].split(' ').nth(2).unwrap_or_default();
