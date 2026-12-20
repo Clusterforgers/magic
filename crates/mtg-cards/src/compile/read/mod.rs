@@ -76,6 +76,7 @@ mod counters;
 mod cp1_optional;
 mod cp2_context;
 mod cp2_forms;
+mod cp6_inner;
 mod create;
 mod created_other;
 mod cx8_wholes;
