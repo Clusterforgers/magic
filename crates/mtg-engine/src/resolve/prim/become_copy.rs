@@ -28,7 +28,7 @@ fn this_ability(state: &GameState, ability: &AbilityObject) -> Arc<Ability> {
         ability: ability.index(),
         source: AbilitySource::Printed,
     };
-    let Some(printed) = ability_reader::ability_as_it_was(state, address, ability.snapshot())
+    let Some(printed) = ability_reader::ability_as_it_was(state, address, ability.as_it_was())
     else {
         return own;
     };

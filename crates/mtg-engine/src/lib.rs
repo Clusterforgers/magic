@@ -90,6 +90,7 @@ mod r513_copy_ends;
 mod r5512_until_cast;
 mod r5523_sentinels;
 mod r6013_winds;
+mod r60310_granter;
 mod r6104_activation_facts;
 mod r6401_history;
 mod r6500_caps;

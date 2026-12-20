@@ -34,16 +34,16 @@ pub(crate) fn specific(
     of_keyword(rules, keyword_adding(state, address).as_ref())
 }
 
-/// [`specific`] for an ability whose source has left since `shot` was taken.
+/// [`specific`] for an ability whose source has left since `was.source` was taken.
 pub(crate) fn specific_as_it_was(
     state: &GameState,
     address: AbilityRef,
     rules: &Ability,
-    shot: &crate::snapshot::Snapshot,
+    was: crate::ability_reader::AsItWas<'_>,
 ) -> Option<ActivationKind> {
     of_keyword(
         rules,
-        crate::ability_reader::keyword_adding_as_it_was(state, address, shot).as_ref(),
+        crate::ability_reader::keyword_adding_as_it_was(state, address, was).as_ref(),
     )
 }
 

@@ -39,8 +39,14 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                 ability: *ability,
                 source: *origin,
             };
-            let rules = ability_reader::ability(state, address)
-                .ok_or_else(|| invalid(format!("{source:?} has no ability {ability}")))?;
+            let Some(rules) = ability_reader::ability(state, address) else {
+                // A cost moved the permanent whose static ability gave the ability, which reads as another card now: the
+                // ability goes on the stack with the rules of what the cost kept, as for a moved source.
+                if crate::r60310_granter::r60310_gone(state, address) {
+                    return Ok(());
+                }
+                return Err(invalid(format!("{source:?} has no ability {ability}")));
+            };
             if let Ability::Activated {
                 limit: Some(limit), ..
             } = &*rules
@@ -275,10 +281,10 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
             ability: put.ability,
             source: put.origin,
         };
-        let rules = ability_reader::ability_as_it_was(state, address, &put.snapshot)
+        let rules = ability_reader::ability_as_it_was(state, address, put.as_it_was())
             .ok_or_else(|| invalid(format!("{source:?} has no ability {}", put.ability)))?;
         if let Some(kind) =
-            crate::activation_kind::specific_as_it_was(state, address, &rules, &put.snapshot)
+            crate::activation_kind::specific_as_it_was(state, address, &rules, put.as_it_was())
         {
             state.record(
                 mtg_cards::value::TallyEvent::KindActivated(kind),

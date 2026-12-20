@@ -132,6 +132,6 @@ fn r6701_kind_activated(
         ability: put.ability,
         source: put.origin,
     };
-    let rules = crate::ability_reader::ability_as_it_was(state, address, &put.snapshot)?;
-    crate::activation_kind::specific_as_it_was(state, address, &rules, &put.snapshot)
+    let rules = crate::ability_reader::ability_as_it_was(state, address, put.as_it_was())?;
+    crate::activation_kind::specific_as_it_was(state, address, &rules, put.as_it_was())
 }

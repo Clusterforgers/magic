@@ -720,25 +720,52 @@ fn provided_at(keyword: &Keyword, index: usize) -> Option<Arc<Ability>> {
 /// A name is read from the data: a printed ability from the card, a granted one from the effect or the static ability
 /// that grants it, one a keyword adds from the keyword (the card's rule, or the effect or static ability that gave
 /// it). All of these stay readable after the effect has ended or the object with the static ability has left, so an
-/// ability that is on its way (a cost sacrificed its source) is still the one that was named. Whether the object has
-/// the ability now is for [`abilities_of`] to say.
+/// ability that is on its way (a cost sacrificed its source) is still the one that was named; a permanent with the
+/// static ability that left as another card than the one it was (a back face, a copy) is read as it was by
+/// [`ability_as_it_was`]. Whether the object has the ability now is for [`abilities_of`] to say.
 pub fn ability(state: &GameState, address: AbilityRef) -> Option<Arc<Ability>> {
     read(state, address, None)
 }
 
-/// [`ability`] for an object that has left since `shot` was taken: a trigger that looks back (CR 603.10a) reads the
-/// abilities the object had in the zone it left, so a copy that died is not read as the card that lies in the
-/// graveyard.
+/// What an as-it-was read looks back at (CR 603.10a, 608.2h): the source of the ability as it was, and the other
+/// objects the event that names the ability kept as they were (what a trigger's cause kept, what a cost took), among
+/// them the permanent whose static ability gave the ability once that permanent has left.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct AsItWas<'a> {
+    /// The source of the ability.
+    source: &'a Snapshot,
+    /// The other objects.
+    kept: &'a [Snapshot],
+}
+
+impl<'a> AsItWas<'a> {
+    /// The source with the other objects its event kept.
+    pub(crate) const fn with(source: &'a Snapshot, kept: &'a [Snapshot]) -> Self {
+        Self { source, kept }
+    }
+
+    /// The object `id` as it was, when it is among them.
+    fn of(self, id: ObjectId) -> Option<&'a Snapshot> {
+        std::iter::once(self.source)
+            .chain(self.kept)
+            .find(|shot| shot.id == id)
+    }
+}
+
+/// [`ability`] for an object that has left since `was.source` was taken: a trigger that looks back (CR 603.10a) reads
+/// the abilities the object had in the zone it left, so a copy that died is not read as the card that lies in the
+/// graveyard, and an ability a static ability gave is read from the permanent that gave it as it was when `was` keeps it.
 pub(crate) fn ability_as_it_was(
     state: &GameState,
     address: AbilityRef,
-    shot: &Snapshot,
+    was: AsItWas<'_>,
 ) -> Option<Arc<Ability>> {
-    read(state, address, Some(shot))
+    read(state, address, Some(was))
 }
 
-fn read(state: &GameState, address: AbilityRef, shot: Option<&Snapshot>) -> Option<Arc<Ability>> {
+fn read(state: &GameState, address: AbilityRef, was: Option<AsItWas<'_>>) -> Option<Arc<Ability>> {
     holder(state, address.object)?;
+    let shot = was.map(|was| was.source);
     match address.source {
         AbilitySource::Printed => card_of(state, address.object, shot)?
             .rules
@@ -748,9 +775,9 @@ fn read(state: &GameState, address: AbilityRef, shot: Option<&Snapshot>) -> Opti
         AbilitySource::Granted(grant @ Grant::R111Lent { .. }) => {
             crate::r111_lent::r111_read(state, address.object, grant)
         }
-        AbilitySource::Granted(grant) => granted_ability(state, grant),
+        AbilitySource::Granted(grant) => granted_ability(state, grant, was),
         AbilitySource::PrintedKeyword(_) | AbilitySource::GrantedKeyword(_) => {
-            provided_at(&keyword_added(state, address, shot)?, address.ability)
+            provided_at(&keyword_added(state, address, was)?, address.ability)
         }
         AbilitySource::R111WayRider => {
             // A permanent that has left reads the way it was cast as it last was.
@@ -800,23 +827,23 @@ pub fn keyword_adding(state: &GameState, address: AbilityRef) -> Option<Keyword>
     keyword_added(state, address, None)
 }
 
-/// [`keyword_adding`] for an object that has left since `shot` was taken.
+/// [`keyword_adding`] for an object that has left since `was.source` was taken.
 pub(crate) fn keyword_adding_as_it_was(
     state: &GameState,
     address: AbilityRef,
-    shot: &Snapshot,
+    was: AsItWas<'_>,
 ) -> Option<Keyword> {
-    keyword_added(state, address, Some(shot))
+    keyword_added(state, address, Some(was))
 }
 
 fn keyword_added(
     state: &GameState,
     address: AbilityRef,
-    shot: Option<&Snapshot>,
+    was: Option<AsItWas<'_>>,
 ) -> Option<Keyword> {
     match address.source {
         AbilitySource::PrintedKeyword(rule) => {
-            match card_of(state, address.object, shot)?
+            match card_of(state, address.object, was.map(|was| was.source))?
                 .rules
                 .get(rule)
                 .map(|rules| &**rules)
@@ -825,20 +852,23 @@ fn keyword_added(
                 _ => None,
             }
         }
-        AbilitySource::GrantedKeyword(grant) => granted_keyword(state, grant, address.object, shot),
+        AbilitySource::GrantedKeyword(grant) => granted_keyword(state, grant, address.object, was),
         AbilitySource::Printed | AbilitySource::Granted(_) | AbilitySource::R111WayRider => None,
     }
 }
 
 /// The modification `index` of the static ability `rule` printed on the card of `source`, or of the static ability that
-/// the keyword printed as `rule` adds.
+/// the keyword printed as `rule` adds. A source that has left since `was` kept it is read as the card it was (a back
+/// face, a copy), since the new object is the card as a whole (CR 400.7, 608.2h).
 fn static_mod(
     state: &GameState,
     source: ObjectId,
     rule: usize,
     index: usize,
+    was: Option<AsItWas<'_>>,
 ) -> Option<WantedModification> {
-    match &**holder(state, source)?.card().rules.get(rule)? {
+    let shot = was.and_then(|was| was.of(source));
+    match &**card_of(state, source, shot)?.rules.get(rule)? {
         Ability::Static { mods, .. } => mods.get(index).cloned(),
         Ability::Keyword(keyword) => keywords::rules(keyword)
             .adds_abilities(keyword)
@@ -852,7 +882,11 @@ fn static_mod(
 }
 
 /// The ability `grant` gives, if it gives one.
-fn granted_ability(state: &GameState, grant: Grant) -> Option<Arc<Ability>> {
+fn granted_ability(
+    state: &GameState,
+    grant: Grant,
+    was: Option<AsItWas<'_>>,
+) -> Option<Arc<Ability>> {
     match grant {
         Grant::Effect(id) => {
             let ring = crate::ring::effects(state);
@@ -872,7 +906,7 @@ fn granted_ability(state: &GameState, grant: Grant) -> Option<Arc<Ability>> {
             source,
             rule,
             index,
-        } => match static_mod(state, source, rule, index)? {
+        } => match static_mod(state, source, rule, index, was)? {
             WantedModification::GrantAbility(granted) => Some(granted),
             _ => None,
         },
@@ -907,8 +941,9 @@ fn granted_keyword(
     state: &GameState,
     grant: Grant,
     holder_id: ObjectId,
-    shot: Option<&Snapshot>,
+    was: Option<AsItWas<'_>>,
 ) -> Option<Keyword> {
+    let shot = was.map(|was| was.source);
     match grant {
         Grant::Effect(id) => state
             .effects()
@@ -922,7 +957,7 @@ fn granted_keyword(
             source,
             rule,
             index,
-        } => match static_mod(state, source, rule, index)? {
+        } => match static_mod(state, source, rule, index, was)? {
             WantedModification::AddKeyword(keyword) => Some(keyword),
             // A counted keyword is the one the holder has with its number worked out, or had as it left.
             WantedModification::R6601KeywordX { keyword, .. } => {
