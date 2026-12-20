@@ -6,13 +6,14 @@
 //! linked abilities (CR 607.2a), which the card never words, and a name no later step reads is no word either. "Up to
 //! one" chosen by the first step of "you may" is "a": choosing none is declining.
 
+use std::borrow::Cow;
+
 use serde_json::{Value, json};
 
 use super::triggers::article;
 use crate::ability::Ability;
 use crate::effect::Effect;
-use crate::refs::{Bounds, Ref};
-use crate::value::Amount;
+use crate::refs::{Pred, Ref, ZoneKind};
 
 /// Adds the wordings of an ability whose steps choose an object, remember what they exiled or bind a name no step
 /// reads, written as the same ability with the choice as its target, without the memory and without the names.
@@ -24,7 +25,7 @@ pub(super) fn cp6_wordings(
     if std::env::var_os("CP6_OFF").is_some() {
         return;
     }
-    let Some((twin, chosen)) = cp6_twin(ability) else {
+    let Some((twin, named)) = cp6_twin(ability) else {
         return;
     };
     if std::env::var_os("CP6_TRACE").is_some() {
@@ -35,10 +36,10 @@ pub(super) fn cp6_wordings(
         );
     }
     for text in written(&twin) {
-        let said = if chosen {
-            cp6_untargeted(&text)
-        } else {
-            Some(text)
+        let said = match named {
+            Named::Untouched => Some(text),
+            Named::Target => cp6_untargeted(&text),
+            Named::Source(zone) => cp6_from_zone(&text, zone),
         };
         if let Some(said) = said
             && !texts.contains(&said)
@@ -76,14 +77,31 @@ fn cp6_candidate(steps: &[Effect]) -> bool {
             effects,
         } => matches!(
             effects.first(),
-            Some(Effect::Choose { count, .. }) if *count == Bounds::up_to(Some(Amount::Fixed(1)))
+            Some(Effect::Choose {
+                who: Ref::You,
+                from: Ref::Each(_),
+                rest_as: None,
+                differ: None,
+                ..
+            })
         ),
         _ => false,
     })
 }
 
-/// The ability in the shape the writers word, and whether a choice became its target; `None` when nothing changed.
-fn cp6_twin(ability: &Ability) -> Option<(Ability, bool)> {
+/// How the twin names what a step chose.
+#[derive(Clone, Copy)]
+enum Named {
+    /// As the steps name it.
+    Untouched,
+    /// As the one target, said without "target".
+    Target,
+    /// As the source, said "~ from your <zone>".
+    Source(&'static str),
+}
+
+/// The ability in the shape the writers word, and how it names what a step chose; `None` when nothing changed.
+fn cp6_twin(ability: &Ability) -> Option<(Ability, Named)> {
     if !cp6_candidate(cp6_steps(ability)?) {
         return None;
     }
@@ -93,7 +111,7 @@ fn cp6_twin(ability: &Ability) -> Option<(Ability, bool)> {
     };
     let body = outer.values_mut().next()?;
     let before = body.clone();
-    let mut chosen = false;
+    let mut named = Named::Untouched;
     if let Some(Value::Array(steps)) = body.get_mut("effects") {
         cp6_first_choice_once(steps);
         cp6_unlinked(steps);
@@ -102,13 +120,13 @@ fn cp6_twin(ability: &Ability) -> Option<(Ability, bool)> {
         .get("targets")
         .is_none_or(|targets| targets.as_array().is_some_and(Vec::is_empty))
     {
-        chosen = cp6_chosen_target(body);
+        named = cp6_chosen_target(body);
     }
     if *body == before {
         return None;
     }
     let twin: Ability = serde_json::from_value(value).ok()?;
-    Some((twin, chosen))
+    Some((twin, named))
 }
 
 /// "Up to one" chosen by the first step of a "you may" as one: declining is choosing none.
@@ -173,24 +191,31 @@ fn cp6_reads(json: &str, name: &str) -> usize {
 }
 
 /// The first choice of the payer among a selector, with nothing chosen apart and nothing they must differ in, as the
-/// ability's one target; whether it was made so.
-fn cp6_chosen_target(body: &mut Value) -> bool {
-    let Some(Value::Array(steps)) = body.get_mut("effects") else {
-        return false;
-    };
-    let Some(at) = steps.iter().position(|step| {
+/// ability's one target, or as the source when the source in one of its owner's zones is all it may choose; how it is
+/// named then. The choice is one of the steps, or the first step of the "you may" that opens them.
+fn cp6_chosen_target(body: &mut Value) -> Named {
+    let plain = |step: &Value| {
         step.get("Choose").is_some_and(|choose| {
             ["who", "rest_as", "differ"]
                 .iter()
                 .all(|key| choose.get(key).is_none())
                 && choose.get("from").and_then(|from| from.get("Each")).is_some()
         })
-    }) else {
-        return false;
+    };
+    let optional = body
+        .pointer("/effects/0/May")
+        .is_some_and(|may| may.get("who").is_none())
+        && body.pointer("/effects/0/May/effects/0").is_some_and(plain);
+    let list = if optional { "/effects/0/May/effects" } else { "/effects" };
+    let Some(Value::Array(steps)) = body.pointer(list) else {
+        return Named::Untouched;
+    };
+    let Some(at) = steps.iter().position(plain) else {
+        return Named::Untouched;
     };
     let choose = steps[at]["Choose"].clone();
     let Some(name) = choose.get("as").and_then(Value::as_str) else {
-        return false;
+        return Named::Untouched;
     };
     // The step after the choice acts on the chosen object as its own: what it exiles, moves, puts counters on.
     let bound = json!({ "Bound": name });
@@ -198,30 +223,38 @@ fn cp6_chosen_target(body: &mut Value) -> bool {
         next.values()
             .any(|fields| ["what", "on"].iter().any(|key| fields.get(key) == Some(&bound)))
     });
-    let after = Value::Array(steps[at + 1..].to_vec()).to_string();
+    if !acted_on {
+        return Named::Untouched;
+    }
+    let mut effects = body["effects"].clone();
+    if let Some(Value::Array(steps)) = effects.pointer_mut(list.trim_start_matches("/effects")) {
+        steps.remove(at);
+    }
+    let after = effects.to_string();
     // A name made from the choice ("picked~moved") has no target form, and one other objects are told apart from
     // ("each other token") is said as a choice of its own.
-    if !acted_on
-        || after.contains(&format!("\"{name}~"))
-        || after.contains(&format!("{{\"Is\":{bound}}}"))
-    {
-        return false;
+    if after.contains(&format!("\"{name}~")) || after.contains(&format!("{{\"Is\":{bound}}}")) {
+        return Named::Untouched;
     }
-    let renamed = after.replace(
-        &format!("{{\"Bound\":\"{name}\"}}"),
-        &json!({ "Target": 0 }).to_string(),
-    );
-    let Ok(Value::Array(rest)) = serde_json::from_str::<Value>(&renamed) else {
-        return false;
+    let source = cp6_source_zone(&choose["from"]["Each"]);
+    let by = match source {
+        Some(_) => json!("This"),
+        None => json!({ "Target": 0 }),
     };
+    let renamed = after.replace(&format!("{{\"Bound\":\"{name}\"}}"), &by.to_string());
+    let Ok(effects) = serde_json::from_str::<Value>(&renamed) else {
+        return Named::Untouched;
+    };
+    body["effects"] = effects;
+    if let Some(zone) = source {
+        return Named::Source(zone);
+    }
     let mut spec = json!({ "what": { "Object": choose["from"]["Each"].clone() } });
     if let Some(count) = choose.get("count") {
         spec["bounds"] = count.clone();
     }
-    steps.truncate(at);
-    steps.extend(rest);
     body["targets"] = json!([spec]);
-    true
+    Named::Target
 }
 
 /// A wording of the twin with its one target named as a choice: "target X" as "a X", "up to one target X" as "up to
@@ -250,4 +283,71 @@ fn cp6_untargeted(text: &str) -> Option<String> {
     }
     out.extend(words[at + 1..].iter().map(|word| (*word).to_owned()));
     Some(out.join(" "))
+}
+
+/// The zone of a choice that may take only the source in one of its owner's zones ("this card from your graveyard"):
+/// the selector names the source, the zone and you as its owner, and nothing else.
+fn cp6_source_zone(selector: &Value) -> Option<&'static str> {
+    let preds = selector.as_array()?;
+    if preds.len() != 3 || !preds.contains(&json!("This")) || !preds.contains(&json!({ "OwnedBy": "You" })) {
+        return None;
+    }
+    preds.iter().find_map(|pred| match pred.get("In")?.as_str()? {
+        "Graveyard" => Some("graveyard"),
+        "Hand" => Some("hand"),
+        _ => None,
+    })
+}
+
+/// A wording of the twin with the source named in the zone it was chosen from: the first "~" of the steps becomes "~
+/// from your graveyard", and the hand it returns to is "your hand"; `None` when the steps do not name the source.
+fn cp6_from_zone(text: &str, zone: &str) -> Option<String> {
+    let (head, steps) = text
+        .split_once(", ")
+        .filter(|(head, _)| head.starts_with("When") || head.starts_with("At "))
+        .unwrap_or(("", text));
+    let at = steps
+        .match_indices('~')
+        .map(|(at, _)| at)
+        .find(|at| !steps[at + 1..].starts_with('\''))?;
+    let named = format!(
+        "{}~ from your {zone}{}",
+        &steps[..at],
+        cp6_your_hand(&steps[at + 1..])
+    );
+    Some(if head.is_empty() {
+        named
+    } else {
+        format!("{head}, {named}")
+    })
+}
+
+/// A selector of cards exiled with the source said by that link (CR 607.2a): the predicates without the link and the
+/// exile zone, and the words "exiled with ~" after the noun "card"; the predicates as they are otherwise.
+pub(super) fn cp6_exiled_with(preds: &[Pred]) -> (Cow<'_, [Pred]>, Option<String>) {
+    let link = Pred::ExiledWith(Ref::This);
+    let zone = Pred::In(ZoneKind::Exile);
+    if !(preds.contains(&link) && preds.contains(&zone)) {
+        return (Cow::Borrowed(preds), None);
+    }
+    let rest = preds
+        .iter()
+        .filter(|pred| **pred != link && **pred != zone)
+        .cloned()
+        .collect();
+    (Cow::Owned(rest), Some("exiled with ~".to_owned()))
+}
+
+/// Whether the predicates name cards exiled with the source (in exile, linked to it).
+pub(super) fn cp6_is_exiled_with(preds: &[Pred]) -> bool {
+    preds.contains(&Pred::ExiledWith(Ref::This)) && preds.contains(&Pred::In(ZoneKind::Exile))
+}
+
+/// The text with the first owner's hand it names said as "your hand": a card of your zone is yours (CR 400.3).
+fn cp6_your_hand(text: &str) -> String {
+    ["its", "his", "her", "their"]
+        .iter()
+        .map(|whose| format!(" to {whose} owner's hand"))
+        .find(|said| text.contains(said.as_str()))
+        .map_or_else(|| text.to_owned(), |said| text.replacen(&said, " to your hand", 1))
 }

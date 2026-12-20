@@ -3727,13 +3727,15 @@ impl Writer<'_> {
         }
     }
 
-    /// Whether the reference is the one target and it is a card in a graveyard that is not the controller's.
+    /// Whether the reference is the one target and it is a card in a graveyard that is not the controller's, or a card
+    /// exiled with the source, whoever owns it (cp6).
     fn in_another_graveyard(&self, what: &Ref) -> bool {
         *what == Ref::Target(0)
             && self.target_is(|kind| {
                 matches!(kind, Targetable::Object(selector)
-                    if selector.0.contains(&Pred::In(ZoneKind::Graveyard))
+                    if (selector.0.contains(&Pred::In(ZoneKind::Graveyard))
                         && !selector.0.contains(&Pred::OwnedBy(Ref::You)))
+                        || super::cp6_inner::cp6_is_exiled_with(&selector.0))
             })
     }
 

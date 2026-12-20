@@ -1265,6 +1265,7 @@ mod r379_writers;
 mod r11w;
 // e10c
 mod cp1_optional_writers;
+mod cp6_inner_writers;
 mod dk27_animate;
 mod dk27_bid;
 mod dk27_numbers;
