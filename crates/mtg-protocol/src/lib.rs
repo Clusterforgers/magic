@@ -12,6 +12,7 @@ mod boss_view;
 mod diff;
 mod forecast_cache;
 mod modifiers;
+mod wording_memo;
 
 pub mod asking;
 pub mod bindings;
@@ -52,3 +53,4 @@ pub use view::{
     PermanentView, PlayerEffectSourceView, PlayerView, PriorityView, StateView, TableView,
     TokenOfferView, TriggerView, TurnView, ZoneView,
 };
+pub use wording_memo::{with_fresh_wordings, wordings_worded};
