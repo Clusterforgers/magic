@@ -8,6 +8,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use crate::common::{Step, run_game};
@@ -265,15 +266,61 @@ fn shown(view: &AskingView, kind: &DecisionKind) -> Option<(String, Option<(usiz
     }
 }
 
-/// Plays `setup` and adds each marked clause to `checked`, each wrong one, with why, to `wrongs`, and each yes-or-no
-/// question asked to `questions`.
-fn sweep(
-    setup: GameSetup,
-    seed: u64,
-    checked: &mut BTreeSet<Case>,
-    wrongs: &mut BTreeSet<(Case, &str)>,
-    questions: &mut BTreeSet<(String, String)>,
-) {
+/// What games found: each marked clause, each wrong one with why, and each yes-or-no question asked.
+#[derive(Default)]
+struct Found {
+    checked: BTreeSet<Case>,
+    wrongs: BTreeSet<(Case, &'static str)>,
+    questions: BTreeSet<(String, String)>,
+}
+
+impl Found {
+    /// What `self` and `other` found.
+    fn merge(mut self, other: Found) -> Found {
+        self.checked.extend(other.checked);
+        self.wrongs.extend(other.wrongs);
+        self.questions.extend(other.questions);
+        self
+    }
+}
+
+/// Plays the games `game` builds for `0..count` on every core and gathers what they found.
+fn sweep_all(count: usize, game: impl Fn(usize) -> (GameSetup, u64) + Sync) -> Found {
+    let next = AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads.min(count))
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut found = Found::default();
+                    loop {
+                        let index = next.fetch_add(1, Ordering::Relaxed);
+                        if index >= count {
+                            break found;
+                        }
+                        let (setup, seed) = game(index);
+                        sweep(setup, seed, &mut found);
+                    }
+                })
+            })
+            .collect();
+        workers.into_iter().fold(Found::default(), |all, worker| {
+            all.merge(
+                worker
+                    .join()
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic)),
+            )
+        })
+    })
+}
+
+/// Plays `setup` and adds to `found` each marked clause, each wrong one with why, and each yes-or-no question asked.
+fn sweep(setup: GameSetup, seed: u64, found: &mut Found) {
+    let Found {
+        checked,
+        wrongs,
+        questions,
+    } = found;
     run_game(setup, seed, |step: &Step| {
         let Some(decision) = step.decision else {
             return;
@@ -341,6 +388,9 @@ fn with_path_on_a_may_legend((deck, legend): (&mut FixtureDeck, &str)) {
     }
 }
 
+/// The seeds each fuzz deck is swept with.
+const FUZZ_SEEDS: usize = 6;
+
 /// The fuzz decks swept, two seats each.
 const FUZZ: [fn(usize, u64) -> GameSetup; 10] = [
     |players, seed| mtg_testkit::cascade_fuzz_setup(players, seed),
@@ -360,20 +410,16 @@ const FUZZ: [fn(usize, u64) -> GameSetup; 10] = [
 #[case::fuzz_decks(1)]
 #[case::commanders_with_one_may(2)]
 fn every_marked_clause_belongs_to_what_asks(#[case] part: usize) {
-    let (mut checked, mut wrongs, mut questions) =
-        (BTreeSet::new(), BTreeSet::new(), BTreeSet::new());
-    if part == 1 {
-        for setup in FUZZ {
-            for seed in 0..6 {
-                sweep(
-                    setup(2, seed),
-                    seed,
-                    &mut checked,
-                    &mut wrongs,
-                    &mut questions,
-                );
-            }
-        }
+    // Each game is played on a core of its own.
+    let Found {
+        checked,
+        wrongs,
+        questions,
+    } = if part == 1 {
+        sweep_all(FUZZ.len() * FUZZ_SEEDS, |index| {
+            let seed = (index % FUZZ_SEEDS) as u64;
+            (FUZZ[index / FUZZ_SEEDS](2, seed), seed)
+        })
     } else {
         let mut decks: Vec<_> = PRECONS
             .iter()
@@ -386,13 +432,14 @@ fn every_marked_clause_belongs_to_what_asks(#[case] part: usize) {
                 .for_each(with_path_on_a_may_legend);
         }
         let decks: Vec<_> = decks.iter().collect();
-        for seed in 0..8 {
+        sweep_all(8, |index| {
+            let seed = index as u64;
             let mut setup = commander_game(&decks, seed);
             // Eight Paths break the one-copy rule; the deck check only warns at a table.
             setup.validate_decks = part == 0;
-            sweep(setup, seed, &mut checked, &mut wrongs, &mut questions);
-        }
-    }
+            (setup, seed)
+        })
+    };
     let report: Vec<String> = wrongs
         .iter()
         .map(|((name, kind, text), why)| format!("{why}: {name} {kind}: {text}"))
