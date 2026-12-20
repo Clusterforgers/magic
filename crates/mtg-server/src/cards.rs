@@ -20,8 +20,8 @@ use mtg_cards::{
 use mtg_core::mana::ManaType;
 use mtg_db::codec::legality_keyword;
 use mtg_db::{
-    Card, Database, DbError, DraftKey, DraftRead, DraftsVersion, IndexVersion, RulesVersion,
-    SOURCE_FORGE, StoredDraft, StoredFace,
+    Card, Database, DbError, DraftKey, DraftRead, DraftsVersion, IndexVersion, PreconDeckId,
+    RulesVersion, SOURCE_FORGE, StoredDraft, StoredFace,
 };
 use mtg_import::ids::OracleId;
 use mtg_import::resolve::CardIndex;
@@ -31,7 +31,7 @@ use tokio::sync::Mutex;
 use uuid::Uuid;
 
 use crate::images::{Images, Warmer};
-use crate::precons::{PreconCache, PreconError, PreconIndex, Served};
+use crate::precons::{Page, PreconCache, PreconError, PreconIndex, Served};
 use crate::reads::PendingReads;
 use crate::recipe::{Catalog, GameRecipe};
 
@@ -721,14 +721,14 @@ impl CardSource {
         Ok(index)
     }
 
-    /// The index of every stored precon with its deck check, kept until the precons, the cards or
-    /// the printings change (`precons.rs`).
     /// The cards waiting for a first read, kept until the stored rules, the drafts, the verdicts or the cards change
     /// (`reads.rs`).
     pub(crate) fn pending_reads(&self) -> &PendingReads {
         &self.pending
     }
 
+    /// The index of every stored precon with its deck check, kept until the precons, the cards or
+    /// the printings change (`precons.rs`).
     pub(crate) async fn precon_index(&self) -> Result<Arc<PreconIndex>, PreconError> {
         self.precons.index(self).await
     }
@@ -736,6 +736,23 @@ impl CardSource {
     /// [`CardSource::precon_index`], saying whether it is the current one or the one before while that is judged.
     pub(crate) async fn precon_served(&self) -> Result<Served, PreconError> {
         self.precons.served(self).await
+    }
+
+    /// The page of the precon with `code`, built by `build` from its deck and code once per state of the card data and
+    /// kept for every thread (`precons/pages.rs`); `None` for a code nobody has.
+    pub(crate) async fn precon_page<E, F, B>(&self, code: &str, build: F) -> Result<Option<Page>, E>
+    where
+        E: From<PreconError>,
+        F: FnOnce(PreconDeckId, String, Rules) -> B,
+        B: Future<Output = Result<Page, E>>,
+    {
+        self.precons.page(self, code, build).await
+    }
+
+    /// The precon index and pages of this source.
+    #[cfg(test)]
+    pub(crate) fn precon_cache(&self) -> &PreconCache {
+        &self.precons
     }
 
     /// Assembles each distinct card of `ids`, keyed by the id as it was asked for. Every id the
