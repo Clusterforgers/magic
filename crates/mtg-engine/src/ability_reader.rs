@@ -684,6 +684,27 @@ pub fn abilities_of(state: &GameState, id: ObjectId) -> Vec<(AbilityRef, Arc<Abi
     printed_and_provided(object)
 }
 
+/// [`abilities_of`] for an object of the game, each in turn lent to `each`: where the layers hold the object its list
+/// is read in place, so nothing is collected.
+pub(crate) fn each_ability_of(
+    state: &GameState,
+    object: &GameObject,
+    mut each: impl FnMut(AbilityRef, &Arc<Ability>),
+) {
+    if object.kind() == ObjectKind::Ability {
+        return;
+    }
+    match state.layers().get(object.id()) {
+        Some(held) => held
+            .abilities
+            .iter()
+            .for_each(|held| each(held.address, &held.body)),
+        None => printed_and_provided(object)
+            .iter()
+            .for_each(|(address, rules)| each(*address, rules)),
+    }
+}
+
 /// The ability at `index` among those the keyword adds, rebuilt from the keyword alone.
 fn provided_at(keyword: &Keyword, index: usize) -> Option<Arc<Ability>> {
     keywords::rules(keyword)

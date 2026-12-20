@@ -36,7 +36,7 @@ use mtg_core::color::Color;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use crate::abilities::AbilityRef;
-use crate::ability_reader::{abilities_of, provided_here, working_here};
+use crate::ability_reader::{abilities_of, each_ability_of, provided_here, working_here};
 use crate::announce::payments;
 use crate::characteristics::controller_of_object;
 use crate::choose::values;
@@ -559,8 +559,33 @@ fn gather(state: &GameState) -> Vec<Source> {
             continue;
         };
         let zone = object.zone();
-        let listed: Vec<(AbilityRef, Arc<Ability>)> = if zone == Zone::Battlefield {
-            abilities_of(state, object.id())
+        let mut note = |address: AbilityRef, rules: &Arc<Ability>| {
+            let applies = match &**rules {
+                Ability::Replacement { from, .. } => {
+                    *from == zone_kind(zone) || crate::ability_reader::works_anywhere(rules)
+                }
+                _ => false,
+            };
+            if applies {
+                found.push(Source {
+                    address,
+                    ability: Arc::clone(rules),
+                    controller: controller_of_object(state, object),
+                    object: object.reference(),
+                    copied: false,
+                });
+            }
+            if zone == Zone::Battlefield {
+                found.extend(riot::given_to_entering(
+                    address,
+                    rules,
+                    controller_of_object(state, object),
+                    object.reference(),
+                ));
+            }
+        };
+        if zone == Zone::Battlefield {
+            each_ability_of(state, object, note);
         } else if state.possible.elsewhere {
             let anywhere = crate::ability_reader::printed(object)
                 .filter(|(_, rules)| {
@@ -571,36 +596,10 @@ fn gather(state: &GameState) -> Vec<Source> {
                 });
             working_here(object)
                 .chain(anywhere)
-                .map(|(address, rules)| (address, Arc::clone(rules)))
-                .chain(provided_here(state, object))
-                .collect()
-        } else {
-            continue;
-        };
-        for (address, rules) in listed {
-            let applies = match &*rules {
-                Ability::Replacement { from, .. } => {
-                    *from == zone_kind(zone) || crate::ability_reader::works_anywhere(&rules)
-                }
-                _ => false,
-            };
-            if applies {
-                found.push(Source {
-                    address,
-                    ability: Arc::clone(&rules),
-                    controller: controller_of_object(state, object),
-                    object: object.reference(),
-                    copied: false,
-                });
-            }
-            if zone == Zone::Battlefield {
-                found.extend(riot::given_to_entering(
-                    address,
-                    &rules,
-                    controller_of_object(state, object),
-                    object.reference(),
-                ));
-            }
+                .for_each(|(address, rules)| note(address, rules));
+            provided_here(state, object)
+                .into_iter()
+                .for_each(|(address, rules)| note(address, &rules));
         }
     }
     found

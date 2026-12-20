@@ -2,6 +2,8 @@
 //! of a kind (CR 601.2f, 602.2b): "Equip abilities you activate cost {1} less", "Activated abilities of creatures you
 //! control cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana."
 
+use std::sync::Arc;
+
 use mtg_cards::ability::{Ability, ActivationKind, CostChange, Limit};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::Selector;
@@ -10,7 +12,8 @@ use mtg_core::mana::ManaCost;
 
 use crate::abilities::AbilityRef;
 use crate::ability_reader::{
-    abilities_of, definition_has_cost_modifier, is_cost_modifier, keyword_adding, may_hold,
+    abilities_of, definition_has_cost_modifier, each_ability_of, is_cost_modifier, keyword_adding,
+    may_hold,
 };
 use crate::characteristics::controller_of_object;
 use crate::object::ObjectRef;
@@ -198,11 +201,20 @@ pub(crate) fn r5514_mana_life(state: &GameState, source: ObjectId) -> u32 {
         let Some(holder) = state.object(id) else {
             continue;
         };
+        let mut modifiers = Vec::new();
+        each_ability_of(state, holder, |_, ability| {
+            if matches!(&**ability, Ability::CostModifier { .. }) {
+                modifiers.push(Arc::clone(ability));
+            }
+        });
+        if modifiers.is_empty() {
+            continue;
+        }
         let controller = controller_of_object(state, holder);
         if !state.is_alive(controller) {
             continue;
         }
-        for (_, ability) in abilities_of(state, id) {
+        for ability in modifiers {
             let Ability::CostModifier {
                 applies_to,
                 change: CostChange::Increase,

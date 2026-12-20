@@ -13,7 +13,7 @@ use mtg_cards::trigger::TriggerPattern;
 
 use super::Triggered;
 use crate::abilities::{AbilityRef, Cause};
-use crate::ability_reader::{abilities_of, working_here};
+use crate::ability_reader::{each_ability_of, working_here};
 use crate::characteristics::controller_of_object;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
 use crate::resolve::{Scope, zone_kind};
@@ -40,6 +40,17 @@ fn waiting(state: &GameState, source: ObjectRef, address: AbilityRef) -> bool {
                 && ability.origin() == address.source
                 && ability.delayed().is_none()
         })
+}
+
+/// Whether `rules` is a state trigger (CR 603.8).
+fn is_state_trigger(rules: &Ability) -> bool {
+    matches!(
+        rules,
+        Ability::Triggered {
+            when: TriggerPattern::State { .. },
+            ..
+        }
+    )
 }
 
 /// The state triggers of `object`, which is in the zone `zone`, that trigger now.
@@ -111,21 +122,24 @@ pub(crate) fn detect(state: &GameState) -> Vec<Triggered> {
         return found;
     }
     for &id in state.zone(Zone::Battlefield) {
-        if let Some(object) = state.object(id).filter(|o| o.kind() != ObjectKind::Ability) {
-            triggers_of(
-                state,
-                object,
-                ZoneKind::Battlefield,
-                abilities_of(state, id),
-                &mut found,
-            );
+        let Some(object) = state.object(id).filter(|o| o.kind() != ObjectKind::Ability) else {
+            continue;
+        };
+        let mut watching = Vec::new();
+        each_ability_of(state, object, |address, rules| {
+            if is_state_trigger(rules) {
+                watching.push((address, Arc::clone(rules)));
+            }
+        });
+        if !watching.is_empty() {
+            triggers_of(state, object, ZoneKind::Battlefield, watching, &mut found);
         }
     }
     if state.possible.elsewhere {
-        for object in state.objects() {
-            if object.zone() == Zone::Battlefield || object.kind() == ObjectKind::Ability {
+        for id in state.working_objects().iter() {
+            let Some(object) = state.object(*id).filter(|o| o.zone() != Zone::Battlefield) else {
                 continue;
-            }
+            };
             let here = working_here(object).map(|(address, rules)| (address, Arc::clone(rules)));
             triggers_of(state, object, zone_kind(object.zone()), here, &mut found);
         }

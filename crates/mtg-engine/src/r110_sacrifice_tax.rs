@@ -3,6 +3,8 @@
 //! the static abilities on the battlefield add sacrifices to the total cost of the spells and activated abilities they
 //! name (CR 601.2f, 602.2b), paid by the caster or activator with the other parts of the cost (CR 601.2h).
 
+use std::sync::Arc;
+
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::modify::GameRule;
@@ -12,7 +14,7 @@ use mtg_core::color::Color;
 use mtg_core::ids::ObjectId;
 use mtg_core::mana::ManaCost;
 
-use crate::ability_reader::abilities_of;
+use crate::ability_reader::each_ability_of;
 use crate::characteristics::controller_of_object;
 use crate::parts::Part;
 use crate::price::Price;
@@ -77,8 +79,23 @@ fn r111_taxes(state: &GameState, taxed: R110Taxed<'_>) -> Vec<(Selector, u32)> {
         let Some(holder) = state.object(id) else {
             continue;
         };
+        let mut taxes = Vec::new();
+        each_ability_of(state, holder, |_, ability| {
+            if matches!(
+                &**ability,
+                Ability::Rule {
+                    rule: GameRule::R110SacrificeTax { .. },
+                    ..
+                }
+            ) {
+                taxes.push(Arc::clone(ability));
+            }
+        });
+        if taxes.is_empty() {
+            continue;
+        }
         let controller = controller_of_object(state, holder);
-        for (_, ability) in abilities_of(state, id) {
+        for ability in taxes {
             let Ability::Rule {
                 rule:
                     GameRule::R110SacrificeTax {
