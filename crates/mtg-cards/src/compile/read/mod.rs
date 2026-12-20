@@ -82,6 +82,8 @@ mod cp3_effects;
 mod cp5_conditions;
 mod cp5_reflexive;
 mod cp6_inner;
+mod cp7_conditions;
+mod cp7_placements;
 mod create;
 mod created_other;
 mod cx8_wholes;
