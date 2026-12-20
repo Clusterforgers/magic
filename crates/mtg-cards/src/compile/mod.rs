@@ -20,6 +20,7 @@ pub(crate) use un34_sheets::sticker_line;
 mod tables;
 mod un34_sheets;
 
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 
 use crate::ability::Ability;
@@ -84,7 +85,23 @@ pub struct Compiled {
 /// The status is `Full` when every clause is read, `Partial` when some are, and `Manual` (no
 /// abilities) when none is. Every face of a `Full` or `Partial` card carries the fingerprint of its text.
 pub fn compile(printed: &PrintedCard) -> Compiled {
-    compile_among(printed, None)
+    let kept = LAST.with_borrow(|last| {
+        last.as_ref()
+            .filter(|(card, _)| card == printed)
+            .map(|(_, compiled)| compiled.clone())
+    });
+    if let Some(compiled) = kept {
+        return compiled;
+    }
+    let compiled = compile_among(printed, None);
+    LAST.set(Some((printed.clone(), compiled.clone())));
+    compiled
+}
+
+thread_local! {
+    /// The card [`compile`] read last on this thread and what it made of it: the checker compiles a card, then reads
+    /// its rules back against the same clauses (`proposal::differing`), which compiles it again.
+    static LAST: RefCell<Option<(PrintedCard, Compiled)>> = const { RefCell::new(None) };
 }
 
 /// Compiles an imported card among the cards `known` (their lowercase names) when the library is at hand: a "Partner
@@ -1531,5 +1548,41 @@ mod tests {
             "{:?}",
             abilities[1]
         );
+    }
+}
+
+#[cfg(test)]
+mod last_tests {
+    //! Goal: the card `compile` keeps from its last call on a thread compiles as it does afresh, whichever cards came
+    //! before it, also another card with the same oracle id.
+    use super::*;
+
+    fn instant(name: &str, text: &str) -> PrintedCard {
+        PrintedCard {
+            layout: String::new(),
+            oracle_id: "4457ed35-7c10-48c8-9776-456485fdf070".into(),
+            name: name.into(),
+            keywords: Vec::new(),
+            faces: vec![PrintedFace {
+                name: name.into(),
+                type_line: "Instant".into(),
+                oracle_text: text.into(),
+                ..PrintedFace::default()
+            }],
+        }
+    }
+
+    #[test]
+    fn the_kept_card_compiles_as_afresh() {
+        let bolt = instant(
+            "Lightning Bolt",
+            "Lightning Bolt deals 3 damage to any target.",
+        );
+        let shock = instant("Shock", "Shock deals 2 damage to any target.");
+        for card in [&bolt, &bolt, &shock, &bolt, &shock, &shock] {
+            assert_eq!(compile(card), compile_among(card, None));
+        }
+        assert_ne!(compile(&bolt), compile(&shock));
+        assert_eq!(compile(&bolt.clone()), compile(&bolt));
     }
 }

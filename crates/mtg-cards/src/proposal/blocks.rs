@@ -111,7 +111,9 @@ pub(super) fn read(plan: &BlockPlan, abilities: &[Ability], free: &[usize]) -> O
                 ability: ability.at,
                 written,
             },
-            None => unmatched(&ability.bare, ability.at, text, text),
+            None => unmatched(&ability.bare, ability.at, text, text, || {
+                written_variants(&ability.bare).into()
+            }),
         };
         state = worse(state, other);
     }

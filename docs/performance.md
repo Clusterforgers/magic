@@ -1,6 +1,6 @@
 # Performance
 
-How load time, list speed, bot load, payments and the memory of the card jobs are measured, where the time goes (Profile), and the design rules that keep them fast and small.
+How load time, list speed, bot load, payments, the checker's judging and the memory of the card jobs are measured, where the time goes (Profile), and the design rules that keep them fast and small.
 
 ## Client load
 
@@ -53,6 +53,15 @@ What a move's views cost: every viewer's view of the state before and after the 
 - Rules: the words of an ability depend on the ability alone, so the views word each ability once per thread (`wording_memo.rs`, by value, at most 4,096 kept): a move words only the abilities no earlier view on its thread showed, where wording them anew for each view took 72 renders and 271 M instructions a move. The stack forecast is worked out once per state (`forecast_cache.rs`).
 - Bound: `crates/mtg-protocol/tests/it/view_wordings.rs` plays seeded four-seat Commander bot games: the batch of every move and every viewer's whole view after it are byte-identical with the words kept and worded afresh; the opening words at most 40 abilities, a later move at most 12 and the later moves at most 0.5 a move.
 
+## Judging
+
+What judging every card costs (`coverage --all`, `analyze_with`): each card is compiled, and compiled rules are read back against the printed text (`proposal::differing`) as the server decides them.
+
+- Measurement: the `mtg-cli` example `checker_cost --only judge` under `perf stat`, less a `--setup` run (9.3 G); callgrind on one card in 100 (`--every 100`). The 32,643 Commander cards of the Oracle Cards download take 0.74 T instructions and 114 s (load 26–41), and 6.72 T and 1,082 s (load 22–40) without the rules below; the writers take 80% of it, and 15,214 of the 31,074 compiled abilities equal one written before (22% of the writers' time).
+- Cause: the readers compare a clause with every wording of their tables (about 940 comparisons a clause), so normalizing both texts of each comparison afresh (`same_text`, `same_written_text`) is 80% of judging, and of compiling; reading a card back compiles it again, and a pairing asks for an ability's wordings in several passes.
+- Rules: a text's normal form is kept per thread for each way of comparing (`tokens/forms.rs`, at most 4,096 texts each, emptied when full); `compile` keeps its last card per thread, so the read-back reuses the clauses the judgment compiled; a rules file that plays is judged without compiling its card; a pairing writes each ability once (`Pairer::written`); the predefined tokens load once per run.
+- Bound: `scripts/judge-diff.sh [BASE] [--every N]` builds `checker_cost` at the base and in the working tree, judges every card with both and compares, card by card, the rules source, state, blockers and rules digest and the read-back verdict and wording of every clause; run it after a change to the comparisons, the pairing or the judge.
+
 ## Card memory
 
 What the card jobs hold at their peak: the post-release Job runs `compile --all` and `coverage --all --snapshot` under a 2 GiB limit, the daily `refresh` runs under 4 GiB (`docs/deploy.md`).
@@ -69,7 +78,7 @@ Where the time goes, ranked. Each number names its command; a wall time carries 
 - Method: instruction counts (`perf stat -e instructions:u`, less a `--setup` run that only loads the cards and builds the decks), allocation counts (dhat) and call counts, which hold under load; callgrind gives the share of each function. The examples build as release code with line tables: `cargo build --profile profiling -p <crate> --example <name>`.
 - Engine: `scripts/profile.sh engine [games] [seats] [seed]` prints the instructions per answer of the `mtg-testkit` example `action_cost` (seeded Commander bot games; its `--invariants` adds the checks of the test games, 28% more instructions); the example `action_allocs` prints allocations per answer and their sites. Shares: `valgrind --tool=callgrind --collect-atstart=no --toggle-collect='*play_game_with_bots*' target/profiling/examples/action_cost 1 4 0`, then `scripts/profile.sh top <file>` and `calls <file> <regex>`.
 - Server: the game actor times the stages of each move (engine, views, append, records, announce) and logs them at debug under `mtg_server::moves`; a move over `SLOW_MOVE` (250 ms) is a `slow move` warning (`crates/mtg-server/tests/it/slow_moves.rs`). The `mtg-server` example `move_load` (`GAMES`, `MOVES`, `WORKERS`) plays four-seat bot games through the actors on the local Postgres and prints each stage's mean, p50, p95 and share, and the serialisation per message.
-- Checker: the `mtg-cli` example `checker_cost` compiles every Commander-legal card of the Oracle Cards download, judges them all and times every ability's writers (`written_variants`).
+- Checker: the `mtg-cli` example `checker_cost` compiles every Commander-legal card of the Oracle Cards download, judges them all and times every ability's writers (`written_variants`); `--only compile|judge|write` runs one phase, `--every N` takes a slice for callgrind, `--setup` only loads the cards and `--dump FILE` writes every verdict (`scripts/judge-diff.sh`).
 - Web: `MTG_PROFILE=1 pnpm exec vitest run src/features/table/updateProfile.test.tsx` prints the commits, rendered and whole-tree milliseconds and CPU milliseconds of each kind of game update at 4 and 12 seats of 40 permanents; `pnpm build` gives the chunk sizes `bundleBudget.test.ts` holds.
 - Tests: `scripts/profile.sh tests` ranks the binaries of the last gate and full runs and the slowest tests on record (`~/.cache/mtg-check`), slow-list entries marked; `cargo test --workspace --no-run --timings` times each compile unit.
 
@@ -80,7 +89,7 @@ Where the time goes, ranked. Each number names its command; a wall time carries 
 | 3 | The drafts checker test waits on a few drafts whose wordings explode | it judges 6,788 drafts in 197 s (load 49–74) and in 430 s inside a gate: 18.6 T instructions and 2,000 CPU-s on 24 cores, of which 76 drafts take 1,570 s, each on one core (Ascendant Spirit 134 s, Dominaria's Judgment 115 s, Nylea's Presence 94 s); it is on the slow list, and the drafts tests the gate runs take 36 s (2.2 T instructions, load 72) | `--report-time` on the `mtg-cli` `it` binary; `scripts/profile.sh tests 20` | pf1j, pf1h, ts1p |
 | 4 | The opt-level 3 crates' unit tests are the largest build units | a cold `--no-run` build: 3,046 unit-seconds in our crates, 24.4 T instructions, 4,358 CPU-s (609 s wall at 8 jobs, load 11–24); `mtg-cards` unit tests 535 s, `mtg-engine`'s 331 s, `mtg-cards` `it` 247 s; `mtg-testkit` and `mtg-protocol` build at level 1 | `cargo test --workspace --no-run --timings` | — |
 | 5 | Live log writes stall | 64 statements of 1.0–2.2 s (59 `COMMIT`, 5 `INSERT INTO game_events`; mean 1.35 s) in two four-seat games under synchronous commit | the live server log | pf1c |
-| 6 | Judging every card takes most of a coverage run | 32,643 cards: compile 374 s (16,309 generated), judging 1,349 s, writers 124 s for 31,554 abilities (3.9 ms and 14.5 wordings each); 9.8 T instructions (load 42–58) | `checker_cost` | pf1h |
+| 6 | The writers take most of a checker run | 32,643 cards: compile 122 s (16,126 generated), judging 150 s, writers 119 s for 31,074 abilities (3.8 ms and 15.8 wordings each); 1.60 T instructions, judging 0.74 T of them and the writers 80% of judging (load 31–57) | `checker_cost` | pf1h, pf3 |
 | 7 | The entry chunk sits at its budget | 69.97 of 70 kB gzip (GameTable 230.9 of 250, vendor 92.1 of 105) | `pnpm build` | pf1f |
 | 8 | A game update commits the table twice | a layout effect sets off a nested update, a decision commits three times; a tap at 12 seats renders 43–58 ms of a 195–213 ms tree and takes 70 ms CPU in jsdom (load 31–34) | `updateProfile.test.tsx` | pf1g |
 
