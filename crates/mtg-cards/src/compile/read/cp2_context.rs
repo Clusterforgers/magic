@@ -114,9 +114,17 @@ pub(super) fn cp2_context_texts(
     cp2_this_way_texts(condition, before, targets)
 }
 
-/// "they do", "that player can't": whether another player took the step; none for you (the writers word "you do") or a
-/// group of players.
+/// "they do", "that player can't", "you can't": whether the player took the step; none for "you do" (the writers word
+/// it) or a group of players.
 fn cp2_player_did(did: bool, player: &Value) -> Vec<String> {
+    // A step you must take and could not: "If you can't", never the refusal "If you don't".
+    if player == &json!("You") {
+        return if did {
+            Vec::new()
+        } else {
+            vec!["you can't".to_owned()]
+        };
+    }
     let one = player.get("Target").is_some()
         || player.get("ControllerOf").is_some()
         || ["Triggering", "TriggeringPlayer", "Defending"]

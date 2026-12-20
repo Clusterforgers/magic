@@ -311,8 +311,9 @@ pub(super) fn cp2_did(
     Some((did, player))
 }
 
-/// "If you do" and "If you can't" after any step you take that takes one thing, as `Performed` and its negation, and
-/// a reflexive trigger after it as the trigger alone ("When you do", CR 603.12). Whether one changed.
+/// "If you do" after any step you take that takes one thing and "If you don't" after an optional one, as `Performed`
+/// and its negation, and a reflexive trigger after it as the trigger alone ("When you do", CR 603.12). Whether one
+/// changed.
 fn cp2_performed(effects: &mut [Value], targets: &Value) -> bool {
     let mut changed = false;
     for at in 1..effects.len() {
@@ -326,7 +327,10 @@ fn cp2_performed(effects: &mut [Value], targets: &Value) -> bool {
         let Some((did, player)) = cp2_did(condition, before, targets) else {
             continue;
         };
-        if player != json!("You") {
+        // After a step you must take, "If you don't" reads as a refusal: "If you can't" is said in context.
+        let optional =
+            before.last().is_some_and(|last| last.get("May").is_some()) || cp2_chosen_up_to(before);
+        if player != json!("You") || (!did && !optional) {
             continue;
         }
         let then = body
@@ -635,4 +639,26 @@ fn cp2_join_amounts(
             Some(())
         }
     }
+}
+
+/// Whether the last step takes what a choice of up to some number right before it named: "you may put a creature card
+/// ... onto the battlefield" chooses none or one, and "If you don't" asks about that choice.
+fn cp2_chosen_up_to(before: &[Value]) -> bool {
+    let [.., choice, step] = before else {
+        return false;
+    };
+    let Some(choose) = choice.get("Choose") else {
+        return false;
+    };
+    let none_allowed = choose
+        .get("count")
+        .and_then(|count| count.get("min"))
+        .is_some_and(|min| min == &json!(0));
+    let named = choose.get("as").zip(
+        step.as_object()
+            .and_then(|map| map.values().next())
+            .and_then(|body| body.get("what"))
+            .and_then(|what| what.get("Bound")),
+    );
+    none_allowed && named.is_some_and(|(name, what)| name == what)
 }

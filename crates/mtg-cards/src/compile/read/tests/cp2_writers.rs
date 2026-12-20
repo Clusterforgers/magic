@@ -121,6 +121,12 @@ const TRANSFORM: &str = r#"{"Transform":{"what":"This"}}"#;
     "At the beginning of your upkeep, sacrifice another artifact. If you can't, tap this creature and you lose 4 life.",
     true
 )]
+// After a step you must take, "If you don't" is a refusal the step does not allow.
+#[case::not_refused(
+    upkeep("You", &format!("[{SACRIFICE_ARTIFACT},{},{}]", branch(&moved("sacrificed", "Lt", 1), TAP_THIS, None), branch(&moved("sacrificed", "Lt", 1), LOSE_4, None))),
+    "At the beginning of your upkeep, sacrifice another artifact. If you don't, tap this creature and you lose 4 life.",
+    false
+)]
 // Two artifacts not sacrificed is not none sacrificed.
 #[case::two_artifacts(
     upkeep("You", &format!("[{SACRIFICE_TWO_ARTIFACTS},{},{}]", branch(&moved("sacrificed", "Lt", 1), TAP_THIS, None), branch(&moved("sacrificed", "Lt", 1), LOSE_4, None))),
@@ -331,5 +337,33 @@ fn damage(amount: u32) -> String {
     false
 )]
 fn cp2_amount_instead(#[case] json: String, #[case] clause: &str, #[case] reads: bool) {
+    assert_eq!(cp2_written(&json, clause), reads, "{clause}");
+}
+
+/// A trigger at your upkeep that chooses at least `min` and at most one creature card in your hand, puts it onto the
+/// battlefield, and draws a card when none was put.
+fn put_chosen(min: u32) -> String {
+    upkeep(
+        "You",
+        &format!(
+            r#"[{{"Choose":{{"from":{{"Each":[{{"Type":"Creature"}},{{"In":"Hand"}},{{"OwnedBy":"You"}}]}},"count":{{"min":{min},"max":1}},"as":"picked"}}}},{{"Move":{{"what":{{"Bound":"picked"}},"to":{{"Battlefield":{{}}}},"as":"moved"}}}},{}]"#,
+            branch(&named("moved", "[]", "Eq", 0), r#"{"Draw":{}}"#, None)
+        ),
+    )
+}
+
+#[rstest]
+#[case::chosen_up_to_one(
+    put_chosen(0),
+    "At the beginning of your upkeep, you may put a creature card from your hand onto the battlefield. If you don't, draw a card.",
+    true
+)]
+// A card that must be chosen is not refused.
+#[case::chosen_one(
+    put_chosen(1),
+    "At the beginning of your upkeep, put a creature card from your hand onto the battlefield. If you don't, draw a card.",
+    false
+)]
+fn cp2_refused_choice(#[case] json: String, #[case] clause: &str, #[case] reads: bool) {
     assert_eq!(cp2_written(&json, clause), reads, "{clause}");
 }
