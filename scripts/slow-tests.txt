@@ -49,6 +49,8 @@ reference::w3a_schema::tests::every_hand_written_rules_file_fits_the_schema
 # mtg-cli::it: the checker's verdict on every draft (`affected` and `all` run it, and an agent who changes a reader or
 # writer runs `cargo test -p mtg-cli --test it drafts`).
 drafts::the_checker_marks_every_draft_unchecked_and_completes_it_as_written
+# mtg-cli::it: every Commander-legal card of the cached Oracle Cards file judged as `coverage --all` judges it.
+automatic::no_commander_card_stops_playing_automatically
 
 # mtg-protocol::it
 card_grants_games_hidden::no_hidden_object_reaches_any_viewer_in_games_of_the_card_grants

@@ -14,6 +14,8 @@ mod tests;
 pub use render::DEFAULT_TOP;
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::panic::resume_unwind;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::ability::Ability;
 use crate::assemble::printed_gaps;
@@ -348,6 +350,16 @@ struct Context<'a> {
 
 /// [`analyze`] with the hand-written rules given.
 pub fn analyze_with(cards: &[PreconCard], hand_written: &Library, caps: &Caps) -> Report {
+    analyze_on(cards, hand_written, caps, 1)
+}
+
+/// [`analyze_with`] judging the cards on this many threads at once; the report is the same for any number.
+pub fn analyze_on(
+    cards: &[PreconCard],
+    hand_written: &Library,
+    caps: &Caps,
+    threads: usize,
+) -> Report {
     let mut distinct: BTreeMap<&str, (&PrintedCard, BTreeMap<String, u32>)> = BTreeMap::new();
     for card in cards {
         let entry = distinct
@@ -383,10 +395,8 @@ pub fn analyze_with(cards: &[PreconCard], hand_written: &Library, caps: &Caps) -
         tokens,
         token_ids,
     };
-    let mut results: Vec<CardResult> = distinct
-        .into_values()
-        .map(|(printed, copies)| judge(printed, copies, &context))
-        .collect();
+    let distinct: Vec<(&PrintedCard, BTreeMap<String, u32>)> = distinct.into_values().collect();
+    let mut results = judged(&distinct, &context, threads);
     results.sort_by(|a, b| {
         a.name
             .cmp(&b.name)
@@ -397,6 +407,39 @@ pub fn analyze_with(cards: &[PreconCard], hand_written: &Library, caps: &Caps) -
 
 /// One card judged: its rules, then its draft, which counts when no `Verified` reading or rules file outranks it (a
 /// `Partial`, `Manual` or `Stale` file outranks only a partial draft; [`Library::support`] has the precedence).
+/// Each card judged, on `threads` threads that each take the next card when done with one (a few cards take far longer
+/// than most); a panic in a judgment is raised again here.
+fn judged(
+    cards: &[(&PrintedCard, BTreeMap<String, u32>)],
+    context: &Context<'_>,
+    threads: usize,
+) -> Vec<CardResult> {
+    let judge_one = |(printed, copies): &(&PrintedCard, BTreeMap<String, u32>)| {
+        judge(printed, copies.clone(), context)
+    };
+    if threads <= 1 {
+        return cards.iter().map(judge_one).collect();
+    }
+    let next = AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads.min(cards.len()))
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut out = Vec::new();
+                    while let Some(card) = cards.get(next.fetch_add(1, Ordering::Relaxed)) {
+                        out.push(judge_one(card));
+                    }
+                    out
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|worker| worker.join().unwrap_or_else(|panic| resume_unwind(panic)))
+            .collect()
+    })
+}
+
 fn judge(
     printed: &PrintedCard,
     copies: BTreeMap<String, u32>,

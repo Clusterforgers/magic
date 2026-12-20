@@ -2,6 +2,7 @@
 
 mod ap23_propose_spend;
 mod audit;
+mod automatic;
 mod c11i_propose_local;
 mod check_rules;
 mod commands;

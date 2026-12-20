@@ -398,7 +398,7 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
 }
 
 /// The newest Oracle Cards file of `MTG_REAL_DATA_DIR` or the `mtg-cli` cache; `None` where nothing was fetched.
-fn oracle_cards() -> Option<PathBuf> {
+pub(crate) fn oracle_cards() -> Option<PathBuf> {
     let cache = std::env::var_os("MTG_REAL_DATA_DIR")
         .map(PathBuf::from)
         .or_else(|| default_dir(|name| std::env::var_os(name)))?;
