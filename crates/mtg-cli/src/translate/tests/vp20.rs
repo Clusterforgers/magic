@@ -1,6 +1,6 @@
 //! Goal: every atom of the filter grammar that round 20 maps reads as its selector, reads back as the Oracle text that
-//! says it, and reads `Differs` beside a text with a narrower or wider selector (a shared color and a kicked
-//! spell have no writer yet and stay `Unchecked`, never `Accepted`); every atom of the table of gaps stays a
+//! says it, and reads `Differs` beside a text with a narrower or wider selector (a kicked target
+//! spell has no writer yet and stays `Unchecked`, never `Accepted`); every atom of the table of gaps stays a
 //! gap named by its row.
 use std::collections::BTreeSet;
 
@@ -362,19 +362,19 @@ const KASSANDRA: &str = "Name:Alpha\nTypes:Enchantment\nT:Mode$ DamageDone | Val
     JADED,
     "Instant",
     "Counter target spell if it shares a color with a creature you control.",
-    Verdict::Unchecked
+    Verdict::Accepted
 )]
 #[case::shares_with_theirs(
     JADED,
     "Instant",
     "Counter target spell if it shares a color with a creature an opponent controls.",
-    Verdict::Unchecked
+    Verdict::Mismatch
 )]
 #[case::shares_a_type(
     JADED,
     "Instant",
     "Counter target spell if it shares a card type with a creature you control.",
-    Verdict::Unchecked
+    Verdict::Mismatch
 )]
 #[case::color_of_equipped(
     BANNER,

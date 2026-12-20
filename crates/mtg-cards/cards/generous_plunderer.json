@@ -14,21 +14,14 @@
             "effects": [
               { "May": { "effects": [{ "CreateToken": { "token": { "Named": "treasure" } } }] } },
               {
-                "If": {
-                  "condition": "Performed",
-                  "then": [
+                "Reflexive": {
+                  "targets": [{ "what": "Opponent" }],
+                  "effects": [
                     {
-                      "Reflexive": {
-                        "targets": [{ "what": "Opponent" }],
-                        "effects": [
-                          {
-                            "CreateToken": {
-                              "who": { "Target": 0 },
-                              "token": { "Named": "treasure" },
-                              "tapped": true
-                            }
-                          }
-                        ]
+                      "CreateToken": {
+                        "who": { "Target": 0 },
+                        "token": { "Named": "treasure" },
+                        "tapped": true
                       }
                     }
                   ]

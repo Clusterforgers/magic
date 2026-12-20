@@ -111,7 +111,11 @@ pub(super) fn cp2_context_texts(
     if !excess.is_empty() {
         return excess;
     }
-    cp2_this_way_texts(condition, before, targets)
+    let this_way = cp2_this_way_texts(condition, before, targets);
+    if !this_way.is_empty() {
+        return this_way;
+    }
+    super::cp5_conditions::cp5_context_texts(condition, before, targets)
 }
 
 /// "they do", "that player can't", "you can't": whether the player took the step; none for "you do" (the writers word
