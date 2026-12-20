@@ -342,6 +342,7 @@ mod gn1l_modifiers;
 mod gn1m_r2e_activations;
 mod goad;
 mod granted_mana;
+mod granted_hexproof_from;
 mod granted_triggers;
 mod grants_counted;
 mod graveyard;

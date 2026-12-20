@@ -79,6 +79,8 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r1va) Reductions of other activated abilities: "abilities of Foods", "the first activated ability each turn"; frees about 12 cards (Sam, Loyal Attendant, Tezzeret, Betrayer of Flesh)
 - [ ] (r1vb) Reductions granted for later spells: counts of opponents attacked or energy paid, the first face-down or X spell; frees about 12 cards (Kaza, Roil Chaser, Kadena)
 - [ ] (c14a) The rest of the top coverage blockers: Multiclass Baldric, six spell lines and rules for the 61 other prepare cards; frees about 70 cards (Ponder)
+- [ ] (fm1a) War Room's last ability is activated without a commander, for no life; its ruling forbids it (`PayLife` of `CommanderColors`)
+- [ ] (fm1b) Spells cast "from among" exiled or revealed cards follow the order found, not the order the caster picks, so one cannot target another (Dance with Calamity, Etali, Primeval Spawn)
 
 ## Faces and copies
 
@@ -161,6 +163,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (rr1b) Rules and passes the ledger still names: a chosen object's forced block (Crashing Boars), a group said again ("Those creatures attack this turn if able."), choices for each player in a pass, a player and permanents in one subject ("You and permanents you control gain hexproof until end of turn.", Surge of Salvation)
 - [ ] (rr1c) Permissions to play exiled cards the writers still miss (about 160 clauses): a target the same ability exiled (Hostage Taker, Release to the Wind: the rule names the card as it was, so the exile binds it), riders on the spell cast ("If that spell would be put into a graveyard, exile it instead.", "That spell has undaunted.", "it enters tapped"), "its owner may cast it", "each player may play the card they exiled this way", a random card from a hand, a count said with "where X is" ("their total power"), "you attacked with a Rogue" over any player's attacks
 - [ ] (mo1d) Mode headers left: "Choose X. You may choose the same mode more than once." (Doomsday Confluence: the engine asks X after the modes, CR 601.2b), "you may pay {G} up to three times. When you pay this cost one or more times, choose up to that many" (Tranquil Frillback, Hawkeye; `PayAnyTimes` with a most, a reflexive choice of modes)
+- [ ] (fm1c) In-game words for a chosen number of draws: Arcane Denial's second delayed trigger shows no text and asks "Choose a number." (`ChooseValue` then `Draw` of `ChosenAs`, "may draw up to two cards")
 
 ## Checker and proposals
 

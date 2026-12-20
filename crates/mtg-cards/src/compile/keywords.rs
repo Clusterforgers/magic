@@ -444,7 +444,7 @@ fn hexproof_qualities(rest: &str) -> Option<Vec<Selector>> {
 }
 
 /// The sources one word of a hexproof names; `quality` words, "each color", "monocolored" and "instants".
-fn hexproof_quality(word: &str) -> Option<Selector> {
+pub fn hexproof_quality(word: &str) -> Option<Selector> {
     match word {
         "each color" => Some(each_color()),
         "monocolored" => Some(Selector(vec![Pred::Compare {
@@ -1191,6 +1191,21 @@ pub fn quality(word: &str) -> Option<Selector> {
 /// The sources "each color" names: every source that has a color.
 pub fn each_color() -> Selector {
     Selector(vec![Pred::Not(Box::new(Pred::Colorless))])
+}
+
+/// The words of one quality of a hexproof, the inverse of `hexproof_quality`: "monocolored", "instants", "each color" or
+/// a protection quality ("black").
+pub fn hexproof_word(quality: &Selector) -> Option<&'static str> {
+    let monocolored = Pred::Compare {
+        stat: StatKind::Colors,
+        op: Cmp::Eq,
+        to: Amount::Fixed(1),
+    };
+    match quality.0.as_slice() {
+        [only] if *only == monocolored => Some("monocolored"),
+        [Pred::Type(CardType::Instant)] => Some("instants"),
+        _ => quality_word(quality),
+    }
 }
 
 /// The word of a protection quality, the inverse of `quality`.

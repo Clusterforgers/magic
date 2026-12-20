@@ -72,7 +72,10 @@ fn cost_item(ctx: &Ctx, item: &CostItem) -> String {
         CostItem::Mana(mana) => mana.to_string(),
         CostItem::Tap => "{T}".to_owned(),
         CostItem::Untap => "{Q}".to_owned(),
-        CostItem::PayLife(life) => format!("pay {} life", phrase::amount(ctx, life)),
+        CostItem::PayLife(life @ (Amount::Fixed(_) | Amount::X)) => {
+            format!("pay {} life", phrase::amount(ctx, life))
+        }
+        CostItem::PayLife(life) => format!("pay life equal to {}", phrase::amount(ctx, life)),
         CostItem::SacrificeSelf => "sacrifice this permanent".to_owned(),
         CostItem::ExileSelf => "exile this card".to_owned(),
         CostItem::DiscardSelf => "discard this card".to_owned(),
@@ -236,7 +239,7 @@ pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> String {
                 None => "",
             },
             to.as_ref()
-                .map_or_else(String::new, |to| format!(" to {}", phrase::who(ctx, to)))
+                .map_or_else(String::new, |to| format!(" to {}", recipient(ctx, to)))
         ),
         TriggerPattern::LifeGained { who } => phrase::verb(ctx, who, "gain", "life"),
         TriggerPattern::DamagePrevented { who } => format!(
@@ -283,7 +286,7 @@ pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> String {
             .join(" or "),
         TriggerPattern::Batch(inner) => format!("one or more times: {}", trigger(ctx, inner)),
         TriggerPattern::Nth { event, nth } => {
-            format!("{} for the {nth}th time each turn", trigger(ctx, event))
+            format!("{} for the {} time each turn", trigger(ctx, event), ordinal(*nth))
         }
         TriggerPattern::Caused { inner, by, source } => caused(ctx, inner, by.as_ref(), source),
         TriggerPattern::R111AbilityTriggered { cause, of_it } => format!(
@@ -305,6 +308,28 @@ pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> String {
             )
         }
         other => generic::node(ctx, other),
+    }
+}
+
+/// What a damage trigger names as hit, one at a time: "a player", "an opponent", "a permanent".
+fn recipient(ctx: &Ctx, to: &Ref) -> String {
+    match to {
+        Ref::EachPlayer => "a player".to_owned(),
+        Ref::Opponents => "an opponent".to_owned(),
+        Ref::Each(objects) => phrase::a_selector(ctx, objects),
+        other => phrase::who(ctx, other),
+    }
+}
+
+/// "first", "second", ... for the nth time of an event in a turn.
+fn ordinal(nth: u32) -> String {
+    match nth {
+        1 => "first".to_owned(),
+        2 => "second".to_owned(),
+        3 => "third".to_owned(),
+        4 => "fourth".to_owned(),
+        5 => "fifth".to_owned(),
+        other => format!("{other}th"),
     }
 }
 
@@ -529,8 +554,13 @@ fn permission_terms(ctx: &Ctx, permission: &CastPermission) -> String {
     terms
 }
 
-/// A keyword with its parameter: "flying", "ward {2}", "protection from red".
+/// A keyword with its parameter: "flying", "ward {2}", "protection from red", "hexproof from monocolored".
 pub(super) fn keyword(ctx: &Ctx, keyword: &Keyword) -> String {
+    if let Keyword::HexproofFrom(quality) = keyword
+        && let Some(word) = crate::compile::hexproof_word(quality)
+    {
+        return format!("hexproof from {word}");
+    }
     let Ok(serde_json::Value::Object(map)) = serde_json::to_value(keyword) else {
         return generic::node(ctx, keyword);
     };
@@ -575,7 +605,7 @@ pub(super) fn modifications(ctx: &Ctx, mods: &[Modification], depth: u8, out: &m
 }
 
 /// One change as a line.
-fn modification(ctx: &Ctx, change: &Modification) -> String {
+pub(super) fn modification(ctx: &Ctx, change: &Modification) -> String {
     match change {
         Modification::ModifyPT { power, toughness } => {
             let plain = |amount: &Amount| matches!(amount, Amount::Fixed(_) | Amount::X);
@@ -591,8 +621,19 @@ fn modification(ctx: &Ctx, change: &Modification) -> String {
                 )
             }
         }
+        Modification::SetPT { power, toughness }
+            if [power, toughness]
+                .iter()
+                .all(|amount| matches!(amount, Amount::Fixed(_) | Amount::X)) =>
+        {
+            format!(
+                "has base power and toughness {}/{}",
+                phrase::amount(ctx, power),
+                phrase::amount(ctx, toughness)
+            )
+        }
         Modification::SetPT { power, toughness } => format!(
-            "has base power and toughness {}/{}",
+            "has base power {} and base toughness {}",
             phrase::amount(ctx, power),
             phrase::amount(ctx, toughness)
         ),

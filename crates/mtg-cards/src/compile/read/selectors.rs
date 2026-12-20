@@ -391,8 +391,8 @@ pub fn keyword_text(keyword: &Keyword) -> Option<String> {
     KEYWORDS.contains(&name.as_str()).then_some(name)
 }
 
-/// What one phrase of a list of keywords gives: a keyword by its words, or "protection from white and from black", one
-/// protection for each quality.
+/// What one phrase of a list of keywords gives: a keyword by its words, "hexproof from monocolored", or "protection from
+/// white and from black", one protection for each quality.
 pub fn granted_keywords(r: &mut Reader<'_>) -> Option<Vec<Keyword>> {
     if r.word("ward") {
         return ward_cost(r).map(|cost| vec![Keyword::Ward(cost)]);
@@ -402,6 +402,9 @@ pub fn granted_keywords(r: &mut Reader<'_>) -> Option<Vec<Keyword>> {
     }
     if r.word("crew") {
         return Some(vec![Keyword::Crew(r.number()?)]);
+    }
+    if r.words("hexproof from") {
+        return hexproof_from(r).map(|quality| vec![Keyword::HexproofFrom(quality)]);
     }
     if !r.words("protection from") {
         return keyword(r).map(|keyword| vec![keyword]);
@@ -414,6 +417,16 @@ pub fn granted_keywords(r: &mut Reader<'_>) -> Option<Vec<Keyword>> {
         found.push(next);
     }
     Some(found)
+}
+
+/// The one quality after "hexproof from" (CR 702.11d): "monocolored", "instants", "each color" or a protection quality.
+fn hexproof_from(r: &mut Reader<'_>) -> Option<Selector> {
+    if r.words("each color") {
+        return Some(keywords::each_color());
+    }
+    let quality = keywords::hexproof_quality(r.peek_word()?)?;
+    r.skip();
+    Some(quality)
 }
 
 /// The keywords a creature is given with a number after the word: "fabricate 1", "annihilator 2".
@@ -567,6 +580,12 @@ fn granted_words(mods: &[Modification], read_back: bool) -> Option<String> {
             protecting = false;
         } else if let Keyword::Crew(power) = keyword {
             parts.push(format!("crew {power}"));
+            protecting = false;
+        } else if let Keyword::HexproofFrom(quality) = keyword {
+            parts.push(format!(
+                "hexproof from {}",
+                keywords::hexproof_word(quality)?
+            ));
             protecting = false;
         } else {
             parts.push(keyword_text(keyword).or_else(|| {

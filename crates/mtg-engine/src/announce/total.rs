@@ -293,13 +293,12 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                     choices.cost_picks().iter().flatten().copied().collect();
                 crate::mana_takes::leave(&mut sources, &picked);
                 let life = price.life();
-                let targeted = choices.targeted_objects();
                 let mana = crate::c11a_less::c11a_mana(
                     ctx.state,
                     ctx.player,
                     (ability.object, *ability, rules),
                     &price,
-                    announced(choices, &targeted),
+                    (!choices.targets.is_empty()).then_some(choices),
                 );
                 let mut printed = Printed::new(mana, sources, life);
                 if price.has_waterbend() {

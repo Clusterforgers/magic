@@ -17,6 +17,7 @@ mod drafts;
 mod drafts_smoke;
 mod export_precon;
 mod fb27_reported;
+mod fm1_reported;
 mod fetch_decks;
 mod fetch_printings;
 mod fetch_scryfall;
