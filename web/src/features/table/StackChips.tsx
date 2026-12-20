@@ -149,10 +149,10 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
 /**
  * How many children of `list` fit its width, or its height where it stands as a column, from their boxes on screen.
  * The room is the list's as it is without the "+N more" button `more`: where the button shows, its room (the gap
- * before it included) counts as the list's and is kept in `button` for the chips while it does not show, so the
- * answer does not depend on whether it shows.
+ * before it included) counts as the list's. The chips keep the room of the button with its widest count (`most`) in
+ * `button`, also while it does not show, so the answer depends neither on whether it shows nor on the count it shows.
  */
-function fitOf(list: HTMLElement, more: HTMLElement | null, button: RefObject<number>): number {
+function fitOf(list: HTMLElement, more: HTMLElement | null, button: RefObject<number>, most: number): number {
   const column = getComputedStyle(list).flexDirection === 'column'
   const box = list.getBoundingClientRect()
   const ends = [...list.children].map((child) => {
@@ -164,10 +164,19 @@ function fitOf(list: HTMLElement, more: HTMLElement | null, button: RefObject<nu
     const own = more.getBoundingClientRect()
     const line = getComputedStyle(more.parentElement ?? more)
     const gap = Number.parseFloat(column ? line.rowGap : line.columnGap) || 0
-    button.current = (column ? own.height : own.width) + gap
-    room += button.current
+    const size = (column ? own.height : own.width) + gap
+    room += size
+    button.current = column ? size : size + shortOfWidest(more, most)
   }
   return chipsThatFit(ends, room, button.current)
+}
+
+/** How much wider the count of `more` draws with as many digits as `most`: every digit is one width (`tabular-nums`). */
+function shortOfWidest(more: HTMLElement, most: number): number {
+  const count = more.querySelector('[data-slot="stack-more-count"]')
+  const digits = count?.textContent?.length ?? 0
+  if (count === null || digits === 0) return 0
+  return Math.max(0, String(most).length - digits) * (count.getBoundingClientRect().width / digits)
 }
 
 /** The counts a burst of renders drew for one list of items. */
@@ -192,28 +201,35 @@ function burstOf(tried: RefObject<Burst | null>, items: string): Set<number> {
   return fresh.counts
 }
 
+/** An item of the strip by its key: a chip by its object, a ghost by its token. */
+const itemKey = (item: ObjectId | Ghost): string =>
+  typeof item === 'number' ? String(item) : `ghost:${item.token}`
+
 /**
- * How many children of `list` fit its width, measured after every layout and resize; all of them where there is no
- * layout (a test). The count does not depend on whether the "+N more" button `more` shows (`fitOf`); two counts that
- * still measure each other for the same items (`key`; a layout this cannot see) settle on the smaller.
+ * How many of the `items` drawn as children of `list` fit its width, measured after every layout and resize; all of
+ * them where there is no layout (a test). The count depends neither on whether the "+N more" button `more` shows nor
+ * on its count, `most` at the widest (`fitOf`); two counts that still measure each other for the same items (a layout
+ * this cannot see) settle on the smaller.
  */
 function useFitCount(
   list: RefObject<HTMLOListElement | null>,
   more: RefObject<HTMLButtonElement | null>,
-  items: number,
-  key: string,
+  items: readonly (ObjectId | Ghost)[],
+  most: number,
 ): number {
-  const [fit, setFit] = useState(items)
+  const [fit, setFit] = useState(items.length)
   const [, remeasure] = useReducer((count: number) => count + 1, 0)
   const button = useRef(0)
   const tried = useRef<Burst | null>(null)
-  const drawn = Math.min(fit, items)
+  const drawn = Math.min(fit, items.length)
+  const key = items.map(itemKey).join(' ')
   // A chip changes width with its count and marks, so every render measures again; the same answer redraws nothing.
   useLayoutEffect(() => {
     const element = list.current
-    if (element !== null) setFit(settledFit(drawn, fitOf(element, more.current, button), burstOf(tried, key)))
+    if (element === null) return
+    setFit(settledFit(drawn, fitOf(element, more.current, button, most), burstOf(tried, key)))
   })
-  const shown = items > 0
+  const shown = items.length > 0
   useLayoutEffect(() => {
     const element = list.current
     if (!shown || element === null || typeof ResizeObserver === 'undefined') return
@@ -223,10 +239,6 @@ function useFitCount(
   }, [list, shown])
   return drawn
 }
-
-/** An item of the strip by its key: a chip by its object, a ghost by its token. */
-const itemKey = (item: ObjectId | Ghost): string =>
-  typeof item === 'number' ? String(item) : `ghost:${item.token}`
 
 /**
  * The spells and abilities on the stack as chips in the shared strip, the one that resolves first leading and
@@ -249,7 +261,7 @@ export function StackChips() {
   const items = withGhosts(leaders, useStackGhosts())
   const list = useRef<HTMLOListElement>(null)
   const more = useRef<HTMLButtonElement>(null)
-  const fit = useFitCount(list, more, items.length, items.map(itemKey).join(' '))
+  const fit = useFitCount(list, more, items, ids.length)
   const shown = new Set(items.slice(0, fit).filter((item) => typeof item === 'number'))
   const roving = useRoving(leaders.filter((id) => shown.has(id)))
   const side = useContext(SideContext)
@@ -307,7 +319,7 @@ export function StackChips() {
           }}
           className="relative hit-area h-7 shrink-0 rounded-md border border-dashed px-2 text-sm font-medium tabular-nums max-sm:h-6 text-muted-foreground outline-offset-2 outline-primary hover:text-foreground focus-visible:outline-2"
         >
-          +{folded.length}
+          +<span data-slot="stack-more-count">{folded.length}</span>
           <span data-slot="stack-more-word"> more</span>
         </button>
       )}

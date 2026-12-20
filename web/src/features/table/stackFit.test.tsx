@@ -1,4 +1,4 @@
-// Goal: the stack chips settle on one count in every layout, without the render loop that blanks a game page (React #185): the measure gives the same answer whether or not the "+N more" button shows, a hidden chip keeps the box it has on show, and two counts whose layouts measure each other settle on the smaller.
+// Goal: the stack chips settle on one count in every layout, without the render loop that blanks a game page (React #185): the measure gives the same answer whether or not the "+N more" button shows and whatever count it shows, a hidden chip keeps the box it has on show, and two counts whose layouts measure each other settle on the smaller.
 import { act, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { clone, must } from '@/test-utils/batches'
@@ -34,6 +34,12 @@ class FakeObserver {
 
 /** The room the list has, given whether the "+N more" button shows; set by each test. */
 let roomOf: (more: boolean) => number = () => 0
+/** The width of the "+N more" button for the digits of its count; one width unless a test sets it. */
+let moreOf: (digits: number) => number = () => MORE_PX
+
+/** The digits of the count on the "+N more" button, 0 while it does not show. */
+const digits = (): number =>
+  document.querySelector('[data-slot="stack-more-count"]')?.textContent?.length ?? 0
 
 /** Lays the list out as the strip would: the chips side by side, an auto-pass button widening its chip. */
 function fakeBoxes(): void {
@@ -42,7 +48,9 @@ function fakeBoxes(): void {
     return this.tagName === 'OL' ? roomOf(more()) : 0
   })
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-    if (this.dataset['slot'] === 'stack-more') return new DOMRect(roomOf(true), 0, MORE_PX, 28)
+    if (this.dataset['slot'] === 'stack-more') return new DOMRect(roomOf(true), 0, moreOf(digits()), 28)
+    if (this.dataset['slot'] === 'stack-more-count')
+      return new DOMRect(0, 0, moreOf(digits()) - moreOf(0), 20)
     if (this.tagName !== 'LI') return new DOMRect(0, 0, 0, 28)
     const width = (item: Element): number =>
       CHIP_PX + (item.querySelector('[data-slot="auto-pass"]') === null ? 0 : PASS_PX)
@@ -81,7 +89,15 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   FakeObserver.all.clear()
+  moreOf = () => MORE_PX
 })
+
+/** Tells every observer that the list was resized. */
+function resized(): void {
+  act(() => {
+    for (const observer of FakeObserver.all) observer.callback([], observer as unknown as ResizeObserver)
+  })
+}
 
 describe('the count of chips on show', () => {
   it.each<[string, (more: boolean) => number, number, string | null]>([
@@ -107,11 +123,30 @@ describe('the count of chips on show', () => {
     // A later task widens the strip: three chips fit without the button, though not beside it.
     await new Promise((resolve) => setTimeout(resolve, 0))
     roomOf = (on) => (on ? 230 : 310)
-    act(() => {
-      for (const observer of FakeObserver.all) observer.callback([], observer as unknown as ResizeObserver)
-    })
+    resized()
     expect(shown()).toBe(3)
     expect(more()).toBeNull()
+  })
+
+  it.each<[string, number | null]>([
+    ['drawn at it', null],
+    ['shrunk from a wider strip', 600],
+    ['grown from a narrower strip', 200],
+  ])('folds a strip the same way %s, though a longer count widens the button', async (_case, before) => {
+    // Sixteen items in seven chips: the third chip fits beside "+9 more" but not beside the wider "+13 more".
+    const room = 385
+    let width = before ?? room
+    moreOf = (count) => 40 + 10 * count
+    roomOf = (on) => (on ? width - moreOf(digits()) : width)
+    fakeBoxes()
+    const fixture = withCrowd(buildFixture({ seats: 4 }))
+    expect(loopsOf(() => renderTable({ fixture, ui: <StackChips /> }))).toEqual([])
+    if (before !== null) {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      width = room
+      resized()
+    }
+    expect([shown(), more()]).toEqual([2, '+13 more'])
   })
 
   it('measures a new list of items afresh, even in the burst that settled the last one', () => {
