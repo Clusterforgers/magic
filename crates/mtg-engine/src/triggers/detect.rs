@@ -2035,6 +2035,17 @@ fn becomes_target(
     })
 }
 
+/// Whether `cause` is the cause [`becomes_target`] makes: its subjects are an object, then the spell or ability that targets
+/// it (the cause's source) and that one's controller. `Ref::Triggering` names the first alone ("that creature"), and the
+/// others only where a player or a spell or ability on the stack is meant (`Scope::r603_parties`).
+pub(crate) fn r603_targeting(cause: &Cause) -> bool {
+    cause.ability.is_none()
+        && matches!(
+            cause.subjects.as_slice(),
+            [Target::Object(_), Target::Object(by), Target::Player(_)] if cause.source == Some(*by)
+        )
+}
+
 /// A player (`targeted`) chosen as a target of the spell or ability `caster`, judged against the players the pattern
 /// names (`who`) and what it says targets them (`by`). The subjects of the cause are what targets the player and its
 /// controller, so "that spell or ability" and "its controller" name them.

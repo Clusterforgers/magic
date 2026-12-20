@@ -77,7 +77,8 @@ pub enum Ref {
     This,
     /// The targets chosen for the target specification with this index.
     Target(u8),
-    /// The player or object the trigger event is about ("that creature", "that player").
+    /// The player or object the trigger event is about ("that creature", "that player"); of a becomes-the-target event, the
+    /// object that became the target, as a player the controller of what targets it and on the stack what targets it.
     Triggering,
     /// The player the trigger event is about, never the object it also holds ("that player" of an activation: damage to it spares the activated permanent).
     TriggeringPlayer,

@@ -62,10 +62,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         w4b_stand::swapped(&standing, &swaps)
     };
     if by_spell(when) {
-        // What triggered it is the spell that targets, not the permanent of the stand-in.
+        // What targets (`Ref::Dealer`) is a spell, not the spell or ability of the stand-in; what became the target
+        // (`Ref::Triggering`) stays the permanent.
         found = found
             .iter()
-            .map(|text| text.replace("that permanent's", "that spell's"))
+            .map(|text| text.replace("that spell or ability's", "that spell's"))
             .collect();
     }
     texts.extend(that_object(when, to, &found));

@@ -1587,9 +1587,11 @@ impl<'a> Scope<'a> {
                 self.each_target(usize::from(*index))?
             }
             Ref::Target(index) => self.chosen(usize::from(*index)),
-            Ref::Triggering => match self.carried_triggering() {
-                Some(carried) => carried.clone(),
-                None => self
+            Ref::Triggering => match (self.r603_parties(), self.carried_triggering()) {
+                // "That creature" of a becomes-the-target event is the object that became the target alone.
+                (Some(parties), _) => parties[..1].to_vec(),
+                (None, Some(carried)) => carried.clone(),
+                (None, None) => self
                     .cause
                     .map(|cause| crate::r111_triggering::r111_subjects(state, cause))
                     .ok_or_else(|| ResolveError::Invalid("there is no triggering event".into()))?,
@@ -1955,10 +1957,56 @@ impl<'a> Scope<'a> {
 
     /// The players a reference names (objects among them are ignored).
     pub fn players(&self, reference: &Ref) -> Result<Vec<PlayerId>, ResolveError> {
+        if let (Ref::Triggering, Some(parties)) = (reference, self.r603_parties()) {
+            return Ok(parties.iter().copied().filter_map(Target::player).collect());
+        }
         Ok(self
             .refs(reference)?
             .into_iter()
             .filter_map(Target::player)
+            .collect())
+    }
+
+    /// The things a becomes-the-target event is about, when the cause is one (`triggers::r603_targeting`): the object that
+    /// became the target, the spell or ability that targets it and that one's controller (CR 115.1, 603.2). `Triggering`
+    /// names the first ("put a counter on that creature"); a player it names is the last ("unless that player pays") and
+    /// the spells and abilities an effect that acts only on the stack finds are the second ("counter that spell or
+    /// ability", [`Scope::r603_stack_objects`]), as ward reads them (CR 702.21a).
+    fn r603_parties(&self) -> Option<&'a [Target]> {
+        self.cause
+            .filter(|cause| crate::triggers::r603_targeting(cause))
+            .map(|cause| cause.subjects.as_slice())
+    }
+
+    /// The objects an effect that acts only on spells and abilities on the stack names (`objects`): for `Triggering` of a
+    /// becomes-the-target event, the spell or ability that targets, not the object it targets.
+    pub(crate) fn r603_stack_refs(&self, reference: &Ref) -> Result<Vec<ObjectRef>, ResolveError> {
+        match (reference, self.r603_parties()) {
+            (Ref::Triggering, Some(parties)) => Ok(parties
+                .get(1)
+                .and_then(|party| party.object())
+                .into_iter()
+                .collect()),
+            _ => self.objects(reference),
+        }
+    }
+
+    /// [`Scope::r603_stack_refs`] that are still the objects they were (`live_objects`).
+    pub(crate) fn r603_stack_objects(
+        &self,
+        reference: &Ref,
+    ) -> Result<Vec<&'a GameObject>, ResolveError> {
+        if !matches!((reference, self.r603_parties()), (Ref::Triggering, Some(_))) {
+            return self.live_objects(reference);
+        }
+        Ok(self
+            .r603_stack_refs(reference)?
+            .into_iter()
+            .filter_map(|named| {
+                self.state
+                    .object(named.id)
+                    .filter(|object| object.counter() == named.counter)
+            })
             .collect())
     }
 

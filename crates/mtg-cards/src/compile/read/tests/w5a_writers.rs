@@ -1,4 +1,4 @@
-//! Goal: the w5a writers give the oracle wording of the trigger heads the other writers do not word; another card type, player, subject, counter kind, zone, recipient, amount or event never reads back.
+//! Goal: the w5a writers give the oracle wording of the trigger heads the other writers do not word; another card type, player, subject, counter kind, zone, recipient (the permanent that became the target for the spell that targets it), amount or event never reads back.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -18,7 +18,7 @@ const W5A_REYHAN: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChange":{"what"
 const W5A_LOST: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChangeExcept":{"what":[{"Type":"Land"},{"ControlledBy":"You"}],"except":"Hand","owner":"You","to":"Battlefield"}},{"SpellCast":{"what":[{"Not":{"CastFrom":"Hand"}}],"by":"You"}}]},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Spawn","colors":["Red"],"types":["Creature"],"subtypes":["Spawn"],"power":3,"toughness":3}}}}]}}"#;
 const W5A_VARINA: &str = r#"{"Triggered":{"when":{"Batch":{"Attacks":{"what":[{"Subtype":"Zombie"},{"ControlledBy":"You"}]}}},"effects":[{"Draw":{"count":"Triggering"}},{"Discard":{"count":"Triggering"}},{"GainLife":{"amount":"Triggering"}}]}}"#;
 const W5A_RESTORED: &str = r#"{"Triggered":{"when":{"Batch":{"CountersRemoved":{"what":["This"],"counter":{"Other":"time"}}}},"effects":[{"Scry":{}},{"GainLife":{"amount":1}}]}}"#;
-const W5A_BONECRUSHER: &str = r#"{"Triggered":{"when":{"BecomesTarget":{"what":["This"],"by":["Spell"]}},"effects":[{"DealDamage":{"to":{"ControllerOf":"Triggering"},"amount":2}}]}}"#;
+const W5A_BONECRUSHER: &str = r#"{"Triggered":{"when":{"BecomesTarget":{"what":["This"],"by":["Spell"]}},"effects":[{"DealDamage":{"to":{"ControllerOf":"Dealer"},"amount":2}}]}}"#;
 const W5A_DRAGONBORN: &str = r#"{"Triggered":{"when":{"DealsDamage":{"source":[{"ControlledBy":"You"}],"to":"EachPlayer"}},"if":{"Compare":{"left":"Triggering","op":"Ge","right":5}},"effects":[{"Draw":{}}]}}"#;
 
 const W5A_WASTE_CREATURE_TEXT: &str =
@@ -108,6 +108,7 @@ fn w5a_the_oracle_wording_reads_back(#[case] json: &str, #[case] clause: &str) {
 #[case::dragonborn_greater(&W5A_DRAGONBORN.replace(r#""op":"Ge""#, r#""op":"Gt""#), W5A_DRAGONBORN_TEXT)]
 #[case::bonecrusher_any(&W5A_BONECRUSHER.replace(r#","by":["Spell"]"#, ""), W5A_BONECRUSHER_TEXT)]
 #[case::bonecrusher_three(&W5A_BONECRUSHER.replace(r#""amount":2"#, r#""amount":3"#), W5A_BONECRUSHER_TEXT)]
+#[case::bonecrusher_the_targeted_permanents_controller(&W5A_BONECRUSHER.replace(r#"{"ControllerOf":"Dealer"}"#, r#"{"ControllerOf":"Triggering"}"#), W5A_BONECRUSHER_TEXT)]
 #[case::dragonborn_opponent(&W5A_DRAGONBORN.replace(r#""to":"EachPlayer""#, r#""to":"Opponents""#), W5A_DRAGONBORN_TEXT)]
 fn w5a_a_changed_head_does_not_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(!w5a_written(json, clause), "{json}");
