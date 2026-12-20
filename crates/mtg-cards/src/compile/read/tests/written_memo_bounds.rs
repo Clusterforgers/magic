@@ -1,5 +1,5 @@
-//! Goal: the writers write each ability once per outer call and join the parts of a static three deep at most, so a static with many changes has a bounded number of wordings and writes and keeps its wordings of two and three parts, and a four-part chain is not written.
-use super::super::written_memo::written_count;
+//! Goal: the writers write each ability once per outer call and join the parts of a static three deep at most, so a static with many changes has a bounded number of wordings and writes and keeps its wordings of two and three parts, and a four-part chain is not written; every writer runs once per ability and form while a write lasts, and the wordings kept are those written anew.
+use super::super::written_memo::{local_count, unkept, whole_count, written_count};
 use super::*;
 
 /// Nissa's Zendikon: five changes, each a part another writer joins.
@@ -65,4 +65,63 @@ fn a_part_of_a_part_joins_no_parts_of_its_own() {
 fn an_ability_written_twice_gives_the_same_wordings() {
     let first = written_variants(&ability(ZENDIKON));
     assert_eq!(written_variants(&ability(ZENDIKON)), first);
+}
+
+/// Bello, Bard of the Brambles as its draft spells it, in a Commander precon: six changes for "each non-Equipment
+/// artifact and non-Aura enchantment you control with mana value 4 or greater", which the draft spells "not (not A or
+/// not not B)", so two writers rewrite each part into the compiler's forms (ef1, bl1) and write it again.
+const BELLO: &str = r#"{"Static":{"affected":{"Each":[{"AnyOf":[{"Not":{"AnyOf":[{"Not":{"Type":"Artifact"}},{"Not":{"Not":{"Subtype":"Equipment"}}}]}},{"Not":{"AnyOf":[{"Not":{"Type":"Enchantment"}},{"Not":{"Not":{"Subtype":"Aura"}}}]}}]},{"ControlledBy":"You"},{"Compare":{"stat":"ManaValue","op":"Ge","to":4}}]},"mods":[{"SetPT":{"power":4,"toughness":4}},{"AddKeyword":"Indestructible"},{"AddKeyword":"Haste"},{"AddType":"Creature"},{"AddSubtype":"Elemental"},{"GrantAbility":{"Triggered":{"when":{"DealsDamage":{"source":["This"],"to":"EachPlayer","combat":true}},"effects":[{"Draw":{}}]}}}],"condition":"YourTurn"}}"#;
+
+#[rstest]
+#[case::bello(BELLO, 400, 400)]
+#[case::zendikon(ZENDIKON, 40, 40)]
+fn a_static_written_in_other_forms_runs_every_writer_once_per_form(
+    #[case] json: &str,
+    #[case] most_wholes: usize,
+    #[case] most_writes: usize,
+) {
+    let (wholes, writes) = (whole_count(), written_count());
+    written_variants(&ability(json));
+    let (wholes, writes) = (whole_count() - wholes, written_count() - writes);
+    assert!(wholes <= most_wholes, "{wholes} whole writes");
+    assert!(writes <= most_writes, "{writes} abilities written");
+}
+
+macro_rules! corpus_card {
+    ($slug:literal) => {
+        include_str!(concat!("../../../../cards/", $slug, ".json"))
+    };
+}
+
+/// The abilities of a corpus card.
+fn abilities_of(card: &str) -> Vec<Ability> {
+    let card: serde_json::Value = serde_json::from_str(card).expect("a corpus card");
+    card["faces"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .flat_map(|face| face["abilities"].as_array().cloned().unwrap_or_default())
+        .map(|value| serde_json::from_value::<Ability>(value).expect("an ability"))
+        .collect()
+}
+
+/// Triggers whose event the event writer words after stand-ins: some of what is written inside them holds only in its own
+/// outer call.
+#[rstest]
+#[case::lurking_skirge(corpus_card!("lurking_skirge"))]
+#[case::elrond_lord_of_rivendell(corpus_card!("elrond_lord_of_rivendell"))]
+#[case::harvestrite_host(corpus_card!("harvestrite_host"))]
+#[case::kros_defense_contractor(corpus_card!("kros_defense_contractor"))]
+#[case::creeping_chill(corpus_card!("creeping_chill"))]
+#[case::goldenhide_ox(corpus_card!("goldenhide_ox"))]
+fn the_wordings_kept_are_those_written_anew(#[case] card: &str) {
+    let locals = local_count();
+    for ability in abilities_of(card).iter().chain([&ability(ZENDIKON)]) {
+        let kept = written_variants(ability);
+        assert_eq!(kept, unkept(|| written_variants(ability)), "{ability:?}");
+    }
+    assert!(
+        local_count() > locals,
+        "no write was local to its outer call"
+    );
 }

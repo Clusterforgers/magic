@@ -22,6 +22,11 @@ thread_local! {
     static ZM1_WRITING: Cell<bool> = const { Cell::new(false) };
 }
 
+/// Whether this writer is writing an ability now: the wordings written meanwhile leave out its own.
+pub(super) fn zm1_writing() -> bool {
+    ZM1_WRITING.get()
+}
+
 /// Ends this writer's turn, also when a writer panics.
 struct Zm1Done;
 

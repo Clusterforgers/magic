@@ -654,9 +654,11 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// and the wordings of the oracle text that no template reads ("you" after another player's event, "Then" opening a
 /// sentence, "deals damage equal to its power").
 pub fn written_variants(ability: &Ability) -> Vec<String> {
-    let mut texts = written_variants_all(ability);
-    super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
-    texts
+    super::written_memo::whole(ability, |ability| {
+        let mut texts = written_variants_all(ability);
+        super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
+        texts
+    })
 }
 
 /// [`written_variants`] before the riders are checked.

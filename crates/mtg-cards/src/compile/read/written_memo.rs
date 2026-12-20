@@ -6,6 +6,14 @@
 //! A writer that joins the wordings of two parts of an ability ("gets +2/+2 and can't attack") writes the parts as
 //! parts, and the Oracle text joins at most three ("gets +1/+1 and has flying and lifelink"): a part of a part joins
 //! no parts of its own. Deeper joins would multiply the wordings by the number of each part's wordings at every level.
+//!
+//! The whole wordings of an ability, every writer's, are kept too, while the write that started outside the writers
+//! lasts: the writers that rewrite an ability into another form and write that (ef1, bl1) would otherwise run every
+//! writer again for each path to it, in every outer call. They are kept by whether an outer call is open, the joins,
+//! the pass and whether the event writer is writing, which is all that changes them, with one exception: the table
+//! keys an ability by its joins alone, so inside an outer call a write may take what the event writer's stand-ins
+//! wrote. Such a write, and one under the event writer, is local: it is kept only for its own outer call, and an outer
+//! call whose table holds one keeps what it writes after for itself and takes no wordings from another.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -15,14 +23,38 @@ use crate::ability::Ability;
 /// How many joins may enclose a wording that joins parts of its own: a sentence of three parts at most.
 const MOST_JOINS: u8 = 2;
 
-/// The abilities written so far in the outer call, by the joins around them and their JSON; how deep the calls are.
+/// Whether an outer call is open, the joins around a whole write, whether it is the last-resort pass, whether the
+/// event writer is writing, and the ability's JSON.
+type Whole = (bool, u8, bool, bool, String);
+
+/// A whole write kept: its wordings, the outer call it was written in and whether it holds only there.
+struct Kept {
+    texts: Vec<String>,
+    call: usize,
+    local: bool,
+}
+
+/// The abilities written so far in the outer call, by the joins around them and their JSON, with whether each is local;
+/// how deep the calls are; the whole writes kept, which outer call is open and whether its table holds a local write,
+/// how many whole writes are open and whether the write under way is local.
 #[derive(Default)]
 struct Table {
     depth: usize,
     joins: u8,
-    done: HashMap<(u8, String), Vec<String>>,
+    done: HashMap<(u8, String), (Vec<String>, bool)>,
+    kept: HashMap<Whole, Kept>,
+    call: usize,
+    tainted: bool,
+    open: usize,
+    local: bool,
     #[cfg(test)]
     writes: usize,
+    #[cfg(test)]
+    wholes: usize,
+    #[cfg(test)]
+    locals: usize,
+    #[cfg(test)]
+    unkept: bool,
 }
 
 thread_local! {
@@ -46,28 +78,131 @@ impl Drop for Leave {
 /// `write(ability)`, or the wordings it gave for an equal ability earlier in the same outer call.
 pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> Vec<String> {
     let Ok(json) = serde_json::to_string(ability) else {
+        TABLE.with_borrow_mut(|table| table.local = true);
         return write(ability);
     };
     let key = (TABLE.with_borrow(|table| table.joins), json);
-    if let Some(found) = TABLE.with_borrow(|table| table.done.get(&key).cloned()) {
+    let found = TABLE.with_borrow_mut(|table| {
+        let (texts, local) = table.done.get(&key)?;
+        table.local |= *local;
+        Some(texts.clone())
+    });
+    if let Some(found) = found {
         return found;
     }
-    TABLE.with_borrow_mut(|table| {
+    let outer = TABLE.with_borrow_mut(|table| {
         table.depth += 1;
+        if table.depth == 1 {
+            table.call += 1;
+            table.tainted = false;
+        }
         #[cfg(test)]
         {
             table.writes += 1;
         }
+        std::mem::replace(&mut table.local, super::zm1_events::zm1_writing())
     });
     let leave = Leave;
     let texts = write(ability);
     TABLE.with_borrow_mut(|table| {
+        let local = table.local;
+        table.local = outer || local;
         if table.depth > 1 {
-            table.done.insert(key, texts.clone());
+            table.tainted |= local;
+            if let Some((before, _)) = table.done.insert(key, (texts.clone(), local))
+                && before != texts
+            {
+                // An ability written again inside its own writing is kept as the outer write gave it: what was written
+                // meanwhile may hold the inner wordings.
+                table.local = true;
+                table.tainted = true;
+                let call = table.call;
+                table.kept.retain(|_, kept| kept.call != call);
+            }
         }
     });
     drop(leave);
     texts
+}
+
+/// `write(ability)`, the wordings of every writer, or what it gave for an equal ability earlier in the same write from
+/// outside the writers (see the module documentation).
+pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<String>) -> Vec<String> {
+    #[cfg(test)]
+    if TABLE.with_borrow(|table| table.unkept) {
+        return write(ability);
+    }
+    let json = serde_json::to_string(ability).ok();
+    let key = TABLE.with_borrow(|table| {
+        let inside = table.depth > 0;
+        let writing = super::zm1_events::zm1_writing();
+        json.map(|json| (inside, table.joins, LAST_RESORT.get(), writing, json))
+    });
+    let found = TABLE.with_borrow_mut(|table| {
+        let key = key.as_ref()?;
+        let kept = table.kept.get(key)?;
+        if key.0 && kept.call != table.call && (kept.local || table.tainted) {
+            return None;
+        }
+        table.local |= kept.local;
+        Some(kept.texts.clone())
+    });
+    if let Some(found) = found {
+        return found;
+    }
+    let outer = TABLE.with_borrow_mut(|table| {
+        table.open += 1;
+        #[cfg(test)]
+        {
+            table.wholes += 1;
+        }
+        let writing = key.as_ref().is_none_or(|key| key.3);
+        std::mem::replace(&mut table.local, writing)
+    });
+    let leave = LeaveWhole;
+    let texts = write(ability);
+    TABLE.with_borrow_mut(|table| {
+        let local = table.local;
+        table.local = outer || local;
+        if let Some(key) = key
+            && table.open > 1
+        {
+            // Between outer calls the table is empty: what is written there holds wherever it is asked again. Inside
+            // a call whose table holds a local write, what the table holds besides may hang on it.
+            let local = (local || table.tainted) && key.0;
+            #[cfg(test)]
+            {
+                table.locals += usize::from(local);
+            }
+            let call = table.call;
+            table.kept.insert(
+                key,
+                Kept {
+                    texts: texts.clone(),
+                    call,
+                    local,
+                },
+            );
+        }
+    });
+    drop(leave);
+    texts
+}
+
+/// Leaves a whole write: one less open, and nothing kept once the write from outside the writers returns, also when
+/// the writer panics.
+struct LeaveWhole;
+
+impl Drop for LeaveWhole {
+    fn drop(&mut self) {
+        TABLE.with_borrow_mut(|table| {
+            table.open = table.open.saturating_sub(1);
+            if table.open == 0 {
+                table.kept.clear();
+                table.local = false;
+            }
+        });
+    }
 }
 
 /// Ends the last-resort pass, also when the writer panics.
@@ -143,4 +278,25 @@ pub(super) fn as_parts<T>(write: impl FnOnce() -> T) -> T {
 #[cfg(test)]
 pub(super) fn written_count() -> usize {
     TABLE.with_borrow(|table| table.writes)
+}
+
+/// How many abilities this thread has written whole, every writer anew, for tests that bound the work.
+#[cfg(test)]
+pub(super) fn whole_count() -> usize {
+    TABLE.with_borrow(|table| table.wholes)
+}
+
+/// How many whole writes inside an outer call were local to it, for tests that cover that path.
+#[cfg(test)]
+pub(super) fn local_count() -> usize {
+    TABLE.with_borrow(|table| table.locals)
+}
+
+/// `write()` with no whole wordings kept, as every writer wrote before they were, for tests that hold the two equal.
+#[cfg(test)]
+pub(super) fn unkept<T>(write: impl FnOnce() -> T) -> T {
+    TABLE.with_borrow_mut(|table| table.unkept = true);
+    let texts = write();
+    TABLE.with_borrow_mut(|table| table.unkept = false);
+    texts
 }

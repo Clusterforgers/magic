@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use crate::assemble::Assembled;
 use crate::deck::ReadDiffers;
 use crate::draft::ReadState;
+use crate::proposal::ClauseReport;
 use crate::support::{Caps, PrintedCard, SupportRecord};
 
 /// What one card was found to be, each part filled the first time it is asked for.
@@ -27,6 +28,8 @@ pub(crate) struct Decided {
     pub(crate) assembled: Option<Assembled>,
     /// The clauses the card's draft reads back as other text.
     pub(crate) differs: Option<Vec<ReadDiffers>>,
+    /// The clauses of the printed text the card's draft reads back as other text, from its writers.
+    pub(crate) draft_differs: Option<Vec<ClauseReport>>,
 }
 
 impl Decided {
@@ -39,6 +42,7 @@ impl Decided {
             draft_state: None,
             assembled: None,
             differs: None,
+            draft_differs: None,
         }
     }
 }

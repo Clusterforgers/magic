@@ -12,8 +12,8 @@ use crate::assemble::{Assembled, assemble_record};
 use crate::card::{Card, ImplStatus, TokenFile};
 use crate::draft::{Draft, DraftRules, ReadState};
 use crate::pretty::pretty;
-use crate::proposal::differing;
 use crate::proposal::partial::{Mark, PartialProof};
+use crate::proposal::{ClauseReport, differing};
 use crate::support::{Caps, PrintedCard, Support, SupportRecord, held_back, support};
 use crate::validate::{Problem, check_card, check_printed, check_token};
 
@@ -548,8 +548,25 @@ impl Library {
         if self.outranks_draft(id, rules, &support(rules, printed, caps), draft) {
             return None;
         }
-        draft.runs(printed, caps)?;
+        draft.runs_by(printed, caps, || self.draft_differs(draft, printed, caps))?;
         Some(draft.state_for(printed))
+    }
+
+    /// The clauses of `printed` the card's draft reads back as other text ([`Draft::differs`]), kept like every
+    /// decision: the support and the draft state of a card both ask, and a read back runs every writer of the draft.
+    fn draft_differs(
+        &self,
+        draft: &Draft,
+        printed: &PrintedCard,
+        caps: &Caps,
+    ) -> Vec<ClauseReport> {
+        self.decisions.get(
+            printed,
+            caps,
+            |decided| decided.draft_differs.clone(),
+            || draft.differs(printed),
+            |decided, differs| decided.draft_differs = Some(differs),
+        )
     }
 
     /// The rules that decide an imported card and their support record, by the precedence of the Read tier: a rules
@@ -599,14 +616,16 @@ impl Library {
         if let Some(draft) = self.drafts.get(id)
             && !self.outranks_draft(id, rules, &record, draft)
         {
-            if let Some(read) = draft.record(printed, caps) {
+            if let Some(read) =
+                draft.record_by(printed, caps, || self.draft_differs(draft, printed, caps))
+            {
                 return (Some(&draft.card), read, true);
             }
             if !record.support.runs_whole()
                 && record.support != Support::Partial
                 && draft.state_for(printed) == ReadState::Approved
             {
-                let differs = draft.differs(printed);
+                let differs = self.draft_differs(draft, printed, caps);
                 if !differs.is_empty() {
                     record = held_back(printed, Some(&draft.card), &differs);
                 }
