@@ -10,6 +10,7 @@
         {
           "Triggered": {
             "when": { "SpellCast": { "what": ["This"], "by": "You" } },
+            "from": "Stack",
             "effects": [
               { "LookAtTop": { "count": 14, "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },

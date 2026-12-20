@@ -14,6 +14,7 @@
             "when": {
               "Caused": { "inner": { "Discarded": { "what": ["This"] } }, "by": "Opponents" }
             },
+            "from": "Graveyard",
             "effects": [{ "Move": { "what": "This", "to": "Hand" } }]
           }
         }

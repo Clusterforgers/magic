@@ -12,7 +12,7 @@
             "targets": [
               {
                 "what": {
-                  "Object": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
+                  "Object": [{ "Type": "Creature" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
                 }
               }
             ],
@@ -22,6 +22,7 @@
         {
           "Triggered": {
             "when": { "Discarded": { "what": ["This"] } },
+            "from": "Graveyard",
             "effects": [
               {
                 "Pay": {

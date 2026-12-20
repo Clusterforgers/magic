@@ -10,6 +10,7 @@
         {
           "Triggered": {
             "when": { "SpellCast": { "what": ["This"] } },
+            "from": "Stack",
             "targets": [
               { "what": { "Object": [{ "Not": "Colorless" }] }, "bounds": { "min": 0, "max": 1 } }
             ],

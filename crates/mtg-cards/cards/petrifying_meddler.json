@@ -11,6 +11,7 @@
         {
           "Triggered": {
             "when": { "SpellCast": { "what": ["This"] } },
+            "from": "Stack",
             "targets": [
               { "what": { "Object": [{ "Type": "Creature" }] }, "bounds": { "min": 0, "max": 1 } }
             ],

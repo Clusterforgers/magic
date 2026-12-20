@@ -94,7 +94,6 @@ fn draws(when: &str) -> String {
     r#"{"AnyOf":[{"ZoneChange":{"to":"Battlefield","what":["This"]}},{"Did":{"action":"Transformed","what":["This"]}}]}"#,
     "Whenever ~ enters or transforms into ~, draw a card."
 )]
-#[case::cast_this(r#"{"SpellCast":{"what":["This"]}}"#, "When you cast ~, draw a card.")]
 #[case::historic(
     r#"{"SpellCast":{"by":"You","what":[{"AnyOf":[{"Supertype":"Legendary"},{"Type":"Artifact"},{"Subtype":"Saga"}]}]}}"#,
     "Whenever you cast a historic spell, draw a card."

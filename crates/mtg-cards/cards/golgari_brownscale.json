@@ -10,6 +10,7 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "from": "Graveyard", "to": "Hand" } },
+            "from": "Hand",
             "effects": [{ "GainLife": { "amount": 2 } }]
           }
         },

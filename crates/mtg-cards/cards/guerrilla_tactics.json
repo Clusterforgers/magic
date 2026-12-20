@@ -18,6 +18,7 @@
             "when": {
               "Caused": { "inner": { "Discarded": { "what": ["This"] } }, "by": "Opponents" }
             },
+            "from": "Graveyard",
             "targets": [{ "what": "AnyTarget" }],
             "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 4 } }]
           }

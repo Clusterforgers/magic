@@ -60,6 +60,7 @@ mod mana_cost_abilities;
 mod memory_after_leaving;
 mod once_a_game;
 mod optional_triggers;
+mod own_zone_triggers;
 mod owner_left_abilities;
 mod p158_had_to_attack;
 mod p158_loyalty_twice;

@@ -148,8 +148,7 @@ use super::statics;
 use super::subtypes::plural_subtype;
 use super::token_binds::TOKENS;
 use super::triggers::{
-    article, cast_itself, condition_text, cycled_itself, graveyard_itself, itself_acts,
-    leaves_itself, pattern_text, targeted_itself,
+    article, condition_text, itself_acts, leaves_itself, pattern_text, targeted_itself,
 };
 use super::where_x;
 use crate::ability::{Ability, Activators, Limit, Timing};
@@ -894,6 +893,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::dt1_damage::dt1_for_each_wordings(ability, written_variants, &mut texts);
     super::dt1_damage::dt1_target_wordings(ability, written_variants, &mut texts);
     super::dt1_damage::dt1_equal_wordings(ability, &mut texts);
+    // The card's own move by a trigger in the graveyard it went to names no zone.
+    super::zm1_events::zm1a_own_move_wordings(ability, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
@@ -1335,10 +1336,11 @@ fn mana_trigger_texts(ability: &Ability) -> Vec<String> {
     }
 }
 
-/// The zone a triggered ability works from, as the wording of its event and effects implies.
+/// The zone a triggered ability works from, as the wording of its event and effects implies: an event of the card itself
+/// off the battlefield where it triggers (CR 113.6j).
 fn written_from(when: &TriggerPattern, effects: &[Effect]) -> ZoneKind {
-    if cast_itself(when) {
-        ZoneKind::Stack
+    if let Some(zone) = crate::r1136j_own_zone::r1136j_own_zone(when) {
+        zone
     } else if matches!(when, TriggerPattern::ZoneChange { what, .. } if what.0 == [Pred::HauntedBy(Ref::This)])
     {
         // "When the creature ~ haunts dies" works from exile (CR 702.55b).
@@ -1352,9 +1354,7 @@ fn written_from(when: &TriggerPattern, effects: &[Effect]) -> ZoneKind {
     } else if super::gn1ct_grants::gn1ct_leaves_itself(when) {
         // "When ~ dies, return it to the battlefield": a leaves-the-battlefield ability looks back (CR 603.10a).
         ZoneKind::Battlefield
-    } else if cycled_itself(when)
-        || graveyard_itself(when)
-        || returns_itself(effects)
+    } else if returns_itself(effects)
         || from_graveyard::pays_to_return(effects)
         || super::t20e_payments::t20e_from_graveyard(effects)
     {

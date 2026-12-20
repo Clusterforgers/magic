@@ -11,6 +11,7 @@
         {
           "Triggered": {
             "when": { "SpellCast": { "what": ["This"] } },
+            "from": "Stack",
             "targets": [
               {
                 "what": {

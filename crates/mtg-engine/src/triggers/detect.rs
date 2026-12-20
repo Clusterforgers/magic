@@ -27,7 +27,7 @@ pub use by_hand::{ByHandDue, due};
 
 use super::{DelayedId, Triggered, x_read};
 use crate::abilities::{AbilityRef, AbilitySource, Cause};
-use crate::ability_reader::{abilities_of, provided_here, working_here, works_from};
+use crate::ability_reader::{abilities_of, provided_here, working_here};
 use crate::characteristics::{controller_of, controller_of_object};
 use crate::choose::{Choices, Target};
 use crate::combat::{AttackTarget, DamageForm, DamageTarget};
@@ -3213,19 +3213,17 @@ fn object_triggers(
         if mana_trigger(&rules).is_some() {
             continue;
         }
-        // "When ~ is put into a graveyard from anywhere" works from the graveyard and looks back at the battlefield.
-        let from_anywhere = zone == ZoneKind::Battlefield
-            && *from == ZoneKind::Graveyard
-            && matches!(
-                when,
-                TriggerPattern::ZoneChange { what, from: None, to: Some(ZoneKind::Graveyard) } if *what == Selector::this()
-            );
-        if works_from(&rules) != Some(zone)
-            && !from_anywhere
-            && !crate::l292_haunt::works_here_too(&rules, zone)
-        {
-            continue;
-        }
+        // Only the events that function in this zone trigger here (CR 113.6j): "When you cast this spell and whenever
+        // it attacks" on the stack for its cast, on the battlefield for its attacks.
+        let when = if crate::l292_haunt::works_here_too(&rules, zone) {
+            std::borrow::Cow::Borrowed(when)
+        } else {
+            let Some(working) = crate::r1136j_zones::r1136j_working(when, *from, zone) else {
+                continue;
+            };
+            working
+        };
+        let when = &*when;
         let mut scope = Scope::announcing(state, controller, source).with_caused(used.caused);
         scope.granter_player = crate::abilities::effect_controller(state, address.source);
         for cause in causes(when, happened, &scope) {
