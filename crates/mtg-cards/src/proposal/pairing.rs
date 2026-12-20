@@ -1,5 +1,7 @@
 //! Pairing: which ability of a proposal stands for which clause of the printed text, and whether the renderers write it back as that clause.
 
+use std::collections::HashSet;
+
 use super::blame;
 use super::blocks;
 use super::{ClauseReport, ClauseState, Stray};
@@ -789,7 +791,7 @@ impl<'a> Pairer<'a> {
             if self.taken[at - 1] || self.taken[at] {
                 continue;
             }
-            let written = shared_texts(&abilities[at - 1], &abilities[at]);
+            let written = self.shared_texts(at);
             if written.is_empty() {
                 continue;
             }
@@ -1609,17 +1611,21 @@ fn tiered_spell(ability: &Ability) -> bool {
     )
 }
 
-/// The sentences both of two different abilities of one kind write; none for two equal abilities, which a card never
-/// prints as one sentence.
-fn shared_texts(first: &Ability, second: &Ability) -> Vec<String> {
-    if first == second || kinds_of(first) != kinds_of(second) {
-        return Vec::new();
+impl Pairer<'_> {
+    /// The sentences both of the abilities at `at - 1` and `at` write, in the first one's order, when they are two
+    /// different abilities of one kind; none for two equal abilities, which a card never prints as one sentence.
+    fn shared_texts(&mut self, at: usize) -> Vec<String> {
+        let (first, second) = (&self.abilities[at - 1], &self.abilities[at]);
+        if first == second || kinds_of(first) != kinds_of(second) {
+            return Vec::new();
+        }
+        let theirs = self.written(at);
+        let theirs: HashSet<&str> = theirs.iter().map(String::as_str).collect();
+        self.written(at - 1)
+            .into_iter()
+            .filter(|text| theirs.contains(text.as_str()))
+            .collect()
     }
-    let theirs = written_variants(second);
-    written_variants(first)
-        .into_iter()
-        .filter(|text| theirs.contains(text))
-        .collect()
 }
 
 #[cfg(test)]
@@ -1651,7 +1657,7 @@ mod shared_tests {
     //! Goal: two different abilities of one kind read as one sentence when both write it, and never two equal abilities or abilities without a common sentence.
     use rstest::rstest;
 
-    use super::shared_texts;
+    use super::Pairer;
     use crate::ability::Ability;
 
     const VAMPIRE: &str = r#""when":{"SpellCast":{"what":[{"Subtype":"Vampire"},"Other"],"by":"You"}},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Vampire","colors":["Black"],"types":["Creature"],"subtypes":["Vampire"],"power":1,"toughness":1}}}}]"#;
@@ -1678,7 +1684,9 @@ mod shared_tests {
         #[case] second: String,
         #[case] shared: Option<&str>,
     ) {
-        let found = shared_texts(&ability(&first), &ability(&second));
+        let abilities = [ability(&first), ability(&second)];
+        let mut pairer = Pairer::new(0, &abilities, &[], (None, Vec::new(), ("", String::new())));
+        let found = pairer.shared_texts(1);
         match shared {
             Some(text) => assert!(found.iter().any(|found| found == text), "{found:?}"),
             None => assert!(found.is_empty(), "{found:?}"),
@@ -1763,5 +1771,35 @@ mod w19r_tests {
     #[test]
     fn nothing_is_shown_without_a_wording() {
         assert_eq!(closest(Vec::new(), "Draw a card."), None);
+    }
+}
+
+#[cfg(test)]
+mod written_tests {
+    //! Goal: a pairing writes each ability once, whichever passes ask for its wordings, and they are the wordings the
+    //! renderers write.
+    use super::Pairer;
+    use crate::ability::Ability;
+    use crate::compile::written_variants;
+
+    const DRAW: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Draw":{}}]}}"#;
+    const GAIN: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"GainLife":{"amount":3}}]}}"#;
+
+    #[test]
+    fn the_shared_sentences_keep_the_wordings_for_the_other_passes() {
+        let abilities: Vec<Ability> = [DRAW, GAIN]
+            .iter()
+            .map(|json| serde_json::from_str(json).unwrap_or_else(|error| panic!("{error}")))
+            .collect();
+        let mut pairer = Pairer::new(0, &abilities, &[], (None, Vec::new(), ("", String::new())));
+        assert!(pairer.written.iter().all(Option::is_none));
+        let shared = pairer.shared_texts(1);
+        assert!(shared.is_empty(), "{shared:?}");
+        for (at, ability) in abilities.iter().enumerate() {
+            let kept = pairer.written[at].clone().unwrap_or_default();
+            assert!(!kept.is_empty(), "{ability:?}");
+            assert_eq!(kept, written_variants(ability));
+            assert_eq!(pairer.written(at), kept);
+        }
     }
 }

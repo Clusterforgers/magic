@@ -800,7 +800,8 @@ fn coverage_holds_back_the_compiled_rules_the_server_holds_back() {
         hand_written: &hand_written,
         caps: &caps,
         names: BTreeSet::from(["test journey".to_owned()]),
-        tokens: Vec::new(),
+        tokens: Some(Library::default()),
+        token_ids: BTreeSet::new(),
     };
     let (state, blockers) = judge_compiled(&card, &journey, &compiled, &context);
     assert_eq!(state, server.support);
@@ -813,4 +814,28 @@ fn coverage_holds_back_the_compiled_rules_the_server_holds_back() {
     let (state, _) = judge_compiled(fresh, &journey, &compiled, &context);
     assert_eq!(state, Support::Verified);
     assert_eq!(analyzed_alone(journey, &caps).support, Support::Verified);
+}
+
+/// The blocker a state names without its clauses: none for a state that plays, its reason for one that never does; the
+/// clauses name those of `Partial` and `Manual`, so a rules file that plays is judged without compiling its card.
+#[rstest]
+#[case::verified(Support::Verified, Some(&[][..]))]
+#[case::read(Support::Read, Some(&[][..]))]
+#[case::forge(Support::Forge, Some(&[][..]))]
+#[case::unverified(Support::Unverified, Some(&[][..]))]
+#[case::stale(Support::Stale, Some(&["stale"][..]))]
+#[case::unplayable(Support::Unplayable, Some(&["unplayable"][..]))]
+#[case::partial(Support::Partial, None)]
+#[case::manual(Support::Manual, None)]
+fn a_settled_state_names_its_blockers_without_clauses(
+    #[case] state: Support,
+    #[case] named: Option<&[&str]>,
+) {
+    let named = named.map(|rules| {
+        rules
+            .iter()
+            .map(|rule| Blocker::Rules((*rule).to_owned()))
+            .collect::<BTreeSet<_>>()
+    });
+    assert_eq!(settled_blockers(state), named);
 }
