@@ -30,6 +30,19 @@ describe('useSecondTick', () => {
     expect(shown('c')).toBe(1_000_000)
   })
 
+  it('gives every read in one render the same time, also when the reads fall in two seconds', () => {
+    // Each read of the clock lands in another second, as on a busy machine between React's two reads of a render.
+    let reads = 0
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => (reads++ % 2 === 0 ? 1_000_500 : 1_001_500))
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    render(<Probe on={false} id="a" />)
+    const logged = errors.mock.calls.flat().join(' ')
+    clock.mockRestore()
+    errors.mockRestore()
+    expect(logged).not.toMatch(/getSnapshot/)
+    expect([1_000_000, 1_001_000]).toContain(shown('a'))
+  })
+
   it('runs no interval while every caller is off, and stops when the last one goes', () => {
     vi.useFakeTimers()
     const intervals = vi.spyOn(globalThis, 'setInterval')

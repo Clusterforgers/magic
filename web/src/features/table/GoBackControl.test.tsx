@@ -123,7 +123,8 @@ describe('a go-back request over other people’s passes', () => {
     const { voteGoBack, user } = renderRequest({ goBackRequest: requestOf(1, [0]) }, seats)
     const group = screen.getByRole('group', { name: 'Go-back request' })
     expect(group).toHaveTextContent(/wants to go back to the precombat main phase/)
-    expect(group).toHaveTextContent('15 s left')
+    // The request was made as the test began, so a slow render may take some of its 15 seconds.
+    expect(group).toHaveTextContent(/1[0-5] s left/)
     await user.click(within(group).getByRole('button', { name: 'Allow' }))
     await user.click(within(group).getByRole('button', { name: 'Decline' }))
     expect(voteGoBack.mock.calls).toEqual([[true], [false]])
