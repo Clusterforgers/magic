@@ -10,26 +10,20 @@
         {
           "Triggered": {
             "when": {
-              "ZoneChange": {
-                "what": [
-                  {
-                    "AnyOf": [
-                      "This",
-                      {
-                        "Not": {
-                          "AnyOf": [
-                            { "Not": { "Type": "Creature" } },
-                            { "Not": { "Compare": { "stat": "Power", "op": "Le", "to": 3 } } },
-                            { "Not": { "ControlledBy": "You" } },
-                            { "Not": "Other" }
-                          ]
-                        }
-                      }
-                    ]
+              "AnyOf": [
+                { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+                {
+                  "ZoneChange": {
+                    "what": [
+                      { "Type": "Creature" },
+                      "Other",
+                      { "ControlledBy": "You" },
+                      { "Compare": { "stat": "Power", "op": "Le", "to": 3 } }
+                    ],
+                    "to": "Battlefield"
                   }
-                ],
-                "to": "Battlefield"
-              }
+                }
+              ]
             },
             "effects": [{ "PutCounters": { "on": "This", "counter": { "Other": "quest" } } }]
           }

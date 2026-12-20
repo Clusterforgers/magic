@@ -73,6 +73,7 @@ mod copy_spells;
 mod cost_conditions;
 mod costs;
 mod counters;
+mod cp1_optional;
 mod create;
 mod created_other;
 mod cx8_wholes;

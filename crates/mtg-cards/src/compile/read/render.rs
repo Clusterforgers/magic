@@ -910,6 +910,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::bl1_animate::bl1_animate_wordings(ability, written_variants, &mut texts);
     // A comparison of a number a condition picks, written as the condition (bl1).
     super::bl1_conditions::bl1_plain_condition_wordings(ability, written_variants, &mut texts);
+    // Optional steps and payments in the forms their data keeps them, and searches of your own zones (cp1).
+    super::cp1_optional::cp1_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
