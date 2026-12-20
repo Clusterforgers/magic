@@ -47,6 +47,89 @@ pub(super) fn cp3_wordings(
     super::cp3_effects::cp3_effect_wordings(ability, written, texts);
 }
 
+/// Two statics of the same objects under a condition and under its opposite, said as one: "Enchanted creature gets +2/+1
+/// as long as it's black. Otherwise, it gets -1/-2."
+pub(super) fn cp3_otherwise_texts(
+    first: &Ability,
+    second: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+) -> Vec<String> {
+    let (
+        Ability::Static {
+            affected,
+            condition: Some(held),
+            ..
+        },
+        Ability::Static {
+            affected: same,
+            mods,
+            condition: Some(opposite),
+            defining: false,
+            from: ZoneKind::Battlefield,
+        },
+    ) = (first, second)
+    else {
+        return Vec::new();
+    };
+    if affected != same || !negated(held, opposite) {
+        return Vec::new();
+    }
+    let predicates = super::statics::predicate_variants(mods, false, false, true);
+    let mut found = Vec::new();
+    for sentence in written(first) {
+        let sentence = sentence.trim_end_matches('.');
+        for predicate in &predicates {
+            let text = format!("{sentence}. Otherwise, it {predicate}.");
+            if !found.contains(&text) {
+                found.push(text);
+            }
+        }
+    }
+    found
+}
+
+/// Whether the second condition is the first's opposite: its negation, or the same test with one quality negated ("is
+/// black" and "is not black").
+fn negated(held: &Condition, other: &Condition) -> bool {
+    if let Condition::Not(inner) = other {
+        return **inner == *held;
+    }
+    let one_negated = |first: &[Pred], second: &[Pred]| {
+        let differ: Vec<(&Pred, &Pred)> = first
+            .iter()
+            .zip(second)
+            .filter(|(one, two)| one != two)
+            .collect();
+        first.len() == second.len()
+            && matches!(differ.as_slice(), [(one, Pred::Not(two))] if **two == **one)
+    };
+    match (held, other) {
+        (
+            Condition::Matches {
+                subject,
+                selector: Selector(first),
+            },
+            Condition::Matches {
+                subject: same,
+                selector: Selector(second),
+            },
+        ) => subject == same && one_negated(first, second),
+        (
+            Condition::Compare {
+                left: Amount::Count(Selector(first)),
+                op,
+                right,
+            },
+            Condition::Compare {
+                left: Amount::Count(Selector(second)),
+                op: same_op,
+                right: same_right,
+            },
+        ) => op == same_op && right == same_right && one_negated(first, second),
+        _ => false,
+    }
+}
+
 /// The wordings of a static ability whose condition no other writer words, before or after its sentence.
 fn cp3_static_wordings(ability: &Ability, texts: &mut Vec<String>) {
     let Ability::Static {

@@ -1,4 +1,4 @@
-//! Goal: a static ability's condition reads back before or after its sentence with the object it names as "it", a change of power and toughness reads back counted by any amount ("for each", "where X is", "other", "it" and "them" in the count), and a continuous effect of a resolving ability reads back with its verbs of change, its duration before or after it, the objects of the trigger event, its types in one phrase and the player gaining control; data with another color, controller, count, comparison, duration, counter, type or player never does.
+//! Goal: a static ability's condition reads back before or after its sentence with the object it names as "it", a change of power and toughness reads back counted by any amount ("for each", "where X is", "other", "it" and "them" in the count),, two statics under a condition and its opposite read back as one with "Otherwise", and a continuous effect of a resolving ability reads back with its verbs of change, its duration before or after it, the objects of the trigger event, its types in one phrase and the player gaining control; data with another color, controller, count, comparison, duration, counter, type or player never does.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -94,6 +94,15 @@ const CP3_OTHER_COUNTER_MISS: &str = r#"{"Triggered":{"when":{"ZoneChange":{"wha
 const CP3_OTHER_LAND_TYPE_MISS: &str = r#"{"Triggered":{"when":{"BecomesMonstrous":{"what":["This"]}},"targets":[{"what":{"Object":[{"Type":"Land"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"AddSubtype":"Swamp"}],"duration":"Forever"}}]}}"#;
 const CP3_CREATURES_ONLY_MISS: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Continuous":{"affected":{"Each":[{"Subtype":"Vehicle"},{"ControlledBy":"You"}]},"mods":[{"AddType":"Creature"}],"duration":"UntilEndOfTurn"}}]}}"#;
 
+const CP3_TEZZERET: &str = r#"{"Loyalty":{"cost":"Zero","targets":[{"what":{"Object":[{"Type":"Artifact"},{"ControlledBy":"You"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetPT":{"power":5,"toughness":5}},{"AddType":"Creature"}],"duration":"UntilYourNextTurn"}}]}}"#;
+const CP3_TEZZERET_TEXT: &str = "0: Until your next turn, target artifact you control becomes a 5/5 creature in addition to its other types.";
+const CP3_NISSA_VITAL_FORCE: &str = r#"{"Loyalty":{"cost":{"Plus":1},"targets":[{"what":{"Object":[{"Type":"Land"},{"ControlledBy":"You"}]}}],"effects":[{"Untap":{"what":{"Target":0}}},{"Continuous":{"affected":{"Target":0},"mods":[{"SetPT":{"power":5,"toughness":5}},{"AddSubtype":"Elemental"},{"AddType":"Creature"},{"AddKeyword":"Haste"}],"duration":"UntilYourNextTurn"}}]}}"#;
+const CP3_NISSA_VITAL_FORCE_TEXT: &str = "+1: Untap target land you control. Until your next turn, it becomes a 5/5 Elemental creature with haste. It's still a land.";
+
+const CP3_LAND_ANIMATED: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":[{"Type":"Land"},{"ControlledBy":"You"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetPT":{"power":3,"toughness":3}},{"AddSubtype":"Elemental"},{"AddType":"Creature"}],"duration":"UntilEndOfTurn"}}]}}"#;
+const CP3_LAND_ANIMATED_TEXT: &str = "When this creature enters, target land you control becomes a 3/3 Elemental creature until end of turn. It's still a land.";
+const CP3_LAND_ANIMATED_BARE_TEXT: &str = "When this creature enters, target land you control becomes a 3/3 Elemental creature until end of turn.";
+
 #[rstest]
 #[case::leading_condition_it(CP3_FISTS_OF_THE_DEMIGOD, CP3_FISTS_OF_THE_DEMIGOD_TEXT)]
 #[case::any_player_controls(CP3_KNIGHT_OF_GRACE, CP3_KNIGHT_OF_GRACE_TEXT)]
@@ -132,7 +141,9 @@ const CP3_CREATURES_ONLY_MISS: &str = r#"{"Triggered":{"when":{"ZoneChange":{"wh
 #[case::all_creatures_blocking(CP3_THE_WRETCHED, CP3_THE_WRETCHED_TEXT)]
 #[case::becomes_in_addition(CP3_SEALOCK_MONSTER, CP3_SEALOCK_MONSTER_TEXT)]
 #[case::until_end_of_turn_before(CP3_SARKHAN_DRAGON_ASCENDANT, CP3_SARKHAN_DRAGON_ASCENDANT_TEXT)]
-#[case::become_artifact_creatures(CP3_THE_THANOS_COPTER, CP3_THE_THANOS_COPTER_TEXT)]
+#[case::land_still_a_land(CP3_LAND_ANIMATED, CP3_LAND_ANIMATED_TEXT)]
+#[case::creature_in_addition(CP3_TEZZERET, CP3_TEZZERET_TEXT)]
+#[case::still_a_land_after_the_duration(CP3_NISSA_VITAL_FORCE, CP3_NISSA_VITAL_FORCE_TEXT)]
 fn cp3_writes_the_print(#[case] json: &str, #[case] clause: &str) {
     assert!(cp3_written(json, clause), "{clause}");
 }
@@ -164,6 +175,70 @@ fn cp3_writes_the_print(#[case] json: &str, #[case] clause: &str) {
 #[case::other_counter(CP3_OTHER_COUNTER_MISS, CP3_SHIELD_BROKER_TEXT)]
 #[case::other_land_type(CP3_OTHER_LAND_TYPE_MISS, CP3_SEALOCK_MONSTER_TEXT)]
 #[case::creatures_only(CP3_CREATURES_ONLY_MISS, CP3_THE_THANOS_COPTER_TEXT)]
+#[case::types_added_not_set(CP3_THE_THANOS_COPTER, CP3_THE_THANOS_COPTER_TEXT)]
+#[case::land_without_still(CP3_LAND_ANIMATED, CP3_LAND_ANIMATED_BARE_TEXT)]
 fn cp3_near_misses_stay_apart(#[case] json: &str, #[case] clause: &str) {
     assert!(!cp3_written(json, clause), "{clause}");
+}
+
+const CP3_PHYREXIAN_BOON_BLACK: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":2,"toughness":1}}],"condition":{"Matches":{"subject":"Attached","selector":[{"Type":"Creature"},{"Color":"Black"}]}}}}"#;
+const CP3_PHYREXIAN_BOON_OTHERWISE: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":-1,"toughness":-2}}],"condition":{"Matches":{"subject":"Attached","selector":[{"Type":"Creature"},{"Not":{"Color":"Black"}}]}}}}"#;
+const CP3_PHYREXIAN_BOON_NOT_WHITE: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":-1,"toughness":-2}}],"condition":{"Matches":{"subject":"Attached","selector":[{"Type":"Creature"},{"Not":{"Color":"White"}}]}}}}"#;
+const CP3_PHYREXIAN_BOON_TEXT: &str =
+    "Enchanted creature gets +2/+1 as long as it's black. Otherwise, it gets -1/-2.";
+const CP3_TAHNGARTHS_RAGE_ATTACKING: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":3,"toughness":0}}],"condition":{"Matches":{"subject":"Attached","selector":[{"Type":"Creature"},"Attacking"]}}}}"#;
+const CP3_TAHNGARTHS_RAGE_OTHERWISE: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":-2,"toughness":-1}}],"condition":{"Matches":{"subject":"Attached","selector":[{"Type":"Creature"},{"Not":"Attacking"}]}}}}"#;
+const CP3_TAHNGARTHS_RAGE_TEXT: &str =
+    "Enchanted creature gets +3/+0 as long as it's attacking. Otherwise, it gets -2/-1.";
+const CP3_MISHRAS_DOMINATION_YOURS: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":2,"toughness":2}}],"condition":{"Compare":{"left":{"Count":[{"Is":"Attached"},{"ControlledBy":"You"}]},"op":"Ge","right":1}}}}"#;
+const CP3_MISHRAS_DOMINATION_OTHERWISE: &str = r#"{"Static":{"affected":"Attached","mods":["CantBlock"],"condition":{"Compare":{"left":{"Count":[{"Is":"Attached"},{"Not":{"ControlledBy":"You"}}]},"op":"Ge","right":1}}}}"#;
+const CP3_MISHRAS_DOMINATION_OPPONENTS: &str = r#"{"Static":{"affected":"Attached","mods":["CantBlock"],"condition":{"Compare":{"left":{"Count":[{"Is":"Attached"},{"ControlledBy":"Opponents"}]},"op":"Ge","right":1}}}}"#;
+const CP3_MISHRAS_DOMINATION_TEXT: &str =
+    "As long as you control enchanted creature, it gets +2/+2. Otherwise, it can't block.";
+
+/// Whether some wording of the two statics as one sentence is the clause.
+fn cp3_pair_written(first: &str, second: &str, clause: &str) -> bool {
+    crate::compile::read::static_pair_texts(&ability(first), &ability(second))
+        .iter()
+        .any(|wording| same_written_text(wording, clause))
+}
+
+#[rstest]
+#[case::color(
+    CP3_PHYREXIAN_BOON_BLACK,
+    CP3_PHYREXIAN_BOON_OTHERWISE,
+    CP3_PHYREXIAN_BOON_TEXT,
+    true
+)]
+#[case::other_color(
+    CP3_PHYREXIAN_BOON_BLACK,
+    CP3_PHYREXIAN_BOON_NOT_WHITE,
+    CP3_PHYREXIAN_BOON_TEXT,
+    false
+)]
+#[case::state(
+    CP3_TAHNGARTHS_RAGE_ATTACKING,
+    CP3_TAHNGARTHS_RAGE_OTHERWISE,
+    CP3_TAHNGARTHS_RAGE_TEXT,
+    true
+)]
+#[case::controller(
+    CP3_MISHRAS_DOMINATION_YOURS,
+    CP3_MISHRAS_DOMINATION_OTHERWISE,
+    CP3_MISHRAS_DOMINATION_TEXT,
+    true
+)]
+#[case::opponent_controls(
+    CP3_MISHRAS_DOMINATION_YOURS,
+    CP3_MISHRAS_DOMINATION_OPPONENTS,
+    CP3_MISHRAS_DOMINATION_TEXT,
+    false
+)]
+fn cp3_otherwise_is_the_opposite_condition(
+    #[case] first: &str,
+    #[case] second: &str,
+    #[case] clause: &str,
+    #[case] reads: bool,
+) {
+    assert_eq!(cp3_pair_written(first, second, clause), reads, "{clause}");
 }

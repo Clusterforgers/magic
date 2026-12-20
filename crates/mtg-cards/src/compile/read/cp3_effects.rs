@@ -16,6 +16,7 @@ use crate::modify::{Duration, Modification};
 use crate::refs::{Pred, Ref, Selector, TargetSpec, Targetable};
 use crate::trigger::TriggerPattern;
 use crate::value::Amount;
+use mtg_core::card::CardType;
 
 /// The stand-in change's words for one object and for a group.
 const STAND_IN: [(&str, bool); 2] = [("gets +7/+13", false), ("get +7/+13", true)];
@@ -185,6 +186,19 @@ fn changed_in_place(
                     found.extend(in_place(&text, place, words, &each, duration));
                 }
             }
+            let land = lands(ability, affected);
+            for animation in animations(mods, plural) {
+                for animation in [animation.clone(), format!("each {animation}")] {
+                    found.extend(still_land(
+                        &text,
+                        place,
+                        (words, plural),
+                        &animation,
+                        duration,
+                        land,
+                    ));
+                }
+            }
         }
     }
 }
@@ -206,21 +220,8 @@ fn in_place(
             .filter_map(|stop| text[..place].rfind(stop).map(|at| at + stop.len()))
             .max();
         let subject = start.map_or("", |start| &text[start..place]);
-        // Lands made creatures are still lands, which the print says after the sentence.
-        let still = if !predicate.starts_with("become") || !predicate.contains("creature") {
-            None
-        } else if subject.contains("lands") {
-            Some(". They're still lands")
-        } else if subject.contains("land") {
-            Some(". It's still a land")
-        } else {
-            None
-        };
         for back in backs(duration) {
             found.push(format!("{}{predicate}{back}{rest}", &text[..place]));
-            if let Some(still) = still {
-                found.push(format!("{}{predicate}{back}{still}{rest}", &text[..place]));
-            }
         }
         // The duration before the sentence when the subject opens it: "Until end of turn, ~ becomes a Dragon ...".
         if let Some(start) = start
@@ -257,6 +258,57 @@ fn in_place(
     found
 }
 
+/// The stand-in text with a land made a creature in place of the stand-in's words, the sentence that it is still a land
+/// after it.
+fn still_land(
+    text: &str,
+    place: usize,
+    (words, plural): (&str, bool),
+    animation: &str,
+    duration: &Duration,
+    land: bool,
+) -> Vec<String> {
+    let Some(rest) = text[place + words.len()..].strip_prefix(UNTIL) else {
+        return Vec::new();
+    };
+    let start = text[..place].rfind(". ").map_or(0, |at| at + 2);
+    let subject = &text[start..place];
+    let still = if !land && !subject.contains("land") {
+        return Vec::new();
+    } else if plural {
+        ". They're still lands"
+    } else {
+        ". It's still a land"
+    };
+    let mut found: Vec<String> = backs(duration)
+        .into_iter()
+        .map(|back| format!("{}{animation}{back}{still}{rest}", &text[..place]))
+        .collect();
+    // "Until your next turn, it becomes a 5/5 Elemental creature with haste. It's still a land."
+    if start > 0 && !subject.contains(", ") {
+        for front in fronts(duration).iter().filter(|front| !front.is_empty()) {
+            found.push(format!(
+                "{}{front}{}{animation}{still}{rest}",
+                &text[..start],
+                lowered_first(subject)
+            ));
+        }
+    }
+    found
+}
+
+/// Whether the objects the change applies to are lands: a land target, a group of lands.
+fn lands(ability: &Ability, affected: &Ref) -> bool {
+    let land = Pred::Type(CardType::Land);
+    match affected {
+        Ref::Target(index) => targets_of(ability)
+            .get(usize::from(*index))
+            .is_some_and(|spec| matches!(&spec.what, Targetable::Object(Selector(preds)) if preds.contains(&land))),
+        Ref::Each(Selector(preds)) => preds.contains(&land),
+        _ => false,
+    }
+}
+
 /// The text with its first letter in lower case.
 fn lowered_first(text: &str) -> String {
     let mut chars = text.chars();
@@ -286,7 +338,8 @@ fn predicates(mods: &[Modification], plural: bool) -> Vec<String> {
         }
     }
     for text in kinds(mods, plural) {
-        if !found.contains(&text) {
+        if (text.contains(" in addition to ") || text.contains(" still ")) && !found.contains(&text)
+        {
             found.push(text);
         }
     }
@@ -298,6 +351,15 @@ fn predicates(mods: &[Modification], plural: bool) -> Vec<String> {
         });
     }
     found
+}
+
+/// A land made a creature in one phrase, said only with the sentence that it is still a land: "become 2/2 Warrior
+/// creatures until end of turn. They're still lands." Without it the phrase sets the card types (CR 205.1a).
+fn animations(mods: &[Modification], plural: bool) -> Vec<String> {
+    kinds(mods, plural)
+        .into_iter()
+        .filter(|text| !text.contains(" in addition to ") && !text.contains(" still "))
+        .collect()
 }
 
 /// The types the change gives in one phrase, with the colors it sets and the keywords it adds: an object made a
@@ -364,17 +426,45 @@ fn kinds(mods: &[Modification], plural: bool) -> Vec<String> {
                 format!(" with {}", parts.join(" and "))
             }
         };
-        found.push(format!("{verb} {}{}", words(stats.as_deref()), with(None)));
+        let mut phrases = vec![format!("{verb} {}{}", words(stats.as_deref()), with(None))];
         if let Some(stats) = &stats {
             let base = format!("base power and toughness {stats}");
-            found.push(format!("{verb} {}{}", words(None), with(Some(base))));
+            phrases.push(format!("{verb} {}{}", words(None), with(Some(base))));
+        }
+        // The types it keeps said after the phrase: "in addition to its other types", "that's still a land".
+        let (their, still) = if plural {
+            ("their", "that are still lands")
+        } else {
+            ("its", "that's still a land")
+        };
+        for phrase in phrases {
+            found.push(format!("{phrase} in addition to {their} other types"));
+            found.push(format!("{phrase} {still}"));
+            found.push(phrase);
         }
         return found;
     }
     if stats.is_some() {
         return Vec::new();
     }
-    let mut parts = colors.clone();
+    found.push(other_types(&colors, &subtypes, &types, &keywords, plural));
+    found
+}
+
+/// Types other than creature added in one phrase: "becomes a blue Crab in addition to its other types and gains hexproof".
+fn other_types(
+    colors: &[String],
+    subtypes: &[String],
+    types: &[String],
+    keywords: &[String],
+    plural: bool,
+) -> String {
+    let (verb, s) = if plural {
+        ("become", "s")
+    } else {
+        ("becomes", "")
+    };
+    let mut parts = colors.to_vec();
     parts.extend(subtypes.iter().map(|kind| {
         if plural {
             super::subtypes::plural_subtype(kind)
@@ -391,12 +481,12 @@ fn kinds(mods: &[Modification], plural: bool) -> Vec<String> {
     };
     let their = if plural { "their" } else { "its" };
     let gains = if plural { "gain" } else { "gains" };
-    let mut text = format!("{verb} {phrase} in addition to {their} other types");
-    if !keywords.is_empty() {
-        text = format!("{text} and {gains} {}", keywords.join(" and "));
+    let text = format!("{verb} {phrase} in addition to {their} other types");
+    if keywords.is_empty() {
+        text
+    } else {
+        format!("{text} and {gains} {}", keywords.join(" and "))
     }
-    found.push(text);
-    found
 }
 
 /// The predicate with the verbs of change at the start of each of its parts: "has" as "gains", "is a" as "becomes a";
@@ -525,7 +615,7 @@ fn controlled(
         }
     }
     let mut sentences = Vec::new();
-    for object in objects(affected) {
+    for object in objects(ability, affected) {
         for player in &players {
             for back in backs(duration) {
                 sentences.push(format!("{player}{object}{back}"));
@@ -547,9 +637,11 @@ fn players(ability: &Ability, new: &Ref) -> Vec<String> {
     let words: Vec<&str> = match new {
         Ref::You => vec!["gain control of "],
         Ref::Triggering => match when {
-            Some(TriggerPattern::DealsDamage { .. } | TriggerPattern::SpellCast { .. }) => {
+            // The player dealt damage or casting the spell; a creature dealt damage controls nothing.
+            Some(TriggerPattern::DealsDamage { to, .. }) if !matches!(to, Some(Ref::Each(_))) => {
                 vec!["that player gains control of "]
             }
+            Some(TriggerPattern::SpellCast { .. }) => vec!["that player gains control of "],
             _ => Vec::new(),
         },
         Ref::ControllerOf(of) if **of == Ref::Dealer => match when {
@@ -582,15 +674,22 @@ fn players(ability: &Ability, new: &Ref) -> Vec<String> {
     words.into_iter().map(str::to_owned).collect()
 }
 
-/// The words for objects of the trigger event or of the card that the writers name no other way.
-fn objects(affected: &Ref) -> Vec<String> {
+/// The words for objects of the trigger event or of the card that the writers name no other way: the creature a damage
+/// trigger's source dealt damage to is "the other creature".
+fn objects(ability: &Ability, affected: &Ref) -> Vec<String> {
+    let damage = matches!(
+        ability,
+        Ability::Triggered {
+            when: TriggerPattern::DealsDamage { .. },
+            ..
+        }
+    );
     match affected {
         Ref::This => vec!["~".to_owned()],
-        Ref::Triggering | Ref::TriggeringFirst => vec![
-            "that creature".to_owned(),
-            "it".to_owned(),
-            "the other creature".to_owned(),
-        ],
+        Ref::Triggering if damage => {
+            vec!["that creature".to_owned(), "the other creature".to_owned()]
+        }
+        Ref::Triggering | Ref::TriggeringFirst => vec!["that creature".to_owned()],
         _ if blockers(affected) => vec![
             "all creatures blocking ~".to_owned(),
             "all creatures blocking it".to_owned(),
@@ -643,7 +742,7 @@ fn subjects(ability: &Ability, affected: &Ref) -> Vec<(String, bool)> {
     };
     match affected {
         Ref::This => one(&["~", "it"]),
-        Ref::Triggering | Ref::TriggeringFirst => one(&["that creature", "it"]),
+        Ref::Triggering | Ref::TriggeringFirst => one(&["that creature"]),
         Ref::Dealer => match when {
             Some(TriggerPattern::BecomesBlocked { .. }) => {
                 one(&["that creature", "the blocking creature"])
@@ -681,6 +780,14 @@ fn own_sentence(
                 continue;
             };
             let (head, tail) = (&text[..place], &text[place + words.len()..]);
+            // A sentence of its own stands where a step does, never after "you may".
+            if !upper
+                && ![", ", "then ", "and "]
+                    .iter()
+                    .any(|join| head.ends_with(join))
+            {
+                continue;
+            }
             for sentence in sentences {
                 let sentence = if upper {
                     capitalize(sentence)
