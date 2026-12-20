@@ -524,6 +524,17 @@ fn protection_word(quality: &Selector) -> Option<String> {
 /// The keywords given, written as `granted_keywords` reads them: "flying and haste", "protection from white and from
 /// black". `None` when a modification is not a keyword the readers know.
 pub fn granted_text(mods: &[Modification]) -> Option<String> {
+    granted_words(mods, false)
+}
+
+/// [`granted_text`] for the keywords of a token, which also takes the words the keyword reader reads back as the same
+/// keyword ("firebending 1", "devour 2").
+pub(super) fn token_keywords_text(mods: &[Modification]) -> Option<String> {
+    granted_words(mods, true)
+}
+
+/// [`granted_text`], with the keyword reader's own words for a keyword of no plain word when `read_back`.
+fn granted_words(mods: &[Modification], read_back: bool) -> Option<String> {
     let mut parts: Vec<String> = Vec::new();
     let mut protecting = false;
     for modification in mods {
@@ -558,7 +569,11 @@ pub fn granted_text(mods: &[Modification]) -> Option<String> {
             parts.push(format!("crew {power}"));
             protecting = false;
         } else {
-            parts.push(keyword_text(keyword)?);
+            parts.push(keyword_text(keyword).or_else(|| {
+                read_back
+                    .then(|| super::dt1_tokens::dt1_keyword_text(keyword))
+                    .flatten()
+            })?);
             protecting = false;
         }
     }

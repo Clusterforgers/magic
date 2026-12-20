@@ -278,6 +278,12 @@ fn counts(value: &Value, found: &mut Vec<Value>) {
                 found.push(value.clone());
             }
         }
+        // Converge: "where X is the number of colors of mana spent to cast this spell".
+        Value::String(name) if name == "ColorsSpent" => {
+            if !found.contains(value) {
+                found.push(value.clone());
+            }
+        }
         // "Remove all charge counters from ~" counts the counters it takes, not what the effects count.
         Value::Object(map)
             if map.get("RemoveCounters").is_some_and(|cost| {

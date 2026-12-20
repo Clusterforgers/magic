@@ -402,6 +402,10 @@ pub(super) fn counting_text(amount: &Amount) -> Option<String> {
                 .map(|text| format!("the number of {text}"))
         }
         Amount::Party(Ref::You) => Some("the number of creatures in your party".to_owned()),
+        // Converge: "where X is the number of colors of mana spent to cast this spell".
+        Amount::ColorsSpent => {
+            Some("the number of colors of mana spent to cast this spell".to_owned())
+        }
         Amount::Mutations(Ref::This) => {
             Some("the number of times this creature has mutated".to_owned())
         }

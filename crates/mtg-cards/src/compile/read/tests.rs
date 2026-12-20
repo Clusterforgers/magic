@@ -1265,6 +1265,7 @@ mod dk27_animate;
 mod dk27_bid;
 mod dk27_numbers;
 mod dk27_readers;
+mod dt1_writers;
 mod e10c_writers;
 mod e17a_writers;
 mod e18a_writers;

@@ -211,17 +211,22 @@ fn aura_verdict(oracle: &str, word: &str) -> Verdict {
 
 const ENSLAVED: &str = "Enchant creature\nAt the beginning of your upkeep, enchanted creature deals 1 damage to its owner.";
 
-// The owner of the enchanted creature has no writer yet either: as printed or not, the draft is never `Accepted`.
+// The owner of the enchanted creature writes as "its owner" (`dt1_damage.rs`): only the printed recipient is `Accepted`.
 #[rstest]
-#[case::as_printed(ENSLAVED)]
+#[case::as_printed(ENSLAVED, Verdict::Accepted)]
 #[case::its_controller(
-    "Enchant creature\nAt the beginning of your upkeep, enchanted creature deals 1 damage to its controller."
+    "Enchant creature\nAt the beginning of your upkeep, enchanted creature deals 1 damage to its controller.",
+    Verdict::Mismatch
 )]
 #[case::you(
-    "Enchant creature\nAt the beginning of your upkeep, enchanted creature deals 1 damage to you."
+    "Enchant creature\nAt the beginning of your upkeep, enchanted creature deals 1 damage to you.",
+    Verdict::Mismatch
 )]
-fn a_new_player_word_without_a_writer_stays_unchecked(#[case] oracle: &str) {
-    assert_eq!(aura_verdict(oracle, "EnchantedOwner"), Verdict::Unchecked);
+fn the_owner_of_the_enchanted_creature_reads_back_only_as_printed(
+    #[case] oracle: &str,
+    #[case] verdict: Verdict,
+) {
+    assert_eq!(aura_verdict(oracle, "EnchantedOwner"), verdict);
 }
 
 #[rstest]

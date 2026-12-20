@@ -885,6 +885,15 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::zm1_events::zm1_event_wordings(ability, written_variants, &mut texts);
     // The other wordings of a move and of the card a flicker returns.
     super::zm1_moves::zm1_move_wordings(ability, &mut texts);
+    // Token counts the writers above word one way only (dt1).
+    super::dt1_tokens::dt1_token_wordings(ability, written_variants, &mut texts);
+    super::dt1_instead::dt1_instead_wordings(ability, written_variants, &mut texts);
+    super::dt1_damage::dt1_recipient_wordings(ability, written_variants, &mut texts);
+    super::dt1_damage::dt1_their_wordings(ability, written_variants, &mut texts);
+    super::dt1_damage::dt1_times_wordings(ability, written_variants, &mut texts);
+    super::dt1_damage::dt1_for_each_wordings(ability, written_variants, &mut texts);
+    super::dt1_damage::dt1_target_wordings(ability, written_variants, &mut texts);
+    super::dt1_damage::dt1_equal_wordings(ability, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
@@ -1702,7 +1711,7 @@ fn wording_choices(effects: &[Effect]) -> Vec<Wording> {
                     | Amount::CommanderCasts(_),
                 ..
             }
-        )
+        ) || super::dt1_tokens::dt1_counted_per(effect)
     });
     let repeats = effects.windows(2).any(|pair| {
         pair.iter()
