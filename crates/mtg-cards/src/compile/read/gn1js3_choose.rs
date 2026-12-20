@@ -203,5 +203,5 @@ pub(super) fn gn1js3_choose_wordings(ability: &Ability, texts: &mut Vec<String>)
         .take(GN1JS3_SOURCES)
         .flat_map(|text| gn1js3_chosen_first(ability, &noun, kind, text))
         .collect();
-    super::gn1js3_named::gn1js3_add(texts, more);
+    super::gn1js3_named::gn1js3_add(texts, &more);
 }

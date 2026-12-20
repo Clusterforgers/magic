@@ -21,11 +21,11 @@ fn gn1cte_event_type(ability: &Ability) -> Option<String> {
     if !targets.is_empty() {
         return None;
     }
-    let selector = match when {
-        TriggerPattern::BecomesBlocked { what, .. }
-        | TriggerPattern::Attacks { what }
-        | TriggerPattern::Blocks { what, .. } => what,
-        _ => return None,
+    let (TriggerPattern::BecomesBlocked { what: selector, .. }
+    | TriggerPattern::Attacks { what: selector }
+    | TriggerPattern::Blocks { what: selector, .. }) = when
+    else {
+        return None;
     };
     let mut kinds = selector.0.iter().filter_map(|pred| match pred {
         Pred::Subtype(kind) => Some(kind.0.clone()),
@@ -229,5 +229,5 @@ pub(super) fn gn1cte_wordings(ability: &Ability, texts: &mut Vec<String>) {
                 }),
         );
     }
-    super::gn1js3_named::gn1js3_add(texts, more);
+    super::gn1js3_named::gn1js3_add(texts, &more);
 }

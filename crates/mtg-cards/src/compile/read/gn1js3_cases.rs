@@ -31,20 +31,20 @@ fn gn1js3_unsolved(condition: &Value) -> bool {
             == json!({ "Compare": { "left": { "Count": ["This", { "Not": "Solved" }] }, "op": "Ge", "right": 1 } })
 }
 
-/// The condition left when the card's own solved state is taken out of it: none for the state alone, the other part of
-/// an `All` of two.
-fn gn1js3_without(condition: &Value, state: fn(&Value) -> bool) -> Option<Option<Value>> {
+/// The condition left when the card's own solved state is taken out of it: `Value::Null` for the state alone, the
+/// other part of an `All` of two.
+fn gn1js3_without(condition: &Value, state: fn(&Value) -> bool) -> Option<Value> {
     if state(condition) {
-        return Some(None);
+        return Some(Value::Null);
     }
     let parts = condition.get("All")?.as_array()?;
     let [first, second] = parts.as_slice() else {
         return None;
     };
     if state(first) {
-        Some(Some(second.clone()))
+        Some(second.clone())
     } else if state(second) {
-        Some(Some(first.clone()))
+        Some(first.clone())
     } else {
         None
     }
@@ -121,9 +121,10 @@ pub(super) fn gn1js3_case_wordings(
         && body.get("when") == Some(&json!({ "StepBegins": { "step": "End", "whose": "You" } }))
         && body.get("effects") == Some(&json!([{ "Solve": { "what": "This" } }]))
         && body.get("targets").is_none()
-        && let Some(Some(condition)) = body
+        && let Some(condition) = body
             .get("if")
             .and_then(|condition| gn1js3_without(condition, gn1js3_unsolved))
+        && !condition.is_null()
     {
         let mut said = gn1js3_condition_texts(&condition, written);
         if let Ok(typed) = serde_json::from_value::<Condition>(condition) {
@@ -149,10 +150,11 @@ pub(super) fn gn1js3_case_wordings(
         let Some(body) = unsolved.get_mut(head).and_then(Value::as_object_mut) else {
             continue;
         };
-        match left {
-            Some(left) => body.insert(key.to_owned(), left),
-            None => body.remove(key),
-        };
+        if left.is_null() {
+            body.remove(key);
+        } else {
+            body.insert(key.to_owned(), left);
+        }
         let Ok(unsolved) = serde_json::from_value::<Ability>(unsolved) else {
             continue;
         };
@@ -163,5 +165,5 @@ pub(super) fn gn1js3_case_wordings(
                 .map(|text| format!("{SOLVED}{text}")),
         );
     }
-    super::gn1js3_named::gn1js3_add(texts, more);
+    super::gn1js3_named::gn1js3_add(texts, &more);
 }

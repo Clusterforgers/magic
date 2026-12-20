@@ -124,16 +124,17 @@ fn becomes_sets(text: &str) -> Option<String> {
     per_sentence(text, becomes_sentence)
 }
 
-/// One sentence of [`becomes_sets`] written one way, when every part of it is a part that sets what a permanent is.
-fn becomes_sentence(sentence: &str) -> Option<String> {
+/// The head of a becomes sentence that stays as it is (its cost and a condition before the change: "If this creature
+/// is a Spirit, it becomes ..."), the change with "bpt" for "base power and toughness", and whether it lasts until end
+/// of turn.
+fn becomes_head(sentence: &str) -> (&str, String, bool) {
     let (cost, rest) = match sentence.split_once(": ") {
         Some((cost, rest)) if !cost.contains(' ') || cost.contains('{') => {
             (&sentence[..cost.len() + 2], rest)
         }
         _ => ("", sentence),
     };
-    // A condition before the change stays as it is: "If this creature is a Spirit, it becomes ...".
-    let (cost, rest) = match rest.split_once(", ") {
+    let (head, rest) = match rest.split_once(", ") {
         Some((condition, tail)) if condition.starts_with("If ") && !condition.contains('"') => {
             (&sentence[..cost.len() + condition.len() + 2], tail)
         }
@@ -145,14 +146,48 @@ fn becomes_sentence(sentence: &str) -> Option<String> {
         until = true;
         rest = tail.to_owned();
     }
-    if let Some(head) = rest
+    if let Some(change) = rest
         .strip_suffix(" [until end of turn]")
         .or_else(|| rest.strip_suffix(" until end of turn"))
     {
         until = true;
-        rest = head.to_owned();
+        rest = change.to_owned();
     }
-    let rest = rest.replace("base power and toughness", "bpt");
+    (head, rest.replace("base power and toughness", "bpt"), until)
+}
+
+/// What "becomes a 3/2 Human Faerie Rogue", "becomes a Spirit with bpt 4/4" or "becomes a Human Warrior with trample"
+/// sets: the kind, the base sizes it names, a keyword after "with" it gains, and whether a list of keywords may follow.
+fn becomes_kind(rest: &str) -> Option<(&str, Vec<&str>, Option<&str>, bool)> {
+    let (kind, with) = match rest.split_once(" with bpt ") {
+        Some((kind, with)) => (kind, Some(with)),
+        None => (rest, None),
+    };
+    let (kind, given) = match kind.split_once(" with ") {
+        Some((kind, given)) if KEYWORDS.contains(&given) => (kind, Some(given)),
+        _ => (kind, None),
+    };
+    let mut sizes = Vec::new();
+    let kind = match kind.split_once(' ') {
+        Some((first, kind)) if is_size(first) => {
+            sizes.push(first);
+            kind
+        }
+        _ => kind,
+    };
+    if let Some(with) = with {
+        if !is_size(with) {
+            return None;
+        }
+        sizes.push(with);
+    }
+    let listed = with.is_some() || given.is_some();
+    (!kind.is_empty()).then_some((kind, sizes, given, listed))
+}
+
+/// One sentence of [`becomes_sets`] written one way, when every part of it is a part that sets what a permanent is.
+fn becomes_sentence(sentence: &str) -> Option<String> {
+    let (cost, rest, until) = becomes_head(sentence);
     let marker = [
         " becomes a ",
         " becomes an ",
@@ -191,38 +226,15 @@ fn becomes_sentence(sentence: &str) -> Option<String> {
             .iter()
             .find_map(|prefix| item.strip_prefix(prefix))
         {
-            let (kind, with) = match rest.split_once(" with bpt ") {
-                Some((kind, with)) => (kind, Some(with)),
-                None => (rest, None),
-            };
-            // "with trample" after the kind is a keyword it gains; "a 3/2 Human Faerie Rogue" sets its base size.
-            let (kind, given) = match kind.split_once(" with ") {
-                Some((kind, given)) if KEYWORDS.contains(&given) => (kind, Some(given)),
-                _ => (kind, None),
-            };
-            let kind = match kind.split_once(' ') {
-                Some((first, kind)) if is_size(first) => {
-                    if size.replace(first).is_some() {
-                        return None;
-                    }
-                    kind
-                }
-                _ => kind,
-            };
-            if kind.is_empty() {
-                return None;
-            }
-            if let Some(given) = given {
-                gains.push(given);
-                listing = true;
-            }
-            kinds.push(kind);
-            if let Some(with) = with {
-                if !is_size(with) || size.replace(with).is_some() {
+            let (kind, sizes, given, listed) = becomes_kind(rest)?;
+            for named in sizes {
+                if size.replace(named).is_some() {
                     return None;
                 }
-                listing = true;
             }
+            gains.extend(given);
+            listing |= listed;
+            kinds.push(kind);
         } else if let Some(key) = item
             .strip_prefix("gains ")
             .or_else(|| item.strip_prefix("gain "))

@@ -77,7 +77,7 @@ fn gn1js3_entered_type(ability: &Ability) -> Option<&'static str> {
         return None;
     };
     let to = serde_json::to_value(to).ok()?;
-    if to != Value::from("Battlefield") {
+    if to != "Battlefield" {
         return None;
     }
     let what = serde_json::to_value(what).ok()?;
@@ -155,7 +155,7 @@ fn gn1js3_cards_equal(text: &str) -> Option<String> {
     let start = text.find("xile the top X cards of ")?;
     let after = &text[start + "xile the top X cards of ".len()..];
     let (library, rest) = after.split_once(" library, where X is ")?;
-    let end = rest.find(". ").map_or(rest.len(), |dot| dot);
+    let end = rest.find(". ").unwrap_or(rest.len());
     let amount = rest[..end].trim_end_matches('.');
     let tail = &rest[amount.len()..];
     if amount.contains(" X ") || tail.contains(" X ") || text[..start].contains(" X ") {
@@ -257,7 +257,7 @@ fn gn1js3_subtypes(value: &Value, out: &mut Vec<String>) {
             for (key, inner) in map {
                 match (key.as_str(), inner.as_str()) {
                     ("Subtype", Some(kind)) if !out.iter().any(|known| known == kind) => {
-                        out.push(kind.to_owned())
+                        out.push(kind.to_owned());
                     }
                     _ => gn1js3_subtypes(inner, out),
                 }
@@ -408,5 +408,5 @@ pub(super) fn gn1js3_phrase_wordings(ability: &Ability, texts: &mut Vec<String>)
                 .map(|text| text.replace("its owner loses ", "that player loses ")),
         );
     }
-    super::gn1js3_named::gn1js3_add(texts, more);
+    super::gn1js3_named::gn1js3_add(texts, &more);
 }
