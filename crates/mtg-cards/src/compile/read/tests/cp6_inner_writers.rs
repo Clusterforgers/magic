@@ -1,4 +1,4 @@
-//! Goal: the steps inside an optional step or payment read back in the words the printed text gives them: an object the first step chooses is named where the next step acts on it (with "up to one" of a "you may" as "a"), the source chosen in its own zone as "this card from your graveyard", cards exiled with the source as "exiled with ~", two card types before "card", the ability a trigger is about as "that ability", and the link of an imprint left unsaid; data with another chooser, an object the step does not act on, a remembered set per player, another zone, kind or number, or a copy that keeps its targets never does.
+//! Goal: the steps inside an optional step or payment read back in the words the printed text gives them: an object the first step chooses is named where the next step acts on it (with "up to one" of a "you may" as "a"), the source chosen in its own zone as "this card from your graveyard", cards exiled with the source as "exiled with ~", two card types before "card", the ability whose activation a trigger is about as "that ability", and the link of an imprint left unsaid; data with another chooser, an object the step does not act on, a remembered set per player, another zone, kind or number, or a copy that keeps its targets never does.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -44,10 +44,6 @@ const CP6_ARMORY_TEXT: &str = "Whenever this creature enters or attacks, you may
 #[case::chosen_in_a_payment(CP6_SPEWER, CP6_SPEWER_TEXT)]
 #[case::that_ability(CP6_RINGS, CP6_RINGS_TEXT)]
 #[case::target_attached_to_source(CP6_ARMORY, CP6_ARMORY_TEXT)]
-#[case::that_triggered_ability(
-    &CP6_RINGS.replace(r#""Dealer""#, r#""Triggering""#),
-    CP6_RINGS_TEXT
-)]
 fn cp6_inner_steps_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(cp6_written(json, clause), "{json}");
 }

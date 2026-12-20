@@ -3193,8 +3193,7 @@ impl Writer<'_> {
             ..
         }
         | Effect::CopyAbility {
-            what: Ref::Triggering | Ref::Dealer,
-            ..
+            what: Ref::Dealer, ..
         } = effect
         {
             return copy_spells::cast_text(effect);

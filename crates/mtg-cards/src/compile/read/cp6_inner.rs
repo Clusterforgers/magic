@@ -219,7 +219,10 @@ fn cp6_chosen_target(body: &mut Value) -> Named {
             ["who", "rest_as", "differ"]
                 .iter()
                 .all(|key| choose.get(key).is_none())
-                && choose.get("from").and_then(|from| from.get("Each")).is_some()
+                && choose
+                    .get("from")
+                    .and_then(|from| from.get("Each"))
+                    .is_some()
                 && choose.get("count").is_none_or(|count| {
                     ["min", "max"]
                         .iter()
@@ -243,9 +246,11 @@ fn cp6_chosen_target(body: &mut Value) -> Named {
     let bound = json!({ "Bound": name });
     let acted_on = steps.get(1).and_then(Value::as_object).is_some_and(|next| {
         !next.contains_key("CastFromZone")
-            && next
-                .values()
-                .any(|fields| ["what", "on"].iter().any(|key| fields.get(key) == Some(&bound)))
+            && next.values().any(|fields| {
+                ["what", "on"]
+                    .iter()
+                    .any(|key| fields.get(key) == Some(&bound))
+            })
     });
     if !acted_on {
         return Named::Untouched;
@@ -311,14 +316,19 @@ fn cp6_untargeted(text: &str) -> Option<String> {
 /// the selector names the source, the zone and you as its owner, and nothing else.
 fn cp6_source_zone(selector: &Value) -> Option<&'static str> {
     let preds = selector.as_array()?;
-    if preds.len() != 3 || !preds.contains(&json!("This")) || !preds.contains(&json!({ "OwnedBy": "You" })) {
+    if preds.len() != 3
+        || !preds.contains(&json!("This"))
+        || !preds.contains(&json!({ "OwnedBy": "You" }))
+    {
         return None;
     }
-    preds.iter().find_map(|pred| match pred.get("In")?.as_str()? {
-        "Graveyard" => Some("graveyard"),
-        "Hand" => Some("hand"),
-        _ => None,
-    })
+    preds
+        .iter()
+        .find_map(|pred| match pred.get("In")?.as_str()? {
+            "Graveyard" => Some("graveyard"),
+            "Hand" => Some("hand"),
+            _ => None,
+        })
 }
 
 /// A wording of the twin with the source named in the zone it was chosen from: the first "~" of the steps becomes "~
@@ -371,5 +381,8 @@ fn cp6_your_hand(text: &str) -> String {
         .iter()
         .map(|whose| format!(" to {whose} owner's hand"))
         .find(|said| text.contains(said.as_str()))
-        .map_or_else(|| text.to_owned(), |said| text.replacen(&said, " to your hand", 1))
+        .map_or_else(
+            || text.to_owned(),
+            |said| text.replacen(&said, " to your hand", 1),
+        )
 }
