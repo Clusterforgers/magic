@@ -289,15 +289,22 @@ pub(crate) fn definition_has_static(definition: &CardDefinition) -> bool {
     })
 }
 
+/// The abilities each keyword adds, by keyword: the keys are the cards' own, so the fast hash of the state fingerprints
+/// serves where SipHash guards against chosen keys.
+type Added = std::collections::HashMap<
+    Keyword,
+    Rc<[Arc<Ability>]>,
+    std::hash::BuildHasherDefault<crate::hash::StableHasher>,
+>;
+
 thread_local! {
     /// The abilities each keyword adds, as [`added_by`] built them on this thread.
-    static ADDED: std::cell::RefCell<std::collections::HashMap<Keyword, Rc<[Arc<Ability>]>>> =
-        std::cell::RefCell::new(std::collections::HashMap::new());
+    static ADDED: std::cell::RefCell<Added> = std::cell::RefCell::new(Added::default());
 }
 
 /// The abilities `keyword` adds (`KeywordRules::adds_abilities`): they depend on the keyword alone, so each keyword's
 /// are built once per thread.
-fn added_by(keyword: &Keyword) -> Rc<[Arc<Ability>]> {
+pub(crate) fn added_by(keyword: &Keyword) -> Rc<[Arc<Ability>]> {
     if let Some(known) = ADDED.with_borrow(|known| known.get(keyword).cloned()) {
         return known;
     }
@@ -454,10 +461,7 @@ pub(crate) fn definition_has_cost_modifier(definition: &CardDefinition) -> bool 
         _ => false,
     };
     definition.rules.iter().any(|rules| match &**rules {
-        Ability::Keyword(keyword) => keywords::rules(keyword)
-            .adds_abilities(keyword)
-            .iter()
-            .any(modifier),
+        Ability::Keyword(keyword) => added_by(keyword).iter().any(|added| modifier(added)),
         other => modifier(other),
     })
 }

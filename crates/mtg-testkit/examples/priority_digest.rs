@@ -1,6 +1,6 @@
-//! Plays seeded bot games of several deck families and prints a digest of every decision offered and the time spent:
-//! `priority_digest [games] [family...]`. The digest stays the same while the offered options and answers do, so a
-//! change that only makes the engine faster keeps it (`docs/performance.md`, Bot games).
+//! Plays seeded bot games of several deck families and prints a digest of every decision offered, answer given and
+//! event that followed, and the time spent: `priority_digest [games] [family...]`. The digest stays the same while the
+//! games do, so a change that only makes the engine faster keeps it (`docs/performance.md`, Bot games).
 #![allow(clippy::print_stdout, clippy::unwrap_used)]
 
 use std::collections::hash_map::DefaultHasher;
@@ -15,7 +15,8 @@ use mtg_testkit::harness::{PlayOptions, bots_for};
 /// A family of seeded tables: its name and its setup for a seat count and a seed.
 type Family = (&'static str, fn(usize, u64) -> GameSetup);
 
-/// The families played, plain decks first, then the cards that change spells, costs and the layers.
+/// The families played, plain decks first, then the cards that change spells, costs and the layers, then those that
+/// trigger and replace from other zones than the battlefield.
 const FAMILIES: &[Family] = &[
     ("fuzz", mtg_testkit::fuzz_setup),
     ("card_grants", mtg_testkit::card_grants_fuzz_setup),
@@ -54,6 +55,30 @@ const FAMILIES: &[Family] = &[
     ("paid", |p, s| mtg_testkit::paid_fuzz_setup(p, s).unwrap()),
     ("tax", mtg_testkit::tax_fuzz_setup),
     ("split_second", mtg_testkit::split_second_fuzz_setup),
+    ("triggered", |p, s| {
+        mtg_testkit::triggered_fuzz_setup(p, s).unwrap()
+    }),
+    ("zones", |p, s| mtg_testkit::zones_fuzz_setup(p, s).unwrap()),
+    ("dredge", mtg_testkit::dredge_fuzz_setup),
+    ("cipher", |p, s| {
+        mtg_testkit::cipher_fuzz_setup(p, s).unwrap()
+    }),
+    ("exile_until", |p, s| {
+        mtg_testkit::exile_until_fuzz_setup(p, s).unwrap()
+    }),
+    ("hideaway", |p, s| {
+        mtg_testkit::hideaway_fuzz_setup(p, s).unwrap()
+    }),
+    ("counters", |p, s| {
+        mtg_testkit::counters_fuzz_setup(p, s).unwrap()
+    }),
+    ("entered", |p, s| {
+        mtg_testkit::entered_fuzz_setup(p, s).unwrap()
+    }),
+    ("protect", |p, s| {
+        mtg_testkit::protect_fuzz_setup(p, s).unwrap()
+    }),
+    ("multiply", mtg_testkit::multiply_fuzz_setup),
 ];
 
 fn main() {
@@ -89,7 +114,8 @@ fn main() {
     );
 }
 
-/// Plays one game to the end (or 4000 answers), hashing every decision into `digest`; returns the answers given.
+/// Plays one game to the end (or 4000 answers), hashing every decision, answer and event into `digest`; returns the
+/// answers given.
 fn play(setup: GameSetup, players: usize, seed: u64, digest: &mut DefaultHasher) -> usize {
     let mut bots = bots_for(players, seed, PlayOptions::default());
     let mut engine = Engine::new(setup).unwrap();
@@ -100,10 +126,12 @@ fn play(setup: GameSetup, players: usize, seed: u64, digest: &mut DefaultHasher)
         }
         format!("{decision:?}").hash(digest);
         let answer = bots[decision.player.index()].choose_in(&decision, engine.state());
-        if apply_answer(&mut engine, &decision, answer).is_err() {
+        format!("{answer:?}").hash(digest);
+        let Ok(events) = apply_answer(&mut engine, &decision, answer) else {
             "error".hash(digest);
             break;
-        }
+        };
+        format!("{events:?}").hash(digest);
         answers += 1;
     }
     answers

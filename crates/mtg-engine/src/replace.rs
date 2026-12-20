@@ -561,7 +561,7 @@ fn gather(state: &GameState) -> Vec<Source> {
         let zone = object.zone();
         let listed: Vec<(AbilityRef, Arc<Ability>)> = if zone == Zone::Battlefield {
             abilities_of(state, object.id())
-        } else if state.possible.elsewhere {
+        } else if state.possible.elsewhere && crate::card_facts::may_work_here(state, object) {
             let anywhere = crate::ability_reader::printed(object)
                 .filter(|(_, rules)| {
                     crate::ability_reader::works_anywhere(rules) && zone != Zone::PhasedOut

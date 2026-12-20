@@ -5,17 +5,22 @@
 //!
 //! A commander is a card, so all of it is kept by object id, which a zone change leaves as it is. A token and a copy
 //! of a commander are other objects and so no commanders. The tallies are folded from events and hashed only once they
-//! hold something.
+//! hold something. The colour identity of each commander card (CR 903.4) is read once as the game is set up, for the
+//! whole card and for each face, since reading it walks every ability of the card.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{Hash, Hasher};
+use std::sync::Arc;
 
+use mtg_cards::CardDefinition;
+use mtg_core::color::ColorSet;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::answers::Outcome;
 use crate::choose::{YesNoChoice, YesNoOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::events::{Event, ZoneCause};
+use crate::object::GameObject;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -32,6 +37,69 @@ pub(crate) struct Commanders {
     damage: BTreeMap<(ObjectId, PlayerId), u32>,
     /// The commanders their owner left in a graveyard or in exile when asked, until they move again.
     stays: BTreeSet<ObjectId>,
+    /// The colour identity of each commander card, read as the game is set up.
+    identities: BTreeMap<ObjectId, Identity>,
+}
+
+/// The colour identity of a commander card (CR 903.4) as the card and each of its faces read it.
+#[derive(Clone)]
+struct Identity {
+    /// The card it was read from, the one the commander's object is made from.
+    card: Arc<CardDefinition>,
+    /// The identity of the whole card.
+    whole: ColorSet,
+    /// The identity of each face of a card with several, in the order of its faces.
+    faces: Vec<ColorSet>,
+}
+
+impl Identity {
+    fn of(card: &Arc<CardDefinition>) -> Identity {
+        Identity {
+            card: Arc::clone(card),
+            whole: card.color_identity(),
+            faces: card
+                .faces
+                .iter()
+                .map(CardDefinition::color_identity)
+                .collect(),
+        }
+    }
+
+    /// The identity of `read`, the card `object` reads as now, if it is this card or one of its faces.
+    fn of_read(&self, object: &GameObject, read: &CardDefinition) -> Option<ColorSet> {
+        if !Arc::ptr_eq(&self.card, &object.def) {
+            return None;
+        }
+        if std::ptr::eq(read, &*self.card) {
+            return Some(self.whole);
+        }
+        let face = self
+            .card
+            .faces
+            .iter()
+            .position(|face| std::ptr::eq(read, face))?;
+        self.faces.get(face).copied()
+    }
+}
+
+// What is read from a card is equal for equal cards, whichever copy of the card it was read from.
+impl PartialEq for Identity {
+    fn eq(&self, other: &Self) -> bool {
+        self.whole == other.whole && self.faces == other.faces
+    }
+}
+
+impl Eq for Identity {}
+
+// The card is shown by its name: the whole definition would fill every printed state.
+impl std::fmt::Debug for Identity {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Identity")
+            .field("card", &self.card.name)
+            .field("whole", &self.whole)
+            .field("faces", &self.faces)
+            .finish()
+    }
 }
 
 impl Hash for Commanders {
@@ -57,18 +125,32 @@ impl Hash for Commanders {
 
 impl Commanders {
     /// The commanders of a game set up with these cards.
-    pub(crate) fn of(cards: impl IntoIterator<Item = (ObjectId, String)>) -> Commanders {
-        let names: BTreeMap<ObjectId, String> = cards.into_iter().collect();
+    pub(crate) fn of(
+        cards: impl IntoIterator<Item = (ObjectId, Arc<CardDefinition>)>,
+    ) -> Commanders {
+        let cards: BTreeMap<ObjectId, Arc<CardDefinition>> = cards.into_iter().collect();
         Commanders {
-            ids: names.keys().copied().collect(),
-            names,
+            ids: cards.keys().copied().collect(),
+            names: cards
+                .iter()
+                .map(|(id, card)| (*id, card.name.clone()))
+                .collect(),
+            identities: cards
+                .iter()
+                .map(|(id, card)| (*id, Identity::of(card)))
+                .collect(),
             ..Commanders::default()
         }
     }
 
     /// The commanders of a restarted game (CR 727.3): the same cards with no casts, damage or choices counted.
     pub(crate) fn restarted(&self) -> Commanders {
-        Commanders::of(self.names.clone())
+        Commanders {
+            ids: self.ids.clone(),
+            names: self.names.clone(),
+            identities: self.identities.clone(),
+            ..Commanders::default()
+        }
     }
 
     /// Whether the game has a commander.
@@ -119,6 +201,17 @@ impl GameState {
     /// Whether `id` is a player's commander.
     pub fn is_commander(&self, id: ObjectId) -> bool {
         self.commanders.contains(id)
+    }
+
+    /// The colour identity of the commander `object` as its card reads now (CR 903.4): the one read as the game was set
+    /// up, unless the card reads as another (a copy, a merged or a face-down commander), whose identity is read again.
+    pub(crate) fn commander_identity(&self, object: &GameObject) -> ColorSet {
+        let read = object.card();
+        self.commanders
+            .identities
+            .get(&object.id())
+            .and_then(|kept| kept.of_read(object, read))
+            .unwrap_or_else(|| read.color_identity())
     }
 
     /// Every commander of the game, in object order.
@@ -184,7 +277,7 @@ pub(crate) fn dk25_identity(state: &GameState, player: PlayerId) -> mtg_core::co
         .commanders()
         .filter_map(|id| state.object(id))
         .filter(|object| object.owner() == player)
-        .flat_map(|object| object.card().color_identity().iter())
+        .flat_map(|object| state.commander_identity(object).iter())
         .fold(
             mtg_core::color::ColorSet::EMPTY,
             mtg_core::color::ColorSet::with,

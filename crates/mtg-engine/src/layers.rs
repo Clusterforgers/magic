@@ -2011,6 +2011,9 @@ pub(crate) fn outside(
     view: Option<View<'_>>,
 ) -> Characteristics {
     let mut chars = base(object);
+    if !crate::card_facts::may_define(object) {
+        return chars;
+    }
     let abilities = printed_and_provided(object);
     let mut changes: Vec<(Layer, usize, usize, &Wanted)> = Vec::new();
     // Seen from inside the count of another ability, an object is worked out only as far as that count reads it: the

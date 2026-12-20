@@ -3353,7 +3353,10 @@ fn elsewhere(state: &GameState, happened: &Happened, found: &mut Vec<Triggered>,
         return;
     }
     for object in state.objects() {
-        if object.zone() == Zone::Battlefield || object.kind() == ObjectKind::Ability {
+        if object.zone() == Zone::Battlefield
+            || object.kind() == ObjectKind::Ability
+            || !crate::card_facts::may_work_here(state, object)
+        {
             continue;
         }
         let here = working_here(object)
