@@ -32,6 +32,7 @@ use crate::support::{PrintedCard, PrintedFace, has_rules_text, oracle_fingerprin
 pub use classify::ClauseKind;
 pub use classify::classify as classify_clause;
 pub(crate) use clauses::word_block;
+pub use keywords::hexproof_word;
 pub use keywords::quality_word as protection_quality_word;
 pub use keywords::read as read_keyword;
 pub use keywords::read_all as read_keywords;

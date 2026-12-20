@@ -1,5 +1,6 @@
-//! Whole abilities of the r64-04 card pack that no other writer words: each is matched whole as data and worded as the
-//! card prints it, and the compiler reads the same wording back as the same data (`r6404_read_whole`).
+//! Whole abilities of the r64-04 card pack and of the cards players reported (Saw in Half) that no other writer words:
+//! each is matched whole as data and worded as the card prints it, and the compiler reads the same wording back as the
+//! same data (`r6404_read_whole`).
 
 use std::sync::LazyLock;
 

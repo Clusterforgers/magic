@@ -20,7 +20,25 @@
             ]
           }
         },
-        { "Keyword": { "Equip": "{4}" } }
+        {
+          "Activated": {
+            "cost": [
+              { "Mana": "{4}" },
+              {
+                "Changed": {
+                  "change": "Reduce",
+                  "mana": "{1}",
+                  "per": { "Stat": { "of": { "Target": 0 }, "stat": "Colors" } }
+                }
+              }
+            ],
+            "timing": "Sorcery",
+            "targets": [
+              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
+            ],
+            "effects": [{ "Attach": { "what": "This", "to": { "Target": 0 } } }]
+          }
+        }
       ]
     }
   ]

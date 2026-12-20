@@ -77,6 +77,7 @@ fn equip_text(abilities: &[String]) -> Option<(String, usize)> {
 const ONCE: &str = r#""limit":"OncePerTurn","#;
 const LESS: &str = r#"[{"Mana":"{3}"},{"Changed":{"change":"Reduce","mana":"{1}","per":{"Count":[{"Subtype":"Equipment"},{"ControlledBy":"You"},"Other"]}}}]"#;
 const FEW: &str = r#"[{"Mana":"{2}"},{"Changed":{"change":"Reduce","mana":"{1}","per":{"When":{"condition":{"Compare":{"left":{"Count":[{"OwnedBy":"You"},{"In":"Hand"}]},"op":"Le","right":1}},"otherwise":0,"then":2}}}}]"#;
+const COLORS: &str = r#"[{"Mana":"{4}"},{"Changed":{"change":"Reduce","mana":"{1}","per":{"Stat":{"of":{"Target":0},"stat":"Colors"}}}}]"#;
 
 #[rstest]
 #[case::mana_or_mana(&[equip(r#""{2}""#, ""), equip(r#""{B}""#, "")], "Equip {2} or {B}", 2)]
@@ -90,6 +91,7 @@ const FEW: &str = r#"[{"Mana":"{2}"},{"Changed":{"change":"Reduce","mana":"{1}",
 )]
 #[case::per_equipment(&[equip(LESS, "")], "Equip {3}. This ability costs {1} less to activate for each other Equipment you control.", 1)]
 #[case::few_cards(&[equip(FEW, "")], "Equip {2}. This ability costs {2} less to activate if you have one or fewer cards in hand.", 1)]
+#[case::colors_of_its_target(&[equip(COLORS, "")], "Equip {4}. This ability costs {1} less to activate for each color of the creature it targets.", 1)]
 fn equip_options_line(#[case] abilities: &[String], #[case] line: &str, #[case] count: usize) {
     assert_eq!(equip_text(abilities), Some((line.to_owned(), count)));
 }
@@ -99,6 +101,9 @@ fn equip_options_line(#[case] abilities: &[String], #[case] line: &str, #[case] 
 #[case::other_target(&[equip(r#""{2}""#, ONCE).replace("\"Type\":\"Creature\"", "\"Type\":\"Artifact\"")])]
 #[case::two_ways_with_a_limit(&[equip(r#""{2}""#, ONCE), equip(r#""{B}""#, ONCE)])]
 #[case::reduction_by_one_not_the_count(&[equip(LESS, "").replace("\"Other\"", "\"Tapped\"")])]
+#[case::colors_of_the_equipment(&[equip(&COLORS.replace(r#"{"Target":0}"#, r#""This""#), "")])]
+#[case::power_of_its_target(&[equip(&COLORS.replace("Colors", "Power"), "")])]
+#[case::colors_of_its_target_cost_more(&[equip(&COLORS.replace("Reduce", "Increase"), "")])]
 fn equip_options_not_a_line(#[case] abilities: &[String]) {
     assert_eq!(equip_text(abilities), None);
 }

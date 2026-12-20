@@ -5,38 +5,44 @@
 
 use mtg_cards::ability::{Ability, CostChange};
 use mtg_cards::cost::CostItem;
+use mtg_cards::refs::Targetable;
+use mtg_cards::value::Amount;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 
 use crate::abilities::AbilityRef;
 use crate::announce::c11a_reduced;
-use crate::object::ObjectRef;
+use crate::choose::{Choices, Target};
+use crate::object::{GameObject, ObjectRef};
 use crate::price::Price;
 use crate::resolve::Scope;
 use crate::state::{GameState, Tally};
+use crate::zones::Zone;
 
 /// The most times one change applies: a count this large is more mana than any cost has.
 const C11A_MOST_TIMES: i64 = 100;
 
-/// The mana of `price` with the changes of the ability applied, activated by `player` from `source`; `targeted` is what the
-/// activation targets once announced (`None` before).
+/// The mana of `price` with the changes of the ability applied, activated by `player` from `source`; `announced` is what
+/// the activation announced once it has targets (`None` before).
 pub(crate) fn c11a_mana(
     state: &GameState,
     player: PlayerId,
     (source, address, rules): (ObjectId, AbilityRef, &Ability),
     price: &Price,
-    targeted: Option<&[ObjectRef]>,
+    announced: Option<&Choices>,
 ) -> Option<ManaCost> {
     // A cost without mana still takes the mana a modifier adds ("activated abilities cost {2} more").
     let own = c11a_own(
         state,
-        player,
-        source,
+        (player, source, rules),
         price,
         price.mana.clone().unwrap_or(ManaCost::ZERO),
+        announced,
     );
-    let total = crate::activation_kind::modified(state, (source, address, rules), own, targeted);
+    let targeted = announced.map(Choices::targeted_objects);
+    let total =
+        crate::activation_kind::modified(state, (source, address, rules), own, targeted.as_deref());
     (price.mana.is_some() || total != ManaCost::ZERO).then_some(total)
 }
 
@@ -61,13 +67,13 @@ pub(crate) fn loyalty_mana(
     (total != ManaCost::ZERO).then_some((total, price))
 }
 
-/// The mana of `price` with the changes the ability prints of its own cost applied.
+/// The mana of `price` with the changes the ability `rules` prints of its own cost applied.
 fn c11a_own(
     state: &GameState,
-    player: PlayerId,
-    source: ObjectId,
+    (player, source, rules): (PlayerId, ObjectId, &Ability),
     price: &Price,
     mana: ManaCost,
+    announced: Option<&Choices>,
 ) -> ManaCost {
     let Some(object) = state.object(source).filter(|_| !price.changes.is_empty()) else {
         return mana;
@@ -90,16 +96,58 @@ fn c11a_own(
         {
             continue;
         }
-        let times = scope.amount(per).unwrap_or(0).clamp(0, C11A_MOST_TIMES);
-        let part = match change {
-            CostChange::Increase => &mut more,
-            CostChange::Reduce | CostChange::R122ReduceOrGeneric => &mut less,
-        };
+        let reduces = *change != CostChange::Increase;
+        let times = c11a_times(&scope, rules, per, announced, reduces);
+        let part = if reduces { &mut less } else { &mut more };
         for _ in 0..times {
             *part = c11a_joined(part.clone(), unit.rest());
         }
     }
     c11a_reduced(&c11a_joined(mana, &more), &less)
+}
+
+/// How many times a change applies, `per` read with the announced targets ("for each color of the creature it
+/// targets", CR 601.2f comes after 601.2c). Before the announcement the activation is judged at its cheapest: the most
+/// times a reduction or the fewest an increase applies for any object the first target specification of `rules` picks,
+/// so it is offered whenever some target makes it affordable.
+fn c11a_times(
+    scope: &Scope<'_>,
+    rules: &Ability,
+    per: &Amount,
+    announced: Option<&Choices>,
+    reduces: bool,
+) -> i64 {
+    let read = |choices: &Choices| {
+        Scope {
+            choices,
+            ..Scope::announcing(scope.state, scope.controller, scope.source)
+        }
+        .amount(per)
+        .unwrap_or(0)
+        .clamp(0, C11A_MOST_TIMES)
+    };
+    if let Some(choices) = announced {
+        return read(choices);
+    }
+    let unaimed = read(&Choices::default());
+    let Some(Targetable::Object(selector)) = rules.targets().first().map(|spec| &spec.what) else {
+        return unaimed;
+    };
+    let each = scope
+        .state
+        .zone(Zone::Battlefield)
+        .iter()
+        .filter_map(|id| scope.state.object(*id))
+        .map(GameObject::reference)
+        .filter(|object| scope.selects(selector, *object).unwrap_or(false))
+        .map(|object| {
+            read(&Choices {
+                targets: vec![vec![Target::Object(object)]],
+                ..Choices::default()
+            })
+        });
+    let cheapest = if reduces { each.max() } else { each.min() };
+    cheapest.unwrap_or(unaimed)
 }
 
 /// `cost` with every symbol of `more` added.
