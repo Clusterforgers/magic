@@ -130,7 +130,7 @@ fn a_group_is_given_a_keyword_with_a_number_or_a_cost(#[case] json: &str, #[case
 #[case::first_another_kind(&first(&format!(r#"{SPELLS},{{"ControlledBy":"You"}},{{"In":"Stack"}}"#), r#"{"ControlledBy":"You"}"#, r#"{"Casualty":2}"#), "The first instant or sorcery spell you cast each turn has casualty 2.")]
 #[case::counters_number(&itself(&counters("Ge", 3), r#""Flying""#), "As long as this creature has two or more +1/+1 counters on it, it has flying.")]
 #[case::counters_ten(&itself(&counters("Ge", 9), r#""Trample""#), "This creature has trample as long as it has ten or more +1/+1 counters on it.")]
-#[case::other_counter(&itself(r#"{"Matches":{"selector":[{"HasCounter":{"Other":"ice"}}],"subject":"This"}}"#, r#""Defender""#), "As long as this creature has an ice counter on it, it has defender.")]
+#[case::other_counter(&itself(r#"{"Matches":{"selector":[{"HasCounter":{"Other":"ice"}}],"subject":"This"}}"#, r#""Defender""#), "As long as this creature has a shield counter on it, it has defender.")]
 #[case::poison_number(&itself(r#"{"Compare":{"left":{"HighestCounters":{"counter":"poison","who":"Opponents"}},"op":"Ge","right":3}}"#, r#""DoubleStrike""#), "As long as an opponent has two or more poison counters, this creature has double strike.")]
 #[case::other_keyword_condition(&itself(r#"{"Matches":{"selector":["Renowned"],"subject":"This"}}"#, r#""Menace""#), "As long as this creature is renowned, it has trample.")]
 #[case::dropped_condition(
