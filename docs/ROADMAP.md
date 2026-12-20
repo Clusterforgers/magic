@@ -25,7 +25,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Card data: Scryfall and MTGJSON import, deck-list parsers and exporters, `mtg-cli`, the daily refresh (`docs/data-sources.md`).
 - Engine: zones, turns, priority, stack, combat, layers, replacement and prevention, planeswalkers, battles, copies, face-down, loops, control and text changes, counted amounts, take-backs (`docs/engine.md`).
 - Card language: the DSL, readers, renderer and goldens, writer composition, mode costs and widened choices of modes, the corpus ratchet, stored `card_rules`, the Forge translator, a gap ledger that names the unwritten part, counted trigger conditions, rule and entering writers of the gap ledger, crewing alone, cast permissions and limits, one-effect modes (`docs/cards-dsl.md`).
-- Protocol and server: generated bindings, game actors, sockets, persistence (game log commits that skip the disk wait), accounts, lobbies, open games, replays, card images, tournaments (`docs/protocol.md`, `docs/server.md`).
+- Protocol and server: generated bindings, game actors, sockets, persistence (game log commits that skip the disk wait), views that word each ability once, accounts, lobbies, open games, replays, card images, tournaments (`docs/protocol.md`, `docs/server.md`).
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
@@ -67,7 +67,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Tooling
 
-- [ ] (pf1a) A move's views take under 30 M instructions in four-seat Commander bot games (now 323 M, 95% of it rendering the wording of every activated ability for each viewer before and after the move), held by a test that counts renders per move
 - [ ] (pf1b) An engine answer in four-seat Commander bot games takes under 2.2 M instructions and 1,100 allocations (now 3.16 M and 1,416): t5d, colour identity kept per card, keyword lookups without SipHash, no cost clones in the cost-modifier check; held by a counting test
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1d) A gate that tests `mtg-cli` runs its `it` binary in under 300 s (now 1,054 s, half the gate; the drafts canonical-form test alone 593–702 s), held by the gate's unit records (`scripts/profile.sh tests`)
