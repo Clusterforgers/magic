@@ -1,10 +1,10 @@
 //! cp6: the steps inside optional steps and payments in the general rules the printed text follows for them. An object
-//! a step chooses is named where the first step acts on it, with the number the choice takes and without "target"
-//! ("exile a nonland card from your hand", "return up to one creature card ...", "put a loyalty counter on a Liliana
-//! planeswalker you control"): a target is chosen as the ability goes on the stack (CR 601.2c, 603.3d), a choice on
-//! resolution is named by its article (CR 608.2c). A source that remembers what its own step exiled keeps the link of
-//! linked abilities (CR 607.2a), which the card never words, and a name no later step reads is no word either. "Up to
-//! one" chosen by the first step of "you may" is "a": choosing none is declining.
+//! the first step of a "you may" or a payment chooses is named where the next step acts on it, with the number the
+//! choice takes and without "target" ("you may exile a nonland card from your hand", "you may put a loyalty counter on
+//! a Liliana planeswalker you control"): a target is chosen as the ability goes on the stack (CR 601.2c, 603.3d), a
+//! choice on resolution is named by its article (CR 608.2c). The source chosen in its own zone is "this card from your
+//! graveyard". A source that remembers what its own step exiled keeps the link of linked abilities (CR 607.2a), which
+//! the card never words. "Up to one" chosen by the first step of "you may" is "a": choosing none is declining.
 
 use std::borrow::Cow;
 
@@ -15,26 +15,16 @@ use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, ZoneKind};
 
-/// Adds the wordings of an ability whose steps choose an object, remember what they exiled or bind a name no step
-/// reads, written as the same ability with the choice as its target, without the memory and without the names.
+/// Adds the wordings of an ability whose optional step or payment opens with a choice or remembers what it exiled,
+/// written as the same ability with the choice as its target or source and without the memory.
 pub(super) fn cp6_wordings(
     ability: &Ability,
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    if std::env::var_os("CP6_OFF").is_some() {
-        return;
-    }
     let Some((twin, named)) = cp6_twin(ability) else {
         return;
     };
-    if std::env::var_os("CP6_TRACE").is_some() {
-        eprintln!(
-            "cp6 in:  {}\ncp6 out: {}",
-            serde_json::to_string(ability).unwrap_or_default(),
-            serde_json::to_string(&twin).unwrap_or_default()
-        );
-    }
     for text in written(&twin) {
         let said = match named {
             Named::Untouched => Some(text),
@@ -59,32 +49,34 @@ fn cp6_steps(ability: &Ability) -> Option<&[Effect]> {
     }
 }
 
-/// Whether the steps hold something this module rewrites: a choice among a selector, a memory, a step that binds a
-/// name, or an optional first choice of "up to one"; the cheap test before any JSON is made.
+/// Whether the steps hold something this module rewrites: an optional step or a payment of the payer that opens with a
+/// choice or holds a memory of what a step exiled; the cheap test before any JSON is made.
 fn cp6_candidate(steps: &[Effect]) -> bool {
+    let memory = |step: &Effect| matches!(step, Effect::Remember { per: None, .. });
+    let opens = |steps: &[Effect]| {
+        steps.iter().any(memory)
+            || matches!(
+                steps.first(),
+                Some(Effect::Choose {
+                    who: Ref::You,
+                    from: Ref::Each(_),
+                    rest_as: None,
+                    differ: None,
+                    ..
+                })
+            )
+    };
     steps.iter().any(|step| match step {
-        Effect::Choose {
-            who: Ref::You,
-            from: Ref::Each(_),
-            rest_as: None,
-            differ: None,
-            ..
-        }
-        | Effect::Remember { per: None, .. }
-        | Effect::Exile { bind: Some(_), .. } => true,
         Effect::May {
             who: Ref::You,
             effects,
-        } => matches!(
-            effects.first(),
-            Some(Effect::Choose {
-                who: Ref::You,
-                from: Ref::Each(_),
-                rest_as: None,
-                differ: None,
-                ..
-            })
-        ),
+        } => opens(effects),
+        Effect::Pay {
+            who: Ref::You,
+            paid,
+            unpaid,
+            ..
+        } => opens(paid) || opens(unpaid),
         _ => false,
     })
 }
@@ -114,7 +106,11 @@ fn cp6_twin(ability: &Ability) -> Option<(Ability, Named)> {
     let mut named = Named::Untouched;
     if let Some(Value::Array(steps)) = body.get_mut("effects") {
         cp6_first_choice_once(steps);
-        cp6_unlinked(steps);
+    }
+    for list in cp6_optional_lists(body) {
+        if let Some(Value::Array(steps)) = body.pointer_mut(&list) {
+            cp6_unlinked(steps);
+        }
     }
     if body
         .get("targets")
@@ -148,14 +144,15 @@ fn cp6_first_choice_once(steps: &mut [Value]) {
     }
 }
 
-/// The steps without a memory of what an exile of theirs bound (the link of CR 607.2a) and without the names that no
-/// other part of the ability reads.
+/// The steps without a memory of what an exile of theirs bound (the link of CR 607.2a), and that exile without the name
+/// once nothing else reads it.
 fn cp6_unlinked(steps: &mut Vec<Value>) {
     let exiled: Vec<String> = steps
         .iter()
         .filter_map(|step| step.get("Exile").and_then(|exile| exile.get("as")))
         .filter_map(|name| name.as_str().map(str::to_owned))
         .collect();
+    let mut linked = Vec::new();
     steps.retain(|step| {
         let Some(memory) = step.get("Remember") else {
             return true;
@@ -163,8 +160,10 @@ fn cp6_unlinked(steps: &mut Vec<Value>) {
         let bound = memory
             .get("what")
             .and_then(|what| what.get("Bound"))
-            .and_then(Value::as_str);
-        !(memory.get("per").is_none() && bound.is_some_and(|name| exiled.iter().any(|e| e == name)))
+            .and_then(Value::as_str)
+            .filter(|name| memory.get("per").is_none() && exiled.iter().any(|e| e == name));
+        linked.extend(bound.map(str::to_owned));
+        bound.is_none()
     });
     let json = Value::Array(steps.clone()).to_string();
     for step in steps.iter_mut() {
@@ -174,7 +173,7 @@ fn cp6_unlinked(steps: &mut Vec<Value>) {
         let unread = exile
             .get("as")
             .and_then(Value::as_str)
-            .is_some_and(|name| cp6_reads(&json, name) == 0);
+            .is_some_and(|name| linked.iter().any(|l| l == name) && cp6_reads(&json, name) == 0);
         if unread {
             exile.remove("as");
         }
@@ -190,9 +189,30 @@ fn cp6_reads(json: &str, name: &str) -> usize {
     (quoted + made).saturating_sub(binds)
 }
 
-/// The first choice of the payer among a selector, with nothing chosen apart and nothing they must differ in, as the
-/// ability's one target, or as the source when the source in one of its owner's zones is all it may choose; how it is
-/// named then. The choice is one of the steps, or the first step of the "you may" that opens them.
+/// The lists of steps an optional step or a payment of the payer opens with: the steps of "you may" and what a
+/// payment buys or what follows not paying it, as JSON pointers into the ability.
+fn cp6_optional_lists(body: &Value) -> Vec<String> {
+    let Some(Value::Array(steps)) = body.get("effects") else {
+        return Vec::new();
+    };
+    let mut lists = Vec::new();
+    for (at, step) in steps.iter().enumerate() {
+        if step.get("May").is_some_and(|may| may.get("who").is_none()) {
+            lists.push(format!("/effects/{at}/May/effects"));
+        }
+        if step.get("Pay").is_some_and(|pay| pay.get("who").is_none()) {
+            lists.push(format!("/effects/{at}/Pay/paid"));
+            lists.push(format!("/effects/{at}/Pay/unpaid"));
+        }
+    }
+    lists
+}
+
+/// The choice that opens the steps of an optional step or a payment of the payer, made among a selector with a fixed
+/// number, nothing chosen apart and nothing the chosen must differ in, as the ability's one target, or as the source
+/// when the source in one of its owner's zones is all it may choose; how it is named then. The step after the choice
+/// acts on the chosen object, and no other step reads it: a later step that names it again says it in words of its own
+/// ("the blighted creature"), and a card chosen to be cast is said as a spell.
 fn cp6_chosen_target(body: &mut Value) -> Named {
     let plain = |step: &Value| {
         step.get("Choose").is_some_and(|choose| {
@@ -200,40 +220,42 @@ fn cp6_chosen_target(body: &mut Value) -> Named {
                 .iter()
                 .all(|key| choose.get(key).is_none())
                 && choose.get("from").and_then(|from| from.get("Each")).is_some()
+                && choose.get("count").is_none_or(|count| {
+                    ["min", "max"]
+                        .iter()
+                        .all(|end| count.get(end).is_none_or(Value::is_u64))
+                })
         })
     };
-    let optional = body
-        .pointer("/effects/0/May")
-        .is_some_and(|may| may.get("who").is_none())
-        && body.pointer("/effects/0/May/effects/0").is_some_and(plain);
-    let list = if optional { "/effects/0/May/effects" } else { "/effects" };
-    let Some(Value::Array(steps)) = body.pointer(list) else {
+    let Some(list) = cp6_optional_lists(body)
+        .into_iter()
+        .find(|list| body.pointer(&format!("{list}/0")).is_some_and(plain))
+    else {
         return Named::Untouched;
     };
-    let Some(at) = steps.iter().position(plain) else {
+    let Some(Value::Array(steps)) = body.pointer(&list) else {
         return Named::Untouched;
     };
-    let choose = steps[at]["Choose"].clone();
+    let choose = steps[0]["Choose"].clone();
     let Some(name) = choose.get("as").and_then(Value::as_str) else {
         return Named::Untouched;
     };
-    // The step after the choice acts on the chosen object as its own: what it exiles, moves, puts counters on.
     let bound = json!({ "Bound": name });
-    let acted_on = steps.get(at + 1).and_then(Value::as_object).is_some_and(|next| {
-        next.values()
-            .any(|fields| ["what", "on"].iter().any(|key| fields.get(key) == Some(&bound)))
+    let acted_on = steps.get(1).and_then(Value::as_object).is_some_and(|next| {
+        !next.contains_key("CastFromZone")
+            && next
+                .values()
+                .any(|fields| ["what", "on"].iter().any(|key| fields.get(key) == Some(&bound)))
     });
     if !acted_on {
         return Named::Untouched;
     }
     let mut effects = body["effects"].clone();
     if let Some(Value::Array(steps)) = effects.pointer_mut(list.trim_start_matches("/effects")) {
-        steps.remove(at);
+        steps.remove(0);
     }
     let after = effects.to_string();
-    // A name made from the choice ("picked~moved") has no target form, and one other objects are told apart from
-    // ("each other token") is said as a choice of its own.
-    if after.contains(&format!("\"{name}~")) || after.contains(&format!("{{\"Is\":{bound}}}")) {
+    if cp6_reads(&after, name) != 1 {
         return Named::Untouched;
     }
     let source = cp6_source_zone(&choose["from"]["Each"]);
@@ -241,7 +263,7 @@ fn cp6_chosen_target(body: &mut Value) -> Named {
         Some(_) => json!("This"),
         None => json!({ "Target": 0 }),
     };
-    let renamed = after.replace(&format!("{{\"Bound\":\"{name}\"}}"), &by.to_string());
+    let renamed = after.replace(&bound.to_string(), &by.to_string());
     let Ok(effects) = serde_json::from_str::<Value>(&renamed) else {
         return Named::Untouched;
     };

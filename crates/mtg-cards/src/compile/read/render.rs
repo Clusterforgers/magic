@@ -3187,9 +3187,13 @@ impl Writer<'_> {
             let target = self.name_target()?;
             return copy_spells::becomes_text(effect, &target);
         }
-        // The spell a trigger is about has no target to name.
+        // The spell or ability a trigger is about has no target to name.
         if let Effect::CopySpell {
             what: Ref::Triggering | Ref::This,
+            ..
+        }
+        | Effect::CopyAbility {
+            what: Ref::Triggering | Ref::Dealer,
             ..
         } = effect
         {
@@ -3858,6 +3862,14 @@ impl Writer<'_> {
                 to: to @ Ref::Target(0),
                 bind: None,
             } => format!("attach ~ to {}", self.object(to)?),
+            // A target permanent attached to the source (cp6).
+            Effect::Attach {
+                what: what @ Ref::Target(0),
+                to: Ref::This,
+                bind: None,
+            } if self.is_a_permanent(what) || self.are_permanents(what) => {
+                format!("attach {} to ~", self.object(what)?)
+            }
             Effect::Transform { what } => format!("transform {}", self.object(what)?),
             Effect::Flip { what } => format!("flip {}", self.object(what)?),
             Effect::TurnFaceUp { what } => format!("turn {} face up", self.object(what)?),

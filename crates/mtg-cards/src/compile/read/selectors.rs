@@ -1610,7 +1610,6 @@ fn phrase_text_as_ordered(selector: &Selector, form: Form) -> Option<String> {
     let preds: &[Pred] = &preds;
     let (mut adjectives, mut types, mut suffixes) = (Vec::new(), Vec::new(), Vec::new());
     let (mut subtypes, mut card, mut token) = (Vec::<&str>::new(), exiled_with.is_some(), false);
-    suffixes.extend(exiled_with);
     // The zone of a card comes last ("permanent card with mana value 3 or less from your graveyard").
     let mut zone: Option<String> = None;
     let mut commander = false;
@@ -1665,6 +1664,8 @@ fn phrase_text_as_ordered(selector: &Selector, form: Form) -> Option<String> {
             suffixes.push(suffix_text(pred, form)?);
         }
     }
+    // The link comes after the other qualities: "creature card with mana value X exiled with ~".
+    suffixes.extend(exiled_with);
     let plural = form.plural();
     // A subtype is the noun by itself, or qualifies a plural noun ("Sliver creatures"); a spell is not a card in a zone.
     let qualified = ((plural || spell) && !card && (spell || !types.is_empty() || token))

@@ -1,4 +1,4 @@
-//! Goal: the steps inside an optional step or payment read back in the words the printed text gives them: an object a step chooses is named where the step acts on it (with "up to one" of a "you may" as "a"), the source chosen in its own zone as "this card from your graveyard", cards exiled with the source as "exiled with ~", two card types before "card", and the link of an imprint and a name no later step reads left unsaid; data with another chooser, an object the step does not act on, a remembered set per player, another zone or another kind never does.
+//! Goal: the steps inside an optional step or payment read back in the words the printed text gives them: an object the first step chooses is named where the next step acts on it (with "up to one" of a "you may" as "a"), the source chosen in its own zone as "this card from your graveyard", cards exiled with the source as "exiled with ~", two card types before "card", the ability a trigger is about as "that ability", and the link of an imprint left unsaid; data with another chooser, an object the step does not act on, a remembered set per player, another zone, kind or number, or a copy that keeps its targets never does.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -27,6 +27,10 @@ const CP6_SCAVENGER: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This
 const CP6_SCAVENGER_TEXT: &str = "When this creature enters, you may return target artifact creature card from your graveyard to your hand.";
 const CP6_SPEWER: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Pay":{"cost":"{2}","unpaid":[{"Choose":{"from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"as":"blighted"}},{"PutCounters":{"on":{"Bound":"blighted"},"counter":"-1/-1","count":2}}]}}]}}"#;
 const CP6_SPEWER_TEXT: &str = "When this creature enters, you may pay {2}. If you don't, blight 2.";
+const CP6_RINGS: &str = r#"{"Triggered":{"when":{"Did":{"action":"Activated","who":"You"}},"effects":[{"Pay":{"cost":"{2}","paid":[{"CopyAbility":{"what":"Dealer","new_targets":true}}]}}]}}"#;
+const CP6_RINGS_TEXT: &str = "Whenever you activate an ability, if it isn't a mana ability, you may pay {2}. If you do, copy that ability. You may choose new targets for the copy.";
+const CP6_ARMORY: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChange":{"what":["This"],"to":"Battlefield"}},{"Attacks":{"what":["This"]}}]},"targets":[{"what":{"Object":[{"Subtype":"Equipment"}]},"bounds":{"min":0,"max":{"Count":[{"Subtype":"Equipment"}]}}}],"effects":[{"May":{"effects":[{"Attach":{"what":{"Target":0},"to":"This"}}]}}]}}"#;
+const CP6_ARMORY_TEXT: &str = "Whenever this creature enters or attacks, you may attach any number of target Equipment to it.";
 
 #[rstest]
 #[case::chosen_at_its_step(CP6_SCROUNGER, CP6_SCROUNGER_TEXT)]
@@ -38,6 +42,12 @@ const CP6_SPEWER_TEXT: &str = "When this creature enters, you may pay {2}. If yo
 #[case::source_from_its_graveyard(CP6_GENJU, CP6_GENJU_TEXT)]
 #[case::two_types_before_card(CP6_SCAVENGER, CP6_SCAVENGER_TEXT)]
 #[case::chosen_in_a_payment(CP6_SPEWER, CP6_SPEWER_TEXT)]
+#[case::that_ability(CP6_RINGS, CP6_RINGS_TEXT)]
+#[case::target_attached_to_source(CP6_ARMORY, CP6_ARMORY_TEXT)]
+#[case::that_triggered_ability(
+    &CP6_RINGS.replace(r#""Dealer""#, r#""Triggering""#),
+    CP6_RINGS_TEXT
+)]
 fn cp6_inner_steps_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(cp6_written(json, clause), "{json}");
 }
@@ -95,6 +105,21 @@ fn cp6_inner_steps_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::payment_on_source(
     &CP6_SPEWER.replace(r#""on":{"Bound":"blighted"}"#, r#""on":"This""#),
     CP6_SPEWER_TEXT
+)]
+// An Equipment card in a graveyard is attached once it is a permanent, not as a target there.
+#[case::attached_from_graveyard(
+    &CP6_ARMORY.replace(r#""Object":[{"Subtype":"Equipment"}]"#, r#""Object":[{"Subtype":"Equipment"},{"In":"Graveyard"}]"#),
+    CP6_ARMORY_TEXT
+)]
+// Copied twice is not copied once.
+#[case::copied_twice(
+    &CP6_RINGS.replace(r#""new_targets":true"#, r#""count":2,"new_targets":true"#),
+    CP6_RINGS_TEXT
+)]
+// The copy keeps its targets.
+#[case::same_targets(
+    &CP6_RINGS.replace(r#","new_targets":true"#, ""),
+    CP6_RINGS_TEXT
 )]
 fn cp6_other_data_reads_otherwise(#[case] json: &str, #[case] clause: &str) {
     assert!(!cp6_written(json, clause), "{json}");

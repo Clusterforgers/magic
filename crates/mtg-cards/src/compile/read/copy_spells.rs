@@ -268,6 +268,19 @@ pub(super) fn copy_text(effect: &Effect, spec: &TargetSpec) -> Option<String> {
 /// A copy of the spell a trigger is about as a sentence without its first capital and period: "copy it", "copy it
 /// twice, except that the copy is red. You may choose new targets for the copies".
 pub(super) fn cast_text(effect: &Effect) -> Option<String> {
+    // The ability an activation or a trigger is about is "that ability" (cp6).
+    if let Effect::CopyAbility {
+        what: Ref::Triggering | Ref::Dealer,
+        count,
+        new_targets,
+        each_target: None,
+    } = effect
+    {
+        return Some(format!(
+            "copy that ability{}",
+            tail_text(count, *new_targets, &[])?
+        ));
+    }
     let Effect::CopySpell {
         each_target: None,
         each_player: false,
