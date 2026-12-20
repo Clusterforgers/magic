@@ -940,6 +940,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::cp3_continuous::cp3_wordings(ability, written_variants, &mut texts);
     // The steps inside optional steps: a choice named where a step acts on it, without its links and names (cp6).
     super::cp6_inner::cp6_wordings(ability, written_variants, &mut texts);
+    // Steps naming what their ability bound, the trigger's object or a chosen value, said as printed (cp9).
+    super::cp9_named::cp9_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts

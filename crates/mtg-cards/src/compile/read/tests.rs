@@ -1268,6 +1268,7 @@ mod r11w;
 mod cp1_optional_writers;
 mod cp3_continuous_writers;
 mod cp6_inner_writers;
+mod cp9_named_writers;
 mod dk27_animate;
 mod dk27_bid;
 mod dk27_numbers;
