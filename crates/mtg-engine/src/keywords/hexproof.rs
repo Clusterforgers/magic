@@ -432,6 +432,7 @@ mod tests {
                 as_was: false,
                 inline: None,
                 entering: None,
+                r614_enters: None,
                 r118_by: None,
                 noted: None,
             };

@@ -128,20 +128,22 @@ pub(crate) fn r114_run_bound(
 /// A question is asked of the player the effect names, the controller of the replacement by default (CR 614.1, 616):
 /// `answer` gives the answers so far in order, and the first question left without one comes back as `Inline::Ask`.
 /// `replace` passes the draws of a step through the other replacement effects before the steps after it run (CR 614.6).
+/// `entering` is the card an "as enters" replacement runs for and the permanent it becomes (`Scope::r614_enters`).
 pub(crate) fn w5d_run_instead(
     state: &GameState,
-    player: PlayerId,
-    source: ObjectRef,
+    (player, source): (PlayerId, ObjectRef),
     cause: &Cause,
     effects: &[Effect],
     answer: Answers<'_>,
     replace: Option<R114Replace<'_>>,
+    entering: Option<(ObjectRef, ObjectRef)>,
 ) -> Result<Inline, ResolveError> {
     let base = Base::Instead {
         state,
         player,
         source,
         cause,
+        r614_enters: entering,
     };
     drive(
         &base,
@@ -169,6 +171,7 @@ pub(crate) fn r370_run_instead_bound(
         player,
         source,
         cause,
+        r614_enters: None,
     };
     drive(
         &base,
@@ -186,17 +189,18 @@ pub(crate) fn r370_run_instead_bound(
 /// they bound, the state they left): "As ~ enters, ... ~ enters with a +1/+1 counter on it for each ...".
 pub(crate) fn r304_run_then_count(
     state: &GameState,
-    player: PlayerId,
-    source: ObjectRef,
+    (player, source): (PlayerId, ObjectRef),
     cause: &Cause,
     (effects, count): (&[Effect], &mtg_cards::value::Amount),
     answer: Answers<'_>,
+    entering: Option<(ObjectRef, ObjectRef)>,
 ) -> Result<(Inline, i64), ResolveError> {
     let base = Base::Instead {
         state,
         player,
         source,
         cause,
+        r614_enters: entering,
     };
     drive(
         &base,
@@ -308,7 +312,8 @@ fn drive(
                 moved.extend(made.iter().filter_map(moved_object));
                 let position = tree::after(effects, &[], &resolving.position, next);
                 if !made.is_empty() && tree::effect_at(effects, &[], &position).is_some() {
-                    after = folded(after.as_ref().unwrap_or_else(|| base.state()), &made);
+                    let state = after.as_ref().unwrap_or_else(|| base.state());
+                    after = folded(state, &made, base.r614_permanent());
                 }
                 // The run keeps the counters it puts and removes, as a resolution's fold does ("removed this way").
                 for event in &made {
@@ -337,21 +342,29 @@ enum Base<'s> {
         player: PlayerId,
         source: ObjectRef,
     },
-    /// A replacement effect of `source`, controlled by `player`, in place of the event `cause` describes.
+    /// A replacement effect of `source`, controlled by `player`, in place of the event `cause` describes; for an "as
+    /// enters" replacement, the card it runs for and the permanent that card becomes.
     Instead {
         state: &'s GameState,
         player: PlayerId,
         source: ObjectRef,
         cause: &'s Cause,
+        r614_enters: Option<(ObjectRef, ObjectRef)>,
     },
 }
 
 /// `state` with `events` folded onto a copy of it, or `None` when one of them does not fold there: the steps after then
-/// read the state the run began in, as they did before any step was folded.
-fn folded(state: &GameState, events: &[Event]) -> Option<GameState> {
+/// read the state the run began in, as they did before any step was folded. The counters put on `entering`, a permanent
+/// that is not there before its card enters, wait for it and are not folded.
+fn folded(state: &GameState, events: &[Event], entering: Option<ObjectRef>) -> Option<GameState> {
     let mut copy = state.clone();
+    let waits = |event: &Event| {
+        matches!(event, Event::CountersChanged(changed)
+            if entering.is_some_and(|permanent| changed.on == crate::choose::Target::Object(permanent)))
+    };
     events
         .iter()
+        .filter(|event| !waits(event))
         .all(|event| crate::fold::apply_event(&mut copy, event).is_ok())
         .then_some(copy)
 }
@@ -361,6 +374,17 @@ impl Base<'_> {
     const fn state(&self) -> &GameState {
         match self {
             Base::Mana { state, .. } | Base::Instead { state, .. } => state,
+        }
+    }
+
+    /// The permanent the card an "as enters" replacement runs for becomes; none for any other run.
+    const fn r614_permanent(&self) -> Option<ObjectRef> {
+        match self {
+            Base::Instead {
+                r614_enters: Some((_, permanent)),
+                ..
+            } => Some(*permanent),
+            _ => None,
         }
     }
 
@@ -378,7 +402,11 @@ impl Base<'_> {
                 player,
                 source,
                 cause,
-            } => Scope::triggered(after.unwrap_or(state), *player, *source, cause),
+                r614_enters,
+            } => Scope {
+                r614_enters: *r614_enters,
+                ..Scope::triggered(after.unwrap_or(state), *player, *source, cause)
+            },
         };
         scope.bindings = &resolving.bindings;
         scope.inline = Some(resolving);

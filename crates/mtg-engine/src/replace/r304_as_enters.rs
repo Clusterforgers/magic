@@ -1,6 +1,8 @@
 //! `ReplaceBy::AsEnters` (CR 614.1c, 614.12): effects that happen as a permanent enters, before it is on the
 //! battlefield ("As ~ enters, discard your hand"). Their events come first in the batch and the permanent then
-//! enters as it would have; other replacements still apply to both.
+//! enters as it would have; other replacements still apply to both. Counters the effects put on the entering card are
+//! the counters it enters with ("If you do, it enters with four +1/+1 counters on it", CR 122.6): they go on the
+//! permanent it becomes, just after its entering, whatever zone it enters from.
 
 use mtg_cards::effect::Effect;
 
@@ -15,7 +17,8 @@ use crate::object::ObjectRef;
 use crate::resolve::{Inline, r304_run_then_count};
 
 impl Pass<'_> {
-    /// Runs `effects` for the permanent entering at `at`, putting their events in front of its entering.
+    /// Runs `effects` for the permanent entering at `at`, putting their events in front of its entering and the counters
+    /// they put on it after.
     pub(super) fn r304_as_enters(
         &mut self,
         at: usize,
@@ -24,25 +27,72 @@ impl Pass<'_> {
         unit: &Unit,
         applied: Vec<Origin>,
     ) -> Applied {
-        let events = match self.w5d_run(at, candidate, effects, unit) {
+        let entering = self.r614_entering(at, unit);
+        let events = match self.r614_run(at, candidate, effects, unit, entering) {
             Ran::Events(events) => events,
             Ran::Ask(decision) => return Applied::Ask(decision),
             Ran::Kept => Vec::new(),
         };
         let events = self.w9c_fresh_tokens(events);
-        let mut entering = self.slots[at].clone();
-        entering.applied = applied;
-        let mut slots = slots_of(events);
-        // The effects' events are new events: no replacement has applied to them yet (CR 614.5 is about the entering).
-        slots.push(entering);
-        self.slots.splice(at..=at, slots);
+        let (with, events) = r614_enters_with(events, entering);
+        self.r614_splice(at, events, with, applied);
         Applied::Done
     }
+
+    /// Puts the effects' `events` in front of the entering at `at` and `with`, the counters the permanent enters with,
+    /// after it; the entering and those counters carry the replacements `applied` so far.
+    fn r614_splice(
+        &mut self,
+        at: usize,
+        events: Vec<Event>,
+        with: Vec<Event>,
+        applied: Vec<Origin>,
+    ) {
+        // The effects' events are new events: no replacement has applied to them yet (CR 614.5 is about the entering).
+        let mut slots = slots_of(events);
+        let counters: Vec<Slot> = with
+            .into_iter()
+            .map(|event| Slot {
+                item: Item::One(event),
+                applied: applied.clone(),
+                frozen: false,
+            })
+            .collect();
+        let mut entering = self.slots[at].clone();
+        entering.applied = applied;
+        slots.push(entering);
+        slots.extend(counters);
+        self.slots.splice(at..=at, slots);
+    }
+
+    /// The card entering at `at` as it is and the permanent it becomes, for a replacement of its entering; none when the
+    /// unit is no entering (a permanent that transforms stays the object it was).
+    fn r614_entering(&self, at: usize, unit: &Unit) -> Option<(ObjectRef, ObjectRef)> {
+        let Unit::Enter { object, .. } = unit else {
+            return None;
+        };
+        let card = self.state.object(*object)?.reference();
+        Some((card, self.r614_becomes(at, *object)?))
+    }
+}
+
+/// The counters `events` put on the permanent the entering card becomes, apart from the other events.
+fn r614_enters_with(
+    events: Vec<Event>,
+    entering: Option<(ObjectRef, ObjectRef)>,
+) -> (Vec<Event>, Vec<Event>) {
+    let Some((_, permanent)) = entering else {
+        return (Vec::new(), events);
+    };
+    events.into_iter().partition(|event| {
+        matches!(event, Event::CountersChanged(changed) if changed.on == Target::Object(permanent))
+    })
 }
 
 impl Pass<'_> {
     /// Runs `effects` for the permanent entering at `at`, in front of its entering, then has it enter with `count`
-    /// counters of the kind, the count read after the effects; the counters go on the permanent it becomes (CR 400.7).
+    /// counters of the kind, the count read after the effects; the counters go on the permanent it becomes (CR 400.7),
+    /// after those the effects put on it.
     pub(super) fn r304_as_enters_with(
         &mut self,
         at: usize,
@@ -52,48 +102,33 @@ impl Pass<'_> {
         applied: Vec<Origin>,
     ) -> Applied {
         let cause = self.w5d_cause(at, unit);
+        let entering = self.r614_entering(at, unit);
         let state = self.state;
         let answers = &mut self.answers;
         let (events, number) = match r304_run_then_count(
             state,
-            candidate.controller,
-            candidate.object,
+            (candidate.controller, candidate.object),
             &cause,
             (effects, count),
             &mut || answers.next().cloned(),
+            entering,
         ) {
             Ok((Inline::Events(events), number)) => (events, number),
             Ok((Inline::Ask(decision), _)) => return Applied::Ask(decision),
             Ok((Inline::Declined | Inline::R115Continue { .. }, _)) | Err(_) => (Vec::new(), 0),
         };
         let events = self.w9c_fresh_tokens(events);
-        let mut entering = self.slots[at].clone();
-        entering.applied.clone_from(&applied);
-        let mut slots = slots_of(events);
-        slots.push(entering);
-        let object = match unit {
-            Unit::Enter { object, .. } => Some(*object),
-            _ => None,
-        };
-        if let (Some(card), Ok(delta)) = (
-            object.and_then(|id| self.state.object(id)),
-            i32::try_from(number),
-        ) && delta > 0
+        let (mut with, events) = r614_enters_with(events, entering);
+        if let (Some((_, permanent)), Ok(delta)) = (entering, i32::try_from(number))
+            && delta > 0
         {
-            slots.push(Slot {
-                item: Item::One(Event::CountersChanged(CountersChanged {
-                    on: Target::Object(ObjectRef {
-                        id: card.id,
-                        counter: card.counter() + 1,
-                    }),
-                    counter: counter.clone(),
-                    delta,
-                })),
-                applied,
-                frozen: false,
-            });
+            with.push(Event::CountersChanged(CountersChanged {
+                on: Target::Object(permanent),
+                counter: counter.clone(),
+                delta,
+            }));
         }
-        self.slots.splice(at..=at, slots);
+        self.r614_splice(at, events, with, applied);
         Applied::Done
     }
 }
@@ -101,11 +136,14 @@ impl Pass<'_> {
 #[cfg(test)]
 mod tests {
     //! Goal: effects as a permanent enters happen before it enters, in the same batch (the lands are sacrificed, the
-    //! life is lost), and only for the permanent with the ability; a permanent without it enters unchanged.
+    //! life is lost), and only for the permanent with the ability; a permanent without it enters unchanged; counters
+    //! those effects put on the card (outright, paid for, chosen or under a condition) go on the permanent it becomes,
+    //! from whatever zone it enters, none when declined or unpaid, and the steps after them read the game as before.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
     use mtg_cards::ability::Ability;
+    use mtg_cards::value::CounterKind;
     use mtg_core::card::CardType;
     use mtg_core::ids::{ObjectId, PlayerId};
     use rstest::rstest;
@@ -406,5 +444,162 @@ mod tests {
             vec![entering]
         };
         assert_eq!(out, expected);
+    }
+
+    const FOUR: &str = r#"{"PutCounters":{"on":"This","counter":"+1/+1","count":4}}"#;
+
+    /// "As ~ enters, `steps`".
+    fn as_enters(steps: &str) -> String {
+        format!(
+            r#"{{"Replacement":{{"when":{{"Enters":{{"what":["This"]}}}},"by":{{"AsEnters":[{steps}]}}}}}}"#
+        )
+    }
+
+    /// "As ~ enters, `effects`. ~ enters with a +1/+1 counter on it."
+    fn as_enters_with(effects: &str) -> String {
+        format!(
+            r#"{{"Replacement":{{"when":{{"Enters":{{"what":["This"]}}}},"by":{{"AsEntersWith":{{"effects":[{effects}],"counter":"+1/+1","count":1}}}}}}}}"#
+        )
+    }
+
+    /// A 2/2 Despoiler with `rules`, seat 0's, moved from the hand to `zone` first, beside two Forests; seat 1 controls a Bear.
+    fn despoiler_in(rules: &str, zone: Zone) -> (GameState, ObjectId) {
+        let rule: Ability = serde_json::from_str(rules).unwrap();
+        let card = CardDefinition::new("Despoiler")
+            .with_type(CardType::Creature)
+            .with_power_toughness(2, 2)
+            .with_rules(rule);
+        let mut game = state(
+            vec![vec![Arc::new(card)], vec![]],
+            vec![vec![land(), land()], vec![creature("Bear", 2, 2)]],
+        );
+        let id = game.zone(Zone::Hand(PlayerId(0)))[0];
+        if zone != Zone::Hand(PlayerId(0)) {
+            let moved = Event::ZoneChanged {
+                object: id,
+                from: Zone::Hand(PlayerId(0)),
+                to: zone,
+                cause: ZoneCause::Moved,
+            };
+            crate::fold::apply_event(&mut game, &moved).unwrap();
+        }
+        (game, id)
+    }
+
+    /// The events of the card entering from where it is, the answers `yes` given in turn to the questions asked.
+    fn entering_from(game: &GameState, card: ObjectId, yes: &[bool]) -> (Event, Vec<Event>) {
+        let entering = Event::ZoneChanged {
+            object: card,
+            from: game.object(card).unwrap().zone(),
+            to: Zone::Battlefield,
+            cause: ZoneCause::Moved,
+        };
+        let journal: Vec<_> = yes
+            .iter()
+            .map(|yes| (PlayerId(0), crate::choose::Choice::YesNo(*yes)))
+            .collect();
+        match process(game, vec![entering.clone()], &journal).unwrap() {
+            Processed::Events(events) => (entering, events),
+            Processed::Ask { decision, .. } => panic!("asked more: {decision:?}"),
+        }
+    }
+
+    /// The +1/+1 counters the permanent holds once `out` has folded onto `game`, and whether no card holds counters outside
+    /// the battlefield (a spell, a card in exile).
+    fn folded_counters(game: &GameState, card: ObjectId, out: &[Event]) -> (u32, bool) {
+        let mut after = game.clone();
+        for event in out {
+            crate::fold::apply_event(&mut after, event).unwrap();
+        }
+        let permanent = after.object(card).unwrap();
+        assert_eq!(permanent.zone(), Zone::Battlefield);
+        let held = permanent
+            .permanent()
+            .map_or(0, |p| p.counters_of(&CounterKind::PlusOnePlusOne));
+        let stray = after
+            .objects()
+            .any(|object| !object.card_counters.is_empty());
+        (held, !stray)
+    }
+
+    #[rstest]
+    #[case::put(FOUR.to_owned(), &[], 4)]
+    #[case::paid(format!(r#"{{"Pay":{{"cost":[{{"PayLife":2}}],"paid":[{FOUR}]}}}}"#), &[true], 4)]
+    #[case::not_paid(format!(r#"{{"Pay":{{"cost":[{{"PayLife":2}}],"paid":[{FOUR}]}}}}"#), &[false], 0)]
+    #[case::may(format!(r#"{{"May":{{"effects":[{FOUR}]}}}}"#), &[true], 4)]
+    #[case::declined(format!(r#"{{"May":{{"effects":[{FOUR}]}}}}"#), &[false], 0)]
+    #[case::condition_holds(format!(r#"{{"If":{{"condition":{{"Compare":{{"left":{{"Life":"You"}},"op":"Ge","right":1}}}},"then":[{FOUR}]}}}}"#), &[], 4)]
+    #[case::condition_fails(format!(r#"{{"If":{{"condition":{{"Compare":{{"left":{{"Life":"You"}},"op":"Ge","right":100}}}},"then":[{FOUR}]}}}}"#), &[], 0)]
+    #[case::then_another_permanent(format!(r#"{FOUR},{{"PutCounters":{{"on":{{"Each":[{{"Type":"Land"}}]}},"counter":"+1/+1"}}}}"#), &[], 4)]
+    fn counters_put_on_the_card_as_it_enters_are_on_the_permanent(
+        #[case] steps: String,
+        #[case] yes: &[bool],
+        #[case] expected: u32,
+        #[values(
+            Zone::Hand(PlayerId(0)),
+            Zone::Stack,
+            Zone::Graveyard(PlayerId(0)),
+            Zone::Exile,
+            Zone::Library(PlayerId(0))
+        )]
+        from: Zone,
+    ) {
+        let (game, card) = despoiler_in(&as_enters(&steps), from);
+        let (entering, out) = entering_from(&game, card, yes);
+        let at = out.iter().position(|event| *event == entering).unwrap();
+        // Nothing goes on the card before it enters: the counters wait for the permanent, just after it.
+        let early = out[..at]
+            .iter()
+            .any(|event| matches!(event, Event::CountersChanged(changed) if changed.on.object().is_some_and(|on| on.id == card)));
+        assert!(!early, "{out:?}");
+        assert_eq!(
+            counters_after(&out, &entering, card, &game),
+            i32::try_from(expected).unwrap(),
+            "{out:?}"
+        );
+        assert_eq!(
+            folded_counters(&game, card, &out),
+            (expected, true),
+            "{out:?}"
+        );
+    }
+
+    #[rstest]
+    #[case::put(FOUR, 5)]
+    #[case::none(r#"{"GainLife":{"amount":1}}"#, 1)]
+    fn counters_put_before_the_count_add_to_it(#[case] effect: &str, #[case] expected: u32) {
+        let (game, card) = despoiler_in(&as_enters_with(effect), Zone::Stack);
+        let (entering, out) = entering_from(&game, card, &[]);
+        assert_eq!(
+            counters_after(&out, &entering, card, &game),
+            i32::try_from(expected).unwrap(),
+            "{out:?}"
+        );
+        assert_eq!(
+            folded_counters(&game, card, &out),
+            (expected, true),
+            "{out:?}"
+        );
+    }
+
+    #[rstest]
+    #[case::no_land(0)]
+    #[case::two_lands(2)]
+    fn a_step_after_the_counters_reads_what_the_steps_before_did(#[case] lands: usize) {
+        let steps = format!(
+            r#"{{"Sacrifice":{{"filter":[{{"Type":"Land"}},{{"ControlledBy":"You"}}],"count":{lands}}}}},{FOUR},{{"GainLife":{{"amount":{{"Count":[{{"Type":"Land"}},{{"ControlledBy":"You"}}]}}}}}}"#
+        );
+        let (game, card) = despoiler_in(&as_enters(&steps), Zone::Stack);
+        let (entering, out) = entering_from(&game, card, &[]);
+        // The two Forests less those sacrificed: the life step reads the game the sacrifice left.
+        let gained: u32 = out
+            .iter()
+            .filter_map(|event| match event {
+                Event::LifeGained { amount, .. } => Some(*amount),
+                _ => None,
+            })
+            .sum();
+        assert_eq!(gained, u32::try_from(2 - lands).unwrap(), "{out:?}");
+        assert_eq!(counters_after(&out, &entering, card, &game), 4, "{out:?}");
     }
 }

@@ -47,11 +47,11 @@ impl Pass<'_> {
         let answers = &mut self.answers;
         let ran = match w5d_run_instead(
             &entered,
-            candidate.controller,
-            candidate.object,
+            (candidate.controller, candidate.object),
             &cause,
             effects,
             &mut || answers.next().cloned(),
+            None,
             None,
         ) {
             Ok(Inline::Events(events)) => Ran::Events(events),

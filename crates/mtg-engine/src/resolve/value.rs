@@ -161,6 +161,9 @@ pub struct Scope<'a> {
     /// The choice the source made as it enters, kept with its enter event until the event folds: what the replacements
     /// of the same entering read as the source's choice ("enters with a counter for each creature that player controls").
     pub(crate) entering: Option<&'a Chosen>,
+    /// The card an "as enters" replacement's effects run for, as it is and as the permanent it becomes: counters they
+    /// put on it are the counters that permanent enters with (CR 614.1c, 122.6); none outside such a run.
+    pub(crate) r614_enters: Option<(ObjectRef, ObjectRef)>,
     /// The kind of the resolving ability, which hexproof from a kind of ability reads in the recheck of its targets;
     /// `None` for a spell.
     pub(crate) r118_by: Option<mtg_cards::refs::AbilityKind>,
@@ -483,6 +486,7 @@ impl<'a> Scope<'a> {
             as_was: false,
             inline: None,
             entering: None,
+            r614_enters: None,
             r118_by: None,
             noted: None,
         }

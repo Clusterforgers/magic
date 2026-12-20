@@ -42,10 +42,22 @@ pub(super) fn whole(amount: i64) -> i32 {
 }
 
 /// The players and objects `reference` names that can hold counters now, each once: a player still in the game, a
-/// permanent, a card in exile or a spell on the stack (CR 122.1) that is still the object that was named.
+/// permanent, a card in exile or a spell on the stack (CR 122.1) that is still the object that was named. The card an
+/// "as enters" replacement runs for holds them as the permanent it becomes, from whatever zone it enters (CR 614.1c,
+/// 122.6: "enters with").
 pub(super) fn holders(cx: &Cx<'_>, reference: &Ref) -> Result<Vec<Target>, ResolveError> {
     let mut found: Vec<Target> = Vec::new();
     for named in cx.scope.refs(reference)? {
+        let entering = cx
+            .scope
+            .r614_enters
+            .filter(|(card, _)| named == Target::Object(*card));
+        if let Some((_, permanent)) = entering {
+            if !found.contains(&Target::Object(permanent)) {
+                found.push(Target::Object(permanent));
+            }
+            continue;
+        }
         let holds = match named {
             Target::Player(player) => cx.state().is_alive(player),
             Target::Object(object) => cx.state().object(object.id).is_some_and(|live| {
