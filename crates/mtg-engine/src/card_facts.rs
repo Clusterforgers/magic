@@ -6,7 +6,7 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_core::ids::ObjectId;
 
-use crate::ability_reader::{added_by, works_anywhere, works_elsewhere};
+use crate::ability_reader::{added_by, rules_of_every_face, works_anywhere, works_elsewhere};
 use crate::l292_haunt::works_in_exile_too;
 use crate::object::{GameObject, ObjectKind};
 use crate::state::GameState;
@@ -26,7 +26,7 @@ impl CardFacts {
     /// The facts of a card with this definition.
     pub(crate) fn of(definition: &CardDefinition) -> CardFacts {
         let mut facts = CardFacts::default();
-        for rules in definition.each_face().flat_map(|face| face.rules.iter()) {
+        for rules in rules_of_every_face(definition) {
             facts.note(rules);
             if let Ability::Keyword(keyword) = &**rules {
                 added_by(keyword).iter().for_each(|added| facts.note(added));
@@ -92,9 +92,10 @@ mod tests {
     use crate::zones::Zone;
 
     fn card(rules: Vec<Ability>) -> CardDefinition {
-        let mut card = Arc::unwrap_or_clone(creature("Card", 2, 2));
-        card.rules = rules.into_iter().map(Arc::new).collect();
-        card
+        CardDefinition {
+            rules: rules.into_iter().map(Arc::new).collect(),
+            ..Arc::unwrap_or_clone(creature("Card", 2, 2))
+        }
     }
 
     #[rstest]

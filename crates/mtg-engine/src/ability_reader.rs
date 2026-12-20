@@ -128,6 +128,14 @@ pub(crate) fn printed_rules(definition: &CardDefinition) -> impl Iterator<Item =
     definition.rules.iter()
 }
 
+/// The rules printed on every face of a card with this definition, front face first: what the card can do in any of
+/// its forms, read once as an object is made from it.
+pub(crate) fn rules_of_every_face(
+    definition: &CardDefinition,
+) -> impl Iterator<Item = &Arc<Ability>> {
+    definition.each_face().flat_map(|face| face.rules.iter())
+}
+
 /// The zone an ability names as the one it works from (`from`): where its source must be for it to be activated, to
 /// apply or to replace. A triggered ability's events may function in other zones (`works_in`).
 pub(crate) fn works_from(ability: &Ability) -> Option<ZoneKind> {
