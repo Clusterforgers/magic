@@ -87,6 +87,12 @@ const SAGE_EYE_AVENGERS: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["Thi
 /// Nissa, Who Shakes the World's +1, as its draft words it.
 const NISSA_WHO_SHAKES_THE_WORLD: &str = r#"{"Loyalty":{"cost":{"Plus":1},"targets":[{"what":{"Object":[{"Type":"Land"},{"Not":{"Type":"Creature"}},{"ControlledBy":"You"}]},"bounds":{"min":0,"max":1}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1","count":3}},{"Untap":{"what":{"Target":0}}},{"Continuous":{"affected":{"Target":0},"mods":[{"SetPT":{"power":0,"toughness":0}},{"AddSubtype":"Elemental"},{"AddType":"Creature"},{"AddKeyword":"Vigilance"},{"AddKeyword":"Haste"}],"duration":"Forever"}}]}}"#;
 
+/// Case of the Gateway Express's "To solve", as its draft words it.
+const GATEWAY_EXPRESS: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"if":{"All":[{"Compare":{"left":{"Count":["This",{"Not":"Solved"}]},"op":"Ge","right":1}},{"Compare":{"left":{"Tallied":{"who":"You","what":"Attackers"}},"op":"Ge","right":3}}]},"effects":[{"Solve":{"what":"This"}}]}}"#;
+
+/// Case of the Uneaten Feast's "To solve", as its draft words it.
+const UNEATEN_FEAST: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"if":{"All":[{"Not":{"Matches":{"subject":"This","selector":["Solved"]}}},{"Compare":{"left":{"Tallied":{"who":"You","what":"LifeGainedTotal"}},"op":"Ge","right":5}}]},"effects":[{"Solve":{"what":"This"}}]}}"#;
+
 /// Scrib Nibblers exiling three cards: "it" names none of them.
 const SCRIB_MANY: &str = r#"{"Activated":{"cost":["Tap"],"targets":[{"what":"Player"}],"effects":[{"ExileTop":{"who":{"Target":0},"count":3,"as":"exiled"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"exiled"},"selector":[{"Type":"Land"}],"op":"Eq","right":1}},"then":[{"GainLife":{"amount":1}}]}}]}}"#;
 
@@ -151,6 +157,11 @@ fn ability(json: &str) -> Ability {
     CASE_OF_THE_RANSACKED_LAB,
     "To solve — You've cast four or more instant and sorcery spells this turn."
 )]
+#[case::creatures_attacked_in_your_turn(
+    GATEWAY_EXPRESS,
+    "To solve — Three or more creatures attacked this turn."
+)]
+#[case::you_have_gained(UNEATEN_FEAST, "To solve — You've gained 5 or more life this turn.")]
 #[case::typed_trigger_object(
     SPINED_SLIVER,
     "Whenever a Sliver becomes blocked, that Sliver gets +1/+1 until end of turn for each creature blocking it."

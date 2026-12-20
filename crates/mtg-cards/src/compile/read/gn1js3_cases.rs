@@ -72,7 +72,31 @@ fn gn1js3_condition_texts(condition: &Value, written: fn(&Ability) -> Vec<String
             texts.push(said.to_owned());
         }
     }
+    let more: Vec<String> = texts
+        .iter()
+        .filter_map(|said| gn1js3_your_turn_said(said))
+        .collect();
+    for said in more {
+        if !texts.contains(&said) {
+            texts.push(said);
+        }
+    }
     texts
+}
+
+/// A condition checked in your end step as the Cases also say it: "you've gained 5 or more life this turn" for "you
+/// gained ...", and "3 or more creatures attacked this turn" for "you attacked with 3 or more creatures this turn", as
+/// only the active player attacks (CR 508.1a).
+fn gn1js3_your_turn_said(said: &str) -> Option<String> {
+    if let Some(group) = said
+        .strip_prefix("you attacked with ")
+        .and_then(|rest| rest.strip_suffix(" this turn"))
+    {
+        return Some(format!("{group} attacked this turn"));
+    }
+    let (verb, rest) = said.strip_prefix("you ")?.split_once(' ')?;
+    verb.ends_with("ed")
+        .then(|| format!("you've {verb} {rest}"))
 }
 
 /// "there are five colors among permanents you control": the colors among your permanents counted against a number.
