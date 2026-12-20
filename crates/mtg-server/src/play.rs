@@ -7,6 +7,7 @@ use mtg_protocol::{
     DecisionId, ErrorCode, EventBatch, ProtocolError, ServerMessage, project_events,
 };
 use thiserror::Error;
+use tokio::time::Instant;
 
 use crate::actor::{Fatal, GameActor, Phase, not_started};
 use crate::presence;
@@ -191,14 +192,18 @@ impl<S: EventStore> GameActor<S> {
                 next.extend(running.settle_team(&self.stops, &self.yields));
                 let result = running.engine.result();
                 // Before anyone hears `GameOver`, so a client that saw it can trust the record.
+                let started = Instant::now();
                 if let (Some(recorder), Some(result)) = (&self.recorder, result) {
                     recorder.finished(result).await;
                 }
+                self.times.records += started.elapsed();
+                let started = Instant::now();
                 if cut {
                     self.announce_cut(notices);
                 } else {
                     self.announce(batches, notices, next);
                 }
+                self.times.announce += started.elapsed();
                 Ok(())
             }
             Err(error) => {
@@ -227,13 +232,21 @@ impl<S: EventStore> GameActor<S> {
         if self.seats.watched() {
             viewers.push(self.seats.spectator());
         }
+        let started = Instant::now();
         let mut batches = if viewers.is_empty() {
             Vec::new()
         } else {
             project_events(before, events, &viewers, from_seq)?
         };
+        self.times.views += started.elapsed();
+        self.times.viewers += viewers.len();
+        self.times.events += events.len();
+        let started = Instant::now();
         self.store.append(self.id, from_seq, events).await?;
+        self.times.append += started.elapsed();
+        let started = Instant::now();
         self.record_failed_reads(before, events).await;
+        self.times.records += started.elapsed();
         for batch in &mut batches {
             presence::stamp(&mut batch.table, &connected);
         }
@@ -248,7 +261,10 @@ impl<S: EventStore> GameActor<S> {
         events: &[Event],
         from_seq: u64,
     ) -> Result<Vec<(PlayerId, EventBatch)>, CommitError> {
+        let started = Instant::now();
         self.store.rewind(self.id, from_seq, events).await?;
+        self.times.append += started.elapsed();
+        self.times.events += events.len();
         Ok(Vec::new())
     }
 

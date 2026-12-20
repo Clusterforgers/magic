@@ -14,6 +14,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::game_id::GameId;
 use crate::handle::{Command, GameHandle, GameStatus, JoinError};
+use crate::move_times::MoveTimes;
 use crate::pace::Pace;
 use crate::presence::{self, Presence};
 use crate::preview::PreviewLimits;
@@ -229,6 +230,7 @@ fn launch<S: EventStore>(
         take_backs: crate::take_backs::TakeBacks::default(),
         go_backs: crate::go_backs::GoBacks::default(),
         glance,
+        times: MoveTimes::default(),
     };
     actor.publish_glance();
     tokio::spawn(actor.run(inbox));
@@ -282,6 +284,8 @@ pub(crate) struct GameActor<S> {
     /// Where the status is published between commands, for lists that must not wait on the actor
     /// ([`GameHandle::glance`]).
     pub(crate) glance: watch::Sender<Option<GameStatus>>,
+    /// The stages of the move being handled ([`MoveTimes`]), logged once its command is done.
+    pub(crate) times: MoveTimes,
 }
 
 impl<S: EventStore> GameActor<S> {
@@ -313,12 +317,14 @@ impl<S: EventStore> GameActor<S> {
                         continue;
                     }
                     () = tokio::time::sleep_until(due) => {
+                        let begun = self.start_move();
                         if self.expire().await.is_err() {
                             return;
                         }
                         if self.flush_deferred().await.is_err() {
                             return;
                         }
+                        self.times.log(self.id, begun.elapsed());
                         continue;
                     }
                 },
@@ -326,14 +332,22 @@ impl<S: EventStore> GameActor<S> {
             let Some(command) = command else {
                 return;
             };
+            let begun = self.start_move();
             if self.handle(command).await.is_err() {
                 return;
             }
             if self.flush_deferred().await.is_err() {
                 return;
             }
+            self.times.log(self.id, begun.elapsed());
             self.announce_departures();
         }
+    }
+
+    /// Clears the stages of the last move and returns when this one begins.
+    fn start_move(&mut self) -> tokio::time::Instant {
+        self.times = MoveTimes::default();
+        tokio::time::Instant::now()
     }
 
     async fn handle(&mut self, command: Command) -> Result<(), Fatal> {

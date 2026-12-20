@@ -138,6 +138,7 @@ mod resume;
 mod seat_decks;
 mod seat_http;
 mod shutdown;
+mod slow_moves;
 mod stack_stops;
 mod stops;
 mod store_contract;
