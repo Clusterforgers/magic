@@ -22,7 +22,7 @@ fn move_lines(game: &str) -> Vec<String> {
 #[tokio::test(start_paused = true)]
 async fn a_stalled_save_is_logged_as_a_slow_move() {
     capture_logs();
-    let id = game_id(0x5105_e5);
+    let id = game_id(0x0051_05e5);
     let game = id.to_string();
     let store = FlakyStore::new();
     let handle = spawn_game_with(id, common::table_setup(2, 1), store.clone(), roomy()).unwrap();

@@ -11,6 +11,7 @@
     clippy::cast_precision_loss
 )]
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::BufReader;
 use std::path::PathBuf;
@@ -118,18 +119,18 @@ fn main() {
         wordings as f64 / written.len().max(1) as f64,
         load.join(" ")
     );
-    slowest.sort_by(|a, b| b.0.cmp(&a.0));
+    slowest.sort_by_key(|(time, _)| Reverse(*time));
     println!("\nslowest cards to compile:");
     for (time, name) in slowest.iter().take(shown) {
         println!("{:>9.1} ms  {name}", time.as_secs_f64() * 1e3);
     }
     let total: Duration = written.iter().map(|w| w.time).sum();
-    written.sort_by(|a, b| b.time.cmp(&a.time));
+    written.sort_by_key(|w| Reverse(w.time));
     println!("\nabilities with the most writer time (share of all writer time):");
     for w in written.iter().take(shown) {
         print_written(w, total);
     }
-    written.sort_by(|a, b| b.wordings.cmp(&a.wordings));
+    written.sort_by_key(|w| Reverse(w.wordings));
     println!("\nabilities with the most wordings:");
     for w in written.iter().take(shown) {
         print_written(w, total);

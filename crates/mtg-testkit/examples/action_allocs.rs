@@ -46,20 +46,20 @@ fn main() {
             Err(failure) => println!("seed {seed}: {}", failure.kind),
         }
     }
-    let stats = dhat::HeapStats::get();
+    let heap = dhat::HeapStats::get();
     drop(profiler);
     let per = |n: u64| n as f64 / answers.max(1) as f64;
     println!(
         "{games} games of {seats} seats: {answers} answers; {} allocations ({:.0} per answer), {} bytes ({:.0} per answer), \
          peak {} bytes",
-        stats.total_blocks,
-        per(stats.total_blocks),
-        stats.total_bytes,
-        per(stats.total_bytes),
-        stats.max_bytes
+        heap.total_blocks,
+        per(heap.total_blocks),
+        heap.total_bytes,
+        per(heap.total_bytes),
+        heap.max_bytes
     );
     let profile: Value = serde_json::from_str(&std::fs::read_to_string(FILE).unwrap()).unwrap();
-    print_sites(&profile, stats.total_blocks, answers, shown);
+    print_sites(&profile, heap.total_blocks, answers, shown);
 }
 
 /// Prints the `shown` allocation sites with the most blocks, merged by their first three frames in our crates.
@@ -85,7 +85,7 @@ fn print_sites(profile: &Value, total: u64, answers: usize, shown: usize) {
         entry.1 += pp["tb"].as_u64().unwrap_or(0);
     }
     let mut sites: Vec<_> = sites.into_iter().collect();
-    sites.sort_by(|a, b| b.1.0.cmp(&a.1.0));
+    sites.sort_by_key(|(_, (blocks, _))| std::cmp::Reverse(*blocks));
     for (site, (blocks, bytes)) in sites.into_iter().take(shown) {
         println!(
             "{:>5.1}% {:>7.1}/answer {:>8.0} B/answer  {site}",
