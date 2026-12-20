@@ -29,6 +29,8 @@ mod aura_additive;
 mod aura_forms;
 mod batches;
 mod becomes;
+mod bl1_animate;
+mod bl1_conditions;
 mod c10_dice_targets;
 mod c10_pa_attacks;
 mod c10_pa_monstrous;

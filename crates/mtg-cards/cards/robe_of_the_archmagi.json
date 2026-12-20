@@ -11,7 +11,7 @@
           "Triggered": {
             "when": {
               "DealsDamage": {
-                "source": [{ "Type": "Creature" }, { "Is": "Attached" }],
+                "source": [{ "Is": "Attached" }],
                 "to": "EachPlayer",
                 "combat": true
               }
@@ -24,7 +24,6 @@
           "Keyword": {
             "EquipTo": {
               "to": [
-                { "ControlledBy": "You" },
                 {
                   "AnyOf": [
                     { "Subtype": "Shaman" },
