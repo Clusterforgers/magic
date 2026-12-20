@@ -288,6 +288,7 @@ mod r5512_nathan_spend;
 mod r6001_torch;
 mod r6003_dragons_fire;
 mod r6003_look_then_name;
+mod r6082g_cast_order;
 mod r6104_nephilim;
 mod r6104_radiate;
 mod r6105_arachne;

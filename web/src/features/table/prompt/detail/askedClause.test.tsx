@@ -1,4 +1,4 @@
-// Goal: the clause the server marks for a spell's question (the modes as it is cast, a number, a card choice) is marked in the spell's own text under the asking card in the Stack panel, quoted under the question in the dock (the modes not quoted, being the choices), and in a phone's bar of fixed height on the rest of the question's line, a press opening the spell's words with the clause marked, in a duel and a grid of four.
+// Goal: the clause the server marks for a spell's or trigger's question (the modes as it is cast, a number, how many cards to draw, a card choice) is marked in its own text under the asking card in the Stack panel, quoted under the question in the dock (the modes not quoted, being the choices), and in a phone's bar of fixed height on the rest of the question's line, a press opening the spell's words with the clause marked, in a duel and a grid of four. A delayed trigger that asks how many cards to draw shows its words on the stack and asks with the range.
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
@@ -22,6 +22,7 @@ const WINDOWS: Array<[string, Viewport, 'panel' | 'dock' | 'bar']> = [
 const PROMPTS: Array<[string, string, boolean]> = [
   ['asked-modes', 'Choose one —', false],
   ['asked-number', 'Put up to two +1/+1 counters on target creature.', true],
+  ['asked-draw', 'that player may draw up to two cards', true],
   ['asked-cards', 'Then put a card from your hand on top of your library.', true],
 ]
 
@@ -71,5 +72,22 @@ describe.each(MODES)('the asked clause of a spell in %s', (_mode, options) => {
         expect(quotes).toHaveLength(0)
       }
     })
+  })
+})
+
+describe.each(MODES)('a delayed trigger that asks how many cards to draw in %s', (_mode, options) => {
+  const words = 'At the beginning of each upkeep, that player may draw up to two cards.'
+  it.each(WINDOWS)('shows its words and asks with the range at %s', (_window, viewport, home) => {
+    const shown = table('asked-draw', options, viewport)
+    expect(shown.one('[data-slot="prompt-sentence"]').textContent).toContain(
+      'Choose how many cards to draw, from 0 to 2.',
+    )
+    // The trigger's words: under the asking card in the Stack panel, else in its chip on the table.
+    const chips = shown.all('[data-stack-chip]').map((chip) => chip.getAttribute('aria-label') ?? '')
+    if (home === 'panel') {
+      expect(shown.one('[data-slot="decision-detail"]').textContent).toContain(words)
+    } else {
+      expect(chips.some((label) => label.includes(`(${words})`))).toBe(true)
+    }
   })
 })

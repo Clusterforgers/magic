@@ -1811,6 +1811,24 @@ pub(crate) fn cast(name: &str, free: bool, alternative: Option<(CastWay, &str)>)
     }
 }
 
+/// The question of the next of the cards an effect casts one at a time (CR 608.2g): "Choose a spell to cast without
+/// paying its mana cost, or none", as `P160CastWithin` asks, or a card to play when lands are played too; a cast "if
+/// able" offers no none.
+pub(crate) fn r6082g_next_cast(free: bool, play: bool, must: bool) -> String {
+    let paying = if free {
+        " without paying its mana cost"
+    } else {
+        ""
+    };
+    let none = if must { "" } else { ", or none" };
+    let what = if play {
+        "a card to play"
+    } else {
+        "a spell to cast"
+    };
+    format!("Choose {what}{paying}{none}")
+}
+
 /// The question of a play an effect allows: "Play Forest without paying its mana cost?"
 pub(crate) fn play(name: &str, free: bool) -> String {
     if free {

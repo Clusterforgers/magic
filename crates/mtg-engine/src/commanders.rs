@@ -191,6 +191,15 @@ pub(crate) fn dk25_identity(state: &GameState, player: PlayerId) -> mtg_core::co
         )
 }
 
+/// Whether `player` owns a commander; without one the colors of their commanders' identity are undefined (CR 903.4f).
+pub(crate) fn r9034f_has_commander(state: &GameState, player: PlayerId) -> bool {
+    state.commanders().any(|id| {
+        state
+            .object(id)
+            .is_some_and(|object| object.owner() == player)
+    })
+}
+
 /// The most combat damage any one commander has dealt to `player`.
 pub(crate) fn damage_dealt_to(state: &GameState, player: PlayerId) -> u32 {
     state

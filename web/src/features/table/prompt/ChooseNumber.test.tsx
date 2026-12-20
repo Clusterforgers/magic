@@ -1,4 +1,4 @@
-/** Goal: for ranges with and without a limit, left-out numbers and a cancel, the ChooseNumber prompt names its field by the card's words, starts in the field on the smallest allowed number, steps by buttons, arrows and slider over left-out numbers, takes a typed number, keeps Confirm off with the reason for a number not allowed, answers once with the number (Enter or Confirm) or Cancel, and shows the total cost for an X. */
+/** Goal: for ranges with and without a limit, left-out numbers and a cancel, the ChooseNumber prompt names its field by the card's words, reads the range once (not again when the words give it), starts in the field on the smallest allowed number, steps by buttons, arrows and slider over left-out numbers, takes a typed number, keeps Confirm off with the reason for a number not allowed, answers once with the number (Enter or Confirm) or Cancel, and shows the total cost for an X. */
 import { act, fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { NumberOptions } from '@/protocol/generated'
@@ -42,6 +42,15 @@ describe('the field', () => {
 
   it('asks in the card words and reads the range to a screen reader', () => {
     expect(mount({ except: [2] }).text()).toBe(`${sourceName}: ${X} From 0 to 5, except 2.`)
+  })
+
+  it.each<[string, Partial<NumberOptions>, string]>([
+    ['words that give the range read it once', { max: 2 }, ''],
+    ['a left-out number is still read', { max: 2, except: [1] }, ' From 0 to 2, except 1.'],
+    ['another range is still read', { max: 3 }, ' From 0 to 3.'],
+  ])('%s', (_what, given, read) => {
+    const text = 'Choose how many cards to draw, from 0 to 2.'
+    expect(mount({ text, ...given }).text()).toBe(`${sourceName}: ${text}${read}`)
   })
 })
 

@@ -6,8 +6,8 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_core::color::Color::{self, Black, Blue, Green, Red, White};
 use mtg_core::ids::PlayerId;
-use mtg_engine::choose::{Target, YesNoChoice};
-use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
+use mtg_engine::choose::{CardsChoice, Target, YesNoChoice};
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice, Unplayable, Why};
 use mtg_engine::format::Commander;
 use mtg_engine::zones::Zone;
 use mtg_testkit::cards::{creature, free_creature, island, mountain, wastes};
@@ -42,7 +42,8 @@ fn life(driver: &Driver, seat: usize) -> i32 {
         .life()
 }
 
-/// Casts Dance with Calamity and answers its repeat `yes` times with yes, then no, and every cast offer with yes.
+/// Casts Dance with Calamity and answers its repeat `yes` times with yes, then no, every cast offer with yes and the
+/// order of the casts with the first card offered.
 fn dance(driver: &mut Driver, yes: usize) -> Result<usize, ScriptError> {
     driver.cast("Dance with Calamity")?;
     let mut asked = 0;
@@ -56,6 +57,11 @@ fn dance(driver: &mut Driver, yes: usize) -> Result<usize, ScriptError> {
             }
             DecisionKind::YesNo(_) => {
                 driver.answer(Answer::YesNo(YesNoChoice(true)))?;
+            }
+            // The caster casts the cards one at a time in the order they choose (CR 608.2g): here as offered.
+            DecisionKind::ChooseCards(options) => {
+                let first = options.from.iter().copied().take(1).collect();
+                driver.answer(Answer::ChooseCards(CardsChoice(first)))?;
             }
             _ => {
                 driver.answer(Driver::passive_answer(&decision))?;
@@ -119,6 +125,7 @@ fn dance_with_calamity_repeats_as_long_as_its_caster_chooses(
 }
 
 #[rstest]
+#[case::colorless(&[], 40)]
 #[case::one_color(&[Red], 39)]
 #[case::three_colors(&[White, Blue, Black], 37)]
 #[case::five_colors(&[White, Blue, Black, Red, Green], 35)]
@@ -151,6 +158,50 @@ fn war_room_costs_life_equal_to_the_commander_s_colors(
         names(&driver, Zone::Hand(PlayerId::from_index(0))).len(),
         hand + 1
     );
+    Ok(())
+}
+
+/// Without a commander of its controller's, War Room's draw is never offered, to a player or a bot, and says why; the
+/// commanders of the other seats do not count (CR 903.4f).
+#[rstest]
+fn war_room_s_draw_is_not_offered_without_a_commander(
+    #[values(2, 4)] seats: usize,
+    #[values(false, true)] others_have_commanders: bool,
+) -> Result<(), ScriptError> {
+    let mut scenario = Scenario::new(seats)
+        .library(0, vec![island(); 5])
+        .battlefield(
+            0,
+            [
+                ready(strict("war_room")),
+                ready(wastes()),
+                ready(wastes()),
+                ready(wastes()),
+            ],
+        );
+    if others_have_commanders {
+        scenario = scenario.format(Arc::new(Commander));
+        for seat in 1..seats {
+            scenario = scenario.commanders(seat, [legend(&format!("Cmd {seat}"), 1, &[Red], 2, 2)]);
+        }
+    }
+    let driver = Driver::from_scenario(scenario)?;
+    assert_eq!(driver.offered_abilities("War Room")?, Vec::<usize>::new());
+    let DecisionKind::Priority(options) = &driver.decision()?.kind else {
+        panic!("seat 0 has priority");
+    };
+    let why: Vec<_> = options
+        .inactive
+        .iter()
+        .filter(|inactive| {
+            driver
+                .state()
+                .object(inactive.ability.object)
+                .is_some_and(|object| object.card().name == "War Room")
+        })
+        .map(|inactive| (inactive.reason, inactive.why.clone()))
+        .collect();
+    assert_eq!(why, [(Unplayable::Cost, Some(Why::OtherCost))]);
     Ok(())
 }
 
