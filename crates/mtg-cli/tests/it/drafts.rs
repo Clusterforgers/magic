@@ -209,13 +209,9 @@ fn every_draft_has_one_record_and_every_record_one_draft() {
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
-#[test]
-fn every_draft_is_a_whole_unchecked_card_in_canonical_form_that_fits_its_record() {
-    let (items, mut problems) = items();
-    let library = builtin::library().unwrap();
-    let names = names_of(items);
-    let caps: Caps = mtg_engine::caps();
-    let metas: Vec<DraftMeta> = items
+/// The meta of each draft, in the order of `items`.
+fn metas(items: &[Item]) -> Vec<DraftMeta> {
+    items
         .iter()
         .map(|item| {
             fs::read_to_string(
@@ -225,43 +221,20 @@ fn every_draft_is_a_whole_unchecked_card_in_canonical_form_that_fits_its_record(
             )
             .map_or_else(|_| DraftMeta::default(), |text| DraftMeta::parse(&text))
         })
-        .collect();
-    // Only a trusted Forge translation may carry a proof.
-    let proofs: Vec<_> = metas
-        .iter()
-        .map(|meta| {
-            (meta.source.as_deref() == Some("forge") && meta.oracle_matches)
-                .then_some(meta.proof.as_ref())
-                .flatten()
-        })
-        .collect();
-    let pairs: Vec<DraftItem> = items
-        .iter()
-        .zip(&proofs)
-        .map(|(i, proof)| (&i.printed, &i.card, *proof))
-        .collect();
-    let fits = misfits_proved(library, &caps, &pairs);
-    let judge = Judge {
-        library,
-        names: &names,
-        known: &mtg_cli::w2a_promote::w2a_known_names(library),
-        caps: &caps,
-    };
-    let jobs: Vec<_> = items.iter().zip(&fits).zip(&metas).zip(&proofs).collect();
-    let judged = par_map(&jobs, |&(((item, fit), meta), proof)| {
-        judge_draft(item, fit.as_ref(), meta, *proof, &judge)
-    });
-    let mut hashes: BTreeMap<String, &str> = BTreeMap::new();
-    for (item, (found, hash)) in items.iter().zip(judged) {
-        let slug = &item.slug;
-        problems.extend(found);
-        if let Some(other) = hashes.insert(hash, slug) {
-            problems.push(format!("{slug}: the same read hash as {other}"));
-        }
-    }
-    // Stable by slug: each draft's lines keep their order.
+        .collect()
+}
+
+/// The proof a draft carries: only a trusted Forge translation may carry one.
+fn proof_of(meta: &DraftMeta) -> Option<&PartialProof> {
+    (meta.source.as_deref() == Some("forge") && meta.oracle_matches)
+        .then_some(meta.proof.as_ref())
+        .flatten()
+}
+
+/// `problems` by slug; each draft's lines keep their order.
+fn by_slug(mut problems: Vec<String>) -> String {
     problems.sort_by(|a, b| slug_of(a).cmp(slug_of(b)));
-    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    problems.join("\n")
 }
 
 /// The slug a problem line opens with.
@@ -269,29 +242,38 @@ fn slug_of(problem: &str) -> &str {
     problem.split_once(':').map_or(problem, |(slug, _)| slug)
 }
 
-/// What every draft is judged against: the library, the names a draft may name, the corpus and draft names a card must
-/// name to join the corpus, and what the engine runs.
-struct Judge<'a> {
-    library: &'a Library,
-    names: &'a BTreeSet<String>,
-    known: &'a BTreeSet<String>,
-    caps: &'a Caps,
+#[test]
+fn every_draft_is_a_whole_card_in_canonical_form_that_fits_its_record() {
+    let (items, mut problems) = items();
+    let caps: Caps = mtg_engine::caps();
+    let metas = metas(items);
+    let pairs: Vec<DraftItem> = items
+        .iter()
+        .zip(&metas)
+        .map(|(item, meta)| (&item.printed, &item.card, proof_of(meta)))
+        .collect();
+    let fits = misfits_proved(builtin::library().unwrap(), &caps, &pairs);
+    let jobs: Vec<_> = items.iter().zip(&fits).zip(&pairs).collect();
+    let shaped = par_map(&jobs, |&((item, fit), &(_, _, proof))| {
+        shape_problems(item, fit.as_ref(), proof)
+    });
+    let mut hashes: BTreeMap<String, &str> = BTreeMap::new();
+    for (item, (found, hash)) in items.iter().zip(shaped) {
+        let slug = &item.slug;
+        problems.extend(found);
+        if let Some(other) = hashes.insert(hash, slug) {
+            problems.push(format!("{slug}: the same read hash as {other}"));
+        }
+    }
+    assert!(problems.is_empty(), "{}", by_slug(problems));
 }
 
-/// The problems of one draft, but for a read hash it shares, and its read hash.
-fn judge_draft(
+/// The problems of a draft's form, its fit and its read hash, and the read hash.
+fn shape_problems(
     item: &Item,
     fit: Option<&Misfit>,
-    meta: &DraftMeta,
     proof: Option<&PartialProof>,
-    judge: &Judge,
 ) -> (Vec<String>, String) {
-    let Judge {
-        library,
-        names,
-        known,
-        caps,
-    } = *judge;
     let mut problems = Vec::new();
     let slug = &item.slug;
     if item.text != canonical(&item.card) {
@@ -309,6 +291,59 @@ fn judge_draft(
         )),
         Some(other) => problems.push(format!("{slug}: {}", other.reason())),
     }
+    let hash = read_hash(&item.printed, &item.card);
+    if hash.len() != 32 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+        problems.push(format!("{slug}: read hash {hash} is not 32 hex characters"));
+    }
+    (problems, hash)
+}
+
+/// On the slow list, so `scripts/check.sh affected` and `all` run it: a few drafts whose wordings explode hold it for
+/// minutes (`docs/performance.md`, Profile).
+#[test]
+fn the_checker_marks_every_draft_unchecked_and_completes_it_as_written() {
+    let (items, mut problems) = items();
+    let library = builtin::library().unwrap();
+    let names = names_of(items);
+    let caps: Caps = mtg_engine::caps();
+    let judge = Judge {
+        library,
+        names: &names,
+        known: &mtg_cli::w2a_promote::w2a_known_names(library),
+        caps: &caps,
+    };
+    let metas = metas(items);
+    let jobs: Vec<_> = items.iter().zip(&metas).collect();
+    problems.extend(
+        par_map(&jobs, |&(item, meta)| checker_problems(item, meta, &judge))
+            .into_iter()
+            .flatten(),
+    );
+    assert!(problems.is_empty(), "{}", by_slug(problems));
+}
+
+/// What every draft is judged against: the library, the names a draft may name, the corpus and draft names a card must
+/// name to join the corpus, and what the engine runs.
+struct Judge<'a> {
+    library: &'a Library,
+    names: &'a BTreeSet<String>,
+    known: &'a BTreeSet<String>,
+    caps: &'a Caps,
+}
+
+/// The problems the checker finds with a draft: a verdict other than `Unchecked` (or the one its proof or a matched
+/// Forge translation allows), a clause that reads back as other text against its `differs` mark, or rules it completes
+/// differently.
+fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String> {
+    let Judge {
+        library,
+        names,
+        known,
+        caps,
+    } = *judge;
+    let mut problems = Vec::new();
+    let slug = &item.slug;
+    let proof = proof_of(meta);
     let trusted = meta.source.as_deref() == Some("forge") && meta.oracle_matches;
     // A Forge draft is judged as written, as `promote --draft` and the offer judge it: a repair would change it.
     let checker = if meta.source.as_deref() == Some("forge") {
@@ -359,11 +394,7 @@ fn judge_draft(
     if report.rules.as_ref() != Some(&item.card) {
         problems.push(format!("{slug}: the checker completes it differently"));
     }
-    let hash = read_hash(&item.printed, &item.card);
-    if hash.len() != 32 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
-        problems.push(format!("{slug}: read hash {hash} is not 32 hex characters"));
-    }
-    (problems, hash)
+    problems
 }
 
 /// The newest Oracle Cards file of `MTG_REAL_DATA_DIR` or the `mtg-cli` cache; `None` where nothing was fetched.
