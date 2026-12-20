@@ -1605,8 +1605,11 @@ fn phrase_text_as_ordered(selector: &Selector, form: Form) -> Option<String> {
         return None;
     }
     let preds = &super::w21a_atoms::w21a_zone_first(preds);
+    // A card exiled with the source is named by that link, not by its zone (cp6).
+    let (preds, exiled_with) = super::cp6_inner::cp6_exiled_with(preds);
+    let preds: &[Pred] = &preds;
     let (mut adjectives, mut types, mut suffixes) = (Vec::new(), Vec::new(), Vec::new());
-    let (mut subtypes, mut card, mut token) = (Vec::<&str>::new(), false, false);
+    let (mut subtypes, mut card, mut token) = (Vec::<&str>::new(), exiled_with.is_some(), false);
     // The zone of a card comes last ("permanent card with mana value 3 or less from your graveyard").
     let mut zone: Option<String> = None;
     let mut commander = false;
@@ -1661,6 +1664,8 @@ fn phrase_text_as_ordered(selector: &Selector, form: Form) -> Option<String> {
             suffixes.push(suffix_text(pred, form)?);
         }
     }
+    // The link comes after the other qualities: "creature card with mana value X exiled with ~".
+    suffixes.extend(exiled_with);
     let plural = form.plural();
     // A subtype is the noun by itself, or qualifies a plural noun ("Sliver creatures"); a spell is not a card in a zone.
     let qualified = ((plural || spell) && !card && (spell || !types.is_empty() || token))
@@ -1673,7 +1678,7 @@ fn phrase_text_as_ordered(selector: &Selector, form: Form) -> Option<String> {
         || (spell && card)
         || (token && (spell || card))
         || (commander && (spell || card || token || !subtypes.is_empty()))
-        || (!kinds.is_empty() && !qualified)
+        || (!kinds.is_empty() && !qualified && !card)
     {
         return None;
     }

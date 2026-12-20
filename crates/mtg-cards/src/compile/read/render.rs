@@ -938,6 +938,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::cp5_reflexive::cp5_reflexive_wordings(ability, written_variants, &mut texts);
     // A continuous effect and a static ability's condition the way the print says them (cp3).
     super::cp3_continuous::cp3_wordings(ability, written_variants, &mut texts);
+    // The steps inside optional steps: a choice named where a step acts on it, without its links and names (cp6).
+    super::cp6_inner::cp6_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
@@ -3206,10 +3208,13 @@ impl Writer<'_> {
             let target = self.name_target()?;
             return copy_spells::becomes_text(effect, &target);
         }
-        // The spell a trigger is about has no target to name.
+        // The spell or ability a trigger is about has no target to name.
         if let Effect::CopySpell {
             what: Ref::Triggering | Ref::This,
             ..
+        }
+        | Effect::CopyAbility {
+            what: Ref::Dealer, ..
         } = effect
         {
             return copy_spells::cast_text(effect);
@@ -3746,13 +3751,15 @@ impl Writer<'_> {
         }
     }
 
-    /// Whether the reference is the one target and it is a card in a graveyard that is not the controller's.
+    /// Whether the reference is the one target and it is a card in a graveyard that is not the controller's, or a card
+    /// exiled with the source, whoever owns it (cp6).
     fn in_another_graveyard(&self, what: &Ref) -> bool {
         *what == Ref::Target(0)
             && self.target_is(|kind| {
                 matches!(kind, Targetable::Object(selector)
-                    if selector.0.contains(&Pred::In(ZoneKind::Graveyard))
+                    if (selector.0.contains(&Pred::In(ZoneKind::Graveyard))
                         && !selector.0.contains(&Pred::OwnedBy(Ref::You)))
+                        || super::cp6_inner::cp6_is_exiled_with(&selector.0))
             })
     }
 
@@ -3875,6 +3882,14 @@ impl Writer<'_> {
                 to: to @ Ref::Target(0),
                 bind: None,
             } => format!("attach ~ to {}", self.object(to)?),
+            // A target permanent attached to the source (cp6).
+            Effect::Attach {
+                what: what @ Ref::Target(0),
+                to: Ref::This,
+                bind: None,
+            } if self.is_a_permanent(what) || self.are_permanents(what) => {
+                format!("attach {} to ~", self.object(what)?)
+            }
             Effect::Transform { what } => format!("transform {}", self.object(what)?),
             Effect::Flip { what } => format!("flip {}", self.object(what)?),
             Effect::TurnFaceUp { what } => format!("turn {} face up", self.object(what)?),
