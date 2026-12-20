@@ -1,6 +1,7 @@
 // Goal: the stack chips settle on one count in every layout, without the render loop that blanks a game page (React #185): the measure gives the same answer whether or not the "+N more" button shows, a hidden chip keeps the box it has on show, and two counts whose layouts measure each other settle on the smaller.
 import { act, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { clone, must } from '@/test-utils/batches'
 import { card } from '@/test-utils/cards'
 import { FakeTimers } from '@/test-utils/fakes'
 import { guardRenderLoops } from '@/test-utils/renderLoopGuard'
@@ -111,6 +112,22 @@ describe('the count of chips on show', () => {
     })
     expect(shown()).toBe(3)
     expect(more()).toBeNull()
+  })
+
+  it('measures a new list of items afresh, even in the burst that settled the last one', () => {
+    roomOf = (on) => (on ? 330 : 250)
+    fakeBoxes()
+    const table = renderTable({ seats: 4, ui: <StackChips /> })
+    expect(shown()).toBe(2)
+    // In the same task the spells change places and the strip has room for all three.
+    roomOf = () => 400
+    table.update((state) => {
+      const view = clone(must(state.view))
+      const cards = must(view.stack.cards).toReversed()
+      view.stack = { count: cards.length, cards }
+      return { view }
+    })
+    expect(shown()).toBe(3)
   })
 
   it('keeps the box of the top chip, its auto-pass button too, while a ghost before it folds it away', () => {

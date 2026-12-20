@@ -4,6 +4,7 @@ import { memo, useContext, useLayoutEffect, useMemo, useReducer, useRef, useStat
 import type { CSSProperties, RefObject } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
+import type { ObjectId } from '@/protocol/generated'
 import { cn } from '@/lib/utils'
 import { cardLabel, costPips } from './cardModel'
 import { SIZE } from './cardSize'
@@ -13,6 +14,7 @@ import { useCardFx, useStackGhosts } from './fx/hooks'
 import { withGhosts } from './fx/ghosts'
 import { StackGhostChip } from './StackGhostChip'
 import { isMarkFx } from './fx/model'
+import type { Ghost } from './fx/model'
 import { ByHandMark } from './manual/ByHand'
 import { ManaPips } from './ManaPips'
 import { useSeatNamer } from './names'
@@ -168,39 +170,48 @@ function fitOf(list: HTMLElement, more: HTMLElement | null, button: RefObject<nu
   return chipsThatFit(ends, room, button.current)
 }
 
+/** The counts a burst of renders drew for one list of items. */
+interface Burst {
+  /** The items, top first, by their keys. */
+  items: string
+  /** The counts drawn for them. */
+  counts: Set<number>
+}
+
 /**
- * The counts drawn in this burst of renders, forgotten a microtask after it: a layout effect's update draws again before
- * anything else runs, so one burst is one layout measured again and again.
+ * The counts drawn in this burst of renders of the same `items`, forgotten a microtask after it: a layout effect's
+ * update draws again before anything else runs, so one burst is one layout measured again and again.
  */
-function burstOf(tried: RefObject<Set<number> | null>): Set<number> {
-  if (tried.current !== null) return tried.current
-  const fresh = new Set<number>()
+function burstOf(tried: RefObject<Burst | null>, items: string): Set<number> {
+  if (tried.current !== null && tried.current.items === items) return tried.current.counts
+  const fresh: Burst = { items, counts: new Set<number>() }
   tried.current = fresh
   queueMicrotask(() => {
-    tried.current = null
+    if (tried.current === fresh) tried.current = null
   })
-  return fresh
+  return fresh.counts
 }
 
 /**
  * How many children of `list` fit its width, measured after every layout and resize; all of them where there is no
  * layout (a test). The count does not depend on whether the "+N more" button `more` shows (`fitOf`); two counts that
- * still measure each other (a layout this cannot see) settle on the smaller.
+ * still measure each other for the same items (`key`; a layout this cannot see) settle on the smaller.
  */
 function useFitCount(
   list: RefObject<HTMLOListElement | null>,
   more: RefObject<HTMLButtonElement | null>,
   items: number,
+  key: string,
 ): number {
   const [fit, setFit] = useState(items)
   const [, remeasure] = useReducer((count: number) => count + 1, 0)
   const button = useRef(0)
-  const tried = useRef<Set<number> | null>(null)
+  const tried = useRef<Burst | null>(null)
   const drawn = Math.min(fit, items)
   // A chip changes width with its count and marks, so every render measures again; the same answer redraws nothing.
   useLayoutEffect(() => {
     const element = list.current
-    if (element !== null) setFit(settledFit(drawn, fitOf(element, more.current, button), burstOf(tried)))
+    if (element !== null) setFit(settledFit(drawn, fitOf(element, more.current, button), burstOf(tried, key)))
   })
   const shown = items > 0
   useLayoutEffect(() => {
@@ -212,6 +223,10 @@ function useFitCount(
   }, [list, shown])
   return drawn
 }
+
+/** An item of the strip by its key: a chip by its object, a ghost by its token. */
+const itemKey = (item: ObjectId | Ghost): string =>
+  typeof item === 'number' ? String(item) : `ghost:${item.token}`
 
 /**
  * The spells and abilities on the stack as chips in the shared strip, the one that resolves first leading and
@@ -234,7 +249,7 @@ export function StackChips() {
   const items = withGhosts(leaders, useStackGhosts())
   const list = useRef<HTMLOListElement>(null)
   const more = useRef<HTMLButtonElement>(null)
-  const fit = useFitCount(list, more, items.length)
+  const fit = useFitCount(list, more, items.length, items.map(itemKey).join(' '))
   const shown = new Set(items.slice(0, fit).filter((item) => typeof item === 'number'))
   const roving = useRoving(leaders.filter((id) => shown.has(id)))
   const side = useContext(SideContext)
