@@ -754,10 +754,10 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
         };
         if !wanted.iter().any(|text| {
             written.iter().any(|variant| {
-                // A wording may carry the ability word that the clause loses above ("Morbid — ...").
-                let variant = without_ability_word(variant);
-                same_written_text(without_numerals(variant), text)
-                    || same_written_text(without_numerals(&shown(variant)), text)
+                // A wording may carry the ability word or the chapter's name that the clause loses above ("Morbid —
+                // ...", "III — Ecliptic Growl — ...").
+                let variant = unworded(variant);
+                same_written_text(variant, text) || same_written_text(&shown(variant), text)
             })
         }) {
             missing.push(format!(
