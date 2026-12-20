@@ -41,7 +41,7 @@ The CronJob `magic-ingest` runs `mtg-cli refresh` daily at 04:00 Europe/Copenhag
 
 Read-only checks from a machine that reaches the cluster:
 
-- State: `kubectl -n magic get deploy,pods`, `curl -s https://magic.hivemindcloud.dk/healthz`, logs with `kubectl -n magic logs deploy/magic-server -c server`.
+- State: `kubectl -n magic get deploy,pods`, `curl -s https://magic.hivemindcloud.dk/healthz`, logs with `kubectl -n magic logs deploy/magic-server -c server`. A move over 250 ms logs a `slow move` warning with the time of each stage (target `mtg_server::moves`; `docs/performance.md`, Profile).
 - Cards marked to fix: `kubectl -n magic exec deploy/magic-server -c server -- mtg-cli fix-marks --limit 30`.
 - Failed games (each an engine or server bug to reproduce): `kubectl -n magic exec magic-db-0 -- psql -U magic -d magic -Atc "select id, failure_reason, failure from games where status = 'failed' order by created_at desc limit 10"`.
 - Backups: a nightly CronJob dumps the database to its own volume on queen and keeps the newest 14; copy a dump off the machine from time to time.

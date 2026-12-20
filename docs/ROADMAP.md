@@ -15,7 +15,7 @@ An item is one piece of about 15 minutes and one line: the outcome. The commit t
 2. Table and prompts, one validator walk per batch.
 3. Cards (`docs/cards-backlog.md`): the Forge translator drafts, the checker judges, agents build the readers, writers and engine pieces at the top of the gap ledger (`mtg-cli check-rules --gaps`, `coverage --all`).
 4. Tooling, Product, Delves, Polish in any order; (dep) runs alone between rounds.
-5. The sweep (pf1 to pf3) runs beside the card rounds: pf1 measures first and each finding becomes a pf line; pf3 runs while no card writer agent works.
+5. The sweep (the pf lines) runs beside the card rounds, the largest measured share first (`docs/performance.md`, Profile); pf3 runs while no card writer agent works.
 
 Rules: structure (how abilities, characteristics, events, costs or views are shaped) runs first and alone; a stub fill follows in any order. Support is computed, so a card turns Verified without an edit once the engine runs its primitives. A cluster ends with its corpus cards Verified, templates and goldens for its wordings, a fuzz deck under every invariant, hidden-information tests and current bindings. A new event, decision or view field comes with its web support in the same piece.
 
@@ -32,7 +32,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
-- Testing and deployment: scenarios, invariants, fuzz, `scripts/check.sh`, two images, the Helm chart, nightly backups (`docs/testing.md`, `docs/deploy.md`).
+- Testing and deployment: scenarios, invariants, fuzz, `scripts/check.sh`, two images, the Helm chart, nightly backups, the profile harness (`docs/testing.md`, `docs/deploy.md`, `docs/performance.md`).
 
 ## Live game
 
@@ -67,7 +67,14 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Tooling
 
-- [ ] (pf1) A measured profile ranks the slow spots in `docs/performance.md`: engine time per action in seeded four-player Commander bot games, server time per move (live logs and a local load test), the checker's costliest abilities, the web bundle and a crowded board's renders, and test and gate times per crate; each top finding becomes a roadmap line with a benchmark or time budget
+- [ ] (pf1a) A move's views take under 30 M instructions in four-seat Commander bot games (now 323 M, 95% of it rendering the wording of every activated ability for each viewer before and after the move), held by a test that counts renders per move
+- [ ] (pf1b) An engine answer in four-seat Commander bot games takes under 2.2 M instructions and 1,100 allocations (now 3.16 M and 1,416): t5d, colour identity kept per card, keyword lookups without SipHash, no cost clones in the cost-modifier check; held by a counting test
+- [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
+- [ ] (pf1d) A gate that tests `mtg-cli` runs its `it` binary in under 300 s (now 1,054 s, half the gate; the drafts canonical-form test alone 593 s), held by the gate's unit records (`scripts/profile.sh tests`)
+- [ ] (pf1e) A cold build of the workspace's test binaries takes under 5,000 unit-seconds at 8 jobs (now 8,386 at load 42–58; `mtg-cards`' unit tests at opt-level 3 take 1,240 s, `mtg-engine`'s 972 s), held by `cargo test --workspace --no-run --timings`
+- [ ] (pf1f) The entry chunk is under 65 kB gzip and `web/src/bundleBudget.test.ts` holds 65 (now 69.97 of 70 kB)
+- [ ] (pf1g) A game update commits the table once and a decision at most twice (now twice and three times: a layout effect sets off a nested update), held by `web/src/features/table/updateProfile.test.tsx`
+- [ ] (pf1h) The checker's full run takes under 5 T instructions and no ability has over 2,000 wordings (now 9.8 T, judging 73% of the time, and up to 34,150 wordings), held by the `mtg-cli` example `checker_cost`
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold), so no late writer misses a fold and an ability's wordings stay bounded
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)
