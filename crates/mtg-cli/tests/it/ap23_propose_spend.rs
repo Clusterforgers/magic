@@ -35,7 +35,7 @@ use sqlx::PgPool;
 const KEY: &str = "sk-ant-api03-SECRET-ap23-0123456789";
 const MODEL: &str = "claude-sonnet-5-5";
 const FLYING: &str = r#"{"faces":[{"abilities":[{"Keyword":"Flying"}]}]}"#;
-const KORMUS_BELL: &str = r#"{"faces":[{"abilities":[{"Static":{"affected":{"Each":[{"Subtype":"Swamp"}]},"mods":[{"AddType":"Creature"},{"SetColors":["Black"]},{"SetPT":{"power":1,"toughness":1}}]}}]}]}"#;
+const SLIVER_LEGION: &str = r#"{"faces":[{"abilities":[{"Static":{"affected":{"Each":[{"Type":"Creature"},{"Subtype":"Sliver"}]},"mods":[{"ModifyPT":{"power":{"Sum":[{"Count":[{"Subtype":"Sliver"}]},-1]},"toughness":{"Sum":[{"Count":[{"Subtype":"Sliver"}]},-1]}}}]}}]}]}"#;
 
 fn drake(name: &str) -> PrintedCard {
     PrintedCard {
@@ -66,17 +66,20 @@ fn drakes(count: usize) -> Vec<PrintedCard> {
         .collect()
 }
 
-fn kormus_bell() -> PrintedCard {
+fn sliver_legion() -> PrintedCard {
     PrintedCard {
-        oracle_id: "d2d477a5-f055-4d47-a852-26e8239f2a01".into(),
-        name: "Kormus Bell".into(),
+        oracle_id: "47657df2-0e58-46c8-87e2-cc752708a612".into(),
+        name: "Sliver Legion".into(),
         keywords: Vec::new(),
         layout: "normal".into(),
         faces: vec![PrintedFace {
-            name: "Kormus Bell".into(),
-            mana_cost: "{4}".into(),
-            type_line: "Artifact".into(),
-            oracle_text: "All Swamps are 1/1 black creatures that are still lands.".into(),
+            name: "Sliver Legion".into(),
+            mana_cost: "{W}{U}{B}{R}{G}".into(),
+            type_line: "Legendary Creature — Sliver".into(),
+            oracle_text: "All Sliver creatures get +1/+1 for each other Sliver on the battlefield."
+                .into(),
+            power: Some("7".into()),
+            toughness: Some("7".into()),
             ..PrintedFace::default()
         }],
     }
@@ -874,17 +877,17 @@ fn every_card_ends_as_a_draft_or_a_failure_with_the_engine_piece_it_misses_in_on
     use mtg_cli::propose::fake::ScriptedClient;
 
     let dir = tempfile::tempdir().unwrap();
-    let cards = vec![drake("Wind Drake"), kormus_bell(), drake("Odd Drake")];
+    let cards = vec![drake("Wind Drake"), sliver_legion(), drake("Odd Drake")];
     let verified = r#"{"faces":[{"abilities":[{"Keyword":"Flying"}]}],"missing":[]}"#;
-    let draft = KORMUS_BELL.replacen(
+    let draft = SLIVER_LEGION.replacen(
         '{',
-        r#"{"missing":["layer 4 effect: lands that are also creatures"],"#,
+        r#"{"missing":["a bonus counted for each other Sliver"],"#,
         1,
     );
     let nonsense = r#"{"faces":[{"abilities":[{"Keyword":"Gliding"}]}],"missing":["a keyword Gliding", "  a\ttab\nand a break  "]}"#;
     let client = ScriptedClient::new()
         .answer("Wind Drake", verified)
-        .answer("Kormus Bell", &draft)
+        .answer("Sliver Legion", &draft)
         .answer("Odd Drake", nonsense)
         .answer("Odd Drake", nonsense);
     let (progress, _) = Progress::buffer();
@@ -918,14 +921,14 @@ fn every_card_ends_as_a_draft_or_a_failure_with_the_engine_piece_it_misses_in_on
         (1, 1, 1)
     );
     assert!(out.join("wind_drake.json").is_file());
-    let draft_file = std::fs::read_to_string(out.join("drafts/kormus_bell.json")).unwrap();
+    let draft_file = std::fs::read_to_string(out.join("drafts/sliver_legion.json")).unwrap();
     assert!(
-        draft_file.contains("SetColors") && !draft_file.contains("missing"),
+        draft_file.contains("ModifyPT") && !draft_file.contains("missing"),
         "{draft_file}"
     );
     assert!(out.join("rejected/odd_drake.txt").is_file());
     assert!(
-        !out.join("rejected/kormus_bell.json").exists(),
+        !out.join("rejected/sliver_legion.json").exists(),
         "a draft is no rejection"
     );
 
@@ -949,16 +952,12 @@ fn every_card_ends_as_a_draft_or_a_failure_with_the_engine_piece_it_misses_in_on
     assert!(lines.iter().all(|line| line.len() == 7), "{summary}");
     let by_card = |name: &str| lines.iter().find(|line| line[0] == name).unwrap().clone();
     assert_eq!(&by_card("Wind Drake")[1..4], ["verified", "", "1"]);
-    let bell = by_card("Kormus Bell");
+    let legion = by_card("Sliver Legion");
     assert_eq!(
-        &bell[1..4],
-        [
-            "draft",
-            "layer 4 effect: lands that are also creatures",
-            "1"
-        ]
+        &legion[1..4],
+        ["draft", "a bonus counted for each other Sliver", "1"]
     );
-    assert!(bell[5].starts_with("no writer for:"), "{bell:?}");
+    assert!(legion[5].starts_with("no writer for:"), "{legion:?}");
     let odd = by_card("Odd Drake");
     assert_eq!(
         &odd[1..4],
@@ -1021,7 +1020,7 @@ fn a_file_of_names_is_the_card_list_in_its_order_with_comments_and_blank_lines_l
     let list = dir.path().join("order.txt");
     std::fs::write(
         &list,
-        "# server decks first\nDrake 02\n\n  Drake 00  \nkormus bell\n",
+        "# server decks first\nDrake 02\n\n  Drake 00  \nsliver legion\n",
     )
     .unwrap();
     let path = list.display().to_string();
@@ -1033,10 +1032,10 @@ fn a_file_of_names_is_the_card_list_in_its_order_with_comments_and_blank_lines_l
         panic!("propose parses");
     };
     let mut cards = drakes(3);
-    cards.push(kormus_bell());
+    cards.push(sliver_legion());
     let targets = mtg_cli::propose::targets_of(&cards, &args, None).unwrap();
     let names: Vec<&str> = targets.iter().map(|at| cards[*at].name.as_str()).collect();
-    assert_eq!(names, ["Drake 02", "Drake 00", "Kormus Bell"]);
+    assert_eq!(names, ["Drake 02", "Drake 00", "Sliver Legion"]);
 
     // A name that no card has is an error that names it, as with names on the command line.
     std::fs::write(&list, "Drake 00\nNo Such Card\n").unwrap();

@@ -10,6 +10,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::card::{Card, ImplStatus, TokenFile};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::load::{Library, canonical, parse_json, slug};
+use mtg_cards::refs::Pred;
 use mtg_cards::support::{Caps, Support};
 use mtg_cards::validate::used_primitives;
 use rstest::rstest;
@@ -296,13 +297,12 @@ fn keywords_in_the_data_appear_in_the_oracle_text() {
                         "{}: the text has no landwalk",
                         card.name
                     );
-                } else if let Ability::Keyword(Keyword::Typecycling { .. }) = ability {
-                    // A typecycling is printed by its type (`Plainscycling`, `Basic landcycling`).
+                } else if let Ability::Keyword(Keyword::Typecycling { find, .. }) = ability {
+                    // A typecycling is printed by its type (`Plainscycling`, `Basic landcycling`, `Wizardcycling`).
                     assert!(
                         text.contains("landcycling")
-                            || ["plains", "island", "swamp", "mountain", "forest"]
-                                .iter()
-                                .any(|land| text.contains(&format!("{land}cycling"))),
+                            || find.0.iter().any(|pred| matches!(pred,
+                                Pred::Subtype(kind) if text.contains(&format!("{}cycling", kind.0.to_lowercase())))),
                         "{}: the text has no typecycling",
                         card.name
                     );

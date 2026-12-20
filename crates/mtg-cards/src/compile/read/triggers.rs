@@ -1434,6 +1434,9 @@ pub fn monarch_text(condition: &Condition) -> Option<String> {
 
 /// The condition as the card words it, after "if".
 pub fn condition_text(condition: &Condition) -> Option<String> {
+    if let Some(text) = super::bl1_conditions::bl1_condition_text(condition) {
+        return Some(text);
+    }
     if let Some(both) = both_conditions_texts(condition).into_iter().next() {
         return Some(both);
     }

@@ -1,6 +1,6 @@
 # Performance
 
-How load time, list speed, bot load and payments are measured, where the time goes (Profile), and the design rules that keep them fast.
+How load time, list speed, precon views, bot load, payments and the memory of the card jobs are measured, where the time goes (Profile), and the design rules that keep them fast and small.
 
 ## Client load
 
@@ -15,6 +15,15 @@ How fast the deck choosers (lobby, Create game, Delves, the Decks page) get thei
 
 - Method: `EXPLAIN (ANALYZE, BUFFERS)` of the list queries, and a local release server with an account of 24 Commander decks timed with `curl` right after start and warm.
 - Rules: a card's default printing is one index probe; a precon list's card fingerprint reads only its own cards; precon judgements are kept in `precon_judgements` ([server.md](server.md), Precons), so a restart of the same build serves them at once and a release serves them marked `judging` while new ones are built; the client caches each list and reads it again behind the cached copy.
+
+## Precon views
+
+How long a precon's cards take to open (`GET /api/precons/{code}`) the first time after a start and again: each card's verdict reads its draft back through every writer.
+
+- Method: a fresh local server on the `magic` database, `curl` of three precons right after `healthz` answers and once more; `perf stat -e instructions:u` of one ability's writers.
+- Measurement: "Animated Army" (BLC) opens in 1.9 s the first time and 0.58 s again (release, load 23); the static of its Bello, Bard of the Brambles writes in 6.8 G instructions, 248 whole writes and 248 abilities written (60 G, 6,111 and 1,531 with no wordings kept).
+- Rules: a card's verdict reads its draft back once (the library keeps the clauses that differ with the card's decision), the pairer writes each ability once, and while one write lasts the writers keep each ability's whole wordings by form (`written_memo::whole`), so the writers that rewrite a selector into another form and write that (ef1, bl1) run every writer once per form, not once per path to it.
+- Bound: `crates/mtg-cards/src/compile/read/tests/written_memo_bounds.rs` holds Bello's static under 400 whole writes and 400 abilities written, and the wordings kept equal to those written anew, also for triggers whose event the event writer words after stand-ins.
 
 ## Bot load
 
@@ -53,6 +62,15 @@ What a move's views cost: every viewer's view of the state before and after the 
 - Rules: the words of an ability depend on the ability alone, so the views word each ability once per thread (`wording_memo.rs`, by value, at most 4,096 kept): a move words only the abilities no earlier view on its thread showed, where wording them anew for each view took 72 renders and 271 M instructions a move. The stack forecast is worked out once per state (`forecast_cache.rs`).
 - Bound: `crates/mtg-protocol/tests/it/view_wordings.rs` plays seeded four-seat Commander bot games: the batch of every move and every viewer's whole view after it are byte-identical with the words kept and worded afresh; the opening words at most 40 abilities, a later move at most 12 and the later moves at most 0.5 a move.
 
+## Card memory
+
+What the card jobs hold at their peak: the post-release Job runs `compile --all` and `coverage --all --snapshot` under a 2 GiB limit, the daily `refresh` runs under 4 GiB (`docs/deploy.md`).
+
+- Measurement: `scripts/card-memory.sh [--refresh]` fills a scratch database from the cache and prints the peak resident memory of each job (GNU time); it fails when one is over `MTG_MEMORY_LIMIT_MIB` (1,024). On the full card set (32,654 Commander cards, 17,289 compiled rows, 6,624 drafts, 24 cores): `compile --all` 459 MiB, `coverage --all --snapshot` 437 MiB, `refresh --force` with every row stale 532 MiB.
+- Cause: reading a draft back (its writers' wordings) holds up to 120 MiB at once (Nylea's Presence). A drafts check that reads every draft back on every core and on a copy of the library, only to learn whether the draft loads, peaks at 719 MiB on 4 threads and about 1 GiB on 24 to 96; `compile --all` with it peaks at 1,130 MiB.
+- Rules: the drafts check decides whether a draft loads from its rules and proof alone, which is all that decides it (`Library::drafts_left_out`, one row at a time, no copy of the library); it then peaks at 514 MiB on 4 threads and 521 MiB on 24, so the cores of a node barely count. `compile` writes each batch of 500 rows once it is full and never holds every compiled row. Each card job stays under 1 GiB.
+- Bound: `scripts/card-memory.sh` after a change to the compiler, the drafts or the writers; `partial_draft` checks that the rows left out without the library are those `with_drafts` leaves out, whatever they read back as, and `compile::rows_written_in_small_batches_are_the_rows_written_at_once` the batches.
+
 ## Profile
 
 Where the time goes, ranked. Each number names its command; a wall time carries the load (`uptime`, 24 cores) it ran under.
@@ -68,8 +86,8 @@ Where the time goes, ranked. Each number names its command; a wall time carries 
 | --- | --- | --- | --- | --- |
 | 1 | Half of a move is the passes for seats, a third its views (Move views) | 38.6 M instructions a move: the answer 4.0 M, the passes for seats 19.0 M (their engine steps, and `AutoYield::of`, which builds a spectator's whole view of the top stack object: 4.3 M a call, 1.4 calls a move), the views 12.9 M; a move takes 23.6 ms mean, p95 57 ms, its views 8.3 ms (35%, load 30–60) | `move_load`: `perf stat` with `GAMES=1 MOVES=200 WORKERS=1` less `MOVES=0`, callgrind of the same; wall times with `GAMES=4 MOVES=400` | — |
 | 2 | An engine answer reads more than it needs | 3.16 M instructions and 1,416 allocations (255 KB) per answer; trigger detection 24.6% (abilities of cards outside the battlefield 19.0%), priority options 22.1%, replacement gathering 16.2%, layers 14.7%, object lookups by id 9.7%, SipHash keyword lookups 7.8%, colour identity re-scans 6.7% of instructions and 9.2% of allocations, the cost-modifier check's cost clones 8.0% of allocations; 0.07 state clones per answer | `scripts/profile.sh engine 4 4 0`; callgrind; `action_allocs 1 4 0` | pf1b, t5d |
-| 3 | The `mtg-cli` integration tests are half of a gate | 1,054 of 2,002 binary-seconds; the drafts canonical-form test (593–702 s) and the drafts smoke test (177 s) are not on the slow list, and of the 20 slowest tests on record (379–1,000 s each) the first is the only one off it | `scripts/profile.sh tests 20` | pf1d, ts1p |
-| 4 | Building the test binaries outweighs running them | a cold `--no-run` build: 8,386 unit-seconds in our crates (1,390 s wall at 8 jobs, load 42–58); `mtg-cards` unit tests 1,240 s (opt-level 3), `mtg-engine`'s 972 s, `mtg-protocol` `it` 693 s; a gate's tests run 2,002 binary-seconds | `cargo test --workspace --no-run --timings` | pf1e |
+| 3 | The drafts checker test waits on a few drafts whose wordings explode | it judges 6,788 drafts in 197 s (load 49–74) and in 430 s inside a gate: 18.6 T instructions and 2,000 CPU-s on 24 cores, of which 76 drafts take 1,570 s, each on one core (Ascendant Spirit 134 s, Dominaria's Judgment 115 s, Nylea's Presence 94 s); it is on the slow list, and the drafts tests the gate runs take 36 s (2.2 T instructions, load 72) | `--report-time` on the `mtg-cli` `it` binary; `scripts/profile.sh tests 20` | pf1j, pf1h, ts1p |
+| 4 | The opt-level 3 crates' unit tests are the largest build units | a cold `--no-run` build: 3,046 unit-seconds in our crates, 24.4 T instructions, 4,358 CPU-s (609 s wall at 8 jobs, load 11–24); `mtg-cards` unit tests 535 s, `mtg-engine`'s 331 s, `mtg-cards` `it` 247 s; `mtg-testkit` and `mtg-protocol` build at level 1 | `cargo test --workspace --no-run --timings` | — |
 | 5 | Live log writes stall | 64 statements of 1.0–2.2 s (59 `COMMIT`, 5 `INSERT INTO game_events`; mean 1.35 s) in two four-seat games under synchronous commit | the live server log | pf1c |
 | 6 | Judging every card takes most of a coverage run | 32,643 cards: compile 374 s (16,309 generated), judging 1,349 s, writers 124 s for 31,554 abilities (3.9 ms and 14.5 wordings each); 9.8 T instructions (load 42–58) | `checker_cost` | pf1h |
 | 7 | The entry chunk sits at its budget | 69.97 of 70 kB gzip (GameTable 230.9 of 250, vendor 92.1 of 105) | `pnpm build` | pf1f |

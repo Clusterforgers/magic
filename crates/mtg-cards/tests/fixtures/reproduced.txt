@@ -124,6 +124,7 @@ Archon of Absolution
 Archon of Coronation
 Archon of Cruelty
 Archway Commons
+Arctic Nishoba
 Arcum's Weathervane
 Argentum Armor
 Argentum Masticore
@@ -180,8 +181,10 @@ Avenger of Zendikar
 Avenging Huntbonder
 Averna, the Chaos Bloom
 Awakened Amalgam
+Axebane Ferox
 Ayara, First of Locthwain
 Aysen Crusader
+Ayumi, the Last Visitor
 Azorius Chancery
 Azorius Guildmage
 Azorius Herald
@@ -597,6 +600,7 @@ Consuming Aetherborn
 Consuming Corruption
 Consuming Vortex
 Contentious Plan
+Controlled Instincts
 Conversion Apparatus
 Cooperation
 Copper-Leaf Angel
@@ -743,6 +747,7 @@ Demon Bolt
 Demon of Fate's Design
 Demon of Wailing Agonies
 Demonic Embrace
+Demonmail Hauberk
 Demotion
 Den of the Bugbear
 Dense Canopy
@@ -861,6 +866,7 @@ Drudge Beetle
 Drudge Sentinel
 Drudge Skeletons
 Druid of Purification
+Dryad Sophisticate
 Dryad of the Ilysian Grove
 Dual Casting
 Dual Strike
@@ -924,6 +930,7 @@ Eligeth, Crossroads Augur
 Elim Garak, Simple Tailor
 Eliminate the Competition
 Elite Arcanist
+Elite Inquisitor
 Elite Spellbinder
 Elspeth's Nightmare
 Eluge, the Shoreless Sea
@@ -944,6 +951,7 @@ Empyrial Archangel
 Empyrial Plate
 Empyrial Storm
 Emrakul, the Promised End
+Encase in Ice
 Encounter the Unknown
 Encroach
 End-Raze Forerunners
@@ -1117,6 +1125,7 @@ Flooded Strand
 Flooded Woodlands
 Floodtide Serpent
 Flowerfoot Swordmaster
+Flowstone Flood
 Foe-liage
 Fog
 Foggy Swamp Visions
@@ -1424,6 +1433,7 @@ Hellkite Courser
 Hellkite Igniter
 Hellkite Overlord
 Hellkite Tyrant
+Hellspur Brute
 Helm of Chatzuk
 Helm of Possession
 Helm of the Host
@@ -1463,6 +1473,7 @@ Hissing Iguanar
 History of Benalia
 Hivis of the Scale
 Hoarder's Greed
+Hobbit Hole
 Hobgoblin Captain
 Hogaak, Arisen Necropolis
 Holdout Settlement
@@ -1573,6 +1584,7 @@ Invasion of Muraganda // Primordial Plasm
 Invasion of Segovia // Caetus, Sea Tyrant of Segovia
 Invasion of Theros // Ephara, Ever-Sheltering
 Invasion of Vryn // Overloaded Mage-Ring
+Inventor's Axe
 Invisible Force Field
 Invisible Stalker
 Invoke the Divine
@@ -1632,6 +1644,7 @@ Junk Winder
 Jwar Isle Refuge
 Jyoti, Moag Ancient
 Jötun Grunt
+Jötun Owl Keeper
 K'Vort-Class Raider
 Kaervek's Torch
 Kai Winn, Faithless Leader
@@ -1752,6 +1765,7 @@ Legerdemain
 Legion Lieutenant
 Legion Loyalty
 Legion Warboss
+Legions of Lim-Dûl
 Legolas Greenleaf
 Leitmotif Composer
 Leonardo, the Balance
@@ -1793,6 +1807,7 @@ Live Long and Prosper
 Living History
 Living Laser
 Living Twister
+Livonya Silone
 Lizard Blades
 Llanowar Behemoth
 Llanowar Elves
@@ -2205,6 +2220,7 @@ Overgrown Arch
 Overgrowth
 Overrun
 Overseer of the Damned
+Oversoul of Dusk
 Overwhelming Stampede
 Overzealous Muscle
 Ox Drover
@@ -2271,6 +2287,7 @@ Phantom Nantuko
 Phantom Nishoba
 Photon, Mighty Marvel
 Phyrexian Arena
+Phyrexian Fleshgorger
 Phyrexian Grimoire
 Phyrexian Ironworks
 Phyrexian Metamorph
@@ -2290,6 +2307,7 @@ Pinion Feast
 Piper of the Swarm
 Pippin, Warden of Isengard
 Piracy
+Piston Sledge
 Pit Fight
 Pitiless Carnage
 Pixie Guide
@@ -2536,6 +2554,7 @@ Righteous Avengers
 Righteous Confluence
 Riku of Many Paths
 Riku of Two Reflections
+Rime Dryad
 Rime Tender
 Rimewind Cryomancer
 Rimewind Taskmage
@@ -2557,6 +2576,7 @@ Riveteers Requisitioner
 Road Rage
 Roaring Furnace // Steaming Sauna
 Rob the Archives
+Robe of the Archmagi
 Rocksteady, Mutant Marauder
 Rod of Absorption
 Rogue Refiner
@@ -2748,6 +2768,7 @@ Siege-Gang Commander
 Siege-Gang Lieutenant
 Sigarda, Heron's Grace
 Sigil Tracer
+Sigil of Distinction
 Sigiled Paladin
 Sigiled Sentinel
 Sign in Blood
@@ -2823,6 +2844,7 @@ Snowfall
 Snubhorn Sentry
 Snuff Out
 Sodden Verdure
+Sojourner's Companion
 Sol Ring
 Solemn Simulacrum
 Solstice Zealot
@@ -2931,6 +2953,7 @@ Steel Wrecking Ball
 Steelburr Champion
 Steelclaw Lance
 Stensia Masquerade
+Step Through
 Sticky Fingers
 Stiltstrider
 Stingerfling Spider
@@ -3423,6 +3446,7 @@ Vault 21: House Gambit
 Vault 75: Middle School
 Vault of the Archangel
 Vazi, Keen Negotiator
+Vedalken Aethermage
 Vedalken Engineer
 Vedalken Shackles
 Vedalken Squirrel-Whacker
@@ -3651,6 +3675,7 @@ Zndrsplt, Eye of Wisdom
 Zodiac Goat
 Zoetic Cavern
 Zombie Master
+Zombie Musher
 Zulaport Cutthroat
 Zur's Weirding
 Zygon Infiltrator

@@ -85,13 +85,14 @@ debug = false
 opt-level = 3
 [profile.dev.package.mtg-engine]
 opt-level = 3
-[profile.dev.package.mtg-testkit]
-opt-level = 3
-[profile.dev.package.mtg-protocol]
-opt-level = 3
-
 [profile.dev.package.mtg-cards]
 opt-level = 3
+# The bots, the harness and the views take a few percent of a game: level 1 runs them about as fast as level 3 and builds
+# their test binaries with less than half the instructions (`docs/performance.md`, Profile).
+[profile.dev.package.mtg-testkit]
+opt-level = 1
+[profile.dev.package.mtg-protocol]
+opt-level = 1
 
 # Release code with line tables, so perf and callgrind name the lines (`docs/performance.md`, Profile).
 [profile.profiling]

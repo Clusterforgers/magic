@@ -1,6 +1,7 @@
 //! Forms of w18 that mean the same to the rules: a permanent that becomes a creature with base stats, abilities lost and
 //! keywords gained in any wording, "any number of" targets bounded by their own count, mana that may not pay for a kind of
-//! spell, damage prevented from a kind of source, and a second action on the same object.
+//! spell, damage prevented from a kind of source, a second action on the same object, and a trigger's object that
+//! enters under your control.
 
 /// The text with each of the forms below written one way.
 pub(super) fn normal(text: &str) -> String {
@@ -11,6 +12,7 @@ pub(super) fn normal(text: &str) -> String {
         mana_restriction,
         prevent_damage,
         small_forms,
+        enters_under_you,
         owner_shuffles,
         self_it,
         lower_starts,
@@ -77,7 +79,7 @@ fn per_sentence(text: &str, change: impl Fn(&str) -> Option<String>) -> Option<S
 }
 
 /// The keywords a permanent may gain in a list.
-const KEYWORDS: [&str; 17] = [
+const KEYWORDS: [&str; 19] = [
     "flying",
     "haste",
     "hexproof",
@@ -92,6 +94,9 @@ const KEYWORDS: [&str; 17] = [
     "shroud",
     "first strike",
     "double strike",
+    // The two-word keywords as w17 joins them before its lists sort.
+    "firststrike",
+    "doublestrike",
     "fear",
     "intimidate",
     "flash",
@@ -119,13 +124,21 @@ fn becomes_sets(text: &str) -> Option<String> {
     per_sentence(text, becomes_sentence)
 }
 
-/// One sentence of [`becomes_sets`] written one way, when every part of it is a part that sets what a permanent is.
-fn becomes_sentence(sentence: &str) -> Option<String> {
+/// The head of a becomes sentence that stays as it is (its cost and a condition before the change: "If this creature
+/// is a Spirit, it becomes ..."), the change with "bpt" for "base power and toughness", and whether it lasts until end
+/// of turn.
+fn becomes_head(sentence: &str) -> (&str, String, bool) {
     let (cost, rest) = match sentence.split_once(": ") {
         Some((cost, rest)) if !cost.contains(' ') || cost.contains('{') => {
             (&sentence[..cost.len() + 2], rest)
         }
         _ => ("", sentence),
+    };
+    let (head, rest) = match rest.split_once(", ") {
+        Some((condition, tail)) if condition.starts_with("If ") && !condition.contains('"') => {
+            (&sentence[..cost.len() + condition.len() + 2], tail)
+        }
+        _ => (cost, rest),
     };
     let mut rest = rest.to_owned();
     let mut until = false;
@@ -133,14 +146,48 @@ fn becomes_sentence(sentence: &str) -> Option<String> {
         until = true;
         rest = tail.to_owned();
     }
-    if let Some(head) = rest
+    if let Some(change) = rest
         .strip_suffix(" [until end of turn]")
         .or_else(|| rest.strip_suffix(" until end of turn"))
     {
         until = true;
-        rest = head.to_owned();
+        rest = change.to_owned();
     }
-    let rest = rest.replace("base power and toughness", "bpt");
+    (head, rest.replace("base power and toughness", "bpt"), until)
+}
+
+/// What "becomes a 3/2 Human Faerie Rogue", "becomes a Spirit with bpt 4/4" or "becomes a Human Warrior with trample"
+/// sets: the kind, the base sizes it names, a keyword after "with" it gains, and whether a list of keywords may follow.
+fn becomes_kind(rest: &str) -> Option<(&str, Vec<&str>, Option<&str>, bool)> {
+    let (kind, with) = match rest.split_once(" with bpt ") {
+        Some((kind, with)) => (kind, Some(with)),
+        None => (rest, None),
+    };
+    let (kind, given) = match kind.split_once(" with ") {
+        Some((kind, given)) if KEYWORDS.contains(&given) => (kind, Some(given)),
+        _ => (kind, None),
+    };
+    let mut sizes = Vec::new();
+    let kind = match kind.split_once(' ') {
+        Some((first, kind)) if is_size(first) => {
+            sizes.push(first);
+            kind
+        }
+        _ => kind,
+    };
+    if let Some(with) = with {
+        if !is_size(with) {
+            return None;
+        }
+        sizes.push(with);
+    }
+    let listed = with.is_some() || given.is_some();
+    (!kind.is_empty()).then_some((kind, sizes, given, listed))
+}
+
+/// One sentence of [`becomes_sets`] written one way, when every part of it is a part that sets what a permanent is.
+fn becomes_sentence(sentence: &str) -> Option<String> {
+    let (cost, rest, until) = becomes_head(sentence);
     let marker = [
         " becomes a ",
         " becomes an ",
@@ -179,20 +226,15 @@ fn becomes_sentence(sentence: &str) -> Option<String> {
             .iter()
             .find_map(|prefix| item.strip_prefix(prefix))
         {
-            let (kind, with) = match rest.split_once(" with bpt ") {
-                Some((kind, with)) => (kind, Some(with)),
-                None => (rest, None),
-            };
-            if kind.is_empty() {
-                return None;
-            }
-            kinds.push(kind);
-            if let Some(with) = with {
-                if !is_size(with) || size.replace(with).is_some() {
+            let (kind, sizes, given, listed) = becomes_kind(rest)?;
+            for named in sizes {
+                if size.replace(named).is_some() {
                     return None;
                 }
-                listing = true;
             }
+            gains.extend(given);
+            listing |= listed;
+            kinds.push(kind);
         } else if let Some(key) = item
             .strip_prefix("gains ")
             .or_else(|| item.strip_prefix("gain "))
@@ -210,7 +252,12 @@ fn becomes_sentence(sentence: &str) -> Option<String> {
             return None;
         }
     }
-    let size = size?;
+    // A kind alone keeps the size the permanent has: "becomes a Human Spirit Warrior with trample".
+    let size = match size {
+        Some(size) => size,
+        None if !kinds.is_empty() && !gains.is_empty() => "unchanged",
+        None => return None,
+    };
     gains.sort_unstable();
     Some(format!(
         "{cost}{subject} becomes [{}] with bpt {size}, gains [{}], loses {loses}{}",
@@ -356,6 +403,31 @@ fn replace_words(text: &str, from: &str, to: &str) -> String {
     }
     out.push_str(rest);
     out
+}
+
+/// "Whenever a land enters under your control" is "Whenever a land you control enters": the trigger's object is
+/// yours as it enters either way (gn1js3).
+fn enters_under_you(text: &str) -> Option<String> {
+    let mut out = text.to_owned();
+    for verb in ["enters", "enter"] {
+        let said = format!(" {verb} under your control");
+        while let Some(at) = out.find(&said) {
+            let opening = ["Whenever ", "When "]
+                .iter()
+                .filter_map(|word| out[..at].rfind(word).map(|start| start + word.len()))
+                .max()?;
+            let subject = &out[opening..at];
+            if subject.contains([',', '.', '"']) || subject.contains(" you control") {
+                return None;
+            }
+            out = format!(
+                "{}{subject} you control {verb}{}",
+                &out[..opening],
+                &out[at + said.len()..]
+            );
+        }
+    }
+    (out != text).then_some(out)
 }
 
 /// Small forms of one meaning: a list of "and/or" is a list of "and", energy is said as symbols or as counters, "that

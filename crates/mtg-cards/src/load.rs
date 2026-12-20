@@ -12,8 +12,8 @@ use crate::assemble::{Assembled, assemble_record};
 use crate::card::{Card, ImplStatus, TokenFile};
 use crate::draft::{Draft, DraftRules, ReadState};
 use crate::pretty::pretty;
-use crate::proposal::differing;
 use crate::proposal::partial::{Mark, PartialProof};
+use crate::proposal::{ClauseReport, differing};
 use crate::support::{Caps, PrintedCard, Support, SupportRecord, held_back, support};
 use crate::validate::{Problem, check_card, check_printed, check_token};
 
@@ -447,38 +447,56 @@ impl Library {
         let mut left_out = Vec::new();
         let tokens: BTreeSet<String> = self.tokens.keys().cloned().collect();
         for row in rows {
-            let file = format!("card_drafts/{}", row.oracle_id);
-            let card = match load_row(&tokens, &file, &row.oracle_id, &row.rules) {
-                Ok(card) => card,
-                Err(errors) => {
-                    left_out.extend(errors);
-                    continue;
+            match self.admitted(&tokens, row) {
+                Ok(Some(draft)) => {
+                    library.drafts.insert(row.oracle_id.clone(), draft);
                 }
-            };
-            let proof = match admission(&library, row, &card) {
-                Admission::Whole => None,
-                Admission::Partial(proof) => Some(proof),
-                Admission::Keeps => continue,
-                Admission::Refused(message) => {
-                    left_out.push(LoadError {
-                        file,
-                        path: "impl_status".into(),
-                        message,
-                    });
-                    continue;
-                }
-            };
-            let draft = Draft {
-                card,
-                read_hash: row.read_hash.clone(),
-                read: row.read,
-                forge: row.forge && !row.differs,
-                proof,
-                differs: row.differs,
-            };
-            library.drafts.insert(row.oracle_id.clone(), draft);
+                Ok(None) => {}
+                Err(errors) => left_out.extend(errors),
+            }
         }
         (library, left_out)
+    }
+
+    /// The problems of the rows [`Library::with_drafts`] leaves out, without building that library: each row is
+    /// checked and dropped in turn, so a check of every draft holds one row at a time and no copy of the library.
+    pub fn drafts_left_out(&self, rows: impl IntoIterator<Item = DraftRules>) -> Vec<LoadError> {
+        let tokens: BTreeSet<String> = self.tokens.keys().cloned().collect();
+        rows.into_iter()
+            .filter_map(|row| self.admitted(&tokens, &row).err())
+            .flatten()
+            .collect()
+    }
+
+    /// The draft `row` adds to this library: `None` when the card's own partial row keeps it out, the problems when the
+    /// row is left out. Admission reads only the rules files and compiled rows, never the drafts added before.
+    fn admitted(
+        &self,
+        tokens: &BTreeSet<String>,
+        row: &DraftRules,
+    ) -> Result<Option<Draft>, Vec<LoadError>> {
+        let file = format!("card_drafts/{}", row.oracle_id);
+        let card = load_row(tokens, &file, &row.oracle_id, &row.rules)?;
+        let proof = match admission(self, row, &card) {
+            Admission::Whole => None,
+            Admission::Partial(proof) => Some(proof),
+            Admission::Keeps => return Ok(None),
+            Admission::Refused(message) => {
+                return Err(vec![LoadError {
+                    file,
+                    path: "impl_status".into(),
+                    message,
+                }]);
+            }
+        };
+        Ok(Some(Draft {
+            card,
+            read_hash: row.read_hash.clone(),
+            read: row.read,
+            forge: row.forge && !row.differs,
+            proof,
+            differs: row.differs,
+        }))
     }
 
     /// The current draft of a card by oracle id, whatever its read state and whether or not a rules file or a compiled
@@ -548,8 +566,25 @@ impl Library {
         if self.outranks_draft(id, rules, &support(rules, printed, caps), draft) {
             return None;
         }
-        draft.runs(printed, caps)?;
+        draft.runs_by(printed, caps, || self.draft_differs(draft, printed, caps))?;
         Some(draft.state_for(printed))
+    }
+
+    /// The clauses of `printed` the card's draft reads back as other text ([`Draft::differs`]), kept like every
+    /// decision: the support and the draft state of a card both ask, and a read back runs every writer of the draft.
+    fn draft_differs(
+        &self,
+        draft: &Draft,
+        printed: &PrintedCard,
+        caps: &Caps,
+    ) -> Vec<ClauseReport> {
+        self.decisions.get(
+            printed,
+            caps,
+            |decided| decided.draft_differs.clone(),
+            || draft.differs(printed),
+            |decided, differs| decided.draft_differs = Some(differs),
+        )
     }
 
     /// The rules that decide an imported card and their support record, by the precedence of the Read tier: a rules
@@ -599,14 +634,16 @@ impl Library {
         if let Some(draft) = self.drafts.get(id)
             && !self.outranks_draft(id, rules, &record, draft)
         {
-            if let Some(read) = draft.record(printed, caps) {
+            if let Some(read) =
+                draft.record_by(printed, caps, || self.draft_differs(draft, printed, caps))
+            {
                 return (Some(&draft.card), read, true);
             }
             if !record.support.runs_whole()
                 && record.support != Support::Partial
                 && draft.state_for(printed) == ReadState::Approved
             {
-                let differs = draft.differs(printed);
+                let differs = self.draft_differs(draft, printed, caps);
                 if !differs.is_empty() {
                     record = held_back(printed, Some(&draft.card), &differs);
                 }

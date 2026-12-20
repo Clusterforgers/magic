@@ -251,6 +251,20 @@ fn without_numerals(text: &str) -> &str {
     }
 }
 
+/// A clause without its ability word or chapter numerals; after the numerals the chapter's name is flavor too ("I, II —
+/// Heavenly Strike — Tap target creature."), as the pairing reads it, but a quoted ability is no name.
+fn unworded(text: &str) -> &str {
+    let rest = without_numerals(without_ability_word(text));
+    let chapter = text.split_once(" \u{2014} ").is_some_and(|(word, _)| {
+        word.chars()
+            .all(|c| matches!(c, 'I' | 'V' | 'X' | ',' | ' '))
+    });
+    match rest.split_once(" \u{2014} ") {
+        Some((name, _)) if chapter && !name.contains('"') => without_ability_word(rest),
+        _ => rest,
+    }
+}
+
 /// When the abilities from the first one on are equip abilities with an option (a price, a limit, a reduction), the one
 /// keyword line of the card they stand for is among the clauses of the face: how many abilities the line takes.
 fn equip_options_are_written(
@@ -417,11 +431,36 @@ const ATTACHED_NOUNS: [&str; 5] = [
     "enchanted artifact",
 ];
 
-/// The wordings of an activated ability with the attached permanent named by each noun of the cards.
-fn attached_as_named(ability: &Ability, mut written: Vec<String>) -> Vec<String> {
-    if !matches!(ability, Ability::Activated { .. }) {
+/// What an Aura enchants by its first line, as the checker names it: "Enchant Mountain" is "enchanted Mountain".
+fn enchant_noun(printed: &PrintedCard) -> Option<String> {
+    let line = printed.faces.first()?.oracle_text.lines().next()?;
+    let noun = line.strip_prefix("Enchant ")?;
+    let noun = [
+        " you control",
+        " an opponent controls",
+        " you don't control",
+    ]
+    .iter()
+    .find_map(|whose| noun.strip_suffix(whose))
+    .unwrap_or(noun);
+    (!noun.contains(' ')).then(|| format!("enchanted {noun}"))
+}
+
+/// The wordings of an activated or static ability with the attached permanent named by each noun of the cards and by
+/// the Aura's own ("Enchanted Mountain is a 7/7 red Giant creature").
+fn attached_as_named(
+    printed: &PrintedCard,
+    ability: &Ability,
+    mut written: Vec<String>,
+) -> Vec<String> {
+    if !matches!(ability, Ability::Activated { .. } | Ability::Static { .. }) {
         return written;
     }
+    let mut nouns: Vec<String> = ATTACHED_NOUNS
+        .iter()
+        .map(|noun| (*noun).to_owned())
+        .collect();
+    nouns.extend(enchant_noun(printed));
     let named: Vec<String> = written
         .iter()
         .filter(|text| {
@@ -429,7 +468,7 @@ fn attached_as_named(ability: &Ability, mut written: Vec<String>) -> Vec<String>
                 || text.to_lowercase().contains("quipped creature")
         })
         .flat_map(|text| {
-            ATTACHED_NOUNS.iter().map(move |noun| {
+            nouns.iter().map(move |noun| {
                 let capital = noun.replacen(&noun[..1], &noun[..1].to_uppercase(), 1);
                 text.replace("enchanted creature", noun)
                     .replace("equipped creature", noun)
@@ -477,7 +516,7 @@ fn texts_are_written(
                     ClauseKind::Static | ClauseKind::Triggered | ClauseKind::Activated
                 )
         })
-        .map(|clause| without_numerals(without_ability_word(&clause.text)))
+        .map(|clause| unworded(&clause.text))
         .collect();
     let names = printed.faces.get(face).map_or_default(own_names);
     let shown = |variant: &str| {
@@ -607,7 +646,7 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
         if cleaves && matches!(ability, Ability::Spell { .. }) {
             continue;
         }
-        let written = attached_as_named(ability, written_variants(ability));
+        let written = attached_as_named(printed, ability, written_variants(ability));
         if written.is_empty() {
             assert!(
                 !own_line && !pair_apart,
@@ -657,7 +696,7 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
             .clauses
             .iter()
             .filter(|clause| clause.face == face && kinds.contains(&clause.kind))
-            .map(|clause| without_numerals(without_ability_word(&clause.text)))
+            .map(|clause| unworded(&clause.text))
             .filter(|line| {
                 !matches!(ability, Ability::Spell { .. }) || !revealed_line(&listed, face, line)
             })
@@ -740,10 +779,10 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
         };
         if !wanted.iter().any(|text| {
             written.iter().any(|variant| {
-                // A wording may carry the ability word that the clause loses above ("Morbid — ...").
-                let variant = without_ability_word(variant);
-                same_written_text(without_numerals(variant), text)
-                    || same_written_text(without_numerals(&shown(variant)), text)
+                // A wording may carry the ability word or the chapter's name that the clause loses above ("Morbid —
+                // ...", "III — Ecliptic Growl — ...").
+                let variant = unworded(variant);
+                same_written_text(variant, text) || same_written_text(&shown(variant), text)
             })
         }) {
             missing.push(format!(

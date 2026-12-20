@@ -169,7 +169,18 @@ pub(super) fn gn1ct_instead_wordings(
     let Ok(condition) = serde_json::from_value::<Condition>(first.clone()) else {
         return;
     };
-    let helds = condition_texts(&condition);
+    let mut helds = condition_texts(&condition);
+    // The conditions of the cast and of one object as the gn1js writers say them, and the mana spent as the cards
+    // also word it ("If you cast this spell during your main phase", "five or more mana was spent to cast that spell").
+    let more: Vec<String> = super::gn1js_objects::gn1js_more(&condition)
+        .into_iter()
+        .chain(super::gn1cte_wordings::gn1cte_spent_texts(&helds))
+        .collect();
+    for text in more {
+        if !helds.contains(&text) {
+            helds.push(text);
+        }
+    }
     if helds.is_empty() {
         return;
     }

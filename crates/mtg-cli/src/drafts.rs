@@ -136,13 +136,27 @@ fn row(
     read: ReadState,
 ) -> DraftRules {
     DraftRules {
+        differs: proof.is_none() && !mtg_cards::proposal::differing(card, printed).is_empty(),
+        ..loading_row(printed, card, proof, read)
+    }
+}
+
+/// [`row`] without the read-back mark: whether a library loads a draft never depends on it, and reading every clause
+/// back is the costliest part of a row.
+fn loading_row(
+    printed: &PrintedCard,
+    card: &Card,
+    proof: Option<&PartialProof>,
+    read: ReadState,
+) -> DraftRules {
+    DraftRules {
         oracle_id: printed.oracle_id.clone(),
         read_hash: read_hash(printed, card),
         rules: serde_json::to_value(card).unwrap_or_default(),
         read,
         forge: proof.is_some(),
         proof: proof.cloned(),
-        differs: proof.is_none() && !mtg_cards::proposal::differing(card, printed).is_empty(),
+        differs: false,
     }
 }
 
@@ -189,11 +203,13 @@ pub fn misfits(
 
 /// [`misfits`] for drafts that may carry a proof: a partial draft loads when its proof backs its by-hand lines.
 pub fn misfits_proved(library: &Library, caps: &Caps, items: &[DraftItem]) -> Vec<Option<Misfit>> {
-    // A row reads its draft back (`differing`): the drafts share the cores.
-    let rows: Vec<DraftRules> = par_map(items, |(printed, card, proof)| {
-        row(printed, card, *proof, ReadState::Pending)
-    });
-    let (_, left_out) = library.with_drafts(&rows);
+    // Whether a draft loads reads its structure and its proof, never what it reads back as, so the rows skip the
+    // read-back and are checked one at a time.
+    let left_out = library.drafts_left_out(
+        items
+            .iter()
+            .map(|(printed, card, proof)| loading_row(printed, card, *proof, ReadState::Pending)),
+    );
     let broken = broken_rows(&left_out);
     // Each draft compiles its printed card again: the drafts share the cores.
     par_map(items, |(printed, card, proof)| {
@@ -210,25 +226,22 @@ pub fn misfits_proved(library: &Library, caps: &Caps, items: &[DraftItem]) -> Ve
     })
 }
 
-/// `f` over `items` on every core, in the order of `items`; a panic in `f` is raised again in the caller.
-fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
-    const CHUNK: usize = 32;
+/// `f` over `items` on every core, in the order of `items`; a panic in `f` is raised again in the caller. Each core takes
+/// the next item when it is done with one: a few drafts take a thousand times as long as most.
+pub fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
     let threads = std::thread::available_parallelism().map_or(1, usize::from);
     let next = AtomicUsize::new(0);
-    let mut done: Vec<(usize, Vec<R>)> = std::thread::scope(|scope| {
-        let workers: Vec<_> = (0..threads.min(items.len().div_ceil(CHUNK)).max(1))
+    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads.min(items.len()).max(1))
             .map(|_| {
                 scope.spawn(|| {
                     let mut out = Vec::new();
                     loop {
-                        let start = next.fetch_add(CHUNK, Ordering::Relaxed);
-                        let chunk = items.get(start..items.len().min(start + CHUNK));
-                        match chunk {
-                            Some(chunk) if !chunk.is_empty() => {
-                                out.push((start, chunk.iter().map(&f).collect()));
-                            }
-                            _ => break out,
-                        }
+                        let index = next.fetch_add(1, Ordering::Relaxed);
+                        let Some(item) = items.get(index) else {
+                            break out;
+                        };
+                        out.push((index, f(item)));
                     }
                 })
             })
@@ -238,8 +251,8 @@ fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> 
             .flat_map(|worker| worker.join().unwrap_or_else(|panic| resume_unwind(panic)))
             .collect()
     });
-    done.sort_by_key(|(start, _)| *start);
-    done.into_iter().flat_map(|(_, out)| out).collect()
+    done.sort_unstable_by_key(|(index, _)| *index);
+    done.into_iter().map(|(_, result)| result).collect()
 }
 
 /// The definition the engine runs for each draft once a player approved it, in the order of `items`, or why the engine
@@ -756,6 +769,66 @@ mod tests {
         ] {
             assert!(text.contains(part), "{part} in {text}");
         }
+    }
+}
+
+#[cfg(test)]
+mod loading_tests {
+    //! Goal: whether a library loads a draft does not depend on its read-back mark, so the rows `misfits` loads leave the
+    //! costly read-back out: a library leaves out the same drafts either way, for drafts that read back as other text too.
+    use super::*;
+
+    /// The drafts of `slugs` with the cards of their records in `drafts/fixtures`.
+    fn drafts_with_cards(slugs: &[&str]) -> Vec<(PrintedCard, Card)> {
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("drafts")
+            .join(FIXTURES);
+        slugs
+            .iter()
+            .map(|slug| {
+                let text = embedded().iter().find(|(s, _)| s == slug).unwrap().1;
+                let record =
+                    std::fs::read_to_string(fixtures.join(format!("{slug}.json"))).unwrap();
+                let record = mtg_import::scryfall::cards(format!("[{record}]").as_bytes())
+                    .next()
+                    .unwrap()
+                    .unwrap();
+                let card: Card = serde_json::from_str(text).unwrap();
+                (mtg_testkit::corpus::printed_card(&record), card)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_library_leaves_out_the_same_drafts_with_or_without_the_read_back() {
+        let library = mtg_cards::builtin::library().unwrap();
+        // Two drafts marked `differs`, and one the library refuses: a partial draft without a proof.
+        let mut drafts =
+            drafts_with_cards(&["aang_and_katara", "aether_web", "absorbing_man_and_titania"]);
+        drafts[2].1.impl_status = mtg_cards::card::ImplStatus::Partial;
+        let read_back: Vec<DraftRules> = drafts
+            .iter()
+            .map(|(printed, card)| row(printed, card, None, ReadState::Pending))
+            .collect();
+        let loading: Vec<DraftRules> = drafts
+            .iter()
+            .map(|(printed, card)| loading_row(printed, card, None, ReadState::Pending))
+            .collect();
+
+        assert!(
+            read_back.iter().filter(|row| row.differs).count() >= 2,
+            "{read_back:?}"
+        );
+        for (read_back, loading) in read_back.iter().zip(&loading) {
+            let unmarked = DraftRules {
+                differs: false,
+                ..read_back.clone()
+            };
+            assert_eq!(&unmarked, loading);
+        }
+        let left_out = library.with_drafts(&loading).1;
+        assert_eq!(left_out.len(), 1, "{left_out:?}");
+        assert_eq!(library.with_drafts(&read_back).1, left_out);
     }
 }
 

@@ -445,8 +445,18 @@ impl Mp1Parts<'_> {
         unpaid: &[Effect],
     ) -> Vec<String> {
         let mut out = Vec::new();
-        for phrase in mp1_times(mp1_cost_phrases(cost, *who != Ref::You), times) {
-            self.pay_as(&phrase, who, paid, unpaid, &mut out);
+        let phrases = mp1_times(
+            mp1_cost_phrases(cost, *who != Ref::You, self.written),
+            times,
+        );
+        for phrase in &phrases {
+            self.pay_as(phrase, who, paid, unpaid, &mut out);
+        }
+        // The steps the payment buys may count its number again as "that many" (cp1).
+        if let Some(again) = super::cp1_optional::cp1_that_many(cost, paid) {
+            for phrase in &phrases {
+                self.pay_as(phrase, who, &again, unpaid, &mut out);
+            }
         }
         out
     }
@@ -707,6 +717,10 @@ impl Mp1Parts<'_> {
                 _ => Vec::new(),
             },
             Ref::EachPlayer => vec!["any player".to_owned()],
+            // The upkeep of the enchanted permanent's controller is that player's (cp1).
+            Ref::ControllerOf(of) if matches!(**of, Ref::Attached) => {
+                vec!["that player".to_owned(), "they".to_owned()]
+            }
             Ref::Defending => vec!["defending player".to_owned()],
             _ => Vec::new(),
         }
@@ -716,13 +730,22 @@ impl Mp1Parts<'_> {
 /// A payment's verb said of another player: "pay {3}" as "pays {3}", "sacrifice a creature" as "sacrifices ...".
 fn mp1_third_person(phrase: &str) -> Option<String> {
     let (verb, rest) = phrase.split_once(' ')?;
+    if verb == "have" {
+        return Some(format!("has {rest}"));
+    }
     Some(format!("{verb}s {rest}"))
 }
 
 /// The words of a payment after "you may" or "unless you": "pay {2}", "blight 1", "tap it", "discard your hand", "pay
 /// {1} and 3 life"; of another player's payment (`theirs`) with "they control" and "their graveyard".
-fn mp1_cost_phrases(cost: &Cost, theirs: bool) -> Vec<String> {
+fn mp1_cost_phrases(
+    cost: &Cost,
+    theirs: bool,
+    written: fn(&Ability) -> Vec<String>,
+) -> Vec<String> {
     let mut found: Vec<String> = super::payments::phrase(cost).into_iter().collect();
+    // The parts no cost writer words, in the words of the step they are or of the card (cp1).
+    found.extend(super::cp1_optional::cp1_cost_phrases(cost, written));
     if let Some(parts) = cost
         .0
         .iter()
@@ -745,7 +768,7 @@ fn mp1_cost_phrases(cost: &Cost, theirs: bool) -> Vec<String> {
         .iter()
         .filter_map(|phrase| {
             if phrase.contains('~') {
-                Some(phrase.replace('~', "it"))
+                Some(phrase.replace("~'s", "its").replace('~', "it"))
             } else {
                 mp1_replace_word(phrase, "it", "~")
             }
@@ -773,7 +796,7 @@ fn mp1_cost_phrases(cost: &Cost, theirs: bool) -> Vec<String> {
 }
 
 /// One part of a payment as the verb phrase of its payer.
-fn mp1_item_phrase(item: &CostItem) -> Option<String> {
+pub(super) fn mp1_item_phrase(item: &CostItem) -> Option<String> {
     let one = Cost(vec![item.clone()]);
     Some(match item {
         CostItem::Blight(Amount::Fixed(n)) => format!("blight {n}"),
@@ -1031,6 +1054,9 @@ fn mp1_done<'a>(then: &[Effect], steps: &[Effect]) -> Option<Mp1Follow<'a>> {
 /// Whether the condition asks if the optional steps were done: "if you do", or whether the step that binds a name
 /// moved something ("if a creature was sacrificed this way").
 fn mp1_did(condition: &Condition, steps: &[Effect]) -> bool {
+    if super::cp1_optional::cp1_did(condition, steps) {
+        return true;
+    }
     match condition {
         Condition::Performed => true,
         Condition::Compare {
