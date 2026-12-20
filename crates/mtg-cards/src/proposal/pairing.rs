@@ -327,6 +327,8 @@ struct Pairer<'a> {
     slot_of: Vec<Option<usize>>,
     places: Vec<Option<u32>>,
     strays: Vec<Stray>,
+    /// The wordings of each ability once written: the exact match and the report of a leftover ask for the same.
+    written: Vec<Option<Vec<String>>>,
 }
 
 impl<'a> Pairer<'a> {
@@ -356,6 +358,7 @@ impl<'a> Pairer<'a> {
             slot_of: vec![None; abilities.len()],
             places: vec![None; abilities.len()],
             strays: Vec::new(),
+            written: vec![None; abilities.len()],
         }
     }
 
@@ -395,6 +398,14 @@ impl<'a> Pairer<'a> {
             strays: self.strays,
             places: vec![self.places],
         }
+    }
+
+    /// The wordings of the ability at `at`, written the first time they are asked for.
+    fn written(&mut self, at: usize) -> Vec<String> {
+        let abilities = self.abilities;
+        self.written[at]
+            .get_or_insert_with(|| written_variants(&abilities[at]))
+            .clone()
     }
 
     /// Marks an ability as standing for the clause at `slot`.
@@ -566,8 +577,8 @@ impl<'a> Pairer<'a> {
             {
                 continue;
             }
-            let written = written_variants(&abilities[at + 1]);
-            let heads = written_variants(&abilities[at]);
+            let written = self.written(at + 1);
+            let heads = self.written(at);
             let found = self.slots.iter().position(|slot| {
                 let split = if keyword {
                     slot.text.split_once(". ")
@@ -996,7 +1007,7 @@ impl<'a> Pairer<'a> {
             if self.taken[at] {
                 continue;
             }
-            let written = written_variants(ability);
+            let written = self.written(at);
             if written.is_empty() {
                 continue;
             }
@@ -1133,7 +1144,9 @@ impl<'a> Pairer<'a> {
                         }
                     } else {
                         let joined = self.joined(&open);
-                        unmatched(ability, at, &joined, &self.slots[first].clause.text)
+                        let written = self.written(at);
+                        let clause = &self.slots[first].clause.text;
+                        unmatched_by(ability, at, &joined, clause, || written)
                     };
                     for &slot in &open {
                         self.settle(at, slot, state.clone());
@@ -1236,6 +1249,17 @@ impl<'a> Pairer<'a> {
 
 /// Why an ability does not read back as its clause: the renderers write other text, or cannot write it.
 pub(super) fn unmatched(ability: &Ability, at: usize, wanted: &str, clause: &str) -> ClauseState {
+    unmatched_by(ability, at, wanted, clause, || written_variants(ability))
+}
+
+/// [`unmatched`] with the wordings of the ability from `written`, which is asked only for an ability no keyword.
+fn unmatched_by(
+    ability: &Ability,
+    at: usize,
+    wanted: &str,
+    clause: &str,
+    written: impl FnOnce() -> Vec<String>,
+) -> ClauseState {
     if let Ability::Keyword(_) = ability {
         return match read_keyword(clause) {
             Some(other) => ClauseState::Differs {
@@ -1251,8 +1275,7 @@ pub(super) fn unmatched(ability: &Ability, at: usize, wanted: &str, clause: &str
             },
         };
     }
-    let written = written_variants(ability);
-    match closest(written, wanted) {
+    match closest(written(), wanted) {
         Some(written) => ClauseState::Differs {
             ability: at,
             written,

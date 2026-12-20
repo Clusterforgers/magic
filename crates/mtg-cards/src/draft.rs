@@ -76,10 +76,20 @@ impl Draft {
     /// `printed`; `Unverified` for a whole draft still `pending` that the engine runs; `None` for a `wrong` draft, a
     /// pending partial one, or one the engine cannot run.
     pub fn record(&self, printed: &PrintedCard, caps: &Caps) -> Option<SupportRecord> {
+        self.record_by(printed, caps, || self.differs(printed))
+    }
+
+    /// [`Draft::record`] with [`Draft::differs`] from `differs`, asked at most once.
+    pub fn record_by(
+        &self,
+        printed: &PrintedCard,
+        caps: &Caps,
+        differs: impl FnOnce() -> Vec<ClauseReport>,
+    ) -> Option<SupportRecord> {
         match self.state_for(printed) {
-            ReadState::Approved => self.runs(printed, caps),
+            ReadState::Approved => self.runs_by(printed, caps, differs),
             ReadState::Pending if self.proof.is_none() => {
-                self.runs_as(printed, caps, Support::Unverified)
+                self.runs_as(printed, caps, Support::Unverified, differs)
             }
             ReadState::Pending | ReadState::Wrong => None,
         }
@@ -89,23 +99,39 @@ impl Draft {
     /// draft, else `Read` or `Forge`. `None` also when a clause reads back as other text than the card, unless the
     /// draft is whole and marked as such: then it is `Read`, never `Forge`.
     pub fn runs(&self, printed: &PrintedCard, caps: &Caps) -> Option<SupportRecord> {
+        self.runs_by(printed, caps, || self.differs(printed))
+    }
+
+    /// [`Draft::runs`] with [`Draft::differs`] from `differs`, asked at most once.
+    pub fn runs_by(
+        &self,
+        printed: &PrintedCard,
+        caps: &Caps,
+        differs: impl FnOnce() -> Vec<ClauseReport>,
+    ) -> Option<SupportRecord> {
         let tier = if self.forge && !self.differs {
             Support::Forge
         } else {
             Support::Read
         };
-        self.runs_as(printed, caps, tier)
+        self.runs_as(printed, caps, tier, differs)
     }
 
     /// [`Draft::runs`] with `tier` as the state of a whole draft.
-    fn runs_as(&self, printed: &PrintedCard, caps: &Caps, tier: Support) -> Option<SupportRecord> {
+    fn runs_as(
+        &self,
+        printed: &PrintedCard,
+        caps: &Caps,
+        tier: Support,
+        differs: impl FnOnce() -> Vec<ClauseReport>,
+    ) -> Option<SupportRecord> {
         let record = if self.proof.is_some() {
             partial_support(&self.card, printed, caps)
         } else {
             read_support(&self.card, printed, caps, tier)
         }?;
         let marked = self.differs && self.proof.is_none();
-        (marked || self.differs(printed).is_empty()).then_some(record)
+        (marked || differs().is_empty()).then_some(record)
     }
 
     /// The clauses of `printed` the draft reads back as other text: any one keeps it from playing automatically.
