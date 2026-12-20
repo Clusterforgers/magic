@@ -31,16 +31,18 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# build <checkout> <binary>: the profiling build of the example in a checkout, copied out before the next build.
+# build <checkout> <target dir> <binary>: the profiling build of the example in a checkout, copied out. The base builds
+# in a target directory of its own: cargo knows a workspace crate by its path in the workspace and the times of its
+# sources, so in a shared one the second checkout would take the first one's crates for built already.
 build() {
-  (cd "$1" && CARGO_TARGET_DIR="$target" cargo build -q --profile profiling -p mtg-cli --example checker_cost)
-  cp "$target/profiling/examples/checker_cost" "$2"
+  (cd "$1" && CARGO_TARGET_DIR="$2" cargo build -q --profile profiling -p mtg-cli --example checker_cost)
+  cp "$2/profiling/examples/checker_cost" "$3"
 }
 
 git worktree add -q --detach "$work/base" "$base"
 cp crates/mtg-cli/examples/checker_cost.rs "$work/base/crates/mtg-cli/examples/checker_cost.rs"
-build "$work/base" "$work/before"
-build . "$work/after"
+build "$work/base" "$target/judge-base" "$work/before"
+build . "$target" "$work/after"
 "$work/before" --only judge --every "$every" --dump "$work/before.txt" >"$work/before.out" &
 before=$!
 "$work/after" --only judge --every "$every" --dump "$work/after.txt" >"$work/after.out"
