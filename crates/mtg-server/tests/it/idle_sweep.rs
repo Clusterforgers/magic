@@ -191,7 +191,16 @@ async fn the_janitor_task_closes_an_idle_running_game_on_its_own(pool: PgPool) {
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
     assert!(registry.is_empty(), "the janitor never closed the game");
-    assert_eq!(status(&pool, game).await, RecordStatus::Expired);
+    // The sweep drops the game from memory first and records it after, so the record may trail by a moment.
+    let mut recorded = status(&pool, game).await;
+    for _ in 0..200 {
+        if recorded == RecordStatus::Expired {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        recorded = status(&pool, game).await;
+    }
+    assert_eq!(recorded, RecordStatus::Expired);
     stop.send(true).unwrap();
     janitor.await.unwrap();
 }
