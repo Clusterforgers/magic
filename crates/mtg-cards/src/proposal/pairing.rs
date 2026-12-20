@@ -171,9 +171,13 @@ fn stripped(text: &str) -> &str {
     let numerals = word
         .chars()
         .all(|c| matches!(c, 'I' | 'V' | 'X' | ',' | ' '));
-    // The name of a chapter after its numerals is flavor too ("I, II — Heavenly Strike — ...").
+    // The name of a chapter after its numerals is flavor too ("I, II — Heavenly Strike — ..."); a quoted ability is no
+    // name ("II — This Saga gains "Landfall — ...").
     if numerals {
-        return stripped(rest);
+        return match rest.split_once(" \u{2014} ") {
+            Some((name, _)) if name.contains('"') => rest,
+            _ => stripped(rest),
+        };
     }
     if ability_word { rest } else { text }
 }
@@ -1479,6 +1483,10 @@ mod c11g_stripped_tests {
     #[case::gn1js3_chapter_name(
         "I, II — Heavenly Strike — Tap target creature.",
         "Tap target creature."
+    )]
+    #[case::gn1js3_chapter_quote(
+        "II — This Saga gains \"Landfall — Whenever a land you control enters, create a 1/1 green Elf creature token.\"",
+        "This Saga gains \"Landfall — Whenever a land you control enters, create a 1/1 green Elf creature token.\""
     )]
     #[case::gn1js3_chapter_sentence(
         "III — Draw a card. Modular — Scry 1.",

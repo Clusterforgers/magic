@@ -4,7 +4,8 @@
 //! keywords in any order, an object that enters under your control, fixed phrases of one meaning and a target chosen
 //! first; and the near misses (many cards as "it", an opponent's sacrifice, a trigger with a target, a counter on
 //! another object, a lasting change "this turn", an entering creature as a spell, an opponent's discard, any graveyard,
-//! one step on the target, your own upkeep and a condition that is no Case) are never written.
+//! one step on the target, your own upkeep, a condition that is no Case and a land still a land
+//! twice) are never written.
 use rstest::rstest;
 
 use super::*;
@@ -87,6 +88,9 @@ const SAGE_EYE_AVENGERS: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["Thi
 /// Nissa, Who Shakes the World's +1, as its draft words it.
 const NISSA_WHO_SHAKES_THE_WORLD: &str = r#"{"Loyalty":{"cost":{"Plus":1},"targets":[{"what":{"Object":[{"Type":"Land"},{"Not":{"Type":"Creature"}},{"ControlledBy":"You"}]},"bounds":{"min":0,"max":1}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1","count":3}},{"Untap":{"what":{"Target":0}}},{"Continuous":{"affected":{"Target":0},"mods":[{"SetPT":{"power":0,"toughness":0}},{"AddSubtype":"Elemental"},{"AddType":"Creature"},{"AddKeyword":"Vigilance"},{"AddKeyword":"Haste"}],"duration":"Forever"}}]}}"#;
 
+/// Crawling Barrens' land that may become a creature until end of turn: its card names it again as "it".
+const CRAWLING_BARRENS: &str = r#"{"Activated":{"cost":"{4}","effects":[{"PutCounters":{"on":"This","counter":"+1/+1","count":2}},{"May":{"effects":[{"Continuous":{"affected":"This","mods":[{"SetPT":{"power":0,"toughness":0}},{"AddSubtype":"Elemental"},{"AddType":"Creature"}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
+
 /// Case of the Gateway Express's "To solve", as its draft words it.
 const GATEWAY_EXPRESS: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"if":{"All":[{"Compare":{"left":{"Count":["This",{"Not":"Solved"}]},"op":"Ge","right":1}},{"Compare":{"left":{"Tallied":{"who":"You","what":"Attackers"}},"op":"Ge","right":3}}]},"effects":[{"Solve":{"what":"This"}}]}}"#;
 
@@ -156,6 +160,10 @@ fn ability(json: &str) -> Ability {
 #[case::instants_and_sorceries(
     CASE_OF_THE_RANSACKED_LAB,
     "To solve — You've cast four or more instant and sorcery spells this turn."
+)]
+#[case::a_land_for_a_turn_named_again(
+    CRAWLING_BARRENS,
+    "{4}: Put two +1/+1 counters on ~. Then you may have it become a 0/0 Elemental creature until end of turn. It's still a land."
 )]
 #[case::creatures_attacked_in_your_turn(
     GATEWAY_EXPRESS,
@@ -259,6 +267,10 @@ fn gn1js3_abilities_write_as_printed(#[case] json: &str, #[case] printed: &str) 
 #[case::one_step_on_the_target(DESTROY, "Choose target")]
 #[case::your_own_upkeep(MIND_WHIP_YOURS, "tap that creature")]
 #[case::no_case(TAPPED_UPKEEP, "Solved")]
+#[case::a_land_for_a_turn_is_still_a_land_once(
+    CRAWLING_BARRENS,
+    "still a land that's still a land"
+)]
 fn gn1js3_near_misses_are_not_written(#[case] json: &str, #[case] wrong: &str) {
     let texts = written_variants(&ability(json));
     assert!(

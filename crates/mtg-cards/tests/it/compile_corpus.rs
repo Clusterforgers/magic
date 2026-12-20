@@ -251,6 +251,20 @@ fn without_numerals(text: &str) -> &str {
     }
 }
 
+/// A clause without its ability word or chapter numerals; after the numerals the chapter's name is flavor too ("I, II —
+/// Heavenly Strike — Tap target creature."), as the pairing reads it, but a quoted ability is no name.
+fn unworded(text: &str) -> &str {
+    let rest = without_numerals(without_ability_word(text));
+    let chapter = text.split_once(" \u{2014} ").is_some_and(|(word, _)| {
+        word.chars()
+            .all(|c| matches!(c, 'I' | 'V' | 'X' | ',' | ' '))
+    });
+    match rest.split_once(" \u{2014} ") {
+        Some((name, _)) if chapter && !name.contains('"') => without_ability_word(rest),
+        _ => rest,
+    }
+}
+
 /// When the abilities from the first one on are equip abilities with an option (a price, a limit, a reduction), the one
 /// keyword line of the card they stand for is among the clauses of the face: how many abilities the line takes.
 fn equip_options_are_written(
@@ -477,7 +491,7 @@ fn texts_are_written(
                     ClauseKind::Static | ClauseKind::Triggered | ClauseKind::Activated
                 )
         })
-        .map(|clause| without_numerals(without_ability_word(&clause.text)))
+        .map(|clause| unworded(&clause.text))
         .collect();
     let names = printed.faces.get(face).map_or_default(own_names);
     let shown = |variant: &str| {
@@ -657,7 +671,7 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
             .clauses
             .iter()
             .filter(|clause| clause.face == face && kinds.contains(&clause.kind))
-            .map(|clause| without_numerals(without_ability_word(&clause.text)))
+            .map(|clause| unworded(&clause.text))
             .filter(|line| {
                 !matches!(ability, Ability::Spell { .. }) || !revealed_line(&listed, face, line)
             })

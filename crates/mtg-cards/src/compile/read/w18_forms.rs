@@ -405,8 +405,6 @@ fn replace_words(text: &str, from: &str, to: &str) -> String {
     out
 }
 
-/// Small forms of one meaning: a list of "and/or" is a list of "and", energy is said as symbols or as counters, "that
-/// card" is "it", and "that land" is "that permanent" (the noun repeats what the text already says).
 /// "Whenever a land enters under your control" is "Whenever a land you control enters": the trigger's object is
 /// yours as it enters either way (gn1js3).
 fn enters_under_you(text: &str) -> Option<String> {
@@ -432,6 +430,8 @@ fn enters_under_you(text: &str) -> Option<String> {
     (out != text).then_some(out)
 }
 
+/// Small forms of one meaning: a list of "and/or" is a list of "and", energy is said as symbols or as counters, "that
+/// card" is "it", and "that land" is "that permanent" (the noun repeats what the text already says).
 fn small_forms(text: &str) -> Option<String> {
     let mut changed = text
         .replace(" and/or ", " and ")

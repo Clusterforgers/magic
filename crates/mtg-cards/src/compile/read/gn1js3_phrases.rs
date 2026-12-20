@@ -317,10 +317,23 @@ fn gn1js3_swaps(value: &Value, json: &str) -> Vec<(&'static str, &'static str)> 
             " if its power is less than ~'s power",
         ));
     }
-    if json.contains("{\"AddType\":\"Creature\"}") {
-        swaps.push((". It's still a land.", " that's still a land."));
-    }
     swaps
+}
+
+/// "It becomes a 0/0 Elemental creature with haste. It's still a land." said in one sentence, "It becomes a 0/0
+/// Elemental creature with haste that's still a land.": a lasting change of a land the text named before as "it".
+fn gn1js3_still_land(text: &str) -> Option<String> {
+    const STILL: &str = ". It's still a land.";
+    let at = text.find(STILL)?;
+    let start = text[..at].rfind(". ").map_or(0, |dot| dot + 2);
+    let sentence = &text[start..at];
+    (sentence.starts_with("It becomes ") && !sentence.contains("until end of turn")).then(|| {
+        format!(
+            "{} that's still a land.{}",
+            &text[..at],
+            &text[at + STILL.len()..]
+        )
+    })
 }
 
 /// "Activate only as a sorcery." said at the end of the text, where a writer said it before a later sentence.
@@ -351,6 +364,9 @@ pub(super) fn gn1js3_phrase_wordings(ability: &Ability, texts: &mut Vec<String>)
     }
     if json.contains("\"Either\"") {
         more.extend(texts.iter().filter_map(|text| gn1js3_duration_once(text)));
+    }
+    if json.contains("{\"AddType\":\"Creature\"}") {
+        more.extend(texts.iter().filter_map(|text| gn1js3_still_land(text)));
     }
     let mut kinds = Vec::new();
     gn1js3_subtypes(&value, &mut kinds);
