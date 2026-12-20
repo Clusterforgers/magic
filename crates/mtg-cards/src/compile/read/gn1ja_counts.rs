@@ -637,6 +637,11 @@ fn entered(player: &Ref, rest: &[Pred], many: Many) -> Vec<String> {
     let tail = format!("the battlefield under {whose} control this turn");
     match many {
         Many::AtLeast(1) if other => vec![format!("another {one} entered {tail}")],
+        // "you had a land enter the battlefield under your control this turn" (Groundswell) says the same (cp8).
+        Many::AtLeast(1) if whose == "your" => vec![
+            format!("{} {one} entered {tail}", article(&one)),
+            format!("you had {} {one} enter {tail}", article(&one)),
+        ],
         Many::AtLeast(1) => vec![format!("{} {one} entered {tail}", article(&one))],
         Many::AtLeast(number) if !other => quantity_texts(number)
             .into_iter()

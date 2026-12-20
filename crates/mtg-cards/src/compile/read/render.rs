@@ -938,6 +938,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::cp5_reflexive::cp5_reflexive_wordings(ability, written_variants, &mut texts);
     // A continuous effect and a static ability's condition the way the print says them (cp3).
     super::cp3_continuous::cp3_wordings(ability, written_variants, &mut texts);
+    // Continuous effects and static changes in the general shapes the print gives them (cp8).
+    super::cp8_wordings::cp8_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts

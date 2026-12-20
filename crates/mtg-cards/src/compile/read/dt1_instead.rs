@@ -233,7 +233,7 @@ fn instead_texts(
 /// ("If that creature has toxic", "If the creature had power 4 or greater", "If at least three red mana was spent to
 /// cast this spell", "If five or more mana was spent to cast that spell", "If you cast this spell during your main
 /// phase", "if this spell's additional cost was paid").
-fn condition_texts(condition: &Condition, ability: &Ability) -> Vec<String> {
+pub(super) fn condition_texts(condition: &Condition, ability: &Ability) -> Vec<String> {
     let ifs = super::gn1js_objects::gn1js_if_texts(condition, ability.targets());
     let spell = matches!(ability, Ability::Spell { .. });
     let more: Vec<String> = match condition {
