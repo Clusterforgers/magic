@@ -354,19 +354,23 @@ fn cp6_from_zone(text: &str, zone: &str) -> Option<String> {
     })
 }
 
-/// A selector of cards exiled with the source said by that link (CR 607.2a): the predicates without the link and the
-/// exile zone, and the words "exiled with ~" after the noun "card"; the predicates as they are otherwise.
+/// A selector of cards of a kind exiled with the source said by that link (CR 607.2a): the predicates without the link
+/// and the exile zone, and the words "exiled with ~" after the noun "card"; the predicates as they are otherwise. The
+/// link alone is left to the writers that know whether it holds the one card of an imprint ("the exiled card").
 pub(super) fn cp6_exiled_with(preds: &[Pred]) -> (Cow<'_, [Pred]>, Option<String>) {
     let link = Pred::ExiledWith(Ref::This);
     let zone = Pred::In(ZoneKind::Exile);
     if !(preds.contains(&link) && preds.contains(&zone)) {
         return (Cow::Borrowed(preds), None);
     }
-    let rest = preds
+    let rest: Vec<Pred> = preds
         .iter()
         .filter(|pred| **pred != link && **pred != zone)
         .cloned()
         .collect();
+    if rest.is_empty() {
+        return (Cow::Borrowed(preds), None);
+    }
     (Cow::Owned(rest), Some("exiled with ~".to_owned()))
 }
 
