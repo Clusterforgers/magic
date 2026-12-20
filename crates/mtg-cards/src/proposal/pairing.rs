@@ -1,8 +1,6 @@
 //! Pairing: which ability of a proposal stands for which clause of the printed text, and whether the renderers write it back as that clause.
 
-use std::cell::OnceCell;
 use std::collections::HashSet;
-use std::rc::Rc;
 
 use super::blame;
 use super::blocks;
@@ -281,12 +279,11 @@ fn gendered(text: &str) -> bool {
 }
 
 /// The variant sharing the longest prefix with the clause; a gendered wording is a last resort unless the clause is gendered.
-fn closest(variants: &[String], wanted: &str) -> Option<String> {
+fn closest(variants: Vec<String>, wanted: &str) -> Option<String> {
     let person = gendered(wanted);
     variants
-        .iter()
+        .into_iter()
         .max_by_key(|variant| (person || !gendered(variant), common_prefix(variant, wanted)))
-        .cloned()
 }
 
 /// The number of leading characters two texts share.
@@ -327,13 +324,13 @@ struct Pairer<'a> {
     attachment: (&'static str, String),
     /// The spell lines of a cleave face without the words in square brackets.
     cleaved: Vec<String>,
-    /// The wordings of each ability, written the first time a pass asks for them.
-    wordings: Vec<OnceCell<Rc<[String]>>>,
     slots: Vec<Slot<'a>>,
     taken: Vec<bool>,
     slot_of: Vec<Option<usize>>,
     places: Vec<Option<u32>>,
     strays: Vec<Stray>,
+    /// The wordings of each ability once written: the exact match and the report of a leftover ask for the same.
+    written: Vec<Option<Vec<String>>>,
 }
 
 impl<'a> Pairer<'a> {
@@ -351,7 +348,6 @@ impl<'a> Pairer<'a> {
             beheld: super::e15c_beheld::paid_words(abilities),
             attachment,
             cleaved: Vec::new(),
-            wordings: vec![OnceCell::new(); abilities.len()],
             slots: clauses
                 .iter()
                 .map(|&clause| Slot {
@@ -364,6 +360,7 @@ impl<'a> Pairer<'a> {
             slot_of: vec![None; abilities.len()],
             places: vec![None; abilities.len()],
             strays: Vec::new(),
+            written: vec![None; abilities.len()],
         }
     }
 
@@ -405,10 +402,12 @@ impl<'a> Pairer<'a> {
         }
     }
 
-    /// The wordings of the ability at `at`: the passes ask for the same ability's wordings again (as one of a pair, as
-    /// itself, as a leftover), and writing them is most of what pairing costs.
-    fn written(&self, at: usize) -> Rc<[String]> {
-        Rc::clone(self.wordings[at].get_or_init(|| written_variants(&self.abilities[at]).into()))
+    /// The wordings of the ability at `at`, written the first time they are asked for.
+    fn written(&mut self, at: usize) -> Vec<String> {
+        let abilities = self.abilities;
+        self.written[at]
+            .get_or_insert_with(|| written_variants(&abilities[at]))
+            .clone()
     }
 
     /// Marks an ability as standing for the clause at `slot`.
@@ -1116,7 +1115,7 @@ impl<'a> Pairer<'a> {
                     .iter()
                     .any(|written| same_written_text(written, text))
                 {
-                    let written = closest(wanted, text).unwrap_or_default();
+                    let written = closest(wanted.to_vec(), text).unwrap_or_default();
                     state = Some(ClauseState::Differs {
                         ability: *ability,
                         written,
@@ -1147,9 +1146,9 @@ impl<'a> Pairer<'a> {
                         }
                     } else {
                         let joined = self.joined(&open);
-                        unmatched(ability, at, &joined, &self.slots[first].clause.text, || {
-                            self.written(at)
-                        })
+                        let written = self.written(at);
+                        let clause = &self.slots[first].clause.text;
+                        unmatched_by(ability, at, &joined, clause, || written)
                     };
                     for &slot in &open {
                         self.settle(at, slot, state.clone());
@@ -1250,14 +1249,18 @@ impl<'a> Pairer<'a> {
     }
 }
 
-/// Why an ability does not read back as its clause: the renderers write other text (`written` gives its wordings), or
-/// cannot write it.
-pub(super) fn unmatched(
+/// Why an ability does not read back as its clause: the renderers write other text, or cannot write it.
+pub(super) fn unmatched(ability: &Ability, at: usize, wanted: &str, clause: &str) -> ClauseState {
+    unmatched_by(ability, at, wanted, clause, || written_variants(ability))
+}
+
+/// [`unmatched`] with the wordings of the ability from `written`, which is asked only for an ability no keyword.
+fn unmatched_by(
     ability: &Ability,
     at: usize,
     wanted: &str,
     clause: &str,
-    written: impl FnOnce() -> Rc<[String]>,
+    written: impl FnOnce() -> Vec<String>,
 ) -> ClauseState {
     if let Ability::Keyword(_) = ability {
         return match read_keyword(clause) {
@@ -1274,7 +1277,7 @@ pub(super) fn unmatched(
             },
         };
     }
-    match closest(&written(), wanted) {
+    match closest(written(), wanted) {
         Some(written) => ClauseState::Differs {
             ability: at,
             written,
@@ -1611,7 +1614,7 @@ fn tiered_spell(ability: &Ability) -> bool {
 impl Pairer<'_> {
     /// The sentences both of the abilities at `at - 1` and `at` write, in the first one's order, when they are two
     /// different abilities of one kind; none for two equal abilities, which a card never prints as one sentence.
-    fn shared_texts(&self, at: usize) -> Vec<String> {
+    fn shared_texts(&mut self, at: usize) -> Vec<String> {
         let (first, second) = (&self.abilities[at - 1], &self.abilities[at]);
         if first == second || kinds_of(first) != kinds_of(second) {
             return Vec::new();
@@ -1619,9 +1622,8 @@ impl Pairer<'_> {
         let theirs = self.written(at);
         let theirs: HashSet<&str> = theirs.iter().map(String::as_str).collect();
         self.written(at - 1)
-            .iter()
+            .into_iter()
             .filter(|text| theirs.contains(text.as_str()))
-            .cloned()
             .collect()
     }
 }
@@ -1683,8 +1685,8 @@ mod shared_tests {
         #[case] shared: Option<&str>,
     ) {
         let abilities = [ability(&first), ability(&second)];
-        let found = Pairer::new(0, &abilities, &[], (None, Vec::new(), ("", String::new())))
-            .shared_texts(1);
+        let mut pairer = Pairer::new(0, &abilities, &[], (None, Vec::new(), ("", String::new())));
+        let found = pairer.shared_texts(1);
         match shared {
             Some(text) => assert!(found.iter().any(|found| found == text), "{found:?}"),
             None => assert!(found.is_empty(), "{found:?}"),
@@ -1757,26 +1759,25 @@ mod w19r_tests {
             "When ~ enters, it deals 1 damage.",
         ]);
         assert_eq!(
-            closest(&variants, "When ~ enters, it deals 2 damage."),
+            closest(variants.clone(), "When ~ enters, it deals 2 damage."),
             Some("When ~ enters, it deals 1 damage.".to_owned())
         );
         assert_eq!(
-            closest(&variants, "When ~ enters, she deals 2 damage."),
+            closest(variants, "When ~ enters, she deals 2 damage."),
             Some("When ~ enters, she deals 1 damage.".to_owned())
         );
     }
 
     #[test]
     fn nothing_is_shown_without_a_wording() {
-        assert_eq!(closest(&[], "Draw a card."), None);
+        assert_eq!(closest(Vec::new(), "Draw a card."), None);
     }
 }
 
 #[cfg(test)]
 mod written_tests {
-    //! Goal: a pairing writes the wordings of each ability once, and they are the wordings the renderers write.
-    use std::rc::Rc;
-
+    //! Goal: a pairing writes each ability once, whichever passes ask for its wordings, and they are the wordings the
+    //! renderers write.
     use super::Pairer;
     use crate::ability::Ability;
     use crate::compile::written_variants;
@@ -1785,20 +1786,20 @@ mod written_tests {
     const GAIN: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"GainLife":{"amount":3}}]}}"#;
 
     #[test]
-    fn each_ability_is_written_once() {
+    fn the_shared_sentences_keep_the_wordings_for_the_other_passes() {
         let abilities: Vec<Ability> = [DRAW, GAIN]
             .iter()
             .map(|json| serde_json::from_str(json).unwrap_or_else(|error| panic!("{error}")))
             .collect();
-        let pairer = Pairer::new(0, &abilities, &[], (None, Vec::new(), ("", String::new())));
-        let first = pairer.written(0);
-        assert!(!first.is_empty());
-        assert_eq!(&*first, written_variants(&abilities[0]).as_slice());
-        let _ = pairer.shared_texts(1);
-        assert!(Rc::ptr_eq(&first, &pairer.written(0)));
-        assert_eq!(
-            &*pairer.written(1),
-            written_variants(&abilities[1]).as_slice()
-        );
+        let mut pairer = Pairer::new(0, &abilities, &[], (None, Vec::new(), ("", String::new())));
+        assert!(pairer.written.iter().all(Option::is_none));
+        let shared = pairer.shared_texts(1);
+        assert!(shared.is_empty(), "{shared:?}");
+        for (at, ability) in abilities.iter().enumerate() {
+            let kept = pairer.written[at].clone().unwrap_or_default();
+            assert!(!kept.is_empty(), "{ability:?}");
+            assert_eq!(kept, written_variants(ability));
+            assert_eq!(pairer.written(at), kept);
+        }
     }
 }

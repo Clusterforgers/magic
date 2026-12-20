@@ -1,6 +1,6 @@
 # Performance
 
-How load time, list speed, bot load, payments, the checker's judging and the memory of the card jobs are measured, where the time goes (Profile), and the design rules that keep them fast and small.
+How load time, list speed, precon views, bot load, payments, the checker's judging and the memory of the card jobs are measured, where the time goes (Profile), and the design rules that keep them fast and small.
 
 ## Client load
 
@@ -15,6 +15,15 @@ How fast the deck choosers (lobby, Create game, Delves, the Decks page) get thei
 
 - Method: `EXPLAIN (ANALYZE, BUFFERS)` of the list queries, and a local release server with an account of 24 Commander decks timed with `curl` right after start and warm.
 - Rules: a card's default printing is one index probe; a precon list's card fingerprint reads only its own cards; precon judgements are kept in `precon_judgements` ([server.md](server.md), Precons), so a restart of the same build serves them at once and a release serves them marked `judging` while new ones are built; the client caches each list and reads it again behind the cached copy.
+
+## Precon views
+
+How long a precon's cards take to open (`GET /api/precons/{code}`) the first time after a start and again: each card's verdict reads its draft back through every writer.
+
+- Method: a fresh local server on the `magic` database, `curl` of three precons right after `healthz` answers and once more; `perf stat -e instructions:u` of one ability's writers.
+- Measurement: "Animated Army" (BLC) opens in 1.9 s the first time and 0.58 s again (release, load 23); the static of its Bello, Bard of the Brambles writes in 6.8 G instructions, 248 whole writes and 248 abilities written (60 G, 6,111 and 1,531 with no wordings kept).
+- Rules: a card's verdict reads its draft back once (the library keeps the clauses that differ with the card's decision), the pairer writes each ability once, and while one write lasts the writers keep each ability's whole wordings by form (`written_memo::whole`), so the writers that rewrite a selector into another form and write that (ef1, bl1) run every writer once per form, not once per path to it.
+- Bound: `crates/mtg-cards/src/compile/read/tests/written_memo_bounds.rs` holds Bello's static under 400 whole writes and 400 abilities written, and the wordings kept equal to those written anew, also for triggers whose event the event writer words after stand-ins.
 
 ## Bot load
 

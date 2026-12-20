@@ -654,9 +654,11 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// and the wordings of the oracle text that no template reads ("you" after another player's event, "Then" opening a
 /// sentence, "deals damage equal to its power").
 pub fn written_variants(ability: &Ability) -> Vec<String> {
-    let mut texts = written_variants_all(ability);
-    super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
-    texts
+    super::written_memo::whole(ability, |ability| {
+        let mut texts = written_variants_all(ability);
+        super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
+        texts
+    })
 }
 
 /// [`written_variants`] before the riders are checked.
@@ -910,6 +912,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::bl1_animate::bl1_animate_wordings(ability, written_variants, &mut texts);
     // A comparison of a number a condition picks, written as the condition (bl1).
     super::bl1_conditions::bl1_plain_condition_wordings(ability, written_variants, &mut texts);
+    // Optional steps and payments in the forms their data keeps them, and searches of your own zones (cp1).
+    super::cp1_optional::cp1_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
