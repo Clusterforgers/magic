@@ -141,8 +141,9 @@ const ROBOT: &str = r#"{"CreateToken":{"token":{"Custom":{"name":"Robot","types"
     "When this Equipment enters, create a 2/2 colorless Robot artifact creature token and attach this Equipment to it.",
     false
 )]
+// The Equipment goes to an object no step bound, not the token (a token bound under any one name is the token, cp8).
 #[case::other_bound(
-    &triggered(ENTERS, "[]", &format!(r#"{},{{"Attach":{{"what":"This","to":{{"Bound":"other"}}}}}}"#, ROBOT.replace("token\"}", "other\"}"))),
+    &triggered(ENTERS, "[]", &format!(r#"{ROBOT},{{"Attach":{{"what":"This","to":{{"Bound":"other"}}}}}}"#)),
     "When this Equipment enters, create a 2/2 colorless Robot artifact creature token and attach this Equipment to it.",
     false
 )]
