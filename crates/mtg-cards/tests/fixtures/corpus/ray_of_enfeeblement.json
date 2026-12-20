@@ -110,19 +110,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 23585,
-  "penny_rank": 17758,
+  "edhrec_rank": 23363,
+  "penny_rank": 17804,
   "preview": {
     "source": "Lords of Limited",
     "source_uri": "https://twitter.com/LordsofLimited/status/1412053276950990854",
     "previewed_at": "2021-07-05"
   },
   "prices": {
-    "usd": "0.16",
-    "usd_foil": "0.28",
+    "usd": "0.23",
+    "usd_foil": "0.25",
     "usd_etched": null,
-    "eur": "0.18",
-    "eur_foil": "0.38",
+    "eur": "0.14",
+    "eur_foil": "0.30",
     "tix": "0.03"
   },
   "related_uris": {

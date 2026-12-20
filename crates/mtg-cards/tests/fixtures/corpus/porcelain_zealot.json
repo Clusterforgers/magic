@@ -112,18 +112,18 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 19265,
+  "edhrec_rank": 19497,
   "preview": {
     "source": "IGN",
     "source_uri": "https://es.ign.com/magic-the-gathering-arena/187385/news/exclusiva-mundial-revelamos-una-de-las-nuevas-cartas-de-magic-de-la-nueva-expansion-pirexia",
     "previewed_at": "2023-01-24"
   },
   "prices": {
-    "usd": "0.23",
+    "usd": "0.21",
     "usd_foil": "0.09",
     "usd_etched": null,
-    "eur": "0.07",
-    "eur_foil": "0.21",
+    "eur": "0.05",
+    "eur_foil": "0.19",
     "tix": "0.03"
   },
   "related_uris": {
