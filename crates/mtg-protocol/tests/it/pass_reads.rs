@@ -19,8 +19,11 @@ use crate::common;
 /// Seats at the table.
 const SEATS: usize = 4;
 
-/// The answers a Commander game is played for: its decks would take thousands to finish.
-const COMMANDER_ANSWERS: usize = 150;
+/// The most answers a Commander game is played for: its decks would take thousands to finish.
+const COMMANDER_ANSWERS: usize = 1_500;
+
+/// The states a Commander game checks at least, playing on until an ability with a key has been on the stack.
+const COMMANDER_STATES: usize = 150;
 
 /// How often a state has its names read, which builds each viewer's whole view to compare: every this many states.
 const NAMES_EVERY: usize = 10;
@@ -119,7 +122,8 @@ fn check(state: &GameState, tally: &mut Tally) {
     }
 }
 
-/// Plays the seeded Commander game of `seed` for [`COMMANDER_ANSWERS`] answers with random bots, checking every state.
+/// Plays the seeded Commander game of `seed` with random bots, checking every state, until it has checked
+/// [`COMMANDER_STATES`] states and an ability with a key, or for [`COMMANDER_ANSWERS`] answers.
 fn commander(seed: u64) -> Tally {
     let setup =
         mtg_testkit::commander_fuzz_setup(SEATS, seed).expect("the corpus builds the decks");
@@ -131,6 +135,9 @@ fn commander(seed: u64) -> Tally {
     let mut tally = Tally::default();
     check(engine.state(), &mut tally);
     for _ in 0..COMMANDER_ANSWERS {
+        if tally.states >= COMMANDER_STATES && tally.keys > 0 {
+            break;
+        }
         let Some(decision) = engine.decision().cloned() else {
             break;
         };
