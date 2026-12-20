@@ -917,6 +917,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::cp1_optional::cp1_wordings(ability, written_variants, &mut texts);
     // Conditions inside effects in the compiler's shapes, said in context or around the steps they govern (cp2).
     super::cp2_forms::cp2_wordings(ability, written_variants, &mut texts);
+    // A reflexive trigger after any step and another player's refusal before any steps (cp5).
+    super::cp5_reflexive::cp5_reflexive_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts

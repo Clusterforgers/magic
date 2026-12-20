@@ -446,14 +446,18 @@ fn enchant_noun(printed: &PrintedCard) -> Option<String> {
     (!noun.contains(' ')).then(|| format!("enchanted {noun}"))
 }
 
-/// The wordings of an activated or static ability with the attached permanent named by each noun of the cards and by
-/// the Aura's own ("Enchanted Mountain is a 7/7 red Giant creature").
+/// The wordings of an activated, static or triggered ability with the attached permanent named by each noun of the
+/// cards and by the Aura's own ("Enchanted Mountain is a 7/7 red Giant creature", "When you do, equipped creature
+/// fights").
 fn attached_as_named(
     printed: &PrintedCard,
     ability: &Ability,
     mut written: Vec<String>,
 ) -> Vec<String> {
-    if !matches!(ability, Ability::Activated { .. } | Ability::Static { .. }) {
+    if !matches!(
+        ability,
+        Ability::Activated { .. } | Ability::Static { .. } | Ability::Triggered { .. }
+    ) {
         return written;
     }
     let mut nouns: Vec<String> = ATTACHED_NOUNS

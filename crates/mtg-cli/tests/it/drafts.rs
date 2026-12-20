@@ -331,9 +331,9 @@ struct Judge<'a> {
     caps: &'a Caps,
 }
 
-/// The problems the checker finds with a draft: a verdict other than `Unchecked` (or the one its proof or a matched
-/// Forge translation allows), a clause that reads back as other text against its `differs` mark, or rules it completes
-/// differently.
+/// The problems the checker finds with a draft: a verdict other than `Unchecked` (or the one its proof, a matched
+/// Forge translation or its `differs` mark allows), a clause that reads back as other text against its `differs` mark,
+/// or rules it completes differently.
 fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String> {
     let Judge {
         library,
@@ -356,6 +356,7 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
         .clauses
         .iter()
         .any(|clause| matches!(clause.state, ClauseState::Differs { .. }));
+    // A draft that reads back as other text plays on, Unverified, once it is marked `differs`.
     if differs && !meta.differs {
         problems.push(format!(
             "{slug}: a clause reads back as other text, and the draft is not marked `differs`"

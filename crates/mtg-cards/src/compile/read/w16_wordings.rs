@@ -49,7 +49,10 @@ fn pronouns(text: &str) -> Option<String> {
             "she" | "he" | "him" => "it".to_owned(),
             "his" => "its".to_owned(),
             "her" => {
-                let object = !tail.is_empty()
+                // "have her deal 2 damage": the object of "have".
+                let had = at.checked_sub(1).and_then(|before| words.get(before)) == Some(&"have");
+                let object = had
+                    || !tail.is_empty()
                     || next.is_none_or(|next| {
                         OBJECT_END.contains(&next.to_ascii_lowercase().as_str())
                     });
