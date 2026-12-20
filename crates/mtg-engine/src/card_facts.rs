@@ -4,11 +4,13 @@
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
+use mtg_core::ids::ObjectId;
 
 use crate::ability_reader::{added_by, works_anywhere, works_elsewhere};
 use crate::l292_haunt::works_in_exile_too;
-use crate::object::GameObject;
+use crate::object::{GameObject, ObjectKind};
 use crate::state::GameState;
+use crate::zones::Zone;
 
 /// What the abilities a card prints on any of its faces, and those its printed keywords add, can do. An object takes
 /// them from its card as it is made, and the card of an object never changes, so they hold for its whole life.
@@ -47,11 +49,26 @@ fn as_printed(object: &GameObject) -> bool {
     object.permanent.is_none() && object.face_down.is_none() && object.cast_way().is_none()
 }
 
-/// Whether `object`, which is not on the battlefield, may have an ability that works in the zone it is in: one its card
-/// prints or its keywords add, or one an effect or a static ability gave it (`ability_reader::provided_here`). The
-/// check before its abilities are read for every event.
-pub(crate) fn may_work_here(state: &GameState, object: &GameObject) -> bool {
-    !as_printed(object) || object.facts.elsewhere || state.layers().get(object.id()).is_some()
+/// The objects whose abilities may work where they are, in id order: every permanent, and each card elsewhere that may
+/// have an ability that works in the zone it is in, one its card prints or its keywords add or one an effect or a static
+/// ability gave it (`ability_reader::provided_here`, which the layers hold). Replacement gathering and trigger detection
+/// read these for every event instead of every object of the game (`GameState::working_objects`).
+pub(crate) fn working(state: &GameState) -> Vec<ObjectId> {
+    let mut held = state.layers().held_ids().peekable();
+    let mut found = Vec::new();
+    for object in state.objects() {
+        let id = object.id();
+        while held.next_if(|held| *held < id).is_some() {}
+        let layered = held.next_if_eq(&id).is_some();
+        let may = layered
+            || object.zone() == Zone::Battlefield
+            || !as_printed(object)
+            || object.facts.elsewhere;
+        if may && object.kind() != ObjectKind::Ability {
+            found.push(id);
+        }
+    }
+    found
 }
 
 /// Whether `object` may have a characteristic-defining ability (`layers::outside`).
@@ -103,15 +120,22 @@ mod tests {
 
     #[test]
     fn only_a_card_read_as_printed_is_passed_over() {
-        let game = state(vec![Vec::new(), Vec::new()], vec![Vec::new(), Vec::new()]);
+        let mut game = state(vec![Vec::new(), Vec::new()], vec![Vec::new(), Vec::new()]);
+        let id = ObjectId(900);
         let mut object = GameObject::new(
-            ObjectId(900),
+            id,
             PlayerId(0),
             Arc::new(card(Vec::new())),
             Zone::Hand(PlayerId(0)),
         );
-        assert!(!may_work_here(&game, &object) && !may_define(&object));
+        assert!(!may_define(&object));
+        game.objects.insert(id, object.clone());
+        assert!(!working(&game).contains(&id));
         object.face_down = Some(crate::object::FaceDown::Foretold { turn: 1 });
-        assert!(may_work_here(&game, &object) && may_define(&object));
+        assert!(may_define(&object));
+        game.objects.insert(id, object);
+        game.layers.reset();
+        assert!(working(&game).contains(&id));
+        assert_eq!(*game.working_objects(), *working(&game));
     }
 }

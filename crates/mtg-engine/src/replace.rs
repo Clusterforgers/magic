@@ -554,14 +554,14 @@ struct Source {
 /// objects in the zone an ability says it works from.
 fn gather(state: &GameState) -> Vec<Source> {
     let mut found = Vec::new();
-    for object in state.objects() {
-        if object.kind() == ObjectKind::Ability {
+    for id in state.working_objects().iter() {
+        let Some(object) = state.object(*id) else {
             continue;
-        }
+        };
         let zone = object.zone();
         let listed: Vec<(AbilityRef, Arc<Ability>)> = if zone == Zone::Battlefield {
             abilities_of(state, object.id())
-        } else if state.possible.elsewhere && crate::card_facts::may_work_here(state, object) {
+        } else if state.possible.elsewhere {
             let anywhere = crate::ability_reader::printed(object)
                 .filter(|(_, rules)| {
                     crate::ability_reader::works_anywhere(rules) && zone != Zone::PhasedOut

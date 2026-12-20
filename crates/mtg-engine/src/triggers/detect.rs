@@ -3352,13 +3352,10 @@ fn elsewhere(state: &GameState, happened: &Happened, found: &mut Vec<Triggered>,
     if !state.possible.elsewhere {
         return;
     }
-    for object in state.objects() {
-        if object.zone() == Zone::Battlefield
-            || object.kind() == ObjectKind::Ability
-            || !crate::card_facts::may_work_here(state, object)
-        {
+    for id in state.working_objects().iter() {
+        let Some(object) = state.object(*id).filter(|o| o.zone() != Zone::Battlefield) else {
             continue;
-        }
+        };
         let here = working_here(object)
             .map(|(address, rules)| (address, Arc::clone(rules)))
             .chain(provided_here(state, object));
