@@ -3,6 +3,8 @@
 //! gain 1 life.", "If it was a creature card, ..."), "you" for a step the controller does ("If you exiled a land card
 //! this way, ...", "If you sacrifice an Island this way, ..."), and the one card's opposite kind said as "Otherwise".
 
+use std::collections::HashSet;
+
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -204,9 +206,20 @@ pub(super) fn gn1js3_named_wordings(ability: &Ability, texts: &mut Vec<String>) 
             }
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
+    super::gn1js3_named::gn1js3_add(texts, more);
+}
+
+/// Adds the new texts among `more` to `texts`, each once, in linear time.
+pub(super) fn gn1js3_add(texts: &mut Vec<String>, more: Vec<String>) {
+    if more.is_empty() {
+        return;
     }
+    let fresh: Vec<String> = {
+        let mut known: HashSet<&str> = texts.iter().map(String::as_str).collect();
+        more.iter()
+            .filter(|text| known.insert(text.as_str()))
+            .cloned()
+            .collect()
+    };
+    texts.extend(fresh);
 }

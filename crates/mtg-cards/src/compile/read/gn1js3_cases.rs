@@ -163,9 +163,5 @@ pub(super) fn gn1js3_case_wordings(
                 .map(|text| format!("{SOLVED}{text}")),
         );
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    super::gn1js3_named::gn1js3_add(texts, more);
 }

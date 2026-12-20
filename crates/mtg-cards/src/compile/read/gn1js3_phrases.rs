@@ -408,9 +408,5 @@ pub(super) fn gn1js3_phrase_wordings(ability: &Ability, texts: &mut Vec<String>)
                 .map(|text| text.replace("its owner loses ", "that player loses ")),
         );
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    super::gn1js3_named::gn1js3_add(texts, more);
 }

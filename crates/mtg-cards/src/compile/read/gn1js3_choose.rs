@@ -3,8 +3,6 @@
 //! creature an opponent controls. Tap it, then ... put a stun counter on the chosen creature." The target is chosen as
 //! the ability is put on the stack either way (CR 601.2c, 603.3d); the wording only moves where the text names it.
 
-use std::collections::HashSet;
-
 use serde_json::Value;
 
 use super::target_phrases::target_phrases;
@@ -16,6 +14,9 @@ const GN1JS3_SOURCES: usize = 512;
 
 /// The most words a target's noun phrase has.
 const GN1JS3_NOUN_WORDS: usize = 10;
+
+/// The most texts the target's noun phrase is looked for in.
+const GN1JS3_NOUN_TEXTS: usize = 16;
 
 /// The card types a chosen permanent is named by again.
 const GN1JS3_KINDS: [&str; 5] = [
@@ -133,51 +134,54 @@ fn gn1js3_steps_start(ability: &Ability, text: &str) -> Option<usize> {
     }
 }
 
+/// Where the first "target " of the steps is, after the text's steps start, when no quote, "another" or "up to one"
+/// comes before it.
+fn gn1js3_first_target(ability: &Ability, text: &str) -> Option<(usize, usize)> {
+    let start = gn1js3_steps_start(ability, text)?;
+    let steps = &text[start..];
+    let at = steps.find("target ").or_else(|| steps.find("Target "))?;
+    let before = &steps[..at];
+    let barred = before.contains('"') || before.ends_with("another ") || before.ends_with("one ");
+    (!barred).then_some((start, at))
+}
+
+/// The noun phrase of the ability's one target in the first of its texts that names it.
+fn gn1js3_target_noun(ability: &Ability, spec: &TargetSpec, texts: &[String]) -> Option<String> {
+    texts.iter().take(GN1JS3_NOUN_TEXTS).find_map(|text| {
+        let (start, at) = gn1js3_first_target(ability, text)?;
+        let after = &text[start + at + "target ".len()..];
+        gn1js3_noun(after, spec).map(str::to_owned)
+    })
+}
+
 /// The wordings of one text with the target chosen first.
-fn gn1js3_chosen_first(ability: &Ability, spec: &TargetSpec, text: &str) -> Vec<String> {
-    let Some(start) = gn1js3_steps_start(ability, text) else {
+fn gn1js3_chosen_first(ability: &Ability, noun: &str, kind: &str, text: &str) -> Vec<String> {
+    let Some((start, at)) = gn1js3_first_target(ability, text) else {
         return Vec::new();
     };
     let steps = &text[start..];
-    let Some(at) = steps.find("target ").or_else(|| steps.find("Target ")) else {
+    let Some(tail) = steps[at + "target ".len()..].strip_prefix(noun) else {
         return Vec::new();
     };
-    if steps[..at].contains('"')
-        || steps[..at].ends_with("another ")
-        || steps[..at].ends_with("one ")
-    {
-        return Vec::new();
-    }
-    let after = &steps[at + "target ".len()..];
-    let Some(noun) = gn1js3_noun(after, spec) else {
-        return Vec::new();
-    };
-    let Some(kind) = gn1js3_kind(noun) else {
-        return Vec::new();
-    };
-    let tail = &after[noun.len()..];
     let opens = start == 0 || matches!(ability, Ability::Spell { .. } | Ability::Activated { .. });
     let choose = if opens { "Choose" } else { "choose" };
     let head = &text[..start];
     let before = &steps[..at];
     let sentence_start = before.is_empty() || before.ends_with(". ");
+    let that = format!("that {kind}");
+    let chosen = format!("the chosen {kind}");
     let mut out = Vec::new();
-    for again in [
-        "it".to_owned(),
-        format!("that {kind}"),
-        format!("the chosen {kind}"),
-    ] {
+    for again in ["it", that.as_str(), chosen.as_str()] {
         let again = if sentence_start {
-            gn1js3_capital(&again)
+            gn1js3_capital(again)
         } else {
-            again
+            again.to_owned()
         };
         let rest = gn1js3_capital(&format!("{before}{again}{tail}"));
         out.push(format!("{head}{choose} target {noun}. {rest}"));
-        let that = format!("that {kind}");
         if rest.contains(&that) {
-            let chosen = rest.replace(&that, &format!("the chosen {kind}"));
-            out.push(format!("{head}{choose} target {noun}. {chosen}"));
+            let named = rest.replace(&that, &chosen);
+            out.push(format!("{head}{choose} target {noun}. {named}"));
         }
     }
     out
@@ -188,15 +192,16 @@ pub(super) fn gn1js3_choose_wordings(ability: &Ability, texts: &mut Vec<String>)
     let Some(spec) = gn1js3_chooses(ability) else {
         return;
     };
+    let Some(noun) = gn1js3_target_noun(ability, spec, texts) else {
+        return;
+    };
+    let Some(kind) = gn1js3_kind(&noun) else {
+        return;
+    };
     let more: Vec<String> = texts
         .iter()
         .take(GN1JS3_SOURCES)
-        .flat_map(|text| gn1js3_chosen_first(ability, spec, text))
+        .flat_map(|text| gn1js3_chosen_first(ability, &noun, kind, text))
         .collect();
-    let mut known: HashSet<String> = texts.iter().cloned().collect();
-    for text in more {
-        if known.insert(text.clone()) {
-            texts.push(text);
-        }
-    }
+    super::gn1js3_named::gn1js3_add(texts, more);
 }

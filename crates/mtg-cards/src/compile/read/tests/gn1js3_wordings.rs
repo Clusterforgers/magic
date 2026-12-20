@@ -242,7 +242,7 @@ fn gn1js3_abilities_write_as_printed(#[case] json: &str, #[case] printed: &str) 
 #[case::a_target_could_be_that_creature(SPINED_TARGETED, "that Sliver")]
 #[case::a_counter_on_another_object(YORVO_OTHER, "another +1/+1 counter")]
 #[case::a_lasting_change_is_not_this_turn(SABERTOOTH_LASTING, "this turn")]
-#[case::an_entering_creature_is_no_spell(ESHKI_ENTERS, "that spell's")]
+#[case::an_entering_creature_is_no_spell(ESHKI_ENTERS, "If that spell's power")]
 #[case::an_opponents_discard(PITCHSTONE_OPPONENT, "from your graveyard to your hand")]
 #[case::any_graveyard(ANGELIC_ANY, "return that card to the battlefield.")]
 #[case::one_step_on_the_target(DESTROY, "Choose target")]
