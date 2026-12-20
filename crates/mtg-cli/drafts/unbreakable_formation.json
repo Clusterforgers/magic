@@ -35,36 +35,16 @@
                   },
                   "then": [
                     {
+                      "PutCounters": {
+                        "on": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "counter": "+1/+1"
+                      }
+                    },
+                    {
                       "Continuous": {
                         "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
                         "mods": [{ "AddKeyword": "Vigilance" }],
                         "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "All": [
-                      {
-                        "CountOf": {
-                          "subject": "This",
-                          "selector": [{ "WasCast": {} }],
-                          "op": "Ge",
-                          "right": 1
-                        }
-                      },
-                      { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] },
-                      "YourTurn"
-                    ]
-                  },
-                  "then": [
-                    {
-                      "PutCounters": {
-                        "on": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "counter": "+1/+1"
                       }
                     }
                   ]

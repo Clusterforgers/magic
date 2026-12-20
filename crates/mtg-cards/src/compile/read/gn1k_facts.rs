@@ -243,6 +243,12 @@ pub(super) fn gn1k_texts(condition: &Condition) -> Vec<String> {
             1 => one.iter().map(|words| (*words).to_owned()).collect(),
             _ if *what == TurnTally::InstantsAndSorceriesCast => {
                 counted(&|n| format!("you've cast {n} or more {many} this turn"))
+                    .into_iter()
+                    // Of several spells, "instant and sorcery spells" are those of either type.
+                    .chain(counted(&|n| {
+                        format!("you've cast {n} or more instant and sorcery spells this turn")
+                    }))
+                    .collect()
             }
             _ => Vec::new(),
         };
