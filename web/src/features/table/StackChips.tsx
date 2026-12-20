@@ -223,11 +223,13 @@ function useFitCount(
   const tried = useRef<Burst | null>(null)
   const drawn = Math.min(fit, items.length)
   const key = items.map(itemKey).join(' ')
-  // A chip changes width with its count and marks, so every render measures again; the same answer redraws nothing.
+  // A chip changes width with its count and marks, so every render measures again. Only a new count is set: setting
+  // the same one still costs the table a second commit.
   useLayoutEffect(() => {
     const element = list.current
     if (element === null) return
-    setFit(settledFit(drawn, fitOf(element, more.current, button, most), burstOf(tried, key)))
+    const next = settledFit(drawn, fitOf(element, more.current, button, most), burstOf(tried, key))
+    if (next !== drawn) setFit(next)
   })
   const shown = items.length > 0
   useLayoutEffect(() => {

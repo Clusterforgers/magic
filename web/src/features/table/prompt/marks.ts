@@ -2,7 +2,15 @@
  * How the active prompt marks cards. A prompt publishes a mark per card id and what a click on a marked card does;
  * each `Card` subscribes to its own id only, so publishing redraws exactly the cards whose mark changed.
  */
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react'
 import type { ObjectId } from '@/protocol/generated'
 import type { Highlight } from '../cardModel'
 
@@ -72,6 +80,13 @@ export function markCards(
   return marks
 }
 
+/** The marks and notes a decision opens with, worked out from the store before its prompt draws (`opening.ts`). */
+export interface Opening {
+  marks: CardMarks
+  notes: CardNotes
+  toggles: boolean
+}
+
 /** What a prompt tells the cards. Read it through `useCardMark`, write it through `useCardMarks`. */
 export interface MarksStore {
   /** The mark of one card, or undefined. */
@@ -82,14 +97,19 @@ export interface MarksStore {
   subscribe(id: ObjectId, listener: () => void): () => void
   /** Replaces every mark and the click handler; only cards whose mark changed are notified. */
   publish(marks: CardMarks, onSelect: CardSelect | undefined, toggles: boolean): void
-  /** Removes every mark. */
-  clear(): void
+  /** Removes every mark; given `onSelect`, only while the marks are the ones published with it. */
+  clear(onSelect?: CardSelect): void
   /** The note written on one card, or undefined. */
   noteOf(id: ObjectId): CardNote | undefined
-  /** Replaces every note; only cards whose note changed are notified. */
-  publishNotes(notes: CardNotes): void
-  /** Removes every note. */
-  clearNotes(): void
+  /** Replaces every note, written by `owner` when given; only cards whose note changed are notified. */
+  publishNotes(notes: CardNotes, owner?: string): void
+  /** Removes every note; given `owner`, only while the notes are the ones it wrote. */
+  clearNotes(owner?: string): void
+  /**
+   * Puts the marks and notes a decision opens with, written by no prompt: its prompt publishing the same tells no card,
+   * and the prompt before it takes none of them away as it leaves.
+   */
+  open(opening: Opening): void
   /** A click or key press on a marked card, with the element it was on; goes to the published handler. */
   select(id: ObjectId, from?: HTMLElement): void
   /** True when a drop of the card on the table plays it: a land to play or a spell to cast, never an ability. */
@@ -110,6 +130,7 @@ export function createMarksStore(): MarksStore {
   let notes: CardNotes = NO_NOTES
   let droppable: ReadonlySet<ObjectId> = NO_DROPS
   let dropper: CardSelect | undefined
+  let writer: string | undefined
   const listeners = new Map<ObjectId, Set<() => void>>()
   const notify = (ids: Iterable<ObjectId>): void => {
     for (const id of ids) for (const listener of [...(listeners.get(id) ?? [])]) listener()
@@ -165,7 +186,8 @@ export function createMarksStore(): MarksStore {
       handler = onSelect
       replace(next, toggles)
     },
-    clear() {
+    clear(onSelect) {
+      if (onSelect !== undefined && onSelect !== handler) return
       handler = undefined
       replace(NO_MARKS, false)
     },
@@ -179,8 +201,21 @@ export function createMarksStore(): MarksStore {
       if (droppable.has(id)) dropper?.(id, from)
     },
     noteOf: (id) => notes.get(id),
-    publishNotes: replaceNotes,
-    clearNotes: () => replaceNotes(NO_NOTES),
+    publishNotes(next, owner) {
+      writer = owner
+      replaceNotes(next)
+    },
+    clearNotes(owner) {
+      if (owner !== undefined && owner !== writer) return
+      writer = undefined
+      replaceNotes(NO_NOTES)
+    },
+    open(opening) {
+      handler = undefined
+      writer = undefined
+      replace(opening.marks, opening.toggles)
+      replaceNotes(opening.notes)
+    },
   }
 }
 
@@ -232,7 +267,8 @@ export function useCardMarks(
   useLayoutEffect(() => {
     store.publish(marks, forward, toggles)
   }, [store, marks, forward, toggles])
-  useLayoutEffect(() => () => store.clear(), [store])
+  // Only its own marks: the next decision may have opened with marks of its own already (`opening.ts`).
+  useLayoutEffect(() => () => store.clear(forward), [store, forward])
 }
 
 /**
@@ -258,10 +294,11 @@ export function useCardDrops(ids: ReadonlySet<ObjectId>, onDrop: CardSelect): vo
  */
 export function useCardNotes(notes: CardNotes): void {
   const store = useMarksStore()
+  const owner = useId()
   useLayoutEffect(() => {
-    store.publishNotes(notes)
-  }, [store, notes])
-  useLayoutEffect(() => () => store.clearNotes(), [store])
+    store.publishNotes(notes, owner)
+  }, [store, notes, owner])
+  useLayoutEffect(() => () => store.clearNotes(owner), [store, owner])
 }
 
 /** True while the prompt picks among `ids`: its marked cards are toggles and one of `ids` is on offer or chosen. */
