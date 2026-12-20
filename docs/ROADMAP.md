@@ -70,7 +70,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 - [ ] (pf1b) An engine answer in four-seat Commander bot games takes under 2.2 M instructions and 1,100 allocations (now 3.16 M and 1,416): t5d, colour identity kept per card, keyword lookups without SipHash, no cost clones in the cost-modifier check; held by a counting test
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
-- [ ] (pf1i) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (now 197 s alone and 430 s in a gate; 76 drafts whose wordings explode take 1,570 of its 2,000 CPU-s, each on one core)
+- [ ] (pf1j) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (now 197 s alone and 430 s in a gate; 76 drafts whose wordings explode take 1,570 of its 2,000 CPU-s, each on one core)
 - [ ] (pf1f) The entry chunk is under 65 kB gzip and `web/src/bundleBudget.test.ts` holds 65 (now 69.97 of 70 kB)
 - [ ] (pf1g) A game update commits the table once and a decision at most twice (now twice and three times: a layout effect sets off a nested update), held by `web/src/features/table/updateProfile.test.tsx`
 - [ ] (pf1h) The checker's full run takes under 5 T instructions and no ability has over 2,000 wordings (now 9.8 T, judging 73% of the time, and up to 34,150 wordings), held by the `mtg-cli` example `checker_cost`
