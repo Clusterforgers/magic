@@ -467,7 +467,8 @@ fn counted_wordings(json: &Value) -> Vec<String> {
     let Ok(amount) = serde_json::from_value::<Amount>(count.clone()) else {
         return Vec::new();
     };
-    let saids = defining::value_texts(&amount);
+    let mut saids = defining::value_texts(&amount);
+    saids.extend(defining::their_total_text(&amount));
     let Some(replaced) = with_x(json.clone(), count) else {
         return Vec::new();
     };

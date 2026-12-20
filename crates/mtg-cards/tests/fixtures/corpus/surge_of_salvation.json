@@ -110,19 +110,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": true,
-  "edhrec_rank": 3083,
-  "penny_rank": 1355,
+  "edhrec_rank": 3148,
+  "penny_rank": 1351,
   "preview": {
     "source": "gamesradar",
     "source_uri": "https://www.gamesradar.com/exclusive-march-of-the-machine-spoilers/",
     "previewed_at": "2023-03-31"
   },
   "prices": {
-    "usd": "0.46",
-    "usd_foil": "0.76",
+    "usd": "0.57",
+    "usd_foil": "0.75",
     "usd_etched": null,
-    "eur": "0.52",
-    "eur_foil": "0.79",
+    "eur": "0.59",
+    "eur_foil": "0.80",
     "tix": "0.03"
   },
   "related_uris": {

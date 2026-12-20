@@ -11,7 +11,9 @@
           "Triggered": {
             "when": {
               "Caused": {
-                "inner": { "CountersPut": { "what": [{ "Type": "Creature" }] } },
+                "inner": {
+                  "Batch": { "CountersPut": { "what": [{ "Type": "Creature" }], "each": true } }
+                },
                 "by": "You"
               }
             },
@@ -33,10 +35,10 @@
             "cost": [{ "Mana": "{1}" }, "Tap"],
             "timing": "Sorcery",
             "targets": [
-              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } },
-              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] } }
+              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] } },
+              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
             ],
-            "effects": [{ "MoveCounters": { "from": { "Target": 1 }, "to": { "Target": 0 } } }]
+            "effects": [{ "MoveCounters": { "from": { "Target": 0 }, "to": { "Target": 1 } } }]
           }
         }
       ]

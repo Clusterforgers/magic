@@ -16,12 +16,7 @@
             "effects": [
               {
                 "ExileTop": {
-                  "count": {
-                    "Total": {
-                      "of": [{ "Subtype": "Wraith" }, "Attacking", { "ControlledBy": "You" }],
-                      "stat": "Power"
-                    }
-                  },
+                  "count": { "Total": { "of": [{ "Is": "Triggering" }], "stat": "Power" } },
                   "as": "exiled"
                 }
               },

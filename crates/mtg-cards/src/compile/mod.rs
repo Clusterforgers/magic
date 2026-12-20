@@ -771,7 +771,10 @@ fn shorter_name(face: &PrintedFace) -> Option<String> {
 /// The first word of a legendary name without a comma when the text uses it alone ("Legolas" for "Legolas Greenleaf").
 fn first_name(face: &PrintedFace) -> Option<String> {
     let first = face.name.split_once(' ')?.0;
-    let word = first.chars().all(char::is_alphabetic)
+    // Letters, or letters joined by hyphens ("Zo-Zu" for "Zo-Zu the Punisher").
+    let word = first
+        .split('-')
+        .all(|part| !part.is_empty() && part.chars().all(char::is_alphabetic))
         && first.chars().next().is_some_and(char::is_uppercase)
         && first.chars().count() > 2
         && !["The", "Der", "Die", "Los", "Las", "Les"].contains(&first);
@@ -1423,6 +1426,24 @@ mod tests {
         "Creature \u{2014} Human Officer",
         "Captain Burnham flies.",
         "Captain Burnham flies."
+    )]
+    #[case::a_hyphenated_first_name(
+        "Zo-Zu the Punisher",
+        "Legendary Creature \u{2014} Goblin Warrior",
+        "Whenever a land enters, Zo-Zu deals 2 damage to that land's controller.",
+        "Whenever a land enters, ~ deals 2 damage to that land's controller."
+    )]
+    #[case::no_hyphenated_name_for_a_card_that_is_not_legendary(
+        "Zo-Zu the Punisher",
+        "Creature \u{2014} Goblin Warrior",
+        "Zo-Zu deals 2 damage.",
+        "Zo-Zu deals 2 damage."
+    )]
+    #[case::a_hyphen_joins_two_words(
+        "Ur- Drake",
+        "Legendary Creature \u{2014} Drake",
+        "Ur- deals 2 damage.",
+        "Ur- deals 2 damage."
     )]
     #[case::an_article_is_no_name(
         "The Ur-Dragon",

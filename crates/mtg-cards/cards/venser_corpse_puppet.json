@@ -1,7 +1,7 @@
 {
   "oracle_id": "17c934a7-3480-4309-a217-ca2550538ae7",
   "name": "Venser, Corpse Puppet",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Venser, Corpse Puppet",
@@ -10,9 +10,75 @@
         { "Keyword": "Lifelink" },
         { "Keyword": { "Toxic": 1 } },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 18, "end": 296 }
+          "Triggered": {
+            "when": { "Proliferated": { "who": "You" } },
+            "effects": [
+              {
+                "Modal": {
+                  "modes": [
+                    {
+                      "effects": [
+                        {
+                          "If": {
+                            "condition": {
+                              "Compare": {
+                                "left": {
+                                  "Count": [
+                                    { "Type": "Creature" },
+                                    { "ControlledBy": "You" },
+                                    { "Named": "The Hollow Sentinel" }
+                                  ]
+                                },
+                                "op": "Lt",
+                                "right": 1
+                              }
+                            },
+                            "then": [
+                              {
+                                "CreateToken": {
+                                  "token": {
+                                    "Custom": {
+                                      "name": "The Hollow Sentinel",
+                                      "supertypes": ["Legendary"],
+                                      "types": ["Artifact", "Creature"],
+                                      "subtypes": ["Phyrexian", "Golem"],
+                                      "power": 3,
+                                      "toughness": 3
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "targets": [
+                        {
+                          "what": {
+                            "Object": [
+                              { "Type": "Artifact" },
+                              { "Type": "Creature" },
+                              { "ControlledBy": "You" }
+                            ]
+                          }
+                        }
+                      ],
+                      "effects": [
+                        {
+                          "Continuous": {
+                            "affected": { "Target": 0 },
+                            "mods": [{ "AddKeyword": "Flying" }, { "AddKeyword": "Lifelink" }],
+                            "duration": "UntilEndOfTurn"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

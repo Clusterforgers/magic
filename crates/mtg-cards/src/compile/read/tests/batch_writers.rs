@@ -1,4 +1,4 @@
-//! Goal: an event of a group (one or more things enter, die, leave a zone, are put into a graveyard, attack) is written as the card words it, "Whenever you attack with ..." and "each of them" included, and another count, kind of thing, zone or owner is not its text.
+//! Goal: an event of a group (one or more things enter, die, leave a zone, are put into a graveyard, attack) is written as the card words it, "Whenever you attack with ..." and "each of them" included, "their total power" for the attackers' powers, and another count, kind of thing, zone or owner is not its text.
 use super::*;
 
 /// Whether one of the wordings of the ability is the text.
@@ -14,6 +14,8 @@ fn trigger(when: &str, effects: &str) -> String {
 }
 
 const DRAW: &str = r#"[{"Draw":{}}]"#;
+/// Exile the top cards, as many as the total power of the attackers, and play them this turn.
+const WRAITHS_EXILE: &str = r#"[{"ExileTop":{"count":{"Total":{"of":[{"Is":"Triggering"}],"stat":"Power"}},"as":"exiled"}},{"Rule":{"rule":{"MayCast":{"what":[{"Is":{"Bound":"exiled"}}],"from":"Exile","play":true}},"duration":"UntilEndOfTurn"}}]"#;
 const BIRDS: &str = r#"{"GroupAttacks":{"what":[{"Subtype":"Bird"},{"ControlledBy":"You"}]}}"#;
 const CREATURES: &str =
     r#"{"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"at_least":2}}"#;
@@ -173,4 +175,21 @@ fn another_attack_is_not_the_text(#[case] when: &str, #[case] text: &str) {
 fn another_batch_is_not_the_text(#[case] when: &str, #[case] text: &str) {
     let json = trigger(when, DRAW);
     assert!(!writes(&json, text), "{text}");
+}
+
+#[rstest]
+#[case::total(WRAITHS_EXILE.to_owned(), true)]
+#[case::greatest(WRAITHS_EXILE.replace("Total", "Greatest"), false)]
+fn the_attackers_total_power_is_their_total_power(#[case] effects: String, #[case] reads: bool) {
+    let json = trigger(
+        r#"{"GroupAttacks":{"what":[{"Subtype":"Wraith"},{"ControlledBy":"You"}]}}"#,
+        &effects,
+    );
+    let text = "Whenever you attack with one or more Wraiths, exile the top X cards of your library, where X is their total power. You may play those cards this turn.";
+    let wordings = written_variants(&ability(&json));
+    assert_eq!(
+        wordings.iter().any(|written| same_text(written, text)),
+        reads,
+        "{wordings:?}"
+    );
 }

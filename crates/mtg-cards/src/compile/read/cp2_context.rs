@@ -1,7 +1,8 @@
 //! cp2 conditions said in context: a condition on what a step before did is said with that step's player and verb ("If
 //! they can't", "If that player does", "If excess damage was dealt this way", "If an instant or sorcery card was
 //! milled this way", "If you sacrificed a creature this way"). The writers word the ability with a stand-in condition
-//! of one fixed wording in its place, and that wording becomes each wording in context.
+//! of one fixed wording in its place, and that wording becomes each wording in context; the player such a condition
+//! names is "they" in the step after it.
 
 use serde_json::{Value, json};
 
@@ -21,6 +22,19 @@ const CP2_STAND_INS: [(&str, &str); 2] = [
         r#"{"Compare":{"left":"Chosen","op":"Eq","right":0}}"#,
         "tribute wasn't paid",
     ),
+];
+
+/// What another player did, after "if".
+const CP2_DID: [&str; 3] = ["they do", "that player does", "the player does"];
+
+/// What another player could not or did not do, after "if".
+const CP2_FAILED: [&str; 6] = [
+    "they can't",
+    "that player can't",
+    "the player can't",
+    "they don't",
+    "that player doesn't",
+    "the player doesn't",
 ];
 
 /// The most wordings substituted for one ability.
@@ -114,6 +128,33 @@ pub(super) fn cp2_context_texts(
     cp2_this_way_texts(condition, before, targets)
 }
 
+/// "If that player does, they lose 2 life.": the player a condition on what they did names, said "they" in the step
+/// after it ("that player loses", "that opponent loses" as "they lose").
+pub(super) fn cp2_they_wordings(texts: &[String]) -> Vec<String> {
+    let mut found = Vec::new();
+    for text in texts {
+        for word in CP2_DID.iter().chain(&CP2_FAILED) {
+            for lead in [format!("If {word}, "), format!("if {word}, ")] {
+                let Some(at) = text.find(&lead).map(|at| at + lead.len()) else {
+                    continue;
+                };
+                for subject in ["that player ", "the player ", "that opponent "] {
+                    let Some((verb, tail)) = text[at..]
+                        .strip_prefix(subject)
+                        .and_then(|rest| rest.split_once(' '))
+                    else {
+                        continue;
+                    };
+                    if let Some(plain) = super::mp1_optional::mp1_plain_verb(verb) {
+                        found.push(format!("{}they {plain} {tail}", &text[..at]));
+                    }
+                }
+            }
+        }
+    }
+    found
+}
+
 /// "they do", "that player can't", "you can't": whether the player took the step; none for "you do" (the writers word
 /// it) or a group of players.
 fn cp2_player_did(did: bool, player: &Value) -> Vec<String> {
@@ -133,18 +174,7 @@ fn cp2_player_did(did: bool, player: &Value) -> Vec<String> {
     if !one {
         return Vec::new();
     }
-    let words: &[&str] = if did {
-        &["they do", "that player does", "the player does"]
-    } else {
-        &[
-            "they can't",
-            "that player can't",
-            "the player can't",
-            "they don't",
-            "that player doesn't",
-            "the player doesn't",
-        ]
-    };
+    let words: &[&str] = if did { &CP2_DID } else { &CP2_FAILED };
     words.iter().map(|word| (*word).to_owned()).collect()
 }
 

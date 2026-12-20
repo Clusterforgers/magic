@@ -1,4 +1,4 @@
-//! Goal: a condition inside an effect reads back as printed whatever the steps it governs: a step replaced on a condition ("..., counter that spell instead"), two opposite or equal conditions said as one, a count of a group as "you control", "If you can't" after a step you take, "If the player can't" after another player's, "excess damage was dealt this way" and the kind of what a step took "this way"; a condition on another count, a step that takes more than one, another player or the other side of a comparison never does.
+//! Goal: a condition inside an effect reads back as printed whatever the steps it governs: a step replaced on a condition ("..., counter that spell instead"), two opposite or equal conditions said as one, a count of a group as "you control", "If you can't" after a step you take, "If the player can't" after another player's (and "they" for that player in the step after it), "excess damage was dealt this way" and the kind of what a step took "this way"; a condition on another count, a step that takes more than one, another player or the other side of a comparison never does.
 use rstest::rstest;
 
 use super::*;
@@ -112,6 +112,8 @@ const THEY_SACRIFICE: &str = r#"{"Sacrifice":{"who":"Triggering","filter":[{"Any
 const TAP_THIS: &str = r#"{"Tap":{"what":"This"}}"#;
 const LOSE_4: &str = r#"{"LoseLife":{"amount":4}}"#;
 const THEY_LOSE_5: &str = r#"{"LoseLife":{"who":"Triggering","amount":5}}"#;
+/// Self-Inflicted Wound: the target opponent sacrifices, and loses life if they did.
+const WOUND: &str = r#"{"Spell":{"targets":[{"what":"Opponent"}],"effects":[{"Sacrifice":{"who":{"Target":0},"filter":[{"Type":"Creature"},{"AnyOf":[{"Color":"White"},{"Color":"Green"}]}],"as":"sacrificed"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"sacrificed"},"selector":[],"op":"Ge","right":1}},"then":[{"LoseLife":{"who":{"Target":0},"amount":2}}]}}]}}"#;
 const MILL: &str = r#"{"Mill":{"as":"milled"}}"#;
 const TRANSFORM: &str = r#"{"Transform":{"what":"This"}}"#;
 
@@ -147,6 +149,32 @@ const TRANSFORM: &str = r#"{"Transform":{"what":"This"}}"#;
 #[case::they_did_not_fail(
     upkeep("AttachedPlayer", &format!("[{THEY_SACRIFICE},{}]", branch(&moved("sacrificed", "Ge", 1), THEY_LOSE_5, None))),
     "At the beginning of enchanted player's upkeep, that player sacrifices a creature or planeswalker. If the player can't, that player loses 5 life.",
+    false
+)]
+#[case::cruel_reality_they(
+    upkeep("AttachedPlayer", &format!("[{THEY_SACRIFICE},{}]", branch(&moved("sacrificed", "Eq", 0), THEY_LOSE_5, None))),
+    "At the beginning of enchanted player's upkeep, that player sacrifices a creature or planeswalker. If the player can't, they lose 5 life.",
+    true
+)]
+#[case::they_do_they(
+    upkeep("AttachedPlayer", &format!("[{THEY_SACRIFICE},{}]", branch(&moved("sacrificed", "Ge", 1), THEY_LOSE_5, None))),
+    "At the beginning of enchanted player's upkeep, that player sacrifices a creature or planeswalker. If they do, they lose 5 life.",
+    true
+)]
+#[case::they_did_not_fail_they(
+    upkeep("AttachedPlayer", &format!("[{THEY_SACRIFICE},{}]", branch(&moved("sacrificed", "Ge", 1), THEY_LOSE_5, None))),
+    "At the beginning of enchanted player's upkeep, that player sacrifices a creature or planeswalker. If the player can't, they lose 5 life.",
+    false
+)]
+#[case::self_inflicted_wound(
+    WOUND.to_owned(),
+    "Target opponent sacrifices a green or white creature. If that player does, they lose 2 life.",
+    true
+)]
+// "they" after the condition is the player who sacrificed, never you.
+#[case::you_lose(
+    WOUND.replacen(r#"{"LoseLife":{"who":{"Target":0},"amount":2}}"#, r#"{"LoseLife":{"amount":2}}"#, 1),
+    "Target opponent sacrifices a green or white creature. If that player does, they lose 2 life.",
     false
 )]
 #[case::aberrant_researcher(
