@@ -258,6 +258,7 @@ mod counted;
 mod counted_mana;
 mod counter_actions;
 mod counters;
+mod cp2_writers;
 mod create;
 mod created_others;
 mod crew_events;
