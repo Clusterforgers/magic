@@ -35,6 +35,7 @@ use crate::counters::CountersChanged;
 use crate::events::{Event, ResolutionOutcome, ZoneCause};
 use crate::library::Surveilled;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
+use crate::r60310_granter::r60310_kept;
 use crate::replace::in_combat_damage;
 use crate::resolve::{Scope, zone_kind};
 use crate::rules::triggers_again;
@@ -3276,6 +3277,8 @@ fn object_triggers(
             if cause.event.is_none() {
                 cause.event = r111_on_trigger::r111_event(happened);
             }
+            let granter = r60310_kept(state, used.after, address, &cause.snapshots);
+            cause.snapshots.extend(granter);
             let trigger = Triggered {
                 source,
                 ability: address.ability,

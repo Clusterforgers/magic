@@ -104,7 +104,11 @@ impl Pass<'_> {
             source: ability.origin,
         };
         matches!(
-            crate::ability_reader::keyword_adding_as_it_was(self.state, address, &ability.snapshot),
+            crate::ability_reader::keyword_adding_as_it_was(
+                self.state,
+                address,
+                ability.as_it_was()
+            ),
             Some(mtg_cards::keyword::Keyword::Embalm(_))
         )
     }
