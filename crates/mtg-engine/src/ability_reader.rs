@@ -290,7 +290,7 @@ pub(crate) fn definition_has_static(definition: &CardDefinition) -> bool {
 }
 
 /// The abilities each keyword adds, by keyword: the keys are the cards' own, so the fast hash of the state fingerprints
-/// serves where SipHash guards against chosen keys.
+/// serves where `SipHash` guards against chosen keys.
 type Added = std::collections::HashMap<
     Keyword,
     Rc<[Arc<Ability>]>,

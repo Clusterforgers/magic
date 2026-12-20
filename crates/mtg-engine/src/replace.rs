@@ -597,9 +597,9 @@ fn gather(state: &GameState) -> Vec<Source> {
             working_here(object)
                 .chain(anywhere)
                 .for_each(|(address, rules)| note(address, rules));
-            provided_here(state, object)
-                .into_iter()
-                .for_each(|(address, rules)| note(address, &rules));
+            for (address, rules) in provided_here(state, object) {
+                note(address, &rules);
+            }
         }
     }
     found

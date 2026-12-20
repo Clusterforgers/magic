@@ -70,7 +70,7 @@ impl Identity {
         if !Arc::ptr_eq(&self.card, &object.def) {
             return None;
         }
-        if std::ptr::eq(read, &*self.card) {
+        if std::ptr::eq(read, Arc::as_ptr(&self.card)) {
             return Some(self.whole);
         }
         let face = self
@@ -370,7 +370,7 @@ pub(crate) fn answer(state: &GameState, options: &YesNoOptions, choice: YesNoCho
 
 #[cfg(test)]
 mod tests {
-    //! Goal: commander damage is counted per commander and per player from combat damage only and survives the commander's zone changes, the tax counts casts from the command zone only, the owner of a commander in a graveyard or exile is asked once for each time it got there and a refusal is remembered until it moves, a game with commanders hashes what is counted only once it is nonzero, and the lethal amount is the table's, the format's 21 or none (Normal has none, whatever the table sets).
+    //! Goal: commander damage is counted per commander and per player from combat damage only and survives the commander's zone changes, a commander reads the color identity kept for its card and each face, the tax counts casts from the command zone only, the owner of a commander in a graveyard or exile is asked once for each time it got there and a refusal is remembered until it moves, a game with commanders hashes what is counted only once it is nonzero, and the lethal amount is the table's, the format's 21 or none (Normal has none, whatever the table sets).
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
@@ -694,5 +694,34 @@ mod tests {
         let mut other = game.clone();
         other.commanders.damage.clear();
         assert_ne!(other.state_hash(), game.state_hash());
+    }
+
+    #[test]
+    fn a_commander_reads_the_identity_kept_for_its_card_and_for_each_face() {
+        let card = |name: &str, cost: &str| {
+            CardDefinition::new(name)
+                .with_type(CardType::Creature)
+                .with_supertype(Supertype::Legendary)
+                .with_mana_cost(mtg_core::mana::ManaCost::parse(cost).unwrap())
+        };
+        let modal = card("Leader", "{R}").with_faces(
+            mtg_cards::definition::Layout::ModalDfc,
+            vec![card("Leader", "{R}"), card("Other Side", "{G}")],
+        );
+        let mut config = setup(vec![Vec::new(); 2], vec![Vec::new(); 2]);
+        config.format = Arc::new(Commander);
+        config.players[0].commanders = vec![Arc::new(modal)];
+        let mut game = GameState::from_setup(&config).unwrap();
+        let id = ids(&game)[0];
+        for face in [None, Some(0), Some(1)] {
+            game.objects.get_mut(&id).unwrap().choices.face = face;
+            let object = game.object(id).unwrap();
+            let kept = game.commanders.identities[&id].of_read(object, object.card());
+            assert_eq!(kept, Some(object.card().color_identity()), "face {face:?}");
+            assert_eq!(
+                game.commander_identity(object),
+                object.card().color_identity()
+            );
+        }
     }
 }

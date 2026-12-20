@@ -79,7 +79,7 @@ fn r111_taxes(state: &GameState, taxed: R110Taxed<'_>) -> Vec<(Selector, u32)> {
         let Some(holder) = state.object(id) else {
             continue;
         };
-        let mut taxes = Vec::new();
+        let mut levies = Vec::new();
         each_ability_of(state, holder, |_, ability| {
             if matches!(
                 &**ability,
@@ -88,14 +88,14 @@ fn r111_taxes(state: &GameState, taxed: R110Taxed<'_>) -> Vec<(Selector, u32)> {
                     ..
                 }
             ) {
-                taxes.push(Arc::clone(ability));
+                levies.push(Arc::clone(ability));
             }
         });
-        if taxes.is_empty() {
+        if levies.is_empty() {
             continue;
         }
         let controller = controller_of_object(state, holder);
-        for ability in taxes {
+        for ability in levies {
             let Ability::Rule {
                 rule:
                     GameRule::R110SacrificeTax {
