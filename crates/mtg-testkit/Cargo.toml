@@ -18,5 +18,6 @@ thiserror.workspace = true
 workspace = true
 
 [dev-dependencies]
+dhat.workspace = true
 proptest.workspace = true
 rstest.workspace = true
