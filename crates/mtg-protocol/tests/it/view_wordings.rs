@@ -133,9 +133,12 @@ fn a_move_words_only_the_abilities_no_earlier_view_showed(#[values(4, 5, 6, 7)] 
         most <= MOST_WORDINGS && all * 100 <= WORDINGS_PER_100_MOVES * moves,
         "seed {seed}: {moves} moves word {all} abilities, up to {most} in one"
     );
-    // Wording every ability afresh for each view would break the bound: the bound measures the keeping.
+    // Wording every ability afresh for each view would break a bound: the bounds measure the keeping. A quiet game, as
+    // the seeded decks change with the corpus, breaks the one per hundred moves if no move of it breaks the one per move.
+    let fresh_all: u64 = fresh.iter().sum();
     assert!(
-        fresh.iter().any(|words| *words > MOST_WORDINGS),
+        fresh.iter().any(|words| *words > MOST_WORDINGS)
+            || fresh_all * 100 > WORDINGS_PER_100_MOVES * fresh.len() as u64,
         "seed {seed}: the views word at most {fresh:?} abilities afresh"
     );
 }
