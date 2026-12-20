@@ -14,6 +14,8 @@ mod tests;
 pub use render::DEFAULT_TOP;
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::panic::resume_unwind;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::ability::Ability;
 use crate::assemble::printed_gaps;
@@ -339,12 +341,25 @@ struct Context<'a> {
     caps: &'a Caps,
     /// The names of the analyzed cards and their faces, lowercase: what a rule may name (`Partner with`).
     names: BTreeSet<String>,
-    /// The predefined tokens of the hand-written library, as files.
-    tokens: Vec<Source>,
+    /// The predefined tokens of the hand-written library, loaded once from their files as the server loads them; `None`
+    /// when they do not load.
+    tokens: Option<Library>,
+    /// The ids of those tokens.
+    token_ids: BTreeSet<String>,
 }
 
 /// [`analyze`] with the hand-written rules given.
 pub fn analyze_with(cards: &[PreconCard], hand_written: &Library, caps: &Caps) -> Report {
+    analyze_on(cards, hand_written, caps, 1)
+}
+
+/// [`analyze_with`] judging the cards on this many threads at once; the report is the same for any number.
+pub fn analyze_on(
+    cards: &[PreconCard],
+    hand_written: &Library,
+    caps: &Caps,
+    threads: usize,
+) -> Report {
     let mut distinct: BTreeMap<&str, (&PrintedCard, BTreeMap<String, u32>)> = BTreeMap::new();
     for card in cards {
         let entry = distinct
@@ -354,6 +369,19 @@ pub fn analyze_with(cards: &[PreconCard], hand_written: &Library, caps: &Caps) -
             *entry.1.entry(deck.clone()).or_default() += copies;
         }
     }
+    let sources: Vec<Source> = hand_written
+        .tokens()
+        .map(|token| Source {
+            path: format!("cards/tokens/{}.json", token.id),
+            text: canonical(token),
+        })
+        .collect();
+    let tokens = Library::from_sources(&sources).ok();
+    let token_ids = tokens
+        .iter()
+        .flat_map(Library::tokens)
+        .map(|token| token.id.clone())
+        .collect();
     let context = Context {
         hand_written,
         caps,
@@ -364,18 +392,11 @@ pub fn analyze_with(cards: &[PreconCard], hand_written: &Library, caps: &Caps) -
             })
             .map(|name| name.to_lowercase())
             .collect(),
-        tokens: hand_written
-            .tokens()
-            .map(|token| Source {
-                path: format!("cards/tokens/{}.json", token.id),
-                text: canonical(token),
-            })
-            .collect(),
+        tokens,
+        token_ids,
     };
-    let mut results: Vec<CardResult> = distinct
-        .into_values()
-        .map(|(printed, copies)| judge(printed, copies, &context))
-        .collect();
+    let distinct: Vec<(&PrintedCard, BTreeMap<String, u32>)> = distinct.into_values().collect();
+    let mut results = judged(&distinct, &context, threads);
     results.sort_by(|a, b| {
         a.name
             .cmp(&b.name)
@@ -386,6 +407,39 @@ pub fn analyze_with(cards: &[PreconCard], hand_written: &Library, caps: &Caps) -
 
 /// One card judged: its rules, then its draft, which counts when no `Verified` reading or rules file outranks it (a
 /// `Partial`, `Manual` or `Stale` file outranks only a partial draft; [`Library::support`] has the precedence).
+/// Each card judged, on `threads` threads that each take the next card when done with one (a few cards take far longer
+/// than most); a panic in a judgment is raised again here.
+fn judged(
+    cards: &[(&PrintedCard, BTreeMap<String, u32>)],
+    context: &Context<'_>,
+    threads: usize,
+) -> Vec<CardResult> {
+    let judge_one = |(printed, copies): &(&PrintedCard, BTreeMap<String, u32>)| {
+        judge(printed, copies.clone(), context)
+    };
+    if threads <= 1 {
+        return cards.iter().map(judge_one).collect();
+    }
+    let next = AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads.min(cards.len()))
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut out = Vec::new();
+                    while let Some(card) = cards.get(next.fetch_add(1, Ordering::Relaxed)) {
+                        out.push(judge_one(card));
+                    }
+                    out
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|worker| worker.join().unwrap_or_else(|panic| resume_unwind(panic)))
+            .collect()
+    })
+}
+
 fn judge(
     printed: &PrintedCard,
     copies: BTreeMap<String, u32>,
@@ -430,12 +484,15 @@ fn judge_rules(
     context: &Context<'_>,
 ) -> (RulesSource, Support, BTreeSet<Blocker>) {
     let (hand_written, caps) = (context.hand_written, context.caps);
-    let compiled = compile(printed);
     if let Some(card) = hand_written.card(&printed.oracle_id) {
         let state = hand_written.support(printed, caps).support;
-        let blockers = blockers_of(Some(card), state, printed, &compiled, caps);
-        (RulesSource::HandWritten, state, blockers)
-    } else if let Some(card) = &compiled.card {
+        // The compiler's clauses only name what holds a rules file back, so a card that plays is not compiled.
+        let blockers = settled_blockers(state)
+            .unwrap_or_else(|| blockers_of(Some(card), state, printed, &compile(printed), caps));
+        return (RulesSource::HandWritten, state, blockers);
+    }
+    let compiled = compile(printed);
+    if let Some(card) = &compiled.card {
         let (state, blockers) = judge_compiled(card, printed, &compiled, context);
         (RulesSource::Compiled, state, blockers)
     } else {
@@ -476,12 +533,10 @@ fn checked_library(card: &Card, printed: &PrintedCard, context: &Context<'_>) ->
         oracle_id: card.oracle_id.clone(),
         rules: serde_json::to_value(card).ok()?,
     };
-    let (library, left_out) = Library::from_sources(&context.tokens)
-        .ok()?
-        .with_generated(&[row]);
-    let tokens: BTreeSet<String> = library.tokens().map(|token| token.id.clone()).collect();
-    (left_out.is_empty() && check_printed(card, printed, &context.names, &tokens).is_empty())
-        .then_some(library)
+    let (library, left_out) = context.tokens.as_ref()?.with_generated(&[row]);
+    (left_out.is_empty()
+        && check_printed(card, printed, &context.names, &context.token_ids).is_empty())
+    .then_some(library)
 }
 
 /// Whether `record` holds the card back because its rules read back as other text than the card.
@@ -502,14 +557,8 @@ fn blockers_of(
     compiled: &Compiled,
     caps: &Caps,
 ) -> BTreeSet<Blocker> {
-    let rules = |what: &str| BTreeSet::from([Blocker::Rules(what.to_owned())]);
-    match state {
-        Support::Verified | Support::Read | Support::Forge | Support::Unverified => {
-            return BTreeSet::new();
-        }
-        Support::Stale => return rules("stale"),
-        Support::Unplayable => return rules("unplayable"),
-        Support::Partial | Support::Manual => {}
+    if let Some(found) = settled_blockers(state) {
+        return found;
     }
     let mut found = BTreeSet::new();
     match card {
@@ -556,7 +605,21 @@ fn blockers_of(
         })
     }));
     if found.is_empty() {
-        return rules("no rules");
+        return BTreeSet::from([Blocker::Rules("no rules".to_owned())]);
     }
     found
+}
+
+/// The blockers of a state that no clause names: none for a state that plays, the reason for one that never does; `None`
+/// for `Partial` and `Manual`, whose clauses and primitives name them ([`blockers_of`]).
+fn settled_blockers(state: Support) -> Option<BTreeSet<Blocker>> {
+    let rules = |what: &str| Some(BTreeSet::from([Blocker::Rules(what.to_owned())]));
+    match state {
+        Support::Verified | Support::Read | Support::Forge | Support::Unverified => {
+            Some(BTreeSet::new())
+        }
+        Support::Stale => rules("stale"),
+        Support::Unplayable => rules("unplayable"),
+        Support::Partial | Support::Manual => None,
+    }
 }

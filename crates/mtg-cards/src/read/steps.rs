@@ -497,6 +497,26 @@ mod tests {
         &["creature deals damage"][..],
         &["source"][..]
     )]
+    #[case::damage_to_a_player(
+        r#"{"DealsDamage":{"source":["Other",{"ControlledBy":"You"}],"to":"EachPlayer"}}"#,
+        &["deals damage to a player"][..],
+        &["each player"][..]
+    )]
+    #[case::damage_to_a_permanent(
+        r#"{"DealsDamage":{"source":["Other",{"ControlledBy":"You"}],"to":{"Each":[]}}}"#,
+        &["deals damage to a permanent"][..],
+        &["each"][..]
+    )]
+    #[case::the_second_time(
+        r#"{"Nth":{"event":{"SpellCast":{"by":"Opponents"}},"nth":2}}"#,
+        &["for the second time each turn"][..],
+        &["2th"][..]
+    )]
+    #[case::attacking_you(
+        r#"{"GroupAttacks":{"what":[{"AttackingPlayerOrPlaneswalker":"You"}],"at_least":2}}"#,
+        &["attacking you or a planeswalker you control"][..],
+        &["AttackingPlayerOrPlaneswalker", "player or planeswalker you"][..]
+    )]
     fn a_trigger_names_its_limits(
         #[case] when: &str,
         #[case] said: &[&str],
@@ -530,6 +550,46 @@ mod tests {
         r#"{"Spell":{"effects":[{"RepeatWhile":{"condition":"YourTurn","effects":[{"Draw":{}}],"most":3}}]}}"#,
         &["repeat at most 3 times while it is your turn:"][..],
         &[][..]
+    )]
+    #[case::repeat_as_often_as_chosen(
+        r#"{"Spell":{"effects":[{"RepeatWhile":{"condition":{"Compare":{"left":{"Count":[{"In":"Library"},{"OwnedBy":"You"}]},"op":"Ge","right":1}},"effects":[{"ExileTop":{"as":"card"}}],"most":1000,"ask":"You"}}]}}"#,
+        &["repeat while", ", each time you choose to:"][..],
+        &["at most", "1000"][..]
+    )]
+    #[case::repeat_an_opponent_chooses(
+        r#"{"Spell":{"effects":[{"RepeatWhile":{"condition":"YourTurn","effects":[{"Draw":{}}],"most":3,"ask":"Opponents"}}]}}"#,
+        &["repeat at most 3 times while it is your turn, each time each opponent chooses to:"][..],
+        &[][..]
+    )]
+    #[case::copy_with_exceptions(
+        r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"CreateToken":{"who":{"ControllerOf":{"Target":0}},"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":{"Half":{"of":{"Stat":{"of":{"Target":0},"stat":"Power"}},"up":true}},"toughness":{"Half":{"of":{"Stat":{"of":{"Target":0},"stat":"Toughness"}},"up":true}}}}]}},"count":2}}]}}"#,
+        &["a copy of target creature, except it has base power half", "and base toughness half"][..],
+        &["base power and toughness half"][..]
+    )]
+    #[case::copy_as_a_fixed_size(
+        r#"{"Spell":{"effects":[{"CreateToken":{"token":{"CopyOf":{"of":"This","except":[{"SetPT":{"power":1,"toughness":1}}]}}}}]}}"#,
+        &["a copy of this permanent, except it has base power and toughness 1/1"][..],
+        &[][..]
+    )]
+    #[case::exile_until_a_nonland_card(
+        r#"{"Spell":{"targets":[{"what":{"Object":["Spell"]}}],"effects":[{"ExileUntil":{"filter":[{"Not":{"Type":"Land"}},{"Not":{"SharesName":{"Target":0}}}],"as":"found","exiled_as":"exiled"}}]}}"#,
+        &["exile cards from the top of your library until a nonland card with a different name than target spell is exiled, called “found”"][..],
+        &["permanent", "SharesName"][..]
+    )]
+    #[case::a_number_chosen(
+        r#"{"Spell":{"effects":[{"ChooseValue":{"who":"Opponents","kind":{"Number":[0,2]},"as":"drawn"}},{"Draw":{"who":"Opponents","count":{"ChosenAs":"drawn"}}}]}}"#,
+        &["each opponent chooses a number from 0 to 2, called “drawn”"][..],
+        &["ChooseValue"][..]
+    )]
+    #[case::cast_free(
+        r#"{"Spell":{"targets":[{"what":{"Object":[{"In":"Graveyard"}]}}],"effects":[{"CastFromZone":{"what":{"Target":0},"free":true}}]}}"#,
+        &["you may cast target card in a graveyard without paying its mana cost"][..],
+        &["CastFromZone"][..]
+    )]
+    #[case::life_by_commander_colors(
+        r#"{"Activated":{"cost":[{"Mana":"{3}"},"Tap",{"PayLife":{"CommanderColors":"You"}}],"effects":[{"Draw":{}}]}}"#,
+        &["pay life equal to the number of colors in your commanders' color identity"][..],
+        &["pay commander"][..]
     )]
     #[case::different_names(
         r#"{"Spell":{"effects":[{"If":{"condition":{"Compare":{"left":{"Distinct":{"of":[{"Subtype":"Demon"},{"ControlledBy":"You"}],"stat":"Name"}},"op":"Ge","right":4}},"then":[{"WinGame":{}}]}}]}}"#,

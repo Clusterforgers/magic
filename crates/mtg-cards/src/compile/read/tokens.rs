@@ -1,6 +1,8 @@
 //! Tokens: a clause's normalized text as words, numbers, mana symbols and punctuation, and the
 //! reader that walks them together with what the clause has asked for so far.
 
+mod forms;
+
 use super::subtypes::is_subtype;
 use crate::mana::ManaCostX;
 use crate::refs::{Ref, TargetSpec};
@@ -209,8 +211,12 @@ fn then_as_sentence(text: &str) -> String {
 /// ("this creature" for `~`), ", then" for a new sentence and the order of the symbols in a run of mana symbols
 /// (`{G}{W}` and `{W}{G}` are one cost) are normalized.
 pub fn same_text(left: &str, right: &str) -> bool {
-    let sorted = |text: &str| symbols_sorted(without_period(&canonical(text)));
-    sorted(left) == sorted(right)
+    forms::same(&forms::PLAIN, plain_form, left, right)
+}
+
+/// The form [`same_text`] compares.
+fn plain_form(text: &str) -> String {
+    symbols_sorted(without_period(&canonical(text)))
 }
 
 /// Whether the oracle text and a wording the renderers wrote back are the same text: [`same_text`] once the wordings of
@@ -218,14 +224,16 @@ pub fn same_text(left: &str, right: &str) -> bool {
 /// corpus tests compare this way; the readers keep the stricter [`same_text`], so no clause is read into data that lacks
 /// what the text says.
 pub fn same_written_text(left: &str, right: &str) -> bool {
+    forms::same(&forms::WRITTEN, written_form, left, right)
+}
+
+/// The form [`same_written_text`] compares.
+fn written_form(text: &str) -> String {
     // The card's names are `~` and "enters" has its one wording before the wordings are normalized: "this Equipment"
     // in a printed text is the "~" of a written one, and no step reads it as another object.
-    let normal = |text: &str| {
-        symbols_sorted(without_period(&canonical(&super::w16_wordings::normal(
-            &super::e16c_attacks::normal(&super::w15_wordings::normal(&canonical(text))),
-        ))))
-    };
-    normal(left) == normal(right)
+    symbols_sorted(without_period(&canonical(&super::w16_wordings::normal(
+        &super::e16c_attacks::normal(&super::w15_wordings::normal(&canonical(text))),
+    ))))
 }
 
 /// The text with the symbols of each run of adjacent mana symbols in one fixed order: a cost has no order, and the

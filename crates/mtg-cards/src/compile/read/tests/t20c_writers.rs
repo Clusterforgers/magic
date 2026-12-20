@@ -1,4 +1,4 @@
-//! Goal: a payment of `{1}` repeated by an amount reads back as "pays {X}, where X is" that amount, and a life total that cannot change or a player who gains the keyword the group gains is worded beside the grant of a spell; another cost, count, keyword, group, duration or condition never reads back.
+//! Goal: a payment of `{1}` repeated by an amount reads back as "pays {X}, where X is" that amount, and a life total that cannot change or a player who gains the keyword the group gains is worded beside the grant of a spell (before its other steps too); another cost, count, keyword, group, duration or condition never reads back.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -186,6 +186,11 @@ fn promised(group: &str, keyword: &str) -> String {
     None,
     "You and permanents you control gain hexproof until end of turn."
 )]
+#[case::other_steps_after(
+    "Hexproof",
+    None,
+    "You and permanents you control gain hexproof until end of turn. Draw a card."
+)]
 fn a_player_and_a_group_gain_a_keyword(
     #[case] keyword: &str,
     #[case] gift: Option<&str>,
@@ -193,6 +198,9 @@ fn a_player_and_a_group_gain_a_keyword(
 ) {
     let mut steps = vec![you_have(keyword), grant(PERMANENTS, &[keyword])];
     steps.extend(gift.map(|extra| promised(PERMANENTS, extra)));
+    if clause.ends_with("Draw a card.") {
+        steps.push(r#"{"Draw":{}}"#.to_owned());
+    }
     let json = format!(r#"{{"Spell":{{"effects":[{}]}}}}"#, steps.join(","));
     assert!(written(&json, clause), "{clause}");
 }
@@ -215,6 +223,12 @@ fn a_player_and_a_group_gain_a_keyword(
     "Hexproof",
     None,
     "You and permanents you control gain hexproof until end of turn. If the gift was promised, permanents you control also gain indestructible until end of turn."
+)]
+#[case::other_steps_unwritten(
+    "Hexproof",
+    "Hexproof",
+    None,
+    "You and permanents you control gain hexproof until end of turn. Draw a card."
 )]
 fn another_keyword_or_group_never_reads_as_the_pair(
     #[case] player: &str,

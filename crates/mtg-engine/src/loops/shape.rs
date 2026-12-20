@@ -28,6 +28,12 @@ fn hash_of(value: impl Hash) -> u64 {
     hasher.finish()
 }
 
+/// The key of a count. Counts are compared only within the watch and never logged, unlike a shape (`LoopCycle::start`),
+/// so the fast hash of the state fingerprints serves.
+fn key_of(value: impl Hash) -> u64 {
+    crate::hash::stable_hash(&value)
+}
+
 /// The shape of the point where `holder` has priority: what must be the same each cycle.
 pub(crate) fn shape(state: &GameState, holder: PlayerId) -> u64 {
     let mut hasher = DefaultHasher::new();
@@ -59,16 +65,16 @@ pub(crate) fn counts(state: &GameState) -> Counts {
     let mut add = |measure: Measure, key: u64, value: i64| counts.push(((measure, key), value));
     for player in state.players() {
         let id = player.id;
-        add(Measure::Life, hash_of(("life", id)), i64::from(player.life));
+        add(Measure::Life, key_of(("life", id)), i64::from(player.life));
         add(
             Measure::Other,
-            hash_of(("mana", id)),
+            key_of(("mana", id)),
             i64::from(player.mana.total()),
         );
         for (kind, count) in &player.counters {
             add(
                 Measure::Other,
-                hash_of(("counter", id, kind)),
+                key_of(("counter", id, kind)),
                 i64::from(*count),
             );
         }
@@ -79,7 +85,7 @@ pub(crate) fn counts(state: &GameState) -> Counts {
             ("command", Zone::Command(id)),
         ] {
             let size = i64::try_from(state.zone(zone).len()).unwrap_or(i64::MAX);
-            add(Measure::Other, hash_of((name, id)), size);
+            add(Measure::Other, key_of((name, id)), size);
         }
     }
     for id in state.zone(Zone::Battlefield) {
@@ -87,7 +93,7 @@ pub(crate) fn counts(state: &GameState) -> Counts {
             continue;
         };
         let permanent = object.permanent();
-        let key = hash_of((
+        let key = key_of((
             &object.card().name,
             object.controller(),
             object.owner(),
@@ -106,7 +112,7 @@ pub(crate) fn counts(state: &GameState) -> Counts {
     for (name, size) in sizes {
         add(
             Measure::Other,
-            hash_of(name),
+            key_of(name),
             i64::try_from(size).unwrap_or(i64::MAX),
         );
     }

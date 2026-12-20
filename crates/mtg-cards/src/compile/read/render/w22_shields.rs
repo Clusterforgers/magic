@@ -273,7 +273,7 @@ pub fn w22_goad_wordings(texts: &mut Vec<String>) {
 }
 
 /// The other wordings of the shields written above: the recipients before or after the sources, "would deal" for
-/// "would be dealt by", and the turn at either place.
+/// "would be dealt by", and the turn at either place, and "black and/or red sources" for a source of either color.
 pub fn w22_wordings(texts: &mut Vec<String>) {
     let mut found = Vec::new();
     for text in texts.iter() {
@@ -329,9 +329,31 @@ pub fn w22_wordings(texts: &mut Vec<String>) {
             found.push(format!("{head} {by} would deal this turn{after}"));
         }
     }
+    let joined: Vec<String> = texts
+        .iter()
+        .chain(&found)
+        .filter_map(|text| colors_and_or(text))
+        .collect();
+    found.extend(joined);
     for text in found {
         if !texts.contains(&text) {
             texts.push(text);
         }
     }
+}
+
+/// "black and/or red sources" for "black sources and red sources", the sources of either color or both.
+fn colors_and_or(text: &str) -> Option<String> {
+    const COLORS: [&str; 5] = ["white", "blue", "black", "red", "green"];
+    COLORS.iter().find_map(|one| {
+        COLORS.iter().find_map(|other| {
+            let apart = format!("{one} sources and {other} sources");
+            let at = text.find(&apart)?;
+            Some(format!(
+                "{}{one} and/or {other} sources{}",
+                &text[..at],
+                &text[at + apart.len()..]
+            ))
+        })
+    })
 }

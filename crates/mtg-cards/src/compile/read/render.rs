@@ -256,6 +256,7 @@ pub fn variants(ability: &Ability) -> Vec<String> {
     super::t20e_payments::t20e_may_have_wordings(&mut texts);
     super::t20e_payments::t20e_enters_with_wordings(&mut texts);
     super::t20e_payments::t20e_while_in_graveyard_wordings(&mut texts);
+    super::fm2_draw_up_to::fm2_wordings(&mut texts);
     texts
 }
 
@@ -657,8 +658,25 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
     super::written_memo::whole(ability, |ability| {
         let mut texts = written_variants_all(ability);
         super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
+        said_again(&mut texts);
         texts
     })
+}
+
+/// The wordings that only say a written one again: "that much life" for an amount said before, "put that card onto the
+/// battlefield" for a card returned instead, and "they" for the player a condition named.
+fn said_again(texts: &mut Vec<String>) {
+    let more = [
+        instead_pairs::that_much_wordings(texts),
+        instead_pairs::put_instead_wordings(texts),
+        super::cp2_context::cp2_they_wordings(texts),
+    ]
+    .concat();
+    for text in more {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
 }
 
 /// [`written_variants`] before the riders are checked.
@@ -914,6 +932,10 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::bl1_conditions::bl1_plain_condition_wordings(ability, written_variants, &mut texts);
     // Optional steps and payments in the forms their data keeps them, and searches of your own zones (cp1).
     super::cp1_optional::cp1_wordings(ability, written_variants, &mut texts);
+    // Conditions inside effects in the compiler's shapes, said in context or around the steps they govern (cp2).
+    super::cp2_forms::cp2_wordings(ability, written_variants, &mut texts);
+    // A reflexive trigger after any step and another player's refusal before any steps (cp5).
+    super::cp5_reflexive::cp5_reflexive_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
@@ -1863,6 +1885,7 @@ fn written(
             .or_else(|| writer.rmt0_hand_pick(&effects[start..]))
             .or_else(|| writer.r280_random_reveal(&effects[start..]))
             .or_else(|| writer.r121_up_to(&effects[start..]))
+            .or_else(|| writer.fm2_draw_up_to(&effects[start..]))
             .or_else(|| writer.mo1a_airbend(&effects[start..]))
             .or_else(|| instead::pair(targets, &effects[start..], wording))
         {
@@ -4408,6 +4431,20 @@ impl Writer<'_> {
         let most = super::r121_01_up_to::r121_up_to_put(choose, put)?;
         let text = super::r121_01_up_to::r121_up_to_text(&self.effect(&most)?)?;
         Some((vec![text], 2))
+    }
+
+    /// A number chosen from none and that many cards drawn by the same player, as one sentence ("you may draw up to two
+    /// cards"); a player bound earlier in the resolution, such as the controller a delayed trigger keeps, is "that player".
+    fn fm2_draw_up_to(&mut self, effects: &[Effect]) -> Option<(Vec<String>, usize)> {
+        let [choose, draw, ..] = effects else {
+            return None;
+        };
+        let (who, most) = super::fm2_draw_up_to::fm2_draws(choose, draw)?;
+        let subject = match who {
+            Ref::Bound(_) => "that player".to_owned(),
+            who => self.acting(who)?,
+        };
+        Some((vec![super::fm2_draw_up_to::fm2_text(&subject, most)?], 2))
     }
 
     /// What a player does, without the subject: "draws a card", "sacrifice a creature"; `third` is

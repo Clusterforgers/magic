@@ -1,17 +1,19 @@
 /**
- * The viewer's own spell asks with its clause marked, as the server marks it from where the engine asks: `?prompt=` of
- * `asked-modes` (the modes as it is cast), `asked-number` (a number as it resolves) and `asked-cards` (a card of the hand
- * chosen for its second sentence). The spell stands on the stack of the fixture.
+ * The viewer's own spell or trigger asks with its clause marked, as the server marks it from where the engine asks:
+ * `?prompt=` of `asked-modes` (the modes as it is cast), `asked-number` (a number as it resolves), `asked-draw` (how many
+ * cards to draw, asked by a delayed trigger) and `asked-cards` (a card of the hand chosen for its second sentence). The
+ * spell or trigger stands on the stack of the fixture.
  */
 import type { PendingDecision } from '@/play/store'
 import type { AskingView, ObjectView } from '@/protocol/generated'
 import type { Fixture } from './fixture'
 
-/** A spell of the scene: its name, type and words, and the clause each question marks. */
+/** A spell of the scene, or a triggered ability when `trigger` is set: its name, type and words. */
 interface Spell {
   name: string
   types: ObjectView['types']
   text: string
+  trigger?: true
 }
 
 const CHARM: Spell = {
@@ -26,6 +28,14 @@ const GROWTH: Spell = {
   text: 'Draw a card. Put up to two +1/+1 counters on target creature.',
 }
 
+/** Arcane Denial's second delayed trigger, which asks how many cards to draw as it resolves. */
+const DENIAL: Spell = {
+  name: 'Arcane Denial',
+  types: [],
+  text: 'At the beginning of each upkeep, that player may draw up to two cards.',
+  trigger: true,
+}
+
 const RECALL: Spell = {
   name: 'Careful Recall',
   types: ['Sorcery'],
@@ -38,7 +48,8 @@ function spanOf(text: string, words: string): [number, number] {
   return at < 0 ? [0, text.length] : [at, at + words.length]
 }
 
-/** The fixture with `spell` as the only object on the stack, the viewer's, and the viewer holding priority. */
+/** The fixture with `spell` as the only object on the stack, the viewer's, and the viewer holding priority; a trigger
+ * stands there as an ability with its words. */
 function withSpell(fixture: Fixture, spell: Spell): Fixture {
   const { view } = fixture
   const id = Math.max(...view.objects.map((object) => object.id)) + 1
@@ -48,15 +59,16 @@ function withSpell(fixture: Fixture, spell: Spell): Fixture {
     controller: view.viewer,
     zone: 'Stack',
     name: spell.name,
-    mana_cost: [{ Generic: 1 }, { Colored: 'Green' }],
+    mana_cost: spell.trigger ? null : [{ Generic: 1 }, { Colored: 'Green' }],
     supertypes: [],
     types: spell.types,
     subtypes: [],
-    colors: ['Green'],
+    colors: spell.trigger ? [] : ['Green'],
     power: null,
     toughness: null,
     abilities: [],
     permanent: null,
+    ...(spell.trigger ? { kind: 'Ability' as const, rules_text: spell.text } : {}),
   }
   return {
     ...fixture,
@@ -92,6 +104,7 @@ function asking(fixture: Fixture, spell: Spell, words: string, resolving: boolea
 export const ASKED_TABLES: Record<string, (fixture: Fixture) => Fixture> = {
   'asked-modes': (fixture) => withSpell(fixture, CHARM),
   'asked-number': (fixture) => withSpell(fixture, GROWTH),
+  'asked-draw': (fixture) => withSpell(fixture, DENIAL),
   'asked-cards': (fixture) => withSpell(fixture, RECALL),
 }
 
@@ -128,6 +141,21 @@ export const ASKED_PROMPTS: Record<string, (fixture: Fixture) => PendingDecision
       kind: { ChooseNumber: { source: spellId(fixture), min: 0, max: 2, text: 'Choose how many counters.' } },
     },
     asking: asking(fixture, GROWTH, 'Put up to two +1/+1 counters on target creature.', true),
+  }),
+  'asked-draw': (fixture) => ({
+    id: 1,
+    decision: {
+      player: fixture.view.viewer,
+      kind: {
+        ChooseNumber: {
+          source: spellId(fixture),
+          min: 0,
+          max: 2,
+          text: 'Choose how many cards to draw, from 0 to 2.',
+        },
+      },
+    },
+    asking: asking(fixture, DENIAL, 'that player may draw up to two cards', true),
   }),
   'asked-cards': (fixture) => ({
     id: 1,

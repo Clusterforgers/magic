@@ -59,6 +59,13 @@ fn made(state: &GameState) -> Vec<Made> {
             else {
                 continue;
             };
+            // Most static abilities copy nothing, and a condition can count a whole zone.
+            if !mods
+                .iter()
+                .any(|wanted| matches!(wanted, Wanted::R707CopyOf { .. }))
+            {
+                continue;
+            }
             let scope = Scope::announcing(
                 state,
                 controller_of_object(state, object),

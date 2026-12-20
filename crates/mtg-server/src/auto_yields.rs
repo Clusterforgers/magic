@@ -19,7 +19,7 @@ use crate::stops::Stops;
 use crate::store::EventStore;
 
 /// Whether the table passes for the holder of `decision` because it yields to the ability on top of the stack, or
-/// skips every trigger and a triggered ability is on top.
+/// skips every trigger and a triggered ability is on top. The key on top is read only for a seat that holds a yield.
 pub(crate) fn passes_for(decision: &Decision, stops: &Stops, state: &GameState) -> bool {
     let seat = decision.player;
     let Some(top) = state.stack().last().copied() else {
@@ -28,7 +28,8 @@ pub(crate) fn passes_for(decision: &Decision, stops: &Stops, state: &GameState) 
     matches!(decision.kind, DecisionKind::Priority(_))
         && stops.full_control(seat) == FullControlMode::Off
         && ((stops.auto_choices(seat).skip_triggers && is_trigger(state, top))
-            || AutoYield::of(state, top).is_some_and(|key| stops.yields_to(seat, &key)))
+            || (stops.holds_auto_yields(seat)
+                && AutoYield::of(state, top).is_some_and(|key| stops.yields_to(seat, &key))))
 }
 
 /// Whether `id` is a triggered ability on the stack, which every player sees.

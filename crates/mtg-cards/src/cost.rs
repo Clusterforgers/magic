@@ -397,7 +397,8 @@ pub enum CostItem {
     /// the required additional cost of a spell.
     OneOf(Vec<Cost>),
     /// Not paid: an activated ability costs `mana` more or less as many times as `per` counts, while `condition` holds
-    /// ("This ability costs {1} less to activate for each artifact you control."); generic mana goes down to nothing.
+    /// ("This ability costs {1} less to activate for each artifact you control."); generic mana goes down to nothing. A
+    /// count of its target ("for each color of the creature it targets") is read once the targets are announced.
     Changed {
         /// More or less.
         change: CostChange,

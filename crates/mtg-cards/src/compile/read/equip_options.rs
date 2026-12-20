@@ -1,12 +1,13 @@
 //! Equip with options (CR 702.6): the activated abilities that attach an Equipment stand for one keyword line. The line
 //! words each way to pay ("Equip {2} or {B}", "Equip\u{2014}Pay {3} or discard a card."), a limit ("Activate only once each
-//! turn.") and a reduction ("This ability costs {1} less to activate for each other Equipment you control.").
+//! turn.") and a reduction ("This ability costs {1} less to activate for each other Equipment you control.", "... for
+//! each color of the creature it targets.").
 
 use super::costs::text as cost_text;
 use crate::ability::{Ability, CostChange, Limit, Timing};
 use crate::cost::{Cost, CostItem};
 use crate::refs::{Pred, Ref};
-use crate::value::{Amount, Condition};
+use crate::value::{Amount, Condition, StatKind};
 use serde_json::json;
 
 /// How an equip ability pays: plain mana, or a cost with the words that follow "Equip\u{2014}".
@@ -79,10 +80,17 @@ fn split(cost: &Cost) -> Option<(Cost, Option<String>)> {
     Some((Cost(paid), reduction))
 }
 
-/// "This ability costs {1} less to activate for each other Equipment you control."
+/// "This ability costs {1} less to activate for each other Equipment you control.", "... for each color of the creature
+/// it targets."
 fn reduce(mana: &str, per: &Amount) -> Option<String> {
     let head = "This ability costs";
     match per {
+        Amount::Stat {
+            of: Ref::Target(0),
+            stat: StatKind::Colors,
+        } => Some(format!(
+            "{head} {mana} less to activate for each color of the creature it targets."
+        )),
         Amount::Count(selector) => {
             let [
                 Pred::Subtype(kind),

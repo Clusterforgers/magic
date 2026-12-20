@@ -67,6 +67,25 @@ pub(crate) fn effect_at<'a>(
     }
 }
 
+/// The effects that follow the one at `position` in its own list, if there is one there.
+pub(crate) fn later<'a>(
+    root: &'a [Effect],
+    chosen: &[usize],
+    position: &[usize],
+) -> Option<&'a [Effect]> {
+    let mut list = root;
+    let mut path = position;
+    loop {
+        let (&index, rest) = path.split_first()?;
+        let effect = list.get(index)?;
+        let Some((&branch, deeper)) = rest.split_first() else {
+            return list.get(index + 1..);
+        };
+        list = branches(effect, chosen).get(branch).copied()?;
+        path = deeper;
+    }
+}
+
 /// `position` in the card's own terms (`mtg_cards::effect::branches`): a branch of a `Modal` is the index of its mode
 /// on the card, and the start of a repeat's next pass is the repeat itself. `None` where no effect stands.
 pub(crate) fn card_path(
@@ -245,7 +264,7 @@ fn sibling(root: &[Effect], chosen: &[usize], position: &[usize]) -> Vec<usize> 
 
 #[cfg(test)]
 mod tests {
-    //! Goal: positions walk the effect tree in the order the effects happen, entering the branch an effect chooses and leaving a list after its last effect, for any nesting, and a modal effect walks the modes chosen in the order chosen, a mode chosen twice twice and a mode with nothing to do not at all, and only the first step of a mode chosen after the first begins a run of its own.
+    //! Goal: positions walk the effect tree in the order the effects happen, entering the branch an effect chooses and leaving a list after its last effect, for any nesting, the effects after a position are the rest of its own list, and a modal effect walks the modes chosen in the order chosen, a mode chosen twice twice and a mode with nothing to do not at all, and only the first step of a mode chosen after the first begins a run of its own.
     use super::*;
     use rstest::rstest;
 
@@ -583,5 +602,21 @@ mod tests {
             ]
         );
         assert_eq!(position, [2]);
+    }
+
+    #[rstest]
+    #[case::the_top_list(&[0], Some(3))]
+    #[case::inside_a_branch(&[1, 0, 0], Some(1))]
+    #[case::the_last_of_a_branch(&[1, 0, 1], Some(0))]
+    #[case::deep_in_a_branch(&[2, 1, 0, 0, 0], Some(0))]
+    #[case::the_last_of_the_top_list(&[3], Some(0))]
+    #[case::past_the_list(&[4], None)]
+    #[case::a_branch_that_is_not_there(&[0, 0, 0], None)]
+    fn the_effects_after_a_position_are_the_rest_of_its_list(
+        #[case] position: &[usize],
+        #[case] after: Option<usize>,
+    ) {
+        let tree = tree();
+        assert_eq!(later(&tree, &[], position).map(<[Effect]>::len), after);
     }
 }

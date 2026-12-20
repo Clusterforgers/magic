@@ -2131,6 +2131,7 @@ Ninja Teen
 Ninja of the Deep Hours
 Ninja of the New Moon
 Nirkana Revenant
+Niv-Mizzet Reborn
 No Way Out
 Nog, Ambitious Cadet
 Noggle Hedge-Mage
@@ -2653,6 +2654,7 @@ Savage Stomp
 Savage Ventmaw
 Savor the Moment
 Saw It Coming
+Saw in Half
 Sawtusk Demolisher
 Scarab Feast
 Scared Stiff

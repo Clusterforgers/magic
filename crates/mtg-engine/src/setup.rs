@@ -581,7 +581,7 @@ impl GameState {
                 create(owner, card, Zone::Graveyard(owner));
             }
             for card in &setup_player.commanders {
-                commander_ids.push((create(owner, card, Zone::Command(owner)), card.name.clone()));
+                commander_ids.push((create(owner, card, Zone::Command(owner)), Arc::clone(card)));
             }
             // The Attraction deck lies face down in the command zone, its top card the last one made.
             for attraction in setup_player.attractions.iter().rev() {

@@ -305,6 +305,36 @@ pub(super) fn source(ctx: &Ctx, objects: &Selector) -> String {
     noun_phrase(ctx, objects, false, "source")
 }
 
+/// A selector as a noun phrase with its article: "a permanent", "an artifact you control".
+pub(super) fn a_selector(ctx: &Ctx, objects: &Selector) -> String {
+    let noun = selector(ctx, objects);
+    format!("{} {noun}", article(&noun))
+}
+
+/// A selector of cards in a library with its article: "a nonland card with a different name than target spell", "a
+/// creature card".
+pub(super) fn a_card(ctx: &Ctx, objects: &Selector) -> String {
+    let (mut before, mut subtypes, mut types, mut after) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    for pred in &objects.0 {
+        match part(ctx, pred) {
+            Part::Before(text) => before.push(text),
+            Part::Subtype(text) => subtypes.push(text),
+            Part::Type(text) | Part::Kind(text) => types.push(text),
+            Part::After(text) => after.push(text),
+        }
+    }
+    subtypes.extend(types);
+    subtypes.push("card".to_owned());
+    let phrase = before
+        .into_iter()
+        .chain([subtypes.join(" ")])
+        .chain(after)
+        .collect::<Vec<_>>()
+        .join(" ");
+    format!("{} {phrase}", article(&phrase))
+}
+
 /// The noun the objects of a selector are called when it names none: a card outside the battlefield, else a permanent.
 fn default_noun(objects: &Selector) -> &'static str {
     let elsewhere = objects
@@ -410,6 +440,16 @@ fn part(ctx: &Ctx, pred: &Pred) -> Part {
             stat_text(*stat),
             limit(*op, &amount(ctx, to))
         )),
+        Pred::SharesName(of) => Part::After(format!("with the same name as {}", who(ctx, of))),
+        Pred::AttackingPlayerOrPlaneswalker(Ref::You) => {
+            Part::After("attacking you or a planeswalker you control".to_owned())
+        }
+        Pred::AttackingPlayerOrPlaneswalker(player) => {
+            let player = who(ctx, player);
+            Part::After(format!(
+                "attacking {player} or a planeswalker {player} controls"
+            ))
+        }
         Pred::Not(inner) => negated(ctx, inner),
         Pred::AnyOf(options) => Part::Kind(
             options
@@ -426,6 +466,9 @@ fn part(ctx: &Ctx, pred: &Pred) -> Part {
 fn negated(ctx: &Ctx, inner: &Pred) -> Part {
     if *inner == Pred::This {
         return Part::Before("other".to_owned());
+    }
+    if let Pred::SharesName(of) = inner {
+        return Part::After(format!("with a different name than {}", who(ctx, of)));
     }
     match part(ctx, inner) {
         Part::Type(text) | Part::Before(text) => Part::Before(format!("non{text}")),
@@ -596,6 +639,11 @@ pub(super) fn amount(ctx: &Ctx, value: &Amount) -> String {
             selectors(ctx, of)
         ),
         Amount::Players(players) => format!("the number of players in {}", who(ctx, players)),
+        Amount::Random { min, max } => format!("a number from {min} to {max} chosen at random"),
+        Amount::CommanderColors(player) => format!(
+            "the number of colors in {} commanders' color identity",
+            whose(ctx, player)
+        ),
         other => generic::node(ctx, other),
     }
 }

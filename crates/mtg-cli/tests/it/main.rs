@@ -2,6 +2,7 @@
 
 mod ap23_propose_spend;
 mod audit;
+mod automatic;
 mod c11i_propose_local;
 mod check_rules;
 mod commands;
@@ -21,6 +22,8 @@ mod fetch_decks;
 mod fetch_printings;
 mod fetch_scryfall;
 mod fix_marks;
+mod fm1_reported;
+mod fm2_reported;
 mod forge_check;
 mod forge_hint;
 mod gaps;

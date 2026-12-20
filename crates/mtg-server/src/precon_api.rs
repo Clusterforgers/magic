@@ -19,7 +19,7 @@ use axum::http::{HeaderValue, StatusCode};
 use mtg_cards::card::Span;
 use mtg_cards::deck::{DeckReport, DeckZone, ReportCard};
 use mtg_cards::support::{Reason, Support};
-use mtg_db::PreconDeckDetail;
+use mtg_db::{PreconDeckDetail, PreconDeckId};
 use mtg_protocol::rest::{
     CheckRequest, PreconBoard, PreconCardView, PreconErrorCode, PreconList, PreconView,
 };
@@ -27,11 +27,11 @@ use mtg_protocol::rest::{
 use crate::api::ApiError;
 use crate::auth::client_address;
 use crate::card_api::{failed, source};
-use crate::cards::CardSource;
+use crate::cards::{CardSource, Rules};
 use crate::deck_cards::{Line, Loaded};
 use crate::deck_choice::judge_cards_at_table;
 use crate::decks::table_of;
-use crate::precons::{Judged, PreconError, judged_off, zone_of};
+use crate::precons::{Judged, Page, PreconError, judged_off, zone_of};
 use crate::server::AppState;
 
 impl From<PreconError> for ApiError {
@@ -134,30 +134,56 @@ pub(crate) async fn list(
     }))
 }
 
-/// `GET /api/precons/{code}`: one precon with its cards by board and each card's support.
+/// `GET /api/precons/{code}`: one precon with its cards by board and each card's support, built once while the card
+/// data stays the same ([`CardSource::precon_page`]).
 pub(crate) async fn get_one(
     State(app): State<AppState>,
     path: Result<Path<String>, PathRejection>,
     request: Request,
-) -> Result<Json<PreconView>, ApiError> {
+) -> Result<Json<Page>, ApiError> {
     let cards = admitted(&app, &request)?;
     // A path that is no code is as unknown as a code nobody has.
     let Path(code) = path.map_err(|_| ApiError::not_found())?;
-    let index = cards.precon_index().await?;
-    let indexed = index
-        .find(&code.to_ascii_lowercase())
-        .ok_or_else(ApiError::not_found)?;
+    let page = cards
+        .precon_page(&code.to_ascii_lowercase(), |id, code, rules| {
+            page_of(cards, id, code, rules)
+        })
+        .await?;
+    page.map(Json).ok_or_else(ApiError::not_found)
+}
+
+/// The page of the precon `id`, named `code`, judged under `rules`: the JSON of its [`PreconView`].
+pub(crate) async fn page_of(
+    cards: &CardSource,
+    id: PreconDeckId,
+    code: String,
+    rules: Rules,
+) -> Result<Page, ApiError> {
     let deck = cards
         .database()
         .precons()
-        .get(indexed.id)
+        .get(id)
         .await
         .map_err(|error| failed(&error))?
         .ok_or_else(ApiError::not_found)?;
-    let rules = cards.rules().await?;
     let (deck, judged) = judged_off(&rules, deck).await?;
-    let loaded = Loaded::load_under(cards, rules.clone(), &judged.lines).await?;
+    let loaded = Loaded::load_under(cards, rules, &judged.lines).await?;
+    let boards = boards_of(&deck, &judged, &loaded);
+    let view = PreconView {
+        precon: judged.item(&deck, &code),
+        issues: judged.issues,
+        boards,
+    };
+    serde_json::value::to_raw_value(&view)
+        .map(Page::from)
+        .map_err(|error| {
+            tracing::error!(%error, "a precon page does not serialize");
+            ApiError::internal()
+        })
+}
 
+/// The cards of `deck` by board, each with its line's card and the support `judged` gave it.
+fn boards_of(deck: &PreconDeckDetail, judged: &Judged, loaded: &Loaded) -> Vec<PreconBoard> {
     let reported: HashMap<(DeckZone, &str), &ReportCard> = judged
         .report
         .cards
@@ -222,9 +248,5 @@ pub(crate) async fn get_one(
             boards.push(board);
         }
     }
-    Ok(Json(PreconView {
-        precon: judged.item(&deck, &indexed.item.code),
-        issues: judged.issues,
-        boards,
-    }))
+    boards
 }

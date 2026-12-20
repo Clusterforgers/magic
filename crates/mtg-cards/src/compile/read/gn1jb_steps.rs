@@ -11,7 +11,7 @@ use crate::value::{Amount, Cmp, Condition};
 const GN1JB_LAST: usize = 12;
 
 /// Whether two conditions are each other's opposite: exactly one of them holds.
-fn gn1jb_opposite(first: &Condition, second: &Condition) -> bool {
+pub(super) fn gn1jb_opposite(first: &Condition, second: &Condition) -> bool {
     // One object of a kind in any shape, held in one and not in the other (gn1js).
     if let (Some((subject, kind, held)), Some((other, other_kind, other_held))) = (
         super::gn1js_objects::gn1js_one(first),

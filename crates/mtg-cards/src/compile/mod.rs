@@ -20,6 +20,7 @@ pub(crate) use un34_sheets::sticker_line;
 mod tables;
 mod un34_sheets;
 
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 
 use crate::ability::Ability;
@@ -31,6 +32,7 @@ use crate::support::{PrintedCard, PrintedFace, has_rules_text, oracle_fingerprin
 pub use classify::ClauseKind;
 pub use classify::classify as classify_clause;
 pub(crate) use clauses::word_block;
+pub use keywords::hexproof_word;
 pub use keywords::quality_word as protection_quality_word;
 pub use keywords::read as read_keyword;
 pub use keywords::read_all as read_keywords;
@@ -84,7 +86,23 @@ pub struct Compiled {
 /// The status is `Full` when every clause is read, `Partial` when some are, and `Manual` (no
 /// abilities) when none is. Every face of a `Full` or `Partial` card carries the fingerprint of its text.
 pub fn compile(printed: &PrintedCard) -> Compiled {
-    compile_among(printed, None)
+    let kept = LAST.with_borrow(|last| {
+        last.as_ref()
+            .filter(|(card, _)| card == printed)
+            .map(|(_, compiled)| compiled.clone())
+    });
+    if let Some(compiled) = kept {
+        return compiled;
+    }
+    let compiled = compile_among(printed, None);
+    LAST.set(Some((printed.clone(), compiled.clone())));
+    compiled
+}
+
+thread_local! {
+    /// The card [`compile`] read last on this thread and what it made of it: the checker compiles a card, then reads
+    /// its rules back against the same clauses (`proposal::differing`), which compiles it again.
+    static LAST: RefCell<Option<(PrintedCard, Compiled)>> = const { RefCell::new(None) };
 }
 
 /// Compiles an imported card among the cards `known` (their lowercase names) when the library is at hand: a "Partner
@@ -753,7 +771,10 @@ fn shorter_name(face: &PrintedFace) -> Option<String> {
 /// The first word of a legendary name without a comma when the text uses it alone ("Legolas" for "Legolas Greenleaf").
 fn first_name(face: &PrintedFace) -> Option<String> {
     let first = face.name.split_once(' ')?.0;
-    let word = first.chars().all(char::is_alphabetic)
+    // Letters, or letters joined by hyphens ("Zo-Zu" for "Zo-Zu the Punisher").
+    let word = first
+        .split('-')
+        .all(|part| !part.is_empty() && part.chars().all(char::is_alphabetic))
         && first.chars().next().is_some_and(char::is_uppercase)
         && first.chars().count() > 2
         && !["The", "Der", "Die", "Los", "Las", "Les"].contains(&first);
@@ -1406,6 +1427,24 @@ mod tests {
         "Captain Burnham flies.",
         "Captain Burnham flies."
     )]
+    #[case::a_hyphenated_first_name(
+        "Zo-Zu the Punisher",
+        "Legendary Creature \u{2014} Goblin Warrior",
+        "Whenever a land enters, Zo-Zu deals 2 damage to that land's controller.",
+        "Whenever a land enters, ~ deals 2 damage to that land's controller."
+    )]
+    #[case::no_hyphenated_name_for_a_card_that_is_not_legendary(
+        "Zo-Zu the Punisher",
+        "Creature \u{2014} Goblin Warrior",
+        "Zo-Zu deals 2 damage.",
+        "Zo-Zu deals 2 damage."
+    )]
+    #[case::a_hyphen_joins_two_words(
+        "Ur- Drake",
+        "Legendary Creature \u{2014} Drake",
+        "Ur- deals 2 damage.",
+        "Ur- deals 2 damage."
+    )]
     #[case::an_article_is_no_name(
         "The Ur-Dragon",
         "Legendary Creature \u{2014} Dragon",
@@ -1531,5 +1570,41 @@ mod tests {
             "{:?}",
             abilities[1]
         );
+    }
+}
+
+#[cfg(test)]
+mod last_tests {
+    //! Goal: the card `compile` keeps from its last call on a thread compiles as it does afresh, whichever cards came
+    //! before it, also another card with the same oracle id.
+    use super::*;
+
+    fn instant(name: &str, text: &str) -> PrintedCard {
+        PrintedCard {
+            layout: String::new(),
+            oracle_id: "4457ed35-7c10-48c8-9776-456485fdf070".into(),
+            name: name.into(),
+            keywords: Vec::new(),
+            faces: vec![PrintedFace {
+                name: name.into(),
+                type_line: "Instant".into(),
+                oracle_text: text.into(),
+                ..PrintedFace::default()
+            }],
+        }
+    }
+
+    #[test]
+    fn the_kept_card_compiles_as_afresh() {
+        let bolt = instant(
+            "Lightning Bolt",
+            "Lightning Bolt deals 3 damage to any target.",
+        );
+        let shock = instant("Shock", "Shock deals 2 damage to any target.");
+        for card in [&bolt, &bolt, &shock, &bolt, &shock, &shock] {
+            assert_eq!(compile(card), compile_among(card, None));
+        }
+        assert_ne!(compile(&bolt), compile(&shock));
+        assert_eq!(compile(&bolt.clone()), compile(&bolt));
     }
 }

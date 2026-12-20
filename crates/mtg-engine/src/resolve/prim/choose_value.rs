@@ -1,8 +1,10 @@
 //! `Effect::ChooseValue`: a player chooses a colour, a type, a card name, a number or one of some words, and the
 //! resolution remembers the choice under a name for `Pred::ChosenAs` and `Amount::ChosenAs`.
 
+use mtg_cards::cost::CostItem;
 use mtg_cards::effect::{Effect, ValueKind};
 use mtg_cards::refs::{Pred, Selector};
+use mtg_cards::value::Amount;
 use mtg_core::card::{CardType, Subtype};
 use mtg_core::color::Color;
 use mtg_core::ids::PlayerId;
@@ -39,7 +41,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             ));
         }
     };
-    match choice(cx, player, kind)? {
+    match choice(cx, player, kind, bind)? {
         Ok(chosen) => Ok(done(chosen, bind)),
         Err(decision) => Ok(Run::Ask(decision)),
     }
@@ -50,11 +52,14 @@ fn choice(
     cx: &Cx<'_>,
     player: PlayerId,
     kind: &ValueKind,
+    bind: &str,
 ) -> Result<Result<Option<Chosen>, Decision>, ResolveError> {
     if let ValueKind::Number(low, high) = kind {
         let low = u32::try_from(cx.scope.amount(low)?.max(0)).unwrap_or(u32::MAX);
         let high = u32::try_from(cx.scope.amount(high)?.max(0)).unwrap_or(u32::MAX);
-        return Ok(number(cx, player, low, high.max(low))?.map(|n| Some(Chosen::Number(n))));
+        let high = high.max(low);
+        let text = number_question(cx, bind, low, high);
+        return Ok(number(cx, player, low, high, text)?.map(|n| Some(Chosen::Number(n))));
     }
     if let ValueKind::CardName(filter) = kind {
         return name(cx, player, filter);
@@ -207,12 +212,80 @@ fn done(chosen: Option<Chosen>, bind: &str) -> Run {
     }
 }
 
-/// The number the player chose, read from the journal, or the question for it; a single allowed number is not asked.
+/// What the number chosen under `bind` is for, with its range: "Choose how many cards to draw, from 0 to 2.", in the
+/// words of the first later step of its list that counts it; "Choose a number from 0 to 2." when none does.
+fn number_question(cx: &Cx<'_>, bind: &str, low: u32, high: u32) -> String {
+    let range = format!("from {low} to {high}");
+    match number_use(cx, bind) {
+        Some(what) => format!("Choose {what}, {range}."),
+        None => format!("Choose a number {range}."),
+    }
+}
+
+/// What the step that chooses a number under `bind` chooses it for: the words of the first step after it in its list
+/// that counts that many ("how many cards to draw"); `None` for a step run outside the rules of what resolves.
+fn number_use(cx: &Cx<'_>, bind: &str) -> Option<String> {
+    let state = cx.state();
+    let object = state.object(cx.resolving.object())?;
+    let rules = crate::resolve::rules_of(state, object)?;
+    let (effects, modes) = (rules.effects(), &object.choices().modes);
+    let position = cx.resolving.position();
+    if !matches!(
+        crate::resolve::tree::effect_at(effects, modes, position),
+        Some(Effect::ChooseValue { bind: here, .. }) if here == bind
+    ) {
+        return None;
+    }
+    let chosen = Amount::ChosenAs(bind.to_owned());
+    crate::resolve::tree::later(effects, modes, position)?
+        .iter()
+        .find_map(|effect| counted_by(effect, &chosen))
+}
+
+/// The words of what `effect` does that many of, when `chosen` is its count: "how many cards to draw".
+fn counted_by(effect: &Effect, chosen: &Amount) -> Option<String> {
+    let words = match effect {
+        Effect::Draw { count, .. } if count == chosen => "how many cards to draw",
+        Effect::Mill { count, .. } if count == chosen => "how many cards to mill",
+        Effect::Discard { count, .. } if count == chosen => "how many cards to discard",
+        Effect::Sacrifice { count, .. } if count == chosen => "how many to sacrifice",
+        Effect::GainLife { amount, .. } if amount == chosen => "how much life to gain",
+        Effect::LoseLife { amount, .. } if amount == chosen => "how much life to lose",
+        Effect::PutCounters { counter, count, .. } if count == chosen => {
+            return Some(format!("how many {} counters to put", counter.name()));
+        }
+        Effect::RemoveCounters { counter, count, .. }
+        | Effect::MoveCounters { counter, count, .. }
+            if count == chosen =>
+        {
+            let verb = if matches!(effect, Effect::RemoveCounters { .. }) {
+                "remove"
+            } else {
+                "move"
+            };
+            let kind = counter
+                .as_ref()
+                .map_or(String::new(), |kind| format!("{} ", kind.name()));
+            return Some(format!("how many {kind}counters to {verb}"));
+        }
+        Effect::Pay { cost, .. } => cost.0.iter().find_map(|item| match item {
+            CostItem::PayLife(amount) if amount == chosen => Some("how much life to pay"),
+            CostItem::PayEnergy(amount) if amount == chosen => Some("how much energy to pay"),
+            _ => None,
+        })?,
+        _ => return None,
+    };
+    Some(words.to_owned())
+}
+
+/// The number the player chose, read from the journal, or the question for it in the words `text`; a single allowed
+/// number is not asked.
 fn number(
     cx: &Cx<'_>,
     player: PlayerId,
     low: u32,
     high: u32,
+    text: String,
 ) -> Result<Result<u32, Decision>, ResolveError> {
     if low == high {
         return Ok(Ok(low));
@@ -225,7 +298,7 @@ fn number(
                 min: low,
                 max: Some(high),
                 except: Vec::new(),
-                text: "Choose a number.".to_owned(),
+                text,
                 can_cancel: false,
                 cost: None,
                 per_x: 0,
@@ -559,7 +632,7 @@ fn value(kind: &ValueKind, option: &ChoiceOption, like: Option<&Chosen>) -> Opti
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a chosen value is asked of exactly one player with the options its kind offers (colours, card and land types, the names of the cards in the game the filter accepts, the words of the card, a number in its bounds), a choice with one option is not asked, the answer is read from the journal and remembered under the name as the value its option stands for, and an answer outside the options is refused.
+    //! Goal: a chosen value is asked of exactly one player with the options its kind offers (colours, card and land types, the names of the cards in the game the filter accepts, the words of the card, a number in its bounds, asked for what counts it with its range), a choice with one option is not asked, the answer is read from the journal and remembered under the name as the value its option stands for, and an answer outside the options is refused.
     use rstest::rstest;
 
     use mtg_core::card::LAND_TYPES;
@@ -676,29 +749,87 @@ mod tests {
     }
 
     #[rstest]
-    #[case::inside(r#"{"Number":[1,5]}"#, 3, Some(Chosen::Number(3)))]
-    #[case::lowest(r#"{"Number":[0,2]}"#, 0, Some(Chosen::Number(0)))]
-    #[case::an_amount_bounds_it(r#"{"Number":[1,{"Sum":[2,3]}]}"#, 3, Some(Chosen::Number(3)))]
-    #[case::above(r#"{"Number":[1,5]}"#, 6, None)]
-    #[case::below(r#"{"Number":[2,5]}"#, 1, None)]
+    #[case::inside(r#"{"Number":[1,5]}"#, 3, Some(Chosen::Number(3)), "from 1 to 5")]
+    #[case::lowest(r#"{"Number":[0,2]}"#, 0, Some(Chosen::Number(0)), "from 0 to 2")]
+    #[case::an_amount_bounds_it(
+        r#"{"Number":[1,{"Sum":[2,3]}]}"#,
+        3,
+        Some(Chosen::Number(3)),
+        "from 1 to 5"
+    )]
+    #[case::above(r#"{"Number":[1,5]}"#, 6, None, "from 1 to 5")]
+    #[case::below(r#"{"Number":[2,5]}"#, 1, None, "from 2 to 5")]
     fn a_number_is_held_to_its_bounds(
         #[case] json: &str,
         #[case] number: u32,
         #[case] expected: Option<Chosen>,
+        #[case] range: &str,
     ) {
         let asked = run_with(vec![], &kind(json)).unwrap();
-        assert!(matches!(
-            asked,
-            Run::Ask(Decision {
-                kind: DecisionKind::ChooseNumber(_),
-                ..
-            })
-        ));
+        let Run::Ask(Decision {
+            kind: DecisionKind::ChooseNumber(options),
+            ..
+        }) = asked
+        else {
+            panic!("a number is asked: {asked:?}");
+        };
+        // Nothing the source resolves counts it: the question gives the range alone.
+        assert_eq!(options.text, format!("Choose a number {range}."));
         let answered = run_with(vec![(ME, Choice::Number(number))], &kind(json));
         match expected {
             Some(_) => assert_eq!(remembered(answered.unwrap()), expected),
             None => assert!(answered.is_err()),
         }
+    }
+
+    #[rstest]
+    #[case::draw(
+        r#"{"Draw":{"count":{"ChosenAs":"n"}}}"#,
+        Some("how many cards to draw")
+    )]
+    #[case::mill(
+        r#"{"Mill":{"count":{"ChosenAs":"n"}}}"#,
+        Some("how many cards to mill")
+    )]
+    #[case::discard(
+        r#"{"Discard":{"count":{"ChosenAs":"n"}}}"#,
+        Some("how many cards to discard")
+    )]
+    #[case::sacrifice(
+        r#"{"Sacrifice":{"filter":[{"Type":"Creature"}],"count":{"ChosenAs":"n"}}}"#,
+        Some("how many to sacrifice")
+    )]
+    #[case::gain_life(
+        r#"{"GainLife":{"amount":{"ChosenAs":"n"}}}"#,
+        Some("how much life to gain")
+    )]
+    #[case::lose_life(
+        r#"{"LoseLife":{"amount":{"ChosenAs":"n"}}}"#,
+        Some("how much life to lose")
+    )]
+    #[case::put_counters(
+        r#"{"PutCounters":{"on":"This","counter":"+1/+1","count":{"ChosenAs":"n"}}}"#,
+        Some("how many +1/+1 counters to put")
+    )]
+    #[case::remove_counters(
+        r#"{"RemoveCounters":{"from":"This","counter":"charge","count":{"ChosenAs":"n"}}}"#,
+        Some("how many charge counters to remove")
+    )]
+    #[case::move_any_counters(
+        r#"{"MoveCounters":{"from":"This","to":{"Target":0},"count":{"ChosenAs":"n"}}}"#,
+        Some("how many counters to move")
+    )]
+    #[case::pay_life(
+        r#"{"Pay":{"cost":[{"PayLife":{"ChosenAs":"n"}}]}}"#,
+        Some("how much life to pay")
+    )]
+    #[case::another_name(r#"{"Draw":{"count":{"ChosenAs":"m"}}}"#, None)]
+    #[case::a_fixed_count(r#"{"Draw":{"count":2}}"#, None)]
+    #[case::another_effect(r#"{"Scry":{"count":{"ChosenAs":"n"}}}"#, None)]
+    fn fm2_a_number_is_asked_for_what_counts_it(#[case] json: &str, #[case] words: Option<&str>) {
+        let effect: Effect = serde_json::from_str(json).unwrap();
+        let chosen = Amount::ChosenAs("n".to_owned());
+        assert_eq!(counted_by(&effect, &chosen).as_deref(), words);
     }
 
     #[rstest]

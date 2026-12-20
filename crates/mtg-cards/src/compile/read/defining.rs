@@ -643,3 +643,13 @@ pub(super) fn died_text(amount: &Amount, each: bool) -> Option<String> {
         _ => None,
     }
 }
+
+/// "their total power": the total of a stat over the objects of a group trigger ("Whenever you attack with one or more
+/// Wraiths, exile the top X cards of your library, where X is their total power").
+pub(super) fn their_total_text(amount: &Amount) -> Option<String> {
+    let Amount::Total { of, stat } = amount else {
+        return None;
+    };
+    (of.0 == [Pred::Is(Ref::Triggering)]).then_some(())?;
+    Some(format!("their total {}", stat_text(*stat)?))
+}

@@ -1,4 +1,4 @@
-//! Goal: every draft under `drafts/` is a whole rules file the checker marks `Unchecked` (`Mismatch` too for a matched Forge draft, through a clause that reads back as other text only when it is marked `differs`), in canonical form, named after
+//! Goal: every draft under `drafts/` is a whole rules file the checker marks `Unchecked` (`Mismatch` too for a matched Forge draft or one marked `differs`, whose clauses read back as other text only when it is marked so), in canonical form, named after
 //! its card, with one record of the card's Scryfall data (equal to the cached Oracle Cards file where there is one),
 //! written for the text of that record, so its read hash is the one `compile` stores, and no rules file or `Verified`
 //! compiled row outranks it; the embedded set is the directory.
@@ -331,9 +331,9 @@ struct Judge<'a> {
     caps: &'a Caps,
 }
 
-/// The problems the checker finds with a draft: a verdict other than `Unchecked` (or the one its proof or a matched
-/// Forge translation allows), a clause that reads back as other text against its `differs` mark, or rules it completes
-/// differently.
+/// The problems the checker finds with a draft: a verdict other than `Unchecked` (or the one its proof, a matched
+/// Forge translation or its `differs` mark allows), a clause that reads back as other text against its `differs` mark,
+/// or rules it completes differently.
 fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String> {
     let Judge {
         library,
@@ -356,9 +356,10 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
         .clauses
         .iter()
         .any(|clause| matches!(clause.state, ClauseState::Differs { .. }));
-    if differs && !(trusted && meta.differs) {
+    // A draft that reads back as other text plays on, Unverified, once it is marked `differs`.
+    if differs && !meta.differs {
         problems.push(format!(
-            "{slug}: a clause reads back as other text, and the draft is not a matched Forge draft marked `differs`"
+            "{slug}: a clause reads back as other text, and the draft is not marked `differs`"
         ));
     }
     if meta.differs && !differs {
@@ -370,7 +371,7 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
         // A proved partial draft is accepted as `Partial`; the proof carries it.
         Verdict::Accepted if proof.is_some() => {}
         Verdict::Unchecked => {}
-        Verdict::Mismatch if trusted => {}
+        Verdict::Mismatch if trusted || meta.differs => {}
         // A draft that names a card with neither a corpus file nor a draft cannot join the corpus.
         Verdict::Accepted
             if mtg_cli::w2a_promote::w2a_names_outside(
@@ -398,7 +399,7 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
 }
 
 /// The newest Oracle Cards file of `MTG_REAL_DATA_DIR` or the `mtg-cli` cache; `None` where nothing was fetched.
-fn oracle_cards() -> Option<PathBuf> {
+pub(crate) fn oracle_cards() -> Option<PathBuf> {
     let cache = std::env::var_os("MTG_REAL_DATA_DIR")
         .map(PathBuf::from)
         .or_else(|| default_dir(|name| std::env::var_os(name)))?;

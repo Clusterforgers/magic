@@ -35,6 +35,8 @@ mod events_carry;
 mod fix11_reflexive_copy;
 mod fix14_shields;
 mod fix19_leave_shield;
+mod fm1_hexproof_grants;
+mod fm1_target_costs;
 mod forecast_replacement;
 mod g10b_remember;
 mod g12f_memory;

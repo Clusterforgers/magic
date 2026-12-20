@@ -18,6 +18,7 @@ mod c10_xp_copy_ends;
 mod c11a_less;
 mod c7_untap;
 mod cant_named;
+mod card_facts;
 mod cast;
 mod circled;
 mod combat_quirks;

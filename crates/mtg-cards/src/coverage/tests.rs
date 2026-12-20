@@ -1,4 +1,4 @@
-//! Goal: every card lands in the state its rules and the engine's capabilities earn, with the blockers behind it; hand-written rules win over the compiler's; and the report's counts, shares and rankings follow the cards, their copies and their blockers, ties broken the same way every time; compiled rules are decided as the server decides them, so rules that read back as other text are held back by both.
+//! Goal: every card lands in the state its rules and the engine's capabilities earn, with the blockers behind it; hand-written rules win over the compiler's; and the report's counts, shares and rankings follow the cards, their copies and their blockers, ties broken the same way every time; the report is the same on any number of threads; compiled rules are decided as the server decides them, so rules that read back as other text are held back by both.
 use super::*;
 use crate::card::{Face, Span};
 use crate::compile::compile;
@@ -800,7 +800,8 @@ fn coverage_holds_back_the_compiled_rules_the_server_holds_back() {
         hand_written: &hand_written,
         caps: &caps,
         names: BTreeSet::from(["test journey".to_owned()]),
-        tokens: Vec::new(),
+        tokens: Some(Library::default()),
+        token_ids: BTreeSet::new(),
     };
     let (state, blockers) = judge_compiled(&card, &journey, &compiled, &context);
     assert_eq!(state, server.support);
@@ -813,4 +814,43 @@ fn coverage_holds_back_the_compiled_rules_the_server_holds_back() {
     let (state, _) = judge_compiled(fresh, &journey, &compiled, &context);
     assert_eq!(state, Support::Verified);
     assert_eq!(analyzed_alone(journey, &caps).support, Support::Verified);
+}
+
+/// The blocker a state names without its clauses: none for a state that plays, its reason for one that never does; the
+/// clauses name those of `Partial` and `Manual`, so a rules file that plays is judged without compiling its card.
+#[rstest]
+#[case::verified(Support::Verified, Some(&[][..]))]
+#[case::read(Support::Read, Some(&[][..]))]
+#[case::forge(Support::Forge, Some(&[][..]))]
+#[case::unverified(Support::Unverified, Some(&[][..]))]
+#[case::stale(Support::Stale, Some(&["stale"][..]))]
+#[case::unplayable(Support::Unplayable, Some(&["unplayable"][..]))]
+#[case::partial(Support::Partial, None)]
+#[case::manual(Support::Manual, None)]
+fn a_settled_state_names_its_blockers_without_clauses(
+    #[case] state: Support,
+    #[case] named: Option<&[&str]>,
+) {
+    let named = named.map(|rules| {
+        rules
+            .iter()
+            .map(|rule| Blocker::Rules((*rule).to_owned()))
+            .collect::<BTreeSet<_>>()
+    });
+    assert_eq!(settled_blockers(state), named);
+}
+
+#[rstest]
+#[case::two(2)]
+#[case::three(3)]
+#[case::more_threads_than_cards(64)]
+fn the_report_on_several_threads_is_the_report_on_one(#[case] threads: usize) {
+    let hand = library_of(&filed(9, "Test Mirror", ImplStatus::Unplayable, None));
+    let entries = sample_entries();
+    let on_many = analyze_on(&entries, &hand, &small_caps(), threads);
+    assert_eq!(on_many, sample_report());
+    assert_eq!(
+        analyze_on(&[], &hand, &small_caps(), threads),
+        Report::default()
+    );
 }

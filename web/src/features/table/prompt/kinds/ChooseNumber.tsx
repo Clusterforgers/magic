@@ -12,6 +12,7 @@ import {
   numberProblem,
   numberSentence,
   rangeWords,
+  saysRange,
   step,
   topOf,
   totalFor,
@@ -63,7 +64,8 @@ export const ChooseNumberPrompt: PromptComponent<'ChooseNumber'> = ({ options })
       text={
         <>
           {sentence}
-          <span className="sr-only"> {rangeWords(options)}</span>
+          {/* Words that give the range already are not read twice. */}
+          {saysRange(options, text) ? null : <span className="sr-only"> {rangeWords(options)}</span>}
         </>
       }
       inline

@@ -21,7 +21,8 @@ use crate::wording;
 /// with no target to announce or a cost the player cannot pay is not cast, and nobody is asked. A yes begins the
 /// announcement of the spell (`Run::Cast`): its modes, targets, X, costs and payment are asked like those of any cast, with
 /// no way back, and the spell goes on the stack above the resolving object. The `otherwise` effects follow when the
-/// player declines or the announcement cannot go on.
+/// player declines or the announcement cannot go on. A card its caster picked to go next among the cards a repeat casts
+/// (`repeat_each`, CR 608.2g) is not asked about again: it stands as said, like a cast "if able".
 ///
 /// An effect that plays the card (`play`) puts a land onto the battlefield as a land play, but only while the player
 /// could play one: on their turn, in a main phase, with nothing on the stack but the resolving ability and a land play
@@ -64,22 +65,17 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Ok(c11b_cast_done(cx, effect, false));
     };
     let mut answers = cx.journal().iter();
-    // A cast "if able" is asked no yes: it stands as said.
+    // A cast "if able" is asked no yes: it stands as said. So is the cast of a card its caster picked to go next from
+    // the cards a repeat casts (CR 608.2g).
     let said = (player, Choice::YesNo(true));
-    let next = if *must { Some(&said) } else { answers.next() };
+    let picked = super::repeat_each::r6082g_picked(cx);
+    let sure = *must || picked;
+    let next = if sure { Some(&said) } else { answers.next() };
     let after = answers.next();
     if answers.next().is_some() {
         return Err(unexpected("a third answer"));
     }
-    let offered = |card: &&GameObject| {
-        if *play && is_land(card) {
-            card.zone() != crate::zones::Zone::Battlefield
-                && may_play_land_while_resolving(state, player, cx.resolving.object())
-                && crate::priority::land_card_open(state, player, card.id())
-        } else {
-            ways::grantable(state, player, card.id(), &granted)
-        }
-    };
+    let offered = |card: &&GameObject| r6082g_offered(cx, player, effect, card);
     match (next, after) {
         (None, _) => {
             let card = cx.scope.live_objects(what)?.into_iter().find(offered);
@@ -106,7 +102,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         (Some((who, Choice::YesNo(true))), None) if *who == player => {
             let found = cx.scope.live_objects(what)?.into_iter().find(offered);
             let Some(card) = found else {
-                if *must {
+                if sure {
                     return Ok(c11b_cast_done(cx, effect, false));
                 }
                 return Err(unexpected("a cast of a card that is gone"));
@@ -136,6 +132,42 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
         _ => Err(unexpected("an answer that was not asked")),
     }
+}
+
+/// Whether the cast `effect` lets `player` cast `card` now (or play it, for a land an effect plays): a land only while a
+/// land play is open to them, any other card while the permission the effect grants lets it be cast.
+pub(super) fn r6082g_offered(
+    cx: &Cx<'_>,
+    player: PlayerId,
+    effect: &Effect,
+    card: &GameObject,
+) -> bool {
+    let Effect::CastFromZone {
+        free,
+        play,
+        way,
+        transformed,
+        rather,
+        spend_as,
+        ..
+    } = effect
+    else {
+        return false;
+    };
+    let state = cx.state();
+    if *play && is_land(card) {
+        return card.zone() != crate::zones::Zone::Battlefield
+            && may_play_land_while_resolving(state, player, cx.resolving.object())
+            && crate::priority::land_card_open(state, player, card.id());
+    }
+    let granted = Granted {
+        free: *free,
+        way: *way,
+        transformed: *transformed,
+        rather: rather.clone(),
+        spend_as: *spend_as,
+    };
+    ways::grantable(state, player, card.id(), &granted)
 }
 
 /// The way and the cost the question names: a madness or miracle cost, or the cost paid rather than the mana cost.
