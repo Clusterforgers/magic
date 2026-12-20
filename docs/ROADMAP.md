@@ -75,6 +75,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1f) The entry chunk is under 65 kB gzip and `web/src/bundleBudget.test.ts` holds 65 (now 69.97 of 70 kB)
 - [ ] (pf1g) A game update commits the table once and a decision at most twice (now twice and three times: a layout effect sets off a nested update), held by `web/src/features/table/updateProfile.test.tsx`
 - [ ] (pf1h) The checker's full run takes under 5 T instructions and no ability has over 2,000 wordings (now 9.8 T, judging 73% of the time, and up to 34,150 wordings), held by the `mtg-cli` example `checker_cost`
+- [ ] (pf1i) A seat's pass reads the name and words of the top stack object without building a spectator's whole view (`AutoYield::of`, 4.3 M instructions a call and 1.4 calls a move, half of what a move costs)
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold), so no late writer misses a fold and an ability's wordings stay bounded
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)
