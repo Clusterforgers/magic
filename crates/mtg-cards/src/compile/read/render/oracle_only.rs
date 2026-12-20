@@ -463,7 +463,11 @@ mod ef1_shields;
 use crate::ability::Ability;
 
 /// Adds the wordings of ef1: statics that set colors, delayed triggers, shields and counters the other writers miss.
-pub(super) fn ef1_add(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mut Vec<String>) {
+pub(super) fn ef1_add(
+    ability: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
     ef1_colors::add(ability, written, texts);
     ef1_forms::add(ability, written, texts);
     ef1_delayed::add(ability, texts);

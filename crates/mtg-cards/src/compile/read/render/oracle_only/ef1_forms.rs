@@ -14,7 +14,11 @@ use crate::ability::Ability;
 const MOST: usize = 24;
 
 /// Adds the wordings of the ability with its values in the compiler's forms, when any value has another form.
-pub(super) fn add(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mut Vec<String>) {
+pub(super) fn add(
+    ability: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
     let Ok(mut value) = serde_json::to_value(ability) else {
         return;
     };

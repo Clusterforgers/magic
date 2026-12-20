@@ -173,11 +173,14 @@ fn target_phrase(spec: &TargetSpec) -> Option<String> {
     spec.bounds.is_one().then_some(())?;
     match &spec.what {
         Targetable::AnyTarget => Some("any target".to_owned()),
-        Targetable::Object(selector) => Some(format!("target {}", phrase_text(selector, Form::Target)?)),
+        Targetable::Object(selector) => {
+            Some(format!("target {}", phrase_text(selector, Form::Target)?))
+        }
         Targetable::Another { what, .. } => match &**what {
-            Targetable::Object(selector) => {
-                Some(format!("another target {}", phrase_text(selector, Form::Target)?))
-            }
+            Targetable::Object(selector) => Some(format!(
+                "another target {}",
+                phrase_text(selector, Form::Target)?
+            )),
             _ => None,
         },
         _ => None,
@@ -214,7 +217,10 @@ fn named(value: &Value, targets: &[TargetSpec]) -> Option<String> {
 
 /// The damage of the event, "combat damage" or "damage"; a source that is any creature of combat damage is no
 /// restriction, as only creatures deal combat damage (CR 510.1); `None` for other sources.
-fn damage_event(damage: &Value, targets: &[TargetSpec]) -> Option<(String, Option<String>, Option<String>)> {
+fn damage_event(
+    damage: &Value,
+    targets: &[TargetSpec],
+) -> Option<(String, Option<String>, Option<String>)> {
     let map = damage.as_object()?;
     map.keys()
         .all(|key| matches!(key.as_str(), "to" | "source" | "combat"))
@@ -259,7 +265,11 @@ fn redirected(fields: &Value, targets: &[TargetSpec]) -> Vec<String> {
         let keys_ok = redirect
             .as_object()
             .is_some_and(|map| map.keys().all(|key| key == "to"));
-        let Some(dealt) = redirect.get("to").and_then(|to| named(to, targets)).filter(|_| keys_ok) else {
+        let Some(dealt) = redirect
+            .get("to")
+            .and_then(|to| named(to, targets))
+            .filter(|_| keys_ok)
+        else {
             return Vec::new();
         };
         (format!("All {kind}"), dealt)
@@ -298,10 +308,15 @@ fn redirected(fields: &Value, targets: &[TargetSpec]) -> Vec<String> {
 /// turn, it deals that damage to target creature instead.", "The next time target attacking creature would deal combat
 /// damage to ~ this turn, that creature deals that damage to itself instead."
 fn redirected_next(fields: &Value, targets: &[TargetSpec]) -> Vec<String> {
-    let (Some(damage), Some(redirect)) = (fields.pointer("/when/Damage"), fields.pointer("/by/Redirect")) else {
+    let (Some(damage), Some(redirect)) = (
+        fields.pointer("/when/Damage"),
+        fields.pointer("/by/Redirect"),
+    ) else {
         return Vec::new();
     };
-    if redirect.get("next") != Some(&json!(true)) || redirect.as_object().map(serde_json::Map::len) != Some(2) {
+    if redirect.get("next") != Some(&json!(true))
+        || redirect.as_object().map(serde_json::Map::len) != Some(2)
+    {
         return Vec::new();
     }
     let Some((kind, Some(to), source)) = damage_event(damage, targets) else {
@@ -313,7 +328,11 @@ fn redirected_next(fields: &Value, targets: &[TargetSpec]) -> Vec<String> {
     let itself = damage
         .get("source")
         .is_some_and(|source| *source == json!([{ "Is": dealt }]));
-    let Some(instead) = (if itself { Some("itself".to_owned()) } else { named(dealt, targets) }) else {
+    let Some(instead) = (if itself {
+        Some("itself".to_owned())
+    } else {
+        named(dealt, targets)
+    }) else {
         return Vec::new();
     };
     match source {
@@ -322,7 +341,11 @@ fn redirected_next(fields: &Value, targets: &[TargetSpec]) -> Vec<String> {
         )],
         Some(source) => {
             let noun = source.rsplit(' ').next().unwrap_or_default();
-            let subject = if source == "~" { "it".to_owned() } else { format!("that {noun}") };
+            let subject = if source == "~" {
+                "it".to_owned()
+            } else {
+                format!("that {noun}")
+            };
             [subject.as_str(), "it"]
                 .iter()
                 .map(|subject| {
@@ -348,7 +371,9 @@ fn prevented_all(fields: &Value, targets: &[TargetSpec]) -> Vec<String> {
     };
     match (to, source) {
         (None, None) => vec![format!("Prevent all {kind} that would be dealt this turn.")],
-        (Some(to), None) => vec![format!("Prevent all {kind} that would be dealt to {to} this turn.")],
+        (Some(to), None) => vec![format!(
+            "Prevent all {kind} that would be dealt to {to} this turn."
+        )],
         (None, Some(source)) => vec![
             format!("Prevent all {kind} that would be dealt by {source} this turn."),
             format!("Prevent all {kind} {source} would deal this turn."),

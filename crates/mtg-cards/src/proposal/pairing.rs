@@ -95,10 +95,14 @@ fn enchanted_noun(oracle: &str) -> String {
         .next()
         .and_then(|line| line.strip_prefix("Enchant "))
         .map(|noun| {
-            [" you control", " an opponent controls", " you don't control"]
-                .iter()
-                .find_map(|whose| noun.strip_suffix(whose))
-                .unwrap_or(noun)
+            [
+                " you control",
+                " an opponent controls",
+                " you don't control",
+            ]
+            .iter()
+            .find_map(|whose| noun.strip_suffix(whose))
+            .unwrap_or(noun)
         })
         .filter(|noun| !noun.contains(' '))
         .unwrap_or("creature")
@@ -1402,10 +1406,22 @@ mod tests {
 
     #[rstest]
     #[case::one_word("Enchant land\nEnchanted land is a 0/0 Elemental creature.", "land")]
-    #[case::of_yours("Enchant land you control\nEnchanted land is a 3/3 red Spirit creature.", "land")]
-    #[case::of_an_opponent("Enchant creature an opponent controls\nEnchanted creature can't block.", "creature")]
-    #[case::two_kinds("Enchant creature or planeswalker\nEnchanted permanent can't attack.", "creature")]
-    #[case::two_words("Enchant nonland permanent\nEnchanted permanent doesn't untap.", "creature")]
+    #[case::of_yours(
+        "Enchant land you control\nEnchanted land is a 3/3 red Spirit creature.",
+        "land"
+    )]
+    #[case::of_an_opponent(
+        "Enchant creature an opponent controls\nEnchanted creature can't block.",
+        "creature"
+    )]
+    #[case::two_kinds(
+        "Enchant creature or planeswalker\nEnchanted permanent can't attack.",
+        "creature"
+    )]
+    #[case::two_words(
+        "Enchant nonland permanent\nEnchanted permanent doesn't untap.",
+        "creature"
+    )]
     fn ef1_the_enchanted_noun_leaves_out_its_controller(#[case] oracle: &str, #[case] noun: &str) {
         assert_eq!(enchanted_noun(oracle), noun);
     }

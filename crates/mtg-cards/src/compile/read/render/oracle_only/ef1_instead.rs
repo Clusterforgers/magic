@@ -39,9 +39,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Some(when) = fields.get("count").and_then(|count| count.get("When")) else {
         return;
     };
-    let (Some(condition), Some(then), Some(otherwise)) =
-        (when.get("condition"), when.get("then"), when.get("otherwise"))
-    else {
+    let (Some(condition), Some(then), Some(otherwise)) = (
+        when.get("condition"),
+        when.get("then"),
+        when.get("otherwise"),
+    ) else {
         return;
     };
     let Ok(condition) = serde_json::from_value::<Condition>(condition.clone()) else {
@@ -60,7 +62,10 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     let mut smaller = before.to_vec();
     smaller.push(counted(otherwise));
-    let firsts: Vec<String> = with_effects(&value, &smaller).into_iter().take(TAKE).collect();
+    let firsts: Vec<String> = with_effects(&value, &smaller)
+        .into_iter()
+        .take(TAKE)
+        .collect();
     let bigger = bigger_steps(&value, &counted(then));
     let mut found = Vec::new();
     for first in &firsts {
@@ -68,7 +73,10 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             for condition in &held {
                 found.push(format!("{first} If {condition}, {step} instead."));
                 found.push(format!("{first} If {condition}, instead {step}."));
-                found.push(format!("{first} {} instead if {condition}.", capitalized(step)));
+                found.push(format!(
+                    "{first} {} instead if {condition}.",
+                    capitalized(step)
+                ));
             }
         }
     }

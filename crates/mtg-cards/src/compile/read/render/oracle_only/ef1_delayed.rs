@@ -69,7 +69,9 @@ fn step_of_yours(when: &Value, step: &str) -> bool {
         return false;
     };
     begins.get("step") == Some(&json!(step))
-        && begins.get("whose").is_none_or(|whose| *whose == json!("You"))
+        && begins
+            .get("whose")
+            .is_none_or(|whose| *whose == json!("You"))
         && begins.as_object().is_some_and(|map| map.len() <= 2)
 }
 
@@ -89,10 +91,9 @@ fn event_later(value: &Value, effects: &[Value]) -> Vec<String> {
         .all(|key| matches!(key.as_str(), "when" | "effects" | "this_turn" | "once"));
     // A move ("dies") or a cast ("When you next cast an artifact spell this turn"): the events whose object the steps
     // name as the writers of triggers do.
-    let Some(when) = delayed
-        .get("when")
-        .filter(|when| plain && (when.get("ZoneChange").is_some() || when.get("SpellCast").is_some()))
-    else {
+    let Some(when) = delayed.get("when").filter(|when| {
+        plain && (when.get("ZoneChange").is_some() || when.get("SpellCast").is_some())
+    }) else {
         return Vec::new();
     };
     let once = delayed.get("once").is_none_or(|once| *once == json!(true));
@@ -135,7 +136,10 @@ fn event_later(value: &Value, effects: &[Value]) -> Vec<String> {
                 for chosen in described(&targets, reference) {
                     for sentence in &sentences {
                         let lead = joined(&head, &format!("Choose {chosen}."));
-                        found.push(format!("{lead} {}", named_back(sentence, &format!("that {noun}"))));
+                        found.push(format!(
+                            "{lead} {}",
+                            named_back(sentence, &format!("that {noun}"))
+                        ));
                     }
                 }
             }
