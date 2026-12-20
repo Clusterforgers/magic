@@ -417,11 +417,36 @@ const ATTACHED_NOUNS: [&str; 5] = [
     "enchanted artifact",
 ];
 
-/// The wordings of an activated ability with the attached permanent named by each noun of the cards.
-fn attached_as_named(ability: &Ability, mut written: Vec<String>) -> Vec<String> {
-    if !matches!(ability, Ability::Activated { .. }) {
+/// What an Aura enchants by its first line, as the checker names it: "Enchant Mountain" is "enchanted Mountain".
+fn enchant_noun(printed: &PrintedCard) -> Option<String> {
+    let line = printed.faces.first()?.oracle_text.lines().next()?;
+    let noun = line.strip_prefix("Enchant ")?;
+    let noun = [
+        " you control",
+        " an opponent controls",
+        " you don't control",
+    ]
+    .iter()
+    .find_map(|whose| noun.strip_suffix(whose))
+    .unwrap_or(noun);
+    (!noun.contains(' ')).then(|| format!("enchanted {noun}"))
+}
+
+/// The wordings of an activated or static ability with the attached permanent named by each noun of the cards and by
+/// the Aura's own ("Enchanted Mountain is a 7/7 red Giant creature").
+fn attached_as_named(
+    printed: &PrintedCard,
+    ability: &Ability,
+    mut written: Vec<String>,
+) -> Vec<String> {
+    if !matches!(ability, Ability::Activated { .. } | Ability::Static { .. }) {
         return written;
     }
+    let mut nouns: Vec<String> = ATTACHED_NOUNS
+        .iter()
+        .map(|noun| (*noun).to_owned())
+        .collect();
+    nouns.extend(enchant_noun(printed));
     let named: Vec<String> = written
         .iter()
         .filter(|text| {
@@ -429,7 +454,7 @@ fn attached_as_named(ability: &Ability, mut written: Vec<String>) -> Vec<String>
                 || text.to_lowercase().contains("quipped creature")
         })
         .flat_map(|text| {
-            ATTACHED_NOUNS.iter().map(move |noun| {
+            nouns.iter().map(move |noun| {
                 let capital = noun.replacen(&noun[..1], &noun[..1].to_uppercase(), 1);
                 text.replace("enchanted creature", noun)
                     .replace("equipped creature", noun)
@@ -607,7 +632,7 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
         if cleaves && matches!(ability, Ability::Spell { .. }) {
             continue;
         }
-        let written = attached_as_named(ability, written_variants(ability));
+        let written = attached_as_named(printed, ability, written_variants(ability));
         if written.is_empty() {
             assert!(
                 !own_line && !pair_apart,

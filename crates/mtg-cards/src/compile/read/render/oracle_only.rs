@@ -452,8 +452,29 @@ pub(super) use r300_wholes::r300_whole;
 pub(crate) use r5522_wholes::r5522_read_whole;
 // r28-9
 mod r289_wholes;
+// ef1
+mod ef1_colors;
+mod ef1_delayed;
+mod ef1_forms;
+mod ef1_instead;
+mod ef1_returns;
+mod ef1_shields;
 
 use crate::ability::Ability;
+
+/// Adds the wordings of ef1: statics that set colors, delayed triggers, shields and counters the other writers miss.
+pub(super) fn ef1_add(
+    ability: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
+    ef1_colors::add(ability, written, texts);
+    ef1_forms::add(ability, written, texts);
+    ef1_delayed::add(ability, texts);
+    ef1_shields::add(ability, texts);
+    ef1_instead::add(ability, texts);
+    ef1_returns::add(ability, texts);
+}
 
 /// Adds to `texts` the oracle wordings of the ability that the renderers do not write.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {

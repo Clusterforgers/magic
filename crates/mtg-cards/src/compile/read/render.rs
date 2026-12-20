@@ -895,6 +895,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::dt1_damage::dt1_equal_wordings(ability, &mut texts);
     // The card's own move by a trigger in the graveyard it went to names no zone.
     super::zm1_events::zm1a_own_move_wordings(ability, &mut texts);
+    // Statics that set colors, delayed triggers, shields and counters no other writer words (ef1).
+    oracle_only::ef1_add(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts

@@ -114,6 +114,11 @@ pub(super) fn may_join() -> bool {
     TABLE.with_borrow(|table| table.joins < MOST_JOINS)
 }
 
+/// Whether the wordings written now are parts that a join encloses.
+pub(super) fn in_parts() -> bool {
+    TABLE.with_borrow(|table| table.joins > 0)
+}
+
 /// Restores the joins around the wordings, also when the writer panics.
 struct Restore(u8);
 
