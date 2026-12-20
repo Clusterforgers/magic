@@ -38,6 +38,11 @@ use crate::deck_cards::Line;
 use crate::deck_choice::{commander_ids, format_issues, library_ids};
 use crate::recipe::FormatKind;
 
+mod pages;
+
+pub(crate) use pages::Page;
+use pages::Pages;
+
 /// Longest code, in characters; a longer name is cut.
 const MAX_CODE_CHARS: usize = 80;
 
@@ -585,10 +590,13 @@ type Kept = Option<(String, Arc<PreconIndex>)>;
 /// at most [`FRESH_WAIT`] while an older index is held and is then served the older one, so no request queues behind
 /// a whole build once the first one is done. The index kept from before the start counts as held: of the current
 /// fingerprint it is the current index, of another it is served while the current one is built.
+///
+/// The page of each precon is kept beside it, under the stamp it was built for (`precons/pages.rs`).
 #[derive(Default)]
 pub(crate) struct PreconCache {
     slots: Arc<std::sync::Mutex<Slots>>,
     kept: tokio::sync::OnceCell<Kept>,
+    pages: Pages,
 }
 
 impl std::fmt::Debug for PreconCache {
@@ -608,6 +616,8 @@ pub(crate) struct Served {
     pub(crate) index: Arc<PreconIndex>,
     /// Whether it was judged under other cards, precons or rules than the current ones, which are being judged.
     pub(crate) judging: bool,
+    /// Whether its codes are those of the current precons: it was built for them, if under other cards or rules.
+    codes: bool,
 }
 
 impl Served {
@@ -615,6 +625,7 @@ impl Served {
         Served {
             index,
             judging: false,
+            codes: true,
         }
     }
 }
@@ -628,7 +639,19 @@ impl PreconCache {
     /// [`PreconCache::index`], saying whether it is the current one.
     pub(crate) async fn served(&self, source: &CardSource) -> Result<Served, PreconError> {
         let stamp = Stamp::now(source).await?;
-        if let Some(index) = self.current(&stamp) {
+        self.served_at(source, &stamp, false).await
+    }
+
+    /// [`PreconCache::served`] for the data of `stamp`. A request that reads only the codes (`codes_only`: a page,
+    /// which judges its deck itself) is served a held index built for the same precons at once, without waiting for
+    /// the build.
+    async fn served_at(
+        &self,
+        source: &CardSource,
+        stamp: &Stamp,
+        codes_only: bool,
+    ) -> Result<Served, PreconError> {
+        if let Some(index) = self.current(stamp) {
             return Ok(Served::current(index));
         }
         let kept = self.load_kept(source).await;
@@ -641,20 +664,24 @@ impl PreconCache {
                 held.built = Some((stamp.clone(), index.clone()));
             }
             if let Some((built, index)) = held.built.as_ref()
-                && *built == stamp
+                && built == stamp
             {
                 return Ok(Served::current(index.clone()));
             }
             let building = match &held.building {
-                Some((building, build)) if *building == stamp => build.clone(),
+                Some((building, build)) if building == stamp => build.clone(),
                 _ => {
                     let build = self.start(source.clone(), stamp.clone());
-                    held.building = Some((stamp, build.clone()));
+                    held.building = Some((stamp.clone(), build.clone()));
                     build
                 }
             };
-            let built = held.built.as_ref().map(|(_, index)| index.clone());
-            let held = built.or_else(|| kept.as_ref().map(|(_, index)| index.clone()));
+            let built = held
+                .built
+                .as_ref()
+                .map(|(built, index)| (index.clone(), built.precons == stamp.precons));
+            // The kept index of another fingerprint was built for precons nobody can name.
+            let held = built.or_else(|| kept.as_ref().map(|(_, index)| (index.clone(), false)));
             (held, building)
         };
         let failed = |message: String| PreconError::Catalog(CatalogError::Rules(message));
@@ -663,14 +690,71 @@ impl PreconCache {
                 .await
                 .map(Served::current)
                 .map_err(failed),
-            Some(held) => match tokio::time::timeout(FRESH_WAIT, finished(building)).await {
+            Some((held, codes)) if codes_only && codes => Ok(Served {
+                index: held,
+                judging: true,
+                codes,
+            }),
+            Some((held, codes)) => match tokio::time::timeout(FRESH_WAIT, finished(building)).await
+            {
                 Ok(built) => built.map(Served::current).map_err(failed),
                 Err(_) => Ok(Served {
                     index: held,
                     judging: true,
+                    codes,
                 }),
             },
         }
+    }
+
+    /// The page of the precon with `code` (`GET /api/precons/{code}`), `None` for a code nobody has: kept from an
+    /// earlier request under the same card data, else built by `build` from the deck and code the index names under
+    /// the current rules, and kept when the index holds the current codes and the rules are those of the data read.
+    pub(crate) async fn page<E, F, B>(
+        &self,
+        source: &CardSource,
+        code: &str,
+        build: F,
+    ) -> Result<Option<Page>, E>
+    where
+        E: From<PreconError>,
+        F: FnOnce(PreconDeckId, String, Rules) -> B,
+        B: Future<Output = Result<Page, E>>,
+    {
+        let stamp = Stamp::now(source).await?;
+        if let Some(page) = self.pages.kept(&stamp, code) {
+            return Ok(Some(page));
+        }
+        let served = self.served_at(source, &stamp, true).await?;
+        let Some(indexed) = served.index.find(code) else {
+            return Ok(None);
+        };
+        let (id, named) = (indexed.id, indexed.item.code.clone());
+        let rules = source.rules().await.map_err(PreconError::from)?;
+        let keep = served.codes && *rules.version() == stamp.rules;
+        let fresh = async {
+            self.pages.count_built();
+            let started = Instant::now();
+            let page = build(id, named, rules).await;
+            tracing::info!(
+                code,
+                elapsed_ms = started.elapsed().as_millis(),
+                kept = keep,
+                "precon page built"
+            );
+            page
+        };
+        if !keep {
+            return fresh.await.map(Some);
+        }
+        let cell = self.pages.cell(&stamp, code);
+        Ok(Some(cell.get_or_try_init(|| fresh).await?.clone()))
+    }
+
+    /// How many precon pages were built.
+    #[cfg(test)]
+    pub(crate) fn pages_built(&self) -> usize {
+        self.pages.built()
     }
 
     /// The index built for `stamp`, if it is held.
@@ -961,3 +1045,6 @@ mod index_tests;
 
 #[cfg(test)]
 mod kept_tests;
+
+#[cfg(test)]
+mod page_tests;

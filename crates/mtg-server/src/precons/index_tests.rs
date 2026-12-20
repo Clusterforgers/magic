@@ -40,7 +40,7 @@ fn entry(name: &str, count: u32) -> PreconCard {
     }
 }
 
-fn deck(name: &str, main: &[(&str, u32)]) -> PreconDeck {
+pub(super) fn deck(name: &str, main: &[(&str, u32)]) -> PreconDeck {
     PreconDeck {
         name: name.to_owned(),
         code: "TST".to_owned(),
@@ -57,7 +57,7 @@ fn deck(name: &str, main: &[(&str, u32)]) -> PreconDeck {
 }
 
 /// Both schemas, the corpus, two precons and a pending draft of [`DRAFTED`]; the source and the draft's key.
-async fn seeded(pool: PgPool) -> (CardSource, DraftKey) {
+pub(super) async fn seeded(pool: PgPool) -> (CardSource, DraftKey) {
     crate::migrate(&pool).await.unwrap();
     let db = Database::from_pool(pool.clone());
     db.migrate().await.unwrap();
@@ -112,7 +112,7 @@ async fn seeded(pool: PgPool) -> (CardSource, DraftKey) {
 }
 
 /// `future`'s output; a hang fails the test instead of stalling it.
-async fn within<T>(future: impl std::future::Future<Output = T>) -> T {
+pub(super) async fn within<T>(future: impl std::future::Future<Output = T>) -> T {
     tokio::time::timeout(Duration::from_secs(30), future)
         .await
         .expect("the request hung")
