@@ -99,6 +99,27 @@ const CP3_TEZZERET_TEXT: &str = "0: Until your next turn, target artifact you co
 const CP3_NISSA_VITAL_FORCE: &str = r#"{"Loyalty":{"cost":{"Plus":1},"targets":[{"what":{"Object":[{"Type":"Land"},{"ControlledBy":"You"}]}}],"effects":[{"Untap":{"what":{"Target":0}}},{"Continuous":{"affected":{"Target":0},"mods":[{"SetPT":{"power":5,"toughness":5}},{"AddSubtype":"Elemental"},{"AddType":"Creature"},{"AddKeyword":"Haste"}],"duration":"UntilYourNextTurn"}}]}}"#;
 const CP3_NISSA_VITAL_FORCE_TEXT: &str = "+1: Untap target land you control. Until your next turn, it becomes a 5/5 Elemental creature with haste. It's still a land.";
 
+const CP3_VIHAAN: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"BeginCombat","whose":"You"}},"effects":[{"May":{"effects":[{"Continuous":{"affected":{"Each":[{"Subtype":"Treasure"},{"ControlledBy":"You"}]},"mods":[{"AddType":"Artifact"},{"AddType":"Creature"},{"AddSubtype":"Construct"},{"AddSubtype":"Assassin"},{"SetPT":{"power":3,"toughness":3}}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
+const CP3_VIHAAN_TEXT: &str = "At the beginning of combat on your turn, you may have Treasures you control become 3/3 Construct Assassin artifact creatures in addition to their other types until end of turn.";
+const CP3_VIHAAN_SET_TEXT: &str = "At the beginning of combat on your turn, you may have Treasures you control become 3/3 Construct Assassin artifact creatures until end of turn.";
+
+const CP3_MYOJIN: &str = r#"{"Static":{"affected":"This","mods":[{"AddKeyword":"Indestructible"}],"condition":{"Matches":{"subject":"This","selector":[{"HasCounter":{"Other":"divinity"}}]}}}}"#;
+const CP3_MYOJIN_TEXT: &str = "~ has indestructible as long as it has a divinity counter on it.";
+const CP3_MYOJIN_TWO_TEXT: &str =
+    "~ has indestructible as long as it has two or more divinity counters on it.";
+const CP3_ZHAO: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Land"},{"Not":{"Supertype":"Basic"}}]},"mods":[{"SetLandTypes":["Mountain"]}],"condition":{"Compare":{"left":{"Count":["This",{"HasCounter":{"Other":"conqueror"}}]},"op":"Ge","right":1}}}}"#;
+const CP3_ZHAO_TEXT: &str =
+    "As long as ~ has a conqueror counter on him, nonbasic lands are Mountains.";
+const CP3_ZHAO_OTHER_TEXT: &str =
+    "As long as ~ has a shield counter on him, nonbasic lands are Mountains.";
+
+const CP3_STATION: &str = r#"{"Static":{"affected":"This","mods":[{"AddKeyword":"Flying"}],"condition":{"Compare":{"left":{"Counters":{"on":"This","counter":"charge"}},"op":"Ge","right":8}}}}"#;
+const CP3_STATION_TEXT: &str =
+    "~ has flying as long as it has eight or more charge counters on it.";
+const CP3_VEHICLES: &str = r#"{"Spell":{"effects":[{"Continuous":{"affected":{"Each":[{"Subtype":"Vehicle"},{"ControlledBy":"You"}]},"mods":[{"SetPT":{"power":3,"toughness":3}},{"AddType":"Creature"}],"duration":"UntilEndOfTurn"}}]}}"#;
+const CP3_VEHICLES_TEXT: &str =
+    "Vehicles you control become 3/3 creatures that are still lands until end of turn.";
+
 const CP3_LAND_ANIMATED: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":[{"Type":"Land"},{"ControlledBy":"You"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetPT":{"power":3,"toughness":3}},{"AddSubtype":"Elemental"},{"AddType":"Creature"}],"duration":"UntilEndOfTurn"}}]}}"#;
 const CP3_LAND_ANIMATED_TEXT: &str = "When this creature enters, target land you control becomes a 3/3 Elemental creature until end of turn. It's still a land.";
 const CP3_LAND_ANIMATED_BARE_TEXT: &str = "When this creature enters, target land you control becomes a 3/3 Elemental creature until end of turn.";
@@ -144,6 +165,9 @@ const CP3_LAND_ANIMATED_BARE_TEXT: &str = "When this creature enters, target lan
 #[case::land_still_a_land(CP3_LAND_ANIMATED, CP3_LAND_ANIMATED_TEXT)]
 #[case::creature_in_addition(CP3_TEZZERET, CP3_TEZZERET_TEXT)]
 #[case::still_a_land_after_the_duration(CP3_NISSA_VITAL_FORCE, CP3_NISSA_VITAL_FORCE_TEXT)]
+#[case::you_may_have_a_group(CP3_VIHAAN, CP3_VIHAAN_TEXT)]
+#[case::it_has_a_counter(CP3_MYOJIN, CP3_MYOJIN_TEXT)]
+#[case::a_counter_on_him(CP3_ZHAO, CP3_ZHAO_TEXT)]
 fn cp3_writes_the_print(#[case] json: &str, #[case] clause: &str) {
     assert!(cp3_written(json, clause), "{clause}");
 }
@@ -177,6 +201,11 @@ fn cp3_writes_the_print(#[case] json: &str, #[case] clause: &str) {
 #[case::creatures_only(CP3_CREATURES_ONLY_MISS, CP3_THE_THANOS_COPTER_TEXT)]
 #[case::types_added_not_set(CP3_THE_THANOS_COPTER, CP3_THE_THANOS_COPTER_TEXT)]
 #[case::land_without_still(CP3_LAND_ANIMATED, CP3_LAND_ANIMATED_BARE_TEXT)]
+#[case::group_types_set(CP3_VIHAAN, CP3_VIHAAN_SET_TEXT)]
+#[case::two_counters(CP3_MYOJIN, CP3_MYOJIN_TWO_TEXT)]
+#[case::station_counters(CP3_STATION, CP3_STATION_TEXT)]
+#[case::still_lands_of_non_lands(CP3_VEHICLES, CP3_VEHICLES_TEXT)]
+#[case::other_counter_on_him(CP3_ZHAO, CP3_ZHAO_OTHER_TEXT)]
 fn cp3_near_misses_stay_apart(#[case] json: &str, #[case] clause: &str) {
     assert!(!cp3_written(json, clause), "{clause}");
 }

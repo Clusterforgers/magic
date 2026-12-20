@@ -331,8 +331,8 @@ struct Judge<'a> {
     caps: &'a Caps,
 }
 
-/// The problems the checker finds with a draft: a verdict other than `Unchecked` (or the one its proof or a matched
-/// Forge translation allows), a clause that reads back as other text against its `differs` mark, or rules it completes
+/// The problems the checker finds with a draft: a verdict other than `Unchecked` (or the one its proof, a matched
+/// Forge translation or its `differs` mark allows), a clause that reads back as other text against its `differs` mark, or rules it completes
 /// differently.
 fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String> {
     let Judge {
@@ -356,9 +356,10 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
         .clauses
         .iter()
         .any(|clause| matches!(clause.state, ClauseState::Differs { .. }));
-    if differs && !(trusted && meta.differs) {
+    // Every draft plays: one that reads back as other text stays, marked `differs`.
+    if differs && !meta.differs {
         problems.push(format!(
-            "{slug}: a clause reads back as other text, and the draft is not a matched Forge draft marked `differs`"
+            "{slug}: a clause reads back as other text, and the draft is not marked `differs`"
         ));
     }
     if meta.differs && !differs {
@@ -370,7 +371,7 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
         // A proved partial draft is accepted as `Partial`; the proof carries it.
         Verdict::Accepted if proof.is_some() => {}
         Verdict::Unchecked => {}
-        Verdict::Mismatch if trusted => {}
+        Verdict::Mismatch if trusted || meta.differs => {}
         // A draft that names a card with neither a corpus file nor a draft cannot join the corpus.
         Verdict::Accepted
             if mtg_cli::w2a_promote::w2a_names_outside(

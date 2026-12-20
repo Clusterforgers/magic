@@ -37,7 +37,7 @@ pub(super) fn cp3_effect_wordings(
         return;
     };
     let mut found = Vec::new();
-    for (at, effect) in effects.iter().enumerate() {
+    for (at, effect) in steps(effects) {
         let Effect::Continuous {
             affected,
             mods,
@@ -47,6 +47,19 @@ pub(super) fn cp3_effect_wordings(
             continue;
         };
         if !needs_words(affected, mods, duration) || is_stand_in(mods, duration) {
+            continue;
+        }
+        // A card that becomes a creature for the turn is the animation writers' ("~ becomes a 2/2 creature until end of
+        // turn. It's still a land."): more wordings of it would crowd out their rewrites.
+        if *affected == Ref::This
+            && *duration == Duration::UntilEndOfTurn
+            && mods.contains(&Modification::AddType(CardType::Creature))
+        {
+            continue;
+        }
+        // A step a "you may" governs changes in place only: "you may have Treasures you control become ...".
+        if at.1.is_some() {
+            changed_in_place(ability, at, affected, mods, duration, written, &mut found);
             continue;
         }
         if let [Modification::SetController(new)] = mods.as_slice() {
@@ -99,8 +112,28 @@ fn targets_of(ability: &Ability) -> &[TargetSpec] {
     }
 }
 
+/// Where a step stands: its place among the ability's steps and its place among the steps of a "you may" there.
+type Step = (usize, Option<usize>);
+
+/// The steps of the ability with where each stands, the steps of a "you may" of yours included.
+fn steps(effects: &[Effect]) -> Vec<(Step, &Effect)> {
+    let mut found = Vec::new();
+    for (at, effect) in effects.iter().enumerate() {
+        match effect {
+            Effect::May { who, effects } if who.is_you() => found.extend(
+                effects
+                    .iter()
+                    .enumerate()
+                    .map(|(inner, effect)| ((at, Some(inner)), effect)),
+            ),
+            _ => found.push(((at, None), effect)),
+        }
+    }
+    found
+}
+
 /// The ability with one step in place of another.
-fn with_effect(ability: &Ability, at: usize, effect: Effect) -> Ability {
+fn with_effect(ability: &Ability, (at, inner): Step, effect: Effect) -> Ability {
     let mut standing = ability.clone();
     if let Ability::Spell { effects, .. }
     | Ability::Activated { effects, .. }
@@ -108,7 +141,15 @@ fn with_effect(ability: &Ability, at: usize, effect: Effect) -> Ability {
     | Ability::Triggered { effects, .. } = &mut standing
         && let Some(step) = effects.get_mut(at)
     {
-        *step = effect;
+        match (step, inner) {
+            (Effect::May { effects, .. }, Some(inner)) => {
+                if let Some(step) = effects.get_mut(inner) {
+                    *step = effect;
+                }
+            }
+            (step, None) => *step = effect,
+            _ => {}
+        }
     }
     standing
 }
@@ -156,7 +197,7 @@ fn blockers(affected: &Ref) -> bool {
 /// the stand-in's place.
 fn changed_in_place(
     ability: &Ability,
-    at: usize,
+    at: Step,
     affected: &Ref,
     mods: &[Modification],
     duration: &Duration,
@@ -176,8 +217,16 @@ fn changed_in_place(
             let Some(place) = text.find(words) else {
                 continue;
             };
+            if garbled_option(&text[..place]) {
+                continue;
+            }
+            let land = lands(ability, affected);
+            // "that's still a land" only where the objects are lands.
             let predicates = predicates(mods, plural);
-            for predicate in &predicates {
+            for predicate in predicates
+                .iter()
+                .filter(|text| land || !text.contains(" still "))
+            {
                 found.extend(in_place(&text, place, words, predicate, duration));
                 // Targets in a group each change: "up to three target lands you control each become 2/2 creatures".
                 let clause = text[..place].rsplit(['.', ',']).next().unwrap_or("");
@@ -186,7 +235,6 @@ fn changed_in_place(
                     found.extend(in_place(&text, place, words, &each, duration));
                 }
             }
-            let land = lands(ability, affected);
             for animation in animations(mods, plural) {
                 for animation in [animation.clone(), format!("each {animation}")] {
                     found.extend(still_land(
@@ -201,6 +249,15 @@ fn changed_in_place(
             }
         }
     }
+}
+
+/// Whether a "you may" runs into the stand-in's subject in one sentence without "have": "you may Treasures you control get
+/// +7/+13" is no print's wording.
+fn garbled_option(head: &str) -> bool {
+    head.rfind("you may ").is_some_and(|at| {
+        let rest = &head[at + "you may ".len()..];
+        !rest.starts_with("have ") && !rest.contains(". ")
+    })
 }
 
 /// The stand-in text with the predicate in place of the stand-in's words at `place` and the duration in place of the
@@ -300,11 +357,17 @@ fn still_land(
 /// Whether the objects the change applies to are lands: a land target, a group of lands.
 fn lands(ability: &Ability, affected: &Ref) -> bool {
     let land = Pred::Type(CardType::Land);
+    let named = |preds: &[Pred]| {
+        preds.iter().any(|pred| {
+            *pred == land
+                || matches!(pred, Pred::Subtype(kind) if super::cp3_continuous::is_basic_land_type(kind))
+        })
+    };
     match affected {
-        Ref::Target(index) => targets_of(ability)
-            .get(usize::from(*index))
-            .is_some_and(|spec| matches!(&spec.what, Targetable::Object(Selector(preds)) if preds.contains(&land))),
-        Ref::Each(Selector(preds)) => preds.contains(&land),
+        Ref::Target(index) => targets_of(ability).get(usize::from(*index)).is_some_and(
+            |spec| matches!(&spec.what, Targetable::Object(Selector(preds)) if named(preds)),
+        ),
+        Ref::Each(Selector(preds)) => named(preds),
         _ => false,
     }
 }
@@ -559,10 +622,11 @@ fn backs(duration: &Duration) -> Vec<String> {
 fn fronts(duration: &Duration) -> Vec<String> {
     match duration {
         Duration::Forever => vec![String::new()],
-        Duration::WhileSourceOnBattlefield => vec![
-            "For as long as ~ remains on the battlefield, ".to_owned(),
-            "As long as ~ remains on the battlefield, ".to_owned(),
-        ],
+        // The print opens with "As long as", never "For as long as":
+        // "As long as this enchantment remains on the battlefield, ...".
+        Duration::WhileSourceOnBattlefield => {
+            vec!["As long as ~ remains on the battlefield, ".to_owned()]
+        }
         _ => backs(duration)
             .into_iter()
             .filter(|back| !back.starts_with(" this "))
@@ -575,7 +639,7 @@ fn fronts(duration: &Duration) -> Vec<String> {
 /// place; or the whole sentence in the effect's place.
 fn controlled(
     ability: &Ability,
-    at: usize,
+    at: Step,
     affected: &Ref,
     new: &Ref,
     duration: &Duration,
@@ -765,7 +829,7 @@ fn subjects(ability: &Ability, affected: &Ref) -> Vec<(String, bool)> {
 /// The writers' words for the ability with a proliferate in the effect's place, each sentence in the proliferate's.
 fn own_sentence(
     ability: &Ability,
-    at: usize,
+    at: Step,
     sentences: &[String],
     written: fn(&Ability) -> Vec<String>,
     found: &mut Vec<String>,

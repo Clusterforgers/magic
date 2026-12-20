@@ -13,7 +13,7 @@ use super::selectors::{Form, color_name, phrase_text};
 use super::triggers::article;
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
-use crate::value::{Amount, Cmp, Condition, StatKind, TallyEvent, TurnTally};
+use crate::value::{Amount, Cmp, Condition, CounterKind, StatKind, TallyEvent, TurnTally};
 
 /// A condition in words: with the object it is about named, and with "it" for that object.
 struct Held {
@@ -169,7 +169,13 @@ fn cp3_static_wordings(ability: &Ability, texts: &mut Vec<String>) {
             }
         }
     }
-    for text in found {
+    // A named card is "him" or "her" in the print where the writers say "it": "as long as ~ has a conqueror counter on him".
+    let named: Vec<String> = found
+        .iter()
+        .filter(|text| text.contains("~ has ") && text.contains(" on it"))
+        .flat_map(|text| [" on him", " on her"].map(|own| text.replacen(" on it", own, 1)))
+        .collect();
+    for text in found.into_iter().chain(named) {
         if !texts.contains(&text) {
             texts.push(text);
         }
@@ -211,6 +217,7 @@ fn is_common_word(word: &str) -> bool {
     matches!(
         word,
         "Creatures"
+            | "You"
             | "Other"
             | "Creature"
             | "Tapped"
@@ -283,6 +290,17 @@ fn normal(condition: &Condition) -> Condition {
                     },
                     op: *op,
                     right: Amount::Fixed(i32::try_from(*to).unwrap_or(i32::MAX)),
+                };
+            }
+            // "~ has a conqueror counter on it": a counter of a kind is one or more of them.
+            if let [Pred::HasCounter(kind)] = selector.0.as_slice() {
+                return Condition::Compare {
+                    left: Amount::Counters {
+                        on: subject.clone(),
+                        counter: kind.clone(),
+                    },
+                    op: Cmp::Ge,
+                    right: Amount::Fixed(1),
                 };
             }
             let creature = Pred::Type(CardType::Creature);
@@ -478,7 +496,7 @@ fn matched(subject: &Ref, selector: &Selector) -> Vec<Held> {
 }
 
 /// Whether the subtype is a basic land type.
-fn is_basic_land_type(kind: &Subtype) -> bool {
+pub(super) fn is_basic_land_type(kind: &Subtype) -> bool {
     matches!(
         kind.0.as_str(),
         "Plains" | "Island" | "Swamp" | "Mountain" | "Forest"
@@ -601,6 +619,15 @@ fn compared(left: &Amount, op: Cmp, right: &Amount) -> Vec<Held> {
         }
     };
     match left {
+        // Level up and station say these counters as a keyword line ("LEVEL 4+", "STATION 8+"), never as a condition.
+        Amount::Counters {
+            on: Ref::This,
+            counter,
+        } if *counter == CounterKind::Charge
+            || *counter == CounterKind::Other("level".to_owned()) =>
+        {
+            Vec::new()
+        }
         Amount::Counters { on, counter } => {
             let Some(kind) = super::counters::kind_text(counter) else {
                 return Vec::new();
