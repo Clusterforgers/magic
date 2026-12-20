@@ -1,4 +1,4 @@
-//! Goal: a trigger on an event of its own card that can't happen on the battlefield triggers where the card goes, whatever zone its rule names (none, the battlefield, the hand or the right one; CR 113.6j), at 2 and 3 seats: "When a spell or ability an opponent controls causes you to discard this card" only for a discard an opponent's ability causes, never for its owner's own ability or a discard cost, also when Rest in Peace exiles the card instead (Quagnoth); "put into your graveyard from your library" for a mill and not a discard; "put into your hand from your graveyard" for a return to hand and not to the battlefield; "put into a graveyard from anywhere" from a hand, a library and the battlefield; "When you cast this spell, if it was kicked" only when kicked; "When you cycle this card"; and each event of an `AnyOf` in its own zone (cast or cycle, dies or discarded).
+//! Goal: a trigger on an event of its own card that can't happen on the battlefield triggers where the card goes, whatever zone its rule names (none, the battlefield, the hand or the right one; CR 113.6j), at 2 and 3 seats: "When a spell or ability an opponent controls causes you to discard this card" only for a discard an opponent's ability causes, never for its owner's own ability or a discard cost, also when Rest in Peace exiles the card instead (Quagnoth); "put into your graveyard from your library" for a mill and not a discard; "put into your hand from your graveyard" for a return to hand and not to the battlefield; "put into a graveyard from anywhere" from a hand, a library and the battlefield; "When you cast this spell, if it was kicked" only when kicked; "When you cycle this card"; and each event of an `AnyOf` in its own zone, nested ones too (cast or cycle, dies or discarded, dies or put into the graveyard from the hand or library).
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -453,22 +453,28 @@ fn each_event_of_an_any_of_triggers_in_its_own_zone(
     Ok(())
 }
 
+/// "When this creature dies and when you discard this card" (Bartered Cow).
+const DIES_OR_DISCARDED: &str = r#"{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},{"Discarded":{"what":["This"]}}]}"#;
+/// "When ~ dies or is put into your graveyard from your hand or library" (Gixian Recycler), the moves nested.
+const DIES_OR_PUT_FROM_HAND_OR_LIBRARY: &str = r#"{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Hand","to":"Graveyard"}},{"ZoneChange":{"what":["This"],"from":"Library","to":"Graveyard"}}]}]}"#;
+
 #[rstest]
-fn a_card_that_dies_or_is_discarded_triggers_both_ways(
-    #[values(Way::Discarded, Way::Destroyed)] way: Way,
+fn a_card_that_dies_or_goes_to_its_graveyard_otherwise_triggers_both_ways(
+    #[values(Way::Milled, Way::Discarded, Way::Destroyed)] way: Way,
+    #[values(DIES_OR_DISCARDED, DIES_OR_PUT_FROM_HAND_OR_LIBRARY)] when: &str,
 ) -> Result<(), ScriptError> {
-    // "When this creature dies and when you discard this card" (Bartered Cow): the death looked back at on the
-    // battlefield, the discard in the graveyard.
-    let cow = subject(
+    // The death is looked back at on the battlefield, the discard and the mill trigger in the graveyard.
+    let card = subject(
         CardType::Creature,
         &[trigger(
             NONE,
-            r#"{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},{"Discarded":{"what":["This"]}}]}"#,
+            when,
             r#""effects":[{"GainLife":{"amount":3}}]"#,
         )],
     );
-    let mut driver = Driver::from_scenario(moved(2, cow, way))?;
+    let mut driver = Driver::from_scenario(moved(2, card, way))?;
     act(&mut driver, way)?;
-    assert_eq!(life(&driver, OWNER), 23);
+    let triggers = !(matches!(way, Way::Milled) && when == DIES_OR_DISCARDED);
+    assert_eq!(life(&driver, OWNER), if triggers { 23 } else { 20 });
     Ok(())
 }

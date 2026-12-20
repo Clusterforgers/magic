@@ -20,10 +20,11 @@
               }
             },
             "effects": [
+              { "May": { "effects": [{ "Sacrifice": { "filter": ["This"] } }] } },
               {
-                "Pay": {
-                  "cost": ["SacrificeSelf"],
-                  "paid": [
+                "If": {
+                  "condition": "Performed",
+                  "then": [
                     {
                       "CreateToken": {
                         "token": {

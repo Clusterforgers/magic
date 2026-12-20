@@ -59,30 +59,26 @@ pub(crate) fn r1136j_own_zones(pattern: &TriggerPattern) -> Option<&'static [Zon
     }
 }
 
-/// Whether one condition functions in `zone` for an ability that works from `from`.
-fn functions_in(pattern: &TriggerPattern, from: ZoneKind, zone: ZoneKind) -> bool {
-    r1136j_own_zones(pattern).map_or(from == zone, |zones| zones.contains(&zone))
-}
-
-/// Whether the trigger condition `when` of an ability that works from `from` functions in `zone`: one of its events
-/// does.
+/// Whether the trigger condition `when` of an ability that works from `from` functions in `zone`: it does, or one of
+/// the events of an `AnyOf`, nested ones too, does.
 pub(crate) fn r1136j_triggers_in(when: &TriggerPattern, from: ZoneKind, zone: ZoneKind) -> bool {
     match when {
-        TriggerPattern::AnyOf(events) => events.iter().any(|event| functions_in(event, from, zone)),
-        other => functions_in(other, from, zone),
+        TriggerPattern::AnyOf(events) => events
+            .iter()
+            .any(|event| r1136j_triggers_in(event, from, zone)),
+        other => r1136j_own_zones(other).map_or(from == zone, |zones| zones.contains(&zone)),
     }
 }
 
 /// Whether the trigger condition functions in a zone other than the battlefield.
 pub(crate) fn r1136j_triggers_elsewhere(when: &TriggerPattern, from: ZoneKind) -> bool {
-    let elsewhere = |event: &TriggerPattern| {
-        r1136j_own_zones(event).map_or(!from.is_battlefield(), |zones| {
-            zones.iter().any(|zone| !zone.is_battlefield())
-        })
-    };
     match when {
-        TriggerPattern::AnyOf(events) => events.iter().any(elsewhere),
-        other => elsewhere(other),
+        TriggerPattern::AnyOf(events) => events
+            .iter()
+            .any(|event| r1136j_triggers_elsewhere(event, from)),
+        other => r1136j_own_zones(other).map_or(!from.is_battlefield(), |zones| {
+            zones.iter().any(|zone| !zone.is_battlefield())
+        }),
     }
 }
 
@@ -94,18 +90,20 @@ pub(crate) fn r1136j_working(
     zone: ZoneKind,
 ) -> Option<Cow<'_, TriggerPattern>> {
     let TriggerPattern::AnyOf(events) = when else {
-        return functions_in(when, from, zone).then_some(Cow::Borrowed(when));
+        return r1136j_triggers_in(when, from, zone).then_some(Cow::Borrowed(when));
     };
-    let here: Vec<&TriggerPattern> = events
+    let here: Vec<Cow<'_, TriggerPattern>> = events
         .iter()
-        .filter(|event| functions_in(event, from, zone))
+        .filter_map(|event| r1136j_working(event, from, zone))
         .collect();
-    match here.as_slice() {
-        [] => None,
-        _ if here.len() == events.len() => Some(Cow::Borrowed(when)),
-        [one] => Some(Cow::Borrowed(*one)),
+    let whole =
+        here.len() == events.len() && here.iter().all(|event| matches!(event, Cow::Borrowed(_)));
+    match here.len() {
+        0 => None,
+        _ if whole => Some(Cow::Borrowed(when)),
+        1 => here.into_iter().next(),
         _ => Some(Cow::Owned(TriggerPattern::AnyOf(
-            here.into_iter().cloned().collect(),
+            here.into_iter().map(Cow::into_owned).collect(),
         ))),
     }
 }
@@ -113,7 +111,7 @@ pub(crate) fn r1136j_working(
 #[cfg(test)]
 mod tests {
     //! Goal: each event of the card itself that can't happen on the battlefield functions in the zones it can trigger
-    //! from whatever `from` names, an `AnyOf` keeps only its events of the zone, and every other condition (an
+    //! from whatever `from` names, an `AnyOf` keeps only its events of the zone (nested ones too), and every other condition (an
     //! enters, a death, a leaves-the-battlefield, another card's discard) works from `from` alone.
     use super::*;
     use ZoneKind::{Battlefield, Exile, Graveyard, Hand, Library, Stack};
@@ -209,6 +207,9 @@ mod tests {
     )]
     #[case::dies_or_discarded_in_the_graveyard(r#"{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},{"Discarded":{"what":["This"]}}]}"#, Graveyard, Some(r#"{"Discarded":{"what":["This"]}}"#))]
     #[case::dies_or_milled_or_discarded(r#"{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},{"ZoneChange":{"what":["This"],"from":"Hand","to":"Graveyard"}},{"ZoneChange":{"what":["This"],"from":"Library","to":"Graveyard"}}]}"#, Graveyard, Some(r#"{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Hand","to":"Graveyard"}},{"ZoneChange":{"what":["This"],"from":"Library","to":"Graveyard"}}]}"#))]
+    #[case::dies_or_put_into_the_graveyard_from_hand_or_library_in_the_graveyard(r#"{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Hand","to":"Graveyard"}},{"ZoneChange":{"what":["This"],"from":"Library","to":"Graveyard"}}]}]}"#, Graveyard, Some(r#"{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Hand","to":"Graveyard"}},{"ZoneChange":{"what":["This"],"from":"Library","to":"Graveyard"}}]}"#))]
+    #[case::dies_or_put_into_the_graveyard_from_hand_or_library_on_the_battlefield(r#"{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Hand","to":"Graveyard"}},{"ZoneChange":{"what":["This"],"from":"Library","to":"Graveyard"}}]}]}"#, Battlefield, Some(r#"{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}}"#))]
+    #[case::cast_or_nested_cycle_or_attacks_in_the_graveyard(r#"{"AnyOf":[{"SpellCast":{"what":["This"]}},{"AnyOf":[{"Cycled":{"what":["This"]}},{"Attacks":{"what":["This"]}}]}]}"#, Graveyard, Some(r#"{"Cycled":{"what":["This"]}}"#))]
     #[case::cast_or_attacks_in_hand(
         r#"{"AnyOf":[{"SpellCast":{"what":["This"]}},{"Attacks":{"what":["This"]}}]}"#,
         Hand,
