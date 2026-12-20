@@ -1,9 +1,13 @@
 //! Engine cost per action: plays seeded Commander bot games as a server table does (the windows pass for idle seats,
 //! no invariant checks) and prints the answers, events and wall time, which `perf stat` and callgrind divide by
-//! (`docs/performance.md`, Profile): `action_cost [games] [seats] [first seed] [--invariants] [--setup]`: `--setup` builds the
-//! decks and plays nothing (the cost to subtract), `--invariants` checks every invariant as the test campaigns do.
+//! (`docs/performance.md`, Profile): `action_cost [games] [seats] [first seed] [--invariants] [--setup] [--digest]`:
+//! `--setup` builds the decks and plays nothing (the cost to subtract), `--invariants` checks every invariant as the test
+//! campaigns do, `--digest` prints a digest of every event of the games, which a change that only makes the engine
+//! faster keeps.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::cast_precision_loss)]
 
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::time::Instant;
 
 use mtg_testkit::harness::{PlayOptions, play_game_with};
@@ -12,6 +16,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let invariants = args.iter().any(|a| a == "--invariants");
     let setup_only = args.iter().any(|a| a == "--setup");
+    let digested = args.iter().any(|a| a == "--digest");
     let numbers: Vec<u64> = args.iter().filter_map(|a| a.parse().ok()).collect();
     let games = numbers.first().copied().unwrap_or(4);
     let seats = usize::try_from(numbers.get(1).copied().unwrap_or(4)).unwrap();
@@ -31,6 +36,7 @@ fn main() {
     };
     let started = Instant::now();
     let (mut answers, mut passes, mut events, mut turns) = (0, 0, 0, 0);
+    let mut digest = DefaultHasher::new();
     for (seed, setup) in setups {
         if setup_only {
             continue;
@@ -41,8 +47,14 @@ fn main() {
                 passes += outcome.auto_passes;
                 events += outcome.events.len();
                 turns += outcome.turns;
+                if digested {
+                    format!("{:?}", outcome.events).hash(&mut digest);
+                }
             }
-            Err(failure) => println!("seed {seed}: {}", failure.kind),
+            Err(failure) => {
+                println!("seed {seed}: {}", failure.kind);
+                format!("seed {seed}: {}", failure.kind).hash(&mut digest);
+            }
         }
     }
     let secs = started.elapsed().as_secs_f64();
@@ -56,4 +68,7 @@ fn main() {
             .collect::<Vec<_>>()
             .join(" ")
     );
+    if digested {
+        println!("digest {:016x}", digest.finish());
+    }
 }

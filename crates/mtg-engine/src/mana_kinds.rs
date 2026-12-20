@@ -103,7 +103,7 @@ pub(crate) fn identity_types(state: &GameState, player: PlayerId) -> Vec<ManaTyp
         let Some(object) = state.object(id).filter(|o| o.owner() == player) else {
             continue;
         };
-        colors.extend(object.card().color_identity().iter());
+        colors.extend(state.commander_identity(object).iter());
     }
     COLORS
         .into_iter()

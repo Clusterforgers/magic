@@ -317,13 +317,23 @@ pub(crate) fn death_cause_at(
 
 /// The objects of players who left the game leave with them (CR 800.4a).
 fn departures(state: &GameState) -> Vec<Event> {
-    let mut left: Vec<Event> = state
-        .objects()
-        .filter(|o| !state.is_alive(o.owner()))
-        .map(|o| Event::ObjectLeftGame { object: o.id() })
-        .collect();
+    let mut left: Vec<Event> = if everyone_in(state) {
+        Vec::new()
+    } else {
+        state
+            .objects()
+            .filter(|o| !state.is_alive(o.owner()))
+            .map(|o| Event::ObjectLeftGame { object: o.id() })
+            .collect()
+    };
     left.extend(crate::spirits::fading(state));
     left
+}
+
+/// Whether every seat is still in the game: every object is owned and controlled by a seat, so none is one of a seat that
+/// left.
+fn everyone_in(state: &GameState) -> bool {
+    state.players().iter().all(Player::is_in_game)
 }
 
 /// The departures the control loop runs before everything else, a resolution in progress and every state-based action
@@ -382,6 +392,9 @@ pub(crate) fn housekeeping(state: &GameState) -> Vec<Event> {
         return expired;
     }
     // CR 800.4: with their control effects over, what a player who left still controls is exiled.
+    if everyone_in(state) {
+        return Vec::new();
+    }
     state
         .objects()
         .filter(|o| matches!(o.zone(), Zone::Battlefield | Zone::Stack))

@@ -68,13 +68,12 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Tooling
 
-- [ ] (pf1b) An engine answer in four-seat Commander bot games takes under 2.2 M instructions and 1,100 allocations (now 3.16 M and 1,416): t5d, colour identity kept per card, keyword lookups without SipHash, no cost clones in the cost-modifier check; held by a counting test
+- [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1j) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (now 197 s alone and 430 s in a gate; 76 drafts whose wordings explode take 1,570 of its 2,000 CPU-s, each on one core)
 - [ ] (pf1f) The entry chunk is under 65 kB gzip and `web/src/bundleBudget.test.ts` holds 65 (now 69.97 of 70 kB)
 - [ ] (pf1g) A game update commits the table once and a decision at most twice (now twice and three times: a layout effect sets off a nested update), held by `web/src/features/table/updateProfile.test.tsx`
 - [ ] (pf1h) No ability has over 2,000 wordings (now up to 34,150; the writers take 80% of judging, and 15,205 of the 31,054 compiled abilities equal one written before), held by the `mtg-cli` example `checker_cost`
-- [ ] (pf1k) A pass for a seat takes under 0.8 M instructions (now 1.67 M, 6.7 passes a move, 45% of a move, all of it engine steps: replacement gathering 3.6 M a move, trigger detection 2.5 M, the next seat's priority options 2.1 M)
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold), so no late writer misses a fold and an ability's wordings stay bounded
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)
@@ -85,7 +84,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ts1n) `scripts/check.sh` puts `scripts/warm-bin` first in `PATH` and runs `scripts/tests/warm_target.sh`, so a warm worktree needs no prefix
 - [ ] (ts1m) A workspace-hack crate (cargo-hakari) fixes dependency features, so `cargo test -p mtg-engine` in a warm worktree compiles nothing
 - [ ] (dep) Cargo and web dependencies are current; runs alone between rounds (`docs/agents.md`)
-- [ ] (t5d) Bot games need fewer CPU seconds still: the layers pass of each face view of a card outside the battlefield, and trigger detection reading every card outside the battlefield on each event
 - [ ] (ts1p) `Library::with_drafts` loads drafts on every core, so the `mtg-cli` drafts test ends within 90 s (now 170 s, half of it loading one draft at a time)
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
 - [ ] (fx1) `fixture_real::every_fixture_record_equals_the_cached_oracle_card` passes: eight corpus fixture records (Invigorating Surge, Tyvar Kell and others) name another printing than the cached Oracle Cards file, so fixtures and cache come from one Scryfall dump

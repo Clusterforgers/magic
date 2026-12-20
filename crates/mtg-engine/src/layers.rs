@@ -630,6 +630,11 @@ impl Layers {
         self.held.get(&id)
     }
 
+    /// The objects the layers made something of, in id order.
+    pub(crate) fn held_ids(&self) -> impl Iterator<Item = ObjectId> + '_ {
+        self.held.keys().copied()
+    }
+
     /// The keywords the layers gave to the player `id`.
     pub(crate) fn player_keywords(&self, id: PlayerId) -> &[Keyword] {
         self.players
@@ -655,6 +660,8 @@ pub(crate) struct LayersCache {
     /// The layers of the face views of this state (`GameState::with_face`), by card and face: a view differs from the
     /// state by the face of one card, so its layers change exactly when the state's do and are dropped with them.
     faced: Mutex<BTreeMap<(ObjectId, Option<u8>), Slot>>,
+    /// The objects whose abilities may work where they are (`card_facts::working`), listed from this state's layers.
+    working: OnceLock<Box<[ObjectId]>>,
 }
 
 /// The layers of one state, filled when first read.
@@ -669,7 +676,8 @@ impl LayersCache {
     /// Forgets the result if there is one.
     pub(crate) fn reset_if_built(&mut self) {
         let faced = self.faced.get_mut().map_or(true, |faced| !faced.is_empty());
-        if self.derived.get().is_some() || self.bare.get().is_some() || faced {
+        let built = self.derived.get().is_some() || self.bare.get().is_some();
+        if built || faced || self.working.get().is_some() {
             self.reset();
         }
     }
@@ -719,6 +727,19 @@ impl GameState {
             let _computing = Computing::enter();
             compute(self)
         })
+    }
+
+    /// The objects whose abilities may work where they are, in id order (`card_facts::working`): listed once for as
+    /// long as the layers are kept, and listed afresh while a pass is under way, whose reading of the objects is its own.
+    pub(crate) fn working_objects(&self) -> std::borrow::Cow<'_, [ObjectId]> {
+        if COMPUTING.with(Cell::get) {
+            return crate::card_facts::working(self).into();
+        }
+        self.layers
+            .working
+            .get_or_init(|| crate::card_facts::working(self).into_boxed_slice())
+            .as_ref()
+            .into()
     }
 }
 
@@ -2011,6 +2032,9 @@ pub(crate) fn outside(
     view: Option<View<'_>>,
 ) -> Characteristics {
     let mut chars = base(object);
+    if !crate::card_facts::may_define(object) {
+        return chars;
+    }
     let abilities = printed_and_provided(object);
     let mut changes: Vec<(Layer, usize, usize, &Wanted)> = Vec::new();
     // Seen from inside the count of another ability, an object is worked out only as far as that count reads it: the

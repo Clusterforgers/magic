@@ -6,6 +6,8 @@
 //! text of the clauses it leaves to the table, reminder text excluded), and the mana ability a basic land type gives.
 //! The identity of a card with several faces is that of all its faces.
 
+use std::sync::LazyLock;
+
 use mtg_core::card::{CardType, Supertype};
 use mtg_core::color::{Color, ColorSet};
 use mtg_core::mana::ManaType;
@@ -319,6 +321,11 @@ fn color_of(mana: ManaType) -> Option<Color> {
     }
 }
 
+/// "Two mana of any one color and two mana of any other color" as serialized, which prints no mana symbol: read once,
+/// since every object of every ability's serialized form is compared with it.
+static TWO_PAIRS: LazyLock<Option<Value>> =
+    LazyLock::new(|| serde_json::to_value(crate::effect::Produce::two_pairs_of_colors()).ok());
+
 /// Adds the colors of the mana symbols in the strings of an ability's serialized form, and of the mana an effect
 /// names by type (`Fixed`, `OneOf`, `OneOfLists`, `OrChosenColor`), asks about or counts (`ManaSpent`,
 /// `R119SpentOnTriggering`: "for each {R} spent" names {R}, CR 903.4).
@@ -328,9 +335,7 @@ fn scan(value: &Value, set: &mut ColorSet) {
         Value::Array(items) => items.iter().for_each(|item| scan(item, set)),
         Value::Object(fields) => {
             // "Two mana of any one color and two mana of any other color" prints no mana symbol.
-            if serde_json::to_value(crate::effect::Produce::two_pairs_of_colors())
-                .is_ok_and(|any| any == *value)
-            {
+            if TWO_PAIRS.as_ref().is_some_and(|any| any == value) {
                 return;
             }
             for (key, inner) in fields {
