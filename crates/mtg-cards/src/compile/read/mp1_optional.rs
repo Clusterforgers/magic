@@ -1315,7 +1315,7 @@ fn mp1_they(body: &str) -> Vec<String> {
 }
 
 /// The plain form of a verb said of one player: "draws" as "draw", "has" as "have".
-fn mp1_plain_verb(verb: &str) -> Option<String> {
+pub(super) fn mp1_plain_verb(verb: &str) -> Option<String> {
     if verb == "has" {
         return Some("have".to_owned());
     }

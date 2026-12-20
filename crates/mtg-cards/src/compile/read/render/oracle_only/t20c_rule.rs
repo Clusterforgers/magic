@@ -1,6 +1,7 @@
 //! Rules a spell sets beside a keyword grant (checker only): "Until end of turn, your life total can't change, and
 //! permanents you control gain hexproof and indestructible." and "You and permanents you control gain hexproof until
-//! end of turn. If the gift was promised, permanents you control also gain indestructible until end of turn."
+//! end of turn. If the gift was promised, permanents you control also gain indestructible until end of turn.", the
+//! pair also before the spell's other steps.
 
 use serde_json::{Value, json};
 
@@ -31,7 +32,12 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             texts.extend(life_total_and_grant(&value, step));
         }
         [rule, step] => texts.extend(you_and_group(&value, rule, step, None)),
-        [rule, step, promised] => texts.extend(you_and_group(&value, rule, step, Some(promised))),
+        [rule, step, rest @ ..] => {
+            if let [promised] = rest {
+                texts.extend(you_and_group(&value, rule, step, Some(promised)));
+            }
+            texts.extend(you_and_group_then(&value, rule, step, rest));
+        }
         _ => {}
     }
 }
@@ -92,6 +98,24 @@ fn you_and_group(
         }
     }
     found
+}
+
+/// The most wordings of the pair and the steps after it.
+const THEN_MOST: usize = 256;
+
+/// "You and permanents you control gain hexproof until end of turn." and the steps after it as written alone: "...
+/// Prevent all damage that black and/or red sources would deal to creatures you control this turn."
+fn you_and_group_then(value: &Value, rule: &Value, step: &Value, rest: &[Value]) -> Vec<String> {
+    let heads = you_and_group(value, rule, step, None);
+    if heads.is_empty() {
+        return Vec::new();
+    }
+    let tails = with_effects(value, rest);
+    heads
+        .iter()
+        .flat_map(|head| tails.iter().map(move |tail| format!("{head} {tail}")))
+        .take(THEN_MOST)
+        .collect()
 }
 
 /// The grant under "If the gift was promised": a `Continuous` of the same group and duration.

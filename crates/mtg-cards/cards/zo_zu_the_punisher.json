@@ -10,9 +10,7 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": [{ "Type": "Land" }], "to": "Battlefield" } },
-            "effects": [
-              { "DealDamage": { "to": { "ControllerOf": "TriggeringFirst" }, "amount": 2 } }
-            ]
+            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 2 } }]
           }
         }
       ]

@@ -30,6 +30,18 @@ fn other_than_this(spec: &TargetSpec) -> Option<String> {
     Some(format!("{} other than ~", spec_text(&rest)?))
 }
 
+/// Whether one target is an object you control and the other one an opponent controls.
+fn apart(first: &TargetSpec, second: &TargetSpec) -> bool {
+    let controller = |spec: &TargetSpec| match &spec.what {
+        Targetable::Object(selector) => selector.0.iter().find_map(|pred| match pred {
+            crate::refs::Pred::ControlledBy(who @ (Ref::You | Ref::Opponents)) => Some(who.clone()),
+            _ => None,
+        }),
+        _ => None,
+    };
+    matches!((controller(first), controller(second)), (Some(one), Some(other)) if one != other)
+}
+
 /// The sentence for the one effect over the two targets, in the order the card names them.
 pub(super) fn text(targets: &[TargetSpec], effects: &[Effect]) -> Option<String> {
     let [first, second] = targets else {
@@ -105,10 +117,15 @@ pub(super) fn text(targets: &[TargetSpec], effects: &[Effect]) -> Option<String>
         ] => {
             let onto = spec_text(second)?;
             // A second target other than the first is "onto a second target permanent", which the reader reads
-            // without the filter (a second target is another object, CR 115.3).
-            let onto = match onto.strip_prefix("another ") {
-                Some(rest) => format!("a second {rest}"),
-                None => format!("a second {onto}"),
+            // without the filter (a second target is another object, CR 115.3); targets of different controllers
+            // are different objects without it ("onto target creature you control").
+            let onto = if apart(first, second) {
+                onto
+            } else {
+                match onto.strip_prefix("another ") {
+                    Some(rest) => format!("a second {rest}"),
+                    None => format!("a second {onto}"),
+                }
             };
             // "Move any number of counters": the controller may stop.
             let counters = if *up_to {

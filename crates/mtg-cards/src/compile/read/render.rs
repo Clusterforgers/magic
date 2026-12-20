@@ -658,8 +658,25 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
     super::written_memo::whole(ability, |ability| {
         let mut texts = written_variants_all(ability);
         super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
+        said_again(&mut texts);
         texts
     })
+}
+
+/// The wordings that only say a written one again: "that much life" for an amount said before, "put that card onto the
+/// battlefield" for a card returned instead, and "they" for the player a condition named.
+fn said_again(texts: &mut Vec<String>) {
+    let more = [
+        instead_pairs::that_much_wordings(texts),
+        instead_pairs::put_instead_wordings(texts),
+        super::cp2_context::cp2_they_wordings(texts),
+    ]
+    .concat();
+    for text in more {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
 }
 
 /// [`written_variants`] before the riders are checked.

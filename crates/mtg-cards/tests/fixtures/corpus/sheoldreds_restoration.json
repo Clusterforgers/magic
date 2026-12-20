@@ -112,18 +112,18 @@
   "textless": false,
   "booster": true,
   "story_spotlight": true,
-  "edhrec_rank": 22025,
+  "edhrec_rank": 22293,
   "preview": {
     "source": "The Vorthos Cast",
     "source_uri": "https://twitter.com/TheVorthosCast/status/1562440843222568960",
     "previewed_at": "2022-08-24"
   },
   "prices": {
-    "usd": "0.20",
-    "usd_foil": "0.23",
+    "usd": "0.21",
+    "usd_foil": "0.21",
     "usd_etched": null,
     "eur": "0.12",
-    "eur_foil": "0.24",
+    "eur_foil": "0.11",
     "tix": "0.03"
   },
   "related_uris": {

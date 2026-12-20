@@ -23,7 +23,7 @@
                       "abilities": [
                         {
                           "Activated": {
-                            "cost": [{ "Mana": "{1}" }, "Tap", "SacrificeSelf"],
+                            "cost": [{ "Mana": "{1}" }, "SacrificeSelf"],
                             "targets": [
                               {
                                 "what": {

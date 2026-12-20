@@ -1,4 +1,4 @@
-//! Goal: the w22 writers give the oracle wording of a shield for the turn that prevents all damage, or all combat damage, dealt to players and permanents, by a kind of source, or both, and of the next damage to one target; another recipient, source, kind of damage or amount never reads back as the clause.
+//! Goal: the w22 writers give the oracle wording of a shield for the turn that prevents all damage, or all combat damage, dealt to players and permanents, by a kind of source ("black and/or red sources" too), or both, and of the next damage to one target; another recipient, source, kind of damage or amount never reads back as the clause.
 use super::*;
 
 /// The spell with one or more shields of all damage.
@@ -56,6 +56,10 @@ fn reads(json: &str, clause: &str) -> bool {
     r#""source":[{"AnyOf":[{"Color":"Black"},{"Color":"Red"}]}]"#,
     "Prevent all damage that black sources and red sources would deal this turn."
 )]
+#[case::colors_and_or(
+    r#""source":[{"AnyOf":[{"Color":"Black"},{"Color":"Red"}]}],"to":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}"#,
+    "Prevent all damage that black and/or red sources would deal to creatures you control this turn."
+)]
 fn w22_a_shield_of_all_damage_reads_as_printed(#[case] damage: &str, #[case] clause: &str) {
     assert!(reads(&spell(&[shield(damage)]), clause), "{clause}");
 }
@@ -102,6 +106,10 @@ fn w22_shields_of_two_recipients_are_one_sentence(#[case] damage: &[&str], #[cas
 #[case::one_color_for_two(
     r#""source":[{"AnyOf":[{"Color":"Black"},{"Color":"Red"}]}]"#,
     "Prevent all damage that black sources would deal this turn."
+)]
+#[case::and_or_of_other_colors(
+    r#""source":[{"AnyOf":[{"Color":"Black"},{"Color":"Red"}]}],"to":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}"#,
+    "Prevent all damage that black and/or green sources would deal to creatures you control this turn."
 )]
 #[case::source_dropped(
     r#""to":"EachPlayer""#,

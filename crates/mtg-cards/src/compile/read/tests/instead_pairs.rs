@@ -1,4 +1,4 @@
-//! Goal: an effect that another replaces under a condition reads and writes back as the card words it (the first sentence, then "if C, instead S2" or "if C, S2 instead"), a search puts one card of the cards found in one place and the rest in another, and a list of lands names the basic lands and/or other land types; a replacement that names a target, lacks its second sentence or states no condition stays with the table.
+//! Goal: an effect that another replaces under a condition reads and writes back as the card words it (the first sentence, then "if C, instead S2" or "if C, S2 instead"), an otherwise branch that repeats the first branch's amount says "that much", a card returned to the battlefield instead is "put that card onto the battlefield", a search puts one card of the cards found in one place and the rest in another, and a list of lands names the basic lands and/or other land types; a replacement that names a target, lacks its second sentence or states no condition stays with the table.
 use super::*;
 use crate::effect::Effect;
 use crate::value::Condition;
@@ -190,4 +190,69 @@ fn a_list_of_lands_names_basic_lands_and_land_types_only(#[case] text: &str) {
 )]
 fn and_or_stands_for_or_in_a_list_of_cards(#[case] text: &str) {
     golden(text, ClauseKind::Spell, false);
+}
+
+#[rstest]
+#[case::the_same_amount(
+    "If this spell was kicked, you gain life equal to that card's mana value. Otherwise, you lose life equal to that card's mana value. Exile ~.",
+    Some(
+        "If this spell was kicked, you gain life equal to that card's mana value. Otherwise, you lose that much life. Exile ~."
+    )
+)]
+#[case::at_the_end(
+    "You gain life equal to its power. Otherwise, each opponent loses life equal to its power.",
+    Some("You gain life equal to its power. Otherwise, each opponent loses that much life.")
+)]
+#[case::another_amount(
+    "You gain life equal to its power. Otherwise, you lose life equal to its toughness.",
+    None
+)]
+#[case::a_longer_amount(
+    "You gain life equal to its power. Otherwise, you lose life equal to its power plus 1.",
+    None
+)]
+#[case::no_otherwise(
+    "You gain life equal to its power. You lose life equal to its power.",
+    None
+)]
+fn an_otherwise_branch_says_that_much_for_the_first_amount(
+    #[case] text: &str,
+    #[case] expected: Option<&str>,
+) {
+    let expected: Vec<String> = expected.map(str::to_owned).into_iter().collect();
+    assert_eq!(
+        crate::compile::read::instead_pairs::that_much_wordings(&[text.to_owned()]),
+        expected
+    );
+}
+
+const RESTORATION: &str = r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"OwnedBy":"You"},{"In":"Graveyard"}]}}],"effects":[{"Move":{"what":{"Target":0},"to":{"Battlefield":{}}}},{"If":{"condition":"Kicked","then":[{"GainLife":{"amount":{"Stat":{"of":{"Target":0},"stat":"ManaValue"}}}}],"otherwise":[{"LoseLife":{"amount":{"Stat":{"of":{"Target":0},"stat":"ManaValue"}}}}]}},{"Exile":{"what":"This"}}]}}"#;
+
+#[rstest]
+#[case::the_same_amount(RESTORATION, true)]
+#[case::another_amount(&RESTORATION.replacen(r#""LoseLife":{"amount":{"Stat":{"of":{"Target":0},"stat":"ManaValue"}}}"#, r#""LoseLife":{"amount":{"Stat":{"of":{"Target":0},"stat":"Power"}}}"#, 1), false)]
+fn a_kicked_branch_and_its_otherwise_read_that_much_life(#[case] json: &str, #[case] reads: bool) {
+    let printed = "Return target creature card from your graveyard to the battlefield. If this spell was kicked, you gain life equal to that card's mana value. Otherwise, you lose that much life. Exile ~.";
+    let variants = written_variants(&ability(json));
+    assert_eq!(
+        variants.iter().any(|text| same_text(text, printed)),
+        reads,
+        "{variants:?}"
+    );
+}
+
+const CONVICTION: &str = r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"OwnedBy":"You"},{"In":"Graveyard"}]}}],"effects":[{"If":{"condition":"Kicked","then":[{"Move":{"what":{"Target":0},"to":{"Battlefield":{"tapped":true}}}}],"otherwise":[{"Move":{"what":{"Target":0},"to":"Hand"}}]}}]}}"#;
+
+#[rstest]
+#[case::put_tapped(CONVICTION.to_owned(), true)]
+#[case::untapped(CONVICTION.replacen(r#"{"tapped":true}"#, "{}", 1), false)]
+#[case::to_the_library(CONVICTION.replacen(r#"{"Battlefield":{"tapped":true}}"#, r#"{"Library":{"place":"Bottom"}}"#, 1), false)]
+fn a_card_put_onto_the_battlefield_instead_reads_back(#[case] json: String, #[case] reads: bool) {
+    let printed = "Return target creature card from your graveyard to your hand. If this spell was kicked, instead put that card onto the battlefield tapped.";
+    let variants = written_variants(&ability(&json));
+    assert_eq!(
+        variants.iter().any(|text| same_text(text, printed)),
+        reads,
+        "{variants:?}"
+    );
 }

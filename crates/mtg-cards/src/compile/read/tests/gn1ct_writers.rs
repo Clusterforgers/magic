@@ -1,4 +1,4 @@
-//! Goal: continuous effects and statics read back as printed — abilities granted in quotes, changes joined in one sentence, sizes that change instead on a condition, keywords whose cost is each card's mana cost, evasion for a turn or a combat, counts of a block, the activated abilities of others, bites after a change, groups sharing a quality, selectors in word order — and a near miss of each is refused.
+//! Goal: continuous effects and statics read back as printed — abilities granted in quotes, changes joined in one sentence, sizes that change instead on a condition, keywords whose cost is each card's mana cost, evasion for a turn (the duration first too) or a combat, counts of a block, the activated abilities of others, bites after a change, groups sharing a quality, selectors in word order — and a near miss of each is refused.
 use super::*;
 
 /// Whether some wording the checker accepts for the ability is the clause.
@@ -156,6 +156,14 @@ fn own_cost_keywords_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::power_or_greater(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":1,"toughness":1}}],"duration":"UntilEndOfTurn"}},{"Continuous":{"affected":{"Target":0},"mods":[{"CantBeBlockedBy":[{"Type":"Creature"},{"Compare":{"stat":"Power","op":"Ge","to":3}}]}],"duration":"UntilEndOfTurn"}}]}}"#,
     "Target creature you control gets +1/+1 until end of turn. It can't be blocked by creatures with power 3 or greater this turn."
+)]
+#[case::duration_first(
+    r#"{"Triggered":{"when":{"Caused":{"inner":{"Batch":{"CountersPut":{"what":[{"Type":"Creature"}],"each":true}}},"by":"You"}},"effects":[{"Continuous":{"affected":"Triggering","mods":[{"CantBeBlockedBy":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}],"duration":"UntilEndOfTurn"}}]}}"#,
+    "Whenever you put one or more counters on a creature, until end of turn, that creature can't be blocked by creatures your opponents control."
+)]
+#[case::duration_first_after_a_cost(
+    r#"{"Activated":{"cost":["Tap"],"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"CantBeBlockedBy":[{"Subtype":"Wall"}]}],"duration":"UntilEndOfTurn"}}]}}"#,
+    "{T}: Until end of turn, target creature can't be blocked by Walls."
 )]
 fn evasion_for_a_turn_reads_back(#[case] json: &str, #[case] clause: &str) {
     reads_back(json, clause);
@@ -385,6 +393,14 @@ fn groups_and_word_order_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::order_targets_in_your_graveyard(
     &r#"{"Activated":{"cost":[{"Mana":"{2}"},"Tap","ExileSelf"],"targets":[{"what":{"Object":[{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":5}}],"effects":[{"Move":{"what":{"Target":0},"to":{"Library":{"place":"Shuffled"}}}}]}}"#.replace(r#""max":5"#, r#""max":4"#),
     "{2}, {T}, Exile ~: Shuffle up to five target cards from your graveyard into your library."
+)]
+#[case::duration_first_other_blockers(
+    r#"{"Activated":{"cost":["Tap"],"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"CantBeBlockedBy":[{"Subtype":"Wall"}]}],"duration":"UntilEndOfTurn"}}]}}"#,
+    "{T}: Until end of turn, target creature can't be blocked by Goblins."
+)]
+#[case::duration_first_for_a_combat(
+    r#"{"Triggered":{"when":{"AttacksAlone":{"what":["This"]}},"effects":[{"Continuous":{"affected":"This","mods":["CantBeBlocked"],"duration":"UntilEndOfCombat"}}]}}"#,
+    "Whenever ~ attacks alone, until end of turn, it can't be blocked."
 )]
 fn near_misses_are_refused(#[case] json: &str, #[case] clause: &str) {
     assert!(!written(json, clause), "{clause}");
