@@ -188,59 +188,72 @@ fn compiled(
     }
 }
 
-/// What to do about the stored `cards` (every deck card, so that rows of cards that are gone are found) and the rows
-/// `stamps` hold, for the cards in `selected` (all of them when `None`).
-pub fn plan(
-    cards: &[PrintedCard],
-    selected: Option<&BTreeSet<String>>,
-    stamps: &[RuleStamp],
-    hand_written: &Library,
-    scope: &str,
-) -> Plan {
-    let names = names_of(cards);
-    let stored: BTreeSet<&str> = cards.iter().map(|card| card.oracle_id.as_str()).collect();
-    let rows: BTreeMap<&str, &RuleStamp> = stamps
-        .iter()
-        .map(|stamp| (stamp.oracle_id.as_str(), stamp))
-        .collect();
-    let mut plan = Plan {
-        report: CompileReport {
-            scope: scope.to_owned(),
-            ..CompileReport::default()
-        },
-        ..Plan::default()
-    };
-    for stamp in stamps {
-        let id = stamp.oracle_id.as_str();
-        if !stored.contains(id) {
-            plan.report.removed_gone += 1;
-            plan.remove.push(stamp.oracle_id.clone());
-        } else if hand_written.card(id).is_some() {
-            plan.report.removed_hand_written += 1;
-            plan.remove.push(stamp.oracle_id.clone());
+/// What a run does about one card: write its row, remove its row, or nothing.
+#[derive(Debug, Clone, PartialEq)]
+enum Step {
+    /// Write this row.
+    Put(NewRules),
+    /// Remove the row of this card.
+    Remove(OracleId),
+}
+
+/// What decides each card of a run: the names a rule may name, the stored deck cards and the rows held for them.
+struct Planner<'a> {
+    names: BTreeSet<String>,
+    stored: BTreeSet<&'a str>,
+    stamps: &'a [RuleStamp],
+    rows: BTreeMap<&'a str, &'a RuleStamp>,
+    hand_written: &'a Library,
+}
+
+impl<'a> Planner<'a> {
+    /// The planner of the stored `cards` (every deck card, so that rows of cards that are gone are found) and the rows
+    /// `stamps` hold.
+    fn new(cards: &'a [PrintedCard], stamps: &'a [RuleStamp], hand_written: &'a Library) -> Self {
+        Planner {
+            names: names_of(cards),
+            stored: cards.iter().map(|card| card.oracle_id.as_str()).collect(),
+            rows: stamps
+                .iter()
+                .map(|stamp| (stamp.oracle_id.as_str(), stamp))
+                .collect(),
+            stamps,
+            hand_written,
         }
     }
-    let Plan {
-        put,
-        remove,
-        report,
-    } = &mut plan;
-    for printed in cards
-        .iter()
-        .filter(|card| selected.is_none_or(|ids| ids.contains(&card.oracle_id)))
-    {
+
+    /// The rows that belong to no card the compiler may write: their card is gone or a hand-written file covers it.
+    fn stray_rows(&self, report: &mut CompileReport) -> Vec<OracleId> {
+        let mut remove = Vec::new();
+        for stamp in self.stamps {
+            let id = stamp.oracle_id.as_str();
+            if !self.stored.contains(id) {
+                report.removed_gone += 1;
+                remove.push(stamp.oracle_id.clone());
+            } else if self.hand_written.card(id).is_some() {
+                report.removed_hand_written += 1;
+                remove.push(stamp.oracle_id.clone());
+            }
+        }
+        remove
+    }
+
+    /// What to do about the row of `printed`, counted in `report`; `None` keeps the row as it is, or keeps none.
+    fn step(&self, printed: &PrintedCard, report: &mut CompileReport) -> Option<Step> {
         report.looked_at += 1;
-        if let Some(file) = hand_written.card(&printed.oracle_id) {
+        if let Some(file) = self.hand_written.card(&printed.oracle_id) {
             report.hand_written += 1;
-            let problems = hand_written.check_generated(file, printed, &names);
+            let problems = self
+                .hand_written
+                .check_generated(file, printed, &self.names);
             if !problems.is_empty() {
                 report
                     .hand_written_invalid
                     .push(invalid(printed, &problems));
             }
-            continue;
+            return None;
         }
-        let row = rows.get(printed.oracle_id.as_str());
+        let row = self.rows.get(printed.oracle_id.as_str());
         let fingerprint = input_fingerprint(printed);
         if let Some(row) = row
             && row.fingerprint == fingerprint
@@ -252,9 +265,9 @@ pub fn plan(
                 ImplStatus::Partial => report.partial += 1,
                 ImplStatus::Manual => {}
             }
-            continue;
+            return None;
         }
-        match compiled(printed, hand_written, &names, report) {
+        match compiled(printed, self.hand_written, &self.names, report) {
             Some((status, rules)) => {
                 if status == ImplStatus::Partial {
                     report.partial += 1;
@@ -266,22 +279,62 @@ pub fn plan(
                 } else {
                     report.written += 1;
                 }
-                put.push(NewRules {
+                Some(Step::Put(NewRules {
                     oracle_id: OracleId(printed.oracle_id.clone()),
                     rules,
                     status,
                     fingerprint,
                     compiler_version: COMPILER_VERSION.to_owned(),
-                });
+                }))
             }
             None if row.is_some() => {
                 report.removed_unread += 1;
-                remove.push(OracleId(printed.oracle_id.clone()));
+                Some(Step::Remove(OracleId(printed.oracle_id.clone())))
             }
+            None => None,
+        }
+    }
+}
+
+/// The cards of `cards` in `selected` (all of them when `None`).
+fn chosen<'a>(
+    cards: &'a [PrintedCard],
+    selected: Option<&'a BTreeSet<String>>,
+) -> impl Iterator<Item = &'a PrintedCard> {
+    cards
+        .iter()
+        .filter(move |card| selected.is_none_or(|ids| ids.contains(&card.oracle_id)))
+}
+
+/// What to do about the stored `cards` (every deck card, so that rows of cards that are gone are found) and the rows
+/// `stamps` hold, for the cards in `selected` (all of them when `None`), as one plan; [`compile`] takes the steps in
+/// batches instead, so that it never holds every compiled row at once.
+pub fn plan(
+    cards: &[PrintedCard],
+    selected: Option<&BTreeSet<String>>,
+    stamps: &[RuleStamp],
+    hand_written: &Library,
+    scope: &str,
+) -> Plan {
+    let planner = Planner::new(cards, stamps, hand_written);
+    let mut report = CompileReport {
+        scope: scope.to_owned(),
+        ..CompileReport::default()
+    };
+    let mut remove = planner.stray_rows(&mut report);
+    let mut put = Vec::new();
+    for printed in chosen(cards, selected) {
+        match planner.step(printed, &mut report) {
+            Some(Step::Put(row)) => put.push(row),
+            Some(Step::Remove(id)) => remove.push(id),
             None => {}
         }
     }
-    plan
+    Plan {
+        put,
+        remove,
+        report,
+    }
 }
 
 /// The oracle ids of the cards of every stored precon.
@@ -297,6 +350,16 @@ async fn precon_cards(db: &Database) -> Result<BTreeSet<String>, CliError> {
 
 /// Compiles the cards the arguments select, writes the rules that validate and removes the rows that no longer belong.
 pub async fn compile(db: &Database, args: &CompileArgs) -> Result<CompileReport, CliError> {
+    compile_in_batches(db, args, BATCH).await
+}
+
+/// [`compile`] writing `batch` rows per transaction, each batch once it is full, so a run never holds more compiled rows.
+pub async fn compile_in_batches(
+    db: &Database,
+    args: &CompileArgs,
+    batch: usize,
+) -> Result<CompileReport, CliError> {
+    let batch = batch.max(1);
     let hand_written = builtin::library().map_err(|errors| {
         CliError::Config(format!("the embedded rules files do not load:\n{errors}"))
     })?;
@@ -346,14 +409,33 @@ pub async fn compile(db: &Database, args: &CompileArgs) -> Result<CompileReport,
             (Some(ids), "the cards of the stored precons".to_owned())
         }
     };
-    let plan = plan(&cards, selected.as_ref(), &stamps, hand_written, &scope);
-    for batch in plan.remove.chunks(BATCH) {
-        repo.remove(batch).await?;
+    let planner = Planner::new(&cards, &stamps, hand_written);
+    let mut report = CompileReport {
+        scope,
+        ..CompileReport::default()
+    };
+    for rows in planner.stray_rows(&mut report).chunks(batch) {
+        repo.remove(rows).await?;
     }
-    for batch in plan.put.chunks(BATCH) {
-        repo.put(batch).await?;
+    // A full run holds no more than one batch of compiled rows (docs/performance.md, Card memory).
+    let (mut put, mut remove) = (Vec::with_capacity(batch), Vec::new());
+    for printed in chosen(&cards, selected.as_ref()) {
+        match planner.step(printed, &mut report) {
+            Some(Step::Put(row)) => put.push(row),
+            Some(Step::Remove(id)) => remove.push(id),
+            None => {}
+        }
+        if put.len() == batch {
+            repo.put(&put).await?;
+            put.clear();
+        }
     }
-    let mut report = plan.report;
+    if !put.is_empty() {
+        repo.put(&put).await?;
+    }
+    for rows in remove.chunks(batch) {
+        repo.remove(rows).await?;
+    }
     report.drafts = drafts::store(db, hand_written, &mtg_engine::caps(), &cards).await?;
     Ok(report)
 }

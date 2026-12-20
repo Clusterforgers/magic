@@ -1,4 +1,4 @@
-//! Goal: a proved partial draft plays in state `Partial` on a read (fail-soft, pinned) only when it is approved, its text and engine fit, and it keeps strictly less by hand than the compiled `Partial` row, and never over a rules file; a `wrong` verdict or an edit turns the card back to the row.
+//! Goal: a proved partial draft plays in state `Partial` on a read (fail-soft, pinned) only when it is approved, its text and engine fit, and it keeps strictly less by hand than the compiled `Partial` row, and never over a rules file; a `wrong` verdict or an edit turns the card back to the row. Checking which rows load finds the same rows left out as building the library does, whatever they read back as.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::ability::Ability;
@@ -250,4 +250,55 @@ fn a_partial_draft_never_outranks_a_partial_rules_file_even_with_less_by_hand() 
     let (state, by_hand, read) = played(&library, &printed(&text()), &Caps::everything());
 
     assert_eq!((state, by_hand, read), (Support::Partial, 2, false));
+}
+
+/// Rows of every admission: whole, a proved partial that keeps less by hand than the compiled row, one that keeps as
+/// much, one without a proof, one whose proof is not trusted, one whose proof leaves other lines by hand and one that
+/// does not parse.
+fn rows_of_every_admission(differs: bool) -> Vec<DraftRules> {
+    let mut whole = draft(&[], ReadState::Approved);
+    whole.rules = serde_json::to_value(Card {
+        impl_status: ImplStatus::Full,
+        ..card(&[])
+    })
+    .unwrap();
+    whole.proof = None;
+    let mut unproved = draft(&[1], ReadState::Pending);
+    unproved.proof = None;
+    let mut untrusted = draft(&[1], ReadState::Pending);
+    untrusted.forge = false;
+    let mut other_lines = draft(&[1], ReadState::Pending);
+    other_lines.proof = Some(proof(&[2]));
+    let mut broken = draft(&[], ReadState::Pending);
+    broken.rules = serde_json::json!({"faces": "none"});
+    let mut rows = vec![
+        whole,
+        draft(&[1], ReadState::Approved),
+        draft(&[1, 2], ReadState::Pending),
+        unproved,
+        untrusted,
+        other_lines,
+        broken,
+    ];
+    for row in &mut rows {
+        row.differs = differs;
+    }
+    rows
+}
+
+#[rstest]
+fn the_rows_left_out_are_found_without_the_library_and_whatever_they_read_back_as(
+    #[values(false, true)] differs: bool,
+) {
+    let base = row(&[1, 2]);
+    let rows = rows_of_every_admission(differs);
+
+    let found = base.drafts_left_out(rows.clone());
+
+    assert_eq!(found, base.with_drafts(&rows).1);
+    assert_eq!(
+        found,
+        base.drafts_left_out(rows_of_every_admission(!differs))
+    );
+    assert_eq!(found.len(), 4, "{found:?}");
 }

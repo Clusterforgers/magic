@@ -1,6 +1,6 @@
 # Performance
 
-How load time, list speed, bot load and payments are measured, where the time goes (Profile), and the design rules that keep them fast.
+How load time, list speed, bot load, payments and the memory of the card jobs are measured, where the time goes (Profile), and the design rules that keep them fast and small.
 
 ## Client load
 
@@ -52,6 +52,15 @@ What a move's views cost: every viewer's view of the state before and after the 
 - Measurement: `move_load` with `GAMES=1 MOVES=200 WORKERS=1` (135 moves): 38.6 M instructions a move (`perf stat`, less a `MOVES=0` run), 12.9 M of them in the views (callgrind), with 220 calls of `wording::activated_views` and 0.34 renders of an ability's words a move.
 - Rules: the words of an ability depend on the ability alone, so the views word each ability once per thread (`wording_memo.rs`, by value, at most 4,096 kept): a move words only the abilities no earlier view on its thread showed, where wording them anew for each view took 72 renders and 271 M instructions a move. The stack forecast is worked out once per state (`forecast_cache.rs`).
 - Bound: `crates/mtg-protocol/tests/it/view_wordings.rs` plays seeded four-seat Commander bot games: the batch of every move and every viewer's whole view after it are byte-identical with the words kept and worded afresh; the opening words at most 40 abilities, a later move at most 12 and the later moves at most 0.5 a move.
+
+## Card memory
+
+What the card jobs hold at their peak: the post-release Job runs `compile --all` and `coverage --all --snapshot` under a 2 GiB limit, the daily `refresh` runs under 4 GiB (`docs/deploy.md`).
+
+- Measurement: `scripts/card-memory.sh [--refresh]` fills a scratch database from the cache and prints the peak resident memory of each job (GNU time); it fails when one is over `MTG_MEMORY_LIMIT_MIB` (1,024). On the full card set (32,654 Commander cards, 17,289 compiled rows, 6,624 drafts, 24 cores): `compile --all` 459 MiB, `coverage --all --snapshot` 437 MiB, `refresh --force` with every row stale 532 MiB.
+- Cause: reading a draft back (its writers' wordings) holds up to 120 MiB at once (Nylea's Presence). A drafts check that reads every draft back on every core and on a copy of the library, only to learn whether the draft loads, peaks at 719 MiB on 4 threads and about 1 GiB on 24 to 96; `compile --all` with it peaks at 1,130 MiB.
+- Rules: the drafts check decides whether a draft loads from its rules and proof alone, which is all that decides it (`Library::drafts_left_out`, one row at a time, no copy of the library); it then peaks at 514 MiB on 4 threads and 521 MiB on 24, so the cores of a node barely count. `compile` writes each batch of 500 rows once it is full and never holds every compiled row. Each card job stays under 1 GiB.
+- Bound: `scripts/card-memory.sh` after a change to the compiler, the drafts or the writers; `partial_draft` checks that the rows left out without the library are those `with_drafts` leaves out, whatever they read back as, and `compile::rows_written_in_small_batches_are_the_rows_written_at_once` the batches.
 
 ## Profile
 

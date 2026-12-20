@@ -203,11 +203,13 @@ pub fn misfits(
 
 /// [`misfits`] for drafts that may carry a proof: a partial draft loads when its proof backs its by-hand lines.
 pub fn misfits_proved(library: &Library, caps: &Caps, items: &[DraftItem]) -> Vec<Option<Misfit>> {
-    // Only which rows the library leaves out counts here.
-    let rows: Vec<DraftRules> = par_map(items, |(printed, card, proof)| {
-        loading_row(printed, card, *proof, ReadState::Pending)
-    });
-    let (_, left_out) = library.with_drafts(&rows);
+    // Whether a draft loads reads its structure and its proof, never what it reads back as, so the rows skip the
+    // read-back and are checked one at a time.
+    let left_out = library.drafts_left_out(
+        items
+            .iter()
+            .map(|(printed, card, proof)| loading_row(printed, card, *proof, ReadState::Pending)),
+    );
     let broken = broken_rows(&left_out);
     // Each draft compiles its printed card again: the drafts share the cores.
     par_map(items, |(printed, card, proof)| {

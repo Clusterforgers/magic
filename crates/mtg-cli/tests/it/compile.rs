@@ -1,4 +1,4 @@
-//! Goal: `compile` stores the rules the compiler reads for the stored cards as `card_rules` rows (the cards of the precons by default, every card with `--all`, one with `--card`), keeps only rules that validate, leaves hand-written cards to their files, writes again a row whose card text or compiler changed, leaves the others alone, removes the rows that no longer belong, and says what it did; a database without cards, without precons or without the card asked for says what to do.
+//! Goal: `compile` stores the rules the compiler reads for the stored cards as `card_rules` rows (the cards of the precons by default, every card with `--all`, one with `--card`), keeps only rules that validate, leaves hand-written cards to their files, writes again a row whose card text or compiler changed, leaves the others alone, removes the rows that no longer belong, and says what it did; a database without cards, without precons or without the card asked for says what to do; rows written in small batches are the rows written at once.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -6,7 +6,7 @@ use crate::common;
 use mtg_cards::generated::COMPILER_VERSION;
 use mtg_cli::args::CompileArgs;
 use mtg_cli::cache::Cache;
-use mtg_cli::compile::compile;
+use mtg_cli::compile::{compile, compile_in_batches};
 use mtg_cli::error::CliError;
 use mtg_cli::ingest::{IngestOptions, ingest};
 use mtg_db::{Database, ImplStatus, NewRules};
@@ -176,6 +176,30 @@ async fn a_second_run_changes_nothing(pool: PgPool) {
     );
     assert_eq!(db.card_rules().version().await.unwrap(), before);
     assert_eq!(db.card_rules().all().await.unwrap(), rows_before);
+}
+
+#[sqlx::test]
+async fn rows_written_in_small_batches_are_the_rows_written_at_once(pool: PgPool) {
+    let dir = tempfile::tempdir().unwrap();
+    let db = loaded(pool.clone(), dir.path()).await;
+    let at_once = run(&db, true, None).await;
+    let rows = db.card_rules().all().await.unwrap();
+    sqlx::query("DELETE FROM card_rules")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // Three full batches of three and one of a single row.
+    let in_batches = compile_in_batches(&db, &args(true, None), 3)
+        .await
+        .unwrap_or_else(|e| panic!("compile runs: {e}"));
+
+    assert_eq!(db.card_rules().all().await.unwrap(), rows);
+    assert_eq!(rows.len(), 10);
+    assert_eq!(
+        (in_batches.written, in_batches.full, in_batches.partial),
+        (at_once.written, at_once.full, at_once.partial)
+    );
 }
 
 #[sqlx::test]
