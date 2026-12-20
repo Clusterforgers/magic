@@ -63,6 +63,7 @@ fn rewrite(value: &mut Value, done: &mut usize) {
             spliced(items, done);
         }
         Value::Object(map) => {
+            let itself = sacrifices_itself(map);
             for (key, inner) in map.iter_mut() {
                 // The sides of "or" are no list of qualities that all hold: a side of several is `R117AllOf`.
                 if key == "AnyOf"
@@ -94,7 +95,9 @@ fn rewrite(value: &mut Value, done: &mut usize) {
                 *done += 1;
                 return;
             }
-            sacrifice_itself(map, done);
+            if itself {
+                sacrifice_itself(map, done);
+            }
         }
         _ => {}
     }
@@ -155,6 +158,16 @@ fn double_negation(map: &Map<String, Value>) -> Option<Value> {
         return None;
     }
     map.get("Not")?.get("Not").cloned()
+}
+
+/// Whether the value is the translators' sacrifice of as many objects that are ~ as there are ("is ~" for ~). The
+/// stand-ins of other writers say ~ for a group of targets with a count the same way ("Sacrifice them"), and stay so.
+fn sacrifices_itself(map: &Map<String, Value>) -> bool {
+    let is_this = json!([{ "Is": "This" }]);
+    map.get("Sacrifice").is_some_and(|sacrifice| {
+        sacrifice.get("filter") == Some(&is_this)
+            && sacrifice.get("count") == Some(&json!({ "Count": is_this }))
+    })
 }
 
 /// The sacrifice of as many objects that are ~ as there are: the sacrifice of ~, which does nothing once ~ is gone.

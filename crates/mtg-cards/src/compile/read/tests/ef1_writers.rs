@@ -4,8 +4,8 @@
 //! dealt to you this turn.", "Draw two cards. If you control a Jace planeswalker, draw three cards instead."), and near
 //! misses (another color, this turn's end step, a replacement said as a prevention, all damage for the next time,
 //! another count, the condition's numbers swapped, a creature type without "creature", an artifact creature named
-//! "that artifact", one of two shields) are never written so. A color is never said as a part that a join adds to the
-//! other changes of a land made a creature.
+//! "that artifact", one of two shields, a group of targets a stand-in names by ~) are never written so. A color is never
+//! said as a part that a join adds to the other changes of a land made a creature.
 use super::*;
 use serde_json::{Value, json};
 
@@ -258,6 +258,10 @@ fn an_ef1_shape_writes(#[case] ability: Ability, #[case] printed: &str) {
     "Draw two cards. If you control a Jace planeswalker, draw three cards instead."
 )]
 #[case::a_creature_type_alone(draw_per_death(&json!([{ "Subtype": "Zubera" }])), "Draw a card for each Zubera that died this turn.")]
+#[case::a_group_stood_for_by_this(
+    spell(&json!([]), &json!([{ "Sacrifice": { "filter": ["This"], "count": { "Count": ["This"] } } }])),
+    "Sacrifice ~."
+)]
 #[case::two_counters(
     exile_and_return(&json!([["+1/+1", 2]])),
     "Exile target creature. At the beginning of the next end step, return that card to the battlefield under its owner's control with a +1/+1 counter on it."
