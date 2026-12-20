@@ -1,5 +1,5 @@
-//! Goal: the drafts play: a fixed sample of 64 of them (`MTG_DRAFT_SMOKE=all`: every one) runs as an approved `Read` card
-//! through the smoke gate, and the sample is the same for the same drafts, distinct and at most 64.
+//! Goal: the drafts play: a fixed sample of 64 of them (`MTG_DRAFT_SMOKE=all`: every one, `=a,b`: those slugs) runs as
+//! an approved `Read` card through the smoke gate, and the sample is the same for the same drafts, distinct and at most 64.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -85,9 +85,13 @@ fn a_draft_that_is_gone_leaves_the_sample() {
 fn the_drafts_play_as_approved_read_cards_in_the_smoke_gate() {
     let (items, problems) = items();
     assert!(problems.is_empty(), "{}", problems.join("\n"));
-    let all = std::env::var("MTG_DRAFT_SMOKE").is_ok_and(|value| value == "all");
+    let asked = std::env::var("MTG_DRAFT_SMOKE").unwrap_or_default();
     let slugs: Vec<String> = items.iter().map(|item| item.slug.clone()).collect();
-    let chosen = if all { slugs } else { sample(&slugs, SAMPLE) };
+    let chosen = match asked.as_str() {
+        "all" => slugs,
+        "" => sample(&slugs, SAMPLE),
+        named => named.split(',').map(str::to_owned).collect(),
+    };
     let played: Vec<&crate::drafts::Item> = items
         .iter()
         .filter(|item| chosen.contains(&item.slug))

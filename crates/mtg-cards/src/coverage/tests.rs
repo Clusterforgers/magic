@@ -1,4 +1,4 @@
-//! Goal: every card lands in the state its rules and the engine's capabilities earn, with the blockers behind it; hand-written rules win over the compiler's; and the report's counts, shares and rankings follow the cards, their copies and their blockers, ties broken the same way every time; compiled rules are decided as the server decides them, so rules that read back as other text are held back by both.
+//! Goal: every card lands in the state its rules and the engine's capabilities earn, with the blockers behind it; hand-written rules win over the compiler's; and the report's counts, shares and rankings follow the cards, their copies and their blockers, ties broken the same way every time; the report is the same on any number of threads; compiled rules are decided as the server decides them, so rules that read back as other text are held back by both.
 use super::*;
 use crate::card::{Face, Span};
 use crate::compile::compile;
@@ -838,4 +838,19 @@ fn a_settled_state_names_its_blockers_without_clauses(
             .collect::<BTreeSet<_>>()
     });
     assert_eq!(settled_blockers(state), named);
+}
+
+#[rstest]
+#[case::two(2)]
+#[case::three(3)]
+#[case::more_threads_than_cards(64)]
+fn the_report_on_several_threads_is_the_report_on_one(#[case] threads: usize) {
+    let hand = library_of(&filed(9, "Test Mirror", ImplStatus::Unplayable, None));
+    let entries = sample_entries();
+    let on_many = analyze_on(&entries, &hand, &small_caps(), threads);
+    assert_eq!(on_many, sample_report());
+    assert_eq!(
+        analyze_on(&[], &hand, &small_caps(), threads),
+        Report::default()
+    );
 }
