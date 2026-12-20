@@ -46,6 +46,10 @@ compile::read::tests::w20_attached::w20_the_pack_reads_back_as_printed::case_12_
 compile::read::tests::written_memo_bounds::an_ability_written_twice_gives_the_same_wordings
 reference::w3a_schema::tests::every_hand_written_rules_file_fits_the_schema
 
+# mtg-cli::it: the checker's verdict on every draft (`affected` and `all` run it, and an agent who changes a reader or
+# writer runs `cargo test -p mtg-cli --test it drafts`).
+drafts::the_checker_marks_every_draft_unchecked_and_completes_it_as_written
+
 # mtg-protocol::it
 card_grants_games_hidden::no_hidden_object_reaches_any_viewer_in_games_of_the_card_grants
 foretell_view::no_face_down_card_reaches_a_seat_that_may_not_look_at_it

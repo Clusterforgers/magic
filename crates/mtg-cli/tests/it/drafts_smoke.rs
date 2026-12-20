@@ -7,7 +7,7 @@ use crate::drafts::items;
 
 use mtg_cards::Caps;
 use mtg_cards::builtin;
-use mtg_cli::drafts::{SmokeKind, smoke};
+use mtg_cli::drafts::{SmokeKind, par_map, smoke};
 use mtg_testkit::cards::creature;
 use rstest::rstest;
 
@@ -114,17 +114,17 @@ fn the_drafts_play_as_approved_read_cards_in_the_smoke_gate() {
     let defined =
         mtg_cli::drafts::read_definitions_proved(builtin::library().unwrap(), &caps, &pairs);
 
-    let mut failures = Vec::new();
-    for (item, definition) in played.iter().zip(defined) {
-        match definition {
-            Err(message) => failures.push(format!("{}: {message}", item.slug)),
-            Ok(definition) => {
-                if let Err((kind, detail)) = smoke(&definition) {
-                    failures.push(format!("{}: {}: {detail}", item.slug, kind.word()));
-                }
-            }
-        }
-    }
+    // Each draft plays its games on a core of its own.
+    let jobs: Vec<_> = played.iter().zip(defined).collect();
+    let failures: Vec<String> = par_map(&jobs, |(item, definition)| match definition {
+        Err(message) => Some(format!("{}: {message}", item.slug)),
+        Ok(definition) => smoke(definition)
+            .err()
+            .map(|(kind, detail)| format!("{}: {}: {detail}", item.slug, kind.word())),
+    })
+    .into_iter()
+    .flatten()
+    .collect();
     assert!(
         failures.is_empty(),
         "{} of {} drafts fail:\n{}",
