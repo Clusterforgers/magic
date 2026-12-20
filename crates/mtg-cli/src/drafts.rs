@@ -146,6 +146,20 @@ fn row(
     }
 }
 
+/// The row of a draft as far as whether it loads goes: [`row`] without the read-back, which decides how the draft plays
+/// once loaded (`differs`) and never whether it loads (`Library::drafts_left_out`).
+fn loading_row(printed: &PrintedCard, card: &Card, proof: Option<&PartialProof>) -> DraftRules {
+    DraftRules {
+        oracle_id: printed.oracle_id.clone(),
+        read_hash: read_hash(printed, card),
+        rules: serde_json::to_value(card).unwrap_or_default(),
+        read: ReadState::Pending,
+        forge: proof.is_some(),
+        proof: proof.cloned(),
+        differs: false,
+    }
+}
+
 /// A draft to check: the card it is for, its rules and the proof of its by-hand lines, if any.
 pub type DraftItem<'a> = (&'a PrintedCard, &'a Card, Option<&'a PartialProof>);
 
@@ -189,11 +203,13 @@ pub fn misfits(
 
 /// [`misfits`] for drafts that may carry a proof: a partial draft loads when its proof backs its by-hand lines.
 pub fn misfits_proved(library: &Library, caps: &Caps, items: &[DraftItem]) -> Vec<Option<Misfit>> {
-    // A row reads its draft back (`differing`): the drafts share the cores.
-    let rows: Vec<DraftRules> = par_map(items, |(printed, card, proof)| {
-        row(printed, card, *proof, ReadState::Pending)
-    });
-    let (_, left_out) = library.with_drafts(&rows);
+    // Whether a draft loads reads its structure and its proof, never what it reads back as, so the rows skip the
+    // read-back and are checked one at a time.
+    let left_out = library.drafts_left_out(
+        items
+            .iter()
+            .map(|(printed, card, proof)| loading_row(printed, card, *proof)),
+    );
     let broken = broken_rows(&left_out);
     // Each draft compiles its printed card again: the drafts share the cores.
     par_map(items, |(printed, card, proof)| {
