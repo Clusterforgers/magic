@@ -130,6 +130,8 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
 pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<String>) -> Vec<String> {
     #[cfg(test)]
     if TABLE.with_borrow(|table| table.unkept) {
+        TABLE.with_borrow_mut(|table| table.open += 1);
+        let _leave = LeaveWhole;
         return write(ability);
     }
     let json = serde_json::to_string(ability).ok();
@@ -242,6 +244,11 @@ pub(super) fn or_last_resort(
     LAST_RESORT.set(true);
     let _reset = EndLastResort;
     write(ability)
+}
+
+/// Whether the write under way is one asked from outside the writers, not one a writer makes on its way to another.
+pub(super) fn outer() -> bool {
+    TABLE.with_borrow(|table| table.open <= 1)
 }
 
 /// Whether the wordings written now may join parts of their own.
