@@ -42,10 +42,22 @@ export function groupStack(
 
 /**
  * How many chips of a list fit: `ends` are the far edges of the chips from the list's start, in order (their right
- * edges in a row, their bottoms in a column), and `room` is the list's own width or height. The first chip always
- * counts, so the top of the stack is never folded away.
+ * edges in a row, their bottoms in a column), and `room` is the list's own width or height without the "+N more"
+ * button. All of them where they fit `room`, else the ones that fit beside the button, which takes `button` of it.
+ * The first chip always counts, so the top of the stack is never folded away.
  */
-export function chipsThatFit(ends: readonly number[], room: number): number {
-  const fit = ends.findIndex((end) => end > room + 0.5)
-  return fit === -1 ? ends.length : Math.max(1, fit)
+export function chipsThatFit(ends: readonly number[], room: number, button = 0): number {
+  if (ends.every((end) => end <= room + 0.5)) return ends.length
+  const beside = ends.findIndex((end) => end > room - button + 0.5)
+  return Math.max(1, beside)
+}
+
+/**
+ * The count of chips to draw after a measure gave `measured` while `drawn` is drawn: `measured`, unless this burst of
+ * renders drew it already, which means two counts alternate (each one's layout measures the other); then the smaller,
+ * which runs out of no room. `tried` collects the counts the burst drew.
+ */
+export function settledFit(drawn: number, measured: number, tried: Set<number>): number {
+  tried.add(drawn)
+  return measured !== drawn && tried.has(measured) ? Math.min(drawn, measured) : measured
 }

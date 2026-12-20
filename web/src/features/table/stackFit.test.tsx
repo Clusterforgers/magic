@@ -1,0 +1,139 @@
+// Goal: the stack chips settle on one count in every layout, without the render loop that blanks a game page (React #185): the measure gives the same answer whether or not the "+N more" button shows, a hidden chip keeps the box it has on show, and two counts whose layouts measure each other settle on the smaller.
+import { act, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { card } from '@/test-utils/cards'
+import { FakeTimers } from '@/test-utils/fakes'
+import { guardRenderLoops } from '@/test-utils/renderLoopGuard'
+import { renderTable } from '@/test-utils/tableHarness'
+import { withCrowd } from './dev/crowdScene'
+import { buildFixture } from './dev/fixture'
+import { FxContext } from './fx/hooks'
+import { createFx } from './fx/store'
+import { StackChips } from './StackChips'
+
+/** Every chip is this wide; the top chip's "Auto-pass this trigger" button adds `PASS_PX`. */
+const CHIP_PX = 100
+const PASS_PX = 32
+const MORE_PX = 80
+
+/** Stands in for the browser's observer, so a test can say when the list was resized. */
+class FakeObserver {
+  static all = new Set<FakeObserver>()
+  readonly callback: ResizeObserverCallback
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback
+    FakeObserver.all.add(this)
+  }
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {
+    FakeObserver.all.delete(this)
+  }
+}
+
+/** The room the list has, given whether the "+N more" button shows; set by each test. */
+let roomOf: (more: boolean) => number = () => 0
+
+/** Lays the list out as the strip would: the chips side by side, an auto-pass button widening its chip. */
+function fakeBoxes(): void {
+  const more = (): boolean => document.querySelector('[data-slot="stack-more"]') !== null
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.tagName === 'OL' ? roomOf(more()) : 0
+  })
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    if (this.dataset['slot'] === 'stack-more') return new DOMRect(roomOf(true), 0, MORE_PX, 28)
+    if (this.tagName !== 'LI') return new DOMRect(0, 0, 0, 28)
+    const width = (item: Element): number =>
+      CHIP_PX + (item.querySelector('[data-slot="auto-pass"]') === null ? 0 : PASS_PX)
+    const items = [...(this.parentElement?.children ?? [])]
+    const right = items.slice(0, items.indexOf(this) + 1).reduce((sum, item) => sum + width(item), 0)
+    return new DOMRect(right - width(this), 0, width(this), 28)
+  })
+}
+
+const list = () => screen.getByRole('list', { name: 'Spells on the stack, top first' })
+/** The chips on show: every item but the hidden ones (a ghost is `aria-hidden` but drawn). */
+const shown = (): number =>
+  within(list())
+    .getAllByRole('listitem', { hidden: true })
+    .filter((item) => item.getAttribute('aria-hidden') !== 'true' || item.hasAttribute('data-stack-ghost'))
+    .length
+const more = (): string | null =>
+  screen.queryByRole('button', { name: /more on the stack/ })?.textContent ?? null
+
+/** Runs `draw` under a render-loop guard of its own and returns the loops React reported. */
+function loopsOf(draw: () => void): string[] {
+  const guard = guardRenderLoops({ keep: true })
+  try {
+    draw()
+    return guard.take()
+  } finally {
+    guard.restore()
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', FakeObserver)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  FakeObserver.all.clear()
+})
+
+describe('the count of chips on show', () => {
+  it.each<[string, (more: boolean) => number, number, string | null]>([
+    // Three chips fit beside the button but not without it (the strip keeps more room while chips are folded), so
+    // each count measures the other.
+    ['the strip has more room beside the button than without it', (on) => (on ? 330 : 250), 2, '+1 more'],
+    // The button takes its room from the list: the chips fold until they fit beside it.
+    ['the button takes its room from the list', (on) => (on ? 170 : 250), 1, '+2 more'],
+    ['every chip fits with room to spare', (on) => (on ? 400 : 480), 3, null],
+  ])('settles when %s', (_case, room, count, label) => {
+    roomOf = room
+    fakeBoxes()
+    expect(loopsOf(() => renderTable({ seats: 4, ui: <StackChips /> }))).toEqual([])
+    expect(shown()).toBe(count)
+    expect(more()).toBe(label)
+  })
+
+  it('unfolds when the strip widens so that every chip fits the room the button leaves', async () => {
+    roomOf = (on) => (on ? 150 : 230)
+    fakeBoxes()
+    renderTable({ seats: 4, ui: <StackChips /> })
+    expect(shown()).toBe(1)
+    // A later task widens the strip: three chips fit without the button, though not beside it.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    roomOf = (on) => (on ? 230 : 310)
+    act(() => {
+      for (const observer of FakeObserver.all) observer.callback([], observer as unknown as ResizeObserver)
+    })
+    expect(shown()).toBe(3)
+    expect(more()).toBeNull()
+  })
+
+  it('keeps the box of the top chip, its auto-pass button too, while a ghost before it folds it away', () => {
+    const fixture = withCrowd(buildFixture({ seats: 4 }))
+    const fx = createFx({ timers: new FakeTimers(), mode: () => 'full' })
+    const top = fixture.view.stack.cards?.at(-1) ?? 0
+    fx.play([
+      {
+        kind: 'resolved',
+        object: 9001,
+        ghost: { snapshot: card({ id: 9001, kind: 'Ability' }), before: top },
+      },
+    ])
+    // The ghost and the top chip fit only without the top chip's auto-pass button.
+    roomOf = () => 2 * CHIP_PX + PASS_PX / 2
+    fakeBoxes()
+    const ui = (
+      <FxContext value={fx}>
+        <StackChips />
+      </FxContext>
+    )
+    expect(loopsOf(() => renderTable({ fixture, ui }))).toEqual([])
+    expect(shown()).toBe(1)
+    expect(document.querySelectorAll('[data-slot="auto-pass"]')).toHaveLength(1)
+  })
+})

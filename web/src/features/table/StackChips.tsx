@@ -1,6 +1,6 @@
 import { anchor, coachZone } from '@/features/learn/anchors'
 import { Zap } from 'lucide-react'
-import { memo, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useContext, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
@@ -20,7 +20,7 @@ import { SeatDot } from './PodParts'
 import { stackTopFirst } from './selectors'
 import { SideContext } from './sideContext'
 import { TopFace } from './TopFace'
-import { chipsThatFit, groupStack } from './stackGroups'
+import { chipsThatFit, groupStack, settledFit } from './stackGroups'
 import type { StackGroup } from './stackGroups'
 import { AutoPassButton } from './AutoPassButton'
 import { hasNoLegalTarget } from './stackTargets'
@@ -138,53 +138,91 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
           </span>
         ) : null}
       </button>
-      {top && !hidden ? <AutoPassButton object={object} compact /> : null}
+      {/* Hidden, the chip keeps this button too: a chip has one box on show and folded, so folding frees no room. */}
+      {top ? <AutoPassButton object={object} compact /> : null}
     </li>
   )
 })
 
-/** How many children of `element` fit its width, or its height where it stands as a column, from their boxes on screen. */
-function fitOf(element: HTMLElement): number {
-  const column = getComputedStyle(element).flexDirection === 'column'
-  const box = element.getBoundingClientRect()
-  const ends = [...element.children].map((child) => {
+/**
+ * How many children of `list` fit its width, or its height where it stands as a column, from their boxes on screen.
+ * The room is the list's as it is without the "+N more" button `more`: where the button shows, its room (the gap
+ * before it included) counts as the list's and is kept in `button` for the chips while it does not show, so the
+ * answer does not depend on whether it shows.
+ */
+function fitOf(list: HTMLElement, more: HTMLElement | null, button: RefObject<number>): number {
+  const column = getComputedStyle(list).flexDirection === 'column'
+  const box = list.getBoundingClientRect()
+  const ends = [...list.children].map((child) => {
     const own = child.getBoundingClientRect()
     return column ? own.bottom - box.top : own.right - box.left
   })
-  return chipsThatFit(ends, column ? element.clientHeight : element.clientWidth)
+  let room = column ? list.clientHeight : list.clientWidth
+  if (more !== null) {
+    const own = more.getBoundingClientRect()
+    const line = getComputedStyle(more.parentElement ?? more)
+    const gap = Number.parseFloat(column ? line.rowGap : line.columnGap) || 0
+    button.current = (column ? own.height : own.width) + gap
+    room += button.current
+  }
+  return chipsThatFit(ends, room, button.current)
+}
+
+/**
+ * The counts drawn in this burst of renders, forgotten a microtask after it: a layout effect's update draws again before
+ * anything else runs, so one burst is one layout measured again and again.
+ */
+function burstOf(tried: RefObject<Set<number> | null>): Set<number> {
+  if (tried.current !== null) return tried.current
+  const fresh = new Set<number>()
+  tried.current = fresh
+  queueMicrotask(() => {
+    tried.current = null
+  })
+  return fresh
 }
 
 /**
  * How many children of `list` fit its width, measured after every layout and resize; all of them where there is no
- * layout (a test).
+ * layout (a test). The count does not depend on whether the "+N more" button `more` shows (`fitOf`); two counts that
+ * still measure each other (a layout this cannot see) settle on the smaller.
  */
-function useFitCount(list: RefObject<HTMLOListElement | null>, items: number): number {
+function useFitCount(
+  list: RefObject<HTMLOListElement | null>,
+  more: RefObject<HTMLButtonElement | null>,
+  items: number,
+): number {
   const [fit, setFit] = useState(items)
+  const [, remeasure] = useReducer((count: number) => count + 1, 0)
+  const button = useRef(0)
+  const tried = useRef<Set<number> | null>(null)
+  const drawn = Math.min(fit, items)
   // A chip changes width with its count and marks, so every render measures again; the same answer redraws nothing.
   useLayoutEffect(() => {
     const element = list.current
-    if (element !== null) setFit(fitOf(element))
+    if (element !== null) setFit(settledFit(drawn, fitOf(element, more.current, button), burstOf(tried)))
   })
   const shown = items > 0
   useLayoutEffect(() => {
     const element = list.current
     if (!shown || element === null || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => setFit(fitOf(element)))
+    const observer = new ResizeObserver(() => remeasure())
     observer.observe(element)
     return () => observer.disconnect()
   }, [list, shown])
-  return Math.min(fit, items)
+  return drawn
 }
 
 /**
  * The spells and abilities on the stack as chips in the shared strip, the one that resolves first leading and
  * ringed. Items next to each other that are the same ability of one source (a board of triggers) fold into one chip
  * with a count ("×6", `stackGroups.ts`). The chips that do not fit the strip give way to one "+N more" button, which
- * opens the Stack tab, so the row never scrolls or runs out of the strip; beside a prompt's cards the chips stand in a
- * column at the cards' left (`promptBand.css`) and fold by its height the same way. One tab stop, moved with the arrow keys;
- * hover or focus previews the card. Nothing is drawn while the stack is empty. The top chip names what it aims at
- * ("→ Hill Giant") beside a dot in its controller's colour and is where the arrows to the targets start; a chip that
- * is hovered or focused draws its own arrows, and a folded chip those of every item in its run (`combat/stackArrows.ts`).
+ * opens the Stack tab, so the row never scrolls or runs out of the strip; a stack that can fold says so
+ * (`data-can-fold`), and the strip keeps room for the top chip and the button whether or not they fold
+ * (`SharedStrip.tsx`). One tab stop, moved with the arrow keys; hover or focus previews the card. Nothing is drawn
+ * while the stack is empty. The top chip names what it aims at ("→ Hill Giant") beside a dot in its controller's
+ * colour and is where the arrows to the targets start; a chip that is hovered or focused draws its own arrows, and a
+ * folded chip those of every item in its run (`combat/stackArrows.ts`).
  */
 export function StackChips() {
   const ids = usePlay(useShallow(stackTopFirst))
@@ -195,7 +233,8 @@ export function StackChips() {
   const names = useTargetNamer()
   const items = withGhosts(leaders, useStackGhosts())
   const list = useRef<HTMLOListElement>(null)
-  const fit = useFitCount(list, items.length)
+  const more = useRef<HTMLButtonElement>(null)
+  const fit = useFitCount(list, more, items.length)
   const shown = new Set(items.slice(0, fit).filter((item) => typeof item === 'number'))
   const roving = useRoving(leaders.filter((id) => shown.has(id)))
   const side = useContext(SideContext)
@@ -204,6 +243,7 @@ export function StackChips() {
   return (
     <div
       data-slot="stack-chips"
+      data-can-fold={items.length > 1 || undefined}
       {...anchor('stack')}
       {...coachZone('stack')}
       className="flex min-w-0 shrink items-center gap-2"
@@ -241,6 +281,7 @@ export function StackChips() {
       </ol>
       {folded.length === 0 ? null : (
         <button
+          ref={more}
           type="button"
           data-slot="stack-more"
           // An arrow to an item that is folded away ends here.
@@ -249,7 +290,7 @@ export function StackChips() {
           onClick={() => {
             if (side !== null && !(side.open && side.tab === 'stack')) side.activate('stack')
           }}
-          className="relative hit-area h-7 shrink-0 rounded-md border border-dashed px-2 text-sm font-medium max-sm:h-6 text-muted-foreground outline-offset-2 outline-primary hover:text-foreground focus-visible:outline-2"
+          className="relative hit-area h-7 shrink-0 rounded-md border border-dashed px-2 text-sm font-medium tabular-nums max-sm:h-6 text-muted-foreground outline-offset-2 outline-primary hover:text-foreground focus-visible:outline-2"
         >
           +{folded.length}
           <span data-slot="stack-more-word"> more</span>
