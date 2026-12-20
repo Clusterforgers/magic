@@ -36,7 +36,7 @@ fn gn1j_steps(ability: &Ability) -> Option<(&[TargetSpec], &[Effect])> {
 
 /// The words of the one target, in lower case ("target artifact or creature", "up to two target creatures"), from the
 /// wording of a step that names only it.
-pub(super) fn gn1j_target_phrase(
+fn gn1j_target_phrase(
     targets: &[TargetSpec],
     written: fn(&Ability) -> Vec<String>,
 ) -> Option<String> {
@@ -264,7 +264,7 @@ fn gn1j_join(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mu
 
 /// The words that name the target again after "that" or "those": its types, without the words before "target", the
 /// qualities in front of them and who controls it ("target untapped creature you control" is "creature").
-pub(super) fn gn1j_noun(phrase: &str) -> &str {
+fn gn1j_noun(phrase: &str) -> &str {
     let mut noun = phrase
         .rsplit_once("target ")
         .map_or(phrase, |(_, noun)| noun);
