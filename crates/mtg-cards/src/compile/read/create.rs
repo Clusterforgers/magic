@@ -9,7 +9,7 @@ use mtg_core::color::Color;
 use super::amounts::{count_word, counted, counted_parts, number_word, stat_name};
 use super::render;
 use super::selectors::{
-    Form, card_type, color, color_name, granted_text, keyword, phrase, phrase_text, subtype,
+    Form, card_type, color, color_name, keyword, phrase, phrase_text, subtype, token_keywords_text,
     type_name,
 };
 use super::statics;
@@ -553,8 +553,9 @@ fn token_text(token: &TokenRef) -> Option<Described> {
             let named = spec.name != subtypes.join(" ");
             let plain = (spec.supertypes.is_empty() || legendary)
                 && legendary <= named
-                // A land token that only a name tells apart: "a tapped land token named Sanctum with ...".
-                && (!subtypes.is_empty() || (sizeless && named && r118_mana_land(spec)))
+                // A token that only a name tells apart: "a colorless artifact token named Scrap", "a tapped land token named
+                // Sanctum with ..." (a land only when its abilities add mana).
+                && (!subtypes.is_empty() || (sizeless && named && (!land || r118_mana_land(spec))))
                 && !types.is_empty()
                 && power >= 0
                 && toughness >= 0;
@@ -620,7 +621,7 @@ fn keywords_text(token: &TokenRef) -> Option<String> {
     }
     let mut parts = Vec::new();
     if !granted.is_empty() {
-        parts.push(granted_text(&granted)?);
+        parts.push(token_keywords_text(&granted)?);
     }
     parts.extend(quoted);
     if parts.is_empty() {

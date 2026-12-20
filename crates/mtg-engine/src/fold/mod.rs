@@ -880,8 +880,7 @@ fn r112_triggers_elsewhere(modification: &crate::effects::Modification) -> bool 
     use mtg_cards::ability::Ability;
     let elsewhere = |ability: &Ability| {
         matches!(ability, Ability::Triggered { .. })
-            && crate::ability_reader::works_from(ability)
-                != Some(mtg_cards::refs::ZoneKind::Battlefield)
+            && crate::ability_reader::works_elsewhere(ability)
     };
     match modification {
         crate::effects::Modification::AddKeyword(keyword) => crate::keywords::rules(keyword)
@@ -921,7 +920,7 @@ pub(crate) fn create_effect(
     // A card given an ability that works outside the battlefield ("That nonland card gains 'Exile a card from your hand:
     // ... only if this card is exiled'") is looked at there from now on.
     if let Modification::GrantAbility(granted) = &effect.modification
-        && crate::ability_reader::works_from(granted).is_some_and(|from| !from.is_battlefield())
+        && crate::ability_reader::works_elsewhere(granted)
     {
         state.possible.elsewhere = true;
     }

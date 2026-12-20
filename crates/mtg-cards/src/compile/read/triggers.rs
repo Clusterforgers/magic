@@ -14,28 +14,12 @@ use crate::trigger::{Step, TriggerPattern, untapped_words};
 use crate::value::{Amount, CastWay, Cmp, Condition, CounterKind};
 use mtg_core::card::CardType;
 
-/// Whether the pattern is "when you cycle this card", the one trigger that works from the graveyard.
-pub fn cycled_itself(pattern: &TriggerPattern) -> bool {
-    matches!(
-        pattern,
-        TriggerPattern::Cycled { what, by: Ref::You } if what.0 == [Pred::This]
-    )
-}
-
 /// Whether the pattern is the card itself being cast by its controller ("When you cast this spell"), so its ability works
 /// from the stack.
 pub fn cast_itself(pattern: &TriggerPattern) -> bool {
     matches!(
         pattern,
         TriggerPattern::SpellCast { what, by: Ref::You } if what.0 == [Pred::This]
-    )
-}
-
-/// Whether the pattern is the card itself put into a graveyard from anywhere, so its ability works from the graveyard.
-pub fn graveyard_itself(pattern: &TriggerPattern) -> bool {
-    matches!(
-        pattern,
-        TriggerPattern::ZoneChange { what, from: None, to: Some(ZoneKind::Graveyard) } if what.0 == [Pred::This]
     )
 }
 

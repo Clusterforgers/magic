@@ -2,7 +2,7 @@
 
 use crate::forecast_cache::top_forecast;
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::{protection_quality_word, rules_words};
+use mtg_cards::compile::protection_quality_word;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, CardIdentity};
@@ -32,6 +32,7 @@ use crate::view::{
     TurnView, ZoneView,
 };
 use crate::wording::activated_views;
+use crate::wording_memo::{row_words, rules_words_of};
 
 /// Every card type, for expanding a [`CardTypes`] set into a list.
 const ALL_TYPES: [CardType; 9] = [
@@ -421,7 +422,7 @@ fn stack_text(object: &GameObject, shown: &str, granter: Option<Granter>) -> Opt
     {
         return Some(rules.to_owned());
     }
-    let text = rules_words(ability.rules())?;
+    let text = rules_words_of(ability.rules())?;
     let stands_for_source = match granter {
         Some(granter) => granter.source_words(),
         None => shown,
@@ -908,12 +909,7 @@ fn token_offers(state: &GameState, viewer: PlayerId) -> Vec<TokenOfferView> {
         .map(|offer| TokenOfferView {
             card: offer.card,
             index: offer.index,
-            rules: offer
-                .token
-                .abilities
-                .iter()
-                .filter_map(mtg_cards::read::ability_wording)
-                .collect(),
+            rules: offer.token.abilities.iter().filter_map(row_words).collect(),
             name: offer.token.name,
             colors: offer.token.colors,
             types: offer.token.types,

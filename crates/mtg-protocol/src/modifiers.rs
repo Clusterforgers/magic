@@ -2,7 +2,6 @@
 //! engine's modifiers (`mtg_engine::modifiers`) worded, and identical ones from sources of one name added together.
 
 use mtg_cards::ability::CostChange;
-use mtg_cards::compile::render_ability;
 use mtg_cards::modify::Duration;
 use mtg_cards::read::duration_wording;
 use mtg_core::color::ColorSet;
@@ -19,6 +18,7 @@ use mtg_engine::zones::Zone;
 use crate::project::{Look, Sight, given_keyword_names, type_list};
 use crate::view::{ModifierView, PlayerEffectSourceView};
 use crate::wording::named;
+use crate::wording_memo::written_words;
 
 /// What one origin does, as a key of the adding up: its power and toughness change apart, so identical ones add.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -338,7 +338,7 @@ fn add(phrase: &mut Phrase, modification: &Modification, host: &str) {
             format!("Loses {}", keyword.shown_name())
         }
         Modification::RemoveKeywordKind(kind) => format!("Loses all {kind:?}"),
-        Modification::GrantAbility(ability) => render_ability(ability).map_or_else(
+        Modification::GrantAbility(ability) => written_words(ability).map_or_else(
             || "Gains an ability".to_owned(),
             |text| format!("Gains \u{201c}{}\u{201d}", named(&text, host)),
         ),

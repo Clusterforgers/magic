@@ -201,13 +201,11 @@ pub fn triggered(r: &mut Reader<'_>) -> Option<Ability> {
     let mut effects = super::c10_pa_monstrous::c10_pa_put_in(r, effects, monstrous);
     damage_to_the_player_alone(&when, &mut effects);
     let limit = once_each_turn(r, &effects);
-    // A card cycled is in its owner's graveyard when its own ability triggers, and a card that returns itself from the
-    // graveyard has its ability there.
-    let from = if triggers::cast_itself(&when) {
-        ZoneKind::Stack
+    // An event of the card itself off the battlefield triggers where the card goes (CR 113.6j), and a card that returns
+    // itself from the graveyard has its ability there.
+    let from = if let Some(zone) = crate::r1136j_own_zone::r1136j_own_zone(&when) {
+        zone
     } else if in_graveyard
-        || triggers::cycled_itself(&when)
-        || triggers::graveyard_itself(&when)
         || (effects::returns_itself(&effects) && !r.others_died)
         || super::t20e_payments::t20e_from_graveyard(&effects)
     {

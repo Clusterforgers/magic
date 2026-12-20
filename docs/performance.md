@@ -1,6 +1,6 @@
 # Performance
 
-How load time, list speed, bot load and payments are measured, and the design rules that keep them fast.
+How load time, list speed, bot load and payments are measured, where the time goes (Profile), and the design rules that keep them fast.
 
 ## Client load
 
@@ -44,3 +44,48 @@ How long a move waits for its event append to be stored.
 - Rules: the append transaction of `PgEventStore` (also the take-back rewrite) runs `SET LOCAL synchronous_commit TO OFF` first, so its commit returns without the flush, in milliseconds. No server-wide or pod setting changes, and accounts, seats, games and decks keep the default.
 - Trade-off: a database crash can lose the last ~0.5 s of acknowledged moves (the WAL writer flushes within that); the log stays consistent.
 - Bound: `crates/mtg-server/tests/it/pg_store.rs` reads the commit mode inside the write through a trigger and checks that a plain write on the same connection still has `on`.
+
+## Move views
+
+What a move's views cost: every viewer's view of the state before and after the move (`project_events`).
+
+- Measurement: `move_load` with `GAMES=1 MOVES=200 WORKERS=1` (135 moves): 38.6 M instructions a move (`perf stat`, less a `MOVES=0` run), 12.9 M of them in the views (callgrind), with 220 calls of `wording::activated_views` and 0.34 renders of an ability's words a move.
+- Rules: the words of an ability depend on the ability alone, so the views word each ability once per thread (`wording_memo.rs`, by value, at most 4,096 kept): a move words only the abilities no earlier view on its thread showed, where wording them anew for each view took 72 renders and 271 M instructions a move. The stack forecast is worked out once per state (`forecast_cache.rs`).
+- Bound: `crates/mtg-protocol/tests/it/view_wordings.rs` plays seeded four-seat Commander bot games: the batch of every move and every viewer's whole view after it are byte-identical with the words kept and worded afresh; the opening words at most 40 abilities, a later move at most 12 and the later moves at most 0.5 a move.
+
+## Profile
+
+Where the time goes, ranked. Each number names its command; a wall time carries the load (`uptime`, 24 cores) it ran under.
+
+- Method: instruction counts (`perf stat -e instructions:u`, less a `--setup` run that only loads the cards and builds the decks), allocation counts (dhat) and call counts, which hold under load; callgrind gives the share of each function. The examples build as release code with line tables: `cargo build --profile profiling -p <crate> --example <name>`.
+- Engine: `scripts/profile.sh engine [games] [seats] [seed]` prints the instructions per answer of the `mtg-testkit` example `action_cost` (seeded Commander bot games; its `--invariants` adds the checks of the test games, 28% more instructions); the example `action_allocs` prints allocations per answer and their sites. Shares: `valgrind --tool=callgrind --collect-atstart=no --toggle-collect='*play_game_with_bots*' target/profiling/examples/action_cost 1 4 0`, then `scripts/profile.sh top <file>` and `calls <file> <regex>`.
+- Server: the game actor times the stages of each move (engine, views, append, records, announce) and logs them at debug under `mtg_server::moves`; a move over `SLOW_MOVE` (250 ms) is a `slow move` warning (`crates/mtg-server/tests/it/slow_moves.rs`). The `mtg-server` example `move_load` (`GAMES`, `MOVES`, `WORKERS`) plays four-seat bot games through the actors on the local Postgres and prints each stage's mean, p50, p95 and share, and the serialisation per message.
+- Checker: the `mtg-cli` example `checker_cost` compiles every Commander-legal card of the Oracle Cards download, judges them all and times every ability's writers (`written_variants`).
+- Web: `MTG_PROFILE=1 pnpm exec vitest run src/features/table/updateProfile.test.tsx` prints the commits, rendered and whole-tree milliseconds and CPU milliseconds of each kind of game update at 4 and 12 seats of 40 permanents; `pnpm build` gives the chunk sizes `bundleBudget.test.ts` holds.
+- Tests: `scripts/profile.sh tests` ranks the binaries of the last gate and full runs and the slowest tests on record (`~/.cache/mtg-check`), slow-list entries marked; `cargo test --workspace --no-run --timings` times each compile unit.
+
+| # | Finding | Measure | Command | Line |
+| --- | --- | --- | --- | --- |
+| 1 | Half of a move is the passes for seats, a third its views (Move views) | 38.6 M instructions a move: the answer 4.0 M, the passes for seats 19.0 M (their engine steps, and `AutoYield::of`, which builds a spectator's whole view of the top stack object: 4.3 M a call, 1.4 calls a move), the views 12.9 M; a move takes 23.6 ms mean, p95 57 ms, its views 8.3 ms (35%, load 30–60) | `move_load`: `perf stat` with `GAMES=1 MOVES=200 WORKERS=1` less `MOVES=0`, callgrind of the same; wall times with `GAMES=4 MOVES=400` | — |
+| 2 | An engine answer reads more than it needs | 3.16 M instructions and 1,416 allocations (255 KB) per answer; trigger detection 24.6% (abilities of cards outside the battlefield 19.0%), priority options 22.1%, replacement gathering 16.2%, layers 14.7%, object lookups by id 9.7%, SipHash keyword lookups 7.8%, colour identity re-scans 6.7% of instructions and 9.2% of allocations, the cost-modifier check's cost clones 8.0% of allocations; 0.07 state clones per answer | `scripts/profile.sh engine 4 4 0`; callgrind; `action_allocs 1 4 0` | pf1b, t5d |
+| 3 | The `mtg-cli` integration tests are half of a gate | 1,054 of 2,002 binary-seconds; the drafts canonical-form test (593–702 s) and the drafts smoke test (177 s) are not on the slow list, and of the 20 slowest tests on record (379–1,000 s each) the first is the only one off it | `scripts/profile.sh tests 20` | pf1d, ts1p |
+| 4 | Building the test binaries outweighs running them | a cold `--no-run` build: 8,386 unit-seconds in our crates (1,390 s wall at 8 jobs, load 42–58); `mtg-cards` unit tests 1,240 s (opt-level 3), `mtg-engine`'s 972 s, `mtg-protocol` `it` 693 s; a gate's tests run 2,002 binary-seconds | `cargo test --workspace --no-run --timings` | pf1e |
+| 5 | Live log writes stall | 64 statements of 1.0–2.2 s (59 `COMMIT`, 5 `INSERT INTO game_events`; mean 1.35 s) in two four-seat games under synchronous commit | the live server log | pf1c |
+| 6 | Judging every card takes most of a coverage run | 32,643 cards: compile 374 s (16,309 generated), judging 1,349 s, writers 124 s for 31,554 abilities (3.9 ms and 14.5 wordings each); 9.8 T instructions (load 42–58) | `checker_cost` | pf1h |
+| 7 | The entry chunk sits at its budget | 69.97 of 70 kB gzip (GameTable 230.9 of 250, vendor 92.1 of 105) | `pnpm build` | pf1f |
+| 8 | A game update commits the table twice | a layout effect sets off a nested update, a decision commits three times; a tap at 12 seats renders 43–58 ms of a 195–213 ms tree and takes 70 ms CPU in jsdom (load 31–34) | `updateProfile.test.tsx` | pf1g |
+
+The checker's costliest abilities by writer time (`checker_cost`, load 42–58); the top 20 are 8.2% of all writer time, and each ability of the hybrid Aura cycle (Scourge of the Nobilis and kin) has 3,521 wordings:
+
+| Card, ability (from 0) | ms | Wordings | Card, ability (from 0) | ms | Wordings |
+| --- | --- | --- | --- | --- | --- |
+| Slimy Piper 0 | 1,301 | 34,150 | Bold Defense 1 | 434 | 3,936 |
+| The Sword of Kahless 0 | 959 | 2,238 | Orthion, Hero of Lavabrink 0 | 428 | 2,726 |
+| Brenard, Ginger Sculptor 1 | 750 | 623 | Let's Play a Game 0 | 381 | 8,856 |
+| Sanctum of Calm Waters 0 | 647 | 228 | Scourge of the Nobilis 1 | 363 | 2,224 |
+| Draconic Intervention 1 | 625 | 15,120 | Blood-Chin Fanatic 0 | 322 | 1,224 |
+| Gray and Adira, Forever Joined 0 | 578 | 9,672 | Cabaretti Courtyard 0 | 319 | 5,371 |
+| Restoration Magic 0 | 535 | 11,171 | Helm of the Ghastlord 2 | 312 | 2,406 |
+| Ghastly Death Tyrant 0 | 525 | 6,666 | Molten Echoes 1 | 285 | 1,792 |
+| Rite of Consumption 1 | 474 | 4,970 | Dominion Infiltration 0 | 280 | 1,915 |
+| You Meet in a Tavern 0 | 439 | 7,932 | Projektor Inspector 0 | 280 | 79 |

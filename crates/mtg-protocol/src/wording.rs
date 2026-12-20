@@ -2,7 +2,7 @@
 
 use mtg_cards::AbilityDef;
 use mtg_cards::ability::{Ability, LoyaltyCost};
-use mtg_cards::compile::{render_ability, render_cost};
+use mtg_cards::compile::render_cost;
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Pred, Selector};
@@ -16,6 +16,7 @@ use mtg_engine::mana_ways;
 use mtg_engine::state::GameState;
 
 use crate::view::{ActivatedView, ManaWayView};
+use crate::wording_memo::written_words;
 
 /// Words that end the phrase of a target in an effect ("target creature" in "Destroy target creature.").
 const PHRASE_ENDS: [&str; 26] = [
@@ -248,7 +249,7 @@ fn plain_mana(produces: ManaType) -> ActivatedView {
 
 /// The ability in the writer's words split at its colon, or `None` when the writer cannot word it.
 fn worded(rules: &Ability, name: &str, loyalty: Option<LoyaltyCost>) -> Option<ActivatedView> {
-    let text = named(&render_ability(rules)?, name);
+    let text = named(&written_words(rules)?, name);
     let (cost, effect) = split_cost(&text)?;
     Some(ActivatedView {
         ability: None,

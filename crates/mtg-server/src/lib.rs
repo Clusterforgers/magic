@@ -114,6 +114,7 @@ mod limit;
 mod lobbies;
 mod lobby;
 mod migrations;
+mod move_times;
 mod my_games;
 mod origin;
 mod pace;
@@ -168,6 +169,7 @@ pub use images::{
     LinkError, MAX_CACHE_MIB, MIN_GAP,
 };
 pub use migrations::{MIGRATIONS_TABLE, migrate, migrator};
+pub use move_times::SLOW_MOVE;
 pub use pace::{Clocks, MAX_CLOCK_SECS, Pace};
 pub use passwords::{HashCost, HashCostError};
 pub use pg_store::PgEventStore;

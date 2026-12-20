@@ -467,16 +467,16 @@ pub fn for_each_text(counted: &Amount) -> Option<String> {
             what: TurnTally::R116Dilemmas,
         } => "dilemma you've faced this turn".to_owned(),
         Amount::Tallied { .. } => defining::died_text(counted, true)?,
-        Amount::Tally { .. } => {
-            super::r11w_tallies::each(counted).or_else(|| super::e16a_history::each(counted))?
-        }
+        Amount::Tally { .. } => super::r11w_tallies::each(counted)
+            .or_else(|| super::e16a_history::each(counted))
+            .or_else(|| super::dt1_tokens::dt1_each_text(counted))?,
         Amount::Destroyed(_) | Amount::Exiled(_) => {
             super::w2c_counts::w2c_destroyed_each_text(counted)?
         }
         Amount::PhasedOut(_) => super::w11b_phase::w11b_phased_each_text(counted)?,
         Amount::Distinct { .. } => super::w2c_counts::w2c_distinct_text(counted, false)?,
         Amount::ManaSymbols { .. } => super::rmt0_chroma::each_text(counted)?,
-        _ => return None,
+        _ => return super::dt1_tokens::dt1_each_text(counted),
     })
 }
 

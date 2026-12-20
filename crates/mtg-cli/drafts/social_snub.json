@@ -19,6 +19,7 @@
                 }
               }
             },
+            "from": "Stack",
             "effects": [{ "May": { "effects": [{ "CopySpell": { "what": "Triggering" } }] } }]
           }
         },

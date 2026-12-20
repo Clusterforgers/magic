@@ -21,6 +21,7 @@
                 }
               }
             },
+            "from": "Stack",
             "effects": [{ "CopySpell": { "what": "Triggering", "new_targets": true } }]
           }
         },

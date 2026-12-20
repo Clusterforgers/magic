@@ -23,6 +23,7 @@
                 "right": 1
               }
             },
+            "from": "Stack",
             "effects": [{ "CopySpell": { "what": "Triggering" } }]
           }
         },

@@ -25,6 +25,7 @@
         {
           "Triggered": {
             "when": { "Cycled": { "what": ["This"] } },
+            "from": "Graveyard",
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
               {

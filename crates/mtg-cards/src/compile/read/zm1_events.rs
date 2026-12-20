@@ -50,7 +50,7 @@ pub(super) fn zm1_event_wordings(
 ) {
     let Ability::Triggered {
         when,
-        intervening_if: None,
+        intervening_if,
         limit,
         from,
         targets,
@@ -59,8 +59,9 @@ pub(super) fn zm1_event_wordings(
     else {
         return;
     };
-    // The stand-ins are events the other writers word: a stand-in's own wordings never need this writer.
-    if ZM1_WRITING.get() {
+    // The stand-ins are events the other writers word: a stand-in's own wordings never need this writer. Only the
+    // card's own discard keeps an intervening "if", which the stand-in words after its event.
+    if ZM1_WRITING.get() || intervening_if.is_some() && !zm1a_keeps_if(when) {
         return;
     }
     ZM1_WRITING.set(true);
@@ -76,7 +77,7 @@ pub(super) fn zm1_event_wordings(
     let stands = zm1_stand_heads(&plan.stand_in, plan.zone, written);
     let probe = Ability::Triggered {
         when: plan.stand_in,
-        intervening_if: None,
+        intervening_if: intervening_if.clone(),
         limit: *limit,
         from: plan.zone,
         targets: targets.clone(),
@@ -99,6 +100,61 @@ pub(super) fn zm1_event_wordings(
             }
         }
     }
+}
+
+/// The card's own move by a trigger of its own card that works from the graveyard it went to, said as the card prints
+/// it: the card is where the ability triggers (CR 113.6j), so "return it to your hand" (Quagnoth: from exile too) and
+/// "put it onto the battlefield" (Narcomoeba) name no zone, and "you return this card from your graveyard to your hand at
+/// the beginning of the next end step" (Mangara's Blessing) names the graveyard the card must still be in.
+pub(super) fn zm1a_own_move_wordings(ability: &Ability, texts: &mut Vec<String>) {
+    let Ability::Triggered { when, from, .. } = ability else {
+        return;
+    };
+    if *from != ZoneKind::Graveyard || crate::r1136j_own_zone::r1136j_own_zone(when) != Some(*from)
+    {
+        return;
+    }
+    let next = "at the beginning of the next end step";
+    let pairs = [
+        (
+            "return ~ from your graveyard to your hand".to_owned(),
+            "return it to your hand".to_owned(),
+        ),
+        (
+            "return it from your graveyard to the battlefield".to_owned(),
+            "put it onto the battlefield".to_owned(),
+        ),
+        (
+            format!("return ~ to its owner's hand {next}"),
+            format!("return ~ from your graveyard to your hand {next}"),
+        ),
+        (
+            format!(". Return ~ to its owner's hand {next}"),
+            format!(", and you return ~ from your graveyard to your hand {next}"),
+        ),
+    ];
+    let mut found = Vec::new();
+    for text in texts.iter() {
+        for (written, said) in &pairs {
+            if text.contains(written.as_str()) {
+                found.push(text.replacen(written.as_str(), said, 1));
+            }
+        }
+    }
+    for text in found {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
+}
+
+/// Whether the event is the card's own discard, whose plan has no condition of its own beside the intervening "if".
+fn zm1a_keeps_if(when: &TriggerPattern) -> bool {
+    let discarded = match when {
+        TriggerPattern::Caused { inner, .. } => inner,
+        other => other,
+    };
+    matches!(discarded, TriggerPattern::Discarded { what, .. } if *what == Selector::this())
 }
 
 /// The heads the other writers give an event, each ending in ", ": its wordings with one draw, without the draw.
