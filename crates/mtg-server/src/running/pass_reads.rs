@@ -16,8 +16,11 @@ use crate::{auto_skips, auto_yields};
 /// Seats at the table.
 const SEATS: usize = 4;
 
-/// The answers a game is played for at most: a Commander game would take thousands to finish.
+/// The answers a game is played for at least: a Commander game would take thousands to finish.
 const ANSWERS: usize = 200;
+
+/// The most answers a game is played for while it waits for a pass by a yield, as new corpus cards reshuffle its decks.
+const MOST_ANSWERS: usize = 2_000;
 
 /// What the runs of passes of one game did.
 #[derive(Debug, Default)]
@@ -103,7 +106,10 @@ fn play(setup: GameSetup, seed: u64) -> Tally {
         .map(|seat| RandomBot::new(seed, seat))
         .collect();
     let mut tally = Tally::default();
-    for _ in 0..ANSWERS {
+    for answered in 0..MOST_ANSWERS {
+        if answered >= ANSWERS && tally.by_yield > 0 {
+            break;
+        }
         let (views, forecasts) = (object_views_built(), forecasts_worked_out());
         if let Some(decision) = running.engine.decision() {
             let state = running.engine.state();
