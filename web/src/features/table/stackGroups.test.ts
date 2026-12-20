@@ -1,7 +1,7 @@
-// Goal: a crowded stack folds runs of the same ability of one source (and copies of one spell) into groups with their members top first and a key that survives the top ones resolving, never folds spells, other controllers, other texts, triggers on other things or items apart, and the strip keeps as many chips as fit its width, the top one always.
+// Goal: a crowded stack folds runs of the same ability of one source (and copies of one spell) into groups with their members top first and a key that survives the top ones resolving, never folds spells, other controllers, other texts, triggers on other things or items apart, the strip keeps as many chips as fit its width, the top one always, all of them only where they fit without the "+N more" button and otherwise those that fit beside it, and two counts that alternate settle on the smaller.
 import { describe, expect, it } from 'vitest'
 import type { ObjectView } from '@/protocol/generated'
-import { chipsThatFit, groupStack } from './stackGroups'
+import { chipsThatFit, groupStack, settledFit } from './stackGroups'
 
 const item = (id: number, extra: Partial<ObjectView> = {}): ObjectView => ({
   id,
@@ -91,5 +91,29 @@ describe('chipsThatFit', () => {
     ['two in a column beside 105 px cards', [44, 90, 136], 117, 2],
   ])('%s', (_case, rights, width, expected) => {
     expect(chipsThatFit(rights, width)).toBe(expected)
+  })
+
+  it.each<[string, number[], number, number, number]>([
+    ['all fit without the button', [80, 170, 260], 300, 80, 3],
+    ['all fit only where the button would stand', [80, 170, 260], 260, 80, 3],
+    ['the ones beside the button', [80, 170, 260, 350], 300, 80, 2],
+    ['the top one beside a wide button', [80, 170, 260], 200, 150, 1],
+  ])('with the button: %s', (_case, rights, width, button, expected) => {
+    expect(chipsThatFit(rights, width, button)).toBe(expected)
+  })
+})
+
+describe('settledFit', () => {
+  it.each<[string, number[], number]>([
+    ['takes a new count', [3, 2], 2],
+    ['keeps a count that measures itself', [2, 2], 2],
+    ['takes counts that only grow', [1, 2, 3], 3],
+    ['settles two counts that alternate on the smaller', [3, 2, 3], 2],
+    ['settles a longer cycle on the smaller of the last two', [3, 1, 2, 3], 2],
+  ])('%s', (_case, [first = 0, ...measures], settled) => {
+    const tried = new Set<number>()
+    let drawn = first
+    for (const measured of measures) drawn = settledFit(drawn, measured, tried)
+    expect(drawn).toBe(settled)
   })
 })
