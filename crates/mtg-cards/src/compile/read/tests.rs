@@ -260,6 +260,7 @@ mod counter_actions;
 mod counters;
 mod cp2_writers;
 mod cp5_writers;
+mod cp7_writers;
 mod create;
 mod created_others;
 mod crew_events;
@@ -1266,6 +1267,8 @@ mod r379_writers;
 mod r11w;
 // e10c
 mod cp1_optional_writers;
+mod cp3_continuous_writers;
+mod cp6_inner_writers;
 mod dk27_animate;
 mod dk27_bid;
 mod dk27_numbers;

@@ -1,36 +1,35 @@
 {
   "object": "card",
-  "id": "531e1fc0-a3aa-4b57-87b2-79a31af5c922",
+  "id": "472ff365-4c52-42be-9024-c3569014e25d",
   "oracle_id": "5daac63a-1534-4194-8cb7-506508e364f4",
   "multiverse_ids": [
-    485513
+    683305
   ],
-  "mtgo_id": 81607,
-  "arena_id": 71972,
-  "tcgplayer_id": 215591,
-  "cardmarket_id": 469074,
+  "arena_id": 93231,
+  "tcgplayer_id": 590492,
+  "cardmarket_id": 796832,
   "name": "Invigorating Surge",
   "lang": "en",
-  "released_at": "2020-07-03",
-  "uri": "https://api.scryfall.com/cards/531e1fc0-a3aa-4b57-87b2-79a31af5c922",
-  "scryfall_uri": "https://scryfall.com/card/m21/190/invigorating-surge?utm_source=api",
+  "released_at": "2024-11-15",
+  "uri": "https://api.scryfall.com/cards/472ff365-4c52-42be-9024-c3569014e25d",
+  "scryfall_uri": "https://scryfall.com/card/j25/673/invigorating-surge?utm_source=api",
   "layout": "normal",
   "highres_image": true,
   "image_status": "highres_scan",
-  "image_updated_at": "2026-07-13T08:17:52Z",
+  "image_updated_at": "2026-07-13T02:10:39Z",
   "image_uris": {
-    "small": "https://cards.scryfall.io/small/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.jpg?1783930672",
-    "normal": "https://cards.scryfall.io/normal/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.jpg?1783930672",
-    "large": "https://cards.scryfall.io/large/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.jpg?1783930672",
-    "png": "https://cards.scryfall.io/png/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.png?1783930672",
-    "art_crop": "https://cards.scryfall.io/art_crop/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.jpg?1783930672",
-    "border_crop": "https://cards.scryfall.io/border_crop/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.jpg?1783930672",
-    "thumb": "https://cards.scryfall.io/thumb/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.webp?1783930672",
-    "grid": "https://cards.scryfall.io/grid/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.webp?1783930672",
-    "display": "https://cards.scryfall.io/display/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.webp?1783930672",
-    "art": "https://cards.scryfall.io/art/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.webp?1783930672",
-    "crop": "https://cards.scryfall.io/crop/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.webp?1783930672",
-    "jpeg": "https://cards.scryfall.io/normal/front/5/3/531e1fc0-a3aa-4b57-87b2-79a31af5c922.jpg?1783930672"
+    "small": "https://cards.scryfall.io/small/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.jpg?1783908639",
+    "normal": "https://cards.scryfall.io/normal/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.jpg?1783908639",
+    "large": "https://cards.scryfall.io/large/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.jpg?1783908639",
+    "png": "https://cards.scryfall.io/png/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.png?1783908639",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.jpg?1783908639",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.jpg?1783908639",
+    "thumb": "https://cards.scryfall.io/thumb/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.webp?1783908639",
+    "grid": "https://cards.scryfall.io/grid/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.webp?1783908639",
+    "display": "https://cards.scryfall.io/display/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.webp?1783908639",
+    "art": "https://cards.scryfall.io/art/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.webp?1783908639",
+    "crop": "https://cards.scryfall.io/crop/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.webp?1783908639",
+    "jpeg": "https://cards.scryfall.io/normal/front/4/7/472ff365-4c52-42be-9024-c3569014e25d.jpg?1783908639"
   },
   "mana_cost": "{2}{G}",
   "cmc": 3.0,
@@ -71,32 +70,30 @@
     "tlr": "legal"
   },
   "games": [
-    "arena",
     "paper",
-    "mtgo"
+    "arena"
   ],
   "reserved": false,
   "game_changer": false,
-  "foil": true,
+  "foil": false,
   "nonfoil": true,
   "finishes": [
-    "nonfoil",
-    "foil"
+    "nonfoil"
   ],
   "oversized": false,
   "promo": false,
-  "reprint": false,
+  "reprint": true,
   "variation": false,
-  "set_id": "bc94aba1-7376-4e02-a12d-3a2efb66ab0f",
-  "set": "m21",
-  "set_name": "Core Set 2021",
-  "set_type": "core",
-  "set_uri": "https://api.scryfall.com/sets/bc94aba1-7376-4e02-a12d-3a2efb66ab0f",
-  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am21&unique=prints",
-  "scryfall_set_uri": "https://scryfall.com/sets/m21?utm_source=api",
-  "rulings_uri": "https://api.scryfall.com/cards/531e1fc0-a3aa-4b57-87b2-79a31af5c922/rulings",
+  "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+  "set": "j25",
+  "set_name": "Foundations Jumpstart",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/472ff365-4c52-42be-9024-c3569014e25d/rulings",
   "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5daac63a-1534-4194-8cb7-506508e364f4&unique=prints",
-  "collector_number": "190",
+  "collector_number": "673",
   "digital": false,
   "rarity": "uncommon",
   "flavor_text": "For hydras, most problems can be solved with the addition of a few extra heads.",
@@ -110,32 +107,27 @@
   "frame": "2015",
   "full_art": false,
   "textless": false,
-  "booster": true,
+  "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 3616,
-  "penny_rank": 12168,
-  "preview": {
-    "source": "logicpark83",
-    "source_uri": "https://www.twitch.tv/videos/645728880?t=01h38m27s",
-    "previewed_at": "2020-06-09"
-  },
+  "edhrec_rank": 3675,
+  "penny_rank": 12192,
   "prices": {
-    "usd": "0.37",
-    "usd_foil": "0.68",
+    "usd": "0.34",
+    "usd_foil": null,
     "usd_etched": null,
-    "eur": "0.19",
-    "eur_foil": "0.47",
-    "tix": "0.03"
+    "eur": "0.30",
+    "eur_foil": null,
+    "tix": null
   },
   "related_uris": {
-    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=485513&printed=false",
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=683305&printed=false",
     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DInvigorating%2BSurge",
     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DInvigorating%2BSurge",
     "edhrec": "https://edhrec.com/route/?cc=Invigorating+Surge"
   },
   "purchase_uris": {
-    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F215591%3Fpage%3D1",
-    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=469074&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-    "cardhoarder": "https://www.cardhoarder.com/cards/81607?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590492%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796832&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Invigorating+Surge&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
   }
 }

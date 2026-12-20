@@ -500,7 +500,7 @@ const IRREGULAR_PLURALS: [(&str, &str); 12] = [
 ];
 
 /// The subtypes written the same in the plural.
-const SAME_PLURAL: [&str; 21] = [
+const SAME_PLURAL: [&str; 22] = [
     "Aetherborn",
     "Aurochs",
     "Dauthi",
@@ -515,6 +515,7 @@ const SAME_PLURAL: [&str; 21] = [
     "Merfolk",
     "Moonfolk",
     "Myr",
+    "Nephilim",
     "Plains",
     "Samurai",
     "Sheep",
@@ -614,6 +615,7 @@ mod tests {
     #[case("Plains", "Plains")]
     #[case("Fish", "Fish")]
     #[case("Samurai", "Samurai")]
+    #[case("Nephilim", "Nephilim")]
     #[case("Treefolk", "Treefolk")]
     #[case("Aetherborn", "Aetherborn")]
     #[case("Equipment", "Equipment")]

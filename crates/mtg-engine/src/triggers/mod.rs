@@ -95,6 +95,13 @@ pub struct Triggered {
     pub delayed: Option<DelayedId>,
 }
 
+impl Triggered {
+    /// The source as it was, with the objects the cause kept as they were, for the reads that look back.
+    pub(crate) fn as_it_was(&self) -> crate::ability_reader::AsItWas<'_> {
+        crate::ability_reader::AsItWas::with(&self.snapshot, &self.cause.snapshots)
+    }
+}
+
 /// Whether anything in `effects` can make something trigger: it sets up a delayed trigger or gives an ability that
 /// triggers.
 fn effects_trigger(effects: &[Effect]) -> bool {
