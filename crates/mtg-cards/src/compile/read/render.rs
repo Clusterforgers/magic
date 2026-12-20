@@ -895,6 +895,10 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::dt1_damage::dt1_equal_wordings(ability, &mut texts);
     // The card's own move by a trigger in the graveyard it went to names no zone.
     super::zm1_events::zm1a_own_move_wordings(ability, &mut texts);
+    // A trigger that makes the card itself a creature or an enchantment for good (bl1).
+    super::bl1_animate::bl1_animate_wordings(ability, written_variants, &mut texts);
+    // A comparison of a number a condition picks, written as the condition (bl1).
+    super::bl1_conditions::bl1_plain_condition_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts

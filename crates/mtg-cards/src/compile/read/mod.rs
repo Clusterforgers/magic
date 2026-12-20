@@ -28,6 +28,8 @@ mod attackers;
 mod aura_additive;
 mod aura_forms;
 mod batches;
+mod bl1_animate;
+mod bl1_conditions;
 mod becomes;
 mod c10_dice_targets;
 mod c10_pa_attacks;

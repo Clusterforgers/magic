@@ -267,7 +267,7 @@ fn list<S: AsRef<str>>(items: &[S]) -> String {
 }
 
 /// The words after "with": keywords, "all creature types" and an ability in quotes.
-fn given_text(mods: &[Modification]) -> Option<String> {
+pub(super) fn given_text(mods: &[Modification]) -> Option<String> {
     mods.is_sorted_by_key(rank).then_some(())?;
     let items = mods
         .iter()

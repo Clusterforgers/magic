@@ -212,6 +212,9 @@ fn counted(condition: &Condition) -> Option<&CounterKind> {
 
 /// The condition as the card words it, after "if", one text for each wording.
 pub fn condition_texts(condition: &Condition) -> Vec<String> {
+    if let Some(text) = super::bl1_conditions::bl1_condition_text(condition) {
+        return vec![text];
+    }
     if let Some(chosen) = super::r4700_writers::r4700_condition_text(condition) {
         return vec![chosen];
     }

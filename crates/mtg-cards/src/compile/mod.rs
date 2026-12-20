@@ -7,6 +7,7 @@
 //! `manual` leaves every other clause to the table.
 
 pub(crate) mod classify;
+mod bl1_keywords;
 mod clauses;
 mod keywords;
 mod linked;

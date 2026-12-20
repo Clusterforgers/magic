@@ -298,10 +298,30 @@ fn find(item: &str) -> Option<Found<'_>> {
     } else if spelled("walk") {
         ("landwalk", Params::None)
     } else {
-        return None;
+        return bl1_qualified(item);
     };
     let rest = item.get(word.len()..)?.trim_start();
     Some(Found { name, params, rest })
+}
+
+/// A walk or a cycling with a quality first ("Snow swampwalk", "Artifact landcycling {2}"), which `read` reads with
+/// `bl1_keywords`.
+fn bl1_qualified(item: &str) -> Option<Found<'_>> {
+    if super::bl1_keywords::bl1_is_qualified_walk(item) {
+        return Some(Found {
+            name: "landwalk",
+            params: Params::None,
+            rest: "",
+        });
+    }
+    super::bl1_keywords::bl1_is_qualified_cycling(item).then_some(())?;
+    let (_, after) = item.split_once(' ')?;
+    let rest = after.get(after.find([' ', '\u{2014}'])?..)?.trim_start();
+    Some(Found {
+        name: "typecycling",
+        params: Params::Cost,
+        rest,
+    })
 }
 
 /// Whether the text after a keyword's name has the shape that keyword takes.
@@ -451,7 +471,7 @@ pub fn read(item: &str) -> Option<Keyword> {
         "equip" => equip(rest),
         "fortify" => cost(rest).map(Keyword::Fortify),
         "reconfigure" => cost(rest).map(Keyword::Reconfigure),
-        "cycling" => cost(rest).map(Keyword::Cycling),
+        "cycling" => spell_cost(rest).map(Keyword::Cycling),
         "kicker" => kicker(rest),
         "multikicker" => cost(rest).map(Keyword::Multikicker),
         "buyback" => spell_cost(rest).map(Keyword::Buyback),
@@ -504,7 +524,9 @@ pub fn read(item: &str) -> Option<Keyword> {
         "echo" => spell_cost(rest).map(Keyword::Echo),
         "recover" => spell_cost(rest).map(Keyword::Recover),
         "ripple" => positive(rest).map(Keyword::Ripple),
-        "cumulative upkeep" => spell_cost(rest).map(Keyword::CumulativeUpkeep),
+        "cumulative upkeep" => spell_cost(rest)
+            .or_else(|| super::bl1_keywords::bl1_either_mana(rest))
+            .map(Keyword::CumulativeUpkeep),
         "vanishing" if rest.is_empty() => Some(Keyword::Vanishing(0)),
         "vanishing" => positive(rest).map(Keyword::Vanishing),
         "fading" => positive(rest).map(Keyword::Fading),
@@ -521,7 +543,9 @@ pub fn read(item: &str) -> Option<Keyword> {
         "outlast" => cost(rest).map(Keyword::Outlast),
         "aura swap" => cost(rest).map(Keyword::AuraSwap),
         "suspend" => suspend(rest),
-        "enchant" => super::read::enchant_filter(rest).map(Keyword::Enchant),
+        "enchant" => super::read::enchant_filter(rest)
+            .or_else(|| super::bl1_keywords::bl1_enchant_colors(rest))
+            .map(Keyword::Enchant),
         "enchant player" => Some(Keyword::EnchantPlayer { opponent: false }),
         "enchant opponent" => Some(Keyword::EnchantPlayer { opponent: true }),
         "partner with" => Some(Keyword::PartnerWith(rest.to_owned())),
@@ -536,7 +560,7 @@ pub fn read(item: &str) -> Option<Keyword> {
         "annihilator" => positive(rest)
             .and_then(|number| i32::try_from(number).ok())
             .map(|number| Keyword::Annihilator(Amount::Fixed(number))),
-        "landwalk" => landwalk(item),
+        "landwalk" => landwalk(item).or_else(|| super::bl1_keywords::bl1_qualified_walk(item)),
         "offering" => Some(Keyword::Offering(r301_offering_quality(rest))),
         // "Affinity for snow lands": the snow supertype before the land type.
         "affinity for" if rest.eq_ignore_ascii_case("snow lands") => {
@@ -545,8 +569,15 @@ pub fn read(item: &str) -> Option<Keyword> {
                 Pred::Type(CardType::Land),
             ])))
         }
-        "affinity for" => super::read::affinity_filter(rest).map(Keyword::Affinity),
-        "typecycling" => typecycling(item, rest),
+        "affinity for" => super::read::affinity_filter(rest)
+            .or_else(|| super::bl1_keywords::bl1_outlaws(rest))
+            .map(Keyword::Affinity),
+        "typecycling" => typecycling(item, rest).or_else(|| {
+            Some(Keyword::Typecycling {
+                find: super::bl1_keywords::bl1_cycling_find(item)?,
+                cost: cost(rest)?,
+            })
+        }),
         "basic landcycling" => cost(rest).map(|cost| Keyword::Typecycling {
             find: Selector(vec![
                 Pred::Type(CardType::Land),
@@ -815,7 +846,7 @@ fn typecycling(item: &str, rest: &str) -> Option<Keyword> {
 /// Equip: its cost, or first the creatures it equips beyond the creatures its controller controls ("legendary creature {3}",
 /// "commander {2}", "creature token {1}", "Knight {2}"); any other quality stays with the table.
 fn equip(rest: &str) -> Option<Keyword> {
-    if let Some(cost) = cost(rest) {
+    if let Some(cost) = spell_cost(rest) {
         return Some(Keyword::Equip(cost));
     }
     let (words, price) = rest.split_at(rest.find('{')?);
@@ -824,7 +855,7 @@ fn equip(rest: &str) -> Option<Keyword> {
         "commander" => Pred::Commander,
         "creature token" => Pred::Token,
         kind if super::read::subtypes::is_subtype(kind) => Pred::Subtype(Subtype(kind.to_owned())),
-        _ => return None,
+        kinds => super::bl1_keywords::bl1_equip_kinds(kinds)?,
     };
     Some(Keyword::EquipTo {
         to: Box::new(Selector(vec![only])),
@@ -1220,7 +1251,7 @@ fn splice_or_band(name: &str, rest: &str) -> Option<Keyword> {
 fn spell_cost(rest: &str) -> Option<Cost> {
     cost(rest).or_else(|| {
         let words = rest.strip_prefix('\u{2014}')?.trim().trim_end_matches('.');
-        super::read::cost_in_words(words)
+        super::read::cost_in_words(words).or_else(|| super::bl1_keywords::bl1_cost_words(words))
     })
 }
 
@@ -2087,13 +2118,11 @@ mod tests {
     #[case::two_kicker_costs("Kicker {1}{R} and/or {2}{G}")]
     #[case::equip_for_a_quality_it_does_not_name("Equip worthy {2}")]
     #[case::equip_for_a_made_up_type("Equip Banana {2}")]
-    #[case::equip_for_two_types("Equip Shaman, Warlock, or Wizard {2}")]
     #[case::equip_without_a_cost("Equip legendary creature")]
     #[case::hexproof_from_something_else("Hexproof from banana")]
     #[case::protection_from_a_pair("Protection from red and from blue")]
     #[case::protection_from_a_word_that_is_no_subtype("Protection from Bananas")]
     #[case::protection_without_a_quality("Protection from")]
-    #[case::cycling_by_sacrifice("Cycling\u{2014}Sacrifice a land.")]
     #[case::ward_with_nothing_to_pay("Ward\u{2014}")]
     #[case::ward_sacrificing_a_made_up_kind("Ward\u{2014}Sacrifice a frobnicator.")]
     #[case::ward_with_a_cost_that_is_a_sentence("Ward\u{2014}Draw a card.")]
@@ -2130,7 +2159,7 @@ mod tests {
     #[case::outlast_without_a_cost("Outlast")]
     #[case::mutate_without_a_cost("Mutate")]
     #[case::a_parameter_on_changeling("Changeling {1}")]
-    #[case::a_type_that_is_not_a_land_type("Wizardcycling {2}")]
+    #[case::a_word_that_is_no_type("Plaidcycling {2}")]
     #[case::landwalk_of_a_type_that_is_not_a_land_type("Cowwalk")]
     #[case::parameter_on_a_plain_keyword("Flying {2}")]
     #[case::suspend_without_time("Suspend {U}")]
