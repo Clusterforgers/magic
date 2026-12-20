@@ -22,6 +22,7 @@ mod fetch_printings;
 mod fetch_scryfall;
 mod fix_marks;
 mod fm1_reported;
+mod fm2_reported;
 mod forge_check;
 mod forge_hint;
 mod gaps;

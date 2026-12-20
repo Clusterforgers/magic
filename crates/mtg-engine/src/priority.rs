@@ -433,7 +433,12 @@ pub(crate) fn activation(
     let Ok(price) =
         Price::announced_in(&cost, state, player, object.id(), address.source.granter())
     else {
-        return Never;
+        // A cost that counts the colors of the commanders of a player with none can't be paid (CR 903.4f).
+        return if crate::price::r9034f_unpayable(&cost, state, player, object.id()) {
+            Hindered(Unplayable::Cost, Some(Why::OtherCost))
+        } else {
+            Never
+        };
     };
     // A player who does not control the permanent can neither tap it nor give it up as a cost (CR 602.2).
     let foreign = controller_of_object(state, object) != player;

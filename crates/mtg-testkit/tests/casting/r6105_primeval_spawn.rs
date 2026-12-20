@@ -85,6 +85,11 @@ fn r6105_spawn_casts_spells_with_total_mana_value_ten(
                 driver.answer(Answer::ChooseCards(CardsChoice(pick)))?;
                 picked = true;
             }
+            // The caster casts the picked cards one at a time in the order they choose (CR 608.2g): here as offered.
+            DecisionKind::ChooseCards(options) => {
+                let first = options.from.iter().copied().take(1).collect();
+                driver.answer(Answer::ChooseCards(CardsChoice(first)))?;
+            }
             DecisionKind::ChooseTargets(_) => {
                 driver.choose_targets(&[spawn])?;
             }

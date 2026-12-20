@@ -135,6 +135,7 @@ mod fix23_dice;
 mod fix32_animate;
 mod fix32_pairs;
 mod flicker;
+mod fm2_draw_up_to;
 mod g10c_facts;
 mod g10c_wordings;
 mod g10d_spell_costs;

@@ -52,6 +52,16 @@ export function numberProblem(options: NumberOptions, n: number): string | undef
   return undefined
 }
 
+/** True when the engine's words already give the whole range ("Choose how many cards to draw, from 0 to 2."). */
+export function saysRange(options: NumberOptions, text: string): boolean {
+  const except = options.except ?? []
+  return (
+    options.max !== null &&
+    except.length === 0 &&
+    text.toLowerCase().includes(`from ${options.min} to ${options.max}`)
+  )
+}
+
 /** The range for a screen reader: "From 0 to 4, except 2." */
 export function rangeWords(options: NumberOptions): string {
   const except = options.except ?? []

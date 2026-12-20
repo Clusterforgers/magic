@@ -138,20 +138,57 @@ const fn unpaid(item: &CostItem) -> &'static str {
     }
 }
 
+/// Whether the amount, or an amount it is worked out from (twice X, half of X), passes `test`.
+fn any_part(amount: &Amount, test: &impl Fn(&Amount) -> bool) -> bool {
+    test(amount)
+        || match amount {
+            Amount::Sum(parts) | Amount::Product(parts) => {
+                parts.iter().any(|part| any_part(part, test))
+            }
+            Amount::Times { of, .. }
+            | Amount::Half { of, .. }
+            | Amount::AtMost { of, .. }
+            | Amount::EvenShare(of) => any_part(of, test),
+            Amount::Quotient { of, by, .. } | Amount::Difference(of, by) => {
+                any_part(of, test) || any_part(by, test)
+            }
+            _ => false,
+        }
+}
+
 /// Whether the amount is worked out from X (twice X, half of X), which no value stands for before X is announced.
 fn builds_on_x(amount: &Amount) -> bool {
-    match amount {
-        Amount::X => true,
-        Amount::Sum(parts) | Amount::Product(parts) => parts.iter().any(builds_on_x),
-        Amount::Times { of, .. }
-        | Amount::Half { of, .. }
-        | Amount::AtMost { of, .. }
-        | Amount::EvenShare(of) => builds_on_x(of),
-        Amount::Quotient { of, by, .. } | Amount::Difference(of, by) => {
-            builds_on_x(of) || builds_on_x(by)
-        }
-        _ => false,
-    }
+    any_part(amount, &|part| matches!(part, Amount::X))
+}
+
+/// Whether the amount counts the colors of the commanders of players none of whom has a commander: that number is
+/// undefined, and a cost that refers to it is unpayable (CR 903.4f). An effect counts it as 0.
+fn r9034f_undefined(scope: &Scope<'_>, amount: &Amount) -> bool {
+    any_part(amount, &|part| {
+        matches!(part, Amount::CommanderColors(who) if !scope.players(who).is_ok_and(|players| {
+            players
+                .iter()
+                .any(|player| crate::commanders::r9034f_has_commander(scope.state, *player))
+        }))
+    })
+}
+
+/// Whether a part of `cost`, paid by `player` for `source`, counts a number that is undefined (CR 903.4f): no
+/// payment makes it, so the ability is not offered.
+pub(crate) fn r9034f_unpayable(
+    cost: &Cost,
+    state: &GameState,
+    player: PlayerId,
+    source: ObjectId,
+) -> bool {
+    let Some(object) = state.object(source) else {
+        return false;
+    };
+    let scope = Scope::announcing(state, player, object.reference());
+    cost.0.clone().iter_mut().any(|item| {
+        item.amount_mut()
+            .is_some_and(|amount| r9034f_undefined(&scope, amount))
+    })
 }
 
 /// `cost` with each part that counts something other than a fixed number or X counted now, for `player` paying it for
@@ -170,8 +207,11 @@ pub(crate) fn settled(cost: &Cost, state: &GameState, player: PlayerId, source: 
                 continue;
             };
             // An amount built on X has no value before X is announced: left as it is, the engine refuses to pay it
-            // rather than count it as 0 and make the part free.
-            if matches!(amount, Amount::Fixed(_) | Amount::X) || builds_on_x(amount) {
+            // rather than count it as 0 and make the part free. So is an amount that is undefined (CR 903.4f).
+            if matches!(amount, Amount::Fixed(_) | Amount::X)
+                || builds_on_x(amount)
+                || r9034f_undefined(&scope, amount)
+            {
                 continue;
             }
             if let Ok(number) = scope.amount(amount)
@@ -565,7 +605,7 @@ pub(crate) fn spell_x_color(card: &mtg_cards::CardDefinition) -> Option<ManaSymb
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a cost is a price when every part of it is a `{T}` or mana (several mana parts add up), and any other part, or an `{X}`, is refused by the name `Caps` gives it; the mana sources of an ability that taps its source never include the source.
+    //! Goal: a cost is a price when every part of it is a `{T}` or mana (several mana parts add up), and any other part, or an `{X}`, is refused by the name `Caps` gives it; the mana sources of an ability that taps its source never include the source; life counted by commander colors is unpayable without a commander (CR 903.4f).
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
@@ -764,5 +804,41 @@ mod tests {
         let cost = cost(json);
         let result = Price::announced_in(&cost, &game, PlayerId(0), ObjectId(0), None);
         assert_eq!(result.is_ok(), priced, "{result:?}");
+    }
+
+    /// A commander of the mana cost `cost`.
+    fn leader(cost: &str) -> Arc<CardDefinition> {
+        Arc::new(
+            CardDefinition::new("Leader")
+                .with_type(mtg_core::card::CardType::Creature)
+                .with_mana_cost(ManaCost::parse(cost).unwrap())
+                .with_power_toughness(2, 2),
+        )
+    }
+
+    #[rstest]
+    #[case::no_commander_at_the_table(vec![], None)]
+    #[case::only_another_seat_has_one(vec![vec![], vec![leader("{W}{U}")]], None)]
+    #[case::a_colorless_commander_costs_nothing(vec![vec![leader("{3}")], vec![]], Some(0))]
+    #[case::two_colors(vec![vec![leader("{W}{U}")], vec![]], Some(2))]
+    #[case::partners_add_up(vec![vec![leader("{W}"), leader("{B}{R}")], vec![]], Some(3))]
+    fn life_counted_by_commander_colors_cannot_be_paid_without_a_commander(
+        #[case] commanders: Vec<Vec<Arc<CardDefinition>>>,
+        #[case] life: Option<u32>,
+    ) {
+        let mut setup = crate::fixtures::setup(vec![vec![], vec![]], vec![vec![forest()], vec![]]);
+        if !commanders.is_empty() {
+            setup.format = Arc::new(crate::format::Commander);
+            setup = setup.with_commanders(commanders);
+        }
+        let game = GameState::from_setup(&setup).unwrap();
+        let land = game.zone(Zone::Battlefield)[0];
+        let cost = cost(r#"[{"Mana":"{3}"},"Tap",{"PayLife":{"CommanderColors":"You"}}]"#);
+        assert_eq!(
+            r9034f_unpayable(&cost, &game, PlayerId(0), land),
+            life.is_none()
+        );
+        let price = Price::announced_in(&cost, &game, PlayerId(0), land, None);
+        assert_eq!(price.map(|price| price.life()).ok(), life);
     }
 }

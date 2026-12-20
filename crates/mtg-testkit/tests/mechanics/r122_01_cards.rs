@@ -580,6 +580,10 @@ fn r122_sisko_casts_the_exiled_spells_up_to_the_number_of_officers(
     r122_resolve(&mut driver, |decision| match &decision.kind {
         DecisionKind::PayMana(_) => Some(Answer::PayMana(PayChoice::Auto)),
         DecisionKind::YesNo(_) => Some(Answer::YesNo(YesNoChoice(true))),
+        // The spells are cast one at a time in the order the caster chooses (CR 608.2g): here as offered.
+        DecisionKind::ChooseCards(options) => Some(Answer::ChooseCards(CardsChoice(
+            options.from.iter().copied().take(1).collect(),
+        ))),
         _ => None,
     })?;
     for (name, value) in names.iter().zip(1usize..) {

@@ -2,10 +2,13 @@
 //! the pass is for.
 
 use mtg_cards::effect::{Effect, bound_names, gathered_names};
+use mtg_cards::refs::Ref;
+use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::may::performed_name;
 use super::wrong_effect;
-use crate::choose::Target;
+use crate::choose::{CardsOptions, Choice, Target};
+use crate::decision::{Decision, DecisionKind};
 use crate::resolve::tree::is_next_pass;
 use crate::resolve::{CLEAR, Cx, Next, ResolveError, Run};
 
@@ -52,9 +55,167 @@ pub(super) fn clear_pass(
     bound
 }
 
+/// The name under which a pass binds the caster who picked its card from the cards the repeat at `repeat` casts.
+fn r6082g_picked_name(repeat: &[usize]) -> String {
+    let path: Vec<String> = repeat.iter().map(ToString::to_string).collect();
+    format!("?r6082g picked {}", path.join("."))
+}
+
+/// Whether the step running now is a cast in the body of a repeat whose pass is for a card its caster picked to go
+/// next: the pick was the yes to that cast (CR 608.2g).
+pub(super) fn r6082g_picked(cx: &Cx<'_>) -> bool {
+    let position = cx.resolving.position();
+    position
+        .len()
+        .checked_sub(2)
+        .and_then(|at| position.get(..at))
+        .is_some_and(|repeat| {
+            cx.resolving
+                .bindings()
+                .get(&r6082g_picked_name(repeat))
+                .is_some_and(|caster| !caster.is_empty())
+        })
+}
+
+/// Whether `who` names the item of the pass, so that who acts differs from pass to pass.
+fn names_item(who: &Ref, bind: &str) -> bool {
+    let item = serde_json::json!({ "Bound": bind }).to_string();
+    serde_json::to_string(who).is_ok_and(|json| json.contains(&item))
+}
+
+/// The cast a pass makes when its body casts the card of the pass, or a copy of it made first: one `CastFromZone` that
+/// the same player makes in every pass and that has no steps of its own for a card not cast, after nothing but the
+/// copies. Its caster casts those cards one at a time in the order they choose (CR 608.2g).
+fn r6082g_cast<'a>(effects: &'a [Effect], bind: &str) -> Option<&'a Effect> {
+    let mut names = vec![bind];
+    for effect in effects {
+        match effect {
+            Effect::CopyCard {
+                what: Ref::Bound(of),
+                bind: copy,
+                ..
+            } if names.contains(&of.as_str()) => names.push(copy),
+            Effect::CastFromZone {
+                who,
+                what: Ref::Bound(name),
+                otherwise,
+                ..
+            } if names.contains(&name.as_str())
+                && otherwise.is_empty()
+                && !names_item(who, bind) =>
+            {
+                return Some(effect);
+            }
+            _ => return None,
+        }
+    }
+    None
+}
+
+/// The card of the next pass of a repeat whose passes cast their cards.
+enum R6082gOrder {
+    /// The items in the order listed: the body casts no card of the pass.
+    Listed,
+    /// The caster is asked which card goes next.
+    Ask(Decision),
+    /// No card left is cast: none can be cast now, or the caster picked none.
+    Stop,
+    /// The card that goes next, and the caster when they picked it among others.
+    Next(Target, Option<PlayerId>),
+}
+
+/// Which card the next pass is for, among the cards left that its caster can cast now (CR 608.2g: "that player may cast
+/// those spells in the order of their choice"): with two or more the caster picks one, or none to cast no more (a cast
+/// "if able" picks one each time); a single one, or cards of one name, go next and their cast asks yes or no; with none
+/// the repeat is done. A card that cannot be cast now waits for a later pass, since a spell cast before it may be what
+/// it targets.
+fn r6082g_order(
+    cx: &Cx<'_>,
+    effects: &[Effect],
+    bind: &str,
+    items: &[Target],
+) -> Result<R6082gOrder, ResolveError> {
+    let Some(
+        cast @ Effect::CastFromZone {
+            who,
+            free,
+            play,
+            must,
+            ..
+        },
+    ) = r6082g_cast(effects, bind)
+    else {
+        return Ok(R6082gOrder::Listed);
+    };
+    let state = cx.state();
+    let Some(player) = cx
+        .scope
+        .players(who)?
+        .into_iter()
+        .find(|player| state.is_alive(*player))
+    else {
+        return Ok(R6082gOrder::Listed);
+    };
+    let offered: Vec<(Target, ObjectId)> = items
+        .iter()
+        .filter_map(|item| {
+            let named = item.object()?;
+            let card = state
+                .object(named.id)
+                .filter(|card| card.counter() == named.counter)?;
+            super::cast_from_zone::r6082g_offered(cx, player, cast, card)
+                .then_some((*item, card.id()))
+        })
+        .collect();
+    let name = |id: ObjectId| state.object(id).map(|card| card.card().name.as_str());
+    match offered.as_slice() {
+        [] => return Ok(R6082gOrder::Stop),
+        [(item, _)] => return Ok(R6082gOrder::Next(*item, None)),
+        // The order of cards of one name changes nothing: each is offered in turn, as found.
+        [(item, first), rest @ ..]
+            if rest.iter().all(|(_, other)| name(*other) == name(*first)) =>
+        {
+            return Ok(R6082gOrder::Next(*item, None));
+        }
+        _ => {}
+    }
+    match cx.journal() {
+        [] => Ok(R6082gOrder::Ask(Decision {
+            player,
+            kind: DecisionKind::ChooseCards(CardsOptions {
+                source: cx.scope.source.id,
+                from: offered.iter().map(|(_, card)| *card).collect(),
+                min: u32::from(*must),
+                max: 1,
+                text: crate::wording::r6082g_next_cast(*free, *play, *must),
+                can_cancel: false,
+                one_per_name: false,
+                total: None,
+                groups: Vec::new(),
+                targeted: Box::default(),
+            }),
+        })),
+        [(by, Choice::Cards(cards))] if *by == player => match cards.as_slice() {
+            [] if !*must => Ok(R6082gOrder::Stop),
+            [card] => offered
+                .iter()
+                .find(|(_, offered)| offered == card)
+                .map(|(item, _)| R6082gOrder::Next(*item, Some(player)))
+                .ok_or_else(|| ResolveError::Invalid(format!("{card:?} is no card to cast next"))),
+            _ => Err(ResolveError::Invalid(format!(
+                "{cards:?} is not one card to cast next"
+            ))),
+        },
+        other => Err(ResolveError::Invalid(format!(
+            "{other:?} is no answer to which card to cast next"
+        ))),
+    }
+}
+
 /// Begins a pass, at the effect itself: the first time it lists what to repeat for, and at the start of each next pass it
 /// takes the next of those it listed then. The pass binds the name to its item and clears what the body of the passes
 /// before bound, so the body may bind the same names again; with no item left the repeat is done and the resolution goes on.
+/// When the passes cast their cards, the caster picks the card of each pass among those left, or stops (`r6082g_order`).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::RepeatEach {
         over,
@@ -71,12 +232,31 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     } else {
         cx.scope.refs(over)?
     };
-    let Some((first, rest)) = items.split_first() else {
-        return Ok(Run::events(Vec::new()));
+    let picked_name = r6082g_picked_name(&repeat_at(cx));
+    let (first, rest, picked) = match r6082g_order(cx, effects, bind, &items)? {
+        R6082gOrder::Ask(decision) => return Ok(Run::Ask(decision)),
+        R6082gOrder::Stop => return Ok(Run::events(Vec::new())),
+        R6082gOrder::Next(card, caster) => {
+            let rest: Vec<Target> = items.iter().copied().filter(|item| *item != card).collect();
+            (card, rest, caster)
+        }
+        R6082gOrder::Listed => {
+            let Some((first, rest)) = items.split_first() else {
+                return Ok(Run::events(Vec::new()));
+            };
+            (*first, rest.to_vec(), None)
+        }
     };
-    let mut bound = clear_pass(cx, effects, &[bind.clone(), left.clone()]);
-    bound.push((bind.clone(), vec![*first]));
-    bound.push((left, rest.to_vec()));
+    let mut bound = clear_pass(
+        cx,
+        effects,
+        &[bind.clone(), left.clone(), picked_name.clone()],
+    );
+    bound.push((bind.clone(), vec![first]));
+    bound.push((left, rest));
+    if let Some(caster) = picked {
+        bound.push((picked_name, vec![Target::Player(caster)]));
+    }
     Ok(Run::Done {
         events: Vec::new(),
         bound,
@@ -87,7 +267,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a repeat lists what it repeats for once, in the order the reference gives, binds the name to the first and keeps the rest for the passes to come; a pass clears the names the body bound before, a list with nothing in it or one that is used up goes on past the repeat, and another effect is refused by name.
+    //! Goal: a repeat lists what it repeats for once, in the order the reference gives, binds the name to the first and keeps the rest for the passes to come; a pass clears the names the body bound before, a list with nothing in it or one that is used up goes on past the repeat, and another effect is refused by name; a body that only casts the card of its pass (or a copy of it) lets the caster order the casts, and a picked card is cast without a second question (CR 608.2g).
     use mtg_core::ids::PlayerId;
     use rstest::rstest;
 
@@ -283,5 +463,58 @@ mod tests {
         };
         let error = run(&cx, &serde_json::from_str(r#"{"Draw":{}}"#).unwrap()).unwrap_err();
         assert!(error.to_string().contains("RepeatEach"), "{error}");
+    }
+
+    #[rstest]
+    #[case::the_card(r#"[{"CastFromZone":{"what":{"Bound":"each"},"free":true}}]"#, true)]
+    #[case::a_copy_of_it(
+        r#"[{"CopyCard":{"what":{"Bound":"each"},"as":"copy"}},{"CastFromZone":{"what":{"Bound":"copy"}}}]"#,
+        true
+    )]
+    #[case::a_land_played_too(r#"[{"CastFromZone":{"what":{"Bound":"each"},"play":true}}]"#, true)]
+    #[case::another_card(r#"[{"CastFromZone":{"what":{"Bound":"other"}}}]"#, false)]
+    #[case::by_the_owner_of_the_card(
+        r#"[{"CastFromZone":{"who":{"OwnerOf":{"Bound":"each"}},"what":{"Bound":"each"}}}]"#,
+        false
+    )]
+    #[case::with_steps_for_a_card_not_cast(
+        r#"[{"CastFromZone":{"what":{"Bound":"each"},"otherwise":[{"Draw":{}}]}}]"#,
+        false
+    )]
+    #[case::after_another_step(
+        r#"[{"Draw":{}},{"CastFromZone":{"what":{"Bound":"each"}}}]"#,
+        false
+    )]
+    #[case::no_cast(r#"[{"LookAtTop":{"as":"inner"}}]"#, false)]
+    fn r6082g_a_body_that_casts_the_card_of_its_pass_lets_the_caster_order_them(
+        #[case] body: &str,
+        #[case] ordered: bool,
+    ) {
+        let effects: Vec<Effect> = serde_json::from_str(body).unwrap();
+        assert_eq!(r6082g_cast(&effects, "each").is_some(), ordered);
+    }
+
+    #[test]
+    fn r6082g_the_cast_of_a_picked_card_is_not_asked_again() {
+        let game = game(2);
+        let source = game
+            .object(game.zone(crate::zones::Zone::Battlefield)[0])
+            .unwrap();
+        let mut resolving = Resolving::begin(source.id());
+        resolving.position = vec![2, 0, 0];
+        let picked = |resolving: &Resolving| {
+            let cx = Cx {
+                scope: Scope::announcing(&game, ME, source.reference()),
+                resolving,
+            };
+            r6082g_picked(&cx)
+        };
+        assert!(!picked(&resolving));
+        resolving
+            .bindings
+            .insert(r6082g_picked_name(&[2]), vec![Target::Player(ME)]);
+        assert!(picked(&resolving));
+        resolving.position = vec![1, 0, 0];
+        assert!(!picked(&resolving), "another repeat's pick");
     }
 }
