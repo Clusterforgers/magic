@@ -24,6 +24,9 @@ use crate::store::EventStore;
 /// The answer a rule of the holder of `decision` gives it, if one does. The caller checks Full Control.
 pub(crate) fn answer(decision: &Decision, stops: &Stops, state: &GameState) -> Option<Answer> {
     let seat = decision.player;
+    if !stops.holds_auto_skips(seat) {
+        return None;
+    }
     match &decision.kind {
         DecisionKind::YesNo(options) => {
             let key = own_question(seat, options, state)?;
@@ -66,12 +69,9 @@ fn trigger_keys(options: &TriggersOptions, state: &GameState) -> Option<Vec<Trig
 
 /// The key of one trigger to order: its source's name as a spectator reads it, and the ability's index.
 pub(crate) fn trigger_key(entry: &TriggerEntry, state: &GameState) -> Option<TriggerKey> {
-    let view = ObjectView::of(state, spectator_viewer(state), entry.source.id)?;
+    let name = ObjectView::name_of(state, spectator_viewer(state), entry.source.id)?;
     let ability = u32::try_from(entry.ability).ok()?;
-    (!view.name.is_empty()).then_some(TriggerKey {
-        name: view.name,
-        ability,
-    })
+    (!name.is_empty()).then_some(TriggerKey { name, ability })
 }
 
 /// The indices of `keys` in the order of `order`, which holds the same keys: of two triggers with one key, the

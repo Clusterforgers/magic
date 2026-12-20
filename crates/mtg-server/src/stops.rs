@@ -203,6 +203,20 @@ impl Stops {
             .is_some_and(|held| held.auto_yields.contains(ability))
     }
 
+    /// Whether `seat` lets some ability resolve unasked, so the key of the one on top of the stack is worth reading.
+    pub(crate) fn holds_auto_yields(&self, seat: PlayerId) -> bool {
+        self.seats
+            .get(seat.index())
+            .is_some_and(|held| !held.auto_yields.is_empty())
+    }
+
+    /// Whether `seat` holds a rule that answers a question about its own triggers.
+    pub(crate) fn holds_auto_skips(&self, seat: PlayerId) -> bool {
+        self.seats
+            .get(seat.index())
+            .is_some_and(|held| !held.auto_skips.is_empty())
+    }
+
     /// Adds (`on`) or takes back `seat`'s yield to `ability`.
     pub(crate) fn set_auto_yield(&mut self, seat: PlayerId, ability: AutoYield, on: bool) {
         if let Some(held) = self.seats.get_mut(seat.index()) {
