@@ -48,6 +48,7 @@ mtg-protocol::it combat_forecast::
 mtg-protocol::it hidden_info::
 mtg-protocol::it snapshot_log::
 mtg-protocol::it sync::
+mtg-protocol::it view_wordings::
 
 # Seeded tables of bots through the server.
 mtg-server::it bot_seats::

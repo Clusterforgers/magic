@@ -45,6 +45,14 @@ How long a move waits for its event append to be stored.
 - Trade-off: a database crash can lose the last ~0.5 s of acknowledged moves (the WAL writer flushes within that); the log stays consistent.
 - Bound: `crates/mtg-server/tests/it/pg_store.rs` reads the commit mode inside the write through a trigger and checks that a plain write on the same connection still has `on`.
 
+## Move views
+
+What a move's views cost: every viewer's view of the state before and after the move (`project_events`).
+
+- Measurement: `move_load` with `GAMES=1 MOVES=200 WORKERS=1` (135 moves): 38.6 M instructions a move (`perf stat`, less a `MOVES=0` run), 12.9 M of them in the views (callgrind), with 220 calls of `wording::activated_views` and 0.34 renders of an ability's words a move.
+- Rules: the words of an ability depend on the ability alone, so the views word each ability once per thread (`wording_memo.rs`, by value, at most 4,096 kept): a move words only the abilities no earlier view on its thread showed, where wording them anew for each view took 72 renders and 271 M instructions a move. The stack forecast is worked out once per state (`forecast_cache.rs`).
+- Bound: `crates/mtg-protocol/tests/it/view_wordings.rs` plays seeded four-seat Commander bot games: the batch of every move and every viewer's whole view after it are byte-identical with the words kept and worded afresh; the opening words at most 40 abilities, a later move at most 12 and the later moves at most 0.5 a move.
+
 ## Profile
 
 Where the time goes, ranked. Each number names its command; a wall time carries the load (`uptime`, 24 cores) it ran under.
@@ -58,7 +66,7 @@ Where the time goes, ranked. Each number names its command; a wall time carries 
 
 | # | Finding | Measure | Command | Line |
 | --- | --- | --- | --- | --- |
-| 1 | A move's views render the wording of every activated ability for each viewer, before and after the move | a move takes 68 ms mean, p95 152 ms, and its views 51 ms of that (75%, load 54–67); 323 M instructions a move, 95% in `wording::activated_views` (291 calls a move), against 1.5 M per engine `apply` | `move_load` with `GAMES=4 MOVES=400`; callgrind with `GAMES=1 MOVES=200 WORKERS=1` | pf1a |
+| 1 | Half of a move is the passes for seats, a third its views (Move views) | 38.6 M instructions a move: the answer 4.0 M, the passes for seats 19.0 M (their engine steps, and `AutoYield::of`, which builds a spectator's whole view of the top stack object: 4.3 M a call, 1.4 calls a move), the views 12.9 M; a move takes 23.6 ms mean, p95 57 ms, its views 8.3 ms (35%, load 30–60) | `move_load`: `perf stat` with `GAMES=1 MOVES=200 WORKERS=1` less `MOVES=0`, callgrind of the same; wall times with `GAMES=4 MOVES=400` | — |
 | 2 | An engine answer reads more than it needs | 3.16 M instructions and 1,416 allocations (255 KB) per answer; trigger detection 24.6% (abilities of cards outside the battlefield 19.0%), priority options 22.1%, replacement gathering 16.2%, layers 14.7%, object lookups by id 9.7%, SipHash keyword lookups 7.8%, colour identity re-scans 6.7% of instructions and 9.2% of allocations, the cost-modifier check's cost clones 8.0% of allocations; 0.07 state clones per answer | `scripts/profile.sh engine 4 4 0`; callgrind; `action_allocs 1 4 0` | pf1b, t5d |
 | 3 | The `mtg-cli` integration tests are half of a gate | 1,054 of 2,002 binary-seconds; the drafts canonical-form test (593–702 s) and the drafts smoke test (177 s) are not on the slow list, and of the 20 slowest tests on record (379–1,000 s each) the first is the only one off it | `scripts/profile.sh tests 20` | pf1d, ts1p |
 | 4 | Building the test binaries outweighs running them | a cold `--no-run` build: 8,386 unit-seconds in our crates (1,390 s wall at 8 jobs, load 42–58); `mtg-cards` unit tests 1,240 s (opt-level 3), `mtg-engine`'s 972 s, `mtg-protocol` `it` 693 s; a gate's tests run 2,002 binary-seconds | `cargo test --workspace --no-run --timings` | pf1e |
