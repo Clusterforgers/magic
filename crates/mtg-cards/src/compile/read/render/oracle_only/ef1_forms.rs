@@ -30,10 +30,23 @@ pub(super) fn add(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts
         return;
     }
     for text in written(&plain) {
-        if !texts.contains(&text) {
-            texts.push(text);
+        for said in [articled(&text), Some(text)].into_iter().flatten() {
+            if !texts.contains(&said) {
+                texts.push(said);
+            }
         }
     }
+}
+
+/// The wording with an article before the second card of an either-or: the cards print "a basic land card or Planet
+/// card" and "a basic land card or a Desert card" alike.
+fn articled(text: &str) -> Option<String> {
+    let (head, tail) = text.split_once(" card or ")?;
+    if tail.starts_with("a ") || tail.starts_with("an ") {
+        return None;
+    }
+    let article = super::super::super::triggers::article(tail);
+    Some(format!("{head} card or {article} {tail}"))
 }
 
 /// Rewrites every value below `value` into the compiler's form, counting the rewrites.

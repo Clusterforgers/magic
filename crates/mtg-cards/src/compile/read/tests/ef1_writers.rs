@@ -187,6 +187,14 @@ fn draw_per_death(filter: Value) -> Ability {
     draw_when_target_dies(json!([{ "Type": "Artifact" }, { "Type": "Creature" }])),
     "Choose target artifact creature. When that creature dies this turn, draw a card."
 )]
+#[case::either_card_with_its_article(
+    ability(json!({ "Triggered": { "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } }, "effects": [
+        { "Search": { "filter": [{ "AnyOf": [{ "Not": { "AnyOf": [{ "Not": { "Type": "Land" } }, { "Not": { "Supertype": "Basic" } }] } }, { "Subtype": "Desert" }] }], "reveal": true, "as": "found" } },
+        { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
+        { "Shuffle": {} }
+    ] } })),
+    "When ~ enters, search your library for a basic land card or a Desert card, reveal it, put it into your hand, then shuffle."
+)]
 #[case::creatures_died_this_turn(draw_per_death(json!([{ "Type": "Creature" }])), "Draw a card for each creature that died this turn.")]
 #[case::returned_with_a_counter(
     exile_and_return(json!([["+1/+1", 1]])),
