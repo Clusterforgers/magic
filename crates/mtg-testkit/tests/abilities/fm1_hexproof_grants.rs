@@ -34,7 +34,11 @@ fn ping(name: &str, colors: &[Color]) -> Arc<CardDefinition> {
 }
 
 /// The targets `seat` may choose for its spell `spell`, cast at its first priority, then put back.
-fn legal_targets(driver: &mut Driver, seat: usize, spell: &str) -> Result<Vec<Target>, ScriptError> {
+fn legal_targets(
+    driver: &mut Driver,
+    seat: usize,
+    spell: &str,
+) -> Result<Vec<Target>, ScriptError> {
     while driver.decision()?.player != PlayerId::from_index(seat) {
         driver.pass()?;
     }
@@ -52,10 +56,19 @@ fn shalai_keeps_the_opponents_off_its_controller_their_planeswalkers_and_other_c
     #[values(2, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let shalai = Arc::new(
-        (*free_creature("Shalai", 3, 4)).clone().with_rules(serde_json::from_str::<Ability>(SHALAI).unwrap()),
+        (*free_creature("Shalai", 3, 4))
+            .clone()
+            .with_rules(serde_json::from_str::<Ability>(SHALAI).unwrap()),
     );
     let mut scenario = Scenario::new(seats)
-        .battlefield(0, [ready(shalai), ready(free_creature("Bear", 2, 2)), ready(pyre_walker().unwrap())])
+        .battlefield(
+            0,
+            [
+                ready(shalai),
+                ready(free_creature("Bear", 2, 2)),
+                ready(pyre_walker().unwrap()),
+            ],
+        )
         .hand(0, [ping("Mine", &[Red])]);
     for seat in 1..seats {
         scenario = scenario
@@ -73,7 +86,10 @@ fn shalai_keeps_the_opponents_off_its_controller_their_planeswalkers_and_other_c
     assert!(covered.iter().all(|target| mine.contains(target)));
     for seat in 1..seats {
         let theirs = legal_targets(&mut driver, seat, &format!("Theirs {seat}"))?;
-        assert!(covered.iter().all(|target| !theirs.contains(target)), "seat {seat}");
+        assert!(
+            covered.iter().all(|target| !theirs.contains(target)),
+            "seat {seat}"
+        );
         assert!(theirs.contains(&shalai), "seat {seat}");
         assert!(theirs.contains(&driver.target_player(seat)));
     }
@@ -107,6 +123,9 @@ fn the_blade_s_creature_has_hexproof_from_monocolored(
     assert_eq!((chars.power, chars.toughness), (Some(3), Some(3)));
     let mount = driver.target_named("Mount")?;
     assert!(legal_targets(&mut driver, 0, "Own")?.contains(&mount));
-    assert_eq!(legal_targets(&mut driver, 1, "Spark")?.contains(&mount), targetable);
+    assert_eq!(
+        legal_targets(&mut driver, 1, "Spark")?.contains(&mount),
+        targetable
+    );
     Ok(())
 }

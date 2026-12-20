@@ -286,7 +286,11 @@ pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> String {
             .join(" or "),
         TriggerPattern::Batch(inner) => format!("one or more times: {}", trigger(ctx, inner)),
         TriggerPattern::Nth { event, nth } => {
-            format!("{} for the {} time each turn", trigger(ctx, event), ordinal(*nth))
+            format!(
+                "{} for the {} time each turn",
+                trigger(ctx, event),
+                ordinal(*nth)
+            )
         }
         TriggerPattern::Caused { inner, by, source } => caused(ctx, inner, by.as_ref(), source),
         TriggerPattern::R111AbilityTriggered { cause, of_it } => format!(

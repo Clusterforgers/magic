@@ -1,4 +1,4 @@
-//! Goal: an activated ability whose own cost changes with what it targets ("This ability costs {1} less to activate for each color of the creature it targets.", Dragonfire Blade) asks the cost its chosen target gives, down to nothing and never below; before its targets are announced it is offered when some target makes it affordable (a reduction at its most, an increase at its least), at two and four seats.
+//! Goal: an activated ability whose own cost changes with what it targets ("This ability costs {1} less to activate for each color of the creature it targets.", Dragonfire Blade) asks the cost its chosen target gives, down to nothing and never below; before its targets are announced it is offered when some target makes it affordable (a reduction at its most, an increase at its least), and a chosen target that makes it unaffordable backs it out, at two and four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -8,10 +8,8 @@ use mtg_cards::ability::Ability;
 use mtg_core::card::CardType;
 use mtg_core::color::Color::{self, Black, Blue, Green, Red, White};
 use mtg_core::mana::ManaCost;
-use mtg_engine::characteristics::characteristics;
-use mtg_engine::choose::Target;
-use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
-use mtg_testkit::cards::{burn, cost, creature, free_creature, mountain, wastes};
+use mtg_engine::decision::DecisionKind;
+use mtg_testkit::cards::{cost, creature, free_creature, wastes};
 use mtg_testkit::corpus::card;
 use mtg_testkit::{Driver, Scenario, ScriptError, ready};
 use rstest::rstest;
@@ -72,14 +70,18 @@ fn equip_is_offered_when_a_creature_s_colors_make_it_affordable(
 
 #[test]
 fn the_cheapest_target_decides_the_offer_and_the_chosen_one_the_cost() -> Result<(), ScriptError> {
-    let mut driver = Driver::from_scenario(
-        blade_table(2, &[Red, Green], 2).battlefield(0, [ready(creature("Gray", 0, &[], 2, 2))]),
-    )?;
-    assert!(!driver.offered_abilities("Dragonfire Blade")?.is_empty());
+    let table =
+        || blade_table(2, &[Red, Green], 2).battlefield(0, [ready(creature("Gray", 0, &[], 2, 2))]);
+    let mut driver = Driver::from_scenario(table())?;
+    assert_ne!(driver.offered_abilities("Dragonfire Blade")?.len(), 0);
+    assert_eq!(equip_cost(&mut driver)?, ManaCost::parse("{2}").unwrap());
+    // The colorless creature asks the whole {4}, more than two lands pay: the activation backs out.
+    let mut driver = Driver::from_scenario(table())?;
     driver.begin_activation("Dragonfire Blade")?;
     let gray = driver.target_named("Gray")?;
     driver.choose_targets(&[gray])?;
-    assert_eq!(driver.pay_options()?.cost, ManaCost::parse("{4}").unwrap());
+    assert!(matches!(driver.decision()?.kind, DecisionKind::Priority(_)));
+    assert_eq!(driver.state().stack().len(), 0);
     Ok(())
 }
 
@@ -119,4 +121,3 @@ fn an_increase_by_the_target_is_judged_at_its_least_before_targets(
     assert_eq!(!driver.offered_abilities("Taxed")?.is_empty(), offered);
     Ok(())
 }
-

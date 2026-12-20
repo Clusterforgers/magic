@@ -18,6 +18,7 @@ pub(super) fn push(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) {
         return;
     }
     let line = cards(ctx, effect)
+        .or_else(|| found(ctx, effect))
         .or_else(|| permanents(ctx, effect))
         .or_else(|| counters(ctx, effect))
         .or_else(|| game(ctx, effect));
@@ -55,6 +56,86 @@ fn one_or(count: String) -> String {
     } else {
         count
     }
+}
+
+/// The effects that find, name or choose a card or a value and cast what they found: "exile cards from the top of your
+/// library until a nonland card is exiled", "choose a number from 0 to 2", "you may cast it without paying its mana cost".
+fn found(ctx: &Ctx, effect: &Effect) -> Option<String> {
+    Some(match effect {
+        Effect::ExileUntil {
+            who,
+            filter,
+            total: None,
+            r120_count: None,
+            bind,
+            ..
+        } => act(
+            ctx,
+            who,
+            "exile",
+            &format!(
+                "cards from the top of {} library until {} is exiled, called “{bind}”",
+                phrase::whose(ctx, who),
+                phrase::a_card(ctx, filter)
+            ),
+        ),
+        Effect::Let { bind, amount } => {
+            format!("“{bind}” is {}", phrase::amount(ctx, amount))
+        }
+        Effect::CastFromZone {
+            who,
+            what,
+            free,
+            play: false,
+            way: None,
+            rather: None,
+            transformed: false,
+            spend_as,
+            otherwise,
+            must,
+            ..
+        } if spend_as.is_normal() && otherwise.is_empty() => {
+            let free = if *free {
+                " without paying its mana cost"
+            } else {
+                ""
+            };
+            let what = phrase::who(ctx, what);
+            if *must {
+                format!(
+                    "{} {what}{free} if able",
+                    phrase::verb(ctx, who, "cast", "")
+                )
+            } else {
+                format!("{} may cast {what}{free}", phrase::who(ctx, who))
+            }
+        }
+        Effect::ChooseValue {
+            who,
+            kind: ValueKind::Number(low, high),
+            bind,
+        } => act(
+            ctx,
+            who,
+            "choose",
+            &format!(
+                "a number from {} to {}, called “{bind}”",
+                phrase::amount(ctx, low),
+                phrase::amount(ctx, high)
+            ),
+        ),
+        Effect::ChooseValue {
+            who,
+            kind: ValueKind::Options(words),
+            bind,
+        } => act(
+            ctx,
+            who,
+            "choose",
+            &format!("{}, called “{bind}”", words.join(" or ")),
+        ),
+        _ => return None,
+    })
 }
 
 /// "any number of", "up to 2", "a": how many a choice allows.
@@ -123,75 +204,6 @@ fn cards(ctx: &Ctx, effect: &Effect) -> Option<String> {
         Effect::Mill { who, count, .. } => {
             act(ctx, who, "mill", &phrase::counted(ctx, count, "card"))
         }
-        Effect::ExileUntil {
-            who,
-            filter,
-            total: None,
-            r120_count: None,
-            bind,
-            ..
-        } => act(
-            ctx,
-            who,
-            "exile",
-            &format!(
-                "cards from the top of {} library until {} is exiled, called “{bind}”",
-                phrase::whose(ctx, who),
-                phrase::a_card(ctx, filter)
-            ),
-        ),
-        Effect::Let { bind, amount } => {
-            format!("“{bind}” is {}", phrase::amount(ctx, amount))
-        }
-        Effect::CastFromZone {
-            who,
-            what,
-            free,
-            play: false,
-            way: None,
-            rather: None,
-            transformed: false,
-            spend_as,
-            otherwise,
-            must,
-            ..
-        } if spend_as.is_normal() && otherwise.is_empty() => {
-            let free = if *free {
-                " without paying its mana cost"
-            } else {
-                ""
-            };
-            let what = phrase::who(ctx, what);
-            if *must {
-                format!("{} {what}{free} if able", phrase::verb(ctx, who, "cast", ""))
-            } else {
-                format!("{} may cast {what}{free}", phrase::who(ctx, who))
-            }
-        }
-        Effect::ChooseValue {
-            who,
-            kind: ValueKind::Number(low, high),
-            bind,
-        } => act(
-            ctx,
-            who,
-            "choose",
-            &format!(
-                "a number from {} to {}, called “{bind}”",
-                phrase::amount(ctx, low),
-                phrase::amount(ctx, high)
-            ),
-        ),
-        Effect::ChooseValue {
-            who,
-            kind: ValueKind::Options(words),
-            bind,
-        } => act(
-            ctx,
-            who,
-            "choose",
-            &format!("{}, called “{bind}”", words.join(" or ")),
-        ),
         Effect::Scry { who, count } => act(ctx, who, "scry", &phrase::amount(ctx, count)),
         Effect::Surveil { who, count, .. } => act(ctx, who, "surveil", &phrase::amount(ctx, count)),
         Effect::GainLife { who, amount } => act(

@@ -132,14 +132,25 @@ fn war_room_costs_life_equal_to_the_commander_s_colors(
             .format(Arc::new(Commander))
             .commanders(0, [legend("Cmd", 1, colors, 2, 2)])
             .library(0, vec![island(); 5])
-            .battlefield(0, [ready(strict("war_room")), ready(wastes()), ready(wastes()), ready(wastes())]),
+            .battlefield(
+                0,
+                [
+                    ready(strict("war_room")),
+                    ready(wastes()),
+                    ready(wastes()),
+                    ready(wastes()),
+                ],
+            ),
     )?;
     let hand = names(&driver, Zone::Hand(PlayerId::from_index(0))).len();
     driver.begin_ability("War Room", 0)?;
     driver.answer(Answer::PayMana(PayChoice::Auto))?;
     settle(&mut driver)?;
     assert_eq!(life(&driver, 0), after);
-    assert_eq!(names(&driver, Zone::Hand(PlayerId::from_index(0))).len(), hand + 1);
+    assert_eq!(
+        names(&driver, Zone::Hand(PlayerId::from_index(0))).len(),
+        hand + 1
+    );
     Ok(())
 }
 
@@ -180,12 +191,18 @@ fn tibalt_s_trickery_offers_a_nonland_card_with_another_name(
                 driver.answer(Answer::YesNo(YesNoChoice(true)))?;
             }
             DecisionKind::Priority(_) if driver.state().stack().is_empty() => break,
-            _ => driver.answer(Driver::passive_answer(&decision))?,
+            _ => {
+                driver.answer(Driver::passive_answer(&decision))?;
+            }
         }
     }
     // One to three cards milled at random, then the exiling skips lands and the countered spell's name.
     assert_eq!(offered.len(), 1, "{offered:?}");
     assert!(offered[0].contains("Elk"), "{offered:?}");
-    assert!(names(&driver, Zone::Battlefield).iter().any(|name| name == "Elk"));
+    assert!(
+        names(&driver, Zone::Battlefield)
+            .iter()
+            .any(|name| name == "Elk")
+    );
     Ok(())
 }

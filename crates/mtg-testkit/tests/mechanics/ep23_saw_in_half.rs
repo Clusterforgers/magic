@@ -1,4 +1,4 @@
-//! Goal: tokens that copy a creature "except their base power is half that creature's power and their base toughness is half that creature's toughness. Round up each time." (Saw in Half) take the halves of the creature's last known power and toughness, its counters included, rounded up; the creature's controller gets them, and an indestructible creature that does not die makes none; at tables of two to four seats.
+//! Goal: tokens that copy a creature "except their base power is half that creature's power and their base toughness is half that creature's toughness. Round up each time." (Saw in Half) take the halves of the creature's last known power and toughness, its counters included, rounded up; the creature's controller gets them, and an indestructible creature that does not die makes none; a creature sized by a characteristic-defining ability copies at the halves without that ability (CR 707.9d); at tables of two to four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -85,5 +85,35 @@ fn ep23_a_creature_that_does_not_die_makes_no_copies(
     driver.cast_at("Saw", &[target])?;
     resolve_the_stack(&mut driver)?;
     assert_eq!(oxen(&driver, 1), [(4, 4)]);
+    Ok(())
+}
+
+/// An Ox whose power a characteristic-defining ability counts: the creatures its controller controls (CR 604.3).
+const COUNTED: &str = r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":{"Count":[{"Type":"Creature"},{"ControlledBy":"You"}]},"toughness":4}}],"defining":true}}"#;
+
+#[rstest]
+#[case::one_other_creature(1, &[(1, 2), (1, 2)])]
+#[case::two_other_creatures(2, &[(2, 2), (2, 2)])]
+#[case::four_other_creatures(4, &[(3, 2), (3, 2)])]
+fn ep23_a_copy_sized_by_halves_does_not_copy_the_ability_that_sized_the_creature(
+    #[values(2, 4)] seats: usize,
+    #[case] others: usize,
+    #[case] expected: &[(i32, i32)],
+) -> Result<(), ScriptError> {
+    let ox = with_rules(
+        &free_creature("Ox", 0, 4),
+        vec![serde_json::from_str::<Ability>(COUNTED).unwrap()],
+    );
+    let mut permanents = vec![ready(ox)];
+    permanents.extend((0..others).map(|_| ready(free_creature("Elk", 1, 1))));
+    let scenario = Scenario::new(seats)
+        .hand(0, [saw()])
+        .battlefield(1, permanents);
+    let mut driver = Driver::from_scenario(scenario)?;
+    let target = driver.target_named("Ox")?;
+    driver.cast_at("Saw", &[target])?;
+    resolve_the_stack(&mut driver)?;
+    // Half of its last known power (itself and the others) and of 4; the copies count no creatures (CR 707.9d).
+    assert_eq!(oxen(&driver, 1), expected);
     Ok(())
 }

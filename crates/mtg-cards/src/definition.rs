@@ -717,6 +717,7 @@ impl CardDefinition {
             } => {
                 self.power = Some(*power);
                 self.toughness = Some(*toughness);
+                self.without_defined_pt();
             }
             Modification::SetLoyalty(Amount::Fixed(loyalty)) => {
                 self.loyalty = Some(u32::try_from(*loyalty).unwrap_or(0));
@@ -724,6 +725,47 @@ impl CardDefinition {
             _ => return false,
         }
         true
+    }
+
+    /// Drops what the characteristic-defining abilities say of power and toughness: a copy whose exceptions set them
+    /// does not copy those abilities (CR 707.9d), so a creature whose power counts something copies as the set size.
+    fn without_defined_pt(&mut self) {
+        let sized = |change: &Modification| {
+            matches!(
+                change,
+                Modification::SetPT { .. }
+                    | Modification::SetPower(_)
+                    | Modification::SetToughness(_)
+            )
+        };
+        self.rules = std::mem::take(&mut self.rules)
+            .into_iter()
+            .filter_map(|rule| match &*rule {
+                Ability::Static {
+                    affected,
+                    mods,
+                    condition,
+                    defining: true,
+                    from,
+                } if mods.iter().any(sized) => {
+                    let kept: Vec<Modification> = mods
+                        .iter()
+                        .filter(|change| !sized(change))
+                        .cloned()
+                        .collect();
+                    (!kept.is_empty()).then(|| {
+                        Arc::new(Ability::Static {
+                            affected: affected.clone(),
+                            mods: kept,
+                            condition: condition.clone(),
+                            defining: true,
+                            from: *from,
+                        })
+                    })
+                }
+                _ => Some(rule),
+            })
+            .collect();
     }
 }
 
@@ -745,6 +787,44 @@ mod tests {
             bear.colors(),
             ColorSet::EMPTY.with(Color::Green).with(Color::Red)
         );
+    }
+
+    /// A copy whose exceptions set power and toughness keeps no characteristic-defining ability that sizes it, keeps
+    /// what such an ability says of anything else, and keeps every other static (CR 707.9d).
+    #[rstest]
+    #[case::power_counted(
+        r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":{"Count":[{"Type":"Creature"}]},"toughness":4}}],"defining":true}}"#,
+        None
+    )]
+    #[case::toughness_alone(
+        r#"{"Static":{"affected":"This","mods":[{"SetToughness":{"Count":[{"Type":"Land"}]}}],"defining":true}}"#,
+        None
+    )]
+    #[case::colors_beside_the_size(
+        r#"{"Static":{"affected":"This","mods":[{"SetColors":["Red"]},{"SetPower":3}],"defining":true}}"#,
+        Some(r#"{"Static":{"affected":"This","mods":[{"SetColors":["Red"]}],"defining":true}}"#)
+    )]
+    #[case::not_defining(
+        r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":1,"toughness":1}}]}}"#,
+        Some(r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":1,"toughness":1}}]}}"#)
+    )]
+    fn a_copy_sized_by_its_exceptions_drops_the_abilities_that_size_it(
+        #[case] rule: &str,
+        #[case] kept: Option<&str>,
+    ) {
+        let parse = |json: &str| serde_json::from_str::<Ability>(json).unwrap();
+        let mut goyf = CardDefinition::new("Goyf")
+            .with_type(CardType::Creature)
+            .with_rules(parse(rule));
+        let sized = Modification::SetPT {
+            power: Amount::Fixed(2),
+            toughness: Amount::Fixed(2),
+        };
+        assert!(goyf.except(&sized));
+        assert_eq!((goyf.power, goyf.toughness), (Some(2), Some(2)));
+        let kept: Vec<Ability> = kept.into_iter().map(parse).collect();
+        let rules: Vec<Ability> = goyf.rules.iter().map(|rule| (**rule).clone()).collect();
+        assert_eq!(rules, kept);
     }
 
     #[test]
