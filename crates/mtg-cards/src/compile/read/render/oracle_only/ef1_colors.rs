@@ -13,6 +13,7 @@ use serde_json::json;
 use super::super::super::selectors::{Form, color_name, granted_text, phrase_text};
 use super::super::super::statics::given_text;
 use super::super::super::subtypes::plural_subtype;
+use super::super::super::written_memo::in_parts;
 use crate::ability::Ability;
 use crate::modify::Modification;
 use crate::refs::Ref;
@@ -37,7 +38,16 @@ pub(super) fn colors_word(colors: &[Color]) -> String {
 }
 
 /// Adds the wordings of a static ability that sets colors.
-pub(super) fn add(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mut Vec<String>) {
+pub(super) fn add(
+    ability: &Ability,
+    written: fn(&Ability) -> Vec<String>,
+    texts: &mut Vec<String>,
+) {
+    // The color is said with the other changes of its sentence here; as a part that a join adds to other parts it
+    // would say the changes of a land made a creature in an order no card prints (Life and Limb).
+    if in_parts() {
+        return;
+    }
     let Ability::Static {
         affected,
         mods,
@@ -79,9 +89,17 @@ pub(super) fn add(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts
     // A land that becomes a creature and is "still a land" is the enchanted permanent only while it is a land: the
     // condition that it is one is in those words.
     let land_condition = *affected == Ref::Attached
-        && condition.as_ref().and_then(|condition| serde_json::to_value(condition).ok())
-            == Some(json!({ "Matches": { "subject": "Attached", "selector": [{ "Type": "Land" }] } }));
-    let kept = if land_condition { None } else { condition.clone() };
+        && condition
+            .as_ref()
+            .and_then(|condition| serde_json::to_value(condition).ok())
+            == Some(
+                json!({ "Matches": { "subject": "Attached", "selector": [{ "Type": "Land" }] } }),
+            );
+    let kept = if land_condition {
+        None
+    } else {
+        condition.clone()
+    };
     for (said_of, condition) in [(&general, condition.clone()), (&lands, kept)] {
         if said_of.is_empty() {
             continue;
@@ -179,18 +197,27 @@ fn parts(mods: &[Modification], color: &str, plural: bool) -> Option<Vec<String>
                 continue;
             }
             Modification::GrantAbility(_) => {
-                parts.push(format!("{has} {}", given_text(std::slice::from_ref(first))?));
+                parts.push(format!(
+                    "{has} {}",
+                    given_text(std::slice::from_ref(first))?
+                ));
             }
             Modification::AddSubtype(subtype) => {
                 let (noun, its) = if plural {
                     (plural_subtype(&subtype.0), "their")
                 } else {
                     (
-                        format!("{} {}", super::super::super::triggers::article(&subtype.0), subtype.0),
+                        format!(
+                            "{} {}",
+                            super::super::super::triggers::article(&subtype.0),
+                            subtype.0
+                        ),
                         "its",
                     )
                 };
-                parts.push(format!("{is} {noun} in addition to {its} other creature types"));
+                parts.push(format!(
+                    "{is} {noun} in addition to {its} other creature types"
+                ));
             }
             _ => return None,
         }
@@ -211,7 +238,8 @@ fn joined(parts: &[String]) -> String {
 /// Ooze creature with trample. It's still a land.", "are 1/1 green Elf creatures that are still lands"; empty for other
 /// changes.
 fn animated(mods: &[Modification], color: &str, plural: bool) -> Vec<String> {
-    let (mut size, mut creature, mut subtypes, mut keywords) = (None, false, Vec::new(), Vec::new());
+    let (mut size, mut creature, mut subtypes, mut keywords) =
+        (None, false, Vec::new(), Vec::new());
     for modification in mods {
         match modification {
             Modification::SetPT {
@@ -239,9 +267,15 @@ fn animated(mods: &[Modification], color: &str, plural: bool) -> Vec<String> {
         }
     };
     let types = subtypes.join(" ");
-    let types = if types.is_empty() { types } else { format!("{types} ") };
+    let types = if types.is_empty() {
+        types
+    } else {
+        format!("{types} ")
+    };
     if plural {
-        return vec![format!("are {size} {color} {types}creatures{with} that are still lands")];
+        return vec![format!(
+            "are {size} {color} {types}creatures{with} that are still lands"
+        )];
     }
     let article = super::super::super::triggers::article(&size);
     vec![

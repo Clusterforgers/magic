@@ -4,7 +4,8 @@
 //! dealt to you this turn.", "Draw two cards. If you control a Jace planeswalker, draw three cards instead."), and near
 //! misses (another color, this turn's end step, a replacement said as a prevention, all damage for the next time,
 //! another count, the condition's numbers swapped, a creature type without "creature", an artifact creature named
-//! "that artifact", one of two shields) are never written so.
+//! "that artifact", one of two shields) are never written so. A color is never said as a part that a join adds to the
+//! other changes of a land made a creature.
 use super::*;
 use serde_json::{Value, json};
 
@@ -127,7 +128,10 @@ fn draw_per_death(filter: Value) -> Ability {
     ] } })),
     "{R}: ~ gets +1/+0 until end of turn. Sacrifice ~ at the beginning of the next end step."
 )]
-#[case::extra_turn_then_lose(extra_turn(true), "Take an extra turn after this one. At the beginning of that turn's end step, you lose the game.")]
+#[case::extra_turn_then_lose(
+    extra_turn(true),
+    "Take an extra turn after this one. At the beginning of that turn's end step, you lose the game."
+)]
 #[case::target_dies_this_turn(
     spell(creature(), json!([{ "DelayedTrigger": {
         "when": { "ZoneChange": { "what": [{ "Is": { "Target": 0 } }], "from": "Battlefield", "to": "Graveyard" } },
@@ -178,7 +182,10 @@ fn draw_per_death(filter: Value) -> Ability {
     )])),
     "Sacrifice ~: Until end of turn, if a nontoken creature would enter and it wasn't cast, exile it instead."
 )]
-#[case::more_cards_instead(jace_draw(3, 2), "Draw two cards. If you control a Jace planeswalker, draw three cards instead.")]
+#[case::more_cards_instead(
+    jace_draw(3, 2),
+    "Draw two cards. If you control a Jace planeswalker, draw three cards instead."
+)]
 #[case::more_counters_instead_if(
     morbid_counters(),
     "Put a +1/+1 counter on target creature. Put three +1/+1 counters on that creature instead if a creature died this turn."
@@ -213,7 +220,10 @@ fn an_ef1_shape_writes(#[case] ability: Ability, #[case] printed: &str) {
     ability(json!({ "Static": { "affected": { "Each": [{ "Type": "Creature" }] }, "mods": [{ "SetColors": ["Black"] }] } })),
     "All creatures are white."
 )]
-#[case::this_turns_end_step(extra_turn(false), "Take an extra turn after this one. At the beginning of that turn's end step, you lose the game.")]
+#[case::this_turns_end_step(
+    extra_turn(false),
+    "Take an extra turn after this one. At the beginning of that turn's end step, you lose the game."
+)]
 #[case::a_replacement_is_no_prevention(
     spell(creature(), json!([shield(json!({ "Damage": { "source": [{ "Is": { "Target": 0 } }] } }), json!({ "InsteadNext": [{ "GainLife": { "amount": "Triggering" } }] }))])),
     "The next time target creature would deal damage this turn, prevent that damage. You gain life equal to the damage prevented this way."
@@ -243,7 +253,10 @@ fn an_ef1_shape_writes(#[case] ability: Ability, #[case] printed: &str) {
     ])),
     "If a source you control would deal damage to an opponent this turn, it deals double that damage to that player instead."
 )]
-#[case::numbers_swapped(jace_draw(2, 3), "Draw two cards. If you control a Jace planeswalker, draw three cards instead.")]
+#[case::numbers_swapped(
+    jace_draw(2, 3),
+    "Draw two cards. If you control a Jace planeswalker, draw three cards instead."
+)]
 #[case::a_creature_type_alone(draw_per_death(json!([{ "Subtype": "Zubera" }])), "Draw a card for each Zubera that died this turn.")]
 #[case::two_counters(
     exile_and_return(json!([["+1/+1", 2]])),
@@ -254,5 +267,33 @@ fn an_ef1_near_miss_is_not_written(#[case] ability: Ability, #[case] wrong: &str
     assert!(
         !texts.iter().any(|text| text == wrong),
         "{wrong} in {texts:#?}"
+    );
+}
+
+/// The static of Life and Limb with the changes in this order: all Forests and all Saprolings are 1/1 green Saproling
+/// creatures and Forest lands in addition to their other types.
+fn saproling_forests(mods: Value) -> Ability {
+    ability(json!({ "Static": {
+        "affected": { "Each": [{ "AnyOf": [{ "Subtype": "Forest" }, { "Subtype": "Saproling" }] }] },
+        "mods": mods
+    } }))
+}
+
+#[rstest]
+#[case::in_the_data_order(saproling_forests(json!([
+    { "AddType": "Creature" }, { "AddType": "Land" }, { "AddSubtype": "Saproling" }, { "AddSubtype": "Forest" },
+    { "SetColors": ["Green"] }, { "SetPT": { "power": 1, "toughness": 1 } }
+])))]
+#[case::size_and_color_first(saproling_forests(json!([
+    { "SetPT": { "power": 1, "toughness": 1 } }, { "SetColors": ["Green"] }, { "AddSubtype": "Saproling" },
+    { "AddSubtype": "Forest" }, { "AddType": "Creature" }, { "AddType": "Land" }
+])))]
+fn a_color_is_no_part_of_a_joined_wording(#[case] ability: Ability) {
+    let texts = written_variants(&ability);
+    assert!(
+        !texts
+            .iter()
+            .any(|text| text.contains("and is green") || text.contains("is green and")),
+        "{texts:#?}"
     );
 }
