@@ -40,13 +40,12 @@ pub(super) fn dt1_each_text(counted: &Amount) -> Option<String> {
 }
 
 /// One permanent of a filter that died this turn: "Zubera that died this turn", "nontoken creature you controlled that
-/// died this turn"; a creature dies (CR 700.4), only a filter that names creatures says so.
+/// died this turn"; a creature dies (CR 700.4), only a filter that names creatures or a creature type says so.
 fn died_one(filter: &Selector) -> Option<String> {
-    let creature = filter.0.iter().any(|pred| {
-        matches!(
-            pred,
-            Pred::Type(mtg_core::card::CardType::Creature) | Pred::Subtype(_)
-        )
+    let creature = filter.0.iter().any(|pred| match pred {
+        Pred::Type(mtg_core::card::CardType::Creature) => true,
+        Pred::Subtype(subtype) => subtype.is_creature_type(),
+        _ => false,
     });
     creature.then_some(())?;
     let one = phrase_text(filter, Form::Count)?;

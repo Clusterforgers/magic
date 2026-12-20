@@ -257,7 +257,7 @@ fn an_ef1_shape_writes(#[case] ability: Ability, #[case] printed: &str) {
     jace_draw(2, 3),
     "Draw two cards. If you control a Jace planeswalker, draw three cards instead."
 )]
-#[case::a_creature_type_alone(draw_per_death(&json!([{ "Subtype": "Zubera" }])), "Draw a card for each Zubera that died this turn.")]
+#[case::a_noncreature_type_alone(draw_per_death(&json!([{ "Subtype": "Equipment" }])), "Draw a card for each Equipment that died this turn.")]
 #[case::a_group_stood_for_by_this(
     spell(&json!([]), &json!([{ "Sacrifice": { "filter": ["This"], "count": { "Count": ["This"] } } }])),
     "Sacrifice ~."
