@@ -66,7 +66,12 @@ pub(super) fn bl1_becomes_text(mods: &[Modification]) -> Option<String> {
     (!kinds.is_empty() && *types == [CardType::Creature]).then_some(())?;
     given
         .iter()
-        .all(|found| matches!(found, Modification::AddKeyword(_) | Modification::GrantAbility(_)))
+        .all(|found| {
+            matches!(
+                found,
+                Modification::AddKeyword(_) | Modification::GrantAbility(_)
+            )
+        })
         .then_some(())?;
     let kinds: Vec<&str> = kinds.iter().map(|kind| kind.0.as_str()).collect();
     let kinds = kinds.join(" ");

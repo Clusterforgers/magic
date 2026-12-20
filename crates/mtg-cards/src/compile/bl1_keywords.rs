@@ -2,7 +2,7 @@
 //! "Nonbasic landwalk" (CR 702.14), "Wizardcycling {2}", "Artifact landcycling {2}" (CR 702.29), "Cumulative upkeep {G}
 //! or {W}" as one hybrid symbol a counter (CR 702.24a), "Equip Shaman, Warlock, or Wizard {1}" (CR 702.6), "Affinity
 //! for outlaws" (CR 205.3m), "Enchant red or green creature" and the costs in words only a keyword prints ("Pay life
-//! equal to this creature's power", "Waterbend {4}").
+//! equal to this creature's power", "Waterbend {4}", "Discard a card at random", "Collect evidence 4").
 
 use std::str::FromStr;
 
@@ -73,7 +73,8 @@ pub(super) fn bl1_qualified_walk(item: &str) -> Option<Keyword> {
 
 /// Whether an item is a cycling with a type first ("Artifact landcycling {2}"): `find` names it a typecycling.
 pub(super) fn bl1_is_qualified_cycling(item: &str) -> bool {
-    qualified(item, "cycling").is_some_and(|(quality, kind, _)| cycling_quality(&quality, &kind).is_some())
+    qualified(item, "cycling")
+        .is_some_and(|(quality, kind, _)| cycling_quality(&quality, &kind).is_some())
 }
 
 /// "Artifact landcycling": an artifact land card.
@@ -90,9 +91,8 @@ pub(super) fn bl1_cycling_find(item: &str) -> Option<Selector> {
     }
     let word = item.split([' ', '\u{2014}']).next()?;
     let kind = word.strip_suffix("cycling")?;
-    (kind.chars().next().is_some_and(char::is_uppercase)
-        && super::read::subtypes::is_subtype(kind))
-    .then(|| Selector(vec![Pred::Subtype(Subtype(kind.to_owned()))]))
+    (kind.chars().next().is_some_and(char::is_uppercase) && super::read::subtypes::is_subtype(kind))
+        .then(|| Selector(vec![Pred::Subtype(Subtype(kind.to_owned()))]))
 }
 
 /// "{G} or {W}": one hybrid symbol of the two colors (Arctic Nishoba pays either for each age counter).
@@ -106,10 +106,13 @@ pub(super) fn bl1_either_mana(rest: &str) -> Option<Cost> {
     };
     let (first, second) = (symbol(first)?, symbol(second)?);
     (first != second).then_some(())?;
-    [format!("{{{first}/{second}}}"), format!("{{{second}/{first}}}")]
-        .iter()
-        .find_map(|text| ManaCostX::from_str(text).ok())
-        .map(Cost::mana)
+    [
+        format!("{{{first}/{second}}}"),
+        format!("{{{second}/{first}}}"),
+    ]
+    .iter()
+    .find_map(|text| ManaCostX::from_str(text).ok())
+    .map(Cost::mana)
 }
 
 /// "Shaman, Warlock, or Wizard" or "Shaman or Wizard": the creature types an equip names, as one "or" of subtypes.
@@ -120,7 +123,8 @@ pub(super) fn bl1_equip_kinds(words: &str) -> Option<Pred> {
     let preds = kinds
         .iter()
         .map(|kind| {
-            super::read::subtypes::is_subtype(kind).then(|| Pred::Subtype(Subtype((*kind).to_owned())))
+            super::read::subtypes::is_subtype(kind)
+                .then(|| Pred::Subtype(Subtype((*kind).to_owned())))
         })
         .collect::<Option<Vec<Pred>>>()?;
     Some(Pred::AnyOf(preds))
@@ -166,14 +170,42 @@ pub(super) fn bl1_outlaws(rest: &str) -> Option<Selector> {
     })
 }
 
-/// A keyword cost in words that no ability cost prints: "Pay life equal to this creature's power" (or "~'s power")
-/// and a fixed "Waterbend {4}" (CR 701.67).
+/// A keyword cost in words that no ability cost reads: "Pay life equal to this creature's power" (or "~'s power"), a
+/// fixed "Waterbend {4}" (CR 701.67), "Discard a card at random", "Collect evidence 4" (CR 701.59), and a list of
+/// costs with one of them ("Pay 3 life, Discard a card at random").
 pub(super) fn bl1_cost_words(words: &str) -> Option<Cost> {
-    let power = || {
-        Amount::Stat {
-            of: Ref::This,
-            stat: StatKind::Power,
-        }
+    if let Some(cost) = bl1_cost_word(words) {
+        return Some(cost);
+    }
+    let parts: Vec<&str> = words.split(", ").collect();
+    (parts.len() > 1).then_some(())?;
+    let mut items = Vec::new();
+    let mut worded = false;
+    for part in parts {
+        let cost = if let Some(cost) = super::read::cost_in_words(part) {
+            cost
+        } else {
+            worded = true;
+            bl1_cost_word(part)?
+        };
+        items.extend(cost.0);
+    }
+    // A list of costs the cost reader reads part by part is its own to read, or not.
+    worded.then_some(Cost(items))
+}
+
+/// One cost in words of `bl1_cost_words`.
+fn bl1_cost_word(words: &str) -> Option<Cost> {
+    if words.eq_ignore_ascii_case("discard a card at random") {
+        return Some(Cost(vec![CostItem::DiscardRandom(Amount::one())]));
+    }
+    if let Some(total) = words.strip_prefix("Collect evidence ") {
+        let total = total.parse::<u32>().ok().filter(|total| *total > 0)?;
+        return Some(Cost(vec![CostItem::CollectEvidence(total)]));
+    }
+    let power = || Amount::Stat {
+        of: Ref::This,
+        stat: StatKind::Power,
     };
     if let Some(whose) = words
         .strip_prefix("Pay life equal to ")
@@ -194,15 +226,15 @@ pub(super) fn bl1_cost_words(words: &str) -> Option<Cost> {
 #[cfg(test)]
 mod tests {
     //! Goal: a walk or a cycling with a quality first, an "or" of two mana symbols in a cumulative upkeep, an equip for
-    //! several creature types, affinity for outlaws and a ward paid in life equal to power or by waterbending read as
-    //! the keywords cards print; other qualities, kinds, symbols and words stay unread.
+    //! several creature types, affinity for outlaws, a ward or buyback paid in words and a protection list read as the
+    //! keywords cards print; other qualities, kinds, symbols and words stay unread.
     use rstest::rstest;
 
-    use super::super::keywords::read;
+    use super::super::keywords::{read, read_all};
     use super::*;
 
-    fn walks(preds: Vec<Pred>) -> Option<Keyword> {
-        Some(Keyword::Landwalk(Selector(preds)))
+    fn walks(preds: Vec<Pred>) -> Keyword {
+        Keyword::Landwalk(Selector(preds))
     }
 
     fn snow() -> Pred {
@@ -217,38 +249,38 @@ mod tests {
         Cost::mana(text.parse().unwrap())
     }
 
-    fn finds(preds: Vec<Pred>, cost: &str) -> Option<Keyword> {
-        Some(Keyword::Typecycling {
+    fn finds(preds: Vec<Pred>, cost: &str) -> Keyword {
+        Keyword::Typecycling {
             find: Selector(preds),
             cost: mana(cost),
-        })
+        }
     }
 
     #[rstest]
-    #[case::snow_swampwalk("Snow swampwalk", walks(vec![subtype("Swamp"), snow()]))]
-    #[case::snow_forestwalk("Snow forestwalk", walks(vec![subtype("Forest"), snow()]))]
-    #[case::snow_landwalk("Snow landwalk", walks(vec![Pred::Type(CardType::Land), snow()]))]
+    #[case::snow_swampwalk("Snow swampwalk", Some(walks(vec![subtype("Swamp"), snow()])))]
+    #[case::snow_forestwalk("Snow forestwalk", Some(walks(vec![subtype("Forest"), snow()])))]
+    #[case::snow_landwalk("Snow landwalk", Some(walks(vec![Pred::Type(CardType::Land), snow()])))]
     #[case::legendary_landwalk(
         "Legendary landwalk",
-        walks(vec![Pred::Type(CardType::Land), Pred::Supertype(Supertype::Legendary)])
+        Some(walks(vec![Pred::Type(CardType::Land), Pred::Supertype(Supertype::Legendary)]))
     )]
     #[case::lowercase_after_another_keyword(
         "legendary landwalk",
-        walks(vec![Pred::Type(CardType::Land), Pred::Supertype(Supertype::Legendary)])
+        Some(walks(vec![Pred::Type(CardType::Land), Pred::Supertype(Supertype::Legendary)]))
     )]
     #[case::nonbasic_landwalk(
         "Nonbasic landwalk",
-        walks(vec![Pred::Type(CardType::Land), Pred::Not(Box::new(Pred::Supertype(Supertype::Basic)))])
+        Some(walks(vec![Pred::Type(CardType::Land), Pred::Not(Box::new(Pred::Supertype(Supertype::Basic)))]))
     )]
-    #[case::plain_walk_still_reads("Swampwalk", walks(vec![subtype("Swamp")]))]
-    #[case::wizardcycling("Wizardcycling {2}", finds(vec![subtype("Wizard")], "{2}"))]
-    #[case::slivercycling("Slivercycling {3}", finds(vec![subtype("Sliver")], "{3}"))]
-    #[case::halflingcycling("Halflingcycling {4}", finds(vec![subtype("Halfling")], "{4}"))]
+    #[case::plain_walk_still_reads("Swampwalk", Some(walks(vec![subtype("Swamp")])))]
+    #[case::wizardcycling("Wizardcycling {2}", Some(finds(vec![subtype("Wizard")], "{2}")))]
+    #[case::slivercycling("Slivercycling {3}", Some(finds(vec![subtype("Sliver")], "{3}")))]
+    #[case::halflingcycling("Halflingcycling {4}", Some(finds(vec![subtype("Halfling")], "{4}")))]
     #[case::artifact_landcycling(
         "Artifact landcycling {2}",
-        finds(vec![Pred::Type(CardType::Land), Pred::Type(CardType::Artifact)], "{2}")
+        Some(finds(vec![Pred::Type(CardType::Land), Pred::Type(CardType::Artifact)], "{2}"))
     )]
-    #[case::plains_cycling_still_reads("Plainscycling {2}", finds(vec![subtype("Plains")], "{2}"))]
+    #[case::plains_cycling_still_reads("Plainscycling {2}", Some(finds(vec![subtype("Plains")], "{2}")))]
     #[case::cumulative_upkeep_either(
         "Cumulative upkeep {G} or {W}",
         Some(Keyword::CumulativeUpkeep(mana("{G/W}")))
@@ -300,6 +332,21 @@ mod tests {
         "Ward\u{2014}Waterbend {4}.",
         Some(Keyword::Ward(Cost(vec![CostItem::Waterbend(Amount::Fixed(4))])))
     )]
+    #[case::ward_discard_at_random(
+        "Ward\u{2014}Discard a card at random.",
+        Some(Keyword::Ward(Cost(vec![CostItem::DiscardRandom(Amount::one())])))
+    )]
+    #[case::ward_collect_evidence(
+        "Ward\u{2014}Collect evidence 4.",
+        Some(Keyword::Ward(Cost(vec![CostItem::CollectEvidence(4)])))
+    )]
+    #[case::buyback_life_and_a_random_discard(
+        "Buyback\u{2014}Pay 3 life, Discard a card at random.",
+        Some(Keyword::Buyback(Cost(vec![
+            CostItem::PayLife(Amount::Fixed(3)),
+            CostItem::DiscardRandom(Amount::one()),
+        ])))
+    )]
     #[case::enchant_red_or_green(
         "Enchant red or green creature",
         Some(Keyword::Enchant(Selector(vec![
@@ -334,13 +381,40 @@ mod tests {
     #[case::either_three("Cumulative upkeep {G} or {W} or {U}")]
     #[case::equip_one_made_up_kind("Equip Shaman or Banana {1}")]
     #[case::affinity_for_outlaw_cards("Affinity for outlaw cards")]
-    #[case::ward_life_equal_to_toughness("Ward\u{2014}Pay life equal to this creature's toughness.")]
+    #[case::ward_life_equal_to_toughness(
+        "Ward\u{2014}Pay life equal to this creature's toughness."
+    )]
     #[case::ward_waterbend_nothing("Ward\u{2014}Waterbend {0}.")]
     // A land's mayhem plays it from the graveyard, which no way of the engine does yet.
     #[case::mayhem_of_a_land("Mayhem")]
+    #[case::collect_no_evidence("Ward\u{2014}Collect evidence 0.")]
+    #[case::discard_two_at_random("Ward\u{2014}Discard two cards at random.")]
+    #[case::a_list_with_unknown_words("Buyback\u{2014}Pay 3 life, Banana.")]
     #[case::enchant_one_color_twice("Enchant red or red creature")]
     #[case::enchant_a_made_up_color("Enchant red or plaid creature")]
     fn a_near_miss_stays_unread(#[case] item: &str) {
         assert_eq!(read(item), None, "{item}");
+    }
+
+    #[rstest]
+    #[case::colors(
+        "Protection from blue, from black, and from red",
+        "Protection from blue and from black and from red"
+    )]
+    #[case::creature_types(
+        "Protection from Vampires, from Werewolves, and from Zombies",
+        "Protection from Vampires and from Werewolves and from Zombies"
+    )]
+    fn a_list_of_protections_reads_as_each(#[case] item: &str, #[case] chained: &str) {
+        let read = read_all(item);
+        assert_eq!(read.as_ref().map(Vec::len), Some(3), "{item}");
+        assert_eq!(read, read_all(chained));
+    }
+
+    #[rstest]
+    #[case::a_quality_without_from("Protection from blue, from black, and red")]
+    #[case::a_made_up_kind("Protection from blue, from black, and from plaid")]
+    fn a_near_miss_list_of_protections_stays_unread(#[case] item: &str) {
+        assert_eq!(read_all(item), None, "{item}");
     }
 }

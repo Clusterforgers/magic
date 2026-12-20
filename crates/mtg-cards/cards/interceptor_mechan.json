@@ -16,8 +16,8 @@
                 "what": {
                   "Object": [
                     { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
-                    { "OwnedBy": "You" },
-                    { "In": "Graveyard" }
+                    { "In": "Graveyard" },
+                    { "OwnedBy": "You" }
                   ]
                 }
               }

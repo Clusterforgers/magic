@@ -62,7 +62,9 @@ const VISION_TEXT: &str =
 #[case::plain(r#"{"Spell":{"effects":[{"Draw":{"count":3}},{"If":{"condition":{"Compare":{"left":{"ManaSpent":{"of":"Blue"}},"op":"Ge","right":3}},"then":[{"Scry":{"count":3}}]}}]}}"#, true)]
 // The number 0 is the condition that does not hold.
 #[case::negated(&VISION.replace(r#""op":"Ge","right":1"#, r#""op":"Eq","right":0"#), false)]
-#[case::other_numbers(&VISION.replace(r#""otherwise":0,"then":1"#, r#""otherwise":0,"then":2"#), false)]
+#[case::two_or_nothing(&VISION.replace(r#""otherwise":0,"then":1"#, r#""otherwise":0,"then":2"#), true)]
+// Numbers that hold either way are no condition.
+#[case::other_numbers(&VISION.replace(r#""otherwise":0,"then":1"#, r#""otherwise":1,"then":2"#), false)]
 #[case::other_color(&VISION.replace("Blue", "Red"), false)]
 #[case::other_amount(&VISION.replace(r#""op":"Ge","right":3"#, r#""op":"Ge","right":2"#), false)]
 fn r7c_a_condition_held_as_a_number_is_the_condition(#[case] json: &str, #[case] reads: bool) {

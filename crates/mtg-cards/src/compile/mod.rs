@@ -6,8 +6,8 @@
 //! templates that read spell effects and mana abilities (with the renderer that checks them) and
 //! `manual` leaves every other clause to the table.
 
-pub(crate) mod classify;
 mod bl1_keywords;
+pub(crate) mod classify;
 mod clauses;
 mod keywords;
 mod linked;

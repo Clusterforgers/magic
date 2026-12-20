@@ -25,18 +25,18 @@ pub(super) fn bl1_condition_text(condition: &Condition) -> Option<String> {
             right: Amount::Fixed(0),
         } => Some("tribute wasn't paid".to_owned()),
         _ => void(condition).then(|| {
-            "a nonland permanent left the battlefield this turn or a spell was warped this turn".to_owned()
+            "a nonland permanent left the battlefield this turn or a spell was warped this turn"
+                .to_owned()
         }),
     }
 }
 
 /// Whether the condition is the one of void: a nonland permanent left the battlefield or a spell was warped this turn.
 fn void(condition: &Condition) -> bool {
-    let tallied = |what: &str| {
-        json!({ "Compare": { "left": { "Tallied": { "who": "EachPlayer", "what": what } }, "op": "Ge", "right": 1 } })
-    };
-    serde_json::to_value(condition)
-        .is_ok_and(|value| value == json!({ "Any": [tallied("NonlandPermanentsLeft"), tallied("SpellsWarped")] }))
+    let tallied = |what: &str| json!({ "Compare": { "left": { "Tallied": { "who": "EachPlayer", "what": what } }, "op": "Ge", "right": 1 } });
+    serde_json::to_value(condition).is_ok_and(|value| {
+        value == json!({ "Any": [tallied("NonlandPermanentsLeft"), tallied("SpellsWarped")] })
+    })
 }
 
 /// Whether `left op right` holds for two numbers.
@@ -80,11 +80,20 @@ fn plain_compare(compare: &Map<String, Value>) -> Option<Value> {
 /// The value with each comparison of a picked number written as its condition, and a double "not" dropped; whether
 /// anything changed.
 fn plain(value: &mut Value) -> bool {
-    let mut changed = match value {
-        Value::Array(items) => items.iter_mut().fold(false, |changed, item| plain(item) | changed),
-        Value::Object(fields) => fields.values_mut().fold(false, |changed, field| plain(field) | changed),
-        _ => false,
-    };
+    let mut changed = false;
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                changed |= plain(item);
+            }
+        }
+        Value::Object(fields) => {
+            for field in fields.values_mut() {
+                changed |= plain(field);
+            }
+        }
+        _ => {}
+    }
     loop {
         let replaced = match value {
             Value::Object(fields) if fields.len() == 1 => {
@@ -180,7 +189,10 @@ mod tests {
         json!({ "All": [condition(), { "Compare": { "left": count(), "op": "Ge", "right": 20 } }] })
     )]
     #[case::not_of_a_negation(json!({ "Not": compare("0", "1", "Ge", 1) }), condition())]
-    fn a_picked_number_compared_is_its_condition(#[case] mut value: Value, #[case] expected: Value) {
+    fn a_picked_number_compared_is_its_condition(
+        #[case] mut value: Value,
+        #[case] expected: Value,
+    ) {
         assert!(plain(&mut value));
         assert_eq!(value, expected);
     }
@@ -199,8 +211,14 @@ mod tests {
 
     #[rstest]
     #[case::starting_player(r#"{"StartingPlayer":"You"}"#, Some("you were the starting player"))]
-    #[case::not_starting_player(r#"{"Not":{"StartingPlayer":"You"}}"#, Some("you weren't the starting player"))]
-    #[case::tribute(r#"{"Compare":{"left":"Chosen","op":"Eq","right":0}}"#, Some("tribute wasn't paid"))]
+    #[case::not_starting_player(
+        r#"{"Not":{"StartingPlayer":"You"}}"#,
+        Some("you weren't the starting player")
+    )]
+    #[case::tribute(
+        r#"{"Compare":{"left":"Chosen","op":"Eq","right":0}}"#,
+        Some("tribute wasn't paid")
+    )]
     #[case::void(
         r#"{"Any":[{"Compare":{"left":{"Tallied":{"who":"EachPlayer","what":"NonlandPermanentsLeft"}},"op":"Ge","right":1}},{"Compare":{"left":{"Tallied":{"who":"EachPlayer","what":"SpellsWarped"}},"op":"Ge","right":1}}]}"#,
         Some("a nonland permanent left the battlefield this turn or a spell was warped this turn")

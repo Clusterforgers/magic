@@ -1114,6 +1114,10 @@ pub fn quality_phrases() -> [&'static str; 4] {
 /// The qualities of a protection that names several: "from white and from blue" is one protection for each.
 fn protections(rest: &str) -> Option<Vec<Selector>> {
     let words = rest.strip_prefix("from ")?.trim_end_matches('.');
+    // "from blue, from black, and from red" (bl1) lists as "from blue and from black".
+    let words = words
+        .replace(", and from ", " and from ")
+        .replace(", from ", " and from ");
     let qualities: Vec<Selector> = words
         .split(" and from ")
         .map(|part| protection(&format!("from {part}")))

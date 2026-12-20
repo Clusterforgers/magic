@@ -67,8 +67,15 @@ const NO_TYPE: &str =
     opal(ANY_CAST, ILLUSION, "Forever"),
     "When an opponent casts a spell, if this permanent is an enchantment, it becomes an Illusion creature with power and toughness each equal to that spell's mana value."
 )]
-fn bl1_an_enchantment_that_becomes_a_creature_reads_back(#[case] json: String, #[case] clause: &str) {
-    assert!(bl1_written(&json, clause), "{clause}: {:?}", written_variants(&ability(&json)));
+fn bl1_an_enchantment_that_becomes_a_creature_reads_back(
+    #[case] json: String,
+    #[case] clause: &str,
+) {
+    assert!(
+        bl1_written(&json, clause),
+        "{clause}: {:?}",
+        written_variants(&ability(&json))
+    );
 }
 
 #[test]
@@ -76,7 +83,11 @@ fn bl1_a_creature_that_becomes_an_enchantment_again_reads_back() {
     let json = r#"{"Triggered":{"when":{"Did":{"action":"PlayedLand","what":[{"Type":"Land"},{"ControlledBy":"You"}]}},"if":{"Compare":{"left":{"Count":["This",{"Type":"Creature"}]},"op":"Ge","right":1}},"effects":[{"Continuous":{"affected":"This","mods":[{"SetCreatureTypes":[]},{"SetTypes":["Enchantment"]}],"duration":"Forever"}}]}}"#;
     let clause =
         "Whenever you play a land, if this permanent is a creature, it becomes an enchantment.";
-    assert!(bl1_written(json, clause), "{:?}", written_variants(&ability(json)));
+    assert!(
+        bl1_written(json, clause),
+        "{:?}",
+        written_variants(&ability(json))
+    );
 }
 
 #[rstest]
