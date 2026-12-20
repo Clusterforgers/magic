@@ -914,6 +914,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::bl1_conditions::bl1_plain_condition_wordings(ability, written_variants, &mut texts);
     // Optional steps and payments in the forms their data keeps them, and searches of your own zones (cp1).
     super::cp1_optional::cp1_wordings(ability, written_variants, &mut texts);
+    // A continuous effect and a static ability's condition the way the print says them (cp3).
+    super::cp3_continuous::cp3_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
