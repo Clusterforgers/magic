@@ -25,7 +25,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Card data: Scryfall and MTGJSON import, deck-list parsers and exporters, `mtg-cli`, the daily refresh (`docs/data-sources.md`).
 - Engine: zones, turns, priority, stack, combat, layers, replacement and prevention, planeswalkers, battles, copies, face-down, loops, control and text changes, counted amounts, take-backs (`docs/engine.md`).
 - Card language: the DSL, readers, renderer and goldens, writer composition, mode costs and widened choices of modes, the corpus ratchet, stored `card_rules`, the Forge translator, a gap ledger that names the unwritten part, counted trigger conditions, rule and entering writers of the gap ledger, crewing alone, cast permissions and limits, one-effect modes (`docs/cards-dsl.md`).
-- Protocol and server: generated bindings, game actors, sockets, persistence (game log commits that skip the disk wait), views that word each ability once, accounts, lobbies, open games, replays, card images, tournaments (`docs/protocol.md`, `docs/server.md`).
+- Protocol and server: generated bindings, game actors, sockets, persistence (game log commits that skip the disk wait), views that word each ability once and passes that build none, accounts, lobbies, open games, replays, card images, tournaments (`docs/protocol.md`, `docs/server.md`).
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
@@ -74,7 +74,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1f) The entry chunk is under 65 kB gzip and `web/src/bundleBudget.test.ts` holds 65 (now 69.97 of 70 kB)
 - [ ] (pf1g) A game update commits the table once and a decision at most twice (now twice and three times: a layout effect sets off a nested update), held by `web/src/features/table/updateProfile.test.tsx`
 - [ ] (pf1h) No ability has over 2,000 wordings (now up to 34,150; the writers take 80% of judging, and 15,205 of the 31,054 compiled abilities equal one written before), held by the `mtg-cli` example `checker_cost`
-- [ ] (pf1i) A seat's pass reads the name and words of the top stack object without building a spectator's whole view (`AutoYield::of`, 4.3 M instructions a call and 1.4 calls a move, half of what a move costs)
+- [ ] (pf1k) A pass for a seat takes under 0.8 M instructions (now 1.67 M, 6.7 passes a move, 45% of a move, all of it engine steps: replacement gathering 3.6 M a move, trigger detection 2.5 M, the next seat's priority options 2.1 M)
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold), so no late writer misses a fold and an ability's wordings stay bounded
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)

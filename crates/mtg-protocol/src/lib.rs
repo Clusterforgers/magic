@@ -41,7 +41,7 @@ pub use message::{
 pub use pictures::{
     ListCard, ListGroup, PictureCard, SeatList, TokenPicture, deck_lists, deck_pictures,
 };
-pub use project::{spectator_viewer, zone_is_visible, zone_is_visible_in};
+pub use project::{object_views_built, spectator_viewer, zone_is_visible, zone_is_visible_in};
 pub use rest::{
     AccountDeletion, AccountList, AccountOptions, AccountRow, AuthErrorCode, CardDetail, CardHit,
     CardSearchPage, CreatedAccount, Credentials, DeckBody, DeckErrorCode, DeckList, DeckView,

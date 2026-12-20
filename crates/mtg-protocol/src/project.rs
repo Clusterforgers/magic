@@ -1,5 +1,7 @@
 //! Building a viewer's [`StateView`] from the full game state, and the visibility rule it rests on.
 
+use std::cell::{Cell, OnceCell};
+
 use crate::forecast_cache::top_forecast;
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::protection_quality_word;
@@ -8,7 +10,7 @@ use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::card::{CardType, CardTypes, Subtype};
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::characteristics::{characteristics, controller_of};
+use mtg_engine::characteristics::{Characteristics, characteristics, controller_of};
 use mtg_engine::choose::Target;
 use mtg_engine::combat::Attacker;
 use mtg_engine::companions::CompanionStage;
@@ -95,17 +97,24 @@ pub fn zone_is_visible_in(state: &GameState, zone: Zone, viewer: PlayerId) -> bo
 pub(crate) struct Sight<'a> {
     state: &'a GameState,
     viewer: PlayerId,
-    offered: Vec<ObjectId>,
+    /// The cards the viewer is asked about ([`offered_to`], which runs the next step of a resolution in progress), worked
+    /// out only once an object is not seen otherwise.
+    offered: OnceCell<Vec<ObjectId>>,
 }
 
 impl<'a> Sight<'a> {
     pub(crate) fn new(state: &'a GameState, viewer: PlayerId) -> Self {
-        let offered = offered_to(state, viewer);
         Sight {
             state,
             viewer,
-            offered,
+            offered: OnceCell::new(),
         }
+    }
+
+    /// The cards the viewer is asked to choose among or to put in an order now.
+    fn offered(&self) -> &[ObjectId] {
+        self.offered
+            .get_or_init(|| offered_to(self.state, self.viewer))
     }
 
     /// Whether the viewer reads the rules of the object: not those of a card in another seat's hand or library, even one
@@ -123,7 +132,7 @@ impl<'a> Sight<'a> {
             && !self.state.in_attraction_deck(id)
             && !self.state.in_contraption_deck(id);
         if (in_view && self.state.may_look_at(self.viewer, id))
-            || self.offered.contains(&id)
+            || self.offered().contains(&id)
             || self.state.is_shown_to(self.viewer, id)
         {
             Look::Whole
@@ -460,17 +469,104 @@ fn shown_name(state: &GameState, viewer: PlayerId, object: &GameObject, card_nam
 impl AutoYield {
     /// The key of the ability `id` is on the stack, read as a spectator reads it so that it holds only what every player
     /// sees; `None` for a spell, an object off the stack or an ability whose source is hidden from a spectator.
+    ///
+    /// It is the name and words of the spectator's [`ObjectView`] of `id`, read without the rest of that view.
     pub fn of(state: &GameState, id: ObjectId) -> Option<AutoYield> {
         let object = state.object(id)?;
         if object.kind() != ObjectKind::Ability || object.zone() != Zone::Stack {
             return None;
         }
-        let view = ObjectView::of(state, spectator_viewer(state), id)?;
-        (!view.name.is_empty()).then(|| AutoYield {
-            name: view.name,
-            text: view.rules_text.unwrap_or_default(),
+        let sight = Sight::new(state, spectator_viewer(state));
+        let Reading::Named(named) = Reading::of(state, &sight, object)? else {
+            return None;
+        };
+        let text = stack_text(object, &named.name, named.granter);
+        (!named.name.is_empty()).then(|| AutoYield {
+            name: named.name,
+            text: text.unwrap_or_default(),
         })
     }
+}
+
+/// How a viewer first reads an object, before the rest of its view.
+// Taken apart as soon as it is read, so boxing the larger variant would only allocate once for every view.
+#[allow(clippy::large_enum_variant)]
+enum Reading<'s> {
+    /// It lies face down and shows them no characteristics: they see the view of a face-down card.
+    FaceDown,
+    /// They read its characteristics and its name.
+    Named(Named<'s>),
+}
+
+/// The characteristics and the name a viewer reads on an object they see whole or face down showing characteristics.
+struct Named<'s> {
+    /// How they see it.
+    look: Look,
+    /// Whether they read the card behind such a face-down permanent.
+    behind: bool,
+    /// Its characteristics.
+    chars: Characteristics,
+    /// The card they read: the one behind the face-down permanent when `behind`.
+    card: &'s CardDefinition,
+    /// The Ring that gave the ability it is on the stack.
+    granter: Option<Granter>,
+    /// The name they read on it.
+    name: String,
+}
+
+impl<'s> Reading<'s> {
+    /// How the viewer of `sight` reads `object`; `None` when it is hidden from them or has no characteristics.
+    fn of(state: &GameState, sight: &Sight<'_>, object: &'s GameObject) -> Option<Reading<'s>> {
+        let look = sight.look(object);
+        // A face-down creature shows every seat the characteristics of a 2/2 (CR 708.2a); the card behind it is the
+        // controller's alone.
+        let shows = object
+            .face_down()
+            .is_some_and(FaceDown::shows_characteristics);
+        match look {
+            Look::Hidden => return None,
+            Look::FaceDown if !shows => return Some(Reading::FaceDown),
+            Look::FaceDown | Look::Whole => {}
+        }
+        let chars = characteristics(state, object.id())?;
+        let behind = shows && look == Look::Whole;
+        let card = if behind {
+            object.whole_card()
+        } else {
+            object.card()
+        };
+        // A name sticker adds its words to the name the table reads, and an effect may set it (layer 3).
+        let stickered = if behind {
+            card.name.clone()
+        } else {
+            chars.name_for(&card.name)
+        };
+        // The Ring's ability on the stack is the Ring's, named so whoever its Ring-bearer is and whether or not the viewer
+        // may look at it: the Ring and its bearer are public.
+        let granter = granter_of(object);
+        let name = granter.map_or_else(
+            || shown_name(state, sight.viewer, object, &stickered),
+            |granter| granter.name().to_owned(),
+        );
+        Some(Reading::Named(Named {
+            look,
+            behind,
+            chars,
+            card,
+            granter,
+            name,
+        }))
+    }
+}
+
+thread_local! {
+    /// How many object views this thread has built.
+    static VIEWS_BUILT: Cell<u64> = const { Cell::new(0) };
+}
+
+/// How many views of an object this thread has built; for tests of what a pass reads.
+pub fn object_views_built() -> u64 {
+    VIEWS_BUILT.get()
 }
 
 impl ObjectView {
@@ -480,8 +576,17 @@ impl ObjectView {
         Self::with_attachments(state, &sight, id, || state.attachments_of(id))
     }
 
-    /// [`ObjectView::of`] with the attachments of `id` given by `attachments`, which is asked only for a permanent: a whole
-    /// view works them out once for every object (`GameState::attachment_index`).
+    /// The name `viewer` reads on `id`, as its [`ObjectView::of`] shows it, read without the rest of the view; `None`
+    /// when the object is unknown or hidden from them.
+    pub fn name_of(state: &GameState, viewer: PlayerId, id: ObjectId) -> Option<String> {
+        let object = state.object(id)?;
+        let sight = Sight::new(state, viewer);
+        Some(match Reading::of(state, &sight, object)? {
+            Reading::FaceDown => String::new(),
+            Reading::Named(named) => named.name,
+        })
+    }
+
     /// The permanent facts of an object on the battlefield.
     fn permanent_view(
         state: &GameState,
@@ -511,6 +616,8 @@ impl ObjectView {
         })
     }
 
+    /// [`ObjectView::of`] with the attachments of `id` given by `attachments`, which is asked only for a permanent: a whole
+    /// view works them out once for every object (`GameState::attachment_index`).
     #[allow(clippy::too_many_lines)]
     fn with_attachments(
         state: &GameState,
@@ -518,42 +625,23 @@ impl ObjectView {
         id: ObjectId,
         attachments: impl FnOnce() -> Vec<ObjectId>,
     ) -> Option<ObjectView> {
+        VIEWS_BUILT.set(VIEWS_BUILT.get().saturating_add(1));
         let object = state.object(id)?;
-        let look = sight.look(object);
-        // A face-down creature shows every seat the characteristics of a 2/2 (CR 708.2a); the card behind it is the
-        // controller's alone.
-        let shows = object
-            .face_down()
-            .is_some_and(FaceDown::shows_characteristics);
-        match look {
-            Look::Hidden => return None,
-            Look::FaceDown if !shows => return Some(Self::face_down(state, object)),
-            Look::FaceDown | Look::Whole => {}
-        }
-        let chars = characteristics(state, id)?;
-        let creature = chars.is_creature();
-        let behind = shows && look == Look::Whole;
-        let card = if behind {
-            object.whole_card()
-        } else {
-            object.card()
+        let Named {
+            look,
+            behind,
+            chars,
+            card,
+            granter,
+            name,
+        } = match Reading::of(state, sight, object)? {
+            Reading::FaceDown => return Some(Self::face_down(state, object)),
+            Reading::Named(named) => named,
         };
+        let creature = chars.is_creature();
         // An ability on the stack is named after its source and has nothing else of the source's printed side.
         let printed = object.kind() != ObjectKind::Ability;
         let is_token = object.kind() == ObjectKind::Token && !behind;
-        // A name sticker adds its words to the name the table reads, and an effect may set it (layer 3).
-        let stickered = if behind {
-            card.name.clone()
-        } else {
-            chars.name_for(&card.name)
-        };
-        // The Ring's ability on the stack is the Ring's, named so whoever its Ring-bearer is and whether or not the viewer
-        // may look at it: the Ring and its bearer are public.
-        let granter = granter_of(object);
-        let name = granter.map_or_else(
-            || shown_name(state, sight.viewer, object, &stickered),
-            |granter| granter.name().to_owned(),
-        );
         // An ability on the stack tells whether its source's card is owed when it resolves wherever it names the source,
         // so a client holds the seat across batches without the source in its view.
         let rules_text = stack_text(object, &name, granter);

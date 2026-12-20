@@ -208,6 +208,9 @@ mod manual;
 mod opening;
 mod team;
 
+#[cfg(test)]
+mod pass_reads;
+
 impl Running {
     /// Wraps `engine`; call [`settle`](Running::settle) to issue the first decision id.
     pub(crate) fn new(mut engine: Engine, pace: Pace) -> Running {
@@ -359,19 +362,31 @@ impl Running {
     /// What the table does with `decision` under `stops` and `yields`: with the dwell switched off, a pass after a
     /// dwell is a pass at once.
     fn verdict(&self, decision: &Decision, stops: &Stops, yields: &mut Yields) -> Verdict {
-        if self.auto_answer(decision, stops).is_some() {
-            return Verdict::Pass;
+        self.judge(decision, stops, yields).0
+    }
+
+    /// [`verdict`](Running::verdict) with the answer the table gives when it passes, if it is not a plain pass: worked
+    /// out once for the verdict and the pass.
+    fn judge(
+        &self,
+        decision: &Decision,
+        stops: &Stops,
+        yields: &mut Yields,
+    ) -> (Verdict, Option<Answer>) {
+        if let Some(answer) = self.auto_answer(decision, stops) {
+            return (Verdict::Pass, Some(answer));
         }
         // A yield to the ability on top passes at once, whatever the seat holds: the pace shows the choice alone.
         if auto_yields::passes_for(decision, stops, self.engine.state())
             || stack_stops::passes_for(decision, stops, self.engine.state())
         {
-            return Verdict::Pass;
+            return (Verdict::Pass, None);
         }
-        match windows::verdict(decision, stops, yields, self.engine.state()) {
+        let verdict = match windows::verdict(decision, stops, yields, self.engine.state()) {
             Verdict::Dwell if self.pace.dwell.is_off() => Verdict::Pass,
             other => other,
-        }
+        };
+        (verdict, None)
     }
 
     /// The answer the table gives for `decision` when its seat is out of Full Control, which asks every question: the
@@ -759,12 +774,13 @@ impl Running {
             let Some(decision) = self.engine.decision() else {
                 return Ok(Halt::Ask);
             };
-            match self.verdict(decision, stops, yields) {
+            let (verdict, answer) = self.judge(decision, stops, yields);
+            match verdict {
                 Verdict::Ask => return Ok(Halt::Ask),
                 Verdict::Dwell => return Ok(Halt::Dwell),
                 Verdict::Pass => {}
             }
-            let answer = self.auto_answer(decision, stops).unwrap_or_else(pace::pass);
+            let answer = answer.unwrap_or_else(pace::pass);
             let at = stops::place(self.engine.state());
             let on_stack = stops::by_hand_on_stack(self.engine.state());
             let passed = self.engine.apply(answer)?;
