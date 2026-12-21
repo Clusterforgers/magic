@@ -88,6 +88,7 @@ mod cp8_bound;
 mod cp8_instead;
 mod cp8_unions;
 mod cp8_wordings;
+mod cp9_named;
 mod create;
 mod created_other;
 mod cx8_wholes;

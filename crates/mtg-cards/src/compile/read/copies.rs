@@ -861,17 +861,21 @@ fn joined(parts: &[String], subject: Subject) -> String {
 }
 
 /// Every wording of the exceptions: the parts joined by "and", a list that names its subject once when there are
-/// three or more ("it isn't legendary, is an artifact in addition to its other types, and has myriad"), and a type
-/// alone without "and it loses all other card types" ("it's an artifact and it has ...").
+/// three or more ("it isn't legendary, is an artifact in addition to its other types, and has myriad") or names it in each
+/// part, and a type alone without "and it loses all other card types" ("it's an artifact and it has ...").
 pub(super) fn exceptions_texts(mods: &[Modification], subject: Subject) -> Vec<String> {
     let mut texts: Vec<String> = Vec::new();
     for terse in [false, true] {
         let Some(parts) = exception_parts(mods, subject, terse) else {
             continue;
         };
-        for text in [Some(joined(&parts, subject)), listed_text(&parts, subject)]
-            .into_iter()
-            .flatten()
+        for text in [
+            Some(joined(&parts, subject)),
+            listed_text(&parts, subject),
+            serial_text(&parts, subject),
+        ]
+        .into_iter()
+        .flatten()
         {
             if !texts.contains(&text) {
                 texts.push(text);
@@ -879,6 +883,18 @@ pub(super) fn exceptions_texts(mods: &[Modification], subject: Subject) -> Vec<S
         }
     }
     texts
+}
+
+/// The parts of three or more as a list that names the subject in each part: "except its name is ~, it's legendary in
+/// addition to its other types, and it has hexproof and this ability".
+fn serial_text(parts: &[String], subject: Subject) -> Option<String> {
+    let (last, rest) = parts.split_last().filter(|_| parts.len() > 2)?;
+    let that = if subject == Subject::Copy {
+        "that "
+    } else {
+        ""
+    };
+    Some(format!("except {that}{}, and {last}", rest.join(", ")))
 }
 
 /// The parts of three or more as a list that names its subject once.
@@ -1003,6 +1019,11 @@ fn plain_parts(mods: &[Modification], subject: Subject, terse: bool) -> Option<V
             _ if subject == Subject::They => return None,
             Modification::RemoveSupertype(Supertype::Legendary) => {
                 format!("{} legendary", subject.isnt()?)
+            }
+            // "except its name is ~ and it's legendary in addition to its other types" (CR 707.9b).
+            Modification::SetName(name) if subject == Subject::It => format!("its name is {name}"),
+            Modification::AddSupertype(Supertype::Legendary) => {
+                format!("{} legendary in addition to its other types", subject.is())
             }
             Modification::SetTypes(types) if !types.is_empty() => {
                 let types = types

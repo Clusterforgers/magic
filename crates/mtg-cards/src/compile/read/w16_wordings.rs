@@ -36,8 +36,8 @@ fn split_end(word: &str) -> (&str, &str) {
     (core, &word[core.len()..])
 }
 
-/// "she", "he", "him", "her" and "his" as "it" or "its": a card is "it" in the oracle text, and a gendered card is "she"
-/// in what the writers say.
+/// "she", "he", "him", "her" and "his" as "it" or "its", and "she's" and "he's" as "it's": a card is "it" in the oracle text,
+/// and a gendered card is "she" in what the writers say.
 fn pronouns(text: &str) -> Option<String> {
     let words: Vec<&str> = text.split(' ').collect();
     let mut out: Vec<String> = Vec::with_capacity(words.len());
@@ -47,6 +47,7 @@ fn pronouns(text: &str) -> Option<String> {
         let next = words.get(at + 1).map(|next| split_end(next).0);
         let same = match lower.as_str() {
             "she" | "he" | "him" => "it".to_owned(),
+            "she's" | "he's" => "it's".to_owned(),
             "his" => "its".to_owned(),
             "her" => {
                 // "have her deal 2 damage": the object of "have".
