@@ -202,6 +202,7 @@ mod mass_moves;
 mod mo1_exiles;
 mod mo1_modes;
 mod modal;
+mod nc1_wholes;
 mod opponent_attacks;
 mod outside;
 mod p158_wholes;
@@ -1078,6 +1079,9 @@ fn clause_read(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<
         return Some(found);
     }
     if let Some(found) = fd1_wholes::fd1_whole_read(text) {
+        return Some(found);
+    }
+    if let Some(found) = nc1_wholes::nc1_whole_read(text) {
         return Some(found);
     }
     if let Some(found) = r118_02_wholes::r118_02_whole_read(text) {

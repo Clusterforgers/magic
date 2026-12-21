@@ -50,7 +50,7 @@ Rules data for cards (`mtg-cards`), how it is checked and produced, and the rule
 - Canonical text: compact JSON in serde's field order, laid out by `mtg_cards::pretty` (a value stays on one line up to 100 columns, otherwise one entry per line).
 - `MTG_UPDATE_CARDS=1 cargo test -p mtg-cards corpus::` rewrites the files and their fingerprints; the test fails on a file that is not canonical.
 - `cargo test -p mtg-cards hand_written::` checks each rules file alone (`Library::check_generated`) against its fixture and the newest `oracle-cards-*.jsonl.gz` (`MTG_REAL_DATA_DIR` or the `mtg-cli` cache; without one, the fixture only). An erratum fails the card: fix the rules, or refresh the fingerprint when they still fit.
-- `cargo test -p mtg-cards fixture_real::` compares the fixture records with the same download; without one it says so and passes.
+- `cargo test -p mtg-cards fixture_real::` compares the fixture records with the same download; without one it says so and passes. Both pass over a card released after the download (its fixture `released_at` against the date in the file name), since a later refresh fetched it.
 
 ## Adding a corpus card
 

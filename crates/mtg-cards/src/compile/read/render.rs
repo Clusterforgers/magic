@@ -700,6 +700,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
         super::p160_wholes::p160_add_wholes(ability, &mut texts);
         super::p164_wholes::p164_add_wholes(ability, &mut texts);
         super::fd1_wholes::fd1_add_wholes(ability, &mut texts);
+        super::nc1_wholes::nc1_add_wholes(ability, &mut texts);
         super::p162_wholes::p162_add_wholes(ability, &mut texts);
         return texts;
     }
@@ -837,6 +838,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::p160_wholes::p160_add_wholes(ability, &mut texts);
     super::p164_wholes::p164_add_wholes(ability, &mut texts);
     super::fd1_wholes::fd1_add_wholes(ability, &mut texts);
+    super::nc1_wholes::nc1_add_wholes(ability, &mut texts);
     super::p162_wholes::p162_add_wholes(ability, &mut texts);
     super::lx1_wholes::lx1_add_wholes(ability, &mut texts);
     super::lx1a_exiles::lx1a_wordings(ability, &mut texts);

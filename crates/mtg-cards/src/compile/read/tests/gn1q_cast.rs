@@ -1,4 +1,4 @@
-//! Goal: a permission to cast from the top of a library, a graveyard or the cards exiled with the card, or as though the spells had flash, reads back as the printed clause, alone or under its condition, and a permission with another zone, kind or limit does not.
+//! Goal: a permission to cast from the top of a library, a graveyard or the cards exiled with the card, or as though the spells had flash, reads back as the printed clause, alone or under its condition, and a permission with another zone, kind or limit does not; "you may play the top card of your library" is read, alone or under its condition.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -54,6 +54,17 @@ fn may_cast(fields: &str, condition: Option<&str>) -> String {
     "During your turn, you may play cards from your graveyard."
 )]
 #[case::coven(r#""what":[{"Type":"Creature"},"TopOfLibrary",{"Not":{"Type":"Land"}}],"from":"Library""#, Some(r#"{"Compare":{"left":{"Count":[{"Type":"Creature"},{"ControlledBy":"You"}]},"op":"Ge","right":3}}"#), "As long as you control three or more creatures, you may cast creature spells from the top of your library.")]
+#[case::top_card(
+    r#""from":"Library","play":true"#,
+    None,
+    "You may play the top card of your library."
+)]
+#[case::top_card_named(
+    r#""what":["TopOfLibrary"],"from":"Library","play":true"#,
+    None,
+    "You may play the top card of your library."
+)]
+#[case::top_card_delirium(r#""from":"Library","play":true"#, Some(r#"{"Compare":{"left":{"CardTypes":[{"In":"Graveyard"},{"OwnedBy":"You"}]},"op":"Ge","right":4}}"#), "As long as there are four or more card types among cards in your graveyard, you may play the top card of your library.")]
 fn permissions_read_back(
     #[case] fields: &str,
     #[case] condition: Option<&str>,
@@ -83,6 +94,19 @@ fn permissions_read_back(
 #[case::no_lands(
     r#""what":[{"Type":"Creature"}],"from":"Library""#,
     "You may play lands and cast creature spells from the top of your library."
+)]
+#[case::top_card_spells_only(r#""from":"Library""#, "You may play the top card of your library.")]
+#[case::top_card_creatures(
+    r#""what":[{"Type":"Creature"}],"from":"Library","play":true"#,
+    "You may play the top card of your library."
+)]
+#[case::top_card_once(
+    r#""from":"Library","play":true,"once":true"#,
+    "You may play the top card of your library."
+)]
+#[case::graveyard_top_card(
+    r#""from":"Graveyard","play":true"#,
+    "You may play the top card of your library."
 )]
 fn near_misses_do_not(#[case] fields: &str, #[case] clause: &str) {
     assert!(!written(&may_cast(fields, None), clause));
@@ -241,5 +265,34 @@ fn cards_exiled_with_the_card_are_played(
         expected,
         "{:?}",
         written_variants(&ability(&json))
+    );
+}
+
+/// The condition of delirium, as the reader reads it.
+const DELIRIUM: &str = r#"{"Compare":{"left":{"CardTypes":[{"In":"Graveyard"},{"OwnedBy":"You"}]},"op":"Ge","right":4}}"#;
+
+#[rstest]
+#[case::alone("You may play the top card of your library.", None)]
+#[case::delirium(
+    "As long as there are four or more card types among cards in your graveyard, you may play the top card of your library.",
+    Some(DELIRIUM)
+)]
+fn the_top_card_permission_is_read(#[case] text: &str, #[case] condition: Option<&str>) {
+    let json = may_cast(r#""from":"Library","play":true"#, condition);
+    reads_as(text, ClauseKind::Static, false, &json);
+}
+
+#[rstest]
+#[case::a_graveyard("You may play the top card of your graveyard.")]
+#[case::once("Once each turn, you may play the top card of your library.")]
+#[case::an_opponents("You may play the top card of an opponent's library.")]
+#[case::look_only("You may look at the top card of your library.")]
+fn a_near_top_card_permission_is_not_read(#[case] text: &str) {
+    let read = clause(text, ClauseKind::Static, false);
+    assert!(
+        !read.as_ref().is_some_and(
+            |found| found == &ability(&may_cast(r#""from":"Library","play":true"#, None))
+        ),
+        "{text}: {read:?}"
     );
 }

@@ -292,6 +292,10 @@ fn sentences(permission: &CastPermission) -> Vec<String> {
     if rest.play && !rest.once && rest.what.0.is_empty() && zone == "from your graveyard" {
         out.push(format!("You may play cards {zone}"));
     }
+    // "You may play the top card of your library": lands and spells alike, and only the top card is ever played.
+    if rest.play && !rest.once && rest.what.0.is_empty() && zone == "from the top of your library" {
+        out.push("You may play the top card of your library".to_owned());
+    }
     // "You may play cards exiled with ~": lands and spells alike, the cards the card exiled.
     if rest.play && !rest.once && rest.what.0.is_empty() && zone == "from among cards exiled with ~"
     {
