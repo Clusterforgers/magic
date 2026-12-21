@@ -932,11 +932,13 @@ pub(crate) fn check_attackers(
     Ok(())
 }
 
-/// Checks declared blocks against the options, and that an attacker that needs several blockers gets them.
-pub(crate) fn check_blockers(
+/// Checks the restrictions on declared blocks (CR 509.1b): each block offered, no creature alone that can't block
+/// alone, the creatures that block only beside others, each attacker's fewest and most blockers and the most creatures
+/// that block together. Says whether that most excuses a creature that must block and is left out.
+pub(crate) fn r509_check_restrictions(
     options: &BlockOptions,
     answer: &[(ObjectId, ObjectId)],
-) -> Result<(), IllegalAnswer> {
+) -> Result<bool, IllegalAnswer> {
     w14c_check_pairs(options, answer)?;
     options.check_block_alone(answer)?;
     crate::r286_joins::r286_check(&options.joins, &w14c_distinct_blockers(answer), "blocker")?;
@@ -951,8 +953,20 @@ pub(crate) fn check_blockers(
             return Err(IllegalAnswer::TooManyBlockers { allowed, got });
         }
     }
-    let declared = w14c_distinct_blockers(answer);
-    let excused = w8a_check_limit(options.most, &options.required, &declared)?;
+    w8a_check_limit(
+        options.most,
+        &options.required,
+        &w14c_distinct_blockers(answer),
+    )
+}
+
+/// Checks declared blocks against the options: the restrictions, then the requirements as far as the restrictions
+/// let them be obeyed (CR 509.1c).
+pub(crate) fn check_blockers(
+    options: &BlockOptions,
+    answer: &[(ObjectId, ObjectId)],
+) -> Result<(), IllegalAnswer> {
+    let excused = r509_check_restrictions(options, answer)?;
     // CR 509.1c: every requirement that can be obeyed is; a creature that must block does, unless every block it could
     // make would break a restriction (menace, a full declaration) that no creature free to join could mend.
     if !excused

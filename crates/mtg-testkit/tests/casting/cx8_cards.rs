@@ -3,7 +3,9 @@
 //! creatures; Celestial Reunion puts the card found onto the battlefield only when two creatures of the chosen type were
 //! beheld and the card is of that type; Q, Stacking the Deck gives the nonland card it exiles an ability that copies it
 //! from exile on its owner's turn; Massimo, the Magician exiles a one-mana instant or sorcery as a creature enters and that
-//! creature casts a copy of it free on each hit; each game replays to its state.
+//! creature casts a copy of it free on each hit; The Mimeoplasm asks yes or no, then for exactly two cards when more
+//! could be exiled, so it takes every answer its questions allow and refuses the rest as illegal; each game replays to
+//! its state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -14,9 +16,9 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{CardsChoice, ChoiceOption, OptionChoice, TargetChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, Decision, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::effects::{Modification, Selector};
-use mtg_engine::replay;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
+use mtg_engine::{EngineError, replay};
 use mtg_testkit::cards::{forest, free_creature, plains};
 use mtg_testkit::corpus::card;
 use mtg_testkit::{Driver, Scenario, ready};
@@ -281,8 +283,9 @@ fn celestial_reunion_puts_the_chosen_type_onto_the_battlefield_when_beheld(
 
 const MIMEOPLASM: &str = "The Mimeoplasm";
 
-/// Seat 0 holds The Mimeoplasm with its mana; the graveyards hold a 4/4 Giant (seat 0) and Elvish Visionary (last seat).
-fn mimeoplasm_table(seats: usize) -> Driver {
+/// Seat 0 holds The Mimeoplasm with its mana; the graveyards hold the first `cards` of a 4/4 Giant (seat 0), Elvish
+/// Visionary (last seat), a 2/2 Bear (seat 1) and a 3/3 Ape (seat 0).
+fn mimeoplasm_table(seats: usize, cards: usize) -> Driver {
     let lands = vec![
         ready(mtg_testkit::cards::swamp()),
         ready(forest()),
@@ -290,32 +293,55 @@ fn mimeoplasm_table(seats: usize) -> Driver {
         ready(forest()),
         ready(forest()),
     ];
+    let dead = [
+        (0, free_creature("Giant", 4, 4)),
+        (seats - 1, card("Elvish Visionary").unwrap()),
+        (1, free_creature("Bear", 2, 2)),
+        (0, free_creature("Ape", 3, 3)),
+    ];
+    let mut graveyards: Vec<Vec<Arc<CardDefinition>>> = vec![Vec::new(); seats];
+    for (seat, dead) in dead.into_iter().take(cards) {
+        graveyards[seat].push(dead);
+    }
     let mut scenario = Scenario::new(seats)
         .at(1, 0, Step::Main1)
         .battlefield(0, lands)
-        .hand(0, [card(MIMEOPLASM).unwrap()])
-        .graveyard(0, [free_creature("Giant", 4, 4)])
-        .graveyard(seats - 1, [card("Elvish Visionary").unwrap()]);
-    for seat in 0..seats {
-        scenario = scenario.library(seat, vec![forest(); 10]);
+        .hand(0, [card(MIMEOPLASM).unwrap()]);
+    for (seat, graveyard) in graveyards.into_iter().enumerate() {
+        scenario = scenario
+            .graveyard(seat, graveyard)
+            .library(seat, vec![forest(); 10]);
     }
     Driver::from_scenario(scenario).unwrap()
 }
 
-/// Exiles both graveyard cards when `exile` and copies the one named `copy`.
+/// Whether The Mimeoplasm asks the question.
+fn asked_by_mimeoplasm(driver: &Driver, decision: &Decision) -> bool {
+    let source = match &decision.kind {
+        DecisionKind::YesNo(options) => options.source,
+        DecisionKind::ChooseCards(options) => options.source,
+        _ => return false,
+    };
+    crate::common::name_of(driver.state(), source) == MIMEOPLASM
+}
+
+/// Says `exile` to exiling two cards, takes the Giant and Elvish Visionary when more are offered and copies the one
+/// named `copy`.
 fn mimeoplasm_answers(
     exile: bool,
     copy: &'static str,
 ) -> impl Fn(&Driver, &Decision) -> Option<Answer> {
     move |driver, decision| match &decision.kind {
-        DecisionKind::ChooseCards(options) if options.max == 2 => {
-            Some(Answer::ChooseCards(CardsChoice(if exile {
-                options.from.clone()
-            } else {
-                Vec::new()
-            })))
+        _ if !asked_by_mimeoplasm(driver, decision) => None,
+        DecisionKind::YesNo(_) => Some(Answer::YesNo(YesNoChoice(exile))),
+        DecisionKind::ChooseCards(options) if options.min == 2 => {
+            let chosen = options.from.iter().copied().filter(|id| {
+                let name = crate::common::name_of(driver.state(), *id);
+                name == "Giant" || name == "Elvish Visionary"
+            });
+            Some(Answer::ChooseCards(CardsChoice(chosen.collect())))
         }
-        DecisionKind::ChooseCards(options) if options.from.len() == 2 => {
+        DecisionKind::ChooseCards(options) => {
             let found = options
                 .from
                 .iter()
@@ -343,11 +369,12 @@ fn plus_counters(driver: &Driver, id: ObjectId) -> u32 {
 #[case::the_elf_with_the_giants_power("Elvish Visionary", 4, 1)]
 fn the_mimeoplasm_enters_as_a_copy_of_one_exiled_card_with_the_others_power(
     #[values(2, 3, 4)] seats: usize,
+    #[values(2, 4)] cards: usize,
     #[case] copy: &'static str,
     #[case] counters: u32,
     #[case] drawn: usize,
 ) {
-    let mut driver = mimeoplasm_table(seats);
+    let mut driver = mimeoplasm_table(seats, cards);
     let hand = driver.state().zone(Zone::Hand(pid(0))).len();
     driver.begin_cast(MIMEOPLASM).unwrap();
     settle(&mut driver, &mimeoplasm_answers(true, copy));
@@ -359,6 +386,9 @@ fn the_mimeoplasm_enters_as_a_copy_of_one_exiled_card_with_the_others_power(
         2,
         "both cards are exiled"
     );
+    let stayed = named(&driver, Zone::Graveyard(pid(0)), "Ape").len()
+        + named(&driver, Zone::Graveyard(pid(1)), "Bear").len();
+    assert_eq!(stayed, cards - 2, "the cards not chosen stay");
     assert_eq!(
         driver.state().zone(Zone::Hand(pid(0))).len(),
         hand - 1 + drawn,
@@ -368,8 +398,11 @@ fn the_mimeoplasm_enters_as_a_copy_of_one_exiled_card_with_the_others_power(
 }
 
 #[rstest]
-fn the_mimeoplasm_declined_enters_as_itself_and_dies(#[values(2, 3, 4)] seats: usize) {
-    let mut driver = mimeoplasm_table(seats);
+fn the_mimeoplasm_declined_enters_as_itself_and_dies(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(2, 4)] cards: usize,
+) {
+    let mut driver = mimeoplasm_table(seats, cards);
     driver.begin_cast(MIMEOPLASM).unwrap();
     settle(&mut driver, &mimeoplasm_answers(false, "Giant"));
     assert_eq!(driver.state().zone(Zone::Exile).len(), 0);
@@ -378,6 +411,78 @@ fn the_mimeoplasm_declined_enters_as_itself_and_dies(#[values(2, 3, 4)] seats: u
         1,
         "a 0/0 dies"
     );
+    replays(&driver);
+}
+
+/// Every answer to a question The Mimeoplasm asks, each with whether the question's bounds allow it: yes and no, and
+/// every set of the cards offered.
+fn mimeoplasm_probes(kind: &DecisionKind) -> Vec<(Answer, bool)> {
+    match kind {
+        DecisionKind::YesNo(_) => vec![
+            (Answer::YesNo(YesNoChoice(true)), true),
+            (Answer::YesNo(YesNoChoice(false)), true),
+        ],
+        DecisionKind::ChooseCards(options) => (0..1u32 << options.from.len())
+            .map(|set| {
+                let picked: Vec<ObjectId> = (0..options.from.len())
+                    .filter(|at| set & (1 << at) != 0)
+                    .map(|at| options.from[at])
+                    .collect();
+                let count = u32::try_from(picked.len()).unwrap();
+                let allowed = (options.min..=options.max).contains(&count);
+                (Answer::ChooseCards(CardsChoice(picked)), allowed)
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// A question as the probe records it: its kind and the fewest and most cards it takes (0 for a yes or no).
+type Asked = (&'static str, u32, u32);
+
+#[rstest]
+#[case::no_card(0, &[])]
+#[case::one_card_is_no_choice(1, &[])]
+#[case::two_cards_are_taken_once_said(2, &[("yes-no", 0, 0), ("choose-cards", 1, 1)])]
+#[case::three_cards(3, &[("yes-no", 0, 0), ("choose-cards", 2, 2), ("choose-cards", 1, 1)])]
+#[case::four_cards(4, &[("yes-no", 0, 0), ("choose-cards", 2, 2), ("choose-cards", 1, 1)])]
+fn the_mimeoplasm_takes_every_answer_its_questions_allow_and_refuses_the_rest(
+    #[values(2, 4)] seats: usize,
+    #[case] cards: usize,
+    #[case] expected: &[Asked],
+) {
+    let mut driver = mimeoplasm_table(seats, cards);
+    driver.begin_cast(MIMEOPLASM).unwrap();
+    let asked: std::cell::RefCell<Vec<Asked>> = std::cell::RefCell::default();
+    let answers = mimeoplasm_answers(true, "Giant");
+    settle(&mut driver, &|driver, decision| {
+        if !asked_by_mimeoplasm(driver, decision) {
+            return None;
+        }
+        let bounds = match &decision.kind {
+            DecisionKind::ChooseCards(options) => (options.min, options.max),
+            _ => (0, 0),
+        };
+        asked
+            .borrow_mut()
+            .push((decision.kind.name(), bounds.0, bounds.1));
+        for (answer, allowed) in mimeoplasm_probes(&decision.kind) {
+            let mut engine = driver.engine().clone();
+            let result = engine.apply(answer.clone());
+            if allowed {
+                assert!(result.is_ok(), "{answer:?} is taken: {result:?}");
+            } else {
+                assert!(
+                    matches!(result, Err(EngineError::Illegal(_))),
+                    "{answer:?} is refused as an illegal answer: {result:?}"
+                );
+            }
+        }
+        answers(driver, decision)
+    });
+    assert_eq!(asked.borrow().as_slice(), expected);
+    let exiled = driver.state().zone(Zone::Exile).len();
+    assert_eq!(exiled, if cards < 2 { 0 } else { 2 });
     replays(&driver);
 }
 
