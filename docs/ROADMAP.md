@@ -47,7 +47,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
 - [ ] (pw1) Playwright games with corpus decks that ask every decision kind
-- [ ] (sc1a) The top stack chip stays on show while the ghost of the item that just resolved fades in front of it, instead of folding into "+N more" in a narrow strip (`StackChips.tsx`)
 
 ## Cards
 

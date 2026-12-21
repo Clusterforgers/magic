@@ -190,7 +190,7 @@ A whole sequence stays under 1.7 s; `--fx-slow` stretches all of them. Under red
 ### The stack
 
 - Stack chips carry the spell's picture (an ability its icon); the top chip adds a targets line ("→ Hill Giant, Bo", at most 3 names) and its controller's dot; a screen reader hears ", targeting Hill Giant and Bo".
-- A crowded stack stays one row: a run of one source's ability folds into "×N", and chips past the strip's width give way to "+N more", which opens the Stack tab.
+- A crowded stack stays one row: a run of one source's ability folds into "×N", and chips past the strip's width give way to "+N more", which opens the Stack tab. An item that leaves fades over the chip that followed it, which stays in its place on show.
 - Arrows run from the top chip to each target while it is on the stack (at most 6); hover or focus on a chip draws that item's. A target that is gone drops out; an item with none left says "no legal target".
 - The spotlight is the card large over the strip with a caption (who casts, name, targets); it takes no pointer and never stays.
 - A mark is a badge with an icon and a word (`FxMark`), its colour from a token; `markTokens.test.ts` holds the contrast.
