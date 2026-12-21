@@ -5,12 +5,12 @@
   "faces": [
     {
       "name": "Sandcloud Harbinger",
-      "oracle_fingerprint": "ac73e2cb02e9d05258bad6280f9a216d",
+      "oracle_fingerprint": "a7867a2d153290f8b0511dd3fac23aea",
       "abilities": [
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 0, "end": 136 }
+            "span": { "start": 0, "end": 130 }
           }
         },
         {

@@ -49,8 +49,9 @@ Rules data for cards (`mtg-cards`), how it is checked and produced, and the rule
 - `mtg_cards::builtin::library()` is the library of the corpus files, embedded at build time (`build.rs`), so a server needs no directory and a deploy carries the rules it was tested with.
 - Canonical text: compact JSON in serde's field order, laid out by `mtg_cards::pretty` (a value stays on one line up to 100 columns, otherwise one entry per line).
 - `MTG_UPDATE_CARDS=1 cargo test -p mtg-cards corpus::` rewrites the files and their fingerprints; the test fails on a file that is not canonical.
-- `cargo test -p mtg-cards hand_written::` checks each rules file alone (`Library::check_generated`) against its fixture and the newest `oracle-cards-*.jsonl.gz` (`MTG_REAL_DATA_DIR` or the `mtg-cli` cache; without one, the fixture only). An erratum fails the card: fix the rules, or refresh the fingerprint when they still fit.
-- `cargo test -p mtg-cards fixture_real::` compares the fixture records with the same download; without one it says so and passes. Both pass over a card released after the download (its fixture `released_at` against the date in the file name), since a later refresh fetched it.
+- `cargo test -p mtg-cards hand_written::` checks each rules file alone (`Library::check_generated`) against its fixture and the newest `oracle-cards-*.jsonl.gz` (`MTG_REAL_DATA_DIR`, `MTG_CACHE_DIR` or the `mtg-cli` cache; without one, the fixture only). An erratum fails the card: fix the rules, or refresh the fingerprint when they still fit. Until then the live server plays a whole file `Unverified` (Support records).
+- `cargo test -p mtg-cards fixture_real::` compares the fixture records with the same download; without one it says so and passes; `MTG_UPDATE_FIXTURES=1` rewrites each record that differs (a renamed card stays a failure). Both pass over a card released after the download (its fixture `released_at` against the date in the file name), since a later refresh fetched it.
+- A newer download: `MTG_UPDATE_FIXTURES=1` on `fixture_real::` and on `cargo test -p mtg-cli --test it drafts::every_record` (draft records, with the drafts' fingerprints) rewrites the records. `hand_written::` then names each card whose text changed: a new wording moves its clause spans and takes `MTG_UPDATE_CARDS=1 cargo test -p mtg-cards corpus::`, an erratum gets new rules; the drafts' checker test judges each draft by the new text.
 
 ## Adding a corpus card
 
@@ -107,10 +108,10 @@ A printed gap makes the card `Manual` and attaches no rules; `support` computes 
 | `Verified` | Rules cover the whole text, the text is unchanged, the engine runs every primitive used; or there is no text to cover | `impl_status: Full`, equal fingerprints, `Caps` cover the primitives; or no file and no rules text on any face once reminder text is removed, and no printed gap |
 | `Read` | A whole draft the checker could not prove, read and found correct by a player; runs like `Verified` | A draft with no `Manual` ability, equal fingerprints, `Caps` covering every primitive, and at least one "correct" and no "wrong" verdict on its `read_hash` (Read tier) |
 | `Forge` | A trusted whole translation of a Forge script (Forge source); runs like `Read`, counted and shown apart | As `Read`, with the draft `approved` by its Forge source instead of a player |
-| `Unverified` | A whole draft that waits for its first read; runs like `Read`, counted and shown apart, never as `Verified` or `Read` | As `Read`, with the draft `pending` |
+| `Unverified` | A whole draft that waits for its first read, or a whole rules file written for another text of the card; runs like `Read`, counted and shown apart, never as `Verified` or `Read` | As `Read`, with the draft `pending`; or a `Full` file with a different fingerprint and the same faces whose primitives `Caps` cover, which no running draft replaces (`Library::support`) |
 | `Partial` | Rules exist except the listed clauses | `impl_status: Partial`, or `Full` with primitives the engine lacks |
 | `Manual` | No rules, or the engine runs none of them | No file and rules text, `impl_status: Manual`, or no primitive covered; or a compiled row or approved draft not marked `differs` with a clause that reads back as other text (`proposal::differing`, named `readback:Differs`; the corpus is held to it by `fix21::no_verified_corpus_card_reads_back_as_other_text`) |
-| `Stale` | The oracle text or the face list changed since the rules were written; counts as `Manual` | `Full` or `Partial` with a different fingerprint |
+| `Stale` | The oracle text or the face list changed since the rules were written; counts as `Manual` | `Partial` with a different fingerprint, or `Full` with one that the engine does not run whole or whose faces changed; any compiled row with a different fingerprint |
 | `Unplayable` | The engine cannot host the card | `impl_status: Unplayable` |
 
 | Item | Rule |

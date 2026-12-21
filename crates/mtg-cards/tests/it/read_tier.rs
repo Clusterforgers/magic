@@ -1,4 +1,4 @@
-//! Goal: a draft counts as `Read` only when a player approved the exact rules and text and as `Unverified` while it waits for that read, by the precedence of the Read tier (a Verified rules file or compiled row, a running whole draft, a Partial, Manual or Stale rules file, any other compiled row, nothing), the hash of a read moves with the text and the draft, `Read` and `Unverified` are counted apart in a deck and on the wire, and no Verified number of the corpus changes.
+//! Goal: a draft counts as `Read` only when a player approved the exact rules and text and as `Unverified` while it waits for that read, by the precedence of the Read tier (a Verified rules file or compiled row, a running whole draft, a Partial, Manual or Stale rules file, any other compiled row, nothing; a whole rules file written for another text plays on `Unverified`), the hash of a read moves with the text and the draft, `Read` and `Unverified` are counted apart in a deck and on the wire, and no Verified number of the corpus changes.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -209,6 +209,18 @@ fn with_draft(library: &Library, draft: Draft, shown: &PrintedCard) -> Library {
     Draft::Approved,
     Support::Read
 )]
+#[case::a_pending_draft_outranks_a_stale_file(
+    Rules::File(Shape::Stale),
+    Draft::Pending,
+    Support::Unverified
+)]
+#[case::a_stale_file_plays_on_unverified(Rules::File(Shape::Stale), Draft::None, Support::Unverified)]
+#[case::a_wrong_draft_leaves_a_stale_file_unverified(
+    Rules::File(Shape::Stale),
+    Draft::Wrong,
+    Support::Unverified
+)]
+#[case::a_stale_row_is_stale(Rules::Compiled(Shape::Stale), Draft::None, Support::Stale)]
 #[case::a_verified_row_outranks_a_draft(
     Rules::Compiled(Shape::Whole),
     Draft::Approved,
@@ -283,6 +295,35 @@ fn the_precedence_decides_the_support_of_a_card(
         // A draft that does not count changes nothing about the card, not even its fingerprint.
         assert_eq!(record, plain.support(&shown, &caps));
     }
+}
+
+/// A rules file written for another text plays on, `Unverified`, only while it is whole and the engine runs all of it;
+/// otherwise it is `Stale`, played by hand.
+#[rstest]
+#[case::whole_and_run(Shape::Whole, Caps::everything(), Support::Unverified)]
+#[case::the_engine_lacks_the_damage(Shape::Whole, Caps::from_names(["Ability.Spell"]), Support::Stale)]
+#[case::partial(Shape::Partial, Caps::everything(), Support::Stale)]
+fn a_file_written_for_another_text_plays_on_only_while_whole(
+    #[case] shape: Shape,
+    #[case] caps: Caps,
+    #[case] expected: Support,
+) {
+    let (_, shown) = bolt();
+    let mut card = shaped(shape);
+    for face in &mut card.faces {
+        face.oracle_fingerprint = oracle_fingerprint("Lightning Bolt deals 2 damage to any target.");
+    }
+    let source = Source {
+        path: format!("cards/{}.json", slug(&card.name)),
+        text: canonical(&card),
+    };
+    let library = Library::from_sources(&[source]).unwrap();
+    let record = library.support(&shown, &caps);
+    let definition = library.assemble(&shown, &caps).definition;
+    assert_eq!(record.support, expected);
+    let unverified = expected == Support::Unverified;
+    assert_eq!((definition.read, definition.unverified.0), (unverified, unverified));
+    assert_eq!(definition.rules.len(), usize::from(unverified), "the old rules run");
 }
 
 #[test]

@@ -5,11 +5,11 @@
   "faces": [
     {
       "name": "Triumphant Getaway",
-      "oracle_fingerprint": "57042665acae7e9c241f9c0bbb26109c",
+      "oracle_fingerprint": "898afd0d9128a783f68e6d9f26eeba42",
       "abilities": [
         { "Keyword": "Flash" },
         {
-          "Manual": { "reason": "you apply this clause by hand", "span": { "start": 6, "end": 76 } }
+          "Manual": { "reason": "you apply this clause by hand", "span": { "start": 6, "end": 74 } }
         },
         {
           "Triggered": {

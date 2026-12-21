@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Darksteel Hydra",
-      "oracle_fingerprint": "aa1a5491133cfc61ee2b7de9a2db4e4e",
+      "oracle_fingerprint": "7ece54f2fefa34a0aac9e37963642455",
       "abilities": [
         { "Keyword": "Indestructible" },
         {
@@ -41,7 +41,7 @@
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 161, "end": 275 }
+            "span": { "start": 159, "end": 271 }
           }
         }
       ]

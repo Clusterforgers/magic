@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Blightwing Whelp",
-      "oracle_fingerprint": "1e8f0fb42ad97300748932b09669a20f",
+      "oracle_fingerprint": "30d6fe8855f5980f3bebde6c45601aff",
       "abilities": [
         { "Keyword": "Flying" },
         { "Keyword": { "Toxic": 1 } },

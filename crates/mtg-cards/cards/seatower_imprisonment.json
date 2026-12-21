@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Seatower Imprisonment",
-      "oracle_fingerprint": "96cad6d1d55c86c1de759d85dfc99969",
+      "oracle_fingerprint": "384735980b4b1f6f84d9a643b7aa9628",
       "abilities": [
         {
           "Keyword": {
@@ -18,7 +18,7 @@
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 51, "end": 145 }
+            "span": { "start": 51, "end": 138 }
           }
         },
         { "Static": { "affected": "Attached", "mods": ["CantAttack", "CantBlock"] } },

@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Craving of Yeenoghu",
-      "oracle_fingerprint": "fcd7fde1b0477c5f52f1ab890fd023f2",
+      "oracle_fingerprint": "1e02a3198799e8e19f857a3047415b5d",
       "abilities": [
         { "Keyword": { "Enchant": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } },
         {
@@ -18,7 +18,7 @@
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 104, "end": 314 }
+            "span": { "start": 104, "end": 294 }
           }
         }
       ]

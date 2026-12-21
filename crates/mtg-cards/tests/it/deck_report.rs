@@ -657,7 +657,7 @@ fn source(n: u32, name: &str, status: &str, text: &str, abilities: &str) -> Sour
 }
 
 /// Five cards, one in each support state: 21 verified, 22 partial (a clause over `Draw a card.`),
-/// 23 manual (declared), 24 stale (its text changed), 25 unplayable.
+/// 23 manual (declared), 24 stale (a partial file whose text changed), 25 unplayable.
 fn states() -> (Library, BTreeMap<String, CardFacts>) {
     let library = Library::from_sources(&[
         source(21, "Verified Vanilla", "Full", "", ""),
@@ -669,7 +669,13 @@ fn states() -> (Library, BTreeMap<String, CardFacts>) {
             r#"{"Keyword":"Flying"},{"Manual":{"reason":"no draw yet","span":{"start":7,"end":19}}}"#,
         ),
         source(23, "Declared Manual", "Manual", "Whatever it says.", ""),
-        source(24, "Errata Victim", "Full", "The old text.", ""),
+        source(
+            24,
+            "Errata Victim",
+            "Partial",
+            "The old text.",
+            r#"{"Keyword":"Flying"},{"Manual":{"reason":"by hand","span":{"start":0,"end":13}}}"#,
+        ),
         source(25, "Digital Only", "Unplayable", "Conjure a card.", ""),
     ])
     .unwrap_or_else(|errors| panic!("{errors}"));

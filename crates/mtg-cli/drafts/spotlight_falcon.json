@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Spotlight Falcon",
-      "oracle_fingerprint": "33a6210d0192098ee6d04d2c228d09e6",
+      "oracle_fingerprint": "880424d24a7652fc696d736d887db752",
       "abilities": [
         { "AdditionalCost": { "cost": [{ "CollectEvidence": 5 }] } },
         { "Keyword": "Flying" },

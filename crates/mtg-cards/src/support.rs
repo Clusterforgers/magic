@@ -571,6 +571,39 @@ pub(crate) fn read_support(
     })
 }
 
+/// The `Unverified` record of a whole rules file written for another text of the card (`Stale`): its rules go on playing
+/// automatically, shown as not checked, until they are written for the current text. `None` while the file is not
+/// whole, its faces are not the card's by name, or the engine lacks a primitive it uses or a printed characteristic.
+pub(crate) fn drifted_support(
+    card: &Card,
+    printed: &PrintedCard,
+    caps: &Caps,
+) -> Option<SupportRecord> {
+    let same_faces = card.faces.len() == printed.faces.len()
+        && card
+            .faces
+            .iter()
+            .zip(&printed.faces)
+            .all(|(rules, face)| rules.name == face.name);
+    if card.impl_status != ImplStatus::Full || !same_faces || !printed_gaps(printed, caps).is_empty()
+    {
+        return None;
+    }
+    let (state, clauses) = gate(card, printed, caps);
+    (state == Support::Verified).then(|| SupportRecord {
+        oracle_id: printed.oracle_id.clone(),
+        fingerprint: fingerprint(
+            &printed.oracle_id,
+            Support::Unverified,
+            &clauses,
+            Some(card),
+            &current_fingerprints(printed),
+        ),
+        support: Support::Unverified,
+        clauses,
+    })
+}
+
 /// The `Partial` record of a proved partial draft: its lines left by hand are the `Manual` abilities, and the engine must
 /// run every other one, so no line turns by hand behind the proof. `None` while the draft is not `partial`, its text
 /// drifted, or a primitive of an automatic line is missing from `caps`.

@@ -29,7 +29,7 @@
   "mana_cost": "{1}{W}",
   "cmc": 2.0,
   "type_line": "Creature — Phyrexian Insect",
-  "oracle_text": "Toxic 1\nCorrupted — When Norn's Fetchling enters, conjure a card named Plains into your hand. If an opponent has three or more poison counters, you may seek a nonland card instead.",
+  "oracle_text": "Toxic 1\nCorrupted — When this creature enters, conjure a card named Plains into your hand. If an opponent has three or more poison counters, you may seek a nonland card instead.",
   "power": "1",
   "toughness": "1",
   "colors": [

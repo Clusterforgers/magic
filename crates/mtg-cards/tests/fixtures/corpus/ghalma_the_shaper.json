@@ -11,25 +11,25 @@
   "layout": "normal",
   "highres_image": true,
   "image_status": "highres_scan",
-  "image_updated_at": "2026-07-13T04:42:31Z",
+  "image_updated_at": "2026-11-05T17:25:26Z",
   "image_uris": {
-    "small": "https://cards.scryfall.io/small/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1783917751",
-    "normal": "https://cards.scryfall.io/normal/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1783917751",
-    "large": "https://cards.scryfall.io/large/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1783917751",
-    "png": "https://cards.scryfall.io/png/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.png?1783917751",
-    "art_crop": "https://cards.scryfall.io/art_crop/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1783917751",
-    "border_crop": "https://cards.scryfall.io/border_crop/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1783917751",
-    "thumb": "https://cards.scryfall.io/thumb/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1783917751",
-    "grid": "https://cards.scryfall.io/grid/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1783917751",
-    "display": "https://cards.scryfall.io/display/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1783917751",
-    "art": "https://cards.scryfall.io/art/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1783917751",
-    "crop": "https://cards.scryfall.io/crop/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1783917751",
-    "jpeg": "https://cards.scryfall.io/normal/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1783917751"
+    "small": "https://cards.scryfall.io/small/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1793899526",
+    "normal": "https://cards.scryfall.io/normal/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1793899526",
+    "large": "https://cards.scryfall.io/large/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1793899526",
+    "png": "https://cards.scryfall.io/png/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.png?1793899526",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1793899526",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1793899526",
+    "thumb": "https://cards.scryfall.io/thumb/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1793899526",
+    "grid": "https://cards.scryfall.io/grid/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1793899526",
+    "display": "https://cards.scryfall.io/display/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1793899526",
+    "art": "https://cards.scryfall.io/art/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1793899526",
+    "crop": "https://cards.scryfall.io/crop/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.webp?1793899526",
+    "jpeg": "https://cards.scryfall.io/normal/front/2/8/28104289-3043-4ba6-bcc6-e35fad429135.jpg?1793899526"
   },
   "mana_cost": "{1}{W}{W}",
   "cmc": 3.0,
   "type_line": "Legendary Creature — Elephant Artificer",
-  "oracle_text": "Vigilance\nWhenever Ghalma the Shaper attacks, conjure a card named Tempered Steel into your hand, then create a 1/1 colorless Myr artifact creature token.",
+  "oracle_text": "Vigilance\nWhenever Ghalma attacks, conjure a card named Tempered Steel into your hand, then create a 1/1 colorless Myr artifact creature token.",
   "power": "3",
   "toughness": "3",
   "colors": [
@@ -53,11 +53,11 @@
     },
     {
       "object": "related_card",
-      "id": "143cf473-681c-41b3-8719-55b878382368",
+      "id": "81d14558-71ff-4945-84e5-e13e04e365ac",
       "component": "combo_piece",
       "name": "Tempered Steel",
       "type_line": "Enchantment",
-      "uri": "https://api.scryfall.com/cards/143cf473-681c-41b3-8719-55b878382368"
+      "uri": "https://api.scryfall.com/cards/81d14558-71ff-4945-84e5-e13e04e365ac"
     }
   ],
   "legalities": {
@@ -111,6 +111,7 @@
   "collector_number": "1",
   "digital": true,
   "rarity": "mythic",
+  "flavor_text": "If you can't find allies, forge them.",
   "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
   "artist": "PINDURSKI",
   "artist_ids": [
