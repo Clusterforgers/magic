@@ -72,7 +72,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1j) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (now 197 s alone and 430 s in a gate; 76 drafts whose wordings explode take 1,570 of its 2,000 CPU-s, each on one core)
-- [ ] (pf1f) The entry chunk is under 65 kB gzip and `web/src/bundleBudget.test.ts` holds 65 (now 69.97 of 70 kB)
 - [ ] (pf1h) No ability has over 2,000 wordings (now up to 34,150; the writers take 80% of judging, and 15,205 of the 31,054 compiled abilities equal one written before), held by the `mtg-cli` example `checker_cost`
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)

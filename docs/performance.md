@@ -102,7 +102,6 @@ Where the time goes, ranked. Each number names its command; a wall time carries 
 | 4 | The opt-level 3 crates' unit tests are the largest build units | a cold `--no-run` build: 3,046 unit-seconds in our crates, 24.4 T instructions, 4,358 CPU-s (609 s wall at 8 jobs, load 11–24); `mtg-cards` unit tests 535 s, `mtg-engine`'s 331 s, `mtg-cards` `it` 247 s; `mtg-testkit` and `mtg-protocol` build at level 1 | `cargo test --workspace --no-run --timings` | — |
 | 5 | Live log writes stall | 64 statements of 1.0–2.2 s (59 `COMMIT`, 5 `INSERT INTO game_events`; mean 1.35 s) in two four-seat games under synchronous commit | the live server log | pf1c |
 | 6 | The writers take most of a checker run | 32,643 cards: compile 97 s (16,118 generated), judging 115 s, writers 120 s for 31,054 abilities (3.9 ms and 15.9 wordings each); 1.56 T instructions, judging 0.72 T of them and the writers 80% of judging (load 29–53) | `checker_cost` | pf1h, pf3 |
-| 7 | The entry chunk sits at its budget | 69.97 of 70 kB gzip (GameTable 230.9 of 250, vendor 92.1 of 105) | `pnpm build` | pf1f |
 
 The checker's costliest abilities by writer time (`checker_cost`, load 42–58); the top 20 are 8.2% of all writer time, and each ability of the hybrid Aura cycle (Scourge of the Nobilis and kin) has 3,521 wordings:
 

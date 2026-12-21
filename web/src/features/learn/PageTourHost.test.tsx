@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderInRouter } from '@/test-utils/router'
 import { anchor } from './anchors'
 import { PageTourHost } from './PageTourHost'
-import { endPageTour, PAGE_TOURS, pageTourStore } from './pageTours'
+import { endPageTour, PAGE_TOURS } from './pageTours'
+import { pageTourStore } from './pageTourStore'
 import { TEXT_MAX, TITLE_MAX, knownTarget } from './step'
 
 const stops = PAGE_TOURS.flatMap((tour) =>
