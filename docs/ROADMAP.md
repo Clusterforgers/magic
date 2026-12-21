@@ -90,7 +90,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (dep) Cargo and web dependencies are current; runs alone between rounds (`docs/agents.md`)
 - [ ] (ts1p) `Library::with_drafts` loads drafts on every core, so the `mtg-cli` drafts test ends within 90 s (now 170 s, half of it loading one draft at a time)
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
-- [ ] (fx1) `fixture_real::every_fixture_record_equals_the_cached_oracle_card` passes: eight corpus fixture records (Invigorating Surge, Tyvar Kell and others) name another printing than the cached Oracle Cards file, so fixtures and cache come from one Scryfall dump
+- [ ] (dc1) The shared card cache holds the newest Scryfall data: the 22 corpus cards whose Oracle text changed upstream (Stalwart Speartail, Vigorous Farming and 20 more) are written for their new text, and the fixtures follow the newer printings (now 440 field differences in `fixture_real::` against the newest download)
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load
 - [ ] (rt1n) A 4-seat bot game with 16 Exotic Orchards answers in about 0.1 ms instead of 40 ms, so the smoke gate's 20 s limit holds
 - [ ] (cv1) Coverage dashboard in the web over `Library::support`: states, reasons and clause spans per card, ranked by saved-deck demand (`docs/deck-check.md`)
