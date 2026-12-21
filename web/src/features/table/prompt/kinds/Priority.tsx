@@ -5,28 +5,19 @@ import type { ManaOption, ObjectId } from '@/protocol/generated'
 import { useSeatNamer } from '../../names'
 import type { MenuTarget } from '../../manual/menuStore'
 import { ManaChoice } from '../ManaChoice'
-import { handNotes, inactiveNotes } from '../../handReason'
 import { BringCompanion } from '../BringCompanion'
 import { AbilityChooser } from '../AbilityChooser'
-import {
-  abilityOnlyCues,
-  abilityPlays,
-  activationNotes,
-  blockedPlays,
-  mergeNotes,
-  playsOf,
-  withAbilityCues,
-} from '../activations'
+import { abilityPlays, blockedPlays, playsOf } from '../activations'
 import type { Play } from '../activations'
-import { markCards, NO_NOTES, useCardDrops, useCardMarks, useCardNotes } from '../marks'
-import { undoableSources, undoNotes } from '../manaUndo'
-import type { CardNotes } from '../marks'
+import { useCardDrops, useCardMarks, useCardNotes } from '../marks'
+import { undoableSources } from '../manaUndo'
 import { useOwnCardIds } from '../ownCards'
 import { PassControls } from '../PassControls'
 import { SpiritPanel } from '../../campaign/SpiritPanel'
 import { spiritEmblem } from '../../campaign/haunt'
 import { PromptLayout } from '../PromptLayout'
 import { usePrompt } from '../PromptContext'
+import { priorityMarks, priorityNotes } from '../priorityMarks'
 import { manaByPermanent, priorityLead, priorityText, topOfStack } from '../priorityText'
 import type { PromptComponent } from '../types'
 
@@ -63,14 +54,10 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
   const playsFor = (id: ObjectId): readonly Play[] =>
     playsOf(id, objectsById[id]?.name ?? 'the card', options, abilities, mana.get(id) ?? [], objectsById[id])
 
+  // The same marks the decision opened with (`opening.ts`) until a mana source is chosen.
   const marks = useMemo(
-    () =>
-      markCards(
-        own,
-        [...options.playable_lands, ...options.castable, ...mana.keys(), ...abilities.keys(), ...undoable],
-        choosing === undefined ? [] : [choosing],
-      ),
-    [own, options.playable_lands, options.castable, mana, abilities, undoable, choosing],
+    () => priorityMarks(own, options, mana, abilities, undoable, choosing),
+    [own, options, mana, abilities, undoable, choosing],
   )
 
   /** Plays the card as a land or casts it; false when it is neither now. A click with nothing else to offer and a drop on the table both end here. */
@@ -117,16 +104,10 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
     else selection.set([id])
   }
   useCardMarks(marks, act)
-  const notes = useMemo<CardNotes>(() => {
-    const hand = view === null ? NO_NOTES : handNotes(view, objectsById, options)
-    const merged = mergeNotes(
-      new Map([...inactiveNotes(objectsById, options), ...hand]),
-      activationNotes(abilities),
-    )
-    // A hand card that cannot be cast but has an ability to use names it on its foot (cycling when the spell is too dear).
-    const cued = withAbilityCues(merged, abilityOnlyCues(abilities, options, objectsById, seat))
-    return new Map([...cued, ...undoNotes(options.undo_mana, objectsById)])
-  }, [view, objectsById, options, abilities, seat])
+  const notes = useMemo(
+    () => priorityNotes(view, objectsById, options, abilities, seat),
+    [view, objectsById, options, abilities, seat],
+  )
   useCardNotes(notes)
 
   const pick = (option: ManaOption): void => {

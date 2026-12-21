@@ -13,7 +13,7 @@ import { granterHolder } from './granter'
 import { useCardFx, useStackGhosts } from './fx/hooks'
 import { withGhosts } from './fx/ghosts'
 import { StackGhostChip } from './StackGhostChip'
-import { isMarkFx } from './fx/model'
+import { isMarkFx, NO_GHOSTS } from './fx/model'
 import type { Ghost } from './fx/model'
 import { ByHandMark } from './manual/ByHand'
 import { ManaPips } from './ManaPips'
@@ -22,7 +22,7 @@ import { SeatDot } from './PodParts'
 import { stackTopFirst } from './selectors'
 import { SideContext } from './sideContext'
 import { TopFace } from './TopFace'
-import { chipsThatFit, groupStack, settledFit } from './stackGroups'
+import { chipsThatFit, groupStack, placeGhosts, settledFit } from './stackGroups'
 import type { StackGroup } from './stackGroups'
 import { AutoPassButton } from './AutoPassButton'
 import { hasNoLegalTarget } from './stackTargets'
@@ -43,6 +43,8 @@ interface ChipProps {
   aria: string
   /** Everything the item aims at is gone. */
   empty: boolean
+  /** The ghosts of items that left just before this one, drawn over it while they fade (`placeGhosts`). */
+  ghosts: readonly Ghost[]
 }
 
 /** The width of a spell's picture on its chip, in px; the height follows the card's shape. */
@@ -52,7 +54,7 @@ const CHIP_ART = {
   '--card-h': `${Math.round((CHIP_ART_PX * 7) / 5)}px`,
 } as CSSProperties
 
-const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empty }: ChipProps) {
+const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empty, ghosts }: ChipProps) {
   const id = group.ids[0] ?? 0
   const count = group.ids.length
   const object = usePlay((state) => state.objectsById[id])
@@ -74,7 +76,7 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
     : `${cardLabel(object, null)}, cast`
   return (
     <li
-      className={cn('flex max-w-full shrink-0 items-center gap-1', hidden && 'invisible')}
+      className={cn('relative flex max-w-full shrink-0 items-center gap-1', hidden && 'invisible')}
       aria-hidden={hidden || undefined}
     >
       <button
@@ -142,6 +144,9 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
       </button>
       {/* Hidden, the chip keeps this button too: a chip has one box on show and folded, so folding frees no room. */}
       {top ? <AutoPassButton object={object} compact /> : null}
+      {ghosts.map((ghost) => (
+        <StackGhostChip key={ghost.token} ghost={ghost} over />
+      ))}
     </li>
   )
 })
@@ -223,11 +228,13 @@ function useFitCount(
   const tried = useRef<Burst | null>(null)
   const drawn = Math.min(fit, items.length)
   const key = items.map(itemKey).join(' ')
-  // A chip changes width with its count and marks, so every render measures again; the same answer redraws nothing.
+  // A chip changes width with its count and marks, so every render measures again. Only a new count is set: setting
+  // the same one still costs the table a second commit.
   useLayoutEffect(() => {
     const element = list.current
     if (element === null) return
-    setFit(settledFit(drawn, fitOf(element, more.current, button, most), burstOf(tried, key)))
+    const next = settledFit(drawn, fitOf(element, more.current, button, most), burstOf(tried, key))
+    if (next !== drawn) setFit(next)
   })
   const shown = items.length > 0
   useLayoutEffect(() => {
@@ -249,7 +256,8 @@ function useFitCount(
  * (`SharedStrip.tsx`). One tab stop, moved with the arrow keys; hover or focus previews the card. Nothing is drawn
  * while the stack is empty. The top chip names what it aims at ("→ Hill Giant") beside a dot in its controller's
  * colour and is where the arrows to the targets start; a chip that is hovered or focused draws its own arrows, and a
- * folded chip those of every item in its run (`combat/stackArrows.ts`).
+ * folded chip those of every item in its run (`combat/stackArrows.ts`). An ability that leaves the stack fades over the
+ * chip that followed it, which keeps its place and stays on show (`placeGhosts`, `StackGhostChip`).
  */
 export function StackChips() {
   const ids = usePlay(useShallow(stackTopFirst))
@@ -258,7 +266,10 @@ export function StackChips() {
   const leaders = useMemo(() => groups.map((group) => group.ids[0] ?? 0), [groups])
   const entries = useStackEntries()
   const names = useTargetNamer()
-  const items = withGhosts(leaders, useStackGhosts())
+  const ghosts = useStackGhosts()
+  const placed = useMemo(() => placeGhosts(groups, ghosts), [groups, ghosts])
+  // A ghost over a chip takes no room in the row: only one whose place has gone too stands in it.
+  const items = withGhosts(leaders, placed.rest)
   const list = useRef<HTMLOListElement>(null)
   const more = useRef<HTMLButtonElement>(null)
   const fit = useFitCount(list, more, items, ids.length)
@@ -302,6 +313,7 @@ export function StackChips() {
               aims={entry === undefined ? '' : targetsLine(entry, names)}
               aria={entry === undefined ? '' : targetsAria(entry, names)}
               empty={entry !== undefined && hasNoLegalTarget(entry)}
+              ghosts={placed.over.get(item) ?? NO_GHOSTS}
             />
           )
         })}

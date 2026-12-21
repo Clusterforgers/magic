@@ -5,8 +5,9 @@ import { panelOf } from './manual/panel/devPanel'
 import type { TableMode } from './layout'
 import { STEP_LABEL } from './turnText'
 
-/** The steps `?step=` names, by their protocol names in lower case. */
-const STEP_BY_NAME = new Map((Object.keys(STEP_LABEL) as Step[]).map((step) => [step.toLowerCase(), step]))
+/** The step `?step=` names by its protocol name, in any case; looked up when asked, so nothing runs as the module loads. */
+const stepNamed = (name: string): Step | undefined =>
+  (Object.keys(STEP_LABEL) as Step[]).find((step) => step.toLowerCase() === name.toLowerCase())
 
 /** The moves `?fx=` can play on the fixture table, to look at the table effects (`dev/fxScenarios.ts`). */
 export const DEV_FX = [
@@ -194,7 +195,7 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
     fc: search.fc === 'next' || search.fc === 'held' ? search.fc : undefined,
     away: whole(search.away),
     cards: search.cards === 'real' ? 'real' : undefined,
-    step: typeof search.step === 'string' ? STEP_BY_NAME.get(search.step.toLowerCase()) : undefined,
+    step: typeof search.step === 'string' ? stepNamed(search.step) : undefined,
     hand:
       typeof search.hand === 'number' &&
       Number.isInteger(search.hand) &&

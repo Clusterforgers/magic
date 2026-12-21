@@ -6,7 +6,8 @@ import { renderInRouter } from '@/test-utils/router'
 import { ApiError } from '@/net/api'
 import { COURSE } from './course'
 import { LearnPage } from './LearnPage'
-import { endPageTour, pageTourStore } from './pageTours'
+import { endPageTour } from './pageTours'
+import { pageTourStore } from './pageTourStore'
 import { DONE_KEY, doneStore, MANUAL_TABLE, TUTORIALS, tutorialOf } from './tutorials'
 
 const SEAT = { game: 'g-tutorial', seat: 0, token: 'secret' }

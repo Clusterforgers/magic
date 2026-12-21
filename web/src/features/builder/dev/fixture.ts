@@ -25,25 +25,10 @@ import type {
 } from '@/protocol/generated'
 import { commanderLegality } from '../commanderFixture'
 import type { CheckScript } from '../fakeCheck'
+import type { DevDeck } from './devDecks'
 
 /** The text the dev page prints, so a production bundle can be searched for any trace of the fixture. */
 export const BUILDER_FIXTURE_MARKER = 'dev-builder-fixture-3c9e'
-
-/** The decks `/dev/builder?deck=` can show. */
-export const DEV_DECKS = [
-  'mixed',
-  'manual',
-  'verified',
-  'changed',
-  'unchecked',
-  'partners',
-  'refused',
-  'reads',
-  'drafts',
-] as const
-
-/** One of the decks `/dev/builder` shows. */
-export type DevDeck = (typeof DEV_DECKS)[number]
 
 /** One face of a card as the preview shows it. */
 interface FaceText {

@@ -28,9 +28,9 @@ async function chunks(): Promise<Map<string, number>> {
   return sizes
 }
 
-/** The gzip budget in kB of a chunk, about a tenth above its size when it was set. */
+/** The gzip budget in kB of a chunk: about a tenth above its size when it was set, a ceiling for the entry. */
 function budgetOf(chunk: string): number {
-  if (chunk === 'index') return 70
+  if (chunk === 'index') return 65
   // React and the router, which every page loads.
   if (chunk === 'vendor') return 105
   // The game, watch and replay pages share the table, in the chunk of `GamePage` or a chunk of its own.

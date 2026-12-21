@@ -128,6 +128,18 @@
   margin-inline: 0;
 }
 
+/* A ghost over a stack chip too narrow for the word of its mark beside a few letters of its name keeps the icon. */
+@container (max-width: 8.5rem) {
+  .fx-ghost-chip[data-over] [data-fx-mark] > span {
+    display: none;
+  }
+}
+
+/* Focus is never covered: a stack chip in focus hides the ghost over it. */
+li:has(:focus-visible) > .fx-ghost-chip[data-over] {
+  visibility: hidden;
+}
+
 .fx-mark[data-fx-mark='activated'],
 .fx-mark[data-fx-mark='bounced'] {
   --mark: var(--primary);
@@ -444,6 +456,21 @@
 
   .fx-mark {
     animation: fx-mark calc(var(--fx-mark-ms) * var(--fx-slow, 1)) ease-out both;
+  }
+
+  /* The ghost of a stack chip holds while its mark plays, then fades as the chip under it shows through. */
+  @keyframes fx-ghost-chip {
+    0%,
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .fx-ghost-chip {
+    animation: fx-ghost-chip calc(var(--fx-mark-ms) * var(--fx-slow, 1)) ease-in both;
   }
 
   /* It rises a little past its size and settles, after the leg that brings its card has landed (0.8 of it). */

@@ -1,7 +1,8 @@
-// Goal: a crowded stack folds runs of the same ability of one source (and copies of one spell) into groups with their members top first and a key that survives the top ones resolving, never folds spells, other controllers, other texts, triggers on other things or items apart, the strip keeps as many chips as fit its width, the top one always, all of them only where they fit without the "+N more" button and otherwise those that fit beside it, and two counts that alternate settle on the smaller.
+// Goal: a crowded stack folds runs of the same ability of one source (and copies of one spell) into groups with their members top first and a key that survives the top ones resolving, never folds spells, other controllers, other texts, triggers on other things or items apart, the strip keeps as many chips as fit its width, the top one always, all of them only where they fit without the "+N more" button and otherwise those that fit beside it, and two counts that alternate settle on the smaller; a ghost draws over the chip of the group it stood before, a ghost whose place has gone stands in the row.
 import { describe, expect, it } from 'vitest'
 import type { ObjectView } from '@/protocol/generated'
-import { chipsThatFit, groupStack, settledFit } from './stackGroups'
+import type { Ghost } from './fx/model'
+import { chipsThatFit, groupStack, placeGhosts, settledFit } from './stackGroups'
 
 const item = (id: number, extra: Partial<ObjectView> = {}): ObjectView => ({
   id,
@@ -115,5 +116,30 @@ describe('settledFit', () => {
     let drawn = first
     for (const measured of measures) drawn = settledFit(drawn, measured, tried)
     expect(drawn).toBe(settled)
+  })
+})
+
+describe('placeGhosts', () => {
+  const ghost = (token: number, before: number | null): Ghost => ({
+    token,
+    hold: 0,
+    object: item(900 + token),
+    before,
+    damage: 0,
+  })
+  const groups = groupStack([1, 2, 3, 4], byId([item(1), item(2), spell(3), item(4, { source: 101 })]))
+
+  it.each<[string, Ghost[], Record<number, number[]>, number[]]>([
+    ['draws nothing without ghosts', [], {}, []],
+    ['draws a ghost over the chip it stood before', [ghost(1, 3)], { 3: [1] }, []],
+    ['draws a ghost before a folded member over its group', [ghost(1, 2)], { 1: [1] }, []],
+    ['keeps the ghosts of one chip in the order they came', [ghost(2, 1), ghost(1, 1)], { 1: [2, 1] }, []],
+    ['stands a ghost that stood last in the row', [ghost(1, null)], {}, [1]],
+    ['stands a ghost whose item has gone too in the row', [ghost(1, 7), ghost(2, 4)], { 4: [2] }, [1]],
+  ])('%s', (_case, ghosts, over, rest) => {
+    const placed = placeGhosts(groups, ghosts)
+    const tokens = Object.fromEntries([...placed.over].map(([id, all]) => [id, all.map((one) => one.token)]))
+    expect(tokens).toEqual(over)
+    expect(placed.rest.map((one) => one.token)).toEqual(rest)
   })
 })

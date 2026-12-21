@@ -1,14 +1,7 @@
 // Goal: a page tour walks its parts in order across pages, shows a lead to the part's page while another page is open, ends past its last stop with its id (which marks it done), and the Done marks of the Learn page keep the tutorials' order and survive a reload in this browser.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import {
-  endPageTour,
-  movePageTour,
-  PAGE_TOURS,
-  pageTourOf,
-  pageTourStore,
-  placeOf,
-  startPageTour,
-} from './pageTours'
+import { endPageTour, movePageTour, PAGE_TOURS, pageTourOf, placeOf, startPageTour } from './pageTours'
+import { pageTourStore } from './pageTourStore'
 import { DONE_KEY, doneStore, markDone, rememberTutorial, TUTORIALS, tutorialOf } from './tutorials'
 
 describe('page tours', () => {
