@@ -1,7 +1,9 @@
 //! "~ must be blocked by two or more creatures if able." (`CombatQuirk::R6001MustBeBlockedByAtLeast`, CR 509.1c): a
 //! requirement on the block declaration. Each attacker with it is listed in `BlockOptions::must_be_blocked` as many
 //! times as it needs blockers; the declaration has that many creatures block it unless fewer could, without breaking a
-//! rule or giving up a requirement of their own.
+//! rule or giving up a requirement of their own. A requirement gives way to a restriction: an attacker that can't be
+//! blocked by more than one creature needs only the one (Gorm the Great beside Familiar Ground), and a creature that
+//! blocks an attacker which needs it to have its two blockers does not count as free to leave it.
 
 use mtg_cards::modify::CombatQuirk;
 use mtg_core::ids::ObjectId;
@@ -41,7 +43,8 @@ pub(crate) fn r6001_list_several(
 }
 
 impl BlockOptions {
-    /// Each attacker listed in `must_be_blocked` more than once, with how many times.
+    /// Each attacker listed in `must_be_blocked` more than once, with how many creatures must block it: as many as it is
+    /// listed, but no more than may block it together.
     fn r6001_several(&self) -> Vec<(ObjectId, usize)> {
         let mut found: Vec<(ObjectId, usize)> = Vec::new();
         for attacker in &self.must_be_blocked {
@@ -50,8 +53,19 @@ impl BlockOptions {
                 None => found.push((*attacker, 1)),
             }
         }
+        for (attacker, count) in &mut found {
+            *count = (*count).min(self.limit_for(*attacker));
+        }
         found.retain(|(_, count)| *count > 1);
         found
+    }
+
+    /// How many creatures the "blocked by two or more" requirement of `attacker` asks for; 1 when it has none.
+    pub(crate) fn r6001_needed(&self, attacker: ObjectId) -> usize {
+        self.r6001_several()
+            .into_iter()
+            .find(|(held, _)| *held == attacker)
+            .map_or(1, |(_, count)| count)
     }
 
     /// Whether the declaration leaves an attacker that must be blocked by several creatures with fewer blockers than it

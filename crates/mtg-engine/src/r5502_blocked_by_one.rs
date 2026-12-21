@@ -1,7 +1,9 @@
 //! "Equipped creature ... must be blocked by an Eldrazi if able." (`CombatQuirk::MustBeBlockedByOne`, CR 509.1c): a
 //! requirement on the block declaration that only a creature the selector picks (judged for the attacker's controller)
 //! meets. Each attacker with it is listed with the offered blockers that could meet it; the declaration has one of them
-//! block it unless none could without breaking a rule or giving up a requirement of its own.
+//! block it unless none could without breaking a rule or giving up a requirement of its own: in an attacker's full block
+//! it takes the place of a blocker no rule makes block, and the only one of the kind blocking another such attacker
+//! stays there.
 
 use mtg_cards::modify::CombatQuirk;
 use mtg_core::ids::ObjectId;
@@ -72,7 +74,30 @@ impl BlockOptions {
             })
     }
 
-    /// Adds to `blocks` a creature of the kind for each listed attacker none of them blocks, if one is free.
+    /// Whether `blocker` is the only creature of the kind that blocks `attacker` in `blocks`, for an attacker that must
+    /// be blocked by a creature of a kind: it meets that requirement alone.
+    pub(crate) fn r5502_alone_of_kind(
+        &self,
+        blocker: ObjectId,
+        attacker: ObjectId,
+        blocks: &[(ObjectId, ObjectId)],
+    ) -> bool {
+        self.must_be_blocked_by
+            .iter()
+            .flat_map(|listed| listed.iter())
+            .any(|(held, able)| {
+                *held == attacker
+                    && able.contains(&blocker)
+                    && blocks.contains(&(blocker, attacker))
+                    && !blocks.iter().any(|(other, at)| {
+                        *at == attacker && *other != blocker && able.contains(other)
+                    })
+            })
+    }
+
+    /// Adds to `blocks` a creature of the kind for each listed attacker none of them blocks, if one is free; an attacker
+    /// that may be blocked by no more creatures than block it gives up for it a blocker no rule makes block, if it has
+    /// one.
     pub(crate) fn r5502_serve(&self, blocks: &mut Vec<(ObjectId, ObjectId)>) {
         for (attacker, able) in self
             .must_be_blocked_by
@@ -88,7 +113,18 @@ impl BlockOptions {
             let free = able
                 .iter()
                 .find(|blocker| !blocks.iter().any(|(held, _)| held == *blocker));
-            if let Some(blocker) = free {
+            let Some(blocker) = free else {
+                continue;
+            };
+            let holding = |at: &(ObjectId, ObjectId)| at.1 == *attacker;
+            if blocks.iter().filter(|at| holding(at)).count() >= self.limit_for(*attacker) {
+                let gives_way = blocks
+                    .iter()
+                    .rposition(|at| holding(at) && !self.required.contains(&at.0));
+                if let Some(at) = gives_way {
+                    blocks[at] = (*blocker, *attacker);
+                }
+            } else {
                 blocks.push((*blocker, *attacker));
             }
         }

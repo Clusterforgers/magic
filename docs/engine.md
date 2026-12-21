@@ -448,7 +448,7 @@ Readings of the rules:
 - A state trigger (CR 603.8) is looked for where a player would receive priority, not continuously.
 - A card off the battlefield has only its printed abilities. A static ability working from another zone has timestamp 0; an ability from a hand or library names its source as it goes on the stack ([protocol.md](protocol.md), Visibility).
 - A once-each-turn ability is not repeated by an additional triggering.
-- A creature that must block and can be added must be in the declaration; the maximum (CR 509.1c) is judged by adding, never moving, blockers.
+- A creature that must block and can be added must be in the declaration; the maximum (CR 509.1c) is judged by adding, never moving, blockers. A requirement on an attacker (blocked, by two or more, by a creature of a kind) is unmet only while a creature could meet it by joining, by moving without giving up another, or in place of a free blocker of a full block; it never asks for more blockers than the attacker may have.
 - A granted static ability applies only in layers after 6.
 - There is no damage assignment order (CR 509.2, 510.1c): lethal damage matters only for trample.
 - A mana ability resets the passes in a priority round (CR 117.4, literally).
