@@ -36,10 +36,11 @@ pub(super) fn cp9_wordings(
     if found.chosen {
         cp9_chosen_values(ability, written, texts);
     }
-    if found.copy && matches!(ability, Ability::Triggered { .. }) {
+    let of_trigger = found.copies.iter().any(|(of, _)| cp9_trigger_object(of));
+    if of_trigger && matches!(ability, Ability::Triggered { .. }) {
         cp9_trigger_copies(ability, written, texts);
     }
-    if let Some(except) = found.except {
+    if let Some((_, except)) = found.copies.iter().find(|(_, except)| !except.is_empty()) {
         cp9_copy_exceptions(except, texts);
     }
 }
@@ -53,10 +54,8 @@ struct Cp9Found<'a> {
     attached: bool,
     /// A color or card type you choose.
     chosen: bool,
-    /// The source becoming a copy of the trigger's object.
-    copy: bool,
-    /// The changes of a copy the source becomes.
-    except: Option<&'a [Modification]>,
+    /// The object each copy the source becomes copies, and the changes of the copy.
+    copies: Vec<(&'a Ref, &'a [Modification])>,
 }
 
 /// The steps of an ability that has steps.
@@ -95,12 +94,7 @@ fn cp9_scan<'a>(steps: &'a [Effect], found: &mut Cp9Found<'a>) {
                 of,
                 except,
                 ..
-            } => {
-                found.copy |= cp9_trigger_object(of);
-                if !except.is_empty() {
-                    found.except = Some(except);
-                }
-            }
+            } => found.copies.push((of, except)),
             Effect::May { effects, .. } | Effect::Reflexive { effects, .. } => {
                 cp9_scan(effects, found);
             }
@@ -252,12 +246,14 @@ fn cp9_attached_to_trigger(
     }) else {
         return;
     };
-    const DESTINATION: &str = "to the battlefield";
     for text in written(&twin) {
-        if text.matches(DESTINATION).count() != 1 {
+        if text.matches(CP9_DESTINATION).count() != 1 {
             continue;
         }
-        let Some(at) = text.find(DESTINATION).map(|at| at + DESTINATION.len()) else {
+        let Some(at) = text
+            .find(CP9_DESTINATION)
+            .map(|at| at + CP9_DESTINATION.len())
+        else {
             continue;
         };
         for host in ["that creature", "it"] {
@@ -290,6 +286,15 @@ fn cp9_chosen_kind(
         _ => None,
     }
 }
+
+/// Where a card put onto the battlefield goes: "attached to ..." follows it.
+const CP9_DESTINATION: &str = "to the battlefield";
+
+/// The opening of the steps a payment buys, where the choice of a value is said.
+const CP9_IF_YOU_DO: &str = "If you do, ";
+
+/// The one target of a copy twin, named as the trigger's object after it is written.
+const CP9_TARGET: &str = "target creature";
 
 /// The scry a chosen value stands in for when it is the step a "you may" offers; no printed ability of these shapes
 /// scries seven.
@@ -350,8 +355,7 @@ fn cp9_chosen_values(
     };
     for text in written(&twin) {
         let said = if paid {
-            const IF_YOU_DO: &str = "If you do, ";
-            let Some(at) = text.find(IF_YOU_DO).map(|at| at + IF_YOU_DO.len()) else {
+            let Some(at) = text.find(CP9_IF_YOU_DO).map(|at| at + CP9_IF_YOU_DO.len()) else {
                 continue;
             };
             format!("{}{choice}, then {}", &text[..at], &text[at..])
@@ -441,10 +445,9 @@ fn cp9_trigger_copies(
     }) else {
         return;
     };
-    const TARGET: &str = "target creature";
     for text in written(&twin) {
-        if text.matches(TARGET).count() == 1 && !text.contains("targets") {
-            cp9_push(texts, text.replacen(TARGET, "that creature", 1));
+        if text.matches(CP9_TARGET).count() == 1 && !text.contains("targets") {
+            cp9_push(texts, text.replacen(CP9_TARGET, "that creature", 1));
         }
     }
 }
