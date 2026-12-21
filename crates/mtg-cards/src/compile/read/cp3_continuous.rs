@@ -16,11 +16,11 @@ use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::value::{Amount, Cmp, Condition, CounterKind, StatKind, TallyEvent, TurnTally};
 
 /// A condition in words: with the object it is about named, and with "it" for that object.
-struct Held {
+pub(super) struct Held {
     /// The words after "as long as" with the object named: "enchanted creature is black".
-    named: String,
+    pub(super) named: String,
     /// The words with "it" for the object: "it's black"; none when the condition names no object.
-    it: Option<String>,
+    pub(super) it: Option<String>,
     /// The object the condition is about.
     about: Option<Ref>,
 }
@@ -234,7 +234,7 @@ fn is_common_word(word: &str) -> bool {
 }
 
 /// The condition in every shape a card says it, once its data is put in one shape.
-fn cp3_held(condition: &Condition) -> Vec<Held> {
+pub(super) fn cp3_held(condition: &Condition) -> Vec<Held> {
     let condition = normal(condition);
     let mut found = held_own(&condition);
     if found.is_empty() {

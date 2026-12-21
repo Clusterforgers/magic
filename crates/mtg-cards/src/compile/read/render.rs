@@ -940,6 +940,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::cp5_reflexive::cp5_reflexive_wordings(ability, written_variants, &mut texts);
     // A continuous effect and a static ability's condition the way the print says them (cp3).
     super::cp3_continuous::cp3_wordings(ability, written_variants, &mut texts);
+    // Continuous effects and static changes in the general shapes the print gives them (cp8).
+    super::cp8_wordings::cp8_wordings(ability, written_variants, &mut texts);
     // The steps inside optional steps: a choice named where a step acts on it, without its links and names (cp6).
     super::cp6_inner::cp6_wordings(ability, written_variants, &mut texts);
     // Conditional steps said where the print puts their conditions, in the words of each condition (cp7).
