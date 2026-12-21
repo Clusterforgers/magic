@@ -1,0 +1,46 @@
+{
+  "oracle_id": "24e3d781-88a2-485f-b86a-3078594ba331",
+  "name": "Baron Vladimir Harkonnen",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Baron Vladimir Harkonnen",
+      "oracle_fingerprint": "e9b6f2bead84d07c798fe4142cb1cd1d",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": {
+              "Sacrificed": {
+                "what": [{ "Type": "Creature" }, { "Not": "Token" }],
+                "by": "Opponents"
+              }
+            },
+            "effects": [{ "Draw": {} }]
+          }
+        },
+        {
+          "Activated": {
+            "cost": [
+              "Tap",
+              {
+                "Sacrifice": {
+                  "filter": [{ "Type": "Creature" }, { "Supertype": "Legendary" }, "Other"]
+                }
+              }
+            ],
+            "targets": [{ "what": "Opponent" }],
+            "effects": [
+              {
+                "Sacrifice": {
+                  "who": { "Target": 0 },
+                  "filter": [{ "Type": "Creature" }, { "Not": "Token" }]
+                }
+              },
+              { "LoseLife": { "who": { "Target": 0 }, "amount": 3 } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

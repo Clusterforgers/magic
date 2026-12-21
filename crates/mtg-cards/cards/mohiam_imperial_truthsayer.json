@@ -1,0 +1,94 @@
+{
+  "oracle_id": "6d920b96-eb3e-447a-b6c1-34c3d9cb1403",
+  "name": "Mohiam, Imperial Truthsayer",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Mohiam, Imperial Truthsayer",
+      "oracle_fingerprint": "5e541062b817bf29f06f3cec574dbc8c",
+      "abilities": [
+        {
+          "Activated": {
+            "cost": ["Tap"],
+            "targets": [{ "what": "Player" }],
+            "effects": [
+              { "LookAtTop": { "who": { "Target": 0 }, "as": "top" } },
+              {
+                "May": {
+                  "effects": [{ "Move": { "what": { "Bound": "top" }, "to": "Graveyard" } }]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "End", "whose": "You" } },
+            "effects": [
+              {
+                "Pay": {
+                  "cost": "{2}",
+                  "paid": [
+                    {
+                      "Reflexive": {
+                        "targets": [{ "what": "Player", "bounds": { "min": 2, "max": 2 } }],
+                        "effects": [
+                          {
+                            "Bind": {
+                              "what": {
+                                "Each": [
+                                  { "In": "Library" },
+                                  "TopOfLibrary",
+                                  { "OwnedBy": { "Target": 0 } }
+                                ]
+                              },
+                              "as": "top"
+                            }
+                          },
+                          {
+                            "Exile": {
+                              "what": {
+                                "Each": [
+                                  { "In": "Library" },
+                                  { "Is": { "Bound": "top" } },
+                                  { "Type": "Land" }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "RepeatEach": {
+                              "over": {
+                                "Each": [
+                                  { "In": "Library" },
+                                  { "Is": { "Bound": "top" } },
+                                  { "Not": { "Type": "Land" } }
+                                ]
+                              },
+                              "as": "card",
+                              "effects": [
+                                {
+                                  "LoseLife": {
+                                    "who": { "OwnerOf": { "Bound": "card" } },
+                                    "amount": {
+                                      "Stat": { "of": { "Bound": "card" }, "stat": "ManaValue" }
+                                    }
+                                  }
+                                },
+                                { "Plot": { "what": { "Bound": "card" } } }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

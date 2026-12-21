@@ -157,6 +157,37 @@ pub fn from_a_zone(r: &mut Reader<'_>) -> Option<Ability> {
     })
 }
 
+/// "You may play the top card of your library.", also after a condition: "As long as there are four or more card
+/// types among cards in your graveyard, you may play the top card of your library." Lands and spells alike, the top
+/// card only.
+pub fn the_top_card(r: &mut Reader<'_>) -> Option<Ability> {
+    let condition = super::statics::leading_condition(r);
+    r.words("you may play the top card of your library")
+        .then_some(())?;
+    Some(Ability::Rule {
+        rule: GameRule::MayCast(CastPermission {
+            rather: None,
+            who: Ref::You,
+            what: Selector::default(),
+            from: Some(ZoneKind::Library),
+            free: false,
+            flash: false,
+            only: None,
+            play: true,
+            once: false,
+            any_turn: false,
+            additional: None,
+            spend_as: crate::modify::SpendAs::Normal,
+            when: None,
+            any_cast: false,
+            riders: Vec::new(),
+            limit: None,
+        }),
+        condition,
+        from: ZoneKind::Battlefield,
+    })
+}
+
 /// The basic land types, as the subtypes of the lands a permission may name.
 const BASIC_LAND_TYPES: [&str; 5] = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
 

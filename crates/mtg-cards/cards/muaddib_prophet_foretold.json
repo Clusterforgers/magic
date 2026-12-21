@@ -1,0 +1,37 @@
+{
+  "oracle_id": "61a6317a-6abb-4899-a7e4-36035042f8e4",
+  "name": "Muad'Dib, Prophet Foretold",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Muad'Dib, Prophet Foretold",
+      "oracle_fingerprint": "bc12a3aea96dc26570cfa278b2ee7d20",
+      "abilities": [
+        { "Rule": { "rule": { "LookAtTopAnyTime": "You" } } },
+        {
+          "Triggered": {
+            "when": {
+              "ZoneChange": {
+                "what": [{ "Type": "Land" }, { "ControlledBy": "You" }],
+                "to": "Battlefield"
+              }
+            },
+            "effects": [{ "May": { "effects": [{ "Mill": {} }] } }]
+          }
+        },
+        {
+          "Rule": {
+            "rule": { "MayCast": { "from": "Library", "play": true } },
+            "condition": {
+              "Compare": {
+                "left": { "CardTypes": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
+                "op": "Ge",
+                "right": 4
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -42,7 +42,7 @@ use crate::value::{Amount, CastWay, Cmp, Condition, CounterKind};
 type Template = fn(&mut Reader<'_>) -> Option<Ability>;
 
 /// The static shapes, tried in this order.
-const TEMPLATES: [Template; 56] = [
+const TEMPLATES: [Template; 57] = [
     super::r4701_flash::r4701_flash,
     super::r376_nearest::r376_rooms_again,
     super::r376_nearest::r376_nearest,
@@ -77,6 +77,7 @@ const TEMPLATES: [Template; 56] = [
     rule,
     super::player_keywords::ability,
     lands::from_a_zone,
+    lands::the_top_card,
     lands::cast_from_the_top,
     cannot,
     cost_modifier,
