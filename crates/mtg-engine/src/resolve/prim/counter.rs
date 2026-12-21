@@ -24,7 +24,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let mut events = Vec::new();
     let mut snapshots = Vec::new();
     let mut countered = Vec::new();
-    for object in cx.scope.live_objects(what)? {
+    for object in cx.scope.r603_stack_objects(what)? {
         if object.zone() != Zone::Stack
             || object.id() == cx.resolving.object()
             || cant_be_countered(state, object.id())

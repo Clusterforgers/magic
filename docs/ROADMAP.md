@@ -64,8 +64,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (un33c) Stickers left: named sticker kinds (Bird Gets the Worm, O-Saurus, Rocketship), "whenever you put a sticker" (Make a Splash), "with a name sticker on it", stickers kept through public zones
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 - [ ] (t3c) DSL amounts for what an earlier effect did and for a cost's mana value, and a partner by creature type (Foul-Tongue Shriek, The Knight of Land Drops)
-- [ ] (inv1a) A "becomes the target" trigger's "that creature" names the targeted object only (now Shay Cormac's bounty counter on `Triggering` also goes on the spell that targets and on its controller, a counter invariant failure in `action_cost` bot games)
-- [ ] (inv1b) A permanent whose "as this enters, you may ... If you do, it enters with counters" was paid enters with the counters (now Ulamog's Despoiler's `AsEnters` `Pay` puts them on the spell, which leaves them on the stack: a counter invariant failure in `action_cost` bot games)
+- [ ] (inv2a) A seeded four-seat bot game never errs on its exile choice (now `action_cost 1 4 28 --invariants`: "(PlayerId(0), Cards([ObjectId(304)])) is no answer to the cards PlayerId(0) exiles")
+- [ ] (inv2b) A bot never blocks an attacker with more creatures than may block it together (now `action_cost 1 4 94 --invariants`: "the attacker may be blocked by 1 creatures together at most but got 2")
 - [ ] (cg1) Gate: every corpus card is Verified or played through manual clauses, fuzz games with a deck from each cluster pass every invariant, and a four-seat Commander game plays from the lobby to a winner in the web
 
 ## Tooling

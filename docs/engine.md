@@ -274,7 +274,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers).
 
 - Detection: `Engine::commit` folds a batch, then `triggers::detect(pre, events, post)`. `Effect::Together` steps are detected as one batch (CR 603.2c; `recover_batch` after a rebuild). A player losing in the batch triggers nothing (CR 800.4a).
-- A trigger carries its controller, the event's subjects with snapshots (`Ref::Triggering`) and a source snapshot; `limits_spent` clears each turn.
+- A trigger carries its controller, the event's subjects with snapshots (`Ref::Triggering`) and a source snapshot; `limits_spent` clears each turn. Of a becomes-the-target event `Triggering` names the object that became the target, a player it names is the controller of the spell or ability that targets, and a counter, copy or change of targets finds that spell or ability (`Scope::r603_parties`).
 - Turn counts are fold tallies (`Tally::*`, `TurnTally`), cleared with the turn.
 - The sweep runs in `flow::next_in_turns` after state-based actions, before each priority decision (CR 117.5); state triggers (`triggers/state.rs`) only when a card has one.
 - A trigger arising while others go on the stack waits a round (CR 603.3b); one without legal targets or whose controller or source left is removed (`TriggerRemoved`). Nothing goes on the stack during untap.

@@ -9,7 +9,7 @@ use crate::value::Amount;
 
 /// "counter that spell or ability unless its controller pays {2}": the sentence of a trigger of a target. The payer is
 /// `Triggering`, whose one player is the controller of the targeting spell or ability (as for ward); `ControllerOf` would
-/// name the controller of the targeted object too.
+/// name the controller of the targeted object.
 pub(super) fn w20c_counter_unless(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     r.triggered.then_some(())?;
     r.need("counter that spell or ability unless its controller pays")?;

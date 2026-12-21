@@ -10,7 +10,7 @@
         {
           "Triggered": {
             "when": { "BecomesTarget": { "what": ["This"], "by": ["Spell"] } },
-            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 2 } }]
+            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Dealer" }, "amount": 2 } }]
           }
         }
       ]

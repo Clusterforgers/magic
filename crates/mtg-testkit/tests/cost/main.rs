@@ -1,10 +1,16 @@
 //! Goal: an engine answer and a pass for a seat make no more allocations than the Profile of `docs/performance.md` holds
-//! them to: the first answers of a seeded four-seat Commander bot game, each counted as the engine applies it. dhat
-//! counts the whole process, so this family is a binary of its own with this one test (`docs/testing.md`).
+//! them to: the first answers of a seeded four-seat bot game of fixed synthetic decks, which no corpus card changes, each
+//! counted as the engine applies it. dhat counts the whole process, so this family is a binary of its own with this one
+//! test (`docs/testing.md`).
 
-use mtg_engine::Engine;
+use std::sync::Arc;
+
 use mtg_engine::decision::{Answer, PriorityAction};
+use mtg_engine::format::Normal;
+use mtg_engine::rng::GameRng;
+use mtg_engine::{Engine, GameSetup};
 use mtg_testkit::bot::apply_answer;
+use mtg_testkit::decks::{keyword_deck, random_deck, spell_deck, trigger_deck};
 use mtg_testkit::harness::{PlayOptions, bots_for};
 
 #[global_allocator]
@@ -17,15 +23,30 @@ const SEATS: usize = 4;
 const ANSWERS: u64 = 600;
 
 /// The most allocations an answer may make on average.
-const PER_ANSWER: u64 = 350;
+const PER_ANSWER: u64 = 147;
 
 /// The most allocations a priority pass may make on average.
-const PER_PASS: u64 = 340;
+const PER_PASS: u64 = 145;
+
+/// The seed of the game and of its decks.
+const SEED: u64 = 0;
+
+/// The table: one seat each with the synthetic trigger, spell, keyword and plain decks of `mtg-testkit`, built from
+/// `SEED` alone, so the count moves only with the engine.
+fn table() -> GameSetup {
+    let builders: [fn(&mut GameRng) -> Vec<_>; SEATS] =
+        [trigger_deck, spell_deck, keyword_deck, random_deck];
+    let decks = (0u64..)
+        .zip(builders)
+        .map(|(seat, deck)| deck(&mut GameRng::substream(SEED, 9_000 + seat)))
+        .collect();
+    GameSetup::new(Arc::new(Normal), SEED, decks)
+}
 
 #[test]
 fn an_answer_and_a_pass_stay_within_their_allocations() {
-    let setup = mtg_testkit::commander_fuzz_setup(SEATS, 0).unwrap();
-    let mut bots = bots_for(SEATS, 0, PlayOptions::default());
+    let setup = table();
+    let mut bots = bots_for(SEATS, SEED, PlayOptions::default());
     let mut engine = Engine::new(setup).unwrap();
     let _profiler = dhat::Profiler::builder().testing().build();
     let pass = Answer::Priority(PriorityAction::Pass);

@@ -58,7 +58,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     let spells: Vec<_> = cx
         .scope
-        .live_objects(what)?
+        .r603_stack_objects(what)?
         .into_iter()
         .filter(|spell| spell.zone() == Zone::Stack && spell.kind() != ObjectKind::Ability)
         .filter(|spell| !r302_uncopyable(spell.card()))
@@ -177,7 +177,7 @@ fn left_spell<'a>(cx: &'a Cx<'_>, what: &Ref) -> Result<Option<&'a KeptSpell>, R
     let left = &cx.state().tallies.left_spells;
     Ok(cx
         .scope
-        .objects(what)?
+        .r603_stack_refs(what)?
         .into_iter()
         .find_map(|named| left.iter().rev().find(|kept| kept.of == named)))
 }
