@@ -4,12 +4,15 @@
 //! card put onto the battlefield attached to the trigger's object is "attached to that creature" (CR 303.4f); a value
 //! chosen by a step is said where it is chosen and "that color" or "that type" after it ("If you do, choose a color,
 //! then ...", "you may choose a card type. If you do, ..."); a permanent that becomes a copy of the trigger's object
-//! copies "that creature" (CR 707.2, 603.10a).
+//! copies "that creature" (CR 707.2, 603.10a), and the changes of a copy are said in each of their lists ("except its name
+//! is ~, it's legendary in addition to its other types, and it has hexproof and this ability", CR 707.9b).
 
 use serde_json::{Value, json};
 
+use super::copies::{self, Subject};
 use crate::ability::Ability;
 use crate::effect::{Destination, Effect, ValueKind};
+use crate::modify::Modification;
 use crate::refs::Ref;
 
 /// Adds the wordings of an ability whose steps name a bound object, the trigger's object or a chosen value in the
@@ -36,11 +39,14 @@ pub(super) fn cp9_wordings(
     if found.copy && matches!(ability, Ability::Triggered { .. }) {
         cp9_trigger_copies(ability, written, texts);
     }
+    if let Some(except) = found.except {
+        cp9_copy_exceptions(except, texts);
+    }
 }
 
 /// The shapes the steps hold, found without JSON: the cheap test before any twin is made.
 #[derive(Default)]
-struct Cp9Found {
+struct Cp9Found<'a> {
     /// A binding right before a reflexive trigger.
     reflexive: bool,
     /// A move onto the battlefield attached to the trigger's object.
@@ -49,6 +55,8 @@ struct Cp9Found {
     chosen: bool,
     /// The source becoming a copy of the trigger's object.
     copy: bool,
+    /// The changes of a copy the source becomes.
+    except: Option<&'a [Modification]>,
 }
 
 /// The steps of an ability that has steps.
@@ -62,7 +70,7 @@ fn cp9_steps(ability: &Ability) -> Option<&[Effect]> {
 }
 
 /// Marks what the steps and the steps inside them hold.
-fn cp9_scan(steps: &[Effect], found: &mut Cp9Found) {
+fn cp9_scan<'a>(steps: &'a [Effect], found: &mut Cp9Found<'a>) {
     for (at, step) in steps.iter().enumerate() {
         match step {
             Effect::Bind { adds: false, .. } => {
@@ -85,8 +93,14 @@ fn cp9_scan(steps: &[Effect], found: &mut Cp9Found) {
             Effect::BecomeCopy {
                 what: Ref::This,
                 of,
+                except,
                 ..
-            } => found.copy |= cp9_trigger_object(of),
+            } => {
+                found.copy |= cp9_trigger_object(of);
+                if !except.is_empty() {
+                    found.except = Some(except);
+                }
+            }
             Effect::May { effects, .. } | Effect::Reflexive { effects, .. } => {
                 cp9_scan(effects, found);
             }
@@ -431,6 +445,32 @@ fn cp9_trigger_copies(
     for text in written(&twin) {
         if text.matches(TARGET).count() == 1 && !text.contains("targets") {
             cp9_push(texts, text.replacen(TARGET, "that creature", 1));
+        }
+    }
+}
+
+/// The changes of a copy the source becomes in each of their wordings where a writer said them in one: three or more
+/// as a list that names the subject in each part ("except its name is ~, it's legendary in addition to its other types,
+/// and it has hexproof and this ability", CR 707.9b).
+fn cp9_copy_exceptions(except: &[Modification], texts: &mut Vec<String>) {
+    let Some(said) = copies::exceptions_text(except, Subject::It) else {
+        return;
+    };
+    let others: Vec<String> = copies::exceptions_texts(except, Subject::It)
+        .into_iter()
+        .filter(|other| *other != said)
+        .collect();
+    if others.is_empty() {
+        return;
+    }
+    let saying: Vec<String> = texts
+        .iter()
+        .filter(|text| text.contains(&said))
+        .cloned()
+        .collect();
+    for text in saying {
+        for other in &others {
+            cp9_push(texts, text.replacen(&said, other, 1));
         }
     }
 }

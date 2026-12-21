@@ -1,4 +1,4 @@
-//! Goal: steps inside an optional step or payment that name what their ability bound, the trigger's object or a chosen value read back as printed: a reflexive trigger names the bound object as the ability names it ("When you do, put a +1/+1 counter on that creature"), a card returns "attached to that creature", a color or card type chosen by the step is said where it is chosen and "that color" or "that type" after it, and the source becomes a copy of "that creature"; data that binds for more than the reflexive trigger, chooses after another step or by another player, enters under another control, or has a target of its own never does.
+//! Goal: steps inside an optional step or payment that name what their ability bound, the trigger's object or a chosen value read back as printed: a reflexive trigger names the bound object as the ability names it ("When you do, put a +1/+1 counter on that creature"), a card returns "attached to that creature", a color or card type chosen by the step is said where it is chosen and "that color" or "that type" after it, and the source becomes a copy of "that creature", with "its name is ~" and "it's legendary in addition to its other types" among the changes of a copy and three or more changes listed (with "he's" and "she's" read as "it's"); data that binds for more than the reflexive trigger, chooses after another step or by another player, enters under another control, has a target of its own, lists two changes, keeps the supertypes or names tokens never does.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -34,6 +34,16 @@ const CP9_DOPPELGANGER: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"
 const CP9_DOPPELGANGER_TEXT: &str = "Whenever another creature you control enters, you may have this creature become a copy of that creature until end of turn.";
 const CP9_PUCA: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Pay":{"cost":"{1}","paid":[{"BecomeCopy":{"what":"This","of":{"Departed":"Triggering"},"except":["ThisAbility"],"duration":"Forever"}}]}}]}}"#;
 const CP9_PUCA_TEXT: &str = "Whenever a creature dies, you may pay {1}. If you do, this creature becomes a copy of that creature, except it has this ability.";
+const CP9_SARKHAN: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Subtype":"Dragon"},{"ControlledBy":"You"}],"to":"Battlefield"}},"effects":[{"May":{"effects":[{"BecomeCopy":{"what":"This","of":"Triggering","except":[{"SetName":"Sarkhan, Soul Aflame"},{"AddSupertype":"Legendary"}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
+const CP9_SARKHAN_TEXT: &str = "Whenever a Dragon you control enters, you may have ~ become a copy of it until end of turn, except its name is Sarkhan, Soul Aflame and it's legendary in addition to its other types.";
+const CP9_SUNFRILL: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":{"Object":[{"Subtype":"Dinosaur"},"Other",{"ControlledBy":"You"}]}}],"effects":[{"May":{"effects":[{"BecomeCopy":{"what":"This","of":{"Target":0},"except":[{"SetName":"Sunfrill Imitator"},"ThisAbility"],"duration":"Forever"}}]}}]}}"#;
+const CP9_SUNFRILL_TEXT: &str = "Whenever this creature attacks, you may have it become a copy of another target Dinosaur you control, except its name is Sunfrill Imitator and it has this ability.";
+const CP9_LAZAV: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"Not":"Token"},{"OwnedBy":"Opponents"}],"to":"Graveyard"}},"effects":[{"May":{"effects":[{"BecomeCopy":{"what":"This","of":"Triggering","except":[{"SetName":"Lazav, Dimir Mastermind"},{"AddSupertype":"Legendary"},{"AddKeyword":"Hexproof"},"ThisAbility"],"duration":"Forever"}}]}}]}}"#;
+const CP9_LAZAV_TEXT: &str = "Whenever a nontoken creature is put into an opponent's graveyard from anywhere, you may have ~ become a copy of that card, except its name is Lazav, Dimir Mastermind, it's legendary in addition to its other types, and it has hexproof and this ability.";
+const CP9_HULKLING: &str = r#"{"Triggered":{"when":{"SpellCast":{"what":[{"Not":{"Type":"Creature"}}],"by":"You"}},"targets":[{"what":{"Object":[{"Type":"Creature"},"Other"]},"bounds":{"min":0,"max":1}}],"effects":[{"BecomeCopy":{"what":"This","of":{"Target":0},"except":[{"SetName":"Hulkling, Young Avenger"},{"SetPT":{"power":4,"toughness":4}},{"AddKeyword":"Flying"},"ThisAbility"],"duration":"UntilEndOfTurn"}}]}}"#;
+const CP9_HULKLING_TEXT: &str = "Whenever you cast a noncreature spell, ~ becomes a copy of up to one other target creature until end of turn, except his name is Hulkling, Young Avenger, he's 4/4, and he has flying and this ability.";
+const CP9_SAKASHIMA: &str = r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"AsCopy":{"of":[{"Type":"Creature"}],"except":[{"SetName":"Sakashima the Impostor"},{"AddSupertype":"Legendary"},{"AddKeyword":"Hexproof"}]}}}}"#;
+const CP9_SAKASHIMA_TEXT: &str = "You may have this creature enter as a copy of any creature on the battlefield, except its name is Sakashima the Impostor, it's legendary in addition to its other types, and it has hexproof.";
 
 #[rstest]
 #[case::reflexive_counter_on_the_trigger_object(CP9_ANOINTER, CP9_ANOINTER_TEXT)]
@@ -49,6 +59,11 @@ const CP9_PUCA_TEXT: &str = "Whenever a creature dies, you may pay {1}. If you d
 #[case::chosen_card_type_sacrifice(CP9_QUELLER, CP9_QUELLER_TEXT)]
 #[case::copy_of_the_entering_creature(CP9_DOPPELGANGER, CP9_DOPPELGANGER_TEXT)]
 #[case::copy_of_the_creature_that_died(CP9_PUCA, CP9_PUCA_TEXT)]
+#[case::copy_named_and_legendary(CP9_SARKHAN, CP9_SARKHAN_TEXT)]
+#[case::copy_named_with_this_ability(CP9_SUNFRILL, CP9_SUNFRILL_TEXT)]
+#[case::copy_changes_listed(CP9_LAZAV, CP9_LAZAV_TEXT)]
+#[case::entering_copy_changes_listed(CP9_SAKASHIMA, CP9_SAKASHIMA_TEXT)]
+#[case::gendered_copy_changes_listed(CP9_HULKLING, CP9_HULKLING_TEXT)]
 fn cp9_named_steps_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(cp9_written(json, clause), "{json}");
 }
@@ -106,6 +121,42 @@ fn cp9_named_steps_read_back(#[case] json: &str, #[case] clause: &str) {
     ),
     CP9_DOPPELGANGER_TEXT
 )]
+// Two changes are no list.
+#[case::two_changes_listed(
+    CP9_SARKHAN,
+    "Whenever a Dragon you control enters, you may have ~ become a copy of it until end of turn, except its name is Sarkhan, Soul Aflame, and it's legendary in addition to its other types."
+)]
+// A copy that stays nonlegendary says no supertype.
+#[case::not_legendary(
+    &CP9_SARKHAN.replace(r#",{"AddSupertype":"Legendary"}"#, ""),
+    CP9_SARKHAN_TEXT
+)]
+// Tokens that are copies have a name each.
+#[case::tokens_named(
+    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetName":"Bob"}]}},"count":2}}]}}"#,
+    "Create two tokens that are copies of target creature, except their name is Bob."
+)]
 fn cp9_other_data_reads_otherwise(#[case] json: &str, #[case] clause: &str) {
     assert!(!cp9_written(json, clause), "{json}");
+}
+
+#[rstest]
+#[case::he_is(
+    "~ gets +1/+0 as long as it's tapped.",
+    "~ gets +1/+0 as long as he's tapped.",
+    true
+)]
+#[case::she_is(
+    "Its name is Bob and it's 4/4.",
+    "Her name is Bob and she's 4/4.",
+    true
+)]
+// "she's" is no possessive.
+#[case::not_possessive("Put a counter on its power.", "Put a counter on she's power.", false)]
+fn cp9_gendered_contractions_read_as_it(
+    #[case] written: &str,
+    #[case] printed: &str,
+    #[case] same: bool,
+) {
+    assert_eq!(same_written_text(written, printed), same, "{printed}");
 }
