@@ -12,7 +12,6 @@ use crate::decision::{Decision, DecisionKind};
 use crate::effects::{ContinuousEffect, Modification, Selector as Affected};
 use crate::error::EngineError;
 use crate::events::Event;
-use crate::object::ObjectRef;
 use crate::resolve::Scope;
 use crate::zones::Zone;
 
@@ -78,16 +77,12 @@ impl Pass<'_> {
             }
         };
         self.slots[at].applied.clone_from(&applied);
-        let (Some(other), Some(card)) = (
+        // The exchange is with the permanent the card becomes (CR 400.7), a token being that permanent already.
+        let (Some(other), Some(permanent)) = (
             chosen.and_then(|id| self.state.object(id)),
-            self.state.object(object),
+            self.r614_becomes(at, object),
         ) else {
             return Ok(Applied::Done);
-        };
-        // The exchange is with the permanent the card becomes (CR 400.7).
-        let permanent = ObjectRef {
-            id: object,
-            counter: card.counter() + 1,
         };
         let (id, timestamp) = self.fresh_effect();
         let effect = ContinuousEffect::new(

@@ -32,12 +32,9 @@ impl Pass<'_> {
         if effects.is_empty() {
             return;
         }
-        let Some(card) = self.state.object(object) else {
+        // Its source is the permanent the card becomes (CR 400.7), a token being that permanent already.
+        let Some(source) = self.r614_becomes(after, object) else {
             return;
-        };
-        let source = ObjectRef {
-            id: object,
-            counter: card.counter() + 1,
         };
         let Some(mut snapshot) = crate::snapshot::snapshot(self.state, object) else {
             return;

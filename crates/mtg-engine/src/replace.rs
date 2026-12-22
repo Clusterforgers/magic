@@ -4008,14 +4008,11 @@ impl Pass<'_> {
         if let Some(slot) = w7e_devoured_slot(object, &chosen) {
             self.slots.insert(entering + 1, slot);
         }
-        if let (Some(card), Some(delta)) = (self.state.object(object), gained) {
+        if let (Some(permanent), Some(delta)) = (self.r614_becomes(entering, object), gained) {
             let mut inherited = applied;
             inherited.dedup();
-            // The counters go on the permanent the card becomes (CR 400.7).
-            let on = Target::Object(ObjectRef {
-                id: object,
-                counter: card.counter() + 1,
-            });
+            // The counters go on the permanent the card becomes (CR 400.7), a token being that permanent already.
+            let on = Target::Object(permanent);
             self.slots.insert(
                 entering + 1,
                 Slot {
