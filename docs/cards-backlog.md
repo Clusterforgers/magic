@@ -72,6 +72,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (g5c) Convoke and delve picks are public to every seat in the protocol projection, with a hidden-information test
 - [ ] (g6d) Cost parts other than mana for multikicker, suspend, overload and foretell; frees about 5 cards (Arrogant Poet, Owlin Shieldmage, Skullmane Baku)
 - [ ] (r6003c) Names beyond one chosen as the permanent enters: a land name chosen by a trigger (Petrified Hamlet)
+- [ ] (fm3a) A mana ability that asks which permanents to tap (Holdout Settlement's colored mana) is offered at priority too, not only inside a payment (CR 605.3a)
 - [ ] (c1j) A mana ability that takes permanents and is used more than once in a payment may take its own source with its last use (Skirk Prospector)
 - [ ] (c1k) The triggered mana abilities of a nonland permanent and with a condition (Kinnan, Bonder Prodigy)
 - [ ] (c1l) Mana abilities still unread: Domain counts, X mana by a where clause, counted sacrifices, mana not for generic costs (Springjack Pasture)
@@ -162,9 +163,13 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (rr1c) Permissions to play exiled cards the writers still miss (about 160 clauses): a target the same ability exiled (Hostage Taker, Release to the Wind: the rule names the card as it was, so the exile binds it), riders on the spell cast ("If that spell would be put into a graveyard, exile it instead.", "That spell has undaunted.", "it enters tapped"), "its owner may cast it", "each player may play the card they exiled this way", a random card from a hand, a count said with "where X is" ("their total power"), "you attacked with a Rogue" over any player's attacks
 - [ ] (mo1d) Mode headers left: "Choose X. You may choose the same mode more than once." (Doomsday Confluence: the engine asks X after the modes, CR 601.2b), "you may pay {G} up to three times. When you pay this cost one or more times, choose up to that many" (Tranquil Frillback, Hawkeye; `PayAnyTimes` with a most, a reflexive choice of modes)
 - [ ] (fm2a) Delayed triggers on the stack say "At the beginning of each upkeep" where the card says "the next" (Arcane Denial), and name a player they keep only as "that player"
+- [ ] (fm3b) A rule from a resolved spell covers the objects that arrive after it (CR 611.2c: "creatures you control can't be the targets"), and "spells you control can't be countered by blue or black spells" (Autumn's Veil)
+- [ ] (fm3c) Proliferate binds what it put counters on, so "this way" reads it (Ripples of Potential phases out only those)
+- [ ] (fm3d) A choice made for another player's effect words its options from the chooser's side (Palantír of Orthanc: "Draw a card" is the controller's draw), and the caster of Sauron's Ransom does not see the face-down pile
 
 ## Checker and proposals
 
+- [ ] (fm3e) The writers word "that many" after a discard the same for the discard's own count (`~moved`) and the discarded cards still in graveyards (Windfall's "greatest number" still counts graveyards): say the second apart
 - [ ] (t17e) Slips the proposal repair still leaves: an ability whose printed line the abilities of its kind do not give one-to-one, a target used in an event, phrases the target reader does not read ("target player's library"), a group in a static (`ControllerOf` as `affected`), a player where an object is meant, an `X` standing for "the chosen number"
 - [ ] (t19d) `mtg-cli compile` counts the cards with no rules text outside reminder text (they play as printed, nothing to store) apart from the cards it cannot read
 - [ ] (t17f) Corpus cards and testkit scenarios for the attachment groups and counts of `t17b_attached.rs` (Kor Blademaster, Syr Armont, Kor Spiritdancer, Civic Saber, Thran Power Suit): fixtures from the Scryfall cache, rules files, a scenario with an attachment moved and removed

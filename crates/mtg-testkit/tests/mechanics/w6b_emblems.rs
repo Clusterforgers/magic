@@ -1,6 +1,7 @@
 //! Goal: emblems work at tables of two, three and four seats: an emblem lands in the command zone of each player the
 //! effect names and stays after its source is gone; its static ability changes only its owner's creatures, its
-//! triggered ability triggers from the command zone with "you" as its owner, it leaves the game with its owner, and the
+//! triggered ability triggers from the command zone with "you" as its owner, what a player gains until end of turn ends in
+//! the cleanup step with every object accounted for, it leaves the game with its owner, and the
 //! log of such a game replays to the same state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -137,5 +138,23 @@ fn w6b_the_log_of_a_game_with_emblems_replays(
     driver.idle_until(2, Step::Main1)?;
     let replayed = replay(&setup, driver.engine().events()).unwrap();
     assert_eq!(replayed.state_hash(), driver.engine().state_hash());
+    Ok(())
+}
+
+#[rstest]
+fn w6b_what_a_player_gains_until_end_of_turn_ends_with_the_turn(
+    #[values(2, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    let rules: Ability = serde_json::from_str(&format!(
+        r#"{{"Spell":{{"effects":[{{"R6051PlayerGains":{{"abilities":[{DRAIN}]}}}}]}}}}"#
+    ))
+    .unwrap();
+    let gain = Arc::unwrap_or_clone(instant("Gain", 0, &[Color::Blue])).with_rules(rules);
+    let mut driver = Driver::from_scenario(table(seats, Arc::new(gain)))?;
+    cast_and_resolve(&mut driver, "Gain")?;
+    assert_eq!(emblems(&driver, 0), 1);
+    // The driver checks the count of objects against the log at every answer.
+    driver.idle_until(2, Step::Upkeep)?;
+    assert_eq!(emblems(&driver, 0), 0);
     Ok(())
 }

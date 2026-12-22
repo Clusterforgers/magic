@@ -11,22 +11,13 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "effects": [
-              { "LookAtTop": { "who": "Opponents", "as": "top" } },
-              { "Choose": { "from": { "Bound": "top" }, "as": "kept2", "rest_as": "rest3" } },
-              { "Exile": { "what": { "Bound": "kept2" }, "as": "kept2_exiled" } },
-              {
-                "Move": {
-                  "what": { "Bound": "rest3" },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                }
-              },
+              { "ExileTop": { "who": "Opponents", "as": "exiled" } },
               {
                 "Rule": {
                   "rule": {
                     "MayCast": {
-                      "what": [{ "Not": { "Type": "Land" } }],
                       "from": "Exile",
-                      "only": { "Bound": "kept2_exiled" },
+                      "only": { "Bound": "exiled" },
                       "spend_as": "AnyColor"
                     }
                   },

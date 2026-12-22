@@ -27,12 +27,7 @@
                     {
                       "Draw": {
                         "who": { "Bound": "player" },
-                        "count": {
-                          "Sum": [
-                            { "Count": [{ "In": "Graveyard" }, { "Is": { "Bound": "discarded" } }] },
-                            -1
-                          ]
-                        }
+                        "count": { "Sum": [{ "Bound": "discarded~moved" }, -1] }
                       }
                     }
                   ]

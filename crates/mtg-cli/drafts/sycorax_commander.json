@@ -34,17 +34,7 @@
                           {
                             "Draw": {
                               "who": { "Bound": "opp" },
-                              "count": {
-                                "Sum": [
-                                  {
-                                    "Count": [
-                                      { "In": "Graveyard" },
-                                      { "Is": { "Bound": "discarded" } }
-                                    ]
-                                  },
-                                  -1
-                                ]
-                              }
+                              "count": { "Sum": [{ "Bound": "discarded~moved" }, -1] }
                             }
                           }
                         ],

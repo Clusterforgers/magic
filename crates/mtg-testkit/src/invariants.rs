@@ -1089,7 +1089,9 @@ impl InvariantChecker {
         let touched = event.touched_objects();
         if matches!(
             event,
-            Event::ObjectLeftGame { .. } | Event::CopyCeased { .. }
+            Event::ObjectLeftGame { .. }
+                | Event::CopyCeased { .. }
+                | Event::R6051EmblemEnded { .. }
         ) || ability_ends
             || token_ends
         {
