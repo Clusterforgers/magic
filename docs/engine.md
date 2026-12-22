@@ -228,6 +228,7 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 - `resolve::asked_at` names where a decision is asked (modes, else the current effect, via `effect::branches`); `compile::asked_clause` finds its words in the rules text.
 - `Resolving.shown` keeps cards looked at, found, scried, surveilled (for their seat) or revealed (for all) while the resolution lasts; `sight::offered_cards` names the pending question's cards.
 - Destroy, exile and counter name objects with `Scope::live_objects` and move them in one step; `Scope.departed` keeps earlier-moved targets named. A token ceases to exist in `move_object`.
+- A choice offers only the options its player can carry out, all of them when none can (`resolve/prim/one_of.rs`, CR 608.2d); a `May` whose first step pays for an "if you do" is not offered while that step can't be done in full (`resolve/prim/may.rs`, CR 118.12, 118.3).
 - Source memory (`memory.rs`): `GameState::memory` maps (source, slot) to `Held` objects, players or numbers (`Remember`, `RememberValue`, `Forget`); a zone change drops an object from others' memory, and a departed source remembers only while its delayed triggers wait.
 - Activated costs (`Price`, `price.rs`, `parts/`) are paid on activation (`cast::activation_events`); a permanent paid as a cost is no mana source. Random draws or discards (`parts/random.rs`) need enough cards for all payments. A cost counted from a player's commanders' colours is unpayable while they have no commander (CR 903.4f): the ability is hindered (`OtherCost`), not offered.
 - `Pay` in an effect asks `YesNo`; a player who cannot pay gets `YesNoOptions::only_no`, so nothing shows it.
@@ -266,6 +267,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - A mill is one event (`ReplaceWhen::Mill`, `replace/e19_mill.rs`). Keyword actions (`Explores`, `Connives`, `Proliferates`) are replaced before they are performed (`resolve/prim/r406_actions.rs`).
 - Shields are `RuleEffect`s (`Rule::PreventDamage`, `Regenerate`, `DiesInstead`); `ShieldShape` (mtg-cards) names those the engine plays. A class shield fixes its targets as it begins (`bound`); `ReplaceBy::NextBatch` covers one batch (`replace/r109_next_batch.rs`).
 - An inner draw of an `Instead` passes through the remaining replacements first (`replace/r114_inner_draws.rs`, CR 614.6).
+- A replacement condition on a draw ("while you have no cards in hand", "while your library has no cards in it") is judged after the draws of the batch before it (`lg1_before_draw`, CR 121.2).
 - Every prevention logs `Event::DamagePrevented`, read by `TriggerPattern::DamagePrevented`.
 - The testkit's state-based checks skip a step's pending decision.
 

@@ -13,26 +13,28 @@
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
               {
-                "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [
-                    {
-                      "ModifyPT": {
-                        "power": { "When": { "condition": "Kicked", "then": 4, "otherwise": 0 } },
-                        "toughness": {
-                          "When": { "condition": "Kicked", "then": 4, "otherwise": 0 }
-                        }
-                      }
+                "Rule": {
+                  "rule": {
+                    "Cant": {
+                      "who": { "Target": 0 },
+                      "action": { "BeTargeted": [{ "ControlledBy": "Opponents" }] }
                     }
-                  ],
+                  },
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
-                "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [{ "AddKeyword": "Hexproof" }],
-                  "duration": "UntilEndOfTurn"
+                "If": {
+                  "condition": "Kicked",
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [{ "ModifyPT": { "power": 4, "toughness": 4 } }],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
                 }
               }
             ]

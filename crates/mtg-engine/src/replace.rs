@@ -1720,7 +1720,16 @@ impl Pass<'_> {
                 return Ok(());
             }
             if let Some(condition) = condition {
-                let scope = Scope::announcing(step.state, source.controller, source.object);
+                // A player draws one card at a time (CR 121.2): "while you have no cards in hand" is judged after the
+                // draws of the batch before this one.
+                let drawn = matches!(unit, Unit::Draw { .. })
+                    .then(|| step.lg1_before_draw(at))
+                    .flatten();
+                let scope = Scope::announcing(
+                    drawn.as_ref().unwrap_or(step.state),
+                    source.controller,
+                    source.object,
+                );
                 if !scope.holds(condition)? {
                     return Ok(());
                 }
