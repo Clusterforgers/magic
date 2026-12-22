@@ -1,0 +1,145 @@
+{
+  "object": "card",
+  "id": "6eb17c62-1ba0-4d5f-8947-ff04e09f0b84",
+  "oracle_id": "029f91b8-f5da-4ebb-835d-b6e42cffceaa",
+  "multiverse_ids": [],
+  "tcgplayer_id": 735078,
+  "cardmarket_id": 927082,
+  "name": "Chani, Blade of Sietch Tabr",
+  "lang": "en",
+  "released_at": "2026-11-30",
+  "uri": "https://api.scryfall.com/cards/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84",
+  "scryfall_uri": "https://scryfall.com/card/sld/2916/chani-blade-of-sietch-tabr?utm_source=api",
+  "layout": "normal",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-12-02T09:50:42Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.jpg?1796205042",
+    "normal": "https://cards.scryfall.io/normal/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.jpg?1796205042",
+    "large": "https://cards.scryfall.io/large/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.jpg?1796205042",
+    "png": "https://cards.scryfall.io/png/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.png?1796205042",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.jpg?1796205042",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.jpg?1796205042",
+    "thumb": "https://cards.scryfall.io/thumb/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.webp?1796205042",
+    "grid": "https://cards.scryfall.io/grid/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.webp?1796205042",
+    "display": "https://cards.scryfall.io/display/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.webp?1796205042",
+    "art": "https://cards.scryfall.io/art/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.webp?1796205042",
+    "crop": "https://cards.scryfall.io/crop/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.webp?1796205042",
+    "jpeg": "https://cards.scryfall.io/normal/front/6/e/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84.jpg?1796205042"
+  },
+  "mana_cost": "{3}{R}{G}",
+  "cmc": 5.0,
+  "type_line": "Legendary Creature — Human Warrior",
+  "oracle_text": "Double strike\nYou may play an additional land on each of your turns.\nLandfall — Whenever a land you control enters, put a +1/+1 counter on target creature. If that land is a Desert, that creature gains vigilance, hexproof, and haste until end of turn.",
+  "power": "3",
+  "toughness": "3",
+  "colors": [
+    "G",
+    "R"
+  ],
+  "color_identity": [
+    "G",
+    "R"
+  ],
+  "keywords": [
+    "Double strike",
+    "Landfall"
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "not_legal"
+  },
+  "games": [
+    "paper"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": true,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil",
+    "foil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": false,
+  "variation": false,
+  "set_id": "4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+  "set": "sld",
+  "set_name": "Secret Lair Drop",
+  "set_type": "box",
+  "set_uri": "https://api.scryfall.com/sets/4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Asld&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/sld?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/6eb17c62-1ba0-4d5f-8947-ff04e09f0b84/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A029f91b8-f5da-4ebb-835d-b6e42cffceaa&unique=prints",
+  "collector_number": "2916",
+  "digital": false,
+  "rarity": "mythic",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist": "Bastien L. Deharme",
+  "artist_ids": [
+    "798f63ec-41ad-474e-9708-df08193345c6"
+  ],
+  "illustration_id": "daaa1390-6680-4a3e-9e1a-f37468ef706b",
+  "border_color": "borderless",
+  "frame": "2015",
+  "frame_effects": [
+    "inverted",
+    "legendary"
+  ],
+  "security_stamp": "oval",
+  "full_art": false,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "promo_types": [
+    "universesbeyond"
+  ],
+  "edhrec_rank": 17349,
+  "preview": {
+    "source": "Wizards of the Coast",
+    "source_uri": "https://magic.wizards.com/en/news/announcements/secret-lair-my-arrakis-my-superdrop",
+    "previewed_at": "2026-11-18"
+  },
+  "prices": {
+    "usd": "4.50",
+    "usd_foil": "5.24",
+    "usd_etched": null,
+    "eur": "6.73",
+    "eur_foil": "4.75",
+    "tix": null
+  },
+  "related_uris": {
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DChani%252C%2BBlade%2Bof%2BSietch%2BTabr",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DChani%252C%2BBlade%2Bof%2BSietch%2BTabr",
+    "edhrec": "https://edhrec.com/route/?cc=Chani%2C+Blade+of+Sietch+Tabr"
+  },
+  "purchase_uris": {
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F735078%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=927082&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Chani%2C+Blade+of+Sietch+Tabr&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+  }
+}

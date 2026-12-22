@@ -1,4 +1,4 @@
-import { createStore } from 'zustand/vanilla'
+import { pageTourStore } from './pageTourStore'
 import type { Target } from './anchors'
 import type { TutorialId } from './tutorials'
 
@@ -222,13 +222,6 @@ export const PAGE_TOURS: readonly PageTour[] = [
     ],
   },
 ]
-
-/** The page tour on show: which, its part and its stop; null while none runs. */
-export const pageTourStore = createStore<{ tour: TutorialId | null; part: number; stop: number }>(() => ({
-  tour: null,
-  part: 0,
-  stop: 0,
-}))
 
 /** The page tour called `id`, if there is one. */
 export function pageTourOf(id: TutorialId | null): PageTour | undefined {

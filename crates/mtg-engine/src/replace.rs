@@ -4336,27 +4336,10 @@ impl Pass<'_> {
             scope = scope.with_affected(entering, &read);
         }
         let number = scope.amount(count)?.max(0);
-        if let (Some(card), Ok(delta)) = (self.state.object(object), i32::try_from(number))
+        if let (Some(permanent), Ok(delta)) = (self.r614_becomes(at, object), i32::try_from(number))
             && delta > 0
         {
-            // The counters go on the permanent the card becomes (CR 400.7): one incarnation on for each move of the card the
-            // batch makes up to this entering.
-            let moves = self.slots[..=at]
-                .iter()
-                .filter(|slot| {
-                    matches!(&slot.item, Item::One(Event::ZoneChanged { object: moved, .. }) if *moved == object)
-                })
-                .count();
-            // A token the batch creates already is that permanent in the view the step reads.
-            let on_from = if self.r109_is_entering_token(object) {
-                0
-            } else {
-                u32::try_from(moves).unwrap_or(1).max(1)
-            };
-            let on = Target::Object(ObjectRef {
-                id: object,
-                counter: card.counter() + on_from,
-            });
+            let on = Target::Object(permanent);
             let mut inherited = applied.to_vec();
             inherited.dedup();
             let follow = Slot {
@@ -4371,6 +4354,28 @@ impl Pass<'_> {
             self.slots.insert(at + 1, follow);
         }
         Ok(())
+    }
+
+    /// The permanent the card `object` entering at `at` becomes, which the counters it enters with go on (CR 400.7): one
+    /// incarnation on for each move of the card the batch makes up to this entering; a token the batch creates already
+    /// is that permanent in the view the step reads.
+    fn r614_becomes(&self, at: usize, object: ObjectId) -> Option<ObjectRef> {
+        let card = self.state.object(object)?;
+        let moves = self.slots[..=at]
+            .iter()
+            .filter(|slot| {
+                matches!(&slot.item, Item::One(Event::ZoneChanged { object: moved, .. }) if *moved == object)
+            })
+            .count();
+        let on_from = if self.r109_is_entering_token(object) {
+            0
+        } else {
+            u32::try_from(moves).unwrap_or(1).max(1)
+        };
+        Some(ObjectRef {
+            id: object,
+            counter: card.counter() + on_from,
+        })
     }
 
     /// The counters a permanent entering as a copy of `copied` enters with: each entry whose selector the copied

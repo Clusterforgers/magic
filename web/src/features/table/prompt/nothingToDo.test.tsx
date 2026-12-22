@@ -1,5 +1,6 @@
-/** Goal: when the engine says the viewer has no attackers or no blockers, the centre strip says so in plain words; the note is about the viewer only, lasts until the viewer has been asked something and answered it or the turn changes, and a later note replaces an earlier one; it shows only in the steps it speaks for and never beside the decision it denies. */
+/** Goal: when the engine says the viewer has no attackers or no blockers, the centre strip says so in plain words; the note is about the viewer only, lasts until the viewer has been asked something and answered it (going in the commit of that answer) or the turn changes, and a later note replaces an earlier one; it shows only in the steps it speaks for and never beside the decision it denies. */
 import { screen } from '@testing-library/react'
+import { Profiler } from 'react'
 import { describe, expect, it } from 'vitest'
 import type { PlayState } from '@/play/store'
 import { appendLog, initialPlayState } from '@/play/store'
@@ -7,6 +8,7 @@ import type { EventView, NothingToDo } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { decisionFor } from '@/test-utils/decisions'
 import { renderTable } from '@/test-utils/tableHarness'
+import { GameTable } from '../GameTable'
 import { latestNothingToDo, NOTE_TEXT } from './nothingToDo'
 
 const nothing = (player: number, kind: NothingToDo): EventView => ({
@@ -198,5 +200,31 @@ describe('the note in the centre strip', () => {
     expect(note()).not.toBeNull()
     update(() => ({ pending: null }))
     expect(note()).toBeNull()
+  })
+
+  it('goes in the commit of the answer itself, with no second commit an effect sets off', () => {
+    const phases: string[] = []
+    const shown: boolean[] = []
+    const table = renderTable({
+      state: (state) => ({ ...state, log: [], pending: null }),
+      ui: (
+        <Profiler
+          id="table"
+          onRender={(_id, phase) => {
+            phases.push(phase)
+            shown.push(document.querySelector('[data-slot="nothing-to-do"]') !== null)
+          }}
+        >
+          <GameTable />
+        </Profiler>
+      ),
+    })
+    table.update((state) => ({ log: appendLog(state.log, state.log.length, [nothing(0, 'Attack')]) }))
+    table.update(() => ({ pending: priority(1) }))
+    phases.length = 0
+    shown.length = 0
+    table.update(() => ({ pending: null }))
+    expect(phases).toEqual(['update'])
+    expect(shown).toEqual([false])
   })
 })

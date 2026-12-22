@@ -1,0 +1,44 @@
+{
+  "oracle_id": "eb947d87-fa06-438c-93d2-7d681468b2f1",
+  "name": "Reverend Mother Jessica",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Reverend Mother Jessica",
+      "oracle_fingerprint": "145a631e6106449c46a859657ddefbcb",
+      "abilities": [
+        { "Keyword": "Prowess" },
+        { "Keyword": "Prowess" },
+        {
+          "Triggered": {
+            "when": { "Attacks": { "what": ["This"] } },
+            "targets": [
+              {
+                "what": {
+                  "PerPlayer": {
+                    "players": "Opponents",
+                    "what": [
+                      { "Type": "Creature" },
+                      {
+                        "Compare": {
+                          "stat": "Power",
+                          "op": "Lt",
+                          "to": { "Stat": { "of": "This", "stat": "Power" } }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "bounds": { "min": 0, "max": 1 }
+              }
+            ],
+            "effects": [
+              { "Tap": { "what": { "Target": 0 } } },
+              { "Goad": { "what": { "Target": 0 } } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

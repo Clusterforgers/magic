@@ -60,7 +60,7 @@ use crate::snapshot::Snapshot;
 pub(crate) use cause_of::{CausedBy, cause_of};
 pub use delayed::{Delayed, DelayedCreated, DelayedId};
 pub use detect::{ByHandDue, detect, due};
-pub(crate) use detect::{needs_before, step_matches};
+pub(crate) use detect::{needs_before, r603_targeting, step_matches};
 pub use queue::{PendingTrigger, RunMember, TriggerRun, effect_words, public_cause};
 pub(crate) use r116_dilemma::r116_note_dilemma;
 pub(crate) use reads_x::read as x_read;
@@ -93,6 +93,13 @@ pub struct Triggered {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub delayed: Option<DelayedId>,
+}
+
+impl Triggered {
+    /// The source as it was, with the objects the cause kept as they were, for the reads that look back.
+    pub(crate) fn as_it_was(&self) -> crate::ability_reader::AsItWas<'_> {
+        crate::ability_reader::AsItWas::with(&self.snapshot, &self.cause.snapshots)
+    }
 }
 
 /// Whether anything in `effects` can make something trigger: it sets up a delayed trigger or gives an ability that

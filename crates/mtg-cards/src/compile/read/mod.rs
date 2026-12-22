@@ -76,8 +76,19 @@ mod counters;
 mod cp1_optional;
 mod cp2_context;
 mod cp2_forms;
+mod cp3_continuous;
+mod cp3_counted;
+mod cp3_effects;
 mod cp5_conditions;
 mod cp5_reflexive;
+mod cp6_inner;
+mod cp7_conditions;
+mod cp7_placements;
+mod cp8_bound;
+mod cp8_instead;
+mod cp8_unions;
+mod cp8_wordings;
+mod cp9_named;
 mod create;
 mod created_other;
 mod cx8_wholes;
@@ -192,6 +203,7 @@ mod mass_moves;
 mod mo1_exiles;
 mod mo1_modes;
 mod modal;
+mod nc1_wholes;
 mod opponent_attacks;
 mod outside;
 mod p158_wholes;
@@ -1068,6 +1080,9 @@ fn clause_read(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<
         return Some(found);
     }
     if let Some(found) = fd1_wholes::fd1_whole_read(text) {
+        return Some(found);
+    }
+    if let Some(found) = nc1_wholes::nc1_whole_read(text) {
         return Some(found);
     }
     if let Some(found) = r118_02_wholes::r118_02_whole_read(text) {

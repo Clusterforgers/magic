@@ -6,14 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { scaled } from '@/test-utils/loadFactor'
 import { reportFor } from '../fakeCheck'
 import { parseDevBuilderSearch } from './builderSearch'
-import {
-  BUILDER_FIXTURE_MARKER,
-  DEV_DECKS,
-  fixtureCards,
-  fixtureCheck,
-  fixtureDetails,
-  fixtureView,
-} from './fixture'
+import { DEV_DECKS } from './devDecks'
+import { BUILDER_FIXTURE_MARKER, fixtureCards, fixtureCheck, fixtureDetails, fixtureView } from './fixture'
 
 /** The real route tree, loaded fresh so the route sees the `import.meta.env.DEV` the test has set. */
 async function visit(url: string) {

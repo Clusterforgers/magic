@@ -35,6 +35,7 @@ use crate::counters::CountersChanged;
 use crate::events::{Event, ResolutionOutcome, ZoneCause};
 use crate::library::Surveilled;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
+use crate::r60310_granter::r60310_kept;
 use crate::replace::in_combat_damage;
 use crate::resolve::{Scope, zone_kind};
 use crate::rules::triggers_again;
@@ -2034,6 +2035,17 @@ fn becomes_target(
     })
 }
 
+/// Whether `cause` is the cause [`becomes_target`] makes: its subjects are an object, then the spell or ability that targets
+/// it (the cause's source) and that one's controller. `Ref::Triggering` names the first alone ("that creature"), and the
+/// others only where a player or a spell or ability on the stack is meant (`Scope::r603_parties`).
+pub(crate) fn r603_targeting(cause: &Cause) -> bool {
+    cause.ability.is_none()
+        && matches!(
+            cause.subjects.as_slice(),
+            [Target::Object(_), Target::Object(by), Target::Player(_)] if cause.source == Some(*by)
+        )
+}
+
 /// A player (`targeted`) chosen as a target of the spell or ability `caster`, judged against the players the pattern
 /// names (`who`) and what it says targets them (`by`). The subjects of the cause are what targets the player and its
 /// controller, so "that spell or ability" and "its controller" name them.
@@ -3276,6 +3288,8 @@ fn object_triggers(
             if cause.event.is_none() {
                 cause.event = r111_on_trigger::r111_event(happened);
             }
+            let granter = r60310_kept(state, used.after, address, &cause.snapshots);
+            cause.snapshots.extend(granter);
             let trigger = Triggered {
                 source,
                 ability: address.ability,

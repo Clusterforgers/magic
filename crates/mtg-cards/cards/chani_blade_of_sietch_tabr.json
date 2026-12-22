@@ -1,0 +1,49 @@
+{
+  "oracle_id": "029f91b8-f5da-4ebb-835d-b6e42cffceaa",
+  "name": "Chani, Blade of Sietch Tabr",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Chani, Blade of Sietch Tabr",
+      "oracle_fingerprint": "e302c65ff14d0fb658dc4a04fec22d40",
+      "abilities": [
+        { "Keyword": "DoubleStrike" },
+        { "Rule": { "rule": { "AdditionalLandPlays": {} } } },
+        {
+          "Triggered": {
+            "when": {
+              "ZoneChange": {
+                "what": [{ "Type": "Land" }, { "ControlledBy": "You" }],
+                "to": "Battlefield"
+              }
+            },
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "effects": [
+              { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "Triggering", "selector": [{ "Subtype": "Desert" }] }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [
+                          { "AddKeyword": "Vigilance" },
+                          { "AddKeyword": "Hexproof" },
+                          { "AddKeyword": "Haste" }
+                        ],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

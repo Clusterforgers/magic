@@ -1,13 +1,14 @@
 //! `ReplaceBy::R7071ExileTwoAsCopy` (CR 614.1c, 707.9): as the permanent enters, its controller may exile two cards the
 //! selector names; if they do, it enters as a copy of the one they choose, with as many additional +1/+1 counters as
-//! the other card's power (The Mimeoplasm).
+//! the other card's power (The Mimeoplasm). Exiling just one is no choice (ruling), so the player is asked yes or no,
+//! then for exactly two cards: every answer a question offers is one the replacement takes.
 
 use mtg_cards::refs::Selector;
 use mtg_cards::value::CounterKind;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{Applied, Candidate, Item, Origin, Pass, Slot};
-use crate::choose::{CardsOptions, Choice, Target};
+use crate::choose::{CardsOptions, Choice, Target, YesNoOptions};
 use crate::copies::{copiable_values, may_be_copied};
 use crate::counters::CountersChanged;
 use crate::decision::{Decision, DecisionKind};
@@ -51,8 +52,9 @@ impl Pass<'_> {
         Applied::Done
     }
 
-    /// Asks for the two cards (or none), then for the one copied; puts the exiles before the entering, the copy effect
-    /// and the counters after it. Nobody is asked when fewer than two cards can be exiled.
+    /// Asks whether two cards are exiled, then which two (taken without a question when only two can be), then the one
+    /// copied; puts the exiles before the entering, the copy effect and the counters after it. Nobody is asked when
+    /// fewer than two cards can be exiled.
     #[allow(clippy::too_many_lines)]
     pub(super) fn r7071_exile_two(
         &mut self,
@@ -78,27 +80,52 @@ impl Pass<'_> {
             return Ok(self.r7071_unchanged(at, applied));
         }
         let source = candidate.object.id;
-        let exiled = match self.answer() {
+        let exiling = match self.answer() {
             None => {
-                return Ok(Applied::Ask(ask(
-                    controller,
-                    source,
-                    options,
-                    (0, 2),
-                    "Choose two creature cards to exile, or none.",
-                )));
+                return Ok(Applied::Ask(Decision {
+                    player: controller,
+                    kind: DecisionKind::YesNo(YesNoOptions::new(
+                        source,
+                        "Exile two creature cards from graveyards?",
+                    )),
+                }));
             }
-            Some((who, Choice::Cards(cards)))
-                if *who == controller
-                    && (cards.is_empty() || (cards.len() == 2 && cards[0] != cards[1]))
-                    && cards.iter().all(|card| options.contains(card)) =>
-            {
-                cards.clone()
-            }
+            Some((who, Choice::YesNo(yes))) if *who == controller => *yes,
             Some(other) => {
                 return Err(Self::invalid(format!(
-                    "{other:?} is no answer to the cards {controller:?} exiles"
+                    "{other:?} is no answer to whether {controller:?} exiles two cards"
                 )));
+            }
+        };
+        if !exiling {
+            return Ok(self.r7071_unchanged(at, applied));
+        }
+        let exiled = if options.len() == 2 {
+            options
+        } else {
+            match self.answer() {
+                None => {
+                    return Ok(Applied::Ask(ask(
+                        controller,
+                        source,
+                        options,
+                        (2, 2),
+                        "Choose two creature cards to exile.",
+                    )));
+                }
+                Some((who, Choice::Cards(cards)))
+                    if *who == controller
+                        && cards.len() == 2
+                        && cards[0] != cards[1]
+                        && cards.iter().all(|card| options.contains(card)) =>
+                {
+                    cards.clone()
+                }
+                Some(other) => {
+                    return Err(Self::invalid(format!(
+                        "{other:?} is no answer to the cards {controller:?} exiles"
+                    )));
+                }
             }
         };
         let [first, second] = exiled.as_slice() else {

@@ -700,6 +700,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
         super::p160_wholes::p160_add_wholes(ability, &mut texts);
         super::p164_wholes::p164_add_wholes(ability, &mut texts);
         super::fd1_wholes::fd1_add_wholes(ability, &mut texts);
+        super::nc1_wholes::nc1_add_wholes(ability, &mut texts);
         super::p162_wholes::p162_add_wholes(ability, &mut texts);
         return texts;
     }
@@ -837,6 +838,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::p160_wholes::p160_add_wholes(ability, &mut texts);
     super::p164_wholes::p164_add_wholes(ability, &mut texts);
     super::fd1_wholes::fd1_add_wholes(ability, &mut texts);
+    super::nc1_wholes::nc1_add_wholes(ability, &mut texts);
     super::p162_wholes::p162_add_wholes(ability, &mut texts);
     super::lx1_wholes::lx1_add_wholes(ability, &mut texts);
     super::lx1a_exiles::lx1a_wordings(ability, &mut texts);
@@ -932,10 +934,22 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::bl1_conditions::bl1_plain_condition_wordings(ability, written_variants, &mut texts);
     // Optional steps and payments in the forms their data keeps them, and searches of your own zones (cp1).
     super::cp1_optional::cp1_wordings(ability, written_variants, &mut texts);
+    // Whether no writer above words the ability: cp7 then words it beside the writers of conditions in context.
+    let unwritten = texts.is_empty();
     // Conditions inside effects in the compiler's shapes, said in context or around the steps they govern (cp2).
     super::cp2_forms::cp2_wordings(ability, written_variants, &mut texts);
     // A reflexive trigger after any step and another player's refusal before any steps (cp5).
     super::cp5_reflexive::cp5_reflexive_wordings(ability, written_variants, &mut texts);
+    // A continuous effect and a static ability's condition the way the print says them (cp3).
+    super::cp3_continuous::cp3_wordings(ability, written_variants, &mut texts);
+    // Continuous effects and static changes in the general shapes the print gives them (cp8).
+    super::cp8_wordings::cp8_wordings(ability, written_variants, &mut texts);
+    // The steps inside optional steps: a choice named where a step acts on it, without its links and names (cp6).
+    super::cp6_inner::cp6_wordings(ability, written_variants, &mut texts);
+    // Conditional steps said where the print puts their conditions, in the words of each condition (cp7).
+    super::cp7_placements::cp7_placement_wordings(ability, written_variants, unwritten, &mut texts);
+    // Steps naming what their ability bound, the trigger's object or a chosen value, said as printed (cp9).
+    super::cp9_named::cp9_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
@@ -3204,10 +3218,13 @@ impl Writer<'_> {
             let target = self.name_target()?;
             return copy_spells::becomes_text(effect, &target);
         }
-        // The spell a trigger is about has no target to name.
+        // The spell or ability a trigger is about has no target to name.
         if let Effect::CopySpell {
             what: Ref::Triggering | Ref::This,
             ..
+        }
+        | Effect::CopyAbility {
+            what: Ref::Dealer, ..
         } = effect
         {
             return copy_spells::cast_text(effect);
@@ -3744,13 +3761,15 @@ impl Writer<'_> {
         }
     }
 
-    /// Whether the reference is the one target and it is a card in a graveyard that is not the controller's.
+    /// Whether the reference is the one target and it is a card in a graveyard that is not the controller's, or a card
+    /// exiled with the source, whoever owns it (cp6).
     fn in_another_graveyard(&self, what: &Ref) -> bool {
         *what == Ref::Target(0)
             && self.target_is(|kind| {
                 matches!(kind, Targetable::Object(selector)
-                    if selector.0.contains(&Pred::In(ZoneKind::Graveyard))
+                    if (selector.0.contains(&Pred::In(ZoneKind::Graveyard))
                         && !selector.0.contains(&Pred::OwnedBy(Ref::You)))
+                        || super::cp6_inner::cp6_is_exiled_with(&selector.0))
             })
     }
 
@@ -3873,6 +3892,14 @@ impl Writer<'_> {
                 to: to @ Ref::Target(0),
                 bind: None,
             } => format!("attach ~ to {}", self.object(to)?),
+            // A target permanent attached to the source (cp6).
+            Effect::Attach {
+                what: what @ Ref::Target(0),
+                to: Ref::This,
+                bind: None,
+            } if self.is_a_permanent(what) || self.are_permanents(what) => {
+                format!("attach {} to ~", self.object(what)?)
+            }
             Effect::Transform { what } => format!("transform {}", self.object(what)?),
             Effect::Flip { what } => format!("flip {}", self.object(what)?),
             Effect::TurnFaceUp { what } => format!("turn {} face up", self.object(what)?),

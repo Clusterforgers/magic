@@ -47,7 +47,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
 - [ ] (pw1) Playwright games with corpus decks that ask every decision kind
-- [ ] (sc1a) The top stack chip stays on show while the ghost of the item that just resolved fades in front of it, instead of folding into "+N more" in a narrow strip (`StackChips.tsx`)
 
 ## Cards
 
@@ -64,6 +63,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (un33c) Stickers left: named sticker kinds (Bird Gets the Worm, O-Saurus, Rocketship), "whenever you put a sticker" (Make a Splash), "with a name sticker on it", stickers kept through public zones
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 - [ ] (t3c) DSL amounts for what an earlier effect did and for a cost's mana value, and a partner by creature type (Foul-Tongue Shriek, The Knight of Land Drops)
+- [ ] (inv3a) Killer Service's end-step "pay {2} and sacrifice a token" asks a payment a bot can answer (now `action_cost 1 2 243 --invariants`: "automatic payment is not among the legal options")
+- [ ] (inv3b) A bot pays Snowfall's cumulative upkeep with no more mana than it costs, Snowfall's extra {U} counted (now `action_cost 1 2 2 --invariants`: "invalid payment: payment provides 4 mana but the cost is 2")
+- [ ] (inv3c) Two control changes Khârn the Betrayer makes from damage dealt at once take timestamps in the order of their ids (now `action_cost 1 2 70 --invariants`, also at 4 seats: "effects EffectId(15) and EffectId(16) are not in the order of their ids and timestamps")
+- [ ] (inv3d) Progenitor Mimic's upkeep token copy of a creature with devour (Skullmulcher) enters without an engine error (now `action_cost 1 4 109 --invariants`: "event does not apply: ObjectRef { id: ObjectId(475), counter: 1 } is not in the game")
+- [ ] (inv3e) A cost that exiles permanents with total mana value exactly X (Fabrication Foundry) asks a question that says so, so a bot finds a set the cost takes (now `action_cost 1 4 211 --invariants`: "the cost takes permanents with exactly that total mana value")
 - [ ] (cg1) Gate: every corpus card is Verified or played through manual clauses, fuzz games with a deck from each cluster pass every invariant, and a four-seat Commander game plays from the lobby to a winner in the web
 
 ## Tooling
@@ -71,9 +75,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1j) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (now 197 s alone and 430 s in a gate; 76 drafts whose wordings explode take 1,570 of its 2,000 CPU-s, each on one core)
-- [ ] (pf1f) The entry chunk is under 65 kB gzip and `web/src/bundleBudget.test.ts` holds 65 (now 69.97 of 70 kB)
-- [ ] (pf1g) A game update commits the table once and a decision at most twice (now twice and three times: a layout effect sets off a nested update), held by `web/src/features/table/updateProfile.test.tsx`
 - [ ] (pf1h) No ability has over 2,000 wordings (now up to 34,150; the writers take 80% of judging, and 15,205 of the 31,054 compiled abilities equal one written before), held by the `mtg-cli` example `checker_cost`
+- [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs
@@ -88,7 +91,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (dep) Cargo and web dependencies are current; runs alone between rounds (`docs/agents.md`)
 - [ ] (ts1p) `Library::with_drafts` loads drafts on every core, so the `mtg-cli` drafts test ends within 90 s (now 170 s, half of it loading one draft at a time)
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
-- [ ] (fx1) `fixture_real::every_fixture_record_equals_the_cached_oracle_card` passes: eight corpus fixture records (Invigorating Surge, Tyvar Kell and others) name another printing than the cached Oracle Cards file, so fixtures and cache come from one Scryfall dump
+- [ ] (dc1) The shared card cache holds the newest Scryfall data: the 22 corpus cards whose Oracle text changed upstream (Stalwart Speartail, Vigorous Farming and 20 more) are written for their new text, and the fixtures follow the newer printings (now 440 field differences in `fixture_real::` against the newest download)
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load
 - [ ] (rt1n) A 4-seat bot game with 16 Exotic Orchards answers in about 0.1 ms instead of 40 ms, so the smoke gate's 20 s limit holds
 - [ ] (cv1) Coverage dashboard in the web over `Library::support`: states, reasons and clause spans per card, ranked by saved-deck demand (`docs/deck-check.md`)

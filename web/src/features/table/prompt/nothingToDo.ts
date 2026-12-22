@@ -1,5 +1,5 @@
 /** The "nothing to do" notes: the engine says a seat has no possible attackers or blockers instead of asking it. */
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import type { PlayState } from '@/play/store'
@@ -72,16 +72,30 @@ export function useNothingToDo(): NothingToDoNote | null {
   return useUntilAnswered(note, note === null ? null : `${note.seq}:${note.kind}`)
 }
 
-/** `note`, named by `key`, until the player has been asked something after it and answered it. */
+/** Where the player stands with one note: whether it has been asked something since the note came, and answered it. */
+interface Since {
+  key: string | null
+  asked: boolean
+  answered: boolean
+}
+
+/** What `since` becomes once the note named `key` is drawn while the player is `deciding` or not. */
+function sinceNote(since: Since, key: string | null, deciding: boolean): Since {
+  if (key === null) return since
+  if (since.key !== key) return { key, asked: deciding, answered: false }
+  if (deciding) return since.asked ? since : { ...since, asked: true }
+  return since.asked && !since.answered ? { ...since, answered: true } : since
+}
+
+/**
+ * `note`, named by `key`, until the player has been asked something after it and answered it. Worked out as it draws
+ * (a state set in render redraws only this part, before the commit), so the answer that ends a note takes it away in
+ * its own commit and not in a second one an effect sets off.
+ */
 export function useUntilAnswered<T>(note: T | null, key: string | null): T | null {
   const deciding = usePlay((state) => state.pending !== null)
-  const [answered, setAnswered] = useState<string | null>(null)
-  const seen = useRef<{ key: string | null; asked: boolean }>({ key: null, asked: false })
-  useEffect(() => {
-    if (key === null) return
-    if (seen.current.key !== key) seen.current = { key, asked: deciding }
-    else if (deciding) seen.current.asked = true
-    else if (seen.current.asked) setAnswered(key)
-  }, [key, deciding])
-  return key === answered ? null : note
+  const [since, setSince] = useState<Since>({ key: null, asked: false, answered: false })
+  const next = sinceNote(since, key, deciding)
+  if (next !== since) setSince(next)
+  return next.key === key && next.answered ? null : note
 }

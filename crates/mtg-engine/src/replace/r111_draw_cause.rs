@@ -26,7 +26,7 @@ pub(crate) fn r111_draw_cause(state: &GameState) -> Option<(Option<ActivationKin
         state,
         address,
         ability.rules(),
-        ability.snapshot(),
+        ability.as_it_was(),
     );
     Some((kind, ability.snapshot().clone()))
 }

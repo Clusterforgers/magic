@@ -94,6 +94,35 @@ pub fn find_oracle_cards() -> Option<PathBuf> {
     files.pop()
 }
 
+/// The day an Oracle Cards download was taken, from its name (`oracle-cards-20261125100201.jsonl.gz` is `2026-11-25`);
+/// `None` for another name.
+pub fn download_day(file: &Path) -> Option<String> {
+    let name = file.file_name()?.to_str()?;
+    let stamp = name.strip_prefix("oracle-cards-")?.get(..8)?;
+    stamp
+        .bytes()
+        .all(|b| b.is_ascii_digit())
+        .then(|| format!("{}-{}-{}", &stamp[..4], &stamp[4..6], &stamp[6..8]))
+}
+
+/// The oracle ids of the fixture records released after the download was taken: cards a later refresh fetched, which
+/// the download cannot hold, so a check against it passes them over.
+pub fn newer_than_download(file: &Path) -> std::collections::BTreeSet<String> {
+    let Some(day) = download_day(file) else {
+        return std::collections::BTreeSet::new();
+    };
+    Corpus::repo()
+        .fixture_values()
+        .iter()
+        .filter(|record| {
+            record["released_at"]
+                .as_str()
+                .is_some_and(|released| released > day.as_str())
+        })
+        .filter_map(|record| record["oracle_id"].as_str().map(ToOwned::to_owned))
+        .collect()
+}
+
 /// Every card of an Oracle Cards download, as the importer reads it (a record it cannot read is left out).
 pub fn printed_of_download(file: &Path) -> Vec<PrintedCard> {
     let reader = std::io::BufReader::new(std::fs::File::open(file).expect("a readable download"));

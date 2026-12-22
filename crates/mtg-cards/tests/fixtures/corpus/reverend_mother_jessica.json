@@ -1,0 +1,144 @@
+{
+  "object": "card",
+  "id": "9dd5c140-dbde-4d2a-b957-e832f759f073",
+  "oracle_id": "eb947d87-fa06-438c-93d2-7d681468b2f1",
+  "multiverse_ids": [],
+  "tcgplayer_id": 735072,
+  "cardmarket_id": 927079,
+  "name": "Reverend Mother Jessica",
+  "lang": "en",
+  "released_at": "2026-11-30",
+  "uri": "https://api.scryfall.com/cards/9dd5c140-dbde-4d2a-b957-e832f759f073",
+  "scryfall_uri": "https://scryfall.com/card/sld/2913/reverend-mother-jessica?utm_source=api",
+  "layout": "normal",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-12-02T09:50:28Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.jpg?1796205028",
+    "normal": "https://cards.scryfall.io/normal/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.jpg?1796205028",
+    "large": "https://cards.scryfall.io/large/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.jpg?1796205028",
+    "png": "https://cards.scryfall.io/png/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.png?1796205028",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.jpg?1796205028",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.jpg?1796205028",
+    "thumb": "https://cards.scryfall.io/thumb/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.webp?1796205028",
+    "grid": "https://cards.scryfall.io/grid/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.webp?1796205028",
+    "display": "https://cards.scryfall.io/display/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.webp?1796205028",
+    "art": "https://cards.scryfall.io/art/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.webp?1796205028",
+    "crop": "https://cards.scryfall.io/crop/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.webp?1796205028",
+    "jpeg": "https://cards.scryfall.io/normal/front/9/d/9dd5c140-dbde-4d2a-b957-e832f759f073.jpg?1796205028"
+  },
+  "mana_cost": "{2}{U}",
+  "cmc": 3.0,
+  "type_line": "Legendary Creature — Human Noble Advisor",
+  "oracle_text": "Prowess, prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn twice.)\nWhenever Reverend Mother Jessica attacks, for each opponent, tap up to one target creature that player controls with lesser power and goad it. (Until your next turn, that creature attacks each combat if able and attacks a player other than you if able.)",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+    "U"
+  ],
+  "color_identity": [
+    "U"
+  ],
+  "keywords": [
+    "Prowess",
+    "Goad"
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+  },
+  "games": [
+    "paper"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": true,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil",
+    "foil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": false,
+  "variation": false,
+  "set_id": "4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+  "set": "sld",
+  "set_name": "Secret Lair Drop",
+  "set_type": "box",
+  "set_uri": "https://api.scryfall.com/sets/4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Asld&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/sld?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/9dd5c140-dbde-4d2a-b957-e832f759f073/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aeb947d87-fa06-438c-93d2-7d681468b2f1&unique=prints",
+  "collector_number": "2913",
+  "digital": false,
+  "rarity": "mythic",
+  "flavor_text": "\"Fear is the mind-killer.\"",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist": "Jodie Muir",
+  "artist_ids": [
+    "b09e6cd1-0257-425a-9bbb-5cac3f803443"
+  ],
+  "illustration_id": "a2fb2316-726f-490e-900e-cfc5954c8a8d",
+  "border_color": "borderless",
+  "frame": "2015",
+  "frame_effects": [
+    "legendary",
+    "inverted"
+  ],
+  "security_stamp": "oval",
+  "full_art": false,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "promo_types": [
+    "universesbeyond"
+  ],
+  "edhrec_rank": 20743,
+  "preview": {
+    "source": "Wizards of the Coast",
+    "source_uri": "https://magic.wizards.com/en/news/announcements/secret-lair-my-arrakis-my-superdrop",
+    "previewed_at": "2026-11-18"
+  },
+  "prices": {
+    "usd": "4.19",
+    "usd_foil": "5.33",
+    "usd_etched": null,
+    "eur": "2.95",
+    "eur_foil": "4.08",
+    "tix": null
+  },
+  "related_uris": {
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DReverend%2BMother%2BJessica",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DReverend%2BMother%2BJessica",
+    "edhrec": "https://edhrec.com/route/?cc=Reverend+Mother+Jessica"
+  },
+  "purchase_uris": {
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F735072%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=927079&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Reverend+Mother+Jessica&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+  }
+}

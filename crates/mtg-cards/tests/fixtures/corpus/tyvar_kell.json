@@ -1,36 +1,35 @@
 {
   "object": "card",
-  "id": "8d18008f-10d2-4cdf-b4b5-7675782a8b0d",
+  "id": "3c772bcf-2468-42d0-a671-f57814ba8cbb",
   "oracle_id": "14c8a590-88ec-4982-ad7b-36a219ff6de7",
   "multiverse_ids": [
-    503814
+    683366
   ],
-  "mtgo_id": 87739,
-  "arena_id": 75245,
-  "tcgplayer_id": 230211,
-  "cardmarket_id": 530572,
+  "arena_id": 93634,
+  "tcgplayer_id": 590727,
+  "cardmarket_id": 796902,
   "name": "Tyvar Kell",
   "lang": "en",
-  "released_at": "2021-02-05",
-  "uri": "https://api.scryfall.com/cards/8d18008f-10d2-4cdf-b4b5-7675782a8b0d",
-  "scryfall_uri": "https://scryfall.com/card/khm/198/tyvar-kell?utm_source=api",
+  "released_at": "2024-11-15",
+  "uri": "https://api.scryfall.com/cards/3c772bcf-2468-42d0-a671-f57814ba8cbb",
+  "scryfall_uri": "https://scryfall.com/card/j25/734/tyvar-kell?utm_source=api",
   "layout": "normal",
   "highres_image": true,
   "image_status": "highres_scan",
-  "image_updated_at": "2026-07-13T07:36:43Z",
+  "image_updated_at": "2026-07-13T02:10:14Z",
   "image_uris": {
-    "small": "https://cards.scryfall.io/small/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.jpg?1783928203",
-    "normal": "https://cards.scryfall.io/normal/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.jpg?1783928203",
-    "large": "https://cards.scryfall.io/large/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.jpg?1783928203",
-    "png": "https://cards.scryfall.io/png/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.png?1783928203",
-    "art_crop": "https://cards.scryfall.io/art_crop/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.jpg?1783928203",
-    "border_crop": "https://cards.scryfall.io/border_crop/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.jpg?1783928203",
-    "thumb": "https://cards.scryfall.io/thumb/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.webp?1783928203",
-    "grid": "https://cards.scryfall.io/grid/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.webp?1783928203",
-    "display": "https://cards.scryfall.io/display/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.webp?1783928203",
-    "art": "https://cards.scryfall.io/art/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.webp?1783928203",
-    "crop": "https://cards.scryfall.io/crop/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.webp?1783928203",
-    "jpeg": "https://cards.scryfall.io/normal/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.jpg?1783928203"
+    "small": "https://cards.scryfall.io/small/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.jpg?1783908614",
+    "normal": "https://cards.scryfall.io/normal/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.jpg?1783908614",
+    "large": "https://cards.scryfall.io/large/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.jpg?1783908614",
+    "png": "https://cards.scryfall.io/png/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.png?1783908614",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.jpg?1783908614",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.jpg?1783908614",
+    "thumb": "https://cards.scryfall.io/thumb/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.webp?1783908614",
+    "grid": "https://cards.scryfall.io/grid/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.webp?1783908614",
+    "display": "https://cards.scryfall.io/display/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.webp?1783908614",
+    "art": "https://cards.scryfall.io/art/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.webp?1783908614",
+    "crop": "https://cards.scryfall.io/crop/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.webp?1783908614",
+    "jpeg": "https://cards.scryfall.io/normal/front/3/c/3c772bcf-2468-42d0-a671-f57814ba8cbb.jpg?1783908614"
   },
   "mana_cost": "{2}{G}{G}",
   "cmc": 4.0,
@@ -51,19 +50,19 @@
   "all_parts": [
     {
       "object": "related_card",
-      "id": "8fc37772-7052-46a9-a34e-f982331595a3",
+      "id": "d949e22a-4e03-4883-89ce-75e07c9da40c",
       "component": "combo_piece",
       "name": "Harald, King of Skemfar",
       "type_line": "Legendary Creature — Elf Warrior",
-      "uri": "https://api.scryfall.com/cards/8fc37772-7052-46a9-a34e-f982331595a3"
+      "uri": "https://api.scryfall.com/cards/d949e22a-4e03-4883-89ce-75e07c9da40c"
     },
     {
       "object": "related_card",
-      "id": "a19b35ee-03ba-43f0-8c57-29718c899719",
+      "id": "3c772bcf-2468-42d0-a671-f57814ba8cbb",
       "component": "combo_piece",
       "name": "Tyvar Kell",
       "type_line": "Legendary Planeswalker — Tyvar",
-      "uri": "https://api.scryfall.com/cards/a19b35ee-03ba-43f0-8c57-29718c899719"
+      "uri": "https://api.scryfall.com/cards/3c772bcf-2468-42d0-a671-f57814ba8cbb"
     },
     {
       "object": "related_card",
@@ -75,19 +74,19 @@
     },
     {
       "object": "related_card",
-      "id": "e7c5f681-0145-45e9-b943-ca9784cfdea0",
+      "id": "838f4cde-c428-44ed-b7e8-e330e228a304",
       "component": "combo_piece",
       "name": "Harald Unites the Elves",
       "type_line": "Enchantment — Saga",
-      "uri": "https://api.scryfall.com/cards/e7c5f681-0145-45e9-b943-ca9784cfdea0"
+      "uri": "https://api.scryfall.com/cards/838f4cde-c428-44ed-b7e8-e330e228a304"
     },
     {
       "object": "related_card",
-      "id": "118d0655-5719-4512-8bc1-fe759669811b",
+      "id": "315c45f4-7bc9-45d5-bbf5-2533cf80af60",
       "component": "token",
       "name": "Elf Warrior",
       "type_line": "Token Creature — Elf Warrior",
-      "uri": "https://api.scryfall.com/cards/118d0655-5719-4512-8bc1-fe759669811b"
+      "uri": "https://api.scryfall.com/cards/315c45f4-7bc9-45d5-bbf5-2533cf80af60"
     }
   ],
   "legalities": {
@@ -116,32 +115,30 @@
     "tlr": "not_legal"
   },
   "games": [
-    "arena",
     "paper",
-    "mtgo"
+    "arena"
   ],
   "reserved": false,
   "game_changer": false,
-  "foil": true,
+  "foil": false,
   "nonfoil": true,
   "finishes": [
-    "nonfoil",
-    "foil"
+    "nonfoil"
   ],
   "oversized": false,
   "promo": false,
-  "reprint": false,
+  "reprint": true,
   "variation": false,
-  "set_id": "43057fad-b1c1-437f-bc48-0045bce6d8c9",
-  "set": "khm",
-  "set_name": "Kaldheim",
-  "set_type": "expansion",
-  "set_uri": "https://api.scryfall.com/sets/43057fad-b1c1-437f-bc48-0045bce6d8c9",
-  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akhm&unique=prints",
-  "scryfall_set_uri": "https://scryfall.com/sets/khm?utm_source=api",
-  "rulings_uri": "https://api.scryfall.com/cards/8d18008f-10d2-4cdf-b4b5-7675782a8b0d/rulings",
+  "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+  "set": "j25",
+  "set_name": "Foundations Jumpstart",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/3c772bcf-2468-42d0-a671-f57814ba8cbb/rulings",
   "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8a590-88ec-4982-ad7b-36a219ff6de7&unique=prints",
-  "collector_number": "198",
+  "collector_number": "734",
   "digital": false,
   "rarity": "mythic",
   "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
@@ -155,27 +152,27 @@
   "security_stamp": "oval",
   "full_art": false,
   "textless": false,
-  "booster": true,
+  "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 4295,
-  "penny_rank": 9245,
+  "edhrec_rank": 4330,
+  "penny_rank": 9398,
   "prices": {
-    "usd": "4.89",
-    "usd_foil": "10.98",
+    "usd": "4.19",
+    "usd_foil": null,
     "usd_etched": null,
-    "eur": "4.58",
-    "eur_foil": "5.93",
-    "tix": "0.02"
+    "eur": "4.86",
+    "eur_foil": null,
+    "tix": null
   },
   "related_uris": {
-    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=503814&printed=false",
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=683366&printed=false",
     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTyvar%2BKell",
     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTyvar%2BKell",
     "edhrec": "https://edhrec.com/route/?cc=Tyvar+Kell"
   },
   "purchase_uris": {
-    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F230211%3Fpage%3D1",
-    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=530572&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-    "cardhoarder": "https://www.cardhoarder.com/cards/87739?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590727%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796902&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Tyvar+Kell&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
   }
 }

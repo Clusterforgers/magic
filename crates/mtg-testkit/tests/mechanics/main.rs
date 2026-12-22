@@ -107,6 +107,7 @@ mod macro_combat;
 mod macro_keywords;
 mod macro_keywords_other;
 mod mayhem;
+mod nc1_cards;
 mod object_nth;
 mod observed_stasis;
 mod owner_left;

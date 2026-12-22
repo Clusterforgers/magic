@@ -1,4 +1,4 @@
-// Goal: the stack chips settle on one count in every layout, without the render loop that blanks a game page (React #185): the measure gives the same answer whether or not the "+N more" button shows and whatever count it shows, a hidden chip keeps the box it has on show, and two counts whose layouts measure each other settle on the smaller.
+// Goal: the stack chips settle on one count in every layout, without the render loop that blanks a game page (React #185): the measure gives the same answer whether or not the "+N more" button shows and whatever count it shows, a hidden chip keeps the box it has on show, the ghost of an item that just left fades over the chip that followed it and takes no room from the chips, at two and four seats on a phone or desktop strip, and two counts whose layouts measure each other settle on the smaller.
 import { act, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { clone, must } from '@/test-utils/batches'
@@ -10,6 +10,7 @@ import { withCrowd } from './dev/crowdScene'
 import { buildFixture } from './dev/fixture'
 import { FxContext } from './fx/hooks'
 import { createFx } from './fx/store'
+import { MARK_MS } from './fx/model'
 import { StackChips } from './StackChips'
 
 /** Every chip is this wide; the top chip's "Auto-pass this trigger" button adds `PASS_PX`. */
@@ -165,27 +166,55 @@ describe('the count of chips on show', () => {
     expect(shown()).toBe(3)
   })
 
-  it('keeps the box of the top chip, its auto-pass button too, while a ghost before it folds it away', () => {
+  it.each<[string, number, number]>([
+    ['a phone strip at two seats', 2, 2 * CHIP_PX + PASS_PX / 2],
+    ['a phone strip at four seats', 4, 2 * CHIP_PX + PASS_PX / 2],
+    ['a desktop strip at two seats', 2, 2000],
+    ['a desktop strip at four seats', 4, 2000],
+  ])(
+    'keeps the top chip on show, its auto-pass button too, while the ghost before it fades over it in %s',
+    (_case, seats, room) => {
+      const fixture = withCrowd(buildFixture({ seats }))
+      const timers = new FakeTimers()
+      const fx = createFx({ timers, mode: () => 'full' })
+      const top = must(fixture.view.stack.cards?.at(-1))
+      roomOf = () => room
+      fakeBoxes()
+      const ui = (
+        <FxContext value={fx}>
+          <StackChips />
+        </FxContext>
+      )
+      expect(loopsOf(() => renderTable({ fixture, ui }))).toEqual([])
+      const folded = [shown(), more()]
+      const ghost = { snapshot: card({ id: 9001, kind: 'Ability' }), before: top }
+      act(() => fx.play([{ kind: 'resolved', object: 9001, ghost }]))
+      // The ghost takes no room: the same chips fold, and it stands over the top chip, which is on show under it.
+      expect([shown(), more()]).toEqual(folded)
+      const chip = must(document.querySelector(`[data-stack-chip="${top}"]`)?.closest('li'))
+      expect(chip).not.toHaveAttribute('aria-hidden')
+      expect(chip.querySelector('[data-stack-ghost="9001"]')).toHaveClass('fx-ghost-chip', 'absolute')
+      expect(document.querySelectorAll('[data-slot="auto-pass"]')).toHaveLength(1)
+      act(() => timers.advance(MARK_MS))
+      expect(document.querySelector('[data-stack-ghost]')).toBeNull()
+      expect([shown(), more()]).toEqual(folded)
+    },
+  )
+
+  it('stands the ghost of the last item in the row, where it was', () => {
     const fixture = withCrowd(buildFixture({ seats: 4 }))
     const fx = createFx({ timers: new FakeTimers(), mode: () => 'full' })
-    const top = fixture.view.stack.cards?.at(-1) ?? 0
-    fx.play([
-      {
-        kind: 'resolved',
-        object: 9001,
-        ghost: { snapshot: card({ id: 9001, kind: 'Ability' }), before: top },
-      },
-    ])
-    // The ghost and the top chip fit only without the top chip's auto-pass button.
-    roomOf = () => 2 * CHIP_PX + PASS_PX / 2
+    roomOf = () => 2000
     fakeBoxes()
     const ui = (
       <FxContext value={fx}>
         <StackChips />
       </FxContext>
     )
-    expect(loopsOf(() => renderTable({ fixture, ui }))).toEqual([])
-    expect(shown()).toBe(1)
-    expect(document.querySelectorAll('[data-slot="auto-pass"]')).toHaveLength(1)
+    renderTable({ fixture, ui })
+    const ghost = { snapshot: card({ id: 9001, kind: 'Ability' }), before: null }
+    act(() => fx.play([{ kind: 'countered', object: 9001, ghost }]))
+    const items = within(list()).getAllByRole('listitem', { hidden: true })
+    expect(items.at(-1)).toHaveAttribute('data-stack-ghost', '9001')
   })
 })

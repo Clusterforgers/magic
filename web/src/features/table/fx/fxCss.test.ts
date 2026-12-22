@@ -1,4 +1,4 @@
-// Goal: the table-feedback stylesheet starts motion only where motion is welcome (every animation sits in the no-preference block, which holds all the keyframes, while reduced motion gets still outlines), applies only to elements that carry an effect attribute, takes every duration from the variables that mirror FX_MS and stretches it by the dev slow-down, repeats the move times of `MOVE_MS`, lays the layer of flying cards outside the layout without a pointer, moves pose to pose (an attacker winds up, lunges stretched and recoils, a hit squashes, lights and shakes, an entering card and a life total overshoot and settle, a dying card shrinks and tips over), and is part of the app’s stylesheet.
+// Goal: the table-feedback stylesheet starts motion only where motion is welcome (every animation sits in the no-preference block, which holds all the keyframes, while reduced motion gets still outlines), applies only to elements that carry an effect attribute, takes every duration from the variables that mirror FX_MS and stretches it by the dev slow-down, repeats the move times of `MOVE_MS`, lays the layer of flying cards outside the layout without a pointer, moves pose to pose (an attacker winds up, lunges stretched and recoils, a hit squashes, lights and shakes, an entering card and a life total overshoot and settle, a dying card shrinks and tips over), never covers focus with the ghost over a stack chip, and is part of the app’s stylesheet.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -160,6 +160,18 @@ describe('moves', () => {
   it('hides a flier until its leg starts, so a delayed leg never stands at its start', () => {
     const flier = rulesIn(outside).find((rule) => rule.selector === '.fx-flier')
     expect(flier?.body).toMatch(/opacity:\s*0/)
+  })
+
+  it("covers no focus with the ghost over a stack chip, and keeps its mark's icon alone over a narrow chip", () => {
+    const focus = rulesIn(outside).find(
+      (rule) => rule.selector === 'li:has(:focus-visible) > .fx-ghost-chip[data-over]',
+    )
+    expect(focus?.body).toMatch(/visibility:\s*hidden/)
+    const narrow = blockAfter(outside, '@container (max-width: 8.5rem)')
+    const word = rulesIn(narrow).find(
+      (rule) => rule.selector === '.fx-ghost-chip[data-over] [data-fx-mark] > span',
+    )
+    expect(word?.body).toMatch(/display:\s*none/)
   })
 
   it('frames the viewer’s own spotlight with the plain border, the rival’s with the strong one', () => {

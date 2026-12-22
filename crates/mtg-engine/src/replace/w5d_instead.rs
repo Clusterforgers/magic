@@ -13,6 +13,7 @@ use crate::combat::DamageTarget;
 use crate::counters::CountersChanged;
 use crate::decision::Decision;
 use crate::events::Event;
+use crate::object::ObjectRef;
 use crate::resolve::{Inline, w5d_run_instead};
 use crate::snapshot::Snapshot;
 use crate::state::GameState;
@@ -110,6 +111,19 @@ impl Pass<'_> {
         effects: &[Effect],
         unit: &Unit,
     ) -> Ran {
+        self.r614_run(at, candidate, effects, unit, None)
+    }
+
+    /// [`Pass::w5d_run`] for the card `entering` names as it is and as the permanent it becomes, when the effects are an
+    /// "as enters" replacement's: the counters they put on that card are put on that permanent (`Scope::r614_enters`).
+    pub(super) fn r614_run(
+        &mut self,
+        at: usize,
+        candidate: &Candidate,
+        effects: &[Effect],
+        unit: &Unit,
+        entering: Option<(ObjectRef, ObjectRef)>,
+    ) -> Ran {
         let cause = self.w5d_cause(at, unit);
         // A draw sees the draws and replacements before it (CR 121.6); simultaneous events take apart.
         let taken = if matches!(unit, Unit::Draw { .. }) {
@@ -133,12 +147,12 @@ impl Pass<'_> {
         };
         let ran = w5d_run_instead(
             state,
-            candidate.controller,
-            candidate.object,
+            (candidate.controller, candidate.object),
             &cause,
             effects,
             &mut || answers.borrow_mut().next().cloned(),
             Some(&mut |now: &GameState, events: Vec<Event>| self.r114_inner(now, events, &inner)),
+            entering,
         );
         self.answers = answers.into_inner();
         self.r114_settled = settled.into_inner();

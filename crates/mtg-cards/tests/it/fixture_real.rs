@@ -1,4 +1,4 @@
-//! Goal: every record of `fixtures/corpus/*.json` equals the Oracle Cards record with the same oracle id, so no id, printing or text is invented.
+//! Goal: every record of `fixtures/corpus/*.json` equals the Oracle Cards record with the same oracle id, so no id, printing or text is invented; a card released after the download was taken is passed over, since a later refresh fetched it.
 //!
 //! The comparison runs on an `mtg-cli` cache or on `MTG_REAL_DATA_DIR` and is skipped, with a note, without one: `cargo test -p mtg-cards fixture_real::`.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -129,10 +129,15 @@ fn every_fixture_record_equals_the_cached_oracle_card() {
         .map(|record| record["oracle_id"].as_str().unwrap())
         .collect();
     let real = real_records(&file, &wanted);
+    let newer = common::newer_than_download(&file);
     let mut problems = Vec::new();
     for record in &fixture {
         let name = record["name"].as_str().unwrap();
-        match real.get(record["oracle_id"].as_str().unwrap()) {
+        let id = record["oracle_id"].as_str().unwrap();
+        match real.get(id) {
+            None if newer.contains(id) => {
+                eprintln!("{name}: released after {} was taken", file.display());
+            }
             None => problems.push(format!(
                 "{name}: oracle id {} is not in the cache",
                 record["oracle_id"]
@@ -221,4 +226,35 @@ fn the_fixture_records_are_complete_enough_to_compare() {
             );
         }
     }
+}
+
+#[rstest]
+#[case::a_cache_download("oracle-cards-20261125100201.jsonl.gz", Some("2026-11-25"))]
+#[case::under_a_directory("scryfall/oracle-cards-20270102000000.jsonl.gz", Some("2027-01-02"))]
+#[case::no_stamp("oracle-cards.jsonl.gz", None)]
+#[case::rulings("rulings-20261125100033.jsonl.gz", None)]
+fn a_download_is_dated_by_its_name(#[case] name: &str, #[case] day: Option<&str>) {
+    assert_eq!(common::download_day(Path::new(name)).as_deref(), day);
+}
+
+/// A card the fixture holds is newer than a download only when it was released after the day of the download.
+#[test]
+fn only_cards_released_after_the_download_are_newer() {
+    let fixture: Vec<Value> = Corpus::repo().fixture_values();
+    let newest = fixture
+        .iter()
+        .filter_map(|record| record["released_at"].as_str())
+        .max()
+        .unwrap()
+        .replace('-', "");
+    let before_all = common::newer_than_download(Path::new("oracle-cards-19930101000000.jsonl.gz"));
+    assert_eq!(before_all.len(), fixture.len());
+    let after_all =
+        common::newer_than_download(Path::new(&format!("oracle-cards-{newest}000000.jsonl.gz")));
+    assert!(after_all.is_empty(), "{after_all:?}");
+    let newer = common::newer_than_download(Path::new("oracle-cards.jsonl.gz"));
+    assert!(
+        newer.is_empty(),
+        "an undated download dates nothing: {newer:?}"
+    );
 }

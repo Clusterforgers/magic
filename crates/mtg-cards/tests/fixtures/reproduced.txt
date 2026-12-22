@@ -2020,6 +2020,7 @@ Mob Verdict
 Mobilizer Mech
 Mocking Sprite
 Mogg War Marshal
+Mohiam, Imperial Truthsayer
 Moldervine Reclamation
 Moldgraf Millipede
 Molecule Man
@@ -2049,7 +2050,9 @@ Mosswort Bridge
 Most Valuable Slayer
 Mothdust Changeling
 Mother of Runes
+Motivated Pony
 Mr. Orfeo, the Boulder
+Muad'Dib, Prophet Foretold
 Muddle the Mixture
 Mukotai Ambusher
 Mulch
@@ -2228,6 +2231,7 @@ Ox Drover
 Oyobi, Who Split the Heavens
 Pacifism
 Pack Guardian
+Padishah Emperor Shaddam IV
 Pah-Wraith
 Painiac
 Palace Jailer
@@ -2415,6 +2419,7 @@ Quest for the Goblin Lord
 Questing Beast
 Quick Fixer
 Quicksilver Elemental
+Quicksilver Fountain
 Quietus Spike
 Quinjet Technician
 Rabble Rousing
@@ -2534,6 +2539,7 @@ Revelation
 Revenge of Ravens
 Reverberate
 Reverence
+Reverend Mother Jessica
 Reverse Engineer
 Reverse the Sands
 Reya Dawnbringer
@@ -2731,6 +2737,7 @@ Shacklegeist
 Shadowmage Infiltrator
 Shadowspear
 Shah of Naar Isle
+Shai-Hulud
 Shaman of the Great Hunt
 Shamanic Revelation
 Shambling Cie'th

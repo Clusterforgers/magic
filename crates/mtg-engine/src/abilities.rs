@@ -327,6 +327,18 @@ pub struct PutOnStack {
     pub delayed: Option<DelayedId>,
 }
 
+impl PutOnStack {
+    /// The source as it was, with the objects its trigger kept or its cost took as they were, for the reads that look
+    /// back.
+    pub(crate) fn as_it_was(&self) -> crate::ability_reader::AsItWas<'_> {
+        let kept = match &self.cause {
+            Some(cause) => &cause.snapshots[..],
+            None => self.choices.cost_shots(),
+        };
+        crate::ability_reader::AsItWas::with(&self.snapshot, kept)
+    }
+}
+
 /// An activated or triggered ability on the stack: it exists on its own once put there (CR 113.7a).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AbilityObject {
@@ -349,6 +361,15 @@ impl AbilityObject {
     /// The source as it was then (last known information).
     pub const fn snapshot(&self) -> &Snapshot {
         &self.snapshot
+    }
+
+    /// The source as it was, with the objects its trigger kept as they were, for the reads that look back.
+    pub(crate) fn as_it_was(&self) -> crate::ability_reader::AsItWas<'_> {
+        let kept = self
+            .cause
+            .as_ref()
+            .map_or(&[][..], |cause| &cause.snapshots);
+        crate::ability_reader::AsItWas::with(&self.snapshot, kept)
     }
 
     /// Its index among the rules of the source's card.

@@ -44,7 +44,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     let objects: Vec<_> = cx
         .scope
-        .live_objects(what)?
+        .r603_stack_objects(what)?
         .into_iter()
         .filter(|object| object.zone() == Zone::Stack && object.id() != cx.resolving.object())
         .collect();

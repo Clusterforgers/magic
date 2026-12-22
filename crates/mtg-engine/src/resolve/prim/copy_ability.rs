@@ -32,7 +32,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let copies = u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(u32::MAX);
     let abilities: Vec<_> = cx
         .scope
-        .live_objects(what)?
+        .r603_stack_objects(what)?
         .into_iter()
         .filter(|object| {
             object.zone() == Zone::Stack

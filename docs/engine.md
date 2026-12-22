@@ -217,7 +217,7 @@ A table plays any card, with its controller doing by hand what the engine does n
 The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this section says where the engine keeps them.
 
 - A `GameObject` has a `kind` (`Card`, `Token`, `Ability`) and a zone-change counter (CR 400.7); `ObjectRef { id, counter }` names one incarnation. A stack ability holds an `AbilityObject` (`abilities.rs`).
-- `ability_reader` is the one reader of an object's abilities (a test searches for other reads of `rules`): `abilities_of(state, id)` lists them with `AbilityRef` addresses, `ability(state, address)` reads one. A permanent has printed abilities less those removed, plus those granted in layer order and keyword `adds_abilities`. Pending, delayed and stack triggers hold the ability itself (CR 603.10a, 113.7a). `works_in(ability, zone)` says where an ability works: its `from`, and for a trigger on an event of its own card off the battlefield the zones that event triggers in (CR 113.6j).
+- `ability_reader` is the one reader of an object's abilities (a test searches for other reads of `rules`): `abilities_of(state, id)` lists them with `AbilityRef` addresses, `ability(state, address)` reads one. A permanent has printed abilities less those removed, plus those granted in layer order and keyword `adds_abilities`. Pending, delayed and stack triggers hold the ability itself (CR 603.10a, 113.7a). An ability a static ability of another permanent gave is read from that permanent as it was: a trigger that looks back keeps its snapshot in the cause when the same events moved it and its card reads otherwise (a back face, a copy), and an activation reads what its cost took (`r60310_granter.rs`, CR 608.2h). `works_in(ability, zone)` says where an ability works: its `from`, and for a trigger on an event of its own card off the battlefield the zones that event triggers in (CR 113.6j).
 - Counters and attachments live in `PermanentState`; `GameState::host_of` names the host only while it is the same object. `CountersChanged` refuses a no-op or overdraw.
 - Snapshots (`snapshot.rs`) are last known information; the evaluator reads live while the counter matches, else the snapshot.
 - Targets: `legal_targets` (`choose/targets.rs`) serves choosing, the offer and the recheck, asking `protects`. A resolution binds the still-legal targets first (`~legal:<index>`, CR 608.2b). A filter reads `Target(n)` as earlier chosen targets (CR 601.2c, `Scope::spec_bases`); `TargetSet::TotalManaValueAtMost` bounds a set.
@@ -274,7 +274,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers).
 
 - Detection: `Engine::commit` folds a batch, then `triggers::detect(pre, events, post)`. `Effect::Together` steps are detected as one batch (CR 603.2c; `recover_batch` after a rebuild). A player losing in the batch triggers nothing (CR 800.4a).
-- A trigger carries its controller, the event's subjects with snapshots (`Ref::Triggering`) and a source snapshot; `limits_spent` clears each turn.
+- A trigger carries its controller, the event's subjects with snapshots (`Ref::Triggering`) and a source snapshot; `limits_spent` clears each turn. Of a becomes-the-target event `Triggering` names the object that became the target, a player it names is the controller of the spell or ability that targets, and a counter, copy or change of targets finds that spell or ability (`Scope::r603_parties`).
 - Turn counts are fold tallies (`Tally::*`, `TurnTally`), cleared with the turn.
 - The sweep runs in `flow::next_in_turns` after state-based actions, before each priority decision (CR 117.5); state triggers (`triggers/state.rs`) only when a card has one.
 - A trigger arising while others go on the stack waits a round (CR 603.3b); one without legal targets or whose controller or source left is removed (`TriggerRemoved`). Nothing goes on the stack during untap.
@@ -448,7 +448,7 @@ Readings of the rules:
 - A state trigger (CR 603.8) is looked for where a player would receive priority, not continuously.
 - A card off the battlefield has only its printed abilities. A static ability working from another zone has timestamp 0; an ability from a hand or library names its source as it goes on the stack ([protocol.md](protocol.md), Visibility).
 - A once-each-turn ability is not repeated by an additional triggering.
-- A creature that must block and can be added must be in the declaration; the maximum (CR 509.1c) is judged by adding, never moving, blockers.
+- A creature that must block and can be added must be in the declaration; the maximum (CR 509.1c) is judged by adding, never moving, blockers. A requirement on an attacker (blocked, by two or more, by a creature of a kind) is unmet only while a creature could meet it by joining, by moving without giving up another, or in place of a free blocker of a full block; it never asks for more blockers than the attacker may have.
 - A granted static ability applies only in layers after 6.
 - There is no damage assignment order (CR 509.2, 510.1c): lethal damage matters only for trample.
 - A mana ability resets the passes in a priority round (CR 117.4, literally).

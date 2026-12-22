@@ -394,6 +394,13 @@ impl BlockOptions {
         if !option.can_block.contains(&attacker) {
             return false;
         }
+        let held = blocks
+            .iter()
+            .filter(|(blocker, at)| *at == attacker && *blocker != option.object)
+            .count();
+        if held >= self.limit_for(attacker) {
+            return self.r509_takes_place(option, attacker, blocks);
+        }
         let needed = self.needed_for(attacker);
         let busy: Vec<ObjectId> = blocks
             .iter()
@@ -406,14 +413,18 @@ impl BlockOptions {
                 return false;
             }
             // A creature that can't block alone serves only beside another blocker, one already declared or one more
-            // that fits under the limit.
+            // that fits under the limit, and under the attacker's own limit when it blocks the same attacker.
             if self.cant_alone.contains(&option.object) {
                 let partner = blocking > 0
                     || self.blockers.iter().any(|other| {
                         other.object != option.object
                             && other.can_block.iter().any(|held| {
                                 let needed = self.needed_for(*held);
-                                needed <= 1 || (*held == attacker && needed == 2)
+                                if *held == attacker {
+                                    needed <= 2 && self.limit_for(attacker) >= 2
+                                } else {
+                                    needed <= 1
+                                }
                             })
                     });
                 if !partner
@@ -437,8 +448,9 @@ impl BlockOptions {
             let fits = self.most.is_none_or(|most| blocking + needed <= most);
             return fits && free + 1 >= needed;
         }
-        // Moving a creature that blocks only because it must, or the only blocker of an attacker that must be blocked,
-        // trades one requirement for another.
+        // Moving a creature that blocks only because it must, the only blocker of an attacker that must be blocked, one
+        // of the two an attacker that must be blocked by two or more needs, or the only blocker of the kind an attacker
+        // must be blocked by trades one requirement for another.
         needed <= 1
             && !self.required.contains(&option.object)
             && busy.iter().all(|held| {
@@ -446,9 +458,42 @@ impl BlockOptions {
                     .iter()
                     .filter(|(blocker, at)| at == held && *blocker != option.object)
                     .count();
-                // Leaving must not strand the others short of the blockers the attacker needs.
+                let several = self.r6001_needed(*held);
+                // Leaving must not strand the others short of the blockers the attacker needs either.
                 (others == 0 || others >= self.needed_for(*held))
                     && (others > 0 || !self.must_be_blocked.contains(held))
+                    && (several <= 1 || others >= several || others + 1 < several)
+                    && !self.r5502_alone_of_kind(option.object, *held, blocks)
+            })
+    }
+
+    /// Whether `option`, which blocks nothing, could take the place of a creature that blocks `attacker` though no rule
+    /// makes it, `attacker` having as many blockers as it may: the declaration with the one for the other breaks no
+    /// restriction (CR 509.1c).
+    fn r509_takes_place(
+        &self,
+        option: &BlockerOption,
+        attacker: ObjectId,
+        blocks: &[(ObjectId, ObjectId)],
+    ) -> bool {
+        if blocks.iter().any(|(blocker, _)| *blocker == option.object) {
+            return false;
+        }
+        blocks
+            .iter()
+            .filter(|(blocker, at)| *at == attacker && !self.required.contains(blocker))
+            .any(|given_up| {
+                let swapped: Vec<(ObjectId, ObjectId)> = blocks
+                    .iter()
+                    .map(|pair| {
+                        if pair == given_up {
+                            (option.object, attacker)
+                        } else {
+                            *pair
+                        }
+                    })
+                    .collect();
+                crate::combat::r509_check_restrictions(self, &swapped).is_ok()
             })
     }
 

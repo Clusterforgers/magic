@@ -80,7 +80,7 @@ impl PendingTrigger {
             ability: self.trigger.ability,
             source: self.trigger.origin,
         };
-        match ability_reader::keyword_adding_as_it_was(state, address, &self.trigger.snapshot) {
+        match ability_reader::keyword_adding_as_it_was(state, address, self.trigger.as_it_was()) {
             Some(keyword) => wording::keyword_trigger(&keyword.shown_name(), &said),
             None => said,
         }
@@ -230,7 +230,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
                 ability: t.ability,
                 source: t.origin,
             };
-            let rules = ability_reader::ability_as_it_was(state, address, &t.snapshot)
+            let rules = ability_reader::ability_as_it_was(state, address, t.as_it_was())
                 .ok_or_else(|| invalid(format!("{:?} has no ability {}", t.source, t.ability)))?;
             (rules, Bindings::new())
         }

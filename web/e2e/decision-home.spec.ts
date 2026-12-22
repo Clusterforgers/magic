@@ -327,12 +327,15 @@ test.describe('the dock above the pass controls', () => {
 test.describe('the dock above the pass controls under a finger', () => {
   test.use({ hasTouch: true })
   for (const table of ['seats=2&board=duel', 'seats=4', 'seats=4&teams=2hg', 'seats=4&boss=1']) {
-    test(`never scrolls and keeps 44 px press areas on ${table}`, async ({ page }) => {
-      for (const [width, height] of [
-        [1400, 900],
-        [1920, 1080],
-        [390, 844],
-      ] as const) {
+    // One test a size: each opens four pages; twelve in one test pass its time limit on a busy machine.
+    for (const [width, height] of [
+      [1400, 900],
+      [1920, 1080],
+      [390, 844],
+    ] as const) {
+      test(`never scrolls and keeps 44 px press areas on ${table} at ${width}x${height}`, async ({
+        page,
+      }) => {
         await page.setViewportSize({ width, height })
         for (const ask of ['goback=ask', 'goback=wait', 'takeback=1', 'prompt=priority']) {
           await page.goto(`${DEV_WEB_URL}/dev/table?${table}&${ask}`)
@@ -353,7 +356,7 @@ test.describe('the dock above the pass controls under a finger', () => {
           )
           expect(short, `${label}: controls under 44 px`).toEqual([])
         }
-      }
-    })
+      })
+    }
   }
 })

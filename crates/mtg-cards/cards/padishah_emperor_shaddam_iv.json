@@ -1,0 +1,61 @@
+{
+  "oracle_id": "9726cf0e-5fd2-4699-8192-2fafa2b36963",
+  "name": "Padishah Emperor Shaddam IV",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Padishah Emperor Shaddam IV",
+      "oracle_fingerprint": "06088dd5a054cd12dee1dfd11c7f6555",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [{ "BecomeMonarch": {} }]
+          }
+        },
+        {
+          "Triggered": {
+            "when": {
+              "ZoneChange": {
+                "what": [{ "Type": "Creature" }, { "Not": "Token" }, "Other"],
+                "from": "Battlefield",
+                "to": "Graveyard"
+              }
+            },
+            "if": { "AtTrigger": { "Monarch": "You" } },
+            "effects": [
+              {
+                "Pay": {
+                  "cost": [{ "PayLife": 1 }],
+                  "paid": [{ "CreateToken": { "token": { "Named": "treasure" } } }]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "End", "whose": "You" } },
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    { "Type": "Creature" },
+                    { "ControlledBy": "Opponents" },
+                    {
+                      "GreatestAmong": {
+                        "stat": "Power",
+                        "group": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "effects": [{ "Destroy": { "what": { "Target": 0 } } }]
+          }
+        }
+      ]
+    }
+  ]
+}

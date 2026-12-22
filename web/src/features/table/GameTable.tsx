@@ -1,4 +1,4 @@
-import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useFullBleed } from '@/components/appChrome'
@@ -36,6 +36,7 @@ import type { TableMode } from './layout'
 import { PodScaleContext } from './podRoom'
 import { ChoiceOverlayContext, useChoiceOverlayHost } from './prompt/choiceOverlay'
 import { createMarksStore, MarksContext } from './prompt/marks'
+import { followDecisions } from './prompt/opening'
 import { promptInStrip } from './prompt/ownDecision'
 import { PromptHost } from './prompt/PromptHost'
 import { HomeSlotsProvider } from './prompt/useDecisionHome'
@@ -92,7 +93,8 @@ const Table = memo(function Table() {
   const options = useContext(TableOptionsContext)
   const viewport = useViewport(options.viewport)
   useFullBleed()
-  useSoundCues(useGame().session.store, options.sounds ?? SOUNDS_BY_DEFAULT)
+  const { session } = useGame()
+  useSoundCues(session.store, options.sounds ?? SOUNDS_BY_DEFAULT)
   const { seat, seatCount, ready, spectator } = usePlay(
     useShallow((state) => ({
       seat: state.seat,
@@ -116,6 +118,11 @@ const Table = memo(function Table() {
   const [chosen, setChosen] = useState<PlayerId | null>(options.focus ?? null)
   const [previews] = useState(createPreviewStore)
   const [marks] = useState(createMarksStore)
+  // A seat's decision brings its marks in its own update; a spectator is asked nothing.
+  useLayoutEffect(
+    () => (spectator ? undefined : followDecisions(marks, session.store)),
+    [marks, session, spectator],
+  )
   // A fight against a boss opens in boss mode: the boss's side on top, the party together at the bottom.
   const sidesKey = usePlay(bossSidesKey)
   const sides = useMemo(() => parseBossSides(sidesKey), [sidesKey])

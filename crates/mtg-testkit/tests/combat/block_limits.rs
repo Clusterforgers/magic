@@ -1,4 +1,4 @@
-//! Goal: the limits on blocking play as their text says at two, three and four seats: an attacker that can't be blocked by more than one creature (Norwood Riders, Challenger Troll for each big creature of its controller, Familiar Ground for each creature of its controller) is offered with its limit and refused a second blocker, a plain attacker beside it is not limited, and the line is judged by the layers when blockers are declared; "can block only creatures with flying" (Cloud Sprite, and fliers under Dense Canopy) offers the creature only against fliers; minimum and maximum numbers of blockers from effects combine with menace, and an attacker that must have more blockers than it may have is not offered; melee given to the creatures of a player (Titania) grows each of them, and the same gift as long as the player controls their commander (Skyhunter Strike Force) is made only while a commander is on the battlefield.
+//! Goal: the limits on blocking play as their text says at two, three and four seats: an attacker that can't be blocked by more than one creature (Norwood Riders, Challenger Troll for each big creature of its controller, Familiar Ground for each creature of its controller) is offered with its limit and refused a second blocker, a plain attacker beside it is not limited, and the line is judged by the layers when blockers are declared; "can block only creatures with flying" (Cloud Sprite, and fliers under Dense Canopy) offers the creature only against fliers; minimum and maximum numbers of blockers from effects combine with menace, and an attacker that must have more blockers than it may have is not offered; a requirement gives way to a limit (Gorm the Great, which must be blocked by two or more creatures if able, takes one blocker under Familiar Ground) and every automatic or bot declaration is one the check accepts; melee given to the creatures of a player (Titania) grows each of them, and the same gift as long as the player controls their commander (Skyhunter Strike Force) is made only while a commander is on the battlefield.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -104,6 +104,7 @@ enum Declared {
     Accepted,
     TooMany { allowed: usize, got: usize },
     TooFew { needed: usize, got: usize },
+    Required,
 }
 
 /// Declares the blocks and says how the engine took them; a refusal leaves the state as it was and the question open.
@@ -119,6 +120,9 @@ fn declare(driver: &mut Driver, blocks: &[(&str, &str)]) -> Result<Declared, Scr
             needed,
             got,
         }))) => Declared::TooFew { needed, got },
+        Err(ScriptError::Engine(EngineError::Illegal(IllegalAnswer::Required(_)))) => {
+            Declared::Required
+        }
         Err(other) => return Err(other),
     };
     if declared != Declared::Accepted {
@@ -154,6 +158,47 @@ fn norwood_riders_takes_one_blocker_at_most(
     driver.attack(&[("Norwood Riders", 1), ("Plain", 1)])?;
     to_blockers(&mut driver, 1)?;
     assert_eq!(limited(&driver), [("Norwood Riders".to_owned(), 1)]);
+    assert_eq!(declare(&mut driver, blocks)?, expected);
+    Ok(())
+}
+
+const GORM: &str = "Gorm the Great";
+
+/// Gorm the Great must be blocked if able, and by two or more creatures if able; under Familiar Ground it can't be
+/// blocked by more than one, so one blocker obeys every requirement the limit leaves (CR 509.1c). The automatic
+/// declaration and every bot's are among those the check accepts.
+#[rstest]
+#[case::no_block_under_the_limit(true, &[], Declared::Required)]
+#[case::one_blocker_under_the_limit(true, &[("B1", GORM)], Declared::Accepted)]
+#[case::two_blockers_under_the_limit(true, &[("B1", GORM), ("B2", GORM)], Declared::TooMany { allowed: 1, got: 2 })]
+#[case::no_block(false, &[], Declared::Required)]
+#[case::one_blocker(false, &[("B1", GORM)], Declared::Required)]
+#[case::two_blockers(false, &[("B1", GORM), ("B2", GORM)], Declared::Accepted)]
+#[case::three_blockers(false, &[("B1", GORM), ("B2", GORM), ("B3", GORM)], Declared::Accepted)]
+fn gorm_the_great_takes_as_many_blockers_as_its_limit_lets(
+    #[values(2, 3, 4)] seats: usize,
+    #[case] limited: bool,
+    #[case] blocks: &[(&str, &str)],
+    #[case] expected: Declared,
+) -> Result<(), ScriptError> {
+    let mut attackers = vec![ready(card(GORM)?)];
+    if limited {
+        attackers.push(ready(card("Familiar Ground")?));
+    }
+    let mut driver = table(seats, attackers, units(&FOUR_BLOCKERS[..3]))?;
+    driver.attack(&[(GORM, 1)])?;
+    to_blockers(&mut driver, 1)?;
+    let options = options(&driver);
+    assert_eq!(options.max_blockers.len(), usize::from(limited));
+    assert!(options.accepts(&options.legal_blocks()), "{options:?}");
+    let decision = driver.decision()?.clone();
+    for seed in 0..32 {
+        let answer = mtg_testkit::RandomBot::new(seed, 1).choose_in(&decision, driver.state());
+        let mtg_engine::decision::Answer::DeclareBlockers(blocks) = answer else {
+            panic!("a bot declares blockers");
+        };
+        assert!(options.accepts(&blocks), "seed {seed}: {blocks:?}");
+    }
     assert_eq!(declare(&mut driver, blocks)?, expected);
     Ok(())
 }
@@ -369,6 +414,7 @@ fn numbers_of_blockers_from_effects_combine_with_menace(
             .take(at_most.map_or(creatures, |most| most as usize))
             .map(|unit| (unit.0, "A"))
             .collect(),
+        Declared::Required => Vec::new(),
     };
     assert_eq!(declare(&mut driver, &blocks)?, declared);
     Ok(())

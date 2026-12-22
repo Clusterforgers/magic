@@ -1,0 +1,86 @@
+{
+  "oracle_id": "155ee70b-898c-472f-a5e7-71f14da94894",
+  "name": "Shai-Hulud",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Shai-Hulud",
+      "oracle_fingerprint": "e594c77ca865731a0fe9bb26dff195a1",
+      "abilities": [
+        { "Keyword": "Trample" },
+        { "Keyword": "Indestructible" },
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [
+              {
+                "Destroy": {
+                  "what": {
+                    "Each": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }]
+                  }
+                }
+              },
+              {
+                "Search": {
+                  "filter": [
+                    {
+                      "AnyOf": [
+                        {
+                          "Not": {
+                            "AnyOf": [
+                              { "Not": { "Type": "Land" } },
+                              { "Not": { "Supertype": "Basic" } }
+                            ]
+                          }
+                        },
+                        { "Subtype": "Desert" }
+                      ]
+                    }
+                  ],
+                  "count": {
+                    "min": {
+                      "Players": {
+                        "PlayersWhere": {
+                          "who": "EachPlayer",
+                          "test": {
+                            "Compare": {
+                              "left": { "Destroyed": [{ "ControlledBy": "You" }] },
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "max": {
+                      "Players": {
+                        "PlayersWhere": {
+                          "who": "EachPlayer",
+                          "test": {
+                            "Compare": {
+                              "left": { "Destroyed": [{ "ControlledBy": "You" }] },
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "as": "found"
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Bound": "found" },
+                  "to": { "Battlefield": { "tapped": true } }
+                }
+              },
+              { "Shuffle": {} }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

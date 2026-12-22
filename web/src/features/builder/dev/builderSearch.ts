@@ -1,5 +1,5 @@
-import { DEV_DECKS } from './fixture'
-import type { DevDeck } from './fixture'
+import { DEV_DECKS } from './devDecks'
+import type { DevDeck } from './devDecks'
 
 /** The address parameters of `/dev/builder`, read leniently: whatever makes no sense is ignored. */
 export interface DevBuilderSearch {
