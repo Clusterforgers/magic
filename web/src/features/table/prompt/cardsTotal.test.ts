@@ -1,10 +1,11 @@
-// Goal: a choice of cards under a total closes the cards that would pass it, counts a negative power down, and words the total so far.
+// Goal: a choice of cards under a total closes the cards that would pass it, counts a negative power down, and words the total so far; an exact total fits only the sets that make it and says so.
 import { describe, expect, it } from 'vitest'
 import type { CardsTotal } from '@/protocol/generated'
 import { cardsTotalWords, chosenSum, fitsCardsTotal, overTotal } from './cardsTotal'
 
 const from = [1, 2, 3, 4]
 const total: CardsTotal = { most: 4, values: [3, 2, 1, -1], stat: 'power' }
+const exact: CardsTotal = { most: 3, exact: true, values: [3, 2, 1, 0], stat: 'mana value' }
 
 describe('cards under a total', () => {
   it.each([
@@ -27,5 +28,21 @@ describe('cards under a total', () => {
   it('words the total so far', () => {
     expect(cardsTotalWords(from, total, [1])).toBe('Total power 3 of at most 4.')
     expect(cardsTotalWords(from, null, [1])).toBe('')
+  })
+
+  it.each([
+    [[1], true],
+    [[2, 3], true],
+    [[1, 4], true],
+    [[2], false],
+    [[], false],
+    [[4], false],
+  ])('an exact total fits %j: %s', (chosen, fits) => {
+    expect(fitsCardsTotal(from, exact, chosen)).toBe(fits)
+  })
+
+  it('closes what would pass an exact total and words it', () => {
+    expect([...overTotal(from, exact, [2])]).toEqual([1])
+    expect(cardsTotalWords(from, exact, [2])).toBe('Total mana value 2 of exactly 3.')
   })
 })

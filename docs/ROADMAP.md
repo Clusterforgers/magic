@@ -65,7 +65,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (t3c) DSL amounts for what an earlier effect did and for a cost's mana value, and a partner by creature type (Foul-Tongue Shriek, The Knight of Land Drops)
 - [ ] (inv3a) Killer Service's end-step "pay {2} and sacrifice a token" asks a payment a bot can answer (now `action_cost 1 2 243 --invariants`: "automatic payment is not among the legal options")
 - [ ] (inv3b) A bot pays Snowfall's cumulative upkeep with no more mana than it costs, Snowfall's extra {U} counted (now `action_cost 1 2 2 --invariants`: "invalid payment: payment provides 4 mana but the cost is 2")
-- [ ] (inv3e) A cost that exiles permanents with total mana value exactly X (Fabrication Foundry) asks a question that says so, so a bot finds a set the cost takes (now `action_cost 1 4 211 --invariants`: "the cost takes permanents with exactly that total mana value")
 - [ ] (cg1) Gate: every corpus card is Verified or played through manual clauses, fuzz games with a deck from each cluster pass every invariant, and a four-seat Commander game plays from the lobby to a winner in the web
 
 ## Tooling

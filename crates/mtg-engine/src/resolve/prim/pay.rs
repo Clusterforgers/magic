@@ -550,6 +550,7 @@ pub(super) fn settle<'a>(
             None => {
                 let (min, max) = pick.bounds(candidates.len());
                 let groups = pick.r4709_groups(state, &candidates);
+                let total = pick.r6702_cards_total(state, &candidates);
                 return Ok(Settled::Ask(Decision {
                     player,
                     kind: DecisionKind::ChooseCards(CardsOptions {
@@ -560,7 +561,7 @@ pub(super) fn settle<'a>(
                         max,
                         text: pick.text(),
                         can_cancel: false,
-                        total: None,
+                        total,
                         groups,
                         targeted: Box::default(),
                     }),

@@ -57,6 +57,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             .collect();
         totals.push(Some(CardsTotal {
             most,
+            exact: false,
             values,
             stat: stat.to_owned(),
         }));

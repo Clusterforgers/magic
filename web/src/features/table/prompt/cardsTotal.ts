@@ -26,21 +26,24 @@ export function overTotal(
   return shut
 }
 
-/** Whether the chosen cards fit the total; always without one. */
+/** Whether the chosen cards fit the total: within the most, or making it when the total is exact; always without one. */
 export function fitsCardsTotal(
   from: readonly ObjectId[],
   total: CardsTotal | null | undefined,
   chosen: readonly ObjectId[],
 ): boolean {
-  return total == null || chosenSum(from, total, chosen) <= total.most
+  if (total == null) return true
+  const sum = chosenSum(from, total, chosen)
+  return total.exact === true ? sum === total.most : sum <= total.most
 }
 
-/** "Total power 3 of at most 4." for a choice with a total; empty without one. */
+/** "Total power 3 of at most 4." for a choice with a total, "Total mana value 2 of exactly 3." for an exact one; empty without one. */
 export function cardsTotalWords(
   from: readonly ObjectId[],
   total: CardsTotal | null | undefined,
   chosen: readonly ObjectId[],
 ): string {
   if (total == null) return ''
-  return `Total ${total.stat} ${chosenSum(from, total, chosen)} of at most ${total.most}.`
+  const bound = total.exact === true ? 'exactly' : 'at most'
+  return `Total ${total.stat} ${chosenSum(from, total, chosen)} of ${bound} ${total.most}.`
 }

@@ -52,6 +52,7 @@ use mtg_cards::value::{Amount, CounterKind};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use crate::choose::CardsTotal;
 use crate::error::IllegalAnswer;
 use crate::events::Event;
 use crate::resolve::Scope;
@@ -1462,6 +1463,27 @@ impl Pick {
             return (0, count.min(u32::try_from(offered).unwrap_or(u32::MAX)));
         }
         (count, count)
+    }
+
+    /// The total the question for this pick states, the values in the order of `candidates`: the mana values a pick by
+    /// exact total must make ("with total mana value X"), so whoever answers can find a set it takes; none for any
+    /// other pick.
+    pub(crate) fn r6702_cards_total(
+        &self,
+        state: &GameState,
+        candidates: &[ObjectId],
+    ) -> Option<CardsTotal> {
+        if !self.r6702_total {
+            return None;
+        }
+        let value =
+            |id: &ObjectId| i32::try_from(evidence::value_of(state, *id)).unwrap_or(i32::MAX);
+        Some(CardsTotal {
+            most: i32::try_from(self.count).unwrap_or(i32::MAX),
+            exact: true,
+            values: candidates.iter().map(value).collect(),
+            stat: "mana value".to_owned(),
+        })
     }
 
     /// Why `picked` cannot pay the part, when they cannot: too little power or mana value for a pick by total, or not one

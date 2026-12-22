@@ -1380,9 +1380,14 @@ impl RandomBot {
     /// Any cards among those offered, as many as the bounds allow. A cost that takes any number of creatures for their
     /// power (crew) is the one question with room between the bounds that a bot may not answer short, and it cannot
     /// check the power here: it takes every creature offered, as the engine asked only because together they have enough.
-    /// A cost that takes up to fewer than those offered ("sacrifice up to three") is answered within its bounds.
+    /// A cost that takes up to fewer than those offered ("sacrifice up to three") is answered within its bounds, and one
+    /// whose question states a total takes a random pick fitted to it ([`CardsOptions::within_total`]).
     fn cards(&mut self, options: &CardsOptions) -> Answer {
-        if options.can_cancel && options.max > options.min && takes_all(options) {
+        if options.can_cancel
+            && options.max > options.min
+            && options.total.is_none()
+            && takes_all(options)
+        {
             return Answer::ChooseCards(CardsChoice(options.from.clone()));
         }
         let spread = usize::try_from(options.max.saturating_sub(options.min)).unwrap_or(0) + 1;
