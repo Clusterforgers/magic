@@ -1,4 +1,4 @@
-//! Goal: a change of control to another player reads back with that player as the subject (a target player or opponent, a target's controller, an opponent chosen for it alone), one change of several targets reads back as their count says, targets a condition picks read back in the step under that condition ("instead", another target, the other count, "any number" of targets a divided amount goes to), a continuous effect of several changes reads back as each change in its own words and duration joined by "and" in either order, and a step done only if the controller's discard, sacrifice or exile did something reads back after "If you do," (a step moving what an exile moved without the condition); data with another player, count, condition, amount, duration, change or actor never does.
+//! Goal: a change of control to another player reads back with that player as the subject (a target player or opponent, a target's controller, an opponent chosen for it alone), one change of several targets reads back as their count says, targets a condition picks read back in the step under that condition ("instead", another target, the other count, "any number" of targets a divided amount goes to), a continuous effect of several changes reads back as each change in its own words and duration joined by "and" in either order, and a step done only if the controller's discard, sacrifice or exile did something reads back after "If you do," (a step moving what an exile moved also without it); data with another player, count, condition, amount, duration, change or actor never does.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -65,6 +65,8 @@ const CP10_GHOST_COUNCIL_OF_ORZHOVA: &str = r#"{"Activated":{"cost":[{"Mana":"{1
 const CP10_GHOST_COUNCIL_OF_ORZHOVA_TEXT: &str = "{1}, Sacrifice a creature: Exile ~. Return it to the battlefield under its owner's control at the beginning of the next end step.";
 const CP10_HIKARI_TWILIGHT_GUARDIAN: &str = r#"{"Triggered":{"when":{"SpellCast":{"what":[{"AnyOf":[{"Subtype":"Spirit"},{"Subtype":"Arcane"}]}],"by":"You"}},"effects":[{"May":{"effects":[{"Exile":{"what":"This","as":"exiled"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"exiled"},"selector":[],"op":"Ge","right":1}},"then":[{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{}}}}]}}]}}]}}]}}"#;
 const CP10_HIKARI_TWILIGHT_GUARDIAN_TEXT: &str = "Whenever you cast a Spirit or Arcane spell, you may exile ~. If you do, return it to the battlefield under its owner's control at the beginning of the next end step.";
+const CP10_ROLL_ROLL_ROLL_ROLL: &str = r#"{"Triggered":{"when":{"Chapter":{"number":1}},"targets":[{"what":{"Object":[{"AnyOf":[{"Type":"Creature"},{"Type":"Land"}]},{"ControlledBy":"You"}]},"bounds":{"min":0,"max":1}}],"effects":[{"Exile":{"what":{"Target":0},"as":"exiled"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"exiled"},"selector":[],"op":"Ge","right":1}},"then":[{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{}}}}]}}]}}]}}"#;
+const CP10_ROLL_ROLL_ROLL_ROLL_TEXT: &str = "I — Exile up to one target creature or land you control. If you do, return it to the battlefield under its owner's control at the beginning of the next end step.";
 const CP10_STORMSHRIEK_FERAL_FLUSH_OUT: &str = r#"{"Spell":{"effects":[{"Discard":{"as":"discarded"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"discarded"},"selector":[],"op":"Ge","right":1}},"then":[{"Draw":{"count":2}}]}}]}}"#;
 const CP10_STORMSHRIEK_FERAL_FLUSH_OUT_TEXT: &str = "Discard a card. If you do, draw two cards.";
 
@@ -108,6 +110,7 @@ const CP10_STORMSHRIEK_FERAL_FLUSH_OUT_TEXT: &str = "Discard a card. If you do, 
     CP10_STORMSHRIEK_FERAL_FLUSH_OUT,
     CP10_STORMSHRIEK_FERAL_FLUSH_OUT_TEXT
 )]
+#[case::if_you_do_before_a_return(CP10_ROLL_ROLL_ROLL_ROLL, CP10_ROLL_ROLL_ROLL_ROLL_TEXT)]
 fn cp10_writes_the_print(#[case] json: &str, #[case] clause: &str) {
     assert!(cp10_written(json, clause), "{clause}");
 }
@@ -193,6 +196,10 @@ fn cp10_writes_the_print(#[case] json: &str, #[case] clause: &str) {
 #[case::other_subtype(
     &CP10_MINSC_BELOVED_RANGER.replace("Giant", "Dragon"),
     CP10_MINSC_BELOVED_RANGER_TEXT
+)]
+#[case::returned_to_hand(
+    &CP10_ROLL_ROLL_ROLL_ROLL.replace(r#""to":{"Battlefield":{}}"#, r#""to":"Hand""#),
+    CP10_ROLL_ROLL_ROLL_ROLL_TEXT
 )]
 #[case::returned_later(
     &CP10_FLEETING_SPIRIT.replace(r#""step":"End""#, r#""step":"Upkeep""#),

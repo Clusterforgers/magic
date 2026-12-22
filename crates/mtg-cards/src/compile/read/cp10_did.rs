@@ -1,8 +1,8 @@
 //! cp10: a step done only if the step before it did something, as the print says it. After a discard, sacrifice or
 //! exile of the controller's, the print says "If you do," ("Discard a card. If you do, draw a card."); a step that only
-//! moves what an exile moved says no condition, as it does nothing when nothing moved ("Exile this creature. Return it
-//! to the battlefield under its owner's control at the beginning of the next end step."). The writers word the steps
-//! without the condition, and the first form has "If you do," before the sentence of the steps.
+//! moves what an exile moved says the same or no condition, as it does nothing when nothing moved ("Exile this
+//! creature. Return it to the battlefield under its owner's control at the beginning of the next end step."). The
+//! writers word the steps without the condition, and "If you do," goes before the sentence of the steps.
 
 use serde_json::{Map, Value, json};
 
@@ -156,6 +156,35 @@ fn unfolded(
     serde_json::from_value(twin).ok()
 }
 
+/// Whether the step is a discard, sacrifice or exile of the controller's, whose step after it says "If you do,".
+fn done_by_you(step: &Value) -> bool {
+    single(step).is_some_and(|(kind, body)| {
+        DONE.contains(&kind) && body.get("who").is_none_or(|who| *who == "You")
+    })
+}
+
+/// The step without the name it gives what it did.
+fn forget(step: &mut Value) {
+    if let Some(body) = step
+        .as_object_mut()
+        .and_then(|map| map.values_mut().next())
+        .and_then(Value::as_object_mut)
+    {
+        body.remove("as");
+    }
+}
+
+/// The sentence after "If you do,": the text with its first letter in lower case.
+fn after_if_you_do(head: &str, rest: &str) -> Option<String> {
+    let mut chars = rest.chars();
+    let first = chars.next()?;
+    Some(format!(
+        "{head}. If you do, {}{}",
+        first.to_lowercase(),
+        chars.as_str()
+    ))
+}
+
 /// The wordings with the steps after the controller's discard, sacrifice or exile said after "If you do,".
 fn if_you_do(
     value: &Value,
@@ -165,11 +194,7 @@ fn if_you_do(
     then: &[Value],
     written: fn(&Ability) -> Vec<String>,
 ) -> Vec<String> {
-    let Some((kind, body)) = single(&list[at - 1]) else {
-        return Vec::new();
-    };
-    let yours = body.get("who").is_none_or(|who| *who == "You");
-    if !DONE.contains(&kind) || !yours {
+    if !done_by_you(&list[at - 1]) {
         return Vec::new();
     }
     // The steps' own words, to find where their sentence starts.
@@ -181,42 +206,23 @@ fn if_you_do(
         .into_iter()
         .map(|text| text.strip_suffix('.').unwrap_or(&text).to_owned())
         .collect();
-    let forget = |step: &mut Value| {
-        if let Some(body) = step
-            .as_object_mut()
-            .and_then(|map| map.values_mut().next())
-            .and_then(Value::as_object_mut)
-        {
-            body.remove("as");
-        }
-    };
     let Some(twin) = unfolded(value, pointer, at, list, then, forget) else {
         return Vec::new();
     };
     let mut out = Vec::new();
     for text in written(&twin).into_iter().take(CP10_DID_TEXTS) {
         for said in &steps {
-            let mark = format!(". {said}");
-            let Some(found) = text.find(&mark) else {
+            let Some(found) = text.find(&format!(". {said}")) else {
                 continue;
             };
-            let rest = &text[found + 2..];
-            let mut chars = rest.chars();
-            let Some(first) = chars.next() else {
-                continue;
-            };
-            out.push(format!(
-                "{}. If you do, {}{}",
-                &text[..found],
-                first.to_lowercase(),
-                chars.as_str()
-            ));
+            out.extend(after_if_you_do(&text[..found], &text[found + 2..]));
         }
     }
     out
 }
 
-/// The wordings of the steps that move what an exile or move moved, without the condition.
+/// The wordings of the steps that move what an exile or move moved: without the condition, and after "If you do," when
+/// the controller's exile is the step before.
 fn implied(
     value: &Value,
     pointer: &str,
@@ -225,7 +231,40 @@ fn implied(
     then: &[Value],
     written: fn(&Ability) -> Vec<String>,
 ) -> Vec<String> {
-    unfolded(value, pointer, at, list, then, |_| {}).map_or_else(Vec::new, |twin| {
-        written(&twin).into_iter().take(CP10_DID_TEXTS).collect()
-    })
+    let Some(twin) = unfolded(value, pointer, at, list, then, |_| {}) else {
+        return Vec::new();
+    };
+    let plain: Vec<String> = written(&twin).into_iter().take(CP10_DID_TEXTS).collect();
+    let mut out = plain.clone();
+    if !done_by_you(&list[at - 1]) {
+        return out;
+    }
+    // The steps up to the exile alone, to find where the steps after it start.
+    let mut before = list[..at].to_vec();
+    if let Some(last) = before.last_mut() {
+        forget(last);
+    }
+    let mut head = value.clone();
+    let Some(slot) = head.pointer_mut(pointer) else {
+        return out;
+    };
+    *slot = Value::Array(before);
+    let Ok(head) = serde_json::from_value::<Ability>(head) else {
+        return out;
+    };
+    let heads: Vec<String> = written(&head)
+        .into_iter()
+        .map(|text| text.strip_suffix('.').unwrap_or(&text).to_owned())
+        .collect();
+    for text in &plain {
+        for said in &heads {
+            if let Some(rest) = text
+                .strip_prefix(said.as_str())
+                .and_then(|rest| rest.strip_prefix(". "))
+            {
+                out.extend(after_if_you_do(said, rest));
+            }
+        }
+    }
+    out
 }
