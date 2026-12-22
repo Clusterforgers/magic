@@ -209,6 +209,7 @@ pub(crate) fn r6400_shares_next(
                 continue;
             }
             let (min, max) = pick.bounds(candidates.len());
+            let total = pick.r6702_cards_total(state, &candidates);
             done.asked = Some(Phase::Parts);
             return Some(Next::Ask(Decision {
                 player: share.player,
@@ -220,7 +221,7 @@ pub(crate) fn r6400_shares_next(
                     max,
                     text: pick.text(),
                     can_cancel: true,
-                    total: None,
+                    total,
                     groups: Vec::new(),
                     targeted: Box::default(),
                 }),

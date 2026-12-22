@@ -8,7 +8,6 @@ use super::{Item, Origin, Pass, Slot};
 use crate::effects::{ContinuousEffect, Modification as Change, Selector as Affected};
 use crate::error::EngineError;
 use crate::events::Event;
-use crate::object::ObjectRef;
 
 impl Pass<'_> {
     /// Gives the permanent the card `object` becomes each keyword or ability of `mods`; any other change is not one a
@@ -21,13 +20,9 @@ impl Pass<'_> {
         mods: &[Modification],
         applied: &[Origin],
     ) -> Result<(), EngineError> {
-        let Some(card) = self.state.object(object) else {
+        // The changes are for the permanent the card becomes (CR 400.7), a token being that permanent already.
+        let Some(permanent) = self.r614_becomes(at, object) else {
             return Ok(());
-        };
-        // The changes are for the permanent the card becomes (CR 400.7).
-        let permanent = ObjectRef {
-            id: object,
-            counter: card.counter() + 1,
         };
         let mut inherited = applied.to_vec();
         inherited.dedup();

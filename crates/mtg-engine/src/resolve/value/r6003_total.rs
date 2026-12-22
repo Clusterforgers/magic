@@ -38,6 +38,7 @@ impl Scope<'_> {
         };
         Ok(Some(CardsTotal {
             most,
+            exact: false,
             values,
             stat: stat.to_owned(),
         }))

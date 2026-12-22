@@ -14,7 +14,6 @@ use crate::counters::CountersChanged;
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
-use crate::object::ObjectRef;
 use crate::resolve::Scope;
 use crate::zones::Zone;
 
@@ -187,15 +186,12 @@ impl Pass<'_> {
         }
         self.begin_copy(entering, copy, &applied);
         if power > 0
-            && let Some(card) = self.state.object(object)
+            && let Some(permanent) = self.r614_becomes(entering, object)
         {
             let mut inherited = applied;
             inherited.dedup();
-            // The counters go on the permanent the card becomes (CR 400.7).
-            let on = Target::Object(ObjectRef {
-                id: object,
-                counter: card.counter() + 1,
-            });
+            // The counters go on the permanent the card becomes (CR 400.7), a token being that permanent already.
+            let on = Target::Object(permanent);
             self.slots.insert(
                 entering + 2,
                 Slot {

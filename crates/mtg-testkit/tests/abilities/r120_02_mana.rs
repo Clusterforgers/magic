@@ -1,7 +1,8 @@
 //! Goal: Snowfall's optional extra {U} ({U}{U} from a snow Island) joins an Island's tap only as mana for cumulative
 //! upkeep, so one Island pays an upkeep of two (three when snow) but never a spell; Benthic Explorers untaps a tapped
 //! land an opponent controls to add a mana of a type that land could produce, and has no mana without one; at two to
-//! four seats, and each game replays to its live state.
+//! four seats, and each game replays to its live state. A bot paying the upkeep counts the extra as the payment does,
+//! so whatever it answers, with any number of Islands, snow or not, and any age, is taken.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -216,4 +217,59 @@ fn benthic_explorers_needs_a_tapped_opponents_land(#[values(2, 3, 4)] seats: usi
         "no tapped land of an opponent, no mana"
     );
     assert_eq!(driver.state().player(PlayerId(0)).unwrap().life(), 20);
+}
+
+#[rstest]
+fn a_bot_pays_snowfalls_upkeep_as_the_payment_counts_it(
+    #[values(2, 4)] seats: usize,
+    #[values(false, true)] snow: bool,
+    #[values(1, 2, 3)] islands: usize,
+    #[values(0, 1, 2, 3)] age: u32,
+) {
+    let snowfall = with_counters(
+        ready(card("Snowfall").unwrap()),
+        CounterKind::Other("age".to_owned()),
+        age,
+    );
+    let mut battlefield = vec![snowfall];
+    battlefield.extend((0..islands).map(|_| ready(an_island(snow))));
+    let scenario = Scenario::new(seats).battlefield(0, battlefield);
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    driver
+        .idle_until(1 + u32::try_from(seats).unwrap(), Step::Upkeep)
+        .unwrap();
+    let mut asked = false;
+    for _ in 0..60 {
+        let decision = driver.decision().unwrap().clone();
+        match &decision.kind {
+            DecisionKind::YesNo(options) => {
+                let yes = !options.only_no;
+                driver.answer(Answer::YesNo(YesNoChoice(yes))).unwrap();
+            }
+            DecisionKind::PayMana(_) if !asked => {
+                asked = true;
+                for seed in 0..32 {
+                    let mut bot = mtg_testkit::bot::RandomBot::new(seed, 0);
+                    let answer = bot.choose_in(&decision, driver.state());
+                    let mut engine = driver.engine().clone();
+                    let result =
+                        mtg_testkit::bot::apply_answer(&mut engine, &decision, answer.clone());
+                    assert!(result.is_ok(), "seed {seed}: {answer:?}: {result:?}");
+                }
+                driver.answer(Answer::PayMana(PayChoice::Auto)).unwrap();
+            }
+            DecisionKind::Priority(_) if driver.state().stack().is_empty() => break,
+            _ => {
+                driver.answer_passively().unwrap();
+            }
+        }
+    }
+    let per_island = if snow { 3 } else { 2 };
+    let payable = (age + 1) as usize <= islands * per_island;
+    assert_eq!(
+        asked, payable,
+        "the upkeep is asked exactly when the Islands can pay it"
+    );
+    assert_eq!(on_battlefield(&driver, "Snowfall"), payable);
+    replays(&driver);
 }
