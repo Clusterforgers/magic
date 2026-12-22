@@ -133,6 +133,7 @@ mod recipe;
 mod recorder;
 mod records;
 pub mod registry;
+mod reload;
 pub mod replay;
 mod running;
 mod seat_deck;

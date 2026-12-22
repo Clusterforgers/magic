@@ -101,6 +101,7 @@ mod pg_join_http;
 mod pg_lobby;
 mod pg_lobby_rejoin;
 mod pg_lobby_teams;
+mod pg_lost_log;
 mod pg_manual_play;
 mod pg_migrations;
 mod pg_open_seats;
