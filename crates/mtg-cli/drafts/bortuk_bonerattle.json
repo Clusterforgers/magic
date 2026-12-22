@@ -46,33 +46,8 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Target": 0 },
-                      "selector": [
-                        {
-                          "Compare": {
-                            "stat": "ManaValue",
-                            "op": "Gt",
-                            "to": {
-                              "Distinct": {
-                                "of": [{ "Type": "Land" }, { "ControlledBy": "You" }],
-                                "stat": "BasicLandTypes"
-                              }
-                            }
-                          }
-                        }
-                      ],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
+                  "then": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }],
+                  "otherwise": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
                 }
               }
             ]

@@ -303,6 +303,10 @@ pub fn texts(first: &Ability, second: &Ability) -> Vec<String> {
     if !chosen.is_empty() {
         return chosen;
     }
+    let only_when = super::df1_pairs::df1_pair_texts(first, second);
+    if !only_when.is_empty() {
+        return only_when;
+    }
     if let Some(one) = super::r6c_pairs::merged(first, second) {
         let written = super::render::written_variants(&one);
         if !written.is_empty() {

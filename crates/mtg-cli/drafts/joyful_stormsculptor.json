@@ -32,7 +32,19 @@
         {
           "Triggered": {
             "when": { "SpellCast": { "what": [{ "HasKeyword": "Convoke" }], "by": "You" } },
-            "effects": [{ "DealDamage": { "to": "Opponents", "amount": 1 } }]
+            "effects": [
+              {
+                "DealDamage": {
+                  "to": {
+                    "Union": [
+                      "Opponents",
+                      { "Each": [{ "Type": "Battle" }, { "ProtectedBy": "Opponents" }] }
+                    ]
+                  },
+                  "amount": 1
+                }
+              }
+            ]
           }
         }
       ]

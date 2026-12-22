@@ -44,6 +44,8 @@ struct Site {
     sum: bool,
     /// The join.
     join: Join,
+    /// Whether the groups are of a target of several objects ("one, two, or three target white and/or blue creatures").
+    several: bool,
     /// What stands in the group's place for each group: the items spliced into the list, or the count in the sum's place.
     members: Vec<Vec<Value>>,
     /// The `AnyOf` item or the sum, every copy of which gives way to the group.
@@ -53,8 +55,8 @@ struct Site {
 /// What the walk knows of the place it is at.
 #[derive(Debug, Clone, Copy, Default)]
 struct Context {
-    /// Inside a target's description.
-    target: bool,
+    /// Inside a target's description: whether the target is of several objects.
+    target: Option<bool>,
     /// Inside the objects a change applies to.
     affected: bool,
     /// Inside a comparison: whether it asks for one object or none ("you control a ...", "no opponent controls a ...").
@@ -90,6 +92,7 @@ pub(super) fn cp8_union_wordings(
     }
     let joins: Vec<&str> = match site.join {
         Join::All => vec!["and"],
+        Join::One if site.several => vec!["or", "and/or"],
         Join::One => vec!["or"],
         Join::Number if site.sum => vec!["plus"],
         Join::Number if members.iter().all(|member| member.len() == 1) => vec!["or", "and/or"],
@@ -185,7 +188,10 @@ fn find(value: &Value, context: Context) -> Option<Site> {
             for (key, child) in map {
                 let mut inner = context;
                 match key.as_str() {
-                    "targets" => inner.target = true,
+                    "targets" => inner.target = Some(false),
+                    "what" if context.target.is_some() => {
+                        inner.target = Some(several(map.get("bounds")));
+                    }
                     "affected" => inner.affected = true,
                     "Greatest" => inner.greatest = true,
                     "Compare" if child.get("left").is_some() => {
@@ -235,6 +241,13 @@ fn asks_for_one(compare: &Value) -> bool {
     )
 }
 
+/// Whether a target's bounds let it be several objects: up to two, X, any number.
+fn several(bounds: Option<&Value>) -> bool {
+    bounds
+        .and_then(|bounds| bounds.get("max"))
+        .is_some_and(|max| max.as_i64() != Some(1))
+}
+
 /// A group made of groups in a list of qualities, with the join of the place.
 fn list_site(list: &Value, key: &str, context: Context) -> Option<Site> {
     let items = list.as_array()?;
@@ -243,7 +256,7 @@ fn list_site(list: &Value, key: &str, context: Context) -> Option<Site> {
         (2..=4).contains(&parts.len()).then_some((at, parts))
     })?;
     let union = items.get(at)?.clone();
-    let join = if context.target {
+    let join = if context.target.is_some() {
         Join::One
     } else if let Some(one) = context.compared {
         if !one {
@@ -260,6 +273,7 @@ fn list_site(list: &Value, key: &str, context: Context) -> Option<Site> {
     Some(Site {
         sum: false,
         join,
+        several: context.target == Some(true),
         members: parts.iter().map(together).collect(),
         union,
     })
@@ -282,6 +296,7 @@ fn sum_site(sum: &Value, context: Context) -> Option<Site> {
     Some(Site {
         sum: true,
         join,
+        several: false,
         members: vec![vec![first.clone()], vec![second.clone()]],
         union: serde_json::json!({ "Sum": sum }),
     })
@@ -389,7 +404,7 @@ fn many(word: &str) -> &str {
 }
 
 /// The words of a text, a period or a comma at a word's end a word of its own.
-fn words(text: &str) -> Vec<String> {
+pub(super) fn words(text: &str) -> Vec<String> {
     let mut found = Vec::new();
     for word in text.split(' ') {
         match word.strip_suffix(['.', ',']) {
@@ -404,7 +419,7 @@ fn words(text: &str) -> Vec<String> {
 }
 
 /// The text of words, with no space before a period or a comma.
-fn text_of(words: &[String]) -> String {
+pub(super) fn text_of(words: &[String]) -> String {
     let mut text = String::new();
     for word in words {
         if !text.is_empty() && word != "." && word != "," {
@@ -416,7 +431,7 @@ fn text_of(words: &[String]) -> String {
 }
 
 /// Words that open a group in the print with a capital only at the start of a sentence.
-const PLAIN: [&str; 44] = [
+pub(super) const PLAIN: [&str; 45] = [
     "other",
     "another",
     "each",
@@ -459,6 +474,7 @@ const PLAIN: [&str; 44] = [
     "green",
     "colorless",
     "multicolored",
+    "modified",
     "up",
     "an",
 ];
@@ -555,6 +571,22 @@ fn phrase(words: &[String]) -> bool {
         })
 }
 
+/// The groups of one object each joined by "or" with the article said once, before the first ("an artifact or
+/// creature you control"), when each group opens with one.
+fn bare_after_first(groups: &[Vec<String>], join: &str) -> Option<Vec<Vec<String>>> {
+    let article = |group: &Vec<String>| {
+        group.len() > 1 && matches!(group[0].to_lowercase().as_str(), "a" | "an")
+    };
+    if join == "and" || join == "plus" || groups.len() < 2 || !groups.iter().all(article) {
+        return None;
+    }
+    let mut bare = groups.to_vec();
+    for group in bare.iter_mut().skip(1) {
+        group.remove(0);
+    }
+    Some(bare)
+}
+
 /// The texts of wordings that differ in the words of their groups, joined: the shared words before and after said once,
 /// up to three of them said with each group, in the order of the groups and the other way round.
 fn joined(texts: &[&str], join: &str, found: &mut Vec<String>) {
@@ -632,13 +664,16 @@ fn joined(texts: &[&str], join: &str, found: &mut Vec<String>) {
                         }
                     })
                     .collect();
-                for tail in &tails {
-                    let mut words = head.to_vec();
-                    words.extend(listed(&groups, join));
-                    words.extend(tail.iter().cloned());
-                    let text = text_of(&words);
-                    if !found.contains(&text) {
-                        found.push(text);
+                let bare = bare_after_first(&groups, join);
+                for groups in std::iter::once(&groups).chain(bare.as_ref()) {
+                    for tail in &tails {
+                        let mut words = head.to_vec();
+                        words.extend(listed(groups, join));
+                        words.extend(tail.iter().cloned());
+                        let text = text_of(&words);
+                        if !found.contains(&text) {
+                            found.push(text);
+                        }
                     }
                 }
             }
