@@ -1,4 +1,4 @@
-//! Goal: a draft counts as `Read` only when a player approved the exact rules and text and as `Unverified` while it waits for that read, by the precedence of the Read tier (a Verified rules file or compiled row, a running whole draft, a Partial, Manual or Stale rules file, any other compiled row, nothing; a whole rules file written for another text plays on `Unverified`), the hash of a read moves with the text and the draft, `Read` and `Unverified` are counted apart in a deck and on the wire, and no Verified number of the corpus changes.
+//! Goal: a draft counts as `Read` only when a player approved the exact rules and text and as `Unverified` while it waits for that read, by the precedence of the Read tier (a Verified rules file or compiled row, a running whole draft, a Partial, Manual or Stale rules file, any other compiled row, nothing; a whole rules file, or behind it a whole draft, written for another text of the same faces plays on `Unverified`), the hash of a read moves with the text and the draft, `Read` and `Unverified` are counted apart in a deck and on the wire, and no Verified number of the corpus changes.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -17,6 +17,7 @@ use mtg_cards::generated::{Generation, generate};
 use mtg_cards::load::{GeneratedRules, Library, Source, canonical, slug};
 use mtg_cards::support::{
     Caps, PrintedCard, PrintedFace, Support, SupportRecord, oracle_fingerprint, read_hash,
+    written_read_hash,
 };
 use mtg_cards::value::Amount;
 use mtg_cards::{CardDefinition, DraftRules, ReadState};
@@ -445,7 +446,7 @@ fn after_an_erratum(shown: &PrintedCard) -> PrintedCard {
     ReadState::Approved,
     true,
     ReadState::Pending,
-    Support::Manual
+    Support::Unverified
 )]
 #[case::the_text_changed_after_the_wrong(
     ReadState::Wrong,
@@ -509,7 +510,7 @@ fn a_draft_edited_after_its_approval_is_read_again() {
 }
 
 #[test]
-fn a_draft_written_for_another_text_is_ignored_even_when_its_hash_is_current() {
+fn a_draft_written_for_another_text_is_never_read_even_when_its_hash_is_current() {
     let (mut card, shown) = bolt();
     card.faces[0].oracle_fingerprint = oracle_fingerprint("Lightning Bolt deals 2 damage.");
     let row = DraftRules {
@@ -529,8 +530,115 @@ fn a_draft_written_for_another_text_is_ignored_even_when_its_hash_is_current() {
     );
     assert_eq!(
         library.support(&shown, &Caps::everything()).support,
-        Support::Manual
+        Support::Unverified
     );
+}
+
+/// How the card's text or faces changed since its whole draft was written.
+#[derive(Debug, Clone, Copy)]
+enum Change {
+    /// Other words on the same faces.
+    Text,
+    /// Other words, and the face has another name.
+    Renamed,
+    /// Other words, and a second face.
+    SecondFace,
+}
+
+fn changed(shown: &PrintedCard, change: Change) -> PrintedCard {
+    let mut now = after_an_erratum(shown);
+    match change {
+        Change::Text => {}
+        Change::Renamed => now.faces[0].name = "Lightning Strike".into(),
+        Change::SecondFace => now.faces.push(PrintedFace {
+            name: "Thunder".into(),
+            ..PrintedFace::default()
+        }),
+    }
+    now
+}
+
+/// Rules of the card for the text it has now or an older one, `shape` being how whole they are.
+fn rules_for(text: &str, shape: Shape) -> Library {
+    let mut card = shaped(shape);
+    card.faces[0].oracle_fingerprint = oracle_fingerprint(text);
+    Library::from_sources(&[Source {
+        path: format!("cards/{}.json", slug(&card.name)),
+        text: canonical(&card),
+    }])
+    .unwrap()
+}
+
+/// A whole draft written for an older text of the same faces plays on, `Unverified` whatever its old read, unless it was
+/// found wrong or the engine cannot run it.
+#[rstest]
+#[case::pending(Draft::Pending, Change::Text, Caps::everything(), true)]
+#[case::approved(Draft::Approved, Change::Text, Caps::everything(), true)]
+#[case::found_wrong(Draft::Wrong, Change::Text, Caps::everything(), false)]
+#[case::a_renamed_face(Draft::Approved, Change::Renamed, Caps::everything(), false)]
+#[case::a_second_face(Draft::Approved, Change::SecondFace, Caps::everything(), false)]
+#[case::the_engine_lacks_the_damage(
+    Draft::Pending,
+    Change::Text,
+    Caps::from_names(["Ability.Spell"]),
+    false
+)]
+fn a_whole_draft_written_for_another_text_plays_on_unverified(
+    #[case] draft: Draft,
+    #[case] change: Change,
+    #[case] caps: Caps,
+    #[case] plays: bool,
+) {
+    let (_, shown) = bolt();
+    let now = changed(&shown, change);
+    let library = with_draft(&Library::default(), draft, &shown);
+
+    let record = library.support(&now, &caps);
+    let definition = library.assemble(&now, &caps).definition;
+
+    assert_eq!(library.decided_by_draft(&now, &caps), plays);
+    assert_eq!(record.support == Support::Unverified, plays, "{record:?}");
+    assert_eq!((definition.read, definition.unverified.0), (plays, plays));
+    assert_eq!(definition.rules.len(), usize::from(plays));
+    // There is nothing to read until the draft is written for the new text.
+    assert_eq!(library.draft_state(&now, &caps), None);
+}
+
+/// Against a rules file, a draft written for an older text goes behind one that plays, itself drifted or not, and before
+/// one that leaves lines to the table.
+#[rstest]
+#[case::a_current_file("now", Shape::Whole, Support::Verified, false)]
+#[case::a_file_for_the_older_text("old", Shape::Whole, Support::Unverified, false)]
+#[case::a_current_partial_file("now", Shape::Partial, Support::Unverified, true)]
+#[case::a_partial_file_for_the_older_text("old", Shape::Partial, Support::Unverified, true)]
+#[case::a_current_manual_file("now", Shape::Manual, Support::Unverified, true)]
+fn a_rules_file_that_plays_goes_before_a_draft_written_for_another_text(
+    #[case] written_for: &str,
+    #[case] shape: Shape,
+    #[case] expected: Support,
+    #[case] draft_decides: bool,
+) {
+    let (_, shown) = bolt();
+    let now = after_an_erratum(&shown);
+    let text = if written_for == "now" { &now } else { &shown };
+    let file = rules_for(&text.faces[0].oracle_text, shape);
+    let library = with_draft(&file, Draft::Pending, &shown);
+    let caps = Caps::everything();
+
+    assert_eq!(library.support(&now, &caps).support, expected);
+    assert_eq!(library.decided_by_draft(&now, &caps), draft_decides);
+}
+
+/// The hash a draft was written with is its read hash while its text is current, and does not move with the text.
+#[test]
+fn the_hash_a_draft_was_written_with_outlives_a_change_of_the_text() {
+    let (card, shown) = bolt();
+    assert_eq!(written_read_hash(&card), read_hash(&shown, &card));
+    assert_ne!(
+        written_read_hash(&card),
+        read_hash(&after_an_erratum(&shown), &card)
+    );
+    assert_ne!(written_read_hash(&card), written_read_hash(&edited()));
 }
 
 #[test]

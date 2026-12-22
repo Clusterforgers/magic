@@ -11,7 +11,7 @@ use mtg_cards::card::Card;
 use mtg_cards::compile::compile;
 use mtg_cards::load::{Library, LoadError};
 use mtg_cards::proposal::partial::{LedgerLine, PartialProof};
-use mtg_cards::support::{Support, read_hash, support};
+use mtg_cards::support::{Support, drifted_support, read_hash, support, written_read_hash};
 use mtg_cards::{Caps, CardDefinition, DraftRules, PrintedCard, ReadState};
 use mtg_db::{Database, DraftKey, NewDraft};
 use mtg_import::ids::OracleId;
@@ -110,7 +110,7 @@ impl DraftMeta {
 pub enum Misfit {
     /// The rules fail a check of the loader or are not whole (a status other than `full`, a `Manual` ability).
     Unloadable(String),
-    /// Written for another text: a face's name or fingerprint differs from the stored card's.
+    /// Written for another text and not playable on it: the card's faces changed, or the draft is partial.
     Stale,
     /// A `Verified` reading, or a rules file the draft does not outrank, already runs the card.
     Outranked,
@@ -192,7 +192,8 @@ pub fn corpus_outranks(library: &Library, printed: &PrintedCard, caps: &Caps, wh
 }
 
 /// Whether each draft fits its stored card, in the order of `items`: it loads as a draft (a whole rules file), is
-/// written for the stored text, and no `Verified` reading or rules file ([`corpus_outranks`]) runs the card without it.
+/// written for the stored text (a whole one may be for an older text of the same faces), and no `Verified` reading or
+/// rules file ([`corpus_outranks`]) runs the card without it.
 pub fn misfits(
     library: &Library,
     caps: &Caps,
@@ -216,12 +217,21 @@ pub fn misfits_proved(library: &Library, caps: &Caps, items: &[DraftItem]) -> Ve
         if let Some(message) = broken.get(printed.oracle_id.as_str()) {
             return Some(Misfit::Unloadable(message.clone()));
         }
-        if support(Some(card), printed, caps).support == Support::Stale {
+        // A whole draft outlives a change of the text (`Draft::drifted`), whatever the engine lacks today.
+        let drifted = support(Some(card), printed, caps).support == Support::Stale;
+        if drifted
+            && (proof.is_some() || drifted_support(card, printed, &Caps::everything()).is_none())
+        {
             return Some(Misfit::Stale);
         }
         let compiled = compile(printed).card;
         let verified = support(compiled.as_ref(), printed, caps).support == Support::Verified;
-        (verified || corpus_outranks(library, printed, caps, proof.is_none()))
+        // A rules file that itself plays on for the older text goes before such a draft.
+        let file_plays = drifted
+            && library
+                .card(&printed.oracle_id)
+                .is_some_and(|rules| drifted_support(rules, printed, caps).is_some());
+        (verified || file_plays || corpus_outranks(library, printed, caps, proof.is_none()))
             .then_some(Misfit::Outranked)
     })
 }
@@ -469,7 +479,8 @@ pub fn fitting(
                 let meta = metas.get(slug).cloned().unwrap_or_default();
                 let draft = NewDraft {
                     oracle_id: OracleId(printed.oracle_id.clone()),
-                    read_hash: read_hash(printed, card),
+                    // The hash it was written with, so a draft and its verdicts outlive a change of the text.
+                    read_hash: written_read_hash(card),
                     rules: serde_json::to_value(card).unwrap_or_default(),
                     source: meta.source_or(None),
                     oracle_matches: meta.oracle_matches,

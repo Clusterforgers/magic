@@ -595,7 +595,8 @@ impl Library {
     ///
     /// Rules that read back as other text than the card (a compiled row or a draft) play by hand with the reason
     /// `readback:Differs`; the hand-written corpus is held to the same read back by its tests. A whole rules file written
-    /// for another text that no draft replaces plays as `Unverified` while the engine runs it (`drifted_support`).
+    /// for another text that no draft replaces plays as `Unverified` while the engine runs it (`drifted_support`), and so
+    /// does a whole draft written for another text that no playing rules file replaces ([`Draft::drifted`]).
     fn decide(&self, printed: &PrintedCard, caps: &Caps) -> (Option<&Card>, SupportRecord, bool) {
         let (record, from_draft) = self.decisions.get(
             printed,
@@ -661,6 +662,13 @@ impl Library {
         {
             record = unverified;
         }
+        // So does a whole draft, behind a rules file that plays.
+        if let Some(draft) = self.drafts.get(id)
+            && !self.outranks_draft(id, rules, &record, draft)
+            && let Some(unverified) = draft.drifted(printed, caps)
+        {
+            return (Some(&draft.card), unverified, true);
+        }
         (rules, record, false)
     }
 
@@ -668,6 +676,11 @@ impl Library {
     /// running draft (approved, trusted or pending), then any other compiled row; nothing if none of them is there.
     pub fn support(&self, printed: &PrintedCard, caps: &Caps) -> SupportRecord {
         self.decide(printed, caps).1
+    }
+
+    /// Whether the card's draft decides it (see [`Library::support`]).
+    pub fn decided_by_draft(&self, printed: &PrintedCard, caps: &Caps) -> bool {
+        self.decide(printed, caps).2
     }
 
     /// The definition of an imported card with the rules that decide it (see [`Library::support`]), if any.
