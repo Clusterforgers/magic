@@ -271,7 +271,12 @@ fn a_changed_oracle_text_plays_the_card_unverified_and_reports_it() {
     let record = library.support(&bolt, &Caps::everything());
     assert_eq!(record.support, Support::Unverified);
     assert_eq!(
-        support(library.card_by_name("Lightning Bolt"), &bolt, &Caps::everything()).support,
+        support(
+            library.card_by_name("Lightning Bolt"),
+            &bolt,
+            &Caps::everything()
+        )
+        .support,
         Support::Stale,
         "the file alone is written for another text"
     );

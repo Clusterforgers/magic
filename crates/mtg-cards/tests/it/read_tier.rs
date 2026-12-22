@@ -214,7 +214,11 @@ fn with_draft(library: &Library, draft: Draft, shown: &PrintedCard) -> Library {
     Draft::Pending,
     Support::Unverified
 )]
-#[case::a_stale_file_plays_on_unverified(Rules::File(Shape::Stale), Draft::None, Support::Unverified)]
+#[case::a_stale_file_plays_on_unverified(
+    Rules::File(Shape::Stale),
+    Draft::None,
+    Support::Unverified
+)]
 #[case::a_wrong_draft_leaves_a_stale_file_unverified(
     Rules::File(Shape::Stale),
     Draft::Wrong,
@@ -311,7 +315,8 @@ fn a_file_written_for_another_text_plays_on_only_while_whole(
     let (_, shown) = bolt();
     let mut card = shaped(shape);
     for face in &mut card.faces {
-        face.oracle_fingerprint = oracle_fingerprint("Lightning Bolt deals 2 damage to any target.");
+        face.oracle_fingerprint =
+            oracle_fingerprint("Lightning Bolt deals 2 damage to any target.");
     }
     let source = Source {
         path: format!("cards/{}.json", slug(&card.name)),
@@ -322,8 +327,15 @@ fn a_file_written_for_another_text_plays_on_only_while_whole(
     let definition = library.assemble(&shown, &caps).definition;
     assert_eq!(record.support, expected);
     let unverified = expected == Support::Unverified;
-    assert_eq!((definition.read, definition.unverified.0), (unverified, unverified));
-    assert_eq!(definition.rules.len(), usize::from(unverified), "the old rules run");
+    assert_eq!(
+        (definition.read, definition.unverified.0),
+        (unverified, unverified)
+    );
+    assert_eq!(
+        definition.rules.len(),
+        usize::from(unverified),
+        "the old rules run"
+    );
 }
 
 #[test]

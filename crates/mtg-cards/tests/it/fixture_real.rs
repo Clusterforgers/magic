@@ -202,7 +202,10 @@ fn update_fixtures(file: &Path) {
             written += 1;
         }
     }
-    eprintln!("{written} fixture records rewritten from {}", file.display());
+    eprintln!(
+        "{written} fixture records rewritten from {}",
+        file.display()
+    );
 }
 
 fn card() -> Value {
@@ -279,8 +282,14 @@ fn a_record_that_differs_is_rewritten_as_the_download_holds_it(
     assert_eq!(text.is_some(), rewrites, "{text:?}");
     if let Some(text) = text {
         assert_eq!(serde_json::from_str::<Value>(&text).unwrap(), real);
-        assert!(text.starts_with("{\n  \"") && text.ends_with("\n}\n"), "{text}");
-        assert!(differences(&serde_json::from_str(&text).unwrap(), &real).is_empty());
+        assert!(
+            text.starts_with("{\n  \"") && text.ends_with("\n}\n"),
+            "{text}"
+        );
+        assert_eq!(
+            differences(&serde_json::from_str(&text).unwrap(), &real),
+            Vec::<String>::new()
+        );
     }
 }
 

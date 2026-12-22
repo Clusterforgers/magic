@@ -585,7 +585,9 @@ pub(crate) fn drifted_support(
             .iter()
             .zip(&printed.faces)
             .all(|(rules, face)| rules.name == face.name);
-    if card.impl_status != ImplStatus::Full || !same_faces || !printed_gaps(printed, caps).is_empty()
+    if card.impl_status != ImplStatus::Full
+        || !same_faces
+        || !printed_gaps(printed, caps).is_empty()
     {
         return None;
     }

@@ -486,10 +486,18 @@ fn rewrite_records(file: &Path, differing: &[(&Item, &PrintedCard)]) -> Vec<Stri
             continue;
         };
         let record = &records[&item.printed.oracle_id];
-        fs::write(dir().join(FIXTURES).join(format!("{}.json", item.slug)), record).unwrap();
+        fs::write(
+            dir().join(FIXTURES).join(format!("{}.json", item.slug)),
+            record,
+        )
+        .unwrap();
         fs::write(dir().join(format!("{}.json", item.slug)), canonical(&card)).unwrap();
     }
-    eprintln!("{} draft records rewritten from {}", differing.len() - problems.len(), file.display());
+    eprintln!(
+        "{} draft records rewritten from {}",
+        differing.len() - problems.len(),
+        file.display()
+    );
     problems
 }
 
