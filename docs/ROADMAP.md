@@ -63,6 +63,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (un33c) Stickers left: named sticker kinds (Bird Gets the Worm, O-Saurus, Rocketship), "whenever you put a sticker" (Make a Splash), "with a name sticker on it", stickers kept through public zones
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 - [ ] (t3c) DSL amounts for what an earlier effect did and for a cost's mana value, and a partner by creature type (Foul-Tongue Shriek, The Knight of Land Drops)
+- [ ] (inv3f) Chandra, Awakened Inferno's −3 deals its damage to each non-Elemental creature without an engine error when a Zombie token that Kry Shield and Aspirant's Ascent targeted this turn is among them (now `action_cost 1 4 103 --invariants`: "event does not apply: ObjectId(509) cannot be dealt damage")
 - [ ] (cg1) Gate: every corpus card is Verified or played through manual clauses, fuzz games with a deck from each cluster pass every invariant, and a four-seat Commander game plays from the lobby to a winner in the web
 
 ## Tooling
