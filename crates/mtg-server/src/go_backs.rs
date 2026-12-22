@@ -268,12 +268,9 @@ impl<S: EventStore> GameActor<S> {
         if stops.full_control(seat) == FullControlMode::Off {
             stops.set_full_control(seat, FullControlMode::NextWindow);
         }
-        self.publish_with(step, yields, stops).await?;
-        let Phase::Running(running) = &self.phase else {
-            return Ok(false);
-        };
-        // A step that could not be saved is undone, and the pass is on offer again.
-        Ok(self.go_backs.offer(&running.engine, seat).as_ref() != Ok(offer))
+        // A step that could not be saved is undone, and the pass is on offer again, or the game went back to the stored
+        // log.
+        self.publish_with(step, yields, stops).await
     }
 
     /// After a step: withdraws a request the step made moot, asks each person who passed since it was opened, and tells

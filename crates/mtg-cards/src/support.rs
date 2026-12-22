@@ -239,10 +239,25 @@ pub fn implementation_hash(card: &Card) -> String {
 /// oracle fingerprint and the implementation hash of the draft. A changed draft or an erratum gives a new hash, so the
 /// verdicts on the old one count for nothing; the engine's `Caps` do not enter it.
 pub fn read_hash(printed: &PrintedCard, draft: &Card) -> String {
-    let current = current_fingerprints(printed);
+    read_hash_of(&printed.oracle_id, &current_fingerprints(printed), draft)
+}
+
+/// The [`read_hash`] a draft has for the text it was written for, by its own face fingerprints: that of today for a current
+/// draft, and still the one its verdicts were given on once the card's text changed.
+pub fn written_read_hash(draft: &Card) -> String {
+    let written: Vec<String> = draft
+        .faces
+        .iter()
+        .map(|face| face.oracle_fingerprint.clone())
+        .collect();
+    read_hash_of(&draft.oracle_id, &written, draft)
+}
+
+/// The hash of a read of `draft` on faces with these fingerprints.
+fn read_hash_of(oracle_id: &str, faces: &[String], draft: &Card) -> String {
     let implementation = read_implementation_hash(draft);
-    let mut parts: Vec<&[u8]> = vec![printed.oracle_id.as_bytes()];
-    parts.extend(current.iter().map(String::as_bytes));
+    let mut parts: Vec<&[u8]> = vec![oracle_id.as_bytes()];
+    parts.extend(faces.iter().map(String::as_bytes));
     parts.push(implementation.as_bytes());
     digest(&parts)
 }
@@ -571,14 +586,10 @@ pub(crate) fn read_support(
     })
 }
 
-/// The `Unverified` record of a whole rules file written for another text of the card (`Stale`): its rules go on playing
-/// automatically, shown as not checked, until they are written for the current text. `None` while the file is not
+/// The `Unverified` record of a whole rules file or draft written for another text of the card (`Stale`): its rules go on
+/// playing automatically, shown as not checked, until they are written for the current text. `None` while the file is not
 /// whole, its faces are not the card's by name, or the engine lacks a primitive it uses or a printed characteristic.
-pub(crate) fn drifted_support(
-    card: &Card,
-    printed: &PrintedCard,
-    caps: &Caps,
-) -> Option<SupportRecord> {
+pub fn drifted_support(card: &Card, printed: &PrintedCard, caps: &Caps) -> Option<SupportRecord> {
     let same_faces = card.faces.len() == printed.faces.len()
         && card
             .faces

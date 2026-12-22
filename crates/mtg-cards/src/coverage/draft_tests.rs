@@ -1,4 +1,4 @@
-//! Goal: a draft counts by its read when no `Verified` reading or rules file outranks it (a `Partial`, `Manual` or `Stale` file gives way to a whole draft; `Read` once approved, `Unverified` while a draft the engine runs is pending, waiting while one that does not run is pending or stale, by hand when wrong or when the engine lacks a primitive), and the tally counts `Read`, `Unverified` and the waiting cards apart from `Partial` and `Manual`.
+//! Goal: a draft counts by its read when no `Verified` reading or rules file outranks it (a `Partial`, `Manual` or `Stale` file gives way to a whole draft; `Read` once approved, `Unverified` while a draft the engine runs is pending, waiting while one that does not run is pending, `Unverified` too when a whole one was written for an older text and no playing rules file goes before it, by hand when wrong or when the engine lacks a primitive), and the tally counts `Read`, `Unverified` and the waiting cards apart from `Partial` and `Manual`.
 use super::*;
 use crate::ability::Ability;
 use crate::card::{Face, Span};
@@ -210,6 +210,50 @@ fn a_rules_file_outranks_a_whole_draft_only_when_verified(
 
     assert_eq!((result.support, result.waiting), (support, false));
     assert_eq!(result.rules, rules);
+}
+
+/// A whole draft written for an older text counts as `Unverified`, by its own rules, behind a rules file that plays.
+#[rstest]
+#[case::no_file(ReadState::Approved, None, Support::Unverified, RulesSource::Draft)]
+#[case::found_wrong(ReadState::Wrong, None, Support::Manual, RulesSource::Compiled)]
+#[case::a_file_for_the_older_text(
+    ReadState::Pending,
+    Some(ImplStatus::Full),
+    Support::Unverified,
+    RulesSource::HandWritten
+)]
+#[case::a_manual_file(
+    ReadState::Pending,
+    Some(ImplStatus::Manual),
+    Support::Unverified,
+    RulesSource::Draft
+)]
+fn a_draft_written_for_an_older_text_counts_as_unverified(
+    #[case] read: ReadState,
+    #[case] file: Option<ImplStatus>,
+    #[case] support: Support,
+    #[case] rules: RulesSource,
+) {
+    let old = sorcery("Draw a card.");
+    let shown = sorcery("Wish for a card.");
+    let files = file.map_or_else(Library::default, |status| {
+        let mut card = filed(&old, status);
+        if status == ImplStatus::Manual {
+            card.faces[0].abilities.clear();
+        }
+        Library::from_sources(&[Source {
+            path: "cards/test_card.json".into(),
+            text: canonical(&card),
+        }])
+        .unwrap_or_else(|errors| panic!("{errors}"))
+    });
+    let library = with_draft(&files, draft_of(&old, read, None));
+
+    let result = judged(&shown, &library, &caps());
+
+    assert_eq!((result.support, result.rules), (support, rules));
+    assert_eq!(result.blockers.is_empty(), support == Support::Unverified);
+    assert_eq!(result.waiting, support == Support::Manual);
 }
 
 #[rstest]

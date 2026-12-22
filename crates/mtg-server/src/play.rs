@@ -128,17 +128,18 @@ impl<S: EventStore> GameActor<S> {
     pub(crate) async fn publish(&mut self, step: Step) -> Result<(), Fatal> {
         let yields = self.yields.clone();
         let stops = self.stops.clone();
-        self.publish_with(step, yields, stops).await
+        self.publish_with(step, yields, stops).await.map(drop)
     }
 
     /// [`publish`](GameActor::publish) with the yields and the stops the step starts from, which are kept only if
-    /// it is saved.
+    /// it is saved; tells whether it was. A step that was not is undone, or gave way to the game as stored when the log
+    /// does not end where the game does ([`GameActor::reload`]).
     pub(crate) async fn publish_with(
         &mut self,
         step: Step,
         mut yields: Yields,
         mut stops: Stops,
-    ) -> Result<(), Fatal> {
+    ) -> Result<bool, Fatal> {
         let Step {
             before,
             checkpoint,
@@ -161,7 +162,7 @@ impl<S: EventStore> GameActor<S> {
             self.go_backs.cut(from_seq);
         }
         let Phase::Running(running) = &mut self.phase else {
-            return Ok(());
+            return Ok(false);
         };
         let skipped = running.skip_idle(&mut events, &mut stops, &mut yields);
         let halt = skipped.as_ref().ok().copied().unwrap_or(Halt::Ask);
@@ -171,7 +172,7 @@ impl<S: EventStore> GameActor<S> {
             Err(error) => Err(CommitError::from(error)),
         };
         let Phase::Running(running) = &mut self.phase else {
-            return Ok(());
+            return Ok(false);
         };
         match committed {
             Ok(mut batches) => {
@@ -204,14 +205,18 @@ impl<S: EventStore> GameActor<S> {
                     self.announce(batches, notices, next);
                 }
                 self.times.announce += started.elapsed();
-                Ok(())
+                Ok(true)
             }
             Err(error) => {
                 // Without the undo the game would run ahead of its record, so stop instead.
                 running.engine.restore(checkpoint).map_err(|_| Fatal)?;
                 running.restore_banks(banks, times);
-                self.refuse(origin, error.into_rejection());
-                Ok(())
+                if let CommitError::Store(StoreError::OutOfOrder { from_seq, stored }) = error {
+                    self.reload(origin, from_seq, stored).await;
+                } else {
+                    self.refuse(origin, error.into_rejection());
+                }
+                Ok(false)
             }
         }
     }

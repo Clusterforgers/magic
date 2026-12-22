@@ -7,7 +7,8 @@ use crate::card::Card;
 use crate::proposal::partial::PartialProof;
 use crate::proposal::{ClauseReport, differing};
 use crate::support::{
-    Caps, PrintedCard, Support, SupportRecord, partial_support, read_hash, read_support,
+    Caps, PrintedCard, Support, SupportRecord, drifted_support, partial_support, read_hash,
+    read_support, support,
 };
 
 /// What the verdicts on one `read_hash` come to: `wrong` when a counting verdict is `wrong`, else `approved` when one
@@ -132,6 +133,19 @@ impl Draft {
         }?;
         let marked = self.differs && self.proof.is_none();
         (marked || differs().is_empty()).then_some(record)
+    }
+
+    /// The `Unverified` record of a whole draft written for another text of the card, which plays on until it is written
+    /// for the new one, as a rules file does. No verdict on the old text counts as a read of this one, but a draft found
+    /// `wrong` stays by hand. `None` also for a current or a partial draft, one whose faces changed, or one the engine
+    /// cannot run.
+    pub fn drifted(&self, printed: &PrintedCard, caps: &Caps) -> Option<SupportRecord> {
+        let plays = self.proof.is_none()
+            && self.read != ReadState::Wrong
+            && support(Some(&self.card), printed, caps).support == Support::Stale;
+        plays
+            .then(|| drifted_support(&self.card, printed, caps))
+            .flatten()
     }
 
     /// The clauses of `printed` the draft reads back as other text: any one keeps it from playing automatically.

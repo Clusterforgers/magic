@@ -505,7 +505,8 @@ async fn the_list_follows_the_precons_and_the_cards_without_a_restart(pool: PgPo
         "short, and still taken"
     );
 
-    // Rules text on a card that had none: the deck holding it needs the table now.
+    // Rules text on a card that had none: its rules are for the older text and play on unverified, so the deck is no longer
+    // verified.
     database
         .importer()
         .import_cards(cards(
@@ -520,8 +521,9 @@ async fn the_list_follows_the_precons_and_the_cards_without_a_restart(pool: PgPo
         .unwrap();
     let changed = precons(&server).await.json();
     let bears = item(&changed, "tst-bears-pack");
-    assert_eq!(bears["state"], "manual_play");
+    assert_eq!(bears["state"], "read");
     assert_eq!(bears["summary"]["counts"]["verified"], 56);
+    assert_eq!(bears["summary"]["counts"]["unverified"], 4);
     assert_eq!(
         precon(&server, "tst-bears-pack").await.json()["precon"],
         *bears
