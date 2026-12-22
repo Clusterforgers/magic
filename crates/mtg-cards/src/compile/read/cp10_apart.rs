@@ -2,7 +2,8 @@
 //! and its own duration, joined by "and": "It gets +2/+2 until end of turn and can block an additional creature this
 //! turn.", "Until end of turn, target creature you control has base power and toughness X/X and becomes a Giant in
 //! addition to its other types." The writers word the effect as two effects of the same objects one after the other,
-//! and the second sentence joins the first without its subject.
+//! in either order, and the second sentence joins the first without its subject where each says its own change. An
+//! effect that changes card types or colors is never split: the print says those in one phrase of their own.
 
 use serde_json::{Value, json};
 
