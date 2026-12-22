@@ -111,6 +111,7 @@ mod r116_assimilate;
 mod r116_dilemma;
 mod r117_04_during;
 mod r117_random_recast;
+mod r1183_pay_and_pick;
 mod r118_02_stormdrake;
 mod r119_02_drain;
 mod r119_02_revealed;

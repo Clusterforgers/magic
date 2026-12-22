@@ -506,8 +506,10 @@ pub(super) enum Settled {
     Paid(Vec<Event>, Vec<ObjectId>),
 }
 
-/// The picks of the parts and the payment of the mana of a player who said yes, read from the journal in the order
-/// they were asked.
+/// The payment of the mana and the picks of the parts of a player who said yes, read from the journal in the order
+/// they were asked. The mana comes first (the costs are paid in any order, CR 601.2h), from the sources the parts would
+/// leave ([`Price::claimed`]): a pick then never takes what the mana needs (CR 118.3), and the taps and sacrifices of
+/// the payment never change a pick already asked.
 pub(super) fn settle<'a>(
     cx: &Cx<'_>,
     player: PlayerId,
@@ -516,6 +518,16 @@ pub(super) fn settle<'a>(
 ) -> Result<Settled, ResolveError> {
     let state = cx.state();
     let source = cx.scope.source.id;
+    if price.mana.is_some() {
+        match journal.next_if(|entry| entry.0 == player) {
+            Some((_, Choice::YesNo(true))) => {}
+            None => {
+                let claimed = price.claimed(state, player, source).unwrap_or_default();
+                return payment(cx, player, price, &claimed).map(Settled::Ask);
+            }
+            Some((_, other)) => return Err(unexpected(other, player)),
+        }
+    }
     let mut taken: Vec<Vec<ObjectId>> = Vec::new();
     for part in &price.parts {
         let Part::Pick(pick) = part else { continue };
@@ -570,16 +582,6 @@ pub(super) fn settle<'a>(
             Some((_, other)) => return Err(unexpected(other, player)),
         }
     }
-    if price.mana.is_some() {
-        match journal.next_if(|entry| entry.0 == player) {
-            Some((_, Choice::YesNo(true))) => {}
-            None => {
-                let picked: Vec<ObjectId> = taken.iter().flatten().copied().collect();
-                return payment(cx, player, price, &picked).map(Settled::Ask);
-            }
-            Some((_, other)) => return Err(unexpected(other, player)),
-        }
-    }
     let took: Vec<ObjectId> = taken.iter().flatten().copied().collect();
     let mut picks = taken.iter();
     let mut events = Vec::new();
@@ -596,17 +598,17 @@ pub(super) fn settle<'a>(
 }
 
 /// The payment decision of a player who said yes: no way back, since saying no was the way out. The permanents the other
-/// parts take are not offered to tap, and the life they pay is not there to spend.
+/// parts would take (`claimed`) are not offered to tap, and the life they pay is not there to spend.
 fn payment(
     cx: &Cx<'_>,
     player: PlayerId,
     price: &Price,
-    picked: &[ObjectId],
+    claimed: &[ObjectId],
 ) -> Result<Decision, ResolveError> {
     let state = cx.state();
     let mana = price.mana.clone().unwrap_or(ManaCost::ZERO);
     let mut sources = mana_options(state, player);
-    crate::mana_takes::leave(&mut sources, picked);
+    crate::mana_takes::leave(&mut sources, claimed);
     reserve_energy(&mut sources, price.energy());
     payment_decision(
         state,
