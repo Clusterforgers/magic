@@ -5,12 +5,12 @@
   "faces": [
     {
       "name": "Dedicated Dollmaker",
-      "oracle_fingerprint": "2af266dd7d7bd6be7f1072d73daff6f6",
+      "oracle_fingerprint": "10068c15a360c39d0d46ff8409da6884",
       "abilities": [
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 0, "end": 221 }
+            "span": { "start": 0, "end": 215 }
           }
         },
         {

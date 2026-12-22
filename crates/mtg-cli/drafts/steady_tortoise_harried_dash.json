@@ -5,13 +5,13 @@
   "faces": [
     {
       "name": "Steady Tortoise",
-      "oracle_fingerprint": "ab718f652e0f809462a5b7e0b3ddadac",
+      "oracle_fingerprint": "3396c1a7a1ef0f9375a98a0c4b5da571",
       "abilities": [
         { "Keyword": { "Ward": "{2}" } },
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 9, "end": 128 }
+            "span": { "start": 9, "end": 122 }
           }
         }
       ]

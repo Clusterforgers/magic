@@ -29,7 +29,7 @@
   "mana_cost": "{2}{B}",
   "cmc": 3.0,
   "type_line": "Creature — Vampire Soldier",
-  "oracle_text": "Whenever Legion Reconsecrator attacks, exile up to one target creature card from a graveyard. If you do, conjure a duplicate of it into your graveyard. The duplicate perpetually becomes a black Skeleton with base power and toughness 3/1 in addition to its other colors and types.\nWhen Legion Reconsecrator dies, return another target creature card with power or toughness 1 from your graveyard to the battlefield.",
+  "oracle_text": "Whenever this creature attacks, exile up to one target creature card from a graveyard. If you do, conjure a duplicate of it into your graveyard. The duplicate perpetually becomes a black Skeleton with base power and toughness 3/1 in addition to its other colors and types.\nWhen this creature dies, return another target creature card with power or toughness 1 from your graveyard to the battlefield.",
   "power": "3",
   "toughness": "2",
   "colors": [

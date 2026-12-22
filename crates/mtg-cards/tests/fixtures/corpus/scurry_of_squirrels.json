@@ -1,32 +1,32 @@
 {
   "object": "card",
-  "id": "0739248e-a76f-4713-84ab-95a0f8c15f4f",
+  "id": "19cd0c16-ade9-4d13-be15-678d24ee45c0",
   "oracle_id": "3beed054-a099-4887-b1bd-39cf9e514e94",
   "multiverse_ids": [],
-  "tcgplayer_id": 727013,
-  "cardmarket_id": 918074,
+  "tcgplayer_id": 739045,
+  "cardmarket_id": 928801,
   "name": "Scurry of Squirrels",
   "lang": "en",
-  "released_at": "2026-10-19",
-  "uri": "https://api.scryfall.com/cards/0739248e-a76f-4713-84ab-95a0f8c15f4f",
-  "scryfall_uri": "https://scryfall.com/card/plst/BLC-33/scurry-of-squirrels?utm_source=api",
+  "released_at": "2026-12-16",
+  "uri": "https://api.scryfall.com/cards/19cd0c16-ade9-4d13-be15-678d24ee45c0",
+  "scryfall_uri": "https://scryfall.com/card/sld/2585/scurry-of-squirrels?utm_source=api",
   "layout": "normal",
   "highres_image": true,
   "image_status": "highres_scan",
-  "image_updated_at": "2026-08-25T17:03:41Z",
+  "image_updated_at": "2026-12-18T01:29:14Z",
   "image_uris": {
-    "small": "https://cards.scryfall.io/small/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.jpg?1787677421",
-    "normal": "https://cards.scryfall.io/normal/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.jpg?1787677421",
-    "large": "https://cards.scryfall.io/large/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.jpg?1787677421",
-    "png": "https://cards.scryfall.io/png/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.png?1787677421",
-    "art_crop": "https://cards.scryfall.io/art_crop/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.jpg?1787677421",
-    "border_crop": "https://cards.scryfall.io/border_crop/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.jpg?1787677421",
-    "thumb": "https://cards.scryfall.io/thumb/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.webp?1787677421",
-    "grid": "https://cards.scryfall.io/grid/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.webp?1787677421",
-    "display": "https://cards.scryfall.io/display/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.webp?1787677421",
-    "art": "https://cards.scryfall.io/art/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.webp?1787677421",
-    "crop": "https://cards.scryfall.io/crop/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.webp?1787677421",
-    "jpeg": "https://cards.scryfall.io/normal/front/0/7/0739248e-a76f-4713-84ab-95a0f8c15f4f.jpg?1787677421"
+    "small": "https://cards.scryfall.io/small/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.jpg?1797557354",
+    "normal": "https://cards.scryfall.io/normal/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.jpg?1797557354",
+    "large": "https://cards.scryfall.io/large/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.jpg?1797557354",
+    "png": "https://cards.scryfall.io/png/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.png?1797557354",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.jpg?1797557354",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.jpg?1797557354",
+    "thumb": "https://cards.scryfall.io/thumb/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.webp?1797557354",
+    "grid": "https://cards.scryfall.io/grid/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.webp?1797557354",
+    "display": "https://cards.scryfall.io/display/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.webp?1797557354",
+    "art": "https://cards.scryfall.io/art/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.webp?1797557354",
+    "crop": "https://cards.scryfall.io/crop/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.webp?1797557354",
+    "jpeg": "https://cards.scryfall.io/normal/front/1/9/19cd0c16-ade9-4d13-be15-678d24ee45c0.jpg?1797557354"
   },
   "mana_cost": "{2}{G}",
   "cmc": 3.0,
@@ -46,19 +46,19 @@
   "all_parts": [
     {
       "object": "related_card",
-      "id": "0739248e-a76f-4713-84ab-95a0f8c15f4f",
+      "id": "19cd0c16-ade9-4d13-be15-678d24ee45c0",
       "component": "combo_piece",
       "name": "Scurry of Squirrels",
       "type_line": "Creature — Squirrel Scout",
-      "uri": "https://api.scryfall.com/cards/0739248e-a76f-4713-84ab-95a0f8c15f4f"
+      "uri": "https://api.scryfall.com/cards/19cd0c16-ade9-4d13-be15-678d24ee45c0"
     },
     {
       "object": "related_card",
-      "id": "4b976756-e988-4211-95c2-0e3587118488",
+      "id": "2115c141-f2fb-4bfd-a8b5-2943bad9f418",
       "component": "token",
       "name": "Copy",
       "type_line": "Token",
-      "uri": "https://api.scryfall.com/cards/4b976756-e988-4211-95c2-0e3587118488"
+      "uri": "https://api.scryfall.com/cards/2115c141-f2fb-4bfd-a8b5-2943bad9f418"
     }
   ],
   "legalities": {
@@ -91,46 +91,54 @@
   ],
   "reserved": false,
   "game_changer": false,
-  "foil": false,
+  "foil": true,
   "nonfoil": true,
   "finishes": [
-    "nonfoil"
+    "nonfoil",
+    "foil"
   ],
   "oversized": false,
   "promo": false,
   "reprint": true,
   "variation": false,
-  "set_id": "67e47ba2-b019-4181-9005-fe9fc021de44",
-  "set": "plst",
-  "set_name": "The List",
-  "set_type": "masters",
-  "set_uri": "https://api.scryfall.com/sets/67e47ba2-b019-4181-9005-fe9fc021de44",
-  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aplst&unique=prints",
-  "scryfall_set_uri": "https://scryfall.com/sets/plst?utm_source=api",
-  "rulings_uri": "https://api.scryfall.com/cards/0739248e-a76f-4713-84ab-95a0f8c15f4f/rulings",
+  "set_id": "4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+  "set": "sld",
+  "set_name": "Secret Lair Drop",
+  "set_type": "box",
+  "set_uri": "https://api.scryfall.com/sets/4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Asld&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/sld?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/19cd0c16-ade9-4d13-be15-678d24ee45c0/rulings",
   "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3beed054-a099-4887-b1bd-39cf9e514e94&unique=prints",
-  "collector_number": "BLC-33",
+  "collector_number": "2585",
   "digital": false,
   "rarity": "rare",
+  "flavor_text": "\"Well gosh, that wasn't so hard after all!\"\n—Squirrel Girl, Doreen Green",
   "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-  "artist": "Izzy",
+  "artist": "David Nakayama",
   "artist_ids": [
-    "2c3d2473-ff5d-4309-8194-e0b2def2ab65"
+    "24d2b93a-46c8-407b-b5bd-bbed14474dc9"
   ],
-  "illustration_id": "185ee20b-56b0-4e1a-ad6f-66a0d6125b57",
-  "border_color": "black",
+  "illustration_id": "ddb7d71a-1887-4bfc-9b8d-ecb3eff17f9b",
+  "border_color": "borderless",
   "frame": "2015",
+  "frame_effects": [
+    "inverted"
+  ],
   "security_stamp": "oval",
   "full_art": false,
   "textless": false,
   "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 3382,
+  "promo_types": [
+    "universesbeyond"
+  ],
+  "edhrec_rank": 3383,
   "prices": {
-    "usd": "2.51",
-    "usd_foil": null,
+    "usd": "9.99",
+    "usd_foil": "13.47",
     "usd_etched": null,
-    "eur": "1.65",
+    "eur": null,
     "eur_foil": null,
     "tix": null
   },
@@ -140,8 +148,8 @@
     "edhrec": "https://edhrec.com/route/?cc=Scurry+of+Squirrels"
   },
   "purchase_uris": {
-    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F727013%3Fpage%3D1",
-    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=918074&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F739045%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=928801&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
     "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Scurry+of+Squirrels&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
   }
 }

@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Gate to Tumbledown",
-      "oracle_fingerprint": "55293b1f998ea2b364be0961091d914f",
+      "oracle_fingerprint": "d01586b3c3200139acbf387cf7b4adfa",
       "abilities": [
         { "Replacement": { "when": { "Enters": { "what": ["This"] } }, "by": "Tapped" } },
         {
@@ -13,6 +13,12 @@
             "cost": [{ "Mana": "{3}{R}" }, "Tap"],
             "limit": "OncePerGame",
             "effects": [{ "Seek": { "filter": [{ "Not": { "Type": "Land" } }] } }]
+          }
+        },
+        {
+          "Activated": {
+            "cost": ["Tap"],
+            "effects": [{ "AddMana": { "mana": { "Fixed": ["Red"] } } }]
           }
         }
       ]

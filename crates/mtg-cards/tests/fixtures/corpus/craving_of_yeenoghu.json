@@ -32,7 +32,7 @@
   "mana_cost": "{2}{R}",
   "cmc": 3.0,
   "type_line": "Enchantment — Aura",
-  "oracle_text": "Enchant creature you control\nEnchanted creature gets +3/+2, has haste, and attacks each combat if able.\n{R}: Return Craving of Yeenoghu from your graveyard to the battlefield attached to target creature you control. Craving of Yeenoghu perpetually gains \"Enchanted creature gets -1/-1.\" Activate only as a sorcery.",
+  "oracle_text": "Enchant creature you control\nEnchanted creature gets +3/+2, has haste, and attacks each combat if able.\n{R}: Return this card from your graveyard to the battlefield attached to target creature you control. This Aura perpetually gains \"Enchanted creature gets -1/-1.\" Activate only as a sorcery.",
   "colors": [
     "R"
   ],

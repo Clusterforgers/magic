@@ -29,7 +29,7 @@
   "mana_cost": "{2}{B}",
   "cmc": 3.0,
   "type_line": "Creature — Phyrexian Imp",
-  "oracle_text": "Flying\nToxic 1\n{B}: Blightwing Whelp gains haste until end of turn.\nWhenever Blightwing Whelp deals combat damage to a player, seek a card with mana value equal to the number of poison counters that player has.",
+  "oracle_text": "Flying\nToxic 1\n{B}: This creature gains haste until end of turn.\nWhenever this creature deals combat damage to a player, seek a card with mana value equal to the number of poison counters that player has.",
   "power": "2",
   "toughness": "2",
   "colors": [

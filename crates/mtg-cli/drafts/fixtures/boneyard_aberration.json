@@ -32,7 +32,7 @@
   "mana_cost": "{4}{B}",
   "cmc": 5.0,
   "type_line": "Creature — Skeleton Dog",
-  "oracle_text": "When Boneyard Aberration dies, exile it. If you do, conjure three cards named Reassembling Skeleton into your graveyard.",
+  "oracle_text": "When this creature dies, exile it. If you do, conjure three cards named Reassembling Skeleton into your graveyard.",
   "power": "3",
   "toughness": "3",
   "colors": [

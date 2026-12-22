@@ -32,7 +32,7 @@
   "mana_cost": "{R}",
   "cmc": 1.0,
   "type_line": "Creature — Goblin Artificer",
-  "oracle_text": "Modified creatures you control have menace. (Equipment, Auras you control, and counters are modifications.)\nWhen Artillery Enthusiast enters, you may discard a card. If you do, seek a card with mana value equal to that card's mana value. (To seek a card, put one at random from your library into your hand.)",
+  "oracle_text": "Modified creatures you control have menace. (Equipment, Auras you control, and counters are modifications.)\nWhen this creature enters, you may discard a card. If you do, seek a card with mana value equal to that card's mana value. (To seek a card, put one at random from your library into your hand.)",
   "power": "1",
   "toughness": "2",
   "colors": [

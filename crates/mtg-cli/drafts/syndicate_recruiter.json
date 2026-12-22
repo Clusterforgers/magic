@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Syndicate Recruiter",
-      "oracle_fingerprint": "764427a0d3e716fd7fadaf49894dccca",
+      "oracle_fingerprint": "8203c684b294af1851765d66af6078db",
       "abilities": [
         { "Keyword": "Flying" },
         { "Keyword": { "Ward": "{1}" } },

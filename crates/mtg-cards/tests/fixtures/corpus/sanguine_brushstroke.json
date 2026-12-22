@@ -33,7 +33,7 @@
   "mana_cost": "{1}{B}{B}",
   "cmc": 3.0,
   "type_line": "Enchantment",
-  "oracle_text": "When Sanguine Brushstroke enters the battlefield, create a Blood token and conjure a card named Blood Artist onto the battlefield.\nWhenever you sacrifice a Blood token, each opponent loses 1 life and you gain 1 life.",
+  "oracle_text": "When this enchantment enters, create a Blood token and conjure a card named Blood Artist onto the battlefield.\nWhenever you sacrifice a Blood token, each opponent loses 1 life and you gain 1 life.",
   "colors": [
     "B"
   ],
@@ -51,6 +51,14 @@
       "name": "Blood",
       "type_line": "Token Artifact — Blood",
       "uri": "https://api.scryfall.com/cards/6b563165-b97f-42c6-82a8-65d8ee69e381"
+    },
+    {
+      "object": "related_card",
+      "id": "45b6d1f8-a470-4471-bd4f-bed31cb4d344",
+      "component": "combo_piece",
+      "name": "Blood Artist",
+      "type_line": "Creature — Vampire",
+      "uri": "https://api.scryfall.com/cards/45b6d1f8-a470-4471-bd4f-bed31cb4d344"
     },
     {
       "object": "related_card",
@@ -128,13 +136,13 @@
   "promo_types": [
     "alchemy"
   ],
-  "edhrec_rank": 31618,
+  "edhrec_rank": 32055,
   "prices": {
     "usd": null,
-    "usd_foil": "34.95",
+    "usd_foil": "34.43",
     "usd_etched": null,
     "eur": null,
-    "eur_foil": "25.94",
+    "eur_foil": "27.12",
     "tix": null
   },
   "related_uris": {

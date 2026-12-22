@@ -29,7 +29,7 @@
   "mana_cost": "{X}{W}{B}{G}",
   "cmc": 3.0,
   "type_line": "Artifact Creature — Phyrexian Hydra",
-  "oracle_text": "Indestructible\nDarksteel Hydra enters with X oil counters on it.\nDarksteel Hydra's power and toughness are each equal to twice the number of oil counters on it.\nWhen Darksteel Hydra enters, conjure a card named Darksteel Ingot and a card named Darksteel Plate into your hand.",
+  "oracle_text": "Indestructible\nThis creature enters with X oil counters on it.\nDarksteel Hydra's power and toughness are each equal to twice the number of oil counters on it.\nWhen this creature enters, conjure a card named Darksteel Ingot and a card named Darksteel Plate into your hand.",
   "power": "*",
   "toughness": "*",
   "colors": [
@@ -65,11 +65,11 @@
     },
     {
       "object": "related_card",
-      "id": "f3ef4c7e-c4bd-44f1-bfb5-5fe62bbd844f",
+      "id": "e3fb0104-3a31-41fd-be98-af4656b43f8c",
       "component": "combo_piece",
       "name": "Darksteel Plate",
       "type_line": "Artifact — Equipment",
-      "uri": "https://api.scryfall.com/cards/f3ef4c7e-c4bd-44f1-bfb5-5fe62bbd844f"
+      "uri": "https://api.scryfall.com/cards/e3fb0104-3a31-41fd-be98-af4656b43f8c"
     }
   ],
   "legalities": {

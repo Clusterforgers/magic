@@ -29,7 +29,7 @@
   "mana_cost": "{2}{W}",
   "cmc": 3.0,
   "type_line": "Creature — Phyrexian Horror",
-  "oracle_text": "Toxic 2\nCorrupted — Exile Nettling Host from your graveyard: Conjure a card named Nettlecyst into your hand. Activate only if an opponent has three or more poison counters.",
+  "oracle_text": "Toxic 2\nCorrupted — Exile this card from your graveyard: Conjure a card named Nettlecyst into your hand. Activate only if an opponent has three or more poison counters.",
   "power": "3",
   "toughness": "3",
   "colors": [
