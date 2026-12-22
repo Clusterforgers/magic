@@ -19,9 +19,16 @@ use rstest::rstest;
 use crate::c4_control::{replays, settle};
 use crate::common::{name_of, pid};
 
-/// The abilities of the committed draft `crates/mtg-cli/drafts/<slug>.json`.
+/// The abilities of the committed draft `crates/mtg-cli/drafts/<slug>.json`, or of its corpus card once promoted.
 fn draft(slug: &str) -> Vec<Ability> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../mtg-cli/drafts/{slug}.json"));
+    let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let drafted = crates.join(format!("mtg-cli/drafts/{slug}.json"));
+    // A draft the compiler reads whole is a corpus card.
+    let path = if drafted.exists() {
+        drafted
+    } else {
+        crates.join(format!("mtg-cards/cards/{slug}.json"))
+    };
     let card: Card = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     card.faces
         .into_iter()

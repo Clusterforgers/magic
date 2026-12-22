@@ -27,6 +27,7 @@
                   "then": [
                     {
                       "RevealUntil": {
+                        "who": { "OwnerOf": { "Bound": "moved" } },
                         "filter": [{ "Named": "Mirror-Mad Phantasm" }],
                         "as": "found2",
                         "revealed_as": "revealed3"

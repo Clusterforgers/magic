@@ -140,6 +140,13 @@ fn plain(who: &Ref, action: &Prohibited) -> Option<String> {
         Prohibited::ActivateKind { kind, sources } if *who == Ref::EachPlayer => {
             activate(*kind, sources)
         }
+        // "Players can activate abilities only during their own turns." (City of Solitude, df1)
+        Prohibited::ActivateKind {
+            kind: ActivationKind::Every,
+            sources,
+        } if sources.0.is_empty() && super::r9w_players::r9w_off_turn(who) == Some("player") => {
+            Some("Players can activate abilities only during their own turns".to_owned())
+        }
         Prohibited::Trigger(TriggerPattern::ZoneChange {
             what,
             from: None,
