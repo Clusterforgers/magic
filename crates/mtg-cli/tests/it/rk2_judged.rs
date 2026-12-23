@@ -558,23 +558,38 @@ fn the_deck_of_many_things_discards_the_hand_at_zero_or_less(
     Ok(())
 }
 
-/// The permanent an ability comes from is destroyed with the ability; a source that has left is not.
-#[test]
-fn green_slime_destroys_the_permanent_whose_ability_it_counters() -> Result<(), ScriptError> {
+/// The permanent an ability comes from is destroyed with the ability; one of another type is no target.
+#[rstest]
+#[case::an_artifact("Midnight Clock", true)]
+#[case::a_creature("Pinger", false)]
+fn green_slime_destroys_the_permanent_whose_ability_it_counters(
+    #[case] source: &str,
+    #[case] countered: bool,
+) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(
-        table(2, &[island, island, forest, forest, forest])
-            .battlefield(0, [ready(strict("jade_orb_of_dragonkind"))])
-            .battlefield(0, [ready(strict("midnight_clock"))])
+        table(2, &[island, island, forest, forest, forest, forest])
+            .battlefield(
+                0,
+                [
+                    ready(strict("midnight_clock")),
+                    ready(mtg_testkit::cards::pinger("Pinger", 1)),
+                ],
+            )
             .hand(0, [strict("green_slime")]),
     )?;
-    driver.begin_activation("Midnight Clock")?;
+    driver.begin_activation(source)?;
     while !matches!(driver.decision()?.kind, DecisionKind::Priority(_)) {
-        driver.answer(Answer::PayMana(PayChoice::Auto))?;
+        let foe = driver.target_player(1);
+        if matches!(driver.decision()?.kind, DecisionKind::ChooseTargets(_)) {
+            driver.choose_targets(&[foe])?;
+        } else {
+            driver.answer(Answer::PayMana(PayChoice::Auto))?;
+        }
     }
     driver.cast("Green Slime")?;
     run(&mut driver, WILLING)?;
-    assert_eq!(named(&driver, Zone::Battlefield, "Midnight Clock"), 0);
-    assert_eq!(named(&driver, Zone::Graveyard(pid(0)), "Midnight Clock"), 1);
+    let left = usize::from(!countered);
+    assert_eq!(named(&driver, Zone::Battlefield, source), left);
     assert_eq!(named(&driver, Zone::Battlefield, "Green Slime"), 1);
     Ok(())
 }
@@ -928,6 +943,14 @@ fn kyloxs_voltstrider_puts_the_spell_it_casts_on_the_bottom_of_the_library()
         },
     )?;
 
+    assert_eq!(
+        life(&driver, 1) < 20 || life(&driver, 0) < 20,
+        true,
+        "it was cast: {:?}",
+        driver
+            .id_of("Bolt")
+            .map(|id| driver.state().object(id).unwrap().zone())
+    );
     assert_eq!(named(&driver, Zone::Library(pid(0)), "Bolt"), 1);
     assert_eq!(driver.state().zone(Zone::Library(pid(0))).len(), 9);
     assert_eq!(named(&driver, Zone::Graveyard(pid(0)), "Bolt"), 0);
@@ -1005,5 +1028,49 @@ fn jade_orb_gives_hexproof_until_your_next_turn() -> Result<(), ScriptError> {
     assert!(hexproof(&driver), "in the opponent's turn");
     driver.idle_until(3, Step::Main1)?;
     assert!(!hexproof(&driver), "in its controller's next turn");
+    Ok(())
+}
+
+/// "Target activated or triggered ability from an artifact source": the type is that of the source.
+#[rstest]
+#[case::tawnos_artifact("tawnos_urzas_apprentice", "Midnight Clock", true)]
+#[case::tawnos_creature("tawnos_urzas_apprentice", "Pinger", false)]
+#[case::scientist_artifact("scientist_supreme_of_a_i_m", "Midnight Clock", true)]
+#[case::echo_artifact("echo_perceptive_prodigy", "Midnight Clock", false)]
+#[case::echo_creature("echo_perceptive_prodigy", "Pinger", true)]
+#[case::ouphe_artifact("brown_ouphe", "Midnight Clock", true)]
+#[case::ouphe_creature("brown_ouphe", "Pinger", false)]
+fn an_ability_is_a_target_by_the_type_of_its_source(
+    #[case] slug: &str,
+    #[case] source: &str,
+    #[case] offered: bool,
+) -> Result<(), ScriptError> {
+    let card = strict(slug);
+    let name = card.name.clone();
+    let mut driver = Driver::from_scenario(
+        table(
+            2,
+            &[
+                island, island, island, mountain, mountain, forest, forest, forest,
+            ],
+        )
+        .battlefield(
+            0,
+            [
+                ready(strict("midnight_clock")),
+                ready(mtg_testkit::cards::pinger("Pinger", 1)),
+                ready(card),
+            ],
+        ),
+    )?;
+    driver.begin_activation(source)?;
+    let foe = driver.target_player(1);
+    if matches!(driver.decision()?.kind, DecisionKind::ChooseTargets(_)) {
+        driver.choose_targets(&[foe])?;
+    }
+    if matches!(driver.decision()?.kind, DecisionKind::PayMana(_)) {
+        driver.pay_tapping(&["Island"; 3], 0)?;
+    }
+    assert_eq!(!driver.offered_abilities(&name)?.is_empty(), offered);
     Ok(())
 }

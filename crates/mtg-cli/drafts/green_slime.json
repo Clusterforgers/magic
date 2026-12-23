@@ -16,7 +16,11 @@
                 "what": {
                   "Object": [
                     { "AnyOf": [{ "Ability": "Activated" }, { "Ability": "Triggered" }] },
-                    { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }
+                    {
+                      "FromSource": [
+                        { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }
+                      ]
+                    }
                   ]
                 }
               }
@@ -29,8 +33,10 @@
                   "condition": {
                     "All": [
                       {
-                        "Not": {
-                          "Matches": { "subject": { "Target": 0 }, "selector": [{ "In": "Stack" }] }
+                        "Compare": {
+                          "left": { "Count": [{ "In": "Stack" }, { "Is": { "Target": 0 } }] },
+                          "op": "Eq",
+                          "right": 0
                         }
                       },
                       {

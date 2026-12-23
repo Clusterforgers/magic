@@ -17,9 +17,9 @@
                   "Object": [
                     { "AnyOf": [{ "Ability": "Activated" }, { "Ability": "Triggered" }] },
                     { "ControlledBy": "You" },
-                    "Other",
-                    { "Supertype": "Legendary" },
-                    { "Not": "Commander" }
+                    {
+                      "FromSource": ["Other", { "Supertype": "Legendary" }, { "Not": "Commander" }]
+                    }
                   ]
                 }
               }

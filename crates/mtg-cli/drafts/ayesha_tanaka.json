@@ -14,7 +14,11 @@
             "targets": [
               {
                 "what": {
-                  "Object": [{ "Ability": "Activated" }, { "In": "Stack" }, { "Type": "Artifact" }]
+                  "Object": [
+                    { "Ability": "Activated" },
+                    { "In": "Stack" },
+                    { "FromSource": [{ "Type": "Artifact" }] }
+                  ]
                 }
               }
             ],
