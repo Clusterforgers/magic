@@ -268,3 +268,18 @@ Not found: a measured smallest readable card; how XMage and Cockatrice group car
 Not found: how Magic Online or XMage choose attackers across several opponents.
 
 **Our table:** the forecast with totals ("Take 15 · lethal"), "Must attack" and "Needs 2+ blockers" are ahead of the sources. Keep. Seen on screen: the attack order is creature, then defender, with a default defender in a list, and the tools "attack with all" and "clear" are icons without words. On a phone the sentence loses its first line. Icons alone are weak signs for newcomers: [88 % guess right with a label, 60 % without](https://www.usertesting.com/blog/user-friendly-ui-icons/). [M, industry test] Give both a word; let a press on a defender before any creature set the defender for all that follow; let a stack of tokens ask "how many".
+
+## 17. Phones
+
+**Best known answer:** a layout of its own, the hand small until wanted, press and hold to read, no commit by a slip, large targets in the middle and at the foot.
+
+- Arena [tucks the hand away and brings it back by itself](https://magic.wizards.com/en/news/mtg-arena/mtg-arena-state-game-january-2021-01-21), and [press and hold replaces the pointer](https://magic.wizards.com/en/news/mtg-arena/mtg-arena-state-game-strixhaven-school-mages-2021-04-07). [D, 2021]
+- Hearthstone made a phone layout [instead of a port](https://www.trustedreviews.com/news/hearthstone-now-available-on-iphone-and-android-smartphones-2928657); the raised hand [covers the board](https://www.gameskinny.com/news/hearthstone-now-available-on-smartphones-ios-and-android/). [D and T, 2015, addresses uncertain]
+- Slay the Spire on a phone is the warning: ["extremely easy to accidentally play cards when trying to inspect them"](https://www.148apps.com/slay-the-spire/review/). [T]
+- Marvel Snap and Pokémon TCG Pocket read well because [the game itself is smaller](https://nerdist.com/article/pokemon-trading-card-game-pocket-hands-on-impressions/). [D] This does not carry over to Magic.
+- A thumb needs [about 9 mm](https://doi.org/10.1145/1152215.1152260). [M, old devices] The standards ask for [24 px at least and 44 px for important controls](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum). [standard]
+- The "thumb zone" is weak: its author now finds people [most accurate in the centre](https://www.uxmatters.com/mt/archives/2017/07/design-for-fingers-touch-and-people-part-3.php), at 7 mm there and 12 mm in the corners. [M, industry data]
+
+Not found: anything on Master Duel's phone layout.
+
+**Our table:** two boards, hand and answers at once, 44 px targets, an ability sheet at the foot. The hand and the decision bar take about 35 % of the height at 844 px while the viewer has nothing to do, and boards show about ten of twenty-nine cards. Change: when the viewer is not asked, the bar shrinks to the status line and the hand tucks to its names; both return with the question, in a place kept for them so that no board card moves under a finger. That conflicts with "nothing jumps", so it needs a test. A sheet hides the lower part of the board during a payment: the sources there stay reachable in the sheet, which is right.
