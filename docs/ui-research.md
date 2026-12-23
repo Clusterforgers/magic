@@ -327,3 +327,19 @@ Not found: Scryfall's or Moxfield's reasons for their designs.
 Not found: Untap.in's invites; a comparison of link and code.
 
 **Our table:** link and code, guests, one host, ready with a reason when it cannot start. Keep. Seen at 1400x900: "Invite players" stands below the seats at the lower edge of the window, though sending the link is the host's first job, and an empty seat could carry it. Two to check: "Play again" with the same seats and decks from the result page, and a QR code for the phone of a friend in the room.
+
+## 21. Sound and motion that inform
+
+**Best known answer:** short motion that shows where a thing went, input never locked, repeats played as one, sound that repeats what the eye can also see, and switches for each.
+
+- Runeterra sped up [draw, summon and pass first and shortened locked input](https://invenglobal.com/articles/10550/patch-091-speeds-up-animations-introduces-jinx-and-garen-themed-boards-to-legends-of-runeterra) after complaints. [D, 2020]
+- Arena [bundles repeated mana sacrifices](https://mtgarena-support.wizards.com/hc/en-us/articles/28955866497940-Patch-Notes-2024-39-00). [D, page uncertain] Hearthstone's Battlegrounds shows the cost: [animations that eat the turn](https://us.forums.blizzard.com/en/hearthstone/t/bg-deathrattle-animations-taking-up-entire-turn/136534). [P, many threads]
+- Balatro, praised for its feel, had to add [Reduced Motion](https://pcgamer.com/games/card-games/balatros-first-big-balance-patch-fiddles-with-fibonacci-and-makes-a-mod-to-odd-todd). [D, 2024]
+- Motion helps to [follow objects](https://idl.uw.edu/papers/animated-transitions). [M, good] It helps little [to explain](https://hci.stanford.edu/courses/cs448b/papers/Tversky_AnimationFacilitate_IJHCS02.pdf). [M, review; later pooled gains are small] Playing moves one after another has ["a negligible, or even negative, effect"](https://hal.archives-ouvertes.fr/hal-01054408v1) on following them. [M, one paper]
+- Showing the result at once and [leaving a fading trace](https://www.microsoft.com/en-us/research/?p=315026) beats waiting for the motion. [M, two studies]
+- A pre-registered study with 1,699 players argues that [stronger feedback can hide what caused what](https://publikationen.bibliothek.kit.edu/1000171104/152952099). [M, effect size not seen]
+- Interface motion takes [100 to 500 ms](https://www.nngroup.com/articles/animation-duration/). [T]
+
+Not found: a source on a sound for one's own turn or priority.
+
+**Our table:** input stays live, results stand at once, moves are capped, sound tells only public events, reduced motion is complete. Keep. The stagger of 120 ms between moves is not backed for tracking: moves of one cause (five tokens, a board wipe) can go together. [G] A trace on every card changed since the viewer last held priority is the cheap answer to "what happened?" (question 12).
