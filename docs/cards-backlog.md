@@ -81,7 +81,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (rk2-a) A sacrifice tied to the target of the ability it pays for ("mana value X plus 1"): Sidisi, Regent of the Mire and Scrap Welder offer only pairs that fit
 - [ ] (rk2-b) A word each player chooses, read for that player once all have chosen: Master of Ceremonies
 - [ ] (rk2-c) A cost reduction for the turn by a number fixed as the ability resolves (Commander Liara Portyr) and the meld of Mishra, Claimed by Gix
-- [ ] (vf1-a) "Cast a spell with mana value N or less" sets `CastFromZone.at_most` in its readers and writers and offers each card with a face that fits: today Tibalt is cast through Valki and an Adventure that fits is not offered (Kari Zev's Expertise, Commander Spock); about 35 cards and 80 drafts
 
 ## Faces and copies
 
@@ -112,7 +111,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r2de-c) Cast permissions left: spells chosen from a graveyard and cast free (Dire Fleet Daredevil)
 - [ ] (r2r) Alternative costs left: energy instead of mana, a paid madness cost as a condition (Xander's Pact)
 - [ ] (r1aug) Extra turns and phases: its restrictions, attacks alone, combats with chosen attackers, extra-turn costs; frees about 20 cards (Medomai, Moraug)
-- [ ] (vf1-b) A warped permanent is exiled at the end step also when it has lost its abilities: the delayed trigger belongs to the spell's resolution, not to the permanent
 
 ## Statics, attachments and mutate
 

@@ -505,3 +505,49 @@ fn unlimit_within(within: &Value, style: Style) -> Option<Vec<Value>> {
         } }),
     ])
 }
+
+#[cfg(test)]
+mod tests {
+    //! Goal: a text that says "spell" limits the spell and one that says "card" the card: the reading of the first gets the limit on the spell and is written back as the text, the reading that limits the card is never written as a text about a spell, and a text about a card keeps its limit on the card.
+    use rstest::rstest;
+
+    use super::*;
+    use crate::compile::read::render::written_variants;
+    use crate::compile::{ClauseKind, same_text};
+    use crate::compile::read::clause;
+
+    fn writes(ability: &Ability, text: &str) -> bool {
+        written_variants(ability)
+            .iter()
+            .any(|written| same_text(written, text))
+    }
+
+    #[rstest]
+    #[case::from_your_hand(
+        "You may cast a spell with mana value 4 or less from your hand without paying its mana cost."
+    )]
+    #[case::of_a_type(
+        "You may cast an instant or sorcery spell from your hand without paying its mana cost."
+    )]
+    fn a_text_about_a_spell_limits_the_spell(#[case] text: &str) {
+        let read = clause(text, ClauseKind::Spell, false).unwrap();
+        let spell = limited(&read, text).unwrap();
+        assert!(
+            serde_json::to_string(&spell).unwrap().contains("\"spell\":["),
+            "{spell:?}"
+        );
+        assert!(writes(&spell, text), "{:?}", written_variants(&spell));
+        assert!(!writes(&read, text), "{:?}", written_variants(&read));
+        assert!(limited(&spell, text).is_none());
+    }
+
+    #[rstest]
+    #[case::a_target_card(
+        "You may cast target instant or sorcery card with mana value 3 or less from your graveyard without paying its mana cost."
+    )]
+    fn a_text_about_a_card_limits_the_card(#[case] text: &str) {
+        let read = clause(text, ClauseKind::Spell, false).unwrap();
+        assert!(limited(&read, text).is_none());
+        assert!(writes(&read, text), "{:?}", written_variants(&read));
+    }
+}

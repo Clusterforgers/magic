@@ -584,6 +584,7 @@ pub(crate) fn reads_of_amount(amount: &Amount) -> Traits {
         | Amount::Kicks
         | Amount::AdditionalPaid
         | Amount::R117AdditionalPaidWith(_)
+        | Amount::KeywordPaid(_)
         | Amount::Promised
         | Amount::ResolvedThisTurn
         | Amount::Devoured

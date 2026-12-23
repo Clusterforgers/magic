@@ -1769,6 +1769,14 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
     match (pattern, happened) {
         (TriggerPattern::AnyOf(patterns), _) => patterns
             .iter()
+            // Cycling a card is discarding it, so "whenever you cycle or discard a card" triggers on the discard and not
+            // on the cycling once more (the Archfiend of Ifnir ruling, CR 702.29d).
+            .filter(|inner| {
+                !matches!(inner, TriggerPattern::Cycled { .. })
+                    || !patterns
+                        .iter()
+                        .any(|other| matches!(other, TriggerPattern::Discarded { .. }))
+            })
             .find_map(|inner| matching(inner, happened, scope)),
         (
             TriggerPattern::ZoneChange {
@@ -3351,6 +3359,10 @@ fn object_triggers(
         };
         // A triggered mana ability adds its mana with the tap that triggered it and never uses the stack (CR 605.4a).
         if mana_trigger(&rules).is_some() {
+            continue;
+        }
+        // The delayed trigger of dash, blitz and warp came with the spell that resolved.
+        if crate::mp1_entry_delayed::set_up(&rules).is_some() {
             continue;
         }
         // Only the events that function in this zone trigger here (CR 113.6j): "When you cast this spell and whenever

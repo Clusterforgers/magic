@@ -295,6 +295,9 @@ enum Origin {
     Paradigm,
     /// The spell that resolved as an Adventure, which is exiled instead of going to its owner's graveyard (CR 715.4).
     Adventure,
+    /// The spell that resolved as an Omen, which its controller shuffles into its owner's library instead of putting it
+    /// into the graveyard (CR 720.3d).
+    Omen,
     /// A commander that would be put into a hand or a library, which its owner may put into the command zone instead
     /// (CR 903.9b): the card, which is one card of a merged permanent that moves.
     Commander(ObjectId),
@@ -394,7 +397,8 @@ fn exiles_by_finality(state: &GameState, event: &Event) -> bool {
     })
 }
 
-/// Whether the item is the resolution of an Adventure, which is exiled instead of going to the graveyard (CR 715.4).
+/// Whether the item is the resolution of an Adventure or an Omen, which is exiled or shuffled into the library instead of
+/// going to the graveyard (CR 715.4, 720.3d).
 fn exiles_by_adventure(state: &GameState, item: &Item) -> bool {
     let Item::One(event @ Event::SpellResolved { object }) = item else {
         return false;
@@ -1889,7 +1893,7 @@ impl Pass<'_> {
         })
     }
 
-    /// The exile of a spell that resolved as an Adventure, when it has not been applied.
+    /// The exile of a spell that resolved as an Adventure, or the shuffle of one that resolved as an Omen, when it has not been applied.
     fn adventure_candidate(&self, slot: &Slot) -> Option<Candidate> {
         let Item::One(event @ Event::SpellResolved { object }) = &slot.item else {
             return None;
@@ -1898,17 +1902,28 @@ impl Pass<'_> {
         let adventure = spell.kind() == ObjectKind::Card
             && spell.whole_card().layout == Layout::Adventure
             && spell.face() == Some(1);
-        if slot.applied.contains(&Origin::Adventure)
+        // An Omen has the layout of an Adventure and is shuffled away instead (CR 720.3d).
+        let omen = spell.card().subtypes.iter().any(|kind| kind.0 == "Omen");
+        let origin = if omen { Origin::Omen } else { Origin::Adventure };
+        if slot.applied.contains(&origin)
             || !adventure
             || entering(self.state, event).is_some()
         {
             return None;
         }
         Some(Candidate {
-            origin: Origin::Adventure,
+            origin,
             object: spell.reference(),
             controller: spell.controller(),
-            action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Exile)),
+            action: Action::Replace(if omen {
+                ReplaceBy::IntoLibrary {
+                    place: mtg_cards::effect::Place::Shuffled,
+                    reveal: false,
+                    optional: false,
+                }
+            } else {
+                ReplaceBy::MoveTo(ZoneKind::Exile)
+            }),
             // The rule is no effect of the spell, so a replacement of the graveyard move (Rest in Peace) is ordered with it (CR 616.1).
             is_self: false,
         })
@@ -2532,6 +2547,9 @@ impl Pass<'_> {
             Origin::Rebound => "If cast from your hand, exile ~ with rebound instead.",
             Origin::Paradigm => "Exile ~ with paradigm instead.",
             Origin::Adventure => "Exile ~ instead of putting it into the graveyard.",
+            Origin::Omen => {
+                "Shuffle ~ into its owner's library instead of putting it into the graveyard."
+            }
             Origin::Finality => {
                 "If ~ has a finality counter and would be put into a graveyard from the battlefield, exile it instead."
             }

@@ -1654,6 +1654,7 @@ impl<'a> Walker<'a> {
                     );
                 }
             }
+            Amount::KeywordPaid(_) => self.uses("Amount", "KeywordPaid"),
             Amount::CardsAbove { filter, .. } => self.w2c_selector_amount("CardsAbove", filter),
             Amount::ManaSymbols { of, .. } => self.at("of", |w| w.reference(of, Kind::Object)),
             Amount::SourcesDealtDamage(who) => self.player_amount("SourcesDealtDamage", who),

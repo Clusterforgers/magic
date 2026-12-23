@@ -441,8 +441,9 @@ impl Held {
         match modification {
             Modification::SetController(player) => self.controller = *player,
             Modification::AddKeyword(keyword) => {
-                let own = self.own_cost.clone().unwrap_or_default();
-                let mut read = keyword.clone().with_own_mana_cost_x(&own, self.own_x);
+                let mut read = keyword
+                    .clone()
+                    .with_own_mana_cost_x(self.own_cost.as_ref(), self.own_x);
                 if let Grant::Static { source, .. } = origin {
                     read = crate::keywords::r116_beam_me_up::r116_fix_granter(read, source);
                 }
@@ -453,13 +454,16 @@ impl Held {
                 if !self.keywords.contains(keyword) {
                     self.keywords.push(keyword.clone());
                 }
-                // Every replicate payment counts once as a kick, and one copy trigger copies the spell for all of them:
-                // a second replicate (printed and given, CR 702.56b) adds a cost to pay, not a second trigger.
-                if matches!(keyword, Keyword::Replicate(_))
-                    && self
-                        .abilities
-                        .iter()
-                        .any(|held| matches!(held.keyword, Some(Keyword::Replicate(_))))
+                // One trigger of replicate, casualty, conspire or offspring counts every payment of the keyword
+                // (`Amount::KeywordPaid`): a second instance (printed and given, CR 702.56b) adds a cost to pay, not a
+                // second trigger.
+                let counted = crate::mp1_given_costs::counted(keyword);
+                if counted.is_some()
+                    && self.abilities.iter().any(|held| {
+                        held.keyword
+                            .as_ref()
+                            .is_some_and(|other| crate::mp1_given_costs::counted(other) == counted)
+                    })
                 {
                     return;
                 }

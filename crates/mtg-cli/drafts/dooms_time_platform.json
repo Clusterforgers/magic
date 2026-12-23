@@ -10,26 +10,62 @@
         {
           "Triggered": {
             "when": {
-              "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+              "GroupAttacks": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "You"
+                  }
+                ]
+              }
             },
             "targets": [
               {
                 "what": {
                   "Object": [
-                    { "Not": { "Type": "Land" } },
-                    { "In": "Graveyard" },
-                    { "OwnedBy": "You" }
+                    {
+                      "Not": {
+                        "Type": "Land"
+                      }
+                    },
+                    {
+                      "In": "Graveyard"
+                    },
+                    {
+                      "OwnedBy": "You"
+                    }
                   ]
                 }
               }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
+              {
+                "Exile": {
+                  "what": {
+                    "Target": 0
+                  },
+                  "as": "exiled"
+                }
+              },
               {
                 "PutCounters": {
-                  "on": { "Bound": "exiled" },
-                  "counter": { "Other": "time" },
+                  "on": {
+                    "Bound": "exiled"
+                  },
+                  "counter": {
+                    "Other": "time"
+                  },
                   "count": 2
+                }
+              },
+              {
+                "GainSuspend": {
+                  "what": {
+                    "Bound": "exiled"
+                  },
+                  "unless_has": true
                 }
               }
             ]

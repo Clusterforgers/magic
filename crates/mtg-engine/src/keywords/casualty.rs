@@ -11,7 +11,7 @@ use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
-use mtg_cards::value::{Amount, Cmp, Condition, StatKind};
+use mtg_cards::value::{Amount, Cmp, PaidKeyword, StatKind};
 use mtg_core::card::CardType;
 
 use super::{AdditionalCost, KeywordRules, OptionalKind};
@@ -53,7 +53,7 @@ impl KeywordRules for Casualty {
                 what: Selector::this(),
                 by: Ref::You,
             },
-            intervening_if: Some(Condition::AdditionalCostPaid),
+            intervening_if: Some(crate::mp1_given_costs::was_paid(PaidKeyword::Casualty)),
             limit: None,
             from: ZoneKind::Stack,
             targets: Vec::new(),
@@ -62,7 +62,7 @@ impl KeywordRules for Casualty {
                 each_player: false,
                 who: Ref::You,
                 what: Ref::This,
-                count: Amount::one(),
+                count: Amount::KeywordPaid(PaidKeyword::Casualty),
                 new_targets: true,
                 except: Vec::new(),
             }],
@@ -112,7 +112,7 @@ mod tests {
         else {
             panic!("one cast trigger, got {added:?}");
         };
-        assert_eq!(*intervening_if, Some(Condition::AdditionalCostPaid));
+        assert_eq!(*intervening_if, Some(crate::mp1_given_costs::was_paid(PaidKeyword::Casualty)));
         assert_eq!(*from, ZoneKind::Stack);
         assert!(matches!(effects.as_slice(), [Effect::CopySpell { .. }]));
     }

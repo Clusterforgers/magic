@@ -1084,6 +1084,7 @@ const RUNS: &[&str] = &[
     "Amount.Kicks",
     "Amount.AdditionalPaid",
     "Amount.R117AdditionalPaidWith",
+    "Amount.KeywordPaid",
     "Amount.Mutations",
     "Amount.Promised",
     "Amount.ResolvedThisTurn",

@@ -11,7 +11,7 @@ use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::Modification;
 use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
-use mtg_cards::value::{Amount, Condition};
+use mtg_cards::value::{Amount, PaidKeyword};
 
 use super::{AdditionalCost, KeywordRules, OptionalKind};
 
@@ -42,7 +42,7 @@ impl KeywordRules for Offspring {
                 from: None,
                 to: Some(ZoneKind::Battlefield),
             },
-            intervening_if: Some(Condition::AdditionalCostPaid),
+            intervening_if: Some(crate::mp1_given_costs::was_paid(PaidKeyword::Offspring)),
             limit: None,
             from: ZoneKind::Battlefield,
             targets: Vec::new(),
@@ -56,7 +56,7 @@ impl KeywordRules for Offspring {
                     }],
                     no_mana_cost: false,
                 },
-                count: Amount::one(),
+                count: Amount::KeywordPaid(PaidKeyword::Offspring),
                 tapped: false,
                 attacking: false,
                 against: None,
@@ -103,7 +103,7 @@ mod tests {
         else {
             panic!("one trigger, got {added:?}");
         };
-        assert_eq!(*intervening_if, Some(Condition::AdditionalCostPaid));
+        assert_eq!(*intervening_if, Some(crate::mp1_given_costs::was_paid(PaidKeyword::Offspring)));
         let [
             Effect::CreateToken {
                 token: TokenRef::CopyOf { except, .. },

@@ -7,28 +7,61 @@
       "name": "Kang Prime",
       "oracle_fingerprint": "57e10774df16717039e46d2874134e8c",
       "abilities": [
-        { "Keyword": "Flying" },
+        {
+          "Keyword": "Flying"
+        },
         {
           "Triggered": {
             "when": {
               "AnyOf": [
-                { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-                { "Attacks": { "what": ["This"] } }
+                {
+                  "ZoneChange": {
+                    "what": [
+                      "This"
+                    ],
+                    "to": "Battlefield"
+                  }
+                },
+                {
+                  "Attacks": {
+                    "what": [
+                      "This"
+                    ]
+                  }
+                }
               ]
             },
             "effects": [
               {
                 "ExileUntil": {
-                  "filter": [{ "Not": { "Type": "Land" } }],
+                  "filter": [
+                    {
+                      "Not": {
+                        "Type": "Land"
+                      }
+                    }
+                  ],
                   "as": "card",
                   "exiled_as": "exiled"
                 }
               },
               {
                 "PutCounters": {
-                  "on": { "Bound": "card" },
-                  "counter": { "Other": "time" },
+                  "on": {
+                    "Bound": "card"
+                  },
+                  "counter": {
+                    "Other": "time"
+                  },
                   "count": 2
+                }
+              },
+              {
+                "GainSuspend": {
+                  "what": {
+                    "Bound": "card"
+                  },
+                  "unless_has": true
                 }
               }
             ]

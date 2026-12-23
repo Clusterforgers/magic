@@ -70,6 +70,8 @@ mod mana_snow_tests;
 #[cfg(test)]
 mod mana_sources_tests;
 mod mana_takes;
+mod mp1_entry_delayed;
+mod mp1_given_costs;
 mod mulligan;
 mod parts;
 mod permit_costs;

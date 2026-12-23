@@ -3,7 +3,6 @@
 
 use crate::announce::What;
 use crate::choose::Choices;
-use crate::keywords::OptionalKind;
 use crate::spend::Spend;
 use crate::state::GameState;
 
@@ -18,8 +17,7 @@ pub(crate) fn r281_kicked(
         && let Some(object) = state.object(*spell)
     {
         spend.traits.kicked =
-            crate::announce::payments(object.card(), &choices.optional_costs, OptionalKind::Kicker)
-                > 0;
+            crate::announce::kicked(object.card(), &choices.optional_costs, choices);
     }
     spend
 }

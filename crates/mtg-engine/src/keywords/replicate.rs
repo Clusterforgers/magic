@@ -1,7 +1,7 @@
 //! Replicate (CR 702.56): "As an additional cost to cast this spell, you may pay [cost] any number of times. When you
 //! cast this spell, copy it for each time its replicate cost was paid. You may choose new targets for the copies."
 //!
-//! Each payment counts as a kick (`Amount::Kicks`, `Condition::Kicked`), asked and remembered as a multikicker is; the
+//! Each payment is counted (`Amount::KeywordPaid`), asked and remembered as a multikicker is; the
 //! trigger works from the stack like storm's, and a copy is not cast, so it pays nothing and replicates no further.
 
 use mtg_cards::ability::Ability;
@@ -9,7 +9,7 @@ use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
-use mtg_cards::value::{Amount, Condition};
+use mtg_cards::value::{Amount, PaidKeyword};
 
 use super::{AdditionalCost, KeywordRules, OptionalKind};
 
@@ -26,7 +26,7 @@ impl KeywordRules for Replicate {
             name: "Replicate",
             cost: cost.clone(),
             repeatable: true,
-            kind: OptionalKind::Kicker,
+            kind: OptionalKind::Repeated,
         })
     }
 
@@ -39,7 +39,7 @@ impl KeywordRules for Replicate {
                 what: Selector::this(),
                 by: Ref::You,
             },
-            intervening_if: Some(Condition::Kicked),
+            intervening_if: Some(crate::mp1_given_costs::was_paid(PaidKeyword::Replicate)),
             limit: None,
             from: ZoneKind::Stack,
             targets: Vec::new(),
@@ -48,7 +48,7 @@ impl KeywordRules for Replicate {
                 each_player: false,
                 who: Ref::You,
                 what: Ref::This,
-                count: Amount::Kicks,
+                count: Amount::KeywordPaid(PaidKeyword::Replicate),
                 new_targets: true,
                 except: Vec::new(),
             }],
@@ -75,7 +75,7 @@ mod tests {
         let extra = Replicate.additional_cost(&replicate(mana)).unwrap();
         assert_eq!(extra.name, "Replicate");
         assert!(extra.repeatable);
-        assert_eq!(extra.kind, OptionalKind::Kicker);
+        assert_eq!(extra.kind, OptionalKind::Repeated);
         assert_eq!(extra.cost, Cost::mana(mana.parse().unwrap()));
     }
 
@@ -94,12 +94,12 @@ mod tests {
         else {
             panic!("one cast trigger, got {added:?}");
         };
-        assert_eq!(*intervening_if, Some(Condition::Kicked));
+        assert_eq!(*intervening_if, Some(crate::mp1_given_costs::was_paid(PaidKeyword::Replicate)));
         assert_eq!(*from, ZoneKind::Stack);
         let [Effect::CopySpell { count, .. }] = effects.as_slice() else {
             panic!("one copy, got {effects:?}");
         };
-        assert_eq!(*count, Amount::Kicks);
+        assert_eq!(*count, Amount::KeywordPaid(PaidKeyword::Replicate));
     }
 
     #[rstest]

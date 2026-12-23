@@ -129,7 +129,7 @@ impl Scope<'_> {
                     .is_some_and(|choices| choices.targets.iter().flatten().count() == 1)
             }
             Pred::Kicked => Self::fe1a_cast_object(seen).is_some_and(|card| {
-                payments(card.card(), card.paid_costs(), OptionalKind::Kicker) > 0
+                crate::announce::kicked(card.card(), card.paid_costs(), card.choices())
             }),
             Pred::AdditionalCostPaid => Self::fe1a_cast_object(seen).is_some_and(|card| {
                 let paid = card.paid_costs();

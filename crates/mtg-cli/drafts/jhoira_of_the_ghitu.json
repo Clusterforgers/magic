@@ -10,11 +10,37 @@
         {
           "Activated": {
             "cost": [
-              { "Mana": "{2}" },
-              { "ExileFromHand": { "filter": [{ "Not": { "Type": "Land" } }] } }
+              {
+                "Mana": "{2}"
+              },
+              {
+                "ExileFromHand": {
+                  "filter": [
+                    {
+                      "Not": {
+                        "Type": "Land"
+                      }
+                    }
+                  ]
+                }
+              }
             ],
             "effects": [
-              { "PutCounters": { "on": "Paid", "counter": { "Other": "time" }, "count": 4 } }
+              {
+                "PutCounters": {
+                  "on": "Paid",
+                  "counter": {
+                    "Other": "time"
+                  },
+                  "count": 4
+                }
+              },
+              {
+                "GainSuspend": {
+                  "what": "Paid",
+                  "unless_has": true
+                }
+              }
             ]
           }
         }

@@ -287,6 +287,8 @@ impl Source<'static> {
 pub enum OptionalKind {
     /// Kicker or multikicker: read as `Condition::Kicked` and `Amount::Kicks`.
     Kicker,
+    /// Replicate or squad: read as `Amount::KeywordPaid`; the spell is not kicked (CR 702.33d).
+    Repeated,
     /// Buyback: the spell returns to its owner's hand as it resolves.
     Buyback,
     /// Entwine: every mode is chosen.
@@ -1533,13 +1535,13 @@ mod tests {
                 ("Multikicker", true, OptionalKind::Kicker),
                 ("Buyback", false, OptionalKind::Buyback),
                 ("Entwine", false, OptionalKind::Entwine),
-                ("Squad", true, OptionalKind::Kicker),
+                ("Squad", true, OptionalKind::Repeated),
                 ("Casualty", false, OptionalKind::Additional),
                 ("Bargain", false, OptionalKind::Additional),
                 ("Conspire", false, OptionalKind::Additional),
                 ("Offspring", false, OptionalKind::Additional),
                 ("Gift a card", false, OptionalKind::Gift),
-                ("Replicate", true, OptionalKind::Kicker),
+                ("Replicate", true, OptionalKind::Repeated),
             ]
         );
     }
