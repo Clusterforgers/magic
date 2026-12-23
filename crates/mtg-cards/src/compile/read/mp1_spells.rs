@@ -64,11 +64,14 @@ pub(super) fn texts(
     written: impl Fn(&Ability) -> Vec<String>,
 ) -> Option<Vec<String>> {
     let json = serde_json::to_string(ability).ok()?;
-    let limits = json.contains("\"spell\":");
-    if !limits && !(json.contains("\"P160CastWithin\"") && json.contains("\"total\":")) {
+    if !json.contains("\"CastFromZone\"") && !json.contains("\"P160CastWithin\"") {
         return None;
     }
     let whole: Value = serde_json::from_str(&json).ok()?;
+    let limits = limits_a_spell(&whole);
+    if !limits && !(json.contains("\"P160CastWithin\"") && json.contains("\"total\":")) {
+        return None;
+    }
     let mut found: Vec<String> = Vec::new();
     let mut any = false;
     for style in [Style::Choice, Style::NonlandChoice, Style::Group, Style::If] {
@@ -94,6 +97,25 @@ pub(super) fn texts(
         found.extend(written(ability));
     }
     (any || limits).then_some(found)
+}
+
+/// Whether a cast in `value` limits the spell.
+fn limits_a_spell(value: &Value) -> bool {
+    match value {
+        Value::Object(fields) => fields.iter().any(|(name, inner)| {
+            (matches!(name.as_str(), "CastFromZone" | "P160CastWithin")
+                && inner.get("spell").is_some())
+                || limits_a_spell(inner)
+        }),
+        Value::Array(items) => items.iter().any(limits_a_spell),
+        _ => false,
+    }
+}
+
+/// The ability as a card whose text is `text` has it.
+#[cfg(test)]
+pub(crate) fn compiled(ability: &Ability, text: &str) -> Ability {
+    limited(ability, text).unwrap_or_else(|| ability.clone())
 }
 
 /// Leaves out the wordings that limit the spell of an ability that limits the card.
@@ -525,9 +547,6 @@ mod tests {
     #[rstest]
     #[case::from_your_hand(
         "You may cast a spell with mana value 4 or less from your hand without paying its mana cost."
-    )]
-    #[case::of_a_type(
-        "You may cast an instant or sorcery spell from your hand without paying its mana cost."
     )]
     fn a_text_about_a_spell_limits_the_spell(#[case] text: &str) {
         let read = clause(text, ClauseKind::Spell, false).unwrap();

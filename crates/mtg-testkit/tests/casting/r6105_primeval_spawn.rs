@@ -1,6 +1,6 @@
 //! Goal: when Primeval Spawn leaves the battlefield its controller exiles the top ten cards of their library and casts
-//! any number of spells among them with total mana value 10 or less for free: a pick over the total is refused, a pick
-//! within it is cast whole, at two to four seats; the log replays to the live state.
+//! any number of spells among them with total mana value 10 or less for free: one at a time, among those that fit what is
+//! left of the total, at two to four seats; the log replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_engine::choose::{CardsChoice, YesNoChoice};
@@ -51,14 +51,15 @@ fn r6105_spawn_casts_spells_with_total_mana_value_ten(
     let spawn = driver.target_named("Primeval Spawn")?;
     driver.begin_cast("Into the Roil")?;
     let mut picked = false;
+    let mut cast = 0;
     for _ in 0..120 {
         if picked && driver.state().stack().is_empty() {
             break;
         }
         let decision = driver.decision()?.clone();
         match &decision.kind {
-            DecisionKind::ChooseCards(options) if !picked => {
-                assert_eq!(options.total.as_ref().map(|total| total.most), Some(10));
+            // One spell at a time is picked and cast, among those that fit what is left of the total.
+            DecisionKind::ChooseCards(options) => {
                 let named = |name: &str| {
                     options
                         .from
@@ -67,28 +68,25 @@ fn r6105_spawn_casts_spells_with_total_mana_value_ten(
                         .filter(|id| driver.state().object(*id).unwrap().card().name == name)
                         .collect::<Vec<_>>()
                 };
-                let giant = named("Serra Angel");
-                let all_bears = named("Grizzly Bears");
+                let (giant, all_bears) = (named("Serra Angel"), named("Grizzly Bears"));
+                let left = 4 - cast.saturating_sub(1);
                 assert_eq!(
                     (giant.len(), all_bears.len()),
-                    (1, 4),
-                    "the top ten are exiled"
+                    (usize::from(cast == 0), left),
+                    "the spells that fit"
                 );
-                // The angel and three bears are 11: refused.
-                let over: Vec<_> = giant.iter().chain(&all_bears[..3]).copied().collect();
-                assert!(
-                    driver
-                        .answer(Answer::ChooseCards(CardsChoice(over)))
-                        .is_err()
-                );
-                let pick: Vec<_> = giant.iter().chain(&all_bears[..bears]).copied().collect();
+                assert!(cast < 3, "a third Bears would make 11");
+                let pick: Vec<_> = if cast == 0 {
+                    giant
+                } else {
+                    all_bears
+                        .into_iter()
+                        .take(usize::from(cast <= bears))
+                        .collect()
+                };
+                picked = pick.is_empty() || cast == 2;
+                cast += 1;
                 driver.answer(Answer::ChooseCards(CardsChoice(pick)))?;
-                picked = true;
-            }
-            // The caster casts the picked cards one at a time in the order they choose (CR 608.2g): here as offered.
-            DecisionKind::ChooseCards(options) => {
-                let first = options.from.iter().copied().take(1).collect();
-                driver.answer(Answer::ChooseCards(CardsChoice(first)))?;
             }
             DecisionKind::ChooseTargets(_) => {
                 driver.choose_targets(&[spawn])?;

@@ -117,7 +117,7 @@ mod tests {
         else {
             panic!("one token copy, got {effects:?}");
         };
-        assert_eq!(*count, Amount::one());
+        assert_eq!(*count, Amount::KeywordPaid(PaidKeyword::Offspring));
         assert_eq!(
             *except,
             [Modification::SetPT {

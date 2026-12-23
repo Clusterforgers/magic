@@ -57,7 +57,8 @@ mod tests {
                     .any(|(other, wording)| wording == text && read.as_ref() == Some(other)),
                 "{text}"
             );
-            assert!(written_variants(shape).contains(text), "{text}");
+            let shape = super::super::mp1_spells::compiled(shape, text);
+            assert!(written_variants(&shape).contains(text), "{text}");
         }
     }
 

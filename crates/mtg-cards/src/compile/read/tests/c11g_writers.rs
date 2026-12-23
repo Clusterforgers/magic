@@ -3,7 +3,7 @@ use super::*;
 
 /// Whether some wording the checker accepts for the ability is the clause.
 fn c11g_reads(ability: &Ability, clause: &str) -> bool {
-    written_variants(ability)
+    written_variants(&mp1_spells::compiled(ability, clause))
         .iter()
         .any(|wording| same_text(wording, clause))
 }
