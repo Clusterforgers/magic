@@ -46,6 +46,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     texts.extend(rk3_in_plain_words(&value, &steps));
+    texts.extend(rk3_another_target(&value));
     texts.extend(rk3_if_it_was(&value));
     texts.extend(rk3_returned_as(&value, &steps));
     texts.extend(rk3_top_card(&value, &steps));
@@ -986,6 +987,33 @@ fn rk3_may_then(only: &Value) -> Vec<String> {
                 )
             })
         })
+        .collect()
+}
+
+/// "Move all counters from target creature onto another target creature.": the second of two targets, barred from being
+/// the first, worded as the plain pair when that wording says "another target".
+fn rk3_another_target(value: &Value) -> Vec<String> {
+    let mut plain = value.clone();
+    let Some([_, second]) = inner_mut(&mut plain)
+        .and_then(|inner| inner.get_mut("targets"))
+        .and_then(Value::as_array_mut)
+        .map(Vec::as_mut_slice)
+    else {
+        return Vec::new();
+    };
+    let Some(what) = second.get("what").and_then(|what| step(what, "Another")) else {
+        return Vec::new();
+    };
+    if what.get("earlier") != Some(&json!([0])) {
+        return Vec::new();
+    }
+    let Some(what) = what.get("what").cloned() else {
+        return Vec::new();
+    };
+    second["what"] = what;
+    wordings(plain)
+        .into_iter()
+        .filter(|text| text.matches("another target ").count() == 1)
         .collect()
 }
 
