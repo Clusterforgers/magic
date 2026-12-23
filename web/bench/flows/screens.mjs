@@ -80,7 +80,7 @@ export const SCREENS = [
   {
     id: 'lobby-private',
     goal: 'Make this game invite-only, so strangers cannot find it.',
-    asks: /ready|deck|wait|lobby|find/i,
+    asks: /ready|deck|wait|lobby|find|listed|invite/i,
     weight: 1,
     dev: true,
     path: '/dev/lobby',
@@ -100,6 +100,7 @@ export const SCREENS = [
       'css [role="dialog"] input = Ada',
       'css [role="dialog"] button:text-is("Play")',
     ],
+    also: ['css main input'],
     fewest: { clicks: 3, questions: 2 },
     done: ({ page, url }) => url.pathname !== '/dev/precons' || says(page, /could not|refused|Copy|link/i),
   },
