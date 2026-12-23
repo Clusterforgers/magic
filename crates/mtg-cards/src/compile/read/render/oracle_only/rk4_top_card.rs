@@ -175,7 +175,7 @@ pub(super) fn sentences(ability: &Ability, steps: &[Value]) -> Option<Vec<String
     let mut texts = vec![format!("{verb} the top card of your library")];
     let step = rest.first()?;
     if exiled.is_none() && step.get("Choose").is_some() {
-        return taken(&card, texts, rest);
+        return taken(&card, &texts, rest);
     }
     if shown && let Some(all) = step.pointer("/Move/what/Each").and_then(Value::as_array) {
         // The card put somewhere if it is of the kind.
@@ -255,7 +255,7 @@ fn of_kind(all: &[Value], top: &str) -> Option<Vec<Value>> {
 
 /// The card that may be taken if it is of a kind: "If it's a creature card, you may reveal it and put it into your hand.
 /// If you don't put the card into your hand, you may put it into your graveyard."
-fn taken(card: &Card<'_>, texts: Vec<String>, steps: &[Value]) -> Option<Vec<String>> {
+fn taken(card: &Card<'_>, texts: &[String], steps: &[Value]) -> Option<Vec<String>> {
     let (choose, mut rest) = steps.split_first()?;
     let choose = choose.get("Choose")?;
     let one = json!({ "min": 0, "max": 1 });
@@ -292,7 +292,7 @@ fn taken(card: &Card<'_>, texts: Vec<String>, steps: &[Value]) -> Option<Vec<Str
     } else {
         return None;
     };
-    let texts = join(&texts, &kinds(&filter, &what));
+    let texts = join(texts, &kinds(&filter, &what));
     let rest = match rest {
         [first, more @ ..] if card.stays(first) => more,
         _ => rest,

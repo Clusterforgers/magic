@@ -48,7 +48,7 @@ const ONE: &[&str] = &["it", "that card"];
 const SEVERAL: &[&str] = &["them", "those cards", "the revealed cards"];
 
 /// The ability with these steps alone, as a spell without targets.
-fn spell(steps: Value) -> Option<Ability> {
+fn spell(steps: &Value) -> Option<Ability> {
     serde_json::from_value(json!({ "Spell": { "effects": steps } })).ok()
 }
 
@@ -84,7 +84,7 @@ fn looks(count: &Value, library: &str, revealed: bool) -> Vec<String> {
             .into_iter()
             .collect();
     }
-    let Some(draw) = spell(json!([{ "Draw": { "count": count } }])) else {
+    let Some(draw) = spell(&json!([{ "Draw": { "count": count } }])) else {
         return Vec::new();
     };
     written_variants(&draw)
@@ -112,7 +112,7 @@ pub(super) fn searched(filter: &[Value], bounds: &Value) -> Vec<String> {
         { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
         { "Shuffle": {} }
     ]);
-    let Some(ability) = spell(steps) else {
+    let Some(ability) = spell(&steps) else {
         return Vec::new();
     };
     let mut found = Vec::new();
@@ -526,14 +526,13 @@ fn from_look(ability: &Ability, steps: &[Value], targets: &Value) -> Option<Vec<
         revealed,
     );
     let mut found = Vec::new();
-    let body: Vec<String>;
     let joined;
     let (moved, mut binds, tail);
     let back = json!({ "Move": { "what": { "Bound": top }, "to": { "Library": { "place": "Top", "order": "Chosen" } } } });
-    if rest.first() == Some(&back) {
+    let body: Vec<String> = if rest.first() == Some(&back) {
         // "..., then put them back in any order."
         (moved, binds, tail) = (None, vec![top], &rest[1..]);
-        body = vec![", then put them back in any order.".to_owned()];
+        vec![", then put them back in any order.".to_owned()]
     } else {
         joined = joined_picks(rest);
         let rest = joined.as_ref().map_or(rest, |(_, steps)| steps);
@@ -574,7 +573,7 @@ fn from_look(ability: &Ability, steps: &[Value], targets: &Value) -> Option<Vec<
         let one_left = !pick.among
             && matches!((count, taken), (Some(count), Some(taken)) if count == taken + 1);
         let put = put.get("to")?;
-        body = sentences(
+        sentences(
             &pick,
             &taken_to(to, &library)?,
             &rest_to(put, &library)?,
@@ -583,8 +582,8 @@ fn from_look(ability: &Ability, steps: &[Value], targets: &Value) -> Option<Vec<
         )
         .into_iter()
         .map(|text| format!(". {text}"))
-        .collect();
-    }
+        .collect()
+    };
     // The look has said the only target, so nothing after it names one for the first time.
     (tail.is_empty() || !theirs).then_some(())?;
     let tails = after(ability, tail, moved, &binds)?;

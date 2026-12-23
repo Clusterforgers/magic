@@ -58,10 +58,10 @@ fn plain(ability: &Ability) -> Option<Ability> {
 /// Adds the wordings of a search of your library and/or graveyard that puts the card into your hand or onto the
 /// battlefield, in the middle of a sentence or as its start.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
+    const PLAIN: &str = "earch your library for ";
     let Some(plain) = plain(ability) else {
         return;
     };
-    const PLAIN: &str = "earch your library for ";
     for text in variants(&plain) {
         if text.matches(PLAIN).count() != 1 {
             continue;
