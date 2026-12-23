@@ -19,3 +19,7 @@ The control that is worse on purpose: the live version on the left, the worse on
 
 - `control-worse-to-combat-live-and-worse.png`: the main button is small, pale and asks a second time
 - `control-worse-let-resolve-live-and-worse.png`: the same button when a spell waits to resolve
+
+A fault of the live version.
+
+- `live-four-seats-1280-board-flips-by-itself.png`: the same table at 1280x720 a moment apart with nobody touching it; it switches between the two about ten times a second

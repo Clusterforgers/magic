@@ -46,7 +46,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
-- [ ] (um1) At 1280x720 with four seats every board keeps one card size and its cards: nothing flips (own cards 139 and 179 px, opponents' 58 and 98 px and 110 px apart) or is rebuilt with nobody touching it (`commander-cast`, `attack-split` in `docs/ui-measure.md`)
+- [ ] (um1) At 1280x720 with four seats every board keeps one card size and its cards: nothing flips (own cards 139 and 179 px, opponents' 58 and 98 px and 110 px apart) or is rebuilt about ten times a second with nobody touching it (`commander-cast`, `attack-split` in `docs/ui-measure.md`)
 - [ ] (um6) The deck builder at 390 px is no wider than the screen, so the page does not slide sideways
 - [ ] (um2) The graveyard dialog closes once a card in it is cast, so the payment is not covered
 - [ ] (um3) The loop question's counts read as choices: "10" does not look like a filled field beside a greyed Repeat
