@@ -1891,7 +1891,7 @@ impl<'a> Walker<'a> {
     /// `Performed`: "if you do" of the effect just before its `If`.
     fn performed(&mut self) {
         self.uses("Condition", "Performed");
-        // The engine knows whether a `May` was accepted, whether a `CastFromZone` cast or played the card and whether a `Sacrifice`, an `Exile` or a `RemoveCounters` took something; any other effect before it waits.
+        // The engine knows whether a `May` was accepted, whether a `CastFromZone` cast or played the card and whether a `Sacrifice`, an `Exile`, a `Move` or a `RemoveCounters` took something; any other effect before it waits.
         if !self.after_may {
             self.uses("Condition", "Performed.Other");
         }
@@ -4612,6 +4612,8 @@ impl Walker<'_> {
                     Some(
                         Effect::May { .. }
                             | Effect::Exile { .. }
+                            // A move logs an event for each object moved, none for a card that was not there ("If you can't").
+                            | Effect::Move { .. }
                             | Effect::CastFromZone { .. }
                             | Effect::Sacrifice { .. }
                             | Effect::SacrificeUpTo { .. }
@@ -7182,6 +7184,13 @@ impl Walker<'_> {
     fn rule(&mut self, rule: &GameRule) {
         let tag = tag_of(rule);
         self.uses("Rule", &tag);
+        if let GameRule::SpendManaAs {
+            spend_as: crate::modify::SpendAs::ColorlessAsAnyColor,
+            ..
+        } = rule
+        {
+            self.problem("only a permission to cast lets colorless mana pay as any color");
+        }
         match rule {
             GameRule::DamageCantBePrevented { source, .. } => {
                 self.at(tag, |w| w.at("source", |w| w.selector(source)));
@@ -7626,13 +7635,6 @@ impl Walker<'_> {
 
     /// The rules that set an option of the game: who they apply to, what they select and the size they set.
     fn rule_option(&mut self, tag: &str, rule: &GameRule) {
-        if let GameRule::SpendManaAs {
-            spend_as: crate::modify::SpendAs::ColorlessAsAnyColor,
-            ..
-        } = rule
-        {
-            self.problem("only a permission to cast lets colorless mana pay as any color");
-        }
         match rule {
             GameRule::TriggerAgain { cause, source } => {
                 let saved = std::mem::replace(&mut self.scope, Scope::new(&[], false));
@@ -11044,6 +11046,29 @@ mod tests {
         let flagged = found.iter().any(|p| p.contains("two to eight options"));
         assert_eq!(flagged, !fine, "{found:?}");
     }
+
+    /// A batch of targets is of one spell or ability; a land enters tapped only where one may be played; colorless mana pays
+    /// as any color only for a card a permission lets be cast.
+    #[rstest]
+    #[case::targets(r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You"}},{"BecomesTarget":{"what":[{"ControlledBy":"You"}]}}]}},"effects":[{"Draw":{}}]}}"#, true)]
+    #[case::targets_and_more(r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You"}},{"SpellCast":{"by":"You"}}]}},"effects":[{"Draw":{}}]}}"#, false)]
+    #[case::land_played(r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","play":true,"riders":["LandEntersTapped"]}}}}"#, true)]
+    #[case::only_cast(
+        r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","riders":["LandEntersTapped"]}}}}"#,
+        false
+    )]
+    #[case::colorless_for_a_permission(
+        r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","spend_as":"ColorlessAsAnyColor"}}}}"#,
+        true
+    )]
+    #[case::colorless_for_all(
+        r#"{"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"ColorlessAsAnyColor"}}}}"#,
+        false
+    )]
+    fn en1_the_pieces_are_refused_where_they_mean_nothing(#[case] json: &str, #[case] valid: bool) {
+        let found = problems(json);
+        assert_eq!(found.is_empty(), valid, "{found:?}");
+    }
 }
 
 #[cfg(test)]
@@ -11490,28 +11515,5 @@ impl Walker<'_> {
                 "`Performed` logs investigate, discover (with a value), manifest dread, a gift (to a player) or an upkeep cost paid or not (of a card), not {action:?} with these parts"
             ));
         }
-    }
-
-    /// A batch of targets is of one spell or ability; a land enters tapped only where one may be played; colorless mana pays
-    /// as any color only for a card a permission lets be cast.
-    #[rstest]
-    #[case::targets(r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You"}},{"BecomesTarget":{"what":[{"ControlledBy":"You"}]}}]}},"effects":[{"Draw":{}}]}}"#, true)]
-    #[case::targets_and_more(r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You"}},{"SpellCast":{"by":"You"}}]}},"effects":[{"Draw":{}}]}}"#, false)]
-    #[case::land_played(r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","play":true,"riders":["LandEntersTapped"]}}}}"#, true)]
-    #[case::only_cast(
-        r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","riders":["LandEntersTapped"]}}}}"#,
-        false
-    )]
-    #[case::colorless_for_a_permission(
-        r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","spend_as":"ColorlessAsAnyColor"}}}}"#,
-        true
-    )]
-    #[case::colorless_for_all(
-        r#"{"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"ColorlessAsAnyColor"}}}}"#,
-        false
-    )]
-    fn en1_the_pieces_are_refused_where_they_mean_nothing(#[case] json: &str, #[case] valid: bool) {
-        let found = problems(json);
-        assert_eq!(found.is_empty(), valid, "{found:?}");
     }
 }
