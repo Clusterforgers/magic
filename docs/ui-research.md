@@ -165,3 +165,19 @@ Not found: how Arena or Magic Online run mulligans and votes.
 Not found: a controlled count of errors under undo against confirmation.
 
 **Our table:** free mana undo, Cancel through the whole announcement, take-back and going back by consent, Concede confirmed. This is more than any game found and draws the line where the sources draw it. Keep. Three words for near things ("Undo", "Take back", "Back to Precombat main") need one family of labels that says what returns. [G]
+
+## 10. What is chosen and what comes next
+
+**Best known answer:** the question names the decision and the card, the button names what happens next, chosen things stay marked, and the result shows before the confirm wherever it can be known.
+
+- Magic Online's button names the next step since players [skipped their main phase by accident](https://www.mtgo.com/news/qol-nov2025). [D, 2025]
+- A Runeterra player pressed "OK" after blocks and [missed the last chance to cast](https://outof.games/devtracker/legends-of-runeterra/reddit/r-legendsofruneterra/4425). [P, one thread]
+- Runeterra's eye shows [the board after everything waiting has resolved](https://support.riotgames.com/en-us/legends-of-runeterra/gameplay/oracle-s-eye); it [closes when chance is involved](https://devtrackers.gg/legends-of-runeterra/p/448c42e7-oracle-s-eye-need-to-be-improved-in-regards-to-random-effects). [D]
+- Slay the Spire replaced text about the next turn by [an icon over each enemy](https://nintygamer.com/slay-the-spire-war-stories/) after long play tests. [T, on a developer interview] Into the Breach ["would sacrifice cool ideas for the sake of clarity every time"](https://gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-). [D]
+- Against it: Balatro shows no score preview, since [everyone would switch it on and lose the suspense](https://gmtk.substack.com/p/balatros-cursed-design-problem). [D, quoted by a third party]
+- Marks of an earlier step need another look: in a Forge fork [targets looked like sacrifice picks](https://github.com/Gautatyr/forge/pull/72). [D, small project]
+- Changing one of many targets means [backing out of the whole spell](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/filters/new?category_id=352597) in Arena. [P, one post on a listing page]
+
+Not found: any card client with a step counter for a cast.
+
+**Our table:** the pass button names the next step or the spell, forecasts stand on the cards and close on chance and hidden cards. Keep; this is the state of the art. Missing: during a cast of several steps nothing says what was chosen before. One line in the home, "Kicked · X = 3 · → Hill Giant", filled as the steps are answered, is enough; a step counter is not, because the number of steps is not known ahead. [G]
