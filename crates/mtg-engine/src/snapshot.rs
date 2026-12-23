@@ -57,6 +57,10 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub way: Option<CastWay>,
+    /// The kind of zone it was cast from and who cast it: a turn's record of a spell reads them after it has resolved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub cast: Option<(mtg_cards::refs::ZoneKind, PlayerId)>,
     /// The mana spent to cast it, as the object remembers it: its triggered abilities read it after it has left.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(
@@ -155,6 +159,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
         x: object.announced_x(),
         paid: object.paid_costs().to_vec(),
         way: object.cast_way(),
+        cast: object.cast_record(),
         spent: object.mana_spent().to_vec(),
         spent_from: object.mana_spent_from().to_vec(),
         convoked: object.convoked().to_vec(),

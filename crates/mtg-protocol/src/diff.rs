@@ -75,6 +75,7 @@ mod tests {
                 damage: 0,
                 summoning_sick: false,
                 prepared: false,
+                cast: None,
                 suspected: false,
                 solved: false,
                 phased_out: false,

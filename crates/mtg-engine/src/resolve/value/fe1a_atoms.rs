@@ -68,13 +68,18 @@ impl Scope<'_> {
         seen: &Seen<'_>,
     ) -> Result<bool, ResolveError> {
         Ok(match pred {
-            Pred::WasCast { by, from } => self.fe1a_was_cast(by.as_ref(), *from, seen)?,
+            Pred::WasCast { by, from } => {
+                self.fe1a_was_cast(by.as_ref(), *from, reference, seen)?
+            },
             Pred::CastWith(way) => match (self.casting, self.cast_targets.as_ref()) {
                 // The spell being announced is cast the way its choices name ("Dash costs you pay cost {2} less").
                 (Some((spell, _)), Some(cast)) if spell == reference.id => {
                     cast.choices.way == Some(*way)
                 }
-                _ => Self::fe1a_cast_object(seen).is_some_and(|card| card.cast_way() == Some(*way)),
+                _ => Self::fe1a_cast_object(seen).is_some_and(|card| {
+                    let held = self.snapshot_of(reference).map(|shot| shot.way);
+                    held.unwrap_or_else(|| card.cast_way()) == Some(*way)
+                }),
             },
             Pred::Attacking => self
                 .state
@@ -129,10 +134,14 @@ impl Scope<'_> {
                     .is_some_and(|choices| choices.targets.iter().flatten().count() == 1)
             }
             Pred::Kicked => Self::fe1a_cast_object(seen).is_some_and(|card| {
-                payments(card.card(), card.paid_costs(), OptionalKind::Kicker) > 0
+                payments(
+                    card.card(),
+                    self.paid_as_it_was(reference, card),
+                    OptionalKind::Kicker,
+                ) > 0
             }),
             Pred::AdditionalCostPaid => Self::fe1a_cast_object(seen).is_some_and(|card| {
-                let paid = card.paid_costs();
+                let paid = self.paid_as_it_was(reference, card);
                 payments(card.card(), paid, OptionalKind::Additional)
                     + payments(card.card(), paid, OptionalKind::Gift)
                     > 0
@@ -211,19 +220,35 @@ impl Scope<'_> {
         })
     }
 
+    /// The optional costs paid for the object: those announced while it is being cast ("The first kicked spell you cast each
+    /// turn costs {1} less to cast"), and those its snapshot holds once it is no longer the object that was named.
+    fn paid_as_it_was<'s>(&'s self, reference: ObjectRef, card: &'s GameObject) -> &'s [usize] {
+        if let (Some((spell, _)), Some(cast)) = (self.casting, self.cast_targets.as_ref())
+            && spell == reference.id
+        {
+            return &cast.choices.optional_costs;
+        }
+        self.snapshot_of(reference)
+            .map_or_else(|| card.paid_costs(), |shot| shot.paid.as_slice())
+    }
+
     /// Whether the object was cast by a player `by` names (anyone when absent) from a zone of the kind `from` (anywhere when absent).
     fn fe1a_was_cast(
         &self,
         by: Option<&Ref>,
         from: Option<ZoneKind>,
+        reference: ObjectRef,
         seen: &Seen<'_>,
     ) -> Result<bool, ResolveError> {
         let Some(card) = Self::fe1a_cast_object(seen) else {
             return Ok(false);
         };
         // A spell still being announced has not left the zone it is cast from.
-        let record = match self.casting {
-            Some((cast, caster)) if cast == card.id() => Some((zone_kind(card.zone()), caster)),
+        let record = match (self.snapshot_of(reference), self.casting) {
+            (Some(shot), _) => shot.cast,
+            (None, Some((cast, caster))) if cast == card.id() => {
+                Some((zone_kind(card.zone()), caster))
+            }
             _ => card.cast_record(),
         };
         let Some((cast_from, caster)) = record else {

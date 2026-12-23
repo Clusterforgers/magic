@@ -41,7 +41,7 @@
         },
         {
           "Replacement": {
-            "when": { "CountersPut": {} },
+            "when": { "CountersPut": { "by": "You" } },
             "by": { "Multiply": 2 },
             "condition": { "Level": { "of": "This", "op": "Ge", "level": 3 } }
           }

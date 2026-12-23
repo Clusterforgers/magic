@@ -13,7 +13,7 @@
             "when": { "Attacks": { "what": [{ "Is": "Attached" }] } },
             "if": "FirstCombat",
             "effects": [
-              { "Untap": { "what": "Attached" } },
+              { "Untap": { "what": "Triggering" } },
               { "AddPhase": { "phases": ["Combat"] } }
             ]
           }
