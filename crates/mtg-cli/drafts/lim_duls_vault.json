@@ -10,50 +10,27 @@
         {
           "Spell": {
             "effects": [
-              {
-                "LookAtTop": {
-                  "count": 5,
-                  "as": "first"
-                }
-              },
+              { "LookAtTop": { "count": 5, "as": "first" } },
               {
                 "RepeatWhile": {
-                  "condition": "Performed",
+                  "condition": {
+                    "Compare": { "left": { "Bound": "done" }, "op": "Eq", "right": 0 }
+                  },
                   "effects": [
                     {
                       "Pay": {
-                        "cost": [
-                          {
-                            "PayLife": 1
-                          }
-                        ],
+                        "cost": [{ "PayLife": 1 }],
                         "paid": [
-                          {
-                            "LookAtTop": {
-                              "count": 5,
-                              "as": "put_back"
-                            }
-                          },
+                          { "LookAtTop": { "count": 5, "as": "put_back" } },
                           {
                             "Move": {
-                              "what": {
-                                "Bound": "put_back"
-                              },
-                              "to": {
-                                "Library": {
-                                  "place": "Bottom",
-                                  "order": "Chosen"
-                                }
-                              }
+                              "what": { "Bound": "put_back" },
+                              "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
                             }
                           },
-                          {
-                            "LookAtTop": {
-                              "count": 5,
-                              "as": "next"
-                            }
-                          }
-                        ]
+                          { "LookAtTop": { "count": 5, "as": "next" } }
+                        ],
+                        "unpaid": [{ "Let": { "as": "done", "amount": 1 } }]
                       }
                     }
                   ],
@@ -61,26 +38,12 @@
                   "at_least_once": true
                 }
               },
-              {
-                "LookAtTop": {
-                  "count": 5,
-                  "as": "kept"
-                }
-              },
-              {
-                "Shuffle": {}
-              },
+              { "LookAtTop": { "count": 5, "as": "kept" } },
+              { "Shuffle": {} },
               {
                 "Move": {
-                  "what": {
-                    "Bound": "kept"
-                  },
-                  "to": {
-                    "Library": {
-                      "place": "Top",
-                      "order": "Chosen"
-                    }
-                  }
+                  "what": { "Bound": "kept" },
+                  "to": { "Library": { "place": "Top", "order": "Chosen" } }
                 }
               }
             ]

@@ -12,49 +12,20 @@
             "when": {
               "Batch": {
                 "DealsDamage": {
-                  "source": [
-                    {
-                      "Type": "Creature"
-                    },
-                    {
-                      "ControlledBy": "Opponents"
-                    }
-                  ],
+                  "source": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
                   "to": "You",
                   "combat": true
                 }
               }
             },
             "effects": [
-              {
-                "PutCounters": {
-                  "on": {
-                    "ControllerOf": "Dealer"
-                  },
-                  "counter": "poison"
-                }
-              }
+              { "PutCounters": { "on": { "ControllerOf": "Dealer" }, "counter": "poison" } }
             ]
           }
         },
         {
           "Triggered": {
-            "when": {
-              "GroupAttacks": {
-                "what": [
-                  {
-                    "Type": "Creature"
-                  }
-                ]
-              }
-            },
-            "effects": [
-              {
-                "Draw": {
-                  "who": "ActivePlayer"
-                }
-              }
-            ],
+            "when": { "GroupAttacks": { "what": [{ "Type": "Creature" }] } },
             "if": {
               "Compare": {
                 "left": {
@@ -63,17 +34,10 @@
                       "who": "EachPlayer",
                       "test": {
                         "All": [
-                          {
-                            "AttackedThisCombat": "You"
-                          },
+                          { "AttackedThisCombat": "You" },
                           {
                             "Compare": {
-                              "left": {
-                                "Counters": {
-                                  "on": "You",
-                                  "counter": "poison"
-                                }
-                              },
+                              "left": { "Counters": { "on": "You", "counter": "poison" } },
                               "op": "Ge",
                               "right": 1
                             }
@@ -86,7 +50,8 @@
                 "op": "Ge",
                 "right": 1
               }
-            }
+            },
+            "effects": [{ "Draw": { "who": "ActivePlayer" } }]
           }
         }
       ]

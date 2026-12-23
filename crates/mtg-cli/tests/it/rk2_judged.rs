@@ -120,8 +120,8 @@ fn run_until(
                         .is_some_and(|name| driver.state().object(*id).unwrap().card().name == name)
                 });
                 Answer::ChooseCards(CardsChoice(match wanted {
-                    // Evidence and the like: everything there is.
-                    _ if options.total.is_some() => options.from.clone(),
+                    // A cost of several cards ("collect evidence"): everything there is.
+                    _ if options.can_cancel && options.min < options.max => options.from.clone(),
                     Some(card) if options.max == 1 => vec![card],
                     _ => options
                         .from
@@ -438,7 +438,7 @@ fn midnight_clock_strikes_at_the_twelfth_counter(
         )],
     ))?;
     for _ in 0..times {
-        driver.begin_ability("Midnight Clock", 1)?;
+        driver.begin_activation("Midnight Clock")?;
         run(&mut driver, WILLING)?;
     }
     assert_eq!(hand(&driver, 0), drawn);
@@ -567,7 +567,7 @@ fn green_slime_destroys_the_permanent_whose_ability_it_counters() -> Result<(), 
             .battlefield(0, [ready(strict("midnight_clock"))])
             .hand(0, [strict("green_slime")]),
     )?;
-    driver.begin_ability("Midnight Clock", 1)?;
+    driver.begin_activation("Midnight Clock")?;
     while !matches!(driver.decision()?.kind, DecisionKind::Priority(_)) {
         driver.answer(Answer::PayMana(PayChoice::Auto))?;
     }
@@ -915,12 +915,9 @@ fn kyloxs_voltstrider_puts_the_spell_it_casts_on_the_bottom_of_the_library()
                 ],
             ),
     )?;
-    // Collect evidence crews the Vehicle and exiles the cards with it.
-    let abilities = driver.offered_abilities("Kylox's Voltstrider")?;
-    for ability in abilities {
-        driver.begin_ability("Kylox's Voltstrider", ability)?;
-        run(&mut driver, WILLING)?;
-    }
+    // Collecting evidence makes the Vehicle a creature and exiles the cards with it.
+    driver.begin_ability("Kylox's Voltstrider", 0)?;
+    run(&mut driver, WILLING)?;
     driver.pass_until(Step::DeclareAttackers)?;
     driver.attack(&[("Kylox's Voltstrider", 1)])?;
     run(
@@ -973,5 +970,40 @@ fn a_card_that_returns_itself_attacking_attacks() -> Result<(), ScriptError> {
     driver.attack(ONE)?;
     run(&mut driver, WILLING)?;
     assert_eq!(driver.state().combat().attackers().len(), 2);
+    Ok(())
+}
+
+/// The Dragon paid for with the Orb's mana keeps hexproof through the opponents' turns and loses it in its controller's.
+#[test]
+fn jade_orb_gives_hexproof_until_your_next_turn() -> Result<(), ScriptError> {
+    let dragon = Arc::new(
+        CardDefinition::new("Wyrm")
+            .with_type(mtg_core::card::CardType::Creature)
+            .with_subtype("Dragon")
+            .with_mana_cost(mtg_testkit::cards::cost(1, &[]))
+            .with_power_toughness(3, 3),
+    );
+    let mut driver = Driver::from_scenario(
+        table(2, &[])
+            .battlefield(0, [ready(strict("jade_orb_of_dragonkind"))])
+            .hand(0, [dragon]),
+    )?;
+    driver.tap_for_mana("Jade Orb of Dragonkind")?;
+    driver.cast("Wyrm")?;
+    run(&mut driver, WILLING)?;
+    let hexproof = |driver: &Driver| {
+        let wyrm = driver.id_of("Wyrm").unwrap();
+        mtg_engine::keywords::has_keyword(
+            driver.state(),
+            wyrm,
+            &mtg_cards::keyword::Keyword::Hexproof,
+        )
+    };
+    assert_eq!(counters(&driver, "Wyrm", &CounterKind::PlusOnePlusOne), 1);
+    assert!(hexproof(&driver));
+    driver.idle_until(2, Step::Main1)?;
+    assert!(hexproof(&driver), "in the opponent's turn");
+    driver.idle_until(3, Step::Main1)?;
+    assert!(!hexproof(&driver), "in its controller's next turn");
     Ok(())
 }

@@ -10,46 +10,19 @@
         {
           "Static": {
             "affected": "Attached",
-            "mods": [
-              {
-                "ModifyPT": {
-                  "power": 1,
-                  "toughness": 2
-                }
-              }
-            ]
+            "mods": [{ "ModifyPT": { "power": 1, "toughness": 2 } }]
           }
         },
-        {
-          "Keyword": {
-            "Equip": "{2}"
-          }
-        },
+        { "Keyword": { "Equip": "{2}" } },
         {
           "Triggered": {
             "when": {
               "ZoneChange": {
                 "what": [
-                  {
-                    "Type": "Creature"
-                  },
-                  {
-                    "Compare": {
-                      "stat": "Power",
-                      "op": "Eq",
-                      "to": 1
-                    }
-                  },
-                  {
-                    "Compare": {
-                      "stat": "Toughness",
-                      "op": "Eq",
-                      "to": 1
-                    }
-                  },
-                  {
-                    "ControlledBy": "You"
-                  }
+                  { "Type": "Creature" },
+                  { "Compare": { "stat": "Power", "op": "Eq", "to": 1 } },
+                  { "Compare": { "stat": "Toughness", "op": "Eq", "to": 1 } },
+                  { "ControlledBy": "You" }
                 ],
                 "to": "Battlefield"
               }
@@ -59,23 +32,8 @@
               {
                 "May": {
                   "effects": [
-                    {
-                      "Move": {
-                        "what": "This",
-                        "to": {
-                          "Battlefield": {}
-                        },
-                        "as": "returned"
-                      }
-                    },
-                    {
-                      "Attach": {
-                        "what": {
-                          "Bound": "returned"
-                        },
-                        "to": "Triggering"
-                      }
-                    }
+                    { "Move": { "what": "This", "to": { "Battlefield": {} }, "as": "returned" } },
+                    { "Attach": { "what": { "Bound": "returned" }, "to": "Triggering" } }
                   ]
                 }
               }

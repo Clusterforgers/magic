@@ -28,7 +28,11 @@
                 "If": {
                   "condition": {
                     "All": [
-                      "Performed",
+                      {
+                        "Not": {
+                          "Matches": { "subject": { "Target": 0 }, "selector": [{ "In": "Stack" }] }
+                        }
+                      },
                       {
                         "Matches": {
                           "subject": { "Bound": "source" },

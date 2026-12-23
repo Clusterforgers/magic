@@ -81,6 +81,9 @@ pub(crate) const CARRIED_TRIGGERING: &str = "?triggering";
 /// The bound name a move onto the battlefield keeps the permanents it put there under, once a name that named their
 /// cards follows them: `Ref::Arrived` of that name then still finds them (CR 400.7).
 pub(crate) const R4007_ARRIVED: &str = "?arrived";
+/// The bound name a move onto the battlefield keeps the ability's own card under, as the permanent it became: `Ref::This`
+/// of the later steps finds it ("return this card to the battlefield, then attach it", CR 400.7j).
+pub(crate) const RK2_ITSELF: &str = "?itself";
 /// The prefix of a bound name in a finished step that records a chosen value (`~value:<as>` and the value as JSON after
 /// a tab) instead: what `Effect::ChooseValue` remembers for the rest of the resolution.
 pub(crate) const CHOSEN_VALUE: &str = "~value:";

@@ -18,7 +18,7 @@ use crate::events::{Event, ZoneCause};
 use crate::loyalty;
 use crate::mulligan::shuffled;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
-use crate::resolve::{Cx, Next, R4007_ARRIVED, ResolveError, Run};
+use crate::resolve::{Cx, Next, R4007_ARRIVED, RK2_ITSELF, ResolveError, Run};
 use crate::saga;
 use crate::snapshot::{Snapshot, snapshot};
 use crate::state::GameState;
@@ -569,6 +569,10 @@ fn arrived_as(cx: &Cx<'_>, what: &Ref, entered: &[ObjectId]) -> Vec<(String, Vec
     // A target named again by a later step ("attached to that creature") is the permanent that arrived: the targets of
     // its specification, as they were legal when the resolution began, are bound again to the new objects.
     let (name, named) = match what {
+        Ref::This => match cx.scope.refs(what) {
+            Ok(named) => (RK2_ITSELF.to_owned(), named),
+            Err(_) => return Vec::new(),
+        },
         Ref::Bound(name) => match cx.scope.refs(what) {
             Ok(named) => (name.clone(), named),
             Err(_) => return Vec::new(),

@@ -9487,11 +9487,11 @@ mod tests {
     /// The players of an event are taken together only in a batch, and only of damage, attacks or life lost.
     #[rstest]
     #[case::damage(
-        r#"{"Batch":{"AllPlayers":{"DealsDamage":{"to":"EachPlayer","combat":true}}}}"#,
+        r#"{"Batch":{"AllPlayers":{"DealsDamage":{"source":[],"to":"EachPlayer","combat":true}}}}"#,
         true
     )]
     #[case::outside_a_batch(
-        r#"{"AllPlayers":{"DealsDamage":{"to":"EachPlayer","combat":true}}}"#,
+        r#"{"AllPlayers":{"DealsDamage":{"source":[],"to":"EachPlayer","combat":true}}}"#,
         false
     )]
     #[case::cards_drawn(r#"{"Batch":{"AllPlayers":{"Drew":{"who":"Opponents"}}}}"#, false)]
