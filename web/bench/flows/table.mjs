@@ -467,7 +467,7 @@ export const TABLE = [
   {
     id: 'loyalty',
     goal: 'Use Garruk to make a 3/3 Beast.',
-    asks: /land|cast|play|main|ability|equip/i,
+    asks: /land|cast|play|main|abilit|equip/i,
     weight: 2,
     kinds: ['Priority', 'ChooseOption'],
     table: duel({
@@ -481,7 +481,7 @@ export const TABLE = [
   {
     id: 'equip',
     goal: 'Put Bonesplitter on your Centaur Courser.',
-    asks: /land|cast|play|main|ability|equip/i,
+    asks: /land|cast|play|main|abilit|equip/i,
     weight: 2,
     kinds: ['Priority', 'ChooseTargets', 'PayMana'],
     table: duel({
