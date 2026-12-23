@@ -19,7 +19,7 @@
                   "as": "creature",
                   "effects": [
                     {
-                      "CreateToken": {
+                      "R6602CreateAttached": {
                         "token": {
                           "Custom": {
                             "name": "Smoke Blessing",
@@ -51,10 +51,9 @@
                             ]
                           }
                         },
-                        "as": "blessing"
+                        "to": { "Bound": "creature" }
                       }
-                    },
-                    { "Attach": { "what": { "Bound": "blessing" }, "to": { "Bound": "creature" } } }
+                    }
                   ]
                 }
               }

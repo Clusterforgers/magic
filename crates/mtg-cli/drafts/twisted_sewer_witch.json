@@ -32,7 +32,7 @@
                   "as": "rat",
                   "effects": [
                     {
-                      "CreateToken": {
+                      "R6602CreateAttached": {
                         "token": {
                           "Custom": {
                             "name": "Wicked Role",
@@ -55,10 +55,9 @@
                             ]
                           }
                         },
-                        "as": "role"
+                        "to": { "Bound": "rat" }
                       }
-                    },
-                    { "Attach": { "what": { "Bound": "role" }, "to": { "Bound": "rat" } } }
+                    }
                   ]
                 }
               }

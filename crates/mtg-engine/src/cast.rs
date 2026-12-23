@@ -41,10 +41,11 @@ fn turns(price: &Price, object: ObjectId) -> impl Iterator<Item = Event> {
 }
 
 /// The object a part of an activation's cost is paid from: the source, except that an ability an Equipment or Aura
-/// gives unattaches that Equipment or Aura ("{T}, Unattach Shuriken").
+/// gives unattaches that Equipment or Aura ("{T}, Unattach Shuriken") or takes counters off it (Hankyu).
 fn paid_from(part: &Part, ability: AbilityRef) -> ObjectId {
     match (part, ability.source.granter()) {
         (Part::Unattach, Some(granter)) => granter,
+        (Part::Among { .. }, Some(granter)) if part.takes_from_granter() => granter,
         _ => ability.object,
     }
 }
@@ -111,6 +112,12 @@ pub(crate) fn activation_events(
                 events.extend(part.w2f_events(state, (player, from), picked, &mut kinds));
                 if let Part::Counters { counter, count } = part {
                     parts::after_removal(&mut before.counters, counter, *count);
+                    removed = removed.saturating_add(*count);
+                }
+                // "Remove all aim counters from Hankyu" of an ability Hankyu gives another permanent.
+                if let Part::Among { count, .. } = part
+                    && part.takes_from_granter()
+                {
                     removed = removed.saturating_add(*count);
                 }
             }

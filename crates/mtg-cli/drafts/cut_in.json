@@ -19,7 +19,7 @@
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": 4 } },
               {
-                "CreateToken": {
+                "R6602CreateAttached": {
                   "token": {
                     "Custom": {
                       "name": "Young Hero",
@@ -65,10 +65,9 @@
                       ]
                     }
                   },
-                  "as": "token"
+                  "to": { "Target": 1 }
                 }
-              },
-              { "Attach": { "what": { "Bound": "token" }, "to": { "Target": 1 } } }
+              }
             ]
           }
         }

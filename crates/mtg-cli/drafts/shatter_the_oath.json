@@ -23,7 +23,7 @@
             "effects": [
               { "Destroy": { "what": { "Target": 0 } } },
               {
-                "CreateToken": {
+                "R6602CreateAttached": {
                   "token": {
                     "Custom": {
                       "name": "Wicked",
@@ -52,10 +52,9 @@
                       ]
                     }
                   },
-                  "as": "token"
+                  "to": { "Target": 1 }
                 }
-              },
-              { "Attach": { "what": { "Bound": "token" }, "to": { "Target": 1 } } }
+              }
             ]
           }
         }

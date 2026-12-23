@@ -12,21 +12,7 @@
             "effects": [
               {
                 "Destroy": {
-                  "what": {
-                    "Each": [
-                      { "Type": "Creature" },
-                      {
-                        "AnyOf": [
-                          {
-                            "Not": {
-                              "AnyOf": [{ "Not": "Attacking" }, { "Not": { "Not": "Unblocked" } }]
-                            }
-                          },
-                          "Blocking"
-                        ]
-                      }
-                    ]
-                  }
+                  "what": { "Each": [{ "Type": "Creature" }, { "AnyOf": ["Blocked", "Blocking"] }] }
                 }
               }
             ]

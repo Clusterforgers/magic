@@ -89,7 +89,7 @@ Corpus records in `mtg-cards/tests/fixtures/corpus/` are copies of Oracle Cards 
 
 ## Forge scripts
 
-Forge's card scripts (GPLv3) cross-check the compiler (`forge-check`) and feed the translator (`translate-forge`). They are read at run time from an owner-provided checkout (`--forge <checkout>`) outside the repository; nothing of a script is stored. `forge-check` keeps only names, API, mode and key names, and counts; `translate-forge` writes proposals the checker judges against printed text like any other ([cards-dsl.md](cards-dsl.md)), never rules files directly. Other engines are not used.
+Forge's card scripts (GPLv3) cross-check the compiler (`forge-check`) and feed the translator (`translate-forge`). They are read at run time from an owner-provided checkout (`--forge <checkout>`) outside the repository; nothing of a script is stored. `forge-check` keeps only names, API, mode and key names, and counts; `translate-forge` writes proposals the checker judges against printed text like any other ([cards-dsl.md](cards-dsl.md)), never rules files directly. The only other engine whose data is read is phase-rs (below).
 
 - **Format**: one file per card in `forge-gui/res/cardsfolder/<letter>/`; lines `Tag:body` (`A:` abilities, `T:` triggers, `S:` statics, `R:` replacements, `K:` keywords, `SVar:` sub-parts, `Oracle:`), faces split by `ALTERNATE`; a body is `Key$ Value` pairs split at pipes. The verb is `SP$`/`AB$`/`DB$` (an API such as `ChangeZone`), `Mode$` or `Event$`.
 - **Translator**: `mtg-cli translate-forge <checkout> [--cards NAME..] [--stored] [--precons] [--out DIR]` (`crates/mtg-cli/src/translate`) maps scripts to proposals without a model; a construct with no mapper leaves its line out, so the card is `Partial`.
@@ -99,3 +99,7 @@ Forge's card scripts (GPLv3) cross-check the compiler (`forge-check`) and feed t
   - `compare.rs` marks an item read when one of its verbs is among the card's primitives (by set, per card).
   - `report.rs` groups unread cards by Forge API; a key on 90% of a group is a parameter and left out.
 - An optional trigger Forge words with "you may" and Oracle does not stays mandatory (CR 603.5).
+
+## phase-rs card data
+
+phase-rs (MIT or Apache-2.0) publishes its parsed cards as one `card-data.json`. `mtg-cli refute --phase <file>` reads it from an owner-provided path outside the repository and compares facts (actions, amounts, targets, durations, "may", events, costs), never rules. It is data only: none of its code runs, nothing of it is stored, and the output names the file's SHA-256. A card it reads only in part (`Unimplemented`) never counts against what ours holds.

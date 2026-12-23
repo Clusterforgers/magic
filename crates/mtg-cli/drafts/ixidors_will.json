@@ -15,12 +15,7 @@
                 "Pay": {
                   "who": { "ControllerOf": { "Target": 0 } },
                   "cost": "{1}",
-                  "times": {
-                    "Times": {
-                      "by": 2,
-                      "of": { "Count": [{ "Subtype": "Wizard" }, { "ControlledBy": "You" }] }
-                    }
-                  },
+                  "times": { "Times": { "by": 2, "of": { "Count": [{ "Subtype": "Wizard" }] } } },
                   "unpaid": [{ "Counter": { "what": { "Target": 0 } } }]
                 }
               }

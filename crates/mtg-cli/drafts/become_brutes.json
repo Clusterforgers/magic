@@ -26,7 +26,7 @@
                   "as": "creature",
                   "effects": [
                     {
-                      "CreateToken": {
+                      "R6602CreateAttached": {
                         "token": {
                           "Custom": {
                             "name": "Monster Role",
@@ -46,10 +46,9 @@
                             ]
                           }
                         },
-                        "as": "role"
+                        "to": { "Bound": "creature" }
                       }
-                    },
-                    { "Attach": { "what": { "Bound": "role" }, "to": { "Bound": "creature" } } }
+                    }
                   ]
                 }
               }

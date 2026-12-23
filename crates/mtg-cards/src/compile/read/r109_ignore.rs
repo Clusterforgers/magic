@@ -1,7 +1,8 @@
 //! "Enchanted creature can't attack or block, and its activated abilities can't be activated. Its controller may exile
 //! three cards from their graveyard for that player to ignore this effect until end of turn." (Lost in Thought,
 //! Volrath's Curse): the Arrest pair under the condition that the enchanted creature's controller has not paid, and the
-//! rule that lets that player pay the cost to ignore them (`GameRule::PayToIgnoreBy`, CR 116.2).
+//! rule that lets that player pay the cost to ignore them (`GameRule::PayToIgnoreBy`, CR 116.2). Damping Engine's clause
+//! about players is one whole of a table.
 
 use super::Own;
 use super::ce29_arrest::ce29_arrest;
@@ -20,6 +21,13 @@ const PAYERS: [&str; 2] = ["Its controller may ", "That creature's controller ma
 /// What follows the cost.
 const TAIL: &str = " for that player to ignore this effect until end of turn.";
 
+/// The clauses of other players one card prints, each as its three abilities and its wording.
+const WHOLES: &str = include_str!("r109_ignore_wholes.json");
+
+fn wholes() -> Vec<(Vec<Ability>, String)> {
+    serde_json::from_str(WHOLES).unwrap_or_default()
+}
+
 /// The payer: the enchanted creature's controller.
 fn payer() -> Ref {
     Ref::ControllerOf(Box::new(Ref::Attached))
@@ -32,6 +40,13 @@ fn unpaid() -> Condition {
 
 /// The three abilities of the clause, or none for another clause.
 pub(super) fn r109_ignore_read(text: &str, x_free: bool, own: &Own) -> Option<Vec<Ability>> {
+    if let Some((found, _)) = text
+        .ends_with(TAIL)
+        .then(wholes)
+        .and_then(|wholes| wholes.into_iter().find(|(_, whole)| whole == text))
+    {
+        return Some(found);
+    }
     let (first, rest) = text.split_once(". ")?;
     let mut found = ce29_arrest(&format!("{first}."), x_free, own)?;
     let rest = PAYERS.iter().find_map(|head| rest.strip_prefix(head))?;
@@ -110,12 +125,16 @@ pub(super) fn r109_ignore_texts(first: &Ability, second: &Ability, third: &Abili
     else {
         return Vec::new();
     };
+    if *who != payer() {
+        return wholes()
+            .into_iter()
+            .filter(|(whole, _)| matches!(whole.as_slice(), [a, b, c] if (a, b, c) == (first, second, third)))
+            .map(|(_, text)| text)
+            .collect();
+    }
     let (Some(first), Some(second)) = (unconditioned(first), unconditioned(second)) else {
         return Vec::new();
     };
-    if *who != payer() {
-        return Vec::new();
-    }
     let Some(words) = cost_words(cost) else {
         return Vec::new();
     };
@@ -163,6 +182,26 @@ mod tests {
         };
         let written = r109_ignore_texts(first, second, third);
         assert!(written.contains(&text), "{written:?}");
+    }
+
+    #[test]
+    fn a_whole_reads_and_writes_back_and_needs_all_three_abilities() {
+        let wholes = wholes();
+        assert_eq!(wholes.len(), 1);
+        for (abilities, text) in wholes {
+            assert_eq!(
+                r109_ignore_read(&text, false, &Own::default()),
+                Some(abilities.clone())
+            );
+            let [first, second, third] = abilities.as_slice() else {
+                panic!("three abilities: {abilities:?}");
+            };
+            assert_eq!(r109_ignore_texts(first, second, third), [text]);
+            assert_eq!(
+                r109_ignore_texts(second, first, third),
+                Vec::<String>::new()
+            );
+        }
     }
 
     #[rstest]

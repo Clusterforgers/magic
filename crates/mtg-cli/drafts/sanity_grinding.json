@@ -9,9 +9,16 @@
       "abilities": [
         {
           "Spell": {
+            "targets": [{ "what": "Opponent" }],
             "effects": [
               { "LookAtTop": { "count": 10, "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },
+              {
+                "Mill": {
+                  "who": { "Target": 0 },
+                  "count": { "ManaSymbols": { "color": "Blue", "of": { "Bound": "top" } } }
+                }
+              },
               {
                 "Move": {
                   "what": { "Bound": "top" },

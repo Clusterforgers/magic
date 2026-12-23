@@ -242,6 +242,34 @@ pub enum TargetChoice {
     Remove,
 }
 
+/// Whether the targets must be controlled by the opponent who chooses them ("target creature of an opponent's choice they
+/// control").
+pub(crate) fn of_the_chooser(what: &Targetable) -> bool {
+    matches!(what, Targetable::Object(selector) if selector.0.contains(&Pred::ControlledBy(Ref::Chooser)))
+}
+
+/// `what` with no word on who controls it, when that is the player choosing.
+fn without_chooser(what: &Targetable) -> Targetable {
+    match what {
+        Targetable::Object(selector) => Targetable::Object(Selector(
+            selector
+                .0
+                .iter()
+                .filter(|pred| **pred != Pred::ControlledBy(Ref::Chooser))
+                .cloned()
+                .collect(),
+        )),
+        other => other.clone(),
+    }
+}
+
+/// The player who controls the object `target`; none for a player.
+pub(crate) fn controls(state: &GameState, target: Target) -> Option<PlayerId> {
+    target
+        .object()
+        .and_then(|object| crate::characteristics::controller_of(state, object.id))
+}
+
 fn candidates(scope: &Scope<'_>, what: &Targetable) -> Result<Vec<Target>, ResolveError> {
     let state = scope.state;
     let players = || state.alive_players().map(Target::Player);
@@ -278,6 +306,15 @@ fn candidates(scope: &Scope<'_>, what: &Targetable) -> Result<Vec<Target>, Resol
             .into_iter()
             .map(Target::Object)
             .collect(),
+        // "They control" is any opponent until one is picked, and again as the target is rechecked.
+        Targetable::R112OpponentChooses(what) if of_the_chooser(what) => {
+            let mut all = candidates(scope, &without_chooser(what))?;
+            all.retain(|target| {
+                controls(state, *target)
+                    .is_some_and(|player| state.is_opponent(scope.controller, player))
+            });
+            all
+        }
         Targetable::Together { what, .. }
         | Targetable::ChosenBy { what, .. }
         | Targetable::R112OpponentChooses(what)
