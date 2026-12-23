@@ -19,7 +19,8 @@ export function pointing(distance, size, device = 'mouse') {
 
 /**
  * The time of a path: each step has `asks` (the player faces a new question and decides), and either `key` or a press
- * at `x`, `y` on a target whose smaller exposed side is `size`. The pointer starts in the middle of the window.
+ * at `x`, `y` on a target whose smaller exposed side is `size`. The pointer starts in the middle of the window; one that
+ * already rests on the target (within half its size) stays where it is.
  */
 export function expertTime(steps, window, device = 'mouse') {
   let at = { x: window.width / 2, y: window.height / 2 }
@@ -32,11 +33,13 @@ export function expertTime(steps, window, device = 'mouse') {
       continue
     }
     if (step.scrolled === true) total += KLM.scroll
-    const distance = Math.hypot(step.x - at.x, step.y - at.y)
+    const away = Math.hypot(step.x - at.x, step.y - at.y)
+    const rests = away <= step.size / 2
+    const distance = rests ? 0 : away
     travel += distance
     total += pointing(distance, step.size, device) + KLM.press
     if (step.text !== undefined) total += 2 * KLM.home + step.text.length * KLM.key
-    at = step
+    if (!rests) at = step
   }
   return { ms: Math.round(total), travel: Math.round(travel) }
 }

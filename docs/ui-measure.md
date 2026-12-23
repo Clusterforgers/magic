@@ -66,7 +66,7 @@ The first four and the readers' two are the main measures.
 
 ### Expert time
 
-The keystroke-level model for a player who knows the way: 1350 ms to decide at each new question, 200 ms a press, 280 ms a key, 400 ms to move between mouse and keyboard, 500 ms to scroll to a target out of sight, and the travel to each target by Fitts' law, `230 + 166 log2(distance / size + 1)` ms with a mouse and `150 + 110 log2(distance / size + 1)` ms with a finger. Distance and size are measured in the browser; the size is the smaller side of what is not covered by something else. The pointer starts in the middle of the window. Waiting for the page is not in it: that is the response measure.
+The keystroke-level model for a player who knows the way: 1350 ms to decide at each new question, 200 ms a press, 280 ms a key, 400 ms to move between mouse and keyboard, 500 ms to scroll to a target out of sight, and the travel to each target by Fitts' law, `230 + 166 log2(distance / size + 1)` ms with a mouse and `150 + 110 log2(distance / size + 1)` ms with a finger. Distance and size are measured in the browser; the size is the smaller side of what is not covered by something else. The pointer starts in the middle of the window. A pointer that already rests on the target, within half its size of the point, does not travel. Waiting for the page is not in it: that is the response measure.
 
 ## What counts as better
 

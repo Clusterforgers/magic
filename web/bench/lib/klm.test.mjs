@@ -29,3 +29,13 @@ test('a target out of sight costs a scroll', () => {
   const hidden = { ...step(500, 400, 40), scrolled: true }
   expect(expertTime([hidden], window).ms).toBe(KLM.scroll + KLM.press)
 })
+
+test.each([8, 27, 44, 200])(
+  'a pointer that rests on a target of %i px does not travel to its middle',
+  (size) => {
+    const again = (by) =>
+      expertTime([step(500, 400, size), step(500, 400 + by, size), step(500, 400, size)], window)
+    expect(again(size / 2)).toEqual({ ms: 3 * KLM.press, travel: 0 })
+    expect(again(size).travel).toBe(2 * size)
+  },
+)
