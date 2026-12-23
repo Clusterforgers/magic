@@ -45,7 +45,7 @@ Ranked by presses and questions above the fewest possible, in seconds, times how
 | keep-hand         | 2      | 0                | 0                  | 0       | 2.13 s      | 100 %             | 100 %      | 0     |
 | play-land         | 3      | 0                | 0                  | 0       | 2.12 s      | 100 %             | 100 %      | 0     |
 | replacement       | 1      | 0                | 0                  | 0       | 2.05 s      | 100 %             | 100 %      | 0     |
-| loyalty           | 2      | 0                | 0                  | 1       | 4.08 s      | 100 %             | 25 %       | 0     |
+| loyalty           | 2      | 0                | 0                  | 1       | 4.08 s      | 100 %             | 100 %      | 0     |
 | to-combat         | 3      | 0                | 0                  | 0       | 2.28 s      | 100 %             | 100 %      | 0     |
 | attack-none       | 3      | 0                | 0                  | 0       | 2.32 s      | 100 %             | 100 %      | 0     |
 | block-one         | 3      | 0                | 0                  | 0       | 2.92 s      | 100 %             | 100 %      | 0     |
