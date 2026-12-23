@@ -1,0 +1,30 @@
+=== energy is paid only when there is enough, a resolution that may pay is declined, and it stays between turns
+players 4
+bf 0 Longtusk Cub; Forest*2
+hand 0 Attune with Aether
+lib 0 Island; Forest*8
+do
+refuse act Longtusk Cub
+cast Attune with Aether
+settle
+cards Island
+settle
+counters 0 energy 2
+until 5.Main1
+counters 0 energy 2
+act Longtusk Cub
+settle
+counters 0 energy 0
+pt Longtusk Cub 3/3
+refuse act Longtusk Cub
+=== energy doubled on the player by Vorinclex, not by Doubling Season
+players 4
+bf 0 Vorinclex, Monstrous Raider; Doubling Season; Island; Mountain; Forest
+hand 0 Whirler Virtuoso
+do
+cast Whirler Virtuoso
+settle
+counters 0 energy 6
+act Whirler Virtuoso
+settle
+count 0 Thopter 2

@@ -1,0 +1,103 @@
+=== Blood Moon and Urborg: Urborg loses its ability whatever the order
+players 4
+bf 0 Urborg, Tomb of Yawgmoth; Blood Moon; Forest
+do
+is Urborg, Tomb of Yawgmoth Mountain
+isnt Forest Swamp
+isnt Urborg, Tomb of Yawgmoth Swamp
+=== Blood Moon and Dryad Arbor: a Mountain creature that keeps its type and power
+players 4
+bf 0 Dryad Arbor; Blood Moon
+do
+pt Dryad Arbor 1/1
+is Dryad Arbor Mountain
+=== a pump, a counter and a base power set later
+players 4
+bf 0 Grizzly Bears !p1; Forest; Island*2; Bonesplitter !a0.0
+hand 0 Giant Growth; Turn to Frog
+do
+cast Giant Growth > Grizzly Bears
+settle
+cast Turn to Frog > Grizzly Bears
+settle
+pt Grizzly Bears 7/5
+=== a creature that lost all abilities and gains one later keeps it, one gained before is lost, and equipping it again with what it holds changes nothing
+players 4
+bf 0 Colossal Dreadmaw; Island*3; Swiftfoot Boots !a0.0
+hand 0 Turn to Frog
+do
+cast Turn to Frog > Colossal Dreadmaw
+settle
+isnt Colossal Dreadmaw Trample
+is Colossal Dreadmaw Frog
+isnt Colossal Dreadmaw Dinosaur
+act Swiftfoot Boots > Colossal Dreadmaw
+settle
+isnt Colossal Dreadmaw Haste
+=== Archetype of Endurance beats hexproof granted later
+players 4
+bf 0 Archetype of Endurance; Prodigal Pyromancer
+bf 1 Grizzly Bears; Swiftfoot Boots !a1.0
+do
+act Prodigal Pyromancer > Grizzly Bears
+settle
+damaged Grizzly Bears 1
+=== Shadowspear takes indestructible away until end of turn, a creature that enters after keeps it
+players 4
+bf 0 Shadowspear; Swamp*5; Prodigal Pyromancer
+bf 1 Darksteel Myr
+do
+act Shadowspear#1
+settle
+act Prodigal Pyromancer > Darksteel Myr
+settle
+zone gy 1 Darksteel Myr
+=== Imprisoned in the Moon on a legend: a colorless land with one ability
+players 4
+bf 0 Adrix and Nev, Twincasters; Imprisoned in the Moon !a0.0
+do
+is Adrix and Nev, Twincasters Land
+isnt Adrix and Nev, Twincasters Creature
+is Adrix and Nev, Twincasters Legendary
+=== Darksteel Mutation on a legend: still legendary, the abilities gone
+players 4
+bf 0 Atraxa, Praetors' Voice; Darksteel Mutation !a0.0
+do
+pt Atraxa, Praetors' Voice 0/1
+isnt Atraxa, Praetors' Voice Flying
+until End
+stack 0
+=== power and toughness set by a characteristic-defining ability, then switched
+players 4
+bf 0 Tarmogoyf; Island*3
+gy 1 Forest; Memnite; Jace Beleren
+hand 0 Twisted Image
+do
+pt Tarmogoyf 4/5
+cast Twisted Image > Tarmogoyf
+settle
+pt Tarmogoyf 6/5
+=== lords and a changeling, a type lost
+players 4
+bf 0 Goblin King; Woodland Changeling; Goblin Piker; Lignify !a0.2
+do
+pt Woodland Changeling 3/3
+pt Goblin Piker 0/4
+=== a manland under Humility and back: it is a creature by an effect of its own ability, with abilities gained at once
+players 4
+bf 0 Mutavault; Forest*2
+bf 1 Humility
+do
+act Mutavault
+settle
+pt Mutavault 2/2
+until 2.Main1
+pt Mutavault -/-
+=== Humility after the manland
+players 4
+bf 0 Mutavault; Forest*2; Plains*4
+hand 0 Humility
+do
+act Mutavault
+settle
+pt Mutavault 2/2

@@ -1,0 +1,78 @@
+=== amass: with no Army, with one, with two chosen, and the counters are put on it at once
+players 4
+bf 0 Dreadhorde Invasion
+lib 0 Memnite*9
+at 1 0 Untap
+do
+until Main1
+count 0 Zombie Army 1
+pt Zombie Army 1/1
+until 5.Main1
+pt Zombie Army 2/2
+life 0 18
+=== amass with a doubler of tokens and counters
+players 4
+bf 0 Doubling Season; Island; Swamp*2
+hand 0 Gleaming Overseer
+do
+cast Gleaming Overseer
+settle
+cards Zombie Army~1
+settle
+count 0 Zombie Army 1
+on Zombie Army +1/+1 2
+=== incubate as many as the mana value: a spell that is no Phyrexian and no artifact makes none, one of 0 a token without counters
+players 4
+bf 0 Brimaz, Blight of Oreskos; Forest*2
+hand 0 Memnite; Glistener Elf
+do
+cast Glistener Elf
+settle
+on Incubator +1/+1 1
+cast Memnite
+settle
+count 0 Incubator 2
+=== the attacker that Raffine targets has left: nobody connives
+players 4
+bf 0 Raffine, Scheming Seer; Grizzly Bears
+bf 1 Swamp*2
+hand 0 Forest
+hand 1 Doom Blade
+lib 0 Memnite
+do
+until Att
+attack Grizzly Bears>1
+target Grizzly Bears
+pass
+cast Doom Blade > Grizzly Bears
+settle
+size hand 0 1
+stack 0
+=== a Clue drawn at instant speed, Tracker sees each sacrifice
+players 4
+bf 0 Tireless Tracker; Forest*2
+hand 0 Forest
+do
+land Forest
+settle
+count 0 Clue 1
+act Clue
+settle
+on Tireless Tracker +1/+1 1
+size hand 0 1
+=== Matoya and a scry of 0, Eligeth replaces the scry so nothing was scried
+players 4
+bf 0 Matoya, Archon Elder; Eligeth, Crossroads Augur; Island*4
+hand 0 Opt
+do
+cast Opt
+settle
+size hand 0 2
+=== mill doubled for each opponent, an empty library
+players 4
+bf 0 Bruvac the Grandiloquent; Island*4
+hand 0 Tome Scour
+do
+cast Tome Scour > p1
+settle
+size gy 1 10

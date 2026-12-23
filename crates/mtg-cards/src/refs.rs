@@ -153,11 +153,11 @@ pub enum Ref {
     /// attacks, or controls the planeswalker it attacks (CR 506.3); still named once the creature has left combat. For
     /// a source that is not attacking, every player but the active one during combat (CR 506.2, 802.2).
     Defending,
-    /// The opponents of the controller that their creatures attacked this combat, directly or through a planeswalker
-    /// ("each opponent you attacked this combat"); a creature that left combat still counts.
+    /// The opponents of the controller that their creatures attacked this combat, not only a planeswalker of theirs
+    /// ("each opponent you attacked this combat", CR 508.6); a creature that left combat still counts.
     Attacked,
-    /// The opponents of the controller that their creatures attacked this turn, directly or through a planeswalker
-    /// ("each opponent you attacked this turn"); an attack of an earlier combat of the turn still counts.
+    /// The opponents of the controller that their creatures attacked this turn, not only a planeswalker of theirs
+    /// ("each opponent you attacked this turn", CR 508.6); an attack of an earlier combat of the turn still counts.
     AttackedThisTurn,
     /// The players whose latest die roll of the resolution is the highest any player rolled in it ("each player rolls a
     /// d20. ... the highest result"); none before a roll.

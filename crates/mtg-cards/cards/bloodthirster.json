@@ -21,7 +21,7 @@
               "Cant": {
                 "who": "This",
                 "action": {
-                  "Attack": {
+                  "R111AttackPlayer": {
                     "unless": {
                       "Not": {
                         "Matches": {

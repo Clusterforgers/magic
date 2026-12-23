@@ -1,0 +1,69 @@
+=== protection gained after blocks: still blocked, damage prevented, the white Aura falls off and the Equipment stays
+players 4
+bf 0 Grizzly Bears; Plains; Bonesplitter !a0.0; Holy Strength !a0.0
+bf 1 White Knight
+hand 0 Gods Willing
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block White Knight>Grizzly Bears
+cast Gods Willing > Grizzly Bears
+settle
+opt White
+scry -
+zone gy 0 Gods Willing; Holy Strength
+attached Bonesplitter to Grizzly Bears
+until Main2
+life 1 20
+damaged Grizzly Bears 0
+zone gy 1 White Knight
+=== a red creature with protection from red dies to a sweeper that destroys, not to one that deals damage
+players 4
+bf 0 White Knight; Swamp*4
+bf 1 Swamp*4
+hand 0 Damnation
+do
+cast Damnation
+settle
+zone gy 0 White Knight; Damnation
+=== a source of the quality cannot target it, a colorless one can
+players 4
+bf 0 White Knight
+bf 1 Swamp*4; Rod of Ruin; Island
+hand 1 Doom Blade
+do
+pass
+refuse cast Doom Blade > White Knight
+act Rod of Ruin > White Knight
+settle
+damaged White Knight 1
+=== Equipment that gives protection from its own color would fall off, and equip cannot target it
+players 4
+bf 0 Grizzly Bears; Sword of Feast and Famine !a0.0; Rancor
+do
+attached Sword of Feast and Famine to Grizzly Bears
+pt Grizzly Bears 4/4
+=== protection from everything is stopped by nothing that does not target
+players 4
+bf 0 Progenitus
+bf 1 Swamp*4; Plains*6
+hand 1 Day of Judgment; Swords to Plowshares
+lib 0 Forest*5
+at 2 1 Main1
+do
+refuse cast Swords to Plowshares > Progenitus
+cast Day of Judgment
+settle
+zone gy 0 -
+size lib 0 6
+=== a fight with a creature protected from its color
+players 4
+bf 0 White Knight; Forest*3
+bf 1 Hypnotic Specter
+hand 0 Prey Upon
+do
+cast Prey Upon > White Knight | Hypnotic Specter
+settle
+damaged White Knight 0
+zone gy 1 Hypnotic Specter

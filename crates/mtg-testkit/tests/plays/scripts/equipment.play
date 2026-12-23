@@ -1,0 +1,108 @@
+=== equip in response to nothing, the target gains protection: it stays where it was
+players 4
+bf 0 Bonesplitter !a0.1; Grizzly Bears; Runeclaw Bear; Forest; Plains*2
+hand 0 Gods Willing
+do
+act Bonesplitter > Runeclaw Bear
+cast Gods Willing > Runeclaw Bear
+settle
+opt White
+scry -
+settle
+attached Bonesplitter to Runeclaw Bear
+=== the Equipment is stolen by an opponent: it stays attached and its controller may move it
+players 4
+bf 0 Bonesplitter !a0.1; Grizzly Bears
+bf 1 Memnite; Island*4; Forest
+hand 1 Steal Artifact
+at 2 1 Main1
+do
+cast Steal Artifact > Bonesplitter
+settle
+attached Bonesplitter to Grizzly Bears
+pt Grizzly Bears 4/2
+act Bonesplitter > Memnite
+settle
+pt Memnite 3/1
+pt Grizzly Bears 2/2
+=== the equipped creature is stolen: the bonus stays, equip needs one's own creature
+players 4
+bf 0 Bonesplitter !a0.1; Grizzly Bears; Forest*4
+bf 1 Mountain*3
+hand 1 Act of Treason
+at 2 1 Main1
+do
+cast Act of Treason > Grizzly Bears
+settle
+pt Grizzly Bears 4/2
+attached Bonesplitter to Grizzly Bears
+until Att
+attack Grizzly Bears>0
+until Main2
+life 0 16
+=== Grafted Wargear moves: the first creature is sacrificed, the same creature again does nothing
+players 4
+bf 0 Grafted Wargear !a0.1; Grizzly Bears; Runeclaw Bear
+do
+act Grafted Wargear > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+act Grafted Wargear > Runeclaw Bear
+settle
+zone gy 0 Grizzly Bears
+pt Runeclaw Bear 5/4
+=== reconfigure: no creature while attached, a creature again when the host dies, equal toughness check
+players 4
+bf 0 Rabbit Battery; Grizzly Bears; Mountain*4; Swamp*2
+hand 0 Doom Blade
+do
+act Rabbit Battery > Grizzly Bears
+settle
+isnt Rabbit Battery Creature
+pt Grizzly Bears 3/3
+cast Doom Blade > Grizzly Bears
+settle
+pt Rabbit Battery 1/1
+=== reconfigure unattaches
+players 4
+bf 0 Rabbit Battery; Grizzly Bears; Mountain*4
+do
+act Rabbit Battery > Grizzly Bears
+settle
+act Rabbit Battery
+settle
+pt Rabbit Battery 1/1
+pt Grizzly Bears 2/2
+=== living weapon: the Germ dies as the Equipment moves
+players 4
+bf 0 Plains*10; Grizzly Bears
+hand 0 Batterskull
+do
+cast Batterskull
+settle
+count 0 Phyrexian Germ 1
+act Batterskull#0 > Grizzly Bears
+settle
+count 0 Phyrexian Germ 0
+pt Grizzly Bears 6/6
+=== an Aura on a creature that gains protection from its color, and on one that stops being a creature
+players 4
+bf 0 Mutavault; Forest*2
+hand 0 Rancor
+do
+act Mutavault
+settle
+cast Rancor > Mutavault
+settle
+pt Mutavault 4/2
+until 2.Main1
+zone hand 0 Rancor
+=== Lightning Greaves: shroud keeps its own equip away
+players 4
+bf 0 Lightning Greaves !a0.1; Grizzly Bears; Runeclaw Bear; Bonesplitter; Forest
+do
+act Lightning Greaves > Runeclaw Bear
+settle
+act Bonesplitter > Grizzly Bears
+settle
+pt Grizzly Bears 4/2

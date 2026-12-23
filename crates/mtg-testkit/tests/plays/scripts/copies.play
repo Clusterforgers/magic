@@ -1,0 +1,102 @@
+=== Clone of a creature with counters, of a copy, and of a token
+players 4
+bf 0 Island*8; Hero of Bladehold !p2
+hand 0 Clone; Clone
+do
+cast Clone
+settle
+cards Hero of Bladehold
+settle
+pt Hero of Bladehold~2 3/4
+cast Clone
+settle
+cards Hero of Bladehold~2
+settle
+count 0 Hero of Bladehold 3
+=== Phantasmal Image keeps its ability on a copy of the copy
+players 4
+bf 0 Island*6; Prodigal Pyromancer; Grizzly Bears
+hand 0 Phantasmal Image; Clone
+do
+cast Phantasmal Image
+settle
+cards Grizzly Bears
+settle
+cast Clone
+settle
+cards Grizzly Bears~1
+settle
+act Prodigal Pyromancer > Grizzly Bears~2
+settle
+count 0 Grizzly Bears 2
+=== Clone with nothing to copy dies, and declined dies
+players 4
+bf 0 Island*4; Blood Artist
+hand 0 Clone
+do
+cast Clone
+settle
+cards -
+settle
+target p1
+settle
+life 0 21
+zone gy 0 Clone
+=== Mirrorweave until end of turn: a legend stays out, enters triggers do not happen
+players 4
+bf 0 Island*4; Mulldrifter; Colossal Dreadmaw
+bf 1 Grizzly Bears !p1
+hand 0 Mirrorweave
+do
+cast Mirrorweave > Colossal Dreadmaw
+settle
+pt Colossal Dreadmaw~3 7/7
+size hand 0 0
+until 2.Main1
+pt Grizzly Bears 3/3
+=== Spark Double of a planeswalker with an additional loyalty counter
+players 4
+bf 0 Island*4; Jace Beleren !l3
+hand 0 Spark Double
+do
+cast Spark Double
+settle
+cards Jace Beleren
+settle
+on Jace Beleren~2 loyalty 4
+count 0 Jace Beleren 2
+=== Clever Impersonator: a planeswalker with its loyalty, a Saga with its first lore counter
+players 4
+bf 0 Island*8; Jace Beleren; Island*4
+bf 1 Binding the Old Gods; Memnite
+hand 0 Clever Impersonator; Clever Impersonator
+do
+cast Clever Impersonator
+settle
+cards Jace Beleren
+settle
+cards Jace Beleren~1
+settle
+count 0 Jace Beleren 1
+on Jace Beleren loyalty 3
+cast Clever Impersonator
+settle
+cards Binding the Old Gods
+settle
+target Memnite
+settle
+on Binding the Old Gods@0 lore 1
+zone gy 1 Memnite
+=== Copy Enchantment of a Saga: chapter I happens, and Doubling Season sees the counter of the copy
+players 4
+bf 0 Island*3; Doubling Season
+bf 1 History of Benalia
+hand 0 Copy Enchantment
+do
+settle
+cast Copy Enchantment
+settle
+cards History of Benalia
+settle
+on History of Benalia@0 lore 2
+count 0 Knight 4

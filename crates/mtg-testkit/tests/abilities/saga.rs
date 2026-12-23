@@ -251,7 +251,7 @@ fn every_chapter_runs_once_in_the_turn_its_number_is_reached(
 }
 
 #[rstest]
-fn a_saga_without_chapter_abilities_is_never_sacrificed(
+fn a_saga_without_chapter_abilities_gets_no_lore_and_is_never_sacrificed(
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let blank = with_counters(ready(saga("Blank", &[])), CounterKind::lore(), 5);
@@ -260,7 +260,7 @@ fn a_saga_without_chapter_abilities_is_never_sacrificed(
         .at(1, 0, Step::Upkeep);
     let mut driver = Driver::from_scenario(scenario)?;
     driver.pass_until(Step::Main1)?;
-    assert_eq!(lore(&driver, "Blank"), 6);
+    assert_eq!(lore(&driver, "Blank"), 5);
     assert!(on_battlefield(&driver, "Blank"));
     Ok(())
 }

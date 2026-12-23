@@ -1,0 +1,82 @@
+=== Magus of the Moon loses its ability in layer 6: its change of land types has applied in layer 4
+players 4
+bf 0 Magus of the Moon; Urborg, Tomb of Yawgmoth; Forest; Island*2
+hand 0 Turn to Frog
+do
+isnt Forest Swamp
+cast Turn to Frog > Magus of the Moon
+settle
+isnt Forest Swamp
+is Urborg, Tomb of Yawgmoth Mountain
+=== Humility takes the ability of Magus of the Moon in layer 6, its change of layer 4 has applied
+players 4
+bf 0 Magus of the Moon; Humility; Urborg, Tomb of Yawgmoth
+do
+is Urborg, Tomb of Yawgmoth Mountain
+pt Magus of the Moon 1/1
+=== Ashaya and Blood Moon: Ashaya is a nonbasic land, so a Mountain without the ability that sets its power, and dies
+players 4
+bf 0 Ashaya, Soul of the Wild; Grizzly Bears; Serra Angel; Blood Moon
+do
+zone gy 0 Ashaya, Soul of the Wild
+isnt Grizzly Bears Mountain
+is Serra Angel Flying
+=== Heliod is a creature by devotion: a copy effect and one card more
+players 4
+bf 0 Heliod, Sun-Crowned; Plains*5
+hand 0 Archangel of Thune
+do
+isnt Heliod, Sun-Crowned Creature
+cast Archangel of Thune
+settle
+isnt Heliod, Sun-Crowned Creature
+=== Master of Etherium counts itself, and artifacts of its new controller once stolen
+players 4
+bf 0 Master of Etherium; Memnite; Ornithopter
+bf 1 Mountain*3
+hand 1 Act of Treason
+at 2 1 Main1
+do
+pt Master of Etherium 3/3
+pt Memnite 2/2
+cast Act of Treason > Master of Etherium
+settle
+pt Master of Etherium 1/1
+pt Memnite 1/1
+=== Muraganda Petroglyphs: a creature that lost its abilities, a land creature with a mana ability not
+players 4
+bf 0 Muraganda Petroglyphs; Grizzly Bears; Serra Angel; Dryad Arbor; Kenrith's Transformation !a0.2
+do
+pt Grizzly Bears 4/4
+pt Serra Angel 5/5
+pt Dryad Arbor 1/1
+=== a planeswalker creature: loyalty and damage, prevented on its own ability, dies as neither by turn's end
+players 4
+bf 0 Sarkhan, the Dragonspeaker
+bf 1 Mountain*2
+hand 1 Lightning Bolt
+do
+act Sarkhan, the Dragonspeaker#0
+settle
+is Sarkhan, the Dragonspeaker Creature
+pass
+cast Lightning Bolt > Sarkhan, the Dragonspeaker
+settle
+isnt Sarkhan, the Dragonspeaker Planeswalker
+until 2.Main1
+is Sarkhan, the Dragonspeaker Planeswalker
+isnt Sarkhan, the Dragonspeaker Creature
+on Sarkhan, the Dragonspeaker loyalty 5
+=== Muraganda Petroglyphs sees abilities lost and gained in the game
+players 4
+bf 0 Muraganda Petroglyphs; Serra Angel; Grizzly Bears; Island*3; Swiftfoot Boots; Forest
+hand 0 Turn to Frog
+do
+cast Turn to Frog > Serra Angel
+settle
+pt Serra Angel 3/3
+act Swiftfoot Boots > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+until 2.Main1
+pt Serra Angel 4/4

@@ -496,6 +496,10 @@ fn begin_turn(
         state.r5522.r118_extra_turns.insert(active);
         at_end = taken.r6703_end;
     } else {
+        for seat in state.seats_left_between(previous, active) {
+            state.turn.passed.retain(|(player, _)| *player != seat);
+            state.turn.passed.push((seat, number));
+        }
         state.turn.regular = active;
     }
     state.rmt8_count_turn(active);
@@ -632,6 +636,9 @@ fn apply_turn(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             state.priority = None;
             // Each combat damage step divides its damage afresh: a double striker divides twice.
             state.combat.clear_assignments();
+            if *step == Step::FirstStrikeDamage {
+                crate::combat::note_first_strikers(state);
+            }
         }
         _ => {}
     }

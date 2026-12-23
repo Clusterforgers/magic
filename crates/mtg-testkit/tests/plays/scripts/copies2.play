@@ -1,0 +1,93 @@
+=== Kiki-Jiki: the token has haste, is sacrificed, an enters trigger happens
+players 4
+bf 0 Kiki-Jiki, Mirror Breaker; Mulldrifter
+lib 0 Forest*5
+do
+act Kiki-Jiki, Mirror Breaker > Mulldrifter
+settle
+size hand 0 2
+is Mulldrifter~2 Haste
+until 2.Upkeep
+count 0 Mulldrifter 1
+=== Kiki-Jiki's token taken by another player before the end step stays
+players 4
+bf 0 Kiki-Jiki, Mirror Breaker; Colossal Dreadmaw
+bf 1 Mountain*5
+hand 1 Act of Aggression
+do
+act Kiki-Jiki, Mirror Breaker > Colossal Dreadmaw
+settle
+pass
+cast Act of Aggression > Colossal Dreadmaw~2
+settle
+until 2.Main1
+count 0 Colossal Dreadmaw 2
+=== Rite of Replication kicked on a legend: five tokens of which one is kept
+players 4
+bf 0 Island*9; Isamaru, Hound of Konda
+hand 0 Rite of Replication
+do
+cast Rite of Replication
+costs 0
+target Isamaru, Hound of Konda
+settle
+cards Isamaru, Hound of Konda~1
+settle
+count 0 Isamaru, Hound of Konda 1
+=== Helm of the Host: not legendary, and a token of a transformed creature is transformed
+players 4
+bf 0 Helm of the Host !a0.1; Isamaru, Hound of Konda
+do
+until Begin
+settle
+count 0 Isamaru, Hound of Konda 2
+=== a Clone of a manland creature is the land, not the creature
+players 4
+bf 0 Mutavault; Island*5; Grizzly Bears
+hand 0 Clone
+do
+act Mutavault
+settle
+cast Clone
+settle
+cards Mutavault
+settle
+isnt Mutavault~2 Creature
+count 0 Mutavault 2
+=== Cytoshape: the legendary creature stays legal as the target, back at end of turn
+players 4
+bf 0 Forest*2; Island*3; Isamaru, Hound of Konda
+bf 1 Colossal Dreadmaw !p1
+hand 0 Cytoshape
+do
+cast Cytoshape > Isamaru, Hound of Konda
+settle
+pt Colossal Dreadmaw@0 6/6
+until 2.Main1
+pt Isamaru, Hound of Konda 2/2
+=== Blade of Selves: each other opponent gets a copy attacking them, exiled at end of combat
+players 4
+bf 0 Blade of Selves !a0.1; Colossal Dreadmaw
+do
+until Att
+attack Colossal Dreadmaw>1
+settle
+opt 0
+opt 0
+settle
+count 0 Colossal Dreadmaw 3
+until Main2
+life 1 14
+life 2 14
+life 3 14
+count 0 Colossal Dreadmaw 1
+=== Thespian's Stage copies Dark Depths: no counters, both legendary, the Stage kept is sacrificed for the token
+players 4
+bf 0 Thespian's Stage; Dark Depths; Forest*2
+do
+act Thespian's Stage > Dark Depths
+settle
+cards Dark Depths~1
+settle
+count 0 Marit Lage 1
+count 0 Dark Depths 0

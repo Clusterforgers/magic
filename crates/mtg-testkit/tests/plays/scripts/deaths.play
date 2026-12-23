@@ -1,0 +1,58 @@
+=== Grave Pact: each other player, tokens too, one's own trigger for each that died at once
+players 4
+bf 0 Grave Pact; Memnite; Ornithopter; Swamp*4
+bf 1 Grizzly Bears; Runeclaw Bear; Colossal Dreadmaw
+bf 2 Bitterblossom
+hand 0 Damnation
+do
+cast Damnation
+settle
+count 1 Grizzly Bears 0
+stack 0
+=== Teysa doubles death triggers, not those of leaving the battlefield another way, and not an opponent's
+players 4
+bf 0 Teysa Karlov; Blood Artist; Memnite; Swamp*2
+bf 1 Blood Artist
+hand 0 Doom Blade
+do
+cast Doom Blade > Memnite
+settle
+target p2
+target p2
+target p3
+settle
+life 0 22
+life 2 18
+life 3 19
+life 1 21
+=== Skullclamp on a creature that dies by its own toughness: two cards
+players 4
+bf 0 Skullclamp; Memnite; Forest
+lib 0 Forest*5
+do
+act Skullclamp > Memnite
+settle
+size hand 0 2
+=== Kokusho: life lost counted for those who can lose, a player who left not
+players 4
+bf 0 Kokusho, the Evening Star; Swamp*3
+bf 1 Platinum Angel
+life 2 3
+hand 0 Murder
+do
+cast Murder > Kokusho, the Evening Star
+settle
+life 0 35
+left 2
+=== Massacre Wurm: every creature that died at once, also of one player twice
+players 4
+bf 0 Swamp*6
+bf 1 Memnite; Grizzly Bears
+bf 2 Colossal Dreadmaw
+hand 0 Massacre Wurm
+do
+cast Massacre Wurm
+settle
+life 1 16
+life 2 20
+pt Colossal Dreadmaw 4/4

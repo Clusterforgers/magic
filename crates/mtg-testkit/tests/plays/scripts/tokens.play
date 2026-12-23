@@ -1,0 +1,156 @@
+=== two doublers and one that adds: the controller picks the order
+players 4
+bf 0 Doubling Season; Anointed Procession; Forest*2; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 8
+=== Academy Manufactor and a doubler
+players 4
+bf 0 Academy Manufactor; Xorn; Anointed Procession; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+count 0 Clue 2
+count 0 Food 2
+count 0 Treasure 4
+=== an opponent's doubler does nothing for others, Primal Vigor does for all
+players 4
+bf 1 Anointed Procession
+bf 2 Primal Vigor
+bf 0 Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 4
+=== tokens become Angels, then doubled, a copy too
+players 4
+bf 0 Divine Visitation; Anointed Procession; Grizzly Bears; Island*3; Plains*2
+hand 0 Raise the Alarm; Cackling Counterpart
+do
+cast Raise the Alarm
+settle
+count 0 Angel 4
+cast Cackling Counterpart > Grizzly Bears
+settle
+count 0 Angel 6
+=== Chatterfang adds Squirrels for each token made, doubled
+players 4
+bf 0 Chatterfang, Squirrel General; Anointed Procession; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 4
+count 0 Squirrel 4
+=== kicked Rite of Replication on an opponent's creature with an enters trigger
+players 4
+bf 0 Island*9
+bf 1 Mulldrifter
+hand 0 Rite of Replication
+lib 0 Forest*20
+do
+cast Rite of Replication
+costs 0
+target Mulldrifter
+settle
+count 0 Mulldrifter 5
+size hand 0 10
+=== the copy target is gone before resolution
+players 4
+bf 0 Island*9; Grizzly Bears
+bf 1 Swamp*2
+hand 1 Doom Blade
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > Grizzly Bears
+pass
+cast Doom Blade > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+=== Kiki-Jiki: the copy has haste, is sacrificed at the next end step whoever controls it
+players 4
+bf 0 Kiki-Jiki, Mirror Breaker; Solemn Simulacrum
+do
+act Kiki-Jiki, Mirror Breaker > Solemn Simulacrum
+settle
+n
+count 0 Solemn Simulacrum 2
+until End
+settle
+n
+count 0 Solemn Simulacrum 1
+=== Helm of the Host copies a legend without the legend rule
+players 4
+bf 0 Helm of the Host !a0.1; Isamaru, Hound of Konda
+do
+until Begin
+settle
+count 0 Isamaru, Hound of Konda 2
+until 5.Begin
+settle
+count 0 Isamaru, Hound of Konda 3
+=== a copy of a creature with counters and a pump copies neither
+players 4
+bf 0 Grizzly Bears !p3; Island*3; Forest
+hand 0 Giant Growth; Cackling Counterpart
+do
+cast Giant Growth > Grizzly Bears
+settle
+cast Cackling Counterpart > Grizzly Bears
+settle
+pt Grizzly Bears~1 8/8
+pt Grizzly Bears~2 2/2
+=== populate with no creature token, and with two
+players 4
+bf 0 Trostani, Selesnya's Voice; Forest*3; Plains*4
+hand 0 Raise the Alarm
+do
+act Trostani, Selesnya's Voice
+settle
+count 0 Trostani, Selesnya's Voice 1
+life 0 20
+=== a stolen token's owner is the one who made it, and Crafty Cutpurse takes tokens
+players 4
+bf 0 Plains*2
+hand 0 Raise the Alarm
+bf 1 Crafty Cutpurse; Island*4
+hand 1 Crafty Cutpurse
+do
+pass
+cast Crafty Cutpurse
+settle
+cast Raise the Alarm
+settle
+count 1 Soldier 2
+count 0 Soldier 0
+=== tokens attack a player another left the game
+players 4
+bf 0 Geist of Saint Traft
+do
+until Att
+attack Geist of Saint Traft>1
+concede 1
+settle
+opt PlayerId(2)
+attacking Angel>2
+until Main2
+life 2 16
+count 0 Angel 0
+=== Hero of Bladehold: battle cry and tokens in the order chosen
+players 4
+bf 0 Hero of Bladehold; Hellrider
+bf 2 Jace Beleren
+do
+until Att
+attack Hero of Bladehold>1; Hellrider>Jace Beleren
+order
+settle
+opt 0
+settle
+life 1 19
+count 0 Soldier 2
+attacking Soldier>1

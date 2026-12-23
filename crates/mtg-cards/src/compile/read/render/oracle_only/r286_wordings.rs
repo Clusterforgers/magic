@@ -388,13 +388,13 @@ fn joins(ability: &Ability) -> Vec<String> {
     )]
 }
 
-/// "~ can't attack a player it has already attacked this turn.": the attack is open only toward a player the card has
-/// not attacked this turn.
+/// "~ can't attack a player it has already attacked this turn.": of the players only those the card has not
+/// attacked this turn are open to it, and every planeswalker and battle is.
 fn not_again(ability: &Ability) -> Vec<String> {
     let Ok(value) = serde_json::to_value(ability) else {
         return Vec::new();
     };
-    let again = serde_json::json!({"Rule": {"rule": {"Cant": {"who": "This", "action": {"Attack": {"unless": {"Not": {
+    let again = serde_json::json!({"Rule": {"rule": {"Cant": {"who": "This", "action": {"R111AttackPlayer": {"unless": {"Not": {
         "Matches": {"subject": "This", "selector": [{"DidThisTurn": {"event": "Attacked", "to": "You"}}]}
     }}}}}}}});
     if value == again {

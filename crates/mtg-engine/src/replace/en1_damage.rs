@@ -22,8 +22,12 @@ pub(super) fn en1_damage_before_leaving(events: &mut Vec<Event>) {
                 )
             });
             if let Some(later) = later {
-                let damage = events.remove(later);
-                events.insert(at, damage);
+                // The counters the damage gives are the two events after it.
+                let with_counters =
+                    matches!(events.get(later + 1), Some(Event::R115CountersPutBy { .. }));
+                let end = later + if with_counters { 3 } else { 1 };
+                let damage: Vec<Event> = events.drain(later..end.min(events.len())).collect();
+                events.splice(at..at, damage);
             }
         }
         at += 1;

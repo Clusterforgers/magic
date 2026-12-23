@@ -1,0 +1,106 @@
+=== lifelink on two sources, one that dies at once and one that hits a planeswalker
+players 4
+bf 0 Vampire Nighthawk; Child of Night
+bf 1 Storm Crow; Jace Beleren; Grizzly Bears
+do
+until Att
+attack Vampire Nighthawk>1; Child of Night>Jace Beleren
+until Blk
+block Grizzly Bears>Child of Night
+until Main2
+life 0 24
+life 1 18
+=== lifelink saves its controller from the damage dealt at the same time
+players 2
+life 0 2
+bf 0 Child of Night
+bf 1 Grizzly Bears; Runeclaw Bear
+at 2 1 Main1
+do
+until Att
+attack Grizzly Bears>0; Runeclaw Bear>0
+until Blk
+block Child of Night>Grizzly Bears
+until Main2
+life 0 2
+=== damage prevented gains nothing, infect and lifelink gain
+players 4
+bf 0 Vampire Nighthawk; Glistener Elf; Basilisk Collar !a0.1
+bf 1 Forest
+hand 1 Fog
+do
+until Att
+attack Vampire Nighthawk>1; Glistener Elf>2
+until Main2
+life 0 23
+life 2 20
+counters 2 poison 1
+=== an ability of a creature with deathtouch and lifelink
+players 4
+bf 0 Prodigal Pyromancer; Basilisk Collar !a0.0
+bf 1 Colossal Dreadmaw
+do
+act Prodigal Pyromancer > Colossal Dreadmaw
+settle
+zone gy 1 Colossal Dreadmaw
+life 0 21
+=== the pinger died before the ability resolved: last known deathtouch and lifelink
+players 4
+bf 0 Prodigal Pyromancer; Basilisk Collar !a0.0
+bf 1 Colossal Dreadmaw; Swamp*2
+hand 1 Doom Blade
+do
+act Prodigal Pyromancer > Colossal Dreadmaw
+pass
+cast Doom Blade > Prodigal Pyromancer
+settle
+zone gy 1 Colossal Dreadmaw; Doom Blade
+zone gy 0 Prodigal Pyromancer
+life 0 21
+=== a sweeper kills the source of lifelink with its own damage: a spell has the lifelink of its source
+players 4
+bf 0 Vampire Nighthawk; Fall of the Hammer; Mountain*2
+bf 1 Colossal Dreadmaw
+hand 0 Fall of the Hammer
+do
+cast Fall of the Hammer > Vampire Nighthawk | Colossal Dreadmaw
+settle
+zone gy 1 Colossal Dreadmaw
+life 0 22
+=== deathtouch does not destroy an indestructible creature, nor a planeswalker with loyalty left
+players 4
+bf 0 Prodigal Pyromancer; Basilisk Collar !a0.0; Prodigal Pyromancer; Basilisk Collar !a0.2
+bf 1 Darksteel Myr; Jace Beleren
+do
+act Prodigal Pyromancer > Jace Beleren
+settle
+on Jace Beleren loyalty 2
+act Prodigal Pyromancer > Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+life 0 22
+=== fight: both deal damage, a creature that left deals and is dealt none
+players 4
+bf 0 Vampire Nighthawk; Forest*3
+bf 1 Colossal Dreadmaw; Swamp*2
+hand 0 Prey Upon; Prey Upon
+hand 1 Doom Blade
+do
+cast Prey Upon > Vampire Nighthawk | Colossal Dreadmaw
+settle
+life 0 22
+zone gy 1 Colossal Dreadmaw
+zone gy 0 Vampire Nighthawk; Prey Upon
+=== a fight with one creature gone deals nothing
+players 4
+bf 0 Grizzly Bears; Forest*3
+bf 1 Runeclaw Bear; Swamp*2
+hand 0 Prey Upon
+hand 1 Doom Blade
+do
+cast Prey Upon > Grizzly Bears | Runeclaw Bear
+pass
+cast Doom Blade > Grizzly Bears
+settle
+damaged Runeclaw Bear 0
+zone gy 0 Grizzly Bears; Prey Upon

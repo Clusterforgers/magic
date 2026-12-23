@@ -1,0 +1,88 @@
+=== Dragonlord Silumgar stolen: the creature it took goes home
+players 4
+bf 0 Swamp*3; Island*3
+bf 1 Colossal Dreadmaw
+bf 2 Mountain*3
+hand 0 Dragonlord Silumgar
+hand 2 Act of Treason
+do
+cast Dragonlord Silumgar
+settle
+target Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+until 3.Main1
+cast Act of Treason > Dragonlord Silumgar
+settle
+count 1 Colossal Dreadmaw 1
+until 4.Main1
+count 1 Colossal Dreadmaw 1
+count 0 Dragonlord Silumgar 1
+=== Edric: each creature's controller draws, also for an opponent's attack on another opponent, not on Edric's side
+players 4
+bf 0 Edric, Spymaster of Trest
+bf 1 Grizzly Bears
+lib 1 Forest*5
+do
+until 2.Att
+attack Grizzly Bears>2
+until Dmg
+settle
+y
+size hand 1 2
+=== an opponent's creature hits Edric's controller: nobody draws
+players 4
+bf 0 Edric, Spymaster of Trest
+bf 1 Grizzly Bears
+lib 1 Forest*5
+do
+until 2.Att
+attack Grizzly Bears>0
+until Dmg
+settle
+size hand 1 1
+=== Aura Thief: all enchantments, and the Auras keep what they enchant
+players 4
+bf 0 Aura Thief; Forest
+bf 1 Pacifism !a0.0; Rancor !a1.2; Grizzly Bears
+bf 2 Swamp*3; Bitterblossom
+hand 2 Murder
+at 3 2 Main1
+do
+settle
+cast Murder > Aura Thief
+settle
+count 0 Bitterblossom 1
+count 0 Rancor 1
+attached Rancor to Grizzly Bears
+count 1 Grizzly Bears 1
+zone gy 1 Pacifism
+=== Confiscate on a planeswalker used this turn, and it may be used again
+players 4
+bf 0 Island*6
+bf 1 Jace Beleren
+hand 0 Confiscate
+lib 0 Forest*5
+do
+cast Confiscate > Jace Beleren
+settle
+act Jace Beleren#1 > p0
+settle
+size hand 0 1
+count 0 Jace Beleren 1
+=== a stolen token goes back; one's own token of an opponent who left is gone
+players 4
+bf 0 Island*5
+bf 1 Bitterblossom
+hand 0 Mind Control
+at 2 1 Untap
+do
+until 2.Main1
+settle
+until 5.Main1
+cast Mind Control > Faerie Rogue
+settle
+count 0 Faerie Rogue 1
+concede 1
+count 0 Faerie Rogue 0
+zone gy 0 Mind Control

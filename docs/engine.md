@@ -442,7 +442,9 @@ A step that works out a variable amount says so: `StepDone.amounts` lists `Count
 Deviations from the Comprehensive Rules:
 
 - The deathtouch mark lasts until cleanup; CR 704.5h looks only at damage since the last check.
-- A creature deals regular-step damage when it has double strike or no first strike at that step; CR 510.4 reads the keywords as the first step began.
+- A creature deals regular-step damage when it has double strike at that step or had neither first nor double strike as the first-strike step began (`CombatState::first_strikers`, CR 510.4, 702.7c).
+- The counters of damage (infect, wither, toxic) are events of their own after the damage in its batch, put by the controller of its source (`replace/damage_counters.rs`, CR 120.3): replacement effects, prohibitions and triggers on counters apply to them.
+- An effect that lasts until a player's next turn outlives the player who leaves the game: it ends as that turn would have begun (`TurnState::passed`, CR 800.4m).
 
 Readings of the rules:
 

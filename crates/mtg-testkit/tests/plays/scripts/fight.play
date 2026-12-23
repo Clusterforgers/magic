@@ -1,0 +1,93 @@
+=== a fight: each deals damage equal to its power, both triggers, no fight with one that has left
+players 4
+bf 0 Brash Taunter; Mountain*3; Forest
+bf 1 Colossal Dreadmaw; Swamp*2
+hand 1 Doom Blade
+do
+act Brash Taunter > Colossal Dreadmaw
+pass
+cast Doom Blade > Brash Taunter
+settle
+damaged Colossal Dreadmaw 1
+target p2
+settle
+life 2 14
+=== a fight with the other gone deals no damage
+players 4
+bf 0 Brash Taunter; Mountain*3
+bf 1 Colossal Dreadmaw; Swamp*3
+hand 1 Murder
+do
+act Brash Taunter > Colossal Dreadmaw
+pass
+cast Murder > Colossal Dreadmaw
+settle
+damaged Brash Taunter 0
+stack 0
+=== damage of infect is damage dealt: Boros Reckoner and lifelink see it
+players 4
+bf 0 Glistener Elf; Rancor !a0.0; Basilisk Collar !a0.0
+bf 1 Boros Reckoner
+do
+until Att
+attack Glistener Elf>1
+until Blk
+block Boros Reckoner>Glistener Elf
+until Dmg
+damage Boros Reckoner=3
+settle
+target p0
+settle
+life 0 20
+zone gy 1 Boros Reckoner
+count 0 Glistener Elf 0
+=== Repercussion with wither damage
+players 4
+bf 0 Boggart Ram-Gang; Repercussion
+bf 1 Colossal Dreadmaw
+do
+until Att
+attack Boggart Ram-Gang>1
+until Blk
+block Colossal Dreadmaw>Boggart Ram-Gang
+until Dmg
+settle
+pt Colossal Dreadmaw 3/3
+life 1 17
+life 0 14
+=== excess damage of a source with infect: to a creature that already has -1/-1 counters
+players 4
+bf 0 Glistener Elf; Toralf, God of Fury // Toralf's Hammer; Forest*2; Rancor !a0.0
+bf 1 Grizzly Bears
+hand 0 Rabid Bite
+do
+cast Rabid Bite > Glistener Elf | Grizzly Bears
+settle
+target p1
+settle
+life 1 19
+zone gy 1 Grizzly Bears
+=== Toralf: a planeswalker's excess is over its loyalty, a creature with deathtouch over one
+players 4
+bf 0 Toralf, God of Fury // Toralf's Hammer; Mountain*2
+bf 1 Jace Beleren !l1
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Jace Beleren
+settle
+target p2
+settle
+life 2 18
+count 1 Jace Beleren 0
+=== Blasphemous Act with a 13 damage each: every Repercussion trigger, players at zero together
+players 4
+bf 0 Repercussion; Mountain*9
+bf 1 Memnite; Grizzly Bears
+bf 2 Memnite
+hand 0 Blasphemous Act
+do
+cast Blasphemous Act
+settle
+left 1
+life 2 7
+alive 3

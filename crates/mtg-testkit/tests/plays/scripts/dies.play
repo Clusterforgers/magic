@@ -1,0 +1,114 @@
+=== creatures that die together see each other
+players 4
+bf 0 Blood Artist; Zulaport Cutthroat; Swamp*4
+bf 1 Grizzly Bears
+hand 0 Damnation
+do
+cast Damnation
+pass
+pass
+pass
+pass
+order
+target p1
+target p1
+target p1
+settle
+life 0 25
+life 1 15
+life 2 18
+=== a creature under another's control dies: its owner's graveyard, the controller's trigger
+players 4
+bf 0 Island*5
+bf 1 Solemn Simulacrum; Swamp*2
+hand 0 Mind Control
+hand 1 Doom Blade
+do
+cast Mind Control > Solemn Simulacrum
+settle
+count 0 Solemn Simulacrum 1
+pass
+cast Doom Blade > Solemn Simulacrum
+settle
+ask yes-no 0
+y
+size hand 0 1
+zone gy 1 Doom Blade; Solemn Simulacrum
+zone gy 0 Mind Control
+=== persist: comes back with a -1/-1 counter under its owner, a second death is the last; two counters cancel
+players 4
+bf 0 Kitchen Finks; Swamp*8; Forest*2
+hand 0 Damnation; Damnation
+do
+cast Damnation
+settle
+pt Kitchen Finks 2/1
+life 0 22
+cast Damnation
+settle
+zone gy 0 Kitchen Finks; Damnation; Damnation
+=== persist of a stolen creature returns to its owner
+players 4
+bf 0 Mountain*3; Swamp*4
+bf 1 Kitchen Finks
+hand 0 Act of Treason; Damnation
+do
+cast Act of Treason > Kitchen Finks
+settle
+cast Damnation
+settle
+count 1 Kitchen Finks 1
+life 1 22
+life 0 20
+=== a +1/+1 counter and the -1/-1 counter of persist cancel, and it persists again
+players 4
+bf 0 Kitchen Finks; Swamp*8; Forest*2
+hand 0 Damnation; Damnation; Battlegrowth
+do
+cast Damnation
+settle
+cast Battlegrowth > Kitchen Finks
+settle
+pt Kitchen Finks 3/2
+on Kitchen Finks -1/-1 0
+cast Damnation
+settle
+count 0 Kitchen Finks 1
+=== undying with a +1/+1 counter does not return, a token never does
+players 4
+bf 0 Young Wolf !p1; Young Wolf; Swamp*4
+hand 0 Damnation
+do
+cast Damnation
+settle
+count 0 Young Wolf 1
+pt Young Wolf 2/2
+zone gy 0 Damnation; Young Wolf
+=== undying and persist with the card exiled in response
+players 4
+bf 0 Young Wolf; Swamp*4
+bf 1 Tormod's Crypt
+hand 0 Damnation
+do
+cast Damnation
+pass
+pass
+pass
+pass
+stack 1
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Young Wolf 0
+zone exile Damnation; Young Wolf
+=== a death replaced by exile triggers nothing
+players 4
+bf 0 Blood Artist; Young Wolf; Swamp*4
+bf 1 Rest in Peace
+hand 0 Damnation
+do
+cast Damnation
+settle
+stack 0
+life 0 20
+zone exile Damnation; Young Wolf; Blood Artist

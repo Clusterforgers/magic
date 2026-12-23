@@ -1,0 +1,66 @@
+=== The Eldest Reborn: opponents choose, a player who left is skipped, the Saga goes as its third chapter leaves the stack
+players 4
+bf 0 Swamp*5
+bf 1 Memnite
+bf 2 Grizzly Bears; Runeclaw Bear
+hand 0 The Eldest Reborn
+hand 1 Forest
+lib 0 Forest*9
+do
+cast The Eldest Reborn
+settle
+cards Runeclaw Bear
+settle
+zone gy 1 Memnite
+zone gy 2 Runeclaw Bear
+until 5.Main1
+settle
+cards Forest
+settle
+until 9.Main1
+settle
+target gy:Memnite
+settle
+count 0 Memnite 1
+zone gy 0 The Eldest Reborn
+=== Urza's Saga: as Blood Moon arrives it is a Mountain without chapters and is not sacrificed
+players 4
+bf 0 Urza's Saga; Mountain*3
+hand 0 Blood Moon
+do
+settle
+cast Blood Moon
+settle
+is Urza's Saga Mountain
+until 5.Main1
+count 0 Urza's Saga 1
+on Urza's Saga lore 1
+=== Sorin sets a life total: life lost is the difference, up is a gain
+players 4
+bf 0 Sorin Markov !l5
+bf 1 Exquisite Blood
+life 2 4
+do
+act Sorin Markov#1 > p2
+settle
+life 2 10
+=== loyalty abilities at zero: the planeswalker dies, the ability resolves
+players 4
+bf 0 Jace, the Mind Sculptor !l1
+bf 1 Grizzly Bears
+do
+act Jace, the Mind Sculptor#2 > Grizzly Bears
+zone gy 0 Jace, the Mind Sculptor
+settle
+size hand 1 1
+=== two planeswalkers of one name: the legend rule leaves one, two different ones of a type stay
+players 4
+bf 0 Jace Beleren; Jace, the Mind Sculptor; Island*3
+hand 0 Jace Beleren
+do
+cast Jace Beleren
+settle
+cards Jace Beleren~1
+settle
+count 0 Jace Beleren 1
+count 0 Jace, the Mind Sculptor 1

@@ -658,7 +658,8 @@ fn losing_to_your_own_spell_in_the_main_phase_lets_the_turn_go_on() -> Result<()
 // Effects and control
 
 #[test]
-fn effects_of_the_player_who_left_end_with_their_control_of_objects() -> Result<(), ScriptError> {
+fn control_ends_as_its_player_leaves_and_until_their_next_turn_lasts_until_it_would_begin()
+-> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(
         Scenario::new(3)
             .at(2, 0, Step::Main1)
@@ -701,16 +702,27 @@ fn effects_of_the_player_who_left_end_with_their_control_of_objects() -> Result<
             .iter()
             .filter(|e| matches!(e, Event::EffectExpired { .. }))
             .count(),
-        2,
-        "the effect that gave them control and the one that lasts until their next turn end"
+        1,
+        "the effect that gave them control ends"
     );
     assert_eq!(
         driver.state().effects().len(),
-        1,
-        "the one until end of turn goes on"
+        2,
+        "the ones until end of turn and until their next turn go on"
     );
     play_out_turn(&mut driver, events)?;
-    assert!(driver.state().effects().is_empty(), "it ends with the turn");
+    assert_eq!(driver.state().effects().len(), 1, "one ends with the turn");
+    for (seat, left) in [(2, 1), (1, 0)] {
+        while driver.state().active_player() != Some(pid(seat)) {
+            let answer = Driver::passive_answer(driver.decision()?);
+            driver.answer(answer)?;
+        }
+        assert_eq!(
+            driver.state().effects().len(),
+            left,
+            "as seat {seat} begins"
+        );
+    }
     assert_eq!(common::names(driver.state(), Zone::Battlefield), ["Ogre"]);
     Ok(())
 }

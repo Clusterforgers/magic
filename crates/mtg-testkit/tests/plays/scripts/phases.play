@@ -1,0 +1,72 @@
+=== Aggravated Assault twice in one main phase: two combats, two main phases
+players 4
+bf 0 Aggravated Assault; Mountain*10; Grizzly Bears; Runeclaw Bear
+do
+until Main2
+act Aggravated Assault
+settle
+act Aggravated Assault
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+until Att
+attack Runeclaw Bear>1
+until Main2
+until 2.Main1
+life 1 16
+=== Port Razer: a player attacked once this turn is out, the others and planeswalkers are not
+players 4
+bf 0 Port Razer
+bf 1 Jace Beleren
+do
+until Att
+attack Port Razer>1
+until EndC
+until Att
+refuse attack Port Razer>1
+attack Port Razer>Jace Beleren
+until 2.Main1
+life 1 16
+count 1 Jace Beleren 0
+=== Finest Hour works in the first combat only
+players 4
+bf 0 Finest Hour; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+settle
+until EndC
+until Att
+attack Grizzly Bears>1
+settle
+until 2.Main1
+life 1 13
+=== Final Fortune on another player's turn: the extra turn comes at once and its end loses the game
+players 4
+bf 0 Mountain*2
+hand 0 Final Fortune
+at 2 1 Main1
+do
+pass
+pass
+pass
+cast Final Fortune
+settle
+until 3.Main1
+turn 3 0
+until 4.Main1
+left 0
+turn 4 2
+=== Obeka: added upkeeps after combat, their triggers each
+players 4
+bf 0 Obeka, Splitter of Seconds; Dreadhorde Invasion
+do
+until Att
+attack Obeka, Splitter of Seconds>1
+settle
+until Upkeep
+settle
+until Main2
+life 0 18
+pt Zombie Army 2/2
