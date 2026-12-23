@@ -336,6 +336,7 @@ pub(crate) fn grantable_faces(
     };
     faces
         .into_iter()
+        .filter(|face| granted.allows(*face))
         .filter(|face| {
             let view = state.with_face(id, *face);
             ways::grantable_as_is(&view, player, id, granted)

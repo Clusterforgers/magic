@@ -1,11 +1,12 @@
 //! `Effect::CastFromZone`: a player may cast a card as part of a resolution (CR 608.2g), or play it (CR 305.1, 702.75a).
 
 use mtg_cards::effect::Effect;
-use mtg_cards::value::{Amount, CastWay};
+use mtg_cards::value::CastWay;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::may::performed_name;
+use super::mp1_spell_limit::{Limit, faces_within};
 use super::wrong_effect;
 use crate::announce::Granted;
 use crate::choose::{CardsOptions, Choice, Target, YesNoOptions};
@@ -38,24 +39,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         what,
         free,
         play,
-        way,
-        transformed,
-        rather,
-        spend_as,
-        at_most,
         must,
         ..
     } = effect
     else {
         return Err(wrong_effect("CastFromZone"));
-    };
-    let granted = Granted {
-        free: *free,
-        way: *way,
-        transformed: *transformed,
-        rather: rather.clone(),
-        spend_as: *spend_as,
-        at_most: most_value(cx, at_most.as_ref())?,
     };
     let state = cx.state();
     let Some(player) = cx
@@ -87,10 +75,17 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             Ok(card.map_or_else(
                 || c11b_cast_done(cx, effect, false),
                 |card| {
-                    let alternative = cost_named(state, player, card, &granted);
+                    let granted = granted(cx, effect, card).ok().flatten();
+                    let alternative = granted
+                        .as_ref()
+                        .and_then(|granted| cost_named(state, player, card, granted));
+                    let name = granted.as_ref().map_or_else(
+                        || card.card().name.clone(),
+                        |granted| only_name(state, player, card, granted),
+                    );
                     Run::Ask(question(
                         player,
-                        card.card().name.as_str(),
+                        name.as_str(),
                         card.id(),
                         *free,
                         *play,
@@ -120,16 +115,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     next: Next::Sibling,
                 });
             }
-            Ok(Run::Cast(Cast {
-                player,
-                card: card.id(),
-                free: *free,
-                way: *way,
-                transformed: *transformed,
-                rather: rather.clone(),
-                spend_as: *spend_as,
-                at_most: most_value(cx, at_most.as_ref())?,
-            }))
+            made(cx, effect, player, card)
         }
         (Some((first, Choice::YesNo(true))), Some((second, Choice::YesNo(cast))))
             if *first == player && *second == player =>
@@ -152,11 +138,6 @@ fn one_of_several(
         what,
         free,
         play,
-        way,
-        transformed,
-        rather,
-        spend_as,
-        at_most,
         must,
         ..
     } = effect
@@ -208,16 +189,7 @@ fn one_of_several(
                     next: Next::Sibling,
                 }));
             }
-            Ok(Some(Run::Cast(Cast {
-                player,
-                card: *id,
-                free: *free,
-                way: *way,
-                transformed: *transformed,
-                rather: rather.clone(),
-                spend_as: *spend_as,
-                at_most: most_value(cx, at_most.as_ref())?,
-            })))
+            made(cx, effect, player, card).map(Some)
         }
         (Some((by, Choice::Cards(_))), Some((again, Choice::YesNo(cast))))
             if *by == player && *again == player =>
@@ -228,9 +200,74 @@ fn one_of_several(
     }
 }
 
-/// The number the most mana value of the spell comes to.
-fn most_value(cx: &Cx<'_>, at_most: Option<&Amount>) -> Result<Option<i64>, ResolveError> {
-    at_most.map(|amount| cx.scope.amount(amount)).transpose()
+/// What the effect grants for `card`: how it is paid for and the faces it may be cast as. `None` for another effect.
+fn granted(
+    cx: &Cx<'_>,
+    effect: &Effect,
+    card: &GameObject,
+) -> Result<Option<Granted>, ResolveError> {
+    let Effect::CastFromZone {
+        free,
+        way,
+        transformed,
+        rather,
+        spend_as,
+        at_most,
+        spell,
+        ..
+    } = effect
+    else {
+        return Ok(None);
+    };
+    let limit = Limit {
+        spell: spell.as_ref(),
+        at_most: at_most.as_ref(),
+        transformed: *transformed,
+    };
+    Ok(Some(Granted {
+        free: *free,
+        way: *way,
+        transformed: *transformed,
+        rather: rather.clone(),
+        spend_as: *spend_as,
+        faces: faces_within(cx, card, limit)?,
+    }))
+}
+
+/// The cast of `card` the effect has `player` make.
+fn made(
+    cx: &Cx<'_>,
+    effect: &Effect,
+    player: PlayerId,
+    card: &GameObject,
+) -> Result<Run, ResolveError> {
+    let granted = granted(cx, effect, card)?.ok_or_else(|| wrong_effect("CastFromZone"))?;
+    Ok(Run::Cast(Cast {
+        player,
+        card: card.id(),
+        free: granted.free,
+        way: granted.way,
+        transformed: granted.transformed,
+        rather: granted.rather,
+        spend_as: granted.spend_as,
+        faces: granted.faces,
+    }))
+}
+
+/// The name the question gives the spell: that of the one face it can be cast as, else that of the card.
+fn only_name(
+    state: &crate::state::GameState,
+    player: PlayerId,
+    card: &GameObject,
+    granted: &Granted,
+) -> String {
+    if granted.faces.is_some()
+        && crate::faces::is_multi_face(state, card.id())
+        && let [face] = crate::faces::grantable_faces(state, player, card.id(), granted).as_slice()
+    {
+        return crate::faces::describe(state, card.id(), *face).0;
+    }
+    card.card().name.clone()
 }
 
 /// Whether the cast `effect` lets `player` cast `card` now (or play it, for a land an effect plays): a land only while a
@@ -241,17 +278,7 @@ pub(super) fn r6082g_offered(
     effect: &Effect,
     card: &GameObject,
 ) -> bool {
-    let Effect::CastFromZone {
-        free,
-        play,
-        way,
-        transformed,
-        rather,
-        spend_as,
-        at_most,
-        ..
-    } = effect
-    else {
+    let Effect::CastFromZone { play, .. } = effect else {
         return false;
     };
     let state = cx.state();
@@ -260,18 +287,10 @@ pub(super) fn r6082g_offered(
             && may_play_land_while_resolving(state, player, cx.resolving.object())
             && crate::priority::land_card_open(state, player, card.id());
     }
-    let Ok(at_most) = most_value(cx, at_most.as_ref()) else {
-        return false;
-    };
-    let granted = Granted {
-        free: *free,
-        way: *way,
-        transformed: *transformed,
-        rather: rather.clone(),
-        spend_as: *spend_as,
-        at_most,
-    };
-    ways::grantable(state, player, card.id(), &granted)
+    granted(cx, effect, card)
+        .ok()
+        .flatten()
+        .is_some_and(|granted| ways::grantable(state, player, card.id(), &granted))
 }
 
 /// The way and the cost the question names: a madness or miracle cost, or the cost paid rather than the mana cost.

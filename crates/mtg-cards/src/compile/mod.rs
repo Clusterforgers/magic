@@ -118,7 +118,12 @@ pub fn compile_among(printed: &PrintedCard, known: Option<&BTreeSet<String>>) ->
             abilities: crate::dk1c5_rooms::dk1c5_this_door(
                 read_face(index, shown, known, &mut listed),
                 index,
-            ),
+            )
+            .into_iter()
+            .map(|ability| {
+                read::mp1_spells::limited(&ability, &shown.oracle_text).unwrap_or(ability)
+            })
+            .collect(),
         });
     }
     let card = build(printed, faces, &mut listed);

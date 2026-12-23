@@ -1349,7 +1349,7 @@ pub(crate) fn grantable(
     if faces::is_multi_face(state, id) {
         return !faces::grantable_faces(state, player, id, granted).is_empty();
     }
-    if granted.transformed {
+    if granted.transformed || !granted.allows(None) {
         return false;
     }
     grantable_as_is(state, player, id, granted)
@@ -1368,12 +1368,6 @@ pub(crate) fn grantable_as_is(
     let Some(seat) = state.player(player) else {
         return false;
     };
-    if granted
-        .at_most
-        .is_some_and(|most| i64::from(card.mana_value()) > most)
-    {
-        return false;
-    }
     if crate::prohibit::forbidden(state, crate::prohibit::Doing::Cast { player, card: id }) {
         return false;
     }

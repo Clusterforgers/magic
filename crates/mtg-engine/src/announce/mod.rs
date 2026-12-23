@@ -246,8 +246,17 @@ pub(crate) struct Granted {
     pub(crate) rather: Option<mtg_cards::cost::Cost>,
     /// Which mana may pay for the spell (CR 609.4b).
     pub(crate) spend_as: mtg_cards::modify::SpendAs,
-    /// The most mana value the spell may have, read from the face cast.
-    pub(crate) at_most: Option<i64>,
+    /// The faces the spell may be, where the effect limits what it is; any face when absent (`mp1_spell_limit`).
+    pub(crate) faces: Option<Vec<Option<u8>>>,
+}
+
+impl Granted {
+    /// Whether the spell may be this face of the card (`None` is the card itself).
+    pub(crate) fn allows(&self, face: Option<u8>) -> bool {
+        self.faces
+            .as_ref()
+            .is_none_or(|faces| faces.contains(&face))
+    }
 }
 
 /// The price of `what` with the sacrifices the rules in play add to its cost (`r110_sacrifice_tax`, CR 601.2f, 602.2b),
