@@ -54,6 +54,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (dk1c4a) The soulbond cards the compiler leaves out: Donna Noble, Joint Assault, Doom Weaver, Imperious Mindbreaker, Breathkeeper Seraph, Mirage Phalanx, Flowering Lumberknot, Tarelily, Azra Matchthrower
 - [ ] (dk1c5c) Rooms: a token copy of a half (Blu) and the copiable door state (CR 707.2)
 - [ ] (sa23b) `semantic-audit` reaches 70% precision by reading DSL forms that hold a clause otherwise (trigger filters, `Shield` and `Rule` replacements, `Sum`/`When`), on a fresh 40-finding sample
+- [ ] (rf1a) The drafts `mtg-cli refute` ranks above the proven cards' 95% line (about 1,000) are read from the top until the faulty share falls to that of random drafts (21%)
+- [ ] (rf1b) The drafts of the second API run (commit `7219fa9f9`) that drop a clause are written again as a batch
 - [ ] (fg1j) `translate-forge`: the about 950 proposals that read back as other text name the DSL or writer wording to settle (`check-rules --gaps` over `proposals/forge`)
 - [ ] (fg2) Audit 100 random translated cards the checker calls Verified before promoting in bulk; the review dialog shows "from Forge" (`meta/<slug>.json` `source`)
 - [ ] (fg3t) `translate-forge` gaps by cards blocked (`translate-gaps.tsv`): `duration:Perpetual`, `keyword:StickerSheet`, `trigger:CrankContraption`, `effect:Draft`, `key:Seek.RememberFound`
@@ -62,7 +64,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (un33c) Stickers left: named sticker kinds (Bird Gets the Worm, O-Saurus, Rocketship), "whenever you put a sticker" (Make a Splash), "with a name sticker on it", stickers kept through public zones
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 - [ ] (t3c) DSL amounts for what an earlier effect did and for a cost's mana value, and a partner by creature type (Foul-Tongue Shriek, The Knight of Land Drops)
-- [ ] (inv3f) Chandra, Awakened Inferno's −3 deals its damage to each non-Elemental creature without an engine error when a Zombie token that Kry Shield and Aspirant's Ascent targeted this turn is among them (now `action_cost 1 4 103 --invariants`: "event does not apply: ObjectId(509) cannot be dealt damage")
 - [ ] (cg1) Gate: every corpus card is Verified or played through manual clauses, fuzz games with a deck from each cluster pass every invariant, and a four-seat Commander game plays from the lobby to a winner in the web
 
 ## Tooling

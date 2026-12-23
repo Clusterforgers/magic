@@ -14,7 +14,7 @@
             "effects": [
               { "Tap": { "what": { "Target": 0 } } },
               {
-                "CreateToken": {
+                "R6602CreateAttached": {
                   "token": {
                     "Custom": {
                       "name": "Cursed",
@@ -31,10 +31,9 @@
                       ]
                     }
                   },
-                  "as": "token"
+                  "to": { "Target": 0 }
                 }
-              },
-              { "Attach": { "what": { "Bound": "token" }, "to": { "Target": 0 } } }
+              }
             ]
           }
         }

@@ -696,9 +696,9 @@ pub(crate) fn reads_of_amount(amount: &Amount) -> Traits {
         Amount::R112NumberChosen { by, .. } => reads_of_ref(by),
         Amount::CardTypes(of) => reads_of_selector(of).or(Traits::TYPES),
         Amount::R6702CardTypesOf(of) => reads_of_ref(of).or(Traits::TYPES),
-        Amount::Largest { who, of } | Amount::Smallest { who, of } => {
-            reads_of_ref(who).or(reads_of_selector(of))
-        }
+        Amount::Largest { who, of } | Amount::Smallest { who, of } => reads_of_ref(who)
+            .or(reads_of_selector(of))
+            .or(Traits::CONTROL),
         Amount::Party(who) => reads_of_ref(who)
             .or(Traits::SUBTYPES)
             .or(Traits::CONTROL)

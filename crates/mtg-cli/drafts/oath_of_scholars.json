@@ -10,43 +10,61 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep" } },
-            "if": {
-              "Compare": {
-                "left": {
-                  "Players": {
-                    "PlayersWhere": {
-                      "who": "EachPlayer",
-                      "test": {
-                        "All": [
-                          { "Not": { "Among": "Triggering" } },
-                          {
-                            "Compare": {
-                              "left": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
-                              "op": "Gt",
-                              "right": { "Count": [{ "In": "Hand" }, { "OwnedBy": "Triggering" }] }
-                            }
+            "targets": [
+              {
+                "what": {
+                  "ChosenBy": {
+                    "who": "TriggeringPlayer",
+                    "what": {
+                      "PlayerAmong": {
+                        "PlayersWhere": {
+                          "who": "EachPlayer",
+                          "test": {
+                            "All": [
+                              { "Not": { "Among": "TriggeringPlayer" } },
+                              {
+                                "Compare": {
+                                  "left": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                                  "op": "Gt",
+                                  "right": {
+                                    "Count": [{ "In": "Hand" }, { "OwnedBy": "TriggeringPlayer" }]
+                                  }
+                                }
+                              }
+                            ]
                           }
-                        ]
+                        }
                       }
                     }
                   }
-                },
-                "op": "Ge",
-                "right": 1
+                }
               }
-            },
+            ],
             "effects": [
               {
-                "May": {
-                  "who": "Triggering",
-                  "effects": [
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "Count": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
+                      "op": "Gt",
+                      "right": { "Count": [{ "In": "Hand" }, { "OwnedBy": "TriggeringPlayer" }] }
+                    }
+                  },
+                  "then": [
                     {
-                      "Discard": {
+                      "May": {
                         "who": "Triggering",
-                        "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "Triggering" }] }
+                        "effects": [
+                          {
+                            "Discard": {
+                              "who": "Triggering",
+                              "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "Triggering" }] }
+                            }
+                          },
+                          { "Draw": { "who": "Triggering", "count": 3 } }
+                        ]
                       }
-                    },
-                    { "Draw": { "who": "Triggering", "count": 3 } }
+                    }
                   ]
                 }
               }

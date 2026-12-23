@@ -12,7 +12,7 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
-                "CreateToken": {
+                "R6602CreateAttached": {
                   "token": {
                     "Custom": {
                       "name": "Monster",
@@ -32,10 +32,9 @@
                       ]
                     }
                   },
-                  "as": "token"
+                  "to": "This"
                 }
-              },
-              { "Attach": { "what": { "Bound": "token" }, "to": "This" } }
+              }
             ]
           }
         },

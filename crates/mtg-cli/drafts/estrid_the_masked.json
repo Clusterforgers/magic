@@ -27,7 +27,7 @@
             "targets": [{ "what": { "Object": ["Other"] } }],
             "effects": [
               {
-                "CreateToken": {
+                "R6602CreateAttached": {
                   "token": {
                     "Custom": {
                       "name": "Mask",
@@ -37,10 +37,9 @@
                       "abilities": [{ "Keyword": { "Enchant": [] } }, { "Keyword": "UmbraArmor" }]
                     }
                   },
-                  "as": "token"
+                  "to": { "Target": 0 }
                 }
-              },
-              { "Attach": { "what": { "Bound": "token" }, "to": { "Target": 0 } } }
+              }
             ]
           }
         },

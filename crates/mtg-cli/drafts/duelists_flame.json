@@ -11,14 +11,7 @@
           "Spell": {
             "targets": [
               {
-                "what": {
-                  "Object": [
-                    { "Type": "Creature" },
-                    "Attacking",
-                    { "Not": "Unblocked" },
-                    { "ControlledBy": "You" }
-                  ]
-                }
+                "what": { "Object": [{ "Type": "Creature" }, "Blocked", { "ControlledBy": "You" }] }
               }
             ],
             "effects": [

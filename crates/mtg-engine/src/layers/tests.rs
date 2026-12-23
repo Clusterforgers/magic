@@ -192,7 +192,6 @@ const MODIFICATIONS: [&str; 39] = [
     r#"{"SetLandTypes":["Mountain"]}"#,
     r#"{"LockKeyword":"Flying"}"#,
     r#"{"GainAbilitiesOf":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#,
-    r#"{"GainAbilitiesOfOnceEachTurn":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#,
     r#"{"AddColors":["Blue"]}"#,
     r#"{"SetPower":5}"#,
     r#"{"SetToughness":1}"#,
@@ -203,6 +202,7 @@ const MODIFICATIONS: [&str; 39] = [
     r#"{"P160GainLoyaltyAbilitiesOf":{"Each":[{"Type":"Planeswalker"},"Other"]}}"#,
     r#""R119CantBeBeamedUp""#,
     r#""R2013AllCreatureNames""#,
+    r#"{"GainAbilitiesOfOnceEachTurn":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#,
 ];
 
 /// CR 613.1e, 105.3: adding a colour keeps the colours the object has; a later setting replaces them all.

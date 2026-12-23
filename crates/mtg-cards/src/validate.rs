@@ -2629,6 +2629,7 @@ impl<'a> Walker<'a> {
                 crate::modify::CastRider::AlsoSubtype(_) => "AlsoSubtype",
                 crate::modify::CastRider::ExiledInstead => "ExiledInstead",
                 crate::modify::CastRider::R6103EquipmentGains(_) => "R6103EquipmentGains",
+                crate::modify::CastRider::Gains(_) => "Gains",
             };
             self.uses("CastRider", tag);
         }
@@ -6893,6 +6894,12 @@ impl Walker<'_> {
                     from: None,
                     ..
                 } => Some(counter.clone()),
+                // The permanent that gives the ability is named as the only one the counters come from.
+                CostItem::RemoveCountersAmong {
+                    counter: Some(counter),
+                    from,
+                    ..
+                } if from.0 == [Pred::Is(Ref::Granter)] => Some(counter.clone()),
                 _ => None,
             })
             .collect();

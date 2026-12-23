@@ -1345,17 +1345,24 @@ impl Cast {
     /// the first object it names, over every turn it spans). Any other permission always has.
     fn r5503_open(&self, state: &GameState) -> bool {
         self.limit.is_none_or(|limit| {
-            let key = (self.source, self.r5503_key());
+            let key = self.r5503_key();
             state.p158_limit_uses.get(&key).copied().unwrap_or(0) < limit
         })
     }
 
-    /// The object that keys the uses of a limited permission: the first object it names, else its source.
-    fn r5503_key(&self) -> ObjectRef {
-        self.only
-            .as_ref()
-            .and_then(|only| only.first().copied())
-            .unwrap_or(self.source)
+    /// What keys the uses of a limited permission: its source, the first object it names, else its source, and the cards
+    /// it covers, so the permissions of "for each nonland card type, you may cast a spell of that type" count apart.
+    fn r5503_key(&self) -> LimitKey {
+        let first = self.only.as_ref().and_then(|only| only.first().copied());
+        (
+            self.source,
+            first.unwrap_or(self.source),
+            if self.what.is_empty() {
+                0
+            } else {
+                crate::hash::stable_hash(&self.what)
+            },
+        )
     }
 
     /// Whether the permission lets `player` play the land `card` from the zone it is in.
@@ -4325,6 +4332,9 @@ fn r305c_cast_anyway(state: &GameState, player: PlayerId, card: &GameObject) -> 
     }
 }
 
+/// What the uses of a limited permission are counted by: its source, the first object it names and the cards it covers.
+pub(crate) type LimitKey = (ObjectRef, ObjectRef, u64);
+
 /// The permissions to cast cards in force: the one place a cast reads them (`ways`).
 pub(crate) fn cast_permissions(state: &GameState) -> &[Cast] {
     &state.rules().casts
@@ -4338,7 +4348,7 @@ pub(crate) fn r5503_limit_use(
     player: PlayerId,
     card: ObjectId,
     from: Zone,
-) -> Option<(ObjectRef, ObjectRef)> {
+) -> Option<LimitKey> {
     if matches!(from, Zone::Hand(_) | Zone::Command(_)) {
         return None;
     }
@@ -4351,7 +4361,7 @@ pub(crate) fn r5503_limit_use(
     if covering.iter().any(|cast| cast.limit.is_none()) {
         return None;
     }
-    covering.first().map(|cast| (cast.source, cast.r5503_key()))
+    covering.first().map(|cast| cast.r5503_key())
 }
 
 /// The source of the permission that works once each turn which a cast of `card` by `player` from `from` for `way` uses

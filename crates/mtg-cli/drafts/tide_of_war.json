@@ -32,9 +32,7 @@
                   "lose": [
                     {
                       "RepeatEach": {
-                        "over": {
-                          "Each": [{ "Type": "Creature" }, "Attacking", { "Not": "Unblocked" }]
-                        },
+                        "over": { "Each": [{ "Type": "Creature" }, "Blocked"] },
                         "as": "blocked",
                         "effects": [
                           {

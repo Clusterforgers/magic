@@ -622,6 +622,9 @@ pub enum CastRider {
     /// A spell that is an Equipment gains the ability, which its permanent keeps: "When you cast an Equipment spell this
     /// way, it gains "When this Equipment enters, attach it to target creature you control."".
     R6103EquipmentGains(std::sync::Arc<crate::ability::Ability>),
+    /// The permanent, a land played through the permission too, gains the ability for good: "If you do, it gains "When this
+    /// permanent is put into a graveyard from the battlefield, exile it and you gain 2 life."".
+    Gains(std::sync::Arc<crate::ability::Ability>),
 }
 
 /// Which mana may pay for a cast through a permission.

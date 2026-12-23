@@ -14,9 +14,8 @@
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } },
               {
                 "what": {
-                  "ChosenBy": {
-                    "who": "Opponents",
-                    "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] }
+                  "R112OpponentChooses": {
+                    "Object": [{ "Type": "Creature" }, { "ControlledBy": "Chooser" }]
                   }
                 }
               }
