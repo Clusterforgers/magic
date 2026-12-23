@@ -53,3 +53,20 @@ Not found: an official description of Arena's own picker.
 Not found: a comparison of card pictures against a text menu.
 
 **Our table:** the choice of faces and hand abilities stands at the card, while "Choose how to cast it" (overload) stands in the Stack panel on the other side of the screen, after the card has left the hand. Two places for one question. Ask every "how" that is known before the cast at the card, in one order: normal cost, other faces, other costs, abilities. [G] An option that is legal only one way, such as a kicked spell whose plain form has no target, must still be offered.
+
+## 3. Modes, X, extra costs and paying
+
+**Best known answer:** the machine proposes a payment and shows it before anything is spent; the player changes it by pressing sources; taking mana back is free.
+
+- Arena shows which sources it will tap [when the pointer rests on the card](https://mtgarena-support.wizards.com/hc/en-us/articles/43247211334292-Patch-Notes-2025-53-0). [D] A phone has no such rest.
+- With auto-tap off Arena still [proposes, and adjusts the proposal to what you tap](https://sites.google.com/view/asap-bg-to-mtga/playing-a-match). [T]
+- The automatic choice cannot know the plan; [players expect it to guess wrong at times](https://steamcommunity.com/app/2141910/discussions/0/686367559407216959/). [P, one thread, address uncertain]
+- The worst choices spend more than mana: [Phyrexian Tower sacrificed a creature](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/42767108-change-phyrexian-tower-s-auto-tap-behavior) though a land was free. [P, one post] Arena keeps tuning its rule [card by card](https://mtgarena-support.wizards.com/hc/en-us/articles/43247211334292-Patch-Notes-2025-53-0). [D]
+- Choosing which floating mana to spend needs full control in Arena, [a developer answers a complaint](https://devtrackers.gg/magic-arena/p/c8ab7de2-they-need-to-let-you-have-full-control-of-floating-mana-again). [D, 2019]
+- Forge has an [Auto button that uses the pool first](https://slightlymagic.net/forum/viewtopic.php?f=52&t=12730). [D, about 2014] Magic Online let a multicolour source [keep the chosen colour](https://www.mtgo.com/news/combo-play-improvements). [D]
+- Several modes: [one list, tick all, one confirm](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/47456528-interface-for-casting-cards-with-kicker-through-et), not one question per option. [P, one post]
+- One step or many: GOV.UK finds [one question per page](https://userresearch.blog.gov.uk/2015/08/13/no-more-accordions-how-to-choose-a-form-structure/) best "as a starting point". [M, qualitative, one-off public forms] A small industry test finds [one growing form faster than a wizard](https://medium.com/patternfly/comparing-web-forms-a-progressive-form-vs-a-wizard-110eefc584e7). [M, weak] Neither covers a task done twenty times an evening.
+
+Not found: how often an auto-tapper is wrong; any description of Arena's X control.
+
+**Our table:** the payment is shown before it is spent, floating mana is separate, "Pay for me" proposes and Confirm pays. The usual spell therefore costs one press more than in Arena: the card, Pay for me, Confirm. "Always pay for me" removes it, but nothing then shows what will be tapped. Change: open the payment with the proposal already laid out, so Confirm is the only press, and show the same proposal on the board while a hand card has the pointer or the focus. A proposal never takes a source that sacrifices, costs life or draws on a creature without saying so. The payment home names the mana owed twice (small circles above large ones); one row is enough.
