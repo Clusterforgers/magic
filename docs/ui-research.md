@@ -15,6 +15,7 @@ Each question gives the best known answer, the evidence with its strength, and w
 | [G] | our guess or our conclusion |
 
 - **Limit of the whole document:** the sources are read through search excerpts, not as opened pages. A quoted phrase is quoted from an excerpt. Open the link before a decision hangs on one source.
+- About 25 of the 190 sources, those the conclusions lean on most, are checked by a second search; the rest is seen once.
 - Many Arena complaints come from its feedback forum. They show that a problem exists, never how many players have it.
 - "Our table" describes `/dev/table` at 1400x900, 1280x720 and 390 px in the light theme (targets and abilities also in the dark one), without card art, and the two design notes. Pictures of the states named as gaps are in `ui-shots/ui56-research/` on the branch `ui56-research`.
 
@@ -124,7 +125,7 @@ Not found: Wizards' reason for ordering by itself.
 
 **Best known answer:** pictures of the cards looked at, two trays with written names, one press to move a card, both ends labelled, and a way to see the table.
 
-- There is no common direction. Arena's scry line runs [bottom at the left, top at the right](https://draftsim.com/mtg-scry/). [T] Forge puts [the top at the left and writes "Closest to top → Closest to bottom"](https://github.com/Card-Forge/forge/pull/13237). [D] So labels carry the meaning, not the side.
+- There is no common direction. Arena's scry line runs [bottom at the left, top at the right](https://draftsim.com/mtg-scry/). [T] Forge puts the top at the left, and a pull request [writes "Closest to top → Closest to bottom" under the row](https://github.com/Card-Forge/forge/pull/13237). [D] So labels carry the meaning, not the side.
 - Arena made other top-or-bottom effects [look like scry "for improved clarity"](https://magic.wizards.com/en/news/mtg-arena/mtg-arena-state-game-the-brothers-war). [D, 2022]
 - Forge replaced text lists by [a picture grid with number keys, bulk buttons and dragging](https://github.com/Card-Forge/forge/pull/10719), for up to nine cards; lists stay above that. [D]
 - A fork's scry took [about 80 presses](https://github.com/Gautatyr/forge/issues/69) and became [two trays, one press each](https://github.com/Gautatyr/forge/pull/74). [D, small project]
@@ -155,6 +156,7 @@ Not found: how Arena or Magic Online run mulligans and votes.
 **Best known answer:** undo freely until something new is known or another player has acted; beyond that ask the table; confirm only what is rare and final.
 
 - Board Game Arena states the line: [no undo after hidden information, a random event or another player's action](https://en.boardgamearena.com/doc/BGA_Undo_policy). [D]
+- The same site's design guide warns [not to paper over misclicks with undo](https://en.doc.boardgamearena.com/BGA_Studio_Guidelines) but to make targets larger and highlights clearer. [D]
 - Magic Online takes back mana abilities [until one would reverse something on the stack or a card left a hidden zone](https://www.mtgo.com/getting-started/getting-started-tips-tricks). [D]
 - XMage returns to an earlier turn [only if all players agree](https://www.slightlymagic.net/forum/viewtopic.php?f=70&t=17294). [D] Opponents [often refuse, fearing that the game breaks](https://www.slightlymagic.net/forum/viewtopic.php?p=225416). [P, few posts]
 - Undo can leak: a player could [undo and learn that an opponent had a choice](https://en.boardgamearena.com/bug?id=30194); the fix asks for a confirm before the others react. [D]
@@ -170,9 +172,9 @@ Not found: a controlled count of errors under undo against confirmation.
 
 **Best known answer:** the question names the decision and the card, the button names what happens next, chosen things stay marked, and the result shows before the confirm wherever it can be known.
 
-- Magic Online's button names the next step since players [skipped their main phase by accident](https://www.mtgo.com/news/qol-nov2025). [D, 2025]
+- Magic Online's button names the next step; its makers cite [a player who skipped the main phase by accident](https://www.mtgo.com/news/qol-nov2025). [D, 2025]
 - A Runeterra player pressed "OK" after blocks and [missed the last chance to cast](https://outof.games/devtracker/legends-of-runeterra/reddit/r-legendsofruneterra/4425). [P, one thread]
-- Runeterra's eye shows [the board after everything waiting has resolved](https://support.riotgames.com/en-us/legends-of-runeterra/gameplay/oracle-s-eye); it [closes when chance is involved](https://devtrackers.gg/legends-of-runeterra/p/448c42e7-oracle-s-eye-need-to-be-improved-in-regards-to-random-effects). [D]
+- Runeterra's eye shows [the board after everything waiting has resolved](https://support.riotgames.com/en-us/legends-of-runeterra/gameplay/oracle-s-eye); it [closes when chance is involved](https://devtrackers.gg/legends-of-runeterra/p/448c42e7-oracle-s-eye-need-to-be-improved-in-regards-to-random-effects), because effects stack until everything would be marked random. [D, 2020]
 - Slay the Spire replaced text about the next turn by [an icon over each enemy](https://nintygamer.com/slay-the-spire-war-stories/) after long play tests. [T, on a developer interview] Into the Breach ["would sacrifice cool ideas for the sake of clarity every time"](https://gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-). [D]
 - Against it: Balatro shows no score preview, since [everyone would switch it on and lose the suspense](https://gmtk.substack.com/p/balatros-cursed-design-problem). [D, quoted by a third party]
 - Marks of an earlier step need another look: in a Forge fork [targets looked like sacrifice picks](https://github.com/Gautatyr/forge/pull/72). [D, small project]
@@ -186,7 +188,7 @@ Not found: any card client with a step counter for a cast.
 
 **Best known answer:** read the whole card in one large place, line by line, with the line that matters marked; explain a keyword beside it, not inside it.
 
-- Hearthstone's tests with casual players find [keywords put people off, plain sentences do not](https://us.forums.blizzard.com/en/hearthstone/t/rise-of-shadows-q-a-april-22-2019/4056?page=12). [D, numbers not shown]
+- Hearthstone's tests with new and returning players find that [keywords put people off card text most](https://us.forums.blizzard.com/en/hearthstone/t/rise-of-shadows-q-a-april-22-2019/4056?page=12). [D, numbers not shown]
 - Wizards speaks of understanding that falls sharply [from about twelve words](https://magic.wizards.com/en/news/making-magic/nuts-bolts-troubleshooting-2016-02-15). [D, internal, page uncertain]
 - Master Duel is blamed for walls of text and answers by [lighting the clause that activates](https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/YuGiOhMasterDuel) and by [numbering effects](https://ygorganization.com/maythe7thbewithyou/). [T]
 - Arena shows decorated cards in a standard frame on demand; a player asks for it [as the default](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/50705306-simplified-version-default), others for [larger text](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/47762843-barriers-to-play). [P, single posts]
@@ -246,7 +248,7 @@ Not found: a measured smallest readable card; how XMage and Cockatrice group car
 
 - Arena gives [no priority in one's own upkeep and end step](https://magic.wizards.com/en/news/mtg-arena/announcements-october-27-2025) but for a list of cards; Wizards itself calls the rule confusing. [D, 2025]
 - Players complain both ways: [skipped phases](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/47254964-full-control-skipping-phases) and too many questions. [P, several posts]
-- An instant automatic pass is a tell that [guides teach players to read](https://mtgazone.com/arena-hot-keys-and-interface-guide-simplify-your-game-with-these-easy-tricks/) in Arena. [T] A small card client answers with [a random wait of 0.8 to 1.4 s](https://github.com/MarioGini/tichu/pull/68). [D] No large maker says what it does about it.
+- An instant automatic pass is a tell that [guides teach players to read](https://mtgazone.com/arena-hot-keys-and-interface-guide-simplify-your-game-with-these-easy-tricks/) in Arena. [T] A small card client answers with [a random wait of 0.8 to 1.4 s](https://github.com/MarioGini/tichu/pull/68), though its strongest setting [passes at once again](https://github.com/MarioGini/tichu/pull/88). [D] No large maker says what it does about it.
 - Magic Online's key 5 now [clears every yield and every "always" answer at once](https://www.mtgo.com/news/mtgo081126). [D, 2026]
 - Forge lets the player choose [what breaks a pass](https://github.com/Card-Forge/forge/wiki/Advanced-Yield-Options): being attacked and an opponent's spell by default, being targeted and mass removal on request. [D]
 - Automation costs awareness once it decides or acts: [a meta-analysis of 18 experiments](https://api.crossref.org/works/10.1177%2F0018720813501549). [M, moderate; [critics](https://ife.brage.unit.no/ife-xmlui/bitstream/handle/11250/2498893/Jamieson+%26+Skraaning_Response+to+Kaber_postprint.pdf?sequence=2) doubt the transfer beyond the laboratory] In a digital Pandemic automation [helped and also hurt awareness and enjoyment](https://uwaterloo.ca/touchlab/references/exploring-automation-digital-tabletop-board-game). [M, small]
@@ -267,7 +269,7 @@ Not found: a measured smallest readable card; how XMage and Cockatrice group car
 
 Not found: how Magic Online or XMage choose attackers across several opponents.
 
-**Our table:** the forecast with totals ("Take 15 · lethal"), "Must attack" and "Needs 2+ blockers" are ahead of the sources. Keep. Seen on screen: the attack order is creature, then defender, with a default defender in a list, and the tools "attack with all" and "clear" are icons without words at 1400x900 and on a phone. On a phone the sentence loses its first line. Icons alone are weak signs for newcomers: [88 % guess right with a label, 60 % without](https://www.usertesting.com/blog/user-friendly-ui-icons/). [M, industry test] Give both a word; let a press on a defender before any creature set the defender for all that follow; let a stack of tokens ask "how many".
+**Our table:** the forecast with totals ("Take 15 · lethal"), "Must attack" and "Needs 2+ blockers" are ahead of the sources. Keep. Seen on screen: the attack order is creature, then defender, with a default defender in a list, and the tools "attack with all" and "clear" are icons without words at 1400x900 and on a phone. On a phone the sentence loses its first line. Icons alone are weak signs for newcomers: [88 % guess right with a label, 60 % without](https://www.usertesting.com/blog/user-friendly-ui-icons/). [M, industry test, 35 people] Give both a word; let a press on a defender before any creature set the defender for all that follow; let a stack of tokens ask "how many".
 
 ## 17. Phones
 
@@ -304,7 +306,7 @@ Not found: how many players finish the tutorial of any card game.
 **Best known answer:** take any list, keep what is understood, show each line that is not with a way to fix it; filters in view, typed syntax for those who want it.
 
 - Arena [imports despite missing cards and marks them](https://mtgarena-support.wizards.com/hc/en-us/articles/360049857771-Importing-a-Deck), yet fails on [small differences such as a wrong collector number](https://draftsim.com/mtg-arena-invalid-deck/). [D and T]
-- Archidekt separates [unclear printings from cards not found, and lets the user skip, copy or mark them](https://archidekt.com/news/5891613). [D]
+- Archidekt's collection import separates [unclear printings from cards not found, and lets the user skip, copy or mark them](https://archidekt.com/news/5891613). [D]
 - Hearthstone finds a deck code [on the clipboard and offers it](https://hearthstone.wiki.gg/wiki/Deck_Importing); where the offer does not show, [people think codes are broken](https://blizzardwatch.com/2026/02/09/use-deck-codes-hearthstone/). [T]
 - In a study of 471 searches [nobody typed an operator](https://www.nngroup.com/articles/search-and-you-may-find/). [M, old, general web, not card players] Scryfall offers [both a form and a syntax](https://edhrec.com/guides/guide-to-scryfall-syntax), and searches by purpose ("ramp", "removal"). [T]
 - Suggestions divide players: [useful to some, "homogenizes deckbuilding" to others](https://ui.lemm.ee/post/3452659/1972049). [P, several threads]
@@ -335,7 +337,7 @@ Not found: Untap.in's invites; a comparison of link and code.
 - Runeterra sped up [draw, summon and pass first and shortened locked input](https://invenglobal.com/articles/10550/patch-091-speeds-up-animations-introduces-jinx-and-garen-themed-boards-to-legends-of-runeterra) after complaints. [D, 2020]
 - Arena [bundles repeated mana sacrifices](https://mtgarena-support.wizards.com/hc/en-us/articles/28955866497940-Patch-Notes-2024-39-00). [D, page uncertain] Hearthstone's Battlegrounds shows the cost: [animations that eat the turn](https://us.forums.blizzard.com/en/hearthstone/t/bg-deathrattle-animations-taking-up-entire-turn/136534). [P, many threads]
 - Balatro, praised for its feel, had to add [Reduced Motion](https://pcgamer.com/games/card-games/balatros-first-big-balance-patch-fiddles-with-fibonacci-and-makes-a-mod-to-odd-todd). [D, 2024]
-- Motion helps to [follow objects](https://idl.uw.edu/papers/animated-transitions). [M, good] It helps little [to explain](https://hci.stanford.edu/courses/cs448b/papers/Tversky_AnimationFacilitate_IJHCS02.pdf). [M, review; later pooled gains are small] Playing moves one after another has ["a negligible, or even negative, effect"](https://hal.archives-ouvertes.fr/hal-01054408v1) on following them. [M, one paper]
+- Motion helps to [follow objects](https://idl.uw.edu/papers/animated-transitions). [M, good] It helps little [to explain](https://hci.stanford.edu/courses/cs448b/papers/Tversky_AnimationFacilitate_IJHCS02.pdf). [M, review; later pooled gains are small] Playing moves one after another [does not help people follow them](https://hal.archives-ouvertes.fr/hal-01054408v1). [M, one paper]
 - Showing the result at once and [leaving a fading trace](https://www.microsoft.com/en-us/research/?p=315026) beats waiting for the motion. [M, two studies]
 - A pre-registered study with 1,699 players argues that [stronger feedback can hide what caused what](https://publikationen.bibliothek.kit.edu/1000171104/152952099). [M, effect size not seen]
 - Interface motion takes [100 to 500 ms](https://www.nngroup.com/articles/animation-duration/). [T]
@@ -361,7 +363,7 @@ What the studies carry, and where a popular "law" says less than people think.
 | Recognition beats recall | [Solid in the laboratory](https://ocf.berkeley.edu/~jfkihlstrom/MemoryWeb/retrieval/retrieval_supp.htm); icons without words are [poor signs for newcomers](https://www.usertesting.com/blog/user-friendly-ui-icons/). | strong; icons moderate |
 | People see what changes | They miss [even large changes when the motion is masked](https://www.cs.ubc.ca/~rensink/flicker/abs.97.3a.html); motion is [a better alert than colour or shape](https://www.interruptions.net/literature/Bartram-IJHCS03.pdf). | very strong |
 | Animation explains | It helps to [follow objects](https://idl.uw.edu/papers/animated-transitions); for understanding the pooled gain is [small](https://link.springer.com/article/10.1007/s11251-021-09541-w). | good for following |
-| Doherty: answer within 400 ms | [Office terminals in 1982](https://archive.computerhistory.org/resources/access/text/2024/03/102751398-05-01-acc.pdf); a later test finds [a far smaller, straight-line effect in data entry only](https://www.bohrium.com/paper-details/system-response-time-effects-on-user-productivity/811988601763004420-10074). | the number is weak, "faster is better" is not |
+| Doherty: answer within 400 ms | [Office terminals in 1982](https://archive.computerhistory.org/resources/access/text/2024/03/102751398-05-01-acc.pdf); a later test finds [a smaller, straight-line effect in data entry only](https://www.bohrium.com/paper-details/system-response-time-effects-on-user-productivity/811988601763004420-10074). | the number is weak, "faster is better" is not |
 | 0.1, 1 and 10 seconds | [Rules of thumb](https://www.nngroup.com/articles/website-response-times/) from older work, [partly judgement](https://calendar.perfplanet.com/2018/magic-numbers/). | useful convention |
 | 44 px targets | About [9 mm for a thumb](https://doi.org/10.1145/1152215.1152260), more in corners; 24 px is [a legal floor, not a comfort size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum). | good |
 | The game should do the chores | More automation helps routine and [costs awareness](https://api.crossref.org/works/10.1177%2F0018720813501549); at a real table [chores keep people together](https://dl.digra.org/index.php/dl/article/view/591). A timeline of automatic steps [goes with better awareness](https://uwaterloo.ca/touchlab/publications/supporting-situation-awareness-collaborative-tabletop). | moderate; thin for games |
