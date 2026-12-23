@@ -97,26 +97,40 @@ pub(super) fn texts(
     }
     let mut found: Vec<String> = Vec::new();
     let mut any = false;
+    let kept = format!("\"{}\"", super::library::KEPT);
+    let picked = format!("\"{PICKED}\"");
+    // The writers of a look at the top of a library know the card picked by its name.
+    let names: &[&str] = if json.contains(&kept) {
+        &[&picked]
+    } else {
+        &[&picked, &kept]
+    };
     for style in [Style::Choice, Style::NonlandChoice, Style::Group, Style::If] {
         let mut twin = whole.clone();
         if !unlimit(&mut twin, style) {
             continue;
         }
         any = true;
-        let Ok(twin) = serde_json::from_value::<Ability>(twin) else {
-            continue;
-        };
-        let wordings = {
-            let _writing = Twin::begin();
-            written(&twin)
-        };
-        for text in wordings {
-            // The wording speaks of a spell, or it words another rule.
-            let said = limited(&twin, &text).is_some_and(|same| {
-                serde_json::to_string(&same).is_ok_and(|same| !same.contains(PICKED))
-            });
-            if said && !found.contains(&text) {
-                found.push(text);
+        let twin = twin.to_string();
+        for name in names {
+            if *name != picked && !twin.contains(&picked) {
+                continue;
+            }
+            let Ok(twin) = serde_json::from_str::<Ability>(&twin.replace(&picked, name)) else {
+                continue;
+            };
+            let wordings = {
+                let _writing = Twin::begin();
+                written(&twin)
+            };
+            for text in wordings {
+                // The wording speaks of a spell, or it words another rule.
+                let said = limited(&twin, &text).is_some_and(|same| {
+                    serde_json::to_string(&same).is_ok_and(|same| !same.contains(*name))
+                });
+                if said && !found.contains(&text) {
+                    found.push(text);
+                }
             }
         }
     }
