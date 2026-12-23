@@ -70,3 +70,24 @@ Not found: a comparison of card pictures against a text menu.
 Not found: how often an auto-tapper is wrong; any description of Arena's X control.
 
 **Our table:** the payment is shown before it is spent, floating mana is separate, "Pay for me" proposes and Confirm pays. The usual spell therefore costs one press more than in Arena: the card, Pay for me, Confirm. "Always pay for me" removes it, but nothing then shows what will be tapped. Change: open the payment with the proposal already laid out, so Confirm is the only press, and show the same proposal on the board while a hand card has the pointer or the focus. A proposal never takes a source that sacrifices, costs life or draws on a creature without saying so. The payment home names the mana owed twice (small circles above large ones); one row is enough.
+
+## 4. Targets of several kinds
+
+**Best known answer:** light only what is legal, draw a line from the spell to each target, take a single target on the press, and let several be corrected until one Confirm that says what it does.
+
+- Magic Online renamed OK to the next step because players ["were having trouble grokking what the OK button actually meant"](https://www.mtgo.com/news/qol-nov2025). [D, 2025]
+- Magic Online stopped its OK key from choosing no target; combo players [complained about the extra trip](https://forums.mtgo.com/index.php?threads/ok-key-binding-no-longer-selects-zero-targets-for-up-to-one-target-activated-abilities.1385/), and the key works again [when the button reads Done](https://www.mtgo.com/news/mtgo121625). [D and P]
+- On phones a player loses fights because [the second tap already commits](https://feedback.wizards.com/forums/918667-mtg-arena-bugs14?category_id=394795&filter=hot&page=183); the PC client has a submit button. [P, one post on a listing page]
+- Arena [no longer picks a lone legal target by itself](https://mtgarena-support.wizards.com/hc/en-us/articles/9927983161876-Patch-Notes-2022-20-0). [D, 2022, page uncertain]
+- Arena asks "are you sure" from a good or bad tag per effect, and gets it wrong both ways: [it asks when the player means it](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/50122602-tag-creativity-as-a-positive-effect) and [stays silent when it should ask](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/50903966-aang-s-iceberg-doesn-t-prompt-for-confirmation-whe). [P, two posts]
+- [Cards that move while one aims](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/43143471-creatures-moving-on-triggered-abilities-and-target) and [stack cards that cover the target](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/40528594-stack-cards-blocking-view-of-cards-beneath-them-on) cause wrong targets. [P, two posts]
+- Runeterra shows the result [before the confirm](https://redlib.ssps.io/r/LegendsOfRuneterra/comments/12y0aau/rlor_questions_and_answers_3/jianb34/?context=3), target order included. [P, one answer]
+- Pressing twice beats dragging with a mouse: [faster and fewer errors](https://www.yorku.ca/mack/CHI91.html). [M, strong for speed] On touch the [error gap is not found](https://hal-supelec.archives-ouvertes.fr/hal-01090431). [M, one study] Dragging always needs [a press alternative](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements). [standard]
+
+Not found: how any client draws arrows for three or more players.
+
+**Our table:** single targets on the press, Confirm for several, no board movement, a forecast on the pointed target. Keep. Gaps:
+
+- In the light theme the legal ring is a bronze edge that looks like the frame of a gold card, and the dimmed cards beside it keep their coloured frames. Legal cards are hard to pick out among sixty permanents. This is the first thing to fix.
+- The table shows "Select all", "Select all owned" and "Unselect all" for "up to two targets"; none of them helps there.
+- A trigger's single target has no way back after the press, and a phone has no pointer to show the forecast first (test, below).
