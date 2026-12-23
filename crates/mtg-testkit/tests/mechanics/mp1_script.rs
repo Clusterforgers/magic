@@ -6,6 +6,7 @@
 //! the next question they fit: `y`, `n`, `num N`, `opt TEXT`, `modes I J`, `costs I J`, `cards NAME; NAME`, `tgt NAME; P1`,
 //! `attack NAME>SEAT; ...`; a question without one is answered with the least. Facts: `life SEAT N`, `on SEAT NAME [P/T]`,
 //! `off NAME`, `count SEAT NAME N`, `in hand|gy|exile|cmd|lib SEAT NAME`, `stack N`, `can|cannot cast NAME`.
+#![allow(clippy::unwrap_used)]
 
 use std::sync::Arc;
 
@@ -67,8 +68,7 @@ impl Play<'_> {
         self.driver
             .state()
             .object(id)
-            .map(|object| object.card().name.clone())
-            .unwrap_or_default()
+            .map_or_default(|object| object.card().name.clone())
     }
 
     fn picked(&self, from: &[ObjectId], names: &str) -> Vec<ObjectId> {
@@ -309,8 +309,8 @@ impl Play<'_> {
         let (first, more) = split(rest);
         match word {
             "life" => {
-                let life = self.driver.state().player(seat(first)).unwrap().life();
-                assert_eq!(life.to_string(), more, "{line}");
+                let total = self.driver.state().player(seat(first)).unwrap().life();
+                assert_eq!(total.to_string(), more, "{line}");
             }
             "stack" => {
                 let size = self.driver.state().stack().len();
