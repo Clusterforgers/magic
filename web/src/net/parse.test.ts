@@ -550,6 +550,46 @@ describe('parseFrame checks the fields of each message', () => {
     expect(plain.ok && 'show_after_ms' in plain.message).toBe(false)
   })
 
+  it('keeps what asks a decision whole and refuses one that is malformed', () => {
+    const run = {
+      id: 4,
+      index: 2,
+      entries: [{ source: 9, name: 'Impact Tremors', text: 'It deals 1 damage.', done: true }, {}],
+    }
+    const whole = {
+      stack: 3,
+      resolving: true,
+      source: 9,
+      name: 'Brainstorm',
+      ability: 1,
+      text: 'Draw three cards. Put two cards from your hand on top of your library in any order.',
+      clause: [18, 83],
+      foreign: true,
+      cause: { object: 5, name: 'Bear', entered: true },
+      run,
+    }
+    for (const asking of [{}, { name: 'Brainstorm' }, whole]) {
+      const message = { ...samples.Decision, asking }
+      expect(parseFrame(wire(message))).toEqual({ ok: true, message })
+    }
+    const plain = parseFrame(wire(samples.Decision))
+    expect(plain.ok && 'asking' in plain.message).toBe(false)
+    for (const wrong of [
+      null,
+      'x',
+      { stack: 'x' },
+      { source: -1 },
+      { text: 3 },
+      { clause: [1] },
+      { clause: 'x' },
+      { cause: { object: 1 } },
+      { run: { id: 1, index: 1 } },
+      { run: { ...run, entries: [{ name: 3 }] } },
+    ]) {
+      expect(parseFrame(wire({ ...samples.Decision, asking: wrong })).ok, JSON.stringify(wrong)).toBe(false)
+    }
+  })
+
   it('accepts a draw, a winner and a winning team as results, also in a table view', () => {
     for (const result of ['Draw', { Winner: 3 }, { Team: 1 }]) {
       expect(parseFrame(wire({ type: 'GameOver', result })).ok).toBe(true)
