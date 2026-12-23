@@ -52,7 +52,7 @@ Not found: an official description of Arena's own picker.
 
 Not found: a comparison of card pictures against a text menu.
 
-**Our table:** the choice of faces and hand abilities stands at the card, while "Choose how to cast it" (overload) stands in the Stack panel on the other side of the screen, after the card has left the hand. Two places for one question. Ask every "how" that is known before the cast at the card, in one order: normal cost, other faces, other costs, abilities. [G] An option that is legal only one way, such as a kicked spell whose plain form has no target, must still be offered.
+**Our table:** the choice of faces and hand abilities stands at the card, while "Choose how to cast it" (overload) stands in the Stack panel on the other side of the screen. Two places for one question. Ask every "how" that is known before the cast at the card, in one order: normal cost, other faces, other costs, abilities. [G] An option that is legal only one way, such as a kicked spell whose plain form has no target, must still be offered.
 
 ## 3. Modes, X, extra costs and paying
 
@@ -69,7 +69,7 @@ Not found: a comparison of card pictures against a text menu.
 
 Not found: how often an auto-tapper is wrong; any description of Arena's X control.
 
-**Our table:** the payment is shown before it is spent, floating mana is separate, "Pay for me" proposes and Confirm pays. The usual spell therefore costs one press more than in Arena: the card, Pay for me, Confirm. "Always pay for me" removes it, but nothing then shows what will be tapped. Change: open the payment with the proposal already laid out, so Confirm is the only press, and show the same proposal on the board while a hand card has the pointer or the focus. A proposal never takes a source that sacrifices, costs life or draws on a creature without saying so. The payment home names the mana owed twice (small circles above large ones); one row is enough.
+**Our table:** the payment is shown before it is spent, floating mana is separate, "Pay for me" proposes and Confirm pays. The usual spell therefore costs one press more than in Arena: the card, Pay for me, Confirm. "Always pay for me" removes it, but nothing then shows what will be tapped. Change: open the payment with the proposal already laid out, so Confirm is the only press, and show the same proposal on the board while a hand card has the pointer or the focus. The automatic payment already leaves out life and sacrifices unless a second switch allows them; a proposal that taps a creature should say so too. The payment home names the mana owed twice (small circles above large ones); one row is enough.
 
 ## 4. Targets of several kinds
 
@@ -118,7 +118,7 @@ Not found: any test of steppers against pressing the target once per point.
 
 Not found: Wizards' reason for ordering by itself.
 
-**Our table:** a numbered list, "top resolves first", numbers repeated on the sources, "Always use this order", an automatic order as an option. As good as or better than any source found. Changes: group equal triggers into one row with a count, and ask nothing when all waiting triggers read the same, need no target and have no different source state. The replacement list shows a source without its effect where the engine has no words; each row needs its result ("4 tokens, then ..."). [G]
+**Our table:** a numbered list, "top resolves first", numbers repeated on the sources, "Always use this order", an automatic order as an option. As good as or better than any source found. Triggers that cannot differ are not asked about at all. One change: equal triggers inside a mixed run share one row with a count. The replacement list shows a source without its effect where the engine has no words; each row needs its result ("4 tokens, then ..."). [G]
 
 ## 7. Searching, ordering, scry and piles
 
@@ -133,7 +133,7 @@ Not found: Wizards' reason for ordering by itself.
 
 Not found: how Arena or Magic Online lay out piles.
 
-**Our table:** two named trays, a sentence that states the result, View table (V) with the answers kept in place. Keep. Changes: one press on a card should move it to the other tray (now it takes a small arrow button of its own); Forge's rule "ask no order for fewer than two cards" ([pull request](https://github.com/Card-Forge/forge/pull/13277)); and the piles window, a text table of "1 2 3" buttons, should use the same card trays as scry. On the desktop three scry cards already wrap into a second row of the side panel, which breaks the left-to-right order: a row that fits, or a window, is better. [G]
+**Our table:** two named trays, a sentence that states the result, View table (V) with the answers kept in place. Keep. Changes: one press on a card should move it to the other tray (now it takes a small arrow button, a key or a drag); Forge's rule "ask no order for fewer than two cards" ([pull request](https://github.com/Card-Forge/forge/pull/13277)); and the piles window, a text table of "1 2 3" buttons, should use the same card trays as scry. On the desktop three scry cards already wrap into a second row of the side panel, which breaks the left-to-right order: a row that fits, or a window, is better. [G]
 
 ## 8. Choices of several players at once
 
@@ -164,7 +164,7 @@ Not found: how Arena or Magic Online run mulligans and votes.
 
 Not found: a controlled count of errors under undo against confirmation.
 
-**Our table:** free mana undo, Cancel through the whole announcement, take-back and going back by consent, Concede confirmed. This is more than any game found and draws the line where the sources draw it. Keep. Three words for near things ("Undo", "Take back", "Back to Precombat main") need one family of labels that says what returns. [G]
+**Our table:** free mana undo, Cancel through the whole announcement, take-back and going back by consent, Concede confirmed. This reaches as far as any game found and draws the line where the sources draw it. Keep. Three words for near things ("Undo", "Take back", "Back to Precombat main") need one family of labels that says what returns. [G]
 
 ## 10. What is chosen and what comes next
 
@@ -238,7 +238,7 @@ Not found: a measured smallest readable card; how XMage and Cockatrice group car
 - Runeterra cuts windows by [three speeds](https://support.riotgames.com/en-us/legends-of-runeterra/gameplay/types-of-spell-cards-and-how-they-work); Hearthstone's Secrets [replace answers altogether](https://gamedeveloper.com/design/-iterate-fast-and-other-design-lessons-learned-from-i-hearthstone-i-). [D] Neither is open to Magic.
 - Master Duel has [Auto, On and Off](https://outof.games/realms/yugioh/guides/225-activation-confirmation-toggle-function-how-to-make-the-most-of-master-duels-prompts/); Auto asks too often, Off misses the moment. [T and P]
 
-**Our table:** the strip and the panel cover nothing, equal items fold, "Resolve all" stands beside Resolve, stack stops are a setting. Keep. Check two things: "Resolve all" stops when an opponent adds something, and a batch of equal triggers plays as one motion with a count.
+**Our table:** the strip and the panel cover nothing, equal items fold, "Resolve all" stands beside Resolve, stack stops are a setting. "Resolve all" ends at any new object, as in Arena. Keep. To check: a long run of equal triggers plays as one motion with a count and does not run down another seat's clock.
 
 ## 15. Stops and passing
 
@@ -252,7 +252,7 @@ Not found: a measured smallest readable card; how XMage and Cockatrice group car
 - Automation costs awareness once it decides or acts: [a meta-analysis of 18 experiments](https://api.crossref.org/works/10.1177%2F0018720813501549). [M, moderate; [critics](https://ife.brage.unit.no/ife-xmlui/bitstream/handle/11250/2498893/Jamieson+%26+Skraaning_Response+to+Kaber_postprint.pdf?sequence=2) doubt the transfer beyond the laboratory] In a digital Pandemic automation [helped and also hurt awareness and enjoyment](https://uwaterloo.ca/touchlab/references/exploring-automation-digital-tabletop-board-game). [M, small]
 - Clocks: Arena's runs [during animations](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/51222031-product-suggestion). [P, address uncertain]
 
-**Our table:** named steps, "Skipped Upkeep, Draw", stops, Full Control and a dwell with a leak test. This goes further than any source found. The dwell of 250 to 700 ms is shorter than the one example above; whether players can read it is unknown (test). Two gaps: one control that shows and clears all automation ("2 triggers passed for you, stops off: Clear"), since yields, "always" answers and trigger passes sit in three places; and the choice what breaks "End turn", with "I am attacked or targeted" on by default.
+**Our table:** named steps, "Skipped Upkeep, Draw", stops, Full Control and a dwell with a leak test. This goes further than any source found. The dwell of 250 to 700 ms is shorter than the one example above; whether players can read it is unknown (test). Two gaps: one control that shows and clears all automation ("2 triggers passed for you, stops off: Clear"), since yields, "always" answers and trigger passes sit in three places; and the choice what breaks a pass, as in Forge. An opponent's new object on the stack already breaks "End turn"; an attack on the player does not, although the blocks are still asked for.
 
 ## 16. Combat with many creatures
 
@@ -267,7 +267,7 @@ Not found: a measured smallest readable card; how XMage and Cockatrice group car
 
 Not found: how Magic Online or XMage choose attackers across several opponents.
 
-**Our table:** the forecast with totals ("Take 15 · lethal"), "Must attack" and "Needs 2+ blockers" are ahead of the sources. Keep. Seen on screen: the attack order is creature, then defender, with a default defender in a list, and the tools "attack with all" and "clear" are icons without words. On a phone the sentence loses its first line. Icons alone are weak signs for newcomers: [88 % guess right with a label, 60 % without](https://www.usertesting.com/blog/user-friendly-ui-icons/). [M, industry test] Give both a word; let a press on a defender before any creature set the defender for all that follow; let a stack of tokens ask "how many".
+**Our table:** the forecast with totals ("Take 15 · lethal"), "Must attack" and "Needs 2+ blockers" are ahead of the sources. Keep. Seen on screen: the attack order is creature, then defender, with a default defender in a list, and the tools "attack with all" and "clear" are icons without words at 1400x900 and on a phone. On a phone the sentence loses its first line. Icons alone are weak signs for newcomers: [88 % guess right with a label, 60 % without](https://www.usertesting.com/blog/user-friendly-ui-icons/). [M, industry test] Give both a word; let a press on a defender before any creature set the defender for all that follow; let a stack of tokens ask "how many".
 
 ## 17. Phones
 
@@ -312,7 +312,7 @@ Not found: how many players finish the tutorial of any card game.
 
 Not found: Scryfall's or Moxfield's reasons for their designs.
 
-**Our table:** the builder has visible filters, issues in place and a two-step import that lists what was not found. Keep. Worth adding: Scryfall's words in the one search field (`t:goblin mv<=2`), since Magic players bring them along, shown back as filter chips; and a fix beside each line not found ("Did you mean ..."). [G] On a phone nine rows of controls stand above the first card; fold them.
+**Our table:** the builder has visible filters, issues in place and a two-step import that lists what was not found. Keep. Worth adding: Scryfall's words in the one search field (`t:goblin mv<=2`), since Magic players bring them along, shown back as filter chips; and a press on the name in "Did you mean ...", which the import shows as plain text now. [G] On a phone nine rows of controls stand above the first card; fold them.
 
 ## 20. Lobbies and invites
 
@@ -326,7 +326,7 @@ Not found: Scryfall's or Moxfield's reasons for their designs.
 
 Not found: Untap.in's invites; a comparison of link and code.
 
-**Our table:** link and code, guests, one host, ready with a reason when it cannot start. Keep. Seen at 1400x900: "Invite players" stands below the seats at the lower edge of the window, though sending the link is the host's first job, and an empty seat could carry it. Two to check: "Play again" with the same seats and decks from the result page, and a QR code for the phone of a friend in the room.
+**Our table:** link and code, guests, one host, ready with a reason when it cannot start. Keep. Seen at 1400x900: "Invite players" stands below the seats at the lower edge of the window, though sending the link is the host's first job, and an empty seat could carry it. The result page offers "Create another game", not the same group again: "Play again" with the same seats and decks is the larger gap. A QR code helps a friend in the same room.
 
 ## 21. Sound and motion that inform
 
@@ -343,3 +343,32 @@ Not found: Untap.in's invites; a comparison of link and code.
 Not found: a source on a sound for one's own turn or priority.
 
 **Our table:** input stays live, results stand at once, moves are capped, sound tells only public events, reduced motion is complete. Keep. The stagger of 120 ms between moves is not backed for tracking: moves of one cause (five tokens, a board wipe) can go together. [G] A trace on every card changed since the viewer last held priority is the cheap answer to "what happened?" (question 12).
+
+## Literature
+
+What the studies carry, and where a popular "law" says less than people think.
+
+| Said | What the sources show | Strength for us |
+|---|---|---|
+| Hick: fewer options are faster | Time grows with the logarithm of the choices, so one larger set beats several small ones; [the critics](https://archivesic.ccsd.cnrs.fr/INFRES/hal-02867301v1) say it argues "against, not for" fewer options and rarely fits interfaces. Menus depend on [search for newcomers and on known places for experts](https://researchr.org/publication/CockburnGG07). | weak as a limit on buttons |
+| Too many choices overload | The average over 50 experiments is [about zero](https://econpapers.repec.org/RePEc:oup:jconrs:v:37:y:2010:i:3:p:409-425); it appears [when choices are complex and wishes unclear](https://www.kellogg.northwestern.edu/faculty/research/detail/2015/when-product-assortment-leads-to-choice-overload-a-conceptual). | weak, shopping |
+| Miller: seven items | "A rhetorical device"; [about four chunks](https://pubmed.ncbi.nlm.nih.gov/11515286/) are held in mind. It is no limit for what stands on the screen. | good for memory, none for lists |
+| Broad menus beat deep ones | [Depth harms; a middle way beats the broadest](https://www.microsoft.com/en-us/research/publication/web-page-design-implications-memory-structure-scent-information-retrieval/). | moderate |
+| Progressive disclosure | Support is [twelve office workers](https://pure.psu.edu/en/publications/blocking-learner-error-states-in-a-training-wheels-system/) and expert practice; against it, [hidden menus are found less](https://www.nngroup.com/articles/hamburger-menus/) (179 people). Hide only the rare, and leave a visible trace. | weak to moderate |
+| One question per page | [Qualitative, public one-off forms](https://userresearch.blog.gov.uk/2015/08/13/no-more-accordions-how-to-choose-a-form-structure/). | none for repeated tasks |
+| Direct manipulation means dragging | The definition is [visible, quick, reversible steps](https://www.cl.cam.ac.uk/~pr10/iui/shneiderman83.pdf). Pointing is [faster than dragging](https://www.yorku.ca/mack/CHI91.html) with a mouse. | strong for speed |
+| Undo beats confirmation | Repeated dialogs [stop being read](https://usenix.org/conference/soups2014/proceedings/presentation/bravo-lillo), rare ones [work](https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/akhawe); no direct comparison is found. | habituation strong, the rule itself practice |
+| Recognition beats recall | [Solid in the laboratory](https://ocf.berkeley.edu/~jfkihlstrom/MemoryWeb/retrieval/retrieval_supp.htm); icons without words are [poor signs for newcomers](https://www.usertesting.com/blog/user-friendly-ui-icons/). | strong; icons moderate |
+| People see what changes | They miss [even large changes when the motion is masked](https://www.cs.ubc.ca/~rensink/flicker/abs.97.3a.html); motion is [a better alert than colour or shape](https://www.interruptions.net/literature/Bartram-IJHCS03.pdf). | very strong |
+| Animation explains | It helps to [follow objects](https://idl.uw.edu/papers/animated-transitions); for understanding the pooled gain is [small](https://link.springer.com/article/10.1007/s11251-021-09541-w). | good for following |
+| Doherty: answer within 400 ms | [Office terminals in 1982](https://archive.computerhistory.org/resources/access/text/2024/03/102751398-05-01-acc.pdf); a later test finds [a far smaller, straight-line effect in data entry only](https://www.bohrium.com/paper-details/system-response-time-effects-on-user-productivity/811988601763004420-10074). | the number is weak, "faster is better" is not |
+| 0.1, 1 and 10 seconds | [Rules of thumb](https://www.nngroup.com/articles/website-response-times/) from older work, [partly judgement](https://calendar.perfplanet.com/2018/magic-numbers/). | useful convention |
+| 44 px targets | About [9 mm for a thumb](https://doi.org/10.1145/1152215.1152260), more in corners; 24 px is [a legal floor, not a comfort size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum). | good |
+| The game should do the chores | More automation helps routine and [costs awareness](https://api.crossref.org/works/10.1177%2F0018720813501549); at a real table [chores keep people together](https://dl.digra.org/index.php/dl/article/view/591). A timeline of automatic steps [goes with better awareness](https://uwaterloo.ca/touchlab/publications/supporting-situation-awareness-collaborative-tabletop). | moderate; thin for games |
+| Magic is the most complex game | [Proven for contrived positions](https://arxiv.org/abs/1904.09828v1); it says nothing on how hard it is for people. | no design meaning |
+
+Accessibility guidelines are expert agreement; no test is found that following them improves results. They ask for [no information by colour alone and a readable default size](https://gameaccessibilityguidelines.com/basic/), [text that scales to 200 %](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/101), and [time limits that can be extended](https://learn.microsoft.com/nl-nl/xbox/accessibility/xbox-accessibility-guidelines/116). Red and green are hard to tell apart for [about 8 % of men of European descent](https://pubmed.ncbi.nlm.nih.gov/22472762/). [M, strong]
+
+No peer-reviewed study of the interface of Arena, Magic Online, Hearthstone or a like game is found.
+
+For [ui-design.md](ui-design.md): its rows "Hick", "Miller" and "Doherty" state good habits with weak reasons. Six choices or seven chips are no measured limits: a list of nine abilities in view is better than six and a "more" button.
