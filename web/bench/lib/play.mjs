@@ -145,6 +145,10 @@ export async function open(room, servers, flow, size) {
   return { page, seen }
 }
 
+/** Where a target stands that can be pressed now, else null. */
+const boxOf = async (locator) =>
+  (await locator.count()) === 0 ? null : ((await locator.evaluate(exposed).catch(() => null))?.box ?? null)
+
 async function press(page, step, spot, size) {
   if (size.touch) await page.touchscreen.tap(spot.x, spot.y)
   else await page.mouse.click(spot.x, spot.y)
@@ -213,6 +217,7 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
     await shots?.(page, 0)
     const audit = await inspect?.(page)
     const moving = await restless(page)
+    const also = await Promise.all((flow.also ?? []).map((target) => boxOf(locate(page, target))))
     let asks = true
     const planned = stepsAt(way, size)
     const lines = [...planned]
@@ -282,7 +287,7 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
       there: ok ? undefined : await page.evaluate(buttons),
       answers: ok ? undefined : seen.answers,
       steps,
-      start: { decision: first.kind, boxes: first.boxes, words: first.words },
+      start: { decision: first.kind, boxes: first.boxes, words: first.words, also: also.filter(Boolean) },
       small: first.small,
       moving,
       scrolls: first.scrolls,

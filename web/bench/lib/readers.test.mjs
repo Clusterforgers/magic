@@ -1,6 +1,6 @@
 // Goal: every flow of every version gets its number of readers, no reader sees a flow twice, the order differs, and an answer counts only where the right target stands.
 import { describe, expect, test } from 'vitest'
-import { lands, packets, scoreAll } from './readers.mjs'
+import { lands, packets, scoreAll, starts } from './readers.mjs'
 
 const flows = Array.from({ length: 23 }, (_, index) => `flow-${index}`)
 
@@ -48,4 +48,13 @@ test('an answer is scored against the version it was shown', () => {
   const answer = { 'p.png': { x: 510, y: 510, what: '', asks: 'Choose who attacks.' } }
   const { flows: found } = scoreAll(run, key, { a: answer, b: answer })
   expect([found.f.a.click.mean, found.f.b.click.mean, found.f.a.asks.mean]).toEqual([0, 1, 1])
+})
+
+test('another press that starts as good a way is right too', () => {
+  const play = { ok: true, steps: [{ box: [0, 0, 50, 50] }], start: { also: [[300, 300, 50, 50]] } }
+  const flow = { plays: { wide: { a: [play, { ok: false, steps: [] }] } } }
+  expect(starts(flow, 'a', 'wide')).toEqual([
+    [0, 0, 50, 50],
+    [300, 300, 50, 50],
+  ])
 })

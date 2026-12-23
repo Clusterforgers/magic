@@ -45,9 +45,11 @@ export const lands = ({ x, y }, boxes) =>
       x >= left - GRACE && x <= left + width + GRACE && y >= top - GRACE && y <= top + height + GRACE,
   )
 
-/** The places that start a way of the flow on `side`: the first target of every play that reached the goal. */
+/** The places that start a way of the flow on `side`: the first target of a play that reached the goal, and the flow's `also`. */
 export const starts = (flow, side, size) =>
-  flow.plays[size][side].filter((play) => play.ok).map((play) => play.steps[0].box)
+  flow.plays[size][side]
+    .filter((play) => play.ok)
+    .flatMap((play) => [play.steps[0].box, ...(play.start?.also ?? [])])
 
 const pattern = (text) => {
   const [, body, flags] = /^\/(.*)\/(\w*)$/.exec(text)
