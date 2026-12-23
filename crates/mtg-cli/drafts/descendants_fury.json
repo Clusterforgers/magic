@@ -22,7 +22,7 @@
               {
                 "May": {
                   "effects": [
-                    { "Sacrifice": { "filter": [{ "Is": "Triggering" }], "as": "sacrificed" } },
+                    { "Sacrifice": { "filter": [{ "Is": "Dealer" }], "as": "sacrificed" } },
                     {
                       "If": {
                         "condition": "Performed",

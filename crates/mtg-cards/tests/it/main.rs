@@ -31,6 +31,8 @@ mod fix21;
 mod fixture_real;
 mod forge_tier;
 mod generated;
+mod gf1_bindings;
+mod gf1_same_words;
 mod hand_written;
 mod l290_writers;
 mod l293_cards;

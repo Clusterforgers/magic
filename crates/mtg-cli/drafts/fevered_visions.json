@@ -17,9 +17,17 @@
                   "condition": {
                     "All": [
                       {
-                        "Matches": {
-                          "subject": "Triggering",
-                          "selector": [{ "ControlledBy": "Opponents" }]
+                        "Compare": {
+                          "left": {
+                            "Players": {
+                              "PlayersWhere": {
+                                "who": "Opponents",
+                                "test": { "Among": "Triggering" }
+                              }
+                            }
+                          },
+                          "op": "Ge",
+                          "right": 1
                         }
                       },
                       {

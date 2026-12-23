@@ -25,8 +25,8 @@
             },
             "if": { "Monarch": "You" },
             "effects": [
-              { "Tap": { "what": "Triggering" } },
-              { "PutCounters": { "on": "Triggering", "counter": { "Other": "stun" } } }
+              { "Tap": { "what": "Dealer" } },
+              { "PutCounters": { "on": "Dealer", "counter": { "Other": "stun" } } }
             ]
           }
         }

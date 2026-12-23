@@ -310,6 +310,7 @@ mod w13a_those;
 mod w13a_was_color;
 mod w16a_color_or;
 mod w16a_comma_then;
+pub(in crate::compile::read) use w16a_comma_then::covers_more;
 mod w16a_damage_counters;
 mod w16a_defending;
 mod w16a_enchanted_control;

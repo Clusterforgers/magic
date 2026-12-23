@@ -1,12 +1,14 @@
 //! Goal: each structural check of `semantic-audit` flags a clause whose rules lack the shape its cue asks for and stays
 //! silent on the near miss that holds it; a Verified corpus card has no finding, a dropped ability is `unclaused`, the
-//! translator's offered drafts are the whole ones nothing shadows, and the mutation score counts what each check catches.
+//! translator's offered drafts are the whole ones nothing shadows, `same-words` lists a draft that words a proven clause
+//! with other rules, and the mutation score counts what each check catches.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::path::PathBuf;
 
 use mtg_cards::card::Card;
 use mtg_cli::draft_suspects::printed_of;
+use mtg_cli::same_words::{contradictions, tsv};
 use mtg_cli::semantic_audit::checks::{CHECKS, clause_text, facts, run};
 use mtg_cli::semantic_audit::{Entry, audit, offered, score};
 use mtg_testkit::mutate::{MutationKind, mutant};
@@ -271,6 +273,38 @@ fn corpus_entry(slug: &str) -> Entry {
         source: "corpus",
         card,
         printed,
+    }
+}
+
+/// Last Chance as a draft whose player loses at the next end step, whoever's turn it is.
+fn loses_too_early() -> Entry {
+    let mut entry = corpus_entry("last_chance");
+    let rules = serde_json::to_string(&entry.card).unwrap();
+    let step = r#"{"step":"End","whose":"You"}"#;
+    assert!(rules.contains(step), "{rules}");
+    entry.card = serde_json::from_str(&rules.replace(step, r#"{"step":"End"}"#)).unwrap();
+    entry.source = "draft";
+    entry
+}
+
+/// Final Fortune says the same words as Last Chance under another name.
+#[rstest]
+#[case::the_same_rules(corpus_entry("last_chance"), 0)]
+#[case::other_rules(loses_too_early(), 1)]
+#[case::words_no_proven_card_says(corpus_entry("grotag_thrasher"), 0)]
+fn a_draft_that_words_a_proven_clause_with_other_rules_is_listed(
+    #[case] draft: Entry,
+    #[case] count: usize,
+) {
+    let rows = contradictions(&[corpus_entry("final_fortune")], &[draft]);
+    assert_eq!(rows.len(), count, "{rows:?}");
+    assert_eq!(tsv(&rows).lines().count(), count + 1);
+    for row in rows {
+        assert_eq!(row.slug, "last_chance");
+        assert_eq!(
+            row.proven.first().map(|(card, _)| &**card),
+            Some("final_fortune")
+        );
     }
 }
 

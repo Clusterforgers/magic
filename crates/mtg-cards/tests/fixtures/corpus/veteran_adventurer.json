@@ -114,19 +114,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 23419,
-  "penny_rank": 12664,
+  "edhrec_rank": 23788,
+  "penny_rank": 12833,
   "preview": {
     "source": "TaaliaVess",
     "source_uri": "https://www.twitch.tv/videos/732500850",
     "previewed_at": "2020-09-05"
   },
   "prices": {
-    "usd": "0.24",
-    "usd_foil": "0.29",
+    "usd": "0.23",
+    "usd_foil": "0.30",
     "usd_etched": null,
-    "eur": "0.02",
-    "eur_foil": "0.13",
+    "eur": "0.09",
+    "eur_foil": "0.11",
     "tix": "0.03"
   },
   "related_uris": {

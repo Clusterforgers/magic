@@ -10,7 +10,12 @@
         { "Keyword": "Flying" },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": [{ "OwnedBy": "Opponents" }], "to": "Graveyard" } },
+            "when": {
+              "ZoneChange": {
+                "what": [{ "Not": "Token" }, { "OwnedBy": "Opponents" }],
+                "to": "Graveyard"
+              }
+            },
             "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]
           }
         }

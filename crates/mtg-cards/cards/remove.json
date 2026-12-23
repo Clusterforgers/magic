@@ -1,0 +1,26 @@
+{
+  "oracle_id": "a1ed0f7e-56c3-4866-89c4-77b81a952955",
+  "name": "Remove",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Remove",
+      "oracle_fingerprint": "136c9ee002f648debeaebb6e7510bc31",
+      "abilities": [
+        {
+          "CastOnly": {
+            "condition": {
+              "All": [{ "Step": "DeclareAttackers" }, { "AttackedThisCombat": "You" }]
+            }
+          }
+        },
+        {
+          "Spell": {
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }, "Attacking"] } }],
+            "effects": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
+          }
+        }
+      ]
+    }
+  ]
+}

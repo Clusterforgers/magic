@@ -12,14 +12,15 @@
           "Triggered": {
             "when": { "Attacks": { "what": [{ "Is": "Attached" }] } },
             "effects": [
-              { "PutCounters": { "on": "Attached", "counter": "+1/+1" } },
+              { "PutCounters": { "on": "Triggering", "counter": "+1/+1" } },
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": { "Counters": { "on": "Attached", "counter": "+1/+1" } },
+                    "CountOf": {
+                      "subject": "Triggering",
+                      "selector": [{ "CounterCount": { "kind": "+1/+1", "op": "Ge", "to": 3 } }],
                       "op": "Ge",
-                      "right": 3
+                      "right": 1
                     }
                   },
                   "then": [{ "Sacrifice": { "filter": ["This"] } }]

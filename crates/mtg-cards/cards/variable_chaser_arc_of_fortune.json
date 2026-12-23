@@ -20,16 +20,26 @@
           "Spell": {
             "effects": [
               {
-                "May": {
-                  "who": "EachPlayer",
+                "RepeatEach": {
+                  "over": "EachPlayer",
+                  "as": "player",
                   "effects": [
                     {
-                      "Discard": {
-                        "who": "EachPlayer",
-                        "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "EachPlayer" }] }
+                      "May": {
+                        "who": { "Bound": "player" },
+                        "effects": [
+                          {
+                            "Discard": {
+                              "who": { "Bound": "player" },
+                              "count": {
+                                "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }]
+                              }
+                            }
+                          },
+                          { "Draw": { "who": { "Bound": "player" }, "count": 7 } }
+                        ]
                       }
-                    },
-                    { "Draw": { "who": "EachPlayer", "count": 7 } }
+                    }
                   ]
                 }
               }

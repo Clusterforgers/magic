@@ -5,6 +5,7 @@
   "multiverse_ids": [],
   "resource_id": "61870EA46614A219F9F42C372992A3143085BB4B776A55A5EEEB61FD1518F4C7",
   "mtgo_id": 155800,
+  "arena_id": 106274,
   "tcgplayer_id": 717482,
   "cardmarket_id": 909540,
   "name": "Variable Chaser // Arc of Fortune",
@@ -80,7 +81,7 @@
     "legacy": "legal",
     "pauper": "not_legal",
     "vintage": "legal",
-    "penny": "not_legal",
+    "penny": "legal",
     "commander": "legal",
     "oathbreaker": "legal",
     "standardbrawl": "legal",
@@ -136,14 +137,15 @@
   "textless": false,
   "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 16379,
+  "edhrec_rank": 12485,
+  "penny_rank": 3354,
   "prices": {
-    "usd": "0.36",
-    "usd_foil": "0.54",
+    "usd": "0.27",
+    "usd_foil": "0.39",
     "usd_etched": null,
-    "eur": "0.02",
-    "eur_foil": "0.23",
-    "tix": "0.02"
+    "eur": "0.22",
+    "eur_foil": "0.32",
+    "tix": "0.01"
   },
   "related_uris": {
     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DVariable%2BChaser%2B%252F%252F%2BArc%2Bof%2BFortune",

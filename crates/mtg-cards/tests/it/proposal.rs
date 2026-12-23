@@ -276,28 +276,25 @@ fn no_hand_written_file_is_invalid_or_mismatches_and_the_state_is_the_librarys()
     all.extend(common::draft_names());
     let tokens = Library::from_sources(&token_sources()).unwrap();
     let caps = Caps::everything();
-    let mut accepted = 0;
-    for card in &cards {
-        if library.card(&card.oracle_id).is_none() {
-            continue;
-        }
+    let known: Vec<_> = (cards.iter())
+        .filter(|card| library.card(&card.oracle_id).is_some())
+        .collect();
+    let wrong: Vec<String> = common::par_map(&known, |card| {
         let file = format!("{}.json", slug(&card.name));
         let text = std::fs::read_to_string(cards_dir().join(&file))
             .unwrap_or_else(|e| panic!("{file}: {e}"));
         let report = check(&text, card, &tokens, &all, &caps);
-        let verdict = report.verdict();
-        assert!(
-            matches!(verdict, Verdict::Accepted | Verdict::Unchecked),
-            "{}",
-            report.render(false)
-        );
-        assert_eq!(
-            report.support.as_ref().map(|record| record.support),
-            Some(library.support(card, &caps).support),
-            "{}",
-            card.name
-        );
-        accepted += 1;
-    }
+        if !matches!(report.verdict(), Verdict::Accepted | Verdict::Unchecked) {
+            return Some(report.render(false));
+        }
+        let state = report.support.as_ref().map(|record| record.support);
+        (state != Some(library.support(card, &caps).support))
+            .then(|| format!("{}: {state:?}", card.name))
+    })
+    .into_iter()
+    .flatten()
+    .collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    let accepted = known.len();
     assert!(accepted >= 100, "only {accepted} files were checked");
 }

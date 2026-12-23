@@ -47,7 +47,7 @@ mod may_have;
 mod multi;
 mod opponent_picks;
 mod optional_return;
-mod oracle_only;
+pub(super) mod oracle_only;
 pub(super) use oracle_only::r5522_read_whole;
 pub(super) use oracle_only::r5523_read_whole;
 pub(super) use oracle_only::{
@@ -748,6 +748,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     let mut texts = super::written_memo::or_last_resort(ability, texts, written_variants);
     super::wf27_writers::wf27_last_wordings(ability, &mut texts);
     super::r285_writers::r285_wordings(ability, &mut texts);
+    super::gf1_dealt::gf1_wordings(ability, written_variants, &mut texts);
     super::r116_05_mana::r116_chosen_color_wordings(ability, &mut texts);
     super::r406_actions::r406_wordings(ability, &mut texts);
     super::r4708_actions::r4708_wordings(ability, &mut texts);
@@ -1180,6 +1181,7 @@ fn written_as_given(ability: &Ability) -> Vec<String> {
     twins::add(ability, &mut texts);
     super::shortened::add(&mut texts);
     oracle_only::add(ability, &mut texts);
+    super::cp2_forms::cp2_keep_few(&mut texts);
     done_once_kept(ability, &mut texts);
     texts.extend(super::r5b_performed::variants(ability, written_variants));
     super::r5a_wordings::add(&mut texts);
@@ -1210,6 +1212,7 @@ fn written_as_given(ability: &Ability) -> Vec<String> {
     r11w_batch::add_any_other(ability, &mut texts);
     super::r11w_tallies::add(&mut texts);
     super::g13a_wordings::add(&mut texts);
+    super::cp2_forms::cp2_keep_few(&mut texts);
     super::w14_trailing_if::add(&mut texts);
     super::e16c_attacks::add(ability, &mut texts);
     super::e17b_exile_until::add(ability, &mut texts);

@@ -10,7 +10,7 @@
         {
           "Triggered": {
             "when": { "DealsDamage": { "source": [], "to": "You" } },
-            "effects": [{ "Move": { "what": "Triggering", "to": "Hand" } }]
+            "effects": [{ "Move": { "what": "Dealer", "to": "Hand" } }]
           }
         }
       ]

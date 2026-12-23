@@ -120,19 +120,19 @@
     "ripplefoil",
     "boosterfun"
   ],
-  "edhrec_rank": 2626,
+  "edhrec_rank": 2618,
   "preview": {
     "source": "Wizards of the Coast",
     "source_uri": "https://magic.wizards.com/en/news/announcements/the-modern-horizons-3-leaks-nulldrifters-and-you",
     "previewed_at": "2024-04-30"
   },
   "prices": {
-    "usd": "9.52",
+    "usd": "9.93",
     "usd_foil": null,
     "usd_etched": null,
-    "eur": "8.17",
-    "eur_foil": "4.49",
-    "tix": "19.66"
+    "eur": "8.21",
+    "eur_foil": "0.99",
+    "tix": "15.74"
   },
   "related_uris": {
     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=665090&printed=false",
