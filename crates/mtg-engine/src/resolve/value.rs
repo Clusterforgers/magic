@@ -330,6 +330,17 @@ fn double_faced(seen: &Seen<'_>, back: bool) -> bool {
     matches!(card.def.layout, Layout::Transform | Layout::ModalDfc)
 }
 
+/// Whether one of the abilities `seen` has now is `ability`.
+fn en1_has_this(state: &GameState, seen: &Seen<'_>, ability: &Ability) -> bool {
+    seen.card
+        .filter(|card| card.kind() != ObjectKind::Ability)
+        .is_some_and(|card| {
+            crate::ability_reader::abilities_of(state, card.id())
+                .iter()
+                .any(|(_, held)| **held == *ability)
+        })
+}
+
 /// Whether `seen` has an ability of the kind: the abilities the card has now (printed, or as the layers leave them on the
 /// battlefield), its plain mana abilities, its keywords and, for any ability, a clause the table plays by hand. An
 /// ability on the stack has none.
@@ -2523,6 +2534,7 @@ impl<'a> Scope<'a> {
             Pred::AbilityFrom(sources) => self.r302_ability_from(sources, seen)?,
             Pred::SourceOf(named) => self.r302_source_of(named, reference)?,
             Pred::HasAbility(held) => ep31_has_ability(state, seen, *held),
+            Pred::HasThisAbility(ability) => en1_has_this(state, seen, ability),
             Pred::Tapped => seen.tapped == Some(true),
             Pred::Untapped => seen.tapped == Some(false),
             Pred::Monstrous => matches!(seen.counters, Counted::Live(held) if held.monstrous()),

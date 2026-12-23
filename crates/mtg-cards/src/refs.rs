@@ -463,6 +463,9 @@ pub enum Pred {
     /// Has an ability of the kind ("creatures with no abilities", "an artifact with a mana ability"): the abilities it
     /// has now on the battlefield, its printed ones elsewhere.
     HasAbility(HeldAbility),
+    /// Has this very ability ("If it doesn't have '...', it gains that ability"): one written the same, printed or given to it
+    /// by whatever effect.
+    HasThisAbility(std::sync::Arc<crate::ability::Ability>),
     /// Is tapped.
     Tapped,
     /// Is untapped.

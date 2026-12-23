@@ -32,7 +32,7 @@ use crate::format::ExtraZone;
 use crate::loyalty;
 use crate::manual_grant::ManualKeyword;
 use crate::object::{GameObject, ObjectKind, ObjectRef, PermanentState};
-use crate::rules::{cant_draw, cant_gain_life, life_total_cant_change};
+use crate::rules::{cant_draw, cant_gain_life, cant_lose_life};
 use crate::saga;
 use crate::state::GameState;
 use crate::steps::draw;
@@ -1030,7 +1030,7 @@ fn life(state: &GameState, who: PlayerId, delta: i32) -> Result<Vec<Event>, Manu
             amount,
         }])
     } else {
-        if life_total_cant_change(state, who) {
+        if cant_lose_life(state, who) {
             return Err(ManualRefusal::Forbidden("losing life"));
         }
         Ok(vec![Event::LifeLost {

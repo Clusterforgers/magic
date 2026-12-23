@@ -3873,10 +3873,14 @@ impl Writer<'_> {
             Effect::Bolster { count, bind: None } => format!("bolster {}", points_text(count)?),
             Effect::Empower { count } => format!("empower Jace {}", points_text(count)?),
             Effect::Amass {
+                who,
                 subtype,
                 count,
                 bind: None,
-            } => amass_text(subtype, count)?,
+            } => match who {
+                Ref::You => amass_text(subtype, count)?,
+                _ => format!("{} {}", self.player(who)?, self.predicate(effect, true)?),
+            },
             Effect::Explore {
                 what: what @ (Ref::This | Ref::Target(0)),
             } => format!("{} explores", self.object(what)?),

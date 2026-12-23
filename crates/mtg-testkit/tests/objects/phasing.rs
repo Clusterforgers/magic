@@ -4,7 +4,7 @@
 use crate::common::pid;
 use mtg_core::ids::ObjectId;
 use mtg_engine::keywords::player_keywords;
-use mtg_engine::rules::life_total_cant_change;
+use mtg_engine::rules::cant_lose_life;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameSetup, replay};
@@ -100,8 +100,8 @@ fn teferis_protection_takes_everything_off_the_board_until_the_next_turn(
             .contains(&id(&driver, "Bear"))
     );
     assert_eq!(driver.state().zone(Zone::PhasedOut).len(), 5);
-    assert!(life_total_cant_change(driver.state(), pid(0)));
-    assert!(!life_total_cant_change(driver.state(), pid(1)));
+    assert!(cant_lose_life(driver.state(), pid(0)));
+    assert!(!cant_lose_life(driver.state(), pid(1)));
     assert!(protected(&driver, 0));
     assert!(!protected(&driver, 1));
     let before = driver.engine().events().len();
@@ -110,7 +110,7 @@ fn teferis_protection_takes_everything_off_the_board_until_the_next_turn(
     for name in ["Plains", "Bear", "Robe of Stars"] {
         assert_eq!(zone_of(&driver, name), Zone::Battlefield, "{name}");
     }
-    assert!(!life_total_cant_change(driver.state(), pid(0)));
+    assert!(!cant_lose_life(driver.state(), pid(0)));
     assert!(!protected(&driver, 0));
     let log = since(&driver, before);
     let first_phase_in = log
@@ -160,7 +160,7 @@ fn clever_concealment_takes_the_chosen_permanents_and_what_is_attached(
     assert!(robe.permanent().unwrap().phasing().unwrap().indirect);
     assert_eq!(zone_of(&driver, "Wolf"), Zone::Battlefield);
     assert_eq!(zone_of(&driver, "Plains"), Zone::Battlefield);
-    assert!(!life_total_cant_change(driver.state(), pid(0)));
+    assert!(!cant_lose_life(driver.state(), pid(0)));
     driver.idle_until(next_turn(seats), Step::Upkeep)?;
     assert_eq!(zone_of(&driver, "Bear"), Zone::Battlefield);
     assert_eq!(zone_of(&driver, "Robe of Stars"), Zone::Battlefield);

@@ -195,6 +195,10 @@ pub enum Modification {
     /// them now (granted ones and its land types' mana abilities included), a card's elsewhere as printed: "has all activated
     /// abilities of all creature cards in graveyards". A card that leaves its zone is a new object and gives none.
     GainAbilitiesOf(Ref),
+    /// The same abilities as `GainAbilitiesOf`, each of which may be activated only once each turn (CR 602.5b): "~ has all
+    /// activated abilities of ... You may activate each of those abilities only once each turn." The same ability of two
+    /// objects is two abilities.
+    GainAbilitiesOfOnceEachTurn(Ref),
     /// The object has the activated abilities of the objects the reference names that are no mana abilities (layer 6, CR
     /// 605.1a), as `GainAbilitiesOf` gives them: "has all activated abilities of lands your opponents control except mana
     /// abilities".
@@ -338,6 +342,7 @@ impl Modification {
             | Modification::RemoveKeywordKind(_)
             | Modification::GrantAbility(_)
             | Modification::GainAbilitiesOf(_)
+            | Modification::GainAbilitiesOfOnceEachTurn(_)
             | Modification::R111GainNonManaAbilitiesOf(_)
             | Modification::P160GainLoyaltyAbilitiesOf(_)
             | Modification::R6702GainActivatedAndTriggeredOf(_)
@@ -599,8 +604,12 @@ impl Default for CastPermission {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum CastRider {
-    /// The permanent the spell becomes enters tapped: "that artifact enters tapped".
+    /// The permanent the spell becomes enters tapped ("that artifact enters tapped"), and so does a land played through the
+    /// permission ("You may play target snow permanent card ... If you do, it enters tapped.").
     EntersTapped,
+    /// A land played through the permission enters tapped, a spell cast through it does not ("Each land played this way enters
+    /// tapped.").
+    LandEntersTapped,
     /// The permanent enters with one counter of the kind on it: "that creature enters with a finality counter on it".
     EntersWithCounter(CounterKind),
     /// The permanent gains the keyword until end of turn: "it gains haste until end of turn".
@@ -625,6 +634,9 @@ pub enum SpendAs {
     AnyColor,
     /// Mana of any type pays the cost (CR 609.4b).
     AnyType,
+    /// Colorless mana pays a colored symbol as well, every other mana pays what its type says (CR 609.4b); on a permission to
+    /// cast only ("you may spend colorless mana as though it were mana of any color to cast that spell").
+    ColorlessAsAnyColor,
 }
 
 impl SpendAs {
@@ -1164,6 +1176,9 @@ pub enum GameRule {
     CantBeRegenerated(Ref),
     /// The players can't gain life.
     CantGainLife(Ref),
+    /// The players can't lose life (CR 119.8): damage is dealt to them without a loss of life, they pay no life, and an
+    /// exchange or a set life total that would lower theirs does nothing.
+    CantLoseLife(Ref),
     /// Damage dealt to the players causes no loss of life: it is still dealt, and every other effect of it happens.
     NoLifeLossFromDamage(Ref),
     /// Damage that would reduce the life total of the players to less than `floor` reduces it to `floor` instead, while it is

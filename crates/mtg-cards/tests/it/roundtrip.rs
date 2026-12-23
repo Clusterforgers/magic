@@ -1079,9 +1079,10 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
             }),
         (reference(), reference()).prop_map(|(what, with)| Effect::Fight { what, with }),
         who().prop_map(|who| Effect::BecomeMonarch { who }),
-        (text(), amount(), proptest::option::of("[a-z]{1,6}")).prop_map(
-            |(subtype, count, bind)| {
+        (who(), text(), amount(), proptest::option::of("[a-z]{1,6}")).prop_map(
+            |(who, subtype, count, bind)| {
                 Effect::Amass {
+                    who,
                     subtype: Subtype(subtype),
                     count,
                     bind,

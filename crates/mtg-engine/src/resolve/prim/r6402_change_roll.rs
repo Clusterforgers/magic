@@ -77,7 +77,7 @@ fn r6402_payable(
 ) -> bool {
     match &changer.pay {
         R6402RollPay::Life(life) => {
-            !crate::rules::life_total_cant_change(state, player)
+            !crate::rules::cant_lose_life(state, player)
                 && state.player(player).is_some_and(|seat| {
                     i64::from(seat.life()) - i64::from(spent) >= i64::from(*life)
                 })

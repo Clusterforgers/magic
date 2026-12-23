@@ -593,6 +593,7 @@ pub(super) fn imperative(r: &mut Reader<'_>) -> Option<Effect> {
         },
         "empower" if r.words("jace") => Effect::Empower { count: points(r)? },
         "amass" => Effect::Amass {
+            who,
             subtype: Subtype(super::selectors::plural_subtype(r)?),
             count: points(r)?,
             bind: None,

@@ -192,6 +192,7 @@ const MODIFICATIONS: [&str; 38] = [
     r#"{"SetLandTypes":["Mountain"]}"#,
     r#"{"LockKeyword":"Flying"}"#,
     r#"{"GainAbilitiesOf":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#,
+    r#"{"GainAbilitiesOfOnceEachTurn":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#,
     r#"{"AddColors":["Blue"]}"#,
     r#"{"SetPower":5}"#,
     r#"{"SetToughness":1}"#,
@@ -308,6 +309,7 @@ fn the_table_of_modifications_has_every_variant_of_the_dsl() {
             | mtg_cards::modify::Modification::LockKeyword(_)
             | mtg_cards::modify::Modification::GrantAbility(_)
             | mtg_cards::modify::Modification::GainAbilitiesOf(_)
+            | mtg_cards::modify::Modification::GainAbilitiesOfOnceEachTurn(_)
             | mtg_cards::modify::Modification::R111GainNonManaAbilitiesOf(_)
             | mtg_cards::modify::Modification::P160GainLoyaltyAbilitiesOf(_)
             | mtg_cards::modify::Modification::R6702GainActivatedAndTriggeredOf(_)

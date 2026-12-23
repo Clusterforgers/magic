@@ -347,10 +347,11 @@ fn durations(duration: &Duration, cards: Cards) -> (Vec<&'static str>, Vec<&'sta
 /// The mana the spells may be paid with, said after the permission: ", and mana of any type can be spent to cast that
 /// spell" (CR 609.4b).
 fn mana_words(spend: SpendAs, cards: Cards) -> Vec<String> {
-    let kind = match spend {
+    let (mana, kind) = match spend {
         SpendAs::Normal => return vec![String::new()],
-        SpendAs::AnyType => "type",
-        SpendAs::AnyColor => "color",
+        SpendAs::AnyType => ("mana", "type"),
+        SpendAs::AnyColor => ("mana", "color"),
+        SpendAs::ColorlessAsAnyColor => ("colorless mana", "color"),
     };
     let spells: &[&str] = if cards.one {
         &["that spell", "it"]
@@ -360,7 +361,7 @@ fn mana_words(spend: SpendAs, cards: Cards) -> Vec<String> {
     let mut out = Vec::new();
     for spell in spells {
         let spend_it =
-            format!("you may spend mana as though it were mana of any {kind} to cast {spell}");
+            format!("you may spend {mana} as though it were mana of any {kind} to cast {spell}");
         out.push(format!(", and {spend_it}"));
         out.push(format!(" and {spend_it}"));
         if spend == SpendAs::AnyType {
@@ -373,7 +374,7 @@ fn mana_words(spend: SpendAs, cards: Cards) -> Vec<String> {
         }
     }
     out.push(format!(
-        ". If you cast a spell this way, you may spend mana as though it were mana of any {kind} to cast it"
+        ". If you cast a spell this way, you may spend {mana} as though it were mana of any {kind} to cast it"
     ));
     if spend == SpendAs::AnyType {
         out.push(

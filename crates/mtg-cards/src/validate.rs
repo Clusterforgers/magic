@@ -1020,6 +1020,10 @@ impl<'a> Walker<'a> {
             }
             Pred::Subtype(subtype) => self.known_subtype(subtype),
             Pred::HasAbility(_) => self.uses("Pred", "HasAbility"),
+            Pred::HasThisAbility(ability) => {
+                self.uses("Pred", "HasThisAbility");
+                self.at("HasThisAbility", |w| w.granted(ability));
+            }
             Pred::R702185Warped => self.uses("Pred", "R702185Warped"),
             Pred::Drafted(_) => self.uses("Pred", "Drafted"),
             Pred::ControlledBy(r)
@@ -2614,6 +2618,12 @@ impl<'a> Walker<'a> {
         for rider in &permission.riders {
             let tag = match rider {
                 crate::modify::CastRider::EntersTapped => "EntersTapped",
+                crate::modify::CastRider::LandEntersTapped => {
+                    if !permission.play {
+                        self.problem("only a permission to play cards lets a land be played");
+                    }
+                    "LandEntersTapped"
+                }
                 crate::modify::CastRider::EntersWithCounter(_) => "EntersWithCounter",
                 crate::modify::CastRider::GainsThisTurn(_) => "GainsThisTurn",
                 crate::modify::CastRider::AlsoSubtype(_) => "AlsoSubtype",
@@ -3235,6 +3245,7 @@ impl<'a> Walker<'a> {
                 self.reference(who, Kind::Player);
             }
             Modification::GainAbilitiesOf(from)
+            | Modification::GainAbilitiesOfOnceEachTurn(from)
             | Modification::R111GainNonManaAbilitiesOf(from)
             | Modification::P160GainLoyaltyAbilitiesOf(from)
             | Modification::R6702GainActivatedAndTriggeredOf(from)
@@ -5246,7 +5257,10 @@ impl Walker<'_> {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("count", |w| w.amount(count));
             }
-            Effect::Amass { count, bind, .. } => {
+            Effect::Amass {
+                who, count, bind, ..
+            } => {
+                w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("count", |w| w.amount(count));
                 if let Some(name) = bind {
                     w.at("as", |w| w.bind(name, Kind::Object));
@@ -7378,6 +7392,7 @@ impl Walker<'_> {
                 }
             }
             GameRule::CantGainLife(who)
+            | GameRule::CantLoseLife(who)
             | GameRule::NoLifeLossFromDamage(who)
             | GameRule::LifeFloor { who, .. }
             | GameRule::RadiationGainsLife(who)
