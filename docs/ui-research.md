@@ -119,3 +119,18 @@ Not found: any test of steppers against pressing the target once per point.
 Not found: Wizards' reason for ordering by itself.
 
 **Our table:** a numbered list, "top resolves first", numbers repeated on the sources, "Always use this order", an automatic order as an option. As good as or better than any source found. Changes: group equal triggers into one row with a count, and ask nothing when all waiting triggers read the same, need no target and have no different source state. The replacement list shows a source without its effect where the engine has no words; each row needs its result ("4 tokens, then ..."). [G]
+
+## 7. Searching, ordering, scry and piles
+
+**Best known answer:** pictures of the cards looked at, two trays with written names, one press to move a card, both ends labelled, and a way to see the table.
+
+- There is no common direction. Arena's scry line runs [bottom at the left, top at the right](https://draftsim.com/mtg-scry/). [T] Forge puts [the top at the left and writes "Closest to top → Closest to bottom"](https://github.com/Card-Forge/forge/pull/13237). [D] So labels carry the meaning, not the side.
+- Arena made other top-or-bottom effects [look like scry "for improved clarity"](https://magic.wizards.com/en/news/mtg-arena/mtg-arena-state-game-the-brothers-war). [D, 2022]
+- Forge replaced text lists by [a picture grid with number keys, bulk buttons and dragging](https://github.com/Card-Forge/forge/pull/10719), for up to nine cards; lists stay above that. [D]
+- A fork's scry took [about 80 presses](https://github.com/Gautatyr/forge/issues/69) and became [two trays, one press each](https://github.com/Gautatyr/forge/pull/74). [D, small project]
+- Windows that block the board are a standing complaint: XMage's users asked for [a button that hides them, as Arena has](https://github.com/magefree/mage/issues/12670). [P and D] Coming back must work: Arena players report [prompts that do not return](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/51615770-bug). [P, three posts, address uncertain]
+- Failing to find [must be offered where the rules allow it](https://www.mtgo.com/news/mtgo012026). [D]
+
+Not found: how Arena or Magic Online lay out piles.
+
+**Our table:** two named trays, a sentence that states the result, View table (V) with the answers kept in place. Keep. Changes: one press on a card should move it to the other tray (now it takes a small arrow button of its own); Forge's rule "ask no order for fewer than two cards" ([pull request](https://github.com/Card-Forge/forge/pull/13277)); and the piles window, a text table of "1 2 3" buttons, should use the same card trays as scry. On the desktop three scry cards already wrap into a second row of the side panel, which breaks the left-to-right order: a row that fits, or a window, is better. [G]
