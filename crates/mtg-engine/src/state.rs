@@ -1072,6 +1072,17 @@ impl GameState {
             .map(PlayerId::from_index)
     }
 
+    /// The seats that left the game between `from` and `to` in turn order.
+    pub(crate) fn seats_left_between(&self, from: PlayerId, to: PlayerId) -> Vec<PlayerId> {
+        let n = self.players.len();
+        let reversed = crate::rules::r376_turn_order_reversed(self);
+        (1..=n)
+            .map(|i| PlayerId::from_index(r376_seat_after(from.index(), i, n, reversed)))
+            .take_while(|seat| *seat != to)
+            .filter(|seat| !self.is_alive(*seat))
+            .collect()
+    }
+
     /// Fingerprint of the whole state; equal for any two states reached by the same events.
     pub fn state_hash(&self) -> u64 {
         stable_hash(self)

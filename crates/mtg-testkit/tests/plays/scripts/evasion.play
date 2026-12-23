@@ -1,0 +1,47 @@
+=== menace needs two blockers
+players 4
+bf 0 Boggart Brute
+bf 1 Grizzly Bears; Runeclaw Bear
+do
+until Att
+attack Boggart Brute>1
+until Blk
+refuse block Grizzly Bears>Boggart Brute
+block Grizzly Bears>Boggart Brute; Runeclaw Bear>Boggart Brute
+=== a goaded blocker alone cannot meet a menace attacker, lure and menace together
+players 4
+bf 0 Boggart Brute; Lure !a0.0
+bf 1 Grizzly Bears
+do
+until Att
+attack Boggart Brute>1
+until Blk
+until Main2
+life 1 17
+=== flying, reach and a creature that lost its abilities
+players 4
+bf 0 Wind Drake; Storm Crow
+bf 1 Grizzly Bears; Giant Spider
+do
+until Att
+attack Wind Drake>1; Storm Crow>1
+until Blk
+refuse block Grizzly Bears>Wind Drake
+block Giant Spider>Wind Drake
+until Main2
+life 1 19
+=== shadow, skulk, fear, intimidate and horsemanship
+players 4
+bf 0 Dauthi Slayer; Furtive Homunculus; Severed Legion; Bellowing Tanglewurm
+bf 1 Grizzly Bears; Memnite; Vampire Interloper; Ornithopter
+do
+until Att
+attack Dauthi Slayer>1; Furtive Homunculus>1; Severed Legion>1; Bellowing Tanglewurm>1
+until Blk
+refuse block Grizzly Bears>Dauthi Slayer
+refuse block Grizzly Bears>Severed Legion
+refuse block Memnite>Dauthi Slayer
+refuse block Grizzly Bears>Bellowing Tanglewurm; Vampire Interloper>Bellowing Tanglewurm
+block Memnite>Furtive Homunculus; Ornithopter>Severed Legion
+until Main2
+life 1 14

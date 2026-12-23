@@ -607,6 +607,12 @@ pub(crate) fn r109_in_that_combat(state: &GameState, duration: &Duration) -> boo
     }
 }
 
+/// Whether a turn of `controller` may still come for an effect that began in turn `began`: that of a player who left the
+/// game lasts until the turn would have begun (CR 800.4m).
+fn awaits(state: &GameState, controller: PlayerId, began: u32) -> bool {
+    state.is_alive(controller) || !state.turn().passed_since(controller, began)
+}
+
 /// Whether an effect of a spell or ability that `controller` controlled, made by `source` in turn `began`, still lasts
 /// in `state` by its duration (CR 611.2): the one rule for the durations of continuous effects and of rules.
 pub(crate) fn lasts(
@@ -647,12 +653,12 @@ pub(crate) fn lasts(
         | Duration::R113While(_) => true,
         // `DuringItsControllersNextTurn` is begun for the player whose turn it waits for (`continuous.rs`).
         Duration::UntilEndOfYourNextTurn | Duration::DuringItsControllersNextTurn => {
-            state.is_alive(controller)
+            awaits(state, controller, began)
         }
         // Begun before the end step of its controller's own turn, it carries the turn before (`began_turn`), so that end step ends it.
         // A rule until that player's next end step is begun for that player as this (`resolve/prim/rule.rs`).
         Duration::UntilYourNextEndStep | Duration::R113UntilTheirNextEndStep => {
-            state.is_alive(controller)
+            awaits(state, controller, began)
                 && !(turn.number() > began
                     && state.is_active(controller)
                     && turn.step() >= Step::End)
@@ -665,7 +671,7 @@ pub(crate) fn lasts(
         // `UntilItsControllersNextCombatEnds` is begun for the player who controls the creature (`prim/rule.rs`), and the
         // turn before when begun before their attackers are declared (`began_turn`).
         Duration::UntilEndOfCombatOnYourNextTurn | Duration::UntilItsControllersNextCombatEnds => {
-            state.is_alive(controller)
+            awaits(state, controller, began)
                 && !(turn.number() > began
                     && turn.active() == controller
                     && turn.step() > Step::EndCombat)
@@ -675,18 +681,18 @@ pub(crate) fn lasts(
         Duration::UntilYourNextTurn
         | Duration::UntilItsControllersNextUntapStep
         | Duration::UntilTheirNextTurn => {
-            state.is_alive(controller) && !(turn.number() != began && state.is_active(controller))
+            awaits(state, controller, began) && !(turn.number() != began && state.is_active(controller))
         }
         // It lasts through the untap step of that turn and ends as its upkeep begins.
         Duration::UntilYourNextUpkeep => {
-            state.is_alive(controller)
+            awaits(state, controller, began)
                 && !(turn.number() != began
                     && state.is_active(controller)
                     && turn.step() >= Step::Upkeep)
         }
         // It lasts through the upkeep of that turn and ends as the next step begins.
         Duration::UntilEndOfYourNextUpkeep => {
-            state.is_alive(controller)
+            awaits(state, controller, began)
                 && !(turn.number() != began
                     && state.is_active(controller)
                     && turn.step() > Step::Upkeep)
@@ -1297,10 +1303,15 @@ mod tests {
         assert_eq!(ends_with_turn(&game, &duration, 3, ME), ends);
     }
 
-    #[test]
-    fn an_effect_waiting_for_the_end_of_the_next_turn_of_a_player_who_left_is_over() {
+    #[rstest]
+    #[case::the_end_of_it(Duration::UntilEndOfYourNextTurn)]
+    #[case::its_beginning(Duration::UntilYourNextTurn)]
+    #[case::its_upkeep(Duration::UntilYourNextUpkeep)]
+    fn an_effect_waiting_for_the_next_turn_of_a_player_who_left_lasts_until_it_would_have_begun(
+        #[case] duration: Duration,
+    ) {
         let mut game = game();
-        let effect = effect(&game, Duration::UntilEndOfYourNextTurn, FOE);
+        let effect = effect(&game, duration, FOE);
         at(&mut game, 3, ME, Step::Main1);
         assert!(effect.is_active(&game));
         let lost = Event::PlayerLost {
@@ -1308,20 +1319,13 @@ mod tests {
             reason: LossReason::Conceded,
         };
         apply_event(&mut game, &lost).unwrap();
-        assert!(!effect.is_active(&game));
-    }
-
-    #[test]
-    fn an_effect_waiting_for_the_next_turn_of_a_player_who_left_is_over() {
-        let mut game = game();
-        let effect = effect(&game, Duration::UntilYourNextTurn, FOE);
-        at(&mut game, 3, ME, Step::Main1);
         assert!(effect.is_active(&game));
-        let lost = Event::PlayerLost {
-            player: FOE,
-            reason: LossReason::Conceded,
+        let next = Event::TurnBegan {
+            number: 4,
+            active: ME,
+            extra: false,
         };
-        apply_event(&mut game, &lost).unwrap();
+        apply_event(&mut game, &next).unwrap();
         assert!(!effect.is_active(&game));
     }
 

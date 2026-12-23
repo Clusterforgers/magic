@@ -1,0 +1,82 @@
+=== a goaded creature attacks another player than who goaded it
+players 4
+bf 0 Mountain*4
+bf 1 Grizzly Bears; Runeclaw Bear !s
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2; Runeclaw Bear>3
+=== goaded by two players it still attacks, the third one
+players 4
+bf 0 Shiny Impetus !a3.0
+bf 1 Shiny Impetus !a3.0
+bf 3 Grizzly Bears
+at 4 3 Main1
+do
+until Att
+refuse attack -
+refuse attack Grizzly Bears>0
+refuse attack Grizzly Bears>1
+attack Grizzly Bears>2
+=== goaded by every opponent: it may attack any
+players 4
+bf 0 Shiny Impetus !a3.0
+bf 1 Shiny Impetus !a3.0
+bf 2 Shiny Impetus !a3.0
+bf 3 Grizzly Bears
+at 4 3 Main1
+do
+until Att
+refuse attack -
+attack Grizzly Bears>0
+=== with two players left the goaded creature attacks the goader
+players 3
+bf 0 Shiny Impetus !a2.0
+bf 2 Grizzly Bears
+at 3 2 Main1
+do
+concede 1
+until Att
+refuse attack -
+attack Grizzly Bears>0
+=== the player who goaded leaves: goaded until that player's next turn would have begun
+players 4
+bf 0 Mountain*4
+bf 1 Grizzly Bears
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+concede 0
+until 2.Att
+refuse attack -
+attack Grizzly Bears>2
+until 5.Att
+attack -
+=== goad ends at the goader's next turn, and a planeswalker of the goader is no way out
+players 4
+bf 0 Mountain*4; Jace Beleren
+bf 1 Grizzly Bears
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Att
+refuse attack Grizzly Bears>Jace Beleren
+attack Grizzly Bears>3
+until 5.Main1
+until 6.Att
+attack -
+=== goad and an attack tax: no one is made to pay
+players 3
+bf 0 Shiny Impetus !a2.0
+bf 1 Propaganda
+bf 2 Grizzly Bears; Forest*2
+at 3 2 Main1
+do
+until Att
+attack -

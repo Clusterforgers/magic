@@ -243,11 +243,6 @@ impl DamageRules {
     pub const fn strikes_first(self) -> bool {
         self.first_strike || self.double_strike
     }
-
-    /// Whether the holder deals damage in the regular step: always, but for first strike alone (CR 510.4).
-    pub const fn strikes_regularly(self) -> bool {
-        self.double_strike || !self.first_strike
-    }
 }
 
 /// What has keywords that protect it: a permanent or a player.
@@ -1665,20 +1660,16 @@ mod tests {
     }
 
     #[rstest]
-    #[case::first_strike_alone(damage(|d| d.first_strike = true), true, false)]
-    #[case::double_strike(damage(|d| d.double_strike = true), true, true)]
-    #[case::both(damage(|d| { d.first_strike = true; d.double_strike = true; }), true, true)]
-    #[case::neither(DamageRules::default(), false, true)]
-    #[case::deathtouch_only(damage(|d| d.deathtouch = true), false, true)]
-    fn a_creature_strikes_in_the_steps_its_keywords_allow(
+    #[case::first_strike_alone(damage(|d| d.first_strike = true), true)]
+    #[case::double_strike(damage(|d| d.double_strike = true), true)]
+    #[case::both(damage(|d| { d.first_strike = true; d.double_strike = true; }), true)]
+    #[case::neither(DamageRules::default(), false)]
+    #[case::deathtouch_only(damage(|d| d.deathtouch = true), false)]
+    fn a_creature_strikes_first_when_its_keywords_say_so(
         #[case] rules: DamageRules,
         #[case] first: bool,
-        #[case] regular: bool,
     ) {
-        assert_eq!(
-            (rules.strikes_first(), rules.strikes_regularly()),
-            (first, regular)
-        );
+        assert_eq!(rules.strikes_first(), first);
     }
 
     fn grant(game: &mut GameState, id: ObjectId, keyword: Keyword, timestamp: u64) {

@@ -1,0 +1,10 @@
+=== a Class gains its next level only in order, and once
+players 4
+bf 0 Ranger Class; Forest*9
+do
+act Ranger Class
+settle
+until 5.Main1
+act Ranger Class
+settle
+refuse act Ranger Class

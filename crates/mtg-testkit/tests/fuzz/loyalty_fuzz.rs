@@ -168,7 +168,7 @@ struct Walk {
 impl Walk {
     /// Judges the state at a decision: every planeswalker holds at least one loyalty counter, no creature is attacking
     /// a planeswalker that is not on the battlefield unless it is marked as attacking nothing, and an attacker aimed at
-    /// nothing has no one to block it.
+    /// nothing may be blocked by the one opponent of a two-player game only (CR 506.4c, 802.4a).
     fn look(&mut self, state: &GameState) {
         for &id in state.zone(Zone::Battlefield) {
             let object = state.object(id).unwrap();
@@ -189,7 +189,8 @@ impl Walk {
             self.attackers_checked += 1;
             if attacker.attacks_nothing() {
                 self.attackers_at_nothing += 1;
-                assert!(attacker.defender(state).is_none());
+                let two = state.players().len() == 2;
+                assert_eq!(attacker.defender(state).is_some(), two);
             } else if let AttackTarget::Planeswalker(id) = attacker.target() {
                 assert!(
                     state

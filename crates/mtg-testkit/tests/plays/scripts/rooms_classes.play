@@ -1,0 +1,75 @@
+=== cast one half: that door is unlocked, the other unlocked as a sorcery for its cost
+players 4
+bf 0 Swamp*7
+bf 1 Memnite
+hand 0 Derelict Attic // Widow's Walk
+lib 0 Forest*5
+do
+cast Derelict Attic // Widow's Walk
+opt 0
+settle
+life 0 18
+size hand 0 2
+unlock Widow's Walk
+settle
+life 0 18
+size hand 0 2
+=== the second half first: its door is unlocked and the first one's trigger waits for its own unlocking
+players 4
+bf 0 Swamp*7; Grizzly Bears
+hand 0 Derelict Attic // Widow's Walk
+lib 0 Forest*5
+do
+cast Derelict Attic // Widow's Walk
+opt 1
+settle
+life 0 20
+until Att
+attack Grizzly Bears>1
+settle
+pt Grizzly Bears 3/2
+until Main2
+until 5.Main1
+unlock Derelict Attic
+settle
+life 0 18
+=== a Room returned to the hand and cast again has its doors locked anew
+players 4
+bf 0 Swamp*7; Island*2
+hand 0 Derelict Attic // Widow's Walk; Boomerang
+lib 0 Forest*5
+do
+cast Derelict Attic // Widow's Walk
+opt 0
+settle
+cast Boomerang > Derelict Attic
+settle
+cast Derelict Attic // Widow's Walk
+opt 1
+settle
+life 0 18
+=== a Class: level 2 before level 3, never twice, the ability of the new level at once
+players 4
+bf 0 Wizard Class; Island*9; Grizzly Bears
+lib 0 Forest*6
+do
+refuse act Wizard Class#3
+act Wizard Class#1
+settle
+size hand 0 2
+refuse act Wizard Class#1
+act Wizard Class#3
+settle
+size hand 0 2
+until 5.Draw
+target Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+=== two Cleric Classes: a gain of 0 stays 0, each adds one
+players 4
+bf 0 Cleric Class; Cleric Class; Soul Warden; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+life 0 23

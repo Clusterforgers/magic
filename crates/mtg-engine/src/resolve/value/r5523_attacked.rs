@@ -8,8 +8,8 @@ use super::Scope;
 use crate::choose::Target;
 
 impl Scope<'_> {
-    /// The opponents of the controller that a creature the controller attacked with this turn attacked, directly or
-    /// through a planeswalker they controlled as it was attacked, in turn order.
+    /// The opponents of the controller that a creature the controller attacked with this turn attacked, in turn order: the
+    /// players themselves, not those whose planeswalkers and battles alone were attacked (CR 508.6).
     pub(super) fn r5523_attacked_this_turn(&self) -> Vec<PlayerId> {
         let attacked: Vec<PlayerId> = self
             .state
@@ -21,8 +21,7 @@ impl Scope<'_> {
             })
             .filter_map(|record| match record.other {
                 Some(Target::Player(player)) => Some(player),
-                Some(Target::Object(_)) => record.other_shot.as_ref().map(|shot| shot.controller),
-                None => None,
+                Some(Target::Object(_)) | None => None,
             })
             .collect();
         self.state

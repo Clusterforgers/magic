@@ -198,7 +198,7 @@ fn a_rebuilt_engine_asks_what_the_original_asks_including_what_to_copy(
                     )
                 || !resolving
                     && matches!(&decision.kind, DecisionKind::ChooseCards(options)
-                        if options.text.starts_with("Tap any number of untapped creatures"));
+                        if options.text.starts_with("Tap any number of untapped "));
             if !outside {
                 assert_eq!(
                     resumed.decision(),

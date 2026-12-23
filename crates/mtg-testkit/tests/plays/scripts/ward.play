@@ -1,0 +1,122 @@
+=== ward asks the opponent, not its controller, and counters when it is not paid
+players 4
+bf 0 Adrix and Nev, Twincasters; Forest*3
+hand 0 Giant Growth
+bf 1 Swamp*2
+hand 1 Doom Blade
+do
+cast Giant Growth > Adrix and Nev, Twincasters
+stack 1
+settle
+pt Adrix and Nev, Twincasters 5/5
+pass
+cast Doom Blade > Adrix and Nev, Twincasters
+stack 2
+settle
+refuse y
+n
+stack 0
+count 0 Adrix and Nev, Twincasters 1
+zone gy 1 Doom Blade
+=== ward paid
+players 4
+bf 0 Adrix and Nev, Twincasters
+bf 2 Swamp*4
+hand 2 Doom Blade
+do
+pass
+pass
+cast Doom Blade > Adrix and Nev, Twincasters
+settle
+ask yes-no 2
+y
+settle
+zone gy 0 Adrix and Nev, Twincasters
+=== ward of a creature that left still counters, with life and the ability of a creature
+players 4
+bf 0 Amalia Benavides Aguirre; High Market
+bf 1 Prodigal Pyromancer
+do
+pass
+act Prodigal Pyromancer > Amalia Benavides Aguirre
+stack 2
+settle
+ask yes-no 1
+n
+settle
+life 1 20
+count 0 Amalia Benavides Aguirre 1
+=== ward paid with life one does not have
+players 4
+life 1 2
+bf 0 Amalia Benavides Aguirre
+bf 1 Prodigal Pyromancer
+do
+pass
+act Prodigal Pyromancer > Amalia Benavides Aguirre
+settle
+refuse y
+n
+stack 0
+count 0 Amalia Benavides Aguirre 1
+life 1 2
+=== two instances of ward trigger apart and each asks
+players 4
+bf 0 Hexing Squelcher; Hexing Squelcher; Grizzly Bears
+bf 1 Prodigal Pyromancer
+do
+pass
+act Prodigal Pyromancer > Grizzly Bears
+stack 3
+settle
+y
+settle
+y
+settle
+life 1 16
+damaged Grizzly Bears 1
+=== an Aura spell and a spell with two targets, both with ward
+players 4
+bf 0 Hexing Squelcher; Amalia Benavides Aguirre
+bf 1 Mountain*4
+hand 1 Arc Trail
+at 2 1 Main1
+do
+cast Arc Trail > Hexing Squelcher | Amalia Benavides Aguirre
+order
+stack 4
+settle
+y
+settle
+y
+settle
+n
+settle
+count 0 Hexing Squelcher 1
+count 0 Amalia Benavides Aguirre 1
+zone gy 1 Arc Trail
+=== ward by discarding: an empty hand cannot pay
+players 4
+bf 0 Maha, Its Feathers Night
+bf 1 Plains
+hand 1 Swords to Plowshares
+do
+pass
+cast Swords to Plowshares > Maha, Its Feathers Night
+settle
+refuse y
+n
+count 0 Maha, Its Feathers Night 1
+=== ward that sacrifices a permanent, a token too
+players 4
+bf 0 Mishra, Tamer of Mak Fawa
+bf 1 Prodigal Pyromancer; Swamp
+do
+pass
+act Prodigal Pyromancer > Mishra, Tamer of Mak Fawa
+settle
+y
+cards Swamp
+settle
+zone gy 1 Swamp
+damaged Mishra, Tamer of Mak Fawa 1

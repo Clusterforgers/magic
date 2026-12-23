@@ -1,0 +1,31 @@
+=== hexproof from opponents only, and an effect that does not target
+players 4
+bf 0 Swiftfoot Boots !a0.1; Grizzly Bears; Forest
+bf 1 Swamp*7
+hand 0 Giant Growth
+hand 1 Doom Blade; Damnation
+at 2 1 Main1
+do
+refuse cast Doom Blade > Grizzly Bears
+cast Damnation
+settle
+zone gy 0 Grizzly Bears
+=== a creature that is stolen with hexproof: its new controller may target it, the owner may not
+players 4
+bf 0 Slippery Bogle; Forest
+bf 1 Swamp*2; Mountain*8
+hand 0 Giant Growth
+hand 1 Insurrection
+at 2 1 Main1
+do
+cast Insurrection
+settle
+count 1 Slippery Bogle 1
+pass
+refuse cast Giant Growth > Slippery Bogle
+=== shroud stops its controller too
+players 4
+bf 0 Lightning Greaves !a0.1; Grizzly Bears; Forest
+hand 0 Giant Growth
+do
+refuse cast Giant Growth > Grizzly Bears

@@ -1,0 +1,88 @@
+=== first strike kills the blocker before it strikes back
+players 4
+bf 0 Fencing Ace
+bf 1 Memnite
+do
+until Att
+attack Fencing Ace>1
+until Blk
+block Memnite>Fencing Ace
+until Main2
+count 0 Fencing Ace 1
+zone gy 1 Memnite
+=== first strike gained after the first damage does not take the second away
+players 4
+bf 0 White Knight; Grizzly Bears; Mountain*2
+hand 0 Brute Strength; Kindled Fury
+do
+until Att
+attack White Knight>1; Grizzly Bears>2
+until First
+cast Kindled Fury > Grizzly Bears
+until Main2
+life 1 18
+life 2 17
+=== first strike lost after the first damage gives no second one
+players 4
+bf 0 White Knight
+hand 1 Snakeform
+bf 1 Island; Forest*2
+do
+until Att
+attack White Knight>1
+until First
+life 1 18
+pass
+cast Snakeform > White Knight
+until Main2
+life 1 18
+=== double strike lost between the two damages
+players 4
+bf 0 Fencing Ace; Swamp
+hand 1 Snakeform
+bf 1 Island; Forest*2
+do
+until Att
+attack Fencing Ace>1
+until First
+life 1 19
+pass
+cast Snakeform > Fencing Ace
+until Main2
+life 1 19
+=== double strike gained after a first striker struck lets it strike again
+players 4
+bf 0 White Knight; Mountain*2
+hand 0 Temur Battle Rage
+do
+until Att
+attack White Knight>1
+until First
+life 1 18
+cast Temur Battle Rage > White Knight
+until Main2
+life 1 16
+=== a creature without first strike that gains double strike after the first step deals damage once
+players 4
+bf 0 White Knight; Grizzly Bears; Mountain*2
+hand 0 Temur Battle Rage
+do
+until Att
+attack White Knight>1; Grizzly Bears>2
+until First
+cast Temur Battle Rage > Grizzly Bears
+until Main2
+life 1 18
+life 2 18
+=== combat damage triggers of a double striker happen twice
+players 4
+bf 0 Scroll Thief; Fireshrieker !a0.0
+do
+until Att
+attack Scroll Thief>1
+until First
+size hand 0 0
+settle
+size hand 0 1
+until Main2
+size hand 0 2

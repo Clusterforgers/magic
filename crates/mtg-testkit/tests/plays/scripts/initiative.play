@@ -1,0 +1,98 @@
+=== the initiative passes with combat damage, both ventures into Undercity
+players 4
+bf 0 Mountain*4
+bf 1 Grizzly Bears
+hand 0 Caves of Chaos Adventurer
+do
+cast Caves of Chaos Adventurer
+settle
+cards Forest
+settle
+until 2.Att
+attack Grizzly Bears>0
+until Dmg
+settle
+zone cmd 1 The Initiative; Undercity
+cards Forest
+settle
+until 5.Main1
+zone cmd 0 Undercity
+zone cmd 1 The Initiative; Undercity
+=== the player with the initiative leaves: the active player takes it
+players 4
+bf 0 Mountain*4
+hand 0 Caves of Chaos Adventurer
+do
+cast Caves of Chaos Adventurer
+settle
+cards Forest
+settle
+until 2.Main1
+concede 0
+settle
+zone cmd 1 The Initiative; Undercity
+=== venture with Nadaar twice: the first dungeon goes on, its last room completes it
+players 4
+bf 0 Plains*3
+hand 0 Nadaar, Selfless Paladin
+do
+cast Nadaar, Selfless Paladin
+settle
+opt Lost
+settle
+scry -
+settle
+until 5.Att
+attack Nadaar, Selfless Paladin>1
+settle
+opt 0
+settle
+count 0 Goblin 1
+=== the Ring: the bearer leaves, the next temptation names another, the fourth takes three life of each opponent
+players 4
+bf 0 Island*4; Grizzly Bears; Runeclaw Bear
+hand 0 Birthday Escape*4
+do
+cast Birthday Escape
+settle
+cards Grizzly Bears
+settle
+cast Birthday Escape
+settle
+cards Runeclaw Bear
+settle
+cast Birthday Escape
+settle
+cards Runeclaw Bear
+settle
+cast Birthday Escape
+settle
+cards Runeclaw Bear
+settle
+until Att
+attack Runeclaw Bear>1; Grizzly Bears>2
+settle
+cards Forest~1
+settle
+size hand 0 4
+until Dmg
+settle
+life 1 15
+life 2 15
+life 3 17
+=== the Ring-bearer is stolen: it is the bearer no more
+players 4
+bf 0 Island; Grizzly Bears; Day of Destiny
+bf 1 Mountain*3; Day of Destiny
+hand 0 Birthday Escape
+hand 1 Act of Treason
+do
+cast Birthday Escape
+settle
+pt Grizzly Bears 4/4
+until 2.Main1
+cast Act of Treason > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+until 3.Main1
+pt Grizzly Bears 2/2

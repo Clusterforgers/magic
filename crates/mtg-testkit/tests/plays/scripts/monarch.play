@@ -1,0 +1,50 @@
+=== combat damage by two creatures of two players, the draw, and the monarch leaves
+players 4
+bf 0 Palace Jailer; Plains*4
+bf 1 Grizzly Bears
+hand 0 Palace Jailer
+do
+cast Palace Jailer
+settle
+target Grizzly Bears
+settle
+zone exile Grizzly Bears
+until 1.End
+settle
+size hand 0 1
+until 2.Main1
+=== the monarch leaves the game on another's turn: the active player takes it
+players 4
+hand 0 Palace Jailer
+bf 0 Plains*4
+bf 2 Grizzly Bears
+do
+cast Palace Jailer
+settle
+target Grizzly Bears
+settle
+until 2.Main1
+concede 0
+settle
+until 2.End
+settle
+size hand 1 2
+count 2 Grizzly Bears 1
+=== a token made to attack takes the monarchy; two creatures damage the monarch
+players 4
+bf 0 Plains*4
+bf 1 Grizzly Bears; Runeclaw Bear
+hand 0 Palace Jailer
+do
+cast Palace Jailer
+settle
+target Runeclaw Bear
+settle
+until 2.Att
+attack Grizzly Bears>0
+until Dmg
+settle
+count 1 Runeclaw Bear 1
+until 2.End
+settle
+size hand 1 2

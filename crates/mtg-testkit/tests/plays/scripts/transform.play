@@ -1,0 +1,41 @@
+=== two transform abilities on the stack: the second does nothing
+players 4
+bf 0 Huntmaster of the Fells // Ravager of the Fells
+do
+until 2.Upkeep
+settle
+target p1
+settle
+life 1 18
+is Ravager of the Fells Trample
+=== a land that transforms as its cost is paid for is untapped, and hasty
+players 4
+bf 0 Westvale Abbey // Ormendahl, Profane Prince; Forest*5; Memnite*5
+do
+act Westvale Abbey#1
+settle
+untapped Ormendahl, Profane Prince
+pt Ormendahl, Profane Prince 9/7
+=== day and night: becomes night after a turn without spells, the daybound enter as night, two spells make day
+players 4
+bf 0 Brutal Cathar // Moonrage Brute
+hand 0 Memnite
+lib 0 Memnite*10
+do
+is Brutal Cathar Human
+until 2.Main1
+is Moonrage Brute FirstStrike
+until 3.Upkeep
+is Moonrage Brute Werewolf
+=== a daybound creature that enters at night enters transformed, its enters trigger is the other face's
+players 4
+bf 0 Tovolar, Dire Overlord // Tovolar, the Midnight Scourge; Plains*3
+hand 0 Brutal Cathar // Moonrage Brute
+bf 1 Grizzly Bears
+do
+until 5.Main1
+cast Brutal Cathar
+settle
+is Moonrage Brute FirstStrike
+stack 0
+count 1 Grizzly Bears 1

@@ -713,6 +713,7 @@ impl GameState {
                 r306_seen: 0,
                 r306_again: 0,
                 ending: false,
+                passed: Vec::new(),
             },
             priority: None,
             combat: CombatState::default(),

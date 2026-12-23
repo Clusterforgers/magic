@@ -51,8 +51,8 @@ pub(crate) fn passes_ahead(state: &GameState) -> &'static [DamagePass] {
 
 /// Damage `id` deals in `pass`; `None` if it is not on the battlefield or does not strike in this pass.
 ///
-/// A creature with first strike alone strikes in the first-strike step only, one with double strike in both,
-/// and every other creature in the regular step (CR 510.4).
+/// A creature with first strike or double strike strikes in the first-strike step; in the regular step strikes each that
+/// had neither as the first one began, and each that has double strike now (CR 510.4).
 pub(crate) fn strike_power(state: &GameState, id: ObjectId, pass: DamagePass) -> Option<u32> {
     let on_battlefield = state
         .object(id)
@@ -63,7 +63,8 @@ pub(crate) fn strike_power(state: &GameState, id: ObjectId, pass: DamagePass) ->
     let rules = keywords::damage_rules(state, id);
     let strikes = match pass {
         DamagePass::FirstStrike => rules.strikes_first(),
-        DamagePass::Regular => rules.strikes_regularly(),
+        // Losing first strike after striking gives no second strike, and gaining it then takes none away (CR 702.7c).
+        DamagePass::Regular => rules.double_strike || !state.combat().first_strikers.contains(&id),
     };
     if !strikes {
         return None;

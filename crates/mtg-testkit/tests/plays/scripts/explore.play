@@ -1,0 +1,90 @@
+=== explore twice, with a land and a nonland, and a trigger for each
+players 4
+bf 0 Wildgrowth Walker; Forest*3
+hand 0 Jadelight Ranger
+lib 0 Forest; Grizzly Bears; Mountain
+do
+cast Jadelight Ranger
+settle
+cards Grizzly Bears
+settle
+zone gy 0 Grizzly Bears
+on Jadelight Ranger +1/+1 1
+on Wildgrowth Walker +1/+1 2
+life 0 26
+=== an explorer that left: its last controller explores
+players 4
+bf 0 Forest*2; Wildgrowth Walker
+bf 1 Mountain
+hand 0 Merfolk Branchwalker
+hand 1 Lightning Bolt
+lib 0 Forest; Grizzly Bears
+do
+cast Merfolk Branchwalker
+pass
+pass
+pass
+pass
+stack 1
+pass
+cast Lightning Bolt > Merfolk Branchwalker
+settle
+zone gy 0 Merfolk Branchwalker
+size hand 0 1
+life 0 23
+=== explore with an empty library
+players 4
+bf 0 Forest*2; Wildgrowth Walker
+hand 0 Merfolk Branchwalker
+lib 0 -
+do
+cast Merfolk Branchwalker
+settle
+on Merfolk Branchwalker +1/+1 1
+life 0 23
+=== connive with a creature that left, and with an empty hand
+players 4
+bf 0 Raffine, Scheming Seer; Grizzly Bears; Runeclaw Bear
+bf 1 Mountain
+hand 1 Lightning Bolt
+lib 0 Forest*5
+do
+until Att
+attack Grizzly Bears>1; Runeclaw Bear>2
+target Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+size hand 0 0
+stack 0
+=== the amass that makes an Army, with a doubler and with an Army of another kind
+players 4
+bf 0 Doubling Season; Island*2
+hand 0 Lazotep Plating
+do
+cast Lazotep Plating
+settle
+cards Zombie Army~1
+settle
+count 0 Zombie Army 1
+on Zombie Army +1/+1 2
+=== amass with two Armies chooses one, and a creature type is added
+players 4
+bf 0 Island*2; Aven Eternal
+hand 0 Lazotep Plating
+do
+cast Lazotep Plating
+settle
+count 0 Zombie Army 1
+pt Zombie Army 1/1
+=== surveil and mill replaced, mill more than there is
+players 4
+bf 0 Bruvac the Grandiloquent; Island*4
+hand 0 Tome Scour
+lib 1 Forest*7
+do
+cast Tome Scour > p1
+settle
+size lib 1 0
+size gy 1 7
+alive 1

@@ -1089,8 +1089,8 @@ fn a_planeswalker_that_leaves_the_battlefield_leaves_the_attackers_aimed_at_it_a
         .collect();
     assert_eq!(
         defenders,
-        [None, Some(PlayerId(0))],
-        "nobody may block an attacker aimed at nothing"
+        [Some(PlayerId(0)), Some(PlayerId(0))],
+        "the one opponent may still block an attacker aimed at nothing"
     );
 }
 

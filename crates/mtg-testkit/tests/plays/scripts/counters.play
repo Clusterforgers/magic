@@ -1,0 +1,123 @@
+=== Hardened Scales, Winding Constrictor and Doubling Season with enters-with counters
+players 4
+bf 0 Hardened Scales; Winding Constrictor; Forest*4
+hand 0 Servant of the Scale
+do
+cast Servant of the Scale
+settle
+on Servant of the Scale +1/+1 3
+=== Vorinclex halves an opponent's counters, rounded down, poison too
+players 4
+bf 0 Vorinclex, Monstrous Raider
+bf 1 Forest*2; Grizzly Bears; Plague Stinger
+hand 1 Battlegrowth
+at 2 1 Main1
+do
+cast Battlegrowth > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+until Att
+attack Plague Stinger>2
+until Main2
+counters 2 poison 0
+=== an opponent's planeswalker enters under Vorinclex with half its loyalty
+players 4
+bf 0 Vorinclex, Monstrous Raider
+bf 1 Island*3
+hand 1 Jace Beleren
+at 2 1 Main1
+do
+cast Jace Beleren
+settle
+on Jace Beleren loyalty 1
+=== proliferate: each kind, players and permanents, any number
+players 4
+bf 0 Grizzly Bears !p1; Jace Beleren; Swamp*5
+bf 1 Runeclaw Bear !m1; Memnite
+poison 1 3
+poison 2 1
+hand 0 Spread the Sickness
+do
+cast Spread the Sickness > Memnite
+settle
+cards Grizzly Bears; Jace Beleren; Runeclaw Bear
+settle
+n
+settle
+y
+settle
+counters 1 poison 3
+counters 2 poison 2
+on Jace Beleren loyalty 4
+zone gy 1 Memnite; Runeclaw Bear
+on Grizzly Bears +1/+1 2
+=== infect and wither with a planeswalker, indestructible and 0 toughness
+players 4
+bf 0 Blightsteel Colossus
+bf 1 Darksteel Colossus; Jace Beleren
+do
+until Att
+attack Blightsteel Colossus>1
+until Blk
+block Darksteel Colossus>Blightsteel Colossus
+until Main2
+count 0 Blightsteel Colossus 1
+count 1 Darksteel Colossus 0
+counters 1 poison 0
+=== ten poison counters lose, with infect and lifelink at the table
+players 4
+poison 1 9
+bf 0 Plague Stinger
+do
+until Att
+attack Plague Stinger>1
+until Main2
+left 1
+=== toxic adds up and is no damage
+players 4
+bf 0 Bilious Skulldweller; Basilisk Collar !a0.0
+do
+until Att
+attack Bilious Skulldweller>1
+until Main2
+life 1 19
+counters 1 poison 1
+life 0 21
+=== +1/+1 and -1/-1 counters cancel after a persist trigger looked back
+players 4
+bf 0 Kitchen Finks !p1; Swamp*2
+bf 1 Contagion Engine
+hand 0 Last Gasp
+do
+cast Last Gasp > Kitchen Finks
+settle
+count 0 Kitchen Finks 1
+=== The Ozolith takes counters of a creature that died and of one that was bounced
+players 4
+bf 0 The Ozolith; Grizzly Bears !p3; Young Wolf !p1; Swamp*4
+hand 0 Damnation
+do
+cast Damnation
+settle
+on The Ozolith +1/+1 4
+until 5.Begin
+settle
+on The Ozolith +1/+1 4
+=== The Ozolith and persist: the creature that comes back has no counters
+players 4
+bf 0 The Ozolith; Kitchen Finks !p1; Swamp*4
+hand 0 Damnation
+do
+cast Damnation
+settle
+on The Ozolith +1/+1 1
+pt Kitchen Finks 2/1
+=== Everlasting Torment: damage to creatures as -1/-1 counters, by a noncreature source too
+players 4
+bf 0 Everlasting Torment; Mountain
+bf 1 Colossal Dreadmaw
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Colossal Dreadmaw
+settle
+on Colossal Dreadmaw -1/-1 3

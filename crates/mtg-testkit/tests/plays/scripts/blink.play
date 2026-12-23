@@ -1,0 +1,85 @@
+=== Banisher Priest leaves before its trigger resolves: nothing is exiled
+players 4
+bf 0 Plains*3
+bf 1 Colossal Dreadmaw; Swamp*2
+hand 0 Banisher Priest
+hand 1 Doom Blade
+do
+cast Banisher Priest
+settle
+target Colossal Dreadmaw
+pass
+cast Doom Blade > Banisher Priest
+settle
+count 1 Colossal Dreadmaw 1
+=== Oblivion Ring leaves before its trigger resolves: the permanent is gone for good
+players 4
+bf 0 Plains*3
+bf 1 Colossal Dreadmaw; Forest*2
+hand 0 Oblivion Ring
+hand 1 Naturalize
+do
+cast Oblivion Ring
+settle
+target Colossal Dreadmaw
+pass
+cast Naturalize > Oblivion Ring
+settle
+zone exile Colossal Dreadmaw
+=== a creature blinked is a new object: counters, Auras, damage and summoning sickness
+players 4
+bf 0 Prodigal Pyromancer !p2 !d1; Pacifism !a0.0; Plains*5; Rancor !a0.0
+hand 0 Restoration Angel
+do
+cast Restoration Angel
+settle
+target Prodigal Pyromancer
+settle
+y
+settle
+pt Prodigal Pyromancer 1/1
+damaged Prodigal Pyromancer 0
+zone gy 0 Pacifism
+zone hand 0 Rancor
+cannot Prodigal Pyromancer
+=== a stolen creature exiled by Flickerwisp comes back to its owner; a token does not come back
+players 4
+bf 0 Plains*3; Mind Control !a1.0
+bf 1 Colossal Dreadmaw
+hand 0 Flickerwisp
+at 5 0 Main1
+do
+cast Flickerwisp
+settle
+target Colossal Dreadmaw
+settle
+until 6.Upkeep
+count 1 Colossal Dreadmaw 1
+zone gy 0 Mind Control
+=== Undying Malice on a stolen creature: back to its owner with a counter
+players 4
+bf 0 Swamp*3; Mind Control !a1.0
+bf 1 Colossal Dreadmaw
+hand 0 Undying Malice; Doom Blade
+at 5 0 Main1
+do
+cast Undying Malice > Colossal Dreadmaw
+settle
+cast Doom Blade > Colossal Dreadmaw
+settle
+count 1 Colossal Dreadmaw 1
+on Colossal Dreadmaw +1/+1 1
+tapped Colossal Dreadmaw
+=== Banisher Priest stolen and its first controller out of the game: the exiled card is back as the Priest leaves
+players 4
+bf 0 Banisher Priest; Plains*3
+bf 1 Colossal Dreadmaw
+hand 0 Banisher Priest
+do
+cast Banisher Priest
+settle
+target Colossal Dreadmaw
+settle
+zone exile Colossal Dreadmaw
+concede 0
+count 1 Colossal Dreadmaw 1

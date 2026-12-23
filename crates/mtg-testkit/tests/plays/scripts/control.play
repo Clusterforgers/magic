@@ -1,0 +1,142 @@
+=== Sower of Temptation leaves in response: control never changes
+players 4
+bf 0 Island*4
+bf 1 Colossal Dreadmaw; Swamp*2
+hand 0 Sower of Temptation
+hand 1 Doom Blade
+do
+cast Sower of Temptation
+settle
+target Colossal Dreadmaw
+pass
+cast Doom Blade > Sower of Temptation
+settle
+count 1 Colossal Dreadmaw 1
+count 0 Colossal Dreadmaw 0
+=== two thieves one after the other: the first comes back when the second ends
+players 4
+bf 0 Island*5
+bf 1 Colossal Dreadmaw
+bf 2 Mountain*3
+hand 0 Mind Control
+hand 2 Act of Treason
+do
+cast Mind Control > Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+until 3.Main1
+cast Act of Treason > Colossal Dreadmaw
+settle
+count 2 Colossal Dreadmaw 1
+until Att
+attack Colossal Dreadmaw>0
+until 4.Main1
+count 0 Colossal Dreadmaw 1
+life 0 14
+=== the thief leaves the game: the creature goes home, a creature of the one who left goes with them
+players 4
+bf 0 Island*5; Grizzly Bears
+bf 1 Colossal Dreadmaw
+bf 2 Mind Control !a0.5
+hand 0 Mind Control
+do
+count 2 Grizzly Bears 1
+cast Mind Control > Colossal Dreadmaw
+settle
+concede 0
+count 1 Colossal Dreadmaw 1
+count 2 Grizzly Bears 0
+count 2 Mind Control 0
+zone gy 2 Mind Control
+=== a permanent given away by Bazaar Trader is exiled when its new controller's grant has no end and the owner stays
+players 4
+bf 0 Bazaar Trader; Grizzly Bears
+do
+act Bazaar Trader > p2 | Grizzly Bears
+settle
+count 2 Grizzly Bears 1
+concede 2
+count 0 Grizzly Bears 1
+=== a creature put onto the battlefield under another's control is exiled as that player leaves
+players 4
+bf 0 Puppeteer Clique; Swamp*5
+hand 0 Reanimate
+gy 1 Colossal Dreadmaw
+do
+cast Reanimate > Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+concede 0
+zone exile Colossal Dreadmaw
+=== an attacker stolen in combat is out of combat, the Aura moves its control at once
+players 4
+bf 0 Colossal Dreadmaw
+bf 1 Mountain*5
+hand 1 Act of Aggression
+do
+until Att
+attack Colossal Dreadmaw>1
+pass
+cast Act of Aggression > Colossal Dreadmaw
+settle
+attacking Colossal Dreadmaw>no
+untapped Colossal Dreadmaw
+until 2.Main1
+life 1 20
+=== exchange of control with a creature that is gone does nothing
+players 4
+bf 0 Island*2
+bf 1 Colossal Dreadmaw; Swamp*2
+hand 0 Gilded Drake
+hand 1 Doom Blade
+do
+cast Gilded Drake
+settle
+target Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+count 1 Gilded Drake 1
+=== Homeward Path gives back, a permanent stolen for good too
+players 4
+bf 0 Homeward Path; Island*5
+bf 1 Colossal Dreadmaw; Homeward Path
+hand 0 Mind Control
+do
+cast Mind Control > Colossal Dreadmaw
+settle
+pass
+act Homeward Path
+settle
+count 1 Colossal Dreadmaw 1
+=== stolen in one's own turn is summoning sick, with haste given it is not
+players 4
+bf 0 Island*5
+bf 1 Llanowar Elves; Prodigal Pyromancer
+hand 0 Mind Control
+do
+cast Mind Control > Prodigal Pyromancer
+settle
+cannot Prodigal Pyromancer
+until 2.Main1
+pass
+pass
+pass
+until 5.Main1
+can Prodigal Pyromancer
+=== the legend rule: one kept by its controller, others by others are no matter, and dies triggers
+players 4
+bf 0 Isamaru, Hound of Konda; Blood Artist; Island*4
+bf 1 Isamaru, Hound of Konda
+hand 0 Clone
+do
+cast Clone
+settle
+cards Isamaru, Hound of Konda~1
+settle
+cards Isamaru, Hound of Konda~1
+settle
+target p1
+settle
+count 0 Isamaru, Hound of Konda 1
+count 1 Isamaru, Hound of Konda 1
+life 1 19

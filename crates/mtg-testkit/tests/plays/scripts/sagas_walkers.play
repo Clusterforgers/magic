@@ -1,0 +1,44 @@
+=== a Saga with an extra lore counter does both chapters; the last chapter is answered with its destruction
+players 4
+bf 0 History of Benalia; Plains*3
+do
+until 5.Main1
+settle
+on History of Benalia lore 2
+until 9.Main1
+settle
+zone gy 0 History of Benalia
+count 0 Knight 2
+=== Proliferate on a Saga: the chapter triggers, the sacrifice waits for the last chapter
+players 4
+bf 0 Plains*3; Swamp*5
+hand 0 History of Benalia; Spread the Sickness
+bf 1 Memnite
+do
+cast History of Benalia
+settle
+count 0 Knight 1
+cast Spread the Sickness > Memnite
+settle
+cards History of Benalia
+settle
+on History of Benalia lore 2
+count 0 Knight 2
+count 0 History of Benalia 1
+=== a planeswalker activates once a turn, twice with its loyalty to 0, and an opponent's turn is no time
+players 4
+bf 0 Jace Beleren; Forest
+do
+act Jace Beleren#0
+settle
+refuse act Jace Beleren#1
+until 2.Main1
+cannot Jace Beleren
+=== a stolen planeswalker may be activated again by its new controller
+players 4
+bf 0 Jace Beleren; Island*7; Bazaar Trader
+do
+act Jace Beleren#1 > p0
+settle
+on Jace Beleren loyalty 2
+size hand 0 1

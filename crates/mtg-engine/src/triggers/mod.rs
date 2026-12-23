@@ -5,6 +5,7 @@
 //! and an engine rebuilt from it carries on (`docs/cards-dsl.md`, Triggers, replacement and layers).
 
 mod cause_of;
+mod counter_putters;
 mod delayed;
 mod detect;
 #[cfg(test)]

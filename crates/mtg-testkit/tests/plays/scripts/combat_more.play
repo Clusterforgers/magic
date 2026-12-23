@@ -1,0 +1,64 @@
+=== Isshin doubles attack triggers of others' attackers too, not triggers of damage
+players 4
+bf 0 Isshin, Two Heavens as One; Hanweir Garrison
+do
+until Att
+attack Hanweir Garrison>1
+settle
+opt 0
+settle
+opt 0
+settle
+count 0 Human 4
+until Main2
+life 1 14
+=== Scourge of the Throne: dethrone at a planeswalker's controller is none
+players 4
+bf 0 Scourge of the Throne; Grizzly Bears
+bf 1 Jace Beleren
+do
+until Att
+attack Scourge of the Throne>Jace Beleren
+settle
+on Scourge of the Throne +1/+1 0
+=== Scourge of the Throne: the player with the most life, tied; the second combat only once
+players 4
+bf 0 Scourge of the Throne; Grizzly Bears
+do
+until Att
+attack Scourge of the Throne>1; Grizzly Bears>2
+settle
+on Scourge of the Throne +1/+1 1
+untapped Grizzly Bears
+until EndC
+until Att
+attack Scourge of the Throne>2
+settle
+on Scourge of the Throne +1/+1 1
+until 2.Main1
+life 1 14
+life 2 12
+=== Professional Face-Breaker: one Treasure for each player damaged, whatever the number of creatures
+players 4
+bf 0 Professional Face-Breaker; Memnite; Grizzly Bears
+do
+until Att
+attack Professional Face-Breaker>1; Memnite>1; Grizzly Bears>2
+until Dmg
+settle
+count 0 Treasure 2
+=== Seize the Day in the second main phase: a combat and a main phase after it
+players 4
+bf 0 Mountain*4; Grizzly Bears
+hand 0 Seize the Day
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+cast Seize the Day > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+until 2.Main1
+life 1 16

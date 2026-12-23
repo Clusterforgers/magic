@@ -520,8 +520,8 @@ fn an_unblocked_creature_goes_on_attacking_a_planeswalker_that_left_and_deals_no
     assert!(attackers[0].attacks_nothing());
     assert_eq!(
         attackers[0].defender(driver.state()),
-        None,
-        "nobody may block it"
+        Some(pid(1)),
+        "the one opponent may still block it (CR 506.4c)"
     );
     driver.idle_until(2, Step::EndCombat)?;
     assert_eq!(life(&driver, 1), 20, "it was not redirected to the player");

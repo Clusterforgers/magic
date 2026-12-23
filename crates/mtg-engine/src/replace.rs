@@ -87,7 +87,8 @@ pub fn process(
         || crate::rule_flips::r_moves_possible(state))
         || proposed.is_empty()
     {
-        let events = crate::r6500_caps::r6500_capped(state, proposed.clone());
+        let events = damage_counters::apart(state, proposed.clone());
+        let events = crate::r6500_caps::r6500_capped(state, events);
         return r4708_reveal::r4708_reveals(state, proposed, events, journal);
     }
     // A card that enters as one of its faces (a land played as one, a card put onto the battlefield transformed)
@@ -117,7 +118,8 @@ pub fn process(
                 || r6603_transforms::r6603_turns_up_replacement(state, event)
         })
     {
-        let events = crate::r6500_caps::r6500_capped(state, proposed.clone());
+        let events = damage_counters::apart(state, proposed.clone());
+        let events = crate::r6500_caps::r6500_capped(state, events);
         return r4708_reveal::r4708_reveals(state, proposed, events, journal);
     }
     let original = proposed.clone();
@@ -620,8 +622,13 @@ enum Unit {
     },
     /// A player would lose life by an effect (not by damage, which is `Damage`).
     LifeLoss { player: PlayerId },
-    /// Counters would be put on a permanent or a player.
-    Counters { on: Target, counter: CounterKind },
+    /// Counters would be put on a permanent or a player: by `by` when they are the result of damage
+    /// (`damage_counters`), else by the cause of the batch.
+    Counters {
+        on: Target,
+        counter: CounterKind,
+        by: Option<PlayerId>,
+    },
     /// A player would gain life.
     Life { player: PlayerId },
     /// A player would draw a card.
@@ -1203,6 +1210,7 @@ impl Pass<'_> {
                 Unit::Counters {
                     on: *on,
                     counter: counter.clone(),
+                    by: None,
                 }
             }
             Event::LifeGained { player, .. } => Unit::Life { player: *player },
@@ -1505,6 +1513,7 @@ impl Pass<'_> {
                 Unit::Counters {
                     on: put,
                     counter: kind,
+                    by: put_by,
                 },
             ) => {
                 if let Some(keyword) = r113_keyword
@@ -1513,6 +1522,10 @@ impl Pass<'_> {
                     return Ok(false);
                 }
                 let putting = self.putting(*put);
+                let putting = Putting {
+                    player: put_by.or(putting.player),
+                    ..putting
+                };
                 let putter_fits = match (by, putting.player) {
                     (None, _) => true,
                     (Some(by), Some(player)) => scope.players(by)?.contains(&player),
@@ -1663,7 +1676,10 @@ impl Pass<'_> {
     #[allow(clippy::too_many_lines)]
     fn candidates(&self, at: usize) -> Result<Vec<Candidate>, EngineError> {
         let slot = &self.slots[at];
-        let unit = self.unit(&slot.item);
+        let mut unit = self.unit(&slot.item);
+        if let Unit::Counters { by, .. } = &mut unit {
+            *by = self.damage_putter(at);
+        }
         if unit == Unit::Other || slot.frozen {
             return Ok(Vec::new());
         }
@@ -2597,6 +2613,7 @@ impl Pass<'_> {
                     r109_tokens_enter::Split::Done => continue,
                     r109_tokens_enter::Split::Unseen(more) => return Ok(Run::R109Restart(more)),
                 }
+                self.split_damage(at);
                 at += 1;
                 continue;
             } else {
@@ -4081,14 +4098,16 @@ impl Pass<'_> {
     fn begin_copy(&mut self, at: usize, copy: BecameCopy, applied: &[Origin]) {
         let mut inherited = applied.to_vec();
         inherited.dedup();
+        let (object, definition) = (copy.object, copy.definition.clone());
         self.slots.insert(
             at + 1,
             Slot {
                 item: Item::One(Event::BecameCopy(copy)),
-                applied: inherited,
+                applied: inherited.clone(),
                 frozen: false,
             },
         );
+        self.begin_copied_counters(at, object, &definition, &inherited);
     }
 
     /// What `controller` has the card `entering` copy as it enters (CR 614.1c, 707.9): any permanent `of` selects, none
@@ -4791,7 +4810,9 @@ fn zone_word(zone: Zone) -> &'static str {
     }
 }
 
+mod copied_counters;
 mod cost_counters;
+mod damage_counters;
 mod day;
 mod r304_as_enters;
 mod r614_enters_then;

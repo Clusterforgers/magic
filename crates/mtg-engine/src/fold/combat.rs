@@ -52,12 +52,14 @@ fn damage_object(
     deathtouch: bool,
     form: DamageForm,
 ) -> Result<(), EngineError> {
-    let walker = state
-        .object(id)
-        .is_some_and(|o| o.base_types().contains(CardType::Planeswalker));
-    let battle = state
-        .object(id)
-        .is_some_and(|o| o.base_types().contains(CardType::Battle));
+    // One that an effect made something else (Sarkhan, the Dragonspeaker as a Dragon) loses no counters.
+    let is = |ty: CardType| {
+        state
+            .object(id)
+            .is_some_and(|o| o.base_types().contains(ty))
+            && characteristics(state, id).is_some_and(|c| c.types.contains(ty))
+    };
+    let (walker, battle) = (is(CardType::Planeswalker), is(CardType::Battle));
     let creature =
         !(walker || battle) || characteristics(state, id).is_some_and(|c| c.is_creature());
     // Any damage from a source with deathtouch marks a creature for destruction (CR 704.5h).
@@ -72,7 +74,7 @@ fn damage_object(
     // Wither and infect: the damage to a creature is -1/-1 counters, not damage marked (CR 120.3d).
     let counters = creature && form.makes_counters();
     if creature {
-        if !counters {
+        if !counters && form != DamageForm::CountersApart {
             perm.damage = perm.damage.saturating_add(amount);
             if amount > 0 {
                 let from = perm.damage_by.entry(source).or_default();
