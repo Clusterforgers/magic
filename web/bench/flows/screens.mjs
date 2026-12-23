@@ -150,15 +150,21 @@ export const SCREENS = [
   },
   {
     id: 'builder-add',
-    goal: 'Add Goblin Guide to this deck.',
+    goal: 'Add the card Delver of Secrets to this deck.',
     asks: /deck|card/i,
     weight: 3,
     dev: true,
     path: '/dev/builder?deck=mixed',
-    shows: 'css input[placeholder^="Search by name"]',
-    steps: ['css input[placeholder^="Search by name"] = Goblin Guide', 'button Add Goblin Guide*'],
+    shows: 'tab Stats*',
+    steps: ['css input[placeholder^="Search by name"] = Delver', 'button Add Delver of Secrets*'],
     fewest: { clicks: 2, questions: 2 },
-    done: ({ page }) => says(page, /46 cards/),
+    touch: [
+      'button Search',
+      'css input[placeholder^="Search by name"] = Delver',
+      'button Add Delver of Secrets*',
+    ],
+    done: async ({ page }) =>
+      (await says(page, /46 cards/)) || (await page.getByRole('button', { name: 'Deck 46' }).count()) > 0,
   },
   {
     id: 'builder-stats',

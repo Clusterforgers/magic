@@ -6,6 +6,7 @@ export const KLM = {
   press: 200,
   key: 280,
   home: 400,
+  scroll: 500,
   mouse: { base: 230, perBit: 166 },
   touch: { base: 150, perBit: 110 },
 }
@@ -30,6 +31,7 @@ export function expertTime(steps, window, device = 'mouse') {
       total += KLM.key
       continue
     }
+    if (step.scrolled === true) total += KLM.scroll
     const distance = Math.hypot(step.x - at.x, step.y - at.y)
     travel += distance
     total += pointing(distance, step.size, device) + KLM.press

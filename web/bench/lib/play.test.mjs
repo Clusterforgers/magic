@@ -1,0 +1,33 @@
+// Goal: a step's line reads as the press, the text or the repeat it names, and a version gets the ways its commits have.
+import { expect, test } from 'vitest'
+import { stepOf, waysOf } from './play.mjs'
+
+test.each([
+  ['button Confirm*', { target: 'button Confirm*' }],
+  ['card Hill Giant @1 #2', { target: 'card Hill Giant @1 #2' }],
+  ['field Name = Ada', { target: 'field Name', text: 'Ada' }],
+  ['css main input = a = b', { target: 'css main input', text: 'a = b' }],
+  ['pick Elf until button Confirm*', { target: 'pick Elf', until: 'button Confirm*' }],
+])('%s', (line, step) => {
+  expect(stepOf(line)).toEqual(step)
+})
+
+test.each([
+  ['before the change', [], ['old']],
+  ['after the change', ['c1'], ['new']],
+  ['with a second way beside it', ['c1', 'c2'], ['new', 'quick']],
+])('a version %s', (_, commits, names) => {
+  const flow = {
+    ways: [
+      { name: 'old', until: 'c1' },
+      { name: 'new', since: 'c1' },
+      { name: 'quick', since: 'c2' },
+    ],
+  }
+  expect(waysOf(flow, (commit) => commits.includes(commit)).map((way) => way.name)).toEqual(names)
+})
+
+test('a flow with one path has it on every version', () => {
+  const ways = waysOf({ steps: ['pass'], touch: ['button Go'] }, () => false)
+  expect(ways).toEqual([{ name: 'path', steps: ['pass'], touch: ['button Go'] }])
+})

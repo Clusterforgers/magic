@@ -47,7 +47,8 @@ export function judgeFlow(flow, sizes) {
     measures[one.id] = { ...over, verdict: word }
     const sign = one.better === 'less' ? 1 : -1
     const at = one.main ? Object.entries(bySize).filter(([, each]) => sign * mean(each) >= one.flow) : []
-    if (word === 'worse' || at.length > 0)
+    // A noisy measure needs many flows to say anything, so it names no flow.
+    if ((word === 'worse' && one.noisy !== true) || at.length > 0)
       worse.push({
         id: one.id,
         name: one.name,
@@ -108,17 +109,12 @@ export function judge(flows, sizes, readers) {
   const worse = each.filter((one) => one.worse.length > 0)
   const found = Object.values(measures)
   const often = worse.some((one) => one.flow.weight === 3 && one.worse.some((change) => change.main))
+  const lost = worse.some((one) => one.worse[0].id === 'finished')
+  const [gains, losses] = ['better', 'worse'].map((word) => found.filter((one) => one.verdict === word))
   let word = 'mixed'
-  if (found.some((one) => one.main && one.verdict === 'worse')) word = 'worse'
-  else if (
-    found.some((one) => one.main && one.verdict === 'better') &&
-    !found.some((one) => one.verdict === 'worse') &&
-    !often
-  )
-    word = 'better'
-  else if (!found.some((one) => ['better', 'worse'].includes(one.verdict)) && worse.length === 0)
-    word = 'no difference'
-  if (worse.some((one) => one.worse[0].id === 'finished') && word !== 'worse') word = 'worse'
+  if (lost || (losses.length > 0 && gains.length === 0)) word = 'worse'
+  else if (gains.some((one) => one.main) && losses.length === 0 && !often) word = 'better'
+  else if (gains.length === 0 && losses.length === 0 && worse.length === 0) word = 'no difference'
   return { verdict: word, measures, each, worse }
 }
 

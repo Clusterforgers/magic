@@ -24,3 +24,8 @@ test('a question costs the time to decide and a press its own', () => {
 test('the travel starts in the middle and goes from target to target', () => {
   expect(expertTime([step(500, 500, 40), step(800, 500, 40)], window).travel).toBe(400)
 })
+
+test('a target out of sight costs a scroll', () => {
+  const hidden = { ...step(500, 400, 40), scrolled: true }
+  expect(expertTime([hidden], window).ms).toBe(KLM.scroll + KLM.press)
+})

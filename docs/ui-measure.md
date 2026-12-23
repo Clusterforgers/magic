@@ -11,28 +11,31 @@ node web/bench/readers.mjs prepare --run <dir>           # the pictures and goal
 node web/bench/readers.mjs score --run <dir>             # their answers, scored into the report
 ```
 
-| Option | Does |
-|---|---|
-| `--out <dir>` | where the report goes (default `web/bench/out/<a>-<b>`, not committed) |
-| `--only <ids>` | these flows only; the report says it is partial |
-| `--flows <file>` | flows from another file (the holdout) |
+| Option             | Does                                                                      |
+| ------------------ | ------------------------------------------------------------------------- |
+| `--out <dir>`      | where the report goes (default `web/bench/out/<a>-<b>`, not committed)    |
+| `--only <ids>`     | these flows only; the report says it is partial                           |
+| `--flows <file>`   | flows from another file (the holdout)                                     |
 | `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose) |
-| `--repeats <n>` | plays of each flow at each size on each version (default 2) |
+| `--repeats <n>`    | plays of each flow at each size on each version (default 1)               |
 
+- A run over every flow takes about nine minutes for two versions on four cores, builds apart.
 - A version is a commit. Its web is built as it ships and once more with the development pages; its server is `cargo build --example bench_table`. Builds are kept by content in `~/.cache/magic-bench` (`MTG_BENCH_CACHE`), so versions with the same crates share one server and a second run builds nothing.
-- `bench_table` (`crates/mtg-server/examples/`) is the real server plus one address that starts a game from named cards. An example never enters a release build. The runner lays its own copy over the ref it builds.
+- `bench_table` (`crates/mtg-server/examples/`) is the real server plus one address that starts a game from named cards. An example never enters a release build. The runner lays its own copy over the ref it builds. The server is built unoptimised: from nothing in about four minutes, the web in about two.
 - Both versions get the same tables, the same card records and the same seats across, and are played in turn by the same worker, the first of the pair alternating, so a busy machine slows both alike.
 - Sizes: 1400x900 and 1280x720 with a mouse, 390x844 with touch.
 
 ## Flows
 
-A flow is one thing a player wants: a start, a goal in plain words, the steps, the fewest presses and a check that the goal was reached in the game itself (the view of the seat across or the answers the page sent), never in the page's words.
+A flow is one thing a player wants: a start, a goal in plain words, the steps, the fewest presses and a check that the goal was reached in the game itself (the view of the seat across or the answers the page sent). The pages beside the table are checked by their address, the state of a control or the words that say it is done.
 
 - `flows/table.mjs`: real games. Every kind of question of `DecisionKind` has a flow. `weight` says how often a case comes up: 3 every turn, 2 most games, 1 rarely; the means over all flows are weighted by it, so a gain on rare cards cannot hide a loss on common ones.
 - `flows/screens.mjs`: the pages beside the table.
-- A step names what a player sees (`hand Doom Blade`, `card Hill Giant @1`, `button Confirm`), not a place in the page's code. `button A|B` takes the first of the names that is there.
+- A step names what a player sees (`hand Doom Blade`, `card Hill Giant @1`, `button Confirm`), not a place in the page's code. `button A|B` takes the first of the names that is there, a trailing `*` matches the start of a name, `field L = text` types.
+- `pick Elf until button Confirm*` presses again while Confirm stays off, for a version whose first press only shows the card. `pass`, always last, presses the main button for as long as the goal is not reached, so the passes a version asks for are counted and not assumed.
+- `touch` holds the steps of a phone where it has another path. A target outside its scrolling list is scrolled to, as a player would
 - A flow whose path changes on purpose gets a second entry in `ways` with `since` (and the old one `until`) the commit that changed it. The runner takes the ways a version has, plays each and keeps the one with the least expert time. No number of a flow is ever written by hand except `fewest`.
-- `lead` plays up to the question a flow is about over the seat's socket, so what comes before is the same on both versions and is not measured.
+- `lead` in the flow's file plays up to the question a flow is about over the seat's socket, so what comes before is the same on both versions and is not measured.
 
 ### Fewest
 
@@ -40,36 +43,40 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 
 ## Measures
 
-| Measure | Read from | Better | Matters in a flow | Matters over all |
-|---|---|---|---|---|
-| Clicks | presses until the goal is reached | less | 1 | 0.1 |
-| Questions one after another | steps at which a new question or window waits for the player | less | 1 | 0.1 |
-| Windows opened | dialogs, menus, sheets and choice windows that appear | less | 1 | 0.1 |
-| Expert time | the model below | less | 200 ms | 100 ms |
-| New words to read | words a press brings on screen, outside cards and the log | less | 5 | 2 |
-| Boxes that moved | controls, cards and regions that stand elsewhere (over 4 px) after a press | less | 3 | 1 |
-| Layout shift | the browser's layout-shift score over the flow | less | 0.05 | 0.02 |
-| Click to first change | the click to the first frame with a change, the middle one of the flow | less | 50 ms | 20 ms |
-| Accessibility faults | elements axe-core faults (WCAG 2 A and AA) on the start screen | less | 1 | 0.2 |
-| Contrast faults | those of them that are about contrast | less | 1 | 0.2 |
-| Smallest side pressed | the smaller exposed side of the smallest target on the path | more | 4 px | 2 px |
-| Controls under 44 px | on the start screen, touch only | less | 1 | 0.5 |
-| First click right | readers | more | 25 points | 5 points |
-| Question understood | readers | more | 25 points | 5 points |
+| Measure                     | Read from                                                                        | Better | Matters in a flow | Matters over all |
+| --------------------------- | -------------------------------------------------------------------------------- | ------ | ----------------- | ---------------- |
+| Clicks                      | presses until the goal is reached                                                | less   | 1                 | 0.1              |
+| Questions one after another | steps at which a new question or window waits for the player                     | less   | 1                 | 0.1              |
+| Windows opened              | dialogs, menus, sheets and choice windows that appear                            | less   | 1                 | 0.1              |
+| Expert time                 | the model below                                                                  | less   | 200 ms            | 100 ms           |
+| New words to read           | words a press brings on screen, outside cards and the log                        | less   | 5                 | 2                |
+| Boxes that moved            | controls, cards and regions that stand elsewhere (over 4 px) after a press       | less   | 3                 | 1                |
+| Boxes moving by themselves  | controls, cards and regions that move at the start while nobody presses anything | less   | 1                 | 0.1              |
+| Layout shift                | the browser's layout-shift score over the flow                                   | less   | 0.05              | 0.02             |
+| Click to first change       | the click to the first frame with a change, the middle one of the flow           | less   | 50 ms             | 20 ms            |
+| Accessibility faults        | elements axe-core faults (WCAG 2 A and AA) on the start screen                   | less   | 1                 | 0.2              |
+| Contrast faults             | those of them that are about contrast                                            | less   | 1                 | 0.2              |
+| Smallest side pressed       | the smaller exposed side of the smallest target on the path                      | more   | 4 px              | 2 px             |
+| Controls under 44 px        | on the start screen, touch only                                                  | less   | 1                 | 0.5              |
+| First click right           | readers                                                                          | more   | 25 points         | 5 points         |
+| Question understood         | readers                                                                          | more   | 25 points         | 5 points         |
 
 The first four and the readers' two are the main measures.
 
 ### Expert time
 
-The keystroke-level model for a player who knows the way: 1350 ms to decide at each new question, 200 ms a press, 280 ms a key, 400 ms to move between mouse and keyboard, and the travel to each target by Fitts' law, `230 + 166 log2(distance / size + 1)` ms with a mouse and `150 + 110 log2(distance / size + 1)` ms with a finger. Distance and size are measured in the browser; the size is the smaller side of what is not covered by something else. The pointer starts in the middle of the window. Waiting for the page is not in it: that is the response measure.
+The keystroke-level model for a player who knows the way: 1350 ms to decide at each new question, 200 ms a press, 280 ms a key, 400 ms to move between mouse and keyboard, 500 ms to scroll to a target out of sight, and the travel to each target by Fitts' law, `230 + 166 log2(distance / size + 1)` ms with a mouse and `150 + 110 log2(distance / size + 1)` ms with a finger. Distance and size are measured in the browser; the size is the smaller side of what is not covered by something else. The pointer starts in the middle of the window. Waiting for the page is not in it: that is the response measure.
 
 ## What counts as better
 
 - A difference is B minus A of the same flow at the same size. In a flow the interval is over its sizes and repeats, over all flows it is over the flows, weighted; both are 95 % bootstrap intervals.
 - `better` or `worse`: the interval excludes zero and the mean reaches what matters. `no difference`: the whole interval lies inside what matters. `unclear`: anything else.
-- A flow got worse when a main measure is worse at any size, or when any measure is worse over its sizes. The report lists these flows first.
-- B is **better** when at least one main measure is better over all flows, no measure is worse over all flows, and no flow of weight 3 got worse in a main measure. B is **worse** when a main measure is worse over all flows. B is **no different** when no measure is better or worse over all flows and no flow got worse. Everything else is **mixed**, and the report says where.
-- A flow that A finishes and B does not is worse, whatever its numbers say.
+- A flow got worse when a main measure is worse at any size, or when any measure but the response time, which needs many flows, is worse over its sizes. The report lists these flows first.
+- B is **better** when at least one main measure is better over all flows, no measure is worse over all flows, and no flow of weight 3 got worse in a main measure.
+- B is **worse** when a measure is worse over all flows and none is better.
+- There is **no difference** when no measure is better or worse over all flows and no flow got worse.
+- Everything else is **mixed**, and the report says where.
+- A flow that A finishes and B does not makes B worse, whatever its numbers say.
 
 ## Readers
 

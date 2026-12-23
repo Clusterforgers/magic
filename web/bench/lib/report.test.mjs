@@ -44,11 +44,17 @@ test('the same version is no different', () => {
 test.each([
   ['fewer presses', played(3), played(2), 'better'],
   ['more presses', played(2), played(3), 'worse'],
-  ['smaller targets alone', played(2), played(2, { size: 20 }), 'mixed'],
-  ['a slower answer alone', played(2), played(2, { first: 400 }), 'mixed'],
+  ['smaller targets alone', played(2), played(2, { size: 20 }), 'worse'],
+  ['a slower answer alone', played(2), played(2, { first: 400 }), 'worse'],
+  ['fewer presses on smaller targets', played(3), played(2, { size: 20 }), 'mixed'],
   ['a flow that cannot be finished', played(2), lost, 'worse'],
 ])('%s', (_, a, b, word) => {
   expect(judge(many(a, b), sizes).verdict).toBe(word)
+})
+
+test('one flow with a slow answer names no flow, for one flow cannot tell', () => {
+  const flows = [...many(played(2), played(2)), flow('slow', 1, played(2), played(2, { first: 200 }))]
+  expect(judge(flows, sizes).worse).toEqual([])
 })
 
 test('a gain on rare flows does not make up for a loss on one played every turn', () => {

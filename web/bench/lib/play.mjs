@@ -15,6 +15,8 @@ const COMES_MS = 6000
 const BUSY_MS = 2500
 const RESTS_MS = 1500
 const QUIET_MS = 120
+const HEARD_MS = 3000
+const STORED = 'cookies,local_storage,indexeddb,cache_storage,service_workers'
 /** After how many looks at a target that is there and covered the script scrolls to it. */
 const HIDDEN_LOOKS = 12
 
@@ -43,6 +45,15 @@ const rested = (page) =>
     [QUIET_MS, RESTS_MS],
   )
 
+/** At rest, with the server's word on an answer in: a player does not press before the table has moved on. */
+async function settled(page, seen) {
+  await rested(page)
+  if (!seen.waits) return
+  const until = Date.now() + HEARD_MS
+  while (seen.waits && Date.now() < until) await page.waitForTimeout(20)
+  await rested(page)
+}
+
 /** Waits until the target can be pressed where it stands, and holds still there. */
 async function reach(page, locator, target) {
   const until = Date.now() + COMES_MS
@@ -70,27 +81,54 @@ async function reach(page, locator, target) {
   }
 }
 
-/** Opens the flow's start on `servers` and returns the page, ready to be pressed. */
-export async function open(browser, servers, flow, size) {
-  const context = await browser.newContext({
-    viewport: { width: size.width, height: size.height },
-    hasTouch: size.touch,
-    isMobile: size.touch,
-    deviceScaleFactor: 1,
-    colorScheme: 'dark',
-  })
-  await context.addInitScript(instrument)
+/**
+ * The browser contexts of one worker, one for each version and size. A context keeps its cache from play to play, so the
+ * page's code is not fetched and compiled anew; what the page stored is wiped, so every play starts as a new visitor.
+ */
+export function rooms(browser) {
+  const held = new Map()
+  return async (servers, size) => {
+    const key = `${servers.web} ${size.name}`
+    const known = held.get(key)
+    if (known !== undefined) {
+      const wiped = [servers.web, servers.dev].map((origin) =>
+        known.wipe.send('Storage.clearDataForOrigin', { origin, storageTypes: STORED }),
+      )
+      await Promise.all(wiped)
+      return known.context
+    }
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      hasTouch: size.touch,
+      isMobile: size.touch,
+      deviceScaleFactor: 1,
+      colorScheme: 'dark',
+      serviceWorkers: 'block',
+    })
+    await context.addInitScript(instrument)
+    // A page that stays open holds the session that wipes.
+    held.set(key, { context, wipe: await context.newCDPSession(await context.newPage()) })
+    return context
+  }
+}
+
+/** Opens the flow's start on `servers` in `room` and returns the page, ready to be pressed. */
+export async function open(room, servers, flow, size) {
+  const context = await room(servers, size)
   const page = await context.newPage()
-  const seen = { answers: [], decisions: 0, refused: [], errors: [], across: [] }
+  const seen = { answers: [], decisions: 0, refused: [], errors: [], across: [], waits: false }
   page.on('pageerror', (error) => seen.errors.push(error.message))
   page.on('websocket', (socket) => {
     socket.on('framesent', ({ payload }) => {
       const message = JSON.parse(String(payload))
-      if (message.type === 'Answer') seen.answers.push(message.answer)
-      else if (message.type !== 'Join' && message.type !== 'Preview') seen.answers.push(message)
+      if (message.type === 'Answer') {
+        seen.answers.push(message.answer)
+        seen.waits = true
+      } else if (message.type !== 'Join' && message.type !== 'Preview') seen.answers.push(message)
     })
     socket.on('framereceived', ({ payload }) => {
       const message = JSON.parse(String(payload))
+      seen.waits = false
       if (message.type === 'Decision') seen.decisions += 1
       if (message.type === 'Error') seen.refused.push(message.message)
     })
@@ -105,7 +143,7 @@ export async function open(browser, servers, flow, size) {
   }
   if (flow.shows !== undefined) await locate(page, flow.shows).waitFor({ timeout: 15_000 })
   await rested(page)
-  return { context, page, seen }
+  return { page, seen }
 }
 
 async function press(page, step, spot, size) {
@@ -160,10 +198,17 @@ async function reached(flow, page, seen, within = 4000) {
 const idOf = (view, name) => view?.objects.find((object) => object.name === name)?.id
 
 /** Plays `way` of `flow`. `shots`, when given, takes the start picture and one after each step. */
-export async function play(browser, servers, flow, way, size, { shots, inspect } = {}) {
-  const { context, page, seen } = await open(browser, servers, flow, size)
+export async function play(room, servers, flow, way, size, { shots, inspect } = {}) {
+  const { page, seen } = await open(room, servers, flow, size)
   const steps = []
   try {
+    // A list still on its way is not the start: the first target is there before anything is measured.
+    const [opening] = stepsAt(way, size)
+    if (opening !== 'pass') {
+      const there = locate(page, stepOf(opening).target).waitFor({ timeout: COMES_MS })
+      await there.catch(() => undefined)
+      await rested(page)
+    }
     const first = await surveyed(page)
     let before = first
     await shots?.(page, 0)
@@ -185,7 +230,7 @@ export async function play(browser, servers, flow, way, size, { shots, inspect }
       const spot = await reach(page, locator, step.target)
       const marks = await page.evaluate(() => ({ ...window.__bench }))
       await press(page, step, spot, size)
-      await rested(page)
+      await settled(page, seen)
       const after = await surveyed(page)
       const now = await page.evaluate(() => ({ ...window.__bench }))
       const jump = moved(before.boxes, after.boxes)
@@ -253,7 +298,7 @@ export async function play(browser, servers, flow, way, size, { shots, inspect }
     }
   } finally {
     for (const seat of seen.across) seat.close()
-    await context.close()
+    await page.close()
   }
 }
 

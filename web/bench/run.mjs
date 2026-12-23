@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { build, describe, serve } from './lib/build.mjs'
-import { SIZES, play, waysOf } from './lib/play.mjs'
+import { SIZES, play, rooms, waysOf } from './lib/play.mjs'
 import { write } from './lib/report.mjs'
 
 const HERE = import.meta.dirname
@@ -21,7 +21,7 @@ const { values: options } = parseArgs({
     out: { type: 'string' },
     only: { type: 'string' },
     flows: { type: 'string' },
-    repeats: { type: 'string', default: '2' },
+    repeats: { type: 'string', default: '1' },
     pictures: { type: 'boolean', default: true },
   },
   allowNegative: true,
@@ -95,7 +95,7 @@ try {
     plays: Object.fromEntries(SIZES.map((size) => [size.name, { a: [], b: [] }])),
   }))
   /** The best way a version has through a flow: every way is played, the one with the least expert time is kept. */
-  const best = async (flow, version, size, repeat) => {
+  const best = async (room, flow, version, size, repeat) => {
     const ways = waysOf(flow, contains(version.commit))
     let kept
     for (const way of ways) {
@@ -112,7 +112,7 @@ try {
       }
       const again = { shots, inspect: repeat === 0 ? audit : undefined }
       const at = servers['ab'.indexOf(version.side)]
-      const found = await play(browser, at, flow, way, size, again).catch((error) => ({
+      const found = await play(room, at, flow, way, size, again).catch((error) => ({
         ok: false,
         failure: `start: ${error.message}`,
         steps: [],
@@ -130,10 +130,17 @@ try {
       for (const size of SIZES) queue.push({ repeat, index, flow, size })
   await Promise.all(
     Array.from({ length: WORKERS }, async () => {
+      const room = rooms(browser)
       for (let job = queue.shift(); job !== undefined; job = queue.shift()) {
         const { repeat, index, flow, size } = job
         for (const version of (index + repeat) % 2 === 0 ? versions : versions.toReversed())
-          results[index].plays[size.name][version.side][repeat] = await best(flow, version, size, repeat)
+          results[index].plays[size.name][version.side][repeat] = await best(
+            room,
+            flow,
+            version,
+            size,
+            repeat,
+          )
       }
     }),
   )
