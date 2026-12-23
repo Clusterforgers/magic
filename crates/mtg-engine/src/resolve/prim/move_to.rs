@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use mtg_cards::definition::Layout;
 use mtg_cards::effect::{Destination, Effect, Order, Place};
-use mtg_cards::refs::{Ref, Selector};
+use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -157,6 +157,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 {
                     Some((_, group)) => group.push(object),
                     None => owners.push((object.owner(), vec![object])),
+                }
+            }
+            if *place == Place::Shuffled {
+                for owner in shuffling(cx, what)? {
+                    if !owners.iter().any(|(known, _)| *known == owner) {
+                        owners.push((owner, Vec::new()));
+                    }
                 }
             }
             let random = *order == Some(Order::Random);
@@ -620,6 +627,53 @@ fn arrived_as(cx: &Cx<'_>, what: &Ref, entered: &[ObjectId]) -> Vec<(String, Vec
         }
     }
     vec![(name, renewed), (R4007_ARRIVED.to_owned(), arrived)]
+}
+
+/// Whether the predicate wants a card in the zones each player has for themselves: a graveyard, a hand, or either.
+fn of_a_player(pred: &Pred) -> bool {
+    match pred {
+        Pred::In(ZoneKind::Graveyard | ZoneKind::Hand) => true,
+        Pred::AnyOf(all) => all.iter().any(of_a_player),
+        _ => false,
+    }
+}
+
+/// The players whose library a shuffle of what the reference names shuffles though no card of theirs goes into it: the
+/// owners of objects that have left (CR 701.24c), and the player whose graveyard or hand the cards come from when there
+/// are none (CR 701.24d), as for "target player shuffles up to three target cards from their graveyard".
+fn shuffling(cx: &Cx<'_>, what: &Ref) -> Result<Vec<PlayerId>, ResolveError> {
+    let state = cx.state();
+    let gone = cx.scope.objects(what)?;
+    let mut owners: Vec<PlayerId> = (gone.iter())
+        .filter_map(|named| state.object(named.id))
+        .map(GameObject::owner)
+        .collect();
+    let from = match what {
+        Ref::Each(selector) => Some(selector),
+        Ref::Target(index) => cx.scope.target_selector(usize::from(*index)),
+        _ => None,
+    };
+    if let Some(selector) = from {
+        let named = selector.0.iter().filter_map(|pred| match pred {
+            Pred::OwnedBy(who) => Some(who),
+            _ => None,
+        });
+        if selector.0.iter().any(of_a_player) {
+            for who in named {
+                owners.extend(cx.scope.players(who)?);
+            }
+        }
+        match selector.0.as_slice() {
+            // "Each player shuffles their hand and graveyard into their library."
+            [only] if of_a_player(only) => owners.extend(cx.scope.players(&Ref::EachPlayer)?),
+            all if all.contains(&Pred::This) => {
+                let own = state.object(cx.scope.source.id);
+                owners.extend(own.map(GameObject::owner));
+            }
+            _ => {}
+        }
+    }
+    Ok(owners)
 }
 
 /// The events that put each owner's cards into their library at `place`.

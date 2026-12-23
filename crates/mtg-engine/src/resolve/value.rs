@@ -1329,6 +1329,23 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
+    /// What the objects the target `index` of the running effect may be match; `None` for a target that is no object.
+    pub(crate) fn target_selector(&self, index: usize) -> Option<&Selector> {
+        let mut what = &self.specs.get(self.target_base + index)?.what;
+        while let Targetable::Together { what: inner, .. }
+        | Targetable::Another { what: inner, .. }
+        | Targetable::ChosenBy { what: inner, .. }
+        | Targetable::R112OpponentChooses(inner)
+        | Targetable::AtRandom(inner) = what
+        {
+            what = inner;
+        }
+        match what {
+            Targetable::Object(selector) => Some(selector),
+            _ => None,
+        }
+    }
+
     /// What an overloaded spell reads instead of the target `index`: each object or player that specification could
     /// target ("each" for "target", CR 702.96a), whatever protects it.
     fn each_target(&self, index: usize) -> Result<Vec<Target>, ResolveError> {

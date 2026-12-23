@@ -12,7 +12,7 @@
             "when": {
               "Batch": {
                 "ZoneChange": {
-                  "what": [{ "Type": "Land" }, { "OwnedBy": "You" }],
+                  "what": [{ "Type": "Land" }, { "Not": "Token" }, { "OwnedBy": "You" }],
                   "to": "Graveyard"
                 }
               }

@@ -33,6 +33,7 @@ pub mod propose;
 pub mod read_candidates;
 pub mod reads;
 pub mod refresh;
+pub mod same_words;
 pub mod semantic_audit;
 pub mod snapshot;
 pub mod status;
@@ -125,6 +126,7 @@ pub async fn run(cli: Cli, progress: Progress) -> Result<String, CliError> {
         }
         Command::Reads(args) => reads::reads(&connect(cli.database_url).await?, &args).await,
         Command::DraftSuspects(args) => draft_suspects::draft_suspects(&args),
+        Command::SameWords(args) => same_words::same_words(&args),
         Command::SemanticAudit(args) => semantic_audit::semantic_audit(&cache, &args),
         Command::MutationScore(args) => semantic_audit::mutation_score(&args),
         Command::ReadCandidates(args) => {

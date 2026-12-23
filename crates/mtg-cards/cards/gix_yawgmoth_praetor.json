@@ -19,9 +19,9 @@
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": { "ControllerOf": "Dealer" },
                   "cost": [{ "PayLife": 1 }],
-                  "paid": [{ "Draw": { "who": { "ControllerOf": "Triggering" } } }]
+                  "paid": [{ "Draw": { "who": { "ControllerOf": "Dealer" } } }]
                 }
               }
             ]

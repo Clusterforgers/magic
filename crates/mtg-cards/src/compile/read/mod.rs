@@ -173,6 +173,7 @@ mod g13g_activation_costs;
 mod g8e_attached;
 mod g9a_blocks;
 mod g9c_blocks;
+mod gf1_dealt;
 mod gn1k_facts;
 mod gn1l_costs;
 mod gn1m_facts;

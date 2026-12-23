@@ -92,7 +92,7 @@ fn three_steps(text: &str) -> Option<String> {
     let (head, rest) = (&text[..first], &text[first + ", then ".len()..]);
     let (second, third) = rest.split_once(". Then ")?;
     let opening = head.rsplit(". ").next()?;
-    if opening.contains(',') || second.contains([',', '.']) {
+    if opening.contains(',') || opening.contains(" may ") || second.contains([',', '.']) {
         return None;
     }
     Some(format!("{head}, {second}, then {third}"))

@@ -109,6 +109,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 ## Determinism and recovery
 
 - Random choices use a ChaCha8 substream keyed by (seed, counter in state); events carry results (a shuffle's order, a roll's result), so replay needs no RNG.
+- A move that shuffles cards into a library shuffles it though no card goes there (CR 701.24): the library of an owner whose card has left, and of the player whose graveyard or hand the cards were to come from (`move_to::shuffling`).
 - Dice: `DieRolled` carries the result and the `natural` number; `Rule::R6402ChangeRoll` changes it as `RollDice` resolves (CR 706.2, `R6402DieChanged`). A cost's die (`CostItem::R114RollDie`) asks the same rules in payment. `r706_dice.rs` asks at every roll (`DecisionKind::R706ChooseDice`) for `Rule::R706IgnoreChosen` (CR 706.6) and `Rule::R706Reroll` (CR 706.2b). Every die spends one substream.
 - Blocks as piles (`r509_piles.rs`, `Rule::R509BlockPiles`, Camouflage) and sectors (`p170a_sectors.rs`, `Keyword::SpaceSculptor`) are their own decisions (`R509BlockPiles`, `P170aAssignSectors`).
 - A coin flip (CR 705) asks the call (`ChoiceOption::Side`); `CoinFlipped` logs call, side and `won`.
@@ -276,7 +277,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers).
 
 - Detection: `Engine::commit` folds a batch, then `triggers::detect(pre, events, post)`. `Effect::Together` steps are detected as one batch (CR 603.2c; `recover_batch` after a rebuild). A player losing in the batch triggers nothing (CR 800.4a).
-- A trigger carries its controller, the event's subjects with snapshots (`Ref::Triggering`) and a source snapshot; `limits_spent` clears each turn. Of a becomes-the-target event `Triggering` names the object that became the target, a player it names is the controller of the spell or ability that targets, and a counter, copy or change of targets finds that spell or ability (`Scope::r603_parties`).
+- A trigger carries its controller, the event's subjects with snapshots (`Ref::Triggering`) and a source snapshot; `limits_spent` clears each turn. Of a becomes-the-target event `Triggering` names the object that became the target, a player it names is the controller of the spell or ability that targets, and a counter, copy or change of targets finds that spell or ability (`Scope::r603_parties`). `mtg_cards::binds` is the table of what each event binds: an event names one side as `Triggering` and the other as `Dealer` (what did it) or `Against` (whom it met), so a block is about the blocker, combat damage to a player about that player, and an attachment about its host; `causes` asserts in debug builds that detection fills exactly that.
 - Turn counts are fold tallies (`Tally::*`, `TurnTally`), cleared with the turn.
 - The sweep runs in `flow::next_in_turns` after state-based actions, before each priority decision (CR 117.5); state triggers (`triggers/state.rs`) only when a card has one.
 - A trigger arising while others go on the stack waits a round (CR 603.3b); one without legal targets or whose controller or source left is removed (`TriggerRemoved`). Nothing goes on the stack during untap.

@@ -63,6 +63,8 @@ pub enum Command {
     Reads(ReadsArgs),
     /// Find the drafts likely to be wrong, read-only and without a model: the engine's English of each draft against the Oracle text on a fixed list of meaning-bearing tokens, as a TSV of findings per draft.
     DraftSuspects(DraftSuspectsArgs),
+    /// List the drafts with a clause that a `Verified` card words the same and plays by other rules, read-only and without a model.
+    SameWords(SameWordsArgs),
     /// Find cards that play automatically (corpus, drafts, the newest translator run's offered drafts) whose rules differ in structure from their Oracle text, read-only and without a model: a table of checks between each clause and its abilities, as a TSV ranked by check and popularity.
     SemanticAudit(SemanticAuditArgs),
     /// Measure the semantic audit's checks and the checker's read back on single-fault mutants of `Full` corpus cards: the share of mutants each catches, per mutation kind.
@@ -307,6 +309,18 @@ pub struct DraftSuspectsArgs {
     pub dir: Option<PathBuf>,
 
     /// Write the TSV to this file and print only the summary.
+    #[arg(long, value_name = "FILE")]
+    pub out: Option<PathBuf>,
+}
+
+/// Options of `same-words`.
+#[derive(Debug, Args)]
+pub struct SameWordsArgs {
+    /// The drafts directory, with `fixtures/` below it (default `crates/mtg-cli/drafts`).
+    #[arg(long, value_name = "DIR")]
+    pub dir: Option<PathBuf>,
+
+    /// Write the TSV to this file and print only the count.
     #[arg(long, value_name = "FILE")]
     pub out: Option<PathBuf>,
 }

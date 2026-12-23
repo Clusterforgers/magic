@@ -2,7 +2,7 @@
 //!
 //! Each kind injects one small fault of the sort a translator or writer makes: a changed number, a dropped condition,
 //! "may" or "another", a dropped filter, "you" swapped with "opponents", a dropped or changed duration, a dropped
-//! ability. A mutant is kept only when it still loads as rules and differs from the original.
+//! ability, two targets swapped, the wrong side of an event named, two steps swapped, another chapter. A mutant is kept only when it still loads as rules and differs from the original.
 
 use mtg_cards::card::Card;
 use serde_json::Value;
@@ -26,11 +26,19 @@ pub enum MutationKind {
     Duration,
     /// One ability of a face is dropped.
     Clause,
+    /// Two targets are swapped where a step names one.
+    Target,
+    /// "It" or "that creature" of a trigger names the other side of the event.
+    Pronoun,
+    /// A step comes before the one it follows.
+    Order,
+    /// A Saga's chapter ability triggers one chapter later.
+    Chapter,
 }
 
 impl MutationKind {
     /// Every kind, in a fixed order.
-    pub const ALL: [MutationKind; 8] = [
+    pub const ALL: [MutationKind; 12] = [
         MutationKind::Number,
         MutationKind::Condition,
         MutationKind::May,
@@ -39,6 +47,10 @@ impl MutationKind {
         MutationKind::Player,
         MutationKind::Duration,
         MutationKind::Clause,
+        MutationKind::Target,
+        MutationKind::Pronoun,
+        MutationKind::Order,
+        MutationKind::Chapter,
     ];
 
     /// The kind's name in reports.
@@ -52,6 +64,10 @@ impl MutationKind {
             MutationKind::Player => "player",
             MutationKind::Duration => "duration",
             MutationKind::Clause => "clause",
+            MutationKind::Target => "target",
+            MutationKind::Pronoun => "pronoun",
+            MutationKind::Order => "order",
+            MutationKind::Chapter => "chapter",
         }
     }
 }
@@ -153,6 +169,58 @@ fn tag(value: &Value) -> Option<(&str, &Value)> {
     }
 }
 
+/// The index of the target the node names.
+fn names_target(node: &Node<'_>) -> Option<u64> {
+    (node.key.as_deref() == Some("Target"))
+        .then(|| node.value.as_u64())
+        .flatten()
+}
+
+/// The edits of one node that name another target, another part of the event or another chapter, or swap two steps.
+fn misnamed(nodes: &[Node<'_>], node: &Node<'_>, kind: MutationKind) -> Vec<Edit> {
+    let mut edits = Vec::new();
+    match kind {
+        MutationKind::Target => {
+            // A second target is named somewhere, so the first and it can change places.
+            let two = nodes.iter().any(|other| names_target(other) == Some(1));
+            match names_target(node) {
+                Some(0) if two => edits.push(Edit::Set(node.at.clone(), Value::from(1))),
+                Some(1) => edits.push(Edit::Set(node.at.clone(), Value::from(0))),
+                _ => {}
+            }
+        }
+        MutationKind::Pronoun => match node.value.as_str() {
+            Some("Triggering") => {
+                edits.push(Edit::Set(node.at.clone(), Value::from("Dealer")));
+            }
+            Some("Dealer" | "Against") => {
+                edits.push(Edit::Set(node.at.clone(), Value::from("Triggering")));
+            }
+            _ => {}
+        },
+        MutationKind::Order => {
+            if node.key.as_deref() == Some("effects")
+                && let Some(steps) = node.value.as_array()
+            {
+                for at in 1..steps.len() {
+                    let mut steps = steps.clone();
+                    steps.swap(at - 1, at);
+                    edits.push(Edit::Set(node.at.clone(), Value::Array(steps)));
+                }
+            }
+        }
+        MutationKind::Chapter => {
+            if node.at.ends_with("/Chapter/number")
+                && let Some(number) = node.value.as_u64()
+            {
+                edits.push(Edit::Set(node.at.clone(), Value::from(number + 1)));
+            }
+        }
+        _ => {}
+    }
+    edits
+}
+
 /// The candidate edits of one kind, in document order.
 fn candidates(root: &Value, kind: MutationKind) -> Vec<Edit> {
     let mut nodes = Vec::new();
@@ -231,6 +299,10 @@ fn candidates(root: &Value, kind: MutationKind) -> Vec<Edit> {
                     edits.push(Edit::RemoveElement(node.at.clone()));
                 }
             }
+            MutationKind::Target
+            | MutationKind::Pronoun
+            | MutationKind::Order
+            | MutationKind::Chapter => edits.extend(misnamed(&nodes, node, kind)),
         }
     }
     edits

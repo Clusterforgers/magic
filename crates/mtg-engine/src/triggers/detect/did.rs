@@ -435,7 +435,7 @@ fn from_found(fresh: &[Happened], of: &dyn Fn(Action, ObjectId) -> Happened) -> 
             Happened::Renowned { object, player } => {
                 found.push(did(Action::BecameRenowned, Some(*player), Some(*object)));
             }
-            Happened::Exploited { object, player } => {
+            Happened::Exploited { object, player, .. } => {
                 found.push(did(Action::Exploited, Some(*player), Some(*object)));
             }
             Happened::Mutated { object, player } => {

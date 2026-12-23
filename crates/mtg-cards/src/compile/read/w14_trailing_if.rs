@@ -2,6 +2,8 @@
 //! value 3 or less, exile target creature." says, so the sentence that opens with its condition is also worded with the
 //! condition last, and a step after ", then" is also worded as a sentence of its own ("Mill two cards. Then return a card.").
 
+use std::collections::HashSet;
+
 /// The most places a condition may end at in one sentence ("if you control a Cleric, Druid, or Wizard, ..." has commas).
 const COMMAS: usize = 3;
 
@@ -17,11 +19,9 @@ pub(super) fn add(texts: &mut Vec<String>) {
                 .chain(single_may(text))
         })
         .collect();
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    // Two conditional steps have a wording for each pair of theirs: too many to look through for every text.
+    let mut known: HashSet<String> = texts.iter().cloned().collect();
+    texts.extend(found.into_iter().filter(|text| known.insert(text.clone())));
 }
 
 /// A "may" asked twice, once by the player's option and once by the pick that may take none, as one: "you may you may put" as
@@ -38,6 +38,7 @@ fn sentence_then(text: &str) -> Vec<String> {
     }
     text.match_indices(", then ")
         .take(COMMAS)
+        .filter(|(at, _)| !super::render::oracle_only::covers_more(&text[..*at]))
         .map(|(at, _)| format!("{}. Then {}", &text[..at], &text[at + ", then ".len()..]))
         .collect()
 }

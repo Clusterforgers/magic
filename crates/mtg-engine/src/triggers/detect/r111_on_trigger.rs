@@ -87,6 +87,10 @@ pub(super) fn r111_matching(
     Some(Cause {
         event: Some(*event),
         ability: Some(*ability),
+        // The event is about the ability: whoever did its cause and whom that met have no name in it.
+        source: None,
+        dealers: Vec::new(),
+        against: None,
         ..found
     })
 }

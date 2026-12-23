@@ -284,6 +284,8 @@ A proposal is a rules file for a card from outside the corpus: the Forge transla
 | Reads back | The clauses of the printed text (`compile::compile`) are paired with the abilities by kind; a wording of `written_variants` equal to the clause accepts it | The pairing, with the clauses that differ or lack an ability |
 | Support | `support` with `mtg_engine::caps()` | `Verified`, `Partial` or `Manual`, with the blockers |
 
+An ability reads its clause only while the words can stand for what it names: `validate::misbound` holds `Triggering`, `Dealer`, `Against` and their controllers to what the trigger binds (`mtg_cards::binds`), and a card that changes its own characteristics in every zone to `defining` (CR 604.3); a misbound ability is `Unwritten`. The chapter abilities of a Saga line trigger on exactly the chapters printed. A step after a sentence that opens with "If" or offers a "may" keeps its own sentence: ", then" would put it under the condition.
+
 The verdict is `Invalid` (a problem of the first check, or an ability no writer reads back that uses a primitive the engine lacks, so a draft never does nothing), `Mismatch` (a clause differs or an ability has no clause), `Unchecked` (valid and nothing contradicts the text, but a construct has no writer) or `Accepted`.
 
 - `mtg_cards::proposal::check(json, &PrintedCard, &Library, &names, &Caps) -> Report`; `mtg-cli check-rules [--card NAME] [--bundle] [--verbose] [--write DIR] [--gaps FILE [--marks]] FILE...` runs it over files.
@@ -320,9 +322,9 @@ A whole card the checker cannot prove goes to the players instead of waiting for
 
 - `cargo test -p mtg-cli drafts::` checks every draft against its record: valid, verdict `Unchecked` (or `Mismatch` for a matched Forge draft or one marked `differs`, through a `Differs` clause exactly when marked), whole, fingerprints current, and the smoke gate.
 - `mtg-cli` embeds the directory at build time. `compile` makes each draft its card's current one in `card_drafts`, rewrites a stored one whose meta (source, match, `differs`, proof) changed, and retires those it no longer holds.
-- `mtg-cli coverage --deck CODE` lists the cards that are neither `Verified` nor `Read`; `mtg-cli draft-suspects` finds drafts likely to be wrong by setting the engine's English against the Oracle text, read-only.
+- `mtg-cli coverage --deck CODE` lists the cards that are neither `Verified` nor `Read`; `mtg-cli draft-suspects` finds drafts likely to be wrong by setting the engine's English against the Oracle text, read-only. `mtg-cli same-words` lists the drafts whose clause a `Verified` card words the same with other rules (`mtg_cards::same_words`, a normal form of the rules), read-only; `gf1_same_words` holds the `Verified` cards themselves to one form, with a reason for each exception.
 - `mtg-cli semantic-audit` runs structural checks (`semantic_audit/checks.rs`) between each clause and its abilities over the corpus, the drafts and the newest translator run's offered drafts ("if", "for each", "may", targets, durations, filters, numbers, "instead", `unclaused`) to a TSV ranked by check and EDHREC rank, read-only. `--min-precision` keeps the checks whose precision, measured on a hand-judged sample, reaches it.
-- `mtg-cli mutation-score` measures those checks and the checker's read back on single-fault mutants of `Full` corpus cards (`mtg_testkit::mutate`: a number, a condition, "may", "another", a filter, you and opponents, a duration, an ability): the share of mutants each catches, per kind.
+- `mtg-cli mutation-score` measures those checks and the checker's read back on single-fault mutants of `Full` corpus cards (`mtg_testkit::mutate`: a number, a condition, "may", "another", a filter, you and opponents, a duration, an ability, a target, what "it" names, the order of steps, a chapter): the share of mutants each catches, per kind.
 - A "reads wrong" verdict adds a fix mark with its note (`mtg-cli fix-marks`, `reads`); the fix is a new draft (a new `read_hash`), which is read again.
 
 ### Forge translator
