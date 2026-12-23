@@ -30,9 +30,10 @@ pub(super) fn widen(
         return judged;
     }
     let usable = options.abilities.iter().any(|ability| {
-        state
-            .object(ability.object)
-            .is_some_and(|object| object.zone() == Zone::Battlefield)
+        !mtg_engine::payment_mana(state, *ability)
+            && state
+                .object(ability.object)
+                .is_some_and(|object| object.zone() == Zone::Battlefield)
     });
     if usable { Verdict::Ask } else { Verdict::Dwell }
 }

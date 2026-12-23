@@ -17,7 +17,22 @@
                 "Let": {
                   "as": "greatest",
                   "amount": {
-                    "Greatest": { "of": [{ "Is": { "Bound": "discarded" } }], "stat": "ManaValue" }
+                    "Greatest": {
+                      "of": [
+                        { "Is": { "Bound": "discarded" } },
+                        {
+                          "AnyOf": [
+                            { "In": "Battlefield" },
+                            { "In": "Hand" },
+                            { "In": "Library" },
+                            { "In": "Graveyard" },
+                            { "In": "Exile" },
+                            { "In": "Stack" }
+                          ]
+                        }
+                      ],
+                      "stat": "ManaValue"
+                    }
                   }
                 }
               },

@@ -618,7 +618,7 @@ fn pool_emptying(state: &GameState, through: ManaLasts) -> Vec<Event> {
             if amount == 0 {
                 return events;
             }
-            if burn && p.is_in_game() && !crate::rules::life_total_cant_change(state, player) {
+            if burn && p.is_in_game() && !crate::rules::cant_lose_life(state, player) {
                 events.push(Event::ManaBurned { player, amount });
                 events.push(Event::LifeLost { player, amount });
             }

@@ -23,7 +23,19 @@
                               "to": { "Each": [{ "Type": "Creature" }] },
                               "amount": {
                                 "Greatest": {
-                                  "of": [{ "Is": { "Bound": "discarded" } }],
+                                  "of": [
+                                    { "Is": { "Bound": "discarded" } },
+                                    {
+                                      "AnyOf": [
+                                        { "In": "Battlefield" },
+                                        { "In": "Hand" },
+                                        { "In": "Library" },
+                                        { "In": "Graveyard" },
+                                        { "In": "Exile" },
+                                        { "In": "Stack" }
+                                      ]
+                                    }
+                                  ],
                                   "stat": "ManaValue"
                                 }
                               }

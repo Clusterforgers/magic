@@ -14,7 +14,7 @@ use crate::choose::Target;
 use crate::counters::CountersChanged;
 use crate::events::{Event, ZoneCause};
 use crate::library::top_cards;
-use crate::rules::{cant_gain_life, life_total_cant_change, w8b_radiation_gains_life};
+use crate::rules::{cant_gain_life, cant_lose_life, w8b_radiation_gains_life};
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -68,7 +68,7 @@ fn w7b_rad_events(state: &GameState, player: PlayerId) -> Vec<Event> {
                 amount: nonland,
             });
         }
-    } else if !life_total_cant_change(state, player) {
+    } else if !cant_lose_life(state, player) {
         events.push(Event::LifeLost {
             player,
             amount: nonland,

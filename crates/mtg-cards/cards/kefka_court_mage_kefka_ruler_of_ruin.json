@@ -20,7 +20,19 @@
               {
                 "Draw": {
                   "count": {
-                    "CardTypes": [{ "Is": { "Bound": "discarded" } }, { "In": "Graveyard" }]
+                    "CardTypes": [
+                      { "Is": { "Bound": "discarded" } },
+                      {
+                        "AnyOf": [
+                          { "In": "Battlefield" },
+                          { "In": "Hand" },
+                          { "In": "Library" },
+                          { "In": "Graveyard" },
+                          { "In": "Exile" },
+                          { "In": "Stack" }
+                        ]
+                      }
+                    ]
                   }
                 }
               }

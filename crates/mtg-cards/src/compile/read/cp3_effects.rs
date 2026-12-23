@@ -837,7 +837,10 @@ fn own_sentence(
     if sentences.is_empty() || has_proliferate(ability) {
         return;
     }
-    let stand_in = Effect::Proliferate { who: Ref::You };
+    let stand_in = Effect::Proliferate {
+        who: Ref::You,
+        bind: None,
+    };
     for text in written(&with_effect(ability, at, stand_in)) {
         for (words, upper) in [("Proliferate", true), ("proliferate", false)] {
             let Some(place) = text.find(words) else {

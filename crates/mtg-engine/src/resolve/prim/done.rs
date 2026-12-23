@@ -200,7 +200,7 @@ fn reports(effect: &Effect) -> Reports {
         | Effect::R112GuessNumber { .. }
         | Effect::R116Assimilate { .. } => Reports::Itself,
         #[rustfmt::skip]
-        Effect::LookAtTop { .. } | Effect::Choose { .. } | Effect::ChooseWithin { .. } | Effect::ChooseAtRandom { .. } | Effect::Encode { .. } | Effect::Haunt { .. }
+        Effect::LookAtTop { .. } | Effect::PlayerLooksAtTop { .. } | Effect::Choose { .. } | Effect::ChooseWithin { .. } | Effect::ChooseAtRandom { .. } | Effect::Encode { .. } | Effect::Haunt { .. }
         | Effect::R110ChooseSecretly(_) | Effect::R111KeepChosen(_) | Effect::R112NoteManaSpent | Effect::R112NoteChosen(_) | Effect::Remember { .. } | Effect::Forget { .. } | Effect::RememberValue { .. } | Effect::DelayedTrigger { .. } | Effect::Reflexive { .. }
         | Effect::If { .. } | Effect::Modal { .. } | Effect::RepeatEach { .. } | Effect::Together { .. } | Effect::RollDice { .. }
         | Effect::FlipCoin { .. } | Effect::Clash { .. } | Effect::Vote { .. } | Effect::ChooseNumbers { .. } | Effect::ChooseWords { .. } | Effect::BidLife { .. } | Effect::VillainousChoice { .. }
@@ -267,7 +267,7 @@ fn discards_whole_hands(effect: &Effect) -> bool {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a sacrifice or a removal of counters binds its controller under the name an "if you do" reads when it took something and nothing when it did not, and a structural effect binds no such name.
+    //! Goal: a sacrifice, a move or a removal of counters binds its controller under the name an "if you do" reads when it took something and nothing when it did not, and a structural effect binds no such name.
     use mtg_cards::value::CounterKind;
     use mtg_core::ids::PlayerId;
     use rstest::rstest;
@@ -323,6 +323,11 @@ mod tests {
     )]
     #[case::nothing_to_sacrifice(r#"{"Sacrifice":{"filter":[{"Type":"Land"}]}}"#, Some(false))]
     #[case::the_card_sacrificed_itself(r#"{"Sacrifice":{"filter":["This"]}}"#, Some(true))]
+    #[case::a_card_moved(r#"{"Move":{"what":"This","to":"Hand"}}"#, Some(true))]
+    #[case::no_card_to_move(
+        r#"{"Move":{"what":{"Each":[{"Type":"Land"},{"In":"Graveyard"}]},"to":"Hand"}}"#,
+        Some(false)
+    )]
     #[case::life_gained(r#"{"GainLife":{"amount":1}}"#, Some(true))]
     #[case::nothing_to_discard(r#"{"Discard":{}}"#, Some(false))]
     #[case::an_empty_hand_discarded_whole(

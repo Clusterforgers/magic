@@ -4,4 +4,4 @@ import type { Color } from "./Color";
 /**
  * One effect in force on a player.
  */
-export type PlayerEffect = "CantLose" | "LifeSpared" | "CantWin" | "CantCastSpells" | "CantGainLife" | "LifeCantChange" | "NoLifeLossFromDamage" | { "LifeFloor": number } | "CantDraw" | "SkipsDrawStep" | "CantSearch" | "SkipsExtraTurns" | "NoMaxHandSize" | { "MaxHandSize": number } | { "ExtraLandPlays": number } | "HandRevealed" | "TopRevealed" | "LooksAtTop" | { "CostColorsDrawn": Array<[Color, Color]> } | { "Keyword": string };
+export type PlayerEffect = "CantLose" | "LifeSpared" | "CantWin" | "CantCastSpells" | "CantGainLife" | "CantLoseLife" | "LifeCantChange" | "NoLifeLossFromDamage" | { "LifeFloor": number } | "CantDraw" | "SkipsDrawStep" | "CantSearch" | "SkipsExtraTurns" | "NoMaxHandSize" | { "MaxHandSize": number } | { "ExtraLandPlays": number } | "HandRevealed" | "TopRevealed" | "LooksAtTop" | { "CostColorsDrawn": Array<[Color, Color]> } | { "Keyword": string };

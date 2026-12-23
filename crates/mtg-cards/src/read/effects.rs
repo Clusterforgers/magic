@@ -709,7 +709,7 @@ fn game(ctx: &Ctx, effect: &Effect) -> Option<String> {
                 phrase::who(ctx, who)
             )
         }
-        Effect::Proliferate { who } => act(ctx, who, "proliferate", ""),
+        Effect::Proliferate { who, .. } => act(ctx, who, "proliferate", ""),
         Effect::Rule { rule, duration } => {
             format!("{} {}", parts::rule(ctx, rule), phrase::duration(duration))
         }

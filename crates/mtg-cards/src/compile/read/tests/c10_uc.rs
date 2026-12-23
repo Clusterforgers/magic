@@ -44,10 +44,8 @@ fn c10_uc_the_tapped_permanents_are_held_down(
     #[case] held: &str,
 ) {
     let mut effects = c10_uc_effects(golden(text, kind, false));
-    // "Those creatures" of a group are bound first, so a creature that arrives later untaps.
-    if matches!(effects.first(), Some(Effect::Bind { .. })) {
-        effects.remove(0);
-    }
+    // A group is bound first, so that no later arrival is held.
+    effects.retain(|effect| !matches!(effect, Effect::Bind { .. }));
     let [
         Effect::Tap { what, bind: _ },
         Effect::Continuous {

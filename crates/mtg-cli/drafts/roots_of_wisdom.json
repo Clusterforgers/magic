@@ -23,20 +23,8 @@
                   "as": "picked"
                 }
               },
-              { "Move": { "what": { "Bound": "picked" }, "to": "Hand", "as": "moved2" } },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "moved2" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Draw": {} }]
-                }
-              }
+              { "Move": { "what": { "Bound": "picked" }, "to": "Hand" } },
+              { "If": { "condition": { "Not": "Performed" }, "then": [{ "Draw": {} }] } }
             ]
           }
         }

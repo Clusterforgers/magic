@@ -22,9 +22,10 @@ mod change_targets;
 mod choose;
 mod choose_at_random;
 mod choose_value;
+mod chooser_words;
 mod conjure;
 mod connive;
-mod continuous;
+pub(crate) mod continuous;
 mod control_player;
 mod copy_ability;
 mod copy_card;
@@ -113,7 +114,6 @@ mod monstrosity;
 mod move_counters;
 mod moved_as;
 mod one_of;
-mod open_group;
 mod p158_triggers_of;
 mod p160_cast_within;
 mod pair;
@@ -193,7 +193,7 @@ mod rmt1_become_blocked;
 mod rmt1_beneath;
 mod rmt1_unspent;
 pub(crate) mod roll_dice;
-mod rule;
+pub(crate) mod rule;
 mod sacrifice;
 mod scry;
 mod search;
@@ -279,7 +279,7 @@ fn dispatch(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Effect::Discard { .. } => discard::run(cx, effect),
         Effect::Mill { .. } => mill::run(cx, effect),
         Effect::Scry { .. } => scry::run(cx, effect),
-        Effect::LookAtTop { .. } => look_at_top::run(cx, effect),
+        Effect::LookAtTop { .. } | Effect::PlayerLooksAtTop { .. } => look_at_top::run(cx, effect),
         Effect::Reveal { .. } => reveal::run(cx, effect),
         Effect::Search {
             zone: mtg_cards::refs::ZoneKind::Outside,
@@ -507,7 +507,7 @@ mod tests {
 
     /// One effect of every variant of the vocabulary.
     const EFFECTS: &str = r#"[
-        {"Draw":{}}, {"Discard":{}}, {"Mill":{}}, {"Scry":{}}, {"LookAtTop":{"as":"top"}}, {"LookAtHand":{"of":"You"}}, {"LookAtFaceDown":{"what":"This"}},
+        {"Draw":{}}, {"Discard":{}}, {"Mill":{}}, {"Scry":{}}, {"LookAtTop":{"as":"top"}}, {"PlayerLooksAtTop":{"who":"Opponents","as":"top"}}, {"LookAtHand":{"of":"You"}}, {"LookAtFaceDown":{"what":"This"}},
         {"Reveal":{"what":"This"}}, {"Search":{"filter":[],"as":"found"}},
         {"Choose":{"from":"This","as":"chosen"}}, {"ChooseAtRandom":{"from":"This","as":"picked"}}, {"ChooseValue":{"kind":"Color","as":"hue"}}, {"Shuffle":{}}, {"Move":{"what":"This","to":"Hand"}},
         {"Destroy":{"what":"This"}}, {"Exile":{"what":"This"}}, {"Sacrifice":{"filter":[]}}, {"SacrificeUpTo":{"filter":[],"count":2}}, {"Balance":{"what":"Hand"}},
@@ -573,7 +573,7 @@ mod tests {
     #[test]
     fn the_capabilities_name_exactly_the_effects_that_run() {
         let effects: Vec<Effect> = serde_json::from_str(EFFECTS).unwrap();
-        assert_eq!(effects.len(), 185, "one sample for each variant of Effect");
+        assert_eq!(effects.len(), 186, "one sample for each variant of Effect");
         let game = state(
             vec![vec![], vec![]],
             vec![vec![creature("Bear", 2, 2)], vec![]],
@@ -613,6 +613,7 @@ mod tests {
         "Effect.Mill",
         "Effect.Scry",
         "Effect.LookAtTop",
+        "Effect.PlayerLooksAtTop",
         "Effect.LookAtHand",
         "Effect.LookAtFaceDown",
         "Effect.Reveal",

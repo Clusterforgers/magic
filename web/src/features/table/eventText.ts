@@ -21,6 +21,7 @@ import type {
   ManualZone,
   Modification,
   ObjectId,
+  LaterArrivals,
   ObjectRef,
   PlayerId,
   RuleEffect,
@@ -312,6 +313,25 @@ function modificationWords(modification: Modification, group: boolean, n: EventN
   return `${group ? 'get' : 'gets'} ${power >= 0 ? '+' : ''}${power}/${toughness >= 0 ? '+' : ''}${toughness}`
 }
 
+/** A group that cards arriving later join, by its card type and whose it is; by the card that names it when it asks more. */
+function groupWords({ what, controller, source }: LaterArrivals, n: EventNames): string {
+  const asks = Array.isArray(what) ? (what as unknown[]) : []
+  let type = ''
+  let whose = ''
+  let plain = asks.length > 0
+  for (const ask of asks) {
+    const { Type, ControlledBy } = (typeof ask === 'object' && ask !== null ? ask : {}) as {
+      Type?: unknown
+      ControlledBy?: unknown
+    }
+    if (typeof Type === 'string' && type === '') type = `${Type}s`.replace(/ys$/, 'ies')
+    else if (ControlledBy === 'You') whose = ` ${n.seat(controller)} controls`
+    else if (ControlledBy === 'Opponents') whose = ` ${n.seat(controller)}'s opponents control`
+    else plain = false
+  }
+  return plain ? `${type || 'Permanents'}${whose}` : `What ${n.card(source.id)} names`
+}
+
 function describeEffect(effect: ContinuousEffect, n: EventNames): string {
   const { selector, modification, duration, source } = effect
   let who = 'All creatures'
@@ -319,8 +339,8 @@ function describeEffect(effect: ContinuousEffect, n: EventNames): string {
     who =
       'Objects' in selector
         ? joinWords(selector.Objects.map((object) => n.card(object.id)))
-        : 'Matching' in selector
-          ? `All permanents ${n.card(selector.Matching.source.id)} describes`
+        : 'Arriving' in selector
+          ? groupWords(selector.Arriving, n)
           : `Creatures controlled by ${n.seat(selector.CreaturesControlledBy)}`
   }
   // One card "becomes" and "gets"; a group of creatures "become" and "get".
@@ -406,10 +426,16 @@ function taxPrice(mana: ManaCost, life: number): string {
 }
 
 /** What a change to a rule of the game says, for the players or cards it names. */
-function describeRule(effect: RuleEffect, n: EventNames): string {
+function describeRule(effect: RuleEffect, n: EventNames, group?: string): string {
   const { rule, duration, source } = effect
+  if (typeof rule === 'object' && 'Arriving' in rule) {
+    const { rule: inner, group: who, attacked } = rule.Arriving
+    if (attacked !== null)
+      return `${groupWords(who, n)} must attack ${n.seat(attacked)} if able${durationWords(duration, source, n, true)}`
+    return describeRule({ ...effect, rule: inner }, n, groupWords(who, n))
+  }
   const named = (objects: readonly ObjectRef[]): string =>
-    joinWords(objects.map((object) => n.card(object.id)))
+    group ?? joinWords(objects.map((object) => n.card(object.id)))
   const seats = (players: readonly PlayerId[]): string => joinWords(players.map((player) => n.seat(player)))
   let what: string
   if (rule === 'GraveyardCardsUntargetable') what = "Cards in graveyards can't be targeted"
@@ -450,6 +476,7 @@ function describeRule(effect: RuleEffect, n: EventNames): string {
     ].filter((part) => part !== '')
     what = `${n.card(spell.id)} ${gets.join(' and ')}`
   } else if ('CantGainLife' in rule) what = `${seats(rule.CantGainLife)} can't gain life`
+  else if ('CantLoseLife' in rule) what = `${seats(rule.CantLoseLife)} can't lose life`
   else if ('NoLifeLossFromDamage' in rule)
     what = `Damage doesn't cause ${seats(rule.NoLifeLossFromDamage)} to lose life`
   else if ('LifeFloor' in rule)

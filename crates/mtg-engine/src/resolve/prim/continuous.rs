@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use mtg_cards::ability::{Ability, Limit};
 use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::Modification as Wanted;
@@ -153,32 +154,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     let state = cx.state();
     let named = named_objects(cx, affected, mods)?;
-    // A restriction keeps its group open (CR 611.2c), so it begins though nothing is in the group yet.
-    let opened = |wanted: &Wanted| super::open_group::open_group(cx, affected, wanted, duration);
-    if named.is_empty() && !mods.iter().any(|wanted| opened(wanted).is_some()) {
+    let arriving = mods
+        .iter()
+        .any(restricts)
+        .then(|| arriving(cx, affected, duration))
+        .flatten();
+    if named.is_empty() && arriving.is_none() {
         return Ok(Run::events(Vec::new()));
     }
-    // The colour of "protection from the color of your choice" is chosen as the effect begins, once for each.
-    let choosers: Vec<OptionChooser> = mods
-        .iter()
-        .filter_map(|wanted| match wanted {
-            Wanted::AddProtectionFromChosenColor => Some(OptionChooser {
-                player: cx.controller(),
-                options: COLORS.iter().copied().map(ChoiceOption::Color).collect(),
-                text: "Choose a color.".into(),
-            }),
-            Wanted::AddProtectionFromChosenCardType => Some(OptionChooser {
-                player: cx.controller(),
-                options: CARD_TYPES
-                    .iter()
-                    .map(|card_type| ChoiceOption::Label(format!("{card_type:?}")))
-                    .collect(),
-                text: "Choose a card type.".into(),
-            }),
-            _ => None,
-        })
-        .collect();
-    let mut chosen = match pick_options(cx, &choosers)? {
+    let mut chosen = match pick_options(cx, &choosers(cx, mods))? {
         Optioned::Ask(decision) => return Ok(Run::Ask(decision)),
         Optioned::Done(taken) => taken.into_iter(),
     };
@@ -219,7 +203,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             },
             other => lower(&cx.scope, other)?,
         };
-        modifications.push((modification, opened(wanted)));
+        // Each part of the effect takes its own objects: a bonus those there, the restriction beside it later ones too.
+        modifications.push((
+            modification,
+            arriving.as_ref().filter(|_| restricts(wanted)),
+        ));
     }
     let marked = r6112b_fixed(cx, crate::effects::r109_mark_duration(state, duration))?;
     let duration = &marked;
@@ -234,8 +222,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 effect: Box::new(
                     ContinuousEffect::new(
                         EffectId(state.next_effect + made),
-                        open.clone()
-                            .unwrap_or_else(|| Selector::Objects(objects.clone())),
+                        open.map_or_else(
+                            || Selector::Objects(objects.clone()),
+                            |group| Selector::Arriving(Box::new(group.clone())),
+                        ),
                         modification.clone(),
                         duration.clone(),
                         state.next_timestamp + made,
@@ -249,6 +239,73 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     Ok(Run::events(events))
+}
+
+/// What is chosen as the effect begins, once for each change: the color or card type of "protection from the color of your
+/// choice".
+fn choosers(cx: &Cx<'_>, mods: &[Wanted]) -> Vec<OptionChooser> {
+    mods.iter()
+        .filter_map(|wanted| match wanted {
+            Wanted::AddProtectionFromChosenColor => Some(OptionChooser {
+                player: cx.controller(),
+                options: COLORS.iter().copied().map(ChoiceOption::Color).collect(),
+                text: "Choose a color.".into(),
+            }),
+            Wanted::AddProtectionFromChosenCardType => Some(OptionChooser {
+                player: cx.controller(),
+                options: CARD_TYPES
+                    .iter()
+                    .map(|card_type| ChoiceOption::Label(format!("{card_type:?}")))
+                    .collect(),
+                text: "Choose a card type.".into(),
+            }),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Whether the change restricts the objects it is over and changes none of their characteristics.
+fn restricts(wanted: &Wanted) -> bool {
+    matches!(
+        wanted,
+        Wanted::CantAttack
+            | Wanted::CantAttackYou { .. }
+            | Wanted::CantBlock
+            | Wanted::CanBlockOnly(_)
+            | Wanted::DoesntUntap
+            | Wanted::CantBeBlocked
+            | Wanted::CantBeBlockedBy { .. }
+            | Wanted::MinBlockers(_)
+    )
+}
+
+/// The group of an effect that restricts the objects it names ("creatures can't block this turn"): it reaches those that
+/// arrive later too (CR 611.2c). A duration that follows the objects
+/// named, or that differs from one controller to the next, keeps the objects named now, and so does goading.
+fn arriving(
+    cx: &Cx<'_>,
+    affected: &Ref,
+    duration: &mtg_cards::modify::Duration,
+) -> Option<crate::later_arrivals::LaterArrivals> {
+    use mtg_cards::modify::Duration;
+    if matches!(
+        duration,
+        Duration::WhileTapped
+            | Duration::WhileHasCounter(_)
+            | Duration::WhileEnchanted
+            | Duration::R6112bWhileAttached(_)
+            | Duration::R113While(_)
+            | Duration::DuringItsControllersNextTurn
+            | Duration::UntilItsControllersNextUntapStep
+    ) {
+        return None;
+    }
+    let group = crate::later_arrivals::LaterArrivals::begin(&cx.scope, affected)?;
+    // "Their next untap step" of one player is one step; of several it is a step for each permanent.
+    if *duration == Duration::NextUntapStep && group.whose(cx.state()).is_none() {
+        return None;
+    }
+    Some(group)
 }
 
 /// The spells and abilities on the stack whose control the effect gains (CR 110.2): each changes controller at once, so
@@ -338,7 +395,7 @@ fn entered(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, ResolveEr
 
 /// The seat of a chosen player as a fixed reference ("protection from the chosen player" stays from that player once
 /// the source has gone).
-pub(super) fn r110_seat_of(player: mtg_core::ids::PlayerId) -> Option<u8> {
+pub(crate) fn r110_seat_of(player: mtg_core::ids::PlayerId) -> Option<u8> {
     u8::try_from(player.index()).ok()
 }
 
@@ -436,6 +493,16 @@ fn borrowed(
         }
     }
     Ok(found)
+}
+
+/// The lent ability with the limit of once each turn (CR 602.5b); one with a limit for the whole game keeps it.
+fn once_each_turn(mut lent: Borrowed) -> Borrowed {
+    if let Ability::Activated { limit, .. } = Arc::make_mut(&mut lent.body)
+        && *limit != Some(Limit::OncePerGame)
+    {
+        *limit = Some(Limit::OncePerTurn);
+    }
+    lent
 }
 
 /// The activated abilities the cards `from` names lend (`borrowed`), and after them their printed triggered abilities,
@@ -635,6 +702,12 @@ pub(crate) fn lower(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, 
         Wanted::GainAbilitiesOf(from) => {
             Modification::GainAbilities(borrowed(scope, from, Lend::Activated)?)
         }
+        Wanted::GainAbilitiesOfOnceEachTurn(from) => Modification::GainAbilities(
+            borrowed(scope, from, Lend::Activated)?
+                .into_iter()
+                .map(once_each_turn)
+                .collect(),
+        ),
         Wanted::R111GainNonManaAbilitiesOf(from) => {
             Modification::GainAbilities(borrowed(scope, from, Lend::NonMana)?)
         }

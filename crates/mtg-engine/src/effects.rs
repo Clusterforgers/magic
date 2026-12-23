@@ -55,17 +55,9 @@ pub enum Selector {
     AllCreatures,
     /// Every creature a player controls.
     CreaturesControlledBy(PlayerId),
-    /// Every permanent `what` picks whenever it is asked, as `controller` and `source` see it ("you", "this"): the open
-    /// group of a restriction, which also covers what arrives or changes later (CR 611.2c).
-    Matching {
-        /// The permanents it picks.
-        #[cfg_attr(feature = "ts", ts(type = "unknown"))]
-        what: mtg_cards::refs::Selector,
-        /// Who "you" is for the selector.
-        controller: PlayerId,
-        /// What "this" is for the selector.
-        source: ObjectRef,
-    },
+    /// The objects on the battlefield that match whenever the restriction is read, those that arrived after it began among
+    /// them: only an effect that changes no characteristic and no controller has such a group (CR 611.2c).
+    Arriving(Box<crate::later_arrivals::LaterArrivals>),
 }
 
 impl Selector {
@@ -102,8 +94,8 @@ impl Selector {
             Selector::CreaturesControlledBy(player) => {
                 so_far.types.contains(CardType::Creature) && controller == *player
             }
-            // The layers judge it, which know the game (`Pass::footprint`).
-            Selector::Matching { .. } => false,
+            // The layers judge such a group on the characteristics they have built (`layers::footprint`).
+            Selector::Arriving(_) => false,
         }
     }
 }
@@ -939,7 +931,9 @@ impl ContinuousEffect {
         };
         let named: &[ObjectRef] = match &self.selector {
             Selector::Objects(named) => named,
-            _ => &[],
+            Selector::AllCreatures | Selector::CreaturesControlledBy(_) | Selector::Arriving(_) => {
+                &[]
+            }
         };
         named.iter().any(|object| {
             let flag = std::cell::Cell::new(false);
@@ -982,7 +976,9 @@ impl ContinuousEffect {
             Duration::R6112bWhileAttached(by) => self.r6112b_stays_attached(state, by),
             Duration::WhileTapped => match &self.selector {
                 Selector::Objects(named) => r5509_stays_tapped(state, named),
-                _ => false,
+                Selector::AllCreatures
+                | Selector::CreaturesControlledBy(_)
+                | Selector::Arriving(_) => false,
             },
             Duration::WhileMonarch(_) => self.anchor.is_some() && state.monarch == self.anchor,
             Duration::UntilCreatureSpellCast => {
@@ -1006,7 +1002,9 @@ impl ContinuousEffect {
                         && o.permanent().is_some_and(|p| p.counters_of(kind) > 0)
                 })
             }),
-            _ => false,
+            Selector::AllCreatures | Selector::CreaturesControlledBy(_) | Selector::Arriving(_) => {
+                false
+            }
         }
     }
 
@@ -1025,7 +1023,9 @@ impl ContinuousEffect {
                         })
                     })
             }),
-            _ => false,
+            Selector::AllCreatures | Selector::CreaturesControlledBy(_) | Selector::Arriving(_) => {
+                false
+            }
         }
     }
 
@@ -1043,7 +1043,9 @@ impl ContinuousEffect {
                     .is_some_and(|o| o.counter() == r.counter && o.zone() == Zone::Battlefield)
                     && state.attachments_of(r.id).contains(attachment)
             }),
-            _ => false,
+            Selector::AllCreatures | Selector::CreaturesControlledBy(_) | Selector::Arriving(_) => {
+                false
+            }
         }
     }
 
@@ -1058,7 +1060,9 @@ impl ContinuousEffect {
             Selector::Objects(named) => named
                 .iter()
                 .all(|r| state.object(r.id).is_none_or(|o| o.counter() != r.counter)),
-            _ => false,
+            Selector::AllCreatures | Selector::CreaturesControlledBy(_) | Selector::Arriving(_) => {
+                false
+            }
         }
     }
 }

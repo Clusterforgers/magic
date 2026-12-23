@@ -152,7 +152,7 @@ impl Spend {
             kind: SpendKind::Spell,
             traits,
             has_x,
-            r111_pays: crate::r111_spend_as::r111_pays(state, caster),
+            r111_pays: en1_spell_pays(state, spell, caster),
             r112_way: None,
             r112_x_one_each: 0,
         }
@@ -461,4 +461,22 @@ pub(crate) fn r114_fix_exiled(
             })
             .collect(),
     )
+}
+
+/// Which mana pays each symbol for `caster` casting `spell`: what the rules in play say, and what the permission it is cast
+/// through adds (`SpendAs::ColorlessAsAnyColor`).
+fn en1_spell_pays(
+    state: &GameState,
+    spell: ObjectId,
+    caster: PlayerId,
+) -> Option<crate::r111_spend_as::R111Pays> {
+    let pays = crate::r111_spend_as::r111_pays(state, caster);
+    let colorless = state
+        .object(spell)
+        .is_some_and(|object| crate::rules::en1_colorless_as_any(state, caster, object));
+    if colorless {
+        Some(crate::r111_spend_as::en1_colorless_any_color(pays))
+    } else {
+        pays
+    }
 }

@@ -7,7 +7,7 @@ use crate::choose::Target;
 use crate::events::{Event, ResolutionOutcome};
 use crate::object::{ObjectKind, ObjectRef};
 use crate::resolve::{Cx, Next, ResolveError, Run};
-use crate::rules::cant_be_countered;
+use crate::rules::{cant_be_countered, cant_be_countered_by};
 use crate::snapshot::snapshot;
 use crate::zones::Zone;
 
@@ -28,6 +28,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         if object.zone() != Zone::Stack
             || object.id() == cx.resolving.object()
             || cant_be_countered(state, object.id())
+            || cant_be_countered_by(state, object.id(), cx.resolving.object())
         {
             continue;
         }

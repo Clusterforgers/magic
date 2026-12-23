@@ -646,6 +646,21 @@ pub enum Effect {
         #[serde(rename = "as")]
         bind: String,
     },
+    /// A player the effect names, not its controller, looks at the top cards of a library and only they learn them
+    /// ("target opponent looks at the top four cards of your library").
+    PlayerLooksAtTop {
+        /// Who looks.
+        who: Ref,
+        /// Whose library.
+        #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
+        of: Ref,
+        /// How many cards.
+        #[serde(default = "Amount::one", skip_serializing_if = "Amount::is_one")]
+        count: Amount,
+        /// The name the cards are bound to.
+        #[serde(rename = "as")]
+        bind: String,
+    },
     /// The controller looks at the whole hand of each player the reference names; only they learn the cards.
     LookAtHand {
         /// Whose hand.
@@ -1503,6 +1518,9 @@ pub enum Effect {
         /// Who proliferates.
         #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
         who: Ref,
+        /// Name later effects use for the permanents given counters this way.
+        #[serde(default, rename = "as", skip_serializing_if = "Option::is_none")]
+        bind: Option<String>,
     },
     /// Goads creatures (CR 701.15): until the goader's next turn they attack each combat if able and attack a player
     /// other than the goader if able.
@@ -1689,8 +1707,11 @@ pub enum Effect {
         /// What it becomes.
         to: DayNight,
     },
-    /// The player amasses (CR 701.47): counters go on an Army they control, a new 0/0 Army token if they have none.
+    /// Each player named amasses (CR 701.47): counters go on an Army they control, a new 0/0 Army token if they have none.
     Amass {
+        /// Who amasses ("Its controller amasses Goblins X").
+        #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
+        who: Ref,
         /// The creature type of the Army token ("Amass Orcs 2").
         subtype: Subtype,
         /// How many +1/+1 counters.
@@ -2188,6 +2209,10 @@ pub enum Effect {
         who: Ref,
         /// The objects.
         what: Ref,
+        /// How many of the piles are face down: the chooser is told only how many cards one holds. With one, the other
+        /// pile is face up to every player.
+        #[serde(default, skip_serializing_if = "FaceDownPiles::is_none")]
+        face_down: FaceDownPiles,
         /// Who chooses a pile.
         chooser: Ref,
         /// The name of the pile chosen.
@@ -2915,6 +2940,26 @@ pub enum Effect {
     },
 }
 
+/// How many of the two piles of `Effect::SeparatePiles` are face down.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum FaceDownPiles {
+    /// Both piles are face up.
+    #[default]
+    None,
+    /// One pile is face down and one face up.
+    One,
+    /// Both piles are face down.
+    Both,
+}
+
+impl FaceDownPiles {
+    /// Whether no pile is face down.
+    #[must_use]
+    pub const fn is_none(&self) -> bool {
+        matches!(self, Self::None)
+    }
+}
+
 /// How `Effect::R112Piles` chooses a pile of each separator.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum R112PilePick {
@@ -3384,7 +3429,7 @@ mod tests {
         r#"{"RepeatWhile":{"condition":"YourTurn","effects":[{"Draw":{}}],"most":3}}"#
     )]
     #[case::separate_piles(
-        Effect::SeparatePiles { who: Ref::You, what: Ref::This, chooser: Ref::Opponents, chosen_as: "a".to_owned(), rest_as: "b".to_owned() },
+        Effect::SeparatePiles { who: Ref::You, what: Ref::This, face_down: FaceDownPiles::None, chooser: Ref::Opponents, chosen_as: "a".to_owned(), rest_as: "b".to_owned() },
         r#"{"SeparatePiles":{"what":"This","chooser":"Opponents","as":"a","rest_as":"b"}}"#
     )]
     #[case::vote_on_two_names(

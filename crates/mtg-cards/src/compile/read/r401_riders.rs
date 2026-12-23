@@ -400,6 +400,7 @@ fn entering_text(rider: &CastRider) -> Option<String> {
         CastRider::AlsoSubtype(_)
         | CastRider::ExiledInstead
         | CastRider::BottomedInstead
+        | CastRider::LandEntersTapped
         | CastRider::R6103EquipmentGains(_)
         | CastRider::Gains(_) => None,
     }

@@ -20,10 +20,10 @@ const BOGBEAST: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"ef
 const DISTRICT: &str = r#"{"Activated":{"cost":[{"Mana":"{4}"},{"Changed":{"change":"Reduce","mana":"{1}","per":{"Count":[{"Supertype":"Legendary"},{"AnyOf":[{"Type":"Creature"},{"Type":"Planeswalker"}]},{"ControlledBy":"You"}]}}}],"effects":[{"Continuous":{"affected":"This","mods":[{"SetPT":{"power":3,"toughness":3}},{"AddType":"Creature"},{"AddSubtype":"Citizen"},{"AddKeyword":"Vigilance"}],"duration":"UntilEndOfTurn"}}]}}"#;
 const WAKER: &str = r#"{"Activated":{"cost":"{X}{G}{G}","targets":[{"what":{"Object":[{"Type":"Land"},{"ControlledBy":"You"}]}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1","count":"X"}},{"Continuous":{"affected":{"Target":0},"mods":[{"AddType":"Creature"},{"SetPT":{"power":0,"toughness":0}},{"AddSubtype":"Elemental"},{"AddKeyword":"Haste"}],"duration":"Forever"}}]}}"#;
 const TAUNT: &str = r#"{"Spell":{"effects":[{"Bind":{"what":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]},"as":"those"}},{"Goad":{"what":{"Bound":"those"}}},{"Continuous":{"affected":{"Bound":"those"},"mods":["CantBlock"],"duration":"UntilYourNextTurn"}}]}}"#;
-/// The restriction over a group it describes itself, which stays open: not "those creatures" (CR 611.2c).
-const TAUNT_OPEN: &str = r#"{"Spell":{"effects":[{"Goad":{"what":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}},{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]},"mods":["CantBlock"],"duration":"UntilYourNextTurn"}}]}}"#;
+/// The rule of Taunt from the Rampart over the group and not over the creatures goaded: later arrivals join it (CR 611.2c).
+const TAUNT_GROUP: &str = r#"{"Spell":{"effects":[{"Goad":{"what":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}},{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]},"mods":["CantBlock"],"duration":"UntilYourNextTurn"}}]}}"#;
 const VORINCLEX: &str = r#"{"Triggered":{"when":{"TappedForMana":{"what":[{"Type":"Land"}],"by":"Opponents"}},"effects":[{"Continuous":{"affected":"Triggering","mods":["DoesntUntap"],"duration":"NextUntapStep"}}]}}"#;
-const LEVIATHAN: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"Matches":{"subject":"This","selector":[{"CastFrom":"Hand"}]}},"effects":[{"Tap":{"what":{"Each":[{"Not":{"Color":"Blue"}},{"Type":"Creature"}]}}},{"Continuous":{"affected":{"Each":[{"Not":{"Color":"Blue"}},{"Type":"Creature"}]},"mods":["DoesntUntap"],"duration":"NextUntapStep"}}]}}"#;
+const LEVIATHAN: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"Matches":{"subject":"This","selector":[{"CastFrom":"Hand"}]}},"effects":[{"Bind":{"what":{"Each":[{"Not":{"Color":"Blue"}},{"Type":"Creature"}]},"as":"those"}},{"Tap":{"what":{"Bound":"those"}}},{"Continuous":{"affected":{"Bound":"those"},"mods":["DoesntUntap"],"duration":"NextUntapStep"}}]}}"#;
 const AKROAN: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Choose":{"from":"Opponents","as":"opponent"}},{"Continuous":{"affected":"This","mods":[{"SetController":{"Bound":"opponent"}}],"duration":"Forever"}}]}}"#;
 
 #[rstest]
@@ -120,16 +120,17 @@ fn writes_the_oracle_wording(#[case] json: &str, #[case] clause: &str) {
 #[case::waker_until_end(&WAKER.replace("Forever", "UntilEndOfTurn"), "{X}{G}{G}: Put X +1/+1 counters on target land you control. That land becomes a 0/0 Elemental creature with haste. It's still a land.")]
 #[case::waker_creature(&WAKER.replace(r#"{"Type":"Land"},"#, r#"{"Type":"Creature"},"#), "{X}{G}{G}: Put X +1/+1 counters on target creature you control. That land becomes a 0/0 Elemental creature with haste. It's still a land.")]
 #[case::taunt_this_turn(&TAUNT.replace("UntilYourNextTurn", "UntilEndOfTurn"), "Goad all creatures your opponents control. Until your next turn, those creatures can't block.")]
-#[case::taunt_open_group(
-    TAUNT_OPEN,
+#[case::taunt_group_said_again(
+    TAUNT_GROUP,
     "Goad all creatures your opponents control. Until your next turn, those creatures can't block."
 )]
+#[case::taunt_other_group(&TAUNT.replacen("Opponents", "You", 1), "Goad all creatures your opponents control. Until your next turn, those creatures can't block.")]
 #[case::vorinclex_this_turn(&VORINCLEX.replace("NextUntapStep", "UntilEndOfTurn"), "Whenever an opponent taps a land for mana, that land doesn't untap during its controller's next untap step.")]
 #[case::vorinclex_artifact(
     VORINCLEX,
     "Whenever an opponent taps a land for mana, that artifact doesn't untap during its controller's next untap step."
 )]
-#[case::leviathan_untapped(&LEVIATHAN.replacen(r#"{"Tap":{"what":{"Each":[{"Not":{"Color":"Blue"}},{"Type":"Creature"}]}}},"#, "", 1), "When this creature enters, if you cast it from your hand, tap all nonblue creatures. Those creatures don't untap during their controllers' next untap steps.")]
+#[case::leviathan_untapped(&LEVIATHAN.replacen(r#"{"Tap":{"what":{"Bound":"those"}}},"#, "", 1), "When this creature enters, if you cast it from your hand, tap all nonblue creatures. Those creatures don't untap during their controllers' next untap steps.")]
 #[case::leviathan_other_group(&LEVIATHAN.replacen("Blue", "Red", 1), "When this creature enters, if you cast it from your hand, tap all nonblue creatures. Those creatures don't untap during their controllers' next untap steps.")]
 #[case::akroan_you(&AKROAN.replace(r#""from":"Opponents""#, r#""from":"You""#), "When this creature enters, an opponent gains control of it.")]
 #[case::akroan_until_end(&AKROAN.replace("Forever", "UntilEndOfTurn"), "When this creature enters, an opponent gains control of it.")]

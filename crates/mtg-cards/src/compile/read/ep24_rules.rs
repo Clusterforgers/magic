@@ -162,7 +162,7 @@ pub(super) fn ep24_rule_texts(rule: &GameRule) -> Vec<String> {
             let kind = match spend_as {
                 SpendAs::AnyColor => "color",
                 SpendAs::AnyType => "type",
-                SpendAs::Normal => return Vec::new(),
+                SpendAs::Normal | SpendAs::ColorlessAsAnyColor => return Vec::new(),
             };
             let tail = match spells.as_ref().map(|spells| spells.0.as_slice()) {
                 None => String::new(),

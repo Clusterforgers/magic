@@ -1,8 +1,7 @@
 //! Continuous effects that last longer than the turn, which the renderers word only until end of turn: one without
 //! end ("That land becomes a 0/0 Elemental creature with haste. It's still a land.") and one until your next turn
 //! ("Until your next turn, those creatures can't block."). The ability is written with the effect until end of turn and
-//! its one duration is put in the other's place; a group bound before it is "those creatures", since a restriction over a group
-//! it describes itself stays open (CR 611.2c).
+//! its one duration is put in the other's place; a group named by the effect before it is "those creatures".
 
 use super::super::written_variants;
 use super::w4b_stand::{json, stand};
@@ -21,14 +20,10 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     }
     let forever = text.matches("\"duration\":\"Forever\"").count();
     let next = text.matches("\"duration\":\"UntilYourNextTurn\"").count();
-    let mut bound = false;
     let Some(written) = stand(ability, |value| {
         let from = match (forever, next) {
             (1, 0) => "Forever",
-            (0, 1) => {
-                bound = unbind(value);
-                "UntilYourNextTurn"
-            }
+            (0, 1) => "UntilYourNextTurn",
             _ => return None,
         };
         set_duration(value, from)
@@ -45,52 +40,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             texts.push(found);
         }
     } else {
-        texts.extend(
-            variants
-                .iter()
-                .filter_map(|text| until_next_turn(text, bound)),
-        );
+        texts.extend(variants.iter().filter_map(|text| until_next_turn(text)));
     }
-}
-
-/// Writes the group a first `Bind` step names in the place of its name in the steps after it; whether there was one.
-fn unbind(value: &mut Value) -> bool {
-    fn fill(value: &mut Value, name: &Value, group: &Value) {
-        match value {
-            Value::Object(map) if map.len() == 1 && map.get("Bound") == Some(name) => {
-                *value = group.clone();
-            }
-            Value::Object(map) => {
-                for inner in map.values_mut() {
-                    fill(inner, name, group);
-                }
-            }
-            Value::Array(items) => {
-                for inner in items {
-                    fill(inner, name, group);
-                }
-            }
-            _ => {}
-        }
-    }
-    let Some(Value::Array(steps)) = value
-        .as_object_mut()
-        .and_then(|ability| ability.values_mut().next())
-        .and_then(|body| body.get_mut("effects"))
-    else {
-        return false;
-    };
-    let Some(Value::Object(first)) = steps.first().and_then(|step| step.get("Bind")) else {
-        return false;
-    };
-    let (Some(group), Some(name)) = (first.get("what").cloned(), first.get("as").cloned()) else {
-        return false;
-    };
-    steps.remove(0);
-    for step in steps {
-        fill(step, &name, &group);
-    }
-    true
 }
 
 /// Sets the duration `from` of the first effect that has it to until end of turn.
@@ -119,8 +70,8 @@ fn without_end(text: &str) -> Option<String> {
 }
 
 /// The text with its one sentence "... this turn." opening with "Until your next turn," instead, and "those creatures"
-/// for a `bound` group the sentence before names ("Goad all creatures your opponents control.").
-fn until_next_turn(text: &str, bound: bool) -> Option<String> {
+/// for a group the sentence before names ("Goad all creatures your opponents control.").
+fn until_next_turn(text: &str) -> Option<String> {
     (text.matches(THIS_TURN).count() == 1 && !text.to_lowercase().contains("until end of turn"))
         .then_some(())?;
     let at = text.find(THIS_TURN)?;
@@ -131,11 +82,7 @@ fn until_next_turn(text: &str, bound: bool) -> Option<String> {
     let mut chars = sentence.chars();
     let first = chars.next()?;
     let sentence = format!("{}{}", first.to_lowercase(), chars.as_str());
-    let sentence = if bound {
-        those(head, &sentence)?
-    } else {
-        sentence
-    };
+    let sentence = those(head, &sentence).unwrap_or(sentence);
     Some(format!("{head}Until your next turn, {sentence}{rest}"))
 }
 

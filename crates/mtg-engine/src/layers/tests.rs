@@ -163,7 +163,7 @@ fn leaves(game: &mut GameState, name: &str) {
 }
 
 /// The modifications the engine runs.
-const MODIFICATIONS: [&str; 38] = [
+const MODIFICATIONS: [&str; 39] = [
     r#"{"ModifyPT":{"power":2,"toughness":-1}}"#,
     r#"{"SetPT":{"power":5,"toughness":1}}"#,
     r#""SwitchPT""#,
@@ -202,6 +202,7 @@ const MODIFICATIONS: [&str; 38] = [
     r#"{"P160GainLoyaltyAbilitiesOf":{"Each":[{"Type":"Planeswalker"},"Other"]}}"#,
     r#""R119CantBeBeamedUp""#,
     r#""R2013AllCreatureNames""#,
+    r#"{"GainAbilitiesOfOnceEachTurn":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#,
 ];
 
 /// CR 613.1e, 105.3: adding a colour keeps the colours the object has; a later setting replaces them all.
@@ -308,6 +309,7 @@ fn the_table_of_modifications_has_every_variant_of_the_dsl() {
             | mtg_cards::modify::Modification::LockKeyword(_)
             | mtg_cards::modify::Modification::GrantAbility(_)
             | mtg_cards::modify::Modification::GainAbilitiesOf(_)
+            | mtg_cards::modify::Modification::GainAbilitiesOfOnceEachTurn(_)
             | mtg_cards::modify::Modification::R111GainNonManaAbilitiesOf(_)
             | mtg_cards::modify::Modification::P160GainLoyaltyAbilitiesOf(_)
             | mtg_cards::modify::Modification::R6702GainActivatedAndTriggeredOf(_)

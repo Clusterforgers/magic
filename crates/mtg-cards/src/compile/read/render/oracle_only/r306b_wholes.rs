@@ -83,7 +83,7 @@ const R306B_WHOLES: [(&str, &str); 26] = [
     ),
     // tamiyo_meets_the_story_circle
     (
-        r#"{"Triggered":{"when":{"Chapter":{"number":2}},"effects":[{"Discard":{"count":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]},"optional":true,"as":"discarded"}},{"CreateToken":{"token":{"Named":"clue"},"count":{"Product":[{"Count":[{"Is":{"Bound":"discarded"}},{"In":"Graveyard"}]},2]}}}]}}"#,
+        r#"{"Triggered":{"when":{"Chapter":{"number":2}},"effects":[{"Discard":{"count":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]},"optional":true,"as":"discarded"}},{"CreateToken":{"token":{"Named":"clue"},"count":{"Product":[{"Count":[{"Is":{"Bound":"discarded"}},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]}]},2]}}}]}}"#,
         r"II — Discard any number of cards, then investigate twice for each card discarded this way.",
     ),
     // jin_gitaxias_the_great_synthesis
