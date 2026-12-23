@@ -13,7 +13,7 @@
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
               {
-                "CreateToken": {
+                "R6602CreateAttached": {
                   "token": {
                     "Custom": {
                       "name": "Questing",
@@ -95,10 +95,9 @@
                       ]
                     }
                   },
-                  "as": "token"
+                  "to": { "Target": 0 }
                 }
-              },
-              { "Attach": { "what": { "Bound": "token" }, "to": { "Target": 0 } } }
+              }
             ]
           }
         }

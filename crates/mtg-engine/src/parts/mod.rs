@@ -1027,6 +1027,12 @@ impl Part {
         }
     }
 
+    /// Whether the part takes counters of one kind off the permanent that gives the ability ("Remove all aim counters from
+    /// Hankyu").
+    pub(crate) fn takes_from_granter(&self) -> bool {
+        matches!(self, Part::Among { counter: Some(_), filter, .. } if filter.0 == [Pred::Is(mtg_cards::refs::Ref::Granter)])
+    }
+
     /// The events that pay the part; `picked` are the objects the player picked for it.
     pub(crate) fn events(
         &self,
@@ -1077,6 +1083,11 @@ impl Part {
             Part::Counters { counter, count } => counters::events(state, source, counter, *count),
             Part::PutCounters { counter, count } => source::put(state, source, counter, *count),
             Part::Exert => source::exert(player, source),
+            Part::Among {
+                counter: Some(counter),
+                count,
+                ..
+            } if self.takes_from_granter() => counters::events(state, source, counter, *count),
             Part::Among {
                 counter,
                 filter,

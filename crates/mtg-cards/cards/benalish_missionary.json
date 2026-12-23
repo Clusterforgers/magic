@@ -10,11 +10,7 @@
         {
           "Activated": {
             "cost": [{ "Mana": "{1}{W}" }, "Tap"],
-            "targets": [
-              {
-                "what": { "Object": [{ "Type": "Creature" }, "Attacking", { "Not": "Unblocked" }] }
-              }
-            ],
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }, "Blocked"] } }],
             "effects": [
               {
                 "Shield": {

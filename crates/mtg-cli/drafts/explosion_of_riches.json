@@ -11,8 +11,12 @@
           "Spell": {
             "effects": [
               { "Draw": {} },
-              { "ChooseAtRandom": { "from": "Opponents", "as": "victim0" } },
-              { "DealDamage": { "source": "This", "to": { "Bound": "victim0" }, "amount": 5 } },
+              {
+                "Reflexive": {
+                  "targets": [{ "what": { "AtRandom": "Opponent" } }],
+                  "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 5 } }]
+                }
+              },
               {
                 "RepeatEach": {
                   "over": "Opponents",
@@ -28,12 +32,10 @@
                       "If": {
                         "condition": "Performed",
                         "then": [
-                          { "ChooseAtRandom": { "from": "Opponents", "as": "victim" } },
                           {
-                            "DealDamage": {
-                              "source": "This",
-                              "to": { "Bound": "victim" },
-                              "amount": 5
+                            "Reflexive": {
+                              "targets": [{ "what": { "AtRandom": "Opponent" } }],
+                              "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 5 } }]
                             }
                           }
                         ]

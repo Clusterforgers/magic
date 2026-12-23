@@ -14,16 +14,7 @@
                 "what": {
                   "Object": [
                     { "Type": "Creature" },
-                    {
-                      "AnyOf": [
-                        "Blocking",
-                        {
-                          "Not": {
-                            "AnyOf": [{ "Not": "Attacking" }, { "Not": { "Not": "Unblocked" } }]
-                          }
-                        }
-                      ]
-                    },
+                    { "AnyOf": ["Blocking", "Blocked"] },
                     { "ControlledBy": "You" }
                   ]
                 }

@@ -27,7 +27,26 @@
                 ],
                 "from": "Graveyard",
                 "play": true,
-                "once": true
+                "once": true,
+                "riders": [
+                  {
+                    "Gains": {
+                      "Triggered": {
+                        "when": {
+                          "ZoneChange": {
+                            "what": ["This"],
+                            "from": "Battlefield",
+                            "to": "Graveyard"
+                          }
+                        },
+                        "effects": [
+                          { "Exile": { "what": "Triggering" } },
+                          { "GainLife": { "amount": 2 } }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             }
           }

@@ -16,7 +16,7 @@
                   "cost": "{2}",
                   "paid": [
                     {
-                      "CreateToken": {
+                      "R6602CreateAttached": {
                         "token": {
                           "Custom": {
                             "name": "Sorcerer",
@@ -43,10 +43,9 @@
                             ]
                           }
                         },
-                        "as": "token"
+                        "to": "This"
                       }
-                    },
-                    { "Attach": { "what": { "Bound": "token" }, "to": "This" } }
+                    }
                   ]
                 }
               }

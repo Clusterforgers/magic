@@ -12,21 +12,7 @@
             "effects": [
               {
                 "DealDamage": {
-                  "to": {
-                    "Each": [
-                      { "Type": "Creature" },
-                      {
-                        "AnyOf": [
-                          {
-                            "Not": {
-                              "AnyOf": [{ "Not": "Attacking" }, { "Not": { "Not": "Unblocked" } }]
-                            }
-                          },
-                          "Blocking"
-                        ]
-                      }
-                    ]
-                  },
+                  "to": { "Each": [{ "Type": "Creature" }, { "AnyOf": ["Blocked", "Blocking"] }] },
                   "amount": 3
                 }
               }

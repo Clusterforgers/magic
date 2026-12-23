@@ -11,7 +11,7 @@
           "Spell": {
             "targets": [
               {
-                "what": { "Object": [{ "Type": "Creature" }, "Attacking", { "Not": "Unblocked" }] },
+                "what": { "Object": [{ "Type": "Creature" }, "Blocked"] },
                 "bounds": { "min": "X", "max": "X" }
               }
             ],

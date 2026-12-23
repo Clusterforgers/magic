@@ -193,11 +193,21 @@ pub(crate) fn r9034f_unpayable(
 
 /// `cost` with each part that counts something other than a fixed number or X counted now, for `player` paying it for
 /// `source` as it is announced ("Sacrifice a creature for each opponent", "sacrifice half the lands you control, rounded
-/// up"); a part built on X is left to the X announced.
-pub(crate) fn settled(cost: &Cost, state: &GameState, player: PlayerId, source: ObjectId) -> Cost {
+/// up", "remove all aim counters from Hankyu" of an ability the permanent `granter` gives); a part built on X is left to the X
+/// announced.
+pub(crate) fn settled(
+    cost: &Cost,
+    state: &GameState,
+    player: PlayerId,
+    source: ObjectId,
+    granter: Option<ObjectId>,
+) -> Cost {
     let mut settled = cost.clone();
     if let Some(object) = state.object(source) {
-        let scope = Scope::announcing(state, player, object.reference());
+        let scope = Scope {
+            granter,
+            ..Scope::announcing(state, player, object.reference())
+        };
         for item in &mut settled.0 {
             // A part that takes all of a kind ("discard your hand") is paid whole, never as a count read now.
             if crate::parts::whole_part(item).is_some() {
@@ -263,7 +273,7 @@ impl Price {
         source: ObjectId,
         granter: Option<ObjectId>,
     ) -> Result<Price, &'static str> {
-        let settled = settled(cost, state, player, source);
+        let settled = settled(cost, state, player, source, granter);
         Price::read(&settled, true).map(|price| Price { granter, ..price })
     }
 

@@ -27,10 +27,8 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
-            "effects": [
-              { "ChooseAtRandom": { "from": "Opponents", "as": "opponent" } },
-              { "DealDamage": { "source": "This", "to": { "Bound": "opponent" }, "amount": 4 } }
-            ]
+            "targets": [{ "what": { "AtRandom": "Opponent" } }],
+            "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 4 } }]
           }
         }
       ]

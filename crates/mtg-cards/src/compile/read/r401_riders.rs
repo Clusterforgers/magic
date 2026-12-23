@@ -399,7 +399,8 @@ fn entering_text(rider: &CastRider) -> Option<String> {
         )),
         CastRider::AlsoSubtype(_)
         | CastRider::ExiledInstead
-        | CastRider::R6103EquipmentGains(_) => None,
+        | CastRider::R6103EquipmentGains(_)
+        | CastRider::Gains(_) => None,
     }
 }
 
