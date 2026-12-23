@@ -22,6 +22,7 @@ node web/bench/readers.mjs score --run <dir>             # their answers, scored
 - A run over every flow takes about nine minutes for two versions on four cores, builds apart.
 - A version is a commit. Its web is built as it ships and once more with the development pages; its server is `cargo build --example bench_table`. Builds are kept by content in `~/.cache/magic-bench` (`MTG_BENCH_CACHE`), so versions with the same crates share one server and a second run builds nothing.
 - `bench_table` (`crates/mtg-server/examples/`) is the real server plus one address that starts a game from named cards. An example never enters a release build. The runner lays its own copy over the ref it builds. The server is built unoptimised: from nothing in about four minutes, the web in about two.
+- Builds and servers run under a 12 GB limit (`ulimit -v`). The browser does not: Chromium reserves more address space than that before it draws anything.
 - Both versions get the same tables, the same card records and the same seats across, and are played in turn by the same worker, the first of the pair alternating, so a busy machine slows both alike.
 - Sizes: 1400x900 and 1280x720 with a mouse, 390x844 with touch.
 
