@@ -298,3 +298,18 @@ Not found: anything on Master Duel's phone layout.
 Not found: how many players finish the tutorial of any card game.
 
 **Our table:** seven lessons of two to three minutes on a scripted table that holds back everything else follow this evidence closely. Keep. The gap is after the course: a first real game with a simple prebuilt deck against a bot, one press away, and one-time hints in real games (first trigger order, first stop) instead of more lessons.
+
+## 19. Deck building, import and search
+
+**Best known answer:** take any list, keep what is understood, show each line that is not with a way to fix it; filters in view, typed syntax for those who want it.
+
+- Arena [imports despite missing cards and marks them](https://mtgarena-support.wizards.com/hc/en-us/articles/360049857771-Importing-a-Deck), yet fails on [small differences such as a wrong collector number](https://draftsim.com/mtg-arena-invalid-deck/). [D and T]
+- Archidekt separates [unclear printings from cards not found, and lets the user skip, copy or mark them](https://archidekt.com/news/5891613). [D]
+- Hearthstone finds a deck code [on the clipboard and offers it](https://hearthstone.wiki.gg/wiki/Deck_Importing); where the offer does not show, [people think codes are broken](https://blizzardwatch.com/2026/02/09/use-deck-codes-hearthstone/). [T]
+- In a study of 471 searches [nobody typed an operator](https://www.nngroup.com/articles/search-and-you-may-find/). [M, old, general web, not card players] Scryfall offers [both a form and a syntax](https://edhrec.com/guides/guide-to-scryfall-syntax), and searches by purpose ("ramp", "removal"). [T]
+- Suggestions divide players: [useful to some, "homogenizes deckbuilding" to others](https://ui.lemm.ee/post/3452659/1972049). [P, several threads]
+- More choices do not overload by themselves: the average effect over 50 experiments is [about zero](https://econpapers.repec.org/RePEc:oup:jconrs:v:37:y:2010:i:3:p:409-425), and real [when choices are complex and wishes unclear](https://www.kellogg.northwestern.edu/faculty/research/detail/2015/when-product-assortment-leads-to-choice-overload-a-conceptual). [M, two meta-analyses, which disagree]
+
+Not found: Scryfall's or Moxfield's reasons for their designs.
+
+**Our table:** the builder has visible filters, issues in place and a two-step import that lists what was not found. Keep. Worth adding: Scryfall's words in the one search field (`t:goblin mv<=2`), since Magic players bring them along, shown back as filter chips; and a fix beside each line not found ("Did you mean ..."). [G] On a phone nine rows of controls stand above the first card; fold them.
