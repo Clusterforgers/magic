@@ -3,7 +3,7 @@
 
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
-use mtg_cards::value::StatKind;
+use mtg_cards::value::{CastWay, StatKind};
 use mtg_core::card::CardType;
 
 use super::{ResolveError, Scope, Seen, zone_kind};
@@ -71,16 +71,7 @@ impl Scope<'_> {
             Pred::WasCast { by, from } => {
                 self.fe1a_was_cast(by.as_ref(), *from, reference, seen)?
             },
-            Pred::CastWith(way) => match (self.casting, self.cast_targets.as_ref()) {
-                // The spell being announced is cast the way its choices name ("Dash costs you pay cost {2} less").
-                (Some((spell, _)), Some(cast)) if spell == reference.id => {
-                    cast.choices.way == Some(*way)
-                }
-                _ => Self::fe1a_cast_object(seen).is_some_and(|card| {
-                    let held = self.snapshot_of(reference).map(|shot| shot.way);
-                    held.unwrap_or_else(|| card.cast_way()) == Some(*way)
-                }),
-            },
+            Pred::CastWith(way) => self.cast_the_way(*way, reference, seen),
             Pred::Attacking => self
                 .state
                 .combat()
@@ -134,11 +125,8 @@ impl Scope<'_> {
                     .is_some_and(|choices| choices.targets.iter().flatten().count() == 1)
             }
             Pred::Kicked => Self::fe1a_cast_object(seen).is_some_and(|card| {
-                payments(
-                    card.card(),
-                    self.paid_as_it_was(reference, card),
-                    OptionalKind::Kicker,
-                ) > 0
+                let paid = self.paid_as_it_was(reference, card);
+                payments(card.card(), paid, OptionalKind::Kicker) > 0
             }),
             Pred::AdditionalCostPaid => Self::fe1a_cast_object(seen).is_some_and(|card| {
                 let paid = self.paid_as_it_was(reference, card);
@@ -217,6 +205,20 @@ impl Scope<'_> {
         seen.card.filter(|_| {
             seen.zone == Zone::Battlefield
                 || (seen.zone == Zone::Stack && seen.kind != ObjectKind::Ability)
+        })
+    }
+
+    /// Whether the object was cast this way: the spell being announced the way its choices name ("Dash costs you pay cost
+    /// {2} less"), and one that is no longer the object that was named the way its snapshot holds.
+    fn cast_the_way(&self, way: CastWay, reference: ObjectRef, seen: &Seen<'_>) -> bool {
+        if let (Some((spell, _)), Some(cast)) = (self.casting, self.cast_targets.as_ref())
+            && spell == reference.id
+        {
+            return cast.choices.way == Some(way);
+        }
+        Self::fe1a_cast_object(seen).is_some_and(|card| {
+            let held = self.snapshot_of(reference).map(|shot| shot.way);
+            held.unwrap_or_else(|| card.cast_way()) == Some(way)
         })
     }
 

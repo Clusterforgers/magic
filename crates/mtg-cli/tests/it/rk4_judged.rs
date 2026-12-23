@@ -293,7 +293,7 @@ fn the_player_who_puts_cards_into_a_library_orders_them(
             asked.push(decision.player);
         }
     }
-    assert!(!asked.is_empty());
+    assert_ne!(asked.len(), 0, "nobody was asked");
     assert!(
         asked.iter().all(|player| *player == pid(orders)),
         "{asked:?}"
