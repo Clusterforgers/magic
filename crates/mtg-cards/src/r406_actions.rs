@@ -25,7 +25,7 @@ pub fn r406_is_replaced(when: &ReplaceWhen, effect: &Effect) -> bool {
         (ReplaceWhen::Connives { .. }, Effect::Connive { what, count }) => {
             *what == Ref::Triggering && count.is_one()
         }
-        (ReplaceWhen::Proliferates { who }, Effect::Proliferate { who: by }) => {
+        (ReplaceWhen::Proliferates { who }, Effect::Proliferate { who: by, .. }) => {
             *by == Ref::Triggering || (*who == Ref::You && *by == Ref::You)
         }
         _ => false,

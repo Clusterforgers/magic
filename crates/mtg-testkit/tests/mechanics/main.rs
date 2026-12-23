@@ -82,6 +82,8 @@ mod fix17_named_cant;
 mod fix23_read_after;
 mod fix6_last_known;
 mod fix7;
+mod fm4_later_arrivals;
+mod fm4_reported;
 mod g10a_effect_source;
 mod g12c_supertypes;
 mod g12d;

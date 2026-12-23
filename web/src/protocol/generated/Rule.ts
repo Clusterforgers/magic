@@ -4,6 +4,7 @@ import type { AttackTax } from "./AttackTax";
 import type { BlockTax } from "./BlockTax";
 import type { CounterKind } from "./CounterKind";
 import type { DamageShield } from "./DamageShield";
+import type { LaterArrivals } from "./LaterArrivals";
 import type { ManaCost } from "./ManaCost";
 import type { ManaType } from "./ManaType";
 import type { ObjectRef } from "./ObjectRef";
@@ -40,7 +41,19 @@ players: Array<PlayerId>,
 /**
  * The players and planeswalkers the creature attacks; any defender when empty.
  */
-at: Array<AttackTarget>, } } | { "MustBlock": Array<ObjectRef> } | { "MustBlockAttacker": { 
+at: Array<AttackTarget>, } } | { "Arriving": { 
+/**
+ * The rule, with the objects it named as it began.
+ */
+rule: Rule, 
+/**
+ * The group.
+ */
+group: LaterArrivals, 
+/**
+ * The player the creatures of the group must attack, for `MustAttackPlayers`.
+ */
+attacked: PlayerId | null, } } | { "MustBlock": Array<ObjectRef> } | { "MustBlockAttacker": { 
 /**
  * The creatures that must block it.
  */

@@ -70,12 +70,24 @@ pub(super) const DISCARDED: &str = "discarded";
 pub(super) const MOST_DISCARDED: &str =
     "cards equal to the greatest number of cards a player discarded this way";
 
-/// The most cards one player discarded in the sentence before: the cards bound as `discarded`, counted for each player.
+/// The most cards one player discarded in the sentence before: the cards bound as `discarded`, counted for each player
+/// wherever the discard put them.
 pub(super) fn most_discarded() -> Amount {
     Amount::Largest {
         who: Ref::EachPlayer,
         of: Selector(vec![
-            Pred::In(ZoneKind::Graveyard),
+            Pred::AnyOf(
+                [
+                    ZoneKind::Battlefield,
+                    ZoneKind::Hand,
+                    ZoneKind::Library,
+                    ZoneKind::Graveyard,
+                    ZoneKind::Exile,
+                    ZoneKind::Stack,
+                ]
+                .map(Pred::In)
+                .to_vec(),
+            ),
             Pred::Is(Ref::Bound(DISCARDED.to_owned())),
             Pred::OwnedBy(Ref::You),
         ]),

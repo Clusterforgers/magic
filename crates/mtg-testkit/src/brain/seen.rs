@@ -134,6 +134,11 @@ impl Body {
 }
 
 impl<'a> Seen<'a> {
+    /// Whether the ability is a mana ability a payment activates itself, which gains nothing at priority.
+    pub fn payment_mana(&self, ability: mtg_engine::abilities::AbilityRef) -> bool {
+        mtg_engine::payment_mana(self.state, ability)
+    }
+
     /// `seat`'s reading of `state`.
     pub const fn new(state: &'a GameState, seat: PlayerId) -> Seen<'a> {
         Seen { state, seat }

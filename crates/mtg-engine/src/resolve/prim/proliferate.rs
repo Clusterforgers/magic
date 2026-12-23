@@ -19,7 +19,7 @@ use crate::zones::Zone;
 /// counter or nothing is chosen, followed by a `CountersChanged` of one counter for each kind each chosen permanent
 /// and player holds, so a replacement effect sees each as the counters it would put.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::Proliferate { who } = effect else {
+    let Effect::Proliferate { who, bind } = effect else {
         return Err(wrong_effect("Proliferate"));
     };
     let state = cx.state();
@@ -29,10 +29,40 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .into_iter()
         .filter(|player| state.is_alive(*player))
         .collect();
-    if let Some(run) = super::r406_actions::r406_proliferated(cx, &players)? {
+    if let Some(run) = super::r406_actions::r406_proliferated(cx, effect, &players)? {
         return Ok(run);
     }
-    Stop::settle(proliferations(cx, &players).map(Run::events))
+    Stop::settle(
+        proliferations(cx, &players).map(|events| given(events, bind.as_deref(), Vec::new())),
+    )
+}
+
+/// The run of these proliferations: the permanents they give counters join `earlier` under the name, each once.
+pub(super) fn given(events: Vec<Event>, bind: Option<&str>, earlier: Vec<Target>) -> Run {
+    let mut run = Run::events(Vec::new());
+    if let Run::Done {
+        events: kept,
+        bound,
+        ..
+    } = &mut run
+    {
+        if let Some(name) = bind {
+            let mut permanents = earlier;
+            for event in &events {
+                if let Event::CountersChanged(CountersChanged {
+                    on: on @ Target::Object(_),
+                    ..
+                }) = event
+                    && !permanents.contains(on)
+                {
+                    permanents.push(*on);
+                }
+            }
+            bound.push((name.to_owned(), permanents));
+        }
+        *kept = events;
+    }
+    run
 }
 
 /// The proliferation of each player, asking in turn.

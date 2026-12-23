@@ -16,13 +16,17 @@ use crate::rules::{RuleEffect, lower_rule, names_nothing};
 /// The rule begins to apply to the players and objects its references name now (CR 611.2c) and lasts for its duration.
 /// Naming no player and no object begins nothing. A rule the engine does not play refuses by name.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::Rule { rule, duration } = effect else {
+    let Effect::Rule {
+        rule: wanted,
+        duration,
+    } = effect
+    else {
         return Err(wrong_effect("Rule"));
     };
     let state = cx.state();
     // "Until that player's next turn": the rule lasts as one until that player's own next turn would.
     let (duration, controller) = if *duration == Duration::UntilTheirNextTurn {
-        let who = mtg_cards::r5514_players::r5514_rule_player(rule).ok_or(
+        let who = mtg_cards::r5514_players::r5514_rule_player(wanted).ok_or(
             ResolveError::Unsupported("Rule.Duration.UntilTheirNextTurn"),
         )?;
         let Some(player) = cx.scope.players(who)?.first().copied() else {
@@ -31,7 +35,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         (&Duration::UntilYourNextTurn, player)
     } else if *duration == Duration::R113UntilTheirNextEndStep {
         // "Until that player's next end step, they may play that card": as long as theirs until their next end step.
-        let who = mtg_cards::r5514_players::r113_permitted_player(rule).ok_or(
+        let who = mtg_cards::r5514_players::r113_permitted_player(wanted).ok_or(
             ResolveError::Unsupported("Rule.Duration.R113UntilTheirNextEndStep"),
         )?;
         let Some(player) = cx.scope.players(who)?.first().copied() else {
@@ -43,11 +47,14 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     // An airbend ends with the rule that lets the owners cast what it exiled; the player airbent even when it exiled
     // nothing (Avatar Aang ruling).
-    let airbent = matches!(rule, GameRule::MayCastRather { .. }).then(|| Event::Bent {
+    let airbent = matches!(wanted, GameRule::MayCastRather { .. }).then(|| Event::Bent {
         player: cx.controller(),
         element: crate::events::Bending::Air,
     });
-    let rule = lower_rule(&cx.scope, &fixed_choices(&cx.scope, rule))?;
+    let wanted = fixed_choices(&cx.scope, wanted);
+    let rule = lower_rule(&cx.scope, &wanted)?;
+    let rule =
+        crate::later_arrivals::begin_rule(&cx.scope, &wanted, &rule, duration)?.unwrap_or(rule);
     if names_nothing(&rule) {
         return Ok(Run::events(airbent.into_iter().collect()));
     }
@@ -232,7 +239,7 @@ pub(super) fn fix(scope: &Scope<'_>, value: &mut Value) -> bool {
 }
 
 /// The predicate a chosen characteristic stands for.
-fn as_pred(chosen: &Chosen) -> Option<Pred> {
+pub(crate) fn as_pred(chosen: &Chosen) -> Option<Pred> {
     Some(match chosen {
         Chosen::Name(name) => Pred::Named(name.clone()),
         Chosen::Color(color) => Pred::Color(*color),

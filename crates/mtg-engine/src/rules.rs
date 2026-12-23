@@ -80,6 +80,16 @@ pub enum Rule {
         /// The players and planeswalkers the creature attacks; any defender when empty.
         at: Vec<AttackTarget>,
     },
+    /// The rule of a resolved spell or ability over a group that objects arriving later join (CR 611.2c): `rule` as it
+    /// began, read over the group as it is now.
+    Arriving {
+        /// The rule, with the objects it named as it began.
+        rule: Box<Rule>,
+        /// The group.
+        group: Box<crate::later_arrivals::LaterArrivals>,
+        /// The player the creatures of the group must attack, for `MustAttackPlayers`.
+        attacked: Option<PlayerId>,
+    },
     /// The creatures block each combat if able (CR 509.1c).
     MustBlock(Vec<ObjectRef>),
     /// The creatures block the attacker if able (Provoke, CR 509.1c).
@@ -2061,7 +2071,9 @@ impl RulesInForce {
             // Shields are read by the replacement step, spell costs by the cost step and the bonuses of a spell's mana
             // where it resolves (`spend_rider::entering`), from the rule changes themselves.
             // The adapt reads its rule from the rule changes themselves, a payment to do something its rule effect (`r114_pay_to_do`).
-            Rule::EntersWith { .. }
+            // `each_rule` gives an `Arriving` rule over the objects of its group.
+            Rule::Arriving { .. }
+            | Rule::EntersWith { .. }
             | Rule::R114PayToDo { .. }
             | Rule::R6600AdaptsFresh(_)
             | Rule::Planar
@@ -2240,12 +2252,14 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             )
         }
         GameRule::R6600AdaptsFresh(who) => Rule::R6600AdaptsFresh(objects(who, Zone::Battlefield)?),
-        GameRule::MustAttackPlayers { who, players } => Rule::MustAttackPlayers(
-            objects(who, Zone::Battlefield)?
-                .into_iter()
-                .zip(scope.players(players)?)
-                .collect(),
-        ),
+        GameRule::MustAttackPlayers { who, players } => Rule::MustAttackPlayers({
+            let creatures = objects(who, Zone::Battlefield)?;
+            match scope.players(players)?.as_slice() {
+                // Every creature of a group attacks the one player named.
+                [player] => creatures.into_iter().map(|c| (c, *player)).collect(),
+                players => creatures.into_iter().zip(players.iter().copied()).collect(),
+            }
+        }),
         GameRule::MustAttackAt { who, of, at } => {
             let creatures = match who {
                 Some(who) => objects(who, Zone::Battlefield)?,
@@ -2846,7 +2860,8 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::PlayersHave { who, .. }
         | Rule::ManaProduced { who, .. } => who.is_empty(),
         Rule::Cant { who, .. } => who.is_empty(),
-        Rule::TriggerAgain { .. }
+        Rule::Arriving { .. }
+        | Rule::TriggerAgain { .. }
         | Rule::R112SpellsGain { .. }
         | Rule::NextSpell { .. }
         | Rule::SpellCost { .. }
@@ -2949,7 +2964,17 @@ fn each_rule(state: &GameState, mut found: impl FnMut(&Rule, PlayerId, Option<Ob
         .iter()
         .filter(|effect| effect.is_active(state) && !crate::r377_skips::r377_waits(state, effect))
     {
-        found(&effect.rule, effect.controller, effect.source, false);
+        if let Rule::Arriving {
+            rule,
+            group,
+            attacked,
+        } = &effect.rule
+        {
+            let now = crate::later_arrivals::rule_now(state, rule, group, *attacked);
+            found(&now, effect.controller, effect.source, false);
+        } else {
+            found(&effect.rule, effect.controller, effect.source, false);
+        }
     }
     if !state.rules_possible {
         return;
@@ -3526,6 +3551,19 @@ pub fn must_block(state: &GameState, id: ObjectId) -> bool {
 /// Whether the spell `id` can't be countered: the one place a counter reads this rule.
 pub fn cant_be_countered(state: &GameState, id: ObjectId) -> bool {
     state.rules().uncounterable.contains(&id)
+}
+
+/// Whether a prohibition keeps the spell `id` from being countered by the spell or ability `by`.
+pub(crate) fn cant_be_countered_by(state: &GameState, id: ObjectId, by: ObjectId) -> bool {
+    state.object(by).is_some_and(|by| {
+        crate::prohibit::forbidden(
+            state,
+            crate::prohibit::Doing::BeCountered {
+                object: id,
+                by: by.reference(),
+            },
+        )
+    })
 }
 
 /// Whether the permanent `id` can't be regenerated: the one place a regeneration shield reads this rule.

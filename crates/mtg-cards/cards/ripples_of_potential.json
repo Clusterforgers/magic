@@ -10,11 +10,12 @@
         {
           "Spell": {
             "effects": [
-              { "Proliferate": {} },
+              { "Proliferate": { "as": "proliferated" } },
               {
                 "Choose": {
                   "from": {
                     "Each": [
+                      { "Is": { "Bound": "proliferated" } },
                       { "ControlledBy": "You" },
                       { "DidThisTurn": { "event": "CountersPut" } }
                     ]
@@ -23,6 +24,7 @@
                     "min": 0,
                     "max": {
                       "Count": [
+                        { "Is": { "Bound": "proliferated" } },
                         { "ControlledBy": "You" },
                         { "DidThisTurn": { "event": "CountersPut" } }
                       ]

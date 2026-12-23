@@ -45,6 +45,24 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
     })
 }
 
+/// The option as `player` is offered it: from their side when another player's effect asks them (`chooser_words`).
+pub(super) fn w2d_option(
+    cx: &Cx<'_>,
+    player: PlayerId,
+    effects: &[Effect],
+    fallback: &str,
+) -> ChoiceOption {
+    if let Some(said) = super::chooser_words::for_chooser(cx, player, effects) {
+        return ChoiceOption::Label(said);
+    }
+    match w2d_label(effects, fallback) {
+        ChoiceOption::Label(text) => {
+            ChoiceOption::Label(super::chooser_words::quoted(cx, player, &text))
+        }
+        other => other,
+    }
+}
+
 /// The effects with the names they bind objects under left out, or none when they no longer read as effects.
 fn unbound(effects: &[Effect]) -> Option<Vec<Effect>> {
     fn strip(value: &mut serde_json::Value) {
@@ -146,8 +164,8 @@ pub(super) fn choose_between(
     let chooser = OptionChooser {
         player,
         options: vec![
-            w2d_label(first, "The first option"),
-            w2d_label(second, "The second option"),
+            w2d_option(cx, player, first, "The first option"),
+            w2d_option(cx, player, second, "The second option"),
         ],
         text: text.to_owned(),
     };
@@ -214,8 +232,8 @@ mod tests {
         assert_eq!(
             options.options,
             [
-                ChoiceOption::Label("Draw a card".to_owned()),
-                ChoiceOption::Label("Gain 3 life".to_owned())
+                ChoiceOption::Label("Source's controller draws a card".to_owned()),
+                ChoiceOption::Label("Source's controller gains 3 life".to_owned())
             ]
         );
     }

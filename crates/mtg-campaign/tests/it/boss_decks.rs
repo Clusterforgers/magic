@@ -23,8 +23,6 @@ const PENDING: &[&str] = &[
     "Leonin Relic-Warder",
     // Read wrong: its activation cannot count its own targets for the reduction.
     "Wayta, Trainer Prodigy",
-    // Read wrong: proliferate cannot bind the permanents it put counters on.
-    "Ripples of Potential",
     // Read wrong: its draft lacks the copy for each creature sacrificed.
     "Plumb the Forbidden",
 ];

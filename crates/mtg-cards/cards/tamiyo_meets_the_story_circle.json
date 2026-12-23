@@ -48,7 +48,21 @@
                   "token": { "Named": "clue" },
                   "count": {
                     "Product": [
-                      { "Count": [{ "Is": { "Bound": "discarded" } }, { "In": "Graveyard" }] },
+                      {
+                        "Count": [
+                          { "Is": { "Bound": "discarded" } },
+                          {
+                            "AnyOf": [
+                              { "In": "Battlefield" },
+                              { "In": "Hand" },
+                              { "In": "Library" },
+                              { "In": "Graveyard" },
+                              { "In": "Exile" },
+                              { "In": "Stack" }
+                            ]
+                          }
+                        ]
+                      },
                       2
                     ]
                   }
@@ -59,7 +73,21 @@
                   "action": "Investigated",
                   "times": {
                     "Product": [
-                      { "Count": [{ "Is": { "Bound": "discarded" } }, { "In": "Graveyard" }] },
+                      {
+                        "Count": [
+                          { "Is": { "Bound": "discarded" } },
+                          {
+                            "AnyOf": [
+                              { "In": "Battlefield" },
+                              { "In": "Hand" },
+                              { "In": "Library" },
+                              { "In": "Graveyard" },
+                              { "In": "Exile" },
+                              { "In": "Stack" }
+                            ]
+                          }
+                        ]
+                      },
                       2
                     ]
                   }

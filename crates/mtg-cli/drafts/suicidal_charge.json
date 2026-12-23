@@ -12,19 +12,21 @@
             "cost": ["SacrificeSelf"],
             "effects": [
               {
+                "Bind": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] },
+                  "as": "those"
+                }
+              },
+              {
                 "Continuous": {
-                  "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] },
+                  "affected": { "Bound": "those" },
                   "mods": [{ "ModifyPT": { "power": -1, "toughness": -1 } }],
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "Rule": {
-                  "rule": {
-                    "MustAttack": {
-                      "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }]
-                    }
-                  },
+                  "rule": { "MustAttack": { "Bound": "those" } },
                   "duration": "UntilEndOfTurn"
                 }
               }

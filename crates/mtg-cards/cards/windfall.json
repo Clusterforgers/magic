@@ -24,7 +24,16 @@
                     "Largest": {
                       "who": "EachPlayer",
                       "of": [
-                        { "In": "Graveyard" },
+                        {
+                          "AnyOf": [
+                            { "In": "Battlefield" },
+                            { "In": "Hand" },
+                            { "In": "Library" },
+                            { "In": "Graveyard" },
+                            { "In": "Exile" },
+                            { "In": "Stack" }
+                          ]
+                        },
                         { "Is": { "Bound": "discarded" } },
                         { "OwnedBy": "You" }
                       ]

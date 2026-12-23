@@ -22,11 +22,12 @@
                     }
                   },
                   "then": [
-                    { "LookAtTop": { "count": 10, "as": "top" } },
+                    { "PlayerLooksAtTop": { "who": { "Target": 0 }, "count": 10, "as": "top" } },
                     {
                       "SeparatePiles": {
                         "who": { "Target": 0 },
                         "what": { "Bound": "top" },
+                        "face_down": "Both",
                         "chooser": "You",
                         "as": "exiled",
                         "rest_as": "other"

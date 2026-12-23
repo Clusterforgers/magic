@@ -11,11 +11,12 @@
           "Spell": {
             "targets": [{ "what": "Opponent" }],
             "effects": [
-              { "LookAtTop": { "count": 4, "as": "top" } },
+              { "PlayerLooksAtTop": { "who": { "Target": 0 }, "count": 4, "as": "top" } },
               {
                 "SeparatePiles": {
                   "who": { "Target": 0 },
                   "what": { "Bound": "top" },
+                  "face_down": "One",
                   "chooser": "You",
                   "as": "pile",
                   "rest_as": "other"

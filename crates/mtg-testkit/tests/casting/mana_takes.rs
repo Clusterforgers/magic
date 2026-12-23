@@ -363,3 +363,76 @@ fn bot_games_with_these_sources_finish_and_keep_every_invariant(#[case] players:
         "the games should use these sources"
     );
 }
+
+/// The mana abilities offered at priority to announce, by the name of their source.
+fn announced(driver: &Driver) -> Vec<String> {
+    let DecisionKind::Priority(options) = &driver.decision().unwrap().kind else {
+        panic!("priority was expected");
+    };
+    options
+        .abilities
+        .iter()
+        .map(|ability| {
+            let object = driver.state().object(ability.object).unwrap();
+            object.card().name.clone()
+        })
+        .collect()
+}
+
+#[rstest]
+#[case::settlement_with_a_creature(&["Holdout Settlement", "Grizzly Bears"], &["Holdout Settlement"])]
+#[case::a_sick_creature_may_be_tapped(&["Holdout Settlement", "sick:Grizzly Bears"], &["Holdout Settlement"])]
+#[case::settlement_alone(&["Holdout Settlement"], &[])]
+#[case::a_tapped_creature(&["Holdout Settlement", "tapped:Grizzly Bears"], &[])]
+#[case::a_tapped_settlement(&["tapped:Holdout Settlement", "Grizzly Bears"], &[])]
+#[case::a_drum(&["Springleaf Drum", "Grizzly Bears"], &["Springleaf Drum"])]
+#[case::a_plain_land_is_tapped_not_announced(&["Forest", "Grizzly Bears"], &[])]
+fn a_mana_ability_that_asks_what_to_tap_is_offered_at_priority(
+    #[case] mine: &[&str],
+    #[case] offered: &[&str],
+    #[values(2, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    assert_eq!(announced(&table(seats, "{9}", mine)?), offered);
+    Ok(())
+}
+
+#[test]
+fn a_mana_ability_at_priority_taps_the_creature_picked_and_adds_the_colour_named_at_once()
+-> Result<(), ScriptError> {
+    use mtg_engine::choose::CardsChoice;
+    use mtg_engine::decision::{Answer, PriorityAction};
+    let mine = ["Holdout Settlement", "Grizzly Bears", "Serra Angel"];
+    let mut driver = table(2, "{U}", &mine)?;
+    let DecisionKind::Priority(options) = &driver.decision()?.kind else {
+        panic!("priority was expected");
+    };
+    let ability = options.abilities[0];
+    let angel = driver.id_of("Serra Angel")?;
+    driver.answer(Answer::Priority(PriorityAction::Activate(ability)))?;
+    let mut asked = Vec::new();
+    for _ in 0..6 {
+        let decision = driver.decision()?.clone();
+        assert_eq!(decision.player, pid(0), "nobody answers a mana ability");
+        let answer = match &decision.kind {
+            DecisionKind::Priority(_) => break,
+
+            DecisionKind::ChooseCards(_) => Answer::ChooseCards(CardsChoice(vec![angel])),
+            _ => Driver::passive_answer(&decision),
+        };
+        asked.push(decision.kind.name());
+        driver.answer(answer)?;
+    }
+    let is_tapped = |name: &str| {
+        let id = driver.id_of(name).unwrap();
+        let object = driver.state().object(id).unwrap();
+        object.permanent().unwrap().tapped()
+    };
+    assert!(
+        is_tapped("Serra Angel") && is_tapped("Holdout Settlement"),
+        "{asked:?}"
+    );
+    assert!(!is_tapped("Grizzly Bears"));
+    assert_eq!(driver.state().player(pid(0)).unwrap().mana().total(), 1);
+    assert_eq!(driver.state().stack().len(), 0);
+    Ok(())
+}

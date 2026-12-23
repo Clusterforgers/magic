@@ -56,7 +56,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             .filter(|player| cx.state().is_alive(*player))
             .collect()
     };
-    Ok(match pick_yes_no(cx, &players, &wording::may(effects))? {
+    // The question goes to the first player who has not answered.
+    let asked = players.get(cx.journal().len()).copied();
+    let text = asked
+        .and_then(|player| super::chooser_words::may_for(cx, player, effects))
+        .unwrap_or_else(|| wording::may(effects));
+    Ok(match pick_yes_no(cx, &players, &text)? {
         Said::Ask(decision) => Run::Ask(decision),
         Said::Done(yes) => Run::Done {
             events: Vec::new(),

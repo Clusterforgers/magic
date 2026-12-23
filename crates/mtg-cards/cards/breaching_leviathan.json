@@ -13,13 +13,15 @@
             "if": { "Matches": { "subject": "This", "selector": [{ "CastFrom": "Hand" }] } },
             "effects": [
               {
-                "Tap": {
-                  "what": { "Each": [{ "Not": { "Color": "Blue" } }, { "Type": "Creature" }] }
+                "Bind": {
+                  "what": { "Each": [{ "Not": { "Color": "Blue" } }, { "Type": "Creature" }] },
+                  "as": "those"
                 }
               },
+              { "Tap": { "what": { "Bound": "those" } } },
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Not": { "Color": "Blue" } }, { "Type": "Creature" }] },
+                  "affected": { "Bound": "those" },
                   "mods": ["DoesntUntap"],
                   "duration": "NextUntapStep"
                 }

@@ -27,7 +27,16 @@
                       "left": {
                         "Count": [
                           { "Is": { "Bound": "discarded" } },
-                          { "In": "Graveyard" },
+                          {
+                            "AnyOf": [
+                              { "In": "Battlefield" },
+                              { "In": "Hand" },
+                              { "In": "Library" },
+                              { "In": "Graveyard" },
+                              { "In": "Exile" },
+                              { "In": "Stack" }
+                            ]
+                          },
                           { "Not": { "Type": "Land" } }
                         ]
                       },
