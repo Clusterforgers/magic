@@ -92,7 +92,8 @@ pub(super) fn texts(
     }
     let whole: Value = serde_json::from_str(&json).ok()?;
     let limits = limits_a_spell(&whole);
-    if !limits && !(json.contains("\"P160CastWithin\"") && json.contains("\"total\":")) {
+    let totals = json.contains("\"P160CastWithin\"") && json.contains("\"total\":");
+    if !limits && !totals {
         return None;
     }
     let mut found: Vec<String> = Vec::new();
