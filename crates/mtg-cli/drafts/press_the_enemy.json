@@ -23,21 +23,18 @@
               { "Move": { "what": { "Target": 0 }, "to": "Hand" } },
               {
                 "CastFromZone": {
-                  "what": {
-                    "Each": [
-                      { "In": "Hand" },
-                      { "OwnedBy": "You" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Le",
-                          "to": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
-                        }
+                  "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "free": true,
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    {
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Le",
+                        "to": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
                       }
-                    ]
-                  },
-                  "free": true
+                    }
+                  ]
                 }
               }
             ]

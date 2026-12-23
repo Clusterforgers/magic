@@ -22,14 +22,9 @@
               { "Exile": { "what": { "Bound": "revealed2" } } },
               {
                 "CastFromZone": {
-                  "what": {
-                    "Each": [
-                      { "Is": { "Bound": "found_exiled" } },
-                      { "In": "Exile" },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": 8 } }
-                    ]
-                  },
-                  "free": true
+                  "what": { "Each": [{ "Is": { "Bound": "found_exiled" } }, { "In": "Exile" }] },
+                  "free": true,
+                  "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": 8 } }]
                 }
               },
               { "Move": { "what": { "Bound": "found_exiled" }, "to": "Hand" } }

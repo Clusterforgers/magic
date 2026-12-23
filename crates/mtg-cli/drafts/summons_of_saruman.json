@@ -14,15 +14,12 @@
               { "Mill": { "count": "X", "as": "milled" } },
               {
                 "CastFromZone": {
-                  "what": {
-                    "Each": [
-                      { "Is": { "Bound": "milled" } },
-                      { "In": "Graveyard" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
-                    ]
-                  },
-                  "free": true
+                  "what": { "Each": [{ "Is": { "Bound": "milled" } }, { "In": "Graveyard" }] },
+                  "free": true,
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
+                  ]
                 }
               }
             ]

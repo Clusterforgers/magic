@@ -15,16 +15,19 @@
               { "ExileTop": { "who": "Triggering", "count": "Triggering", "as": "exiled" } },
               {
                 "RepeatEach": {
-                  "over": {
-                    "Each": [
-                      { "Not": { "Type": "Land" } },
-                      { "Is": { "Bound": "exiled" } },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": "Triggering" } },
-                      { "In": "Exile" }
-                    ]
-                  },
+                  "over": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
                   "as": "card2",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card2" }, "free": true } }]
+                  "effects": [
+                    {
+                      "CastFromZone": {
+                        "what": { "Bound": "card2" },
+                        "free": true,
+                        "spell": [
+                          { "Compare": { "stat": "ManaValue", "op": "Le", "to": "Triggering" } }
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             ]

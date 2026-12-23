@@ -29,20 +29,17 @@
                     "effects": [
                       {
                         "CastFromZone": {
-                          "what": {
-                            "Each": [
-                              { "In": "Exile" },
-                              { "ExiledWith": "This" },
-                              {
-                                "AnyOf": [
-                                  { "Type": "Artifact" },
-                                  { "Type": "Instant" },
-                                  { "Type": "Sorcery" }
-                                ]
-                              }
-                            ]
-                          },
-                          "free": true
+                          "what": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] },
+                          "free": true,
+                          "spell": [
+                            {
+                              "AnyOf": [
+                                { "Type": "Artifact" },
+                                { "Type": "Instant" },
+                                { "Type": "Sorcery" }
+                              ]
+                            }
+                          ]
                         }
                       }
                     ]

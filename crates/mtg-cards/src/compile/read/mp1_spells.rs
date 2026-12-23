@@ -210,7 +210,12 @@ fn limit(value: &mut Value, whole: &Value, said: Said) -> bool {
             }
             if said.condition {
                 for item in items.iter_mut() {
-                    if let Some(cast) = limit_if(item) {
+                    // The card is cast if it fits, or it is the group of those that fit.
+                    let cast = limit_if(item).or_else(|| {
+                        item.get("CastFromZone")?;
+                        limit_at(std::slice::from_ref(item), whole).map(|(_, cast)| cast)
+                    });
+                    if let Some(cast) = cast {
                         *item = cast;
                         changed = true;
                     }

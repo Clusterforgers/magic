@@ -13,62 +13,49 @@
             "when": { "Chapter": { "number": 1 } },
             "effects": [
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "OwnedBy": "You" },
-                      { "In": "Hand" },
-                      {
-                        "AnyOf": [
-                          {
-                            "Not": {
-                              "AnyOf": [
-                                { "Not": { "Type": "Instant" } },
-                                {
-                                  "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 1 } }
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "Not": {
-                              "AnyOf": [
-                                { "Not": { "Type": "Instant" } },
-                                {
-                                  "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 2 } }
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "Not": {
-                              "AnyOf": [
-                                { "Not": { "Type": "Sorcery" } },
-                                {
-                                  "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 1 } }
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "Not": {
-                              "AnyOf": [
-                                { "Not": { "Type": "Sorcery" } },
-                                {
-                                  "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 2 } }
-                                }
-                              ]
-                            }
+                "CastFromZone": {
+                  "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                  "free": true,
+                  "spell": [
+                    {
+                      "AnyOf": [
+                        {
+                          "Not": {
+                            "AnyOf": [
+                              { "Not": { "Type": "Instant" } },
+                              { "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 1 } } }
+                            ]
                           }
-                        ]
-                      }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                        },
+                        {
+                          "Not": {
+                            "AnyOf": [
+                              { "Not": { "Type": "Instant" } },
+                              { "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 2 } } }
+                            ]
+                          }
+                        },
+                        {
+                          "Not": {
+                            "AnyOf": [
+                              { "Not": { "Type": "Sorcery" } },
+                              { "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 1 } } }
+                            ]
+                          }
+                        },
+                        {
+                          "Not": {
+                            "AnyOf": [
+                              { "Not": { "Type": "Sorcery" } },
+                              { "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 2 } } }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
+              }
             ]
           }
         },

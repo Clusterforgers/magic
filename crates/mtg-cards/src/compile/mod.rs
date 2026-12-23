@@ -47,6 +47,8 @@ pub use read::{
     same_written_text, static_pair_texts, subject_group, target_phrases, without_header,
     written_variants,
 };
+/// The limits a text sets on the spell cast, set on the spell.
+pub use read::mp1_spells::limited as mp1_limited;
 
 /// Reads a dungeon room's text as a clause of this kind, with no face of its own.
 pub fn w11d_room_clause(text: &str, kind: ClauseKind) -> Option<Ability> {

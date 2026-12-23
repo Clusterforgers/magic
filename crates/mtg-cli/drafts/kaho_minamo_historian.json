@@ -28,19 +28,12 @@
             "cost": [{ "Mana": "{X}" }, "Tap"],
             "effects": [
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "ExiledWith": "This" },
-                      { "In": "Exile" },
-                      { "Compare": { "stat": "ManaValue", "op": "Eq", "to": "X" } }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                "CastFromZone": {
+                  "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "free": true,
+                  "spell": [{ "Compare": { "stat": "ManaValue", "op": "Eq", "to": "X" } }]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
+              }
             ]
           }
         }

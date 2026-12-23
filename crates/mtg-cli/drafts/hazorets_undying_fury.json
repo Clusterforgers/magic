@@ -16,15 +16,21 @@
                 "RepeatEach": {
                   "over": {
                     "Each": [
-                      { "Not": { "Type": "Land" } },
                       { "Is": { "Bound": "exiled" } },
                       { "OwnedBy": "You" },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": 5 } },
                       { "In": "Exile" }
                     ]
                   },
                   "as": "card2",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card2" }, "free": true } }]
+                  "effects": [
+                    {
+                      "CastFromZone": {
+                        "what": { "Bound": "card2" },
+                        "free": true,
+                        "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": 5 } }]
+                      }
+                    }
+                  ]
                 }
               },
               {

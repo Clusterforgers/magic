@@ -12,25 +12,20 @@
             "effects": [
               { "ExileTop": { "count": 6, "as": "exiled" } },
               {
-                "Choose": {
+                "P160CastWithin": {
                   "from": {
                     "Each": [
                       { "Is": { "Bound": "exiled" } },
                       { "OwnedBy": "You" },
-                      { "In": "Exile" },
-                      { "Type": "Sorcery" },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } }
+                      { "In": "Exile" }
                     ]
                   },
-                  "count": { "min": 0, "max": 2 },
-                  "as": "picked2"
-                }
-              },
-              {
-                "RepeatEach": {
-                  "over": { "Bound": "picked2" },
-                  "as": "card3",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card3" }, "free": true } }]
+                  "most": 2,
+                  "spell": [
+                    { "Type": "Sorcery" },
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } }
+                  ],
+                  "free": true
                 }
               },
               {

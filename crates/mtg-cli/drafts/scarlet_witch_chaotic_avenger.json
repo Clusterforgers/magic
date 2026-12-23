@@ -15,19 +15,12 @@
               { "LookAtTop": { "count": 2, "as": "top" } },
               { "ExileHidden": { "what": { "Bound": "top" }, "held": true } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "ExiledWith": "This" },
-                      { "In": "Exile" },
-                      { "AnyOf": [{ "Subtype": "Hero" }, { "Not": { "Type": "Creature" } }] }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked4"
+                "CastFromZone": {
+                  "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "free": true,
+                  "spell": [{ "AnyOf": [{ "Subtype": "Hero" }, { "Not": { "Type": "Creature" } }] }]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked4" }, "free": true } }
+              }
             ]
           }
         }

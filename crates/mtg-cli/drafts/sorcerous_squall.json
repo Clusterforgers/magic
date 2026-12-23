@@ -14,19 +14,13 @@
             "effects": [
               { "Mill": { "who": { "Target": 0 }, "count": 9 } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "OwnedBy": { "Target": 0 } },
-                      { "In": "Graveyard" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                "CastFromZone": {
+                  "what": { "Each": [{ "OwnedBy": { "Target": 0 } }, { "In": "Graveyard" }] },
+                  "free": true,
+                  "spell": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }],
+                  "as": "cast"
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true, "as": "cast" } },
               {
                 "Shield": {
                   "when": {

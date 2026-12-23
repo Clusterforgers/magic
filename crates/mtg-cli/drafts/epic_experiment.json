@@ -17,13 +17,22 @@
                     "Each": [
                       { "Is": { "Bound": "exiled" } },
                       { "OwnedBy": "You" },
-                      { "In": "Exile" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
+                      { "In": "Exile" }
                     ]
                   },
                   "as": "card2",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card2" }, "free": true } }]
+                  "effects": [
+                    {
+                      "CastFromZone": {
+                        "what": { "Bound": "card2" },
+                        "free": true,
+                        "spell": [
+                          { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                          { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
+                        ]
+                      }
+                    }
+                  ]
                 }
               },
               {

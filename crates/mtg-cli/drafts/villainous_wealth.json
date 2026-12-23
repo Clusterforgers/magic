@@ -14,15 +14,17 @@
               { "ExileTop": { "who": { "Target": 0 }, "count": "X", "as": "exiled" } },
               {
                 "RepeatEach": {
-                  "over": {
-                    "Each": [
-                      { "Is": { "Bound": "exiled" } },
-                      { "In": "Exile" },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
-                    ]
-                  },
+                  "over": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
                   "as": "card2",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card2" }, "free": true } }]
+                  "effects": [
+                    {
+                      "CastFromZone": {
+                        "what": { "Bound": "card2" },
+                        "free": true,
+                        "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }]
+                      }
+                    }
+                  ]
                 }
               }
             ]

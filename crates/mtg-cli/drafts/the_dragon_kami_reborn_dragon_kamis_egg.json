@@ -69,11 +69,11 @@
                           "Each": [
                             { "In": "Exile" },
                             { "OwnedBy": "You" },
-                            { "HasCounter": { "Other": "hatching" } },
-                            { "Type": "Creature" }
+                            { "HasCounter": { "Other": "hatching" } }
                           ]
                         },
-                        "free": true
+                        "free": true,
+                        "spell": [{ "Type": "Creature" }]
                       }
                     }
                   ]

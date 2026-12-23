@@ -13,19 +13,12 @@
             "when": { "Unblocked": { "what": ["This"] } },
             "effects": [
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "OwnedBy": "You" },
-                      { "In": "Hand" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                "CastFromZone": {
+                  "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                  "free": true,
+                  "spell": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
+              }
             ]
           }
         }

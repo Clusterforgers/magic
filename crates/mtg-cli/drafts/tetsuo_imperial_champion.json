@@ -40,31 +40,26 @@
                     {
                       "effects": [
                         {
-                          "Choose": {
-                            "from": {
-                              "Each": [
-                                { "OwnedBy": "You" },
-                                { "In": "Hand" },
-                                { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                                {
-                                  "Compare": {
-                                    "stat": "ManaValue",
-                                    "op": "Le",
-                                    "to": {
-                                      "Greatest": {
-                                        "of": [{ "Subtype": "Equipment" }, { "AttachedTo": "This" }],
-                                        "stat": "ManaValue"
-                                      }
+                          "CastFromZone": {
+                            "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                            "free": true,
+                            "spell": [
+                              { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                              {
+                                "Compare": {
+                                  "stat": "ManaValue",
+                                  "op": "Le",
+                                  "to": {
+                                    "Greatest": {
+                                      "of": [{ "Subtype": "Equipment" }, { "AttachedTo": "This" }],
+                                      "stat": "ManaValue"
                                     }
                                   }
                                 }
-                              ]
-                            },
-                            "count": { "min": 0, "max": 1 },
-                            "as": "picked"
+                              }
+                            ]
                           }
-                        },
-                        { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
+                        }
                       ]
                     }
                   ]

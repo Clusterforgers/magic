@@ -13,20 +13,12 @@
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": "X" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "In": "Hand" },
-                      { "OwnedBy": "You" },
-                      { "Not": { "Type": "Land" } },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "spell"
+                "CastFromZone": {
+                  "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "free": true,
+                  "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "spell" }, "free": true } }
+              }
             ]
           }
         }
