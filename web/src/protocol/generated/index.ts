@@ -70,6 +70,7 @@ export type { CardsChoice } from "./CardsChoice";
 export type { CardsFound } from "./CardsFound";
 export type { CardsOptions } from "./CardsOptions";
 export type { CardsTotal } from "./CardsTotal";
+export type { CastRecord } from "./CastRecord";
 export type { CastWay } from "./CastWay";
 export type { Cause } from "./Cause";
 export type { Change } from "./Change";

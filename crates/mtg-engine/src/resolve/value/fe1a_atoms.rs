@@ -247,7 +247,7 @@ impl Scope<'_> {
         };
         // A spell still being announced has not left the zone it is cast from.
         let record = match (self.snapshot_of(reference), self.casting) {
-            (Some(shot), _) => shot.cast,
+            (Some(shot), _) => shot.cast.map(|cast| (cast.from, cast.by)),
             (None, Some((cast, caster))) if cast == card.id() => {
                 Some((zone_kind(card.zone()), caster))
             }

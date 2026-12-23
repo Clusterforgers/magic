@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
+use mtg_cards::refs::ZoneKind;
 use mtg_cards::value::{CastWay, CounterKind};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
@@ -14,6 +15,16 @@ use crate::keywords::keywords_of;
 use crate::object::{FaceDown, ObjectRef};
 use crate::state::GameState;
 use crate::zones::Zone;
+
+/// How a spell was cast, which every player saw.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct CastRecord {
+    /// The kind of zone it was cast from.
+    pub from: ZoneKind,
+    /// Who cast it.
+    pub by: PlayerId,
+}
 
 /// An object as it was at one moment; the engine keeps one in the places listed in `docs/cards-dsl.md` only.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -60,7 +71,7 @@ pub struct Snapshot {
     /// The kind of zone it was cast from and who cast it: a turn's record of a spell reads them after it has resolved.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    pub cast: Option<(mtg_cards::refs::ZoneKind, PlayerId)>,
+    pub cast: Option<CastRecord>,
     /// The mana spent to cast it, as the object remembers it: its triggered abilities read it after it has left.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(
@@ -159,7 +170,9 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
         x: object.announced_x(),
         paid: object.paid_costs().to_vec(),
         way: object.cast_way(),
-        cast: object.cast_record(),
+        cast: object
+            .cast_record()
+            .map(|(from, by)| CastRecord { from, by }),
         spent: object.mana_spent().to_vec(),
         spent_from: object.mana_spent_from().to_vec(),
         convoked: object.convoked().to_vec(),
