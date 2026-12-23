@@ -161,6 +161,7 @@ fn picked(choose: &Value, top: &str) -> Option<Pick> {
             vec![
                 format!("{number} of them"),
                 format!("{number} of those cards"),
+                number.to_owned(),
             ]
         };
         let mut phrases = of(&number);
@@ -352,7 +353,15 @@ fn rest_to(to: &Value, library: &Library) -> Option<Vec<String>> {
 }
 
 /// The sentences of the pick and the rest.
-fn sentences(pick: &Pick, to: &[String], rest: &[String]) -> Vec<String> {
+///
+/// One card left is "the other", and nothing is said of it when it stays on top.
+fn sentences(
+    pick: &Pick,
+    to: &[String],
+    rest: &[String],
+    one_left: bool,
+    stays: bool,
+) -> Vec<String> {
     let among = if pick.among { " from among them" } else { "" };
     let mut takes = Vec::new();
     for phrase in &pick.phrases {
@@ -395,6 +404,12 @@ fn sentences(pick: &Pick, to: &[String], rest: &[String]) -> Vec<String> {
             for join in [". Put the rest", " and the rest", ". Then put the rest"] {
                 found.push(format!("{take}{join} {place}."));
             }
+            if one_left {
+                found.push(format!("{take} and the other {place}."));
+            }
+        }
+        if one_left && stays {
+            found.push(format!("{take}."));
         }
     }
     found
@@ -550,10 +565,21 @@ fn from_look(ability: &Ability, steps: &[Value], targets: &Value) -> Option<Vec<
         binds.extend(left);
         binds.extend(bind);
         tail = more;
+        let count = look.get("count").and_then(Value::as_u64);
+        let taken = choose.get("count").map_or(Some(1), |bounds| {
+            let (min, max) = (bounds.get("min")?.as_u64()?, bounds.get("max")?.as_u64()?);
+            (min == max).then_some(max)
+        });
+        // As many as the rules name are taken, which leaves one card, when any card can be.
+        let one_left = !pick.among
+            && matches!((count, taken), (Some(count), Some(taken)) if count == taken + 1);
+        let put = put.get("to")?;
         body = sentences(
             &pick,
             &taken_to(to, &library)?,
-            &rest_to(put.get("to")?, &library)?,
+            &rest_to(put, &library)?,
+            one_left,
+            put.pointer("/Library/place") == Some(&json!("Top")),
         )
         .into_iter()
         .map(|text| format!(". {text}"))

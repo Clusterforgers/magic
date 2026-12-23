@@ -18,7 +18,12 @@
                   "as": "picked"
                 }
               },
-              { "Move": { "what": { "Bound": "picked" }, "to": { "Library": { "place": "Top", "order": "Chosen" } } } }
+              {
+                "Move": {
+                  "what": { "Bound": "picked" },
+                  "to": { "Library": { "place": "Top", "order": "Chosen" } }
+                }
+              }
             ]
           }
         }

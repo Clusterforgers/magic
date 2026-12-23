@@ -69,7 +69,12 @@
                     {
                       "May": {
                         "effects": [
-                          { "Move": { "what": { "Bound": "top" }, "to": { "Battlefield": { "tapped": true } } } }
+                          {
+                            "Move": {
+                              "what": { "Bound": "top" },
+                              "to": { "Battlefield": { "tapped": true } }
+                            }
+                          }
                         ]
                       }
                     }

@@ -211,3 +211,19 @@ const DRUID_TEXT: &str = "{T}: Reveal cards from the top of your library until y
 fn rk4_the_rest_of_the_revealed_cards(#[case] json: &str, #[case] same: bool) {
     assert_eq!(reads(json, DRUID_TEXT), same);
 }
+
+const SPY_TWO: &str = r#"{"Spell":{"effects":[{"LookAtTop":{"count":2,"as":"top"}},{"Choose":{"from":{"Bound":"top"},"as":"kept","rest_as":"rest"}},{"Move":{"what":{"Bound":"kept"},"to":"Graveyard"}},{"Move":{"what":{"Bound":"rest"},"to":{"Library":{"place":"Top","order":"Chosen"}}}}]}}"#;
+const SPY_TWO_TEXT: &str =
+    "Look at the top two cards of your library. Put one of them into your graveyard.";
+const HOUND: &str = r#"{"Spell":{"effects":[{"LookAtTop":{"count":2,"as":"top"}},{"Choose":{"from":{"Bound":"top"},"as":"kept","rest_as":"rest"}},{"Move":{"what":{"Bound":"kept"},"to":"Hand"}},{"Move":{"what":{"Bound":"rest"},"to":"Graveyard"}}]}}"#;
+const HOUND_TEXT: &str = "Look at the top two cards of your library. Put one into your hand and the other into your graveyard.";
+
+#[rstest]
+#[case::stays_on_top(SPY_TWO, SPY_TWO_TEXT, true)]
+#[case::goes_below(&SPY_TWO.replace(r#""Top""#, r#""Bottom""#), SPY_TWO_TEXT, false)]
+#[case::two_left(&SPY_TWO.replace(r#""count":2"#, r#""count":3"#), "Look at the top three cards of your library. Put one of them into your graveyard.", false)]
+#[case::other(HOUND, HOUND_TEXT, true)]
+#[case::others(&HOUND.replace(r#""count":2"#, r#""count":3"#), "Look at the top three cards of your library. Put one into your hand and the other into your graveyard.", false)]
+fn rk4_one_card_left(#[case] json: &str, #[case] print: &str, #[case] same: bool) {
+    assert_eq!(reads(json, print), same);
+}

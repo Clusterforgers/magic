@@ -26,7 +26,7 @@
         {
           "Loyalty": {
             "cost": { "Minus": 3 },
-            "targets": [{ "what": { "Object": ["Other", { "Not": { "Type": "Land" } }] } }],
+            "targets": [{ "what": { "Object": [{ "Not": { "Type": "Land" } }, "Other"] } }],
             "effects": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
           }
         },

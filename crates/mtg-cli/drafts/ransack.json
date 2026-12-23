@@ -21,7 +21,10 @@
                 }
               },
               {
-                "Move": { "what": { "Bound": "kept2" }, "to": { "Library": { "place": "Bottom", "order": "Chosen" } } }
+                "Move": {
+                  "what": { "Bound": "kept2" },
+                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                }
               },
               {
                 "Move": {

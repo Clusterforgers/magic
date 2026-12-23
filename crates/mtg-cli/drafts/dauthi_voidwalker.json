@@ -10,7 +10,12 @@
         { "Keyword": "Shadow" },
         {
           "Replacement": {
-            "when": { "ZoneChange": { "what": [{ "Not": "Token" }, { "OwnedBy": "Opponents" }], "to": "Graveyard" } },
+            "when": {
+              "ZoneChange": {
+                "what": [{ "Not": "Token" }, { "OwnedBy": "Opponents" }],
+                "to": "Graveyard"
+              }
+            },
             "by": {
               "Instead": [
                 { "Exile": { "what": "Triggering", "as": "exiled" } },
