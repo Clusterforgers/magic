@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Faerie Snoop",
-      "oracle_fingerprint": "393390d8efda36c19ee5a12391092ca0",
+      "oracle_fingerprint": "",
       "abilities": [
         { "Keyword": "Flying" },
         { "Keyword": { "Disguise": "{1}{U/B}{U/B}" } },

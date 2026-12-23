@@ -201,8 +201,8 @@ fn rk4_the_top_card_of_a_kind(#[case] json: &str, #[case] print: &str, #[case] s
     assert_eq!(reads(json, print), same);
 }
 
-const DRUID: &str = r#"{"Activated":{"cost":["Tap"],"effects":[{"RevealUntil":{"filter":[{"Type":"Land"}],"as":"found","revealed_as":"shown"}},{"Move":{"what":{"Bound":"found"},"to":"Hand"}},{"Move":{"what":{"Bound":"shown"},"to":"Graveyard"}}]}}"#;
-const DRUID_TEXT: &str = "{T}: Reveal cards from the top of your library until you reveal a land card. Put that card into your hand and all other cards revealed this way into your graveyard.";
+const DRUID: &str = r#"{"Activated":{"cost":[{"Mana":"{G}"},"Tap"],"effects":[{"RevealUntil":{"filter":[{"Type":"Land"},{"Supertype":"Basic"}],"as":"found","revealed_as":"revealed2"}},{"Move":{"what":{"Bound":"found"},"to":"Hand"}},{"Move":{"what":{"Bound":"revealed2"},"to":"Graveyard"}}]}}"#;
+const DRUID_TEXT: &str = "{G}, {T}: Reveal cards from the top of your library until you reveal a basic land card. Put that card into your hand and all other cards revealed this way into your graveyard.";
 
 #[rstest]
 #[case::printed(DRUID, true)]

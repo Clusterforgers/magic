@@ -8,7 +8,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
-use mtg_engine::choose::{CardsChoice, CostsChoice, TargetChoice, YesNoChoice};
+use mtg_engine::choose::{CardsChoice, CostsChoice, NumberChoice, TargetChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, Decision, DecisionKind, PayChoice};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -510,5 +510,51 @@ fn the_card_kept_on_top_stays_there(
     let library = driver.state().zone(Zone::Library(pid(0)));
     assert_eq!(library.len(), left);
     assert!(named(&driver, *library.last().unwrap()));
+    Ok(())
+}
+
+/// A planeswalker that prints X as its loyalty enters with the X it was cast with, and dies when that is 0.
+#[rstest]
+#[case::two(2, Some(2))]
+#[case::four(4, Some(4))]
+#[case::zero(0, None)]
+fn a_printed_loyalty_of_x_is_the_x_of_the_cast(
+    #[case] x: u32,
+    #[case] loyalty: Option<u32>,
+) -> Result<(), ScriptError> {
+    let mut lands: Vec<_> = islands(5).into_iter().map(ready).collect();
+    lands.push(ready(forest()));
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(3, 0, Step::Main1)
+            .battlefield(0, lands)
+            .hand(0, [strict("nissa_steward_of_elements")])
+            .library(0, islands(3)),
+    )?;
+    driver.begin_cast("Nissa, Steward of Elements")?;
+    for _ in 0..50 {
+        let decision = driver.decision()?.clone();
+        if matches!(decision.kind, DecisionKind::Priority(_)) && driver.state().stack().is_empty() {
+            break;
+        }
+        driver.answer(match decision.kind {
+            DecisionKind::ChooseNumber(_) => Answer::ChooseNumber(NumberChoice::Number(x)),
+            _ => willing(&decision),
+        })?;
+    }
+    let held = driver
+        .state()
+        .zone(Zone::Battlefield)
+        .iter()
+        .find_map(|id| {
+            let object = driver.state().object(*id)?;
+            (object.card().name == "Nissa, Steward of Elements").then(|| {
+                object
+                    .permanent()
+                    .unwrap()
+                    .counters_of(&CounterKind::Loyalty)
+            })
+        });
+    assert_eq!(held, loyalty);
     Ok(())
 }
