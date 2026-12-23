@@ -91,3 +91,16 @@ Not found: how any client draws arrows for three or more players.
 - In the light theme the legal ring is a bronze edge that looks like the frame of a gold card, and the dimmed cards beside it keep their coloured frames. Legal cards are hard to pick out among sixty permanents. This is the first thing to fix.
 - The table shows "Select all", "Select all owned" and "Unselect all" for "up to two targets"; none of them helps there.
 - A trigger's single target has no way back after the press, and a phone has no pointer to show the forecast first (test, below).
+
+## 5. Dividing
+
+**Best known answer:** choose targets, start from a legal split, adjust by steps, show the rest and what is lethal, and confirm once. The evidence is thin.
+
+- Arena starts each target at 1; a player asks for [a button that spreads the rest](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/45661711-monstrous-onslaught-should-have-a-distribute-rest). [P, one post]
+- XMage's number fields [slid out of reach with a large font](https://github.com/magefree/mage/issues/13569), so only one split was possible. [D and P]
+- The rules fix [targets and division on casting, at least 1 each](https://magic.wizards.com/en/news/feature/foundations-release-notes). [D]
+- Newer Forge clients plan [a pre-filled automatic split](https://github.com/Gautatyr/forge/issues/31) with steppers. [D, plans only]
+
+Not found: any test of steppers against pressing the target once per point.
+
+**Our table:** it starts from an even split, shows "All 6 given out" and steps beside each target. Keep. The amount stands only in the side panel; put it on the target as well, with "dies" where it is lethal, as combat damage does. [G] With three targets the list fills the panel; one line per target is enough.
