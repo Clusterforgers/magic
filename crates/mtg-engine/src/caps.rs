@@ -121,6 +121,7 @@ const RUNS: &[&str] = &[
     "Trigger.ZoneChangeExcept",
     "Trigger.ResolvedToGraveyard",
     "Trigger.Batch",
+    "Trigger.AllPlayers",
     "Trigger.Nth",
     "Trigger.Caused",
     "Trigger.R109WhileCasting",

@@ -10,12 +10,77 @@
         {
           "Spell": {
             "effects": [
-              { "LookAtTop": { "count": 5, "as": "top" } },
-              { "Shuffle": {} },
+              {
+                "LookAtTop": {
+                  "count": 5,
+                  "as": "first"
+                }
+              },
+              {
+                "RepeatWhile": {
+                  "condition": "Performed",
+                  "effects": [
+                    {
+                      "Pay": {
+                        "cost": [
+                          {
+                            "PayLife": 1
+                          }
+                        ],
+                        "paid": [
+                          {
+                            "LookAtTop": {
+                              "count": 5,
+                              "as": "put_back"
+                            }
+                          },
+                          {
+                            "Move": {
+                              "what": {
+                                "Bound": "put_back"
+                              },
+                              "to": {
+                                "Library": {
+                                  "place": "Bottom",
+                                  "order": "Chosen"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "LookAtTop": {
+                              "count": 5,
+                              "as": "next"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "most": 1000,
+                  "at_least_once": true
+                }
+              },
+              {
+                "LookAtTop": {
+                  "count": 5,
+                  "as": "kept"
+                }
+              },
+              {
+                "Shuffle": {}
+              },
               {
                 "Move": {
-                  "what": { "Bound": "top" },
-                  "to": { "Library": { "place": "Top", "order": "Chosen" } }
+                  "what": {
+                    "Bound": "kept"
+                  },
+                  "to": {
+                    "Library": {
+                      "place": "Top",
+                      "order": "Chosen"
+                    }
+                  }
                 }
               }
             ]

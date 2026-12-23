@@ -12,7 +12,7 @@ const C5_SZ_WHOLES: [(&str, &str); 15] = [
         "At the beginning of your upkeep, if you have exactly thirteen cards in your hand, you win the game.",
     ),
     (
-        r#"{"Triggered":{"when":{"PlayerAttacks":{"by":"You","at":"Opponents"}},"effects":[{"RepeatEach":{"over":"Opponents","as":"p","effects":[{"LoseLife":{"who":{"Bound":"p"},"amount":{"Count":["Attacking",{"AttackingPlayer":{"Bound":"p"}}]}}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"effects":[{"RepeatEach":{"over":"Opponents","as":"p","effects":[{"LoseLife":{"who":{"Bound":"p"},"amount":{"Count":["Attacking",{"AttackingPlayer":{"Bound":"p"}}]}}}]}}]}}"#,
         "Whenever you attack, each opponent loses life equal to the number of creatures attacking them.",
     ),
     (

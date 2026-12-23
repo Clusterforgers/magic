@@ -9,12 +9,20 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [{ "CollectEvidence": 6 }],
+            "cost": [
+              {
+                "CollectEvidence": 6
+              }
+            ],
             "effects": [
               {
                 "Continuous": {
                   "affected": "This",
-                  "mods": [{ "AddType": "Creature" }],
+                  "mods": [
+                    {
+                      "AddType": "Creature"
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }
@@ -23,23 +31,69 @@
         },
         {
           "Triggered": {
-            "when": { "Attacks": { "what": ["This"] } },
+            "when": {
+              "Attacks": {
+                "what": [
+                  "This"
+                ]
+              }
+            },
             "effects": [
               {
                 "CastFromZone": {
                   "what": {
                     "Each": [
-                      { "In": "Exile" },
-                      { "ExiledWith": "This" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
+                      {
+                        "In": "Exile"
+                      },
+                      {
+                        "ExiledWith": "This"
+                      },
+                      {
+                        "AnyOf": [
+                          {
+                            "Type": "Instant"
+                          },
+                          {
+                            "Type": "Sorcery"
+                          }
+                        ]
+                      }
                     ]
-                  }
+                  },
+                  "as": "cast"
+                }
+              },
+              {
+                "Shield": {
+                  "when": {
+                    "ZoneChange": {
+                      "what": [
+                        {
+                          "In": "Stack"
+                        },
+                        {
+                          "Is": {
+                            "Bound": "cast"
+                          }
+                        }
+                      ],
+                      "from": "Stack",
+                      "to": "Graveyard"
+                    }
+                  },
+                  "by": {"IntoLibrary": {"place": "Bottom"}},
+                  "duration": "Forever"
                 }
               }
             ]
           }
         },
-        { "Keyword": { "Crew": 2 } }
+        {
+          "Keyword": {
+            "Crew": 2
+          }
+        }
       ]
     }
   ]

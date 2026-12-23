@@ -144,6 +144,10 @@ pub enum Rule {
         keyword: Option<Keyword>,
         /// The keyword lasts until end of turn; otherwise while the permanent stays.
         this_turn: bool,
+        /// The keyword lasts until the next turn of the player who spent the mana.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+        until_your_next_turn: bool,
     },
     /// The permanents can't be regenerated.
     CantBeRegenerated(Vec<ObjectRef>),

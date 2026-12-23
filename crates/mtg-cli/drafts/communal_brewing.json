@@ -14,13 +14,13 @@
               { "what": "Opponent", "bounds": { "min": 0, "max": { "Players": "Opponents" } } }
             ],
             "effects": [
-              { "Draw": { "who": { "Target": 0 } } },
+              { "Draw": { "who": { "Target": 0 }, "as": "drawn" } },
               { "PutCounters": { "on": "This", "counter": { "Other": "ingredient" } } },
               {
                 "PutCounters": {
                   "on": "This",
                   "counter": { "Other": "ingredient" },
-                  "count": { "TargetCount": 0 }
+                  "count": { "CountOf": { "of": { "Bound": "drawn" }, "filter": [] } }
                 }
               }
             ]

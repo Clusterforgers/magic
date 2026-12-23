@@ -1,4 +1,4 @@
-//! Goal: "When the Nth <kind> counter is put on ~" reads into `NthCounterPut` and writes back as the card's text, for any ordinal and counter kind; a counter of no number, another permanent and an ordinal past tenth stay elsewhere.
+//! Goal: "When the Nth <kind> counter is put on ~" reads into `NthCounterPut` and writes back as the card's text, for any ordinal and counter kind; a counter of no number, another permanent and an ordinal past twelfth stay elsewhere.
 use super::*;
 use crate::trigger::TriggerPattern;
 
@@ -19,6 +19,10 @@ use crate::trigger::TriggerPattern;
     "When the tenth +1/+1 counter is put on ~, you gain 10 life.",
     r#"{"Triggered":{"when":{"NthCounterPut":{"counter":"+1/+1","number":10}},"effects":[{"GainLife":{"amount":10}}]}}"#
 )]
+#[case::twelfth_hour(
+    "When the twelfth hour counter is put on ~, draw seven cards.",
+    r#"{"Triggered":{"when":{"NthCounterPut":{"counter":{"Other":"hour"},"number":12}},"effects":[{"Draw":{"count":7}}]}}"#
+)]
 fn l291_nth_counter_reads_and_writes_back(#[case] text: &str, #[case] json: &str) {
     reads_as(text, ClauseKind::Triggered, false, json);
 }
@@ -26,7 +30,7 @@ fn l291_nth_counter_reads_and_writes_back(#[case] text: &str, #[case] json: &str
 #[rstest]
 #[case::any_plan_counter("When a plan counter is put on ~, draw a card.")]
 #[case::another_permanent("When the third plan counter is put on target creature, draw a card.")]
-#[case::eleventh("When the eleventh plan counter is put on ~, draw a card.")]
+#[case::thirteenth("When the thirteenth plan counter is put on ~, draw a card.")]
 #[case::removed("When the third plan counter is removed from ~, draw a card.")]
 fn l291_nth_counter_near_misses_are_not_nth(#[case] text: &str) {
     let read = clause(text, ClauseKind::Triggered, false);

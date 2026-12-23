@@ -79,6 +79,9 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r1va) Reductions of other activated abilities: "abilities of Foods", "the first activated ability each turn"; frees about 12 cards (Sam, Loyal Attendant, Tezzeret, Betrayer of Flesh)
 - [ ] (r1vb) Reductions granted for later spells: counts of opponents attacked or energy paid, the first face-down or X spell; frees about 12 cards (Kaza, Roil Chaser, Kadena)
 - [ ] (c14a) The rest of the top coverage blockers: Multiclass Baldric, six spell lines and rules for the 61 other prepare cards; frees about 70 cards (Ponder)
+- [ ] (rk2-a) A sacrifice tied to the target of the ability it pays for ("mana value X plus 1"): Sidisi, Regent of the Mire and Scrap Welder offer only pairs that fit
+- [ ] (rk2-b) A word each player chooses, read for that player once all have chosen: Master of Ceremonies
+- [ ] (rk2-c) A cost reduction for the turn by a number fixed as the ability resolves (Commander Liara Portyr) and the meld of Mishra, Claimed by Gix
 
 ## Faces and copies
 

@@ -12,36 +12,81 @@
             "when": {
               "Batch": {
                 "DealsDamage": {
-                  "source": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
+                  "source": [
+                    {
+                      "Type": "Creature"
+                    },
+                    {
+                      "ControlledBy": "Opponents"
+                    }
+                  ],
                   "to": "You",
                   "combat": true
                 }
               }
             },
             "effects": [
-              { "PutCounters": { "on": { "ControllerOf": "Dealer" }, "counter": "poison" } }
+              {
+                "PutCounters": {
+                  "on": {
+                    "ControllerOf": "Dealer"
+                  },
+                  "counter": "poison"
+                }
+              }
             ]
           }
         },
         {
           "Triggered": {
             "when": {
-              "PlayerAttacks": {
-                "at": {
-                  "PlayersWhere": {
-                    "who": "EachPlayer",
-                    "test": {
-                      "Compare": {
-                        "left": { "Counters": { "on": "You", "counter": "poison" } },
-                        "op": "Ge",
-                        "right": 1
+              "GroupAttacks": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  }
+                ]
+              }
+            },
+            "effects": [
+              {
+                "Draw": {
+                  "who": "ActivePlayer"
+                }
+              }
+            ],
+            "if": {
+              "Compare": {
+                "left": {
+                  "Players": {
+                    "PlayersWhere": {
+                      "who": "EachPlayer",
+                      "test": {
+                        "All": [
+                          {
+                            "AttackedThisCombat": "You"
+                          },
+                          {
+                            "Compare": {
+                              "left": {
+                                "Counters": {
+                                  "on": "You",
+                                  "counter": "poison"
+                                }
+                              },
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          }
+                        ]
                       }
                     }
                   }
-                }
+                },
+                "op": "Ge",
+                "right": 1
               }
-            },
-            "effects": [{ "Draw": { "who": "Triggering" } }]
+            }
           }
         }
       ]

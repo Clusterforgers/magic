@@ -3670,6 +3670,9 @@ impl<'a> Walker<'a> {
             }
             TriggerPattern::AnyOf(patterns) => self.any_of(patterns),
             TriggerPattern::Batch(inner) => self.batch(inner),
+            TriggerPattern::AllPlayers(_) => {
+                self.problem("the players of a batch are named together only in a batch");
+            }
             TriggerPattern::Nth { event, nth } => self.nth(event, *nth),
             TriggerPattern::R111AbilityTriggered { cause, .. } => {
                 if matches!(**cause, TriggerPattern::R111AbilityTriggered { .. }) {
@@ -3785,6 +3788,19 @@ impl<'a> Walker<'a> {
 
     /// A batch is of one event that can happen to several things at once.
     fn batch(&mut self, inner: &TriggerPattern) {
+        if let TriggerPattern::AllPlayers(event) = inner {
+            if !matches!(
+                **event,
+                TriggerPattern::DealsDamage { .. }
+                    | TriggerPattern::AttacksPlayer { .. }
+                    | TriggerPattern::LifeLost { .. }
+                    | TriggerPattern::R603Exactly { .. }
+            ) {
+                self.problem("one batch for all players is of damage, attacks or life lost");
+            }
+            self.at("AllPlayers", |w| w.batch(event));
+            return;
+        }
         if let TriggerPattern::AnyOf(members) = inner
             && c6_gap_batch_of_moves(members)
         {
@@ -9466,6 +9482,27 @@ mod tests {
     )]
     fn r109_a_nested_grant_is_an_effects_own(#[case] json: &str, #[case] valid: bool) {
         assert_eq!(problems(json).is_empty(), valid, "{:?}", problems(json));
+    }
+
+    /// The players of an event are taken together only in a batch, and only of damage, attacks or life lost.
+    #[rstest]
+    #[case::damage(
+        r#"{"Batch":{"AllPlayers":{"DealsDamage":{"to":"EachPlayer","combat":true}}}}"#,
+        true
+    )]
+    #[case::outside_a_batch(
+        r#"{"AllPlayers":{"DealsDamage":{"to":"EachPlayer","combat":true}}}"#,
+        false
+    )]
+    #[case::cards_drawn(r#"{"Batch":{"AllPlayers":{"Drew":{"who":"Opponents"}}}}"#, false)]
+    fn rk2_all_players_are_of_a_batch_of_damage_attacks_or_life(
+        #[case] when: &str,
+        #[case] valid: bool,
+    ) {
+        let found = problems(&format!(
+            r#"{{"Triggered":{{"when":{when},"effects":[{{"Draw":{{}}}}]}}}}"#
+        ));
+        assert_eq!(found.is_empty(), valid, "{found:?}");
     }
 
     /// A paid optional cost needs a keyword or an ability that gives one: teamwork expands into one, kicker counts apart.

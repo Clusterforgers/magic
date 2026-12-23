@@ -138,7 +138,7 @@ pub const ACTIONS: &[Entry] = &[
         template: r#"[{"Continuous":{"affected":$ON,"mods":[{"AddType":"Creature"},{"SetPT":{"power":0,"toughness":0}},{"AddKeyword":"Haste"}],"duration":"Forever"}},
             {"PutCounters":{"on":$ON,"counter":"+1/+1","count":$N}},
             {"DelayedTrigger":{"when":{"AnyOf":[{"ZoneChange":{"what":[{"Is":$ON}],"from":"Battlefield","to":"Graveyard"}},{"ZoneChange":{"what":[{"Is":$ON}],"from":"Battlefield","to":"Exile"}}]},
-             "effects":[{"Move":{"what":"Triggering","to":{"Battlefield":{"tapped":true}}}}]}},
+             "effects":[{"Move":{"what":"Triggering","to":{"Battlefield":{"under":"You","tapped":true}}}}]}},
             {"Performed":{"action":"Earthbent"}}]"#,
     },
     Entry {

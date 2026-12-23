@@ -3087,6 +3087,18 @@ fn batch_causes<'a>(
     members: impl Iterator<Item = &'a Happened>,
     scope: &Scope<'_>,
 ) -> Vec<Cause> {
+    // "To one or more players": all the players of the batch are one group.
+    let (inner, together) = match inner {
+        TriggerPattern::AllPlayers(event) => (&**event, true),
+        _ => (inner, false),
+    };
+    if let (true, TriggerPattern::R603Exactly { event, amount }) = (together, inner)
+        && matches!(**event, TriggerPattern::LifeLost { .. })
+    {
+        return rk2_exact_losses(event, *amount, members, scope)
+            .into_iter()
+            .collect();
+    }
     let damage = match inner {
         TriggerPattern::DealsDamage { to, .. } => Some(names_players(to.as_ref())),
         _ => None,
@@ -3112,7 +3124,7 @@ fn batch_causes<'a>(
                 .filter(|subject| matches!(subject, Target::Object(_)))
                 .copied()
                 .collect()
-        } else if damage == Some(false) {
+        } else if together || damage == Some(false) {
             Vec::new()
         } else {
             found
@@ -3159,6 +3171,34 @@ fn batch_causes<'a>(
         }
     }
     groups.into_iter().map(|(_, cause)| cause).collect()
+}
+
+/// "One or more opponents each lose exactly 1 life": the players `event` names who lose this much in all in the batch,
+/// damage included (CR 120.3a), as one cause; none when nobody does.
+fn rk2_exact_losses<'a>(
+    event: &TriggerPattern,
+    amount: u32,
+    members: impl Iterator<Item = &'a Happened>,
+    scope: &Scope<'_>,
+) -> Option<Cause> {
+    let mut lost: Vec<(Target, u32)> = Vec::new();
+    for found in members.filter_map(|member| matching(event, member, scope)) {
+        for player in found.subjects {
+            match lost.iter_mut().find(|(who, _)| *who == player) {
+                Some((_, sum)) => *sum = sum.saturating_add(found.amount),
+                None => lost.push((player, found.amount)),
+            }
+        }
+    }
+    let subjects: Vec<Target> = lost
+        .into_iter()
+        .filter_map(|(who, sum)| (sum == amount).then_some(who))
+        .collect();
+    (!subjects.is_empty()).then(|| Cause {
+        subjects,
+        amount,
+        ..Cause::default()
+    })
 }
 
 /// Who controls the triggered abilities of `object`: its controller, except that a card in exile encoded on a creature

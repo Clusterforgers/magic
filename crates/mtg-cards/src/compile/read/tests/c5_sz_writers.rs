@@ -35,7 +35,7 @@ const C5_SZ_WARPING_WAIL: &str = r#"{"Spell":{"effects":[{"Modal":{"modes":[{"ta
 const C5_SZ_THANCRED_WATERS: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":[{"Supertype":"Legendary"},"Other",{"ControlledBy":"You"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":"Indestructible"}],"duration":"WhileYouControlSource"}}]}}"#;
 const C5_SZ_WAVESIFTER: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"CreateToken":{"token":{"Named":"clue"},"count":2}}]}}"#;
 const C5_SZ_TRISKAIDEKAPHILE: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"if":{"Compare":{"left":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]},"op":"Eq","right":13}},"effects":[{"WinGame":{}}]}}"#;
-const C5_SZ_WITHIN_RANGE: &str = r#"{"Triggered":{"when":{"PlayerAttacks":{"by":"You","at":"Opponents"}},"effects":[{"RepeatEach":{"over":"Opponents","as":"p","effects":[{"LoseLife":{"who":{"Bound":"p"},"amount":{"Count":["Attacking",{"AttackingPlayer":{"Bound":"p"}}]}}}]}}]}}"#;
+const C5_SZ_WITHIN_RANGE: &str = r#"{"Triggered":{"when":{"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"effects":[{"RepeatEach":{"over":"Opponents","as":"p","effects":[{"LoseLife":{"who":{"Bound":"p"},"amount":{"Count":["Attacking",{"AttackingPlayer":{"Bound":"p"}}]}}}]}}]}}"#;
 const C5_SZ_VULTUROUS_ZOMBIE: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"OwnedBy":"Opponents"}],"to":"Graveyard"}},"effects":[{"PutCounters":{"on":"This","counter":"+1/+1"}}]}}"#;
 const C5_SZ_WHISPERSILK_CLOAK: &str =
     r#"{"Static":{"affected":"Attached","mods":["CantBeBlocked",{"AddKeyword":"Shroud"}]}}"#;

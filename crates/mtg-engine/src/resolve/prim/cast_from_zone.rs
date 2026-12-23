@@ -8,7 +8,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use super::may::performed_name;
 use super::wrong_effect;
 use crate::announce::Granted;
-use crate::choose::{Choice, Target, YesNoOptions};
+use crate::choose::{CardsOptions, Choice, Target, YesNoOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::object::{GameObject, ObjectKind};
 use crate::priority::may_play_land_while_resolving;
@@ -64,6 +64,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     else {
         return Ok(c11b_cast_done(cx, effect, false));
     };
+    if let Some(run) = one_of_several(cx, effect, player)? {
+        return Ok(run);
+    }
     let mut answers = cx.journal().iter();
     // A cast "if able" is asked no yes: it stands as said. So is the cast of a card its caster picked to go next from
     // the cards a repeat casts (CR 608.2g).
@@ -131,6 +134,92 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             Ok(c11b_cast_done(cx, effect, *cast))
         }
         _ => Err(unexpected("an answer that was not asked")),
+    }
+}
+
+/// The cast of one spell from among several cards ("you may cast a spell from your hand"): the player picks one of the
+/// cards they can cast now, or none, and the pick is the yes to its cast. `None` when at most one card is offered, which
+/// is asked about by name, and for a cast nobody is asked about.
+fn one_of_several(
+    cx: &Cx<'_>,
+    effect: &Effect,
+    player: PlayerId,
+) -> Result<Option<Run>, ResolveError> {
+    let Effect::CastFromZone {
+        what,
+        free,
+        play,
+        way,
+        transformed,
+        rather,
+        spend_as,
+        must,
+        ..
+    } = effect
+    else {
+        return Err(wrong_effect("CastFromZone"));
+    };
+    let mut answers = cx.journal().iter();
+    match (answers.next(), answers.next()) {
+        (None, _) if !*must && !super::repeat_each::r6082g_picked(cx) => {
+            let from: Vec<ObjectId> = cx
+                .scope
+                .live_objects(what)?
+                .into_iter()
+                .filter(|card| r6082g_offered(cx, player, effect, card))
+                .map(GameObject::id)
+                .collect();
+            if from.len() < 2 {
+                return Ok(None);
+            }
+            Ok(Some(Run::Ask(Decision {
+                player,
+                kind: DecisionKind::ChooseCards(CardsOptions {
+                    source: cx.scope.source.id,
+                    from,
+                    min: 0,
+                    max: 1,
+                    text: wording::r6082g_next_cast(*free, *play, false),
+                    can_cancel: false,
+                    one_per_name: false,
+                    total: None,
+                    groups: Vec::new(),
+                    targeted: Box::default(),
+                }),
+            })))
+        }
+        (Some((by, Choice::Cards(cards))), None) if *by == player => {
+            let Some(id) = cards.first() else {
+                return Ok(Some(c11b_cast_done(cx, effect, false)));
+            };
+            let card = cx
+                .state()
+                .object(*id)
+                .ok_or_else(|| unexpected("a card that is gone"))?;
+            if *play && is_land(card) {
+                return Ok(Some(Run::Done {
+                    events: crate::stack::land_played(cx.state(), player, *id, None),
+                    bound: vec![performed(cx, true)],
+                    snapshots: Vec::new(),
+                    next: Next::Sibling,
+                }));
+            }
+            Ok(Some(Run::Cast(Cast {
+                player,
+                card: *id,
+                free: *free,
+                way: *way,
+                transformed: *transformed,
+                rather: rather.clone(),
+                spend_as: *spend_as,
+            })))
+        }
+        (Some((by, Choice::Cards(_))), Some((again, Choice::YesNo(cast))))
+            if *by == player && *again == player =>
+        {
+            Ok(Some(c11b_cast_done(cx, effect, *cast)))
+        }
+        _ => Ok(None),
     }
 }
 

@@ -1288,6 +1288,9 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
             format!("one or more events happen together: {}", clause(inner).0),
             false,
         ),
+        TriggerPattern::AllPlayers(inner) => {
+            (format!("{}, once for all players", clause(inner).0), false)
+        }
         TriggerPattern::Nth { event, nth } => {
             (format!("{} (time {nth} this turn)", clause(event).0), false)
         }

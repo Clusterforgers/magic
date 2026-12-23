@@ -21,7 +21,26 @@
                 }
               }
             ],
-            "effects": [{ "Counter": { "what": { "Target": 0 } } }]
+            "effects": [
+              { "Bind": { "what": { "SourceOf": { "Target": 0 } }, "as": "source" } },
+              { "Counter": { "what": { "Target": 0 } } },
+              {
+                "If": {
+                  "condition": {
+                    "All": [
+                      "Performed",
+                      {
+                        "Matches": {
+                          "subject": { "Bound": "source" },
+                          "selector": [{ "In": "Battlefield" }]
+                        }
+                      }
+                    ]
+                  },
+                  "then": [{ "Destroy": { "what": { "Bound": "source" } } }]
+                }
+              }
+            ]
           }
         },
         { "Keyword": { "Foretell": "{G}" } }

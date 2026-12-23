@@ -910,6 +910,10 @@ pub enum TriggerPattern {
     /// about players. `Amount::Triggering` is how many events there were (the damage dealt for damage, the counters for
     /// counters). It is the whole pattern of a triggered ability, never part of an `AnyOf`.
     Batch(Box<TriggerPattern>),
+    /// Within a `Batch`, an event about players of which one batch is one event whatever the number of players ("deal
+    /// combat damage to one or more players"): the ability triggers once for all of them, and `Triggering` names them
+    /// together.
+    AllPlayers(Box<TriggerPattern>),
     /// The nth time in a turn that an event happens to a player ("whenever you draw your second card each turn",
     /// "when you cast your first spell each turn"): the turn's count of that kind of event by that player, which
     /// starts again at zero when each turn begins. The event is `Drew`, `SpellCast`, `LifeGained`, `LifeLost`, `Cycled`,
@@ -1866,6 +1870,19 @@ impl ShieldShape {
                     _ => None,
                 }
             }
+            // "If that spell would be put into a graveyard, put it on the bottom of its owner's library instead."
+            (
+                ReplaceWhen::ZoneChange {
+                    what,
+                    from: Some(ZoneKind::Stack),
+                    to: Some(ZoneKind::Graveyard),
+                },
+                ReplaceBy::IntoLibrary {
+                    place: Place::Top | Place::Bottom,
+                    reveal: false,
+                    optional: false,
+                },
+            ) if names_objects(what) => Some(Self::Named { leaves: false }),
             (ReplaceWhen::R6503Resolves { what }, ReplaceBy::MoveTo(_) | ReplaceBy::Instead(_))
                 if names_objects(what) =>
             {

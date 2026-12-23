@@ -60,7 +60,7 @@ const C6_SZ_WHOLES: [(&str, &str); 17] = [
         "\u{2212}6: Exile the top seven cards of your library. You may put any number of creature and/or land cards from among them onto the battlefield.",
     ),
     (
-        r#"{"Triggered":{"when":{"PlayerAttacks":{"by":"You","at":"Opponents"}},"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":2,"toughness":2}},{"AddKeyword":"Indestructible"}],"duration":"UntilEndOfTurn"}}]}}"#,
+        r#"{"Triggered":{"when":{"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":2,"toughness":2}},{"AddKeyword":"Indestructible"}],"duration":"UntilEndOfTurn"}}]}}"#,
         "Whenever you attack, other creatures you control get +2/+2 and gain indestructible until end of turn.",
     ),
     (

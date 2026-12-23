@@ -20,26 +20,17 @@
                 }
               },
               {
-                "Search": {
-                  "filter": [{ "Type": "Land" }, { "Is": { "Bound": "found" } }],
-                  "count": { "min": 0, "max": 2 },
-                  "as": "found2"
+                "Choose": {
+                  "from": { "Bound": "found" },
+                  "count": { "min": 2, "max": 2 },
+                  "as": "kept",
+                  "rest_as": "rest"
                 }
               },
               {
-                "Move": {
-                  "what": { "Bound": "found2" },
-                  "to": { "Battlefield": { "tapped": true } }
-                }
+                "Move": { "what": { "Bound": "kept" }, "to": { "Battlefield": { "tapped": true } } }
               },
-              {
-                "Search": {
-                  "filter": [{ "Type": "Land" }, { "Is": { "Bound": "found" } }],
-                  "reveal": true,
-                  "as": "found3"
-                }
-              },
-              { "Move": { "what": { "Bound": "found3" }, "to": "Hand" } },
+              { "Move": { "what": { "Bound": "rest" }, "to": "Hand" } },
               { "Shuffle": {} }
             ]
           }

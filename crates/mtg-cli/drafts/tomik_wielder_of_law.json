@@ -7,26 +7,65 @@
       "name": "Tomik, Wielder of Law",
       "oracle_fingerprint": "0de2523992736a910710c1b0e2a093d1",
       "abilities": [
-        { "Keyword": { "Affinity": [{ "Type": "Planeswalker" }] } },
-        { "Keyword": "Flying" },
-        { "Keyword": "Vigilance" },
+        {
+          "Keyword": {
+            "Affinity": [
+              {
+                "Type": "Planeswalker"
+              }
+            ]
+          }
+        },
+        {
+          "Keyword": "Flying"
+        },
+        {
+          "Keyword": "Vigilance"
+        },
         {
           "Triggered": {
-            "when": { "PlayerAttacks": { "by": "Opponents", "at": "EachPlayer" } },
+            "when": {
+              "GroupAttacks": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  }
+                ]
+              }
+            },
             "if": {
               "Compare": {
                 "left": {
                   "Count": [
-                    { "Type": "Creature" },
-                    { "AttackingPlayerOrPlaneswalker": "You" },
-                    { "ControlledBy": "TriggeringPlayer" }
+                    {
+                      "Type": "Creature"
+                    },
+                    {
+                      "AttackingPlayerOrPlaneswalker": "You"
+                    },
+                    {
+                      "ControlledBy": "ActivePlayer"
+                    }
                   ]
                 },
                 "op": "Ge",
                 "right": 2
               }
             },
-            "effects": [{ "LoseLife": { "who": "TriggeringPlayer", "amount": 3 } }, { "Draw": {} }]
+            "effects": [
+              {
+                "LoseLife": {
+                  "who": "ActivePlayer",
+                  "amount": 3
+                }
+              },
+              {
+                "Draw": {}
+              }
+            ]
           }
         }
       ]

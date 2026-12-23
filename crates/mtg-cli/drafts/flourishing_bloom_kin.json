@@ -33,21 +33,11 @@
                   "as": "found"
                 }
               },
-              { "Search": { "filter": [{ "Is": { "Bound": "found" } }], "as": "found2" } },
+              { "Choose": { "from": { "Bound": "found" }, "as": "kept", "rest_as": "rest" } },
               {
-                "Move": {
-                  "what": { "Bound": "found2" },
-                  "to": { "Battlefield": { "tapped": true } }
-                }
+                "Move": { "what": { "Bound": "kept" }, "to": { "Battlefield": { "tapped": true } } }
               },
-              {
-                "Search": {
-                  "filter": [{ "Is": { "Bound": "found" } }],
-                  "reveal": true,
-                  "as": "found3"
-                }
-              },
-              { "Move": { "what": { "Bound": "found3" }, "to": "Hand" } },
+              { "Move": { "what": { "Bound": "rest" }, "to": "Hand" } },
               { "Shuffle": {} }
             ]
           }

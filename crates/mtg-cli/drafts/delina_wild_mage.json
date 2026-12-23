@@ -15,66 +15,78 @@
             ],
             "effects": [
               {
-                "RollDice": {
-                  "sides": 20,
-                  "results": [
+                "RepeatWhile": {
+                  "condition": {
+                    "Compare": { "left": { "DieResult": "Only" }, "op": "Ge", "right": 15 }
+                  },
+                  "effects": [
                     {
-                      "from": 1,
-                      "to": 14,
-                      "effects": [
-                        {
-                          "CreateToken": {
-                            "token": {
-                              "CopyOf": {
-                                "of": { "Target": 0 },
-                                "except": [
-                                  { "RemoveSupertype": "Legendary" },
-                                  {
-                                    "GrantAbility": {
-                                      "Triggered": {
-                                        "when": { "StepBegins": { "step": "EndCombat" } },
-                                        "effects": [{ "Exile": { "what": "This" } }]
-                                      }
+                      "RollDice": {
+                        "sides": 20,
+                        "results": [
+                          {
+                            "from": 1,
+                            "to": 14,
+                            "effects": [
+                              {
+                                "CreateToken": {
+                                  "token": {
+                                    "CopyOf": {
+                                      "of": { "Target": 0 },
+                                      "except": [
+                                        { "RemoveSupertype": "Legendary" },
+                                        {
+                                          "GrantAbility": {
+                                            "Triggered": {
+                                              "when": { "StepBegins": { "step": "EndCombat" } },
+                                              "effects": [{ "Exile": { "what": "This" } }]
+                                            }
+                                          }
+                                        }
+                                      ]
                                     }
-                                  }
-                                ]
+                                  },
+                                  "tapped": true,
+                                  "attacking": true
+                                }
                               }
-                            },
-                            "tapped": true,
-                            "attacking": true
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 15,
-                      "to": 20,
-                      "effects": [
-                        {
-                          "CreateToken": {
-                            "token": {
-                              "CopyOf": {
-                                "of": { "Target": 0 },
-                                "except": [
-                                  { "RemoveSupertype": "Legendary" },
-                                  {
-                                    "GrantAbility": {
-                                      "Triggered": {
-                                        "when": { "StepBegins": { "step": "EndCombat" } },
-                                        "effects": [{ "Exile": { "what": "This" } }]
-                                      }
+                            ]
+                          },
+                          {
+                            "from": 15,
+                            "to": 20,
+                            "effects": [
+                              {
+                                "CreateToken": {
+                                  "token": {
+                                    "CopyOf": {
+                                      "of": { "Target": 0 },
+                                      "except": [
+                                        { "RemoveSupertype": "Legendary" },
+                                        {
+                                          "GrantAbility": {
+                                            "Triggered": {
+                                              "when": { "StepBegins": { "step": "EndCombat" } },
+                                              "effects": [{ "Exile": { "what": "This" } }]
+                                            }
+                                          }
+                                        }
+                                      ]
                                     }
-                                  }
-                                ]
+                                  },
+                                  "tapped": true,
+                                  "attacking": true
+                                }
                               }
-                            },
-                            "tapped": true,
-                            "attacking": true
+                            ]
                           }
-                        }
-                      ]
+                        ]
+                      }
                     }
-                  ]
+                  ],
+                  "most": 1000,
+                  "at_least_once": true,
+                  "ask": "You"
                 }
               }
             ]

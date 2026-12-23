@@ -170,6 +170,31 @@ fn creatures_that_deal_damage_together_trigger_once_for_each_player_they_hurt(
     );
 }
 
+/// "To one or more players": one event, its amount the damage in all, that names every player hurt once.
+#[rstest]
+#[case::one_player(&[("Bear", FOE), ("Watcher", FOE)], &[(4, vec![FOE])])]
+#[case::two_players(&[("Bear", FOE), ("Watcher", ME), ("Bear", ME)], &[(6, vec![FOE, ME])])]
+#[case::an_opponents_creature_is_not_mine(&[("Ogre", ME)], &[])]
+fn a_batch_for_all_players_triggers_once_and_names_them(
+    #[case] hits: &[(&str, PlayerId)],
+    #[case] expected: &[(u32, Vec<PlayerId>)],
+) {
+    let all = DAMAGE_BATCH.replacen(r#"{"Batch":"#, r#"{"Batch":{"AllPlayers":"#, 1) + "}";
+    let pre = in_combat_damage(&board(&all));
+    let events: Vec<Event> = hits
+        .iter()
+        .map(|(source, victim)| damage(&pre, source, DamageTarget::Player(*victim)))
+        .collect();
+    let found: Vec<(u32, Vec<PlayerId>)> = fires(&pre, &events)
+        .iter()
+        .map(|t| {
+            let players = t.cause.subjects.iter().filter_map(|s| s.player()).collect();
+            (t.cause.amount, players)
+        })
+        .collect();
+    assert_eq!(found, expected);
+}
+
 #[test]
 fn damage_in_two_batches_triggers_a_batch_trigger_twice() {
     let pre = in_combat_damage(&board(DAMAGE_BATCH));

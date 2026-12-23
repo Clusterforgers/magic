@@ -67,7 +67,7 @@
                               {
                                 "Move": {
                                   "what": "Triggering",
-                                  "to": { "Battlefield": { "tapped": true } }
+                                  "to": { "Battlefield": { "tapped": true, "under": "You" } }
                                 }
                               }
                             ]

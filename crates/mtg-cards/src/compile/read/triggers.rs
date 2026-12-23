@@ -380,6 +380,9 @@ fn together(r: &mut Reader<'_>) -> Option<TriggerPattern> {
     if at_least != 1 || !r.word("deal") {
         return None;
     }
+    if let Some(found) = r.attempt(|r| super::rk2_players::damage(r, &what)) {
+        return Some(found);
+    }
     let damage = damage_dealt(r, &what)?;
     Some(TriggerPattern::Batch(Box::new(damage)))
 }
@@ -2057,6 +2060,7 @@ pub fn pattern_text(pattern: &TriggerPattern) -> Option<String> {
         }
         TriggerPattern::Batch(inner) => super::r7e_events::r7e_one_object_damage(inner)
             .or_else(|| batch_text(inner))
+            .or_else(|| super::rk2_players::text(inner))
             .or_else(|| super::r7e_events::r7e_player_batch(inner)),
         TriggerPattern::GroupAttacks { what, at_least } => {
             super::g13d_attacked::g13d_attacked_text(&what.0, *at_least)

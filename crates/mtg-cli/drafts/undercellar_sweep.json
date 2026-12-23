@@ -15,7 +15,9 @@
         },
         {
           "Triggered": {
-            "when": { "PlayerAttacks": { "by": "You", "at": "Opponents" } },
+            "when": {
+              "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+            },
             "if": { "Any": [{ "Initiative": "You" }, { "Initiative": "Attacked" }] },
             "effects": [
               {

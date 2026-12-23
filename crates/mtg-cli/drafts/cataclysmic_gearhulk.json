@@ -32,8 +32,7 @@
                     "Each": [
                       { "Not": { "Type": "Land" } },
                       { "ControlledBy": "Chooser" },
-                      { "Type": "Creature" },
-                      { "Not": { "Is": { "Bound": "card2" } } }
+                      { "Type": "Creature" }
                     ]
                   },
                   "as": "card3"
@@ -46,9 +45,7 @@
                     "Each": [
                       { "Not": { "Type": "Land" } },
                       { "ControlledBy": "Chooser" },
-                      { "Type": "Enchantment" },
-                      { "Not": { "Is": { "Bound": "card2" } } },
-                      { "Not": { "Is": { "Bound": "card3" } } }
+                      { "Type": "Enchantment" }
                     ]
                   },
                   "as": "card4"
@@ -61,10 +58,7 @@
                     "Each": [
                       { "Not": { "Type": "Land" } },
                       { "ControlledBy": "Chooser" },
-                      { "Type": "Planeswalker" },
-                      { "Not": { "Is": { "Bound": "card2" } } },
-                      { "Not": { "Is": { "Bound": "card3" } } },
-                      { "Not": { "Is": { "Bound": "card4" } } }
+                      { "Type": "Planeswalker" }
                     ]
                   },
                   "as": "card5"

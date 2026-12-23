@@ -18,16 +18,7 @@
         },
         {
           "Triggered": {
-            "when": { "CountersPut": { "what": ["This"], "counter": { "Other": "plan" } } },
-            "if": {
-              "AtTrigger": {
-                "Compare": {
-                  "left": { "Counters": { "on": "This", "counter": { "Other": "plan" } } },
-                  "op": "Eq",
-                  "right": 4
-                }
-              }
-            },
+            "when": { "NthCounterPut": { "counter": { "Other": "plan" }, "number": 4 } },
             "effects": [
               { "Sacrifice": { "filter": ["This"], "as": "sacrificed" } },
               {

@@ -18,10 +18,12 @@
           "Triggered": {
             "when": {
               "Batch": {
-                "DealsDamage": {
-                  "source": [{ "Subtype": "Zombie" }, { "ControlledBy": "You" }],
-                  "to": "Opponents",
-                  "combat": true
+                "AllPlayers": {
+                  "DealsDamage": {
+                    "source": [{ "Subtype": "Zombie" }, { "ControlledBy": "You" }],
+                    "to": "Opponents",
+                    "combat": true
+                  }
                 }
               }
             },

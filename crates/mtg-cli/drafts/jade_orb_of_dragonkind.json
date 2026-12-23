@@ -19,7 +19,8 @@
                       "Enters": {
                         "spell": { "types": ["Creature"], "subtypes": ["Dragon"] },
                         "counters": 1,
-                        "keyword": "Hexproof"
+                        "keyword": "Hexproof",
+                        "until_your_next_turn": true
                       }
                     }
                   ]

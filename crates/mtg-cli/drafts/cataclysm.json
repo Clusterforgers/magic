@@ -20,42 +20,21 @@
               {
                 "Choose": {
                   "who": "EachPlayer",
-                  "from": {
-                    "Each": [
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Creature" },
-                      { "Not": { "Is": { "Bound": "card2" } } }
-                    ]
-                  },
+                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Creature" }] },
                   "as": "card3"
                 }
               },
               {
                 "Choose": {
                   "who": "EachPlayer",
-                  "from": {
-                    "Each": [
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Enchantment" },
-                      { "Not": { "Is": { "Bound": "card2" } } },
-                      { "Not": { "Is": { "Bound": "card3" } } }
-                    ]
-                  },
+                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Enchantment" }] },
                   "as": "card4"
                 }
               },
               {
                 "Choose": {
                   "who": "EachPlayer",
-                  "from": {
-                    "Each": [
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Land" },
-                      { "Not": { "Is": { "Bound": "card2" } } },
-                      { "Not": { "Is": { "Bound": "card3" } } },
-                      { "Not": { "Is": { "Bound": "card4" } } }
-                    ]
-                  },
+                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Land" }] },
                   "as": "card5"
                 }
               },

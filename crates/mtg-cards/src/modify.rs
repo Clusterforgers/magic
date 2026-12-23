@@ -1916,6 +1916,9 @@ pub enum ManaChange {
     OnlyType(ManaType),
     /// One mana of this type instead of any other type and amount.
     One(ManaType),
+    /// One mana of this type instead of any other type and amount, of a tap for two or more mana ("If a land is tapped
+    /// for two or more mana, it produces {C} instead of any other type and amount").
+    SeveralToOne(ManaType),
     /// As many times as much mana.
     Times(u32),
     /// Every mana is of one color the tapping player chooses instead of any other type, in the same amount ("it produces

@@ -13,7 +13,7 @@
               "ManaProduced": {
                 "what": [{ "Type": "Land" }],
                 "who": "EachPlayer",
-                "change": { "One": "Colorless" }
+                "change": { "SeveralToOne": "Colorless" }
               }
             }
           }

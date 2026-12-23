@@ -154,6 +154,12 @@ fn change(option: &mut ManaOption, how: ManaChange) {
             option.produces = kind;
             option.also.iter_mut().for_each(|mana| *mana = kind);
         }
+        ManaChange::SeveralToOne(kind) => {
+            let made = usize::try_from(option.count).unwrap_or(MOST) + option.also.len();
+            if made > 1 {
+                change(option, ManaChange::One(kind));
+            }
+        }
         ManaChange::One(kind) => {
             option.produces = kind;
             option.count = 1;

@@ -285,6 +285,9 @@ pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> String {
             .collect::<Vec<_>>()
             .join(" or "),
         TriggerPattern::Batch(inner) => format!("one or more times: {}", trigger(ctx, inner)),
+        TriggerPattern::AllPlayers(inner) => {
+            format!("{}, counted once for all players", trigger(ctx, inner))
+        }
         TriggerPattern::Nth { event, nth } => {
             format!(
                 "{} for the {} time each turn",
