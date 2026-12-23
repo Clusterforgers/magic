@@ -15,12 +15,7 @@
               { "ExileTop": { "who": "Triggering", "count": "Triggering", "as": "exiled" } },
               {
                 "P160CastWithin": {
-                  "from": {
-                    "Each": [
-                      { "Is": { "Bound": "exiled" } },
-                      { "In": "Exile" }
-                    ]
-                  },
+                  "from": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
                   "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": "Triggering" } }],
                   "free": true
                 }

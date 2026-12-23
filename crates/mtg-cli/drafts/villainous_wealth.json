@@ -14,12 +14,7 @@
               { "ExileTop": { "who": { "Target": 0 }, "count": "X", "as": "exiled" } },
               {
                 "P160CastWithin": {
-                  "from": {
-                    "Each": [
-                      { "Is": { "Bound": "exiled" } },
-                      { "In": "Exile" }
-                    ]
-                  },
+                  "from": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
                   "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }],
                   "free": true
                 }
