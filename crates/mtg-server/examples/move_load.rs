@@ -4,7 +4,7 @@
 //! (`docs/performance.md`, Profile).
 //!
 //! `cargo run --profile profiling -p mtg-server --example move_load` with `GAMES` (default 4), `MOVES` (answers per
-//! game, default 300), `SEATS` (default 4), `WORKERS` (runtime threads, default 4) and `DATABASE_URL` (default the
+//! game, default 300), `SEATS` (default 4), `WORKERS` (runtime threads, default 4), `TIMED` (1 counts the choice times) and `DATABASE_URL` (default the
 //! local docker database; a scratch database `move_load_<pid>` is made beside it and dropped at the end).
 #![allow(
     clippy::unwrap_used,
@@ -23,6 +23,7 @@ use std::time::Instant;
 use mtg_core::ids::PlayerId;
 use mtg_protocol::{ClientMessage, ServerMessage};
 use mtg_server::bots::safe_answer;
+use mtg_server::choice_times::ChoiceCounts;
 use mtg_server::{GameConfig, GameHandle, GameId, Pace, PgEventStore, spawn_game_with};
 use mtg_testkit::RandomBot;
 use sqlx::postgres::PgPoolOptions;
@@ -126,6 +127,8 @@ async fn run() {
             ..Pace::MANUAL
         },
     };
+    let timed = env("TIMED", 0) == 1;
+    let counts = ChoiceCounts::default();
     let wire = Arc::new(Wire::default());
     let started = Instant::now();
     let mut tables = Vec::new();
@@ -134,6 +137,9 @@ async fn run() {
         let id = GameId(uuid::Uuid::from_u128(u128::from(seed) + 1));
         let store = PgEventStore::new(pool.clone());
         let handle = spawn_game_with(id, setup, store, config).unwrap();
+        if timed {
+            handle.time_choices(counts.clone()).await;
+        }
         let answered = Arc::new(AtomicUsize::new(0));
         let (stop, stopped) = watch::channel(false);
         let stop = Arc::new(stop);

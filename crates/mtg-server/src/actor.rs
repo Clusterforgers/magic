@@ -229,6 +229,7 @@ fn launch<S: EventStore>(
         decks,
         take_backs: crate::take_backs::TakeBacks::default(),
         go_backs: crate::go_backs::GoBacks::default(),
+        choice_times: crate::choice_times::ChoiceTimes::default(),
         glance,
         times: MoveTimes::default(),
     };
@@ -281,6 +282,8 @@ pub(crate) struct GameActor<S> {
     pub(crate) take_backs: crate::take_backs::TakeBacks,
     /// The passes each seat sent itself, which it may go back to.
     pub(crate) go_backs: crate::go_backs::GoBacks,
+    /// How long the people at the seats take over their choices.
+    pub(crate) choice_times: crate::choice_times::ChoiceTimes,
     /// Where the status is published between commands, for lists that must not wait on the actor
     /// ([`GameHandle::glance`]).
     pub(crate) glance: watch::Sender<Option<GameStatus>>,
@@ -356,6 +359,8 @@ impl<S: EventStore> GameActor<S> {
             Command::Watch { reply } => self.watch(reply),
             Command::Message { seat, message } => return self.message(seat, message).await,
             Command::Bot { seat } => self.go_backs.mark_bot(seat),
+            Command::TimeChoices { counts } => self.choice_times.count_into(counts),
+            Command::Device { seat, device } => self.choice_times.device(seat, device),
             Command::Leave { seat } => {
                 let was_here = self.seats.connected().contains(&seat);
                 self.seats.detach(seat);
@@ -432,6 +437,7 @@ impl<S: EventStore> GameActor<S> {
             let _ = reply.send(Err(JoinError::NoSuchSeat(seat)));
             return;
         };
+        self.choice_times.joined(seat);
         let welcome = ServerMessage::Welcome {
             protocol_version: PROTOCOL_VERSION,
             game: self.id.to_string(),
@@ -549,7 +555,7 @@ impl<S: EventStore> GameActor<S> {
             ClientMessage::Ready => return self.ready(seat).await,
             ClientMessage::NotReady => self.not_ready(seat),
             ClientMessage::Answer { decision, answer } => {
-                return self.answer(seat, decision, answer).await;
+                return self.timed_answer(seat, decision, answer).await;
             }
             ClientMessage::Preview { decision, answer } => self.preview(seat, decision, &answer),
             ClientMessage::Concede => return self.concede(seat).await,

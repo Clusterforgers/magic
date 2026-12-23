@@ -149,6 +149,7 @@ impl WsClient {
             protocol_version: PROTOCOL_VERSION,
             game: game.to_owned(),
             name: "test".to_owned(),
+            phone: None,
         })
         .await;
     }

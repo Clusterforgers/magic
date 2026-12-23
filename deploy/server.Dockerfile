@@ -20,6 +20,8 @@ RUN apt-get update \
     && useradd --uid 10001 --create-home --shell /usr/sbin/nologin magic
 COPY --from=build /out/mtg-server /out/mtg-cli /usr/local/bin/
 USER 10001
-ENV MTG_BIND=0.0.0.0:8080
+# The release tag, which the choice times are kept by.
+ARG VITE_BUILD=dev
+ENV MTG_BIND=0.0.0.0:8080 MTG_RELEASE=$VITE_BUILD
 EXPOSE 8080
 CMD ["mtg-server"]

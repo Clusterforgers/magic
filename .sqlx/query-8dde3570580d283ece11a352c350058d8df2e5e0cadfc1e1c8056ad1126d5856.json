@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT release, kind, bucket, sum(count)::int8 AS \"count!\"\n               FROM choice_times\n               WHERE release = ANY($1) AND ($2::text IS NULL OR device = $2)\n               GROUP BY release, kind, bucket\n               ORDER BY release, kind, bucket",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "release",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "choice_times",
+            "name": "release"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "choice_times",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "bucket",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "choice_times",
+            "name": "bucket"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "8dde3570580d283ece11a352c350058d8df2e5e0cadfc1e1c8056ad1126d5856"
+}

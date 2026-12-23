@@ -287,6 +287,11 @@ pub enum ClientMessage {
         game: String,
         /// Display name for chat and the log.
         name: String,
+        /// Whether the client is a phone, for the anonymous sums of how long choices take; left out by a client that
+        /// does not say.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        phone: Option<bool>,
     },
     /// The player is ready for the game to start.
     Ready,

@@ -9,6 +9,7 @@ mod card_pictures;
 mod card_printings;
 mod card_rules;
 mod card_update;
+mod choice_times;
 mod color_identity;
 mod common;
 mod deck_groups;

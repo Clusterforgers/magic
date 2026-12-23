@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH choices AS (\n                 INSERT INTO choice_times (release, day, kind, device, bucket, count)\n                 SELECT $1, c.day, c.kind, c.device, c.bucket, c.count\n                 FROM unnest($2::date[], $3::text[], $4::text[], $5::int2[], $6::int8[])\n                      AS c(day, kind, device, bucket, count)\n                 ON CONFLICT (release, day, kind, device, bucket)\n                 DO UPDATE SET count = choice_times.count + excluded.count\n             )\n             INSERT INTO flow_times (release, day, questions, bucket, outcome, count)\n             SELECT $1, f.day, f.questions, f.bucket, f.outcome, f.count\n             FROM unnest($7::date[], $8::int2[], $9::int2[], $10::text[], $11::int8[])\n                  AS f(day, questions, bucket, outcome, count)\n             ON CONFLICT (release, day, questions, bucket, outcome)\n             DO UPDATE SET count = flow_times.count + excluded.count",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "DateArray",
+        "TextArray",
+        "TextArray",
+        "Int2Array",
+        "Int8Array",
+        "DateArray",
+        "Int2Array",
+        "Int2Array",
+        "TextArray",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "63f677613b023e17b68fe0499b5222c43ed60941bfc2ad4a40f17e002ed77c55"
+}

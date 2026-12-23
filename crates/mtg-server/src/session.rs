@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 use axum::body::Bytes;
 use axum::extract::ws::{CloseFrame, Message, WebSocket};
+use mtg_db::Device;
 use mtg_protocol::{ClientMessage, ErrorCode, PROTOCOL_VERSION, ServerMessage};
 use tokio::sync::{mpsc, watch};
 use tokio::time::{MissedTickBehavior, interval_at, timeout};
@@ -113,6 +114,7 @@ async fn handshake(
     let Some(ClientMessage::Join {
         protocol_version,
         game,
+        phone,
         ..
     }) = join
     else {
@@ -137,6 +139,14 @@ async fn handshake(
     } else {
         session.access.handle.join(session.access.seat).await
     };
+    if let (Some(phone), false) = (phone, session.access.spectator) {
+        let device = if phone { Device::Phone } else { Device::Larger };
+        session
+            .access
+            .handle
+            .device(session.access.seat, device)
+            .await;
+    }
     joined.map_err(|_| Exit::Say(GAME_ENDED))
 }
 

@@ -5,12 +5,14 @@ use std::time::Duration;
 use mtg_core::house::HouseRuleError;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::Teams;
+use mtg_db::Device;
 use mtg_engine::Engine;
 use mtg_engine::state::GameResult;
 use mtg_protocol::{ClientMessage, SeatDeck, ServerMessage};
 use thiserror::Error;
 use tokio::sync::{mpsc, oneshot, watch};
 
+use crate::choice_times::ChoiceCounts;
 use crate::game_id::GameId;
 use crate::seat_deck::ChosenDeck;
 
@@ -100,6 +102,18 @@ pub(crate) enum Command {
     /// A server bot plays the seat.
     Bot {
         seat: PlayerId,
+    },
+    /// Counts from now on how long the people at the table take over their choices.
+    TimeChoices {
+        /// Where the counts go.
+        counts: ChoiceCounts,
+    },
+    /// Says on what class of device a seat's newest connection plays.
+    Device {
+        /// The seat.
+        seat: PlayerId,
+        /// The class of device.
+        device: Device,
     },
     /// Names the person at a seat of the lobby, or empties the seat.
     Seat {
@@ -219,6 +233,18 @@ impl GameHandle {
     pub async fn mark_bot(&self, seat: PlayerId) {
         // A closed game has no going back left to judge.
         let _ = self.commands.send(Command::Bot { seat }).await;
+    }
+
+    /// Counts into `counts` from now on how long the people at the table take over their choices.
+    pub async fn time_choices(&self, counts: ChoiceCounts) {
+        // A closed game has no choices left to time.
+        let _ = self.commands.send(Command::TimeChoices { counts }).await;
+    }
+
+    /// Says on what class of device the newest connection of `seat` plays.
+    pub async fn device(&self, seat: PlayerId, device: Device) {
+        // A closed game has no choices left to time.
+        let _ = self.commands.send(Command::Device { seat, device }).await;
     }
 
     /// Puts `name` at `seat` of the lobby and tells the table. False, and nothing changed, once

@@ -28,7 +28,12 @@ game: string,
 /**
  * Display name for chat and the log.
  */
-name: string, } | { "type": "Ready" } | { "type": "NotReady" } | { "type": "Answer", 
+name: string, 
+/**
+ * Whether the client is a phone, for the anonymous sums of how long choices take; left out by a client that
+ * does not say.
+ */
+phone?: boolean, } | { "type": "Ready" } | { "type": "NotReady" } | { "type": "Answer", 
 /**
  * The decision being answered.
  */

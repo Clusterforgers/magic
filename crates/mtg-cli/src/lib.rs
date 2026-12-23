@@ -10,6 +10,7 @@ pub mod audit;
 pub mod bulk;
 pub mod cache;
 pub mod check_rules;
+pub mod choice_times;
 pub mod compile;
 pub mod coverage;
 pub mod coverage_all;
@@ -107,6 +108,9 @@ pub async fn run(cli: Cli, progress: Progress) -> Result<String, CliError> {
         }
         Command::FixMarks(args) => {
             fix_marks::fix_marks(&connect(cli.database_url).await?, &args).await
+        }
+        Command::ChoiceTimes(args) => {
+            choice_times::choice_times(&connect(cli.database_url).await?, &args).await
         }
         Command::Reads(args) => reads::reads(&connect(cli.database_url).await?, &args).await,
         Command::DraftSuspects(args) => draft_suspects::draft_suspects(&args),

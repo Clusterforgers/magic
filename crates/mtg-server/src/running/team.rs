@@ -40,6 +40,7 @@ impl Running {
             self.side.push(Pending {
                 id,
                 decision: decision.clone(),
+                asked: tokio::time::Instant::now(),
                 due: None,
                 shown_at: None,
                 hidden: false,

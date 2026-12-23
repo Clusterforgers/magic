@@ -61,6 +61,11 @@ impl GoBacks {
         }
     }
 
+    /// Whether a server bot plays `seat`.
+    pub(crate) fn is_bot(&self, seat: PlayerId) -> bool {
+        self.bots.contains(&seat)
+    }
+
     /// Notes that `seat` sent a pass whose events begin at `at`.
     pub(crate) fn sent(&mut self, seat: PlayerId, at: u64) {
         self.sent.push((seat, at));

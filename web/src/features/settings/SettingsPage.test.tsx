@@ -46,6 +46,11 @@ describe('the page', () => {
     expect(form()).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Delete account' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Delete account/ })).toBeEnabled()
+    expect(
+      screen.getByText(
+        'The site counts how long choices take, without names, games or cards, to improve the table.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('is reached from the account menu in the header', async () => {

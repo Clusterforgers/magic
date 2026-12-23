@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT release, questions, bucket, outcome, sum(count)::int8 AS \"count!\"\n               FROM flow_times\n               WHERE release = ANY($1)\n               GROUP BY release, questions, bucket, outcome\n               ORDER BY release, questions, bucket, outcome",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "release",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "flow_times",
+            "name": "release"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "questions",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "flow_times",
+            "name": "questions"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "bucket",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "flow_times",
+            "name": "bucket"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "outcome",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "flow_times",
+            "name": "outcome"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "c7c5d111a62ffeba68a637a5411dc7b5716fefa739b3ddfc27880a52b6880790"
+}

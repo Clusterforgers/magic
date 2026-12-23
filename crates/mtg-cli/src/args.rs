@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 
 /// Downloads Scryfall and MTGJSON data and loads it into Postgres.
 #[derive(Debug, Parser)]
@@ -59,6 +59,8 @@ pub enum Command {
     CoverageDecks(CoverageDecksArgs),
     /// List the cards players marked as important to fix, the most marked first, with each card's support state and newest note.
     FixMarks(FixMarksArgs),
+    /// Print how long people take over each kind of choice and how many spells and abilities they cancel or take back, the last releases side by side, from the anonymous sums the server keeps; read-only.
+    ChoiceTimes(ChoiceTimesArgs),
     /// List the verdicts players gave the drafts of the read tier, newest first; `--wrong` keeps the wrong ones and `--quick` the accounts that judged different cards less than 4 seconds apart.
     Reads(ReadsArgs),
     /// Find the drafts likely to be wrong, read-only and without a model: the engine's English of each draft against the Oracle text on a fixed list of meaning-bearing tokens, as a TSV of findings per draft.
@@ -297,6 +299,36 @@ pub struct FixMarksArgs {
     /// How many cards the table lists, the most marked first.
     #[arg(long, value_name = "N", default_value_t = 50)]
     pub limit: u32,
+}
+
+/// Options of `choice-times`.
+#[derive(Debug, Args)]
+pub struct ChoiceTimesArgs {
+    /// How many releases stand side by side, the ones counted last.
+    #[arg(long, value_name = "N", default_value_t = 3)]
+    pub last: u32,
+
+    /// These releases instead, in this order.
+    #[arg(
+        long,
+        value_name = "TAG",
+        value_delimiter = ',',
+        conflicts_with = "last"
+    )]
+    pub release: Vec<String>,
+
+    /// Only the choices made on this class of device; spells and abilities are not kept by device.
+    #[arg(long, value_enum)]
+    pub device: Option<DeviceArg>,
+}
+
+/// A class of device.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum DeviceArg {
+    /// Phones.
+    Phone,
+    /// Anything larger than a phone.
+    Larger,
 }
 
 /// Options of `draft-suspects`.

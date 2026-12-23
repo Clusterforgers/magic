@@ -119,6 +119,8 @@ pub(crate) struct Step {
 struct Pending {
     id: DecisionId,
     decision: Decision,
+    /// When its seat was first asked; a change by hand of the same question keeps it.
+    asked: Instant,
     /// When the server answers for the seat; `None` for a decision without a clock.
     due: Option<Instant>,
     /// When the countdown shows; `None` for a decision without a clock or one that shows at once.
@@ -493,6 +495,7 @@ impl Running {
             self.pending = Some(Pending {
                 id,
                 decision,
+                asked: now,
                 due: Some(now.checked_add(wait).unwrap_or(now)),
                 shown_at: None,
                 hidden: true,
@@ -524,6 +527,7 @@ impl Running {
         self.pending = Some(Pending {
             id,
             decision: decision.clone(),
+            asked: now,
             due,
             shown_at: delay.and_then(|delay| now.checked_add(delay)),
             hidden: false,
@@ -676,6 +680,24 @@ impl Running {
             ));
         }
         self.apply_answer(seat, id, answer)
+    }
+
+    /// The kind of the decision `id` that `seat` was sent and has not answered, and when it was asked.
+    pub(crate) fn asked_at(
+        &self,
+        seat: PlayerId,
+        id: DecisionId,
+    ) -> Option<(&'static str, Instant)> {
+        self.all()
+            .find(|p| p.id == id && p.decision.player == seat && !p.hidden)
+            .map(|p| (p.decision.kind.name(), p.asked))
+    }
+
+    /// The decision `seat` was sent and has not answered.
+    pub(crate) fn sent_to(&self, seat: PlayerId) -> Option<DecisionId> {
+        self.all()
+            .find(|p| p.decision.player == seat && !p.hidden)
+            .map(|p| p.id)
     }
 
     /// Whether the decision `id` is the pending one and is `seat`'s.

@@ -97,6 +97,11 @@ impl Database {
         PrefsRepo::new(self.pool.clone())
     }
 
+    /// The sums of how long choices take.
+    pub fn choice_times(&self) -> crate::ChoiceTimesRepo {
+        crate::ChoiceTimesRepo::new(self.pool.clone())
+    }
+
     /// Cards accounts marked as important to fix.
     pub fn fix_marks(&self) -> FixMarkRepo {
         FixMarkRepo::new(self.pool.clone())

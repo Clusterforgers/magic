@@ -75,6 +75,9 @@ export function SettingsPage() {
       <SoundToggle />
       <ChangePasswordForm />
       <DeleteAccountSection onDeleting={setDeleting} />
+      <p className="text-sm text-muted-foreground">
+        The site counts how long choices take, without names, games or cards, to improve the table.
+      </p>
     </PageShell>
   )
 }
