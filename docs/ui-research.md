@@ -239,3 +239,17 @@ Not found: a measured smallest readable card; how XMage and Cockatrice group car
 - Master Duel has [Auto, On and Off](https://outof.games/realms/yugioh/guides/225-activation-confirmation-toggle-function-how-to-make-the-most-of-master-duels-prompts/); Auto asks too often, Off misses the moment. [T and P]
 
 **Our table:** the strip and the panel cover nothing, equal items fold, "Resolve all" stands beside Resolve, stack stops are a setting. Keep. Check two things: "Resolve all" stops when an opponent adds something, and a batch of equal triggers plays as one motion with a count.
+
+## 15. Stops and passing
+
+**Best known answer:** pass by itself where nothing usually happens, say what a pass skips, break the pass when something concerns the player, stop all of it with one key, and never let the pace tell the hand.
+
+- Arena gives [no priority in one's own upkeep and end step](https://magic.wizards.com/en/news/mtg-arena/announcements-october-27-2025) but for a list of cards; Wizards itself calls the rule confusing. [D, 2025]
+- Players complain both ways: [skipped phases](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/47254964-full-control-skipping-phases) and too many questions. [P, several posts]
+- An instant automatic pass is a tell that [guides teach players to read](https://mtgazone.com/arena-hot-keys-and-interface-guide-simplify-your-game-with-these-easy-tricks/) in Arena. [T] A small card client answers with [a random wait of 0.8 to 1.4 s](https://github.com/MarioGini/tichu/pull/68). [D] No large maker says what it does about it.
+- Magic Online's key 5 now [clears every yield and every "always" answer at once](https://www.mtgo.com/news/mtgo081126). [D, 2026]
+- Forge lets the player choose [what breaks a pass](https://github.com/Card-Forge/forge/wiki/Advanced-Yield-Options): being attacked and an opponent's spell by default, being targeted and mass removal on request. [D]
+- Automation costs awareness once it decides or acts: [a meta-analysis of 18 experiments](https://api.crossref.org/works/10.1177%2F0018720813501549). [M, moderate; [critics](https://ife.brage.unit.no/ife-xmlui/bitstream/handle/11250/2498893/Jamieson+%26+Skraaning_Response+to+Kaber_postprint.pdf?sequence=2) doubt the transfer beyond the laboratory] In a digital Pandemic automation [helped and also hurt awareness and enjoyment](https://uwaterloo.ca/touchlab/references/exploring-automation-digital-tabletop-board-game). [M, small]
+- Clocks: Arena's runs [during animations](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/51222031-product-suggestion). [P, address uncertain]
+
+**Our table:** named steps, "Skipped Upkeep, Draw", stops, Full Control and a dwell with a leak test. This goes further than any source found. The dwell of 250 to 700 ms is shorter than the one example above; whether players can read it is unknown (test). Two gaps: one control that shows and clears all automation ("2 triggers passed for you, stops off: Clear"), since yields, "always" answers and trigger passes sit in three places; and the choice what breaks "End turn", with "I am attacked or targeted" on by default.
