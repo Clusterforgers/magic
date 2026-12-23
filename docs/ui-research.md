@@ -313,3 +313,17 @@ Not found: how many players finish the tutorial of any card game.
 Not found: Scryfall's or Moxfield's reasons for their designs.
 
 **Our table:** the builder has visible filters, issues in place and a two-step import that lists what was not found. Keep. Worth adding: Scryfall's words in the one search field (`t:goblin mv<=2`), since Magic players bring them along, shown back as filter chips; and a fix beside each line not found ("Did you mean ..."). [G] On a phone nine rows of controls stand above the first card; fold them.
+
+## 20. Lobbies and invites
+
+**Best known answer:** the host sets the rules once, sends one link, guests play without an account, everyone presses ready, and the group returns to the lobby for the next game.
+
+- Arena replaced challenges, where both sides had to enter the same options, by [one lobby with a host, ready and rematch](https://magic.wizards.com/en/news/mtg-arena/announcements-february-16-2026). [D, 2026] The old way gave players [mismatch errors](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/43890570-direct-challenge-7-31-2021). [P, several posts]
+- Jackbox needs [a web page, a code and a name](https://support.jackboxgames.com/hc/en-us/articles/15794759479959-How-do-I-join-a-game), later [a QR code and a way back for the host](https://www.jackboxgames.com/blog/how-to-play-party-pack-nine-remotely). [D]
+- Board Game Arena lets [friends without an account](https://en.boardgamearena.com/news?id=424) in by link. [D, about 2019]
+- SpellTable's reports are about [links that do nothing and a login that loops](https://feedback.wizards.com/forums/938094-spelltable-bugs-product-suggestions/category/411891-lobby-bug). [P, several posts]
+- Reconnecting is a sore point in Arena: a short drop [counts as a loss](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/50988460-client-returns-to-event-screen-instead-of-reconnec). [P, several posts]
+
+Not found: Untap.in's invites; a comparison of link and code.
+
+**Our table:** link and code, guests, one host, ready with a reason when it cannot start. Keep. Seen at 1400x900: "Invite players" stands below the seats at the lower edge of the window, though sending the link is the host's first job, and an empty seat could carry it. Two to check: "Play again" with the same seats and decks from the result page, and a QR code for the phone of a friend in the room.
