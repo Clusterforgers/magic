@@ -104,3 +104,18 @@ Not found: how any client draws arrows for three or more players.
 Not found: any test of steppers against pressing the target once per point.
 
 **Our table:** it starts from an even split, shows "All 6 given out" and steps beside each target. Keep. The amount stands only in the side panel; put it on the target as well, with "dies" where it is lethal, as combat damage does. [G] With three targets the list fills the panel; one line per target is enough.
+
+## 6. Ordering triggers and replacement effects
+
+**Best known answer:** ask only when the order can matter, start from the last order used, take one press to accept, and name both ends.
+
+- Arena orders by itself by default; [a setting or full control hands it over](https://draftsim.com/mtg-arena-settings/). [T]
+- Both extremes draw complaints: [the default comes back each time](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/51424348-trigger-ordering-suggestion), and [a prompt that never comes is reported as a rules bug](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/51777189-bug-bag-of-holding-and-currency-converter-playe). [P, several posts]
+- XMage orders by itself [only when the triggers have the same text](https://www.slightlymagic.net/forum/viewtopic.php?f=70&t=17663) and [remembers answers for replacement effects](https://www.slightlymagic.net/forum/viewtopic.php?p=257829&t=30625). [D]
+- Magic Online stacks [twins with one click](https://www.mtgo.com/getting-started/getting-started-tips-tricks). [D]
+- Players [cannot tell which source an equal-looking trigger belongs to](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/51422581-when-deciding-the-order-of-firebender-ascension-s). [P, two posts]
+- Master Duel hides the choice in a setting, and [players believe they have none](https://gamefaqs.gamespot.com/boards/326292-yu-gi-oh-master-duel/79865592). [P, several posts]
+
+Not found: Wizards' reason for ordering by itself.
+
+**Our table:** a numbered list, "top resolves first", numbers repeated on the sources, "Always use this order", an automatic order as an option. As good as or better than any source found. Changes: group equal triggers into one row with a count, and ask nothing when all waiting triggers read the same, need no target and have no different source state. The replacement list shows a source without its effect where the engine has no words; each row needs its result ("4 tokens, then ..."). [G]
