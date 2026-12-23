@@ -12,165 +12,26 @@
             "when": { "StepBegins": { "step": "Upkeep" } },
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": {
-                        "Each": [
-                          { "Type": "Creature" },
-                          { "ControlledBy": "You" },
-                          { "HasKeyword": "Flying" }
-                        ]
-                      },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                "Continuous": {
+                  "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                  "mods": [
                     {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Flying" }],
-                        "duration": "UntilEndOfTurn"
+                      "KeywordsOf": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "keywords": [
+                          "Flying",
+                          "Fear",
+                          "FirstStrike",
+                          "DoubleStrike",
+                          { "Landwalk": [] },
+                          { "Protection": [] },
+                          "Trample",
+                          "Vigilance"
+                        ]
                       }
                     }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": {
-                        "Each": [
-                          { "Type": "Creature" },
-                          { "ControlledBy": "You" },
-                          { "HasKeyword": "Fear" }
-                        ]
-                      },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Fear" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": {
-                        "Each": [
-                          { "Type": "Creature" },
-                          { "ControlledBy": "You" },
-                          { "HasKeyword": "FirstStrike" }
-                        ]
-                      },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "FirstStrike" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": {
-                        "Each": [
-                          { "Type": "Creature" },
-                          { "ControlledBy": "You" },
-                          { "HasKeyword": "DoubleStrike" }
-                        ]
-                      },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "DoubleStrike" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": {
-                        "Each": [
-                          { "Type": "Creature" },
-                          { "ControlledBy": "You" },
-                          { "HasKeyword": "Trample" }
-                        ]
-                      },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Trample" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": {
-                        "Each": [
-                          { "Type": "Creature" },
-                          { "ControlledBy": "You" },
-                          { "HasKeyword": "Vigilance" }
-                        ]
-                      },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Vigilance" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
+                  ],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

@@ -38,6 +38,30 @@
                   },
                   "duration": "UntilEndOfTurn"
                 }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "BeginCombat" } },
+                  "this_turn": true,
+                  "targets": [
+                    { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } },
+                    {
+                      "what": {
+                        "Object": [{ "Type": "Creature" }, { "Not": { "ControlledBy": "You" } }]
+                      },
+                      "bounds": { "min": 0, "max": 1 }
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "DealDamage": {
+                        "source": { "Target": 0 },
+                        "to": { "Target": 1 },
+                        "amount": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } }
+                      }
+                    }
+                  ]
+                }
               }
             ]
           }

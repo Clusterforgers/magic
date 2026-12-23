@@ -351,8 +351,11 @@ async fn a_sample_takes_stored_cards_without_a_file_and_an_unknown_name_is_an_er
         })
         .unwrap();
     let library = mtg_cards::builtin::library().unwrap();
+    // The stored cards are fixtures with ids of their own, so a file is found by the card's id, not its name.
+    let stored = mtg_cli::audit::stored_cards(&db).await.unwrap();
+    let sampled = stored.iter().find(|card| card.name == first).unwrap();
     assert!(
-        library.card_by_name(&first).is_none(),
+        library.card(&sampled.oracle_id).is_none(),
         "{first} has a hand-written file"
     );
 

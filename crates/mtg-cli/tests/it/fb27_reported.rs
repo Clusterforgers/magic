@@ -15,7 +15,7 @@ use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_import::scryfall::cards;
-use mtg_testkit::cards::{burn, creature, free_creature, island, mountain, plains, swamp};
+use mtg_testkit::cards::{burn, creature, forest, free_creature, island, mountain, plains, swamp};
 use mtg_testkit::corpus::{self, printed_card};
 use mtg_testkit::loyalty_cards::pyre_walker;
 use mtg_testkit::scenario::with_counters;
@@ -24,11 +24,18 @@ use rstest::rstest;
 
 use crate::drafts::dir;
 
-/// The definition the engine runs for the draft `slug` once it is read and approved.
+/// The definition the engine runs for the draft `slug` once it is read and approved, or for its corpus card once the
+/// compiler reads the draft whole.
 pub fn draft(slug: &str) -> Arc<CardDefinition> {
-    let text = fs::read_to_string(dir().join(format!("{slug}.json"))).unwrap();
+    let file = format!("{slug}.json");
+    if !dir().join(&file).exists() {
+        let text = fs::read_to_string(dir().join("../../mtg-cards/cards").join(&file)).unwrap();
+        let card: Card = serde_json::from_str(&text).unwrap();
+        return corpus::card(&card.name).unwrap();
+    }
+    let text = fs::read_to_string(dir().join(&file)).unwrap();
     let card: Card = serde_json::from_str(&text).unwrap();
-    let record = fs::read_to_string(dir().join("fixtures").join(format!("{slug}.json"))).unwrap();
+    let record = fs::read_to_string(dir().join("fixtures").join(&file)).unwrap();
     let record = cards(format!("[{record}]").as_bytes())
         .next()
         .unwrap()
@@ -615,4 +622,43 @@ fn print_sheets() {
     for slug in std::env::var("FB27_SHEETS").unwrap().split(',') {
         println!("== {slug}\n{}", sheet_lines(slug).join("\n"));
     }
+}
+
+/// "Those permanents" are the ones with counters as the spell resolves: a creature countered later is not among them.
+#[rstest]
+#[case::countered_before("Grown", 0)]
+#[case::countered_after("Plain", 2)]
+fn mutational_advantage_shields_the_permanents_that_had_counters(
+    #[case] hit: &str,
+    #[case] damage: u32,
+) -> Result<(), ScriptError> {
+    let grown = with_counters(
+        ready(free_creature("Grown", 3, 3)),
+        CounterKind::PlusOnePlusOne,
+        1,
+    );
+    let lands = [forest(), forest(), forest(), island(), mountain()];
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(2, 0, Step::Main1)
+            .hand(
+                0,
+                [
+                    draft("mutational_advantage"),
+                    corpus::card("Burst of Strength").unwrap(),
+                    burn("Shock", 2),
+                ],
+            )
+            .battlefield(0, [grown, ready(free_creature("Plain", 3, 3))])
+            .battlefield(0, lands.map(ready)),
+    )?;
+    driver.cast("Mutational Advantage")?;
+    settle(&mut driver)?;
+    for (spell, name) in [("Burst of Strength", "Plain"), ("Shock", hit)] {
+        let target = driver.target_named(name)?;
+        driver.cast_at(spell, &[target])?;
+        settle(&mut driver)?;
+    }
+    assert_eq!(damage_on(&driver, hit), damage);
+    Ok(())
 }

@@ -15,15 +15,15 @@
               {
                 "ModifyPT": {
                   "power": {
-                    "Count": [
-                      { "AnyOf": [{ "Type": "Creature" }, { "Subtype": "Aura" }] },
-                      { "ControlledBy": "You" }
+                    "Sum": [
+                      { "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                      { "Count": [{ "Subtype": "Aura" }, { "ControlledBy": "You" }] }
                     ]
                   },
                   "toughness": {
-                    "Count": [
-                      { "AnyOf": [{ "Type": "Creature" }, { "Subtype": "Aura" }] },
-                      { "ControlledBy": "You" }
+                    "Sum": [
+                      { "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                      { "Count": [{ "Subtype": "Aura" }, { "ControlledBy": "You" }] }
                     ]
                   }
                 }
