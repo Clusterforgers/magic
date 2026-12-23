@@ -194,6 +194,7 @@ fn enters_with(
                     },
                     keyword: bonus.keyword.clone(),
                     this_turn: bonus.this_turn,
+                    until_your_next_turn: bonus.until_your_next_turn,
                 },
                 duration: Duration::UntilEndOfTurn,
                 source: Some(spell),
@@ -235,6 +236,7 @@ pub(crate) fn entering(state: &GameState, id: ObjectId) -> Vec<Event> {
             counters: more,
             keyword,
             this_turn,
+            until_your_next_turn,
         } = &effect.rule
         else {
             continue;
@@ -250,6 +252,8 @@ pub(crate) fn entering(state: &GameState, id: ObjectId) -> Vec<Event> {
                 Modification::AddKeyword(keyword.clone()),
                 if *this_turn {
                     Duration::UntilEndOfTurn
+                } else if *until_your_next_turn {
+                    Duration::UntilYourNextTurn
                 } else {
                     Duration::Forever
                 },

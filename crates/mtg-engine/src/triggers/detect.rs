@@ -350,7 +350,11 @@ enum Happened {
     /// A creature became renowned.
     Renowned { object: ObjectId, player: PlayerId },
     /// A creature exploited a creature; judged against the battlefield before the sacrifice.
-    Exploited { object: ObjectId, player: PlayerId },
+    Exploited {
+        object: ObjectId,
+        player: PlayerId,
+        sacrificed: ObjectId,
+    },
     /// The final chapter ability of a Saga triggered or resolved.
     FinalChapter { saga: ObjectId, resolved: bool },
     /// A Vehicle became crewed, the `nth` time of the turn.
@@ -1629,8 +1633,13 @@ fn about_players_and_permanents(
             object: *object,
             player: *player,
         }),
-        Event::Exploited { object, player, .. } => found.push(Happened::Exploited {
+        Event::Exploited {
+            object,
+            player,
+            sacrificed,
+        } => found.push(Happened::Exploited {
             object: *object,
+            sacrificed: *sacrificed,
             player: *player,
         }),
         Event::Crewed {
@@ -1709,6 +1718,22 @@ struct Used<'a> {
 /// The cause of a trigger about `subjects`, with the objects among them as they are in `state`.
 fn cause(state: &GameState, subjects: Vec<Target>) -> Cause {
     counted(state, subjects, 0)
+}
+
+/// `cause` with `other`, an object the event is not about, as it is in `state`: its controller is known once it is gone.
+fn seen_too(mut cause: Cause, state: &GameState, other: ObjectRef) -> Cause {
+    cause.snapshots.extend(snapshot(state, other.id));
+    cause
+}
+
+/// What an attacker attacks, as what its event goes against.
+fn attacked(state: &GameState, at: AttackTarget) -> Option<Target> {
+    match at {
+        AttackTarget::Player(player) => Some(Target::Player(player)),
+        AttackTarget::Planeswalker(walker) => state
+            .object(walker)
+            .map(|walker| Target::Object(walker.reference())),
+    }
 }
 
 /// The same for an event of the given amount (`Amount::Triggering`).
@@ -1827,12 +1852,8 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
         }
         (TriggerPattern::Attacks { what }, Happened::Attacked { attacker, at, .. }) => {
             let reference = object(*attacker)?;
-            let against = match at {
-                AttackTarget::Player(player) => Some(Target::Player(*player)),
-                AttackTarget::Planeswalker(walker) => object(*walker).map(Target::Object),
-            };
             scope.selects(what, reference).ok()?.then(|| Cause {
-                against,
+                against: attacked(state, *at),
                 ..cause(state, vec![Target::Object(reference)])
             })
         }
@@ -1858,8 +1879,12 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             },
         ) => {
             let reference = object(*attacker)?;
-            (scope.players(at).ok()?.contains(player) && scope.selects(what, reference).ok()?)
-                .then(|| cause(state, vec![Target::Object(reference)]))
+            (scope.players(at).ok()?.contains(player) && scope.selects(what, reference).ok()?).then(
+                || Cause {
+                    against: Some(Target::Player(*player)),
+                    ..cause(state, vec![Target::Object(reference)])
+                },
+            )
         }
         (TriggerPattern::PlayerAttacked { who }, Happened::PlayerAttacked { at }) => scope
             .players(who)
@@ -2215,8 +2240,8 @@ fn matching_player_action(
 /// What `pattern` finds in the events about a player or a permanent: damage, life, cards drawn, discarded and cycled,
 /// taps, counters, blocks and attachments. The subjects of the cause (`Ref::Triggering`) are the recipient of damage and
 /// the player who tapped for mana alone, so that damage to "that player" hits no creature that dealt it or land that was
-/// tapped; the player and the card of a discard and of a cycling; the blocker and the attacker; the attachment and what
-/// it is attached to.
+/// tapped; the player and the card of a discard and of a cycling; the blocker alone, which goes against the attacker; what an
+/// attachment is attached to, the attachment being the doer.
 #[allow(clippy::too_many_lines)]
 fn matching_event(
     pattern: &TriggerPattern,
@@ -2510,6 +2535,23 @@ fn matching_permanents(
     };
     match (pattern, happened) {
         (
+            TriggerPattern::Exploits { what },
+            Happened::Exploited {
+                object: actor,
+                player,
+                sacrificed,
+            },
+        ) => {
+            let (actor, exploited) = (object(*actor)?, object(*sacrificed)?);
+            picks(what, actor)?.then(|| {
+                let found = cause(state, vec![Target::Player(*player), Target::Object(actor)]);
+                Cause {
+                    against: Some(Target::Object(exploited)),
+                    ..seen_too(found, state, exploited)
+                }
+            })
+        }
+        (
             TriggerPattern::Explored { what },
             Happened::Explored {
                 object: actor,
@@ -2541,13 +2583,6 @@ fn matching_permanents(
         | (
             TriggerPattern::BecomesRenowned { what },
             Happened::Renowned {
-                object: actor,
-                player,
-            },
-        )
-        | (
-            TriggerPattern::Exploits { what },
-            Happened::Exploited {
                 object: actor,
                 player,
             },
@@ -2726,10 +2761,7 @@ fn matching_permanents(
             picks(what, blocker)?.then(|| Cause {
                 source: Some(blocker),
                 against: Some(Target::Object(attacker)),
-                ..cause(
-                    state,
-                    vec![Target::Object(blocker), Target::Object(attacker)],
-                )
+                ..seen_too(cause(state, vec![Target::Object(blocker)]), state, attacker)
             })
         }
         (TriggerPattern::Blocks { what, blocking }, Happened::Blocking { blocker, attackers })
@@ -2752,10 +2784,7 @@ fn matching_permanents(
             Some(Cause {
                 source: Some(blocker),
                 against: Some(Target::Object(attacker)),
-                ..cause(
-                    state,
-                    vec![Target::Object(blocker), Target::Object(attacker)],
-                )
+                ..seen_too(cause(state, vec![Target::Object(blocker)]), state, attacker)
             })
         }
         (
@@ -2769,7 +2798,8 @@ fn matching_permanents(
             let (blocker, attacker) = (object(*blocker)?, object(*attacker)?);
             (picks(what, attacker)? && picks(by, blocker)?).then(|| Cause {
                 source: Some(blocker),
-                ..cause(state, vec![Target::Object(attacker)])
+                against: Some(Target::Object(blocker)),
+                ..seen_too(cause(state, vec![Target::Object(attacker)]), state, blocker)
             })
         }
         (
@@ -2786,7 +2816,13 @@ fn matching_permanents(
                     matched = picks(by, blocker)?;
                 }
             }
-            matched.then(|| cause(state, vec![Target::Object(attacker)]))
+            let attacking = (state.combat().attackers().iter())
+                .find(|attacking| attacking.object() == attacker.id)
+                .map(crate::combat::Attacker::target);
+            matched.then(|| Cause {
+                against: attacking.and_then(|at| attacked(state, at)),
+                ..cause(state, vec![Target::Object(attacker)])
+            })
         }
         (TriggerPattern::Unblocked { what }, Happened::Unblocked { attacker }) => {
             let attacker = object(*attacker)?;
@@ -2860,12 +2896,12 @@ fn matching_permanents(
             },
         ) => {
             let (attachment, host) = (object(*attachment)?, object(*host)?);
-            let found = cause(
-                state,
-                vec![Target::Object(attachment), Target::Object(host)],
-            );
+            let found = Cause {
+                source: Some(attachment),
+                ..seen_too(cause(state, vec![Target::Object(host)]), state, attachment)
+            };
             // The permanent is judged with the attachment known, so "with mana value less than or equal to that
-            // Aura's mana value" reads the Aura as `TriggeringFirst`.
+            // Aura's mana value" reads the Aura as `Dealer`.
             let judged = Scope {
                 cause: Some(&found),
                 ..scope.clone()
@@ -2963,9 +2999,38 @@ fn caused_by(scope: &Scope<'_>, by: Option<&Ref>, source: &Selector) -> bool {
             .is_some_and(|object| scope.selects(source, object).unwrap_or(false))
 }
 
+/// What `pattern` finds in `happened`, held in debug builds to what the card DSL says the event binds (`mtg_cards::binds`),
+/// which the checker of rules files trusts.
+fn causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) -> Vec<Cause> {
+    let found = found_causes(pattern, happened, scope);
+    debug_assert!(
+        found.iter().all(|cause| as_bound(pattern, cause)),
+        "{pattern:?} binds other things than `mtg_cards::binds` says: {found:?}"
+    );
+    found
+}
+
+/// Whether a cause names only what an event of the pattern binds.
+fn as_bound(pattern: &TriggerPattern, cause: &Cause) -> bool {
+    let player = |subject: &Target| matches!(subject, Target::Player(_));
+    let about_player = cause.subjects.iter().any(player);
+    let about_object = !cause.subjects.iter().all(player);
+    mtg_cards::binds::binds(pattern).iter().any(|event| {
+        (!about_player || event.player)
+            && (!about_object || event.objects != mtg_cards::binds::Objects::Nothing)
+            && (cause
+                .subjects
+                .first()
+                .is_none_or(|first| player(first) == event.player_first)
+                || (event.dealer && event.player && !event.player_first))
+            && (cause.source.is_none() || event.dealer)
+            && (cause.against.is_none() || event.against)
+    })
+}
+
 /// What `pattern` finds in `happened`: one cause for an event, and for the events of a batch one for each player they
 /// are about (or one in all when they are about none).
-fn causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) -> Vec<Cause> {
+fn found_causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) -> Vec<Cause> {
     match (pattern, happened) {
         // A batch among the patterns waits for the events together, the others for each event alone.
         (TriggerPattern::AnyOf(inner), _)
@@ -3096,6 +3161,18 @@ fn batch_causes<'a>(
     members: impl Iterator<Item = &'a Happened>,
     scope: &Scope<'_>,
 ) -> Vec<Cause> {
+    // "To one or more players": all the players of the batch are one group.
+    let (inner, together) = match inner {
+        TriggerPattern::AllPlayers(event) => (&**event, true),
+        _ => (inner, false),
+    };
+    if let (true, TriggerPattern::R603Exactly { event, amount }) = (together, inner)
+        && matches!(**event, TriggerPattern::LifeLost { .. })
+    {
+        return rk2_exact_losses(event, *amount, members, scope)
+            .into_iter()
+            .collect();
+    }
     let damage = match inner {
         TriggerPattern::DealsDamage { to, .. } => Some(names_players(to.as_ref())),
         _ => None,
@@ -3125,7 +3202,7 @@ fn batch_causes<'a>(
                 .filter(|subject| matches!(subject, Target::Object(_)))
                 .copied()
                 .collect()
-        } else if damage == Some(false) {
+        } else if together || damage == Some(false) {
             Vec::new()
         } else {
             found
@@ -3175,6 +3252,34 @@ fn batch_causes<'a>(
         }
     }
     groups.into_iter().map(|(_, cause)| cause).collect()
+}
+
+/// "One or more opponents each lose exactly 1 life": the players `event` names who lose this much in all in the batch,
+/// damage included (CR 120.3a), as one cause; none when nobody does.
+fn rk2_exact_losses<'a>(
+    event: &TriggerPattern,
+    amount: u32,
+    members: impl Iterator<Item = &'a Happened>,
+    scope: &Scope<'_>,
+) -> Option<Cause> {
+    let mut lost: Vec<(Target, u32)> = Vec::new();
+    for found in members.filter_map(|member| matching(event, member, scope)) {
+        for player in found.subjects {
+            match lost.iter_mut().find(|(who, _)| *who == player) {
+                Some((_, sum)) => *sum = sum.saturating_add(found.amount),
+                None => lost.push((player, found.amount)),
+            }
+        }
+    }
+    let subjects: Vec<Target> = lost
+        .into_iter()
+        .filter_map(|(who, sum)| (sum == amount).then_some(who))
+        .collect();
+    (!subjects.is_empty()).then(|| Cause {
+        subjects,
+        amount,
+        ..Cause::default()
+    })
 }
 
 /// Who controls the triggered abilities of `object`: its controller, except that a card in exile encoded on a creature

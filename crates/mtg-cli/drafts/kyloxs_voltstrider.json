@@ -33,7 +33,21 @@
                       { "ExiledWith": "This" },
                       { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
                     ]
-                  }
+                  },
+                  "as": "cast"
+                }
+              },
+              {
+                "Shield": {
+                  "when": {
+                    "ZoneChange": {
+                      "what": [{ "In": "Stack" }, { "Is": { "Bound": "cast" } }],
+                      "from": "Stack",
+                      "to": "Graveyard"
+                    }
+                  },
+                  "by": { "IntoLibrary": { "place": "Bottom" } },
+                  "duration": "Forever"
                 }
               }
             ]

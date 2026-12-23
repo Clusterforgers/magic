@@ -18,7 +18,7 @@
                   "Object": [
                     { "AnyOf": [{ "Ability": "Activated" }, { "Ability": "Triggered" }] },
                     { "ControlledBy": "You" },
-                    { "Type": "Artifact" }
+                    { "FromSource": [{ "Type": "Artifact" }] }
                   ]
                 }
               }

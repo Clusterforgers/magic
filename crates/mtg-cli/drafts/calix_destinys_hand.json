@@ -51,14 +51,31 @@
               { "what": { "Object": [{ "Type": "Enchantment" }, { "ControlledBy": "You" }] } }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
-                "DelayedTrigger": {
-                  "when": {
-                    "ZoneChange": { "what": [{ "Is": { "Target": 1 } }], "from": "Battlefield" }
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Target": 1 },
+                      "selector": [],
+                      "op": "Ge",
+                      "right": 1
+                    }
                   },
-                  "effects": [
-                    { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
+                  "then": [
+                    { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
+                    {
+                      "DelayedTrigger": {
+                        "when": {
+                          "ZoneChange": {
+                            "what": [{ "Is": { "Target": 1 } }],
+                            "from": "Battlefield"
+                          }
+                        },
+                        "effects": [
+                          { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
+                        ]
+                      }
+                    }
                   ]
                 }
               }

@@ -22,8 +22,20 @@
               {
                 "May": {
                   "effects": [
-                    { "Choose": { "from": "Triggering", "as": "returned" } },
-                    { "Move": { "what": { "Bound": "returned" }, "to": "Hand" } }
+                    { "Choose": { "from": "Dealer", "as": "returned" } },
+                    { "Move": { "what": { "Bound": "returned" }, "to": "Hand", "as": "moved" } },
+                    {
+                      "If": {
+                        "condition": {
+                          "Compare": { "left": { "Bound": "moved~moved" }, "op": "Ge", "right": 1 }
+                        },
+                        "then": [
+                          {
+                            "Rule": { "rule": "P158LoyaltyTwiceThis", "duration": "UntilEndOfTurn" }
+                          }
+                        ]
+                      }
+                    }
                   ]
                 }
               }

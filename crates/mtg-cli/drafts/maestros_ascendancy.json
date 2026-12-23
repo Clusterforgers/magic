@@ -14,7 +14,8 @@
                 "what": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }],
                 "from": "Graveyard",
                 "once": true,
-                "additional": [{ "Sacrifice": { "filter": [{ "Type": "Creature" }] } }]
+                "additional": [{ "Sacrifice": { "filter": [{ "Type": "Creature" }] } }],
+                "riders": ["ExiledInstead"]
               }
             }
           }

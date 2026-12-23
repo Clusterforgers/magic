@@ -9,14 +9,14 @@
       "abilities": [
         {
           "CostModifier": {
-            "applies_to": [{ "ControlledBy": "You" }],
+            "applies_to": ["Spell", { "ControlledBy": "You" }],
             "change": "Reduce",
             "mana": "{1}",
             "condition": {
               "Compare": {
                 "left": { "Tallied": { "who": "You", "what": "SpellsCast" } },
                 "op": "Eq",
-                "right": 2
+                "right": 1
               }
             }
           }
@@ -66,7 +66,7 @@
                         "Compare": {
                           "left": { "Tallied": { "who": "You", "what": "SpellsCast" } },
                           "op": "Ge",
-                          "right": 2
+                          "right": 1
                         }
                       }
                     }

@@ -11,7 +11,11 @@
         {
           "Triggered": {
             "when": {
-              "Batch": { "DealsDamage": { "source": [], "to": "Opponents", "combat": false } }
+              "Batch": {
+                "AllPlayers": {
+                  "DealsDamage": { "source": [], "to": "Opponents", "combat": false }
+                }
+              }
             },
             "effects": [
               {

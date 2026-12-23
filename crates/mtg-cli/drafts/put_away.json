@@ -18,7 +18,18 @@
             ],
             "effects": [
               { "Counter": { "what": { "Target": 0 } } },
-              { "Move": { "what": { "Target": 1 }, "to": { "Library": { "place": "Shuffled" } } } }
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "Move": {
+                        "what": { "Target": 1 },
+                        "to": { "Library": { "place": "Shuffled" } }
+                      }
+                    }
+                  ]
+                }
+              }
             ]
           }
         }

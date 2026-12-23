@@ -27,4 +27,8 @@ keyword?: unknown,
 /**
  * The keyword lasts until end of turn; left out means for as long as the permanent stays.
  */
-this_turn?: boolean, };
+this_turn?: boolean, 
+/**
+ * The keyword lasts until the next turn of the player who spent the mana.
+ */
+until_your_next_turn?: boolean, };

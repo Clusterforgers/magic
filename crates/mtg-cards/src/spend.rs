@@ -444,6 +444,10 @@ pub struct EntersBonus {
     #[serde(default, skip_serializing_if = "is_false")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub this_turn: bool,
+    /// The keyword lasts until the next turn of the player who spent the mana.
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub until_your_next_turn: bool,
 }
 
 /// What happens when a mana is spent to cast a spell of some kind: a triggered ability of the permanent that added the

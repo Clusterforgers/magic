@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "Attacks": { "what": [{ "Is": "This" }] } },
+            "when": { "Attacks": { "what": ["This"] } },
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
               {

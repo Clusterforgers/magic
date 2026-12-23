@@ -16,30 +16,25 @@
             "effects": [
               { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "hexproof" } } },
               {
-                "RepeatEach": {
-                  "over": {
+                "MoveCounters": {
+                  "from": {
                     "Each": [
                       { "Type": "Creature" },
                       { "ControlledBy": "You" },
                       { "Not": { "Is": { "Target": 0 } } }
                     ]
                   },
-                  "as": "source",
-                  "effects": [
-                    {
-                      "May": {
-                        "effects": [
-                          {
-                            "MoveCounters": {
-                              "from": { "Bound": "source" },
-                              "to": { "Target": 0 },
-                              "count": { "AnyCounters": { "Bound": "source" } }
-                            }
-                          }
-                        ]
-                      }
+                  "to": { "Target": 0 },
+                  "count": {
+                    "AnyCounters": {
+                      "Each": [
+                        { "Type": "Creature" },
+                        { "ControlledBy": "You" },
+                        { "Not": { "Is": { "Target": 0 } } }
+                      ]
                     }
-                  ]
+                  },
+                  "up_to": true
                 }
               }
             ]

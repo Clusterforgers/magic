@@ -11,36 +11,42 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
+              { "PayAnyTimes": { "cost": "{G}" } },
               {
-                "Modal": {
-                  "choose": { "min": 0, "max": 3 },
-                  "mode_costs": ["{G}", "{G}", "{G}"],
-                  "modes": [
+                "Reflexive": {
+                  "effects": [
                     {
-                      "targets": [
-                        {
-                          "what": {
-                            "Object": [
-                              { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }
+                      "Modal": {
+                        "choose": { "min": 0, "max": "Triggering" },
+                        "modes": [
+                          {
+                            "targets": [
+                              {
+                                "what": {
+                                  "Object": [
+                                    { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }
+                                  ]
+                                }
+                              }
+                            ],
+                            "effects": [{ "Destroy": { "what": { "Target": 0 } } }]
+                          },
+                          {
+                            "targets": [{ "what": "Player" }],
+                            "effects": [
+                              {
+                                "Exile": {
+                                  "what": {
+                                    "Each": [{ "In": "Graveyard" }, { "OwnedBy": { "Target": 0 } }]
+                                  }
+                                }
+                              }
                             ]
-                          }
-                        }
-                      ],
-                      "effects": [{ "Destroy": { "what": { "Target": 0 } } }]
-                    },
-                    {
-                      "targets": [{ "what": "Player" }],
-                      "effects": [
-                        {
-                          "Exile": {
-                            "what": {
-                              "Each": [{ "In": "Graveyard" }, { "OwnedBy": { "Target": 0 } }]
-                            }
-                          }
-                        }
-                      ]
-                    },
-                    { "effects": [{ "GainLife": { "amount": 4 } }] }
+                          },
+                          { "effects": [{ "GainLife": { "amount": 4 } }] }
+                        ]
+                      }
+                    }
                   ]
                 }
               }

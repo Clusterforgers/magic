@@ -12,9 +12,12 @@
             "when": { "Enters": { "what": ["This"] } },
             "by": {
               "AsEnters": [
-                { "ChooseValue": { "kind": { "Number": [0, { "Life": "You" }] }, "as": "life" } },
-                { "LoseLife": { "amount": { "ChosenAs": "life" } } },
-                { "RememberValue": { "value": { "ChosenAs": "life" }, "slot": "life_paid" } }
+                {
+                  "Pay": {
+                    "cost": [{ "PayLife": "X" }],
+                    "paid": [{ "R114StoreValue": { "value": "X", "slot": "life_paid" } }]
+                  }
+                }
               ]
             }
           }
@@ -27,7 +30,7 @@
                 "CreateToken": {
                   "token": {
                     "Sized": {
-                      "size": { "Remembered": { "on": "This", "slot": "life_paid" } },
+                      "size": { "R113Stored": { "on": "This", "slot": "life_paid", "index": 0 } },
                       "token": {
                         "name": "Phyrexian Minion",
                         "colors": ["Black"],

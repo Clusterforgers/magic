@@ -11,8 +11,13 @@
         { "Keyword": "Trample" },
         {
           "Triggered": {
-            "when": { "Batch": { "LifeLost": { "who": "Opponents" } } },
-            "if": { "Compare": { "left": "Triggering", "op": "Eq", "right": 1 } },
+            "when": {
+              "Batch": {
+                "AllPlayers": {
+                  "R603Exactly": { "event": { "LifeLost": { "who": "Opponents" } }, "amount": 1 }
+                }
+              }
+            },
             "effects": [
               { "PutCounters": { "on": "This", "counter": "+1/+1" } },
               { "ExileTop": { "as": "impulse" } },

@@ -38,6 +38,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     counters,
                     keyword: None,
                     this_turn: false,
+                    until_your_next_turn: false,
                 },
                 duration: Duration::UntilEndOfTurn,
                 source: Some(cx.scope.source),

@@ -89,22 +89,14 @@
                 "Rule": {
                   "rule": {
                     "MayCast": {
-                      "what": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }],
-                      "from": "Graveyard"
+                      "what": [
+                        { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                        { "OwnedBy": "EachPlayer" }
+                      ],
+                      "from": "Graveyard",
+                      "riders": ["ExiledInstead"]
                     }
                   },
-                  "duration": "UntilEndOfTurn"
-                }
-              },
-              {
-                "Shield": {
-                  "when": {
-                    "ZoneChange": {
-                      "what": ["Spell", { "CastFrom": "Graveyard" }, { "ControlledBy": "You" }],
-                      "to": "Graveyard"
-                    }
-                  },
-                  "by": { "MoveTo": "Exile" },
                   "duration": "UntilEndOfTurn"
                 }
               },

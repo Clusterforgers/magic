@@ -11,16 +11,16 @@
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Not": { "Type": "Land" } }] } }],
             "effects": [
-              { "Exile": { "what": { "Target": 0 } } },
+              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
                 "Rule": {
                   "rule": {
                     "MayCast": {
-                      "who": { "OwnerOf": { "Target": 0 } },
+                      "who": { "OwnerOf": { "Bound": "exiled" } },
                       "what": [{ "Not": { "Type": "Land" } }],
                       "from": "Exile",
                       "free": true,
-                      "only": { "Target": 0 }
+                      "only": { "Bound": "exiled" }
                     }
                   },
                   "duration": "Forever"

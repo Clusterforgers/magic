@@ -65,7 +65,10 @@
                   },
                   "effects": [
                     {
-                      "Move": { "what": "Triggering", "to": { "Battlefield": { "tapped": true } } }
+                      "Move": {
+                        "what": "Triggering",
+                        "to": { "Battlefield": { "tapped": true, "under": "You" } }
+                      }
                     }
                   ]
                 }

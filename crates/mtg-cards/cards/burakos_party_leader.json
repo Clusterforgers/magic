@@ -15,7 +15,8 @@
               { "AddSubtype": "Rogue" },
               { "AddSubtype": "Warrior" },
               { "AddSubtype": "Wizard" }
-            ]
+            ],
+            "defining": true
           }
         },
         {

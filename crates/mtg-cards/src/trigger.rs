@@ -910,6 +910,10 @@ pub enum TriggerPattern {
     /// about players. `Amount::Triggering` is how many events there were (the damage dealt for damage, the counters for
     /// counters). It is the whole pattern of a triggered ability, never part of an `AnyOf`.
     Batch(Box<TriggerPattern>),
+    /// Within a `Batch`, an event about players of which one batch is one event whatever the number of players ("deal
+    /// combat damage to one or more players"): the ability triggers once for all of them, and `Triggering` names them
+    /// together.
+    AllPlayers(Box<TriggerPattern>),
     /// The nth time in a turn that an event happens to a player ("whenever you draw your second card each turn",
     /// "when you cast your first spell each turn"): the turn's count of that kind of event by that player, which
     /// starts again at zero when each turn begins. The event is `Drew`, `SpellCast`, `LifeGained`, `LifeLost`, `Cycled`,
@@ -1851,20 +1855,43 @@ pub fn untapped_words(subject: &str, untap_step: bool) -> String {
 }
 
 impl ShieldShape {
+    /// The shape of a shield on named objects that change zones.
+    const fn rk2_named(
+        from: Option<ZoneKind>,
+        to: Option<ZoneKind>,
+        by: &ReplaceBy,
+    ) -> Option<Self> {
+        match (from, to, by) {
+            (
+                Some(ZoneKind::Battlefield | ZoneKind::Stack),
+                Some(ZoneKind::Graveyard),
+                ReplaceBy::MoveTo(_),
+            )
+            // "If that spell would be put into a graveyard, put it on the bottom of its owner's library instead."
+            | (
+                Some(ZoneKind::Stack),
+                Some(ZoneKind::Graveyard),
+                ReplaceBy::IntoLibrary {
+                    place: Place::Top | Place::Bottom,
+                    reveal: false,
+                    optional: false,
+                },
+            ) => Some(Self::Named { leaves: false }),
+            (Some(ZoneKind::Battlefield), None, ReplaceBy::MoveTo(_)) => {
+                Some(Self::Named { leaves: true })
+            }
+            _ => None,
+        }
+    }
+
     /// The shape of a shield, or none when the engine plays no shield of this replacement.
     #[must_use]
     pub fn of(when: &ReplaceWhen, by: &ReplaceBy) -> Option<Self> {
         match (when, by) {
-            (ReplaceWhen::ZoneChange { what, from, to }, ReplaceBy::MoveTo(_))
-                if names_objects(what) =>
+            (ReplaceWhen::ZoneChange { what, from, to }, by)
+                if names_objects(what) && Self::rk2_named(*from, *to, by).is_some() =>
             {
-                match (from, to) {
-                    (Some(ZoneKind::Battlefield | ZoneKind::Stack), Some(ZoneKind::Graveyard)) => {
-                        Some(Self::Named { leaves: false })
-                    }
-                    (Some(ZoneKind::Battlefield), None) => Some(Self::Named { leaves: true }),
-                    _ => None,
-                }
+                Self::rk2_named(*from, *to, by)
             }
             (ReplaceWhen::R6503Resolves { what }, ReplaceBy::MoveTo(_) | ReplaceBy::Instead(_))
                 if names_objects(what) =>

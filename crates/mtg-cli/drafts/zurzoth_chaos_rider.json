@@ -58,9 +58,11 @@
           "Triggered": {
             "when": {
               "Batch": {
-                "AttacksPlayer": {
-                  "what": [{ "Subtype": "Devil" }, { "ControlledBy": "You" }],
-                  "at": "Opponents"
+                "AllPlayers": {
+                  "AttacksPlayer": {
+                    "what": [{ "Subtype": "Devil" }, { "ControlledBy": "You" }],
+                    "at": "Opponents"
+                  }
                 }
               }
             },

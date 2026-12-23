@@ -27,10 +27,12 @@
               }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 } } },
+              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
                 "Rule": {
-                  "rule": { "MayCast": { "from": "Exile", "only": { "Target": 0 }, "play": true } },
+                  "rule": {
+                    "MayCast": { "from": "Exile", "only": { "Bound": "exiled" }, "play": true }
+                  },
                   "duration": "UntilEndOfYourNextTurn"
                 }
               }

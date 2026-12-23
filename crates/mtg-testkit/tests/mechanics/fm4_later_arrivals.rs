@@ -215,3 +215,80 @@ fn a_hold_on_a_players_lands_lasts_one_untap_step_and_takes_the_land_that_came_l
     assert!(driver.state().effects().is_empty(), "nothing is left of it");
     Ok(())
 }
+
+#[test]
+fn a_bonus_and_a_restriction_of_one_effect_each_take_their_own_creatures() -> Result<(), ScriptError>
+{
+    let mut driver = after(
+        2,
+        (
+            NONE,
+            r#"[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]},"mods":[{"ModifyPT":{"power":3,"toughness":3}},"CantBlock"],"duration":"UntilEndOfTurn"}}]"#,
+        ),
+        1,
+        NONE,
+    )?;
+    for (name, power) in [("Old", 5), ("Late", 2)] {
+        let traits = characteristics(driver.state(), driver.id_of(name)?).unwrap();
+        assert_eq!(traits.power, Some(power), "{name}");
+    }
+    assert!(blockers(&mut driver)?.is_empty(), "neither may block");
+    Ok(())
+}
+
+#[rstest]
+#[case::two_blockers_or_none(r#"{"MinBlockers":2}"#, &[])]
+#[case::fliers_only(r#"{"CanBlockOnly":[{"HasKeyword":"Flying"}]}"#, &[])]
+#[case::no_restriction_of_a_vanilla_blocker(r#"{"CantBeBlockedBy":[{"HasKeyword":"Flying"}]}"#, &["Late"])]
+fn the_other_restrictions_reach_later_arrivals_too(
+    #[case] restriction: &str,
+    #[case] may_block: &[&str],
+) -> Result<(), ScriptError> {
+    // Nothing is in the group as the effect begins: the attacker or the blocker arrives later.
+    let blocks = restriction.contains("CanBlockOnly");
+    let whose = if blocks { "Opponents" } else { "You" };
+    let effects = format!(
+        r#"[{{"Continuous":{{"affected":{{"Each":[{{"Type":"Creature"}},{{"ControlledBy":"{whose}"}}]}},"mods":[{restriction}],"duration":"UntilEndOfTurn"}}}}]"#
+    );
+    let arrives = |name: &str| {
+        spell(
+            "Raise",
+            CardType::Instant,
+            NONE,
+            &format!(
+                r#"[{{"CreateToken":{{"token":{{"Custom":{{"name":"{name}","colors":[],"types":["Creature"],"subtypes":["Soldier"],"power":2,"toughness":2,"abilities":[{{"Keyword":"Haste"}}]}}}}}}}}]"#
+            ),
+        )
+    };
+    let (mut attacker, mut blocker) = (vec![], vec![]);
+    let mut hands = [
+        vec![spell("Trick", CardType::Instant, NONE, &effects)],
+        vec![],
+    ];
+    if blocks {
+        attacker.push(ready(free_creature("Attacker", 3, 3)));
+        hands[1].push(arrives("Late"));
+    } else {
+        blocker.push(ready(free_creature("Late", 2, 2)));
+        hands[0].push(arrives("Attacker"));
+    }
+    let [mine, theirs] = hands;
+    let mut scenario = Scenario::new(2)
+        .at(1, 0, Step::Main1)
+        .battlefield(0, attacker)
+        .battlefield(1, blocker)
+        .hand(0, mine)
+        .hand(1, theirs);
+    for seat in 0..2 {
+        scenario = scenario.library(seat, (0..8).map(|_| island()).collect::<Vec<_>>());
+    }
+    let mut driver = Driver::from_scenario(scenario)?;
+    play_trick(&mut driver, NONE)?;
+    if blocks {
+        driver.pass()?;
+    }
+    driver.cast("Raise")?;
+    settle(&mut driver)?;
+    assert_eq!(blockers(&mut driver)?, may_block);
+    Ok(())
+}

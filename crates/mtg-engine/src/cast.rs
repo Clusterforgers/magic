@@ -175,6 +175,10 @@ pub(crate) fn activation_events(
         }
         _ => return None,
     }
+    // The cards a permanent exiles to pay for its ability are exiled with it (CR 607.2a).
+    if let Some(remembered) = crate::memory::exiled_by(source.reference(), &events, state) {
+        events.push(remembered);
+    }
     events.push(Event::AbilityActivated {
         player,
         source: source.reference(),

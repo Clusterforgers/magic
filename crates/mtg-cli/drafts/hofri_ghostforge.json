@@ -41,7 +41,21 @@
                       "CreateToken": {
                         "token": {
                           "CopyOf": { "of": "Triggering", "except": [{ "AddSubtype": "Spirit" }] }
-                        }
+                        },
+                        "as": "spirit"
+                      }
+                    },
+                    {
+                      "DelayedTrigger": {
+                        "when": {
+                          "ZoneChange": {
+                            "what": [{ "Is": { "Bound": "spirit" } }],
+                            "from": "Battlefield"
+                          }
+                        },
+                        "effects": [
+                          { "Move": { "what": { "Bound": "exiled" }, "to": "Graveyard" } }
+                        ]
                       }
                     }
                   ]

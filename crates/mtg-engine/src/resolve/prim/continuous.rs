@@ -154,31 +154,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     let state = cx.state();
     let named = named_objects(cx, affected, mods)?;
-    let arriving = arriving(cx, affected, mods, duration);
+    let arriving = mods
+        .iter()
+        .any(restricts)
+        .then(|| arriving(cx, affected, duration))
+        .flatten();
     if named.is_empty() && arriving.is_none() {
         return Ok(Run::events(Vec::new()));
     }
-    // The colour of "protection from the color of your choice" is chosen as the effect begins, once for each.
-    let choosers: Vec<OptionChooser> = mods
-        .iter()
-        .filter_map(|wanted| match wanted {
-            Wanted::AddProtectionFromChosenColor => Some(OptionChooser {
-                player: cx.controller(),
-                options: COLORS.iter().copied().map(ChoiceOption::Color).collect(),
-                text: "Choose a color.".into(),
-            }),
-            Wanted::AddProtectionFromChosenCardType => Some(OptionChooser {
-                player: cx.controller(),
-                options: CARD_TYPES
-                    .iter()
-                    .map(|card_type| ChoiceOption::Label(format!("{card_type:?}")))
-                    .collect(),
-                text: "Choose a card type.".into(),
-            }),
-            _ => None,
-        })
-        .collect();
-    let mut chosen = match pick_options(cx, &choosers)? {
+    let mut chosen = match pick_options(cx, &choosers(cx, mods))? {
         Optioned::Ask(decision) => return Ok(Run::Ask(decision)),
         Optioned::Done(taken) => taken.into_iter(),
     };
@@ -219,19 +203,26 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             },
             other => lower(&cx.scope, other)?,
         };
-        modifications.push(modification);
+        // Each part of the effect takes its own objects: a bonus those there, the restriction beside it later ones too.
+        modifications.push((
+            modification,
+            arriving.as_ref().filter(|_| restricts(wanted)),
+        ));
     }
     let marked = r6112b_fixed(cx, crate::effects::r109_mark_duration(state, duration))?;
     let duration = &marked;
     let anchor = anchor(cx, duration)?;
     let mut made = 0u64;
     for (player, objects) in l294_turn_holders(cx, duration, &named) {
-        for modification in &modifications {
+        for (modification, open) in &modifications {
+            if objects.is_empty() && open.is_none() {
+                continue;
+            }
             events.push(Event::EffectCreated {
                 effect: Box::new(
                     ContinuousEffect::new(
                         EffectId(state.next_effect + made),
-                        arriving.as_ref().map_or_else(
+                        open.map_or_else(
                             || Selector::Objects(objects.clone()),
                             |group| Selector::Arriving(Box::new(group.clone())),
                         ),
@@ -250,39 +241,63 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     Ok(Run::events(events))
 }
 
-/// The group of an effect that only restricts the objects it names, changing none of their characteristics ("creatures
-/// can't block this turn"): it reaches those that arrive later too (CR 611.2c). A duration that follows the objects
+/// What is chosen as the effect begins, once for each change: the color or card type of "protection from the color of your
+/// choice".
+fn choosers(cx: &Cx<'_>, mods: &[Wanted]) -> Vec<OptionChooser> {
+    mods.iter()
+        .filter_map(|wanted| match wanted {
+            Wanted::AddProtectionFromChosenColor => Some(OptionChooser {
+                player: cx.controller(),
+                options: COLORS.iter().copied().map(ChoiceOption::Color).collect(),
+                text: "Choose a color.".into(),
+            }),
+            Wanted::AddProtectionFromChosenCardType => Some(OptionChooser {
+                player: cx.controller(),
+                options: CARD_TYPES
+                    .iter()
+                    .map(|card_type| ChoiceOption::Label(format!("{card_type:?}")))
+                    .collect(),
+                text: "Choose a card type.".into(),
+            }),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Whether the change restricts the objects it is over and changes none of their characteristics.
+fn restricts(wanted: &Wanted) -> bool {
+    matches!(
+        wanted,
+        Wanted::CantAttack
+            | Wanted::CantAttackYou { .. }
+            | Wanted::CantBlock
+            | Wanted::CanBlockOnly(_)
+            | Wanted::DoesntUntap
+            | Wanted::CantBeBlocked
+            | Wanted::CantBeBlockedBy { .. }
+            | Wanted::MinBlockers(_)
+    )
+}
+
+/// The group of an effect that restricts the objects it names ("creatures can't block this turn"): it reaches those that
+/// arrive later too (CR 611.2c). A duration that follows the objects
 /// named, or that differs from one controller to the next, keeps the objects named now, and so does goading.
 fn arriving(
     cx: &Cx<'_>,
     affected: &Ref,
-    mods: &[Wanted],
     duration: &mtg_cards::modify::Duration,
 ) -> Option<crate::later_arrivals::LaterArrivals> {
     use mtg_cards::modify::Duration;
-    let restricts = mods.iter().all(|wanted| {
-        matches!(
-            wanted,
-            Wanted::CantAttack
-                | Wanted::CantAttackYou { .. }
-                | Wanted::CantBlock
-                | Wanted::DoesntUntap
-                | Wanted::CantBeBlocked
-                | Wanted::CantBeBlockedBy { .. }
-        )
-    });
-    if !restricts
-        || matches!(
-            duration,
-            Duration::WhileTapped
-                | Duration::WhileHasCounter(_)
-                | Duration::WhileEnchanted
-                | Duration::R6112bWhileAttached(_)
-                | Duration::R113While(_)
-                | Duration::DuringItsControllersNextTurn
-                | Duration::UntilItsControllersNextUntapStep
-        )
-    {
+    if matches!(
+        duration,
+        Duration::WhileTapped
+            | Duration::WhileHasCounter(_)
+            | Duration::WhileEnchanted
+            | Duration::R6112bWhileAttached(_)
+            | Duration::R113While(_)
+            | Duration::DuringItsControllersNextTurn
+            | Duration::UntilItsControllersNextUntapStep
+    ) {
         return None;
     }
     let group = crate::later_arrivals::LaterArrivals::begin(&cx.scope, affected)?;

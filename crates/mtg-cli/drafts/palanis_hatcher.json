@@ -9,14 +9,7 @@
       "abilities": [
         {
           "Static": {
-            "affected": {
-              "Each": [
-                { "Type": "Creature" },
-                { "Subtype": "Dinosaur" },
-                "Other",
-                { "ControlledBy": "You" }
-              ]
-            },
+            "affected": { "Each": [{ "Subtype": "Dinosaur" }, "Other", { "ControlledBy": "You" }] },
             "mods": [{ "AddKeyword": "Haste" }]
           }
         },

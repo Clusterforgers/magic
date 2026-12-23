@@ -1,14 +1,17 @@
 //! `Effect::Reflexive`: a reflexive triggered ability ("when you do", CR 603.12) triggers and waits for the stack.
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::{Ref, TargetSpec};
 use mtg_cards::trigger::TriggerPattern;
+use mtg_cards::value::Amount;
+use serde_json::{Value, json};
 
 use super::delayed_trigger::{Origin, origin};
 use super::may::was_done;
 use super::wrong_effect;
 use crate::abilities::Cause;
 use crate::events::Event;
-use crate::resolve::{Cx, ResolveError, Run};
+use crate::resolve::{Cx, ResolveError, Run, Scope};
 use crate::triggers::{DelayedCreated, DelayedId, Triggered};
 
 /// When the step before it was carried out (a step that reports nothing counts as done), the trigger is set up and
@@ -46,8 +49,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshot,
         ability,
         from,
-        bindings,
+        mut bindings,
     } = origin(cx)?;
+    // Targets of its own are the ones its effects name, not those of this resolution.
+    if !targets.is_empty() {
+        bindings.retain(|(name, _)| !name.starts_with(crate::resolve::W7D_LEGAL));
+    }
     let id = DelayedId(cx.state().next_delayed);
     let created = DelayedCreated {
         id,
@@ -61,7 +68,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         this_turn: true,
         until: None,
         effects,
-        targets: targets.clone(),
+        targets: fixed_targets(cx, targets),
         bindings,
         intervening_if: None,
         kept: None,
@@ -90,6 +97,58 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             delayed: Some(id),
         })),
     ]))
+}
+
+/// The targets with the names this resolution bound written in ("target creature with power less than or equal to that
+/// creature's power"): they are announced later, when nothing reads those names.
+fn fixed_targets(cx: &Cx<'_>, targets: &[TargetSpec]) -> Vec<TargetSpec> {
+    let fixed = serde_json::to_value(targets).ok().and_then(|mut value| {
+        fix_bound(&cx.scope, &mut value)?;
+        serde_json::from_value(value).ok()
+    });
+    fixed.unwrap_or_else(|| targets.to_vec())
+}
+
+/// Writes in each comparison and controller that reads a bound name; `None` when one can't be read.
+fn fix_bound(scope: &Scope<'_>, value: &mut Value) -> Option<()> {
+    match value {
+        Value::Array(items) => {
+            return items.iter_mut().try_for_each(|item| fix_bound(scope, item));
+        }
+        Value::Object(fields) => {
+            if let Some(who) = fields.get("ControlledBy").filter(|who| names_bound(who)) {
+                let who: Ref = serde_json::from_value(who.clone()).ok()?;
+                let [player] = *scope.players(&who).ok()? else {
+                    return None;
+                };
+                let seat = super::continuous::r110_seat_of(player)?;
+                fields.insert("ControlledBy".to_owned(), json!({ "R110Seat": seat }));
+            } else if let Some(to) = fields
+                .get_mut("Compare")
+                .and_then(|compared| compared.get_mut("to"))
+                .filter(|to| names_bound(to))
+            {
+                let amount: Amount = serde_json::from_value(to.clone()).ok()?;
+                *to = json!(scope.amount(&amount).ok()?);
+            }
+            fields
+                .values_mut()
+                .try_for_each(|inner| fix_bound(scope, inner))?;
+        }
+        _ => {}
+    }
+    Some(())
+}
+
+/// Whether the value reads a name the resolution bound.
+fn names_bound(value: &Value) -> bool {
+    match value {
+        Value::Array(items) => items.iter().any(names_bound),
+        Value::Object(fields) => fields
+            .iter()
+            .any(|(name, inner)| name == "Bound" || names_bound(inner)),
+        _ => false,
+    }
 }
 
 /// How many times the step before paid its cost when it is a payment any number of times ("When you pay this cost one

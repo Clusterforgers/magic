@@ -11,7 +11,7 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Type": "Land" }, { "OwnedBy": "You" }],
+                "what": [{ "Type": "Land" }, { "Not": "Token" }, { "OwnedBy": "You" }],
                 "to": "Graveyard"
               }
             },

@@ -11,12 +11,18 @@
           "Spell": {
             "targets": [{ "what": { "Object": ["Spell"] } }],
             "effects": [
+              {
+                "Let": {
+                  "as": "spent",
+                  "amount": { "Stat": { "of": { "Target": 0 }, "stat": "ManaSpent" } }
+                }
+              },
               { "Counter": { "what": { "Target": 0 } } },
               {
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": { "Stat": { "of": { "Target": 0 }, "stat": "ManaSpent" } },
+                      "left": { "Bound": "spent" },
                       "op": "Lt",
                       "right": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
                     }

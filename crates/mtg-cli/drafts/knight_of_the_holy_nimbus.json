@@ -8,18 +8,7 @@
       "oracle_fingerprint": "97097d033bc91f549da680b475f5c428",
       "abilities": [
         { "Keyword": { "Macro": { "name": "flanking", "amount": 0 } } },
-        {
-          "Replacement": {
-            "when": { "Destroyed": { "what": ["This"] } },
-            "by": {
-              "Instead": [
-                { "Tap": { "what": "This" } },
-                { "RemoveFromCombat": { "what": "This" } },
-                { "RemoveDamage": { "what": "This" } }
-              ]
-            }
-          }
-        },
+        { "Replacement": { "when": { "Destroyed": { "what": ["This"] } }, "by": "Regenerate" } },
         {
           "Activated": {
             "cost": "{2}",

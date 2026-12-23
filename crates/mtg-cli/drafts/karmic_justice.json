@@ -20,9 +20,7 @@
                 "by": "Opponents"
               }
             },
-            "targets": [
-              { "what": { "Object": [{ "ControlledBy": { "ControllerOf": "Dealer" } }] } }
-            ],
+            "targets": [{ "what": { "Object": [{ "ControlledBy": "R115Causer" }] } }],
             "effects": [{ "May": { "effects": [{ "Destroy": { "what": { "Target": 0 } } }] } }]
           }
         }

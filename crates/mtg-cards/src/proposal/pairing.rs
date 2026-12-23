@@ -14,6 +14,7 @@ use crate::compile::{
 };
 use crate::effect::Effect;
 use crate::keyword::Keyword;
+use crate::refs::{Pred, ZoneKind};
 use crate::support::PrintedCard;
 use crate::trigger::TriggerPattern;
 
@@ -29,6 +30,43 @@ pub(crate) struct Paired {
 }
 
 impl Paired {
+    /// The clause the ability reads; an ability that shares one stands under the last ability before it.
+    fn read_by(&mut self, face: usize, ability: usize) -> Option<&mut ClauseReport> {
+        let of_face = self.clauses.iter_mut().filter(|clause| clause.face == face);
+        let read = of_face.filter_map(|clause| match clause.state {
+            ClauseState::Reads { ability: of } if of <= ability => Some((of, clause)),
+            _ => None,
+        });
+        read.max_by_key(|(of, _)| *of).map(|(_, clause)| clause)
+    }
+
+    /// Takes back that the ability reads its clause.
+    fn unread(&mut self, face: usize, ability: usize, construct: String) {
+        if let Some(clause) = self.read_by(face, ability) {
+            clause.state = ClauseState::Unwritten { ability, construct };
+        }
+    }
+
+    /// Whether the clause of the ability speaks of a player after its event.
+    fn says_player(&mut self, face: usize, ability: usize) -> bool {
+        let Some(clause) = self.read_by(face, ability) else {
+            return true;
+        };
+        let steps = clause.text.split_once(", ").map_or("", |(_, steps)| steps);
+        steps
+            .split(|c: char| !c.is_alphabetic())
+            .any(|word| matches!(word, "player" | "opponent" | "they" | "them" | "their"))
+    }
+
+    /// Whether the clause of the ability is about cards put into a graveyard from anywhere, which tokens are not (CR 108.2b).
+    fn says_card(&mut self, face: usize, ability: usize) -> bool {
+        self.read_by(face, ability).is_some_and(|clause| {
+            (clause.text.split_once(" put into "))
+                .filter(|(_, to)| to.contains("graveyard from anywhere"))
+                .is_some_and(|(what, _)| what.ends_with("card is") || what.ends_with("cards are"))
+        })
+    }
+
     /// The spans of the clauses of a face that no ability stands for.
     pub(super) fn open(&self, face: usize) -> impl Iterator<Item = Span> + '_ {
         self.clauses
@@ -38,7 +76,27 @@ impl Paired {
     }
 }
 
-/// Pairs the abilities of every face with the clauses of its text.
+/// Whether the ability triggers on a move into a graveyard from any zone that a token can make too.
+fn counts_tokens(ability: &Ability) -> bool {
+    fn any(event: &TriggerPattern) -> bool {
+        match event {
+            TriggerPattern::ZoneChange {
+                what,
+                from: None,
+                to: Some(ZoneKind::Graveyard),
+                ..
+            } => !(what.0.iter())
+                .any(|pred| matches!(pred, Pred::Not(kind) if **kind == Pred::Token)),
+            TriggerPattern::AnyOf(events) => events.iter().any(any),
+            TriggerPattern::Batch(event) | TriggerPattern::Nth { event, .. } => any(event),
+            _ => false,
+        }
+    }
+    matches!(ability, Ability::Triggered { when, .. } if any(when))
+}
+
+/// Pairs the abilities of every face with the clauses of its text. An ability that names what its event does not bind
+/// ([`crate::validate::misbound`]) reads no clause, whatever words the renderers find for it.
 pub(crate) fn pair_card(card: &Card, clauses: &[Clause], printed: &PrintedCard) -> Paired {
     let faces = clauses
         .iter()
@@ -74,6 +132,21 @@ pub(crate) fn pair_card(card: &Card, clauses: &[Clause], printed: &PrintedCard) 
         paired.clauses.extend(found.clauses);
         paired.strays.extend(found.strays);
         paired.places.extend(found.places);
+    }
+    for (face, rules) in card.faces.iter().enumerate() {
+        for (ability, read) in rules.abilities.iter().enumerate() {
+            let faults = crate::validate::misbound(read);
+            let construct = if !faults.is_empty() {
+                faults.into_iter().collect::<Vec<_>>().join("; ")
+            } else if crate::validate::names_player(read) && !paired.says_player(face, ability) {
+                "Triggering: the event is about a player".to_owned()
+            } else if counts_tokens(read) && paired.says_card(face, ability) {
+                "ZoneChange: a token is no card".to_owned()
+            } else {
+                continue;
+            };
+            paired.unread(face, ability, construct);
+        }
     }
     paired
 }
@@ -294,6 +367,23 @@ fn common_prefix(left: &str, right: &str) -> usize {
         .count()
 }
 
+/// The chapter a chapter ability triggers on.
+fn chapter_of(ability: &Ability) -> Option<u32> {
+    match ability {
+        Ability::Triggered {
+            when: TriggerPattern::Chapter { number },
+            ..
+        } => Some(*number),
+        _ => None,
+    }
+}
+
+/// The chapters a clause is the line of; `None` for any other clause.
+fn chapters(clause: &Clause) -> Option<Vec<u32>> {
+    let line = clause.text.lines().next()?;
+    crate::compile::classify::chapter(line).map(|(numbers, _)| numbers)
+}
+
 struct Slot<'a> {
     clause: &'a Clause,
     text: &'a str,
@@ -384,6 +474,7 @@ impl<'a> Pairer<'a> {
         self.tables();
         self.r5g_escalate();
         self.tiered();
+        self.chapter_numbers();
         let face = self.face;
         Paired {
             clauses: self
@@ -399,6 +490,34 @@ impl<'a> Pairer<'a> {
                 .collect(),
             strays: self.strays,
             places: vec![self.places],
+        }
+    }
+
+    /// Holds each line of Saga chapters to its numbers (CR 714.2b): the chapter abilities that stand for it trigger on
+    /// those chapters, each of them and no other.
+    fn chapter_numbers(&mut self) {
+        for (at, slot) in self.slots.iter_mut().enumerate() {
+            let (Some(wanted), Some(ClauseState::Reads { ability })) =
+                (chapters(slot.clause), &slot.state)
+            else {
+                continue;
+            };
+            let ability = *ability;
+            let mut found: Vec<u32> = (self.slot_of.iter().zip(self.abilities))
+                .filter(|(of, _)| **of == Some(at))
+                .filter_map(|(_, ability)| chapter_of(ability))
+                .collect();
+            found.sort_unstable();
+            found.dedup();
+            if found != wanted {
+                let said: Vec<&str> = (found.iter())
+                    .filter_map(|number| crate::compile::classify::numeral(*number))
+                    .collect();
+                slot.state = Some(ClauseState::Differs {
+                    ability,
+                    written: format!("{} \u{2014} {}", said.join(", "), slot.text),
+                });
+            }
         }
     }
 
@@ -418,11 +537,22 @@ impl<'a> Pairer<'a> {
         self.slots[slot].state = Some(state);
     }
 
-    /// The first clause of one of the kinds whose text a wording equals; `again` also takes one that is read already.
-    fn find_text(&self, kinds: &[ClauseKind], written: &[String], again: bool) -> Option<usize> {
+    /// The first clause of one of the kinds whose text a wording equals; for a chapter ability a line that names its chapter,
+    /// which another of its chapters may read already.
+    fn find_text(
+        &self,
+        kinds: &[ClauseKind],
+        written: &[String],
+        chapter: Option<u32>,
+    ) -> Option<usize> {
         self.slots.iter().position(|slot| {
-            let free = slot.state.is_none()
-                || (again && matches!(slot.state, Some(ClauseState::Reads { .. })));
+            let free = match chapter {
+                None => slot.state.is_none(),
+                Some(number) => {
+                    matches!(slot.state, None | Some(ClauseState::Reads { .. }))
+                        && chapters(slot.clause).is_none_or(|numbers| numbers.contains(&number))
+                }
+            };
             free && kinds.contains(&slot.clause.kind)
                 && written.iter().any(|variant| {
                     self.same(variant, slot.text) || self.same(stripped(variant), slot.text)
@@ -627,7 +757,7 @@ impl<'a> Pairer<'a> {
             if (at..at + count).any(|each| self.taken[each]) {
                 continue;
             }
-            let Some(slot) = self.find_text(&[ClauseKind::Keyword], &[line], false) else {
+            let Some(slot) = self.find_text(&[ClauseKind::Keyword], &[line], None) else {
                 continue;
             };
             self.settle(at, slot, ClauseState::Reads { ability: at });
@@ -650,7 +780,7 @@ impl<'a> Pairer<'a> {
                 continue;
             };
             if let Some(slot) =
-                self.find_text(&[ClauseKind::Keyword, ClauseKind::Static], &[line], false)
+                self.find_text(&[ClauseKind::Keyword, ClauseKind::Static], &[line], None)
             {
                 self.settle(at, slot, ClauseState::Reads { ability: at });
             }
@@ -670,7 +800,7 @@ impl<'a> Pairer<'a> {
                 continue;
             }
             let kinds = [ClauseKind::Keyword, ClauseKind::Activated];
-            if let Some(slot) = self.find_text(&kinds, &lines, false) {
+            if let Some(slot) = self.find_text(&kinds, &lines, None) {
                 self.settle(at, slot, ClauseState::Reads { ability: at });
             }
         }
@@ -738,7 +868,7 @@ impl<'a> Pairer<'a> {
                 ClauseKind::Static,
                 ClauseKind::Activated,
             ];
-            let Some(slot) = self.find_text(&kinds, &[line], false) else {
+            let Some(slot) = self.find_text(&kinds, &[line], None) else {
                 continue;
             };
             self.settle(at, slot, ClauseState::Reads { ability: at });
@@ -773,7 +903,7 @@ impl<'a> Pairer<'a> {
             if written.is_empty() {
                 continue;
             }
-            if let Some(slot) = self.find_text(&[ClauseKind::Triggered], &written, false) {
+            if let Some(slot) = self.find_text(&[ClauseKind::Triggered], &written, None) {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
@@ -795,7 +925,7 @@ impl<'a> Pairer<'a> {
             if written.is_empty() {
                 continue;
             }
-            if let Some(slot) = self.find_text(kinds_of(&abilities[at - 1]), &written, false) {
+            if let Some(slot) = self.find_text(kinds_of(&abilities[at - 1]), &written, None) {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
@@ -815,7 +945,7 @@ impl<'a> Pairer<'a> {
         else {
             return;
         };
-        let Some(slot) = self.find_text(&[ClauseKind::Keyword], &[line], false) else {
+        let Some(slot) = self.find_text(&[ClauseKind::Keyword], &[line], None) else {
             return;
         };
         let text = self.cleaved.join(" ");
@@ -848,7 +978,7 @@ impl<'a> Pairer<'a> {
             if written.is_empty() {
                 continue;
             }
-            if let Some(slot) = self.find_text(kinds_of(&abilities[at - 1]), &written, false) {
+            if let Some(slot) = self.find_text(kinds_of(&abilities[at - 1]), &written, None) {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
@@ -870,7 +1000,7 @@ impl<'a> Pairer<'a> {
             if written.is_empty() {
                 continue;
             }
-            if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, false) {
+            if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, None) {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
@@ -894,7 +1024,7 @@ impl<'a> Pairer<'a> {
                 if written.is_empty() {
                     continue;
                 }
-                if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, false) {
+                if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, None) {
                     self.settle(first, slot, ClauseState::Reads { ability: first });
                     self.taken[second] = true;
                     self.slot_of[second] = Some(slot);
@@ -921,7 +1051,7 @@ impl<'a> Pairer<'a> {
                 if written.is_empty() {
                     continue;
                 }
-                if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, false) {
+                if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, None) {
                     self.settle(at, slot, ClauseState::Reads { ability: at });
                     for later in at + 1..at + size {
                         self.taken[later] = true;
@@ -946,7 +1076,7 @@ impl<'a> Pairer<'a> {
             if written.is_empty() {
                 continue;
             }
-            if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, false) {
+            if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, None) {
                 self.settle(at - 2, slot, ClauseState::Reads { ability: at - 2 });
                 for later in [at - 1, at] {
                     self.taken[later] = true;
@@ -986,7 +1116,7 @@ impl<'a> Pairer<'a> {
                     if written.is_empty() {
                         continue;
                     }
-                    if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, false) {
+                    if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, None) {
                         self.settle(first, slot, ClauseState::Reads { ability: first });
                         for later in [second, third] {
                             self.taken[later] = true;
@@ -1019,13 +1149,7 @@ impl<'a> Pairer<'a> {
                 }
                 continue;
             }
-            let chapter = matches!(
-                ability,
-                Ability::Triggered {
-                    when: TriggerPattern::Chapter { .. },
-                    ..
-                }
-            );
+            let chapter = chapter_of(ability);
             let mut kinds = kinds_of(ability).to_vec();
             if matches!(ability, Ability::Keyword(_)) && !kinds.contains(&ClauseKind::Static) {
                 kinds.push(ClauseKind::Static);
@@ -1202,6 +1326,22 @@ impl<'a> Pairer<'a> {
             if let Some(slot) = before {
                 return Choice::Absorb(slot);
             }
+        }
+        // "As an additional cost to cast this spell, you may ... When you do, copy this spell": the cost and the trigger
+        // of the spell as it is cast are one clause.
+        if let Some(before) = at.checked_sub(1)
+            && matches!(self.abilities[before], Ability::AdditionalCost { .. })
+            && matches!(
+                ability,
+                Ability::Triggered {
+                    from: crate::refs::ZoneKind::Stack,
+                    ..
+                }
+            )
+            && let Some(slot) = self.slot_of[before]
+            && self.slots[slot].clause.text.contains(". When you do, ")
+        {
+            return Choice::Absorb(slot);
         }
         Choice::Stray
     }

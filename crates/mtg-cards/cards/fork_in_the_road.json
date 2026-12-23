@@ -1,0 +1,31 @@
+{
+  "oracle_id": "3bc12623-3852-42f0-b458-5c67fe1b7a07",
+  "name": "Fork in the Road",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Fork in the Road",
+      "oracle_fingerprint": "f64a6bc4e9fc28209ca3470b4fab84bc",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              {
+                "Search": {
+                  "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
+                  "count": { "min": 0, "max": 2 },
+                  "reveal": true,
+                  "as": "found"
+                }
+              },
+              { "Choose": { "from": { "Bound": "found" }, "as": "kept", "rest_as": "rest" } },
+              { "Move": { "what": { "Bound": "kept" }, "to": "Hand" } },
+              { "Move": { "what": { "Bound": "rest" }, "to": "Graveyard" } },
+              { "Shuffle": {} }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

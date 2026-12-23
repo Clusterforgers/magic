@@ -42,8 +42,16 @@
             "condition": { "Matches": { "subject": "This", "selector": ["Solved"] } },
             "effects": [
               {
+                "Bind": {
+                  "what": {
+                    "Each": [{ "Type": "Creature" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
+                  },
+                  "as": "cards"
+                }
+              },
+              {
                 "Rule": {
-                  "rule": { "MayCast": { "what": [{ "Type": "Creature" }], "from": "Graveyard" } },
+                  "rule": { "MayCast": { "from": "Graveyard", "only": { "Bound": "cards" } } },
                   "duration": "UntilEndOfTurn"
                 }
               }

@@ -57,7 +57,8 @@
                     "MayCast": {
                       "what": [{ "Is": { "Target": 0 } }],
                       "from": "Exile",
-                      "free": true
+                      "free": true,
+                      "riders": ["BottomedInstead"]
                     }
                   },
                   "duration": "UntilEndOfTurn"

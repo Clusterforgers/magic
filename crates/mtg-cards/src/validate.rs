@@ -11,6 +11,7 @@ use mtg_core::card::Subtype;
 
 use crate::ability::{Ability, Limit, LoyaltyCost, Timing};
 use crate::assemble::{MANA_WAYS, PLAIN_MANA_ABILITY, mana_shape, plain_mana_ability};
+use crate::binds::{Binds, Objects, binds};
 use crate::card::{Card, Face, ImplStatus, TokenSpec};
 use crate::cost::{Cost, CostItem};
 use crate::effect::{
@@ -274,6 +275,15 @@ impl Kind {
         }
     }
 
+    /// The kind of thing a reference is asked for, as the events count them.
+    const fn asked(self) -> Option<bool> {
+        match self {
+            Kind::Player => Some(true),
+            Kind::Object => Some(false),
+            Kind::Value | Kind::Either => None,
+        }
+    }
+
     fn fits(self, want: Kind) -> bool {
         self == Kind::Either || want == Kind::Either || self == want
     }
@@ -444,6 +454,12 @@ impl Amounting {
 struct Walker<'a> {
     tokens: &'a BTreeSet<String>,
     problems: Vec<Problem>,
+    /// What the event of the trigger under the walk binds, one for each event it waits for; none where it is not known.
+    event: Option<Vec<Binds>>,
+    /// References that name nothing, or two things at once, for an event the trigger waits for.
+    misbound: BTreeSet<String>,
+    /// A step that takes a player or an object names the player a trigger's event is about.
+    names_player: bool,
     uses: BTreeSet<String>,
     path: Vec<String>,
     scope: Scope,
@@ -529,6 +545,9 @@ impl<'a> Walker<'a> {
         Walker {
             tokens,
             problems: Vec::new(),
+            event: None,
+            misbound: BTreeSet::new(),
+            names_player: false,
             uses: BTreeSet::new(),
             path: Vec::new(),
             scope: Scope::default(),
@@ -596,6 +615,36 @@ impl<'a> Walker<'a> {
             path: self.current_path(),
             message: message.into(),
         });
+    }
+
+    /// Holds a reference to the event of a trigger against what each event it waits for binds.
+    fn names_event(&mut self, r: &Ref, want: Kind) {
+        // "That spell or ability": the doer is asked for beside the spell, and there is none when a spell was cast.
+        let either = *r == Ref::Dealer && self.event.iter().flatten().any(|event| event.ability);
+        if either {
+            return;
+        }
+        // Damage goes to a player or an object: the words of the card say which.
+        self.names_player |= want == Kind::Either
+            && *r == Ref::Triggering
+            && self.event.as_ref().is_some_and(|events| {
+                (events.iter()).any(|event| event.player && event.objects == Objects::Nothing)
+            });
+        let faults: Vec<String> = (self.event.iter().flatten())
+            .filter_map(|event| event.fault(r, want.asked()))
+            .map(|fault| format!("{}: {fault}", tag_of(r)))
+            .collect();
+        self.misbound.extend(faults);
+    }
+
+    /// Enters a delayed trigger, which names the objects its creating ability called so when its own event is about none
+    /// (CR 603.7c); returns the event around it.
+    fn delayed_event(&mut self, when: &TriggerPattern) -> Option<Vec<Binds>> {
+        let outer = self.event.take();
+        self.event = outer
+            .as_ref()
+            .map(|around| crate::binds::carried(&binds(when), around));
+        outer
     }
 
     fn uses(&mut self, group: &str, tag: &str) {
@@ -756,7 +805,10 @@ impl<'a> Walker<'a> {
             }
             Ref::R6112FixedPlayer(inner) => {
                 self.uses("Ref", "R6112FixedPlayer");
+                // Fixed as the resolution that grants the ability runs: it names the event of that resolution.
+                let own = self.event.take();
                 self.reference(inner, Kind::Player);
+                self.event = own;
                 self.expect(Kind::Player, want);
             }
             Ref::R6602FromYou => self.expect(Kind::Player, want),
@@ -804,17 +856,20 @@ impl<'a> Walker<'a> {
                 if !self.scope.in_trigger {
                     self.problem("`Triggering` is only valid in a triggered ability");
                 }
+                self.names_event(r, want);
             }
             Ref::TriggeringPlayer => {
                 if !self.scope.in_trigger {
                     self.problem("`TriggeringPlayer` is only valid in a triggered ability");
                 }
+                self.names_event(r, want);
                 self.expect(Kind::Player, want);
             }
             Ref::Against => {
                 if !self.scope.in_trigger {
                     self.problem("`Against` is only valid in a triggered ability");
                 }
+                self.names_event(r, want);
                 self.expect(Kind::Either, want);
             }
             Ref::Affected => {
@@ -837,6 +892,7 @@ impl<'a> Walker<'a> {
                         "`Dealer` is the source of damage: only a `Damage` replacement has one",
                     );
                 }
+                self.names_event(r, want);
                 self.expect(Kind::Object, want);
             }
             Ref::Bound(name) => match self.scope.lookup(name) {
@@ -2628,6 +2684,7 @@ impl<'a> Walker<'a> {
                 crate::modify::CastRider::GainsThisTurn(_) => "GainsThisTurn",
                 crate::modify::CastRider::AlsoSubtype(_) => "AlsoSubtype",
                 crate::modify::CastRider::ExiledInstead => "ExiledInstead",
+                crate::modify::CastRider::BottomedInstead => "BottomedInstead",
                 crate::modify::CastRider::R6103EquipmentGains(_) => "R6103EquipmentGains",
                 crate::modify::CastRider::Gains(_) => "Gains",
             };
@@ -3681,6 +3738,9 @@ impl<'a> Walker<'a> {
             }
             TriggerPattern::AnyOf(patterns) => self.any_of(patterns),
             TriggerPattern::Batch(inner) => self.batch(inner),
+            TriggerPattern::AllPlayers(_) => {
+                self.problem("the players of a batch are named together only in a batch");
+            }
             TriggerPattern::Nth { event, nth } => self.nth(event, *nth),
             TriggerPattern::R111AbilityTriggered { cause, .. } => {
                 if matches!(**cause, TriggerPattern::R111AbilityTriggered { .. }) {
@@ -3796,6 +3856,19 @@ impl<'a> Walker<'a> {
 
     /// A batch is of one event that can happen to several things at once.
     fn batch(&mut self, inner: &TriggerPattern) {
+        if let TriggerPattern::AllPlayers(event) = inner {
+            if !matches!(
+                **event,
+                TriggerPattern::DealsDamage { .. }
+                    | TriggerPattern::AttacksPlayer { .. }
+                    | TriggerPattern::LifeLost { .. }
+                    | TriggerPattern::R603Exactly { .. }
+            ) {
+                self.problem("one batch for all players is of damage, attacks or life lost");
+            }
+            self.at("AllPlayers", |w| w.batch(event));
+            return;
+        }
         if let TriggerPattern::AnyOf(members) = inner
             && (c6_gap_batch_of_moves(members) || en1_batch_of_targets(members))
         {
@@ -4657,12 +4730,14 @@ impl Walker<'_> {
         }
         self.uses("Effect", "AddMana.WhenSpent");
         let saved = std::mem::replace(&mut self.scope.in_trigger, true);
+        let outer = self.event.take();
         self.effect_list_with(
             "effects",
             &rider.effects,
             false,
             Some(("spell", Kind::Object)),
         );
+        self.event = outer;
         self.scope.in_trigger = saved;
     }
 
@@ -6462,7 +6537,9 @@ impl Walker<'_> {
                 inner.numbers.clone_from(&w.scope.numbers);
                 inner.dealer = true;
                 let saved = std::mem::replace(&mut w.scope, inner);
+                let outer = w.delayed_event(when);
                 w.body_checks(targets, effects, true);
+                w.event = outer;
                 w.scope = saved;
             }
             Effect::DelayedTrigger {
@@ -6472,6 +6549,7 @@ impl Walker<'_> {
                 ..
             } => {
                 w.at("when", |w| w.trigger_pattern(when));
+                let outer = w.delayed_event(when);
                 let saved = std::mem::replace(&mut w.scope.in_trigger, true);
                 if let Some(condition) = intervening_if {
                     w.at("intervening_if", |w| w.condition(condition));
@@ -6490,6 +6568,7 @@ impl Walker<'_> {
                 (w.x_now, w.x_free) = saved_x;
                 w.scope.dealer = dealer;
                 w.scope.in_trigger = saved;
+                w.event = outer;
             }
             Effect::Reflexive {
                 targets,
@@ -6868,6 +6947,16 @@ impl Walker<'_> {
                     .is_some_and(|held| !not_on_battlefield(held)),
                 from,
             );
+        } else if self.nested == 0
+            && *affected == Ref::This
+            && condition.is_none()
+            && from == ZoneKind::Battlefield
+            && mods.iter().any(fixes_itself)
+        {
+            self.misbound.insert(
+                "Static: it defines a characteristic of the card in every zone (`defining`)"
+                    .to_owned(),
+            );
         }
     }
 
@@ -7082,6 +7171,7 @@ impl Walker<'_> {
             } => {
                 w.scope = Scope::new(&[], true);
                 w.at("when", |w| w.trigger_when(when));
+                let outer = w.event.replace(binds(when));
                 // The permanent remembers the X of the spell it came from for its own enters trigger (CR 107.3m); a
                 // trigger on a spell being cast reads the X that spell was cast with, which another card's trigger
                 // finds in a spell whose cost this card does not print.
@@ -7096,6 +7186,7 @@ impl Walker<'_> {
                     effects,
                     !matches!(when, TriggerPattern::State { .. }),
                 );
+                w.event = outer;
             }
             Ability::Static {
                 affected,
@@ -8082,7 +8173,9 @@ impl Walker<'_> {
             when,
             ReplaceWhen::Damage { .. } | ReplaceWhen::R111DrawBy { .. }
         );
+        let outer = self.event.take();
         self.effect_list("Instead", effects, false);
+        self.event = outer;
         (self.scope.in_trigger, self.scope.dealer) = saved;
     }
 
@@ -8262,7 +8355,9 @@ impl Walker<'_> {
     fn opening_reveal(&mut self, when: &TriggerPattern, effects: &[Effect]) {
         self.at("when", |w| w.trigger_pattern(when));
         let saved = std::mem::replace(&mut self.scope.in_trigger, true);
+        let outer = self.event.replace(binds(when));
         self.effect_list("effects", effects, false);
+        self.event = outer;
         self.scope.in_trigger = saved;
     }
 
@@ -8972,6 +9067,42 @@ pub fn used_primitives(ability: &Ability) -> BTreeSet<String> {
     walker.uses
 }
 
+/// Whether a change of an object by its own ability, under no condition, defines it (CR 604.3a): a subtype, colors or power
+/// and toughness that no choice or note of the permanent on the battlefield gives.
+fn fixes_itself(change: &Modification) -> bool {
+    match change {
+        Modification::SetColors(_)
+        | Modification::AddColors(_)
+        | Modification::SetCommanderColor
+        | Modification::AddSubtype(_)
+        | Modification::AddAllCreatureTypes => true,
+        Modification::SetPT { power, toughness } => ![power, toughness]
+            .iter()
+            .any(|n| matches!(n, Amount::R113Stored { .. })),
+        _ => false,
+    }
+}
+
+/// The references of `ability` that its trigger's event does not bind as they are read: "that creature" of damage to a
+/// player, "it" of an event that has no doer; and a change of its own types, subtypes, colors or power and toughness that
+/// is not said to be characteristic-defining (CR 604.3). Rules with one play other than the card says, whatever they are
+/// written back as.
+pub fn misbound(ability: &Ability) -> BTreeSet<String> {
+    let tokens = BTreeSet::new();
+    let mut walker = Walker::new(&tokens);
+    walker.ability(ability);
+    walker.misbound
+}
+
+/// Whether a step that takes a player or an object names the player the event of `ability` is about, so its words must say
+/// a player: "deals 2 damage to that player", never "to it".
+pub(crate) fn names_player(ability: &Ability) -> bool {
+    let tokens = BTreeSet::new();
+    let mut walker = Walker::new(&tokens);
+    walker.ability(ability);
+    walker.names_player
+}
+
 fn check_fingerprint(walker: &mut Walker<'_>, face: &Face, status: ImplStatus) {
     let fingerprint = &face.oracle_fingerprint;
     let well_formed = fingerprint.len() == 32
@@ -9518,6 +9649,27 @@ mod tests {
     )]
     fn r109_a_nested_grant_is_an_effects_own(#[case] json: &str, #[case] valid: bool) {
         assert_eq!(problems(json).is_empty(), valid, "{:?}", problems(json));
+    }
+
+    /// The players of an event are taken together only in a batch, and only of damage, attacks or life lost.
+    #[rstest]
+    #[case::damage(
+        r#"{"Batch":{"AllPlayers":{"DealsDamage":{"source":[],"to":"EachPlayer","combat":true}}}}"#,
+        true
+    )]
+    #[case::outside_a_batch(
+        r#"{"AllPlayers":{"DealsDamage":{"source":[],"to":"EachPlayer","combat":true}}}"#,
+        false
+    )]
+    #[case::cards_drawn(r#"{"Batch":{"AllPlayers":{"Drew":{"who":"Opponents"}}}}"#, false)]
+    fn rk2_all_players_are_of_a_batch_of_damage_attacks_or_life(
+        #[case] when: &str,
+        #[case] valid: bool,
+    ) {
+        let found = problems(&format!(
+            r#"{{"Triggered":{{"when":{when},"effects":[{{"Draw":{{}}}}]}}}}"#
+        ));
+        assert_eq!(found.is_empty(), valid, "{found:?}");
     }
 
     /// A paid optional cost needs a keyword or an ability that gives one: teamwork expands into one, kicker counts apart.

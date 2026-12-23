@@ -11,6 +11,12 @@
           "Spell": {
             "targets": [{ "what": { "Object": ["Spell"] } }],
             "effects": [
+              {
+                "Let": {
+                  "as": "spent",
+                  "amount": { "Stat": { "of": { "Target": 0 }, "stat": "ManaSpent" } }
+                }
+              },
               { "Counter": { "what": { "Target": 0 } } },
               {
                 "If": {
@@ -34,7 +40,7 @@
                           {
                             "AddMana": {
                               "mana": { "Fixed": ["Colorless"] },
-                              "times": { "Stat": { "of": { "Target": 0 }, "stat": "ManaSpent" } }
+                              "times": { "Bound": "spent" }
                             }
                           }
                         ]

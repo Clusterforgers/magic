@@ -27,16 +27,7 @@
         },
         {
           "Triggered": {
-            "when": { "CountersPut": { "what": ["This"], "counter": { "Other": "hour" } } },
-            "if": {
-              "AtTrigger": {
-                "Compare": {
-                  "left": { "Counters": { "on": "This", "counter": { "Other": "hour" } } },
-                  "op": "Eq",
-                  "right": 12
-                }
-              }
-            },
+            "when": { "NthCounterPut": { "counter": { "Other": "hour" }, "number": 12 } },
             "effects": [
               {
                 "Move": {

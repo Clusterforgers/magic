@@ -136,6 +136,16 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         from,
         mut bindings,
     } = origin(cx)?;
+    // The delayed ability reads the targets of this resolution under the names they have in it. The resolution binds them
+    // as its first step ends, so a trigger that step sets up takes them from here.
+    if targets.is_empty() {
+        for (name, chosen) in super::r370_bound::r370_shield_targets(cx)? {
+            bindings.retain(|(bound, _)| *bound != name);
+            bindings.push((name, chosen));
+        }
+    } else {
+        bindings.retain(|(name, _)| !name.starts_with(crate::resolve::W7D_LEGAL));
+    }
     let when = name_targets(cx, when, &mut bindings)?;
     // Its "if" names the targets of this resolution as they are now, as its event does.
     let intervening_if = intervening_if

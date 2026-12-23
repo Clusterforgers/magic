@@ -117,7 +117,11 @@ keyword: unknown,
 /**
  * The keyword lasts until end of turn; otherwise while the permanent stays.
  */
-this_turn: boolean, } } | { "CantBeRegenerated": Array<ObjectRef> } | { "CantGainLife": Array<PlayerId> } | { "CantLoseLife": Array<PlayerId> } | { "NoLifeLossFromDamage": Array<PlayerId> } | { "LifeFloor": { 
+this_turn: boolean, 
+/**
+ * The keyword lasts until the next turn of the player who spent the mana.
+ */
+until_your_next_turn?: boolean, } } | { "CantBeRegenerated": Array<ObjectRef> } | { "CantGainLife": Array<PlayerId> } | { "CantLoseLife": Array<PlayerId> } | { "NoLifeLossFromDamage": Array<PlayerId> } | { "LifeFloor": { 
 /**
  * The players.
  */

@@ -844,8 +844,12 @@ fn r281_singular(first: &SpendFilter, second: &SpendFilter) -> bool {
 }
 
 /// The sentence of a rider that gives the spell's permanent counters or haste: "If that mana is spent on a creature
-/// spell, it gains haste until end of turn"; `None` for more than one counter, both at once, or another keyword.
+/// spell, it gains haste until end of turn"; `None` for more than one counter, both at once, another keyword, or one that
+/// lasts until a later turn.
 fn enters_text(bonus: &EntersBonus) -> Option<String> {
+    if bonus.until_your_next_turn {
+        return None;
+    }
     let spell = one_spell_text(&bonus.spell)?;
     let gets = match (bonus.counters, &bonus.keyword) {
         (1, None) => "that creature enters with an additional +1/+1 counter on it".to_owned(),

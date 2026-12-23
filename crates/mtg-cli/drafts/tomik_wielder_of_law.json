@@ -12,21 +12,23 @@
         { "Keyword": "Vigilance" },
         {
           "Triggered": {
-            "when": { "PlayerAttacks": { "by": "Opponents", "at": "EachPlayer" } },
+            "when": {
+              "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] }
+            },
             "if": {
               "Compare": {
                 "left": {
                   "Count": [
                     { "Type": "Creature" },
                     { "AttackingPlayerOrPlaneswalker": "You" },
-                    { "ControlledBy": "TriggeringPlayer" }
+                    { "ControlledBy": "ActivePlayer" }
                   ]
                 },
                 "op": "Ge",
                 "right": 2
               }
             },
-            "effects": [{ "LoseLife": { "who": "TriggeringPlayer", "amount": 3 } }, { "Draw": {} }]
+            "effects": [{ "LoseLife": { "who": "ActivePlayer", "amount": 3 } }, { "Draw": {} }]
           }
         }
       ]

@@ -619,6 +619,9 @@ pub enum CastRider {
     /// The spell is exiled rather than put into its owner's graveyard from the stack: "If a spell cast this way would be
     /// put into your graveyard, exile it instead."
     ExiledInstead,
+    /// The spell goes to the bottom of its owner's library rather than into a graveyard from the stack: "If that spell
+    /// would be put into a graveyard, put it on the bottom of its owner's library instead."
+    BottomedInstead,
     /// A spell that is an Equipment gains the ability, which its permanent keeps: "When you cast an Equipment spell this
     /// way, it gains "When this Equipment enters, attach it to target creature you control."".
     R6103EquipmentGains(std::sync::Arc<crate::ability::Ability>),
@@ -1934,6 +1937,9 @@ pub enum ManaChange {
     OnlyType(ManaType),
     /// One mana of this type instead of any other type and amount.
     One(ManaType),
+    /// One mana of this type instead of any other type and amount, of a tap for two or more mana ("If a land is tapped
+    /// for two or more mana, it produces {C} instead of any other type and amount").
+    SeveralToOne(ManaType),
     /// As many times as much mana.
     Times(u32),
     /// Every mana is of one color the tapping player chooses instead of any other type, in the same amount ("it produces

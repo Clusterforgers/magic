@@ -26,11 +26,7 @@
                     {
                       "Choose": {
                         "from": {
-                          "Each": [
-                            { "ControlledBy": { "Bound": "each" } },
-                            { "Type": "Creature" },
-                            { "Not": { "Is": { "Bound": "card3" } } }
-                          ]
+                          "Each": [{ "ControlledBy": { "Bound": "each" } }, { "Type": "Creature" }]
                         },
                         "as": "card4"
                       }
@@ -40,9 +36,7 @@
                         "from": {
                           "Each": [
                             { "ControlledBy": { "Bound": "each" } },
-                            { "Type": "Enchantment" },
-                            { "Not": { "Is": { "Bound": "card3" } } },
-                            { "Not": { "Is": { "Bound": "card4" } } }
+                            { "Type": "Enchantment" }
                           ]
                         },
                         "as": "card5"
@@ -53,10 +47,7 @@
                         "from": {
                           "Each": [
                             { "ControlledBy": { "Bound": "each" } },
-                            { "Type": "Planeswalker" },
-                            { "Not": { "Is": { "Bound": "card3" } } },
-                            { "Not": { "Is": { "Bound": "card4" } } },
-                            { "Not": { "Is": { "Bound": "card5" } } }
+                            { "Type": "Planeswalker" }
                           ]
                         },
                         "as": "card6"

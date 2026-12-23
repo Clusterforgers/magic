@@ -7,6 +7,7 @@
 pub mod ability;
 pub mod alt_riders;
 pub mod assemble;
+pub mod binds;
 pub mod builtin;
 pub mod card;
 pub mod companion;
@@ -42,6 +43,7 @@ pub mod read;
 pub mod reference;
 pub mod refs;
 pub mod rmt7_kinds;
+pub mod same_words;
 pub mod spend;
 pub mod support;
 pub mod trigger;

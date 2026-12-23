@@ -14,14 +14,15 @@
               { "what": { "Object": [{ "Type": "Creature" }] }, "bounds": { "min": 0, "max": "X" } }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 } } },
+              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
                 "Rule": {
                   "rule": {
                     "MayCast": {
-                      "who": { "OwnerOf": { "Target": 0 } },
+                      "who": { "OwnerOf": { "Bound": "exiled" } },
                       "from": "Exile",
-                      "only": { "Target": 0 }
+                      "only": { "Bound": "exiled" },
+                      "play": true
                     }
                   },
                   "duration": "Forever"

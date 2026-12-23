@@ -27,7 +27,7 @@
                   },
                   "once": false,
                   "this_turn": true,
-                  "effects": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }]
+                  "effects": [{ "Move": { "what": "Triggering", "to": { "Battlefield": {} } } }]
                 }
               }
             ]

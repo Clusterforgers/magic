@@ -17,7 +17,7 @@
                   "effects": [
                     {
                       "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "End" } },
+                        "when": { "StepBegins": { "step": "End", "whose": "You" } },
                         "this_turn": true,
                         "effects": [{ "LoseGame": {} }]
                       }

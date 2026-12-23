@@ -9,7 +9,7 @@
       "abilities": [
         {
           "CostModifier": {
-            "applies_to": [{ "Type": "Artifact" }],
+            "applies_to": [{ "Type": "Artifact" }, { "ControlledBy": "You" }],
             "change": "Reduce",
             "mana": "{2}",
             "condition": {
