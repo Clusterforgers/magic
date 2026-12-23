@@ -134,3 +134,18 @@ Not found: Wizards' reason for ordering by itself.
 Not found: how Arena or Magic Online lay out piles.
 
 **Our table:** two named trays, a sentence that states the result, View table (V) with the answers kept in place. Keep. Changes: one press on a card should move it to the other tray (now it takes a small arrow button of its own); Forge's rule "ask no order for fewer than two cards" ([pull request](https://github.com/Card-Forge/forge/pull/13277)); and the piles window, a text table of "1 2 3" buttons, should use the same card trays as scry. On the desktop three scry cards already wrap into a second row of the side panel, which breaks the left-to-right order: a row that fits, or a window, is better. [G]
+
+## 8. Choices of several players at once
+
+**Best known answer:** let everyone who must choose do it at once, reveal together, and name who is awaited only where the wait tells nothing.
+
+- Marvel Snap plays both turns at once to [remove the waiting](https://gamesbeat.com/ben-brode-bets-super-speed-will-make-marvel-snap-stand-out/). [D]
+- Board Game Arena has [a separate state for several active players](https://be.doc.boardgamearena.com/images/9/98/4-gamestates.pdf). [D]
+- Waiting leaks: a Board Game Arena player [had to wait for two others to pass](https://forum.boardgamearena.com/viewtopic.php?t=52471) and could infer their options. [P, one thread]
+- Forge lists [missing "waiting for" lines as a known flaw](https://github.com/Card-Forge/forge/wiki/Network-Play), and found that [who holds priority is not who is awaited](https://github.com/Card-Forge/forge/pull/12203). [D]
+- Magic Online highlights the board of [the player with priority, not of the turn](https://www.mtgo.com/getting-started/getting-started-multiplayer). [D]
+- Waiting for an opening hand with no end in sight is [a repeated Arena complaint](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/43539627-stuck-in-game-because-opponent-won-t-accept-starti). [P, several posts]
+
+Not found: how Arena or Magic Online run mulligans and votes.
+
+**Our table:** the strip says "Waiting for Cy", and the dwell keeps automatic passes from telling. Keep both. For choices every seat owes (opening hand, everyone discards, votes) the strip can name the seats still choosing, since owing is public; for priority it must not say more than now. [G]
