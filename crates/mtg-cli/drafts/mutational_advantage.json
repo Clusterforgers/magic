@@ -11,17 +11,25 @@
           "Spell": {
             "effects": [
               {
+                "Choose": {
+                  "from": { "Each": [{ "ControlledBy": "You" }, "HasAnyCounter"] },
+                  "count": {
+                    "min": { "Count": [{ "ControlledBy": "You" }, "HasAnyCounter"] },
+                    "max": { "Count": [{ "ControlledBy": "You" }, "HasAnyCounter"] }
+                  },
+                  "as": "those"
+                }
+              },
+              {
                 "Continuous": {
-                  "affected": { "Each": [{ "ControlledBy": "You" }, "HasAnyCounter"] },
+                  "affected": { "Bound": "those" },
                   "mods": [{ "AddKeyword": "Hexproof" }, { "AddKeyword": "Indestructible" }],
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "Shield": {
-                  "when": {
-                    "Damage": { "to": { "Each": [{ "ControlledBy": "You" }, "HasAnyCounter"] } }
-                  },
+                  "when": { "Damage": { "to": { "Bound": "those" } } },
                   "by": "Prevent",
                   "duration": "UntilEndOfTurn"
                 }

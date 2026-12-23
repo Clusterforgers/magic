@@ -86,7 +86,37 @@
               { "CopyCard": { "what": { "Bound": "e4" }, "as": "c4" } },
               { "CopyCard": { "what": { "Bound": "e5" }, "as": "c5" } },
               { "CopyCard": { "what": { "Bound": "e6" }, "as": "c6" } },
-              { "CopyCard": { "what": { "Bound": "e7" }, "as": "c7" } }
+              { "CopyCard": { "what": { "Bound": "e7" }, "as": "c7" } },
+              {
+                "ChooseWithin": {
+                  "from": {
+                    "Each": [
+                      { "In": "Exile" },
+                      {
+                        "AnyOf": [
+                          { "Is": { "Bound": "c0" } },
+                          { "Is": { "Bound": "c1" } },
+                          { "Is": { "Bound": "c2" } },
+                          { "Is": { "Bound": "c3" } },
+                          { "Is": { "Bound": "c4" } },
+                          { "Is": { "Bound": "c5" } },
+                          { "Is": { "Bound": "c6" } },
+                          { "Is": { "Bound": "c7" } }
+                        ]
+                      }
+                    ]
+                  },
+                  "within": { "TotalManaValueAtMost": 6 },
+                  "as": "chosen"
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "chosen" },
+                  "as": "card",
+                  "effects": [{ "CastFromZone": { "what": { "Bound": "card" }, "free": true } }]
+                }
+              }
             ]
           }
         }

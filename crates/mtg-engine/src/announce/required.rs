@@ -86,7 +86,8 @@ fn variants_at(
         }) {
             continue;
         }
-        let settled = at.map(|(state, player, id)| crate::price::settled(cost, state, player, id));
+        let settled =
+            at.map(|(state, player, id)| crate::price::settled(cost, state, player, id, None));
         let cost = r109_waterbend_as_mana(settled.as_ref().unwrap_or(cost))?;
         // "Waterbend {X}" alone is the X of the spell, which `x.rs` announces and adds.
         if cost.0.is_empty() {

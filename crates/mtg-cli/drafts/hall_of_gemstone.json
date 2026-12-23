@@ -10,7 +10,290 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep" } },
-            "effects": [{ "ChooseValue": { "who": "Triggering", "kind": "Color", "as": "color" } }]
+            "effects": [
+              {
+                "ChooseValue": {
+                  "who": "Triggering",
+                  "kind": { "Options": ["White", "Blue", "Black", "Red", "Green"] },
+                  "as": "color"
+                }
+              },
+              {
+                "If": {
+                  "condition": { "ChosenWord": { "name": "color", "word": "White" } },
+                  "then": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Blue", "to": "White" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Black", "to": "White" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Red", "to": "White" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Green", "to": "White" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": { "ChosenWord": { "name": "color", "word": "Blue" } },
+                  "then": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "White", "to": "Blue" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Black", "to": "Blue" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Red", "to": "Blue" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Green", "to": "Blue" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": { "ChosenWord": { "name": "color", "word": "Black" } },
+                  "then": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "White", "to": "Black" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Blue", "to": "Black" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Red", "to": "Black" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Green", "to": "Black" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": { "ChosenWord": { "name": "color", "word": "Red" } },
+                  "then": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "White", "to": "Red" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Blue", "to": "Red" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Black", "to": "Red" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Green", "to": "Red" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": { "ChosenWord": { "name": "color", "word": "Green" } },
+                  "then": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "White", "to": "Green" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Blue", "to": "Green" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Black", "to": "Green" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "ManaProduced": {
+                            "what": [{ "Type": "Land" }],
+                            "who": "EachPlayer",
+                            "change": { "Convert": { "from": "Red", "to": "Green" } }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

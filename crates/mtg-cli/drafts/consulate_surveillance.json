@@ -21,7 +21,11 @@
             "effects": [
               {
                 "Choose": {
-                  "from": { "Each": [{ "AnyOf": [{ "In": "Battlefield" }, { "In": "Stack" }] }] },
+                  "from": {
+                    "Each": [
+                      { "AnyOf": [{ "In": "Battlefield" }, { "In": "Stack" }, { "In": "Command" }] }
+                    ]
+                  },
                   "as": "source"
                 }
               },

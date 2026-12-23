@@ -10,59 +10,87 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep" } },
-            "if": {
-              "Compare": {
-                "left": {
-                  "Players": {
-                    "PlayersWhere": {
-                      "who": "EachPlayer",
-                      "test": {
-                        "All": [
-                          { "Not": { "Among": "Triggering" } },
-                          {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "Type": "Creature" }
-                                ]
-                              },
-                              "op": "Lt",
-                              "right": {
-                                "Count": [
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "Triggering" },
-                                  { "Type": "Creature" }
-                                ]
+            "targets": [
+              {
+                "what": {
+                  "ChosenBy": {
+                    "who": "TriggeringPlayer",
+                    "what": {
+                      "PlayerAmong": {
+                        "PlayersWhere": {
+                          "who": "EachPlayer",
+                          "test": {
+                            "All": [
+                              { "Not": { "Among": "TriggeringPlayer" } },
+                              {
+                                "Compare": {
+                                  "left": {
+                                    "Count": [
+                                      { "In": "Graveyard" },
+                                      { "OwnedBy": "You" },
+                                      { "Type": "Creature" }
+                                    ]
+                                  },
+                                  "op": "Lt",
+                                  "right": {
+                                    "Count": [
+                                      { "In": "Graveyard" },
+                                      { "OwnedBy": "TriggeringPlayer" },
+                                      { "Type": "Creature" }
+                                    ]
+                                  }
+                                }
                               }
-                            }
+                            ]
                           }
-                        ]
+                        }
                       }
                     }
                   }
-                },
-                "op": "Ge",
-                "right": 1
+                }
               }
-            },
+            ],
             "effects": [
               {
-                "Choose": {
-                  "who": "Triggering",
-                  "from": {
-                    "Each": [
-                      { "Type": "Creature" },
-                      { "In": "Graveyard" },
-                      { "OwnedBy": "Triggering" }
-                    ]
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "In": "Graveyard" },
+                          { "OwnedBy": { "Target": 0 } },
+                          { "Type": "Creature" }
+                        ]
+                      },
+                      "op": "Lt",
+                      "right": {
+                        "Count": [
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "TriggeringPlayer" },
+                          { "Type": "Creature" }
+                        ]
+                      }
+                    }
                   },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                  "then": [
+                    {
+                      "Choose": {
+                        "who": "Triggering",
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "In": "Graveyard" },
+                            { "OwnedBy": "Triggering" }
+                          ]
+                        },
+                        "count": { "min": 0, "max": 1 },
+                        "as": "picked"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "picked" }, "to": "Hand" } }
+                  ]
                 }
-              },
-              { "Move": { "what": { "Bound": "picked" }, "to": "Hand" } }
+              }
             ]
           }
         }

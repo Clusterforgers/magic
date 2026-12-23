@@ -27,12 +27,37 @@
             "effects": [
               { "Draw": { "count": 7 } },
               {
-                "RepeatEach": {
-                  "over": {
-                    "Each": [{ "Not": { "Type": "Land" } }, { "OwnedBy": "You" }, { "In": "Hand" }]
+                "RepeatWhile": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "In": "Hand" },
+                          { "OwnedBy": "You" },
+                          { "Not": { "Type": "Land" } }
+                        ]
+                      },
+                      "op": "Ge",
+                      "right": 1
+                    }
                   },
-                  "as": "card",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card" }, "free": true } }]
+                  "effects": [
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [
+                            { "In": "Hand" },
+                            { "OwnedBy": "You" },
+                            { "Not": { "Type": "Land" } }
+                          ]
+                        },
+                        "as": "spell"
+                      }
+                    },
+                    { "CastFromZone": { "what": { "Bound": "spell" }, "free": true } }
+                  ],
+                  "most": 100,
+                  "ask": "You"
                 }
               }
             ]

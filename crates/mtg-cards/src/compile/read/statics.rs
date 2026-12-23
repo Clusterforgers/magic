@@ -2640,6 +2640,10 @@ fn last_part(mods: &[Modification], plural: bool) -> (&[Modification], Option<St
             rest,
             Some("can't be blocked by more than one creature".to_owned()),
         ),
+        // "As long as enchanted creature is blue, it gets +1/+1 and can't be blocked." (df1)
+        Some((Modification::CantBeBlocked, rest)) if !rest.is_empty() => {
+            (rest, Some("can't be blocked".to_owned()))
+        }
         Some((Modification::SetCreatureTypes(types), rest))
             if types.is_empty() && !rest.is_empty() =>
         {

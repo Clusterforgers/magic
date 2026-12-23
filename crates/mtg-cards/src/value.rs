@@ -806,7 +806,8 @@ pub enum Amount {
     Largest {
         /// The players compared.
         who: Ref,
-        /// The objects counted for each, written for "you".
+        /// The objects counted for each, written for "you"; with no word on whose they are, those the player controls, or
+        /// owns in a zone other than the battlefield.
         of: Selector,
     },
     /// The smallest count of the objects the selector names among the players the reference names, each player taken as

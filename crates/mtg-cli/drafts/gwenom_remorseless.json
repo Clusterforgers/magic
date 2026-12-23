@@ -13,7 +13,20 @@
           "Triggered": {
             "when": { "Attacks": { "what": ["This"] } },
             "effects": [
-              { "Rule": { "rule": { "LookAtTopAnyTime": "You" }, "duration": "UntilEndOfTurn" } }
+              { "Rule": { "rule": { "LookAtTopAnyTime": "You" }, "duration": "UntilEndOfTurn" } },
+              {
+                "Rule": {
+                  "rule": {
+                    "MayCast": {
+                      "what": ["TopOfLibrary"],
+                      "from": "Library",
+                      "play": true,
+                      "rather": [{ "PayLife": { "Stat": { "of": "This", "stat": "ManaValue" } } }]
+                    }
+                  },
+                  "duration": "UntilEndOfTurn"
+                }
+              }
             ]
           }
         }

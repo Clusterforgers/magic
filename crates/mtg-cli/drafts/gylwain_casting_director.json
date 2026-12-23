@@ -22,7 +22,7 @@
                     {
                       "effects": [
                         {
-                          "CreateToken": {
+                          "R6602CreateAttached": {
                             "token": {
                               "Custom": {
                                 "name": "Royal Role",
@@ -42,16 +42,15 @@
                                 ]
                               }
                             },
-                            "as": "role"
+                            "to": "Triggering"
                           }
-                        },
-                        { "Attach": { "what": { "Bound": "role" }, "to": "Triggering" } }
+                        }
                       ]
                     },
                     {
                       "effects": [
                         {
-                          "CreateToken": {
+                          "R6602CreateAttached": {
                             "token": {
                               "Custom": {
                                 "name": "Sorcerer Role",
@@ -78,16 +77,15 @@
                                 ]
                               }
                             },
-                            "as": "role"
+                            "to": "Triggering"
                           }
-                        },
-                        { "Attach": { "what": { "Bound": "role" }, "to": "Triggering" } }
+                        }
                       ]
                     },
                     {
                       "effects": [
                         {
-                          "CreateToken": {
+                          "R6602CreateAttached": {
                             "token": {
                               "Custom": {
                                 "name": "Monster Role",
@@ -107,10 +105,9 @@
                                 ]
                               }
                             },
-                            "as": "role"
+                            "to": "Triggering"
                           }
-                        },
-                        { "Attach": { "what": { "Bound": "role" }, "to": "Triggering" } }
+                        }
                       ]
                     }
                   ]

@@ -1,0 +1,34 @@
+{
+  "oracle_id": "2aff9be5-f6d4-4cdd-ab59-20202bc2f144",
+  "name": "Peregrination",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Peregrination",
+      "oracle_fingerprint": "36d6633252b9f5bc11d3beceddaf79e7",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              {
+                "Search": {
+                  "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
+                  "count": { "min": 0, "max": 2 },
+                  "reveal": true,
+                  "as": "found"
+                }
+              },
+              { "Choose": { "from": { "Bound": "found" }, "as": "kept", "rest_as": "rest" } },
+              {
+                "Move": { "what": { "Bound": "kept" }, "to": { "Battlefield": { "tapped": true } } }
+              },
+              { "Move": { "what": { "Bound": "rest" }, "to": "Hand" } },
+              { "Shuffle": {} },
+              { "Scry": {} }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

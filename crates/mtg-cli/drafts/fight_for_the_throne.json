@@ -26,21 +26,16 @@
                     }
                   },
                   "this_turn": true,
-                  "effects": [
-                    {
-                      "If": {
-                        "condition": {
-                          "CountOf": {
-                            "subject": { "Each": ["Commander", { "ControlledBy": "You" }] },
-                            "selector": [],
-                            "op": "Ge",
-                            "right": 1
-                          }
-                        },
-                        "then": [{ "BecomeMonarch": {} }]
-                      }
+                  "effects": [{ "BecomeMonarch": {} }],
+                  "intervening_if": {
+                    "Compare": {
+                      "left": {
+                        "Count": ["Commander", { "OwnedBy": "You" }, { "ControlledBy": "You" }]
+                      },
+                      "op": "Ge",
+                      "right": 1
                     }
-                  ]
+                  }
                 }
               }
             ]
