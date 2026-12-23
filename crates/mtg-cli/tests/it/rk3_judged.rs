@@ -943,7 +943,7 @@ fn a_ban_on_abilities_of_creatures_leaves_cards_in_hand() -> Result<(), ScriptEr
             .hand(1, [strict("gempalm_polluter")]),
     )?;
     driver.pass()?;
-    assert!(!driver.offered_abilities("Gempalm Polluter")?.is_empty());
+    assert_eq!(driver.offered_abilities("Gempalm Polluter")?.len(), 1);
     Ok(())
 }
 
