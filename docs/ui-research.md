@@ -181,3 +181,17 @@ Not found: a controlled count of errors under undo against confirmation.
 Not found: any card client with a step counter for a cast.
 
 **Our table:** the pass button names the next step or the spell, forecasts stand on the cards and close on chance and hidden cards. Keep; this is the state of the art. Missing: during a cast of several steps nothing says what was chosen before. One line in the home, "Kicked · X = 3 · → Hill Giant", filled as the steps are answered, is enough; a step counter is not, because the number of steps is not known ahead. [G]
+
+## 11. Long card texts
+
+**Best known answer:** read the whole card in one large place, line by line, with the line that matters marked; explain a keyword beside it, not inside it.
+
+- Hearthstone's tests with casual players find [keywords put people off, plain sentences do not](https://us.forums.blizzard.com/en/hearthstone/t/rise-of-shadows-q-a-april-22-2019/4056?page=12). [D, numbers not shown]
+- Wizards speaks of understanding that falls sharply [from about twelve words](https://magic.wizards.com/en/news/making-magic/nuts-bolts-troubleshooting-2016-02-15). [D, internal, page uncertain]
+- Master Duel is blamed for walls of text and answers by [lighting the clause that activates](https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/YuGiOhMasterDuel) and by [numbering effects](https://ygorganization.com/maythe7thbewithyou/). [T]
+- Arena shows decorated cards in a standard frame on demand; a player asks for it [as the default](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/50705306-simplified-version-default), others for [larger text](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/47762843-barriers-to-play). [P, single posts]
+- Microsoft's guideline asks for text of [18 px on a PC at 1080p, scalable to 200 %](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/101). [expert consensus]
+
+Not found: reading times or font sizes measured in any card game.
+
+**Our table:** the preview sets the text line by line, marks what can be activated now and gives each keyword once; the asking card shows the asked clause. Keep. The 12 px floor for card text is far below the guideline: a text size setting for preview, panel and log is the gap.
