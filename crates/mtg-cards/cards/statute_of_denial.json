@@ -27,25 +27,7 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Draw": {} }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "Type": "Creature" },
-                          { "Color": "Blue" },
-                          { "ControlledBy": "You" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Discard": {} }]
+                  "then": [{ "Draw": {} }, { "Discard": {} }]
                 }
               }
             ]

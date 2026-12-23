@@ -7,7 +7,7 @@
       "name": "Curator of Destinies",
       "oracle_fingerprint": "e86d367f0ef90322ec060af80150ed21",
       "abilities": [
-        { "Rule": { "rule": { "CantBeCountered": "This" } } },
+        { "Rule": { "rule": { "CantBeCountered": "This" }, "from": "Stack" } },
         { "Keyword": "Flying" },
         {
           "Triggered": {

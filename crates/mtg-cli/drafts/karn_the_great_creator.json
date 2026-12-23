@@ -12,7 +12,12 @@
             "rule": {
               "Cant": {
                 "who": "EachPlayer",
-                "action": { "Activate": [{ "Type": "Artifact" }, { "ControlledBy": "Opponents" }] }
+                "action": {
+                  "ActivateKind": {
+                    "kind": "Every",
+                    "sources": [{ "Type": "Artifact" }, { "ControlledBy": "Opponents" }]
+                  }
+                }
               }
             }
           }

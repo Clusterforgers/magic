@@ -54,7 +54,7 @@
     "legacy": "legal",
     "pauper": "legal",
     "vintage": "legal",
-    "penny": "not_legal",
+    "penny": "legal",
     "commander": "legal",
     "oathbreaker": "legal",
     "standardbrawl": "not_legal",
@@ -109,13 +109,13 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 24524,
+  "edhrec_rank": 24723,
   "prices": {
-    "usd": "0.08",
-    "usd_foil": "0.37",
+    "usd": "0.11",
+    "usd_foil": "0.29",
     "usd_etched": null,
-    "eur": "0.11",
-    "eur_foil": "0.20",
+    "eur": "0.10",
+    "eur_foil": "0.21",
     "tix": "0.04"
   },
   "related_uris": {

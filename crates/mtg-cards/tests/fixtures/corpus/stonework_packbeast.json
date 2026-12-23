@@ -59,7 +59,7 @@
     "legacy": "legal",
     "pauper": "legal",
     "vintage": "legal",
-    "penny": "not_legal",
+    "penny": "legal",
     "commander": "legal",
     "oathbreaker": "legal",
     "standardbrawl": "not_legal",
@@ -115,8 +115,8 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 14704,
-  "penny_rank": 11221,
+  "edhrec_rank": 14439,
+  "penny_rank": 11364,
   "preview": {
     "source": "Alliestrasza",
     "source_uri": "https://twitter.com/Alliestrasza/status/1302704688022708224",
@@ -124,10 +124,10 @@
   },
   "prices": {
     "usd": "0.28",
-    "usd_foil": "0.16",
+    "usd_foil": "0.19",
     "usd_etched": null,
-    "eur": "0.04",
-    "eur_foil": "0.17",
+    "eur": "0.07",
+    "eur_foil": "0.16",
     "tix": "0.03"
   },
   "related_uris": {

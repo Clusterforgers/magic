@@ -49,7 +49,7 @@
   "keywords": [],
   "legalities": {
     "standard": "legal",
-    "future": "legal",
+    "future": "not_legal",
     "historic": "legal",
     "timeless": "legal",
     "gladiator": "legal",
@@ -115,19 +115,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 6478,
-  "penny_rank": 12868,
+  "edhrec_rank": 6865,
+  "penny_rank": 13037,
   "preview": {
     "source": "TCGplayer",
     "source_uri": "https://infinite.tcgplayer.com/article/Our-EXCLUSIVE-Duskmourn-House-of-Horror-Preview-Card/4f4cabde-265a-47c4-9b8a-88c1714b2ee5",
     "previewed_at": "2024-09-05"
   },
   "prices": {
-    "usd": "0.30",
-    "usd_foil": "0.38",
+    "usd": "0.35",
+    "usd_foil": "0.34",
     "usd_etched": null,
-    "eur": "0.17",
-    "eur_foil": "0.27",
+    "eur": "0.13",
+    "eur_foil": "0.22",
     "tix": "0.02"
   },
   "related_uris": {

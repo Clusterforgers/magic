@@ -22,7 +22,7 @@
               }
             },
             "from": "Graveyard",
-            "effects": [{ "LoseLife": { "who": { "ControllerOf": "Dealer" }, "amount": 5 } }]
+            "effects": [{ "LoseLife": { "who": "R115Causer", "amount": 5 } }]
           }
         }
       ]

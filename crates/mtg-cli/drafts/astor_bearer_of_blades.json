@@ -25,7 +25,7 @@
                   "as": "kept2"
                 }
               },
-              { "Reveal": { "what": { "Bound": "top" } } },
+              { "Reveal": { "what": { "Bound": "kept2" } } },
               { "Move": { "what": { "Bound": "kept2" }, "to": "Hand" } },
               {
                 "Move": {
