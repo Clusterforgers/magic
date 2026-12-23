@@ -3,6 +3,8 @@
 //! limit on the spell ([`limited`]), and a limit on the spell is written as the card with those qualities is, in the
 //! wordings that say "spell" ([`texts`]).
 
+use std::cell::Cell;
+
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -11,6 +13,27 @@ use crate::ability::Ability;
 const PICKED: &str = "mp1_picked";
 /// The name a written repeat gives the card of a pass.
 const PASS: &str = "mp1_card";
+
+thread_local! {
+    /// How many twins of [`texts`] are being written: their parts are written as the cards they speak of.
+    static TWINS: Cell<u32> = const { Cell::new(0) };
+}
+
+/// Counts a twin as being written while it lives.
+struct Twin;
+
+impl Twin {
+    fn begin() -> Twin {
+        TWINS.set(TWINS.get() + 1);
+        Twin
+    }
+}
+
+impl Drop for Twin {
+    fn drop(&mut self) {
+        TWINS.set(TWINS.get().saturating_sub(1));
+    }
+}
 
 /// What a text says the spell is limited by.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,7 +106,11 @@ pub(super) fn texts(
         let Ok(twin) = serde_json::from_value::<Ability>(twin) else {
             continue;
         };
-        for text in written(&twin) {
+        let wordings = {
+            let _writing = Twin::begin();
+            written(&twin)
+        };
+        for text in wordings {
             // The wording speaks of a spell, or it words another rule.
             let said = limited(&twin, &text).is_some_and(|same| {
                 serde_json::to_string(&same).is_ok_and(|same| !same.contains(PICKED))
@@ -93,7 +120,9 @@ pub(super) fn texts(
             }
         }
     }
-    if !limits {
+    if limits {
+        super::r119_01_wholes::r119_01_add_wholes(ability, &mut found);
+    } else {
         found.extend(written(ability));
     }
     (any || limits).then_some(found)
@@ -120,11 +149,11 @@ pub(crate) fn compiled(ability: &Ability, text: &str) -> Ability {
 
 /// Leaves out the wordings that limit the spell of an ability that limits the card.
 pub(super) fn keep_cards(ability: &Ability, texts: &mut Vec<String>) {
-    // A part of a twin of [`texts`] is written as the cards it speaks of.
-    if texts.iter().any(|text| {
-        let said = Said::of(text);
-        said.cast || said.condition
-    }) && !serde_json::to_string(ability).is_ok_and(|json| json.contains(PICKED))
+    if TWINS.get() == 0
+        && texts.iter().any(|text| {
+            let said = Said::of(text);
+            said.cast || said.condition
+        })
     {
         texts.retain(|text| limited(ability, text).is_none());
     }

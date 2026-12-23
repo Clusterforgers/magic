@@ -51,7 +51,7 @@ fn r6105_spawn_casts_spells_with_total_mana_value_ten(
     let spawn = driver.target_named("Primeval Spawn")?;
     driver.begin_cast("Into the Roil")?;
     let mut picked = false;
-    let mut cast = 0;
+    let mut cast = 0_usize;
     for _ in 0..120 {
         if picked && driver.state().stack().is_empty() {
             break;
