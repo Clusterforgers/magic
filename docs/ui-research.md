@@ -195,3 +195,19 @@ Not found: any card client with a step counter for a cast.
 Not found: reading times or font sizes measured in any card game.
 
 **Our table:** the preview sets the text line by line, marks what can be activated now and gives each keyword once; the asking card shows the asked clause. Keep. The 12 px floor for card text is far below the guideline: a text size setting for preview, panel and log is the gap.
+
+## 12. States cards leave behind
+
+**Best known answer:** the card wears a short sign, its large view says the whole, the source is named, and the sign goes the moment the effect ends.
+
+- Arena shows chosen values as "Chosen by" tags and had to [remove tags that stayed too long](https://mtgarena-support.wizards.com/hc/en-us/articles/35189384915476-Patch-Notes-2025-45-00). [D]
+- Arena tucks a card exiled by a permanent under it, and later [added whose it is](https://mtgarena-support.wizards.com/hc/en-us/articles/43247211334292-Patch-Notes-2025-53-0). [D]
+- Players cannot tell [which exiled cards may come back](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/50294361-can-t-decipher-which-card-in-exile-was-there-off-w). [P, one post]
+- Arena uses blue for text a card gained and gold for a rule that applies to it from elsewhere, because ["the Ring-bearer never actually gains those abilities"](https://magic.wizards.com/en/news/mtg-arena/the-ring-tempts-you-on-mtg-arena). [D]
+- Master Duel has [one list of the restrictions of this turn](https://ygorganization.com/master-duel-new-version-and-the-next-selection-pack/). [T, page inferred]
+- Hearthstone lists [each enchantment by name and text under the enlarged minion](https://hearthstone.wiki.gg/wiki/Enchantment). [T]
+- Large changes go unseen [when their motion is masked](https://www.cs.ubc.ca/~rensink/flicker/abs.97.3a.html). [M, very strong] So a state needs a standing sign, not only the moment.
+
+Not found: an "until end of turn" sign in any Magic client.
+
+**Our table:** "Modified by" with source and duration is already as good as Hearthstone's list. The gap is large: `ObjectView` and `PermanentView` have no field for a chosen name, colour, type or number, nor for the permanent a card is exiled with, so the client cannot show either. The log line is the only trace. This needs the view first, then a chip on the card ("Red", "Goblin", "2 under it") and a line in the preview; an exile list groups cards by the permanent that holds them and by "may be cast".
