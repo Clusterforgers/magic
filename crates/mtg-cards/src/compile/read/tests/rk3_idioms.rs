@@ -191,6 +191,10 @@ const PUT_WORTH: &str = r#"{"Stat":{"of":{"Bound":"put"},"stat":"ManaValue"}}"#;
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}},{"what":{"Another":{"what":{"Object":[{"Type":"Creature"}]},"earlier":[0]}}}],"effects":[{"MoveCounters":{"from":{"Target":0},"to":{"Target":1}}}]}}"#,
     "Move a counter from target creature onto another target creature."
 )]
+#[case::another_with_the_same_controller(
+    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}},{"what":{"Another":{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":{"ControllerOf":{"Target":0}}}]},"earlier":[0]}}}],"effects":[{"MoveCounters":{"from":{"Target":0},"to":{"Target":1},"counter":"+1/+1"}}]}}"#,
+    "Move a +1/+1 counter from target creature onto another target creature with the same controller."
+)]
 fn an_idiom_is_written_as_the_print_says_it(#[case] json: &str, #[case] text: &str) {
     let written = wordings(json);
     assert!(written.iter().any(|found| found == text), "{written:#?}");
@@ -248,6 +252,7 @@ fn an_idiom_is_written_as_the_print_says_it(#[case] json: &str, #[case] text: &s
 #[case::back_with_counters(&died(r#""HasAnyCounter""#, r#"{"Battlefield":{}}"#), "no counters")]
 #[case::a_must_is_no_may(&milled("", r#"{"Type":"Land"}"#), "then return a land card")]
 #[case::another_than_itself(r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}},{"what":{"Another":{"what":{"Object":[{"Type":"Creature"}]},"earlier":[1]}}}],"effects":[{"MoveCounters":{"from":{"Target":0},"to":{"Target":1}}}]}}"#, "another target")]
+#[case::another_of_yours(r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}},{"what":{"Another":{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]},"earlier":[0]}}}],"effects":[{"MoveCounters":{"from":{"Target":0},"to":{"Target":1},"counter":"+1/+1"}}]}}"#, "with the same controller")]
 fn a_near_miss_is_not(#[case] json: &str, #[case] never: &str) {
     let written = wordings(json);
     assert!(

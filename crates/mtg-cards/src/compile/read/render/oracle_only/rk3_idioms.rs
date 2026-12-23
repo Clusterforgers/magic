@@ -1014,6 +1014,10 @@ fn rk3_another_target(value: &Value) -> Vec<String> {
     wordings(plain)
         .into_iter()
         .filter(|text| text.matches("another target ").count() == 1)
+        .flat_map(|text| {
+            let same = text.replace(" its controller controls", " with the same controller");
+            [text, same]
+        })
         .collect()
 }
 
