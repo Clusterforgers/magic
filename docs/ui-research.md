@@ -283,3 +283,18 @@ Not found: how Magic Online or XMage choose attackers across several opponents.
 Not found: anything on Master Duel's phone layout.
 
 **Our table:** two boards, hand and answers at once, 44 px targets, an ability sheet at the foot. The hand and the decision bar take about 35 % of the height at 844 px while the viewer has nothing to do, and boards show about ten of twenty-nine cards. Change: when the viewer is not asked, the bar shrinks to the status line and the hand tucks to its names; both return with the question, in a place kept for them so that no board card moves under a finger. That conflicts with "nothing jumps", so it needs a test. A sheet hides the lower part of the board during a payment: the sources there stay reachable in the sheet, which is right.
+
+## 18. Teaching new players
+
+**Best known answer:** short, played rather than read, in context, skippable, and followed by an easy next step.
+
+- Eight tutorials in three games with over 45,000 players: up to [29 % more play time in the most complex game, nothing in the two simpler ones](https://grail.cs.washington.edu/projects/game-abtesting/chi2012/); help in context beat help up front. [M, strong sample, one complex game]
+- George Fan: [learn by doing, at most eight words on screen](https://gamedeveloper.com/design/gdc-2012-10-tutorial-tips-from-i-plants-vs-zombies-i-creator-george-fan), hints only for those who need them. [D]
+- Wizards' own first game is [two decks in a fixed order with a booklet turn by turn](https://magic.wizards.com/en/news/making-magic/starting-with-a-good-foundations-part-2). [D, 2024]
+- Arena players call the tutorial [too dense](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/50819231-the-new-tutorial-is-too-dense) and miss [a path after it](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/51606299-add-a-post-tutorial-roadmap-new-players-get-zero). [P, single posts]
+- What overloads beginners is the board, not strategy: Wizards [keeps board complexity low on common cards](https://magic.wizards.com/en/news/making-magic/new-world-order-2011-12-05). [D]
+- Tutorials that block what is not needed helped beginners recover less often from errors ([Carroll and Carrithers 1984](https://pure.psu.edu/en/publications/blocking-learner-error-states-in-a-training-wheels-system/)). [M, twelve people]
+
+Not found: how many players finish the tutorial of any card game.
+
+**Our table:** seven lessons of two to three minutes on a scripted table that holds back everything else follow this evidence closely. Keep. The gap is after the course: a first real game with a simple prebuilt deck against a bot, one press away, and one-time hints in real games (first trigger order, first stop) instead of more lessons.
