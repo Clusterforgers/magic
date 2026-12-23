@@ -226,3 +226,16 @@ Not found: an "until end of turn" sign in any Magic client.
 Not found: a measured smallest readable card; how XMage and Cockatrice group cards.
 
 **Our table:** it already joins both answers (grid, Focus, folded lands, stacks that open for a prompt). Seen at 1400x900 with four seats and forty permanents each: opponents' names are cut to three or four letters ("Win...", "Sel..."), and at 1280x720 with sixty permanents only one or two rows of each board show with "+36". Change: at that size a card shows its art or its key number rather than a name that cannot be read [G], and the "+N" count names what matters in it, such as attackers or legal targets. Every attacker and every legal target stays in view, never behind "+N".
+
+## 14. The stack and when to answer
+
+**Best known answer:** show the stack beside the board, never over it; offer "resolve all" that stops when something new arrives; let the player choose how often to be asked.
+
+- Arena's Resolve All [holds again when something new is added](https://mtgazone.com/1-01-00-patch-notes/). [D, 2022]
+- Magic Online's "Yield to All" [covers only what is on the stack now](https://www.mtgo.com/news/mtgo091625). [D, 2025]
+- Arena's stack [covers the cards beneath it](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/40528594-stack-cards-blocking-view-of-cards-beneath-them-on). [P, several posts]
+- Long trigger chains play one by one and [use up the other player's clock](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/40572571-opponents-triggers-counting-down-my-timer-after-i?page=2). [P, many posts]
+- Runeterra cuts windows by [three speeds](https://support.riotgames.com/en-us/legends-of-runeterra/gameplay/types-of-spell-cards-and-how-they-work); Hearthstone's Secrets [replace answers altogether](https://gamedeveloper.com/design/-iterate-fast-and-other-design-lessons-learned-from-i-hearthstone-i-). [D] Neither is open to Magic.
+- Master Duel has [Auto, On and Off](https://outof.games/realms/yugioh/guides/225-activation-confirmation-toggle-function-how-to-make-the-most-of-master-duels-prompts/); Auto asks too often, Off misses the moment. [T and P]
+
+**Our table:** the strip and the panel cover nothing, equal items fold, "Resolve all" stands beside Resolve, stack stops are a setting. Keep. Check two things: "Resolve all" stops when an opponent adds something, and a batch of equal triggers plays as one motion with a count.
