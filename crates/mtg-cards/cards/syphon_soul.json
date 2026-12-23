@@ -10,7 +10,7 @@
         {
           "Spell": {
             "effects": [
-              { "DealDamage": { "to": "Opponents", "amount": 2 } },
+              { "DealDamage": { "to": "OtherPlayers", "amount": 2 } },
               { "GainLife": { "amount": "DamageDealtThisWay" } }
             ]
           }

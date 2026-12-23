@@ -63,6 +63,7 @@ mod refute;
 mod rf1_judged;
 mod rk1_judged;
 mod rk2_judged;
+mod rk3_judged;
 mod semantic_audit;
 mod sg57_top_cast;
 mod t18a_propose_speed;

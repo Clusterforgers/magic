@@ -47,21 +47,14 @@ pub(super) fn w21a_graved(r: &mut Reader<'_>) -> Option<Vec<Pred>> {
     Some(preds)
 }
 
-/// A cost reduction sentence, and for a reduction of colored mana alone also the sentence with the rule it follows said
-/// after it (CR 601.2f: "This effect reduces only the amount of colored mana you pay.").
-pub(super) fn w21a_colored_only(
-    sentence: String,
-    change: crate::ability::CostChange,
-    mana: &crate::mana::ManaCostX,
-) -> Vec<String> {
-    let symbols = String::from(mana.clone());
-    let colored = mana.x() == 0
-        && !symbols.is_empty()
-        && !symbols.chars().any(|c| c.is_ascii_digit() || c == 'C');
-    let reminder = (change == crate::ability::CostChange::Reduce && colored).then(|| {
+/// A cost change sentence; one that reduces colored mana alone says so after it ("This effect reduces only the amount of
+/// colored mana you pay."), and only that one does.
+pub(super) fn w21a_colored_only(sentence: String, change: crate::ability::CostChange) -> String {
+    if change == crate::ability::CostChange::ReduceColored {
         format!("{sentence}. This effect reduces only the amount of colored mana you pay")
-    });
-    std::iter::once(sentence).chain(reminder).collect()
+    } else {
+        sentence
+    }
 }
 
 /// The suffixes and the zone of a phrase as `phrase_text` says them last: `GravedThisTurn` turns the zone into

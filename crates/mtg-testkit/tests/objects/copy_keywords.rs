@@ -1,4 +1,4 @@
-//! Goal: myriad, squad and ravenous play whole at tables of two, three and four seats: myriad asks its controller once (never at a table of two, where no other opponent exists) and makes a tapped token copy attacking each opponent other than the defending player, which deals combat damage, triggers nothing and is exiled at the end of combat, with nothing made when the answer is no; squad asks how many times to pay its cost up to what the lands can pay and makes a token copy for each payment, none for the copies themselves; ravenous puts X +1/+1 counters on the creature as it enters (a creature of 0/0 with none dies) and draws a card only when X is 5 or more; and the log replays to the live state.
+//! Goal: myriad, squad and ravenous play whole at tables of two, three and four seats: myriad asks its controller for each opponent other than the defending player (never at a table of two, where no other opponent exists) and makes a tapped token copy attacking each opponent other than the defending player, which deals combat damage, triggers nothing and is exiled at the end of combat, with nothing made when the answer is no; squad asks how many times to pay its cost up to what the lands can pay and makes a token copy for each payment, none for the copies themselves; ravenous puts X +1/+1 counters on the creature as it enters (a creature of 0/0 with none dies) and draws a card only when X is 5 or more; and the log replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common::{name_of, pid};
@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::value::CounterKind;
-use mtg_engine::choose::{NumberChoice, YesNoChoice};
+use mtg_engine::choose::{NumberChoice, OptionChoice};
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::turn::Step;
@@ -86,9 +86,10 @@ fn attack(driver: &mut Driver, defender: usize, yes: bool) -> Result<bool, Scrip
     let mut asked = false;
     for _ in 0..20 {
         match &driver.decision()?.kind {
-            DecisionKind::YesNo(_) => {
+            DecisionKind::ChooseOption(options) => {
                 asked = true;
-                driver.answer(Answer::YesNo(YesNoChoice(yes)))?;
+                let index = if yes { 0 } else { options.options.len() - 1 };
+                driver.answer(Answer::ChooseOption(OptionChoice(index)))?;
             }
             DecisionKind::Priority(_) if !driver.state().stack().is_empty() => {
                 driver.pass()?;

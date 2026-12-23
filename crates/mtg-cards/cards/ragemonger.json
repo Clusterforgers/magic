@@ -10,7 +10,7 @@
         {
           "CostModifier": {
             "applies_to": ["Spell", { "Subtype": "Minotaur" }, { "ControlledBy": "You" }],
-            "change": "Reduce",
+            "change": "ReduceColored",
             "mana": "{B}{R}"
           }
         }

@@ -26,7 +26,7 @@
                       "spend_as": "AnyType"
                     }
                   },
-                  "duration": "Forever"
+                  "duration": "UntilEndOfTurn"
                 }
               },
               {

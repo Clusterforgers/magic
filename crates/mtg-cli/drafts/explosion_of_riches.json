@@ -19,7 +19,7 @@
               },
               {
                 "RepeatEach": {
-                  "over": "Opponents",
+                  "over": "OtherPlayers",
                   "as": "player",
                   "effects": [
                     {

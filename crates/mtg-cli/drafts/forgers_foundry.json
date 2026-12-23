@@ -63,10 +63,9 @@
             "timing": "Sorcery",
             "effects": [
               {
-                "RepeatEach": {
-                  "over": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
-                  "as": "card",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card" }, "free": true } }]
+                "P160CastWithin": {
+                  "from": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "free": true
                 }
               }
             ]

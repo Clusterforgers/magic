@@ -101,7 +101,8 @@ pub fn warp_riders() -> Vec<Ability> {
             rule: GameRule::MayCast(CastPermission {
                 rather: None,
                 who: Ref::You,
-                what: Selector::default(),
+                // "On a later turn": never in the turn it was exiled in, also with flash.
+                what: Selector(vec![Pred::Not(Box::new(Pred::ArrivedThisTurn))]),
                 from: Some(ZoneKind::Exile),
                 free: false,
                 flash: false,

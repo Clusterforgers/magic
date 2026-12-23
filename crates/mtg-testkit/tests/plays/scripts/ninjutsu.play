@@ -1,0 +1,78 @@
+=== ninjutsu in the first strike step: the Ninja deals regular damage to the player its forerunner attacked
+players 4
+bf 0 White Knight; Island*2
+hand 0 Ninja of the Deep Hours
+do
+until Att
+attack White Knight>2
+until First
+life 2 18
+act Ninja of the Deep Hours
+settle
+attacking Ninja of the Deep Hours>2
+tapped Ninja of the Deep Hours
+until Dmg
+settle
+y
+life 2 16
+size hand 0 2
+=== ninjutsu after blocks
+players 4
+bf 0 Grizzly Bears; Island*2
+hand 0 Ninja of the Deep Hours
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+act Ninja of the Deep Hours
+settle
+attacking Ninja of the Deep Hours>1
+size hand 0 1
+=== commander ninjutsu from the command zone, without the tax, and again
+players 4
+commander
+cmd 0 Yuriko, the Tiger's Shadow
+bf 0 Memnite; Island*3; Swamp*3
+lib 0 Colossal Dreadmaw
+do
+until Att
+attack Memnite>3
+until Blk
+act Yuriko, the Tiger's Shadow
+settle
+until Dmg
+settle
+life 1 34
+life 2 34
+life 3 33
+size hand 0 2
+=== a planeswalker is attacked: the Ninja attacks it too, and nothing once it is gone
+players 4
+bf 0 Grizzly Bears; Island*2; Mountain
+bf 1 Jace Beleren
+hand 0 Ninja of the Deep Hours; Lightning Bolt
+do
+until Att
+attack Grizzly Bears>Jace Beleren
+until Blk
+act Ninja of the Deep Hours
+settle
+attacking Ninja of the Deep Hours>Jace Beleren
+until Dmg
+settle
+on Jace Beleren loyalty 1
+size hand 0 2
+=== a stolen creature returned for ninjutsu goes to its owner's hand
+players 4
+bf 0 Island*2; Mind Control !a1.0
+bf 1 Grizzly Bears
+at 5 0 Main1
+hand 0 Ninja of the Deep Hours
+do
+until Att
+attack Grizzly Bears>2
+until Blk
+act Ninja of the Deep Hours
+settle
+zone hand 1 Forest; Grizzly Bears
+attacking Ninja of the Deep Hours>2

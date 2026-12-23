@@ -1,0 +1,64 @@
+=== crewed by a summoning sick creature, blocks, ends as no creature
+players 4
+bf 0 Smuggler's Copter; Llanowar Elves !s
+do
+act Smuggler's Copter
+settle
+tapped Llanowar Elves
+until Att
+attack Smuggler's Copter>1
+settle
+n
+until Main2
+life 1 17
+until 2.Main1
+isnt Smuggler's Copter Creature
+=== a Vehicle that is a creature does not crew itself
+players 4
+bf 0 Smuggler's Copter; Llanowar Elves; Grizzly Bears
+do
+act Smuggler's Copter
+cards Llanowar Elves; Grizzly Bears
+settle
+refuse act Smuggler's Copter
+=== a crewed Vehicle that changes control stays a creature
+players 4
+bf 0 Smuggler's Copter; Llanowar Elves
+bf 1 Mountain*5
+hand 1 Act of Aggression
+do
+act Smuggler's Copter
+settle
+pass
+cast Act of Aggression > Smuggler's Copter
+settle
+count 1 Smuggler's Copter 1
+pt Smuggler's Copter 3/3
+=== a planeswalker's loyalty crews Heart of Kiran
+players 4
+bf 0 Heart of Kiran; Jace Beleren; Colossal Dreadmaw
+do
+act Heart of Kiran
+settle
+is Heart of Kiran Creature
+=== saddle is a sorcery
+players 4
+bf 0 Bridled Bighorn; Grizzly Bears
+do
+until Att
+attack Bridled Bighorn>1
+stack 0
+cannot Bridled Bighorn
+=== station with a summoning sick creature, and the threshold with counters
+players 4
+bf 0 The Seriema; Colossal Dreadmaw !s; Memnite
+do
+act The Seriema
+cards Colossal Dreadmaw
+settle
+on The Seriema charge 6
+isnt The Seriema Creature
+act The Seriema
+settle
+pt The Seriema 5/5
+is The Seriema Flying

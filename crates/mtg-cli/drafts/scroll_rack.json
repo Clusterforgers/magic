@@ -21,7 +21,7 @@
                   "as": "picked"
                 }
               },
-              { "Exile": { "what": { "Bound": "picked" }, "as": "exiled2" } },
+              { "ExileHidden": { "what": { "Bound": "picked" }, "held": true, "as": "exiled2" } },
               { "LookAtTop": { "count": { "Bound": "exiled2~moved" }, "as": "top3" } },
               {
                 "Move": {

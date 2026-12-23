@@ -197,6 +197,9 @@ pub struct TurnState {
     /// Whether the turn was ended by an effect (CR 723): the cleanup step began while a spell or ability resolved, and no
     /// player gets priority when it finishes.
     pub(crate) ending: bool,
+    /// The players who left the game, each with the number of the last turn that began past their seat: where a turn of theirs
+    /// would have begun (CR 800.4m).
+    pub(crate) passed: Vec<(PlayerId, u32)>,
 }
 
 // The fields a game without extra turns or phases never sets add nothing, so such a game hashes as it did before.
@@ -241,6 +244,9 @@ impl Hash for TurnState {
         if self.ending {
             self.ending.hash(state);
         }
+        if !self.passed.is_empty() {
+            self.passed.hash(state);
+        }
     }
 }
 
@@ -268,7 +274,15 @@ impl TurnState {
             r306_seen: 0,
             r306_again: 0,
             ending: false,
+            passed: Vec::new(),
         }
+    }
+
+    /// Whether a turn of `player`, who left the game, would have begun after turn `began` (CR 800.4m).
+    pub(crate) fn passed_since(&self, player: PlayerId, began: u32) -> bool {
+        self.passed
+            .iter()
+            .any(|(seat, number)| *seat == player && *number > began)
     }
 
     /// Turn number, starting at 1 (0 before the first turn).

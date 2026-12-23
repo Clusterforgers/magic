@@ -5,7 +5,7 @@
 //! A record names an object only while the object is public (a permanent, a spell, a card in a graveyard or in exile face up).
 //! A hidden object leaves a record with no object: it counts, and no filter on a characteristic selects it.
 
-use mtg_cards::refs::{Ref, Selector};
+use mtg_cards::refs::{Pred, Ref, Selector};
 use mtg_cards::value::TallyEvent;
 use mtg_core::ids::{ObjectId, PlayerId};
 
@@ -135,9 +135,11 @@ const fn weighs(event: TallyEvent) -> bool {
     )
 }
 
-/// The kinds that count the creatures that did it rather than the times.
-const fn once_per_object(event: TallyEvent) -> bool {
+/// Whether the creatures that did it are counted rather than the times: always but for a filter that names one object,
+/// whose times are counted ("for each time it has attacked this turn").
+fn once_per_object(event: TallyEvent, filter: &Selector) -> bool {
     matches!(event, TallyEvent::Attacked | TallyEvent::Blocked)
+        && !matches!(filter.0.as_slice(), [Pred::Is(_)])
 }
 
 /// Whether the kind is one of the turn's records rather than of the snapshot log.
@@ -341,7 +343,7 @@ impl Scope<'_> {
                     .shot
                     .as_ref()
                     .is_some_and(|shot| scope.selects(filter, shot.reference()).unwrap_or(false));
-            let again = once_per_object(event)
+            let again = once_per_object(event, filter)
                 && record.subject.is_some_and(|subject| {
                     let known = seen.contains(&subject);
                     seen.push(subject);

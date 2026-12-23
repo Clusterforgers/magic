@@ -30,6 +30,7 @@
                 "CastFromZone": {
                   "what": { "Bound": "found" },
                   "free": true,
+                  "at_most": { "ManaSpent": { "of": null } },
                   "otherwise": [{ "Move": { "what": { "Bound": "found" }, "to": "Hand" } }]
                 }
               },

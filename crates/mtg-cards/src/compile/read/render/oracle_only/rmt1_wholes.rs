@@ -51,7 +51,7 @@ const RMT1_WHOLES: [(&str, &str); 34] = [
         "Whenever this creature becomes the target of a spell an opponent controls, counter that spell unless its controller discards a card.",
     ),
     (
-        r#"{"Loyalty":{"cost":{"Minus":2},"targets":[{"what":{"Object":[{"Type":"Artifact"},{"ControlledBy":"You"}]}},{"what":{"Object":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"}]},{"ControlledBy":"You"}]}}],"effects":[{"BecomeCopy":{"what":{"Target":0},"of":{"Target":1},"except":[{"AddType":"Artifact"}],"duration":"UntilEndOfTurn"}}]}}"#,
+        r#"{"Loyalty":{"cost":{"Minus":2},"targets":[{"what":{"Object":[{"Type":"Artifact"},{"ControlledBy":"You"}]}},{"what":{"Another":{"what":{"Object":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"}]},{"ControlledBy":"You"}]},"earlier":[0]}}}],"effects":[{"BecomeCopy":{"what":{"Target":0},"of":{"Target":1},"except":[{"AddType":"Artifact"}],"duration":"UntilEndOfTurn"}}]}}"#,
         "−2: Target artifact you control becomes a copy of another target artifact or creature you control until end of turn, except it's an artifact in addition to its other types.",
     ),
     (

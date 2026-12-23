@@ -24,7 +24,12 @@ fn sacrifice(who: &str, count: u32, kind: &str) -> String {
 )]
 #[case::one_artifact("EachPlayer", 1, "Artifact", "Each player sacrifices an artifact.")]
 #[case::each_opponent("Opponents", 2, "Creature", "Each opponent sacrifices two creatures.")]
-#[case::each_other_player("Opponents", 1, "Creature", "Each other player sacrifices a creature.")]
+#[case::each_other_player(
+    "OtherPlayers",
+    1,
+    "Creature",
+    "Each other player sacrifices a creature."
+)]
 fn a_sacrifice_by_every_player_reads_with_the_number_and_the_plural(
     #[case] who: &str,
     #[case] count: u32,

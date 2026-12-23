@@ -35,24 +35,19 @@
                               },
                               "counter": "+1/+1"
                             }
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "If": {
-                        "condition": "Performed",
-                        "then": [
-                          {
-                            "PutCounters": {
-                              "on": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                              "counter": "+1/+1"
-                            }
-                          }
+                          },
+                          { "Bind": { "what": { "Bound": "opp" }, "as": "accepted", "adds": true } }
                         ]
                       }
                     }
                   ]
+                }
+              },
+              {
+                "PutCounters": {
+                  "on": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                  "counter": "+1/+1",
+                  "count": { "Players": { "Bound": "accepted" } }
                 }
               }
             ]

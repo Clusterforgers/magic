@@ -236,3 +236,51 @@ fn a_back_face_spell_is_that_face_on_the_battlefield_and_the_front_face_after_it
     assert_eq!(driver.state().object(id).unwrap().face(), None);
     Ok(())
 }
+
+/// A land with an Adventure for {0} that gains 1 life.
+fn harbor() -> std::sync::Arc<mtg_cards::CardDefinition> {
+    let gain: mtg_cards::ability::Ability =
+        serde_json::from_str(r#"{"Spell":{"effects":[{"GainLife":{"amount":1}}]}}"#).unwrap();
+    let land = mtg_cards::CardDefinition::new("Harbor").with_type(CardType::Land);
+    let voyage = mtg_cards::CardDefinition::new("Voyage")
+        .with_type(CardType::Sorcery)
+        .with_mana_cost(mtg_testkit::cards::cost(0, &[]))
+        .with_rules(gain);
+    std::sync::Arc::new(
+        land.clone()
+            .with_faces(mtg_cards::definition::Layout::Adventure, vec![land, voyage]),
+    )
+}
+
+#[rstest]
+#[case::with_a_land_play_left(false)]
+#[case::after_another_land(true)]
+fn a_land_on_an_adventure_is_played_from_exile(#[case] played: bool) -> Result<(), ScriptError> {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .library(0, vec![forest(); 12])
+            .library(1, vec![forest(); 12])
+            .hand(0, [harbor(), forest()]),
+    )?;
+    if played {
+        driver.play_land("Forest")?;
+    }
+    driver.begin_cast("Harbor")?;
+    if !matches!(driver.decision()?.kind, DecisionKind::Priority(_)) {
+        pay(&mut driver)?;
+    }
+    resolve(&mut driver)?;
+    assert_eq!(driver.state().player(pid(0)).unwrap().life(), 21);
+    let card = in_zone(&driver, Zone::Exile, "Harbor").expect("exiled on an adventure");
+    let DecisionKind::Priority(options) = &driver.decision()?.kind else {
+        panic!("priority is asked");
+    };
+    assert_eq!(options.playable_lands.contains(&card), !played);
+    assert!(!options.castable.contains(&card), "a land is never cast");
+    if !played {
+        driver.play_land("Harbor")?;
+        assert!(in_zone(&driver, Zone::Battlefield, "Harbor").is_some());
+        assert_eq!(driver.state().object(card).unwrap().on_adventure(), None);
+    }
+    Ok(())
+}

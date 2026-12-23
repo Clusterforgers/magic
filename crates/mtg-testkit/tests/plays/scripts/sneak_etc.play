@@ -1,0 +1,94 @@
+=== sneak: cast in the declare blockers step returning an unblocked attacker, it enters attacking the same player
+players 4
+bf 0 Memnite; Swamp*4
+hand 0 Foot Ninjas
+do
+until Att
+attack Memnite>2
+until Blk
+cast Foot Ninjas
+settle
+attacking Foot Ninjas>2
+tapped Foot Ninjas
+zone hand 0 Memnite
+life 0 23
+until 2.Main1
+life 2 15
+=== sneak a sorcery: at that time only
+players 4
+bf 0 Memnite; Island
+hand 0 Donatello's Technique
+lib 0 Forest*4
+do
+refuse cast Donatello's Technique
+until Att
+attack Memnite>2
+until Blk
+cast Donatello's Technique
+settle
+size hand 0 3
+=== experience of a player, not of the creature
+players 4
+bf 0 Kalemne, Disciple of Iroas; Forest*6
+hand 0 Colossal Dreadmaw
+do
+cast Colossal Dreadmaw
+settle
+counters 0 experience 1
+pt Kalemne, Disciple of Iroas 4/4
+=== Sunfall: tokens count, a commander exiled counts, indestructible is no matter, the Incubator transforms
+players 4
+bf 0 Plains*7; Memnite; Darksteel Myr
+bf 1 Grizzly Bears
+hand 0 Sunfall
+do
+cast Sunfall
+settle
+on Incubator +1/+1 3
+act Incubator
+settle
+pt Phyrexian Token 3/3
+=== Sunfall with no creatures: an Incubator without counters dies as it transforms
+players 4
+bf 0 Plains*7
+hand 0 Sunfall
+do
+cast Sunfall
+settle
+act Incubator
+settle
+count 0 Phyrexian Token 0
+=== connive: a nonland gives a counter, a land not, an empty library and hand nothing
+players 4
+bf 0 Island*8
+hand 0 Echo Inspector; Echo Inspector; Memnite
+lib 0 Forest*9
+do
+cast Echo Inspector
+settle
+cards Memnite
+settle
+pt Echo Inspector 3/4
+cast Echo Inspector
+settle
+cards Forest
+settle
+pt Echo Inspector~2 2/3
+=== a Spacecraft stationed with toughness no matter, counters kept, no creature under its number
+players 4
+bf 0 Galvanizing Sawship; Darksteel Myr; Grizzly Bears; Runeclaw Bear
+do
+act Galvanizing Sawship
+settle
+cards Darksteel Myr
+settle
+on Galvanizing Sawship charge 0
+act Galvanizing Sawship
+cards Grizzly Bears
+settle
+isnt Galvanizing Sawship Creature
+act Galvanizing Sawship
+settle
+on Galvanizing Sawship charge 4
+is Galvanizing Sawship Creature
+is Galvanizing Sawship Haste

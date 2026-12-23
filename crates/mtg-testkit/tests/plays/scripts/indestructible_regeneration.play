@@ -1,0 +1,74 @@
+=== lethal damage and destruction pass over an indestructible creature, toughness 0 and the legend rule do not
+players 4
+bf 0 Darksteel Myr; Swamp*8
+hand 0 Damnation; Disfigure
+do
+cast Damnation
+settle
+count 0 Darksteel Myr 1
+cast Disfigure > Darksteel Myr
+settle
+zone gy 0 Darksteel Myr; Damnation; Disfigure
+=== indestructible until end of turn with lethal damage marked: safe through the cleanup step
+players 4
+bf 0 Grizzly Bears; Forest
+bf 1 Mountain
+hand 0 Withstand Death
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > Grizzly Bears
+pass
+pass
+pass
+cast Withstand Death > Grizzly Bears
+settle
+damaged Grizzly Bears 3
+until 2.Upkeep
+count 0 Grizzly Bears 1
+damaged Grizzly Bears 0
+=== a regeneration shield: tapped, damage removed, out of combat, once
+players 4
+bf 0 Drudge Skeletons; Swamp*2
+bf 1 Grizzly Bears; Runeclaw Bear
+at 2 1 Main1
+do
+until Att
+attack Grizzly Bears>0
+until Blk
+block Drudge Skeletons>Grizzly Bears
+pass
+pass
+pass
+act Drudge Skeletons
+settle
+until Main2
+count 0 Drudge Skeletons 1
+tapped Drudge Skeletons
+damaged Drudge Skeletons 0
+life 0 20
+=== a spell that forbids regeneration passes the shield
+players 4
+bf 0 Drudge Skeletons; Swamp*2
+bf 1 Plains*4
+hand 1 Wrath of God
+at 2 1 Main1
+do
+pass
+pass
+pass
+act Drudge Skeletons
+settle
+cast Wrath of God
+settle
+zone gy 0 Drudge Skeletons
+=== a shield does not save from sacrifice, -1/-1 or the exile, and is used before a second destruction
+players 4
+bf 0 Drudge Skeletons; Swamp*6
+hand 0 Disfigure
+do
+act Drudge Skeletons
+settle
+cast Disfigure > Drudge Skeletons
+settle
+zone gy 0 Drudge Skeletons; Disfigure

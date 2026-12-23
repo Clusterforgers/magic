@@ -1308,13 +1308,13 @@ fn modifier(
     if p.has("Color") && ctx.oracle.contains("(or {1})") {
         return unmapped("key:Static.CostModifier.Color-or-generic");
     }
-    // "This effect reduces only the amount of colored mana you pay": a reduction of coloured symbols never takes generic
-    // mana, which is how the engine reduces every coloured symbol.
-    match p.get("IgnoreGeneric") {
-        None => {}
-        Some("True") if change == "Reduce" && p.has("Color") => {}
+    // "This effect reduces only the amount of colored mana you pay": a reduction of its own kind; any other takes generic
+    // mana once the cost has no symbol of the colour left.
+    let change = match p.get("IgnoreGeneric") {
+        None => change,
+        Some("True") if change == "Reduce" && p.has("Color") => "ReduceColored",
         Some(_) => return unmapped("key:Static.CostModifier.IgnoreGeneric"),
-    }
+    };
     let symbol = match p.get("Color") {
         None => "{1}".to_owned(),
         Some(color @ ("W" | "U" | "B" | "R" | "G")) => format!("{{{color}}}"),

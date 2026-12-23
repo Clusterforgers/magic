@@ -120,8 +120,12 @@ impl LoyaltyCost {
 pub enum CostChange {
     /// Costs more.
     Increase,
-    /// Costs less (generic mana only, CR 601.2f).
+    /// Costs less (CR 601.2f): generic mana takes generic mana, a colored symbol one symbol of its color and, once the
+    /// cost has none left, one generic mana (CR 118.7c, 118.7d).
     Reduce,
+    /// Costs less, each colored symbol of the mana taking one symbol of its color and nothing else: "This effect reduces
+    /// only the amount of colored mana you pay." Spells only.
+    ReduceColored,
     /// Costs less, each colored symbol of the mana taking one symbol of its color or else one generic mana (CR 601.2f):
     /// "costs {U} (or {1}) less to cast". Spells only.
     R122ReduceOrGeneric,
@@ -630,6 +634,26 @@ impl Ability {
             | Ability::Loyalty { effects, .. }
             | Ability::Triggered { effects, .. } => Some(effects),
             _ => None,
+        }
+    }
+
+    /// Whether this is a triggered ability with no targets that triggers on a tap for mana and could add mana (CR 605.1b).
+    pub fn is_triggered_mana_ability(&self) -> bool {
+        let adds = |effect: &Effect| match effect {
+            Effect::AddMana { .. } => true,
+            Effect::May { effects, .. } => {
+                effects.iter().any(|e| matches!(e, Effect::AddMana { .. }))
+            }
+            _ => false,
+        };
+        match self {
+            Ability::Triggered {
+                when: TriggerPattern::TappedForMana { .. },
+                targets,
+                effects,
+                ..
+            } => targets.is_empty() && effects.iter().any(adds),
+            _ => false,
         }
     }
 

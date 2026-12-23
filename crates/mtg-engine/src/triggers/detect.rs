@@ -1385,7 +1385,10 @@ fn about_players_and_permanents(
             // Damage to a player makes them lose that much life (CR 120.3a), unless it is infect (poison counters, CR 120.3b)
             // or a rule says it causes none.
             if let DamageTarget::Player(player) = target
-                && !matches!(form, DamageForm::Infect | DamageForm::NoLifeLoss)
+                && !matches!(
+                    form,
+                    DamageForm::Infect | DamageForm::NoLifeLoss | DamageForm::CountersApart
+                )
             {
                 // A life floor lets damage take less life than it deals (CR 614.1): the trigger sees the life lost.
                 let lost = super::life_floor::damage_lost(
@@ -3140,7 +3143,14 @@ fn e16a_first_discards(post: &GameState, members: &[Happened], member: &Happened
 const fn names_players(to: Option<&Ref>) -> bool {
     matches!(
         to,
-        Some(Ref::EachPlayer | Ref::Opponents | Ref::You | Ref::Defending | Ref::Chosen)
+        Some(
+            Ref::EachPlayer
+                | Ref::Opponents
+                | Ref::OtherPlayers
+                | Ref::You
+                | Ref::Defending
+                | Ref::Chosen
+        )
     )
 }
 
@@ -3680,6 +3690,29 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
         after: Some(post),
         ..Used::default()
     };
+    match super::counter_putters::by_putter(used.caused, events) {
+        None => detect_caused(pre, events, post, &mut found, &mut used),
+        Some((rest, others)) => {
+            detect_caused(pre, &rest, post, &mut found, &mut used);
+            for (caused, counters) in others {
+                used.caused = Some(caused);
+                detect_caused(pre, &counters, post, &mut found, &mut used);
+            }
+        }
+    }
+    // A player who lost with the same events triggers nothing, though the state looked back at has them alive (CR 800.4a).
+    found.retain(|triggered| post.is_alive(triggered.controller));
+    found
+}
+
+/// Adds the triggered abilities that trigger on `events`, which the one cause in `used` caused.
+fn detect_caused(
+    pre: &GameState,
+    events: &[Event],
+    post: &GameState,
+    found: &mut Vec<Triggered>,
+    used: &mut Used,
+) {
     let all = happenings(pre, events, post);
     let (before, after) = (OnceCell::new(), OnceCell::new());
     for happened in &all {
@@ -3689,10 +3722,10 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
             (post, after.get_or_init(|| Watchers::of(post)))
         };
         let first = found.len();
-        permanents(state, watching, happened, &mut found, &mut used);
-        elsewhere(state, happened, &mut found, &mut used);
-        delayed(state, post, happened, &mut found, &mut used);
-        forbid_triggers(state, happened, &mut found, first);
+        permanents(state, watching, happened, found, used);
+        elsewhere(state, happened, found, used);
+        delayed(state, post, happened, found, used);
+        forbid_triggers(state, happened, found, first);
     }
     // The events of the batch together, after each of them: what looks back is judged against `pre`, the rest `post`.
     let (back, forward): (Vec<Happened>, Vec<Happened>) =
@@ -3704,19 +3737,16 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
             let together = Happened::Batch(members);
             let watching = watching.get_or_init(|| Watchers::of(state));
             let first = found.len();
-            permanents(state, watching, &together, &mut found, &mut used);
-            elsewhere(state, &together, &mut found, &mut used);
+            permanents(state, watching, &together, found, used);
+            elsewhere(state, &together, found, used);
             // A delayed trigger waits for a batch as a printed one does ("whenever that creature deals damage this turn").
-            delayed(state, post, &together, &mut found, &mut used);
-            forbid_triggers(state, &together, &mut found, first);
+            delayed(state, post, &together, found, used);
+            forbid_triggers(state, &together, found, first);
         }
     }
     if let [back, forward] = starts[..] {
-        super::w15b_join::w15b_join_passes(&mut found, back, forward);
+        super::w15b_join::w15b_join_passes(found, back, forward);
     }
-    // A player who lost with the same events triggers nothing, though the state looked back at has them alive (CR 800.4a).
-    found.retain(|triggered| post.is_alive(triggered.controller));
-    found
 }
 
 /// The attackers of each player and of the planeswalkers that player controls, grouped by that player in the order they

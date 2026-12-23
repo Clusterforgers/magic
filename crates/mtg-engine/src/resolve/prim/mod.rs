@@ -8,6 +8,7 @@
 mod adapt;
 mod add_mana;
 mod add_phase;
+mod aims;
 mod amass;
 mod attach;
 mod become_copy;

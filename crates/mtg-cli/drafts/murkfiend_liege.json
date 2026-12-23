@@ -42,7 +42,7 @@
                   { "AnyOf": [{ "Color": "Green" }, { "Color": "Blue" }] },
                   { "ControlledBy": "You" }
                 ],
-                "whose": "Opponents"
+                "whose": "OtherPlayers"
               }
             }
           }

@@ -10,7 +10,7 @@
         {
           "Spell": {
             "effects": [
-              { "Discard": { "who": "Opponents", "as": "d" } },
+              { "Discard": { "who": "OtherPlayers", "as": "d" } },
               { "Draw": { "count": { "Bound": "d~moved" } } }
             ]
           }

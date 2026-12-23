@@ -1,0 +1,62 @@
+=== Panharmonicon doubles one's own trigger, not a replacement; with Yarok three times
+players 4
+bf 0 Panharmonicon; Yarok, the Desecrated; Island*5
+hand 0 Mulldrifter
+do
+cast Mulldrifter
+opt 0
+settle
+size hand 0 6
+=== Torpor Orb: a creature's own and others' triggers, a land's landfall goes on
+players 4
+bf 0 Torpor Orb; Island*5; Tireless Tracker; Soul Warden
+hand 0 Mulldrifter; Forest
+do
+cast Mulldrifter
+opt 0
+settle
+size hand 0 1
+life 0 20
+land Forest
+settle
+count 0 Clue 1
+=== a creature that enters with others sees them, and the opponents' too
+players 4
+bf 0 Swamp*5
+gy 0 Soul Warden; Grizzly Bears
+gy 1 Soul Warden; Memnite; Runeclaw Bear
+hand 0 Living Death
+do
+cast Living Death
+settle
+life 0 24
+life 1 24
+=== Omnath: the second and the third land in a turn, one resolving after the other
+players 4
+bf 0 Omnath, Locus of Creation; Forest*3
+bf 1 Jace Beleren !l5
+hand 0 Harrow; Forest
+lib 0 Forest*4
+do
+land Forest
+settle
+life 0 24
+cast Harrow
+settle
+life 0 24
+=== Scute Swarm copies itself: each copy triggers later
+players 4
+bf 0 Scute Swarm; Forest*5
+hand 0 Forest
+do
+land Forest
+settle
+count 0 Scute Swarm 2
+=== a landfall trigger that lasts when the creature is gone
+players 4
+bf 0 Lotus Cobra; Forest
+hand 0 Forest
+do
+land Forest
+settle
+ask choose-option 0

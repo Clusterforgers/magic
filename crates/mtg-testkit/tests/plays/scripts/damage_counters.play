@@ -1,0 +1,135 @@
+=== Vorinclex doubles the poison of infect
+players 4
+bf 0 Vorinclex, Monstrous Raider; Blighted Agent; Bilious Skulldweller
+do
+until Att
+attack Blighted Agent>1; Bilious Skulldweller>2
+until Main2
+counters 1 poison 2
+life 1 20
+counters 2 poison 2
+life 2 19
+=== an opponent's Vorinclex halves it
+players 4
+bf 1 Vorinclex, Monstrous Raider
+bf 0 Blighted Agent; Bilious Skulldweller; Glistener Elf; Rancor !a0.2
+do
+until Att
+attack Blighted Agent>1; Bilious Skulldweller>2; Glistener Elf>3
+until Main2
+counters 1 poison 0
+counters 2 poison 0
+counters 3 poison 1
+=== Vorinclex doubles the -1/-1 counters of wither and infect
+players 4
+bf 0 Vorinclex, Monstrous Raider; Boggart Ram-Gang; Glistener Elf
+bf 1 Colossal Dreadmaw; Craw Wurm
+do
+until Att
+attack Boggart Ram-Gang>1; Glistener Elf>1
+until Blk
+block Colossal Dreadmaw>Boggart Ram-Gang; Craw Wurm>Glistener Elf
+until Main2
+zone gy 1 Colossal Dreadmaw
+on Craw Wurm -1/-1 2
+=== Solemnity: no poison and no counters, and no life lost
+players 4
+bf 2 Solemnity
+bf 0 Blighted Agent; Bilious Skulldweller; Boggart Ram-Gang
+bf 1 Colossal Dreadmaw
+do
+until Att
+attack Blighted Agent>1; Bilious Skulldweller>2; Boggart Ram-Gang>1
+until Blk
+block Colossal Dreadmaw>Boggart Ram-Gang
+until Main2
+counters 1 poison 0
+counters 2 poison 0
+life 1 20
+life 2 19
+on Colossal Dreadmaw -1/-1 0
+damaged Colossal Dreadmaw 0
+=== Melira, Sylvok Outcast: none, and none on her creatures
+players 4
+bf 1 Melira, Sylvok Outcast; Colossal Dreadmaw
+bf 0 Blighted Agent; Boggart Ram-Gang
+do
+until Att
+attack Blighted Agent>1; Boggart Ram-Gang>1
+until Blk
+block Colossal Dreadmaw>Boggart Ram-Gang
+until Main2
+counters 1 poison 0
+on Colossal Dreadmaw -1/-1 0
+=== Winding Constrictor adds one to its controller's poison and to each kind on its creature
+players 4
+bf 1 Winding Constrictor; Colossal Dreadmaw
+bf 0 Blighted Agent; Boggart Ram-Gang; Bilious Skulldweller
+do
+until Att
+attack Blighted Agent>1; Boggart Ram-Gang>1
+until Blk
+block Colossal Dreadmaw>Boggart Ram-Gang
+until Main2
+counters 1 poison 2
+on Colossal Dreadmaw -1/-1 4
+=== Hapatra sees the counters of wither damage in combat
+players 4
+bf 0 Hapatra, Vizier of Poisons; Boggart Ram-Gang
+bf 1 Colossal Dreadmaw
+do
+until Att
+attack Boggart Ram-Gang>1
+until Blk
+block Colossal Dreadmaw>Boggart Ram-Gang
+until Dmg
+settle
+count 0 Snake 1
+=== All Will Be One sees the poison counters of infect, a toxic hit and -1/-1 counters
+players 4
+bf 3 Forest
+bf 0 All Will Be One; Blighted Agent; Bilious Skulldweller; Boggart Ram-Gang
+bf 1 Colossal Dreadmaw
+do
+until Att
+attack Blighted Agent>1; Bilious Skulldweller>2; Boggart Ram-Gang>1
+until Blk
+block Colossal Dreadmaw>Boggart Ram-Gang
+until Dmg
+target p2
+target p2
+target p2
+settle
+life 2 14
+=== an opponent's counters are not yours: All Will Be One of the one who is hit
+players 4
+bf 1 All Will Be One
+bf 0 Blighted Agent
+do
+until Att
+attack Blighted Agent>1
+until Dmg
+stack 0
+=== both players put counters in one combat: each sees their own
+players 4
+bf 0 Nest of Scarabs; Boggart Ram-Gang
+bf 1 Nest of Scarabs; Boggart Ram-Gang
+do
+until Att
+attack Boggart Ram-Gang>1
+until Blk
+block Boggart Ram-Gang>Boggart Ram-Gang
+until Dmg
+settle
+count 0 Insect 3
+count 1 Insect 3
+=== a bite by a creature with infect: its controller puts the counters
+players 4
+bf 0 Glistener Elf; Rancor !a0.0; Forest*2; Nest of Scarabs; Vorinclex, Monstrous Raider
+bf 1 Colossal Dreadmaw
+hand 0 Rabid Bite
+do
+cast Rabid Bite > Glistener Elf | Colossal Dreadmaw
+settle
+zone gy 1 Colossal Dreadmaw
+count 0 Insect 6

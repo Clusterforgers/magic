@@ -35,6 +35,7 @@
                       "CastFromZone": {
                         "what": { "Bound": "found" },
                         "free": true,
+                        "at_most": { "Stat": { "of": "This", "stat": "Toughness" } },
                         "otherwise": [{ "Move": { "what": { "Bound": "found" }, "to": "Hand" } }]
                       }
                     },

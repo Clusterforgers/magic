@@ -22,7 +22,7 @@
         {
           "Activated": {
             "cost": [{ "Mana": "{3}" }, "SacrificeSelf"],
-            "effects": [{ "Draw": { "who": "Opponents" } }]
+            "effects": [{ "Draw": { "who": "OtherPlayers" } }]
           }
         }
       ]

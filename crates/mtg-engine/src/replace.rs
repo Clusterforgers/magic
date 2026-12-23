@@ -35,7 +35,7 @@ use mtg_core::card::{CardType, Subtype};
 use mtg_core::color::Color;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
-use crate::abilities::AbilityRef;
+use crate::abilities::{AbilityRef, AbilitySource};
 use crate::ability_reader::{abilities_of, each_ability_of, provided_here, working_here};
 use crate::announce::payments;
 use crate::characteristics::controller_of_object;
@@ -87,7 +87,8 @@ pub fn process(
         || crate::rule_flips::r_moves_possible(state))
         || proposed.is_empty()
     {
-        let events = crate::r6500_caps::r6500_capped(state, proposed.clone());
+        let events = damage_counters::apart(state, proposed.clone());
+        let events = crate::r6500_caps::r6500_capped(state, events);
         return r4708_reveal::r4708_reveals(state, proposed, events, journal);
     }
     // A card that enters as one of its faces (a land played as one, a card put onto the battlefield transformed)
@@ -117,7 +118,8 @@ pub fn process(
                 || r6603_transforms::r6603_turns_up_replacement(state, event)
         })
     {
-        let events = crate::r6500_caps::r6500_capped(state, proposed.clone());
+        let events = damage_counters::apart(state, proposed.clone());
+        let events = crate::r6500_caps::r6500_capped(state, events);
         return r4708_reveal::r4708_reveals(state, proposed, events, journal);
     }
     let original = proposed.clone();
@@ -276,8 +278,8 @@ enum Origin {
     Ability(AbilityRef),
     /// The dredge of a card in a graveyard, which its owner may decline for one draw and be asked about again for another.
     Dredge(AbilityRef),
-    /// The rule at this index among the copiable values of a card that enters as a copy.
-    Copied(usize),
+    /// The ability this names among the copiable values of a card that enters as a copy.
+    Copied(AbilityRef),
     Shield(EffectId),
     /// The protection of the permanent or player the damage is dealt to (CR 702.16e).
     Protection,
@@ -320,8 +322,9 @@ impl Origin {
     /// The index of the ability among its object's rules that the question of the order shows; 0 for what is no ability.
     const fn ability_index(self) -> usize {
         match self {
-            Origin::Ability(address) | Origin::Dredge(address) => address.ability,
-            Origin::Copied(index) => index,
+            Origin::Ability(address) | Origin::Dredge(address) | Origin::Copied(address) => {
+                address.ability
+            }
             _ => 0,
         }
     }
@@ -448,6 +451,7 @@ fn paradigm_effects() -> Vec<mtg_cards::effect::Effect> {
             bind: "paradigm".to_owned(),
         },
         Effect::CastFromZone {
+            at_most: None,
             rather: None,
             spend_as: mtg_cards::modify::SpendAs::default(),
             who: Ref::You,
@@ -619,8 +623,13 @@ enum Unit {
     },
     /// A player would lose life by an effect (not by damage, which is `Damage`).
     LifeLoss { player: PlayerId },
-    /// Counters would be put on a permanent or a player.
-    Counters { on: Target, counter: CounterKind },
+    /// Counters would be put on a permanent or a player: by `by` when they are the result of damage
+    /// (`damage_counters`), else by the cause of the batch.
+    Counters {
+        on: Target,
+        counter: CounterKind,
+        by: Option<PlayerId>,
+    },
     /// A player would gain life.
     Life { player: PlayerId },
     /// A player would draw a card.
@@ -1202,6 +1211,7 @@ impl Pass<'_> {
                 Unit::Counters {
                     on: *on,
                     counter: counter.clone(),
+                    by: None,
                 }
             }
             Event::LifeGained { player, .. } => Unit::Life { player: *player },
@@ -1504,6 +1514,7 @@ impl Pass<'_> {
                 Unit::Counters {
                     on: put,
                     counter: kind,
+                    by: put_by,
                 },
             ) => {
                 if let Some(keyword) = r113_keyword
@@ -1512,6 +1523,10 @@ impl Pass<'_> {
                     return Ok(false);
                 }
                 let putting = self.putting(*put);
+                let putting = Putting {
+                    player: put_by.or(putting.player),
+                    ..putting
+                };
                 let putter_fits = match (by, putting.player) {
                     (None, _) => true,
                     (Some(by), Some(player)) => scope.players(by)?.contains(&player),
@@ -1662,7 +1677,10 @@ impl Pass<'_> {
     #[allow(clippy::too_many_lines)]
     fn candidates(&self, at: usize) -> Result<Vec<Candidate>, EngineError> {
         let slot = &self.slots[at];
-        let unit = self.unit(&slot.item);
+        let mut unit = self.unit(&slot.item);
+        if let Unit::Counters { by, .. } = &mut unit {
+            *by = self.damage_putter(at);
+        }
         if unit == Unit::Other || slot.frozen {
             return Ok(Vec::new());
         }
@@ -1691,7 +1709,7 @@ impl Pass<'_> {
                 return Ok(());
             };
             let origin = if source.copied {
-                Origin::Copied(source.address.ability)
+                Origin::Copied(source.address)
             } else if matches!(by, ReplaceBy::Dredge(_)) {
                 Origin::Dredge(source.address)
             } else {
@@ -2516,11 +2534,11 @@ impl Pass<'_> {
                         .find(|s| s.address == address && !s.copied),
                 );
             }
-            Origin::Copied(index) => {
+            Origin::Copied(address) => {
                 return written(
                     self.sources
                         .iter()
-                        .find(|s| s.copied && s.address.ability == index),
+                        .find(|s| s.copied && s.address == address),
                 );
             }
             Origin::Shield(_) => "Prevent the damage, or save the permanent, instead.",
@@ -2596,6 +2614,7 @@ impl Pass<'_> {
                     r109_tokens_enter::Split::Done => continue,
                     r109_tokens_enter::Split::Unseen(more) => return Ok(Run::R109Restart(more)),
                 }
+                self.split_damage(at);
                 at += 1;
                 continue;
             } else {
@@ -3503,6 +3522,7 @@ impl Pass<'_> {
                 this_turn: false,
                 until: None,
                 effects: vec![mtg_cards::effect::Effect::CastFromZone {
+                    at_most: None,
                     rather: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                     who: Ref::You,
@@ -3874,7 +3894,8 @@ impl Pass<'_> {
                 match self.r303_becomes_form(at, source, object, controller, forms, &applied)? {
                     Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
                     // The choice among the copied rules is this one, already made.
-                    Asked::Got(rule) => applied.extend(rule.map(Origin::Copied)),
+                    Asked::Got(rule) => applied
+                        .extend(rule.map(|rule| Origin::Copied(AbilityRef::printed(object, rule)))),
                 }
             }
             ReplaceBy::AsCopy {
@@ -4052,13 +4073,25 @@ impl Pass<'_> {
     }
 
     /// The abilities of a card that enters, each with whether it is read from copied values. A card that enters as a copy
-    /// has the copied values from the start (CR 614.12a), so the effects they print about entering apply in place of
-    /// its own.
+    /// has the copied values from the start (CR 614.12a), so the effects they print about entering, and those their
+    /// keywords add (vanishing, devour), apply in place of its own.
     fn own_abilities(&self, object: ObjectId) -> Vec<(AbilityRef, Arc<Ability>, bool)> {
         match self.entering_copy(object) {
             Some(copy) => crate::ability_reader::printed_rules(&copy.definition)
                 .enumerate()
-                .map(|(index, rules)| (AbilityRef::printed(object, index), Arc::clone(rules), true))
+                .flat_map(|(index, rules)| {
+                    let added = match &**rules {
+                        Ability::Keyword(keyword) => crate::ability_reader::provided(
+                            object,
+                            keyword,
+                            AbilitySource::PrintedKeyword(index),
+                        ),
+                        _ => Vec::new(),
+                    };
+                    std::iter::once((AbilityRef::printed(object, index), Arc::clone(rules)))
+                        .chain(added)
+                        .map(|(address, rules)| (address, rules, true))
+                })
                 .collect(),
             None => abilities_of(self.state, object)
                 .into_iter()
@@ -4079,14 +4112,16 @@ impl Pass<'_> {
     fn begin_copy(&mut self, at: usize, copy: BecameCopy, applied: &[Origin]) {
         let mut inherited = applied.to_vec();
         inherited.dedup();
+        let (object, definition) = (copy.object, copy.definition.clone());
         self.slots.insert(
             at + 1,
             Slot {
                 item: Item::One(Event::BecameCopy(copy)),
-                applied: inherited,
+                applied: inherited.clone(),
                 frozen: false,
             },
         );
+        self.begin_copied_counters(at, object, &definition, &inherited);
     }
 
     /// What `controller` has the card `entering` copy as it enters (CR 614.1c, 707.9): any permanent `of` selects, none
@@ -4789,7 +4824,9 @@ fn zone_word(zone: Zone) -> &'static str {
     }
 }
 
+mod copied_counters;
 mod cost_counters;
+mod damage_counters;
 mod day;
 mod r304_as_enters;
 mod r614_enters_then;

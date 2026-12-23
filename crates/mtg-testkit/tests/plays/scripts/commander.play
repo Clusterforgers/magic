@@ -1,0 +1,51 @@
+=== twenty commander damage of one partner and one of the other is no loss, twenty-one of one is
+players 4
+commander
+cmd 0 Rograkh, Son of Rohgahh; Eligeth, Crossroads Augur
+bf 0 Colossus Hammer; Colossus Hammer; Forest
+at 5 0 Main1
+do
+cast Rograkh, Son of Rohgahh
+settle
+is Rograkh, Son of Rohgahh Menace
+until 9.Main1
+life 1 40
+=== a commander that would die goes to the command zone as a state-based action: it died, and the tax is paid by casts from there only
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*4; Blood Artist; Swamp*4
+hand 0 Doom Blade
+do
+cast Isamaru, Hound of Konda
+settle
+cast Doom Blade > Isamaru, Hound of Konda
+settle
+y
+settle
+target p1
+settle
+zone cmd 0 Isamaru, Hound of Konda
+life 1 39
+refuse mana Forest
+cast Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+=== a stolen commander's damage is that commander's, whoever controls it
+players 4
+commander
+cmd 1 Isamaru, Hound of Konda
+bf 1 Plains
+bf 0 Island*5; Mountain*4
+hand 0 Mind Control
+at 2 1 Main1
+do
+cast Isamaru, Hound of Konda
+settle
+until 5.Main1
+cast Mind Control > Isamaru, Hound of Konda
+settle
+until 9.Att
+attack Isamaru, Hound of Konda>1
+until Main2
+life 1 38

@@ -39,6 +39,7 @@ const R4701_ANY_TYPE: &str = "and mana of any type can be spent to cast that spe
 /// The cast of the card `what` names, bound as `bind` when it is cast.
 fn c11b_cast(what: Ref, free: bool, bind: Option<String>) -> Effect {
     Effect::CastFromZone {
+        at_most: None,
         rather: None,
         spend_as: crate::modify::SpendAs::default(),
         who: Ref::You,

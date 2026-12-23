@@ -51,6 +51,7 @@ fn steps(effects: &[Effect], held: &Ref) -> Option<String> {
         },
         [
             Effect::CastFromZone {
+                at_most: None,
                 rather: None,
                 spend_as: crate::modify::SpendAs::Normal,
                 who: Ref::You,

@@ -986,7 +986,10 @@ impl RandomBot {
     }
 
     fn pay(&mut self, options: &PayOptions) -> PayChoice {
-        let manual = if !options.help.is_empty() {
+        let manual = if options.spend.r111_pays.is_some() {
+            // Mana that pays as other mana (Celestial Dawn): the random payments match types to symbols, so the engine pays.
+            None
+        } else if !options.help.is_empty() {
             self.random_helped_payment(options)
         } else if options.cost.is_plain() {
             self.random_payment(&options.cost, options)

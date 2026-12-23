@@ -39,6 +39,16 @@ pub enum AttackTarget {
     Planeswalker(ObjectId),
 }
 
+impl AttackTarget {
+    /// The player attacked; nobody when a planeswalker or a battle is (CR 508.6).
+    pub(crate) const fn player(self) -> Option<PlayerId> {
+        match self {
+            AttackTarget::Player(player) => Some(player),
+            AttackTarget::Planeswalker(_) => None,
+        }
+    }
+}
+
 /// Who or what receives damage.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -64,6 +74,9 @@ pub enum DamageForm {
     NoLifeLoss,
     /// Damage to a player who loses this many times as much life as the damage dealt (Bloodletter of Aclazotz).
     LossTimes(u32),
+    /// Damage whose whole result is counters, put by the event after it in the batch (`Event::CountersChanged`): infect,
+    /// and wither on a creature.
+    CountersApart,
 }
 
 impl DamageForm {
@@ -83,7 +96,7 @@ impl DamageForm {
     #[must_use]
     pub const fn life_lost(self, amount: u32) -> u32 {
         match self {
-            DamageForm::Infect | DamageForm::NoLifeLoss => 0,
+            DamageForm::Infect | DamageForm::NoLifeLoss | DamageForm::CountersApart => 0,
             DamageForm::LossTimes(times) => amount.saturating_mul(times),
             DamageForm::Normal | DamageForm::Wither => amount,
         }
@@ -115,16 +128,25 @@ pub struct Attacker {
 
 impl Attacker {
     /// Whether the planeswalker it attacks has left the battlefield: it is still an attacking creature, deals no combat
-    /// damage to the planeswalker, is not redirected and has no defending player to block it (CR 506.4c).
+    /// damage to the planeswalker and is not redirected (CR 506.4c).
     pub const fn attacks_nothing(&self) -> bool {
         self.target_left
     }
 
-    /// The player who may block it: whoever it attacks, or controls the planeswalker it attacks; nobody once that
-    /// planeswalker has left.
+    /// The player who may block it: whoever it attacks, or controls the planeswalker it attacks. Once that planeswalker
+    /// has left, the one opponent of a two-player game still may (CR 506.4c); with more players each blocks only what
+    /// attacks them or theirs (CR 802.4a), so nobody does.
     pub fn defender(&self, state: &GameState) -> Option<PlayerId> {
         if self.target_left {
-            None
+            let own = controller_of(state, self.object)?;
+            match state.players() {
+                [one, other] => Some(if one.id() == own {
+                    other.id()
+                } else {
+                    one.id()
+                }),
+                _ => None,
+            }
         } else {
             defending_player(state, self.target)
         }
@@ -179,6 +201,23 @@ pub struct CombatState {
     /// The attackers a requirement made attack as they were declared (goad, "attacks each combat if able", one paired
     /// with a player or planeswalker), which "if that creature had to attack this combat" reads.
     pub(crate) p158_had_to_attack: Vec<ObjectId>,
+    /// The attackers and blockers that had first strike or double strike as the first combat damage step began, which is
+    /// what decides who strikes in the second (CR 510.4).
+    pub(crate) first_strikers: Vec<ObjectId>,
+}
+
+/// Notes who strikes in the first combat damage step as it begins.
+pub(crate) fn note_first_strikers(state: &mut GameState) {
+    let first: Vec<ObjectId> = state
+        .combat
+        .attackers
+        .iter()
+        .flat_map(|attacker| {
+            std::iter::once(attacker.object).chain(attacker.blockers.iter().copied())
+        })
+        .filter(|id| crate::keywords::damage_rules(state, *id).strikes_first())
+        .collect();
+    state.combat.first_strikers = first;
 }
 
 /// Notes each of `attackers` that a requirement made attack as it is declared (CR 508.1d): it was goaded, must attack

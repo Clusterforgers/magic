@@ -22,7 +22,7 @@
              "op": "Gt",
              "right": {
               "Largest": {
-               "who": "Opponents",
+               "who": "OtherPlayers",
                "of": [
                 {
                  "ControlledBy": "You"
@@ -65,7 +65,7 @@
              "op": "Gt",
              "right": {
               "Largest": {
-               "who": "Opponents",
+               "who": "OtherPlayers",
                "of": [
                 {
                  "ControlledBy": "You"
@@ -124,7 +124,7 @@
            "op": "Gt",
            "right": {
             "Largest": {
-             "who": "Opponents",
+             "who": "OtherPlayers",
              "of": [
               {
                "ControlledBy": "You"

@@ -294,6 +294,16 @@
         "Bound": "found"
        },
        "free": true,
+       "at_most": {
+        "Greatest": {
+         "of": [
+          {
+           "Is": "Triggering"
+          }
+         ],
+         "stat": "Power"
+        }
+       },
        "otherwise": [
         {
          "Move": {

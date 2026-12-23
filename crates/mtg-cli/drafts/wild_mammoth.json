@@ -21,7 +21,7 @@
                           "left": { "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
                           "op": "Gt",
                           "right": {
-                            "Largest": { "who": "Opponents", "of": [{ "Type": "Creature" }] }
+                            "Largest": { "who": "OtherPlayers", "of": [{ "Type": "Creature" }] }
                           }
                         }
                       }
@@ -48,7 +48,7 @@
                               },
                               "op": "Gt",
                               "right": {
-                                "Largest": { "who": "Opponents", "of": [{ "Type": "Creature" }] }
+                                "Largest": { "who": "OtherPlayers", "of": [{ "Type": "Creature" }] }
                               }
                             }
                           }

@@ -1,0 +1,26 @@
+=== two extra turns: the last one made comes first, then the turn order goes on from the regular turn
+players 4
+bf 0 Island*10
+hand 0 Time Warp; Time Warp
+lib 0 Memnite*9
+do
+cast Time Warp > p2
+settle
+cast Time Warp > p0
+settle
+until 2.Main1
+turn 2 0
+until 3.Main1
+turn 3 2
+until 4.Main1
+turn 4 1
+=== the player with an extra turn leaves
+players 4
+bf 0 Island*5
+hand 0 Time Warp
+do
+cast Time Warp > p2
+settle
+concede 2
+until 2.Main1
+turn 2 1

@@ -1,0 +1,87 @@
+=== the planeswalker attacked is gone before the trigger resolves: its last controller is the defending player
+players 4
+bf 0 Ulamog's Crusher; Mountain
+bf 2 Jace Beleren; Forest*3
+hand 0 Lightning Bolt
+do
+until Att
+attack Ulamog's Crusher>Jace Beleren
+cast Lightning Bolt > Jace Beleren
+pass
+pass
+pass
+pass
+count 2 Jace Beleren 0
+settle
+cards Forest~1; Forest~2
+settle
+count 2 Forest 1
+=== the attacker is removed from combat before its trigger resolves: the defending player still sacrifices
+players 4
+bf 0 Thraximundar
+bf 1 Memnite; Maze of Ith; Island*4
+hand 1 Aetherize
+do
+until Att
+attack Thraximundar>1
+pass
+cast Aetherize
+settle
+zone hand 0 Thraximundar
+count 1 Memnite 0
+=== an attacker phased out is out of combat, and back untapped or tapped as it was
+players 4
+bf 0 Colossal Dreadmaw; Rancor !a0.0
+bf 1 Island*2
+hand 1 Reality Ripple
+do
+until Att
+attack Colossal Dreadmaw>1
+pass
+cast Reality Ripple > Colossal Dreadmaw
+settle
+until Main2
+life 1 20
+count 0 Colossal Dreadmaw 0
+until 5.Main1
+count 0 Colossal Dreadmaw 1
+attached Rancor to Colossal Dreadmaw
+=== a blocker is gone: the attacker stays blocked, and tramples over nothing
+players 4
+bf 0 Grizzly Bears; Colossal Dreadmaw
+bf 1 Memnite; Ornithopter; Swamp*4
+hand 0 Forest
+hand 1 Doom Blade; Doom Blade
+do
+until Att
+attack Grizzly Bears>1; Colossal Dreadmaw>1
+until Blk
+block Memnite>Grizzly Bears; Ornithopter>Colossal Dreadmaw
+pass
+cast Doom Blade > Memnite
+settle
+pass
+cast Doom Blade > Ornithopter
+settle
+until Main2
+life 1 14
+=== Maze of Ith: no damage by it or to it, and it stays an attacker
+players 4
+bf 0 Colossal Dreadmaw
+bf 1 Maze of Ith; Grizzly Bears
+do
+until Att
+attack Colossal Dreadmaw>1
+pass
+act Maze of Ith > Colossal Dreadmaw
+settle
+untapped Colossal Dreadmaw
+attacking Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until Dmg
+damage Grizzly Bears=6
+until Main2
+life 1 20
+count 1 Grizzly Bears 1
+damaged Colossal Dreadmaw 0

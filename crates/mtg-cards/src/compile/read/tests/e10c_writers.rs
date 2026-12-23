@@ -9,7 +9,7 @@ fn writes(json: &str, text: &str) -> bool {
 }
 
 const UNTAP_THIS: &str =
-    r#"{"Rule":{"rule":{"UntapDuring":{"what":["This"],"whose":"Opponents"}}}}"#;
+    r#"{"Rule":{"rule":{"UntapDuring":{"what":["This"],"whose":"OtherPlayers"}}}}"#;
 const UNBLOCKED: &str =
     r#"{"Rule":{"rule":{"Combat":{"quirk":"AssignsAsUnblocked","who":"This"}}}}"#;
 const LOOK: &str = r#"{"Rule":{"rule":{"LookAtTopAnyTime":"You"}}}"#;
@@ -52,7 +52,7 @@ fn leaves(by: &str, to: Option<&str>) -> String {
 )]
 #[case::endbringer(UNTAP_THIS.to_owned(), "Untap this creature during each other player's untap step.")]
 #[case::seedborn_muse(
-    r#"{"Rule":{"rule":{"UntapDuring":{"what":[{"ControlledBy":"You"}],"whose":"Opponents"}}}}"#.to_owned(),
+    r#"{"Rule":{"rule":{"UntapDuring":{"what":[{"ControlledBy":"You"}],"whose":"OtherPlayers"}}}}"#.to_owned(),
     "Untap all permanents you control during each other player's untap step."
 )]
 #[case::geth_leaves(
@@ -77,6 +77,10 @@ fn a_granted_or_untap_rule_is_written_as_the_card_words_it(
 #[rstest]
 #[case::untap_in_your_own_step(
     r#"{"Rule":{"rule":{"UntapDuring":{"what":["This"],"whose":"You"}}}}"#.to_owned(),
+    "Untap this creature during each other player's untap step."
+)]
+#[case::untap_for_opponents_alone(
+    r#"{"Rule":{"rule":{"UntapDuring":{"what":["This"],"whose":"Opponents"}}}}"#.to_owned(),
     "Untap this creature during each other player's untap step."
 )]
 #[case::untap_what_opponents_control(

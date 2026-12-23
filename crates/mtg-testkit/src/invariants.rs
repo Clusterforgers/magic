@@ -640,7 +640,9 @@ fn check_attackers(state: &GameState) -> Result<(), Violation> {
                 return Err(book(format!("attacking missing planeswalker {o:?}")));
             }
             AttackTarget::Planeswalker(_)
-                if attacker.attacks_nothing() && attacker.defender(state).is_some() =>
+                if attacker.attacks_nothing()
+                    && state.players().len() > 2
+                    && attacker.defender(state).is_some() =>
             {
                 return Err(book(format!(
                     "{:?} attacks nothing but has a defending player",
@@ -1355,7 +1357,7 @@ impl InvariantChecker {
     ) -> Result<(), Violation> {
         let poison = match form {
             DamageForm::Infect => amount.saturating_add(toxic),
-            DamageForm::NoLifeLoss => toxic,
+            DamageForm::NoLifeLoss | DamageForm::CountersApart => toxic,
             _ => {
                 // A life floor cuts the life lost, not the damage (CR 614.1).
                 let before = self.expected_life.get(player.index()).copied().unwrap_or(0);
@@ -1394,10 +1396,15 @@ impl InvariantChecker {
         amount: u32,
         form: DamageForm,
     ) -> Result<(), Violation> {
-        let printed = self
-            .shadow
-            .object(object)
-            .map(mtg_engine::object::GameObject::base_types);
+        // An effect may have made it something else (Sarkhan, the Dragonspeaker as a Dragon).
+        let now = mtg_engine::characteristics::characteristics(&self.shadow, object);
+        let printed = self.shadow.object(object).map(|held| {
+            [CardType::Creature, CardType::Planeswalker, CardType::Battle]
+                .into_iter()
+                .filter(|ty| held.base_types().contains(*ty))
+                .filter(|ty| now.as_ref().is_none_or(|now| now.types.contains(*ty)))
+                .collect::<mtg_core::card::CardTypes>()
+        });
         // Damage to a planeswalker or a battle takes loyalty or defense counters, not marked damage (CR 120.3c, 120.3h).
         let battle = printed.is_some_and(|types| types.contains(CardType::Battle));
         let walker = battle || printed.is_some_and(|types| types.contains(CardType::Planeswalker));
@@ -1418,7 +1425,7 @@ impl InvariantChecker {
                     delta: i32::try_from(amount).unwrap_or(i32::MAX),
                 })?;
             }
-        } else if !walker || creature {
+        } else if (!walker || creature) && form != DamageForm::CountersApart {
             *self.expected_damage.entry(object).or_default() += amount;
         }
         if walker && let Some(held) = self.expected_object_counters.get_mut(&object) {

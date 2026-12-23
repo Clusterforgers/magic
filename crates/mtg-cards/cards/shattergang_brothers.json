@@ -10,13 +10,17 @@
         {
           "Activated": {
             "cost": [{ "Mana": "{2}{B}" }, { "Sacrifice": { "filter": [{ "Type": "Creature" }] } }],
-            "effects": [{ "Sacrifice": { "who": "Opponents", "filter": [{ "Type": "Creature" }] } }]
+            "effects": [
+              { "Sacrifice": { "who": "OtherPlayers", "filter": [{ "Type": "Creature" }] } }
+            ]
           }
         },
         {
           "Activated": {
             "cost": [{ "Mana": "{2}{R}" }, { "Sacrifice": { "filter": [{ "Type": "Artifact" }] } }],
-            "effects": [{ "Sacrifice": { "who": "Opponents", "filter": [{ "Type": "Artifact" }] } }]
+            "effects": [
+              { "Sacrifice": { "who": "OtherPlayers", "filter": [{ "Type": "Artifact" }] } }
+            ]
           }
         },
         {
@@ -26,7 +30,7 @@
               { "Sacrifice": { "filter": [{ "Type": "Enchantment" }] } }
             ],
             "effects": [
-              { "Sacrifice": { "who": "Opponents", "filter": [{ "Type": "Enchantment" }] } }
+              { "Sacrifice": { "who": "OtherPlayers", "filter": [{ "Type": "Enchantment" }] } }
             ]
           }
         }

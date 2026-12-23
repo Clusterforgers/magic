@@ -1,5 +1,5 @@
 //! Goal: `Pred::HasAbility` reads the abilities an object has: a vanilla creature has none, a keyword, a rule or a clause
-//! played by hand is an ability, a plain or a ruled mana ability is a mana ability, and an activated ability that adds no
+//! played by hand is an ability, a plain, a ruled or a triggered mana ability is a mana ability, and an activated ability that adds no
 //! mana (or a loyalty ability) is a non-mana activated one; a card in a hand is read by its printed abilities.
 use std::sync::Arc;
 
@@ -50,6 +50,10 @@ fn game() -> GameState {
                     r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}}]}}"#,
                 ),
                 Arc::new(manual),
+                ruled(
+                    "Sun",
+                    r#"{"Triggered":{"when":{"TappedForMana":{"what":[{"Type":"Land"}],"by":"You"}},"effects":[{"AddMana":{"mana":{"AnyColor":1}}}]}}"#,
+                ),
             ],
             vec![],
         ],
@@ -75,7 +79,7 @@ fn matched(game: &GameState, json: &str) -> Vec<String> {
 
 #[rstest]
 #[case::no_abilities(r#"[{"Not":{"HasAbility":"Any"}}]"#, &["Bear Battlefield"])]
-#[case::a_mana_ability(r#"[{"HasAbility":"Mana"}]"#, &["Elf Battlefield", "Bird Battlefield"])]
+#[case::a_mana_ability(r#"[{"HasAbility":"Mana"}]"#, &["Elf Battlefield", "Bird Battlefield", "Sun Battlefield"])]
 #[case::non_mana_activated(r#"[{"HasAbility":"NonManaActivated"}]"#, &["Pinger Battlefield"])]
 #[case::a_card_in_a_hand(
     r#"[{"In":"Hand"},{"HasAbility":"Any"}]"#,

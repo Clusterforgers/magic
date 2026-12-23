@@ -36,6 +36,7 @@
                       "CastFromZone": {
                         "what": { "Bound": "found" },
                         "free": true,
+                        "at_most": 3,
                         "otherwise": [{ "Move": { "what": { "Bound": "found" }, "to": "Hand" } }]
                       }
                     },

@@ -3,8 +3,8 @@
 //! the tokens at end of combat."
 //!
 //! The keyword adds an attack trigger that makes the copies (`Effect::MyriadCopies`) and sets a delayed trigger that
-//! exiles the tokens it bound at the end of combat. With one opponent there is no one else to attack, so nothing is
-//! asked; otherwise one choice covers all the copies.
+//! exiles the tokens it bound at the end of combat. The copies ask for each opponent; with one opponent there is no one
+//! else to attack, so nothing is asked.
 
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
@@ -35,46 +35,44 @@ impl KeywordRules for Myriad {
             limit: None,
             from: ZoneKind::Battlefield,
             targets: Vec::new(),
-            effects: vec![Effect::If {
-                condition: Condition::Compare {
-                    left: Amount::Players(Ref::Opponents),
-                    op: Cmp::Gt,
-                    right: Amount::Fixed(1),
+            effects: vec![
+                Effect::MyriadCopies {
+                    of: Ref::This,
+                    bind: Some(COPIES.to_owned()),
                 },
-                then: vec![Effect::May {
-                    who: Ref::You,
-                    effects: vec![
-                        Effect::MyriadCopies {
-                            of: Ref::This,
-                            bind: Some(COPIES.to_owned()),
+                Effect::If {
+                    condition: Condition::CountOf {
+                        subject: Ref::Bound(COPIES.to_owned()),
+                        selector: Selector(Vec::new()),
+                        op: Cmp::Gt,
+                        right: Amount::Fixed(0),
+                    },
+                    then: vec![Effect::DelayedTrigger {
+                        intervening_if: None,
+                        until: None,
+                        when: TriggerPattern::StepBegins {
+                            step: Step::EndCombat,
+                            whose: Ref::EachPlayer,
                         },
-                        Effect::DelayedTrigger {
-                            intervening_if: None,
-                            until: None,
-                            when: TriggerPattern::StepBegins {
-                                step: Step::EndCombat,
-                                whose: Ref::EachPlayer,
-                            },
-                            once: true,
-                            this_turn: false,
-                            targets: Vec::new(),
-                            effects: vec![Effect::Exile {
-                                what: Ref::Bound(COPIES.to_owned()),
-                                bind: None,
-                                duration: None,
-                            }],
-                        },
-                    ],
-                }],
-                otherwise: Vec::new(),
-            }],
+                        once: true,
+                        this_turn: false,
+                        targets: Vec::new(),
+                        effects: vec![Effect::Exile {
+                            what: Ref::Bound(COPIES.to_owned()),
+                            bind: None,
+                            duration: None,
+                        }],
+                    }],
+                    otherwise: Vec::new(),
+                },
+            ],
         }]
     }
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: Myriad adds one attack trigger that asks once, copies the attacker for the other opponents and exiles the tokens at the end of combat, and no other keyword adds it.
+    //! Goal: Myriad adds one attack trigger that copies the attacker for the other opponents and exiles the tokens it made at the end of combat, and no other keyword adds it.
     use mtg_cards::cost::Cost;
     use rstest::rstest;
 
@@ -93,25 +91,26 @@ mod tests {
         else {
             panic!("one attack trigger, got {added:?}");
         };
-        let [Effect::If { then, .. }] = effects.as_slice() else {
-            panic!("a test of the opponents, got {effects:?}");
+        let [
+            Effect::MyriadCopies { .. },
+            Effect::If {
+                then, otherwise, ..
+            },
+        ] = effects.as_slice()
+        else {
+            panic!("the copies and what becomes of them, got {effects:?}");
         };
-        let [Effect::May { effects, .. }] = then.as_slice() else {
-            panic!("one question, got {then:?}");
-        };
+        assert!(otherwise.is_empty(), "nothing to exile without a token");
         assert!(matches!(
-            effects.as_slice(),
-            [
-                Effect::MyriadCopies { .. },
-                Effect::DelayedTrigger {
-                    when: TriggerPattern::StepBegins {
-                        step: Step::EndCombat,
-                        ..
-                    },
-                    once: true,
+            then.as_slice(),
+            [Effect::DelayedTrigger {
+                when: TriggerPattern::StepBegins {
+                    step: Step::EndCombat,
                     ..
-                }
-            ]
+                },
+                once: true,
+                ..
+            }]
         ));
     }
 

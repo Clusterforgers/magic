@@ -7,7 +7,7 @@
       "name": "Endbringer",
       "oracle_fingerprint": "6bc11ec7fbe6fbad5bfa8faef416ade4",
       "abilities": [
-        { "Rule": { "rule": { "UntapDuring": { "what": ["This"], "whose": "Opponents" } } } },
+        { "Rule": { "rule": { "UntapDuring": { "what": ["This"], "whose": "OtherPlayers" } } } },
         {
           "Activated": {
             "cost": ["Tap"],

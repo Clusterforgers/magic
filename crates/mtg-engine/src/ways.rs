@@ -1368,6 +1368,12 @@ pub(crate) fn grantable_as_is(
     let Some(seat) = state.player(player) else {
         return false;
     };
+    if granted
+        .at_most
+        .is_some_and(|most| i64::from(card.mana_value()) > most)
+    {
+        return false;
+    }
     if crate::prohibit::forbidden(state, crate::prohibit::Doing::Cast { player, card: id }) {
         return false;
     }
@@ -1754,15 +1760,23 @@ pub(crate) fn elsewhere(state: &GameState, player: PlayerId) -> Vec<ObjectId> {
     found
 }
 
-/// The lands in exile, in the graveyard and on top of the library of `player` that they may play (CR 305.1) under a cast
-/// permission that lets them play the cards it covers. The timing and the land plays left are those of any land, judged
+/// The lands in exile, in the graveyard and on top of the library of `player` that they may play (CR 305.1): the land
+/// cards exiled on an adventure they may play from there (CR 715.4), and those under a cast permission that lets them play
+/// the cards it covers. The timing and the land plays left are those of any land, judged
 /// by the caller.
 pub(crate) fn lands_elsewhere(state: &GameState, player: PlayerId) -> Vec<ObjectId> {
     let permissions: Vec<_> = cast_permissions(state)
         .iter()
         .filter(|permission| permission.play)
         .collect();
-    if permissions.is_empty() {
+    let on_adventure =
+        |card: &GameObject| card.zone() == Zone::Exile && card.on_adventure() == Some(player);
+    if permissions.is_empty()
+        && !state
+            .zone(Zone::Exile)
+            .iter()
+            .any(|id| state.object(*id).is_some_and(on_adventure))
+    {
         return Vec::new();
     }
     elsewhere(state, player)
@@ -1771,9 +1785,10 @@ pub(crate) fn lands_elsewhere(state: &GameState, player: PlayerId) -> Vec<Object
             state.object(*id).is_some_and(|card| {
                 card.kind() == ObjectKind::Card
                     && card.base_types().contains(CardType::Land)
-                    && permissions
-                        .iter()
-                        .any(|permission| permission.plays(state, player, card))
+                    && (on_adventure(card)
+                        || permissions
+                            .iter()
+                            .any(|permission| permission.plays(state, player, card)))
             })
         })
         .collect()

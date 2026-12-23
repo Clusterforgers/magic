@@ -161,7 +161,7 @@ fn each_player_who_may_draw_up_to_a_number_is_asked_how_many(
     if name == "Indentured Djinn" {
         assert_eq!(
             words,
-            ["When ~ enters, each opponent may draw up to three cards."]
+            ["When ~ enters, each other player may draw up to three cards."]
         );
     }
     for seat in first..seats {

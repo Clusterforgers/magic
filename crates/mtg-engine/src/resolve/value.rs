@@ -330,12 +330,32 @@ fn double_faced(seen: &Seen<'_>, back: bool) -> bool {
     matches!(card.def.layout, Layout::Transform | Layout::ModalDfc)
 }
 
+/// The abilities the object `id` has now; while the layers are worked out (`layered`), those it has so far.
+fn abilities_so_far(
+    state: &GameState,
+    layered: Option<View<'_>>,
+    id: ObjectId,
+) -> Vec<(crate::abilities::AbilityRef, std::sync::Arc<Ability>)> {
+    match layered.and_then(|view| view.get(id)) {
+        Some(held) => held
+            .abilities
+            .iter()
+            .map(|held| (held.address, std::sync::Arc::clone(&held.body)))
+            .collect(),
+        None => crate::ability_reader::abilities_of(state, id),
+    }
+}
+
 /// Whether one of the abilities `seen` has now is `ability`.
-fn en1_has_this(state: &GameState, seen: &Seen<'_>, ability: &Ability) -> bool {
+fn en1_has_this(
+    (state, layered): (&GameState, Option<View<'_>>),
+    seen: &Seen<'_>,
+    ability: &Ability,
+) -> bool {
     seen.card
         .filter(|card| card.kind() != ObjectKind::Ability)
         .is_some_and(|card| {
-            crate::ability_reader::abilities_of(state, card.id())
+            abilities_so_far(state, layered, card.id())
                 .iter()
                 .any(|(_, held)| **held == *ability)
         })
@@ -344,11 +364,15 @@ fn en1_has_this(state: &GameState, seen: &Seen<'_>, ability: &Ability) -> bool {
 /// Whether `seen` has an ability of the kind: the abilities the card has now (printed, or as the layers leave them on the
 /// battlefield), its plain mana abilities, its keywords and, for any ability, a clause the table plays by hand. An
 /// ability on the stack has none.
-fn ep31_has_ability(state: &GameState, seen: &Seen<'_>, held: HeldAbility) -> bool {
+fn ep31_has_ability(
+    (state, layered): (&GameState, Option<View<'_>>),
+    seen: &Seen<'_>,
+    held: HeldAbility,
+) -> bool {
     let Some(card) = seen.card.filter(|card| card.kind() != ObjectKind::Ability) else {
         return false;
     };
-    let rules = crate::ability_reader::abilities_of(state, card.id());
+    let rules = abilities_so_far(state, layered, card.id());
     let plain_mana = !seen.chars.abilities.is_empty();
     match held {
         HeldAbility::Any => {
@@ -357,7 +381,12 @@ fn ep31_has_ability(state: &GameState, seen: &Seen<'_>, held: HeldAbility) -> bo
                 || seen.keywords.is_some_and(|held| !held.is_empty())
                 || !card.card().manual.is_empty()
         }
-        HeldAbility::Mana => plain_mana || rules.iter().any(|(_, rule)| rule.is_mana_ability()),
+        HeldAbility::Mana => {
+            plain_mana
+                || rules
+                    .iter()
+                    .any(|(_, rule)| rule.is_mana_ability() || rule.is_triggered_mana_ability())
+        }
         HeldAbility::NonManaActivated => rules.iter().any(|(_, rule)| {
             matches!(**rule, Ability::Loyalty { .. })
                 || (matches!(**rule, Ability::Activated { .. }) && !rule.is_mana_ability())
@@ -1622,7 +1651,7 @@ impl<'a> Scope<'a> {
                 id: *id,
                 counter: *counter,
             })],
-            Ref::Opponents | Ref::Teammates => self.r4710_side(reference),
+            Ref::Opponents | Ref::Teammates | Ref::OtherPlayers => self.r4710_side(reference),
             Ref::EachPlayer | Ref::R6501PlayersFromYou => self.r6501_turn_order(reference),
             Ref::This => vec![self.rk2_itself()],
             Ref::Affected => self.affected_ref()?,
@@ -1793,7 +1822,6 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
-    /// The controller's opponents, or their teammates, still in the game in turn order.
     /// Every player in turn order: from the active player, or from the controller for "starting with you".
     fn r6501_turn_order(&self, reference: &Ref) -> Vec<Target> {
         let start = if *reference == Ref::R6501PlayersFromYou {
@@ -1808,11 +1836,12 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
+    /// The controller's opponents, their teammates, or both, still in the game in turn order.
     fn r4710_side(&self, reference: &Ref) -> Vec<Target> {
-        let players = if *reference == Ref::Teammates {
-            self.state.r4710_teammates_of(self.controller)
-        } else {
-            self.state.opponents_of(self.controller)
+        let players = match reference {
+            Ref::Teammates => self.state.r4710_teammates_of(self.controller),
+            Ref::OtherPlayers => self.state.others_than(self.controller),
+            _ => self.state.opponents_of(self.controller),
         };
         players.into_iter().map(Target::Player).collect()
     }
@@ -1920,7 +1949,8 @@ impl<'a> Scope<'a> {
         crate::combat::defending_player(self.state, target)
     }
 
-    /// The opponents of the controller their creatures attacked this combat, in turn order.
+    /// The opponents of the controller their creatures attacked this combat, in turn order: the players themselves, not
+    /// those whose planeswalkers and battles alone were attacked (CR 508.6).
     fn attacked_opponents(&self) -> Vec<PlayerId> {
         let combat = self.state.combat();
         let attacked: Vec<PlayerId> = combat
@@ -1928,7 +1958,7 @@ impl<'a> Scope<'a> {
             .iter()
             .map(crate::combat::Attacker::target)
             .chain(combat.left.iter().map(|(_, target)| *target))
-            .filter_map(|target| crate::combat::defending_player(self.state, target))
+            .filter_map(crate::combat::AttackTarget::player)
             .collect();
         self.state
             .turn_order_from(self.state.turn().active())
@@ -2590,8 +2620,8 @@ impl<'a> Scope<'a> {
             Pred::Ability(kind) => is_ability(seen, *kind),
             Pred::AbilityFrom(sources) => self.r302_ability_from(sources, seen)?,
             Pred::SourceOf(named) => self.r302_source_of(named, reference)?,
-            Pred::HasAbility(held) => ep31_has_ability(state, seen, *held),
-            Pred::HasThisAbility(ability) => en1_has_this(state, seen, ability),
+            Pred::HasAbility(held) => ep31_has_ability((state, self.layered), seen, *held),
+            Pred::HasThisAbility(ability) => en1_has_this((state, self.layered), seen, ability),
             Pred::Tapped => seen.tapped == Some(true),
             Pred::Untapped => seen.tapped == Some(false),
             Pred::Monstrous => matches!(seen.counters, Counted::Live(held) if held.monstrous()),
@@ -3464,6 +3494,9 @@ impl<'a> Scope<'a> {
     /// The number a `Let` of the resolving spell or ability fixed under the name, read only by the scope of that spell or
     /// ability; zero before it ran.
     fn kept_number(&self, name: &str) -> i64 {
+        if let Some(moved) = name.strip_suffix("~died") {
+            return self.died_among(moved);
+        }
         self.own_run()
             .and_then(|resolving| {
                 resolving
@@ -3473,6 +3506,23 @@ impl<'a> Scope<'a> {
                     .map(|(_, value)| *value)
             })
             .unwrap_or(0)
+    }
+
+    /// How many of the objects bound to the name were put into a graveyard from the battlefield this turn ("dies this way"),
+    /// tokens included: one that a replacement sent elsewhere was moved and did not die (CR 700.4).
+    fn died_among(&self, name: &str) -> i64 {
+        let moved = self.refs(&Ref::Bound(name.to_owned())).unwrap_or_default();
+        let died = |target: &Target| {
+            let Target::Object(object) = target else {
+                return false;
+            };
+            self.state.tallies.logged.iter().any(|(event, _, was)| {
+                *event == TallyEvent::Died
+                    && was.id == object.id
+                    && (was.counter == object.counter || was.counter + 1 == object.counter)
+            })
+        };
+        i64::try_from(moved.iter().filter(|target| died(target)).count()).unwrap_or(i64::MAX)
     }
 
     /// The counters of the kind removed this way: by the scope's own run, and by the run that set up its trigger.

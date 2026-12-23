@@ -9,7 +9,10 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": "Player" }, { "what": "Player" }],
+            "targets": [
+              { "what": "Player" },
+              { "what": { "Another": { "what": "Player", "earlier": [0] } } }
+            ],
             "effects": [
               {
                 "Draw": {

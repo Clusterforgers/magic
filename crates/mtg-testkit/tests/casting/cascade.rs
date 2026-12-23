@@ -1,4 +1,4 @@
-//! Goal: cascade plays whole through Bloodbraid Elf and a cascade creature of the tests: the trigger exiles from the top until a nonland card of lesser mana value (each exiled card is open to every seat), the controller may cast it without paying its mana cost with every question of the cast asked inside the resolution, the spell goes on the stack above the trigger and resolves first, and every exiled card not cast goes to the bottom in a random order that the seed fixes; a library without a card of lesser value, a card that cannot be cast (no legal target) and a declined cast leave all cards at the bottom, an X spell is cast with X 0, a modal spell asks its modes, a cost increase is still paid, and a cascade card found by a cascade cascades in its turn.
+//! Goal: cascade plays whole through Bloodbraid Elf and a cascade creature of the tests: the trigger exiles from the top until a nonland card of lesser mana value (each exiled card is open to every seat), the controller may cast it without paying its mana cost with every question of the cast asked inside the resolution, the spell goes on the stack above the trigger and resolves first, and every exiled card not cast goes to the bottom in a random order that the seed fixes; a library without a card of lesser value, a card that cannot be cast (no legal target) and a declined cast leave all cards at the bottom, an X spell is cast with X 0, a modal spell asks its modes, a cost increase is still paid, a back face above the mana value the cascade or the discover allows is not offered, and a cascade card found by a cascade cascades in its turn.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -398,5 +398,30 @@ fn discover_casts_the_card_found_or_puts_it_into_the_hand(
     assert_eq!(names(driver.state(), Zone::Stack), stack);
     assert_eq!(names(driver.state(), Zone::Hand(pid(0))), hand);
     assert_eq!(driver.state().zone(Zone::Exile).len(), 0);
+    Ok(())
+}
+
+/// Valki has mana value 2 and Tibalt, its back face, 7: the limit is on the spell cast, not on the card (CR 702.85a,
+/// 701.57a), so no face is asked for.
+#[rstest]
+#[case::cascade("Bloodbraid Elf", 1)]
+#[case::discover("Discoverer", 2)]
+fn a_back_face_above_the_limit_is_not_offered(
+    #[case] spell: &str,
+    #[case] resolves: usize,
+) -> Result<(), ScriptError> {
+    let library = library_of(&["Valki, God of Lies // Tibalt, Cosmic Impostor", "9"]);
+    let mut hand = vec![discoverer()];
+    hand.push(card("Bloodbraid Elf").unwrap());
+    let mut driver = Driver::from_scenario(elf_game(library).hand(0, hand))?;
+    driver.cast(spell)?;
+    for _ in 0..resolves {
+        resolve(&mut driver)?;
+    }
+    driver.expect_decision(0, "yes-no")?;
+    say(&mut driver, true)?;
+    driver.expect_decision(0, "priority")?;
+    let stack = names(driver.state(), Zone::Stack);
+    assert_eq!(stack.last().unwrap(), "Valki, God of Lies");
     Ok(())
 }

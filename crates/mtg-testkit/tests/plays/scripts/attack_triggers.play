@@ -1,0 +1,127 @@
+=== exalted: each instance, also of a creature that does not attack; a second attacker added later does not matter
+players 4
+bf 0 Sublime Archangel; Noble Hierarch; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+settle
+pt Grizzly Bears 6/6
+=== exalted: two attackers, none
+players 4
+bf 0 Noble Hierarch; Grizzly Bears; Runeclaw Bear
+do
+until Att
+attack Grizzly Bears>1; Runeclaw Bear>2
+stack 0
+=== battalion counts creatures attacking different players; the source must attack
+players 4
+bf 0 Boros Elite; Memnite; Grizzly Bears
+do
+until Att
+attack Boros Elite>1; Memnite>2; Grizzly Bears>3
+settle
+pt Boros Elite 3/3
+=== battalion with two is none
+players 4
+bf 0 Boros Elite; Memnite; Grizzly Bears
+do
+until Att
+attack Boros Elite>1; Memnite>2
+stack 0
+=== melee: each opponent attacked this combat once, a planeswalker's controller not
+players 4
+bf 0 Adriana, Captain of the Guard; Memnite; Grizzly Bears; Runeclaw Bear
+bf 3 Jace Beleren
+do
+until Att
+attack Adriana, Captain of the Guard>1; Memnite>2; Grizzly Bears>2; Runeclaw Bear>Jace Beleren
+settle
+pt Adriana, Captain of the Guard 6/6
+pt Memnite 3/3
+pt Runeclaw Bear 4/4
+=== two instances of melee
+players 4
+bf 0 Adriana, Captain of the Guard; Wings of the Guard
+do
+until Att
+attack Wings of the Guard>1; Adriana, Captain of the Guard>2
+settle
+pt Wings of the Guard 5/5
+=== soulbond: paired as it enters, unpaired as one changes control
+players 4
+bf 0 Grizzly Bears; Plains*3
+bf 1 Mountain*3
+hand 0 Silverblade Paladin
+hand 1 Act of Treason
+do
+cast Silverblade Paladin
+settle
+y
+settle
+is Grizzly Bears DoubleStrike
+is Silverblade Paladin DoubleStrike
+until 2.Main1
+cast Act of Treason > Grizzly Bears
+settle
+isnt Grizzly Bears DoubleStrike
+isnt Silverblade Paladin DoubleStrike
+until 3.Main1
+isnt Silverblade Paladin DoubleStrike
+=== exert: it does not untap in one's own next untap step, twice exerted is one
+players 4
+bf 0 Glorybringer
+bf 1 Grizzly Bears
+do
+until Att
+attack Glorybringer>1 exert Glorybringer
+settle
+target Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+life 1 20
+until 5.Main1
+tapped Glorybringer
+until 9.Main1
+untapped Glorybringer
+=== an exerted creature that changes control is held by the player who exerted it only
+players 4
+bf 0 Glorybringer
+bf 1 Island*5
+hand 1 Mind Control
+do
+until Att
+attack Glorybringer>1 exert Glorybringer
+settle
+until 2.Main1
+cast Mind Control > Glorybringer
+settle
+until 6.Main1
+untapped Glorybringer
+=== Combat Celebrant: an additional combat, not exerted again
+players 4
+bf 0 Combat Celebrant; Grizzly Bears
+do
+until Att
+attack Combat Celebrant>1; Grizzly Bears>1 exert Combat Celebrant
+settle
+untapped Grizzly Bears
+tapped Combat Celebrant
+until Dmg
+life 1 14
+until Att
+attack Grizzly Bears>2
+until Main2
+life 2 18
+=== Aurelia attacks again in the second combat: only the first time
+players 4
+bf 0 Aurelia, the Warleader
+do
+until Att
+attack Aurelia, the Warleader>1
+settle
+until EndC
+until Att
+attack Aurelia, the Warleader>1
+stack 0
+until Main2
+life 1 14

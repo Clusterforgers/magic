@@ -1,0 +1,47 @@
+=== a player whose planeswalker alone is attacked is not a player being attacked
+players 4
+bf 0 Apothecary White; Memnite
+bf 2 Jace Beleren
+do
+until Att
+attack Apothecary White>1; Memnite>Jace Beleren
+settle
+count 0 Food 1
+=== Rose counts the opponents attacked this combat, also one attacked by a creature that died
+players 4
+bf 0 Rose, Cutthroat Raider; Memnite; Ornithopter
+bf 1 Colossal Dreadmaw
+bf 3 Jace Beleren
+do
+until Att
+attack Memnite>1; Rose, Cutthroat Raider>2; Ornithopter>Jace Beleren
+until Blk
+block Colossal Dreadmaw>Memnite
+until EndC
+settle
+count 0 Junk 2
+=== battlefront counts the opponents of the whole turn, not their planeswalkers
+players 4
+bf 0 Kurn, Son of Mogh; Memnite; Runeclaw Bear
+bf 3 Jace Beleren
+lib 0 Forest*5
+do
+until Att
+attack Kurn, Son of Mogh>1; Memnite>2; Runeclaw Bear>Jace Beleren
+settle
+size hand 0 2
+life 0 18
+=== an opponent attacked first and out of the game does not count
+players 4
+bf 0 Aggravated Assault; Mountain*5; Korok, Liberated Rage; Memnite
+do
+until Att
+attack Memnite>1
+until Main2
+concede 1
+act Aggravated Assault
+settle
+until Att
+attack Korok, Liberated Rage>2
+settle
+pt Korok, Liberated Rage 3/3

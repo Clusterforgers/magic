@@ -16,41 +16,72 @@
                   "as": "opp",
                   "effects": [
                     {
-                      "OneOf": {
+                      "ChooseValue": {
                         "who": { "Bound": "opp" },
-                        "options": [
-                          [
-                            {
-                              "Choose": {
-                                "from": {
-                                  "Each": [
-                                    { "Type": "Creature" },
-                                    { "ControlledBy": { "Bound": "opp" } }
-                                  ]
-                                },
-                                "as": "stolen"
-                              }
-                            },
-                            {
-                              "Continuous": {
-                                "affected": { "Bound": "stolen" },
-                                "mods": [{ "SetController": "You" }],
-                                "duration": "UntilEndOfTurn"
-                              }
-                            },
-                            { "Untap": { "what": { "Bound": "stolen" } } },
-                            {
-                              "Continuous": {
-                                "affected": { "Bound": "stolen" },
-                                "mods": [{ "AddKeyword": "Haste" }],
-                                "duration": "UntilEndOfTurn"
-                              }
-                            }
-                          ],
-                          [{ "Draw": {} }, { "CreateToken": { "token": { "Named": "treasure" } } }]
+                        "kind": { "Options": ["fame", "fortune"] },
+                        "as": "choice"
+                      }
+                    },
+                    {
+                      "If": {
+                        "condition": { "ChosenWord": { "name": "choice", "word": "fame" } },
+                        "then": [
+                          { "Bind": { "what": { "Bound": "opp" }, "as": "famous", "adds": true } }
+                        ]
+                      }
+                    },
+                    {
+                      "If": {
+                        "condition": { "ChosenWord": { "name": "choice", "word": "fortune" } },
+                        "then": [
+                          {
+                            "Bind": { "what": { "Bound": "opp" }, "as": "fortunate", "adds": true }
+                          }
                         ]
                       }
                     }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "famous" },
+                  "as": "star",
+                  "effects": [
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Bound": "star" } }]
+                        },
+                        "as": "creature"
+                      }
+                    },
+                    { "Bind": { "what": { "Bound": "creature" }, "as": "stolen", "adds": true } }
+                  ]
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Bound": "stolen" },
+                  "mods": [{ "SetController": "You" }],
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              { "Untap": { "what": { "Bound": "stolen" } } },
+              {
+                "Continuous": {
+                  "affected": { "Bound": "stolen" },
+                  "mods": [{ "AddKeyword": "Haste" }],
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "fortunate" },
+                  "as": "patron",
+                  "effects": [
+                    { "Draw": {} },
+                    { "CreateToken": { "token": { "Named": "treasure" } } }
                   ]
                 }
               }

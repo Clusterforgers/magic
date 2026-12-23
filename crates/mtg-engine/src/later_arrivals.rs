@@ -134,7 +134,10 @@ fn written_pred(scope: &Scope<'_>, pred: &Pred, negated: bool) -> Option<Pred> {
 /// The players a group is told apart by: a word that names the same players later as it is, any other as the one player
 /// it names now.
 fn written_player(scope: &Scope<'_>, who: &Ref) -> Option<Ref> {
-    if matches!(who, Ref::You | Ref::Opponents | Ref::EachPlayer) {
+    if matches!(
+        who,
+        Ref::You | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
+    ) {
         return Some(who.clone());
     }
     match scope.players(who).ok()?.as_slice() {

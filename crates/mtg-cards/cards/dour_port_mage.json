@@ -10,44 +10,38 @@
         {
           "Triggered": {
             "when": {
-              "AnyOf": [
-                {
-                  "Batch": {
+              "Batch": {
+                "AnyOf": [
+                  {
                     "ZoneChange": {
                       "what": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }],
                       "from": "Battlefield",
                       "to": "Hand"
                     }
-                  }
-                },
-                {
-                  "Batch": {
+                  },
+                  {
                     "ZoneChange": {
                       "what": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }],
                       "from": "Battlefield",
                       "to": "Exile"
                     }
-                  }
-                },
-                {
-                  "Batch": {
+                  },
+                  {
                     "ZoneChange": {
                       "what": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }],
                       "from": "Battlefield",
                       "to": "Library"
                     }
-                  }
-                },
-                {
-                  "Batch": {
+                  },
+                  {
                     "ZoneChange": {
                       "what": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }],
                       "from": "Battlefield",
                       "to": "Command"
                     }
                   }
-                }
-              ]
+                ]
+              }
             },
             "effects": [{ "Draw": {} }]
           }

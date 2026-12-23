@@ -407,6 +407,12 @@
         "Bound": "found"
        },
        "free": true,
+       "at_most": {
+        "Stat": {
+         "of": "Triggering",
+         "stat": "ManaValue"
+        }
+       },
        "otherwise": [
         {
          "Move": {

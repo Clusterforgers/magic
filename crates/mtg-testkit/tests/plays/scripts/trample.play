@@ -1,0 +1,151 @@
+=== two blockers, lethal to each before the player
+players 4
+bf 0 Colossal Dreadmaw
+bf 1 Grizzly Bears; Runeclaw Bear !d1
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw; Runeclaw Bear>Colossal Dreadmaw
+until Dmg
+excess p1
+refuse damage Grizzly Bears=1; Runeclaw Bear=1
+damage Grizzly Bears=2; Runeclaw Bear=1
+until Main2
+life 1 17
+zone gy 1 Grizzly Bears; Runeclaw Bear
+=== deathtouch makes one point lethal to each blocker
+players 4
+bf 0 Colossal Dreadmaw; Basilisk Collar !a0.0
+bf 1 Grizzly Bears; Darksteel Myr
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw; Darksteel Myr>Colossal Dreadmaw
+until Dmg
+damage Grizzly Bears=1; Darksteel Myr=1
+until Main2
+life 1 16
+life 0 26
+zone gy 1 Grizzly Bears
+count 1 Darksteel Myr 1
+=== excess goes to the planeswalker attacked and never on to its controller
+players 4
+bf 0 Colossal Dreadmaw
+bf 1 Grizzly Bears; Jace Beleren
+do
+until Att
+attack Colossal Dreadmaw>Jace Beleren
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until Dmg
+damage Grizzly Bears=2
+until Main2
+life 1 20
+zone gy 1 Grizzly Bears; Jace Beleren
+=== trample over planeswalkers goes on to the controller
+players 4
+bf 0 Thrasta, Tempest's Roar
+bf 1 Grizzly Bears; Jace Beleren
+do
+until Att
+attack Thrasta, Tempest's Roar>Jace Beleren
+until Blk
+block Grizzly Bears>Thrasta, Tempest's Roar
+until Dmg
+refuse damage Grizzly Bears=2
+damage Grizzly Bears=2; Jace Beleren=3
+until Main2
+life 1 18
+zone gy 1 Grizzly Bears; Jace Beleren
+=== a protected blocker still needs lethal damage
+players 4
+bf 0 Hypnotic Specter; Rancor !a0.0
+bf 1 Auriok Champion; Levitation
+do
+until Att
+attack Hypnotic Specter>1
+until Blk
+block Auriok Champion>Hypnotic Specter
+until Dmg
+refuse damage Auriok Champion=0
+damage Auriok Champion=1
+until Main2
+life 1 17
+damaged Auriok Champion 0
+=== the blocker is gone before damage, all of it goes to the player
+players 4
+bf 0 Colossal Dreadmaw; Swamp*2
+hand 0 Doom Blade
+bf 1 Grizzly Bears
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+cast Doom Blade > Grizzly Bears
+until Main2
+life 1 14
+=== without trample a creature whose blocker is gone deals nothing
+players 4
+bf 0 Craw Wurm; Swamp*2
+hand 0 Doom Blade
+bf 1 Grizzly Bears
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Grizzly Bears>Craw Wurm
+cast Doom Blade > Grizzly Bears
+until Main2
+life 1 20
+=== the planeswalker attacked is gone, the damage goes nowhere
+players 4
+bf 0 Colossal Dreadmaw; Mountain
+hand 0 Lightning Bolt
+bf 1 Grizzly Bears; Jace Beleren
+do
+until Att
+attack Colossal Dreadmaw>Jace Beleren
+cast Lightning Bolt > Jace Beleren
+until Main2
+life 1 20
+zone gy 1 Jace Beleren
+=== a first striker with trample and double strike hits the player with all of the second damage
+players 4
+bf 0 Colossal Dreadmaw; Fireshrieker !a0.0
+bf 1 Grizzly Bears
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until First
+damage Grizzly Bears=2
+until Main2
+life 1 10
+=== the player attacked leaves, the attacker is out of combat
+players 4
+bf 0 Colossal Dreadmaw
+do
+until Att
+attack Colossal Dreadmaw>1
+concede 1
+until Main2
+life 2 20
+left 1
+=== with one opponent the attacker of a planeswalker that is gone may be blocked
+players 2
+bf 0 Colossal Dreadmaw; Mountain
+hand 0 Lightning Bolt
+bf 1 Grizzly Bears; Jace Beleren
+do
+until Att
+attack Colossal Dreadmaw>Jace Beleren
+cast Lightning Bolt > Jace Beleren
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until Main2
+life 1 20
+zone gy 1 Grizzly Bears; Jace Beleren

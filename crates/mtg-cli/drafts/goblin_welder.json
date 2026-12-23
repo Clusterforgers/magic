@@ -24,15 +24,41 @@
             ],
             "effects": [
               {
-                "Together": {
-                  "effects": [
-                    {
-                      "Sacrifice": {
-                        "who": { "ControllerOf": { "Target": 0 } },
-                        "filter": [{ "Is": { "Target": 0 } }]
+                "If": {
+                  "condition": {
+                    "All": [
+                      {
+                        "CountOf": {
+                          "subject": { "Target": 0 },
+                          "selector": [],
+                          "op": "Eq",
+                          "right": 1
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Target": 1 },
+                          "selector": [],
+                          "op": "Eq",
+                          "right": 1
+                        }
                       }
-                    },
-                    { "Move": { "what": { "Target": 1 }, "to": { "Battlefield": {} } } }
+                    ]
+                  },
+                  "then": [
+                    {
+                      "Together": {
+                        "effects": [
+                          {
+                            "Sacrifice": {
+                              "who": { "ControllerOf": { "Target": 0 } },
+                              "filter": [{ "Is": { "Target": 0 } }]
+                            }
+                          },
+                          { "Move": { "what": { "Target": 1 }, "to": { "Battlefield": {} } } }
+                        ]
+                      }
+                    }
                   ]
                 }
               }

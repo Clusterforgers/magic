@@ -9,7 +9,9 @@
       "abilities": [
         {
           "Rule": {
-            "rule": { "UntapDuring": { "what": [{ "ControlledBy": "You" }], "whose": "Opponents" } }
+            "rule": {
+              "UntapDuring": { "what": [{ "ControlledBy": "You" }], "whose": "OtherPlayers" }
+            }
           }
         }
       ]

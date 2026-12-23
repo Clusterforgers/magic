@@ -4,7 +4,7 @@
 use crate::common::seeds::fuzz_games;
 use std::collections::BTreeSet;
 
-use mtg_engine::combat::DamageForm;
+use mtg_engine::combat::{DamageForm, DamageTarget};
 use mtg_engine::{Event, replay};
 use mtg_testkit::combat_keyword_cards::COMBAT_KEYWORD_CARDS;
 use mtg_testkit::corpus::card;
@@ -27,21 +27,26 @@ fn seeded_combat_keyword_games_finish_keep_every_invariant_and_use_the_keywords(
     for seed in 0..games {
         let setup = combat_keywords_fuzz_setup(players, seed).unwrap();
         let outcome = play_game(setup, seed).unwrap_or_else(|failure| panic!("{failure}"));
-        for event in &outcome.events {
-            if let Event::DamageDealt { form, toxic, .. } = event {
-                match form {
-                    DamageForm::Infect => seen.insert("infect"),
-                    DamageForm::Wither => seen.insert("wither"),
-                    DamageForm::Normal | DamageForm::NoLifeLoss | DamageForm::LossTimes(_) => false,
-                };
-                if *toxic > 0 {
-                    seen.insert("toxic");
-                }
-            }
+        // The counters damage gives are the events after it.
+        for pair in outcome.events.windows(2) {
+            let [
+                Event::DamageDealt { form, target, .. },
+                Event::R115CountersPutBy { .. },
+            ] = pair
+            else {
+                continue;
+            };
+            seen.insert(match (form, target) {
+                (DamageForm::CountersApart, DamageTarget::Player(_)) => "infect",
+                (DamageForm::CountersApart, DamageTarget::Object(_)) => "-1/-1 counters",
+                _ => "toxic",
+            });
         }
     }
     assert!(
-        seen.contains("infect") && seen.contains("wither") && seen.contains("toxic"),
+        ["infect", "-1/-1 counters", "toxic"]
+            .iter()
+            .all(|kind| seen.contains(kind)),
         "{games} games of {players} seats dealt only {seen:?}"
     );
 }

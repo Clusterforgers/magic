@@ -1388,7 +1388,9 @@ pub enum Effect {
         #[serde(rename = "as")]
         bind: String,
     },
-    /// For each attacking creature `of` names (CR 702.116a), creates for every opponent of its controller other than the player it attacks a token copy of it, tapped and attacking that opponent; the tokens are never declared as attackers (CR 508.4).
+    /// For each creature `of` names that attacks or attacked (CR 702.116a), its controller may create for every opponent
+    /// other than the player it attacks a token copy of it, tapped and attacking that opponent or a planeswalker they
+    /// control; the tokens are never declared as attackers (CR 508.4).
     MyriadCopies {
         /// The attacking creatures that are copied.
         of: Ref,
@@ -1932,6 +1934,10 @@ pub enum Effect {
         /// Which mana may pay for the spell: "mana of any type can be spent to cast that spell" (CR 609.4b).
         #[serde(default, skip_serializing_if = "SpendAs::is_normal")]
         spend_as: SpendAs,
+        /// The most mana value the spell may have, read from the face cast and not from the card (CR 702.85a, 701.57a "if the
+        /// resulting spell's mana value is ..."): a back face above it is not offered.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        at_most: Option<Amount>,
         /// The name the spell cast is bound to, as the object it is on the stack ("that spell"); nothing is bound when the
         /// card is not cast or is played as a land.
         #[serde(rename = "as", default, skip_serializing_if = "Option::is_none")]
@@ -3112,7 +3118,7 @@ const fn is_two(factor: &u32) -> bool {
 
 /// The steps that exile cards from the top of the library until one matches `filter`, let the player cast it free (and do
 /// `otherwise` when they do not) and put every card exiled that is still in exile on the bottom in a random order.
-fn exile_cast_bottom(filter: Selector, otherwise: Vec<Effect>) -> Vec<Effect> {
+fn exile_cast_bottom(filter: Selector, at_most: Amount, otherwise: Vec<Effect>) -> Vec<Effect> {
     vec![
         Effect::ExileUntil {
             who: Ref::You,
@@ -3123,6 +3129,7 @@ fn exile_cast_bottom(filter: Selector, otherwise: Vec<Effect>) -> Vec<Effect> {
             exiled_as: EXILED.to_owned(),
         },
         Effect::CastFromZone {
+            at_most: Some(at_most),
             rather: None,
             spend_as: SpendAs::default(),
             who: Ref::You,
@@ -3164,9 +3171,10 @@ pub fn discover(count: Amount) -> Vec<Effect> {
             Pred::Compare {
                 stat: StatKind::ManaValue,
                 op: Cmp::Le,
-                to: count,
+                to: count.clone(),
             },
         ]),
+        count,
         vec![Effect::Move {
             what: Ref::Bound(FOUND.to_owned()),
             to: Destination::Hand,
@@ -3219,18 +3227,21 @@ pub fn cascade() -> Vec<Effect> {
 
 /// The exiling, the cast and the move to the bottom of cascade.
 fn r122_cascade_steps() -> Vec<Effect> {
+    let own = Amount::Stat {
+        of: Ref::This,
+        stat: StatKind::ManaValue,
+    };
     exile_cast_bottom(
         Selector(vec![
             Pred::Not(Box::new(Pred::Type(CardType::Land))),
             Pred::Compare {
                 stat: StatKind::ManaValue,
                 op: Cmp::Lt,
-                to: Amount::Stat {
-                    of: Ref::This,
-                    stat: StatKind::ManaValue,
-                },
+                to: own.clone(),
             },
         ]),
+        // "Less than" is at most one less.
+        Amount::Sum(vec![own, Amount::Fixed(-1)]),
         Vec::new(),
     )
 }

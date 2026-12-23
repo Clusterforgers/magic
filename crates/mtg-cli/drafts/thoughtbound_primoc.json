@@ -22,7 +22,7 @@
                           "left": { "Count": [{ "Subtype": "Wizard" }, { "ControlledBy": "You" }] },
                           "op": "Gt",
                           "right": {
-                            "Largest": { "who": "Opponents", "of": [{ "Subtype": "Wizard" }] }
+                            "Largest": { "who": "OtherPlayers", "of": [{ "Subtype": "Wizard" }] }
                           }
                         }
                       }
@@ -49,7 +49,10 @@
                               },
                               "op": "Gt",
                               "right": {
-                                "Largest": { "who": "Opponents", "of": [{ "Subtype": "Wizard" }] }
+                                "Largest": {
+                                  "who": "OtherPlayers",
+                                  "of": [{ "Subtype": "Wizard" }]
+                                }
                               }
                             }
                           }

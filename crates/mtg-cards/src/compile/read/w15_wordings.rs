@@ -185,16 +185,15 @@ fn attached_pair(text: &str) -> Option<String> {
     ))
 }
 
-/// Words of one meaning: a ticket counter is {TK}, a player who is not the controller is an opponent, and the combat step
+/// Words of one meaning: a ticket counter is {TK}, and the combat step
 /// of your turn is the beginning of combat on your turn.
 fn same_words(text: &str) -> Option<String> {
-    const PAIRS: [(&str, &str); 5] = [
+    const PAIRS: [(&str, &str); 4] = [
         (
             "cards with the same name as that creature in all graveyards",
             "cards in all graveyards with the same name as that spell",
         ),
         ("{TK}", "a ticket counter"),
-        ("each other player", "each opponent"),
         (
             "beginning of your combat step",
             "beginning of combat on your turn",

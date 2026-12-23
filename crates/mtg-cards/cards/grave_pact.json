@@ -16,7 +16,9 @@
                 "to": "Graveyard"
               }
             },
-            "effects": [{ "Sacrifice": { "who": "Opponents", "filter": [{ "Type": "Creature" }] } }]
+            "effects": [
+              { "Sacrifice": { "who": "OtherPlayers", "filter": [{ "Type": "Creature" }] } }
+            ]
           }
         }
       ]

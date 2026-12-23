@@ -14,8 +14,8 @@
             "effects": [
               { "ExileTop": { "who": "Triggering", "count": "Triggering", "as": "exiled" } },
               {
-                "RepeatEach": {
-                  "over": {
+                "P160CastWithin": {
+                  "from": {
                     "Each": [
                       { "Not": { "Type": "Land" } },
                       { "Is": { "Bound": "exiled" } },
@@ -23,8 +23,7 @@
                       { "In": "Exile" }
                     ]
                   },
-                  "as": "card2",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card2" }, "free": true } }]
+                  "free": true
                 }
               }
             ]
