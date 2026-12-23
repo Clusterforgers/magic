@@ -29,6 +29,7 @@ const PUNISHES: &str = "Whenever ~ deals damage to a creature, if that creature 
 /// The amass of as many Orcs as the excess.
 fn amass_excess() -> Effect {
     Effect::Amass {
+        who: Ref::You,
         subtype: mtg_core::card::Subtype("Orc".to_owned()),
         count: Amount::Triggering,
         bind: None,

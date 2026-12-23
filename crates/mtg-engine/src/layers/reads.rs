@@ -161,6 +161,7 @@ pub(crate) fn writes_of_wanted(wanted: &Wanted) -> Traits {
         | Wanted::LosePrinted(_) => Traits::KEYWORDS.or(Traits::RULES).or(Traits::ACTIVATED),
         Wanted::GrantAbility(_)
         | Wanted::GainAbilitiesOf(_)
+        | Wanted::GainAbilitiesOfOnceEachTurn(_)
         | Wanted::R111GainNonManaAbilitiesOf(_)
         | Wanted::P160GainLoyaltyAbilitiesOf(_)
         | Wanted::R6702GainActivatedAndTriggeredOf(_) => Traits::ACTIVATED,
@@ -214,6 +215,7 @@ pub(crate) fn reads_of_modification(wanted: &Wanted) -> Traits {
         | Wanted::R6601KeywordX { count: value, .. } => reads_of_amount(value),
         Wanted::SetController(who)
         | Wanted::GainAbilitiesOf(who)
+        | Wanted::GainAbilitiesOfOnceEachTurn(who)
         | Wanted::R111GainNonManaAbilitiesOf(who)
         | Wanted::P160GainLoyaltyAbilitiesOf(who)
         | Wanted::R6702GainActivatedAndTriggeredOf(who) => reads_of_ref(who).or(Traits::ACTIVATED),
@@ -521,7 +523,9 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         Pred::ControlledBy(who) => Traits::CONTROL.or(reads_of_ref(who)),
         Pred::HasKeyword(_) | Pred::HasKeywordNamed(_) | Pred::R113HasWay(_) => Traits::KEYWORDS,
         // What a permanent could produce is read from its mana abilities.
-        Pred::HasAbility(_) | Pred::CouldProduce(_) => Traits::KEYWORDS.or(Traits::RULES),
+        Pred::HasAbility(_) | Pred::HasThisAbility(_) | Pred::CouldProduce(_) => {
+            Traits::KEYWORDS.or(Traits::RULES)
+        }
         Pred::Compare { stat, to, .. } => reads_of_stat(*stat).or(reads_of_amount(to)),
         Pred::R113Parity { stat, .. } => reads_of_stat(*stat),
         Pred::TotalAtMost { stat, most } => reads_of_stat(*stat).or(reads_of_amount(most)),

@@ -11,6 +11,7 @@ const EVERY: PlayerEffect[] = [
   'CantCastSpells',
   'CantGainLife',
   'LifeCantChange',
+  'CantLoseLife',
   'NoLifeLossFromDamage',
   { LifeFloor: 1 },
   'CantDraw',

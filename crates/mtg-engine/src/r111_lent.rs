@@ -106,17 +106,21 @@ pub(crate) fn lent_now(state: &GameState, donor: ObjectId, lend: Lend) -> Vec<Bo
     lent(donor, object.card(), &held, &mana, lend)
 }
 
+/// The ability at `address` as the layers give it to the object that has it now.
+pub(crate) fn held(state: &GameState, address: AbilityRef) -> Option<Arc<Ability>> {
+    let holder = state.layers().get(address.object)?;
+    let found = holder.abilities.iter().find(|held| held.address == address);
+    found.map(|held| Arc::clone(&held.body))
+}
+
 /// The ability `Grant::R111Lent { donor, nth }` names: the one the holder `holder` has under that address now, or else the
 /// donor's activated ability at that place.
 pub(crate) fn r111_read(state: &GameState, holder: ObjectId, grant: Grant) -> Option<Arc<Ability>> {
     let Grant::R111Lent { donor, nth } = grant else {
         return None;
     };
-    let address = AbilityRef::granted(holder, grant);
-    if let Some(held) = state.layers().get(holder)
-        && let Some(found) = held.abilities.iter().find(|held| held.address == address)
-    {
-        return Some(Arc::clone(&found.body));
+    if let Some(found) = held(state, AbilityRef::granted(holder, grant)) {
+        return Some(found);
     }
     lent_now(state, donor, Lend::P160Any)
         .into_iter()

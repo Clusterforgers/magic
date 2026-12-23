@@ -49,6 +49,12 @@ pub(super) fn l31a_targeted(r: &mut Reader<'_>) -> Option<TriggerPattern> {
         let by = targeting(r)?;
         return Some(TriggerPattern::PlayerBecomesTarget { who: Ref::You, by });
     }
+    // One trigger for all the targets of one spell or ability (Leyline of Combustion).
+    if r.words("and/or at least one permanent you control becomes") {
+        let by = targeting(r)?;
+        let pair = player_or_permanent(vec![Pred::ControlledBy(Ref::You)], by);
+        return Some(TriggerPattern::Batch(Box::new(pair)));
+    }
     r.word("or").then_some(())?;
     // "you or another permanent you control" leaves the source out (Valkmira, Protector's Shield).
     let another = r.word("another");
@@ -62,7 +68,12 @@ pub(super) fn l31a_targeted(r: &mut Reader<'_>) -> Option<TriggerPattern> {
     } else {
         vec![Pred::ControlledBy(Ref::You)]
     };
-    Some(TriggerPattern::AnyOf(vec![
+    Some(player_or_permanent(what, by))
+}
+
+/// You or a permanent `what` picks, targeted `by` a spell or ability.
+fn player_or_permanent(what: Vec<Pred>, by: Selector) -> TriggerPattern {
+    TriggerPattern::AnyOf(vec![
         TriggerPattern::PlayerBecomesTarget {
             who: Ref::You,
             by: by.clone(),
@@ -71,7 +82,20 @@ pub(super) fn l31a_targeted(r: &mut Reader<'_>) -> Option<TriggerPattern> {
             what: Selector(what),
             by,
         },
-    ]))
+    ])
+}
+
+/// The words of the batch [`l31a_targeted`] reads: "Whenever you and/or at least one permanent you control becomes the target
+/// of a spell or ability an opponent controls".
+pub(super) fn en1_targeted_together_text(inner: &TriggerPattern) -> Option<String> {
+    let TriggerPattern::AnyOf(patterns) = inner else {
+        return None;
+    };
+    let each = l31a_targeted_text(patterns)?;
+    let by = each.strip_prefix("Whenever you or a permanent you control ")?;
+    Some(format!(
+        "Whenever you and/or at least one permanent you control {by}"
+    ))
 }
 
 /// The words of [`l31a_targeted`]'s pair: "Whenever you or a permanent you control becomes the target of a spell or

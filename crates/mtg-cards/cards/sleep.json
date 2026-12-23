@@ -12,15 +12,15 @@
             "targets": [{ "what": "Player" }],
             "effects": [
               {
-                "Tap": {
-                  "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }] }
+                "Bind": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }] },
+                  "as": "those"
                 }
               },
+              { "Tap": { "what": { "Bound": "those" } } },
               {
                 "Continuous": {
-                  "affected": {
-                    "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }]
-                  },
+                  "affected": { "Bound": "those" },
                   "mods": ["DoesntUntap"],
                   "duration": "NextUntapStep"
                 }

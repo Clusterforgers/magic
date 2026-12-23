@@ -62,6 +62,12 @@ const FIXED: Record<Fixed, Omit<EffectFacts, 'key' | 'detail'> & { detail: (owne
     tone: 'hinder',
     detail: (o) => `${o} can't gain life.`,
   },
+  CantLoseLife: {
+    icon: 'heart',
+    label: 'No life loss',
+    tone: 'help',
+    detail: (o) => `${o} can't lose life.`,
+  },
   LifeCantChange: {
     icon: 'heart',
     label: 'Life fixed',

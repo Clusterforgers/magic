@@ -149,7 +149,7 @@ pub const ACTIONS: &[Entry] = &[
     Entry {
         name: "recruit",
         template: r#"[{"Draw":{}},{"Discard":{"as":"discarded"}},
-            {"If":{"condition":{"Compare":{"left":{"Count":[{"Is":{"Bound":"discarded"}},{"In":"Graveyard"},{"Not":{"Type":"Land"}}]},"op":"Ge","right":1}},
+            {"If":{"condition":{"Compare":{"left":{"Count":[{"Is":{"Bound":"discarded"}},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]},{"Not":{"Type":"Land"}}]},"op":"Ge","right":1}},
              "then":[{"CreateToken":{"token":{"Custom":{"name":"Human Soldier","colors":["White"],"types":["Creature"],"subtypes":["Human","Soldier"],"power":1,"toughness":1}}}}]}}]"#,
     },
     Entry {

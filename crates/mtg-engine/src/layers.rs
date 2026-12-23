@@ -980,6 +980,7 @@ fn layer_of(wanted: &Wanted, defining: bool) -> Option<Layer> {
         | Wanted::LoseThisAbility
         | Wanted::LosePrinted(_)
         | Wanted::GainAbilitiesOf(_)
+        | Wanted::GainAbilitiesOfOnceEachTurn(_)
         | Wanted::R111GainNonManaAbilitiesOf(_)
         | Wanted::P160GainLoyaltyAbilitiesOf(_)
         | Wanted::R6702GainActivatedAndTriggeredOf(_)
@@ -1547,6 +1548,21 @@ impl<'a> Pass<'a> {
         match &cand.what {
             Source::Registered(effect) => {
                 let set = match &effect.selector {
+                    Selector::Arriving(group) => {
+                        let scope = Scope::announcing(self.state, group.controller, group.source)
+                            .with_layered(view);
+                        view.iter()
+                            .filter(|(id, held)| {
+                                self.state.object(*id).is_some_and(|object| {
+                                    object.zone() == Zone::Battlefield
+                                        && scope
+                                            .selects_with(&group.what, object, held)
+                                            .unwrap_or(false)
+                                })
+                            })
+                            .map(|(id, _)| id)
+                            .collect()
+                    }
                     Selector::Objects(named) => named
                         .iter()
                         .filter(|reference| {
@@ -1964,6 +1980,7 @@ impl<'a> Pass<'a> {
                 Selector::Objects(_) => Traits::NONE,
                 Selector::AllCreatures => Traits::TYPES,
                 Selector::CreaturesControlledBy(_) => Traits::TYPES.or(Traits::CONTROL),
+                Selector::Arriving(group) => reads::reads_of_selector(&group.what),
             },
             Source::Static(cand) => {
                 let Ability::Static {

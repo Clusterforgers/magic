@@ -296,7 +296,7 @@ Focus starts on the answer the clock would give. Every motion of a decision is s
 - The reason is the server's (`PriorityOptions.unplayable`, for the holder's hand, command zone and other zones it may play from; only the holder sees it). For a card it does not name the web reads `Timing`, `LandPlayed` and `Mana` off public state; anything else is "Not now".
 - With the server's detail (`why`) the line is one plain sentence (`whyWords.ts`): the target needed and where, the cost against the mana at hand, a spell limit by its rule, a missing host, X out of reach, the permanent that forbids it, summoning sickness, a spent limit.
 - A press on a card with a reason says its line at the card for 3.2 s (`BlockedTell`) and lights the object of a blocking rule; a press while another seat decides says whom the game waits for.
-- Permanents and cards in other zones with abilities in `PriorityOptions.abilities` are legal as hand cards are; a card with several plays asks which at the card. A mana ability is never a play. Those in `PriorityOptions.inactive` carry the same sentences.
+- Permanents and cards in other zones with abilities in `PriorityOptions.abilities` are legal as hand cards are; a card with several plays asks which at the card. A mana ability is no play unless it is announced (`ActivatedView.announced`). Those in `PriorityOptions.inactive` carry the same sentences.
 - A refusal (`Error.refusal`) and a rewound play (`AnnouncementRewound.why`) say the same sentence.
 - A graveyard or exile chip holding a playable card wears the legal ring and a play badge.
 

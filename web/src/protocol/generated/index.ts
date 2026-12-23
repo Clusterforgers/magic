@@ -225,6 +225,7 @@ export type { JoinRule } from "./JoinRule";
 export type { JoinTournament } from "./JoinTournament";
 export type { Joined } from "./Joined";
 export type { Kept } from "./Kept";
+export type { LaterArrivals } from "./LaterArrivals";
 export type { Layer } from "./Layer";
 export type { LeftToTable } from "./LeftToTable";
 export type { LibraryLooked } from "./LibraryLooked";

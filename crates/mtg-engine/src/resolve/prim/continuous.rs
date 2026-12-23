@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use mtg_cards::ability::{Ability, Limit};
 use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::Modification as Wanted;
@@ -153,7 +154,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     let state = cx.state();
     let named = named_objects(cx, affected, mods)?;
-    if named.is_empty() {
+    let arriving = arriving(cx, affected, mods, duration);
+    if named.is_empty() && arriving.is_none() {
         return Ok(Run::events(Vec::new()));
     }
     // The colour of "protection from the color of your choice" is chosen as the effect begins, once for each.
@@ -229,7 +231,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 effect: Box::new(
                     ContinuousEffect::new(
                         EffectId(state.next_effect + made),
-                        Selector::Objects(objects.clone()),
+                        arriving.as_ref().map_or_else(
+                            || Selector::Objects(objects.clone()),
+                            |group| Selector::Arriving(Box::new(group.clone())),
+                        ),
                         modification.clone(),
                         duration.clone(),
                         state.next_timestamp + made,
@@ -243,6 +248,49 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     Ok(Run::events(events))
+}
+
+/// The group of an effect that only restricts the objects it names, changing none of their characteristics ("creatures
+/// can't block this turn"): it reaches those that arrive later too (CR 611.2c). A duration that follows the objects
+/// named, or that differs from one controller to the next, keeps the objects named now, and so does goading.
+fn arriving(
+    cx: &Cx<'_>,
+    affected: &Ref,
+    mods: &[Wanted],
+    duration: &mtg_cards::modify::Duration,
+) -> Option<crate::later_arrivals::LaterArrivals> {
+    use mtg_cards::modify::Duration;
+    let restricts = mods.iter().all(|wanted| {
+        matches!(
+            wanted,
+            Wanted::CantAttack
+                | Wanted::CantAttackYou { .. }
+                | Wanted::CantBlock
+                | Wanted::DoesntUntap
+                | Wanted::CantBeBlocked
+                | Wanted::CantBeBlockedBy { .. }
+        )
+    });
+    if !restricts
+        || matches!(
+            duration,
+            Duration::WhileTapped
+                | Duration::WhileHasCounter(_)
+                | Duration::WhileEnchanted
+                | Duration::R6112bWhileAttached(_)
+                | Duration::R113While(_)
+                | Duration::DuringItsControllersNextTurn
+                | Duration::UntilItsControllersNextUntapStep
+        )
+    {
+        return None;
+    }
+    let group = crate::later_arrivals::LaterArrivals::begin(&cx.scope, affected)?;
+    // "Their next untap step" of one player is one step; of several it is a step for each permanent.
+    if *duration == Duration::NextUntapStep && group.whose(cx.state()).is_none() {
+        return None;
+    }
+    Some(group)
 }
 
 /// The spells and abilities on the stack whose control the effect gains (CR 110.2): each changes controller at once, so
@@ -332,7 +380,7 @@ fn entered(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, ResolveEr
 
 /// The seat of a chosen player as a fixed reference ("protection from the chosen player" stays from that player once
 /// the source has gone).
-pub(super) fn r110_seat_of(player: mtg_core::ids::PlayerId) -> Option<u8> {
+pub(crate) fn r110_seat_of(player: mtg_core::ids::PlayerId) -> Option<u8> {
     u8::try_from(player.index()).ok()
 }
 
@@ -430,6 +478,16 @@ fn borrowed(
         }
     }
     Ok(found)
+}
+
+/// The lent ability with the limit of once each turn (CR 602.5b); one with a limit for the whole game keeps it.
+fn once_each_turn(mut lent: Borrowed) -> Borrowed {
+    if let Ability::Activated { limit, .. } = Arc::make_mut(&mut lent.body)
+        && *limit != Some(Limit::OncePerGame)
+    {
+        *limit = Some(Limit::OncePerTurn);
+    }
+    lent
 }
 
 /// The activated abilities the cards `from` names lend (`borrowed`), and after them their printed triggered abilities,
@@ -629,6 +687,12 @@ pub(crate) fn lower(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, 
         Wanted::GainAbilitiesOf(from) => {
             Modification::GainAbilities(borrowed(scope, from, Lend::Activated)?)
         }
+        Wanted::GainAbilitiesOfOnceEachTurn(from) => Modification::GainAbilities(
+            borrowed(scope, from, Lend::Activated)?
+                .into_iter()
+                .map(once_each_turn)
+                .collect(),
+        ),
         Wanted::R111GainNonManaAbilitiesOf(from) => {
             Modification::GainAbilities(borrowed(scope, from, Lend::NonMana)?)
         }

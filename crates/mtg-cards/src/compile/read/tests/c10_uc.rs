@@ -29,7 +29,7 @@ fn c10_uc_effects(read: Ability) -> Vec<Effect> {
     "Tap all creatures target player controls. Those creatures don't untap during that player's next untap step.",
     ClauseKind::Spell,
     Duration::NextUntapStep,
-    "{\"Each\":[{\"Type\":\"Creature\"},{\"ControlledBy\":{\"Target\":0}}]}"
+    "{\"Bound\":\"those\"}"
 )]
 #[case::up_to_x_targets(
     "Whenever this creature mutates, tap up to X target creatures, where X is the number of times this creature has mutated. Those creatures don't untap during their controller's next untap step.",
@@ -43,7 +43,9 @@ fn c10_uc_the_tapped_permanents_are_held_down(
     #[case] lasts: Duration,
     #[case] held: &str,
 ) {
-    let effects = c10_uc_effects(golden(text, kind, false));
+    let mut effects = c10_uc_effects(golden(text, kind, false));
+    // A group is bound first, so that no later arrival is held.
+    effects.retain(|effect| !matches!(effect, Effect::Bind { .. }));
     let [
         Effect::Tap { what, bind: _ },
         Effect::Continuous {

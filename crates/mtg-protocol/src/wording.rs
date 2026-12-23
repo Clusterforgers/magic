@@ -115,7 +115,7 @@ pub fn activated_views(
             });
         view.ability = Some(address);
         view.mana = rules.is_mana_ability();
-        view.announced = mtg_engine::r281_at_priority(&rules);
+        view.announced = mtg_engine::mana_announced(&rules);
         view.keyword = keyword;
         if view.mana {
             let made = made.get_or_insert_with(|| mana_ways(state, id));

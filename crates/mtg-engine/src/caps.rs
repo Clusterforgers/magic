@@ -284,6 +284,7 @@ const RUNS: &[&str] = &[
     "Effect.Mill",
     "Effect.Scry",
     "Effect.LookAtTop",
+    "Effect.PlayerLooksAtTop",
     "Effect.LookAtHand",
     "Effect.LookAtFaceDown",
     "Effect.Reveal",
@@ -659,6 +660,7 @@ const RUNS: &[&str] = &[
     "Rule.CantBeCountered",
     "Rule.CantBeRegenerated",
     "Rule.CantGainLife",
+    "Rule.CantLoseLife",
     "Rule.NoLifeLossFromDamage",
     "Rule.LifeFloor",
     "Rule.RadiationGainsLife",
@@ -765,6 +767,7 @@ const RUNS: &[&str] = &[
     "Rule.CountersRemain",
     "Rule.Cant",
     "Rule.Cant.Activate",
+    "Rule.Cant.BeCountered",
     "Rule.Cant.BeTargeted",
     "Rule.Cant.BeTargetedByWallsOnly",
     "Rule.Cant.PlayLand",
@@ -845,6 +848,7 @@ const RUNS: &[&str] = &[
     "Mod.LockKeyword",
     "Mod.GrantAbility",
     "Mod.GainAbilitiesOf",
+    "Mod.GainAbilitiesOfOnceEachTurn",
     "Mod.R6702GainActivatedAndTriggeredOf",
     "Mod.R114StickerAbilitiesOf",
     "Mod.R111GainNonManaAbilitiesOf",
@@ -1058,6 +1062,7 @@ const RUNS: &[&str] = &[
     "CastPermission.limit",
     "MayCast.AnyTurn",
     "CastRider.EntersTapped",
+    "CastRider.LandEntersTapped",
     "CastRider.EntersWithCounter",
     "CastRider.GainsThisTurn",
     "CastRider.AlsoSubtype",
@@ -1423,6 +1428,7 @@ const RUNS: &[&str] = &[
     "Pred.RingBearer",
     "Pred.HasAdventure",
     "Pred.HasAbility",
+    "Pred.HasThisAbility",
     "Pred.R702185Warped",
     "Pred.Drafted",
     "Pred.R6600OnlyControllersColor",
@@ -1551,6 +1557,7 @@ mod tests {
     #[case::milling("Effect.Mill", true)]
     #[case::scrying("Effect.Scry", true)]
     #[case::looking_at_the_top("Effect.LookAtTop", true)]
+    #[case::a_player_looking_at_the_top("Effect.PlayerLooksAtTop", true)]
     #[case::looking_at_a_hand("Effect.LookAtHand", true)]
     #[case::looking_at_a_face_down_permanent("Effect.LookAtFaceDown", true)]
     #[case::revealing("Effect.Reveal", true)]
@@ -1780,6 +1787,7 @@ mod tests {
     #[case::spells_that_cant_be_countered("Rule.CantBeCountered", true)]
     #[case::no_regeneration("Rule.CantBeRegenerated", true)]
     #[case::no_life_gain("Rule.CantGainLife", true)]
+    #[case::no_life_loss("Rule.CantLoseLife", true)]
     #[case::no_life_loss_from_damage("Rule.NoLifeLossFromDamage", true)]
     #[case::radiation_gains_life("Rule.RadiationGainsLife", true)]
     #[case::mana_produced("Rule.ManaProduced", true)]

@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use super::connive::connivances;
 use super::explore::{Actor, actor_of, explorations};
-use super::proliferate::proliferations;
+use super::proliferate::{given, proliferations};
 use crate::abilities::Cause;
 use crate::choose::{ChoiceOption, Questions, Stop, Target};
 use crate::replace::r406_actions::{R406Candidate, R406Subject, r406_candidates};
@@ -103,13 +103,11 @@ pub(super) fn r406_replaced(
 /// The run of a proliferation of these players when a replacement of it applies or a plan is under way.
 pub(super) fn r406_proliferated(
     cx: &Cx<'_>,
+    effect: &Effect,
     players: &[PlayerId],
 ) -> Result<Option<Run>, ResolveError> {
     if let Some((name, plan)) = r406_bound(cx)? {
-        let effect = Effect::Proliferate {
-            who: mtg_cards::refs::Ref::You,
-        };
-        return r406_next(cx, &effect, &name, plan).map(Some);
+        return r406_next(cx, effect, &name, plan).map(Some);
     }
     let subjects: Vec<_> = players
         .iter()
@@ -121,7 +119,18 @@ pub(super) fn r406_proliferated(
             )
         })
         .collect();
-    r406_plan(cx, &subjects, 1)
+    let mut run = r406_plan(cx, &subjects, 1)?;
+    // The proliferations of the plan add to one group, which begins empty.
+    if let (
+        Some(Run::Done { bound, .. }),
+        Effect::Proliferate {
+            bind: Some(name), ..
+        },
+    ) = (&mut run, effect)
+    {
+        bound.push((name.clone(), Vec::new()));
+    }
+    Ok(run)
 }
 
 /// The first pass: the plan of every subject in turn, bound when any replacement applies, asking nothing else.
@@ -289,8 +298,16 @@ fn r406_next(
 fn r406_item(cx: &Cx<'_>, effect: &Effect, item: &R406Item) -> Result<Run, ResolveError> {
     match item {
         R406Item::Act { subject, count } => match (effect, subject) {
-            (Effect::Proliferate { .. }, Target::Player(player)) => {
-                Stop::settle(proliferations(cx, &[*player]).map(Run::events))
+            (Effect::Proliferate { bind, .. }, Target::Player(player)) => {
+                let earlier = bind
+                    .as_deref()
+                    .and_then(|name| cx.scope.bindings.get(name))
+                    .cloned()
+                    .unwrap_or_default();
+                Stop::settle(
+                    proliferations(cx, &[*player])
+                        .map(|events| given(events, bind.as_deref(), earlier)),
+                )
             }
             (Effect::Explore { .. }, Target::Object(named)) => {
                 let actors: Vec<Actor> = actor_of(cx, *named).into_iter().collect();

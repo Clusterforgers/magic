@@ -24,6 +24,7 @@ fn sources(of: &Selector) -> Vec<String> {
         found.push(format!("each {each}"));
     }
     found.extend(exiled_with(of));
+    found.extend(super::en1_wordings::en1_exiled_sources(of));
     let mut more = Vec::new();
     for text in &found {
         let every = text

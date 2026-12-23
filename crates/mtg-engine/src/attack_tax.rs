@@ -101,7 +101,7 @@ pub(crate) fn life_total(state: &GameState, attackers: &[(ObjectId, AttackTarget
 /// that can change.
 fn can_pay_life(state: &GameState, player: PlayerId, life: u32) -> bool {
     life == 0
-        || (!crate::rules::life_total_cant_change(state, player)
+        || (!crate::rules::cant_lose_life(state, player)
             && state
                 .player(player)
                 .is_some_and(|seat| i64::from(seat.life()) >= i64::from(life)))

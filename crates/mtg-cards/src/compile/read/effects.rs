@@ -562,7 +562,7 @@ pub(super) fn imperative(r: &mut Reader<'_>) -> Option<Effect> {
             bind: None,
             kept: None,
         },
-        "proliferate" => Effect::Proliferate { who },
+        "proliferate" => Effect::Proliferate { who, bind: None },
         "venture" => w11d_venture(r, who)?,
         "open" => super::un33_attractions::un33_open(r, who)?,
         "assemble" => super::p170c_contraptions::p170c_assemble(r, who)?,
@@ -593,6 +593,7 @@ pub(super) fn imperative(r: &mut Reader<'_>) -> Option<Effect> {
         },
         "empower" if r.words("jace") => Effect::Empower { count: points(r)? },
         "amass" => Effect::Amass {
+            who,
             subtype: Subtype(super::selectors::plural_subtype(r)?),
             count: points(r)?,
             bind: None,

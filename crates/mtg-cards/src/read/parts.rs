@@ -418,6 +418,7 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
             format!("{} can't be regenerated", phrase::who(ctx, who))
         }
         GameRule::CantGainLife(who) => format!("{} can't gain life", phrase::who(ctx, who)),
+        GameRule::CantLoseLife(who) => format!("{} can't lose life", phrase::who(ctx, who)),
         GameRule::CostColorsDrawn(who) => format!(
             "the colors of the mana symbols in the costs of spells {} cast are drawn anew each round within the color identity of their commanders",
             phrase::who(ctx, who)
@@ -548,6 +549,9 @@ fn permission_terms(ctx: &Ctx, permission: &CastPermission) -> String {
         SpendAs::Normal => {}
         SpendAs::AnyColor => terms += ", spending mana as though it were mana of any color",
         SpendAs::AnyType => terms += ", spending mana as though it were mana of any type",
+        SpendAs::ColorlessAsAnyColor => {
+            terms += ", spending colorless mana as though it were mana of any color";
+        }
     }
     if permission.flash {
         terms += " as though it had flash";

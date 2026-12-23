@@ -224,14 +224,8 @@ fn teferis_reproach_lasts_until_the_targets_next_turn(#[values(2, 3, 4)] seats: 
         .unwrap();
     settle(&mut driver);
     let player = seat(target);
-    assert!(mtg_engine::rules::life_total_cant_change(
-        driver.state(),
-        player
-    ));
-    assert!(!mtg_engine::rules::life_total_cant_change(
-        driver.state(),
-        seat(0)
-    ));
+    assert!(mtg_engine::rules::cant_lose_life(driver.state(), player));
+    assert!(!mtg_engine::rules::cant_lose_life(driver.state(), seat(0)));
     assert!(
         phased_out(&driver, &format!("Beast {target}")),
         "their nonland permanents phase out"
@@ -262,17 +256,14 @@ fn teferis_reproach_lasts_until_the_targets_next_turn(#[values(2, 3, 4)] seats: 
     for turn in 2..=u32::try_from(target).unwrap() {
         driver.idle_until(turn, Step::Upkeep).unwrap();
         assert!(
-            mtg_engine::rules::life_total_cant_change(driver.state(), player),
+            mtg_engine::rules::cant_lose_life(driver.state(), player),
             "turn {turn}"
         );
     }
     let theirs = u32::try_from(target).unwrap() + 1;
     driver.idle_until(theirs, Step::Upkeep).unwrap();
     assert_eq!(driver.state().turn().active(), player);
-    assert!(!mtg_engine::rules::life_total_cant_change(
-        driver.state(),
-        player
-    ));
+    assert!(!mtg_engine::rules::cant_lose_life(driver.state(), player));
     assert!(
         on_battlefield(&driver, &format!("Beast {target}")),
         "phased in during their untap step"

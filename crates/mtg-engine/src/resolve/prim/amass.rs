@@ -10,11 +10,12 @@ use mtg_cards::refs::{Pred, Ref, Selector};
 use mtg_cards::value::{Amount, CounterKind};
 use mtg_core::card::{CardType, Subtype};
 use mtg_core::color::Color;
-use mtg_core::ids::EffectId;
+use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use super::put_counters::whole;
 use super::wrong_effect;
 use crate::caps::caps;
+use crate::characteristics::controller_of;
 use crate::choose::{Questions, Stop, Target};
 use crate::counters::CountersChanged;
 use crate::effects::{ContinuousEffect, Modification, Selector as Picked};
@@ -23,7 +24,7 @@ use crate::object::{GameObject, ObjectRef};
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::tokens::TokenCreated;
 
-/// The player puts the counters on an Army creature they control and the Army becomes a creature of the subtype
+/// Each player named puts the counters on an Army creature they control and the Army becomes a creature of the subtype
 /// too (a continuous effect without end). With no Army they control, a 0/0 black Army token of the subtype is created
 /// first: that is a step of its own that binds the token and runs the effect again (`Next::Again`), so the counters
 /// are put on a creature that is on the battlefield and a replacement effect sees them (Hardened Scales). With several
@@ -31,6 +32,7 @@ use crate::tokens::TokenCreated;
 /// nothing more. One `Amassed` follows the counters, even when there are none. With an `as` name the Army that got them is bound.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Amass {
+        who,
         subtype,
         count,
         bind,
@@ -38,73 +40,112 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     else {
         return Err(wrong_effect("Amass"));
     };
-    Stop::settle(amass(cx, subtype, count, bind.as_deref()))
+    Stop::settle(amass(cx, who, (subtype, count), bind.as_deref()))
 }
 
 fn army() -> Subtype {
     Subtype("Army".to_owned())
 }
 
-/// The name the token of this step is bound to: the step is told apart by its position.
-fn marker(cx: &Cx<'_>) -> String {
-    format!("amassed {:?}", cx.resolving.position)
+/// The name the token of `player` in this step is bound to: the step is told apart by its position.
+fn marker(cx: &Cx<'_>, player: PlayerId) -> String {
+    format!("amassed {:?} {}", cx.resolving.position, player.0)
 }
 
-fn amass(cx: &Cx<'_>, subtype: &Subtype, count: &Amount, bind: Option<&str>) -> Result<Run, Stop> {
-    let player = cx.controller();
-    let selector = Selector(vec![
-        Pred::Type(CardType::Creature),
-        Pred::Subtype(army()),
-        Pred::ControlledBy(Ref::You),
-    ]);
-    let armies: Vec<ObjectRef> = cx
-        .scope
-        .live_objects(&Ref::Each(selector))?
+/// The Army creatures `player` controls.
+fn armies_of(cx: &Cx<'_>, player: PlayerId) -> Result<Vec<ObjectRef>, ResolveError> {
+    let selector = Selector(vec![Pred::Type(CardType::Creature), Pred::Subtype(army())]);
+    let armies = cx.scope.live_objects(&Ref::Each(selector))?;
+    Ok(armies
         .into_iter()
+        .filter(|army| controller_of(cx.state(), army.id()) == Some(player))
         .map(GameObject::reference)
-        .collect();
-    let marker = marker(cx);
-    if armies.is_empty() {
-        let created = cx.resolving.bindings.contains_key(&marker);
-        return Ok(if created {
-            named(bind, Vec::new(), Vec::new())
-        } else {
-            create(cx, subtype, marker)
-        });
+        .collect())
+}
+
+fn amass(
+    cx: &Cx<'_>,
+    who: &Ref,
+    (subtype, count): (&Subtype, &Amount),
+    bind: Option<&str>,
+) -> Result<Run, Stop> {
+    let mut held = Vec::new();
+    let mut without = Vec::new();
+    for player in cx.scope.players(who)? {
+        if !cx.state().is_alive(player) {
+            continue;
+        }
+        let armies = armies_of(cx, player)?;
+        if !armies.is_empty() {
+            held.push((player, armies));
+        } else if !cx.resolving.bindings.contains_key(&marker(cx, player)) {
+            without.push(player);
+        }
     }
+    if !without.is_empty() {
+        return Ok(create(cx, subtype, &without));
+    }
+    let delta = whole(cx.scope.amount(count)?);
     let mut questions = Questions::new(cx);
-    let chosen = if let [only] = armies.as_slice() {
-        *only
-    } else {
-        let from = armies.iter().map(|army| army.id).collect();
-        let text = "Choose an Army creature you control to put the counters on.".to_owned();
-        let taken = questions.cards(player, from, (1, 1), text)?;
-        taken
-            .first()
-            .and_then(|id| armies.iter().find(|army| army.id == *id))
-            .copied()
-            .ok_or_else(|| ResolveError::Invalid("no Army was chosen".into()))?
-    };
-    questions.end()?;
-    let state = cx.state();
     let mut events = Vec::new();
+    let mut amassed = Vec::new();
+    for (player, armies) in held {
+        let chosen = choose(&mut questions, player, &armies)?;
+        put(cx, player, chosen, (subtype, delta), &mut events)?;
+        amassed.push(Target::Object(chosen));
+    }
+    questions.end()?;
+    Ok(named(bind, events, amassed))
+}
+
+/// The Army `player` puts the counters on: the only one they control, else the one they choose.
+fn choose(
+    questions: &mut Questions<'_>,
+    player: PlayerId,
+    armies: &[ObjectRef],
+) -> Result<ObjectRef, Stop> {
+    if let [only] = armies {
+        return Ok(*only);
+    }
+    let from = armies.iter().map(|army| army.id).collect();
+    let text = "Choose an Army creature you control to put the counters on.".to_owned();
+    let taken = questions.cards(player, from, (1, 1), text)?;
+    Ok(taken
+        .first()
+        .and_then(|id| armies.iter().find(|army| army.id == *id))
+        .copied()
+        .ok_or_else(|| ResolveError::Invalid("no Army was chosen".into()))?)
+}
+
+/// The Army becomes a creature of the subtype too, gets the counters and is named as amassed by `player`.
+fn put(
+    cx: &Cx<'_>,
+    player: PlayerId,
+    chosen: ObjectRef,
+    (subtype, delta): (&Subtype, i32),
+    events: &mut Vec<Event>,
+) -> Result<(), ResolveError> {
+    let state = cx.state();
     let has = Selector(vec![Pred::Subtype(subtype.clone())]);
     if !cx.scope.selects(&has, chosen)? {
+        let begun = events
+            .iter()
+            .filter(|event| matches!(event, Event::EffectCreated { .. }))
+            .count() as u64;
         events.push(Event::EffectCreated {
             effect: Box::new(
                 ContinuousEffect::new(
-                    EffectId(state.next_effect),
+                    EffectId(state.next_effect + begun),
                     Picked::Objects(vec![chosen]),
                     Modification::AddSubtype(subtype.clone()),
                     Duration::Forever,
-                    state.next_timestamp,
+                    state.next_timestamp + begun,
                 )
                 .from_source(cx.scope.source)
-                .begun(player, state.turn().number()),
+                .begun(cx.controller(), state.turn().number()),
             ),
         });
     }
-    let delta = whole(cx.scope.amount(count)?);
     if delta > 0 {
         events.push(Event::CountersChanged(CountersChanged {
             on: Target::Object(chosen),
@@ -116,7 +157,7 @@ fn amass(cx: &Cx<'_>, subtype: &Subtype, count: &Amount, bind: Option<&str>) -> 
         object: chosen.id,
         player,
     });
-    Ok(named(bind, events, vec![Target::Object(chosen)]))
+    Ok(())
 }
 
 /// The finished step, with the Army bound under the `as` name when there is one (none when no Army got the counters).
@@ -132,8 +173,8 @@ fn named(bind: Option<&str>, events: Vec<Event>, army: Vec<Target>) -> Run {
     }
 }
 
-/// The step that creates the 0/0 black Army token and binds it, then runs the effect again.
-fn create(cx: &Cx<'_>, subtype: &Subtype, marker: String) -> Run {
+/// The step that creates a 0/0 black Army token for each of `players` and binds it, then runs the effect again.
+fn create(cx: &Cx<'_>, subtype: &Subtype, players: &[PlayerId]) -> Run {
     let mut subtypes = vec![subtype.clone()];
     if *subtype != army() {
         subtypes.push(army());
@@ -150,25 +191,31 @@ fn create(cx: &Cx<'_>, subtype: &Subtype, marker: String) -> Run {
         mana_cost: None,
     };
     let definition = Arc::new(token_definition(&spec, &caps()));
-    let object = cx.state().next_object();
-    let token = Event::TokenCreated(TokenCreated {
-        object,
-        copy_of: None,
-        controller: cx.controller(),
-        name: definition.name.clone(),
-        tapped: false,
-        attacking: None,
-        blocking: None,
-        definition,
-    });
-    // A token is a new object: its zone-change counter starts at 0.
-    let made = ObjectRef {
-        id: object,
-        counter: 0,
-    };
+    let mut events = Vec::new();
+    let mut bound = Vec::new();
+    let mut object = cx.state().next_object();
+    for player in players {
+        events.push(Event::TokenCreated(TokenCreated {
+            object,
+            copy_of: None,
+            controller: *player,
+            name: definition.name.clone(),
+            tapped: false,
+            attacking: None,
+            blocking: None,
+            definition: Arc::clone(&definition),
+        }));
+        // A token is a new object: its zone-change counter starts at 0.
+        let made = ObjectRef {
+            id: object,
+            counter: 0,
+        };
+        bound.push((marker(cx, *player), vec![Target::Object(made)]));
+        object = ObjectId(object.0 + 1);
+    }
     Run::Done {
-        events: vec![token],
-        bound: vec![(marker, vec![Target::Object(made)])],
+        events,
+        bound,
         snapshots: Vec::new(),
         next: Next::Again,
     }
@@ -251,10 +298,13 @@ mod tests {
     fn when_the_token_is_not_there_on_the_rerun_nothing_more_happens() {
         let game = game(0);
         let mut resolving = begun(&game);
-        let name = marker(&Cx {
-            scope: Scope::announcing(&game, ME, game.objects().next().unwrap().reference()),
-            resolving: &resolving,
-        });
+        let name = marker(
+            &Cx {
+                scope: Scope::announcing(&game, ME, game.objects().next().unwrap().reference()),
+                resolving: &resolving,
+            },
+            ME,
+        );
         resolving.bindings.insert(name, Vec::new());
         let Run::Done { events, next, .. } = run_with(&game, &resolving, EFFECT).unwrap() else {
             panic!("done");
@@ -297,10 +347,13 @@ mod tests {
         let game = game(usize::from(!token_gone));
         let mut resolving = begun(&game);
         if token_gone {
-            let name = marker(&Cx {
-                scope: Scope::announcing(&game, ME, game.objects().next().unwrap().reference()),
-                resolving: &resolving,
-            });
+            let name = marker(
+                &Cx {
+                    scope: Scope::announcing(&game, ME, game.objects().next().unwrap().reference()),
+                    resolving: &resolving,
+                },
+                ME,
+            );
             resolving.bindings.insert(name, Vec::new());
         }
         let json = r#"{"Amass":{"subtype":"Zombie","count":1,"as":"army"}}"#;

@@ -58,6 +58,8 @@ pub fn plays(seen: &Seen<'_>, options: &PriorityOptions) -> Vec<PriorityAction> 
             .abilities
             .iter()
             .copied()
+            // A payment uses these when it needs their mana.
+            .filter(|ability| !seen.payment_mana(*ability))
             .map(PriorityAction::Activate),
     );
     plays.extend(

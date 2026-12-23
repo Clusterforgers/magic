@@ -12,7 +12,7 @@ use crate::choose::Target;
 use crate::combat::DamageTarget;
 use crate::counters::CountersChanged;
 use crate::decision::Decision;
-use crate::events::Event;
+use crate::events::{Event, ZoneCause};
 use crate::object::ObjectRef;
 use crate::resolve::{Inline, w5d_run_instead};
 use crate::snapshot::Snapshot;
@@ -198,7 +198,8 @@ impl Pass<'_> {
         }
     }
 
-    /// The state with the cards the batch's other events take from a library or a graveyard already gone, and the counters
+    /// The state with the cards the batch's other events take from a library or a graveyard and the permanents another
+    /// replacement of the batch sacrifices already gone, and the counters
     /// they remove already off, when there are such: effects run in place of two events of one batch (two combat damage
     /// events that each become "exile that many cards from the top of their library" or "remove that many +1/+1 counters
     /// from it") take different cards and remove no more counters than there are (CR 122.8, 609.3).
@@ -215,6 +216,18 @@ impl Pass<'_> {
                         ..
                     },
                 ) => Some(event),
+                // Nor are the cards another one draws drawn twice (two gains under Nefarious Lich).
+                Item::One(event @ Event::CardDrawn { .. }) if !slot.applied.is_empty() => {
+                    Some(event)
+                }
+                // What another replacement of the batch sacrifices is not sacrificed twice (Dralnu, Lich Lord).
+                Item::One(
+                    event @ Event::ZoneChanged {
+                        from: Zone::Battlefield,
+                        cause: ZoneCause::Sacrificed,
+                        ..
+                    },
+                ) if !slot.applied.is_empty() => Some(event),
                 Item::One(event @ Event::CountersChanged(CountersChanged { delta: ..0, .. })) => {
                     Some(event)
                 }
@@ -522,6 +535,188 @@ mod tests {
     const SANCTUARY: &str = r#"{"Replacement":{"when":{"Damage":{"to":"EachPlayer"}},"by":{"Instead":[{"ExileTop":{"who":"Triggering","count":"Triggering","as":"exiled"}}]}}}"#;
 
     const LICH: &str = r#"{"Replacement":{"when":{"Damage":{"to":"You"}},"by":{"Instead":[{"Choose":{"from":{"Each":[{"In":"Graveyard"},{"OwnedBy":"You"}]},"count":{"min":"Triggering","max":"Triggering"},"as":"lich"}},{"Exile":{"what":{"Bound":"lich"}}}]}}}"#;
+
+    const LENG: &str = r#"{"Replacement":{"when":{"Discarded":{"what":[{"In":"Hand"},{"OwnedBy":"You"}]}},"by":{"IntoLibrary":{"place":"Top"}}}}"#;
+
+    /// A discard that is shuffled into the library may be drawn by the draw of the same batch, as Learn makes them with
+    /// Darksteel Colossus.
+    #[test]
+    fn a_draw_after_a_discard_shuffled_away_takes_from_the_new_order() {
+        const SHUFFLED: &str = r#"{"Replacement":{"when":{"Discarded":{"what":[{"In":"Hand"},{"OwnedBy":"You"}]}},"by":{"IntoLibrary":{"place":"Shuffled"}}}}"#;
+        let source = CardDefinition::new("Source")
+            .with_type(CardType::Enchantment)
+            .with_rules(serde_json::from_str(SHUFFLED).unwrap());
+        let mut setup = crate::fixtures::setup(
+            vec![vec![creature("Discarded", 1, 1)], vec![]],
+            vec![vec![std::sync::Arc::new(source)], vec![]],
+        );
+        setup.players[0].library = (0..12)
+            .map(|n| creature(&format!("Card {n}"), 1, 1))
+            .collect();
+        let game = GameState::from_setup(&setup).unwrap();
+        let player = PlayerId(0);
+        let object = game.zone(Zone::Hand(player))[0];
+        let top = *game.zone(Zone::Library(player)).last().unwrap();
+        let replaced = events(
+            &game,
+            vec![
+                Event::CardDiscarded { player, object },
+                Event::CardDrawn {
+                    player,
+                    object: top,
+                },
+            ],
+        );
+        let mut after = game;
+        for event in &replaced {
+            crate::fold::apply_event(&mut after, event).unwrap();
+        }
+        assert_eq!(after.zone(Zone::Hand(player)).len(), 1, "{replaced:?}");
+        assert_eq!(after.zone(Zone::Library(player)).len(), 12);
+    }
+
+    /// A discard put on top of the library is what the draw of the same batch takes, as Learn makes them under Library
+    /// of Leng.
+    #[test]
+    fn the_discard_put_on_top_is_the_card_drawn_after_it() {
+        let source = CardDefinition::new("Source")
+            .with_type(CardType::Enchantment)
+            .with_rules(serde_json::from_str(LENG).unwrap());
+        let game = state(
+            vec![vec![creature("Discarded", 1, 1)], vec![]],
+            vec![vec![std::sync::Arc::new(source)], vec![]],
+        );
+        let player = PlayerId(0);
+        let object = game.zone(Zone::Hand(player))[0];
+        let top = *game.zone(Zone::Library(player)).last().unwrap();
+        let batch = vec![
+            Event::CardDiscarded { player, object },
+            Event::CardDrawn {
+                player,
+                object: top,
+            },
+        ];
+        let replaced = events(&game, batch);
+        let mut after = game;
+        for event in &replaced {
+            crate::fold::apply_event(&mut after, event).unwrap();
+        }
+        let hand = after.zone(Zone::Hand(player));
+        assert_eq!(hand.len(), 1, "{replaced:?}");
+        assert_eq!(after.object(hand[0]).unwrap().card().name, "Discarded");
+        assert_eq!(after.zone(Zone::Library(player)).last(), Some(&top));
+    }
+
+    const LICH_DRAWS: &str = r#"{"Replacement":{"when":{"LifeGain":{"who":"You"}},"by":{"Instead":[{"Draw":{"count":"Triggering"}}]}}}"#;
+
+    /// Two life gains of one batch that each become draws draw different cards, from the top on, as two attackers with
+    /// lifelink make them under Nefarious Lich.
+    #[rstest]
+    #[case::one_and_one(1, 1)]
+    #[case::two_and_three(2, 3)]
+    fn two_life_gains_turned_into_draws_draw_different_cards(
+        #[case] first: u32,
+        #[case] second: u32,
+    ) {
+        let rule: Ability = serde_json::from_str(LICH_DRAWS).unwrap();
+        let source = CardDefinition::new("Source")
+            .with_type(CardType::Enchantment)
+            .with_rules(rule);
+        let mut setup = crate::fixtures::setup(
+            vec![vec![], vec![]],
+            vec![vec![std::sync::Arc::new(source)], vec![]],
+        );
+        setup.players[0].library = (0..8)
+            .map(|n| creature(&format!("Card {n}"), 1, 1))
+            .collect();
+        let game = GameState::from_setup(&setup).unwrap();
+        let gained = |amount| Event::LifeGained {
+            player: PlayerId(0),
+            amount,
+        };
+        let replaced = events(&game, vec![gained(first), gained(second)]);
+        let before = game.zone(Zone::Library(PlayerId(0))).len();
+        let mut after = game;
+        for event in &replaced {
+            crate::fold::apply_event(&mut after, event).unwrap();
+        }
+        let left = after.zone(Zone::Library(PlayerId(0))).len();
+        assert_eq!(before - left, (first + second) as usize, "{replaced:?}");
+    }
+
+    const DRALNU: &str = r#"{"Replacement":{"when":{"Damage":{"to":"This"}},"by":{"Instead":[{"Sacrifice":{"filter":[],"count":"Triggering"}}]}}}"#;
+
+    /// Damage to Dralnu becomes sacrifices of the first permanents offered from the end of the list: a creature
+    /// sacrificed that the same batch damages is dealt that damage first, and two such events never sacrifice the same
+    /// permanent. The events apply one after the other.
+    #[rstest]
+    #[case::one_of_three(&[1], 1)]
+    #[case::two_of_three(&[2], 2)]
+    #[case::two_events(&[1, 1], 2)]
+    #[case::more_than_there_are(&[2, 5], 3)]
+    fn damage_turned_into_sacrifices_is_dealt_with_the_damage_of_the_batch(
+        #[case] to_source: &[u32],
+        #[case] sacrificed: usize,
+    ) {
+        let rule: Ability = serde_json::from_str(DRALNU).unwrap();
+        let mut source = (*creature("Source", 4, 4)).clone();
+        source = source.with_rules(rule);
+        let game = GameState::from_setup(&crate::fixtures::setup(
+            vec![vec![], vec![]],
+            vec![
+                vec![
+                    std::sync::Arc::new(source),
+                    creature("Bear", 2, 2),
+                    creature("Elf", 1, 1),
+                ],
+                vec![creature("Dealer", 3, 3)],
+            ],
+        ))
+        .unwrap();
+        let dealt = |to, amount| Event::DamageDealt {
+            source: at(&game, 3),
+            target: DamageTarget::Object(to),
+            amount,
+            deathtouch: false,
+            form: crate::combat::DamageForm::default(),
+            toxic: 0,
+            unpreventable: false,
+        };
+        let mut batch: Vec<Event> = to_source
+            .iter()
+            .map(|amount| dealt(at(&game, 0), *amount))
+            .collect();
+        batch.extend([dealt(at(&game, 1), 3), dealt(at(&game, 2), 3)]);
+        let mut journal = Vec::new();
+        let replaced = loop {
+            match process(&game, batch.clone(), &journal).unwrap() {
+                Processed::Events(events) => break events,
+                Processed::Ask { decision, .. } => {
+                    let DecisionKind::ChooseCards(options) = decision.kind else {
+                        panic!("only cards are asked: {decision:?}");
+                    };
+                    let picked = options
+                        .from
+                        .iter()
+                        .rev()
+                        .take(options.min as usize)
+                        .copied();
+                    journal.push((decision.player, Choice::Cards(picked.collect())));
+                }
+            }
+        };
+        let mut after = game.clone();
+        for event in &replaced {
+            crate::fold::apply_event(&mut after, event).unwrap();
+        }
+        let left = game.zone(Zone::Battlefield).len() - after.zone(Zone::Battlefield).len();
+        assert_eq!(left, sacrificed, "{replaced:?}");
+        let hits = replaced
+            .iter()
+            .filter(|event| matches!(event, Event::DamageDealt { .. }))
+            .count();
+        assert_eq!(hits, 2, "{replaced:?}");
+    }
 
     /// Two damage events of one batch that each become "exile that many cards from the top of their library" or
     /// "exile that many cards from your graveyard" exile different cards, as many as the damage of both (Crumbling

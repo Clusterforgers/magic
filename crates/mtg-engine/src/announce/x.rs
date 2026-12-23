@@ -595,7 +595,8 @@ fn largest(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
 }
 
 /// The largest X whose total cost the player can pay. More X is more generic mana, so what can be paid for is a run of
-/// values from 0, and a bisection finds where it ends.
+/// values from 0: doubling finds an X too large and a bisection where the run ends, so no cost far beyond what the player
+/// has is ever priced.
 fn largest_payable(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
     let mut trial = choices.clone();
     let mut payable = |x: u32| {
@@ -605,7 +606,11 @@ fn largest_payable(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
     if !payable(0) {
         return None;
     }
-    let (mut low, mut high) = (0, MOST_X);
+    let (mut low, mut high) = (0, 1);
+    while high < MOST_X && payable(high) {
+        low = high;
+        high = high.saturating_mul(2).min(MOST_X);
+    }
     while low < high {
         let middle = low + (high - low).div_ceil(2);
         if payable(middle) {

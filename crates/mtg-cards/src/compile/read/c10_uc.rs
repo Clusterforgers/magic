@@ -100,10 +100,17 @@ pub(super) fn c10_uc_sleep(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         bounds: Bounds::default(),
         divide: None,
     });
-    Some(c10_uc_pair(
-        c10_uc_players_creatures(),
+    // Those creatures and no later ones (CR 611.2c): the group is bound as the resolution names it.
+    let mut effects = vec![Effect::Bind {
+        what: c10_uc_players_creatures(),
+        bind: "those".to_owned(),
+        adds: false,
+    }];
+    effects.extend(c10_uc_pair(
+        Ref::Bound("those".to_owned()),
         Duration::NextUntapStep,
-    ))
+    ));
+    Some(effects)
 }
 
 /// The sentence of a card that enters tapped and stays tapped through your untap steps.
