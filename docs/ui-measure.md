@@ -86,6 +86,7 @@ Readers are a stand-in for people: language models that see one picture and one 
 - Each reader is a fresh agent with no code, no history and no word about versions. It gets at most one version of a flow and never the same flow twice, in random order, with file names that say nothing.
 - For each picture (the start of a flow at 1400x900) it says where it would press first, in pixels, and in one sentence what the screen asks of it.
 - The first click is right when it lands on a target that starts a way of the flow (12 px of grace): the first step of the path, or one of the flow's `also`, the other presses that start as good a way (either of two attackers). The question is understood when the sentence matches the flow's `asks`.
+- On the live version readers press right first in 96 % of 480 readings and understand the question in nearly all. That is close to the ceiling, so they can show that a version got worse or that a weak screen improved (`watch-game` 0 %, `loop` 63 %), and hardly an improvement over all flows.
 - All readers of a comparison are the same model. A small one is enough and nearer to a hurried newcomer; it sometimes mixes up two pictures of its packet, which costs both versions alike.
 - At least 8 readers see each flow of each version. Shares carry Wilson 95 % intervals in one version; between versions the difference is over the flows.
 
