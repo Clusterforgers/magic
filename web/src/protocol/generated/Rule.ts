@@ -104,7 +104,7 @@ keyword: unknown,
 /**
  * The keyword lasts until end of turn; otherwise while the permanent stays.
  */
-this_turn: boolean, } } | { "CantBeRegenerated": Array<ObjectRef> } | { "CantGainLife": Array<PlayerId> } | { "NoLifeLossFromDamage": Array<PlayerId> } | { "LifeFloor": { 
+this_turn: boolean, } } | { "CantBeRegenerated": Array<ObjectRef> } | { "CantGainLife": Array<PlayerId> } | { "CantLoseLife": Array<PlayerId> } | { "NoLifeLossFromDamage": Array<PlayerId> } | { "LifeFloor": { 
 /**
  * The players.
  */
