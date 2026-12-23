@@ -1,0 +1,92 @@
+# Measuring the interface
+
+How a new version of the interface is compared with an old one: the flows, the measures, what counts as better, the readers and the runner (`web/bench/`).
+
+## Run
+
+```sh
+node web/bench/run.mjs --a origin/main --b HEAD          # both versions, every flow, every size
+node web/bench/run.mjs --a origin/main                   # one version: its numbers and its worst flows
+node web/bench/readers.mjs prepare --run <dir>           # the pictures and goals for fresh readers
+node web/bench/readers.mjs score --run <dir>             # their answers, scored into the report
+```
+
+| Option | Does |
+|---|---|
+| `--out <dir>` | where the report goes (default `web/bench/out/<a>-<b>`, not committed) |
+| `--only <ids>` | these flows only; the report says it is partial |
+| `--flows <file>` | flows from another file (the holdout) |
+| `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose) |
+| `--repeats <n>` | plays of each flow at each size on each version (default 2) |
+
+- A version is a commit. Its web is built as it ships and once more with the development pages; its server is `cargo build --example bench_table`. Builds are kept by content in `~/.cache/magic-bench` (`MTG_BENCH_CACHE`), so versions with the same crates share one server and a second run builds nothing.
+- `bench_table` (`crates/mtg-server/examples/`) is the real server plus one address that starts a game from named cards. An example never enters a release build. The runner lays its own copy over the ref it builds.
+- Both versions get the same tables, the same card records and the same seats across, and are played in turn by the same worker, the first of the pair alternating, so a busy machine slows both alike.
+- Sizes: 1400x900 and 1280x720 with a mouse, 390x844 with touch.
+
+## Flows
+
+A flow is one thing a player wants: a start, a goal in plain words, the steps, the fewest presses and a check that the goal was reached in the game itself (the view of the seat across or the answers the page sent), never in the page's words.
+
+- `flows/table.mjs`: real games. Every kind of question of `DecisionKind` has a flow. `weight` says how often a case comes up: 3 every turn, 2 most games, 1 rarely; the means over all flows are weighted by it, so a gain on rare cards cannot hide a loss on common ones.
+- `flows/screens.mjs`: the pages beside the table.
+- A step names what a player sees (`hand Doom Blade`, `card Hill Giant @1`, `button Confirm`), not a place in the page's code. `button A|B` takes the first of the names that is there.
+- A flow whose path changes on purpose gets a second entry in `ways` with `since` (and the old one `until`) the commit that changed it. The runner takes the ways a version has, plays each and keeps the one with the least expert time. No number of a flow is ever written by hand except `fewest`.
+- `lead` plays up to the question a flow is about over the seat's socket, so what comes before is the same on both versions and is not measured.
+
+### Fewest
+
+`fewest` is what the rules leave a player who has made up their mind, whatever the interface: one press for each choice with more than one sensible answer (the card, its target, its mode, its number), one press to finish a choice of open size (attackers, blockers, several cards), and nothing else. Paying from lands is no choice unless the goal says which lands. It is the floor both versions are held against, not a target every flow can reach.
+
+## Measures
+
+| Measure | Read from | Better | Matters in a flow | Matters over all |
+|---|---|---|---|---|
+| Clicks | presses until the goal is reached | less | 1 | 0.1 |
+| Questions one after another | steps at which a new question or window waits for the player | less | 1 | 0.1 |
+| Windows opened | dialogs, menus, sheets and choice windows that appear | less | 1 | 0.1 |
+| Expert time | the model below | less | 200 ms | 100 ms |
+| New words to read | words a press brings on screen, outside cards and the log | less | 5 | 2 |
+| Boxes that moved | controls, cards and regions that stand elsewhere (over 4 px) after a press | less | 3 | 1 |
+| Layout shift | the browser's layout-shift score over the flow | less | 0.05 | 0.02 |
+| Click to first change | the click to the first frame with a change, the middle one of the flow | less | 50 ms | 20 ms |
+| Accessibility faults | elements axe-core faults (WCAG 2 A and AA) on the start screen | less | 1 | 0.2 |
+| Contrast faults | those of them that are about contrast | less | 1 | 0.2 |
+| Smallest side pressed | the smaller exposed side of the smallest target on the path | more | 4 px | 2 px |
+| Controls under 44 px | on the start screen, touch only | less | 1 | 0.5 |
+| First click right | readers | more | 25 points | 5 points |
+| Question understood | readers | more | 25 points | 5 points |
+
+The first four and the readers' two are the main measures.
+
+### Expert time
+
+The keystroke-level model for a player who knows the way: 1350 ms to decide at each new question, 200 ms a press, 280 ms a key, 400 ms to move between mouse and keyboard, and the travel to each target by Fitts' law, `230 + 166 log2(distance / size + 1)` ms with a mouse and `150 + 110 log2(distance / size + 1)` ms with a finger. Distance and size are measured in the browser; the size is the smaller side of what is not covered by something else. The pointer starts in the middle of the window. Waiting for the page is not in it: that is the response measure.
+
+## What counts as better
+
+- A difference is B minus A of the same flow at the same size. In a flow the interval is over its sizes and repeats, over all flows it is over the flows, weighted; both are 95 % bootstrap intervals.
+- `better` or `worse`: the interval excludes zero and the mean reaches what matters. `no difference`: the whole interval lies inside what matters. `unclear`: anything else.
+- A flow got worse when a main measure is worse at any size, or when any measure is worse over its sizes. The report lists these flows first.
+- B is **better** when at least one main measure is better over all flows, no measure is worse over all flows, and no flow of weight 3 got worse in a main measure. B is **worse** when a main measure is worse over all flows. B is **no different** when no measure is better or worse over all flows and no flow got worse. Everything else is **mixed**, and the report says where.
+- A flow that A finishes and B does not is worse, whatever its numbers say.
+
+## Readers
+
+Readers are a stand-in for people: language models that see one picture and one goal and have never seen the app. They show what a screen says to somebody who reads it for the first time. They do not show what people feel, overlook in a hurry or learn, and a tie between readers is no proof of a tie between people.
+
+- Each reader is a fresh agent with no code, no history and no word about versions. It gets at most one version of a flow and never the same flow twice, in random order, with file names that say nothing.
+- For each picture (the start of a flow at 1400x900) it says where it would press first, in pixels, and in one sentence what the screen asks of it.
+- The first click is right when it lands on a target that starts a way of the flow (12 px of grace). The question is understood when the sentence matches the flow's `asks`.
+- At least 8 readers see each flow of each version. Shares carry Wilson 95 % intervals in one version; between versions the difference is over the flows.
+
+## Controls
+
+The runner is trusted because of two runs kept in `web/bench/results/`: a version against itself, which must come out as no different, and against `controls/worse.patch`, a version made worse on purpose, which must come out as worse with the flows it hurts named.
+
+## Limits
+
+- Cards are drawn without their pictures: the cloud holds none. Both versions are equal in this.
+- The keyboard path (Space, Enter, letters) is not modelled; a change to it needs its own flow.
+- Windows are recognised by their role or by the names in `lib/page.mjs`; a new kind of window without a role is not counted.
+- Spectators and the boss table need accounts or a delve and are not played here; their fit is held by the e2e specs.
