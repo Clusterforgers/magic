@@ -101,12 +101,12 @@ try {
     for (const way of ways) {
       const pictures = options.pictures && repeat === 0
       const shots = async (page, step) => {
-        if (pictures && (step === 0 || step === 'failed' || step === way.steps.length))
+        if (pictures && (step === 0 || step === 'failed' || step === 'end'))
           await page.screenshot({
             path: path.join(
               out,
               'pictures',
-              `${flow.id}-${size.name}-${version.side}-${step === 0 ? 'start' : step === 'failed' ? 'failed' : 'end'}.png`,
+              `${flow.id}-${size.name}-${version.side}-${step === 0 ? 'start' : step}.png`,
             ),
           })
       }

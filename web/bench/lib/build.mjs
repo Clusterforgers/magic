@@ -100,7 +100,11 @@ export async function build(version, say = () => undefined) {
     mkdirSync(path.dirname(path.join(source, EXAMPLE)), { recursive: true })
     copyFileSync(path.join(ROOT, EXAMPLE), path.join(source, EXAMPLE))
     const env = { ...process.env, SQLX_OFFLINE: 'true', CARGO_TARGET_DIR: path.join(CACHE, 'target') }
-    await run('bash', limited('cargo build --quiet -p mtg-server --example bench_table'), {
+    // Unoptimised: a table asks little of the engine, and the optimised crates take most of a cold build.
+    const plain = ['core', 'engine', 'cards', 'protocol', 'testkit']
+      .map((name) => `--config profile.dev.package.mtg-${name}.opt-level=0`)
+      .join(' ')
+    await run('bash', limited(`cargo build --quiet ${plain} -p mtg-server --example bench_table`), {
       cwd: source,
       env,
       ...BIG,

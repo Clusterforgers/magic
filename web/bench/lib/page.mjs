@@ -145,6 +145,18 @@ export function survey() {
   }
 }
 
+/** The names of the buttons on the screen, for the word of a path that ends nowhere. */
+export function buttons() {
+  return [...document.querySelectorAll('button:not([data-object-id])')]
+    .filter((one) => one.getClientRects().length > 0)
+    .map(
+      (one) =>
+        (one.getAttribute('aria-label') ?? one.textContent).trim().slice(0, 40) +
+        (one.disabled || one.ariaDisabled === 'true' ? ' (off)' : ''),
+    )
+    .join(' | ')
+}
+
 /** The words of `after` that `before` did not show. */
 export function newWords(before, after) {
   return Object.entries(after).reduce(
@@ -183,7 +195,7 @@ export function locate(page, target) {
     const [first, ...others] = name.split('|').map((one) => {
       const exact = !one.endsWith('*')
       const words = exact ? one : one.slice(0, -1)
-      return page.getByRole(role, {
+      return (seat === undefined ? page : page.locator(`[data-seat-area="${seat}"]`)).getByRole(role, {
         name: exact ? words : new RegExp(`^${words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
         exact,
       })
@@ -195,7 +207,9 @@ export function locate(page, target) {
       return page.locator(`[data-region="hand"] button[data-object-id]${labelled}`).nth(place)
     case 'card':
       return page
-        .locator(`${seat === undefined ? '' : `[data-seat="${seat}"] `}button[data-object-id]${labelled}`)
+        .locator(
+          `${seat === undefined ? '' : `[data-seat-area="${seat}"] `}button[data-object-id]${labelled}`,
+        )
         .and(page.locator(':not([data-region="hand"] *)'))
         .nth(place)
     case 'pick':
@@ -204,8 +218,9 @@ export function locate(page, target) {
       return page.locator(`section[data-seat="${name}"], button[data-tile-seat="${name}"]`).first()
     case 'row':
       return page
-        .locator('button,[role="option"],[role="radio"],[role="checkbox"],label,li')
-        .filter({ hasText: name })
+        .locator('button,[role="option"],[role="radio"],[role="checkbox"],label')
+        .and(page.locator(':not([data-object-id], [data-object-id] *, [data-region="hand"] *)'))
+        .filter({ hasText: name, visible: true })
         .last()
     case 'field':
       return page.getByLabel(name).first()

@@ -90,6 +90,8 @@ function quiet(kind, options) {
       return { PayMana: 'Auto' }
     case 'YesNo':
       return { YesNo: false }
+    case 'P170aAssignSectors':
+      return { P170aAssignSectors: options.creatures.map((id) => [id, 'Alpha']) }
     case 'Discard':
       return { Discard: options.hand.slice(0, options.count) }
     default:
@@ -135,7 +137,7 @@ export class Seat {
       if (this.asked !== null) this.reply()
     } else if (message.type === 'Decision') {
       // The view is asked for first: a line names cards, and the snapshot that comes back repeats the question.
-      if (this.asked?.id === message.id) return
+      if (this.asked?.id === message.id || this.answered === message.id) return
       this.asked = message
       this.say({ type: 'Resync' })
     } else if (message.type === 'Error') {
@@ -157,11 +159,12 @@ export class Seat {
       return
     }
     this.asked = null
+    this.answered = id
     const at = this.lines.findIndex((line) => line.on === kind)
     let answer
     try {
       if (at >= 0) answer = this.lines[at].answer(options, this)
-      if (answer !== undefined) this.lines.splice(at, 1)
+      if (answer !== undefined && this.lines[at].again !== true) this.lines.splice(at, 1)
       this.say({ type: 'Answer', decision: id, answer: answer ?? quiet(kind, options) })
     } catch (error) {
       this.failure ??= error.message
@@ -258,10 +261,23 @@ export const activate = (name, index, ...targets) => [
   ...targetsOf(targets),
 ]
 
+/** Says yes to every question of an effect. */
+export const always = { on: 'YesNo', again: true, answer: () => ({ YesNo: true }) }
+
+/** Aims every trigger at the newest permanent called `name`. */
+export const aimAtNewest = (name) => ({
+  on: 'ChooseTargets',
+  again: true,
+  answer: (options, seat) => {
+    const named = options.legal.filter((one) => one.Object !== undefined && seat.named(name, [one.Object.id]))
+    return { ChooseTargets: { Targets: [named.toSorted((a, b) => b.Object.id - a.Object.id)[0]] } }
+  },
+})
+
 /** Chooses the cards called `names` where cards are asked for. */
 export const choose = (...names) => ({
   on: 'ChooseCards',
-  answer: (options, seat) => ({ ChooseCards: names.map((name) => seat.named(name, options.cards)) }),
+  answer: (options, seat) => ({ ChooseCards: names.map((name) => seat.named(name, options.from)) }),
 })
 
 /** Starts the flow's game on `version`'s server; the seats across are at the table and seat 0 has pressed Ready. */

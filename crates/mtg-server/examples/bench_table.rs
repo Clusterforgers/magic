@@ -10,10 +10,12 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::post;
 use axum::{Json, Router};
+use mtg_cards::support::Support;
 use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, CardIdentity, builtin};
+use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
-use mtg_engine::setup::{GameSetup, HouseRules, PlayerSetup, PresetPermanent, Start};
+use mtg_engine::setup::{GameSetup, PlayerSetup, PresetPermanent, Start};
 use mtg_engine::turn::Step;
 use mtg_import::scryfall::cards;
 use mtg_server::{FormatKind, Registry, Server, ServerConfig};
@@ -65,7 +67,7 @@ struct Table {
     #[serde(default)]
     house_rules: HouseRules,
     /// Turn, active seat and step.
-    at: Option<(u32, u8, Step)>,
+    at: Option<(u32, u64, Step)>,
     seats: Vec<Seat>,
     /// The Scryfall record of every card the seats name.
     cards: Vec<serde_json::Value>,
@@ -88,7 +90,12 @@ impl Pile {
         let mut pile = BTreeMap::new();
         for record in cards(text.as_slice()) {
             let record = record?;
-            let mut card = rules.assemble(&printed_card(&record), &caps).definition;
+            let built = rules.assemble(&printed_card(&record), &caps);
+            // A card the engine does not play in full would make a table that lies about what it shows.
+            if matches!(built.support.support, Support::Manual | Support::Partial) {
+                return Err(format!("the engine does not play {:?} in full", record.name).into());
+            }
+            let mut card = built.definition;
             let identity = Some(CardIdentity {
                 oracle_id: record.oracle_id.to_string(),
                 printing_id: Some(record.printing_id.to_string()),

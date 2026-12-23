@@ -9,9 +9,10 @@ import { TABLE } from './table.mjs'
 
 const FLOWS = [...TABLE, ...SCREENS]
 const KINDS = [
-  ...readFileSync(path.join(import.meta.dirname, '../../src/protocol/generated/DecisionKind.ts'), 'utf8').matchAll(
-    /\{ "(\w+)":/g,
-  ),
+  ...readFileSync(
+    path.join(import.meta.dirname, '../../src/protocol/generated/DecisionKind.ts'),
+    'utf8',
+  ).matchAll(/\{ "(\w+)":/g),
 ].map((match) => match[1])
 
 test('no two flows share a name', () => {
@@ -30,10 +31,12 @@ test.each(FLOWS.map((flow) => [flow.id, flow]))('%s is whole', (_, flow) => {
   expect([1, 2, 3]).toContain(flow.weight)
   expect(flow.asks).toBeInstanceOf(RegExp)
   expect(flow.done).toBeTypeOf('function')
-  const ways = flow.ways ?? [{ steps: flow.steps }]
-  for (const { steps } of ways) {
+  const ways = flow.ways ?? [{ steps: flow.steps, touch: flow.touch }]
+  for (const steps of ways.flatMap((way) => [way.steps, way.touch ?? way.steps])) {
     expect(steps.length).toBeGreaterThanOrEqual(1)
-    for (const line of steps) expect(stepOf(line).target).toMatch(/^\w+ ./)
+    // `pass` goes on for as long as the game asks, so it stands last.
+    for (const line of steps) if (line !== 'pass') expect(stepOf(line).target).toMatch(/^\w+ ./)
+    expect(steps.slice(0, -1)).not.toContain('pass')
   }
   expect(flow.fewest.questions).toBeLessThanOrEqual(flow.fewest.clicks)
   if (flow.table === undefined) expect(flow.path).toMatch(/^\//)

@@ -155,7 +155,7 @@ export const SCREENS = [
     weight: 3,
     dev: true,
     path: '/dev/builder?deck=mixed',
-    shows: 'field Search by name or rules text',
+    shows: 'css input[placeholder^="Search by name"]',
     steps: ['css input[placeholder^="Search by name"] = Goblin Guide', 'button Add Goblin Guide*'],
     fewest: { clicks: 2, questions: 2 },
     done: ({ page }) => says(page, /46 cards/),

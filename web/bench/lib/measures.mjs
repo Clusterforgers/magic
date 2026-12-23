@@ -68,6 +68,16 @@ export const MEASURES = [
     of: (play) => sum(play.steps, 'moved'),
   },
   {
+    id: 'restless',
+    name: 'Boxes moving by themselves',
+    unit: '',
+    better: 'less',
+    flow: 1,
+    all: 0.1,
+    main: false,
+    of: (play) => play.moving,
+  },
+  {
     id: 'shift',
     name: 'Layout shift',
     unit: '',

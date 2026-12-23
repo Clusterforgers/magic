@@ -6,7 +6,16 @@ const sizes = [
   { name: 'wide', width: 1400, height: 900, touch: false },
   { name: 'phone', width: 390, height: 844, touch: true },
 ]
-const step = { asks: true, first: 30, opened: 0, shift: 0, moved: 1, words: 4, size: 48, target: 'button Confirm' }
+const step = {
+  asks: true,
+  first: 30,
+  opened: 0,
+  shift: 0,
+  moved: 1,
+  words: 4,
+  size: 48,
+  target: 'button Confirm',
+}
 const played = (count, more = {}) => ({
   ok: true,
   steps: Array.from({ length: count }, () => ({ ...step, ...more })),

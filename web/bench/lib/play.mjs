@@ -1,5 +1,5 @@
 /** Plays one flow on one version at one size and measures every step. */
-import { exposed, instrument, locate, moved, newWords, survey } from './page.mjs'
+import { buttons, exposed, instrument, locate, moved, newWords, survey } from './page.mjs'
 import { expertTime } from './klm.mjs'
 import { seatGame } from './table.mjs'
 
@@ -11,12 +11,19 @@ export const SIZES = [
 
 /** How long a target may take to come, and how long a press may take to come to rest. */
 const COMES_MS = 6000
+/** How long a page busy with itself may take to answer one look. */
+const BUSY_MS = 2500
 const RESTS_MS = 1500
 const QUIET_MS = 120
+/** After how many looks at a target that is there and covered the script scrolls to it. */
+const HIDDEN_LOOKS = 12
+
+/** The steps of `way` at `size`: a phone has its own where the interface has another path there. */
+const stepsAt = (way, size) => (size.touch ? (way.touch ?? way.steps) : way.steps)
 
 /** The commits of a version decide which ways of a flow it has: `since` and `until` name the commit that changed one. */
 export const waysOf = (flow, contains) =>
-  (flow.ways ?? [{ name: 'path', steps: flow.steps }]).filter(
+  (flow.ways ?? [{ name: 'path', steps: flow.steps, touch: flow.touch }]).filter(
     (way) =>
       (way.since === undefined || contains(way.since)) && (way.until === undefined || !contains(way.until)),
   )
@@ -40,20 +47,24 @@ const rested = (page) =>
 async function reach(page, locator, target) {
   const until = Date.now() + COMES_MS
   let last = null
+  let hidden = 0
+  let scrolled = false
   for (;;) {
     let now = null
-    if ((await locator.count()) > 0 && (await locator.isEnabled().catch(() => false)))
-      now = await locator.evaluate(exposed, undefined, { timeout: 500 }).catch(() => null)
-    if (now !== null && last !== null && Math.hypot(now.x - last.x, now.y - last.y) < 2) return now
-    if (Date.now() > until) {
-      // A list that scrolls hides what a player would scroll to; the scroll is the script's and costs a step.
-      const scrolled = await locator.scrollIntoViewIfNeeded({ timeout: 500 }).then(
-        () => locator.evaluate(exposed),
-        () => null,
-      )
-      if (scrolled !== null) return { ...scrolled, scrolled: true }
-      throw new Error(`"${target}" cannot be pressed`)
+    if ((await locator.count()) > 0 && (await locator.isEnabled({ timeout: BUSY_MS }).catch(() => false))) {
+      now = await locator.evaluate(exposed, undefined, { timeout: BUSY_MS }).catch(() => null)
+      hidden = now === null ? hidden + 1 : 0
     }
+    if (now !== null && last !== null && Math.hypot(now.x - last.x, now.y - last.y) < 2)
+      return scrolled ? { ...now, scrolled } : now
+    if (hidden > HIDDEN_LOOKS && !scrolled) {
+      // A list that scrolls hides what a player would scroll to; the scroll is part of the step's cost.
+      scrolled = true
+      await locator
+        .evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        .catch(() => undefined)
+    }
+    if (Date.now() > until) throw new Error(`"${target}" cannot be pressed`)
     last = now
     await page.waitForTimeout(40)
   }
@@ -88,7 +99,7 @@ export async function open(browser, servers, flow, size) {
     const game = await seatGame(servers, flow)
     seen.across = game.across
     await page.goto(game.url)
-    await page.locator('[data-decision-id]').first().waitFor({ timeout: 15_000 })
+    await page.locator('[data-decision-id]').first().waitFor({ state: 'attached', timeout: 15_000 })
   } else {
     await page.goto(`${flow.dev === true ? servers.dev : servers.web}${flow.path}`)
   }
@@ -106,14 +117,35 @@ async function press(page, step, spot, size) {
   }
 }
 
-/** `field Name = Ada` types after the press; everything else is a press. */
+/** How often a target is pressed again while the control named after `until` stays off. */
+const AGAIN = 2
+
+/** How many boxes move while nobody presses anything: a page at rest stands still. */
+async function restless(page) {
+  let most = 0
+  let before = await surveyed(page)
+  for (let look = 0; look < 3; look += 1) {
+    await page.waitForTimeout(110)
+    const after = await surveyed(page)
+    most = Math.max(most, moved(before.boxes, after.boxes).count)
+    before = after
+  }
+  return most
+}
+
+/**
+ * `field Name = Ada` types after the press; `pick Elf until button Confirm*` presses again while Confirm stays off, for
+ * a version whose first press only shows the card; everything else is one press.
+ */
 export function stepOf(line) {
+  const again = /^(.*?) until (.*)$/.exec(line)
+  if (again !== null) return { target: again[1], until: again[2] }
   const typed = /^((?:field|css) .*?) = (.*)$/.exec(line)
   return typed === null ? { target: line } : { target: typed[1], text: typed[2] }
 }
 
-async function reached(flow, page, seen) {
-  const until = Date.now() + 5000
+async function reached(flow, page, seen, within = 4000) {
+  const until = Date.now() + within
   for (;;) {
     const [seat] = seen.across
     const view = seat === undefined ? null : await seat.look()
@@ -136,9 +168,19 @@ export async function play(browser, servers, flow, way, size, { shots, inspect }
     let before = first
     await shots?.(page, 0)
     const audit = await inspect?.(page)
+    const moving = await restless(page)
     let asks = true
-    for (const [index, line] of way.steps.entries()) {
-      const step = stepOf(line)
+    const planned = stepsAt(way, size)
+    const lines = [...planned]
+    const presses = []
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index]
+      if (line === 'pass') {
+        // Passing goes on for as long as the game still asks; what it takes is the version's own pace.
+        if (index > planned.length + 8 || (await reached(flow, page, seen, 700))) break
+        lines.push('pass')
+      }
+      const step = stepOf(line === 'pass' ? 'css [data-slot="primary-action"]' : line)
       const locator = locate(page, step.target)
       const spot = await reach(page, locator, step.target)
       const marks = await page.evaluate(() => ({ ...window.__bench }))
@@ -161,9 +203,19 @@ export async function play(browser, servers, flow, way, size, { shots, inspect }
       })
       asks = after.decision !== before.decision || now.opened > marks.opened
       before = after
+      if (step.until !== undefined && (presses[index] ?? 0) < AGAIN) {
+        const ready = await locate(page, step.until)
+          .isEnabled({ timeout: 300 })
+          .catch(() => false)
+        if (!ready) {
+          presses[index + 1] = (presses[index] ?? 0) + 1
+          lines.splice(index + 1, 0, line)
+        }
+      }
       await shots?.(page, index + 1)
     }
     const ok = await reached(flow, page, seen)
+    await shots?.(page, 'end')
     const failure = ok
       ? null
       : (seen.across.map((seat) => seat.failure).find(Boolean) ??
@@ -173,9 +225,12 @@ export async function play(browser, servers, flow, way, size, { shots, inspect }
     return {
       ok,
       failure,
+      there: ok ? undefined : await page.evaluate(buttons),
+      answers: ok ? undefined : seen.answers,
       steps,
       start: { decision: first.kind, boxes: first.boxes, words: first.words },
       small: first.small,
+      moving,
       scrolls: first.scrolls,
       errors: seen.errors,
       audit,
@@ -188,7 +243,9 @@ export async function play(browser, servers, flow, way, size, { shots, inspect }
       .evaluate(() => document.querySelector('[data-decision-id]')?.getAttribute('data-decision'))
       .catch(() => null)
     await shots?.(page, 'failed').catch(() => undefined)
+    const there = await page.evaluate(buttons).catch(() => undefined)
     return {
+      there,
       ok: false,
       failure: `step ${steps.length + 1} (${kind ?? 'no question'}): ${error.message}`,
       steps,
