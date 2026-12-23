@@ -583,13 +583,13 @@ fn each_step_says_who(texts: &[String]) -> Vec<String> {
     const LEAD: &str = " If that player can't, ";
     let mut out = Vec::new();
     for text in texts {
-        let Some((before, list)) = text.split_once(LEAD) else {
+        let Some((before, after)) = text.split_once(LEAD) else {
             continue;
         };
-        let Some(list) = list.strip_suffix('.').filter(|list| !list.contains(". ")) else {
+        let Some(sentence) = after.strip_suffix('.').filter(|kept| !kept.contains(". ")) else {
             continue;
         };
-        let steps: Vec<&str> = list.split(", ").collect();
+        let steps: Vec<&str> = sentence.split(", ").collect();
         let Some((last, first)) = steps.split_last().filter(|(_, first)| first.len() > 1) else {
             continue;
         };
@@ -652,13 +652,13 @@ fn copies_it(ability: &Ability, texts: &[String]) -> Vec<String> {
 /// "~ has all activated abilities of all cards you own in exile with cage counters on them. You may activate each of those
 /// abilities only once each turn."
 fn once_each_turn(ability: &Ability, written: Written) -> Vec<String> {
+    const LIMIT: &str = "You may activate each of those abilities only once each turn.";
     let Ability::Static { mods, .. } = ability else {
         return Vec::new();
     };
     let [Modification::GainAbilitiesOfOnceEachTurn(of)] = mods.as_slice() else {
         return Vec::new();
     };
-    const LIMIT: &str = "You may activate each of those abilities only once each turn.";
     // The materials of a craft lend each ability they have.
     if *of == Ref::R6702CraftedWith {
         let whole = json!({"Static": {

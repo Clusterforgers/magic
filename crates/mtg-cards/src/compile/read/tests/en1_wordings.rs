@@ -101,10 +101,10 @@ fn the_rules_read_back_as_printed(#[case] (json, clause): (&str, &str)) {
 #[rstest]
 #[case::azog_1(EN1_AZOG, r#""stat":"Power""#, r#""stat":"Toughness""#)]
 #[case::azog_2(EN1_AZOG, r#""Goblin""#, r#""Orc""#)]
-#[case::azog_3(EN1_AZOG, r#""who":{"ControllerOf":{"Target":0}},"#, r#""#)]
+#[case::azog_3(EN1_AZOG, r#""who":{"ControllerOf":{"Target":0}},"#, r"")]
 #[case::safeguard_1(EN1_SAFEGUARD, r#""one_kind":true"#, r#""one_kind":false"#)]
 #[case::safeguard_2(EN1_SAFEGUARD, r#""each":1"#, r#""each":2"#)]
-#[case::safeguard_3(EN1_SAFEGUARD, r#",{"Not":{"Is":{"Bound":"holder"}}}"#, r#""#)]
+#[case::safeguard_3(EN1_SAFEGUARD, r#",{"Not":{"Is":{"Bound":"holder"}}}"#, r"")]
 #[case::fateful_1(EN1_FATEFUL, r#"{"CantLoseLife":"You"}"#, r#"{"CantGainLife":"You"}"#)]
 #[case::fateful_2(
     EN1_FATEFUL,
@@ -123,8 +123,8 @@ fn the_rules_read_back_as_printed(#[case] (json, clause): (&str, &str)) {
     r#""opponents_cant_win":false"#
 )]
 #[case::kaldring_1(EN1_KALDRING, r#""EntersTapped""#, r#""LandEntersTapped""#)]
-#[case::kaldring_2(EN1_KALDRING, r#","riders":["EntersTapped"]"#, r#""#)]
-#[case::locus_1(EN1_LOCUS, r#"OnceEachTurn"#, r#""#)]
+#[case::kaldring_2(EN1_KALDRING, r#","riders":["EntersTapped"]"#, r"")]
+#[case::locus_1(EN1_LOCUS, r"OnceEachTurn", r"")]
 #[case::locus_2(
     EN1_LOCUS,
     r#""R6702CraftedWith""#,
@@ -136,12 +136,12 @@ fn the_rules_read_back_as_printed(#[case] (json, clause): (&str, &str)) {
 #[case::inquisitor_3(EN1_INQUISITOR, r#""Opponents""#, r#""EachPlayer""#)]
 #[case::cage_1(EN1_CAGE, r#""cage""#, r#""time""#)]
 #[case::cage_2(EN1_CAGE, r#""zone":"Exile""#, r#""zone":"Graveyard""#)]
-#[case::mairsil_1(EN1_MAIRSIL, r#"OnceEachTurn"#, r#""#)]
-#[case::mairsil_2(EN1_MAIRSIL, r#"{"OwnedBy":"You"},"#, r#""#)]
+#[case::mairsil_1(EN1_MAIRSIL, r"OnceEachTurn", r"")]
+#[case::mairsil_2(EN1_MAIRSIL, r#"{"OwnedBy":"You"},"#, r"")]
 #[case::musician_1(EN1_MUSICIAN, r#""cost":"{1}""#, r#""cost":"{2}""#)]
 #[case::leyline_2(EN1_LEYLINE, r#""amount":2"#, r#""amount":3"#)]
 #[case::breakthrough_1(EN1_BREAKTHROUGH, r#""op":"Eq""#, r#""op":"Le""#)]
-#[case::breakthrough_2(EN1_BREAKTHROUGH, r#"UntilYourNextTurn"#, r#"UntilEndOfTurn"#)]
+#[case::breakthrough_2(EN1_BREAKTHROUGH, r"UntilYourNextTurn", r"UntilEndOfTurn")]
 #[case::doom_1(
     EN1_DOOM,
     r#"{"LoseLife":{"who":"Triggering","amount":2}}"#,
