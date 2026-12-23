@@ -558,3 +558,45 @@ fn a_printed_loyalty_of_x_is_the_x_of_the_cast(
     assert_eq!(held, loyalty);
     Ok(())
 }
+
+const PICKED_LAND: &str = r#"{"Spell":{"effects":[{"LookAtTop":{"as":"top"}},{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}},{"Type":"Land"}]},"count":{"min":0,"max":1},"as":"kept"}},{"Move":{"what":{"Bound":"kept"},"to":{"Battlefield":{"tapped":true}}}},{"Move":{"what":{"Bound":"top"},"to":{"Library":{"place":"Top","order":"Chosen"}}}}]}}"#;
+const LAND_IF_ONE: &str = r#"{"Spell":{"effects":[{"LookAtTop":{"as":"top"}},{"If":{"condition":{"Matches":{"subject":{"Bound":"top"},"selector":[{"Type":"Land"}]}},"then":[{"May":{"effects":[{"Move":{"what":{"Bound":"top"},"to":{"Battlefield":{"tapped":true}}}}]}}]}}]}}"#;
+
+/// A land taken from the top stays on the battlefield when the rest goes back on top, and another card stays on top.
+#[rstest]
+fn the_two_ways_to_take_a_land_from_the_top_play_the_same(
+    #[values(PICKED_LAND, LAND_IF_ONE)] rules: &str,
+    #[values(true, false)] land_on_top: bool,
+) -> Result<(), ScriptError> {
+    let bear = free_creature("Bear", 2, 2);
+    let top = if land_on_top { forest() } else { bear };
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(3, 0, Step::Main1)
+            .hand(0, [trick("Glance", &[rules])])
+            .library(0, [vec![top], islands(2)].concat()),
+    )?;
+    let first = driver.state().zone(Zone::Library(pid(0))).to_vec();
+    driver.cast("Glance")?;
+    for _ in 0..50 {
+        let decision = driver.decision()?.clone();
+        if matches!(decision.kind, DecisionKind::Priority(_)) && driver.state().stack().is_empty() {
+            break;
+        }
+        driver.answer(match &decision.kind {
+            DecisionKind::ChooseCards(o) => Answer::ChooseCards(CardsChoice(o.from.clone())),
+            _ => willing(&decision),
+        })?;
+    }
+    let state = driver.state();
+    let taken: Vec<bool> = (state.zone(Zone::Battlefield).iter())
+        .map(|id| state.object(*id).unwrap().permanent().unwrap().tapped())
+        .collect();
+    assert_eq!(taken, vec![true; usize::from(land_on_top)]);
+    let left = state.zone(Zone::Library(pid(0))).to_vec();
+    assert_eq!(left.len(), 3 - usize::from(land_on_top));
+    if !land_on_top {
+        assert_eq!(left, first);
+    }
+    Ok(())
+}

@@ -87,6 +87,10 @@ const SAME: &[(&str, &str)] = &[
         "not during the first three is after them or in another turn",
     ),
     (
+        "whenever ~ attacks, look at the top card of your library. if it's a land card, you may put it onto",
+        "a choice of up to one land among one card, or an if with a may",
+    ),
+    (
         "you may cast spirit spells as though they had flash.",
         "what is cast is a spell",
     ),
