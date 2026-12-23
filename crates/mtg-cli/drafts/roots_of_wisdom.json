@@ -10,56 +10,21 @@
         {
           "Spell": {
             "effects": [
-              {
-                "Mill": {
-                  "count": 3
-                }
-              },
+              { "Mill": { "count": 3 } },
               {
                 "Choose": {
                   "from": {
                     "Each": [
-                      {
-                        "AnyOf": [
-                          {
-                            "Subtype": "Elf"
-                          },
-                          {
-                            "Type": "Land"
-                          }
-                        ]
-                      },
-                      {
-                        "OwnedBy": "You"
-                      },
-                      {
-                        "In": "Graveyard"
-                      }
+                      { "AnyOf": [{ "Subtype": "Elf" }, { "Type": "Land" }] },
+                      { "OwnedBy": "You" },
+                      { "In": "Graveyard" }
                     ]
                   },
                   "as": "picked"
                 }
               },
-              {
-                "Move": {
-                  "what": {
-                    "Bound": "picked"
-                  },
-                  "to": "Hand"
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Not": "Performed"
-                  },
-                  "then": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
-                }
-              }
+              { "Move": { "what": { "Bound": "picked" }, "to": "Hand" } },
+              { "If": { "condition": { "Not": "Performed" }, "then": [{ "Draw": {} }] } }
             ]
           }
         }
