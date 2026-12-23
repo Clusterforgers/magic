@@ -1,5 +1,5 @@
 /** Plays one flow on one version at one size and measures every step. */
-import { buttons, exposed, instrument, locate, moved, newWords, survey } from './page.mjs'
+import { broughtIn, buttons, exposed, instrument, locate, moved, newWords, survey } from './page.mjs'
 import { expertTime } from './klm.mjs'
 import { seatGame } from './table.mjs'
 
@@ -59,6 +59,7 @@ async function reach(page, locator, target) {
   const until = Date.now() + COMES_MS
   let last = null
   let hidden = 0
+  let tried = false
   let scrolled = false
   for (;;) {
     let now = null
@@ -68,12 +69,10 @@ async function reach(page, locator, target) {
     }
     if (now !== null && last !== null && Math.hypot(now.x - last.x, now.y - last.y) < 2)
       return scrolled ? { ...now, scrolled } : now
-    if (hidden > HIDDEN_LOOKS && !scrolled) {
+    if (hidden > HIDDEN_LOOKS && !tried) {
       // A list that scrolls hides what a player would scroll to; the scroll is part of the step's cost.
-      scrolled = true
-      await locator
-        .evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
-        .catch(() => undefined)
+      tried = true
+      scrolled = await locator.evaluate(broughtIn).catch(() => false)
     }
     if (Date.now() > until) throw new Error(`"${target}" cannot be pressed`)
     last = now
@@ -218,6 +217,7 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
     const planned = stepsAt(way, size)
     const lines = [...planned]
     const presses = []
+    let opened = 0
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index]
       if (line === 'pass') {
@@ -234,6 +234,7 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
       const after = await surveyed(page)
       const now = await page.evaluate(() => ({ ...window.__bench }))
       const jump = moved(before.boxes, after.boxes)
+      opened = now.opened
       steps.push({
         ...spot,
         ...step,
@@ -260,6 +261,14 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
       await shots?.(page, index + 1)
     }
     const ok = await reached(flow, page, seen)
+    if (flow.table === undefined && steps.length > 0) {
+      // The next page may still be on its way when its address is already there; its windows belong to the press.
+      await rested(page)
+      steps.at(-1).opened += await page.evaluate(
+        (before) => Math.max(0, window.__bench.opened - before),
+        opened,
+      )
+    }
     await shots?.(page, 'end')
     const failure = ok
       ? null

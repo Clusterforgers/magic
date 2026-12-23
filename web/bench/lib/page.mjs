@@ -93,6 +93,18 @@ export function exposed(element) {
   }
 }
 
+/** Scrolls `element` into its list and says whether anything had to scroll for it. */
+export function broughtIn(element) {
+  const place = () => {
+    let sum = 0
+    for (let one = element; one !== null; one = one.parentElement) sum += one.scrollTop + one.scrollLeft
+    return sum
+  }
+  const before = place()
+  element.scrollIntoView({ block: 'center', behavior: 'instant' })
+  return Math.abs(place() - before) > 4
+}
+
 /** What stands on the screen: the words outside cards and logs, the boxes of controls and regions, the small targets. */
 export function survey() {
   const seen = (element) => {
@@ -157,10 +169,12 @@ export function buttons() {
     .join(' | ')
 }
 
-/** The words of `after` that `before` did not show. */
+const CLOCK = /^\d+:\d\d$/
+
+/** The words of `after` that `before` did not show; a clock that ticks says nothing new. */
 export function newWords(before, after) {
   return Object.entries(after).reduce(
-    (sum, [word, count]) => sum + Math.max(0, count - (before[word] ?? 0)),
+    (sum, [word, count]) => sum + (CLOCK.test(word) ? 0 : Math.max(0, count - (before[word] ?? 0))),
     0,
   )
 }
