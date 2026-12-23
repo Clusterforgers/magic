@@ -14,42 +14,18 @@
               "Batch": {
                 "AnyOf": [
                   {
-                    "PlayerBecomesTarget": {
-                      "who": "You",
-                      "by": [
-                        {
-                          "ControlledBy": "Opponents"
-                        }
-                      ]
-                    }
+                    "PlayerBecomesTarget": { "who": "You", "by": [{ "ControlledBy": "Opponents" }] }
                   },
                   {
                     "BecomesTarget": {
-                      "what": [
-                        {
-                          "ControlledBy": "You"
-                        }
-                      ],
-                      "by": [
-                        {
-                          "ControlledBy": "Opponents"
-                        }
-                      ]
+                      "what": [{ "ControlledBy": "You" }],
+                      "by": [{ "ControlledBy": "Opponents" }]
                     }
                   }
                 ]
               }
             },
-            "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "ControllerOf": "Dealer"
-                  },
-                  "amount": 2
-                }
-              }
-            ]
+            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Dealer" }, "amount": 2 } }]
           }
         }
       ]

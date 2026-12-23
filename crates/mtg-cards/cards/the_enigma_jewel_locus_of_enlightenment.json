@@ -7,30 +7,15 @@
       "name": "The Enigma Jewel",
       "oracle_fingerprint": "2f888ee346030650717cc6ecc0f6b6b1",
       "abilities": [
-        {
-          "Replacement": {
-            "when": {
-              "Enters": {
-                "what": ["This"]
-              }
-            },
-            "by": "Tapped"
-          }
-        },
+        { "Replacement": { "when": { "Enters": { "what": ["This"] } }, "by": "Tapped" } },
         {
           "Activated": {
             "cost": ["Tap"],
             "effects": [
               {
                 "AddMana": {
-                  "mana": {
-                    "Fixed": ["Colorless", "Colorless"]
-                  },
-                  "only": [
-                    {
-                      "Ability": {}
-                    }
-                  ]
+                  "mana": { "Fixed": ["Colorless", "Colorless"] },
+                  "only": [{ "Ability": {} }]
                 }
               }
             ]
@@ -39,27 +24,12 @@
         {
           "Keyword": {
             "Craft": [
-              {
-                "Mana": "{8}{U}"
-              },
+              { "Mana": "{8}{U}" },
               {
                 "Craft": {
                   "filter": [
-                    {
-                      "Not": {
-                        "Type": "Land"
-                      }
-                    },
-                    {
-                      "AnyOf": [
-                        {
-                          "HasAbility": "Mana"
-                        },
-                        {
-                          "HasAbility": "NonManaActivated"
-                        }
-                      ]
-                    },
+                    { "Not": { "Type": "Land" } },
+                    { "AnyOf": [{ "HasAbility": "Mana" }, { "HasAbility": "NonManaActivated" }] },
                     "Other"
                   ],
                   "count": "X",
@@ -78,29 +48,13 @@
         {
           "Static": {
             "affected": "This",
-            "mods": [
-              {
-                "GainAbilitiesOfOnceEachTurn": "R6702CraftedWith"
-              }
-            ]
+            "mods": [{ "GainAbilitiesOfOnceEachTurn": "R6702CraftedWith" }]
           }
         },
         {
           "Triggered": {
-            "when": {
-              "Did": {
-                "action": "Activated",
-                "who": "You"
-              }
-            },
-            "effects": [
-              {
-                "CopyAbility": {
-                  "what": "Dealer",
-                  "new_targets": true
-                }
-              }
-            ]
+            "when": { "Did": { "action": "Activated", "who": "You" } },
+            "effects": [{ "CopyAbility": { "what": "Dealer", "new_targets": true } }]
           }
         }
       ]

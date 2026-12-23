@@ -9,24 +9,11 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "Attacks": {
-                "what": ["This"]
-              }
-            },
+            "when": { "Attacks": { "what": ["This"] } },
             "effects": [
               {
                 "Untap": {
-                  "what": {
-                    "Each": [
-                      {
-                        "Supertype": "Snow"
-                      },
-                      {
-                        "ControlledBy": "You"
-                      }
-                    ]
-                  }
+                  "what": { "Each": [{ "Supertype": "Snow" }, { "ControlledBy": "You" }] }
                 }
               }
             ]
@@ -45,37 +32,19 @@
               {
                 "what": {
                   "Object": [
-                    {
-                      "Supertype": "Snow"
-                    },
+                    { "Supertype": "Snow" },
                     {
                       "AnyOf": [
-                        {
-                          "Type": "Artifact"
-                        },
-                        {
-                          "Type": "Battle"
-                        },
-                        {
-                          "Type": "Creature"
-                        },
-                        {
-                          "Type": "Enchantment"
-                        },
-                        {
-                          "Type": "Land"
-                        },
-                        {
-                          "Type": "Planeswalker"
-                        }
+                        { "Type": "Artifact" },
+                        { "Type": "Battle" },
+                        { "Type": "Creature" },
+                        { "Type": "Enchantment" },
+                        { "Type": "Land" },
+                        { "Type": "Planeswalker" }
                       ]
                     },
-                    {
-                      "In": "Graveyard"
-                    },
-                    {
-                      "OwnedBy": "You"
-                    }
+                    { "In": "Graveyard" },
+                    { "OwnedBy": "You" }
                   ]
                 }
               }
@@ -86,9 +55,7 @@
                   "rule": {
                     "MayCast": {
                       "from": "Graveyard",
-                      "only": {
-                        "Target": 0
-                      },
+                      "only": { "Target": 0 },
                       "play": true,
                       "riders": ["EntersTapped"]
                     }
