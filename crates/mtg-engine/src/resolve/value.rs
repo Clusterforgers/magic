@@ -413,6 +413,31 @@ mod ep31_held_tests;
 #[cfg(test)]
 mod r305b_tallies;
 
+/// The objects counted for one player of several, taken as "you": a selector that says nothing of whose they are counts
+/// those the player controls, or owns in a zone other than the battlefield ("an opponent controls more lands than you").
+fn of_one_player(of: &Selector) -> Selector {
+    fn says_whose(pred: &Pred) -> bool {
+        match pred {
+            Pred::ControlledBy(_) | Pred::OwnedBy(_) => true,
+            Pred::Not(inner) => says_whose(inner),
+            Pred::AnyOf(list) => list.iter().any(says_whose),
+            _ => false,
+        }
+    }
+    let mut one = of.clone();
+    if !of.0.iter().any(says_whose) {
+        let elsewhere =
+            of.0.iter()
+                .any(|pred| matches!(pred, Pred::In(zone) if *zone != ZoneKind::Battlefield));
+        one.0.push(if elsewhere {
+            Pred::OwnedBy(Ref::You)
+        } else {
+            Pred::ControlledBy(Ref::You)
+        });
+    }
+    one
+}
+
 /// Whether `seen` is an ability on the stack of this kind.
 fn is_ability(seen: &Seen<'_>, kind: AbilityKind) -> bool {
     seen.zone == Zone::Stack
@@ -784,7 +809,7 @@ impl<'a> Scope<'a> {
 
     /// The fewest objects `of` counts for any one of the players `who` names, each taken as "you"; zero for nobody.
     fn smallest(&self, who: &Ref, of: &Selector) -> Result<i64, ResolveError> {
-        let counted = Amount::Count(of.clone());
+        let counted = Amount::Count(of_one_player(of));
         let mut least: Option<i64> = None;
         for player in self.players(who)? {
             let each = Scope {
@@ -822,7 +847,7 @@ impl<'a> Scope<'a> {
     }
 
     fn largest(&self, who: &Ref, of: &Selector) -> Result<i64, ResolveError> {
-        let counted = Amount::Count(of.clone());
+        let counted = Amount::Count(of_one_player(of));
         let mut most = 0;
         for player in self.players(who)? {
             let each = Scope {
@@ -4928,6 +4953,27 @@ mod tests {
     #[case::each_opponents_creatures(
         r#"{"Count":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}"#,
         2
+    )]
+    #[case::the_most_one_player_controls(
+        r#"{"Largest":{"who":"EachPlayer","of":[{"Type":"Creature"}]}}"#,
+        2
+    )]
+    #[case::the_most_an_opponent_controls_of_anything(
+        r#"{"Largest":{"who":"Opponents","of":[]}}"#,
+        2
+    )]
+    #[case::the_most_said_for_you(
+        r#"{"Largest":{"who":"EachPlayer","of":[{"Type":"Creature"},{"ControlledBy":"You"}]}}"#,
+        2
+    )]
+    #[case::the_most_an_opponent_holds(
+        r#"{"Largest":{"who":"Opponents","of":[{"In":"Hand"}]}}"#,
+        0
+    )]
+    #[case::the_most_a_player_holds(r#"{"Largest":{"who":"EachPlayer","of":[{"In":"Hand"}]}}"#, 1)]
+    #[case::the_fewest_one_player_controls(
+        r#"{"Smallest":{"who":"EachPlayer","of":[{"Type":"Creature"}]}}"#,
+        1
     )]
     fn an_amount_is_the_number_it_stands_for(#[case] json: &str, #[case] expected: i64) {
         let game = game();

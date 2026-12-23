@@ -44,6 +44,22 @@ impl Scope<'_> {
         }))
     }
 
+    /// Whether `seen` is an ability on the stack that the keyword `name` adds.
+    fn added_by_keyword(&self, seen: &Seen<'_>, name: &str) -> bool {
+        seen.card
+            .and_then(GameObject::ability)
+            .and_then(|ability| {
+                let address = crate::abilities::AbilityRef {
+                    object: ability.source().id,
+                    ability: ability.index(),
+                    source: ability.origin(),
+                };
+                let was = ability.as_it_was();
+                crate::ability_reader::keyword_adding_as_it_was(self.state, address, was)
+            })
+            .is_some_and(|keyword| named_keyword(&keyword, name))
+    }
+
     /// Whether a predicate of this module holds for the object; false for any other predicate.
     pub(super) fn fe1a_pred(
         &self,
@@ -124,6 +140,10 @@ impl Scope<'_> {
             Pred::GreatestAmong { stat, group } => self.fe1a_greatest(*stat, group, seen, false)?,
             // Like `HasKeyword`, an object that changed zones has the keywords its snapshot holds.
             // A macro keyword ("with modular") is named by its own table name, as players read it.
+            // An ability on the stack has no keywords: the keyword that adds it names it ("a backup ability").
+            Pred::HasKeywordNamed(name) if seen.card.is_some_and(|c| c.ability().is_some()) => {
+                self.added_by_keyword(seen, name)
+            }
             Pred::HasKeywordNamed(name) => match seen.keywords {
                 Some(held) => held.iter().any(|keyword| named_keyword(keyword, name)),
                 None => seen.card.is_some_and(|card| {

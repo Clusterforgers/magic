@@ -84,5 +84,7 @@ pub(crate) fn land_played(
         face,
     }];
     events.extend(entering_counters(state, object));
+    let ridden = crate::r401_riders::played(state, player, object, &events);
+    events.extend(ridden);
     events
 }

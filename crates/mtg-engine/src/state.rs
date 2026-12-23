@@ -431,7 +431,7 @@ pub struct GameState {
     pub(crate) cast_names: BTreeMap<(PlayerId, String), u32>,
     /// How many cards each permission with a limit let be cast or played while it lasted, by its source and the first
     /// object it names ("You may play up to two of those cards until the end of your next turn").
-    pub(crate) p158_limit_uses: BTreeMap<(ObjectRef, ObjectRef), u32>,
+    pub(crate) p158_limit_uses: BTreeMap<crate::rules::LimitKey, u32>,
     /// The cards each player cycled by name, the damage dealt to players and the lands untapped as the turn began (`r5522_history`).
     pub(crate) r5522: crate::shared_objects::Shared<crate::r5522_history::R5522Game>,
     /// What each player did during their latest turn and attacked in their latest combat (`r111_history`).

@@ -3,7 +3,7 @@
 //! types. The replacement riders are in `replace/r401_riders.rs`.
 
 use mtg_cards::modify::CastRider;
-use mtg_core::ids::{EffectId, ObjectId};
+use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use crate::effects::{ContinuousEffect, Duration, Modification, Selector as Affected};
 use crate::events::Event;
@@ -16,10 +16,42 @@ pub(crate) fn r401_entering(state: &GameState, id: ObjectId, before: &[Event]) -
     let Some(spell) = state.object(id) else {
         return Vec::new();
     };
-    let on_stack = spell.reference();
+    given(
+        state,
+        spell.reference(),
+        spell.controller(),
+        spell.cast_riders(),
+        before,
+    )
+}
+
+/// The effects a land `player` plays through a permission has from its riders ("play a land ... it gains ..."), numbered as
+/// [`r401_entering`] numbers a spell's.
+pub(crate) fn played(
+    state: &GameState,
+    player: PlayerId,
+    land: ObjectId,
+    before: &[Event],
+) -> Vec<Event> {
+    let Some(card) = state.object(land) else {
+        return Vec::new();
+    };
+    let riders = crate::rules::r401_cast_riders(state, player, land, card.zone(), None);
+    given(state, card.reference(), player, &riders, before)
+}
+
+/// The effects `riders` give the permanent the object `from` becomes under `controller`.
+fn given(
+    state: &GameState,
+    from: ObjectRef,
+    controller: PlayerId,
+    riders: &[CastRider],
+    before: &[Event],
+) -> Vec<Event> {
+    let id = from.id;
     let permanent = ObjectRef {
-        counter: on_stack.counter + 1,
-        ..on_stack
+        counter: from.counter + 1,
+        ..from
     };
     let made = u64::try_from(
         before
@@ -28,8 +60,7 @@ pub(crate) fn r401_entering(state: &GameState, id: ObjectId, before: &[Event]) -
             .count(),
     )
     .unwrap_or(0);
-    spell
-        .cast_riders()
+    riders
         .iter()
         .filter_map(|rider| match rider {
             CastRider::GainsThisTurn(keyword) => Some((
@@ -40,6 +71,10 @@ pub(crate) fn r401_entering(state: &GameState, id: ObjectId, before: &[Event]) -
                 Some((Modification::AddSubtype(subtype.clone()), Duration::Forever))
             }
             CastRider::R6103EquipmentGains(ability) if r6103_is_equipment(state, id) => Some((
+                Modification::GrantAbility(ability.clone()),
+                Duration::Forever,
+            )),
+            CastRider::Gains(ability) => Some((
                 Modification::GrantAbility(ability.clone()),
                 Duration::Forever,
             )),
@@ -54,7 +89,7 @@ pub(crate) fn r401_entering(state: &GameState, id: ObjectId, before: &[Event]) -
                 duration,
                 state.next_timestamp + at,
             )
-            .begun(spell.controller(), state.turn().number())
+            .begun(controller, state.turn().number())
             .into(),
         })
         .collect()

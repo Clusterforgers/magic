@@ -21,7 +21,7 @@
                 }
               },
               {
-                "CreateToken": {
+                "R6602CreateAttached": {
                   "token": {
                     "Custom": {
                       "name": "Royal",
@@ -41,10 +41,9 @@
                       ]
                     }
                   },
-                  "as": "token"
+                  "to": { "Target": 0 }
                 }
-              },
-              { "Attach": { "what": { "Bound": "token" }, "to": { "Target": 0 } } }
+              }
             ]
           }
         }

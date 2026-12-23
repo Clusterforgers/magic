@@ -45,6 +45,15 @@
                   { "OwnedBy": "You" },
                   { "Subtype": "Doctor" },
                   { "ArrivedFrom": "Library" }
+                ],
+                "r707_when_you_do": [
+                  {
+                    "Continuous": {
+                      "affected": "This",
+                      "mods": [{ "AddKeyword": "Haste" }],
+                      "duration": "UntilEndOfTurn"
+                    }
+                  }
                 ]
               }
             }

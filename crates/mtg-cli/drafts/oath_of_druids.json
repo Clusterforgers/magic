@@ -10,53 +10,73 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep" } },
-            "if": {
-              "Compare": {
-                "left": {
-                  "Players": {
-                    "PlayersWhere": {
-                      "who": "EachPlayer",
-                      "test": {
-                        "All": [
-                          { "Not": { "Among": "TriggeringPlayer" } },
-                          {
-                            "Compare": {
-                              "left": {
-                                "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                              },
-                              "op": "Gt",
-                              "right": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "ControlledBy": "TriggeringPlayer" }
-                                ]
+            "targets": [
+              {
+                "what": {
+                  "ChosenBy": {
+                    "who": "TriggeringPlayer",
+                    "what": {
+                      "PlayerAmong": {
+                        "PlayersWhere": {
+                          "who": "EachPlayer",
+                          "test": {
+                            "All": [
+                              { "Not": { "Among": "TriggeringPlayer" } },
+                              {
+                                "Compare": {
+                                  "left": {
+                                    "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                                  },
+                                  "op": "Gt",
+                                  "right": {
+                                    "Count": [
+                                      { "Type": "Creature" },
+                                      { "ControlledBy": "TriggeringPlayer" }
+                                    ]
+                                  }
+                                }
                               }
-                            }
+                            ]
                           }
-                        ]
+                        }
                       }
                     }
                   }
-                },
-                "op": "Gt",
-                "right": 0
+                }
               }
-            },
+            ],
             "effects": [
               {
-                "May": {
-                  "who": "TriggeringPlayer",
-                  "effects": [
-                    {
-                      "RevealUntil": {
-                        "who": "TriggeringPlayer",
-                        "filter": [{ "Type": "Creature" }],
-                        "as": "found",
-                        "revealed_as": "revealed"
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }]
+                      },
+                      "op": "Gt",
+                      "right": {
+                        "Count": [{ "Type": "Creature" }, { "ControlledBy": "TriggeringPlayer" }]
                       }
-                    },
-                    { "Move": { "what": { "Bound": "found" }, "to": { "Battlefield": {} } } },
-                    { "Move": { "what": { "Bound": "revealed" }, "to": "Graveyard" } }
+                    }
+                  },
+                  "then": [
+                    {
+                      "May": {
+                        "who": "TriggeringPlayer",
+                        "effects": [
+                          {
+                            "RevealUntil": {
+                              "who": "TriggeringPlayer",
+                              "filter": [{ "Type": "Creature" }],
+                              "as": "found",
+                              "revealed_as": "revealed"
+                            }
+                          },
+                          { "Move": { "what": { "Bound": "found" }, "to": { "Battlefield": {} } } },
+                          { "Move": { "what": { "Bound": "revealed" }, "to": "Graveyard" } }
+                        ]
+                      }
+                    }
                   ]
                 }
               }

@@ -20,6 +20,33 @@
                     ]
                   }
                 }
+              },
+              {
+                "GrantAbility": {
+                  "Activated": {
+                    "cost": [
+                      "Tap",
+                      {
+                        "RemoveCountersAmong": {
+                          "counter": { "Other": "aim" },
+                          "count": {
+                            "Counters": { "on": "Granter", "counter": { "Other": "aim" } }
+                          },
+                          "from": [{ "Is": "Granter" }]
+                        }
+                      }
+                    ],
+                    "targets": [{ "what": "AnyTarget" }],
+                    "effects": [
+                      {
+                        "DealDamage": {
+                          "to": { "Target": 0 },
+                          "amount": { "RemovedThisWay": { "Other": "aim" } }
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }

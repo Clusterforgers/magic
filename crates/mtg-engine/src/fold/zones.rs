@@ -425,9 +425,7 @@ fn land_played(
     if from != Zone::Hand(player) {
         state.tally(player, Tally::R5522PlayedNotFromHand);
     }
-    if let Some(key) = crate::rules::r5503_limit_use(state, player, object, from) {
-        *state.p158_limit_uses.entry(key).or_default() += 1;
-    }
+    note_permission_used(state, player, object, from, None);
     move_object(state, object, Zone::Battlefield, Placement::Top)?;
     set_controller(state, object, player);
     if let Some(permanent) = state
@@ -500,7 +498,8 @@ fn note_aftermath(state: &mut GameState, spell: ObjectId, from: Zone) {
     }
 }
 
-/// Tallies the use of a permission that works once each turn, or a limited number of times, that the cast relies on.
+/// Tallies the use of a permission that works once each turn, or a limited number of times, that the cast or land play
+/// relies on.
 fn note_permission_used(
     state: &mut GameState,
     player: PlayerId,

@@ -18,7 +18,7 @@
             "effects": [
               { "Pay": { "cost": [{ "Discard": {} }], "paid": [{ "Draw": { "count": 2 } }] } },
               {
-                "CreateToken": {
+                "R6602CreateAttached": {
                   "token": {
                     "Custom": {
                       "name": "Wicked",
@@ -47,10 +47,9 @@
                       ]
                     }
                   },
-                  "as": "token"
+                  "to": { "Target": 0 }
                 }
-              },
-              { "Attach": { "what": { "Bound": "token" }, "to": { "Target": 0 } } }
+              }
             ]
           }
         }

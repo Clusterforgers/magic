@@ -1,0 +1,153 @@
+[
+ [
+  [
+   {
+    "Rule": {
+     "rule": {
+      "Cant": {
+       "who": {
+        "PlayersWhere": {
+         "who": "EachPlayer",
+         "test": {
+          "All": [
+           {
+            "Compare": {
+             "left": {
+              "Count": [
+               {
+                "ControlledBy": "You"
+               }
+              ]
+             },
+             "op": "Gt",
+             "right": {
+              "Largest": {
+               "who": "Opponents",
+               "of": [
+                {
+                 "ControlledBy": "You"
+                }
+               ]
+              }
+             }
+            }
+           },
+           {
+            "Not": "PaidToIgnore"
+           }
+          ]
+         }
+        }
+       },
+       "action": "PlayLand"
+      }
+     }
+    }
+   },
+   {
+    "Rule": {
+     "rule": {
+      "Cant": {
+       "who": {
+        "PlayersWhere": {
+         "who": "EachPlayer",
+         "test": {
+          "All": [
+           {
+            "Compare": {
+             "left": {
+              "Count": [
+               {
+                "ControlledBy": "You"
+               }
+              ]
+             },
+             "op": "Gt",
+             "right": {
+              "Largest": {
+               "who": "Opponents",
+               "of": [
+                {
+                 "ControlledBy": "You"
+                }
+               ]
+              }
+             }
+            }
+           },
+           {
+            "Not": "PaidToIgnore"
+           }
+          ]
+         }
+        }
+       },
+       "action": {
+        "Cast": {
+         "filter": [
+          {
+           "AnyOf": [
+            {
+             "Type": "Artifact"
+            },
+            {
+             "Type": "Creature"
+            },
+            {
+             "Type": "Enchantment"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "Rule": {
+     "rule": {
+      "PayToIgnoreBy": {
+       "payer": {
+        "PlayersWhere": {
+         "who": "EachPlayer",
+         "test": {
+          "Compare": {
+           "left": {
+            "Count": [
+             {
+              "ControlledBy": "You"
+             }
+            ]
+           },
+           "op": "Gt",
+           "right": {
+            "Largest": {
+             "who": "Opponents",
+             "of": [
+              {
+               "ControlledBy": "You"
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       },
+       "cost": [
+        {
+         "Sacrifice": {
+          "filter": []
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "A player who controls more permanents than each other player can't play lands or cast artifact, creature, or enchantment spells. That player may sacrifice a permanent of their choice for that player to ignore this effect until end of turn."
+ ]
+]

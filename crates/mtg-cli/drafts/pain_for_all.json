@@ -11,7 +11,27 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "targets": [{ "what": { "Object": [{ "Not": { "Is": "Attached" } }] } }],
+            "targets": [
+              {
+                "what": {
+                  "Either": [
+                    "Player",
+                    {
+                      "Object": [
+                        {
+                          "AnyOf": [
+                            { "Type": "Creature" },
+                            { "Type": "Planeswalker" },
+                            { "Type": "Battle" }
+                          ]
+                        },
+                        { "Not": { "Is": "Attached" } }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
             "effects": [
               {
                 "DealDamage": {

@@ -10,8 +10,8 @@ use mtg_core::ids::PlayerId;
 use super::{Ctx, Next, What, Work, r5509_flagbearer, total};
 use crate::attach;
 use crate::choose::{
-    ChoiceOption, Choices, OptionOptions, Target, announced_specs, asks, options_for, spec_bases,
-    without_earlier,
+    ChoiceOption, Choices, OptionOptions, Target, announced_specs, asks, controls, legal_for,
+    of_the_chooser, options_for, spec_bases, without_earlier,
 };
 use crate::decision::{Decision, DecisionKind};
 use crate::object::{GameObject, ObjectRef};
@@ -162,6 +162,12 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         };
         // "Another target" cannot name what an earlier specification took: the minimum may no longer be met.
         without_earlier(&specs[index], &work.choices.targets, &mut options.legal);
+        if opponent_owns_choice(&specs[index]) {
+            let by = chooser(ctx, &specs, index, work.done);
+            options
+                .legal
+                .retain(|target| controls(ctx.state, *target) == Some(by));
+        }
         e14c_other_players(ctx, &work.choices.targets[..index], &mut options.legal);
         payable_targets(ctx, work.choices, specs.len(), &mut options.legal);
         if !matches!(specs[index].what, Targetable::AtRandom(_))
@@ -271,6 +277,11 @@ fn r112_rank(specs: &[TargetSpec], index: usize) -> usize {
         .count()
 }
 
+/// Whether `spec` asks for targets the opponent who chooses them controls.
+fn opponent_owns_choice(spec: &TargetSpec) -> bool {
+    matches!(&spec.what, Targetable::R112OpponentChooses(what) if of_the_chooser(what))
+}
+
 /// For a specification "of an opponent's choice", the opponent who chooses its targets, picked by the controller as the
 /// spell or ability is announced (the Volcanic Offering rulings): settled alone when one opponent is in the game, else
 /// asked with `ChooseOption`. Nobody is asked when the specification has its chooser or is of another kind; with no
@@ -286,12 +297,31 @@ fn r112_pick_chooser(
     {
         return None;
     }
-    let opponents: Vec<PlayerId> = ctx
+    let mut opponents: Vec<PlayerId> = ctx
         .state
         .turn_order_from(ctx.player)
         .into_iter()
         .filter(|seat| ctx.state.is_alive(*seat) && ctx.state.is_opponent(ctx.player, *seat))
         .collect();
+    if opponent_owns_choice(&specs[index]) {
+        // An opponent with nothing to choose leaves the spell or ability without a target.
+        let legal = legal_for(
+            ctx.state,
+            &specs[index],
+            ctx.source,
+            ctx.player,
+            ctx.cause(),
+            work.choices.x,
+            work.choices.modes_chooser(),
+            &work.choices.targets,
+            None,
+        );
+        opponents.retain(|seat| {
+            legal
+                .iter()
+                .any(|target| controls(ctx.state, *target) == Some(*seat))
+        });
+    }
     if let Some(pick) = work.done.r112_picked.take() {
         work.done
             .r112_choosers

@@ -30,7 +30,17 @@
                 ],
                 "from": "Graveyard",
                 "play": true,
-                "once": true
+                "once": true,
+                "riders": [
+                  {
+                    "Gains": {
+                      "Replacement": {
+                        "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
+                        "by": { "MoveTo": "Exile" }
+                      }
+                    }
+                  }
+                ]
               }
             }
           }

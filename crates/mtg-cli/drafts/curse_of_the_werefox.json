@@ -15,7 +15,7 @@
             "effects": [
               { "Bind": { "what": { "Target": 0 }, "as": "creature" } },
               {
-                "CreateToken": {
+                "R6602CreateAttached": {
                   "token": {
                     "Custom": {
                       "name": "Monster Role",
@@ -35,10 +35,9 @@
                       ]
                     }
                   },
-                  "as": "role"
+                  "to": { "Bound": "creature" }
                 }
               },
-              { "Attach": { "what": { "Bound": "role" }, "to": { "Bound": "creature" } } },
               {
                 "Reflexive": {
                   "targets": [

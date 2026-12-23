@@ -35,7 +35,13 @@
                   ]
                 }
               },
-              { "AddMana": { "mana": { "Fixed": ["Red"] }, "times": { "Bound": "excess" } } }
+              { "AddMana": { "mana": { "Fixed": ["Red"] }, "times": { "Bound": "excess" } } },
+              {
+                "Rule": {
+                  "rule": { "KeepUnspentMana": { "who": "You", "mana": "Red" } },
+                  "duration": "UntilEndOfTurn"
+                }
+              }
             ]
           }
         }
