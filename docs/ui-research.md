@@ -38,3 +38,18 @@ Not found: an official description of Arena's own picker.
 - its lines have no edge and no gap, so they read as text, not as buttons;
 - it has no number keys, while the lists in the Stack panel do;
 - it covers the neighbouring cards. A place beside the card where there is room would keep them in view. [G]
+
+## 2. Several ways to cast
+
+**Best known answer:** one chooser for every kind of "how", with the plain way first, a fixed order, and the cost on each line.
+
+- Magic Online: alternative and optional costs open [a menu on the click, each option on its own line](https://www.mtgo.com/getting-started/getting-started-gameplay). [D]
+- Arena reuses one chooser: foretell [follows the adventure and kicker interface](https://mtgazone.com/mtg-arena-state-of-the-game-january-2021/). [D]
+- The order is learnt by habit: on foretell lands the second place held "foretell" where "play as land" usually stands, and [a player foretold by mistake](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/46886677-foretell-dfc-modal-lands-uxe-issue). [P, one post]
+- Cards playable from another zone stand [next to the hand](https://magic.wizards.com/en/news/mtg-arena/mtg-arena-digital-release-notes-adventures-forgotten-realms-2021-07). [D]
+- A choice that does not appear hurts more than one too many: [channel not offered beside casting](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/44853967-mtga-neo-channel-effects-not-always-offering-a-c). [P, one post; similar posts on kicker]
+- Menus that rearrange themselves lose to fixed ones ([Findlater and McGrenere 2004](https://www.cs.ubc.ca/labs/edapt/papers/findlater2004.pdf)); later designs that [copy an entry and leave the original in place](https://kgajos.seas.harvard.edu/papers/kgajos-avi06.pdf) do better. [M, two lab studies, partly contested]
+
+Not found: a comparison of card pictures against a text menu.
+
+**Our table:** the choice of faces and hand abilities stands at the card, while "Choose how to cast it" (overload) stands in the Stack panel on the other side of the screen, after the card has left the hand. Two places for one question. Ask every "how" that is known before the cast at the card, in one order: normal cost, other faces, other costs, abilities. [G] An option that is legal only one way, such as a kicked spell whose plain form has no target, must still be offered.
