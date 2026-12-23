@@ -22,10 +22,12 @@
           "Triggered": {
             "when": {
               "Batch": {
-                "DealsDamage": {
-                  "source": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
-                  "to": "Opponents",
-                  "combat": true
+                "AllPlayers": {
+                  "DealsDamage": {
+                    "source": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
+                    "to": "Opponents",
+                    "combat": true
+                  }
                 }
               }
             },

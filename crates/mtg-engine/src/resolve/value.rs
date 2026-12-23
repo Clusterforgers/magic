@@ -1624,7 +1624,7 @@ impl<'a> Scope<'a> {
             })],
             Ref::Opponents | Ref::Teammates => self.r4710_side(reference),
             Ref::EachPlayer | Ref::R6501PlayersFromYou => self.r6501_turn_order(reference),
-            Ref::This => vec![Target::Object(self.source)],
+            Ref::This => vec![self.rk2_itself()],
             Ref::Affected => self.affected_ref()?,
             // Nobody outside the candidates of a choice made by each player.
             Ref::Chooser => self.chooser.get().map(Target::Player).into_iter().collect(),
@@ -1719,6 +1719,14 @@ impl<'a> Scope<'a> {
                 .collect(),
             Ref::Union(parts) => self.union_refs(parts)?,
         })
+    }
+
+    /// The source of the ability: the permanent it became when an earlier step put it onto the battlefield.
+    fn rk2_itself(&self) -> Target {
+        self.bindings
+            .get(crate::resolve::RK2_ITSELF)
+            .and_then(|kept| kept.first().copied())
+            .unwrap_or(Target::Object(self.source))
     }
 
     /// The player who chose the modes (`Ref::ModesChooser`), the controller when nobody else did; nobody once out of the game.

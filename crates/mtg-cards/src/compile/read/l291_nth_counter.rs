@@ -7,8 +7,9 @@ use crate::refs::Pred;
 use crate::trigger::TriggerPattern;
 
 /// The ordinals a card counts its counters with, from the first.
-const ORDINALS: [&str; 10] = [
+const ORDINALS: [&str; 12] = [
     "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
+    "eleventh", "twelfth",
 ];
 
 /// "the fourth plan counter is put on ~", after "When".

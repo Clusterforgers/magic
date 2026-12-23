@@ -154,6 +154,7 @@ pub fn binds(pattern: &TriggerPattern) -> Vec<Binds> {
     let one = match pattern {
         T::AnyOf(patterns) => return patterns.iter().flat_map(binds).collect(),
         T::Batch(inner)
+        | T::AllPlayers(inner)
         | T::Nth { event: inner, .. }
         | T::Caused { inner, .. }
         | T::R603Exactly { event: inner, .. }

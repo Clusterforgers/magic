@@ -30,6 +30,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             ReplaceWhen::ZoneChange { what, .. },
             ReplaceBy::MoveTo(to),
         ) => Some((what, *to, None, false, leaves)),
+        (
+            ShieldShape::Named { leaves },
+            ReplaceWhen::ZoneChange { what, .. },
+            ReplaceBy::IntoLibrary { place, .. },
+        ) => Some((what, ZoneKind::Library, Some(*place), false, leaves)),
         (ShieldShape::Countered, ReplaceWhen::Countered { what }, ReplaceBy::MoveTo(to)) => {
             Some((what, *to, None, true, false))
         }

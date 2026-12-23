@@ -64,75 +64,35 @@
               {
                 "Choose": {
                   "who": "Opponents",
-                  "from": {
-                    "Each": [
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Battle" },
-                      { "Not": { "Is": { "Bound": "card2" } } }
-                    ]
-                  },
+                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Battle" }] },
                   "as": "card3"
                 }
               },
               {
                 "Choose": {
                   "who": "Opponents",
-                  "from": {
-                    "Each": [
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Creature" },
-                      { "Not": { "Is": { "Bound": "card2" } } },
-                      { "Not": { "Is": { "Bound": "card3" } } }
-                    ]
-                  },
+                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Creature" }] },
                   "as": "card4"
                 }
               },
               {
                 "Choose": {
                   "who": "Opponents",
-                  "from": {
-                    "Each": [
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Enchantment" },
-                      { "Not": { "Is": { "Bound": "card2" } } },
-                      { "Not": { "Is": { "Bound": "card3" } } },
-                      { "Not": { "Is": { "Bound": "card4" } } }
-                    ]
-                  },
+                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Enchantment" }] },
                   "as": "card5"
                 }
               },
               {
                 "Choose": {
                   "who": "Opponents",
-                  "from": {
-                    "Each": [
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Land" },
-                      { "Not": { "Is": { "Bound": "card2" } } },
-                      { "Not": { "Is": { "Bound": "card3" } } },
-                      { "Not": { "Is": { "Bound": "card4" } } },
-                      { "Not": { "Is": { "Bound": "card5" } } }
-                    ]
-                  },
+                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Land" }] },
                   "as": "card6"
                 }
               },
               {
                 "Choose": {
                   "who": "Opponents",
-                  "from": {
-                    "Each": [
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Planeswalker" },
-                      { "Not": { "Is": { "Bound": "card2" } } },
-                      { "Not": { "Is": { "Bound": "card3" } } },
-                      { "Not": { "Is": { "Bound": "card4" } } },
-                      { "Not": { "Is": { "Bound": "card5" } } },
-                      { "Not": { "Is": { "Bound": "card6" } } }
-                    ]
-                  },
+                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Planeswalker" }] },
                   "as": "card7"
                 }
               },

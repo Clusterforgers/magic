@@ -30,10 +30,12 @@
                 "DelayedTrigger": {
                   "when": {
                     "Batch": {
-                      "DealsDamage": {
-                        "source": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
-                        "to": "EachPlayer",
-                        "combat": true
+                      "AllPlayers": {
+                        "DealsDamage": {
+                          "source": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                          "to": "EachPlayer",
+                          "combat": true
+                        }
                       }
                     }
                   },

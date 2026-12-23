@@ -29,7 +29,7 @@
                   "Object": [
                     { "AnyOf": [{ "Ability": "Activated" }, { "Ability": "Triggered" }] },
                     { "ControlledBy": "You" },
-                    { "Type": "Enchantment" }
+                    { "FromSource": [{ "Type": "Enchantment" }] }
                   ]
                 }
               }

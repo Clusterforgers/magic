@@ -40,7 +40,10 @@
                       "targets": [
                         {
                           "what": {
-                            "Object": [{ "Ability": "Activated" }, { "Type": "Planeswalker" }]
+                            "Object": [
+                              { "Ability": "Activated" },
+                              { "FromSource": [{ "Type": "Planeswalker" }] }
+                            ]
                           }
                         }
                       ],

@@ -12,14 +12,15 @@
             "cost": [{ "Mana": "{2}" }, "Tap"],
             "effects": [
               {
+                "Let": {
+                  "as": "held",
+                  "amount": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] }
+                }
+              },
+              {
                 "RollDice": {
                   "sides": 20,
-                  "plus": {
-                    "Times": {
-                      "by": -1,
-                      "of": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] }
-                    }
-                  },
+                  "plus": { "Times": { "by": -1, "of": { "Bound": "held" } } },
                   "results": [
                     {
                       "from": 1,
@@ -67,6 +68,27 @@
                           }
                         }
                       ]
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Sum": [
+                          { "DieResult": "Only" },
+                          { "Times": { "by": -1, "of": { "Bound": "held" } } }
+                        ]
+                      },
+                      "op": "Le",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Discard": { "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] } }
                     }
                   ]
                 }

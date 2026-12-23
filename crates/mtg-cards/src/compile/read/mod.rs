@@ -487,6 +487,7 @@ mod replacements;
 mod restrictions;
 mod reveal;
 mod reveal_until;
+mod rk2_players;
 mod rmt0_chroma;
 mod rmt0_hand_pick;
 mod rmt0_kinds;

@@ -19,7 +19,7 @@
                 "what": {
                   "Object": [
                     { "AnyOf": [{ "Ability": "Activated" }, { "Ability": "Triggered" }] },
-                    { "Not": { "Type": "Creature" } }
+                    { "FromSource": [{ "Not": { "Type": "Creature" } }] }
                   ]
                 }
               }

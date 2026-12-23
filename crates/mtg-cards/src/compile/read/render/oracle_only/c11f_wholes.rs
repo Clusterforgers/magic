@@ -100,7 +100,7 @@ const C11F_WHOLES: [(&str, &str); 99] = [
         "Whenever another Hero you control enters, it gains vigilance and haste until end of turn. Put a +1/+1 counter on that Hero and a +1/+1 counter on ~.",
     ),
     (
-        r#"{"Triggered":{"when":{"PlayerAttacks":{"by":"You","at":"Opponents"}},"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"},{"HasCounter":{"Other":"x"}}]},"mods":[{"AddKeyword":"DoubleStrike"}],"duration":"UntilEndOfTurn"}}]}}"#,
+        r#"{"Triggered":{"when":{"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"},{"HasCounter":{"Other":"x"}}]},"mods":[{"AddKeyword":"DoubleStrike"}],"duration":"UntilEndOfTurn"}}]}}"#,
         "Whenever you attack, creatures you control with counters on them gain double strike until end of turn.",
     ),
     (

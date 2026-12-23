@@ -11,7 +11,11 @@
           "Activated": {
             "cost": [{ "Mana": "{1}{G}" }, "Tap"],
             "targets": [
-              { "what": { "Object": [{ "Ability": "Activated" }, { "Type": "Artifact" }] } }
+              {
+                "what": {
+                  "Object": [{ "Ability": "Activated" }, { "FromSource": [{ "Type": "Artifact" }] }]
+                }
+              }
             ],
             "effects": [{ "Counter": { "what": { "Target": 0 } } }]
           }

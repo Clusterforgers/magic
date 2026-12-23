@@ -13,10 +13,12 @@
           "Triggered": {
             "when": {
               "Batch": {
-                "DealsDamage": {
-                  "source": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
-                  "to": "EachPlayer",
-                  "combat": true
+                "AllPlayers": {
+                  "DealsDamage": {
+                    "source": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                    "to": "EachPlayer",
+                    "combat": true
+                  }
                 }
               }
             },
@@ -36,13 +38,20 @@
             "effects": [
               { "Draw": {} },
               {
-                "Choose": {
-                  "from": { "Each": [{ "Type": "Land" }, { "In": "Hand" }, { "OwnedBy": "You" }] },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                "May": {
+                  "effects": [
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }, { "Type": "Land" }]
+                        },
+                        "as": "card"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } }
+                  ]
                 }
-              },
-              { "Move": { "what": { "Bound": "picked" }, "to": { "Battlefield": {} } } }
+              }
             ]
           }
         }
