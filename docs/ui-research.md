@@ -372,3 +372,58 @@ Accessibility guidelines are expert agreement; no test is found that following t
 No peer-reviewed study of the interface of Arena, Magic Online, Hearthstone or a like game is found.
 
 For [ui-design.md](ui-design.md): its rows "Hick", "Miller" and "Doherty" state good habits with weak reasons. Six choices or seven chips are no measured limits: a list of nine abilities in view is better than six and a "more" button.
+
+## What to change, in order
+
+Ranked by how often a player meets it, how strong the evidence is, and how small the change is. The order is our judgement.
+
+1. **Legal things stand out at once** (4). The legal ring has a colour of its own, apart from every card frame, a second sign beside colour, and stronger dimming of the rest, in both themes. ui-design.md calls it green; the table draws it in the bronze of the main button.
+2. **The usual spell is paid with one press** (3). The payment opens with the proposal laid out on the board; Confirm pays, a press on a source changes it, and a hand card under the pointer or focus shows it before the cast.
+3. **Cards show what they remember** (12). The view carries the chosen name, colour, type and number and the link "exiled with"; the card wears a chip, the preview a line, the exile list its groups.
+4. **One place and one order for every "how"** (1, 2). Ability and cast choices known before the cast stand at the card, in a fixed order, as real buttons with number keys, beside the card where there is room.
+5. **What is chosen so far** (10). One line in the decision's home gathers mode, X, extra costs and targets as they are answered.
+6. **One control for all automation** (15). It says what passes for the player now and clears it with one press; the player chooses what breaks a pass.
+7. **What changed since I last looked** (12, 21). Cards changed since the viewer last held priority keep a quiet mark until the viewer acts.
+8. **Four seats stay readable** (13). A small card shows art or numbers instead of a cut name; no attacker or legal target hides behind "+N".
+9. **Combat tools carry words, and the defender can come first** (16); a stack of tokens asks how many.
+10. **A phone gives room back while the viewer waits** (17), if test 2 below holds.
+11. **Scry and piles share one set of trays** (7); a press moves a card, and the row does not wrap.
+12. **Text size** for preview, panel and log (11).
+13. **Play again with the same group; Invite first in the lobby** (20).
+14. **After the course a first real game against a bot**, and one-time hints there (18).
+15. **Builder**: typed search terms, a press on "Did you mean", folded controls on a phone (19).
+
+## What to keep
+
+As good as the best found, or better:
+
+- the pass button that names the next step or the spell (10);
+- reasons on every card and ability that cannot be used now (1);
+- forecasts on cards and combat totals, closed on chance and hidden cards (10, 16);
+- free mana undo, Cancel through the whole announcement, going back by consent (9);
+- View table with the answers kept in place, and pick on board (7);
+- the stack beside the board, folded repeats, "Resolve all" that stops at anything new (14);
+- the dwell and the leak test: no source describes anything as thorough (15);
+- trigger order with numbers on the sources and a remembered order (6);
+- "Modified by" with source and duration (12);
+- an even first split when dividing (5);
+- lobby, link, code and guests (20);
+- live input during motion, capped moves and complete reduced motion (21);
+- the played, scripted course (18).
+
+## What to test
+
+The evidence is split or missing. Each test names what would decide it.
+
+1. **A question beside its card, in the side panel, or in the dock.** Today a card's question moves to the panel at the right edge while the game's own questions stay in the dock. No source compares the two. Decide by time to the first right press and by missed questions.
+2. **Tucked hand on a phone.** Arena does it; it goes against "nothing jumps". Decide by wrong presses in the second after a question opens.
+3. **A single target on the press, or a second press on a phone.** One Arena player asks for the second, combo players want fewer presses. Decide by wrong targets, for triggers above all, since they cannot be cancelled.
+4. **Payment laid out at once.** Watch how often the proposal is changed, and how often the wrong land is regretted (undo after paying).
+5. **Automatic trigger order as the default.** Arena has it on, we have it off. Decide by how often players change the first order.
+6. **All boards or one large board at four seats.** Makers disagree and players of one client want both. Keep both; measure which one players stay with.
+7. **Length of the dwell.** 250 to 700 ms here, 0.8 to 1.4 s in the one example. Decide by whether test players guess better than chance that a seat could not act.
+8. **Moves together or one after another** for one cause (a board wipe, five tokens). Ask afterwards what happened.
+9. **Stepper, or a press on the target for each point** when dividing.
+10. **Twelve lines of oracle text**: marked clause in the full text, or the clause alone with the text below.
+
+Six to eight players at each of two levels (new to Magic, used to Arena) show the large differences in 1 to 4, 8 and 9; they do not settle small ones. [G]
