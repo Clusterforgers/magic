@@ -7,10 +7,19 @@
       "name": "Lightstall Inquisitor",
       "oracle_fingerprint": "68c83a917c8d732911ae05c42754451a",
       "abilities": [
-        { "Keyword": "Vigilance" },
+        {
+          "Keyword": "Vigilance"
+        },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This"
+                ],
+                "to": "Battlefield"
+              }
+            },
             "effects": [
               {
                 "RepeatEach": {
@@ -19,21 +28,48 @@
                   "effects": [
                     {
                       "Choose": {
-                        "who": { "Bound": "player" },
-                        "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }] },
+                        "who": {
+                          "Bound": "player"
+                        },
+                        "from": {
+                          "Each": [
+                            {
+                              "In": "Hand"
+                            },
+                            {
+                              "OwnedBy": {
+                                "Bound": "player"
+                              }
+                            }
+                          ]
+                        },
                         "as": "card"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "card" }, "as": "exiled" } },
+                    {
+                      "Exile": {
+                        "what": {
+                          "Bound": "card"
+                        },
+                        "as": "exiled"
+                      }
+                    },
                     {
                       "Rule": {
                         "rule": {
                           "MayCast": {
-                            "who": { "Bound": "player" },
+                            "who": {
+                              "Bound": "player"
+                            },
                             "from": "Exile",
-                            "only": { "Bound": "exiled" },
+                            "only": {
+                              "Bound": "exiled"
+                            },
                             "play": true,
-                            "additional": "{1}"
+                            "additional": "{1}",
+                            "riders": [
+                              "LandEntersTapped"
+                            ]
                           }
                         },
                         "duration": "Forever"

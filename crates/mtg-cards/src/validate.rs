@@ -3796,7 +3796,7 @@ impl<'a> Walker<'a> {
     /// A batch is of one event that can happen to several things at once.
     fn batch(&mut self, inner: &TriggerPattern) {
         if let TriggerPattern::AnyOf(members) = inner
-            && c6_gap_batch_of_moves(members)
+            && (c6_gap_batch_of_moves(members) || en1_batch_of_targets(members))
         {
             self.at("Batch", |w| w.trigger_pattern(inner));
             return;
@@ -3853,8 +3853,6 @@ impl<'a> Walker<'a> {
                 | TriggerPattern::R120AssistedCast { .. }
                 | TriggerPattern::Surveilled { .. }
                 | TriggerPattern::SpellCast { .. }
-                | TriggerPattern::BecomesTarget { .. }
-                | TriggerPattern::PlayerBecomesTarget { .. }
                 | TriggerPattern::GroupAttacks { .. }
                 | TriggerPattern::GroupAttacksAt { .. }
                 | TriggerPattern::Chapter { .. }
@@ -3864,6 +3862,17 @@ impl<'a> Walker<'a> {
         }
         self.at("Batch", |w| w.trigger_pattern(inner));
     }
+}
+
+/// Whether a batch of several patterns is of one spell or ability that targets players and objects ("you and/or at least
+/// one permanent you control becomes the target of a spell or ability").
+fn en1_batch_of_targets(members: &[TriggerPattern]) -> bool {
+    members.iter().all(|member| {
+        matches!(
+            member,
+            TriggerPattern::BecomesTarget { .. } | TriggerPattern::PlayerBecomesTarget { .. }
+        )
+    })
 }
 
 /// Whether a batch of several patterns is of moves that each name the zone left, none of them the battlefield: the
@@ -7617,6 +7626,13 @@ impl Walker<'_> {
 
     /// The rules that set an option of the game: who they apply to, what they select and the size they set.
     fn rule_option(&mut self, tag: &str, rule: &GameRule) {
+        if let GameRule::SpendManaAs {
+            spend_as: crate::modify::SpendAs::ColorlessAsAnyColor,
+            ..
+        } = rule
+        {
+            self.problem("only a permission to cast lets colorless mana pay as any color");
+        }
         match rule {
             GameRule::TriggerAgain { cause, source } => {
                 let saved = std::mem::replace(&mut self.scope, Scope::new(&[], false));
@@ -11474,5 +11490,28 @@ impl Walker<'_> {
                 "`Performed` logs investigate, discover (with a value), manifest dread, a gift (to a player) or an upkeep cost paid or not (of a card), not {action:?} with these parts"
             ));
         }
+    }
+
+    /// A batch of targets is of one spell or ability; a land enters tapped only where one may be played; colorless mana pays
+    /// as any color only for a card a permission lets be cast.
+    #[rstest]
+    #[case::targets(r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You"}},{"BecomesTarget":{"what":[{"ControlledBy":"You"}]}}]}},"effects":[{"Draw":{}}]}}"#, true)]
+    #[case::targets_and_more(r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You"}},{"SpellCast":{"by":"You"}}]}},"effects":[{"Draw":{}}]}}"#, false)]
+    #[case::land_played(r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","play":true,"riders":["LandEntersTapped"]}}}}"#, true)]
+    #[case::only_cast(
+        r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","riders":["LandEntersTapped"]}}}}"#,
+        false
+    )]
+    #[case::colorless_for_a_permission(
+        r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","spend_as":"ColorlessAsAnyColor"}}}}"#,
+        true
+    )]
+    #[case::colorless_for_all(
+        r#"{"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"ColorlessAsAnyColor"}}}}"#,
+        false
+    )]
+    fn en1_the_pieces_are_refused_where_they_mean_nothing(#[case] json: &str, #[case] valid: bool) {
+        let found = problems(json);
+        assert_eq!(found.is_empty(), valid, "{found:?}");
     }
 }

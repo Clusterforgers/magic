@@ -450,6 +450,8 @@ Readings of the rules:
 - A state trigger (CR 603.8) is looked for where a player would receive priority, not continuously.
 - A card off the battlefield has only its printed abilities. A static ability working from another zone has timestamp 0; an ability from a hand or library names its source as it goes on the stack ([protocol.md](protocol.md), Visibility).
 - A once-each-turn ability is not repeated by an additional triggering.
+- A player who can't lose life takes damage without a loss and can pay no life, for a cost or a Phyrexian symbol (CR 119.8); an exchange or a set life total below theirs does not happen.
+- A batch of `BecomesTarget` and `PlayerBecomesTarget` is the targets of one spell or ability: one trigger for each that targets, whoever controls it.
 - A creature that must block and can be added must be in the declaration; the maximum (CR 509.1c) is judged by adding, never moving, blockers. A requirement on an attacker (blocked, by two or more, by a creature of a kind) is unmet only while a creature could meet it by joining, by moving without giving up another, or in place of a free blocker of a full block; it never asks for more blockers than the attacker may have.
 - A granted static ability applies only in layers after 6.
 - There is no damage assignment order (CR 509.2, 510.1c): lethal damage matters only for trample.

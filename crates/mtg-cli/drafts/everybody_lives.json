@@ -12,20 +12,51 @@
             "effects": [
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Type": "Creature" }] },
-                  "mods": [{ "AddKeyword": "Hexproof" }, { "AddKeyword": "Indestructible" }],
+                  "affected": {
+                    "Each": [
+                      {
+                        "Type": "Creature"
+                      }
+                    ]
+                  },
+                  "mods": [
+                    {
+                      "AddKeyword": "Hexproof"
+                    },
+                    {
+                      "AddKeyword": "Indestructible"
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "Rule": {
-                  "rule": { "PlayersHave": { "who": "EachPlayer", "keyword": "Hexproof" } },
+                  "rule": {
+                    "PlayersHave": {
+                      "who": "EachPlayer",
+                      "keyword": "Hexproof"
+                    }
+                  },
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "Rule": {
-                  "rule": { "CantLoseGame": { "who": "EachPlayer", "opponents_cant_win": true } },
+                  "rule": {
+                    "CantLoseLife": "EachPlayer"
+                  },
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "CantLoseGame": {
+                      "who": "EachPlayer",
+                      "opponents_cant_win": true
+                    }
+                  },
                   "duration": "UntilEndOfTurn"
                 }
               }

@@ -10,7 +10,7 @@ use crate::companion::{CardFact, DeckCondition};
 use crate::cost::{Cost, CostItem};
 use crate::keyword::{GiftKind, Keyword, SpliceOnto};
 use crate::mana::ManaCostX;
-use crate::refs::{AbilityKind, Pred, Selector};
+use crate::refs::{AbilityKind, HeldAbility, Pred, Selector};
 use crate::value::{Amount, Cmp, StatKind};
 
 /// What may follow a keyword's name.
@@ -1275,7 +1275,7 @@ fn spell_cost(rest: &str) -> Option<Cost> {
 }
 
 /// `with one or more creatures {2}{B}{B}`: the materials one pick of the cost exiles, and the mana of craft. The materials
-/// are one type or subtype, "one or more" of them (an X of at least 1) or a number.
+/// are one type or subtype, "one or more" of them (an X of at least 1), "four or more" (an X of at least 4) or a number.
 fn craft(rest: &str) -> Option<Keyword> {
     let words = rest.strip_prefix("with ")?.trim();
     let at = words.find('{')?;
@@ -1294,11 +1294,11 @@ fn craft(rest: &str) -> Option<Keyword> {
             },
         ])));
     }
-    let (count, noun) = if let Some(noun) = materials.strip_prefix("one or more ") {
-        (Amount::X, noun)
+    let (count, least, noun) = if let Some(noun) = materials.strip_prefix("one or more ") {
+        (Amount::X, None, noun)
     } else {
         let (number, noun) = materials.split_once(' ').unwrap_or(("1", materials));
-        let number = match number {
+        let number: i32 = match number {
             "1" | "a" | "an" | "one" => 1,
             "two" => 2,
             "three" => 3,
@@ -1307,8 +1307,30 @@ fn craft(rest: &str) -> Option<Keyword> {
             "six" => 6,
             _ => return None,
         };
-        (Amount::Fixed(number), noun)
+        match noun.strip_prefix("or more ") {
+            Some(noun) => (Amount::X, Some(number.unsigned_abs()), noun),
+            None => (Amount::Fixed(number), None, noun),
+        }
     };
+    // "Craft with four or more nonlands with activated abilities {8}{U}": abilities of either kind that is activated.
+    if noun.trim() == "nonlands with activated abilities" {
+        return Some(Keyword::Craft(Cost(vec![
+            CostItem::Mana(mana),
+            CostItem::Craft {
+                filter: Selector(vec![
+                    Pred::Not(Box::new(Pred::Type(CardType::Land))),
+                    Pred::AnyOf(vec![
+                        Pred::HasAbility(HeldAbility::Mana),
+                        Pred::HasAbility(HeldAbility::NonManaActivated),
+                    ]),
+                    Pred::Other,
+                ]),
+                count,
+                least,
+                alike: None,
+            },
+        ])));
+    }
     let single = noun.trim().trim_end_matches('s');
     let kind = match single.to_ascii_lowercase().as_str() {
         "creature" => Pred::Type(CardType::Creature),
@@ -1327,7 +1349,7 @@ fn craft(rest: &str) -> Option<Keyword> {
         CostItem::Craft {
             filter: Selector(vec![kind, Pred::Other]),
             count,
-            least: None,
+            least,
             alike: None,
         },
     ])))
@@ -2451,6 +2473,8 @@ mod tests {
             "Cleave {1}{R}",
             "Fortify {3}",
             "Craft with one or more creatures {2}{B}{B}",
+            "Craft with four or more nonlands with activated abilities {8}{U}",
+            "Craft with three or more artifacts {2}",
             "Craft with two that share a card type {6}",
             "Plainscycling {2}",
             "Companion \u{2014} Each nonland card in your starting deck has a different name.",

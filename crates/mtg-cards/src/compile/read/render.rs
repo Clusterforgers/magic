@@ -954,6 +954,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::cp9_named::cp9_wordings(ability, written_variants, &mut texts);
     // The general rules of the drafts that were right but read back as other text (df1).
     super::df1_wordings::df1_wordings(ability, written_variants, &mut texts);
+    super::en1_wordings::en1_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts

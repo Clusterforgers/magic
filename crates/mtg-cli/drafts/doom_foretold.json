@@ -9,12 +9,25 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "StepBegins": { "step": "Upkeep" } },
+            "when": {
+              "StepBegins": {
+                "step": "Upkeep"
+              }
+            },
             "effects": [
               {
                 "Sacrifice": {
                   "who": "Triggering",
-                  "filter": [{ "Not": { "Type": "Land" } }, { "Not": "Token" }],
+                  "filter": [
+                    {
+                      "Not": {
+                        "Type": "Land"
+                      }
+                    },
+                    {
+                      "Not": "Token"
+                    }
+                  ],
                   "as": "sacrificed"
                 }
               },
@@ -22,59 +35,9 @@
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": { "Bound": "sacrificed" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Discard": { "who": "Triggering" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "sacrificed" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "LoseLife": { "who": "Triggering", "amount": 2 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "sacrificed" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Draw": {} }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "sacrificed" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "GainLife": { "amount": 2 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "sacrificed" },
+                      "subject": {
+                        "Bound": "sacrificed"
+                      },
                       "selector": [],
                       "op": "Eq",
                       "right": 0
@@ -82,34 +45,57 @@
                   },
                   "then": [
                     {
+                      "Discard": {
+                        "who": "Triggering"
+                      }
+                    },
+                    {
+                      "LoseLife": {
+                        "who": "Triggering",
+                        "amount": 2
+                      }
+                    },
+                    {
+                      "Draw": {}
+                    },
+                    {
+                      "GainLife": {
+                        "amount": 2
+                      }
+                    },
+                    {
                       "CreateToken": {
                         "token": {
                           "Custom": {
                             "name": "Knight",
-                            "colors": ["White"],
-                            "types": ["Creature"],
-                            "subtypes": ["Knight"],
+                            "colors": [
+                              "White"
+                            ],
+                            "types": [
+                              "Creature"
+                            ],
+                            "subtypes": [
+                              "Knight"
+                            ],
                             "power": 2,
                             "toughness": 2,
-                            "abilities": [{ "Keyword": "Vigilance" }]
+                            "abilities": [
+                              {
+                                "Keyword": "Vigilance"
+                              }
+                            ]
                           }
                         }
                       }
+                    },
+                    {
+                      "Sacrifice": {
+                        "filter": [
+                          "This"
+                        ]
+                      }
                     }
                   ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "sacrificed" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Sacrifice": { "filter": ["This"] } }]
                 }
               }
             ]

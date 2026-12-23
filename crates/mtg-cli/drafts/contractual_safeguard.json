@@ -14,23 +14,90 @@
                 "If": {
                   "condition": {
                     "AsCast": {
-                      "All": ["YourTurn", { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] }]
+                      "All": [
+                        "YourTurn",
+                        {
+                          "Any": [
+                            {
+                              "Step": "Main1"
+                            },
+                            {
+                              "Step": "Main2"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   },
                   "then": [
                     {
                       "Choose": {
-                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "from": {
+                          "Each": [
+                            {
+                              "Type": "Creature"
+                            },
+                            {
+                              "ControlledBy": "You"
+                            }
+                          ]
+                        },
                         "as": "shielded"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "shielded" },
-                        "counter": { "Other": "shield" }
+                        "on": {
+                          "Bound": "shielded"
+                        },
+                        "counter": {
+                          "Other": "shield"
+                        }
                       }
                     }
                   ]
+                }
+              },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      {
+                        "Type": "Creature"
+                      },
+                      {
+                        "ControlledBy": "You"
+                      },
+                      "HasAnyCounter"
+                    ]
+                  },
+                  "as": "holder"
+                }
+              },
+              {
+                "PutCountersOf": {
+                  "on": {
+                    "Each": [
+                      {
+                        "Type": "Creature"
+                      },
+                      {
+                        "ControlledBy": "You"
+                      },
+                      {
+                        "Not": {
+                          "Is": {
+                            "Bound": "holder"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "of": {
+                    "Bound": "holder"
+                  },
+                  "each": 1,
+                  "one_kind": true
                 }
               }
             ]

@@ -3079,8 +3079,17 @@ const fn names_players(to: Option<&Ref>) -> bool {
     )
 }
 
-/// The causes of the `members` of a batch that `inner` finds: one for each player they are about (or one in all when
-/// they are about none). Damage is grouped by player only when `inner` names players as its recipients: damage to a
+/// Whether the pattern is about spells and abilities that target, whatever they target.
+fn about_targets(pattern: &TriggerPattern) -> bool {
+    match pattern {
+        TriggerPattern::BecomesTarget { .. } | TriggerPattern::PlayerBecomesTarget { .. } => true,
+        TriggerPattern::AnyOf(patterns) => patterns.iter().all(about_targets),
+        _ => false,
+    }
+}
+
+/// The causes of the `members` of a batch that `inner` finds: one for each spell or ability that targets, else one for each
+/// player they are about (or one in all when they are about none). Damage is grouped by player only when `inner` names players as its recipients: damage to a
 /// blocker and to a player at once is one batch for "Whenever ~ deals combat damage" (CR 603.2c).
 fn batch_causes<'a>(
     inner: &TriggerPattern,
@@ -3097,13 +3106,17 @@ fn batch_causes<'a>(
             | TriggerPattern::CountersRemoved { .. }
             | TriggerPattern::PlayerCountersPut { .. }
     );
+    let targeting = about_targets(inner);
     let mut groups: Vec<(Vec<Target>, Cause)> = Vec::new();
     for member in members {
         let Some(found) = matching(inner, member, scope) else {
             continue;
         };
         let on_objects = matches!(inner, TriggerPattern::CountersPut { each: true, .. });
-        let players: Vec<Target> = if on_objects {
+        let players: Vec<Target> = if targeting {
+            // The targets of one spell or ability are one event, whoever controls another that targets with it.
+            found.source.map(Target::Object).into_iter().collect()
+        } else if on_objects {
             // "One or more counters are put on a creature" is an event of each creature (CR 603.2c); "on one or more
             // creatures" is one event.
             found
@@ -3135,6 +3148,9 @@ fn batch_causes<'a>(
             groups.len() - 1
         });
         let group = &mut groups[at].1;
+        if targeting {
+            group.source = found.source;
+        }
         if let Some(dealer) = found.source.filter(|_| damage.is_some())
             && !group.dealers.contains(&dealer)
         {

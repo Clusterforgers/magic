@@ -16,6 +16,7 @@ mod d20b_translate;
 mod draft_store;
 mod drafts;
 mod drafts_smoke;
+mod en1_cards;
 mod export_precon;
 mod fb27_reported;
 mod fetch_decks;

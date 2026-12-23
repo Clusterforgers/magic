@@ -9,11 +9,26 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "Attacks": { "what": ["This"] } },
+            "when": {
+              "Attacks": {
+                "what": [
+                  "This"
+                ]
+              }
+            },
             "effects": [
               {
                 "Untap": {
-                  "what": { "Each": [{ "Supertype": "Snow" }, { "ControlledBy": "You" }] }
+                  "what": {
+                    "Each": [
+                      {
+                        "Supertype": "Snow"
+                      },
+                      {
+                        "ControlledBy": "You"
+                      }
+                    ]
+                  }
                 }
               }
             ]
@@ -27,16 +42,44 @@
       "abilities": [
         {
           "Activated": {
-            "cost": ["Tap"],
+            "cost": [
+              "Tap"
+            ],
             "targets": [
               {
                 "what": {
                   "Object": [
-                    { "Supertype": "Snow" },
-                    { "Not": { "Type": "Instant" } },
-                    { "Not": { "Type": "Sorcery" } },
-                    { "In": "Graveyard" },
-                    { "OwnedBy": "You" }
+                    {
+                      "Supertype": "Snow"
+                    },
+                    {
+                      "AnyOf": [
+                        {
+                          "Type": "Artifact"
+                        },
+                        {
+                          "Type": "Battle"
+                        },
+                        {
+                          "Type": "Creature"
+                        },
+                        {
+                          "Type": "Enchantment"
+                        },
+                        {
+                          "Type": "Land"
+                        },
+                        {
+                          "Type": "Planeswalker"
+                        }
+                      ]
+                    },
+                    {
+                      "In": "Graveyard"
+                    },
+                    {
+                      "OwnedBy": "You"
+                    }
                   ]
                 }
               }
@@ -45,7 +88,16 @@
               {
                 "Rule": {
                   "rule": {
-                    "MayCast": { "from": "Graveyard", "only": { "Target": 0 }, "play": true }
+                    "MayCast": {
+                      "from": "Graveyard",
+                      "only": {
+                        "Target": 0
+                      },
+                      "play": true,
+                      "riders": [
+                        "EntersTapped"
+                      ]
+                    }
                   },
                   "duration": "UntilEndOfTurn"
                 }

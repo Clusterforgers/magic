@@ -2047,14 +2047,21 @@ impl<'a> Scope<'a> {
     /// resolution kept a record of it (CR 400.7, 608.2h). An object with no record is nobody.
     fn departed_of(&self, of: &Ref) -> Result<Vec<Target>, ResolveError> {
         let mut found: Vec<Target> = Vec::new();
+        let left = |id, counter| {
+            self.departed
+                .iter()
+                .any(|shot| shot.id == id && shot.counter == counter)
+        };
         for named in self.objects(of)? {
-            let Some(before) = named.counter.checked_sub(1) else {
+            // A target that was destroyed is still named as what it was, so it is the object itself.
+            let before = if left(named.id, named.counter) {
+                named.counter
+            } else if let Some(before) = named.counter.checked_sub(1) {
+                before
+            } else {
                 continue;
             };
-            let recorded = self
-                .departed
-                .iter()
-                .any(|shot| shot.id == named.id && shot.counter == before);
+            let recorded = left(named.id, before);
             let old = Target::Object(ObjectRef {
                 id: named.id,
                 counter: before,
