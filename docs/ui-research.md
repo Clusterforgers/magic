@@ -16,7 +16,7 @@ Each question gives the best known answer, the evidence with its strength, and w
 
 - **Limit of the whole document:** the sources are read through search excerpts, not as opened pages. A quoted phrase is quoted from an excerpt. Open the link before a decision hangs on one source.
 - Many Arena complaints come from its feedback forum. They show that a problem exists, never how many players have it.
-- "Our table" describes `/dev/table` at 1400x900, 1280x720 and 390 px in the light theme, without card art, and the two design notes.
+- "Our table" describes `/dev/table` at 1400x900, 1280x720 and 390 px in the light theme (targets and abilities also in the dark one), without card art, and the two design notes. Pictures of the states named as gaps are in `ui-shots/ui56-research/` on the branch `ui56-research`.
 
 ## 1. A permanent with many activated abilities
 
@@ -88,7 +88,7 @@ Not found: how any client draws arrows for three or more players.
 
 **Our table:** single targets on the press, Confirm for several, no board movement, a forecast on the pointed target. Keep. Gaps:
 
-- In the light theme the legal ring is a bronze edge that looks like the frame of a gold card, and the dimmed cards beside it keep their coloured frames. Legal cards are hard to pick out among sixty permanents. This is the first thing to fix.
+- The legal ring takes the colour of the main button, bronze in the light theme and gold in the dark one, so it looks like the frame of a gold card, and the dimmed cards beside it keep their coloured frames. Legal cards are hard to pick out among sixty permanents. This is the first thing to fix.
 - The table shows "Select all", "Select all owned" and "Unselect all" for "up to two targets"; none of them helps there.
 - A trigger's single target has no way back after the press, and a phone has no pointer to show the forecast first (test, below).
 
@@ -377,7 +377,7 @@ For [ui-design.md](ui-design.md): its rows "Hick", "Miller" and "Doherty" state 
 
 Ranked by how often a player meets it, how strong the evidence is, and how small the change is. The order is our judgement.
 
-1. **Legal things stand out at once** (4). The legal ring has a colour of its own, apart from every card frame, a second sign beside colour, and stronger dimming of the rest, in both themes. ui-design.md calls it green; the table draws it in the bronze of the main button.
+1. **Legal things stand out at once** (4). The legal ring has a colour of its own, apart from every card frame, a second sign beside colour, and stronger dimming of the rest, in both themes. ui-design.md calls it green; the table draws it in the colour of the main button.
 2. **The usual spell is paid with one press** (3). The payment opens with the proposal laid out on the board; Confirm pays, a press on a source changes it, and a hand card under the pointer or focus shows it before the cast.
 3. **Cards show what they remember** (12). The view carries the chosen name, colour, type and number and the link "exiled with"; the card wears a chip, the preview a line, the exile list its groups.
 4. **One place and one order for every "how"** (1, 2). Ability and cast choices known before the cast stand at the card, in a fixed order, as real buttons with number keys, beside the card where there is room.
