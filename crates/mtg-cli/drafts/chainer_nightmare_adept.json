@@ -18,7 +18,8 @@
                     "MayCast": {
                       "what": [{ "Type": "Creature" }, { "Not": { "Type": "Land" } }],
                       "from": "Graveyard",
-                      "once": true
+                      "once": true,
+                      "any_turn": true
                     }
                   },
                   "duration": "UntilEndOfTurn"

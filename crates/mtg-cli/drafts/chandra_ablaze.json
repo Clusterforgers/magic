@@ -48,8 +48,8 @@
             "cost": { "Minus": 7 },
             "effects": [
               {
-                "RepeatEach": {
-                  "over": {
+                "P160CastWithin": {
+                  "from": {
                     "Each": [
                       { "In": "Graveyard" },
                       { "OwnedBy": "You" },
@@ -57,8 +57,7 @@
                       { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
                     ]
                   },
-                  "as": "red_card",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "red_card" }, "free": true } }]
+                  "free": true
                 }
               }
             ]

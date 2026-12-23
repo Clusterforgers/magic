@@ -28,19 +28,24 @@
                               "who": { "Bound": "opponent" },
                               "token": { "CopyOf": { "of": { "Target": 0 } } }
                             }
+                          },
+                          {
+                            "Bind": {
+                              "what": { "Bound": "opponent" },
+                              "as": "accepted",
+                              "adds": true
+                            }
                           }
-                        ]
-                      }
-                    },
-                    {
-                      "If": {
-                        "condition": "Performed",
-                        "then": [
-                          { "CreateToken": { "token": { "CopyOf": { "of": { "Target": 0 } } } } }
                         ]
                       }
                     }
                   ]
+                }
+              },
+              {
+                "CreateToken": {
+                  "token": { "CopyOf": { "of": { "Target": 0 } } },
+                  "count": { "Players": { "Bound": "accepted" } }
                 }
               }
             ]

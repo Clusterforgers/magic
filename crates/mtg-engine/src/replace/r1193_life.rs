@@ -69,7 +69,7 @@ impl Pass<'_> {
     pub(super) fn r1193_is_life_reduction(&self, candidate: &Candidate) -> bool {
         self.sources.iter().any(|source| {
             let origin = if source.copied {
-                Origin::Copied(source.address.ability)
+                Origin::Copied(source.address)
             } else {
                 Origin::Ability(source.address)
             };

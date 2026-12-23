@@ -50,22 +50,31 @@
                           }
                         },
                         "then": [
-                          {
-                            "Choose": {
-                              "from": {
-                                "Each": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" }
-                                ]
-                              },
-                              "as": "extra"
-                            }
-                          },
-                          { "Move": { "what": { "Bound": "extra" }, "to": { "Battlefield": {} } } }
+                          { "Bind": { "what": { "Bound": "opp" }, "as": "accepted", "adds": true } }
                         ]
                       }
                     }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "accepted" },
+                  "as": "taker",
+                  "effects": [
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "In": "Graveyard" },
+                            { "OwnedBy": "You" }
+                          ]
+                        },
+                        "as": "extra"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "extra" }, "to": { "Battlefield": {} } } }
                   ]
                 }
               }

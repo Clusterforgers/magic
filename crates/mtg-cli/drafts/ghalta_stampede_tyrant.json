@@ -15,14 +15,9 @@
               {
                 "Choose": {
                   "from": {
-                    "Each": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Hand" }]
+                    "Each": [{ "Type": "Creature" }, { "In": "Hand" }, { "OwnedBy": "You" }]
                   },
-                  "count": {
-                    "min": 0,
-                    "max": {
-                      "Count": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Hand" }]
-                    }
-                  },
+                  "count": { "min": 0, "max": null },
                   "as": "picked"
                 }
               },

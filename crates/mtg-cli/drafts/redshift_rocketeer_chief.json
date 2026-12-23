@@ -44,25 +44,7 @@
                       { "OwnedBy": "You" }
                     ]
                   },
-                  "count": {
-                    "min": 0,
-                    "max": {
-                      "Count": [
-                        { "OwnedBy": "You" },
-                        {
-                          "AnyOf": [
-                            { "Type": "Artifact" },
-                            { "Type": "Battle" },
-                            { "Type": "Creature" },
-                            { "Type": "Enchantment" },
-                            { "Type": "Land" },
-                            { "Type": "Planeswalker" }
-                          ]
-                        },
-                        { "In": "Hand" }
-                      ]
-                    }
-                  },
+                  "count": { "min": 0, "max": null },
                   "as": "picked"
                 }
               },

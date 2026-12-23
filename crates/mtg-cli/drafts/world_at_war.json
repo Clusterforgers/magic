@@ -17,7 +17,7 @@
                     { "AddPhase": { "phases": ["Combat", "Main"] } },
                     {
                       "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "BeginCombat" } },
+                        "when": { "R110ThatCombatBegins": 0 },
                         "this_turn": true,
                         "effects": [
                           {
@@ -38,7 +38,7 @@
                           { "AddPhase": { "phases": ["Combat", "Main"] } },
                           {
                             "DelayedTrigger": {
-                              "when": { "StepBegins": { "step": "BeginCombat" } },
+                              "when": { "R110ThatCombatBegins": 0 },
                               "this_turn": true,
                               "effects": [
                                 {

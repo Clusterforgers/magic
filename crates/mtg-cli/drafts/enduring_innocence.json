@@ -37,12 +37,10 @@
               }
             },
             "effects": [
-              { "Move": { "what": "Triggering", "to": { "Battlefield": {} }, "as": "moved" } },
               {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "SetTypes": ["Enchantment"] }],
-                  "duration": "Forever"
+                "Move": {
+                  "what": "This",
+                  "to": { "R6502BattlefieldAs": { "becomes": [{ "SetTypes": ["Enchantment"] }] } }
                 }
               }
             ]

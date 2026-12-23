@@ -22,7 +22,15 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
-            "targets": [{ "what": { "Another": { "what": "Player", "earlier": [] } } }],
+            "targets": [
+              {
+                "what": {
+                  "PlayerAmong": {
+                    "PlayersWhere": { "who": "EachPlayer", "test": { "Not": { "Among": "You" } } }
+                  }
+                }
+              }
+            ],
             "effects": [{ "Draw": {} }, { "Draw": { "who": { "Target": 0 } } }]
           }
         }

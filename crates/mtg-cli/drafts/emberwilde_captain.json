@@ -27,7 +27,7 @@
                 "DealDamage": {
                   "to": { "ControllerOf": "Triggering" },
                   "amount": {
-                    "Count": [{ "OwnedBy": { "ControllerOf": "Triggering" } }, { "In": "Hand" }]
+                    "Count": [{ "In": "Hand" }, { "OwnedBy": { "ControllerOf": "Triggering" } }]
                   }
                 }
               }

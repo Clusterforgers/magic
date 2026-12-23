@@ -13,31 +13,23 @@
               { "LookAtTop": { "who": "EachPlayer", "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },
               {
-                "RepeatEach": {
-                  "over": {
-                    "Each": [
-                      { "Type": "Creature" },
-                      { "Is": { "Bound": "top" } },
-                      { "In": "Library" }
-                    ]
-                  },
-                  "as": "each2",
-                  "effects": [
-                    {
-                      "CreateToken": {
-                        "token": {
-                          "CopyOf": {
-                            "of": { "Bound": "each2" },
-                            "except": [
-                              { "SetPT": { "power": 1, "toughness": 1 } },
-                              { "AddSubtype": "Spirit" },
-                              { "AddKeyword": "Flying" }
-                            ]
-                          }
-                        }
-                      }
+                "CreateToken": {
+                  "token": {
+                    "CopyOf": {
+                      "of": {
+                        "Each": [
+                          { "Type": "Creature" },
+                          { "Is": { "Bound": "top" } },
+                          { "In": "Library" }
+                        ]
+                      },
+                      "except": [
+                        { "SetPT": { "power": 1, "toughness": 1 } },
+                        { "AddSubtype": "Spirit" },
+                        { "AddKeyword": "Flying" }
+                      ]
                     }
-                  ]
+                  }
                 }
               },
               {

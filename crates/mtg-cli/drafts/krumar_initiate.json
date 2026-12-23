@@ -14,20 +14,46 @@
             "effects": [
               {
                 "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": [{ "Is": "This" }, { "In": "Battlefield" }] },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
+                  "condition": { "Compare": { "left": "X", "op": "Ge", "right": 1 } },
                   "then": [
                     {
-                      "Either": {
-                        "first": [
-                          { "PutCounters": { "on": "This", "counter": "+1/+1", "count": "X" } }
+                      "If": {
+                        "condition": {
+                          "Compare": {
+                            "left": { "Count": [{ "Is": "This" }, { "In": "Battlefield" }] },
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        "then": [
+                          {
+                            "Either": {
+                              "first": [
+                                {
+                                  "PutCounters": { "on": "This", "counter": "+1/+1", "count": "X" }
+                                }
+                              ],
+                              "second": [
+                                {
+                                  "CreateToken": {
+                                    "token": {
+                                      "Sized": {
+                                        "size": "X",
+                                        "token": {
+                                          "name": "Spirit",
+                                          "colors": ["White"],
+                                          "types": ["Creature"],
+                                          "subtypes": ["Spirit"]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
                         ],
-                        "second": [
+                        "otherwise": [
                           {
                             "CreateToken": {
                               "token": {
@@ -44,23 +70,6 @@
                             }
                           }
                         ]
-                      }
-                    }
-                  ],
-                  "otherwise": [
-                    {
-                      "CreateToken": {
-                        "token": {
-                          "Sized": {
-                            "size": "X",
-                            "token": {
-                              "name": "Spirit",
-                              "colors": ["White"],
-                              "types": ["Creature"],
-                              "subtypes": ["Spirit"]
-                            }
-                          }
-                        }
                       }
                     }
                   ]

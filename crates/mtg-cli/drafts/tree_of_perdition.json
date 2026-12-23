@@ -12,23 +12,7 @@
           "Activated": {
             "cost": ["Tap"],
             "targets": [{ "what": "Opponent" }],
-            "effects": [
-              { "Let": { "as": "life", "amount": { "Life": { "Target": 0 } } } },
-              {
-                "Let": {
-                  "as": "toughness",
-                  "amount": { "Stat": { "of": "This", "stat": "Toughness" } }
-                }
-              },
-              { "SetLife": { "who": { "Target": 0 }, "amount": { "Bound": "toughness" } } },
-              {
-                "Continuous": {
-                  "affected": "This",
-                  "mods": [{ "SetToughness": { "Bound": "life" } }],
-                  "duration": "Forever"
-                }
-              }
-            ]
+            "effects": [{ "ExchangeLifeWithToughness": { "who": { "Target": 0 }, "what": "This" } }]
           }
         }
       ]

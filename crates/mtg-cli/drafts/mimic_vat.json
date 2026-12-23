@@ -27,15 +27,29 @@
                       }
                     },
                     {
-                      "Move": {
-                        "what": {
-                          "Each": [
-                            { "In": "Exile" },
-                            { "ExiledWith": "This" },
-                            { "Not": { "Is": { "Bound": "exiled" } } }
-                          ]
+                      "If": {
+                        "condition": {
+                          "CountOf": {
+                            "subject": { "Bound": "exiled" },
+                            "selector": [],
+                            "op": "Ge",
+                            "right": 1
+                          }
                         },
-                        "to": "Graveyard"
+                        "then": [
+                          {
+                            "Move": {
+                              "what": {
+                                "Each": [
+                                  { "In": "Exile" },
+                                  { "ExiledWith": "This" },
+                                  { "Not": { "Is": { "Bound": "exiled" } } }
+                                ]
+                              },
+                              "to": "Graveyard"
+                            }
+                          }
+                        ]
                       }
                     }
                   ]

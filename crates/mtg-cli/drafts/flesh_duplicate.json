@@ -13,7 +13,12 @@
             "by": {
               "AsCopy": {
                 "of": [{ "Type": "Creature" }],
-                "except": [{ "AddKeyword": { "Vanishing": 3 } }]
+                "except_if": [
+                  {
+                    "of": [{ "Not": { "HasKeywordNamed": "Vanishing" } }],
+                    "except": [{ "AddKeyword": { "Vanishing": 3 } }]
+                  }
+                ]
               }
             }
           }

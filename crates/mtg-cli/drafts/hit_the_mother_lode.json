@@ -21,6 +21,18 @@
                 }
               },
               {
+                "Let": {
+                  "as": "cards",
+                  "amount": { "CountOf": { "of": { "Bound": "found" }, "filter": [] } }
+                }
+              },
+              {
+                "Let": {
+                  "as": "discovered",
+                  "amount": { "Stat": { "of": { "Bound": "found" }, "stat": "ManaValue" } }
+                }
+              },
+              {
                 "CastFromZone": {
                   "what": { "Bound": "found" },
                   "free": true,
@@ -37,22 +49,16 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": { "Stat": { "of": { "Bound": "found" }, "stat": "ManaValue" } },
-                      "op": "Lt",
-                      "right": 10
-                    }
+                    "All": [
+                      { "Compare": { "left": { "Bound": "cards" }, "op": "Ge", "right": 1 } },
+                      { "Compare": { "left": { "Bound": "discovered" }, "op": "Lt", "right": 10 } }
+                    ]
                   },
                   "then": [
                     {
                       "CreateToken": {
                         "token": { "Named": "treasure" },
-                        "count": {
-                          "Difference": [
-                            10,
-                            { "Stat": { "of": { "Bound": "found" }, "stat": "ManaValue" } }
-                          ]
-                        },
+                        "count": { "Difference": [10, { "Bound": "discovered" }] },
                         "tapped": true
                       }
                     }

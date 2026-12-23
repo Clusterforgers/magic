@@ -20,21 +20,9 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": {
-                            "Matches": {
-                              "subject": "This",
-                              "selector": [{ "WasCast": { "from": "Exile" } }]
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 1
+                    "Matches": {
+                      "subject": "This",
+                      "selector": [{ "WasCast": { "from": "Exile" } }]
                     }
                   },
                   "then": [

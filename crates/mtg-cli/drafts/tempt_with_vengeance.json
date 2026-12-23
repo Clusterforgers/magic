@@ -51,31 +51,33 @@
                               },
                               "count": "X"
                             }
-                          }
+                          },
+                          { "Bind": { "what": { "Bound": "p" }, "as": "accepted", "adds": true } }
                         ]
                       }
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "accepted" },
+                  "as": "taker",
+                  "effects": [
                     {
-                      "If": {
-                        "condition": "Performed",
-                        "then": [
-                          {
-                            "CreateToken": {
-                              "token": {
-                                "Custom": {
-                                  "name": "Elemental",
-                                  "colors": ["Red"],
-                                  "types": ["Creature"],
-                                  "subtypes": ["Elemental"],
-                                  "power": 1,
-                                  "toughness": 1,
-                                  "abilities": [{ "Keyword": "Haste" }]
-                                }
-                              },
-                              "count": "X"
-                            }
+                      "CreateToken": {
+                        "token": {
+                          "Custom": {
+                            "name": "Elemental",
+                            "colors": ["Red"],
+                            "types": ["Creature"],
+                            "subtypes": ["Elemental"],
+                            "power": 1,
+                            "toughness": 1,
+                            "abilities": [{ "Keyword": "Haste" }]
                           }
-                        ]
+                        },
+                        "count": "X"
                       }
                     }
                   ]

@@ -21,16 +21,15 @@
               { "Discard": { "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] } } },
               { "ExileTop": { "count": 6, "as": "exiled" } },
               {
-                "RepeatEach": {
-                  "over": {
+                "P160CastWithin": {
+                  "from": {
                     "Each": [
                       { "Is": { "Bound": "exiled" } },
                       { "Not": { "Type": "Land" } },
                       { "In": "Exile" }
                     ]
                   },
-                  "as": "card2",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card2" }, "free": true } }]
+                  "free": true
                 }
               }
             ]

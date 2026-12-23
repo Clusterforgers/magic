@@ -29,7 +29,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "DoorUnlocked": { "who": "You", "door": 0 } },
+            "when": { "DoorUnlocked": { "who": "You", "door": 1 } },
             "effects": [
               { "LookAtTop": { "count": 2, "as": "looked" } },
               { "Choose": { "from": { "Bound": "looked" }, "as": "kept2", "rest_as": "rest3" } },

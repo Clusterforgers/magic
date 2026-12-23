@@ -30,7 +30,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "DoorUnlocked": { "who": "You", "door": 0 } },
+            "when": { "DoorUnlocked": { "who": "You", "door": 1 } },
             "effects": [
               { "Mill": { "count": 4, "as": "milled" } },
               {

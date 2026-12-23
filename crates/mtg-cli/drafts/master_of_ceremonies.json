@@ -27,13 +27,7 @@
                       "If": {
                         "condition": { "ChosenWord": { "name": "choice", "word": "money" } },
                         "then": [
-                          { "CreateToken": { "token": { "Named": "treasure" } } },
-                          {
-                            "CreateToken": {
-                              "who": { "Bound": "p" },
-                              "token": { "Named": "treasure" }
-                            }
-                          }
+                          { "Bind": { "what": { "Bound": "p" }, "as": "rich", "adds": true } }
                         ]
                       }
                     },
@@ -41,45 +35,73 @@
                       "If": {
                         "condition": { "ChosenWord": { "name": "choice", "word": "friends" } },
                         "then": [
-                          {
-                            "CreateToken": {
-                              "token": {
-                                "Custom": {
-                                  "name": "Citizen",
-                                  "colors": ["Green", "White"],
-                                  "types": ["Creature"],
-                                  "subtypes": ["Citizen"],
-                                  "power": 1,
-                                  "toughness": 1
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "CreateToken": {
-                              "who": { "Bound": "p" },
-                              "token": {
-                                "Custom": {
-                                  "name": "Citizen",
-                                  "colors": ["Green", "White"],
-                                  "types": ["Creature"],
-                                  "subtypes": ["Citizen"],
-                                  "power": 1,
-                                  "toughness": 1
-                                }
-                              }
-                            }
-                          }
+                          { "Bind": { "what": { "Bound": "p" }, "as": "befriended", "adds": true } }
                         ]
                       }
                     },
                     {
                       "If": {
                         "condition": { "ChosenWord": { "name": "choice", "word": "secrets" } },
-                        "then": [{ "Draw": {} }, { "Draw": { "who": { "Bound": "p" } } }]
+                        "then": [
+                          { "Bind": { "what": { "Bound": "p" }, "as": "informed", "adds": true } }
+                        ]
                       }
                     }
                   ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "rich" },
+                  "as": "q",
+                  "effects": [
+                    { "CreateToken": { "token": { "Named": "treasure" } } },
+                    { "CreateToken": { "who": { "Bound": "q" }, "token": { "Named": "treasure" } } }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "befriended" },
+                  "as": "q",
+                  "effects": [
+                    {
+                      "CreateToken": {
+                        "token": {
+                          "Custom": {
+                            "name": "Citizen",
+                            "colors": ["Green", "White"],
+                            "types": ["Creature"],
+                            "subtypes": ["Citizen"],
+                            "power": 1,
+                            "toughness": 1
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "CreateToken": {
+                        "who": { "Bound": "q" },
+                        "token": {
+                          "Custom": {
+                            "name": "Citizen",
+                            "colors": ["Green", "White"],
+                            "types": ["Creature"],
+                            "subtypes": ["Citizen"],
+                            "power": 1,
+                            "toughness": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "informed" },
+                  "as": "q",
+                  "effects": [{ "Draw": {} }, { "Draw": { "who": { "Bound": "q" } } }]
                 }
               }
             ]

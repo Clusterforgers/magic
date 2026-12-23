@@ -27,7 +27,13 @@
               }
             },
             "effects": [
-              { "ExileTop": { "who": "TriggeringPlayer", "as": "card", "sealed": true } },
+              {
+                "ExileTop": {
+                  "who": "TriggeringPlayer",
+                  "as": "card",
+                  "r406_held_by": { "ControllerOf": "Dealer" }
+                }
+              },
               {
                 "Rule": {
                   "rule": {

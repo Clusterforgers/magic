@@ -17,7 +17,7 @@
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": { "Count": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                      "left": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
                       "op": "Ge",
                       "right": 1
                     }

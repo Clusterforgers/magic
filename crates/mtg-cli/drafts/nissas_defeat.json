@@ -43,11 +43,9 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
+                    "Matches": {
                       "subject": { "Target": 0 },
-                      "selector": [{ "Type": "Planeswalker" }, { "Subtype": "Nissa" }],
-                      "op": "Ge",
-                      "right": 1
+                      "selector": [{ "Type": "Planeswalker" }, { "Subtype": "Nissa" }]
                     }
                   },
                   "then": [{ "Draw": {} }]

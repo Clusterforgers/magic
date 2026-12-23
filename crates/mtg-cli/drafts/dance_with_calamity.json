@@ -39,17 +39,7 @@
                       "right": 13
                     }
                   },
-                  "then": [
-                    {
-                      "RepeatEach": {
-                        "over": { "Bound": "exiled" },
-                        "as": "exiled_card",
-                        "effects": [
-                          { "CastFromZone": { "what": { "Bound": "exiled_card" }, "free": true } }
-                        ]
-                      }
-                    }
-                  ]
+                  "then": [{ "P160CastWithin": { "from": { "Bound": "exiled" }, "free": true } }]
                 }
               }
             ]

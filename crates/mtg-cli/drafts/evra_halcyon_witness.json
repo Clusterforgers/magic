@@ -12,14 +12,32 @@
           "Activated": {
             "cost": "{4}",
             "effects": [
-              { "Let": { "as": "life", "amount": { "Life": "You" } } },
-              { "Let": { "as": "power", "amount": { "Stat": { "of": "This", "stat": "Power" } } } },
-              { "SetLife": { "amount": { "Bound": "power" } } },
               {
-                "Continuous": {
-                  "affected": "This",
-                  "mods": [{ "SetPower": { "Bound": "life" } }],
-                  "duration": "Forever"
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "Count": [{ "Is": "This" }, { "In": "Battlefield" }] },
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [
+                    { "Let": { "as": "life", "amount": { "Life": "You" } } },
+                    {
+                      "Let": {
+                        "as": "power",
+                        "amount": { "Stat": { "of": "This", "stat": "Power" } }
+                      }
+                    },
+                    { "SetLife": { "amount": { "Bound": "power" } } },
+                    {
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": [{ "SetPower": { "Bound": "life" } }],
+                        "duration": "Forever"
+                      }
+                    }
+                  ]
                 }
               }
             ]
