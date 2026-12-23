@@ -16,7 +16,7 @@
                   "also": ["Graveyard"],
                   "filter": [
                     { "Type": "Creature" },
-                    { "ControlledBy": "You" },
+                    { "OwnedBy": "You" },
                     { "Not": { "Subtype": "Human" } },
                     { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
                   ],

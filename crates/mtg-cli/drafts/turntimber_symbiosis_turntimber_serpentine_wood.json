@@ -21,7 +21,8 @@
                     ]
                   },
                   "count": { "min": 0, "max": 1 },
-                  "as": "kept2"
+                  "as": "kept2",
+                  "rest_as": "rest"
                 }
               },
               {
@@ -33,7 +34,7 @@
               },
               {
                 "Move": {
-                  "what": { "Bound": "top" },
+                  "what": { "Bound": "rest" },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               },

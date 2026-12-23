@@ -26,7 +26,7 @@
               {
                 "Move": {
                   "what": { "Bound": "revealed2" },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                  "to": { "Library": { "place": "Bottom" } }
                 }
               }
             ]

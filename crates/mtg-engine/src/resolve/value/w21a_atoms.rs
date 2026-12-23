@@ -100,16 +100,16 @@ impl Scope<'_> {
                     && self.state.tallies.r5522.combat_graved.contains(&reference)
             }
             Pred::SpentFrom { from, least } => {
-                seen.zone == Zone::Stack
-                    && seen.card.is_some_and(|card| {
-                        let spent: u32 = card
-                            .mana_spent_from()
-                            .iter()
-                            .filter(|source| from.holds(&source.traits))
-                            .map(|source| source.count)
-                            .sum();
-                        spent >= *least
-                    })
+                let paid = match self.snapshot_of(reference) {
+                    Some(shot) => shot.spent_from.as_slice(),
+                    None => seen.card.map_or(&[][..], GameObject::mana_spent_from),
+                };
+                let spent: u32 = paid
+                    .iter()
+                    .filter(|source| from.holds(&source.traits))
+                    .map(|source| source.count)
+                    .sum();
+                seen.zone == Zone::Stack && spent >= *least
             }
             Pred::R113SnowOfOwnColor => r113_snow_of_own_color(seen),
             Pred::ArrivedThisTurn => [

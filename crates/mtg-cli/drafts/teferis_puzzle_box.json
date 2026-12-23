@@ -20,7 +20,7 @@
               {
                 "Move": {
                   "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "Triggering" }] },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                  "to": { "Library": { "place": "Bottom" } }
                 }
               },
               { "Draw": { "who": "Triggering", "count": { "Bound": "n" } } }

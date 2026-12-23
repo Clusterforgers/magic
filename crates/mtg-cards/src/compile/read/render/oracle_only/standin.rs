@@ -15,6 +15,9 @@ pub(super) fn with_effects(ability: &Ability, sentence: &str) -> Vec<String> {
         | Ability::Activated {
             targets, effects, ..
         }
+        | Ability::Loyalty {
+            targets, effects, ..
+        }
         | Ability::Triggered {
             targets, effects, ..
         } => {

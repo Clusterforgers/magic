@@ -670,6 +670,9 @@ pub(super) fn with_steps(ability: &Ability, kept: &[Effect]) -> Ability {
     }
     | Ability::Activated {
         targets, effects, ..
+    }
+    | Ability::Loyalty {
+        targets, effects, ..
     } = &mut part
     {
         let named = (0..targets.len())

@@ -170,6 +170,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (rk1a) A permanent that "can't be attacked" (The Aetherspark while attached), and attacks on a player only by creatures of a kind until a time (Island Sanctuary)
 - [ ] (rk1b) A token whose power and toughness follow the counters on the card that made it (Saproling Burst; the draft fixes them as the token is made)
 - [ ] (rk1c) A tally of the objects that dealt combat damage to a player this turn, with those that left since (Admiral Beckett Brass)
+- [ ] (rk4a) A search of graveyard, hand and library "for all cards with the same name" takes every such card of the public graveyard: Counterbore, Cranial Extraction, Eradicate, Extirpate, Scour, Splinter, Shimian Specter, Sowing Salt
 - [ ] (fm4a) Cards another player looks at and puts back in the order that player chooses (the second sentence of Tahngarth's Glare)
 
 ## Checker and proposals

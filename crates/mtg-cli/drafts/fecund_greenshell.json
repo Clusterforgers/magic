@@ -56,21 +56,32 @@
             "effects": [
               { "LookAtTop": { "as": "top" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }, { "Type": "Land" }]
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "top" },
+                      "selector": [{ "Type": "Land" }],
+                      "op": "Ge",
+                      "right": 1
+                    }
                   },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "kept2"
+                  "then": [
+                    {
+                      "May": {
+                        "effects": [
+                          {
+                            "Move": {
+                              "what": { "Bound": "top" },
+                              "to": { "Battlefield": { "tapped": true } }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "otherwise": [{ "Move": { "what": { "Bound": "top" }, "to": "Hand" } }]
                 }
-              },
-              {
-                "Move": {
-                  "what": { "Bound": "kept2" },
-                  "to": { "Battlefield": { "tapped": true } }
-                }
-              },
-              { "Move": { "what": { "Bound": "top" }, "to": "Hand" } }
+              }
             ]
           }
         }
