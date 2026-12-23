@@ -1855,34 +1855,44 @@ pub fn untapped_words(subject: &str, untap_step: bool) -> String {
 }
 
 impl ShieldShape {
-    /// The shape of a shield, or none when the engine plays no shield of this replacement.
-    #[must_use]
-    pub fn of(when: &ReplaceWhen, by: &ReplaceBy) -> Option<Self> {
-        match (when, by) {
-            (ReplaceWhen::ZoneChange { what, from, to }, ReplaceBy::MoveTo(_))
-                if names_objects(what) =>
-            {
-                match (from, to) {
-                    (Some(ZoneKind::Battlefield | ZoneKind::Stack), Some(ZoneKind::Graveyard)) => {
-                        Some(Self::Named { leaves: false })
-                    }
-                    (Some(ZoneKind::Battlefield), None) => Some(Self::Named { leaves: true }),
-                    _ => None,
-                }
-            }
-            // "If that spell would be put into a graveyard, put it on the bottom of its owner's library instead."
+    /// The shape of a shield on named objects that change zones.
+    const fn rk2_named(
+        from: Option<ZoneKind>,
+        to: Option<ZoneKind>,
+        by: &ReplaceBy,
+    ) -> Option<Self> {
+        match (from, to, by) {
             (
-                ReplaceWhen::ZoneChange {
-                    what,
-                    from: Some(ZoneKind::Stack),
-                    to: Some(ZoneKind::Graveyard),
-                },
+                Some(ZoneKind::Battlefield | ZoneKind::Stack),
+                Some(ZoneKind::Graveyard),
+                ReplaceBy::MoveTo(_),
+            )
+            // "If that spell would be put into a graveyard, put it on the bottom of its owner's library instead."
+            | (
+                Some(ZoneKind::Stack),
+                Some(ZoneKind::Graveyard),
                 ReplaceBy::IntoLibrary {
                     place: Place::Top | Place::Bottom,
                     reveal: false,
                     optional: false,
                 },
-            ) if names_objects(what) => Some(Self::Named { leaves: false }),
+            ) => Some(Self::Named { leaves: false }),
+            (Some(ZoneKind::Battlefield), None, ReplaceBy::MoveTo(_)) => {
+                Some(Self::Named { leaves: true })
+            }
+            _ => None,
+        }
+    }
+
+    /// The shape of a shield, or none when the engine plays no shield of this replacement.
+    #[must_use]
+    pub fn of(when: &ReplaceWhen, by: &ReplaceBy) -> Option<Self> {
+        match (when, by) {
+            (ReplaceWhen::ZoneChange { what, from, to }, by)
+                if names_objects(what) && Self::rk2_named(*from, *to, by).is_some() =>
+            {
+                Self::rk2_named(*from, *to, by)
+            }
             (ReplaceWhen::R6503Resolves { what }, ReplaceBy::MoveTo(_) | ReplaceBy::Instead(_))
                 if names_objects(what) =>
             {

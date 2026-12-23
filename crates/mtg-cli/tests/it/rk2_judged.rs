@@ -943,13 +943,9 @@ fn kyloxs_voltstrider_puts_the_spell_it_casts_on_the_bottom_of_the_library()
         },
     )?;
 
-    assert_eq!(
+    assert!(
         life(&driver, 1) < 20 || life(&driver, 0) < 20,
-        true,
-        "it was cast: {:?}",
-        driver
-            .id_of("Bolt")
-            .map(|id| driver.state().object(id).unwrap().zone())
+        "Bolt was cast"
     );
     assert_eq!(named(&driver, Zone::Library(pid(0)), "Bolt"), 1);
     assert_eq!(driver.state().zone(Zone::Library(pid(0))).len(), 9);
