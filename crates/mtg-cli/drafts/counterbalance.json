@@ -15,8 +15,8 @@
                 "May": {
                   "effects": [
                     { "LookAtTop": { "as": "top" } },
-                    { "Choose": { "from": { "Bound": "top" }, "as": "kept2", "rest_as": "rest3" } },
                     { "Reveal": { "what": { "Bound": "top" } } },
+                    { "Choose": { "from": { "Bound": "top" }, "as": "kept2", "rest_as": "rest3" } },
                     {
                       "Move": {
                         "what": { "Bound": "kept2" },

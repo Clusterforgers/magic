@@ -494,4 +494,5 @@ export type { YieldUntil } from "./YieldUntil";
 export type { Zone } from "./Zone";
 export type { ZoneCause } from "./ZoneCause";
 export type { ZoneCounts } from "./ZoneCounts";
+export type { ZoneKind } from "./ZoneKind";
 export type { ZoneView } from "./ZoneView";

@@ -19,17 +19,7 @@
               }
             },
             "targets": [{ "what": "Player" }],
-            "effects": [
-              { "LookAtTop": { "who": { "Target": 0 }, "as": "top" } },
-              { "Choose": { "from": { "Bound": "top" }, "as": "kept2", "rest_as": "rest3" } },
-              { "Move": { "what": { "Bound": "kept2" }, "to": { "Library": { "place": "Top" } } } },
-              {
-                "Move": {
-                  "what": { "Bound": "rest3" },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                }
-              }
-            ]
+            "effects": [{ "LookAtTop": { "who": { "Target": 0 }, "as": "top" } }]
           }
         }
       ]

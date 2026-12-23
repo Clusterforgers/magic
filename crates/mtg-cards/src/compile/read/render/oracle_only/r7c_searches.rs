@@ -26,7 +26,7 @@ fn plain_steps(steps: &mut [Value]) -> Option<()> {
             && search.get("of").is_none()
             && found.is_some()
             && window[1]["Move"].get("what") == found.as_ref()
-            && window[1]["Move"].get("to") == Some(&json!("Hand"))
+            && [json!("Hand"), json!({ "Battlefield": {} })].contains(&window[1]["Move"]["to"])
             && window[2] == shuffle_if_searched()
     })?;
     let search = steps[at].get_mut("Search")?.as_object_mut()?;
@@ -55,33 +55,34 @@ fn plain(ability: &Ability) -> Option<Ability> {
     })
 }
 
-/// Adds the wordings of a search of your library and/or graveyard that puts the card into your hand.
+/// Adds the wordings of a search of your library and/or graveyard that puts the card into your hand or onto the
+/// battlefield, in the middle of a sentence or as its start.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Some(plain) = plain(ability) else {
         return;
     };
+    const PLAIN: &str = "earch your library for ";
     for text in variants(&plain) {
-        if text.matches("search your library for ").count() != 1 {
+        if text.matches(PLAIN).count() != 1 {
             continue;
         }
-        let text = text.replacen(
-            "search your library for ",
-            "search your library and/or graveyard for ",
-            1,
-        );
+        let text = text.replacen(PLAIN, "earch your library and/or graveyard for ", 1);
         for pron in ["it", "them"] {
-            let put = format!(", put {pron} into your hand, then shuffle");
-            if text.matches(put.as_str()).count() != 1 {
-                continue;
-            }
-            for join in ["and", "then"] {
-                texts.push(text.replacen(
-                    put.as_str(),
-                    &format!(
-                        ", {join} put {pron} into your hand. If you search your library this way, shuffle"
-                    ),
-                    1,
-                ));
+            for place in ["into your hand", "onto the battlefield"] {
+                let put = format!(", put {pron} {place}, then shuffle");
+                if text.matches(put.as_str()).count() != 1 {
+                    continue;
+                }
+                // The comma stays after a reveal; a search that only puts the card there has none before "and".
+                for join in [", and", ", then", " and"] {
+                    texts.push(text.replacen(
+                        put.as_str(),
+                        &format!(
+                            "{join} put {pron} {place}. If you search your library this way, shuffle"
+                        ),
+                        1,
+                    ));
+                }
             }
         }
     }

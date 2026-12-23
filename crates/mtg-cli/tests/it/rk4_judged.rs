@@ -456,3 +456,59 @@ fn it_is_the_creature_that_attacked_and_not_the_one_equipped_since() -> Result<(
     assert!(!tapped(&driver));
     Ok(())
 }
+
+/// "Put that card on top of your library" and the rest elsewhere: the card kept is the top card, not one of the rest.
+#[rstest]
+#[case::revealed("silhana_wayfinder", 7)]
+#[case::a_land("fertile_thicket", 7)]
+#[case::another_land("planar_atlas", 7)]
+#[case::rest_in_the_graveyard("gurmag_nightwatch", 5)]
+#[case::graveyard_again("sage_of_days", 5)]
+fn the_card_kept_on_top_stays_there(
+    #[case] slug: &str,
+    #[case] left: usize,
+) -> Result<(), ScriptError> {
+    let card = strict(slug);
+    let name = &card.name;
+    let enter = format!(
+        r#"{{"Spell":{{"effects":[{{"Move":{{"what":{{"Each":[{{"In":"Hand"}},{{"OwnedBy":"You"}},{{"Named":"{name}"}}]}},"to":{{"Battlefield":{{}}}}}}}}]}}}}"#
+    );
+    // Second from either end, so the land is not the top card before.
+    let deck = ["Zap", "Forest", "Zap", "Zap", "Zap", "Forest", "Zap"];
+    let library = deck.map(|name| {
+        if name == "Zap" {
+            instant("Zap", 9, &[])
+        } else {
+            forest()
+        }
+    });
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(3, 0, Step::Main1)
+            .hand(0, [trick("Enter", &[&enter]), card])
+            .library(0, library),
+    )?;
+    let named = |driver: &Driver, id| driver.state().object(id).unwrap().card().name == "Forest";
+    driver.cast("Enter")?;
+    let mut picks = 0;
+    loop {
+        let decision = driver.decision()?.clone();
+        if matches!(decision.kind, DecisionKind::Priority(_)) && driver.state().stack().is_empty() {
+            break;
+        }
+        let answer = match &decision.kind {
+            DecisionKind::ChooseCards(o) => {
+                picks += 1;
+                let land = o.from.iter().copied().find(|id| named(&driver, *id));
+                Answer::ChooseCards(CardsChoice(land.into_iter().collect()))
+            }
+            _ => willing(&decision),
+        };
+        driver.answer(answer)?;
+    }
+    assert_eq!(picks, 1);
+    let library = driver.state().zone(Zone::Library(pid(0)));
+    assert_eq!(library.len(), left);
+    assert!(named(&driver, *library.last().unwrap()));
+    Ok(())
+}

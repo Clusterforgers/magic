@@ -46,18 +46,20 @@
                           ]
                         },
                         "count": { "min": 0, "max": null },
-                        "as": "kept2"
+                        "as": "kept2",
+                        "rest_as": "rest"
                       }
                     },
+                    { "Reveal": { "what": { "Bound": "kept2" } } },
                     {
                       "Move": {
                         "what": { "Bound": "kept2" },
-                        "to": { "Library": { "place": "Top" } }
+                        "to": { "Library": { "place": "Top", "order": "Chosen" } }
                       }
                     },
                     {
                       "Move": {
-                        "what": { "Bound": "top" },
+                        "what": { "Bound": "rest" },
                         "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
                       }
                     }

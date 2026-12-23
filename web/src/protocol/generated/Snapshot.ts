@@ -9,6 +9,7 @@ import type { ObjectRef } from "./ObjectRef";
 import type { PlayerId } from "./PlayerId";
 import type { SpentFrom } from "./SpentFrom";
 import type { Zone } from "./Zone";
+import type { ZoneKind } from "./ZoneKind";
 
 /**
  * An object as it was at one moment; the engine keeps one in the places listed in `docs/cards-dsl.md` only.
@@ -68,6 +69,10 @@ paid?: Array<number>,
  * The alternative cost it was cast for, as the object remembers it: its triggered abilities read it after it has left.
  */
 way?: CastWay, 
+/**
+ * The kind of zone it was cast from and who cast it: a turn's record of a spell reads them after it has resolved.
+ */
+cast?: [ZoneKind, PlayerId], 
 /**
  * The mana spent to cast it, as the object remembers it: its triggered abilities read it after it has left.
  */
