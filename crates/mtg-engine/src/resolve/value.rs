@@ -330,6 +330,17 @@ fn double_faced(seen: &Seen<'_>, back: bool) -> bool {
     matches!(card.def.layout, Layout::Transform | Layout::ModalDfc)
 }
 
+/// Whether one of the abilities `seen` has now is `ability`.
+fn en1_has_this(state: &GameState, seen: &Seen<'_>, ability: &Ability) -> bool {
+    seen.card
+        .filter(|card| card.kind() != ObjectKind::Ability)
+        .is_some_and(|card| {
+            crate::ability_reader::abilities_of(state, card.id())
+                .iter()
+                .any(|(_, held)| **held == *ability)
+        })
+}
+
 /// Whether `seen` has an ability of the kind: the abilities the card has now (printed, or as the layers leave them on the
 /// battlefield), its plain mana abilities, its keywords and, for any ability, a clause the table plays by hand. An
 /// ability on the stack has none.
@@ -2061,14 +2072,21 @@ impl<'a> Scope<'a> {
     /// resolution kept a record of it (CR 400.7, 608.2h). An object with no record is nobody.
     fn departed_of(&self, of: &Ref) -> Result<Vec<Target>, ResolveError> {
         let mut found: Vec<Target> = Vec::new();
+        let left = |id, counter| {
+            self.departed
+                .iter()
+                .any(|shot| shot.id == id && shot.counter == counter)
+        };
         for named in self.objects(of)? {
-            let Some(before) = named.counter.checked_sub(1) else {
+            // A target that was destroyed is still named as what it was, so it is the object itself.
+            let before = if left(named.id, named.counter) {
+                named.counter
+            } else if let Some(before) = named.counter.checked_sub(1) {
+                before
+            } else {
                 continue;
             };
-            let recorded = self
-                .departed
-                .iter()
-                .any(|shot| shot.id == named.id && shot.counter == before);
+            let recorded = left(named.id, before);
             let old = Target::Object(ObjectRef {
                 id: named.id,
                 counter: before,
@@ -2548,6 +2566,7 @@ impl<'a> Scope<'a> {
             Pred::AbilityFrom(sources) => self.r302_ability_from(sources, seen)?,
             Pred::SourceOf(named) => self.r302_source_of(named, reference)?,
             Pred::HasAbility(held) => ep31_has_ability(state, seen, *held),
+            Pred::HasThisAbility(ability) => en1_has_this(state, seen, ability),
             Pred::Tapped => seen.tapped == Some(true),
             Pred::Untapped => seen.tapped == Some(false),
             Pred::Monstrous => matches!(seen.counters, Counted::Live(held) if held.monstrous()),

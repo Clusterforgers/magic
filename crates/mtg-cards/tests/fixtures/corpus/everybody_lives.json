@@ -110,18 +110,18 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 2082,
+  "edhrec_rank": 2112,
   "preview": {
     "source": "Wizards of the Coast",
     "source_uri": "",
     "previewed_at": "2023-10-03"
   },
   "prices": {
-    "usd": "16.34",
-    "usd_foil": "17.08",
+    "usd": "16.83",
+    "usd_foil": "18.82",
     "usd_etched": null,
-    "eur": "11.13",
-    "eur_foil": "13.37",
+    "eur": "10.63",
+    "eur_foil": "11.08",
     "tix": null
   },
   "related_uris": {

@@ -50,20 +50,25 @@ pub(crate) fn r4707_sacrifice_barred(
         )
 }
 
+/// Whether `player` pays no Phyrexian symbol of a cost with life: a rule bars it, or they can't lose life (CR 119.8).
+fn no_life_for_symbols(state: &GameState, player: PlayerId) -> bool {
+    r4707_life_barred(state, player, PaysFor::Cost) || crate::rules::cant_lose_life(state, player)
+}
+
 /// The life `player` may spend on the Phyrexian symbols of the cost of a spell or of an ability other than a mana
-/// ability: `life`, or none of it while a rule keeps them from paying life for costs.
+/// ability: `life`, or none of it while they can't pay life for costs.
 pub(crate) fn r4707_phyrexian_life(state: &GameState, player: PlayerId, life: i32) -> i32 {
-    if r4707_life_barred(state, player, PaysFor::Cost) {
+    if no_life_for_symbols(state, player) {
         life.min(0)
     } else {
         life
     }
 }
 
-/// The life another part of a cost reserves, raised to the whole life total while a rule keeps `player` from paying life
-/// for costs, so no Phyrexian symbol of the cost of a spell or an ability is paid with life.
+/// The life another part of a cost reserves, raised to the whole life total while `player` can't pay life for
+/// costs, so no Phyrexian symbol of the cost of a spell or an ability is paid with life.
 pub(crate) fn r4707_reserved_life(state: &GameState, player: PlayerId, reserved: u32) -> u32 {
-    if r4707_life_barred(state, player, PaysFor::Cost) {
+    if no_life_for_symbols(state, player) {
         let life = state
             .player(player)
             .map_or(0, |seat| u32::try_from(seat.life()).unwrap_or(0));

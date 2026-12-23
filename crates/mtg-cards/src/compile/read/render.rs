@@ -972,6 +972,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::cp9_named::cp9_wordings(ability, written_variants, &mut texts);
     // The general rules of the drafts that were right but read back as other text (df1).
     super::df1_wordings::df1_wordings(ability, written_variants, &mut texts);
+    super::en1_wordings::en1_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
@@ -3891,10 +3892,14 @@ impl Writer<'_> {
             Effect::Bolster { count, bind: None } => format!("bolster {}", points_text(count)?),
             Effect::Empower { count } => format!("empower Jace {}", points_text(count)?),
             Effect::Amass {
+                who,
                 subtype,
                 count,
                 bind: None,
-            } => amass_text(subtype, count)?,
+            } => match who {
+                Ref::You => amass_text(subtype, count)?,
+                _ => format!("{} {}", self.player(who)?, self.predicate(effect, true)?),
+            },
             Effect::Explore {
                 what: what @ (Ref::This | Ref::Target(0)),
             } => format!("{} explores", self.object(what)?),

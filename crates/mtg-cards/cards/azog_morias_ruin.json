@@ -19,6 +19,13 @@
             "effects": [
               { "Destroy": { "what": { "Target": 0 } } },
               {
+                "Amass": {
+                  "who": { "ControllerOf": { "Target": 0 } },
+                  "subtype": "Goblin",
+                  "count": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } }
+                }
+              },
+              {
                 "If": {
                   "condition": {
                     "Matches": {

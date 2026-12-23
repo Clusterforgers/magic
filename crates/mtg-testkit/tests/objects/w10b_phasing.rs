@@ -10,7 +10,7 @@ use mtg_engine::choose::{CardsChoice, CostsChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::format::Commander;
 use mtg_engine::object::GameObject;
-use mtg_engine::rules::life_total_cant_change;
+use mtg_engine::rules::cant_lose_life;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, PresetPermanent, replay};
@@ -191,7 +191,7 @@ fn w10b_perch_protection_phases_out_its_tokens_through_the_extra_turn_of_the_gif
     }
     assert_eq!(w10b_zone(&driver, "Wolf"), Zone::Battlefield);
     assert_eq!(w10b_zone(&driver, "Perch Protection"), Zone::Exile);
-    assert_eq!(life_total_cant_change(driver.state(), pid(0)), gift);
+    assert_eq!(cant_lose_life(driver.state(), pid(0)), gift);
     // The extra turn of seat 1 comes first, then the regular turns; seat 0's things stay out through all of them.
     let back = w10b_turn_of_seat_0(seats, 1) + u32::from(gift);
     driver.idle_until(2, Step::Upkeep)?;
@@ -210,7 +210,7 @@ fn w10b_perch_protection_phases_out_its_tokens_through_the_extra_turn_of_the_gif
             Zone::Battlefield
         );
     }
-    assert!(!life_total_cant_change(driver.state(), pid(0)));
+    assert!(!cant_lose_life(driver.state(), pid(0)));
     // The tokens were under seat 0's control all along: they attack.
     driver.attack(&[("Bird", 1), ("Bear", 1)])?;
     w10b_replays(&driver);

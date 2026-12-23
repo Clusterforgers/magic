@@ -44,7 +44,7 @@
             "affected": "This",
             "mods": [
               {
-                "GainAbilitiesOf": {
+                "GainAbilitiesOfOnceEachTurn": {
                   "Each": [
                     { "OwnedBy": "You" },
                     { "In": "Exile" },

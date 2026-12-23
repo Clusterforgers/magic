@@ -980,6 +980,7 @@ fn layer_of(wanted: &Wanted, defining: bool) -> Option<Layer> {
         | Wanted::LoseThisAbility
         | Wanted::LosePrinted(_)
         | Wanted::GainAbilitiesOf(_)
+        | Wanted::GainAbilitiesOfOnceEachTurn(_)
         | Wanted::R111GainNonManaAbilitiesOf(_)
         | Wanted::P160GainLoyaltyAbilitiesOf(_)
         | Wanted::R6702GainActivatedAndTriggeredOf(_)

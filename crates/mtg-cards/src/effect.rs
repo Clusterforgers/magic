@@ -1707,8 +1707,11 @@ pub enum Effect {
         /// What it becomes.
         to: DayNight,
     },
-    /// The player amasses (CR 701.47): counters go on an Army they control, a new 0/0 Army token if they have none.
+    /// Each player named amasses (CR 701.47): counters go on an Army they control, a new 0/0 Army token if they have none.
     Amass {
+        /// Who amasses ("Its controller amasses Goblins X").
+        #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
+        who: Ref,
         /// The creature type of the Army token ("Amass Orcs 2").
         subtype: Subtype,
         /// How many +1/+1 counters.

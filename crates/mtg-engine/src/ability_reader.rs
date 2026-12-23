@@ -479,6 +479,11 @@ pub(crate) fn definition_has_cost_modifier(definition: &CardDefinition) -> bool 
 pub(crate) fn definition_has_replacement(definition: &CardDefinition) -> bool {
     definition.rules.iter().any(|rules| match &**rules {
         Ability::Replacement { .. } => true,
+        // What is cast or played through the permission enters tapped or with a counter (`replace/r401_riders.rs`).
+        Ability::Rule {
+            rule: mtg_cards::modify::GameRule::MayCast(permission),
+            ..
+        } => !permission.riders.is_empty(),
         Ability::AltCast { .. } => crate::r111_way_riders::r111_rides(rules, |rider| {
             matches!(rider, Ability::Replacement { .. })
         }),
@@ -782,6 +787,11 @@ fn read(state: &GameState, address: AbilityRef, was: Option<AsItWas<'_>>) -> Opt
         AbilitySource::Granted(_) if address.ability != 0 => None,
         AbilitySource::Granted(grant @ Grant::R111Lent { .. }) => {
             crate::r111_lent::r111_read(state, address.object, grant)
+        }
+        // The effect that lends an ability may limit it (`Modification::GainAbilitiesOfOnceEachTurn`), which the card it is
+        // printed on does not say.
+        AbilitySource::Granted(grant @ Grant::Borrowed { .. }) => {
+            crate::r111_lent::held(state, address).or_else(|| granted_ability(state, grant, was))
         }
         AbilitySource::Granted(grant) => granted_ability(state, grant, was),
         AbilitySource::PrintedKeyword(_) | AbilitySource::GrantedKeyword(_) => {

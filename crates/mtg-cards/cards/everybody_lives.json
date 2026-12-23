@@ -23,6 +23,7 @@
                   "duration": "UntilEndOfTurn"
                 }
               },
+              { "Rule": { "rule": { "CantLoseLife": "EachPlayer" }, "duration": "UntilEndOfTurn" } },
               {
                 "Rule": {
                   "rule": { "CantLoseGame": { "who": "EachPlayer", "opponents_cant_win": true } },

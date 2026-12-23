@@ -2057,6 +2057,7 @@ pub fn pattern_text(pattern: &TriggerPattern) -> Option<String> {
         }
         TriggerPattern::Batch(inner) => super::r7e_events::r7e_one_object_damage(inner)
             .or_else(|| batch_text(inner))
+            .or_else(|| super::l31a_events::en1_targeted_together_text(inner))
             .or_else(|| super::r7e_events::r7e_player_batch(inner)),
         TriggerPattern::GroupAttacks { what, at_least } => {
             super::g13d_attacked::g13d_attacked_text(&what.0, *at_least)

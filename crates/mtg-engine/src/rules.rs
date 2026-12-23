@@ -159,6 +159,8 @@ pub enum Rule {
     CantBeRegenerated(Vec<ObjectRef>),
     /// The players can't gain life.
     CantGainLife(Vec<PlayerId>),
+    /// The players can't lose life (CR 119.8).
+    CantLoseLife(Vec<PlayerId>),
     /// Damage dealt to the players causes no loss of life.
     NoLifeLossFromDamage(Vec<PlayerId>),
     /// Damage can't take the life total of the players below the floor while it is at least that much (CR 614.1, 120.3a).
@@ -1048,6 +1050,7 @@ pub(crate) struct RulesInForce {
     uncounterable: BTreeSet<ObjectId>,
     unregenerable: BTreeSet<ObjectId>,
     no_life_gain: BTreeSet<PlayerId>,
+    no_life_loss: BTreeSet<PlayerId>,
     no_damage_loss: BTreeSet<PlayerId>,
     life_floors: BTreeMap<PlayerId, Vec<i32>>,
     radiation_gains: BTreeSet<PlayerId>,
@@ -1642,6 +1645,7 @@ impl RulesInForce {
             Rule::CantBeCountered(named) => self.uncounterable.extend(ids(named)),
             Rule::CantBeRegenerated(named) => self.unregenerable.extend(ids(named)),
             Rule::CantGainLife(players) => self.no_life_gain.extend(players),
+            Rule::CantLoseLife(players) => self.no_life_loss.extend(players),
             Rule::NoLifeLossFromDamage(players) => self.no_damage_loss.extend(players),
             Rule::LifeFloor { players, floor } => {
                 for player in players {
@@ -2349,6 +2353,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             Rule::CantBeRegenerated(objects(who, Zone::Battlefield)?)
         }
         GameRule::CantGainLife(who) => Rule::CantGainLife(scope.players(who)?),
+        GameRule::CantLoseLife(who) => Rule::CantLoseLife(scope.players(who)?),
         GameRule::NoLifeLossFromDamage(who) => Rule::NoLifeLossFromDamage(scope.players(who)?),
         GameRule::LifeFloor { who, floor } => Rule::LifeFloor {
             players: scope.players(who)?,
@@ -2786,6 +2791,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         Rule::LifeFloor { players, .. }
         | Rule::MustAttackWithOne { players, .. }
         | Rule::CantGainLife(players)
+        | Rule::CantLoseLife(players)
         | Rule::NoLifeLossFromDamage(players)
         | Rule::RadiationGainsLife(players)
         | Rule::LifeTotalCantChange(players)
@@ -3051,6 +3057,7 @@ static NONE: RulesInForce = RulesInForce {
     life_floors: BTreeMap::new(),
     radiation_gains: BTreeSet::new(),
     no_life_change: BTreeSet::new(),
+    no_life_loss: BTreeSet::new(),
     cost_colors: 0,
     no_commander_tax: 0,
     player_keywords: Vec::new(),
@@ -3269,7 +3276,8 @@ pub(crate) fn fold_created(state: &mut GameState, effect: &RuleEffect) -> Result
             | Rule::DiesInstead { .. }
             | Rule::R6503ResolvesInstead { .. }
             | Rule::Replaces { .. }
-    ) {
+    ) || matches!(&effect.rule, Rule::MayCast { riders, .. } if !riders.is_empty())
+    {
         state.possible.replacements = true;
     }
     if matches!(
@@ -3597,10 +3605,11 @@ fn seat_bit(player: PlayerId) -> u64 {
         .unwrap_or(0)
 }
 
-/// Whether the life total of `player` can't change (CR 119.7, 119.8): the one place a loss or payment of life reads
-/// this rule.
-pub fn life_total_cant_change(state: &GameState, player: PlayerId) -> bool {
-    state.rules().no_life_change.contains(&player)
+/// Whether `player` can't lose life (CR 119.8): the one place a loss or payment of life reads this rule. A life total
+/// that can't change loses none either.
+pub fn cant_lose_life(state: &GameState, player: PlayerId) -> bool {
+    let rules = state.rules();
+    rules.no_life_loss.contains(&player) || rules.no_life_change.contains(&player)
 }
 
 /// The life total damage can't take `player` below at `life`, if a rule sets one: the highest floor the total is at or above,
@@ -3615,8 +3624,7 @@ pub fn damage_life_floor(state: &GameState, player: PlayerId, life: i32) -> Opti
 
 /// Whether damage dealt to `player` causes no loss of life: the one place the damage events read this rule.
 pub fn damage_causes_no_life_loss(state: &GameState, player: PlayerId) -> bool {
-    let rules = state.rules();
-    rules.no_damage_loss.contains(&player) || rules.no_life_change.contains(&player)
+    state.rules().no_damage_loss.contains(&player) || cant_lose_life(state, player)
 }
 
 /// Whether `player` gains life rather than loses life from radiation: the one place the rad rule reads this rule.
@@ -3958,7 +3966,7 @@ pub(crate) fn ep24_spend_as(
             match spend_as {
                 SpendAs::AnyType => return SpendAs::AnyType,
                 SpendAs::AnyColor => found = SpendAs::AnyColor,
-                SpendAs::Normal => {}
+                SpendAs::Normal | SpendAs::ColorlessAsAnyColor => {}
             }
         }
     }
@@ -4481,6 +4489,43 @@ pub(crate) fn r401_cast_riders(
         })
         .collect();
     covering.sort_by_key(|cast| cast.once);
+    covering.first().map_or_default(|cast| cast.riders.clone())
+}
+
+/// Whether `player` may spend colorless mana as though it were mana of any color to cast `spell` from the zone it is in: a
+/// permission that covers it says so (CR 609.4b).
+pub(crate) fn en1_colorless_as_any(
+    state: &GameState,
+    player: PlayerId,
+    spell: &GameObject,
+) -> bool {
+    let zone = crate::resolve::zone_kind(spell.zone());
+    cast_permissions(state).iter().any(|cast| {
+        cast.spend_as == SpendAs::ColorlessAsAnyColor
+            && cast.from == Some(zone)
+            && cast.covers(state, player, spell)
+    })
+}
+
+/// The riders of the permission `player` plays the land `card` through, from the zone it is in: the first permission that
+/// covers it, one without riders and one that works every time before the others; none for a land in a hand.
+pub(crate) fn en1_land_riders(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+) -> Vec<CastRider> {
+    let Some(card) = state.object(card) else {
+        return Vec::new();
+    };
+    if matches!(card.zone(), Zone::Hand(_)) {
+        return Vec::new();
+    }
+    let zone = crate::resolve::zone_kind(card.zone());
+    let mut covering: Vec<&Cast> = cast_permissions(state)
+        .iter()
+        .filter(|cast| cast.play && cast.from == Some(zone) && cast.covers(state, player, card))
+        .collect();
+    covering.sort_by_key(|cast| (cast.once, !cast.riders.is_empty()));
     covering.first().map_or_default(|cast| cast.riders.clone())
 }
 

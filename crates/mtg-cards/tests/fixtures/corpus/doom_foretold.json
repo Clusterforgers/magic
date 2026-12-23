@@ -131,19 +131,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 15686,
-  "penny_rank": 2087,
+  "edhrec_rank": 16023,
+  "penny_rank": 2134,
   "preview": {
     "source": "Destructoid",
     "source_uri": "https://www.destructoid.com/check-out-magic-the-gathering-s-doom-foretold-our-exclusive-throne-of-eldraine-card-reveal-565657.phtml",
     "previewed_at": "2019-09-09"
   },
   "prices": {
-    "usd": "0.29",
-    "usd_foil": "0.30",
+    "usd": "0.32",
+    "usd_foil": "0.36",
     "usd_etched": null,
-    "eur": "0.20",
-    "eur_foil": "0.49",
+    "eur": "0.12",
+    "eur_foil": "0.51",
     "tix": "0.02"
   },
   "related_uris": {

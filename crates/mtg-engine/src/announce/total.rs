@@ -47,7 +47,8 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     let short = ctx
         .state
         .player(ctx.player)
-        .is_none_or(|seat| i64::from(seat.life()) < i64::from(life));
+        .is_none_or(|seat| i64::from(seat.life()) < i64::from(life))
+        || crate::rules::cant_lose_life(ctx.state, ctx.player);
     if life > 0 && short {
         return Some(Next::Drop);
     }
@@ -120,7 +121,7 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
     let mana = match crate::rules::ep24_spend_as(ctx.state, ctx.player, spell, source) {
         SpendAs::AnyType => mana.map(|mana| mana.paid_by_any_mana()),
         SpendAs::AnyColor => mana.map(|mana| mana.paid_by_any_color()),
-        SpendAs::Normal => mana,
+        SpendAs::Normal | SpendAs::ColorlessAsAnyColor => mana,
     };
     let mana = mana.map(|mana| crate::rules::ep24_life_for_mana(ctx.state, ctx.player, mana));
     // A way of casting already carries the symbol paid with life (`ways.rs`); the printed cost does not.

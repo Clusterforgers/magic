@@ -3,6 +3,7 @@
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::{Duration, GameRule};
 use mtg_cards::refs::Pred;
+use mtg_cards::value::Amount;
 use mtg_core::ids::EffectId;
 use mtg_core::ids::PlayerId;
 use serde_json::Value;
@@ -108,10 +109,43 @@ fn fixed_choices(scope: &Scope<'_>, rule: &GameRule) -> GameRule {
     let Ok(mut value) = serde_json::to_value(rule) else {
         return rule.clone();
     };
-    if !fix(scope, &mut value) {
+    let chosen = fix(scope, &mut value);
+    if !en1_fix_compared(scope, &mut value) && !chosen {
         return rule.clone();
     }
     serde_json::from_value(value).unwrap_or_else(|_| rule.clone())
+}
+
+/// Writes in the number a quality compares with when an object of this resolution has it ("spells with the same mana value
+/// as that spell"): the rule keeps it after that object is gone (CR 611.2c). An ability the rule holds is left alone, as
+/// its "that spell" is another.
+fn en1_fix_compared(scope: &Scope<'_>, value: &mut Value) -> bool {
+    match value {
+        Value::Object(fields) => {
+            if let Some(to) = fields
+                .get_mut("Compare")
+                .and_then(|test| test.get_mut("to"))
+                && let Some(of) = to.get("Stat").and_then(|stat| stat.get("of"))
+                && (of == "Triggering" || of.get("Target").is_some() || of.get("Bound").is_some())
+                && let Ok(amount) = serde_json::from_value::<Amount>(to.clone())
+                && let Ok(number) = scope.amount(&amount)
+            {
+                *to = serde_json::json!(number);
+                return true;
+            }
+            let mut any = false;
+            for (key, inner) in fields.iter_mut() {
+                if !matches!(key.as_str(), "effects" | "abilities" | "GrantAbility") {
+                    any |= en1_fix_compared(scope, inner);
+                }
+            }
+            any
+        }
+        Value::Array(items) => items
+            .iter_mut()
+            .fold(false, |any, item| en1_fix_compared(scope, item) | any),
+        _ => false,
+    }
 }
 
 /// The granted ability with each `SameCard` it names fixed to the object its name holds now (CR 611.2c): "that creature

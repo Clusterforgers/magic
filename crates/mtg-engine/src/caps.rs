@@ -660,6 +660,7 @@ const RUNS: &[&str] = &[
     "Rule.CantBeCountered",
     "Rule.CantBeRegenerated",
     "Rule.CantGainLife",
+    "Rule.CantLoseLife",
     "Rule.NoLifeLossFromDamage",
     "Rule.LifeFloor",
     "Rule.RadiationGainsLife",
@@ -847,6 +848,7 @@ const RUNS: &[&str] = &[
     "Mod.LockKeyword",
     "Mod.GrantAbility",
     "Mod.GainAbilitiesOf",
+    "Mod.GainAbilitiesOfOnceEachTurn",
     "Mod.R6702GainActivatedAndTriggeredOf",
     "Mod.R114StickerAbilitiesOf",
     "Mod.R111GainNonManaAbilitiesOf",
@@ -1060,6 +1062,7 @@ const RUNS: &[&str] = &[
     "CastPermission.limit",
     "MayCast.AnyTurn",
     "CastRider.EntersTapped",
+    "CastRider.LandEntersTapped",
     "CastRider.EntersWithCounter",
     "CastRider.GainsThisTurn",
     "CastRider.AlsoSubtype",
@@ -1425,6 +1428,7 @@ const RUNS: &[&str] = &[
     "Pred.RingBearer",
     "Pred.HasAdventure",
     "Pred.HasAbility",
+    "Pred.HasThisAbility",
     "Pred.R702185Warped",
     "Pred.Drafted",
     "Pred.R6600OnlyControllersColor",
@@ -1783,6 +1787,7 @@ mod tests {
     #[case::spells_that_cant_be_countered("Rule.CantBeCountered", true)]
     #[case::no_regeneration("Rule.CantBeRegenerated", true)]
     #[case::no_life_gain("Rule.CantGainLife", true)]
+    #[case::no_life_loss("Rule.CantLoseLife", true)]
     #[case::no_life_loss_from_damage("Rule.NoLifeLossFromDamage", true)]
     #[case::radiation_gains_life("Rule.RadiationGainsLife", true)]
     #[case::mana_produced("Rule.ManaProduced", true)]

@@ -8,13 +8,13 @@ use super::wrong_effect;
 use crate::choose::{ChoiceOption, Questions, Stop};
 use crate::events::Event;
 use crate::resolve::{Cx, ResolveError, Run};
-use crate::rules::{cant_gain_life, life_total_cant_change};
+use crate::rules::{cant_gain_life, cant_lose_life};
 use crate::wording;
 
-/// Whether a change from `from` to `to` is barred: the total can't change, or the change is a gain that can't happen.
+/// Whether a change from `from` to `to` is barred: a loss of life that can't happen (CR 119.8), or a gain that can't (CR 119.7).
 pub(super) fn blocked(cx: &Cx<'_>, player: PlayerId, from: i64, to: i64) -> bool {
     let state = cx.state();
-    life_total_cant_change(state, player) || (to > from && cant_gain_life(state, player))
+    (to < from && cant_lose_life(state, player)) || (to > from && cant_gain_life(state, player))
 }
 
 /// The life event that takes `player` from `from` to `to`, none when they are equal or the change is barred.

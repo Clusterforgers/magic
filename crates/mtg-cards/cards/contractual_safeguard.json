@@ -32,6 +32,28 @@
                     }
                   ]
                 }
+              },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "HasAnyCounter"]
+                  },
+                  "as": "holder"
+                }
+              },
+              {
+                "PutCountersOf": {
+                  "on": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "ControlledBy": "You" },
+                      { "Not": { "Is": { "Bound": "holder" } } }
+                    ]
+                  },
+                  "of": { "Bound": "holder" },
+                  "each": 1,
+                  "one_kind": true
+                }
               }
             ]
           }

@@ -476,6 +476,7 @@ function describeRule(effect: RuleEffect, n: EventNames, group?: string): string
     ].filter((part) => part !== '')
     what = `${n.card(spell.id)} ${gets.join(' and ')}`
   } else if ('CantGainLife' in rule) what = `${seats(rule.CantGainLife)} can't gain life`
+  else if ('CantLoseLife' in rule) what = `${seats(rule.CantLoseLife)} can't lose life`
   else if ('NoLifeLossFromDamage' in rule)
     what = `Damage doesn't cause ${seats(rule.NoLifeLossFromDamage)} to lose life`
   else if ('LifeFloor' in rule)

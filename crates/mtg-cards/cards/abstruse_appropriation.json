@@ -19,7 +19,7 @@
                     "MayCast": {
                       "what": [{ "Is": { "Bound": "exiled" } }],
                       "from": "Exile",
-                      "spend_as": "AnyType"
+                      "spend_as": "ColorlessAsAnyColor"
                     }
                   },
                   "duration": "Forever"

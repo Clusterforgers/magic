@@ -250,7 +250,7 @@ fn with_required(state: &GameState, player: PlayerId, id: ObjectId, ways: Vec<Wa
 fn spend_as_any(permissions: &[&Cast], ways: &mut [Way], printed: Option<&ManaCost>) {
     if permissions
         .iter()
-        .any(|permission| permission.spend_as != SpendAs::Normal)
+        .any(|permission| matches!(permission.spend_as, SpendAs::AnyColor | SpendAs::AnyType))
     {
         // Mana of any color still does not pay `{C}`; only mana of any type does.
         let any_type = permissions
@@ -477,7 +477,7 @@ fn ep24_rule_costs(
         let cost = way.cost(printed).map(|cost| match spend_as {
             SpendAs::AnyType => cost.paid_by_any_mana(),
             SpendAs::AnyColor => cost.paid_by_any_color(),
-            SpendAs::Normal => cost,
+            SpendAs::Normal | SpendAs::ColorlessAsAnyColor => cost,
         });
         // A next-spell rule lets any mana pay the mana cost itself, not a cost paid in its place.
         let cost = match way.alternative {
@@ -1074,7 +1074,8 @@ fn granted_before_required(
             mana: match granted.spend_as {
                 SpendAs::AnyType => Some(cost.paid_by_any_mana()),
                 SpendAs::AnyColor => Some(cost.paid_by_any_color()),
-                SpendAs::Normal => None,
+                // The payment itself carries which mana pays what (`Spend::r111_pays`).
+                SpendAs::Normal | SpendAs::ColorlessAsAnyColor => None,
             },
             instant: true,
             variant: 0,

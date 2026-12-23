@@ -33,7 +33,8 @@
                             "from": "Exile",
                             "only": { "Bound": "exiled" },
                             "play": true,
-                            "additional": "{1}"
+                            "additional": "{1}",
+                            "riders": ["LandEntersTapped"]
                           }
                         },
                         "duration": "Forever"

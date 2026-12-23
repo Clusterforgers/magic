@@ -24,6 +24,8 @@ pub enum PlayerEffect {
     CantCastSpells,
     /// The player can't gain life.
     CantGainLife,
+    /// The player can't lose life (CR 119.8).
+    CantLoseLife,
     /// The player's life total can't change (CR 119.7, 119.8).
     LifeCantChange,
     /// Damage dealt to the player causes no loss of life.
@@ -102,6 +104,10 @@ fn ruled(state: &GameState, rules: &RulesInForce, player: PlayerId) -> Vec<Playe
         (
             !fixed && rules.no_life_gain.contains(&player),
             PlayerEffect::CantGainLife,
+        ),
+        (
+            !fixed && rules.no_life_loss.contains(&player),
+            PlayerEffect::CantLoseLife,
         ),
         (fixed, PlayerEffect::LifeCantChange),
         (

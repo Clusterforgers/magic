@@ -75,7 +75,7 @@
     "legacy": "legal",
     "pauper": "not_legal",
     "vintage": "legal",
-    "penny": "not_legal",
+    "penny": "legal",
     "commander": "legal",
     "oathbreaker": "legal",
     "standardbrawl": "legal",
@@ -137,18 +137,19 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 10051,
+  "edhrec_rank": 9335,
+  "penny_rank": 1898,
   "preview": {
     "source": "abentu",
     "source_uri": "https://www.bilibili.com/opus/1227349087410454531",
     "previewed_at": "2026-07-20"
   },
   "prices": {
-    "usd": "0.33",
-    "usd_foil": "0.36",
+    "usd": "0.34",
+    "usd_foil": "0.38",
     "usd_etched": null,
     "eur": "0.27",
-    "eur_foil": "0.47",
+    "eur_foil": "0.42",
     "tix": "0.02"
   },
   "related_uris": {

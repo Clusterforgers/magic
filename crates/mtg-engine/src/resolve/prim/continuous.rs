@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use mtg_cards::ability::{Ability, Limit};
 use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::Modification as Wanted;
@@ -479,6 +480,16 @@ fn borrowed(
     Ok(found)
 }
 
+/// The lent ability with the limit of once each turn (CR 602.5b); one with a limit for the whole game keeps it.
+fn once_each_turn(mut lent: Borrowed) -> Borrowed {
+    if let Ability::Activated { limit, .. } = Arc::make_mut(&mut lent.body)
+        && *limit != Some(Limit::OncePerGame)
+    {
+        *limit = Some(Limit::OncePerTurn);
+    }
+    lent
+}
+
 /// The activated abilities the cards `from` names lend (`borrowed`), and after them their printed triggered abilities,
 /// each with its index among the rules of its card.
 fn r6702_borrowed_with_triggers(
@@ -676,6 +687,12 @@ pub(crate) fn lower(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, 
         Wanted::GainAbilitiesOf(from) => {
             Modification::GainAbilities(borrowed(scope, from, Lend::Activated)?)
         }
+        Wanted::GainAbilitiesOfOnceEachTurn(from) => Modification::GainAbilities(
+            borrowed(scope, from, Lend::Activated)?
+                .into_iter()
+                .map(once_each_turn)
+                .collect(),
+        ),
         Wanted::R111GainNonManaAbilitiesOf(from) => {
             Modification::GainAbilities(borrowed(scope, from, Lend::NonMana)?)
         }

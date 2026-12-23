@@ -26,39 +26,15 @@
             "when": { "Chapter": { "number": 2 } },
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": {
-                        "Each": [
-                          { "Type": "Artifact" },
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" }
-                        ]
-                      },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
+                "Choose": {
+                  "from": {
+                    "Each": [{ "Type": "Artifact" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
                   },
-                  "then": [{ "Draw": {} }],
-                  "otherwise": [
-                    {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "Type": "Artifact" },
-                            { "In": "Graveyard" },
-                            { "OwnedBy": "You" }
-                          ]
-                        },
-                        "as": "card"
-                      }
-                    },
-                    { "Move": { "what": { "Bound": "card" }, "to": "Hand" } }
-                  ]
+                  "as": "card"
                 }
-              }
+              },
+              { "Move": { "what": { "Bound": "card" }, "to": "Hand" } },
+              { "If": { "condition": { "Not": "Performed" }, "then": [{ "Draw": {} }] } }
             ]
           }
         },

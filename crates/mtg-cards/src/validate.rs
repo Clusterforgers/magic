@@ -1020,6 +1020,10 @@ impl<'a> Walker<'a> {
             }
             Pred::Subtype(subtype) => self.known_subtype(subtype),
             Pred::HasAbility(_) => self.uses("Pred", "HasAbility"),
+            Pred::HasThisAbility(ability) => {
+                self.uses("Pred", "HasThisAbility");
+                self.at("HasThisAbility", |w| w.granted(ability));
+            }
             Pred::R702185Warped => self.uses("Pred", "R702185Warped"),
             Pred::Drafted(_) => self.uses("Pred", "Drafted"),
             Pred::ControlledBy(r)
@@ -1887,7 +1891,7 @@ impl<'a> Walker<'a> {
     /// `Performed`: "if you do" of the effect just before its `If`.
     fn performed(&mut self) {
         self.uses("Condition", "Performed");
-        // The engine knows whether a `May` was accepted, whether a `CastFromZone` cast or played the card and whether a `Sacrifice`, an `Exile` or a `RemoveCounters` took something; any other effect before it waits.
+        // The engine knows whether a `May` was accepted, whether a `CastFromZone` cast or played the card and whether a `Sacrifice`, an `Exile`, a `Move` or a `RemoveCounters` took something; any other effect before it waits.
         if !self.after_may {
             self.uses("Condition", "Performed.Other");
         }
@@ -2614,6 +2618,12 @@ impl<'a> Walker<'a> {
         for rider in &permission.riders {
             let tag = match rider {
                 crate::modify::CastRider::EntersTapped => "EntersTapped",
+                crate::modify::CastRider::LandEntersTapped => {
+                    if !permission.play {
+                        self.problem("only a permission to play cards lets a land be played");
+                    }
+                    "LandEntersTapped"
+                }
                 crate::modify::CastRider::EntersWithCounter(_) => "EntersWithCounter",
                 crate::modify::CastRider::GainsThisTurn(_) => "GainsThisTurn",
                 crate::modify::CastRider::AlsoSubtype(_) => "AlsoSubtype",
@@ -3236,6 +3246,7 @@ impl<'a> Walker<'a> {
                 self.reference(who, Kind::Player);
             }
             Modification::GainAbilitiesOf(from)
+            | Modification::GainAbilitiesOfOnceEachTurn(from)
             | Modification::R111GainNonManaAbilitiesOf(from)
             | Modification::P160GainLoyaltyAbilitiesOf(from)
             | Modification::R6702GainActivatedAndTriggeredOf(from)
@@ -3786,7 +3797,7 @@ impl<'a> Walker<'a> {
     /// A batch is of one event that can happen to several things at once.
     fn batch(&mut self, inner: &TriggerPattern) {
         if let TriggerPattern::AnyOf(members) = inner
-            && c6_gap_batch_of_moves(members)
+            && (c6_gap_batch_of_moves(members) || en1_batch_of_targets(members))
         {
             self.at("Batch", |w| w.trigger_pattern(inner));
             return;
@@ -3843,8 +3854,6 @@ impl<'a> Walker<'a> {
                 | TriggerPattern::R120AssistedCast { .. }
                 | TriggerPattern::Surveilled { .. }
                 | TriggerPattern::SpellCast { .. }
-                | TriggerPattern::BecomesTarget { .. }
-                | TriggerPattern::PlayerBecomesTarget { .. }
                 | TriggerPattern::GroupAttacks { .. }
                 | TriggerPattern::GroupAttacksAt { .. }
                 | TriggerPattern::Chapter { .. }
@@ -3854,6 +3863,17 @@ impl<'a> Walker<'a> {
         }
         self.at("Batch", |w| w.trigger_pattern(inner));
     }
+}
+
+/// Whether a batch of several patterns is of one spell or ability that targets players and objects ("you and/or at least
+/// one permanent you control becomes the target of a spell or ability").
+fn en1_batch_of_targets(members: &[TriggerPattern]) -> bool {
+    members.iter().all(|member| {
+        matches!(
+            member,
+            TriggerPattern::BecomesTarget { .. } | TriggerPattern::PlayerBecomesTarget { .. }
+        )
+    })
 }
 
 /// Whether a batch of several patterns is of moves that each name the zone left, none of them the battlefield: the
@@ -4593,6 +4613,8 @@ impl Walker<'_> {
                     Some(
                         Effect::May { .. }
                             | Effect::Exile { .. }
+                            // A move logs an event for each object moved, none for a card that was not there ("If you can't").
+                            | Effect::Move { .. }
                             | Effect::CastFromZone { .. }
                             | Effect::Sacrifice { .. }
                             | Effect::SacrificeUpTo { .. }
@@ -5258,7 +5280,10 @@ impl Walker<'_> {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("count", |w| w.amount(count));
             }
-            Effect::Amass { count, bind, .. } => {
+            Effect::Amass {
+                who, count, bind, ..
+            } => {
+                w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("count", |w| w.amount(count));
                 if let Some(name) = bind {
                     w.at("as", |w| w.bind(name, Kind::Object));
@@ -7184,6 +7209,13 @@ impl Walker<'_> {
     fn rule(&mut self, rule: &GameRule) {
         let tag = tag_of(rule);
         self.uses("Rule", &tag);
+        if let GameRule::SpendManaAs {
+            spend_as: crate::modify::SpendAs::ColorlessAsAnyColor,
+            ..
+        } = rule
+        {
+            self.problem("only a permission to cast lets colorless mana pay as any color");
+        }
         match rule {
             GameRule::DamageCantBePrevented { source, .. } => {
                 self.at(tag, |w| w.at("source", |w| w.selector(source)));
@@ -7403,6 +7435,7 @@ impl Walker<'_> {
                 }
             }
             GameRule::CantGainLife(who)
+            | GameRule::CantLoseLife(who)
             | GameRule::NoLifeLossFromDamage(who)
             | GameRule::LifeFloor { who, .. }
             | GameRule::RadiationGainsLife(who)
@@ -11038,6 +11071,29 @@ mod tests {
         ));
         let flagged = found.iter().any(|p| p.contains("two to eight options"));
         assert_eq!(flagged, !fine, "{found:?}");
+    }
+
+    /// A batch of targets is of one spell or ability; a land enters tapped only where one may be played; colorless mana pays
+    /// as any color only for a card a permission lets be cast.
+    #[rstest]
+    #[case::targets(r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You"}},{"BecomesTarget":{"what":[{"ControlledBy":"You"}]}}]}},"effects":[{"Draw":{}}]}}"#, true)]
+    #[case::targets_and_more(r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You"}},{"SpellCast":{"by":"You"}}]}},"effects":[{"Draw":{}}]}}"#, false)]
+    #[case::land_played(r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","play":true,"riders":["LandEntersTapped"]}}}}"#, true)]
+    #[case::only_cast(
+        r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","riders":["LandEntersTapped"]}}}}"#,
+        false
+    )]
+    #[case::colorless_for_a_permission(
+        r#"{"Rule":{"rule":{"MayCast":{"from":"Graveyard","spend_as":"ColorlessAsAnyColor"}}}}"#,
+        true
+    )]
+    #[case::colorless_for_all(
+        r#"{"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"ColorlessAsAnyColor"}}}}"#,
+        false
+    )]
+    fn en1_the_pieces_are_refused_where_they_mean_nothing(#[case] json: &str, #[case] valid: bool) {
+        let found = problems(json);
+        assert_eq!(found.is_empty(), valid, "{found:?}");
     }
 }
 

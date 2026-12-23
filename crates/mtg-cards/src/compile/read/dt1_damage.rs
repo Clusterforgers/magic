@@ -400,6 +400,7 @@ fn is_targeted(when: &TriggerPattern) -> bool {
     match when {
         TriggerPattern::BecomesTarget { .. } | TriggerPattern::PlayerBecomesTarget { .. } => true,
         TriggerPattern::AnyOf(patterns) => patterns.iter().all(is_targeted),
+        TriggerPattern::Batch(inner) => is_targeted(inner),
         _ => false,
     }
 }
@@ -412,6 +413,7 @@ fn by_opponents(when: &TriggerPattern) -> bool {
             by.0.contains(&Pred::ControlledBy(Ref::Opponents))
         }
         TriggerPattern::AnyOf(patterns) => patterns.iter().all(by_opponents),
+        TriggerPattern::Batch(inner) => by_opponents(inner),
         _ => false,
     }
 }
