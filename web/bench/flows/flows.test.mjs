@@ -4,10 +4,11 @@ import path from 'node:path'
 import { expect, test } from 'vitest'
 import { stepOf } from '../lib/play.mjs'
 import { order } from '../lib/table.mjs'
+import { HOLDOUT } from './holdout.mjs'
 import { SCREENS } from './screens.mjs'
 import { TABLE } from './table.mjs'
 
-const FLOWS = [...TABLE, ...SCREENS]
+const FLOWS = [...TABLE, ...SCREENS, ...HOLDOUT]
 const KINDS = [
   ...readFileSync(
     path.join(import.meta.dirname, '../../src/protocol/generated/DecisionKind.ts'),
