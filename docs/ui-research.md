@@ -149,3 +149,19 @@ Not found: how Arena or Magic Online lay out piles.
 Not found: how Arena or Magic Online run mulligans and votes.
 
 **Our table:** the strip says "Waiting for Cy", and the dwell keeps automatic passes from telling. Keep both. For choices every seat owes (opening hand, everyone discards, votes) the strip can name the seats still choosing, since owing is public; for priority it must not say more than now. [G]
+
+## 9. Going back and undo
+
+**Best known answer:** undo freely until something new is known or another player has acted; beyond that ask the table; confirm only what is rare and final.
+
+- Board Game Arena states the line: [no undo after hidden information, a random event or another player's action](https://en.boardgamearena.com/doc/BGA_Undo_policy). [D]
+- Magic Online takes back mana abilities [until one would reverse something on the stack or a card left a hidden zone](https://www.mtgo.com/getting-started/getting-started-tips-tricks). [D]
+- XMage returns to an earlier turn [only if all players agree](https://www.slightlymagic.net/forum/viewtopic.php?f=70&t=17294). [D] Opponents [often refuse, fearing that the game breaks](https://www.slightlymagic.net/forum/viewtopic.php?p=225416). [P, few posts]
+- Undo can leak: a player could [undo and learn that an opponent had a choice](https://en.boardgamearena.com/bug?id=30194); the fix asks for a confirm before the others react. [D]
+- Repeated dialogs stop being read: [three times fewer people noticed a change](https://usenix.org/conference/soups2014/proceedings/presentation/bravo-lillo) after repetition, [replicated](https://www.ndss-symposium.org/wp-content/uploads/2019/02/usec2019_02-1_Busse_paper.pdf). [M, strong, security warnings]
+- Yet rare, clear warnings work: [most people stopped at browser malware warnings](https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/akhawe). [M, 25 million warnings]
+- "Undo beats confirmation" is good advice with [little direct measurement](https://arxiv.org/pdf/2403.11756): people feel better, performance stays the same. [M, one study in virtual reality]
+
+Not found: a controlled count of errors under undo against confirmation.
+
+**Our table:** free mana undo, Cancel through the whole announcement, take-back and going back by consent, Concede confirmed. This is more than any game found and draws the line where the sources draw it. Keep. Three words for near things ("Undo", "Take back", "Back to Precombat main") need one family of labels that says what returns. [G]
