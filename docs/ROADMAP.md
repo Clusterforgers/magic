@@ -63,6 +63,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (r4e2) A static ability that gives replicate or emerge at its card's mana cost (Ian Chesterton): optional costs read the printed card, not the layered keywords
 - [ ] (un33c) Stickers left: named sticker kinds (Bird Gets the Worm, O-Saurus, Rocketship), "whenever you put a sticker" (Make a Splash), "with a name sticker on it", stickers kept through public zones
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
+- [ ] (inv4) Seeded bot games run without an invariant violation (`action_cost 1 2 267 --invariants`: a `Remembered` event with slot `~kept:base` names an object that has ceased to exist)
 - [ ] (t3c) DSL amounts for what an earlier effect did and for a cost's mana value, and a partner by creature type (Foul-Tongue Shriek, The Knight of Land Drops)
 - [ ] (cg1) Gate: every corpus card is Verified or played through manual clauses, fuzz games with a deck from each cluster pass every invariant, and a four-seat Commander game plays from the lobby to a winner in the web
 

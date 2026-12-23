@@ -2786,6 +2786,18 @@ impl Pass<'_> {
     /// Puts the items back as events; cards drawn by an event that was changed are the top cards in order.
     fn finish(self) -> Vec<Event> {
         let used = self.shield_events();
+        // A card a replacement put into a library is what a draw after it takes (Learn under Library of Leng).
+        let library_changed = self.slots.iter().any(|slot| {
+            !slot.applied.is_empty()
+                && matches!(
+                    slot.item,
+                    Item::One(Event::ZoneChanged {
+                        to: Zone::Library(_),
+                        ..
+                    })
+                )
+        });
+        let draws_changed = self.draws_changed || library_changed;
         let mut events: Vec<Event> = self
             .slots
             .into_iter()
@@ -2794,7 +2806,7 @@ impl Pass<'_> {
                 Item::Tokens(run) => run.into_iter().map(Event::TokenCreated).collect(),
             })
             .collect();
-        if self.draws_changed {
+        if draws_changed {
             lg1_draws::lg1_sequential_draws(self.state, &mut events);
         }
         w13a_moved::w13a_without_counters_on_moved(self.state, &mut events);

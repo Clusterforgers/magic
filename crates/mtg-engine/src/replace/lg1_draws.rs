@@ -87,6 +87,11 @@ fn lg1_step(state: &mut GameState, event: &Event) -> Event {
                 None => Event::DrewFromEmptyLibrary { player: *player },
             }
         }
+        // A shuffle a replacement left without its order is made here: a draw after it takes from the new order.
+        Event::LibraryShuffled { player, order } if order.is_empty() => Event::LibraryShuffled {
+            player: *player,
+            order: crate::mulligan::shuffled(state, 0, state.zone(Zone::Library(*player)).to_vec()),
+        },
         other => other.clone(),
     };
     // An event this batch cannot apply here leaves the library as it is; the batch's fold reports it.
