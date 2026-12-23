@@ -39,6 +39,18 @@ pub(crate) fn c7_untap_spent(state: &GameState, actives: &[PlayerId]) -> Vec<Eve
                 .any(|e| e.id == *id && e.duration == Duration::NextUntapStep)
         })
         .collect();
+    // So does one over a group of permanents of a player, whether or not it holds any of them down.
+    spent.extend(
+        state
+            .effects()
+            .iter()
+            .filter(|effect| effect.duration == Duration::NextUntapStep)
+            .filter(|effect| {
+                matches!(&effect.selector, crate::effects::Selector::Arriving(group)
+                    if group.whose(state).is_some_and(|player| actives.contains(&player)))
+            })
+            .map(|effect| effect.id),
+    );
     spent.sort();
     spent.dedup();
     // An untap limit through the next untap step of a player it names ends with that step.

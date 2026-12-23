@@ -795,6 +795,9 @@ pub enum Prohibited {
     Activate(Selector),
     /// Be the target of spells and abilities from the sources the selector picks (CR 115); every source when empty.
     BeTargeted(Selector),
+    /// Be countered by the spells and abilities the selector picks (CR 701.6), judged as the counter resolves: "Spells you
+    /// control can't be countered by blue or black spells".
+    BeCountered(Selector),
     /// Be the target of spells or abilities that can target only Walls: a specification whose every kind of object is a
     /// Wall.
     BeTargetedByWallsOnly,

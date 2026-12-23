@@ -11,13 +11,15 @@
           "Spell": {
             "effects": [
               {
-                "Goad": {
-                  "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] }
+                "Bind": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] },
+                  "as": "those"
                 }
               },
+              { "Goad": { "what": { "Bound": "those" } } },
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] },
+                  "affected": { "Bound": "those" },
                   "mods": ["CantBlock"],
                   "duration": "UntilYourNextTurn"
                 }

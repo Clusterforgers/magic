@@ -10,7 +10,7 @@ use crate::triggers::step_matches;
 use crate::turn::Step;
 use mtg_cards::ability::ActivationKind;
 use mtg_cards::modify::Prohibited;
-use mtg_cards::refs::Selector;
+use mtg_cards::refs::{Pred, Selector};
 use mtg_cards::value::{Condition, CounterKind, TallyEvent};
 use mtg_core::ids::{ObjectId, PlayerId};
 
@@ -70,8 +70,15 @@ pub(crate) enum Doing {
     BecomeSuspected { object: ObjectId },
     /// A player becomes the monarch.
     BecomeMonarch { player: PlayerId },
-    /// `target` becomes the target of a spell or ability of `by`, controlled by `controller`.
-    BeTargeted { target: Target, by: ObjectRef },
+    /// `target` becomes the target of a spell or ability of `by`; `cast_by` is the player casting it when `by` is a card
+    /// whose cast is being announced, which is no spell on the stack yet.
+    BeTargeted {
+        target: Target,
+        by: ObjectRef,
+        cast_by: Option<PlayerId>,
+    },
+    /// `object` is countered by the spell or ability `by`.
+    BeCountered { object: ObjectId, by: ObjectRef },
     /// `object` becomes the target of a spell or ability that can target only Walls.
     BeTargetedByWallsOnly { object: ObjectId },
     /// `player` plays a land.
@@ -147,6 +154,52 @@ fn picks(
             .unwrap_or(false)
 }
 
+/// The rest of `selector` to judge a card by that `caster` is casting: the card is a spell of its caster (CR 601.2c: its
+/// targets are chosen with it on the stack), so what asks for a spell or its controller is settled here. None when that
+/// fails.
+fn as_a_spell(
+    state: &GameState,
+    ban: &Banned,
+    selector: &Selector,
+    source: ObjectRef,
+    caster: PlayerId,
+) -> Option<Selector> {
+    let scope = Scope::announcing(state, ban.controller, ban.source.unwrap_or(source));
+    let holds = |pred: &Pred| match pred {
+        Pred::Spell => Some(true),
+        Pred::Ability(_) => Some(false),
+        Pred::ControlledBy(who) => Some(
+            scope
+                .players(who)
+                .is_ok_and(|players| players.contains(&caster)),
+        ),
+        _ => None,
+    };
+    let mut rest = Vec::new();
+    for pred in &selector.0 {
+        match pred {
+            Pred::AnyOf(any) if any.iter().any(|each| holds(each).is_some()) => {
+                if any.iter().any(|each| holds(each) == Some(true)) {
+                    continue;
+                }
+                let open = any.iter().filter(|each| holds(each).is_none());
+                rest.push(Pred::AnyOf(open.cloned().collect()));
+            }
+            Pred::Not(inner) if holds(inner).is_some() => {
+                if holds(inner) == Some(true) {
+                    return None;
+                }
+            }
+            other => match holds(other) {
+                Some(true) => {}
+                Some(false) => return None,
+                None => rest.push(other.clone()),
+            },
+        }
+    }
+    Some(Selector(rest))
+}
+
 /// The player an object's action is charged to: its controller on the battlefield, its owner elsewhere.
 fn holder(state: &GameState, object: ObjectId) -> Option<PlayerId> {
     controller_of(state, object).or_else(|| state.object(object).map(GameObject::owner))
@@ -218,12 +271,27 @@ fn applies(state: &GameState, ban: &Banned, doing: Doing) -> bool {
         (Prohibited::BeTargetedByWallsOnly, Doing::BeTargetedByWallsOnly { object }) => {
             covers(who, None, Some(object))
         }
-        (Prohibited::BeTargeted(by), Doing::BeTargeted { target, by: source }) => {
+        (
+            Prohibited::BeTargeted(by),
+            Doing::BeTargeted {
+                target,
+                by: source,
+                cast_by,
+            },
+        ) => {
             let (player, object) = match target {
                 Target::Player(p) => (Some(p), None),
                 Target::Object(o) => (None, Some(o.id)),
             };
-            covers(who, player, object) && picks(state, ban, by, source)
+            covers(who, player, object)
+                && match cast_by {
+                    Some(caster) => as_a_spell(state, ban, by, source, caster)
+                        .is_some_and(|by| picks(state, ban, &by, source)),
+                    None => picks(state, ban, by, source),
+                }
+        }
+        (Prohibited::BeCountered(by), Doing::BeCountered { object, by: source }) => {
+            covers(who, None, Some(object)) && picks(state, ban, by, source)
         }
         (
             Prohibited::R111CastOrPlay(cards),

@@ -95,7 +95,7 @@ fn a_may_asks_the_player_it_names_and_does_its_effects_only_on_a_yes(
         pid(decider),
         "the player the effect names answers"
     );
-    assert_eq!(options.text, if aimed { "" } else { "Draw a card?" });
+    assert_eq!(options.text, "Draw a card?");
     let (before, mine) = (hand(&driver, decider), hand(&driver, 0));
     driver.answer(Answer::YesNo(YesNoChoice(yes)))?;
     settle(&mut driver)?;

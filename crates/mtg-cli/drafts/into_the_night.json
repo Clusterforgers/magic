@@ -23,14 +23,33 @@
               },
               {
                 "Discard": {
-                  "count": { "Count": [{ "Is": { "Bound": "chosen" } }] },
+                  "count": { "Count": [{ "Is": { "Bound": "chosen" } }, { "In": "Hand" }] },
                   "filter": [{ "Is": { "Bound": "chosen" } }],
                   "as": "discarded"
                 }
               },
               {
                 "Draw": {
-                  "count": { "Sum": [{ "Count": [{ "Is": { "Bound": "discarded" } }] }, 1] }
+                  "count": {
+                    "Sum": [
+                      {
+                        "Count": [
+                          { "Is": { "Bound": "discarded" } },
+                          {
+                            "AnyOf": [
+                              { "In": "Battlefield" },
+                              { "In": "Hand" },
+                              { "In": "Library" },
+                              { "In": "Graveyard" },
+                              { "In": "Exile" },
+                              { "In": "Stack" }
+                            ]
+                          }
+                        ]
+                      },
+                      1
+                    ]
+                  }
                 }
               }
             ]

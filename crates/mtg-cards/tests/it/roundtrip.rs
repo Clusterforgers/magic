@@ -841,6 +841,14 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
             bind: None
         }),
         (who(), amount()).prop_map(|(who, count)| Effect::Scry { who, count }),
+        (reference(), who(), amount(), bound_name()).prop_map(|(who, of, count, bind)| {
+            Effect::PlayerLooksAtTop {
+                who,
+                of,
+                count,
+                bind,
+            }
+        }),
         (who(), amount(), bound_name()).prop_map(|(who, count, bind)| Effect::LookAtTop {
             who,
             count,
@@ -1037,7 +1045,8 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
             bind: None,
             kept: None,
         }),
-        who().prop_map(|who| Effect::Proliferate { who }),
+        (who(), proptest::option::of(Just("it".to_owned())))
+            .prop_map(|(who, bind)| Effect::Proliferate { who, bind }),
         reference().prop_map(|what| Effect::Goad { what }),
         (
             who(),

@@ -442,7 +442,7 @@ pub(crate) fn activation(
     };
     // A player who does not control the permanent can neither tap it nor give it up as a cost (CR 602.2).
     let foreign = controller_of_object(state, object) != player;
-    if (rules.is_mana_ability() && !crate::r281_mana_at_priority::r281_at_priority(rules))
+    if (rules.is_mana_ability() && !crate::r281_mana_at_priority::mana_announced(rules))
         || (foreign && (price.tap || price.untap || price.leaves != Leaves::Stays))
     {
         return Never;
@@ -872,25 +872,32 @@ fn face_options(
 }
 
 /// The abilities offered and explained while split second forbids every activation but mana abilities (`silenced`):
-/// none is offered, and each one that could be activated says so.
+/// only mana abilities are offered (CR 702.61a), and each other one that could be activated says so.
 fn silence(
     state: &GameState,
     silenced: bool,
     (abilities, inactive): (Vec<AbilityRef>, Vec<InactiveAbility>),
 ) -> (Vec<AbilityRef>, Vec<InactiveAbility>) {
     match crate::why::split_second(state).filter(|_| silenced) {
-        Some(why) => (
-            Vec::new(),
-            abilities
-                .into_iter()
-                .map(|ability| InactiveAbility {
-                    ability,
-                    reason: Unplayable::Restricted,
-                    why: Some(why.clone()),
-                })
-                .chain(inactive)
-                .collect(),
-        ),
+        Some(why) => {
+            let (mana, others): (Vec<AbilityRef>, Vec<AbilityRef>) =
+                abilities.into_iter().partition(|ability| {
+                    crate::ability_reader::ability(state, *ability)
+                        .is_some_and(|rules| rules.is_mana_ability())
+                });
+            (
+                mana,
+                others
+                    .into_iter()
+                    .map(|ability| InactiveAbility {
+                        ability,
+                        reason: Unplayable::Restricted,
+                        why: Some(why.clone()),
+                    })
+                    .chain(inactive)
+                    .collect(),
+            )
+        }
         None => (abilities, inactive),
     }
 }
@@ -1054,7 +1061,11 @@ pub(crate) fn priority_options(state: &GameState, player: PlayerId) -> PriorityO
         can_act: can_act(
             &playable_lands,
             &castable,
-            &abilities,
+            &abilities
+                .iter()
+                .copied()
+                .filter(|ability| !crate::r281_mana_at_priority::payment_mana(state, *ability))
+                .collect::<Vec<_>>(),
             &[
                 suspendable.as_slice(),
                 foretellable.as_slice(),

@@ -122,7 +122,10 @@ pub(super) fn r406_read(text: &str) -> Option<Ability> {
             what: Ref::Triggering,
             count: Amount::one(),
         },
-        _ => Effect::Proliferate { who: Ref::You },
+        _ => Effect::Proliferate {
+            who: Ref::You,
+            bind: None,
+        },
     };
     let mut lists = vec![vec![action.clone(), action.clone()]];
     for n in 1..=3_i32 {

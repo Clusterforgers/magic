@@ -15,6 +15,7 @@
               {
                 "SeparatePiles": {
                   "what": { "Bound": "top" },
+                  "face_down": "One",
                   "chooser": { "Bound": "opponent" },
                   "as": "chosen",
                   "rest_as": "other"

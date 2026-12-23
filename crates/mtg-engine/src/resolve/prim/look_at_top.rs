@@ -1,4 +1,5 @@
-//! `Effect::LookAtTop`: the controller looks at the top cards of a library and binds them.
+//! `Effect::LookAtTop` and `Effect::PlayerLooksAtTop`: the controller, or the player named, looks at the top cards of a
+//! library, which are bound.
 
 use mtg_cards::effect::Effect;
 
@@ -8,13 +9,27 @@ use crate::events::Event;
 use crate::library::{LibraryLooked, top_cards};
 use crate::resolve::{Cx, Next, ResolveError, Run};
 
-/// The controller looks at the top cards of the library of each player the effect names, in turn order, and the
-/// cards are bound to the name. Each library looked at is one `LibraryLooked` (only the controller learns the cards;
+/// The controller (the first player still in the game `PlayerLooksAtTop` names) looks at the top cards of the library of each player the effect names, in turn order, and the
+/// cards are bound to the name. Each library looked at is one `LibraryLooked` (only who looks learns the cards;
 /// the others see how many). A library shorter than the count is looked at whole and an empty one is no event;
 /// the name is bound either way, to the cards that were seen.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::LookAtTop { who, count, bind } = effect else {
-        return Err(wrong_effect("LookAtTop"));
+    let (looker, who, count, bind) = match effect {
+        Effect::LookAtTop { who, count, bind } => (Some(cx.controller()), who, count, bind),
+        Effect::PlayerLooksAtTop {
+            who,
+            of,
+            count,
+            bind,
+        } => {
+            let looker = cx
+                .scope
+                .players(who)?
+                .into_iter()
+                .find(|player| cx.state().is_alive(*player));
+            (looker, of, count, bind)
+        }
+        _ => return Err(wrong_effect("LookAtTop")),
     };
     let wanted = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(usize::MAX);
     let state = cx.state();
@@ -31,10 +46,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 .filter_map(|id| state.object(*id))
                 .map(|card| Target::Object(card.reference())),
         );
-        events.push(Event::LibraryLooked(LibraryLooked {
-            player: cx.controller(),
-            cards,
-        }));
+        if let Some(player) = looker {
+            events.push(Event::LibraryLooked(LibraryLooked { player, cards }));
+        }
     }
     Ok(Run::Done {
         events,

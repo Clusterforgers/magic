@@ -21,12 +21,30 @@ pub fn r281_at_priority(rules: &Ability) -> bool {
     rules.is_mana_ability() && plain_mana_ability(rules).is_none() && mana_shape(rules).is_none()
 }
 
+/// Whether `rules` is a mana ability whose cost takes other permanents or cards its player picks (Holdout Settlement,
+/// Springleaf Drum, Skirk Prospector): a payment picks them itself, and at priority the player announces it and picks.
+fn takes_picks(rules: &Ability) -> bool {
+    rules.is_mana_ability() && mana_shape(rules).is_some_and(|shape| !shape.picks.is_empty())
+}
+
+/// Whether `rules` is a mana ability offered at priority among the announced abilities: one no payment activates
+/// ([`r281_at_priority`]), or one that asks what its cost takes. It resolves at once (CR 605.3a, 605.3b).
+pub fn mana_announced(rules: &Ability) -> bool {
+    r281_at_priority(rules) || takes_picks(rules)
+}
+
+/// Whether the ability is a mana ability a payment activates itself: at priority it is offered and no reason to stop.
+pub fn payment_mana(state: &GameState, ability: AbilityRef) -> bool {
+    ability_reader::ability(state, ability)
+        .is_some_and(|rules| rules.is_mana_ability() && !r281_at_priority(&rules))
+}
+
 /// The player who keeps priority once the ability object `id` stops resolving: the controller of a mana ability that
 /// resolved at once; `None` for any other object.
 pub(crate) fn r281_keeps_priority(state: &GameState, id: ObjectId) -> Option<PlayerId> {
     let object = state.objects.get(&id)?;
     let ability = object.ability()?;
-    r281_at_priority(ability.rules()).then(|| object.controller())
+    mana_announced(ability.rules()).then(|| object.controller())
 }
 
 /// Ends the events of an activation, mana paid, with the start of its resolution when the ability put on the stack is a
@@ -40,7 +58,7 @@ pub(crate) fn r281_resolve_at_once(state: &GameState, events: &mut Vec<Event>) {
                 source: put.origin,
             };
             ability_reader::ability(state, address)
-                .is_some_and(|rules| r281_at_priority(&rules))
+                .is_some_and(|rules| mana_announced(&rules))
                 .then_some(put.object)
         }
         _ => None,
@@ -50,7 +68,7 @@ pub(crate) fn r281_resolve_at_once(state: &GameState, events: &mut Vec<Event>) {
     }
 }
 
-/// The mana abilities of this kind `player` may activate while paying for `paying` (CR 601.2g): each one offered at
+/// The mana abilities no payment activates itself that `player` may activate while paying for `paying` (CR 601.2g): each one offered at
 /// priority now but the ability being paid for; none while a resolution is under way, whose cast asks its payment in
 /// the middle of it. A discard cost may not take the card `aside` of the cast being paid for.
 pub(crate) fn r281_while_paying(

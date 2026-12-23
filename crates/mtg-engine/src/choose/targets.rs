@@ -404,10 +404,32 @@ pub(crate) fn legal_from(
         snapshots: &scope.snapshots,
         r6097_colorless: false,
     };
+    // A card named by no kind of ability is one whose cast is being announced, from wherever it lies.
+    let cast_by = state
+        .object(source.id)
+        .filter(|card| {
+            by.is_none()
+                && card.counter() == source.counter
+                && !matches!(
+                    card.zone(),
+                    crate::zones::Zone::Stack | crate::zones::Zone::Battlefield
+                )
+        })
+        .map(|_| controller);
+    let forbidden = |target: Target| {
+        crate::prohibit::forbidden(
+            state,
+            crate::prohibit::Doing::BeTargeted {
+                target,
+                by: source,
+                cast_by,
+            },
+        )
+    };
     legal.retain(|target| match target {
         Target::Object(object) => {
             !crate::w17b_statics::w17b_shielded_in_graveyard(state, object.id)
-                && !forbidden_target(state, Target::Object(*object), source)
+                && !forbidden(Target::Object(*object))
                 && !r377_walls_shut_out(state, &spec.what, object.id)
                 && (!crate::attach::r3034_aura_spell(state, source.id)
                     || !crate::characteristics::r3034_cant_be_enchanted(state, object.id))
@@ -420,7 +442,7 @@ pub(crate) fn legal_from(
                 && !keywords::hexproof::ep23_player_hexproof_from(
                     state, *player, source.id, controller,
                 )
-                && !forbidden_target(state, Target::Player(*player), source)
+                && !forbidden(Target::Player(*player))
                 && !keywords::protected_from(state, keywords::Holder::Player(*player), origin)
         }
     });
@@ -449,11 +471,6 @@ fn r377_walls_only(what: &Targetable) -> bool {
         Targetable::Together { what, .. } => r377_walls_only(what),
         _ => false,
     }
-}
-
-/// Whether a prohibition keeps the spell or ability of `by` from targeting `target` (`GameRule::Cant`).
-fn forbidden_target(state: &GameState, target: Target, by: ObjectRef) -> bool {
-    crate::prohibit::forbidden(state, crate::prohibit::Doing::BeTargeted { target, by })
 }
 
 /// Whether `target` is among the legal targets of `spec`.

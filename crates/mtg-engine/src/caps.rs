@@ -284,6 +284,7 @@ const RUNS: &[&str] = &[
     "Effect.Mill",
     "Effect.Scry",
     "Effect.LookAtTop",
+    "Effect.PlayerLooksAtTop",
     "Effect.LookAtHand",
     "Effect.LookAtFaceDown",
     "Effect.Reveal",
@@ -765,6 +766,7 @@ const RUNS: &[&str] = &[
     "Rule.CountersRemain",
     "Rule.Cant",
     "Rule.Cant.Activate",
+    "Rule.Cant.BeCountered",
     "Rule.Cant.BeTargeted",
     "Rule.Cant.BeTargetedByWallsOnly",
     "Rule.Cant.PlayLand",
@@ -1550,6 +1552,7 @@ mod tests {
     #[case::milling("Effect.Mill", true)]
     #[case::scrying("Effect.Scry", true)]
     #[case::looking_at_the_top("Effect.LookAtTop", true)]
+    #[case::a_player_looking_at_the_top("Effect.PlayerLooksAtTop", true)]
     #[case::looking_at_a_hand("Effect.LookAtHand", true)]
     #[case::looking_at_a_face_down_permanent("Effect.LookAtFaceDown", true)]
     #[case::revealing("Effect.Reveal", true)]

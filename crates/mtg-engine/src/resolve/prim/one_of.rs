@@ -2,7 +2,7 @@
 
 use mtg_cards::effect::Effect;
 
-use super::w2d_villainous::w2d_label;
+use super::w2d_villainous::w2d_option;
 use super::wrong_effect;
 use crate::characteristics::controller_of;
 use crate::choose::{OptionChooser, Optioned, pick_options};
@@ -39,7 +39,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         player,
         options: offered
             .iter()
-            .map(|at| w2d_label(&options[*at], &format!("Option {}", at + 1)))
+            .map(|at| {
+                let fallback = format!("Option {}", at + 1);
+                w2d_option(cx, player, &options[*at], &fallback)
+            })
             .collect(),
         text: "Choose one.".to_owned(),
     };
@@ -102,6 +105,7 @@ mod tests {
     use mtg_core::ids::PlayerId;
     use rstest::rstest;
 
+    use super::super::w2d_villainous::w2d_label;
     use super::*;
     use crate::choose::{Choice, ChoiceOption};
     use crate::decision::DecisionKind;
@@ -148,9 +152,9 @@ mod tests {
         assert_eq!(
             options.options,
             [
-                ChoiceOption::Label("Draw a card".to_owned()),
-                ChoiceOption::Label("Gain 3 life".to_owned()),
-                ChoiceOption::Label("Lose 2 life".to_owned())
+                ChoiceOption::Label("Source's controller draws a card".to_owned()),
+                ChoiceOption::Label("Source's controller gains 3 life".to_owned()),
+                ChoiceOption::Label("Source's controller loses 2 life".to_owned())
             ]
         );
     }

@@ -71,12 +71,23 @@ fn cant_cast(who: Value, filter: Value) -> Value {
 
 /// The two steps of detaining the permanents for the duration, both halves or only the combat half.
 fn detain(what: Value, duration: &str, whole: bool) -> Value {
+    // A group is bound first: the permanents detained are those and no later ones (CR 611.2c, 701.35a).
+    let group = what.get("Each").is_some().then(|| what.clone());
+    let what = if group.is_some() {
+        json!({ "Bound": "those" })
+    } else {
+        what
+    };
     let held = vec![
         ("affected", what.clone()),
         ("mods", json!(["CantAttack", "CantBlock"])),
         ("duration", json!(duration)),
     ];
-    let mut steps = vec![object_of("Continuous", held)];
+    let mut steps: Vec<Value> = group
+        .map(|group| json!({ "Bind": { "what": group, "as": "those" } }))
+        .into_iter()
+        .collect();
+    steps.push(object_of("Continuous", held));
     if whole {
         let action = json!({ "ActivateKind": { "kind": "Every" } });
         steps.push(rule(

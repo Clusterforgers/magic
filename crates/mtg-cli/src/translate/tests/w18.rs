@@ -46,14 +46,16 @@ fn contact() -> Value {
 fn cone() -> Value {
     let tap =
         json!({"Tap": {"what": {"Each": [{"Type": "Creature"}, {"ControlledBy": "Opponents"}]}}});
-    let stay = json!({"Continuous": {"affected": {"Each": [{"Type": "Creature"}, {"ControlledBy": "Opponents"}]},
+    let those = json!({"Bind": {"what": {"Each": [{"Type": "Creature"}, {"ControlledBy": "Opponents"}]}, "as": "those"}});
+    let tap_those = json!({"Tap": {"what": {"Bound": "those"}}});
+    let stay = json!({"Continuous": {"affected": {"Bound": "those"},
         "duration": "NextUntapStep", "mods": ["DoesntUntap"]}});
     let enter = json!({"Shield": {"by": "Tapped", "duration": "UntilYourNextTurn",
         "when": {"Enters": {"what": [{"Type": "Creature"}, {"ControlledBy": "Opponents"}]}}}});
     json!([{"Spell": {"effects": [{"RollDice": {"sides": 20, "results": [
         {"from": 1, "to": 9, "effects": [tap]},
-        {"from": 10, "to": 19, "effects": [tap, stay]},
-        {"from": 20, "to": 20, "effects": [tap, stay, enter]}
+        {"from": 10, "to": 19, "effects": [those, tap_those, stay]},
+        {"from": 20, "to": 20, "effects": [those, tap_those, stay, enter]}
     ]}}]}}])
 }
 

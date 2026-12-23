@@ -146,13 +146,25 @@ mod tests {
 
     #[test]
     fn effects_of_no_action_have_no_words() {
-        assert!(text(&[Effect::Proliferate { who: Ref::You }], |_| None).is_none());
+        assert!(
+            text(
+                &[Effect::Proliferate {
+                    who: Ref::You,
+                    bind: None
+                }],
+                |_| None
+            )
+            .is_none()
+        );
     }
 
     #[test]
     fn wording_effects_that_are_no_action_is_cheap() {
         // A view words every ability of every object on every event; expanding templates per call made a game crawl.
-        let effects = [Effect::Proliferate { who: Ref::You }];
+        let effects = [Effect::Proliferate {
+            who: Ref::You,
+            bind: None,
+        }];
         let started = std::time::Instant::now();
         for _ in 0..20_000 {
             assert!(text(&effects, |_| None).is_none());

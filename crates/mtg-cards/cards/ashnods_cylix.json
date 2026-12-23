@@ -12,7 +12,14 @@
             "cost": [{ "Mana": "{3}" }, "Tap"],
             "targets": [{ "what": "Player" }],
             "effects": [
-              { "LookAtTop": { "who": { "Target": 0 }, "count": 3, "as": "top" } },
+              {
+                "PlayerLooksAtTop": {
+                  "who": { "Target": 0 },
+                  "of": { "Target": 0 },
+                  "count": 3,
+                  "as": "top"
+                }
+              },
               {
                 "Choose": {
                   "who": { "Target": 0 },

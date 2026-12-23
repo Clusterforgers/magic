@@ -6,6 +6,7 @@ import type {
   Event,
   EventView,
   HiddenEvent,
+  LaterArrivals,
   RuleEffect,
   Snapshot,
   StateRule,
@@ -925,6 +926,10 @@ function objects(...ids: number[]): ContinuousEffect['selector'] {
   return { Objects: ids.map((id) => ({ id, counter: 0 })) }
 }
 
+function group(what: unknown[]): LaterArrivals {
+  return { what, controller: 0, source: { id: 2, counter: 0 } }
+}
+
 function ruleEffect(
   rule: RuleEffect['rule'],
   duration: RuleEffect['duration'],
@@ -1233,6 +1238,22 @@ describe('events with more than one shape', () => {
       'Creatures controlled by Bo become white and black while Jace Beleren stays',
     ],
     [
+      effect(
+        { Arriving: group([{ Type: 'Creature' }, { ControlledBy: 'You' }]) },
+        { AddType: 'Artifact' },
+        'UntilEndOfTurn',
+      ),
+      'Creatures Ana controls become artifact too until end of turn',
+    ],
+    [
+      effect(
+        { Arriving: group([{ Type: 'Creature' }, { Not: { Subtype: 'Wall' } }]) },
+        { AddType: 'Artifact' },
+        'UntilEndOfTurn',
+      ),
+      'What Hill Giant names become artifact too until end of turn',
+    ],
+    [
       effect(objects(2), { AddColors: 0b00100 }, 'UntilEndOfTurn'),
       'Hill Giant becomes black in addition to its other colors until end of turn',
     ],
@@ -1537,6 +1558,26 @@ describe('events with more than one shape', () => {
     [
       ruleEffect({ MustAttack: [{ id: 1, counter: 0 }] }, 'UntilEndOfTurn'),
       'Grizzly Bears must attack if able until end of turn',
+    ],
+    [
+      ruleEffect(
+        {
+          Arriving: {
+            rule: { MustBlock: [] },
+            group: group([{ Type: 'Creature' }, { ControlledBy: 'Opponents' }]),
+            attacked: null,
+          },
+        },
+        'UntilEndOfTurn',
+      ),
+      "Creatures Ana's opponents control must block if able until end of turn",
+    ],
+    [
+      ruleEffect(
+        { Arriving: { rule: { MustAttackPlayers: [] }, group: group([{ Type: 'Creature' }]), attacked: 1 } },
+        'UntilEndOfTurn',
+      ),
+      'Creatures must attack Bo if able until end of turn',
     ],
     [
       ruleEffect(

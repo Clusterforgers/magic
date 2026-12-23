@@ -229,6 +229,11 @@ pub fn variants(ability: &Ability) -> Vec<String> {
     if let Some(texts) = super::r408_pact::r408_pact_variants(ability, variants) {
         return texts;
     }
+    if let Some(texts) = super::fm4_those::fm4_bound_texts(ability, variants)
+        && !texts.is_empty()
+    {
+        return texts;
+    }
     if let Ability::Activated {
         limit: Some(Limit::PowerUp),
         ..
@@ -656,11 +661,24 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// sentence, "deals damage equal to its power").
 pub fn written_variants(ability: &Ability) -> Vec<String> {
     super::written_memo::whole(ability, |ability| {
-        let mut texts = written_variants_all(ability);
-        super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
-        said_again(&mut texts);
+        if let Some(texts) = super::fm4_those::fm4_bound_texts(ability, written_variants_checked)
+            && !texts.is_empty()
+        {
+            return texts;
+        }
+        let mut texts = written_variants_checked(ability);
+        super::fm4_those::fm4_keep_group(ability, &mut texts);
         texts
     })
+}
+
+/// [`written_variants`] before "those creatures" is told apart from the group said again.
+fn written_variants_checked(ability: &Ability) -> Vec<String> {
+    let mut texts = written_variants_all(ability);
+    super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
+    super::fm4_discards::fm4_say_graveyard(ability, &mut texts);
+    said_again(&mut texts);
+    texts
 }
 
 /// The wordings that only say a written one again: "that much life" for an amount said before, "put that card onto the
@@ -2278,7 +2296,7 @@ fn is_imperative(effect: &Effect) -> bool {
             effect,
             Effect::Scry { who: Ref::You, .. }
                 | Effect::Surveil { who: Ref::You, .. }
-                | Effect::Proliferate { who: Ref::You }
+                | Effect::Proliferate { who: Ref::You, .. }
                 | Effect::Venture { who: Ref::You, .. }
                 | Effect::OpenAttraction { who: Ref::You, .. }
                 | Effect::RollToVisit { who: Ref::You }
@@ -3856,7 +3874,7 @@ impl Writer<'_> {
                 count,
                 ..
             } => format!("surveil {}", points_text(count)?),
-            Effect::Proliferate { who: Ref::You } => "proliferate".to_owned(),
+            Effect::Proliferate { who: Ref::You, .. } => "proliferate".to_owned(),
             Effect::Incubate { who, count } => match who {
                 Ref::You => format!("incubate {}", points_text(count)?),
                 _ => format!("{} {}", self.player(who)?, self.predicate(effect, true)?),

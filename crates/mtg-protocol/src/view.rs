@@ -233,7 +233,7 @@ pub struct ActivatedView {
     #[ts(as = "Option<bool>", optional)]
     pub mana: bool,
     /// Whether it is a mana ability activated at priority like any other ability (one that also rolls a die, discards or
-    /// untaps): `PriorityOptions.abilities` offers it, and no payment taps it.
+    /// untaps, or whose cost asks which permanents to tap or sacrifice): `PriorityOptions.abilities` offers it.
     #[serde(default, skip_serializing_if = "is_false")]
     #[ts(as = "Option<bool>", optional)]
     pub announced: bool,

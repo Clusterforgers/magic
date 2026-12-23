@@ -4947,6 +4947,17 @@ impl Walker<'_> {
                     w.scope.numbers.insert(format!("{name}~moved"));
                 }
             }
+            Effect::PlayerLooksAtTop {
+                who,
+                of,
+                count,
+                bind,
+            } => {
+                w.at("who", |w| w.reference(who, Kind::Player));
+                w.at("of", |w| w.reference(of, Kind::Player));
+                w.at("count", |w| w.amount(count));
+                w.at("as", |w| w.bind(bind, Kind::Object));
+            }
             Effect::LookAtTop { who, count, bind } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("count", |w| w.amount(count));
@@ -5515,6 +5526,12 @@ impl Walker<'_> {
                 w.at("what", |w| w.reference(what, Kind::Object));
                 w.at("against", |w| w.reference(against, Kind::Player));
             }
+            Effect::Proliferate { who, bind } => {
+                w.at("who", |w| w.reference(who, Kind::Player));
+                if let Some(name) = bind {
+                    w.at("as", |w| w.bind(name, Kind::Object));
+                }
+            }
             Effect::MyriadCopies { of, bind } => {
                 w.at("of", |w| w.reference(of, Kind::Object));
                 if let Some(name) = bind {
@@ -5524,7 +5541,7 @@ impl Walker<'_> {
             Effect::Shuffle { who }
             | Effect::WinGame { who }
             | Effect::LoseGame { who }
-            | Effect::Proliferate { who }
+
             | Effect::BecomeMonarch { who }
             | Effect::ReduceSpeed { who }
             | Effect::RingTempts { who }
@@ -5719,6 +5736,7 @@ impl Walker<'_> {
                 chooser,
                 chosen_as,
                 rest_as,
+                ..
             } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("what", |w| w.reference(what, Kind::Object));
@@ -7706,6 +7724,7 @@ impl Walker<'_> {
             Prohibited::ActivateKind { sources, .. }
             | Prohibited::Activate(sources)
             | Prohibited::PlayLands(sources)
+            | Prohibited::BeCountered(sources)
             | Prohibited::BeTargeted(sources) => {
                 self.at("action", |w| w.selector(sources));
             }

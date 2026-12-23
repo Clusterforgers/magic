@@ -32,17 +32,17 @@
                       "to": 19,
                       "effects": [
                         {
-                          "Tap": {
+                          "Bind": {
                             "what": {
                               "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }]
-                            }
+                            },
+                            "as": "those"
                           }
                         },
+                        { "Tap": { "what": { "Bound": "those" } } },
                         {
                           "Continuous": {
-                            "affected": {
-                              "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }]
-                            },
+                            "affected": { "Bound": "those" },
                             "mods": ["DoesntUntap"],
                             "duration": "NextUntapStep"
                           }
@@ -54,17 +54,17 @@
                       "to": 20,
                       "effects": [
                         {
-                          "Tap": {
+                          "Bind": {
                             "what": {
                               "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }]
-                            }
+                            },
+                            "as": "those"
                           }
                         },
+                        { "Tap": { "what": { "Bound": "those" } } },
                         {
                           "Continuous": {
-                            "affected": {
-                              "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }]
-                            },
+                            "affected": { "Bound": "those" },
                             "mods": ["DoesntUntap"],
                             "duration": "NextUntapStep"
                           }

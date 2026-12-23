@@ -13,14 +13,20 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
-                "Continuous": {
-                  "affected": {
+                "Bind": {
+                  "what": {
                     "Each": [
                       { "ControlledBy": "Opponents" },
                       { "Not": { "Type": "Land" } },
                       { "Compare": { "stat": "ManaValue", "op": "Le", "to": 4 } }
                     ]
                   },
+                  "as": "those"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Bound": "those" },
                   "mods": ["CantAttack", "CantBlock"],
                   "duration": "UntilYourNextTurn"
                 }
@@ -29,13 +35,7 @@
                 "Rule": {
                   "rule": {
                     "Cant": {
-                      "who": {
-                        "Each": [
-                          { "ControlledBy": "Opponents" },
-                          { "Not": { "Type": "Land" } },
-                          { "Compare": { "stat": "ManaValue", "op": "Le", "to": 4 } }
-                        ]
-                      },
+                      "who": { "Bound": "those" },
                       "action": { "ActivateKind": { "kind": "Every" } }
                     }
                   },

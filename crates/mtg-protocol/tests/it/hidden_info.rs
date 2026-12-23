@@ -2967,3 +2967,88 @@ fn a_fabricate_is_public_and_the_blessing_it_brings_is_told_to_every_seat(
         }
     }
 }
+
+#[rstest]
+#[case::the_opponent_separates("Sauron's Ransom", 1, 0, 1)]
+#[case::a_target_opponent_separates("Fortune's Favor", 1, 0, 1)]
+#[case::the_caster_separates("Riddles in the Dark", 0, 1, 1)]
+fn a_face_down_pile_is_absent_from_what_its_chooser_and_the_others_are_sent(
+    #[case] spell: &str,
+    #[case] separator: usize,
+    #[case] chooser: usize,
+    #[case] down: usize,
+    #[values(2, 4)] seats: usize,
+) {
+    use mtg_engine::choose::OptionChoice;
+    use mtg_engine::decision::Answer;
+    let library = [
+        "Serra Angel",
+        "Grizzly Bears",
+        "Plains",
+        "Swamp",
+        "Mountain",
+    ];
+    let lands = ["island", "swamp"].into_iter().cycle().take(6).map(|name| {
+        mtg_testkit::ready(match name {
+            "island" => mtg_testkit::cards::island(),
+            _ => mtg_testkit::cards::swamp(),
+        })
+    });
+    let scenario = search_table(seats, spell, &library).battlefield(0, lands);
+    let mut driver = mtg_testkit::Driver::from_scenario(scenario).unwrap();
+    let (before, from) = (driver.state().clone(), driver.engine().events().len());
+    driver.begin_cast(spell).unwrap();
+    let looked: Vec<ObjectId> = driver
+        .state()
+        .zone(Zone::Library(PlayerId(0)))
+        .iter()
+        .rev()
+        .take(4)
+        .copied()
+        .collect();
+    let mut hidden = BTreeMap::new();
+    let (mut checked, mut separated) = (false, 0);
+    for _ in 0..40 {
+        let asked = driver.decision().unwrap().clone();
+        let answer = match &asked.kind {
+            DecisionKind::PayMana(_) => Answer::PayMana(mtg_engine::decision::PayChoice::Auto),
+            DecisionKind::ChooseTargets(options) => {
+                Answer::ChooseTargets(mtg_engine::choose::TargetChoice::Targets(vec![
+                    options.legal[0],
+                ]))
+            }
+            DecisionKind::ChooseCards(options) if options.from.len() == 4 => {
+                if separator == 1 {
+                    assert_ne!(asked.player, PlayerId(0));
+                } else {
+                    assert_eq!(asked.player, PlayerId(0));
+                }
+                separated = asked.player.index();
+                hidden = named_hidden(&driver, &looked[..down]);
+                Answer::ChooseCards(mtg_engine::choose::CardsChoice(looked[..down].to_vec()))
+            }
+            DecisionKind::ChooseOption(options) if !hidden.is_empty() => {
+                assert_eq!(asked.player == PlayerId(0), chooser == 0);
+                let batches = batches_of(&before, &driver, from, seats);
+                for (seat, batch) in batches.iter().enumerate() {
+                    if seat != separated {
+                        assert_clean(batch, &hidden);
+                        assert!(!listed(&driver, seat, &looked[..down]).contains(&true));
+                    }
+                }
+                let labels = serde_json::to_string(&options.options).unwrap();
+                assert!(labels.contains("1 face-down card"), "{labels}");
+                assert!(!labels.contains("Serra Angel"), "{labels}");
+                assert!(labels.contains("Grizzly Bears"), "{labels}");
+                checked = true;
+                Answer::ChooseOption(OptionChoice(0))
+            }
+            _ => mtg_testkit::Driver::passive_answer(&asked),
+        };
+        driver.answer(answer).unwrap();
+        if checked {
+            break;
+        }
+    }
+    assert!(checked, "a pile was chosen");
+}
