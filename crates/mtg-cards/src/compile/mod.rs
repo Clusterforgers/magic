@@ -37,6 +37,8 @@ pub use keywords::quality_word as protection_quality_word;
 pub use keywords::read as read_keyword;
 pub use keywords::read_all as read_keywords;
 pub(crate) use keywords::split_items;
+/// The limits a text sets on the spell cast, set on the spell.
+pub use read::mp1_spells::limited as mp1_limited;
 pub use read::subtypes::creature_types;
 pub use read::{
     AskedPlace, BlockPlan, all_groups, asked_clause, block_plan, by_hand_event, champion_line,
@@ -47,8 +49,6 @@ pub use read::{
     same_written_text, static_pair_texts, subject_group, target_phrases, without_header,
     written_variants,
 };
-/// The limits a text sets on the spell cast, set on the spell.
-pub use read::mp1_spells::limited as mp1_limited;
 
 /// Reads a dungeon room's text as a clause of this kind, with no face of its own.
 pub fn w11d_room_clause(text: &str, kind: ClauseKind) -> Option<Ability> {

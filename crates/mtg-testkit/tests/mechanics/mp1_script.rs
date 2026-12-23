@@ -111,9 +111,7 @@ impl Play<'_> {
             }
             (DecisionKind::ChooseOption(options), "opt") => {
                 let at = options.options.iter().position(|option| {
-                    serde_json::to_string(option)
-                        .unwrap()
-                        .contains(rest.trim())
+                    serde_json::to_string(option).unwrap().contains(rest.trim())
                 });
                 Answer::ChooseOption(OptionChoice(
                     at.unwrap_or_else(|| panic!("no option {rest} in {options:?}")),
@@ -327,9 +325,7 @@ impl Play<'_> {
                     .permanents(name, Some(seat(first)))
                     .into_iter()
                     .filter_map(|id| characteristics(self.driver.state(), id))
-                    .map(|now| {
-                        format!("{}/{}", now.power.unwrap_or(0), now.toughness.unwrap_or(0))
-                    })
+                    .map(|now| format!("{}/{}", now.power.unwrap_or(0), now.toughness.unwrap_or(0)))
                     .collect();
                 assert!(!sizes.is_empty(), "{line}: not there");
                 if let Some(size) = size {

@@ -103,7 +103,10 @@ mod tests {
         else {
             panic!("one trigger, got {added:?}");
         };
-        assert_eq!(*intervening_if, Some(crate::mp1_given_costs::was_paid(PaidKeyword::Offspring)));
+        assert_eq!(
+            *intervening_if,
+            Some(crate::mp1_given_costs::was_paid(PaidKeyword::Offspring))
+        );
         let [
             Effect::CreateToken {
                 token: TokenRef::CopyOf { except, .. },

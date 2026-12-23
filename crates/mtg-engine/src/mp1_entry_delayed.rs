@@ -142,10 +142,7 @@ mod tests {
 
     #[test]
     fn the_riders_of_warp_set_up_and_those_of_sneak_do_not() {
-        assert_eq!(
-            ways(&mtg_cards::alt_riders::warp_riders()),
-            [CastWay::Warp]
-        );
+        assert_eq!(ways(&mtg_cards::alt_riders::warp_riders()), [CastWay::Warp]);
         assert_eq!(ways(&mtg_cards::alt_riders::sneak_riders()), []);
     }
 }

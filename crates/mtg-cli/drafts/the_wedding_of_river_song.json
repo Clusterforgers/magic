@@ -9,17 +9,9 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [
-              {
-                "what": "Opponent"
-              }
-            ],
+            "targets": [{ "what": "Opponent" }],
             "effects": [
-              {
-                "Draw": {
-                  "count": 2
-                }
-              },
+              { "Draw": { "count": 2 } },
               {
                 "May": {
                   "effects": [
@@ -27,138 +19,61 @@
                       "Choose": {
                         "from": {
                           "Each": [
-                            {
-                              "In": "Hand"
-                            },
-                            {
-                              "OwnedBy": "You"
-                            },
-                            {
-                              "Not": {
-                                "Type": "Land"
-                              }
-                            }
+                            { "In": "Hand" },
+                            { "OwnedBy": "You" },
+                            { "Not": { "Type": "Land" } }
                           ]
                         },
                         "as": "mine"
                       }
                     },
-                    {
-                      "Exile": {
-                        "what": {
-                          "Bound": "mine"
-                        },
-                        "as": "mine_exiled"
-                      }
-                    },
+                    { "Exile": { "what": { "Bound": "mine" }, "as": "mine_exiled" } },
                     {
                       "PutCounters": {
-                        "on": {
-                          "Bound": "mine_exiled"
-                        },
-                        "counter": {
-                          "Other": "time"
-                        },
+                        "on": { "Bound": "mine_exiled" },
+                        "counter": { "Other": "time" },
                         "count": {
-                          "Stat": {
-                            "of": {
-                              "Bound": "mine_exiled"
-                            },
-                            "stat": "ManaValue"
-                          }
+                          "Stat": { "of": { "Bound": "mine_exiled" }, "stat": "ManaValue" }
                         }
                       }
                     },
-                    {
-                      "GainSuspend": {
-                        "what": {
-                          "Bound": "mine_exiled"
-                        },
-                        "unless_has": true
-                      }
-                    }
+                    { "GainSuspend": { "what": { "Bound": "mine_exiled" }, "unless_has": true } }
                   ]
                 }
               },
-              {
-                "Draw": {
-                  "who": {
-                    "Target": 0
-                  },
-                  "count": 2
-                }
-              },
+              { "Draw": { "who": { "Target": 0 }, "count": 2 } },
               {
                 "May": {
-                  "who": {
-                    "Target": 0
-                  },
+                  "who": { "Target": 0 },
                   "effects": [
                     {
                       "Choose": {
-                        "who": {
-                          "Target": 0
-                        },
+                        "who": { "Target": 0 },
                         "from": {
                           "Each": [
-                            {
-                              "In": "Hand"
-                            },
-                            {
-                              "OwnedBy": {
-                                "Target": 0
-                              }
-                            },
-                            {
-                              "Not": {
-                                "Type": "Land"
-                              }
-                            }
+                            { "In": "Hand" },
+                            { "OwnedBy": { "Target": 0 } },
+                            { "Not": { "Type": "Land" } }
                           ]
                         },
                         "as": "theirs"
                       }
                     },
-                    {
-                      "Exile": {
-                        "what": {
-                          "Bound": "theirs"
-                        },
-                        "as": "theirs_exiled"
-                      }
-                    },
+                    { "Exile": { "what": { "Bound": "theirs" }, "as": "theirs_exiled" } },
                     {
                       "PutCounters": {
-                        "on": {
-                          "Bound": "theirs_exiled"
-                        },
-                        "counter": {
-                          "Other": "time"
-                        },
+                        "on": { "Bound": "theirs_exiled" },
+                        "counter": { "Other": "time" },
                         "count": {
-                          "Stat": {
-                            "of": {
-                              "Bound": "theirs_exiled"
-                            },
-                            "stat": "ManaValue"
-                          }
+                          "Stat": { "of": { "Bound": "theirs_exiled" }, "stat": "ManaValue" }
                         }
                       }
                     },
-                    {
-                      "GainSuspend": {
-                        "what": {
-                          "Bound": "theirs_exiled"
-                        },
-                        "unless_has": true
-                      }
-                    }
+                    { "GainSuspend": { "what": { "Bound": "theirs_exiled" }, "unless_has": true } }
                   ]
                 }
               },
-              {
-                "TimeTravel": {}
-              }
+              { "TimeTravel": {} }
             ]
           }
         }

@@ -170,7 +170,8 @@ pub fn process(
                 let left: Vec<(PlayerId, Choice)> = step.answers.clone().cloned().collect();
                 let mut events = step.finish();
                 cost_counters::resettle(&original, &mut events);
-                let events = crate::r6500_caps::r6500_capped(state, events);
+                let mut events = crate::r6500_caps::r6500_capped(state, events);
+                mp1_named_tokens::renamed(&original, &mut events);
                 return r4708_reveal::r4708_reveals(state, original, events, &left);
             }
         }
@@ -1904,11 +1905,12 @@ impl Pass<'_> {
             && spell.face() == Some(1);
         // An Omen has the layout of an Adventure and is shuffled away instead (CR 720.3d).
         let omen = spell.card().subtypes.iter().any(|kind| kind.0 == "Omen");
-        let origin = if omen { Origin::Omen } else { Origin::Adventure };
-        if slot.applied.contains(&origin)
-            || !adventure
-            || entering(self.state, event).is_some()
-        {
+        let origin = if omen {
+            Origin::Omen
+        } else {
+            Origin::Adventure
+        };
+        if slot.applied.contains(&origin) || !adventure || entering(self.state, event).is_some() {
             return None;
         }
         Some(Candidate {
@@ -4937,6 +4939,7 @@ mod r6f_redirect;
 mod w13a_moved;
 mod w5d_instead;
 
+mod mp1_named_tokens;
 mod r109_tokens_enter;
 mod r110_may_prevent;
 mod r111_draw_cause;

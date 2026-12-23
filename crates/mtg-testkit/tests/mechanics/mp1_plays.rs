@@ -110,7 +110,7 @@ fn an_omen_goes_to_the_library(#[case] script: &str) {
      in hand 0 Zurgo Bellstriker"
 )]
 #[case::dash_under_panharmonicon_sets_up_one(
-    "bf 0 Panharmonicon; Mountain*3
+    "bf 0 Panharmonicon; Mountain*4
      hand 0 Goblin Heelcutter
      do
      cast Goblin Heelcutter
@@ -122,7 +122,7 @@ fn an_omen_goes_to_the_library(#[case] script: &str) {
      in hand 0 Goblin Heelcutter"
 )]
 #[case::warp_under_torpor_orb(
-    "bf 0 Torpor Orb; Mountain*3
+    "bf 0 Torpor Orb; Mountain*5
      hand 0 Nova Hellkite
      do
      cast Nova Hellkite
@@ -147,7 +147,7 @@ fn an_omen_goes_to_the_library(#[case] script: &str) {
      in hand 0 Forest"
 )]
 #[case::a_dashed_creature_that_came_back_stays(
-    "bf 0 Mountain*2; Plains
+    "bf 0 Mountain*2; Plains*3
      hand 0 Zurgo Bellstriker; Cloudshift
      do
      cast Zurgo Bellstriker
@@ -281,7 +281,7 @@ fn replicate_is_no_kicker(#[case] script: &str) {
     play(script);
 }
 
-/// CR 702.29d: cycling is discarding, so "cycle or discard" triggers once for a cycled card.
+/// CR 702.29d: cycling is discarding, so "cycle or discard" triggers once for a cycled card (Howler's Heavy itself gives -3/-0).
 #[test]
 fn a_cycled_card_is_cycled_or_discarded_once() {
     play(
@@ -291,6 +291,67 @@ fn a_cycled_card_is_cycled_or_discarded_once() {
          do
          act Howler's Heavy
          settle
-         on 1 Serra Angel 3/3",
+         on 1 Serra Angel 0/3",
     );
+}
+
+/// CR 702.37c, 702.109a, 702.162a: "you may cast this card" names no zone, so the cost is open wherever the card can be
+/// cast: a commander in the command zone with its tax, a card a permission opens on top of a library.
+#[rstest]
+#[case::a_dashed_commander(
+    "commander
+     bf 0 Mountain*2
+     cmd 0 Zurgo Bellstriker
+     do
+     cast Zurgo Bellstriker
+     opt Dash
+     settle
+     until End
+     settle
+     in hand 0 Zurgo Bellstriker"
+)]
+#[case::from_the_top_of_a_library(
+    "bf 0 Future Sight; Mountain*2
+     lib 0 Zurgo Bellstriker; Forest*3
+     do
+     cast Zurgo Bellstriker
+     opt Dash
+     settle
+     until End
+     settle
+     in hand 0 Zurgo Bellstriker"
+)]
+fn a_cost_paid_instead_is_open_in_every_zone(#[case] script: &str) {
+    play(script);
+}
+
+/// CR 614.6: what an effect does with its tokens reaches the tokens a replacement effect adds or makes instead.
+#[rstest]
+#[case::doubled(
+    "bf 0 Kiki-Jiki, Mirror Breaker; Doubling Season; Grizzly Bears
+     do
+     act Kiki-Jiki, Mirror Breaker
+     tgt Grizzly Bears
+     settle
+     count 0 Grizzly Bears 3
+     until End
+     settle
+     count 0 Grizzly Bears 1"
+)]
+#[case::an_encore_with_more_tokens_than_opponents(
+    "players 3
+     bf 0 Doubling Season; Swamp*4
+     gy 0 Briarblade Adept
+     do
+     act Briarblade Adept
+     settle
+     count 0 Briarblade Adept 4
+     until End
+     settle
+     count 0 Briarblade Adept 0
+     life 1 14
+     life 2 14"
+)]
+fn every_token_made_is_that_token(#[case] script: &str) {
+    play(script);
 }

@@ -512,9 +512,9 @@ mod tests {
     use rstest::rstest;
 
     use super::*;
+    use crate::compile::read::clause;
     use crate::compile::read::render::written_variants;
     use crate::compile::{ClauseKind, same_text};
-    use crate::compile::read::clause;
 
     fn writes(ability: &Ability, text: &str) -> bool {
         written_variants(ability)
@@ -533,7 +533,9 @@ mod tests {
         let read = clause(text, ClauseKind::Spell, false).unwrap();
         let spell = limited(&read, text).unwrap();
         assert!(
-            serde_json::to_string(&spell).unwrap().contains("\"spell\":["),
+            serde_json::to_string(&spell)
+                .unwrap()
+                .contains("\"spell\":["),
             "{spell:?}"
         );
         assert!(writes(&spell, text), "{:?}", written_variants(&spell));

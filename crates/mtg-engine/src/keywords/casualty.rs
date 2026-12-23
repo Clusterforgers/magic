@@ -112,7 +112,10 @@ mod tests {
         else {
             panic!("one cast trigger, got {added:?}");
         };
-        assert_eq!(*intervening_if, Some(crate::mp1_given_costs::was_paid(PaidKeyword::Casualty)));
+        assert_eq!(
+            *intervening_if,
+            Some(crate::mp1_given_costs::was_paid(PaidKeyword::Casualty))
+        );
         assert_eq!(*from, ZoneKind::Stack);
         assert!(matches!(effects.as_slice(), [Effect::CopySpell { .. }]));
     }

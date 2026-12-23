@@ -218,10 +218,7 @@ impl CastWay {
     pub const fn exiles_the_spell(self) -> bool {
         matches!(
             self,
-            CastWay::Flashback
-                | CastWay::JumpStart
-                | CastWay::Harmonize
-                | CastWay::R116BeamMeUp
+            CastWay::Flashback | CastWay::JumpStart | CastWay::Harmonize | CastWay::R116BeamMeUp
         )
     }
 }

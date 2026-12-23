@@ -1,7 +1,7 @@
 //! More Than Meets the Eye (CR 702.162): "You may cast this card converted by paying [cost] rather than its mana cost."
 //!
 //! The keyword is printed on the front face of a transforming double-faced card, and the spell cast is its back face from
-//! its owner's hand: the face is settled with the others (`faces::candidates` lists the back face for a card in a hand
+//! wherever the card can be cast: the face is settled with the others (`faces::candidates` lists the back face for a card
 //! that has the keyword), the cost is the alternative cost of a way (`ways.rs`), and the permanent is the back face, as a
 //! disturbed card is (CR 702.162b).
 
@@ -36,18 +36,19 @@ pub(crate) fn cost_of(state: &GameState, id: ObjectId) -> Option<&Cost> {
     })
 }
 
-/// Whether the card `id` lies in a hand with the keyword, so that its back face may be cast from there.
+/// Whether the back face of the card `id` may be cast from where it is, when the card may.
 pub(crate) fn offers_back_face(state: &GameState, id: ObjectId) -> bool {
     state
         .object(id)
-        .is_some_and(|card| matches!(card.zone(), Zone::Hand(_)))
+        .is_some_and(|card| !matches!(card.zone(), Zone::Battlefield | Zone::Stack))
         && cost_of(state, id).is_some()
 }
 
-/// The way of casting the card `id`, in use as its back face, from a hand for the keyword's cost (CR 702.162a).
-pub(crate) fn way(state: &GameState, id: ObjectId, instant: bool) -> Option<Way> {
+/// The way of casting the card `id`, in use as its back face, for the keyword's cost (CR 702.162a), `here` when it
+/// can be cast from where it is.
+pub(crate) fn way(state: &GameState, id: ObjectId, here: bool, instant: bool) -> Option<Way> {
     let card = state.object(id)?;
-    if card.face() != Some(1) || !matches!(card.zone(), Zone::Hand(_)) {
+    if card.face() != Some(1) || !here {
         return None;
     }
     let (mana, parts) = cast_cost(cost_of(state, id)?)?;

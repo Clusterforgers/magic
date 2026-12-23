@@ -1,4 +1,4 @@
-//! Offering (CR 702.48): a spell with "Fox offering" may be cast from its owner's hand any time they could cast an
+//! Offering (CR 702.48): a spell with "Fox offering" may be cast any time they could cast an
 //! instant by sacrificing a Fox as it is announced, its total cost reduced by the sacrificed permanent's mana cost,
 //! colored mana included (CR 118.7c, 118.7d). Before the permanent is picked the one that takes off the most is assumed,
 //! so a cast is offered when some permanent makes it affordable.
@@ -13,15 +13,19 @@ use crate::parts::{Part, Payer};
 use crate::price::Price;
 use crate::state::GameState;
 use crate::ways::Way;
-use crate::zones::Zone;
 
-/// The way offering gives the card `id` in its owner's hand; none for another keyword or zone.
-pub(crate) fn r301_offering_way(state: &GameState, id: ObjectId, keyword: &Keyword) -> Option<Way> {
+/// The way offering gives the card `id` where it can be cast (`here`); none for another keyword.
+pub(crate) fn r301_offering_way(
+    state: &GameState,
+    id: ObjectId,
+    keyword: &Keyword,
+    here: bool,
+) -> Option<Way> {
     let Keyword::Offering(quality) = keyword else {
         return None;
     };
     let card = state.object(id)?;
-    if !matches!(card.zone(), Zone::Hand(_)) {
+    if !here {
         return None;
     }
     let printed = card.card().mana_cost.as_ref()?;

@@ -30,7 +30,6 @@ impl KeywordRules for Conspire {
             cost: Cost(vec![CostItem::TapPermanents {
                 filter: Selector(vec![
                     Pred::Type(CardType::Creature),
-                    Pred::Untapped,
                     Pred::SharesColor(Ref::This),
                 ]),
                 count: Amount::Fixed(2),
@@ -100,7 +99,10 @@ mod tests {
         else {
             panic!("one cast trigger, got {added:?}");
         };
-        assert_eq!(*intervening_if, Some(crate::mp1_given_costs::was_paid(PaidKeyword::Conspire)));
+        assert_eq!(
+            *intervening_if,
+            Some(crate::mp1_given_costs::was_paid(PaidKeyword::Conspire))
+        );
         assert_eq!(*from, ZoneKind::Stack);
         assert!(matches!(effects.as_slice(), [Effect::CopySpell { .. }]));
     }

@@ -247,6 +247,9 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 - `Needs::of` says what a card asks beyond modes and targets; `ways::of` lists ways to cast (`Way`), and with more than one `ChooseOption` asks.
 - `Pending::accept` keeps an answer in `Choices` for the step that asked.
 - Total cost: mana or alternative cost, plus optional costs and X, then increases and reductions (CR 601.2f; generic stops at zero). `PayMana` is asked only when payable; priority offers the modified cost (`announce::cheapest`). Life a modifier adds is paid with the cost (CR 119.4).
+- An alternative cost that names no zone (dash, evoke, overload, morph and the like) is open wherever the card can be cast for its mana cost, with what the permission adds (`mp1_ways_anywhere.rs`); warp, sneak and the graveyard keywords name theirs.
+- The optional costs of a keyword a spell is given (casualty, conspire, replicate, squad, offspring) are numbered apart from the printed ones, so its trigger reads its own payment (`mp1_given_costs.rs`).
+- Dash, blitz and warp set up their next-end-step trigger as the spell resolves, about the permanent that entered (`mp1_entry_delayed.rs`); enters triggers have no part in it.
 - `ActivationKind` logs `TallyEvent::KindActivated`. `Ability::FreeActivation` makes a cost {0} while its condition holds; `Ability::InstantActivation` lifts sorcery timing.
 - `Targetable::AtRandom` draws targets without asking.
 - X: `ChooseNumber` offers 0 to the largest payable X, kept in the choices and `PermanentState.x`. Costs that pick by X ask it with their picks. A number a resolution chooses (`ChooseValue`) is asked for the later step that counts it, with its range ("Choose how many cards to draw, from 0 to 2."), else as "Choose a number from 0 to 2.".
@@ -284,6 +287,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - Runs (`TriggerRun`) group one player's triggers put on the stack together, for "2 of 3" prompts; `TriggerEntry` carries `effect_words` and `public_cause`.
 - The intervening "if" is `Scope::holds`; `DelayedTrigger` creates delayed triggers, which may carry their own intervening "if" (CR 603.4, 603.7c).
 - New delayed triggers, effects and rules take the next free id as the batch folds (`batch_ids::FreshIds`), renaming later references in the batch; tokens get theirs in the replacement step (`w9c_fresh_tokens`).
+- A name a step gives to its tokens stands for every token made after the replacement effects (`replace/mp1_named_tokens.rs`); "sacrifice it" sacrifices each of them.
 - Cleanup ends damage and "until end of turn" effects in a batch of their own (`steps::wear_off`, CR 514.2), so delayed triggers see it and get priority (CR 514.3a).
 - Per-mechanic triggers and rules (evolve, haunt, circled colours, life-reduced-to, attack and block reassignment, colorless damage, control keeping, warp, opening-hand cards, unattach) live in their files under `triggers/`, `replace/` and `keywords/`.
 

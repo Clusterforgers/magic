@@ -309,7 +309,10 @@ pub(crate) fn printed_names(card: &CardDefinition) -> Vec<&'static str> {
 }
 
 /// The optional costs open to the spell `spell` as it is cast ([`read`]).
-pub(crate) fn optional_costs_of(state: &GameState, spell: mtg_core::ids::ObjectId) -> Vec<Optional> {
+pub(crate) fn optional_costs_of(
+    state: &GameState,
+    spell: mtg_core::ids::ObjectId,
+) -> Vec<Optional> {
     read(state, &What::Spell(spell))
 }
 

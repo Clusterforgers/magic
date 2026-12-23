@@ -9,45 +9,17 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [
-              {
-                "what": {
-                  "Object": [
-                    {
-                      "Type": "Creature"
-                    }
-                  ]
-                }
-              }
-            ],
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
-              {
-                "Exile": {
-                  "what": {
-                    "Target": 0
-                  },
-                  "as": "exiled"
-                }
-              },
+              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
                 "PutCounters": {
-                  "on": {
-                    "Bound": "exiled"
-                  },
-                  "counter": {
-                    "Other": "time"
-                  },
+                  "on": { "Bound": "exiled" },
+                  "counter": { "Other": "time" },
                   "count": 2
                 }
               },
-              {
-                "GainSuspend": {
-                  "what": {
-                    "Bound": "exiled"
-                  },
-                  "unless_has": true
-                }
-              }
+              { "GainSuspend": { "what": { "Bound": "exiled" }, "unless_has": true } }
             ]
           }
         }

@@ -9,73 +9,31 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
                 "RevealUntil": {
                   "filter": [
-                    {
-                      "Not": {
-                        "Type": "Land"
-                      }
-                    },
-                    {
-                      "Compare": {
-                        "stat": "ManaValue",
-                        "op": "Ge",
-                        "to": 3
-                      }
-                    }
+                    { "Not": { "Type": "Land" } },
+                    { "Compare": { "stat": "ManaValue", "op": "Ge", "to": 3 } }
                   ],
                   "as": "found",
                   "revealed_as": "revealed"
                 }
               },
-              {
-                "Exile": {
-                  "what": {
-                    "Bound": "found"
-                  },
-                  "as": "exiled"
-                }
-              },
+              { "Exile": { "what": { "Bound": "found" }, "as": "exiled" } },
               {
                 "PutCounters": {
-                  "on": {
-                    "Bound": "exiled"
-                  },
-                  "counter": {
-                    "Other": "time"
-                  },
+                  "on": { "Bound": "exiled" },
+                  "counter": { "Other": "time" },
                   "count": 3
                 }
               },
-              {
-                "GainSuspend": {
-                  "what": {
-                    "Bound": "exiled"
-                  },
-                  "unless_has": true
-                }
-              },
+              { "GainSuspend": { "what": { "Bound": "exiled" }, "unless_has": true } },
               {
                 "Move": {
-                  "what": {
-                    "Bound": "revealed"
-                  },
-                  "to": {
-                    "Library": {
-                      "place": "Bottom",
-                      "order": "Random"
-                    }
-                  }
+                  "what": { "Bound": "revealed" },
+                  "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               }
             ]

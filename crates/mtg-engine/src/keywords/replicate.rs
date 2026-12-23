@@ -94,7 +94,10 @@ mod tests {
         else {
             panic!("one cast trigger, got {added:?}");
         };
-        assert_eq!(*intervening_if, Some(crate::mp1_given_costs::was_paid(PaidKeyword::Replicate)));
+        assert_eq!(
+            *intervening_if,
+            Some(crate::mp1_given_costs::was_paid(PaidKeyword::Replicate))
+        );
         assert_eq!(*from, ZoneKind::Stack);
         let [Effect::CopySpell { count, .. }] = effects.as_slice() else {
             panic!("one copy, got {effects:?}");
