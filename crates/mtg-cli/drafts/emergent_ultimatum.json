@@ -34,13 +34,7 @@
                   "to": { "Library": { "place": "Shuffled" } }
                 }
               },
-              {
-                "RepeatEach": {
-                  "over": { "Bound": "rest" },
-                  "as": "card",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card" }, "free": true } }]
-                }
-              },
+              { "P160CastWithin": { "from": { "Bound": "rest" }, "free": true } },
               { "Exile": { "what": "This" } }
             ]
           }

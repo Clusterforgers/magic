@@ -35,7 +35,7 @@ use mtg_core::card::{CardType, Subtype};
 use mtg_core::color::Color;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
-use crate::abilities::AbilityRef;
+use crate::abilities::{AbilityRef, AbilitySource};
 use crate::ability_reader::{abilities_of, each_ability_of, provided_here, working_here};
 use crate::announce::payments;
 use crate::characteristics::controller_of_object;
@@ -276,8 +276,8 @@ enum Origin {
     Ability(AbilityRef),
     /// The dredge of a card in a graveyard, which its owner may decline for one draw and be asked about again for another.
     Dredge(AbilityRef),
-    /// The rule at this index among the copiable values of a card that enters as a copy.
-    Copied(usize),
+    /// The ability this names among the copiable values of a card that enters as a copy.
+    Copied(AbilityRef),
     Shield(EffectId),
     /// The protection of the permanent or player the damage is dealt to (CR 702.16e).
     Protection,
@@ -320,8 +320,9 @@ impl Origin {
     /// The index of the ability among its object's rules that the question of the order shows; 0 for what is no ability.
     const fn ability_index(self) -> usize {
         match self {
-            Origin::Ability(address) | Origin::Dredge(address) => address.ability,
-            Origin::Copied(index) => index,
+            Origin::Ability(address) | Origin::Dredge(address) | Origin::Copied(address) => {
+                address.ability
+            }
             _ => 0,
         }
     }
@@ -1692,7 +1693,7 @@ impl Pass<'_> {
                 return Ok(());
             };
             let origin = if source.copied {
-                Origin::Copied(source.address.ability)
+                Origin::Copied(source.address)
             } else if matches!(by, ReplaceBy::Dredge(_)) {
                 Origin::Dredge(source.address)
             } else {
@@ -2517,11 +2518,11 @@ impl Pass<'_> {
                         .find(|s| s.address == address && !s.copied),
                 );
             }
-            Origin::Copied(index) => {
+            Origin::Copied(address) => {
                 return written(
                     self.sources
                         .iter()
-                        .find(|s| s.copied && s.address.ability == index),
+                        .find(|s| s.copied && s.address == address),
                 );
             }
             Origin::Shield(_) => "Prevent the damage, or save the permanent, instead.",
@@ -3876,7 +3877,8 @@ impl Pass<'_> {
                 match self.r303_becomes_form(at, source, object, controller, forms, &applied)? {
                     Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
                     // The choice among the copied rules is this one, already made.
-                    Asked::Got(rule) => applied.extend(rule.map(Origin::Copied)),
+                    Asked::Got(rule) => applied
+                        .extend(rule.map(|rule| Origin::Copied(AbilityRef::printed(object, rule)))),
                 }
             }
             ReplaceBy::AsCopy {
@@ -4054,13 +4056,25 @@ impl Pass<'_> {
     }
 
     /// The abilities of a card that enters, each with whether it is read from copied values. A card that enters as a copy
-    /// has the copied values from the start (CR 614.12a), so the effects they print about entering apply in place of
-    /// its own.
+    /// has the copied values from the start (CR 614.12a), so the effects they print about entering, and those their
+    /// keywords add (vanishing, devour), apply in place of its own.
     fn own_abilities(&self, object: ObjectId) -> Vec<(AbilityRef, Arc<Ability>, bool)> {
         match self.entering_copy(object) {
             Some(copy) => crate::ability_reader::printed_rules(&copy.definition)
                 .enumerate()
-                .map(|(index, rules)| (AbilityRef::printed(object, index), Arc::clone(rules), true))
+                .flat_map(|(index, rules)| {
+                    let added = match &**rules {
+                        Ability::Keyword(keyword) => crate::ability_reader::provided(
+                            object,
+                            keyword,
+                            AbilitySource::PrintedKeyword(index),
+                        ),
+                        _ => Vec::new(),
+                    };
+                    std::iter::once((AbilityRef::printed(object, index), Arc::clone(rules)))
+                        .chain(added)
+                        .map(|(address, rules)| (address, rules, true))
+                })
                 .collect(),
             None => abilities_of(self.state, object)
                 .into_iter()

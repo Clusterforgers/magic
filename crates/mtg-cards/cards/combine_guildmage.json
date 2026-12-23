@@ -28,7 +28,14 @@
             "cost": [{ "Mana": "{1}{U}" }, "Tap"],
             "targets": [
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } },
-              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
+              {
+                "what": {
+                  "Another": {
+                    "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                    "earlier": [0]
+                  }
+                }
+              }
             ],
             "effects": [
               {

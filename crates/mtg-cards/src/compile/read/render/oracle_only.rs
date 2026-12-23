@@ -247,6 +247,7 @@ mod regen_this_way;
 mod repeat_modes;
 mod return_damager;
 mod return_this_card;
+mod rk3_idioms;
 mod rmt0_hand_size;
 mod rmt1_wholes;
 mod rmt3_wordings;
@@ -619,6 +620,7 @@ pub(super) fn add_last(ability: &Ability, texts: &mut Vec<String>) {
 /// player ..., then ..." join, rr1's lasting rules and passes over the targets, and pe1's permissions to play exiled cards.
 fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
     rr1_lasting::add(ability, texts);
+    rk3_idioms::add(ability, texts);
     rr1_passes::add(ability, texts);
     pe1_permissions::add(ability, texts);
     fix9_wordings::add(ability, texts);

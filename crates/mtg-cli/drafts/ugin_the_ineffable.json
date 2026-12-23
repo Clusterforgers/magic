@@ -18,7 +18,7 @@
           "Loyalty": {
             "cost": { "Plus": 1 },
             "effects": [
-              { "ExileTop": { "as": "exiled", "sealed": true } },
+              { "ExileTop": { "as": "exiled", "r406_held_by": "You" } },
               {
                 "CreateToken": {
                   "token": {

@@ -154,6 +154,22 @@ fn picks(
             .unwrap_or(false)
 }
 
+/// Whether the sources a ban on activating names have `source` among them: "artifacts" and "creatures" are permanents (CR
+/// 109.2), so a card of the type in another zone keeps its abilities unless the ban names that zone; "sources with the
+/// chosen name" are objects anywhere.
+fn picks_source(state: &GameState, ban: &Banned, selector: &Selector, source: ObjectId) -> bool {
+    let zoned = selector.0.iter().any(|pred| matches!(pred, Pred::In(_)));
+    let typed = selector.0.iter().any(|pred| match pred {
+        Pred::Type(_) => true,
+        Pred::AnyOf(kinds) => kinds.iter().any(|kind| matches!(kind, Pred::Type(_))),
+        _ => false,
+    });
+    state.object(source).is_some_and(|object| {
+        (zoned || !typed || object.zone() == Zone::Battlefield)
+            && picks(state, ban, selector, object.reference())
+    })
+}
+
 /// The rest of `selector` to judge a card by that `caster` is casting: the card is a spell of its caster (CR 601.2c: its
 /// targets are chosen with it on the stack), so what asks for a spell or its controller is settled here. None when that
 /// fails.
@@ -246,9 +262,7 @@ fn applies(state: &GameState, ban: &Banned, doing: Doing) -> bool {
         ) => {
             kind != Some(ActivationKind::Mana)
                 && covers(who, Some(player), Some(source))
-                && state
-                    .object(source)
-                    .is_some_and(|o| picks(state, ban, sources, o.reference()))
+                && picks_source(state, ban, sources, source)
         }
         (
             Prohibited::ActivateKind { kind, sources },
@@ -264,9 +278,7 @@ fn applies(state: &GameState, ban: &Banned, doing: Doing) -> bool {
             } else {
                 crate::activation_kind::is_kind(*kind, own)
             }) && covers(who, Some(player), Some(source))
-                && state
-                    .object(source)
-                    .is_some_and(|o| picks(state, ban, sources, o.reference()))
+                && picks_source(state, ban, sources, source)
         }
         (Prohibited::BeTargetedByWallsOnly, Doing::BeTargetedByWallsOnly { object }) => {
             covers(who, None, Some(object))

@@ -62,7 +62,7 @@ impl Pass<'_> {
                 continue;
             };
             let origin = if source.copied {
-                Origin::Copied(source.address.ability)
+                Origin::Copied(source.address)
             } else {
                 Origin::Ability(source.address)
             };

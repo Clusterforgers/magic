@@ -34,10 +34,15 @@
               { "what": { "Object": [{ "Type": "Artifact" }, { "ControlledBy": "You" }] } },
               {
                 "what": {
-                  "Object": [
-                    { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
-                    { "ControlledBy": "You" }
-                  ]
+                  "Another": {
+                    "what": {
+                      "Object": [
+                        { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
+                        { "ControlledBy": "You" }
+                      ]
+                    },
+                    "earlier": [0]
+                  }
                 }
               }
             ],
