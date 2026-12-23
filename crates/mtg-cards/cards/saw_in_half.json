@@ -15,7 +15,7 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": { "left": { "Bound": "destroyed~moved" }, "op": "Ge", "right": 1 }
+                    "Compare": { "left": { "Bound": "destroyed~died" }, "op": "Ge", "right": 1 }
                   },
                   "then": [
                     {
@@ -23,25 +23,20 @@
                         "who": { "ControllerOf": { "Target": 0 } },
                         "token": {
                           "CopyOf": {
-                            "of": { "Bound": "destroyed" },
+                            "of": { "Target": 0 },
                             "except": [
                               {
                                 "SetPT": {
                                   "power": {
                                     "Half": {
-                                      "of": {
-                                        "Stat": { "of": { "Bound": "destroyed" }, "stat": "Power" }
-                                      },
+                                      "of": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } },
                                       "up": true
                                     }
                                   },
                                   "toughness": {
                                     "Half": {
                                       "of": {
-                                        "Stat": {
-                                          "of": { "Bound": "destroyed" },
-                                          "stat": "Toughness"
-                                        }
+                                        "Stat": { "of": { "Target": 0 }, "stat": "Toughness" }
                                       },
                                       "up": true
                                     }

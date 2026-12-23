@@ -7,7 +7,7 @@
       "name": "Thousand Moons Infantry",
       "oracle_fingerprint": "1af6581f8c1efb8834dd1818d6ee5e92",
       "abilities": [
-        { "Rule": { "rule": { "UntapDuring": { "what": ["This"], "whose": "Opponents" } } } }
+        { "Rule": { "rule": { "UntapDuring": { "what": ["This"], "whose": "OtherPlayers" } } } }
       ]
     }
   ]

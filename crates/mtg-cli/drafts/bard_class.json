@@ -33,7 +33,7 @@
         {
           "CostModifier": {
             "applies_to": ["Spell", { "Supertype": "Legendary" }, { "ControlledBy": "You" }],
-            "change": "Reduce",
+            "change": "ReduceColored",
             "mana": "{R}{G}",
             "condition": { "Level": { "of": "This", "op": "Ge", "level": 2 } }
           }

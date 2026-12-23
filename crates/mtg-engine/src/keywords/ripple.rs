@@ -54,6 +54,7 @@ fn ripple(count: u32) -> Vec<Effect> {
                 ])),
                 bind: OFFERED.to_owned(),
                 effects: vec![Effect::CastFromZone {
+                    at_most: None,
                     rather: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                     who: Ref::You,

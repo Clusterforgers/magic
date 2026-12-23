@@ -22,7 +22,7 @@
                     },
                     {
                       "LoseLife": {
-                        "amount": { "Times": { "by": 2, "of": { "Bound": "destroyed~moved" } } }
+                        "amount": { "Times": { "by": 2, "of": { "Bound": "destroyed~died" } } }
                       }
                     }
                   ],
@@ -36,7 +36,7 @@
                     },
                     {
                       "LoseLife": {
-                        "amount": { "Times": { "by": 2, "of": { "Bound": "destroyed2~moved" } } }
+                        "amount": { "Times": { "by": 2, "of": { "Bound": "destroyed2~died" } } }
                       }
                     }
                   ]

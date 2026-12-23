@@ -10,7 +10,7 @@
         {
           "CostModifier": {
             "applies_to": ["Spell", { "Subtype": "Cleric" }, { "ControlledBy": "You" }],
-            "change": "Reduce",
+            "change": "ReduceColored",
             "mana": "{W}{B}"
           }
         }

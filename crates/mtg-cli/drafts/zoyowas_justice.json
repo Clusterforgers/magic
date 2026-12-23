@@ -50,6 +50,7 @@
                   "who": { "Bound": "owner" },
                   "what": { "Bound": "found" },
                   "free": true,
+                  "at_most": { "Remembered": { "on": "This", "slot": "remembered_number" } },
                   "otherwise": [{ "Move": { "what": { "Bound": "found" }, "to": "Hand" } }]
                 }
               },

@@ -16,7 +16,7 @@
                   { "ControlledBy": "You" },
                   { "HasCounter": "+1/+1" }
                 ],
-                "whose": "Opponents"
+                "whose": "OtherPlayers"
               }
             }
           }

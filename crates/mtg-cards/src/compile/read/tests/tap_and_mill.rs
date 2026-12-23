@@ -210,7 +210,6 @@ fn more_oracle_wordings_in_a_trigger_read_and_write_back(#[case] text: &str) {
 #[case::a_creature("Target creature mills three cards.")]
 #[case::half("Target player mills half their library.")]
 #[case::until("Target player mills cards until a land card is milled.")]
-#[case::all_players_but_you("Each other player mills three cards.")]
 fn the_things_the_templates_do_not_model_stay_unread(#[case] text: &str) {
     assert_eq!(spell(text), None, "{text}");
 }

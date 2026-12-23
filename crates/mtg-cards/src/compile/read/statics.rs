@@ -1448,7 +1448,7 @@ fn cost_modifier_texts(
     let mut texts: Vec<String> = subjects
         .into_iter()
         .flat_map(|subject| cost_sentences(&subject, applies_to, change, mana, per, condition))
-        .flat_map(|sentence| super::w21a_atoms::w21a_colored_only(sentence, change, mana))
+        .map(|sentence| super::w21a_atoms::w21a_colored_only(sentence, change))
         .collect();
     // "Each artifact spell costs ...": the subject of one spell.
     if condition.is_none() {
@@ -1474,7 +1474,7 @@ pub(super) fn cost_sentences(
     let verb = if itself { "costs" } else { "cost" };
     let more = match change {
         CostChange::Increase => "more",
-        CostChange::Reduce => "less",
+        CostChange::Reduce | CostChange::ReduceColored => "less",
         CostChange::R122ReduceOrGeneric => return Vec::new(),
     };
     if let Some(wordings) = super::c11a_turn_costs::c11a_turn_wordings(mana, per) {

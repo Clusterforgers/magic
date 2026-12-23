@@ -100,7 +100,7 @@ const INVESTIGATE: &str =
     "Whenever you investigate, investigate an additional time."
 )]
 #[case::curator(
-    r#"{"Triggered":{"when":{"Did":{"action":"Discovered","who":"You"}},"limit":"OncePerTurn","effects":[{"ExileUntil":{"filter":[{"Not":{"Type":"Land"}},{"Compare":{"stat":"ManaValue","op":"Le","to":"Triggering"}}],"as":"found","exiled_as":"exiled"}},{"CastFromZone":{"what":{"Bound":"found"},"free":true,"otherwise":[{"Move":{"what":{"Bound":"found"},"to":"Hand"}}]}},{"Move":{"what":{"Bound":"exiled"},"to":{"Library":{"place":"Bottom","order":"Random"}}}},{"Performed":{"action":"Discovered","card":{"Bound":"found"},"value":"Triggering"}}]}}"#,
+    r#"{"Triggered":{"when":{"Did":{"action":"Discovered","who":"You"}},"limit":"OncePerTurn","effects":[{"ExileUntil":{"filter":[{"Not":{"Type":"Land"}},{"Compare":{"stat":"ManaValue","op":"Le","to":"Triggering"}}],"as":"found","exiled_as":"exiled"}},{"CastFromZone":{"what":{"Bound":"found"},"free":true,"at_most":"Triggering","otherwise":[{"Move":{"what":{"Bound":"found"},"to":"Hand"}}]}},{"Move":{"what":{"Bound":"exiled"},"to":{"Library":{"place":"Bottom","order":"Random"}}}},{"Performed":{"action":"Discovered","card":{"Bound":"found"},"value":"Triggering"}}]}}"#,
     "Whenever you discover, discover again for the same value. This ability triggers only once each turn."
 )]
 #[case::analyst(
@@ -118,7 +118,7 @@ fn the_logged_steps_are_worded_as_the_card_says(#[case] json: &str, #[case] text
 
 #[rstest]
 #[case::curator_every_time(
-    r#"{"Triggered":{"when":{"Did":{"action":"Discovered","who":"You"}},"effects":[{"ExileUntil":{"filter":[{"Not":{"Type":"Land"}},{"Compare":{"stat":"ManaValue","op":"Le","to":"Triggering"}}],"as":"found","exiled_as":"exiled"}},{"CastFromZone":{"what":{"Bound":"found"},"free":true,"otherwise":[{"Move":{"what":{"Bound":"found"},"to":"Hand"}}]}},{"Move":{"what":{"Bound":"exiled"},"to":{"Library":{"place":"Bottom","order":"Random"}}}},{"Performed":{"action":"Discovered","card":{"Bound":"found"},"value":"Triggering"}}]}}"#
+    r#"{"Triggered":{"when":{"Did":{"action":"Discovered","who":"You"}},"effects":[{"ExileUntil":{"filter":[{"Not":{"Type":"Land"}},{"Compare":{"stat":"ManaValue","op":"Le","to":"Triggering"}}],"as":"found","exiled_as":"exiled"}},{"CastFromZone":{"what":{"Bound":"found"},"free":true,"at_most":"Triggering","otherwise":[{"Move":{"what":{"Bound":"found"},"to":"Hand"}}]}},{"Move":{"what":{"Bound":"exiled"},"to":{"Library":{"place":"Bottom","order":"Random"}}}},{"Performed":{"action":"Discovered","card":{"Bound":"found"},"value":"Triggering"}}]}}"#
 )]
 #[case::analyst_returns_another(
     r#"{"Triggered":{"when":{"Did":{"action":"ManifestedDread","who":"You"}},"effects":[{"Move":{"what":"Triggering","to":"Graveyard"}}]}}"#

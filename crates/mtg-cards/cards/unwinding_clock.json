@@ -12,7 +12,7 @@
             "rule": {
               "UntapDuring": {
                 "what": [{ "Type": "Artifact" }, { "ControlledBy": "You" }],
-                "whose": "Opponents"
+                "whose": "OtherPlayers"
               }
             }
           }

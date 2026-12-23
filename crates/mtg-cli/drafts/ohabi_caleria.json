@@ -13,7 +13,7 @@
             "rule": {
               "UntapDuring": {
                 "what": [{ "Subtype": "Archer" }, { "ControlledBy": "You" }],
-                "whose": "Opponents"
+                "whose": "OtherPlayers"
               }
             }
           }

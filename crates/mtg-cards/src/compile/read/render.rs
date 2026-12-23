@@ -661,15 +661,25 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// sentence, "deals damage equal to its power").
 pub fn written_variants(ability: &Ability) -> Vec<String> {
     super::written_memo::whole(ability, |ability| {
-        if let Some(texts) = super::fm4_those::fm4_bound_texts(ability, written_variants_checked)
-            && !texts.is_empty()
-        {
+        if let Some(texts) = super::each_other_player::texts(ability, written_in_group) {
             return texts;
         }
-        let mut texts = written_variants_checked(ability);
-        super::fm4_those::fm4_keep_group(ability, &mut texts);
+        let mut texts = written_in_group(ability);
+        super::each_other_player::keep_opponents(ability, &mut texts);
         texts
     })
+}
+
+/// [`written_variants`] before "each other player" is told apart from "each opponent".
+fn written_in_group(ability: &Ability) -> Vec<String> {
+    if let Some(texts) = super::fm4_those::fm4_bound_texts(ability, written_variants_checked)
+        && !texts.is_empty()
+    {
+        return texts;
+    }
+    let mut texts = written_variants_checked(ability);
+    super::fm4_those::fm4_keep_group(ability, &mut texts);
+    texts
 }
 
 /// [`written_variants`] before "those creatures" is told apart from the group said again.
@@ -4322,6 +4332,7 @@ impl Writer<'_> {
             Ref::Opponents => "each opponent".to_owned(),
             Ref::EachPlayer => "each player".to_owned(),
             Ref::Teammates => "each of your teammates".to_owned(),
+            Ref::OtherPlayers => "each other player".to_owned(),
             Ref::R6501PlayersFromYou => "each player, starting with you".to_owned(),
             Ref::Target(0)
                 if self.target_is(|what| {

@@ -39,7 +39,7 @@ const C6_SZ_SZAREL_GENESIS_SHEPHERD: &str = r#"{"Triggered":{"when":{"Sacrificed
 const C6_SZ_THOPTER_ASSEMBLY: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"if":{"Compare":{"left":{"Count":[{"Subtype":"Thopter"},"Other",{"ControlledBy":"You"}]},"op":"Eq","right":0}},"effects":[{"Move":{"what":"This","to":"Hand"}},{"CreateToken":{"count":5,"token":{"Custom":{"name":"Thopter","colors":[],"types":["Artifact","Creature"],"subtypes":["Thopter"],"power":1,"toughness":1,"abilities":[{"Keyword":"Flying"}]}}}}]}}"#;
 const C6_SZ_ULASHT_THE_HATE_SEED: &str = r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"WithCounters":{"counter":"+1/+1","count":{"Sum":[{"Count":[{"Type":"Creature"},"Other",{"Color":"Red"},{"ControlledBy":"You"}]},{"Count":[{"Type":"Creature"},"Other",{"Color":"Green"},{"ControlledBy":"You"}]}]}}}}}"#;
 const C6_SZ_URO_TITAN_OF_NATURES_WRATH: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"Not":{"CastWith":"Escape"}},"effects":[{"Sacrifice":{"filter":["This"]}}]}}"#;
-const C6_SZ_WELL_OF_IDEAS: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Draw","whose":"Opponents"}},"effects":[{"Draw":{"who":"Triggering"}}]}}"#;
+const C6_SZ_WELL_OF_IDEAS: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Draw","whose":"OtherPlayers"}},"effects":[{"Draw":{"who":"Triggering"}}]}}"#;
 const C6_SZ_WKABI_SHIELD_OF_THE_NATION: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["Commander",{"ControlledBy":"You"}]}},"if":{"Compare":{"left":{"Count":[{"Type":"Artifact"},{"ControlledBy":"You"},{"Compare":{"stat":"ManaValue","op":"Ge","to":4}}]},"op":"Ge","right":1}},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Rhino","colors":["Green"],"types":["Creature"],"subtypes":["Rhino"],"power":4,"toughness":4,"abilities":[{"Keyword":"Trample"}]}}}}]}}"#;
 const C6_SZ_WULFGAR_OF_ICEWIND_DALE: &str = r#"{"Rule":{"rule":{"TriggerAgain":{"cause":{"Attacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}}}}}}"#;
 const C6_SZ_XENAGOS_THE_REVELER: &str = r#"{"Loyalty":{"cost":{"Minus":6},"effects":[{"ExileTop":{"count":7,"as":"exiled"}},{"Choose":{"from":{"Each":[{"Is":{"Bound":"exiled"}},{"AnyOf":[{"Type":"Creature"},{"Type":"Land"}]}]},"count":{"min":0,"max":null},"as":"chosen"}},{"Move":{"what":{"Bound":"chosen"},"to":{"Battlefield":{}}}}]}}"#;
@@ -400,7 +400,7 @@ fn c6_sz_the_clause_reads_back(#[case] json: &str, #[case] clause: &str) {
 )]
 #[case::well_of_ideas(
     C6_SZ_WELL_OF_IDEAS,
-    "\"Opponents\"",
+    "\"OtherPlayers\"",
     "\"EachPlayer\"",
     "At the beginning of each other player's draw step, that player draws an additional card."
 )]

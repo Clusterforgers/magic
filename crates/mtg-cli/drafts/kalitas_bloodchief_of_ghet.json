@@ -16,7 +16,7 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": { "left": { "Bound": "destroyed~moved" }, "op": "Ge", "right": 1 }
+                    "Compare": { "left": { "Bound": "destroyed~died" }, "op": "Ge", "right": 1 }
                   },
                   "then": [
                     {

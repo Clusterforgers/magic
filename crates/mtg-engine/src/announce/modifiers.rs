@@ -5,8 +5,8 @@
 //! other static ability) and of the permanents of every player, read through the ability reader so a permanent that
 //! lost its abilities lost them. Each one that applies to the spell
 //! changes the cost by its mana as many times as its `per` counts, and the increases are added before the reductions
-//! are taken away: a reduction of generic mana never goes below zero and one of colored mana removes only a symbol of
-//! that color. Hybrid and Phyrexian symbols stay as they are.
+//! are taken away: a reduction of generic mana never goes below zero and one of colored mana removes a symbol of that
+//! color or, when the cost has none left, one generic mana (CR 118.7c, 118.7d), unless it reduces colored mana only. Hybrid and Phyrexian symbols stay as they are.
 
 use std::borrow::Cow;
 use std::sync::Arc;
@@ -425,7 +425,7 @@ pub(crate) fn modified(
     let Some(Changes {
         mut more,
         less,
-        or_generic,
+        colored,
         floor,
         ..
     }) = changes(state, player, spell, specs, choices, judging)
@@ -450,8 +450,8 @@ pub(crate) fn modified(
         Some(joined(mana.unwrap_or(ManaCost::ZERO), &more))
     };
     match mana {
-        Some(cost) if !less.symbols().is_empty() || !or_generic.symbols().is_empty() => {
-            let taken = r122_reduced_or_generic(&reduced(&cost, &less), &or_generic);
+        Some(cost) if !less.symbols().is_empty() || !colored.symbols().is_empty() => {
+            let taken = reduced(&reduced_colored(&cost, &colored), &less);
             Some(floored(&cost, taken, floor))
         }
         other => other,
@@ -481,8 +481,8 @@ struct Changes {
     more: ManaCost,
     /// The mana the reductions take away.
     less: ManaCost,
-    /// The mana the reductions of a color or else generic mana take away ("{U} (or {1}) less").
-    or_generic: ManaCost,
+    /// The colored mana the reductions of colored mana alone take away.
+    colored: ManaCost,
     /// The least mana the reductions leave.
     floor: u32,
     /// The life the increases add.
@@ -500,7 +500,7 @@ fn changes(
     judging: Option<&[TargetSpec]>,
 ) -> Option<Changes> {
     let (mut more, mut less, mut floor) = (ManaCost::ZERO, ManaCost::ZERO, 0u32);
-    let mut or_generic = ManaCost::ZERO;
+    let mut colored = ManaCost::ZERO;
     let mut life = 0u32;
     each_change(
         state,
@@ -514,20 +514,20 @@ fn changes(
                 more = joined(std::mem::replace(&mut more, ManaCost::ZERO), &part);
                 life = life.saturating_add(each);
             }
-            CostChange::Reduce => {
+            CostChange::Reduce | CostChange::R122ReduceOrGeneric => {
                 floor = floor.max(least);
                 less = joined(std::mem::replace(&mut less, ManaCost::ZERO), &part);
             }
-            CostChange::R122ReduceOrGeneric => {
+            CostChange::ReduceColored => {
                 floor = floor.max(least);
-                or_generic = joined(std::mem::replace(&mut or_generic, ManaCost::ZERO), &part);
+                colored = joined(std::mem::replace(&mut colored, ManaCost::ZERO), &part);
             }
         },
     )?;
     Some(Changes {
         more,
         less,
-        or_generic,
+        colored,
         floor,
         life,
     })
@@ -645,7 +645,7 @@ fn each_change(
         let part = repeated(unit, times);
         let life = match change {
             CostChange::Increase => each.saturating_mul(times),
-            CostChange::Reduce | CostChange::R122ReduceOrGeneric => 0,
+            CostChange::Reduce | CostChange::ReduceColored | CostChange::R122ReduceOrGeneric => 0,
         };
         found(&modifier, *change, part, *least, life);
     }
@@ -679,33 +679,23 @@ fn joined(cost: ManaCost, more: &ManaCost) -> ManaCost {
         .fold(cost, |cost, symbol| cost.with(*symbol))
 }
 
-/// `cost` less `less`: generic mana comes off the generic part, down to nothing, and a colored or colorless symbol
-/// takes one such symbol from the cost, if it has one. Whatever finds nothing to reduce is lost.
-pub(super) fn reduced(cost: &ManaCost, less: &ManaCost) -> ManaCost {
-    let mut generic = cost.generic();
-    let mut rest: Vec<ManaSymbol> = cost
-        .symbols()
-        .iter()
-        .copied()
-        .filter(|symbol| !matches!(symbol, ManaSymbol::Generic(_)))
-        .collect();
+/// `cost` less the colored symbols of `less`, each taking one such symbol from the cost, if it has one; whatever finds
+/// nothing to reduce is lost ("This effect reduces only the amount of colored mana you pay.").
+fn reduced_colored(cost: &ManaCost, less: &ManaCost) -> ManaCost {
+    let mut rest: Vec<ManaSymbol> = cost.symbols().to_vec();
     for symbol in less.symbols() {
-        match symbol {
-            ManaSymbol::Generic(n) => generic = generic.saturating_sub(*n),
-            ManaSymbol::Colored(_) | ManaSymbol::Colorless => {
-                if let Some(at) = rest.iter().position(|have| have == symbol) {
-                    rest.remove(at);
-                }
-            }
-            _ => {}
+        if matches!(symbol, ManaSymbol::Colored(_))
+            && let Some(at) = rest.iter().position(|have| have == symbol)
+        {
+            rest.remove(at);
         }
     }
-    ManaCost::from_symbols(rest).with(ManaSymbol::Generic(generic))
+    ManaCost::from_symbols(rest)
 }
 
-/// `cost` less `less`, each colored symbol of `less` taking one symbol of its color from the cost or, when the cost has
-/// none left, one generic mana ("costs {U} (or {1}) less"); generic mana in `less` comes off the generic part.
-pub(super) fn r122_reduced_or_generic(cost: &ManaCost, less: &ManaCost) -> ManaCost {
+/// `cost` less `less` (CR 118.7): generic mana comes off the generic part, down to nothing; a colored or colorless symbol
+/// takes one such symbol from the cost or, when the cost has none left, one generic mana.
+pub(super) fn reduced(cost: &ManaCost, less: &ManaCost) -> ManaCost {
     let mut generic = cost.generic();
     let mut rest: Vec<ManaSymbol> = cost
         .symbols()
@@ -732,7 +722,7 @@ pub(super) fn r122_reduced_or_generic(cost: &ManaCost, less: &ManaCost) -> ManaC
 #[cfg(test)]
 mod tests {
     //! Goal: a cost reduction takes generic mana from the generic part down to nothing and a colored symbol from a
-    //! matching symbol only, an increase adds its mana beside every kind of symbol, and a modifier's mana is repeated
+    //! matching symbol, else from the generic part unless it reduces colored mana only, an increase adds its mana beside every kind of symbol, and a modifier's mana is repeated
     //! as often as it counts.
     use rstest::rstest;
 
@@ -749,14 +739,17 @@ mod tests {
     #[case::nothing_generic_to_take("{R}{R}", "{1}", "{R}{R}")]
     #[case::to_nothing("{2}", "{2}", "")]
     #[case::the_color_it_names("{1}{R}{G}", "{R}", "{1}{G}")]
-    #[case::a_color_the_cost_lacks("{2}{G}", "{R}", "{2}{G}")]
+    #[case::a_color_the_cost_lacks("{2}{G}", "{R}", "{1}{G}")]
+    #[case::every_color("{7}{U}{U}", "{W}{U}{B}{R}{G}", "{3}{U}")]
+    #[case::color_then_generic("{2}{U}", "{U}{U}", "{1}")]
+    #[case::down_to_the_colors("{R}{R}", "{U}{U}", "{R}{R}")]
     #[case::only_one_symbol_of_a_color("{R}{R}", "{R}", "{R}")]
     #[case::colorless("{1}{C}", "{C}", "{1}")]
     #[case::generic_and_color("{3}{R}", "{1}{R}", "{2}")]
     #[case::hybrid_stays("{2}{W/U}", "{2}", "{W/U}")]
     #[case::hybrid_not_matched_by_color("{W/U}", "{W}", "{W/U}")]
     #[case::phyrexian_stays("{1}{W/P}", "{1}", "{W/P}")]
-    #[case::phyrexian_not_matched_by_color("{1}{W/P}", "{W}", "{1}{W/P}")]
+    #[case::phyrexian_not_matched_by_color("{1}{W/P}", "{W}", "{W/P}")]
     #[case::mono_hybrid_stays("{2/W}{1}", "{1}", "{2/W}")]
     fn a_reduction_takes_what_it_names(
         #[case] before: &str,
@@ -767,21 +760,17 @@ mod tests {
     }
 
     #[rstest]
-    #[case::the_color_first("{2}{U}", "{U}", "{2}")]
-    #[case::generic_when_no_color("{3}{R}", "{U}", "{2}{R}")]
-    #[case::color_then_generic("{2}{U}", "{U}{U}", "{1}")]
-    #[case::two_colors("{1}{U}{U}", "{U}{U}", "{1}")]
-    #[case::down_to_the_colors("{R}{R}", "{U}{U}", "{R}{R}")]
-    #[case::hybrid_stays("{1}{U/R}", "{U}", "{U/R}")]
-    fn r122_a_color_or_generic_reduction_takes_a_generic_when_the_color_is_gone(
+    #[case::the_color("{2}{U}", "{U}", "{2}")]
+    #[case::a_color_the_cost_lacks("{3}{R}", "{U}", "{3}{R}")]
+    #[case::one_of_two("{2}{R}", "{B}{R}", "{2}")]
+    #[case::twice_the_color("{2}{U}", "{U}{U}", "{2}")]
+    #[case::hybrid_stays("{1}{U/R}", "{U}", "{1}{U/R}")]
+    fn a_reduction_of_colored_mana_alone_takes_no_generic(
         #[case] before: &str,
         #[case] less: &str,
         #[case] after: &str,
     ) {
-        assert_eq!(
-            r122_reduced_or_generic(&cost(before), &cost(less)),
-            cost(after)
-        );
+        assert_eq!(reduced_colored(&cost(before), &cost(less)), cost(after));
     }
 
     #[rstest]

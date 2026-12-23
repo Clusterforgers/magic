@@ -117,6 +117,7 @@ pub fn after_exiling(r: &mut Reader<'_>, effects: &mut Vec<Effect>) -> Option<()
             (r.word("it") || r.words("that card")).then_some(())?;
             r.need("without paying its mana cost")?;
             Effect::CastFromZone {
+                at_most: None,
                 rather: None,
                 spend_as: crate::modify::SpendAs::default(),
                 who: Ref::You,
@@ -352,6 +353,7 @@ fn exiled_with_source() -> Ref {
 /// The player may play or cast the card at no cost, during the resolution.
 fn free_cast(what: Ref, play: bool) -> Effect {
     Effect::CastFromZone {
+        at_most: None,
         rather: None,
         spend_as: crate::modify::SpendAs::default(),
         who: Ref::You,
@@ -506,7 +508,7 @@ pub fn text(effect: &Effect) -> Option<String> {
                 points_text(count)?
             )
         }
-        Effect::CastFromZone { rather: None, spend_as: crate::modify::SpendAs::Normal,
+        Effect::CastFromZone { at_most: None, rather: None, spend_as: crate::modify::SpendAs::Normal,
             who: Ref::You,
             what: Ref::Bound(name),
             free: true,
@@ -565,6 +567,7 @@ pub fn free_cast_from_hand(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             differ: None,
         },
         Effect::CastFromZone {
+            at_most: None,
             rather: None,
             spend_as: crate::modify::SpendAs::default(),
             who: Ref::You,

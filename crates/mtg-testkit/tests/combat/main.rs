@@ -105,6 +105,7 @@ mod spectacle;
 mod t20a_tribute;
 mod team_damage;
 mod those_attacking;
+mod tokens_defenders;
 mod undaunted;
 mod vehicle_shapes;
 mod vehicles;

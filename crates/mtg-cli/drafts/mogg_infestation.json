@@ -30,7 +30,7 @@
                       "toughness": 1
                     }
                   },
-                  "count": { "Times": { "by": 2, "of": { "Bound": "destroyed~moved" } } }
+                  "count": { "Times": { "by": 2, "of": { "Bound": "destroyed~died" } } }
                 }
               }
             ]

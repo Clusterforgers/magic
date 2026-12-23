@@ -1,45 +1,19 @@
-//! Older cards call the opponents "each other player" and let a player sacrifice "of their choice": "Whenever a
-//! creature you control dies, each other player sacrifices a creature of their choice."
+//! A sacrifice by the opponents is worded with "of their choice": "Whenever a creature you control dies, each opponent
+//! sacrifices a creature of their choice."
 
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
 
-/// The verbs after "each opponent" that the older wording shares.
-const VERBS: [&str; 6] = ["sacrifices", "discards", "loses", "gains", "draws", "mills"];
-
-/// Adds the wordings with "each other player" for each opponent, and "of their choice" after a sacrifice.
+/// Adds the wordings with "of their choice" after a sacrifice.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     if !ability.effects().iter().any(by_opponents) {
         return;
     }
-    let mut found = Vec::new();
-    for verb in VERBS {
-        // Inside a sentence and opening one.
-        for (new, old) in [
-            (
-                format!("each other player {verb} "),
-                format!("each opponent {verb} "),
-            ),
-            (
-                format!("Each other player {verb} "),
-                format!("Each opponent {verb} "),
-            ),
-        ] {
-            found.extend(
-                texts
-                    .iter()
-                    .filter(|text| text.contains(&old))
-                    .map(|text| text.replacen(&old, &new, 1)),
-            );
-        }
-    }
-    let chosen: Vec<String> = found
+    let chosen: Vec<String> = texts
         .iter()
-        .chain(texts.iter())
         .filter_map(|text| of_their_choice(text))
         .collect();
-    texts.extend(found);
     texts.extend(chosen);
 }
 

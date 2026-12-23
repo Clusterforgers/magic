@@ -1,4 +1,4 @@
-//! Goal: cost increases and reductions (CR 601.2f) change the total cost of a spell in the order of the rules (the printed cost, then X, then the increases, then the reductions) whoever controls the modifier and whoever casts the spell, a reduction takes generic mana down to nothing and a named colour only where the cost has it, hybrid and Phyrexian symbols stay beside the modifiers, a spell is offered only when its modified cost can be paid, a cost that grows after the targets are chosen rewinds the announcement, the corpus cards Fireball, Thalia and Foundry Inspector play as printed, and the log of such games replays to the live state.
+//! Goal: cost increases and reductions (CR 601.2f) change the total cost of a spell in the order of the rules (the printed cost, then X, then the increases, then the reductions) whoever controls the modifier and whoever casts the spell, a reduction takes generic mana down to nothing and a named colour where the cost has it, else one generic mana, hybrid and Phyrexian symbols stay beside the modifiers, a spell is offered only when its modified cost can be paid, a cost that grows after the targets are chosen rewinds the announcement, the corpus cards Fireball, Thalia and Foundry Inspector play as printed, and the log of such games replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -96,7 +96,7 @@ fn taps(events: &[Event]) -> usize {
 #[case::never_a_colour_by_a_generic_reduction("Bolt", &["Helm"], &[], 0, "{R}")]
 #[case::a_colour_the_reduction_names("Bolt", &["Red Helm"], &[], 0, "")]
 #[case::a_colour_beside_generic("Big Bolt", &["Red Helm"], &[], 0, "{3}")]
-#[case::a_colour_the_cost_lacks("Grizzly Bears", &["Red Helm"], &[], 0, "{1}{G}")]
+#[case::a_colour_the_cost_lacks("Grizzly Bears", &["Red Helm"], &[], 0, "{G}")]
 #[case::to_nothing("Trinket", &["Helm"], &[], 0, "")]
 #[case::as_many_times_as_there_are_creatures("Big Bolt", &["Crowd Helm"], &[], 2, "{1}{R}")]
 #[case::no_creature_no_reduction("Big Bolt", &["Crowd Helm"], &[], 0, "{3}{R}")]

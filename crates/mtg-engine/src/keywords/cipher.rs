@@ -53,6 +53,7 @@ impl KeywordRules for Cipher {
                     bind: COPY.to_owned(),
                 },
                 Effect::CastFromZone {
+                    at_most: None,
                     rather: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                     who: Ref::You,

@@ -357,7 +357,12 @@ fn ep31_has_ability(state: &GameState, seen: &Seen<'_>, held: HeldAbility) -> bo
                 || seen.keywords.is_some_and(|held| !held.is_empty())
                 || !card.card().manual.is_empty()
         }
-        HeldAbility::Mana => plain_mana || rules.iter().any(|(_, rule)| rule.is_mana_ability()),
+        HeldAbility::Mana => {
+            plain_mana
+                || rules
+                    .iter()
+                    .any(|(_, rule)| rule.is_mana_ability() || rule.is_triggered_mana_ability())
+        }
         HeldAbility::NonManaActivated => rules.iter().any(|(_, rule)| {
             matches!(**rule, Ability::Loyalty { .. })
                 || (matches!(**rule, Ability::Activated { .. }) && !rule.is_mana_ability())
@@ -1622,7 +1627,7 @@ impl<'a> Scope<'a> {
                 id: *id,
                 counter: *counter,
             })],
-            Ref::Opponents | Ref::Teammates => self.r4710_side(reference),
+            Ref::Opponents | Ref::Teammates | Ref::OtherPlayers => self.r4710_side(reference),
             Ref::EachPlayer | Ref::R6501PlayersFromYou => self.r6501_turn_order(reference),
             Ref::This => vec![self.rk2_itself()],
             Ref::Affected => self.affected_ref()?,
@@ -1793,7 +1798,6 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
-    /// The controller's opponents, or their teammates, still in the game in turn order.
     /// Every player in turn order: from the active player, or from the controller for "starting with you".
     fn r6501_turn_order(&self, reference: &Ref) -> Vec<Target> {
         let start = if *reference == Ref::R6501PlayersFromYou {
@@ -1808,11 +1812,12 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
+    /// The controller's opponents, their teammates, or both, still in the game in turn order.
     fn r4710_side(&self, reference: &Ref) -> Vec<Target> {
-        let players = if *reference == Ref::Teammates {
-            self.state.r4710_teammates_of(self.controller)
-        } else {
-            self.state.opponents_of(self.controller)
+        let players = match reference {
+            Ref::Teammates => self.state.r4710_teammates_of(self.controller),
+            Ref::OtherPlayers => self.state.others_than(self.controller),
+            _ => self.state.opponents_of(self.controller),
         };
         players.into_iter().map(Target::Player).collect()
     }
@@ -3464,6 +3469,9 @@ impl<'a> Scope<'a> {
     /// The number a `Let` of the resolving spell or ability fixed under the name, read only by the scope of that spell or
     /// ability; zero before it ran.
     fn kept_number(&self, name: &str) -> i64 {
+        if let Some(moved) = name.strip_suffix("~died") {
+            return self.died_among(moved);
+        }
         self.own_run()
             .and_then(|resolving| {
                 resolving
@@ -3473,6 +3481,23 @@ impl<'a> Scope<'a> {
                     .map(|(_, value)| *value)
             })
             .unwrap_or(0)
+    }
+
+    /// How many of the objects bound to the name were put into a graveyard from the battlefield this turn ("dies this way"),
+    /// tokens included: one that a replacement sent elsewhere was moved and did not die (CR 700.4).
+    fn died_among(&self, name: &str) -> i64 {
+        let moved = self.refs(&Ref::Bound(name.to_owned())).unwrap_or_default();
+        let died = |target: &Target| {
+            let Target::Object(object) = target else {
+                return false;
+            };
+            self.state.tallies.logged.iter().any(|(event, _, was)| {
+                *event == TallyEvent::Died
+                    && was.id == object.id
+                    && (was.counter == object.counter || was.counter + 1 == object.counter)
+            })
+        };
+        i64::try_from(moved.iter().filter(|target| died(target)).count()).unwrap_or(i64::MAX)
     }
 
     /// The counters of the kind removed this way: by the scope's own run, and by the run that set up its trigger.

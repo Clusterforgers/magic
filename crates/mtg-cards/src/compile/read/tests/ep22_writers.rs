@@ -131,24 +131,22 @@ fn ep22_every_zone_writes_as_printed(#[case] json: String, #[case] reads: bool) 
     );
 }
 
+const ANY_MANA: &str = "Creature spells you cast cost {W}{U}{B}{R}{G} less to cast.";
 const MOROPHON: &str = "Creature spells you cast cost {W}{U}{B}{R}{G} less to cast. This effect reduces only the amount of colored mana you pay.";
 
 #[rstest]
-#[case::colored(r#"{"CostModifier":{"applies_to":["Spell",{"Type":"Creature"},{"ControlledBy":"You"}],"change":"Reduce","mana":"{W}{U}{B}{R}{G}"}}"#, true)]
-#[case::with_generic(r#"{"CostModifier":{"applies_to":["Spell",{"Type":"Creature"},{"ControlledBy":"You"}],"change":"Reduce","mana":"{1}{W}{U}{B}{R}{G}"}}"#, false)]
-#[case::an_increase(r#"{"CostModifier":{"applies_to":["Spell",{"Type":"Creature"},{"ControlledBy":"You"}],"change":"Increase","mana":"{W}{U}{B}{R}{G}"}}"#, false)]
-fn ep22_a_colored_reduction_says_so(#[case] json: &str, #[case] reads: bool) {
-    let found = written_variants(&ability(json));
-    let wanted = if json.contains("{1}") {
-        MOROPHON.replace("{W}{U}{B}{R}{G} less", "{1}{W}{U}{B}{R}{G} less")
-    } else if json.contains("Increase") {
-        MOROPHON.replace("less", "more")
-    } else {
-        MOROPHON.to_owned()
-    };
-    assert_eq!(
-        found.iter().any(|w| same_text(w, &wanted)),
-        reads,
-        "{found:?}"
+#[case::colored_only("ReduceColored", MOROPHON, true)]
+#[case::colored_only_says_so("ReduceColored", ANY_MANA, false)]
+#[case::any_mana("Reduce", ANY_MANA, true)]
+#[case::any_mana_does_not_say_so("Reduce", MOROPHON, false)]
+fn ep22_a_reduction_of_colored_mana_alone_says_so(
+    #[case] change: &str,
+    #[case] text: &str,
+    #[case] reads: bool,
+) {
+    let json = format!(
+        r#"{{"CostModifier":{{"applies_to":["Spell",{{"Type":"Creature"}},{{"ControlledBy":"You"}}],"change":"{change}","mana":"{{W}}{{U}}{{B}}{{R}}{{G}}"}}}}"#
     );
+    let found = written_variants(&ability(&json));
+    assert_eq!(found.iter().any(|w| same_text(w, text)), reads, "{found:?}");
 }

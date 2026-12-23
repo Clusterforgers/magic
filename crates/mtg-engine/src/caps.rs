@@ -35,6 +35,7 @@ const RUNS: &[&str] = &[
     "CostModifier.Buyback",
     "CostModifier.ManaLife",
     "CostModifier.R122ReduceOrGeneric",
+    "CostModifier.ReduceColored",
     "CastWay.R122SuspendCost",
     "CastWay.R6008FaceDown",
     "Ability.By",
@@ -331,6 +332,7 @@ const RUNS: &[&str] = &[
     "Effect.ExileTop.R406HeldBy",
     "Effect.BecomeForetold",
     "Effect.CastFromZone",
+    "Effect.CastFromZone.AtMost",
     "Effect.CastFromZone.Transformed",
     "Effect.P160CastWithin",
     "Effect.Destroy",
@@ -1982,6 +1984,7 @@ mod tests {
     #[case::r5509_flagbearers("Rule.Flagbearers", true)]
     #[case::casting_during_a_resolution("Effect.CastFromZone", true)]
     #[case::casting_during_a_resolution_transformed("Effect.CastFromZone.Transformed", true)]
+    #[case::casting_during_a_resolution_up_to_a_value("Effect.CastFromZone.AtMost", true)]
     #[case::cascading("Keyword.Cascade", true)]
     #[case::convoking("Keyword.Convoke", true)]
     #[case::delving("Keyword.Delve", true)]

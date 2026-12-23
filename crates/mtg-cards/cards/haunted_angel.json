@@ -15,7 +15,7 @@
               { "Exile": { "what": "This" } },
               {
                 "CreateToken": {
-                  "who": "Opponents",
+                  "who": "OtherPlayers",
                   "token": {
                     "Custom": {
                       "name": "Angel",

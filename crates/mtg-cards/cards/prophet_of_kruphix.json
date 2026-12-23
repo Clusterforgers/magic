@@ -15,7 +15,7 @@
                   { "AnyOf": [{ "Type": "Creature" }, { "Type": "Land" }] },
                   { "ControlledBy": "You" }
                 ],
-                "whose": "Opponents"
+                "whose": "OtherPlayers"
               }
             }
           }

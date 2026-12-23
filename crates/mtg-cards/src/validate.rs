@@ -712,11 +712,13 @@ impl<'a> Walker<'a> {
         }
     }
 
-    /// Binds the objects a named step moved and the number it moved, which survives a token that ceased to exist.
+    /// Binds the objects a named step moved and the number it moved, which survives a token that ceased to exist, and how
+    /// many of them died ("died this way": one exiled instead was moved and did not die).
     fn bind_moved(&mut self, name: &str) {
         self.bind(name, Kind::Object);
         self.scope.moved.insert(name.to_owned(), Kind::Object);
         self.scope.numbers.insert(format!("{name}~moved"));
+        self.scope.numbers.insert(format!("{name}~died"));
     }
 
     /// Binds what a step took or chose, which later steps may ask about even when a branch or a declined choice skipped it.
@@ -778,6 +780,7 @@ impl<'a> Walker<'a> {
             | Ref::R6601HighestRollers
             | Ref::MostLife
             | Ref::Teammates
+            | Ref::OtherPlayers
             | Ref::R6501PlayersFromYou
             | Ref::ActivePlayer
             | Ref::Chooser
@@ -2737,6 +2740,18 @@ impl<'a> Walker<'a> {
             }
             self.uses("CostModifier", "R122ReduceOrGeneric");
         }
+        if *change == crate::ability::CostChange::ReduceColored {
+            if activating.is_some() || targeting.is_some() {
+                self.problem("a reduction of colored mana alone changes the cost of spells only");
+            }
+            let colored = |symbol: &mtg_core::mana::ManaSymbol| {
+                matches!(symbol, mtg_core::mana::ManaSymbol::Colored(_))
+            };
+            if mana.has_x() || !mana.rest().symbols().iter().all(colored) {
+                self.problem("a reduction of colored mana alone names colored symbols only");
+            }
+            self.uses("CostModifier", "ReduceColored");
+        }
         // "Mana abilities of this land cost an additional 1 life to activate.": life on mana abilities, with no mana.
         let mana_life = *activating == Some(crate::ability::ActivationKind::Mana)
             && !mana.has_x()
@@ -3957,7 +3972,28 @@ fn c6_gap_batch_of_moves(members: &[TriggerPattern]) -> bool {
             member,
             TriggerPattern::ZoneChange { from: Some(from), .. } if *from != ZoneKind::Battlefield
         )
-    }) || r307c_exiled_together(members)
+    }) || leaves_for_zones(members)
+        || r307c_exiled_together(members)
+}
+
+/// Moves of the same objects from the battlefield, each to a zone of its own ("one or more creatures leave the battlefield
+/// without dying"): all of them look back, so they are one batch.
+fn leaves_for_zones(members: &[TriggerPattern]) -> bool {
+    let mut zones = Vec::new();
+    let mut moved: Option<&Selector> = None;
+    members.iter().all(|member| {
+        let TriggerPattern::ZoneChange {
+            what,
+            from: Some(ZoneKind::Battlefield),
+            to: Some(to),
+        } = member
+        else {
+            return false;
+        };
+        let new = !zones.contains(to);
+        zones.push(*to);
+        new && *moved.get_or_insert(what) == what
+    })
 }
 
 /// Moves into exile from different zones, the battlefield among them ("cards are put into exile from graveyards and/or
@@ -4468,6 +4504,7 @@ impl Walker<'_> {
             | Ref::R6601HighestRollers
             | Ref::MostLife
             | Ref::Teammates
+            | Ref::OtherPlayers
             | Ref::R6501PlayersFromYou
             | Ref::ActivePlayer
             | Ref::Chooser
@@ -4893,6 +4930,15 @@ impl Walker<'_> {
             }
         ) {
             self.uses("Effect", "CastFromZone.Transformed");
+        }
+        if matches!(
+            effect,
+            Effect::CastFromZone {
+                at_most: Some(_),
+                ..
+            }
+        ) {
+            self.uses("Effect", "CastFromZone.AtMost");
         }
         match effect {
             Effect::Move {
@@ -5453,10 +5499,14 @@ impl Walker<'_> {
                 otherwise,
                 rather,
                 free,
+                at_most,
                 ..
             } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("what", |w| w.reference(what, Kind::Object));
+                if let Some(most) = at_most {
+                    w.at("at_most", |w| w.amount(most));
+                }
                 if let Some(cost) = rather {
                     if *free || way.is_some() {
                         w.problem("a card cast for another cost is not cast free or for a way of its own");

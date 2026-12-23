@@ -1,4 +1,4 @@
-//! Goal: tokens that copy a creature "except their base power is half that creature's power and their base toughness is half that creature's toughness. Round up each time." (Saw in Half) take the halves of the creature's last known power and toughness, its counters included, rounded up; the creature's controller gets them, and an indestructible creature that does not die makes none; a creature sized by a characteristic-defining ability copies at the halves without that ability (CR 707.9d); at tables of two to four seats.
+//! Goal: tokens that copy a creature "except their base power is half that creature's power and their base toughness is half that creature's toughness. Round up each time." (Saw in Half) take the halves of the creature's last known power and toughness, its counters included, rounded up; the creature's controller gets them, and an indestructible creature that does not die makes none; a creature sized by a characteristic-defining ability copies at the halves without that ability (CR 707.9d); a creature exiled instead of dying makes none, a token that dies makes them; at tables of two to four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -17,7 +17,7 @@ use rstest::rstest;
 use crate::common::pid;
 use crate::common::removal::resolve_the_stack;
 
-const SAW: &str = r#"{"Spell":{"effects":[{"Destroy":{"as":"destroyed","what":{"Target":0}}},{"If":{"condition":{"Compare":{"left":{"Bound":"destroyed~moved"},"op":"Ge","right":1}},"then":[{"CreateToken":{"count":2,"token":{"CopyOf":{"except":[{"SetPT":{"power":{"Half":{"of":{"Stat":{"of":{"Bound":"destroyed"},"stat":"Power"}},"up":true}},"toughness":{"Half":{"of":{"Stat":{"of":{"Bound":"destroyed"},"stat":"Toughness"}},"up":true}}}}],"of":{"Bound":"destroyed"}}},"who":{"ControllerOf":{"Target":0}}}}]}}],"targets":[{"what":{"Object":[{"Type":"Creature"}]}}]}}"#;
+const SAW: &str = r#"{"Spell":{"effects":[{"Destroy":{"as":"destroyed","what":{"Target":0}}},{"If":{"condition":{"Compare":{"left":{"Bound":"destroyed~died"},"op":"Ge","right":1}},"then":[{"CreateToken":{"count":2,"token":{"CopyOf":{"except":[{"SetPT":{"power":{"Half":{"of":{"Stat":{"of":{"Target":0},"stat":"Power"}},"up":true}},"toughness":{"Half":{"of":{"Stat":{"of":{"Target":0},"stat":"Toughness"}},"up":true}}}}],"of":{"Target":0}}},"who":{"ControllerOf":{"Target":0}}}}]}}],"targets":[{"what":{"Object":[{"Type":"Creature"}]}}]}}"#;
 
 fn saw() -> Arc<CardDefinition> {
     with_rules(
@@ -115,5 +115,35 @@ fn ep23_a_copy_sized_by_halves_does_not_copy_the_ability_that_sized_the_creature
     resolve_the_stack(&mut driver)?;
     // Half of its last known power (itself and the others) and of 4; the copies count no creatures (CR 707.9d).
     assert_eq!(oxen(&driver, 1), expected);
+    Ok(())
+}
+
+/// With Rest in Peace the creature is exiled: it was destroyed and did not die (CR 700.4).
+#[rstest]
+#[case::dies(false, 2)]
+#[case::exiled_instead(true, 0)]
+fn a_creature_exiled_instead_of_dying_makes_no_copies(
+    #[case] peace: bool,
+    #[case] copies: usize,
+) -> Result<(), ScriptError> {
+    let mut permanents = vec![ready(free_creature("Ox", 4, 4))];
+    if peace {
+        permanents.push(ready(mtg_testkit::corpus::card("Rest in Peace").unwrap()));
+    }
+    let scenario = Scenario::new(2)
+        .hand(0, [saw(), saw()])
+        .battlefield(1, permanents);
+    let mut driver = Driver::from_scenario(scenario)?;
+    let target = driver.target_named("Ox")?;
+    driver.cast_at("Saw", &[target])?;
+    resolve_the_stack(&mut driver)?;
+    assert_eq!(oxen(&driver, 1), vec![(2, 2); copies]);
+    if !peace {
+        // A token that dies is copied as well.
+        let token = driver.target_named("Ox")?;
+        driver.cast_at("Saw", &[token])?;
+        resolve_the_stack(&mut driver)?;
+        assert_eq!(oxen(&driver, 1), [(2, 2), (1, 1), (1, 1)]);
+    }
     Ok(())
 }

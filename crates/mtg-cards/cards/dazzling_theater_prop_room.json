@@ -24,7 +24,7 @@
             "rule": {
               "UntapDuring": {
                 "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
-                "whose": "Opponents"
+                "whose": "OtherPlayers"
               }
             }
           }

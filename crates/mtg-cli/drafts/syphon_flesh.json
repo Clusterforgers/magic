@@ -12,7 +12,7 @@
             "effects": [
               {
                 "Sacrifice": {
-                  "who": "Opponents",
+                  "who": "OtherPlayers",
                   "filter": [{ "Type": "Creature" }],
                   "as": "sacrificed"
                 }

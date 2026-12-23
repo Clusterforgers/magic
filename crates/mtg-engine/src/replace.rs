@@ -448,6 +448,7 @@ fn paradigm_effects() -> Vec<mtg_cards::effect::Effect> {
             bind: "paradigm".to_owned(),
         },
         Effect::CastFromZone {
+            at_most: None,
             rather: None,
             spend_as: mtg_cards::modify::SpendAs::default(),
             who: Ref::You,
@@ -3503,6 +3504,7 @@ impl Pass<'_> {
                 this_turn: false,
                 until: None,
                 effects: vec![mtg_cards::effect::Effect::CastFromZone {
+                    at_most: None,
                     rather: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                     who: Ref::You,
