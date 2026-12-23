@@ -8,6 +8,7 @@
 
 use std::ops::Range;
 
+use super::super::written_memo::bounded;
 use super::alternatives;
 use crate::ability::Ability;
 use crate::effect::{Effect, branch_mut, branches};
@@ -100,10 +101,17 @@ pub fn mode_line(text: &str, mode: usize) -> Option<Range<usize>> {
     bullet(text, 0..text.len(), mode)
 }
 
+/// The most work the words of one ability may take while a game waits for them.
+const MOST_WORK: usize = 1_000;
+
 /// The words of an ability as the table shows them: the writer's, else the first of the wordings written for its
-/// effects as a whole (`written_variants`); `None` when neither words it.
+/// effects as a whole (`written_variants`); `None` when neither words it within `MOST_WORK`.
 pub fn rules_words(ability: &Ability) -> Option<String> {
-    super::ability(ability).or_else(|| super::written_variants(ability).into_iter().next())
+    super::ability(ability).or_else(|| {
+        bounded(MOST_WORK, || super::written_variants(ability))?
+            .into_iter()
+            .next()
+    })
 }
 
 /// The words of `ability` in lower case (`rules_words`), its card's name for `~`.

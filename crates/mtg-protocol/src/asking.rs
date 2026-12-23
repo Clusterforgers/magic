@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use mtg_cards::CardIdentity;
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::{AskedPlace, asked_clause, mode_line, rules_words};
+use mtg_cards::compile::{AskedPlace, asked_clause, mode_line};
 use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{TargetOptions, spec_words};
@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::view::ObjectView;
+use crate::wording_memo::rules_words_of;
 
 /// The spell or ability a decision belongs to, for the seat that answers.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
@@ -302,7 +303,7 @@ fn spell_words(
         .filter(|_| !name.is_empty());
     let text = rules
         .as_deref()
-        .and_then(rules_words)
+        .and_then(rules_words_of)
         .map(|words| words.replace('~', name));
     let clause = text
         .as_deref()
