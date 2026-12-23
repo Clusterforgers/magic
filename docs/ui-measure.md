@@ -91,7 +91,7 @@ Readers are a stand-in for people: language models that see one picture and one 
 
 ## Controls
 
-The runner is trusted because of two runs kept in `web/bench/results/`: a version against itself, which must come out as no different, and against `controls/worse.patch`, a version made worse on purpose, which must come out as worse with the flows it hurts named.
+The runner is trusted because of two runs kept in `web/bench/results/`: a version against itself, which must come out as no different, and against `controls/worse.patch`, a version made worse on purpose, which must come out as worse with the flows it hurts named. The second proves presses, expert time and contrast; its button answers at once, so neither run shows that the response measure finds a slow version.
 
 ## Results
 

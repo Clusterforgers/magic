@@ -14,3 +14,8 @@ The live version (origin/main), each picture the start of a flow on the left and
 - `live-flashback-start-and-end.png`: cast from the graveyard
 - `live-cast-creature-phone-start-and-end.png`: cast a creature on a phone
 - `live-end-turn-phone-start-and-end.png`: end the turn on a phone
+
+The control that is worse on purpose: the live version on the left, the worse one on the right.
+
+- `control-worse-to-combat-live-and-worse.png`: the main button is small, pale and asks a second time
+- `control-worse-let-resolve-live-and-worse.png`: the same button when a spell waits to resolve
