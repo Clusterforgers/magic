@@ -23,28 +23,21 @@
             "cost": ["Tap"],
             "effects": [
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "Type": "Artifact" },
-                      { "OwnedBy": "You" },
-                      { "In": "Hand" },
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Le",
-                          "to": {
-                            "Counters": { "on": "This", "counter": { "Other": "ingenuity" } }
-                          }
-                        }
+                "CastFromZone": {
+                  "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                  "free": true,
+                  "spell": [
+                    { "Type": "Artifact" },
+                    {
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Le",
+                        "to": { "Counters": { "on": "This", "counter": { "Other": "ingenuity" } } }
                       }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                    }
+                  ]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
+              }
             ]
           }
         }

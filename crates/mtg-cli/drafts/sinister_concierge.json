@@ -24,7 +24,8 @@
                         "counter": { "Other": "time" },
                         "count": 3
                       }
-                    }
+                    },
+                    { "GainSuspend": { "what": { "Bound": "exiled_self" }, "unless_has": true } }
                   ]
                 }
               },
@@ -39,7 +40,8 @@
                         "counter": { "Other": "time" },
                         "count": 3
                       }
-                    }
+                    },
+                    { "GainSuspend": { "what": { "Bound": "exiled_target" }, "unless_has": true } }
                   ]
                 }
               }

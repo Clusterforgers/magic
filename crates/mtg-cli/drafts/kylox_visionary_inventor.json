@@ -33,12 +33,19 @@
                     "Each": [
                       { "Is": { "Bound": "exiled2" } },
                       { "OwnedBy": "You" },
-                      { "In": "Exile" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
+                      { "In": "Exile" }
                     ]
                   },
                   "as": "card3",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card3" }, "free": true } }]
+                  "effects": [
+                    {
+                      "CastFromZone": {
+                        "what": { "Bound": "card3" },
+                        "free": true,
+                        "spell": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }]
+                      }
+                    }
+                  ]
                 }
               }
             ]

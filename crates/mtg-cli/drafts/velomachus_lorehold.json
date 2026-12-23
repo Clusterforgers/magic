@@ -16,26 +16,21 @@
             "effects": [
               { "LookAtTop": { "count": 7, "as": "top" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "Is": { "Bound": "top" } },
-                      { "In": "Library" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Le",
-                          "to": { "Stat": { "of": "This", "stat": "Power" } }
-                        }
+                "CastFromZone": {
+                  "what": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },
+                  "free": true,
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    {
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Le",
+                        "to": { "Stat": { "of": "This", "stat": "Power" } }
                       }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked2"
+                    }
+                  ]
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "picked2" }, "free": true } },
               {
                 "Move": {
                   "what": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },

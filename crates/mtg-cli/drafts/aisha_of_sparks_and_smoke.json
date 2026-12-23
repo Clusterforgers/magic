@@ -27,20 +27,15 @@
             "when": { "DealsDamage": { "source": ["This"], "combat": true } },
             "effects": [
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "In": "Hand" },
-                      { "OwnedBy": "You" },
-                      { "Type": "Sorcery" },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": "Triggering" } }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "spell"
+                "CastFromZone": {
+                  "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "free": true,
+                  "spell": [
+                    { "Type": "Sorcery" },
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": "Triggering" } }
+                  ]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "spell" }, "free": true } }
+              }
             ]
           }
         }

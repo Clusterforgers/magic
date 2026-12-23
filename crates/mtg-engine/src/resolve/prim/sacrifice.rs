@@ -1,6 +1,8 @@
 //! `Effect::Sacrifice`: players sacrifice permanents they control (CR 701.21).
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::{Pred, Ref, Selector};
+use mtg_cards::value::Amount;
 
 use super::wrong_effect;
 use crate::characteristics::controller_of;
@@ -10,6 +12,12 @@ use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::snapshot::snapshot;
 use crate::wording;
 use crate::zones::Zone;
+
+/// Whether the effect sacrifices the object of a name ("sacrifice it") and not one of a kind: with the tokens a
+/// replacement effect adds the name stands for several, and each of them is sacrificed.
+fn names_it(filter: &Selector, count: &Amount) -> bool {
+    *count == Amount::Fixed(1) && matches!(filter.0.as_slice(), [Pred::Is(Ref::Bound(_))])
+}
 
 /// Each player the effect names who is still in the game sacrifices the number of permanents they control that match
 /// the filter, in turn order. The player chooses which and is asked only when more match than they sacrifice; if no
@@ -25,7 +33,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     else {
         return Err(wrong_effect("Sacrifice"));
     };
-    let take = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(usize::MAX);
+    let matching = cx.scope.matching(filter)?;
+    let take = if matches!(effect, Effect::Sacrifice { .. }) && names_it(filter, count) {
+        matching.len()
+    } else {
+        usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(usize::MAX)
+    };
     // "Any number" may stop short, even at none (CR 701.21); a plain sacrifice takes the whole count.
     let fewest = if matches!(effect, Effect::SacrificeUpTo { .. }) {
         0
@@ -33,7 +46,6 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         take
     };
     let state = cx.state();
-    let matching = cx.scope.matching(filter)?;
     let choosers: Vec<Selection> = cx
         .scope
         .players(who)?

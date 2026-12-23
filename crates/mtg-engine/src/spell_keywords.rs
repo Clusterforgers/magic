@@ -144,8 +144,7 @@ fn r5510_read_own_cost(state: &GameState, spell: ObjectId, keyword: &Keyword) ->
     let Some(object) = state.object(spell) else {
         return keyword.clone();
     };
-    let own = object.mana_cost().cloned().unwrap_or_default();
     keyword
         .clone()
-        .with_own_mana_cost_x(&own, object.card().x_in_cost)
+        .with_own_mana_cost_x(object.mana_cost(), object.card().x_in_cost)
 }

@@ -15,37 +15,32 @@
                 "May": {
                   "effects": [
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "In": "Hand" },
-                            { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                            {
-                              "Compare": {
-                                "stat": "ManaValue",
-                                "op": "Le",
-                                "to": {
-                                  "Times": {
-                                    "by": 2,
-                                    "of": {
-                                      "Count": [
-                                        { "Subtype": "Wizard" },
-                                        { "Supertype": "Legendary" },
-                                        { "ControlledBy": "You" }
-                                      ]
-                                    }
+                      "CastFromZone": {
+                        "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                        "free": true,
+                        "spell": [
+                          { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                          {
+                            "Compare": {
+                              "stat": "ManaValue",
+                              "op": "Le",
+                              "to": {
+                                "Times": {
+                                  "by": 2,
+                                  "of": {
+                                    "Count": [
+                                      { "Subtype": "Wizard" },
+                                      { "Supertype": "Legendary" },
+                                      { "ControlledBy": "You" }
+                                    ]
                                   }
                                 }
                               }
-                            },
-                            { "OwnedBy": "You" }
-                          ]
-                        },
-                        "count": { "min": 0, "max": 1 },
-                        "as": "picked"
+                            }
+                          }
+                        ]
                       }
-                    },
-                    { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
+                    }
                   ]
                 }
               }

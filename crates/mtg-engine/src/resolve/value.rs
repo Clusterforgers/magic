@@ -2383,9 +2383,16 @@ impl<'a> Scope<'a> {
         {
             return Ok(sources.contains(&by));
         }
+        // What delve exiled for a spell was exiled with it (the Murktide Regent ruling, CR 702.66a).
+        let delved = |source: ObjectRef| {
+            self.state.object(source.id).is_some_and(|object| {
+                object.counter() == source.counter && object.delved().contains(&reference)
+            })
+        };
         Ok(sources.into_iter().any(|source| {
-            crate::memory::recall(self.state, source, mtg_cards::refs::EXILED_SLOT)
-                .contains(&reference)
+            delved(source)
+                || crate::memory::recall(self.state, source, mtg_cards::refs::EXILED_SLOT)
+                    .contains(&reference)
         }))
     }
 
@@ -3275,6 +3282,8 @@ impl<'a> Scope<'a> {
             Amount::AdditionalPaid => i64::try_from(self.payments(OptionalKind::Additional))
                 .map_err(|_| ResolveError::Invalid("too many payments".into()))?,
             Amount::R117AdditionalPaidWith(cost) => i64::try_from(self.r117_paid_with(cost))
+                .map_err(|_| ResolveError::Invalid("too many payments".into()))?,
+            Amount::KeywordPaid(keyword) => i64::try_from(self.keyword_paid(*keyword))
                 .map_err(|_| ResolveError::Invalid("too many payments".into()))?,
             Amount::Kicks => i64::try_from(self.payments(OptionalKind::Kicker))
                 .map_err(|_| ResolveError::Invalid("too many kicks".into()))?,
@@ -4239,7 +4248,13 @@ impl<'a> Scope<'a> {
         gift::promised(self.paid_costs()).filter(|player| self.state.is_alive(*player))
     }
 
-    /// How many times the optional costs of `kind` were paid (`paid_costs`), read against the costs the card prints.
+    /// How many times the cost of `keyword` was paid for the spell the source is, or the permanent it became.
+    fn keyword_paid(&self, keyword: mtg_cards::value::PaidKeyword) -> usize {
+        self.state.object(self.source.id).map_or(0, |source| {
+            crate::mp1_given_costs::paid_for(source.card(), self.paid_costs(), keyword)
+        })
+    }
+
     /// How many times the spell the source is, or the permanent it became, paid its "you may" additional cost `cost`.
     fn r117_paid_with(&self, cost: &mtg_cards::cost::Cost) -> usize {
         self.state.object(self.source.id).map_or(0, |source| {
@@ -4247,6 +4262,7 @@ impl<'a> Scope<'a> {
         })
     }
 
+    /// How many times the optional costs of `kind` were paid (`paid_costs`), read against the costs the card prints.
     fn payments(&self, kind: OptionalKind) -> usize {
         let Some(source) = self.state.object(self.source.id) else {
             return 0;

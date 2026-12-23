@@ -29,36 +29,30 @@
                 "May": {
                   "effects": [
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "OwnedBy": "You" },
-                            {
-                              "Compare": {
-                                "stat": "ManaValue",
-                                "op": "Le",
-                                "to": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
-                              }
-                            },
-                            {
-                              "AnyOf": [
-                                { "Type": "Artifact" },
-                                { "Type": "Battle" },
-                                { "Type": "Creature" },
-                                { "Type": "Enchantment" },
-                                { "Type": "Land" },
-                                { "Type": "Planeswalker" }
-                              ]
-                            },
-                            { "In": "Hand" }
-                          ]
-                        },
-                        "count": { "min": 0, "max": 1 },
-                        "as": "picked2"
+                      "CastFromZone": {
+                        "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                        "free": true,
+                        "spell": [
+                          {
+                            "Compare": {
+                              "stat": "ManaValue",
+                              "op": "Le",
+                              "to": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
+                            }
+                          },
+                          {
+                            "AnyOf": [
+                              { "Type": "Artifact" },
+                              { "Type": "Battle" },
+                              { "Type": "Creature" },
+                              { "Type": "Enchantment" },
+                              { "Type": "Land" },
+                              { "Type": "Planeswalker" }
+                            ]
+                          }
+                        ],
+                        "as": "cast"
                       }
-                    },
-                    {
-                      "CastFromZone": { "what": { "Bound": "picked2" }, "free": true, "as": "cast" }
                     },
                     {
                       "If": {

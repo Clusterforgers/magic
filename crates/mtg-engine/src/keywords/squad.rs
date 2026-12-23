@@ -1,7 +1,7 @@
 //! Squad (CR 702.157): "As an additional cost to cast this spell, you may pay [cost] any number of times. When this
 //! creature enters, create a token that's a copy of it for each time its squad cost was paid."
 //!
-//! Each payment counts as a kick (`Amount::Kicks`, `Condition::Kicked`), asked and remembered as a multikicker is; the
+//! Each payment is counted (`Amount::KeywordPaid`), asked and remembered as a multikicker is; the
 //! token copies were not cast, so they pay nothing and make no copies of their own.
 
 use mtg_cards::ability::Ability;
@@ -9,7 +9,7 @@ use mtg_cards::effect::{Effect, TokenRef};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
-use mtg_cards::value::{Amount, Condition};
+use mtg_cards::value::{Amount, PaidKeyword};
 
 use super::{AdditionalCost, KeywordRules, OptionalKind};
 
@@ -26,7 +26,7 @@ impl KeywordRules for Squad {
             name: "Squad",
             cost: cost.clone(),
             repeatable: true,
-            kind: OptionalKind::Kicker,
+            kind: OptionalKind::Repeated,
         })
     }
 
@@ -40,7 +40,7 @@ impl KeywordRules for Squad {
                 from: None,
                 to: Some(ZoneKind::Battlefield),
             },
-            intervening_if: Some(Condition::Kicked),
+            intervening_if: Some(crate::mp1_given_costs::was_paid(PaidKeyword::Squad)),
             limit: None,
             from: ZoneKind::Battlefield,
             targets: Vec::new(),
@@ -51,7 +51,7 @@ impl KeywordRules for Squad {
                     except: Vec::new(),
                     no_mana_cost: false,
                 },
-                count: Amount::Kicks,
+                count: Amount::KeywordPaid(PaidKeyword::Squad),
                 tapped: false,
                 attacking: false,
                 against: None,
@@ -81,7 +81,7 @@ mod tests {
         let extra = Squad.additional_cost(&squad(mana)).unwrap();
         assert_eq!(extra.name, "Squad");
         assert!(extra.repeatable);
-        assert_eq!(extra.kind, OptionalKind::Kicker);
+        assert_eq!(extra.kind, OptionalKind::Repeated);
         assert_eq!(extra.cost, Cost::mana(mana.parse().unwrap()));
     }
 
@@ -98,12 +98,15 @@ mod tests {
         else {
             panic!("one trigger, got {added:?}");
         };
-        assert_eq!(*intervening_if, Some(Condition::Kicked));
+        assert_eq!(
+            *intervening_if,
+            Some(crate::mp1_given_costs::was_paid(PaidKeyword::Squad))
+        );
         assert!(matches!(
             effects.as_slice(),
             [Effect::CreateToken {
                 token: TokenRef::CopyOf { .. },
-                count: Amount::Kicks,
+                count: Amount::KeywordPaid(PaidKeyword::Squad),
                 ..
             }]
         ));

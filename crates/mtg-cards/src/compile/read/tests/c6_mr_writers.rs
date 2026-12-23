@@ -5,7 +5,7 @@ use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause, with the wordings for a failed assertion.
 fn c6_mr_written(json: &str, clause: &str) -> (bool, Vec<String>) {
-    let wordings = written_variants(&ability(json));
+    let wordings = written_variants(&mp1_spells::compiled(&ability(json), clause));
     let found = wordings.iter().any(|wording| same_text(wording, clause));
     (found, wordings)
 }

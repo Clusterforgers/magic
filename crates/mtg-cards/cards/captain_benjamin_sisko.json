@@ -36,21 +36,27 @@
               { "ExileTop": { "count": 5, "as": "exiled" } },
               {
                 "RepeatEach": {
-                  "over": {
-                    "Each": [
-                      { "Is": { "Bound": "exiled" } },
-                      { "In": "Exile" },
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Le",
-                          "to": { "Count": [{ "Subtype": "Officer" }, { "ControlledBy": "You" }] }
-                        }
-                      }
-                    ]
-                  },
+                  "over": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
                   "as": "card",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card" }, "free": true } }]
+                  "effects": [
+                    {
+                      "CastFromZone": {
+                        "what": { "Bound": "card" },
+                        "free": true,
+                        "spell": [
+                          {
+                            "Compare": {
+                              "stat": "ManaValue",
+                              "op": "Le",
+                              "to": {
+                                "Count": [{ "Subtype": "Officer" }, { "ControlledBy": "You" }]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             ]

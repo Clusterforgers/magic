@@ -155,11 +155,7 @@ fn r4701_reads_back_whole(#[case] name: &str) {
     r#""riders": ["EntersTapped"]"#
 )]
 #[case::sanwell_five("Sanwell, Avenger Ace", r#""count": 6"#, r#""count": 5"#)]
-#[case::sanwell_free(
-    "Sanwell, Avenger Ace",
-    r#""what": { "Bound": "kept" } }"#,
-    r#""what": { "Bound": "kept" }, "free": true }"#
-)]
+#[case::sanwell_free("Sanwell, Avenger Ace", r#""spell": ["#, r#""free": true, "spell": ["#)]
 #[case::sunbird_any_spell("Sunbird's Invocation", r#"[{ "CastFrom": "Hand" }]"#, "[]")]
 #[case::sunbird_ordered("Sunbird's Invocation", r#""order": "Random""#, r#""order": "Chosen""#)]
 #[case::tinybones_free(

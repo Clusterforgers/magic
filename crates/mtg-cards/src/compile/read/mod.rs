@@ -329,6 +329,7 @@ mod gn1q_enters;
 mod gn1q_rules;
 mod gn1qb_casts;
 mod mp1_optional;
+pub(crate) mod mp1_spells;
 mod p170c_contraptions;
 mod r117_01_joins;
 mod r11w_tallies;

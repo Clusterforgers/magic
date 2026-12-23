@@ -18,7 +18,8 @@
                   "counter": { "Other": "time" },
                   "count": 2
                 }
-              }
+              },
+              { "GainSuspend": { "what": { "Bound": "exiled" }, "unless_has": true } }
             ]
           }
         }

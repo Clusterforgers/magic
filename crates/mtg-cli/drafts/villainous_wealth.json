@@ -17,10 +17,10 @@
                   "from": {
                     "Each": [
                       { "Is": { "Bound": "exiled" } },
-                      { "In": "Exile" },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
+                      { "In": "Exile" }
                     ]
                   },
+                  "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }],
                   "free": true
                 }
               }

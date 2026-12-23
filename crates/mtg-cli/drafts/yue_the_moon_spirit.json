@@ -14,19 +14,12 @@
             "cost": [{ "Waterbend": 5 }, "Tap"],
             "effects": [
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "In": "Hand" },
-                      { "Not": { "Type": "Creature" } },
-                      { "OwnedBy": "You" }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                "CastFromZone": {
+                  "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "free": true,
+                  "spell": [{ "Not": { "Type": "Creature" } }]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
+              }
             ]
           }
         }

@@ -962,14 +962,19 @@ impl Keyword {
     /// plot, beam me up).
     #[must_use]
     pub fn with_own_mana_cost(self, mana: &mtg_core::mana::ManaCost) -> Keyword {
-        self.with_own_mana_cost_x(mana, 0)
+        self.with_own_mana_cost_x(Some(mana), 0)
     }
 
     /// [`Keyword::with_own_mana_cost`] for a card whose mana cost holds `x` X symbols, which the cost keeps (the X of
     /// a replicate cost equal to its mana cost is the spell's X); `OwnManaCostLess(n)` is that cost with up to `n`
-    /// generic mana taken off ("its miracle cost is equal to its mana cost reduced by {4}").
+    /// generic mana taken off ("its miracle cost is equal to its mana cost reduced by {4}"). A card without a mana cost
+    /// keeps the part unread: a cost equal to it can't be paid (CR 118.6).
     #[must_use]
-    pub fn with_own_mana_cost_x(mut self, mana: &mtg_core::mana::ManaCost, x: u8) -> Keyword {
+    pub fn with_own_mana_cost_x(
+        mut self,
+        mana: Option<&mtg_core::mana::ManaCost>,
+        x: u8,
+    ) -> Keyword {
         if let Keyword::Escape(cost)
         | Keyword::Replicate(cost)
         | Keyword::Scavenge(cost)
@@ -983,22 +988,27 @@ impl Keyword {
         | Keyword::R116BeamMeUp(cost) = &mut self
         {
             for item in &mut cost.0 {
-                match item {
-                    crate::cost::CostItem::OwnManaCost => {
+                match (item, mana) {
+                    (item @ crate::cost::CostItem::OwnManaCost, Some(mana)) => {
                         *item = crate::cost::CostItem::Mana(crate::mana::ManaCostX::new(
                             x,
                             mana.clone(),
                         ));
                     }
-                    crate::cost::CostItem::OwnManaCostLess(less) => {
+                    (item @ crate::cost::CostItem::OwnManaCostLess(_), Some(mana)) => {
+                        let crate::cost::CostItem::OwnManaCostLess(less) = *item else {
+                            continue;
+                        };
                         *item = crate::cost::CostItem::Mana(crate::mana::ManaCostX::new(
                             x,
-                            r5510_less_generic(mana, *less),
+                            r5510_less_generic(mana, less),
                         ));
                     }
-                    crate::cost::CostItem::OwnManaValue => {
+                    (item @ crate::cost::CostItem::OwnManaValue, _) => {
                         let generic = mtg_core::mana::ManaCost::from_symbols([
-                            mtg_core::mana::ManaSymbol::Generic(mana.mana_value()),
+                            mtg_core::mana::ManaSymbol::Generic(
+                                mana.map_or(0, mtg_core::mana::ManaCost::mana_value),
+                            ),
                         ]);
                         *item =
                             crate::cost::CostItem::Mana(crate::mana::ManaCostX::new(0, generic));

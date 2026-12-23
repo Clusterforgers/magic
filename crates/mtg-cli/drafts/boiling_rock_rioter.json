@@ -23,20 +23,17 @@
                 "May": {
                   "effects": [
                     {
-                      "Choose": {
-                        "from": {
+                      "CastFromZone": {
+                        "what": {
                           "Each": [
-                            { "Subtype": "Ally" },
                             { "OwnedBy": "You" },
                             { "ExiledWith": "This" },
                             { "In": "Exile" }
                           ]
                         },
-                        "count": { "min": 0, "max": 1 },
-                        "as": "picked"
+                        "spell": [{ "Subtype": "Ally" }]
                       }
-                    },
-                    { "CastFromZone": { "what": { "Bound": "picked" } } }
+                    }
                   ]
                 }
               }

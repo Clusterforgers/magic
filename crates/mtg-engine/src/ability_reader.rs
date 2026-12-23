@@ -800,15 +800,16 @@ fn read(state: &GameState, address: AbilityRef, was: Option<AsItWas<'_>>) -> Opt
         AbilitySource::R111WayRider => {
             // A permanent that has left reads the way it was cast as it last was.
             let object = holder(state, address.object)?;
-            let way = match shot
+            let (way, paid) = match shot
                 .filter(|shot| shot.id == address.object && shot.counter != object.counter())
             {
-                Some(shot) => shot.way,
-                None => object.cast_way(),
+                Some(shot) => (shot.way, shot.paid.as_slice()),
+                None => (object.cast_way(), object.paid_costs()),
             };
             crate::r111_way_riders::r111_rider_at(
                 card_of(state, address.object, shot)?,
                 way,
+                paid,
                 address.ability,
             )
         }

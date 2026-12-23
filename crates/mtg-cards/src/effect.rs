@@ -1938,6 +1938,10 @@ pub enum Effect {
         /// resulting spell's mana value is ..."): a back face above it is not offered.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         at_most: Option<Amount>,
+        /// What the spell is, read from the face cast and not from the card (CR 601.2a, 712.8, 715.3b): "an instant or sorcery
+        /// spell with mana value 3 or less" offers the cards with a face that fits, and only that face.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        spell: Option<Selector>,
         /// The name the spell cast is bound to, as the object it is on the stack ("that spell"); nothing is bound when the
         /// card is not cast or is played as a land.
         #[serde(rename = "as", default, skip_serializing_if = "Option::is_none")]
@@ -1951,7 +1955,7 @@ pub enum Effect {
         must: bool,
     },
     /// The player may cast spells from among the cards `from` names, one at a time in the order they choose, while what
-    /// they cast stays within the budget (CR 608.2g): at most `most` spells, and mana values, as the cards were, adding up
+    /// they cast stays within the budget (CR 608.2g): at most `most` spells, and mana values of the spells adding up
     /// to at most `total` ("any number of spells from among cards exiled with this artifact with total mana value X or
     /// less", "up to three of the copies").
     P160CastWithin {
@@ -1963,6 +1967,9 @@ pub enum Effect {
         /// The most spells cast; any number when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         most: Option<Amount>,
+        /// What each spell is, read from the face cast and not from the card (`CastFromZone`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        spell: Option<Selector>,
         /// The most their mana values add up to; any total when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         total: Option<Amount>,
@@ -3130,6 +3137,7 @@ fn exile_cast_bottom(filter: Selector, at_most: Amount, otherwise: Vec<Effect>) 
         },
         Effect::CastFromZone {
             at_most: Some(at_most),
+            spell: None,
             rather: None,
             spend_as: SpendAs::default(),
             who: Ref::You,

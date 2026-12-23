@@ -274,6 +274,7 @@ fn r5510_given_emerge(
     state: &GameState,
     id: ObjectId,
     given: &[Keyword],
+    here: bool,
     instant: bool,
 ) -> Vec<Way> {
     let emerge = |keyword: &&Keyword| {
@@ -289,7 +290,9 @@ fn r5510_given_emerge(
     given
         .iter()
         .filter(|keyword| emerge(keyword) && !own_keywords.contains(keyword))
-        .flat_map(|keyword| crate::c9_emerge_ways::c9_emerge_ways(state, id, keyword, instant))
+        .flat_map(|keyword| {
+            crate::c9_emerge_ways::c9_emerge_ways(state, id, keyword, here, instant)
+        })
         .collect()
 }
 
@@ -363,8 +366,11 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     let added = if own {
         Some(ep29_paid_flash.unwrap_or_default())
     } else {
-        permit_costs::added(by_permission)
+        permit_costs::added(by_permission.iter().copied())
     };
+    // A cost paid rather than the mana cost is open wherever the card is cast for its mana cost.
+    let here = added.is_some();
+    let beside = if own { None } else { added.clone() };
     if let Some(cost) = printed
         && let Some(added) = added
     {
@@ -397,9 +403,9 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     }
     for keyword in keywords_of(state, id) {
         ways.extend(crate::c9_emerge_ways::c9_emerge_ways(
-            state, id, keyword, instant,
+            state, id, keyword, here, instant,
         ));
-        if let Some(way) = keyword_way(state, player, id, keyword, instant)
+        if let Some(way) = keyword_way(state, player, id, keyword, here, instant)
             && !ways.iter().any(|w| w.alternative == way.alternative)
         {
             ways.push(way);
@@ -407,25 +413,33 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     }
     // A card foretold with a foretell cost it was only given is cast for the cost it kept (CR 702.143a).
     if let Some(kept) = crate::r110_foretell::r110_kept_keyword(state, id)
-        && let Some(way) = keyword_way(state, player, id, &kept, instant)
+        && let Some(way) = keyword_way(state, player, id, &kept, here, instant)
         && !ways.iter().any(|w| w.alternative == way.alternative)
     {
         ways.push(way);
     }
     let given = crate::spell_keywords::given_to_spell(state, player, id);
-    ways.extend(r5510_given_emerge(state, id, &given, instant));
+    ways.extend(r5510_given_emerge(state, id, &given, here, instant));
     // An alternative cost a static ability gives the spell as it is cast ("Each creature spell you cast ... has blitz").
     for keyword in &given {
-        if let Some(way) = keyword_way(state, player, id, keyword, instant)
+        if let Some(way) = keyword_way(state, player, id, keyword, here, instant)
             && !ways.iter().any(|w| w.alternative == way.alternative)
         {
             ways.push(way);
         }
     }
-    r282_ways(state, player, id, instant, &mut ways);
+    r282_ways(state, player, id, here, instant, &mut ways);
     // The back face of a card with disturb is cast from its graveyard (CR 702.146a).
     ways.extend(keywords::disturb::way(state, id, instant));
-    ways.extend(alt_cast_ways(state, player, card, instant));
+    ways.extend(alt_cast_ways(state, player, card, here, instant));
+    if let Some(added) = beside {
+        ways = ways
+            .into_iter()
+            .filter_map(|way| {
+                crate::mp1_ways_anywhere::through(way, &added, &by_permission, printed)
+            })
+            .collect();
+    }
     if !own {
         spend_as_any(&permissions, &mut ways, printed);
     }
@@ -501,6 +515,7 @@ fn alt_cast_ways(
     state: &GameState,
     player: PlayerId,
     card: &GameObject,
+    anywhere: bool,
     instant: bool,
 ) -> Vec<Way> {
     let zone = zone_kind(card.zone());
@@ -528,6 +543,9 @@ fn alt_cast_ways(
             continue;
         };
         let here = (*from == zone && (zone == ZoneKind::Hand || card.owner() == player))
+            || (*from == ZoneKind::Hand
+                && anywhere
+                && crate::mp1_ways_anywhere::open_anywhere(*way))
             || (*from == ZoneKind::Hand
                 && crate::r111_way_riders::r111_cast_from(state, player, card, *way, zone));
         let open = condition
@@ -700,7 +718,8 @@ fn w14c_printed_alternative(
     })
 }
 
-/// The alternative cost the keyword gives the card `id` for casting it where it is, when it gives one.
+/// The alternative cost the keyword gives the card `id` for casting it where it is, when it gives one; `here` says whether
+/// the card can be cast for its mana cost from there.
 // One arm for each keyword that gives an alternative cost.
 #[allow(clippy::too_many_lines)]
 fn keyword_way(
@@ -708,10 +727,10 @@ fn keyword_way(
     player: PlayerId,
     id: ObjectId,
     keyword: &Keyword,
+    here: bool,
     instant: bool,
 ) -> Option<Way> {
     let zone = state.object(id)?.zone();
-    let in_hand = matches!(zone, Zone::Hand(_));
     let in_graveyard = matches!(zone, Zone::Graveyard(_));
     let (way, name, cost, from_here) = match keyword {
         Keyword::Flashback(cost) => (CastWay::Flashback, "Flashback", cost, in_graveyard),
@@ -729,43 +748,34 @@ fn keyword_way(
         Keyword::Retrace if in_graveyard => {
             return discard_way(state, id, CastWay::Retrace, instant);
         }
-        Keyword::Evoke(cost) => (CastWay::Evoke, "Evoke", cost, in_hand),
-        Keyword::Overload(cost) => (CastWay::Overload, "Overload", cost, in_hand),
-        Keyword::Cleave { cost, .. } => (CastWay::Cleave, "Cleave", cost, in_hand),
-        Keyword::Dash(cost) => (
-            CastWay::Dash,
-            "Dash",
-            cost,
-            in_hand && is_creature(state, id),
-        ),
+        Keyword::Evoke(cost) => (CastWay::Evoke, "Evoke", cost, here),
+        Keyword::Overload(cost) => (CastWay::Overload, "Overload", cost, here),
+        Keyword::Cleave { cost, .. } => (CastWay::Cleave, "Cleave", cost, here),
+        Keyword::Dash(cost) => (CastWay::Dash, "Dash", cost, here && is_creature(state, id)),
         Keyword::Bestow(cost) => (
             CastWay::Bestow,
             "Bestow",
             cost,
-            in_hand && is_creature(state, id),
+            here && is_creature(state, id),
         ),
         Keyword::Blitz(cost) => (
             CastWay::Blitz,
             "Blitz",
             cost,
-            in_hand && is_creature(state, id),
+            here && is_creature(state, id),
         ),
-        // Offered only with a creature to merge with (CR 702.140a); a commander in the command zone may mutate too.
+        // Offered only with a creature to merge with (CR 702.140a).
         Keyword::Mutate(cost) => (
             CastWay::Mutate,
             "Mutate",
             cost,
-            (in_hand
-                || (matches!(zone, Zone::Command(_))
-                    && (state.is_commander(id) || state.in_satchel(id))))
-                && is_creature(state, id)
-                && merged::announceable(state, player, id),
+            here && is_creature(state, id) && merged::announceable(state, player, id),
         ),
         Keyword::Prowl(cost) => (
             CastWay::Prowl,
             "Prowl",
             cost,
-            in_hand && prowl_open(state, player, id),
+            here && prowl_open(state, player, id),
         ),
         // Cast from the graveyard in the turn its owner discarded the card; the timing of the card still applies (CR 702.190a).
         Keyword::Mayhem(cost) => (
@@ -774,23 +784,23 @@ fn keyword_way(
             cost,
             in_graveyard && state.discarded_this_turn(player, id),
         ),
-        // Open from a hand in a turn in which an opponent of the caster lost life (CR 702.137a).
+        // Open in a turn in which an opponent of the caster lost life (CR 702.137a).
         Keyword::Spectacle(cost) => (
             CastWay::Spectacle,
             "Spectacle",
             cost,
-            in_hand && state.opponent_lost_life(player),
+            here && state.opponent_lost_life(player),
         ),
-        // Open from a hand in a turn in which an Assassin or a commander of the caster dealt combat damage to a player (CR 702.173a).
+        // Open in a turn in which an Assassin or a commander of the caster dealt combat damage to a player (CR 702.173a).
         Keyword::Freerunning(cost) => (
             CastWay::Freerunning,
             "Freerunning",
             cost,
-            in_hand && state.freerunning_open(player),
+            here && state.freerunning_open(player),
         ),
-        Keyword::Awaken { cost, .. } => (CastWay::Awaken, "Awaken", cost, in_hand),
-        Keyword::Prototype { cost, .. } => (CastWay::Prototype, "Prototype", cost, in_hand),
-        Keyword::Morph(_) | Keyword::Megamorph(_) | Keyword::Disguise(_) if in_hand => {
+        Keyword::Awaken { cost, .. } => (CastWay::Awaken, "Awaken", cost, here),
+        Keyword::Prototype { cost, .. } => (CastWay::Prototype, "Prototype", cost, here),
+        Keyword::Morph(_) | Keyword::Megamorph(_) | Keyword::Disguise(_) if here => {
             return Some(face_down_way(instant));
         }
         Keyword::Plot(_) => return plot_way(state, player, id),
@@ -951,6 +961,7 @@ fn r282_ways(
     state: &GameState,
     player: PlayerId,
     id: ObjectId,
+    here: bool,
     instant: bool,
     ways: &mut Vec<Way>,
 ) {
@@ -961,7 +972,9 @@ fn r282_ways(
     {
         ways.push(way);
     }
-    ways.extend(keywords::r282_more_than_meets::way(state, id, instant));
+    ways.extend(keywords::r282_more_than_meets::way(
+        state, id, here, instant,
+    ));
 }
 
 /// The free cast of a plotted card as a sorcery (CR 702.170a), open on a later turn than the plot.
@@ -1349,7 +1362,7 @@ pub(crate) fn grantable(
     if faces::is_multi_face(state, id) {
         return !faces::grantable_faces(state, player, id, granted).is_empty();
     }
-    if granted.transformed {
+    if granted.transformed || !granted.allows(None) {
         return false;
     }
     grantable_as_is(state, player, id, granted)
@@ -1368,12 +1381,6 @@ pub(crate) fn grantable_as_is(
     let Some(seat) = state.player(player) else {
         return false;
     };
-    if granted
-        .at_most
-        .is_some_and(|most| i64::from(card.mana_value()) > most)
-    {
-        return false;
-    }
     if crate::prohibit::forbidden(state, crate::prohibit::Doing::Cast { player, card: id }) {
         return false;
     }

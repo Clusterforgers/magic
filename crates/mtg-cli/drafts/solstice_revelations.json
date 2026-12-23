@@ -18,20 +18,15 @@
                 }
               },
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Stat": { "of": { "Bound": "card" }, "stat": "ManaValue" } },
-                      "op": "Lt",
-                      "right": { "Count": [{ "Subtype": "Mountain" }, { "ControlledBy": "You" }] }
-                    }
-                  },
-                  "then": [
+                "CastFromZone": {
+                  "what": { "Bound": "card" },
+                  "free": true,
+                  "spell": [
                     {
-                      "CastFromZone": {
-                        "what": { "Bound": "card" },
-                        "free": true,
-                        "otherwise": [{ "Move": { "what": { "Bound": "card" }, "to": "Hand" } }]
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Lt",
+                        "to": { "Count": [{ "Subtype": "Mountain" }, { "ControlledBy": "You" }] }
                       }
                     }
                   ],

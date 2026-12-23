@@ -2265,7 +2265,15 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             match scope.players(players)?.as_slice() {
                 // Every creature of a group attacks the one player named.
                 [player] => creatures.into_iter().map(|c| (c, *player)).collect(),
-                players => creatures.into_iter().zip(players.iter().copied()).collect(),
+                // With more tokens than one for each player (Doubling Season) the players share them out.
+                players => {
+                    let count = creatures.len().max(players.len());
+                    creatures
+                        .into_iter()
+                        .enumerate()
+                        .filter_map(|(at, c)| Some((c, *players.get(at * players.len() / count)?)))
+                        .collect()
+                }
             }
         }),
         GameRule::MustAttackAt { who, of, at } => {

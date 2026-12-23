@@ -14,20 +14,17 @@
               { "Counter": { "what": { "Target": 0 } } },
               {
                 "CastFromZone": {
-                  "what": {
-                    "Each": [
-                      { "In": "Hand" },
-                      { "OwnedBy": "You" },
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Le",
-                          "to": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
-                        }
+                  "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "free": true,
+                  "spell": [
+                    {
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Le",
+                        "to": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
                       }
-                    ]
-                  },
-                  "free": true
+                    }
+                  ]
                 }
               }
             ]

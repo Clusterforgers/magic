@@ -11,7 +11,7 @@ use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
-use mtg_cards::value::{Amount, Condition};
+use mtg_cards::value::{Amount, PaidKeyword};
 use mtg_core::card::CardType;
 
 use super::{AdditionalCost, KeywordRules, OptionalKind};
@@ -30,7 +30,6 @@ impl KeywordRules for Conspire {
             cost: Cost(vec![CostItem::TapPermanents {
                 filter: Selector(vec![
                     Pred::Type(CardType::Creature),
-                    Pred::Untapped,
                     Pred::SharesColor(Ref::This),
                 ]),
                 count: Amount::Fixed(2),
@@ -49,7 +48,7 @@ impl KeywordRules for Conspire {
                 what: Selector::this(),
                 by: Ref::You,
             },
-            intervening_if: Some(Condition::AdditionalCostPaid),
+            intervening_if: Some(crate::mp1_given_costs::was_paid(PaidKeyword::Conspire)),
             limit: None,
             from: ZoneKind::Stack,
             targets: Vec::new(),
@@ -58,7 +57,7 @@ impl KeywordRules for Conspire {
                 each_player: false,
                 who: Ref::You,
                 what: Ref::This,
-                count: Amount::one(),
+                count: Amount::KeywordPaid(PaidKeyword::Conspire),
                 new_targets: true,
                 except: Vec::new(),
             }],
@@ -100,7 +99,10 @@ mod tests {
         else {
             panic!("one cast trigger, got {added:?}");
         };
-        assert_eq!(*intervening_if, Some(Condition::AdditionalCostPaid));
+        assert_eq!(
+            *intervening_if,
+            Some(crate::mp1_given_costs::was_paid(PaidKeyword::Conspire))
+        );
         assert_eq!(*from, ZoneKind::Stack);
         assert!(matches!(effects.as_slice(), [Effect::CopySpell { .. }]));
     }

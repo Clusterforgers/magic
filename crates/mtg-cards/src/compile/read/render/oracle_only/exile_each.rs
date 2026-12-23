@@ -40,6 +40,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let [
         Effect::CastFromZone {
             at_most: None,
+            spell: None,
             rather: None,
             spend_as: crate::modify::SpendAs::Normal,
             who: Ref::You,

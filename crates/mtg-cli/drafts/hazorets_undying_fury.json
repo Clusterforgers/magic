@@ -16,13 +16,12 @@
                 "P160CastWithin": {
                   "from": {
                     "Each": [
-                      { "Not": { "Type": "Land" } },
                       { "Is": { "Bound": "exiled" } },
                       { "OwnedBy": "You" },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": 5 } },
                       { "In": "Exile" }
                     ]
                   },
+                  "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": 5 } }],
                   "free": true
                 }
               },

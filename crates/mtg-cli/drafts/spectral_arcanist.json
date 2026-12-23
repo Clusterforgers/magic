@@ -13,25 +13,22 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Le",
-                          "to": { "Count": [{ "Subtype": "Spirit" }, { "ControlledBy": "You" }] }
-                        }
-                      },
-                      { "In": "Graveyard" }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "card"
+                "CastFromZone": {
+                  "what": { "Each": [{ "In": "Graveyard" }] },
+                  "free": true,
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    {
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Le",
+                        "to": { "Count": [{ "Subtype": "Spirit" }, { "ControlledBy": "You" }] }
+                      }
+                    }
+                  ],
+                  "as": "cast"
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "card" }, "free": true, "as": "cast" } },
               {
                 "Shield": {
                   "when": {

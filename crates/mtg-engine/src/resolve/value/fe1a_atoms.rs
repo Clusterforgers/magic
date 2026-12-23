@@ -126,7 +126,7 @@ impl Scope<'_> {
             }
             Pred::Kicked => Self::fe1a_cast_object(seen).is_some_and(|card| {
                 let paid = self.paid_as_it_was(reference, card);
-                payments(card.card(), paid, OptionalKind::Kicker) > 0
+                crate::announce::kicked(card.card(), paid, card.choices())
             }),
             Pred::AdditionalCostPaid => Self::fe1a_cast_object(seen).is_some_and(|card| {
                 let paid = self.paid_as_it_was(reference, card);

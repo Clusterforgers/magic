@@ -26,20 +26,12 @@
                   "condition": { "Compare": { "left": { "Party": "You" }, "op": "Eq", "right": 4 } },
                   "then": [
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "Not": { "Type": "Land" } },
-                            { "OwnedBy": "You" },
-                            { "In": "Hand" },
-                            { "Compare": { "stat": "ManaValue", "op": "Le", "to": 4 } }
-                          ]
-                        },
-                        "count": { "min": 0, "max": 1 },
-                        "as": "picked2"
+                      "CastFromZone": {
+                        "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                        "free": true,
+                        "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": 4 } }]
                       }
-                    },
-                    { "CastFromZone": { "what": { "Bound": "picked2" }, "free": true } }
+                    }
                   ]
                 }
               }

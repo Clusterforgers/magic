@@ -29,6 +29,7 @@
                   "count": 3
                 }
               },
+              { "GainSuspend": { "what": { "Bound": "exiled" }, "unless_has": true } },
               {
                 "Move": {
                   "what": { "Bound": "revealed" },

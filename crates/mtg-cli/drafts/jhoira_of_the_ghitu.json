@@ -14,7 +14,19 @@
               { "ExileFromHand": { "filter": [{ "Not": { "Type": "Land" } }] } }
             ],
             "effects": [
-              { "PutCounters": { "on": "Paid", "counter": { "Other": "time" }, "count": 4 } }
+              {
+                "PutCounters": {
+                  "on": { "Arrived": { "of": "Paid", "zone": "Exile" } },
+                  "counter": { "Other": "time" },
+                  "count": 4
+                }
+              },
+              {
+                "GainSuspend": {
+                  "what": { "Arrived": { "of": "Paid", "zone": "Exile" } },
+                  "unless_has": true
+                }
+              }
             ]
           }
         }

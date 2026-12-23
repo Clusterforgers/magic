@@ -88,7 +88,7 @@
               { "CopyCard": { "what": { "Bound": "e6" }, "as": "c6" } },
               { "CopyCard": { "what": { "Bound": "e7" }, "as": "c7" } },
               {
-                "ChooseWithin": {
+                "P160CastWithin": {
                   "from": {
                     "Each": [
                       { "In": "Exile" },
@@ -106,15 +106,8 @@
                       }
                     ]
                   },
-                  "within": { "TotalManaValueAtMost": 6 },
-                  "as": "chosen"
-                }
-              },
-              {
-                "RepeatEach": {
-                  "over": { "Bound": "chosen" },
-                  "as": "card",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card" }, "free": true } }]
+                  "total": 6,
+                  "free": true
                 }
               }
             ]

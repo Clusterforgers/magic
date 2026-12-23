@@ -37,21 +37,21 @@ fn c9_emerge_with(first: CostItem, cost: &Cost) -> Cost {
     )
 }
 
-/// The ways emerge or harmonize give the card `id` where it is: emerge from a hand, harmonize from a graveyard as it is
+/// The ways emerge or harmonize give the card `id` where it is: emerge where the card can be cast
+/// for its mana cost (`here`), harmonize from a graveyard as it is
 /// and with a creature tapped. Nothing for any other keyword or zone, or for a cost the engine does not pay.
 pub(crate) fn c9_emerge_ways(
     state: &GameState,
     id: ObjectId,
     keyword: &Keyword,
+    here: bool,
     instant: bool,
 ) -> Vec<Way> {
     let Some(zone) = state.object(id).map(crate::object::GameObject::zone) else {
         return Vec::new();
     };
     match keyword {
-        Keyword::Emerge(cost) | Keyword::R6701EmergeFromArtifact(cost)
-            if matches!(zone, Zone::Hand(_)) =>
-        {
+        Keyword::Emerge(cost) | Keyword::R6701EmergeFromArtifact(cost) if here => {
             let filter = if matches!(keyword, Keyword::Emerge(_)) {
                 c9_emerge_creature()
             } else {
@@ -87,7 +87,7 @@ pub(crate) fn c9_emerge_ways(
             .collect()
         }
         // Offering sacrifices a permanent for less as emerge does, at instant speed (`r301_offering.rs`).
-        Keyword::Offering(_) => crate::r301_offering::r301_offering_way(state, id, keyword)
+        Keyword::Offering(_) => crate::r301_offering::r301_offering_way(state, id, keyword, here)
             .into_iter()
             .collect(),
         _ => Vec::new(),

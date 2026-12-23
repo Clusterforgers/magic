@@ -331,11 +331,18 @@ pub(crate) fn grantable_faces(
         } else {
             Vec::new()
         }
+    } else if state
+        .object(id)
+        .is_some_and(|object| object.whole_card().layout == Layout::Transform)
+    {
+        // The back face is cast only for the cost of its keyword, which a resolution does not pay (CR 712.8a).
+        vec![None]
     } else {
         candidates(state, id)
     };
     faces
         .into_iter()
+        .filter(|face| granted.allows(*face))
         .filter(|face| {
             let view = state.with_face(id, *face);
             ways::grantable_as_is(&view, player, id, granted)

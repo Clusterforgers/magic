@@ -36,7 +36,8 @@
                           "Stat": { "of": { "Bound": "mine_exiled" }, "stat": "ManaValue" }
                         }
                       }
-                    }
+                    },
+                    { "GainSuspend": { "what": { "Bound": "mine_exiled" }, "unless_has": true } }
                   ]
                 }
               },
@@ -67,7 +68,8 @@
                           "Stat": { "of": { "Bound": "theirs_exiled" }, "stat": "ManaValue" }
                         }
                       }
-                    }
+                    },
+                    { "GainSuspend": { "what": { "Bound": "theirs_exiled" }, "unless_has": true } }
                   ]
                 }
               },

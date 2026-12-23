@@ -16,22 +16,13 @@
               { "Shuffle": {} },
               {
                 "If": {
-                  "condition": {
-                    "All": [
-                      "AdditionalCostPaid",
-                      {
-                        "Matches": {
-                          "subject": { "Bound": "exiled" },
-                          "selector": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": 4 } }]
-                        }
-                      }
-                    ]
-                  },
+                  "condition": "AdditionalCostPaid",
                   "then": [
                     {
                       "CastFromZone": {
                         "what": { "Bound": "exiled" },
                         "free": true,
+                        "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": 4 } }],
                         "otherwise": [{ "Move": { "what": { "Bound": "exiled" }, "to": "Hand" } }]
                       }
                     }

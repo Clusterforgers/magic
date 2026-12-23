@@ -14,14 +14,9 @@
               { "Counter": { "what": { "Target": 0 } } },
               {
                 "CastFromZone": {
-                  "what": {
-                    "Each": [
-                      { "In": "Hand" },
-                      { "OwnedBy": "You" },
-                      { "SharesType": { "Target": 0 } }
-                    ]
-                  },
-                  "free": true
+                  "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "free": true,
+                  "spell": [{ "SharesType": { "Target": 0 } }]
                 }
               }
             ]
