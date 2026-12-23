@@ -63,8 +63,7 @@ pub(crate) fn r111_rider_keywords(object: &GameObject) -> Vec<Keyword> {
 
 /// The riders of `way`, then those of the costs paid that were given to the spell (`mp1_given_costs`).
 fn all_riders(way: Option<CastWay>, paid: &[usize]) -> impl Iterator<Item = Ability> {
-    way.map(riders)
-        .unwrap_or_default()
+    way.map_or_default(riders)
         .into_iter()
         .chain(crate::mp1_given_costs::riders(paid))
 }
