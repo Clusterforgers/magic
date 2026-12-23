@@ -172,6 +172,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 ## Checker and proposals
 
 - [ ] (t17e) Slips the proposal repair still leaves: an ability whose printed line the abilities of its kind do not give one-to-one, a target used in an event, phrases the target reader does not read ("target player's library"), a group in a static (`ControllerOf` as `affected`), a player where an object is meant, an `X` standing for "the chosen number"
+- [ ] (mp1-a) A card with morph or disguise is cast face down through a permission for spells of a mana value or a color (Lurrus of the Dream-Den): the permission judges the face-down spell, colorless with mana value 0
 - [ ] (vf1-c) "Dies this way" reads `~died` in every draft: the readers and writers of "destroyed" counts (Cinder Cloud)
 - [ ] (t19d) `mtg-cli compile` counts the cards with no rules text outside reminder text (they play as printed, nothing to store) apart from the cards it cannot read
 - [ ] (t17f) Corpus cards and testkit scenarios for the attachment groups and counts of `t17b_attached.rs` (Kor Blademaster, Syr Armont, Kor Spiritdancer, Civic Saber, Thran Power Suit): fixtures from the Scryfall cache, rules files, a scenario with an attachment moved and removed
