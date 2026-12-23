@@ -20,18 +20,16 @@ use mtg_testkit::corpus::card;
 use mtg_testkit::{Driver, Scenario, ScriptError, ready, with_counters};
 use rstest::rstest;
 
-use crate::fb27_reported::draft;
-
-/// The definition of the draft `slug` with no fallback to the table: a resolution that fails fails the test.
-fn strict(slug: &str) -> Arc<CardDefinition> {
-    let mut definition = (*draft(slug)).clone();
+/// The definition of the card with no fallback to the table: a resolution that fails fails the test.
+fn strict(name: &str) -> Arc<CardDefinition> {
+    let mut definition = (*card(name).unwrap()).clone();
     definition.read = false;
     Arc::new(definition)
 }
 
-/// The face at `at` of the draft `slug` as a card of its own.
-fn face(slug: &str, at: usize) -> Arc<CardDefinition> {
-    let mut face = strict(slug).faces[at].clone();
+/// The face at `at` of the card as a card of its own.
+fn face(name: &str, at: usize) -> Arc<CardDefinition> {
+    let mut face = strict(name).faces[at].clone();
     face.read = false;
     Arc::new(face)
 }
@@ -147,24 +145,24 @@ const SWAP: &str = r#"{"Spell":{"effects":[{"ExchangeLife":{"who":"You","with":"
 
 /// Life of seats 0 and 1 after seat 0, at `mine` life, casts the shield and then the spell with `rules`.
 #[rstest]
-#[case::resolve_loss("courageous_resolve", 5, LOSS, (5, 1))]
-#[case::resolve_too_much_life("courageous_resolve", 6, LOSS, (4, 1))]
-#[case::resolve_damage("courageous_resolve", 2, HIT, (2, 1))]
-#[case::resolve_gain("courageous_resolve", 2, RISE, (4, 5))]
-#[case::resolve_set_lower("courageous_resolve", 5, FALL, (5, 1))]
-#[case::resolve_exchange_for_less("courageous_resolve", 5, SWAP, (5, 3))]
-#[case::resolve_exchange_for_more("courageous_resolve", 2, SWAP, (3, 2))]
-#[case::everybody_loss("everybody_lives", 5, LOSS, (5, 3))]
-#[case::everybody_damage("everybody_lives", 6, HIT, (6, 3))]
-#[case::everybody_gain("everybody_lives", 6, RISE, (8, 5))]
+#[case::resolve_loss("Courageous Resolve", 5, LOSS, (5, 1))]
+#[case::resolve_too_much_life("Courageous Resolve", 6, LOSS, (4, 1))]
+#[case::resolve_damage("Courageous Resolve", 2, HIT, (2, 1))]
+#[case::resolve_gain("Courageous Resolve", 2, RISE, (4, 5))]
+#[case::resolve_set_lower("Courageous Resolve", 5, FALL, (5, 1))]
+#[case::resolve_exchange_for_less("Courageous Resolve", 5, SWAP, (5, 3))]
+#[case::resolve_exchange_for_more("Courageous Resolve", 2, SWAP, (3, 2))]
+#[case::everybody_loss("Everybody Lives!", 5, LOSS, (5, 3))]
+#[case::everybody_damage("Everybody Lives!", 6, HIT, (6, 3))]
+#[case::everybody_gain("Everybody Lives!", 6, RISE, (8, 5))]
 fn a_player_who_cant_lose_life_only_gains_it(
-    #[case] slug: &str,
+    #[case] shield: &str,
     #[case] mine: i32,
     #[case] rules: &str,
     #[case] left: (i32, i32),
 ) -> Result<(), ScriptError> {
     for seats in [2, 4] {
-        let shield = strict(slug);
+        let shield = strict(shield);
         let name = shield.name.clone();
         let mut driver = Driver::from_scenario(
             libraries(Scenario::new(seats), seats)
@@ -202,7 +200,7 @@ fn a_player_who_cant_lose_life_pays_none(
             .hand(
                 0,
                 [
-                    strict("courageous_resolve"),
+                    strict("Courageous Resolve"),
                     mtg_testkit::cards::phyrexian_bear(),
                 ],
             )
@@ -254,7 +252,7 @@ fn one_spell_with_several_targets_is_one_event_for_leyline_of_combustion(
                 .battlefield(
                     0,
                     [
-                        ready(strict("leyline_of_combustion")),
+                        ready(strict("Leyline of Combustion")),
                         ready(card("Rayne, Academy Chancellor").unwrap()),
                         ready(bear()),
                     ],
@@ -298,7 +296,7 @@ fn a_snow_card_played_through_kaldring_enters_tapped(
     #[case] kind: CardType,
     #[values(true, false)] graveyard: bool,
 ) -> Result<(), ScriptError> {
-    let kaldring = face("jorn_god_of_winter_kaldring_the_rimestaff", 1);
+    let kaldring = face("Kaldring, the Rimestaff", 1);
     let scenario = libraries(Scenario::new(2), 2)
         .at(1, 0, Step::Main1)
         .battlefield(0, [ready(kaldring)]);
@@ -336,7 +334,7 @@ fn lightstall_inquisitor_taps_the_land_and_taxes_the_spell(
         libraries(Scenario::new(2), 2)
             .at(1, 0, Step::Main1)
             .battlefield(0, [ready(plains())])
-            .hand(0, [strict("lightstall_inquisitor")])
+            .hand(0, [strict("Lightstall Inquisitor")])
             .battlefield(1, (0..lands).map(|_| ready(swamp())))
             .hand(1, [exiled]),
     )?;
@@ -404,7 +402,7 @@ fn mairsil_activates_the_ability_of_a_caged_card_once_each_turn() -> Result<(), 
         libraries(Scenario::new(2), 2)
             .at(1, 0, Step::Main1)
             .battlefield(0, lands.map(ready))
-            .hand(0, [strict("mairsil_the_pretender")])
+            .hand(0, [strict("Mairsil, the Pretender")])
             .graveyard(0, [custom("Donor", CardType::Artifact, &[FREE_LIFE])]),
     )?;
     driver.begin_cast("Mairsil, the Pretender")?;
@@ -419,7 +417,7 @@ fn mairsil_activates_the_ability_of_a_caged_card_once_each_turn() -> Result<(), 
 #[test]
 fn locus_of_enlightenment_activates_and_copies_each_ability_once_each_turn()
 -> Result<(), ScriptError> {
-    let mut mine = vec![ready(strict("the_enigma_jewel_locus_of_enlightenment"))];
+    let mut mine = vec![ready(strict("The Enigma Jewel"))];
     mine.extend((0..9).map(|_| ready(island())));
     mine.extend((0..4).map(|_| ready(custom("Donor", CardType::Artifact, &[FREE_LIFE]))));
     let mut driver = Driver::from_scenario(
@@ -477,7 +475,7 @@ fn abstruse_appropriation_lets_colorless_mana_pay_the_colored_symbols(
             .at(1, 0, Step::Main1)
             .battlefield(0, mine)
             .battlefield(1, [ready(theirs)])
-            .hand(0, [strict("abstruse_appropriation"), own]),
+            .hand(0, [strict("Abstruse Appropriation"), own]),
     )?;
     driver.begin_cast("Abstruse Appropriation")?;
     let target = aim(&driver, "Red Ogre");
@@ -509,7 +507,7 @@ fn musician_gives_its_ability_only_to_a_creature_without_it(
     let mut driver = Driver::from_scenario(
         libraries(Scenario::new(2), 2)
             .at(1, 0, Step::Main1)
-            .battlefield(0, (0..musicians).map(|_| ready(strict("musician"))))
+            .battlefield(0, (0..musicians).map(|_| ready(strict("Musician"))))
             .battlefield(1, [ready(bear())]),
     )?;
     for _ in 0..musicians {
@@ -543,7 +541,7 @@ fn the_controller_of_the_creature_azog_destroys_amasses(
     #[case] drawn: usize,
 ) -> Result<(), ScriptError> {
     for seats in [2, 4] {
-        let azog = strict("azog_morias_ruin");
+        let azog = strict("Azog, Moria's Ruin");
         let mut lands: Vec<_> = (0..6).map(|_| ready(swamp())).collect();
         let mut scenario = libraries(Scenario::new(seats), seats).at(1, 0, Step::Main1);
         let ogre = ready(free_creature("Ogre", 3, 3));
@@ -603,7 +601,7 @@ fn contractual_safeguard_puts_one_counter_of_a_kind_on_each_other_creature(
                 ],
             )
             .battlefield(1, [ready(free_creature("Theirs", 1, 1))])
-            .hand(0, [strict("contractual_safeguard")]),
+            .hand(0, [strict("Contractual Safeguard")]),
     )?;
     driver.begin_cast("Contractual Safeguard")?;
     let one = driver.id_of("One")?;
@@ -652,7 +650,7 @@ fn doom_foretold_does_the_rest_only_when_the_player_cant_sacrifice(
     let mut driver = Driver::from_scenario(
         libraries(Scenario::new(2), 2)
             .at(1, 0, Step::End)
-            .battlefield(0, [ready(strict("doom_foretold"))])
+            .battlefield(0, [ready(strict("Doom Foretold"))])
             .battlefield(1, theirs)
             .hand(1, (0..cards).map(|_| mountain()).collect::<Vec<_>>()),
     )?;
@@ -688,7 +686,7 @@ fn inventive_iteration_draws_only_when_no_artifact_returns(
     #[case] artifact: bool,
 ) -> Result<(), ScriptError> {
     let lore = CounterKind::lore();
-    let saga = strict("inventive_iteration_living_breakthrough");
+    let saga = strict("Inventive Iteration");
     let scenario = libraries(Scenario::new(2), 2)
         .at(1, 0, Step::Draw)
         .battlefield(0, [with_counters(ready(saga), lore, 1)]);
@@ -719,10 +717,7 @@ fn living_breakthrough_bars_spells_of_the_mana_value_until_your_next_turn(
             .at(1, 0, Step::Main1)
             .battlefield(
                 0,
-                [
-                    ready(face("inventive_iteration_living_breakthrough", 1)),
-                    ready(mountain()),
-                ],
+                [ready(face("Inventive Iteration", 1)), ready(mountain())],
             )
             .hand(0, [burn("Spark", 1)])
             .battlefield(1, [ready(mountain())])

@@ -298,10 +298,13 @@ mod tests {
     fn when_the_token_is_not_there_on_the_rerun_nothing_more_happens() {
         let game = game(0);
         let mut resolving = begun(&game);
-        let name = marker(&Cx {
-            scope: Scope::announcing(&game, ME, game.objects().next().unwrap().reference()),
-            resolving: &resolving,
-        });
+        let name = marker(
+            &Cx {
+                scope: Scope::announcing(&game, ME, game.objects().next().unwrap().reference()),
+                resolving: &resolving,
+            },
+            ME,
+        );
         resolving.bindings.insert(name, Vec::new());
         let Run::Done { events, next, .. } = run_with(&game, &resolving, EFFECT).unwrap() else {
             panic!("done");
@@ -344,10 +347,13 @@ mod tests {
         let game = game(usize::from(!token_gone));
         let mut resolving = begun(&game);
         if token_gone {
-            let name = marker(&Cx {
-                scope: Scope::announcing(&game, ME, game.objects().next().unwrap().reference()),
-                resolving: &resolving,
-            });
+            let name = marker(
+                &Cx {
+                    scope: Scope::announcing(&game, ME, game.objects().next().unwrap().reference()),
+                    resolving: &resolving,
+                },
+                ME,
+            );
             resolving.bindings.insert(name, Vec::new());
         }
         let json = r#"{"Amass":{"subtype":"Zombie","count":1,"as":"army"}}"#;

@@ -149,26 +149,39 @@ pub fn r111_resolutions(cost: &ManaCost, pays: Option<&R111Pays>) -> Vec<Resolut
     let mut seen = HashSet::new();
     let mut found = Vec::new();
     for resolution in plain {
-        let mut ways: Vec<Vec<ManaSymbol>> = vec![Vec::new()];
+        // How much of each type is spent tells two ways apart, not the symbol it pays: a cost of many like symbols (an X
+        // of one color) has a way for each split and not one for each choice of each symbol.
+        let mut others = Vec::new();
+        let mut ways: Vec<[u32; 6]> = vec![[0; 6]];
         for symbol in resolution.cost.symbols() {
-            let asked: Vec<ManaSymbol> = match *symbol {
-                ManaSymbol::Colored(color) => as_symbols(pays[ManaType::from(color).index()]),
-                ManaSymbol::Colorless => as_symbols(pays[ManaType::Colorless.index()]),
-                other => vec![other],
+            let slot = match *symbol {
+                ManaSymbol::Colored(color) => ManaType::from(color).index(),
+                ManaSymbol::Colorless => ManaType::Colorless.index(),
+                other => {
+                    others.push(other);
+                    continue;
+                }
             };
+            let mut told = HashSet::new();
             ways = ways
                 .into_iter()
                 .flat_map(|way| {
-                    asked.iter().map(move |symbol| {
-                        let mut next = way.clone();
-                        next.push(*symbol);
-                        next
-                    })
+                    (0..way.len())
+                        .filter(|mana| pays[slot] & (1 << mana) != 0)
+                        .map(move |mana| {
+                            let mut next = way;
+                            next[mana] += 1;
+                            next
+                        })
                 })
+                .filter(|way| told.insert(*way))
                 .collect();
         }
         for way in ways {
-            let cost = ManaCost::from_symbols(way);
+            let typed = ManaType::ALL
+                .into_iter()
+                .flat_map(|mana| std::iter::repeat_n(as_symbol(mana), way[mana.index()] as usize));
+            let cost = ManaCost::from_symbols(others.iter().copied().chain(typed));
             if seen.insert((cost.clone(), resolution.life)) {
                 found.push(Resolution {
                     cost,
@@ -180,20 +193,16 @@ pub fn r111_resolutions(cost: &ManaCost, pays: Option<&R111Pays>) -> Vec<Resolut
     found
 }
 
-/// The symbols that ask for each type of mana of `mask`, in WUBRG then colorless order.
-fn as_symbols(mask: u8) -> Vec<ManaSymbol> {
-    ManaType::ALL
-        .into_iter()
-        .filter(|mana| mask & bit(*mana) != 0)
-        .map(|mana| match mana {
-            ManaType::White => ManaSymbol::Colored(Color::White),
-            ManaType::Blue => ManaSymbol::Colored(Color::Blue),
-            ManaType::Black => ManaSymbol::Colored(Color::Black),
-            ManaType::Red => ManaSymbol::Colored(Color::Red),
-            ManaType::Green => ManaSymbol::Colored(Color::Green),
-            ManaType::Colorless => ManaSymbol::Colorless,
-        })
-        .collect()
+/// The symbol that asks for the type of mana.
+const fn as_symbol(mana: ManaType) -> ManaSymbol {
+    match mana {
+        ManaType::White => ManaSymbol::Colored(Color::White),
+        ManaType::Blue => ManaSymbol::Colored(Color::Blue),
+        ManaType::Black => ManaSymbol::Colored(Color::Black),
+        ManaType::Red => ManaSymbol::Colored(Color::Red),
+        ManaType::Green => ManaSymbol::Colored(Color::Green),
+        ManaType::Colorless => ManaSymbol::Colorless,
+    }
 }
 
 #[cfg(test)]
@@ -237,6 +246,21 @@ mod tests {
         let mut expected: Vec<String> = expected.iter().map(|s| (*s).to_owned()).collect();
         expected.sort();
         assert_eq!(ways(cost, rules), expected);
+    }
+
+    /// An X of one color is that many like symbols: the ways grow with the splits of the mana, not with the choices of
+    /// every symbol (two types a symbol would be 2^X ways).
+    #[rstest]
+    #[case::one_color_as_another("{R}", SUNGLASSES, 60, 61)]
+    #[case::one_color_as_any("{G}", (Color::White, None, false), 200, 201)]
+    #[case::five_types_for_colorless("{C}", DAWN, 12, 1820)]
+    fn en1_the_ways_to_pay_many_like_symbols_are_the_splits(
+        #[case] symbol: &str,
+        #[case] rule: (Color, Option<Color>, bool),
+        #[case] count: usize,
+        #[case] expected: usize,
+    ) {
+        assert_eq!(ways(&symbol.repeat(count), &[rule]).len(), expected);
     }
 
     #[test]

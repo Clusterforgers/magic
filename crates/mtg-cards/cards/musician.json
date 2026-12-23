@@ -1,17 +1,138 @@
 {
   "oracle_id": "0d6e9468-adb2-4feb-87cf-9113db8717b1",
   "name": "Musician",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Musician",
       "oracle_fingerprint": "588ffd612959c65522f4a4a4b9a3cd80",
       "abilities": [
-        { "Keyword": { "CumulativeUpkeep": "{1}" } },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 172, "end": 364 }
+          "Keyword": {
+            "CumulativeUpkeep": "{1}"
+          }
+        },
+        {
+          "Activated": {
+            "cost": ["Tap"],
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    {
+                      "Type": "Creature"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effects": [
+              {
+                "PutCounters": {
+                  "on": {
+                    "Target": 0
+                  },
+                  "counter": {
+                    "Other": "music"
+                  }
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Not": {
+                      "Matches": {
+                        "subject": {
+                          "Target": 0
+                        },
+                        "selector": [
+                          {
+                            "HasThisAbility": {
+                              "Triggered": {
+                                "when": {
+                                  "StepBegins": {
+                                    "step": "Upkeep",
+                                    "whose": "You"
+                                  }
+                                },
+                                "effects": [
+                                  {
+                                    "Pay": {
+                                      "cost": "{1}",
+                                      "times": {
+                                        "Counters": {
+                                          "on": "This",
+                                          "counter": {
+                                            "Other": "music"
+                                          }
+                                        }
+                                      },
+                                      "unpaid": [
+                                        {
+                                          "Destroy": {
+                                            "what": "This"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": {
+                          "Target": 0
+                        },
+                        "mods": [
+                          {
+                            "GrantAbility": {
+                              "Triggered": {
+                                "when": {
+                                  "StepBegins": {
+                                    "step": "Upkeep",
+                                    "whose": "You"
+                                  }
+                                },
+                                "effects": [
+                                  {
+                                    "Pay": {
+                                      "cost": "{1}",
+                                      "times": {
+                                        "Counters": {
+                                          "on": "This",
+                                          "counter": {
+                                            "Other": "music"
+                                          }
+                                        }
+                                      },
+                                      "unpaid": [
+                                        {
+                                          "Destroy": {
+                                            "what": "This"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        "duration": "Forever"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

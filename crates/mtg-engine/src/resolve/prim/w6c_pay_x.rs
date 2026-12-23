@@ -128,9 +128,13 @@ pub(super) fn r306_cap(
     Ok(cap)
 }
 
-/// The most X the player can pay for: affording is monotone in X, so a binary search finds it.
+/// The most X the player can pay for: affording is monotone in X, so a doubling finds an X too large and a binary search the most.
 fn most(cx: &Cx<'_>, player: PlayerId, template: &Price) -> u32 {
-    let (mut low, mut high) = (0, W6C_MOST_X);
+    let (mut low, mut high) = (0, 1);
+    while high < W6C_MOST_X && can_pay(cx, player, &at(template, high)) {
+        low = high;
+        high = high.saturating_mul(2).min(W6C_MOST_X);
+    }
     while low < high {
         let mid = low + (high - low).div_ceil(2);
         if can_pay(cx, player, &at(template, mid)) {

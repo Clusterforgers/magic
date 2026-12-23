@@ -2799,6 +2799,7 @@ impl Pass<'_> {
         }
         w13a_moved::w13a_without_counters_on_moved(self.state, &mut events);
         r35_mills::r35_fresh_mills(self.state, &mut events);
+        en1_damage::en1_damage_before_leaving(&mut events);
         g12a_library::g12a_order_shuffles(self.state, &mut events);
         events.extend(
             self.r109_replaced
@@ -4823,6 +4824,7 @@ mod r7071_exile_two;
 mod rmt5_next;
 use rmt5_next::rmt5_next_as_instead;
 mod e19_mill;
+mod en1_damage;
 mod g12a_library;
 mod r35_mills;
 
