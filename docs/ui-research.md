@@ -211,3 +211,18 @@ Not found: reading times or font sizes measured in any card game.
 Not found: an "until end of turn" sign in any Magic client.
 
 **Our table:** "Modified by" with source and duration is already as good as Hearthstone's list. The gap is large: `ObjectView` and `PermanentView` have no field for a chosen name, colour, type or number, nor for the permanent a card is exiled with, so the client cannot show either. The log line is the only trace. This needs the view first, then a chip on the card ("Red", "Goblin", "2 under it") and a line in the preview; an exile list groups cards by the permanent that holds them and by "may be cast".
+
+## 13. Crowded boards of four players
+
+**Best known answer:** there is none everyone accepts. Clients either shrink all boards or show one large at a time, and the good ones let the player switch.
+
+- Magic Online [shrinks opponents' cards and tells players to hover](https://www.mtgo.com/getting-started/getting-started-multiplayer); one opponent can be hidden. [D] Its makers call multiplayer [in need of improvement](https://www.sportskeeda.com/esports/magic-the-gathering-online-s-development-team-reveals-plans-future-commander-update-battlefield-automation). [D, through the press]
+- Forge opens [a tab per opponent, or splits](https://github.com/Card-Forge/forge/wiki/User-Guide); an interface on Forge keeps the split [off, because cards get too small](https://github.com/AdrianLopez98/NeoForge). [D]
+- XMage Nexus answered [a complaint about unreadable boards](https://github.com/Adamychen/xmage-nexus/issues/23) with bands for lands, hands as a badge and a focus button per opponent; [another user wants the old layout back](https://github.com/Adamychen/xmage-nexus/issues/145). [D and P]
+- Arena has no four-player table; its designers say that [adapting a two-player interface takes time](https://draftsim.com/mtg-designer-confirms-multiplayer-incoming/). [D, through the press]
+- Paging hides threats: [a 31-power attacker stood on page three](https://feedback.wizards.com/forums/918667-mtg-arena-bugsCurrently?category_id=352597&filter=hot&page=87). [P, one post on a listing page]
+- Identical creatures in one stack [take away the choice which one attacks](https://feedback.wizards.com/forums/918667-mtg-arena-bugsHere?category_id=352597&filter=hot&page=57). [P, one post, page uncertain]
+
+Not found: a measured smallest readable card; how XMage and Cockatrice group cards.
+
+**Our table:** it already joins both answers (grid, Focus, folded lands, stacks that open for a prompt). Seen at 1400x900 with four seats and forty permanents each: opponents' names are cut to three or four letters ("Win...", "Sel..."), and at 1280x720 with sixty permanents only one or two rows of each board show with "+36". Change: at that size a card shows its art or its key number rather than a name that cannot be read [G], and the "+N" count names what matters in it, such as attackers or legal targets. Every attacker and every legal target stays in view, never behind "+N".
