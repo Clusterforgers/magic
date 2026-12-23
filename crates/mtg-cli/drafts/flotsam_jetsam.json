@@ -44,7 +44,20 @@
                         "as": "card"
                       }
                     },
-                    { "CastFromZone": { "what": { "Bound": "card" }, "free": true } }
+                    { "CastFromZone": { "what": { "Bound": "card" }, "free": true, "as": "cast" } },
+                    {
+                      "Shield": {
+                        "when": {
+                          "ZoneChange": {
+                            "what": [{ "In": "Stack" }, { "Is": { "Bound": "cast" } }],
+                            "from": "Stack",
+                            "to": "Graveyard"
+                          }
+                        },
+                        "by": { "MoveTo": "Exile" },
+                        "duration": "Forever"
+                      }
+                    }
                   ]
                 }
               }

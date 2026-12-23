@@ -24,12 +24,23 @@ pub(super) const C10_UC_CONTROL_TAILS: [&str; 2] = [
 /// The sentence of a tap of every creature the target player controls, held through that player's next untap step.
 pub(super) const C10_UC_SLEEP: &str = "tap all creatures target player controls. Those creatures don't untap during that player's next untap step";
 
-/// The group of "all creatures target player controls".
-pub(super) fn c10_uc_players_creatures() -> Ref {
-    Ref::Each(Selector(vec![
+/// The steps of `C10_UC_SLEEP`: "those creatures" are the ones the player controls as the spell resolves, so the group is
+/// bound first and a creature that arrives later untaps (a group in the restriction itself would stay open, CR 611.2c).
+pub(super) fn c10_uc_sleep_steps() -> Vec<Effect> {
+    let group = Ref::Each(Selector(vec![
         Pred::Type(CardType::Creature),
         Pred::ControlledBy(Ref::Target(0)),
-    ]))
+    ]));
+    let mut steps = vec![Effect::Bind {
+        what: group,
+        bind: "those".to_owned(),
+        adds: false,
+    }];
+    steps.extend(c10_uc_pair(
+        Ref::Bound("those".to_owned()),
+        Duration::NextUntapStep,
+    ));
+    steps
 }
 
 /// The tap and the rule that keeps the same permanents tapped for `duration`.
@@ -100,10 +111,7 @@ pub(super) fn c10_uc_sleep(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         bounds: Bounds::default(),
         divide: None,
     });
-    Some(c10_uc_pair(
-        c10_uc_players_creatures(),
-        Duration::NextUntapStep,
-    ))
+    Some(c10_uc_sleep_steps())
 }
 
 /// The sentence of a card that enters tapped and stays tapped through your untap steps.

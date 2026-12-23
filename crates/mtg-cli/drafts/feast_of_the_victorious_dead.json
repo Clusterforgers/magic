@@ -17,23 +17,19 @@
                 "right": 1
               }
             },
-            "targets": [
-              {
-                "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                "bounds": {
-                  "min": 1,
-                  "max": { "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" } }
-                },
-                "divide": { "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" } }
-              }
-            ],
             "effects": [
               {
                 "GainLife": {
                   "amount": { "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" } }
                 }
               },
-              { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1", "count": "Divided" } }
+              {
+                "R6702Distribute": {
+                  "among": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                  "counter": "+1/+1",
+                  "count": { "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" } }
+                }
+              }
             ]
           }
         }

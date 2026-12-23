@@ -1062,6 +1062,7 @@ const RUNS: &[&str] = &[
     "CastRider.GainsThisTurn",
     "CastRider.AlsoSubtype",
     "CastRider.ExiledInstead",
+    "CastRider.BottomedInstead",
     "CastRider.R6103EquipmentGains",
     "CastRider.Gains",
     "Condition.R401OnCast",

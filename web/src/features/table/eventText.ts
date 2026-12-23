@@ -319,11 +319,13 @@ function describeEffect(effect: ContinuousEffect, n: EventNames): string {
     who =
       'Objects' in selector
         ? joinWords(selector.Objects.map((object) => n.card(object.id)))
-        : `Creatures controlled by ${n.seat(selector.CreaturesControlledBy)}`
+        : 'Matching' in selector
+          ? `All permanents ${n.card(selector.Matching.source.id)} describes`
+          : `Creatures controlled by ${n.seat(selector.CreaturesControlledBy)}`
   }
   // One card "becomes" and "gets"; a group of creatures "become" and "get".
   const group =
-    typeof selector === 'string' || 'CreaturesControlledBy' in selector || selector.Objects.length !== 1
+    typeof selector === 'string' || !('Objects' in selector) || selector.Objects.length !== 1
   const what = modificationWords(modification, group, n)
   return `${who} ${what}${durationWords(duration, source, n, group)}`
 }

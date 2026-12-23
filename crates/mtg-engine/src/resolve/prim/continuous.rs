@@ -153,7 +153,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     let state = cx.state();
     let named = named_objects(cx, affected, mods)?;
-    if named.is_empty() {
+    // A restriction keeps its group open (CR 611.2c), so it begins though nothing is in the group yet.
+    let opened = |wanted: &Wanted| super::open_group::open_group(cx, affected, wanted, duration);
+    if named.is_empty() && !mods.iter().any(|wanted| opened(wanted).is_some()) {
         return Ok(Run::events(Vec::new()));
     }
     // The colour of "protection from the color of your choice" is chosen as the effect begins, once for each.
@@ -217,19 +219,24 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             },
             other => lower(&cx.scope, other)?,
         };
-        modifications.push(modification);
+        modifications.push((modification, opened(wanted)));
     }
     let marked = r6112b_fixed(cx, crate::effects::r109_mark_duration(state, duration))?;
     let duration = &marked;
     let anchor = anchor(cx, duration)?;
     let mut made = 0u64;
-    for (player, objects) in l294_turn_holders(cx, duration, &named) {
-        for modification in &modifications {
+    let holders = l294_turn_holders(cx, duration, &named);
+    for (player, objects) in holders {
+        for (modification, open) in &modifications {
+            if objects.is_empty() && open.is_none() {
+                continue;
+            }
             events.push(Event::EffectCreated {
                 effect: Box::new(
                     ContinuousEffect::new(
                         EffectId(state.next_effect + made),
-                        Selector::Objects(objects.clone()),
+                        open.clone()
+                            .unwrap_or_else(|| Selector::Objects(objects.clone())),
                         modification.clone(),
                         duration.clone(),
                         state.next_timestamp + made,

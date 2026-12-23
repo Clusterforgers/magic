@@ -229,13 +229,6 @@
          },
          {
           "Type": "Creature"
-         },
-         {
-          "Not": {
-           "Is": {
-            "Bound": "artifact"
-           }
-          }
          }
         ]
        },
@@ -257,20 +250,6 @@
          },
          {
           "Type": "Enchantment"
-         },
-         {
-          "Not": {
-           "Is": {
-            "Bound": "artifact"
-           }
-          }
-         },
-         {
-          "Not": {
-           "Is": {
-            "Bound": "creature"
-           }
-          }
          }
         ]
        },
@@ -292,27 +271,6 @@
          },
          {
           "Type": "Planeswalker"
-         },
-         {
-          "Not": {
-           "Is": {
-            "Bound": "artifact"
-           }
-          }
-         },
-         {
-          "Not": {
-           "Is": {
-            "Bound": "creature"
-           }
-          }
-         },
-         {
-          "Not": {
-           "Is": {
-            "Bound": "enchantment"
-           }
-          }
          }
         ]
        },

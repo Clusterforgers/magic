@@ -9,18 +9,14 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [
-              {
-                "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                "bounds": {
-                  "min": 0,
-                  "max": { "ManaSpent": { "of": null, "from": { "supertypes": ["Snow"] } } }
-                },
-                "divide": { "ManaSpent": { "of": null, "from": { "supertypes": ["Snow"] } } }
-              }
-            ],
             "effects": [
-              { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1", "count": "Divided" } },
+              {
+                "R6702Distribute": {
+                  "among": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                  "counter": "+1/+1",
+                  "count": { "ManaSpent": { "of": null, "from": { "supertypes": ["Snow"] } } }
+                }
+              },
               {
                 "Draw": {
                   "count": {

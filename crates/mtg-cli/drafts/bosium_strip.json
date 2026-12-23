@@ -19,7 +19,8 @@
                         { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
                         "TopOfGraveyard"
                       ],
-                      "from": "Graveyard"
+                      "from": "Graveyard",
+                      "riders": ["ExiledInstead"]
                     }
                   },
                   "duration": "UntilEndOfTurn"

@@ -140,8 +140,7 @@
                     "Each": [
                       { "Not": { "Type": "Land" } },
                       { "ControlledBy": "Chooser" },
-                      { "Type": "Creature" },
-                      { "Not": { "Is": { "Bound": "artifact" } } }
+                      { "Type": "Creature" }
                     ]
                   },
                   "as": "creature"
@@ -154,9 +153,7 @@
                     "Each": [
                       { "Not": { "Type": "Land" } },
                       { "ControlledBy": "Chooser" },
-                      { "Type": "Enchantment" },
-                      { "Not": { "Is": { "Bound": "artifact" } } },
-                      { "Not": { "Is": { "Bound": "creature" } } }
+                      { "Type": "Enchantment" }
                     ]
                   },
                   "as": "enchantment"
@@ -169,10 +166,7 @@
                     "Each": [
                       { "Not": { "Type": "Land" } },
                       { "ControlledBy": "Chooser" },
-                      { "Type": "Planeswalker" },
-                      { "Not": { "Is": { "Bound": "artifact" } } },
-                      { "Not": { "Is": { "Bound": "creature" } } },
-                      { "Not": { "Is": { "Bound": "enchantment" } } }
+                      { "Type": "Planeswalker" }
                     ]
                   },
                   "as": "planeswalker"

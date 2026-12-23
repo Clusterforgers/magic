@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [{ "Mana": "{6}" }, "SacrificeSelf"],
+            "cost": [{ "Mana": "{6}" }, "Tap", "SacrificeSelf"],
             "effects": [
               {
                 "Search": {

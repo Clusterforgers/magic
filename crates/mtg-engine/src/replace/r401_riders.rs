@@ -1,6 +1,8 @@
 //! The riders of a cast permission that are replacement effects (CR 614.1c): the permanent a spell cast through it
-//! becomes enters tapped or with a counter, and the spell is exiled rather than put into its owner's graveyard.
+//! becomes enters tapped or with a counter, and the spell is exiled, or put on the bottom of its owner's
+//! library, rather than put into its owner's graveyard.
 
+use mtg_cards::effect::Place;
 use mtg_cards::modify::CastRider;
 use mtg_cards::refs::ZoneKind;
 use mtg_cards::trigger::ReplaceBy;
@@ -11,14 +13,17 @@ use crate::state::GameState;
 use crate::zones::Zone;
 use mtg_core::ids::ObjectId;
 
-/// Whether the event puts a spell cast with the rider "exile it instead" from the stack into a graveyard.
+/// Whether the event puts a spell cast with the rider "exile it instead", or "on the bottom of its owner's library
+/// instead", from the stack into a graveyard.
 pub(super) fn r401_exiled_instead(state: &GameState, event: &crate::events::Event) -> bool {
     super::moving(state, event).is_some_and(|(object, from, to)| {
         from == Zone::Stack
             && matches!(to, Zone::Graveyard(_))
-            && state
-                .object(object)
-                .is_some_and(|spell| spell.cast_riders().contains(&CastRider::ExiledInstead))
+            && state.object(object).is_some_and(|spell| {
+                spell.cast_riders().iter().any(|rider| {
+                    matches!(rider, CastRider::ExiledInstead | CastRider::BottomedInstead)
+                })
+            })
     })
 }
 
@@ -31,6 +36,9 @@ pub(super) fn r401_rider_words(state: &GameState, spell: ObjectId, index: usize)
         Some(CastRider::EntersTapped) => "~ was cast through a permission: it enters tapped.",
         Some(CastRider::EntersWithCounter(_)) => {
             "~ was cast through a permission: it enters with a counter on it."
+        }
+        Some(CastRider::BottomedInstead) => {
+            "~ was cast through a permission: put it on the bottom of its owner's library instead."
         }
         _ => "~ was cast through a permission: exile it instead.",
     }
@@ -70,6 +78,11 @@ impl Pass<'_> {
                         tapped: false,
                     },
                     (CastRider::ExiledInstead, false) => ReplaceBy::MoveTo(ZoneKind::Exile),
+                    (CastRider::BottomedInstead, false) => ReplaceBy::IntoLibrary {
+                        place: Place::Bottom,
+                        reveal: false,
+                        optional: false,
+                    },
                     _ => return None,
                 };
                 let origin = Origin::R401Rider(index);

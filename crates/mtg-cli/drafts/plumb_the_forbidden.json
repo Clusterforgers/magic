@@ -13,6 +13,14 @@
             "repeatable": true
           }
         },
+        {
+          "Triggered": {
+            "when": { "SpellCast": { "what": ["This"], "by": "You" } },
+            "from": "Stack",
+            "if": { "Compare": { "left": "AdditionalPaid", "op": "Ge", "right": 1 } },
+            "effects": [{ "CopySpell": { "what": "This", "count": "AdditionalPaid" } }]
+          }
+        },
         { "Spell": { "effects": [{ "Draw": {} }, { "LoseLife": { "amount": 1 } }] } }
       ]
     }

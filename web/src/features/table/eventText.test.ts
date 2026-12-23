@@ -1233,6 +1233,14 @@ describe('events with more than one shape', () => {
       'Creatures controlled by Bo become white and black while Jace Beleren stays',
     ],
     [
+      effect(
+        { Matching: { what: [{ Type: 'Creature' }], controller: 1, source: { id: 2, counter: 0 } } },
+        'CantBlock',
+        'UntilEndOfTurn',
+      ),
+      "All permanents Hill Giant describes can't block until end of turn",
+    ],
+    [
       effect(objects(2), { AddColors: 0b00100 }, 'UntilEndOfTurn'),
       'Hill Giant becomes black in addition to its other colors until end of turn',
     ],

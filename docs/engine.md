@@ -316,7 +316,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 
 `Effect::Continuous` makes the effects of a resolved spell or ability (CR 611); data rules in [cards-dsl.md](cards-dsl.md).
 
-- A `ContinuousEffect` (`effects.rs`) holds id, layer, selector, modification, duration, timestamp and source; creation fixes named permanents as `Selector::Objects(Vec<ObjectRef>)` (CR 611.2c).
+- A `ContinuousEffect` (`effects.rs`) holds id, layer, selector, modification, duration, timestamp and source; creation fixes named permanents as `Selector::Objects(Vec<ObjectRef>)` (CR 611.2c); a restriction ("creatures can't block this turn") over a described group keeps the group open as `Selector::Matching` (`resolve/prim/open_group.rs`), and "those creatures" binds the group first.
 - `layers.rs` derives every permanent at once and caches until the next event (`LayersCache`, kept across `layers::leaves_alone` events); dependencies (CR 613.8) are re-chosen after each effect. A layer with no reads between its effects skips the dependency search (`Pass::independent`).
 - A static ability naming another zone affects cards there (`layers::ep22_zones_named`); characteristic-defining abilities work everywhere; copy is the first layer.
 - `controller_of` is the controller after layer 2; `GameObject::controller` the one it entered under.

@@ -113,6 +113,7 @@ mod monstrosity;
 mod move_counters;
 mod moved_as;
 mod one_of;
+mod open_group;
 mod p158_triggers_of;
 mod p160_cast_within;
 mod pair;

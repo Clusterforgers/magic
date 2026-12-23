@@ -46,7 +46,8 @@ mod reads;
 pub(crate) use picked::{Reading, picked};
 
 use reads::{
-    Traits, reads_of_condition, reads_of_modification, reads_of_ref, writes, writes_of_wanted,
+    Traits, reads_of_condition, reads_of_modification, reads_of_ref, reads_of_selector, writes,
+    writes_of_wanted,
 };
 
 /// The layers the pass walks, in the order of CR 613.1 (copy effects are worked out with the copiable values, `copies.rs`).
@@ -1558,6 +1559,24 @@ impl<'a> Pass<'a> {
                         })
                         .map(|reference| reference.id)
                         .collect(),
+                    Selector::Matching {
+                        what,
+                        controller,
+                        source,
+                    } => {
+                        let _reading = Needing::enter(reads_of_selector(what));
+                        let scope =
+                            Scope::announcing(self.state, *controller, *source).with_layered(view);
+                        view.iter()
+                            .filter(|(id, held)| {
+                                self.state.object(*id).is_some_and(|object| {
+                                    object.zone() == Zone::Battlefield
+                                        && scope.selects_with(what, object, held).unwrap_or(false)
+                                })
+                            })
+                            .map(|(id, _)| id)
+                            .collect()
+                    }
                     selector => view
                         .iter()
                         .filter(|(id, held)| {
@@ -1964,6 +1983,7 @@ impl<'a> Pass<'a> {
                 Selector::Objects(_) => Traits::NONE,
                 Selector::AllCreatures => Traits::TYPES,
                 Selector::CreaturesControlledBy(_) => Traits::TYPES.or(Traits::CONTROL),
+                Selector::Matching { what, .. } => reads_of_selector(what),
             },
             Source::Static(cand) => {
                 let Ability::Static {

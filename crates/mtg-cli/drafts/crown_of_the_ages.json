@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Activated": {
-            "cost": "{4}",
+            "cost": [{ "Mana": "{4}" }, "Tap"],
             "targets": [
               {
                 "what": {

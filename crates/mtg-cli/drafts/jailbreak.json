@@ -30,13 +30,18 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } },
+              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "returned" } },
               {
-                "DelayedTrigger": {
-                  "when": {
-                    "ZoneChange": { "what": [{ "Is": { "Target": 0 } }], "to": "Battlefield" }
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "returned" },
+                      "selector": [],
+                      "op": "Ge",
+                      "right": 1
+                    }
                   },
-                  "effects": [
+                  "then": [
                     {
                       "Reflexive": {
                         "targets": [
@@ -48,7 +53,9 @@
                                   "Compare": {
                                     "stat": "ManaValue",
                                     "op": "Le",
-                                    "to": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
+                                    "to": {
+                                      "Stat": { "of": { "Bound": "returned" }, "stat": "ManaValue" }
+                                    }
                                   }
                                 },
                                 {

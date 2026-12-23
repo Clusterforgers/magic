@@ -1,11 +1,12 @@
 //! The end of a rule that a permanent doesn't untap during its controller's next untap step (CR 502.3, 611.2b).
 
 use mtg_cards::modify::Duration;
+use mtg_cards::refs::{Pred, Ref};
 use mtg_core::ids::PlayerId;
 
 use crate::abilities::Grant;
 use crate::characteristics::controller_of;
-use crate::effects::Modification;
+use crate::effects::{Modification, Selector};
 use crate::events::Event;
 use crate::rules::Rule;
 use crate::state::GameState;
@@ -39,6 +40,27 @@ pub(crate) fn c7_untap_spent(state: &GameState, actives: &[PlayerId]) -> Vec<Eve
                 .any(|e| e.id == *id && e.duration == Duration::NextUntapStep)
         })
         .collect();
+    // An open group ("lands you control don't untap during your next untap step") waits for the step of its player, also
+    // when they control nothing in it.
+    spent.extend(state.effects().iter().filter_map(|effect| {
+        let Selector::Matching {
+            what, controller, ..
+        } = &effect.selector
+        else {
+            return None;
+        };
+        let waits = |pred: &Pred| match pred {
+            Pred::ControlledBy(Ref::You) => actives.contains(controller),
+            Pred::ControlledBy(Ref::R110Seat(seat)) => actives
+                .iter()
+                .any(|active| active.index() == usize::from(*seat)),
+            _ => false,
+        };
+        (effect.duration == Duration::NextUntapStep
+            && matches!(effect.modification, Modification::DoesntUntap)
+            && what.0.iter().any(waits))
+        .then_some(effect.id)
+    }));
     spent.sort();
     spent.dedup();
     // An untap limit through the next untap step of a player it names ends with that step.

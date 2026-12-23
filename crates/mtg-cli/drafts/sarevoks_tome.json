@@ -33,7 +33,7 @@
         },
         {
           "Activated": {
-            "cost": "{3}",
+            "cost": [{ "Mana": "{3}" }, "Tap"],
             "condition": { "CompletedDungeon": "You" },
             "effects": [
               {

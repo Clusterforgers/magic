@@ -610,6 +610,9 @@ pub enum CastRider {
     /// The spell is exiled rather than put into its owner's graveyard from the stack: "If a spell cast this way would be
     /// put into your graveyard, exile it instead."
     ExiledInstead,
+    /// The spell goes to the bottom of its owner's library rather than into a graveyard from the stack: "If that spell
+    /// would be put into a graveyard, put it on the bottom of its owner's library instead."
+    BottomedInstead,
     /// A spell that is an Equipment gains the ability, which its permanent keeps: "When you cast an Equipment spell this
     /// way, it gains "When this Equipment enters, attach it to target creature you control."".
     R6103EquipmentGains(std::sync::Arc<crate::ability::Ability>),

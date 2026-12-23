@@ -23,14 +23,14 @@
               }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 } } },
+              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
                 "Rule": {
                   "rule": {
                     "MayCast": {
-                      "who": { "OwnerOf": { "Target": 0 } },
+                      "who": { "OwnerOf": { "Bound": "exiled" } },
                       "from": "Exile",
-                      "only": { "Target": 0 }
+                      "only": { "Bound": "exiled" }
                     }
                   },
                   "duration": "Forever"
