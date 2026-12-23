@@ -7,7 +7,7 @@
       "name": "Savage Summoning",
       "oracle_fingerprint": "4ea51a888fb25fb6b60357cf6c54877e",
       "abilities": [
-        { "Rule": { "rule": { "CantBeCountered": "This" } } },
+        { "Rule": { "rule": { "CantBeCountered": "This" }, "from": "Stack" } },
         {
           "Spell": {
             "effects": [
@@ -15,6 +15,21 @@
                 "Rule": {
                   "rule": { "NextSpell": { "what": [{ "Type": "Creature" }], "benefit": "Flash" } },
                   "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "NextSpell": { "what": [{ "Type": "Creature" }], "benefit": "Uncounterable" }
+                  },
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": { "SpellCast": { "what": [{ "Type": "Creature" }], "by": "You" } },
+                  "this_turn": true,
+                  "effects": [{ "SpellEntersWith": { "spell": "Triggering" } }]
                 }
               }
             ]

@@ -10,7 +10,7 @@ mod blocks;
 mod complete;
 mod e15c_beheld;
 mod merge;
-mod pairing;
+pub(crate) mod pairing;
 pub mod partial;
 mod r6c_bare;
 mod render;

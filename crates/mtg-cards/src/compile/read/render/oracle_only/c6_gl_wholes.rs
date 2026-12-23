@@ -32,7 +32,7 @@ const C6_GL_WHOLES: [(&str, &str); 22] = [
         "When this creature enters, you may sacrifice another creature. When you do, this creature deals damage equal to that creature's power to any target.",
     ),
     (
-        r#"{"CostModifier":{"applies_to":[{"Type":"Creature"},"ChosenSubtype"],"change":"Reduce","mana":"{1}"}}"#,
+        r#"{"CostModifier":{"applies_to":["Spell",{"Type":"Creature"},"ChosenSubtype",{"ControlledBy":"You"}],"change":"Reduce","mana":"{1}"}}"#,
         "Creature spells you cast of the chosen type cost {1} less to cast.",
     ),
     (

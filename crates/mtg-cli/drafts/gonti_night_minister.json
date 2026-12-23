@@ -32,7 +32,7 @@
                 "Rule": {
                   "rule": {
                     "MayCast": {
-                      "who": { "ControllerOf": "Triggering" },
+                      "who": { "ControllerOf": "Dealer" },
                       "from": "Exile",
                       "only": { "Bound": "card" },
                       "play": true,

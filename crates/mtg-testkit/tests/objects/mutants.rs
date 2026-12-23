@@ -23,6 +23,10 @@ fn corpus() -> Vec<&'static Card> {
 #[case::player(MutationKind::Player)]
 #[case::duration(MutationKind::Duration)]
 #[case::clause(MutationKind::Clause)]
+#[case::target(MutationKind::Target)]
+#[case::pronoun(MutationKind::Pronoun)]
+#[case::order(MutationKind::Order)]
+#[case::chapter(MutationKind::Chapter)]
 fn each_kind_mutates_a_corpus_card_at_the_node_it_names(#[case] kind: MutationKind) {
     let cards = corpus();
     let (card, found) = cards

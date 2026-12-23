@@ -15,7 +15,12 @@
         },
         {
           "CostModifier": {
-            "applies_to": [{ "Type": "Creature" }, "ChosenSubtype"],
+            "applies_to": [
+              "Spell",
+              { "Type": "Creature" },
+              "ChosenSubtype",
+              { "ControlledBy": "You" }
+            ],
             "change": "Reduce",
             "mana": "{1}"
           }

@@ -22,10 +22,10 @@
               {
                 "If": {
                   "condition": {
-                    "Matches": { "subject": "Triggering", "selector": [{ "HasCounter": "+1/+1" }] }
+                    "Matches": { "subject": "Dealer", "selector": [{ "HasCounter": "+1/+1" }] }
                   },
                   "then": [{ "Draw": {} }],
-                  "otherwise": [{ "PutCounters": { "on": "Triggering", "counter": "+1/+1" } }]
+                  "otherwise": [{ "PutCounters": { "on": "Dealer", "counter": "+1/+1" } }]
                 }
               }
             ]

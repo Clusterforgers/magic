@@ -10,7 +10,9 @@
         {
           "Triggered": {
             "when": {
-              "Batch": { "DealsDamage": { "source": [], "to": "Opponents", "combat": true } }
+              "Batch": {
+                "AllPlayers": { "DealsDamage": { "source": [], "to": "Opponents", "combat": true } }
+              }
             },
             "if": { "AtTrigger": "YourTurn" },
             "effects": [

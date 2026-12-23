@@ -1,0 +1,61 @@
+{
+  "oracle_id": "ba922414-878f-4261-9bce-500c5c9e9506",
+  "name": "Contaminant Grafter",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Contaminant Grafter",
+      "oracle_fingerprint": "6b9f667da6c4ff6e501f00844086daa7",
+      "abilities": [
+        { "Keyword": "Trample" },
+        { "Keyword": { "Toxic": 1 } },
+        {
+          "Triggered": {
+            "when": {
+              "Batch": {
+                "AllPlayers": {
+                  "DealsDamage": {
+                    "source": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                    "to": "EachPlayer",
+                    "combat": true
+                  }
+                }
+              }
+            },
+            "effects": [{ "Proliferate": {} }]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "End", "whose": "You" } },
+            "if": {
+              "Compare": {
+                "left": { "HighestCounters": { "who": "Opponents", "counter": "poison" } },
+                "op": "Ge",
+                "right": 3
+              }
+            },
+            "effects": [
+              { "Draw": {} },
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }, { "Type": "Land" }]
+                        },
+                        "as": "card"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

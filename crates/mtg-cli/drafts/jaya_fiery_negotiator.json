@@ -60,7 +60,9 @@
               { "Bind": { "what": { "Target": 0 }, "as": "victim" } },
               {
                 "DelayedTrigger": {
-                  "when": { "PlayerAttacks": { "by": "You", "at": "Opponents" } },
+                  "when": {
+                    "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                  },
                   "once": false,
                   "this_turn": true,
                   "effects": [

@@ -3443,7 +3443,8 @@
          "Move": {
           "to": {
            "Battlefield": {
-            "tapped": true
+            "tapped": true,
+            "under": "You"
            }
           },
           "what": "Triggering"

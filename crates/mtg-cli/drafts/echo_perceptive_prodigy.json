@@ -17,7 +17,7 @@
                   "Object": [
                     { "AnyOf": [{ "Ability": "Activated" }, { "Ability": "Triggered" }] },
                     { "ControlledBy": "You" },
-                    { "Type": "Creature" }
+                    { "FromSource": [{ "Type": "Creature" }] }
                   ]
                 }
               }

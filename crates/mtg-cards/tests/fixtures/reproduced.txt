@@ -599,6 +599,7 @@ Consume Spirit
 Consuming Aetherborn
 Consuming Corruption
 Consuming Vortex
+Contaminant Grafter
 Contentious Plan
 Controlled Instincts
 Conversion Apparatus

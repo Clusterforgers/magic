@@ -26,7 +26,25 @@
             ]
           }
         },
-        { "Keyword": { "Flashback": "{8}{R}{R}" } }
+        { "Keyword": { "Flashback": "{8}{R}{R}" } },
+        {
+          "CostModifier": {
+            "applies_to": ["This"],
+            "change": "Reduce",
+            "mana": "{1}",
+            "per": {
+              "Greatest": {
+                "of": [
+                  "Commander",
+                  { "OwnedBy": "You" },
+                  { "AnyOf": [{ "In": "Battlefield" }, { "In": "Command" }] }
+                ],
+                "stat": "ManaValue"
+              }
+            },
+            "condition": { "CastWith": "Flashback" }
+          }
+        }
       ]
     }
   ]

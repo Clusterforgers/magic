@@ -10,11 +10,39 @@
         {
           "Spell": {
             "effects": [
-              { "LookAtTop": { "count": 5, "as": "top" } },
+              { "LookAtTop": { "count": 5, "as": "first" } },
+              {
+                "RepeatWhile": {
+                  "condition": {
+                    "Compare": { "left": { "Bound": "done" }, "op": "Eq", "right": 0 }
+                  },
+                  "effects": [
+                    {
+                      "Pay": {
+                        "cost": [{ "PayLife": 1 }],
+                        "paid": [
+                          { "LookAtTop": { "count": 5, "as": "put_back" } },
+                          {
+                            "Move": {
+                              "what": { "Bound": "put_back" },
+                              "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                            }
+                          },
+                          { "LookAtTop": { "count": 5, "as": "next" } }
+                        ],
+                        "unpaid": [{ "Let": { "as": "done", "amount": 1 } }]
+                      }
+                    }
+                  ],
+                  "most": 1000,
+                  "at_least_once": true
+                }
+              },
+              { "LookAtTop": { "count": 5, "as": "kept" } },
               { "Shuffle": {} },
               {
                 "Move": {
-                  "what": { "Bound": "top" },
+                  "what": { "Bound": "kept" },
                   "to": { "Library": { "place": "Top", "order": "Chosen" } }
                 }
               }

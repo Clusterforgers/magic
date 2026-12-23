@@ -32,8 +32,8 @@
               {
                 "May": {
                   "effects": [
-                    { "Move": { "what": "This", "to": { "Battlefield": {} } } },
-                    { "Attach": { "what": "This", "to": "Triggering" } }
+                    { "Move": { "what": "This", "to": { "Battlefield": {} }, "as": "returned" } },
+                    { "Attach": { "what": { "Bound": "returned" }, "to": "Triggering" } }
                   ]
                 }
               }

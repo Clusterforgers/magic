@@ -81,6 +81,15 @@ pub(super) fn cp2_wordings(
     }
 }
 
+/// Keeps the first wordings of a rewritten ability: its two conditional steps have one for each pair of theirs, and every
+/// writer after looks through the list for each wording it adds.
+pub(super) fn cp2_keep_few(texts: &mut Vec<String>) {
+    const MOST: usize = 4096;
+    if CP2_WRITING.get() {
+        texts.truncate(MOST);
+    }
+}
+
 /// Adds the wordings not in the list yet.
 pub(super) fn cp2_extend(texts: &mut Vec<String>, more: Vec<String>) {
     for text in more {

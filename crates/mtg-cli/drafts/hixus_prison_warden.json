@@ -13,13 +13,7 @@
             "when": {
               "DealsDamage": { "source": [{ "Type": "Creature" }], "to": "You", "combat": true }
             },
-            "if": {
-              "Compare": {
-                "left": { "Count": ["This", "EnteredThisTurn"] },
-                "op": "Ge",
-                "right": 1
-              }
-            },
+            "if": { "Matches": { "subject": "This", "selector": ["EnteredThisTurn"] } },
             "effects": [{ "Exile": { "what": "Dealer", "duration": "WhileSourceOnBattlefield" } }]
           }
         }

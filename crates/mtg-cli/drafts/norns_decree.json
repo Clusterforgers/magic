@@ -25,23 +25,33 @@
         },
         {
           "Triggered": {
-            "when": {
-              "PlayerAttacks": {
-                "at": {
-                  "PlayersWhere": {
-                    "who": "EachPlayer",
-                    "test": {
-                      "Compare": {
-                        "left": { "Counters": { "on": "You", "counter": "poison" } },
-                        "op": "Ge",
-                        "right": 1
+            "when": { "GroupAttacks": { "what": [{ "Type": "Creature" }] } },
+            "if": {
+              "Compare": {
+                "left": {
+                  "Players": {
+                    "PlayersWhere": {
+                      "who": "EachPlayer",
+                      "test": {
+                        "All": [
+                          { "AttackedThisCombat": "You" },
+                          {
+                            "Compare": {
+                              "left": { "Counters": { "on": "You", "counter": "poison" } },
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          }
+                        ]
                       }
                     }
                   }
-                }
+                },
+                "op": "Ge",
+                "right": 1
               }
             },
-            "effects": [{ "Draw": { "who": "Triggering" } }]
+            "effects": [{ "Draw": { "who": "ActivePlayer" } }]
           }
         }
       ]

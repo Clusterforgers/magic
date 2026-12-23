@@ -21,7 +21,7 @@
         },
         {
           "Triggered": {
-            "when": { "Batch": { "LifeLost": { "who": "Opponents" } } },
+            "when": { "Batch": { "AllPlayers": { "LifeLost": { "who": "Opponents" } } } },
             "limit": "OncePerTurnDone",
             "targets": [
               {

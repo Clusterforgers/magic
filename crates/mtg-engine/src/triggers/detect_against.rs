@@ -66,8 +66,8 @@ fn a_block_names_the_blocker_as_dealer_and_the_attacker_as_against() {
     );
     assert_eq!(
         causes[0].subjects.len(),
-        2,
-        "the subjects stay as they were"
+        1,
+        "a block is about the blocker alone"
     );
 }
 

@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "PlayerAttacks": { "at": "EachPlayer" } },
+            "when": { "GroupAttacks": { "what": [{ "Type": "Creature" }] } },
             "effects": [
               {
                 "Destroy": {
@@ -18,7 +18,7 @@
                       { "Type": "Creature" },
                       "Untapped",
                       { "Not": { "Subtype": "Wall" } },
-                      { "ControlledBy": "Triggering" },
+                      { "ControlledBy": "ActivePlayer" },
                       { "Not": "AttackedThisTurn" },
                       { "Not": "SummoningSick" }
                     ]

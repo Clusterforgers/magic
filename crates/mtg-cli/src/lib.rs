@@ -34,6 +34,7 @@ pub mod read_candidates;
 pub mod reads;
 pub mod refresh;
 pub mod refute;
+pub mod same_words;
 pub mod semantic_audit;
 pub mod snapshot;
 pub mod status;
@@ -58,24 +59,7 @@ pub async fn run(cli: Cli, progress: Progress) -> Result<String, CliError> {
     match cli.command {
         Command::Fetch {
             what: Fetch::Scryfall(args),
-        } => {
-            let http = Http::new(&HttpConfig::default(), progress.clone())?;
-            let endpoints = Endpoints::real()?;
-            let mut kinds = SCRYFALL_TYPES.to_vec();
-            if args.printings {
-                kinds.push(PRINTINGS_TYPE);
-            }
-            let outcomes = fetch_scryfall_kinds(
-                &http,
-                &cache,
-                &endpoints.scryfall_listing,
-                &kinds,
-                args.force,
-                &progress,
-            )
-            .await?;
-            Ok(scryfall_summary(&outcomes, started.elapsed()))
-        }
+        } => scryfall_command(&cache, &args, &progress).await,
         Command::Fetch {
             what: Fetch::Decks(args),
         } => {
@@ -126,6 +110,7 @@ pub async fn run(cli: Cli, progress: Progress) -> Result<String, CliError> {
         }
         Command::Reads(args) => reads::reads(&connect(cli.database_url).await?, &args).await,
         Command::DraftSuspects(args) => draft_suspects::draft_suspects(&args),
+        Command::SameWords(args) => same_words::same_words(&args),
         Command::SemanticAudit(args) => semantic_audit::semantic_audit(&cache, &args),
         Command::Refute(args) => refute::command(&args),
         Command::MutationScore(args) => semantic_audit::mutation_score(&args),
@@ -151,6 +136,31 @@ pub async fn run(cli: Cli, progress: Progress) -> Result<String, CliError> {
             w19b_pairs::w19b_export_pairs(&db, &args).await
         }
     }
+}
+
+/// `fetch scryfall`: downloads the bulk files that changed.
+async fn scryfall_command(
+    cache: &Cache,
+    args: &args::ScryfallArgs,
+    progress: &Progress,
+) -> Result<String, CliError> {
+    let started = Instant::now();
+    let http = Http::new(&HttpConfig::default(), progress.clone())?;
+    let endpoints = Endpoints::real()?;
+    let mut kinds = SCRYFALL_TYPES.to_vec();
+    if args.printings {
+        kinds.push(PRINTINGS_TYPE);
+    }
+    let outcomes = fetch_scryfall_kinds(
+        &http,
+        cache,
+        &endpoints.scryfall_listing,
+        &kinds,
+        args.force,
+        progress,
+    )
+    .await?;
+    Ok(scryfall_summary(&outcomes, started.elapsed()))
 }
 
 /// `promote`: the proposals made corpus cards or drafts.

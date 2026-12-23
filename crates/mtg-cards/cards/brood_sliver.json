@@ -19,11 +19,11 @@
             "effects": [
               {
                 "May": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": { "ControllerOf": "Dealer" },
                   "effects": [
                     {
                       "CreateToken": {
-                        "who": { "ControllerOf": "Triggering" },
+                        "who": { "ControllerOf": "Dealer" },
                         "token": {
                           "Custom": {
                             "name": "Sliver",

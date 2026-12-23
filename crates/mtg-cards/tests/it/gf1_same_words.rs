@@ -1,0 +1,129 @@
+//! Goal: clauses that say the same on two `Verified` cards are played by the same rules: every pair of forms for the same words is on the list below with the reason it means the same, and no entry of the list is left over.
+#![allow(clippy::unwrap_used)]
+
+use std::collections::BTreeSet;
+
+use mtg_cards::same_words::{SameWords, clauses};
+use mtg_cards::support::{Caps, Support, support};
+
+use crate::common;
+
+/// How the words begin and why their forms mean the same.
+const SAME: &[(&str, &str)] = &[
+    (
+        "at the beginning of the end step, if there are two or more ki counters on ~",
+        "the count of ~ with two ki counters is one exactly when it has two",
+    ),
+    (
+        "backup 1",
+        "the abilities it gives stand on the lines below the keyword",
+    ),
+    (
+        "destroy target artifact, enchantment, or creature with flying.",
+        "three kinds of target or one of three kinds",
+    ),
+    (
+        "look at the top two cards of your library. put one of them into your hand and the other",
+        "one card has one order",
+    ),
+    (
+        "morbid \u{2014} ~ enters with two +1/+1 counters",
+        "a count that is one when the condition holds",
+    ),
+    (
+        "prevent all damage that would be dealt by enchanted creature.",
+        "an enchanted creature is a creature",
+    ),
+    (
+        "put any number of target creature cards from your graveyard on top",
+        "no more than there are, said or not",
+    ),
+    (
+        "raid \u{2014} ~ enters with a +1/+1 counter",
+        "one or more is more than none",
+    ),
+    (
+        "read ahead",
+        "the first chapter of two cards has no line of its own and stands with the line above it",
+    ),
+    (
+        "revolt \u{2014} ~ enters with two +1/+1 counters",
+        "a count that is one when the condition holds",
+    ),
+    (
+        "target creature gets -2/-2 until end of turn. if ~ was kicked",
+        "the amount or the step differs by the kicker",
+    ),
+    (
+        "when ~ dies or is put into exile from the battlefield, you may put it",
+        "the card is what the event is about",
+    ),
+    (
+        "when ~ enters, create a mutagen token.",
+        "the token written out or by its name",
+    ),
+    (
+        "when ~ enters, empower jace 5.",
+        "the action written out or by its name",
+    ),
+    (
+        "when ~ enters, mill three cards, then you may return a land card",
+        "choosing none is not returning one",
+    ),
+    (
+        "when ~ enters, sacrifice it unless it escaped.",
+        "whether it escaped does not change after it entered",
+    ),
+    (
+        "when ~ enters, you may search your library for any number of cards named ~",
+        "no more than there are, said or not",
+    ),
+    (
+        "whenever enchanted creature attacks or blocks, its controller loses 3 life.",
+        "one trigger on two events or a trigger on each",
+    ),
+    (
+        "you can't cast ~ during your first, second, or third turns",
+        "not during the first three is after them or in another turn",
+    ),
+    (
+        "you may cast spirit spells as though they had flash.",
+        "what is cast is a spell",
+    ),
+    (
+        "~ enters with a +1/+1 counter on it for each creature that died this turn.",
+        "two names of one tally",
+    ),
+    (
+        "~'s power is equal to the number of",
+        "the toughness is on the card, not in the words",
+    ),
+];
+
+#[test]
+fn the_same_words_are_played_by_the_same_rules() {
+    let library = common::Corpus::repo().library();
+    let caps = Caps::everything();
+    let found = common::par_map(&common::printed(), |printed| {
+        let card = library.card(&printed.oracle_id)?;
+        (support(Some(card), printed, &caps).support == Support::Verified)
+            .then(|| (printed.name.clone(), clauses(card, printed)))
+    });
+    let mut same = SameWords::default();
+    for (name, clauses) in found.into_iter().flatten() {
+        same.add(&name, clauses);
+    }
+    let mut unused: BTreeSet<&str> = SAME.iter().map(|(words, _)| *words).collect();
+    let mut wrong = Vec::new();
+    for (words, forms) in same.split() {
+        let known = SAME.iter().find(|(start, _)| words.starts_with(start));
+        if let Some((start, _)) = known {
+            unused.remove(start);
+            continue;
+        }
+        let forms = (forms.iter()).map(|(rules, cards)| format!("  {cards:?}: {rules}"));
+        wrong.push(format!("{words}\n{}", forms.collect::<Vec<_>>().join("\n")));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    assert!(unused.is_empty(), "no longer needed: {unused:?}");
+}
