@@ -56,7 +56,10 @@ export function instrument() {
 }
 
 /** The part of `element` a press reaches: a point in it, the exposed width and height, and whether it is whole. */
-export function exposed(element) {
+export function exposed(found) {
+  // A board that flips rebuilds its cards between two looks: the same card is looked up again.
+  const id = found.isConnected ? undefined : found.dataset.objectId
+  const element = (id && document.querySelector(`button[data-object-id="${id}"]`)) || found
   const box = element.getBoundingClientRect()
   const N = 13
   const hits = []
@@ -83,12 +86,14 @@ export function exposed(element) {
       : best,
   )
   const spanOf = (key) => new Set(hits.map((hit) => hit[key])).size / N
+  // A page wider than a phone can stand shifted in it; a finger presses where the page is seen.
+  const [left, top] = [globalThis.visualViewport?.offsetLeft ?? 0, globalThis.visualViewport?.offsetTop ?? 0]
   const [width, height] = [box.width * spanOf('column'), box.height * spanOf('row')]
   return {
-    x: Math.round(at.x),
-    y: Math.round(at.y),
+    x: Math.round(at.x - left),
+    y: Math.round(at.y - top),
     size: Math.round(Math.min(width, height)),
-    box: [box.left, box.top, box.width, box.height].map(Math.round),
+    box: [box.left - left, box.top - top, box.width, box.height].map(Math.round),
     covered: 1 - hits.length / (N * N),
   }
 }

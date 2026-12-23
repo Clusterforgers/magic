@@ -58,6 +58,7 @@ async function settled(page, seen) {
 async function reach(page, locator, target) {
   const until = Date.now() + COMES_MS
   let last = null
+  let seen = null
   let hidden = 0
   let tried = false
   let scrolled = false
@@ -74,8 +75,13 @@ async function reach(page, locator, target) {
       tried = true
       scrolled = await locator.evaluate(broughtIn).catch(() => false)
     }
-    if (Date.now() > until) throw new Error(`"${target}" cannot be pressed`)
+    if (Date.now() > until) {
+      // A target that never comes to rest is pressed where it is, as a player would; `restless` counts the unrest.
+      if (seen !== null) return scrolled ? { ...seen, scrolled } : seen
+      throw new Error(`"${target}" cannot be pressed`)
+    }
     last = now
+    seen = now ?? seen
     await page.waitForTimeout(40)
   }
 }
