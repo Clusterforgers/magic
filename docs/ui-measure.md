@@ -85,11 +85,24 @@ Readers are a stand-in for people: language models that see one picture and one 
 - Each reader is a fresh agent with no code, no history and no word about versions. It gets at most one version of a flow and never the same flow twice, in random order, with file names that say nothing.
 - For each picture (the start of a flow at 1400x900) it says where it would press first, in pixels, and in one sentence what the screen asks of it.
 - The first click is right when it lands on a target that starts a way of the flow (12 px of grace): the first step of the path, or one of the flow's `also`, the other presses that start as good a way (either of two attackers). The question is understood when the sentence matches the flow's `asks`.
+- All readers of a comparison are the same model. A small one is enough and nearer to a hurried newcomer; it sometimes mixes up two pictures of its packet, which costs both versions alike.
 - At least 8 readers see each flow of each version. Shares carry Wilson 95 % intervals in one version; between versions the difference is over the flows.
 
 ## Controls
 
 The runner is trusted because of two runs kept in `web/bench/results/`: a version against itself, which must come out as no different, and against `controls/worse.patch`, a version made worse on purpose, which must come out as worse with the flows it hurts named.
+
+## Results
+
+| Where                                  | Holds                                                                      |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| `web/bench/results/baseline/report.md` | the live version alone: its worst flows, every flow's numbers, the readers |
+| `web/bench/results/same/report.md`     | the control against itself                                                 |
+| `web/bench/results/worse/report.md`    | the control that is worse on purpose                                       |
+
+## The flows builders do not see
+
+Fifteen more flows, chosen the same way, live on the branch `ui56-holdout`. Whoever judges a version runs them with `--flows` from a checkout of that branch; a version that is better on the known flows and not on these was fitted to the test. Builders neither read the branch nor hear what its flows ask, only the verdict.
 
 ## Limits
 
