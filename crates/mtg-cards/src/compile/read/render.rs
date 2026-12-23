@@ -948,8 +948,12 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::cp6_inner::cp6_wordings(ability, written_variants, &mut texts);
     // Conditional steps said where the print puts their conditions, in the words of each condition (cp7).
     super::cp7_placements::cp7_placement_wordings(ability, written_variants, unwritten, &mut texts);
+    // Changes of control, targets a condition picks, changes said apart and steps on what a step did (cp10).
+    super::cp10_wordings::cp10_wordings(ability, written_variants, &mut texts);
     // Steps naming what their ability bound, the trigger's object or a chosen value, said as printed (cp9).
     super::cp9_named::cp9_wordings(ability, written_variants, &mut texts);
+    // The general rules of the drafts that were right but read back as other text (df1).
+    super::df1_wordings::df1_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts

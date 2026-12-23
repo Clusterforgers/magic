@@ -5,13 +5,13 @@
   "faces": [
     {
       "name": "Impetuous Lootmonger",
-      "oracle_fingerprint": "9e94d9dff0f4803f744048a372c317cb",
+      "oracle_fingerprint": "f5b48f0e1735d3d53cd0b8ebe5a055d9",
       "abilities": [
         { "Keyword": "FirstStrike" },
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 13, "end": 100 }
+            "span": { "start": 13, "end": 93 }
           }
         },
         {

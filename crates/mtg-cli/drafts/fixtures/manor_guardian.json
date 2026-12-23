@@ -32,7 +32,7 @@
   "mana_cost": "{2}{B}",
   "cmc": 3.0,
   "type_line": "Creature — Demon",
-  "oracle_text": "When Manor Guardian dies, each player seeks a nonland card with mana value 2 or less. (To seek a card, put one at random from your library into your hand.)",
+  "oracle_text": "When this creature dies, each player seeks a nonland card with mana value 2 or less. (To seek a card, put one at random from your library into your hand.)",
   "power": "4",
   "toughness": "3",
   "colors": [

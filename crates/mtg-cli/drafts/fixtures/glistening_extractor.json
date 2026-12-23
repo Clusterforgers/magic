@@ -29,7 +29,7 @@
   "mana_cost": "{2}{U}{B}",
   "cmc": 4.0,
   "type_line": "Artifact",
-  "oracle_text": "Glistening Extractor enters with four oil counters on it.\nAt the beginning of your upkeep, if there are one or more oil counters on Glistening Extractor, seek a card with mana value equal to the number of oil counters on Glistening Extractor, then remove an oil counter from Glistening Extractor.",
+  "oracle_text": "This artifact enters with four oil counters on it.\nAt the beginning of your upkeep, if there are one or more oil counters on this artifact, seek a card with mana value equal to the number of oil counters on this artifact, then remove an oil counter from this artifact.",
   "colors": [
     "B",
     "U"

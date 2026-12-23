@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Ichor Aberration",
-      "oracle_fingerprint": "f6aa7b9521097e05a5e8107d9abbe220",
+      "oracle_fingerprint": "b084a597cc1782ef58f3991eb8a6f4a4",
       "abilities": [
         { "Keyword": "Flying" },
         { "Keyword": "Defender" },
@@ -22,7 +22,7 @@
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 119, "end": 296 }
+            "span": { "start": 116, "end": 279 }
           }
         }
       ]

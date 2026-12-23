@@ -53,6 +53,15 @@ impl Banks {
         }
     }
 
+    /// These banks with `state`'s turn as the one last seen, crediting no seat: the game went back to that turn.
+    pub(crate) fn rewound(&self, state: &GameState) -> Banks {
+        let turn = state.turn();
+        Banks {
+            turn: Some((turn.number(), turn.active())),
+            ..self.clone()
+        }
+    }
+
     /// Notes the turn `state` is in: when it is a new one, the seat whose turn just ended is credited with it, and
     /// under shared team turns (CR 805) every seat of its team, whose turn it was too.
     ///
@@ -227,5 +236,26 @@ mod tests {
         banks.watch(&turn_of(mode, 2, 2));
         let got: Vec<u8> = banks.accounts.iter().map(|account| account.clean).collect();
         assert_eq!(got, clean);
+    }
+
+    #[rstest]
+    #[case::back_to_an_earlier_turn(4, 1)]
+    #[case::back_within_the_same_turn(4, 4)]
+    fn banks_that_went_back_keep_their_extensions_and_credit_no_turn(
+        #[case] played: u32,
+        #[case] stored: u32,
+    ) {
+        let mut banks = Banks::new(4, true);
+        banks.finished(PlayerId(0), true);
+        banks.watch(&turn_of(None, played, 0));
+        let before: Vec<Account> = banks.accounts.clone();
+
+        let mut rewound = banks.rewound(&turn_of(None, stored, 1));
+        rewound.watch(&turn_of(None, stored, 1));
+
+        assert_eq!(rewound.accounts, before);
+        // The next turn the game reaches credits the seat that played the stored one.
+        rewound.watch(&turn_of(None, stored + 1, 2));
+        assert_eq!(rewound.accounts[1].clean, 1);
     }
 }

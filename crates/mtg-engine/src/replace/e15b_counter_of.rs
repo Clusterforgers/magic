@@ -11,7 +11,6 @@ use crate::counters::CountersChanged;
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 use crate::events::Event;
-use crate::object::ObjectRef;
 
 impl Pass<'_> {
     /// `controller` picks one of `kinds` for the permanent `object` becomes, which enters with one counter of it.
@@ -51,13 +50,9 @@ impl Pass<'_> {
             }
         };
         self.slots[at].applied.clone_from(&applied);
-        let (Some(counter), Some(card)) = (picked, self.state.object(object)) else {
+        // The counter is for the permanent the card becomes (CR 400.7), a token being that permanent already.
+        let (Some(counter), Some(permanent)) = (picked, self.r614_becomes(at, object)) else {
             return Ok(Applied::Done);
-        };
-        // The counter is for the permanent the card becomes (CR 400.7).
-        let permanent = ObjectRef {
-            id: object,
-            counter: card.counter() + 1,
         };
         let mut inherited = applied;
         inherited.dedup();

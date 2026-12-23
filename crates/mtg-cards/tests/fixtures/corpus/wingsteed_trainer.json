@@ -32,7 +32,7 @@
   "mana_cost": "{3}{W}",
   "cmc": 4.0,
   "type_line": "Creature — Human",
-  "oracle_text": "When Wingsteed Trainer enters the battlefield or attacks, conjure a card named Stormfront Pegasus into your hand.",
+  "oracle_text": "When this creature enters or attacks, conjure a card named Stormfront Pegasus into your hand.",
   "power": "2",
   "toughness": "3",
   "colors": [

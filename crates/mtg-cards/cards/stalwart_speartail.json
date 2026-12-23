@@ -5,12 +5,12 @@
   "faces": [
     {
       "name": "Stalwart Speartail",
-      "oracle_fingerprint": "4ea5b46a49a305ffc65f5a8e9c5eb13c",
+      "oracle_fingerprint": "3da4e3ac388a6b7aea5753c6e74fd58a",
       "abilities": [
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 0, "end": 148 }
+            "span": { "start": 0, "end": 143 }
           }
         },
         {

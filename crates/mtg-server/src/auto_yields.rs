@@ -88,7 +88,7 @@ impl<S: EventStore> GameActor<S> {
         match running.restart_decision(seat) {
             Ok(step) => {
                 let yields = self.yields.clone();
-                self.publish_with(step, yields, stops).await
+                self.publish_with(step, yields, stops).await.map(drop)
             }
             Err(rejection) => {
                 self.refuse(seat, rejection);

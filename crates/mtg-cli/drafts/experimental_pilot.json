@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Experimental Pilot",
-      "oracle_fingerprint": "72650e9fbeb7b2f67daa780b12450531",
+      "oracle_fingerprint": "572666de28a728e0ae152eda8cfc4fec",
       "abilities": [
         { "Keyword": { "Ward": "{2}" } },
         {

@@ -37,9 +37,7 @@
                             "toughness": 2
                           }
                         },
-                        "count": {
-                          "Count": [{ "In": "Graveyard" }, { "Is": { "Bound": "discarded" } }]
-                        }
+                        "count": { "Bound": "discarded~moved" }
                       }
                     }
                   ]

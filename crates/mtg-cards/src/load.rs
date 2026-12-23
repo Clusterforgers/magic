@@ -14,7 +14,9 @@ use crate::draft::{Draft, DraftRules, ReadState};
 use crate::pretty::pretty;
 use crate::proposal::partial::{Mark, PartialProof};
 use crate::proposal::{ClauseReport, differing};
-use crate::support::{Caps, PrintedCard, Support, SupportRecord, held_back, support};
+use crate::support::{
+    Caps, PrintedCard, Support, SupportRecord, drifted_support, held_back, support,
+};
 use crate::validate::{Problem, check_card, check_printed, check_token};
 
 mod decisions;
@@ -592,7 +594,9 @@ impl Library {
     /// of any other state, then nothing (a card with no rules text plays as printed).
     ///
     /// Rules that read back as other text than the card (a compiled row or a draft) play by hand with the reason
-    /// `readback:Differs`; the hand-written corpus is held to the same read back by its tests.
+    /// `readback:Differs`; the hand-written corpus is held to the same read back by its tests. A whole rules file written
+    /// for another text that no draft replaces plays as `Unverified` while the engine runs it (`drifted_support`), and so
+    /// does a whole draft written for another text that no playing rules file replaces ([`Draft::drifted`]).
     fn decide(&self, printed: &PrintedCard, caps: &Caps) -> (Option<&Card>, SupportRecord, bool) {
         let (record, from_draft) = self.decisions.get(
             printed,
@@ -649,6 +653,22 @@ impl Library {
                 }
             }
         }
+        // A rules file outlives a change of the card's text: it plays on, unverified, until it is written for the new
+        // text (live data moves before the corpus does).
+        if record.support == Support::Stale
+            && let Some(card) = rules
+            && !self.generated.contains(id)
+            && let Some(unverified) = drifted_support(card, printed, caps)
+        {
+            record = unverified;
+        }
+        // So does a whole draft, behind a rules file that plays.
+        if let Some(draft) = self.drafts.get(id)
+            && !self.outranks_draft(id, rules, &record, draft)
+            && let Some(unverified) = draft.drifted(printed, caps)
+        {
+            return (Some(&draft.card), unverified, true);
+        }
         (rules, record, false)
     }
 
@@ -656,6 +676,11 @@ impl Library {
     /// running draft (approved, trusted or pending), then any other compiled row; nothing if none of them is there.
     pub fn support(&self, printed: &PrintedCard, caps: &Caps) -> SupportRecord {
         self.decide(printed, caps).1
+    }
+
+    /// Whether the card's draft decides it (see [`Library::support`]).
+    pub fn decided_by_draft(&self, printed: &PrintedCard, caps: &Caps) -> bool {
+        self.decide(printed, caps).2
     }
 
     /// The definition of an imported card with the rules that decide it (see [`Library::support`]), if any.

@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Lurker in the Deep",
-      "oracle_fingerprint": "edad9bd8e5b1349221edfe9c348c4df9",
+      "oracle_fingerprint": "0c903a513da6c5dc2fc0382a43850b8c",
       "abilities": [
         { "AltCast": { "way": "Impending", "cost": "{2}{U}{U}" } },
         {
@@ -31,13 +31,13 @@
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 22, "end": 89 }
+            "span": { "start": 22, "end": 85 }
           }
         },
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 90, "end": 234 }
+            "span": { "start": 86, "end": 230 }
           }
         }
       ]

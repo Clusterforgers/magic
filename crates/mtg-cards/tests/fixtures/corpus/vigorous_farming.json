@@ -30,7 +30,7 @@
   "mana_cost": "{2}{G}",
   "cmc": 3.0,
   "type_line": "Enchantment",
-  "oracle_text": "Lands you control enter the battlefield untapped.\nAt the beginning of your end step, the topmost land card in your library perpetually gains \"Whenever this land is tapped for mana, add an additional {G}.\"",
+  "oracle_text": "Lands you control enter untapped.\nAt the beginning of your end step, the topmost land card in your library perpetually gains \"Whenever this land is tapped for mana, add an additional {G}.\"",
   "colors": [
     "G"
   ],

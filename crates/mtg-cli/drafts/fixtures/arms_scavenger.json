@@ -32,7 +32,7 @@
   "mana_cost": "{1}{R}",
   "cmc": 2.0,
   "type_line": "Creature — Human Warrior",
-  "oracle_text": "At the beginning of your upkeep, draft a card from this creature's spellbook, then exile it. Until end of turn, you may play that card.\nEquip abilities you activate cost {1} less to activate.",
+  "oracle_text": "At the beginning of your upkeep, draft a card from Arms Scavenger's spellbook, then exile it. Until end of turn, you may play that card.\nEquip abilities you activate cost {1} less to activate.",
   "power": "2",
   "toughness": "2",
   "colors": [

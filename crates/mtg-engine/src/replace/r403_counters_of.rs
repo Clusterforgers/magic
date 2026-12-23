@@ -11,7 +11,6 @@ use crate::counters::CountersChanged;
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 use crate::events::Event;
-use crate::object::ObjectRef;
 
 /// Every set of `count` different indices below `kinds`, in order.
 pub(crate) fn r403_sets(kinds: usize, count: usize) -> Vec<Vec<usize>> {
@@ -81,13 +80,9 @@ impl Pass<'_> {
             }
         };
         self.slots[at].applied.clone_from(&applied);
-        let (Some(set), Some(card)) = (picked, self.state.object(object)) else {
+        // The counters are for the permanent the card becomes (CR 400.7), a token being that permanent already.
+        let (Some(set), Some(permanent)) = (picked, self.r614_becomes(at, object)) else {
             return Ok(Applied::Done);
-        };
-        // The counters are for the permanent the card becomes (CR 400.7).
-        let permanent = ObjectRef {
-            id: object,
-            counter: card.counter() + 1,
         };
         let mut inherited = applied;
         inherited.dedup();

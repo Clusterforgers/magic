@@ -18,7 +18,7 @@ use crate::counters::CountersChanged;
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
-use crate::object::{GameObject, ObjectRef};
+use crate::object::GameObject;
 use crate::parts::{Part, Payer, Pick};
 use crate::price::Price;
 use crate::zones::Zone;
@@ -90,10 +90,8 @@ impl Pass<'_> {
                 }
             }
         }
-        let permanent = self.state.object(object).map(|card| ObjectRef {
-            id: object,
-            counter: card.counter() + 1,
-        });
+        // The permanent the card becomes (CR 400.7), a token being that permanent already.
+        let permanent = self.r614_becomes(at, object);
         let paid: Vec<Slot> = Part::Pick(pick)
             .events(self.state, controller, object, &picked)
             .into_iter()
@@ -195,6 +193,7 @@ impl Pass<'_> {
             return Ok(Asked::Got(taken));
         }
         let (min, max) = pick.bounds(options.len());
+        let total = pick.r6702_cards_total(self.state, options);
         match self.answer() {
             None => Ok(Asked::Ask(Decision {
                 player: controller,
@@ -206,7 +205,7 @@ impl Pass<'_> {
                     max,
                     text: pick.text(),
                     can_cancel: false,
-                    total: None,
+                    total,
                     groups: Vec::new(),
                     targeted: Box::default(),
                 }),

@@ -11,7 +11,6 @@ use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 use crate::events::Event;
 use crate::memory::Remembered;
-use crate::object::ObjectRef;
 use crate::resolve::Scope;
 use crate::zones::Zone;
 
@@ -83,15 +82,12 @@ impl Pass<'_> {
             },
         };
         self.slots[at].applied.clone_from(&applied);
-        let (Some(chosen), Some(card)) = (
+        // A token is the permanent it becomes already.
+        let (Some(chosen), Some(permanent)) = (
             chosen.and_then(|id| self.state.object(id)),
-            self.state.object(object),
+            self.r614_becomes(at, object),
         ) else {
             return Ok(Applied::Done);
-        };
-        let permanent = ObjectRef {
-            id: object,
-            counter: card.counter() + 1,
         };
         let remembered = Remembered {
             source: permanent,

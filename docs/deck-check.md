@@ -11,7 +11,7 @@ How a deck check finds the cards the game plays by hand, the state a deck shows 
   - `Unverified`: a whole draft no player has read; runs like `Read`, shown as "Unverified"; a `wrong` read ends it.
   - `Partial`: implemented except the listed clauses, each with a plain reason and its span of oracle text.
   - `Manual`: no implementation; the table resolves the whole text by hand. A card without an implementation and with rules text is `Manual`.
-  - `Stale`: the oracle text changed since the rules were written; counts as `Manual` until reviewed.
+  - `Stale`: the oracle text changed since the rules were written; counts as `Manual` until reviewed. A whole rules file the engine runs plays on as `Unverified` instead.
   - `Unplayable`: the engine cannot host the card (digital-only actions, ante, joke-set mechanics).
 - Deck state (`DeckState`) says how the game runs the cards:
   - `Verified`: every card of every zone, the sideboard included, is `Verified`.

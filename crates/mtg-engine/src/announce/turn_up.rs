@@ -83,6 +83,7 @@ pub(super) fn next(
             continue;
         }
         let (min, max) = pick.bounds(candidates.len());
+        let total = pick.r6702_cards_total(state, &candidates);
         done.asked = Some(Phase::Parts);
         return Next::Ask(Decision {
             player,
@@ -94,7 +95,7 @@ pub(super) fn next(
                 max,
                 text: pick.text(),
                 can_cancel: true,
-                total: None,
+                total,
                 groups: Vec::new(),
                 targeted: Box::default(),
             }),

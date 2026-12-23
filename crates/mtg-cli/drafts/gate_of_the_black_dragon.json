@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Gate of the Black Dragon",
-      "oracle_fingerprint": "474fffe9eb15b7819a4e266eb76386ba",
+      "oracle_fingerprint": "667ebe7d6f6da676010dbfb85ac3364e",
       "abilities": [
         { "Replacement": { "when": { "Enters": { "what": ["This"] } }, "by": "Tapped" } },
         {
@@ -13,6 +13,12 @@
             "cost": [{ "Mana": "{3}{B}" }, "Tap"],
             "limit": "OncePerGame",
             "effects": [{ "Seek": { "filter": [{ "Not": { "Type": "Land" } }] } }]
+          }
+        },
+        {
+          "Activated": {
+            "cost": ["Tap"],
+            "effects": [{ "AddMana": { "mana": { "Fixed": ["Black"] } } }]
           }
         }
       ]

@@ -113,7 +113,7 @@ fn others(kind: &DecisionKind) -> Vec<Answer> {
             let take = |count: u32| {
                 let count = usize::try_from(count).unwrap_or(usize::MAX);
                 Answer::ChooseCards(CardsChoice(
-                    options.from.iter().copied().take(count).collect(),
+                    options.within_total(options.from.iter().copied().take(count).collect()),
                 ))
             };
             vec![

@@ -115,6 +115,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         }
         let (min, max) = pick.bounds(candidates.len());
         let groups = pick.r4709_groups(ctx.state, &candidates);
+        let total = pick.r6702_cards_total(ctx.state, &candidates);
         let targeted = if pick.kind.moves() {
             r6012h_targeted(work.choices, &candidates)
         } else {
@@ -128,7 +129,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             max,
             text: pick.text(),
             can_cancel: ctx.can_cancel(),
-            total: None,
+            total,
             groups,
             targeted: Box::new(targeted),
         })));

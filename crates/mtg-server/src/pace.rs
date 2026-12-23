@@ -432,12 +432,12 @@ fn pay_fallback(options: &PayOptions) -> Option<PayChoice> {
     }
 }
 
-/// The first `min` cards of the list in the order it was offered, all of them when fewer are offered. `min <= max`, so
-/// the answer never has more than the most.
+/// The first `min` cards of the list in the order it was offered, all of them when fewer are offered, fitted to the
+/// total the question states ([`CardsOptions::within_total`]). `min <= max`, so the answer never has more than the most.
 fn first_cards(options: &CardsOptions) -> CardsChoice {
     let options = options.one_per_group();
     let wanted = usize::try_from(options.min).unwrap_or(usize::MAX);
-    CardsChoice(options.from.iter().copied().take(wanted).collect())
+    CardsChoice(options.within_total(options.from.iter().copied().take(wanted).collect()))
 }
 
 /// Backing out of the cast when the options allow it, else the amount shared as evenly as it goes: one at least to each
@@ -694,7 +694,7 @@ impl<S: EventStore> GameActor<S> {
         match running.restart_decision(seat) {
             Ok(step) => {
                 let stops = self.stops.clone();
-                self.publish_with(step, yields, stops).await
+                self.publish_with(step, yields, stops).await.map(drop)
             }
             Err(rejection) => {
                 self.refuse(seat, rejection);

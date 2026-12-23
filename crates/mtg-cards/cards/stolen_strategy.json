@@ -1,0 +1,33 @@
+{
+  "oracle_id": "6807167a-e290-4259-940e-3cbbfa75d0a1",
+  "name": "Stolen Strategy",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Stolen Strategy",
+      "oracle_fingerprint": "857512718c335058c824b505d96b5960",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+            "effects": [
+              { "ExileTop": { "who": "Opponents", "as": "exiled" } },
+              {
+                "Rule": {
+                  "rule": {
+                    "MayCast": {
+                      "from": "Exile",
+                      "only": { "Bound": "exiled" },
+                      "spend_as": "AnyColor"
+                    }
+                  },
+                  "duration": "UntilEndOfTurn"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

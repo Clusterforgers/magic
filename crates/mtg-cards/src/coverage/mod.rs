@@ -460,10 +460,17 @@ fn judge(
                     .support
                     .yields_to_whole_draft()))
     {
-        if let Some(read) = draft.record(printed, context.caps) {
+        // A draft written for another text plays on unless a rules file does (`Draft::drifted`).
+        let read = draft.record(printed, context.caps).or_else(|| {
+            hand_written
+                .decided_by_draft(printed, context.caps)
+                .then(|| draft.drifted(printed, context.caps))
+                .flatten()
+        });
+        if let Some(read) = read {
             (rules, state, blockers) = (RulesSource::Draft, read.support, BTreeSet::new());
         } else {
-            waiting = draft.state_for(printed) == ReadState::Pending;
+            waiting = !state.runs_whole() && draft.state_for(printed) == ReadState::Pending;
         }
     }
     CardResult {

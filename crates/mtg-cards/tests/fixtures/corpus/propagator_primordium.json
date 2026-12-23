@@ -29,7 +29,7 @@
   "mana_cost": "{1}{G}",
   "cmc": 2.0,
   "type_line": "Creature — Fungus",
-  "oracle_text": "When Propagator Primordium enters, conjure two cards named Propagator Primordium into your graveyard.\nAt the beginning of your upkeep, put a spore counter on Propagator Primordium.\nRemove three spore counters from Propagator Primordium: Return target Fungus creature card from your graveyard to the battlefield.",
+  "oracle_text": "When this creature enters, conjure two cards named Propagator Primordium into your graveyard.\nAt the beginning of your upkeep, put a spore counter on this creature.\nRemove three spore counters from this creature: Return target Fungus creature card from your graveyard to the battlefield.",
   "power": "3",
   "toughness": "3",
   "colors": [

@@ -1247,13 +1247,21 @@ impl RandomBot {
     }
 
     /// A random payment of the plain `cost` when some source adds several mana or is sacrificed: sources and floating
-    /// mana in random order, each taken while it still helps; `None` when what was taken has a part to spare.
+    /// mana in random order, each taken while it still helps, a tap counted with the extra of its kind the payment may
+    /// spend (Snowfall's {U} for an upkeep); `None` when what was taken has a part to spare.
     fn random_planned_payment(&mut self, cost: &ManaCost, options: &PayOptions) -> Option<Payment> {
         let mut supply: Vec<(Supply, u32)> = options
             .sources
             .iter()
             .filter(|o| options.spend.allows(&o.only))
-            .map(|o| (Supply::Tap(o.source, o.produces), o.count))
+            .map(|o| {
+                let made = o.r120_for(&options.spend).made();
+                let count = made.iter().filter(|mana| **mana == o.produces).count();
+                (
+                    Supply::Tap(o.source, o.produces),
+                    u32::try_from(count).unwrap_or(o.count),
+                )
+            })
             .collect();
         for mana in ManaType::ALL {
             supply.extend((0..options.pool.get(mana)).map(|_| (Supply::Floating(mana), 1)));
@@ -1306,9 +1314,11 @@ impl RandomBot {
         .map(|_| payment)
     }
 
-    /// A random exact payment of the plain `cost`: required colors first, then random mana for the generic part.
+    /// A random exact payment of the plain `cost`: required colors first, then random mana for the generic part. A tap
+    /// is read as the payment counts it, so one whose restricted extra the payment may spend adds more than one mana.
     fn random_payment(&mut self, cost: &ManaCost, options: &PayOptions) -> Option<Payment> {
-        if !options.sources.iter().all(ManaOption::is_simple) {
+        let simple = |o: &ManaOption| o.r120_for(&options.spend).is_simple();
+        if !options.sources.iter().all(simple) {
             return self.random_planned_payment(cost, options);
         }
         let mut supply: Vec<Supply> = options
@@ -1380,9 +1390,14 @@ impl RandomBot {
     /// Any cards among those offered, as many as the bounds allow. A cost that takes any number of creatures for their
     /// power (crew) is the one question with room between the bounds that a bot may not answer short, and it cannot
     /// check the power here: it takes every creature offered, as the engine asked only because together they have enough.
-    /// A cost that takes up to fewer than those offered ("sacrifice up to three") is answered within its bounds.
+    /// A cost that takes up to fewer than those offered ("sacrifice up to three") is answered within its bounds, and one
+    /// whose question states a total takes a random pick fitted to it ([`CardsOptions::within_total`]).
     fn cards(&mut self, options: &CardsOptions) -> Answer {
-        if options.can_cancel && options.max > options.min && takes_all(options) {
+        if options.can_cancel
+            && options.max > options.min
+            && options.total.is_none()
+            && takes_all(options)
+        {
             return Answer::ChooseCards(CardsChoice(options.from.clone()));
         }
         let spread = usize::try_from(options.max.saturating_sub(options.min)).unwrap_or(0) + 1;

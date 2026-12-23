@@ -645,6 +645,22 @@ impl ManaOption {
         }
         made
     }
+
+    /// The option as a payment for `spend` counts it: a restricted extra the payment may spend joins `also`, one it may
+    /// not is left out (the player declines the optional mana, Snowfall). Read once, on an option as it is offered.
+    #[must_use]
+    pub fn r120_for(&self, spend: &Spend) -> ManaOption {
+        let mut option = self.clone();
+        option
+            .r120_restricted
+            .retain(|part| spend.allows(&part.only));
+        // What the payment may spend counts as the tap's mana for it; the activation keeps its restriction.
+        for part in &option.r120_restricted {
+            option.also.extend_from_slice(&part.mana);
+        }
+        option.r120_folded = !option.r120_restricted.is_empty();
+        option
+    }
 }
 
 /// A complete, explicit payment: floating mana to spend, sources to tap and life to pay.
@@ -689,18 +705,7 @@ fn usable(sources: &[ManaOption], spend: &Spend, life: i32) -> Vec<ManaOption> {
     sources
         .iter()
         .filter(|o| spend.allows(&o.only) && (o.life == 0 || affordable))
-        .cloned()
-        // A tap's restricted extra the payment can't spend is left out of it: the player declines the optional mana
-        // (Snowfall).
-        .map(|mut o| {
-            o.r120_restricted.retain(|part| spend.allows(&part.only));
-            // What the payment may spend counts as the tap's mana for it; the activation keeps its restriction.
-            for part in &o.r120_restricted {
-                o.also.extend_from_slice(&part.mana);
-            }
-            o.r120_folded = !o.r120_restricted.is_empty();
-            o
-        })
+        .map(|o| o.r120_for(spend))
         .collect()
 }
 

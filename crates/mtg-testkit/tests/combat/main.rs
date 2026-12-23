@@ -28,6 +28,7 @@ mod crew_events;
 mod crew_record;
 mod curses_attacked;
 mod damage_batch;
+mod damage_control_changes;
 mod damage_forms;
 mod dash;
 mod e16c_token_attacking;
