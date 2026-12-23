@@ -343,13 +343,8 @@ pub fn sticker_text(sticker: &Sticker) -> String {
         }
         Sticker::Ability { ability, .. } => {
             // A keyword has no sentence of its own: it is written as the keyword ("Flying").
-            mtg_cards::compile::render_ability(ability)
-                // A line only a whole-text table reads is written as the sheet prints it.
-                .or_else(|| {
-                    mtg_cards::compile::written_variants(ability)
-                        .into_iter()
-                        .next()
-                })
+            // A line only a whole-text table reads is written as the sheet prints it.
+            mtg_cards::compile::rules_words(ability)
                 .or_else(|| match &**ability {
                     Ability::Keyword(keyword) => {
                         mtg_cards::compile::keyword_text(keyword).map(|text| capitalized(&text))

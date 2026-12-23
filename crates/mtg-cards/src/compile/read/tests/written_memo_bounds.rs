@@ -1,5 +1,5 @@
-//! Goal: the writers write each ability once per outer call and join the parts of a static three deep at most, so a static with many changes has a bounded number of wordings and writes and keeps its wordings of two and three parts, and a four-part chain is not written; every writer runs once per ability and form while a write lasts, and the wordings kept are those written anew.
-use super::super::written_memo::{local_count, unkept, whole_count, written_count};
+//! Goal: the writers write each ability once per outer call and join the parts of a static three deep at most, so a static with many changes has a bounded number of wordings and writes and keeps its wordings of two and three parts, and a four-part chain is not written; every writer runs once per ability and form while a write lasts, and the wordings kept are those written anew; the words the table shows stop at a bounded amount of work.
+use super::super::written_memo::{bounded, local_count, unkept, whole_count, written_count};
 use super::*;
 
 /// Nissa's Zendikon: five changes, each a part another writer joins.
@@ -124,4 +124,26 @@ fn the_wordings_kept_are_those_written_anew(#[case] card: &str) {
         local_count() > locals,
         "no write was local to its outer call"
     );
+}
+
+/// Cards whose wordings take from a minute to many without a bound: the table shows no words instead of waiting.
+#[rstest]
+#[case::spinal_embrace(corpus_card!("spinal_embrace"))]
+fn the_words_the_table_shows_stop_at_the_bound(#[case] card: &str) {
+    for ability in abilities_of(card) {
+        let before = whole_count() + written_count();
+        let _ = crate::compile::rules_words(&ability);
+        let writes = whole_count() + written_count() - before;
+        assert!(writes <= 2_000, "{writes} writes: {ability:?}");
+    }
+}
+
+/// A bound that ran out leaves nothing behind: the next words are those of an unbounded write.
+#[test]
+fn a_write_past_its_bound_leaves_the_next_whole() {
+    let cagemail = ability(CAGEMAIL);
+    let whole = written_variants(&cagemail);
+    assert_eq!(bounded(1, || written_variants(&cagemail)), None);
+    assert_eq!(written_variants(&cagemail), whole);
+    assert_eq!(bounded(1_000, || written_variants(&cagemail)), Some(whole));
 }

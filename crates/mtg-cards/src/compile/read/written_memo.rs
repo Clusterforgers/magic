@@ -15,7 +15,7 @@
 //! wrote. Such a write, and one under the event writer, is local: it is kept only for its own outer call, and an outer
 //! call whose table holds one keeps what it writes after for itself and takes no wordings from another.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use crate::ability::Ability;
@@ -75,6 +75,38 @@ impl Drop for Leave {
     }
 }
 
+thread_local! {
+    /// The work left to the bounded write under way; `None` while no write is bounded.
+    static LEFT: Cell<Option<usize>> = const { Cell::new(None) };
+}
+
+/// Restores the work left to the write around a bounded one, also when the writer panics.
+struct Unbound(Option<usize>);
+
+impl Drop for Unbound {
+    fn drop(&mut self) {
+        LEFT.set(self.0);
+    }
+}
+
+/// `write()`, or `None` when it takes more than `most` work: one for each ability written anew and one for each wording
+/// that gives. The work hangs on the ability alone, so every machine words the same abilities.
+pub(super) fn bounded<T>(most: usize, write: impl FnOnce() -> T) -> Option<T> {
+    let _unbound = Unbound(LEFT.replace(Some(most)));
+    let written = write();
+    (LEFT.get() != Some(0)).then_some(written)
+}
+
+/// Whether the bounded write under way has no work left.
+fn spent() -> bool {
+    LEFT.get() == Some(0)
+}
+
+/// Takes the work of one ability written anew into `wordings` from what is left.
+fn charge(wordings: usize) {
+    LEFT.set(LEFT.get().map(|left| left.saturating_sub(wordings + 1)));
+}
+
 /// `write(ability)`, or the wordings it gave for an equal ability earlier in the same outer call.
 pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> Vec<String> {
     let Ok(json) = serde_json::to_string(ability) else {
@@ -90,6 +122,9 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
     if let Some(found) = found {
         return found;
     }
+    if spent() {
+        return Vec::new();
+    }
     let outer = TABLE.with_borrow_mut(|table| {
         table.depth += 1;
         if table.depth == 1 {
@@ -104,6 +139,7 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
     });
     let leave = Leave;
     let texts = write(ability);
+    charge(texts.len());
     TABLE.with_borrow_mut(|table| {
         let local = table.local;
         table.local = outer || local;
@@ -152,6 +188,9 @@ pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<Strin
     if let Some(found) = found {
         return found;
     }
+    if spent() {
+        return Vec::new();
+    }
     let outer = TABLE.with_borrow_mut(|table| {
         table.open += 1;
         #[cfg(test)]
@@ -163,6 +202,7 @@ pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<Strin
     });
     let leave = LeaveWhole;
     let texts = write(ability);
+    charge(texts.len());
     TABLE.with_borrow_mut(|table| {
         let local = table.local;
         table.local = outer || local;

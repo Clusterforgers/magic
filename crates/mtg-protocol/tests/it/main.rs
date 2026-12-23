@@ -131,6 +131,7 @@ mod snapshot_log;
 mod soulbond_hidden;
 mod spectator_view;
 mod spell_copy_view;
+mod spell_words_bound;
 mod spell_x_hidden;
 mod split_second_view;
 mod stack_fixture;
