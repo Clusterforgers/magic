@@ -11,7 +11,7 @@ fn written(json: &str, clause: &str) -> bool {
 const THUNDERBREAK: &str = r#"{"Triggered":{"when":{"BecomesTarget":{"what":[{"Subtype":"Dragon"},{"ControlledBy":"You"}],"by":[{"ControlledBy":"Opponents"}]}},"effects":[{"DealDamage":{"source":"This","to":{"ControllerOf":"Dealer"},"amount":3}}]}}"#;
 const SCALELORD: &str = r#"{"Triggered":{"when":{"BecomesTarget":{"what":[{"Subtype":"Dragon"},{"ControlledBy":"You"}],"by":[{"ControlledBy":"Opponents"}]}},"targets":[{"what":{"Object":[{"Not":{"Type":"Land"}},{"ControlledBy":{"ControllerOf":"Dealer"}}]}}],"effects":[{"Destroy":{"what":{"Target":0}}}]}}"#;
 const SPHINX: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Main2","whose":"You"}},"effects":[{"AddPhase":{"phases":["Beginning"]}}]}}"#;
-const SYPHON: &str = r#"{"Spell":{"effects":[{"Discard":{"who":"Opponents","as":"d"}},{"Draw":{"count":{"Bound":"d~moved"}}}]}}"#;
+const SYPHON: &str = r#"{"Spell":{"effects":[{"Discard":{"who":"OtherPlayers","as":"d"}},{"Draw":{"count":{"Bound":"d~moved"}}}]}}"#;
 const DISMISSAL: &str = r#"{"Spell":{"effects":[{"Exile":{"what":{"Each":["Spell","Other"]}}},{"Counter":{"what":{"Each":[{"AnyOf":[{"Ability":"Activated"},{"Ability":"Triggered"}]}]}}}]}}"#;
 const STUDY: &str = r#"{"Spell":{"effects":[{"Draw":{"count":{"Greatest":{"of":["Commander",{"OwnedBy":"You"},{"AnyOf":[{"In":"Battlefield"},{"In":"Command"}]}],"stat":"ManaValue"}}}},{"LoseLife":{"amount":{"Greatest":{"of":["Commander",{"OwnedBy":"You"},{"AnyOf":[{"In":"Battlefield"},{"In":"Command"}]}],"stat":"ManaValue"}}}}]}}"#;
 const TIANA: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"AnyOf":[{"Subtype":"Aura"},{"Subtype":"Equipment"}]},{"ControlledBy":"You"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"May":{"effects":[{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Move":{"what":"Triggering","to":"Hand"}}]}}]}}]}}"#;
@@ -208,7 +208,7 @@ fn the_wording_of_the_card_reads_back(#[case] json: &str, #[case] clause: &str) 
 )]
 #[case::syphon_each_player(
     SYPHON,
-    "\"who\":\"Opponents\"",
+    "\"who\":\"OtherPlayers\"",
     "\"who\":\"EachPlayer\"",
     "Each other player discards a card. You draw a card for each card discarded this way."
 )]

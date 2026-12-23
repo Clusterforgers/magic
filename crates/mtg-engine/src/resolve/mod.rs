@@ -243,6 +243,8 @@ pub struct Cast {
     pub rather: Option<mtg_cards::cost::Cost>,
     /// Which mana may pay for it.
     pub spend_as: mtg_cards::modify::SpendAs,
+    /// The most mana value the spell may have.
+    pub at_most: Option<i64>,
 }
 
 /// Where a step goes after its effect.
@@ -741,6 +743,7 @@ pub(crate) fn next(state: &GameState) -> flow::Progress {
             transformed,
             rather,
             spend_as,
+            at_most,
         })) => flow::Progress::Put(Box::new(Pending::during_resolution(
             player,
             card,
@@ -750,6 +753,7 @@ pub(crate) fn next(state: &GameState) -> flow::Progress {
                 transformed,
                 rather,
                 spend_as,
+                at_most,
             },
         ))),
         Err(error) => flow::Progress::Fail(error),

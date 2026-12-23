@@ -18,6 +18,7 @@ const GAZE: &str = r#"{"Spell":{"effects":[{"Destroy":{"what":{"Each":[{"Not":{"
 const IRIDIAN: &str = r#"{"Spell":{"effects":[{"Destroy":{"what":{"Each":[{"Type":"Creature"},{"Compare":{"stat":"Colors","op":"Lt","to":5}}]}}}]}}"#;
 const MEDICS: &str = r#"{"Triggered":{"when":{"Tapped":{"what":["This"]}},"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":1}}]}}"#;
 const GRAVE_PACT: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Sacrifice":{"who":"Opponents","filter":[{"Type":"Creature"}]}}]}}"#;
+const OTHER_PACT: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Sacrifice":{"who":"OtherPlayers","filter":[{"Type":"Creature"}]}}]}}"#;
 const ICHOR: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChange":{"what":["This"],"to":"Battlefield"}},{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}}]},"effects":[{"Draw":{"count":1}}]}}"#;
 const HOWLING: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Draw"}},"if":{"Matches":{"subject":"This","selector":["Untapped"]}},"effects":[{"Draw":{"who":"Triggering","count":1}}]}}"#;
 const INSURRECTION: &str = r#"{"Spell":{"effects":[{"Untap":{"what":{"Each":[{"Type":"Creature"}]}}},{"Continuous":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"SetController":"You"},{"AddKeyword":"Haste"}],"duration":"UntilEndOfTurn"}}]}}"#;
@@ -38,7 +39,7 @@ const PERMANENT_CONTROL: &str = r#"{"Spell":{"targets":[{"what":{"Object":[{"Typ
 #[case::own_tap_as_it(MEDICS, "Whenever ~ becomes tapped, it deals 1 damage to any target.")]
 #[case::own_tap_named(MEDICS, "Whenever ~ becomes tapped, ~ deals 1 damage to any target.")]
 #[case::other_players_choice(
-    GRAVE_PACT,
+    OTHER_PACT,
     "Whenever a creature you control dies, each other player sacrifices a creature of their choice."
 )]
 #[case::opponents(
@@ -107,7 +108,7 @@ fn the_sample_wordings_are_written_as_the_oracle_words_them(
 )]
 #[case::other_damage(MEDICS, "Whenever ~ becomes tapped, it deals 2 damage to any target.")]
 #[case::two_creatures(
-    GRAVE_PACT,
+    OTHER_PACT,
     "Whenever a creature you control dies, each other player sacrifices two creatures of their choice."
 )]
 #[case::you_sacrifice(

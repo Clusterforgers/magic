@@ -365,3 +365,39 @@ fn teammates_exchange_life_only_where_teams_keep_their_own(
     assert_eq!(changed, changes);
     Ok(())
 }
+
+/// "Each other player" is every player but you, a teammate too; "each opponent" spares the teammate. Seats 0 and 1 are a
+/// team where there are teams.
+#[rstest]
+#[case::two_headed(Some(TeamMode::TwoHeadedGiant), "OtherPlayers", &[0, 1, 1, 1])]
+#[case::two_headed_opponents(Some(TeamMode::TwoHeadedGiant), "Opponents", &[0, 0, 1, 1])]
+#[case::no_teams(None, "OtherPlayers", &[0, 1, 1, 1])]
+fn each_other_player_is_a_teammate_too(
+    #[case] teams: Option<TeamMode>,
+    #[case] who: &str,
+    #[case] drawn: &[usize],
+) -> Result<(), ScriptError> {
+    let rules_text = format!(r#"{{"Spell":{{"effects":[{{"Draw":{{"who":"{who}"}}}}]}}}}"#);
+    let wisdom = mtg_cards::CardDefinition::new("Wisdom")
+        .with_type(CardType::Sorcery)
+        .with_mana_cost(mtg_testkit::cards::cost(0, &[]))
+        .with_rules(serde_json::from_str(&rules_text).unwrap());
+    let house = teams.map_or_else(HouseRules::default, |mode| rules(mode, 4));
+    let scenario = (0..4).fold(
+        Scenario::new(4)
+            .at(1, 0, Step::Main1)
+            .house_rules(house)
+            .hand(0, [Arc::new(wisdom)]),
+        |scenario, seat| scenario.library(seat, (0..8).map(|_| forest())),
+    );
+    let mut driver = Driver::from_scenario(scenario)?;
+    driver.cast("Wisdom")?;
+    while !driver.state().stack().is_empty() {
+        driver.pass()?;
+    }
+    let hands: Vec<usize> = (0..4)
+        .map(|seat| driver.state().zone(Zone::Hand(pid(seat))).len())
+        .collect();
+    assert_eq!(hands, drawn);
+    Ok(())
+}

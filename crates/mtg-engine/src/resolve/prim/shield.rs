@@ -270,7 +270,10 @@ pub(super) fn damage_shield(
 /// choice of the resolution, only characteristics, status and players the shield's controller can name later.
 fn judged_per_event(kind: &Selector) -> bool {
     fn player(named: &Ref) -> bool {
-        matches!(named, Ref::You | Ref::Opponents | Ref::EachPlayer)
+        matches!(
+            named,
+            Ref::You | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
+        )
     }
     fn plain(pred: &Pred) -> bool {
         match pred {
@@ -311,7 +314,10 @@ fn r374_fixed_players(
 ) -> Result<Option<Vec<mtg_core::ids::PlayerId>>, ResolveError> {
     match when {
         ReplaceWhen::Draw { who, .. }
-            if !matches!(who, Ref::You | Ref::Opponents | Ref::EachPlayer) =>
+            if !matches!(
+                who,
+                Ref::You | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
+            ) =>
         {
             let players = cx.scope.players(who)?;
             Ok((!players.is_empty()).then_some(players))

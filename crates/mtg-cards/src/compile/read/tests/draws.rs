@@ -133,9 +133,6 @@ fn an_activation_says_you_again(#[case] text: &str) {
 #[case::the_possessive_without_each(
     "At the beginning of player's draw step, that player draws an additional card."
 )]
-#[case::each_other_player(
-    "At the beginning of each other player's draw step, that player draws an additional card."
-)]
 #[case::each_players_combat("At the beginning of each player's combat, that player draws a card.")]
 #[case::attack_with_a_creature_kind("Whenever you attack with two or more Goblins, draw a card.")]
 #[case::attack_with_no_count("Whenever you attack with creatures, draw a card.")]

@@ -41,7 +41,7 @@ const C5_AF_PHRASES: [(C5AfGuard, &str, &str); 10] = [
     (c5_af_other, " target other ", " other target "),
     (
         c5_af_opponents_discard,
-        "Each other player discards ",
+        "Each opponent discards ",
         "Each of your opponents discards ",
     ),
     (c5_af_opponents_discard, ". Then put ", ". Put "),

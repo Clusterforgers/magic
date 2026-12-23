@@ -19,7 +19,7 @@
               {
                 "DealDamage": {
                   "to": "You",
-                  "amount": { "Sum": [{ "Bound": "destroyed~moved" }, 3] }
+                  "amount": { "Sum": [{ "Bound": "destroyed~died" }, 3] }
                 }
               }
             ]

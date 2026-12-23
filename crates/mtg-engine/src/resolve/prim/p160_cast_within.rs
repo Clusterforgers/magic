@@ -61,6 +61,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         None => true,
     };
     let granted = Granted {
+        at_most: None,
         free: *free,
         way: None,
         transformed: false,
@@ -90,6 +91,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         (Some((by, Choice::Cards(cards))), None) if *by == player => match cards.as_slice() {
             [] => Ok(Run::events(Vec::new())),
             [card] if offered.iter().any(|(id, _)| id == card) => Ok(Run::Cast(Cast {
+                at_most: None,
                 player,
                 card: *card,
                 free: *free,

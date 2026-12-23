@@ -5,10 +5,10 @@ use mtg_cards::refs::Ref;
 
 use super::wrong_effect;
 use crate::characteristics::characteristics;
-use crate::choose::{OptionChooser, Optioned, pick_options};
+use crate::choose::{OptionChooser, Optioned, Questions, Stop, pick_options};
 use crate::combat::AttackTarget;
-use crate::decision::Decision;
 use crate::events::Event;
+use crate::object::GameObject;
 use crate::resolve::{Cx, ResolveError, Run};
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -25,18 +25,20 @@ fn attackable(state: &GameState, target: AttackTarget) -> bool {
     }
 }
 
-/// What the creatures attack: the player `against` names, or what the object picked for the cost was attacking as it left combat (ninjutsu), or, with no
-/// pick for the cost, what their controller chooses among the defenders of their own attack (CR 508.4, asked only when there
-/// is more than one). Nothing when no attack is under way or what the pick attacked is gone.
+/// What each of the creatures `joining` attacks: the player `against` names, or what the object picked for the cost was attacking as it left combat (ninjutsu), or, with no
+/// pick for the cost, what their controller chooses for each among the defenders of their own attack (CR 508.4, asked only
+/// when there is more than one). Nothing when no attack is under way or what the pick attacked is gone.
 fn aim(
     cx: &Cx<'_>,
     against: Option<&Ref>,
-) -> Result<Result<Option<AttackTarget>, Decision>, ResolveError> {
+    joining: &[&GameObject],
+) -> Result<Vec<Option<AttackTarget>>, Stop> {
     let state = cx.state();
+    let all = |target| vec![target; joining.len()];
     let combat = state.combat();
     if let Some(against) = against {
         // The player the effect names, while an attack is under way and that player can still be attacked.
-        return Ok(Ok(cx
+        return Ok(all(cx
             .scope
             .players(against)?
             .into_iter()
@@ -47,7 +49,7 @@ fn aim(
     }
     let mut picks = cx.scope.choices.cost_picks().iter().flatten().peekable();
     if picks.peek().is_some() {
-        return Ok(Ok(picks
+        return Ok(all(picks
             .find_map(|picked| combat.left_attacking(*picked))
             .filter(|target| {
                 combat.attackers_declared() && attackable(state, *target)
@@ -55,21 +57,14 @@ fn aim(
     }
     let player = cx.scope.controller;
     let targets = super::create_token::attackable(state, player);
-    if targets.is_empty() {
-        return Ok(Ok(None));
-    }
-    let chooser = OptionChooser {
-        player,
-        options: targets.iter().map(|(_, option)| option.clone()).collect(),
-        text: "Choose a player or planeswalker for it to attack.".into(),
-    };
-    Ok(match pick_options(cx, &[chooser])? {
-        Optioned::Ask(decision) => Err(decision),
-        Optioned::Done(taken) => Ok(taken
-            .first()
-            .and_then(|(_, index)| targets.get(*index))
-            .map(|(target, _)| *target)),
-    })
+    let named: Vec<String> = joining
+        .iter()
+        .map(|object| object.card().name.clone())
+        .collect();
+    let mut questions = Questions::new(cx);
+    let aims = super::aims::chosen(&mut questions, player, &targets, "them", &named)?;
+    questions.end()?;
+    Ok(aims)
 }
 
 /// Each creature `what` names that is still the object named, on the battlefield under the ability's controller, enters
@@ -95,16 +90,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if joining.is_empty() {
         return Ok(Run::events(Vec::new()));
     }
-    let target = match aim(cx, against.as_ref())? {
-        Err(decision) => return Ok(Run::Ask(decision)),
-        Ok(None) => return Ok(Run::events(Vec::new())),
-        Ok(Some(target)) => target,
+    let aims = match aim(cx, against.as_ref(), &joining) {
+        Err(stop) => return Stop::settle(Err(stop)),
+        Ok(aims) => aims,
     };
     let events = joining
         .into_iter()
-        .map(|object| Event::JoinedAttack {
-            object: object.id(),
-            target,
+        .zip(aims)
+        .filter_map(|(object, target)| {
+            Some(Event::JoinedAttack {
+                object: object.id(),
+                target: target?,
+            })
         })
         .collect();
     Ok(Run::events(events))

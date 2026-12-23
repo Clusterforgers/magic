@@ -21,7 +21,10 @@
                             "left": { "Count": [{ "ControlledBy": "You" }] },
                             "op": "Gt",
                             "right": {
-                              "Largest": { "who": "Opponents", "of": [{ "ControlledBy": "You" }] }
+                              "Largest": {
+                                "who": "OtherPlayers",
+                                "of": [{ "ControlledBy": "You" }]
+                              }
                             }
                           }
                         },
@@ -49,7 +52,10 @@
                             "left": { "Count": [{ "ControlledBy": "You" }] },
                             "op": "Gt",
                             "right": {
-                              "Largest": { "who": "Opponents", "of": [{ "ControlledBy": "You" }] }
+                              "Largest": {
+                                "who": "OtherPlayers",
+                                "of": [{ "ControlledBy": "You" }]
+                              }
                             }
                           }
                         },
@@ -87,7 +93,7 @@
                         "left": { "Count": [{ "ControlledBy": "You" }] },
                         "op": "Gt",
                         "right": {
-                          "Largest": { "who": "Opponents", "of": [{ "ControlledBy": "You" }] }
+                          "Largest": { "who": "OtherPlayers", "of": [{ "ControlledBy": "You" }] }
                         }
                       }
                     }

@@ -342,6 +342,7 @@ Bojuka Bog
 Bola Slinger
 Bold Plagiarist
 Bolg, Erebor's Reckoning
+Bond of Agony
 Bonders' Enclave
 Bone Shredder
 Bonecaller Cleric
@@ -717,6 +718,7 @@ Deadbridge Goliath
 Deadeye Brawler
 Deadly Dispute
 Deadly Rollick
+Deadpool, Trading Card
 Death Is Irrelevant
 Death Ward
 Death-Greeter's Champion
@@ -1328,6 +1330,7 @@ Grapeshot
 Grappling Kraken
 Grasp of Fate
 Grasslands
+Grave Pact
 Grave Titan
 Graveblade Marauder
 Graveborn Muse
@@ -2449,6 +2452,7 @@ Ral, Storm Conduit
 Rally the Ranks
 Rambling Possum
 Ramos, Dragon Engine
+Rampage of the Valkyries
 Rampaging Baloths
 Rampaging Brontodon
 Rampaging War Mammoth
@@ -2661,6 +2665,7 @@ Savage Beating
 Savage Stomp
 Savage Ventmaw
 Savor the Moment
+Savra, Queen of the Golgari
 Saw It Coming
 Saw in Half
 Sawtusk Demolisher
@@ -2752,6 +2757,7 @@ Shared Fate
 Shark Typhoon
 Sharktocrab
 Shattered Dreams
+Shattergang Brothers
 Sheer Drop
 Sheltered by Ghosts
 Shenanigans
@@ -3080,6 +3086,7 @@ Syndic of Tithes
 Syndicate Messenger
 Synth Infiltrator
 Syphon Life
+Syphon Soul
 Syrix, Carrier of the Flame
 Szadek, Lord of Secrets
 T'Pol, Vulcan Representative
@@ -3573,6 +3580,7 @@ Wei Scout
 Weigh Down
 Weirding Wood
 Well Rested
+Well of Ideas
 Well-Laid Plans
 Werewolf Pack Leader
 Where Ancients Tread

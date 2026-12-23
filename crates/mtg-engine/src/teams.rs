@@ -37,6 +37,13 @@ impl GameState {
         order
     }
 
+    /// Every player but `player` still in the game, in turn order from the active player.
+    pub fn others_than(&self, player: PlayerId) -> Vec<PlayerId> {
+        let mut order = self.turn_order_from(self.turn().active());
+        order.retain(|other| *other != player);
+        order
+    }
+
     /// The opponents of `player` still in the game, in turn order from the active player.
     pub fn opponents_of(&self, player: PlayerId) -> Vec<PlayerId> {
         let mut order = self.turn_order_from(self.turn().active());

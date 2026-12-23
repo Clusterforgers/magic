@@ -15,7 +15,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use super::wrong_effect;
 use crate::attach::{self, Host};
 use crate::caps::caps;
-use crate::choose::{ChoiceOption, OptionChooser, Optioned, Questions, Stop, Target, pick_options};
+use crate::choose::{ChoiceOption, Questions, Stop, Target};
 use crate::combat::{AttackTarget, defenders_for};
 use crate::copies::copiable_values;
 use crate::events::Event;
@@ -211,49 +211,29 @@ fn ep23_blocked(
         .map(crate::combat::Attacker::object))
 }
 
-/// What each player's tokens attack when the effect names nothing: their controller chooses, once for all of them;
-/// the question when one is still open.
+/// What each of the `count` tokens of `player` attacks when the effect names no one target: their controller chooses for
+/// each, among `among` when the effect names several (CR 508.4).
 fn chosen_defenders(
     cx: &Cx<'_>,
-    aims: &mut [(PlayerId, Option<AttackTarget>)],
+    questions: &mut Questions<'_>,
+    player: PlayerId,
+    count: usize,
     among: Option<&[AttackTarget]>,
-) -> Result<Option<Run>, ResolveError> {
-    let state = cx.state();
-    let options: Vec<(PlayerId, Vec<(AttackTarget, ChoiceOption)>)> = aims
-        .iter()
-        .map(|(player, _)| {
-            let mut targets = attackable(state, *player);
-            if let Some(among) = among {
-                targets.retain(|(target, _)| among.contains(target));
-            }
-            (*player, targets)
-        })
-        .filter(|(_, targets)| !targets.is_empty())
-        .collect();
-    let choosers: Vec<OptionChooser> = options
-        .iter()
-        .map(|(player, targets)| OptionChooser {
-            player: *player,
-            options: targets.iter().map(|(_, option)| option.clone()).collect(),
-            text: "Choose a player or planeswalker for the tokens to attack.".into(),
-        })
-        .collect();
-    match pick_options(cx, &choosers)? {
-        Optioned::Ask(decision) => return Ok(Some(Run::Ask(decision))),
-        Optioned::Done(taken) => {
-            for (player, index) in taken {
-                let target = options
-                    .iter()
-                    .find(|(seat, _)| *seat == player)
-                    .and_then(|(_, targets)| targets.get(index))
-                    .map(|(target, _)| *target);
-                if let Some(aim) = aims.iter_mut().find(|(seat, _)| *seat == player) {
-                    aim.1 = target;
-                }
-            }
-        }
+) -> Result<Vec<Option<AttackTarget>>, Stop> {
+    let mut targets = attackable(cx.state(), player);
+    if let Some(among) = among {
+        targets.retain(|(target, _)| among.contains(target));
     }
-    Ok(None)
+    if targets.len() < 2 {
+        return Ok(vec![targets.first().map(|(target, _)| *target); count]);
+    }
+    let named: Vec<String> = match count {
+        1 => vec!["the token".to_owned()],
+        _ => (1..=count)
+            .map(|at| format!("token {at} of {count}"))
+            .collect(),
+    };
+    super::aims::chosen(questions, player, &targets, "the tokens", &named)
 }
 
 /// What each token the effect makes is made from: a predefined or described token, a token sized by an amount counted
@@ -332,7 +312,7 @@ mod ep31_card_token;
 
 /// Each player `who` names who is still in the game creates `count` tokens, which enter tapped when the effect says
 /// so. A token that enters attacking (CR 508.4) was never declared as an attacker, so nothing triggers on its
-/// attack; its controller chooses the player or planeswalker it attacks when there is more than one (an attack by
+/// attack; its controller chooses the player or planeswalker each attacks when there is more than one (an attack by
 /// someone else's turn, or with no attackers declared yet, is no attack: the token just enters).
 ///
 /// The characteristics and abilities come from the description, with the abilities the engine runs; they are in the
@@ -361,44 +341,43 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .filter(|player| state.is_alive(*player))
         .collect();
     if number == 0 || players.is_empty() {
-        // The name a later effect reads is bound to no object, so what it does to "it" or "each of them" does nothing.
-        let bound = bind.iter().map(|name| (name.clone(), Vec::new())).collect();
-        return Ok(Run::Done {
-            events: Vec::new(),
-            bound,
-            snapshots: Vec::new(),
-            next: Next::Sibling,
-        });
+        return Ok(none_made(bind.as_ref()));
     }
-    // Where each player's tokens attack: chosen by their controller, once for all of them.
-    let mut aims: Vec<(PlayerId, Option<AttackTarget>)> =
-        players.iter().map(|player| (*player, None)).collect();
-    if let (true, Some(against @ Ref::Union(_))) = (*attacking, against) {
-        // "Tapped and attacking that player or a planeswalker they control": the controller chooses among them.
-        let named = r407_defenders(cx, against)?;
-        if let Some(asked) = chosen_defenders(cx, &mut aims, Some(&named))? {
-            return Ok(asked);
-        }
-    } else if let (true, Some(against)) = (*attacking, against) {
-        for aim in &mut aims {
-            aim.1 = named_defender(cx, against, aim.0)?;
-        }
-    } else if *attacking && let Some(asked) = chosen_defenders(cx, &mut aims, None)? {
-        return Ok(asked);
+    let each = number * made_from.len();
+    let mut hosts = R6601Hosts::new(cx);
+    let mut aims: Vec<(PlayerId, Vec<Option<AttackTarget>>)> = Vec::with_capacity(players.len());
+    // "Tapped and attacking that player or a planeswalker they control": the controller chooses among them.
+    let among = match against {
+        Some(against @ Ref::Union(_)) if *attacking => Some(r407_defenders(cx, against)?),
+        _ => None,
+    };
+    for player in players.iter().copied() {
+        let aim = match against {
+            _ if !*attacking => vec![None; each],
+            Some(against) if among.is_none() => vec![named_defender(cx, against, player)?; each],
+            _ => {
+                let questions = &mut hosts.questions;
+                match chosen_defenders(cx, questions, player, each, among.as_deref()) {
+                    Ok(chosen) => chosen,
+                    Err(stop) => return Stop::settle(Err(stop)),
+                }
+            }
+        };
+        aims.push((player, aim));
     }
     let first = state.next_object().get();
     let mut made = 0;
     let mut events = Vec::with_capacity(players.len() * number * made_from.len());
-    let mut hosts = R6601Hosts::new(cx);
-    for (controller, aim) in aims {
+    for (controller, aims) in aims {
+        let mut aims = aims.into_iter();
         for (definition, copy_of) in &made_from {
             let blocked = match blocking {
-                Some(blocking) if aim.is_none() => {
+                Some(blocking) if aims.as_slice().iter().all(Option::is_none) => {
                     ep23_blocked(cx, blocking, controller, *copy_of)?
                 }
                 _ => None,
             };
-            for _ in 0..number {
+            for aim in aims.by_ref().take(number) {
                 let created = Event::TokenCreated(TokenCreated {
                     object: ObjectId(first + made),
                     copy_of: *copy_of,
@@ -437,6 +416,17 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshots: Vec::new(),
         next: Next::Sibling,
     })
+}
+
+/// No token is made: the name a later effect reads is bound to no object, so what it does to "it" or "each of them" does
+/// nothing.
+fn none_made(bind: Option<&String>) -> Run {
+    Run::Done {
+        events: Vec::new(),
+        bound: bound_tokens(bind, 0, 0),
+        snapshots: Vec::new(),
+        next: Next::Sibling,
+    }
 }
 
 /// The name bound to the `made` tokens that took the object numbers from `first` on: a token is a new object, so its
@@ -896,7 +886,7 @@ mod tests {
     }
 
     #[test]
-    fn with_several_defenders_the_controller_is_asked_once_for_all_the_tokens() {
+    fn with_several_defenders_the_controller_chooses_for_each_of_the_tokens() {
         let game = attacking_game(3);
         let attacking = effect(SOLDIER, r#","count":2,"attacking":true"#);
         let Run::Ask(decision) = run_with(&game, Vec::new(), &attacking).unwrap() else {
@@ -908,16 +898,22 @@ mod tests {
         };
         assert_eq!(
             options.options,
-            [ChoiceOption::Player(FOE), ChoiceOption::Player(THIRD)]
+            [
+                ChoiceOption::Player(FOE),
+                ChoiceOption::Player(THIRD),
+                ChoiceOption::Label("Choose for each of them".into())
+            ]
         );
-        for (index, defender) in [(0, FOE), (1, THIRD)] {
-            let made =
-                tokens(run_with(&game, vec![(ME, Choice::Option(index))], &attacking).unwrap());
-            assert_eq!(made.len(), 2);
-            assert!(
-                made.iter()
-                    .all(|t| t.attacking == Some(AttackTarget::Player(defender)))
-            );
+        for (answers, defenders) in [
+            (vec![0], [FOE, FOE]),
+            (vec![1], [THIRD, THIRD]),
+            (vec![2, 1, 0], [THIRD, FOE]),
+            (vec![2, 0, 0], [FOE, FOE]),
+        ] {
+            let answers = answers.into_iter().map(|at| (ME, Choice::Option(at)));
+            let made = tokens(run_with(&game, answers.collect(), &attacking).unwrap());
+            let aims: Vec<_> = made.iter().map(|token| token.attacking).collect();
+            assert_eq!(aims, defenders.map(|seat| Some(AttackTarget::Player(seat))));
         }
     }
 

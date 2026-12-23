@@ -131,6 +131,7 @@ mod e16c_attacks;
 mod e17b_exile_until;
 mod e17b_returned;
 mod e18a_first;
+mod each_other_player;
 mod effects;
 mod either_way_pairs;
 mod en1_wordings;
@@ -964,7 +965,8 @@ const MEANINGFUL_WORDS: [&str; 6] = [
 /// A clause left to the table is the compiler's to mark with its own span, so a table entry that reads as `Manual`
 /// is not a reading.
 pub fn clause_with(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<Ability> {
-    clause_read(text, kind, x_free, own)
+    each_other_player::read(text, |twin| clause_read(twin, kind, x_free, own))
+        .or_else(|| clause_read(text, kind, x_free, own))
         .filter(|found| !found.is_manual())
         .map(r117_04_affected::r117_04_affected)
 }

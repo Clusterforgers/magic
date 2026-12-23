@@ -14,7 +14,9 @@
             "mods": [
               {
                 "GrantAbility": {
-                  "Rule": { "rule": { "UntapDuring": { "what": ["This"], "whose": "Opponents" } } }
+                  "Rule": {
+                    "rule": { "UntapDuring": { "what": ["This"], "whose": "OtherPlayers" } }
+                  }
                 }
               }
             ]

@@ -25,7 +25,7 @@
               { "Remember": { "what": { "Bound": "first" }, "slot": "chosen" } },
               {
                 "RepeatEach": {
-                  "over": "Opponents",
+                  "over": "OtherPlayers",
                   "as": "p",
                   "effects": [
                     {

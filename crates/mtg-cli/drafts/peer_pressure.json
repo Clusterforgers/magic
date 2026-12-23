@@ -25,7 +25,7 @@
                       "op": "Gt",
                       "right": {
                         "Largest": {
-                          "who": "Opponents",
+                          "who": "OtherPlayers",
                           "of": [{ "Type": "Creature" }, { "ChosenAs": "type" }]
                         }
                       }

@@ -7,7 +7,7 @@
       "name": "Victory Chimes",
       "oracle_fingerprint": "7018d5c00718c5e2a0e51690a7b142b0",
       "abilities": [
-        { "Rule": { "rule": { "UntapDuring": { "what": ["This"], "whose": "Opponents" } } } },
+        { "Rule": { "rule": { "UntapDuring": { "what": ["This"], "whose": "OtherPlayers" } } } },
         {
           "Activated": {
             "cost": ["Tap"],

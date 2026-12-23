@@ -1,7 +1,7 @@
 //! `Effect::CastFromZone`: a player may cast a card as part of a resolution (CR 608.2g), or play it (CR 305.1, 702.75a).
 
 use mtg_cards::effect::Effect;
-use mtg_cards::value::CastWay;
+use mtg_cards::value::{Amount, CastWay};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
@@ -42,6 +42,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         transformed,
         rather,
         spend_as,
+        at_most,
         must,
         ..
     } = effect
@@ -54,6 +55,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         transformed: *transformed,
         rather: rather.clone(),
         spend_as: *spend_as,
+        at_most: most_value(cx, at_most.as_ref())?,
     };
     let state = cx.state();
     let Some(player) = cx
@@ -126,6 +128,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 transformed: *transformed,
                 rather: rather.clone(),
                 spend_as: *spend_as,
+                at_most: most_value(cx, at_most.as_ref())?,
             }))
         }
         (Some((first, Choice::YesNo(true))), Some((second, Choice::YesNo(cast))))
@@ -153,6 +156,7 @@ fn one_of_several(
         transformed,
         rather,
         spend_as,
+        at_most,
         must,
         ..
     } = effect
@@ -212,6 +216,7 @@ fn one_of_several(
                 transformed: *transformed,
                 rather: rather.clone(),
                 spend_as: *spend_as,
+                at_most: most_value(cx, at_most.as_ref())?,
             })))
         }
         (Some((by, Choice::Cards(_))), Some((again, Choice::YesNo(cast))))
@@ -221,6 +226,11 @@ fn one_of_several(
         }
         _ => Ok(None),
     }
+}
+
+/// The number the most mana value of the spell comes to.
+fn most_value(cx: &Cx<'_>, at_most: Option<&Amount>) -> Result<Option<i64>, ResolveError> {
+    at_most.map(|amount| cx.scope.amount(amount)).transpose()
 }
 
 /// Whether the cast `effect` lets `player` cast `card` now (or play it, for a land an effect plays): a land only while a
@@ -238,6 +248,7 @@ pub(super) fn r6082g_offered(
         transformed,
         rather,
         spend_as,
+        at_most,
         ..
     } = effect
     else {
@@ -249,12 +260,16 @@ pub(super) fn r6082g_offered(
             && may_play_land_while_resolving(state, player, cx.resolving.object())
             && crate::priority::land_card_open(state, player, card.id());
     }
+    let Ok(at_most) = most_value(cx, at_most.as_ref()) else {
+        return false;
+    };
     let granted = Granted {
         free: *free,
         way: *way,
         transformed: *transformed,
         rather: rather.clone(),
         spend_as: *spend_as,
+        at_most,
     };
     ways::grantable(state, player, card.id(), &granted)
 }

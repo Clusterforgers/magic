@@ -58,7 +58,8 @@ const ZM1_TAMESHI_REALITY_ARCHITECT: &str = r#"{"Triggered":{"when":{"ZoneChange
 const ZM1_TAMESHI_REALITY_ARCHITECT_TEXT: &str = "Whenever one or more noncreature permanents are returned to hand, draw a card. This ability triggers only once each turn.";
 const ZM1_IMPERIAL_COSMOGRAPHER: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Hand"}},{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Library"}},{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Exile"}},{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Command"}}]},"effects":[{"PutCounters":{"on":"This","counter":"+1/+1","count":2}}]}}"#;
 const ZM1_IMPERIAL_COSMOGRAPHER_TEXT: &str = "Whenever another creature you control leaves the battlefield without dying, put two +1/+1 counters on this creature.";
-const ZM1_DOUR_PORT_MAGE: &str = r#"{"Triggered":{"when":{"AnyOf":[{"Batch":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Hand"}}},{"Batch":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Exile"}}},{"Batch":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Library"}}},{"Batch":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Command"}}}]},"effects":[{"Draw":{}}]}}"#;
+const ZM1_DOUR_PORT_MAGE: &str = r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Hand"}},{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Exile"}},{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Library"}},{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Command"}}]}},"effects":[{"Draw":{}}]}}"#;
+const ZM1_BATCH_FOR_EACH_ZONE: &str = r#"{"Triggered":{"when":{"AnyOf":[{"Batch":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Hand"}}},{"Batch":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Exile"}}},{"Batch":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Library"}}},{"Batch":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Command"}}}]},"effects":[{"Draw":{}}]}}"#;
 const ZM1_DOUR_PORT_MAGE_TEXT: &str = "Whenever one or more other creatures you control leave the battlefield without dying, draw a card.";
 const ZM1_TAEKO_THE_PATIENT_AVALANCHE: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Hand"}},{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Library"}},{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Exile"}},{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Command"}}]},"effects":[{"Scry":{}},{"PutCounters":{"on":"This","counter":"+1/+1"}}]}}"#;
 const ZM1_TAEKO_THE_PATIENT_AVALANCHE_TEXT: &str = "Whenever another creature you control leaves the battlefield, if it didn't die, scry 1 and put a +1/+1 counter on ~.";
@@ -199,6 +200,14 @@ fn zm1_events_read_back(#[case] json: &str, #[case] clause: &str) {
         "{clause}\n{:#?}",
         written_variants(&ability(json))
     );
+}
+
+#[test]
+fn a_batch_for_each_zone_is_not_one_or_more_objects_leaving_together() {
+    assert!(!zm1_written(
+        ZM1_BATCH_FOR_EACH_ZONE,
+        ZM1_DOUR_PORT_MAGE_TEXT
+    ));
 }
 
 #[rstest]

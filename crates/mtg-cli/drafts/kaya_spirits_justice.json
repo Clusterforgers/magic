@@ -10,26 +10,24 @@
         {
           "Triggered": {
             "when": {
-              "AnyOf": [
-                {
-                  "Batch": {
+              "Batch": {
+                "AnyOf": [
+                  {
                     "ZoneChange": {
                       "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
                       "from": "Battlefield",
                       "to": "Exile"
                     }
-                  }
-                },
-                {
-                  "Batch": {
+                  },
+                  {
                     "ZoneChange": {
                       "what": [{ "Type": "Creature" }, { "OwnedBy": "You" }],
                       "from": "Graveyard",
                       "to": "Exile"
                     }
                   }
-                }
-              ]
+                ]
+              }
             },
             "targets": [{ "what": { "Object": ["Token", { "ControlledBy": "You" }] } }],
             "effects": [
@@ -84,7 +82,7 @@
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } },
               {
                 "what": {
-                  "PerPlayer": { "players": "Opponents", "what": [{ "Type": "Creature" }] }
+                  "PerPlayer": { "players": "OtherPlayers", "what": [{ "Type": "Creature" }] }
                 },
                 "bounds": { "min": 0, "max": 1 }
               }

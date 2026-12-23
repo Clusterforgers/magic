@@ -346,7 +346,9 @@ fn modified_as(
             let times = scope.amount(per).unwrap_or(0).clamp(0, MOST_TIMES);
             let part = match change {
                 CostChange::Increase => &mut more,
-                CostChange::Reduce | CostChange::R122ReduceOrGeneric => {
+                CostChange::Reduce
+                | CostChange::ReduceColored
+                | CostChange::R122ReduceOrGeneric => {
                     floor = floor.max(*least);
                     &mut less
                 }

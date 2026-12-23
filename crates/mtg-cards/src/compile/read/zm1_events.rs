@@ -222,8 +222,11 @@ fn zm1_move_plan(
             zm1_this_or_another(what, *from, *to, zone, written)
                 .or_else(|| zm1_other_move(what, *from, *to, zone, limit, written))
         }
-        TriggerPattern::Batch(inner) => zm1_batch_move(inner, zone),
-        TriggerPattern::AnyOf(events) => zm1_without_dying(events, zone, written),
+        TriggerPattern::Batch(inner) => match &**inner {
+            TriggerPattern::AnyOf(events) => zm1_without_dying(events, true, zone, written),
+            _ => zm1_batch_move(inner, zone),
+        },
+        TriggerPattern::AnyOf(events) => zm1_without_dying(events, false, zone, written),
         _ => None,
     }
 }
@@ -861,23 +864,18 @@ fn zm1_batch_move(inner: &TriggerPattern, zone: ZoneKind) -> Option<Zm1Plan> {
 
 /// "Whenever another creature you control leaves the battlefield without dying": one object's move from the battlefield
 /// to each of a hand, exile, a library and the command zone (CR 700.4: dying is going to a graveyard), also "if it
-/// didn't die" after the plain verb, and "one or more ... leave the battlefield without dying" for the objects together.
+/// didn't die" after the plain verb, and "one or more ... leave the battlefield without dying" for the objects of one
+/// batch together, wherever each of them goes (CR 603.2c).
 fn zm1_without_dying(
     events: &[TriggerPattern],
+    batch: bool,
     zone: ZoneKind,
     written: fn(&Ability) -> Vec<String>,
 ) -> Option<Zm1Plan> {
     (zone == ZoneKind::Battlefield && events.len() == 4).then_some(())?;
-    let batch = events
-        .iter()
-        .all(|event| matches!(event, TriggerPattern::Batch(_)));
     let mut what: Option<&Selector> = None;
     let mut zones: Vec<ZoneKind> = Vec::new();
     for event in events {
-        let event = match event {
-            TriggerPattern::Batch(inner) if batch => inner.as_ref(),
-            other => other,
-        };
         let TriggerPattern::ZoneChange {
             what: moved,
             from: Some(ZoneKind::Battlefield),

@@ -406,7 +406,7 @@ fn w15_either_kind(#[case] left: &str, #[case] right: &str, #[case] same: bool) 
 #[case::each_other_player(
     "When this creature enters, each other player may return a creature card from their graveyard to the battlefield.",
     "When ~ enters, each opponent may return a creature card from their graveyard to the battlefield.",
-    true
+    false
 )]
 #[case::each_player(
     "When this creature enters, each player may return a creature card from their graveyard to the battlefield.",

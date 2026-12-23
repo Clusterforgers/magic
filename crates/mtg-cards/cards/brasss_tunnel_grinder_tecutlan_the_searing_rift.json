@@ -105,6 +105,7 @@
                 "CastFromZone": {
                   "what": { "Bound": "found" },
                   "free": true,
+                  "at_most": { "Stat": { "of": "Triggering", "stat": "ManaValue" } },
                   "otherwise": [{ "Move": { "what": { "Bound": "found" }, "to": "Hand" } }]
                 }
               },

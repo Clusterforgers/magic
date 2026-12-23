@@ -75,6 +75,7 @@ pub(super) fn who(ctx: &Ctx, reference: &Ref) -> String {
         Ref::R6601HighestRollers => "each player who had the highest result".to_owned(),
         Ref::MostLife => "the player with the most life".to_owned(),
         Ref::Teammates => "your teammates".to_owned(),
+        Ref::OtherPlayers => "each other player".to_owned(),
         Ref::R6501PlayersFromYou => "each player, starting with you".to_owned(),
         Ref::ActivePlayer => "the active player".to_owned(),
         Ref::Chooser => "the player choosing".to_owned(),

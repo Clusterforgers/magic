@@ -927,7 +927,7 @@ fn r305c_union_selectors(parts: &[Ref]) -> impl Iterator<Item = &mtg_cards::refs
 fn is_player_ref(affected: &Ref) -> bool {
     matches!(
         affected,
-        Ref::You | Ref::Opponents | Ref::EachPlayer | Ref::AttachedPlayer
+        Ref::You | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer | Ref::AttachedPlayer
     )
 }
 

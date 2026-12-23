@@ -15,7 +15,7 @@
         },
         {
           "Triggered": {
-            "when": { "StepBegins": { "step": "Draw", "whose": "Opponents" } },
+            "when": { "StepBegins": { "step": "Draw", "whose": "OtherPlayers" } },
             "effects": [{ "Draw": { "who": "Triggering" } }]
           }
         },

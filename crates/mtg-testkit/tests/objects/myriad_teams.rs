@@ -11,7 +11,7 @@ use mtg_cards::card::Card;
 use mtg_core::card::CardType;
 use mtg_core::house::HouseRules;
 use mtg_core::teams::{TeamMode, Teams};
-use mtg_engine::choose::YesNoChoice;
+use mtg_engine::choose::OptionChoice;
 use mtg_engine::combat::{AttackTarget, DamageTarget};
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::turn::Step;
@@ -89,9 +89,9 @@ fn attack(driver: &mut Driver, defender: usize) -> Result<usize, ScriptError> {
     let mut asked = 0;
     for _ in 0..40 {
         match &driver.decision()?.kind {
-            DecisionKind::YesNo(_) => {
+            DecisionKind::ChooseOption(_) => {
                 asked += 1;
-                driver.answer(Answer::YesNo(YesNoChoice(true)))?;
+                driver.answer(Answer::ChooseOption(OptionChoice(0)))?;
             }
             DecisionKind::Priority(_) if !driver.state().stack().is_empty() => {
                 driver.pass()?;

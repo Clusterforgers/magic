@@ -3140,7 +3140,14 @@ fn e16a_first_discards(post: &GameState, members: &[Happened], member: &Happened
 const fn names_players(to: Option<&Ref>) -> bool {
     matches!(
         to,
-        Some(Ref::EachPlayer | Ref::Opponents | Ref::You | Ref::Defending | Ref::Chosen)
+        Some(
+            Ref::EachPlayer
+                | Ref::Opponents
+                | Ref::OtherPlayers
+                | Ref::You
+                | Ref::Defending
+                | Ref::Chosen
+        )
     )
 }
 

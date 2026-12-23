@@ -41,7 +41,11 @@
                     {
                       "Rule": {
                         "rule": {
-                          "MayCast": { "from": "Exile", "only": { "Bound": "warped_card" } }
+                          "MayCast": {
+                            "what": [{ "Not": "ArrivedThisTurn" }],
+                            "from": "Exile",
+                            "only": { "Bound": "warped_card" }
+                          }
                         },
                         "duration": "Forever"
                       }

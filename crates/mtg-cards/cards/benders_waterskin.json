@@ -7,7 +7,7 @@
       "name": "Bender's Waterskin",
       "oracle_fingerprint": "cabb8744577e91f373b584e96ecbe57d",
       "abilities": [
-        { "Rule": { "rule": { "UntapDuring": { "what": ["This"], "whose": "Opponents" } } } },
+        { "Rule": { "rule": { "UntapDuring": { "what": ["This"], "whose": "OtherPlayers" } } } },
         {
           "Activated": {
             "cost": ["Tap"],

@@ -17,7 +17,7 @@
                 "Pay": {
                   "cost": [{ "PayLife": 2 }],
                   "paid": [
-                    { "Sacrifice": { "who": "Opponents", "filter": [{ "Type": "Creature" }] } }
+                    { "Sacrifice": { "who": "OtherPlayers", "filter": [{ "Type": "Creature" }] } }
                   ]
                 }
               }

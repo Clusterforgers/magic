@@ -196,6 +196,27 @@ fn warp_is_exiled_at_the_end_step_and_cast_later_for_its_mana_cost(
     Ok(())
 }
 
+/// "You may cast it from exile on a later turn": with flash it waits for the turn after the one it was exiled in.
+#[test]
+fn a_warped_card_is_not_cast_again_in_the_turn_it_was_exiled() -> Result<(), ScriptError> {
+    let mut permanents = red(9);
+    permanents.push(ready(corpus::card("Vedalken Orrery").unwrap()));
+    let hand = vec![row_card("Warp Beast")];
+    let mut driver = Driver::from_scenario(table(2, Step::Main1, hand, permanents))?;
+    cast_for(&mut driver, "Warp Beast", "Warp")?;
+    driver.idle_until(1, Step::End)?;
+    settle(&mut driver)?;
+    assert_eq!(names(driver.state(), Zone::Exile), ["Warp Beast"]);
+    assert_eq!(driver.state().turn().step(), Step::End);
+    assert!(!offered(&driver, "Warp Beast")?, "the same turn");
+    driver.idle_until(2, Step::Upkeep)?;
+    while driver.decision()?.player != pid(0) {
+        driver.pass()?;
+    }
+    assert!(offered(&driver, "Warp Beast")?, "the next turn, with flash");
+    Ok(())
+}
+
 /// A card with an alternative cost from the graveyard.
 fn from_graveyard(flash: bool) -> Arc<CardDefinition> {
     Arc::new(

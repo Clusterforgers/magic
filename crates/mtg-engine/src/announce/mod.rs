@@ -246,6 +246,8 @@ pub(crate) struct Granted {
     pub(crate) rather: Option<mtg_cards::cost::Cost>,
     /// Which mana may pay for the spell (CR 609.4b).
     pub(crate) spend_as: mtg_cards::modify::SpendAs,
+    /// The most mana value the spell may have, read from the face cast.
+    pub(crate) at_most: Option<i64>,
 }
 
 /// The price of `what` with the sacrifices the rules in play add to its cost (`r110_sacrifice_tax`, CR 601.2f, 602.2b),
