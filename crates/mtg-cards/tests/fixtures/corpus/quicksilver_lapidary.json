@@ -29,7 +29,7 @@
   "mana_cost": "{U}{R}",
   "cmc": 2.0,
   "type_line": "Creature — Phyrexian Artificer",
-  "oracle_text": "When Quicksilver Lapidary enters, conjure a card named Mox Opal into your hand.",
+  "oracle_text": "When this creature enters, conjure a card named Mox Opal into your hand.",
   "power": "1",
   "toughness": "1",
   "colors": [

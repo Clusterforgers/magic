@@ -1,7 +1,8 @@
 //! Goal: every draft under `drafts/` is a whole rules file the checker marks `Unchecked` (`Mismatch` too for a matched Forge draft or one marked `differs`, whose clauses read back as other text only when it is marked so), in canonical form, named after
 //! its card, with one record of the card's Scryfall data (equal to the cached Oracle Cards file where there is one),
 //! written for the text of that record, so its read hash is the one `compile` stores, and no rules file or `Verified`
-//! compiled row outranks it; the embedded set is the directory.
+//! compiled row outranks it; the embedded set is the directory. `MTG_UPDATE_FIXTURES=1` rewrites each record that differs from
+//! the cached Oracle Cards file, with its draft's fingerprints, so the checker judges the draft by the new text.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -16,12 +17,12 @@ use mtg_cards::card::Card;
 use mtg_cards::load::{Library, canonical, slug, unwhole};
 use mtg_cards::proposal::partial::PartialProof;
 use mtg_cards::proposal::{ClauseState, Verdict, check, check_exact};
-use mtg_cards::support::read_hash;
+use mtg_cards::support::{oracle_fingerprint, read_hash};
 use mtg_cards::validate::named_cards;
 use mtg_cards::{Caps, PrintedCard};
 use mtg_cli::cache::{Cache, default_dir};
 use mtg_cli::drafts::{self, DraftItem, DraftMeta, FIXTURES, Misfit, misfits_proved, par_map};
-use mtg_cli::w2a_promote::fixture::w2a_oracle_cards;
+use mtg_cli::w2a_promote::fixture::{w2a_oracle_cards, w2a_records};
 use mtg_import::scryfall::{CardRecord, cards, cards_jsonl};
 use mtg_testkit::corpus::printed_card;
 
@@ -398,9 +399,11 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
     problems
 }
 
-/// The newest Oracle Cards file of `MTG_REAL_DATA_DIR` or the `mtg-cli` cache; `None` where nothing was fetched.
+/// The newest Oracle Cards file of `MTG_REAL_DATA_DIR`, `MTG_CACHE_DIR` or the `mtg-cli` cache; `None` where nothing
+/// was fetched.
 pub(crate) fn oracle_cards() -> Option<PathBuf> {
     let cache = std::env::var_os("MTG_REAL_DATA_DIR")
+        .or_else(|| std::env::var_os("MTG_CACHE_DIR"))
         .map(PathBuf::from)
         .or_else(|| default_dir(|name| std::env::var_os(name)))?;
     w2a_oracle_cards(&Cache::new(cache)).ok()
@@ -424,7 +427,8 @@ fn oracle_printed() -> Option<&'static (PathBuf, Vec<PrintedCard>)> {
         .as_ref()
 }
 
-/// Runs on the Oracle Cards file of the cache and says so when there is none.
+/// Runs on the Oracle Cards file of the cache and says so when there is none; with `MTG_UPDATE_FIXTURES=1` it rewrites
+/// each record that differs, and the draft's fingerprints when its faces are the card's.
 #[test]
 fn every_record_equals_the_cached_oracle_card() {
     let Some((file, cards)) = oracle_printed() else {
@@ -440,18 +444,109 @@ fn every_record_equals_the_cached_oracle_card() {
         .filter(|card| wanted.contains(card.oracle_id.as_str()))
         .map(|card| (card.oracle_id.as_str(), card))
         .collect();
+    let mut differing = Vec::new();
     for item in items {
         match real.get(item.printed.oracle_id.as_str()) {
             None => problems.push(format!("{}: not in {}", item.slug, file.display())),
-            Some(real) if **real != item.printed => problems.push(format!(
-                "{}: the record differs from {}: run `promote --draft` again",
-                item.slug,
-                file.display()
-            )),
+            Some(real) if **real != item.printed => differing.push((item, *real)),
             Some(_) => {}
         }
     }
+    if std::env::var("MTG_UPDATE_FIXTURES").is_ok_and(|value| value == "1") {
+        problems.extend(rewrite_records(file, &differing));
+    } else {
+        problems.extend(differing.iter().map(|(item, _)| {
+            format!(
+                "{}: the record differs from {}: `MTG_UPDATE_FIXTURES=1 cargo test -p mtg-cli --test it \
+                 drafts::every_record` rewrites it",
+                item.slug,
+                file.display()
+            )
+        }));
+    }
     assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// Writes the record of `file` for each draft of `differing`, and the draft written for that record's text; a draft
+/// whose faces are no longer the card's keeps its file and is named.
+fn rewrite_records(file: &Path, differing: &[(&Item, &PrintedCard)]) -> Vec<String> {
+    let wanted: BTreeSet<String> = differing
+        .iter()
+        .map(|(item, _)| item.printed.oracle_id.clone())
+        .collect();
+    let records = w2a_records(file, &wanted).unwrap();
+    let mut problems = Vec::new();
+    for (item, real) in differing {
+        let Some(card) = refreshed(&item.card, real) else {
+            problems.push(format!(
+                "{}: the faces of the card changed in {}: draft it again",
+                item.slug,
+                file.display()
+            ));
+            continue;
+        };
+        let record = &records[&item.printed.oracle_id];
+        fs::write(
+            dir().join(FIXTURES).join(format!("{}.json", item.slug)),
+            record,
+        )
+        .unwrap();
+        fs::write(dir().join(format!("{}.json", item.slug)), canonical(&card)).unwrap();
+    }
+    eprintln!(
+        "{} draft records rewritten from {}",
+        differing.len() - problems.len(),
+        file.display()
+    );
+    problems
+}
+
+/// `draft` with the fingerprints of `printed`'s text, when its faces are `printed`'s by name; `None` otherwise.
+fn refreshed(draft: &Card, printed: &PrintedCard) -> Option<Card> {
+    let same_faces = draft.faces.len() == printed.faces.len()
+        && draft
+            .faces
+            .iter()
+            .zip(&printed.faces)
+            .all(|(face, shown)| face.name == shown.name);
+    same_faces.then(|| {
+        let mut card = draft.clone();
+        for (face, shown) in card.faces.iter_mut().zip(&printed.faces) {
+            face.oracle_fingerprint = oracle_fingerprint(&shown.oracle_text);
+        }
+        card
+    })
+}
+
+#[rstest::rstest]
+#[case::a_new_wording("Opt", "Scry 1. Then draw a card.", true)]
+#[case::a_renamed_face("Opt Prime", "Scry 1. Draw a card.", false)]
+fn a_rewritten_draft_is_written_for_the_new_text_unless_its_faces_changed(
+    #[case] name: &str,
+    #[case] text: &str,
+    #[case] refreshes: bool,
+) {
+    let draft: Card = serde_json::from_str(
+        r#"{"oracle_id":"o","name":"Opt","impl_status":"Full",
+            "faces":[{"name":"Opt","oracle_fingerprint":"old","abilities":[{"Spell":{"effects":[{"Draw":{}}]}}]}]}"#,
+    )
+    .unwrap();
+    let printed = PrintedCard {
+        oracle_id: "o".into(),
+        name: name.into(),
+        faces: vec![mtg_cards::support::PrintedFace {
+            name: name.into(),
+            oracle_text: text.into(),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let card = refreshed(&draft, &printed);
+    assert_eq!(card.is_some(), refreshes, "{card:?}");
+    if let Some(card) = card {
+        assert_eq!(card.faces[0].oracle_fingerprint, oracle_fingerprint(text));
+        assert_eq!(card.faces[0].abilities, draft.faces[0].abilities);
+    }
 }
 
 #[test]

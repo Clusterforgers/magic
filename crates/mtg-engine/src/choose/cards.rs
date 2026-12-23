@@ -55,12 +55,18 @@ pub struct CardsOptions {
     pub targeted: Box<Vec<ObjectId>>,
 }
 
-/// The most the values of the cards chosen may add up to, and the value of each card offered.
+/// The most the values of the cards chosen may add up to, or the total they must make, and the value of each card
+/// offered.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct CardsTotal {
-    /// The most the values may add up to.
+    /// The most the values may add up to; with `exact`, what they must add up to.
     pub most: i32,
+    /// The values must add up to exactly `most` ("other artifacts you control with total mana value X"). Left out
+    /// means at most.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub exact: bool,
     /// The value (power or mana value) of each card, in the order of `from`; a negative power subtracts.
     pub values: Vec<i32>,
     /// What the values are, in words ("power", "mana value").
@@ -68,7 +74,9 @@ pub struct CardsTotal {
 }
 
 impl CardsOptions {
-    /// `cards` with the ones of the greatest value left out until the rest fit the total, if the options have one.
+    /// `cards` with the ones of the greatest value left out until the rest fit the total, if the options have one. An
+    /// exact total takes a set that makes it, as many of `cards` first as it can, then other cards offered; `cards` as
+    /// they are when no set of at least the fewest cards makes it.
     pub fn within_total(&self, mut cards: Vec<ObjectId>) -> Vec<ObjectId> {
         let Some(total) = &self.total else {
             return cards;
@@ -80,6 +88,21 @@ impl CardsOptions {
                 .and_then(|at| total.values.get(at))
                 .map_or(0, |value| i64::from(*value))
         };
+        if total.exact {
+            let mut order: Vec<ObjectId> = Vec::new();
+            for card in cards.iter().chain(&self.from) {
+                if self.from.contains(card) && !order.contains(card) {
+                    order.push(*card);
+                }
+            }
+            let values: Vec<i64> = order.iter().map(value).collect();
+            // The set takes every zero value it can, so it is empty only when no card of value 0 is offered.
+            return making(&values, i64::from(total.most))
+                .filter(|taken| u32::try_from(taken.len()).is_ok_and(|took| took >= self.min))
+                .map_or(cards, |taken| {
+                    taken.into_iter().map(|at| order[at]).collect()
+                });
+        }
         while cards.iter().map(value).sum::<i64>() > i64::from(total.most) {
             let Some(at) = (0..cards.len()).max_by_key(|at| value(&cards[*at])) else {
                 break;
@@ -97,21 +120,64 @@ impl CardsOptions {
         }
         let mut seen: Vec<u32> = Vec::new();
         let mut from = Vec::new();
-        for (card, group) in self.from.iter().zip(&self.groups) {
+        let mut kept = Vec::new();
+        for (at, (card, group)) in self.from.iter().zip(&self.groups).enumerate() {
             if !seen.contains(group) {
                 seen.push(*group);
                 from.push(*card);
+                kept.push(at);
             }
         }
+        // The values of a total follow the cards kept.
+        let total = self.total.as_ref().map(|total| CardsTotal {
+            values: kept
+                .iter()
+                .filter_map(|at| total.values.get(*at).copied())
+                .collect(),
+            ..total.clone()
+        });
         let max = self.max.min(u32::try_from(from.len()).unwrap_or(u32::MAX));
         CardsOptions {
             from,
             max,
             min: self.min.min(max),
             groups: Vec::new(),
+            total,
             ..self.clone()
         }
     }
+}
+
+/// The positions of `values` that add up to exactly `total`, each taken whenever the ones after it can still make the
+/// rest, so the earliest are kept; `None` when no set makes it. A negative value is never taken.
+fn making(values: &[i64], total: i64) -> Option<Vec<usize>> {
+    let total = usize::try_from(total).ok()?;
+    let size = |value: i64| usize::try_from(value).ok();
+    // `reach[at][sum]`: the values from `at` on make `sum`.
+    let mut reach = vec![vec![false; total + 1]; values.len() + 1];
+    reach[values.len()][0] = true;
+    for at in (0..values.len()).rev() {
+        for sum in 0..=total {
+            let with = size(values[at])
+                .and_then(|value| sum.checked_sub(value))
+                .is_some_and(|rest| reach[at + 1][rest]);
+            reach[at][sum] = reach[at + 1][sum] || with;
+        }
+    }
+    if !reach[0][total] {
+        return None;
+    }
+    let mut left = total;
+    let mut taken = Vec::new();
+    for (at, value) in values.iter().enumerate() {
+        if let Some(rest) = size(*value).and_then(|value| left.checked_sub(value))
+            && reach[at + 1][rest]
+        {
+            taken.push(at);
+            left = rest;
+        }
+    }
+    Some(taken)
 }
 
 /// The cards chosen.
@@ -138,6 +204,9 @@ pub(crate) fn check(options: &CardsOptions, cards: &[ObjectId]) -> Result<(), Il
             .sum();
         if sum > i64::from(total.most) {
             return Err(IllegalAnswer::NotOffered("cards over the total"));
+        }
+        if total.exact && sum != i64::from(total.most) {
+            return Err(IllegalAnswer::WrongPick("cards of exactly the total asked"));
         }
     }
     if !options.groups.is_empty() {
@@ -362,7 +431,7 @@ pub(crate) fn pick_selections_within(
 
 #[cfg(test)]
 mod tests {
-    //! Goal: an answer to a choice of cards is accepted exactly when it names cards among those offered, each once, between the fewest and the most, and is logged as the chooser's answer; a step that asks it runs once more per question, reads the answers back in order from the journal and takes without asking when there is nothing to choose, however many players choose.
+    //! Goal: an answer to a choice of cards is accepted exactly when it names cards among those offered, each once, between the fewest and the most, and is logged as the chooser's answer; a step that asks it runs once more per question, reads the answers back in order from the journal and takes without asking when there is nothing to choose, however many players choose; under an exact total a pick is fitted to a set that makes it, the cards given kept first and zero values taken along, a pick no set fits is left as it is, and the check takes exactly the sets that make the total.
     use rstest::rstest;
 
     use super::*;
@@ -600,6 +669,105 @@ mod tests {
                 matches!(refused, Err(ResolveError::Invalid(_))),
                 "{journal:?}: {refused:?}"
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod exact_tests {
+    //! Goal: a choice of cards under an exact total ("with total mana value X") fits any pick to a set that makes the total, keeping the cards picked first and taking zero values along, leaves a pick no set fits as it is, and its check accepts exactly the sets that make the total, for any values and totals; cut to one card per group, the values follow the cards kept.
+    use proptest::prelude::*;
+    use rstest::rstest;
+
+    use super::*;
+
+    /// A choice among cards 1, 2, ... of these values whose total must be exactly `total`.
+    fn exact(values: &[i32], total: i32) -> CardsOptions {
+        let from: Vec<ObjectId> = (1..=values.len() as u64).map(ObjectId).collect();
+        CardsOptions {
+            one_per_name: false,
+            source: ObjectId(99),
+            max: u32::try_from(from.len()).unwrap(),
+            from,
+            min: 1,
+            text: "Exile one or more other artifacts you control with total mana value X.".into(),
+            can_cancel: true,
+            total: Some(CardsTotal {
+                most: total,
+                exact: true,
+                values: values.to_vec(),
+                stat: "mana value".into(),
+            }),
+            groups: Vec::new(),
+            targeted: Box::default(),
+        }
+    }
+
+    fn ids(numbers: &[u64]) -> Vec<ObjectId> {
+        numbers.iter().copied().map(ObjectId).collect()
+    }
+
+    #[test]
+    fn one_card_per_group_keeps_the_values_of_the_cards_kept() {
+        let mut options = exact(&[3, 2, 1, 4], 3);
+        options.groups = vec![0, 0, 1, 1];
+        let cut = options.one_per_group();
+        assert_eq!(cut.from, ids(&[1, 3]));
+        assert_eq!(cut.total.unwrap().values, vec![3, 1]);
+    }
+
+    #[rstest]
+    #[case::the_first_card_alone(&[3, 2, 1], 3, &[], &[1])]
+    #[case::the_cards_picked_first(&[3, 2, 1], 3, &[2, 3], &[2, 3])]
+    #[case::a_card_too_big_is_left_out(&[3, 2, 1], 2, &[1], &[2])]
+    #[case::zero_values_come_along(&[0, 2, 0], 2, &[1], &[1, 2, 3])]
+    #[case::zero_made_by_a_zero(&[1, 0], 0, &[], &[2])]
+    #[case::a_pick_no_set_fits_stays(&[2, 2], 3, &[1], &[1])]
+    #[case::a_negative_value_is_never_taken(&[-1, 2, 1], 1, &[1, 2], &[3])]
+    fn a_pick_is_fitted_to_a_set_that_makes_the_total(
+        #[case] values: &[i32],
+        #[case] total: i32,
+        #[case] picked: &[u64],
+        #[case] fitted: &[u64],
+    ) {
+        assert_eq!(exact(values, total).within_total(ids(picked)), ids(fitted));
+    }
+
+    #[rstest]
+    #[case::one_card_of_the_total(&[1], None)]
+    #[case::two_cards_of_the_total(&[2, 3], None)]
+    #[case::short_of_the_total(&[2], Some(IllegalAnswer::WrongPick("cards of exactly the total asked")))]
+    #[case::over_the_total(&[1, 3], Some(IllegalAnswer::NotOffered("cards over the total")))]
+    fn the_check_takes_only_sets_that_make_the_total(
+        #[case] chosen: &[u64],
+        #[case] refused: Option<IllegalAnswer>,
+    ) {
+        assert_eq!(check(&exact(&[3, 2, 1], 3), &ids(chosen)).err(), refused);
+    }
+
+    proptest! {
+        #[test]
+        fn a_fitted_pick_makes_the_total_whenever_a_set_does(
+            values in proptest::collection::vec(0i32..6, 1..8),
+            total in 0i32..12,
+            picked in proptest::collection::vec(1u64..8, 0..8),
+        ) {
+            let options = exact(&values, total);
+            let picked: Vec<ObjectId> = ids(&picked).into_iter().filter(|id| options.from.contains(id)).collect();
+            let makes = |cards: &[ObjectId]| check(&options, cards).is_ok();
+            let some_set = (1u32..1 << values.len()).any(|set| {
+                let cards: Vec<ObjectId> = (0..values.len())
+                    .filter(|at| set & (1 << at) != 0)
+                    .map(|at| options.from[at])
+                    .collect();
+                makes(&cards)
+            });
+            let fitted = options.within_total(picked.clone());
+            if some_set {
+                prop_assert!(makes(&fitted), "{fitted:?} of {values:?} for {total}");
+            } else {
+                prop_assert_eq!(fitted, picked);
+            }
         }
     }
 }

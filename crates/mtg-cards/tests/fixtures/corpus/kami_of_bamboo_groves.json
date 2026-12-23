@@ -32,7 +32,7 @@
   "mana_cost": "{G}",
   "cmc": 1.0,
   "type_line": "Enchantment Creature — Spirit",
-  "oracle_text": "When Kami of Bamboo Groves enters the battlefield, you may put a land card from your hand onto the battlefield tapped.\nChannel — {2}{G}, Discard Kami of Bamboo Groves: Conjure two cards named Forest into your hand.",
+  "oracle_text": "When this creature enters, you may put a land card from your hand onto the battlefield tapped.\nChannel — {2}{G}, Discard this card: Conjure two cards named Forest into your hand.",
   "power": "1",
   "toughness": "1",
   "colors": [

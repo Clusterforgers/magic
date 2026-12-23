@@ -11,7 +11,6 @@ use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 use crate::events::Event;
 use crate::library::Revealed;
-use crate::object::ObjectRef;
 use crate::zones::Zone;
 use mtg_cards::value::CounterKind;
 
@@ -84,7 +83,7 @@ impl Pass<'_> {
                 }
             }
         };
-        let Some(card) = self.state.object(object) else {
+        let Some(permanent) = self.r614_becomes(at, object) else {
             return Ok(Applied::Done);
         };
         let delta = u32::try_from(chosen.len())
@@ -96,11 +95,8 @@ impl Pass<'_> {
             self.slots[at].applied = applied;
             return Ok(Applied::Done);
         };
-        // The counters go on the permanent the card becomes (CR 400.7).
-        let on = crate::choose::Target::Object(ObjectRef {
-            id: object,
-            counter: card.counter() + 1,
-        });
+        // The counters go on the permanent the card becomes (CR 400.7), a token being that permanent already.
+        let on = crate::choose::Target::Object(permanent);
         let mut inherited = applied.clone();
         inherited.dedup();
         self.slots.insert(

@@ -1720,7 +1720,16 @@ impl Pass<'_> {
                 return Ok(());
             }
             if let Some(condition) = condition {
-                let scope = Scope::announcing(step.state, source.controller, source.object);
+                // A player draws one card at a time (CR 121.2): "while you have no cards in hand" is judged after the
+                // draws of the batch before this one.
+                let drawn = matches!(unit, Unit::Draw { .. })
+                    .then(|| step.lg1_before_draw(at))
+                    .flatten();
+                let scope = Scope::announcing(
+                    drawn.as_ref().unwrap_or(step.state),
+                    source.controller,
+                    source.object,
+                );
                 if !scope.holds(condition)? {
                     return Ok(());
                 }
@@ -4008,14 +4017,11 @@ impl Pass<'_> {
         if let Some(slot) = w7e_devoured_slot(object, &chosen) {
             self.slots.insert(entering + 1, slot);
         }
-        if let (Some(card), Some(delta)) = (self.state.object(object), gained) {
+        if let (Some(permanent), Some(delta)) = (self.r614_becomes(entering, object), gained) {
             let mut inherited = applied;
             inherited.dedup();
-            // The counters go on the permanent the card becomes (CR 400.7).
-            let on = Target::Object(ObjectRef {
-                id: object,
-                counter: card.counter() + 1,
-            });
+            // The counters go on the permanent the card becomes (CR 400.7), a token being that permanent already.
+            let on = Target::Object(permanent);
             self.slots.insert(
                 entering + 1,
                 Slot {

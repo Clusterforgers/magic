@@ -29,7 +29,7 @@
   "mana_cost": "{2}{U}",
   "cmc": 3.0,
   "type_line": "Creature — Bird Rogue",
-  "oracle_text": "Flying\nWhenever Thieving Aven deals combat damage to a player, heist target opponent's library.\nWhenever you cast a spell you don't own, put a +1/+1 counter on Thieving Aven.",
+  "oracle_text": "Flying\nWhenever this creature deals combat damage to a player, heist target opponent's library.\nWhenever you cast a spell you don't own, put a +1/+1 counter on this creature.",
   "power": "1",
   "toughness": "4",
   "colors": [

@@ -248,7 +248,7 @@ The table moves only when a change needs a new layout, and then in one step.
 - Generic prompt (`genericChoices.ts`, `GenericAnswers.tsx`): a kind without its own prompt says "This decision is not supported in the UI yet" and offers a button per answer (at most 12).
 - OrderTriggers (`orderText.ts`): rows in resolution order, moved by ▲▼ or drag; under a coarse pointer pressed in order. The answer is the list reversed.
 - YesNo, ChooseOption and ChooseMode (`choiceText.ts`): the engine's `text`; a YesNo of a run shows its place (`RunDots`) and "Always Yes"/"Always No"; ChooseMode with one choice answers at once, else Confirm waits for `min`.
-- ChooseCards (`cardsText.ts`, `PromptCard.tsx`): from 13 cards, or 2 in a library search, `CardSearchField.tsx` narrows by name, type or text ("N of M"); `one_per_name` and `groups` close cards of a chosen name or group.
+- ChooseCards (`cardsText.ts`, `PromptCard.tsx`): from 13 cards, or 2 in a library search, `CardSearchField.tsx` narrows by name, type or text ("N of M"); `one_per_name` and `groups` close cards of a chosen name or group. With a `total` (`cardsTotal.ts`) a card that would pass it is closed and the sum is worded; an `exact` total takes only a set that makes it.
 - Cost targets (`costTarget.ts`, `CostTargetWarning.tsx`): a card that both pays a cost and is targeted is badged, and the answer warns ("… It will have no target.") with "Pay anyway" or "Choose another"; it never refuses.
 - ChooseName (`kinds/ChooseName.tsx`): searches the catalog; `looked` names are one click.
 - OrderCards and Scry (`kinds/OrderCards.tsx`, `lookText.ts`, `kinds/Scry.tsx`, `scryPiles.ts`): numbered pictures moved by buttons, Alt and an arrow, or drag; an untouched scry keeps every card on top.

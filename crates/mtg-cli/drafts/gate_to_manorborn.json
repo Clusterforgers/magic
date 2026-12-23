@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Gate to Manorborn",
-      "oracle_fingerprint": "453ff8adb5a1b46adf33e52c348ea3b5",
+      "oracle_fingerprint": "953895e11e28133100cb87fcf7403a4d",
       "abilities": [
         { "Replacement": { "when": { "Enters": { "what": ["This"] } }, "by": "Tapped" } },
         {
@@ -13,6 +13,12 @@
             "cost": [{ "Mana": "{3}{G}" }, "Tap"],
             "limit": "OncePerGame",
             "effects": [{ "Seek": { "filter": [{ "Not": { "Type": "Land" } }] } }]
+          }
+        },
+        {
+          "Activated": {
+            "cost": ["Tap"],
+            "effects": [{ "AddMana": { "mana": { "Fixed": ["Green"] } } }]
           }
         }
       ]

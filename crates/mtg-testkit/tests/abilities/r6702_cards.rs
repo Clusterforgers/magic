@@ -4,7 +4,9 @@
 //! Silver Surfer, Koh gains the activated and triggered abilities of the last card chosen among those it exiled, and
 //! Incinerator of the Guilty deals the X of the evidence collected to each creature and planeswalker of the player it
 //! damaged, Jace's 0 is offered only at twenty-five loyalty and leaves each opponent the bottom card of their library,
-//! and Fabrication Foundry exiles artifacts of total mana value exactly X to return one of mana value X or less.
+//! and Fabrication Foundry exiles artifacts of total mana value exactly X to return one of mana value X or less, its
+//! question stating that exact total with the mana value of each artifact offered (zero values among them), so every
+//! set of that total is taken, every other refused, and a bot or a brain answering it always finds one.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -448,4 +450,117 @@ fn r6702_fabrication_foundry_returns_an_artifact_of_the_exiled_total(
     assert_eq!(returned, back);
     assert_eq!(left, artifacts);
     Ok(())
+}
+
+/// A plain artifact named `name` of mana value `value`.
+fn r6702_trinket(name: &str, value: u32) -> std::sync::Arc<mtg_cards::CardDefinition> {
+    let mut trinket =
+        mtg_cards::CardDefinition::new(name).with_type(mtg_core::card::CardType::Artifact);
+    if value > 0 {
+        trinket = trinket
+            .with_mana_cost(mtg_core::mana::ManaCost::parse(&format!("{{{value}}}")).unwrap());
+    }
+    std::sync::Arc::new(trinket)
+}
+
+/// Seat 0 controls Fabrication Foundry, three Plains and plain artifacts of `values`, with a Sol Ring in its
+/// graveyard, and activates the Foundry for X = `x` up to the question of what to exile.
+fn r6702_foundry_question(seats: usize, x: u32, values: &[u32]) -> Driver {
+    let mut battlefield = vec![ready(card("Fabrication Foundry").unwrap())];
+    battlefield.extend((0..3).map(|_| ready(mtg_testkit::cards::plains())));
+    battlefield.extend(
+        values
+            .iter()
+            .enumerate()
+            .map(|(at, value)| ready(r6702_trinket(&format!("Trinket {at}"), *value))),
+    );
+    let scenario = (0..seats).fold(
+        Scenario::new(seats)
+            .battlefield(0, battlefield)
+            .graveyard(0, [card("Sol Ring").unwrap()])
+            .at(1, 0, Step::Main1),
+        |scenario, seat| scenario.library(seat, vec![mountain(); 6]),
+    );
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    let abilities = driver.offered_abilities("Fabrication Foundry").unwrap();
+    let index = abilities.iter().copied().max().unwrap();
+    driver.begin_ability("Fabrication Foundry", index).unwrap();
+    for _ in 0..20 {
+        let decision = driver.decision().unwrap().clone();
+        match &decision.kind {
+            DecisionKind::ChooseNumber(_) => {
+                driver
+                    .answer(Answer::ChooseNumber(NumberChoice::Number(x)))
+                    .unwrap();
+            }
+            DecisionKind::ChooseTargets(options) => {
+                let first = options.legal[0];
+                driver.choose_targets(&[first]).unwrap();
+            }
+            DecisionKind::ChooseCards(_) => return driver,
+            _ => panic!("unexpected {decision:?}"),
+        }
+    }
+    panic!("no question of what to exile");
+}
+
+#[rstest]
+#[case::one_card_makes_it(3, &[3, 1, 1])]
+#[case::two_ways_to_make_it(2, &[1, 1, 2])]
+#[case::zero_values_beside(1, &[0, 1, 0])]
+#[case::only_all_of_them(4, &[1, 1, 2])]
+fn r6702_fabrication_foundry_asks_for_exactly_its_total(
+    #[values(2, 4)] seats: usize,
+    #[case] x: u32,
+    #[case] values: &[u32],
+) {
+    let driver = r6702_foundry_question(seats, x, values);
+    let decision = driver.decision().unwrap().clone();
+    let DecisionKind::ChooseCards(options) = &decision.kind else {
+        panic!("the question of what to exile");
+    };
+    let total = options
+        .total
+        .clone()
+        .expect("the question states its total");
+    assert!(total.exact);
+    assert_eq!(total.most, i32::try_from(x).unwrap());
+    assert_eq!(total.stat, "mana value");
+    let value_of = |id: &ObjectId| {
+        let name = r6702_name(&driver, *id);
+        let at: usize = name.trim_start_matches("Trinket ").parse().unwrap();
+        i32::try_from(values[at]).unwrap()
+    };
+    let stated: Vec<i32> = options.from.iter().map(value_of).collect();
+    assert_eq!(
+        total.values, stated,
+        "the values are the mana values of the cards offered"
+    );
+    for set in 1u32..1 << options.from.len() {
+        let picked: Vec<ObjectId> = (0..options.from.len())
+            .filter(|at| set & (1 << at) != 0)
+            .map(|at| options.from[at])
+            .collect();
+        let sum: i32 = picked.iter().map(value_of).sum();
+        let taken = driver
+            .engine()
+            .clone()
+            .apply(Answer::ChooseCards(CardsChoice(picked.clone())))
+            .is_ok();
+        assert_eq!(taken, sum == total.most, "{picked:?} of total {sum}");
+    }
+    for seed in 0..24 {
+        let mut bot = mtg_testkit::bot::RandomBot::new(seed, 0);
+        let answer = bot.choose_in(&decision, driver.state());
+        let mut engine = driver.engine().clone();
+        let result = mtg_testkit::bot::apply_answer(&mut engine, &decision, answer.clone());
+        assert!(result.is_ok(), "seed {seed}: {answer:?}: {result:?}");
+        let mut random = mtg_testkit::bot::RandomBot::new(seed, 1);
+        let answer =
+            mtg_testkit::brain::choices::quick_choice(driver.engine(), &decision, &mut random);
+        assert!(
+            driver.engine().clone().apply(answer.clone()).is_ok(),
+            "brain {seed}: {answer:?}"
+        );
+    }
 }

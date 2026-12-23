@@ -109,13 +109,9 @@ impl Pass<'_> {
             }
         };
         self.slots[at].applied.clone_from(&applied);
-        let Some(card) = self.state.object(object) else {
+        // The choice is for the permanent the card becomes (CR 400.7), a token being that permanent already.
+        let Some(permanent) = self.r614_becomes(at, object) else {
             return Ok(Applied::Done);
-        };
-        // The choice is for the permanent the card becomes (CR 400.7).
-        let permanent = ObjectRef {
-            id: object,
-            counter: card.counter() + 1,
         };
         let follow = if haste {
             let (id, timestamp) = self.fresh_effect();

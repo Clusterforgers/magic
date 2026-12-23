@@ -48,7 +48,7 @@
       "name": "Steady Tortoise",
       "mana_cost": "{4}{G}",
       "type_line": "Creature — Turtle",
-      "oracle_text": "Ward {2}\nWhenever you attack, Steady Tortoise perpetually gets +1/+1. This ability also triggers if Steady Tortoise is in exile.",
+      "oracle_text": "Ward {2}\nWhenever you attack, Steady Tortoise perpetually gets +1/+1. This ability also triggers if this card is in exile.",
       "power": "3",
       "toughness": "3",
       "artist": "Steve Prescott",

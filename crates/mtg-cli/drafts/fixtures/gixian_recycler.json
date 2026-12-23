@@ -29,7 +29,7 @@
   "mana_cost": "{2}",
   "cmc": 2.0,
   "type_line": "Artifact Creature — Phyrexian Horror",
-  "oracle_text": "When Gixian Recycler dies or is put into your graveyard from your hand or library, conjure a card named Gixian Recycler into your graveyard.\nUnearth {1}{B}",
+  "oracle_text": "When this creature dies or is put into your graveyard from your hand or library, conjure a card named Gixian Recycler into your graveyard.\nUnearth {1}{B}",
   "power": "3",
   "toughness": "1",
   "colors": [],

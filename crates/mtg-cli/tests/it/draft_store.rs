@@ -1,8 +1,8 @@
 //! Goal: `compile` keeps the drafts of the build in `card_drafts`: a draft that fits its stored card becomes the card's
 //! current draft with the read hash the library computes, a rerun changes nothing, an edited draft retires the old one
 //! (which stays stored), a retired draft of the same hash returns, a draft the build no longer holds is retired, and a
-//! draft for a card that is not stored, written for another text, outranked by a rules file or not a whole loadable draft is
-//! counted and never stored; a draft whose meta changed while its rules stayed is rewritten; the report says it all.
+//! draft for a card that is not stored, written for other faces, outranked by a rules file or not a whole loadable draft is
+//! counted and never stored; a whole draft stays stored under its hash, with its verdicts, when its card's text changes; a draft whose meta changed while its rules stayed is rewritten; the report says it all.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -184,7 +184,7 @@ async fn a_draft_the_build_no_longer_holds_is_retired_not_deleted(pool: PgPool) 
 #[derive(Debug, Clone, Copy)]
 enum Fault {
     NoStoredCard,
-    OtherText,
+    OtherFaces,
     RulesFile,
     NotWhole,
     NotJson,
@@ -196,7 +196,7 @@ async fn a_draft_that_does_not_fit_is_counted_and_never_stored(pool: PgPool) {
     let (db, _, card) = loaded(pool, dir.path()).await;
     for fault in [
         Fault::NoStoredCard,
-        Fault::OtherText,
+        Fault::OtherFaces,
         Fault::RulesFile,
         Fault::NotWhole,
         Fault::NotJson,
@@ -208,7 +208,11 @@ async fn a_draft_that_does_not_fit_is_counted_and_never_stored(pool: PgPool) {
             Fault::NoStoredCard => {
                 draft.oracle_id = "00000000-0000-4000-8000-000000000001".into();
             }
-            Fault::OtherText => draft.faces[0].oracle_fingerprint = "0".repeat(32),
+            Fault::OtherFaces => {
+                draft.faces[0].oracle_fingerprint = "0".repeat(32);
+                draft.faces[0].name = "Frost".into();
+                draft.name = "Frost // Ice".into();
+            }
             Fault::RulesFile => {
                 let source = Source {
                     path: format!("cards/{}.json", mtg_cards::load::slug(&card.name)),
@@ -233,7 +237,7 @@ async fn a_draft_that_does_not_fit_is_counted_and_never_stored(pool: PgPool) {
         );
         let expected = match fault {
             Fault::NoStoredCard => (1, 0, 0, 0),
-            Fault::OtherText => (0, 1, 0, 0),
+            Fault::OtherFaces => (0, 1, 0, 0),
             Fault::RulesFile => (0, 0, 1, 0),
             Fault::NotWhole | Fault::NotJson => (0, 0, 0, 1),
         };
@@ -367,4 +371,57 @@ async fn a_changed_meta_reaches_the_stored_draft_of_the_same_rules(pool: PgPool)
     assert!(db.drafts().current().await.unwrap()[0].differs);
     assert_ne!(versions[0], versions[1]);
     assert_eq!(versions[1], versions[2]);
+}
+
+/// The stored card after its text changed: the words of its first face.
+fn reworded(cards: &[PrintedCard]) -> Vec<PrintedCard> {
+    let mut cards = cards.to_vec();
+    for card in cards.iter_mut().filter(|card| card.name == FIRE_ICE) {
+        card.faces[0].oracle_text.push_str("\nDraw a card.");
+    }
+    cards
+}
+
+/// A card's text changes before its draft is written for it: the draft and its verdicts stay as they are, unless a rules
+/// file that plays goes before it.
+#[sqlx::test]
+async fn a_draft_stays_stored_with_its_verdicts_when_the_text_of_its_card_changes(pool: PgPool) {
+    let dir = tempfile::tempdir().unwrap();
+    let (db, printed, card) = loaded(pool, dir.path()).await;
+    let caps: Caps = mtg_engine::caps();
+    store(&db, &[&card]).await;
+    let written = key(&printed, &card);
+    db.reads()
+        .append(None, &written, mtg_db::Verdict::Wrong, Some("no"))
+        .await
+        .unwrap();
+    let cards = reworded(&stored_cards(&db).await.unwrap());
+    let text = canonical(&card);
+    let files = [("draft_0", text.as_str())];
+
+    let counts = store_files(&db, &files, &[], &Library::default(), &caps, &cards)
+        .await
+        .unwrap();
+
+    assert_eq!((counted(&counts), counts.stale), ((0, 0, 1, 0), 0));
+    let current = db.drafts().current().await.unwrap();
+    assert_eq!(current[0].key(), written);
+    let states = db.reads().state().await.unwrap();
+    assert!(
+        states
+            .iter()
+            .any(|state| state.read_hash == written.read_hash
+                && state.state == mtg_db::ReadState::Wrong),
+        "{states:?}"
+    );
+
+    let file = Library::from_sources(&[Source {
+        path: format!("cards/{}.json", mtg_cards::load::slug(&card.name)),
+        text: text.clone(),
+    }])
+    .unwrap();
+    let counts = store_files(&db, &files, &[], &file, &caps, &cards)
+        .await
+        .unwrap();
+    assert_eq!((counted(&counts), counts.outranked), ((0, 0, 0, 1), 1));
 }

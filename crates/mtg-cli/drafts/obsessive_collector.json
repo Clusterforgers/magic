@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Obsessive Collector",
-      "oracle_fingerprint": "46e24665be66d7b19e93ac0b47c18e67",
+      "oracle_fingerprint": "43875cd2faba516655cfa419d046ac49",
       "abilities": [
         { "Keyword": "Flying" },
         { "Keyword": { "Ward": "{2}" } },

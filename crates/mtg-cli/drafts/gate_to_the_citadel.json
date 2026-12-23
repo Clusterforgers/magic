@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Gate to the Citadel",
-      "oracle_fingerprint": "865104ec816a51d1c36eeffb94d68ae5",
+      "oracle_fingerprint": "73ef73ad9986a90208492bf137edaee7",
       "abilities": [
         { "Replacement": { "when": { "Enters": { "what": ["This"] } }, "by": "Tapped" } },
         {
@@ -13,6 +13,12 @@
             "cost": [{ "Mana": "{3}{W}" }, "Tap"],
             "limit": "OncePerGame",
             "effects": [{ "Seek": { "filter": [{ "Not": { "Type": "Land" } }] } }]
+          }
+        },
+        {
+          "Activated": {
+            "cost": ["Tap"],
+            "effects": [{ "AddMana": { "mana": { "Fixed": ["White"] } } }]
           }
         }
       ]

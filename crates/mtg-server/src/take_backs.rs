@@ -186,12 +186,11 @@ impl<S: EventStore> GameActor<S> {
             return Ok(());
         };
         self.take_backs.request = None;
-        self.publish(step).await?;
-        let Phase::Running(running) = &self.phase else {
-            return Ok(());
-        };
-        // A step that could not be saved is undone, and the action is on offer again.
-        let saved = running.engine.take_back_offer(seat).as_ref() != Ok(&request.offer);
+        // A step that could not be saved is undone, and the action is on offer again, or the game went back to the
+        // stored log.
+        let saved = self
+            .publish_with(step, self.yields.clone(), self.stops.clone())
+            .await?;
         let outcome = if saved {
             TakeBackOutcome::Approved
         } else {

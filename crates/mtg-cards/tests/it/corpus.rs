@@ -11,7 +11,7 @@ use mtg_cards::card::{Card, ImplStatus, TokenFile};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::load::{Library, canonical, parse_json, slug};
 use mtg_cards::refs::Pred;
-use mtg_cards::support::{Caps, Support};
+use mtg_cards::support::{Caps, Support, support};
 use mtg_cards::validate::used_primitives;
 use rstest::rstest;
 
@@ -259,8 +259,9 @@ fn an_engine_that_runs_nothing_leaves_every_card_with_abilities_to_the_table() {
     }
 }
 
+/// The rules go on playing, unverified, until they are written for the new text; the check of the files names the card.
 #[test]
-fn a_changed_oracle_text_turns_the_card_stale() {
+fn a_changed_oracle_text_plays_the_card_unverified_and_reports_it() {
     let library = library();
     let mut bolt = printed()
         .into_iter()
@@ -268,7 +269,20 @@ fn a_changed_oracle_text_turns_the_card_stale() {
         .unwrap();
     bolt.faces[0].oracle_text = "Lightning Bolt deals 4 damage to any target.".into();
     let record = library.support(&bolt, &Caps::everything());
-    assert_eq!(record.support, Support::Stale);
+    assert_eq!(record.support, Support::Unverified);
+    assert_eq!(
+        support(
+            library.card_by_name("Lightning Bolt"),
+            &bolt,
+            &Caps::everything()
+        )
+        .support,
+        Support::Stale,
+        "the file alone is written for another text"
+    );
+    let assembled = library.assemble(&bolt, &Caps::everything());
+    assert!(assembled.definition.read && assembled.definition.unverified.0);
+    assert_eq!(assembled.definition.rules.len(), 1, "the old rules run");
     let drift: Vec<_> = library
         .check_printed(&[bolt])
         .into_iter()

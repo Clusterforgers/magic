@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Nettling Host",
-      "oracle_fingerprint": "0bec12498b312cb1fda0022d36502274",
+      "oracle_fingerprint": "bce528fc23e7063bb56e7e0ddc96dbe6",
       "abilities": [
         { "Keyword": { "Toxic": 2 } },
         {

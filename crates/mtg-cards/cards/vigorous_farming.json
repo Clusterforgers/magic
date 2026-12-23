@@ -5,7 +5,7 @@
   "faces": [
     {
       "name": "Vigorous Farming",
-      "oracle_fingerprint": "03668ec2e4ff7c754fe64fa63f5ce002",
+      "oracle_fingerprint": "3808c173b1325b6b28db8dd02b909f8e",
       "abilities": [
         {
           "Replacement": {
@@ -16,7 +16,7 @@
         {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 50, "end": 204 }
+            "span": { "start": 34, "end": 188 }
           }
         }
       ]

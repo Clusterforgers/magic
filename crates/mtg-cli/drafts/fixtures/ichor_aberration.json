@@ -29,7 +29,7 @@
   "mana_cost": "{1}{U}{B}",
   "cmc": 3.0,
   "type_line": "Creature — Phyrexian Horror",
-  "oracle_text": "Flying, Defender\nAs long as Ichor Aberration's power is 7 or greater, it can attack as though it didn't have defender.\nWhenever you proliferate, if Ichor Aberration is in your graveyard or on the battlefield, Ichor Aberration perpetually gets +1/+1. You may cast it from your graveyard this turn.",
+  "oracle_text": "Flying, Defender\nAs long as this creature's power is 7 or greater, it can attack as though it didn't have defender.\nWhenever you proliferate, if Ichor Aberration is in your graveyard or on the battlefield, it perpetually gets +1/+1. You may cast it from your graveyard this turn.",
   "power": "3",
   "toughness": "3",
   "colors": [

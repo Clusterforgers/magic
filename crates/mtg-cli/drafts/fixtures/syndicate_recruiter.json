@@ -32,7 +32,7 @@
   "mana_cost": "{2}{U}{B}",
   "cmc": 4.0,
   "type_line": "Creature — Vampire Rogue",
-  "oracle_text": "Flying, ward {1}\nWhen Syndicate Recruiter enters the battlefield, mill four cards. Then if there are five or more mana values among cards in your graveyard, conjure a card named Dig Up the Body into your hand.",
+  "oracle_text": "Flying, Ward {1}\nWhen this creature enters, mill four cards. Then if there are five or more mana values among cards in your graveyard, conjure a card named Dig Up the Body into your hand.",
   "power": "4",
   "toughness": "5",
   "colors": [

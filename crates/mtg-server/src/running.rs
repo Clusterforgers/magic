@@ -237,6 +237,21 @@ impl Running {
         }
     }
 
+    /// This game rebuilt as `engine` from the stored log (`GameActor::reload`): the pace, the table's flags, the banks
+    /// and the turn times stay, and the decision ids go on from the last one issued, so no answer to this game fits
+    /// that one. Call [`settle`](Running::settle) to issue its decisions.
+    pub(crate) fn reloaded(&self, engine: Engine) -> Running {
+        let mut running = Running::new(engine, self.pace)
+            .with_manual_play(self.manual_play)
+            .with_public_lists(self.public_lists.clone());
+        running.last_id = self.last_id;
+        running.banks = self.banks.rewound(running.engine.state());
+        running.times = self.times.clone();
+        running.watch_times();
+        running.told_deciding.clone_from(&self.told_deciding);
+        running
+    }
+
     /// The game whose `seats` play a deck whose list is public (an unchanged precon).
     pub(crate) fn with_public_lists(mut self, seats: Vec<PlayerId>) -> Running {
         self.public_lists = seats;

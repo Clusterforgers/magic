@@ -246,11 +246,27 @@ fn a_hand_written_clause_is_named_by_the_shape_of_the_text_it_covers_or_by_its_r
     assert_eq!(labels(&by_reason.cards[0]), ["manual: the table decides"]);
 }
 
+/// A whole file written for an older text plays on `Unverified` until its rules follow; a partial one is `Stale`.
 #[test]
-fn rules_written_for_older_text_are_stale_and_unplayable_cards_say_so() {
+fn rules_written_for_older_text_play_on_or_are_stale_and_unplayable_cards_say_so() {
     let old = printed(4, "Test Draw", "Sorcery", "Draw a card.");
     let now = printed(4, "Test Draw", "Sorcery", "Draw two cards.");
     let mirror = printed(5, "Test Mirror", "Creature \u{2014} Illusion", "Flying");
+    let glider = printed(
+        6,
+        "Test Glider",
+        "Creature \u{2014} Bird",
+        "Flying\nThe new clause.",
+    );
+    let mut partial = filed(6, "Test Glider", ImplStatus::Partial, None);
+    partial.faces[0].oracle_fingerprint = oracle_fingerprint("Flying\nThe old clause.");
+    partial.faces[0].abilities = vec![
+        Ability::Keyword(Keyword::Flying),
+        Ability::Manual {
+            reason: "the table decides".into(),
+            span: Span { start: 7, end: 22 },
+        },
+    ];
     let hand = Library::from_sources(&[
         Source {
             path: "cards/test_draw.json".into(),
@@ -260,29 +276,43 @@ fn rules_written_for_older_text_are_stale_and_unplayable_cards_say_so() {
             path: "cards/test_mirror.json".into(),
             text: canonical(&filed(5, "Test Mirror", ImplStatus::Unplayable, None)),
         },
+        Source {
+            path: "cards/test_glider.json".into(),
+            text: canonical(&partial),
+        },
     ])
     .unwrap_or_else(|errors| panic!("{errors}"));
     let entries = [
         in_decks(now, &[("deck", 1)]),
         in_decks(mirror, &[("deck", 2)]),
+        in_decks(glider, &[("deck", 3)]),
     ];
 
     let report = analyze_with(&entries, &hand, &small_caps());
 
-    let seen: Vec<_> = report
+    let mut seen: Vec<_> = report
         .cards
         .iter()
-        .map(|card| (card.support, labels(card), card.rules))
+        .map(|card| (card.name.clone(), card.support, labels(card), card.rules))
         .collect();
+    seen.sort_by(|a, b| a.0.cmp(&b.0));
     assert_eq!(
         seen,
         [
             (
+                "Test Draw".to_owned(),
+                Support::Unverified,
+                vec![],
+                RulesSource::HandWritten
+            ),
+            (
+                "Test Glider".to_owned(),
                 Support::Stale,
                 vec!["rules: stale".to_owned()],
                 RulesSource::HandWritten
             ),
             (
+                "Test Mirror".to_owned(),
                 Support::Unplayable,
                 vec!["rules: unplayable".to_owned()],
                 RulesSource::HandWritten

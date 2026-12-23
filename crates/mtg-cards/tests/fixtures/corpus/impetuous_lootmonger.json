@@ -29,7 +29,7 @@
   "mana_cost": "{1}{R}",
   "cmc": 2.0,
   "type_line": "Creature — Human Rogue",
-  "oracle_text": "First strike\nWhen Impetuous Lootmonger enters, discard a card, then heist target opponent's library.\nWhenever you cast a spell you don't own, create a tapped Treasure token.",
+  "oracle_text": "First strike\nWhen this creature enters, discard a card, then heist target opponent's library.\nWhenever you cast a spell you don't own, create a tapped Treasure token.",
   "power": "2",
   "toughness": "2",
   "colors": [

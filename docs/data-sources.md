@@ -39,7 +39,7 @@ cargo run -p mtg-cli -- status                       # cache, row counts, latest
 
 Real-data tests are ignored by default: `MTG_REAL_DATA_DIR=<dir> cargo test -p mtg-import real_data:: -- --ignored`, where the directory holds the downloads or is the cache itself.
 
-Corpus records in `mtg-cards/tests/fixtures/corpus/` are copies of Oracle Cards records, never typed by hand; `cargo test -p mtg-cards fixture_real::` compares each with the cache. `mtg_testkit::corpus::scryfall_array` joins them into one array.
+Corpus records in `mtg-cards/tests/fixtures/corpus/` are copies of Oracle Cards records, never typed by hand; `cargo test -p mtg-cards fixture_real::` compares each with the cache (`MTG_CACHE_DIR` names another) and `MTG_UPDATE_FIXTURES=1` rewrites those that differ ([cards-dsl.md](cards-dsl.md), a newer download). `mtg_testkit::corpus::scryfall_array` joins them into one array.
 
 ## Tokens and pictures
 

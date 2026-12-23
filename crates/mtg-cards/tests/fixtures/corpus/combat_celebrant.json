@@ -1,37 +1,38 @@
 {
   "object": "card",
-  "id": "ee9d77bb-ed05-49d9-8ced-d956101d3c65",
+  "id": "b943300e-e6af-4e7f-b936-62ef9c314916",
   "oracle_id": "5e15ff93-99a0-4000-918e-4bd2c257188d",
-  "multiverse_ids": [],
-  "resource_id": "0EB08891A4D5D9E46491E7E8D5BB6DB3C363EB597C2E266780478EFAFB816510",
-  "mtgo_id": 157120,
-  "tcgplayer_id": 726870,
-  "cardmarket_id": 919901,
+  "multiverse_ids": [
+    684236
+  ],
+  "arena_id": 93357,
+  "tcgplayer_id": 590798,
+  "cardmarket_id": 796685,
   "name": "Combat Celebrant",
   "lang": "en",
-  "released_at": "2026-11-13",
-  "uri": "https://api.scryfall.com/cards/ee9d77bb-ed05-49d9-8ced-d956101d3c65",
-  "scryfall_uri": "https://scryfall.com/card/trc/451/combat-celebrant?utm_source=api",
+  "released_at": "2024-11-15",
+  "uri": "https://api.scryfall.com/cards/b943300e-e6af-4e7f-b936-62ef9c314916",
+  "scryfall_uri": "https://scryfall.com/card/j25/531/combat-celebrant?utm_source=api",
   "layout": "normal",
   "highres_image": true,
   "image_status": "highres_scan",
-  "image_updated_at": "2026-10-28T14:24:53Z",
+  "image_updated_at": "2026-07-13T02:11:36Z",
   "image_uris": {
-    "small": "https://cards.scryfall.io/small/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.jpg?1793197493",
-    "normal": "https://cards.scryfall.io/normal/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.jpg?1793197493",
-    "large": "https://cards.scryfall.io/large/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.jpg?1793197493",
-    "png": "https://cards.scryfall.io/png/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.png?1793197493",
-    "art_crop": "https://cards.scryfall.io/art_crop/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.jpg?1793197493",
-    "border_crop": "https://cards.scryfall.io/border_crop/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.jpg?1793197493",
-    "thumb": "https://cards.scryfall.io/thumb/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.webp?1793197493",
-    "grid": "https://cards.scryfall.io/grid/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.webp?1793197493",
-    "display": "https://cards.scryfall.io/display/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.webp?1793197493",
-    "art": "https://cards.scryfall.io/art/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.webp?1793197493",
-    "crop": "https://cards.scryfall.io/crop/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.webp?1793197493",
-    "jpeg": "https://cards.scryfall.io/normal/front/e/e/ee9d77bb-ed05-49d9-8ced-d956101d3c65.jpg?1793197493"
+    "small": "https://cards.scryfall.io/small/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.jpg?1783908696",
+    "normal": "https://cards.scryfall.io/normal/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.jpg?1783908696",
+    "large": "https://cards.scryfall.io/large/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.jpg?1783908696",
+    "png": "https://cards.scryfall.io/png/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.png?1783908696",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.jpg?1783908696",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.jpg?1783908696",
+    "thumb": "https://cards.scryfall.io/thumb/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.webp?1783908696",
+    "grid": "https://cards.scryfall.io/grid/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.webp?1783908696",
+    "display": "https://cards.scryfall.io/display/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.webp?1783908696",
+    "art": "https://cards.scryfall.io/art/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.webp?1783908696",
+    "crop": "https://cards.scryfall.io/crop/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.webp?1783908696",
+    "jpeg": "https://cards.scryfall.io/normal/front/b/9/b943300e-e6af-4e7f-b936-62ef9c314916.jpg?1783908696"
   },
   "mana_cost": "{2}{R}",
-  "cmc": 3,
+  "cmc": 3.0,
   "type_line": "Creature — Human Warrior",
   "oracle_text": "If this creature hasn't been exerted this turn, you may exert it as it attacks. When you do, untap all other creatures you control and after this phase, there is an additional combat phase. (An exerted creature won't untap during your next untap step.)",
   "power": "4",
@@ -72,39 +73,37 @@
   },
   "games": [
     "paper",
-    "mtgo"
+    "arena"
   ],
   "reserved": false,
   "game_changer": false,
-  "foil": true,
+  "foil": false,
   "nonfoil": true,
   "finishes": [
-    "nonfoil",
-    "foil"
+    "nonfoil"
   ],
   "oversized": false,
   "promo": false,
   "reprint": true,
   "variation": false,
-  "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
-  "set": "trc",
-  "set_name": "Star Trek Commander",
-  "set_type": "commander",
-  "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
-  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
-  "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
-  "rulings_uri": "https://api.scryfall.com/cards/ee9d77bb-ed05-49d9-8ced-d956101d3c65/rulings",
+  "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+  "set": "j25",
+  "set_name": "Foundations Jumpstart",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/b943300e-e6af-4e7f-b936-62ef9c314916/rulings",
   "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5e15ff93-99a0-4000-918e-4bd2c257188d&unique=prints",
-  "collector_number": "451",
+  "collector_number": "531",
   "digital": false,
   "rarity": "mythic",
-  "flavor_text": "Klingon or not, a warrior's heart beats within.",
   "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-  "artist": "Lordigan",
+  "artist": "Chris Rallis",
   "artist_ids": [
-    "eae339a0-a8be-40b9-9878-55f7de9256f9"
+    "a8e7b854-b15a-421a-b66d-6e68187ae285"
   ],
-  "illustration_id": "001f34c1-7a5f-4765-8983-f1770f7c8645",
+  "illustration_id": "c91e4f21-3ae9-4fa0-8d78-fa8a5cd006d2",
   "border_color": "black",
   "frame": "2015",
   "security_stamp": "oval",
@@ -112,33 +111,25 @@
   "textless": false,
   "booster": false,
   "story_spotlight": false,
-  "promo_types": [
-    "surgefoil",
-    "universesbeyond"
-  ],
-  "edhrec_rank": 1013,
-  "penny_rank": 2652,
-  "preview": {
-    "source": "Anna Margaret",
-    "source_uri": "https://www.youtube.com/watch?v=LqRSDqoQ8O8",
-    "previewed_at": "2026-10-28"
-  },
+  "edhrec_rank": 1005,
+  "penny_rank": 2712,
   "prices": {
-    "usd": "1.21",
+    "usd": "1.38",
     "usd_foil": null,
     "usd_etched": null,
-    "eur": "0.43",
+    "eur": "1.15",
     "eur_foil": null,
-    "tix": "0.14"
+    "tix": null
   },
   "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=684236&printed=false",
     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCombat%2BCelebrant",
     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCombat%2BCelebrant",
     "edhrec": "https://edhrec.com/route/?cc=Combat+Celebrant"
   },
   "purchase_uris": {
-    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F726870%3Fpage%3D1",
-    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=919901&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-    "cardhoarder": "https://www.cardhoarder.com/cards/157120?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590798%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796685&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Combat+Celebrant&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
   }
 }

@@ -29,7 +29,7 @@
   "mana_cost": "{2}{G}{G}",
   "cmc": 4.0,
   "type_line": "Creature — Dinosaur",
-  "oracle_text": "Reach\nWhen Wingbane Vantasaur enters, choose one —\n• Conjure a card named Savage Stomp into your hand.\n• Conjure a card named Naturalize into your hand.",
+  "oracle_text": "Reach\nWhen this creature enters, choose one —\n• Conjure a card named Savage Stomp into your hand.\n• Conjure a card named Naturalize into your hand.",
   "power": "4",
   "toughness": "5",
   "colors": [

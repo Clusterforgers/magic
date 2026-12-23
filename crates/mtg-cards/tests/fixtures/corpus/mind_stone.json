@@ -1,34 +1,32 @@
 {
   "object": "card",
-  "id": "091600ae-6578-4353-8e0f-d170f555bcd0",
+  "id": "b30a8f92-ce42-4b27-a893-bcf97fde228d",
   "oracle_id": "c97361b5-af16-4a7b-af85-a429dbaf4ad2",
   "multiverse_ids": [],
-  "resource_id": "4266E163C2737F52EA258D6ADA691B628835AA8E081A06E23EC0F4193B273B1A",
-  "mtgo_id": 157212,
-  "tcgplayer_id": 726414,
-  "cardmarket_id": 919612,
+  "tcgplayer_id": 709824,
+  "cardmarket_id": 917934,
   "name": "Mind Stone",
   "lang": "en",
-  "released_at": "2026-11-13",
-  "uri": "https://api.scryfall.com/cards/091600ae-6578-4353-8e0f-d170f555bcd0",
-  "scryfall_uri": "https://scryfall.com/card/trc/497/mind-stone?utm_source=api",
+  "released_at": "2026-10-19",
+  "uri": "https://api.scryfall.com/cards/b30a8f92-ce42-4b27-a893-bcf97fde228d",
+  "scryfall_uri": "https://scryfall.com/card/mbc/76/mind-stone?utm_source=api",
   "layout": "normal",
   "highres_image": true,
   "image_status": "highres_scan",
-  "image_updated_at": "2026-11-06T11:43:29Z",
+  "image_updated_at": "2026-08-03T12:16:15Z",
   "image_uris": {
-    "small": "https://cards.scryfall.io/small/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.jpg?1793965409",
-    "normal": "https://cards.scryfall.io/normal/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.jpg?1793965409",
-    "large": "https://cards.scryfall.io/large/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.jpg?1793965409",
-    "png": "https://cards.scryfall.io/png/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.png?1793965409",
-    "art_crop": "https://cards.scryfall.io/art_crop/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.jpg?1793965409",
-    "border_crop": "https://cards.scryfall.io/border_crop/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.jpg?1793965409",
-    "thumb": "https://cards.scryfall.io/thumb/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.webp?1793965409",
-    "grid": "https://cards.scryfall.io/grid/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.webp?1793965409",
-    "display": "https://cards.scryfall.io/display/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.webp?1793965409",
-    "art": "https://cards.scryfall.io/art/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.webp?1793965409",
-    "crop": "https://cards.scryfall.io/crop/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.webp?1793965409",
-    "jpeg": "https://cards.scryfall.io/normal/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.jpg?1793965409"
+    "small": "https://cards.scryfall.io/small/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.jpg?1785759375",
+    "normal": "https://cards.scryfall.io/normal/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.jpg?1785759375",
+    "large": "https://cards.scryfall.io/large/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.jpg?1785759375",
+    "png": "https://cards.scryfall.io/png/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.png?1785759375",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.jpg?1785759375",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.jpg?1785759375",
+    "thumb": "https://cards.scryfall.io/thumb/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.webp?1785759375",
+    "grid": "https://cards.scryfall.io/grid/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.webp?1785759375",
+    "display": "https://cards.scryfall.io/display/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.webp?1785759375",
+    "art": "https://cards.scryfall.io/art/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.webp?1785759375",
+    "crop": "https://cards.scryfall.io/crop/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.webp?1785759375",
+    "jpeg": "https://cards.scryfall.io/normal/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.jpg?1785759375"
   },
   "mana_cost": "{2}",
   "cmc": 2.0,
@@ -43,11 +41,11 @@
   "all_parts": [
     {
       "object": "related_card",
-      "id": "091600ae-6578-4353-8e0f-d170f555bcd0",
+      "id": "b30a8f92-ce42-4b27-a893-bcf97fde228d",
       "component": "combo_piece",
       "name": "Mind Stone",
       "type_line": "Artifact",
-      "uri": "https://api.scryfall.com/cards/091600ae-6578-4353-8e0f-d170f555bcd0"
+      "uri": "https://api.scryfall.com/cards/b30a8f92-ce42-4b27-a893-bcf97fde228d"
     },
     {
       "object": "related_card",
@@ -84,8 +82,7 @@
     "tlr": "legal"
   },
   "games": [
-    "paper",
-    "mtgo"
+    "paper"
   ],
   "reserved": false,
   "game_changer": false,
@@ -99,48 +96,39 @@
   "promo": false,
   "reprint": true,
   "variation": false,
-  "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
-  "set": "trc",
-  "set_name": "Star Trek Commander",
-  "set_type": "commander",
-  "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
-  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
-  "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
-  "rulings_uri": "https://api.scryfall.com/cards/091600ae-6578-4353-8e0f-d170f555bcd0/rulings",
+  "set_id": "a4135564-9f37-4aaf-963a-90666f843e0d",
+  "set": "mbc",
+  "set_name": "Mystery Booster Commander Edition",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/a4135564-9f37-4aaf-963a-90666f843e0d",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ambc&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/mbc?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/b30a8f92-ce42-4b27-a893-bcf97fde228d/rulings",
   "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac97361b5-af16-4a7b-af85-a429dbaf4ad2&unique=prints",
-  "collector_number": "497",
+  "collector_number": "76",
   "digital": false,
   "rarity": "uncommon",
-  "flavor_text": "The Eymorgs' underground complex on Sigma Draconis VI required a computer more advanced than anything they had ever built, a computer that only nature could craft.",
+  "flavor_text": "\"What is mana but possibility, an idea not yet given form?\"\n—Jhoira, master artificer",
   "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-  "artist": "Racrufi",
+  "artist": "Adam Rex",
   "artist_ids": [
-    "7633403b-8eb3-4e02-9a81-bb5346552529"
+    "445bd2fb-4a70-4599-87a4-83cf5979fc56"
   ],
-  "illustration_id": "324eb00e-c094-425e-a6ed-612c03d771f6",
+  "illustration_id": "12a6cfae-ed70-4406-97d3-9366fc138254",
   "border_color": "black",
-  "frame": "2015",
+  "frame": "future",
   "full_art": false,
   "textless": false,
   "booster": false,
   "story_spotlight": false,
-  "promo_types": [
-    "surgefoil",
-    "universesbeyond"
-  ],
-  "edhrec_rank": 32,
-  "preview": {
-    "source": "LoadingReadyRun",
-    "source_uri": "https://www.youtube.com/watch?v=lI6pzIWFViA",
-    "previewed_at": "2026-10-27"
-  },
+  "edhrec_rank": 31,
   "prices": {
-    "usd": "0.43",
-    "usd_foil": null,
+    "usd": "1.48",
+    "usd_foil": "31.97",
     "usd_etched": null,
-    "eur": "0.25",
+    "eur": "2.02",
     "eur_foil": null,
-    "tix": "0.02"
+    "tix": null
   },
   "related_uris": {
     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMind%2BStone",
@@ -148,8 +136,8 @@
     "edhrec": "https://edhrec.com/route/?cc=Mind+Stone"
   },
   "purchase_uris": {
-    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F726414%3Fpage%3D1",
-    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=919612&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-    "cardhoarder": "https://www.cardhoarder.com/cards/157212?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F709824%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=917934&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Mind+Stone&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
   }
 }

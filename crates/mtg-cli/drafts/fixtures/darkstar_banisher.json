@@ -30,7 +30,7 @@
   "mana_cost": "{1}{W}{B}",
   "cmc": 3.0,
   "type_line": "Creature — Bat Cleric",
-  "oracle_text": "Flying\nWhen Darkstar Banisher enters, exile target nonland permanent with mana value 4 or less an opponent controls.\nWhen Darkstar Banisher leaves the battlefield, the exiled card's owner seeks a card that shares a card type with the exiled card.",
+  "oracle_text": "Flying\nWhen this creature enters, exile target nonland permanent with mana value 4 or less an opponent controls.\nWhen this creature leaves the battlefield, the exiled card's owner seeks a card that shares a card type with the exiled card.",
   "power": "2",
   "toughness": "2",
   "colors": [

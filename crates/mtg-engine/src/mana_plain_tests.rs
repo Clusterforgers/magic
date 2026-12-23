@@ -1,4 +1,4 @@
-//! Goal: the game pays with plain mana whenever plain mana can (hybrid and Phyrexian symbols with mana, `{S}` with snow mana, a source's plain ability beside its paid one, restricted pool mana where it may be spent) and otherwise names what the payment needs beyond it.
+//! Goal: the game pays with plain mana whenever plain mana can (hybrid and Phyrexian symbols with mana, `{S}` with snow mana, a source's plain ability beside its paid one, restricted pool mana where it may be spent), a tap's restricted extra counted where the payment may spend it and left out where not, and otherwise names what the payment needs beyond it.
 
 use mtg_cards::spend::{ManaLasts, SpendOn};
 use mtg_core::color::Color;
@@ -204,4 +204,29 @@ fn monocolored_hybrid_takes_the_colour_when_it_pays(#[case] lands: usize, #[case
     );
     assert_eq!(proposal.asked, None);
     assert_eq!(proposal.payment.unwrap().taps.len(), taps);
+}
+
+/// An Island's tap with Snowfall's extra beside it: `extra` blue mana spent only on cumulative upkeep.
+#[rstest]
+#[case::an_upkeep_counts_one_extra(Spend::cumulative_upkeep(), 1, 2)]
+#[case::an_upkeep_counts_two_from_snow(Spend::cumulative_upkeep(), 2, 3)]
+#[case::a_spell_leaves_it_out(Spend::other(), 1, 1)]
+#[case::a_spell_leaves_two_out(Spend::other(), 2, 1)]
+fn a_restricted_extra_counts_only_where_the_payment_may_spend_it(
+    #[case] spend: Spend,
+    #[case] extra: usize,
+    #[case] made: usize,
+) {
+    let mut island = ability(30, 0, ManaType::Blue);
+    island
+        .r120_restricted
+        .push(crate::mana::R120RestrictedMana {
+            mana: vec![ManaType::Blue; extra],
+            only: vec![SpendOn::CumulativeUpkeep],
+        });
+    let counted = island.r120_for(&spend);
+    assert_eq!(counted.made(), vec![ManaType::Blue; made]);
+    assert_eq!(counted.r120_folded, made > 1);
+    assert_eq!(counted.is_simple(), made == 1);
+    assert_eq!(counted.r120_own_made(), vec![ManaType::Blue]);
 }

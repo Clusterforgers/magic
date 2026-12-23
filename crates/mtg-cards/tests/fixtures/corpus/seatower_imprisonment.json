@@ -32,7 +32,7 @@
   "mana_cost": "{2}{W}{W}",
   "cmc": 4.0,
   "type_line": "Enchantment — Aura",
-  "oracle_text": "Enchant creature or planeswalker you don't control\nWhen this enchantment enters, conjure a card named Soldiers of the Watch onto the battlefield.\nEnchanted permanent can't attack or block, and its activated abilities can't be activated.",
+  "oracle_text": "Enchant creature or planeswalker you don't control\nWhen this Aura enters, conjure a card named Soldiers of the Watch onto the battlefield.\nEnchanted permanent can't attack or block, and its activated abilities can't be activated.",
   "colors": [
     "W"
   ],

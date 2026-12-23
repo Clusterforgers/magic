@@ -19,10 +19,14 @@ use crate::wording;
 pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
     let asked = wording::may(effects);
     let sentence = || {
-        render_ability(&Ability::Spell {
-            targets: Vec::new(),
-            effects: effects.to_vec(),
-        })
+        let spell = |effects: Vec<Effect>| {
+            render_ability(&Ability::Spell {
+                targets: Vec::new(),
+                effects,
+            })
+        };
+        // The name an effect binds its objects under changes none of its words ("discard a card").
+        spell(effects.to_vec()).or_else(|| unbound(effects).and_then(spell))
     };
     let text = match asked.strip_suffix('?') {
         Some(text) if !text.is_empty() => text.to_owned(),
@@ -39,6 +43,23 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
     } else {
         text
     })
+}
+
+/// The effects with the names they bind objects under left out, or none when they no longer read as effects.
+fn unbound(effects: &[Effect]) -> Option<Vec<Effect>> {
+    fn strip(value: &mut serde_json::Value) {
+        match value {
+            serde_json::Value::Object(map) => {
+                map.remove("as");
+                map.values_mut().for_each(strip);
+            }
+            serde_json::Value::Array(items) => items.iter_mut().for_each(strip),
+            _ => {}
+        }
+    }
+    let mut value = serde_json::to_value(effects).ok()?;
+    strip(&mut value);
+    serde_json::from_value(value).ok()
 }
 
 /// The name under which the times the player still faces the choice after this one are counted, one name for each

@@ -32,7 +32,7 @@
   "mana_cost": "{3}{U}",
   "cmc": 4.0,
   "type_line": "Creature — Spirit",
-  "oracle_text": "Flying, ward {2}\nWhenever Obsessive Collector deals combat damage to a player, seek a card with mana value equal to the number of cards in your hand.",
+  "oracle_text": "Flying, Ward {2}\nWhenever this creature deals combat damage to a player, seek a card with mana value equal to the number of cards in your hand.",
   "power": "4",
   "toughness": "4",
   "colors": [

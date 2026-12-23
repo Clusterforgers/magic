@@ -30,7 +30,7 @@
   "mana_cost": "{2}{R}",
   "cmc": 3.0,
   "type_line": "Enchantment Creature — Raccoon Glimmer",
-  "oracle_text": "When Eager Flameguide enters, add {C}{C}{C}. Spend this mana only to cast creature spells.\nWhen Eager Flameguide dies, exile the top two cards of your library. Until the end of your next turn, you may cast creature spells from among the exiled cards.",
+  "oracle_text": "When this creature enters, add {C}{C}{C}. Spend this mana only to cast creature spells.\nWhen this creature dies, exile the top two cards of your library. Until the end of your next turn, you may cast creature spells from among the exiled cards.",
   "power": "3",
   "toughness": "3",
   "colors": [

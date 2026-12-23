@@ -32,7 +32,7 @@
   "mana_cost": "{3}{G}",
   "cmc": 4.0,
   "type_line": "Creature — Wolf",
-  "oracle_text": "Trample\nWhen Geistpack Alpha dies, seek a permanent card with mana value equal to the number of lands you control.",
+  "oracle_text": "Trample\nWhen this creature dies, seek a permanent card with mana value equal to the number of lands you control.",
   "power": "5",
   "toughness": "4",
   "colors": [

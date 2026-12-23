@@ -1,12 +1,16 @@
 //! `Effect::May`: a player may do the effects.
 
 use mtg_cards::effect::Effect;
+use mtg_cards::value::Condition;
 use mtg_core::ids::PlayerId;
 
+use super::put_counters::holders;
 use super::wrong_effect;
+use crate::characteristics::controller_of;
 use crate::choose::{Said, Target, pick_yes_no};
 use crate::resolve::{Bindings, Cx, Next, ResolveError, Run};
 use crate::wording;
+use crate::zones::Zone;
 
 /// The name under which the `May` at `position` binds whether it was accepted, which a following `If` of `Performed`
 /// reads ("you may draw a card. If you do, discard a card"): the controller when it was, nothing when it was not. A
@@ -37,17 +41,21 @@ pub(super) fn was_done(bindings: &Bindings, position: &[usize]) -> Option<bool> 
 /// The players the effect names who are still in the game are asked in turn order whether they will, until one says
 /// yes: the controller by default, any seat otherwise. The effects then run; with no yes (or nobody to ask) they are
 /// skipped. The question reads as the effects do ("Draw a card?") when the words for them exist. Whether they were
-/// accepted is bound for an `If` that asks "if you do" (`performed_name`).
+/// accepted is bound for an `If` that asks "if you do" (`performed_name`). Before an "if you do" the first effect is a
+/// cost (CR 118.12): while it can't be carried out in full nobody may say yes (CR 118.3), so nobody is asked.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::May { who, effects } = effect else {
         return Err(wrong_effect("May"));
     };
-    let players: Vec<PlayerId> = cx
-        .scope
-        .players(who)?
-        .into_iter()
-        .filter(|player| cx.state().is_alive(*player))
-        .collect();
+    let players: Vec<PlayerId> = if unpayable(cx, effects)? {
+        Vec::new()
+    } else {
+        cx.scope
+            .players(who)?
+            .into_iter()
+            .filter(|player| cx.state().is_alive(*player))
+            .collect()
+    };
     Ok(match pick_yes_no(cx, &players, &wording::may(effects))? {
         Said::Ask(decision) => Run::Ask(decision),
         Said::Done(yes) => Run::Done {
@@ -66,9 +74,72 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     })
 }
 
+/// Whether the effects are a cost and an "if you do" (CR 118.12) whose cost can't be carried out in full: fewer
+/// counters of the kind to remove than it takes (or nothing left to remove them from), or fewer cards in hand or
+/// permanents to sacrifice than it takes.
+fn unpayable(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
+    let if_you_do = effects.iter().skip(1).any(|effect| {
+        matches!(
+            effect,
+            Effect::If {
+                condition: Condition::Performed,
+                ..
+            }
+        )
+    });
+    let Some(cost) = effects.first().filter(|_| if_you_do) else {
+        return Ok(false);
+    };
+    let state = cx.state();
+    Ok(match cost {
+        Effect::RemoveCounters {
+            from,
+            counter: Some(counter),
+            count,
+            up_to: false,
+            ..
+        } => {
+            let taken = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(usize::MAX);
+            let holders = holders(cx, from)?;
+            (holders.is_empty() && taken > 0)
+                || holders.into_iter().any(|holder| {
+                    usize::try_from(crate::counters::held_by(state, holder, counter))
+                        .is_ok_and(|held| held < taken)
+                })
+        }
+        Effect::Discard { who, count, .. } => {
+            let taken = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(usize::MAX);
+            cx.scope
+                .players(who)?
+                .into_iter()
+                .any(|player| state.zone(Zone::Hand(player)).len() < taken)
+        }
+        Effect::Sacrifice {
+            who, filter, count, ..
+        } => {
+            let taken = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(usize::MAX);
+            let matching = cx.scope.matching(filter)?;
+            cx.scope.players(who)?.into_iter().any(|player| {
+                let held = matching
+                    .iter()
+                    .filter(|permanent| {
+                        state
+                            .object(permanent.id)
+                            .is_some_and(|object| object.zone() == Zone::Battlefield)
+                            && controller_of(state, permanent.id) == Some(player)
+                            && crate::prohibit::may_sacrifice(state, player, permanent.id)
+                    })
+                    .count();
+                held < taken
+            })
+        }
+        _ => false,
+    })
+}
+
 #[cfg(test)]
 mod tests {
-    //! Goal: a "may" asks the player it names (the controller by default, any seat otherwise) the question in the words of its effects, goes into its effects on a yes and past them on a no, asks the players it names in turn order until one says yes, asks nobody who has left the game, and refuses another effect by name.
+    //! Goal: a "may" asks the player it names (the controller by default, any seat otherwise) the question in the words of its effects, goes into its effects on a yes and past them on a no, asks the players it names in turn order until one says yes, asks nobody who has left the game or who can't carry out in full the cost before an "if you do" (counters to remove from a source still there, cards to discard, permanents to sacrifice; CR 118.12, 118.3), and refuses another effect by name.
     use rstest::rstest;
 
     use super::*;
@@ -209,6 +280,90 @@ mod tests {
             went(run_with(&game(2), vec![], &may).unwrap()),
             Next::Sibling
         );
+    }
+
+    /// Seat 0 holds `cards` cards and its Source `counters` charge counters; seat 1 holds nothing.
+    fn holding(cards: usize, counters: u32) -> GameState {
+        let mut setup = crate::fixtures::setup(
+            vec![
+                (0..cards)
+                    .map(|n| creature(&format!("Card {n}"), 1, 1))
+                    .collect(),
+                Vec::new(),
+            ],
+            vec![vec![creature("Source", 1, 1)], Vec::new()],
+        );
+        setup.players[0].battlefield[0].counters.push((
+            mtg_cards::value::CounterKind::Other("charge".into()),
+            counters,
+        ));
+        GameState::from_setup(&setup).unwrap()
+    }
+
+    fn cost_then_if_you_do(cost: &str) -> Effect {
+        effect(&format!(
+            r#"{{"May":{{"effects":[{cost},{{"If":{{"condition":"Performed","then":[{{"Draw":{{}}}}]}}}}]}}}}"#
+        ))
+    }
+
+    const REMOVE_TWO: &str =
+        r#"{"RemoveCounters":{"from":"This","counter":{"Other":"charge"},"count":2}}"#;
+    const DISCARD_TWO: &str = r#"{"Discard":{"count":2}}"#;
+    const SACRIFICE_TWO: &str = r#"{"Sacrifice":{"filter":[{"Type":"Creature"}],"count":2}}"#;
+
+    #[rstest]
+    #[case::enough_counters(REMOVE_TWO, 0, 2, true)]
+    #[case::too_few_counters(REMOVE_TWO, 0, 1, false)]
+    #[case::enough_cards(DISCARD_TWO, 2, 0, true)]
+    #[case::too_few_cards(DISCARD_TWO, 1, 0, false)]
+    #[case::one_creature_of_two(SACRIFICE_TWO, 0, 0, false)]
+    fn a_cost_before_if_you_do_is_offered_only_in_full(
+        #[case] cost: &str,
+        #[case] cards: usize,
+        #[case] counters: u32,
+        #[case] asked: bool,
+    ) {
+        let run = run_with(
+            &holding(cards, counters),
+            Vec::new(),
+            &cost_then_if_you_do(cost),
+        )
+        .unwrap();
+        if asked {
+            assert_eq!(question(run).0, ME);
+        } else {
+            assert_eq!(went(run), Next::Sibling, "nobody is asked");
+        }
+    }
+
+    #[test]
+    fn counters_cant_be_removed_from_a_source_that_left_the_battlefield() {
+        let mut setup =
+            crate::fixtures::setup(vec![Vec::new(), Vec::new()], vec![Vec::new(), Vec::new()]);
+        setup.players[0].graveyard.push(creature("Source", 1, 1));
+        let game = GameState::from_setup(&setup).unwrap();
+        let source = game.object(game.zone(Zone::Graveyard(ME))[0]).unwrap();
+        let resolving = Resolving::begin(source.id());
+        let cx = Cx {
+            scope: Scope::announcing(&game, ME, source.reference()),
+            resolving: &resolving,
+        };
+        let one = REMOVE_TWO.replace(r#","count":2"#, "");
+        assert_eq!(
+            went(run(&cx, &cost_then_if_you_do(&one)).unwrap()),
+            Next::Sibling
+        );
+    }
+
+    #[test]
+    fn without_if_you_do_a_step_done_in_part_is_still_offered() {
+        let run = run_with(
+            &holding(1, 0),
+            Vec::new(),
+            &effect(&format!(r#"{{"May":{{"effects":[{DISCARD_TWO}]}}}}"#)),
+        )
+        .unwrap();
+        assert_eq!(question(run).0, ME);
     }
 
     #[test]
