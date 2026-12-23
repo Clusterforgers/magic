@@ -65,6 +65,8 @@ pub enum Command {
     DraftSuspects(DraftSuspectsArgs),
     /// Find cards that play automatically (corpus, drafts, the newest translator run's offered drafts) whose rules differ in structure from their Oracle text, read-only and without a model: a table of checks between each clause and its abilities, as a TSV ranked by check and popularity.
     SemanticAudit(SemanticAuditArgs),
+    /// Rank the drafts by how likely they are wrong, read-only and without a model: the structural checks, a word model of the proven cards and, with `--phase`, a comparison with phase-rs card data, each measured against held-out proven cards.
+    Refute(RefuteArgs),
     /// Measure the semantic audit's checks and the checker's read back on single-fault mutants of `Full` corpus cards: the share of mutants each catches, per mutation kind.
     MutationScore(MutationScoreArgs),
     /// List the drafts whose clauses read back as other text only in wording (the bulk read check, read-only, local database): counts per equivalence and a TSV of slug, name, printed clause, engine clause and rule.
@@ -333,6 +335,26 @@ pub struct SemanticAuditArgs {
     /// Only the checks whose measured precision (`checks.rs`) is at least this many percent.
     #[arg(long, value_name = "PERCENT", default_value_t = 0)]
     pub min_precision: u8,
+}
+
+/// Options of `refute`.
+#[derive(Debug, Args)]
+pub struct RefuteArgs {
+    /// The `card-data.json` of a phase-rs release (MIT or Apache-2.0), read as data only; without it that witness is silent.
+    #[arg(long, value_name = "FILE")]
+    pub phase: Option<PathBuf>,
+
+    /// The TSV an earlier `semantic-audit --out` wrote (default: the checks run anew, which takes long).
+    #[arg(long, value_name = "FILE")]
+    pub audit: Option<PathBuf>,
+
+    /// Write the table to this file and print only the counts.
+    #[arg(long, value_name = "FILE")]
+    pub out: Option<PathBuf>,
+
+    /// Only this many of the most doubtful drafts.
+    #[arg(long, value_name = "N")]
+    pub top: Option<usize>,
 }
 
 /// Options of `mutation-score`.
