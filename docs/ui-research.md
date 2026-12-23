@@ -253,3 +253,18 @@ Not found: a measured smallest readable card; how XMage and Cockatrice group car
 - Clocks: Arena's runs [during animations](https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/51222031-product-suggestion). [P, address uncertain]
 
 **Our table:** named steps, "Skipped Upkeep, Draw", stops, Full Control and a dwell with a leak test. This goes further than any source found. The dwell of 250 to 700 ms is shorter than the one example above; whether players can read it is unknown (test). Two gaps: one control that shows and clears all automation ("2 triggers passed for you, stops off: Clear"), since yields, "always" answers and trigger passes sit in three places; and the choice what breaks "End turn", with "I am attacked or targeted" on by default.
+
+## 16. Combat with many creatures
+
+**Best known answer:** press a creature to send it, one button for all, defender first when there are several, groups by number, and the outcome before the confirm.
+
+- Since Foundations the attacker [divides damage freely at damage time, with no order of blockers](https://magic.wizards.com/en/news/announcements/foundations-update-bulletin). [D, 2024]
+- Magic Online attacks with everything [by a right click on the empty board](https://www.mtgo.com/getting-started/getting-started-gameplay) and asks for the planeswalker in a menu. [D]
+- A Forge fork chooses [the defender first; "Attack all" goes there](https://github.com/Gautatyr/forge/pull/73). [D, small project] Forge sends [a number out of a group](https://github.com/Card-Forge/forge/wiki/User-Guide). [D]
+- Forge plans to say [why an attack is illegal and show a legal one](https://github.com/Card-Forge/forge/pull/12053). [D]
+- Runeterra's eye [shows the combat before one commits](https://support.riotgames.com/legends-of-runeterra/gameplay/oracle-s-eye). [D] A preview that is wrong once effects pile up [draws complaints](https://forums.kleientertainment.com/forums/topic/123285-combat-preview-improvements/). [P, one post]
+- A phone player [ran out of time setting blocks](https://feedback.wizards.com/forums/918667-mtg-arena-bugsCurrently?category_id=352597&filter=hot&page=87) against a large token board. [P, one post, page uncertain]
+
+Not found: how Magic Online or XMage choose attackers across several opponents.
+
+**Our table:** the forecast with totals ("Take 15 · lethal"), "Must attack" and "Needs 2+ blockers" are ahead of the sources. Keep. Seen on screen: the attack order is creature, then defender, with a default defender in a list, and the tools "attack with all" and "clear" are icons without words. On a phone the sentence loses its first line. Icons alone are weak signs for newcomers: [88 % guess right with a label, 60 % without](https://www.usertesting.com/blog/user-friendly-ui-icons/). [M, industry test] Give both a word; let a press on a defender before any creature set the defender for all that follow; let a stack of tokens ask "how many".
