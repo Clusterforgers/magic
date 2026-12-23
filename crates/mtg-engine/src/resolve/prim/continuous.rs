@@ -225,8 +225,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let duration = &marked;
     let anchor = anchor(cx, duration)?;
     let mut made = 0u64;
-    let holders = l294_turn_holders(cx, duration, &named);
-    for (player, objects) in holders {
+    for (player, objects) in l294_turn_holders(cx, duration, &named) {
         for (modification, open) in &modifications {
             if objects.is_empty() && open.is_none() {
                 continue;

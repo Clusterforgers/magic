@@ -60,8 +60,16 @@ fn unbind(value: &mut Value) -> bool {
             Value::Object(map) if map.len() == 1 && map.get("Bound") == Some(name) => {
                 *value = group.clone();
             }
-            Value::Object(map) => map.values_mut().for_each(|inner| fill(inner, name, group)),
-            Value::Array(items) => items.iter_mut().for_each(|inner| fill(inner, name, group)),
+            Value::Object(map) => {
+                for inner in map.values_mut() {
+                    fill(inner, name, group);
+                }
+            }
+            Value::Array(items) => {
+                for inner in items {
+                    fill(inner, name, group);
+                }
+            }
             _ => {}
         }
     }
@@ -79,7 +87,9 @@ fn unbind(value: &mut Value) -> bool {
         return false;
     };
     steps.remove(0);
-    steps.iter_mut().for_each(|step| fill(step, &name, &group));
+    for step in steps {
+        fill(step, &name, &group);
+    }
     true
 }
 

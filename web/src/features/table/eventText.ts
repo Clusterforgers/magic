@@ -324,8 +324,7 @@ function describeEffect(effect: ContinuousEffect, n: EventNames): string {
           : `Creatures controlled by ${n.seat(selector.CreaturesControlledBy)}`
   }
   // One card "becomes" and "gets"; a group of creatures "become" and "get".
-  const group =
-    typeof selector === 'string' || !('Objects' in selector) || selector.Objects.length !== 1
+  const group = typeof selector === 'string' || !('Objects' in selector) || selector.Objects.length !== 1
   const what = modificationWords(modification, group, n)
   return `${who} ${what}${durationWords(duration, source, n, group)}`
 }

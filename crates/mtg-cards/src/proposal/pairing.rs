@@ -1203,6 +1203,22 @@ impl<'a> Pairer<'a> {
                 return Choice::Absorb(slot);
             }
         }
+        // "As an additional cost to cast this spell, you may ... When you do, copy this spell": the cost and the trigger
+        // of the spell as it is cast are one clause.
+        if let Some(before) = at.checked_sub(1)
+            && matches!(self.abilities[before], Ability::AdditionalCost { .. })
+            && matches!(
+                ability,
+                Ability::Triggered {
+                    from: crate::refs::ZoneKind::Stack,
+                    ..
+                }
+            )
+            && let Some(slot) = self.slot_of[before]
+            && self.slots[slot].clause.text.contains(". When you do, ")
+        {
+            return Choice::Absorb(slot);
+        }
         Choice::Stray
     }
 

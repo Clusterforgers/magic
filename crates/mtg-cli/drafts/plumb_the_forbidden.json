@@ -16,8 +16,8 @@
         {
           "Triggered": {
             "when": { "SpellCast": { "what": ["This"], "by": "You" } },
-            "from": "Stack",
             "if": { "Compare": { "left": "AdditionalPaid", "op": "Ge", "right": 1 } },
+            "from": "Stack",
             "effects": [{ "CopySpell": { "what": "This", "count": "AdditionalPaid" } }]
           }
         },

@@ -458,7 +458,7 @@ fn tranquil_frillback_pays_as_it_resolves_and_picks_that_many_modes() -> Result<
         driver.answer(answer)?;
     }
     assert_eq!(life(&driver, 0), 24);
-    assert!(driver.state().zone(Zone::Graveyard(pid(1))).is_empty());
+    assert_eq!(driver.state().zone(Zone::Graveyard(pid(1))), []);
     assert_eq!(named(&driver, Zone::Battlefield, "Relic"), 1);
     Ok(())
 }
@@ -621,5 +621,91 @@ fn the_mana_spent_on_a_countered_spell_is_read_before_it_is_countered(
     run(&mut driver)?;
     assert_eq!(driver.state().player(pid(0)).unwrap().mana().total(), mana);
     assert_eq!(hand(&driver, 0), 0);
+    Ok(())
+}
+
+#[rstest]
+#[case::untapped(false)]
+#[case::tapped(true)]
+fn johan_lets_the_others_attack_untapped_only_while_he_is_untapped(
+    #[case] turned: bool,
+) -> Result<(), ScriptError> {
+    let johan = free("johan");
+    let johan = if turned { tapped(johan) } else { ready(johan) };
+    let mut driver = Driver::from_scenario(
+        table(2).battlefield(0, [johan, ready(free_creature("Hero", 3, 3))]),
+    )?;
+    for _ in 0..20 {
+        if matches!(driver.decision()?.kind, DecisionKind::DeclareAttackers(_)) {
+            break;
+        }
+        let answer = eager(&driver);
+        driver.answer(answer)?;
+    }
+    driver.attack(&[("Hero", 1)])?;
+    assert_eq!(is_tapped(&driver, "Hero"), turned);
+    Ok(())
+}
+
+#[test]
+fn jailbreak_returns_your_card_beside_theirs() -> Result<(), ScriptError> {
+    let mut driver = Driver::from_scenario(
+        table(2)
+            .graveyard(
+                0,
+                [
+                    creature("Mine", 2, &[], 2, 2),
+                    creature("Big", 5, &[], 5, 5),
+                ],
+            )
+            .graveyard(1, [creature("Theirs", 3, &[], 3, 3)])
+            .hand(0, [free("jailbreak")]),
+    )?;
+    driver.begin_cast("Jailbreak")?;
+    run(&mut driver)?;
+    for (name, back) in [("Mine", 1), ("Theirs", 1), ("Big", 0)] {
+        assert_eq!(named(&driver, Zone::Battlefield, name), back, "{name}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_reflexive_trigger_compares_its_target_with_what_the_step_before_named()
+-> Result<(), ScriptError> {
+    let mut driver = Driver::from_scenario(
+        table(2)
+            .battlefield(0, [ready(free_creature("Tapped One", 2, 2))])
+            .battlefield(
+                1,
+                [
+                    ready(free_creature("Big", 5, 5)),
+                    ready(free_creature("Small", 2, 1)),
+                ],
+            )
+            .hand(0, [free("nihiloor")]),
+    )?;
+    driver.begin_cast("Nihiloor")?;
+    run(&mut driver)?;
+    let owner = |name: &str| {
+        mtg_engine::characteristics::controller_of(driver.state(), driver.id_of(name).unwrap())
+    };
+    assert_eq!(owner("Small"), Some(pid(0)));
+    assert_eq!(owner("Big"), Some(pid(1)));
+    Ok(())
+}
+
+#[test]
+fn a_reflexive_trigger_with_a_target_of_its_own_does_not_read_the_spells_target()
+-> Result<(), ScriptError> {
+    let mut driver = Driver::from_scenario(
+        table(2)
+            .graveyard(0, [creature("Hero", 3, &[], 4, 4)])
+            .battlefield(1, [ready(free_creature("Foe", 2, 3))])
+            .hand(0, [free("back_for_more")]),
+    )?;
+    driver.begin_cast("Back for More")?;
+    run(&mut driver)?;
+    assert_eq!(named(&driver, Zone::Battlefield, "Hero"), 1);
+    assert_eq!(named(&driver, Zone::Graveyard(pid(1)), "Foe"), 1);
     Ok(())
 }

@@ -30,6 +30,12 @@
               }
             ],
             "effects": [
+              {
+                "Let": {
+                  "as": "mv",
+                  "amount": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
+                }
+              },
               { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "returned" } },
               {
                 "If": {
@@ -53,9 +59,7 @@
                                   "Compare": {
                                     "stat": "ManaValue",
                                     "op": "Le",
-                                    "to": {
-                                      "Stat": { "of": { "Bound": "returned" }, "stat": "ManaValue" }
-                                    }
+                                    "to": { "Bound": "mv" }
                                   }
                                 },
                                 {

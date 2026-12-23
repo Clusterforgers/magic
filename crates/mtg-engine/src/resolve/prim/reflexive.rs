@@ -46,8 +46,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshot,
         ability,
         from,
-        bindings,
+        mut bindings,
     } = origin(cx)?;
+    // Targets of its own are the ones its effects name, not those of this resolution.
+    if !targets.is_empty() {
+        bindings.retain(|(name, _)| !name.starts_with(crate::resolve::W7D_LEGAL));
+    }
     let id = DelayedId(cx.state().next_delayed);
     let created = DelayedCreated {
         id,
@@ -61,7 +65,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         this_turn: true,
         until: None,
         effects,
-        targets: targets.clone(),
+        targets: super::open_group::fixed_targets(cx, targets),
         bindings,
         intervening_if: None,
         kept: None,

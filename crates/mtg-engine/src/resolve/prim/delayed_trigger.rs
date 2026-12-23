@@ -143,6 +143,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             bindings.retain(|(bound, _)| *bound != name);
             bindings.push((name, chosen));
         }
+    } else {
+        bindings.retain(|(name, _)| !name.starts_with(crate::resolve::W7D_LEGAL));
     }
     let when = name_targets(cx, when, &mut bindings)?;
     // Its "if" names the targets of this resolution as they are now, as its event does.

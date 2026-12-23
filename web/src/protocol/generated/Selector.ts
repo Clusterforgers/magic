@@ -5,4 +5,16 @@ import type { PlayerId } from "./PlayerId";
 /**
  * Which objects an effect applies to.
  */
-export type Selector = { "Objects": Array<ObjectRef> } | "AllCreatures" | { "CreaturesControlledBy": PlayerId };
+export type Selector = { "Objects": Array<ObjectRef> } | "AllCreatures" | { "CreaturesControlledBy": PlayerId } | { "Matching": { 
+/**
+ * The permanents it picks.
+ */
+what: unknown, 
+/**
+ * Who "you" is for the selector.
+ */
+controller: PlayerId, 
+/**
+ * What "this" is for the selector.
+ */
+source: ObjectRef, } };

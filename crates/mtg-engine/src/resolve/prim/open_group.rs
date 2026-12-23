@@ -2,7 +2,7 @@
 //! turn" changes no characteristic and no controller, so it also covers a creature that arrives or changes later.
 
 use mtg_cards::modify::{Duration, Modification as Wanted};
-use mtg_cards::refs::{Pred, Ref, Selector as PickSelector};
+use mtg_cards::refs::{Pred, Ref, Selector as PickSelector, TargetSpec};
 use mtg_cards::value::Amount;
 use serde_json::{Value, json};
 
@@ -68,6 +68,46 @@ pub(super) fn open_group(
         controller: cx.controller(),
         source: cx.scope.source,
     })
+}
+
+/// The targets of a reflexive trigger with the names this resolution bound written in ("target creature with power less
+/// than or equal to that creature's power"): they are announced later, when nothing reads those names.
+pub(super) fn fixed_targets(cx: &Cx<'_>, targets: &[TargetSpec]) -> Vec<TargetSpec> {
+    let fixed = serde_json::to_value(targets).ok().and_then(|mut value| {
+        fix_bound(&cx.scope, &mut value)?;
+        serde_json::from_value(value).ok()
+    });
+    fixed.unwrap_or_else(|| targets.to_vec())
+}
+
+/// Writes in each comparison and controller that reads a bound name; `None` when one can't be read.
+fn fix_bound(scope: &Scope<'_>, value: &mut Value) -> Option<()> {
+    match value {
+        Value::Array(items) => items.iter_mut().try_for_each(|item| fix_bound(scope, item)),
+        Value::Object(fields) => {
+            let read = ["Compare", "ControlledBy"]
+                .iter()
+                .any(|name| fields.len() == 1 && fields.get(*name).is_some_and(names_bound));
+            if read {
+                return fix(scope, value);
+            }
+            fields
+                .values_mut()
+                .try_for_each(|inner| fix_bound(scope, inner))
+        }
+        _ => Some(()),
+    }
+}
+
+/// Whether the value reads a name the resolution bound.
+fn names_bound(value: &Value) -> bool {
+    match value {
+        Value::Array(items) => items.iter().any(names_bound),
+        Value::Object(fields) => fields
+            .iter()
+            .any(|(name, inner)| name == "Bound" || names_bound(inner)),
+        _ => false,
+    }
 }
 
 /// Whether the group is one of creatures, described and not named one by one.
