@@ -70,6 +70,18 @@ for (const [index, one] of versions.entries()) {
   one.built = await build(one, say)
 }
 const flows = await flowsToPlay()
+// A squashed branch leaves its commits behind: a way that names one is played on no version, and the old way is measured.
+const holders = ['HEAD', ...versions.map((one) => one.commit)].map(contains)
+const lost = flows.flatMap((flow) =>
+  (flow.ways ?? [])
+    .flatMap((way) => [way.since, way.until])
+    .filter((commit) => commit !== undefined && !holders.some((holds) => holds(commit)))
+    .map((commit) => `${flow.id}: ${commit}`),
+)
+if (lost.length > 0)
+  throw new Error(
+    `these ways name a commit neither version nor HEAD holds:\n${[...new Set(lost)].join('\n')}`,
+  )
 const out = path.resolve(
   options.out ?? path.join(HERE, 'out', versions.map((one) => one.label.replace(/[^\w.-]+/g, '_')).join('-')),
 )
