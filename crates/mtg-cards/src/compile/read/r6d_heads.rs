@@ -5,13 +5,14 @@
 //! - "When ~ enters, if it was kicked" and "if you cast it (from your hand)": the card's own entry with a fact of its
 //!   cast is the entry with that fact as the intervening "if"; a cast or a kick never changes later.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
 
 /// The ability with its event written the readers' way, or `None` when it has no such event.
 pub(super) fn normal(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let body = value.get_mut("Triggered")?;
     let event = body.get("when")?.get("ZoneChange")?.clone();
     let [subject] = event.get("what")?.as_array()?.as_slice() else {
@@ -27,7 +28,7 @@ pub(super) fn normal(ability: &Ability) -> Option<Ability> {
     let mut theirs = event;
     theirs["what"] = Value::Array(others);
     body["when"] = json!({ "AnyOf": [{ "ZoneChange": own }, { "ZoneChange": theirs }] });
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// `not (not a or not b ...)`: the predicates a, b ... that hold together.
@@ -43,7 +44,7 @@ fn all_of(value: &Value) -> Option<Vec<Value>> {
 
 /// The ability without the fact of its cast and the words of that fact as an intervening "if", or `None`.
 fn cast_fact(ability: &Ability) -> Option<(Ability, &'static [&'static str])> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let body = value.get_mut("Triggered")?;
     if body.get("intervening_if").is_some() {
         return None;
@@ -73,7 +74,7 @@ fn cast_fact(ability: &Ability) -> Option<(Ability, &'static [&'static str])> {
         _ => return None,
     };
     event["what"] = json!(["This"]);
-    Some((serde_json::from_value(value).ok()?, words))
+    Some((ability_of(&value).ok()?, words))
 }
 
 /// The wordings of a trigger on the card's own entry with a fact of its cast: "When ~ enters, if it was kicked, ...".

@@ -7,6 +7,7 @@
 //! ("If that land is a Swamp, those creatures get +2/+0 until end of turn instead.").
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::Modification;
 use crate::refs::{Ref, ZoneKind};
@@ -30,11 +31,7 @@ pub(super) fn cp8_instead_wordings(
     let mut found = Vec::new();
     static_texts(ability, written, &mut found);
     step_texts(ability, written, &mut found);
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// A change of power and toughness split by its one condition.
@@ -265,11 +262,7 @@ fn static_conditions(
         found.extend(words.map(str::to_owned));
     }
     let mut unique = Vec::new();
-    for words in found {
-        if !unique.contains(&words) {
-            unique.push(words);
-        }
-    }
+    unique.add_new(found);
     unique
 }
 

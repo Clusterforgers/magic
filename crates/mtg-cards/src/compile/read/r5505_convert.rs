@@ -3,6 +3,8 @@
 //! a last "Convert it." also joins the sentence before it ("Put a +1/+1 counter on ~ and convert it.").
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
+use crate::compile::read::distinct::Distinct as _;
 
 /// The verbs replaced, each with its convert wording.
 const VERBS: [(&str, &str); 4] = [
@@ -14,7 +16,7 @@ const VERBS: [(&str, &str); 4] = [
 
 /// Whether the ability turns a permanent over.
 fn transforms(ability: &Ability) -> bool {
-    serde_json::to_string(ability).is_ok_and(|json| json.contains("{\"Transform\":"))
+    text_of(ability).is_some_and(|json| json.contains("{\"Transform\":"))
 }
 
 /// Adds the convert wording of every wording of a transforming ability.
@@ -38,9 +40,5 @@ pub(super) fn r5505_convert_wordings(ability: &Ability, texts: &mut Vec<String>)
         })
         .flatten()
         .collect();
-    for text in converted {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(converted);
 }

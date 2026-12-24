@@ -12,6 +12,9 @@ pub(super) fn add(texts: &mut Vec<String>) {
 
 /// The wording with each "-N/+0" as "-N/-0"; `None` when it has none.
 fn w12a_minus_zero(text: &str) -> Option<String> {
+    if !text.contains("/+0") {
+        return None;
+    }
     let mut any = false;
     let words: Vec<String> = text
         .split(' ')

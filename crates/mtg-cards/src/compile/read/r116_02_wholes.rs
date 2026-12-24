@@ -39,16 +39,23 @@ pub(super) fn r116_02_whole_read(text: &str) -> Option<Ability> {
         })
 }
 
-/// Whether the ability is the entry's, as the writers see it: an entry holds the logs of its investigations, which the
-/// writers leave out (`l31a_unlogged`).
-fn is_entry(one: &Ability, ability: &Ability) -> bool {
-    one == ability || super::l31a_performed::l31a_unlogged(one).as_ref() == Some(ability)
-}
+/// Each entry of one ability as the writers see it, where that is another ability: an entry holds the
+/// logs of its investigations, which the writers leave out (`l31a_unlogged`).
+static R116_02_UNLOGGED: LazyLock<Vec<Option<Ability>>> = LazyLock::new(|| {
+    R116_02_SHAPES
+        .iter()
+        .map(|(shape, _)| match shape.as_slice() {
+            [one] => super::l31a_performed::l31a_unlogged(one),
+            _ => None,
+        })
+        .collect()
+});
 
 /// Adds the wording of an ability that one of the entries matches whole.
 pub(super) fn r116_02_add_wholes(ability: &Ability, texts: &mut Vec<String>) {
-    for (shape, text) in R116_02_SHAPES.iter() {
-        if matches!(shape.as_slice(), [one] if is_entry(one, ability)) && !texts.contains(text) {
+    for ((shape, text), unlogged) in R116_02_SHAPES.iter().zip(R116_02_UNLOGGED.iter()) {
+        let entry = matches!(shape.as_slice(), [one] if one == ability);
+        if (entry || unlogged.as_ref() == Some(ability)) && !texts.contains(text) {
             texts.push(text.clone());
         }
     }

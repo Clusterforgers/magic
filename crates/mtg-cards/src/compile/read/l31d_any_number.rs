@@ -5,6 +5,7 @@
 //! words the twin with the count as the amount of an event ("that many") or as the creatures a devour counts ("for each
 //! creature it devoured") and puts the card's words back.
 
+use crate::compile::read::ability_json::text_of;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -232,7 +233,7 @@ pub(super) fn l31d_any_number_variants(
         .enumerate()
         .find_map(|(at, effect)| Some((at, recognized(effect)?)))?;
     effects[at] = stand_in(verb, &filter, 2);
-    let original = serde_json::to_string(ability).ok()?;
+    let original = text_of(ability)?;
     if original.contains("\"Triggering\"") || original.contains("\"Devoured\"") {
         return None;
     }

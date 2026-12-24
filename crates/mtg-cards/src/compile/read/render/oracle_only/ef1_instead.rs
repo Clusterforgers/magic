@@ -4,6 +4,7 @@
 //! graveyard, put ten +1/+1 counters on that creature instead.", "Put a +1/+1 counter on that creature. If ~ has five or
 //! more quest counters on it, instead put two +1/+1 counters on that creature."
 
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::super::super::conditional::condition_texts;
@@ -80,7 +81,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             }
         }
     }
-    found.retain(|text| !texts.contains(text));
+    found = texts.absent(found);
     found.sort();
     found.dedup();
     texts.extend(found);

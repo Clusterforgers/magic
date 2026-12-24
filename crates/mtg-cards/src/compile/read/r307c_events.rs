@@ -2,6 +2,7 @@
 //! from exile and whenever a permanent you control enters from exile", "Whenever one or more cards are put into exile from
 //! graveyards and/or the battlefield during your turn".
 
+use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref, ZoneKind};
 use crate::trigger::TriggerPattern;
 
@@ -116,11 +117,7 @@ pub(super) fn r307c_wordings(ability: &crate::ability::Ability, texts: &mut Vec<
         }
         let each = text.replace("on that creature", "on each of those creatures");
         let joined = each.replacen(", then draw ", " and draw ", 1);
-        for wording in [each, joined] {
-            if !plural.contains(&wording) {
-                plural.push(wording);
-            }
-        }
+        plural.add_new([each, joined]);
     }
     texts.retain(|text| !text.contains("that creature"));
     texts.extend(plural);

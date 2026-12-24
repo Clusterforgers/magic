@@ -1,6 +1,7 @@
 //! A count equal to a number: "Activate only if you have exactly seven cards in hand." The ability is written with the
 //! count at least the number ("seven or more cards") and the words are swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::super::super::amounts::count_word;
@@ -9,7 +10,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of an ability with one comparison of a count equal to a number.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let mut numbers = Vec::new();
@@ -21,7 +22,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     if let Some(word) = u32::try_from(*number).ok().and_then(count_word) {
         said.push((format!("{word} or more"), format!("exactly {word}")));
     }
-    for text in wordings(value) {
+    for text in wordings(&value) {
         for (from, to) in &said {
             if text.matches(from.as_str()).count() == 1 {
                 texts.push(text.replace(from.as_str(), to));

@@ -1,6 +1,7 @@
 //! A group of one of two colors before its noun: "return a white or blue creature you control to its owner's hand". The
 //! two colors are written as a subtype no card has ("W16amark creature") and the words are swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -11,7 +12,7 @@ const W16A_COLORS: &str = "W16amark";
 
 /// Adds the wordings of an ability with one selector of either of two colors.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let mut found = Vec::new();
@@ -20,7 +21,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     let mark = format!("a {W16A_COLORS} ");
-    for text in wordings(value) {
+    for text in wordings(&value) {
         if text.matches(W16A_COLORS).count() == 1 && text.contains(&mark) {
             texts.push(text.replace(&mark, &format!("a {first} or {second} ")));
         }

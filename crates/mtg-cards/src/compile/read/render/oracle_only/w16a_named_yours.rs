@@ -1,6 +1,7 @@
 //! Creatures you control with a name: "Each creature you control named Pack Mastiff gets +1/+0 until end of turn." The
 //! name is written as a subtype no card has ("each W16aname creature you control") and the words are swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{capitalized, wordings};
@@ -11,7 +12,7 @@ const W16A_NAME: &str = "W16aname";
 
 /// Adds the wordings of an ability with one group of creatures you control that have a name.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let mut names = Vec::new();
@@ -29,7 +30,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             format!("creatures you control named {name} get"),
         ),
     ];
-    for text in wordings(value) {
+    for text in wordings(&value) {
         if text.matches(W16A_NAME).count() != 1 {
             continue;
         }

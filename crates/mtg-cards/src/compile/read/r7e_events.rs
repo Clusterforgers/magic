@@ -3,6 +3,7 @@
 //! `TriggerPattern::Did` ("Whenever ~ mutates", "Whenever you scry", "When ~ transforms into ~") and the spells a cast
 //! trigger names by a table row ("When you cast ~", "Whenever you cast a historic spell").
 
+use crate::compile::read::distinct::Distinct as _;
 use std::sync::LazyLock;
 
 use super::selectors::{Form, phrase_text};
@@ -371,11 +372,7 @@ pub(super) fn wf24_activated_wordings(texts: &mut Vec<String>) {
         }
         found.push(iffed);
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The subject and verb of an action of an object, for a list of events: "~ mutates", "~ transforms into ~".

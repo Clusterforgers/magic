@@ -1,6 +1,7 @@
 //! A group of creatures with a name: "Creatures named Rock Lobster can't attack or block." The group is written with a
 //! subtype no card has in place of the name ("W13amark creatures") and the words are swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{capitalized, wordings};
@@ -11,7 +12,7 @@ const W13A_MARK: &str = "W13amark";
 
 /// Adds the wordings of an ability with one group of creatures named by another card's name.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let mut names = Vec::new();
@@ -20,7 +21,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     let plural = format!("{W13A_MARK} creatures");
-    for text in wordings(value) {
+    for text in wordings(&value) {
         if text.matches(W13A_MARK).count() != 1 || text.contains(&format!("{plural} you")) {
             continue;
         }

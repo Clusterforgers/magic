@@ -3,6 +3,8 @@
 //! card."), or every card of a kind ("Target player reveals their hand and discards all nonland cards."), kinship, a
 //! creature type or color of your choice until end of turn, and the owner's choice of the top or bottom of their library.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::Value;
 
 use super::draws;
@@ -50,11 +52,7 @@ pub(super) fn wf26_wordings(
         })
         .flatten()
         .collect();
-    for text in those {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(those);
 }
 
 /// "Boast — {1}{W}: Untap ~." (CR 702.142): an ability activated only if the card attacked this turn and only once each
@@ -64,7 +62,7 @@ fn wf26_boast_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(body) = value.get_mut("Activated").and_then(Value::as_object_mut) else {
@@ -80,7 +78,7 @@ fn wf26_boast_wordings(
     }
     body.remove("condition");
     body.remove("limit");
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let mut found = Vec::new();
@@ -100,7 +98,7 @@ fn wf26_paid_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(body) = value
@@ -134,7 +132,7 @@ fn wf26_paid_wordings(
         return;
     }
     let (Ok(twin), Ok(steps)) = (
-        serde_json::from_value::<Ability>(value),
+        ability_of(&value),
         serde_json::from_value::<Ability>(serde_json::json!({ "Spell": { "effects": paid } })),
     ) else {
         return;
@@ -170,7 +168,7 @@ fn wf26_counters_and_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(by) = value.pointer_mut("/Replacement/by") else {
@@ -194,7 +192,7 @@ fn wf26_counters_and_wordings(
     let mut counters = and.clone();
     counters.remove("mods");
     *by = serde_json::json!({ "WithCounters": counters });
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let mut found = Vec::new();
@@ -247,6 +245,9 @@ fn opponent_as_player(text: &str) -> Option<String> {
 /// "target creature an opponent controls ... another target creature its controller controls" as "... that player
 /// controls": the player the first target is, or controls it, named a second time.
 fn controller_as_that_player(text: &str) -> Option<String> {
+    if !text.contains(" controls") {
+        return None;
+    }
     for (said, first) in [
         (
             "target player controls",
@@ -411,7 +412,7 @@ fn wf26_kinship_wordings(
 /// The trigger with its kinship steps (the top card looked at, chosen when it shares a subtype with the card, revealed,
 /// then the steps if one was) replaced by those steps; `None` for any other ability.
 fn kinship_twin(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let body = value.get_mut("Triggered")?.as_object_mut()?;
     if ["if", "limit", "targets", "optional"]
         .iter()
@@ -452,7 +453,7 @@ fn kinship_twin(ability: &Ability) -> Option<Ability> {
         return None;
     }
     *effects = then;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// The bonus the twins of [`wf26_chosen_wordings`] get in place of the value chosen, and its words.
@@ -506,7 +507,7 @@ fn wf26_chosen_wordings(
 /// The ability with a value you choose and its use until end of turn replaced by a stand-in bonus, and the words of the
 /// value; `None` unless two steps in a row choose the value and give it, and nothing else names it.
 fn chosen_twin(ability: &Ability) -> Option<(Ability, &'static str)> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let body = value.as_object_mut()?.values_mut().next()?;
     let effects = body.get_mut("effects")?.as_array_mut()?;
     let at = effects
@@ -556,7 +557,7 @@ fn chosen_twin(ability: &Ability) -> Option<(Ability, &'static str)> {
         "duration": "UntilEndOfTurn",
     } });
     effects.remove(at);
-    Some((serde_json::from_value(value).ok()?, words))
+    Some((ability_of(&value).ok()?, words))
 }
 
 /// "Target creature's owner puts it on their choice of the top or bottom of their library.": the owner's choice of the
@@ -610,7 +611,7 @@ fn wf26_top_or_bottom_wordings(
 /// The ability with the owner's choice of the top or the bottom of their library for an object replaced by the move to
 /// the top; `None` unless the choice is the owner's and its two branches move the same object.
 fn top_or_bottom_twin(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let body = value.as_object_mut()?.values_mut().next()?;
     let effects = body.get_mut("effects")?.as_array_mut()?;
     let at = effects
@@ -642,7 +643,7 @@ fn top_or_bottom_twin(ability: &Ability) -> Option<Ability> {
     }
     effects[at + 1] = moved("Top").as_array()?.first()?.clone();
     effects.remove(at);
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// The printed tails of a hand revealed and a card chosen from it: "reveals their hand. You choose a nonland card from
@@ -667,7 +668,7 @@ fn chosen_tails(said: &str) -> Vec<String> {
 /// twin says that card with, the words of the cards discarded, and whether you choose the card. `None` unless one step
 /// reveals the hand of the player who discards next.
 fn revealed_twin(ability: &Ability) -> Option<(Ability, String, String, bool)> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let body = value.as_object_mut()?.values_mut().next()?;
     let effects = body.get_mut("effects")?.as_array_mut()?;
     let at = effects
@@ -720,7 +721,7 @@ fn revealed_twin(ability: &Ability) -> Option<(Ability, String, String, bool)> {
         said.clone()
     };
     effects.remove(at);
-    Some((serde_json::from_value(value).ok()?, said, kind, chosen))
+    Some((ability_of(&value).ok()?, said, kind, chosen))
 }
 
 /// Whether a discard's count is every card of its kind in the hand of the player who discards.

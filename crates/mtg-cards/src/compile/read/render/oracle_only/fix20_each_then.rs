@@ -2,17 +2,15 @@
 //! hand, then returns up to three cards from their graveyard to their hand." The renderers write each step as a sentence
 //! of its own that names every player again.
 
+use crate::compile::read::distinct::Distinct as _;
+
 const NEXT: &str = ". Each player ";
 
 /// Adds, for each wording with exactly one sentence of "each player" right after another sentence of "each player", the
 /// wording with the two joined by ", then".
 pub(super) fn add(texts: &mut Vec<String>) {
     let joined: Vec<String> = texts.iter().filter_map(|text| join(text)).collect();
-    for text in joined {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(joined);
 }
 
 fn join(text: &str) -> Option<String> {

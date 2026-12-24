@@ -6,6 +6,7 @@
 use super::selectors::Form;
 use super::tokens::Reader;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref};
 use crate::trigger::TriggerPattern;
 
@@ -66,7 +67,10 @@ pub(super) fn add(texts: &mut Vec<String>) {
         (" that's attacking you", " attacking you", false),
     ];
     let mut found = Vec::new();
-    for text in texts.iter() {
+    for text in texts
+        .iter()
+        .filter(|text| text.contains(" block") || text.contains(" that's attacking you"))
+    {
         for (from, to, named) in REWORDINGS {
             let Some(at) = text.rfind(from) else {
                 continue;
@@ -97,11 +101,7 @@ pub(super) fn add(texts: &mut Vec<String>) {
             ));
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The words of one of the suffixes above, after "target" only (the other phrases count, join and pluralize the words in

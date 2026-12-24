@@ -1,14 +1,12 @@
 //! Round 13 wordings: a search of a library for "an Aura card and/or an Equipment card", which finds the same cards as
 //! "an Aura card and an Equipment card".
 
+use crate::compile::read::distinct::Distinct as _;
+
 /// Adds the "and/or" wording of each search for two cards of the texts.
 pub(super) fn add(texts: &mut Vec<String>) {
     let found: Vec<String> = texts.iter().filter_map(|text| and_or(text)).collect();
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "Search your library for an Aura card and an Equipment card" as "an Aura card and/or an Equipment card": a search

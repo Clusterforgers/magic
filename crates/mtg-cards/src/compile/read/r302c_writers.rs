@@ -5,6 +5,8 @@
 //! rules of a spell on the stack: can't be countered after a reveal or under X, its damage can't be prevented, and
 //! split second when kicked.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
@@ -16,7 +18,7 @@ use crate::value::{Amount, Cmp, Condition};
 
 /// Adds the wordings of this module for the ability to `texts`, each once.
 pub(super) fn r302c_wordings(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let found = [
@@ -29,11 +31,7 @@ pub(super) fn r302c_wordings(ability: &Ability, texts: &mut Vec<String>) {
         kicked_split_second(&value),
         exile_and_return(&value),
     ];
-    for text in found.into_iter().flatten() {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found.into_iter().flatten());
 }
 
 /// A selector of the data as the typed value.

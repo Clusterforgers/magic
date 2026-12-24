@@ -77,8 +77,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 - [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
-- [ ] (pf1j) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (now 197 s alone and 430 s in a gate; 76 drafts whose wordings explode take 1,570 of its 2,000 CPU-s, each on one core)
-- [ ] (pf1h) No ability has over 2,000 wordings (now up to 34,150; the writers take 80% of judging, and 15,205 of the 31,054 compiled abilities equal one written before), held by the `mtg-cli` example `checker_cost`
+- [ ] (pf1o) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (198 s and 780 CPU-s alone on 4 cores)
+- [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
 - [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
 - [ ] (um4) The interface measure plays the keyboard path, a spectator's table, the boss table and Two-Headed Giant (`docs/ui-measure.md`)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table

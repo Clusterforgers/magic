@@ -4,6 +4,8 @@
 //! turn.") and every permanent with a name ("destroy all permanents named Wirefly").
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::effect::ValueKind;
 use crate::modify::{Duration, Modification};
@@ -188,7 +190,7 @@ fn named_and_revealed(ability: &Ability, texts: &mut Vec<String>) {
 
 /// The ability as JSON with `from` replaced by `to`, read back; `None` when `from` is not in it.
 fn json_twin(ability: &Ability, from: &str, to: &str) -> Option<Ability> {
-    let text = serde_json::to_string(ability).ok()?;
+    let text = text_of(ability)?;
     text.contains(from)
         .then(|| serde_json::from_str(&text.replace(from, to)).ok())
         .flatten()
@@ -309,7 +311,7 @@ fn each_prepared(ability: &Ability, texts: &mut Vec<String>) {
 /// control unless that opponent pays 3 life.": the card that left taken unless its controller pays, written from the twin
 /// that draws a card instead.
 fn stolen_unless_paid(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(text) = serde_json::to_string(ability) else {
+    let Some(text) = text_of(ability) else {
         return;
     };
     let taken = r#""unpaid":[{"Move":{"what":"Triggering","to":{"Battlefield":{"under":"You"}}}}]"#;
@@ -345,7 +347,7 @@ fn stolen_unless_paid(ability: &Ability, texts: &mut Vec<String>) {
 fn from_a_graveyard(ability: &Ability, texts: &mut Vec<String>) {
     let any = json!({"any_player": true}).to_string();
     let any = any.trim_start_matches('{').trim_end_matches('}');
-    let twin = serde_json::to_string(ability).ok().and_then(|text| {
+    let twin = text_of(ability).and_then(|text| {
         text.contains(any)
             .then(|| serde_json::from_str::<Ability>(&text.replace(&format!(",{any}"), "")).ok())
             .flatten()
@@ -372,18 +374,14 @@ fn from_a_graveyard(ability: &Ability, texts: &mut Vec<String>) {
                 &effect[..effect.len() - 1]
             ));
         }
-        for wording in wordings {
-            if !texts.contains(&wording) {
-                texts.push(wording);
-            }
-        }
+        texts.add_new(wordings);
     }
 }
 
 /// "Choose target creature with a counter on it. When that creature dies this turn, return that card to its owner's
 /// hand.": the card that died returned, written from the twin that draws a card instead.
 fn dies_this_turn(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(text) = serde_json::to_string(ability) else {
+    let Some(text) = text_of(ability) else {
         return;
     };
     let returned = r#"[{"Move":{"what":"Triggering","to":"Hand"}}]"#;
@@ -410,7 +408,7 @@ fn dies_this_turn(ability: &Ability, texts: &mut Vec<String>) {
 /// "Change the target of target spell that targets only ~.": a spell with a single target that is the source, written
 /// from the twin with a single target of any kind.
 fn targets_only_this(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(text) = serde_json::to_string(ability) else {
+    let Some(text) = text_of(ability) else {
         return;
     };
     let only = r#"["Spell","SingleTarget",{"Targeting":["This"]}]"#;
@@ -520,7 +518,7 @@ fn becomes_a_type(ability: &Ability, texts: &mut Vec<String>) {
 
 /// "Put an eon counter on ~. Skip your next turn.": the skip said as a sentence of its own, without "you".
 fn skip_after(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(text) = serde_json::to_string(ability) else {
+    let Some(text) = text_of(ability) else {
         return;
     };
     let skip = r#"{"Rule":{"rule":{"Cant":{"who":"You","action":"SkipTurn"}},"duration":"UntilTurnSkipped"}}"#;
@@ -553,7 +551,7 @@ fn each_creature_cant(texts: &mut Vec<String>) {
 /// "X target lands become Forests until end of turn": X targets of one kind given a land type, written as the twin with
 /// one target.
 fn several_lands_become(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(text) = serde_json::to_string(ability) else {
+    let Some(text) = text_of(ability) else {
         return;
     };
     let x = r#""bounds":{"min":"X","max":"X"}"#;
@@ -594,7 +592,7 @@ fn several_lands_become(ability: &Ability, texts: &mut Vec<String>) {
 /// types said after its keywords.
 fn all_creature_types(ability: &Ability, texts: &mut Vec<String>) {
     let all = Value::String("AddAllCreatureTypes".to_owned());
-    let Ok(text) = serde_json::to_string(ability) else {
+    let Some(text) = text_of(ability) else {
         return;
     };
     let mods = [format!(",{all}"), format!("{all},")];
@@ -625,18 +623,18 @@ fn swapped(twin: Option<Ability>, twin_words: &str, words: &str, texts: &mut Vec
     let Some(twin) = twin else {
         return;
     };
-    let found: Vec<String> = crate::compile::written_variants(&twin)
-        .into_iter()
-        .filter(|text| text.matches(twin_words).count() == 1)
-        .map(|text| text.replacen(twin_words, words, 1))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        crate::compile::written_variants(&twin)
+            .into_iter()
+            .filter(|text| text.matches(twin_words).count() == 1)
+            .map(|text| text.replacen(twin_words, words, 1)),
+    );
     texts.extend(found);
 }
 
 /// The ability with every occurrence of one JSON value replaced by another; `None` when it has none.
 fn replaced(ability: &Ability, from: &Value, to: &Value) -> Option<Ability> {
-    let text = serde_json::to_string(ability).ok()?;
+    let text = text_of(ability)?;
     let (from, to) = (from.to_string(), to.to_string());
     text.contains(&from)
         .then(|| serde_json::from_str(&text.replace(&from, &to)).ok())
@@ -657,7 +655,7 @@ fn spell_or_permanent(ability: &Ability, texts: &mut Vec<String>) {
 
 /// "Destroy all permanents named Wirefly": written as the twin that names creatures.
 fn named_permanents(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(text) = serde_json::to_string(ability) else {
+    let Some(text) = text_of(ability) else {
         return;
     };
     let head = r#"{"Each":[{"Named":""#;

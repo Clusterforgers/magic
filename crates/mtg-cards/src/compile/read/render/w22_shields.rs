@@ -3,6 +3,7 @@
 //! damage that would be dealt to you and planeswalkers you control this turn", "prevent all damage that creatures
 //! would deal to players this turn"), one shield per recipient joined in one sentence.
 
+use crate::compile::read::distinct::Distinct as _;
 use mtg_core::card::CardType;
 
 use super::Writer;
@@ -265,11 +266,7 @@ pub fn w22_goad_wordings(texts: &mut Vec<String>) {
             )
         })
         .collect();
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The other wordings of the shields written above: the recipients before or after the sources, "would deal" for
@@ -335,16 +332,15 @@ pub fn w22_wordings(texts: &mut Vec<String>) {
         .filter_map(|text| colors_and_or(text))
         .collect();
     found.extend(joined);
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "black and/or red sources" for "black sources and red sources", the sources of either color or both.
 fn colors_and_or(text: &str) -> Option<String> {
     const COLORS: [&str; 5] = ["white", "blue", "black", "red", "green"];
+    if !text.contains(" sources and ") {
+        return None;
+    }
     COLORS.iter().find_map(|one| {
         COLORS.iter().find_map(|other| {
             let apart = format!("{one} sources and {other} sources");

@@ -3,6 +3,7 @@
 //! is a choice on the target's kind between the move with the counters and the plain move; the ability is written with the
 //! plain move and the sentence about the counters after it.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
@@ -11,7 +12,7 @@ use crate::ability::Ability;
 /// The ability with the plain move in place of the choice, and the sentences about the counters; `None` when the last
 /// effect of the ability (or of its last mode) is not that choice.
 pub fn plain(ability: &Ability) -> Option<(Ability, Vec<String>)> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let effects = value
         .as_object_mut()?
         .values_mut()
@@ -21,7 +22,7 @@ pub fn plain(ability: &Ability) -> Option<(Ability, Vec<String>)> {
     let choice = last.last_mut()?;
     let (plain, sentences) = split(choice)?;
     *choice = plain;
-    Some((serde_json::from_value(value).ok()?, sentences))
+    Some((ability_of(&value).ok()?, sentences))
 }
 
 /// The effect list that ends the ability: the effects themselves, or those of the last mode when the one effect is modal.

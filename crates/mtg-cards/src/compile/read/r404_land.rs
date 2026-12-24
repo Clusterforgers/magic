@@ -8,6 +8,7 @@
 //! type of your choice until end of turn") with the one part changed back, and written from the twin's wordings; the
 //! twin part is chosen so that the printed text cannot hold it.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use super::tokens::same_text;
@@ -323,7 +324,7 @@ pub(super) fn r404_land_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let said = value.to_string();
@@ -343,7 +344,7 @@ pub(super) fn r404_land_wordings(
         {
             continue;
         }
-        let Ok(twin) = serde_json::from_value::<Ability>(twin) else {
+        let Ok(twin) = ability_of(&twin) else {
             continue;
         };
         for text in written(&twin) {

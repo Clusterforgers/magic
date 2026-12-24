@@ -2,6 +2,8 @@
 //! spells during that player's next turn." (Azor, the Lawbringer), a prohibition each opponent gets for their own next
 //! turn, written from the twin whose one step draws a card.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use std::sync::LazyLock;
 
 use serde_json::json;
@@ -102,8 +104,8 @@ fn r4701_rather_from_graveyard(ability: &Ability, texts: &mut Vec<String>) {
             );
             format!("{text}{rider}")
         })
-        .filter(|text| !texts.contains(text))
         .collect();
+    let found = texts.absent(found);
     texts.extend(found);
 }
 
@@ -161,7 +163,7 @@ fn r4701_their_next_turn(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     let spells = format!("{} spells", words.join(" or "));
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(steps) = value
@@ -171,16 +173,16 @@ fn r4701_their_next_turn(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     *steps = json!([{"Draw": {}}]);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let step = format!("each opponent can't cast {spells} during that player's next turn");
-    let found: Vec<String> = crate::compile::written_variants(&twin)
-        .into_iter()
-        .filter(|text| text.matches("draw a card").count() == 1)
-        .map(|text| text.replacen("draw a card", &step, 1))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        crate::compile::written_variants(&twin)
+            .into_iter()
+            .filter(|text| text.matches("draw a card").count() == 1)
+            .map(|text| text.replacen("draw a card", &step, 1)),
+    );
     texts.extend(found);
 }
 

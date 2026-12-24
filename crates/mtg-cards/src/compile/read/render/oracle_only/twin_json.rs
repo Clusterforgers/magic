@@ -2,16 +2,24 @@
 //! plain wording of a simpler ability use it.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::{Shared, ability_of, value_of};
 use serde_json::Value;
 
 /// The ability with `change` applied to its JSON; `None` when `change` finds nothing to change or the result is no ability.
 pub(super) fn twin(
     ability: &Ability,
-    change: impl FnOnce(&mut Value) -> Option<()>,
+    change: impl FnOnce(&mut Shared) -> Option<()>,
 ) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     change(&mut value)?;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
+}
+
+/// The body of a spell, a triggered ability or an activated ability, to read.
+pub(super) fn inner(value: &Value) -> Option<&Value> {
+    ["Spell", "Triggered", "Activated"]
+        .into_iter()
+        .find_map(|key| value.get(key))
 }
 
 /// The body of a spell, a triggered ability or an activated ability.

@@ -4,6 +4,7 @@
 
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::value::Amount;
@@ -41,11 +42,7 @@ pub(super) fn r301b_wordings(
             ));
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The kind of the revealed cards with where they are ("artifact cards in your hand", "creature cards with power 5 or
@@ -145,9 +142,5 @@ pub(super) fn r301b_flip_wordings(texts: &mut Vec<String>) {
                 .map(|head| text.replace(SPLIT, &format!("{head} return it to the battlefield")))
         })
         .collect();
-    for text in joined {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(joined);
 }

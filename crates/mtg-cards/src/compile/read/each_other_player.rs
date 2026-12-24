@@ -2,6 +2,7 @@
 //! `Ref::Opponents`. The sentences are otherwise the same, so both ways go through the readers and writers of the opponents.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 /// The words of the opponents and those of every other player.
 const WORDS: [(&str, &str); 4] = [
@@ -76,12 +77,12 @@ pub(super) fn keep_opponents(ability: &Ability, texts: &mut Vec<String>) {
 }
 
 fn names(ability: &Ability, reference: &str) -> bool {
-    serde_json::to_string(ability).is_ok_and(|json| json.contains(reference))
+    text_of(ability).is_some_and(|json| json.contains(reference))
 }
 
 /// The ability with one reference in the place of the other; `None` when it does not name it.
 fn renamed(ability: &Ability, from: &str, to: &str) -> Option<Ability> {
-    let json = serde_json::to_string(ability).ok()?;
+    let json = text_of(ability)?;
     if !json.contains(from) {
         return None;
     }

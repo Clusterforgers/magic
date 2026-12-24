@@ -2,6 +2,7 @@
 //! (CR 603.4), where T is worded as a spell with the trigger's own targets; a pronoun may stand for the source as T's
 //! subject ("he deals damage ...").
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::json;
 
 use crate::ability::Ability;
@@ -12,12 +13,12 @@ const R5516_HEADS: [&str; 4] = ["Spell", "Triggered", "Activated", "Loyalty"];
 
 /// The ability with only `effects` as its steps.
 pub(super) fn r5516_with_steps(ability: &Ability, effects: &[Effect]) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let key = R5516_HEADS
         .into_iter()
         .find(|key| value.get(*key).is_some())?;
     value[key]["effects"] = json!(effects);
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// The text with its first letter in lower case.

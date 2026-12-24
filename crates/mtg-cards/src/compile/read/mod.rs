@@ -17,6 +17,7 @@
 //! `pronouns` (the wordings that call the card "it"), `where_x` (an amount named after the sentence: "where X is its power"), `zone_moves` (cards returned from a graveyard, a graveyard exiled, a card put from the hand), `render`, and the writers that no template reads: `replacements`, `batches`, `choices`, `static_parts` and `activations`.
 
 mod abilities;
+mod ability_json;
 mod actions;
 mod activations;
 mod among;
@@ -108,6 +109,7 @@ mod df1_pairs;
 mod df1_relative;
 mod df1_texts;
 mod df1_wordings;
+mod distinct;
 mod dk1a_attached;
 mod dk1c5_rooms;
 mod dk1d_by_paying;

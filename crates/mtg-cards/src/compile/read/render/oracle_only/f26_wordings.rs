@@ -7,6 +7,7 @@
 
 use super::super::variants;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::Ref;
 use crate::value::Condition;
@@ -16,34 +17,34 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     if let Some(split) = performed_split(ability) {
         texts.extend(variants(&split));
     }
-    let found: Vec<String> = texts
-        .iter()
-        .flat_map(|text| {
-            [
-                additional(text),
-                another(text),
-                text.contains("you've cast your commander from").then(|| {
-                    text.replace(
-                        "you've cast your commander from",
-                        "you've cast a commander from",
-                    )
-                }),
-                alternative_hand(text),
-                named_first(text),
-                power_of(text),
-                graveyard_owner(text),
-                text.contains("At the beginning of combat on your turn")
-                    .then(|| {
+    let found = texts.absent(
+        texts
+            .iter()
+            .flat_map(|text| {
+                [
+                    additional(text),
+                    another(text),
+                    text.contains("you've cast your commander from").then(|| {
                         text.replace(
-                            "At the beginning of combat on your turn",
-                            "At the beginning of your combat step",
+                            "you've cast your commander from",
+                            "you've cast a commander from",
                         )
                     }),
-            ]
-        })
-        .flatten()
-        .filter(|text| !texts.contains(text))
-        .collect();
+                    alternative_hand(text),
+                    named_first(text),
+                    power_of(text),
+                    graveyard_owner(text),
+                    text.contains("At the beginning of combat on your turn")
+                        .then(|| {
+                            text.replace(
+                                "At the beginning of combat on your turn",
+                                "At the beginning of your combat step",
+                            )
+                        }),
+                ]
+            })
+            .flatten(),
+    );
     texts.extend(found);
 }
 

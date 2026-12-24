@@ -1,6 +1,7 @@
 //! l29-3 events and their results: "whenever you clash" (`Action::Clashed`, won or lost) with "If you won, S." after it,
 //! read off the amount of the clash (1 when the player won), and its writers.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::Value;
 
 use super::tokens::Reader;
@@ -159,10 +160,7 @@ pub(super) fn l293_won_wordings(
     texts: &mut Vec<String>,
 ) {
     let on_clash = matches!(ability, Ability::Triggered { when, .. } if clashes(when));
-    let Some(value) = on_clash
-        .then(|| serde_json::to_value(ability).ok())
-        .flatten()
-    else {
+    let Some(value) = on_clash.then(|| value_of(ability)).flatten() else {
         return;
     };
     let twin = |inline: bool| {

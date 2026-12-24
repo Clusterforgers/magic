@@ -1,14 +1,12 @@
 //! A quoted ability inside another quoted ability: cards write the inner one in single quotes with its period inside
 //! ("gains "{2}, {T}: Create a ... token with 'This token gets +1/+1 for each artifact you control.'"").
 
+use crate::compile::read::distinct::Distinct as _;
+
 /// Adds, for each wording that quotes an ability with a quotation inside it, the wording with the inner quotes single.
 pub(super) fn us38_nested_wordings(texts: &mut Vec<String>) {
     let nested: Vec<String> = texts.iter().filter_map(|text| us38_nested(text)).collect();
-    for text in nested {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(nested);
 }
 
 /// The wording with the quotes inside its outermost quotes single; `None` when nothing is quoted inside a quote.

@@ -9,6 +9,8 @@
 //! a reduction for each creature type that can't reduce the cost by more than {5}, and a Case solved with seven lands
 //! that lets its controller look at and play from the top of their library.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::selectors::{Form, phrase_text};
@@ -17,15 +19,11 @@ use crate::refs::Selector;
 
 /// Adds the wordings of this module for the ability to `texts`, each once.
 pub(super) fn r305b_wordings(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let found = [fixed(&value), counters_define(&value), legend_rule(&value)];
-    for text in found.into_iter().flatten() {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found.into_iter().flatten());
 }
 
 /// The two abilities of one sentence: "~ must be blocked by exactly one creature if able."

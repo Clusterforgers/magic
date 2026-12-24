@@ -3,6 +3,7 @@
 //! counters it had on it", "Create X 2/2 ... tokens, where X is the total number of rad counters among players." and
 //! "Put X +1/+1 counters on it, where X is the number of growth counters on ~."
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::Value;
 
 use super::super::super::counters::kind_text;
@@ -13,7 +14,7 @@ use crate::value::Amount;
 
 /// The wordings of an ability with one count of counters as its amount; `bodies` writes the ability with X in its place.
 pub(super) fn wordings(ability: &Ability, bodies: impl Fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(json) = serde_json::to_value(ability) else {
+    let Some(json) = value_of(ability) else {
         return Vec::new();
     };
     let mut found = Vec::new();
@@ -34,7 +35,7 @@ pub(super) fn wordings(ability: &Ability, bodies: impl Fn(&Ability) -> Vec<Strin
     if !replace(&mut replaced, count, &x) {
         return Vec::new();
     }
-    let Ok(replaced) = serde_json::from_value::<Ability>(replaced) else {
+    let Ok(replaced) = ability_of(&replaced) else {
         return Vec::new();
     };
     let tail = format!(", where X is {said}.");

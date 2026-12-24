@@ -7,6 +7,7 @@
 use super::render::capitalize;
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::cost::{Cost, CostItem};
 use crate::effect::Effect;
 use crate::keyword::Keyword;
@@ -199,9 +200,5 @@ pub(super) fn gn1ct_own_cost_wordings(
             }
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }

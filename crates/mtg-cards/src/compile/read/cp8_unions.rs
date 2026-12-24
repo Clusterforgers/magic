@@ -10,6 +10,7 @@
 //! a verb of one object stands for the same verb of several, and two objects alone each get the change ("This creature
 //! and enchanted creature each get +1/+1").
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -75,7 +76,7 @@ pub(super) fn cp8_union_wordings(
     if !texts.is_empty() || super::written_memo::in_parts() {
         return;
     }
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     // More than three changes the print says in parts the writers join; each group alone would write them all again.

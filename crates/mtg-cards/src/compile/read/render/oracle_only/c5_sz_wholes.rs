@@ -3,6 +3,7 @@
 //! number of creatures attacking them.").
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::value_of;
 use std::sync::LazyLock;
 
 /// The abilities, as JSON, each with its wording.
@@ -79,7 +80,7 @@ static C5_SZ_SHAPES: LazyLock<Vec<(serde_json::Value, &str)>> = LazyLock::new(||
 
 /// Adds the wording of an ability that one of the entries matches whole.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(data) = serde_json::to_value(ability) else {
+    let Some(data) = value_of(ability) else {
         return;
     };
     for (shape, text) in C5_SZ_SHAPES.iter() {

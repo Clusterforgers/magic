@@ -6,6 +6,8 @@
 
 use super::super::super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
 use crate::trigger::TriggerPattern;
@@ -21,7 +23,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// "you may pay one or more {E}. If you do, create an X/X ... token ..., where X is the amount of {E} paid this way.": a
 /// payment of X energy with X at least 1 whose one paid step makes X/X tokens, written from the twin that pays X life.
 fn r4707_one_or_more_energy(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(steps) = value
@@ -58,7 +60,7 @@ fn r4707_one_or_more_energy(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     pay.insert("cost".to_owned(), serde_json::json!([{"PayLife": "X"}]));
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let found: Vec<String> = crate::compile::written_variants(&twin)
@@ -73,8 +75,8 @@ fn r4707_one_or_more_energy(ability: &Ability, texts: &mut Vec<String>) {
                 )
             })
         })
-        .filter(|text| !texts.contains(text))
         .collect();
+    let found = texts.absent(found);
     texts.extend(found);
 }
 
@@ -128,12 +130,12 @@ fn r4707_activated(ability: &Ability, texts: &mut Vec<String>) {
     }
     let destroyed = format!("Destroy each {each}.");
     let sacrificed = format!("Each {each} is sacrificed by its controller.");
-    let found: Vec<String> = crate::compile::written_variants(&twin)
-        .into_iter()
-        .filter(|text| text.matches(&destroyed).count() == 1)
-        .map(|text| text.replace(&destroyed, &sacrificed))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        crate::compile::written_variants(&twin)
+            .into_iter()
+            .filter(|text| text.matches(&destroyed).count() == 1)
+            .map(|text| text.replace(&destroyed, &sacrificed)),
+    );
     texts.extend(found);
 }
 

@@ -6,6 +6,7 @@
 use super::render::capitalize;
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::modify::Modification;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
 
@@ -34,11 +35,7 @@ fn sources(of: &Selector) -> Vec<String> {
         let name = every.replace(" not named ~", " that don't have the same name as ~");
         more.extend([every, it, name]);
     }
-    for text in more {
-        if !found.contains(&text) {
-            found.push(text);
-        }
-    }
+    found.add_new(more);
     found
 }
 

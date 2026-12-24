@@ -1,6 +1,7 @@
 //! An entry with counters under a condition: "This creature enters with a +1/+1 counter on it if you attacked this
 //! turn." The replacement is written without its condition and the condition follows as "if ...".
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -10,7 +11,7 @@ use crate::value::Condition;
 
 /// Adds the wordings of an entry with counters whose replacement has a condition.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(inner) = value.get_mut("Replacement").and_then(Value::as_object_mut) else {
@@ -27,7 +28,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     let facts = w16a_condition_words(&condition);
-    for text in wordings(value) {
+    for text in wordings(&value) {
         let Some(body) = text.strip_suffix('.').filter(|body| !body.contains('.')) else {
             continue;
         };

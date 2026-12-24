@@ -4,6 +4,7 @@
 //! blue Fish creature token." The exile and the reward are worded as triggers of their own and joined by the two
 //! sentences between them.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::super::super::r6d_kind::all_texts;
@@ -22,7 +23,7 @@ struct Shape {
 /// Adds the wordings of a trigger that exiles a card, may put it onto the battlefield when it is of a kind, and rewards
 /// the player when they do not.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let Some(shape) = shape(&value) else {

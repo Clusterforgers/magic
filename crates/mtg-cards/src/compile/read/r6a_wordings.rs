@@ -4,6 +4,8 @@
 //! B", cycling discards the card). A row never drops a word that carries meaning.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
+use crate::compile::read::distinct::Distinct as _;
 use crate::trigger::TriggerPattern;
 
 /// The most wordings the rows add to one ability: the rows chain, and a long text could otherwise multiply them.
@@ -120,21 +122,20 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Ability::Triggered { when, .. } = ability else {
         return;
     };
-    let json = serde_json::to_string(ability).unwrap_or_default();
-    let mut fresh: Vec<String> = texts.clone();
-    let mut added = 0;
-    while !fresh.is_empty() && added < LIMIT {
-        let mut next: Vec<String> = Vec::new();
-        for text in &fresh {
-            for found in rewrites(text, when, &json) {
-                if added < LIMIT && !texts.contains(&found) && !next.contains(&found) {
-                    next.push(found);
-                    added += 1;
-                }
-            }
-        }
-        texts.extend(next.iter().cloned());
-        fresh = next;
+    let json = text_of(ability).unwrap_or_default();
+    // The wordings of the last round, at the end of the list, are the ones to rewrite.
+    let mut fresh = 0;
+    let mut left = LIMIT;
+    while fresh < texts.len() && left > 0 {
+        let next = texts.first_new(
+            left,
+            texts[fresh..]
+                .iter()
+                .flat_map(|text| rewrites(text, when, &json)),
+        );
+        fresh = texts.len();
+        left -= next.len();
+        texts.extend(next);
     }
 }
 

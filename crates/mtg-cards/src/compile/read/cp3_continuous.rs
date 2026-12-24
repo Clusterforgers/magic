@@ -5,6 +5,7 @@
 //! whether it matches ("~ is equipped"), a count in a selector is the count compared ("there are exactly three tide
 //! counters on ~"), and a creature an Aura enchants is a creature without saying so.
 
+use crate::compile::read::distinct::Distinct as _;
 use mtg_core::card::{CardType, Subtype};
 use mtg_core::color::Color;
 
@@ -175,11 +176,7 @@ fn cp3_static_wordings(ability: &Ability, texts: &mut Vec<String>) {
         .filter(|text| text.contains("~ has ") && text.contains(" on it"))
         .flat_map(|text| [" on him", " on her"].map(|own| text.replacen(" on it", own, 1)))
         .collect();
-    for text in found.into_iter().chain(named) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found.into_iter().chain(named));
 }
 
 /// "it gets +1/+1", "it's goaded": the sentence with "it" for its subject.

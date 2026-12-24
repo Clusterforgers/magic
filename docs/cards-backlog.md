@@ -230,7 +230,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (df1h) A union of two colors outside a target reads back as printed before the noun ("each white and/or blue creature", "Red creature spells and green creature spells"): Ember Gale, Evaporate, High Seas, Irini Sengir, Murkfiend Liege, Sacred Knight, Abomination
 - [ ] (gf1a) What dealt damage reads back as printed: "that source's controller" (Flameblade Angel), "that player" for a source an opponent controls (Michiko Konda), "exile that creature until ~ leaves" (Hixus), "return one of them" (Kaito, Dancing Shadow)
 - [ ] (df1i) Right drafts of cards players marked that no writer words: Lazav, Dimir Mastermind ("you may have ~ become a copy of that card, except"), Mutational Advantage ("dealt to those permanents")
-- [ ] (df1j) The checker reads Spinal Embrace (over ten minutes) and Birthing Ritual (one minute) in seconds
+- [ ] (df1k) Spinal Embrace writes in a few seconds (31 s for 717,904 wordings: each wording of its delayed trigger stands with each of the steps before it through every writer)
 - [ ] (t20c-a) A card named like the source as an amount ("for each card named ~ in each graveyard") and the mana sentence "Add {R}{R}, then add {R} for each ...": Rite of Flame
 - [ ] (t20c-b) A writer for "Its controller can't cast spells this turn" after a counter (Render Silent)
 - [ ] (t19c-b) "Choose a creature type" while a spell resolves (Kindred Dominance, Crippling Fear, Distant Melody, Harmonized Crescendo): readers and writers for the choice the resolving spell keeps (`ChooseValue` as `chosen`, `ChosenAs`)

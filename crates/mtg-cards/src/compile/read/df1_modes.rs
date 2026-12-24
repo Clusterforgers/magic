@@ -3,6 +3,7 @@
 //! alone, and the product of every mode's bullets is cut short, so a mode the late writers word differently is said
 //! here one mode at a time.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -86,7 +87,7 @@ fn alone_lines(mode: &Value, last: bool, written: fn(&Ability) -> Vec<String>) -
 
 /// The modes of an ability whose one effect is a choice of modes with no targets of its own.
 fn modes(ability: &Ability) -> Option<Vec<Value>> {
-    let value = serde_json::to_value(ability).ok()?;
+    let value = value_of(ability)?;
     let (_, body) = value.as_object()?.iter().next()?;
     if body
         .get("targets")

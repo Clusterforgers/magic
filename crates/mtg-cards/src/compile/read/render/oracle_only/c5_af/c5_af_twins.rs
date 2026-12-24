@@ -246,7 +246,7 @@ fn c5_af_twin(ability: &Ability, twin: &C5AfTwin) -> Option<Ability> {
     let mut json = c5_af_json(ability);
     for (from, to) in twin.rules {
         json.contains(from).then_some(())?;
-        json = json.replace(from, to);
+        json = json.replace(from, to).into();
     }
     let mut plain = c5_af_parse(&json)?;
     if let Some(condition) = twin.drop_if {

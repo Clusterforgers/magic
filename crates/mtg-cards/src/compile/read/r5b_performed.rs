@@ -3,13 +3,14 @@
 //! `If` of `Performed` (or of its negation) the writers word. The ability is rewritten to that form and worded again,
 //! so only the step that binds the name, directly before the `If`, links it.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
 
 /// The wordings of the ability with each such `If` rewritten to `Performed`, or nothing when none is.
 pub(super) fn variants(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let targets = value
@@ -21,7 +22,7 @@ pub(super) fn variants(ability: &Ability, written: fn(&Ability) -> Vec<String>) 
     if !rewrite(&mut value, &targets) {
         return Vec::new();
     }
-    serde_json::from_value::<Ability>(value).map_or_else(|_| Vec::new(), |normal| written(&normal))
+    ability_of(&value).map_or_else(|_| Vec::new(), |normal| written(&normal))
 }
 
 /// Rewrites every effect list of the ability; whether one changed.

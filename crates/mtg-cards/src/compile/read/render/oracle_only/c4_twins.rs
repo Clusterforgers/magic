@@ -7,6 +7,7 @@ use super::super::super::amounts::count_word;
 use super::super::written_variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::compile::read::ability_json::Shared;
 use serde_json::{Value, json};
 
 /// One edit of a twin's wording into the card's.
@@ -84,7 +85,7 @@ fn apply(edit: &Edit, text: &str) -> Option<String> {
 /// The JSON of the ability changed by `change`, read back as the twin.
 fn made(
     ability: &Ability,
-    change: impl FnOnce(&mut Value) -> Option<()>,
+    change: impl FnOnce(&mut Shared) -> Option<()>,
     edits: Vec<Edit>,
 ) -> Option<Made> {
     Some((twin(ability, change)?, edits))

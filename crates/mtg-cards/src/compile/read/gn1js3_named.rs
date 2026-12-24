@@ -3,6 +3,7 @@
 //! gain 1 life.", "If it was a creature card, ..."), "you" for a step the controller does ("If you exiled a land card
 //! this way, ...", "If you sacrifice an Island this way, ..."), and the one card's opposite kind said as "Otherwise".
 
+use crate::compile::read::ability_json::value_of;
 use std::collections::HashSet;
 
 use serde_json::{Value, json};
@@ -175,7 +176,7 @@ pub(super) fn gn1js3_named_wordings(ability: &Ability, texts: &mut Vec<String>) 
     if !texts.iter().any(|text| text.contains(" this way")) {
         return;
     }
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let targets = ability.targets();

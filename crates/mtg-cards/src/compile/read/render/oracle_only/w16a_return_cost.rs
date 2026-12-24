@@ -1,6 +1,7 @@
 //! The card returned to its owner's hand as the cost: "Return this enchantment to its owner's hand: Regenerate target
 //! creature." The ability is written with the sacrifice of the card as its cost and the words are swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -8,7 +9,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of an activated ability whose one cost returns the card itself to its owner's hand.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(cost) = value
@@ -30,7 +31,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     *part = json!("SacrificeSelf");
-    for text in wordings(value) {
+    for text in wordings(&value) {
         if let Some(rest) = text.strip_prefix("Sacrifice ~: ") {
             texts.push(format!("Return ~ to its owner's hand: {rest}"));
         }

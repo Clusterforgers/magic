@@ -2,6 +2,8 @@
 //! of its own that opens with "Then". A condition or a choice covers its whole sentence ("If you control an Island, draw a
 //! card, then discard a card"), so a step after it that always happens keeps its own sentence.
 
+use crate::compile::read::distinct::Distinct as _;
+
 /// Adds, for each wording with one sentence that opens with "Then", the wording with that sentence joined by ", then".
 pub(super) fn add(texts: &mut Vec<String>) {
     let joined: Vec<String> = texts
@@ -12,8 +14,8 @@ pub(super) fn add(texts: &mut Vec<String>) {
             (!covers_more(before) || after.starts_with("if "))
                 .then(|| format!("{before}, then {after}"))
         })
-        .filter(|text| !texts.contains(text))
         .collect();
+    let joined = texts.absent(joined);
     texts.extend(joined);
 }
 

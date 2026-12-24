@@ -6,6 +6,10 @@ const COLORS: [&str; 5] = ["white", "blue", "black", "red", "green"];
 
 /// The text with each run of three colors joined as a list, if it has one.
 fn listed(text: &str) -> Option<String> {
+    let named = |color: &&str| text.contains(*color);
+    if COLORS.into_iter().filter(named).count() < 3 {
+        return None;
+    }
     let mut out = text.to_owned();
     for (a, first) in COLORS.iter().enumerate() {
         for (b, second) in COLORS.iter().enumerate().filter(|(b, _)| *b != a) {

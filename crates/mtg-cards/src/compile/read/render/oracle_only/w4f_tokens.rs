@@ -3,6 +3,8 @@
 //! power and toughness ("create a colorless Sculpture artifact creature token with "This token's power and toughness
 //! are each equal to ..."").
 
+use crate::compile::read::distinct::once;
+
 /// The opening of an ability in quotes that a token has.
 const W4F_QUOTED: &str = "token with \"";
 
@@ -14,12 +16,12 @@ pub(super) fn add(texts: &mut Vec<String>) {
         let called = w4f_this_token(&named);
         let bare = w4f_unsized(&called);
         for worded in [named, called, bare] {
-            if worded != *text && !said.contains(&worded) {
+            if worded != *text {
                 said.push(worded);
             }
         }
     }
-    texts.extend(said);
+    texts.extend(once(said));
 }
 
 /// `token with "Q" named N` as `token named N with "Q"`; the text itself when it has no name after the quotes.

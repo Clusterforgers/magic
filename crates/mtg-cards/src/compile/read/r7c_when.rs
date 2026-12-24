@@ -3,6 +3,7 @@
 //! "If you're the monarch, ... instead" reads back whichever way the rule holds the test. A count of what the step before
 //! sacrificed or exiled, one or more, is "you do" in the same way.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -205,15 +206,15 @@ fn merge_all(value: &mut Value) -> bool {
 /// The ability with each step and its replacement joined ("S1. If C, instead S2."), its conditions held as numbers
 /// replaced first; `None` when it has no such pair.
 pub(super) fn r7c_instead(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     replace(&mut value);
     merge_all(&mut value).then_some(())?;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// The ability with each comparison of the number of a condition replaced by the condition; `None` when it has none.
 pub(super) fn r7c_unwrapped(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     replace(&mut value).then_some(())?;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }

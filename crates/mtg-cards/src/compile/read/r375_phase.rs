@@ -4,6 +4,8 @@
 //! player.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::{Duration, GameRule, Prohibited};
 use crate::refs::Ref;
@@ -65,7 +67,7 @@ const HELD: [(&str, Duration); 6] = [
 
 /// The ability with the hold set on its last step, a phase-out with none; `None` when its last step is no such phase-out.
 fn holding(ability: &Ability, held: Option<Duration>) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let effects = value
         .as_object_mut()?
         .values_mut()
@@ -81,7 +83,7 @@ fn holding(ability: &Ability, held: Option<Duration>) -> Option<Ability> {
     (own.is_some() != held.is_some()).then_some(())?;
     *own = held;
     *last = serde_json::to_value(step).ok()?;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// "S. Until the end of your next turn, they can't phase in.": read from S, whose last step is the phase-out.
@@ -153,11 +155,7 @@ pub(super) fn r375_held_wordings(
                 ))
             })
             .collect();
-        for text in more {
-            if !twins.contains(&text) {
-                twins.push(text);
-            }
-        }
+        twins.add_new(more);
     }
     for text in twins {
         for (sentence, own) in &HELD {

@@ -7,6 +7,8 @@
 //! 603.12, 608.2c). A step after a payment that counts the same number as the payment says "that many".
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use crate::cost::{Cost, CostItem};
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
@@ -347,21 +349,15 @@ pub(super) fn cp1_wordings(
     let Some(plain) = cp1_unowned(ability) else {
         return;
     };
-    for text in written(&plain) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(written(&plain));
 }
 
 /// The ability with "owned by you" left out of each search of your own zones; `None` when no search names it.
 fn cp1_unowned(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let mut changed = false;
     cp1_unown(&mut value, &mut changed);
-    changed
-        .then(|| serde_json::from_value(value).ok())
-        .flatten()
+    changed.then(|| ability_of(&value).ok()).flatten()
 }
 
 /// Leaves `{"OwnedBy":"You"}` out of the filter of every search the payer makes of their own zones in the value.

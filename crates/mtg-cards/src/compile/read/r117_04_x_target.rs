@@ -5,6 +5,7 @@
 //! only payment that does anything is the target's own mana value. The ability pays {1} once for each point of it.
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::cost::Cost;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, TargetSpec, Targetable};
@@ -125,11 +126,7 @@ pub(super) fn r117_04_sized_wordings(
             *targets = with_x;
             effects.clone_from(&worded);
         }
-        for text in written(&twin) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written(&twin));
     }
 }
 

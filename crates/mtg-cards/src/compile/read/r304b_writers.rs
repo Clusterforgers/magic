@@ -2,6 +2,9 @@
 //! only attack alone."), three rules of the attached permanent in one sentence, Animate Dead's trigger with the card put
 //! onto the battlefield tapped, and the upkeep payment of the enchanted creature's controller that untaps it.
 
+use crate::compile::read::ability_json::value_of;
+use std::sync::LazyLock;
+
 use serde_json::{Value, json};
 
 use super::tokens::same_text;
@@ -29,6 +32,14 @@ const R304B_TAILS: &[(&str, &str)] = &[(
     "its activated abilities can't be activated unless they're mana abilities",
 )];
 
+/// The rows of [`R304B_TAILS`] by their rules, parsed once.
+static R304B_TAIL_VALUES: LazyLock<Vec<(Value, &str)>> = LazyLock::new(|| {
+    R304B_TAILS
+        .iter()
+        .filter_map(|(json, tail)| Some((serde_json::from_str(json).ok()?, *tail)))
+        .collect()
+});
+
 /// Every wording of three abilities as one sentence about the attached permanent: the first two as their pair writes
 /// them, then the third after a comma (Bound in Gold), or the card's own three rules of combat (`r371_owner`); empty for
 /// any other three.
@@ -48,10 +59,7 @@ pub fn r304b_triple_texts(first: &Ability, second: &Ability, third: &Ability) ->
     let Ok(value) = serde_json::to_value(third) else {
         return Vec::new();
     };
-    let Some((_, tail)) = R304B_TAILS
-        .iter()
-        .find(|(json, _)| serde_json::from_str::<Value>(json).ok().as_ref() == Some(&value))
-    else {
+    let Some((_, tail)) = R304B_TAIL_VALUES.iter().find(|(row, _)| *row == value) else {
         return Vec::new();
     };
     let mut texts = Vec::new();
@@ -104,7 +112,7 @@ pub(super) fn r304b_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     if value == r304b_tapped_rules() {

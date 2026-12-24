@@ -6,6 +6,7 @@
 //! after this one. At the beginning of that turn's end step, you lose the game."). A delayed trigger at a step is
 //! `w4d_later`'s and `w5c_later`'s.
 
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::twin_json::{inner_mut, lowered};
@@ -25,7 +26,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         found.push(text);
     }
     found.extend(event_later(&value, &effects));
-    found.retain(|text| !texts.contains(text));
+    found = texts.absent(found);
     found.sort();
     found.dedup();
     texts.extend(found);
@@ -190,7 +191,7 @@ fn sentences(when: &Value, later: &Value, once: bool, this_turn: bool) -> Vec<St
     if event_heads.is_empty() {
         return Vec::new();
     }
-    let bodies: Vec<String> = wordings(json!({ "Triggered": { "when": when, "effects": later } }))
+    let bodies: Vec<String> = wordings(&json!({ "Triggered": { "when": when, "effects": later } }))
         .iter()
         .filter_map(|text| {
             event_heads
@@ -261,7 +262,7 @@ fn noun(target: &Value) -> String {
 
 /// The target as the renderers name it ("target creature you control").
 fn described(targets: &[Value], reference: &Value) -> Vec<String> {
-    wordings(json!({ "Spell": { "targets": targets, "effects": [{ "Destroy": { "what": reference } }] } }))
+    wordings(&json!({ "Spell": { "targets": targets, "effects": [{ "Destroy": { "what": reference } }] } }))
         .iter()
         .filter_map(|text| text.strip_prefix("Destroy ")?.strip_suffix('.'))
         .map(lowered)

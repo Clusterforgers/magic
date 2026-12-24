@@ -4,10 +4,11 @@
 use super::super::variants;
 use super::twin_json::{lowered, twin};
 use crate::ability::Ability;
+use crate::compile::read::ability_json::value_of;
 
 /// The points over the starting life total that the condition asks for.
 fn margin(ability: &Ability) -> Option<i64> {
-    let value = serde_json::to_value(ability).ok()?;
+    let value = value_of(ability)?;
     let compare = value.get("Static")?.get("condition")?.get("Compare")?;
     if compare.get("left")?.get("Life")? != "You" || compare.get("op")? != "Ge" {
         return None;

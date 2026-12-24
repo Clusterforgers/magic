@@ -1,6 +1,8 @@
 //! A card that is a person calls itself "he" or "she" where the renderers write "it" and "~": "put a +1/+1 counter on
 //! him. He gains indestructible until end of turn", "~ enters with a +1/+1 counter on him for each time he was kicked".
 
+use crate::compile::read::distinct::once;
+
 /// The words after which "it" is an object ("on it", "to it").
 const W4F_PREPOSITIONS: [&str; 9] = [
     "on", "to", "from", "with", "of", "at", "onto", "into", "for",
@@ -21,12 +23,12 @@ pub(super) fn add(texts: &mut Vec<String>) {
     for text in texts.iter().filter(|text| text.contains('~')) {
         for pronouns in W4F_GENDERS {
             let worded = w4f_gendered(text, pronouns);
-            if worded != *text && !said.contains(&worded) {
+            if worded != *text {
                 said.push(worded);
             }
         }
     }
-    texts.extend(said);
+    texts.extend(once(said));
 }
 
 /// The text with "it", "its", "itself" and each "~" after the first that follows a preposition in the given pronouns.

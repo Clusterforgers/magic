@@ -11,6 +11,7 @@ use super::counters::kind_text;
 use super::tokens::same_text;
 use crate::ability::Ability;
 use crate::compile::ClauseKind;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Ref, ZoneKind};
 use crate::trigger::{ReplaceBy, ReplaceWhen};
@@ -251,11 +252,7 @@ pub(super) fn r5507_wordings(
             found.extend(whole_texts(&head, roll, steps, written));
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The roll a sentence starts with ("roll X six-sided dice", "roll X d6, where X is ..."): its faces, its number of

@@ -3,6 +3,7 @@
 //! of an event, "If it was an artifact" after a return, "your commander" and "Do this only once each turn."
 
 use crate::ability::{Ability, Limit};
+use crate::compile::read::ability_json::text_of;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Targetable};
 use crate::trigger::TriggerPattern;
@@ -66,8 +67,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 }
 
 /// The rules as JSON, which the guards search for the shape they want.
-fn json(ability: &Ability) -> String {
-    serde_json::to_string(ability).unwrap_or_default()
+fn json(ability: &Ability) -> std::rc::Rc<str> {
+    text_of(ability).unwrap_or_default()
 }
 
 fn damaging_trigger(ability: &Ability) -> bool {

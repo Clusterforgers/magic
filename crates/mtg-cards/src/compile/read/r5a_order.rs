@@ -4,6 +4,7 @@
 //! "creature card from your graveyard"). A list of "or" (`AnyOf`) keeps its order, the order of the words, except a
 //! list of card types, which the Oracle text names in alphabetical order.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -43,23 +44,23 @@ const NAMES: &[&str] = &["as", "rest_as", "revealed_as", "Bound", "ChosenAs"];
 /// The ability with its selectors in the order of the readers and its numbered bindings ("kept2") under the names
 /// the readers give them ("kept"); `None` when nothing changes.
 pub fn canonical(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let moved = reorder(&mut value, false);
     let renamed = rename(&mut value);
     if !moved && !renamed {
         return None;
     }
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// The ability with only its numbered bindings renamed, its selectors left in the order they have: a writer that reads a
 /// zone before the other words of a selector needs the order as given.
 pub fn renamed(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     if !rename(&mut value) {
         return None;
     }
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// Every string of the value, with whether it sits under a key of [`NAMES`].

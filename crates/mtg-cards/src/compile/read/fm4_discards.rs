@@ -2,6 +2,7 @@
 //! exiled instead is still discarded). An amount that looks for them only in graveyards is another count, so it keeps
 //! only the wordings that say "graveyard".
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -14,7 +15,7 @@ pub(super) fn fm4_say_graveyard(ability: &Ability, texts: &mut Vec<String>) {
     if texts.iter().all(|text| text.contains("graveyard")) {
         return;
     }
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let mut names = Vec::new();

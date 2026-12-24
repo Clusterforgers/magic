@@ -10,6 +10,7 @@ use super::render::capitalize;
 use super::selectors::{Form, phrase_text};
 use super::subtypes::plural_subtype;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::cost::CostItem;
 use crate::modify::{Blocking, CombatQuirk, GameRule, Modification};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
@@ -472,11 +473,7 @@ pub(super) fn r303c_wordings(
     found.extend(joined_statics(ability, written));
     found.extend(attacking_kind(ability, written));
     found.extend(named_tokens(texts));
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
     let Some((twin, held)) = unconditioned(ability) else {
         return;
     };

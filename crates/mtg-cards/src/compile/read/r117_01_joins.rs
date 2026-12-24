@@ -5,6 +5,7 @@
 use super::effects::templates;
 use super::tokens::Reader;
 use crate::ability::Ability;
+use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::effect::Effect;
 use crate::refs::Ref;
 
@@ -96,7 +97,7 @@ pub(super) fn r117_you_wordings(texts: &[String]) -> Vec<String> {
 /// The wordings of an ability whose last two instructions tap or untap its one target and put counters on it: the
 /// wordings of the ability without the counters, each with " and put <counters> on it" before its period.
 pub(super) fn r117_join_wordings(ability: &Ability) -> Vec<String> {
-    let Ok(mut json) = serde_json::to_value(ability) else {
+    let Some(mut json) = value_of(ability) else {
         return Vec::new();
     };
     // A clause of several chapters pairs with its first chapter only (roadmap sa23a), so a chapter stays unwritten.
@@ -133,7 +134,7 @@ pub(super) fn r117_join_wordings(ability: &Ability) -> Vec<String> {
     let Some(counters) = super::counters::text(counter, count) else {
         return Vec::new();
     };
-    let Ok(without) = serde_json::from_value::<Ability>(json) else {
+    let Ok(without) = ability_of(&json) else {
         return Vec::new();
     };
     super::render::variants(&without)

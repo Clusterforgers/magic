@@ -8,6 +8,7 @@ use super::counters;
 use super::g9c_blocks::g9c_happening;
 use super::selectors::{Form, phrase, phrase_text};
 use super::tokens::Reader;
+use crate::compile::read::distinct::Distinct as _;
 use crate::keyword::Keyword;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::trigger::{Step, TriggerPattern, untapped_words};
@@ -1206,14 +1207,11 @@ pub(super) fn both_conditions_texts(condition: &Condition) -> Vec<String> {
     }
     let firsts = ["it's on the battlefield", "~ is on the battlefield"];
     let mut seconds: Vec<String> = condition_text(second).into_iter().collect();
-    for text in super::conditional::condition_texts(second)
-        .into_iter()
-        .chain(super::statics::control_texts(second))
-    {
-        if !seconds.contains(&text) {
-            seconds.push(text);
-        }
-    }
+    seconds.add_new(
+        super::conditional::condition_texts(second)
+            .into_iter()
+            .chain(super::statics::control_texts(second)),
+    );
     firsts
         .iter()
         .flat_map(|one| {

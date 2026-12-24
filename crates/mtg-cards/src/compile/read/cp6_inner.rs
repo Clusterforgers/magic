@@ -6,6 +6,7 @@
 //! graveyard". A source that remembers what its own step exiled keeps the link of linked abilities (CR 607.2a), which
 //! the card never words. "Up to one" chosen by the first step of "you may" is "a": choosing none is declining.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use std::borrow::Cow;
 
 use serde_json::{Value, json};
@@ -97,8 +98,8 @@ fn cp6_twin(ability: &Ability) -> Option<(Ability, Named)> {
     if !cp6_candidate(cp6_steps(ability)?) {
         return None;
     }
-    let mut value = serde_json::to_value(ability).ok()?;
-    let Value::Object(outer) = &mut value else {
+    let mut value = value_of(ability)?;
+    let Value::Object(outer) = &mut *value else {
         return None;
     };
     let body = outer.values_mut().next()?;
@@ -121,7 +122,7 @@ fn cp6_twin(ability: &Ability) -> Option<(Ability, Named)> {
     if *body == before {
         return None;
     }
-    let twin: Ability = serde_json::from_value(value).ok()?;
+    let twin: Ability = ability_of(&value).ok()?;
     Some((twin, named))
 }
 

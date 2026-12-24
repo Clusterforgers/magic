@@ -1,6 +1,7 @@
 //! A target that deals damage to itself: "Target creature deals damage to itself equal to its power." The ability is
 //! written with the damage dealt to a second target of the same kind and the words of that target become "itself".
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -11,7 +12,7 @@ const W13A_EQUAL: &str = "deals damage equal to ";
 
 /// Adds the wordings of an ability with one target whose one damage effect has the target as source and recipient.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(inner) = value
@@ -44,7 +45,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     }
     damage["to"] = json!({"Target": 1});
     inner["targets"] = json!([target.clone(), target]);
-    texts.extend(wordings(value).iter().filter_map(|text| w13a_said(text)));
+    texts.extend(wordings(&value).iter().filter_map(|text| w13a_said(text)));
 }
 
 /// "X deals damage equal to A to target creature." as "X deals damage to itself equal to A."

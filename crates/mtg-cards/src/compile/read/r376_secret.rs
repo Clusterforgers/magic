@@ -2,6 +2,8 @@
 //! Then those numbers are revealed. Each player with the highest number loses that much life."), each read as a fixed
 //! list of effects and written back from it word for word.
 
+use std::sync::LazyLock;
+
 use super::tokens::Reader;
 use crate::effect::Effect;
 
@@ -87,7 +89,7 @@ const R115_VOTERS_DILEMMA: Whole = Whole {
     rules: r#"[{"Vote":{"options":{"Of":{"Each":[{"Type":"Creature"}]}},"secret":true,"as":"most","up_to":true}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"most"},"selector":[],"op":"Eq","right":0}},"then":[{"Draw":{"who":"EachPlayer"}}],"otherwise":[{"Destroy":{"what":{"Bound":"most"}}}]}}]"#,
 };
 
-const WHOLES: [Whole; 7] = [
+static WHOLES: [Whole; 7] = [
     HIGHEST_NUMBER,
     VOTES_DRAW,
     VOTES_DAMAGE,
@@ -97,14 +99,17 @@ const WHOLES: [Whole; 7] = [
     R115_VOTERS_DILEMMA,
 ];
 
-/// The effects of a text.
-fn effects(whole: &Whole) -> Option<Vec<Effect>> {
-    serde_json::from_str(whole.rules).ok()
-}
+/// The texts with their effects, parsed once.
+static PARSED: LazyLock<Vec<(&'static Whole, Vec<Effect>)>> = LazyLock::new(|| {
+    WHOLES
+        .iter()
+        .filter_map(|whole| Some((whole, serde_json::from_str(whole.rules).ok()?)))
+        .collect()
+});
 
 /// Reads one of the texts whole, leaving its final period.
 pub(super) fn r376_secret(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
-    WHOLES.iter().find_map(|whole| {
+    PARSED.iter().find_map(|(whole, effects)| {
         r.attempt(|r| {
             let (last, head) = whole.sentences.split_last()?;
             for sentence in head {
@@ -112,7 +117,7 @@ pub(super) fn r376_secret(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
                 r.punct('.').then_some(())?;
             }
             r.r376_text(last).then_some(())?;
-            effects(whole)
+            Some(effects.clone())
         })
     })
 }
@@ -120,8 +125,7 @@ pub(super) fn r376_secret(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
 /// The sentences of the effects at the head of `effects` when they are those of one of the texts, and how many they
 /// cover.
 pub(super) fn r376_secret_text(effects_written: &[Effect]) -> Option<(Vec<String>, usize)> {
-    WHOLES.iter().find_map(|whole| {
-        let wanted = effects(whole)?;
+    PARSED.iter().find_map(|(whole, wanted)| {
         (effects_written.get(..wanted.len())? == wanted.as_slice()).then(|| {
             (
                 whole

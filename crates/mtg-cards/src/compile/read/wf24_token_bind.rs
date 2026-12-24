@@ -1,6 +1,8 @@
 //! wf24 writers for the shapes drafts use most: the translator's name of created tokens (`token`, where the writers of
 //! the sentence after a creation know `tokens`), the attachment in the sentence of a creation, and battalion's attack.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::Value;
 
 use super::token_binds::TOKENS;
@@ -67,7 +69,7 @@ fn count(value: &Value, wanted: &str) -> usize {
 /// The ability with its created tokens bound as the writers name them, when the one use of the binding attaches the
 /// card to the token; `None` when nothing is renamed or the writers' name is already in use.
 pub(super) fn wf24_tokens_renamed(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let attach = serde_json::json!({"Attach": {"what": "This", "to": {"Bound": TOKEN}}});
     let text = value.to_string();
     if count(&value, TOKEN) != 2 || !text.contains(&attach.to_string()) {
@@ -76,7 +78,7 @@ pub(super) fn wf24_tokens_renamed(ability: &Ability) -> Option<Ability> {
     if uses(&value, TOKENS) || !rename(&mut value) {
         return None;
     }
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// "Whenever a Ninja you control enters, you may attach ~ to it": the card attached to the one object the event is about,
@@ -96,7 +98,7 @@ pub(super) fn wf24_attach_to_event(effect: &Effect) -> Option<String> {
 /// Whether the last-resort pass may write the ability: a target tapped and given counters ("tap target creature an
 /// opponent controls and put a stun counter on it"), or the card attached to the object of the event.
 pub(super) fn wf24_last_resort_shape(ability: &Ability) -> bool {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return false;
     };
     // A clause of several chapters pairs with its first chapter only (roadmap sa23a), so a chapter stays unwritten.
@@ -270,9 +272,5 @@ pub(super) fn wf24_and_attach(texts: &mut Vec<String>) {
         })
     }));
     joined.extend(texts.iter().filter_map(|text| counters_listed(text)));
-    for text in joined {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(joined);
 }

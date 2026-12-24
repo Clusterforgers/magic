@@ -4,12 +4,13 @@
 //! writers say these as "becomes a 4/5 artifact creature that's still a land", which an artifact never is.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 const END: &str = " until end of turn";
 
 /// Adds the wordings of an ability that makes a permanent an artifact creature.
 pub(super) fn wordings(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(json) = serde_json::to_string(ability) else {
+    let Some(json) = text_of(ability) else {
         return;
     };
     if !json.contains(r#"{"AddType":"Artifact"}"#) || !json.contains(r#"{"AddType":"Creature"}"#) {

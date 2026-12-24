@@ -2,6 +2,7 @@
 //! controller." The ability is written with a target permanent, "that permanent's controller", and both are named by
 //! the type.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -9,7 +10,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of an ability with one target of one card type whose controller a later step names.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(kind) = w8c_target_kind(&mut value) else {
@@ -17,7 +18,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     let named = format!("that {kind}'s controller");
     let target = format!("target {kind}");
-    for text in wordings(value) {
+    for text in wordings(&value) {
         if text.matches("target permanent").count() == 1
             && text.contains("that permanent's controller")
         {

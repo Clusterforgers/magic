@@ -1,6 +1,8 @@
 //! What dealt damage to a player and the types a card also has: "Whenever a Sliver deals combat damage to a player, its
 //! controller may draw a card." and "~ is also a Cleric, Rogue, Warrior, and Wizard."
 
+use crate::compile::read::ability_json::text_of;
+use crate::compile::read::distinct::Distinct as _;
 use std::collections::BTreeSet;
 
 use mtg_core::card::Subtype;
@@ -37,11 +39,7 @@ pub(super) fn gf1_wordings(
 ) {
     spell_named(ability, texts);
     let more = dealt(ability, write).or_else(|| also(ability).map(|text| vec![text]));
-    for text in more.unwrap_or_default() {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more.unwrap_or_default());
 }
 
 /// "with the same name as that spell" for a trigger on a cast, where the words of the name know no event.
@@ -53,14 +51,13 @@ fn spell_named(ability: &Ability, texts: &mut Vec<String>) {
             when: TriggerPattern::SpellCast { .. },
             ..
         }
-    ) && serde_json::to_string(ability)
-        .is_ok_and(|rules| rules.contains(r#"{"SharesName":"Triggering"}"#))
+    ) && text_of(ability).is_some_and(|rules| rules.contains(r#"{"SharesName":"Triggering"}"#))
     {
-        let named: Vec<String> = (texts.iter())
-            .filter(|text| text.contains(NAME))
-            .map(|text| text.replace(&format!("{NAME}creature"), &format!("{NAME}spell")))
-            .filter(|text| !texts.contains(text))
-            .collect();
+        let named = texts.absent(
+            (texts.iter())
+                .filter(|text| text.contains(NAME))
+                .map(|text| text.replace(&format!("{NAME}creature"), &format!("{NAME}spell"))),
+        );
         texts.extend(named);
     }
 }
@@ -78,7 +75,7 @@ fn dealt(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> Option<Vec<St
     {
         return None;
     }
-    let rules = serde_json::to_string(ability).ok()?;
+    let rules = text_of(ability)?;
     // One trigger for several creatures says "each of those creatures".
     let batch = rules.contains("\"Batch\"");
     if batch || !rules.contains("\"Dealer\"") || rules.contains("\"Triggering") {

@@ -7,7 +7,9 @@
 use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
+use std::sync::LazyLock;
 
 /// Adds the wordings of an ability whose last step puts cards onto the battlefield attached to a permanent, and of one
 /// that puts a card of the hand or the graveyard onto the battlefield.
@@ -24,10 +26,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     let host = match hosts.first() {
         None => None,
-        Some(to) => match serde_json::to_value(ability)
-            .ok()
-            .and_then(|value| host_words(&value, to))
-        {
+        Some(to) => match value_of(ability).and_then(|value| host_words(&value, to)) {
             Some(words) => Some(words),
             None => return,
         },
@@ -84,7 +83,8 @@ fn plain_destinations(value: &mut Value) -> Vec<Value> {
 
 /// Puts the hand in place of "the hand or the graveyard" in every selector of cards, first, and counts them.
 fn hand_for_hand_or_graveyard(value: &mut Value) -> usize {
-    let either = json!({"AnyOf": [{"In": "Hand"}, {"In": "Graveyard"}]});
+    static EITHER: LazyLock<Value> =
+        LazyLock::new(|| json!({"AnyOf": [{"In": "Hand"}, {"In": "Graveyard"}]}));
     let mut count = 0;
     match value {
         Value::Object(map) => {
@@ -93,7 +93,7 @@ fn hand_for_hand_or_graveyard(value: &mut Value) -> usize {
             }
         }
         Value::Array(list) => {
-            if let Some(at) = list.iter().position(|pred| *pred == either) {
+            if let Some(at) = list.iter().position(|pred| *pred == *EITHER) {
                 list.remove(at);
                 list.insert(0, json!({"In": "Hand"}));
                 count += 1;

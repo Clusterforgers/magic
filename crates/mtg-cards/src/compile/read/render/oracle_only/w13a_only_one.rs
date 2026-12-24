@@ -2,6 +2,7 @@
 //! one creature, that creature gets +3/+1 and has lifelink." The static is written with the count at least one ("as
 //! long as you control a creature, each creature you control gets ...") and the words are swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::json;
 
 use super::w4d_parts::wordings;
@@ -9,7 +10,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of a static on the creatures the controller controls while the count of them is exactly one.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let group = json!([{"Type": "Creature"}, {"ControlledBy": "You"}]);
@@ -36,7 +37,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     compare["op"] = json!("Ge");
-    for text in wordings(value) {
+    for text in wordings(&value) {
         let Some(rest) =
             text.strip_prefix("As long as you control a creature, each creature you control ")
         else {

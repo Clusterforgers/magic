@@ -4,6 +4,8 @@
 //! the card; "That player" for a target opponent; "is put into a graveyard" for the attached permanent; "that creature"
 //! for the attacker that deals damage; and "a permanent other than ~" for "another permanent".
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -13,7 +15,7 @@ type Row = (fn(&Value, &Value) -> bool, fn(&str) -> Option<String>);
 
 /// Adds the oracle wordings of the ability.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(shape) = serde_json::to_value(ability) else {
+    let Some(shape) = value_of(ability) else {
         return;
     };
     let Some(body) = shape.as_object().and_then(|map| map.values().next()) else {
@@ -30,17 +32,13 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         (attacker_deals, that_creature_deals),
         (another_leaves, other_than_self),
     ];
-    let found: Vec<String> = texts
-        .iter()
-        .flat_map(|text| {
-            rules
-                .iter()
-                .filter(|(applies, _)| applies(body, &effects))
-                .filter_map(|(_, write)| write(text))
-                .collect::<Vec<_>>()
-        })
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(texts.iter().flat_map(|text| {
+        rules
+            .iter()
+            .filter(|(applies, _)| applies(body, &effects))
+            .filter_map(|(_, write)| write(text))
+            .collect::<Vec<_>>()
+    }));
     texts.extend(found);
 }
 

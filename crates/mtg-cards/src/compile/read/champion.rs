@@ -3,6 +3,7 @@
 //! writes the keyword line the card prints.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 /// The trigger the keyword stands for, over the creatures `choices` names. A champion gone before the trigger resolves
@@ -61,7 +62,7 @@ fn with_article(word: &str) -> String {
 
 /// The keyword line of a champion trigger ("Champion a Goblin or Shaman"); `None` for any other ability.
 pub fn champion_line(ability: &Ability) -> Option<String> {
-    let value = serde_json::to_value(ability).ok()?;
+    let value = value_of(ability)?;
     let words = words(&value)?;
     let (first, rest) = words.split_first()?;
     let mut line = format!("Champion {}", with_article(first));

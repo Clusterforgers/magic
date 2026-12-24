@@ -3,6 +3,8 @@
 //! -13/-13 until end of turn instead if a creature died this turn.", "Creatures you control get +1/+1 until end of turn.
 //! If you have the city's blessing, those creatures get +2/+2 until end of turn instead."
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::conditional::condition_texts;
@@ -135,7 +137,7 @@ pub(super) fn gn1ct_instead_wordings(
     written: impl Fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let Some(head) = ["Spell", "Triggered", "Activated", "Loyalty"]
@@ -176,11 +178,7 @@ pub(super) fn gn1ct_instead_wordings(
         .into_iter()
         .chain(super::gn1cte_wordings::gn1cte_spent_texts(&helds))
         .collect();
-    for text in more {
-        if !helds.contains(&text) {
-            helds.push(text);
-        }
-    }
+    helds.add_new(more);
     if helds.is_empty() {
         return;
     }
@@ -203,7 +201,7 @@ pub(super) fn gn1ct_instead_wordings(
         return;
     };
     *slot = smaller;
-    let Ok(base) = serde_json::from_value::<Ability>(base) else {
+    let Ok(base) = ability_of(&base) else {
         return;
     };
     let named = anaphors(affected, &bigger, duration, &written);
@@ -226,9 +224,5 @@ pub(super) fn gn1ct_instead_wordings(
             }
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }

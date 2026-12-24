@@ -4,6 +4,7 @@
 //! an artifact. Draw a card if you control an enchantment."
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 /// The effect the ability must hold, the wording the renderers write and the one the oracle uses, one line each.
 const EDITS: [(&str, &str, &str); 7] = [
@@ -46,7 +47,7 @@ const EDITS: [(&str, &str, &str); 7] = [
 
 /// Adds the wordings that join or reorder the steps of the ability.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(json) = serde_json::to_string(ability) else {
+    let Some(json) = text_of(ability) else {
         return;
     };
     let mut said = Vec::new();

@@ -2,6 +2,7 @@
 //! after it ("Roll a six-sided die. You gain life equal to the result."), and a six-sided die is printed as such.
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{DieRow, Effect};
 
 /// The effects of the ability that a roll of it may end.
@@ -47,6 +48,9 @@ pub fn fix23_inline_roll(ability: &Ability) -> Option<Ability> {
 
 /// The wording with a six-sided die printed as such ("roll a d6" is "roll a six-sided die"), none without one.
 pub fn fix23_six_sided(text: &str) -> Option<String> {
+    if !text.contains(" d6") {
+        return None;
+    }
     let words = [
         ("roll a d6", "roll a six-sided die"),
         ("Roll a d6", "Roll a six-sided die"),
@@ -67,15 +71,14 @@ pub fn die_named_by_faces(texts: &mut Vec<String>) {
         .flat_map(|text| [fix23_six_sided(text), numbered_sides(text)])
         .flatten()
         .collect();
-    for text in named {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(named);
 }
 
 /// The wording with one die named by its number of faces ("roll a d20" is "roll a 20-sided die"), none without one.
 fn numbered_sides(text: &str) -> Option<String> {
+    if !text.contains("oll a d") {
+        return None;
+    }
     let mut out = text.to_owned();
     for roll in ["roll a d", "Roll a d"] {
         let mut at = 0;

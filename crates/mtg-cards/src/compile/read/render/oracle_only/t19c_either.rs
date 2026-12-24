@@ -44,7 +44,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     {
         return;
     }
-    let Some(plain) = twin(ability, only_the_first) else {
+    let Some(plain) = twin(ability, |value| only_the_first(value)) else {
         return;
     };
     let wordings = variants(&plain);

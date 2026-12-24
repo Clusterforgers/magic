@@ -1,5 +1,6 @@
 //! Bookkeeping names of the translator: a second use of a name is numbered ("kept2", "rest3"), which no writer expects.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use std::collections::BTreeMap;
 
 use serde_json::Value;
@@ -46,7 +47,7 @@ fn rename(value: &mut Value, to: &BTreeMap<String, String>) {
 /// The ability with its numbered names unnumbered, when that keeps the names apart: two names that become one, or a
 /// name that becomes one already in use, leave the ability as it is (`None`).
 pub(super) fn t18_unnumbered(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let (mut numbered, mut all) = (Vec::new(), Vec::new());
     collect(&value, &mut numbered, &mut all);
     numbered.sort();
@@ -64,5 +65,5 @@ pub(super) fn t18_unnumbered(ability: &Ability) -> Option<Ability> {
         to.insert(name.clone(), stem);
     }
     rename(&mut value, &to);
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }

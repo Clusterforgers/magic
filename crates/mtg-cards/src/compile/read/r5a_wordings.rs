@@ -39,6 +39,15 @@ const ROWS: &[(&str, &str)] = &[
     ),
 ];
 
+/// Words one of which every phrase of the writers in [`ROWS`] holds.
+const ANCHORS: [&str; 5] = [
+    " to the battlefield with ",
+    "the top two cards of your library. Put one of them ",
+    "for each creature card in your graveyard",
+    "the number of creature cards in your graveyard",
+    " from an opponent's graveyard to ",
+];
+
 /// Adds "the other" of two cards looked at, which the reader takes as "the rest" (Pattern Buffer Preservation).
 pub fn r117_the_other(texts: &mut Vec<String>) {
     let (written, oracle) = ROWS[3];
@@ -54,6 +63,7 @@ pub fn r117_the_other(texts: &mut Vec<String>) {
 pub fn add(texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
+        .filter(|text| ANCHORS.iter().any(|anchor| text.contains(anchor)))
         .flat_map(|text| {
             ROWS.iter()
                 .filter(|(written, _)| text.contains(written))
@@ -61,4 +71,20 @@ pub fn add(texts: &mut Vec<String>) {
         })
         .collect();
     texts.extend(found);
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: no row is passed over: the writers' phrase of each holds one of the words looked for first.
+    use super::{ANCHORS, ROWS};
+
+    #[test]
+    fn every_row_holds_an_anchor() {
+        for (written, _) in ROWS {
+            assert!(
+                ANCHORS.iter().any(|anchor| written.contains(anchor)),
+                "{written}"
+            );
+        }
+    }
 }

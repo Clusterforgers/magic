@@ -6,6 +6,8 @@
 //! one fixed wording (an opposite condition by the stand-in's opposite), the stand-in's sentences are put where the
 //! print puts conditions, and each stand-in becomes the condition's words in context (`cp7_conditions`).
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use std::collections::HashSet;
 
 use serde_json::{Value, json};
@@ -147,7 +149,7 @@ pub(super) fn cp7_placement_wordings(
 /// stand-ins; `None` when a condition has no words, the ability says a stand-in already, or it has more conditions than
 /// stand-ins.
 fn cp7_stood(ability: &Ability) -> Option<(Ability, Vec<Stand>)> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let said = value.to_string();
     if CP7_STAND_INS
         .iter()
@@ -163,7 +165,7 @@ fn cp7_stood(ability: &Ability) -> Option<(Ability, Vec<Stand>)> {
     if stands.is_empty() {
         return None;
     }
-    let twin = serde_json::from_value::<Ability>(value).ok()?;
+    let twin = ability_of(&value).ok()?;
     Some((twin, stands))
 }
 
@@ -229,11 +231,7 @@ fn cp7_stand_for(
         } else {
             &mut stand.words
         };
-        for words in more {
-            if !list.contains(&words) {
-                list.push(words);
-            }
-        }
+        list.add_new(more);
         return Some(if not {
             json!({ "Not": stand_in })
         } else {
@@ -283,7 +281,7 @@ fn cp7_stand_for(
 /// The noun "that" and the noun say the ability's one target with again: "that creature", "that spell", "that
 /// player"; `None` for more targets or none.
 fn cp7_target_noun(ability: &Ability) -> Option<String> {
-    let value = serde_json::to_value(ability).ok()?;
+    let value = value_of(ability)?;
     let head = value.as_object()?.keys().next()?.clone();
     let [target] = value[&head].get("targets")?.as_array()?.as_slice() else {
         return None;

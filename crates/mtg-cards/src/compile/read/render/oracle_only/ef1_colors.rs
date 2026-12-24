@@ -6,6 +6,7 @@
 //! The changes of one static ability apply each in its own layer, so the order of the data is not the order of the
 //! words: the size comes first, then the color, the types, the keywords and the abilities in quotes.
 
+use crate::compile::read::distinct::Distinct as _;
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use serde_json::json;
@@ -125,7 +126,7 @@ pub(super) fn add(
             }
         }
     }
-    found.retain(|text| !texts.contains(text));
+    found = texts.absent(found);
     found.sort();
     found.dedup();
     texts.extend(found);

@@ -5,6 +5,7 @@
 use super::defining;
 use super::tokens::Reader;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
 use crate::trigger::TriggerPattern;
@@ -318,11 +319,7 @@ pub(super) fn r374_wordings(
     if let Some(dealt) = target_deals_damage(ability, written) {
         found.extend(dealt);
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "If it doesn't have rampage, that creature gains rampage 2 until end of turn.": a last step a spell does unless its

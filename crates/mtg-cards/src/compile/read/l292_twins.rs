@@ -4,6 +4,7 @@
 //! steps on one group named again with "them", "they" or "those", and whole abilities worded as printed.
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::GameRule;
 use crate::refs::{Pred, Ref, Selector, TargetSpec, Targetable};
@@ -69,18 +70,18 @@ pub(super) fn l292_twin_wordings(
         }
     }
     // "You choose a nonland card from it and exile that card" is also printed as two sentences.
-    let found: Vec<String> = texts
-        .iter()
-        .filter(|text| text.matches(" from it and exile that card").count() == 1)
-        .map(|text| {
-            text.replacen(
-                " from it and exile that card",
-                " from it. Exile that card",
-                1,
-            )
-        })
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        texts
+            .iter()
+            .filter(|text| text.matches(" from it and exile that card").count() == 1)
+            .map(|text| {
+                text.replacen(
+                    " from it and exile that card",
+                    " from it. Exile that card",
+                    1,
+                )
+            }),
+    );
     texts.extend(found);
     for twin in l292_twins(ability) {
         for text in written(&twin.ability) {

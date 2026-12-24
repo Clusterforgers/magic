@@ -9,6 +9,7 @@ use super::super::super::selectors::{Form, keyword_text, phrase_text, spec_text}
 use super::super::written_variants;
 use super::standin::with_effects;
 use crate::ability::{Ability, ActivationKind, CostChange};
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::keyword::Keyword;
 use crate::modify::{Duration, GameRule, Modification, Prohibited, SpellBenefit};
@@ -838,9 +839,5 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     {
         found.extend(and_joined(ability, targets, before, unit));
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }

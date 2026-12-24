@@ -2,6 +2,7 @@
 //! (Descend), and "Excess damage is dealt to that creature's controller instead." after damage to a target creature.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 /// The six permanent types as the renderers list them, with its article, plural and singular, and the one noun the cards print.
 const FIX9_PERMANENT: [(&str, &str); 3] = [
@@ -36,7 +37,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 .fold(text.clone(), |text, (from, to)| text.replace(from, to))
         })
         .collect();
-    let excess = serde_json::to_string(ability).is_ok_and(|json| json.contains(FIX9_EXCESS));
+    let excess = text_of(ability).is_some_and(|json| json.contains(FIX9_EXCESS));
     if excess {
         said.extend(
             texts

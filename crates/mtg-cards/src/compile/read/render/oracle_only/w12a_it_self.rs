@@ -1,13 +1,14 @@
 //! The source said "it" after a trigger on the source: "Whenever this creature becomes blocked, untap it." The
 //! renderers name the source again ("untap ~").
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::Value;
 
 use crate::ability::Ability;
 
 /// Adds the wordings of a trigger on the source whose effects name the source as an object, with "it" in place of `~`.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     if !w12a_on_source(&value) {

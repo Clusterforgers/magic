@@ -4,6 +4,8 @@
 //! the loyalty abilities of planeswalkers you control twice this turn rather than only once."), and a delayed trigger
 //! that lasts until the controller's next turn ("Until your next turn, whenever ...").
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -19,7 +21,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// "Until your next turn, whenever a creature attacks you ..., it gets -2/-0 until end of turn.": the one step sets up
 /// a trigger that lasts until the controller's next turn, written from the twin whose trigger has no end.
 fn r409_until_your_next_turn(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(effects) = value
@@ -46,15 +48,15 @@ fn r409_until_your_next_turn(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     delayed.remove("until");
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
-    let found: Vec<String> = crate::compile::written_variants(&twin)
-        .into_iter()
-        .filter(|text| text.matches("Whenever ").count() == 1)
-        .map(|text| text.replacen("Whenever ", "Until your next turn, whenever ", 1))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        crate::compile::written_variants(&twin)
+            .into_iter()
+            .filter(|text| text.matches("Whenever ").count() == 1)
+            .map(|text| text.replacen("Whenever ", "Until your next turn, whenever ", 1)),
+    );
     texts.extend(found);
 }
 
@@ -65,7 +67,7 @@ const R409_TWICE: &str = "you may activate the loyalty abilities of planeswalker
 /// only step, written from the twin that draws a card instead.
 fn r409_loyalty_twice_this_turn(ability: &Ability, texts: &mut Vec<String>) {
     let rule = json!({"Rule": {"rule": {"LoyaltyTwice": "You"}, "duration": "UntilEndOfTurn"}});
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(effects) = value
@@ -79,7 +81,7 @@ fn r409_loyalty_twice_this_turn(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     *effects = json!([{"Draw": {}}]);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let mut capital = R409_TWICE.to_owned();
@@ -95,8 +97,8 @@ fn r409_loyalty_twice_this_turn(ability: &Ability, texts: &mut Vec<String>) {
                     .replacen("draw a card", R409_TWICE, 1),
             )
         })
-        .filter(|text| !texts.contains(text))
         .collect();
+    let found = texts.absent(found);
     texts.extend(found);
 }
 
@@ -109,7 +111,7 @@ fn r409_source_controller(ability: &Ability, texts: &mut Vec<String>) {
     if !targets.is_empty() || !matches!(when, crate::trigger::TriggerPattern::DealsDamage { .. }) {
         return;
     }
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let dealer = json!({"ControllerOf": "Dealer"});
@@ -117,32 +119,31 @@ fn r409_source_controller(ability: &Ability, texts: &mut Vec<String>) {
     if text.matches(&dealer.to_string()).count() != 1 {
         return;
     }
-    let Ok(replaced) =
+    let Ok(mut value) =
         serde_json::from_str::<Value>(&text.replace(&dealer.to_string(), r#"{"Target":0}"#))
     else {
         return;
     };
-    value = replaced;
     if let Some(triggered) = value.get_mut("Triggered").and_then(Value::as_object_mut) {
         triggered.insert("targets".to_owned(), json!([{"what": "Opponent"}]));
     }
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
-    let found: Vec<String> = crate::compile::written_variants(&twin)
-        .into_iter()
-        .filter(|text| text.starts_with("Whenever a source deals damage to ~, "))
-        .filter(|text| text.matches("target opponent").count() == 1)
-        .map(|text| text.replacen("target opponent", "that source's controller", 1))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        crate::compile::written_variants(&twin)
+            .into_iter()
+            .filter(|text| text.starts_with("Whenever a source deals damage to ~, "))
+            .filter(|text| text.matches("target opponent").count() == 1)
+            .map(|text| text.replacen("target opponent", "that source's controller", 1)),
+    );
     texts.extend(found);
 }
 
 /// "If that artifact is an Equipment, attach it to ~.": the last step attaches the target artifact to the source when it
 /// has the subtype, written from the twin that draws a card instead ("If it is an Equipment, draw a card.").
 fn r409_equipment_attached(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(triggered) = value.get_mut("Triggered") else {
@@ -178,7 +179,7 @@ fn r409_equipment_attached(ability: &Ability, texts: &mut Vec<String>) {
     if let Some(then) = last.pointer_mut("/If/then") {
         *then = json!([{"Draw": {}}]);
     }
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let article = if subtype.starts_with(['A', 'E', 'I', 'O', 'U']) {
@@ -188,11 +189,11 @@ fn r409_equipment_attached(ability: &Ability, texts: &mut Vec<String>) {
     };
     let twin_words = format!("If it is {article} {subtype}, draw a card.");
     let words = format!("If that artifact is {article} {subtype}, attach it to ~.");
-    let found: Vec<String> = crate::compile::written_variants(&twin)
-        .into_iter()
-        .filter(|text| text.matches(&twin_words).count() == 1)
-        .map(|text| text.replacen(&twin_words, &words, 1))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        crate::compile::written_variants(&twin)
+            .into_iter()
+            .filter(|text| text.matches(&twin_words).count() == 1)
+            .map(|text| text.replacen(&twin_words, &words, 1)),
+    );
     texts.extend(found);
 }

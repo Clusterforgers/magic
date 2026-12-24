@@ -6,6 +6,7 @@
 //! The change is written with a stand-in count the writers word ("for each artifact you control"), then the count's
 //! own words take its place, so every subject, duration and condition the writers have is said around it.
 
+use crate::compile::read::distinct::Distinct as _;
 use mtg_core::card::{CardType, Subtype};
 
 use super::selectors::{Form, phrase_text};
@@ -66,11 +67,7 @@ pub(super) fn cp3_counted_wordings(
             found.push(format!("{head}{x_stats}{rest}, where X is {number}{tail}"));
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "+1/+1" as "+X/+X", "-1/-0" as "-X/-0", "+0/+1" as "+0/+X".

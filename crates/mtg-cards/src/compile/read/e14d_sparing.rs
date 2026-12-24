@@ -2,20 +2,21 @@
 //! effect doesn't remove ~.", "This effect doesn't remove Auras." or "This effect doesn't remove Auras and Equipment you
 //! control that are already attached to it.". Any other exception has no words.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::Value;
 
 use crate::ability::Ability;
 
 /// The ability with its one protection with an exception made plain, and the sentence of the exception.
 pub fn e14d_plain(ability: &Ability) -> Option<(Ability, &'static str)> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let mut found = Vec::new();
     plain_in(&mut value, &mut found);
     let [spares] = found.as_slice() else {
         return None;
     };
     let sentence = sentence(spares)?;
-    Some((serde_json::from_value(value).ok()?, sentence))
+    Some((ability_of(&value).ok()?, sentence))
 }
 
 /// Replaces each protection with an exception by plain protection, and lists the exceptions.

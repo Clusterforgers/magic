@@ -3,6 +3,7 @@
 //! controls don't untap ..."), which later arrivals join (CR 611.2c). The renderers word a group; the bound form is
 //! written as the group and keeps the wordings that point back, and the group keeps the others.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -26,7 +27,7 @@ pub(super) fn fm4_bound_texts(
     ability: &Ability,
     write: impl Fn(&Ability) -> Vec<String>,
 ) -> Option<Vec<String>> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let effects = effects_mut(&mut value)?;
     let at = effects.iter().position(|effect| {
         effect.pointer("/Bind/what/Each").is_some() && effect.pointer("/Bind/adds").is_none()
@@ -40,7 +41,7 @@ pub(super) fn fm4_bound_texts(
         .map(|effect| put(effect, &bound, &group))
         .sum();
     (used > 1 && restricted_again(effects, &group)).then_some(())?;
-    let plain: Ability = serde_json::from_value(value).ok()?;
+    let plain: Ability = ability_of(&value).ok()?;
     let mut texts = write(&plain);
     texts.retain(|text| points_back(text));
     Some(texts)
@@ -51,7 +52,7 @@ pub(super) fn fm4_keep_group(ability: &Ability, texts: &mut Vec<String>) {
     if !texts.iter().any(|text| points_back(text)) {
         return;
     }
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(effects) = effects_mut(&mut value) else {

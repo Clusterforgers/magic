@@ -5,11 +5,13 @@
 //! or on opposite tests as one step or a step and its replacement); and a condition on what a step before did is said
 //! with that step's player and verb (`cp2_context`).
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use std::cell::Cell;
 
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::value::Condition;
 
@@ -92,19 +94,15 @@ pub(super) fn cp2_keep_few(texts: &mut Vec<String>) {
 
 /// Adds the wordings not in the list yet.
 pub(super) fn cp2_extend(texts: &mut Vec<String>, more: Vec<String>) {
-    for text in more {
-        // "Then" opens a sentence once.
-        if !texts.contains(&text) && !text.contains("hen then ") {
-            texts.push(text);
-        }
-    }
+    // "Then" opens a sentence once.
+    texts.add_new(more.into_iter().filter(|text| !text.contains("hen then ")));
 }
 
 /// The ability in the compiler's shapes, each conditional step in the shapes the print says it in: two steps on
 /// opposite conditions as a step and the one that replaces it ("... instead"), and as one step with an "otherwise";
 /// none when it has those shapes already.
 pub(super) fn cp2_normals(ability: &Ability) -> Vec<Ability> {
-    let Ok(original) = serde_json::to_value(ability) else {
+    let Some(original) = value_of(ability) else {
         return Vec::new();
     };
     let Some(head) = original
@@ -141,7 +139,7 @@ pub(super) fn cp2_normals(ability: &Ability) -> Vec<Ability> {
         if value == original {
             continue;
         }
-        if let Ok(normal) = serde_json::from_value::<Ability>(value)
+        if let Ok(normal) = ability_of(&value)
             && !out.contains(&normal)
         {
             out.push(normal);

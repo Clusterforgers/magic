@@ -1,6 +1,7 @@
 //! A count of the cards a target player has in a zone: "~ deals damage to target player equal to the number of cards
 //! in that player's hand." The count is written as the player's own ("your hand") and the words are swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -11,7 +12,7 @@ const W13A_ZONES: [(&str, &str); 2] = [("Hand", "hand"), ("Graveyard", "graveyar
 
 /// Adds the wordings of an ability whose one count of a target player's cards in a zone names that player again.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let own = json!({"OwnedBy": "You"});
@@ -33,7 +34,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     let yours = format!("your {word}");
-    for text in wordings(value) {
+    for text in wordings(&value) {
         let Some((before, _)) = text.split_once(&yours) else {
             continue;
         };

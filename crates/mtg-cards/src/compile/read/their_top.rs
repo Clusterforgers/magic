@@ -5,6 +5,7 @@
 
 use super::library::{top_cards, top_text};
 use super::tokens::Reader;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{EXILED, Effect};
 use crate::refs::Ref;
 
@@ -47,11 +48,7 @@ pub(super) fn phrase(effect: &Effect) -> Option<String> {
 /// cards of their library": the wording the cards print for a target player.
 pub(super) fn possessive_wordings(texts: &mut Vec<String>) {
     let more: Vec<String> = texts.iter().filter_map(|text| possessive(text)).collect();
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// The possessive wording of one text; none without a target player exiling the top of their library.

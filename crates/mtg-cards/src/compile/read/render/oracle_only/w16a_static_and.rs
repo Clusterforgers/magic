@@ -1,6 +1,7 @@
 //! Two parts of a static ability joined by "and": "Enchanted creature gets +2/+2 and can't attack." The first
 //! modification and the others are written apart and joined where they name the same subject.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::Value;
 
 use super::super::super::written_memo::{as_parts, may_join};
@@ -16,7 +17,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     if !may_join() {
         return;
     }
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let Some(mods) = value
@@ -59,7 +60,7 @@ fn w16a_with_mods(value: &Value, mods: &[Value]) -> Vec<String> {
     if let Some(inner) = value.get_mut("Static").and_then(Value::as_object_mut) {
         inner.insert("mods".to_owned(), Value::Array(mods.to_vec()));
     }
-    wordings(value)
+    wordings(&value)
         .into_iter()
         .filter(|text| text.ends_with('.') && text.matches('.').count() == 1)
         .collect()

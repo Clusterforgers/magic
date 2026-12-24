@@ -8,6 +8,8 @@
 //! cards from your graveyard to your hand."). The writers word the ability with every target chosen always and the
 //! steps on each under the condition it is chosen by, with the condition's words of cp7.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -52,11 +54,7 @@ pub(super) fn cp10_target_wordings(
         super::cp7_placements::cp7_placement_wordings(&twin, written, true, &mut said);
         for text in said {
             let again = source_again(&text);
-            for text in [Some(text), again].into_iter().flatten() {
-                if !found.contains(&text) {
-                    found.push(text);
-                }
-            }
+            found.add_new([Some(text), again].into_iter().flatten());
         }
     }
     texts.extend(found);
@@ -390,11 +388,11 @@ fn regrouped(condition: &Condition, steps: Vec<(Guard, Effect)>) -> Vec<Effect> 
 
 /// The ability with these targets and steps.
 fn with(ability: &Ability, targets: Vec<TargetSpec>, effects: Vec<Effect>) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let head = value.as_object()?.keys().next()?.clone();
     value[&head]["targets"] = serde_json::to_value(targets).ok()?;
     value[&head]["effects"] = serde_json::to_value(effects).ok()?;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// The wording with the source said again as "it" in the step under a condition: "If this spell was kicked, it deals 3

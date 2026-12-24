@@ -5,6 +5,8 @@
 //! (CR 702.104b) and the void condition ("a nonland permanent left the battlefield this turn or a spell was warped this
 //! turn").
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Map, Value, json};
 
 use crate::ability::Ability;
@@ -124,20 +126,16 @@ pub(super) fn bl1_plain_condition_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     if !plain(&mut value) {
         return;
     }
-    let Ok(plain_ability) = serde_json::from_value::<Ability>(value) else {
+    let Ok(plain_ability) = ability_of(&value) else {
         return;
     };
-    for wording in written(&plain_ability) {
-        if !texts.contains(&wording) {
-            texts.push(wording);
-        }
-    }
+    texts.add_new(written(&plain_ability));
 }
 
 #[cfg(test)]

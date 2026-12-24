@@ -5,16 +5,13 @@
 //! token that is a predefined one, amounts a kicker changes, damage counting the sacrificed permanent and a color chosen
 //! for good.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
 use crate::ability::Ability;
 use crate::value::Condition;
-
-/// The JSON of an ability.
-fn value_of(ability: &Ability) -> Option<Value> {
-    serde_json::to_value(ability).ok()
-}
 
 /// The ability of a JSON value.
 fn ability_of(value: Value) -> Option<Ability> {
@@ -415,11 +412,7 @@ pub(super) fn condition_texts(condition: &Condition) -> Vec<String> {
     {
         texts.push(text);
     }
-    for text in super::conditional::condition_texts(condition) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(super::conditional::condition_texts(condition));
     texts
 }
 
@@ -1308,11 +1301,7 @@ pub(super) fn wf27_last_wordings(ability: &Ability, texts: &mut Vec<String>) {
     let Some(value) = value_of(ability) else {
         return;
     };
-    for text in leftover_wordings(&value, texts) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(leftover_wordings(&value, texts));
 }
 
 fn leftover_wordings(value: &Value, texts: &[String]) -> Vec<String> {

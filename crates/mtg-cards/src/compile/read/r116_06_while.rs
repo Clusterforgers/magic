@@ -4,6 +4,7 @@
 
 use super::subtypes::plural_subtype;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref};
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, Cmp, Condition};
@@ -82,12 +83,12 @@ fn none_other(held: &Condition, texts: &mut Vec<String>) {
     };
     let from = format!(" while you control no other {}, ", plural_subtype(&kind.0));
     let to = format!(" while you don't control another {}, ", kind.0);
-    let found: Vec<String> = texts
-        .iter()
-        .filter(|text| text.contains(&from))
-        .map(|text| text.replacen(&from, &to, 1))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        texts
+            .iter()
+            .filter(|text| text.contains(&from))
+            .map(|text| text.replacen(&from, &to, 1)),
+    );
     texts.extend(found);
 }
 

@@ -1,6 +1,7 @@
 //! A card an opponent owns put into a graveyard, said by whose graveyard: "Whenever an artifact is put into an
 //! opponent's graveyard from the battlefield, you may draw a card." The trigger is written without the owner.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -8,7 +9,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of a trigger on a card an opponent owns put into a graveyard.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(change) = value.pointer_mut("/Triggered/when/ZoneChange") else {
@@ -26,7 +27,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     if what.len() + 1 != before || what.is_empty() {
         return;
     }
-    for text in wordings(value) {
+    for text in wordings(&value) {
         for (plain, owned) in [
             (
                 "is put into a graveyard",

@@ -11,6 +11,7 @@ mod c5_af_twins;
 mod c5_af_win;
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 /// Adds the wordings of this sample to `texts`; the swaps run last because they edit the wordings found before them.
 pub(super) fn c5_af_add(ability: &Ability, texts: &mut Vec<String>) {
@@ -24,8 +25,8 @@ pub(super) fn c5_af_add(ability: &Ability, texts: &mut Vec<String>) {
 }
 
 /// The ability as JSON, which the guards search for the shape they want.
-fn c5_af_json(ability: &Ability) -> String {
-    serde_json::to_string(ability).unwrap_or_default()
+fn c5_af_json(ability: &Ability) -> std::rc::Rc<str> {
+    text_of(ability).unwrap_or_default()
 }
 
 /// The ability read back from JSON after an edit; `None` when the edit made it no ability.

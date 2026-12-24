@@ -1,6 +1,7 @@
 //! A count greater than a number: "If you control a Giant, draw a card." with the count more than zero. The renderers
 //! word a count of at least a number, so the comparison is turned into one of at least the next number.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -8,11 +9,11 @@ use crate::ability::Ability;
 
 /// Adds the wordings of an ability whose comparisons of a count with "greater than" are said as "at least" one more.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     if w13a_at_least(&mut value) {
-        texts.extend(wordings(value));
+        texts.extend(wordings(&value));
     }
 }
 

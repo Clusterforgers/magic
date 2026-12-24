@@ -1,6 +1,7 @@
 //! The next upkeep of any player said as the older oracle words it: "Draw a card at the beginning of the next turn's
 //! upkeep." The two name the same step, the first upkeep to begin after the effect.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -19,7 +20,7 @@ const W12A_STEP: [(&str, &str); 2] = [
 
 /// Adds the wordings with "the next turn's upkeep" for an ability with a delayed trigger at the next upkeep of anyone.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     if !w12a_any_upkeep(&value) {

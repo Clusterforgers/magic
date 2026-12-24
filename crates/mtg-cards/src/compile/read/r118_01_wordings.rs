@@ -4,6 +4,8 @@
 //! peace counter on this enchantment.") and the beginning of combat said "combat on each player's turn".
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::{ability_of, text_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::{Duration, GameRule, Prohibited};
 use crate::refs::Ref;
@@ -113,11 +115,7 @@ pub(super) fn r118_01_wordings(
     for writer in R118_TWINS {
         found.extend(writer(ability, written));
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "Target opponent exiles the top X cards of their library, .... You may cast an instant or sorcery spell from among
@@ -125,7 +123,7 @@ pub(super) fn r118_01_wordings(
 /// the exile alone as its twin words it, then one free cast of a card of a kind among the exiled cards and the rest to the
 /// bottom of the library they came from.
 fn exiled_free_cast(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(effects) = value
@@ -140,7 +138,7 @@ fn exiled_free_cast(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> 
         return Vec::new();
     };
     effects.truncate(1);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)
@@ -198,7 +196,7 @@ fn free_cast_steps(effects: &[serde_json::Value]) -> Option<(String, String)> {
 /// exiled this way. You may play the chosen cards for as long as they remain exiled.": the exile alone as its twin words
 /// it, a choice among each opponent's exiled cards gathered into one name, and a permission to play them from exile.
 fn chosen_per_opponent(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(effects) = value
@@ -213,7 +211,7 @@ fn chosen_per_opponent(ability: &Ability, written: fn(&Ability) -> Vec<String>) 
         return Vec::new();
     };
     effects.truncate(1);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)
@@ -555,7 +553,7 @@ fn and_list(items: &[String]) -> String {
 /// The heads of the ability as its writers word it before its effects: "{T}: " and "Whenever ~ deals combat damage to a
 /// player, ", each with whether its first effect starts a sentence.
 fn heads(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<(String, bool)> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(fields) = value
@@ -566,7 +564,7 @@ fn heads(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<(String
         return Vec::new();
     };
     fields.insert("effects".to_owned(), serde_json::json!([{ "Draw": {} }]));
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     let mut found = Vec::new();
@@ -697,14 +695,14 @@ fn subtype_list(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<
     let (Some((last, rest)), Some(first)) = (names.split_last(), names.first()) else {
         return Vec::new();
     };
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(slot) = value.pointer_mut(&format!("/Static/affected/Each/{at}")) else {
         return Vec::new();
     };
     *slot = serde_json::json!({ "Subtype": first });
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     let plurals: Vec<String> = rest
@@ -736,14 +734,14 @@ fn phased_together(texts: &[String]) -> Vec<String> {
 /// "If you control a Whale and haven't begun an extra turn this game, take an extra turn after this one.": a condition of
 /// yours joined with "you haven't begun an extra turn this game", from the twin under the first alone.
 fn no_extra_turn_yet(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let not_begun = serde_json::json!({ "Not": { "R118BegunExtraTurn": "You" } });
     if !strip_not_begun(&mut value, &not_begun) {
         return Vec::new();
     }
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)
@@ -780,7 +778,7 @@ fn strip_not_begun(value: &mut serde_json::Value, not_begun: &serde_json::Value)
 
 /// The ability with every target spec of one or two targets made one of up to two, as JSON text, when it has one.
 fn up_to_two_twin(ability: &Ability) -> Option<Ability> {
-    let json = serde_json::to_string(ability).ok()?;
+    let json = text_of(ability)?;
     let one_or_two = r#""bounds":{"min":1,"max":2}"#;
     json.contains(one_or_two).then_some(())?;
     serde_json::from_str(&json.replace(one_or_two, r#""bounds":{"min":0,"max":2}"#)).ok()
@@ -816,7 +814,7 @@ fn one_or_two(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<St
 /// "target creature or Spacecraft", "two target creature and/or Spacecraft cards": a target of a card type or a
 /// subtype, from the twin that targets the card type alone.
 fn type_or_subtype(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(json) = serde_json::to_string(ability) else {
+    let Some(json) = text_of(ability) else {
         return Vec::new();
     };
     let Some(at) = json.find(r#"{"AnyOf":[{"Type":""#) else {
@@ -1066,7 +1064,7 @@ fn entered_this_turn(ability: &Ability, written: fn(&Ability) -> Vec<String>) ->
     ) {
         return Vec::new();
     }
-    let Ok(json) = serde_json::to_string(ability) else {
+    let Some(json) = text_of(ability) else {
         return Vec::new();
     };
     let opening = r#"{"Tally":{"event":"Entered","who":"EachPlayer","filter":["#;
@@ -1104,13 +1102,13 @@ fn entered_this_turn(ability: &Ability, written: fn(&Ability) -> Vec<String>) ->
 /// "put it onto the battlefield with seven charge counters on it": a card put onto the battlefield with counters of one
 /// kind, from the twin that puts it there tapped.
 fn entering_with_counters(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(counters) = take_counters(&mut value) else {
         return Vec::new();
     };
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     let Some(on) = counters_words(&counters) else {
@@ -1195,7 +1193,7 @@ fn owner_draws_then_shuffles(
     if *shuffled != into || targets.len() != 1 || !creature {
         return Vec::new();
     }
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     if let Some(fields) = value
@@ -1205,7 +1203,7 @@ fn owner_draws_then_shuffles(
     {
         fields.remove("targets");
     }
-    let Ok(untargeted) = serde_json::from_value::<Ability>(value) else {
+    let Ok(untargeted) = ability_of(&value) else {
         return Vec::new();
     };
     after_heads(
@@ -1244,7 +1242,7 @@ fn attacking_each_attacked(ability: &Ability, written: fn(&Ability) -> Vec<Strin
     if against != bind {
         return Vec::new();
     }
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(create) = value
@@ -1270,7 +1268,7 @@ fn attacking_each_attacked(ability: &Ability, written: fn(&Ability) -> Vec<Strin
     {
         fields.insert("effects".to_owned(), serde_json::Value::Array(vec![create]));
     }
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)
@@ -1307,7 +1305,7 @@ fn revealed_until_several(ability: &Ability, written: fn(&Ability) -> Vec<String
     ) else {
         return Vec::new();
     };
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(reveal) = value
@@ -1319,7 +1317,7 @@ fn revealed_until_several(ability: &Ability, written: fn(&Ability) -> Vec<String
         return Vec::new();
     };
     reveal.remove("count");
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     let one = format!(
@@ -1430,7 +1428,7 @@ fn exiled_until_by_target(ability: &Ability, written: fn(&Ability) -> Vec<String
     ) else {
         return Vec::new();
     };
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     if let Some(fields) = value
@@ -1440,7 +1438,7 @@ fn exiled_until_by_target(ability: &Ability, written: fn(&Ability) -> Vec<String
     {
         fields.remove("targets");
     }
-    let Ok(untargeted) = serde_json::from_value::<Ability>(value) else {
+    let Ok(untargeted) = ability_of(&value) else {
         return Vec::new();
     };
     after_heads(
@@ -1500,7 +1498,7 @@ fn counters_on_two_targets(ability: &Ability, written: fn(&Ability) -> Vec<Strin
     let (Some(first), Some(second)) = (part(first, one), part(second, &two)) else {
         return Vec::new();
     };
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     if let Some(fields) = value
@@ -1510,7 +1508,7 @@ fn counters_on_two_targets(ability: &Ability, written: fn(&Ability) -> Vec<Strin
     {
         fields.remove("targets");
     }
-    let Ok(untargeted) = serde_json::from_value::<Ability>(value) else {
+    let Ok(untargeted) = ability_of(&value) else {
         return Vec::new();
     };
     after_heads(&untargeted, written, &format!("put {first} and {second}."))

@@ -78,7 +78,7 @@ fn w12a_said_again(tail: &[Value], targets: &[Value], noun: &str) -> Vec<String>
         forms.push("it".to_owned());
     }
     let mut out = Vec::new();
-    for text in wordings(json!({"Spell": {"effects": tail, "targets": targets}})) {
+    for text in wordings(&json!({"Spell": {"effects": tail, "targets": targets}})) {
         if text.matches(&named).count() + text.matches(&capitalized(&named)).count() != 1 {
             continue;
         }
