@@ -60,7 +60,7 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 
 | Level | Suite (86 cases, untimed, seed 7) | Abilities (11 of them) |
 | --- | --- | --- |
-| Easy | 36% | 5/11 |
+| Easy | 40% | 5/11 |
 | Normal | 97% | 11/11 |
 | Hard | 94% | 10/11 |
 | Very Hard | 95% | 11/11 |
