@@ -123,6 +123,10 @@ fn of_the_type(text: &str, color: &str) -> Vec<String> {
     for tail in of_the_type(&rest[owner.len()..], color) {
         for phrase in phrases(noun, owner, not) {
             let phrase = if opens { capitalize(&phrase) } else { phrase };
+            // "All creatures of that type get -1/-1": the whole group opens the sentence.
+            if opens && !not && owner.is_empty() && tail.starts_with(" get ") {
+                found.push(format!("{before}All {}{tail}", lowered(&phrase)));
+            }
             found.push(format!("{before}{phrase}{tail}"));
         }
     }
