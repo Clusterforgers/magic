@@ -1,6 +1,7 @@
 import { Quote } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { RulesText } from '../../RulesText'
+import { SymbolText } from '../../SymbolText'
 import { usePrompt } from '../PromptContext'
 import { askedWords } from './asking'
 import { MarkedRules } from './DecisionDetail'
@@ -33,7 +34,7 @@ export function AskedQuote({ where }: { where: 'line' | 'bar' }) {
         >
           <Quote aria-hidden="true" className="size-3.5 shrink-0" />
           <span data-slot="asked-quote-words" className="min-w-0 truncate">
-            {words}
+            <SymbolText text={words} />
           </span>
         </PopoverTrigger>
         <PopoverContent side="top" align="start" className="gap-1.5 p-3" data-slot="asked-quote-whole">
