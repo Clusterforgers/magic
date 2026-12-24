@@ -133,7 +133,7 @@ export function DeckChooser({
   const warning = warned?.status === 'ready' ? warned.verdict.warning : null
   const select = useCallback((entry: DeckEntry) => setSelected(entry), [])
   const clear = useCallback(() => setSelected(null), [])
-  const use = (entry: DeckEntry): void => {
+  const take = (entry: DeckEntry): void => {
     if (entry.id !== choice.pending?.id) choice.choose({ id: entry.id, name: entry.name })
     setSheet(false)
   }
@@ -146,7 +146,7 @@ export function DeckChooser({
       chosen={locked || (selected !== null && selected.id === choice.chosenId)}
       pending={selected !== null && choice.pending?.id === selected.id}
       waiting={busy}
-      onUse={use}
+      onUse={take}
       onRetryDetail={details.retry}
       onRetryVerdict={verdicts.retry}
       favourites={signedIn ? favourites : undefined}
@@ -174,9 +174,9 @@ export function DeckChooser({
     // A press takes the deck; one on the deck already taken shows its cards where they are not beside the list.
     onActivate: (entry: DeckEntry) => {
       if (choice.pending === null && entry.id === choice.chosenId) setSheet(!wide)
-      else use(entry)
+      else take(entry)
     },
-    onChoose: use,
+    onChoose: take,
   }
   return (
     <section
