@@ -52,7 +52,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         player: cx.controller(),
         element: crate::events::Bending::Air,
     });
-    let wanted = fixed_choices(&cx.scope, wanted);
+    let wanted = cle_fixed_cost(&cx.scope, fixed_choices(&cx.scope, wanted))?;
     let rule = lower_rule(&cx.scope, &wanted)?;
     let rule =
         crate::later_arrivals::begin_rule(&cx.scope, &wanted, &rule, duration)?.unwrap_or(rule);
@@ -100,6 +100,20 @@ fn r5502_held_by(
         }
         _ => begun_for,
     }
+}
+
+/// The rule with the number of times a cost changes fixed now: "spells you cast this turn cost {X} less to cast, where X is
+/// the amount of life you lost this turn" finds X once, as the ability resolves (CR 608.2h). A count of the targets of the
+/// spell being cast is known only then and stays live.
+fn cle_fixed_cost(scope: &Scope<'_>, mut rule: GameRule) -> Result<GameRule, ResolveError> {
+    if let GameRule::SpellCost { per, .. } = &mut rule
+        && !matches!(per, Amount::Fixed(_))
+        && !mtg_cards::compile::counts_targets(per)
+    {
+        let times = scope.amount(per)?.max(0);
+        *per = Amount::Fixed(i32::try_from(times).unwrap_or(i32::MAX));
+    }
+    Ok(rule)
 }
 
 /// The rule with each value the resolution chose (`Pred::ChosenAs`) written in as what was chosen: "spells with the chosen

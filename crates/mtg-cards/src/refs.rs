@@ -139,9 +139,13 @@ pub enum Ref {
     /// The object with this id, in whatever zone it is now: written by the engine as a rule a resolution begins fixes the
     /// object a name holds (`SameCard`, CR 611.2c), never by a card file.
     R111Object(mtg_core::ids::ObjectId),
+    /// In an ability of a token an effect describes, the object that made the token ("the number of fade counters on
+    /// Saproling Burst", CR 201.5a): the engine fixes it as the token is made, so each token and each copy of one goes on
+    /// naming its own maker, and nothing once that has left.
+    CleMaker,
     /// The object with this id as the incarnation with this zone-change counter (CR 400.7), whether or not it still is:
-    /// written by the engine into an emblem as it is made, so `ExiledWith` keeps naming the permanent that made it after
-    /// it left (CR 607.2a), never by a card file.
+    /// written by the engine into an emblem or a token as it is made, so `ExiledWith` and `CleMaker` keep naming the
+    /// permanent that made it after it left (CR 607.2a), never by a card file.
     R6072Source {
         /// The object.
         id: mtg_core::ids::ObjectId,

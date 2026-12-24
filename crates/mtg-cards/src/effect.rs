@@ -661,6 +661,14 @@ pub enum Effect {
         #[serde(rename = "as")]
         bind: String,
     },
+    /// A player the effect names puts cards back on top of their owners' libraries in any order ("that player looks at the
+    /// top three cards of your library, then puts them back in any order"): that player orders the cards of each library.
+    ClePutBack {
+        /// Who puts them back.
+        who: Ref,
+        /// The cards.
+        what: Ref,
+    },
     /// The controller looks at the whole hand of each player the reference names; only they learn the cards.
     LookAtHand {
         /// Whose hand.
@@ -1624,6 +1632,25 @@ pub enum Effect {
         /// The Room.
         what: Ref,
     },
+    /// Each player named creates a token that is a copy of one half, which they choose, of a Room card picked at random
+    /// among `from` (CR 709.5, 707.2): a Room with that one door, which enters locked. A name the game cannot resolve is
+    /// no candidate.
+    CleRoomHalf {
+        /// Who creates the token and chooses the half.
+        #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
+        who: Ref,
+        /// The names of the Room cards.
+        from: Vec<String>,
+        /// The name the tokens are bound to.
+        #[serde(default, rename = "as", skip_serializing_if = "Option::is_none")]
+        bind: Option<String>,
+    },
+    /// The controller of the effect unlocks a locked door of each Room `what` names, the one they choose when both are
+    /// locked (CR 709.5e): "then unlock it".
+    CleUnlockDoorOf {
+        /// The Rooms.
+        what: Ref,
+    },
     /// The controller of the effect, or the player `by` names, controls the player during that player's next turn
     /// (CR 722): "You control target player during that player's next turn."
     ControlPlayer {
@@ -2367,7 +2394,7 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "is_false")]
         up_to: bool,
     },
-    /// Each player `who` names chooses one of the words, the controller first and the others in turn order; secret
+    /// Each player `who` names chooses one of the words, in turn order from the active player (CR 101.4); secret
     /// choices are made face down and revealed together ("each opponent secretly chooses silence or snitch"). Each word
     /// is bound to the players who chose it. No vote: nothing that counts votes sees it.
     ChooseWords {
@@ -2637,6 +2664,13 @@ pub enum Effect {
         with: Selector,
         /// The name of the melded card.
         into: String,
+        /// "It enters tapped and attacking": what its controller chooses among the defenders of their attack (CR 508.4).
+        #[serde(
+            rename = "attacking",
+            default,
+            skip_serializing_if = "std::ops::Not::not"
+        )]
+        cle_attacking: bool,
     },
     /// The permanents become copies of an object for a while ("becomes a copy of target creature until end of turn",
     /// CR 707.2): the copy effect is the first layer, and the permanent is what it was again when it ends.

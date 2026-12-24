@@ -25,10 +25,15 @@ use crate::zones::Zone;
 
 /// Runs the effect: the exile, then the meld.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::Meld { with, into } = effect else {
+    let Effect::Meld {
+        with,
+        into,
+        cle_attacking,
+    } = effect
+    else {
         return Err(wrong_effect("Meld"));
     };
-    Stop::settle(meld(cx, with, into))
+    Stop::settle(meld(cx, with, into, *cle_attacking))
 }
 
 /// The name the exiled pair of this step is bound to: the step is told apart by its position.
@@ -36,10 +41,14 @@ fn marker(cx: &Cx<'_>) -> String {
     format!("melding {:?}", cx.resolving.position)
 }
 
-fn meld(cx: &Cx<'_>, with: &Selector, into: &str) -> Result<Run, Stop> {
+fn meld(cx: &Cx<'_>, with: &Selector, into: &str, attacking: bool) -> Result<Run, Stop> {
     let marker = marker(cx);
     if let Some(exiled) = cx.resolving.bindings.get(&marker) {
-        return Ok(Run::events(melded(cx, exiled, with, into)));
+        let mut events = melded(cx, exiled, with, into);
+        if attacking {
+            events.extend(cle_joins(cx, into, &events)?);
+        }
+        return Ok(Run::events(events));
     }
     let state = cx.state();
     let player = cx.controller();
@@ -106,6 +115,43 @@ fn meld(cx: &Cx<'_>, with: &Selector, into: &str) -> Result<Run, Stop> {
         snapshots,
         next: Next::Again,
     })
+}
+
+/// The melded permanent of `events` enters tapped and attacking what its controller chooses among the defenders of their
+/// attack (CR 508.4); it is no creature or there is no attack of theirs: it enters tapped only (CR 506.3).
+fn cle_joins(cx: &Cx<'_>, into: &str, events: &[Event]) -> Result<Vec<Event>, Stop> {
+    let Some(object) = events.iter().find_map(|event| match event {
+        Event::Melded(melded) => Some(melded.object),
+        _ => None,
+    }) else {
+        return Ok(Vec::new());
+    };
+    let state = cx.state();
+    let player = cx.controller();
+    let creature = state
+        .conjurable
+        .get(into)
+        .is_some_and(|card| card.type_set().contains(CardType::Creature));
+    let targets = if creature {
+        super::create_token::attackable(state, player)
+    } else {
+        Vec::new()
+    };
+    let mut questions = Questions::new(cx);
+    let aims = super::aims::chosen(&mut questions, player, &targets, "it", &[into.to_owned()])?;
+    questions.end()?;
+    let mut found = vec![Event::Entered {
+        object,
+        tapped: true,
+        controller: player,
+        chosen: None,
+    }];
+    found.extend(
+        aims.into_iter()
+            .flatten()
+            .map(|target| Event::JoinedAttack { object, target }),
+    );
+    Ok(found)
 }
 
 /// The events of the meld itself: none unless both cards are the pair the step exiled, still in exile, and the game

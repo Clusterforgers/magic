@@ -128,14 +128,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     }
     let mut events = Vec::with_capacity(planned.len());
     for (id, (spell, mut choices, chose_targets)) in (state.next_object().get()..).zip(planned) {
-        let mut definition = spell.card().copiable();
+        // A copy of a Room spell keeps both doors and the choice of the one cast (CR 709.5, 707.10).
+        let room = crate::copies::cle_whole_room(spell);
+        let mut definition = room.unwrap_or(spell.card()).copiable();
         for modification in except {
             if !definition.except(&r116_fixed(cx, modification)?) {
                 return Err(ResolveError::Unsupported("Effect.CopySpell.Except"));
             }
         }
         // The definition is the face the spell is in use as, so the copy is not in use as a face of anything.
-        choices.face = None;
+        if room.is_none() {
+            choices.face = None;
+        }
         events.push(Event::SpellCopied(Box::new(SpellCopy {
             object: ObjectId(id),
             of: spell.reference(),

@@ -249,7 +249,10 @@ pub(super) fn made_from(cx: &Cx<'_>, token: &TokenRef) -> Result<Vec<MadeFrom>, 
             .map(|card| (Arc::clone(card), None))
             .into_iter()
             .collect(),
-        TokenRef::Custom(spec) => vec![(Arc::new(token_definition(spec, &caps())), None)],
+        TokenRef::Custom(spec) => {
+            let spec = super::cle_maker::cle_made_by(cx, spec);
+            vec![(Arc::new(token_definition(&spec, &caps())), None)]
+        }
         TokenRef::Sized {
             size,
             toughness,
@@ -262,7 +265,7 @@ pub(super) fn made_from(cx: &Cx<'_>, token: &TokenRef) -> Result<Vec<MadeFrom>, 
             let spec = TokenSpec {
                 power: Some(power),
                 toughness: Some(toughness.as_ref().map_or(Ok(power), stat)?),
-                ..(**token).clone()
+                ..super::cle_maker::cle_made_by(cx, token).into_owned()
             };
             vec![(Arc::new(token_definition(&spec, &caps())), None)]
         }
@@ -431,7 +434,11 @@ fn none_made(bind: Option<&String>) -> Run {
 
 /// The name bound to the `made` tokens that took the object numbers from `first` on: a token is a new object, so its
 /// zone-change counter starts at 0.
-fn bound_tokens(bind: Option<&String>, first: u64, made: u64) -> Vec<(String, Vec<Target>)> {
+pub(super) fn bound_tokens(
+    bind: Option<&String>,
+    first: u64,
+    made: u64,
+) -> Vec<(String, Vec<Target>)> {
     bind.into_iter()
         .map(|name| {
             let named = (0..made).map(|n| {

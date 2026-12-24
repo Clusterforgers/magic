@@ -572,6 +572,8 @@ pub enum TallyEvent {
     /// Noncombat damage was dealt (the dealer, as for `Damaged`; an amount counts the damage dealt): "if red sources you
     /// controlled dealt 4 or more noncombat damage this turn".
     R6100NoncombatDamaged,
+    /// Combat damage was dealt (the dealer, as for `Damaged`; an amount counts the damage dealt).
+    CleCombatDamaged,
 }
 
 /// Which result of the latest die roll an amount reads.
@@ -756,6 +758,10 @@ pub enum Amount {
     /// existed ("for each creature destroyed this way", "creatures you controlled that were destroyed this way"); tokens
     /// count, and a permanent regenerated or indestructible was not destroyed.
     Destroyed(Selector),
+    /// How many of the permanents the resolving spell or ability has destroyed so far died (CR 700.4) and matched the
+    /// selector as they last existed ("for each creature that died this way", "if a white creature dies this way"): one a
+    /// replacement sent elsewhere was destroyed and did not die; tokens count.
+    CleDied(Selector),
     /// How many permanents the resolving spell or ability has exiled from the battlefield so far that matched the selector
     /// as they last existed ("the number of creatures exiled this way"); tokens count.
     Exiled(Selector),
@@ -923,6 +929,17 @@ pub enum Amount {
         to: Ref,
         /// The players who controlled the sources.
         players: Ref,
+    },
+    /// How many different sources the selector picks dealt damage this turn to a player or object the reference names, each
+    /// judged as it was when it dealt it and counted once however often it did ("a player who was dealt combat damage by
+    /// three or more Pirates this turn"): one that left since still counts.
+    CleDamagers {
+        /// The players and objects damaged.
+        to: Ref,
+        /// The sources, judged as they were when they dealt it.
+        by: Selector,
+        /// Only combat damage.
+        combat: bool,
     },
     /// The damage dealt this turn, after prevention, to the players and objects `to` names (as they were then) by sources
     /// the filter selects as each was when it dealt the damage, one that has left included: "the amount of damage dealt to
@@ -1262,6 +1279,7 @@ enum Tagged {
     R6702FlipStakes,
     DamageDealtThisWay,
     Destroyed(Selector),
+    CleDied(Selector),
     Exiled(Selector),
     PhasedOut(Selector),
     Kicks,
@@ -1336,6 +1354,12 @@ enum Tagged {
     DamageToFromSources {
         to: Ref,
         by: Selector,
+    },
+    CleDamagers {
+        to: Ref,
+        by: Selector,
+        #[serde(default)]
+        combat: bool,
     },
     CommanderColors(Ref),
     TurnNumber,
@@ -1520,6 +1544,7 @@ enum TaggedRef<'a> {
     R6702FlipStakes,
     DamageDealtThisWay,
     Destroyed(&'a Selector),
+    CleDied(&'a Selector),
     Exiled(&'a Selector),
     PhasedOut(&'a Selector),
     Kicks,
@@ -1594,6 +1619,12 @@ enum TaggedRef<'a> {
     DamageToFromSources {
         to: &'a Ref,
         by: &'a Selector,
+    },
+    CleDamagers {
+        to: &'a Ref,
+        by: &'a Selector,
+        #[serde(skip_serializing_if = "crate::effect::is_false")]
+        combat: bool,
     },
     CommanderColors(&'a Ref),
     TurnNumber,
@@ -1748,6 +1779,7 @@ impl From<Tagged> for Amount {
             Tagged::DamageDealtThisWay => Amount::DamageDealtThisWay,
             Tagged::Distinct { of, stat } => Amount::Distinct { of, stat },
             Tagged::Destroyed(of) => Amount::Destroyed(of),
+            Tagged::CleDied(of) => Amount::CleDied(of),
             Tagged::Exiled(of) => Amount::Exiled(of),
             Tagged::PhasedOut(of) => Amount::PhasedOut(of),
             Tagged::Kicks => Amount::Kicks,
@@ -1787,6 +1819,7 @@ impl From<Tagged> for Amount {
                 Amount::DamageToFromPlayers { to, players }
             }
             Tagged::DamageToFromSources { to, by } => Amount::DamageToFromSources { to, by },
+            Tagged::CleDamagers { to, by, combat } => Amount::CleDamagers { to, by, combat },
             Tagged::CommanderColors(who) => Amount::CommanderColors(who),
             Tagged::SourcesDealtDamage(who) => Amount::SourcesDealtDamage(who),
             Tagged::MostDamageBySource(who) => Amount::MostDamageBySource(who),
@@ -1916,6 +1949,7 @@ impl Serialize for Amount {
                 TaggedRef::Distinct { of, stat: *stat }.serialize(serializer)
             }
             Amount::Destroyed(of) => TaggedRef::Destroyed(of).serialize(serializer),
+            Amount::CleDied(of) => TaggedRef::CleDied(of).serialize(serializer),
             Amount::Exiled(of) => TaggedRef::Exiled(of).serialize(serializer),
             Amount::PhasedOut(of) => TaggedRef::PhasedOut(of).serialize(serializer),
             Amount::Kicks => TaggedRef::Kicks.serialize(serializer),
@@ -1986,6 +2020,12 @@ impl Serialize for Amount {
             Amount::DamageToFromSources { to, by } => {
                 TaggedRef::DamageToFromSources { to, by }.serialize(serializer)
             }
+            Amount::CleDamagers { to, by, combat } => TaggedRef::CleDamagers {
+                to,
+                by,
+                combat: *combat,
+            }
+            .serialize(serializer),
             Amount::DamageDealtByTo { by, to } => {
                 TaggedRef::DamageDealtByTo { by, to }.serialize(serializer)
             }
@@ -2540,6 +2580,7 @@ mod tests {
     #[case::lowest_hand(Amount::LowestHand(Ref::EachPlayer), r#"{"LowestHand":"EachPlayer"}"#)]
     #[case::life_lost_this_way(Amount::LifeLostThisWay, r#""LifeLostThisWay""#)]
     #[case::damage_dealt_this_way(Amount::DamageDealtThisWay, r#""DamageDealtThisWay""#)]
+    #[case::died_this_way(Amount::CleDied(Selector(vec![Pred::Type(CardType::Creature)])), r#"{"CleDied":[{"Type":"Creature"}]}"#)]
     #[case::destroyed_this_way(Amount::Destroyed(Selector(vec![Pred::Type(CardType::Creature)])), r#"{"Destroyed":[{"Type":"Creature"}]}"#)]
     #[case::exiled_this_way(Amount::Exiled(Selector(vec![Pred::Type(CardType::Creature)])), r#"{"Exiled":[{"Type":"Creature"}]}"#)]
     #[case::distinct(Amount::Distinct { of: Selector(vec![Pred::Type(CardType::Creature)]), stat: StatKind::Power }, r#"{"Distinct":{"of":[{"Type":"Creature"}],"stat":"Power"}}"#)]
@@ -2558,6 +2599,10 @@ mod tests {
     #[case::r378d_damage_to_from_sources(
         Amount::DamageToFromSources { to: Ref::This, by: Selector(vec![Pred::Other, Pred::Named("Blazing Effigy".to_owned())]) },
         r#"{"DamageToFromSources":{"to":"This","by":["Other",{"Named":"Blazing Effigy"}]}}"#
+    )]
+    #[case::cle_sources_of_combat_damage(
+        Amount::CleDamagers { to: Ref::You, by: Selector(vec![Pred::Other]), combat: true },
+        r#"{"CleDamagers":{"to":"You","by":["Other"],"combat":true}}"#
     )]
     #[case::r6008_most_damage_by_one_source(
         Amount::MostDamageBySource(Ref::You),

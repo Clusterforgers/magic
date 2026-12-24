@@ -86,7 +86,8 @@ pub(crate) use optional::{
     Optional, kicked, kicked_with, optional_costs_of, payments, printed_names, r117_paid_with,
 };
 pub(crate) use x::{
-    XCost, XPaid, least_of, most_afforded, paid_for_x, payable, some_x_has_targets,
+    XCost, XPaid, cle_some_picked_x, least_of, most_afforded, paid_for_x, payable,
+    some_x_has_targets,
 };
 
 /// What is being put on the stack.

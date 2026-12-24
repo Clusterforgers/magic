@@ -18,6 +18,14 @@ use super::*;
     "Destroy all artifacts. Draw a card for each artifact you controlled that was destroyed this way.",
     r#"{"Destroyed":[{"Type":"Artifact"},{"ControlledBy":"You"}]}"#
 )]
+#[case::reign_of_terror(
+    "Destroy all white creatures. You lose 2 life for each creature that died this way.",
+    r#"{"CleDied":[{"Type":"Creature"}]}"#
+)]
+#[case::nontoken_that_died(
+    "Destroy all creatures. You gain 1 life for each nontoken creature that died this way.",
+    r#"{"CleDied":[{"Type":"Creature"},{"Not":"Token"}]}"#
+)]
 fn w2c_destroyed_this_way_reads_and_writes_back(#[case] text: &str, #[case] part: &str) {
     let json = serde_json::to_string(&golden(text, ClauseKind::Spell, false)).unwrap();
     assert!(json.contains(part), "{text}: {json}");
@@ -39,6 +47,9 @@ fn w2c_destroyed_this_way_reads_in_triggers(#[case] text: &str) {
 }
 
 #[rstest]
+#[case::died_and_controlled(
+    "Destroy all creatures. You gain 1 life for each creature you control that died this way."
+)]
 #[case::controlled_now(
     "Destroy all creatures. You gain 1 life for each creature you control destroyed this way."
 )]

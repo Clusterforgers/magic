@@ -1,5 +1,5 @@
-//! `Effect::ChooseWords`: each player the effect names chooses one of its words, the controller first and the others in
-//! turn order (face down when secret, revealed together), and each word is bound to the players who chose it.
+//! `Effect::ChooseWords`: each player the effect names chooses one of its words in turn order from the active player
+//! (CR 101.4; face down when secret, revealed together), and each word is bound to the players who chose it.
 
 use mtg_cards::effect::Effect;
 use mtg_core::ids::PlayerId;
@@ -13,12 +13,16 @@ fn shown(word: &str) -> String {
     word.replace('_', " ")
 }
 
-/// The choosers: each player `who` names who is still in the game, the controller first and the others in turn order.
-fn choosers(cx: &Cx<'_>, who: &mtg_cards::refs::Ref) -> Result<Vec<PlayerId>, ResolveError> {
+/// Each player `who` names who is still in the game, `first` first and the others in turn order.
+fn in_order(
+    cx: &Cx<'_>,
+    who: &mtg_cards::refs::Ref,
+    first: PlayerId,
+) -> Result<Vec<PlayerId>, ResolveError> {
     let named = cx.scope.players(who)?;
     Ok(cx
         .state()
-        .turn_order_from(cx.scope.controller)
+        .turn_order_from(first)
         .into_iter()
         .filter(|player| named.contains(player))
         .collect())
@@ -43,7 +47,7 @@ fn r6008_for_each(
         .map(|word| shown(word))
         .collect::<Vec<_>>()
         .join(" or ");
-    Ok(choosers(cx, about)?
+    Ok(in_order(cx, about, cx.scope.controller)?
         .into_iter()
         .map(|player| OptionChooser {
             player: chooser,
@@ -89,7 +93,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     );
     let asked: Vec<OptionChooser> = match about {
         Some(about) => r6008_for_each(cx, who, about, &options, words)?,
-        None => choosers(cx, who)?
+        // The choices are made in turn order from the active player (CR 101.4).
+        None => in_order(cx, who, cx.state().turn().active())?
             .into_iter()
             .map(|player| OptionChooser {
                 player,
@@ -104,7 +109,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     if let Some(about) = about {
         // Each answer is about the player its question named, in the order asked.
-        let named = choosers(cx, about)?;
+        let named = in_order(cx, about, cx.scope.controller)?;
         taken = named
             .into_iter()
             .zip(taken)
@@ -133,7 +138,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a choice of words asks the players it names, the controller's opponents in turn order from the controller at
+    //! Goal: a choice of words asks the players it names, the controller's opponents in turn order from the active player at
     //! two to four seats, offers the words face down when secret and open otherwise, and refuses another effect by name.
     use rstest::rstest;
 
@@ -171,8 +176,8 @@ mod tests {
     #[case::two_seats(2, 0, 1)]
     #[case::three_seats(3, 0, 1)]
     #[case::four_seats_from_the_last(4, 3, 0)]
-    #[case::four_seats_from_seat_one(4, 1, 2)]
-    fn the_first_opponent_in_turn_order_chooses_first(
+    #[case::the_active_player_is_an_opponent(4, 1, 0)]
+    fn the_first_opponent_in_turn_order_from_the_active_player_chooses_first(
         #[case] seats: usize,
         #[case] controller: u64,
         #[case] first: u64,

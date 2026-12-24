@@ -21,6 +21,7 @@ mod c8_eg_cards;
 mod campaign_seats;
 mod card_lists;
 mod cipher;
+mod cle_room_copies;
 #[path = "../common/mod.rs"]
 mod common;
 mod connive;

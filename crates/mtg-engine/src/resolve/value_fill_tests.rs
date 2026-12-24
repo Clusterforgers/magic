@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
+use mtg_cards::definition::Layout;
 use mtg_cards::spend::{ManaLasts, SpendOn};
 use mtg_cards::value::Amount;
 use mtg_core::card::CardType;
@@ -181,12 +182,18 @@ fn doors_counts_the_unlocked_doors_of_rooms(#[case] unlocked: u8, #[case] expect
         .find(|object| object.zone() == Zone::Battlefield)
         .unwrap()
         .reference();
-    game.objects
-        .get_mut(&room.id)
-        .and_then(|object| object.permanent.as_mut())
-        .unwrap()
-        .doors = Doors(0x80 | unlocked);
-    assert_eq!(value(&game, r#"{"Doors":[{"Type":"Creature"}]}"#), expected);
+    let half = |name: &str| {
+        CardDefinition::new(name)
+            .with_type(CardType::Enchantment)
+            .with_subtype("Room")
+    };
+    let mut whole = half("Hall // Attic");
+    whole.layout = Layout::Split;
+    whole.faces = vec![half("Hall"), half("Attic")];
+    let object = game.objects.get_mut(&room.id).unwrap();
+    object.def = Arc::new(whole);
+    object.permanent.as_mut().unwrap().doors = Doors(0x80 | unlocked);
+    assert_eq!(value(&game, r#"{"Doors":[{"Subtype":"Room"}]}"#), expected);
 }
 
 #[rstest]

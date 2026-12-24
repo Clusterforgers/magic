@@ -90,6 +90,7 @@ const EFFECTS: Record<string, string> = {
   RollToVisit: 'Roll to Visit Your Attractions',
   UnlockDoor: 'Unlock',
   LockOrUnlockDoor: 'Unlock',
+  CleUnlockDoorOf: 'Unlock',
   ControlPlayer: 'Control another player',
   RestartGame: 'Restart the game',
   ReduceSpeed: 'Speed',
@@ -151,7 +152,7 @@ const EFFECTS: Record<string, string> = {
 }
 
 const ORDINARY_EFFECTS =
-  names(`Draw LookAtTop PlayerLooksAtTop LookAtHand LookAtFaceDown Choose ChooseWithin ChooseValue ChooseAtRandom
+  names(`Draw LookAtTop PlayerLooksAtTop ClePutBack CleRoomHalf LookAtHand LookAtFaceDown Choose ChooseWithin ChooseValue ChooseAtRandom
   Move LoseUnspentMana PutBeneathTop BecomeBlocked FaceDownPile ExileHidden Remember Forget RememberValue Balance AddMana
   SpellEntersWith JoinAttack R5084JoinTheirAttack Revive Parade ExileUntil RevealUntil ExileTop Performed EndTurn AddStep RepeatWhile
   SeparatePiles RepeatEach ChooseWords ChooseNumbers BidLife Either OneOf ChangeTargets Rule Reattack If Together May Pay

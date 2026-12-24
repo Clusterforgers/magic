@@ -39,6 +39,7 @@ pub use keywords::read_all as read_keywords;
 pub(crate) use keywords::split_items;
 /// The limits a text sets on the spell cast, set on the spell.
 pub use read::mp1_spells::limited as mp1_limited;
+pub use read::counts_targets;
 pub use read::subtypes::creature_types;
 pub use read::{
     AskedPlace, BlockPlan, all_groups, asked_clause, block_plan, by_hand_event, champion_line,

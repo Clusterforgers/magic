@@ -187,6 +187,10 @@ fn w2c_destroyed(r: &mut Reader<'_>, form: Form, verb: &str) -> Option<Amount> {
     {
         return None;
     }
+    // "creature that died this way" (CR 700.4: destroyed and put into a graveyard).
+    if form == Form::Count && r.words("that died this way") {
+        return Some(Amount::CleDied(Selector(preds)));
+    }
     if r.words("you controlled that") {
         r.need(verb)?;
         preds.push(Pred::ControlledBy(Ref::You));
@@ -209,6 +213,9 @@ pub(super) fn w2c_destroyed_all_text(amount: &Amount) -> Option<String> {
 }
 
 fn w2c_destroyed_text(amount: &Amount, form: Form, verb: &str) -> Option<String> {
+    if let Amount::CleDied(of) = amount {
+        return super::cle_died::cle_died_text(of, form);
+    }
     let (Amount::Destroyed(Selector(preds)) | Amount::Exiled(Selector(preds))) = amount else {
         return None;
     };

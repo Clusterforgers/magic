@@ -1651,6 +1651,8 @@ impl<'a> Scope<'a> {
                 id: *id,
                 counter: *counter,
             })],
+            // Written in as the token was made (`cle_maker`); no object made what is read anywhere else.
+            Ref::CleMaker => Vec::new(),
             Ref::Opponents | Ref::Teammates | Ref::OtherPlayers => self.r4710_side(reference),
             Ref::EachPlayer | Ref::R6501PlayersFromYou => self.r6501_turn_order(reference),
             Ref::This => vec![self.rk2_itself()],
@@ -2522,7 +2524,11 @@ impl<'a> Scope<'a> {
             Pred::Other => reference.id != self.source.id,
             // True of each alone: the cost that takes several keeps them apart (`parts::Pick`).
             Pred::Apart(_) => true,
-            Pred::Is(named) => self.objects(named)?.contains(&reference),
+            // An object asked about as it last existed is the one named although that has left since (CR 608.2h).
+            Pred::Is(named) => self
+                .objects(named)?
+                .into_iter()
+                .any(|object| object == reference || self.as_it_left(object) == reference),
             Pred::CanEnchantSource => {
                 crate::attach::legal_host_entering(state, reference.id, self.source.id)
             }
@@ -3244,6 +3250,7 @@ impl<'a> Scope<'a> {
             Amount::R6702FlipStakes => self.r6702_flip_stakes(),
             Amount::DamageDealtThisWay => self.g10c_dealt_this_way(),
             Amount::Destroyed(of) => self.w2c_destroyed(of)?,
+            Amount::CleDied(of) => self.cle_died(of)?,
             Amount::Exiled(of) => self.w14b_exiled(of)?,
             Amount::PhasedOut(of) => self.w11b_phased(of)?,
             Amount::DieResult(which) => self.c11e_die_result(*which),
@@ -3443,6 +3450,10 @@ impl<'a> Scope<'a> {
                 let named = self.refs(to)?;
                 self.r378d_damage_to_from_sources(&named, by)
             }
+            Amount::CleDamagers { to, by, combat } => {
+                let named = self.refs(to)?;
+                self.cle_damagers(&named, by, *combat)
+            }
             Amount::DamageDealtByTo { by, to } => {
                 let dealers = self.objects(by)?;
                 let named = self.refs(to)?;
@@ -3525,13 +3536,33 @@ impl<'a> Scope<'a> {
             let Target::Object(object) = target else {
                 return false;
             };
-            self.state.tallies.logged.iter().any(|(event, _, was)| {
-                *event == TallyEvent::Died
-                    && was.id == object.id
-                    && (was.counter == object.counter || was.counter + 1 == object.counter)
-            })
+            self.cle_has_died(*object)
         };
         i64::try_from(moved.iter().filter(|target| died(target)).count()).unwrap_or(i64::MAX)
+    }
+
+    /// Whether the permanent `object` names, as it was or as the card it became, was put into a graveyard from the
+    /// battlefield this turn (CR 700.4).
+    fn cle_has_died(&self, object: ObjectRef) -> bool {
+        self.state.tallies.logged.iter().any(|(event, _, was)| {
+            *event == TallyEvent::Died
+                && was.id == object.id
+                && (was.counter == object.counter || was.counter + 1 == object.counter)
+        })
+    }
+
+    /// How many of the permanents the resolution destroyed so far died and match the selector as they last existed.
+    fn cle_died(&self, of: &Selector) -> Result<i64, ResolveError> {
+        let Some(resolving) = self.state.resolving.as_ref() else {
+            return Ok(0);
+        };
+        let mut found = 0i64;
+        for destroyed in &resolving.destroyed {
+            if self.cle_has_died(*destroyed) && self.selects(of, *destroyed)? {
+                found += 1;
+            }
+        }
+        Ok(found)
     }
 
     /// The counters of the kind removed this way: by the scope's own run, and by the run that set up its trigger.

@@ -1,0 +1,70 @@
+{
+  "oracle_id": "5d179680-96b8-42f7-97bb-ba9121f2c19d",
+  "name": "Blu, Mansion Prince",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Blu, Mansion Prince",
+      "oracle_fingerprint": "7f16a8dec1e1c2666b7f78f0187ea302",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": {
+              "AnyOf": [
+                { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+                { "Attacks": { "what": ["This"] } }
+              ]
+            },
+            "effects": [
+              { "CreateToken": { "token": { "Named": "clue" } } },
+              { "Performed": { "action": "Investigated" } }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "Sacrificed": { "what": [{ "Subtype": "Clue" }], "by": "You" } },
+            "effects": [
+              {
+                "CleRoomHalf": {
+                  "from": [
+                    "Bottomless Pool // Locker Room",
+                    "Central Elevator // Promising Stairs",
+                    "Charred Foyer // Warped Space",
+                    "Cramped Vents // Access Maze",
+                    "Dazzling Theater // Prop Room",
+                    "Defiled Crypt // Cadaver Lab",
+                    "Derelict Attic // Widow's Walk",
+                    "Dollmaker's Shop // Porcelain Gallery",
+                    "Experimental Lab // Staff Room",
+                    "Funeral Room // Awakening Hall",
+                    "Glassworks // Shattered Yard",
+                    "Grand Entryway // Elegant Rotunda",
+                    "Greenhouse // Rickety Gazebo",
+                    "Meat Locker // Drowned Diner",
+                    "Mirror Room // Fractured Realm",
+                    "Moldering Gym // Weight Room",
+                    "Painter's Studio // Defaced Gallery",
+                    "Polluted Cistern // Dim Oubliette",
+                    "Restricted Office // Lecture Hall",
+                    "Roaring Furnace // Steaming Sauna",
+                    "Secret Arcade // Dusty Parlor",
+                    "Smoky Lounge // Misty Salon",
+                    "Spiked Corridor // Torture Pit",
+                    "Surgical Suite // Hospital Room",
+                    "Ticket Booth // Tunnel of Hate",
+                    "Underwater Tunnel // Slimy Aquarium",
+                    "Unholy Annex // Ritual Chamber",
+                    "Walk-In Closet // Forgotten Cellar"
+                  ],
+                  "as": "room"
+                }
+              },
+              { "CleUnlockDoorOf": { "what": { "Bound": "room" } } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

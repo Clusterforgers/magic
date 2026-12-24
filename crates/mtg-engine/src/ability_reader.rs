@@ -827,6 +827,11 @@ fn card_of<'a>(
     let object = holder(state, id)?;
     let left = shot.filter(|shot| shot.id == id && shot.counter != object.counter());
     match left.and_then(|shot| shot.merged.as_deref().or(shot.copy.as_deref())) {
+        // A copy of a Room had the abilities of its unlocked doors.
+        Some(copy) if copy.is_room() => Some(
+            left.and_then(|shot| shot.face)
+                .map_or(copy, |door| copy.face(door)),
+        ),
         Some(copy) => Some(copy),
         // The new object is the card as a whole, whatever it is now (face down, a copy, merged, a Room); the abilities were
         // those of the face the permanent was in use as.
@@ -1054,13 +1059,16 @@ pub(crate) fn keyword_abilities(state: &GameState, id: ObjectId) -> Vec<&Keyword
     })
 }
 
-/// Whether the printed rules of the object hold a triggered ability, which may read what it remembered once it has left.
-pub(crate) fn has_triggered(object: &GameObject) -> bool {
-    object
-        .card()
-        .rules
-        .iter()
-        .any(|rule| matches!(**rule, Ability::Triggered { .. }))
+/// Whether the printed rules of the object hold an ability that may read what it remembered once it has left: a triggered
+/// one, or an activated one whose cost takes the object away ("Sacrifice this creature: The chosen creature ...").
+pub(crate) fn cle_reads_after_leaving(object: &GameObject) -> bool {
+    object.card().rules.iter().any(|rule| match &**rule {
+        Ability::Triggered { .. } => true,
+        Ability::Activated { cost, .. } => {
+            crate::price::Price::announced(cost).is_ok_and(|price| price.moves_source())
+        }
+        _ => false,
+    })
 }
 
 #[cfg(test)]

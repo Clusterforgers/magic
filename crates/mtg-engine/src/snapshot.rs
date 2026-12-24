@@ -176,7 +176,11 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
         spent: object.mana_spent().to_vec(),
         spent_from: object.mana_spent_from().to_vec(),
         convoked: object.convoked().to_vec(),
-        face: object.face(),
+        // A copy of a Room is in use as the door unlocked on it, which its own card has no face for.
+        face: object.face().or_else(|| {
+            let doors = object.permanent().map(|permanent| permanent.doors)?;
+            object.cle_room().and_then(|_| doors.face())
+        }),
         copy: copiable(object),
         merged: object.merged().map(|cards| match object.copy_effect() {
             Some(copy) => Arc::new(copy.shown().clone()),

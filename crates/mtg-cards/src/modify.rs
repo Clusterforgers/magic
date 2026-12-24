@@ -1664,8 +1664,8 @@ pub enum GameRule {
         change: crate::ability::CostChange,
         /// The mana added or removed.
         mana: ManaCostX,
-        /// How many times the mana changes the cost, counted as each spell is cast ("where X is the amount of life you
-        /// lost this turn").
+        /// How many times the mana changes the cost ("where X is the amount of life you lost this turn"): a static ability
+        /// counts as each spell is cast, a resolving effect once as it resolves (CR 608.2h).
         #[serde(default = "Amount::one", skip_serializing_if = "Amount::is_one")]
         per: Amount,
     },

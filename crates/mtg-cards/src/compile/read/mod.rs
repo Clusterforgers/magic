@@ -68,6 +68,8 @@ mod changes;
 mod chapters;
 mod choices;
 mod class;
+mod cle_died;
+mod cle_wholes;
 mod conditional;
 mod copies;
 mod copy_spells;
@@ -1146,6 +1148,9 @@ fn clause_read(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<
         return Some(found);
     }
     if let Some(found) = r109_wholes::r109_whole_read(text) {
+        return Some(found);
+    }
+    if let Some(found) = cle_wholes::cle_whole_read(text) {
         return Some(found);
     }
     if let Some(found) = r6703_wholes::r6703_whole_read(text) {

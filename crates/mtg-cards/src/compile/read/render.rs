@@ -887,6 +887,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r110_02_wholes::r110_02_add_wholes(ability, &mut texts);
     super::r6702_wholes::r6702_add_wholes(ability, &mut texts);
     super::r6703_wholes::r6703_add_wholes(ability, &mut texts);
+    super::cle_wholes::cle_add_wholes(ability, &mut texts);
     super::r109_05_wholes::r109_05_add_wholes(ability, &mut texts);
     super::r110_01_wholes::r110_01_add_wholes(ability, &mut texts);
     super::r111_01_wholes::r111_01_add_wholes(ability, &mut texts);

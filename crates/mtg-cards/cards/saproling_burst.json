@@ -1,0 +1,70 @@
+{
+  "oracle_id": "7b31ecf8-5266-4376-ace0-8b873706c4ea",
+  "name": "Saproling Burst",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Saproling Burst",
+      "oracle_fingerprint": "d11f2a526964f019b0f80bc8fb24d373",
+      "abilities": [
+        { "Keyword": { "Fading": 7 } },
+        {
+          "Activated": {
+            "cost": [{ "RemoveCounters": { "counter": { "Other": "fade" } } }],
+            "effects": [
+              {
+                "CreateToken": {
+                  "token": {
+                    "Custom": {
+                      "name": "Saproling",
+                      "colors": ["Green"],
+                      "types": ["Creature"],
+                      "subtypes": ["Saproling"],
+                      "power": 0,
+                      "toughness": 0,
+                      "abilities": [
+                        {
+                          "Static": {
+                            "affected": "This",
+                            "mods": [
+                              {
+                                "SetPT": {
+                                  "power": {
+                                    "Counters": { "on": "CleMaker", "counter": { "Other": "fade" } }
+                                  },
+                                  "toughness": {
+                                    "Counters": { "on": "CleMaker", "counter": { "Other": "fade" } }
+                                  }
+                                }
+                              }
+                            ],
+                            "defining": true
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "as": "token"
+                }
+              },
+              { "Remember": { "what": { "Bound": "token" }, "slot": "tokens" } }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
+            "effects": [
+              {
+                "Destroy": {
+                  "what": { "Remembered": { "on": "This", "slot": "tokens" } },
+                  "regenerate": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

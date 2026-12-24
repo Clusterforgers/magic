@@ -317,6 +317,7 @@ pub(crate) fn reads_of_ref(reference: &Ref) -> Traits {
         | Ref::R111LastDamagedYou(_)
         | Ref::R111BlockedController { .. }
         | Ref::R111Object(_)
+        | Ref::CleMaker
         | Ref::R6072Source { .. }
         | Ref::R115Causer
         | Ref::R4700OtherChosen
@@ -600,6 +601,7 @@ pub(crate) fn reads_of_amount(amount: &Amount) -> Traits {
         | Amount::R112GroupedThisTurn
         | Amount::DamageDealtThisWay
         | Amount::Destroyed(_)
+        | Amount::CleDied(_)
         | Amount::Exiled(_)
         | Amount::PhasedOut(_)
         | Amount::DieResult(_)
@@ -660,7 +662,9 @@ pub(crate) fn reads_of_amount(amount: &Amount) -> Traits {
             .fold(Traits::NONE, |all, part| all.or(reads_of_amount(part))),
         Amount::DamageDealtByTo { by, to } => reads_of_ref(by).or(reads_of_ref(to)),
         Amount::DamageToFromPlayers { to, players } => reads_of_ref(to).or(reads_of_ref(players)),
-        Amount::DamageToFromSources { to, by } => reads_of_ref(to).or(reads_of_selector(by)),
+        Amount::DamageToFromSources { to, by } | Amount::CleDamagers { to, by, .. } => {
+            reads_of_ref(to).or(reads_of_selector(by))
+        }
         Amount::CountOf { of, filter } => reads_of_ref(of).or(reads_of_selector(filter)),
         // A copy that was not cast reads the inner amount now.
         Amount::EvenShare(total) | Amount::CountedAsCast(total) => reads_of_amount(total),

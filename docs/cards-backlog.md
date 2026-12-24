@@ -79,9 +79,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r1va) Reductions of other activated abilities: "abilities of Foods", "the first activated ability each turn"; frees about 12 cards (Sam, Loyal Attendant, Tezzeret, Betrayer of Flesh)
 - [ ] (r1vb) Reductions granted for later spells: counts of opponents attacked or energy paid, the first face-down or X spell; frees about 12 cards (Kaza, Roil Chaser, Kadena)
 - [ ] (c14a) The rest of the top coverage blockers: Multiclass Baldric, six spell lines and rules for the 61 other prepare cards; frees about 70 cards (Ponder)
-- [ ] (rk2-a) A sacrifice tied to the target of the ability it pays for ("mana value X plus 1"): Sidisi, Regent of the Mire and Scrap Welder offer only pairs that fit
-- [ ] (rk2-b) A word each player chooses, read for that player once all have chosen: Master of Ceremonies
-- [ ] (rk2-c) A cost reduction for the turn by a number fixed as the ability resolves (Commander Liara Portyr) and the meld of Mishra, Claimed by Gix
 
 ## Faces and copies
 
@@ -89,6 +86,8 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (n2b) Face-down remaining: face-up and face-down predicates, turn-up conditions, morph costs beyond mana; frees about 14 cards (Write into Being, Whisperwood Elemental, Fathom Seer)
 - [ ] (ep33a) Open families: a secretly chosen player, "you choose how each player votes", face-down permanents with set characteristics (a Forest land), "whenever you give a gift", spend on face-down creature spells, morphing up, equip, kicked spells and cumulative upkeep, and writers for the exile-memory drafts (Cemetery Protector, Wormfang Crab)
 - [ ] (o2fa) "When you next cast" left: inside "If you do," a chapter with an ability word or a mana ability, "an additional time", a spell or ability, and effects other than a copy (counters, sunburst, rebound) (Magus Lucea Kane)
+- [ ] (cle-b) "The number of creatures that died this way" reads as "for each creature that died this way" does
+- [ ] (cle-a) Blu, Mansion Prince picks among all 30 Room cards: its rules file names 28
 - [ ] (o2fb) Copy exceptions that set a name or depend on the copy (Sakashima, Lazav); frees about 9 cards
 - [ ] (o2fc) Token copies that attack a player ("for each opponent, create a token copy that attacks that opponent") and storm riders (Skull Storm's "each opponent who can't loses half their life"); frees about 10 cards (Skull Storm, The Scarab God)
 - [ ] (o2fd) Populate X times and populate for each (Full Flowering)
@@ -165,17 +164,12 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (rr1c) Permissions to play exiled cards the writers still miss (about 160 clauses): a target the same ability exiled (Hostage Taker, Release to the Wind: the rule names the card as it was, so the exile binds it), riders on the spell cast ("If that spell would be put into a graveyard, exile it instead.", "That spell has undaunted.", "it enters tapped"), "its owner may cast it", "each player may play the card they exiled this way", a random card from a hand, a count said with "where X is" ("their total power"), "you attacked with a Rogue" over any player's attacks
 - [ ] (mo1d) Mode headers left: "Choose X. You may choose the same mode more than once." (Doomsday Confluence: the engine asks X after the modes, CR 601.2b), "you may pay {G} up to three times. When you pay this cost one or more times, choose up to that many" (Tranquil Frillback, Hawkeye; `PayAnyTimes` with a most, a reflexive choice of modes)
 - [ ] (fm2a) Delayed triggers on the stack say "At the beginning of each upkeep" where the card says "the next" (Arcane Denial), and name a player they keep only as "that player"
-- [ ] (rk1a) A permanent that "can't be attacked" (The Aetherspark while attached), and attacks on a player only by creatures of a kind until a time (Island Sanctuary)
-- [ ] (rk1b) A token whose power and toughness follow the counters on the card that made it (Saproling Burst; the draft fixes them as the token is made)
-- [ ] (rk1c) A tally of the objects that dealt combat damage to a player this turn, with those that left since (Admiral Beckett Brass)
 - [ ] (rk4a) A search of graveyard, hand and library "for all cards with the same name" takes every such card of the public graveyard: Counterbore, Cranial Extraction, Eradicate, Extirpate, Scour, Splinter, Shimian Specter, Sowing Salt
-- [ ] (fm4a) Cards another player looks at and puts back in the order that player chooses (the second sentence of Tahngarth's Glare)
 
 ## Checker and proposals
 
 - [ ] (t17e) Slips the proposal repair still leaves: an ability whose printed line the abilities of its kind do not give one-to-one, a target used in an event, phrases the target reader does not read ("target player's library"), a group in a static (`ControllerOf` as `affected`), a player where an object is meant, an `X` standing for "the chosen number"
 - [ ] (mp1-a) A card with morph or disguise is cast face down through a permission for spells of a mana value or a color (Lurrus of the Dream-Den): the permission judges the face-down spell, colorless with mana value 0
-- [ ] (vf1-c) "Dies this way" reads `~died` in every draft: the readers and writers of "destroyed" counts (Cinder Cloud)
 - [ ] (t19d) `mtg-cli compile` counts the cards with no rules text outside reminder text (they play as printed, nothing to store) apart from the cards it cannot read
 - [ ] (t17f) Corpus cards and testkit scenarios for the attachment groups and counts of `t17b_attached.rs` (Kor Blademaster, Syr Armont, Kor Spiritdancer, Civic Saber, Thran Power Suit): fixtures from the Scryfall cache, rules files, a scenario with an attachment moved and removed
 - [ ] (t17h) Writers for a quoted triggered ability granted by a spell to its target (Undying Malice, Supernatural Stamina), "for each Aura you control that's attached to a creature" (Sage's Reverie) and a target that becomes a color

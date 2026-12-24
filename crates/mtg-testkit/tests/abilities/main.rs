@@ -12,6 +12,11 @@ mod c11h_statics;
 mod c4_prepare_triggers;
 mod card_grants;
 mod cast_prohibitions;
+mod cle_died_this_way;
+mod cle_maker;
+mod cle_put_back;
+mod cle_remembers_entering;
+mod cle_who_chose;
 #[path = "../common/mod.rs"]
 mod common;
 mod conditional_statics;

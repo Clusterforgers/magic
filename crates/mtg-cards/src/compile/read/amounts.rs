@@ -470,7 +470,7 @@ pub fn for_each_text(counted: &Amount) -> Option<String> {
         Amount::Tally { .. } => super::r11w_tallies::each(counted)
             .or_else(|| super::e16a_history::each(counted))
             .or_else(|| super::dt1_tokens::dt1_each_text(counted))?,
-        Amount::Destroyed(_) | Amount::Exiled(_) => {
+        Amount::Destroyed(_) | Amount::Exiled(_) | Amount::CleDied(_) => {
             super::w2c_counts::w2c_destroyed_each_text(counted)?
         }
         Amount::PhasedOut(_) => super::w11b_phase::w11b_phased_each_text(counted)?,

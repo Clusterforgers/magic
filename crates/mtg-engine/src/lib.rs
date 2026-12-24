@@ -21,6 +21,7 @@ mod cant_named;
 mod card_facts;
 mod cast;
 mod circled;
+mod cle_resolution_riders;
 mod combat_quirks;
 mod commanders;
 pub mod cost_colors;

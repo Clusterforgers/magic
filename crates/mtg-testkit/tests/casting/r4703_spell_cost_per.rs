@@ -1,6 +1,7 @@
 //! Goal: a cost change for a time that counts ("Spells you cast this turn that are black and/or red cost {X} less to
-//! cast, where X is the amount of life you lost this turn") counts as each spell is cast, life lost after the ability
-//! resolved included, reduces only spells of its colors, and never the colored mana, at 2 to 4 seats.
+//! cast, where X is the amount of life you lost this turn") is counted once, as the ability resolves (CR 608.2h):
+//! life lost afterwards changes nothing, two of them add up, each with its own number, and it reduces only spells of its
+//! colors, and never the colored mana, at 2 to 4 seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -83,16 +84,43 @@ fn written(text: &str) -> String {
 #[rstest]
 #[case::no_life_lost((0, 0), Color::Black, "{4}{B}")]
 #[case::lost_before((2, 0), Color::Black, "{2}{B}")]
-#[case::lost_after_counts((0, 3), Color::Red, "{1}{R}")]
-#[case::both((1, 2), Color::Black, "{1}{B}")]
+#[case::lost_after_does_not_count((0, 3), Color::Red, "{4}{R}")]
+#[case::both((1, 2), Color::Black, "{3}{B}")]
 #[case::never_the_colored_mana((5, 4), Color::Red, "{R}")]
 #[case::other_colors_pay_in_full((2, 2), Color::Green, "{4}{G}")]
-fn the_count_is_read_as_each_spell_is_cast(
+fn the_count_is_fixed_as_the_ability_resolves(
     #[values(2, 3, 4)] seats: usize,
     #[case] lost: (u32, u32),
     #[case] color: Color,
     #[case] expected: &str,
 ) -> Result<(), ScriptError> {
     assert_eq!(wurm_cost(seats, lost, color)?, written(expected));
+    Ok(())
+}
+
+#[rstest]
+#[case::the_same_number(&["Before", "Prelude", "Prelude"], "{B}")]
+#[case::each_its_own(&["Prelude", "Before", "Prelude"], "{2}{B}")]
+#[case::both_too_early(&["Prelude", "Prelude", "Before"], "{4}{B}")]
+fn two_at_once_each_keep_their_number(
+    #[case] order: &[&str],
+    #[case] expected: &str,
+) -> Result<(), ScriptError> {
+    let scenario = Scenario::new(4).battlefield(0, lands(6, swamp)).hand(
+        0,
+        vec![
+            bleed("Before", 2),
+            rowan_rule(),
+            rowan_rule(),
+            creature("Wurm", 4, &[Color::Black], 6, 4),
+        ],
+    );
+    let mut driver = Driver::from_scenario(scenario)?;
+    for name in order {
+        driver.cast(name)?;
+        pass_all(&mut driver, 4)?;
+    }
+    driver.begin_cast("Wurm")?;
+    assert_eq!(driver.pay_options()?.cost.to_string(), written(expected));
     Ok(())
 }

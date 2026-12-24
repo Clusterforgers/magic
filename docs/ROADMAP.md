@@ -60,7 +60,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step."
 - [ ] (dk1b2b) The other Sieges' unread clauses: enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn and Regatha, and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
 - [ ] (dk1c4a) The soulbond cards the compiler leaves out: Donna Noble, Joint Assault, Doom Weaver, Imperious Mindbreaker, Breathkeeper Seraph, Mirage Phalanx, Flowering Lumberknot, Tarelily, Azra Matchthrower
-- [ ] (dk1c5c) Rooms: a token copy of a half (Blu) and the copiable door state (CR 707.2)
 - [ ] (sa23b) `semantic-audit` reaches 70% precision by reading DSL forms that hold a clause otherwise (trigger filters, `Shield` and `Rule` replacements, `Sum`/`When`), on a fresh 40-finding sample
 - [ ] (rf1a) The drafts `mtg-cli refute` ranks above the proven cards' 95% line (about 1,000) are read from the top until the faulty share falls to that of random drafts (21%)
 - [ ] (rf1b) The drafts of the second API run (commit `7219fa9f9`) that drop a clause are written again as a batch
@@ -68,7 +67,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (fg2) Audit 100 random translated cards the checker calls Verified before promoting in bulk; the review dialog shows "from Forge" (`meta/<slug>.json` `source`)
 - [ ] (fg3t) `translate-forge` gaps by cards blocked (`translate-gaps.tsv`): `duration:Perpetual`, `keyword:StickerSheet`, `trigger:CrankContraption`, `effect:Draft`, `key:Seek.RememberFound`
 - [ ] (fg3c) `translate-forge` `Mismatch` translations split into wording differences and wrong translations, and the mappers fixed
-- [ ] (r4e2) A static ability that gives replicate or emerge at its card's mana cost (Ian Chesterton): optional costs read the printed card, not the layered keywords
 - [ ] (un33c) Stickers left: named sticker kinds (Bird Gets the Worm, O-Saurus, Rocketship), "whenever you put a sticker" (Make a Splash), "with a name sticker on it", stickers kept through public zones
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 - [ ] (inv4) Seeded bot games run without an invariant violation (`action_cost 1 2 267 --invariants`: a `Remembered` event with slot `~kept:base` names an object that has ceased to exist)

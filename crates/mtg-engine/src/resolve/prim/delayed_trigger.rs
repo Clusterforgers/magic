@@ -206,10 +206,16 @@ fn kept(cx: &Cx<'_>, effects: &[Effect]) -> Option<Box<KeptSpell>> {
     }
     let mut choices = spell.choices().clone();
     choices.forget_cost_picks();
-    choices.face = None;
+    if crate::copies::cle_whole_room(spell).is_none() {
+        choices.face = None;
+    }
     Some(Box::new(KeptSpell {
         of: spell.reference(),
-        definition: Arc::new(spell.card().copiable()),
+        definition: Arc::new(
+            crate::copies::cle_whole_room(spell)
+                .unwrap_or(spell.card())
+                .copiable(),
+        ),
         choices,
     }))
 }

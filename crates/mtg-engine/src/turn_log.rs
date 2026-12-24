@@ -129,6 +129,7 @@ const fn weighs(event: TallyEvent) -> bool {
         event,
         TallyEvent::Damaged
             | TallyEvent::R6100NoncombatDamaged
+            | TallyEvent::CleCombatDamaged
             | TallyEvent::DealtExcess
             | TallyEvent::CountersPut
             | TallyEvent::PlusOneCountersPut
@@ -148,6 +149,7 @@ pub(crate) const fn is_record(event: TallyEvent) -> bool {
         event,
         TallyEvent::Damaged
             | TallyEvent::R6100NoncombatDamaged
+            | TallyEvent::CleCombatDamaged
             | TallyEvent::Fought
             | TallyEvent::DealtExcess
             | TallyEvent::Attacked
@@ -285,6 +287,44 @@ impl Scope<'_> {
             .sum()
     }
 
+    /// The different sources `by` selects, each as it was when it dealt the damage, that dealt damage (or combat damage)
+    /// this turn to what `to` names (`Amount::CleDamagers`). A source no one could see is one of its own for each record,
+    /// and matches an empty filter only.
+    pub(crate) fn cle_damagers(&self, to: &[Target], by: &Selector, combat: bool) -> i64 {
+        let wanted = if combat {
+            TallyEvent::CleCombatDamaged
+        } else {
+            TallyEvent::Damaged
+        };
+        let mut seen: Vec<ObjectRef> = Vec::new();
+        let mut hidden = 0i64;
+        for record in &self.state.tallies.records {
+            if record.event != wanted
+                || !record.other.is_some_and(|other| to.contains(&other))
+                || !self.cle_as_it_was(by, record.shot.as_ref())
+            {
+                continue;
+            }
+            match record.subject {
+                Some(subject) if seen.contains(&subject) => {}
+                Some(subject) => seen.push(subject),
+                None => hidden += 1,
+            }
+        }
+        i64::try_from(seen.len()).unwrap_or(i64::MAX) + hidden
+    }
+
+    /// Whether the object the snapshot shows matched the filter then; one no one could see matches an empty filter only.
+    fn cle_as_it_was(&self, filter: &Selector, shot: Option<&Snapshot>) -> bool {
+        filter.is_empty()
+            || shot.is_some_and(|shot| {
+                let mut one = self.clone();
+                one.as_was = true;
+                one.snapshots.insert(0, shot);
+                one.selects(filter, shot.reference()).unwrap_or(false)
+            })
+    }
+
     /// The damage dealt this turn, after prevention, to what `to` names by sources `by` selects, each as it was when it
     /// dealt the damage (`Amount::DamageToFromSources`): a source that has left or changed its name since is judged by the
     /// name it had then. A source no one could see matches an empty filter only.
@@ -297,15 +337,7 @@ impl Scope<'_> {
                 record.event == TallyEvent::Damaged
                     && record.other.is_some_and(|other| to.contains(&other))
             })
-            .filter(|record| {
-                by.is_empty()
-                    || record.shot.as_ref().is_some_and(|shot| {
-                        let mut one = self.clone();
-                        one.as_was = true;
-                        one.snapshots.insert(0, shot);
-                        one.selects(by, shot.reference()).unwrap_or(false)
-                    })
-            })
+            .filter(|record| self.cle_as_it_was(by, record.shot.as_ref()))
             .map(|record| i64::from(record.amount))
             .sum()
     }

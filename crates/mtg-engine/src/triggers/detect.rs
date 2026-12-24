@@ -3465,11 +3465,14 @@ impl Watchers {
     fn of(state: &GameState) -> Watchers {
         let mut watchers = Vec::new();
         for &id in state.zone(Zone::Battlefield) {
-            let abilities = abilities_of(state, id);
+            let mut abilities = abilities_of(state, id);
             if abilities
                 .iter()
                 .any(|(_, rules)| matches!(**rules, Ability::Triggered { .. }))
             {
+                abilities.retain(|(_, rules)| {
+                    !crate::cle_resolution_riders::cle_done_by_the_spell(rules)
+                });
                 watchers.push((id, abilities));
             }
         }

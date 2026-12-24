@@ -12,7 +12,7 @@ use crate::value::{Amount, CastWay, Cmp, Condition, CounterKind, TurnTally};
 use mtg_core::card::CardType;
 
 /// The name the warped permanent is bound to.
-const WARPED: &str = "warped";
+pub const CLE_WARPED: &str = "warped";
 
 /// The name the warped card is bound to once it lies in exile.
 const EXILED: &str = "warped_card";
@@ -89,18 +89,19 @@ pub fn alt_cast(way: CastWay, mana: ManaCostX) -> Ability {
     }
 }
 
-/// Warp: "At the beginning of the next end step, exile it. You may cast it from exile on a later turn."
-pub fn warp_riders() -> Vec<Ability> {
-    let exile_then_cast = vec![
+/// What happens to a warped permanent at the next end step (CR 702.185a): `what` is exiled and `who` may cast the card
+/// exiled this way on a later turn.
+pub fn cle_warp_exile(what: Ref, who: Ref) -> Vec<Effect> {
+    vec![
         Effect::Exile {
-            what: Ref::Bound(WARPED.to_owned()),
+            what,
             bind: Some(EXILED.to_owned()),
             duration: None,
         },
         Effect::Rule {
             rule: GameRule::MayCast(CastPermission {
                 rather: None,
-                who: Ref::You,
+                who,
                 // "On a later turn": never in the turn it was exiled in, also with flash.
                 what: Selector(vec![Pred::Not(Box::new(Pred::ArrivedThisTurn))]),
                 from: Some(ZoneKind::Exile),
@@ -119,7 +120,12 @@ pub fn warp_riders() -> Vec<Ability> {
             }),
             duration: Duration::Forever,
         },
-    ];
+    ]
+}
+
+/// Warp: "At the beginning of the next end step, exile it. You may cast it from exile on a later turn."
+pub fn warp_riders() -> Vec<Ability> {
+    let exile_then_cast = cle_warp_exile(Ref::Bound(CLE_WARPED.to_owned()), Ref::You);
     vec![Ability::Triggered {
         when: TriggerPattern::ZoneChange {
             what: Selector::this(),
@@ -135,7 +141,7 @@ pub fn warp_riders() -> Vec<Ability> {
                 who: Ref::You,
                 from: Ref::This,
                 count: Bounds::default(),
-                bind: WARPED.to_owned(),
+                bind: CLE_WARPED.to_owned(),
                 rest_as: None,
                 differ: None,
             },
