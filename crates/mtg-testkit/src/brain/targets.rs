@@ -5,6 +5,7 @@ use mtg_engine::choose::{Target, TargetChoice, TargetOptions};
 use mtg_engine::decision::Answer;
 use mtg_engine::zones::Zone;
 
+use super::aim;
 use super::eval::{creature_value, permanent_value};
 use super::seen::Seen;
 use crate::bot::rmt1_within_total;
@@ -76,10 +77,66 @@ fn threat_factor(seen: &Seen<'_>, controller: mtg_core::ids::PlayerId) -> f64 {
     0.85 + 0.3 * (own - least) / (most - least)
 }
 
-/// The targets `options` offers, likeliest first: the most valuable opposing permanent or spell, then the seat's own
-/// most valuable one, then the opponent most worth hitting, and so on alternating, then the seat's side's players;
-/// removal, burn and pacifying auras keep only opposing targets while there are any.
+/// The targets `options` offers, likeliest first. What helps its target ([`aim`]) keeps to the seat's own side, the most
+/// valuable first, and what harms it to the opponents'; with too few targets on the right side the least valuable of the
+/// wrong one follow, and with none where none need be taken the ranking is empty. Where either side may be right: the
+/// most valuable opposing permanent or spell, then the seat's own most valuable one, then the opponent most worth
+/// hitting, and so on alternating, then the seat's side's players; removal and burn keep only opposing targets while
+/// there are any.
 pub fn rank_targets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
+    let ranked = aim::of_options(seen, options).wants_own().map_or_else(
+        || alternating(seen, options),
+        |own| sided(seen, options, own),
+    );
+    spotlit(seen, options, ranked)
+}
+
+/// The targets on the right side, the seat's own when `own`, best first; the least valuable others after them only as
+/// far as the least count needs them.
+fn sided(seen: &Seen<'_>, options: &TargetOptions, own: bool) -> Vec<Target> {
+    let mut right: Vec<(bool, f64, Target)> = Vec::new();
+    let mut wrong: Vec<(f64, Target)> = Vec::new();
+    for target in options.c10_dice_choosable() {
+        let (worth, opposing) = worth(seen, *target);
+        if opposing == own {
+            wrong.push((worth, *target));
+            continue;
+        }
+        let worth = match target {
+            // The seat itself before its teammates.
+            Target::Player(player) if own => f64::from(u8::from(*player == seen.seat())),
+            // What the seat only borrows goes back with the gift.
+            Target::Object(object) if own && borrowed(seen, object.id) => 0.3 * worth,
+            _ => worth,
+        };
+        right.push((target.player().is_some(), worth, *target));
+    }
+    // A gift a player can take is for the player only when it is a player's: cards, life.
+    let players_first = own && helps_players(seen, options);
+    right.sort_by(|a, b| {
+        let first = |player: bool| player != players_first;
+        first(a.0).cmp(&first(b.0)).then(b.1.total_cmp(&a.1))
+    });
+    let mut ranked: Vec<Target> = right.into_iter().map(|(_, _, target)| target).collect();
+    let least = options.min as usize;
+    if ranked.len() < least {
+        wrong.sort_by(|a, b| a.0.total_cmp(&b.0));
+        ranked.extend(wrong.into_iter().map(|(_, target)| target));
+    }
+    ranked
+}
+
+/// Whether the seat's side controls `id` but an opponent owns it.
+fn borrowed(seen: &Seen<'_>, id: mtg_core::ids::ObjectId) -> bool {
+    seen.zone(id) == Some(Zone::Battlefield)
+        && seen
+            .state()
+            .object(id)
+            .is_some_and(|object| !seen.is_teammate(object.owner()))
+}
+
+/// The targets of both sides in turns, the opponents' first ([`rank_targets`]).
+fn alternating(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
     let mut theirs: Vec<(f64, Target)> = Vec::new();
     let mut ours: Vec<(f64, Target)> = Vec::new();
     let mut their_players: Vec<(f64, Target)> = Vec::new();
@@ -113,17 +170,20 @@ pub fn rank_targets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
         }
     }
     ranked.extend(our_players.into_iter().map(|(_, target)| target));
-    // Removal, burn and pacifying auras never aim at the seat's side while an opposing target is offered.
+    // Removal and burn never aim at the seat's side while an opposing target is offered.
     let harmful = seen.card(options.source).is_some_and(|card| {
         let traits = super::threat::traits(card);
-        traits.removal || traits.burn || {
-            let text = format!("{:?}", card.rules);
-            text.contains("CantAttack") || text.contains("CantBlock")
-        }
+        traits.removal || traits.burn
     });
     if harmful && ranked.iter().any(|target| worth(seen, *target).1) {
         ranked.retain(|target| worth(seen, *target).1);
     }
+    ranked
+}
+
+/// `ranked` as a boss's side takes it: the heroes the spotlight spares are left out, and what is aimed at one hero goes
+/// at that one.
+fn spotlit(seen: &Seen<'_>, options: &TargetOptions, mut ranked: Vec<Target>) -> Vec<Target> {
     // A boss's side spares the heroes the spotlight spares while it has another opposing target.
     if super::spotlight::boss_seat(seen) {
         let fair = |target: &Target| {
@@ -174,9 +234,9 @@ fn helps_players(seen: &Seen<'_>, options: &TargetOptions) -> bool {
     if let Some(ability) = object.ability() {
         return helps(ability.rules().effects());
     }
-    // A spell on the stack, or a permanent whose ability is being announced: every rule of its kind that targets must
-    // help, since which one asks is not shown.
-    let spell = seen.zone(options.source) == Some(Zone::Stack);
+    // A spell, still where it is cast from while it is announced, or a permanent whose ability is: every rule of its kind
+    // that targets must help, since which one asks is not shown.
+    let spell = seen.zone(options.source) != Some(Zone::Battlefield);
     let mut rules = object
         .card()
         .rules

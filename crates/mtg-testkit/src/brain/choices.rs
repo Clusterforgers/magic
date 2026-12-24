@@ -11,6 +11,7 @@ use mtg_engine::decision::{Answer, DecisionKind, MulliganOptions, PayChoice};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 
+use super::aim;
 use super::eval::permanent_value;
 use super::seen::Seen;
 use super::sim::{Horizon, Search};
@@ -160,6 +161,9 @@ pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
 /// yes to a "you may", and otherwise the question alone decides ([`RandomBot::choose`]).
 pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> Answer {
     let seen = Seen::new(engine.state(), decision.player);
+    if let Some(aim::Narrowed::Answer(answer)) = aim::placed(engine, decision) {
+        return answer;
+    }
     match &decision.kind {
         DecisionKind::Mulligan(options) => Answer::Mulligan(if keep(&seen, options) {
             mtg_engine::decision::MulliganChoice::Keep
@@ -282,6 +286,10 @@ fn threatening_color(seen: &Seen<'_>, options: &[ChoiceOption]) -> Option<usize>
 
 /// A few candidate answers to a choice that a search can tell apart: the quick answer, then each simple alternative.
 fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> Vec<Answer> {
+    // Where an Aura goes is known from what it does.
+    if let Some(aim::Narrowed::Answer(answer)) = aim::placed(engine, decision) {
+        return vec![answer];
+    }
     let mut answers = vec![quick_choice(engine, decision, random)];
     match &decision.kind {
         DecisionKind::YesNo(options) if !options.only_no => {

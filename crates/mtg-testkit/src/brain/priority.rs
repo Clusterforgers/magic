@@ -6,6 +6,7 @@ use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions};
 use mtg_engine::turn::Step;
 
+use super::aim;
 use super::seen::Seen;
 use super::sim::{Horizon, Search};
 use super::threat;
@@ -299,7 +300,9 @@ fn judge_plays(
         } else {
             0.0
         };
-        let score = outcome.score + ramp - hold_cost(search.settings().careful, seen, window, play);
+        let score = outcome.score + ramp
+            - hold_cost(search.settings().careful, seen, window, play)
+            - aim::misaim_cost(seen, play);
         if follow_ups {
             scored.push((score, play.clone(), after));
         }
@@ -435,10 +438,11 @@ fn best_sequence(
                 if !search.can_simulate() {
                     break;
                 }
+                let cost = aim::misaim_cost(&seen, &second);
                 if let Some(outcome) =
                     search.outcome(&after, Answer::Priority(second), Horizon::Settle)
                 {
-                    worth = worth.max(outcome.score);
+                    worth = worth.max(outcome.score - cost);
                 }
             }
         }

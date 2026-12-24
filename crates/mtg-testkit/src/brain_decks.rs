@@ -30,10 +30,13 @@ pub enum Duel {
     /// Blue-white control: Counterspell, Hinder, Essence Capture, Swords to Plowshares, Path to Exile, Wrath of God,
     /// Into the Roil, Brainstorm and flash flyers.
     Azorius,
+    /// Green-white Auras: Rancor, Ethereal Armor, Gryff's Boon and Angelic Destiny for its own creatures, Pacifism,
+    /// Arrest and Faith's Fetters for the other side's, and Giant Growth.
+    Selesnya,
 }
 
 impl Duel {
-    /// Every duel deck.
+    /// The decks every pairing of a full tournament takes.
     pub const ALL: [Duel; 5] = [
         Duel::Gruul,
         Duel::Orzhov,
@@ -44,6 +47,9 @@ impl Duel {
 
     /// The decks whose games turn on interaction: counters, instant removal and flash.
     pub const INTERACTION: [Duel; 3] = [Duel::Izzet, Duel::Dimir, Duel::Azorius];
+
+    /// The decks that hold Auras.
+    pub const AURAS: [Duel; 3] = [Duel::Selesnya, Duel::Gruul, Duel::Orzhov];
 }
 
 /// A creature line: name, generic mana, coloured symbols, power, toughness, keywords, copies.
@@ -352,6 +358,57 @@ const AZORIUS_SPELLS: &[(&str, usize)] = &[
     ("Serra Angel", 3),
 ];
 
+const SELESNYA: &[Line] = &[
+    (
+        "Duel Squire",
+        1,
+        &[Color::White],
+        2,
+        2,
+        &[Keyword::FirstStrike],
+        4,
+    ),
+    ("Duel Bear", 1, &[Color::Green], 2, 3, &[], 4),
+    (
+        "Duel Falcon",
+        1,
+        &[Color::White],
+        1,
+        2,
+        &[Keyword::Flying],
+        3,
+    ),
+    (
+        "Duel Trampler",
+        2,
+        &[Color::Green],
+        3,
+        3,
+        &[Keyword::Trample],
+        4,
+    ),
+    (
+        "Duel Paladin",
+        2,
+        &[Color::White],
+        3,
+        3,
+        &[Keyword::Vigilance],
+        3,
+    ),
+];
+
+const SELESNYA_SPELLS: &[(&str, usize)] = &[
+    ("Rancor", 4),
+    ("Ethereal Armor", 4),
+    ("Gryff's Boon", 3),
+    ("Angelic Destiny", 2),
+    ("Pacifism", 4),
+    ("Arrest", 3),
+    ("Faith's Fetters", 2),
+    ("Giant Growth", 3),
+];
+
 /// The 60 cards of `duel`, lands first.
 pub fn duel_deck(duel: Duel) -> Result<Vec<Arc<CardDefinition>>, CorpusError> {
     let (colors, lines, spells) = match duel {
@@ -360,6 +417,7 @@ pub fn duel_deck(duel: Duel) -> Result<Vec<Arc<CardDefinition>>, CorpusError> {
         Duel::Izzet => ([Color::Blue, Color::Red], IZZET, IZZET_SPELLS),
         Duel::Dimir => ([Color::Blue, Color::Black], DIMIR, DIMIR_SPELLS),
         Duel::Azorius => ([Color::Blue, Color::White], AZORIUS, AZORIUS_SPELLS),
+        Duel::Selesnya => ([Color::Green, Color::White], SELESNYA, SELESNYA_SPELLS),
     };
     let mut deck: Vec<Arc<CardDefinition>> = (0..17).map(|i| land(colors[i % 2])).collect();
     for (name, copies) in spells {
@@ -391,7 +449,15 @@ mod tests {
 
     #[rstest]
     fn each_duel_deck_is_a_legal_sixty(
-        #[values(Duel::Gruul, Duel::Orzhov, Duel::Izzet, Duel::Dimir, Duel::Azorius)] duel: Duel,
+        #[values(
+            Duel::Gruul,
+            Duel::Orzhov,
+            Duel::Izzet,
+            Duel::Dimir,
+            Duel::Azorius,
+            Duel::Selesnya
+        )]
+        duel: Duel,
     ) {
         let deck = duel_deck(duel).unwrap();
         assert_eq!(deck.len(), 60);
