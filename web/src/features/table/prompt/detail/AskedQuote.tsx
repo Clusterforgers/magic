@@ -11,10 +11,10 @@ const UNQUOTED: ReadonlySet<string> = new Set(['ChooseMode', 'PayMana'])
 
 /**
  * The clause of the asking card's text the decision asks about, quoted in a home that does not draw the card (the dock,
- * a list's window, a phone's bar); nothing when the server marked no clause. A phone's bar has no line for it: there it
+ * the foot of a window, a phone's bar); nothing when the server marked no clause. A phone's bar has no line for it: there it
  * takes the rest of the question's line, cut to one line, and a press opens the card's words with the clause marked.
  */
-export function AskedQuote({ where }: { where: 'line' | 'window' | 'bar' }) {
+export function AskedQuote({ where }: { where: 'line' | 'bar' }) {
   const { name } = usePrompt()
   const asker = useAsker()
   const text = asker?.text

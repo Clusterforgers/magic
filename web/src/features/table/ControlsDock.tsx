@@ -1,15 +1,8 @@
 import { createContext, useContext, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowUpRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
-import { useAsker } from './prompt/detail/useAsker'
-import { kindKey } from './prompt/detail/asking'
-import { answersInDock } from './prompt/home'
-import { focusAnswers } from './prompt/homeKeys'
-import { KeyHint } from './prompt/KeyHint'
 import { ownDecision } from './prompt/ownDecision'
 import { HomeSlotsContext, useDecisionHome } from './prompt/useDecisionHome'
 import { DockFormContext, useDockForm } from './dockLayout'
@@ -73,10 +66,6 @@ function Dock() {
   useEdgeFade(upper)
   const phone = homes?.phone === true
   const { home } = useDecisionHome()
-  const kind = usePlay((state) => {
-    const own = ownDecision(state)
-    return own === null ? '' : kindKey(own.decision.kind)
-  })
   const form = useDockForm()
   // A request to the table takes a phone's line alone while it lasts: the stops and the Stack chip give way.
   const requested = usePlay((state) =>
@@ -94,7 +83,7 @@ function Dock() {
       !('Mulligan' in own.decision.kind && homes?.phone !== true)
     )
   })
-  const folded = asking && home !== 'panel' && home !== 'card'
+  const folded = asking && (home === 'dock' || home === 'bar')
   const upperZone = (
     <div
       ref={upper}
@@ -155,7 +144,6 @@ function Dock() {
   )
   const lower = (
     <>
-      {home === 'panel' && !answersInDock(kind) ? <AnswerJump /> : null}
       <div
         ref={homes === null ? undefined : phone ? homes.setBar : homes.setDock}
         data-slot={phone ? 'decision-bar' : 'decision-dock'}
@@ -204,26 +192,5 @@ function Dock() {
         {lower}
       </div>
     </section>
-  )
-}
-
-/** While the Stack panel is the home, the dock says where to answer and takes the focus there (A). */
-function AnswerJump() {
-  const asker = useAsker()
-  const name = asker === null || asker.shown === '' ? 'the asking card' : asker.shown
-  return (
-    <Button
-      variant="outline"
-      data-slot="answer-jump"
-      aria-keyshortcuts="A"
-      onClick={() => void focusAnswers()}
-      className="h-auto min-h-11 w-full min-w-0 shrink-0 justify-end gap-1 py-1 font-normal whitespace-normal"
-    >
-      <span className="min-w-0 text-right leading-4 line-clamp-2">
-        Answer under {name} in the Stack panel
-      </span>
-      <KeyHint>A</KeyHint>
-      <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-    </Button>
   )
 }

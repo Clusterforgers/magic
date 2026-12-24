@@ -99,6 +99,7 @@ function PlainYesNo({
       choices={
         ability === null ? undefined : <AlwaysAnswer ability={ability} noYes={onlyNo} onAlways={send} />
       }
+      inline
     >
       {/* No stands at the right end, where the answer the clock gives is; Yes is at its left. */}
       <Button

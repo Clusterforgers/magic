@@ -178,7 +178,6 @@ const Table = memo(function Table() {
     regions.phone,
     viewport,
     true,
-    regions.side !== 'column',
     regions.phone || regions.landscape,
   )
 

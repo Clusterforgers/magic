@@ -212,6 +212,16 @@
     flex-grow: 1;
   }
 
+  /* "Always Yes" and "Always No" stand at the far end of the answers' own row where the dock is wide enough for both. */
+  &[data-home='dock'] > [data-slot='prompt-choices']:has(> [data-slot='always-answer']) {
+    @container home (width >= 26rem) {
+      grid-area: answers;
+      justify-self: start;
+      align-self: end;
+      z-index: 1;
+    }
+  }
+
   /* The combat prompts: the sentence and the buttons on one row where it fits. */
   & > [data-slot='combat-bar'] [data-slot='prompt-actions'] {
     justify-content: flex-start;
@@ -358,27 +368,92 @@
 }
 
 /* The window of a list or of cards a home has no room for: its own width for a list one column wide. */
-[data-slot='decision-window'] {
+[data-slot='decision-window']:not([data-cards]) {
   container-type: inline-size;
 }
-/* View table (V): the scrim goes and the table takes presses; the window keeps its foot to come back. */
-[data-slot='choice-host']:has(> [data-slot='decision-window'][data-peek]) {
+/* View table (V): the window goes with its scrim and the table takes the presses; the question stands in the dock. */
+[data-slot='choice-host']:has(> [data-peek]) {
   background: transparent;
   pointer-events: none;
-  & > [data-slot='decision-window'] {
-    pointer-events: auto;
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
+}
+/* No arrow and no card of a cast is drawn over a window. */
+[data-slot='table-grid'][data-window]:not(:has([data-slot='choice-host'] > [data-peek])) {
+  & [data-slot='combat-overlay'] {
+    visibility: hidden;
   }
 }
-/*
- * Pick on board (V): the card overlay hides, the scrim goes and the table takes the presses; the home keeps the
- * question, the count and the answers with Show choices. The host keeps its place, so no board moves.
- */
-[data-slot='choice-host']:has(> [data-slot='choice-overlay'][data-peek]) {
-  background: transparent;
-  pointer-events: none;
+body:has([data-slot='table-grid'][data-window]) .fx-spotlight {
+  visibility: hidden;
+}
+
+/* The foot of a window: the question on its left and the answers on its right where both fit, else under it. */
+@utility window-foot {
+  flex: none;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+  container: foot / inline-size;
+  & .decision-home {
+    display: grid;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'chip reading clock'
+      'steps steps steps'
+      'question question question'
+      'quote quote quote'
+      'choices choices choices'
+      'answers answers answers';
+  }
+  & .decision-home:not(:has(> [data-slot='prompt-steps'])) {
+    grid-template-areas:
+      'chip reading clock'
+      'question question question'
+      'quote quote quote'
+      'choices choices choices'
+      'answers answers answers';
+  }
+  & .decision-home > [data-slot='prompt-asker'] {
+    grid-area: chip;
+    justify-self: start;
+    height: 2rem;
+  }
+  & .decision-home > [data-slot='prompt-steps'] {
+    grid-area: steps;
+  }
+  & .decision-home > [data-slot='prompt-meter'] {
+    grid-area: reading;
+  }
+  & .decision-home > [data-slot='response-clock'] {
+    grid-area: clock;
+    justify-self: end;
+  }
+  & .decision-home > [data-slot='prompt-sentence'] {
+    grid-area: question;
+  }
+  & .decision-home > [data-slot='asked-quote'] {
+    grid-area: quote;
+  }
+  & .decision-home > [data-slot='prompt-choices'] {
+    grid-area: choices;
+  }
+  & .decision-home > [data-slot='prompt-actions'] {
+    grid-area: answers;
+  }
+  @container foot (width >= 46rem) {
+    & .decision-home:not(:has(> [data-slot='prompt-steps'])) {
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto minmax(0, max-content);
+      grid-template-areas:
+        'chip reading clock answers'
+        'question question question answers'
+        'quote quote quote answers'
+        'choices choices choices choices';
+    }
+    & .decision-home > [data-slot='prompt-actions'] {
+      align-self: end;
+      max-width: 28rem;
+    }
+  }
 }
 
 /*

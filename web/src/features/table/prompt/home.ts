@@ -1,12 +1,15 @@
 /**
- * Where a decision is answered (`docs/ui-design.md`, Decisions): its home (the Stack panel, the controls dock or a
- * phone's bar) and where its detail stands in that home. Pure: `useDecisionHome` joins it with the table.
+ * Where a decision is answered (`docs/ui-design.md`, Decisions): its home (the controls dock, a window over the boards,
+ * a phone's bar; a payment's details in the Stack panel) and where its detail stands in that home. Pure: `useDecisionHome` joins it with the table.
  */
 import type { SideKind } from '../layout'
 import type { SideTab } from '../sideCounts'
 
-/** The box that holds a decision's question and answers; `card`: a box at the card that asks (`cardBox.ts`). */
-export type Home = 'panel' | 'dock' | 'bar' | 'card'
+/**
+ * The box that holds a decision's question and answers; `card`: a box at the card that asks (`cardBox.ts`); `window`: the
+ * foot of the window over the boards that shows what the dock has no room for; `panel`: a payment's details.
+ */
+export type Home = 'panel' | 'dock' | 'bar' | 'card' | 'window'
 
 /** Where a decision's detail stands: beside the question, a list under it, a window over the table, a phone's sheet. */
 export type DetailPlace = 'inline' | 'list' | 'window' | 'sheet'
@@ -81,12 +84,12 @@ export function askedByCard(kind: string): boolean {
 }
 
 /**
- * The home of a decision of `kind`: a phone's bar; the dock for the game's questions; the panel for a card's question
- * while the side panel is up on its Stack tab, else the dock.
+ * The home of a decision of `kind`: a phone's bar, else the dock, whatever the side panel shows; only a payment keeps
+ * its details in the panel while that is up on its Stack tab (its answers stand in the dock, `answersInDock`).
  */
 export function decisionHome(kind: string, side: SideView | null, plan: HomePlan): Home {
   if (plan.phone) return 'bar'
-  if (!askedByCard(kind) || side === null) return 'dock'
+  if (kind !== 'PayMana' || side === null) return 'dock'
   return side.open && side.tab === 'stack' ? 'panel' : 'dock'
 }
 

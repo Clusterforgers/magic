@@ -5,8 +5,11 @@
  */
 import type { ObjectId, ObjectView, PlayerId } from '@/protocol/generated'
 
-/** The share of the room's width and height a panel takes at most on a desktop window; a phone's panel takes all of it. */
+/** The share of the room's width a panel takes at most on a desktop window; a phone's panel takes all of it. */
 export const PANEL_SHARE = 0.8
+
+/** The share of the room's height, which holds the question and the answers under the cards too. */
+export const PANEL_SHARE_HIGH = 0.94
 
 /** The gap between cards and between the rows of a block, in px. */
 export const CARD_GAP = 8
@@ -103,8 +106,9 @@ function packed(sizes: readonly number[], columns: number, card: number, inner: 
  */
 export function overlayLayout(room: OverlayRoom, sizes: readonly number[], header: number): OverlayLayout {
   const share = room.phone ? 1 : PANEL_SHARE
+  const high = room.phone ? 1 : PANEL_SHARE_HIGH
   const inner = Math.max(0, Math.floor(room.width * share) - PANEL_PAD - SCROLLBAR_PX)
-  const available = Math.max(0, Math.floor(room.height * share) - PANEL_PAD - header)
+  const available = Math.max(0, Math.floor(room.height * high) - PANEL_PAD - header)
   const bounds = room.phone ? PHONE : DESKTOP
   const biggest = sizes.reduce((a, b) => Math.max(a, b), 1)
   const layoutAt = (card: number): OverlayLayout => {

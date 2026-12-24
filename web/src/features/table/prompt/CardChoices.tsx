@@ -13,7 +13,7 @@ import { CardSearchField } from './CardSearchField'
 import { FILTER_FROM, matchesFilter } from './cardsText'
 import { BAND_HEAD_REM, SEARCH_ROW_REM, stripCardWidth } from './cardPrompts'
 import { ChoiceAnchorContext } from './choiceAnchor'
-import { useChoiceOverlay, useOverlayRoom } from './choiceOverlay'
+import { ChoiceOverlayContext, useChoiceOverlay, useOverlayRoom } from './choiceOverlay'
 import { useDrawnCards } from './drawnCards'
 import { usePickOnBoard } from './pickOnBoard'
 import { PickOnBoardButton } from './PickOnBoardButton'
@@ -33,8 +33,10 @@ import { shownTwins, twinNumbers, twinStyle } from './twins'
 /** What the search box and the players' row take of the panel, in px, for the layout to leave room for. */
 const SEARCH_PX = 44
 const LEAD_PX = 52
-/** What Pick on board takes of the panel on a row of its own (with a search box it shares the search's row), in px. */
+/** What View table takes of a phone's panel on a row of its own (with a search box it shares the search's row), in px. */
 const HEAD_PX = 44
+/** What the question and the answers take of the panel off a phone, in px. */
+const FOOT_PX = 104
 
 /** How many of the whole list's cards `seat` controls; null where the list is not grouped. */
 function wholeSize(whole: readonly CardGroup[], seat: PlayerId | null): number | undefined {
@@ -179,8 +181,8 @@ export function CardChoices({
   const drawn = useDrawnCards(cards)
   const onBoard =
     host !== null && cards.some((id) => drawn.has(id) || objects.get(id)?.zone === 'Battlefield')
-  const pick = usePickOnBoard(onBoard)
-  const hidden = onBoard && pick?.hidden === true
+  const pick = usePickOnBoard(host !== null, onBoard)
+  const hidden = host !== null && pick?.hidden === true
   // Twins are numbered on their pictures and on the table; the one pointed at or focused is ringed on the table.
   const numbers = useMemo(() => {
     const heads = new Set(cards)
@@ -222,6 +224,8 @@ export function CardChoices({
   }
   // In the overlay the cards stand in runs by the seat that controls them, so that order is the one keys and Tab follow.
   const room = useOverlayRoom()
+  const overlay = useContext(ChoiceOverlayContext)
+  const phone = overlay?.phone === true
   const groups = useMemo(
     () =>
       host === null ? [{ seat: null, cards: [...visible] }] : groupByController(visible, cards, objects),
@@ -242,9 +246,9 @@ export function CardChoices({
             whole.map((group) => group.cards.length),
             (filtering ? SEARCH_PX : 0) +
               (lead === undefined || lead === null ? 0 : LEAD_PX) +
-              (onBoard && !filtering ? HEAD_PX : 0),
+              (phone ? (filtering ? 0 : HEAD_PX) : FOOT_PX),
           ),
-    [host, room, whole, filtering, lead, onBoard],
+    [host, room, whole, filtering, lead, phone],
   )
   const hiddenChosen = useMemo(() => {
     const seen = new Set(visible.flatMap((head) => groupOf.get(head)?.ids ?? [head]))
@@ -326,7 +330,8 @@ export function CardChoices({
       />
     )
   }
-  const toggle = onBoard && pick !== null && !hidden ? <PickOnBoardButton pick={pick} /> : null
+  // Off a phone the switch stands with the answers in the panel's foot (`PromptLayout`).
+  const toggle = phone && host !== null && pick !== null && !hidden ? <PickOnBoardButton pick={pick} /> : null
   const searchField = filtering ? (
     <CardSearchField
       value={filter}
@@ -449,11 +454,13 @@ export function CardChoices({
       // Hidden, not unmounted: the search and the place of the focus come back with Show choices.
       hidden={hidden}
       className={cn(
-        'plaque flex min-h-0 w-fit min-w-[min(100%,22rem)] flex-col gap-2 rounded-xl border-2 border-brass p-3 shadow-e3',
-        room.phone ? 'max-h-full max-w-full' : 'max-h-[80%] max-w-[80%]',
+        'plaque flex min-h-0 w-fit flex-col gap-2 rounded-xl border-2 border-brass p-3 shadow-e3',
+        phone ? 'min-w-[min(100%,22rem)]' : 'min-w-[min(100%,34rem)]',
+        room.phone ? 'max-h-full max-w-full' : 'max-h-[94%] max-w-[80%]',
       )}
     >
       {body}
+      {phone || hidden ? null : <div ref={overlay?.setFoot} data-slot="window-foot" className="window-foot" />}
     </div>,
     host,
   )

@@ -121,18 +121,12 @@ export function orderTitle(count: number): string {
   return count === 1 ? 'Put the card in order.' : `Put the ${count} cards in order.`
 }
 
-/** The sentence above the list: the card's words, then where the card moved last went. */
-export function orderSentence(asker: string, title: string, note: string | null): string {
-  const head = `${asker}: ${title}`
-  return note === null ? head : `${head} ${note}`
-}
-
 /** Where a card stands in the list, for the sentence that follows a move: "now 2nd of 3", "now 1st of 3, first". */
 export function cardPlaceWords(place: number, count: number): string {
   const tail = place === 0 ? ', first' : place === count - 1 ? ', last' : ''
   return `now ${ordinal(place + 1)} of ${count}${tail}`
 }
 
-/** What only a screen reader hears after the sentence of the order prompt: where the list starts and the keys. */
+/** What only a screen reader hears after the sentence of the order prompt: what a press does and the keys. */
 export const ORDER_KEYS =
-  'The top card is first. Alt with the arrow keys moves the focused card; a number key goes to the card at that place.'
+  'Press a card, or its number, to give it the next place, and again to take it back; the rest follow in the order they lie.'

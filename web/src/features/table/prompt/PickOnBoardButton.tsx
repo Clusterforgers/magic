@@ -5,11 +5,12 @@ import { KeyHint } from './KeyHint'
 import type { PickOnBoard } from './pickOnBoard'
 
 /**
- * The switch: "Pick on board" in the overlay, "Show choices" with the answers while the overlay is hidden; a phone's
+ * The switch: "View table" with a window, "Pick on board" where the table takes presses for the choice, "Show choices"
+ * with the answers while the window is away; a phone's
  * bar draws the second as its icon alone (`promptBand.css`), so the answers keep one row.
  */
 export function PickOnBoardButton({ pick }: { pick: PickOnBoard }) {
-  const words = pick.hidden ? 'Show choices' : 'Pick on board'
+  const words = pick.hidden ? 'Show choices' : pick.onTable ? 'Pick on board' : 'View table'
   return (
     <Button
       variant="outline"

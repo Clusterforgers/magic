@@ -1,16 +1,14 @@
 /**
- * The centre overlay a card prompt lays its cards out in: a panel over both boards, with the shared strip under it
- * keeping the sentence and the buttons. A phone uses it for every choice of cards, so a prompt never scrolls inside its
- * sheet, and any window for a long list (more than `FILTER_FROM` cards), whose cards would otherwise scroll sideways in
- * a thin row. The panel is sized to its cards (`overlayLayout.ts`) from the room the table measures here.
+ * The window over the boards: what a prompt chooses among where the table does not draw it (cards, trays, lists). Off a
+ * phone its foot holds the question and the answers too (`foot`); a phone keeps them in its bar. It lies over the
+ * opponents, the strip and your board and moves none of them. A panel of cards is sized to them (`overlayLayout.ts`)
+ * from the room the table measures here.
  */
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { POD_COLUMN_PX, ZONE_GAP_PX } from '../layout'
 import type { Viewport } from '../layout'
-import { FILTER_FROM } from './cardsText'
 import type { OverlayRoom } from './overlayLayout'
-import { useDecisionHome } from './useDecisionHome'
 
 /** The overlay's element as the window of a list whose home has no room for it, held open while `on`; null otherwise. */
 export function useWindowHost(on: boolean): HTMLElement | null {
@@ -28,11 +26,9 @@ export interface ChoiceOverlay {
   host: HTMLElement | null
   /** The table is a phone's. */
   phone: boolean
-  /**
-   * Every choice of cards takes the overlay: a phone, and any table without a side column, whose decision sheet lies
-   * over the hand and is folded while a prompt's cards are on show.
-   */
-  every: boolean
+  /** The foot of the window on show, where the question and the answers stand off a phone; null while there is none. */
+  foot: HTMLElement | null
+  setFoot: (element: HTMLElement | null) => void
   /** The room inside the overlay's element: measured, or worked out from the window before it has a size. */
   room: OverlayRoom
   /** Opens the overlay while the caller holds it; the function returned lets it go. */
@@ -84,18 +80,10 @@ export function openingPlace(mainWidth: number, column = POD_COLUMN_PX): { rows:
     : { rows: '2 / 4', inset: 0 }
 }
 
-/** Whether a choice among `count` cards takes the overlay: every choice where `every` (a phone, a table without a side column), a long list anywhere. */
-export function wantsOverlay(count: number, every: boolean): boolean {
-  return every ? count > 0 : count > FILTER_FROM
-}
-
 /** The overlay's element for a choice among `count` cards, held open while the caller is mounted; null to draw in place. */
 export function useChoiceOverlay(count: number): HTMLElement | null {
   const overlay = useContext(ChoiceOverlayContext)
-  // Cards are laid out under the question only where the Stack panel is the home; any other home opens the window.
-  const { home } = useDecisionHome()
-  const every = overlay?.every === true || (home !== null && home !== 'panel')
-  const host = overlay !== null && wantsOverlay(count, every) ? overlay.host : null
+  const host = overlay !== null && count > 0 ? overlay.host : null
   const claim = overlay?.claim
   const used = host !== null
   useLayoutEffect(() => (used && claim !== undefined ? claim() : undefined), [used, claim])
@@ -135,7 +123,6 @@ export function useChoiceOverlayHost(
   phone: boolean,
   viewport: Viewport,
   opening = false,
-  every = phone,
   // A phone on its side has a phone's low room: its cards take a phone's sizes and the whole room.
   small = phone,
 ): {
@@ -144,6 +131,7 @@ export function useChoiceOverlayHost(
   ref: (element: HTMLDivElement | null) => void
 } {
   const [host, setHost] = useState<HTMLElement | null>(null)
+  const [foot, setFoot] = useState<HTMLElement | null>(null)
   const [holders, setHolders] = useState(0)
   const [measured, setMeasured] = useState<{ width: number; height: number } | null>(null)
   const claim = useCallback(() => {
@@ -170,8 +158,8 @@ export function useChoiceOverlayHost(
     [measured, viewport, small],
   )
   const value = useMemo(
-    () => ({ host, phone, every, room, claim, open, opening: opening && !phone }),
-    [host, phone, every, room, claim, open, opening],
+    () => ({ host, phone, foot, setFoot, room, claim, open, opening: opening && !phone }),
+    [host, phone, foot, room, claim, open, opening],
   )
   return { value, open, ref: setHost }
 }

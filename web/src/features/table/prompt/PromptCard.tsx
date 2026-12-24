@@ -47,8 +47,8 @@ export interface PromptCardProps {
   /** What a screen reader calls the card; two cards of one name are told apart by the caller. */
   label: string
   size: PromptCardSize
-  /** The card is in the choice. */
-  chosen: boolean
+  /** The card is in the choice; undefined for a card a press moves, which is no toggle (`CardTrays`). */
+  chosen: boolean | undefined
   /** The choice is full and this card is not in it. */
   closed: boolean
   /** The one card of its list that Tab reaches. */

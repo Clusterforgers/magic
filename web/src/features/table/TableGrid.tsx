@@ -104,12 +104,11 @@ export function TableGrid({
     const kind = own === null ? '' : kindKey(own.decision.kind)
     return isBoardChoice(kind) ? kind : null
   })
-  // A choice of cards covers both boards, your board above the strip; the opening hand stands over the whole table and
-  // dims the opponents and the strip only, so your board, your life and the hand dock stay in view while you decide.
+  // A window covers the boards and the strip between them; the opening hand stands over the whole table and dims the
+  // opponents and the strip only, so your board, your life and the hand dock stay in view while you decide.
   const opening = useOpeningInOverlay()
-  const swap = choice?.open === true && !opening
   const place = openingPlace(regions.main.width, podColumnPx(regions.main))
-  const lift = podCorner > 0 ? podLift(swap) : null
+  const lift = podCorner > 0 ? podLift() : null
   return (
     <div
       data-slot="table-grid"
@@ -117,6 +116,8 @@ export function TableGrid({
       data-phase={phase?.id}
       // A decision answered by pressing the table dims everything outside it (`promptBand.css`, `isBoardChoice`).
       data-board-choice={boardChoice ?? undefined}
+      // A window lies over the boards: no arrow or spotlight is drawn over it (`promptBand.css`).
+      data-window={(choice?.open === true && !opening) || undefined}
       data-breakpoint={regions.breakpoint}
       data-side={regions.side}
       style={{ gridTemplateColumns: gridColumns(regions.side) } as CSSProperties}
@@ -126,9 +127,9 @@ export function TableGrid({
         data-slot="table-main"
         style={
           {
-            gridTemplateRows: gridRows(regions, swap),
+            gridTemplateRows: gridRows(regions),
             gridTemplateColumns: mainColumns(regions),
-            gridTemplateAreas: tableAreas(regions.phone, swap),
+            gridTemplateAreas: tableAreas(regions.phone),
             ...(lift === null
               ? null
               : { [POD_LIFT_VARS.top]: `${lift.top}px`, [POD_LIFT_VARS.bottom]: `${lift.bottom}px` }),
@@ -170,17 +171,8 @@ export function TableGrid({
             className="pointer-events-none relative z-25 bg-scrim"
           />
         ) : null}
-        {swap && lift !== null ? (
-          // The foot of your pod beside the strip dims with the rest of it under a choice overlay.
-          <div
-            aria-hidden="true"
-            data-slot="pod-foot-scrim"
-            style={{ gridRow: '4', gridColumn: '1 / -1', width: podCorner }}
-            className="pointer-events-none relative z-15 bg-scrim"
-          />
-        ) : null}
         {choice === undefined ? null : (
-          // Over both boards, which `CHOICE_AREAS` puts next to each other, down to the top of the strip's sheet. The
+          // Over the opponents, the strip and your board, down to the hand row, so no box of the table moves. The
           // opening hand stands over the whole table instead, centred and clear of your pod (`openingPlace`): the host
           // lets presses through to your board around its panel.
           <div
@@ -189,7 +181,7 @@ export function TableGrid({
             data-opening-place={opening ? (place.inset > 0 ? 'table' : 'top') : undefined}
             hidden={!choice.open}
             style={{
-              gridRow: opening ? place.rows : '2 / 4',
+              gridRow: opening ? place.rows : '2 / 5',
               gridColumn: '1 / -1',
               ...(opening ? { paddingLeft: place.inset || 8, paddingRight: place.inset || 8 } : {}),
             }}
@@ -197,7 +189,7 @@ export function TableGrid({
               'relative flex min-h-0 min-w-0 items-center justify-center',
               opening
                 ? 'pointer-events-none z-25 py-2 *:pointer-events-auto'
-                : 'z-15 bg-scrim px-2 pt-2 pb-0.5',
+                : 'z-25 bg-scrim p-2',
             )}
           />
         )}

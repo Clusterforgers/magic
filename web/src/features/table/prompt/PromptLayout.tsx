@@ -14,7 +14,6 @@ import {
 import { createPortal } from 'react-dom'
 import type { ReactNode, RefObject } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useGame } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import { SideContext } from '../sideContext'
@@ -28,19 +27,18 @@ import { AskerChip } from './detail/AskerChip'
 import { AskedQuote } from './detail/AskedQuote'
 import { detailKind } from './detail/asking'
 import { useAsker } from './detail/useAsker'
-import { useWindowHost } from './choiceOverlay'
+import { ChoiceOverlayContext, useWindowHost } from './choiceOverlay'
 import { CardBox } from './CardBox'
 import { StepChips } from './StepChips'
-import { KeyHint } from './KeyHint'
 import { useHomeKeys } from './homeKeys'
-import { isTyping, usePromptKeys } from './usePromptKeys'
+import { isTyping } from './usePromptKeys'
 import { clockKind } from './clockText'
 import { answersInDock, askedByCard } from './home'
 import type { Home } from './home'
 import { ResponseClock } from './ResponseClock'
 import { StopsDock } from '../stops/StopsDock'
 import { HomeSlotsContext, useDecisionHome } from './useDecisionHome'
-import { PickOnBoardContext, usePickOnBoardHost } from './pickOnBoard'
+import { PickOnBoardContext, usePickOnBoard, usePickOnBoardHost } from './pickOnBoard'
 import { PickOnBoardButton } from './PickOnBoardButton'
 import { SymbolText } from '../SymbolText'
 
@@ -204,8 +202,8 @@ export interface PromptLayoutProps {
   /** The answers (buttons and their notes), the primary one first: the home draws them from its right end leftward. */
   children?: ReactNode
   /**
-   * What the player chooses among (cards, modes, a list): under the question in the Stack panel, in a window over the
-   * table where the dock or a phone's bar is the home (`home.ts`, `detailPlace`).
+   * What the player chooses among (cards, modes, a list): in a window over the boards at a table (`home.ts`,
+   * `detailPlace`), under the question elsewhere.
    */
   choices?: ReactNode
   /** The choices are short (a number, a few options): they stand beside the question in every home. */
@@ -218,8 +216,10 @@ export interface PromptLayoutProps {
   doing?: string | undefined
   /** The chip that leads the dock or bar for a decision no one card asks (the triggers to order): in place of the asker's. */
   lead?: ReactNode
-  /** The choices are cards that open their own window where the home has no room for them (`CardChoices`). */
+  /** The choices are cards that open their own window (`CardChoices`). */
   folded?: boolean
+  /** The choices are pictures of cards: their window stands in the middle of the boards, as wide as they are. */
+  cards?: boolean
   /** One row: the sentence and the controls side by side (the combat prompts). */
   compact?: boolean
   /** Drawn where it is called (the opening hand's centred panel), not in the home; the home holds its own answers. */
@@ -239,72 +239,93 @@ function choicesAt(name: string, home: Home | null, inline: boolean, folded: boo
 }
 
 /**
- * The window a list stands in where its home has no room for it (the dock, a phone's bar): anchored over the dock, a
- * bottom sheet on a phone. Its foot holds the question (the answers stay in the home, one set), and View table (V) shows
- * the table through it and the window again.
+ * The window a list or trays stand in: a list at the boards' lower right corner, cards in their middle, a bottom sheet
+ * on a phone. Off a phone its foot takes
+ * the question and the answers (`useDecisionHome`); a phone keeps them in its bar. View table (V) puts it away.
  */
 function DecisionWindow({
   children,
-  text,
   name,
-  home,
+  phone,
+  cards,
 }: {
   children: ReactNode
-  text: ReactNode
   name: string
-  home: Home
+  phone: boolean
+  /** Its choices are pictures of cards: it stands in the middle, as wide as they are. */
+  cards: boolean
 }) {
   const { id } = usePrompt()
-  const [peek, setPeek] = useState(false)
-  usePromptKeys({ v: () => setPeek((was) => !was) })
+  const foot = useContext(ChoiceOverlayContext)?.setFoot
+  const pick = usePickOnBoard(true)
+  const hidden = pick?.hidden === true
   // Escape hides the window before it cancels: after a preview and a search, before the prompt's Cancel (`undo.ts`).
+  const hide = useRef(pick?.flip)
+  useLayoutEffect(() => {
+    hide.current = pick?.flip
+  })
   useEffect(() => {
-    if (peek) return undefined
+    if (hidden) return undefined
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || isTyping(event.target)) return
       event.preventDefault()
-      setPeek(true)
+      hide.current?.()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [peek])
+  }, [hidden])
   return (
     <div
       data-slot="decision-window"
       data-decision={name}
       data-decision-id={id}
-      data-home={home}
-      data-peek={peek || undefined}
+      data-cards={cards || undefined}
+      data-peek={hidden || undefined}
+      hidden={hidden}
       className={cn(
         'plaque flex max-h-full flex-col gap-2 overflow-hidden rounded-xl border-2 border-brass p-3 shadow-e3',
-        home === 'bar' ? 'w-full self-end rounded-b-none' : 'ms-auto w-[min(36rem,100%)] self-end',
+        phone
+          ? 'w-full self-end rounded-b-none'
+          : cards
+            ? 'max-h-[94%] w-fit max-w-[92%] min-w-[min(100%,34rem)]'
+            : 'ms-auto w-[min(36rem,100%)] self-end',
       )}
     >
+      {phone && pick !== null ? (
+        <div className="flex shrink-0 justify-end">
+          <PickOnBoardButton pick={pick} />
+        </div>
+      ) : null}
       <div
         data-slot="prompt-choices"
-        className={cn('fade-scroll grid min-h-0 content-start gap-2 overflow-y-auto', peek && 'invisible')}
+        className="fade-scroll grid min-h-0 content-start gap-2 overflow-y-auto"
       >
         {children}
       </div>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <AskedQuote where="window" />
-        <p data-slot="window-question" aria-hidden="true" className="min-w-0 flex-1 text-sm font-semibold">
-          {text}
-        </p>
-        <Button
-          variant="ghost"
-          size="sm"
-          data-slot="view-table"
-          aria-pressed={peek}
-          aria-keyshortcuts="V"
-          onClick={() => setPeek((was) => !was)}
-        >
-          {peek ? 'Show the window' : 'View table'}
-          <KeyHint>V</KeyHint>
-        </Button>
-      </div>
+      {phone || hidden ? null : <div ref={foot} data-slot="window-foot" className="window-foot" />}
     </div>
   )
+}
+
+/**
+ * The box a decision's line is drawn into: one element for the whole life of the prompt, which moves between the dock
+ * and the foot of a window as that opens and is put away, so the line keeps its state, and a control its focus.
+ */
+function useHomeBox(target: HTMLElement | null): HTMLElement {
+  const [box] = useState(() => {
+    const made = document.createElement('div')
+    made.dataset['slot'] = 'home-box'
+    made.style.display = 'contents'
+    return made
+  })
+  useLayoutEffect(() => {
+    if (target === null) return
+    const focused = box.contains(document.activeElement) ? document.activeElement : null
+    target.append(box)
+    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true })
+  }, [box, target])
+  useLayoutEffect(() => () => box.remove(), [box])
+  return box
 }
 
 /**
@@ -353,7 +374,7 @@ function BarStack({
 /**
  * The shape every prompt shares: the decision's name for a screen reader, the asking chip, the live question, the
  * reading, the choices, the clock and the answers. At a table they are drawn into the decision's home (`useDecisionHome`:
- * the Stack panel under the asking card, the controls dock, a phone's bar), which keeps the prompt's state wherever it
+ * the controls dock, the foot of a window over the boards, a phone's bar), which keeps the prompt's state wherever it
  * stands; outside a table (a test of one prompt) they stand where they are called.
  */
 export function PromptLayout({
@@ -367,12 +388,14 @@ export function PromptLayout({
   lead,
   doing,
   folded = false,
+  cards = false,
   here = false,
 }: PromptLayoutProps) {
   const { id, name, decision } = usePrompt()
   const { session } = useGame()
   const { home: found, element, card } = useDecisionHome()
   const slots = useContext(HomeSlotsContext)
+  const box = useHomeBox(here ? null : element)
   const home = here ? null : found
   const side = useContext(SideContext)
   const at = choicesAt(name, home, inline, folded)
@@ -405,7 +428,9 @@ export function PromptLayout({
         className="prompt-answers sticky bottom-0 z-10 empty:hidden"
       >
         {children}
-        {pick.value.hidden ? <PickOnBoardButton pick={pick.value} /> : null}
+        {pick.value.hidden || (home === 'window' && pick.offered) ? (
+          <PickOnBoardButton pick={pick.value} />
+        ) : null}
         {meterBeside ? (
           // Last in a row-reverse wrap: the far end of the last line of answers.
           <div data-slot="combat-meter" className="order-last flex min-w-0 flex-[1_1_auto]">
@@ -465,15 +490,11 @@ export function PromptLayout({
         coach={home !== null}
         // A phone's bar has no line for the quote: it takes the rest of the question's line.
         aside={
-          chip && home === 'bar' && !stepped && !(at === 'window' && hasContent(choices)) ? (
-            <AskedQuote where="bar" />
-          ) : null
+          chip && home === 'bar' && !stepped ? <AskedQuote where="bar" /> : null
         }
       />
-      {/* The dock draws no card: the asked clause is quoted, in the list's window when one stands over it. */}
-      {chip && home === 'dock' && !(at === 'window' && hasContent(choices)) ? (
-        <AskedQuote where="line" />
-      ) : null}
+      {/* The dock and a window draw no card: the asked clause is quoted. */}
+      {chip && (home === 'dock' || home === 'window') ? <AskedQuote where="line" /> : null}
       {hasContent(meter) && !meterBySteps ? (
         <div data-slot="prompt-meter" className="flex min-w-0 flex-wrap items-center gap-2 empty:hidden">
           {meter}
@@ -491,7 +512,7 @@ export function PromptLayout({
       ) : at === 'window' ? (
         windowHost === null ? null : (
           createPortal(
-            <DecisionWindow text={text} name={name} home={home ?? 'dock'}>
+            <DecisionWindow name={name} phone={home === 'bar'} cards={cards}>
               {choices}
             </DecisionWindow>,
             windowHost,
@@ -565,7 +586,7 @@ export function PromptLayout({
         {line}
       </CardBox>
     )
-  return element === null ? null : createPortal(line, element)
+  return element === null ? null : createPortal(line, box)
 }
 
 /** Whether a prompt part draws anything. */

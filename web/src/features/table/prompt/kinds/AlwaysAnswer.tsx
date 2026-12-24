@@ -16,7 +16,8 @@ export interface AlwaysAnswerProps {
 
 /**
  * "Always Yes" and "Always No": the server keeps the rule for the rest of the game and answers the ability from then on.
- * It stands under the asking card, off the band: a rule for the rest of the game is no answer to press in passing.
+ * It stands small at the far end of the answers (`promptBand.css`): a rule for the rest of the game is no answer to press
+ * in passing.
  */
 export function AlwaysAnswer({ ability, noYes, onAlways }: AlwaysAnswerProps) {
   const { session } = useGame()
@@ -27,14 +28,15 @@ export function AlwaysAnswer({ ability, noYes, onAlways }: AlwaysAnswerProps) {
   return (
     <div
       data-slot="always-answer"
-      className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+      title="For the rest of the game"
+      className="flex items-center gap-1"
     >
-      <span>For the rest of the game:</span>
-      <span className="flex gap-1.5">
+      <span className="contents">
         <Button
           size="sm"
-          variant="outline"
+          variant="ghost"
           aria-label={`Always answer Yes for ${ability.name}`}
+          className="px-2 text-muted-foreground pointer-coarse:h-11"
           disabled={noYes}
           onClick={always(true)}
         >
@@ -42,8 +44,9 @@ export function AlwaysAnswer({ ability, noYes, onAlways }: AlwaysAnswerProps) {
         </Button>
         <Button
           size="sm"
-          variant="outline"
+          variant="ghost"
           aria-label={`Always answer No for ${ability.name}`}
+          className="px-2 text-muted-foreground pointer-coarse:h-11"
           onClick={always(false)}
         >
           Always No

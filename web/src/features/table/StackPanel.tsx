@@ -20,6 +20,7 @@ import { hasDetail, kindKey, namedSource } from './prompt/detail/asking'
 import { DecisionDetail, Kicker } from './prompt/detail/DecisionDetail'
 import { ownDecision } from './prompt/ownDecision'
 import { objectWords } from './prompt/targetText'
+import { useAsker } from './prompt/detail/useAsker'
 import { useDecisionHome } from './prompt/useDecisionHome'
 import { stackTopFirst } from './selectors'
 import { shownObject } from './stackPreview'
@@ -293,10 +294,11 @@ function GroupItems({
  */
 export function StackPanel() {
   const deciding = usePlay((state) => hasDetail(ownDecision(state)))
-  // A question at its card leaves the asking card here, so its lines are read against the card's words.
-  const { base: home } = useDecisionHome()
-  // Where the panel is the home the pending decision takes the tab: what asks, its question and answers, then the rest.
-  if (deciding && home === 'panel') {
+  const { base } = useDecisionHome()
+  const asker = useAsker()
+  // The question stands elsewhere (`home.ts`): here is the card that asks, its words with the asked clause marked, its
+  // run and what lies below it; a payment has its sources here too.
+  if (deciding && (base === 'panel' || (base === 'dock' && asker !== null))) {
     return (
       <section
         aria-label="Stack"

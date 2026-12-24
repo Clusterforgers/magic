@@ -1,39 +1,89 @@
-/** The rules and words of the prompts that look at the top of a library: a scry or surveil split and the order of the cards put back. */
+/** The rules and words of the prompts that split cards into two trays (scry, surveil, two piles) and of the order of the cards put back. */
 import type { ObjectId, Zone } from '@/protocol/generated'
 import { countOf } from './combatText'
+import { splitWords } from './trays'
 
-/** Where the cards a split sends away go: the bottom of the library (scry) or the graveyard (surveil). */
-export type Away = 'bottom' | 'graveyard'
-
-/** The engine's question about the cards looked at, as `ChooseCards` carries it. */
+/** The engine's question about the cards, as `ChooseCards` carries it. */
 interface LookQuestion {
   min: number
   max: number
   text?: string | undefined
 }
 
+/** A question that splits cards in two: where they stay and go, and the words of its answers. */
+export interface Split {
+  /** The name of the tray the cards start in. */
+  stay: string
+  /** The name of the tray of the cards the answer lists. */
+  go: string
+  /** The tray they go to stands first: the first of two piles. */
+  goFirst?: boolean
+  /** What sending a lone card away says after its name ("to the bottom"); left out where one card is split like several. */
+  alone?: string
+  /** What Confirm does with `going` cards of `total`. */
+  confirm(going: number, total: number): string
+}
+
+/** The heading of the pile that stays on a library. */
+export const TOP_PILE = 'On top'
+
+/** The split of a scry whose cards for the bottom are asked first. */
+export const SCRY_SPLIT: Split = {
+  stay: TOP_PILE,
+  go: 'On the bottom',
+  alone: 'to the bottom',
+  confirm: (going, total) => splitWords(going, total, 'on the bottom'),
+}
+
+/** The split of a surveil. */
+export const SURVEIL_SPLIT: Split = {
+  stay: TOP_PILE,
+  go: 'In the graveyard',
+  alone: 'to the graveyard',
+  confirm: (going, total) => splitWords(going, total, 'in the graveyard'),
+}
+
+const PILES = (go: string, stay: string): Split => ({
+  stay,
+  go,
+  goFirst: true,
+  confirm: (going, total) => `Make piles of ${going} and ${total - going}`,
+})
+
 /** Whether a zone is a library. */
 export const inLibrary = (zone: Zone | undefined): boolean => typeof zone === 'object' && 'Library' in zone
 
+/** The two piles a question of the engine separates cards into (`fe1n_piles.rs`, `r112_piles.rs`), or null. */
+function pilesOf(words: string): Split | null {
+  if (!/^Separate (?:the cards )?into/iu.test(words)) return null
+  if (/the cards of the face-down pile/iu.test(words)) return PILES('Face-down pile', 'Face-up pile')
+  if (/the cards of the first pile/iu.test(words)) return PILES('Pile 1', 'Pile 2')
+  const named = /the cards of the pile "([^"]+)"/iu.exec(words)?.[1]
+  return named === undefined ? null : PILES(named, 'The rest')
+}
+
 /**
- * Whether a choice of cards is the split of a scry (the cards looked at go to the bottom) or a surveil (to the
- * graveyard): any number of cards of a library, none to all of them, in the words of the engine's question. Anything
- * else, a search or a discard, is a plain choice of cards. `zones` holds the zone of each of the `total` cards on
- * offer; a card the view does not hold rules the split out.
+ * The split a choice of cards is: a scry (the cards looked at go to the bottom), a surveil (to the graveyard) or two
+ * piles, any number of the cards, none to all of them, in the words of the engine's question. Anything else, a search
+ * or a discard, is a plain choice of cards. `zones` holds the zone of each of the `total` cards on offer; what looks at
+ * a library is no split where the view does not hold one of its cards.
  */
-export function awayOf(
+export function splitOf(
   { min, max, text }: LookQuestion,
   total: number,
   zones: readonly (Zone | undefined)[],
-): Away | null {
-  if (total < 1 || min !== 0 || max < total || zones.length !== total || !zones.every(inLibrary)) return null
+): Split | null {
+  if (total < 1 || min !== 0 || max < total) return null
   const words = text ?? ''
-  if (/bottom of your library/iu.test(words)) return 'bottom'
-  if (/into your graveyard/iu.test(words)) return 'graveyard'
+  const piles = pilesOf(words)
+  if (piles !== null) return piles
+  if (zones.length !== total || !zones.every(inLibrary)) return null
+  if (/bottom of your library/iu.test(words)) return SCRY_SPLIT
+  if (/into your graveyard/iu.test(words)) return SURVEIL_SPLIT
   return null
 }
 
-/** The cards that stay on top and those sent away, each in the order looked at (the library's, top first). */
+/** The cards that stay and those sent away, each in the order looked at (the library's, top first). */
 export function splitLooked(
   looked: readonly ObjectId[],
   away: ReadonlySet<ObjectId>,
@@ -41,49 +91,25 @@ export function splitLooked(
   return { top: looked.filter((id) => !away.has(id)), away: looked.filter((id) => away.has(id)) }
 }
 
-/** The heading of the pile that stays. */
-export const TOP_PILE = 'On top'
-
-/** The heading of the pile that goes, by where it goes. */
-export function awayPile(away: Away): string {
-  return away === 'bottom' ? 'On the bottom' : 'In the graveyard'
-}
-
 /** The sentence of the split when the card gave no words. */
-export function lookTitle(away: Away, total: number): string {
-  const place = away === 'bottom' ? 'on the bottom of your library' : 'into your graveyard'
-  return total === 1 ? `Put the card ${place}, or keep it on top.` : `Choose which of the cards go ${place}.`
+export function splitTitle(split: Split, total: number): string {
+  return `Choose which of the ${countOf(total, 'card')} go here: ${split.go.toLowerCase()}.`
 }
 
-/** What the sentence says once the player moved something: how many stay and how many go. */
-export function lookProgress(asker: string, top: number, away: number, kind: Away): string {
-  const place = kind === 'bottom' ? 'the bottom' : 'the graveyard'
-  const stay = top === 0 ? 'None stay on top' : `${countOf(top, 'card')} stay${top === 1 ? 's' : ''} on top`
-  const go = away === 0 ? 'none go' : `${away} go${away === 1 ? 'es' : ''}`
-  return `${asker}: ${stay}, ${go} to ${place}. Press Confirm when it is right.`
+/** What a screen reader hears once the player moved something: "On top: 2 cards. In the graveyard: 1 card." */
+export function lookProgress(staying: number, going: number, split: Split): string {
+  return `${split.stay}: ${countOf(staying, 'card')}. ${split.go}: ${countOf(going, 'card')}.`
 }
 
 /** The keys of the split for a screen reader; `count` cards are numbered in the order looked at, the top card first. */
 export function lookKeys(count: number): string {
-  if (count <= 1) return 'Press 1 to move the card, then Confirm.'
-  const range = count <= 9 ? `1 to ${count}` : '1 to 9, or 0,'
-  return `Press ${range} to move that card between the top and the other pile, the top card being 1.`
-}
-
-/** The result of the split in one line, both piles in the order looked at: "On top: A, B. On the bottom: C." */
-export function lookPreview(top: readonly string[], away: readonly string[], kind: Away): string {
-  const list = (names: readonly string[]): string => (names.length === 0 ? 'none' : names.join(', '))
-  return `${TOP_PILE}: ${list(top)}. ${awayPile(kind)}: ${list(away)}.`
+  const range = count <= 1 ? '1' : count <= 9 ? `1 to ${count}` : '1 to 9, or 0,'
+  return `Press ${range} to send that card to the other tray and back.`
 }
 
 /** Which end of the library the cards of an order go to, from the engine's words ("Put the cards on the bottom ..."). */
 export function pileOf(text: string): 'top' | 'bottom' {
   return /\bbottom\b/iu.test(text) ? 'bottom' : 'top'
-}
-
-/** The heading over the strip of cards being put in order. */
-export function pileHeading(pile: 'top' | 'bottom'): string {
-  return pile === 'top' ? 'Going on top of your library' : 'Going on the bottom of your library'
 }
 
 /** The result of the order in one line, from the top down: "Top of your library: A, then B, then C." */

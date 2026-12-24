@@ -5,6 +5,7 @@ import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId } from '@/protocol/generated'
 import { SideContext } from '../sideContext'
 import { askedAtCard, cardElement } from './cardBox'
+import { ChoiceOverlayContext } from './choiceOverlay'
 import { kindKey } from './detail/asking'
 import { decisionHome } from './home'
 import type { Home } from './home'
@@ -69,6 +70,7 @@ export function useDecisionHome(): DecisionHome {
   })
   const base = useHomeOf(kind)
   const slots = useContext(HomeSlotsContext)
+  const foot = useContext(ChoiceOverlayContext)?.foot ?? null
   // The card that asks how it is used, where the table draws it; a phone keeps the bar under the thumb.
   const asks = usePlay((state) => {
     const own = ownDecision(state)
@@ -85,9 +87,11 @@ export function useDecisionHome(): DecisionHome {
   }, [wanted])
   const card = wanted !== null && drawn === wanted ? wanted : null
   if (card !== null) return { home: 'card', element: null, base, card }
+  // What the dock has no room for stands in a window, whose foot takes the question and the answers with it.
+  if (base === 'dock' && foot !== null) return { home: 'window', element: foot, base, card: null }
   return {
     home: base,
-    element: base === null || base === 'card' || slots === null ? null : slots[base],
+    element: base === null || base === 'card' || base === 'window' || slots === null ? null : slots[base],
     base,
     card: null,
   }

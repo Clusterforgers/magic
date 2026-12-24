@@ -17,7 +17,7 @@ import { CardChoices } from '../CardChoices'
 import { cardsTotalWords, fitsCardsTotal, overTotal } from '../cardsTotal'
 import { askerWords } from '../choiceText'
 import { equalCards, equalNames } from '../equalCards'
-import { awayOf, inLibrary } from '../lookText'
+import { inLibrary, splitOf } from '../lookText'
 import { markCards, useCardMarks, useCardNotes } from '../marks'
 import type { CardNotes } from '../marks'
 import { clashWarning, TARGETED_BADGE } from '../costTarget'
@@ -251,13 +251,12 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
 }
 
 /**
- * ChooseCards: a pick from a list, or, when the cards are the top of a library and the question is the engine's scry
- * or surveil ("Put any number of the cards on the bottom of your library."), the split of those cards into the pile
- * that stays on top and the pile that goes away (`ScryCards`). Both answer with the cards chosen.
+ * ChooseCards: a pick from a list, or, when the question splits the cards in two (a surveil, two piles; `splitOf`), two
+ * trays (`ScryCards`). Both answer with the cards chosen.
  */
 export const ChooseCardsPrompt: PromptComponent<'ChooseCards'> = ({ options }) => {
   const from = useMemo(() => distinctCards(options.from), [options.from])
   const zones = useObjects(from).map((object) => object?.zone)
-  const kind = awayOf(options, from.length, zones)
-  return kind === null ? <PickCards options={options} /> : <ScryCards options={options} kind={kind} />
+  const split = splitOf(options, from.length, zones)
+  return split === null ? <PickCards options={options} /> : <ScryCards options={options} split={split} />
 }

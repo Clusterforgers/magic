@@ -371,13 +371,10 @@ export const phoneHandCss = (bars = 0): string =>
 /**
  * The `grid-template-rows` of the table's main area: top bar, opponents, shared strip, own board, hand dock. The two
  * board rows share what is left by the weights of `opponents` and `own` (a split, `boardSplit.ts`), else 1 to `OWN_SHARE`.
- * While a choice overlay is open (`choice`) the strip trades places with your board (`CHOICE_AREAS`): the overlay
- * covers both boards and the strip keeps the sentence and the buttons above the hand.
  */
 export function gridRows(
   regions: Pick<Regions, 'phone' | 'landscape'> &
     Partial<Pick<Regions, 'opponents' | 'own' | 'handSlim' | 'bars'>>,
-  choice = false,
 ): string {
   const bar = regions.landscape ? TOP_BAR_LANDSCAPE_PX : TOP_BAR_PX
   const hand = regions.phone
@@ -389,7 +386,7 @@ export function gridRows(
   const [theirs, own] = weighted ? [weight(regions.opponents), weight(regions.own)] : [1, OWN_SHARE]
   const strip = `${regions.phone ? STRIP_PHONE_PX : STRIP_PX}px`
   const board = `minmax(0, ${own}fr)`
-  const rows = `${bar}px minmax(0, ${theirs}fr) ${choice ? `${board} ${strip}` : `${strip} ${board}`} ${hand}`
+  const rows = `${bar}px minmax(0, ${theirs}fr) ${strip} ${board} ${hand}`
   return regions.phone ? `${rows} ${DECISION_BAR_PX}px` : rows
 }
 
@@ -398,11 +395,10 @@ export const POD_LIFT_VARS = { top: '--pod-lift-top', bottom: '--pod-lift-bottom
 
 /**
  * How far your pod column reaches out of your board's row, in px: the strip starts beside the pod column, so the corner
- * left of it is the pod's. Over the row it takes the strip and the row's padding; while a choice overlay trades the
- * strip and your board (`choice`) the strip lies under the row, and the pod keeps the same place in the window.
+ * left of it is the pod's, over the row the strip and the row's padding.
  */
-export function podLift(choice: boolean): { top: number; bottom: number } {
-  return choice ? { top: ZONE_GAP_PX, bottom: STRIP_PX } : { top: STRIP_PX + ZONE_GAP_PX, bottom: 0 }
+export function podLift(): { top: number; bottom: number } {
+  return { top: STRIP_PX + ZONE_GAP_PX, bottom: 0 }
 }
 
 /** A phone's decision bar under the hand, in px: one height in every prompt and between prompts. */
@@ -411,19 +407,13 @@ export const DECISION_BAR_PX = 164
 /** The table's named areas, top to bottom: bar, opponents, shared strip, your board, the hand beside the controls. */
 export const TABLE_AREAS = '"bar bar" "opponents opponents" "shared shared" "own own" "hand controls"'
 
-/** The areas while a choice overlay is open: your board above the strip, so the overlay covers both boards in one piece. */
-export const CHOICE_AREAS = '"bar bar" "opponents opponents" "own own" "shared shared" "hand controls"'
-
 /** A phone's areas: the hand across the window and the decision bar (the controls) under it. */
 export const PHONE_AREAS =
   '"bar bar" "opponents opponents" "shared shared" "own own" "hand hand" "controls controls"'
-export const PHONE_CHOICE_AREAS =
-  '"bar bar" "opponents opponents" "own own" "shared shared" "hand hand" "controls controls"'
 
-/** The `grid-template-areas` of the main area for a phone or not, a choice overlay open or not. */
-export function tableAreas(phone: boolean, choice: boolean): string {
-  if (phone) return choice ? PHONE_CHOICE_AREAS : PHONE_AREAS
-  return choice ? CHOICE_AREAS : TABLE_AREAS
+/** The `grid-template-areas` of the main area for a phone or not. */
+export function tableAreas(phone: boolean): string {
+  return phone ? PHONE_AREAS : TABLE_AREAS
 }
 
 /** The tallest the hand dock grows for its rows in a window of these regions, in px; 0 on a phone, whose dock keeps its size. */
