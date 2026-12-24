@@ -299,6 +299,11 @@ fn weaken(group: &str) -> String {
 const PERMANENTS: &str = r#"{"ChosenAs":"kind"},{"ControlledBy":"You"}"#;
 const CREATURES: &str = r#"{"Type":"Creature"},{"ChosenAs":"kind"},{"ControlledBy":"You"}"#;
 
+/// A card for each creature of the type, then one for each permanent of it.
+fn two_groups() -> String {
+    format!("{},{}", draw_for(CREATURES), draw_for(PERMANENTS))
+}
+
 #[rstest]
 #[case::permanents(
     draw_for(PERMANENTS),
@@ -324,6 +329,11 @@ const CREATURES: &str = r#"{"Type":"Creature"},{"ChosenAs":"kind"},{"ControlledB
     weaken(r#"{"Type":"Creature"},{"Not":{"ChosenAs":"kind"}}"#),
     "Choose a creature type. Creatures that aren't of the chosen type get -1/-1 until end of turn."
 )]
+// Each group is said by its own noun.
+#[case::two_groups(
+    two_groups(),
+    "Choose a creature type. Draw a card for each creature you control of that type. Draw a card for each permanent you control of that type."
+)]
 #[case::of_your_choice(
     weaken(r#"{"Type":"Creature"},{"ChosenAs":"kind"}"#),
     "Creatures of the creature type of your choice get -1/-1 until end of turn."
@@ -336,7 +346,14 @@ fn the_group_of_a_chosen_type(#[case] step: String, #[case] said: &str) {
 #[rstest]
 #[case::creatures_are_not_permanents(draw_for(CREATURES), "permanent")]
 #[case::permanents_are_not_creatures(draw_for(PERMANENTS), "each creature")]
-#[case::two_groups(format!("{},{}", draw_for(CREATURES), draw_for(PERMANENTS)), "of that type")]
+#[case::the_second_group_is_not_the_first(
+    two_groups(),
+    "creature you control of that type. Draw a card for each creature"
+)]
+#[case::the_first_group_is_not_the_second(
+    two_groups(),
+    "each permanent you control of that type. Draw"
+)]
 #[case::another_choice(
     draw_for(r#"{"ChosenAs":"other"},{"ControlledBy":"You"}"#),
     "of that type"

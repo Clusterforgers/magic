@@ -1,11 +1,11 @@
 //! cl6: sentences about several cards or several players (checker only): a search for cards with different names, an
-//! opponent who chooses some of the cards found, two piles of which an opponent chooses one, each player who puts cards of
-//! their own onto the battlefield, and what is done with the permanents or cards of a creature type chosen first.
+//! opponent who chooses some of the cards found, two piles of which an opponent chooses one, and each player who puts cards
+//! of their own onto the battlefield. What is done with a creature type chosen first is in `rk4_chosen_type.rs`.
 
 use serde_json::{Value, json};
 
 use super::super::super::amounts::count_word;
-use super::w4d_parts::{capitalized, clauses, heads, joined, parts, swapped, with_effects};
+use super::w4d_parts::{clauses, heads, joined, parts, with_effects};
 use crate::ability::{Ability, LoyaltyCost};
 
 /// How a sentence goes on after the cards of a search.
@@ -45,7 +45,6 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     texts.extend(cl6_opponent_chooses(&value, &steps));
     texts.extend(cl6_pile_of_an_opponent(&value, &steps));
     texts.extend(cl6_any_number_each(&value, &steps));
-    texts.extend(cl6_type_chosen(&value, &steps));
     texts.extend(cl6_one_and_or_another(&value, &steps));
     if steps
         .iter()
@@ -484,159 +483,4 @@ fn cl6_one_and_or_another(value: &Value, steps: &[Value]) -> Vec<String> {
                 .collect::<Vec<String>>()
         })
         .collect()
-}
-
-/// The creature type a twin names in place of the chosen one.
-const STAND_IN: &str = "Zombie";
-
-/// "Choose a creature type. Draw a card for each permanent you control of that type.": the steps after the choice are
-/// said of a named type, which is then said as the type that was chosen.
-fn cl6_type_chosen(value: &Value, steps: &[Value]) -> Vec<String> {
-    let Some((first, rest)) = steps.split_first() else {
-        return Vec::new();
-    };
-    let Some(name) = step(first, "ChooseValue").and_then(|asked| asked.get("as")) else {
-        return Vec::new();
-    };
-    let chosen = json!({ "ChosenAs": name });
-    let written = Value::from(rest.to_vec()).to_string();
-    if *first != json!({"ChooseValue": {"kind": "CreatureType", "as": name}})
-        || written.contains("\"ChooseValue\"")
-        || value.to_string().contains(STAND_IN)
-    {
-        return Vec::new();
-    }
-    let mut groups = Vec::new();
-    groups_of(&Value::from(rest.to_vec()), &chosen, &mut groups);
-    // Creatures alone or permanents of every type: a sentence never says one for the other.
-    let Some(creatures) = groups.first().copied() else {
-        return Vec::new();
-    };
-    if groups.iter().any(|group| *group != creatures) {
-        return Vec::new();
-    }
-    let mut twin = Value::from(rest.to_vec());
-    swapped(&mut twin, &chosen, &json!({ "Subtype": STAND_IN }));
-    let Some(twin) = twin.as_array() else {
-        return Vec::new();
-    };
-    let heads = heads(value);
-    with_effects(value, twin)
-        .iter()
-        .filter_map(|text| {
-            // The longest head: "" opens every text, and the choice comes after the cost or the trigger.
-            let head = heads
-                .iter()
-                .filter(|head| text.starts_with(head.as_str()))
-                .max_by_key(|head| head.len())?;
-            (value.get("Spell").is_some() || !head.is_empty()).then_some((head, text))
-        })
-        .flat_map(|(head, text)| {
-            let text = &text[head.len()..];
-            let chosen = ["that type", "the chosen type"].iter().filter_map(|kind| {
-                let said = of_the_type(text, creatures, kind)?;
-                let choose = joined(head, "choose a creature type");
-                Some(format!("{choose}. {}", capitalized(&said)))
-            });
-            // "Creatures of the creature type of your choice get +0/+4": one sentence that names the group once.
-            let at_once = (text.matches(STAND_IN).count() == 1)
-                .then(|| of_the_type(text, creatures, "the creature type of your choice"))
-                .flatten()
-                .map(|said| joined(head, said.strip_prefix("all ").unwrap_or(&said)));
-            chosen.chain(at_once).collect::<Vec<String>>()
-        })
-        .flat_map(|text| {
-            // "Target creature gets -1/-1 for each permanent of the chosen type you control."
-            let moved = ["that type", "the chosen type"].iter().find_map(|kind| {
-                let end = format!(" you control of {kind}");
-                text.contains(&end)
-                    .then(|| text.replace(&end, &format!(" of {kind} you control")))
-            });
-            std::iter::once(text).chain(moved)
-        })
-        .collect()
-}
-
-/// For each list of tests that holds `chosen` or its opposite, whether it also asks for a creature.
-fn groups_of(value: &Value, chosen: &Value, found: &mut Vec<bool>) {
-    match value {
-        Value::Array(items) => {
-            if items.contains(chosen) || items.contains(&json!({ "Not": chosen })) {
-                found.push(items.contains(&json!({"Type": "Creature"})));
-            }
-            for item in items {
-                groups_of(item, chosen, found);
-            }
-        }
-        Value::Object(map) => {
-            for item in map.values() {
-                groups_of(item, chosen, found);
-            }
-        }
-        _ => {}
-    }
-}
-
-/// The text with every group of the stand-in said as one of `kind`; `None` when a group is said in another way.
-fn of_the_type(text: &str, creatures: bool, kind: &str) -> Option<String> {
-    let mut out = String::new();
-    let mut rest = text;
-    let mut any = false;
-    while let Some(at) = rest.find(STAND_IN) {
-        any = true;
-        let (before, after) = (&rest[..at], &rest[at + STAND_IN.len()..]);
-        let (before, not) = match before
-            .strip_suffix("non-")
-            .or_else(|| before.strip_suffix("Non-"))
-        {
-            Some(before) => (before, true),
-            None => (before, false),
-        };
-        let nouns: [(&str, &str); 4] = if creatures {
-            [
-                (" creature cards", "creature cards"),
-                (" creature card", "creature card"),
-                (" creatures", "creatures"),
-                (" creature", "creature"),
-            ]
-        } else {
-            [
-                ("s", "permanents"),
-                ("", "permanent"),
-                ("s", "permanents"),
-                ("", "permanent"),
-            ]
-        };
-        let (noun, after) = nouns
-            .iter()
-            .find_map(|(said, noun)| Some((*noun, after.strip_prefix(said)?)))?;
-        if !(after.is_empty() || after.starts_with([' ', ',', '.']))
-            || !creatures && after.starts_with(" c")
-        {
-            return None;
-        }
-        out.push_str(before);
-        // "All creatures of that type get -1/-1": the whole group opens the sentence.
-        if !not
-            && before.is_empty()
-            && out.is_empty()
-            && noun == "creatures"
-            && after.starts_with(" get ")
-        {
-            out.push_str("all ");
-        }
-        out.push_str(noun);
-        let after = match after.strip_prefix(" you control") {
-            Some(after) if !not => {
-                out.push_str(" you control");
-                after
-            }
-            _ => after,
-        };
-        out.push_str(if not { " that aren't of " } else { " of " });
-        out.push_str(kind);
-        rest = after;
-    }
-    out.push_str(rest);
-    any.then_some(out)
 }
