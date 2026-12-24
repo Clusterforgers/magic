@@ -304,7 +304,7 @@ fn sum_site(sum: &Value, context: Context) -> Option<Site> {
 }
 
 /// The qualities a group holds together: those of "not (not A or not B)", else the group itself.
-fn together(group: &Value) -> Vec<Value> {
+pub(super) fn together(group: &Value) -> Vec<Value> {
     group
         .get("Not")
         .and_then(|not| not.get("AnyOf"))

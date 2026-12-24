@@ -215,6 +215,8 @@ async function probe(page: Page, state: CoachState): Promise<void> {
     },
   ]
   const card = page.locator('[data-slot="coach-card"]')
+  // The pass buttons take no press for 300 ms after a payment (`carryOver.ts`), so a hurried one is lost and not refused.
+  await page.waitForTimeout(350)
   for (const each of tries) {
     const before = (await card.getAttribute('data-shake')) ?? ''
     if (!(await each.run())) continue

@@ -93,8 +93,8 @@ for (const theme of THEMES) {
       await rooms.filter({ hasText: 'Surgical Suite' }).click()
       const menu = page.getByRole('menu', { name: /^What to do with / })
       await expect(menu.getByRole('menuitem')).toHaveText([
-        /^Unlock Surgical Suite\s*Pay \{1\}\{W\}$/,
-        /^Unlock Hospital Room\s*Pay \{3\}\{W\}$/,
+        /^1?Unlock Surgical Suite\s*Pay \{1\}\{W\}$/,
+        /^2?Unlock Hospital Room\s*Pay \{3\}\{W\}$/,
       ])
       const box = await menu.boundingBox()
       expect(box, 'the chooser is drawn').not.toBeNull()

@@ -94,7 +94,7 @@ fn events_swapped(text: &str) -> Option<String> {
     } else {
         "Whenever ~ "
     };
-    let event = &head[opener.len()..];
+    let event = head.strip_prefix(opener)?;
     let (first, second) = event.split_once(" or ")?;
     (!second.contains(" or ")).then(|| format!("{opener}{second} or {first}{rest}"))
 }

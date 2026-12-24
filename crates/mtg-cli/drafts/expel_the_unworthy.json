@@ -32,14 +32,27 @@
               }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 } } },
               {
-                "If": { "condition": "Kicked", "then": [{ "Exile": { "what": { "Target": 1 } } }] }
-              },
-              {
-                "GainLife": {
-                  "who": { "ControllerOf": { "Target": 1 } },
-                  "amount": { "Stat": { "of": { "Target": 1 }, "stat": "ManaValue" } }
+                "If": {
+                  "condition": "Kicked",
+                  "then": [
+                    { "Exile": { "what": { "Target": 1 } } },
+                    {
+                      "GainLife": {
+                        "who": { "ControllerOf": { "Target": 1 } },
+                        "amount": { "Stat": { "of": { "Target": 1 }, "stat": "ManaValue" } }
+                      }
+                    }
+                  ],
+                  "otherwise": [
+                    { "Exile": { "what": { "Target": 0 } } },
+                    {
+                      "GainLife": {
+                        "who": { "ControllerOf": { "Target": 0 } },
+                        "amount": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
+                      }
+                    }
+                  ]
                 }
               }
             ]
