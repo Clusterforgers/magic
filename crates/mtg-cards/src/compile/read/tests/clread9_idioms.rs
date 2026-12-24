@@ -195,6 +195,34 @@ fn the_ring_tempts(#[case] when: &str, #[case] text: &str, #[case] said: bool) {
     check(&json, text, said);
 }
 
+const KINDS: &str = "Whenever the Ring tempts you, put your choice of a counter from among flying, haste, and reach on ~.";
+
+/// A choice of one of two lists of steps.
+fn either(first: &str, second: &str) -> String {
+    format!(r#"{{"Either":{{"first":[{first}],"second":[{second}]}}}}"#)
+}
+
+/// A counter of the kind put on the thing.
+fn counter(kind: &str, on: &str) -> String {
+    format!(r#"{{"PutCounters":{{"on":{on},"counter":{{"Other":"{kind}"}}}}}}"#)
+}
+
+#[rstest]
+#[case::three_kinds("\"This\"", "\"This\"", true)]
+#[case::one_on_another("\"This\"", r#""Triggering""#, false)]
+fn a_choice_among_counters_names_the_kinds(
+    #[case] on: &str,
+    #[case] last: &str,
+    #[case] said: bool,
+) {
+    let two = either(&counter("haste", on), &counter("reach", last));
+    let steps = either(&counter("flying", on), &two);
+    let json = format!(
+        r#"{{"Triggered":{{"when":{{"RingTempts":{{"who":"You"}}}},"effects":[{steps}]}}}}"#
+    );
+    check(&json, KINDS, said);
+}
+
 /// An attack trigger that puts a Soldier from your hand onto the battlefield, then the rest of the steps.
 fn put(tapped: bool, rest: &str) -> String {
     let to = if tapped { r#"{"tapped":true}"# } else { "{}" };
@@ -800,6 +828,18 @@ fn a_search_for_any_number(#[case] count: &str, #[case] said: bool) {
     r#"{"Shuffle":{}},{"Move":{"what":{"Bound":"found"},"to":{"Library":{"place":"Top"}}}}"#,
     "any number of land cards, reveal them, then shuffle and put those cards on top in any order",
     true
+)]
+#[case::on_top_without_a_word_on_the_order(
+    ALL_LANDS,
+    r#"{"Shuffle":{}},{"Move":{"what":{"Bound":"found"},"to":{"Library":{"place":"Top"}}}}"#,
+    "any number of land cards, reveal those cards, then shuffle and put them on top",
+    true
+)]
+#[case::shuffled_after(
+    ALL_LANDS,
+    r#"{"Move":{"what":{"Bound":"found"},"to":{"Library":{"place":"Top"}}}},{"Shuffle":{}}"#,
+    "any number of land cards, reveal those cards, then shuffle and put them on top",
+    false
 )]
 #[case::one_on_top(
     r#"{"min":0,"max":1}"#,

@@ -1,34 +1,35 @@
 {
   "object": "card",
-  "id": "c3bf4ee1-b6a8-4a69-adab-6839c1786cc9",
+  "id": "7c3faae3-a117-4d59-bc19-c85ceffe6021",
   "oracle_id": "7fe361ef-a168-4847-92a2-21c1661aac06",
   "multiverse_ids": [
-    563035
+    681530
   ],
-  "tcgplayer_id": 273413,
-  "cardmarket_id": 660882,
+  "arena_id": 92916,
+  "tcgplayer_id": 590788,
+  "cardmarket_id": 795547,
   "name": "Thieves' Tools",
   "lang": "en",
-  "released_at": "2022-06-10",
-  "uri": "https://api.scryfall.com/cards/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9",
-  "scryfall_uri": "https://scryfall.com/card/clb/152/thieves-tools?utm_source=api",
+  "released_at": "2024-11-15",
+  "uri": "https://api.scryfall.com/cards/7c3faae3-a117-4d59-bc19-c85ceffe6021",
+  "scryfall_uri": "https://scryfall.com/card/j25/126/thieves-tools?utm_source=api",
   "layout": "normal",
   "highres_image": true,
   "image_status": "highres_scan",
-  "image_updated_at": "2026-07-13T06:05:50Z",
+  "image_updated_at": "2026-07-13T02:13:50Z",
   "image_uris": {
-    "small": "https://cards.scryfall.io/small/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.jpg?1783922750",
-    "normal": "https://cards.scryfall.io/normal/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.jpg?1783922750",
-    "large": "https://cards.scryfall.io/large/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.jpg?1783922750",
-    "png": "https://cards.scryfall.io/png/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.png?1783922750",
-    "art_crop": "https://cards.scryfall.io/art_crop/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.jpg?1783922750",
-    "border_crop": "https://cards.scryfall.io/border_crop/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.jpg?1783922750",
-    "thumb": "https://cards.scryfall.io/thumb/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.webp?1783922750",
-    "grid": "https://cards.scryfall.io/grid/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.webp?1783922750",
-    "display": "https://cards.scryfall.io/display/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.webp?1783922750",
-    "art": "https://cards.scryfall.io/art/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.webp?1783922750",
-    "crop": "https://cards.scryfall.io/crop/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.webp?1783922750",
-    "jpeg": "https://cards.scryfall.io/normal/front/c/3/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9.jpg?1783922750"
+    "small": "https://cards.scryfall.io/small/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.jpg?1783908830",
+    "normal": "https://cards.scryfall.io/normal/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.jpg?1783908830",
+    "large": "https://cards.scryfall.io/large/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.jpg?1783908830",
+    "png": "https://cards.scryfall.io/png/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.png?1783908830",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.jpg?1783908830",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.jpg?1783908830",
+    "thumb": "https://cards.scryfall.io/thumb/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.webp?1783908830",
+    "grid": "https://cards.scryfall.io/grid/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.webp?1783908830",
+    "display": "https://cards.scryfall.io/display/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.webp?1783908830",
+    "art": "https://cards.scryfall.io/art/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.webp?1783908830",
+    "crop": "https://cards.scryfall.io/crop/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.webp?1783908830",
+    "jpeg": "https://cards.scryfall.io/normal/front/7/c/7c3faae3-a117-4d59-bc19-c85ceffe6021.jpg?1783908830"
   },
   "mana_cost": "{1}{B}",
   "cmc": 2.0,
@@ -54,19 +55,19 @@
   "all_parts": [
     {
       "object": "related_card",
-      "id": "770b988d-4f31-4746-8c23-4ed8d9a6b393",
+      "id": "21210145-8edd-41f5-9a64-9f0b5be79864",
       "component": "token",
       "name": "Treasure",
       "type_line": "Token Artifact — Treasure",
-      "uri": "https://api.scryfall.com/cards/770b988d-4f31-4746-8c23-4ed8d9a6b393"
+      "uri": "https://api.scryfall.com/cards/21210145-8edd-41f5-9a64-9f0b5be79864"
     },
     {
       "object": "related_card",
-      "id": "c3bf4ee1-b6a8-4a69-adab-6839c1786cc9",
+      "id": "7c3faae3-a117-4d59-bc19-c85ceffe6021",
       "component": "combo_piece",
       "name": "Thieves' Tools",
       "type_line": "Artifact — Equipment",
-      "uri": "https://api.scryfall.com/cards/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9"
+      "uri": "https://api.scryfall.com/cards/7c3faae3-a117-4d59-bc19-c85ceffe6021"
     }
   ],
   "legalities": {
@@ -95,63 +96,63 @@
     "tlr": "legal"
   },
   "games": [
-    "paper"
+    "paper",
+    "arena"
   ],
   "reserved": false,
   "game_changer": false,
-  "foil": true,
+  "foil": false,
   "nonfoil": true,
   "finishes": [
-    "nonfoil",
-    "foil"
+    "nonfoil"
   ],
   "oversized": false,
   "promo": false,
   "reprint": true,
   "variation": false,
-  "set_id": "5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
-  "set": "clb",
-  "set_name": "Commander Legends: Battle for Baldur's Gate",
+  "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+  "set": "j25",
+  "set_name": "Foundations Jumpstart",
   "set_type": "draft_innovation",
-  "set_uri": "https://api.scryfall.com/sets/5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
-  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aclb&unique=prints",
-  "scryfall_set_uri": "https://scryfall.com/sets/clb?utm_source=api",
-  "rulings_uri": "https://api.scryfall.com/cards/c3bf4ee1-b6a8-4a69-adab-6839c1786cc9/rulings",
+  "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/7c3faae3-a117-4d59-bc19-c85ceffe6021/rulings",
   "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A7fe361ef-a168-4847-92a2-21c1661aac06&unique=prints",
-  "collector_number": "152",
+  "collector_number": "126",
   "digital": false,
   "rarity": "common",
   "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-  "artist": "Deruchenko Alexander",
+  "artist": "Samuel Perin",
   "artist_ids": [
-    "806f6ff9-6ed4-4e93-998a-a562c0b792e6"
+    "1037066e-f63a-42dc-9850-9d14b6cfe436"
   ],
-  "illustration_id": "89555458-6fa0-4de3-8c88-9fb4312a0a22",
+  "illustration_id": "bdf2974d-03d1-4fdc-9bc0-30396701a9c3",
   "border_color": "black",
   "frame": "2015",
   "full_art": false,
   "textless": false,
-  "booster": true,
+  "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 5953,
-  "penny_rank": 11229,
+  "edhrec_rank": 6047,
+  "penny_rank": 11373,
   "prices": {
-    "usd": "0.25",
-    "usd_foil": "0.32",
+    "usd": "0.31",
+    "usd_foil": null,
     "usd_etched": null,
-    "eur": "0.18",
-    "eur_foil": "0.22",
+    "eur": "0.11",
+    "eur_foil": null,
     "tix": null
   },
   "related_uris": {
-    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=563035&printed=false",
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=681530&printed=false",
     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThieves%2527%2BTools",
     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThieves%2527%2BTools",
     "edhrec": "https://edhrec.com/route/?cc=Thieves%27+Tools"
   },
   "purchase_uris": {
-    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F273413%3Fpage%3D1",
-    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=660882&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590788%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=795547&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
     "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Thieves%27+Tools&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
   }
 }

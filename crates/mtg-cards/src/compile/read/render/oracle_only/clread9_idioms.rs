@@ -236,10 +236,36 @@ fn ring_tempts(value: &Value) -> Vec<String> {
     wordings(&plain)
         .iter()
         .filter_map(|text| text.strip_prefix("At the beginning of your upkeep, "))
+        .flat_map(|body| [Some(body.to_owned()), counter_from_among(body)])
+        .flatten()
         .flat_map(|body| {
             ["When", "Whenever"].map(|when| format!("{when} the Ring tempts you, {chosen}{body}"))
         })
         .collect()
+}
+
+/// "put a flying counter on ~ or put a haste counter on ~ or put a reach counter on ~." as "put your choice of a counter
+/// from among flying, haste, and reach on ~.": three kinds or more on one thing.
+fn counter_from_among(text: &str) -> Option<String> {
+    let steps = text.strip_prefix("put ")?.strip_suffix('.')?;
+    let mut kinds = Vec::new();
+    let mut on = None;
+    for step in steps.split(" or put ") {
+        let (counter, target) = step.split_once(" counter on ")?;
+        let kind = counter
+            .strip_prefix("an ")
+            .or_else(|| counter.strip_prefix("a "))?;
+        if *on.get_or_insert(target) != target {
+            return None;
+        }
+        kinds.push(kind);
+    }
+    let (last, first) = kinds.split_last().filter(|(_, first)| first.len() > 1)?;
+    Some(format!(
+        "put your choice of a counter from among {}, and {last} on {}.",
+        first.join(", "),
+        on?
+    ))
 }
 
 /// "You may put a creature card from your hand onto the battlefield tapped and attacking.": the card put there joins the
@@ -405,18 +431,23 @@ fn any_number(value: &Value) -> Vec<String> {
     });
     wordings(&plain)
         .iter()
-        .filter_map(|text| {
+        .flat_map(|text| {
             if one {
                 return on_top_in_any_order(text);
             }
-            let (before, after) = once(text, "up to nine ")?;
-            if !exiled {
-                return Some(format!("{before}any number of {after}"));
-            }
-            let (kind, after) = once(after, "put them onto the battlefield")?;
-            Some(format!("{before}any number of {kind}exile them{after}"))
+            Vec::from_iter(any_number_said(text, exiled))
         })
         .collect()
+}
+
+/// "up to nine land cards" as any number of them, exiled where the plain text puts them onto the battlefield.
+fn any_number_said(text: &str, exiled: bool) -> Option<String> {
+    let (before, after) = once(text, "up to nine ")?;
+    if !exiled {
+        return Some(format!("{before}any number of {after}"));
+    }
+    let (kind, after) = once(after, "put them onto the battlefield")?;
+    Some(format!("{before}any number of {kind}exile them{after}"))
 }
 
 /// What stands before and after the words, when they stand once in the text.
@@ -441,18 +472,27 @@ fn put_in_place_of_exile(value: &mut Value, cards: &Value) -> bool {
     true
 }
 
-/// "a Goblin card, reveal it, then shuffle and put that card on top" as any number of them.
-fn on_top_in_any_order(text: &str) -> Option<String> {
-    let (before, after) = once(text, "earch your library for a")?;
-    let after = after.strip_prefix("n ").or(after.strip_prefix(' '))?;
+/// "a Goblin card, reveal it, then shuffle and put that card on top" as any number of them. Their owner orders them
+/// whether the card says so or not (CR 401.4).
+fn on_top_in_any_order(text: &str) -> Vec<String> {
+    let Some((before, after)) = once(text, "earch your library for a") else {
+        return Vec::new();
+    };
+    let after = after.strip_prefix("n ").or(after.strip_prefix(' '));
     let kind = ["the", "that"].iter().find_map(|which| {
-        after.strip_suffix(&format!(
+        after?.strip_suffix(&format!(
             " card, reveal it, then shuffle and put {which} card on top."
         ))
-    })?;
-    Some(format!(
-        "{before}earch your library for any number of {kind} cards, reveal them, then shuffle and put those cards on top in any order."
-    ))
+    });
+    let Some(kind) = kind else {
+        return Vec::new();
+    };
+    [
+        "reveal them, then shuffle and put those cards on top in any order.",
+        "reveal those cards, then shuffle and put them on top.",
+    ]
+    .map(|rest| format!("{before}earch your library for any number of {kind} cards, {rest}"))
+    .to_vec()
 }
 
 /// Whether the search of your library may find every card there its filter names.
