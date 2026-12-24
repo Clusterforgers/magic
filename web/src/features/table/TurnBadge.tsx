@@ -24,9 +24,10 @@ const partySeats = (joined: string): number[] => (joined === '' ? [] : joined.sp
  * Declare blockers" (the turn number is in its tooltip and in `data-turn`), and what the game is doing before and after
  * its turns ("Opening hands"). During the turns the phase's icon and name stand at its left in the phase's colour (`PhaseTag`): filled for your own turn, tinted for another's.
  * A replay names every turn in the third person and tints it, whatever seat it is seen from, as its strip does.
+ * `narrow`: a boss fight's phase pill stands beside it, so on a phone the icon leaves its room to whose turn it is.
  * The heading of the table's moment, plain text and not a live region; `data-slot="banner"` is where scripts read it.
  */
-export function TurnBadge() {
+export function TurnBadge({ narrow = false }: { narrow?: boolean }) {
   const name = useSeatNamer()
   const input = usePlay(
     useShallow((state) => ({
@@ -57,7 +58,7 @@ export function TurnBadge() {
       {...anchor('turn.badge')}
       className="flex h-7 max-w-max grow-[999] basis-0 items-center max-sm:min-w-0"
     >
-      {phase === null ? null : <PhaseTag phase={phase} yours={yours} />}
+      {phase === null ? null : <PhaseTag phase={phase} yours={yours} narrow={narrow} />}
       <h2
         data-slot="banner"
         data-your-turn={yours || undefined}
@@ -73,6 +74,7 @@ export function TurnBadge() {
             // A grid whose second column may fall to nothing: a squeeze takes the round and step, never whose turn it is.
             'grid h-7 max-w-full grid-cols-[minmax(min-content,auto)_minmax(0,max-content)] justify-start px-3 text-sm max-sm:flex max-sm:px-2',
             phase !== null && ON_PHASE[yours ? 'you' : 'them'],
+            narrow && 'max-sm:rounded-l-full max-sm:border-l-phase',
           )}
         >
           <span data-slot="turn-who" className="max-w-48 min-w-0 truncate max-sm:max-w-32">
