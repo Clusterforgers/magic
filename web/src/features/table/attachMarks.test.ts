@@ -13,7 +13,6 @@ import {
   listWords,
   marksFrom,
   marksOf,
-  roomFor,
   shortKeyword,
   sumGives,
 } from './attachMarks'
@@ -378,20 +377,6 @@ describe('the compact count', () => {
       gives.map((given, at) => piece(2 + at, `A${at}`, 'Aura', given)),
     )
     expect(compactTone(marks)).toBe(tone)
-  })
-})
-
-describe('roomFor', () => {
-  it.each([
-    [140, 0, 3],
-    [140, 26, 1],
-    [140, 52, 0],
-    [210, 0, 4],
-    [224, 0, 5],
-    [72, 0, 1],
-    [100, 78, -2],
-  ])('gives a face %i px high with %i px used by other marks %i lines', (height, usedPx, room) => {
-    expect(roomFor(height, usedPx)).toBe(room)
   })
 })
 

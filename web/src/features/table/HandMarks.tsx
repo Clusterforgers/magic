@@ -10,7 +10,7 @@ export const REVEALED_WORD_PX = 72
 export const NOTE_TEXT_PX = 56
 
 const MARK =
-  'flex h-fit max-w-full items-center gap-0.5 rounded-sm px-1 leading-4 font-semibold whitespace-nowrap shadow-sm'
+  'flex h-4 max-w-full items-center gap-0.5 rounded-sm px-1 font-semibold whitespace-nowrap shadow-sm'
 
 interface MarkProps {
   /** The icon alone: a compact face has no room for the words. */

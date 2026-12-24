@@ -1,6 +1,14 @@
 /** The other questions of a spell the dev table can show: `?prompt=divide`, `divide-three`, `costs`, `costs-gift`, `x`, `way`, `sacrifice-cost`, `sacrifice-targeted`, `targets-paid`, `steps`, `steps-long`, `steps-stopped`, `unknown-kind`, and `way-hand`, `costs-hand`, `x-hand`, `modes-hand` asked by the last card of the hand, as a live table asks them. */
 import type { PendingDecision } from '@/play/store'
-import type { AnnouncedStep, DecisionKind, ObjectId, OptionalCost, Target } from '@/protocol/generated'
+import type {
+  AnnouncedStep,
+  CostsTotal,
+  DecisionKind,
+  ManaCost,
+  ObjectId,
+  OptionalCost,
+  Target,
+} from '@/protocol/generated'
 import { SEAT_BASE } from '../prompt/costsText'
 import { creaturesOf, opponents, ownSpell } from './effectPrompts'
 import type { Fixture } from './fixture'
@@ -59,10 +67,28 @@ const KICKERS: OptionalCost[] = [
   { index: 1, label: 'Buyback {3}' },
 ]
 
+const red = (generic: number, times: number): ManaCost => [
+  ...(generic === 0 ? [] : [{ Generic: generic }]),
+  ...Array.from({ length: times }, () => ({ Colored: 'Red' }) as const),
+]
+
+/** What a spell for {R} costs with each set of `KICKERS`. */
+const TOTALS: CostsTotal[] = [
+  { costs: [], mana: red(0, 1) },
+  { costs: [0], mana: red(2, 2) },
+  { costs: [1], mana: red(3, 1) },
+  { costs: [0, 1], mana: red(5, 2) },
+]
+
 /** The viewer's spell has a kicker and a buyback to pay for, and can be taken back. */
 const costs: DevPrompt = (fixture) =>
   decision(fixture, {
-    ChooseCosts: { source: ownSpell(fixture.view)?.id ?? 0, optional: KICKERS, can_cancel: true },
+    ChooseCosts: {
+      source: ownSpell(fixture.view)?.id ?? 0,
+      optional: KICKERS,
+      totals: TOTALS,
+      can_cancel: true,
+    },
   })
 
 /** Two Arcane cards of the hand that may be spliced onto the viewer's spell (CR 702.47). */
@@ -133,7 +159,9 @@ const fromHand =
 
 /** One kicker, the plainest extra cost. */
 const oneCost: DevPrompt = (fixture) =>
-  decision(fixture, { ChooseCosts: { source: 0, optional: KICKERS.slice(0, 1), can_cancel: true } })
+  decision(fixture, {
+    ChooseCosts: { source: 0, optional: KICKERS.slice(0, 1), totals: TOTALS.slice(0, 2), can_cancel: true },
+  })
 
 /** Two of four modes. */
 const modes: DevPrompt = (fixture) =>

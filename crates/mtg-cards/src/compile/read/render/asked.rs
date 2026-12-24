@@ -8,7 +8,7 @@
 
 use std::ops::Range;
 
-use super::super::written_memo::bounded;
+use super::super::table_work::bounded;
 use super::alternatives;
 use crate::ability::Ability;
 use crate::effect::{Effect, branch_mut, branches};
@@ -101,8 +101,8 @@ pub fn mode_line(text: &str, mode: usize) -> Option<Range<usize>> {
     bullet(text, 0..text.len(), mode)
 }
 
-/// The most work the words of one ability may take while a game waits for them.
-const MOST_WORK: usize = 1_000;
+/// The most work the words of one ability may take while a game waits for them (`bounded`): under 100 ms.
+const MOST_WORK: usize = 70_000;
 
 /// The writer's words of an ability, as `render_ability` gives them, for a game that waits for them; `None` also when
 /// they take over `MOST_WORK`.
@@ -111,13 +111,12 @@ pub fn table_words(ability: &Ability) -> Option<String> {
 }
 
 /// The words of an ability as the table shows them: the writer's (`table_words`), else the first of the wordings written
-/// for its effects as a whole (`written_variants`); `None` when neither words it within `MOST_WORK`.
+/// for its effects as a whole (`written_variants`); `None` when neither words it within `MOST_WORK` together.
 pub fn rules_words(ability: &Ability) -> Option<String> {
-    table_words(ability).or_else(|| {
-        bounded(MOST_WORK, || super::written_variants(ability))?
-            .into_iter()
-            .next()
+    bounded(MOST_WORK, || {
+        super::ability(ability).or_else(|| super::written_variants(ability).into_iter().next())
     })
+    .flatten()
 }
 
 /// The words of `ability` in lower case (`rules_words`), its card's name for `~`.

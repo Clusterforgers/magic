@@ -59,7 +59,7 @@ describe('the sources of an effect on a player', () => {
     const found =
       place === 'tile'
         ? must(document.querySelector<HTMLElement>('[data-slot="player-effects"]')).getAttribute('title')
-        : screen.getByRole('img', { name: named }).getAttribute('aria-label')
+        : screen.getByRole('button', { name: named }).getAttribute('aria-label')
     expect(found).toMatch(named)
   })
 })

@@ -32,6 +32,7 @@ import { DEV_PROMPTS, DEV_TABLES, DEV_YIELDS } from './prompts'
 import { STATES_BASE_PERMANENTS, withStates } from './states'
 import { withCrowd } from './crowdScene'
 import { DOING_BASE_PERMANENTS, withDoing } from './doingScene'
+import { withHolds } from './holdsScene'
 import { withEquip } from './equip'
 import { withRevealed } from './revealScene'
 import { withPlayerCounters } from './countersScene'
@@ -333,6 +334,8 @@ export interface FixtureGameOptions extends FixtureOptions {
   counters?: true
   /** What resolved abilities leave behind joins the table (`dev/doingScene.ts`), on a table with fewer permanents unless it names a number. */
   doing?: true
+  /** One permanent for each thing a card can hold or stand for (`dev/holdsScene.ts`). */
+  holds?: true | undefined
   /** Day or night and how many rules last, as `night12` (`devSearch.ts`). */
   standing?: string
   /** `long`: every seat has a name of the greatest length. */
@@ -541,7 +544,7 @@ export function fixtureGame(options: FixtureGameOptions): GameContextValue {
   const sized =
     options.states === true
       ? { ...options, permanents: STATES_BASE_PERMANENTS }
-      : options.doing === true
+      : options.doing === true || options.holds === true
         ? { ...options, permanents: options.permanents ?? DOING_BASE_PERMANENTS }
         : options
   const laid = buildFixture(sized.turn === 'you' ? { ...sized, active: sized.viewer ?? 0 } : sized)
@@ -550,7 +553,8 @@ export function fixtureGame(options: FixtureGameOptions): GameContextValue {
   const unveiled = options.reveal === true ? withRevealed(equipped) : equipped
   const revealed = options.counters === true ? withPlayerCounters(unveiled) : unveiled
   const crowded = options.crowd === true ? withCrowd(revealed) : revealed
-  const plain = options.doing === true ? withDoing(crowded) : crowded
+  const done = options.doing === true ? withDoing(crowded) : crowded
+  const plain = options.holds === true ? withHolds(done) : done
   const built = options.real === undefined ? plain : withRealCards(plain, options.real, options.viewer ?? 0)
   const store = createPlayStore()
   const name = options.prompt ?? ''

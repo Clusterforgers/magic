@@ -286,6 +286,16 @@ chosen_object?: ObjectId,
  */
 exiled_with?: Array<ObjectId>, 
 /**
+ * The permanent whose leaving brings a card in exile back ("until ~ leaves the battlefield"); public like the exile,
+ * left out for a card that stays there and for any object that is not in exile.
+ */
+exiled_until?: ObjectId, 
+/**
+ * What a token or an emblem says besides its keywords and `activated`, a line for each ability in the card writer's
+ * words; left out for a printed card, whose text a client finds by `identity`, and while there are none.
+ */
+token_rules?: Array<string>, 
+/**
  * Who may play a card in exile, what lets them and until when; left out for a card nobody may play and for any
  * object that is not in exile.
  */

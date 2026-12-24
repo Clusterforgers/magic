@@ -1,6 +1,6 @@
 /**
  * The effects on a seat on its pod: one chip per emblem and per rule in force on the player (can't lose, hexproof,
- * no maximum hand size), each an icon and a few words, with what it does on hover or focus. A tile, which has no room
+ * no maximum hand size), each an icon and a few words, with what it does on hover or a press. A tile, which has no room
  * for words, shows one figure with the count and every effect in its detail.
  */
 import {
@@ -18,7 +18,6 @@ import {
   Sparkles,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { Color, ObjectId, PlayerView } from '@/protocol/generated'
@@ -28,12 +27,12 @@ import { DENSITY } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { useContext } from 'react'
 import { BossBarContext } from './campaign/useBossAbilities'
-import { effectsName, seatEffects, withoutBossBar } from './playerEffects'
+import { BLESSING_KEY, designationFacts, effectsName, seatEffects, withoutBossBar } from './playerEffects'
 import type { EffectFacts, EffectIcon, EffectTone } from './playerEffects'
 import { useStable } from './useStable'
 import { usePreviewHandlers } from './usePreviewHandlers'
 import { useSeatNamer } from './names'
-import { SymbolText } from './SymbolText'
+import { WordsMark } from './WordsMark'
 
 const ICON: Record<EffectIcon, LucideIcon> = {
   shield: Shield,
@@ -100,7 +99,7 @@ function EmblemChip({
       data-slot="player-effect"
       data-effect={effect.key}
       data-tone={effect.tone}
-      className={cn(DENSITY[density].chip, 'max-w-36 text-foreground hover:brightness-110')}
+      className={cn(DENSITY[density].chip, 'max-w-36 shrink-0 text-foreground hover:brightness-110')}
     >
       <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon, TONE[effect.tone])} />
       <span aria-hidden="true" className="truncate">
@@ -114,15 +113,18 @@ function EffectChip({ effect, density }: { effect: EffectFacts; density: Exclude
   if (effect.object !== undefined)
     return <EmblemChip effect={effect} object={effect.object} density={density} />
   const Icon = ICON[effect.icon]
-  const chip = (
-    <span
-      role="img"
-      aria-label={effect.detail}
-      tabIndex={0}
-      data-slot="player-effect"
-      data-effect={effect.key}
-      data-tone={effect.tone}
-      className={cn(DENSITY[density].chip, effect.colors === undefined && 'max-w-36', 'text-foreground')}
+  return (
+    <WordsMark
+      words={[effect.detail]}
+      title={effect.label}
+      slot="player-effect"
+      data={{ 'data-effect': effect.key, 'data-tone': effect.tone }}
+      className={cn(
+        DENSITY[density].chip,
+        'shrink-0',
+        effect.colors === undefined && 'max-w-36',
+        'text-foreground',
+      )}
     >
       <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon, TONE[effect.tone])} />
       {effect.colors === undefined ? (
@@ -132,19 +134,37 @@ function EffectChip({ effect, density }: { effect: EffectFacts; density: Exclude
       ) : (
         <DrawnColors colors={effect.colors} />
       )}
-    </span>
-  )
-  return (
-    <Tooltip>
-      <TooltipTrigger render={chip} />
-      <TooltipContent side="bottom" className="max-w-64">
-        <SymbolText text={effect.detail} />
-      </TooltipContent>
-    </Tooltip>
+    </WordsMark>
   )
 }
 
-/** Every effect on `player`; nothing while there is none. */
+/** The city's blessing in a word beside the seat's name: it lasts for the game, so it takes no room among the chips that change. */
+export function BlessingMark({ player, owner }: { player: PlayerView; owner: string }) {
+  const fact = designationFacts(player, owner).find((one) => one.key === BLESSING_KEY)
+  return fact === undefined ? null : (
+    <span className="flex shrink-0">
+      <EffectChip effect={fact} density="line" />
+    </span>
+  )
+}
+
+/** The city's blessing in a tile's name row, where the row has room for the word; the tile's spoken name says it anyway. */
+export function BlessingWord({ player }: { player: PlayerView }) {
+  if (player.citys_blessing !== true) return null
+  const Icon = ICON.city
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="tile-blessing"
+      className={cn(DENSITY.tile.chip, 'hidden shrink-0 text-xs @min-[13rem]/name:inline-flex')}
+    >
+      <Icon aria-hidden="true" className={cn('shrink-0', DENSITY.tile.icon, TONE.help)} />
+      Blessing
+    </span>
+  )
+}
+
+/** Every effect on `player` but the city's blessing, which a pod says in its name row (`BlessingMark`); nothing while there is none. */
 export function PlayerEffectChips({
   owner,
   player,
@@ -164,7 +184,9 @@ export function PlayerEffectChips({
   )
   if (effects.length === 0) return null
   if (density !== 'tile') {
-    return effects.map((effect) => <EffectChip key={effect.key} effect={effect} density={density} />)
+    return effects
+      .filter((effect) => effect.key !== BLESSING_KEY)
+      .map((effect) => <EffectChip key={effect.key} effect={effect} density={density} />)
   }
   // A tile is one button: the figure is no control of its own, and the tile's name says the effects. The colours a
   // hero's costs stand for this round stay in sight as pips, since every cast hangs on them.

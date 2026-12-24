@@ -47,3 +47,16 @@ export function playerCounterChips(player: Pick<PlayerView, 'counters'>): Player
 export function playerCounterLabel(owner: string, chip: PlayerCounterChip): string {
   return `${owner}: ${chip.words}`
 }
+
+/** What a kind of counter does to its player by the rules of the game. */
+const DOES: Readonly<Record<string, string>> = {
+  poison: 'A player with ten or more loses the game.',
+  rad: 'At their first main phase they mill that many cards. For each nonland card milled they lose 1 life and one rad counter.',
+  energy: 'They pay for what their cards ask in energy.',
+}
+
+/** That sentence, where the rules give the kind one. */
+export function counterLines(key: string): readonly string[] {
+  const does = DOES[key]
+  return does === undefined ? [] : [does]
+}

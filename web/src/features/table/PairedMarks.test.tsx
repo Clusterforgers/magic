@@ -123,21 +123,21 @@ describe('the partner by name', () => {
     )
   })
 
-  it('is in the preview, in its own line', async () => {
+  it('is in the preview, as a tile of its own', async () => {
     setImageChoice('text')
     const { container, user } = renderPair(pair(), MINE)
     await user.hover(must(container.querySelector<HTMLElement>(`button[data-object-id="${MINE}"]`)))
     const preview = screen.getByTestId('card-preview')
-    expect(must(preview.querySelector('[data-slot="preview-paired"]'))).toHaveTextContent(
-      'Paired with Grizzly Bears.',
+    expect(must(preview.querySelector('[data-hold="paired"]'))).toHaveTextContent(
+      /Paired with\s*Grizzly Bears$/,
     )
   })
 
-  it('has no line in the preview of a creature on its own', async () => {
+  it('has no tile in the preview of a creature on its own', async () => {
     setImageChoice('text')
     const { container, user } = renderPair(pair({}, false), MINE)
     await user.hover(must(container.querySelector<HTMLElement>(`button[data-object-id="${MINE}"]`)))
-    expect(screen.getByTestId('card-preview').querySelector('[data-slot="preview-paired"]')).toBeNull()
+    expect(screen.getByTestId('card-preview').querySelector('[data-hold="paired"]')).toBeNull()
   })
 
   it('says "a face-down creature" for a partner the viewer may not look at', () => {

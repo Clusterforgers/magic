@@ -6,11 +6,21 @@ import { usePlay } from '@/features/game/gameContext'
 import type { PlayerId } from '@/protocol/generated'
 import { crownFacts } from './standing'
 import type { CrownFact } from './standing'
+import { WordsMark } from './WordsMark'
 
 const ICON: Record<CrownFact['key'], LucideIcon> = { monarch: Crown, initiative: Flag }
 
 /** A filled badge per designation `seat` holds, named in words; nothing for a seat that holds none. */
-export function CrownMarks({ seat, owner }: { seat: PlayerId; owner: string }) {
+export function CrownMarks({
+  seat,
+  owner,
+  plain = false,
+}: {
+  seat: PlayerId
+  owner: string
+  /** Inside a tile, which is one button and says the words itself. */
+  plain?: boolean
+}) {
   const turn = usePlay(
     useShallow((state) => ({
       monarch: state.view?.turn.monarch,
@@ -27,17 +37,16 @@ export function CrownMarks({ seat, owner }: { seat: PlayerId; owner: string }) {
   ).map((fact) => {
     const Icon = ICON[fact.key]
     return (
-      <span
+      <WordsMark
         key={fact.key}
-        role="img"
-        aria-label={fact.detail}
-        title={fact.detail}
-        data-slot="crown-mark"
-        data-crown={fact.key}
+        words={[fact.detail]}
+        slot="crown-mark"
+        plain={plain}
+        data={{ 'data-crown': fact.key }}
         className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
       >
         <Icon aria-hidden="true" className="size-3" strokeWidth={2.5} />
-      </span>
+      </WordsMark>
     )
   })
 }

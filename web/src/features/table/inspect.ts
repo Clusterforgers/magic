@@ -109,13 +109,15 @@ export function rulesOf(
   const known = source.length > 0
   const lines: RuleLine[] = known
     ? source.map(printedLine)
-    : [...new Set(taps ? [] : object.abilities.map(abilityText))].map((text, at) => ({
-        key: `a${at}`,
-        text,
-        reminder: null,
-        now: false,
-        hand: null,
-      }))
+    : [...new Set([...(taps ? [] : object.abilities.map(abilityText)), ...(object.token_rules ?? [])])].map(
+        (text, at) => ({
+          key: `a${at}`,
+          text,
+          reminder: null,
+          now: false,
+          hand: null,
+        }),
+      )
   const taken = new Set<number>()
   const extra: ActivatedLine[] = []
   for (const ability of activated) {

@@ -113,6 +113,14 @@ pub fn linked_exile(state: &GameState) -> BTreeMap<ObjectId, Vec<ObjectId>> {
     linked
 }
 
+/// The permanent whose leaving brings the card `id` back from exile, while it is still on the battlefield.
+pub fn exiled_until(state: &GameState, id: ObjectId) -> Option<ObjectId> {
+    let card = state.object(id).filter(|card| card.zone() == Zone::Exile)?;
+    card.exiled_until()
+        .filter(|holder| holds(state, *holder))
+        .map(|holder| holder.id)
+}
+
 /// Whether the permission is about this card in exile for `player`, whether or not it is open at this moment.
 fn names(state: &GameState, cast: &Cast, player: PlayerId, card: &GameObject) -> bool {
     let from_exile = match cast.from {

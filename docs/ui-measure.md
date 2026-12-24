@@ -11,6 +11,8 @@ node web/bench/readers.mjs prepare --run <dir>           # the pictures and goal
 node web/bench/readers.mjs score --run <dir>             # their answers, scored into the report
 ```
 
+Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-handler`: it reserves address space for every WebAssembly memory. A single play varies by a few words; `--repeats 5 --only <flow>` tells whether a flow the whole set calls worse is.
+
 | Option             | Does                                                                      |
 | ------------------ | ------------------------------------------------------------------------- |
 | `--out <dir>`      | where the report goes (default `web/bench/out/<a>-<b>`, not committed)    |
@@ -90,6 +92,10 @@ Readers are a stand-in for people: language models that see one picture and one 
 - On the live version readers press right first in 96 % of 480 readings and understand the question in nearly all. That is close to the ceiling, so they can show that a version got worse or that a weak screen improved (`watch-game` 0 %, `loop` 63 %), and hardly an improvement over all flows.
 - All readers of a comparison are the same model. A small one is enough and nearer to a hurried newcomer; it sometimes mixes up two pictures of its packet, which costs both versions alike.
 - At least 8 readers see each flow of each version. Shares carry Wilson 95 % intervals in one version; between versions the difference is over the flows.
+
+### Crowded tables
+
+`web/bench/crowded.mjs` asks what a table tells rather than where to press: 20 tables of the development page (`doing=1`, `holds=1`), each with a card looked at (hovered, or tapped on a phone) and one question ("Why is this creature 7/2?", "Whose turn is it, and who may act?"), at three sizes for two running dev servers. It writes the pictures into 12 packets in which no table comes twice, the readers' text of each packet, and `key.json` with what a right answer holds; whoever runs it judges the sentences against that. An older version needs the newer `dev/` scenes copied over its own, so that both show the same tables.
 
 ## Controls
 

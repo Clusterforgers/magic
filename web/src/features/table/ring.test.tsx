@@ -1,4 +1,4 @@
-// Goal: a seat that the Ring tempted shows a chip with its level and, in words, its Ring-bearer or that it has none; a seat the Ring has not tempted shows no chip.
+// Goal: a seat that the Ring tempted shows a chip with its level and, in words, its Ring-bearer or that it has none, and on a press what every level reached gives the bearer; a seat the Ring has not tempted shows no chip.
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { clone, must } from '@/test-utils/batches'
@@ -44,7 +44,16 @@ describe('the Ring chip', () => {
     show((view) => {
       must(view.players[1]).ring_level = 3
     })
-    expect(screen.getByRole('img', { name: /Ring: level 3, no Ring-bearer/ })).toHaveTextContent('3')
+    expect(screen.getByRole('button', { name: /Ring: level 3, no Ring-bearer/ })).toHaveTextContent('3')
+  })
+
+  it.each([1, 2, 3, 4])('says on a press what each level up to %i gives the bearer', async (level) => {
+    const { user } = show((view) => {
+      must(view.players[1]).ring_level = level
+    })
+    await user.click(screen.getByRole('button', { name: /Bo's Ring/ }))
+    const words = await screen.findByText(/It is legendary/)
+    expect(must(words.parentElement).querySelectorAll('p')).toHaveLength(level)
   })
 
   it('is left out while the Ring has not tempted the seat', () => {

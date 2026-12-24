@@ -99,7 +99,7 @@ describe('the counter chips at a seat', () => {
     if (place === 'tile') {
       expect(screen.getByRole('button', { name: new RegExp(`7 ${name} counters`) })).toBeInTheDocument()
     } else {
-      expect(screen.getByRole('img', { name: new RegExp(`: 7 ${name} counters$`) })).toBe(chip)
+      expect(screen.getByRole('button', { name: new RegExp(`: 7 ${name} counters$`) })).toBe(chip)
     }
   })
 

@@ -1,7 +1,7 @@
 /** Lays the words of a grant mark into whole-word lines of a given width: measured glyph widths, no browser needed. Pure. */
 
 /** The padding of a mark in px (`px-1` each side). */
-export const MARK_PAD_PX = 8
+const MARK_PAD_PX = 8
 /** What a line leaves free beside its measured width, so a font's rounding never cuts a word. */
 const SLACK_PX = 1
 
@@ -142,14 +142,17 @@ export function layoutWords(
     const lines = pack([...words, '…'], fits)
     return lines.length <= limit ? lines : null
   }
-  for (let kept = items.length - 1; kept >= 1; kept -= 1) {
-    const lines = dotted(brief.slice(0, kept).flat())
-    if (lines !== null) return { lines, cut: true }
-  }
-  // The first item alone is longer than the lines (a name, say): its last words go.
+  // An item that is too long gives its place to a shorter one after it.
   const first = brief[0] ?? []
-  for (let kept = first.length - 1; kept >= 1; kept -= 1) {
-    const lines = dotted(first.slice(0, kept))
+  const some = dotted(
+    brief
+      .slice(1)
+      .reduce((words, item) => (dotted([...words, ...item]) === null ? words : [...words, ...item]), first),
+  )
+  if (some !== null) return { lines: some, cut: true }
+  // The first item alone is longer than the lines (a name, say): its last words go.
+  for (let count = first.length - 1; count >= 1; count -= 1) {
+    const lines = dotted(first.slice(0, count))
     if (lines !== null) return { lines, cut: true }
   }
   return { lines: pack([first[0] ?? '', '…'], fits).slice(0, limit), cut: true }

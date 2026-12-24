@@ -40,6 +40,8 @@ interface ByHandMarkProps {
   spot: ByHandSpot
   /** The icon alone: a small face has no room for the words. */
   compact: boolean
+  /** A card on its side: the mark is as low as its other marks, clear of the row over it. */
+  low?: boolean
   /** The text size of the face (`SIZE[size].text`). */
   text: string
 }
@@ -49,7 +51,7 @@ interface ByHandMarkProps {
  * focused card opens the same list with the `h` key (`useManualMenu`), so the mark itself is not in the tab order: the
  * card is the one stop and says so in its spoken name. Outside a table it only shows, with the clauses as its tooltip.
  */
-export function ByHandMark({ object, spot, compact, text }: ByHandMarkProps) {
+export function ByHandMark({ object, spot, compact, low = false, text }: ByHandMarkProps) {
   const store = useMenuStore()
   const clauses = clausesOf(object)
   if (clauses.length === 0) return null
@@ -76,8 +78,12 @@ export function ByHandMark({ object, spot, compact, text }: ByHandMarkProps) {
         'inline-flex items-center justify-center gap-1 rounded-full font-semibold whitespace-nowrap text-background shadow-sm',
         partial ? 'bg-support-partial' : 'bg-support-manual',
         // A text face is the fallback of a picture: its smallest size has no room for the full 24 px.
-        spot === 'head' ? 'pointer-events-auto h-4 min-w-4' : null,
-        spot === 'head' ? null : spot === 'corner' || !compact ? 'h-6 min-w-6' : 'h-5 min-w-5',
+        spot === 'head' && 'pointer-events-auto',
+        spot === 'head' || low
+          ? 'h-4 min-w-4'
+          : spot === 'corner' || !compact
+            ? 'h-6 min-w-6'
+            : 'h-5 min-w-5',
         spot === 'corner' && 'pointer-events-auto border border-background px-1',
         spot === 'chip' && 'px-2',
         // Above the mana strip of a land, which lies in the same corner.

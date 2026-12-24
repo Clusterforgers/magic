@@ -11,12 +11,13 @@ use std::sync::Arc;
 use mtg_cards::AbilityDef;
 use mtg_cards::ability::Ability;
 use mtg_cards::assemble::{ManaProduced, mana_shape};
+use mtg_cards::cost::CostItem;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
 
 use crate::abilities::AbilityRef;
-use crate::ability_reader::abilities_of;
+use crate::ability_reader::{abilities_of, each_ability_of};
 use crate::characteristics::{characteristics, controller_of_object};
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
@@ -27,7 +28,7 @@ use crate::mana_kinds::{
     COLORS, colors_among, combinations_of, devotion_lists, identity_types, mana_of,
     producible_types,
 };
-use crate::object::{Chosen, PermanentState};
+use crate::object::{Chosen, GameObject, PermanentState};
 use crate::parts::{Kind, Part, Payer, energy};
 use crate::resolve::{Scope, run_inline};
 use crate::state::GameState;
@@ -537,6 +538,7 @@ fn rule_mana(
                     repeat,
                     priority_only: shape.priority_only,
                     nonland: false,
+                    other_use: false,
                 })
             })
             .collect();
@@ -672,12 +674,31 @@ fn options_now(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
                 option.nonland = true;
             }
         }
+        if !others && found.len() > first && (chars.is_creature() || has_other_use(state, object)) {
+            for option in &mut found[first..] {
+                option.other_use = true;
+            }
+        }
     }
     found.extend(hand_options(state, player));
     found.extend(r6051_emblem_options(state, player));
     // The replacement comes first: the mana a triggered mana ability adds is not mana the permanent produced (CR 605.1b).
     let found = crate::mana_replace::fold(state, player, found);
     mana_bonus::fold(state, player, found)
+}
+
+/// Whether `object` has an activated ability beside its mana abilities that a tap for mana takes away: one with {T} in its
+/// cost, or one that keeps its source (a land that becomes a creature). An ability that only sacrifices the source works
+/// from a tapped one too.
+fn has_other_use(state: &GameState, object: &GameObject) -> bool {
+    let mut has = false;
+    each_ability_of(state, object, |_, rules| {
+        has |= matches!(&**rules, Ability::Activated { cost, from, .. }
+            if from.is_battlefield()
+                && !rules.is_mana_ability()
+                && (cost.0.contains(&CostItem::Tap) || !cost.0.contains(&CostItem::SacrificeSelf)));
+    });
+    has
 }
 
 /// The mana abilities of the cards in `player`'s hand that exile themselves for mana (a Spirit Guide): sources of a

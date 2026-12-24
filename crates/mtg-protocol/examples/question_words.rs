@@ -1,6 +1,7 @@
 //! Counts how many questions and lines say less than the card (`docs/ui-audit-abilities.md`, causes G and H).
 //!
 //! `question_words lines` walks every corpus card and draft: its activated abilities, modes and rules without words.
+//! `question_words triggers` counts the triggers a player orders without a word of what they do.
 //! `question_words games <every nth card> [seconds]` plays seeded bot games that favour a card and counts the
 //! questions they ask by kind. Both print a table; the generic ones go to the file `MTG_WORDS_OUT` names.
 #![allow(clippy::print_stdout, clippy::unwrap_used)]
@@ -22,6 +23,7 @@ use mtg_cards::validate::used_primitives;
 use mtg_engine::Engine;
 use mtg_engine::choose::{sole_answer, spec_words};
 use mtg_engine::decision::{Decision, DecisionKind};
+use mtg_engine::triggers::effect_words;
 use mtg_import::scryfall::cards;
 use mtg_protocol::AskingView;
 use mtg_protocol::asking::target_question;
@@ -84,11 +86,12 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let count = match args.next().as_deref() {
         Some("lines") => lines(),
+        Some("triggers") => triggers(),
         Some("games") => games(
             args.next().map_or(40, |n| n.parse().unwrap()),
             Duration::from_secs(args.next().map_or(60, |n| n.parse().unwrap())),
         ),
-        _ => panic!("lines | games <every nth card> [seconds]"),
+        _ => panic!("lines | triggers | games <every nth card> [seconds]"),
     };
     count.print();
 }
@@ -187,6 +190,29 @@ fn spread<T: Sync>(
         }
     });
     all.into_inner().unwrap()
+}
+
+fn triggers() -> Count {
+    spread(&all_cards(), None, |(from, card)| {
+        let mut count = Count::default();
+        let whole = std::slice::from_ref(&**card);
+        for face in if card.faces.is_empty() {
+            whole
+        } else {
+            &card.faces[..]
+        } {
+            for rules in &face.rules {
+                if matches!(&**rules, Ability::Triggered { .. }) {
+                    count.add(&format!("{from}: trigger"), || {
+                        (face.printed_line(rules).is_none()
+                            && effect_words(rules, &face.name, Some(face)).is_empty())
+                        .then(|| format!("{}\t{rules:?}", face.name))
+                    });
+                }
+            }
+        }
+        count
+    })
 }
 
 fn lines() -> Count {

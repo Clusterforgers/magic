@@ -1,7 +1,7 @@
 /**
  * What resolved abilities leave on a card, in words (pure): the value chosen for it, the cards it holds in exile, who may
  * play it from exile and until when, whose card a stolen one is, what a waiting trigger will do to it, and what it may
- * not do or gained. One list feeds the marks on the card, its spoken name and the preview, so they say the same.
+ * not do or gained, and what a copy was printed as. One list feeds the marks on the card, its spoken name and the preview, so they say the same.
  */
 import type {
   Chosen,
@@ -13,11 +13,21 @@ import type {
   PlayerId,
   PlayableView,
 } from '@/protocol/generated'
-import { listWords, shortKeyword } from './attachMarks'
+import { listWords, shortKeyword, untold } from './attachMarks'
+import type { Attach } from './attachMarks'
 import type { SeatNamer } from './names'
 
 /** What a piece of state is about, in the order a card with little room keeps them. */
-export const DOING_KINDS = ['restrict', 'leaves', 'owner', 'playable', 'holds', 'chosen', 'grant'] as const
+export const DOING_KINDS = [
+  'restrict',
+  'leaves',
+  'owner',
+  'playable',
+  'holds',
+  'chosen',
+  'copy',
+  'grant',
+] as const
 
 /** One of `DOING_KINDS`. */
 export type DoingKind = (typeof DOING_KINDS)[number]
@@ -101,6 +111,32 @@ export function effectWords(modifier: ModifierView, at: Pick<DoingContext, 'name
     ? modifier.effect
     : `${modifier.effect} ${listWords(players.map((seat) => whom(seat, at)))}`
 }
+
+/** Whether an attachment of `object` makes this change, which its tile in the preview says. */
+function byAttachment(object: ObjectView, modifier: ModifierView): boolean {
+  const sources = modifier.sources ?? []
+  return sources.length > 0 && sources.every((id) => object.attachments?.includes(id) === true)
+}
+
+/** Whether the preview says `modifier` before it lists what changes the card: a tile or a line of `doingOf` does. */
+export function isTold(object: ObjectView, modifier: ModifierView): boolean {
+  if (byAttachment(object, modifier)) return true
+  if (object.copy?.printed !== undefined && modifier.effect.startsWith('Copy of ')) return true
+  const keywords = new Set((object.keywords ?? []).map((keyword) => keyword.toLowerCase()))
+  const counted = / counter$/.test(modifier.source)
+  return effectParts(modifier.effect).every(
+    (part) =>
+      restriction(part) !== null ||
+      (part === 'Control changed' && object.owner !== object.controller) ||
+      (!counted && keywords.has(part.toLowerCase()) && !quiet(part)),
+  )
+}
+
+/** Whether every change that forbids `object` something is an attachment's. */
+export const heldByAttachments = (object: ObjectView): boolean =>
+  (object.modifiers ?? [])
+    .filter((modifier) => effectParts(modifier.effect).some((part) => restriction(part) !== null))
+    .every((modifier) => byAttachment(object, modifier))
 
 /** The label of what a card may not do, or null for a change that forbids nothing. */
 function restriction(part: string): string | null {
@@ -351,6 +387,21 @@ function choices(object: ObjectView, at: DoingContext): Doing[] {
   return out
 }
 
+/** What a copy is by its own print: "Was Clone". */
+function printed(object: ObjectView): Doing[] {
+  const name = object.copy?.printed
+  if (name === undefined) return []
+  return [
+    {
+      key: `copy:${name}`,
+      kind: 'copy',
+      label: `Was ${name}`,
+      title: true,
+      words: `Printed as ${name}: it is a copy now`,
+    },
+  ]
+}
+
 /** Everything resolved abilities left on `object`, what matters most first; empty for an ordinary card. */
 export function doingOf(object: ObjectView, at: DoingContext): Doing[] {
   const all = [
@@ -360,6 +411,7 @@ export function doingOf(object: ObjectView, at: DoingContext): Doing[] {
     ...(object.playable ?? []).map((play) => played(play, at)),
     ...held(object, at),
     ...choices(object, at),
+    ...printed(object),
   ]
   const rank = (one: Doing): number => DOING_KINDS.indexOf(one.kind)
   return all.sort((a, b) => rank(a) - rank(b))
@@ -369,6 +421,28 @@ export function doingOf(object: ObjectView, at: DoingContext): Doing[] {
 export function fitDoings(doings: readonly Doing[], lines: number): { shown: Doing[]; rest: Doing[] } {
   const room = Math.max(0, Math.floor(lines))
   return { shown: doings.slice(0, room), rest: doings.slice(room) }
+}
+
+/**
+ * What a host's marks say, each thing once: where the marks of its attachments are `written` in words, a restriction that
+ * only they bring is theirs to say; where they are a count, its own mark says it and the count leaves it out (`untold`).
+ */
+export function toldOnce(
+  doings: readonly Doing[],
+  carried: readonly Attach[],
+  written: boolean,
+): { doings: readonly Doing[]; attaches: readonly Attach[] } {
+  const attached = new Set(carried.map((attach) => attach.id))
+  const theirs = ({ kind, ids = [] }: Doing): boolean =>
+    kind === 'restrict' && ids.length > 0 && ids.every((id) => attached.has(id))
+  const left = written ? doings.filter((one) => !theirs(one)) : doings
+  return {
+    doings: left,
+    attaches: untold(carried, {
+      owner: left.some((one) => one.kind === 'owner'),
+      restrictions: !written && left.some((one) => one.kind === 'restrict'),
+    }),
+  }
 }
 
 /**

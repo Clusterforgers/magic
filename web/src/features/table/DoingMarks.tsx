@@ -1,11 +1,11 @@
 /** The marks on a card for what resolved abilities left on it (`doing.ts`): a small icon and a few words each. */
-import { Archive, Ban, ChevronsUp, Play, Tag, Timer } from 'lucide-react'
+import { Archive, Ban, ChevronsUp, Copy, Play, Tag, Timer } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Fragment } from 'react'
 import { ColorDot } from '@/components/ColorDot'
 import { cn } from '@/lib/utils'
 import { fitDoings } from './doing'
-import { fontPx } from './GrantMarks'
+import type { MarkBox } from './faceRoom'
 import { layoutWords, markPx } from './markLayout'
 import type { Doing, DoingKind } from './doing'
 import { SeatDot } from './PodParts'
@@ -16,6 +16,7 @@ const ICON: Record<Exclude<DoingKind, 'owner'>, LucideIcon> = {
   playable: Play,
   holds: Archive,
   chosen: Tag,
+  copy: Copy,
   grant: ChevronsUp,
 }
 
@@ -27,6 +28,7 @@ const TONE: Record<DoingKind, string> = {
   owner: '',
   holds: 'text-muted-foreground',
   chosen: 'text-muted-foreground',
+  copy: 'text-muted-foreground',
   grant: 'text-success',
 }
 
@@ -34,9 +36,6 @@ const TONE: Record<DoingKind, string> = {
 const SIGN_PX = 14
 // Fewer letters than this tell no word.
 const LEAST_LETTERS = 3
-
-/** The height of a mark with the gap under it, in px. */
-export const DOING_LINE_PX = 18
 
 /** The sign before the words: the dots of a chosen color, the dot of a player, a clock for what ends soon, else the kind's icon. */
 function Sign({ one }: { one: Doing }) {
@@ -109,60 +108,99 @@ export function doingWords(
   return { lines: told(beside) === 0 ? [] : cutName(one, beside.lines, fits), sign: true }
 }
 
-interface DoingMarksProps {
-  doings: readonly Doing[]
+/** A mark as it is drawn: its whole words by line, whether its sign stands before them, and what is left out after it. */
+export interface DoingMark {
+  one: Doing
+  lines: readonly string[]
+  sign: boolean
+  rest: readonly Doing[]
+}
+
+/** The room of the marks. */
+export interface DoingRoom {
   /** How many lines there are for the marks. */
   lines: number
   /** The most marks, however many lines there are. */
-  most?: number
+  most?: number | undefined
   /** The width in px a mark may use, which decides the words it writes and in how many lines. */
   span: number
+  /** The text size in px. */
+  fontPx: number
+}
+
+/** The marks that fit, the most important first; the last one counts what is left out ("+2"). */
+export function doingMarks(
+  doings: readonly Doing[],
+  { lines, most = 2, span, fontPx: font }: DoingRoom,
+): DoingMark[] {
+  const { shown, rest } = fitDoings(doings, Math.min(lines, most))
+  // A second line goes to the first mark that needs one, as long as every mark keeps its own.
+  let spare = lines - shown.length
+  return shown.map((one, at) => {
+    const last = at === shown.length - 1 && rest.length > 0
+    const words = doingWords(one, last ? span - SIGN_PX : span, font, spare > 0 ? 2 : 1)
+    spare -= Math.max(0, words.lines.length - 1)
+    return { one, ...words, rest: last ? rest : [] }
+  })
+}
+
+// The dot of a player with the gap after it, beside the icon of the kind.
+const DOT_PX = 10
+
+/** The boxes of the marks in their rows (`rowsOf`). */
+export function doingBoxes(marks: readonly DoingMark[], font: number): MarkBox[] {
+  return marks.map(({ one, lines, sign, rest }) => {
+    const signs =
+      (one.colors ?? []).length > 0
+        ? (one.colors ?? []).length * SIGN_PX
+        : (one.kind === 'owner' && one.soon !== true ? 0 : SIGN_PX) + (one.seat === undefined ? 0 : DOT_PX)
+    const words = Math.max(markPx('', font), ...lines.map((line) => markPx(line, font)))
+    return {
+      px: words + (sign ? signs : 0) + (rest.length > 0 ? SIGN_PX : 0),
+      lines: Math.max(1, lines.length),
+    }
+  })
+}
+
+interface DoingMarksProps {
+  marks: readonly DoingMark[]
   /** The text size class of the face. */
   text: string
 }
 
-/** The marks that fit, the most important first; the last one counts what is left out ("+2"). */
-export function DoingMarks({ doings, lines, most = 2, span, text }: DoingMarksProps) {
-  const { shown, rest } = fitDoings(doings, Math.min(lines, most))
-  // A second line goes to the first mark that needs one, as long as every mark keeps its own.
-  let spare = lines - shown.length
-  const font = fontPx(text)
-  return shown.map((one, at) => {
-    const last = at === shown.length - 1 && rest.length > 0
-    const words = doingWords(one, last ? span - SIGN_PX : span, font, spare > 0 ? 2 : 1)
-    spare -= words.lines.length - 1
-    return (
-      <span
-        key={one.key}
-        data-slot="card-doing"
-        data-kind={one.kind}
-        title={one.words}
-        className={cn(
-          'flex h-fit max-w-full min-w-0 shrink-0 items-center gap-0.5 rounded-sm bg-background px-1 font-semibold whitespace-nowrap text-foreground shadow-sm ring-1 ring-border-strong',
-          text,
-          words.lines.length > 1 ? 'leading-3.5' : 'leading-4',
-        )}
-      >
-        {words.sign ? <Sign one={one} /> : null}
-        <span className="min-w-0">
-          {words.lines.length === 0 ? <span className="sr-only">{one.label}</span> : null}
-          {words.lines.map((line, index) => (
-            <Fragment key={line}>
-              {index === 0 ? null : ' '}
-              <span className="block truncate">{line}</span>
-            </Fragment>
-          ))}
-        </span>
-        {last ? (
-          <span
-            data-slot="card-doing-more"
-            title={rest.map((other) => other.words).join('\n')}
-            className="shrink-0 ps-0.5 text-muted-foreground"
-          >
-            +{rest.length}
-          </span>
-        ) : null}
+/** The marks of `doingMarks`. */
+export function DoingMarks({ marks, text }: DoingMarksProps) {
+  return marks.map(({ one, lines, sign, rest }) => (
+    <span
+      key={one.key}
+      data-slot="card-doing"
+      data-kind={one.kind}
+      title={one.words}
+      className={cn(
+        'flex h-fit max-w-full min-w-0 shrink-0 items-center gap-0.5 rounded-sm bg-background px-1 font-semibold whitespace-nowrap text-foreground shadow-sm ring-1 ring-border-strong',
+        text,
+        lines.length > 1 ? 'leading-3.5' : 'leading-4',
+      )}
+    >
+      {sign ? <Sign one={one} /> : null}
+      <span className="min-w-0">
+        {lines.length === 0 ? <span className="sr-only">{one.label}</span> : null}
+        {lines.map((line, index) => (
+          <Fragment key={line}>
+            {index === 0 ? null : ' '}
+            <span className="block truncate">{line}</span>
+          </Fragment>
+        ))}
       </span>
-    )
-  })
+      {rest.length === 0 ? null : (
+        <span
+          data-slot="card-doing-more"
+          title={rest.map((other) => other.words).join('\n')}
+          className="shrink-0 ps-0.5 text-muted-foreground"
+        >
+          +{rest.length}
+        </span>
+      )}
+    </span>
+  ))
 }

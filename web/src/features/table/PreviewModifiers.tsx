@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { ObjectView } from '@/protocol/generated'
 import { cn } from '@/lib/utils'
-import { modifierLines, useSourceLit } from './modifiers'
+import { useSourceLit } from './modifiers'
 import type { ModifierLine } from './modifiers'
-import { useSeatNamer, useViewerSeat } from './names'
 import { PreviewSection } from './PreviewParts'
 
 /** The words of one line: the effect, then its source and duration in the quieter colour. */
@@ -27,15 +26,12 @@ function LineWords({ line }: { line: ModifierLine }) {
  * Hovering, focusing or tapping a line whose source is on the table points at that card there; nothing is drawn while
  * nothing changes the card.
  */
-export function PreviewModifiers({ object }: { object: ObjectView }) {
+export function PreviewModifiers({ object, lines }: { object: ObjectView; lines: readonly ModifierLine[] }) {
   const light = useSourceLit((state) => state.light)
   const lit = useSourceLit((state) => state.ids)
   const mouse = useRef(false)
   // A line that pointed at a card stops pointing once the preview closes or shows another card.
   useEffect(() => () => light([]), [light, object.id])
-  const name = useSeatNamer()
-  const viewer = useViewerSeat()
-  const lines = modifierLines(object, { name, viewer })
   if (lines.length === 0) return null
   return (
     <PreviewSection title="Modified by">

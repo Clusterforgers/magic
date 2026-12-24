@@ -56,6 +56,15 @@ describe('doingOf', () => {
     expect(only(doingOf(object({ chosen }), at(0)))).toMatchObject({ kind: 'chosen', label, words })
   })
 
+  it.each([0, 1, null])('says what a copy was printed as, where that is known (viewer %s)', (viewer) => {
+    const copy = (over: Partial<NonNullable<ObjectView['copy']>>) => object({ copy: { of: 50, ...over } })
+    expect(only(doingOf(copy({ printed: 'Clone' }), at(viewer)))).toMatchObject({
+      kind: 'copy',
+      label: 'Was Clone',
+    })
+    expect(doingOf(copy({}), at(viewer))).toEqual([])
+  })
+
   it('says of a secret choice only that there is one, but its maker reads it', () => {
     const others = only(doingOf(object({ chosen_secretly: true }), at(1)))
     expect(others).toMatchObject({ label: 'Secret', words: 'Ana made a secret choice for it' })

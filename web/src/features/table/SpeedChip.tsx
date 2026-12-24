@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils'
 import type { PlayerView } from '@/protocol/generated'
 import { DENSITY } from './PodParts'
 import type { ChipDensity } from './PodParts'
-import { MAX_SPEED, speedWords } from './speed'
+import { MAX_SPEED, speedLines, speedWords } from './speed'
+import { WordsMark } from './WordsMark'
 
 /** The speed with a gauge, highlighted at max speed; nothing while the seat has no speed. */
 export function SpeedChip({
@@ -20,18 +21,19 @@ export function SpeedChip({
   const words = speedWords(owner, player.speed)
   const max = player.speed >= MAX_SPEED
   return (
-    <span
-      role="img"
-      aria-label={words}
+    <WordsMark
+      words={speedLines(player.speed)}
       title={words}
-      data-slot="speed"
-      data-max={max ? 'true' : undefined}
+      name={words}
+      slot="speed"
+      plain={density === 'tile'}
+      data={{ 'data-max': max ? 'true' : undefined }}
       className={cn(DENSITY[density].chip, max ? 'text-primary font-semibold' : 'text-muted-foreground')}
     >
       <Gauge aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon)} />
       <span aria-hidden="true" className="tabular-nums">
         {player.speed}
       </span>
-    </span>
+    </WordsMark>
   )
 }

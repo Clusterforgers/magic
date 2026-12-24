@@ -1,5 +1,5 @@
 //! Goal: a permanent that exiled cards names them to every viewer while they stay in exile, one that exiled nothing
-//! has no such field, and two copies that exiled different cards are told apart by it.
+//! has no such field, two copies that exiled different cards are told apart by it, and each exiled card names the permanent whose leaving brings it back.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -71,6 +71,8 @@ fn two_copies_name_the_cards_they_exiled() {
     for view in views(driver.engine()) {
         for (priest, victim) in priests.iter().zip(prey) {
             assert_eq!(seen(&view, *priest).exiled_with, vec![victim]);
+            assert_eq!(seen(&view, victim).exiled_until, Some(*priest));
+            assert_eq!(seen(&view, *priest).exiled_until, None);
         }
         let plains = view
             .objects

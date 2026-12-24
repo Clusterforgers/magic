@@ -77,7 +77,14 @@ fn a_copy_of_a_spell_is_shown_to_every_seat_with_the_targets_of_the_original(
     assert_eq!(shown.zone, Zone::Stack);
     assert_eq!(shown.kind, ObjectKind::Token);
     assert_eq!(shown.controller, PlayerId(0));
-    assert_eq!(shown.copy, Some(CopyView { of: Some(bolt) }));
+    assert_eq!(
+        shown.copy,
+        Some(CopyView {
+            of: Some(bolt),
+            printed: None,
+            printed_identity: None,
+        })
+    );
     assert_eq!(shown.targets, original.targets);
     assert_eq!(shown.types, original.types);
     assert_eq!(shown.abilities, original.abilities);

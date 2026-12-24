@@ -7,7 +7,7 @@
 
 use mtg_core::mana::ManaCost;
 
-use super::{Ctx, Next, What, Work};
+use super::{Ctx, Next, What, Work, total};
 use crate::choose::{Choices, CostsOptions, OptionalCost};
 use crate::decision::DecisionKind;
 use crate::keywords::splice::{Spliceable, spliceable};
@@ -50,10 +50,22 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         work.done.splice = true;
         return None;
     }
+    let totals = total::with_each(ctx, &offered, |costs| {
+        let mut trial = work.choices.clone();
+        trial.set_spliced(
+            costs
+                .iter()
+                .filter_map(|index| ctx.needs.splice.get(*index))
+                .map(|card| card.card)
+                .collect(),
+        );
+        trial
+    });
     Some(ctx.ask(DecisionKind::ChooseCosts(CostsOptions {
         source: ctx.source,
         optional: offered,
         can_cancel: ctx.can_cancel(),
+        totals,
     })))
 }
 

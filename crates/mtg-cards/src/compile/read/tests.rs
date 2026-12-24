@@ -492,6 +492,7 @@ mod t18_binds;
 mod t18_conditions;
 mod t18_dead;
 mod t18_demorgan;
+mod table_work;
 mod tail_alone;
 mod tail_pairs;
 mod tail_third;

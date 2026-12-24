@@ -33,32 +33,28 @@ import {
   StateChips,
 } from './PreviewParts'
 import { doingLines, PreviewDoing } from './PreviewDoing'
-import { MERGED_ROW_PX, MergedCards, MergedTexts, mergedParts } from './PreviewMerged'
+import { HoldTiles, MergedTexts } from './PreviewHolds'
+import { holdsRoom, useHolds } from './useHolds'
+import { modifierLines } from './modifiers'
+import type { Hold } from './holds'
+import { nextStep } from './nextStep'
 import { PreviewModifiers } from './PreviewModifiers'
 import { useCreatureOutlook } from './combat/drawn'
 import { outlookText } from './combat/forecastText'
-import { useVoicedNamer } from './names'
+import { useVoicedNamer, useViewerSeat } from './names'
 import { speak } from './speech'
 import { usePreviewStore, usePreviewTarget } from './preview'
 import { usePreviewDismiss } from './usePreviewDismiss'
 import type { Dock, PreviewTarget } from './preview'
 import { usePreviewFit } from './previewReserve'
 import { useKeepClear } from './keepClear'
-import {
-  activatedLines,
-  attachLine,
-  combatText,
-  controlText,
-  hostLine,
-  pairLine,
-  zoneText,
-} from './previewText'
+import { activatedLines, combatText, controlText, zoneText } from './previewText'
 import { clausesOf } from './manual/clauses'
 import { useMenuStore } from './manual/menuStore'
 import { useCardMark } from './prompt/marks'
 import { noteName, revealedLine, revealedPlace } from './revealed'
 import { combatRoleIn, playerOf } from './selectors'
-import { roomTitle } from './rooms'
+import { doorWord, roomTitle } from './rooms'
 import { AutoPassButton } from './AutoPassButton'
 import { isStacked, shownObject, stackSummary } from './stackPreview'
 import { useStackEntries, useTargetNamer } from './useStackEntries'
@@ -191,6 +187,9 @@ interface PanelProps {
 }
 
 const ROOM: FitRoom = { info: INFO_COLUMN_PX, sheet: true }
+const NO_HOLDS: readonly Hold[] = []
+/** What stands between a hovered card's first words and the list of what changes it: its name, type and state. */
+const HEAD_PX = 124
 
 function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps) {
   const store = usePreviewStore()
@@ -222,7 +221,9 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
   const fit = usePreviewFit(target, clear, ROOM)
   const { faces, own, flips } = usePreviewFaces(object)
   const [turned, setTurned] = useState<number | null>(null)
-  const [part, setPart] = useState(0)
+  const holds = useHolds(object)
+  const viewer = useViewerSeat()
+  const [large, setLarge] = useState<string | null>(null)
   const panel = useRef<HTMLDivElement>(null)
   usePreviewDismiss(target, panel, store)
   const [clipped, setClipped] = useState(false)
@@ -255,9 +256,6 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
     fight === null ? role : null,
   )
   const notes = keywordNotes(object, rules)
-  const hosted = hostLine(object, links.host)
-  const paired = pairLine(links.partner)
-  const attaches = links.attaches ?? []
   const readable = signedIn ? readableOf(object, clausesOf(object).length) : null
   const lights = object.lights ?? []
   const stickers = object.stickers ?? []
@@ -281,7 +279,11 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
     store.dismiss()
     menus?.open({ id, x: left, y: bottom, opener })
   }
-  const lines = other || ability ? [] : doingLines(object, links.doing ?? [])
+  const step = other || ability ? null : nextStep(object, printed)
+  const lines =
+    other || ability ? [] : [...(step === null ? [] : [step]), ...doingLines(object, links.doing ?? [])]
+  // A hovered card has room for what nothing over it says; a pinned one lists every change, each pointing at its source.
+  const changes = other || ability ? [] : modifierLines(object, { name, viewer }, !pinned)
   const now = <PreviewDoing lines={lines} />
   // Why the card can't be used now, or what a use of it asks.
   const why =
@@ -294,14 +296,23 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
       </p>
     )
   const under = !wide && !beside
-  const parts = mergedParts(object)
+  const tiles = ability ? NO_HOLDS : holds
+  const room = holdsRoom(tiles)
+  // Below the card's name: what changes it, the rules of a token, which stand nowhere else, and the doors of a Room.
+  const below = [
+    ...changes.map((line) => `${line.effect} · ${line.source}`),
+    ...(other || ability ? [] : (object.token_rules ?? [])),
+    ...(doors ?? []).map(doorWord),
+  ]
   const picture = pictureOver(
     fit,
-    reason === undefined ? lines : [reason, ...lines],
+    [...(reason === undefined ? [] : [reason]), ...room.lines, ...lines, ...below],
     window.innerWidth,
-    parts.length === 0 ? 0 : MERGED_ROW_PX,
+    room.px + (below.length === 0 ? 0 : HEAD_PX),
   )
-  const merged = <MergedCards parts={parts} shown={pinned ? part : 0} onShow={pinned ? setPart : undefined} />
+  const tileRow = (
+    <HoldTiles holds={tiles} shown={pinned ? large : null} onShow={pinned ? setLarge : undefined} />
+  )
   const high = Math.ceil(picture * ASPECT) + PANEL_PADDING_PX
   return (
     <div
@@ -338,7 +349,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
       >
         <PreviewCard
           object={object}
-          under={pinned && part > 0 ? parts[part]?.card : undefined}
+          under={pinned ? tiles.find((hold) => hold.key === large) : undefined}
           role={role}
           size={beside ? 'medium' : 'large'}
           width={picture}
@@ -364,8 +375,8 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
         )}
       >
         {/* Under its picture only the first lines show while the card is hovered: why it can't be used now and what its marks stand for come first. */}
-        {under ? merged : null}
         {under ? why : null}
+        {under ? tileRow : null}
         {under ? now : null}
         <div
           data-slot="preview-head"
@@ -421,7 +432,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
           ) : null}
         </div>
         {under ? null : why}
-        {under ? null : merged}
+        {under ? null : tileRow}
         {flips && pinned ? <FaceSwitch faces={faces} own={own} shown={shown} onShow={setTurned} /> : null}
         {summary === null ? null : (
           <div data-slot="preview-stack" className="grid gap-1 rounded-md bg-muted px-2.5 py-2">
@@ -447,10 +458,13 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
         )}
         <StateChips
           facts={
-            parts.length === 0 ? facts : facts.filter((fact) => !fact.key.startsWith('status-merged from'))
+            tiles.some((hold) => hold.kind === 'merged')
+              ? facts.filter((fact) => !fact.key.startsWith('status-merged from'))
+              : facts
           }
         />
         {under ? null : now}
+        <PreviewModifiers object={object} lines={changes} />
         {/* What the game adds to the card: each fact named in the quiet colour. */}
         {hasFacts ? (
           <dl
@@ -499,7 +513,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
             <RuleLines label={printed === null ? 'Abilities' : 'Rules text'} lines={rules.lines} />
           </PreviewSection>
         )}
-        <MergedTexts parts={parts} />
+        <MergedTexts holds={tiles} />
         {rules.extra.length === 0 ? null : (
           <PreviewSection title="Activated abilities">
             {/* The ones offered now come first in the eye: an edge, and the words "Can activate now" after them. */}
@@ -541,26 +555,6 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
           </PreviewSection>
         )}
         <KeywordNotes notes={notes} />
-        <PreviewModifiers object={object} />
-        {hosted === null && paired === null && attaches.length === 0 ? null : (
-          <PreviewSection title="Attached">
-            {hosted === null ? null : <p data-slot="preview-host">{hosted}.</p>}
-            {paired === null ? null : <p data-slot="preview-paired">{paired}.</p>}
-            {attaches.length === 0 ? null : (
-              <ul
-                aria-label="Attachments"
-                data-slot="preview-attachments"
-                className="grid gap-1 leading-snug"
-              >
-                {attaches.map((attach) => (
-                  <li key={attach.id} data-foreign={attach.foreign ?? undefined}>
-                    {speak(attachLine(attach, name))}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </PreviewSection>
-        )}
         <PreviewSection slot="preview-where">
           {place === undefined ? null : (
             <p data-slot="preview-revealed">{speak(revealedLine(place, name(object.owner)))}</p>

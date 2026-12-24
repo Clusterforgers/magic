@@ -1,4 +1,4 @@
-/** The decisions of spells and abilities the dev table can show: `?prompt=targets`, `targets-two`, `targets-trigger`, `order`, `yesno`, `option`, `option-players`, `mode`, `mode-two`, `mode-trigger`, `cards`, `cards-graveyard`, `cards-exile`, `targets-zones`, `targets-many`, `cards-battlefield`, `cards-many`, `order-cards` and their clocks. */
+/** The decisions of spells and abilities the dev table can show: `?prompt=targets`, `targets-two`, `targets-trigger`, `order`, `yesno`, `option`, `option-players`, `mode`, `mode-barred`, `mode-two`, `mode-trigger`, `cards`, `cards-graveyard`, `cards-exile`, `targets-zones`, `targets-many`, `cards-battlefield`, `cards-many`, `order-cards` and their clocks. */
 import type { PendingDecision } from '@/play/store'
 import type {
   ChoiceOption,
@@ -247,6 +247,27 @@ const mode: DevPrompt = ({ view }) => ({
     },
   },
 })
+
+/** The same spell, whose first mode has nothing to target. */
+const modeBarred: DevPrompt = (fixture) => {
+  const asked = mode(fixture)
+  const { kind } = asked.decision
+  if (!('ChooseMode' in kind)) return asked
+  const [first, ...rest] = kind.ChooseMode.modes
+  return {
+    ...asked,
+    decision: {
+      ...asked.decision,
+      kind: {
+        ChooseMode: {
+          ...kind.ChooseMode,
+          modes: rest,
+          barred: first === undefined ? [] : [{ index: first.index, label: first.label, why: 'NoTarget' }],
+        },
+      },
+    },
+  }
+}
 
 /** The same spell asks for two of four modes. */
 const modeTwo: DevPrompt = ({ view }) => ({
@@ -497,6 +518,7 @@ export const EFFECT_PROMPTS: Record<string, DevPrompt> = {
   'option-players': optionPlayers,
   'option-clock': (fixture) => ({ ...option(fixture), deadlineMs: 10_000 }),
   mode,
+  'mode-barred': modeBarred,
   'mode-two': modeTwo,
   'mode-trigger': modeTrigger,
   'mode-clock': (fixture) => ({ ...mode(fixture), deadlineMs: 10_000 }),

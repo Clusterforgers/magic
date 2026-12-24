@@ -4,15 +4,13 @@ import { useImageChoice } from '@/features/cards/imageSetting'
 import { imageSizeFor, imageSourceOf, showsBack } from '@/features/cards/images'
 import type { ImageSize } from '@/features/cards/images'
 import { noteDrawnSize } from '@/features/cards/prefetch'
-import { Link as LinkIcon, RotateCw, Unlink } from 'lucide-react'
+import { Link as LinkIcon, Unlink } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ObjectView } from '@/protocol/generated'
 import {
   costNow,
   costPips,
   counterChips,
-  foldCounters,
-  counterLabels,
   frameOf,
   keywordLine,
   powerToughness,
@@ -22,22 +20,25 @@ import {
 } from './cardModel'
 import type { CombatRole, Frame, Links, StatusChip } from './cardModel'
 import { FRAME, NARROW_PX, SIZE, TAP_MOTION } from './cardSize'
-import { faceLines, wordRows, LEAST_SIGN_PX, LOW_FACE_PX, MARK_ROW_PX } from './faceRoom'
+import { faceMarks } from './faceMarks'
+import type { LaterMark } from './faceMarks'
+import { LEAST_SIGN_PX, LOW_FACE_PX, LOWEST_FACE_PX, rowsOf } from './faceRoom'
 import type { CardSize } from './cardSize'
 import { isUnattached } from '@/play/hosts'
 import { BackFace, ImageFace, useDrawnWidth } from './ImageFace'
 import { DoingMarks } from './DoingMarks'
 import { DoorMarks } from './DoorMarks'
-import { untold } from './attachMarks'
-import { GrantMarks } from './GrantMarks'
+import { fontPx, GrantMarks } from './GrantMarks'
+import { glyphPx } from './markLayout'
 import { NoteMark, RevealedMark } from './HandMarks'
 import { ByHandMark } from './manual/ByHand'
 import { clausesOf } from './manual/clauses'
-import { ReadMark } from './manual/ReadMark'
+import { ReadMark, readWord } from './manual/ReadMark'
 import { ManaPips } from './ManaPips'
-import { GlyphMark, counterGlyph, linkGlyph, noteGlyph, statusGlyph, turnedMarks } from './narrowMarks'
+import { GlyphMark, linkGlyph, noteGlyph, statusGlyph, turnedMarks } from './narrowMarks'
 import { statBadge } from './overlay'
 import { usePrinted } from './printed'
+import { noteLead } from './revealed'
 import { roomTitle } from './rooms'
 import type { CardNote } from './prompt/marks'
 
@@ -99,34 +100,31 @@ const TOKEN_BORDER: Record<Frame, string> = {
 // The edges stay inside the 6 px between boxes of a line and the 4 px between lines.
 const PILE = 'shadow-[2px_2px_0_0_var(--color-border-strong),4px_4px_0_0_var(--color-border)]'
 
-// What the art slot leaves of the face's width for a mark.
-const ART_SHARE = 0.88
-// A creature on its side lower than this (px) has 12 px left for its numbers.
-const LOWEST_PX = 40
-// The border, padding and margins of a face and its slot, left and right.
-const SLOT_SIDES_PX = 20
-// What a compact face draws beside its marks: its border, one line of name and its stat box.
-const COMPACT_LINES_PX = 38
-// A sign with its number and the gap after it.
-const SIGN_PX = 30
-const NAME_SIDES_PX = 14
-// A mana symbol of the cost, which starts a second line when the first is full.
+// What the borders of a face, and the margins and padding of its slot, take from the width of a row of marks.
+const SLOT_SIDES_PX = { plain: 8, card: 10 }
+// What the borders of a face and the padding of its name take from the width of a line of its name or its cost.
+const NAME_SIDES_PX = { plain: 14, card: 20 }
+// What the plates of a token drawn as a card add to its height, and the one of its rules.
+const PLATES_PX = 12
+const RULES_PLATE_PX = 6
+// A mana symbol of the cost with its gap, which starts a second line when the first is full.
 const PIP_PX = 18
-// The height the name, cost, type line and stat box take from a face, and a row of chips with the gap under it.
-const FACE_FRAME_PX = 70
-const ART_ROW_PX = 20
+// The px of a name's letters by size.
+const NAME_PX: Record<CardSize, number> = { compact: 12, normal: 12, medium: 14, large: 16 }
+// The foot of a card without a number, with the mana strip of a land over it, and what the by-hand mark adds to each.
+const FOOT_PX = { bare: 4, land: 20, marked: 28, markedLand: 48, markedStat: 6 }
 
-/** The rows of the art slot of a face `height` px high that the marks of attachments may fill; the slot clips the rest. */
-function artRoom(height: number, chips: number, links: Links | undefined): number {
-  const rows = Math.floor((height - FACE_FRAME_PX) / ART_ROW_PX)
-  return (
-    rows -
-    (chips > 0 ? 1 : 0) -
-    (links?.host === undefined ? 0 : 1) -
-    (links?.protector === undefined ? 0 : 1) -
-    (links?.partner === undefined ? 0 : 1) -
-    (links?.doors === undefined ? 0 : 2)
-  )
+/** The px of the foot of a face beside its number. */
+function footOf(object: ObjectView, stat: boolean, marked: boolean): number {
+  if (stat) return marked ? FOOT_PX.markedStat : 0
+  const land = object.types.includes('Land')
+  return marked ? (land ? FOOT_PX.markedLand : FOOT_PX.marked) : land ? FOOT_PX.land : FOOT_PX.bare
+}
+
+/** How many lines a name takes at `namePx`: it breaks between words. */
+function nameRows(title: string, namePx: number, span: number): number {
+  const words = title.split(/\s+/).map((word) => ({ px: Math.min(span, (glyphPx(word) * namePx) / 11 + 1) }))
+  return Math.max(1, Math.min(2, rowsOf(words, span)))
 }
 
 /**
@@ -209,17 +207,19 @@ interface TurnedMarksProps {
   /** The stat box's number, drawn invisible to keep its room; none when the face has no stat box. */
   statText: string | number | null
   statClass: string
-  /** The slot's own marks are words, which need a higher row before they give way to these signs. */
-  words: boolean
+  /** The row that hides these marks where it stands whole is 12 px high, not 16. */
+  small: boolean
+  /** The by-hand mark stands in the corner before them. */
+  after: boolean
 }
 
 /**
- * The stat row of a compact turned face whose art slot holds no row of marks: the most important marks as 12 px
+ * The stat row of a low turned face whose art slot holds no row of marks: the most important marks as 12 px
  * glyphs left of the stat box, as many as fit whole. A child of the art slot, so its container query shows the row
  * exactly where the slot hides its own marks; positioned on the face, so the slot does not clip it. Drawn for the eye
  * only: the card's name says the same words.
  */
-function TurnedMarks({ chips, statText, statClass, words }: TurnedMarksProps) {
+function TurnedMarks({ chips, statText, statClass, small, after }: TurnedMarksProps) {
   const marks = turnedMarks(chips)
   if (marks.length === 0) return null
   return (
@@ -227,12 +227,9 @@ function TurnedMarks({ chips, statText, statClass, words }: TurnedMarksProps) {
       data-turned-marks
       aria-hidden="true"
       className={cn(
-        'absolute inset-x-0 bottom-0.5 hidden items-center',
-        words
-          ? chips.length > 1
-            ? '[@container(max-height:36px)]:flex'
-            : '[@container(max-height:16px)]:flex'
-          : '[@container(max-height:11.5px)]:flex',
+        'absolute right-0 bottom-0.5 hidden items-center',
+        after ? 'left-5' : 'left-0',
+        small ? '[@container(max-height:11.5px)]:flex' : '[@container(max-height:15.5px)]:flex',
       )}
     >
       {/* A first item of no width: a glyph wider than the room wraps onto the hidden second line, never cut. */}
@@ -256,6 +253,37 @@ function TurnedMarks({ chips, statText, statClass, words }: TurnedMarksProps) {
       {statText === null ? null : (
         <span data-stat={statText} className={cn(statClass, 'invisible before:content-[attr(data-stat)]')} />
       )}
+    </span>
+  )
+}
+
+/** What the card hangs on or who protects it, in whole words over one or two lines. */
+function LinkMark({
+  slot,
+  lines,
+  dashed = false,
+  text,
+}: {
+  slot: string
+  lines: readonly string[]
+  dashed?: boolean
+  text: string
+}) {
+  return (
+    <span
+      data-slot={slot}
+      className={cn(
+        'h-fit max-w-full rounded-sm bg-background px-1 whitespace-nowrap text-foreground outline-1 -outline-offset-1 outline-foreground',
+        dashed ? 'outline-dashed' : 'outline-solid',
+        text,
+      )}
+    >
+      {lines.map((line, at) => (
+        <Fragment key={line}>
+          {at === 0 ? null : ' '}
+          <span className="block truncate">{line}</span>
+        </Fragment>
+      ))}
     </span>
   )
 }
@@ -294,7 +322,6 @@ export function TextFace({
   const chips = statusChips(object, role)
   const keywords = keywordLine(object)
   const pt = powerToughness(object)
-  const counters = counterLabels(object)
   const stat = statCounterOf(object)
   const modified = statBadge(object, usePrinted(object), stat)?.modified ?? null
   // A compact face that draws its cost keeps two lines of name, so the name and the cost fit the top a hand row shows.
@@ -306,58 +333,68 @@ export function TextFace({
   // Only a token drawn as text is dark; one drawn as a card (its picture is missing) keeps its frame colour.
   const dark = token && !card
   const statText = pt ?? stat?.count ?? null
-  const shortTurned = turned && (size === 'compact' || height < LOW_FACE_PX)
+  const low = turned && (size === 'compact' || height < LOW_FACE_PX)
   const marked = full && clausesOf(object).length > 0
-  // What the card is doing now needs the room more than a second line of its type or keywords.
-  const hasMarks =
-    chips.length > 0 ||
-    counters.length > 0 ||
-    (links?.doing ?? []).length > 0 ||
-    (links?.attaches ?? []).length > 0 ||
-    links?.host !== undefined ||
-    links?.protector !== undefined ||
-    object.paired_with !== undefined ||
-    isUnattached(object) ||
-    revealed ||
-    handNote !== undefined
-  const words = [
-    ...chips.map((chip) => chip.label),
-    ...counters,
-    ...(links?.host === undefined ? [] : [`On ${links.host}`]),
-    ...(links?.protector === undefined ? [] : [`Protected by ${links.protector}`]),
-  ]
-  // Two lines for one mark of `doing.ts`, which writes its words whole.
-  const doingRows = (links?.doing ?? []).length > 0 ? 2 : 0
-  const wordLines = wordRows(words, width - SLOT_SIDES_PX)
-  const pips = full && shownCost !== null ? costPips(shownCost).length : 0
-  const lines = faceLines({
-    height,
-    cost: Math.ceil((pips * PIP_PX) / (width - NAME_SIDES_PX)),
-    keywords: keywords !== null,
-    marks: Math.max(hasMarks ? 1 : 0, wordLines + doingRows + ((links?.attaches ?? []).length > 0 ? 1 : 0)),
-  })
+  const title = roomTitle(object.name, links?.doors)
+  const priced = (full || (cost && !turned)) && shownCost !== null
+  const drawnAs = card ? 'card' : 'plain'
+  const span = width - SLOT_SIDES_PX[drawnAs]
+  const nameSides = NAME_SIDES_PX[drawnAs]
+  const drawn = faceMarks(
+    {
+      chips,
+      doings: links?.doing ?? [],
+      counters: counterChips(object),
+      host: links?.host,
+      protector: links?.protector,
+      attaches: links?.attaches ?? [],
+      doors: links?.doors,
+      paired: object.paired_with !== undefined,
+      unattached: isUnattached(object),
+      revealed,
+      note: handNote === undefined ? undefined : noteLead(handNote),
+      read: readWord(object) ?? undefined,
+    },
+    {
+      parts: {
+        height,
+        namePx: NAME_PX[size],
+        nameLines:
+          narrow || (turned && size === 'compact') ? 1 : nameRows(title, NAME_PX[size], width - nameSides),
+        costLines: priced
+          ? rowsOf(
+              costPips(shownCost).map(() => ({ px: PIP_PX - 2 })),
+              width - nameSides,
+            )
+          : 0,
+        pays: object.permanent === null,
+        type: full,
+        keywords: full && keywords !== null,
+        foot:
+          footOf(object, statText !== null, marked) +
+          (card ? PLATES_PX + (full && keywords !== null ? RULES_PLATE_PX : 0) : 0),
+        stat: statText !== null,
+        low,
+      },
+      span,
+      fontPx: fontPx(classes.text),
+      narrow,
+    },
+  )
+  const later = (mark: LaterMark): boolean => drawn.later.has(mark)
+  const signed = (mark: LaterMark): boolean => drawn.later.get(mark) === 'sign'
   const nameLines =
-    full && lines.name === 1
+    drawn.name === 1 && !narrow && size !== 'compact'
       ? 'line-clamp-1'
       : nameLinesOf(turned, full || (cost && shownCost !== null), size, narrow)
-  const typeLines = lines.type < 2 ? 'line-clamp-1' : 'line-clamp-2'
-  // One row of a small face holds signs, not words: each says its words in a tooltip and the card's spoken name.
-  // The counters that fit as signs, those that matter most first, and how many kinds are left out.
-  const folded = foldCounters(
-    counterChips(object),
-    Math.max(1, full ? lines.rows : Math.floor((height - COMPACT_LINES_PX) / MARK_ROW_PX)) *
-      Math.max(1, Math.floor((width - SLOT_SIDES_PX) / SIGN_PX)) -
-      chips.length,
-  )
-  const signs = narrow || (full && !shortTurned && wordLines > Math.max(1, lines.rows - doingRows))
   // A compact turned face pads its stat box less, so a 50 px creature keeps room for one mark beside it.
   const statClass = cn(
     classes.name,
     parts.stat,
     'leading-snug font-bold tabular-nums',
-    shortTurned && 'px-1',
+    low && 'px-1',
     // The lowest faces hold the name and the numbers only with nothing to spare.
-    turned && height < LOWEST_PX && 'shrink-0 pt-px leading-none',
+    turned && height < LOWEST_FACE_PX && 'shrink-0 pt-px leading-none',
   )
   return (
     <span
@@ -377,10 +414,10 @@ export function TextFace({
     >
       <span className={cn(classes.name, parts.name, 'leading-tight font-semibold')}>
         <span data-name className={cn('block', nameLines)}>
-          <Words text={roomTitle(object.name, links?.doors)} single={narrow} />
+          <Words text={title} single={narrow} />
         </span>
       </span>
-      {(full || (cost && !turned)) && shownCost !== null ? (
+      {priced && drawn.cost ? (
         <ManaPips
           pips={costPips(shownCost)}
           sizeClass={classes.pip}
@@ -392,25 +429,23 @@ export function TextFace({
       <span
         data-slot="card-art"
         className={cn(
-          'mx-1 my-0.5 flex min-h-0 flex-1 flex-wrap content-start gap-0.5 overflow-hidden rounded-sm p-0.5',
-          // A compact turned face has a few px of art: its marks are 12 px high, and where even that row does not fit
-          // they drop out rather than show cut in half; the most important move beside the stat box (`turnedMarks`).
-          shortTurned && 'my-0 p-0 [container-type:size]',
-          shortTurned &&
+          'mx-px my-px flex min-h-0 flex-1 flex-wrap content-start gap-0.5 overflow-hidden rounded-sm p-px',
+          // A low turned face has a few px of art: where not even one row fits, its marks drop out rather than show cut
+          // in half, and the most important move beside the stat box (`TurnedMarks`).
+          low && 'my-0 py-0 [container-type:size]',
+          low &&
             (size === 'compact'
-              ? '[&>[data-glyph]]:h-3 [&>:not([data-turned-marks])]:[@container(max-height:11.5px)]:hidden'
-              : chips.length > 1
-                ? '[&>:not([data-turned-marks])]:[@container(max-height:36px)]:hidden'
-                : '[&>:not([data-turned-marks])]:[@container(max-height:16px)]:hidden'),
-          // Glyph marks (`narrowMarks`) that never shrink: a word cut to a stub would not read.
-          signs && 'items-start *:shrink-0',
+              ? '[&>[data-slot]]:h-3 [&>[data-slot]]:leading-3 [&>:not([data-turned-marks])]:[@container(max-height:11.5px)]:hidden'
+              : '[&>:not([data-turned-marks])]:[@container(max-height:15.5px)]:hidden'),
+          // Signs never shrink: one cut to a stub would not read.
+          'items-start [&>[data-glyph]]:shrink-0',
           dark ? 'bg-black/25' : 'bg-foreground/5',
         )}
       >
-        {chips.map((chip) => {
+        {drawn.chips.map(({ chip, sign }) => {
           const { label, tone } = chip
           const back = tone === 'danger' ? 'bg-destructive' : 'bg-foreground'
-          if (signs)
+          if (sign)
             return (
               <GlyphMark
                 key={label}
@@ -420,67 +455,36 @@ export function TextFace({
                 className={cn('font-medium text-background', back, classes.text)}
               />
             )
-          const compactIcon = size === 'compact' && label === 'Tapped'
           return (
             <span
               key={label}
               data-slot="card-status"
               data-tone={tone}
               className={cn(
-                'h-fit rounded-sm px-1 leading-snug font-medium text-background',
+                'h-4 rounded-sm px-1 font-medium whitespace-nowrap text-background',
                 back,
                 classes.text,
-                // A compact tapped land is too narrow for the word: an icon, the word kept for screen readers.
-                compactIcon && 'inline-flex items-center px-0.5 py-px leading-none',
               )}
             >
-              {compactIcon ? <RotateCw aria-hidden="true" className="size-2.5 shrink-0" /> : null}
-              <span className={cn(compactIcon && 'sr-only')}>{label}</span>
+              {label}
             </span>
           )
         })}
-        <DoingMarks
-          doings={links?.doing ?? []}
-          lines={
-            shortTurned ? 1 : narrow ? 2 : Math.max(1, Math.min(3, lines.rows - (words.length > 0 ? 1 : 0)))
-          }
-          span={width * ART_SHARE}
-          text={classes.text}
-        />
-        {signs
-          ? folded.shown.map((chip) => (
-              <GlyphMark
-                key={`counter-${chip.key}`}
-                glyph={counterGlyph(chip)}
-                slot="card-counter"
-                className={cn(
-                  'border border-foreground bg-background font-semibold text-foreground',
-                  classes.text,
-                )}
-              />
-            ))
-          : counters.map((label) => (
-              <span
-                key={`counter-${label}`}
-                data-slot="card-counter"
-                className={cn(
-                  'h-fit rounded-sm border border-foreground bg-background px-1 leading-snug font-semibold text-foreground',
-                  classes.text,
-                )}
-              >
-                {label}
-              </span>
-            ))}
-        {signs && folded.rest.length > 0 ? (
+        <DoingMarks marks={drawn.doings} text={classes.text} />
+        {drawn.counters.map((mark) => (
           <span
-            data-slot="card-counters-more"
-            title={folded.rest.map((chip) => counterGlyph(chip).words).join(', ')}
-            className={cn('leading-4 font-semibold', classes.text)}
+            key={`counter-${mark.key}`}
+            data-slot={mark.more === true ? 'card-counters-more' : 'card-counter'}
+            title={mark.words}
+            className={cn(
+              'h-4 rounded-sm bg-background px-1 font-semibold whitespace-nowrap text-foreground ring-1 ring-foreground ring-inset',
+              classes.text,
+            )}
           >
-            +{folded.rest.length}
+            {mark.text}
           </span>
-        ) : null}
-        {links?.host === undefined ? null : signs ? (
+        ))}
+        {links?.host === undefined || !later('host') ? null : signed('host') ? (
           <GlyphMark
             glyph={linkGlyph('host', links.host)}
             slot="card-attached-to"
@@ -490,82 +494,73 @@ export function TextFace({
             )}
           />
         ) : (
-          <span
-            data-slot="card-attached-to"
-            className={cn(
-              'h-fit max-w-full rounded-sm border border-dashed border-foreground bg-background px-1 leading-snug break-words text-foreground',
-              classes.text,
-            )}
-          >
-            On {links.host}
-          </span>
+          <LinkMark slot="card-attached-to" lines={drawn.hostLines} dashed text={classes.text} />
         )}
-        {links?.protector === undefined ? null : signs ? (
+        {links?.protector === undefined || !later('protector') ? null : signed('protector') ? (
           <GlyphMark
             glyph={linkGlyph('protector', links.protector)}
             slot="card-protector"
             className={cn('border border-foreground bg-background text-foreground', classes.text)}
           />
         ) : (
-          <span
-            data-slot="card-protector"
-            className={cn(
-              'h-fit max-w-full rounded-sm border border-foreground bg-background px-1 leading-snug break-words text-foreground',
-              classes.text,
-            )}
-          >
-            Protected by {links.protector}
-          </span>
+          <LinkMark slot="card-protector" lines={drawn.protectorLines} text={classes.text} />
         )}
-        <GrantMarks
-          attaches={untold(links?.attaches ?? [], {
-            owner: (links?.doing ?? []).some((one) => one.kind === 'owner'),
-            restrictions: false,
-          })}
-          compact={size === 'compact'}
-          room={artRoom(turned ? (width * 5) / 7 : (width * 7) / 5, chips.length + counters.length, links)}
-          span={width * ART_SHARE}
-          text={classes.text}
-        />
-        {links?.doors === undefined ? null : (
-          <DoorMarks doors={links.doors} compact={size === 'compact'} text={classes.text} spot="art" />
+        {later('grants') ? (
+          <GrantMarks
+            attaches={drawn.attaches}
+            compact={signed('grants')}
+            room={drawn.grantRows}
+            span={span}
+            text={classes.text}
+          />
+        ) : null}
+        {links?.doors === undefined || !later('doors') ? null : (
+          <DoorMarks doors={links.doors} compact={signed('doors')} text={classes.text} />
         )}
-        {object.paired_with === undefined ? null : (
+        {later('paired') ? (
           <span
             data-slot="card-paired"
             className={cn(
-              'inline-flex h-fit max-w-full items-center gap-0.5 rounded-sm border border-foreground bg-background px-1 leading-snug text-foreground',
+              'inline-flex h-4 max-w-full items-center gap-0.5 rounded-sm border border-foreground bg-background px-1 text-foreground',
               classes.text,
             )}
           >
             <LinkIcon aria-hidden="true" className="size-3 shrink-0" />
-            <span className={cn(size === 'compact' && 'sr-only')}>Paired</span>
+            <span className={cn(signed('paired') && 'sr-only')}>Paired</span>
           </span>
-        )}
-        {isUnattached(object) ? (
+        ) : null}
+        {later('unattached') ? (
           <span
             data-slot="card-unattached"
             className={cn(
-              'inline-flex h-fit max-w-full items-center gap-0.5 rounded-sm border border-dashed border-foreground bg-background px-1 leading-snug text-foreground',
+              'inline-flex h-4 max-w-full items-center gap-0.5 rounded-sm border border-dashed border-foreground bg-background px-1 text-foreground',
               classes.text,
             )}
           >
             <Unlink aria-hidden="true" className="size-3 shrink-0" />
-            <span className={cn(size === 'compact' && 'sr-only')}>Unattached</span>
+            <span className={cn(signed('unattached') && 'sr-only')}>Unattached</span>
           </span>
         ) : null}
-        {revealed ? <RevealedMark compact={size === 'compact'} text={classes.text} /> : null}
-        {handNote === undefined ? null : (
-          <NoteMark note={handNote} compact={size === 'compact'} text={classes.text} />
+        {later('revealed') ? <RevealedMark compact={signed('revealed')} text={classes.text} /> : null}
+        {handNote === undefined || !later('note') ? null : (
+          <NoteMark note={handNote} compact={signed('note')} text={classes.text} />
         )}
         {/* What the card is doing comes before who has checked it, so this mark is the one without room. */}
-        <ReadMark object={object} spot="chip" compact={size === 'compact' || signs} text={classes.text} />
-        {shortTurned && height >= LEAST_SIGN_PX ? (
-          <TurnedMarks chips={chips} statText={statText} statClass={statClass} words={size !== 'compact'} />
+        {later('read') ? (
+          <ReadMark object={object} spot="chip" compact={signed('read')} text={classes.text} />
+        ) : null}
+        {low && height >= LEAST_SIGN_PX ? (
+          <TurnedMarks
+            chips={chips}
+            statText={statText}
+            statClass={statClass}
+            small={size === 'compact'}
+            after={clausesOf(object).length > 0}
+          />
         ) : null}
       </span>
       {/* In a corner: a chip in the art lies on the middle of the face, and a press there is the card's. */}
-      <ByHandMark object={object} spot="foot" compact={!full} text={classes.text} />
+      <ByHandMark object={object} spot="foot" compact={!full} low={turned} text={classes.text} />
       {/* A corner badge: the art slot shrinks to nothing on a small card, which would hide the label. */}
       {note?.label === undefined ? null : narrow ? (
         <GlyphMark
@@ -587,21 +582,27 @@ export function TextFace({
           {size === 'compact' ? note.label.replace(/^Pay /, '') : note.label}
         </span>
       )}
-      {full && lines.type > 0 ? (
+      {full && drawn.type > 0 ? (
         <span
           data-slot="card-type-line"
-          className={cn(classes.text, parts.type, typeLines, 'leading-tight', dark && 'text-white/85')}
+          className={cn(
+            classes.text,
+            parts.type,
+            drawn.type === 1 ? 'line-clamp-1' : 'line-clamp-2',
+            'leading-tight',
+            dark && 'text-white/85',
+          )}
         >
           {token ? `Token ${typeLine(object)}` : typeLine(object)}
         </span>
       ) : null}
-      {full && keywords !== null && lines.keywords > 0 ? (
+      {full && keywords !== null && drawn.keywords > 0 ? (
         <span
           data-slot="card-keywords"
           className={cn(
             classes.text,
             parts.rules,
-            lines.keywords < 2 ? 'line-clamp-1' : 'line-clamp-2',
+            drawn.keywords === 1 ? 'line-clamp-1' : 'line-clamp-2',
             'leading-tight',
           )}
         >
@@ -627,7 +628,7 @@ export function TextFace({
           className={cn(
             statClass,
             // The lowest face has no line of its own for the numbers: they lie over its corner instead of being cut.
-            turned && height < LOWEST_PX && 'absolute right-0 bottom-0',
+            turned && height < LOWEST_FACE_PX && 'absolute right-0 bottom-0',
             // The by-hand mark beside the box is taller than a short one: the lines above end clear of it.
             marked && 'mt-1.5',
             modified === 'up' && 'border-background bg-support-verified text-background',

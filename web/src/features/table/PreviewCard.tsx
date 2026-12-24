@@ -8,7 +8,7 @@ import {
   imageSourceOf,
 } from '@/features/cards/images'
 import { cn } from '@/lib/utils'
-import type { MergedCardView, ObjectView } from '@/protocol/generated'
+import type { CardIdentity, ObjectView } from '@/protocol/generated'
 import { CardFace } from './CardFace'
 import { CardWidthContext, SIZE_PX } from './ImageFace'
 import type { CombatRole } from './cardModel'
@@ -27,8 +27,8 @@ interface PreviewCardProps {
   shown?: number
   /** The name of the face drawn, for its picture's words. */
   shownName?: string | undefined
-  /** A card under the top one of a merged permanent, drawn in its place. */
-  under?: MergedCardView | undefined
+  /** Another card it holds or stands for, drawn in its place. */
+  under?: { name: string; identity?: CardIdentity | undefined } | undefined
 }
 
 /**

@@ -45,7 +45,7 @@ describe('the speed chip', () => {
     show((view) => {
       must(view.players[1]).speed = 2
     })
-    const chip = screen.getByRole('img', { name: /speed: 2$/ })
+    const chip = screen.getByRole('button', { name: /speed: 2$/ })
     expect(chip).toHaveTextContent('2')
     expect(chip).not.toHaveAttribute('data-max')
   })
@@ -54,7 +54,7 @@ describe('the speed chip', () => {
     show((view) => {
       must(view.players[1]).speed = 4
     })
-    expect(screen.getByRole('img', { name: /speed: 4, max speed/ })).toHaveAttribute('data-max', 'true')
+    expect(screen.getByRole('button', { name: /speed: 4, max speed/ })).toHaveAttribute('data-max', 'true')
   })
 
   it('is left out while the seat has no speed', () => {

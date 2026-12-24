@@ -1,4 +1,4 @@
-//! Goal: "pay automatically" taps lands before the artifacts and creatures that make mana (a Sol Ring, a Signet, a mana creature, a Treasure) whenever the cost can still be paid, whichever of them came into play first, at tables of two to four seats; a colored symbol still takes the source that makes it, and a cost no land set could pay is paid with the rest.
+//! Goal: "pay automatically" taps lands before the artifacts and creatures that make mana (a Sol Ring, a Signet, a mana creature, a Treasure) and a land with an ability of its own after both whenever the cost can still be paid, whichever of them came into play first, at tables of two to four seats; a colored symbol still takes the source that makes it, and a cost no land set could pay is paid with the rest.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -64,6 +64,10 @@ fn used(driver: &Driver, name: &str) -> bool {
 #[case::a_treasure_pays_the_last(2, 0, &["Treasure", "Forest"], &["Treasure", "Forest"])]
 #[case::sol_ring_before_a_treasure(3, 0, &["Treasure", "Sol Ring", "Forest"], &["Sol Ring", "Forest"])]
 #[case::the_rest_stay_for_the_lands(2, 0, &["Llanowar Elves", "Treasure", "Sol Ring", "Forest", "Island"], &["Forest", "Island"])]
+#[case::a_land_that_becomes_a_creature_stays(2, 0, &["Mutavault", "Forest", "Mountain"], &["Forest", "Mountain"])]
+#[case::a_land_that_pumps_stays_where_an_artifact_pays(3, 0, &["Kessig Wolf Run", "Sol Ring", "Forest"], &["Sol Ring", "Forest"])]
+#[case::a_land_with_a_rule_alone_is_a_land(2, 0, &["Mutavault", "Reliquary Tower", "Forest"], &["Reliquary Tower", "Forest"])]
+#[case::an_artifact_with_an_ability_stays(2, 0, &["Mind Stone", "Mutavault", "Forest"], &["Mutavault", "Forest"])]
 fn pay_automatically_taps_lands_before_artifacts_and_creatures(
     #[values(2, 3, 4)] seats: usize,
     #[values(false, true)] lands_first: bool,
@@ -72,7 +76,18 @@ fn pay_automatically_taps_lands_before_artifacts_and_creatures(
     #[case] table: &[&str],
     #[case] paid_with: &[&str],
 ) -> Result<(), ScriptError> {
-    let is_land = |name: &&str| matches!(*name, "Forest" | "Mountain" | "Island" | "Plains");
+    let is_land = |name: &&str| {
+        matches!(
+            *name,
+            "Forest"
+                | "Mountain"
+                | "Island"
+                | "Plains"
+                | "Mutavault"
+                | "Kessig Wolf Run"
+                | "Reliquary Tower"
+        )
+    };
     let mut order = table.to_vec();
     if lands_first {
         order.sort_by_key(|name| !is_land(name));

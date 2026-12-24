@@ -106,7 +106,7 @@ export function faceOf(permanent: Groupable): string {
     attachmentsOf(permanent.attachments),
     permanent.attached_to ?? null,
     permanent.attached_player ?? null,
-    permanent.copy === undefined ? null : (permanent.copy.of ?? 0),
+    permanent.copy === undefined ? null : [permanent.copy.of ?? 0, permanent.copy.printed ?? ''],
     permanent.face ?? null,
     permanent.face_down === true,
     (permanent.merged ?? []).map((part) => part.id),

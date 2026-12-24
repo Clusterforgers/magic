@@ -60,7 +60,7 @@ import { RevealedChip } from './RevealedChip'
 import { RingChip } from './RingChip'
 import { SpeedChip } from './SpeedChip'
 import { PlayerCounterChips } from './PlayerCounterChips'
-import { PlayerEffectChips } from './PlayerEffectChips'
+import { BlessingMark, PlayerEffectChips } from './PlayerEffectChips'
 import { CompanionChip } from './CompanionChip'
 import { LibraryChip } from './DeckListDialog'
 import { StickerSheetsChip } from './StickerSheetsChip'
@@ -280,6 +280,7 @@ export const SeatPanel = memo(function SeatPanel({
       <TurnTimeMark seat={seat} />
     </>
   )
+  const badged = team?.badge === true
   // The name line is one row in every pod: a name too long for it is cut short, its title the whole name.
   const name = (
     <div data-slot="pod-name" className="flex min-w-0 flex-nowrap items-center gap-x-1.5">
@@ -314,6 +315,7 @@ export const SeatPanel = memo(function SeatPanel({
       ) : null}
       {/* A panel's name shares its row with the attacks at the seat, so its crowns stand at the life. */}
       {line ? <CrownMarks seat={seat} owner={owner} /> : null}
+      {badged ? null : <BlessingMark player={player} owner={owner} />}
       {away ? <AwayMark /> : null}
       <WaitingMark seat={seat} />
       {line ? <ZoomButton seat={seat} owner={owner} /> : null}
@@ -321,6 +323,14 @@ export const SeatPanel = memo(function SeatPanel({
   )
 
   if (line) {
+    // The words of what marks the seat come before the small pictures of its zones.
+    const marksCount =
+      chips.tax.length +
+      chips.damage.length +
+      enchants.length +
+      (player.effects?.length ?? 0) +
+      Number(player.dungeon !== undefined)
+    const thumbs = oneRow ? false : marksCount > 2 ? 'wide' : true
     const hand =
       theirHand === null ? (
         <CountChip zone="hand" count={counts.hand} density="line" />
@@ -334,16 +344,16 @@ export const SeatPanel = memo(function SeatPanel({
         owner={owner}
         ids={graveyard}
         density="line"
-        thumbs={!oneRow}
+        thumbs={thumbs}
         coach={graveyardCoach}
       />
     )
     // The cards a seat owns outside the game's piles, each chip opening its list.
     const zones = (
       <>
-        <ZoneButton zone="exile" owner={owner} ids={exile} density="line" thumbs={!oneRow} />
+        <ZoneButton zone="exile" owner={owner} ids={exile} density="line" thumbs={thumbs} />
         {commanders.length > 0 ? (
-          <ZoneButton zone="command" owner={owner} ids={commanders} density="line" thumbs={!oneRow} />
+          <ZoneButton zone="command" owner={owner} ids={commanders} density="line" thumbs={thumbs} />
         ) : null}
         {satchel}
       </>
@@ -354,6 +364,7 @@ export const SeatPanel = memo(function SeatPanel({
         <DamageChips chips={chips.damage} density="line" brief />
         <PlayerCounterChips owner={owner} player={player} density="line" />
         <EnchantChips chips={enchants} density="line" />
+        {badged ? <BlessingMark player={player} owner={owner} /> : null}
         <PlayerEffectChips owner={owner} player={player} density="line" />
         {notes}
       </>
@@ -411,6 +422,9 @@ export const SeatPanel = memo(function SeatPanel({
             >
               {hand}
               {oneRow ? grave : library}
+              {/* A team's badge needs the room of the clock and the blessing: they go to the rows under the name. The
+                  clock does too in a two-line pod, whose name would be cut to a letter. */}
+              {badged || oneRow ? null : timers}
             </div>
             <AttackBadges seat={seat} />
             <SeatForecast seat={seat} />
@@ -453,17 +467,17 @@ export const SeatPanel = memo(function SeatPanel({
             {/* The lands lead the row: their chip and what they leave untapped stay in view however many figures follow
                 (a phone, whose lands show it, keeps the chip). */}
             {lands}
-            <UntappedSources seat={seat} className="flex-nowrap max-sm:hidden" />
+            <UntappedSources seat={seat} dense className="flex-nowrap @min-[21rem]:gap-x-1 max-sm:hidden" />
+            {timers}
             <div role="group" aria-label={`${owner}'s zones`} className="flex items-center gap-1">
-              {timers}
               {library}
-              {rest}
               {zones}
             </div>
             <div data-slot="pod-status" className="contents">
               {pool}
               {marksOfSeat}
             </div>
+            {rest}
           </div>
         ) : (
           <>
@@ -481,10 +495,10 @@ export const SeatPanel = memo(function SeatPanel({
             <div data-slot="pod-mana" className={cn(POD_LINE, POD_LINE_H)}>
               {lands}
               {/* A phone keeps the pod to its figures: the lands under it show what is untapped. */}
-              <UntappedSources seat={seat} className="flex-nowrap max-sm:hidden" />
+              <UntappedSources seat={seat} dense className="flex-nowrap @min-[21rem]:gap-x-1 max-sm:hidden" />
               {pool}
-              {timers}
               {rest}
+              {badged ? timers : null}
             </div>
           </>
         )}
@@ -524,6 +538,7 @@ export const SeatPanel = memo(function SeatPanel({
       <DamageChips chips={chips.damage} density="line" compact={chips.damage.length === 1} />
       {/* What keeps the seat from acting stands before its counts, so a short row still shows it. */}
       <PlayerEffectChips owner={owner} player={player} density="line" />
+      {badged ? <BlessingMark player={player} owner={owner} /> : null}
       <TaxChips chips={taxLoose} density="line" compact />
       <PlayerCounterChips owner={owner} player={player} density="line" />
       <RevealedChip owner={owner} player={player} density="line" />

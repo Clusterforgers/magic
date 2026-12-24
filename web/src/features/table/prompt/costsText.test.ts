@@ -1,6 +1,6 @@
-/** Goal: the optional costs of a spell are cut into words and mana symbols as the card prints them, their extra cost adds the mana of the chosen ones and lists the parts that are not mana, a second gift is refused with a reason, and the answer lists the chosen costs in ascending order. */
+/** Goal: the optional costs of a spell are cut into words and mana symbols as the card prints them, the lines that take or leave one name the whole cost where the server says it, their extra cost adds the mana of the chosen ones and lists the parts that are not mana, a second gift is refused with a reason, and the answer lists the chosen costs in ascending order. */
 import { describe, expect, it } from 'vitest'
-import type { OptionalCost } from '@/protocol/generated'
+import type { CostsOptions, OptionalCost } from '@/protocol/generated'
 import { cost } from '@/test-utils/mana'
 import {
   costKeysWords,
@@ -13,6 +13,9 @@ import {
   parseSymbol,
   refusal,
   SEAT_BASE,
+  wholeCost,
+  withCostLine,
+  withoutCostLine,
 } from './costsText'
 
 describe('labelPieces', () => {
@@ -127,5 +130,51 @@ describe('the words and the answer', () => {
   it('lists the chosen costs in ascending order', () => {
     expect(costsAnswer([SEAT_BASE + 1, 1, 0])).toEqual([0, 1, SEAT_BASE + 1])
     expect(costsAnswer([])).toEqual([])
+  })
+})
+
+describe('the whole cost', () => {
+  const options: CostsOptions = {
+    source: 1,
+    optional: [
+      { index: 0, label: 'Kicker {5}' },
+      { index: 2, label: 'Buyback {3}' },
+    ],
+    totals: [
+      { costs: [], mana: cost('{2}{U}{U}') },
+      { costs: [0], mana: cost('{7}{U}{U}') },
+      { costs: [0, 2], mana: cost('{10}{U}{U}') },
+    ],
+  }
+
+  it.each<[number[], string | undefined]>([
+    [[], '{2}{U}{U}'],
+    [[0], '{7}{U}{U}'],
+    [[2, 0], '{10}{U}{U}'],
+    [[2], undefined],
+  ])('finds the total of %j', (chosen, mana) => {
+    expect(wholeCost(options, chosen)).toEqual(mana === undefined ? undefined : cost(mana))
+  })
+
+  it.each<[string, string, string | undefined, string]>([
+    ['a kicker', 'Kicker {5}', '{7}{U}{U}', 'With kicker {7}{U}{U}'],
+    [
+      'a second part',
+      'Kicker {B}, Sacrifice a creature',
+      '{1}{B}',
+      'With kicker {1}{B}, Sacrifice a creature',
+    ],
+    ['a cost without mana', 'Gift to player 2', '{1}{B}', 'Gift to player 2, {1}{B} in all'],
+    ['no total', 'Kicker {5}', undefined, 'Kicker {5}'],
+  ])('takes %s', (_what, label, mana, line) => {
+    expect(withCostLine({ index: 0, label }, mana === undefined ? undefined : cost(mana))).toBe(line)
+  })
+
+  it.each<[string, string, string | undefined, string]>([
+    ['a kicker', 'Kicker {5}', '{2}{U}{U}', 'Without kicker {2}{U}{U}'],
+    ['a cost without mana', 'Gift to player 2', '{1}{B}', 'No extra cost {1}{B}'],
+    ['no total', 'Kicker {5}', undefined, 'No extra cost'],
+  ])('leaves %s', (_what, label, mana, line) => {
+    expect(withoutCostLine({ index: 0, label }, mana === undefined ? undefined : cost(mana))).toBe(line)
   })
 })

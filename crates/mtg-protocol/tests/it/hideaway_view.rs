@@ -156,6 +156,7 @@ fn only_the_owner_sees_which_card_was_hidden(#[values(2, 3, 4)] seats: usize) {
         let view = StateView::for_player(&after, *viewer);
         let object = view.objects.iter().find(|object| object.id == id).unwrap();
         assert_eq!(object.name == SECRET, *viewer == seat(0));
+        assert_eq!(object.exiled_until, None, "it stays when the land leaves");
         assert_eq!(
             names(&serde_json::to_value(&view).unwrap(), SECRET),
             *viewer == seat(0)

@@ -67,7 +67,7 @@ describe.each(TARGETS)('?prompt=%s', (prompt) => {
 const QUESTIONS = [
   { kind: 'YesNo', prompts: ['yesno', 'yesno-clock'] },
   { kind: 'ChooseOption', prompts: ['option', 'option-players', 'option-clock', 'reassemble'] },
-  { kind: 'ChooseMode', prompts: ['mode', 'mode-two', 'mode-trigger', 'mode-clock'] },
+  { kind: 'ChooseMode', prompts: ['mode', 'mode-barred', 'mode-two', 'mode-trigger', 'mode-clock'] },
 ] as const
 
 /** Answers the question in `line` as a person would: Yes, the first option or mode, or two modes, the second of which answers. */

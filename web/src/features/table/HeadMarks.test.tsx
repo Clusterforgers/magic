@@ -35,7 +35,7 @@ describe('HeadMarks', () => {
     const box = show(<HeadMarks id={ID} count={count} />, [card({ ...object, id: ID })])
     const marks = must(box.querySelector('[data-slot="head-marks"]'))
     const words = [...marks.querySelectorAll('[title]')].map((mark) => mark.getAttribute('title'))
-    const pile = /×\d+/.exec(marks.textContent)?.[0]
+    const pile = /×\d+/.exec(marks.querySelector('[data-slot="head-count"]')?.textContent ?? '')?.[0]
     expect([...words, ...(pile === undefined ? [] : [pile])].join(' ')).toBe(said)
   })
 

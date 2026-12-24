@@ -195,6 +195,10 @@ describe('the pictures of a one-line pod', () => {
       const faces = command.querySelectorAll('[data-thumb]').length
       expect(faces).toBeGreaterThan(0)
       expect(faces).toBeLessThanOrEqual(2)
+      // The face draws itself to these, so without them the picture is empty.
+      const thumb = must(command.querySelector<HTMLElement>('[data-thumb]'))
+      expect(thumb.style.getPropertyValue('--card-w')).toBe(thumb.style.width)
+      expect(thumb.style.getPropertyValue('--card-h')).toBe(thumb.style.height)
       for (const zone of ['graveyard', 'exile'] as const) {
         const chip = must(root.querySelector<HTMLButtonElement>(`[data-zone="${zone}"]`))
         expect(chip.querySelectorAll('[data-thumb]').length, zone).toBe(chip.disabled ? 0 : 1)

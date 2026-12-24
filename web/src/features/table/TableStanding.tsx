@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { usePlay } from '@/features/game/gameContext'
-import type { LastingView, PlayerView } from '@/protocol/generated'
+import type { LastingView, PlayerId, PlayerView } from '@/protocol/generated'
 import { useSourceLit } from './modifiers'
 import { useSeatNamer, useViewerSeat } from './names'
 import { lastingDetails } from './playerEffects'
@@ -26,14 +26,21 @@ function Line({ line, owner }: { line: StandingLine; owner: string | null }) {
       onPointerEnter={() => light(line.ids)}
       onPointerLeave={() => light([])}
     >
-      <span className="flex items-center gap-1.5 font-semibold">
+      <span className="flex flex-wrap items-center gap-x-1.5 font-semibold">
         {line.seat === undefined ? null : <SeatDot seat={line.seat} className="size-2" />}
         {line.title}
         {owner === null ? null : <span className="font-normal text-muted-foreground">{owner}</span>}
+        {line.until === '' ? null : (
+          <span data-slot="standing-until" className="ms-auto text-xs font-normal text-muted-foreground">
+            {line.until}
+          </span>
+        )}
       </span>
-      <span className="leading-snug text-muted-foreground">
-        <SymbolText text={line.text} />
-      </span>
+      {line.text === '' ? null : (
+        <span className="leading-snug">
+          <SymbolText text={line.text} />
+        </span>
+      )}
     </li>
   )
 }
@@ -55,6 +62,7 @@ export function TableStanding({ compact = false }: { compact?: boolean }) {
     [lasting, name, viewer, players],
   )
   const first = dayLine(day)
+  const whose = (seat: PlayerId) => (seat === viewer ? 'yours' : `${name(seat)}'s`)
   const light = useSourceLit((state) => state.light)
   if (first === null && lines.length === 0) return null
   const Sky = day === 'Night' ? Moon : Sun
@@ -73,7 +81,9 @@ export function TableStanding({ compact = false }: { compact?: boolean }) {
             className="shrink-0 gap-1.5 px-2 max-sm:w-11 max-sm:gap-0.5 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 pointer-coarse:min-w-11"
             aria-label={`On the table: ${words}`}
             title={[...(first === null ? [] : [first]), ...lines]
-              .map((line) => `${line.title}: ${line.text}`)
+              .map((line) =>
+                [`${line.title}:`, line.text, line.until].filter((part) => part !== '').join(' '),
+              )
               .join('\n')}
           />
         }
@@ -91,7 +101,7 @@ export function TableStanding({ compact = false }: { compact?: boolean }) {
         <ul aria-label="In effect now" className="grid max-h-[50vh] gap-2 overflow-y-auto text-sm">
           {first === null ? null : <Line line={first} owner={null} />}
           {lines.map((line) => (
-            <Line key={line.key} line={line} owner={line.seat === undefined ? null : name(line.seat)} />
+            <Line key={line.key} line={line} owner={line.seat === undefined ? null : whose(line.seat)} />
           ))}
         </ul>
         <RulesInStanding />

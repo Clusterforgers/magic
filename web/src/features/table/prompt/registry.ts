@@ -6,7 +6,6 @@ import { ChooseCostsPrompt } from './kinds/ChooseCosts'
 import { ChooseModePrompt } from './kinds/ChooseMode'
 import { ChooseNumberPrompt } from './kinds/ChooseNumber'
 import { ChooseOptionPrompt } from './kinds/ChooseOption'
-import { ChooseReplacementPrompt } from './kinds/ChooseReplacement'
 import { ChooseTargetsPrompt } from './kinds/ChooseTargets'
 import { DeclareAttackersPrompt } from './kinds/DeclareAttackers'
 import { DeclareBlockersPrompt } from './kinds/DeclareBlockers'
@@ -19,6 +18,7 @@ import { OrderTriggersPrompt } from './kinds/OrderTriggers'
 import { PayManaPrompt } from './kinds/PayMana'
 import {
   ChooseNamePrompt,
+  ChooseReplacementPrompt,
   LoopPrompt,
   P170aAssignSectorsPrompt,
   R509BlockPilesPrompt,

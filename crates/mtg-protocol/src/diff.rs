@@ -119,6 +119,8 @@ mod tests {
             chosen_secretly: false,
             chosen_object: None,
             exiled_with: Vec::new(),
+            exiled_until: None,
+            token_rules: Vec::new(),
             playable: Vec::new(),
         }
     }

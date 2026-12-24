@@ -141,7 +141,7 @@ describe('the foot stack of a picture', () => {
     const stack = foot('normal', 96)
     // 96 px wide is 134 px high: three lines, so one mark of one line and the sum of the other four in two.
     expect(texts(stack)).toEqual(['+3/+3 …'])
-    expect(texts(stack, 'card-grants-more')).toEqual(['+5/+1 …'])
+    expect(texts(stack, 'card-grants-more')).toEqual(['+5/+1 Reach …'])
   })
 
   it('has room for all five on a large face', () => {
@@ -204,14 +204,14 @@ describe('the preview', () => {
     const fixture = scene()
     const preview = await previewOf(fixture, must(hung(fixture.view, 'Rancor').attached_to))
     const items = within(
-      must(preview.querySelector<HTMLElement>('[data-slot="preview-attachments"]')),
+      must(preview.querySelector<HTMLElement>('[data-slot="preview-holds"]')),
     ).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual([
-      'Ethereal Armor: +3/+3, first strike',
-      'Rancor: +2/+0, trample',
-      'Spider Umbra: +1/+1, umbra armor, so it is not destroyed, reach',
-      'Bonesplitter: +2/+0',
-      'Lightning Greaves: haste, shroud',
+      'Attached: Ethereal Armor, +3/+3, first strike',
+      'Attached: Rancor, +2/+0, trample',
+      'Attached: Spider Umbra, +1/+1, umbra armor, so it is not destroyed, reach',
+      'Attached: Bonesplitter, +2/+0',
+      'Attached: Lightning Greaves, haste, shroud',
     ])
   })
 
@@ -219,9 +219,9 @@ describe('the preview', () => {
     const fixture = scene()
     const preview = await previewOf(fixture, must(hung(fixture.view, 'Pacifism').attached_to))
     const [item] = within(
-      must(preview.querySelector<HTMLElement>('[data-slot="preview-attachments"]')),
+      must(preview.querySelector<HTMLElement>('[data-slot="preview-holds"]')),
     ).getAllByRole('listitem')
-    expect(item?.textContent).toMatch(/^\S+'s Pacifism: can't attack or block$/)
+    expect(item?.textContent).toMatch(/^PAttached by \S+Pacifismcan't attack or block$/)
   })
 
   it('names the host of an attachment and what it gives it', async () => {
@@ -229,16 +229,16 @@ describe('the preview', () => {
     const rancor = hung(fixture.view, 'Rancor')
     const host = must(fixture.view.objects.find((o) => o.id === rancor.attached_to))
     const preview = await previewOf(fixture, rancor.id)
-    expect(must(preview.querySelector('[data-slot="preview-host"]'))).toHaveTextContent(
-      `Attached to ${host.name}, giving +2/+0, trample.`,
-    )
-    expect(preview.querySelector('[data-slot="preview-attachments"]')).toBeNull()
+    const tiles = [...preview.querySelectorAll('[data-hold]')]
+    expect(tiles.map((tile) => tile.textContent)).toEqual([
+      `${host.name.charAt(0)}Attached to${host.name}+2/+0, trample`,
+    ])
   })
 
   it('names the player a Curse enchants and says an Equipment on no host waits', async () => {
     const fixture = scene()
     const named = (name: string) => must(fixture.view.objects.find((o) => o.name === name)).id
-    expect(await previewOf(fixture, named('Curse of Opulence'))).toHaveTextContent(/Enchants \S+\./)
+    expect(await previewOf(fixture, named('Curse of Opulence'))).toHaveTextContent(/Enchants\s*\S+/)
   })
 
   it('says an Equipment on no host is not attached', async () => {

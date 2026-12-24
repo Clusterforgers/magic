@@ -1,12 +1,13 @@
 /** Goal: `?prompt=replacement|replacement-two|scry|scry-one|scry-order|scry-bottom|put-back` and the clocks give the viewer, at every seat count, a decision the wire parser accepts whose cards (the library cards of a scry, the hand cards put back, the sources of the effects) are in the view, and each is drawn on the dev table and answered, which clears it. */
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
 import { GameTable } from '@/features/table/GameTable'
 import { TableOptionsContext } from '@/features/table/tableOptions'
 import { parseMessage } from '@/net/parse'
 import { must } from '@/test-utils/batches'
+import { preloadRarePrompts } from '../prompt/rarePrompts'
 import { fixtureGame } from './devGame'
 
 /** The prompt, the decision it asks and the button that answers it. */
@@ -23,6 +24,9 @@ const PROMPTS = [
   ['scry-bottom', 'OrderCards', 3],
   ['put-back', 'OrderCards', 2],
 ] as const
+
+// The table loads the replacement prompt once it is idle; the tests draw it at once.
+beforeAll(preloadRarePrompts)
 
 describe.each(PROMPTS)('?prompt=%s', (prompt, name, count) => {
   it.each([2, 4, 12])('faces %s with its cards in the view at %i seats', (seats) => {

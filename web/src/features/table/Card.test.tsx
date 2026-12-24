@@ -163,8 +163,9 @@ describe('permanent state is drawn as words, not colour alone', () => {
 
   it('says every state at once when there are several', () => {
     const { container } = renderCard({ object: permanent({ tapped: true, summoning_sick: true, damage: 1 }) })
-    for (const label of ['Tapped', 'Sick', '1 dmg'])
-      expect(within(face(container)).getByText(label)).toBeInTheDocument()
+    // Three words are wider than the one row of a card on its side, so each is its sign with the same words.
+    const signs = [...face(container).querySelectorAll('[data-slot="card-status"][data-glyph]')]
+    expect(signs.map((sign) => sign.getAttribute('title'))).toEqual(['Tapped', 'Summoning sick', '1 damage'])
   })
 
   it.each([

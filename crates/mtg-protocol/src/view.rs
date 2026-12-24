@@ -98,6 +98,14 @@ pub struct CopyView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub of: Option<ObjectId>,
+    /// The name printed on the card, while it is another than the name it copies; left out for a token and a face-down permanent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub printed: Option<String>,
+    /// That printed card, for a client to find its picture; left out with `printed` and for a card the game has no record of.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub printed_identity: Option<CardIdentity>,
 }
 
 /// What a triggered ability on the stack triggered on, so copies of one trigger can be told apart: the players and
@@ -573,6 +581,16 @@ pub struct ObjectView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ObjectId>>", optional)]
     pub exiled_with: Vec<ObjectId>,
+    /// The permanent whose leaving brings a card in exile back ("until ~ leaves the battlefield"); public like the exile,
+    /// left out for a card that stays there and for any object that is not in exile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub exiled_until: Option<ObjectId>,
+    /// What a token or an emblem says besides its keywords and `activated`, a line for each ability in the card writer's
+    /// words; left out for a printed card, whose text a client finds by `identity`, and while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<String>>", optional)]
+    pub token_rules: Vec<String>,
     /// Who may play a card in exile, what lets them and until when; left out for a card nobody may play and for any
     /// object that is not in exile.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -626,8 +644,8 @@ pub struct LastingView {
     #[serde(default, skip_serializing_if = "is_false")]
     #[ts(as = "Option<bool>", optional)]
     pub waits: bool,
-    /// What the trigger does in the words of its card; left out for a rule, for a source the viewer may not identify and
-    /// where the card writer has no words.
+    /// What the trigger or the rule does in the words of its card; left out for a source the viewer may not identify and
+    /// where neither the card writer nor the card has words for it alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub text: Option<String>,

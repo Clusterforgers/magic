@@ -1,4 +1,4 @@
-//! Goal: a seat that is not the active player has the response clock on the decisions the effects of spells and abilities ask it (the targets of a trigger or a spell, the order of its triggers) and the active player has none; at the deadline the server answers through the normal path with the safe answer (no target, which removes a trigger and takes a spell back; the triggers in the order they triggered), a late answer is stale, and an answer in time stops the clock; a trigger with one legal target takes it unasked, and so do the triggers of a seat that chose the order they triggered, unless the seat is in Full Control.
+//! Goal: a seat that is not the active player has the response clock on the decisions the effects of spells and abilities ask it (the targets of a trigger or a spell, the order of its triggers) and the active player has none; at the deadline the server answers through the normal path with the safe answer (no target, which removes a trigger and takes a spell back; the triggers in the order they triggered), a late answer is stale, and an answer in time stops the clock; questions asked as one are all answered when it runs out; a trigger with one legal target takes it unasked, and so do the triggers of a seat that chose the order they triggered, unless the seat is in Full Control.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -11,6 +11,7 @@ use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{Target, TargetChoice, TriggersChoice};
 use mtg_engine::decision::{PayChoice, PriorityAction};
+use mtg_engine::events::ZoneCause;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Answer, Decision, DecisionKind, Event, GameSetup, GameState};
 use mtg_protocol::{
@@ -590,4 +591,59 @@ async fn triggers_go_on_in_the_order_they_triggered_unasked_when_the_seat_chose_
         )),
         "the triggers went on in the order they triggered"
     );
+}
+
+/// "When this dies, for each creature you control, sacrifice it unless you pay 4 life."
+const TOLL: &str = r#"{"RepeatEach":{"over":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"as":"each",
+    "effects":[{"Pay":{"cost":[{"PayLife":4}],"unpaid":[{"Sacrifice":{"filter":[{"Is":{"Bound":"each"}}]}}]}}]}}"#;
+
+#[rstest]
+#[case::alone(0)]
+#[case::two_asked_as_one(1)]
+#[case::four_asked_as_one(3)]
+#[tokio::test(start_paused = true)]
+async fn the_expiry_answers_every_question_that_is_asked_as_one(#[case] more: usize) {
+    let toll = trigger(when::this_dies(), vec![serde_json::from_str(TOLL).unwrap()]);
+    let mut others = vec![creature_with("Toll", vec![toll])];
+    others.extend((0..more).map(|_| free_creature("Bear", 1, 1)));
+    let setup = table(others, false);
+    let keeper = object_named(&setup, "Toll");
+    let (handle, store) = spawn(setup);
+    let mut clients = join_and_ready(&handle).await;
+    burn_the_victim(&handle, &mut clients, keeper).await;
+
+    let (_, decision, left) = decision_of(&mut clients[1]).await;
+    assert!(
+        matches!(
+            decision.kind,
+            DecisionKind::YesNo(_) | DecisionKind::ChooseOption(_)
+        ),
+        "seat 1 is asked for the toll, got {decision:?}"
+    );
+    assert_eq!(left, Some(10_000));
+    let events = handle.status().await.unwrap().events;
+    clients[1].drain();
+
+    tokio::time::advance(RESPONSE).await;
+    moved_past(&handle, events).await;
+    quiet(&handle).await;
+    let logged = store.inner().load(game_id(1)).await.unwrap();
+    let given_up = logged
+        .iter()
+        .filter(|e| {
+            matches!(
+                e,
+                Event::ZoneChanged {
+                    cause: ZoneCause::Sacrificed,
+                    ..
+                }
+            )
+        })
+        .count();
+    assert_eq!(given_up, more + 1, "one deadline settles every card");
+    let again = clients[1].drain().iter().any(|m| {
+        matches!(m, ServerMessage::Decision { decision, .. }
+            if matches!(decision.kind, DecisionKind::YesNo(_) | DecisionKind::ChooseOption(_)))
+    });
+    assert!(!again, "nothing is asked twice");
 }

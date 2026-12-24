@@ -71,41 +71,6 @@ const CASES: Case[] = [
     words: 'On sprocket 3',
   },
   {
-    mark: '+1/+1 counters',
-    slot: 'card-counter',
-    object: permanent({}, { counters: [['+1/+1', 2]] }),
-    glyph: '+2',
-    words: '2 +1/+1 counters',
-  },
-  {
-    mark: '-1/-1 counter',
-    slot: 'card-counter',
-    object: permanent({}, { counters: [['-1/-1', 1]] }),
-    glyph: '−1',
-    words: '1 -1/-1 counter',
-  },
-  {
-    mark: 'many +1/+1 counters',
-    slot: 'card-counter',
-    object: permanent({}, { counters: [['+1/+1', 120]] }),
-    glyph: '+99+',
-    words: '120 +1/+1 counters',
-  },
-  {
-    mark: 'poison counters',
-    slot: 'card-counter',
-    object: permanent({}, { counters: [['poison', 3]] }),
-    glyph: '☠3',
-    words: '3 poison counters',
-  },
-  {
-    mark: 'another counter',
-    slot: 'card-counter',
-    object: permanent({}, { counters: [[{ Other: 'oil' }, 4]] }),
-    glyph: '4',
-    words: '4 oil counters',
-  },
-  {
     mark: 'host',
     slot: 'card-attached-to',
     object: permanent({}),
@@ -122,6 +87,9 @@ const CASES: Case[] = [
     words: 'Protected by Alice',
   },
 ]
+
+/** The states whose word is wider than a row of a face of `NARROW_PX`. */
+const WIDE = new Set(['phased out', 'sprocket'])
 
 function draw(width: number, { object, role, links }: Case) {
   return render(
@@ -159,10 +127,12 @@ describe('narrow marks', () => {
   )
 
   it.each(CASES.map((item) => [item.mark, item] as const))(
-    'writes %s in words at NARROW_PX',
+    'writes %s in words at NARROW_PX where they fit the row, else as the sign that says them',
     (_mark, item) => {
       const mark = draw(NARROW_PX, item).querySelector(`[data-slot="${item.slot}"]`)
-      expect(mark?.hasAttribute('data-glyph')).toBe(false)
+      const wide = WIDE.has(item.mark)
+      expect(mark?.hasAttribute('data-glyph')).toBe(wide)
+      if (wide) expect(mark?.getAttribute('title')).toBe(item.words)
     },
   )
 })

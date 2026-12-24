@@ -1,113 +1,143 @@
 /**
- * The room a text face has for its marks. The box of a card shrinks with its zone and the type never does, so the name,
- * the cost, the type line and the stat box can leave the marks a sliver; the lines that say least give way first.
+ * The room a card has for its marks, in px (pure): the height of what a text face draws beside them, which of it gives
+ * way so that they stand whole, and the rows that marks take. The box of a card shrinks with its zone and the type never
+ * does, so a small face cannot hold everything; a card in play tells its state before its type and cost.
  */
 
-/** The height of one row of marks in px: a chip in words or a glyph. */
-export const MARK_ROW_PX = 17
+/** The height of a row of marks: a mark of 16 px and the gap under it. */
+export const MARK_ROW_PX = 18
+/** The gap between two marks, across and down. */
+export const MARK_GAP_PX = 2
 
-// The face's border and the padding over the name less the gap under the last row, then the margins and padding of the slot the marks lie in.
-const EDGE_PX = 5
-const SLOT_PX = 8
-const TEXT_LINE_PX = 15
-const COST_PX = 18
-const STAT_PX = 17
-/** The most lines a type line or a keyword line takes. */
-const MOST_LINES = 2
-
-/** The most rows of marks the other lines make room for. */
-const MOST_ROWS = 2
-
-/** What a face draws beside its marks. */
-export interface FaceParts {
-  /** The height of the face in px. */
-  height: number
-  /** How many lines its mana cost takes: 0 for none. */
-  cost: number
-  /** Whether it draws a line of keywords. */
-  keywords: boolean
-  /** How many rows its marks would take: 0 for none. */
-  marks: number
+/** A mark in its row: how wide it is, and how many rows high where its words take two lines. */
+export interface MarkBox {
+  px: number
+  lines?: number
 }
 
-/** The lines each part of a face may take. */
-export interface FaceLines {
+/** Marks laid into rows `span` px wide, each filled as far as it goes and as high as its highest mark: how many rows, and the px left in the last. */
+export function flowOf(marks: readonly MarkBox[], span: number): { rows: number; left: number } {
+  let rows = 0
+  let high = 0
+  let left = span
+  for (const { px, lines = 1 } of marks) {
+    if (high > 0 && px + MARK_GAP_PX <= left) {
+      left -= px + MARK_GAP_PX
+      high = Math.max(high, lines)
+    } else {
+      rows += high
+      high = lines
+      left = span - px
+    }
+  }
+  return { rows: rows + high, left }
+}
+
+/** The rows that `marks` take in a slot `span` px wide. */
+export const rowsOf = (marks: readonly MarkBox[], span: number): number => flowOf(marks, span).rows
+
+// The share of a picture's height that the marks at its foot may take.
+const FOOT_SHARE = 0.4
+
+/** The rows of marks at the foot of a picture `height` px high, one at least. */
+export function footRows(height: number): number {
+  return Math.max(1, Math.floor((height * FOOT_SHARE + MARK_GAP_PX) / MARK_ROW_PX))
+}
+
+// The borders of a face, the padding over its name, the margins and padding of the slot, less the gap under the last row.
+const FRAME_PX = 8
+// The slot of a low face has no margin nor padding at its top and foot.
+const LOW_FRAME_PX = 4
+const LINE_PX = 15
+const COST_PX = 18
+// The line height of the name (`leading-tight`) and of the number at the foot (`leading-snug`) by their text size.
+const NAME_LINE = 1.25
+const STAT_LINE = 1.375
+
+/** What a text face draws beside its marks. */
+export interface FaceWants {
+  /** The height of the face. */
+  height: number
+  /** The text size of its name and its number. */
+  namePx: number
+  /** How many lines its name takes. */
+  nameLines: number
+  /** How many lines its mana cost takes, 0 for none. */
+  costLines: number
+  /** The cost is still to be paid (a card in a hand), so it stays. */
+  pays: boolean
+  /** It draws a type line. */
+  type: boolean
+  /** It draws a line of keywords. */
+  keywords: boolean
+  /** The height of its foot without the number, which `stat` adds. */
+  foot: number
+  stat: boolean
+  /** A face on its side too low for the margins of the slot (`LOW_FACE_PX`). */
+  low: boolean
+  /** The rows its marks take, and the fewest that hold the least of each. */
+  rows: number
+  least: number
+}
+
+/** The lines of each part a face draws, and the rows of marks that fit whole beside them. */
+export interface FaceRoom {
   name: number
-  type: number
-  keywords: number
-  /** How many rows of marks fit whole under those lines. */
+  type: 0 | 1 | 2
+  keywords: 0 | 1 | 2
+  cost: boolean
   rows: number
 }
 
+type Step = Omit<FaceRoom, 'name' | 'rows'>
+
+// From the whole face to its marks alone: what a player needs least in play goes first.
+const STEPS: readonly Step[] = [
+  { type: 1, keywords: 1, cost: true },
+  { type: 0, keywords: 1, cost: true },
+  { type: 0, keywords: 1, cost: false },
+  { type: 0, keywords: 0, cost: false },
+]
+const WHOLE: Step = { type: 2, keywords: 2, cost: true }
+
 /**
- * The lines of a standing face that draws every part: as many as there are where it has no mark, else the most that
- * leave the marks their rows, `MOST_ROWS` of them at most. Keywords give way first (the preview has them), then the type line, then a second line of
- * the name.
+ * The parts that fit beside the marks. A face without marks leaves out only what it would cut; else the second lines go first, then the type, the
+ * cost and the keywords, each only while the marks have too few rows. The name is worth more than fuller marks, so its
+ * second line goes only where they would not even stand in their fewest rows.
  */
-export function faceLines({ height, cost, keywords, marks }: FaceParts): FaceLines {
-  const wanted = keywords ? MOST_LINES : 0
-  const steps: [number, number, number][] = [
-    [MOST_LINES, MOST_LINES, wanted],
-    [MOST_LINES, 1, Math.min(1, wanted)],
-    [MOST_LINES, 1, 0],
-    [MOST_LINES, 0, 0],
-    [1, 0, 0],
-  ]
-  const rowsOf = ([name, type, words]: [number, number, number]): number => {
-    const taken = EDGE_PX + SLOT_PX + STAT_PX + cost * COST_PX + (name + type + words) * TEXT_LINE_PX
-    return Math.max(0, Math.floor((height - taken) / MARK_ROW_PX))
-  }
-  const first = steps[0] as [number, number, number]
-  // The whole name is worth more than a second row, so its second line goes only for the first one.
-  const last = steps[steps.length - 1] ?? first
-  const named = steps.slice(0, -1)
-  const wants = Math.min(marks, MOST_ROWS, Math.max(1, ...named.map(rowsOf)))
-  const kept = marks === 0 ? first : (named.find((step) => rowsOf(step) >= wants) ?? last)
-  return { name: kept[0], type: kept[1], keywords: kept[2], rows: rowsOf(kept) }
+export function faceRoom(wants: FaceWants): FaceRoom {
+  const spare = (name: number, { type, keywords, cost }: Step): number =>
+    wants.height -
+    (wants.low ? LOW_FRAME_PX : FRAME_PX) -
+    wants.foot -
+    (wants.stat ? wants.namePx * STAT_LINE : 0) -
+    name * wants.namePx * NAME_LINE -
+    LINE_PX * ((wants.type ? type : 0) + (wants.keywords ? keywords : 0)) -
+    COST_PX * (cost || wants.pays ? wants.costLines : 0)
+  const free = (name: number, step: Step): number => Math.max(0, Math.floor(spare(name, step) / MARK_ROW_PX))
+  const face = (name: number, step: Step): FaceRoom => ({
+    ...step,
+    cost: step.cost || wants.pays,
+    name,
+    rows: free(name, step),
+  })
+  const { nameLines } = wants
+  const fits = (step: Step): boolean =>
+    wants.rows === 0 ? spare(nameLines, step) >= -MARK_GAP_PX : free(nameLines, step) >= wants.rows
+  const found = [WHOLE, ...STEPS].find(fits)
+  if (found !== undefined) return face(nameLines, found)
+  const least = STEPS[STEPS.length - 1] ?? WHOLE
+  return face(free(nameLines, least) >= wants.least ? nameLines : 1, least)
 }
 
-/**
- * A face on its side is low: up to this height its marks stand beside the stat box as signs, since the row over it
- * would be cut.
- */
+/** A face on its side is low: up to this height it has a row of marks only without the margins of its slot, else none. */
 export const LOW_FACE_PX = 72
-
-/** A face on its side lower than this has no room for a sign beside its name; lying down says that it is tapped. */
+/** A face on its side lower than this has no line of its own for its number, which lies over its corner. */
+export const LOWEST_FACE_PX = 40
+/** A face on its side lower than this has no room for a sign beside its number; lying down says that it is tapped. */
 export const LEAST_SIGN_PX = 31
 
-// A digit or a letter of the 12 px marks, and the padding of a mark.
-const CHAR_PX = 6.4
-const MARK_PADDING_PX = 8
-
-/** How wide (px) a mark of the 12 px text writes `text`, never less than it is. */
-export function markWidth(text: string): number {
-  return Math.ceil(text.length * CHAR_PX + MARK_PADDING_PX)
-}
-
-/** How wide (px) the power and toughness box over a picture is. */
+/** How wide the power and toughness box over a picture is. */
 export function statWidth(text: string): number {
   return Math.ceil(text.length * 7.5 + 14)
-}
-
-// The gap between two marks, across and down.
-const GAP_PX = 4
-
-/**
- * How many rows marks in these words take in a slot `width` px wide: a mark that does not fit starts a new row, and one
- * wider than the slot breaks onto a second line.
- */
-export function wordRows(words: readonly string[], width: number): number {
-  let rows = words.length > 0 ? 1 : 0
-  let used = 0
-  for (const word of words) {
-    const whole = markWidth(word)
-    const wide = Math.min(whole, width)
-    if (used > 0 && used + GAP_PX + wide > width) {
-      rows += 1
-      used = 0
-    }
-    used += (used > 0 ? GAP_PX : 0) + wide
-    if (whole > width) rows += 1
-  }
-  return rows
 }

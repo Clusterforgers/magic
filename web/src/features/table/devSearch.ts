@@ -114,6 +114,8 @@ export interface DevSearch {
   counters?: true
   /** `1` adds the scene of what resolved abilities leave behind (`dev/doingScene.ts`): chosen values, cards held in exile or playable from it, restrictions, stolen cards, waiting triggers and the marks of a player. */
   doing?: true
+  /** One permanent for each thing a card can hold or stand for (`dev/holdsScene.ts`). */
+  holds?: true
   /** What the top bar says stands for the whole table: `day` or `night`, then how many rules last (0 to 24): `night`, `day3`, `12`. */
   standing?: string
   /** `long` gives every seat a name as long as one may be, to look at what a name pushes away. */
@@ -252,6 +254,7 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
         : undefined,
     reveal: search.reveal === true || search.reveal === 1 || search.reveal === '1' ? true : undefined,
     counters: search.counters === true || search.counters === 1 || search.counters === '1' ? true : undefined,
+    holds: search.holds === true || search.holds === 1 || search.holds === '1' ? true : undefined,
     doing: search.doing === true || search.doing === 1 || search.doing === '1' ? true : undefined,
     // The router reads a bare number as one.
     standing: /^(day|night)?(1?\d|2[0-4])?$/.test(String(search.standing ?? ''))

@@ -199,7 +199,7 @@ export function proposalNote(
   return `Pays ${parts.length === 0 ? 'nothing' : andList(parts)}.${otherUses(whole, nameOf, isCreature)}`
 }
 
-/** What a proposed payment uses that has another use, said in words: a permanent given up, a creature tapped. */
+/** What a proposed payment uses that has another use, said in words: a permanent given up, a creature or a land with an ability tapped. */
 function otherUses(
   whole: Whole,
   nameOf: (id: ObjectId) => string,
@@ -216,9 +216,15 @@ function otherUses(
     const { object } = spend.option.source
     return !gone.includes(object) && isCreature(object) ? [object] : []
   })
+  const able = whole.spends.flatMap((spend) => {
+    if (spend.kind !== 'tap' || spend.option.other_use !== true || spend.option.tapless === true) return []
+    const { object } = spend.option.source
+    return gone.includes(object) || tapped.includes(object) ? [] : [object]
+  })
   const uses = [
     ...(gone.length === 0 ? [] : [`uses up ${namesOf(gone, nameOf)}`]),
     ...(tapped.length === 0 ? [] : [`taps ${namesOf(tapped, nameOf)}`]),
+    ...(able.length === 0 ? [] : [`taps ${namesOf(able, nameOf)}, which can do more than make mana`]),
   ]
   return uses.length === 0 ? '' : ` It ${uses.join(' and ')}.`
 }

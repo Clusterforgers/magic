@@ -1,10 +1,13 @@
 import type { CoachMark } from '@/features/learn/anchors'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import type { BossSatchelView, ObjectId } from '@/protocol/generated'
+import { usePlay } from '@/features/game/gameContext'
 import { CardRow } from './CardRow'
+import { exileGroups, holdersOf } from './exileGroups'
+import { useSeatNamer, useViewerSeat } from './names'
 import { SatchelMarks } from './campaign/SatchelMarks'
 import { LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
 import type { ChipDensity } from './PodParts'
@@ -12,7 +15,7 @@ import { cardCount, legalWords, zoneLabel, zoneOpenLabel, zoneTitle, ZONE_NAME }
 import type { ZoneKey } from './podFigures'
 import { usePreviewStore } from './preview'
 import { useLegalCount } from './prompt/marks'
-import { TopFace } from './TopFace'
+import { thumbBox, TopFace } from './TopFace'
 import { useClosesOnPlay } from './useClosesOnPlay'
 
 /** The zones whose cards a pod lists in a dialog: the public ones, and another seat's hand the viewer sees (a teammate's). */
@@ -36,6 +39,42 @@ function LegalLine({ ids }: { ids: readonly ObjectId[] }) {
   return legal === 0 ? null : <> {legalWords(legal)}.</>
 }
 
+/** The cards of an exile pile, most recent first, under who may play them and what holds them (`exileGroups`). */
+function ExileRows({ ids, label }: { ids: readonly ObjectId[]; label: string }) {
+  const name = useSeatNamer()
+  const viewer = useViewerSeat()
+  const objectsById = usePlay((state) => state.objectsById)
+  const groups = useMemo(() => {
+    const holders = holdersOf(Object.values(objectsById))
+    return exileGroups(
+      ids.map((id) => objectsById[id] ?? { id }),
+      { name, viewer, holder: (id) => holders.get(id) },
+    )
+  }, [ids, objectsById, name, viewer])
+  const [first] = groups
+  if (first === undefined) return null
+  if (first.title === '') return <CardRow ids={first.ids} label={label} size="normal" />
+  // Small groups stand side by side, so a pile of many groups needs little scrolling.
+  return (
+    <div className="flex flex-wrap items-start gap-x-6 gap-y-3 max-sm:gap-x-4">
+      {groups.map((group) => (
+        <section key={group.key} data-slot="exile-group" className="max-w-full">
+          {/* On a phone the heading of one card is narrow, so two such groups share a row. */}
+          <h3
+            className={cn(
+              'max-w-72 text-sm font-semibold text-balance',
+              group.ids.length === 1 && 'max-sm:max-w-34',
+            )}
+          >
+            {group.title}
+          </h3>
+          <CardRow ids={group.ids} label={group.title} size="normal" />
+        </section>
+      ))}
+    </div>
+  )
+}
+
 /** The list of every card of a zone, most recent first, in a dialog, which closes once a card in it is played. */
 export function ZoneDialog({ zone, owner, ids, marks, open, onOpenChange }: ZoneDialogProps) {
   const preview = usePreviewStore()
@@ -46,6 +85,9 @@ export function ZoneDialog({ zone, owner, ids, marks, open, onOpenChange }: Zone
     if (!next) preview.dismiss()
   }
   const closes = useClosesOnPlay(open, () => change(false))
+  // A hand keeps its own order; a pile lists its most recent card first.
+  const shown = useMemo(() => (zone === 'hand' ? ids : [...ids].reverse()), [zone, ids])
+  const label = `${owner}'s ${name} cards`
   return (
     <Dialog open={open} onOpenChange={change}>
       <DialogContent {...closes}>
@@ -64,13 +106,12 @@ export function ZoneDialog({ zone, owner, ids, marks, open, onOpenChange }: Zone
             </>
           )}
         </DialogDescription>
-        {/* A hand keeps its own order; a pile lists its most recent card first. */}
         <div data-slot={zone === 'hand' ? 'their-hand' : undefined} className="contents">
-          <CardRow
-            ids={zone === 'hand' ? ids : [...ids].reverse()}
-            label={`${owner}'s ${name} cards`}
-            size="normal"
-          />
+          {zone === 'exile' ? (
+            <ExileRows ids={shown} label={label} />
+          ) : (
+            <CardRow ids={shown} label={label} size="normal" />
+          )}
         </div>
         {zone === 'satchel' && marks !== undefined && marks.length > 0 ? (
           <SatchelMarks cards={marks} />
@@ -93,8 +134,8 @@ interface ZoneButtonProps {
   className?: string
   /** A boss's Satchel cards with their reusable or once marks, listed in the dialog. */
   marks?: readonly BossSatchelView[]
-  /** Draws the top card (the commanders) as a small picture beside the figures: the one-line pod's. */
-  thumbs?: boolean
+  /** Draws the top card (the commanders) as a small picture beside the figures: the one-line pod's, `wide` for a wide one alone. */
+  thumbs?: boolean | 'wide'
   /** The coach's anchor of the button, if any. */
   coach?: CoachMark | undefined
 }
@@ -103,26 +144,25 @@ const NONE: readonly ObjectId[] = []
 
 /** The width of the small pictures a one-line pod draws beside its zone chips, in px. */
 const THUMB_PX = 20
-const THUMB_H = Math.round(THUMB_PX * 1.4)
 /** The most cards a chip pictures: the top card, or both commanders of a partner pair. */
 const THUMB_CARDS = 2
 
 /** The top card of a zone (the commanders of the command zone) as small pictures, partners overlapping. */
-function Thumbs({ zone, ids }: { zone: ListedZone; ids: readonly ObjectId[] }) {
+function Thumbs({ zone, ids, wide }: { zone: ListedZone; ids: readonly ObjectId[]; wide: boolean }) {
   const shown = zone === 'command' ? ids.slice(0, THUMB_CARDS) : ids.slice(-1)
   if (shown.length === 0) return null
   return (
     <span
       aria-hidden="true"
       data-slot="zone-thumbs"
-      className="pointer-events-none flex shrink-0 items-center"
+      className={cn('pointer-events-none flex shrink-0 items-center', wide && '@max-md:hidden')}
     >
       {shown.map((id, at) => (
         <span
           key={id}
           data-thumb={id}
           className={cn('relative block overflow-hidden rounded-[3px]', at > 0 && '-ml-2.5')}
-          style={{ width: THUMB_PX, height: THUMB_H }}
+          style={thumbBox(THUMB_PX)}
         >
           <TopFace id={id} width={THUMB_PX} />
         </span>
@@ -167,12 +207,12 @@ export function ZoneButton({
         className={cn(
           'min-w-0 text-xs',
           line ? 'gap-0.5 px-0.5' : 'gap-1 px-1.5',
-          thumbs && 'h-auto py-px',
+          thumbs !== false && 'h-auto py-px',
           legal > 0 && cn('relative', LEGAL_RING),
           className,
         )}
       >
-        {thumbs ? <Thumbs zone={zone} ids={ids} /> : null}
+        {thumbs === false ? null : <Thumbs zone={zone} ids={ids} wide={thumbs === 'wide'} />}
         <Icon aria-hidden="true" className={line ? 'size-3.5' : 'size-4'} />
         <span aria-hidden="true" className="tabular-nums">
           {ids.length}

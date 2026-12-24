@@ -33,7 +33,9 @@ async function scene(page: Page, query: string, { theme, pictures, size }: Look)
   await page.setViewportSize(size)
   await page.goto(`/dev/table?${query}${pictures ? '&cards=real' : ''}`)
   await expect(page.locator('[data-seat-area]').first()).toBeVisible()
-  if (pictures) await expect(page.locator('[data-slot="card-picture"]').first()).toBeVisible()
+  // A narrow pod keeps the pictures of its chips hidden.
+  if (pictures)
+    await expect(page.locator('[data-slot="card-picture"]').filter({ visible: true }).first()).toBeVisible()
   await tagAsked(page)
 }
 
@@ -58,6 +60,8 @@ const SCENES: [string, string, MarkName[]][] = [
   ['a trigger that asks', 'seats=2&turn=you&prompt=ask-may', ['asking']],
   ['a turn with a choice of plays', 'seats=4&prompt=priority-main', ['legal', 'turnFrame']],
   ['a boss fight', 'boss=0&rework=2', ['turnFrame']],
+  ['cards that hold something', 'seats=2&holds=1', ['status', 'doing', 'grant', 'foreign']],
+  ['cards that are doing something', 'seats=4&doing=1', ['status', 'doing', 'counter', 'pile']],
 ]
 
 const LOOKS: Look[] = [
