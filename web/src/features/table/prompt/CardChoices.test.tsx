@@ -12,9 +12,17 @@ const find = (test: (object: ObjectView) => boolean): ObjectView => must(fixture
 const inGraveyard = (object: ObjectView): boolean =>
   typeof object.zone === 'object' && 'Graveyard' in object.zone && object.owner === 1
 const spell = find((object) => object.zone === 'Stack' && object.controller === 1)
-const buried = find(inGraveyard)
+const dead = find(inGraveyard)
 const exiled = find((object) => object.zone === 'Exile')
 const hand = must(fixture.view.players[0]?.hand.cards)
+/** Copies of the hand's cards in the graveyard, which the table does not draw, so the window shows them. */
+const buried = (ids: readonly ObjectId[]): ObjectId[] =>
+  ids.map((id) => {
+    const copy = must(fixture.view.objects.find((object) => object.id === id))
+    fixture.view.objects.push({ ...copy, id: id + 100_000, zone: { Graveyard: 0 } })
+    return id + 100_000
+  })
+const listed = buried(hand)
 const source = find((object) => object.zone === 'Battlefield' && object.controller === 1).id
 const nameOf = (id: ObjectId): string => must(fixture.view.objects.find((object) => object.id === id)).name
 
@@ -44,7 +52,7 @@ describe('the size of a tile', () => {
 })
 
 describe('targets the table does not draw', () => {
-  const legal: Target[] = [spell.id, buried.id, exiled.id].map((id) => ({ Object: { id, counter: 0 } }))
+  const legal: Target[] = [spell.id, dead.id, exiled.id].map((id) => ({ Object: { id, counter: 0 } }))
   const mount = () =>
     renderDecision({
       ChooseTargets: {
@@ -64,7 +72,8 @@ describe('targets the table does not draw', () => {
     const group = screen.getByRole('group', { name: 'Legal targets' })
     const cards = within(group).getAllByRole('button')
     expect(cards.map((card) => card.getAttribute('data-candidate'))).toEqual(
-      [spell.id, buried.id, exiled.id].map(String),
+      // Your own first: the window stands in runs by the seat that controls the cards.
+      [exiled.id, spell.id, dead.id].map(String),
     )
     for (const card of cards) expect(card.querySelector('[data-slot="card-face"]')).not.toBeNull()
   })
@@ -74,10 +83,10 @@ describe('targets the table does not draw', () => {
     const card = must(
       screen
         .getByRole('group', { name: 'Legal targets' })
-        .querySelector<HTMLElement>(`[data-candidate="${buried.id}"]`),
+        .querySelector<HTMLElement>(`[data-candidate="${dead.id}"]`),
     )
     fireEvent.click(card)
-    expect(shown()).toContain(buried.name)
+    expect(shown()).toContain(dead.name)
     expect(card).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -86,7 +95,7 @@ describe('targets the table does not draw', () => {
     const card = must(
       screen
         .getByRole('group', { name: 'Legal targets' })
-        .querySelector<HTMLElement>(`[data-candidate="${buried.id}"]`),
+        .querySelector<HTMLElement>(`[data-candidate="${dead.id}"]`),
     )
     fireEvent.click(card)
     expect(preview()).not.toBeNull()
@@ -97,9 +106,10 @@ describe('targets the table does not draw', () => {
 
 describe('cards chosen from a list', () => {
   const mount = () =>
-    renderDecision({
-      ChooseCards: { source, from: hand.slice(0, 4), min: 1, max: 2, text: 'Discard cards.' },
-    })
+    renderDecision(
+      { ChooseCards: { source, from: listed.slice(0, 4), min: 1, max: 2, text: 'Exile cards.' } },
+      { fixture },
+    )
   const card = (id: ObjectId): HTMLElement =>
     must(
       screen
@@ -109,15 +119,15 @@ describe('cards chosen from a list', () => {
 
   it('rest large at the side: the last one chosen, whichever was chosen first', () => {
     mount()
-    fireEvent.click(card(must(hand[0])))
-    expect(shown()).toContain(nameOf(must(hand[0])))
-    fireEvent.click(card(must(hand[1])))
-    expect(shown()).toContain(nameOf(must(hand[1])))
+    fireEvent.click(card(must(listed[0])))
+    expect(shown()).toContain(nameOf(must(listed[0])))
+    fireEvent.click(card(must(listed[1])))
+    expect(shown()).toContain(nameOf(must(listed[1])))
   })
 
   it('give the preview to the card under the pointer and back to the chosen one when it leaves', () => {
     mount()
-    const [first, second] = [must(hand[0]), must(hand[1])]
+    const [first, second] = [must(listed[0]), must(listed[1])]
     fireEvent.click(card(first))
     fireEvent.pointerEnter(card(second), { pointerType: 'mouse' })
     expect(shown()).toContain(nameOf(second))
@@ -128,10 +138,10 @@ describe('cards chosen from a list', () => {
 
   it('go when Escape closes the preview, and when the prompt is answered', () => {
     const { answer } = mount()
-    fireEvent.click(card(must(hand[0])))
+    fireEvent.click(card(must(listed[0])))
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(preview()).toBeNull()
-    fireEvent.click(card(must(hand[0])))
+    fireEvent.click(card(must(listed[0])))
     expect(preview()).toBeNull()
     expect(answer).not.toHaveBeenCalled()
   })

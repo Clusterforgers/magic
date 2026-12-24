@@ -14,6 +14,7 @@ const MODES: Array<[string, Partial<FixtureGameOptions>]> = [
   ['a duel', { seats: 2, board: 'duel' }],
   ['a grid of four', { seats: 4, permanents: 16 }],
 ]
+/** `panel`: the Stack panel stands beside the question and draws the asking card's words. */
 const WINDOWS: Array<[string, Viewport, 'panel' | 'dock' | 'bar']> = [
   ['1400x900', { width: 1400, height: 900 }, 'panel'],
   ['a rail at 1100', { width: 1100, height: 800 }, 'dock'],
@@ -45,23 +46,21 @@ describe.each(MODES)('the asked clause of a spell in %s', (_mode, options) => {
   describe.each(PROMPTS)('?prompt=%s', (prompt, clause, quoted) => {
     it.each(WINDOWS)('at %s', async (_window, viewport, home) => {
       const shown = table(prompt, options, viewport)
-      expect(shown.one('[data-slot="decision-line"]')).toHaveAttribute('data-home', home)
-      // A number on a phone stands in a window over the bar, which quotes the clause itself.
-      const inBar = home === 'bar' && prompt === 'asked-cards'
+      // The question's home is one at every size off a phone: the dock, or the foot of the window with its choices.
+      const own = home === 'bar' ? 'bar' : prompt === 'asked-modes' ? 'window' : 'dock'
+      expect(shown.one('[data-slot="decision-line"]')).toHaveAttribute('data-home', own)
       if (home === 'panel') {
         const marked = shown.one('[data-slot="decision-detail"] [data-slot="asked-clause"]')
         expect(marked.textContent).toContain(clause)
-        expect(shown.all('[data-slot="asked-quote"]')).toHaveLength(0)
-        return
       }
       const quotes = shown.all('[data-slot="asked-quote"]')
       if (quoted) {
         expect(quotes).toHaveLength(1)
         const quote = must(quotes[0])
-        expect(quote).toHaveAttribute('data-where', inBar ? 'bar' : home === 'bar' ? 'window' : 'line')
+        expect(quote).toHaveAttribute('data-where', home === 'bar' ? 'bar' : 'line')
         expect(quote.textContent).toContain(clause)
         expect(quote).toHaveAttribute('title', clause)
-        if (inBar) {
+        if (home === 'bar') {
           // On the question's own line; a press opens the spell's words with the clause marked.
           expect(quote.closest('[data-slot="prompt-sentence"]')).not.toBeNull()
           fireEvent.click(quote)

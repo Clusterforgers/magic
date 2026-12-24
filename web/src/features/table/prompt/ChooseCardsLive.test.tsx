@@ -11,7 +11,14 @@ import { buildFixture } from '../dev/fixture'
 
 const SEATS = 2
 const fixture = buildFixture({ seats: SEATS })
-const hand = must(fixture.view.players[0]?.hand.cards)
+/** Copies of the hand's cards in the graveyard, which the table does not draw, so the window shows them. */
+const buried = (ids: readonly ObjectId[]): ObjectId[] =>
+  ids.map((id) => {
+    const copy = must(fixture.view.objects.find((object) => object.id === id))
+    fixture.view.objects.push({ ...copy, id: id + 100_000, zone: { Graveyard: 0 } })
+    return id + 100_000
+  })
+const hand = buried(must(fixture.view.players[0]?.hand.cards))
 const [source] = creaturesOf(fixture, 1) as [ObjectId]
 
 interface Asked {

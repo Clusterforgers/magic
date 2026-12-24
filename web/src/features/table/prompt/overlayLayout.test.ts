@@ -54,14 +54,14 @@ describe('overlayLayout', () => {
   })
 
   it('keeps cards readable and scrolls where even the floor does not fit', () => {
-    const layout = overlayLayout(desktop(1500, 560), [4, 4, 4, 4], 96)
+    const layout = overlayLayout(desktop(1500, 470), [4, 4, 4, 4], 96)
     expect(layout.scrolls).toBe(true)
     expect(layout.card).toBeGreaterThanOrEqual(88)
     expect(layout.card).toBeLessThanOrEqual(120)
   })
 
   it('draws a low window one whole row of cards, smaller than the readable size', () => {
-    const layout = overlayLayout(desktop(1000, 380), [4, 4, 4, 4], 96)
+    const layout = overlayLayout(desktop(1000, 320), [4, 4, 4, 4], 96)
     expect(layout.scrolls).toBe(true)
     expect(layout.card).toBeGreaterThanOrEqual(88)
     expect(layout.card).toBeLessThan(120)

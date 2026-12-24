@@ -109,9 +109,12 @@ describe.each(PROMPTS)('$name', (prompt) => {
 
 describe('the cost pick grid', () => {
   it('reads the badge after the card name', () => {
-    renderDecision({
-      ChooseCards: { source, from: [clash, fine], min: 1, max: 1, targeted: [clash] },
-    })
+    // Cards in a graveyard, which the table does not draw: the window shows them.
+    const [first, second] = fixture.view.objects.filter(
+      ({ zone }) => typeof zone === 'object' && 'Graveyard' in zone,
+    )
+    const from = [must(first).id, must(second).id]
+    renderDecision({ ChooseCards: { source, from, min: 1, max: 1, targeted: from.slice(0, 1) } })
     const badged = document.querySelectorAll('[data-candidate] [data-slot="card-badge"]')
     expect(badged).toHaveLength(1)
     expect(must(badged[0]).textContent).toBe(TARGETED_BADGE)

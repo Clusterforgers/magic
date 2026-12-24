@@ -1,4 +1,5 @@
 /** Goal: when an effect taxes attacking, each creature that can attack is selectable and the creatures that cannot are dimmed, the bar adds the chosen costs up in words against the mana the player has, and the payment that follows an attack says it is for the attack and goes back to the attackers. */
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { AttackerOption, AttackTarget, ManaCost, ObjectId } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
@@ -120,7 +121,7 @@ describe('the attack screen with a tax', () => {
   it('selects the creatures that may attack and leaves the one that may not', async () => {
     const t = render()
     await t.user.click(t.card(c))
-    expect(t.button('Confirm attack').hasAttribute('disabled')).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Confirm attack' })).toBeNull()
     await t.user.click(t.card(a))
     expect(t.button('Confirm attack').hasAttribute('disabled')).toBe(false)
   })
