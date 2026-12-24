@@ -10,7 +10,7 @@ use serde_json::Value;
 use mtg_cards::ability::Ability;
 use mtg_cards::card::{Card, ImplStatus};
 use mtg_cards::compile::{
-    ClauseKind, Compiled, compile, either_way_pair_texts, equip_line, escalate_cost,
+    ClauseKind, Compiled, clx_says, compile, either_way_pair_texts, equip_line, escalate_cost,
     escalate_reads, forecast_lines, own_names, r304b_triple_texts, reinforce_line,
     same_written_text, static_pair_texts, written_variants,
 };
@@ -19,6 +19,7 @@ use mtg_cards::keyword::Keyword;
 use mtg_cards::load::Library;
 use mtg_cards::refs::Pred;
 use mtg_cards::support::PrintedCard;
+use mtg_cards::trigger::TriggerPattern;
 
 use common::{ADDING, Corpus, UPDATE, printed};
 
@@ -86,22 +87,23 @@ fn reproduces(compiled: &Compiled, by_hand: &Card) -> bool {
 #[test]
 fn every_ability_the_compiler_reads_is_in_the_hand_written_file() {
     let library = hand_written();
+    let mut strange = Vec::new();
     for (printed, compiled) in compiled_corpus() {
         let Some(card) = compiled.card else { continue };
         let by_hand = library.card(&printed.oracle_id).unwrap();
         for (face, ability) in card.abilities() {
-            if !ability.is_manual() {
-                assert!(
-                    by_hand.faces[face]
-                        .abilities
-                        .iter()
-                        .any(|written| same_ability(written, ability)),
-                    "{} (face {face}): {ability:?} is not in the hand-written file",
-                    printed.name
-                );
+            let written = &by_hand.faces[face].abilities;
+            if !ability.is_manual() && !written.iter().any(|written| same_ability(written, ability))
+            {
+                strange.push(format!(
+                    "{} (face {face}): {} is not in the hand-written file",
+                    printed.name,
+                    serde_json::to_string(ability).unwrap()
+                ));
             }
         }
     }
+    assert!(strange.is_empty(), "{}", strange.join("\n"));
 }
 
 /// The ratchet list: the corpus cards whose compiled abilities are the hand-written file's, face by face, one
@@ -358,6 +360,27 @@ fn without_die_rows(lines: &[&str]) -> String {
     };
     let spell: Vec<&str> = lines.iter().filter(|line| !row(line)).copied().collect();
     spell.join("\n")
+}
+
+/// Whether the ability is written toward the text of a clause; a chapter is asked with its numeral, which the text lost.
+fn written_toward(ability: &Ability, text: &str) -> bool {
+    let chapter = match ability {
+        Ability::Triggered {
+            when: TriggerPattern::Chapter { number },
+            ..
+        } => ["I", "II", "III", "IV", "V", "VI", "VII"].get(*number as usize - 1),
+        _ => None,
+    };
+    chapter.map_or_else(
+        || {
+            // The name of an activated ability may be no ability word of the rules ("I've Come Up with a New Recipe!").
+            let bare = text.split_once(" \u{2014} ").map(|(_, bare)| bare);
+            clx_says(ability, text)
+                || matches!(ability, Ability::Activated { .. })
+                    && bare.is_some_and(|bare| clx_says(ability, bare))
+        },
+        |numeral| clx_says(ability, &format!("{numeral} \u{2014} {text}")),
+    )
 }
 
 /// Every spell, triggered or mana ability of a hand-written file that the renderer can write is
@@ -822,7 +845,8 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
                 let variant = unworded(variant);
                 same_written_text(variant, text) || same_written_text(&shown(variant), text)
             })
-        }) {
+        }) && !wanted.iter().any(|text| written_toward(ability, text))
+        {
             missing.push(format!(
                 "{}: none of {written:?} is in {wanted:?}",
                 printed.name

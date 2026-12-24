@@ -14,10 +14,11 @@ use net::{Browser, PASSWORD, TestServer, bot_config, register, request};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-/// A Forge draft whose one differing clause differs only in an elided subject ("and gains" against "and it gains").
+/// A Forge draft whose one differing clause differs only in an order one card has not ("the other on the bottom of your library" against
+/// "... in any order").
 const WORDING: (&str, &str) = (
-    include_str!("../../../mtg-cli/drafts/ellie_vengeful_hunter.json"),
-    include_str!("../../../mtg-cli/drafts/fixtures/ellie_vengeful_hunter.json"),
+    include_str!("../../../mtg-cli/drafts/stress_dream.json"),
+    include_str!("../../../mtg-cli/drafts/fixtures/stress_dream.json"),
 );
 
 /// A Forge draft that leaves out a clause ("can block creatures with shadow"), so it is no candidate.
@@ -112,20 +113,20 @@ async fn the_list_holds_a_wording_only_draft_and_not_one_that_drops_a_clause(poo
     let cards = list["cards"].as_array().unwrap();
     assert_eq!(cards.len(), 1, "{list}");
     let card = &cards[0];
-    assert_eq!(card["name"], "Ellie, Vengeful Hunter");
+    assert_eq!(card["name"], "Stress Dream");
     assert_eq!(card["oracle_id"], wording.oracle_id.as_str());
     assert_eq!(card["read_hash"], wording.read_hash);
-    assert_eq!(card["rule"], "elision");
+    assert_eq!(card["rule"], "any_order");
     let clause = &card["clauses"][0];
-    assert!(clause["printed"].as_str().unwrap().contains(" and gains "));
     assert!(
-        clause["engine"]
+        !clause["printed"]
             .as_str()
             .unwrap()
-            .contains(" and it gains ")
+            .contains(" in any order")
     );
-    assert_eq!(clause["rules"], json!(["elision"]));
-    assert_eq!(list["rules"][0]["name"], "elision");
+    assert!(clause["engine"].as_str().unwrap().contains(" in any order"));
+    assert_eq!(clause["rules"], json!(["any_order"]));
+    assert_eq!(list["rules"][0]["name"], "any_order");
     assert_ne!(list["rules"][0]["summary"].as_str().unwrap(), "");
 }
 

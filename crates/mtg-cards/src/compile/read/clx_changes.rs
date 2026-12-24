@@ -1,0 +1,205 @@
+//! clx: several changes of one subject. The other writers word each change alone ("equipped creature has flying"); here
+//! the subject is said once and the changes after it, in any order and with a verb said once for those that share it:
+//! "gets +2/+2, has flying and ward {1}, and can't be blocked".
+
+use serde_json::{Value, json};
+
+use super::clx_steps::{entry, list};
+use super::clx_text::Place;
+use super::clx_toward::{Script, Stood, Swap, Whole};
+
+/// The verbs a change opens with.
+const VERBS: [&str; 18] = [
+    "gets", "get", "gains", "gain", "has", "have", "is", "are", "can't", "loses", "lose",
+    "doesn't", "don't", "becomes", "become", "attacks", "attack", "can",
+];
+
+/// The most changes of one subject.
+const CHANGES: usize = 6;
+
+/// A wording of one change: what it was asked for as, the subject, the verb and the words after it.
+struct Change {
+    /// The change as the others were asked for it.
+    stood: Stood,
+    /// The words of the subject.
+    subject: Vec<String>,
+    /// The verb.
+    verb: String,
+    /// What follows it.
+    rest: Vec<String>,
+}
+
+impl Script<'_> {
+    /// The places after a static ability with several changes, without its condition.
+    pub(super) fn static_changes(&self, body: &Value, place: &Place) -> Vec<Place> {
+        let known = ["affected", "mods"];
+        if Self::fields(body, &known).is_none() {
+            return Vec::new();
+        }
+        self.changes(body, &[], place, |changed| {
+            let ability = json!({ "Static": changed });
+            let mut all = vec![Self::stood_whole(&ability)];
+            for swap in Swap::of(&ability).into_iter().filter(|swap| !swap.each) {
+                let mut stood = Self::stood_whole(&swap.data);
+                stood.group = swap.group;
+                stood.amounts = swap.amounts;
+                all.push(stood);
+            }
+            all
+        })
+    }
+
+    /// The places after a step that changes one subject in several ways for a time.
+    pub(super) fn step_changes(&self, body: &Value, place: &Place) -> Vec<Place> {
+        let known = ["affected", "mods", "duration"];
+        let (true, Some(time)) = (
+            Self::fields(body, &known).is_some(),
+            match body["duration"].as_str() {
+                Some("UntilEndOfTurn") => Some("until end of turn"),
+                Some("UntilYourNextTurn") => Some("until your next turn"),
+                _ => None,
+            },
+        ) else {
+            return Vec::new();
+        };
+        let tail: Vec<String> = time.split(' ').map(str::to_owned).collect();
+        let stoods = |changed: Value| {
+            let steps = [json!({ "Continuous": changed })];
+            [Whole::Said, Whole::All]
+                .into_iter()
+                .filter_map(|whole| self.stood(&steps, place, whole))
+                .collect::<Vec<_>>()
+        };
+        let mut found = Vec::new();
+        for on in self.changes(body, &tail, place, stoods) {
+            found.extend(self.lit(&on, time));
+        }
+        if let Some(on) = self.lit(place, &format!("{time} ,")) {
+            found.extend(self.changes(body, &tail, &on, stoods));
+        }
+        found
+    }
+
+    /// The changes of a body, each with its wordings by the other writers as `stoods` asks for them, without `tail`.
+    #[allow(clippy::too_many_lines)]
+    fn changes(
+        &self,
+        body: &Value,
+        tail: &[String],
+        place: &Place,
+        stoods: impl Fn(Value) -> Vec<Stood>,
+    ) -> Vec<Place> {
+        let mods = list(body, "mods");
+        // What takes abilities away says nothing of those the same step gives, so their order would go unsaid.
+        let takes = mods.iter().any(|change| {
+            let kind = change
+                .as_str()
+                .or_else(|| entry(change).map(|(kind, _)| kind));
+            kind.is_some_and(|kind| kind.starts_with("Lose") || kind.starts_with("Remove"))
+        });
+        if !(1..=CHANGES).contains(&mods.len()) || takes {
+            return Vec::new();
+        }
+        let mut worded: Vec<Vec<Change>> = Vec::new();
+        for change in mods {
+            let mut one = body.clone();
+            one["mods"] = json!([change]);
+            // "~ gets +2/+2" for good is on no card, so the card is asked for as what it is attached to.
+            let host = one["affected"] == "This" && !change.to_string().contains("\"Attached\"");
+            let mut asked: Vec<(Stood, bool)> = stoods(one.clone())
+                .into_iter()
+                .map(|stood| (stood, false))
+                .collect();
+            if host {
+                one["affected"] = json!("Attached");
+                asked.extend(stoods(one).into_iter().map(|stood| (stood, true)));
+            }
+            let mut wordings = Vec::new();
+            for (stood, host) in asked {
+                for words in self.leaf(&stood.ability).iter() {
+                    let Some(words) = words.strip_suffix(tail) else {
+                        continue;
+                    };
+                    if let Some(at) = words.iter().position(|word| VERBS.contains(&word.as_str())) {
+                        wordings.push(Change {
+                            stood: stood.clone(),
+                            subject: if host {
+                                vec!["~".to_owned()]
+                            } else {
+                                words[..at].to_vec()
+                            },
+                            verb: words[at].clone(),
+                            rest: words[at + 1..].to_vec(),
+                        });
+                    }
+                }
+                if !wordings.is_empty() {
+                    break;
+                }
+            }
+            if wordings.is_empty() {
+                return Vec::new();
+            }
+            worded.push(wordings);
+        }
+        let mut found = Vec::new();
+        // (the changes left, the last verb, the place)
+        let mut ways: Vec<(Vec<usize>, Option<String>, Place)> = Vec::new();
+        for change in worded.iter().flatten() {
+            for on in self.follow(&change.subject, &change.stood, place, !tail.is_empty()) {
+                let on = Self::with_reals(on, &change.stood.reals);
+                if !ways.iter().any(|(_, _, known)| known.at == on.at) {
+                    ways.push(((0..mods.len()).collect(), None, on));
+                }
+            }
+        }
+        while let Some((left, verb, on)) = ways.pop() {
+            if !self.work() {
+                return Vec::new();
+            }
+            if left.is_empty() {
+                found.push(on);
+                continue;
+            }
+            // The list closes with "and"; between others there is a comma, or an "and" of two that share a verb.
+            let joints: &[&str] = match (verb.is_some(), left.len()) {
+                (false, _) => &[""],
+                (true, 1) if verb.as_deref() == Some("can't") => &["and", ", and", "or"],
+                (true, 1) => &["and", ", and"],
+                (true, _) if verb.as_deref() == Some("can't") => &[",", "and", "or"],
+                (true, _) => &[",", "and"],
+            };
+            for joint in joints {
+                let start = if joint.is_empty() {
+                    Some(on.clone())
+                } else {
+                    self.lit(&on, joint)
+                };
+                let Some(start) = start else { continue };
+                for &index in &left {
+                    let rest: Vec<usize> = left.iter().copied().filter(|&at| at != index).collect();
+                    for change in &worded[index] {
+                        // "Can't attack or block" says the verb once.
+                        let mut after: Vec<Place> = Vec::new();
+                        if *joint != "or" {
+                            after.extend(self.lit(&start, &change.verb));
+                        }
+                        if verb.as_ref() == Some(&change.verb) {
+                            after.push(start.clone());
+                        }
+                        for on in after {
+                            for on in self.follow(&change.rest, &change.stood, &on, false) {
+                                let way = (rest.clone(), Some(change.verb.clone()), on);
+                                if !ways.contains(&way) {
+                                    ways.push(way);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Self::few(&mut found);
+        found
+    }
+}

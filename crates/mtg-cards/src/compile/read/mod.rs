@@ -87,6 +87,17 @@ mod clw_quality;
 mod clw_sentences;
 mod clw_union;
 mod clw_wordings;
+mod clx_abilities;
+mod clx_amounts;
+mod clx_changes;
+mod clx_events;
+mod clx_groups;
+mod clx_host;
+mod clx_names;
+mod clx_roles;
+mod clx_steps;
+mod clx_text;
+mod clx_toward;
 mod conditional;
 mod copies;
 mod copy_spells;
@@ -622,6 +633,7 @@ pub use champion::champion_line;
 pub use chance::{add_row as add_die_row, die_row, ends_in_roll, row_texts as die_row_texts};
 pub use chapters::block as chapter_block;
 pub use class::block as class_block;
+pub use clx_toward::clx_says;
 pub use costs::text as render_cost;
 pub use e15f_words::block as word_block;
 pub use either_way_pairs::texts as either_way_pair_texts;
@@ -972,9 +984,14 @@ pub struct Own {
     pub w6c_cost_x: bool,
 }
 
+/// The word before an ability that works only while the Case is solved (CR 719.3c); read without it, the ability would
+/// work at any time.
+const SOLVED: &str = "Solved \u{2014} ";
+
 /// The words before an activated ability that are rules, not flavor: the ability works from another zone (a hand, an
 /// exile) or only after something happened ("Boast \u{2014} {1}: ...").
-const MEANINGFUL_WORDS: [&str; 6] = [
+const MEANINGFUL_WORDS: [&str; 7] = [
+    SOLVED,
     "Power-up \u{2014} ",
     "Channel \u{2014} ",
     "Bloodrush \u{2014} ",
@@ -1593,7 +1610,8 @@ fn clause_read(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<
         // An ability word is flavor: "Landfall — ", "Strive — ".
         ClauseKind::Triggered | ClauseKind::Static => {
             let head = text.lines().next().unwrap_or_default();
-            text.get(classify::ability_word_len(head).unwrap_or(0)..)?
+            let word = (!head.starts_with(SOLVED)).then(|| classify::ability_word_len(head));
+            text.get(word.flatten().unwrap_or(0)..)?
         }
         // An ability word is flavor ("Ferocious — ", "Devouring Monster — ") except the words that name a zone the
         // ability works from or a limit on it.

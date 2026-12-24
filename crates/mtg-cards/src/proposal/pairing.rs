@@ -8,9 +8,10 @@ use super::{ClauseReport, ClauseState, Stray};
 use crate::ability::Ability;
 use crate::card::{Card, Span};
 use crate::compile::{
-    Clause, ClauseKind, block_plan, creature_at, die_row, die_row_texts, either_way_pair_texts,
-    ep23_three_texts, own_names, r304b_triple_texts, r4708_reveal_group_texts, read_keyword,
-    read_keywords, same_written_text, static_pair_texts, written_variants,
+    Clause, ClauseKind, block_plan, clx_says, creature_at, die_row, die_row_texts,
+    either_way_pair_texts, ep23_three_texts, own_names, r304b_triple_texts,
+    r4708_reveal_group_texts, read_keyword, read_keywords, same_written_text, static_pair_texts,
+    written_variants,
 };
 use crate::effect::Effect;
 use crate::keyword::Keyword;
@@ -470,6 +471,7 @@ impl<'a> Pairer<'a> {
         self.shared_pairs();
         self.exact();
         self.blocks();
+        self.clx_toward();
         self.leftovers();
         self.tables();
         self.r5g_escalate();
@@ -1248,6 +1250,73 @@ impl<'a> Pairer<'a> {
             }
             self.slots[at].state = state;
         }
+    }
+
+    /// An ability no wording equals is written toward each open clause of its kind, a spell toward its lines together.
+    fn clx_toward(&mut self) {
+        let abilities = self.abilities;
+        for (at, ability) in abilities.iter().enumerate() {
+            if self.taken[at] || matches!(ability, Ability::Keyword(_) | Ability::Manual { .. }) {
+                continue;
+            }
+            if let Some(number) = chapter_of(ability) {
+                if let Some(slot) = self.clx_chapter(ability, number) {
+                    self.settle(at, slot, ClauseState::Reads { ability: at });
+                }
+                continue;
+            }
+            let mut open = self.open_slots(kinds_of(ability));
+            open.retain(|&slot| !self.is_block_slot(slot));
+            if matches!(ability, Ability::Spell { .. }) {
+                if !open.is_empty() && self.clx_reads(ability, &self.joined(&open)) {
+                    for slot in open {
+                        self.settle(at, slot, ClauseState::Reads { ability: at });
+                    }
+                }
+            } else if let Some(slot) = (open.into_iter())
+                .find(|&slot| self.clx_reads(ability, stripped(self.slots[slot].text)))
+            {
+                self.settle(at, slot, ClauseState::Reads { ability: at });
+            }
+        }
+    }
+
+    /// Whether an ability is written toward a text that names the attached object, outside quotes, as this face does.
+    fn clx_reads(&self, ability: &Ability, text: &str) -> bool {
+        let (word, noun) = &self.attachment;
+        // "Enchanted permanent" is true of whatever an Aura enchants ("Enchant artifact or creature").
+        let other = |kind: &str| {
+            text.split('"').step_by(2).any(|part| {
+                (*word != "equipped" && part.contains("quipped creature"))
+                    || (*word == "equipped" || (*word == "enchanted" && kind != noun.as_str()))
+                        && part.contains(&format!("nchanted {kind}"))
+            })
+        };
+        let kinds = [
+            "creature",
+            "land",
+            "artifact",
+            "enchantment",
+            "planeswalker",
+        ];
+        let named = kinds.iter().any(|kind| other(kind));
+        let attached =
+            || serde_json::to_string(ability).is_ok_and(|data| data.contains("\"Attached\""));
+        !(named && attached()) && clx_says(ability, text)
+    }
+
+    /// The line that names the chapter of an ability and says what the ability does; another of its chapters may read it
+    /// already.
+    fn clx_chapter(&self, ability: &Ability, number: u32) -> Option<usize> {
+        let numeral = crate::compile::classify::numeral(number)?;
+        self.slots.iter().position(|slot| {
+            matches!(slot.state, None | Some(ClauseState::Reads { .. }))
+                && chapters(slot.clause).is_some_and(|numbers| numbers.contains(&number))
+                && self.clx_reads(
+                    ability,
+                    &format!("{numeral} \u{2014} {}", stripped(slot.text)),
+                )
+        })
     }
 
     /// The abilities left take the next clause of their kind, as a mismatch or a construct without a writer.
