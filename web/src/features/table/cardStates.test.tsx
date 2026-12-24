@@ -42,8 +42,11 @@ async function loaded(object: ObjectView, others: ObjectView[] = []) {
   return view
 }
 
+/** The words of each state chip; a chip too wide for the card shows a sign and keeps its words for a screen reader. */
 const chipTexts = (container: HTMLElement): string[] =>
-  [...container.querySelectorAll('[data-slot="card-status"]')].map((chip) => chip.textContent ?? '')
+  [...container.querySelectorAll('[data-slot="card-status"]')].map(
+    (chip) => (chip.querySelector('.sr-only') ?? chip).textContent ?? '',
+  )
 
 const faces = (names: string[]): CardDetail =>
   ({

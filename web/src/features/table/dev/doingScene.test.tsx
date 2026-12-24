@@ -68,12 +68,13 @@ describe('the table of what cards are doing', () => {
 
   it('lists what lasts and waits in the top bar, with what it does and until when', () => {
     renderTable({ fixture: scene(2) })
-    fireEvent.click(screen.getByRole('button', { name: 'On the table: Night, 2 in effect' }))
+    fireEvent.click(screen.getByRole('button', { name: 'On the table: Night, 3 in effect' }))
     const list = screen.getByRole('list', { name: 'In effect now' })
     const text = list.textContent
     expect(text).toContain('Night')
     expect(text).toContain('At the beginning of the next end step, sacrifice Emrakul, the Aeons Torn.')
     expect(text).toMatch(/Bo can't cast spells.*Lasts until end of turn\./)
+    expect(text).toContain('Prevent all combat damage that would be dealt this turn.')
   })
 
   it.each([2, 4])('marks the monarch and the initiative at one seat each (%i seats)', (seats) => {
