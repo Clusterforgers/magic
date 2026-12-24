@@ -21,7 +21,9 @@ describe('the phone table', () => {
     ] as const) {
       const source = read(file)
       for (const label of labels) {
-        const tag = must(source.split('<BarButton').find((part) => part.includes(`label="${label}"`)))
+        const tag = must(
+          source.split('<BarButton').find((part) => new RegExp(`label=(.*')?["']?${label}`).test(part)),
+        )
         expect(tag.slice(0, tag.indexOf('/>'))).toMatch(/\bkeepWord\b/)
       }
     }

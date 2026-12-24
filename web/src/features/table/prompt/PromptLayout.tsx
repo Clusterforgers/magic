@@ -176,11 +176,11 @@ function withoutAsker(text: ReactNode, name: string): ReactNode {
   if (name === '') return text
   const lead = `${name}: `
   if (typeof text === 'string') {
-    if (!text.startsWith(lead)) return text
+    if (!text.startsWith(lead)) return <SymbolText text={text} />
     return (
       <>
         <span className="sr-only">{lead}</span>
-        {text.slice(lead.length)}
+        <SymbolText text={text.slice(lead.length)} />
       </>
     )
   }

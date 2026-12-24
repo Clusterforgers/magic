@@ -1,4 +1,4 @@
-// Goal: on the development table (a duel, a grid of six, two teams, Two-Headed Giant and the boss) every decision kind has one home, the strip between the boards stays one status line and no board, card, hand or column moves from one prompt to the next: a card's question stands under its card in the Stack panel with the column open, in the dock with it folded or on its Log tab, and in the bar on a phone, whose payment grows into a sheet of at most 330 px; the answers are in the window and uncovered (your cards size anew, in place, only where the dock grows over their corner), and the dock and the bar never scroll. The dock above the pass controls never scrolls for a request to the table or its switches, also under a finger, where its buttons and switch lines are 44 px high.
+// Goal: on the development table (a duel, a grid of six, two teams, Two-Headed Giant and the boss) every decision kind has one home, the strip between the boards stays one status line and no board, card, hand or column moves from one prompt to the next: a question stands in the dock whatever the column shows, in the foot of the window where what it chooses among is not on the table, at the card it announces, and in the bar on a phone; a payment stands beside its sources in the open Stack tab, and on a phone it grows into a sheet of at most 330 px; the answers are in the window and uncovered (your cards size anew, in place, only where the dock grows over their corner), and the dock and the bar never scroll. The dock above the pass controls never scrolls for a request to the table or its switches, also under a finger, where its buttons and switch lines are 44 px high.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -103,9 +103,9 @@ const GAME_ASKS = new Set(['priority', 'attack', 'block', 'mulligan', 'discard',
 
 type Side = 'open' | 'folded' | 'log'
 
-/** The home a decision of `prompt` has on a desktop with the side column `side`. */
-const homeOf = (prompt: string, side: Side): string =>
-  GAME_ASKS.has(prompt) || side !== 'open' ? 'dock' : 'panel'
+/** The home a decision of `prompt` has on a desktop with the side column `side`, its choices in a `window` or not. */
+const homeOf = (prompt: string, side: Side, window: boolean): string =>
+  window ? 'window' : prompt === 'pay' && side === 'open' ? 'panel' : 'dock'
 
 /** Opens the dev table's `prompt` on `table` with the side column as asked, and reads it once it has settled. */
 async function show(page: Page, table: string, prompt: string | null, side: Side = 'open'): Promise<Shown> {
@@ -168,11 +168,10 @@ test.describe('the decision homes', () => {
         for (const prompt of PROMPTS.slice(1) as string[]) {
           const shown = await show(page, table, prompt, side)
           const label = `${table} ${prompt} ${side} ${width}x${height}`
-          expect(shown.homes, `${label}: one home`).toEqual([homeOf(prompt, side)])
+          expect(shown.homes, `${label}: one home`).toEqual([homeOf(prompt, side, shown.overlay)])
           expect(shown.hidden, `${label}: answers in view`).toEqual([])
           expect(shown.homeScrolls, `${label}: the dock scrolls`).toBe(false)
           expect(shown.sheet, `${label}: no sheet off a phone`).toBeNull()
-          if (shown.overlay) continue
           expect(same(shown.strip, quiet.strip), `${label}: the strip moved, ${shown.strip}`).toBe(true)
           for (const [name, box] of Object.entries(shown.still)) {
             // A payment opens your piles of equal lands, so each can be tapped: the cards of a full board size anew.
@@ -196,19 +195,17 @@ test.describe('the decision homes', () => {
     }
   }
 
-  test('brings the Stack tab forward for a card`s question, answers under its card, and gives the tab back', async ({
+  test('brings the Stack tab forward for a card`s question, which the dock answers, and gives the tab back', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1400, height: 900 })
     await show(page, 'seats=2&board=duel', 'ask-may')
     await expect(page.getByRole('tab', { name: /^Stack/ })).toHaveAttribute('aria-selected', 'true')
-    const line = page.locator('[data-slot="decision-panel"] [data-slot="decision-line"]')
-    await expect(line).toHaveAttribute('data-home', 'panel')
+    const line = page.locator('[data-slot="decision-dock"] [data-slot="decision-line"]')
+    await expect(line).toHaveAttribute('data-home', 'dock')
     await expect(page.locator('[data-slot="decision-detail"] [data-slot="asked-clause"]')).toHaveText(
       /you may pay .*If you do, draw a card\./,
     )
-    // The dock says where to answer; A takes the focus there.
-    await expect(page.locator('[data-slot="answer-jump"]')).toContainText('Answer under')
     await page.keyboard.press('n')
     await expect(page.getByRole('tab', { name: /^Log/ })).toHaveAttribute('aria-selected', 'true')
   })
@@ -249,8 +246,8 @@ test.describe('the decision homes', () => {
         same(shown.still['controls'] ?? null, quiet.still['controls'] ?? null),
         `${label}: the bar moved`,
       ).toBe(true)
-      // A window over the boards trades the strip with your board; the game moments of combat and the opening hand are tables of their own.
-      if (!shown.overlay && !GAME_ASKS.has(prompt))
+      // The game moments of combat and the opening hand are tables of their own.
+      if (!GAME_ASKS.has(prompt))
         expect(same(shown.strip, quiet.strip), `${label}: the strip moved`).toBe(true)
       if (prompt === 'pay') {
         expect(shown.sheet, label).not.toBeNull()
@@ -283,13 +280,6 @@ test.describe('the decision homes', () => {
           same(shown.still['controls'] ?? null, quiet.still['controls'] ?? null),
           `${label}: the bar moved`,
         ).toBe(true)
-        // A number stands in a window over the bar, which quotes the clause itself.
-        if (prompt === 'asked-number') {
-          await expect(page.locator('[data-slot="decision-window"] [data-slot="asked-quote"]')).toContainText(
-            'Put up to two +1/+1 counters',
-          )
-          continue
-        }
         // The quote stands on the question's first line, inside the bar and the window.
         const placed = await page.evaluate(() => {
           const rect = (selector: string) => document.querySelector(selector)?.getBoundingClientRect() ?? null

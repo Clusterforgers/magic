@@ -276,6 +276,11 @@ const prompt = (page: Page): Locator => page.locator('[data-decision]')
 // A window over the table repeats the home's answers after it: the first is the home's.
 const button = (page: Page, name: string): Locator =>
   prompt(page).getByRole('button', { name, exact: true }).first()
+/** The button that ends a choice of cards or a split, whatever it says it does ("Confirm: put 2 on the bottom"). */
+const confirmOf = (page: Page): Locator =>
+  prompt(page)
+    .getByRole('button', { name: /^Confirm/ })
+    .first()
 /** The prompt's Cancel ("Cancel the spell", "Cancel the ability"): backs out of the spell or ability being announced. */
 const undo = (page: Page): Locator => prompt(page).locator('[data-slot="undo"]').first()
 /**
@@ -689,13 +694,20 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
 
   async ChooseCards({ player }) {
     // As few cards as the prompt allows: none for a scry or a "may", the minimum for a discard-like choice.
-    const confirm = button(player.page, 'Confirm')
+    if (await keepsOne(player.page)) return 'keeps the one card on top'
+    const confirm = confirmOf(player.page)
     const asked = await prompt(player.page).getAttribute('data-decision-id')
-    const picks = prompt(player.page).locator('button[data-candidate]')
-    const total = await picks.count()
+    // Cards the table draws are pressed there, with no window over them.
+    const shown = prompt(player.page).locator('button[data-candidate]')
+    const marked = await player.page
+      .locator('button[data-object-id][data-size][data-highlight="legal"]')
+      .evaluateAll((cards) => cards.map((card) => (card as HTMLElement).dataset['objectId'] ?? ''))
+    const inWindow = await shown.count()
+    const total = inWindow > 0 ? inWindow : marked.length
     let chosen = 0
     while (chosen < total && !(await confirm.isEnabled())) {
-      await picks.nth(chosen).click()
+      const pick = marked[chosen]
+      await (inWindow > 0 || pick === undefined ? shown.nth(chosen) : card(player.page, pick)).click()
       chosen += 1
       if (await answeredBy(player.page, asked)) return `chooses ${chosen} of ${total} cards`
     }
@@ -751,7 +763,8 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   },
 
   async Scry({ player }) {
-    await button(player.page, 'Confirm').click()
+    if (await keepsOne(player.page)) return 'keeps the one card on top'
+    await confirmOf(player.page).click()
     return 'keeps every card of the scry on top'
   },
 
@@ -759,6 +772,16 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
     await button(player.page, 'Confirm order').click()
     return 'keeps the order of the triggers'
   },
+}
+
+/** A scry or a surveil of one card has two answers and no Confirm: keeps the card. */
+async function keepsOne(page: Page): Promise<boolean> {
+  const keep = prompt(page).locator('button[aria-keyshortcuts="K"]')
+  if ((await keep.count()) === 0) return false
+  // A press within the first moment of the window is taken for one meant for the table.
+  await page.waitForTimeout(350)
+  await keep.first().click()
+  return true
 }
 
 /** Discard and BottomCards: toggle as many offered cards as the prompt counts ("0 of 2 chosen"), then Confirm. */
