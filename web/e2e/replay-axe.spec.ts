@@ -1,4 +1,4 @@
-// Goal: the replay page meets WCAG A and AA by axe-core in the dark and the light theme, at the opening hands, in the middle of a game and at its end, for a duel and a four-seat table, at 1400x900 and 390x844; the line of opening decisions, a box that scrolls sideways, takes the keyboard.
+// Goal: the replay page meets WCAG A and AA by axe-core in the dark and the light theme, at the opening hands, in the middle of a game and at its end, for a duel and a four-seat table, at 1400x900 and 390x844; the line of opening decisions never scrolls, so it needs no stop of the keyboard, and names every seat to a screen reader.
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { expect, test } from './test'
@@ -45,10 +45,14 @@ for (const colorScheme of ['dark', 'light'] as const)
       await context.close()
     })
 
-test('the line of opening decisions takes the keyboard', async ({ page }) => {
+test('the line of opening decisions never scrolls and names every seat to a screen reader', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1400, height: 900 })
   await page.goto(`${DEV_WEB_URL}/dev/replay?step=0`)
   const line = page.getByRole('region', { name: 'Opening hand decisions' })
-  await line.focus()
-  await expect(line).toBeFocused()
+  await expect(line).toBeVisible()
+  expect(await line.evaluate((box) => getComputedStyle(box).overflowX)).toBe('hidden')
+  const seats = await page.locator('section[data-seat]').count()
+  await expect(line.getByRole('listitem')).toHaveCount(seats)
 })
