@@ -17,15 +17,19 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::rc::Rc;
 
+use super::ability_json::text_of;
 use crate::ability::Ability;
+use crate::effect::Effect;
+use crate::refs::TargetSpec;
 
 /// How many joins may enclose a wording that joins parts of its own: a sentence of three parts at most.
 const MOST_JOINS: u8 = 2;
 
 /// Whether an outer call is open, the joins around a whole write, whether it is the last-resort pass, whether the
 /// event writer is writing, and the ability's JSON.
-type Whole = (bool, u8, bool, bool, String);
+type Whole = (bool, u8, bool, bool, Rc<str>);
 
 /// A whole write kept: its wordings, the outer call it was written in and whether it holds only there.
 struct Kept {
@@ -34,19 +38,26 @@ struct Kept {
     local: bool,
 }
 
+/// Whether it is the last-resort pass and the JSON of what a plain writer words: all its words hang on.
+type Plain = (bool, Rc<str>);
+
 /// The abilities written so far in the outer call, by the joins around them and their JSON, with whether each is local;
 /// how deep the calls are; the whole writes kept, which outer call is open and whether its table holds a local write,
-/// how many whole writes are open and whether the write under way is local.
+/// how many whole writes are open and whether the write under way is local; what the plain writers worded while a write
+/// lasts, and how often the other writers were asked.
 #[derive(Default)]
 struct Table {
     depth: usize,
     joins: u8,
-    done: HashMap<(u8, String), (Vec<String>, bool)>,
+    done: HashMap<(u8, Rc<str>), (Vec<String>, bool)>,
     kept: HashMap<Whole, Kept>,
     call: usize,
     tainted: bool,
     open: usize,
     local: bool,
+    plain: HashMap<Plain, Vec<String>>,
+    sentences: HashMap<Plain, Vec<Vec<String>>>,
+    asked: usize,
     #[cfg(test)]
     writes: usize,
     #[cfg(test)]
@@ -55,6 +66,15 @@ struct Table {
     locals: usize,
     #[cfg(test)]
     unkept: bool,
+}
+
+impl Table {
+    /// Empties what the plain writers worded and the JSON of the abilities.
+    fn forget_plain(&mut self) {
+        self.plain.clear();
+        self.sentences.clear();
+        super::ability_json::forget();
+    }
 }
 
 thread_local! {
@@ -70,6 +90,9 @@ impl Drop for Leave {
             table.depth = table.depth.saturating_sub(1);
             if table.depth == 0 {
                 table.done.clear();
+                if table.open == 0 {
+                    table.forget_plain();
+                }
             }
         });
     }
@@ -107,9 +130,55 @@ fn charge(wordings: usize) {
     LEFT.set(LEFT.get().map(|left| left.saturating_sub(wordings + 1)));
 }
 
+/// What `write` words for the data of `json`, kept in the table `kept` picks while a write lasts: the plain writers are asked for the
+/// same ability by many others. A write that asks the other writers hangs on more than its data and is not kept.
+fn plainly<T: Clone>(
+    json: impl FnOnce() -> Option<Rc<str>>,
+    kept: fn(&mut Table) -> &mut HashMap<Plain, T>,
+    write: impl FnOnce() -> T,
+) -> T {
+    let lasting = TABLE.with_borrow(|table| table.open > 0 || table.depth > 0);
+    let Some(json) = lasting.then(json).flatten() else {
+        return write();
+    };
+    let key = (LAST_RESORT.get(), json);
+    let found = TABLE.with_borrow_mut(|table| kept(table).get(&key).cloned());
+    if let Some(found) = found {
+        return found;
+    }
+    let before = TABLE.with_borrow(|table| table.asked);
+    let texts = write();
+    TABLE.with_borrow_mut(|table| {
+        if table.asked == before {
+            kept(table).insert(key, texts.clone());
+        }
+    });
+    texts
+}
+
+/// `write()`, the wordings of the readers for `ability`, or what it gave for an equal ability in the same write.
+pub(super) fn plain(ability: &Ability, write: impl FnOnce() -> Vec<String>) -> Vec<String> {
+    plainly(|| text_of(ability), |table| &mut table.plain, write)
+}
+
+/// `write()`, the sentences of these steps, or what it gave for equal targets and steps in the same write.
+pub(super) fn sentences(
+    targets: &[TargetSpec],
+    effects: &[Effect],
+    write: impl FnOnce() -> Vec<Vec<String>>,
+) -> Vec<Vec<String>> {
+    let json = || {
+        serde_json::to_string(&(targets, effects))
+            .ok()
+            .map(Rc::from)
+    };
+    plainly(json, |table| &mut table.sentences, write)
+}
+
 /// `write(ability)`, or the wordings it gave for an equal ability earlier in the same outer call.
 pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(json) = serde_json::to_string(ability) else {
+    TABLE.with_borrow_mut(|table| table.asked += 1);
+    let Some(json) = text_of(ability) else {
         TABLE.with_borrow_mut(|table| table.local = true);
         return write(ability);
     };
@@ -164,13 +233,14 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
 /// `write(ability)`, the wordings of every writer, or what it gave for an equal ability earlier in the same write from
 /// outside the writers (see the module documentation).
 pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<String>) -> Vec<String> {
+    TABLE.with_borrow_mut(|table| table.asked += 1);
     #[cfg(test)]
     if TABLE.with_borrow(|table| table.unkept) {
         TABLE.with_borrow_mut(|table| table.open += 1);
         let _leave = LeaveWhole;
         return write(ability);
     }
-    let json = serde_json::to_string(ability).ok();
+    let json = text_of(ability);
     let key = TABLE.with_borrow(|table| {
         let inside = table.depth > 0;
         let writing = super::zm1_events::zm1_writing();
@@ -242,6 +312,7 @@ impl Drop for LeaveWhole {
             if table.open == 0 {
                 table.kept.clear();
                 table.local = false;
+                table.forget_plain();
             }
         });
     }

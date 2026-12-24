@@ -5,6 +5,7 @@
 //! energy then a payment, "a 1/1 creature", "Investigate X times." and a trailing "if" with its counters.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 use crate::effect::{Effect, TokenRef};
 use crate::modify::Modification;
 use crate::refs::{Pred, Ref};
@@ -97,8 +98,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 }
 
 /// The rules as JSON, which the guards search for the shape they want.
-fn json(ability: &Ability) -> String {
-    serde_json::to_string(ability).unwrap_or_default()
+fn json(ability: &Ability) -> std::rc::Rc<str> {
+    text_of(ability).unwrap_or_default()
 }
 
 /// "Each player draws a card, then discards a card."

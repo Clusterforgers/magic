@@ -12,6 +12,7 @@ use super::super::super::selectors::{Form, phrase_text};
 use super::super::super::triggers::article;
 use super::super::capitalize;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Ref, TargetSpec, Targetable};
 use crate::trigger::TriggerPattern;
@@ -19,21 +20,18 @@ use crate::value::{Amount, Cmp, Condition, StatKind};
 
 /// Adds the wordings of the shapes this family writes.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    for text in chapter_twin(ability)
-        .into_iter()
-        .chain(life_becomes(ability))
-        .chain(draw_counted_then_lose(ability))
-        .chain(greater_than_this(ability))
-        .chain(spell_causes_gain(ability))
-        .chain(final_chapter(ability))
-        .chain(tap_and_goad(ability))
-        .chain(attacks_another_opponent(ability))
-        .chain(lowest_returned(ability))
-    {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(
+        chapter_twin(ability)
+            .into_iter()
+            .chain(life_becomes(ability))
+            .chain(draw_counted_then_lose(ability))
+            .chain(greater_than_this(ability))
+            .chain(spell_causes_gain(ability))
+            .chain(final_chapter(ability))
+            .chain(tap_and_goad(ability))
+            .chain(attacks_another_opponent(ability))
+            .chain(lowest_returned(ability)),
+    );
     creature_or_player(ability, texts);
 }
 

@@ -6,6 +6,8 @@
 //! deaths of creatures this turn counted from the log are the count the game keeps ("for each creature that died this
 //! turn").
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Map, Value, json};
 
 use crate::ability::Ability;
@@ -19,7 +21,7 @@ pub(super) fn add(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let mut done = 0;
@@ -27,18 +29,14 @@ pub(super) fn add(
     if done == 0 || done > MOST {
         return;
     }
-    let Ok(plain) = serde_json::from_value::<Ability>(value) else {
+    let Ok(plain) = ability_of(&value) else {
         return;
     };
     if plain == *ability {
         return;
     }
     for text in written(&plain) {
-        for said in [articled(&text), Some(text)].into_iter().flatten() {
-            if !texts.contains(&said) {
-                texts.push(said);
-            }
-        }
+        texts.add_new([articled(&text), Some(text)].into_iter().flatten());
     }
 }
 

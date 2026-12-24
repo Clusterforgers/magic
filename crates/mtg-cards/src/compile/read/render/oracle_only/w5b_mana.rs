@@ -3,6 +3,7 @@
 //! produce ("one mana of any type that a Gate you control could produce") and a cost change for the spells or abilities
 //! that target a group ("Abilities your opponents activate that target a Merfolk you control cost {2} more to activate").
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::super::article;
@@ -30,7 +31,7 @@ fn with_step(value: &Value, step: &Value) -> Vec<String> {
         return Vec::new();
     };
     inner.insert("effects".to_owned(), json!([step]));
-    wordings(value)
+    wordings(&value)
 }
 
 /// "Add an amount of {B} equal to Y", Y the words of a gain of life of the same amount.
@@ -116,7 +117,7 @@ fn produced_by(value: &Value, mana: &Value) -> Vec<String> {
 
 /// "Spells your opponents cast that target a Merfolk you control cost {2} more to cast." and the same of abilities.
 fn targeting(ability: &Ability) -> Vec<String> {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(modifier) = value.get("CostModifier") else {

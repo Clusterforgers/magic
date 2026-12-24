@@ -120,7 +120,7 @@ fn at_least(condition: &Condition) -> Vec<String> {
         .as_array()
         .is_some_and(|preds| preds.iter().any(|pred| pred.get("AnyOf").is_some()));
     let mut found = Vec::new();
-    for text in wordings(spell) {
+    for text in wordings(&spell) {
         let Some(group) = text
             .strip_prefix("Draw cards equal to the number of ")
             .and_then(|rest| rest.strip_suffix(" you control."))

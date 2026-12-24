@@ -1,6 +1,8 @@
 //! Wordings of pack r30-0b: activated abilities whose condition, mana rider or steps no other writer words, each written
 //! from a twin the other writers word with that one part changed.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use std::sync::OnceLock;
 
 use serde_json::{Value, json};
@@ -14,11 +16,6 @@ use super::amounts::count_word;
 use crate::ability::Ability;
 use crate::refs::Selector;
 use crate::value::StatKind;
-
-/// The JSON of an ability.
-fn value_of(ability: &Ability) -> Option<Value> {
-    serde_json::to_value(ability).ok()
-}
 
 /// The ability of a JSON value.
 fn ability_of(value: Value) -> Option<Ability> {
@@ -75,11 +72,7 @@ pub(super) fn r300b_wordings(
         found.extend(own_hand_shuffled(body, written));
         found.extend(owner_loses_half(body, written));
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The words of an activated ability up to and including its colon ("{5}, {T}: "), from its twin that draws a card with

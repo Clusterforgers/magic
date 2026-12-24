@@ -4,6 +4,8 @@
 //! creature. Return it to the battlefield under its owner's control at the beginning of the next end step."). The
 //! writers word the steps without the condition, and "If you do," goes before the sentence of the steps.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Map, Value, json};
 
 use crate::ability::Ability;
@@ -27,7 +29,7 @@ pub(super) fn cp10_did_wordings(
     if !texts.is_empty() || !super::written_memo::outer() {
         return;
     }
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let mut lists = Vec::new();
@@ -56,11 +58,7 @@ pub(super) fn cp10_did_wordings(
             } else {
                 Vec::new()
             };
-            for text in said {
-                if !found.contains(&text) {
-                    found.push(text);
-                }
-            }
+            found.add_new(said);
         }
     }
     texts.extend(found);

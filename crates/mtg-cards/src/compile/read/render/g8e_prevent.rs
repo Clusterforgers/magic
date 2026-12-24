@@ -3,6 +3,7 @@
 //! joined ("prevent all combat damage that would be dealt to and dealt by ~ this turn").
 
 use super::Writer;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::Duration;
 use crate::refs::{Pred, Ref, Targetable};
@@ -133,6 +134,9 @@ pub fn g8e_wordings(texts: &mut Vec<String>) {
     for text in texts.iter() {
         for side in ["by", "to"] {
             let lead = format!(" that would be dealt {side} ");
+            if !text.contains(&lead) {
+                continue;
+            }
             for (start, _) in text.match_indices(&lead) {
                 let head = &text[..start];
                 let rest = &text[start + lead.len()..];
@@ -190,9 +194,5 @@ pub fn g8e_wordings(texts: &mut Vec<String>) {
             ));
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }

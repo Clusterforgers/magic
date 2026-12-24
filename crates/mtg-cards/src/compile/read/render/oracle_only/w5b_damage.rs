@@ -2,6 +2,7 @@
 //! card." The intervening condition on the damage dealt is said in the event; a source without a card type is "a
 //! source".
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -10,7 +11,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of a damage trigger whose condition is that the damage is at least an amount.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(inner) = value.get_mut("Triggered").and_then(Value::as_object_mut) else {
@@ -43,7 +44,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .into_iter()
         .flatten()
         .collect();
-    for text in wordings(value) {
+    for text in wordings(&value) {
         let Some((event, effect)) = text.split_once(", ") else {
             continue;
         };

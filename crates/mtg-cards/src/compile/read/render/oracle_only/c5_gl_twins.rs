@@ -2,6 +2,7 @@
 //! swapped for a part the renderers write, whose wordings take the card's words in place of the twin's.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 /// One twin writer: the JSON parts swapped in order (each must be in the ability) and the words of the twin's
 /// wordings swapped in order (each must be in the wording).
@@ -272,7 +273,7 @@ const C5_GL_TWINS: [C5GlTwin; 23] = [
 
 /// Adds the wordings of each twin writer that applies to the ability.
 pub(super) fn c5_gl_add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(json) = serde_json::to_string(ability) else {
+    let Some(json) = text_of(ability) else {
         return;
     };
     for twin in &C5_GL_TWINS {

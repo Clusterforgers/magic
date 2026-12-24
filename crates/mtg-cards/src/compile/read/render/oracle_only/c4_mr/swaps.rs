@@ -4,6 +4,7 @@
 //! whose rules hold its needle, alone and together with the other swaps that apply.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 /// A swap: the text the rules must hold, the renderers' words and the card's words.
 type Swap = (&'static str, &'static str, &'static str);
@@ -77,7 +78,7 @@ fn single_token(text: &str) -> Option<String> {
 
 /// Adds the wordings with each swap that applies to the rules, one at a time and all together.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let json = serde_json::to_string(ability).unwrap_or_default();
+    let json = text_of(ability).unwrap_or_default();
     let applying: Vec<&Swap> = SWAPS.iter().filter(|swap| json.contains(swap.0)).collect();
     let tokens = json.contains(r#""Token""#);
     let mut found = Vec::new();

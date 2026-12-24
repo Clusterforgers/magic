@@ -11,7 +11,7 @@ pub(super) fn w5b_noun(selector: &Value) -> Vec<String> {
         "targets": [{"what": {"Object": selector}}],
         "effects": [{"Destroy": {"what": {"Target": 0}}}],
     }});
-    wordings(spell)
+    wordings(&spell)
         .iter()
         .filter_map(|text| text.strip_prefix("Destroy target ")?.strip_suffix('.'))
         .map(str::to_owned)
@@ -24,7 +24,7 @@ pub(super) fn w5b_graveyard_target(targets: &Value) -> Vec<String> {
         "targets": targets,
         "effects": [{"Move": {"what": {"Target": 0}, "to": "Hand"}}],
     }});
-    wordings(spell)
+    wordings(&spell)
         .iter()
         .filter_map(|text| {
             text.strip_prefix("Return ")?

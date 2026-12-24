@@ -2,6 +2,7 @@
 //! where X is the number of skewer counters on ~. You may play those cards this turn." The ability is worded with a
 //! fixed count and the count is said afterwards, with the permission as a sentence of its own.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use super::super::written_variants;
@@ -28,7 +29,7 @@ const PERMISSIONS: [(&str, &str); 5] = [
 
 /// Adds the wordings of an ability that exiles as many cards as there are counters of a kind on the card.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(counter) = swap_count(&mut value) else {
@@ -37,7 +38,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Some(kind) = super::super::super::counters::kind_text(&counter) else {
         return;
     };
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     for text in written_variants(&twin) {

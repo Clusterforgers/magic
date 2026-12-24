@@ -3,6 +3,7 @@
 //! sentence. A player bound earlier in the resolution ("its controller" of a delayed trigger) is "that player".
 
 use super::amounts::count_word;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{Effect, ValueKind};
 use crate::refs::Ref;
 use crate::value::Amount;
@@ -51,11 +52,7 @@ pub(super) fn fm2_wordings(texts: &mut Vec<String>) {
                 .replace(" may draw up to ", " draws up to ")
         })
         .collect();
-    for twin in twins {
-        if !texts.contains(&twin) {
-            texts.push(twin);
-        }
-    }
+    texts.add_new(twins);
 }
 
 #[cfg(test)]

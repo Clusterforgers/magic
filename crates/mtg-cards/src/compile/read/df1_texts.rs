@@ -3,6 +3,8 @@
 //! basic land types as one ("a land card with a basic land type") and the controller of a permanent an opponent
 //! controls as "that player", three steps in one sentence and the steps after a search for a number the sentence works out.
 
+use super::distinct::Distinct as _;
+
 /// The phrase that closes damage to each permanent of the opponents and to each opponent, joined.
 const OPPONENTS_LAST: &str = " your opponents control and each opponent";
 
@@ -43,18 +45,17 @@ pub(super) fn df1_text_wordings(texts: &mut Vec<String>) {
     };
     let mut more: Vec<String> = Vec::new();
     for text in texts.iter() {
-        let mut said = vec![text.clone()];
+        let mut said: Vec<String> = Vec::new();
         for rule in rules {
-            let changed: Vec<String> = said.iter().filter_map(|text| rule(text)).collect();
+            let changed: Vec<String> = std::iter::once(text)
+                .chain(&said)
+                .filter_map(|text| rule(text))
+                .collect();
             said.extend(changed);
         }
-        for text in said.into_iter().skip(1) {
-            if !texts.contains(&text) && !more.contains(&text) {
-                more.push(text);
-            }
-        }
+        more.extend(said);
     }
-    texts.extend(more);
+    texts.add_new(more);
 }
 
 /// "deals 1 damage to each opponent and each creature and planeswalker they control" for "deals 1 damage to each

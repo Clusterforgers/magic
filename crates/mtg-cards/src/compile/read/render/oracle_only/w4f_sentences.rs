@@ -4,6 +4,8 @@
 //! turn", "Choose a color. ... protection from the chosen color", "Remove X time counters from ~ and exile it", two
 //! damage steps on the mana spent in one sentence and "put your choice of ... or ..." for two modes of counters.
 
+use crate::compile::read::distinct::once;
+
 /// A wording of the text, or `None` when its words are not there.
 type W4fRewording = fn(&str) -> Option<String>;
 
@@ -28,14 +30,12 @@ pub(super) fn add(texts: &mut Vec<String>) {
         let mut current = text.clone();
         for rewording in W4F_REWORDINGS {
             if let Some(worded) = rewording(&current) {
-                if !said.contains(&worded) {
-                    said.push(worded.clone());
-                }
+                said.push(worded.clone());
                 current = worded;
             }
         }
     }
-    texts.extend(said);
+    texts.extend(once(said));
 }
 
 /// Two modes that put counters on the same target as one sentence: "choose one —\n• Put a +1/+1 counter on T.\n• Put

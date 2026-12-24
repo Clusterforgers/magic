@@ -4,7 +4,10 @@
 //! ("Target creature attacks this turn if able."), a target that dealt damage this turn and a target changed and then
 //! dealt damage ("... ~ deals damage to that creature equal to ..."), and a few abilities of one exact shape each.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
+use std::sync::LazyLock;
 
 use super::super::written_variants;
 use crate::ability::Ability;
@@ -16,7 +19,7 @@ use crate::value::Condition;
 
 /// Adds the wordings of the shapes this family writes.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     if let Some(text) = spell_or_permanent_becomes(&value) {
@@ -39,11 +42,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .chain(exiled_card_to_graveyard(&value))
         .chain(found_gains_indestructible(&value))
         .chain(search_library_and_graveyard(&value));
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// "Spell mastery — If there are two or more instant and/or sorcery cards in your graveyard, you may cast this spell as
@@ -436,6 +435,14 @@ fn fixed_wordings(value: &Value) -> Vec<String> {
 
 /// The wording of a spell of one exact shape.
 fn fixed_spells(value: &Value) -> Option<&'static str> {
+    FIXED_SPELLS
+        .iter()
+        .find(|(shape, _)| shape == value)
+        .map(|(_, text)| *text)
+}
+
+/// The shapes of [`fixed_spells`] with their wordings, built once.
+static FIXED_SPELLS: LazyLock<Vec<(Value, &str)>> = LazyLock::new(|| {
     let sideswipe = json!({ "Spell": {
         "targets": [{ "what": { "Object": ["Spell", { "Subtype": "Arcane" }] } }],
         "effects": [{ "ChangeTargets": { "what": { "Target": 0 }, "to": "Choose" } }]
@@ -501,38 +508,41 @@ fn fixed_spells(value: &Value) -> Option<&'static str> {
         ],
         "effects": [indestructible(0), indestructible(1), { "Destroy": { "what": { "Each": [{ "Type": "Creature" }] } } }]
     } });
-    if value == &split_decision {
-        Some(
+    vec![
+        (
+            split_decision,
             "Choose target instant or sorcery spell. Starting with you, each player votes for denial or duplication. If \
          denial gets more votes, counter the spell. If duplication gets more votes or the vote is tied, copy the spell. \
          You may choose new targets for the copy.",
-        )
-    } else if value == &clash {
-        Some(
+        ),
+        (
+            clash,
             "Target creature you control and target creature an opponent controls each gain indestructible until end of \
          turn. Then destroy all creatures.",
-        )
-    } else if value == &backslide {
-        Some("Turn target creature with a morph ability face down.")
-    } else if value == &breach {
-        Some(
+        ),
+        (
+            backslide,
+            "Turn target creature with a morph ability face down.",
+        ),
+        (
+            breach,
             "You may put a creature card from your hand onto the battlefield. That creature gains haste. Sacrifice that \
          creature at the beginning of the next end step.",
-        )
-    } else if value == &sideswipe {
-        Some("You may change any targets of target Arcane spell.")
-    } else if value == &plagiarize {
-        Some(
+        ),
+        (
+            sideswipe,
+            "You may change any targets of target Arcane spell.",
+        ),
+        (
+            plagiarize,
             "Until end of turn, if target player would draw a card, instead that player skips that draw and you draw a card.",
-        )
-    } else if value == &ignite {
-        Some(
+        ),
+        (
+            ignite,
             "Target player reveals a card at random from their hand. ~ deals damage to that player equal to that card's mana value.",
-        )
-    } else {
-        None
-    }
-}
+        ),
+    ]
+});
 
 /// The wording of a rule, a static or a trigger of one exact shape.
 fn fixed_others(value: &Value) -> Option<&'static str> {

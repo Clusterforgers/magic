@@ -3,6 +3,7 @@
 //! on top of their owners' libraries, then those players shuffle their libraries." and "tap ~ and up to one target
 //! creature an opponent controls. They don't untap during their controllers' next untap steps."
 
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -99,11 +100,7 @@ pub(super) fn gn1jg_wordings(
                         "{head}Put {source} and {phrase} on top of their owners' libraries, then those players shuffle their libraries.{after}"
                     ));
                 }
-                for text in said {
-                    if !texts.contains(&text) {
-                        texts.push(text);
-                    }
-                }
+                texts.add_new(said);
             }
         }
     }

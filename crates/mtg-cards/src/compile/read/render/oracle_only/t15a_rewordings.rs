@@ -2,6 +2,8 @@
 //! a search, a payment the opponent declines ("that player may pay {2}. If the player doesn't, ..."), "if ~ is tapped,
 //! it deals" and "Choose a color. Add an amount of mana of that color equal to ...". Each reword is checker-only.
 
+use crate::compile::read::distinct::once;
+
 /// A wording of the text, or `None` when its words are not there.
 type T15aReword = fn(&str) -> Option<String>;
 
@@ -21,14 +23,12 @@ pub(super) fn add(texts: &mut Vec<String>) {
         let mut current = text.clone();
         for reword in T15A_REWORDS {
             if let Some(worded) = reword(&current) {
-                if !said.contains(&worded) {
-                    said.push(worded.clone());
-                }
+                said.push(worded.clone());
                 current = worded;
             }
         }
     }
-    texts.extend(said);
+    texts.extend(once(said));
 }
 
 /// A trigger an effect creates for "your precombat or postcombat main phase" as "your next main phase" (Mana Drain).

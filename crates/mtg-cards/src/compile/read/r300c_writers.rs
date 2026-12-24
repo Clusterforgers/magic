@@ -3,6 +3,8 @@
 //! creature to be greater than four." is a chosen number bounded by X and by the room left under the cap, then that
 //! many counters.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
@@ -25,11 +27,7 @@ pub(super) fn r300c_wordings(
     found.extend(life_rather(ability, written));
     found.extend(proliferate_per_type(ability, written));
     found.extend(exiled_at_random(ability, written));
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The name the capped number is chosen under.
@@ -39,7 +37,7 @@ const CAPPED: &str = "n";
 /// creature to be greater than <cap>.": `ChooseValue` of a number from 0 to the lesser of X and the cap less the counters
 /// there, then `PutCounters` of that many on the source; the twin puts X counters.
 fn capped_counters(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(effects) = value.pointer("/Activated/effects").cloned() else {
@@ -55,7 +53,7 @@ fn capped_counters(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> V
         return Vec::new();
     };
     *slot = json!([{"PutCounters": {"on": "This", "counter": counter.clone(), "count": "X"}}]);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     let Ok(kind) = serde_json::from_value::<crate::value::CounterKind>(counter) else {
@@ -114,7 +112,7 @@ fn capped_shape(effects: &Value) -> Option<(Value, i64)> {
 /// "Remove any number of counters from <it>": `RemoveCounters` of any kinds, up to all the counters there; the twin
 /// removes up to three.
 fn any_number_removed(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(path) = ["/Activated/effects", "/Spell/effects", "/Triggered/effects"]
@@ -147,7 +145,7 @@ fn any_number_removed(ability: &Ability, written: fn(&Ability) -> Vec<String>) -
     if !changed {
         return Vec::new();
     }
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)
@@ -189,7 +187,7 @@ fn spent_conditions() -> Vec<(Value, &'static str)> {
 /// instead.": an `If` on the activation's mana whose `then` puts the counter and whose `otherwise` is the pump; the twin
 /// is the pump alone.
 fn counter_instead(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(Value::Array(effects)) = value.pointer("/Activated/effects").cloned() else {
@@ -221,7 +219,7 @@ fn counter_instead(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> V
         return Vec::new();
     };
     *slot = pump;
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     let mut texts = Vec::new();
@@ -271,7 +269,7 @@ fn chained_keywords(effect: &Value, affected: &Value, duration: &Value) -> Optio
 /// "This creature gets -1/-1 and gains your choice of banding, flying, first strike, or trample until end of turn.": a
 /// pump and a chain of four or more keyword choices on the source; the twins are the pump with each keyword.
 fn pump_and_choice(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(Value::Array(effects)) = value.pointer("/Activated/effects") else {
@@ -316,7 +314,7 @@ fn pump_and_choice(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> V
             "mods": [modify, {"AddKeyword": keyword}],
             "duration": duration,
         }}]);
-        let Ok(twin) = serde_json::from_value::<Ability>(twin) else {
+        let Ok(twin) = ability_of(&twin) else {
             return Vec::new();
         };
         let Some((head, word)) = written(&twin).iter().find_map(|text| {
@@ -348,7 +346,7 @@ fn pump_and_choice(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> V
 /// a choice of up to one among the top card by the snow supertype alone, its reveal and its move to the hand; the twin
 /// draws a card.
 fn snow_kept(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let steps = json!([
@@ -368,7 +366,7 @@ fn snow_kept(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<Str
         return Vec::new();
     }
     *slot = json!([{"Draw": {}}]);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)
@@ -388,7 +386,7 @@ fn snow_kept(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<Str
 /// cards into your hand.": a mill bound to a name, then every milled creature card with such an ability moved to the
 /// hand; the twin mills alone.
 fn milled_kept(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(Value::Array(effects)) = value.pointer_mut("/Activated/effects") else {
@@ -413,7 +411,7 @@ fn milled_kept(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<S
         mill.remove("as");
     }
     effects.pop();
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)
@@ -433,7 +431,7 @@ fn milled_kept(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<S
 /// value.": a `NextSpell` rule until end of turn whose spell may be cast for life equal to its mana value; the twin draws
 /// a card.
 fn life_rather(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let rule = json!([{"Rule": {
@@ -447,7 +445,7 @@ fn life_rather(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<S
         return Vec::new();
     }
     *slot = json!([{"Draw": {}}]);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)
@@ -467,7 +465,7 @@ fn life_rather(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<S
 /// repeated as many times as there are different subtypes among the planeswalkers the controller controls; the twin
 /// proliferates once.
 fn proliferate_per_type(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let repeat = json!([{"RepeatWhile": {
@@ -483,7 +481,7 @@ fn proliferate_per_type(ability: &Ability, written: fn(&Ability) -> Vec<String>)
         return Vec::new();
     }
     *slot = json!([{"Proliferate": {}}]);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)
@@ -502,7 +500,7 @@ fn proliferate_per_type(ability: &Ability, written: fn(&Ability) -> Vec<String>)
 /// in any order.": a look, a random pick among the cards looked at, their exile and the others put back on top in an
 /// order their owner chooses; the twin draws a card.
 fn exiled_at_random(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(Value::Array(effects)) = value.pointer("/Activated/effects") else {
@@ -540,7 +538,7 @@ fn exiled_at_random(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> 
         return Vec::new();
     };
     *slot = json!([{"Draw": {}}]);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     let words = format!(
@@ -558,7 +556,7 @@ fn exiled_at_random(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> 
 /// card from a graveyard to its owner's hand, worded as the spell of the same target and step after the cost; the twins
 /// are that spell and the ability drawing a card.
 fn returned_from_graveyard(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(body) = value.get("Activated").and_then(Value::as_object) else {
@@ -598,7 +596,7 @@ fn returned_from_graveyard(ability: &Ability, written: fn(&Ability) -> Vec<Strin
     }
     let (Ok(spell), Ok(drawing)) = (
         serde_json::from_value::<Ability>(spell),
-        serde_json::from_value::<Ability>(drawing),
+        ability_of(&drawing),
     ) else {
         return Vec::new();
     };
@@ -628,7 +626,7 @@ fn both(first: &Value, second: &Value) -> Value {
 /// "Search your library for an artifact card with a mana ability or a basic land card, reveal it, ...": a search whose
 /// one filter is an artifact with a mana ability or a basic land; the twin searches for an artifact card.
 fn mana_artifact_or_basic(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let wanted = json!([{"AnyOf": [
@@ -642,7 +640,7 @@ fn mana_artifact_or_basic(ability: &Ability, written: fn(&Ability) -> Vec<String
         return Vec::new();
     }
     *filter = json!([{"Type": "Artifact"}]);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     written(&twin)

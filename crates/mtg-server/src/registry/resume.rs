@@ -159,6 +159,7 @@ impl Registry {
                 .await;
             }
         };
+        handle.time_choices(self.shared.choices.clone()).await;
         let Ok(status) = handle.status().await else {
             let detail = "the game's task stopped while resuming".to_owned();
             return give_up(records, id, replay_failed(detail)).await;

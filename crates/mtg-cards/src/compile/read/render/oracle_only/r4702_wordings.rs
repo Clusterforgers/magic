@@ -3,6 +3,8 @@
 //! Put all cards with the chosen name from among them into your hand and the rest into your graveyard."), written from
 //! the twin with one plain step, whose cost or trigger another writer words.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::super::super::amounts::count_word;
@@ -19,7 +21,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// chosen in the resolution is the one the emblem's abilities name, written from the twin whose emblem reads the chosen
 /// type of its source.
 fn r4702_emblem_of_chosen_type(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(effects) = value
@@ -57,21 +59,21 @@ fn r4702_emblem_of_chosen_type(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     *effects = vec![twin_emblem];
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
-    let found: Vec<String> = crate::compile::written_variants(&twin)
-        .into_iter()
-        .filter(|text| text.matches("You get an emblem").count() == 1)
-        .map(|text| {
-            text.replacen(
-                "You get an emblem",
-                "Choose a creature type. You get an emblem",
-                1,
-            )
-        })
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        crate::compile::written_variants(&twin)
+            .into_iter()
+            .filter(|text| text.matches("You get an emblem").count() == 1)
+            .map(|text| {
+                text.replacen(
+                    "You get an emblem",
+                    "Choose a creature type. You get an emblem",
+                    1,
+                )
+            }),
+    );
     texts.extend(found);
 }
 
@@ -79,7 +81,7 @@ fn r4702_emblem_of_chosen_type(ability: &Ability, texts: &mut Vec<String>) {
 /// mana of any color."": a group of lands loses its land types and abilities and gains one ability, written from the
 /// twin that only gains it.
 fn r4702_lose_land_types(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(mods) = value
@@ -114,21 +116,21 @@ fn r4702_lose_land_types(ability: &Ability, texts: &mut Vec<String>) {
             named = " with the chosen name";
         }
     }
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
-    let found: Vec<String> = crate::compile::written_variants(&twin)
-        .into_iter()
-        .filter(|text| text.matches(" have \"").count() == 1)
-        .map(|text| {
-            text.replacen(
-                " have \"",
-                &format!("{named} lose all land types and abilities, and they gain \""),
-                1,
-            )
-        })
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        crate::compile::written_variants(&twin)
+            .into_iter()
+            .filter(|text| text.matches(" have \"").count() == 1)
+            .map(|text| {
+                text.replacen(
+                    " have \"",
+                    &format!("{named} lose all land types and abilities, and they gain \""),
+                    1,
+                )
+            }),
+    );
     texts.extend(found);
 }
 
@@ -174,7 +176,7 @@ fn r4702_named_steps(effects: &Value) -> Option<String> {
 /// "+1: Choose a nonland card name, then reveal the top four cards of your library. Put all cards with the chosen name
 /// from among them into your hand and the rest into your graveyard."
 fn r4702_named_from_top(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(body) = value
@@ -187,15 +189,15 @@ fn r4702_named_from_top(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     body["effects"] = json!([{ "GainLife": { "amount": 7 } }]);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
-    let found: Vec<String> = crate::compile::written_variants(&twin)
-        .into_iter()
-        .filter(|text| text.matches("You gain 7 life").count() == 1)
-        .map(|text| text.replacen("You gain 7 life", &steps, 1))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        crate::compile::written_variants(&twin)
+            .into_iter()
+            .filter(|text| text.matches("You gain 7 life").count() == 1)
+            .map(|text| text.replacen("You gain 7 life", &steps, 1)),
+    );
     texts.extend(found);
 }
 

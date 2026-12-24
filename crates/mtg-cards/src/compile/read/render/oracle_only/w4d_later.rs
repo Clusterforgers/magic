@@ -133,7 +133,7 @@ fn noun(target: &Value) -> String {
 
 /// The target as the renderers name it ("target creature other than this creature").
 fn described(targets: &[Value], reference: &Value) -> Vec<String> {
-    wordings(json!({"Spell": {"targets": targets, "effects": [{"Destroy": {"what": reference}}]}}))
+    wordings(&json!({"Spell": {"targets": targets, "effects": [{"Destroy": {"what": reference}}]}}))
         .iter()
         .filter_map(|text| text.strip_prefix("Destroy ")?.strip_suffix('.'))
         .map(str::to_owned)

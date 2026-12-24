@@ -3,6 +3,7 @@
 //! way, create ..." before the count it uses and "for each opponent you have".
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::trigger::TriggerPattern;
 
 /// "tap all creatures your opponents control, then put a stun counter on each creature your opponents control": the
@@ -67,19 +68,19 @@ fn each_of_them(ability: &Ability, text: &str) -> Option<String> {
 
 /// Adds to `texts` the wordings that say again who an earlier step named.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let found: Vec<String> = texts
-        .iter()
-        .flat_map(|text| {
-            [
-                those_creatures(text),
-                counted_first(text),
-                joined_with_and(text),
-                opponents_you_have(text),
-                each_of_them(ability, text),
-            ]
-        })
-        .flatten()
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        texts
+            .iter()
+            .flat_map(|text| {
+                [
+                    those_creatures(text),
+                    counted_first(text),
+                    joined_with_and(text),
+                    opponents_you_have(text),
+                    each_of_them(ability, text),
+                ]
+            })
+            .flatten(),
+    );
     texts.extend(found);
 }

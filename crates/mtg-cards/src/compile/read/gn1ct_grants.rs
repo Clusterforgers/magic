@@ -4,6 +4,8 @@
 //! of turn.\""). Two changes a resolution makes to one subject for one duration are one change: "Until end of turn,
 //! target creature gets +2/+0 and gains \"When this creature dies, ...\"" for two `Continuous` effects in a row.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -91,7 +93,7 @@ pub(super) fn gn1ct_grant_wordings(
     written: impl Fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let mut given = Vec::new();
@@ -99,7 +101,7 @@ pub(super) fn gn1ct_grant_wordings(
     if given.is_empty() {
         return;
     }
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let mut found: Vec<String> = written(&twin);
@@ -131,11 +133,7 @@ pub(super) fn gn1ct_grant_wordings(
             return;
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// Two `Continuous` effects in a row on one subject for one duration, as one effect with the changes of both; `None`
@@ -166,7 +164,7 @@ pub(super) fn gn1ct_joined_wordings(
     written: impl Fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(head) = variant(&value).map(str::to_owned) else {
@@ -182,14 +180,10 @@ pub(super) fn gn1ct_joined_wordings(
         return;
     };
     *effects = list;
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
-    for text in written(&twin) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(written(&twin));
 }
 
 /// What a card returning itself after it died is written as, and what the words of a card it gives say instead.
@@ -199,7 +193,7 @@ const FROM_GRAVEYARD: &str = "return ~ from your graveyard to the battlefield";
 /// control with a +1/+1 counter on it" beside "return ~ from your graveyard to the battlefield tapped ...", the words
 /// of an ability given to a creature whose card may have another owner.
 pub(super) fn gn1ct_dies_return_wordings(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let dies =
@@ -220,11 +214,7 @@ pub(super) fn gn1ct_dies_return_wordings(ability: &Ability, texts: &mut Vec<Stri
             ))
         })
         .collect();
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// Whether the trigger is the card itself leaving the battlefield for a graveyard ("When ~ dies"): an ability that
@@ -260,7 +250,7 @@ pub(super) fn gn1ct_same_name_wordings(
     written: impl Fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(head) = variant(&value).map(str::to_owned) else {
@@ -281,7 +271,7 @@ pub(super) fn gn1ct_same_name_wordings(
         return;
     };
     effects.remove(at + 1);
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let group = "and all other creatures with the same name as that creature";
@@ -296,11 +286,7 @@ pub(super) fn gn1ct_same_name_wordings(
             }
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// Adds the wordings of a static ability that makes a group Equipment with an equip cost and an ability for the
@@ -359,11 +345,7 @@ pub(super) fn gn1ct_equipment_wordings(ability: &Ability, texts: &mut Vec<String
             ));
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// Adds "Commander creatures you own have ..." beside "Your commander creatures have ...", as cards print the group.
@@ -375,9 +357,5 @@ pub(super) fn gn1ct_commander_wordings(texts: &mut Vec<String>) {
                 .map(|rest| format!("Commander creatures you own {rest}"))
         })
         .collect();
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }

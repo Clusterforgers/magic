@@ -8,6 +8,7 @@
 use super::ClauseKind;
 use super::tokens::{Reader, tokenize};
 use crate::ability::Ability;
+use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::did::Action;
 use crate::effect::Effect;
 use crate::refs::Ref;
@@ -431,12 +432,12 @@ fn r403_swap_shared(
             _ => {}
         }
     }
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let types = types.map(serde_json::to_value).transpose().ok()?;
     let mut changed = false;
     walk(&mut value, types.as_ref(), &mut changed);
     changed.then_some(())?;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// The card types the first target of a spell names as alternatives ("target artifact or creature").

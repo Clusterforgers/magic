@@ -40,7 +40,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// The words of an amount after "equal to": the wording of a gain of life of the amount, which the writers know.
 fn counted(amount: &Value) -> Option<String> {
     let gain = json!({"Spell": {"effects": [{"GainLife": {"amount": amount}}]}});
-    wordings(gain).into_iter().find_map(|text| {
+    wordings(&gain).into_iter().find_map(|text| {
         let equal = text.strip_prefix("You gain life equal to ")?;
         equal.strip_suffix('.').map(str::to_owned)
     })

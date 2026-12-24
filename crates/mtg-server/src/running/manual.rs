@@ -92,9 +92,11 @@ impl Running {
         let show_after_ms = shown_at
             .map(|at| millis(at.saturating_duration_since(now)))
             .filter(|ms| *ms > 0);
+        let asked = self.pending.as_ref().map_or(now, |p| p.asked);
         self.pending = Some(Pending {
             id,
             decision: decision.clone(),
+            asked,
             due,
             shown_at,
             hidden: false,

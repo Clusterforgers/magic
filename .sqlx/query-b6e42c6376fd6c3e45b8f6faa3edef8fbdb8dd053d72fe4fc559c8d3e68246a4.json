@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.release AS \"release!\", max(t.day) AS \"last!\"\n               FROM (SELECT release, day FROM choice_times\n                     UNION ALL SELECT release, day FROM flow_times) AS t\n               GROUP BY t.release\n               ORDER BY t.release",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "release!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "last!",
+        "type_info": "Date",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "b6e42c6376fd6c3e45b8f6faa3edef8fbdb8dd053d72fe4fc559c8d3e68246a4"
+}

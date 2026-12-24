@@ -1,6 +1,7 @@
 //! A spell cast of any of several colors, said after the noun: "Whenever you cast a spell that's white, blue, black,
 //! or red, put a +1/+1 counter on this creature." The trigger is written with the first color and the phrase swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -8,7 +9,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of a trigger on a spell cast of one of two or more colors.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(what) = value.pointer_mut("/Triggered/when/SpellCast/what") else {
@@ -23,7 +24,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     *what = json!([{"Color": first}]);
     let plain = format!("a {} spell", first.to_lowercase());
     let listed = format!("a spell that's {}", w8c_listed(&colors));
-    for text in wordings(value) {
+    for text in wordings(&value) {
         if text.matches(&plain).count() == 1 {
             texts.push(text.replacen(&plain, &listed, 1));
         }

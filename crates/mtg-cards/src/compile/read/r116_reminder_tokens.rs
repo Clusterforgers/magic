@@ -1,6 +1,8 @@
 //! A token the text names alone and its reminder text defines ("Create a Heartwood token. (It's a red and green artifact
 //! with "{T}: Add {R} or {G}.")"): a custom token that is exactly that definition is also worded by its name.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use std::sync::OnceLock;
 
 use serde_json::Value;
@@ -77,21 +79,17 @@ pub(super) fn r116_reminder_token_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut data) = serde_json::to_value(ability) else {
+    let Some(mut data) = value_of(ability) else {
         return;
     };
     if !rename(&mut data) {
         return;
     }
     // The twin only gives the wording: a token of a card's name is worded by that name.
-    let Ok(twin) = serde_json::from_value::<Ability>(data) else {
+    let Ok(twin) = ability_of(&data) else {
         return;
     };
-    for text in written(&twin) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(written(&twin));
 }
 
 #[cfg(test)]

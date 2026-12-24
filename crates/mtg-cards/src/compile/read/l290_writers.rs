@@ -1,6 +1,8 @@
 //! Wordings of pack l29-0: the activation of an exhaust or a boast ability, a payment of mana and a discard, and whole
 //! triggered abilities whose head or steps no other writer words, each written from a twin the other writers word.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::costs;
@@ -91,7 +93,7 @@ pub(super) fn l290_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let Some(body) = value.get("Triggered") else {
@@ -169,11 +171,7 @@ pub(super) fn l290_wordings(
     {
         found.push(text);
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "all creatures banded with it gain first strike until end of turn".

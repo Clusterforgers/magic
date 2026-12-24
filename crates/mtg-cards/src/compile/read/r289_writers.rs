@@ -2,6 +2,7 @@
 //! creature enters or the creature it haunts dies", CR 702.55c) and the controlled player's "their next turn".
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref, ZoneKind};
 use crate::trigger::TriggerPattern;
 
@@ -26,11 +27,7 @@ pub(super) fn r289_wordings(
             found.push(text.replace("during that player's next turn", "during their next turn"));
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The ability with "When ~ enters" alone, for a triggered ability whose event is "~ enters or the creature it haunts

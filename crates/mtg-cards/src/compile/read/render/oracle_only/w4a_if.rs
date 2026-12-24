@@ -3,6 +3,8 @@
 //! is replaced by the wordings of the `If`, whose steps are written in place between two markers so that their
 //! references ("it", "that card", "those tokens") read as in the ability.
 
+use std::collections::HashSet;
+
 use super::super::super::amounts::count_word;
 use super::super::{capitalize, written_variants};
 use super::twin_json::lowered;
@@ -20,6 +22,34 @@ const W4A_CLOSE: i32 = 20;
 const W4A_FIRST: i32 = 11;
 /// The most wordings kept for one ability.
 const W4A_MOST: usize = 4096;
+/// The first wordings of a twin kept whatever their endings; as many as any writer takes from the front of a list.
+const W4A_WHOLE: usize = 4096;
+
+/// Keeps the first wording of each ending after the opening marker, of an ability that is a twin of
+/// [`w4a_steps_texts`]: only the words between the markers are taken from it, and each wording of what comes before them
+/// would give those words again. The first [`W4A_WHOLE`] stay: a writer that takes or adds a few counts from the first.
+pub(in crate::compile::read) fn w4a_keep_endings(ability: &Ability, texts: &mut Vec<String>) {
+    let effects = ability.effects();
+    let marked = [W4A_OPEN, W4A_CLOSE].map(w4a_marker);
+    if !marked.iter().all(|marker| effects.contains(marker)) {
+        return;
+    }
+    let open = w4a_opened();
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut at = 0;
+    texts.retain(|text| {
+        at += 1;
+        let ending = text
+            .rsplit_once(&open)
+            .map_or(text.as_str(), |(_, rest)| rest);
+        seen.insert(ending.to_owned()) || at <= W4A_WHOLE
+    });
+}
+
+/// The words of the opening marker's sentence before the steps.
+fn w4a_opened() -> String {
+    format!("raw {} cards. ", w4a_word(W4A_OPEN))
+}
 
 /// Adds the wordings of an ability with a conditional step.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -191,7 +221,7 @@ fn w4a_steps_texts(ability: &Ability, i: usize, steps: &[Effect]) -> Vec<String>
     let Some(twin) = w4a_with_effects(ability, placed) else {
         return Vec::new();
     };
-    let open = format!("raw {} cards. ", w4a_word(W4A_OPEN));
+    let open = w4a_opened();
     let close = format!(" Draw {} cards.", w4a_word(W4A_CLOSE));
     let mut out: Vec<String> = written_variants(&twin)
         .iter()

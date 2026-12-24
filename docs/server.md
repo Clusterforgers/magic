@@ -384,6 +384,15 @@ At each priority decision the actor asks the seat, passes for it at once or pass
 - A stop, Full Control or auto-pass off sends the decision at once; a yield passes at once; a concession ends the wait.
 - It hides whether a seat could act in a combat window or with a spell on the stack; it does not hide its own main phase with an empty stack, how long an acting seat takes, or its choice of stops and yields.
 
+### Choice times
+
+- `choice_times.rs` counts how long people take over their choices, so that two releases of the table can be compared on real play. Only sums are kept: `choice_times` holds release, day (UTC), kind of choice (`DecisionKind::name`), device class, time bucket and count; `flow_times` holds release, day, number of questions (10 for more), time bucket, outcome and count. No player, game, card, address or exact time is stored or logged, and Settings says so in one sentence.
+- A choice runs from the moment its seat is asked until its answer reaches the actor. It counts once the game has taken and saved the answer. Answers of bots, passes and answers the table gives (windows, yields, clocks), questions asked before the seat's newest connection, and games that are not recorded (the tutorial, a server without a database) do not count; a replay has no answers.
+- A flow runs from the press on a spell or an ability that is no mana ability to its last answer. It ends `finished`, `cancelled` or `taken-back`; a finished one is counted once it can no longer be taken back. One that the clock or a lost connection ends counts nothing.
+- The client says in `Join` whether it is a phone (the shorter side of the screen under 600 CSS pixels); without that the device is `unknown`.
+- A move only adds to a map in memory (`ChoiceCounts`). One task writes the map in one statement once a minute, and `serve` once more at shutdown. A write that fails or takes over `WRITE_LIMIT` loses its counts with a warning, and its connection leaves the pool.
+- `mtg-cli choice-times` prints the last three releases side by side (`--last N`, `--release A,B`, `--device phone|larger`): per kind the answers, the median bucket and the share of 10 s and more; per number of questions the flows and the shares cancelled and taken back. Under 30 it prints the number and "too few".
+
 ## Previews
 
 The actor answers `Preview` itself (`preview.rs`) from `Engine::preview_forecast`, null when there is none ([protocol.md](protocol.md), Preview). A per-seat bucket (`PREVIEW_BURST` 20, then `PREVIEWS_PER_SECOND` 10) lasts the game; over it the answer is null without touching the engine.
@@ -410,6 +419,7 @@ Blank values count as unset; any other malformed value refuses to start (`Config
 | `MTG_CLOCK_GRACE_SECS` | 3 | Seconds before a countdown shows. |
 | `MTG_DWELL_MS` | `250-700` | Dwell range, one number for a fixed wait, `0` for none; at most 5000. |
 | `MTG_TUTORIAL_BEAT_MS` | 700 | The practice bot's wait before each answer; 0 to 5000. |
+| `MTG_RELEASE` | `dev` | The release the choice times are kept by; the server image sets its tag. |
 | `MTG_REGISTRATION` | `open` | `closed` refuses self-registration. |
 | `MTG_ADMIN_USERNAMES` | unset | The admins' usernames, comma-separated (Admin). |
 | `MTG_ADMIN_USERNAME` | unset | One more admin username. |

@@ -5,6 +5,7 @@
 //! sacrifice ~", "it deals" for a kicked spell and "they control" after "they".
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::trigger::TriggerPattern;
 
 /// The same group in the plural with "all" and in the singular with "each".
@@ -66,16 +67,8 @@ pub(super) fn w4g_add_texts(ability: &Ability, texts: &mut Vec<String>) {
 
 /// Adds the rewrite of each text that `rewrite` changes.
 fn w4g_extend(texts: &mut Vec<String>, rewrite: impl Fn(&str) -> Option<String>) {
-    let mut found: Vec<String> = Vec::new();
-    for text in texts.iter() {
-        if let Some(new) = rewrite(text)
-            && !texts.contains(&new)
-            && !found.contains(&new)
-        {
-            found.push(new);
-        }
-    }
-    texts.extend(found);
+    let found: Vec<String> = texts.iter().filter_map(|text| rewrite(text)).collect();
+    texts.add_new(found);
 }
 
 /// `with "~ can't block.". If X` is printed `with "This token can't block." If X`: the quote's period ends the sentence.

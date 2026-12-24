@@ -5,6 +5,7 @@
 //! subject of two changes said once ("creatures you control gain first strike until end of turn and can't be blocked
 //! by creature tokens this turn") and the owner of a card from an opponent's graveyard as "that player".
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -55,6 +56,9 @@ fn gn1js3_conditions(ability: &Ability) -> Vec<Value> {
 /// "If its power is 4 or greater" as "If that spell's power is 4 or greater", of a cast trigger whose conditions ask
 /// only about the spell.
 fn gn1js3_spell_stat(text: &str) -> Option<String> {
+    if !text.contains("If ") {
+        return None;
+    }
     let mut out = text.to_owned();
     for stat in GN1JS3_STATS {
         for pronoun in ["its", "her", "his"] {
@@ -120,6 +124,9 @@ fn gn1js3_entered_kind(text: &str, kind: &str) -> Option<String> {
 
 /// "that player exiles the top card of their library" as "exile the top card of that player's library".
 fn gn1js3_exile_of_player(text: &str) -> Option<String> {
+    if !text.contains(" exiles the top card of their library") {
+        return None;
+    }
     let mut out = text.to_owned();
     for player in ["that player", "its controller"] {
         for (opening, said) in [
@@ -349,7 +356,7 @@ fn gn1js3_sorcery_last(text: &str) -> Option<String> {
 
 /// Adds the phrases of this module the ability's shape allows.
 pub(super) fn gn1js3_phrase_wordings(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let json = value.to_string();

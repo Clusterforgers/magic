@@ -1,6 +1,7 @@
 //! "..., where X is its power": an amount that is a characteristic of an object is written as X in the sentence and named
 //! at its end ("Whenever ~ attacks, each other creature you control gets +X/+X until end of turn, where X is ~'s power.").
 
+use crate::compile::read::ability_json::value_of;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -599,7 +600,7 @@ fn c11e_then(sentence: &str) -> Option<String> {
 /// The wordings of an ability with one characteristic of an object or one count as its amount, in the sentence that
 /// says X and names it at its end. Empty for any other ability.
 pub(super) fn wordings(ability: &Ability) -> Vec<String> {
-    let Ok(json) = serde_json::to_value(ability) else {
+    let Some(json) = value_of(ability) else {
         return Vec::new();
     };
     let mut found = Vec::new();
@@ -614,7 +615,7 @@ pub(super) fn wordings(ability: &Ability) -> Vec<String> {
     let Ok(Amount::Stat { of, stat: kind }) = serde_json::from_value(stat.clone()) else {
         return Vec::new();
     };
-    let Some(replaced) = with_x(json, stat) else {
+    let Some(replaced) = with_x(json.into(), stat) else {
         return Vec::new();
     };
     let said = tails(&of, kind);
@@ -641,7 +642,7 @@ pub(super) fn wordings(ability: &Ability) -> Vec<String> {
 /// ("~ deals damage equal to its power to target opponent"). No template reads them: only the proposal checker writes
 /// them.
 pub(super) fn equal_to_wordings(ability: &Ability) -> Vec<String> {
-    let Ok(json) = serde_json::to_value(ability) else {
+    let Some(json) = value_of(ability) else {
         return Vec::new();
     };
     let mut found = Vec::new();
@@ -652,7 +653,7 @@ pub(super) fn equal_to_wordings(ability: &Ability) -> Vec<String> {
     let Ok(Amount::Stat { of, stat: kind }) = serde_json::from_value(stat.clone()) else {
         return Vec::new();
     };
-    let Some(replaced) = with_x(json, stat) else {
+    let Some(replaced) = with_x(json.into(), stat) else {
         return Vec::new();
     };
     let said = tails(&of, kind);

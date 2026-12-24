@@ -2,6 +2,8 @@
 //! step, mana for each counter removed as the cost, a card that begins the game on the battlefield, a creature that
 //! can't attack or block alone, blocks any number of creatures or can't block strong creatures.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::Value;
 
 use super::counters;
@@ -170,7 +172,7 @@ pub(super) fn wf25_wordings(
 /// The ability with every counter of one kind removed as its cost ("Remove any number of storage counters from ~") paid
 /// for mana: the twin that adds the mana once, the counter's name, and whether a first mana comes before the counted.
 fn removed_twin(ability: &Ability) -> Option<(Ability, String, bool)> {
-    let value = serde_json::to_value(ability).ok()?;
+    let value = value_of(ability)?;
     let body = value.get("Activated")?;
     // X is the counters removed and the times the mana is added, nothing else.
     if value.to_string().matches("\"X\"").count() != 2 {
@@ -208,7 +210,7 @@ fn removed_twin(ability: &Ability) -> Option<(Ability, String, bool)> {
     };
     let mut twin = value.clone();
     twin["Activated"]["effects"] = Value::Array(vec![serde_json::json!({ "AddMana": single })]);
-    Some((serde_json::from_value(twin).ok()?, name, first))
+    Some((ability_of(&twin).ok()?, name, first))
 }
 
 /// "{T}, Remove any number of storage counters from ~: Add {R} for each storage counter removed this way.", "..., then
@@ -252,7 +254,7 @@ fn wf25_removed_wordings(
 /// whether its steps name the card otherwise (then only the swapped verbs' "~" is the object of the event); `None` for
 /// any other ability, or when the card is the object of a verb that is swapped too.
 fn as_itself(ability: &Ability) -> Option<(Ability, Vec<&'static str>, bool)> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let body = value.get_mut("Triggered")?;
     // The objects of a batch are "those creatures", one object only where the batch is about the attached permanent.
     if let Some(batch) = body.get("when").and_then(|when| when.get("Batch"))
@@ -285,7 +287,7 @@ fn as_itself(ability: &Ability) -> Option<(Ability, Vec<&'static str>, bool)> {
     if itself && swapped.iter().any(|verb| phrase(verb).is_none()) {
         return None;
     }
-    Some((serde_json::from_value(value).ok()?, swapped, itself))
+    Some((ability_of(&value).ok()?, swapped, itself))
 }
 
 /// Whether a step of the verb acts on the card itself, at any depth.
@@ -379,7 +381,7 @@ fn named_in(rest: &str, name: &str) -> String {
 
 /// The heads the writers give the trigger, from its twin that only draws a card; without their comma.
 fn heads_of(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return Vec::new();
     };
     let Some(body) = value.get_mut("Triggered").and_then(Value::as_object_mut) else {
@@ -387,7 +389,7 @@ fn heads_of(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<Stri
     };
     body.remove("targets");
     body.insert("effects".to_owned(), serde_json::json!([{ "Draw": {} }]));
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return Vec::new();
     };
     let mut heads: Vec<String> = written(&twin)
@@ -489,14 +491,10 @@ fn wf25_event_object_wordings(
                 let more: Vec<String> = said.iter().filter_map(|text| rewrite(text)).collect();
                 said.extend(more);
             }
-            for said in said {
-                if !found.contains(&said) && !texts.contains(&said) {
-                    found.push(said);
-                }
-            }
+            found.extend(said);
         }
     }
-    texts.extend(found);
+    texts.add_new(found);
 }
 
 /// The other printed words of a sentence about the object of the event, each tried on every wording before it.
@@ -672,9 +670,5 @@ fn wf25_block_wordings(texts: &mut Vec<String>) {
             ));
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }

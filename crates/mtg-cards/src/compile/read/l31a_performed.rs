@@ -2,6 +2,7 @@
 //! a manifest dread, and the writers' view of them: an investigation is written as the Clue tokens it makes, so its log
 //! is dropped before the ability is worded when it follows those tokens by the same player as many times.
 
+use crate::compile::read::ability_json::{ability_of, text_of, value_of};
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -80,9 +81,12 @@ fn drop_logs(value: &mut Value) -> bool {
 
 /// The ability as the writers word it when it logs an investigation after its Clue tokens: without those logs.
 pub(super) fn l31a_unlogged(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    if !text_of(ability)?.contains("\"Investigated\"") {
+        return None;
+    }
+    let mut value = value_of(ability)?;
     drop_logs(&mut value).then_some(())?;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// Whether the steps are one investigation: its Clue tokens and their log, one choice for a "may".

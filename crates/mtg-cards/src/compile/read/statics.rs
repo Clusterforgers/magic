@@ -4,6 +4,7 @@
 //! is played revealed; a creature, the creature an Aura or Equipment is attached to, or a group of
 //! creatures gets a bonus or a keyword; spells cost more or less. Read from the wording and written back the same way.
 
+use crate::compile::read::distinct::Distinct as _;
 use std::sync::Arc;
 
 use mtg_core::card::{CardType, Subtype};
@@ -2225,11 +2226,7 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
         (GameRule::Combat { .. }, ZoneKind::Battlefield) => {
             let mut written = super::r7d_statics::combat_texts(rule);
             written.extend(super::r5502_blocked_by_one::r5502_texts(rule));
-            for text in super::gn1q_combat::gn1q_combat_texts(rule, None) {
-                if !written.contains(&text) {
-                    written.push(text);
-                }
-            }
+            written.add_new(super::gn1q_combat::gn1q_combat_texts(rule, None));
             written
         }
         (GameRule::UntapDuring { .. } | GameRule::UntapLimit { .. }, ZoneKind::Battlefield) => {

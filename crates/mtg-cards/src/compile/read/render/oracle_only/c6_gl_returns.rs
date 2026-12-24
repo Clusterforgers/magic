@@ -3,6 +3,7 @@
 //! tapped and attacking." and "..., you may pay {2}{B}. If you do, return this card from your graveyard ...".
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 /// The groups an attack names, as the selector's JSON, each with its words.
@@ -23,7 +24,7 @@ const C6_GL_GROUPS: [(&str, &str); 3] = [
 
 /// Adds the wordings of a return from the graveyard into an attack, bought with a choice or a payment.
 pub(super) fn c6_gl_add_returns(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(data) = serde_json::to_value(ability) else {
+    let Some(data) = value_of(ability) else {
         return;
     };
     let returns = json!([

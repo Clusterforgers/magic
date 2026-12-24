@@ -5,6 +5,7 @@
 
 use super::selectors::type_name;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSpec, Targetable};
 use crate::trigger::TriggerPattern;
@@ -657,11 +658,7 @@ pub(super) fn dt1_for_each_wordings(
                     made.push(format!("{head} deals damage to {to} equal to {said}{tail}"));
                 }
             }
-            for new in made {
-                if !texts.contains(&new) {
-                    texts.push(new);
-                }
-            }
+            texts.add_new(made);
         }
     });
 }
@@ -870,9 +867,5 @@ pub(super) fn dt1_equal_wordings(ability: &Ability, texts: &mut Vec<String>) {
             "{head} deals damage equal to {value} to {recipient}{tail}"
         ));
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }

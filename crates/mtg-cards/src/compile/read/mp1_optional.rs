@@ -6,6 +6,8 @@
 //! worded by the other writers in the frame of the ability, and this module words only what stands around them.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use crate::cost::Cost;
 use crate::cost::CostItem;
 use crate::effect::Effect;
@@ -134,16 +136,13 @@ pub(super) fn mp1_wordings(
         .filter(|text| attacks && text.contains(", that player may "))
         .map(|text| text.replacen(", that player may ", ", that attacking player may ", 1))
         .collect();
-    for text in found
-        .into_iter()
-        .chain(searched)
-        .chain(quoted)
-        .chain(attacking)
-    {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(
+        found
+            .into_iter()
+            .chain(searched)
+            .chain(quoted)
+            .chain(attacking),
+    );
 }
 
 /// The trigger of an ability with other targets and steps.
@@ -787,11 +786,7 @@ fn mp1_cost_phrases(
             .collect();
     }
     let mut unique = Vec::new();
-    for phrase in found {
-        if !unique.contains(&phrase) {
-            unique.push(phrase);
-        }
-    }
+    unique.add_new(found);
     unique
 }
 
@@ -1112,11 +1107,7 @@ fn mp1_joined(body: &str) -> Option<String> {
 fn mp1_forms(body: &str, steps: &[Effect], nouns: &[&str]) -> Vec<String> {
     let mut found = mp1_renamed(body, steps, nouns);
     if let Some(joined) = mp1_joined(body) {
-        for form in mp1_renamed(&joined, steps, nouns) {
-            if !found.contains(&form) {
-                found.push(form);
-            }
-        }
+        found.add_new(mp1_renamed(&joined, steps, nouns));
     }
     found
 }
@@ -1134,12 +1125,10 @@ fn mp1_is_optional(ability: &Ability) -> bool {
 /// or not basic)" is a basic land (`R117AllOf`, its qualities among the others of a selector), and a search for at most
 /// as many cards as the library holds of its kind is a search for any number of them.
 fn mp1_normal(ability: &Ability) -> Option<Ability> {
-    let before = serde_json::to_value(ability).ok()?;
+    let before = value_of(ability)?;
     let mut value = before.clone();
     mp1_normal_value(&mut value, None);
-    (value != before)
-        .then(|| serde_json::from_value(value).ok())
-        .flatten()
+    (value != before).then(|| ability_of(&value).ok()).flatten()
 }
 
 /// [`mp1_normal`] over a JSON value; `key` is the key the value is held under.

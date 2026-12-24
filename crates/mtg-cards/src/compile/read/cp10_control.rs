@@ -6,6 +6,8 @@
 //! of up to three target creatures.") and the steps after it name them "those creatures" and "they". The writers word
 //! the ability with you gaining control of one target; the player's words and the count's take their places.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::selectors::spec_text;
@@ -52,11 +54,7 @@ pub(super) fn cp10_control_wordings(
     }
     let mut found = given(ability, written);
     found.extend(several(ability, written));
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The one change of control of the ability to a player other than you, outside the abilities it grants: the pointer of
@@ -128,7 +126,7 @@ fn given(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String>
 /// own (the target dropped, the later ones renumbered), a target's controller's, or "an opponent" for an opponent an
 /// earlier step chose only for this (that step left out).
 fn twin_given(ability: &Ability) -> Option<(Ability, Vec<String>)> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let head = value.as_object()?.keys().next()?.clone();
     let (list, mut at, new) = given_to(&value)?;
     let players = if let Some(index) = new.get("Target").and_then(Value::as_u64) {
@@ -171,7 +169,7 @@ fn twin_given(ability: &Ability) -> Option<(Ability, Vec<String>)> {
     };
     *value.pointer_mut(&format!("{list}/{at}/Continuous/mods"))? =
         json!([{ "SetController": "You" }]);
-    let twin = serde_json::from_value::<Ability>(value).ok()?;
+    let twin = ability_of(&value).ok()?;
     Some((twin, players))
 }
 

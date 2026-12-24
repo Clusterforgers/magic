@@ -343,7 +343,7 @@ mod w21_attached;
 mod w21_conditions;
 mod w21_controls;
 mod w21_words;
-mod w4a_if;
+pub(super) mod w4a_if;
 mod w4a_if_conditions;
 mod w4a_if_instead;
 mod w4a_if_steps;

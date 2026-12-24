@@ -5,6 +5,7 @@
 use super::dt1_damage::DT1_TAKE;
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{Effect, TokenRef};
 use crate::keyword::Keyword;
 use crate::refs::{Pred, Ref, Selector};
@@ -122,11 +123,7 @@ fn dt1_equip_last(texts: &mut Vec<String>) {
         };
         more.push(format!("{head} with {listed}."));
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// The wordings with the count first: "for each nontoken creature you controlled that died this turn, create a 2/2
@@ -150,8 +147,8 @@ fn dt1_each_first(texts: &mut Vec<String>) {
             let lead = if capital { "For each" } else { "for each" };
             Some(format!("{head}{lead} {each}, create {made}{tail}"))
         })
-        .filter(|text| !texts.contains(text))
         .collect();
+    let more = texts.absent(more);
     texts.extend(more);
 }
 
@@ -170,8 +167,8 @@ fn dt1_counter_pronouns(texts: &mut Vec<String>) {
                 )
             })
         })
-        .filter(|text| !texts.contains(text))
         .collect();
+    let more = texts.absent(more);
     texts.extend(more);
 }
 
@@ -270,11 +267,11 @@ fn dt1_spent_on_it(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     let spent = "for each color of mana spent to cast this spell";
-    let more: Vec<String> = texts
-        .iter()
-        .filter(|text| text.matches(spent).count() == 1)
-        .map(|text| text.replace(spent, "for each color of mana spent to cast it"))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let more = texts.absent(
+        texts
+            .iter()
+            .filter(|text| text.matches(spent).count() == 1)
+            .map(|text| text.replace(spent, "for each color of mana spent to cast it")),
+    );
     texts.extend(more);
 }

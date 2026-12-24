@@ -2,6 +2,8 @@
 //! control gets +1/+1 for each other creature you control with the same name as that creature"): a static has no
 //! targets, so the reader's `Target(0)` is `Affected`, and "other" in a count that names it is other than that object.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -44,7 +46,7 @@ pub(super) fn r117_04_affected_wordings(
     else {
         return;
     };
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(mods) = value.pointer_mut("/Static/mods") else {
@@ -55,18 +57,14 @@ pub(super) fn r117_04_affected_wordings(
     }
     others(mods, &json!({"Not": {"Is": "Affected"}}), &json!("Other"));
     swap(mods, &json!("Affected"), &json!({"Target": 0}));
-    let Ok(read) = serde_json::from_value::<Ability>(value) else {
+    let Ok(read) = ability_of(&value) else {
         return;
     };
     // Only a static the reader makes again of the same words.
     if r117_04_affected(read.clone()) != *ability {
         return;
     }
-    for text in written(&read) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(written(&read));
 }
 
 /// Whether a modification grants an ability, whose own words name its own objects ("target player").

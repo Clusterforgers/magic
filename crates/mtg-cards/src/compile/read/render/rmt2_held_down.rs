@@ -3,6 +3,7 @@
 //! step").
 
 use super::Writer;
+use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref, Selector, Targetable};
 
 /// The plural name of each card type the selector names besides the controller, in order: "creatures and lands".
@@ -57,11 +58,7 @@ pub fn rmt2_held_down_wordings(texts: &mut Vec<String>) {
             )
         })
         .collect();
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "S gains protection from A or from the color of your choice until end of turn" for the two options of an `Either`
@@ -96,11 +93,7 @@ pub fn rmt2_protection_wordings(texts: &mut Vec<String>) {
             }
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "deals 10 damage to target player and each creature and planeswalker they control" for the target player named again
@@ -124,11 +117,7 @@ pub fn rmt2_they_control_wordings(texts: &mut Vec<String>) {
             ))
         })
         .collect();
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "manifest dread twice" for the action written twice in a row.
@@ -138,11 +127,7 @@ pub fn rmt2_twice_wordings(texts: &mut Vec<String>) {
         .filter(|text| text.contains("manifest dread and manifest dread"))
         .map(|text| text.replace("manifest dread and manifest dread", "manifest dread twice"))
         .collect();
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "When the permanent you don't control dies this turn, you gain 2 life" for the delayed trigger on the second target of
@@ -163,9 +148,5 @@ pub fn rmt2_dies_wordings(texts: &mut Vec<String>) {
         })
         .map(|text| text.replace(FROM, TO))
         .collect();
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }

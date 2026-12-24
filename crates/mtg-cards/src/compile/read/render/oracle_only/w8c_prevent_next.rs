@@ -34,7 +34,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     *slot = json!({"DealDamage": {"amount": amount, "to": to}});
-    for text in wordings(value) {
+    for text in wordings(&value) {
         if let Some(prevented) = w8c_prevented(&text) {
             texts.push(prevented);
         }

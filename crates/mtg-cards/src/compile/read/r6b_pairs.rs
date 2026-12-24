@@ -3,8 +3,13 @@
 //! planeswalkers you control.", "Enchanted creature can't attack or block, and its activated abilities can't be
 //! activated." Each half is written from its own ability; only the subject they share is said once.
 
+use std::sync::LazyLock;
+
+use serde_json::Value;
+
 use super::render::written_variants;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Ref, ZoneKind};
 
 /// The subjects a sentence about the attached permanent opens with.
@@ -49,9 +54,29 @@ const BACKS: &[(&str, &str)] = &[
     ),
 ];
 
+/// The rows of [`BACKS`] and [`R304B_BACKS`](super::r304b_writers::R304B_BACKS) by their rules, parsed once.
+static BACK_VALUES: LazyLock<Vec<(Option<Value>, &str)>> = LazyLock::new(|| {
+    BACKS
+        .iter()
+        .chain(super::r304b_writers::R304B_BACKS)
+        .map(|(json, back)| (serde_json::from_str(json).ok(), *back))
+        .collect()
+});
+
+/// The rows of [`TAILS`] by their rules, parsed once.
+static TAIL_VALUES: LazyLock<Vec<(Option<Value>, &Tail)>> = LazyLock::new(|| {
+    TAILS
+        .iter()
+        .map(|row| (serde_json::from_str(row.0).ok(), row))
+        .collect()
+});
+
+/// A rule, the subject its sentence must have and its clause.
+type Tail = (&'static str, &'static str, &'static str);
+
 /// Rules of the attached permanent said as a clause of their own after a comma, with the subject the sentence must have
 /// (any subject when empty).
-const TAILS: &[(&str, &str, &str)] = &[
+const TAILS: &[Tail] = &[
     // Petrify
     (
         r#"{"Rule":{"rule":{"Cant":{"action":{"ActivateKind":{"kind":"Every","sources":[{"Is":"Attached"}]}},"who":"EachPlayer"}}}}"#,
@@ -96,13 +121,14 @@ pub(super) fn r6b_texts(first: &Ability, second: &Ability) -> Vec<String> {
         return Vec::new();
     }
     let second_value = serde_json::to_value(second).ok();
-    let row = |json: &str| serde_json::from_str::<serde_json::Value>(json).ok() == second_value;
-    let back_row = BACKS
+    let back_row = BACK_VALUES
         .iter()
-        .chain(super::r304b_writers::R304B_BACKS)
-        .find(|(json, _)| row(json))
+        .find(|(value, _)| *value == second_value)
         .map(|(_, back)| *back);
-    let tail_row = TAILS.iter().find(|(json, ..)| row(json));
+    let tail_row = TAIL_VALUES
+        .iter()
+        .find(|(value, _)| *value == second_value)
+        .map(|(_, row)| *row);
     let backs = written_variants(second);
     let mut texts = Vec::new();
     for front in fronts(first) {
@@ -146,11 +172,7 @@ fn fronts(first: &Ability) -> Vec<String> {
         .filter_map(|text| text.strip_prefix("Enchanted creature "))
         .map(|rest| format!("Enchanted permanent {rest}"))
         .collect();
-    for text in permanent {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(permanent);
     texts
 }
 

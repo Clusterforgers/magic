@@ -6,6 +6,7 @@
 
 use crate::ability::Ability;
 use crate::compile::read::defining::value_texts;
+use crate::compile::read::distinct::Distinct as _;
 use crate::compile::read::triggers::subject_text;
 use crate::effect::{Destination, Effect, Place};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
@@ -15,20 +16,17 @@ use mtg_core::card::CardType;
 
 /// Adds the wordings of the shapes this family writes.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    for text in damage_replaced(ability)
-        .into_iter()
-        .chain(damage_changed(ability))
-        .chain(counters_changed(ability))
-        .chain(milled_exiled(ability))
-        .chain(draw_replaced(ability))
-        .chain(dies_exiled(ability))
-        .chain(lich(ability))
-        .chain(exiled_then(ability))
-    {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(
+        damage_replaced(ability)
+            .into_iter()
+            .chain(damage_changed(ability))
+            .chain(counters_changed(ability))
+            .chain(milled_exiled(ability))
+            .chain(draw_replaced(ability))
+            .chain(dies_exiled(ability))
+            .chain(lich(ability))
+            .chain(exiled_then(ability)),
+    );
 }
 
 /// The recipient of the damage as "would deal damage to" names it.

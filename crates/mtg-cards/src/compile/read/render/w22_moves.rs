@@ -5,6 +5,7 @@
 
 use super::Writer;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::compile::read::library;
 use crate::effect::{Destination, Effect, Place};
 use crate::refs::{Pred, Ref, ZoneKind};
@@ -90,11 +91,7 @@ pub fn w22_graved_wordings(texts: &mut Vec<String>) {
             _ => {}
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// A verb that opens a sentence of the ability has a capital.
@@ -160,11 +157,7 @@ pub fn w22_library_wordings(ability: &Ability, texts: &mut Vec<String>) {
         })
         .collect();
     texts.retain(|text| !battlefield(text));
-    for text in moved {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(moved);
 }
 
 impl Writer<'_> {

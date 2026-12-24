@@ -3,6 +3,7 @@
 //! its twin about an enchanted land, which the other readers and writers word.
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 
 /// The pairs of words swapped between a clause and its twin.
 const R5510_SWAPS: [(&str, &str); 2] = [
@@ -57,11 +58,7 @@ pub(super) fn r5510_wordings(texts: &mut Vec<String>) {
                 })
         })
         .collect();
-    for text in fortified {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(fortified);
 }
 
 #[cfg(test)]

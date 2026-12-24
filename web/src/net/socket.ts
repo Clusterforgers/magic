@@ -100,6 +100,17 @@ export function socketUrl(game: string, token: string | undefined, origin: strin
   return url.href
 }
 
+/** The longest shorter side of a phone's screen, in CSS pixels. */
+const PHONE_SIDE = 600
+
+/** Whether this is a phone, by its screen however it is held; nothing where the browser does not say. */
+export function phoneFlag(screen: { width: number; height: number } | undefined = globalThis.screen): {
+  phone?: boolean
+} {
+  const side = screen === undefined ? 0 : Math.min(screen.width, screen.height)
+  return side > 0 ? { phone: side < PHONE_SIDE } : {}
+}
+
 const REPLACED_TEXT = 'This seat was opened in another window or tab, which took it over.'
 // The seat was given back or the host removed its player: its token opens nothing now, so retrying cannot help.
 const REMOVED_TEXT = 'You were removed from this game.'
@@ -222,6 +233,7 @@ export class GameSocket {
       protocol_version: PROTOCOL_VERSION,
       game: this.options.game,
       name: this.options.name,
+      ...phoneFlag(),
     })
   }
 

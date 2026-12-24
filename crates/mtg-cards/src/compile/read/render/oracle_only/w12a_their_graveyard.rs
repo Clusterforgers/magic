@@ -2,6 +2,7 @@
 //! cards from their graveyard." The ability is written as the controller's own exile from their graveyard and put in
 //! the third person.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{capitalized, heads, joined, swapped, third_person, wordings};
@@ -9,7 +10,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of an ability whose one effect exiles cards of the graveyard of its one target, a player.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let Some(inner) = value.as_object().and_then(|map| map.values().next()) else {
@@ -37,7 +38,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     ) {
         return;
     }
-    let sentences: Vec<String> = wordings(json!({"Spell": {"effects": [own]}}))
+    let sentences: Vec<String> = wordings(&json!({"Spell": {"effects": [own]}}))
         .iter()
         .filter(|text| text.contains("your graveyard"))
         .filter_map(|text| third_person(text, "target player"))

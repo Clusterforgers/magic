@@ -8,6 +8,7 @@ use super::super::written_variants;
 use super::rr1_lasting::with_steps;
 use super::standin::with_effects;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Ref, TargetSpec};
 use crate::value::Amount;
@@ -133,9 +134,5 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             }
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }

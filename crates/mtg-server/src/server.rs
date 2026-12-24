@@ -244,6 +244,8 @@ impl Server {
         let grace = state.config().shutdown_grace;
         let mut stopping = state.stop();
         let janitor = state.registry().spawn_janitor(state.stop());
+        let registry = state.registry().clone();
+        let choice_writer = registry.spawn_choice_writer(state.stop());
         let upkeep = state.auth().spawn_upkeep(state.stop());
         // Holds the state, so it ends on the stop signal before the sessions can drain.
         let settler = crate::delves::spawn_settler(state.clone());
@@ -295,6 +297,11 @@ impl Server {
         if let Some(settler) = settler {
             settler.abort();
         }
+        // It stops by itself; a write it is in is let finish (`WRITE_LIMIT`).
+        if let Some(writer) = choice_writer {
+            let _ = writer.await;
+        }
+        registry.write_choice_times().await;
         served
     }
 }

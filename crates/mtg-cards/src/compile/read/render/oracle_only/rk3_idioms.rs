@@ -5,6 +5,7 @@
 //! the hand, the creatures that are of the chosen type or not, two target players who each do something, all but the
 //! chosen creatures, copies for each of the permanents that entered, and an owner's graveyard shuffled away.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::super::super::selectors::{Form, phrase_text};
@@ -76,7 +77,7 @@ fn rk3_said(value: &Value, sentence: &str) -> Vec<String> {
     };
     inner.remove("targets");
     inner.insert("effects".to_owned(), json!([{"Draw": {}}]));
-    wordings(value)
+    wordings(&value)
         .iter()
         .filter_map(|text| {
             let (head, tail) = text
@@ -134,7 +135,7 @@ fn rk3_in_plain_words(value: &Value, steps: &[Value]) -> Vec<String> {
     if !changed {
         return Vec::new();
     }
-    let mut found = wordings(plain);
+    let mut found = wordings(&plain);
     if milled.is_some() {
         let again: Vec<String> = found
             .iter()
@@ -588,7 +589,7 @@ fn rk3_the_rest(first: &Value, second: &Value) -> Vec<String> {
     if *first != known {
         return Vec::new();
     }
-    wordings(json!({"Spell": {
+    wordings(&json!({"Spell": {
         "targets": [{"what": {"Object": group}, "bounds": count}],
         "effects": [{"Destroy": {"what": {"Target": 0}}}],
     }}))
@@ -617,7 +618,7 @@ fn rk3_shuffled_away(ability: &Ability, only: &Value) -> Option<String> {
 
 /// "for each of them, create a tapped token that's a copy of it", of the permanents that entered together.
 fn rk3_for_each(ability: &Ability, only: &Value) -> Option<String> {
-    let value = serde_json::to_value(ability).ok()?;
+    let value = value_of(ability)?;
     step(step(&value, "Triggered")?.get("when")?, "Batch")
         .and_then(|event| step(event, "ZoneChange"))?;
     let copies = json!({"CopyOf": {"of": "Triggering"}});
@@ -1011,7 +1012,7 @@ fn rk3_another_target(value: &Value) -> Vec<String> {
         return Vec::new();
     };
     second["what"] = what;
-    wordings(plain)
+    wordings(&plain)
         .into_iter()
         .filter(|text| text.matches("another target ").count() == 1)
         .flat_map(|text| {
@@ -1053,7 +1054,7 @@ fn rk3_if_it_was(value: &Value) -> Vec<String> {
         _ => return Vec::new(),
     };
     what.truncate(1);
-    wordings(plain)
+    wordings(&plain)
         .iter()
         .filter_map(|text| {
             text.strip_prefix("When ~ dies, ")

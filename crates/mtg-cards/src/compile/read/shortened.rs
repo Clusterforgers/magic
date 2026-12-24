@@ -2,6 +2,8 @@
 //! dies, you may investigate."), "it" for "that card" after an exile ("Exile target creature. Return it to the
 //! battlefield ...") and the object whose characteristic an amount is ("You lose life equal to that card's mana value.").
 
+use crate::compile::read::distinct::Distinct as _;
+
 /// The sentence of a Clue token, as the keyword action words it.
 const CLUE: (&str, &str) = ("create a Clue token", "investigate");
 
@@ -25,8 +27,8 @@ pub(super) fn add(texts: &mut Vec<String>) {
             found
         })
         .flatten()
-        .filter(|text| !texts.contains(text))
         .collect();
+    let found = texts.absent(found);
     texts.extend(found);
 }
 

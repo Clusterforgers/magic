@@ -3,6 +3,7 @@
 //! opposite conditions as one step replaced: "Return target permanent to its owner's hand. If that permanent is red or
 //! green, put it on top of its owner's library instead."
 
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Ref, Selector};
 use crate::value::{Amount, Cmp, Condition};
@@ -392,11 +393,7 @@ pub(super) fn gn1jb_merged_wordings(
         let Some(merged) = super::r5516_reflexive::r5516_with_steps(ability, &steps) else {
             continue;
         };
-        for text in written(&merged) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written(&merged));
     }
 }
 

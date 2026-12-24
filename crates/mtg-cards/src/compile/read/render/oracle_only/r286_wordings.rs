@@ -10,7 +10,9 @@
 //! unless the card was cast from its owner's hand, and life the other players gain in place of the mana cost.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::value_of;
 use crate::compile::read::conditional::condition_texts;
+use crate::compile::read::distinct::Distinct as _;
 use crate::compile::read::selectors::{Form, phrase_text};
 use crate::compile::read::triggers::condition_text;
 use crate::effect::Effect;
@@ -22,22 +24,19 @@ use mtg_core::card::CardType;
 
 /// Adds the wordings of the shapes this family writes.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    for text in kicked_entry(ability)
-        .into_iter()
-        .chain(prevent_and(ability))
-        .chain(cast_only(ability))
-        .chain(for_each_named(ability))
-        .chain(joins(ability))
-        .chain(not_again(ability))
-        .chain(bands_with_other(ability))
-        .chain(by_blocked(ability))
-        .chain(not_cast_from_hand(ability))
-        .chain(others_gain_instead(ability))
-    {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(
+        kicked_entry(ability)
+            .into_iter()
+            .chain(prevent_and(ability))
+            .chain(cast_only(ability))
+            .chain(for_each_named(ability))
+            .chain(joins(ability))
+            .chain(not_again(ability))
+            .chain(bands_with_other(ability))
+            .chain(by_blocked(ability))
+            .chain(not_cast_from_hand(ability))
+            .chain(others_gain_instead(ability)),
+    );
 }
 
 /// The words of every condition form the readers know.
@@ -188,7 +187,7 @@ fn prevent_and(ability: &Ability) -> Vec<String> {
     else {
         return Vec::new();
     };
-    let Ok(pattern) = serde_json::to_value(ability) else {
+    let Some(pattern) = value_of(ability) else {
         return Vec::new();
     };
     let damage = pattern.pointer("/Replacement/when/Damage");
@@ -391,7 +390,7 @@ fn joins(ability: &Ability) -> Vec<String> {
 /// "~ can't attack a player it has already attacked this turn.": of the players only those the card has not
 /// attacked this turn are open to it, and every planeswalker and battle is.
 fn not_again(ability: &Ability) -> Vec<String> {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return Vec::new();
     };
     let again = serde_json::json!({"Rule": {"rule": {"Cant": {"who": "This", "action": {"R111AttackPlayer": {"unless": {"Not": {
@@ -437,7 +436,7 @@ fn bands_with_other(ability: &Ability) -> Vec<String> {
 
 /// "Prevent all damage that would be dealt to ~ by creatures it's blocking."
 fn by_blocked(ability: &Ability) -> Vec<String> {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return Vec::new();
     };
     let wanted = serde_json::json!({"Replacement": {"when": {"Damage": {"to": "This", "source": [

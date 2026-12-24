@@ -7,6 +7,7 @@
 //! without dying" is the four zones it may go to (CR 700.4). Causes and spells are `zm1_casts`. A card that triggers
 //! from a graveyard or a hand says so only when the ability works from that zone (CR 603.6d, 603.10a).
 
+use crate::compile::read::distinct::Distinct as _;
 use std::cell::Cell;
 
 use crate::ability::{Ability, Limit};
@@ -146,11 +147,7 @@ pub(super) fn zm1a_own_move_wordings(ability: &Ability, texts: &mut Vec<String>)
             }
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// Whether the event is the card's own discard, whose plan has no condition of its own beside the intervening "if".

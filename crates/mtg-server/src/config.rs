@@ -356,6 +356,8 @@ pub struct ServerConfig {
     pub bot_thinkers: usize,
     /// Whether the hooks that browser tests use to end a fight early are served (`MTG_TEST_HOOKS=1`); never for production.
     pub test_hooks: bool,
+    /// The release the server runs as (`MTG_RELEASE`, `dev` by default), which the choice times are kept by.
+    pub release: String,
     /// How long the Learn course's bot waits before each answer (`MTG_TUTORIAL_BEAT_MS`, 700 by default).
     pub tutorial_beat: Duration,
 }
@@ -376,6 +378,7 @@ impl Default for ServerConfig {
             bot_delay: crate::bots::BOT_DELAY,
             bot_thinkers: crate::bots::Thinkers::for_machine(),
             test_hooks: false,
+            release: crate::choice_times::NO_RELEASE.to_owned(),
             tutorial_beat: TUTORIAL_BEAT,
         }
     }
@@ -399,7 +402,7 @@ impl ServerConfig {
     /// Reads `MTG_BIND`, `MTG_ALLOWED_ORIGINS`, `MTG_MAX_GAMES`, `MTG_BOT_THINKERS`, `MTG_IDLE_CLOSE_SECS`, `MTG_AUTO_PASS`, `MTG_RESPONSE_SECS`,
     /// `MTG_BLOCK_SECS`, `MTG_THINK_SECS`, `MTG_ACTIVE_SECS`, `MTG_EXTENSION_SECS`, `MTG_CLOCK_GRACE_SECS`,
     /// `MTG_DWELL_MS`, `MTG_REGISTRATION`, `MTG_ADMIN_USERNAME`, `MTG_COOKIE_SECURE`, `MTG_TRUSTED_PROXIES`, `MTG_SEED`,
-    /// `MTG_REGISTER_PER_IP`, `MTG_TEST_HOOKS`, `MTG_TUTORIAL_BEAT_MS`, `MTG_IMAGE_CACHE` and `MTG_IMAGE_CACHE_MIB` from the process environment.
+    /// `MTG_REGISTER_PER_IP`, `MTG_TEST_HOOKS`, `MTG_TUTORIAL_BEAT_MS`, `MTG_RELEASE`, `MTG_IMAGE_CACHE` and `MTG_IMAGE_CACHE_MIB` from the process environment.
     pub fn from_env() -> Result<ServerConfig, ConfigError> {
         ServerConfig::from_lookup(|key| {
             std::env::var_os(key).map(|value| value.to_string_lossy().into_owned())
@@ -474,6 +477,10 @@ impl ServerConfig {
         }
         if let Some(text) = get("MTG_TEST_HOOKS") {
             config.test_hooks = switch(&text).ok_or(ConfigError::BadTestHooks(text))?;
+        }
+        if let Some(text) = get("MTG_RELEASE") {
+            // Only a label, so an odd one is trimmed instead of refusing the start.
+            config.release = crate::choice_times::release_name(&text);
         }
         if let Some(text) = get("MTG_TUTORIAL_BEAT_MS") {
             config.tutorial_beat = text
@@ -1272,5 +1279,18 @@ mod tests {
             Some(beat) => assert_eq!(loaded.unwrap().tutorial_beat, beat),
             None => assert_eq!(loaded, Err(ConfigError::BadTutorialBeatMs(text.to_owned()))),
         }
+    }
+
+    #[rstest]
+    #[case::unset("", "dev")]
+    #[case::a_tag(" v0.2.209 ", "v0.2.209")]
+    #[case::odd_characters("v1 (Ana's)", "v1Anas")]
+    #[case::nothing_left("???", "dev")]
+    #[case::too_long(
+        "0123456789012345678901234567890123456789",
+        "01234567890123456789012345678901"
+    )]
+    fn release_setting(#[case] text: &str, #[case] expected: &str) {
+        assert_eq!(load(&[("MTG_RELEASE", text)]).unwrap().release, expected);
     }
 }

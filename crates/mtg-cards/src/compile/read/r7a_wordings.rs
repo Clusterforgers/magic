@@ -7,6 +7,8 @@
 use super::amounts::{count_word, number_word};
 use super::subtypes::{is_subtype, singular_subtype};
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
+use crate::compile::read::distinct::Distinct as _;
 
 /// The most wordings the rows add to one ability: a long text could otherwise multiply them.
 const LIMIT: usize = 48;
@@ -20,43 +22,42 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     if matches!(ability, Ability::Static { .. }) && texts.len() > MOST_GIVEN {
         return;
     }
-    let json = serde_json::to_string(ability).unwrap_or_default();
+    let json = text_of(ability).unwrap_or_default();
     let cant = matches!(ability, Ability::Static { .. })
         && (json.contains("\"CantAttack\"") || json.contains("\"CantBlock\""));
     let unblockable =
         matches!(ability, Ability::Static { .. }) && json.contains("\"CantBeBlocked\"");
-    let mut found: Vec<String> = Vec::new();
-    for text in texts.iter() {
-        if cant {
-            found.extend(cant_unless(text));
-        }
-        if unblockable {
-            found.extend(super::g10c_wordings::unblockable_if(text));
-        }
-        found.extend(cost_if(text));
-        found.extend(mana_colors(text));
-        found.extend(filter_pairs(text));
-        found.extend(that_creature(text));
-        found.extend(they_pay(text));
-        found.extend(changes_swapped(text));
-        found.extend(and_or(text));
-        found.extend(your_turn_last(text));
-        found.extend(may_have(text));
-        found.extend(phrases(text));
-        found.extend(super::r7a_more::rewrites(text));
-        // The triggered abilities have these rows in `r6a_wordings` already.
-        if !matches!(ability, Ability::Triggered { .. }) {
-            found.extend(super::r6a_wordings::controller_first(text));
-            found.extend(super::r6a_wordings::controller_last(text));
-        }
-    }
-    let mut added = 0;
-    for text in found {
-        if added < LIMIT && !texts.contains(&text) {
-            texts.push(text);
-            added += 1;
-        }
-    }
+    let triggered = matches!(ability, Ability::Triggered { .. });
+    let found = texts.first_new(
+        LIMIT,
+        texts.iter().flat_map(|text| {
+            let mut found: Vec<String> = Vec::new();
+            if cant {
+                found.extend(cant_unless(text));
+            }
+            if unblockable {
+                found.extend(super::g10c_wordings::unblockable_if(text));
+            }
+            found.extend(cost_if(text));
+            found.extend(mana_colors(text));
+            found.extend(filter_pairs(text));
+            found.extend(that_creature(text));
+            found.extend(they_pay(text));
+            found.extend(changes_swapped(text));
+            found.extend(and_or(text));
+            found.extend(your_turn_last(text));
+            found.extend(may_have(text));
+            found.extend(phrases(text));
+            found.extend(super::r7a_more::rewrites(text));
+            // The triggered abilities have these rows in `r6a_wordings` already.
+            if !triggered {
+                found.extend(super::r6a_wordings::controller_first(text));
+                found.extend(super::r6a_wordings::controller_last(text));
+            }
+            found
+        }),
+    );
+    texts.extend(found);
 }
 
 /// The restrictions a creature's static can put on it.

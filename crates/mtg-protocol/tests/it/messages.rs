@@ -691,6 +691,13 @@ fn client_samples() -> Vec<ClientMessage> {
             protocol_version: PROTOCOL_VERSION,
             game: "table-1".into(),
             name: "Ana".into(),
+            phone: None,
+        },
+        ClientMessage::Join {
+            protocol_version: PROTOCOL_VERSION,
+            game: "table-1".into(),
+            name: "Ana".into(),
+            phone: Some(true),
         },
         ClientMessage::Ready,
         ClientMessage::NotReady,
@@ -1257,7 +1264,7 @@ fn every_event_view_variant_round_trips() {
     json!({"type": "LoadAutoYields", "yields": [{"name": "Soul Warden", "text": "gain"}]})
 )]
 #[case(
-    ClientMessage::Join { protocol_version: 1, game: "g".into(), name: "n".into() },
+    ClientMessage::Join { protocol_version: 1, game: "g".into(), name: "n".into(), phone: None },
     json!({"type": "Join", "protocol_version": 1, "game": "g", "name": "n"})
 )]
 #[case(
@@ -1697,7 +1704,7 @@ proptest! {
         id in any::<u32>(),
         cards in prop::collection::vec(any::<u32>(), 0..8),
     ) {
-        let join = ClientMessage::Join { protocol_version: id, game: text.clone(), name: text.clone() };
+        let join = ClientMessage::Join { protocol_version: id, game: text.clone(), name: text.clone(), phone: None };
         let answer = ClientMessage::Answer {
             decision: DecisionId(u64::from(id)),
             answer: Answer::Discard(cards.iter().map(|c| ObjectId(u64::from(*c))).collect()),

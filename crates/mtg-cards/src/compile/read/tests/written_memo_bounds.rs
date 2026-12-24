@@ -1,4 +1,4 @@
-//! Goal: the writers write each ability once per outer call and join the parts of a static three deep at most, so a static with many changes has a bounded number of wordings and writes and keeps its wordings of two and three parts, and a four-part chain is not written; every writer runs once per ability and form while a write lasts, and the wordings kept are those written anew; the words the table shows stop at a bounded amount of work.
+//! Goal: the writers write each ability once per outer call and join the parts of a static three deep at most, so a static with many changes has a bounded number of wordings and writes and keeps its wordings of two and three parts, and a four-part chain is not written; every writer runs once per ability and form while a write lasts, and the wordings kept are those written anew; the abilities whose wordings once took minutes keep to a number of writes and wordings; the words the table shows stop at a bounded amount of work.
 use super::super::written_memo::{bounded, local_count, unkept, whole_count, written_count};
 use super::*;
 
@@ -146,4 +146,55 @@ fn a_write_past_its_bound_leaves_the_next_whole() {
     assert_eq!(bounded(1, || written_variants(&cagemail)), None);
     assert_eq!(written_variants(&cagemail), whole);
     assert_eq!(bounded(1_000, || written_variants(&cagemail)), Some(whole));
+}
+
+macro_rules! draft {
+    ($slug:literal) => {
+        include_str!(concat!("../../../../../mtg-cli/drafts/", $slug, ".json"))
+    };
+}
+
+/// Holds each ability of the card to so many abilities written and so many wordings.
+fn hold_to(card: &str, most_writes: usize, most_wordings: usize) {
+    for ability in abilities_of(card) {
+        let before = written_count();
+        let wordings = written_variants(&ability).len();
+        let writes = written_count() - before;
+        assert!(writes <= most_writes, "{writes} writes: {ability:?}");
+        assert!(
+            wordings <= most_wordings,
+            "{wordings} wordings: {ability:?}"
+        );
+    }
+}
+
+/// Abilities no writer words, which every writer tries in the forms of the others, and one whose marker twin has a
+/// wording for each pair of its head's and its steps' wordings.
+#[rstest]
+#[case::archghoul_of_thraben(corpus_card!("archghoul_of_thraben"), 200, 1_000)]
+#[case::arcane_proxy(draft!("arcane_proxy"), 250, 1_000)]
+#[case::cosmic_rebirth(draft!("cosmic_rebirth"), 65, 1_000)]
+#[case::counterbalance(draft!("counterbalance"), 50, 1_000)]
+#[case::deicide(draft!("deicide"), 175, 1_000)]
+#[case::doom_foretold(corpus_card!("doom_foretold"), 15, 1_000)]
+#[case::saruman_of_many_colors(draft!("saruman_of_many_colors"), 800, 1_000)]
+#[case::uvilda(corpus_card!("uvilda_dean_of_perfection_nassari_dean_of_expression"), 380, 1_000)]
+fn an_ability_of_many_forms_is_written_in_bounded_work(
+    #[case] card: &str,
+    #[case] most_writes: usize,
+    #[case] most_wordings: usize,
+) {
+    hold_to(card, most_writes, most_wordings);
+}
+
+/// The two that take longest: one of most writes and one of most wordings.
+#[rstest]
+#[case::birthing_ritual(draft!("birthing_ritual"), 1_000, 1_000)]
+#[case::spinal_embrace(corpus_card!("spinal_embrace"), 60, 720_000)]
+fn the_longest_abilities_are_written_in_bounded_work(
+    #[case] card: &str,
+    #[case] most_writes: usize,
+    #[case] most_wordings: usize,
+) {
+    hold_to(card, most_writes, most_wordings);
 }

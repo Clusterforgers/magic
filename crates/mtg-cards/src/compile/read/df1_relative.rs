@@ -4,6 +4,8 @@
 //! qualities in the quality's place; the word a quality changes there (the noun, or a word before it) names the quality in
 //! a clause after the group's noun, its controller and its zone.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use std::cell::Cell;
 
 use serde_json::{Value, json};
@@ -97,7 +99,7 @@ pub(super) fn df1_relative_wordings(
     if WRITING.get() || super::written_memo::in_parts() {
         return;
     }
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let Some(quality) = find(&value) else {
@@ -142,11 +144,7 @@ pub(super) fn df1_relative_wordings(
                     .replace("that's one or more colors", "that isn't colorless")
             })
             .collect::<Vec<_>>();
-        for text in said.into_iter().chain(negated) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(said.into_iter().chain(negated));
     }
 }
 

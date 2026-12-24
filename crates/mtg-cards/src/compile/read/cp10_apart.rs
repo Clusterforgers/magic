@@ -5,6 +5,8 @@
 //! in either order, and the second sentence joins the first without its subject where each says its own change. An
 //! effect that changes card types or colors is never split: the print says those in one phrase of their own.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -65,11 +67,7 @@ pub(super) fn cp10_apart_wordings(
                     continue;
                 };
                 for text in written(&twin).into_iter().take(CP10_APART_TEXTS) {
-                    for joined in joined(&text, &said) {
-                        if !found.contains(&joined) {
-                            found.push(joined);
-                        }
-                    }
+                    found.add_new(joined(&text, &said));
                 }
             }
         }
@@ -99,7 +97,7 @@ fn part(body: &Value, mods: &[Value]) -> Value {
 
 /// The ability with its step `at` replaced by the two effects.
 fn split_at(ability: &Ability, at: usize, parts: [Value; 2]) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let head = value.as_object()?.keys().next()?.clone();
     let list = value.get_mut(&head)?.get_mut("effects")?.as_array_mut()?;
     let [first, second] = parts;
@@ -110,7 +108,7 @@ fn split_at(ability: &Ability, at: usize, parts: [Value; 2]) -> Option<Ability> 
             json!({ "Continuous": second }),
         ],
     );
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// What the effect says of its objects without them: the wordings of the effect on the card itself without "~" and

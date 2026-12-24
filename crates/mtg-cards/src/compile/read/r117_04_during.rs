@@ -4,6 +4,7 @@
 
 use super::tokens::Reader;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::trigger::TriggerPattern;
 use crate::value::Condition;
 
@@ -49,12 +50,12 @@ pub(super) fn r117_04_during_wordings(ability: &Ability, texts: &mut Vec<String>
     };
     let from = format!(" each turn {during},");
     let to = format!(" {each},");
-    let found: Vec<String> = texts
-        .iter()
-        .filter(|text| text.contains(&from))
-        .map(|text| text.replacen(&from, &to, 1))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        texts
+            .iter()
+            .filter(|text| text.contains(&from))
+            .map(|text| text.replacen(&from, &to, 1)),
+    );
     texts.extend(found);
 }
 

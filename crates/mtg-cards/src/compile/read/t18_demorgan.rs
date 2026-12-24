@@ -1,6 +1,7 @@
 //! A translator spells "a legendary artifact" as "not (not artifact or not legendary)": in a selector's list of
 //! conditions (all of which hold) that is the two conditions themselves.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -52,7 +53,7 @@ fn flatten(value: &mut Value) -> bool {
 
 /// The ability with every "not (not a or not b)" in a list of conditions written as "a" and "b" (`None` when it has none).
 pub(super) fn t18_flattened(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     flatten(&mut value).then_some(())?;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }

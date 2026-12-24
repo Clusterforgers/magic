@@ -43,6 +43,6 @@ pub(super) fn plural(phrase: &str) -> String {
 }
 
 /// The ability as JSON, which the guards search for the shape they want.
-pub(super) fn json(ability: &crate::ability::Ability) -> String {
-    serde_json::to_string(ability).unwrap_or_default()
+pub(super) fn json(ability: &crate::ability::Ability) -> std::rc::Rc<str> {
+    crate::compile::read::ability_json::text_of(ability).unwrap_or_default()
 }

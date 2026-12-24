@@ -12,6 +12,7 @@ use super::super::{capitalize, variants, written_variants};
 use super::pe1_exiles::{Run, exile_runs, one_player};
 use super::w5b_parts::w5b_graveyard_target;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::{CastPermission, Duration, GameRule, SpendAs};
 use crate::refs::{Pred, Ref, Selector, TargetSpec, ZoneKind};
@@ -405,11 +406,7 @@ fn sentences(
     let mut ifs: Vec<String> = vec![String::new()];
     if let Some(when) = &permission.when {
         let mut said = facts_texts(when);
-        for text in condition_texts(when) {
-            if !said.contains(&text) {
-                said.push(text);
-            }
-        }
+        said.add_new(condition_texts(when));
         turns = said
             .iter()
             .filter_map(|text| text.strip_suffix(" this turn"))
@@ -593,11 +590,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     if before.is_empty() && after.is_empty() && named == Ref::Target(0) {
         let found = graveyard_target(ability, targets, permission, &kinds, duration);
-        for text in found {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(found);
         return;
     }
     let Ref::Bound(name) = &named else {

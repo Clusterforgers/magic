@@ -192,6 +192,7 @@ impl<S: EventStore> GameActor<S> {
             .publish_with(step, self.yields.clone(), self.stops.clone())
             .await?;
         let outcome = if saved {
+            self.choice_times.taken_back(&request.offer);
             TakeBackOutcome::Approved
         } else {
             TakeBackOutcome::Withdrawn

@@ -1,8 +1,8 @@
-//! Goal: the board split of the table is a fixed point of what it measures, so the layout settles in one pass at every seat count from 2 to 8, in grid and default mode, at 1280x720, 1920x1080 and 2180x1290, and the grid's boards share one card size.
+//! Goal: the board split of the table is a fixed point of what it measures, so the layout settles in one pass at every seat count from 2 to 8, in grid and default mode, at 1280x720, 1920x1080 and 2180x1290, the pod lines chosen for a window are chosen again from the table they give, and the grid's boards share one card size.
 import { describe, expect, it } from 'vitest'
 import { fixtureState } from './dev/devGame'
 import { buildFixture } from './dev/fixture'
-import { boardCounts, boardFrames, splitRegions } from './boardSplit'
+import { boardCounts, boardFrames, gridPodsOneRow, splitRegions } from './boardSplit'
 import { gridMost } from './gridCard'
 import { planTable } from './layout'
 import type { TableMode } from './layout'
@@ -62,6 +62,43 @@ describe('the board split', () => {
     // One pass to learn the head, then the split gives its own output back.
     expect(passes[2]).toEqual(passes[1])
     expect(passes[3]).toEqual(passes[1])
+  })
+})
+
+/** The heights of a line pod kept to two lines and of one wrapped over three (`SeatPanel`). */
+const TWO_LINES = 58
+const THREE_LINES = 88
+
+/** Every window from 1000x600 to 1920x1080 in steps of 40 px. */
+const WINDOWS = Array.from({ length: 24 }, (_, w) => 1000 + 40 * w).flatMap((width) =>
+  Array.from({ length: 13 }, (_, h) => [width, 600 + 40 * h] as const),
+)
+
+describe('the lines of the pods of a grid', () => {
+  it.each(
+    [3, 4, 5, 6].flatMap((seats) => [3, 5, 12, 20, 40].map((permanents) => [seats, permanents] as const)),
+  )('are chosen again from the table they give (%i seats of %i permanents)', (seats, permanents) => {
+    const state = fixtureState(buildFixture({ seats, permanents }))
+    const moved: string[] = []
+    for (const [width, height] of WINDOWS) {
+      const table = planTable({ viewport: { width, height }, seatCount: seats, viewer: 0, mode: 'grid' })
+      const plan = table.seats
+      const counts = boardCounts(state, plan)
+      const rows = boardFrames(table.regions, plan).theirs.rows ?? 1
+      // Whichever lines the pods had before, the table drawn with them gives the same choice again and again.
+      const chosen = [false, true].flatMap((before) => {
+        let oneRow = before
+        return [0, 1, 2, 3].map(() => {
+          const pods = plan.boards.map(() => (oneRow ? TWO_LINES : THREE_LINES))
+          const head = measuredHead(table.regions.opponents, rows, pods, plan.columns)
+          const drawn = splitRegions(table.regions, plan, counts, 0, head)
+          oneRow = gridPodsOneRow(plan, 0, drawn.opponents + drawn.own)
+          return oneRow
+        })
+      })
+      if (new Set(chosen).size > 1) moved.push(`${width}x${height}: ${chosen.join(' ')}`)
+    }
+    expect(moved).toEqual([])
   })
 })
 

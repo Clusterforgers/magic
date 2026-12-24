@@ -5,6 +5,8 @@
 //! life total, which the other writers and readers word.
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
+use crate::compile::read::distinct::Distinct as _;
 use crate::r4711_noted::DraftNote;
 
 /// The made-up subtype the twins use.
@@ -66,7 +68,7 @@ fn r4711_sentinel(note: DraftNote) -> String {
 
 /// The ability with its one note put in place of its sentinel, and the note; `None` without exactly one note.
 fn r4711_twin(ability: &Ability) -> Option<(Ability, DraftNote)> {
-    let text = serde_json::to_string(ability).ok()?;
+    let text = text_of(ability)?;
     let mut found = None;
     for note in DraftNote::ALL {
         let json = r4711_json(note)?;
@@ -140,11 +142,11 @@ pub(super) fn r4711_wordings(
     let Some((twin, note)) = r4711_twin(ability) else {
         return;
     };
-    let found: Vec<String> = written(&twin)
-        .iter()
-        .filter_map(|text| r4711_noted_text(text, note))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        written(&twin)
+            .iter()
+            .filter_map(|text| r4711_noted_text(text, note)),
+    );
     texts.extend(found);
 }
 

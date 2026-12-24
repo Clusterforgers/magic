@@ -4,6 +4,7 @@
 //! of one fixed wording in its place, and that wording becomes each wording in context; the player such a condition
 //! names is "they" in the step after it.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use super::cp2_forms::{cp2_binder, cp2_did, cp2_extend};
@@ -37,6 +38,9 @@ const CP2_FAILED: [&str; 6] = [
     "the player doesn't",
 ];
 
+/// The player such a condition names, as the subject of the clause after it.
+const CP2_THEIRS: [&str; 3] = [", that player ", ", the player ", ", that opponent "];
+
 /// The most wordings substituted for one ability.
 const CP2_MOST: usize = 256;
 
@@ -46,7 +50,7 @@ pub(super) fn cp2_context_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     // A stand-in is a condition the ability does not have already.
@@ -90,7 +94,7 @@ pub(super) fn cp2_context_wordings(
     if stands.is_empty() {
         return;
     }
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let mut out = Vec::new();
@@ -135,23 +139,34 @@ pub(super) fn cp2_context_texts(
 /// "If that player does, they lose 2 life.": the player a condition on what they did names, said "they" in the step
 /// after it ("that player loses", "that opponent loses" as "they lose").
 pub(super) fn cp2_they_wordings(texts: &[String]) -> Vec<String> {
+    let leads: Vec<String> = CP2_DID
+        .iter()
+        .chain(&CP2_FAILED)
+        .flat_map(|word| [format!("If {word}"), format!("if {word}")])
+        .collect();
     let mut found = Vec::new();
     for text in texts {
-        for word in CP2_DID.iter().chain(&CP2_FAILED) {
-            for lead in [format!("If {word}, "), format!("if {word}, ")] {
-                let Some(at) = text.find(&lead).map(|at| at + lead.len()) else {
+        if !CP2_THEIRS.iter().any(|subject| text.contains(subject)) {
+            continue;
+        }
+        for lead in &leads {
+            // The first place the lead ends a clause.
+            let Some(end) = text
+                .match_indices(lead.as_str())
+                .map(|(at, _)| at + lead.len())
+                .find(|end| text[*end..].starts_with(", "))
+            else {
+                continue;
+            };
+            for subject in CP2_THEIRS {
+                let Some((verb, tail)) = text[end..]
+                    .strip_prefix(subject)
+                    .and_then(|rest| rest.split_once(' '))
+                else {
                     continue;
                 };
-                for subject in ["that player ", "the player ", "that opponent "] {
-                    let Some((verb, tail)) = text[at..]
-                        .strip_prefix(subject)
-                        .and_then(|rest| rest.split_once(' '))
-                    else {
-                        continue;
-                    };
-                    if let Some(plain) = super::mp1_optional::mp1_plain_verb(verb) {
-                        found.push(format!("{}they {plain} {tail}", &text[..at]));
-                    }
+                if let Some(plain) = super::mp1_optional::mp1_plain_verb(verb) {
+                    found.push(format!("{}, they {plain} {tail}", &text[..end]));
                 }
             }
         }

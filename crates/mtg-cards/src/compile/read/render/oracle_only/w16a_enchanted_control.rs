@@ -1,6 +1,7 @@
 //! Control of the permanent an Aura enchants: "You control enchanted artifact creature." The noun repeats the Enchant
 //! keyword, which the keyword reader checks, so each permanent kind an Aura can enchant is a wording.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::json;
 
 use crate::ability::Ability;
@@ -19,7 +20,7 @@ const W16A_KINDS: [&str; 8] = [
 
 /// Adds the wordings of a static ability that gives you control of the enchanted permanent.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let Some(inner) = value.get("Static") else {

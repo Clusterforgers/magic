@@ -38,6 +38,7 @@ ce29_saga_sheet::each_chapter_line_shows_its_own_chapters
 proposal_merge::the_merge_of_the_compiler_and_the_rest_of_the_hand_written_file_is_the_hand_written_file
 
 # mtg-cards::lib
+compile::read::tests::written_memo_bounds::the_longest_abilities_are_written_in_bounded_work
 compile::read::tests::activated::every_ordered_run_of_cost_parts_with_every_effect_and_restriction_writes_back
 compile::read::tests::counters::every_counter_kind_count_and_place_writes_back
 compile::read::tests::w20_attached::w20_the_pack_reads_back_as_printed::case_02_rotisserie

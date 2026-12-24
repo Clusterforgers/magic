@@ -3,7 +3,10 @@
 //! a cast prohibition during combat, spells cast from other zones that cost more or less, cards that can't enter the
 //! battlefield from graveyards and libraries, and a few abilities of one exact shape each.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
+use std::sync::LazyLock;
 
 use super::super::super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
@@ -11,7 +14,7 @@ use crate::refs::Selector;
 
 /// Adds the wordings of the shapes this family writes.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let found = attacked_last_turn(&value)
@@ -24,11 +27,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .chain(no_legend_rule(&value))
         .chain(fixed(&value).map(str::to_owned))
         .chain(all_colors(&value));
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "This creature can't attack if it attacked during your last turn." and "This creature doesn't untap during your
@@ -181,6 +180,14 @@ fn no_legend_rule(value: &Value) -> Option<String> {
 
 /// The wording of an ability of one exact shape.
 fn fixed(value: &Value) -> Option<&'static str> {
+    FIXED
+        .iter()
+        .find(|(shape, _)| shape == value)
+        .map(|(_, text)| *text)
+}
+
+/// The shapes of [`fixed`] with their wordings, built once.
+static FIXED: LazyLock<Vec<(Value, &str)>> = LazyLock::new(|| {
     let permanent = json!({ "AnyOf": [
         { "Type": "Artifact" }, { "Type": "Battle" }, { "Type": "Creature" },
         { "Type": "Enchantment" }, { "Type": "Land" }, { "Type": "Planeswalker" }
@@ -214,12 +221,8 @@ fn fixed(value: &Value) -> Option<&'static str> {
             "Nonland permanent cards in graveyards and libraries can't enter the battlefield.",
         ),
     ];
-    table
-        .into_iter()
-        .chain(plain_shapes())
-        .find(|(shape, _)| shape == value)
-        .map(|(_, text)| text)
-}
+    table.into_iter().chain(plain_shapes()).collect()
+});
 
 /// The shapes of `fixed` that need no shared part.
 fn plain_shapes() -> [(Value, &'static str); 8] {

@@ -2,6 +2,7 @@
 //! and a sacrifice of the permanents that are the source in place of `SacrificeSelf` ("Sacrifice this creature: ..."):
 //! the ability is written with the plain forms, which match the same object.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{swapped, wordings};
@@ -9,7 +10,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of an ability that names its source through a selector.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let this = json!("This");
@@ -17,7 +18,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let mut changed = w12a_contains(&value, &selected) && swapped(&mut value, &this, &this);
     changed |= w12a_plain_sacrifice(&mut value);
     if changed {
-        texts.extend(wordings(value));
+        texts.extend(wordings(&value));
     }
 }
 

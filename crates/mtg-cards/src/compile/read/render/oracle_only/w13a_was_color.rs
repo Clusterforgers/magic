@@ -2,6 +2,7 @@
 //! controller discards a card." The condition is written with the first color alone ("if it's a green permanent") and
 //! the words are swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{capitalized, wordings};
@@ -9,7 +10,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of a spell with one target creature (of any quality) and a step under a condition that it is one of two colors.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(inner) = value.get_mut("Spell") else {
@@ -40,7 +41,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let first = colors.split(' ').next().unwrap_or_default();
     let from = format!("if it's a {first} permanent");
     let to = format!("if that creature was {colors}");
-    for text in wordings(value) {
+    for text in wordings(&value) {
         let swapped = text
             .replace(&from, &to)
             .replace(&capitalized(&from), &capitalized(&to));

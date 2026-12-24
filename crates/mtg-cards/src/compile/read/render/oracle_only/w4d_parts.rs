@@ -2,16 +2,17 @@
 //! other effects, its head before the effects, a reference swapped for `~`, and a player's action said in the third
 //! person.
 
+use crate::compile::read::ability_json::{Shared, ability_of, value_of};
 use serde_json::{Value, json};
 
 use super::super::written_variants;
-use super::twin_json::inner_mut;
+use super::twin_json::{inner, inner_mut};
 use crate::ability::Ability;
 
 /// The JSON of the ability and a copy of its effects; `None` for an ability without effects.
-pub(super) fn parts(ability: &Ability) -> Option<(Value, Vec<Value>)> {
-    let mut value = serde_json::to_value(ability).ok()?;
-    let effects = inner_mut(&mut value)?.get("effects")?.as_array()?.clone();
+pub(super) fn parts(ability: &Ability) -> Option<(Shared, Vec<Value>)> {
+    let value = value_of(ability)?;
+    let effects = inner(&value)?.get("effects")?.as_array()?.clone();
     Some((value, effects))
 }
 
@@ -22,17 +23,17 @@ pub(super) fn with_effects(value: &Value, effects: &[Value]) -> Vec<String> {
         return Vec::new();
     };
     inner.insert("effects".to_owned(), Value::Array(effects.to_vec()));
-    wordings(value)
+    wordings(&value)
 }
 
 /// The wordings the checker accepts for an ability given as JSON; empty when the JSON is no ability.
-pub(super) fn wordings(value: Value) -> Vec<String> {
-    serde_json::from_value::<Ability>(value).map_or_default(|ability| written_variants(&ability))
+pub(super) fn wordings(value: &Value) -> Vec<String> {
+    ability_of(value).map_or_default(|ability| written_variants(&ability))
 }
 
 /// The wordings of a spell with these effects, without the closing period and with a lower-case first letter.
 pub(super) fn clauses(effects: &[Value]) -> Vec<String> {
-    wordings(json!({"Spell": {"effects": effects}}))
+    wordings(&json!({"Spell": {"effects": effects}}))
         .iter()
         .filter_map(|text| text.strip_suffix('.'))
         .map(super::twin_json::lowered)
@@ -47,7 +48,7 @@ pub(super) fn heads(value: &Value) -> Vec<String> {
     };
     inner.remove("targets");
     inner.insert("effects".to_owned(), json!([{"Draw": {}}]));
-    let mut heads: Vec<String> = wordings(value)
+    let mut heads: Vec<String> = wordings(&value)
         .iter()
         .filter_map(|text| {
             text.strip_suffix("Draw a card.")

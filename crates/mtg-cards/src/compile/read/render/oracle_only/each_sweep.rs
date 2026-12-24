@@ -1,6 +1,7 @@
 //! A sweep says "each" with a singular noun where the renderers write "all" and a plural: "Destroy each nonland
 //! permanent with mana value X or less." A creature "that isn't all colors" is a comparison of its colors with five.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::Value;
 
 use super::super::{Form, phrase_text, variants};
@@ -85,13 +86,13 @@ fn split_colors(selector: &Selector) -> (Selector, &'static str) {
 
 /// The ability with `from` in the place of `to`, wherever the data holds that selector.
 fn replaced(ability: &Ability, from: &Selector, to: &Selector) -> Option<Ability> {
-    let mut json = serde_json::to_value(ability).ok()?;
+    let mut json = value_of(ability)?;
     let (from, to) = (
         serde_json::to_value(from).ok()?,
         serde_json::to_value(to).ok()?,
     );
     swap(&mut json, &from, &to);
-    serde_json::from_value(json).ok()
+    ability_of(&json).ok()
 }
 
 /// Puts `to` in the place of every `from` in the data.

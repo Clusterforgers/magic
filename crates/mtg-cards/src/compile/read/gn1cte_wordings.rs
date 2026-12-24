@@ -5,6 +5,7 @@
 //! opponents attacked (`Ref::Attacked`, as the dice reader takes it) and the mana spent on the cast as "five or more mana
 //! was spent to cast that spell".
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -205,7 +206,7 @@ pub(super) fn gn1cte_wordings(ability: &Ability, texts: &mut Vec<String>) {
     if matches!(ability.effects().first(), Some(Effect::If { .. })) {
         more.extend(texts.iter().filter_map(|text| gn1cte_it_after_kind(text)));
     }
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let json = value.to_string();

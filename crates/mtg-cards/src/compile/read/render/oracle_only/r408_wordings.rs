@@ -4,6 +4,7 @@
 //! player casts with flashback).
 
 use crate::ability::{Ability, CostChange};
+use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref};
 use crate::trigger::ReplaceBy;
 use crate::value::CastWay;
@@ -21,11 +22,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         Ability::CostModifier { .. } => flashback(ability).into_iter().collect(),
         _ => Vec::new(),
     };
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "prevent that damage and A. B." as "prevent that damage, A, and b.".

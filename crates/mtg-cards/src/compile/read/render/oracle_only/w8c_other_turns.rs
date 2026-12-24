@@ -1,6 +1,7 @@
 //! A condition that it is not the controller's turn, said as the oracle does: "During turns other than yours, spells
 //! you cast cost {1} less to cast." The ability is written with the condition that it is the controller's turn.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::json;
 
 use super::w4d_parts::{swapped, wordings};
@@ -14,7 +15,7 @@ const W8C_TURNS: [(&str, &str); 2] = [
 
 /// Adds the wordings of an ability under the condition that it is not your turn.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let said = value.to_string();
@@ -24,7 +25,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     if !swapped(&mut value, &json!({"Not": "YourTurn"}), &json!("YourTurn")) {
         return;
     }
-    for text in wordings(value) {
+    for text in wordings(&value) {
         for (yours, others) in W8C_TURNS {
             if text.matches(yours).count() == 1 {
                 texts.push(text.replacen(yours, others, 1));

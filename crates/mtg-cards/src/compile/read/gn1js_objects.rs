@@ -6,6 +6,7 @@
 use super::amounts::{count_word, stat_name};
 use super::counters;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
 use crate::value::{Amount, Cmp, Condition, StatKind};
@@ -504,11 +505,7 @@ pub(super) fn gn1js_count(condition: &Condition) -> usize {
         others
     };
     // A wording said twice is tried once: each more index multiplies the wordings of the whole ability.
-    for text in gn1js_more(condition) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(gn1js_more(condition));
     texts.len()
 }
 
@@ -560,11 +557,7 @@ pub(super) fn gn1js_kind_extras(
             more.push(format!("{article} {named} was {verb} this way"));
         }
     }
-    for text in more {
-        if !out.contains(&text) {
-            out.push(text);
-        }
-    }
+    out.add_new(more);
 }
 
 /// How many wordings of the steps before the replacing step an "instead" wording is joined to.
@@ -610,14 +603,12 @@ pub(super) fn gn1js_opposite_wordings(
         if lasts.is_empty() {
             return;
         }
-        for head in written(&head).into_iter().take(GN1JS_HEADS) {
-            for sentence in &lasts {
-                let text = format!("{head} {sentence}");
-                if !texts.contains(&text) {
-                    texts.push(text);
-                }
-            }
-        }
+        let heads = written(&head);
+        texts.add_new(heads.iter().take(GN1JS_HEADS).flat_map(|head| {
+            lasts
+                .iter()
+                .map(move |sentence| format!("{head} {sentence}"))
+        }));
     });
 }
 
@@ -712,11 +703,7 @@ pub(super) fn gn1js_additional_draws(ability: &Ability, texts: &mut Vec<String>)
                 .then(|| format!("{head}draw an additional card{tail}"))
         })
         .collect();
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// The added phases of a step under "if it's your main phase" as printed after the condition: "there is an additional
@@ -734,24 +721,27 @@ const GN1JS_MAIN_PHASES: [(&str, &str); 2] = [
 
 /// Adds the wordings of added phases under "if it's your main phase" as [`GN1JS_MAIN_PHASES`] says them.
 pub(super) fn gn1js_main_phases(texts: &mut Vec<String>) {
-    let mut more = Vec::new();
-    for text in texts.iter() {
-        for (said, printed) in GN1JS_MAIN_PHASES {
-            for (from, to) in [
-                (said.to_owned(), printed.to_owned()),
+    let phases: Vec<(String, String)> = GN1JS_MAIN_PHASES
+        .iter()
+        .flat_map(|(said, printed)| {
+            [
+                ((*said).to_owned(), (*printed).to_owned()),
                 (gn1js_capital(said), gn1js_capital(printed)),
-            ] {
-                if text.contains(&from) {
-                    more.push(text.replace(&from, &to));
-                }
+            ]
+        })
+        .collect();
+    let mut more = Vec::new();
+    for text in texts
+        .iter()
+        .filter(|text| text.contains("f it's your main phase, after this "))
+    {
+        for (from, to) in &phases {
+            if text.contains(from.as_str()) {
+                more.push(text.replace(from.as_str(), to));
             }
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// The text with its first letter in capitals.
@@ -811,11 +801,7 @@ pub(super) fn gn1js_same_wordings(
         let Some(merged) = super::r5516_reflexive::r5516_with_steps(ability, &steps) else {
             return;
         };
-        for text in written(&merged) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written(&merged));
     });
 }
 
@@ -846,9 +832,5 @@ pub(super) fn gn1js_those_counters(texts: &mut Vec<String>) {
             more.push(format!("{before}remove {those}{tail}"));
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }

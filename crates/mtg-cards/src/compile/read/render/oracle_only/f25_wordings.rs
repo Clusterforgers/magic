@@ -7,6 +7,7 @@
 
 use super::standin::with_effects;
 use crate::ability::Ability;
+use crate::compile::read::ability_json::value_of;
 use crate::compile::read::selectors::{Form, keyword_text, phrase_text};
 use crate::effect::Effect;
 use crate::modify::{Duration, Modification};
@@ -136,7 +137,7 @@ fn reads_control(group: &crate::refs::Selector) -> bool {
 
 /// Whether the ability adds to the damage of a source named by no type or zone, so a spell is one too.
 fn any_source(ability: &Ability) -> bool {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return false;
     };
     let Some(preds) = value

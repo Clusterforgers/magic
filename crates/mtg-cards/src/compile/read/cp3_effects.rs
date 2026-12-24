@@ -11,6 +11,7 @@ use super::render::capitalize;
 use super::selectors::{Form, phrase_text};
 use super::triggers::article;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::{Duration, Modification};
 use crate::refs::{Pred, Ref, Selector, TargetSpec, Targetable};
@@ -83,11 +84,7 @@ pub(super) fn cp3_effect_wordings(
                 .map(|own| text.replace(" its other types", own))
         })
         .collect();
-    for text in found.into_iter().chain(named) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found.into_iter().chain(named));
 }
 
 /// The steps of an ability that resolves.
@@ -393,11 +390,7 @@ fn predicates(mods: &[Modification], plural: bool) -> Vec<String> {
     }
     for order in &orders {
         for predicate in super::statics::predicate_variants(order, plural, false, true) {
-            for text in [changed(&predicate), predicate] {
-                if !found.contains(&text) {
-                    found.push(text);
-                }
-            }
+            found.add_new([changed(&predicate), predicate]);
         }
     }
     for text in kinds(mods, plural) {

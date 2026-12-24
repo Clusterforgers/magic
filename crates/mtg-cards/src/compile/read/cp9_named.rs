@@ -7,6 +7,7 @@
 //! copies "that creature" (CR 707.2, 603.10a), and the changes of a copy are said in each of their lists ("except its name
 //! is ~, it's legendary in addition to its other types, and it has hexproof and this ability", CR 707.9b).
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use super::copies::{self, Subject};
@@ -124,15 +125,15 @@ fn cp9_trigger_object(of: &Ref) -> bool {
 
 /// The ability with `change` applied to the body of its JSON; `None` when nothing changed or the result is no ability.
 fn cp9_twin(ability: &Ability, change: impl FnOnce(&mut Value) -> bool) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
-    let Value::Object(outer) = &mut value else {
+    let mut value = value_of(ability)?;
+    let Value::Object(outer) = &mut *value else {
         return None;
     };
     let body = outer.values_mut().next()?;
     if !change(body) {
         return None;
     }
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// Calls `visit` on every list of steps in the JSON, the inner lists after the outer.

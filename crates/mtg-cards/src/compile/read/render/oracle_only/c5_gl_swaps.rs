@@ -4,6 +4,7 @@
 
 use super::c5_gl_twins::{C5GlTwin, c5_gl_twin_wordings};
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 use crate::effect::{Effect, Mode};
 
 /// The swaps of the words alone: the twin is the ability itself, and the JSON parts only say where they apply.
@@ -52,7 +53,7 @@ const C5_GL_ATTACKING: &str = " that's tapped and attacking";
 
 /// Adds the wordings of each swap that applies to the ability.
 pub(super) fn c5_gl_add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(json) = serde_json::to_string(ability) else {
+    let Some(json) = text_of(ability) else {
         return;
     };
     for (needs, twin) in &C5_GL_SWAPS {

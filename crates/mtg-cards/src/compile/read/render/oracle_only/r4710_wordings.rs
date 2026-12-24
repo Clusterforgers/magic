@@ -5,6 +5,7 @@
 //! a card put onto the battlefield attacking the player it came from (Shark Shredder, Killer Clone), and energy counted
 //! from the target opponent's lands and a second effect on the defending player's creatures (The Motherlode, Excavator).
 
+use crate::compile::read::ability_json::{text_of, value_of};
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -28,11 +29,7 @@ fn r4710_body(ability: &Ability) -> Option<serde_json::Map<String, Value>> {
     let Ability::Triggered { .. } = ability else {
         return None;
     };
-    serde_json::to_value(ability)
-        .ok()?
-        .get("Triggered")?
-        .as_object()
-        .cloned()
+    value_of(ability)?.get("Triggered")?.as_object().cloned()
 }
 
 /// The head of a triggered ability ("When ~ enters, "), from the twin that draws a card with no targets.
@@ -53,9 +50,13 @@ fn r4710_head(ability: &Ability) -> Vec<String> {
 
 /// Whether the triggered ability has exactly these targets (`[]` for none) and effects, as JSON.
 fn r4710_steps_are(ability: &Ability, targets: &str, effects: &str) -> bool {
-    let Some(body) = r4710_body(ability) else {
+    let Ability::Triggered { .. } = ability else {
         return false;
     };
+    let Some(value) = value_of(ability) else {
+        return false;
+    };
+    let body = &value["Triggered"];
     let (Ok(targets), Ok(effects)) = (
         serde_json::from_str::<Value>(targets),
         serde_json::from_str::<Value>(effects),
@@ -114,7 +115,7 @@ fn r4710_energy_of_lands(ability: &Ability, texts: &mut Vec<String>) {
 /// the defending player the first step named, said after the twin without it and naming that player again.
 fn r4710_that_player_cant_block(ability: &Ability, texts: &mut Vec<String>) {
     const CANT_BLOCK: &str = r#",{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"Defending"},{"Not":{"HasKeyword":"Flying"}}]},"mods":["CantBlock"],"duration":"UntilEndOfTurn"}}"#;
-    let Ok(json) = serde_json::to_string(ability) else {
+    let Some(json) = text_of(ability) else {
         return;
     };
     if !json.contains(CANT_BLOCK) {
@@ -143,6 +144,9 @@ fn r4710_hands_manifested(players: u32, cards: u32) -> String {
 /// "When you cast this spell, up to two target players each manifest two cards from their hands. For each card
 /// manifested this way, you draw a card."
 fn r4710_manifest_from_hands(ability: &Ability, texts: &mut Vec<String>) {
+    if !text_of(ability).is_some_and(|json| json.contains("{\"Manifest\":")) {
+        return;
+    }
     let words = ["one", "two", "three", "four"];
     for (players, many) in (1u32..).zip(words) {
         for (cards, count) in (1u32..).zip(words) {
@@ -177,7 +181,7 @@ fn r4710_enters_unless_token(ability: &Ability, texts: &mut Vec<String>) {
     let Ability::Triggered { .. } = ability else {
         return;
     };
-    let Ok(json) = serde_json::to_string(ability) else {
+    let Some(json) = text_of(ability) else {
         return;
     };
     if !json.contains(R4710_NOT_TOKEN) {

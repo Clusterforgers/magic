@@ -3,6 +3,7 @@
 //! magnet counters on them attack if able.").
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::value_of;
 use crate::compile::read::conditional::condition_texts;
 use crate::compile::read::selectors::{Form, phrase_text};
 use crate::compile::read::triggers::condition_text;
@@ -83,7 +84,7 @@ fn r400_reveal_hand(ability: &Ability) -> Vec<String> {
 
 /// "Whenever a <creature> attacks, all <creatures> block that creature this turn if able."
 fn r400_blocked_by_all(ability: &Ability) -> Option<String> {
-    let value = serde_json::to_value(ability).ok()?;
+    let value = value_of(ability)?;
     let subject: Selector =
         serde_json::from_value(value.pointer("/Triggered/when/Attacks/what")?.clone()).ok()?;
     let all: Selector = serde_json::from_value(

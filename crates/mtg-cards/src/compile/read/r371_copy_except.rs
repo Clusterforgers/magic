@@ -1,6 +1,8 @@
 //! Exceptions of a copy that add rather than replace: "it's a 2/2 black Zombie in addition to its other colors and
 //! types" (`SetPT`, `AddColors`, `AddSubtype`), "its starting loyalty is 1" (`SetLoyalty`) and "it's not legendary".
 
+use crate::compile::read::ability_json::text_of;
+use crate::compile::read::distinct::Distinct as _;
 use mtg_core::card::{Subtype, Supertype};
 
 use super::copies::Subject;
@@ -116,11 +118,7 @@ pub(super) fn r371_not_legendary_too(texts: &mut Vec<String>) {
         .filter(|text| text.contains("except it isn't legendary"))
         .map(|text| text.replace("except it isn't legendary", "except it's not legendary"))
         .collect();
-    for other in others {
-        if !texts.contains(&other) {
-            texts.push(other);
-        }
-    }
+    texts.add_new(others);
 }
 
 /// Keeps "a copy of that creature" in a triggered ability only for a trigger on a creature's death, where it names the
@@ -151,8 +149,7 @@ pub(super) fn r371_that_creature_dies(ability: &crate::ability::Ability, texts: 
             ..
         }
     );
-    let of_triggering =
-        serde_json::to_string(ability).is_ok_and(|json| json.contains(r#""of":"Triggering""#));
+    let of_triggering = text_of(ability).is_some_and(|json| json.contains(r#""of":"Triggering""#));
     if other_trigger && of_triggering && !dies && !enters {
         texts.retain(|text| !text.contains("a copy of that creature"));
     }

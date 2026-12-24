@@ -1,6 +1,7 @@
 //! df1: a result of a die roll compared with a number, said after the roll ("roll a six-sided die. If the result is equal
 //! to or less than the number of Robots you control, create ..."). The writers of results say the rows of a table alone.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -17,7 +18,7 @@ pub(super) fn df1_dice_wordings(
     if !texts.iter().any(|text| text.ends_with(" die.")) {
         return;
     }
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let Some((op, right, then)) = compared(&value) else {

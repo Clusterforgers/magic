@@ -8,10 +8,11 @@ mod c5_mr_sizes;
 mod c5_mr_swaps;
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 /// Adds to `texts` the oracle wordings of the ability that the renderers do not write.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let json = serde_json::to_string(ability).unwrap_or_default();
+    let json = text_of(ability).unwrap_or_default();
     c5_mr_events::add(&json, texts);
     c5_mr_grants::add(ability, &json, texts);
     c5_mr_moves::add(ability, &json, texts);

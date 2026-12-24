@@ -7,6 +7,7 @@
 //! as" ("if you've completed a dungeon", "if you've cast another blue spell this turn"), of the condition or of its
 //! normal form when a translator built it in another shape.
 
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::selectors::{Form, phrase_text};
@@ -508,11 +509,7 @@ fn cp5_frame_texts(condition: &Condition) -> Vec<String> {
                     forms.push(format!("{thing} is on the battlefield"));
                 }
             }
-            for form in forms {
-                if !out.contains(&form) {
-                    out.push(form);
-                }
-            }
+            out.add_new(forms);
         }
     }
     out

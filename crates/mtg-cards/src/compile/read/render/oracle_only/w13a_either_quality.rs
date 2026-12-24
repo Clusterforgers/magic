@@ -2,6 +2,7 @@
 //! power or toughness 4 or greater". The target is written with a comparison of power in place of the choice and the
 //! words of that comparison are swapped for the two qualities.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -12,7 +13,7 @@ const W13A_MARK: u64 = 99;
 
 /// Adds the wordings of an ability with one target whose selector holds a choice of two colors or two sizes.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(preds) = w13a_target_preds(&mut value) else {
@@ -45,7 +46,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Some((from, to)) = said else {
         return;
     };
-    for text in wordings(value) {
+    for text in wordings(&value) {
         if text.matches(&from).count() == 1 {
             texts.push(text.replace(&from, &to));
         }

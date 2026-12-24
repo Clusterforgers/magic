@@ -3,6 +3,8 @@
 //! Treasure token.", "create a 3/2 red and white Spirit creature token for each nontoken creature you controlled that
 //! was destroyed this way", "Add {B} or {G} for each permanent destroyed this way."
 
+use crate::compile::read::distinct::once;
+
 /// The tokens a count creates, as the renderers word them.
 const W4F_NUMBER: &str = "reate a number of ";
 /// The count of the destroyed objects.
@@ -18,12 +20,12 @@ pub(super) fn add(texts: &mut Vec<String>) {
             .into_iter()
             .chain(w4f_mana_for_each(text));
         for worded in worded {
-            if worded != *text && !said.contains(&worded) {
+            if worded != *text {
                 said.push(worded);
             }
         }
     }
-    texts.extend(said);
+    texts.extend(once(said));
 }
 
 /// "create a number of P tokens equal to the number of Q destroyed this way" as "create a P token for each Q destroyed

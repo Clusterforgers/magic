@@ -6,6 +6,7 @@ mod c6_af_split;
 mod c6_af_twins;
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 /// Adds the wordings of this sample to `texts`; the twins also edit the wordings found before them.
 pub(super) fn c6_af_add(ability: &Ability, texts: &mut Vec<String>) {
@@ -14,8 +15,8 @@ pub(super) fn c6_af_add(ability: &Ability, texts: &mut Vec<String>) {
 }
 
 /// The ability as JSON, which the guards search for the shape they want.
-fn c6_af_json(ability: &Ability) -> String {
-    serde_json::to_string(ability).unwrap_or_default()
+fn c6_af_json(ability: &Ability) -> std::rc::Rc<str> {
+    text_of(ability).unwrap_or_default()
 }
 
 /// The wordings the renderers give an ability.

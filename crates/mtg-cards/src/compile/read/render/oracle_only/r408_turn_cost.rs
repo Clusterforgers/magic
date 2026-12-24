@@ -2,6 +2,7 @@
 //! {2}{U}{U} less to cast." The ability is written with the condition that it is the controller's turn.
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::value::Condition;
 
 /// Adds "During your turn, ..." for each "If it's your turn, ..." wording of a cost change under that condition alone.
@@ -18,11 +19,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .filter_map(|text| text.strip_prefix("If it's your turn, "))
         .map(|rest| format!("During your turn, {rest}"))
         .collect();
-    for text in during {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(during);
 }
 
 #[cfg(test)]

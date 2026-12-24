@@ -4,6 +4,7 @@
 //! time joined (`df1_pairs`) and a die's result compared with a number (`df1_dice`).
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::trigger::TriggerPattern;
 
 /// The wordings of the ability under df1's rules.
@@ -37,9 +38,5 @@ fn attacker(ability: &Ability, texts: &mut Vec<String>) {
         .filter_map(|text| text.strip_suffix(" damage to it."))
         .map(|head| format!("{head} damage to that creature."))
         .collect();
-    for text in named {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(named);
 }

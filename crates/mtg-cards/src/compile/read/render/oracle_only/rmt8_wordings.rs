@@ -16,6 +16,7 @@
 
 use crate::ability::{Ability, CostChange};
 use crate::compile::read::conditional::condition_texts;
+use crate::compile::read::distinct::Distinct as _;
 use crate::compile::read::selectors::{Form, phrase_text};
 use crate::compile::read::triggers::condition_text;
 use crate::cost::{Cost, CostItem};
@@ -24,24 +25,21 @@ use crate::value::Amount;
 
 /// Adds the wordings of the shapes this family writes.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    for text in conditioned(ability)
-        .into_iter()
-        .chain(at_random(ability))
-        .chain(life_per_target(ability))
-        .chain(single_kind(ability))
-        .chain(either_color_tapped(ability))
-        .chain(not_in_early_turns(ability))
-        .chain(attacks_a_battle(ability))
-        .chain(with_morph(ability))
-        .chain(infinity(ability))
-        .chain(attached_to_you(ability))
-        .chain(another_player(ability))
-        .chain(fought_since_upkeep(ability))
-    {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(
+        conditioned(ability)
+            .into_iter()
+            .chain(at_random(ability))
+            .chain(life_per_target(ability))
+            .chain(single_kind(ability))
+            .chain(either_color_tapped(ability))
+            .chain(not_in_early_turns(ability))
+            .chain(attacks_a_battle(ability))
+            .chain(with_morph(ability))
+            .chain(infinity(ability))
+            .chain(attached_to_you(ability))
+            .chain(another_player(ability))
+            .chain(fought_since_upkeep(ability)),
+    );
 }
 
 /// A replacement under a condition, from the wordings of the replacement without it: "If ... would ... while

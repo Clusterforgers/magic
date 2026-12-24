@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { GAME, TOKEN, join, nextWait, open, setup, welcome } from '@/test-utils/socketSetup'
 import type { Setup } from '@/test-utils/socketSetup'
-import { socketUrl } from './socket'
+import { phoneFlag, socketUrl } from './socket'
 
 describe('socketUrl', () => {
   it.each([
@@ -292,5 +292,17 @@ describe('retire', () => {
     t.net.last.open()
     t.net.last.serverClose(1006)
     expect(t.socket.status).toBe('reconnecting')
+  })
+})
+
+describe('phoneFlag', () => {
+  it.each([
+    [390, 844, { phone: true }],
+    [844, 390, { phone: true }],
+    [768, 1024, { phone: false }],
+    [1920, 1080, { phone: false }],
+    [0, 0, {}],
+  ])('a screen of %i by %i says %o', (width, height, expected) => {
+    expect(phoneFlag({ width, height })).toEqual(expected)
   })
 })

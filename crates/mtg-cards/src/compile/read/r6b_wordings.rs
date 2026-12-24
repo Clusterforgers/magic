@@ -5,6 +5,7 @@
 //! becomes a creature "that's still a land", a token that "has" its quoted ability in a sentence of its own, and
 //! "Enchanted permanent" for the attached permanent.
 
+use super::distinct::Distinct as _;
 use crate::ability::{Ability, Limit};
 use crate::refs::Ref;
 
@@ -64,12 +65,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     if found.is_empty() {
         return;
     }
-    let mut seen: std::collections::HashSet<String> = texts.iter().cloned().collect();
-    for text in found {
-        if seen.insert(text.clone()) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "creatures with flying you control" said as "creatures you control with flying", and "creatures your opponents control
@@ -355,14 +351,21 @@ fn enchanted_group(ability: &Ability, text: &str) -> Option<String> {
 /// "also" before the verb of a later sentence ("White creatures you control also gain first strike"), a word without
 /// meaning of its own.
 fn also(text: &str) -> Vec<String> {
-    const VERBS: [&str; 6] = ["gain ", "gains ", "get ", "gets ", "discards ", "draws "];
+    const VERBS: [&str; 6] = [
+        " gain ",
+        " gains ",
+        " get ",
+        " gets ",
+        " discards ",
+        " draws ",
+    ];
     let Some(first_end) = text.find(". ") else {
         return Vec::new();
     };
     VERBS
         .iter()
         .filter_map(|verb| {
-            let at = first_end + text[first_end..].find(&format!(" {verb}"))? + 1;
+            let at = first_end + text[first_end..].find(verb)? + 1;
             Some(format!("{}also {}", &text[..at], &text[at..]))
         })
         .collect()
@@ -379,6 +382,9 @@ fn bare_color(text: &str) -> Option<String> {
         " and have ",
         " and lose",
     ];
+    if !text.contains(" become") {
+        return None;
+    }
     COLORS.iter().find_map(|color| {
         ["becomes", "become"].into_iter().find_map(|verb| {
             let written = format!(" {verb} a {color}");

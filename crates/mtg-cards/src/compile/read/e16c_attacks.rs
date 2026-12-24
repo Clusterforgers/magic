@@ -3,6 +3,7 @@
 //! player", and counters a player gets together ("Whenever you get one or more {E}"). No template reads them: only the
 //! proposal checker writes them.
 
+use crate::compile::read::distinct::Distinct as _;
 use mtg_core::card::CardType;
 
 use crate::ability::Ability;
@@ -77,8 +78,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 "{head}, those creatures {plural} {rest} until end of turn."
             ))
         })
-        .filter(|text| !texts.contains(text))
         .collect();
+    let found = texts.absent(found);
     texts.extend(found);
 }
 

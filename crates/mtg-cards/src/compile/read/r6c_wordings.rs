@@ -3,6 +3,8 @@
 //! the battlefield, the card types of a creature in Oracle order ("artifact creatures"), "an additional" bonus, a sum
 //! that names its constant first, a damage source of a color, and a creature that "can't be blocked except by" others.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::Value;
 
 use super::amounts::count_word;
@@ -51,12 +53,7 @@ pub fn add(ability: &Ability, texts: &mut Vec<String>) {
     if first.is_empty() && second.is_empty() {
         return;
     }
-    let mut seen: std::collections::HashSet<String> = texts.iter().cloned().collect();
-    for text in first.into_iter().chain(second) {
-        if seen.insert(text.clone()) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(first.into_iter().chain(second));
 }
 
 /// The wordings the rows give for these wordings.
@@ -220,7 +217,7 @@ fn prevented_numeral(text: &str) -> Option<String> {
 
 /// Whether the ability replaces damage from a source named by its colors only, which the writers call a permanent.
 fn colored_source(ability: &Ability) -> bool {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return false;
     };
     let source = &value["Replacement"]["when"]["Damage"]["source"];
@@ -265,6 +262,9 @@ fn additional_bonus(text: &str) -> Option<String> {
 fn colors_swapped(text: &str) -> Option<String> {
     const COLORS: [&str; 5] = ["white", "blue", "black", "red", "green"];
     for first in COLORS {
+        if !text.contains(first) {
+            continue;
+        }
         for second in COLORS {
             let pair = format!(" {first} or {second} ");
             if first != second && text.contains(&pair) {

@@ -39,6 +39,7 @@ use tokio::task::JoinHandle;
 use crate::actor::{GameConfig, StartError, spawn_named};
 use crate::cards::Reads;
 use crate::cards::{CardSource, CatalogError};
+use crate::choice_times::ChoiceCounts;
 use crate::config::{Retention, ServerConfig};
 use crate::demo::DemoDeck;
 use crate::game_id::GameId;
@@ -408,6 +409,10 @@ struct Shared {
     ended: tokio::sync::broadcast::Sender<GameId>,
     /// The replays built lately, by game and seat.
     replays: crate::replay::ReplayCache,
+    /// How long people take over their choices in the recorded games.
+    choices: ChoiceCounts,
+    /// The release the choices are counted for.
+    release: String,
 }
 
 /// Ended games a listener may fall behind by before it misses some.
@@ -464,6 +469,8 @@ impl Registry {
                 },
                 ended: tokio::sync::broadcast::channel(ENDED).0,
                 replays: crate::replay::ReplayCache::new(REPLAY_BYTES),
+                choices: ChoiceCounts::default(),
+                release: config.release.clone(),
             }),
         }
     }
@@ -790,6 +797,25 @@ impl Registry {
         Ok((id, code))
     }
 
+    /// Starts the task that writes the choice times until `stop` fires; none without a database.
+    pub(crate) fn spawn_choice_writer(
+        &self,
+        stop: watch::Receiver<bool>,
+    ) -> Option<JoinHandle<()>> {
+        let cards = self.shared.cards.as_ref()?;
+        let repo = cards.database().choice_times();
+        let release = self.shared.release.clone();
+        Some(self.shared.choices.spawn_writer(repo, release, stop))
+    }
+
+    /// Writes the choice times counted since the last write; without a database there are none.
+    pub(crate) async fn write_choice_times(&self) {
+        if let Some(cards) = &self.shared.cards {
+            let repo = cards.database().choice_times();
+            self.shared.choices.write(&repo, &self.shared.release).await;
+        }
+    }
+
     /// Where the server's own read verdicts go; none without a card database.
     pub(crate) fn read_repo(&self) -> Option<mtg_db::ReadRepo> {
         self.shared
@@ -844,7 +870,10 @@ impl Registry {
             decks,
         );
         match spawned {
-            Ok(handle) => Ok(handle),
+            Ok(handle) => {
+                handle.time_choices(self.shared.choices.clone()).await;
+                Ok(handle)
+            }
             Err(error) => {
                 // Not reachable after `validate`, but a record must not outlive its game.
                 let reason = Cause::Unknown.reason();

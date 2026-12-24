@@ -4,6 +4,7 @@
 //! spells of one mana value barred and the card each opponent exiles to play. Most are written from a twin with a rule the
 //! writers know, whose words are exchanged.
 
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::render::capitalize;
@@ -36,11 +37,7 @@ pub(super) fn en1_wordings(ability: &Ability, written: Written, texts: &mut Vec<
         found.extend(each_step_says_who(texts));
     }
     found.extend(once_each_turn(ability, written));
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The steps of an ability that does something.

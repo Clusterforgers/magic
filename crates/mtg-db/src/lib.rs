@@ -1,8 +1,9 @@
-//! Postgres schema and repositories for card data: oracle cards, printings, rulings, precon decks, import runs, the compiled rules of cards, the decks accounts store, the art they prefer and the cards they mark as important to fix, the read-tier drafts with the verdicts players give them, and the card feed of daily refreshes and coverage snapshots.
+//! Postgres schema and repositories for card data: oracle cards, printings, rulings, precon decks, import runs, the compiled rules of cards, the decks accounts store, the art they prefer and the cards they mark as important to fix, the read-tier drafts with the verdicts players give them, the card feed of daily refreshes and coverage snapshots, and the sums of how long choices take.
 
 pub mod card_feed;
 pub mod card_rules;
 pub mod cards;
+pub mod choice_times;
 pub mod codec;
 pub mod colors;
 pub mod database;
@@ -30,6 +31,9 @@ pub use card_rules::{CardRulesRepo, NewRules, RuleCounts, RuleStamp, RulesVersio
 pub use cards::{
     CardPage, CardRepo, CardSearch, ColorFilter, ColorMatch, IndexVersion, NameSuggestion, Page,
     PrintingPictures, SortKey, TokenPictures,
+};
+pub use choice_times::{
+    ChoiceKey, ChoiceSum, ChoiceTimesRepo, Device, FlowKey, FlowOutcome, FlowSum,
 };
 pub use database::{Database, RowCounts};
 pub use deck_groups::{CreateGroupError, DeckGroupRepo, Filing, GroupChange, StoredGroup};

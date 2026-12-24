@@ -153,6 +153,7 @@ use super::triggers::{
 use super::where_x;
 use crate::ability::{Ability, Activators, Limit, Timing};
 use crate::compile::classify;
+use crate::compile::read::distinct::Distinct as _;
 use crate::cost::{Cost, CostItem};
 use crate::effect::{Destination, Effect, Mode, NewTargets, Order, Place, Produce, TokenRef};
 use crate::modify::{Duration, Modification};
@@ -222,6 +223,11 @@ fn w7c_then_incubate(texts: &[String]) -> Vec<String> {
 /// sentence ("you draw a card and gain 3 life") or several ("draw a card. You gain 3 life"), and
 /// the data does not say which a card used, so each way is written. Empty for any other ability.
 pub fn variants(ability: &Ability) -> Vec<String> {
+    super::written_memo::plain(ability, || variants_anew(ability))
+}
+
+/// [`variants`] without the table of abilities written already.
+fn variants_anew(ability: &Ability) -> Vec<String> {
     // A permission with riders is worded only as the permission without them and its riders.
     if let Some(texts) = super::r401_riders::r401_rider_texts(ability, variants) {
         return texts;
@@ -710,11 +716,7 @@ fn said_again(texts: &mut Vec<String>) {
         super::cp2_context::cp2_they_wordings(texts),
     ]
     .concat();
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// [`written_variants`] before the riders are checked.
@@ -1002,8 +1004,10 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
 /// [`written_anew`] without the wordings that leave out a block the ability's tokens enter with.
 fn ep23_written_anew(ability: &Ability) -> Vec<String> {
     let mut texts = written_anew(ability);
-    if texts.iter().any(|text| !text.contains(" blocking ")) {
-        texts.retain(|text| super::ep23_three::ep23_says_its_block(ability, text));
+    if texts.iter().any(|text| !text.contains(" blocking "))
+        && super::ep23_three::ep23_has_block(ability)
+    {
+        texts.retain(|text| text.contains(" blocking "));
     }
     texts
 }
@@ -1017,26 +1021,14 @@ fn written_anew(ability: &Ability) -> Vec<String> {
     super::ep24_rules::ep24_variants(ability, &mut texts);
     // A batch reads as its steps; the plain ability has no batch left, so this recurses once.
     if let Some(plain) = r11w_batch::flat_ability(ability) {
-        for text in written_variants(&plain) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written_variants(&plain));
     }
     // A target with a morph ability and a skip of each opponent read as a twin's words; no twin has the shape left.
     super::l292_twins::l292_twin_wordings(ability, written_variants, &mut texts);
-    for text in crate::compile::linked::return_wordings(ability) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(crate::compile::linked::return_wordings(ability));
     // "S1. If C, instead S2." for a step and its replacement (r7c); the twin has no pair left, so this recurses once.
     if let Some(joined) = super::r7c_when::r7c_instead(ability) {
-        for text in written_variants(&joined) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written_variants(&joined));
     }
     // Protection with an exception reads as plain protection and the exception's sentence; the plain twin has no
     // exception left, so this recurses once.
@@ -1062,28 +1054,16 @@ fn written_anew(ability: &Ability) -> Vec<String> {
     }
     // A table of one row printed inline; the twin has no table left, so this recurses once.
     if let Some(inline) = super::fix23_dice::fix23_inline_roll(ability) {
-        for text in written_variants(&inline) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written_variants(&inline));
     }
     // Numbered bookkeeping names read as the plain ones; the twin has none left, so this recurses once.
     if let Some(plain) = super::t18_binds::t18_unnumbered(ability) {
-        for text in written_variants(&plain) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written_variants(&plain));
     }
     // Created tokens bound by the translator's name read as the writers' name; the twin has none left, so this recurses
     // once.
     if let Some(renamed) = super::wf24_token_bind::wf24_tokens_renamed(ability) {
-        for text in written_variants(&renamed) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written_variants(&renamed));
     }
     // The card that died named by the event reads as the card in the graveyard.
     if let Some(card) = super::t18_dead::t18_dead_card(ability) {
@@ -1091,20 +1071,12 @@ fn written_anew(ability: &Ability) -> Vec<String> {
             let card_text = text
                 .replace(", return it to", ", return that card to")
                 .replace(", return that creature to", ", return that card to");
-            for text in [text, card_text] {
-                if !texts.contains(&text) {
-                    texts.push(text);
-                }
-            }
+            texts.add_new([text, card_text]);
         }
     }
     // "not (not a or not b)" in a list of conditions reads as "a" and "b".
     if let Some(flat) = super::t18_demorgan::t18_flattened(ability) {
-        for text in written_variants(&flat) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written_variants(&flat));
     }
     super::wf27_writers::wf25_to_wf27_wordings(ability, written_variants, &mut texts);
     super::l293_events::l293_won_wordings(ability, written_variants, &mut texts);
@@ -1118,11 +1090,7 @@ fn written_anew(ability: &Ability) -> Vec<String> {
     super::r404_commander::r404_commander_wordings(ability, &mut texts);
     super::r4700_writers::r4700_wordings(ability, written_variants, &mut texts);
     let more = super::t18_words::t18_wordings(&texts);
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
     super::fix23_dice::die_named_by_faces(&mut texts);
     super::lx1a_exiles::lx1a_same_name_wordings(&mut texts);
     texts
@@ -1137,25 +1105,13 @@ fn written_ordered(ability: &Ability) -> Vec<String> {
     // A selector is a conjunction: the same parts in the readers' order are the same rule.
     let mut texts: Vec<String> = Vec::new();
     for ordered in super::r5c_order::r5c_reordered(ability) {
-        for text in written_as_given(&ordered) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written_as_given(&ordered));
     }
     if let Some(plain) = super::r5a_order::renamed(ability) {
-        for text in written_as_given(&plain) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written_as_given(&plain));
     }
     if let Some(ordered) = super::r5a_order::canonical(ability) {
-        for text in written_as_given(&ordered) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(written_as_given(&ordered));
     }
     if texts.is_empty() {
         texts = super::r6d_heads::normal(ability).map_or_else(
@@ -1190,6 +1146,7 @@ fn written_as_given(ability: &Ability) -> Vec<String> {
         return texts;
     }
     let mut texts = variants(ability);
+    oracle_only::w4a_if::w4a_keep_endings(ability, &mut texts);
     texts.extend(where_x::equal_to_wordings(ability));
     event_wordings::add(ability, &mut texts);
     super::r7e_events::r7e_add(ability, &mut texts);
@@ -1201,6 +1158,7 @@ fn written_as_given(ability: &Ability) -> Vec<String> {
     twins::add(ability, &mut texts);
     super::shortened::add(&mut texts);
     oracle_only::add(ability, &mut texts);
+    oracle_only::w4a_if::w4a_keep_endings(ability, &mut texts);
     super::cp2_forms::cp2_keep_few(&mut texts);
     done_once_kept(ability, &mut texts);
     texts.extend(super::r5b_performed::variants(ability, written_variants));
@@ -1223,11 +1181,10 @@ fn written_as_given(ability: &Ability) -> Vec<String> {
     super::r6b_wordings::add(ability, &mut texts);
     super::r7a_wordings::add(ability, &mut texts);
     super::r7d_statics::wordings(&mut texts);
-    for text in super::r7d_statics::creature_attached(ability, written_variants) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(super::r7d_statics::creature_attached(
+        ability,
+        written_variants,
+    ));
     super::r7b_wordings::add(ability, &mut texts);
     r11w_batch::add_any_other(ability, &mut texts);
     super::r11w_tallies::add(&mut texts);
@@ -1645,6 +1602,12 @@ pub(super) fn alternatives(targets: &[TargetSpec], effects: &[Effect]) -> Vec<Ve
     if effects.is_empty() {
         return Vec::new();
     }
+    super::written_memo::sentences(targets, effects, || alternatives_anew(targets, effects))
+}
+
+/// [`alternatives`] without the table of steps written already.
+#[allow(clippy::too_many_lines)] // one block for each shape of steps
+fn alternatives_anew(targets: &[TargetSpec], effects: &[Effect]) -> Vec<Vec<String>> {
     if let Some(implied) = g11b_unpreventable::implied(effects) {
         return alternatives(targets, &implied);
     }

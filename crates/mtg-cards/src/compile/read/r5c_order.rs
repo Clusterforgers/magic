@@ -3,6 +3,7 @@
 //! (types, then the zone, then the owner or controller, then the chosen type or color). A translation that lists the
 //! same parts in another order is written in the readers' order.
 
+use crate::compile::read::ability_json::{Shared, ability_of, value_of};
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -99,10 +100,10 @@ fn order(value: &mut Value, in_place: bool) -> bool {
 /// The ability with the parts of its selectors in the readers' order, in place and all after the other parts; empty
 /// when they are in that order already.
 pub(super) fn r5c_reordered(ability: &Ability) -> Vec<Ability> {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return Vec::new();
     };
-    let mut orders: Vec<Value> = Vec::new();
+    let mut orders: Vec<Shared> = Vec::new();
     for in_place in [true, false] {
         let mut ordered = value.clone();
         if order(&mut ordered, in_place) && !orders.contains(&ordered) {
@@ -111,6 +112,6 @@ pub(super) fn r5c_reordered(ability: &Ability) -> Vec<Ability> {
     }
     orders
         .into_iter()
-        .filter_map(|ordered| serde_json::from_value(ordered).ok())
+        .filter_map(|ordered| ability_of(&ordered).ok())
         .collect()
 }

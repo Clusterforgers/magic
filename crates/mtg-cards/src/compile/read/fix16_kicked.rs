@@ -3,6 +3,7 @@
 //! spell with an ordinary target; and "For each of those permanents, its controller creates a token", written as the
 //! sentences before it and the token sentence for each target.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -42,7 +43,7 @@ pub(super) fn fix16_kicked_variants(
     ability: &Ability,
     variants: fn(&Ability) -> Vec<String>,
 ) -> Option<Vec<String>> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let body = value.as_object_mut()?.values_mut().next()?;
     let bound = kicked_bound();
     let targets = body.get_mut("targets")?.as_array_mut()?;
@@ -71,7 +72,7 @@ pub(super) fn fix16_kicked_variants(
     if outside {
         return Some(Vec::new());
     }
-    let plain: Ability = serde_json::from_value(value).ok()?;
+    let plain: Ability = ability_of(&value).ok()?;
     // "If this spell was kicked, it deals 5 damage": the spell is "it" once the sentence names the kick.
     let texts = variants(&plain);
     let pronouns: Vec<String> = (texts.iter())
@@ -88,7 +89,7 @@ pub(super) fn fix16_each_target_variants(
     ability: &Ability,
     variants: fn(&Ability) -> Vec<String>,
 ) -> Option<Vec<String>> {
-    let value = serde_json::to_value(ability).ok()?;
+    let value = value_of(ability)?;
     let (kind, body) = value.as_object()?.iter().next()?;
     let effects = body.get("effects")?.as_array()?;
     let (last, before) = effects.split_last()?;

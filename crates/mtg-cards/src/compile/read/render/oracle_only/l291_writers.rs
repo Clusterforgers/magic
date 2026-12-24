@@ -3,6 +3,7 @@
 //! for enchanted creature named again in the sentence after the one that taps it.
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 
 /// A sentence break or phrase the writer prints and the words a card says it with.
 const JOINS: [(&str, &str); 2] = [
@@ -32,11 +33,7 @@ pub(super) fn add(_ability: &Ability, texts: &mut Vec<String>) {
         })
         .collect();
     more.extend(texts.iter().filter_map(|text| it_again(text)));
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// "tap enchanted creature. If ..., put three stun counters on it." for the writer's "... on enchanted creature.": the

@@ -1,6 +1,7 @@
 //! An object put on top of its owner's library: "When this creature dies, you may put it on top of its owner's
 //! library." The ability is written with the bottom of the library and the place is swapped.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{swapped, wordings};
@@ -8,7 +9,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of an ability that puts an object on top of its owner's library.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let bottom = json!({"Library": {"place": "Bottom"}});
@@ -19,7 +20,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     let may = w8c_unwrapped_may(&mut value);
-    let said: Vec<String> = wordings(value)
+    let said: Vec<String> = wordings(&value)
         .iter()
         .filter(|text| text.matches(" on the bottom of ").count() == 1)
         .map(|text| text.replacen(" on the bottom of ", " on top of ", 1))

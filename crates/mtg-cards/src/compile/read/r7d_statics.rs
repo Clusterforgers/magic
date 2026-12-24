@@ -2,6 +2,7 @@
 //! to untap ~ during your untap step", "All creatures able to block ~ do so"), a static of the enchanted permanent while
 //! it is a creature, and the Oracle phrases of rules the writers word otherwise.
 
+use crate::compile::read::distinct::Distinct as _;
 use mtg_core::card::CardType;
 
 use crate::ability::Ability;
@@ -128,9 +129,5 @@ pub(super) fn wordings(texts: &mut Vec<String>) {
             more.push(text.replace(" gains ", " has "));
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }

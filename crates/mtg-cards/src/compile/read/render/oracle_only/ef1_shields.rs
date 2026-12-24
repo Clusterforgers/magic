@@ -8,6 +8,7 @@
 //! that would enter without being cast exiled instead ("Until end of turn, if a nontoken creature would enter and it
 //! wasn't cast, exile it instead.").
 
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::super::super::selectors::{Form, phrase_text};
@@ -52,7 +53,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     let mut found = closing(&value, &effects[..at], &sentences, &effects[at + 1..]);
-    found.retain(|text| !texts.contains(text));
+    found = texts.absent(found);
     found.sort();
     found.dedup();
     texts.extend(found);
@@ -79,7 +80,7 @@ fn closing(value: &Value, before: &[Value], sentences: &[String], after: &[Value
         {
             return Vec::new();
         }
-        wordings(json!({ "Spell": { "effects": after } }))
+        wordings(&json!({ "Spell": { "effects": after } }))
             .into_iter()
             .take(TAKE)
             .map(|text| format!(" {text}"))
@@ -115,7 +116,7 @@ fn replaced(fields: &Value) -> Vec<String> {
     let (Some(when), Some(by)) = (fields.get("when"), fields.get("by")) else {
         return Vec::new();
     };
-    wordings(json!({ "Replacement": { "when": when, "by": by } }))
+    wordings(&json!({ "Replacement": { "when": when, "by": by } }))
 }
 
 /// Damage made greater for the turn: the replacement's sentence with "this turn" after its event, the event's "to a

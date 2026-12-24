@@ -1,6 +1,7 @@
 //! Writers of a choice whose chosen objects differ in a quality ("choose any number of creatures with different
 //! powers"): the ability is worded without the rule, and the rule follows the noun phrase of the choice.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::json;
 
 use super::selectors::{self, Form};
@@ -46,7 +47,7 @@ pub(super) fn r4709_differ_texts(
     ability: &Ability,
     written: fn(&Ability) -> Vec<String>,
 ) -> Option<Vec<String>> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let mut found = Vec::new();
     take_rule(&mut value, &mut found);
     let [rule] = found.as_slice() else {
@@ -56,7 +57,7 @@ pub(super) fn r4709_differ_texts(
         .ok()
         .as_ref()
         .and_then(rule_words);
-    let (Some(words), Ok(plain)) = (words, serde_json::from_value::<Ability>(value)) else {
+    let (Some(words), Ok(plain)) = (words, ability_of(&value)) else {
         return Some(Vec::new());
     };
     let mut texts: Vec<String> = written(&plain)

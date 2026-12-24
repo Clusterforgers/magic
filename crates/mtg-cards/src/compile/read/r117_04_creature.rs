@@ -2,6 +2,7 @@
 //! "As long as this permanent is a creature, it has prowess." and "{T}: Add one mana of any color. Activate only if this
 //! permanent is a creature." (CR 702.103, 702.122): the sentences of the rule without the condition, and the condition.
 
+use crate::compile::read::distinct::Distinct as _;
 use mtg_core::card::CardType;
 
 use crate::ability::Ability;
@@ -55,11 +56,7 @@ pub(super) fn r117_04_creature_wordings(
         }
         _ => return,
     };
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 #[cfg(test)]

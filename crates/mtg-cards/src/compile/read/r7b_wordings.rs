@@ -6,6 +6,7 @@
 //! controller's choice between keywords or bonuses as "your choice of".
 
 use super::subtypes::{creature_types, plural_subtype};
+use crate::compile::read::ability_json::text_of;
 
 /// The most wordings the rows add to the wordings of one ability: the rows chain, so a long text could multiply them.
 const LIMIT: usize = 128;
@@ -27,7 +28,7 @@ pub(super) fn add(ability: &crate::ability::Ability, texts: &mut Vec<String>) {
     // "attached to it" is written for the card, for what it is attached to and for the first target alike: only a rule
     // about the first target makes it "that creature".
     let of_target = texts.iter().any(|text| text.contains("attached to it")) && {
-        let json = serde_json::to_string(ability).unwrap_or_default();
+        let json = text_of(ability).unwrap_or_default();
         json.contains(r#""AttachedTo":{"Target":0}"#)
             && !json.contains(r#""AttachedTo":"This""#)
             && !json.contains(r#""AttachedTo":"Attached""#)

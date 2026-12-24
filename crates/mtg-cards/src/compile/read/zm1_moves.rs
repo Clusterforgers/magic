@@ -8,6 +8,7 @@
 //! its owner's graveyard by its owner enters under its owner's.
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{Destination, Effect};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::value::Amount;
@@ -249,11 +250,7 @@ pub(super) fn zm1_move_wordings(ability: &Ability, texts: &mut Vec<String>) {
                 }
             }
         }
-        for text in found {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(found);
     }
 }
 

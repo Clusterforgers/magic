@@ -10,6 +10,7 @@ use super::amounts::{count_word, number_word};
 use super::selectors::{Form, another, card_type, phrase, phrase_text, type_name};
 use super::tokens::{Reader, same_text};
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::modify::{GameRule, Prohibited};
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable, ZoneKind};
 use crate::value::Amount;
@@ -181,11 +182,7 @@ pub(super) fn lx1a_same_name_wordings(texts: &mut Vec<String>) {
             ));
         }
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 /// The words of [`lx1a_suffix`]. "each creature named ~" is left to the wordings that say the card and each other one
@@ -326,11 +323,7 @@ pub(super) fn lx1a_wordings(ability: &Ability, texts: &mut Vec<String>) {
         ));
         more.push(apart);
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }
 
 #[cfg(test)]

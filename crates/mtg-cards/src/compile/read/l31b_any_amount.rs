@@ -3,6 +3,8 @@
 //! the X the payment announced said as the card says it ("that much damage", "draw that many cards", "for each {E} paid
 //! this way") and a target chosen in a sentence of its own ("Choose target creature. ... that creature").
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::selectors::spec_text;
@@ -154,7 +156,7 @@ pub(super) fn l31b_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let target = value
@@ -171,7 +173,7 @@ pub(super) fn l31b_wordings(
     let Some(kind) = steps_of(&mut value).and_then(twin_steps) else {
         return;
     };
-    let Ok(twin) = serde_json::from_value::<Ability>(value) else {
+    let Ok(twin) = ability_of(&value) else {
         return;
     };
     let base = if kind == "life" {
@@ -199,11 +201,7 @@ pub(super) fn l31b_wordings(
             found.push(said);
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "destroy all artifacts, creatures, and enchantments with ..." as "destroy each artifact, creature, and enchantment
@@ -274,7 +272,7 @@ pub(super) fn l31b_each_paid(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(steps) = steps_of(&mut value).cloned() else {

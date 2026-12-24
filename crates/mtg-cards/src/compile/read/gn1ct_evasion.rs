@@ -6,6 +6,7 @@
 use super::evasion::allowed_texts;
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::{Duration, Modification};
 
@@ -100,9 +101,5 @@ pub(super) fn gn1ct_evasion_wordings(
         more.extend(said.iter().map(|words| text.replace(ANY, words)));
         more.extend(led.iter().filter_map(|words| duration_first(&text, words)));
     }
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }

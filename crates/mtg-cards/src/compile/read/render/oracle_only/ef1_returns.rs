@@ -3,6 +3,7 @@
 //! +1/+1 counter on it." The return is written without its counters, then "with a +1/+1 counter on it" follows the
 //! control, with the step after it or before the return.
 
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::Value;
 
 use super::w4d_parts::{parts, with_effects};
@@ -65,7 +66,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             }
         }
     }
-    found.retain(|text| !texts.contains(text));
+    found = texts.absent(found);
     found.sort();
     found.dedup();
     texts.extend(found);

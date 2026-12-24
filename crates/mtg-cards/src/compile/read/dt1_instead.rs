@@ -6,6 +6,7 @@
 
 use super::render::capitalize;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, TargetSpec, Targetable};
 use crate::trigger::Step;
@@ -200,11 +201,7 @@ fn instead_texts(
                 continue;
             };
             let sentence = lower_first(sentence);
-            for branch in branch_sentences(&sentence, &targets) {
-                if !seconds.contains(&branch) {
-                    seconds.push(branch);
-                }
-            }
+            seconds.add_new(branch_sentences(&sentence, &targets));
         }
         for head in &firsts {
             // A sentence that ends in a quoted ability ends with the quote's period.
@@ -262,11 +259,7 @@ pub(super) fn condition_texts(condition: &Condition, ability: &Ability) -> Vec<S
         _ => Vec::new(),
     };
     let mut texts = more;
-    for text in ifs {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(ifs);
     texts
 }
 

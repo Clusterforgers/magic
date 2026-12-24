@@ -5,6 +5,7 @@
 //! all of a step of a number, the bound objects named again) are the trigger alone; and another player's refusal of
 //! their optional step is "If they don't" or "If that player doesn't" before any list of steps.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use std::cell::Cell;
 
 use serde_json::{Value, json};
@@ -72,7 +73,7 @@ pub(super) fn cp5_reflexive_wordings(
 /// step you did as the trigger alone, and another player's refusal of their optional step as `Not(Performed)`; `None`
 /// when it has those shapes already.
 fn cp5_normal(ability: &Ability) -> Option<Ability> {
-    let original = serde_json::to_value(ability).ok()?;
+    let original = value_of(ability)?;
     let head = original.as_object()?.keys().next()?.clone();
     let mut effects = original[&head].get("effects")?.as_array()?.clone();
     let mut changed = false;
@@ -89,7 +90,7 @@ fn cp5_normal(ability: &Ability) -> Option<Ability> {
     changed.then_some(())?;
     let mut value = original.clone();
     value[&head]["effects"] = Value::Array(effects);
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// The reflexive trigger an `If` holds when its condition says the step before was done: `Performed` after an optional
@@ -388,7 +389,7 @@ fn cp5_any_number(first: &str) -> Vec<(String, Vec<String>)> {
 /// Whether the ability is activated with a restriction, said after all its steps ("Activate only as a sorcery."):
 /// "When you do" goes before it, which the steps before do not show.
 fn cp5_restricted(ability: &Ability) -> bool {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return true;
     };
     ["Activated", "Loyalty"].iter().any(|head| {

@@ -2,6 +2,7 @@
 
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::Pred;
 use crate::refs::{Ref, Selector, ZoneKind};
@@ -31,14 +32,11 @@ pub(super) fn texts(effects: &[Effect]) -> Vec<String> {
         .into_iter()
         .filter_map(|text| text.strip_prefix("When ~ enters, ").map(str::to_owned));
     let mut written: Vec<String> = chosen_counter_text(effects).into_iter().collect();
-    for text in super::render::written_variants(&spell)
-        .into_iter()
-        .chain(triggered)
-    {
-        if !written.contains(&text) {
-            written.push(text);
-        }
-    }
+    written.add_new(
+        super::render::written_variants(&spell)
+            .into_iter()
+            .chain(triggered),
+    );
     written
         .iter()
         .filter_map(|text| {

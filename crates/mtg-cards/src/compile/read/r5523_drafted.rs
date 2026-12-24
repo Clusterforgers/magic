@@ -2,6 +2,8 @@
 //! named ~" (`Produce::DraftedColors`). It is written and read through a twin that adds one mana of any color, which the
 //! other writers and readers word.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -39,9 +41,9 @@ fn r5523_swap(value: &mut Value, from: &Value, to: &Value) -> usize {
 
 /// The ability with its one `mana` swapped from `from` to `to`; `None` unless exactly one is found.
 fn r5523_swapped(ability: &Ability, from: &Value, to: &Value) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     (r5523_swap(&mut value, from, to) == 1).then_some(())?;
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }
 
 /// The JSON of the drafted colors.
@@ -63,12 +65,12 @@ pub(super) fn r5523_wordings(
     let Some(twin) = r5523_swapped(ability, &r5523_drafted(), &r5523_twin()) else {
         return;
     };
-    let found: Vec<String> = written(&twin)
-        .iter()
-        .filter(|text| text.matches(R5523_TWIN_WORDS).count() == 1)
-        .map(|text| text.replacen(R5523_TWIN_WORDS, R5523_DRAFTED_WORDS, 1))
-        .filter(|text| !texts.contains(text))
-        .collect();
+    let found = texts.absent(
+        written(&twin)
+            .iter()
+            .filter(|text| text.matches(R5523_TWIN_WORDS).count() == 1)
+            .map(|text| text.replacen(R5523_TWIN_WORDS, R5523_DRAFTED_WORDS, 1)),
+    );
     texts.extend(found);
 }
 

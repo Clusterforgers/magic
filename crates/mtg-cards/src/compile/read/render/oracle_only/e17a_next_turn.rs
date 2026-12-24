@@ -3,6 +3,7 @@
 //! turn." The renderers put the duration before the whole sentence, trigger included.
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::Duration;
 
@@ -42,9 +43,5 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             })
         })
         .collect();
-    for text in more {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(more);
 }

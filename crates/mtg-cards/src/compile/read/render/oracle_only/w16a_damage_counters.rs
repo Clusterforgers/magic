@@ -1,6 +1,7 @@
 //! Damage to the card turned into counters on it: "If damage would be dealt to this creature, put that many +1/+1
 //! counters on it instead." The replacement is written as the prevention of that damage and the step is swapped in.
 
+use crate::compile::read::ability_json::value_of;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -8,7 +9,7 @@ use crate::ability::Ability;
 
 /// Adds the wordings of a replacement of damage to the card by as many counters of one kind on it.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(mut value) = serde_json::to_value(ability) else {
+    let Some(mut value) = value_of(ability) else {
         return;
     };
     let Some(inner) = value.get_mut("Replacement").and_then(Value::as_object_mut) else {
@@ -27,7 +28,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     }
     inner.insert("by".to_owned(), json!("Prevent"));
     let step = format!("put that many {counter} counters on it instead");
-    for text in wordings(value) {
+    for text in wordings(&value) {
         if let Some(body) = text.strip_suffix(", prevent that damage.") {
             texts.push(format!("{body}, {step}."));
         }

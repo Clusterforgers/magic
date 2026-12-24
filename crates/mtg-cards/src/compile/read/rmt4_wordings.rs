@@ -2,6 +2,7 @@
 //! each opponent that's tapped and attacking that player.
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, ZoneKind};
 use crate::trigger::TriggerPattern;
@@ -16,17 +17,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             .iter()
             .flat_map(|text| anthem_wordings(text))
             .collect();
-        for text in more {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new(more);
     }
-    for text in each_opponent_attacked(ability) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(each_opponent_attacked(ability));
 }
 
 fn bargained(ability: &Ability, texts: &mut Vec<String>) {
@@ -53,11 +46,7 @@ fn bargained(ability: &Ability, texts: &mut Vec<String>) {
                 .map(|rest| format!("When ~ enters, if it was bargained, {rest}"))
         })
         .collect();
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// "For each opponent, create a 1/1 black Ninja creature token that's tapped and attacking that player.": a triggered

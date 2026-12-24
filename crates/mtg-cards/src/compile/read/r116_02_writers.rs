@@ -3,6 +3,7 @@
 //! your turn"; checked as the event happens, CR 603.2) and a life total ("if your life total is 0 or less").
 
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::value::Condition;
 
 /// Adds the wordings of a trigger whose condition the set says after the event.
@@ -27,11 +28,7 @@ pub(super) fn r116_02_wordings(
     let Some(during) = super::r117_04_during::r117_04_during_text(held) else {
         return;
     };
-    for text in during_the_turn(ability, during, written) {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(during_the_turn(ability, during, written));
 }
 
 /// "if you have N or less life" also as "if your life total is N or less" (CR 119.1: a player's life total).
@@ -47,11 +44,7 @@ fn life_total(texts: &mut Vec<String>) {
                 .then(|| format!("{before}if your life total is {number} or less{after}"))
         })
         .collect();
-    for text in said {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(said);
 }
 
 /// "When <event> during your turn, <effect>" with the effect in each wording of the plain ability.

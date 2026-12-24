@@ -24,6 +24,7 @@ mod twice_x;
 mod until_first;
 
 use crate::ability::Ability;
+use crate::compile::read::ability_json::text_of;
 
 /// Adds to `texts` the oracle wordings of the ability that the renderers do not write.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -54,7 +55,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// The ability with every `from` in its JSON changed to `to`, a plain twin whose wordings a writer edits; `None` when
 /// `from` is not in the ability or the result is no ability.
 fn restyled(ability: &Ability, from: &str, to: &str) -> Option<Ability> {
-    let json = serde_json::to_string(ability).ok()?;
+    let json = text_of(ability)?;
     json.contains(from).then_some(())?;
     serde_json::from_str(&json.replace(from, to)).ok()
 }

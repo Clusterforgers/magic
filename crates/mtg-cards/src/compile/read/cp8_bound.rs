@@ -4,6 +4,8 @@
 //! ("Create three 1/1 red Warrior creature tokens. They gain menace and haste until end of turn."). The writers word
 //! the ability with the moved object in the bound name's place and the tokens under the name the reader gives them.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::Value;
 
 use super::token_binds::TOKENS;
@@ -26,7 +28,7 @@ pub(super) fn cp8_bound_wordings(
     if !texts.is_empty() {
         return;
     }
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let mut binders = Vec::new();
@@ -43,13 +45,13 @@ pub(super) fn cp8_bound_wordings(
         }
         match binder {
             Binder::Move(what) if one_object(what) => {
-                changed = replaced(&changed, name, what, "Move");
+                changed = replaced(&changed, name, what, "Move").into();
                 any = true;
             }
             // Tokens of one creation alone are "those tokens"; of two, the name would join them.
             Binder::Token if tokens == 1 && name != TOKENS => {
                 let as_tokens = serde_json::json!({ "Bound": TOKENS });
-                changed = replaced(&changed, name, &as_tokens, "CreateToken");
+                changed = replaced(&changed, name, &as_tokens, "CreateToken").into();
                 any = true;
             }
             _ => {}
@@ -58,15 +60,11 @@ pub(super) fn cp8_bound_wordings(
     if !any {
         return;
     }
-    let Ok(rewritten) = serde_json::from_value::<Ability>(changed) else {
+    let Ok(rewritten) = ability_of(&changed) else {
         return;
     };
     for text in written(&rewritten) {
-        for text in [they(&text), Some(text)].into_iter().flatten() {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
+        texts.add_new([they(&text), Some(text)].into_iter().flatten());
     }
 }
 

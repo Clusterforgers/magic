@@ -3,6 +3,8 @@
 //! creatures" given to legendary creatures of a color, an enchanted Wall attacking despite defender, an untap held back
 //! without an enduring story, and the singular wording of permanents that don't untap.
 
+use crate::compile::read::ability_json::value_of;
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
@@ -15,7 +17,7 @@ use crate::value::{Amount, StatKind};
 
 /// Adds the wordings of this module for the ability to `texts`, each once.
 pub(super) fn r285_wordings(ability: &Ability, texts: &mut Vec<String>) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let found = [
@@ -40,11 +42,7 @@ pub(super) fn r285_wordings(ability: &Ability, texts: &mut Vec<String>) {
         trap_costs(&value),
         sundry(&value),
     ];
-    for text in found.into_iter().flatten() {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found.into_iter().flatten());
     let main_phases: Vec<String> = texts
         .iter()
         .filter_map(|text| {
@@ -63,11 +61,7 @@ pub(super) fn r285_wordings(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter_map(|text| other_creature_types(text))
         .collect();
-    for text in creature_types {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(creature_types);
 }
 
 /// "Firebending X, where X is the number of creatures you control.", "~ has bushido X, where X is the number of attacking

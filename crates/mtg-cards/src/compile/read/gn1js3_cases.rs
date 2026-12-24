@@ -2,6 +2,8 @@
 //! controller's end step that solves it while unsolved (CR 719.4), and "Solved — <ability>" for an ability that works
 //! only while it is solved (CR 719.3c), its words those of the ability without that condition.
 
+use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::render::capitalize;
@@ -76,11 +78,7 @@ fn gn1js3_condition_texts(condition: &Value, written: fn(&Ability) -> Vec<String
         .iter()
         .filter_map(|said| gn1js3_your_turn_said(said))
         .collect();
-    for said in more {
-        if !texts.contains(&said) {
-            texts.push(said);
-        }
-    }
+    texts.add_new(more);
     texts
 }
 
@@ -137,7 +135,7 @@ pub(super) fn gn1js3_case_wordings(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let Ok(value) = serde_json::to_value(ability) else {
+    let Some(value) = value_of(ability) else {
         return;
     };
     let mut more = Vec::new();
@@ -179,7 +177,7 @@ pub(super) fn gn1js3_case_wordings(
         } else {
             body.insert(key.to_owned(), left);
         }
-        let Ok(unsolved) = serde_json::from_value::<Ability>(unsolved) else {
+        let Ok(unsolved) = ability_of(&unsolved) else {
             continue;
         };
         more.extend(

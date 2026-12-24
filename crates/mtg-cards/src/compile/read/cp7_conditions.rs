@@ -7,6 +7,7 @@
 //! other number under the condition (`cp7_picked`: "Counter target spell if its mana value is 2 or less. If this spell
 //! was kicked, counter that spell if its mana value is 4 or less instead.").
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use std::fmt::Write as _;
 
 use serde_json::{Value, json};
@@ -314,7 +315,7 @@ pub(super) fn cp7_positive(condition: &Value) -> Option<Value> {
 /// The ability with a number a condition picks said as two steps: the step with the number it has otherwise, then
 /// under the condition the step with the other number, which replaces it; none without such a number.
 pub(super) fn cp7_picked(ability: &Ability) -> Vec<Ability> {
-    let Ok(original) = serde_json::to_value(ability) else {
+    let Some(original) = value_of(ability) else {
         return Vec::new();
     };
     let Some(head) = original
@@ -346,7 +347,7 @@ pub(super) fn cp7_picked(ability: &Ability) -> Vec<Ability> {
                 continue;
             };
             list.splice(at..=at, pair);
-            if let Ok(form) = serde_json::from_value::<Ability>(value) {
+            if let Ok(form) = ability_of(&value) {
                 out.push(form);
             }
         }
@@ -481,7 +482,7 @@ fn cp7_said_otherwise(condition: &Value) -> Vec<String> {
 /// The ability with each run of steps under one condition said as one conditional step ("If C, discard a card, then
 /// draw a card."); none when no two steps in a row share a condition.
 pub(super) fn cp7_joined(ability: &Ability) -> Option<Ability> {
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let head = value.as_object()?.keys().next()?.clone();
     let effects = value[&head].get("effects")?.as_array()?.clone();
     let mut joined: Vec<Value> = Vec::new();
@@ -513,5 +514,5 @@ pub(super) fn cp7_joined(ability: &Ability) -> Option<Ability> {
         return None;
     }
     value[&head]["effects"] = Value::Array(joined);
-    serde_json::from_value(value).ok()
+    ability_of(&value).ok()
 }

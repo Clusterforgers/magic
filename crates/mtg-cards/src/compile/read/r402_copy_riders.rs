@@ -2,6 +2,7 @@
 //! of the end step, sacrifice this permanent."" after a copy of a spell is the copy's `except` (a copy of a permanent
 //! spell becomes a token with them, CR 707.10f; an instant or sorcery copy is unchanged by either).
 
+use crate::compile::read::ability_json::{ability_of, value_of};
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -95,12 +96,12 @@ pub(super) fn r402_rider_variants(
     if !matches!(ability, Ability::Triggered { .. }) {
         return None;
     }
-    let mut value = serde_json::to_value(ability).ok()?;
+    let mut value = value_of(ability)?;
     let body = copy_step(&mut value)?;
     let except = body.get("except")?.clone();
     let (rider, _) = RIDERS.iter().find(|(_, whose)| changes(*whose) == except)?;
     body.as_object_mut()?.remove("except");
-    let twin: Ability = serde_json::from_value(value).ok()?;
+    let twin: Ability = ability_of(&value).ok()?;
     Some(
         written(&twin)
             .into_iter()
