@@ -23,7 +23,7 @@
                   "effects": [
                     {
                       "RepeatEach": {
-                        "over": "EachPlayer",
+                        "over": "R6501PlayersFromYou",
                         "as": "player",
                         "effects": [
                           {

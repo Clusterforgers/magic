@@ -1,0 +1,43 @@
+{
+  "oracle_id": "23985249-c54e-4bfa-b69a-512422a46a77",
+  "name": "String of Disappearances",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "String of Disappearances",
+      "oracle_fingerprint": "51011b1803e51943fa0d25bc420a0b9b",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "effects": [
+              { "Move": { "what": { "Target": 0 }, "to": "Hand" } },
+              {
+                "Pay": {
+                  "who": { "ControllerOf": { "Target": 0 } },
+                  "cost": "{U}{U}",
+                  "paid": [
+                    {
+                      "May": {
+                        "who": { "ControllerOf": { "Target": 0 } },
+                        "effects": [
+                          {
+                            "CopySpell": {
+                              "what": "This",
+                              "who": { "ControllerOf": { "Target": 0 } },
+                              "new_targets": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

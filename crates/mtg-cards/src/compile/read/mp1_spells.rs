@@ -139,6 +139,7 @@ pub(super) fn texts(
     }
     if limits {
         super::r119_01_wholes::r119_01_add_wholes(ability, &mut found);
+        super::render::clread10_until_add(ability, &mut found);
     } else {
         found.extend(written(ability));
     }

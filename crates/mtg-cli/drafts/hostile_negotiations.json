@@ -10,8 +10,8 @@
         {
           "Spell": {
             "effects": [
-              { "ExileTop": { "count": 3, "as": "pile1", "sealed": true } },
-              { "ExileTop": { "count": 3, "as": "pile2", "sealed": true } },
+              { "ExileTop": { "count": 3, "as": "pile1", "r406_held_by": "You" } },
+              { "ExileTop": { "count": 3, "as": "pile2", "r406_held_by": "You" } },
               {
                 "Either": {
                   "first": [{ "Reveal": { "what": { "Bound": "pile1" } } }],

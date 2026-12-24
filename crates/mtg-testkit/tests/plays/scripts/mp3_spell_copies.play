@@ -220,10 +220,12 @@ resolve
 ask yes-no 1
 y
 y
+y
 target p0
 settle
 life 1 17
 ask yes-no 0
+y
 y
 y
 target p1
@@ -241,6 +243,7 @@ do
 cast Chain Lightning > Grizzly Bears
 resolve
 ask yes-no 1
+y
 y
 y
 target p0

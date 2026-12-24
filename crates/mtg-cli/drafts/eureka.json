@@ -23,7 +23,7 @@
                     { "Let": { "as": "hand_before", "amount": { "Count": [{ "In": "Hand" }] } } },
                     {
                       "RepeatEach": {
-                        "over": "EachPlayer",
+                        "over": "R6501PlayersFromYou",
                         "as": "player",
                         "effects": [
                           {

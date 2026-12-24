@@ -13,7 +13,20 @@
             "mods": [{ "SetPT": { "power": 10, "toughness": 10 } }]
           }
         },
-        { "Keyword": { "Equip": "{10}" } }
+        {
+          "Keyword": {
+            "Equip": [
+              { "Mana": "{10}" },
+              {
+                "Changed": {
+                  "change": "Reduce",
+                  "mana": "{1}",
+                  "per": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } }
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   ]

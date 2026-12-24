@@ -18,14 +18,26 @@
                   "as": "found"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" } } },
+              { "Exile": { "what": { "Bound": "found" }, "as": "exiled" } },
               { "Choose": { "from": "Opponents", "as": "opponent" } },
               {
                 "Choose": {
                   "who": { "Bound": "opponent" },
-                  "from": { "Bound": "found" },
+                  "from": { "Bound": "exiled" },
                   "as": "chosen",
                   "rest_as": "rest"
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "Count": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
+                      "op": "Eq",
+                      "right": 0
+                    }
+                  },
+                  "then": [{ "Shuffle": {} }]
                 }
               },
               {

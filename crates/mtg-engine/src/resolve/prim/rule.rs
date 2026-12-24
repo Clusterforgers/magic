@@ -149,6 +149,9 @@ fn fixed_choices(scope: &Scope<'_>, rule: &GameRule) -> GameRule {
         chosen |= fix_named_player(scope, &mut value);
     }
     chosen |= fix_shared_name(scope, &mut value);
+    if matches!(rule, GameRule::Cant { .. }) {
+        chosen |= clread10_fix_unless(scope, &mut value, false);
+    }
     if !en1_fix_compared(scope, &mut value) && !chosen {
         return rule.clone();
     }
@@ -179,6 +182,58 @@ fn fix_named_player(scope: &Scope<'_>, value: &mut Value) -> bool {
         Value::Array(items) => items
             .iter_mut()
             .fold(false, |any, item| fix_named_player(scope, item) | any),
+        _ => false,
+    }
+}
+
+/// Writes into the `unless` of a prohibition the player and the numbers only this resolution knows: "you can't attack that
+/// player this turn" asks for the player the spell named, and "you can cast only one more spell this turn" for the spells
+/// cast when the rule begins (CR 611.2c). What the condition counts itself stays live.
+fn clread10_fix_unless(scope: &Scope<'_>, value: &mut Value, inside: bool) -> bool {
+    match value {
+        Value::Object(fields) => {
+            if inside
+                && let Some(named) = fields.get("Among")
+                && (named.get("Bound").is_some() || named.get("Target").is_some())
+                && let Ok(named) = serde_json::from_value::<mtg_cards::refs::Ref>(named.clone())
+                && let Ok([player]) = scope.players(&named).as_deref()
+                && let Some(seat) = super::continuous::r110_seat_of(*player)
+            {
+                fields.insert("Among".to_owned(), serde_json::json!({ "R110Seat": seat }));
+                return true;
+            }
+            let mut any = false;
+            if inside && let Some(Value::Object(test)) = fields.get_mut("Compare") {
+                for side in ["left", "right"] {
+                    if let Some(number) = test.get_mut(side)
+                        && clread10_names_resolution(number)
+                        && let Ok(amount) = serde_json::from_value::<Amount>(number.clone())
+                        && let Ok(known) = scope.amount(&amount)
+                    {
+                        *number = serde_json::json!(known);
+                        any = true;
+                    }
+                }
+            }
+            for (key, inner) in fields.iter_mut() {
+                any |= clread10_fix_unless(scope, inner, inside || key == "unless");
+            }
+            any
+        }
+        Value::Array(items) => items.iter_mut().fold(false, |any, item| {
+            clread10_fix_unless(scope, item, inside) | any
+        }),
+        _ => false,
+    }
+}
+
+/// Whether an amount reads a name or a target of the resolution anywhere.
+fn clread10_names_resolution(amount: &Value) -> bool {
+    match amount {
+        Value::Object(fields) => fields.iter().any(|(key, inner)| {
+            matches!(key.as_str(), "Bound" | "Target") || clread10_names_resolution(inner)
+        }),
+        Value::Array(items) => items.iter().any(clread10_names_resolution),
         _ => false,
     }
 }

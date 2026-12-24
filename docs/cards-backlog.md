@@ -155,6 +155,13 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clread11a) An artifact that becomes another kind of artifact keeps its creature, enchantment and land subtypes by type alone: `SetTypes` with a subtype leaves the artifact subtypes it had, so a contained Equipment stays an Equipment (Minimus Containment)
 - [ ] (clread11b) `CountersPut` read of an object names the counter kind: "during any turn you put a lore counter on this Saga" also counts any other counter (Summon: Brynhildr)
 - [ ] (clread11c) The writers say what follows a prevented hit and where a redirected one goes: "If damage is prevented this way, ~ deals that much damage to that source's controller" (Deflecting Palm, New Way Forward, Bone Mask), "to another target creature instead" (Kor Chant, Kor Dirge), "to that source's controller instead" (Reflect Damage), and "reveals X cards from their hand, where X is ..." (Thieving Sprite, Taster of Wares)
+- [ ] (clread10a) A player looks at the top card of another player's library any time: `LookAtTopAnyTime` is for the owner alone (Xanathar, Guild Kingpin)
+- [ ] (clread10b) How many cards have been exiled with a permanent, also those no longer in exile (Colfenor's Urn)
+- [ ] (clread10c) Cards put into a graveyard from anywhere other than the battlefield, or from a hand or library, this turn, counted as events and not as cards still there (Welcome the Dead)
+- [ ] (clread10d) "If a player does ... Otherwise" of a choice offered to several players reads who chose, not where the card is (Sin Prodder)
+- [ ] (clread10e) `R6602CreateAttached` names the tokens it creates, for a later "sacrifice all tokens created this way" (Stangg, Echo Warrior: a copied Aura asks what it enchants before it is attached)
+- [ ] (clread10f) Writers for right drafts that share a sentence: "That player exiles that card" and "puts that card into their library third from the top" after a revealed hand (Ghastlord of Fugue, Lost Hours), casting an exiled card by paying life or energy (Bismuth Mindrender, Amped Raptor), spells cast from the top of the library for a further cost (Into the Pit, Falco Spara)
+- [ ] (clread10g) A discard or sacrifice repeated over the players asks every player before anything moves (Pox); the drafts of Pox Plague and Fraying Omnipotence choose first and move after
 
 ## Compiler wordings
 

@@ -50,6 +50,7 @@ mod multi;
 mod opponent_picks;
 mod optional_return;
 pub(super) mod oracle_only;
+pub(super) use oracle_only::clread10_until_add;
 pub(super) use oracle_only::r5522_read_whole;
 pub(super) use oracle_only::r5523_read_whole;
 pub(super) use oracle_only::{

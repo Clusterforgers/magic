@@ -11,173 +11,33 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "BeginCombat", "whose": "You" } },
             "effects": [
+              { "RollDice": { "sides": 6, "results": [], "count": 2 } },
               {
-                "RollDice": {
-                  "sides": 6,
-                  "results": [
+                "Continuous": {
+                  "affected": "This",
+                  "mods": [
                     {
-                      "from": 1,
-                      "to": 1,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 2,
-                      "to": 2,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Menace" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 3,
-                      "to": 3,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Vigilance" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 4,
-                      "to": 4,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Lifelink" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 5,
-                      "to": 5,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Flying" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 6,
-                      "to": 6,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Indestructible" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
+                      "ModifyPT": {
+                        "power": { "DieResult": { "Times": 1 } },
+                        "toughness": { "DieResult": { "Times": 1 } }
+                      }
                     }
-                  ]
+                  ],
+                  "duration": "UntilEndOfTurn"
                 }
               },
-              { "Let": { "as": "first", "amount": { "DieResult": "Only" } } },
               {
-                "RollDice": {
-                  "sides": 6,
-                  "results": [
+                "If": {
+                  "condition": {
+                    "Compare": { "left": { "DieResult": { "Times": 2 } }, "op": "Ge", "right": 1 }
+                  },
+                  "then": [
                     {
-                      "from": 1,
-                      "to": 1,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 2,
-                      "to": 2,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Menace" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 3,
-                      "to": 3,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Vigilance" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 4,
-                      "to": 4,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Lifelink" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 5,
-                      "to": 5,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Flying" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "from": 6,
-                      "to": 6,
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Indestructible" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": [{ "AddKeyword": "Menace" }],
+                        "duration": "UntilEndOfTurn"
+                      }
                     }
                   ]
                 }
@@ -185,11 +45,114 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": { "Bound": "first" },
-                      "op": "Eq",
-                      "right": { "DieResult": "Only" }
+                    "Compare": { "left": { "DieResult": { "Times": 3 } }, "op": "Ge", "right": 1 }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": [{ "AddKeyword": "Vigilance" }],
+                        "duration": "UntilEndOfTurn"
+                      }
                     }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": { "left": { "DieResult": { "Times": 4 } }, "op": "Ge", "right": 1 }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": [{ "AddKeyword": "Lifelink" }],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": { "left": { "DieResult": { "Times": 5 } }, "op": "Ge", "right": 1 }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": [{ "AddKeyword": "Flying" }],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": { "left": { "DieResult": { "Times": 6 } }, "op": "Ge", "right": 1 }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": [{ "AddKeyword": "Indestructible" }],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Any": [
+                      {
+                        "Compare": {
+                          "left": { "DieResult": { "Times": 1 } },
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "Compare": {
+                          "left": { "DieResult": { "Times": 2 } },
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "Compare": {
+                          "left": { "DieResult": { "Times": 3 } },
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "Compare": {
+                          "left": { "DieResult": { "Times": 4 } },
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "Compare": {
+                          "left": { "DieResult": { "Times": 5 } },
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "Compare": {
+                          "left": { "DieResult": { "Times": 6 } },
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      }
+                    ]
                   },
                   "then": [
                     {

@@ -1,0 +1,171 @@
+number	slug	verdict	fault	fixed
+1086	case_of_the_stashed_skeleton	right		
+1087	the_balrog_durins_bane	right		
+1088	colfenors_urn	edge	counts only the cards still in exile; the print counts every card ever exiled	left (clread10b)
+1089	baron_strucker_hydra_overlord	right		
+1090	hostile_negotiations	wrong	the exiled cards were sealed: their controller could not look at them	fixed; abstract_performance too
+1091	prime_speaker_vannifar	right		
+1092	justiciars_portal	right		
+1093	miles_morales_ultimate_spider_man	right		
+1094	zimone_infinite_analyst	right		
+1095	sorceresss_schemes	right		
+1096	vaan_street_thief	edge	no Treasure when there was no card to exile	fixed
+1097	bilbo_thief_in_the_night	right		
+1098	esoteric_duplicator	right		
+1099	dack_fayden	right		
+1100	aragorn_hornburg_hero	right		
+1101	time_spiral	right		
+1102	tomik_wielder_of_law	right		
+1103	imposing_grandeur	right		
+1104	transcendent_dragon	right		
+1105	mythos_of_snapdax	edge	each player sacrificed before the next one chose	fixed
+1106	elrond_master_of_healing	right		
+1107	voldaren_bloodcaster_bloodbat_summoner	right		
+1108	jin_sakai_ghost_of_tsushima	right		
+1109	coveted_prize	right		
+1110	ebondeath_dracolich	right		
+1111	the_aesir_escape_valhalla	wrong	the exiled card stayed in exile when the Saga returned	fixed
+1112	acclaimed_contender	right		
+1113	shaun_father_of_synths	right		
+1114	xanathar_guild_kingpin	wrong	"you may look at the top card of their library any time" is missing	left (clread10a)
+1115	rat_king_verminister	right		
+1116	elsha_of_the_infinite	right		
+1117	sigardas_splendor	wrong	the life total noted on an upkeep was forgotten by the next one	fixed; soulgorger_orgg, shapeshifter, haktos_the_unscarred too
+1118	warp_world	right		
+1119	voracious_fell_beast	right		
+1120	valors_flagship	right		
+1121	surge_of_brilliance	right		
+1122	botanical_brawler	wrong	two counters put at once never were the first time	fixed; stalwart_successor too
+1123	glamdring_foe_hammer_gleam_of_death	right		
+1124	grolnok_the_omnivore	wrong	every milled card was exiled, not only permanent cards	fixed; moonshadow too
+1125	loki_god_of_mischief	wrong	a player who becomes the target draws no card	fixed
+1126	nissa_vastwood_seer_nissa_sage_animist	right		
+1127	lapis_orb_of_dragonkind	right		
+1128	irencrag_feat	wrong	no spell could be cast after it instead of one	fixed
+1129	the_blue_spirit	right		
+1130	arnyn_deathbloom_botanist	right		
+1131	surrak_elusive_hunter	right		
+1132	primordial_mist	right		
+1133	plague_of_vermin	edge	bidding starts with the active player, not with you	fixed; hypergenesis, grenzos_rebuttal, the_horus_heresy, thieves_auction, eureka and the Verified minds_aglow, mana_charged_dragon, shared_trauma, alliance_of_arms, collective_voyage too
+1134	the_belligerent	right		
+1135	cone_of_cold	right		
+1136	adewale_breaker_of_chains	right		
+1137	occult_epiphany	right		
+1138	genesis	right		
+1139	cephalid_facetaker	right		
+1140	emergent_ultimatum	edge	no shuffle when nothing is found	fixed
+1141	bartz_and_boko	right		
+1142	kaalia_zenith_seeker	right		
+1143	nicol_bolas_planeswalker	right		
+1144	lazav_dimir_mastermind	edge	a creature card that was no creature on the battlefield does not count	left (corpus convention)
+1145	zero_point_ballad	wrong	returned only a card you own	fixed
+1146	evie_frye	wrong	the discard was optional	fixed
+1147	scrap_mastery	right		
+1148	necrogen_rotpriest	right		
+1149	magmatic_hellkite	right		
+1150	azula_cunning_usurper	right		
+1151	dreamdew_entrancer	right		
+1152	liliana_untouched_by_death	right		
+1153	colfenor_the_last_yew	right		
+1154	nissa_steward_of_elements	right		
+1155	havoc_eater	right		
+1156	planewide_celebration	right		
+1157	slime_against_humanity	right		
+1158	lily_bowen_raging_grandma	right		
+1159	homing_sliver	right		
+1160	into_the_pit	right		
+1161	welcome_the_dead	edge	counts only the cards still in the graveyard	left (clread10c)
+1162	geralf_the_fleshwright	right		
+1163	oversimplify	right		
+1164	magus_lucea_kane	wrong	an activated ability with {X} was never copied	fixed
+1165	vendilion_clique	wrong	the hand was not looked at and the chosen card not revealed	fixed; painful_memories, mind_warp, abandon_hope, agonizing_memories, extortion, thrull_surgeon, discordant_dirge, oildeep_gearhulk, cracked_skull, salt_vampire, leshracs_sigil, doomsday_specter too; the hand revealed in aggressive_negotiations, covetous_urge, cruelclaws_heist, ghastlord_of_fugue, lifebane_zombie, lost_hours, never_happened, null_summoner, pick_the_brain, psychic_intrusion, psychic_theft, reap_intellect, severance_priest, treacherous_urge; the copy optional after the cost in chain_lightning, chain_of_plasma, chain_of_silence, chain_of_vapor, chain_stasis, string_of_disappearances
+1166	falco_spara_pactweaver	right		
+1167	prodigys_prototype	right		
+1168	lobelia_sackville_baggins	right		
+1169	smirking_spelljacker	right		
+1170	qala_ajanis_pridemate	edge	a creature you no longer control still got the counter	fixed
+1171	imskir_iron_eater	right		
+1172	breathe_your_last	right		
+1173	thassas_intervention	right		
+1174	belt_of_giant_strength	wrong	the equip cost was not reduced by the power of the target	fixed
+1175	liliana_the_repentant	right		
+1176	fangorn_tree_shepherd	right		
+1177	assaultron_dominator	right		
+1178	barrow_blade	right		
+1179	analyze_the_pollen	right		
+1180	kotis_sibsig_champion	right		
+1181	samut_vizier_of_naktamun	right		
+1182	bladegriff_prototype	right		
+1183	multiclass_baldric	right		
+1184	fear_of_burning_alive	right		
+1185	zinnia_valleys_voice	right		
+1186	icy_blast	right		
+1187	sigurd_jarl_of_ravensthorpe	right		
+1188	desert_were_worm	right		
+1189	red_suns_twilight	edge	X of the destroyed artifacts was read after they had left	fixed
+1190	warlock_class	right		
+1191	legions_initiative	right		
+1192	parcelbeast	right		
+1193	endless_detour	right		
+1194	pattern_of_rebirth	right		
+1195	nissa_worldsoul_speaker	edge	the energy could not be paid for a commander	fixed
+1196	etrata_the_silencer	edge	no shuffle when Etrata was gone	fixed
+1197	pias_revolution	right		
+1198	doorkeeper_thrull	right		
+1199	creeping_renaissance	right		
+1200	taskmaster_mercenary_mimic	right		
+1201	lobelia_defender_of_bag_end	right		
+1202	demonlord_belzenlok	right		
+1203	baral_and_kari_zev	right		
+1204	celebr_8000	edge	two rolls of one die instead of one roll of two dice	fixed
+1205	curious_colossus	right		
+1206	protection_racket	right		
+1207	roshan_hidden_magister	right		
+1208	voracious_bibliophile	right		
+1209	witch_king_bringer_of_ruin	right		
+1210	strefan_maurer_progenitor	right		
+1211	paladin_elizabeth_taggerdy	right		
+1212	thranduil_sindarin_liege_silvan_rally	right		
+1213	unidentified_hovership	right		
+1214	malignus	right		
+1215	town_greeter	right		
+1216	cyclone_summoner	right		
+1217	call_for_aid	wrong	"you can't attack that player this turn" was missing	fixed
+1218	mr_foxglove	right		
+1219	umbris_fear_manifest	edge	exile until a land card one card at a time, not as one exile	fixed
+1220	ultimate_magic_meteor	right		
+1221	greenhouse_rickety_gazebo	right		
+1222	ayaras_oathsworn	right		
+1223	bre_of_clan_stoutarm	right		
+1224	anzrags_rampage	right		
+1225	repay_in_kind	right		
+1226	dredgers_insight	right		
+1227	immortal_obligation	right		
+1228	mindleech_mass	right		
+1229	kethis_the_hidden_hand	right		
+1230	primo_the_unbounded	right		
+1231	sin_prodder	edge	reads whether the card is in the graveyard, not whether a player chose it	left (clread10d)
+1232	littjara_mirrorlake	edge	the counter is put after the token entered, not as it enters	left (clread9d)
+1233	hive_mind	right		
+1234	eowyn_lady_of_rohan	right		
+1235	chain_assassination	right		
+1236	jon_irenicus_shattered_one	right		
+1237	velomachus_lorehold	right		
+1238	davros_dalek_creator	right		
+1239	urdnan_dromoka_warrior	right		
+1240	gau_feral_youth	right		
+1241	dewdrop_cure	right		
+1242	lightfoot_rogue	right		
+1243	rootweaver_druid	right		
+1244	mistbreath_elder	right		
+1245	spider_man_no_more	right		
+1246	bismuth_mindrender	right		
+1247	bilbo_fellow_conspirator	right		
+1248	kaito_dancing_shadow	right		
+1249	coram_the_undertaker	right		
+1250	great_hall_of_the_biblioplex	right		
+1251	aether_spike	right		
+1252	voidwing_hybrid	right		
+1253	arna_kennerud_skycaptain	edge	the Aura token was created first and attached afterwards	fixed; three_dog_galaxy_news_dj too, stangg_echo_warrior left (clread10e)
+1254	beorns_hospitality	right		
+1255	benefactors_draught	right		

@@ -1268,6 +1268,11 @@ mod r379_writers;
 mod r11w;
 // e10c
 mod cl6_shared_steps;
+mod clread10_chain;
+mod clread10_delayed;
+mod clread10_grave_or_hand;
+mod clread10_hands;
+mod clread10_until;
 mod clread11_fights;
 mod clread11_stands_for;
 mod clread11_steps;

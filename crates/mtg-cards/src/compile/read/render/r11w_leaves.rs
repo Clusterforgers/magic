@@ -19,6 +19,9 @@ impl Writer<'_> {
                 },
             this_turn: true,
             effects,
+            targets,
+            until: None,
+            intervening_if: None,
             ..
         } = effect
         else {
@@ -33,7 +36,7 @@ impl Writer<'_> {
             && self.target_is(|kind| {
                 matches!(kind, Targetable::Object(Selector(preds)) if preds.contains(&creature))
             });
-        (leaving && creature_target).then_some(())?;
+        (leaving && creature_target && targets.is_empty()).then_some(())?;
         let [
             Effect::Sacrifice {
                 who: Ref::You,

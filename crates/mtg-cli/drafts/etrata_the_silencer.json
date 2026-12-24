@@ -35,16 +35,7 @@
                   "then": [{ "LoseGame": { "who": "Triggering" } }]
                 }
               },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": { "left": { "Count": ["This"] }, "op": "Ge", "right": 1 }
-                  },
-                  "then": [
-                    { "Move": { "what": "This", "to": { "Library": { "place": "Shuffled" } } } }
-                  ]
-                }
-              }
+              { "Move": { "what": "This", "to": { "Library": { "place": "Shuffled" } } } }
             ]
           }
         }
