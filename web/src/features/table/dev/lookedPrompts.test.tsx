@@ -59,10 +59,7 @@ describe.each(PROMPTS)('?prompt=%s', (prompt, name, count) => {
     const user = userEvent.setup()
     expect(document.querySelector(`[data-decision="${name}"]`)).not.toBeNull()
     if (name === 'ChooseReplacement') await user.keyboard('1')
-    else
-      await user.click(
-        must(screen.getAllByRole('button', { name: name === 'OrderCards' ? 'Confirm order' : 'Confirm' })[0]),
-      )
+    else await user.click(must(screen.getAllByRole('button', { name: /^(Confirm|Keep)/ })[0]))
     expect(document.querySelector('[data-decision]')).toBeNull()
     expect(game.session.store.getState().pending).toBeNull()
   })

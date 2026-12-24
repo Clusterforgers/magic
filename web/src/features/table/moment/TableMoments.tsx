@@ -3,7 +3,9 @@ import { useEffect } from 'react'
 import { useStore } from 'zustand'
 import { Button } from '@/components/ui/button'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { usePlay } from '@/features/game/gameContext'
 import { useSeatNamer } from '../names'
+import { ownDecision } from '../prompt/ownDecision'
 import { useViewport } from '../useViewport'
 import { CoinFace } from './CoinFace'
 import { DieFace } from './DieFace'
@@ -129,14 +131,25 @@ function Coin({ moment, still, onDismiss }: { moment: CoinMoment; still: boolean
  * What every seat is shown for a moment: the cards a player revealed, large, a die a player rolled, landing on its
  * result, and a coin a player flipped, landing on its side. They stand at the top of the table for `momentMs`, never
  * take the pointer outside their own panel (the table stays playable under them), and go with a click on Dismiss or
- * Escape. Under reduced motion nothing moves. The log
- * says the same in words, so this is a way to see it, not the only one.
+ * Escape. While a window with a question is open (`waiting`) none lies over it, and a reveal of the very cards the
+ * question offers ends, the window having shown them. Under reduced motion nothing moves. The log says the same in
+ * words, so this is a way to see it, not the only one.
  */
-export function TableMoments() {
+export function TableMoments({ waiting = false }: { waiting?: boolean }) {
   const moments = useMoments()
   const items = useStore(moments.store, (state) => state.items)
   const reduced = useReducedMotion()
-  const open = items.length > 0
+  const offered = usePlay((state) => {
+    const kind = ownDecision(state)?.decision.kind
+    return typeof kind === 'object' && 'ChooseCards' in kind ? kind.ChooseCards.from : null
+  })
+  useEffect(() => {
+    if (!waiting || offered === null) return
+    for (const moment of items)
+      if (moment.kind === 'reveal' && moment.cards.every((card) => offered.includes(card.id)))
+        moments.dismiss(moment.key)
+  }, [waiting, offered, items, moments])
+  const open = items.length > 0 && !waiting
   useEffect(() => {
     if (!open) return undefined
     const close = (event: KeyboardEvent): void => {

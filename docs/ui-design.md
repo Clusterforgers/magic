@@ -277,7 +277,7 @@ A card or player an effect is about to change wears a forecast badge across its 
 | A | moves the focus to the answers in the home |
 | Tab | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
 | Enter, Space | on a lit object chooses it; Enter with nothing focused presses the primary answer |
-| Escape | closes a preview, then clears a search, then hides a window, then presses Cancel |
+| Escape | closes a preview, then clears a search, then presses Cancel; a window with nothing to cancel is put away |
 | V | shows the table through a window, and the window again |
 | letters on buttons | press that answer |
 

@@ -35,6 +35,9 @@ import { useObjects, useTargetNames } from '../useCombatNames'
 import { brokenJoins, joinWords } from '../r286Joins'
 import { SymbolText } from '../../SymbolText'
 
+/** The coach mark of Attack with all: on the first answer until an attacker is chosen, then on the button beside it. */
+const ATTACK_ALL = anchor('attack.all')
+
 /** The attacker's defender that is `aim`, else its first defender; undefined for an attacker with none. */
 function aimedAt(option: AttackerOption, aim: AttackTarget | undefined): AttackTarget | undefined {
   return (
@@ -473,7 +476,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           variant="outline"
           icon={Swords}
           label="Attack with all"
-          {...anchor('attack.all')}
+          {...ATTACK_ALL}
           word="All"
           disabled={legal.every((id) => selection.has(id))}
           onClick={attackWithAll}
@@ -568,7 +571,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
         <BarButton
           icon={nothing ? Swords : Check}
           label={nothing ? 'Attack with all' : 'Confirm attack'}
-          {...anchor(nothing ? 'attack.all' : 'attack.confirm')}
+          {...(nothing ? ATTACK_ALL : anchor('attack.confirm'))}
           word={nothing ? 'Attack with all' : `Attack with ${declared.length}`}
           keepWord
           disabled={!nothing && brokenJoins(options.joins, declaredIds).length > 0}

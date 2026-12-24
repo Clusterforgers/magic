@@ -9,7 +9,7 @@ import { SideContext } from '../../sideContext'
 import { usePreviewHandlers } from '../../usePreviewHandlers'
 import { useOracleText } from '../oracleWords'
 import { ownDecision } from '../ownDecision'
-import { ArtDisc, ASK_CARD } from './AskerChip'
+import { ArtDisc } from './AskerChip'
 import { shownWords, askKicker, clauseParts, kindKey, runRowWords } from './asking'
 import { lightHandlers } from './boardBadges'
 import { outcomeOf } from './runMemory'
@@ -74,7 +74,6 @@ function AskEntry({ asker, tag }: { asker: ShownAsker; tag: string }) {
   return (
     <div
       data-slot="ask-entry"
-      {...ASK_CARD}
       data-asker={asker.board ?? asker.object?.id}
       className="detail-entry"
       onPointerEnter={(event) => {

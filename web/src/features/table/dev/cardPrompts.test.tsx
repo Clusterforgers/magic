@@ -1,5 +1,5 @@
 /** Goal: `?prompt=cards|cards-battlefield|cards-many|order-cards` and those on a clock hand the viewer, at every seat count, a decision the wire parser accepts whose source and cards are on the table (a hand, creatures of the battlefield, forty cards of a library), a long list gets a filter box and a short one none, and each can be drawn and answered on the dev table, which clears it. */
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
@@ -51,12 +51,19 @@ describe.each(CARDS.flatMap((prompt) => [prompt, `${prompt}-clock`]))('?prompt=%
     const user = userEvent.setup()
     expect(document.querySelector(`[data-decision="${name}"]`)).not.toBeNull()
     if (ordering) {
-      await user.click(must(screen.getAllByRole('button', { name: 'Confirm order' })[0]))
+      await user.click(must(screen.getAllByRole('button', { name: /^Confirm/ })[0]))
     } else {
-      const group = screen.getByRole('group', { name: 'Cards to choose from' })
+      // Cards the table draws are pressed there, the rest in the window.
+      const group =
+        screen.queryByRole('group', { name: 'Cards to choose from' }) ??
+        must(document.querySelector<HTMLElement>('[data-slot="table-grid"]'))
       const wanted = prompt.startsWith('cards-many') ? 0 : prompt.startsWith('cards-battlefield') ? 1 : 2
-      for (const card of within(group).getAllByRole('button').slice(0, wanted)) await user.click(card)
-      await user.click(must(screen.getAllByRole('button', { name: 'Confirm' })[0]))
+      const offered = [
+        ...group.querySelectorAll<HTMLElement>('[data-candidate], [data-object-id][data-highlight="legal"]'),
+      ]
+      expect(offered.length).toBeGreaterThanOrEqual(wanted)
+      for (const card of offered.slice(0, wanted)) await user.click(card)
+      await user.click(must(screen.getAllByRole('button', { name: /^Confirm/ })[0]))
     }
     expect(document.querySelector('[data-decision]')).toBeNull()
     expect(game.session.store.getState().pending).toBeNull()

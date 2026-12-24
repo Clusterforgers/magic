@@ -7,8 +7,8 @@ import { lightHandlers } from './boardBadges'
 import { useAsker } from './useAsker'
 import { anchor } from '@/features/learn/anchors'
 
-/** The coach's anchor of the asking card: its chip in the dock or bar, its entry in the Stack panel; one is drawn. */
-export const ASK_CARD = anchor('ask.card')
+/** The coach's anchor of the asking card: its chip at the question, which every home draws. */
+const ASK_CARD = anchor('ask.card')
 
 /** A card's art in a disc; the first letter of its name where it has no picture. */
 export function ArtDisc({

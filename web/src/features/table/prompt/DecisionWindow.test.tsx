@@ -1,5 +1,5 @@
-// Goal: where the dock or a phone's bar is the home, a list stands in a window over the table that repeats the question in its foot while the answers stay in the home, one set sent once, and View table (V) shows the table through the window and the window again.
-import { render, screen, within } from '@testing-library/react'
+// Goal: a list stands in a window over the table at every size: off a phone its foot holds the question and the answers, on a phone they stay in the bar, one set sent once; View table (V) puts the window away, the question standing in the dock meanwhile, and brings it back; Escape cancels where there is a Cancel and puts any other window away.
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
@@ -26,25 +26,23 @@ function table(prompt: string, viewport: { width: number; height: number }) {
 const RAIL = { width: 1100, height: 800 }
 const PHONE = { width: 390, height: 844 }
 
+const WIDE = { width: 1400, height: 900 }
+const line = (): HTMLElement => must(document.querySelector<HTMLElement>('[data-slot="decision-line"]'))
+const windowOf = (): HTMLElement => must(document.querySelector<HTMLElement>('[data-slot="decision-window"]'))
+
 describe('the window of a list', () => {
   it.each([
-    ['a rail', RAIL, 'dock'],
+    ['a wide window', WIDE, 'window'],
+    ['a rail', RAIL, 'window'],
     ['a phone', PHONE, 'bar'],
-  ] as const)(
-    'stands over the table on %s with the question, the answers staying in its home',
-    (_name, viewport, home) => {
-      table('costs', viewport)
-      const window = must(document.querySelector<HTMLElement>('[data-slot="decision-window"]'))
-      expect(window).toHaveAttribute('data-home', home)
-      expect(window.closest('[data-slot="choice-host"]')).not.toBeNull()
-      expect(within(window).getByText(/./, { selector: '[data-slot="window-question"]' })).toBeInTheDocument()
-      const line = must(document.querySelector<HTMLElement>('[data-slot="decision-line"]'))
-      expect(line).toHaveAttribute('data-home', home)
-      // One set of answers: the home keeps them, the window none.
-      expect(window.querySelector('[data-slot="prompt-actions"]')).toBeNull()
-      expect(line.querySelector('[data-slot="prompt-actions"] button')).not.toBeNull()
-    },
-  )
+  ] as const)('stands over the table on %s with one set of answers', (_name, viewport, home) => {
+    table('costs', viewport)
+    expect(windowOf().closest('[data-slot="choice-host"]')).not.toBeNull()
+    expect(line()).toHaveAttribute('data-home', home)
+    expect(windowOf().contains(line())).toBe(home === 'window')
+    expect(document.querySelectorAll('[data-slot="prompt-actions"]')).toHaveLength(1)
+    expect(line().querySelector('[data-slot="prompt-actions"] button')).not.toBeNull()
+  })
 
   it('draws one Confirm, and sends it once however often it is pressed', async () => {
     const { answer, user } = table('costs', RAIL)
@@ -52,21 +50,34 @@ describe('the window of a list', () => {
     expect(answer).toHaveBeenCalledTimes(1)
   })
 
-  it('shows the table through the window with V and the window again', async () => {
-    const { user } = table('mode-two', RAIL)
-    const window = (): HTMLElement =>
-      must(document.querySelector<HTMLElement>('[data-slot="decision-window"]'))
-    expect(window()).not.toHaveAttribute('data-peek')
+  it.each([
+    ['a wide window', WIDE],
+    ['a rail', RAIL],
+  ])('is put away with V on %s, the question in the dock, and comes back', async (_name, viewport) => {
+    const { user } = table('mode-two', viewport)
+    expect(windowOf()).not.toHaveAttribute('data-peek')
     await user.keyboard('v')
-    expect(window()).toHaveAttribute('data-peek')
-    expect(screen.getByRole('button', { name: /Show the window/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(windowOf()).toHaveAttribute('data-peek')
+    expect(line()).toHaveAttribute('data-home', 'dock')
     await user.keyboard('v')
-    expect(window()).not.toHaveAttribute('data-peek')
+    expect(windowOf()).not.toHaveAttribute('data-peek')
+    expect(line()).toHaveAttribute('data-home', 'window')
   })
 
-  it('stays out of a panel that is the home: the list stands under the asking card', () => {
-    table('mode-two', { width: 1400, height: 900 })
-    expect(document.querySelector('[data-slot="decision-window"]')).toBeNull()
-    expect(document.querySelector('[data-home="panel"] [data-slot="mode-list"]')).not.toBeNull()
+  it.each([
+    ['mode', WIDE],
+    ['costs', RAIL],
+    ['mode', PHONE],
+  ] as const)('Escape cancels the cast from the window of %s', async (prompt, viewport) => {
+    const { user, answer } = table(prompt, viewport)
+    await user.keyboard('{Escape}')
+    expect(answer.mock.calls).toEqual([['Undo']])
+  })
+
+  it('Escape puts a window with nothing to cancel away and answers nothing', async () => {
+    const { user, answer } = table('scry', WIDE)
+    await user.keyboard('{Escape}')
+    expect(windowOf()).toHaveAttribute('data-peek')
+    expect(answer).not.toHaveBeenCalled()
   })
 })

@@ -7,7 +7,7 @@ const FRAME_PX = 28
 /** What the question and the answers take under the trays off a phone, in px. */
 const FOOT_PX = 128
 /** The same in a room under `LOW_PX` high, where the chip is left out (`window-foot`), in px. */
-const LOW_FOOT_PX = 84
+const LOW_FOOT_PX = 80
 const LOW_PX = 300
 /** What View table takes over the trays on a phone, in px. */
 const HEAD_PX = 52

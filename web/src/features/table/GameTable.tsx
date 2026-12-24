@@ -316,7 +316,7 @@ const Table = memo(function Table() {
                   </StopControlsProvider>
                   <CardPreview />
                   <BlockedTell />
-                  <TableMoments />
+                  <TableMoments waiting={choice.value.open} />
                   <LexiconDialog />
                 </ManualMenuProvider>
               </MarksContext>

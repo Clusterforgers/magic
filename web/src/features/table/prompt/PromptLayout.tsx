@@ -241,8 +241,8 @@ function choicesAt(name: string, home: Home | null, inline: boolean, folded: boo
 
 /**
  * The window a list or trays stand in: a list at the boards' lower right corner, cards in their middle, a bottom sheet
- * on a phone. Off a phone its foot takes
- * the question and the answers (`useDecisionHome`); a phone keeps them in its bar. View table (V) puts it away.
+ * on a phone. Off a phone its foot takes the question and the answers (`useDecisionHome`); a phone keeps them in its
+ * bar. View table (V) puts it away.
  */
 function DecisionWindow({
   children,
@@ -260,7 +260,7 @@ function DecisionWindow({
   const foot = useContext(ChoiceOverlayContext)?.setFoot
   const pick = usePickOnBoard(true)
   const hidden = pick?.hidden === true
-  // Escape hides the window before it cancels: after a preview and a search, before the prompt's Cancel (`undo.ts`).
+  // Escape hides a window that has nothing to cancel; with a Cancel among its answers Escape presses that (`undo.ts`).
   const hide = useRef(pick?.flip)
   useLayoutEffect(() => {
     hide.current = pick?.flip
@@ -269,6 +269,7 @@ function DecisionWindow({
     if (hidden) return undefined
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || isTyping(event.target)) return
+      if (document.querySelector('[data-slot="prompt-actions"] [data-slot="undo"]') !== null) return
       event.preventDefault()
       hide.current?.()
     }

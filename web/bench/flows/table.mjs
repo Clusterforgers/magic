@@ -378,8 +378,14 @@ const FLOWS = [
       {
         name: 'the payment laid out',
         since: '6418f6236',
+        until: RESOLVES_IN_PLACE,
         steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
         touch: ['hand Village Rites', 'pick Llanowar Elves', 'pick Llanowar Elves', 'button Confirm*'],
+      },
+      {
+        name: 'the creature on the table itself',
+        since: RESOLVES_IN_PLACE,
+        steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
       },
     ],
     fewest: { clicks: 2, questions: 2 },
@@ -640,13 +646,13 @@ const FLOWS = [
       {
         name: 'as before',
         until: RESOLVES_IN_PLACE,
-        steps: ['button Move Blood Artist* up', 'button Move Blood Artist* up', 'button Confirm*'],
+        steps: ['button Move Blood Artist*', 'button Move Blood Artist*', 'button Confirm*'],
         touch: ['row Blood Artist', 'row Zulaport Cutthroat', 'button Confirm*'],
       },
       {
         name: 'equal ones in one row',
         since: RESOLVES_IN_PLACE,
-        steps: ['button Move Blood Artist* up', 'button Confirm*'],
+        steps: ['button Move Blood Artist*', 'button Confirm*'],
         touch: ['row Blood Artist', 'button Confirm*'],
       },
     ],

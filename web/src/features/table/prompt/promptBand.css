@@ -218,7 +218,8 @@
       grid-area: answers;
       justify-self: start;
       align-self: end;
-      z-index: 1;
+      /* Over the answers' own box (`prompt-actions`, 10), which is as wide as the row. */
+      z-index: 11;
     }
   }
 
@@ -227,7 +228,7 @@
     grid-area: answers;
     justify-self: start;
     align-self: end;
-    z-index: 1;
+    z-index: 11;
   }
   &[data-home='bar']:has(> [data-slot='prompt-choices'] > [data-slot='always-answer'])
     > [data-slot='prompt-actions'] {
@@ -292,6 +293,13 @@
     'question question question question'
     'choices choices choices choices'
     'answers answers answers answers';
+}
+
+/* The answers in the dock are as high as those of the pass controls where the hand row has the height for it. */
+@media (min-height: 840px) {
+  .decision-home[data-home='dock'] > [data-slot='prompt-actions'] > button {
+    min-height: 2.75rem;
+  }
 }
 
 /*
@@ -418,6 +426,14 @@ body:has([data-slot='table-grid'][data-window]) .fx-spotlight {
   visibility: hidden;
 }
 
+/* A phone on its side: the window keeps little of its padding. */
+@media (height < 30rem) {
+  :is([data-slot='choice-overlay'], [data-slot='decision-window']) {
+    padding: 0.5rem 0.75rem;
+    gap: 0.375rem;
+  }
+}
+
 /* The foot of a window: the question on its left and the answers on its right where both fit, else under it. */
 @utility window-foot {
   flex: none;
@@ -472,6 +488,9 @@ body:has([data-slot='table-grid'][data-window]) .fx-spotlight {
   & .decision-home > [data-slot='prompt-actions'] {
     grid-area: answers;
   }
+  & .decision-home > [data-slot='prompt-actions'] > button {
+    min-height: 2.75rem;
+  }
   @container foot (width >= 46rem) {
     & .decision-home:not(:has(> [data-slot='prompt-steps'])) {
       grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto minmax(0, max-content);
@@ -483,17 +502,16 @@ body:has([data-slot='table-grid'][data-window]) .fx-spotlight {
     }
     & .decision-home > [data-slot='prompt-actions'] {
       align-self: end;
-      max-width: 28rem;
+      max-width: 32rem;
     }
   }
-  /* A phone on its side: no chip, one line for the question and one for the answers, so the cards keep the height. */
+  /* A phone on its side: no chip, and the question beside its answers on one line, so the cards keep the height. */
   @media (height < 30rem) {
     & .decision-home:not(:has(> [data-slot='prompt-steps'])) {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: minmax(8rem, 1fr) auto auto minmax(0, max-content);
       grid-template-areas:
-        'question question clock'
-        'reading answers answers'
-        'choices choices choices';
+        'question reading clock answers'
+        'choices choices choices choices';
     }
     & .decision-home > :is([data-slot='prompt-asker'], [data-slot='asked-quote']) {
       display: none;
@@ -501,6 +519,24 @@ body:has([data-slot='table-grid'][data-window]) .fx-spotlight {
     & .decision-home > [data-slot='prompt-actions'] {
       max-width: none;
       flex-wrap: nowrap;
+    }
+    & .decision-home > [data-slot='prompt-actions'] > button {
+      min-height: 0;
+    }
+    & .decision-home > [data-slot='prompt-sentence'] [data-slot='prompt-text'] {
+      font-size: 0.875rem;
+      line-height: 1.125rem;
+    }
+    /* View table is its icon alone, so the question reads whole. */
+    & .decision-home > [data-slot='prompt-actions'] > [data-slot='pick-on-board'] {
+      width: 2.75rem;
+      padding-inline: 0;
+      & :is([data-slot='pick-words'], [data-slot='key-hint']) {
+        display: none;
+      }
+    }
+    & .decision-home [data-slot='undo-rest'] {
+      display: none;
     }
   }
 }
