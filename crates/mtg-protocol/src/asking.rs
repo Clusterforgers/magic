@@ -408,14 +408,13 @@ impl AskingView {
                 .object(named)
                 .filter(|object| object.ability().is_none() && object.zone() != Zone::Battlefield)
                 .map_or_default(|_| {
-                    own_rule(state, named, &decision.kind, Moment::Cast, &view.name)
-                        .or_else(|| {
-                            own_rule(state, named, &decision.kind, Moment::Enters, &view.name)
-                        })
-                        .map(|(text, clause)| (Some(text), clause))
-                        .unwrap_or_else(|| {
-                            spell_words(state, named, &decision.kind, &view.name, question)
-                        })
+                    let own = |moment| own_rule(state, named, &decision.kind, moment, &view.name);
+                    own(Moment::Cast)
+                        .or_else(|| own(Moment::Enters))
+                        .map_or_else(
+                            || spell_words(state, named, &decision.kind, &view.name, question),
+                            |(text, clause)| (Some(text), clause),
+                        )
                 });
             return Some(AskingView {
                 source: Some(named),
