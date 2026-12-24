@@ -37,7 +37,7 @@ export const TOUR: readonly TourStep[] = [
   {
     id: 'mana',
     title: 'Mana',
-    text: 'Your untapped mana sources and floating mana. When a spell needs paying, choose lands to tap them or press Pay for me.',
+    text: 'Your untapped mana sources and floating mana. When a spell needs paying, the game lays out which lands pay; press another land to change that.',
     at: ['own.mana', 'own.pod'],
   },
   {

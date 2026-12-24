@@ -58,9 +58,9 @@ export function JoinWithCode({
       noValidate
       aria-busy={pending || undefined}
       onSubmit={submit}
-      className="surface flex flex-wrap items-end gap-x-4 gap-y-3 p-4"
+      className="surface flex flex-wrap items-end gap-x-4 gap-y-3 p-3 sm:p-4"
     >
-      <div className="grid gap-2">
+      <div className="grid gap-1 sm:gap-2">
         <Label id="join-code-label" htmlFor="join-code">
           Join with a code
         </Label>

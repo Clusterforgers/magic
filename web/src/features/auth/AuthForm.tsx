@@ -56,6 +56,8 @@ export function AuthForm({ mode, next }: AuthFormProps) {
   const store = useAuthStore()
   const registrationClosed = useAuth((state) => state.registration === 'closed')
   const words = WORDS[mode]
+  // Only a new account needs the rules up front; a wrong shape at sign-in is still named after the press.
+  const making = mode === 'register'
   const [pending, setPending] = useState(false)
   const [problems, setProblems] = useState<Problems>(NO_PROBLEMS)
   const [focusRound, setFocusRound] = useState(0)
@@ -133,7 +135,12 @@ export function AuthForm({ mode, next }: AuthFormProps) {
         </Alert>
       )}
 
-      <Field id={usernameId} label="Username" rule={USERNAME_RULE} problem={problems.username}>
+      <Field
+        id={usernameId}
+        label="Username"
+        rule={making ? USERNAME_RULE : null}
+        problem={problems.username}
+      >
         <Input
           ref={usernameRef}
           id={usernameId}
@@ -144,7 +151,7 @@ export function AuthForm({ mode, next }: AuthFormProps) {
           spellCheck={false}
           readOnly={pending}
           aria-invalid={problems.username !== null}
-          aria-describedby={describedBy(usernameId)}
+          aria-describedby={describedBy(usernameId, making)}
           onChange={(event) => {
             if (problems.username !== null) {
               setProblems((was) => ({ ...was, username: usernameProblem(event.target.value) }))
@@ -153,7 +160,12 @@ export function AuthForm({ mode, next }: AuthFormProps) {
         />
       </Field>
 
-      <Field id={passwordId} label="Password" rule={PASSWORD_RULE} problem={problems.password}>
+      <Field
+        id={passwordId}
+        label="Password"
+        rule={making ? PASSWORD_RULE : null}
+        problem={problems.password}
+      >
         <Input
           ref={passwordRef}
           id={passwordId}
@@ -162,7 +174,7 @@ export function AuthForm({ mode, next }: AuthFormProps) {
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           readOnly={pending}
           aria-invalid={problems.password !== null}
-          aria-describedby={describedBy(passwordId)}
+          aria-describedby={describedBy(passwordId, making)}
           onChange={(event) => {
             if (problems.password !== null) {
               setProblems((was) => ({ ...was, password: passwordProblem(event.target.value) }))

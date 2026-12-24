@@ -8,6 +8,7 @@ use mtg_engine::state::GameResult;
 use uuid::Uuid;
 
 use super::{GameRecords, RecordError, RecordStatus};
+use crate::demo;
 use crate::game_id::GameId;
 use crate::user_id::UserId;
 
@@ -57,6 +58,8 @@ pub struct UserGame {
     pub seats: Vec<UserGameSeat>,
     /// The teams of the table from its recipe; none where every player plays for themself.
     pub teams: Option<Teams>,
+    /// The name of the deck the user's seat plays; none before one is chosen.
+    pub deck: Option<String>,
 }
 
 impl GameRecords {
@@ -138,6 +141,11 @@ impl GameRecords {
         let games = sqlx::query!(
             r#"SELECT g.id, s.seat, g.status, g.result, g.failure_reason,
                       g.recipe -> 'house_rules' -> 'teams' AS teams,
+                      CASE WHEN g.status = 'lobby' THEN g.recipe #>> ARRAY['decks', s.seat::text, 'note', 'name']
+                           ELSE COALESCE(g.recipe #>> ARRAY['decks', s.seat::text, 'note', 'hidden'],
+                                         g.recipe #>> ARRAY['decks', s.seat::text, 'note', 'name'])
+                      END AS deck,
+                      g.recipe -> 'decks' -> s.seat ->> 'id' AS built_in,
                       to_char(g.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
                           AS "created_at!"
                FROM seats s JOIN games g ON g.id = s.game_id
@@ -192,6 +200,14 @@ impl GameRecords {
                     seats: seats.remove(&game.id).unwrap_or_default(),
                     // Teams this server cannot read only matter for display.
                     teams: game.teams.and_then(|v| serde_json::from_value(v).ok()),
+                    // A built-in deck is stored by its id alone, and stands in for a deck not chosen yet in a lobby.
+                    deck: game.deck.or_else(|| {
+                        if game.status == "lobby" {
+                            return None;
+                        }
+                        let deck = demo::find(game.built_in.as_deref()?)?;
+                        Some(deck.name.to_owned())
+                    }),
                 })
             })
             .collect()

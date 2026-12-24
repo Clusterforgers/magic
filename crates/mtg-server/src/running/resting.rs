@@ -21,6 +21,7 @@ impl Running {
             manual_play: self.manual_play,
             deferred: self.deferred.clone(),
             clock_kept: self.clock_kept,
+            stepped: self.stepped,
             told_deciding: self.told_deciding.clone(),
             public_lists: self.public_lists.clone(),
         }

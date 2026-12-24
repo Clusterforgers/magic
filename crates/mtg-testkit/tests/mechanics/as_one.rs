@@ -1,0 +1,574 @@
+//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::sync::Arc;
+
+use mtg_cards::CardDefinition;
+use mtg_cards::ability::Ability;
+use mtg_cards::keyword::Keyword;
+use mtg_core::card::CardType;
+use mtg_core::mana::ManaCost;
+use mtg_engine::choose::{
+    DivideChoice, OptionChoice, Target, TargetChoice, TargetOptions, YesNoChoice,
+};
+use mtg_engine::decision::DecisionKind;
+use mtg_engine::error::IllegalAnswer;
+use mtg_engine::resolve::AsOne;
+use mtg_engine::turn::Step;
+use mtg_engine::{Answer, Engine, EngineError, Event, StepChoice};
+use mtg_testkit::bot::RandomBot;
+use mtg_testkit::cards::{forest, free_creature};
+use mtg_testkit::corpus::card;
+use mtg_testkit::{Scenario, ready};
+use proptest::prelude::*;
+use rstest::rstest;
+
+use crate::common::pid;
+
+/// A free sorcery that runs `effects`.
+fn sorcery(name: &str, effects: &str) -> Arc<CardDefinition> {
+    let ability = format!(r#"{{"Spell":{{"effects":{effects}}}}}"#);
+    Arc::new(
+        CardDefinition::new(name)
+            .with_type(CardType::Sorcery)
+            .with_mana_cost(ManaCost::parse("{0}").unwrap())
+            .with_rules(serde_json::from_str(&ability).unwrap()),
+    )
+}
+
+/// `effects` done for each creature its caster controls, bound to `each`.
+fn for_each(name: &str, effects: &str) -> Arc<CardDefinition> {
+    sorcery(
+        name,
+        &format!(
+            r#"[{{"RepeatEach":{{"over":{{"Each":[{{"Type":"Creature"}},{{"ControlledBy":"You"}}]}},"as":"each","effects":{effects}}}}}]"#
+        ),
+    )
+}
+
+/// The tables whose questions belong together, each named by the card seat 0 plays or controls.
+fn asking_card(name: &str) -> Arc<CardDefinition> {
+    match name {
+        "Pay or Sacrifice" => for_each(
+            name,
+            r#"[{"Pay":{"cost":[{"PayLife":4}],"unpaid":[{"Sacrifice":{"filter":[{"Is":{"Bound":"each"}}]}}]}}]"#,
+        ),
+        "May Tap" => for_each(
+            name,
+            r#"[{"May":{"effects":[{"Tap":{"what":{"Bound":"each"}}}]}}]"#,
+        ),
+        "Top or Bottom" => for_each(
+            name,
+            r#"[{"OneOf":{"options":[[{"Move":{"what":{"Bound":"each"},"to":{"Library":{"place":"Top"}}}}],[{"Move":{"what":{"Bound":"each"},"to":{"Library":{"place":"Bottom"}}}}]]}}]"#,
+        ),
+        "Any Combination" => sorcery(
+            name,
+            r#"[{"AddMana":{"mana":{"AnyCombination":{"count":4}}}}]"#,
+        ),
+        "May Draw" => for_each(name, r#"[{"May":{"effects":[{"Draw":{}}]}}]"#),
+        "Pay Mana" => for_each(
+            name,
+            r#"[{"Pay":{"cost":"{1}","unpaid":[{"Destroy":{"what":{"Bound":"each"}}}]}}]"#,
+        ),
+        "Each Pays" => for_each(
+            name,
+            r#"[{"Pay":{"who":"EachPlayer","cost":[{"PayLife":1}],"unpaid":[{"Destroy":{"what":{"Bound":"each"}}}]}}]"#,
+        ),
+        "Tap and Lose" => for_each(
+            name,
+            r#"[{"May":{"effects":[{"Tap":{"what":{"Bound":"each"}}}]}},{"LoseLife":{"amount":1}}]"#,
+        ),
+        printed => card(printed).unwrap(),
+    }
+}
+
+/// Seat 0 holds the card (and controls it when it is an enchantment), with mana for it and three creatures; seat 1
+/// has two more.
+fn table(name: &str, seed: u64) -> Engine {
+    let asking = asking_card(name);
+    let lies = name == "Sylvan Library";
+    let mut mine: Vec<_> = (0..3)
+        .map(|at| ready(free_creature(&format!("Mine {at}"), 1, 2)))
+        .collect();
+    mine.extend(
+        ["Forest", "Mountain", "Swamp", "Island"]
+            .iter()
+            .flat_map(|land| std::iter::repeat_n(*land, 4))
+            .map(|land| ready(card(land).unwrap())),
+    );
+    if lies {
+        mine.push(ready(Arc::clone(&asking)));
+    }
+    Scenario::new(2)
+        .seed(seed)
+        .at(2, 0, if lies { Step::Upkeep } else { Step::Main1 })
+        .hand(0, if lies { Vec::new() } else { vec![asking] })
+        .battlefield(0, mine)
+        .battlefield(
+            1,
+            (0..2).map(|at| ready(free_creature(&format!("Theirs {at}"), 1, 2))),
+        )
+        .library(
+            0,
+            (0..12).map(|at| free_creature(&format!("Card {at}"), 1, 1)),
+        )
+        .library(1, (0..12).map(|_| forest()))
+        .build()
+        .unwrap()
+}
+
+/// Numbers from a list of bytes, over and over.
+struct Picks<'a> {
+    bytes: &'a [u8],
+    at: usize,
+}
+
+impl Picks<'_> {
+    fn below(&mut self, n: usize) -> usize {
+        let byte = self.bytes[self.at % self.bytes.len()];
+        self.at += 1;
+        usize::from(byte) % n.max(1)
+    }
+}
+
+/// `total` shared among `targets`, one for each and the rest as `picks` has it.
+fn shares_of(targets: &[Target], total: u32, picks: &mut Picks<'_>) -> Vec<(Target, u32)> {
+    let mut shares: Vec<(Target, u32)> = targets.iter().map(|target| (*target, 1)).collect();
+    for _ in shares.len()..total as usize {
+        let at = picks.below(shares.len());
+        shares[at].1 += 1;
+    }
+    shares
+}
+
+/// The answers to the questions of `run`, no more yeses than can be paid for.
+fn answers_of(run: &AsOne, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<Answer> {
+    let mut yeses = run.most_yes.unwrap_or(u32::MAX);
+    (0..run.times)
+        .map(|_| match kind {
+            DecisionKind::YesNo(_) => {
+                let yes = yeses > 0 && picks.below(2) == 0;
+                yeses -= u32::from(yes);
+                Answer::YesNo(YesNoChoice(yes))
+            }
+            DecisionKind::ChooseOption(options) => {
+                Answer::ChooseOption(OptionChoice(picks.below(options.options.len())))
+            }
+            other => panic!("{} is not asked as one", other.name()),
+        })
+        .collect()
+}
+
+/// The single answers `answer` stands for, given one after the other.
+fn one_by_one(engine: &mut Engine, answer: &Answer) -> Vec<Event> {
+    match answer {
+        Answer::AsOne(answers) => answers
+            .iter()
+            .flat_map(|answer| engine.apply(answer.clone()).unwrap())
+            .collect(),
+        Answer::ChooseTargets(TargetChoice::Shares(shares)) => {
+            let targets = shares.iter().map(|(target, _)| *target).collect();
+            let mut events = engine
+                .apply(Answer::ChooseTargets(TargetChoice::Targets(targets)))
+                .unwrap();
+            // The division of a card with more target specifications is asked after the last of them.
+            if let Some(DecisionKind::DivideAmount(_)) = engine.decision().map(|d| &d.kind) {
+                events.extend(divide(engine, shares));
+            }
+            events
+        }
+        other => panic!("{} is one answer already", other.name()),
+    }
+}
+
+fn divide(engine: &mut Engine, shares: &[(Target, u32)]) -> Vec<Event> {
+    engine
+        .apply(Answer::DivideAmount(DivideChoice::Division(
+            shares.to_vec(),
+        )))
+        .unwrap()
+}
+
+/// The targets with shares, when the question offers them and at least one target is taken.
+fn shared(options: &TargetOptions, picks: &mut Picks<'_>) -> Option<Vec<(Target, u32)>> {
+    let total = options.divide.as_ref()?.total;
+    let most = (options.max.min(total) as usize).min(options.legal.len());
+    let least = (options.min as usize).max(1);
+    let count = least + picks.below(most - least + 1);
+    let mut left = options.legal.clone();
+    let targets: Vec<Target> = (0..count)
+        .map(|_| left.remove(picks.below(left.len())))
+        .collect();
+    Some(shares_of(&targets, total, picks))
+}
+
+/// Plays the table on two engines, one with each question that belongs together answered at once and one with the
+/// single answers, and holds them to the same state and log. How many questions were answered at once.
+fn play_both_ways(name: &str, seed: u64, bytes: &[u8]) -> usize {
+    let mut at_once = table(name, seed);
+    let mut single = at_once.clone();
+    let mut picks = Picks { bytes, at: 0 };
+    let mut bot = RandomBot::new(seed, 0).favouring(name);
+    let mut merged = 0;
+    // The shares of the single engine that wait for its division question.
+    let mut owed: Vec<Vec<(Target, u32)>> = Vec::new();
+    for _ in 0..60 {
+        let Some(decision) = at_once.decision().cloned() else {
+            break;
+        };
+        let together = match &decision.kind {
+            DecisionKind::ChooseTargets(options) => shared(options, &mut picks)
+                .map(|shares| Answer::ChooseTargets(TargetChoice::Shares(shares))),
+            kind => at_once
+                .as_one()
+                .map(|run| Answer::AsOne(answers_of(&run, kind, &mut picks))),
+        };
+        if let Some(answer) = together {
+            merged += 1;
+            let events = at_once.apply(answer.clone()).unwrap();
+            let others = one_by_one(&mut single, &answer);
+            assert_eq!(events, others, "{name}: {answer:?}");
+            if let Answer::ChooseTargets(TargetChoice::Shares(shares)) = answer {
+                owed.push(shares);
+            }
+        } else {
+            if let Some(DecisionKind::DivideAmount(options)) = single.decision().map(|d| &d.kind) {
+                let shares = owed
+                    .iter()
+                    .rfind(|shares| {
+                        shares
+                            .iter()
+                            .map(|(target, _)| *target)
+                            .eq(options.among.iter().copied())
+                    })
+                    .unwrap()
+                    .clone();
+                divide(&mut single, &shares);
+            }
+            assert_eq!(single.decision(), at_once.decision(), "{name}");
+            let answer = bot.choose_in(&decision, at_once.state());
+            let events = at_once.apply(answer.clone());
+            assert_eq!(events, single.apply(answer), "{name}");
+            events.unwrap();
+        }
+        assert_eq!(single.state_hash(), at_once.state_hash(), "{name}");
+    }
+    assert_eq!(single.events(), at_once.events(), "{name}: one log");
+    let loaded = Engine::resume(at_once.setup().clone(), at_once.events().to_vec()).unwrap();
+    assert_eq!(loaded.state_hash(), at_once.state_hash());
+    merged
+}
+
+#[rstest]
+#[case::one_or_two_targets("Forked Bolt")]
+#[case::a_trigger_with_any_number("Fury")]
+#[case::counters("Verdurous Gearhulk")]
+#[case::another_specification_after_it("Magma Opus")]
+#[case::one_of_two_types_many_times("Culling Ritual")]
+#[case::any_combination("Any Combination")]
+#[case::life_for_each_card_of_a_hand("Sylvan Library")]
+#[case::life_or_a_sacrifice("Pay or Sacrifice")]
+#[case::a_may_for_each("May Tap")]
+#[case::a_small_choice_for_each("Top or Bottom")]
+fn one_answer_is_the_single_answers(#[case] name: &str) {
+    let merged: usize = (0..12u64)
+        .map(|seed| {
+            let bytes = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15).to_le_bytes();
+            play_both_ways(name, seed, &bytes)
+        })
+        .sum();
+    assert!(merged >= 6, "{name} was asked at once {merged} times");
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(24))]
+    #[test]
+    fn any_answer_at_once_reaches_the_states_of_the_single_ones(
+        which in 0usize..10,
+        seed in 0u64..1_000,
+        bytes in proptest::collection::vec(any::<u8>(), 1..24),
+    ) {
+        let name = [
+            "Forked Bolt", "Fury", "Verdurous Gearhulk", "Magma Opus", "Culling Ritual",
+            "Any Combination", "Sylvan Library", "Pay or Sacrifice", "May Tap", "Top or Bottom",
+        ][which];
+        play_both_ways(name, seed, &bytes);
+    }
+}
+
+/// The engine at the first question that is asked at once or after `kind` is asked, with everything before it passed.
+fn at_question(name: &str, stop: impl Fn(&Engine) -> bool) -> Engine {
+    let mut engine = table(name, 7);
+    let mut bot = RandomBot::new(7, 0).favouring(name);
+    for _ in 0..60 {
+        if stop(&engine) {
+            return engine;
+        }
+        let decision = engine.decision().unwrap().clone();
+        let answer = bot.choose_in(&decision, engine.state());
+        engine.apply(answer).unwrap();
+    }
+    panic!("{name} never asked");
+}
+
+fn asks_a_choice(engine: &Engine) -> bool {
+    engine.state().resolving().is_some()
+        && matches!(
+            engine.decision().map(|d| &d.kind),
+            Some(DecisionKind::YesNo(_) | DecisionKind::ChooseOption(_))
+        )
+}
+
+#[rstest]
+#[case::a_drawn_card_is_learnt("May Draw")]
+#[case::a_payment_asks_which_mana("Pay Mana")]
+#[case::another_player_answers_in_between("Each Pays")]
+#[case::more_follows_for_each("Tap and Lose")]
+fn a_choice_with_something_in_between_stands_alone(#[case] name: &str) {
+    let mut engine = at_question(name, asks_a_choice);
+    assert_eq!(engine.as_one(), None);
+    let hash = engine.state_hash();
+    let refused = engine.apply(Answer::AsOne(vec![Answer::YesNo(YesNoChoice(false))]));
+    assert!(
+        matches!(refused, Err(EngineError::Illegal(_))),
+        "{refused:?}"
+    );
+    assert_eq!(engine.state_hash(), hash);
+}
+
+#[test]
+fn a_question_names_the_cards_in_order_and_how_many_can_be_paid_for() {
+    for (life, most) in [(20, None), (12, None), (11, Some(2)), (4, Some(1))] {
+        let mut engine = Scenario::new(2)
+            .at(2, 0, Step::Main1)
+            .life(0, life)
+            .hand(0, [asking_card("Pay or Sacrifice")])
+            .battlefield(
+                0,
+                (0..3).map(|at| ready(free_creature(&format!("Mine {at}"), 1, 2))),
+            )
+            .library(0, [forest()])
+            .library(1, [forest()])
+            .build()
+            .unwrap();
+        let mut bot = RandomBot::new(3, 0).favouring("Pay or Sacrifice");
+        while !asks_a_choice(&engine) {
+            let decision = engine.decision().unwrap().clone();
+            let answer = bot.choose_in(&decision, engine.state());
+            engine.apply(answer).unwrap();
+        }
+        let run = engine.as_one().unwrap();
+        assert_eq!((run.times, run.most_yes), (3, most), "{life} life");
+        assert_eq!(run.cards.len(), 3);
+        let yes = |count: usize| {
+            Answer::AsOne(
+                (0..3)
+                    .map(|at| Answer::YesNo(YesNoChoice(at < count)))
+                    .collect(),
+            )
+        };
+        if let Some(most) = most {
+            let refused = engine.apply(yes(most as usize + 1));
+            assert_eq!(
+                refused,
+                Err(EngineError::Illegal(IllegalAnswer::Unaffordable(
+                    "every yes"
+                )))
+            );
+        }
+        let kept = most.map_or(3, |most| most as usize);
+        engine.apply(yes(kept)).unwrap();
+        let life_now = engine.state().player(pid(0)).unwrap().life();
+        assert_eq!(life_now, life - 4 * i32::try_from(kept).unwrap());
+    }
+}
+
+#[rstest]
+#[case::too_few("Culling Ritual", 1, 0)]
+#[case::too_many("Culling Ritual", 9, 0)]
+#[case::an_option_not_offered("Any Combination", 4, 5)]
+fn an_answer_that_does_not_fit_changes_nothing(
+    #[case] name: &str,
+    #[case] count: usize,
+    #[case] option: usize,
+) {
+    let mut engine = at_question(name, |engine| engine.as_one().is_some());
+    let (hash, log) = (engine.state_hash(), engine.events().len());
+    let answers = vec![Answer::ChooseOption(OptionChoice(option)); count];
+    assert!(matches!(
+        engine.apply(Answer::AsOne(answers)),
+        Err(EngineError::Illegal(_))
+    ));
+    assert_eq!((engine.state_hash(), engine.events().len()), (hash, log));
+}
+
+#[rstest]
+#[case::a_share_of_nothing(&[0, 2], IllegalAnswer::NotOffered("share of nothing"))]
+#[case::too_little(&[1], IllegalAnswer::WrongTotal { expected: 2, got: 1 })]
+#[case::too_much(&[2, 1], IllegalAnswer::WrongTotal { expected: 2, got: 3 })]
+#[case::no_target(&[], IllegalAnswer::WrongCount { expected: 1, got: 0 })]
+fn shares_that_do_not_divide_the_amount_are_refused(
+    #[case] shares: &[u32],
+    #[case] refusal: IllegalAnswer,
+) {
+    let mut engine = at_question("Forked Bolt", |engine| {
+        matches!(
+            engine.decision().map(|d| &d.kind),
+            Some(DecisionKind::ChooseTargets(_))
+        )
+    });
+    let DecisionKind::ChooseTargets(options) = engine.decision().unwrap().kind.clone() else {
+        panic!("targets are asked");
+    };
+    let given = options
+        .legal
+        .iter()
+        .copied()
+        .zip(shares.iter().copied())
+        .collect();
+    assert_eq!(
+        engine.apply(Answer::ChooseTargets(TargetChoice::Shares(given))),
+        Err(EngineError::Illegal(refusal))
+    );
+    // A spell that divides nothing takes no shares.
+    let twice = [options.legal[0]; 2].map(|target| (target, 1)).to_vec();
+    assert_eq!(
+        engine.apply(Answer::ChooseTargets(TargetChoice::Shares(twice))),
+        Err(EngineError::Illegal(IllegalAnswer::Duplicate("target")))
+    );
+}
+
+/// A creature with this toughness, indestructible when `lasting`.
+fn wall(name: &str, toughness: i32, lasting: bool) -> CardDefinition {
+    let wall = CardDefinition::clone(&free_creature(name, 1, toughness));
+    if lasting {
+        wall.with_rules(Ability::Keyword(Keyword::Indestructible))
+    } else {
+        wall
+    }
+}
+
+#[rstest]
+#[case::damage(false, &[("One", 1, false, Some(1)), ("Two", 2, false, Some(2)), ("Three", 3, false, None), ("Lasting", 1, true, None)])]
+#[case::deathtouch(true, &[("One", 1, false, Some(1)), ("Three", 3, false, Some(1)), ("Lasting", 1, true, None)])]
+fn the_question_says_the_least_share_that_destroys_each_target(
+    #[case] deathtouch: bool,
+    #[case] walls: &[(&str, i32, bool, Option<u32>)],
+) {
+    let mut bolt = CardDefinition::clone(&card("Forked Bolt").unwrap());
+    if deathtouch {
+        bolt = bolt.with_rules(Ability::Keyword(Keyword::Deathtouch));
+    }
+    let mut engine = Scenario::new(2)
+        .at(2, 0, Step::Main1)
+        .hand(0, [Arc::new(bolt)])
+        .battlefield(0, (0..3).map(|_| ready(card("Mountain").unwrap())))
+        .battlefield(
+            1,
+            walls.iter().map(|(name, toughness, lasting, _)| {
+                ready(Arc::new(wall(name, *toughness, *lasting)))
+            }),
+        )
+        .library(0, [forest()])
+        .library(1, [forest()])
+        .build()
+        .unwrap();
+    let mut bot = RandomBot::new(1, 0).favouring("Forked Bolt");
+    let options = loop {
+        let decision = engine.decision().unwrap().clone();
+        if let DecisionKind::ChooseTargets(options) = decision.kind {
+            break options;
+        }
+        let answer = bot.choose_in(&decision, engine.state());
+        engine.apply(answer).unwrap();
+    };
+    let divide = options.divide.unwrap();
+    assert_eq!(
+        (divide.total, divide.lethal.len()),
+        (2, options.legal.len())
+    );
+    for (target, least) in options.legal.iter().zip(&divide.lethal) {
+        let expected = target.object().and_then(|object| {
+            let name = &engine.state().object(object.id).unwrap().card().name;
+            walls.iter().find(|(of, ..)| of == name).unwrap().3
+        });
+        assert_eq!(*least, expected, "{target:?}");
+    }
+}
+
+/// Logs a server stored before one answer could hold several, each with the answers that were given.
+const OLD_LOGS: &str = include_str!("as_one_old_logs.json");
+
+/// What `stored` says that `now` does not, as a path; what was added to the log since is not in `stored` and is left out.
+fn unlike(stored: &serde_json::Value, now: &serde_json::Value, at: &str) -> Option<String> {
+    use serde_json::Value::{Array, Object};
+    match (stored, now) {
+        (Object(old), Object(new)) => old.iter().find_map(|(key, value)| {
+            let at = format!("{at}.{key}");
+            new.get(key)
+                .map_or_else(|| Some(at.clone()), |now| unlike(value, now, &at))
+        }),
+        (Array(old), Array(new)) if old.len() == new.len() => old
+            .iter()
+            .zip(new)
+            .enumerate()
+            .find_map(|(index, (value, now))| unlike(value, now, &format!("{at}[{index}]"))),
+        _ => (stored != now).then(|| format!("{at}: {stored} is now {now}")),
+    }
+}
+
+#[test]
+fn a_log_stored_with_the_single_answers_loads_and_its_answers_still_play() {
+    // The card seat 0 plays, the seed, the answers given and the log.
+    let logs: Vec<(String, u64, Vec<Answer>, serde_json::Value)> =
+        serde_json::from_str(OLD_LOGS).unwrap();
+    assert_eq!(logs.len(), 3);
+    for (name, seed, answers, stored) in logs {
+        let mut played = table(&name, seed);
+        let events: Vec<Event> = serde_json::from_value(stored.clone()).unwrap();
+        let mut loaded = Engine::resume(played.setup().clone(), events).unwrap();
+        for answer in answers {
+            played.apply(answer).unwrap();
+        }
+        let now = serde_json::to_value(played.events()).unwrap();
+        assert_eq!(unlike(&stored, &now, "log"), None, "{name}");
+        // The loaded game goes on as the played one does: the same questions, whatever is answered.
+        let mut bot = RandomBot::new(seed, 0);
+        for step in 0..60 {
+            assert_eq!(played.decision(), loaded.decision(), "{name}, step {step}");
+            let Some(decision) = played.decision().cloned() else {
+                break;
+            };
+            let answer = bot.choose_in(&decision, played.state());
+            played.apply(answer.clone()).unwrap();
+            loaded.apply(answer).unwrap();
+        }
+    }
+}
+
+#[test]
+fn targets_with_their_shares_are_one_step_that_can_be_asked_again() {
+    let asks_targets = |engine: &Engine| {
+        matches!(
+            engine.decision().map(|d| &d.kind),
+            Some(DecisionKind::ChooseTargets(_))
+        )
+    };
+    let mut engine = at_question("Forked Bolt", asks_targets);
+    let DecisionKind::ChooseTargets(options) = engine.decision().unwrap().kind.clone() else {
+        panic!("targets are asked");
+    };
+    let shares = vec![(options.legal[0], 1), (options.legal[1], 1)];
+    engine
+        .apply(Answer::ChooseTargets(TargetChoice::Shares(shares.clone())))
+        .unwrap();
+    let steps = engine.announced_steps(pid(0));
+    assert_eq!(steps.len(), 1);
+    assert_eq!(steps[0].chose, StepChoice::Shares(shares));
+    engine.apply(Answer::Back(steps[0].back.unwrap())).unwrap();
+    assert!(asks_targets(&engine));
+    let DecisionKind::ChooseTargets(again) = &engine.decision().unwrap().kind else {
+        panic!("targets are asked again");
+    };
+    assert_eq!(again.divide, options.divide);
+}

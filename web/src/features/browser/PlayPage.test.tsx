@@ -12,6 +12,8 @@ import { PlayPage } from './PlayPage'
 beforeEach(installFakeClock)
 afterEach(removeFakeClock)
 
+/** The count beside the heading, with the words a screen reader adds. */
+const gameCount = () => screen.getAllByRole('status').find((node) => node.tagName === 'P')
 const user = () => userEvent.setup({ delay: null })
 const codeField = () => screen.getByRole('textbox', { name: 'Join with a code' })
 
@@ -91,7 +93,10 @@ describe('the open games', () => {
     [2, '2 open games'],
   ])('says %i game as "%s"', async (count, words) => {
     await open(fakeLobbies(lobbyRows(count)))
-    expect(screen.getByText(words)).toBeInTheDocument()
+    const status = gameCount()
+    expect(status).toHaveTextContent(words)
+    // The heading beside it reads "Open games" already: only a screen reader hears the noun again.
+    expect(within(status as HTMLElement).getByText(/open game/)).toHaveClass('sr-only')
   })
 
   it('dims a full game, says Full, and keeps its Join in place, disabled and explained', async () => {
@@ -190,16 +195,30 @@ describe('waiting', () => {
 })
 
 describe('an empty list', () => {
-  it('says so, offers Create game and the code field, and counts none', async () => {
+  it('says so, offers a quick game first, then Create game and the code field, and counts none', async () => {
     const { user } = await open(fakeLobbies([]))
     expect(screen.getByRole('heading', { name: 'No open games' })).toBeInTheDocument()
-    expect(screen.getByText('Create one, or join with a code.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Play against bots now, create a game for friends, or join with a code.'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('0 open games')
     const links = screen.getAllByRole('link', { name: 'Create game' })
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/new', '/new'])
     await user.click(screen.getByRole('button', { name: 'Join with a code' }))
     expect(codeField()).toHaveFocus()
+  })
+
+  it('opens the quick game dialog from its first button and gives the focus back to it', async () => {
+    const { user } = await open(fakeLobbies([]))
+    const [, inList] = screen.getAllByRole('button', { name: 'Quick game' })
+    expect(inList?.parentElement?.firstElementChild).toBe(inList)
+    await user.click(inList as HTMLElement)
+    await screen.findByRole('dialog')
+    await user.keyboard('{Escape}')
+    await settle()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(inList).toHaveFocus()
   })
 
   it('gives way to the rows when a game appears', async () => {
@@ -244,7 +263,7 @@ describe('an error', () => {
     expect(within(table()).getByText('Bo')).toBeInTheDocument()
     expect(region).toHaveAttribute('data-stale')
     expect(within(table()).getByRole('heading', { level: 3 })).toHaveClass('text-muted-foreground')
-    expect(screen.getByText('1 open game')).toBeInTheDocument()
+    expect(gameCount()).toHaveTextContent('1 open game')
     lobbies.heal()
     await user.click(within(alert).getByRole('button', { name: 'Retry' }))
     await settle()
@@ -305,7 +324,7 @@ describe('filters', () => {
 
   it('narrow the rows by seats, by format and by "hide full", and say how many are left', async () => {
     const { user } = await open(fakeLobbies(mixed))
-    expect(screen.getByText('9 open games')).toBeInTheDocument()
+    expect(gameCount()).toHaveTextContent('9 open games')
 
     await user.selectOptions(screen.getByLabelText('Seats'), '4')
     expect(hosts()).toEqual(['B1', 'C1', 'F1', 'G1', 'I1'])
@@ -330,7 +349,7 @@ describe('filters', () => {
       within(screen.getByLabelText(label))
         .getAllByRole('option')
         .map((option) => option.textContent)
-    expect(options('Seats')).toEqual(['Any number', '2 seats', '4 seats', '6 seats'])
+    expect(options('Seats')).toEqual(['Any seats', '2 seats', '4 seats', '6 seats'])
     expect(options('Format')).toEqual(['Any format', 'Commander', 'Normal'])
   })
 

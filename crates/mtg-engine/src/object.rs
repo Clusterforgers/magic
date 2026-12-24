@@ -1115,6 +1115,14 @@ impl GameObject {
         self.zone
     }
 
+    /// The counters the card holds in exile, by kind.
+    pub fn card_counters(&self) -> impl Iterator<Item = (&CounterKind, u32)> {
+        self.card_counters
+            .iter()
+            .filter(|(_, count)| **count > 0)
+            .map(|(kind, count)| (kind, *count))
+    }
+
     /// How many counters of `kind` the card holds in exile (CR 702.62b: time counters of a suspended card).
     pub fn card_counters_of(&self, kind: &CounterKind) -> u32 {
         self.card_counters.get(kind).copied().unwrap_or(0)

@@ -12,6 +12,9 @@ const buttonStyles = cva(
     variants: {
       variant: {
         default: 'bg-primary text-on-primary hover:bg-primary/90',
+        // The main action of a list's row: brass line and words, so it leads its neighbours without filling the page
+        // with gold. Disabled it gives the brass up, beside the dimming.
+        row: 'border-primary bg-primary/10 text-primary hover:bg-primary/20 aria-expanded:bg-primary/20 disabled:border-border-strong disabled:bg-transparent disabled:text-foreground aria-disabled:border-border-strong aria-disabled:bg-transparent aria-disabled:text-foreground',
         outline: 'border-border-strong bg-surface text-foreground hover:bg-accent aria-expanded:bg-accent',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-accent aria-expanded:bg-accent',
         ghost: 'text-foreground hover:bg-accent aria-expanded:bg-accent',

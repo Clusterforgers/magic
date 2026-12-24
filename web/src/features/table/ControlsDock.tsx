@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import { useAsker } from './prompt/detail/useAsker'
+import { kindKey } from './prompt/detail/asking'
+import { answersInDock } from './prompt/home'
 import { focusAnswers } from './prompt/homeKeys'
 import { KeyHint } from './prompt/KeyHint'
 import { ownDecision } from './prompt/ownDecision'
@@ -71,6 +73,10 @@ function Dock() {
   useEdgeFade(upper)
   const phone = homes?.phone === true
   const { home } = useDecisionHome()
+  const kind = usePlay((state) => {
+    const own = ownDecision(state)
+    return own === null ? '' : kindKey(own.decision.kind)
+  })
   const form = useDockForm()
   // A request to the table takes a phone's line alone while it lasts: the stops and the Stack chip give way.
   const requested = usePlay((state) =>
@@ -88,7 +94,7 @@ function Dock() {
       !('Mulligan' in own.decision.kind && homes?.phone !== true)
     )
   })
-  const folded = asking && home !== 'panel'
+  const folded = asking && home !== 'panel' && home !== 'card'
   const upperZone = (
     <div
       ref={upper}
@@ -149,7 +155,7 @@ function Dock() {
   )
   const lower = (
     <>
-      {home === 'panel' ? <AnswerJump /> : null}
+      {home === 'panel' && !answersInDock(kind) ? <AnswerJump /> : null}
       <div
         ref={homes === null ? undefined : phone ? homes.setBar : homes.setDock}
         data-slot={phone ? 'decision-bar' : 'decision-dock'}

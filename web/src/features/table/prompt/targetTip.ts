@@ -26,12 +26,13 @@ export function tipWords(forecast: string | null): string {
 
 /**
  * Asks a preview for the legal object target pointed at, and writes its tip on its foot, over the prompt's own `base`
- * notes (a target the cost takes).
+ * notes (a target the cost takes). With `say` the prompt has words of its own for a press and no preview is asked.
  */
 export function useTargetTips(
   decision: DecisionId,
   offered: readonly Target[],
   base: CardNotes = NO_NOTES,
+  say?: (target: Target) => string,
 ): void {
   const { session } = useGame()
   const names = useSeatNamer()
@@ -51,8 +52,9 @@ export function useTargetTips(
     [offered, pointed],
   )
   useEffect(() => {
-    if (target !== undefined) session.preview(decision, { ChooseTargets: { Targets: [target] } })
-  }, [session, decision, target])
+    if (target !== undefined && say === undefined)
+      session.preview(decision, { ChooseTargets: { Targets: [target] } })
+  }, [session, decision, target, say])
   const forecast = usePlay(
     useCallback(
       (state) =>
@@ -64,11 +66,11 @@ export function useTargetTips(
   )
   const notes = useMemo<CardNotes>(() => {
     if (pointed === null || target === undefined) return base
-    const tip = tipWords(forecast)
+    const tip = say === undefined ? tipWords(forecast) : say(target)
     const own = base.get(pointed)
     const merged = new Map(base)
     merged.set(pointed, { ...own, words: own === undefined ? tip : `${own.words}. ${tip}`, hint: tip })
     return merged
-  }, [pointed, target, forecast, base])
+  }, [pointed, target, forecast, base, say])
   useCardNotes(notes)
 }

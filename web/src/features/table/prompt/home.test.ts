@@ -1,7 +1,15 @@
 /** Goal: every decision kind of the registry has one home in every layout (column on Stack or on Log, folded, an open rail, a sheet, a phone), a card's question in the panel only while its Stack tab shows, the game's in the dock, a phone's in the bar; the detail stands inline, as a list, in a window or a phone's payment sheet as `docs/ui-design.md` (Detail and windows) says; board choices and the one-press targets are told apart. */
 import { describe, expect, it } from 'vitest'
 import type { DecisionName } from '../turnText'
-import { answersOnPress, askedByCard, decisionHome, detailPlace, isBoardChoice, WINDOW_FROM } from './home'
+import {
+  answersOnPress,
+  askedByCard,
+  decisionHome,
+  detailPlace,
+  isBoardChoice,
+  WINDOW_FROM,
+  answersWhenFull,
+} from './home'
 import type { Home, HomePlan, SideView } from './home'
 import { PROMPTS } from './registry'
 
@@ -89,8 +97,11 @@ describe('decision homes', () => {
     ['ChooseOption', 'panel', 5, false, 'list'],
     ['ChooseOption', 'dock', 5, false, 'window'],
     ['ChooseOption', 'dock', 3, false, 'inline'],
-    ['ChooseOption', 'bar', 2, false, 'inline'],
-    ['ChooseOption', 'bar', 3, false, 'window'],
+    ['ChooseOption', 'bar', 2, false, 'window'],
+    ['ChooseOption', 'card', 12, false, 'inline'],
+    ['ChooseMode', 'card', 6, false, 'inline'],
+    ['ChooseNumber', 'bar', 4, false, 'window'],
+    ['ChooseNumber', 'dock', 4, false, 'inline'],
     ['ChooseCards', 'panel', 3, true, 'window'],
     ['ChooseTargets', 'panel', WINDOW_FROM + 1, false, 'window'],
     ['ChooseTargets', 'dock', WINDOW_FROM, false, 'inline'],
@@ -124,5 +135,25 @@ describe('decision homes', () => {
     [0, 3, false],
   ])('targets %i to %i answer on the press: %s', (min, max, press) => {
     expect(answersOnPress({ min, max })).toBe(press)
+  })
+})
+
+describe('the pick that answers', () => {
+  const ask = (min: number, max: number, can_cancel?: boolean) =>
+    can_cancel === undefined ? { min, max } : { min, max, can_cancel }
+  it.each([
+    ['the second of exactly two', ask(2, 2, true), 2, 5, true],
+    ['the first of exactly two', ask(2, 2, true), 1, 5, false],
+    ['the one there is, asked exactly', ask(1, 1, true), 1, 1, true],
+    ['the last of up to two', ask(0, 2, true), 2, 5, true],
+    ['one of up to two', ask(0, 2, true), 1, 5, false],
+    ['the last there is of any number', ask(0, 3, true), 3, 3, false],
+    ['the last of one or more', ask(1, 3, true), 3, 3, false],
+    ['nothing of up to none', ask(0, 0, true), 0, 3, false],
+    // While something resolves nothing can be taken back.
+    ['the second of exactly two with no way back', ask(2, 2, false), 2, 5, false],
+    ['the same where the server says nothing of it', ask(2, 2), 2, 5, false],
+  ])('%s', (_what, options, chosen, offered, answers) => {
+    expect(answersWhenFull(options, chosen, offered)).toBe(answers)
   })
 })

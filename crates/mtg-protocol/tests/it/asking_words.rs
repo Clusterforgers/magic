@@ -1,0 +1,302 @@
+//! Goal: every line a player reads of a card is in the card's words: an ability, a mode and a stack line whose words the writer lacks show the printed line that belongs to them and never their place; a question says what happens to what is chosen; a trigger that asks for its targets before it is on the stack has its text and clause; and none of these words names a card its seat may not see.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::sync::Arc;
+
+use mtg_cards::compile::compile;
+use mtg_cards::effect::Effect;
+use mtg_cards::support::{Caps, PrintedCard, PrintedFace};
+use mtg_cards::{CardDefinition, assemble};
+use mtg_core::ids::PlayerId;
+use mtg_engine::choose::OptionChoice;
+use mtg_engine::{Answer, DecisionKind};
+use mtg_protocol::{AskingView, ObjectView};
+use mtg_testkit::cards::{bear, forest, free_creature, mountain, swamp};
+use mtg_testkit::{Driver, Scenario, corpus, ready};
+use rstest::rstest;
+
+/// A free card with the rules the compiler reads from `text`, as the server loads it.
+fn card(name: &str, type_line: &str, text: &str) -> Arc<CardDefinition> {
+    let creature = type_line.contains("Creature");
+    let printed = PrintedCard {
+        oracle_id: format!("oracle-{name}"),
+        name: name.to_owned(),
+        faces: vec![PrintedFace {
+            name: name.to_owned(),
+            mana_cost: "{0}".to_owned(),
+            type_line: type_line.to_owned(),
+            oracle_text: text.to_owned(),
+            power: creature.then(|| "2".to_owned()),
+            toughness: creature.then(|| "2".to_owned()),
+            ..PrintedFace::default()
+        }],
+        ..PrintedCard::default()
+    };
+    let rules = compile(&printed).card;
+    assert!(rules.is_some(), "{name} compiles");
+    Arc::new(assemble(&printed, rules.as_ref(), &Caps::everything()).definition)
+}
+
+/// Passes priority until a decision that is not priority waits.
+fn pass_to_question(driver: &mut Driver) {
+    for _ in 0..12 {
+        if !matches!(driver.decision().unwrap().kind, DecisionKind::Priority(_)) {
+            return;
+        }
+        driver.pass().unwrap();
+    }
+    panic!("no question came");
+}
+
+/// What asks the pending decision, as its seat sees it in the game.
+fn asking(driver: &Driver) -> AskingView {
+    let decision = driver.decision().unwrap();
+    AskingView::in_game(driver.engine(), decision.player, decision).expect("something asks")
+}
+
+/// The words the clause of `asking` marks.
+fn marked(asking: &AskingView) -> Option<String> {
+    let (start, end) = asking.clause?;
+    let units: Vec<u16> = asking.text.as_deref()?.encode_utf16().collect();
+    String::from_utf16(&units[start as usize..end as usize]).ok()
+}
+
+#[rstest]
+#[case::cards_put_back(
+    "Draw three cards, then put two cards from your hand on top of your library in any order.",
+    "Put two cards from your hand on top of your library in any order."
+)]
+#[case::a_sacrifice(
+    "Each player sacrifices a creature of their choice.",
+    "Sacrifice a creature."
+)]
+fn a_question_for_cards_says_what_happens_to_them(#[case] text: &str, #[case] question: &str) {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .library(0, vec![forest(); 8])
+            .battlefield(0, [ready(bear()), ready(free_creature("Cub", 1, 1))])
+            .hand(0, [card("Asker", "Sorcery", text), bear(), forest()]),
+    )
+    .unwrap();
+    driver.cast("Asker").unwrap();
+    pass_to_question(&mut driver);
+    let own = match &driver.decision().unwrap().kind {
+        DecisionKind::ChooseCards(options) => options.text.clone(),
+        other => panic!("{other:?}"),
+    };
+    // The decision's own words stand where they say as much.
+    assert_eq!(asking(&driver).question.unwrap_or(own), question);
+}
+
+#[rstest]
+#[case::destroy("destroy target creature.", "Destroy target creature.")]
+#[case::damage(
+    "~ deals 2 damage to target creature.",
+    "Deal 2 damage to target creature."
+)]
+#[case::bounce(
+    "return target creature to its owner's hand.",
+    "Return target creature to its owner's hand."
+)]
+fn a_trigger_has_its_words_before_it_is_on_the_stack(
+    #[case] effect: &str,
+    #[case] question: &str,
+    #[values(2, 4)] seats: usize,
+) {
+    let text = format!("When Herald enters, {}", effect.replace('~', "Herald"));
+    let mut driver = Driver::from_scenario(
+        Scenario::new(seats)
+            .battlefield(1, [ready(bear()), ready(free_creature("Cub", 1, 1))])
+            .hand(0, [card("Herald", "Creature — Bird", &text)]),
+    )
+    .unwrap();
+    driver.cast("Herald").unwrap();
+    pass_to_question(&mut driver);
+    assert!(matches!(
+        driver.decision().unwrap().kind,
+        DecisionKind::ChooseTargets(_)
+    ));
+    assert!(driver.state().stack().is_empty(), "it is not there yet");
+    let asking = asking(&driver);
+    assert_eq!(asking.name, "Herald");
+    assert_eq!(asking.question.as_deref(), Some(question));
+    assert_eq!(marked(&asking).as_deref(), Some("target creature"));
+    assert!(asking.text.unwrap().contains("Herald enters"));
+}
+
+#[rstest]
+#[case::draw("draw a card", "Draw a card")]
+#[case::life("gain 2 life", "Gain 2 life")]
+#[case::long("put a +1/+1 counter on each creature you control", "Put")]
+fn a_may_is_answered_with_the_verb_of_its_clause(#[case] offer: &str, #[case] yes: &str) {
+    let text = format!("When Herald enters, you may {offer}.");
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .library(0, vec![forest(); 4])
+            .battlefield(0, [ready(bear())])
+            .hand(0, [card("Herald", "Creature — Bird", &text)]),
+    )
+    .unwrap();
+    driver.cast("Herald").unwrap();
+    pass_to_question(&mut driver);
+    let own = match &driver.decision().unwrap().kind {
+        DecisionKind::YesNo(options) => options.text.clone(),
+        other => panic!("{other:?}"),
+    };
+    let asking = asking(&driver);
+    assert_eq!(asking.yes.as_deref(), Some(yes));
+    let question = asking.question.unwrap_or(own).to_lowercase();
+    assert_eq!(question, format!("{offer}?"));
+}
+
+#[rstest]
+#[case::creature("Enchant creature", "Enchant target creature.")]
+#[case::your_creature("Enchant creature you control", "Enchant target creature you control.")]
+fn an_aura_being_cast_says_that_it_enchants(#[case] line: &str, #[case] question: &str) {
+    let text = format!("{line}\nEnchanted creature gets +1/+1.");
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .battlefield(0, [ready(bear()), ready(free_creature("Cub", 1, 1))])
+            .hand(0, [card("Mantle", "Enchantment — Aura", &text)]),
+    )
+    .unwrap();
+    driver.begin_cast("Mantle").unwrap();
+    let asking = asking(&driver);
+    assert_eq!(asking.text.as_deref(), Some(question));
+    assert_eq!(asking.question.as_deref(), Some(question));
+}
+
+#[rstest]
+#[case::adventure(
+    "Murderous Rider",
+    "Swift End",
+    "Destroy target creature or planeswalker."
+)]
+#[case::another("Bonecrusher Giant", "Stomp", "Deal 2 damage to any target.")]
+fn a_spell_of_two_faces_asks_as_the_face_it_is_cast_as(
+    #[case] name: &str,
+    #[case] face: &str,
+    #[case] question: &str,
+) {
+    let mut lands: Vec<_> = (0..4).map(|_| ready(swamp())).collect();
+    lands.extend((0..4).map(|_| ready(mountain())));
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .battlefield(0, lands)
+            .battlefield(1, [ready(bear())])
+            .hand(0, [corpus::card(name).unwrap()]),
+    )
+    .unwrap();
+    driver.begin_cast(name).unwrap();
+    let DecisionKind::ChooseOption(options) = &driver.decision().unwrap().kind else {
+        panic!("the face is asked first");
+    };
+    let at = options
+        .options
+        .iter()
+        .position(|option| format!("{option:?}").contains(face))
+        .unwrap();
+    driver
+        .answer(Answer::ChooseOption(OptionChoice(at)))
+        .unwrap();
+    let asking = asking(&driver);
+    assert_eq!(asking.name, face);
+    assert_eq!(asking.question.as_deref(), Some(question));
+}
+
+/// How many abilities of `card` know the line they were printed as.
+fn known(card: &CardDefinition) -> usize {
+    (0..card.rules.len())
+        .filter(|&index| card.printed_line(&card.rules[index]).is_some())
+        .count()
+}
+
+#[rstest]
+#[case::two_abilities(
+    "{1}: Target creature gets +1/+1 until end of turn.\n{2}: Draw a card.",
+    2
+)]
+#[case::with_a_keyword("Flying\n{T}: You gain 1 life.\n{3}: Draw a card.", 2)]
+#[case::with_a_trigger("When Herald enters, draw a card.\n{3}: You gain 1 life.", 2)]
+fn each_ability_knows_the_printed_line_it_was_read_from(#[case] text: &str, #[case] lines: usize) {
+    let card = card("Herald", "Creature — Bird", text);
+    assert!(known(&card) >= lines, "{:?}", card.printed);
+    for ability in &card.rules {
+        let Some(line) = card.printed_line(ability) else {
+            continue;
+        };
+        assert!(text.lines().any(|one| one == line.text), "{}", line.text);
+        // The line is the ability's own: an activated one has its cost, a trigger its event.
+        if ability.targets().is_empty() && matches!(ability.effects(), [Effect::Draw { .. }]) {
+            assert!(line.text.contains("raw a card"), "{}", line.text);
+        }
+    }
+}
+
+#[test]
+fn a_line_never_says_its_place() {
+    let table = [
+        (
+            "{1}: Target creature gets +1/+1 until end of turn.\n{2}: Draw a card.",
+            "Artifact",
+        ),
+        (
+            "Flying\n{T}: You gain 1 life.\n{3}: Draw a card.",
+            "Creature — Bird",
+        ),
+        ("{T}: Add {G}.\n{1}, {T}: Add {R} or {W}.", "Land"),
+    ];
+    for (text, type_line) in table {
+        let driver = Driver::from_scenario(
+            Scenario::new(2).battlefield(0, [ready(card("Asker", type_line, text))]),
+        )
+        .unwrap();
+        let id = driver.id_of("Asker").unwrap();
+        for viewer in [PlayerId(0), PlayerId(1)] {
+            let view = ObjectView::of(driver.state(), viewer, id).unwrap();
+            assert_ne!(view.activated.len(), 0);
+            for line in &view.activated {
+                assert!(!line.unworded, "{}", line.effect);
+                assert!(!line.effect.contains("bility 1"), "{}", line.effect);
+            }
+        }
+    }
+}
+
+#[rstest]
+fn the_words_of_a_question_name_no_hidden_card(#[values(2, 3, 4)] seats: usize) {
+    // The library and the other hands hold names no question may say.
+    let secret = |seat: usize| {
+        (0..4)
+            .map(|at| free_creature(&format!("Secret{seat}x{at}"), 1, 1))
+            .collect::<Vec<_>>()
+    };
+    for text in [
+        "Look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library.",
+        "Target opponent discards a card.",
+        "Each player discards a card.",
+        "Scry 2, then draw a card.",
+    ] {
+        let mut scenario = Scenario::new(seats).hand(0, [card("Asker", "Sorcery", text)]);
+        for seat in 0..seats {
+            scenario = scenario.library(seat, secret(seat));
+        }
+        for seat in 1..seats {
+            scenario = scenario.hand(seat, secret(seat + 10));
+        }
+        let mut driver = Driver::from_scenario(scenario).unwrap();
+        let _ = driver.cast("Asker");
+        for _ in 0..24 {
+            let decision = driver.decision().unwrap().clone();
+            if let Some(asking) = AskingView::in_game(driver.engine(), decision.player, &decision) {
+                let said = [asking.text, asking.question, asking.yes, Some(asking.name)];
+                for words in said.into_iter().flatten() {
+                    assert!(!words.contains("Secret"), "{words}");
+                }
+            }
+            if driver.answer_passively().is_err() {
+                break;
+            }
+        }
+    }
+}

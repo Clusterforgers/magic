@@ -53,7 +53,7 @@ describe('a server without accounts', () => {
     const list = vi.spyOn(decksApi, 'list')
     await renderApp('/decks', { accounts: { users, unavailable: true } })
     expect(await screen.findByText(/this server has no accounts, so it keeps no decks/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Create a game' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Create game' })).toHaveAttribute('href', '/new')
     expect(list).not.toHaveBeenCalled()
   })
 })
@@ -282,7 +282,7 @@ describe('a server without decks', () => {
     expect(screen.queryByRole('list')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Import deck' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'New deck' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Create a game' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Create game' })).toHaveAttribute('href', '/new')
     expect(screen.getByRole('heading', { level: 1, name: 'Decks' })).toBeInTheDocument()
   })
 })
@@ -343,15 +343,15 @@ describe('a list that cannot be loaded', () => {
   })
 })
 
-describe('the export menu', () => {
+describe('the menu of a deck', () => {
   it('offers the three file kinds as downloads of the endpoint, named after the deck', async () => {
     const { user } = await renderDecks({
       decks: [deckItem({ id: 'a b', name: 'Atraxa' }), deckItem({ id: 'c', name: 'Burn' })],
     })
     await screen.findByRole('list', { name: 'Your decks' })
-    await user.click(screen.getByRole('button', { name: 'Export Atraxa' }))
+    await user.click(screen.getByRole('button', { name: 'More for Atraxa' }))
     const menu = await screen.findByRole('menu')
-    const items = within(menu).getAllByRole('menuitem')
+    const items = within(within(menu).getByRole('group', { name: 'Download as' })).getAllByRole('menuitem')
     expect(items.map((item) => item.textContent)).toEqual(['Plain text', 'MTG Arena', 'MTG Online'])
     expect(items.map((item) => item.getAttribute('href'))).toEqual([
       '/api/decks/a%20b/export?format=text',
@@ -367,7 +367,7 @@ describe('the export menu', () => {
   it('closes on Escape and gives the focus back to its button', async () => {
     const { user } = await renderDecks({ decks: [deckItem({ name: 'Atraxa' })] })
     await screen.findByRole('list', { name: 'Your decks' })
-    const button = screen.getByRole('button', { name: 'Export Atraxa' })
+    const button = screen.getByRole('button', { name: 'More for Atraxa' })
     await user.click(button)
     await screen.findByRole('menu')
     await user.keyboard('{Escape}')
@@ -378,19 +378,62 @@ describe('the export menu', () => {
   it('is reachable by keyboard and opens with Enter', async () => {
     const { user } = await renderDecks({ decks: [deckItem({ name: 'Atraxa' })] })
     await screen.findByRole('list', { name: 'Your decks' })
-    const button = screen.getByRole('button', { name: 'Export Atraxa' })
+    const button = screen.getByRole('button', { name: 'More for Atraxa' })
     button.focus()
     await user.keyboard('{Enter}')
     expect(await screen.findByRole('menu')).toBeInTheDocument()
     expect(deckList()).toBeInTheDocument()
   })
 
-  it('names each button after its deck, so a list of many is not a list of "Export" and "Delete"', async () => {
+  it('names each button after its deck, so a list of many is not a list of "Play" and "Edit"', async () => {
     await renderDecks({ decks: [deckItem({ id: 'a', name: 'Atraxa' }), deckItem({ id: 'b', name: 'Burn' })] })
     await screen.findByRole('list', { name: 'Your decks' })
     for (const name of ['Atraxa', 'Burn']) {
-      expect(screen.getByRole('button', { name: `Export ${name}` })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: `Delete ${name}` })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: `Play ${name}` })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: `More for ${name}` })).toBeInTheDocument()
     }
+  })
+})
+
+describe('finding and playing a deck', () => {
+  const MANY = ['Atraxa', 'Burn', 'Control', 'Dredge', 'Elves', 'Faeries', 'Zoo'].map((name) =>
+    deckItem({ id: name.toLowerCase(), name, commanders: [] }),
+  )
+
+  it('narrows a long list as the player types, says the count and gives the list back', async () => {
+    const { user } = await renderDecks({ decks: MANY })
+    await screen.findByRole('list', { name: 'Your decks' })
+    await user.type(screen.getByRole('searchbox', { name: 'Search your decks' }), 'elv')
+    expect(within(deckList()).getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByRole('status')).toHaveTextContent('1 of 7 decks')
+    await user.type(screen.getByRole('searchbox', { name: 'Search your decks' }), 'zzz')
+    await user.click(await screen.findByRole('button', { name: 'Clear search' }))
+    expect(within(deckList()).getAllByRole('listitem')).toHaveLength(7)
+  })
+
+  it('has no search over a few decks', async () => {
+    await renderDecks({ decks: MANY.slice(0, 3) })
+    await screen.findByRole('list', { name: 'Your decks' })
+    expect(screen.queryByRole('searchbox')).toBeNull()
+  })
+
+  it('opens the game dialog on the deck, one press from the start, and gives the focus back', async () => {
+    const { user } = await renderDecks({ decks: MANY })
+    await screen.findByRole('list', { name: 'Your decks' })
+    const play = screen.getByRole('button', { name: 'Play Burn' })
+    await user.click(play)
+    const dialog = await screen.findByRole('dialog', { name: 'Play Burn' })
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Start game' })).toHaveFocus())
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(play).toHaveFocus())
+  })
+
+  it('offers a new account only the two ways to a first deck', async () => {
+    await renderDecks({ decks: [] })
+    await screen.findByText('You have no decks yet')
+    for (const name of ['Import deck', 'New deck'])
+      expect(screen.getAllByRole('button', { name }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('link', { name: 'Review cards' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'New group' })).toBeNull()
   })
 })

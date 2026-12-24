@@ -29,6 +29,7 @@ pub mod mana;
 pub mod mana_trigger;
 pub mod modify;
 pub mod pretty;
+pub mod printed_lines;
 pub mod proposal;
 pub mod r1136j_own_zone;
 pub mod r301_filter_x;

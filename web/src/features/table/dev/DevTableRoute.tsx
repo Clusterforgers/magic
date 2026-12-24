@@ -14,6 +14,7 @@ import { DevMoments } from './DevMoments'
 import { DevScript } from './DevScript'
 import { DevTurnChange } from './DevTurnChange'
 import { devDeckLists } from './deckListScene'
+import { doingApi, doingDetail } from './doingCards'
 import { fixtureGame } from './devGame'
 import { FIXTURE_MARKER, buildFixture } from './fixture'
 import { FRONT_OF, SHOWCASE_NAMES, fetchRealIds } from './realCards'
@@ -112,6 +113,9 @@ export function DevTableRoute() {
     reveal,
     counters,
     crowd,
+    doing,
+    standing,
+    names,
     moments,
     shown,
     menu,
@@ -135,6 +139,7 @@ export function DevTableRoute() {
   const game = useMemo(() => {
     // The state cards compare with printed numbers that come from the fixture, unless real cards bring their own.
     if (states === true) setDetailFetcher(cards === 'real' ? (id) => cardsApi.get(id) : printedDetail)
+    if (doing === true) setDetailFetcher(doingDetail)
     // The Rooms scene answers for its own cards, so the doors are named without a server.
     if (prompt === 'priority-rooms') setDetailFetcher(roomDetail)
     return fixtureGame({
@@ -143,6 +148,9 @@ export function DevTableRoute() {
       reveal,
       counters,
       crowd,
+      doing,
+      standing,
+      names,
       seats,
       board,
       prompt: panel === 'top' ? 'look-top' : prompt,
@@ -187,6 +195,9 @@ export function DevTableRoute() {
     reveal,
     counters,
     crowd,
+    doing,
+    standing,
+    names,
     cards,
     preview,
     stops,
@@ -253,7 +264,15 @@ export function DevTableRoute() {
     <GameContext value={game}>
       <TableOptionsContext value={options}>
         <CardsApiContext
-          value={prompt === 'priority-rooms' ? roomsApi : moments === true ? revealApi : cardsApi}
+          value={
+            prompt === 'priority-rooms'
+              ? roomsApi
+              : moments === true
+                ? revealApi
+                : doing === true
+                  ? doingApi
+                  : cardsApi
+          }
         >
           {/* A boss fight reads its rules from the dev content, not a server. */}
           <DelveContentContext value={boss === undefined ? undefined : DEV_BOSS_CONTENT}>

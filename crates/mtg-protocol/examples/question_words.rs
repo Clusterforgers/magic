@@ -1,0 +1,435 @@
+//! Counts how many questions and lines say less than the card (`docs/ui-audit-abilities.md`, causes G and H).
+//!
+//! `question_words lines` walks every corpus card and draft: its activated abilities, modes and rules without words.
+//! `question_words games <every nth card> [seconds]` plays seeded bot games that favour a card and counts the
+//! questions they ask by kind. Both print a table; the generic ones go to the file `MTG_WORDS_OUT` names.
+#![allow(clippy::print_stdout, clippy::unwrap_used)]
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use mtg_cards::CardDefinition;
+use mtg_cards::ability::Ability;
+use mtg_cards::assemble::{Lowered, lower};
+use mtg_cards::card::Card;
+use mtg_cards::compile::{render_ability, render_mode, rules_words};
+use mtg_cards::effect::{Effect, Mode, branches};
+use mtg_cards::printed_lines::{PrintedLines, printed_lines};
+use mtg_cards::validate::used_primitives;
+use mtg_engine::Engine;
+use mtg_engine::choose::{sole_answer, spec_words};
+use mtg_engine::decision::{Decision, DecisionKind};
+use mtg_import::scryfall::cards;
+use mtg_protocol::AskingView;
+use mtg_protocol::asking::target_question;
+use mtg_testkit::bot::apply_answer;
+use mtg_testkit::corpus::{corpus, printed_card};
+use mtg_testkit::harness::{PlayOptions, bots_for};
+use mtg_testkit::smoke::smoke_setup;
+
+/// Answers after which a game is left.
+const MOST_ANSWERS: usize = 500;
+
+/// Totals and generic ones by kind, with the generic lines.
+#[derive(Default)]
+struct Count {
+    kinds: BTreeMap<String, [usize; 2]>,
+    generic: BTreeMap<String, usize>,
+}
+
+impl Count {
+    fn add(&mut self, kind: &str, line: impl FnOnce() -> Option<String>) {
+        let slot = self.kinds.entry(kind.to_owned()).or_default();
+        slot[0] += 1;
+        if let Some(line) = line() {
+            slot[1] += 1;
+            *self.generic.entry(format!("{kind}\t{line}")).or_default() += 1;
+        }
+    }
+
+    fn join(&mut self, other: Count) {
+        for (kind, [all, generic]) in other.kinds {
+            let slot = self.kinds.entry(kind).or_default();
+            slot[0] += all;
+            slot[1] += generic;
+        }
+        for (line, n) in other.generic {
+            *self.generic.entry(line).or_default() += n;
+        }
+    }
+
+    fn print(&self) {
+        println!("| Kind | Asked | Generic | Share |\n|---|---|---|---|");
+        for (kind, [all, generic]) in &self.kinds {
+            println!(
+                "| {kind} | {all} | {generic} | {:.1} % |",
+                100.0 * f64::from(u32::try_from(*generic).unwrap())
+                    / f64::from(u32::try_from((*all).max(1)).unwrap())
+            );
+        }
+        if let Ok(path) = std::env::var("MTG_WORDS_OUT") {
+            let mut text = String::new();
+            for (line, n) in &self.generic {
+                let _ = writeln!(text, "{n}\t{}", line.replace('\n', " / "));
+            }
+            std::fs::write(path, text).unwrap();
+        }
+    }
+}
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    let count = match args.next().as_deref() {
+        Some("lines") => lines(),
+        Some("games") => games(
+            args.next().map_or(40, |n| n.parse().unwrap()),
+            Duration::from_secs(args.next().map_or(60, |n| n.parse().unwrap())),
+        ),
+        _ => panic!("lines | games <every nth card> [seconds]"),
+    };
+    count.print();
+}
+
+/// Every card of the corpus and every draft whose record is kept beside it, with where it is from.
+fn all_cards() -> Vec<(&'static str, Arc<CardDefinition>)> {
+    let corpus = corpus().unwrap();
+    let mut found: Vec<_> = corpus
+        .names()
+        .map(|name| ("corpus", corpus.card(name).unwrap()))
+        .collect();
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../mtg-cli/drafts");
+    let caps = mtg_engine::caps();
+    let known = found.len();
+    for entry in std::fs::read_dir(dir.join("fixtures")).unwrap() {
+        let path = entry.unwrap().path();
+        let Ok(rules) = std::fs::read_to_string(dir.join(path.file_name().unwrap())) else {
+            continue;
+        };
+        let Ok(card) = serde_json::from_str::<Card>(&rules) else {
+            continue;
+        };
+        // The lines need the abilities the engine runs, not the support of the card, which takes far longer to judge.
+        let text = std::fs::read_to_string(&path).unwrap();
+        let list = if text.trim_start().starts_with('[') {
+            text
+        } else {
+            format!("[{text}]")
+        };
+        let record = cards(list.as_bytes())
+            .next()
+            .and_then(Result::ok)
+            .map(|record| printed_card(&record));
+        for (index, face) in card.faces.iter().enumerate() {
+            let printed = record.as_ref().and_then(|record| record.faces.get(index));
+            let spell = printed.is_some_and(|face| {
+                ["Instant", "Sorcery"]
+                    .iter()
+                    .any(|kind| face.type_line.contains(kind))
+            });
+            let lines = printed.map_or_else(Vec::new, |print| {
+                printed_lines(&print.oracle_text, spell, &face.abilities)
+            });
+            let runs = |ability: &&Ability| caps.missing(&used_primitives(ability)).is_empty();
+            let mut side = CardDefinition::new(
+                printed.map_or_else(|| "?".to_owned(), |face| face.name.clone()),
+            );
+            side.printed = PrintedLines::new(
+                face.abilities
+                    .iter()
+                    .zip(lines)
+                    .filter_map(|(ability, line)| Some((Arc::new(ability.clone()), line?)))
+                    .collect(),
+            );
+            side.rules = face
+                .abilities
+                .iter()
+                .filter(runs)
+                .filter_map(lower)
+                .filter_map(|lowered| match lowered {
+                    Lowered::Rules(rules) => Some(rules),
+                    Lowered::Mana(_) => None,
+                })
+                .collect();
+            found.push(("draft", Arc::new(side)));
+        }
+    }
+    println!("{known} corpus cards, {} draft faces", found.len() - known);
+    found
+}
+
+/// Runs `work` over `items` on every core until `until` and joins the counts.
+fn spread<T: Sync>(
+    items: &[T],
+    until: Option<Instant>,
+    work: impl Fn(&T) -> Count + Sync,
+) -> Count {
+    let next = AtomicUsize::new(0);
+    let all = Mutex::new(Count::default());
+    std::thread::scope(|scope| {
+        for _ in 0..std::thread::available_parallelism().map_or(2, usize::from) {
+            scope.spawn(|| {
+                while let Some(item) = items.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    if until.is_some_and(|until| Instant::now() > until) {
+                        println!(
+                            "stopped at item {} of {}",
+                            next.load(Ordering::Relaxed),
+                            items.len()
+                        );
+                        return;
+                    }
+                    let one = work(item);
+                    all.lock().unwrap().join(one);
+                }
+            });
+        }
+    });
+    all.into_inner().unwrap()
+}
+
+fn lines() -> Count {
+    let all = all_cards();
+    spread(&all, None, |(from, card)| {
+        let mut count = Count::default();
+        let faces = if card.faces.is_empty() {
+            std::slice::from_ref(&**card)
+        } else {
+            &card.faces[..]
+        };
+        for face in faces {
+            for rules in &face.rules {
+                let began = Instant::now();
+                let line = |what: &str| Some(format!("{}\t{what}", face.name));
+                match &**rules {
+                    Ability::Activated { .. } | Ability::Loyalty { .. } => {
+                        count.add(&format!("{from}: ability line"), || {
+                            (render_ability(rules).is_none() && face.printed_line(rules).is_none())
+                                .then(|| line("place"))
+                                .flatten()
+                        });
+                    }
+                    Ability::Spell { .. } | Ability::Triggered { .. } => {
+                        count.add(&format!("{from}: rules text"), || {
+                            (face.printed_line(rules).is_none() && rules_words(rules).is_none())
+                                .then(|| line("no words"))
+                                .flatten()
+                        });
+                    }
+                    _ => {}
+                }
+                for (spec, target) in rules.targets().iter().enumerate() {
+                    count.add(&format!("{from}: target question"), || {
+                        target_question(face, rules, spec, None)
+                            .is_none()
+                            .then(|| line(&spec_words(target)))
+                            .flatten()
+                    });
+                }
+                modes(rules.effects(), &mut |index, of, mode| {
+                    if matches!(rules.effects(), [Effect::Modal { .. }]) {
+                        for (at, target) in mode.targets.iter().enumerate() {
+                            count.add(&format!("{from}: target question"), || {
+                                let place = Some((
+                                    u16::try_from(index).unwrap(),
+                                    u16::try_from(at).unwrap(),
+                                ));
+                                target_question(face, rules, at, place)
+                                    .is_none()
+                                    .then(|| line(&spec_words(target)))
+                                    .flatten()
+                            });
+                        }
+                    }
+                    count.add(&format!("{from}: mode line"), || {
+                        (mode.label.is_none()
+                            && render_mode(mode).is_none()
+                            && face.printed_mode(of, index).is_none())
+                        .then(|| line(&format!("Mode {}", index + 1)))
+                        .flatten()
+                    });
+                });
+                if began.elapsed() > Duration::from_millis(500) {
+                    eprintln!("slow\t{from}\t{}\t{:?}", face.name, began.elapsed());
+                }
+            }
+        }
+        count
+    })
+}
+
+/// Every mode in `effects`, at any depth.
+fn modes(effects: &[Effect], seen: &mut impl FnMut(usize, &[Mode], &Mode)) {
+    for effect in effects {
+        if let Effect::Modal { modes, .. } = effect {
+            for (index, mode) in modes.iter().enumerate() {
+                seen(index, modes, mode);
+            }
+        }
+        for branch in branches(effect) {
+            self::modes(branch, seen);
+        }
+    }
+}
+
+fn games(nth: usize, time: Duration) -> Count {
+    let corpus = corpus().unwrap();
+    let names: Vec<&str> = corpus.names().step_by(nth.max(1)).collect();
+    println!("{} cards, two games each", names.len());
+    spread(&names, Some(Instant::now() + time), |name| {
+        let mut count = Count::default();
+        let card = corpus.card(name).unwrap();
+        for seed in 0..2u64 {
+            let seats = if seed == 0 { 2 } else { 4 };
+            let options = PlayOptions {
+                time_limit: Some(Duration::from_secs(4)),
+                ..PlayOptions::default()
+            };
+            let mut bots: Vec<_> = bots_for(seats, seed, options)
+                .into_iter()
+                .map(|bot| bot.favouring(*name))
+                .collect();
+            let Ok(mut engine) = Engine::new(smoke_setup(&card, seats, seed)) else {
+                continue;
+            };
+            for _ in 0..MOST_ANSWERS {
+                let Some(decision) = engine.decision().cloned() else {
+                    break;
+                };
+                asked(&engine, &decision, &mut count);
+                let answer = bots[decision.player.index()].choose_in(&decision, engine.state());
+                if apply_answer(&mut engine, &decision, answer).is_err() {
+                    break;
+                }
+            }
+        }
+        count
+    })
+}
+
+/// Counts `decision` when a player would be asked it.
+fn asked(engine: &Engine, decision: &Decision, count: &mut Count) {
+    if sole_answer(engine.state(), decision).is_some() {
+        return;
+    }
+    let Some((kind, mut words)) = shown(&decision.kind) else {
+        return;
+    };
+    let asking = AskingView::in_game(engine, decision.player, decision);
+    if let Some(question) = asking.as_ref().and_then(|asking| asking.question.clone()) {
+        words = question;
+    }
+    let name = asking.as_ref().map_or("?", |asking| asking.name.as_str());
+    count.add(&format!("question: {kind}"), || {
+        generic(kind, &words).then(|| format!("{name}\t{words}"))
+    });
+    if let DecisionKind::ChooseReplacement(options) = &decision.kind {
+        count.add("results: Replacement", || {
+            options
+                .candidates
+                .iter()
+                .any(|one| one.result.is_empty())
+                .then(|| words.clone())
+        });
+    }
+    if kind == "OrderTriggers" || kind == "Replacement" {
+        return;
+    }
+    let foreign = asking.as_ref().is_some_and(|asking| asking.foreign);
+    count.add(&format!("text: {kind}"), || {
+        asking
+            .as_ref()
+            .is_none_or(|asking| asking.text.is_none())
+            .then(|| format!("{name}\t{words}"))
+    });
+    count.add(&format!("clause: {kind}"), || {
+        (!foreign && asking.as_ref().is_none_or(|asking| asking.clause.is_none())).then(|| {
+            format!(
+                "{name}\t{words}\t{}",
+                asking
+                    .as_ref()
+                    .and_then(|a| a.text.clone())
+                    .unwrap_or_default()
+            )
+        })
+    });
+}
+
+/// The kind and the words of a question as the table shows them.
+fn shown(kind: &DecisionKind) -> Option<(&'static str, String)> {
+    Some(match kind {
+        DecisionKind::YesNo(options) => ("YesNo", options.text.clone()),
+        DecisionKind::ChooseTargets(options) => ("Targets", format!("Choose {}", options.wording)),
+        DecisionKind::ChooseMode(options) => (
+            "Mode",
+            options
+                .modes
+                .iter()
+                .map(|mode| {
+                    mode.label
+                        .clone()
+                        .unwrap_or_else(|| format!("Mode {}", mode.index + 1))
+                })
+                .collect::<Vec<_>>()
+                .join(" | "),
+        ),
+        DecisionKind::ChooseNumber(options) => ("Number", options.text.clone()),
+        DecisionKind::ChooseName(options) => ("Name", options.text.clone()),
+        DecisionKind::DivideAmount(options) => ("Divide", options.text.clone()),
+        DecisionKind::ChooseCards(options) => ("Cards", options.text.clone()),
+        DecisionKind::OrderCards(options) => ("OrderCards", options.text.clone()),
+        DecisionKind::Scry(options) => ("Scry", options.text.clone()),
+        DecisionKind::ChooseOption(options) => ("Option", options.text.clone()),
+        DecisionKind::ChooseCosts(options) => (
+            "Costs",
+            options
+                .optional
+                .iter()
+                .map(|cost| cost.label.clone())
+                .collect::<Vec<_>>()
+                .join(" | "),
+        ),
+        DecisionKind::ChooseReplacement(options) => (
+            "Replacement",
+            options
+                .candidates
+                .iter()
+                .map(|one| one.text.clone())
+                .collect::<Vec<_>>()
+                .join(" | "),
+        ),
+        DecisionKind::OrderTriggers(options) => (
+            "OrderTriggers",
+            options
+                .triggers
+                .iter()
+                .map(|one| one.text.clone())
+                .collect::<Vec<_>>()
+                .join(" | "),
+        ),
+        _ => return None,
+    })
+}
+
+/// Whether `words` say no more than that something is chosen.
+fn generic(kind: &str, words: &str) -> bool {
+    let list = || words.split(" | ").any(|line| line.trim().is_empty());
+    let bare = words.trim().trim_end_matches('.');
+    match kind {
+        "Mode" => words.split(" | ").any(|line| line.starts_with("Mode ")) || list(),
+        "Costs" | "Replacement" | "OrderTriggers" => list(),
+        "Targets" => bare.starts_with("Choose ") && !bare.contains(" new target"),
+        "Cards" | "Option" | "Number" | "Divide" => {
+            bare.is_empty()
+                || (bare.starts_with("Choose ")
+                    && ![
+                        " to ", " for ", " as ", ";", " that ", "color", "player", "opponent",
+                        "type", "name",
+                    ]
+                    .iter()
+                    .any(|purpose| bare.contains(purpose)))
+        }
+        _ => bare.is_empty(),
+    }
+}

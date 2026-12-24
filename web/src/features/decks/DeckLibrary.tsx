@@ -16,11 +16,17 @@ import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Input } from '@/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
 import { deckGroupsApi as sharedGroups } from '@/net/deckGroups'
 import type { DeckGroupsApi } from '@/net/deckGroups'
+import { cn } from '@/lib/utils'
 import type { DecksApi } from '@/net/decks'
 import type { DeckGroupView, DeckListItem, DeckView } from '@/protocol/generated'
 import { DeckRow } from './DeckRow'
+import { DECK_ORDERS, FIND_FROM_DECKS, findDecks } from './findDecks'
+import type { DeckOrder } from './findDecks'
 import { DeleteDeckDialog } from './DeleteDeckDialog'
 import { GroupedDecks } from './groups/GroupedDecks'
 import { GroupNameDialog } from './groups/GroupNameDialog'
@@ -85,6 +91,13 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
     [],
   )
   // Stable, so the memoised rows draw again only when their deck changes.
+  const quick = useQuickPlay({ decks: api })
+  const { play } = quick
+  const askPlay = useCallback(
+    (target: DeckListItem, opener: HTMLElement) =>
+      play({ id: target.id, name: target.name, format: target.format }, opener),
+    [play],
+  )
   const askDelete = useCallback((target: DeckListItem) => open({ kind: 'delete', deck: target }), [open])
   const { addDeck, removeDeck } = groups
   const groupList = groups.groups
@@ -121,10 +134,21 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
   }
 
   const decks = state.status === 'ready' ? state.decks : NO_DECKS
+  const none = state.status === 'ready' && decks.length === 0 && groupList.length === 0
   // The ages are counted to the moment the list arrived, so a row has no reason to draw again until the next load.
   const [aged, setAged] = useState(() => ({ decks, now: clock() }))
   if (aged.decks !== decks) setAged({ decks, now: clock() })
   const now = aged.decks === decks ? aged.now : clock()
+  const findable = decks.length >= FIND_FROM_DECKS
+  const [typed, setTyped] = useState('')
+  const [order, setOrder] = useState<DeckOrder>('saved')
+  // A search only counts while its field is in the page.
+  const query = findable ? typed : ''
+  const searching = query.trim() !== ''
+  const found = useMemo(
+    () => findDecks(decks, query, findable ? order : 'saved'),
+    [decks, query, findable, order],
+  )
   const importAction = (
     <Button
       type="button"
@@ -158,7 +182,7 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
         {...anchor('decks.page')}
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="grid gap-1">
+          <div className="grid gap-1 max-sm:flex max-sm:items-baseline max-sm:gap-3">
             <h1
               id="decks-title"
               ref={titleRef}
@@ -169,20 +193,30 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
             </h1>
             {state.status === 'ready' ? (
               <p className="text-sm text-muted-foreground">
+                {searching ? `${found.length} of ` : ''}
                 {decks.length} {decks.length === 1 ? 'deck' : 'decks'}
               </p>
             ) : null}
           </div>
           {state.status === 'unavailable' ? null : (
             <div className="flex flex-wrap items-center gap-2">
-              <Link to="/review" search={{ mine: true }} className={buttonVariants({ variant: 'ghost' })}>
-                <ListChecksIcon aria-hidden="true" />
-                Review cards
-              </Link>
-              {groups.ready ? (
+              {/* Without a deck there is nothing to review or group. A phone keeps its first screen for the decks: both
+                  are one press away there too, in the navigation and in each deck's menu. */}
+              {none ? null : (
+                <Link
+                  to="/review"
+                  search={{ mine: true }}
+                  className={cn(buttonVariants({ variant: 'ghost' }), 'max-sm:hidden')}
+                >
+                  <ListChecksIcon aria-hidden="true" />
+                  Review cards
+                </Link>
+              )}
+              {groups.ready && !none ? (
                 <Button
                   type="button"
                   variant="outline"
+                  className="max-sm:hidden"
                   aria-haspopup="dialog"
                   onClick={() => open({ kind: 'group' })}
                 >
@@ -196,7 +230,7 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
           )}
         </div>
         <p role="status" className="sr-only">
-          {announcement}
+          {searching ? `${found.length} of ${decks.length} decks` : announcement}
         </p>
         {groups.problem === null ? null : (
           <Alert variant="destructive">
@@ -259,8 +293,8 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
               built-in decks.
             </AlertDescription>
             <div className="mt-2">
-              <Link to="/" className={buttonVariants({ variant: 'outline' })}>
-                Create a game
+              <Link to="/new" className={buttonVariants({ variant: 'outline' })}>
+                Create game
               </Link>
             </div>
           </Alert>
@@ -282,12 +316,49 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
           </EmptyState>
         ) : null}
 
+        {findable ? (
+          <div data-slot="find-decks" className="-mt-2 flex flex-wrap items-center gap-2">
+            <Input
+              type="search"
+              aria-label="Search your decks"
+              placeholder="Find a deck"
+              value={typed}
+              className="min-w-0 flex-1 basis-40 sm:max-w-sm"
+              onChange={(event) => setTyped(event.target.value)}
+            />
+            <NativeSelect
+              aria-label="Sort by"
+              value={order}
+              onChange={(event) =>
+                setOrder(DECK_ORDERS.find((entry) => entry.key === event.target.value)?.key ?? 'saved')
+              }
+            >
+              {DECK_ORDERS.map(({ key, label }) => (
+                <NativeSelectOption key={key} value={key}>
+                  {label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+        ) : null}
+
         {decks.length > 0 ? (
           // The gutter is kept, so the rows do not change width when a deleted deck ends the scrolling.
           <div className="min-h-0 flex-1 sm:overflow-y-auto sm:[scrollbar-gutter:stable]">
-            {groups.ready && groups.groups.length > 0 ? (
+            {searching && found.length === 0 ? (
+              <EmptyState
+                title="No decks match"
+                action={
+                  <Button type="button" variant="outline" onClick={() => setTyped('')}>
+                    Clear search
+                  </Button>
+                }
+              >
+                Search looks at a deck’s name, its commanders and its format.
+              </EmptyState>
+            ) : groups.ready && groups.groups.length > 0 && !searching ? (
               <GroupedDecks
-                decks={decks}
+                decks={found}
                 groups={groups}
                 onRename={(group) => open({ kind: 'group', group })}
                 onAnnounce={setAnnouncement}
@@ -298,6 +369,7 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
                     api={api}
                     now={now}
                     onDelete={askDelete}
+                    onPlay={askPlay}
                     groups={groupList}
                     memberOf={memberships.get(deck.id)}
                     section={section}
@@ -313,13 +385,14 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
                 aria-busy={state.status === 'ready' && state.refreshing}
                 className="grid gap-3"
               >
-                {decks.map((deck) => (
+                {found.map((deck) => (
                   <DeckRow
                     key={deck.id}
                     deck={deck}
                     api={api}
                     now={now}
                     onDelete={askDelete}
+                    onPlay={askPlay}
                     groups={groups.ready ? groupList : undefined}
                     onToggleGroup={toggleGroup}
                     onNewGroup={askNewGroup}
@@ -331,6 +404,7 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
         ) : null}
       </section>
 
+      {quick.dialog}
       {overlay?.kind === 'group' ? (
         <GroupNameDialog
           key={overlay.key}

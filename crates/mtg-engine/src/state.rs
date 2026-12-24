@@ -566,7 +566,7 @@ impl GameState {
 
     /// The object an ability comes from: `id` in the game, or the token it was before it ceased to exist. An ability
     /// outlives its source (CR 113.7a), and it needs the card the source was printed on.
-    pub(crate) fn source_object(&self, id: ObjectId) -> Option<&GameObject> {
+    pub fn source_object(&self, id: ObjectId) -> Option<&GameObject> {
         self.objects.get(&id).or_else(|| self.ceased.get(&id))
     }
 

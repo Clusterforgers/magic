@@ -19,7 +19,7 @@ use mtg_engine::day_night::DayNight;
 use mtg_engine::forecast::CombatForecast;
 use mtg_engine::gives::GivenRule;
 use mtg_engine::mana::ManaPool;
-use mtg_engine::object::ObjectKind;
+use mtg_engine::object::{Chosen, ObjectKind};
 use mtg_engine::player::{LossReason, MulliganStatus};
 use mtg_engine::rules::PlayerEffect;
 use mtg_engine::stack_forecast::ForecastChange;
@@ -173,6 +173,14 @@ pub struct PlayerEffectSourceView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub id: Option<ObjectId>,
+    /// How long it lasts ("until end of turn"); left out for one that lasts as long as its source.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub duration: Option<String>,
+    /// Whom a "you" or "your" in the duration means: the controller of the effect; left out where it says neither.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub by: Option<PlayerId>,
 }
 
 /// One thing that changes an object now with its source, for the preview: an effect or static ability, an attachment,
@@ -184,6 +192,10 @@ pub struct ModifierView {
     /// Where it comes from: a card's name, "+1/+1 counter", "The Ring", or "A face-down card" and "A hidden card" for a
     /// source the viewer may not identify.
     pub source: String,
+    /// The players `effect` ends with, for the client to name: "Can't attack", "Goaded by"; left out while none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PlayerId>>", optional)]
+    pub players: Vec<PlayerId>,
     /// The objects it comes from that the viewer sees on the table, for the client to point at; left out while none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ObjectId>>", optional)]
@@ -194,6 +206,10 @@ pub struct ModifierView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub duration: Option<String>,
+    /// Whom a "you" or "your" in the duration means: the controller of the effect; left out where it says neither.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub by: Option<PlayerId>,
 }
 
 /// Whether a number is 0, so serialization can leave it out (serde hands over a reference).
@@ -241,8 +257,8 @@ pub struct ActivatedView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub keyword: Option<String>,
-    /// Whether the card writer cannot word it: `effect` then is its keyword line, or names it by its place among the
-    /// object's activated abilities (`Activated ability 2`).
+    /// Whether neither the card writer nor the printed card has words for it: `effect` then is its keyword line, or
+    /// "Use its ability.".
     #[serde(default, skip_serializing_if = "is_false")]
     #[ts(as = "Option<bool>", optional)]
     pub unworded: bool,
@@ -533,6 +549,105 @@ pub struct ObjectView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ActivatedView>>", optional)]
     pub activated: Vec<ActivatedView>,
+    /// What the controller of a permanent chose for it (a color, a creature type, a name, a player); public, but only
+    /// the controller's while the choice is secret (`chosen_secretly`); left out while it chose nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub chosen: Option<Chosen>,
+    /// Whether the choice is secret and not yet revealed: every seat sees that there is one, only the controller reads
+    /// it; left out while false.
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[ts(as = "Option<bool>", optional)]
+    pub chosen_secretly: bool,
+    /// The permanent its controller chose for it as it entered, while that is still the permanent chosen; public, left
+    /// out while there is none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub chosen_object: Option<ObjectId>,
+    /// The cards in exile linked to a permanent: those that return when it leaves or that its abilities read, encoded
+    /// on it or haunting it; public like the exile, left out while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<ObjectId>>", optional)]
+    pub exiled_with: Vec<ObjectId>,
+    /// Who may play a card in exile, what lets them and until when; left out for a card nobody may play and for any
+    /// object that is not in exile.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PlayableView>>", optional)]
+    pub playable: Vec<PlayableView>,
+}
+
+/// One permission to play a card from exile (public).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct PlayableView {
+    /// Who may play it.
+    pub player: PlayerId,
+    /// What lets them: a card's name as the viewer reads it, or "Foretold", "Plotted" and "Adventure".
+    pub source: String,
+    /// That card, while the viewer sees it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub id: Option<ObjectId>,
+    /// How long it lasts ("until end of turn"); left out for a permission that lasts as long as its source or the exile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub duration: Option<String>,
+    /// Whom a "you" or "your" in the duration means: the controller of the effect; left out where it says neither.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub by: Option<PlayerId>,
+    /// Whether they cast it without paying its mana cost; left out while false.
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[ts(as = "Option<bool>", optional)]
+    pub free: bool,
+}
+
+/// Something that waits or lasts without a permanent that shows it: a delayed triggered ability or a rule a resolved
+/// spell or ability set for a while (public).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct LastingView {
+    /// The card it comes from as the viewer reads it.
+    pub source: String,
+    /// That card, while the viewer sees it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub id: Option<ObjectId>,
+    /// Who controls it.
+    pub controller: PlayerId,
+    /// How long it lasts ("until end of turn"); left out for a trigger that waits until its event comes and for a rule
+    /// that lasts for the rest of the game.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub duration: Option<String>,
+    /// Whether it is a delayed triggered ability that waits; left out for a rule that lasts.
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[ts(as = "Option<bool>", optional)]
+    pub waits: bool,
+    /// What the trigger does in the words of its card; left out for a rule, for a source the viewer may not identify and
+    /// where the card writer has no words.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub text: Option<String>,
+    /// The objects the trigger names ("sacrifice it"), for their marks; left out while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<ObjectId>>", optional)]
+    pub about: Vec<ObjectId>,
+}
+
+/// The dungeon a player is in and the room of their venture marker (CR 309; public).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct DungeonView {
+    /// The dungeon in the player's command zone.
+    pub object: ObjectId,
+    /// The dungeon's name.
+    pub name: String,
+    /// The room's name.
+    pub room: String,
+    /// The printed text of the room's ability.
+    pub text: String,
+    /// The names of the rooms the marker may move to next; left out in the last room.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<String>>", optional)]
+    pub next: Vec<String>,
 }
 
 /// Whether a flag is off, so serialization can leave it out (serde hands over a reference).
@@ -731,6 +846,14 @@ pub struct PlayerView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(as = "Option<ObjectId>", optional)]
     pub ring_bearer: Option<ObjectId>,
+    /// The dungeon the player is in; public, and left out while they are in none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub dungeon: Option<DungeonView>,
+    /// How many dungeons the player has completed; public, and left out while none.
+    #[serde(default, skip_serializing_if = "is_no_card")]
+    #[ts(as = "Option<u32>", optional)]
+    pub dungeons_completed: u32,
     /// The Auras that enchant the player, in id order; public, and left out while there are none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ObjectId>>", optional)]
@@ -964,6 +1087,11 @@ pub struct TableView {
     pub stack: ZoneView,
     /// The shared exile zone.
     pub exile: ZoneView,
+    /// What waits or lasts without a permanent that shows it, the delayed triggers first; public, and left out while
+    /// there is nothing.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<LastingView>>", optional)]
+    pub lasting: Vec<LastingView>,
     /// Combat in progress.
     pub combat: CombatView,
     /// What combat damage would do, while it is still ahead; derived from public state, so every seat sees the same.

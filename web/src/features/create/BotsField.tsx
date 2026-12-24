@@ -1,6 +1,7 @@
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import type { BotLevel } from '@/net/api'
+import { BOT_LEVELS } from './botLevels'
 
 interface BotsFieldProps {
   /** The bots chosen now. */
@@ -14,14 +15,6 @@ interface BotsFieldProps {
   /** Called with the level chosen. */
   onLevel(level: BotLevel): void
 }
-
-/** The levels a bot plays at, with what each means. */
-const LEVELS: readonly { level: BotLevel; label: string }[] = [
-  { level: 'easy', label: 'Easy — random plays' },
-  { level: 'normal', label: 'Normal — plays sensibly' },
-  { level: 'hard', label: 'Hard — thinks ahead' },
-  { level: 'very_hard', label: 'Very Hard — weighs what you might hold (slower)' },
-]
 
 /** How many of the other seats bots play (none, or from one up to every seat but the creator's) and how well. */
 export function BotsField({ value, most, level, onChange, onLevel }: BotsFieldProps) {
@@ -52,7 +45,7 @@ export function BotsField({ value, most, level, onChange, onLevel }: BotsFieldPr
             value={level}
             onChange={(event) => onLevel(event.target.value as BotLevel)}
           >
-            {LEVELS.map((option) => (
+            {BOT_LEVELS.map((option) => (
               <NativeSelectOption key={option.level} value={option.level}>
                 {option.label}
               </NativeSelectOption>

@@ -158,6 +158,7 @@ function TournamentRow({ tournament }: { tournament: TournamentSummary }) {
 function TournamentListPanel({ client }: { client: TournamentsApi }) {
   const [list, setList] = useState<TournamentSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [tries, setTries] = useState(0)
   useEffect(() => {
     let live = true
     client
@@ -167,13 +168,24 @@ function TournamentListPanel({ client }: { client: TournamentsApi }) {
     return () => {
       live = false
     }
-  }, [client])
+  }, [client, tries])
   if (error !== null) {
     return (
       <Alert variant="destructive">
         <CircleAlertIcon aria-hidden="true" />
         <AlertTitle>Could not load your tournaments</AlertTitle>
         <AlertDescription>{error}</AlertDescription>
+        <div className="col-start-2 mt-2">
+          <Button
+            type="button"
+            onClick={() => {
+              setError(null)
+              setTries((n) => n + 1)
+            }}
+          >
+            Retry
+          </Button>
+        </div>
       </Alert>
     )
   }

@@ -25,6 +25,7 @@ import { UntappedSources } from './UntappedSources'
 import { usePodRoom } from './podRoom'
 import { useSeatNamer } from './names'
 import { BankMark } from './BankMark'
+import { CrownMarks } from './CrownMarks'
 import { CommanderPortrait } from './CommanderPortrait'
 import { LandSummary } from './LandSummary'
 import { ZoomButton } from './boardZoom'
@@ -318,6 +319,8 @@ export const SeatPanel = memo(function SeatPanel({
       {showsPriorityDot(flags.active, flags.priority) ? (
         <PriorityDot label={priorityName(owner, flags.you)} />
       ) : null}
+      {/* A panel's name shares its row with the attacks at the seat, so its crowns stand at the life. */}
+      {line ? <CrownMarks seat={seat} owner={owner} /> : null}
       {away ? <AwayMark /> : null}
       <WaitingMark seat={seat} />
       {line ? <ZoomButton seat={seat} owner={owner} /> : null}
@@ -525,12 +528,13 @@ export const SeatPanel = memo(function SeatPanel({
       {satchel}
       {/* One damage chip is the figure alone; with several each keeps the name of its commander. */}
       <DamageChips chips={chips.damage} density="line" compact={chips.damage.length === 1} />
+      {/* What keeps the seat from acting stands before its counts, so a short row still shows it. */}
+      <PlayerEffectChips owner={owner} player={player} density="line" />
       <TaxChips chips={taxLoose} density="line" compact />
       <PlayerCounterChips owner={owner} player={player} density="line" />
       <RevealedChip owner={owner} player={player} density="line" />
       <RingChip owner={owner} player={player} density="line" />
       <SpeedChip owner={owner} player={player} density="line" />
-      <PlayerEffectChips owner={owner} player={player} density="line" />
       <CompanionChip owner={owner} player={player} />
       <StickerSheetsChip player={player} />
       {counts.attractions > 0 ? (
@@ -582,6 +586,7 @@ export const SeatPanel = memo(function SeatPanel({
             team={team}
             spirit={player.spirit === true}
           />
+          <CrownMarks seat={seat} owner={owner} />
           <SeatForecast seat={seat} />
           <LifeForecast seat={seat} />
         </div>

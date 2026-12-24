@@ -82,6 +82,8 @@ describe('?prompt=pay-hybrid', () => {
     )
     const user = userEvent.setup()
     expect(document.querySelector('[data-decision="PayMana"]')).not.toBeNull()
+    const clear = screen.queryByRole('button', { name: 'Clear, to pay by hand' })
+    if (clear !== null) await user.click(clear)
     const row = screen.getByRole('group', { name: 'Life' })
     expect(within(row).getByText('You have 20 life.')).toBeInTheDocument()
     const switches = within(row).getAllByRole('button')

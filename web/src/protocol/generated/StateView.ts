@@ -3,6 +3,7 @@ import type { CombatForecast } from "./CombatForecast";
 import type { CombatView } from "./CombatView";
 import type { GameResult } from "./GameResult";
 import type { HouseRules } from "./HouseRules";
+import type { LastingView } from "./LastingView";
 import type { ObjectId } from "./ObjectId";
 import type { ObjectView } from "./ObjectView";
 import type { PlayerId } from "./PlayerId";
@@ -77,6 +78,11 @@ stack: ZoneView,
  * The shared exile zone.
  */
 exile: ZoneView, 
+/**
+ * What waits or lasts without a permanent that shows it, the delayed triggers first; public, and left out while
+ * there is nothing.
+ */
+lasting?: Array<LastingView>, 
 /**
  * Combat in progress.
  */

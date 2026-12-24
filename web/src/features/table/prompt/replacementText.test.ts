@@ -14,7 +14,7 @@ const effect = (source: number, ability = 0, shield?: number): ReplacementCandid
 
 describe('replacementSentence', () => {
   it.each([
-    ['Create 2 token(s).', 'Create 2 token(s). Choose which applies first; the others apply after it.'],
+    ['Create 2 tokens.', 'Create 2 tokens. Choose which applies first; the others apply after it.'],
     ['  Draw a card.  ', 'Draw a card. Choose which applies first; the others apply after it.'],
     [
       '',

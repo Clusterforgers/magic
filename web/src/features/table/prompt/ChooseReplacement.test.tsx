@@ -46,6 +46,19 @@ describe('the list', () => {
     },
   )
 
+  it('says what each effect leads to when it applies first, in its row and to a screen reader', () => {
+    const results = ['Create 4 tokens.', 'Create 3 tokens.']
+    const { rows } = mount(effects(2).map((one, at) => ({ ...one, result: results[at] })))
+    rows().forEach((row, at) => {
+      expect(row).toHaveTextContent(`First: ${results[at]}`)
+      expect(row.getAttribute('aria-label')).toContain(must(results[at]))
+    })
+  })
+
+  it('says nothing of results the server gave none for', () => {
+    for (const row of mount(effects(2)).rows()) expect(row).not.toHaveTextContent('First:')
+  })
+
   it('draws the source card as a picture beside its name', () => {
     const { rows } = mount(effects(2))
     for (const row of rows()) expect(row.querySelector('[data-slot="prompt-picture"]')).not.toBeNull()
@@ -59,7 +72,7 @@ describe('the list', () => {
 
 describe('the words', () => {
   it.each([
-    ['Create 2 token(s).', 'Create 2 token(s). Choose which applies first; the others apply after it.'],
+    ['Create 2 tokens.', 'Create 2 tokens. Choose which applies first; the others apply after it.'],
     [
       undefined,
       'Several replacement effects apply to one event. Choose which applies first; the others apply after it.',
@@ -120,7 +133,7 @@ describe('the words', () => {
           id: 7,
           decision: {
             player: 0,
-            kind: { ChooseReplacement: { candidates: effects(2), text: 'Create 1 token(s).' } },
+            kind: { ChooseReplacement: { candidates: effects(2), text: 'Create 1 token.' } },
           },
         },
       }),

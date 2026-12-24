@@ -112,7 +112,7 @@ const replacement =
       id: 1,
       decision: {
         player: view.viewer,
-        kind: { ChooseReplacement: { candidates, text: 'Create 2 token(s).' } },
+        kind: { ChooseReplacement: { candidates, text: 'Create 2 tokens.' } },
       },
     }
   }

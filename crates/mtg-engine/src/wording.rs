@@ -24,6 +24,23 @@ fn article(word: &str) -> &'static str {
     }
 }
 
+/// `noun` as one of its kind: "a creature", "an artifact", "another creature" for "other creature".
+fn one(noun: &str) -> String {
+    match noun.strip_prefix("other ") {
+        Some(rest) => format!("another {rest}"),
+        None => format!("{} {noun}", article(noun)),
+    }
+}
+
+/// `n` of `noun` with its plural: "1 card", "3 cards".
+pub(crate) fn number_of(n: usize, noun: &str) -> String {
+    if n == 1 {
+        format!("1 {noun}")
+    } else {
+        format!("{n} {}", plural(noun))
+    }
+}
+
 fn lower(debug: &impl std::fmt::Debug) -> String {
     format!("{debug:?}").to_lowercase()
 }
@@ -250,12 +267,44 @@ pub(crate) fn phrase(selector: &Selector) -> (String, String) {
             {
                 nouns.push(any_of_noun(any, nonland_said));
             }
+            Pred::AnyOf(any) => nouns.extend(on_the_stack(any)),
             _ => {}
         }
     }
     tail.extend(owner_and_zone(zone, yours, theirs));
+    // "instant or sorcery spell": the type stands before what it is a kind of.
+    nouns.sort_by_key(|noun| noun == "spell");
     adjectives.push(head_noun(&nouns, zone, this));
     (adjectives.join(" "), tail.join(" "))
+}
+
+/// The noun of a list of spells and abilities: "spell or ability", "activated or triggered ability", "instant spell or
+/// sorcery spell"; `None` for a list that holds anything else.
+fn on_the_stack(any: &[Pred]) -> Option<String> {
+    let has = |wanted: AbilityKind| {
+        any.iter()
+            .any(|pred| matches!(pred, Pred::Ability(kind) if *kind == wanted))
+    };
+    if !any
+        .iter()
+        .all(|pred| matches!(pred, Pred::Spell | Pred::Ability(_)))
+    {
+        return None;
+    }
+    let ability = match (has(AbilityKind::Activated), has(AbilityKind::Triggered)) {
+        (true, true) if any.contains(&Pred::Spell) => Some("ability"),
+        (true, true) => Some("activated or triggered ability"),
+        (true, false) => Some("activated ability"),
+        (false, true) => Some("triggered ability"),
+        (false, false) => None,
+    };
+    let words: Vec<&str> = any
+        .contains(&Pred::Spell)
+        .then_some("spell")
+        .into_iter()
+        .chain(ability)
+        .collect();
+    Some(words.join(" or "))
 }
 
 /// The noun of a list of card types and subtypes: "permanent" or "nonland permanent" for the types of a permanent,
@@ -345,7 +394,7 @@ pub(crate) fn subject(selector: &Selector) -> String {
         return "it".to_owned();
     }
     let noun = noun(selector);
-    format!("{} {noun}", article(&noun))
+    one(&noun)
 }
 
 /// Who, as the subject of a verb that takes an "s" after a third person: ("you", "") or ("an opponent", "s").
@@ -465,11 +514,7 @@ pub(crate) fn target_need(target: &TargetSpec) -> (String, TargetZone) {
         .iter()
         .any(|start| bare.starts_with(start))
             || bare.starts_with("any ");
-        if counted {
-            bare
-        } else {
-            format!("{} {bare}", article(&bare))
-        }
+        if counted { bare } else { one(&bare) }
     };
     let place = match zone {
         TargetZone::Stack if !bare.contains("stack") => " on the stack",
@@ -481,9 +526,22 @@ pub(crate) fn target_need(target: &TargetSpec) -> (String, TargetZone) {
     (format!("{bare}{place}"), zone)
 }
 
+/// `words` with "other" ahead of "target", as a card says it: "another target creature", "2 other target creatures".
+fn other_first(words: &str) -> String {
+    match words.strip_prefix("target other ") {
+        Some(rest) => format!("another target {rest}"),
+        None => words.replacen("target other ", "other target ", 1),
+    }
+}
+
 /// A target specification in the words of a card: "target creature you control", "up to two target players",
 /// "any target".
 pub(crate) fn spec(spec: &TargetSpec) -> String {
+    other_first(&spec_words(spec))
+}
+
+/// The words of `spec` with "other" where its selector says it.
+fn spec_words(spec: &TargetSpec) -> String {
     if let Targetable::Another { what, .. } = &spec.what {
         let inner = self::spec(&TargetSpec {
             what: (**what).clone(),
@@ -491,6 +549,9 @@ pub(crate) fn spec(spec: &TargetSpec) -> String {
         });
         return match inner.strip_prefix("any ") {
             Some(rest) => format!("another {rest}"),
+            None if inner.contains("target ") => {
+                other_first(&inner.replacen("target ", "target other ", 1))
+            }
             None => inner.replacen("target", "other target", 1),
         };
     }
@@ -506,7 +567,7 @@ pub(crate) fn spec(spec: &TargetSpec) -> String {
     let several = |head: &str| {
         if any {
             "targets".to_owned()
-        } else if head.contains(" or ") {
+        } else if head.contains(" or ") && !head.ends_with(" spell") {
             join(&format!("target {head}"), &tail)
         } else {
             join(&format!("target {head}s"), &tail)
@@ -1421,7 +1482,7 @@ pub(crate) fn counted(filter: &Selector, count: usize, extra: &str) -> String {
         format!("{tail} {extra}")
     };
     if count == 1 {
-        format!("{} {}", article(&head), join(&head, &tail))
+        one(&join(&head, &tail))
     } else {
         format!("{count} {}", join(&plural(&head), &tail))
     }
@@ -1451,7 +1512,7 @@ fn take_cards(verb: &str, filter: &Selector, count: usize, place: &str) -> Strin
         format!("{head} card")
     };
     let what = if count == 1 {
-        format!("{} {kind}", article(&kind))
+        one(&kind)
     } else {
         format!("{count} {kind}s")
     };
@@ -1555,7 +1616,7 @@ pub(crate) fn search_zones(
         format!("{head} card")
     };
     let what = if most == 1 {
-        format!("{} {}", article(&kind), join(&kind, &tail))
+        one(&join(&kind, &tail))
     } else {
         let several = match kind.strip_prefix("card named ") {
             Some(named) => format!("cards named {named}"),
@@ -1856,12 +1917,31 @@ pub(crate) fn choose_objects(from: &Ref, min: usize, most: usize) -> String {
         Ref::Each(selector) => phrase(selector),
         _ => ("card".to_owned(), String::new()),
     };
-    if most == 1 && min == 1 {
+    if most == 1 {
         let noun = join(&head, &tail);
-        return format!("Choose {} {noun}.", article(&noun));
+        return if min == 1 {
+            format!("Choose {}.", one(&noun))
+        } else {
+            format!("Choose up to one {noun}.")
+        };
     }
     let up_to = if min == most { "" } else { "up to " };
     format!("Choose {up_to}{most} {}.", join(&plural(&head), &tail))
+}
+
+/// What a permanent that enters as a copy asks: "Choose a creature for this to enter as a copy of."
+pub(crate) fn enters_as_copy(of: &Selector) -> String {
+    format!("Choose {} for this to enter as a copy of.", subject(of))
+}
+
+/// What a permanent that enters as others are sacrificed asks: "Choose creatures you control to sacrifice."
+pub(crate) fn sacrifice_as_enters(of: &Selector) -> String {
+    let (head, tail) = phrase(of);
+    let head = match head.strip_prefix("other ") {
+        Some(rest) if head != "other " => format!("other {}", plural(rest)),
+        _ => plural(&head),
+    };
+    format!("Choose any number of {} to sacrifice.", join(&head, &tail))
 }
 
 /// The question of a Two-Headed Giant team whose players' life totals an effect sets to `total` (CR 810.9d).
@@ -2559,7 +2639,7 @@ mod tests {
         r#"{"Each":[{"Type":"Creature"},"Other",{"ControlledBy":"You"},{"Not":"Paired"}]}"#,
         1,
         1,
-        "Choose an other unpaired creature you control."
+        "Choose another unpaired creature you control."
     )]
     fn a_choice_of_objects_asks_for_what_it_takes(
         #[case] from: &str,

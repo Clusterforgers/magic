@@ -139,6 +139,16 @@ impl Delayed {
         self.origin
     }
 
+    /// The triggered ability that waits.
+    pub fn rules(&self) -> &Ability {
+        &self.rules
+    }
+
+    /// The names its rules read, with what they were bound to as it was set up.
+    pub const fn bindings(&self) -> &Bindings {
+        &self.bindings
+    }
+
     /// The event it waits for.
     pub fn pattern(&self) -> Option<&TriggerPattern> {
         match &*self.rules {

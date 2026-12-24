@@ -1,6 +1,5 @@
 // Goal: the precon browser's pure rules hold over tables: the status a deck gets from the server's state and the words of its badge, legality as a warning that never changes it, the release date and commander lines, the search and the set and state filters (accents, several words, newest-first sets), the count line, and the copyable list, which holds one `Name: clause` line for each card that is not Verified and nothing else.
 import { describe, expect, it } from 'vitest'
-import { playRequest } from './play'
 import { board, cardLine, checked, preconItem, preconView } from './fakePrecons'
 import {
   breakdownWords,
@@ -246,19 +245,5 @@ describe('copyList', () => {
 
   it('is empty when every card is Verified', () => {
     expect(copyList(preconView(preconItem(), [cardLine('Forest')]))).toBe('')
-  })
-})
-
-describe('playRequest', () => {
-  it.each([
-    ['a deck with a commander', 'commander', 'commander'],
-    ['a deck without one', 'freeform', 'normal'],
-  ])('%s makes a %s game when the check format is %s', (_, format, game) => {
-    expect(playRequest({ code: 'c18-adaptive-enchantment', format }, '  Ada_L ')).toEqual({
-      format: game,
-      seats: [{ name: 'Ada_L', deck: 'precon:c18-adaptive-enchantment' }, { name: 'Player 2' }],
-      visibility: 'public',
-      held: 1,
-    })
   })
 })

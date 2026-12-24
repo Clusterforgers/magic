@@ -38,12 +38,12 @@ fn mode_words(state: &GameState, spell: ObjectId, chosen: &[usize]) -> Vec<Strin
     let (Some(costs), Some(modal)) = (ModeCosts::of(Some(&rules)), modal_of(&rules)) else {
         return Vec::new();
     };
-    let name = state.object(spell).map(|object| object.card().name.clone());
+    let card = state.object(spell).map(crate::object::GameObject::card);
     chosen
         .iter()
         .filter_map(|index| {
             let cost = costs.label(*index)?;
-            let text = label_of(modal.modes.get(*index)?, name.as_deref());
+            let text = label_of(modal.modes, *index, card);
             Some(mode_paid(cost, text.as_deref()))
         })
         .collect()

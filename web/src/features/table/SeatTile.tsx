@@ -8,6 +8,7 @@ import { LifeFx } from './fx/LifeFx'
 import { LiveManaPool } from './LiveManaPool'
 import { UntappedSources } from './UntappedSources'
 import { useSeatNamer } from './names'
+import { CrownMarks } from './CrownMarks'
 import { DamageChips, TaxChips, useCommanderChips } from './CommanderChips'
 import { useEnchantChips } from './enchantChips'
 import { EnchantChips } from './EnchantChips'
@@ -171,6 +172,7 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
           {showsPriorityDot(flags.active, flags.priority) ? (
             <PriorityDot label={priorityName(name, false)} />
           ) : null}
+          <CrownMarks seat={seat} owner={name} />
           {away ? <AwayMark /> : null}
           <WaitingMark seat={seat} />
         </span>

@@ -1,6 +1,7 @@
 /** Pure grouping of identical permanents into stacks, so a battlefield row draws one box for many of a kind. */
 import type { CounterKind, ObjectId, ObjectView } from '@/protocol/generated'
 import type { CombatRole } from './cardModel'
+import { doingKey } from './doing'
 
 /** A zone whose cards would fall under this many px also merges identical cards that are no lands or tokens. */
 export const GROUP_OTHERS_BELOW = 64
@@ -31,6 +32,11 @@ export type Groupable = Pick<
   | 'face'
   | 'face_down'
   | 'merged'
+  | 'chosen'
+  | 'chosen_secretly'
+  | 'chosen_object'
+  | 'exiled_with'
+  | 'modifiers'
 > & {
   /** The counters on it, by kind. */
   counters?: readonly (readonly [CounterKind, number])[]
@@ -38,6 +44,8 @@ export type Groupable = Pick<
   attachments?: readonly ObjectId[]
   /** What it does in the current combat. One that takes part is never merged, so its marks and lines stay its own. */
   role?: CombatRole | null
+  /** A delayed trigger names it ("sacrifice it at the beginning of the next end step"). */
+  waits?: boolean
 }
 
 /** How `groupPermanents` merges. */
@@ -71,10 +79,12 @@ function countersOf(counters: Groupable['counters']): [string, number][] {
 const attachmentsOf = (attachments: Groupable['attachments']): ObjectId[] =>
   [...(attachments ?? [])].sort((a, b) => a - b)
 
-// Everything a card face shows; the keywords as a set, since the order effects granted them in is no part of the face.
-// Two permanents are interchangeable exactly when this is equal, so a stack never
-// hides a pumped, damaged, equipped or tapped member behind the face of another.
-function faceOf(permanent: Groupable): string {
+/**
+ * Everything a card face shows; the keywords as a set, since the order effects granted them in is no part of the face.
+ * Two permanents are interchangeable exactly when this is equal, so a stack never hides a pumped, damaged, equipped or
+ * tapped member behind the face of another.
+ */
+export function faceOf(permanent: Groupable): string {
   const state = permanent.permanent
   return JSON.stringify([
     permanent.name,
@@ -107,6 +117,7 @@ function faceOf(permanent: Groupable): string {
     state?.solved === true,
     state?.level ?? null,
     state?.phased_out === true,
+    doingKey(permanent, permanent.waits === true),
   ])
 }
 

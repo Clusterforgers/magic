@@ -77,9 +77,9 @@ describe('Escape that belongs to something else', () => {
     expect(answer).not.toHaveBeenCalled()
   })
 
-  it('pressed in the X field still backs out', () => {
-    const { answer } = renderDecision(kindOf('x'))
-    fireEvent.keyDown(screen.getByRole('spinbutton'), { key: 'Escape' })
+  it('pressed in a number field still backs out', () => {
+    const { answer } = renderDecision(kindOf('divide'))
+    fireEvent.keyDown(must(screen.getAllByRole('spinbutton')[0]), { key: 'Escape' })
     expect(answer.mock.calls).toEqual([['Undo']])
   })
 })

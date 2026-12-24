@@ -1,5 +1,5 @@
 import { CircleAlertIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -13,7 +13,14 @@ import { describeDeckError } from './errors'
 import { DEFAULT_FORMAT, formatLabel, importSummary } from './format'
 import { ImportCheck } from './ImportCheck'
 import { ImportNotes } from './ImportNotes'
-import { fileProblem, listProblem, nameFromCommanders, nameFromFile, nameProblem } from './rules'
+import {
+  fileProblem,
+  listProblem,
+  nameFromCommanders,
+  nameFromFile,
+  nameProblem,
+  replaceCardName,
+} from './rules'
 
 // Whole class names, so Tailwind can see them. The same edge, fill and focus as `Input`, for a block of lines.
 const TEXTAREA =
@@ -50,7 +57,7 @@ function Failure({ message }: { message: string }) {
 /**
  * "Import deck" in two steps. First a pasted list or a chosen file and a format; the server reads it (nothing is saved)
  * and detects the kind of list. Then the review: what was read, how far the game runs it and what it breaks in the
- * format, what was left out or not found, and the name to save the deck under.
+ * format, what was left out or not found (a misspelled line is corrected in place), and the name to save the deck under.
  */
 export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
   const [open, setOpen] = useState(true)
@@ -65,6 +72,9 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
   const [formError, setFormError] = useState<string | null>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
+  const reviewRef = useRef<HTMLFormElement>(null)
+  // How many lines were corrected from the review.
+  const [fixes, setFixes] = useState(0)
 
   async function choose(event: ChangeEvent<HTMLInputElement>): Promise<void> {
     const file = event.target.files?.[0]
@@ -93,6 +103,42 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
     }
   }
 
+  // The button that was pressed is gone with its line: the focus goes to the next line to fix, else to the name.
+  useEffect(() => {
+    if (fixes === 0) return
+    const next = reviewRef.current?.querySelector<HTMLElement>('[data-use]') ?? nameRef.current
+    next?.focus()
+  }, [fixes])
+
+  /** The way to correct a line of the list from the review: the list is changed and read again. */
+  const correctedTo = (from: string) =>
+    replaceCardName(text, from, '') === null
+      ? null
+      : (to: string): void => {
+          const next = replaceCardName(text, from, to)
+          if (next === null || pending) return
+          setText(next)
+          setFormError(null)
+          setPending(true)
+          void readList(next)
+            .then((read) => read && setFixes((count) => count + 1))
+            .finally(() => setPending(false))
+        }
+
+  /** Asks the server to read `list` and shows its review; false after a failure, which is shown. */
+  async function readList(list: string): Promise<boolean> {
+    try {
+      const result = await api.importList({ text: list, source: null, format })
+      // A file name comes first; a pasted list has none, so its commanders name it.
+      setName((current) => (current !== '' ? current : suggested || nameFromCommanders(result.cards)))
+      setStep({ kind: 'review', result, report: await checked(result) })
+      return true
+    } catch (error) {
+      setFormError(describeDeckError(error))
+      return false
+    }
+  }
+
   async function read(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
     if (pending) return
@@ -104,16 +150,8 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
       return
     }
     setPending(true)
-    try {
-      const result = await api.importList({ text, source: null, format })
-      // A file name comes first; a pasted list has none, so its commanders name it.
-      setName((current) => (current !== '' ? current : suggested || nameFromCommanders(result.cards)))
-      setStep({ kind: 'review', result, report: await checked(result) })
-    } catch (error) {
-      setFormError(describeDeckError(error))
-    } finally {
-      setPending(false)
-    }
+    await readList(text)
+    setPending(false)
   }
 
   async function save(event: FormEvent<HTMLFormElement>, result: ImportResult): Promise<void> {
@@ -216,6 +254,7 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
           </form>
         ) : (
           <form
+            ref={reviewRef}
             noValidate
             aria-busy={pending}
             className="grid gap-4"
@@ -227,7 +266,7 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
             </div>
             {formError === null ? null : <Failure message={formError} />}
             {step.result.cards.length === 0 ? null : <ImportCheck report={step.report} />}
-            <ImportNotes result={step.result} />
+            <ImportNotes result={step.result} busy={pending} correctedTo={correctedTo} />
             {step.result.cards.length === 0 ? (
               <Alert variant="destructive" role="status">
                 <CircleAlertIcon aria-hidden="true" />

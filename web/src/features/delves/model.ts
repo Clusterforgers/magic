@@ -219,8 +219,7 @@ export function nextStep(view: DelveView): string {
     return 'The boss is behind you. Choose the camp the party rests at before the next boss.'
   if (status === 'Room' && view.run.descending)
     return "Take the final boss's loot below. When every hero has answered, the party descends to the next floor."
-  if (status === 'Room')
-    return 'Take your pick below. When every hero has answered, the party moves on: after a boss it votes for a camp, after a camp it faces the next boss.'
+  if (status === 'Room') return 'Take your pick. The party moves on when every hero has answered.'
   if (status === 'FloorCleared')
     return 'The final boss fell. Bank the win to end the run in victory, or descend to a harder floor.'
   if (status === 'Victory' || status === 'Defeat' || status === 'Abandoned') return ''

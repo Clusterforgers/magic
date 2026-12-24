@@ -310,6 +310,8 @@ const PLAYER_FIELDS: Record<string, string> = {
   commander_damage: 'Commander damage',
   commander_lethal: 'Commander damage',
   companion: 'Companion',
+  dungeon: 'Dungeon',
+  dungeons_completed: 'Dungeon',
 }
 
 const PLAIN_PLAYER_FIELDS = names(

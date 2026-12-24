@@ -10,6 +10,13 @@ interface ReadyBarProps extends ReadyFacts {
   children?: ReactNode
 }
 
+/** Brings the deck chooser to the top of the window and moves the focus to its heading, which opens no keyboard. */
+function showDecks(): void {
+  const title = document.getElementById('deck-title')
+  title?.scrollIntoView({ block: 'start' })
+  title?.focus({ preventScroll: true })
+}
+
 /**
  * The seat's Ready button with the words that say why it is off or what it does, always in the window: stuck to the
  * bottom of the page on a phone and under the deck on a wide page, so the player never scrolls to find it.
@@ -35,6 +42,12 @@ export function ReadyBar({ onToggle, children, ...facts }: ReadyBarProps) {
         >
           {state.label}
         </Button>
+        {/* On a phone the decks are below the seats and the invite: one press goes there. */}
+        {facts.needsDeck ? (
+          <Button type="button" size="lg" className="min-[1000px]:hidden" onClick={showDecks}>
+            Choose a deck
+          </Button>
+        ) : null}
         <p
           id="ready-reason"
           data-slot="ready-hint"

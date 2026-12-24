@@ -13,6 +13,7 @@ import type { ZoneKey } from './podFigures'
 import { usePreviewStore } from './preview'
 import { useLegalCount } from './prompt/marks'
 import { TopFace } from './TopFace'
+import { useClosesOnPlay } from './useClosesOnPlay'
 
 /** The zones whose cards a pod lists in a dialog: the public ones, and another seat's hand the viewer sees (a teammate's). */
 export type ListedZone = Extract<ZoneKey, 'hand' | 'graveyard' | 'exile' | 'command' | 'satchel'>
@@ -35,20 +36,19 @@ function LegalLine({ ids }: { ids: readonly ObjectId[] }) {
   return legal === 0 ? null : <> {legalWords(legal)}.</>
 }
 
-/** The list of every card of a zone, most recent first, in a dialog. */
+/** The list of every card of a zone, most recent first, in a dialog, which closes once a card in it is played. */
 export function ZoneDialog({ zone, owner, ids, marks, open, onOpenChange }: ZoneDialogProps) {
   const preview = usePreviewStore()
   const name = ZONE_NAME[zone].toLowerCase()
+  const change = (next: boolean): void => {
+    onOpenChange(next)
+    // A card previewed from inside the list would otherwise stay up behind the closed dialog.
+    if (!next) preview.dismiss()
+  }
+  const closes = useClosesOnPlay(open, () => change(false))
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next)
-        // A card previewed from inside the list would otherwise stay up behind the closed dialog.
-        if (!next) preview.dismiss()
-      }}
-    >
-      <DialogContent>
+    <Dialog open={open} onOpenChange={change}>
+      <DialogContent {...closes}>
         <DialogTitle>
           {owner}&rsquo;s {name}
         </DialogTitle>

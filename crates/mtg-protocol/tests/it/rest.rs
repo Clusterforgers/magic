@@ -283,6 +283,7 @@ fn listing() -> MyGames {
                 result: Some(GameResult::Team(0)),
                 reason: None,
                 team: Some(0),
+                deck: Some("Goblins".into()),
             },
             MyGame {
                 game: "5f2b9c1e-0000-4000-8000-000000000002".into(),
@@ -294,6 +295,7 @@ fn listing() -> MyGames {
                 result: None,
                 reason: None,
                 team: None,
+                deck: None,
             },
             MyGame {
                 game: "5f2b9c1e-0000-4000-8000-000000000003".into(),
@@ -308,6 +310,7 @@ fn listing() -> MyGames {
                         .into(),
                 ),
                 team: None,
+                deck: None,
             },
         ],
     }
@@ -332,6 +335,7 @@ fn the_game_list_has_the_documented_wire_shape() {
                 "result": {"Team": 0},
                 "reason": null,
                 "team": 0,
+                "deck": "Goblins",
             },
             {
                 "game": "5f2b9c1e-0000-4000-8000-000000000002",

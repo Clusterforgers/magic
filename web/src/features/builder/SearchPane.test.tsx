@@ -302,3 +302,21 @@ describe('targets', () => {
     expect(pane.getByRole('button', { name: /Next/ })).toHaveClass('pointer-coarse:h-11')
   })
 })
+
+describe('the filters on a phone', () => {
+  it('stand behind one button that says how many are set and keeps them set while folded', async () => {
+    const { user } = await renderBuilder()
+    const fold = within(searchPane()).getByRole('button', { name: 'Filters' })
+    const bar = document.getElementById(fold.getAttribute('aria-controls') ?? '') as HTMLElement
+    expect(fold).toHaveAttribute('aria-expanded', 'false')
+    expect(bar).toHaveClass('max-sm:hidden')
+    await user.click(fold)
+    expect(fold).toHaveAttribute('aria-expanded', 'true')
+    expect(bar).not.toHaveClass('max-sm:hidden')
+    await user.type(within(bar).getByLabelText('Type'), 'elf')
+    await user.click(fold)
+    expect(fold).toHaveTextContent('Filters (1)')
+    expect(bar).toHaveClass('max-sm:hidden')
+    expect(within(bar).getByLabelText('Type')).toHaveValue('elf')
+  })
+})

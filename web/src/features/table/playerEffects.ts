@@ -5,14 +5,27 @@
  */
 import type { Color, ObjectId, ObjectView, PlayerEffect, PlayerId, PlayerView } from '@/protocol/generated'
 import { abilityText } from './cardModel'
+import { durationWords } from './doing'
 import { joinWords } from './eventText'
+import { dungeonWords } from './standing'
 
 /** Whether an effect helps the seat, hinders it, or neither. */
 export type EffectTone = 'help' | 'hinder' | 'neutral'
 
 /** The icon of an effect's chip, by kind. */
 export type EffectIcon =
-  'shield' | 'ban' | 'heart' | 'eye' | 'hand' | 'land' | 'emblem' | 'keyword' | 'spirit' | 'boss'
+  | 'shield'
+  | 'ban'
+  | 'heart'
+  | 'eye'
+  | 'hand'
+  | 'land'
+  | 'emblem'
+  | 'keyword'
+  | 'spirit'
+  | 'boss'
+  | 'city'
+  | 'dungeon'
 
 /** One effect on a seat as its chip shows it. */
 export interface EffectFacts {
@@ -242,17 +255,46 @@ export function campaignFacts(
   return facts
 }
 
-/** Every effect on the seat: the campaign states, the emblems, then the rules in force. */
+/** The city's blessing and the dungeon of a seat. */
+export function designationFacts(player: PlayerView, owner: string): EffectFacts[] {
+  const facts: EffectFacts[] = []
+  if (player.citys_blessing === true)
+    facts.push({
+      key: 'CitysBlessing',
+      icon: 'city',
+      label: 'Blessing',
+      tone: 'help',
+      detail: `${owner} has the city's blessing for the rest of the game.`,
+    })
+  if (player.dungeon !== undefined)
+    facts.push({
+      key: 'Dungeon',
+      icon: 'dungeon',
+      label: player.dungeon.room,
+      tone: 'neutral',
+      detail: dungeonWords(owner, player.dungeon),
+    })
+  return facts
+}
+
+// What keeps a player from acting comes first: a row that is cut short still shows it.
+const FIRST: readonly EffectTone[] = ['hinder', 'help', 'neutral']
+
+/** Every effect on the seat: the campaign states, the rules in force, those that hinder first, the designations, then the emblems. */
 export function seatEffects(
   player: PlayerView,
   objects: Readonly<Record<ObjectId, ObjectView>>,
   owner: string,
   nameOf?: (seat: PlayerId) => string,
 ): EffectFacts[] {
+  const rules = (player.effects ?? []).map((effect) =>
+    sourcedFacts(effectFacts(effect, owner), effect, player, nameOf),
+  )
   return [
     ...campaignFacts(player, owner, nameOf),
+    ...rules.sort((a, b) => FIRST.indexOf(a.tone) - FIRST.indexOf(b.tone)),
+    ...designationFacts(player, owner),
     ...emblemFacts(player, objects, owner),
-    ...(player.effects ?? []).map((effect) => sourcedFacts(effectFacts(effect, owner), effect, player)),
   ]
 }
 
@@ -265,11 +307,41 @@ export function effectSources(effect: PlayerEffect, player: PlayerView): string[
   return [...new Set(names)]
 }
 
-// The detail ends with what brings the effect, so the pod tells each change by its source.
-function sourcedFacts(facts: EffectFacts, effect: PlayerEffect, player: PlayerView): EffectFacts {
+/** What the effects that `source` set on the players for a while do, in sentences, each once. */
+export function lastingDetails(
+  source: string,
+  players: readonly PlayerView[],
+  nameOf: (seat: PlayerId) => string,
+): string[] {
+  const lines = players.flatMap((player) =>
+    (player.sources ?? [])
+      .filter((entry) => entry.source === source && entry.duration !== undefined)
+      .map((entry) => effectFacts(entry.effect, nameOf(player.seat)).detail),
+  )
+  return [...new Set(lines)]
+}
+
+// The detail ends with what brings the effect and until when, so the pod tells each change by its source.
+function sourcedFacts(
+  facts: EffectFacts,
+  effect: PlayerEffect,
+  player: PlayerView,
+  nameOf: (seat: PlayerId) => string = (seat) => `Seat ${seat}`,
+): EffectFacts {
   const from = effectSources(effect, player)
   if (from.length === 0) return facts
-  return { ...facts, from, detail: `${facts.detail} From ${joinWords(from)}.` }
+  const key = JSON.stringify(effect)
+  const lasts = new Set(
+    (player.sources ?? [])
+      .filter((entry) => JSON.stringify(entry.effect) === key)
+      .map((entry) =>
+        entry.duration === undefined
+          ? ''
+          : `, ${durationWords(entry.duration, entry.by, { name: nameOf, viewer: null })}`,
+      ),
+  )
+  const until = lasts.size === 1 ? ([...lasts][0] ?? '') : ''
+  return { ...facts, from, detail: `${facts.detail} From ${joinWords(from)}${until}.` }
 }
 
 /**

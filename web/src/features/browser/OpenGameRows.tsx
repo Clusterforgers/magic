@@ -188,7 +188,7 @@ function GameArt({ game, seats, dim }: { game: LobbyGame; seats: SeatCommanders[
       aria-hidden="true"
       data-slot="game-art"
       className={cn(
-        'relative flex h-24 shrink-0 overflow-hidden bg-linear-to-b from-felt to-felt-rim sm:h-28',
+        'relative flex h-16 shrink-0 overflow-hidden bg-linear-to-b from-felt to-felt-rim sm:h-28',
         dim && 'opacity-60 grayscale-[0.4]',
       )}
     >

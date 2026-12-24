@@ -107,7 +107,7 @@ describe('/join/$code', () => {
     expect(screen.queryByRole('button', { name: 'Join game' })).not.toBeInTheDocument()
     expect(app.rest.calls.filter((call) => call.url === '/api/join')).toEqual([])
     expect(inPage().getByRole('link', { name: 'Play' })).toHaveAttribute('href', '/')
-    expect(inPage().getByRole('link', { name: 'Create a game' })).toHaveAttribute('href', '/new')
+    expect(inPage().getByRole('link', { name: 'Create game' })).toHaveAttribute('href', '/new')
   })
 
   describe('a code no open game has', () => {
@@ -128,7 +128,7 @@ describe('/join/$code', () => {
       const app = await visit('/join/k7m2-9qxa', { join: gone })
       await guestJoins(app)
       await screen.findByRole('alert')
-      await app.user.click(inPage().getByRole('link', { name: 'Create a game' }))
+      await app.user.click(inPage().getByRole('link', { name: 'Create game' }))
       expect(await screen.findByRole('form', { name: 'Create a game' })).toBeInTheDocument()
       expect(here(app)).toBe('/new')
     })

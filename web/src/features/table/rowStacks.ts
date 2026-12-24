@@ -88,13 +88,15 @@ function stacksOfRows(rows: BattlefieldRows, objects: Objects, view: StateView):
         objects,
       ),
     )
+  const waiting = new Set((view.lasting ?? []).flatMap((entry) => entry.about ?? []))
   const permanents = (row: RowKind): Groupable[] => {
     const list: Groupable[] = []
     for (const id of rows[row]) {
       const object = objects[id]
       if (object === undefined || isTucked(objects, id)) continue
       const role = combatRoleOf(view.combat, id)
-      list.push(role === null ? object : { ...object, role })
+      const waits = waiting.has(id)
+      list.push(role === null && !waits ? object : { ...object, role, waits })
     }
     return list
   }

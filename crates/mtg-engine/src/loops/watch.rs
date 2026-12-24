@@ -40,7 +40,7 @@ impl How {
                     could_act: options.can_act,
                 }
             }
-            (DecisionKind::Priority(_), _) => How::Chose,
+            (DecisionKind::Priority(_), _) | (_, Answer::Back(_)) => How::Chose,
             _ if crate::choose::sole_answer(state, decision).is_some() => How::Forced,
             _ => How::Chose,
         }

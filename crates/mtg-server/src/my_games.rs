@@ -114,12 +114,13 @@ fn view(game: UserGame) -> Option<MyGame> {
         result: game.result,
         reason,
         team,
+        deck: game.deck,
     })
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a stored game becomes the wire shape with the user's own seat split from the others in seat order, each seat's team at a table with teams, a result only where there is one, a reason only on a failed game (a plain one when none was kept), and games that were dropped are never shown.
+    //! Goal: a stored game becomes the wire shape with the user's own seat split from the others in seat order, each seat's team at a table with teams, the user's own deck by name, a result only where there is one, a reason only on a failed game (a plain one when none was kept), and games that were dropped are never shown.
     use mtg_core::teams::{TeamMode, Teams};
     use mtg_engine::state::GameResult;
     use rstest::rstest;
@@ -151,6 +152,7 @@ mod tests {
             reason: matches!(status, RecordStatus::Failed).then(|| STORED.to_owned()),
             seats,
             teams: None,
+            deck: None,
         }
     }
 
@@ -244,6 +246,15 @@ mod tests {
             reason,
             "This game could not be restored, so it cannot continue."
         );
+    }
+
+    #[rstest]
+    #[case::chosen(Some("Goblins"))]
+    #[case::none_yet(None)]
+    fn the_users_own_deck_is_named_once_there_is_one(#[case] deck: Option<&str>) {
+        let mut stored = game(RecordStatus::Lobby, 0, vec![seat(0, "Ann", None)]);
+        stored.deck = deck.map(str::to_owned);
+        assert_eq!(view(stored).unwrap().deck.as_deref(), deck);
     }
 
     #[test]

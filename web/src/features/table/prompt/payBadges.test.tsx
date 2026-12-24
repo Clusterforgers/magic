@@ -1,4 +1,4 @@
-// Goal: a payment lays nothing out until "Pay for me" is pressed; then the sources it proposes draw dashed and turned with "pays U" on the board, and a change by hand takes those marks away; `paysWords` names what a source pays.
+// Goal: a payment opens laid out: the sources it proposes draw dashed and turned with "pays U" on the board, and a change by hand takes those marks away; `paysWords` names what a source pays.
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -26,14 +26,12 @@ function table() {
 const marks = (): string => document.querySelector('[data-slot="ask-marks"]')?.textContent ?? ''
 
 describe('the proposed payment on the board', () => {
-  it('lays nothing out until Pay for me, then marks its sources dashed and turned with what they pay', async () => {
+  it('marks the sources of the payment it opens with, dashed and turned with what they pay, until it is changed by hand', async () => {
     const user = table()
-    expect(marks()).not.toContain('pays ')
-    await user.click(screen.getByRole('button', { name: 'Pay for me' }))
     expect(marks()).toMatch(/content:'pays [WUBRGC]+'/)
     expect(marks()).toContain('dashed')
-    expect(marks()).toContain('rotate:-8deg')
-    await user.click(must(screen.getAllByRole('button', { name: 'Undo the last choice' })[0]))
+    expect(marks()).toContain('rotate:-4deg')
+    await user.click(must(screen.getAllByRole('button', { name: 'Clear, to pay by hand' })[0]))
     expect(marks()).not.toContain('pays ')
   })
 })
@@ -47,5 +45,8 @@ describe('paysWords', () => {
     ['Colorless', 1, 'pays C'],
   ] as const)('names %s ×%s as %s', (produces, count, words) => {
     expect(paysWords(option(produces, count))).toBe(words)
+  })
+  it.each(['sacrifice', 'exile'] as const)('says that a source is used up by a %s', (how) => {
+    expect(paysWords({ ...option('Green'), [how]: true })).toBe('used up, pays G')
   })
 })

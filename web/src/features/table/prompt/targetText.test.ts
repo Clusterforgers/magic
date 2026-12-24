@@ -15,7 +15,7 @@ import {
   totalWords,
 } from './targetText'
 
-const NAMES = ['Ana', 'Bo', 'Cy']
+const NAMES = ['Ana', 'Bo', 'Cy', 'You']
 const seatName = (seat: number): string => NAMES[seat] ?? `Seat ${seat + 1}`
 const object = (id: number, counter = 0): Target => ({ Object: { id, counter } })
 
@@ -39,6 +39,16 @@ describe('targetsSentence', () => {
       'nothing chosen',
       { ...asked, min: 1, max: 1, chosen: 0 },
       'Lightning Bolt: choose target creature or planeswalker.',
+    ],
+    [
+      'what happens to the target',
+      { ...asked, question: 'Deal 3 damage to any target.', min: 1, max: 1, chosen: 0 },
+      'Lightning Bolt: Deal 3 damage to any target.',
+    ],
+    [
+      'a question and one of two chosen',
+      { ...asked, question: 'Exile two target creatures.', min: 2, max: 2, chosen: 1 },
+      'Lightning Bolt: 1 of 2 targets chosen. Choose 1 more.',
     ],
     [
       'no words from the engine',
@@ -112,6 +122,11 @@ describe('objectWords', () => {
       'a card in a graveyard',
       card({ zone: { Graveyard: 1 }, owner: 1 }),
       "Grizzly Bears 2/2 (in Bo's graveyard)",
+    ],
+    [
+      "a card in the reader's own graveyard",
+      card({ zone: { Graveyard: 3 } }),
+      'Grizzly Bears 2/2 (in your graveyard)',
     ],
     ['a card in a hand', card({ zone: { Hand: 0 } }), "Grizzly Bears 2/2 (in Ana's hand)"],
     ['a card in a library', card({ zone: { Library: 2 } }), "Grizzly Bears 2/2 (in Cy's library)"],

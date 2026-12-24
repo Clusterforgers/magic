@@ -114,7 +114,7 @@ describe('a Room with two locked doors', () => {
       `Unlock ${ENTRYWAY}`,
       `Unlock ${ROTUNDA}`,
     ])
-    expect(items().map((item) => item.textContent)).toEqual([
+    expect(items().map((item) => item.textContent?.replace(/^\d/, ''))).toEqual([
       `Unlock ${ENTRYWAY}Pay {1}{W}`,
       `Unlock ${ROTUNDA}Pay {2}{W}`,
     ])

@@ -95,10 +95,21 @@ export const SCREENS = [
     weight: 2,
     dev: true,
     path: '/dev/precons',
-    steps: [
-      'button Play Arcane Wizardry',
-      'css [role="dialog"] input = Ada',
-      'css [role="dialog"] button:text-is("Play")',
+    ways: [
+      {
+        name: 'a name, then the lobby',
+        until: 'f0fcbfc7',
+        steps: [
+          'button Play Arcane Wizardry',
+          'css [role="dialog"] input = Ada',
+          'css [role="dialog"] button:text-is("Play")',
+        ],
+      },
+      {
+        name: 'the opponents are chosen before the game',
+        since: 'f0fcbfc7',
+        steps: ['button Play Arcane Wizardry', 'css [role="dialog"] input = Ada', 'button Start game'],
+      },
     ],
     also: ['css main input'],
     fewest: { clicks: 3, questions: 2 },
@@ -135,7 +146,19 @@ export const SCREENS = [
     weight: 1,
     dev: true,
     path: '/dev/decks',
-    steps: ['button Delete Kitchen Table Elves', 'button Delete deck'],
+    ways: [
+      {
+        name: 'a button in the row',
+        until: 'f0fcbfc7',
+        steps: ['button Delete Kitchen Table Elves', 'button Delete deck'],
+      },
+      {
+        name: 'a phone keeps it behind More',
+        since: 'f0fcbfc7',
+        steps: ['button Delete Kitchen Table Elves', 'button Delete deck'],
+        touch: ['button More for Kitchen Table Elves', 'menuitem Delete*', 'button Delete deck'],
+      },
+    ],
     fewest: { clicks: 2, questions: 2 },
     done: async ({ page }) =>
       (await page.getByRole('link', { name: 'Edit Kitchen Table Elves' }).count()) === 0,

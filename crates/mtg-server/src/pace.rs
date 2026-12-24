@@ -994,6 +994,7 @@ mod tests {
             total: None,
             paid: Box::default(),
             mode: None,
+            divide: None,
         })
     }
 
@@ -1013,6 +1014,7 @@ mod tests {
             total: None,
             paid: Box::default(),
             mode: None,
+            divide: None,
         })
     }
 
@@ -1043,9 +1045,10 @@ mod tests {
                     ability: 0,
                     shield: None,
                     text: String::new(),
+                    result: String::new(),
                 })
                 .collect(),
-            text: "Create 2 token(s).".into(),
+            text: "Create 2 tokens.".into(),
         })
     }
 

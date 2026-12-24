@@ -114,7 +114,7 @@ function GamesTable({ games, now, stale, removing, onRemove }: GameRowsProps) {
             Result
           </th>
           <th scope="col" className={HEAD}>
-            Your seat
+            Your deck
           </th>
           <th scope="col" className={HEAD}>
             Started
@@ -149,8 +149,11 @@ function GamesTable({ games, now, stale, removing, onRemove }: GameRowsProps) {
                   <span className="block max-w-md [overflow-wrap:anywhere]">{result}</span>
                 )}
               </td>
-              <td className={cn(CELL, '[overflow-wrap:anywhere] text-muted-foreground')}>
-                {game.name}, seat {game.seat + 1}
+              <td className={cn(CELL, '[overflow-wrap:anywhere]', stale && 'text-muted-foreground')}>
+                {game.deck === undefined ? null : <span className="block">{game.deck}</span>}
+                <span className="block text-xs text-muted-foreground">
+                  {game.name}, seat {game.seat + 1}
+                </span>
               </td>
               <td className={cn(CELL, 'whitespace-nowrap text-muted-foreground')}>
                 <Age game={game} now={now} />
@@ -195,7 +198,8 @@ function GamesList({ games, now, stale, removing, onRemove }: GameRowsProps) {
               </p>
               {result === null ? null : <p className="text-sm font-medium">{result}</p>}
               <p className="text-sm [overflow-wrap:anywhere] text-muted-foreground">
-                You play {game.name} in seat {game.seat + 1}.
+                {game.deck === undefined ? '' : `${game.deck} · `}
+                {game.name}, seat {game.seat + 1}
               </p>
             </div>
             <Action game={game} removing={removing} onRemove={onRemove} />

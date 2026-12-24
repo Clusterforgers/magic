@@ -44,4 +44,8 @@ reason: string | null,
 /**
  * The user's own seat's team, counted from 0, so a team's win counts for its members; left out without teams.
  */
-team?: number, };
+team?: number, 
+/**
+ * The name of the deck the user's own seat plays; left out before one is chosen.
+ */
+deck?: string, };

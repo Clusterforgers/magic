@@ -9,13 +9,14 @@ import { Loading } from '@/components/Loading'
 import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth, useAuthStore } from '@/features/auth/context'
 import { accountErrorText } from '@/features/auth/errors'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn } from '@/lib/utils'
 import type { MyGame } from '@/protocol/generated'
-import { gamesText } from './format'
+import { FIND_FROM_GAMES, findGames, gamesText } from './format'
 import { GameRows } from './GameRows'
 
 /** How often the "2 minutes ago" texts are brought up to date, in milliseconds. */
@@ -68,6 +69,7 @@ export function MyGamesPage({ clock = Date.now }: { clock?: () => number }) {
   // The failed game being taken off the list, and why the last removal did not work.
   const [removing, setRemoving] = useState<string | null>(null)
   const [removeError, setRemoveError] = useState<string | null>(null)
+  const [typed, setTyped] = useState('')
   const now = clock()
 
   useEffect(() => {
@@ -127,6 +129,9 @@ export function MyGamesPage({ clock = Date.now }: { clock?: () => number }) {
   const failed = games.status === 'failed'
   // A failed reload keeps the rows it had, dimmed, beside the error.
   const stale = failed && games.games.length > 0
+  // A search only counts while its field is in the page.
+  const findable = games.games.length >= FIND_FROM_GAMES
+  const found = findGames(games.games, findable ? typed : '')
   return (
     <Page>
       <Header />
@@ -134,8 +139,22 @@ export function MyGamesPage({ clock = Date.now }: { clock?: () => number }) {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {/* A status that is always in the page, so a change of its words is announced. */}
         <p role="status" className="text-sm text-muted-foreground">
-          {first || (failed && games.games.length === 0) ? '' : gamesText(games.games.length)}
+          {first || (failed && games.games.length === 0)
+            ? ''
+            : found.length === games.games.length
+              ? gamesText(found.length)
+              : `${found.length} of ${gamesText(games.games.length)}`}
         </p>
+        {findable ? (
+          <Input
+            type="search"
+            aria-label="Search your games"
+            placeholder="Player, state or result"
+            value={typed}
+            className="order-last basis-full sm:order-none sm:ml-auto sm:max-w-xs sm:basis-auto"
+            onChange={(event) => setTyped(event.target.value)}
+          />
+        ) : null}
         <Button type="button" variant="outline" size="sm" loading={busy} onClick={reload}>
           {busy ? null : <RefreshCwIcon aria-hidden="true" />}
           Refresh
@@ -194,7 +213,20 @@ export function MyGamesPage({ clock = Date.now }: { clock?: () => number }) {
         </EmptyState>
       ) : null}
 
-      {games.games.length > 0 ? (
+      {games.games.length > 0 && found.length === 0 ? (
+        <EmptyState
+          title="No games match"
+          action={
+            <Button type="button" variant="outline" onClick={() => setTyped('')}>
+              Clear search
+            </Button>
+          }
+        >
+          Search looks at the players, the state and the result.
+        </EmptyState>
+      ) : null}
+
+      {found.length > 0 ? (
         <div
           role="region"
           aria-label="Your games"
@@ -204,7 +236,7 @@ export function MyGamesPage({ clock = Date.now }: { clock?: () => number }) {
           // `relative` so the screen-reader-only words of a row scroll with the list: left to the page they extend it.
           className="surface relative min-h-0 overflow-y-auto overscroll-contain"
         >
-          <GameRows games={games.games} now={now} stale={stale} removing={removing} onRemove={remove} />
+          <GameRows games={found} now={now} stale={stale} removing={removing} onRemove={remove} />
         </div>
       ) : null}
     </Page>

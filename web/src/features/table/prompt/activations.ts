@@ -96,11 +96,14 @@ function usable(object: ObjectView, seat: PlayerId): boolean {
   return false
 }
 
-/** The line and the effect of an ability in the card's words; a placeholder where the server gave none. */
-function wording(ref: AbilityRef, worded: ActivatedView | undefined): Pick<Play, 'label' | 'detail'> {
-  if (worded === undefined) return { label: `Activated ability ${ref.ability + 1}` }
+/** The line of an ability the server has no words for. */
+const NO_WORDS = 'Use an ability of this card'
+
+/** The line and the effect of an ability in the card's words; what a press does where the server gave none, never its place. */
+function wording(worded: ActivatedView | undefined): Pick<Play, 'label' | 'detail'> {
+  if (worded === undefined) return { label: NO_WORDS }
   const full = worded.cost === '' ? worded.effect : `${worded.cost}: ${worded.effect}`
-  if (worded.unworded === true) return { label: worded.effect }
+  if (worded.keyword !== undefined && worded.unworded === true) return { label: worded.keyword }
   if (worded.keyword !== undefined) return { label: worded.keyword, detail: full }
   return { label: full }
 }
@@ -125,7 +128,7 @@ export function abilityLine(ref: AbilityRef, object: ObjectView | undefined): st
   const worded = object?.activated?.find(
     (entry) => entry.ability !== undefined && sameAbility(entry.ability, ref),
   )
-  return wording(ref, worded).label
+  return wording(worded).label
 }
 
 /** Tells the unlocking of a door of a Room apart from its other plays. */
@@ -218,11 +221,11 @@ export function abilityPlays(
       (entry) => entry.ability !== undefined && sameAbility(entry.ability, ref),
     )
     if (worded?.mana === true && worded.announced !== true) continue
-    const { label, detail } = wording(ref, worded)
+    const { label, detail } = wording(worded)
     add(ref.object, {
       key: abilityKey(ref),
       label,
-      words: `Activate ${spoken(label)}`,
+      words: label === NO_WORDS ? 'Activate an ability of this card' : `Activate ${spoken(label)}`,
       cue: abilityCue(worded),
       action: { Activate: ref },
       ...(detail === undefined ? {} : { detail }),
@@ -266,8 +269,10 @@ function specialActions(options: PriorityOptions): Special[] {
     ...(options.plottable ?? []).map((id): Special => [id, 'Plot', { Plot: id }]),
     ...(options.r120_discardable ?? []).map((id): Special => [id, 'Discard', { R120Discard: id }]),
     ...(options.turnable ?? []).map((id): Special => [id, 'Turn face up', { TurnFaceUp: id }]),
+    // A prepared permanent is listed with its spell face alone; the faces of a castable card (an adventure, a split
+    // card's half) are asked by its cast.
     ...(options.faces ?? [])
-      .filter((face) => face.face === 1 && !face.land)
+      .filter((face) => face.face === 1 && !face.land && !options.castable.includes(face.card))
       .map((face): Special => [face.card, 'Cast prepared', { CastPrepared: face.card }]),
   ]
 }
@@ -446,7 +451,7 @@ export function blockedPlays(
       )
       return {
         key: abilityKey(entry.ability),
-        label: wording(entry.ability, worded).label,
+        label: wording(worded).label,
         line: whyLine(
           { name: object.name, rulesText: object.rules_text, doing: 'activate' },
           entry.reason,

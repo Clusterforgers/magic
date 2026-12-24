@@ -16,7 +16,7 @@ import {
 import { CardChoices } from '../CardChoices'
 import { cardsTotalWords, fitsCardsTotal, overTotal } from '../cardsTotal'
 import { askerWords } from '../choiceText'
-import { uniqueNames } from '../combatText'
+import { equalCards, equalNames } from '../equalCards'
 import { awayOf, inLibrary } from '../lookText'
 import { markCards, useCardMarks, useCardNotes } from '../marks'
 import type { CardNotes } from '../marks'
@@ -34,6 +34,7 @@ import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
 import { quickButtons } from '../quickSelect'
 import { usePlay } from '@/features/game/gameContext'
+import { answersWhenFull } from '../home'
 import { useDefaultFocus } from '../usePromptKeys'
 import { ScryCards } from './ScryCards'
 
@@ -47,11 +48,12 @@ const NONE: readonly ObjectId[] = []
  * legal. A long list and a search of a library get a search box. The choice goes in the order it was made. The
  * server's answer at the deadline is the first `min` cards of the list, so focus starts on the first card, or on the
  * search box of a search of a library. Cards picked for the cost of a spell or ability being announced can be backed
- * out of with Undo or Escape, which pays nothing. With room for several the quick selection buttons (`QuickSelect`) add
+ * out of with Undo or Escape, which pays nothing; there the last card of an exact or full number answers
+ * (`answersWhenFull`). With room for several the quick selection buttons (`QuickSelect`) add
  * every card, the viewer's own or their teammates', or take all back.
  */
 const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
-  const { answer, selection } = usePrompt()
+  const { answer, asking, selection } = usePrompt()
   const own = useOwnCardIds()
   const from = useMemo(() => distinctCards(options.from), [options.from])
   const total = from.length
@@ -62,10 +64,6 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   const known = useObjects(useMemo(() => [options.source, ...from], [options.source, from]))
   const source = known[0]
   const byId = useMemo(() => new Map(from.map((id, place) => [id, known[place + 1]] as const)), [from, known])
-  const labels = useMemo(
-    () => uniqueNames(from.map((id) => ({ id, name: byId.get(id)?.name ?? 'A card' }))),
-    [from, byId],
-  )
 
   const searching = from.length > 0 && from.every((id) => inLibrary(byId.get(id)?.zone))
   const fromSet = useMemo(() => new Set(from), [from])
@@ -98,6 +96,13 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     }
     return shut
   }, [options.one_per_name, options.groups, chosen, from, byId, cardsTotal])
+  // A pick that takes a target of the same spell or ability is warned of once, never refused (`costTarget.ts`).
+  const targeted = options.targeted ?? NONE
+  const badges = useMemo(() => new Map(targeted.map((id) => [id, TARGETED_BADGE] as const)), [targeted])
+  const labels = useMemo(
+    () => equalNames(equalCards(from, byId, badges), (id) => byId.get(id)?.name ?? 'A card'),
+    [from, byId, badges],
+  )
   const [warning, setWarning] = useState<ClashWarning | null>(null)
   const press = (id: ObjectId): void => {
     if (!fromSet.has(id) || sameName.has(id)) return
@@ -106,6 +111,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     if (next === latest.current) return
     latest.current = next
     selection.set(next)
+    if (answersWhenFull({ ...options, min: bounds.lo, max: hi }, next.length, total)) confirm(next)
   }
 
   // A whole quick choice keeps to the total, and to one card per name or group.
@@ -131,7 +137,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     seatOf: (id) => byId.get(id)?.controller ?? null,
     me,
     allies,
-    breaks: (next) => (fitsQuick(next) ? undefined : 'Together they break the rule of this choice'),
+    fits: fitsQuick,
   })
   const setQuick = (next: readonly ObjectId[]): void => {
     latest.current = next
@@ -149,29 +155,28 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)
 
-  const legal = countFits(chosen.length, bounds) && fitsCardsTotal(from, cardsTotal, chosen)
-  // A pick that takes a target of the same spell or ability is warned of once, never refused (`costTarget.ts`).
-  const targeted = options.targeted ?? NONE
-  const badges = useMemo(() => new Map(targeted.map((id) => [id, TARGETED_BADGE] as const)), [targeted])
+  const isLegal = (ids: readonly ObjectId[]): boolean =>
+    countFits(ids.length, bounds) && fitsCardsTotal(from, cardsTotal, ids)
+  const legal = isLegal(chosen)
   const notes = useMemo<CardNotes>(
     () => new Map(targeted.map((id) => [id, { label: TARGETED_BADGE, words: TARGETED_BADGE }] as const)),
     [targeted],
   )
   useCardNotes(notes)
-  const confirm = (): void => {
-    if (!legal) return
+  const confirm = (ids: readonly ObjectId[]): void => {
+    if (!isLegal(ids)) return
     const clash = clashWarning({
-      chosen,
+      chosen: ids,
       clashing: targeted,
       source: source?.name,
       objects: (id) => byId.get(id),
-      all: targeted.every((id) => chosen.includes(id)),
+      all: targeted.every((id) => ids.includes(id)),
     })
-    if (clash === null) answer({ ChooseCards: [...chosen] })
+    if (clash === null) answer({ ChooseCards: [...ids] })
     else setWarning(clash)
   }
   const asker = askerWords(source?.name)
-  const words = options.text ?? ''
+  const words = asking?.question ?? options.text ?? ''
   const text =
     warning !== null ? (
       <CostTargetText warning={warning} />
@@ -198,7 +203,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       choices={
         <>
           <CardChoices
-            quick={<QuickSelect buttons={quick} onSet={setQuick} />}
+            quick={<QuickSelect row={quick} onSet={setQuick} />}
             cards={from}
             chosen={chosen}
             closed={closed}
@@ -208,9 +213,10 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
             onPress={press}
             label="Cards to choose from"
             keys
+            single={hi === 1}
             focusFirst={first}
             search={searching}
-            rest={quick.length > 0 ? QUICK_ROW_REM : 0}
+            rest={quick.stands ? QUICK_ROW_REM : 0}
             badges={badges}
           />
         </>
@@ -224,7 +230,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         />
       ) : (
         <>
-          <Button className="h-9 px-4" disabled={!legal} onClick={confirm}>
+          <Button className="h-9 px-4" disabled={!legal} onClick={() => confirm(chosen)}>
             Confirm
           </Button>
           {options.can_cancel === true ? (

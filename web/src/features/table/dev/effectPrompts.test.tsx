@@ -70,7 +70,7 @@ const QUESTIONS = [
   { kind: 'ChooseMode', prompts: ['mode', 'mode-two', 'mode-trigger', 'mode-clock'] },
 ] as const
 
-/** Answers the question in `line` as a person would: Yes, the first option or mode, or two modes and Confirm modes. */
+/** Answers the question in `line` as a person would: Yes, the first option or mode, or two modes, the second of which answers. */
 async function answerQuestion(user: ReturnType<typeof userEvent.setup>, line: HTMLElement, prompt: string) {
   if (prompt.startsWith('yesno')) return user.click(within(line).getByRole('button', { name: 'Yes' }))
   // The options and modes: short ones in the band, the rest in the Stack column, which carries the kind too.
@@ -82,7 +82,6 @@ async function answerQuestion(user: ReturnType<typeof userEvent.setup>, line: HT
   await user.click(must(choices[0]))
   if (prompt !== 'mode-two') return
   await user.click(must(choices[1]))
-  await user.click(within(line).getByRole('button', { name: 'Confirm modes' }))
 }
 
 describe.each(QUESTIONS.flatMap(({ kind, prompts }) => prompts.map((prompt) => ({ kind, prompt }))))(

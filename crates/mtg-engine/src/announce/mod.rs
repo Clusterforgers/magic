@@ -52,6 +52,7 @@ pub(crate) mod r6400_combat_costs;
 pub(crate) mod required;
 mod rewound;
 mod splice;
+mod steps;
 pub(crate) mod suspend;
 mod targets;
 mod total;
@@ -77,7 +78,7 @@ use crate::parts::Part;
 use crate::price::Price;
 use crate::resolve::spell_ability;
 use crate::state::GameState;
-use crate::triggers::PendingTrigger;
+use crate::triggers::{PendingTrigger, Triggered};
 use crate::ways::Way;
 use anchor::Anchor;
 
@@ -85,6 +86,8 @@ pub(crate) use modifiers::{c11a_reduced, cheapest, floored};
 pub(crate) use optional::{
     Optional, kicked, kicked_with, optional_costs_of, payments, printed_names, r117_paid_with,
 };
+pub(crate) use steps::Given;
+pub use steps::{AnnouncedStep, Announcement, StepChoice};
 pub(crate) use x::{
     XCost, XPaid, cle_some_picked_x, least_of, most_afforded, paid_for_x, payable,
     some_x_has_targets,
@@ -397,6 +400,8 @@ pub(crate) struct Done {
     /// How many teammates of a team's combined attack paid for their own creatures, in turn order; their payments are
     /// kept in `assist_events` (`attack_tax`).
     pub(crate) party_paid: u8,
+    /// The shares chosen with the targets, each with the specification they are of; the division step takes them.
+    pub(crate) shares: Vec<(usize, Vec<(Target, u32)>)>,
     /// How many target specifications have their division settled.
     pub(crate) divided: usize,
     /// The kind of counter the player picked for the next permanent of a cost that removes a counter of any kind, by
@@ -487,8 +492,9 @@ pub(crate) struct Pending {
     /// A manual action came while it was under way: what it would put on the stack is checked against the state before it
     /// is (`Engine::advance`).
     pub(crate) touched: bool,
-    /// The answers it took, in order, to give again once a manual action unsettles it (`again.rs`).
-    answers: Vec<crate::decision::Answer>,
+    /// The answers it took, in order, to give again once a manual action unsettles it (`again.rs`) or its player
+    /// goes back a step (`steps.rs`).
+    answers: Vec<Given>,
     /// A manual action came since its last question: it is asked again before its next one (`again.rs`).
     stale: bool,
 }
@@ -638,7 +644,7 @@ impl Pending {
             Answered::Way(_) if self.done.asked == Some(Phase::Targets) => Phase::Targets,
             Answered::Way(_) if self.done.asked == Some(Phase::Payment) => Phase::Payment,
             Answered::Way(_) => Phase::Alternative,
-            Answered::Targets(_) => Phase::Targets,
+            Answered::Targets(_) | Answered::Shares(_) => Phase::Targets,
             // A number is asked for X, and for the times a repeatable optional cost is paid, which comes once the
             // costs that are paid once are settled.
             Answered::Number(_)
@@ -701,6 +707,12 @@ impl Pending {
                     self.choices.targets.push(targets);
                 }
             }
+            Answered::Shares(shares) => {
+                self.choices.targets.push(division::shared(&shares));
+                self.done
+                    .shares
+                    .push((self.choices.targets.len() - 1, shares));
+            }
             Answered::Number(times) if wanted == Phase::Optional => {
                 let paid = self
                     .needs
@@ -749,6 +761,8 @@ pub(crate) enum Answered {
     Way(usize),
     /// The targets of the next specification.
     Targets(Vec<Target>),
+    /// The targets of the next specification with the share of each.
+    Shares(Vec<(Target, u32)>),
     /// The value of X.
     Number(u32),
     /// The optional costs paid, by index.
@@ -847,6 +861,82 @@ fn source_of(what: &What) -> ObjectId {
         What::Attack(attackers, _) => attackers.first().map_or(ObjectId(0), |(object, _)| *object),
         What::Block(blocks) => blocks.first().map_or(ObjectId(0), |(object, _)| *object),
     }
+}
+
+impl Pending {
+    /// The spell or ability being announced as the questions of its announcement read it; `None` for a special action
+    /// and for the cost of an attack or a block.
+    pub(crate) fn announcing<'a>(&'a self, state: &GameState) -> Option<Announcing<'a>> {
+        if self.special.is_some() {
+            return None;
+        }
+        // A spell reads as the face it is cast as, the one of an adventure or a split card too.
+        let faced = match self.what {
+            What::Spell(card) => state.with_face(card, self.choices.face),
+            _ => state.with_face(source_of(&self.what), None),
+        };
+        let state = &*faced;
+        let attaches = match self.what {
+            What::Spell(_) if self.choices.way == Some(CastWay::Mutate) => Some("Mutate onto"),
+            What::Spell(card)
+                if self.choices.way == Some(CastWay::Bestow)
+                    || crate::attach::cast_target(state, card).is_some() =>
+            {
+                Some("Enchant")
+            }
+            _ => None,
+        };
+        let rules = rules_of(
+            state,
+            &self.what,
+            self.choices.spliced(),
+            self.choices.way,
+            self.choices.cost_variant(),
+        );
+        if rules.is_none() && attaches.is_none() {
+            return None;
+        }
+        let name = match self.what {
+            What::Spell(card) if self.choices.face.is_some() => {
+                Some(faces::describe(state, card, self.choices.face).0)
+            }
+            _ => None,
+        };
+        let (ability, trigger) = match &self.what {
+            What::Spell(_) => (None, None),
+            What::Ability(address) => (Some(address.ability), None),
+            What::Trigger(waiting) => (Some(waiting.trigger.ability), Some(&waiting.trigger)),
+            What::Attack(..) | What::Block(_) => return None,
+        };
+        Some(Announcing {
+            source: source_of(&self.what),
+            player: self.player,
+            rules,
+            attaches,
+            face: name,
+            ability,
+            trigger,
+        })
+    }
+}
+
+/// The spell or ability a player is putting on the stack.
+#[derive(Debug, Clone)]
+pub struct Announcing<'a> {
+    /// The card being cast, or the source of the ability.
+    pub source: ObjectId,
+    /// Who casts, activates or controls it.
+    pub player: PlayerId,
+    /// Its rules as announced so far; `None` for a permanent spell that only targets what it goes onto.
+    pub rules: Option<Arc<Ability>>,
+    /// What a permanent spell does to its one target: "Enchant", "Mutate onto".
+    pub attaches: Option<&'static str>,
+    /// The name of the face a spell of several faces is cast as.
+    pub face: Option<String>,
+    /// The index of the ability among the rules of its source; `None` for a spell.
+    pub ability: Option<usize>,
+    /// What triggered, for a triggered ability.
+    pub trigger: Option<&'a Triggered>,
 }
 
 /// The rules of the spell or ability being announced: an activated ability with the `variant` of its cost chosen

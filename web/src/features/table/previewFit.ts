@@ -78,6 +78,26 @@ export interface FitRoom {
 export const pictureForHeight = (maxHeight: number): number =>
   (maxHeight - PANEL_PADDING_PX - TEXT_ROOM_PX) / ASPECT
 
+// About the width of a letter, the height of a line and the gap between two, and what lies around the words: the space
+// over them, their box and the "More below" at the panel's foot.
+const LETTER_PX = 7
+const LINE_PX = 20
+const LINE_GAP_PX = 4
+const AROUND_WORDS_PX = 64
+
+/**
+ * The picture's width where the sentences `words` stand right under it: narrower than the fit's as far as they need the
+ * height, and never under the least picture.
+ */
+export function pictureOver(fit: PreviewFit, words: readonly string[], viewportWidth: number): number {
+  if (words.length === 0 || fit.beside || (fit.info ?? 0) > 0) return fit.picture
+  const wide = (fit.width ?? viewportWidth - 2 * INSET_NARROW_PX) - 2 * PANEL_PADDING_PX
+  const lines = words.reduce((sum, line) => sum + Math.ceil((line.length * LETTER_PX) / wide), 0)
+  const text = lines * LINE_PX + (words.length - 1) * LINE_GAP_PX + AROUND_WORDS_PX
+  const room = Math.floor((fit.maxHeight - PANEL_PADDING_PX - text) / ASPECT)
+  return Math.min(fit.picture, Math.max(room, PICTURE_FLOOR.narrow))
+}
+
 /** A wide window: the panel docks at the side away from its card, above the hand dock and the controls. */
 export function sideFit(
   anchor: Anchor,

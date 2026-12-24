@@ -1,7 +1,7 @@
 // Goal: the card preview's fit grows the picture to up to twice its old size as far as the window's height, its width and the room beside the card allow, never below the old size, docks away from the card (flipping at the middle of a narrow window), keeps clear of the card, the hand dock and the controls where the window is large enough, and stays inside the window.
 import { describe, expect, it } from 'vitest'
 import type { Anchor } from './preview'
-import { PICTURE_CEILING, PICTURE_FLOOR, previewFit } from './previewFit'
+import { PICTURE_CEILING, PICTURE_FLOOR, pictureOver, previewFit } from './previewFit'
 import type { PreviewFit } from './previewFit'
 
 const box = (left: number, top: number, width = 100, height = 140): Anchor => ({ left, top, width, height })
@@ -159,5 +159,24 @@ describe('previewFit anywhere', () => {
         }
       }
     }
+  })
+})
+
+describe('pictureOver', () => {
+  const words = ['Goaded by you until your next turn (Disrupt Decorum): it attacks each combat if able.']
+
+  it.each([
+    [1920, 1080],
+    [1400, 900],
+    [1280, 720],
+    [390, 844],
+  ])('gives the sentences under the picture their height at %ix%i', (width, height) => {
+    const fit = previewFit(box(300, 300), { width, height })
+    const picture = pictureOver(fit, words, width)
+    expect(picture).toBeLessThanOrEqual(fit.picture)
+    expect(picture).toBeGreaterThanOrEqual(PICTURE_FLOOR.narrow)
+    expect(pictureOver(fit, [], width)).toBe(fit.picture)
+    expect(pictureOver(fit, [...words, ...words, ...words], width)).toBeLessThanOrEqual(picture)
+    expect(pictureOver({ ...fit, beside: true }, words, width)).toBe(fit.picture)
   })
 })

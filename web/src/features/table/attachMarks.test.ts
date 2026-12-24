@@ -46,7 +46,7 @@ const SEAT = (id: number): string => ['Ana', 'Bo', 'Cy'][id] ?? `Seat ${id + 1}`
 type RuleMark = [text: string, brief: string, words: string, tone: MarkTone]
 const RULE_MARKS: Record<GivenRule, RuleMark> = {
   CantAttack: ["Can't attack", 'No attack', "can't attack", 'restrict'],
-  CantAttackYou: ["Can't attack you", 'Spares you', "can't attack its controller", 'restrict'],
+  CantAttackYou: ["Can't attack you", "Can't hit you", "can't attack its controller", 'restrict'],
   CantBlock: ["Can't block", 'No block', "can't block", 'restrict'],
   CanBlockOnly: ['Blocks few', 'Blocks few', 'can block only some attackers', 'restrict'],
   CantBeBlocked: ['Unblockable', 'Evades', "can't be blocked", 'raise'],

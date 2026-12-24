@@ -21,7 +21,7 @@ describe('the look of the pages', () => {
     expect(blockAfter(css, '@utility surface')).toContain('shadow-e1')
   })
 
-  it("keeps a precon row's Play quiet", () => {
-    expect(read('features/precons/PreconRows.tsx')).toMatch(/variant="secondary"\s+data-play=/)
+  it("draws a precon row's Play as a line, not filled", () => {
+    expect(read('features/precons/PreconRows.tsx')).toMatch(/variant="row"\s+data-play=/)
   })
 })

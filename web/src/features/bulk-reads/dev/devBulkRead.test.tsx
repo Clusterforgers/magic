@@ -29,7 +29,7 @@ describe('/dev/read-bulk', () => {
   it('answers not found and draws no fixture in a production build', async () => {
     vi.stubEnv('DEV', false)
     await visit('/dev/read-bulk')
-    expect(await screen.findByText('Not Found')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     expect(document.querySelector('[data-fixture]')).toBeNull()
   })
 })

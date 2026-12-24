@@ -114,9 +114,13 @@ impl Pass<'_> {
                                         ability: c.origin.ability_index(),
                                         shield: c.origin.shield(),
                                         text: self.words(c),
+                                        result: String::new(),
                                     })
                                     .collect(),
-                                text: format!("Mill {} card(s).", end - at),
+                                text: format!(
+                                    "Mill {}.",
+                                    crate::wording::number_of(end - at, "card")
+                                ),
                             }),
                         }));
                     }

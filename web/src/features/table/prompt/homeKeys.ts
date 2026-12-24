@@ -11,14 +11,22 @@ import { usePromptKeys } from './usePromptKeys'
 const FOCUSABLE =
   ':is(button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]):not([aria-disabled="true"])'
 
-/** The home of the decision on show. */
-const home = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-coach="ask"]')
+/** The parts of the page that hold the decision on show, in reading order: its home, and the dock where a payment is answered (`answersInDock`). */
+const parts = (): HTMLElement[] => {
+  const home = document.querySelector<HTMLElement>('[data-coach="ask"]')
+  const dock = document.querySelector<HTMLElement>('[data-slot="dock-answers"]')
+  return [home, dock].filter((part) => part !== null)
+}
+
+const within = (selector: string): HTMLElement[] =>
+  parts().flatMap((part) => [...part.querySelectorAll<HTMLElement>(selector)])
+
+/** The first control of the decision, in its home or the dock, that matches `selector`. */
+export const homeControl = (selector: string): HTMLElement | undefined => within(selector)[0]
 
 /** The home's answers that can be pressed, the primary first. */
 export function answerButtons(): HTMLElement[] {
-  return [
-    ...(home()?.querySelectorAll<HTMLElement>('[data-slot="prompt-actions"] > button:not(:disabled)') ?? []),
-  ]
+  return within('[data-slot="prompt-actions"] > button:not(:disabled)')
 }
 
 /** Moves the focus to the home's primary answer, as the A key does; false when there is none. */
@@ -39,7 +47,7 @@ export function litObjects(): HTMLElement[] {
 
 /** The ring a Tab follows during a board choice: the home in the page's order, then the lit objects. */
 export function tabRing(): HTMLElement[] {
-  return [...(home()?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []), ...litObjects()]
+  return [...within(FOCUSABLE), ...litObjects()]
 }
 
 /** The element after (or before, `back`) `current` in `ring`, round to the start; null when `current` is not in it. */
@@ -61,7 +69,8 @@ export function useHomeKeys(enabled: boolean, enter: boolean): void {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
       if (event.key === 'Enter' && enter && !event.repeat && isFocusFree(event.target)) {
         const [primary] = answerButtons()
-        if (primary === undefined) return
+        // A final Confirm that waits for the press before it to be over (`carryOver.ts`): no other answer takes its key.
+        if (primary === undefined || within('[data-waiting]').length > 0) return
         event.preventDefault()
         primary.click()
         return
@@ -72,7 +81,7 @@ export function useHomeKeys(enabled: boolean, enter: boolean): void {
       if (!ring.includes(from)) return
       // Inside the home the page's own order holds (detail, then answers); the ring takes over only at its edges and
       // among the lit objects, so the keyboard crosses from the home to them and back and skips what is not lit.
-      const own = ring.filter((element) => home()?.contains(element) === true)
+      const own = ring.filter((element) => parts().some((part) => part.contains(element)))
       const edge = event.shiftKey ? own[0] : own.at(-1)
       if (own.includes(from) && from !== edge) return
       event.preventDefault()

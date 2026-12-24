@@ -36,7 +36,6 @@ const PROMPTS = [
       }),
     async choose(table: ReturnType<typeof renderDecision>, id: ObjectId) {
       await table.user.click(table.card(id))
-      await table.user.click(table.button('Confirm'))
     },
     sent: (id: ObjectId) => ({ ChooseCards: [id] }),
   },

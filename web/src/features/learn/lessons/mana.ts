@@ -1,7 +1,7 @@
 import { count, has } from '../facts'
 import type { Lesson } from '../step'
 
-/** Lesson 2: costs, casting, paying by tapping and by Pay for me, creatures and a mana ability. */
+/** Lesson 2: costs, casting, paying as laid out and by hand, creatures and a mana ability. */
 export const MANA: Lesson = {
   id: 'mana',
   title: 'Mana and spells',
@@ -34,12 +34,12 @@ export const MANA: Lesson = {
       done: (facts) => facts.decision === 'PayMana' || has(facts.creatures, 'Grizzly Bears'),
     },
     {
-      id: 'tap',
+      id: 'auto',
       kind: 'do',
-      title: 'Pay by tapping',
-      text: 'Pay by tapping lands: press {@pay.tap} twice, then {@pay.confirm}.',
-      presses: ['pay.tap', 'pay.tap', 'pay.confirm'],
-      allow: { kind: 'pay', how: 'tap' },
+      title: 'Pay for it',
+      text: 'The two tilted Forests pay for it. Press {@pay.confirm} to tap them and cast the spell.',
+      presses: ['pay.confirm'],
+      allow: { kind: 'pay', how: 'auto' },
       done: (facts) => has(facts.creatures, 'Grizzly Bears'),
     },
     {
@@ -59,12 +59,12 @@ export const MANA: Lesson = {
       done: (facts) => facts.decision === 'PayMana' || has(facts.creatures, 'Llanowar Elves'),
     },
     {
-      id: 'auto',
+      id: 'tap',
       kind: 'do',
-      title: 'Let the game pay',
-      text: 'This time let the game choose: press {@pay.auto}, then {@pay.confirm}.',
-      presses: ['pay.auto', 'pay.confirm'],
-      allow: { kind: 'pay', how: 'auto' },
+      title: 'Choose the lands yourself',
+      text: 'This time choose the land yourself: press {@pay.clear}, then {@pay.tap}, then {@pay.confirm}.',
+      presses: ['pay.clear', 'pay.tap', 'pay.confirm'],
+      allow: { kind: 'pay', how: 'tap' },
       done: (facts) => has(facts.creatures, 'Llanowar Elves'),
     },
     {

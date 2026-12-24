@@ -41,7 +41,7 @@ describe('the fit of the page', () => {
   it('keeps every row of a long list reachable by keyboard through its own buttons', async () => {
     await renderDecks({ decks: MANY })
     await screen.findByRole('list', { name: 'Your decks' })
-    expect(screen.getAllByRole('button', { name: /^Export Deck/ })).toHaveLength(MANY.length)
-    expect(screen.getAllByRole('button', { name: /^Delete Deck/ })).toHaveLength(MANY.length)
+    expect(screen.getAllByRole('button', { name: /^Play Deck/ })).toHaveLength(MANY.length)
+    expect(screen.getAllByRole('button', { name: /^More for Deck/ })).toHaveLength(MANY.length)
   })
 })

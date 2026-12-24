@@ -343,7 +343,7 @@ describe('refreshing', () => {
 describe('each game', () => {
   const bo = { seat: 1, name: 'Bo', user: null }
 
-  it('shows its players, state, age, the user’s own seat and a Continue link', async () => {
+  it('shows its players, state, age, the user’s own deck and seat and a Continue link', async () => {
     await openRows([
       listed({
         game: 'g-running',
@@ -351,6 +351,7 @@ describe('each game', () => {
         created_at: ago(5),
         name: 'Ada',
         seat: 0,
+        deck: 'Goblins',
         others: [
           { seat: 1, name: 'Player 2', user: 'bo' },
           { seat: 2, name: 'Cy', user: null },
@@ -362,7 +363,8 @@ describe('each game', () => {
     expect(game.getByText('Running')).toBeInTheDocument()
     expect(game.getByText('5 minutes ago')).toHaveAttribute('datetime', ago(5))
     expect(game.getByText('Ada, seat 1')).toBeInTheDocument()
-    const link = game.getByRole('link', { name: 'Continue your game with bo and Cy' })
+    expect(game.getByText('Goblins')).toBeInTheDocument()
+    const link = game.getByRole('link', { name: 'Continue your game with bo and Cy, playing Goblins' })
     expect(link).toHaveTextContent('Continue')
     expect(link).toHaveAttribute('href', '/game/g-running')
   })
@@ -374,7 +376,7 @@ describe('each game', () => {
       'Players',
       'State',
       'Result',
-      'Your seat',
+      'Your deck',
       'Started',
       'Action',
     ])
@@ -563,7 +565,14 @@ describe('on a narrow screen', () => {
 
   it('stacks each game as a row with its badge, age, result and seat, and no table', async () => {
     await openStacked([
-      listed({ game: 'won', status: 'finished', result: { Winner: 0 }, created_at: ago(5), others: [bo] }),
+      listed({
+        game: 'won',
+        status: 'finished',
+        result: { Winner: 0 },
+        created_at: ago(5),
+        deck: 'Goblins',
+        others: [bo],
+      }),
     ])
     expect(screen.queryByRole('table')).toBeNull()
     const row = within(items()[0] as HTMLElement)
@@ -572,7 +581,7 @@ describe('on a narrow screen', () => {
     expect(row.getByText('5 minutes ago')).toHaveAttribute('datetime', ago(5))
     expect(row.getByText('You won')).toBeInTheDocument()
     expect(row.getByText('Bo')).toBeInTheDocument()
-    expect(row.getByText('You play Ada in seat 1.')).toBeInTheDocument()
+    expect(row.getByText('Goblins · Ada, seat 1')).toBeInTheDocument()
     expect(row.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/replay/won'])
   })
 

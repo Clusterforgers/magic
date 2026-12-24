@@ -260,7 +260,7 @@ export function DeckList({
             aria-label="Sort by"
             size="sm"
             value={sort}
-            className="min-w-0 flex-[11]"
+            className="min-w-32 flex-[11]"
             onChange={(event) => {
               if (isSortKey(event.target.value)) onSort(event.target.value)
             }}
@@ -275,7 +275,7 @@ export function DeckList({
             aria-label="Support"
             size="sm"
             value={filter.support}
-            className="min-w-0 flex-[9]"
+            className="min-w-28 flex-[9]"
             onChange={(event) =>
               setFilter((was) => ({ ...was, support: event.target.value as SupportFilter }))
             }
@@ -286,24 +286,24 @@ export function DeckList({
               </NativeSelectOption>
             ))}
           </NativeSelect>
+          <p
+            data-slot="deck-count"
+            aria-live="polite"
+            className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground"
+          >
+            {shown.length === 0
+              ? 'No deck matches.'
+              : isFiltered(filter)
+                ? `${shown.length} of ${state.entries.length} decks`
+                : `${state.entries.length} ${state.entries.length === 1 ? 'deck' : 'decks'}`}
+            {isFiltered(filter) ? (
+              <Button type="button" variant="ghost" size="xs" onClick={() => setFilter(NO_FILTER)}>
+                <XIcon aria-hidden="true" />
+                Clear filters
+              </Button>
+            ) : null}
+          </p>
         </div>
-        <p
-          data-slot="deck-count"
-          aria-live="polite"
-          className="flex items-center gap-2 text-xs text-muted-foreground"
-        >
-          {shown.length === 0
-            ? 'No deck matches.'
-            : isFiltered(filter)
-              ? `${shown.length} of ${state.entries.length} decks`
-              : `${state.entries.length} ${state.entries.length === 1 ? 'deck' : 'decks'}`}
-          {isFiltered(filter) ? (
-            <Button type="button" variant="ghost" size="xs" onClick={() => setFilter(NO_FILTER)}>
-              <XIcon aria-hidden="true" />
-              Clear filters
-            </Button>
-          ) : null}
-        </p>
       </div>
       <div
         ref={list}

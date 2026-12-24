@@ -2516,14 +2516,12 @@ impl Pass<'_> {
                 .map_or_else(|| "A card".to_owned(), |o| o.card().name.clone())
         };
         match (item, self.unit(item)) {
-            (Item::Tokens(run), _) => format!("Create {} token(s).", run.len()),
+            (Item::Tokens(run), _) => {
+                format!("Create {}.", crate::wording::number_of(run.len(), "token"))
+            }
             (Item::One(Event::DamageDealt { amount, .. }), _) => format!("Deal {amount} damage."),
             (Item::One(Event::CountersChanged(changed)), _) => {
-                format!(
-                    "Put {} {} counter(s).",
-                    changed.delta,
-                    changed.counter.name()
-                )
+                crate::replace_results::counters_said(changed)
             }
             (Item::One(Event::LifeGained { amount, .. }), _) => format!("Gain {amount} life."),
             (_, Unit::Draw { .. }) => "Draw a card.".to_owned(),
@@ -2680,6 +2678,7 @@ impl Pass<'_> {
                                             ability: c.origin.ability_index(),
                                             shield: c.origin.shield(),
                                             text: self.words(c),
+                                            result: String::new(),
                                         })
                                         .collect(),
                                     text: self.describe(&self.slots[at].item),
@@ -4023,7 +4022,7 @@ impl Pass<'_> {
                             max: u32::try_from(options.len()).unwrap_or(u32::MAX),
                             from: options,
                             min: 0,
-                            text: "Choose permanents to sacrifice.".into(),
+                            text: crate::wording::sacrifice_as_enters(of),
                             can_cancel: false,
                             total: None,
                             groups: Vec::new(),
@@ -4209,7 +4208,7 @@ impl Pass<'_> {
                         from: options,
                         min: u32::from(must),
                         max: 1,
-                        text: "Choose a permanent to copy.".into(),
+                        text: crate::wording::enters_as_copy(of),
                         can_cancel: false,
                         total: None,
                         groups: Vec::new(),

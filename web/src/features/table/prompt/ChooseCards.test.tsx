@@ -15,11 +15,15 @@ const nameOf = (id: ObjectId): string => must(fixture.view.objects.find((object)
 const permanents = fixture.view.objects
   .filter((object) => object.zone === 'Battlefield' && object.controller === 0)
   .map((object) => object.id)
+// Each has a note of its own, so no two are equal and every card is drawn (`oneQuestion.test.tsx` has the equal ones).
+for (const object of fixture.view.objects)
+  if (permanents.includes(object.id)) object.note = `Card ${object.id}`
 
 function mount(from: ObjectId[], min: number, max: number, text?: string) {
-  const table = renderDecision({
-    ChooseCards: { source, from, min, max, ...(text === undefined ? {} : { text }) },
-  })
+  const table = renderDecision(
+    { ChooseCards: { source, from, min, max, ...(text === undefined ? {} : { text }) } },
+    { fixture },
+  )
   const group = (): HTMLElement => screen.getByRole('group', { name: 'Cards to choose from' })
   const cards = (): HTMLElement[] => within(group()).queryAllByRole('button')
   const card = (place: number): HTMLElement => must(cards()[place])

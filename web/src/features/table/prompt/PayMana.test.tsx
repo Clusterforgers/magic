@@ -1,4 +1,4 @@
-/** Goal: for many costs and source sets (generic, coloured, colourless, floating mana, several colours on one permanent, too little mana) the PayMana prompt marks exactly the sources that still help as legal, builds the payment from clicks and keys in order, enables Confirm only for a payment the engine would accept and sends it as one Manual answer; Pay for me lays out the game's payment for a Confirm (or answers at once with Always pay for me on) and Cancel answers once (Pay for me is disabled with its reason when the game offers none), a source that cannot finish the payment is not offered, a chosen source can be taken back, and a new decision starts clean. */
+/** Goal: for many costs and source sets (generic, coloured, colourless, floating mana, several colours on one permanent, too little mana) the PayMana prompt marks exactly the sources that still help as legal, builds the payment from clicks and keys in order, enables Confirm only for a payment the engine would accept and sends it as one Manual answer; the payment opens with the game's laid out for a Confirm, a press on another source takes it instead of one laid out, Clear empties it and Pay for me lays it out again (or answers at once with Always pay for me on) and Cancel answers once (Pay for me is disabled with its reason when the game offers none), a source that cannot finish the payment is not offered, a chosen source can be taken back, and a new decision starts clean. */
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { AUTO_REASON } from './kinds/PayMana'
@@ -770,59 +770,118 @@ describe('Pay for me, Cancel and Confirm', () => {
     expect(answer.mock.calls).toEqual([[{ PayMana: 'Auto' }]])
   })
 
-  it.each([
-    [
-      'generic from two lands',
-      '{2}',
+  describe.each([
+    ['from the first look', false],
+    ['again with Pay for me', true],
+  ])('laid out %s', (_when, again) => {
+    it.each([
       [
-        [0, 'G'],
-        [1, 'U'],
-      ] as Sources,
-      payment(
-        [],
+        'generic from two lands',
+        '{2}',
         [
-          [0, 0],
-          [1, 0],
-        ],
-      ),
-    ],
-    [
-      'a land of two colours',
-      '{W}{U}',
+          [0, 'G'],
+          [1, 'U'],
+        ] as Sources,
+        payment(
+          [],
+          [
+            [0, 0],
+            [1, 0],
+          ],
+        ),
+      ],
       [
-        [0, 'WU'],
-        [1, 'W'],
-      ] as Sources,
-      payment(
-        [],
+        'a land of two colours',
+        '{W}{U}',
         [
-          [0, 1],
-          [1, 0],
-        ],
-      ),
-    ],
-    ['floating mana and a land', '{1}{G}', [[0, 'G']] as Sources, payment(['R'], [[0, 0]])],
-  ])(
-    'Pay for me lays out the game payment of %s and waits for Confirm',
-    async (_what, text, given, proposal) => {
+          [0, 'WU'],
+          [1, 'W'],
+        ] as Sources,
+        payment(
+          [],
+          [
+            [0, 1],
+            [1, 0],
+          ],
+        ),
+      ],
+      ['floating mana and a land', '{1}{G}', [[0, 'G']] as Sources, payment(['R'], [[0, 0]])],
+    ])('the game payment of %s waits for Confirm', async (_what, text, given, proposal) => {
       const { answer, user, confirm, land } = renderPay(
         payOptions(text, given, { proposal, pool: poolOf(proposal.pool.length > 0 ? 'R' : '') }),
       )
-      await user.click(screen.getByRole('button', { name: 'Pay for me' }))
+      if (again) {
+        await user.click(screen.getByRole('button', { name: 'Clear, to pay by hand' }))
+        expect(confirm()).toBeDisabled()
+        await user.click(screen.getByRole('button', { name: 'Pay for me' }))
+        await vi.waitFor(() => expect(confirm()).toHaveFocus())
+      }
       expect(answer).not.toHaveBeenCalled()
-      expect(screen.getByText(/^The game proposes .*Confirm to pay, or change it\.$/)).toBeVisible()
+      expect(screen.queryByRole('button', { name: 'Pay for me' })).toBeNull()
+      expect(screen.getByText(/^Pays .*\.$/, { selector: '[data-slot="pay-note"]' })).toBeVisible()
       for (const tap of proposal.taps) {
         const index = lands.indexOf(tap.object)
         expect(land(index)).toHaveAttribute('aria-pressed', 'true')
       }
       expect(confirm()).toBeEnabled()
-      await vi.waitFor(() => expect(confirm()).toHaveFocus())
       await user.click(confirm())
       expect(answer.mock.calls).toEqual([[{ PayMana: { Manual: proposal } }]])
+    })
+  })
+
+  it.each([
+    ['another land stands in for the one laid out', '{1}', [[0, 0]], ['1'], [[1, 0]]],
+    [
+      'the picks stay while the rest gives way',
+      '{2}',
+      [
+        [0, 0],
+        [1, 0],
+      ],
+      ['2', '3'],
+      [
+        [2, 0],
+        [3, 0],
+      ],
+    ],
+    [
+      'only a source that pays the same symbol gives way',
+      '{1}{G}',
+      [
+        [1, 0],
+        [0, 0],
+      ],
+      ['4'],
+      [
+        [1, 0],
+        [4, 0],
+      ],
+    ],
+    ['one that cannot pay is not taken', '{G}', [[0, 0]], ['1'], [[0, 0]]],
+  ] as [string, string, [number, number][], string[], [number, number][]][])(
+    'a press on another source changes the payment in one step: %s',
+    async (_what, text, laid, presses, paid) => {
+      const { answer, user, confirm, steps } = renderPay(
+        payOptions(
+          text,
+          [
+            [0, 'G'],
+            [1, 'U'],
+            [2, 'R'],
+            [3, 'W'],
+            [4, 'G'],
+          ],
+          { proposal: payment([], laid) },
+        ),
+      )
+      await steps(presses)
+      expect(confirm()).toBeEnabled()
+      await user.click(confirm())
+      expect(answer.mock.calls).toEqual([[{ PayMana: { Manual: payment([], paid) } }]])
     },
   )
 
-  it('a proposed payment can be changed before it is confirmed', async () => {
+  it('a source laid out is taken back with a press, and another one picked', async () => {
     const proposal = payment([], [[0, 0]])
     const { answer, user, confirm, land, steps } = renderPay(
       payOptions(
@@ -834,7 +893,6 @@ describe('Pay for me, Cancel and Confirm', () => {
         { proposal },
       ),
     )
-    await user.click(screen.getByRole('button', { name: 'Pay for me' }))
     await steps(['0', '1'])
     expect(land(0)).toHaveAttribute('aria-pressed', 'false')
     await user.click(confirm())
@@ -861,6 +919,7 @@ describe('Pay for me, Cancel and Confirm', () => {
       ),
       true,
     )
+    await user.click(screen.getByRole('button', { name: 'Clear, to pay by hand' }))
     await user.click(screen.getByRole('button', { name: 'Pay for me' }))
     expect(answer.mock.calls).toEqual([[{ PayMana: 'Auto' }]])
   })
@@ -885,6 +944,7 @@ describe('Pay for me, Cancel and Confirm', () => {
         },
       ),
     )
+    await user.click(screen.getByRole('button', { name: 'Clear, to pay by hand' }))
     await steps(['0'])
     await user.click(screen.getByRole('button', { name: 'Pay the rest for me' }))
     expect(answer).not.toHaveBeenCalled()
@@ -1178,7 +1238,9 @@ describe('the keyboard', () => {
     expect(screen.getByRole('button', { name: `Remove red from ${nameOf(2)}` })).toHaveFocus()
     await user.keyboard('{Enter}')
     // With nothing left to take back, the keyboard stays inside the prompt.
-    expect(document.activeElement?.closest('[data-slot="decision-line"]')).not.toBeNull()
+    expect(
+      document.activeElement?.closest('[data-slot="decision-line"], [data-slot="dock-answers"]'),
+    ).not.toBeNull()
   })
 
   it('keeps the keyboard in the prompt after Clear', async () => {
@@ -1190,7 +1252,9 @@ describe('the keyboard', () => {
     )
     await steps(['0', '1'])
     await user.click(screen.getByRole('button', { name: 'Clear the payment' }))
-    expect(document.activeElement?.closest('[data-slot="decision-line"]')).not.toBeNull()
+    expect(
+      document.activeElement?.closest('[data-slot="decision-line"], [data-slot="dock-answers"]'),
+    ).not.toBeNull()
   })
 })
 

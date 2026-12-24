@@ -29,8 +29,12 @@ export function PreconFilters({ filters, sets, onChange, sort, onSort, signedIn 
       ? sets
       : [...sets, { set: filters.set, count: 0 }]
   return (
-    <div role="group" aria-label="Filter the precons" className="flex flex-wrap items-end gap-x-4 gap-y-3">
-      <div className="grid w-full gap-1 sm:w-72">
+    <div
+      role="group"
+      aria-label="Filter the precons"
+      className="grid grid-cols-2 items-end gap-x-2 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-4 sm:gap-y-3"
+    >
+      <div className="grid min-w-0 gap-1 sm:w-72">
         <Label htmlFor="precon-search" className="text-xs text-muted-foreground">
           Search
         </Label>
@@ -57,6 +61,7 @@ export function PreconFilters({ filters, sets, onChange, sort, onSort, signedIn 
         <NativeSelect
           id="precon-set"
           size="sm"
+          className="w-full sm:w-fit"
           value={filters.set ?? ''}
           onChange={(event) =>
             onChange({ ...filters, set: event.target.value === '' ? null : event.target.value })
@@ -77,6 +82,7 @@ export function PreconFilters({ filters, sets, onChange, sort, onSort, signedIn 
         <NativeSelect
           id="precon-status"
           size="sm"
+          className="w-full sm:w-fit"
           value={filters.status ?? ''}
           onChange={(event) =>
             onChange({ ...filters, status: isStatus(event.target.value) ? event.target.value : null })
@@ -90,13 +96,14 @@ export function PreconFilters({ filters, sets, onChange, sort, onSort, signedIn 
           ))}
         </NativeSelect>
       </div>
-      <div className="grid gap-1">
+      <div className="grid gap-1 max-sm:col-start-2 max-sm:row-start-1">
         <Label htmlFor="precon-sort" className="text-xs text-muted-foreground">
           Sort by
         </Label>
         <NativeSelect
           id="precon-sort"
           size="sm"
+          className="w-full sm:w-fit"
           value={sort}
           onChange={(event) => {
             if (isPreconSort(event.target.value)) onSort(event.target.value)

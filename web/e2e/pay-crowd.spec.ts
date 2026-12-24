@@ -66,6 +66,7 @@ for (const [width, height] of [
         )
         expect(opened).toBeLessThan(ceiling)
 
+        await page.getByRole('button', { name: 'Clear, to pay by hand' }).click()
         const legal = page
           .locator(
             `section[aria-label$="'s battlefield"] button[data-highlight="legal"][aria-label*="Basic Land"]`,

@@ -33,7 +33,7 @@ const give = (text: string, brief: string, words: string, tone: MarkTone): RuleW
 // Every rule the engine names has its words here: a rule left out is a type error.
 const RULES: Record<GivenRule, RuleWords> = {
   CantAttack: give("Can't attack", 'No attack', "can't attack", 'restrict'),
-  CantAttackYou: give("Can't attack you", 'Spares you', "can't attack its controller", 'restrict'),
+  CantAttackYou: give("Can't attack you", "Can't hit you", "can't attack its controller", 'restrict'),
   CantBlock: give("Can't block", 'No block', "can't block", 'restrict'),
   CanBlockOnly: give('Blocks few', 'Blocks few', 'can block only some attackers', 'restrict'),
   CantBeBlocked: give('Unblockable', 'Evades', "can't be blocked", 'raise'),
@@ -170,6 +170,25 @@ export function attachesOf(host: HostRef, attachments: readonly ObjectView[]): A
       items: itemsOf(attachment.gives),
       gives: attachment.gives,
     }))
+}
+
+/**
+ * The attachments of a host less what another mark on the card says: whose card a stolen one is, and, where the grants
+ * are only counted, its restrictions. One that gives nothing else has no mark left.
+ */
+export function untold(
+  attaches: readonly Attach[],
+  told: { owner: boolean; restrictions: boolean },
+): readonly Attach[] {
+  if (!told.owner && !told.restrictions) return attaches
+  return attaches.flatMap((attach) => {
+    const items = attach.items.filter(
+      (item) =>
+        !(told.owner && item === RULES.SetController) && !(told.restrictions && item.tone === 'restrict'),
+    )
+    if (items.length === attach.items.length) return [attach]
+    return items.length === 0 ? [] : [{ ...attach, items }]
+  })
 }
 
 /** One mark on the host: what one attachment gives, or what several give alike. */

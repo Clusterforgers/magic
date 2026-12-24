@@ -202,12 +202,18 @@ describe('how an ability is worded', () => {
     ],
     [
       'an ability the writer cannot word',
-      worded(ref(10, 1), { cost: '', effect: 'Activated ability 2', unworded: true }),
-      'Activated ability 2',
+      worded(ref(10, 1), { cost: '', effect: 'Use its ability.', unworded: true }),
+      'Use its ability.',
       undefined,
-      'Activate Activated ability 2',
+      'Activate Use its ability.',
     ],
-    ['no words at all', undefined, 'Activated ability 2', undefined, 'Activate Activated ability 2'],
+    [
+      'no words at all',
+      undefined,
+      'Use an ability of this card',
+      undefined,
+      'Activate an ability of this card',
+    ],
   ])('%s', (_name, activated, label, detail, words) => {
     const play = lineOf(activated)
     expect(play?.label).toBe(label)
@@ -460,6 +466,14 @@ describe('special actions are offered as plays', () => {
     const found = abilityPlays(options([], over), table(placed(10, zone, ME)), ME)
     expect(found.get(10)?.map((play) => play.action)).toEqual([action])
     expect(activationNotes(found).get(10)?.usable).toHaveLength(1)
+  })
+
+  it.each([
+    ['an adventure or a split card in hand', { Hand: ME }, 0],
+    ['a card castable from a graveyard', { Graveyard: ME }, 0],
+  ] as const)('asks the face of %s with the cast, not as a prepared spell', (_name, zone, plays) => {
+    const over = { castable: [10], faces: [{ card: 10, face: 1, name: 'Stomp', land: false }] }
+    expect(abilityPlays(options([], over), table(placed(10, zone, ME)), ME).get(10) ?? []).toHaveLength(plays)
   })
 
   it('leaves out an opponent card and a spectator seat', () => {

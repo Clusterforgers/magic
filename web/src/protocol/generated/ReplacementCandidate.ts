@@ -21,4 +21,9 @@ shield?: EffectId,
 /**
  * The words of this effect alone ("~ enters tapped."), `~` read as the source name; empty when none are known.
  */
-text?: string, };
+text?: string, 
+/**
+ * What the event becomes when this effect applies first ("Create 4 tokens."), one line for each thing that happens;
+ * empty when another question follows or nothing is known to say. It names no card.
+ */
+result?: string, };

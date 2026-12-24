@@ -1,14 +1,13 @@
-/** The quick selection buttons of a prompt that picks several objects: what each adds, and when it cannot. */
+/** The quick selection buttons of a prompt that picks several objects: what each adds; only the ones that can be pressed. */
 
 /** The buttons, in the order they are drawn. */
 export type QuickKind = 'all' | 'owned' | 'allied' | 'none'
 
-/** One button: its words, the choice it makes, and why it is off (undefined when it is on). */
+/** One button: its words and the choice it makes. */
 export interface QuickButton<T> {
   kind: QuickKind
   label: string
   next: readonly T[]
-  reason: string | undefined
 }
 
 /** What the buttons are worked out from. */
@@ -27,8 +26,8 @@ export interface QuickInput<T> {
   me: number | null
   /** The viewer's teammates, without the viewer; empty outside a team mode. */
   allies: readonly number[]
-  /** Why a whole choice breaks a rule of the prompt besides its most (a total, one per name), or undefined. */
-  breaks?: (next: readonly T[]) => string | undefined
+  /** Whether a whole choice keeps the rules of the prompt besides its most (a total, one per name). */
+  fits?: (next: readonly T[]) => boolean
 }
 
 /** The words of each button. */
@@ -45,38 +44,36 @@ function added<T>(chosen: readonly T[], group: readonly T[], same: (a: T, b: T) 
   return extra.length === 0 ? chosen : [...chosen, ...extra]
 }
 
+/** What the quick buttons of a prompt are, and whether their row stands at all. */
+export interface QuickRow<T> {
+  /** Some button can be pressed at some point of the choice: the row keeps its place, also while it holds none. */
+  stands: boolean
+  buttons: readonly QuickButton<T>[]
+}
+
 /**
- * The quick buttons of a prompt, or none when it takes at most one or offers fewer than two. "Select all owned" shows
- * when the viewer controls a legal choice, "Select all allied" only in a team mode when a teammate does; each adds its
- * group to the choice so far and is off, with a reason, when that would pass the most or a rule of the prompt or adds
- * nothing. "Unselect all" empties the choice.
+ * The quick buttons that can be pressed now. "Select all owned" shows when the viewer controls some but not all of the
+ * legal choices, "Select all allied" only in a team mode when a teammate does; each adds its group to the choice so far
+ * and is left out while that would pass the most or a rule of the prompt or adds nothing. "Unselect all" empties the
+ * choice. There is no row for a choice of one, and none where no group can be chosen whole.
  */
-export function quickButtons<T>(input: QuickInput<T>): QuickButton<T>[] {
-  const { legal, chosen, max, same, seatOf, me, allies, breaks } = input
-  if (max < 2 || legal.length < 2) return []
+export function quickButtons<T>(input: QuickInput<T>): QuickRow<T> {
+  const { legal, chosen, max, same, seatOf, me, allies, fits } = input
+  if (max < 2 || legal.length < 2) return { stands: false, buttons: [] }
   const groups: [QuickKind, readonly T[]][] = [['all', legal]]
   const owned = legal.filter((choice) => me !== null && seatOf(choice) === me)
-  if (owned.length > 0) groups.push(['owned', owned])
+  if (owned.length > 1 && owned.length < legal.length) groups.push(['owned', owned])
   const allied = legal.filter((choice) => {
     const seat = seatOf(choice)
     return seat !== null && seat !== me && allies.includes(seat)
   })
-  if (allies.length > 0 && allied.length > 0) groups.push(['allied', allied])
-  const buttons = groups.map(([kind, group]): QuickButton<T> => {
+  if (allied.length > 1 && allied.length < legal.length) groups.push(['allied', allied])
+  const allowed = (next: readonly T[]): boolean => next.length <= max && (fits?.(next) ?? true)
+  if (!groups.some(([, group]) => allowed(group))) return { stands: false, buttons: [] }
+  const buttons = groups.flatMap(([kind, group]): QuickButton<T>[] => {
     const next = added(chosen, group, same)
-    const reason =
-      next.length > max
-        ? `Only ${max} can be chosen`
-        : next === chosen
-          ? 'All of them are chosen'
-          : breaks?.(next)
-    return { kind, label: QUICK_LABELS[kind], next, reason }
+    return next === chosen || !allowed(next) ? [] : [{ kind, label: QUICK_LABELS[kind], next }]
   })
-  buttons.push({
-    kind: 'none',
-    label: QUICK_LABELS.none,
-    next: [],
-    reason: chosen.length === 0 ? 'Nothing is chosen' : undefined,
-  })
-  return buttons
+  if (chosen.length > 0) buttons.push({ kind: 'none', label: QUICK_LABELS.none, next: [] })
+  return { stands: true, buttons }
 }

@@ -1,5 +1,5 @@
 // Goal: a run in the list shows its party and how far down the ladder it got, one skull per boss with the beaten ones marked; runs under way lead the list, finished runs (victory, defeat) sit in a collapsed "Past runs" section, abandoned runs are not shown, and the new-run form offers the four Heats as worded tiers and the timers with Relaxed as its default and sends the ones that are chosen; a signed-in player sees the leaderboard after the page's own content, a visitor does not.
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { DelveSummary } from '@/protocol/generated'
@@ -88,10 +88,18 @@ describe('the new run form', () => {
       .getAllByRole('option')
       .map((option) => [option.getAttribute('value'), option.textContent])
     expect(words).toEqual([
-      ['relaxed', 'Relaxed: 30 seconds to respond, 3 minutes to think'],
-      ['quick', 'Quick: 10 seconds to respond, 1 minute to think'],
-      ['off', 'Off: no time limit in any fight'],
+      ['relaxed', 'Relaxed'],
+      ['quick', 'Quick'],
+      ['off', 'Off'],
     ])
+    for (const [value, meaning] of [
+      ['relaxed', '30 seconds to respond, 3 minutes to think.'],
+      ['quick', '10 seconds to respond, 1 minute to think.'],
+      ['off', 'No time limit in any fight.'],
+    ] as const) {
+      fireEvent.change(timers, { target: { value } })
+      expect(timers).toHaveAccessibleDescription(meaning)
+    }
   })
 
   it('offers the four Heats as tiers, Casual chosen, with what the chosen one asks in plain words', async () => {

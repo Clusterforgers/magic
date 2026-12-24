@@ -63,7 +63,7 @@ function mount() {
 const LEGAL = [{ Player: 1 }, { Player: 2 }, at(m1), at(m2)]
 
 describe('a target decision from the server', () => {
-  it('draws the prompt, and Confirm sends one Answer with the decision id and the targets in the order chosen', async () => {
+  it('draws the prompt, and the last target of a full choice sends one Answer with the decision id and the targets in the order chosen', async () => {
     const { h, card, send, user, marked, prompt, listed, confirm } = mount()
     send(targets(31, LEGAL))
     expect(prompt()).not.toBeNull()
@@ -72,9 +72,9 @@ describe('a target decision from the server', () => {
     expect(confirm()).toBeDisabled()
     await user.click(card(m1))
     expect(card(m1)).toHaveAttribute('data-highlight', 'selected')
-    await user.click(listed('Bo'))
     expect(confirm()).toBeEnabled()
-    await user.click(confirm())
+    expect(h.sentOf('Answer')).toEqual([])
+    await user.click(listed('Bo'))
     expect(h.sentOf('Answer')).toEqual([
       { type: 'Answer', decision: 31, answer: { ChooseTargets: { Targets: [at(m1), { Player: 1 }] } } },
     ])
@@ -123,10 +123,9 @@ describe('a target decision from the server', () => {
   })
 
   it('forgets the chosen targets when the server replaces the decision', async () => {
-    const { send, card, user, confirm, listed } = mount()
+    const { send, card, user, confirm } = mount()
     send(targets(35, LEGAL))
     await user.click(card(m1))
-    await user.click(listed('Bo'))
     send(targets(36, [at(m2), at(m3)]))
     expect(card(m1)).toHaveAttribute('data-highlight', 'dimmed')
     expect(card(m2)).toHaveAttribute('data-highlight', 'legal')

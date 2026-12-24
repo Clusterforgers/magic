@@ -1,4 +1,4 @@
-// Goal: the lobby tells everybody who may find the game, and hands the host the invite link and the code kept in this tab under the seats, each with a copy button that confirms in words; it says plainly when the tab does not have the code, never shows a guest the code, and keeps working when the browser stores nothing.
+// Goal: the lobby tells everybody who may find the game, and hands the host the invite link and the code kept in this tab under the seats, each with a copy button that confirms in words, and the link beside the heading as well; it says plainly when the tab does not have the code, never shows a guest the code, and keeps working when the browser stores nothing.
 import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { saveInvites } from '@/lib/invites'
@@ -113,17 +113,23 @@ describe('the invite of the host', () => {
     ).toBeTruthy()
   })
 
-  it('copies the link and says so in words', async () => {
+  it.each(['Copy invite link', 'Copy link'])('%s copies the link and says so in words', async (name) => {
     remember()
     const h = await hostLobby()
-    const copy = screen.getByRole('button', { name: 'Copy invite link' })
+    const copy = screen.getByRole('button', { name })
     expect(copy).toHaveTextContent('Copy')
     await h.user.click(copy)
     expect(await navigator.clipboard.readText()).toBe(LINK)
     expect(copy).toHaveTextContent('Copied')
-    expect(within(invite() as HTMLElement).getAllByRole('status')[0]).toHaveTextContent(
-      'Copied to the clipboard.',
-    )
+    expect(copy.nextElementSibling).toHaveTextContent('Copied to the clipboard.')
+  })
+
+  it('stands beside the heading in one press, before the seats', async () => {
+    remember()
+    await hostLobby()
+    const copy = screen.getByRole('button', { name: 'Copy invite link' })
+    const seats = document.querySelector('[data-slot="lobby-status"]') as HTMLElement
+    expect(copy.compareDocumentPosition(seats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('copies the code the way it is shown, and says so in words', async () => {

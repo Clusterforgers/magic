@@ -13,7 +13,7 @@ import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 
 /**
  * Loop (CR 732): the engine found a loop and asks the player whose choice drives it how many times to repeat it, in
- * one batch. The presets 10, 100 and 1,000 and a number field (up to `max`) repeat it; Stop (S) plays on by hand. A
+ * one batch. A button for each of 10, 100 and 1,000 times and a field for another number (up to `max`) repeat it; Stop (S) plays on by hand. A
  * loop that runs by itself and never ends (`can_draw`) also offers to let it go on, which is a draw. Focus starts on
  * Stop, or on the draw where it is offered: the answers the response clock gives. The other players respond with their
  * normal priority after the batch.
@@ -27,16 +27,16 @@ export const LoopPrompt: PromptComponent<'Loop'> = ({ options }) => {
   const stop = useRef<HTMLButtonElement>(null)
   const draw = useRef<HTMLButtonElement>(null)
   useDefaultFocus(options.can_draw ? draw : stop)
-  const fieldId = useId()
   const problemId = useId()
   const repeat = (times: number) => () => void answer({ Loop: { Repeat: times } })
   const stopIt = (): void => void answer({ Loop: 'Stop' })
   usePromptKeys({ s: stopIt })
 
   const problem = typed.trim() === '' ? null : iterationsProblem(typed, options.max)
+  const ready = typed.trim() !== '' && problem === null
   const confirm = (event: FormEvent): void => {
     event.preventDefault()
-    if (typed.trim() !== '' && problem === null) repeat(Number(typed.trim()))()
+    if (ready) repeat(Number(typed.trim()))()
   }
   const each = stepWords(options.per_iteration, seat)
   const cards = loopCards(options.cards)
@@ -56,41 +56,46 @@ export const LoopPrompt: PromptComponent<'Loop'> = ({ options }) => {
         </span>
       }
       choices={
-        <form className="flex flex-wrap items-center gap-2" data-slot="loop-form" onSubmit={confirm}>
-          <span className="text-sm">Repeat</span>
-          {LOOP_PRESETS.map((times) => (
+        <form className="grid gap-2" data-slot="loop-form" onSubmit={confirm}>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2">
+            {LOOP_PRESETS.map((times) => (
+              <Button
+                key={times}
+                type="button"
+                variant="outline"
+                className="h-10 px-3 tabular-nums"
+                disabled={times > options.max}
+                onClick={repeat(times)}
+              >
+                Repeat {times.toLocaleString('en-US')} times
+              </Button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <Input
+              type="number"
+              inputMode="numeric"
+              className="h-10 min-w-0 flex-1 tabular-nums"
+              min={1}
+              max={options.max}
+              aria-label="Times to repeat"
+              placeholder="Other number"
+              value={typed}
+              disabled={options.max === 0}
+              aria-invalid={problem !== null}
+              aria-describedby={problem === null ? undefined : problemId}
+              onChange={(event) => setTyped(event.target.value)}
+            />
+            {/* Gold only once there is a number for it, so an empty field beside it does not read as the way to answer. */}
             <Button
-              key={times}
-              type="button"
-              variant="outline"
-              className="h-10 min-w-16 px-3 tabular-nums"
-              aria-label={`Repeat ${times.toLocaleString('en-US')} times`}
-              disabled={times > options.max}
-              onClick={repeat(times)}
+              type="submit"
+              variant={ready ? 'default' : 'outline'}
+              className="h-10 px-4"
+              disabled={!ready}
             >
-              {times.toLocaleString('en-US')}
+              Repeat
             </Button>
-          ))}
-          <label htmlFor={fieldId} className="sr-only">
-            Times to repeat
-          </label>
-          <Input
-            id={fieldId}
-            type="number"
-            inputMode="numeric"
-            className="h-10 w-24 text-center tabular-nums"
-            min={1}
-            max={options.max}
-            placeholder="N"
-            value={typed}
-            disabled={options.max === 0}
-            aria-invalid={problem !== null}
-            aria-describedby={problem === null ? undefined : problemId}
-            onChange={(event) => setTyped(event.target.value)}
-          />
-          <Button type="submit" className="h-10 px-4" disabled={typed.trim() === '' || problem !== null}>
-            Repeat
-          </Button>
+          </div>
           {problem === null ? null : (
             <span id={problemId} role="alert" className="text-sm text-destructive">
               {problem}

@@ -1,4 +1,4 @@
-// Goal: the sign-in and register pages are a card in the narrow column that shows the server's rules before the field, check them before sending, send exactly the typed credentials once, put every failure in plain words on the right field with focus on the first problem and a polite announcement of each, empty the password after every submit, and follow only safe `next` addresses afterwards.
+// Goal: the sign-in and register pages are a card in the narrow column that shows the server's rules before the field of a new account, check them before sending, send exactly the typed credentials once, put every failure in plain words on the right field with focus on the first problem and a polite announcement of each, empty the password after every submit, and follow only safe `next` addresses afterwards.
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { authError, startAccounts } from '@/test-utils/accountsServer'
@@ -68,8 +68,13 @@ describe.each([
     expect(password()).toHaveAttribute('name', 'password')
   })
 
-  it('states the rules next to the fields and ties them to the inputs', async () => {
+  it('states the rules next to the fields of a new account and ties them to the inputs; sign-in has none', async () => {
     await open(url)
+    if (url === '/login') {
+      expect(form()).not.toHaveTextContent(/characters/)
+      expect(username()).toHaveAccessibleDescription('')
+      return
+    }
     expect(username()).toHaveAccessibleDescription(/3 to 32 characters: letters, digits, _ and -/)
     expect(password()).toHaveAccessibleDescription(/10 to 128 characters/)
   })
@@ -529,7 +534,9 @@ describe.each([
     ] as const) {
       const rule = note(field, 'hint')
       const problem = note(field, 'problem')
-      expect(rule?.compareDocumentPosition(input)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+      if (mode === 'register')
+        expect(rule?.compareDocumentPosition(input)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+      else expect(rule).toBeNull()
       expect(input.compareDocumentPosition(problem as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     }
   })
@@ -561,10 +568,10 @@ describe.each([
       expect(region?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
       expect(input.getAttribute('aria-describedby')?.split(' ')).toEqual([
         `${mode}-${field}-problem`,
-        `${mode}-${field}-hint`,
+        ...(mode === 'register' ? [`${mode}-${field}-hint`] : []),
       ])
       expect(input).toHaveAccessibleDescription(
-        new RegExp(`^${words.replace('.', '\\.')} \\d+ to \\d+ characters`),
+        new RegExp(`^${words.replace('.', '\\.')}${mode === 'register' ? ' \\d+ to \\d+ characters' : '$'}`),
       )
     }
   })

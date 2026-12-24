@@ -23,7 +23,16 @@ pub fn sole_answer(state: &GameState, decision: &Decision) -> Option<Answer> {
                 && options.min == options.max
                 && options.legal.len() == need
                 && options.legal.iter().all(|target| in_sight(state, *target));
-            only.then(|| Answer::ChooseTargets(TargetChoice::Targets(options.legal.clone())))
+            // Two or more targets that share an amount leave the shares to the player, unless it is one for each.
+            match &options.divide {
+                Some(shared) if only && need > 1 => (usize::try_from(shared.total) == Ok(need))
+                    .then(|| {
+                        let ones = options.legal.iter().map(|target| (*target, 1)).collect();
+                        Answer::ChooseTargets(TargetChoice::Shares(ones))
+                    }),
+                _ => only
+                    .then(|| Answer::ChooseTargets(TargetChoice::Targets(options.legal.clone()))),
+            }
         }
         DecisionKind::ChooseMode(options) => {
             let need = usize::try_from(options.min).ok()?;
@@ -117,6 +126,7 @@ mod tests {
             total: None,
             paid: Box::default(),
             mode: None,
+            divide: None,
         })
     }
 
@@ -211,6 +221,7 @@ mod tests {
                     ability: at,
                     shield: None,
                     text: String::new(),
+                    result: String::new(),
                 })
                 .collect(),
             text: String::new(),

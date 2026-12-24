@@ -14,7 +14,7 @@ use crate::resolve::tree::is_next_pass;
 use crate::resolve::{CLEAR, Cx, Next, ResolveError, Run};
 
 /// The name under which the items still to come are kept; no card can write it, since a name has no `~`.
-fn left_name(bind: &str) -> String {
+pub(in crate::resolve) fn left_name(bind: &str) -> String {
     format!("{bind}~left")
 }
 

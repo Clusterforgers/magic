@@ -1,6 +1,7 @@
 //! Building a viewer's [`StateView`] from the full game state, and the visibility rule it rests on.
 
 use std::cell::{Cell, OnceCell};
+use std::collections::BTreeMap;
 
 use crate::forecast_cache::top_forecast;
 use mtg_cards::ability::Ability;
@@ -22,16 +23,20 @@ use mtg_engine::object::{FaceDown, GameObject, ObjectKind};
 use mtg_engine::player::{Player, PlayerStatus};
 use mtg_engine::resolve::targets_legal;
 use mtg_engine::sight::offered_to;
+use mtg_engine::standing::{chosen_for, chosen_object, chosen_secretly, linked_exile};
 use mtg_engine::state::{GameState, Stage};
+use mtg_engine::w11d_dungeon::room_of;
 use mtg_engine::zones::Zone;
 
 use crate::message::AutoYield;
-use crate::modifiers::{cost_views, modifier_views, player_effect_views};
+use crate::modifiers::{
+    cost_views, lasting_views, modifier_views, playable_views, player_effect_views,
+};
 use crate::view::{
     AttackerView, CombatView, CommanderDamageView, CommanderView, CompanionView, CopyView,
-    GivesView, Granter, LoyaltyAbilityView, MergedCardView, ObjectView, PermanentView, PlayerView,
-    PriorityView, StateView, StickerSheetView, StickerView, TableView, TokenOfferView, TriggerView,
-    TurnView, ZoneView,
+    DungeonView, GivesView, Granter, LoyaltyAbilityView, MergedCardView, ObjectView, PermanentView,
+    PlayerView, PriorityView, StateView, StickerSheetView, StickerView, TableView, TokenOfferView,
+    TriggerView, TurnView, ZoneView,
 };
 use crate::wording::activated_views;
 use crate::wording_memo::{row_words, rules_words_of};
@@ -100,6 +105,8 @@ pub(crate) struct Sight<'a> {
     /// The cards the viewer is asked about ([`offered_to`], which runs the next step of a resolution in progress), worked
     /// out only once an object is not seen otherwise.
     offered: OnceCell<Vec<ObjectId>>,
+    /// The cards in exile by the permanent they are linked to, worked out at the first permanent.
+    linked: OnceCell<BTreeMap<ObjectId, Vec<ObjectId>>>,
 }
 
 impl<'a> Sight<'a> {
@@ -108,7 +115,17 @@ impl<'a> Sight<'a> {
             state,
             viewer,
             offered: OnceCell::new(),
+            linked: OnceCell::new(),
         }
+    }
+
+    /// The cards in exile linked to the permanent `id`.
+    fn exiled_with(&self, id: ObjectId) -> Vec<ObjectId> {
+        self.linked
+            .get_or_init(|| linked_exile(self.state))
+            .get(&id)
+            .cloned()
+            .unwrap_or_default()
     }
 
     /// The cards the viewer is asked to choose among or to put in an order now.
@@ -344,14 +361,23 @@ fn protector_of(state: &GameState, object: &GameObject) -> Option<PlayerId> {
         .and_then(|_| mtg_engine::battle::protector(state, object.id()))
 }
 
-/// The counters on a permanent by kind, in the order of the kind; none for an object that is no permanent.
+/// The counters on a permanent, or on a card elsewhere (the time counters of a suspended card), by kind in the order of
+/// the kind.
 fn counters_view(object: &GameObject) -> Vec<(CounterKind, u32)> {
-    object.permanent().map_or_default(|permanent| {
-        permanent
-            .counters()
-            .map(|(kind, count)| (kind.clone(), count))
-            .collect()
-    })
+    object.permanent().map_or_else(
+        || {
+            object
+                .card_counters()
+                .map(|(kind, count)| (kind.clone(), count))
+                .collect()
+        },
+        |permanent| {
+            permanent
+                .counters()
+                .map(|(kind, count)| (kind.clone(), count))
+                .collect()
+        },
+    )
 }
 
 /// The cards of a merged permanent from the top down; every card of a face-up permanent is public (CR 729).
@@ -431,7 +457,9 @@ fn stack_text(object: &GameObject, shown: &str, granter: Option<Granter>) -> Opt
     {
         return Some(rules.to_owned());
     }
-    let text = rules_words_of(ability.rules())?;
+    let Some(text) = rules_words_of(ability.rules()) else {
+        return Some(object.card().printed_line(ability.rules())?.text.clone());
+    };
     let stands_for_source = match granter {
         Some(granter) => granter.source_words(),
         None => shown,
@@ -635,7 +663,7 @@ impl ObjectView {
             granter,
             name,
         } = match Reading::of(state, sight, object)? {
-            Reading::FaceDown => return Some(Self::face_down(state, object)),
+            Reading::FaceDown => return Some(Self::face_down(state, sight, object)),
             Reading::Named(named) => named,
         };
         let creature = chars.is_creature();
@@ -707,7 +735,7 @@ impl ObjectView {
                 Vec::new()
             },
             amounts: mtg_engine::resolve::amounts_ahead(state, id),
-            // Counters and attachments are public facts of a permanent, shown to every seat that sees the permanent.
+            // Counters and attachments are public, shown to every seat that sees the object they are on.
             counters: counters_view(object),
             // The abilities of a planeswalker on the battlefield are printed on the card every seat can read.
             loyalty_abilities: loyalty_abilities(state, id)
@@ -743,11 +771,26 @@ impl ObjectView {
             granted: mtg_engine::manual_grant::granted_by_hand(state, id),
             identity: identity_of(state, object, card).filter(|_| printed),
             activated,
+            chosen: chosen_for(state, id)
+                .filter(|_| {
+                    !chosen_secretly(state, id)
+                        || controller_of(state, id)
+                            .is_some_and(|by| state.sees_for(sight.viewer, by))
+                })
+                .cloned(),
+            chosen_secretly: chosen_secretly(state, id),
+            chosen_object: chosen_object(state, id),
+            exiled_with: if object.permanent().is_some() {
+                sight.exiled_with(id)
+            } else {
+                Vec::new()
+            },
+            playable: playable_views(state, sight, object, look),
         })
     }
 
     /// A face-down object as a seat that may not look at it sees it: where it is and whose it is, with no characteristics.
-    fn face_down(state: &GameState, object: &GameObject) -> ObjectView {
+    fn face_down(state: &GameState, sight: &Sight<'_>, object: &GameObject) -> ObjectView {
         ObjectView {
             id: object.id(),
             owner: object.owner(),
@@ -801,6 +844,11 @@ impl ObjectView {
             granted: Vec::new(),
             identity: None,
             activated: Vec::new(),
+            chosen: None,
+            chosen_secretly: false,
+            chosen_object: None,
+            exiled_with: Vec::new(),
+            playable: playable_views(state, sight, object, Look::FaceDown),
         }
     }
 }
@@ -825,6 +873,19 @@ impl PlayerView {
             speed: state.speed(seat),
             ring_level: state.ring_level(seat),
             ring_bearer: state.ring_bearer(seat),
+            dungeon: room_of(state, seat).map(|(object, dungeon, room)| DungeonView {
+                object,
+                name: dungeon.name.clone(),
+                room: room.name.clone(),
+                text: room.text.clone(),
+                next: room
+                    .next
+                    .iter()
+                    .filter_map(|next| dungeon.rooms.get(usize::from(*next)))
+                    .map(|next| next.name.clone())
+                    .collect(),
+            }),
+            dungeons_completed: state.w11d_completed(seat),
             enchanted_by: state.attachments_of_player(seat),
             effects: mtg_engine::rules::player_effects(state, seat),
             sources: player_effect_views(state, viewer, seat),
@@ -949,6 +1010,7 @@ impl TableView {
             phased_out: state.zone(Zone::PhasedOut).to_vec(),
             stack: zone_view(state, viewer, Zone::Stack),
             exile: zone_view(state, viewer, Zone::Exile),
+            lasting: lasting_views(state, viewer),
             combat: CombatView {
                 attackers: combat.attackers().iter().map(attacker_view).collect(),
                 attackers_declared: combat.attackers_declared(),

@@ -164,6 +164,20 @@ describe('the Stack column', () => {
   })
 })
 
+describe('a payment', () => {
+  it('is answered in the dock, where the pass button stands, with its details under the asking card', async () => {
+    const table = owe('pay')
+    const line = table.one('[data-slot="decision-line"]')
+    expect(line).toHaveAttribute('data-home', 'panel')
+    const dock = table.one('[data-slot="decision-dock"] [data-slot="dock-answers"]')
+    expect(dock).toHaveAttribute('data-decision-id', line.getAttribute('data-decision-id'))
+    expect(line.querySelector('[data-slot="prompt-actions"]')).toBeNull()
+    expect(table.all('[data-slot="answer-jump"]')).toHaveLength(0)
+    await table.user.keyboard('a')
+    expect(dock).toContainElement(document.activeElement as HTMLElement)
+  })
+})
+
 describe('a run of triggers', () => {
   it.each(WINDOWS)('names its place, what is done and what comes at %s', (_window, viewport, home) => {
     const table = owe('ask-chain', {}, viewport)
@@ -285,7 +299,7 @@ describe('paying', () => {
       ])
       const band = table.one('[data-slot="decision-line"]')
       expect(within(band).getByRole('img', { name: '0 of 4 paid' })).toBeInTheDocument()
-      expect(within(band).getByRole('button', { name: 'Confirm payment' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Confirm payment' })).toBeDisabled()
       // The sentence is read aloud and not drawn: the meter says it.
       expect(table.one('[data-slot="prompt-sentence"]')).toHaveClass('sr-only')
     },
@@ -316,7 +330,7 @@ describe('paying', () => {
     expect(captions(table).at(-1)).toBe('Island')
     const band = table.one('[data-slot="decision-line"]')
     expect(within(band).getByRole('img', { name: '5 of 5 paid' })).toBeInTheDocument()
-    await table.user.click(within(band).getByRole('button', { name: 'Confirm payment' }))
+    await table.user.click(screen.getByRole('button', { name: 'Confirm payment' }))
     expect(table.answer).toHaveBeenCalledTimes(1)
     const sent = must(table.answer.mock.calls[0])[0] as { PayMana: { Manual: { taps: unknown[] } } }
     expect(sent.PayMana.Manual.taps).toHaveLength(4)

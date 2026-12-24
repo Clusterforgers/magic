@@ -46,6 +46,8 @@ describe.each(MODES)('the asked clause of a spell in %s', (_mode, options) => {
     it.each(WINDOWS)('at %s', async (_window, viewport, home) => {
       const shown = table(prompt, options, viewport)
       expect(shown.one('[data-slot="decision-line"]')).toHaveAttribute('data-home', home)
+      // A number on a phone stands in a window over the bar, which quotes the clause itself.
+      const inBar = home === 'bar' && prompt === 'asked-cards'
       if (home === 'panel') {
         const marked = shown.one('[data-slot="decision-detail"] [data-slot="asked-clause"]')
         expect(marked.textContent).toContain(clause)
@@ -56,10 +58,10 @@ describe.each(MODES)('the asked clause of a spell in %s', (_mode, options) => {
       if (quoted) {
         expect(quotes).toHaveLength(1)
         const quote = must(quotes[0])
-        expect(quote).toHaveAttribute('data-where', home === 'bar' ? 'bar' : 'line')
+        expect(quote).toHaveAttribute('data-where', inBar ? 'bar' : home === 'bar' ? 'window' : 'line')
         expect(quote.textContent).toContain(clause)
         expect(quote).toHaveAttribute('title', clause)
-        if (home === 'bar') {
+        if (inBar) {
           // On the question's own line; a press opens the spell's words with the clause marked.
           expect(quote.closest('[data-slot="prompt-sentence"]')).not.toBeNull()
           fireEvent.click(quote)

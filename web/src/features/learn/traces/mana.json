@@ -106,8 +106,8 @@
     }
   },
   {
-    "act": "PayTap",
-    "cards": ["Forest", "Forest"],
+    "act": "PayAuto",
+    "cards": [],
     "facts": {
       "attacked": false,
       "attacking": 0,
@@ -213,8 +213,8 @@
     }
   },
   {
-    "act": "PayAuto",
-    "cards": [],
+    "act": "PayTap",
+    "cards": ["Forest"],
     "facts": {
       "attacked": false,
       "attacking": 0,

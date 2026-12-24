@@ -36,10 +36,10 @@ function mount(over: Partial<ModeOptions> = {}, source = spell.id) {
 }
 
 describe('one mode', () => {
-  it('asks in words, names a mode without a label by its place and gives each its key', () => {
+  it('asks in words, never names a mode by its place and gives each its key', () => {
     const { text, mode } = mount()
     expect(text()).toBe(`${spell.name}: choose one mode. Press 1 to 4 to choose.`)
-    expect(within(mode(2)).getByText('Mode 5')).toBeInTheDocument()
+    expect(within(mode(2)).getByText('A mode the card describes')).toBeInTheDocument()
     expect([0, 1, 2, 3].map((n) => mode(n).getAttribute('aria-keyshortcuts'))).toEqual(['1', '2', '3', '4'])
   })
 
@@ -112,17 +112,26 @@ describe('backing out', () => {
 describe('several modes', () => {
   const two = { min: 2, max: 2 }
 
-  it('asks for two, tells the progress and sends them in the order on the card', async () => {
+  it('asks for two, tells the progress and answers with the last, in the order on the card and without a Confirm', async () => {
     const { text, mode, confirm, user, answer, sent } = mount(two)
     expect(text()).toBe(`${spell.name}: choose two modes. Press 1 to 4 to choose a mode or take it back.`)
-    expect(confirm()).toHaveAttribute('disabled')
+    expect(confirm()).toBeNull()
     await user.click(mode(3))
     expect(text()).toContain('1 of 2 modes chosen. Choose 1 more.')
+    expect(confirm()).toBeNull()
+    await user.click(mode(0))
+    expect(answer).toHaveBeenCalledTimes(1)
+    expect(sent()).toEqual({ ChooseMode: { Modes: [1, 6] } })
+  })
+
+  it('waits for Confirm where the choice cannot be taken back', async () => {
+    const { text, mode, confirm, user, answer, sent } = mount({ ...two, can_cancel: false })
     expect(confirm()).toHaveAttribute('disabled')
+    await user.click(mode(3))
     await user.click(mode(0))
     expect(text()).toContain('2 modes chosen. Confirm the modes, or take one back.')
+    expect(answer).not.toHaveBeenCalled()
     await user.click(must(confirm()))
-    expect(answer).toHaveBeenCalledTimes(1)
     expect(sent()).toEqual({ ChooseMode: { Modes: [1, 6] } })
   })
 
@@ -144,11 +153,11 @@ describe('several modes', () => {
   })
 
   it('toggles from the number keys', async () => {
-    const { user, confirm, sent, answer } = mount(two)
-    // The third key finds the most chosen already and does nothing.
-    await user.keyboard('213')
+    const { user, sent, answer } = mount(two)
+    // The second mode of two answers, so the third key does nothing.
+    await user.keyboard('2')
     expect(sent()).toBeUndefined()
-    await user.click(must(confirm()))
+    await user.keyboard('13')
     expect(answer).toHaveBeenCalledTimes(1)
     expect(sent()).toEqual({ ChooseMode: { Modes: [1, 3] } })
   })
@@ -173,13 +182,13 @@ describe('a mode that may repeat', () => {
     expect(text()).toContain('choose three modes, a mode more than once if you like.')
     await user.click(mode(1))
     await user.click(mode(1))
-    await user.click(mode(0))
     expect(mode(1)).toHaveTextContent('x2')
-    expect(mode(0).getAttribute('aria-disabled')).toBe('true')
+    expect(confirm()).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(mode(0)).not.toHaveAttribute('aria-disabled', 'true')
+    expect(mode(1)).not.toHaveTextContent('x2')
     await user.click(mode(1))
-    await user.click(must(confirm()))
+    expect(sent()).toBeUndefined()
+    await user.click(mode(1))
     expect(sent()).toEqual({ ChooseMode: { Modes: [3, 3, 3] } })
   })
 })

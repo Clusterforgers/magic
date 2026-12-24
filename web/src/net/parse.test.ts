@@ -570,7 +570,13 @@ describe('parseFrame checks the fields of each message', () => {
       cause: { object: 5, name: 'Bear', entered: true },
       run,
     }
-    for (const asking of [{}, { name: 'Brainstorm' }, whole]) {
+    for (const asking of [
+      {},
+      { name: 'Brainstorm' },
+      whole,
+      { as_one: { times: 4 } },
+      { as_one: { times: 2, cards: [3, 4], most_yes: 1 } },
+    ]) {
       const message = { ...samples.Decision, asking }
       expect(parseFrame(wire(message))).toEqual({ ok: true, message })
     }
@@ -586,9 +592,53 @@ describe('parseFrame checks the fields of each message', () => {
       { clause: 'x' },
       { cause: { object: 1 } },
       { run: { id: 1, index: 1 } },
+      { as_one: { cards: [1] } },
+      { as_one: { times: 2, cards: 'x' } },
+      { as_one: { times: 2, most_yes: -1 } },
       { run: { ...run, entries: [{ name: 3 }] } },
     ]) {
       expect(parseFrame(wire({ ...samples.Decision, asking: wrong })).ok, JSON.stringify(wrong)).toBe(false)
+    }
+  })
+
+  it('keeps the steps of an announcement as sent and drops a frame whose steps have another shape', () => {
+    const steps = [
+      { back: 0, chose: { Option: { Label: 'Overload {6}{U}' } } },
+      { back: 1, chose: { Costs: ['Kicker {5}'] } },
+      { back: 2, chose: { Costs: [] } },
+      { back: 3, chose: { Times: { cost: 'Multikicker {2}', times: 2 } } },
+      { back: 4, chose: { Modes: ['Destroy target artifact.', ''] } },
+      { back: 5, chose: { X: 3 } },
+      { back: 6, chose: { Number: 7 } },
+      { back: 7, chose: { Targets: [{ Player: 1 }, { Object: { id: 4, counter: 2 } }] } },
+      { chose: { Shares: [[{ Player: 1 }, 2]] } },
+      { chose: { Cards: { cards: [9], text: 'Sacrifice a creature.' } } },
+      { back: 10, chose: { Later: 'a kind of a newer server' } },
+    ]
+    for (const sent of [[], steps]) {
+      const message = { ...samples.Decision, asking: { source: 9, steps: sent } }
+      expect(parseFrame(wire(message))).toEqual({ ok: true, message })
+    }
+    for (const wrong of [
+      'x',
+      [null],
+      [{}],
+      [{ back: 0 }],
+      [{ back: -1, chose: { X: 1 } }],
+      [{ chose: 'X' }],
+      [{ chose: {} }],
+      [{ chose: { X: 1, Number: 1 } }],
+      [{ chose: { X: '3' } }],
+      [{ chose: { Costs: 'Kicker' } }],
+      [{ chose: { Modes: [1] } }],
+      [{ chose: { Times: { cost: 'Kicker' } } }],
+      [{ chose: { Targets: [1] } }],
+      [{ chose: { Shares: [[{ Player: 1 }]] } }],
+      [{ chose: { Cards: { cards: ['x'], text: '' } } }],
+      [{ chose: { Option: 'Overload' } }],
+    ]) {
+      const message = { ...samples.Decision, asking: { source: 9, steps: wrong } }
+      expect(parseFrame(wire(message)).ok, JSON.stringify(wrong)).toBe(false)
     }
   })
 

@@ -4,7 +4,14 @@ import { vi } from 'vitest'
 import { buildFixture } from '@/features/table/dev/fixture'
 import type { Fixture } from '@/features/table/dev/fixture'
 import type { TableOptions } from '@/features/table/tableOptions'
-import type { Answer, AttackOptions, BlockOptions, DecisionKind, ObjectId } from '@/protocol/generated'
+import type {
+  Answer,
+  AskingView,
+  AttackOptions,
+  BlockOptions,
+  DecisionKind,
+  ObjectId,
+} from '@/protocol/generated'
 import { must } from './batches'
 import { renderTable } from './tableHarness'
 
@@ -54,6 +61,8 @@ export interface DecisionSetup {
   id?: number
   /** The table to show instead of the fixture of `seats` seats. */
   fixture?: Fixture
+  /** What asks the decision, as the server names it. */
+  asking?: AskingView
   /** Where the layout starts, such as focus mode. */
   options?: TableOptions
 }
@@ -61,7 +70,7 @@ export interface DecisionSetup {
 /** Renders the table of `seats` seats facing any decision `kind` as decision `id`; every answer goes to a spy that accepts it. */
 export function renderDecision(
   kind: DecisionKind,
-  { seats = 2, id = 7, fixture = fixtureOf(seats), options }: DecisionSetup = {},
+  { seats = 2, id = 7, fixture = fixtureOf(seats), options, asking }: DecisionSetup = {},
 ) {
   const answer = vi.fn((_answer: Answer) => true)
   const table = renderTable({
@@ -70,7 +79,11 @@ export function renderDecision(
     session: { answer },
     state: (state) => ({
       ...state,
-      pending: { id, decision: { player: 0, kind } },
+      pending: {
+        id,
+        decision: { player: 0, kind },
+        ...(asking === undefined ? {} : { asking }),
+      },
     }),
   })
   const root = table.container

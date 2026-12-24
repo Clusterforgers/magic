@@ -214,14 +214,9 @@ const MANA: Lesson = Lesson {
     script: &[
         (3, Step::Main1, Kind::Priority, Act::Land("Forest")),
         (3, Step::Main1, Kind::Priority, Act::Cast("Grizzly Bears")),
-        (
-            3,
-            Step::Main1,
-            Kind::PayMana,
-            Act::PayTap(&["Forest", "Forest"]),
-        ),
-        (3, Step::Main1, Kind::Priority, Act::Cast("Llanowar Elves")),
         (3, Step::Main1, Kind::PayMana, Act::PayAuto),
+        (3, Step::Main1, Kind::Priority, Act::Cast("Llanowar Elves")),
+        (3, Step::Main1, Kind::PayMana, Act::PayTap(&["Forest"])),
         (3, Step::Main2, Kind::Priority, Act::Pass),
     ],
 };

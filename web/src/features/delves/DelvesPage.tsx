@@ -3,7 +3,6 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { CircleAlertIcon, SkullIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { EmptyState } from '@/components/EmptyState'
 import { Loading } from '@/components/Loading'
 import { PageShell } from '@/components/PageShell'
 import { Pill } from '@/components/Pill'
@@ -24,6 +23,13 @@ import { DelvesLeaderboard } from './DelvesLeaderboard'
 import { DelvesRules } from './DelvesRules'
 import { HEAT_TIERS, heatWords } from './model'
 import { errorText, statusText } from './words'
+
+/** What each choice of timers asks of a player in a fight. */
+const TIMER_WORDS: Record<Timers, string> = {
+  relaxed: '30 seconds to respond, 3 minutes to think.',
+  quick: '10 seconds to respond, 1 minute to think.',
+  off: 'No time limit in any fight.',
+}
 
 export function NewDelveForm({ client }: { client: DelvesApi }) {
   const navigate = useNavigate()
@@ -83,17 +89,17 @@ export function NewDelveForm({ client }: { client: DelvesApi }) {
           <Label htmlFor="delve-timers">Timers</Label>
           <NativeSelect
             id="delve-timers"
+            aria-describedby="delve-timers-text"
             value={timers}
             onChange={(e) => setTimers(e.target.value as Timers)}
           >
-            <NativeSelectOption value="relaxed">
-              Relaxed: 30 seconds to respond, 3 minutes to think
-            </NativeSelectOption>
-            <NativeSelectOption value="quick">
-              Quick: 10 seconds to respond, 1 minute to think
-            </NativeSelectOption>
-            <NativeSelectOption value="off">Off: no time limit in any fight</NativeSelectOption>
+            <NativeSelectOption value="relaxed">Relaxed</NativeSelectOption>
+            <NativeSelectOption value="quick">Quick</NativeSelectOption>
+            <NativeSelectOption value="off">Off</NativeSelectOption>
           </NativeSelect>
+          <p id="delve-timers-text" className="text-xs text-muted-foreground">
+            {TIMER_WORDS[timers]}
+          </p>
         </div>
         <div className="grid gap-1">
           <Label htmlFor="delve-seed">Seed code (optional)</Label>
@@ -203,14 +209,8 @@ export function DelveList({ client }: { client: DelvesApi }) {
       </Loading>
     )
   }
-  if (list.length === 0) {
-    return (
-      <EmptyState icon={SkullIcon} title="No delves yet">
-        Gather up to five friends and bot allies, bring your Commander decks and fight through a ladder of
-        bosses.
-      </EmptyState>
-    )
-  }
+  // The page's own words and the form below say all a player without a run needs.
+  if (list.length === 0) return null
   const { active, past } = splitRuns(list)
   return (
     <div className="grid gap-3">
@@ -249,8 +249,8 @@ export function DelvesPage({ client = delvesApi }: { client?: DelvesApi }) {
       <div className="grid gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Delves</h1>
         <p className="text-sm text-muted-foreground">
-          A co-op boss rush: your party fights the Warrens' bosses one after another, life carried between
-          fights, loot between bosses.
+          A co-op boss rush for one to six Commander decks, friends or bots: one boss after another, life
+          carried between fights, loot between bosses.
         </p>
       </div>
       <SignedInOnly next="/delves">

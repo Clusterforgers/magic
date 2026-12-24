@@ -4,6 +4,7 @@ import type { CommanderDamageView } from "./CommanderDamageView";
 import type { CommanderView } from "./CommanderView";
 import type { CompanionView } from "./CompanionView";
 import type { CounterKind } from "./CounterKind";
+import type { DungeonView } from "./DungeonView";
 import type { LossReason } from "./LossReason";
 import type { ManaPool } from "./ManaPool";
 import type { MulliganStatus } from "./MulliganStatus";
@@ -61,6 +62,14 @@ ring_level?: number,
  * The creature that is the player.s Ring-bearer; public, and left out while they have none.
  */
 ring_bearer?: ObjectId, 
+/**
+ * The dungeon the player is in; public, and left out while they are in none.
+ */
+dungeon?: DungeonView, 
+/**
+ * How many dungeons the player has completed; public, and left out while none.
+ */
+dungeons_completed?: number, 
 /**
  * The Auras that enchant the player, in id order; public, and left out while there are none.
  */

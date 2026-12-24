@@ -1,4 +1,4 @@
-// Goal: the Learn page shows the course as a numbered path whose next lesson is the one primary button ("Start", then "Continue: <lesson>"), each lesson and app tutorial with a Done mark in icon and words, starts a lesson by asking the server for that lesson's game, remembers which lesson it plays and opens its seat link, says when the server refuses, starts the manual-panel lesson on a table, and starts a page tour without the server.
+// Goal: the Learn page shows the course as a numbered path whose next lesson is the one primary button ("Start", then "Continue: <lesson>", and a quick game once all are done), each lesson and app tutorial with a Done mark in icon and words, starts a lesson by asking the server for that lesson's game, remembers which lesson it plays and opens its seat link, says when the server refuses, starts the manual-panel lesson on a table, and starts a page tour without the server.
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -50,6 +50,15 @@ describe('LearnPage', () => {
     expect(within(lesson('Combat')).queryByText('Done')).toBeNull()
     expect(screen.getByRole('button', { name: 'Continue: Combat' })).toBeInTheDocument()
     expect(screen.getByText(`2 of ${COURSE.length} lessons done.`)).toBeInTheDocument()
+  })
+
+  it('leads from the finished course to a real game', async () => {
+    doneStore.setState({ done: COURSE.map((each) => each.id) })
+    const client = api()
+    await renderInRouter(<LearnPage api={client} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Quick game' }))
+    expect(await screen.findByRole('dialog', { name: 'Quick game' })).toBeInTheDocument()
+    expect(client.startTutorial).not.toHaveBeenCalled()
   })
 
   it.each(COURSE.map((each) => [each.title, each.id] as const))(

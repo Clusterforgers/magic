@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { EyeIcon, FlagIcon, HandshakeIcon, PlusIcon, SwordsIcon, TrophyIcon } from 'lucide-react'
+import { BotIcon, EyeIcon, FlagIcon, HandshakeIcon, PlusIcon, SwordsIcon, TrophyIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
@@ -9,6 +9,7 @@ import { Pill } from '@/components/Pill'
 import { TeamBadge } from '@/components/TeamBadge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
+import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
 import { formatTurnTime, turnTimeText } from '@/lib/turnTime'
 import { teamName, winningSeats } from '@/lib/teams'
 import { cn } from '@/lib/utils'
@@ -36,7 +37,8 @@ const EYEBROW: Record<EndKind, string> = {
 }
 
 /**
- * The end of the game: who won and how, how each seat finished, and the ways on (a new game, the Play page and, for
+ * The end of the game: who won and how, how each seat finished, and the ways on (a quick game with the last deck, a new
+ * game, the Play page and, for
  * an account, My games). `onReview` adds a button that closes the result for a look at the final table and log (see
  * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
  * buttons stay in view at any size.
@@ -48,6 +50,7 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
     useShallow((state) => ({ result: state.result, seat: state.seat, view: state.view })),
   )
   const signedIn = useAuth((state) => state.status === 'signed-in')
+  const { play, dialog } = useQuickPlay()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
 
@@ -121,7 +124,19 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
           </ul>
         )}
         <div className="grid shrink-0 grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-          <Link to="/new" className={cn(buttonVariants({ size: 'lg' }), 'col-span-2 sm:col-auto')}>
+          <Button
+            size="lg"
+            aria-haspopup="dialog"
+            className="col-span-2 sm:col-auto"
+            onClick={(event) => play(null, event.currentTarget)}
+          >
+            <BotIcon aria-hidden="true" />
+            Quick game
+          </Button>
+          <Link
+            to="/new"
+            className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'col-span-2 sm:col-auto')}
+          >
             <PlusIcon aria-hidden="true" />
             Create another game
           </Link>
@@ -161,6 +176,7 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
           ) : null}
         </div>
       </section>
+      {dialog}
     </PageShell>
   )
 }

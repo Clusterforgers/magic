@@ -38,7 +38,7 @@ export function allowed(allow: Allow | undefined, answer: Answer, objects: Objec
     case 'pay': {
       if (!('PayMana' in answer)) return false
       const confirmed = typeof answer.PayMana === 'object' && 'Manual' in answer.PayMana
-      // Pay for me proposes a payment that Confirm sends as it stands, or pays at once.
+      // The payment laid out is sent as it stands with Confirm; Pay for me may pay at once.
       if (allow.how === 'auto') return answer.PayMana === 'Auto' || confirmed
       return confirmed
     }
@@ -179,7 +179,7 @@ export function defaultHint(allow: Allow | undefined): string {
       return 'Not yet: pass first.'
     case 'pay':
       return allow.how === 'auto'
-        ? 'Not yet: let the game pay first.'
+        ? 'Not yet: confirm the payment first.'
         : 'Not yet: tap your lands to pay first.'
     case 'endTurn':
       return 'Not yet: end the turn first.'

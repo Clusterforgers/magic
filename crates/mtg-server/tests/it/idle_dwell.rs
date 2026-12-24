@@ -10,7 +10,7 @@ use common::{
     table_setup,
 };
 use mtg_engine::combat::AttackTarget;
-use mtg_engine::decision::{DecisionKind, PayChoice, PriorityAction};
+use mtg_engine::decision::{DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::{Answer, GameSetup};
 use mtg_protocol::{
@@ -170,7 +170,6 @@ impl Table {
         let spell = options.castable[0];
         self.answer(from, Answer::Priority(PriorityAction::CastSpell(spell)))
             .await;
-        self.answer(from, Answer::PayMana(PayChoice::Auto)).await;
     }
 
     /// Seat 0 attacks seat 1 with every creature that can.
@@ -291,7 +290,7 @@ async fn a_spell_on_the_stack_makes_every_seat_that_cannot_answer_it_wait() {
     table.run_to(5_000).await;
 
     let times = table.batch_times(1);
-    // The opening, the spell paid for, seat 0's pass after a dwell (its own main phase, with its spell on the
+    // The opening, the free spell cast, seat 0's pass after a dwell (its own main phase, with its spell on the
     // stack), seat 1's pass after a dwell of its own; then the spell resolves and everything else passes at once, up
     // to the main phase of seat 1, where it can play the land it drew.
     assert_eq!(times, [0, 0, 600, 1_200]);
@@ -305,8 +304,9 @@ async fn a_spell_on_the_stack_makes_every_seat_that_cannot_answer_it_wait() {
         ]
     );
     assert_eq!(table.decision_times(1), [times[3]]);
-    // Seat 0's own main phases with an empty stack, before and after the spell, cost no time.
-    assert_eq!(table.decision_times(0), [0, 0]);
+    // Seat 0's own main phases with an empty stack, before and after the spell, cost no time, and a spell that costs
+    // nothing asks no payment.
+    assert_eq!(table.decision_times(0), [0]);
 }
 
 #[tokio::test(start_paused = true)]

@@ -1,5 +1,5 @@
 // Goal: the controls dock offers "Back to <step>" only for the seat's own offer while the game runs and the connection is up, sends GoBack on a press or on Backspace with nothing focused (never from a field or with a modifier), asks a seat waited on with Allow and Decline and has the asker wait with Cancel at two and four seats, and words every refusal and ending in a line that goes by itself; the log names the step and whose turn it is.
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GoBackRequest, PlayState } from '@/play/store'
 import type { GoBackOffer, GoBackRefusal, Step } from '@/protocol/generated'
@@ -121,7 +121,8 @@ describe('a go-back request over other people’s passes', () => {
 
   it.each([2, 4])('asks a seat waited on, with Allow and Decline, at %i seats', async (seats) => {
     const { voteGoBack, user } = renderRequest({ goBackRequest: requestOf(1, [0]) }, seats)
-    const group = screen.getByRole('group', { name: 'Go-back request' })
+    // The line's code loads apart from the table, so its first draw may come a moment later.
+    const group = await screen.findByRole('group', { name: 'Go-back request' })
     expect(group).toHaveTextContent(/wants to go back to the precombat main phase/)
     // The request was made as the test began, so a slow render may take some of its 15 seconds.
     expect(group).toHaveTextContent(/1[0-5] s left/)
@@ -137,17 +138,20 @@ describe('a go-back request over other people’s passes', () => {
   it.each([2, 4])('has the asker wait on the others with Cancel, at %i seats', async (seats) => {
     const waiting = Array.from({ length: seats - 1 }, (_, at) => at + 1)
     const { cancelGoBack, user, container } = renderRequest({ goBackRequest: requestOf(0, waiting) }, seats)
-    const line = container.querySelector('[data-slot="go-back-waiting"]')
-    expect(line).toHaveTextContent(/^Waiting for .+…/)
+    await waitFor(() =>
+      expect(container.querySelector('[data-slot="go-back-waiting"]')).toHaveTextContent(/^Waiting for .+…/),
+    )
     expect(screen.queryByRole('group', { name: 'Go-back request' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(cancelGoBack).toHaveBeenCalledTimes(1)
   })
 
-  it('tells a seat that already answered whom the table waits on', () => {
+  it('tells a seat that already answered whom the table waits on', async () => {
     const { container } = renderRequest({ goBackRequest: requestOf(1, [2]) }, 4)
-    expect(container.querySelector('[data-slot="go-back-waiting"]')).toHaveTextContent(
-      /wants to go back to the precombat main phase\. Waiting for .+…/,
+    await waitFor(() =>
+      expect(container.querySelector('[data-slot="go-back-waiting"]')).toHaveTextContent(
+        /wants to go back to the precombat main phase\. Waiting for .+…/,
+      ),
     )
     expect(screen.queryByRole('button', { name: 'Allow' })).toBeNull()
   })

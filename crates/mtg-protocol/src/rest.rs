@@ -370,6 +370,10 @@ pub struct MyGame {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub team: Option<u32>,
+    /// The name of the deck the user's own seat plays; left out before one is chosen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub deck: Option<String>,
 }
 
 /// The answer of `GET /api/me/games`: the user's games, newest first, at most 100.

@@ -8,11 +8,13 @@ use std::sync::Arc;
 
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
-use crate::announce::{Answered, Next, Pending, Special, What, announce};
+use crate::announce::{
+    AnnouncedStep, Announcement, Answered, Next, Pending, Special, What, announce,
+};
 use crate::answers::{Outcome, handle};
 use crate::characteristics::controller_of_object;
 use crate::choose::{Choice, Target};
-use crate::decision::{Answer, Decision, Unplayable};
+use crate::decision::{Answer, Decision, DecisionKind, Unplayable};
 use crate::effects::{ContinuousEffect, Duration, Modification, Selector};
 use crate::error::{EngineError, PreviewError};
 use crate::events::Event;
@@ -197,9 +199,40 @@ impl Engine {
         self.pending.is_some()
     }
 
+    /// The announcement under way, when the decision asks its own player its next question.
+    fn being_announced(&self) -> Option<(&Pending, &Decision)> {
+        let pending = self.pending.as_ref().filter(|_| self.held.is_none())?;
+        let decision = self.decision.as_ref()?;
+        (decision.player == pending.player).then_some((pending, decision))
+    }
+
+    /// The answers `seat` gave so far to the spell or ability it is announcing, in order, each with the way back to it
+    /// ([`Answer::Back`]); empty for every other seat and at any other decision.
+    pub fn announced_steps(&self, seat: PlayerId) -> Vec<AnnouncedStep> {
+        if self.shown.as_ref().map(|shown| shown.player) != Some(seat) {
+            return Vec::new();
+        }
+        self.being_announced()
+            .map_or_default(|(pending, decision)| {
+                pending.steps(&self.state, &self.events, decision.kind.can_undo())
+            })
+    }
+
+    /// What the seat that is asked now announces and how many answers it took, while it may back out of it: the table is
+    /// told what began it and none of its questions. `None` at any other decision.
+    pub fn announcement(&self) -> Option<(Announcement, usize)> {
+        let (pending, _) = self.being_announced()?;
+        Some((pending.announcement()?, pending.taken()))
+    }
+
     /// The pending decision; `None` once the game is over.
     pub fn decision(&self) -> Option<&Decision> {
         self.shown.as_ref()
+    }
+
+    /// The spell or ability the pending decision announces, before it is on the stack.
+    pub fn announced_now(&self) -> Option<crate::Announcing<'_>> {
+        self.pending.as_ref()?.announcing(&self.state)
     }
 
     /// The pending decision as the engine asks it: of the player it is about, whoever answers it (CR 722).
@@ -309,6 +342,9 @@ impl Engine {
         if self.state.loop_offer().is_some() && !self.looping {
             return self.answer_loop(answer);
         }
+        if let Answer::AsOne(answers) = answer {
+            return self.apply_as_one(answers);
+        }
         self.apply_to(None, answer)
     }
 
@@ -340,7 +376,22 @@ impl Engine {
             decision,
             answer,
         )?;
-        let announced = self.held.is_none() && Answered::of_kind(&outcome);
+        // The way back is found before anything changes, so a refusal leaves the engine as it was.
+        let mut back = None;
+        if let (Outcome::StepBack(n), Some(pending)) = (&outcome, self.pending.as_ref()) {
+            let to = usize::try_from(*n)
+                .ok()
+                .and_then(|n| pending.back(&self.state, &self.events, n));
+            back = Some(to.ok_or(crate::error::IllegalAnswer::NotOffered("a step back"))?);
+        }
+        let announced = self
+            .pending
+            .as_ref()
+            .filter(|_| self.held.is_none() && Answered::of_kind(&outcome))
+            .map(|pending| {
+                let (at, rng) = (self.events.len(), self.state.rng_index());
+                pending.given(decision, given.clone(), at, rng)
+            });
         let player = decision.player;
         let priority = matches!(decision.kind, crate::decision::DecisionKind::Priority(_));
         let pass = given == Answer::Priority(crate::decision::PriorityAction::Pass);
@@ -357,8 +408,11 @@ impl Engine {
             step: self.state.turn().step(),
             active: self.state.turn().active(),
         };
+        if back.is_some() {
+            self.pending = back;
+        }
         let result = self.run(outcome, player).and_then(|()| {
-            if announced && let Some(pending) = self.pending.as_mut() {
+            if let (Some(given), Some(pending)) = (announced, self.pending.as_mut()) {
                 pending.note(given);
             }
             self.advance()
@@ -948,7 +1002,8 @@ impl Engine {
             }
             Outcome::Modes(modes) => self.announced(Answered::Modes(modes)),
             Outcome::Way(pick) => self.announced(Answered::Way(pick)),
-            Outcome::Targets(targets) => self.targets_announced(targets),
+            Outcome::Targets(targets) => self.targets_announced(Answered::Targets(targets)),
+            Outcome::Shares(shares) => self.targets_announced(Answered::Shares(shares)),
             Outcome::Number(number) => self.announced(Answered::Number(number)),
             Outcome::Costs(costs) => self.announced(Answered::Costs(costs)),
             Outcome::Cards(cards) => self.announced(Answered::Cards(cards)),
@@ -958,6 +1013,8 @@ impl Engine {
                 self.pause_for(player, ability);
                 Ok(())
             }
+            // The announcement stands at that step already (`apply_to`): its question is asked again.
+            Outcome::StepBack(_) => Ok(()),
             Outcome::CancelCast => {
                 self.pending = None;
                 Ok(())
@@ -985,11 +1042,16 @@ impl Engine {
     }
 
     /// Hands the targets chosen to the announcement, with the log note when a boss's side leaves the hero it eyes.
-    fn targets_announced(&mut self, targets: Vec<Target>) -> Result<(), EngineError> {
+    fn targets_announced(&mut self, answered: Answered) -> Result<(), EngineError> {
+        let targets: Vec<Target> = match &answered {
+            Answered::Targets(targets) => targets.clone(),
+            Answered::Shares(shares) => shares.iter().map(|(target, _)| *target).collect(),
+            _ => Vec::new(),
+        };
         let note = self.decision.as_ref().and_then(|decision| {
             crate::spotlight_aim::target_note(&self.state, decision, &targets)
         });
-        self.announced(Answered::Targets(targets))?;
+        self.announced(answered)?;
         if let Some(pending) = self.pending.as_mut() {
             pending.note_aim(note);
         }
@@ -1023,7 +1085,19 @@ impl Engine {
                 let events = crate::r304b_lost_priority::r304b_passed_on(&self.state, events);
                 self.fold_and_log(crate::tokens::without_departed_tokens(events))
             }
-            Processed::Ask { decision, proposed } => {
+            Processed::Ask {
+                mut decision,
+                proposed,
+            } => {
+                if let DecisionKind::ChooseReplacement(options) = &mut decision.kind {
+                    crate::replace_results::fill(
+                        &self.state,
+                        &proposed,
+                        &journal,
+                        decision.player,
+                        options,
+                    );
+                }
                 self.held = Some(Held { proposed, journal });
                 self.set_decision(Some(decision));
                 Ok(())

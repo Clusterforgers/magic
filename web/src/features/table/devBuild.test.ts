@@ -1,4 +1,4 @@
-// Goal: the production build contains nothing of the dev table, dev lobby, dev precons, dev unvalidated, dev read, dev decks, dev Play, dev replay and dev builder fixtures (their marker text, card names and seat names are in no output file, so no dev page's search parser brings its fixture into the entry), while a build with DEV on does contain them, so the check could fail.
+// Goal: the production build contains nothing of the dev table, dev deal page, dev lobby, dev precons, dev unvalidated, dev read, dev decks, dev Play, dev replay and dev builder fixtures (their marker text, card names and seat names are in no output file, so no dev page's search parser brings its fixture into the entry), while a build with DEV on does contain them, so the check could fail.
 import { execFile } from 'node:child_process'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -16,6 +16,7 @@ import { LONG_HOST, PLAY_FIXTURE_MARKER } from '@/features/browser/dev/fixture'
 import { REPLAY_FIXTURE_MARKER } from '@/features/replay/dev/fixture'
 import { BUILDER_FIXTURE_MARKER } from '@/features/builder/dev/fixture'
 import { COMMANDERS } from './dev/cards'
+import { DEAL_MARKER } from './deal/dealTable'
 import { FIXTURE_MARKER } from './dev/fixture'
 
 const run = promisify(execFile)
@@ -45,6 +46,7 @@ const FIXTURE_TRACES = [
   COMMANDERS[0].name,
   'Sakashima of a Thousand Faces',
   LOBBY_FIXTURE_MARKER,
+  DEAL_MARKER,
   PRECONS_FIXTURE_MARKER,
   BULK_READS_FIXTURE_MARKER,
   READS_FIXTURE_MARKER,
@@ -92,6 +94,7 @@ describe('the dev table route in a build', () => {
     expect(filesWith(development, COMMANDERS[0].name).length).toBeGreaterThan(0)
     const [lobby] = filesWith(development, LOBBY_FIXTURE_MARKER)
     expect(lobby).toMatch(/DevLobbyRoute/)
+    expect(filesWith(development, DEAL_MARKER)[0]).toMatch(/DevDealRoute/)
     const [precons] = filesWith(development, PRECONS_FIXTURE_MARKER)
     expect(precons).toMatch(/DevPreconsRoute/)
     const [unvalidated] = filesWith(development, UNVALIDATED_FIXTURE_MARKER)

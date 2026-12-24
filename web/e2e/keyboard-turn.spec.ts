@@ -355,12 +355,10 @@ for (const [label, size] of [
     await page.keyboard.press('Enter')
     await answered(page)
 
-    // A payment: "Pay for me" lays it out and Confirm, focused, pays it.
+    // A payment opens laid out: one Enter pays it.
     await page.goto(`${DEV_WEB_URL}/dev/table?seats=2&prompt=pay-sources`)
     await page.locator('[data-coach="ask"]').waitFor()
-    await page.getByRole('button', { name: 'Pay for me' }).focus()
-    await page.keyboard.press('Enter')
-    await expect(page.getByRole('button', { name: /^Confirm payment/ })).toBeFocused()
+    await expect(page.getByRole('button', { name: /^Confirm payment/ })).toBeEnabled()
     await page.keyboard.press('Enter')
     await answered(page)
 

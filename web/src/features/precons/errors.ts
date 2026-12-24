@@ -1,6 +1,4 @@
-/** Plain words for every way a precon call can fail, and for a game that could not be made from a precon. */
-import { describeApiError } from '@/features/create/apiErrors'
-import { ApiError } from '@/net/api'
+/** Plain words for every way a precon call can fail. */
 import { PreconError } from '@/net/precons'
 import type { PreconFailureCode } from '@/net/precons'
 
@@ -31,33 +29,3 @@ export function describePreconError(error: unknown): string {
 /** True when the server has no card data at all (503 `cards_unavailable`), which the page shows as a notice. */
 export const isUnavailable = (error: unknown): boolean =>
   error instanceof PreconError && error.code === 'cards_unavailable'
-
-/** Why a game could not be made from a precon, and whether asking again with the same name could work. */
-export interface PlayFailure {
-  text: string
-  /** True when the precon itself is the trouble (no card a game can play, or it is gone): trying again will not help. */
-  final: boolean
-  /** True when the details show why no game can start with the deck. */
-  blocked: boolean
-}
-
-/** Words for a failed create with `deck: "precon:<code>"`. */
-export function playFailure(error: unknown, name: string): PlayFailure {
-  if (error instanceof ApiError) {
-    if (error.status === 422) {
-      return {
-        text: `${name} has no cards a game can play. Open its details to see its cards.`,
-        final: true,
-        blocked: true,
-      }
-    }
-    if (error.code === 'unknown_deck') {
-      return {
-        text: `${name} is no longer on the server. Reload the list to see the precons it has now.`,
-        final: true,
-        blocked: false,
-      }
-    }
-  }
-  return { text: describeApiError(error), final: false, blocked: false }
-}

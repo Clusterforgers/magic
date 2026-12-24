@@ -10,6 +10,6 @@ export type ReplacementOptions = {
  */
 candidates: Array<ReplacementCandidate>, 
 /**
- * The event they replace in words ("Create 2 token(s)."); empty when the engine gave none.
+ * The event they replace in words ("Create 2 tokens."); empty when the engine gave none.
  */
 text?: string, };

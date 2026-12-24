@@ -1,11 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { CircleAlertIcon, PlusIcon } from 'lucide-react'
+import { BotIcon, CircleAlertIcon, PlusIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { useFitWindow } from '@/components/appChrome'
 import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { LearnCard } from '@/features/learn/LearnCard'
+import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
+import { cn } from '@/lib/utils'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { api as sharedApi } from '@/net/api'
 import type { Api } from '@/net/api'
@@ -35,15 +37,28 @@ export function PlayPage({ api = sharedApi }: PlayPageProps) {
   const join = useJoinGame(api, open.refresh)
   const code = useRef<HTMLInputElement>(null)
   const refreshButton = useRef<HTMLButtonElement>(null)
+  const quick = useQuickPlay()
   const { asking, failure } = join
   return (
-    <PageShell width="wide" className="flex min-h-0 flex-1 flex-col gap-4 sm:py-6">
+    <PageShell width="wide" className="flex min-h-0 flex-1 flex-col gap-3 sm:gap-4 sm:py-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Play</h1>
-        <Link to="/new" className={buttonVariants({ size: 'lg' })}>
-          <PlusIcon aria-hidden="true" />
-          Create game
-        </Link>
+        <div className="flex gap-2 max-sm:grid max-sm:w-full max-sm:grid-cols-2">
+          <Link to="/new" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'max-sm:px-3')}>
+            <PlusIcon aria-hidden="true" />
+            Create game
+          </Link>
+          <Button
+            type="button"
+            size="lg"
+            className="max-sm:px-3"
+            aria-haspopup="dialog"
+            onClick={(event) => quick.play(null, event.currentTarget)}
+          >
+            <BotIcon aria-hidden="true" />
+            Quick game
+          </Button>
+        </div>
       </header>
       <ContinueGames />
       <LearnCard />
@@ -83,6 +98,7 @@ export function PlayPage({ api = sharedApi }: PlayPageProps) {
         joining={join.joining}
         busy={join.busy}
         refreshRef={refreshButton}
+        onQuickGame={(from) => quick.play(null, from)}
         onFocusCode={() => code.current?.focus()}
       />
       {asking === null ? null : (
@@ -100,6 +116,7 @@ export function PlayPage({ api = sharedApi }: PlayPageProps) {
           onClosed={join.closed}
         />
       )}
+      {quick.dialog}
     </PageShell>
   )
 }

@@ -179,11 +179,11 @@ export function DeckChooser({
       aria-labelledby="deck-title"
       data-slot="deck-chooser"
       {...anchor('lobby.chooser')}
-      className="flex min-h-0 flex-1 flex-col gap-3"
+      className="flex min-h-0 flex-1 flex-col gap-3 lg:[@media(max-height:700px)]:gap-2"
     >
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <div className="grid min-w-0 gap-1">
-          <h2 id="deck-title" className="text-lg font-semibold">
+        <div className="grid min-w-0 gap-1 lg:[@media(max-height:700px)]:flex lg:[@media(max-height:700px)]:flex-wrap lg:[@media(max-height:700px)]:items-baseline lg:[@media(max-height:700px)]:gap-x-3">
+          <h2 id="deck-title" tabIndex={-1} className="text-lg font-semibold outline-none">
             Your deck
           </h2>
           <p data-slot="deck-current" className="text-sm [overflow-wrap:anywhere]">
@@ -238,7 +238,7 @@ export function DeckChooser({
             disabled={busy}
             onChoose={(pick) => choice.choose(pick)}
           />
-          <div className="grid min-h-0 flex-1 gap-4 min-[1000px]:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)] min-[1280px]:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
+          <div className="grid min-h-0 flex-1 gap-4 min-[1000px]:grid-rows-[minmax(0,1fr)] min-[1000px]:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)] min-[1280px]:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
             <Tabs
               value={shown}
               onValueChange={(value) => {
@@ -289,8 +289,8 @@ export function DeckChooser({
             {wide ? (
               <div
                 data-slot="deck-pane"
-                // As high as what it shows (at least 18 rem, at most most of the window), not stretched to the list beside it.
-                className="surface min-h-72 max-h-[70dvh] min-w-0 self-start overflow-y-auto overscroll-contain p-4"
+                // As high as what it shows (at least 18 rem, at most the room above the Ready bar), not stretched to the list beside it.
+                className="surface min-h-72 max-h-full min-w-0 self-start overflow-y-auto overscroll-contain p-4"
               >
                 {pane(false)}
               </div>

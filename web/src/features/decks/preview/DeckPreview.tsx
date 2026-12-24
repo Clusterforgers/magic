@@ -137,7 +137,7 @@ export function DeckPreview({ deck, legality, notValidated, actions, body, class
                     name={card.name}
                     size="normal"
                     alt=""
-                    className={commanders.length > 1 ? 'w-32' : 'w-40'}
+                    className={commanders.length > 1 ? 'w-32' : 'w-40 [@media(max-height:700px)]:w-32'}
                   />
                 </HoverPicture>
               </li>
@@ -158,6 +158,8 @@ export function DeckPreview({ deck, legality, notValidated, actions, body, class
               </p>
             )}
           </div>
+          {/* Above the verdict, whose length differs from deck to deck: the button stands still while decks are looked through. */}
+          {actions === undefined ? null : <div className="flex flex-wrap items-center gap-2">{actions}</div>}
           {legality === undefined ? null : <Legality legality={legality} />}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <IdentityPips identity={identity} />
@@ -165,7 +167,6 @@ export function DeckPreview({ deck, legality, notValidated, actions, body, class
               {cardsText(stats.size)}
             </span>
           </div>
-          {actions === undefined ? null : <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       </header>
 

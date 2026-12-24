@@ -48,7 +48,7 @@ pub use order::{OrderChoice, OrderOptions};
 pub use replacement::{ReplacementCandidate, ReplacementChoice, ReplacementOptions};
 pub use scry::{ScryChoice, ScryOptions};
 pub use sole::sole_answer;
-pub use targets::{TargetChoice, TargetOptions, is_legal, legal_targets, spec_words};
+pub use targets::{SharedAmount, TargetChoice, TargetOptions, is_legal, legal_targets, spec_words};
 pub use triggers::{TriggerEntry, TriggersChoice, TriggersOptions};
 pub use yes_no::{YesNoChoice, YesNoOptions};
 

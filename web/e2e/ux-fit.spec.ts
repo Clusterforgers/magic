@@ -51,7 +51,7 @@ test.describe('the invite of the host', () => {
           things: {
             link: read('[data-slot="invite-link"]'),
             code: read('[data-slot="invite-code"]'),
-            'copy link': read('button[aria-label="Copy invite link"]'),
+            'copy link': read('button[aria-label="Copy link"]'),
             'copy code': read('button[aria-label="Copy code"]'),
           },
         }

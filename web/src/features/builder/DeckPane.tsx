@@ -51,6 +51,8 @@ export interface DeckActions extends LineActions {
   rename: (name: string) => void
   setFormat: (format: string) => void
   save: () => void
+  /** Saves what is unsaved, then starts a game with the deck; `from` takes the focus back. */
+  play: (from: HTMLElement) => void
 }
 
 /** The views of the pane's body: the cards by zone, the deck in numbers, and the cards played by hand. */
@@ -172,6 +174,7 @@ export function DeckPane({
       data-view={view}
       className={cn('surface min-h-0 flex-col', className)}
     >
+      <h2 className="sr-only">Deck</h2>
       <Tabs
         value={view}
         onValueChange={(next) => {
@@ -390,7 +393,7 @@ export function DeckPane({
           </TabsContent>
         </div>
       </Tabs>
-      <SaveBar status={status} onSave={actions.save} />
+      <SaveBar status={status} onSave={actions.save} onPlay={total === 0 ? undefined : actions.play} />
     </section>
   )
 }

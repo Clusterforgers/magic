@@ -59,6 +59,7 @@ const FIXED = {
   'command.tax': { label: 'the commander tax' },
   'pay.tap': { label: 'Tap', opener: ['side.tab.stack', 'sheet.grab'] },
   'pay.auto': { label: 'Pay for me' },
+  'pay.clear': { label: 'Clear' },
   'pay.confirm': { label: 'Confirm' },
   'pay.meter': { label: 'the cost' },
   'sheet.grab': { label: 'the payment' },

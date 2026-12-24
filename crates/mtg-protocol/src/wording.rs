@@ -18,6 +18,9 @@ use mtg_engine::state::GameState;
 use crate::view::{ActivatedView, ManaWayView};
 use crate::wording_memo::written_words;
 
+/// The effect of an ability neither the card writer nor the printed card has words for.
+const NO_WORDS: &str = "Use its ability.";
+
 /// Words that end the phrase of a target in an effect ("target creature" in "Destroy target creature.").
 const PHRASE_ENDS: [&str; 26] = [
     ",",
@@ -66,7 +69,6 @@ pub fn activated_views(
         .iter()
         .map(|AbilityDef::Mana(ability)| plain_mana(ability.produces))
         .collect();
-    let mut place = 0;
     // What the mana abilities in its rules make now, worked out at the first one.
     let mut made = None;
     for (address, rules) in abilities_of(state, id) {
@@ -75,7 +77,6 @@ pub fn activated_views(
             Ability::Activated { .. } => None,
             _ => continue,
         };
-        place += 1;
         let adding = match address.source {
             AbilitySource::PrintedKeyword(_) | AbilitySource::GrantedKeyword(_) => {
                 keyword_adding(state, address)
@@ -92,8 +93,13 @@ pub fn activated_views(
                 .as_ref()
                 .and_then(|keyword| cycling_words(keyword, &rules))
         };
+        let printed = || {
+            let line = state.object(id)?.card().printed_line(&rules)?;
+            view_of(&line.text, &rules, loyalty)
+        };
         let mut view = worded(&rules, name, loyalty)
             .or_else(reminder)
+            .or_else(printed)
             .unwrap_or_else(|| ActivatedView {
                 ability: None,
                 cost: match &*rules {
@@ -102,9 +108,7 @@ pub fn activated_views(
                     }
                     _ => loyalty.map_or_default(loyalty_text),
                 },
-                effect: keyword
-                    .clone()
-                    .unwrap_or_else(|| format!("Activated ability {place}")),
+                effect: keyword.clone().unwrap_or_else(|| NO_WORDS.to_owned()),
                 targets: Vec::new(),
                 loyalty,
                 mana: false,
@@ -249,8 +253,12 @@ fn plain_mana(produces: ManaType) -> ActivatedView {
 
 /// The ability in the writer's words split at its colon, or `None` when the writer cannot word it.
 fn worded(rules: &Ability, name: &str, loyalty: Option<LoyaltyCost>) -> Option<ActivatedView> {
-    let text = named(&written_words(rules)?, name);
-    let (cost, effect) = split_cost(&text)?;
+    view_of(&named(&written_words(rules)?, name), rules, loyalty)
+}
+
+/// The row of an ability from its whole text, "cost: effect".
+fn view_of(text: &str, rules: &Ability, loyalty: Option<LoyaltyCost>) -> Option<ActivatedView> {
+    let (cost, effect) = split_cost(text)?;
     Some(ActivatedView {
         ability: None,
         cost: cost.to_owned(),
@@ -296,28 +304,37 @@ fn loyalty_text(cost: LoyaltyCost) -> String {
 /// The phrase of each target in the order the effect names them ("any target", "target creature you control"); empty
 /// when the effect does not name as many targets as the ability has.
 fn target_phrases(effect: &str, wanted: usize) -> Vec<String> {
-    let mut phrases = Vec::new();
-    let mut rest = effect;
-    while let Some(at) = find_word(rest, "target") {
-        let start = phrase_start(&rest[..at]);
-        let tail = &rest[at..];
+    let spans = target_spans(effect);
+    if spans.len() != wanted {
+        return Vec::new();
+    }
+    spans
+        .into_iter()
+        .map(|span| effect[span].to_owned())
+        .collect()
+}
+
+/// Where each target's phrase stands in `text`, in bytes: "up to one target creature", "any target", "four targets".
+pub(crate) fn target_spans(text: &str) -> Vec<std::ops::Range<usize>> {
+    let mut spans = Vec::new();
+    let mut from = 0;
+    while let Some(at) = ["target", "targets"]
+        .iter()
+        .filter_map(|word| find_word(&text[from..], word))
+        .min()
+        .map(|at| from + at)
+    {
+        let mut start = from + phrase_start(&text[from..at]);
         let end = PHRASE_ENDS
             .iter()
-            .filter_map(|word| tail.find(word))
+            .filter_map(|word| text[at..].find(word))
             .min()
-            .unwrap_or(tail.len());
-        phrases.push(
-            format!("{}{}", &rest[start..at], &tail[..end])
-                .trim()
-                .to_owned(),
-        );
-        rest = &tail[end..];
+            .map_or(text.len(), |len| at + len);
+        start += text[start..at].len() - text[start..at].trim_start().len();
+        spans.push(start..at + text[at..end].trim_end().len());
+        from = end;
     }
-    if phrases.len() == wanted {
-        phrases
-    } else {
-        Vec::new()
-    }
+    spans
 }
 
 /// Where the word `word` begins in `text`, as a whole word in any case.

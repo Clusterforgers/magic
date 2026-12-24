@@ -203,6 +203,7 @@ Every decision has one home that holds its question and answers; who asks and th
 | Asked by | Kinds | Home |
 |---|---|---|
 | the game | priority, the opening hand, cards to the bottom, discard, attackers, blockers | the controls dock |
+| a card | how to cast or activate it: way, optional costs, modes, a number | a box at the card; on a phone the bar |
 | a card | every other kind | under the asking item in the Stack panel while the Stack tab shows, else the dock |
 
 | Layout | A card's question | The game's question |
@@ -213,7 +214,7 @@ Every decision has one home that holds its question and answers; who asks and th
 
 - A viewer who turns to another tab mid-decision gets the question in the dock; nothing else moves a home.
 - Panel block, top to bottom: a kicker ("Asking you", "Resolving now · asks you", "<cause> · trigger 2 of 3"), the asking card with the asked clause marked, the question, one reading line, the detail, the clock and the answers as a fixed 44 px foot; only the detail scrolls. Under it: "Below it on the stack".
-- Dock form: the asking chip, a reading line, the question and the answers where the pass buttons stand, primary at the right. While the panel is the home the dock keeps the stops and "Answer under <card> in the Stack panel" (A).
+- Dock form: the asking chip, a reading line, the question and the answers where the pass buttons stand, primary at the right. While the panel is the home the dock keeps the stops and "Answer under <card> in the Stack panel" (A); a payment's answers stand in the dock itself, Confirm where the pass button does, with its details in the panel.
 - The bar keeps its height in every prompt; the payment sheet is at most 330 px and its handle folds it back.
 - The opening hand keeps its centred panel; on a phone the hand dock shows the hand and the bar holds Keep and Mulligan.
 
@@ -221,15 +222,16 @@ Every decision has one home that holds its question and answers; who asks and th
 
 | Detail | Panel is the home | Dock or bar is the home |
 |---|---|---|
-| yes or no, a number, up to four options (two in a phone's bar), a mana colour | buttons | buttons |
+| yes or no, a mana colour | buttons | buttons |
+| a number, up to four options | buttons | buttons; a phone's window, since its bar has no row for them |
 | modes, optional costs, trigger order, divided amounts, damage, piles, replacements, a name | a list under the question | a window over the dock; a sheet on a phone |
 | a payment | circles, then sources by what they make | meter and answers in the dock, sources pressed on the board; the sheet on a phone |
 | cards on the table | pressed on the table | pressed on the table |
 | cards not on the table, or more than twelve | a window | a window |
 
 - A window groups cards by owner, dims what cannot be chosen and carries the question in its foot; the answers stay in the home, so View table (V) hides it without losing them. Pick on board (V) hands the choice to the table; copies of one card carry the same number in the window and on the table.
-- One target, or up to one, answers on the press; several targets, every window and every list wait for Confirm.
-- "Pay for me" proposes only when pressed: the proposal draws its sources dashed with "pays U" and Confirm pays it.
+- When a press answers and when Confirm does: [Flows of several steps](#flows-of-several-steps), rule 3.
+- A payment opens laid out: its sources stand dashed with "pays U" and Confirm pays it; Clear empties it, and "Pay for me" lays it out again.
 - A run of triggers shows done entries ticked, the asking one expanded, the next numbered; "Always Yes", "Always No" and "Always use this order" stand under the answers.
 - An answer never changes place between prompts of one kind; No keeps the right end and the focus.
 
@@ -279,6 +281,124 @@ A card or player an effect is about to change wears a forecast badge across its 
 
 Focus starts on the answer the clock would give. Every motion of a decision is still under reduced motion.
 
+### Flows of several steps
+
+A flow is everything from the first press on a card to the last answer its cast, activation or resolution asks. Every flow follows the same seven rules, so a player who knows one card knows them all. A finding whose source could not be opened again carries no rule alone. Findings are the numbered sections of [ui-research.md](ui-research.md), causes the letters of [ui-audit-abilities.md](ui-audit-abilities.md); *guess* marks a choice no source settles.
+
+| Rule | Means | Rests on |
+|---|---|---|
+| 1. How is asked at the card | Which ability, which face, how to cast, optional costs, modes and X open beside the pressed card, one line for each, the plain way first, always in the same order, with the cost on the line | findings 1 and 2; the place for modes and X is a guess |
+| 2. What lies on the table is pressed on the table | Targets, cards to sacrifice, sources of mana; the question and its answers stand in the home | finding 4 |
+| 3. A press is enough while it can be taken back; Confirm stands where it cannot | While a spell or ability is announced, the last pick of an exact or full number answers. A number the player may still leave open ("up to two" with one chosen), and every choice of several while something resolves, waits for Confirm | finding 4 asks for a Confirm after several targets, since its clients cannot go back a step; that rule 4 replaces it is a guess |
+| 4. What is chosen stays in sight and is the way back | One line of chips over the question: "Kicker", "2 modes", "X = 3", "→ Serra Angel". A press on a chip asks that step again and keeps those before it; Backspace goes back one | findings 9 and 10 |
+| 5. The payment is laid out | It opens as the game would pay it, on the board and in the home; Confirm pays, a press on a source changes it, a cost of nothing asks nothing | finding 3 in part: Arena shows on hover which lands it would tap; that a payment laid out at once is read before it is confirmed is a guess the bench decides |
+| 6. The card asks in its own words | The asking card stands with its text and the asked clause marked; the question says what happens to what is chosen | findings 10 and 11, cause A |
+| 7. What belongs together is one question | Targets and their shares, the colours of several mana, the same question about each of several cards | finding 5; one Confirm for all is a guess |
+
+Confirm therefore comes once in a cast, at the payment, where it means the same each time: from here on the others see it.
+
+#### Where a step stands
+
+| Step | L and XL, M and S | XS (phone) |
+|---|---|---|
+| the ability, the face or the land to play | the menu at the card | a sheet at the foot |
+| how to cast, optional costs, modes, X and other numbers of an announcement | a box at the card (`data-home="card"`) | the bar and its window, under the thumb that pressed the card |
+| targets, cards for a cost | the board; question, chips and Cancel in the panel or dock | the board; the bar |
+| the payment | the board; meter and Confirm in the panel or dock | the bar and its sheet |
+| everything asked while something resolves | the panel or dock, windows as in [Detail and windows](#detail-and-windows) | the bar |
+
+- The box at the card opens above a hand card and beside a permanent, never over the card it belongs to, over the pass buttons or outside the window. It lies over the board and moves nothing. Once the announcement needs the table it is gone.
+- A card that is not on screen (cast from a graveyard list) keeps its box in the panel or dock.
+- While the box is open the panel shows the asking card with its words, so the lines are read against the card.
+
+#### The line of steps
+
+- A chip says what was chosen, never the name of the step: "Overload", "Destroy target artifact", "X = 3", "→ Bo", "Sacrifice Grizzly Bears". Two modes or more are "2 modes", with the words in the tip; more than two targets are counted.
+- It holds only what the player answered. There is no counter of steps, since what comes depends on what is chosen, and no preview of the next question.
+- A press on a chip gives the step back with nothing chosen; the steps after it are asked again. Cancel ends the whole announcement as before.
+- It stands in the home of the question, over it, in one row that scrolls sideways; the row is there from the first answer on and the question keeps its place under it.
+- Only the seat that announces sees it. The other seats see what they saw before: that the seat decides.
+
+#### The way back
+
+- **Kept by the engine:** the answers of the announcement in order with the words of what they chose. Going back to a step keeps the answers before it, rebuilds the announcement from its start against the state of now and asks the next question; an answer that is no longer legal is where it stops (`announce/again.rs`).
+- **Sent:** the answers so far, to the announcing seat alone. The other seats and the log get nothing, neither for a step nor for going back, since an announcement writes no event before its payment.
+- **Nothing hidden is learnt.** Each question asks about what the player already saw. The clock of the seat runs on, so going back buys no time.
+- **After a random or hidden event there is no way back past it.** A roll or a card drawn by a mana ability while the cost was being paid, a mode or target the game chose at random and an answer another seat gave (assist, a target of an opponent's choice) close the way to the answers before them: the choice would be made knowing more. Those chips stay in sight and take no press; Cancel stands as before. A mana ability that only added mana closes nothing, and its mana stays. Once the payment is confirmed the steps are gone, and what a resolution asks has none: an answer there may already have shown a card to somebody.
+
+#### When the game answers
+
+- A question with one legal answer that every player can see is answered at once (`sole_answer`). One whose single answer a hidden card decides is always asked.
+- A payment of nothing is made at once out of Full Control when it is the first thing asked or follows the press on one target, one way or one cost: that press was the decision, and nothing hidden shows by it. After cards given up for a cost, modes, a number or several targets it keeps its Confirm ("Cast Solitude"), the only one of the cast.
+- A single legal target of a spell is still asked for, as in Arena: the press says that the player saw it.
+
+#### When the card's line is the button
+
+The text of a card is a list of buttons where each choice is a line of it: activated abilities, modes, ways to cast. The line then reads as the card does, with its cost in front. Everything else keeps a control of its own: a number, a pile, an order. A line whose words the server lacks shows the printed line of the card, never its place ("Activated ability 1").
+
+#### Each kind
+
+| Kind | In a flow |
+|---|---|
+| Priority | A press on a card with one play makes it; with several it opens the menu: cast or play first, then its other faces, then abilities as printed, then what cannot be used now with its reason |
+| ChooseOption (face, way to cast) | Lines at the card with the cost on each; a press answers. "Pay 4 life", not "Cast for Pay 4 life" |
+| ChooseCosts | One optional cost: two lines, "No extra cost" and "Kicker {5}", and a press answers. Several: toggles and Confirm, since any set is legal |
+| ChooseMode | The modes as printed at the card. One mode: a press answers. An exact number: the last pick answers, and no Confirm stands there. "One or more", pawprints: Confirm. A mode that cannot be chosen now stands with its reason |
+| ChooseNumber | Up to twelve numbers stand as a row of buttons and a press answers, each with its total cost in the tip; more keep the field with − and +, Home and End |
+| ChooseTargets | The question says what will happen to the target, from the asked mode or clause. An exact number answers with its last pick, "up to" with Confirm or when full. No bulk buttons where not all can be chosen |
+| DivideAmount | With the targets: the first press takes a target, more presses give it more, the share stands on the target with "dies" where it is lethal; one button gives what is left, and Confirm sends it, since the last share is often moved |
+| ChooseCards for a cost | Pressed where they lie; an exact number answers with the last pick |
+| ChooseCards while resolving | Confirm, whose button says what it does ("Put 2 on top", "Sacrifice Grizzly Bears"). Equal cards stand once with their count, in a search, a sacrifice and a discard; one that differs stands apart and says how ("tapped", "exiled Serra Angel") |
+| PayMana | Laid out on the board before the press on Confirm; a press on another source takes it instead of one that pays the same. A source with another use (a creature, a Treasure, a land with an ability) says so and is taken last. Clear empties it for paying by hand |
+| Discard, BottomCards | Pressed in the hand, one Confirm |
+| Scry, surveil, piles, OrderCards | One pair of trays with their names; a press sends a card to the other tray; one Confirm |
+| YesNo | "Draw a card" and "Don't", the verb of the clause, instead of Yes and No |
+| ChooseName | The field with suggestions; a press on a suggestion answers |
+| OrderTriggers | Equal triggers are one row with a count; the triggers that ask something then ask as a run ("2 of 3") with the outcome of the done ones |
+| ChooseReplacement | Each row with the result it leads to ("4 counters") |
+| AssignDamage, DeclareAttackers, DeclareBlockers | On the board with one Confirm that says the total |
+| Loop, R706ChooseDice | A number as above; the dice as buttons with their faces |
+| Each player chooses | The strip names the seats that still owe an answer where all owe it; never at priority |
+
+#### What the server gives
+
+| Need | From |
+|---|---|
+| `Answer::Back(n)` | the engine gives the first `n` answers of the announcement again and asks the next (`announce/again.rs`); legal wherever `Answer::Undo` is |
+| `AskingView.steps` | what the player answered so far, for the announcing seat alone: the way, costs, modes, number, targets, cards, each with its `n` while there is a way back |
+| a payment of nothing | answered by the table (`running.rs`) out of Full Control, as in [When the game answers](#when-the-game-answers) |
+| `AskingView.text`, `clause`, `question` and `yes` | in every question a card's words cover, also of a trigger that is not on the stack yet ([protocol.md](protocol.md)) |
+| `TargetOptions.divide` | the amount the targets share, with the least share that destroys each; `TargetChoice::Shares` answers both |
+| `AskingView.as_one` | the questions about several mana or several cards that one `Answer::AsOne` answers |
+| `ObjectView.exiled_with` | what a permanent exiled, so two that hold different cards are not equal |
+
+#### Order of work
+
+By how many plays each reaches: the payment in one press, then the chips and the way back, then the words of the question and of the ability, then the last pick that answers. The box at the card, numbers as buttons and the rare long flows come after.
+
+#### Predictions
+
+Each change is measured before and after with `web/bench` ([ui-measure.md](ui-measure.md)) or the dev table; one that is not better is taken out.
+
+| Change | Flow | Measure | From | To |
+|---|---|---|---|---|
+| Payment laid out | Lightning Bolt; nearly every cast | presses | 4 | 3 |
+| A cost of nothing asks nothing | Lightning Greaves; Solitude for a white card | presses | 3; 5 | 2; 4 |
+| The last pick answers | Kolaghan's Command | presses | 8 | 6 (with the payment) |
+| How at the card | Cyclonic Rift overloaded | pointer travel | 1,240 px | about 1,000 px |
+| One optional cost is two lines | Rite of Replication kicked | presses; travel | 6; 2,190 px | 4; about 1,600 px |
+| Numbers as buttons | Curse of the Swine, X = 2 | presses | 9 | 5 |
+| Targets with their shares | Forked Bolt, 1 damage each to two creatures | presses in the questions; questions | 4; 2 | 3; 1 |
+| One question for several mana | Culling Ritual, four mana of one color | presses | 4 | 1 |
+| One question for several cards | Sylvan Library, both cards back | presses | 2 | 1 |
+| Equal cards stand once | Cultivate, 25 basic lands | pictures to read | 25 | 5 |
+| Chips | a wrong target of Kolaghan's Command, put right | presses | 5 (Cancel, the card, two modes, Confirm) | 1 |
+| The card's words | any question while something resolves | questions a reader understands | – | more; readers decide |
+
+First clicks on the start of a flow do not change: the hand and the board look the same until a card is pressed. A cast that asked for nothing but mana keeps its number of questions.
+
+To test with people: whether modes are looked for at the card or in the panel, and whether the last pick answering surprises.
+
 ### The hand
 
 - While the viewer holds priority a playable card (from `PriorityOptions`) is legal: ring and lifted 4 px. Every other hand card is dimmed with a reason; without priority, for an opponent's card and for a spectator nothing is marked.
@@ -318,6 +438,22 @@ An Aura, Equipment or Fortification is read at its host, as Arena and MTGO draw 
 
 - `gives` is the engine's account of each attachment's effects on its host as the layers apply them now (`{ power, toughness, set, keywords, rules }`); the view cannot work it out from card words.
 
+## States of a card
+
+A state an ability leaves behind has a sign for as long as it holds, on the thing it is about.
+
+| Rule | Meaning |
+|---|---|
+| Where | on the card; at the name for a player; in the top bar for the whole table |
+| What | the value itself in plain words ("Elf", "Serra Angel", "Can't block", "Bo's"), not that there is one |
+| How many | two marks at most, what limits or ends first; "+N" counts the rest |
+| Words | whole words or the sign alone, never a word cut by the edge; clear of the name and of power and toughness |
+| Soon | a clock: it ends or happens by itself |
+| Full | one hover or long press: the same words as a sentence, with the source, the player and the end, first under the picture |
+| Piles | equal permanents pile up; one that differs in a mark stands apart |
+| Ordinary | a card with no such state looks as it does without this section |
+| Secret | a secret choice says only that there is one; nothing tells what a seat holds or can do |
+
 ## Manual commands panel
 
 The seat does by hand what the engine does not run, from one persistent panel laid out as Table Commander lays out its tools; the card menu stays as the shortcut for one card.
@@ -347,10 +483,12 @@ The seat does by hand what the engine does not run, from one persistent panel la
 
 ## Game browser and lobby
 
-`/` is Play: open games, Create game and Join with a code; `/new` creates, `/join/$code` is the invite, My games lists one's games. Private lobbies are hidden and joined by code, as in Steamworks and Unity lobbies.
+`/` is Play: Quick game, Create game, Join with a code and the open games; `/new` creates, `/join/$code` is the invite, My games lists one's games. Private lobbies are hidden and joined by code, as in Steamworks and Unity lobbies.
 
+- A deck reaches the table in two presses from wherever it is shown: Play, then Start game. The dialog keeps the last answers, and a game against bots starts without a stop in the lobby.
+- One filled button per screen for what most players came for; the same act has the same name everywhere (Quick game, Create game, Import deck, Play). The main act of a row or an empty list is a `row` button: brass line and words on a faint brass ground (5.7:1 or more in both themes), stronger than the outlined ones beside it; disabled it loses the brass.
 - Each open game is a card: the seats' commanders as art crops in seat colours, host, format, "2 of 4" seats, age, and Join as its one primary button; a full game dims.
-- States: skeleton after 300 ms; empty ("No open games. Create one, or join with a code."); an error with Retry, stale rows kept and dimmed. The list polls every 5 s while visible.
+- States: skeleton after 300 ms; empty ("No open games. Play against bots now, create a game for friends, or join with a code."); an error with Retry, stale rows kept and dimmed. The list polls every 5 s while visible.
 - Join: a guest gives a name, a signed-in user joins in one click; the deck is chosen in the lobby.
 - Create: 2 to 256 seats, name, deck, Visibility with its consequence, Game mode (Free-for-all, Two-Headed Giant, Teams); a count the mode cannot play blocks Create with the reason.
 - Lobby teams: each seat row carries its team's edge and label; a change takes every Ready back.

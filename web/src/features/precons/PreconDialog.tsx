@@ -46,10 +46,6 @@ interface Props {
   returnFocus(): HTMLElement | null
   /** Starts a game with the precon. */
   onPlay(): void
-  /** This precon's game is being made. */
-  playing: boolean
-  /** Some game is being made. */
-  busy: boolean
 }
 
 const cardsWord = (count: number): string => `${count} ${count === 1 ? 'card' : 'cards'}`
@@ -210,8 +206,6 @@ export function PreconDialog({
   onClosed,
   returnFocus,
   onPlay,
-  playing,
-  busy,
 }: Props) {
   const view = detail.status === 'ready' ? detail.view : null
   // The view's issues are the ones of the server's check; the list item's flag says so before they arrive.
@@ -271,15 +265,8 @@ export function PreconDialog({
           <Button type="button" variant="outline" onClick={onCancel}>
             Close
           </Button>
-          <Button
-            type="button"
-            aria-label={`Play ${precon.name}`}
-            disabled={busy}
-            loading={playing}
-            focusableWhenDisabled
-            onClick={onPlay}
-          >
-            {playing ? null : <PlayIcon aria-hidden="true" />}
+          <Button type="button" aria-label={`Play ${precon.name}`} aria-haspopup="dialog" onClick={onPlay}>
+            <PlayIcon aria-hidden="true" />
             Play
           </Button>
         </div>

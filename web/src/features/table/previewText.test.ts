@@ -143,7 +143,7 @@ describe('activatedLines', () => {
     mana: true,
     announced: true,
   }
-  const blind: ActivatedView = { ability: at(5), cost: '{1}', effect: 'Activated ability 6', unworded: true }
+  const blind: ActivatedView = { ability: at(5), cost: '{1}', effect: 'Use its ability.', unworded: true }
 
   it.each<[string, ActivatedView[], string[]]>([
     ['a cost and an effect', [draw], ['{2}, {T}: Draw a card.']],
@@ -155,7 +155,7 @@ describe('activatedLines', () => {
     ['a keyword the writer cannot word, by its keyword line', [cycling], ['Cycling {2}']],
     ['a loyalty ability', [loyalty], ['+1: Scry 2.']],
     ['an effect with no cost', [bare], ['Draw a card.']],
-    ['an ability named only by its place', [blind], ['Activated ability 6']],
+    ['an ability with no words of its own, by its cost', [blind], ['{1}: Use its ability.']],
     ['a mana ability, which the mana line tells', [tap], []],
     [
       'a mana ability activated like any ability (a d20 roll)',

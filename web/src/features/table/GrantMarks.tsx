@@ -28,7 +28,7 @@ const FOREIGN = 'outline-1 outline-offset-1 outline-dashed outline-foreground'
 const ICON: Record<MarkTone, typeof Link2> = { raise: ChevronsUp, restrict: Ban, plain: Link2 }
 
 /** The text size in px of a face's text class (`cardSize.ts`), which decides how wide its words are. */
-function fontPx(text: string): number {
+export function fontPx(text: string): number {
   if (text.includes('text-xs')) return 12
   return text.includes('0.7rem') ? 11.2 : 11
 }

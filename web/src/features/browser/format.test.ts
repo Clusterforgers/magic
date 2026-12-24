@@ -14,7 +14,7 @@ import {
   nextJoin,
   normalizeCode,
   NO_FILTERS,
-  openGamesText,
+  openGamesCount,
   seatOptions,
   seatsText,
 } from './format'
@@ -90,7 +90,7 @@ describe('seats and the Join button', () => {
   })
 })
 
-describe('openGamesText', () => {
+describe('openGamesCount', () => {
   it.each([
     [0, 0, '0 open games'],
     [1, 1, '1 open game'],
@@ -99,7 +99,8 @@ describe('openGamesText', () => {
     [0, 12, '0 of 12 open games'],
     [1, 2, '1 of 2 open games'],
   ])('says %i shown of %i as "%s"', (shown, all, text) => {
-    expect(openGamesText(shown, all)).toBe(text)
+    const { count, noun } = openGamesCount(shown, all)
+    expect(`${count} ${noun}`).toBe(text)
   })
 })
 

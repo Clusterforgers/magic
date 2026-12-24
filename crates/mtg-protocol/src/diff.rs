@@ -115,6 +115,11 @@ mod tests {
             granted: Vec::new(),
             identity: None,
             activated: Vec::new(),
+            chosen: None,
+            chosen_secretly: false,
+            chosen_object: None,
+            exiled_with: Vec::new(),
+            playable: Vec::new(),
         }
     }
 

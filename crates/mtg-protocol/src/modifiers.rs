@@ -1,9 +1,12 @@
 //! What changes an object now, in words, each with its source as the viewer may know it (`ObjectView.modifiers`): the
 //! engine's modifiers (`mtg_engine::modifiers`) worded, and identical ones from sources of one name added together.
 
-use mtg_cards::ability::CostChange;
-use mtg_cards::modify::Duration;
+use mtg_cards::ability::{Ability, CostChange};
+use mtg_cards::effect::{Destination, Effect};
+use mtg_cards::modify::{Attacked, Duration};
 use mtg_cards::read::duration_wording;
+use mtg_cards::refs::{Pred, Ref};
+use mtg_cards::trigger::{Step, TriggerPattern};
 use mtg_core::color::ColorSet;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::effects::Modification;
@@ -12,13 +15,14 @@ use mtg_engine::modifiers::{
 };
 use mtg_engine::object::{GameObject, ObjectKind};
 use mtg_engine::rules::{PlayerEffect, player_effect_sources};
+use mtg_engine::standing::{PlaySource, lasting, plays_from_exile};
 use mtg_engine::state::GameState;
 use mtg_engine::zones::Zone;
 
 use crate::project::{Look, Sight, given_keyword_names, type_list};
-use crate::view::{ModifierView, PlayerEffectSourceView};
+use crate::view::{LastingView, ModifierView, PlayableView, PlayerEffectSourceView};
 use crate::wording::named;
-use crate::wording_memo::written_words;
+use crate::wording_memo::{rules_words_of, written_words};
 
 /// What one origin does, as a key of the adding up: its power and toughness change apart, so identical ones add.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +30,36 @@ struct Phrase {
     power: i32,
     toughness: i32,
     words: Vec<String>,
+    /// Words about players, which end the phrase, and those players.
+    aimed: Option<(&'static str, Vec<PlayerId>)>,
+}
+
+impl Phrase {
+    /// Ends the phrase with `words` and the names of `players`; players the same words name already are added to them.
+    fn aim(&mut self, words: &'static str, players: &[PlayerId]) {
+        match &mut self.aimed {
+            Some((said, named)) if *said == words => {
+                named.extend(
+                    players
+                        .iter()
+                        .filter(|player| !named.contains(player))
+                        .copied()
+                        .collect::<Vec<_>>(),
+                );
+            }
+            // Two kinds of words about players from one origin: the first keeps the players, the second its words.
+            Some(_) => self.words.push(words.to_owned()),
+            None => self.aimed = Some((words, players.to_vec())),
+        }
+    }
+}
+
+/// The words of a restriction on attacking that ends with the names of players.
+const fn cant_attack(attacked: Attacked) -> &'static str {
+    match attacked {
+        Attacked::Player | Attacked::Both => "Can't attack",
+        Attacked::Planeswalkers => "Can't attack planeswalkers of",
+    }
 }
 
 /// One line before identical ones are added together.
@@ -34,6 +68,7 @@ struct Line {
     source: String,
     id: Option<ObjectId>,
     duration: Option<String>,
+    by: Option<PlayerId>,
 }
 
 /// The modifiers of `object` as `sight` sees them, `name` being the name the viewer reads on it. An object the viewer
@@ -64,12 +99,13 @@ pub(crate) fn modifier_views(
             power: 0,
             toughness: 0,
             words: Vec::new(),
+            aimed: None,
         };
         let mut counters = None;
         for change in &modifier.changes {
             match change {
                 ModifierChange::Modification(modification) => {
-                    add(&mut phrase, modification, name);
+                    add(&mut phrase, modification, name, object.owner());
                 }
                 ModifierChange::Copy { name: of } => {
                     if look != Look::Whole {
@@ -88,7 +124,11 @@ pub(crate) fn modifier_views(
                 }
             }
         }
-        if phrase.power == 0 && phrase.toughness == 0 && phrase.words.is_empty() {
+        if phrase.power == 0
+            && phrase.toughness == 0
+            && phrase.words.is_empty()
+            && phrase.aimed.is_none()
+        {
             continue;
         }
         let duration = modifier
@@ -103,6 +143,7 @@ pub(crate) fn modifier_views(
                     source: source.clone(),
                     id: None,
                     duration: None,
+                    by: None,
                 });
             }
         } else {
@@ -110,6 +151,7 @@ pub(crate) fn modifier_views(
                 phrase,
                 source,
                 id: shown,
+                by: whose(duration.as_deref(), modifier.controller),
                 duration,
             });
         }
@@ -136,6 +178,17 @@ fn source_name(state: &GameState, sight: &Sight<'_>, id: ObjectId) -> (String, O
     }
 }
 
+/// Whose "you" or "your" a duration says, where it says one.
+fn whose(duration: Option<&str>, controller: Option<PlayerId>) -> Option<PlayerId> {
+    controller.filter(|_| {
+        duration.is_some_and(|words| {
+            words
+                .split(|c: char| !c.is_alphabetic())
+                .any(|word| matches!(word, "you" | "your"))
+        })
+    })
+}
+
 /// How long an effect lasts; "while this …" names its source, and one that lasts while its source stays or for good is no news.
 fn duration_text(duration: &Duration, source: &str) -> Option<String> {
     if matches!(
@@ -160,6 +213,7 @@ fn add_up(lines: Vec<Line>) -> Vec<ModifierView> {
             seen.phrase == line.phrase
                 && seen.source == line.source
                 && seen.duration == line.duration
+                && seen.by == line.by
         });
         if let Some((_, count, ids)) = same {
             *count += 1;
@@ -182,12 +236,19 @@ fn add_up(lines: Vec<Line>) -> Vec<ModifierView> {
                 ));
             }
             parts.extend(line.phrase.words);
+            let mut players = Vec::new();
+            if let Some((words, aimed)) = line.phrase.aimed {
+                parts.push(words.to_owned());
+                players = aimed;
+            }
             ModifierView {
                 effect: parts.join(", "),
+                players,
                 source: line.source,
                 sources,
                 count,
                 duration: line.duration,
+                by: line.by,
             }
         })
         .collect()
@@ -229,10 +290,10 @@ pub(crate) fn cost_views(
     if now != *printed {
         let by = player_effect_sources(state, owner)
             .into_iter()
-            .find(|(effect, _)| matches!(effect, PlayerEffect::CostColorsDrawn(_)));
+            .find(|(effect, ..)| matches!(effect, PlayerEffect::CostColorsDrawn(_)));
         let (source, id) = by.map_or_else(
             || ("An effect".to_owned(), None),
-            |(_, source)| named(source.id),
+            |(_, source, _)| named(source.id),
         );
         out.push(sourced(format!("Costs {now} this round"), source, id));
     }
@@ -252,12 +313,165 @@ pub(crate) fn player_effect_views(
     let sight = Sight::new(state, viewer);
     found
         .into_iter()
-        .map(|(effect, source)| {
+        .map(|(effect, source, lasts)| {
             let (name, id) = source_name(state, &sight, source.id);
+            let duration = lasts
+                .as_ref()
+                .and_then(|(duration, _)| duration_text(duration, &name));
             PlayerEffectSourceView {
                 effect,
                 source: name,
                 id,
+                by: whose(duration.as_deref(), lasts.map(|(_, by)| by)),
+                duration,
+            }
+        })
+        .collect()
+}
+
+/// Who may play the card `object` in exile (`ObjectView.playable`). A permission that judges the card tells something of
+/// it, so of a card the viewer sees face down only the others are listed.
+pub(crate) fn playable_views(
+    state: &GameState,
+    sight: &Sight<'_>,
+    object: &GameObject,
+    look: Look,
+) -> Vec<PlayableView> {
+    plays_from_exile(state, object.id())
+        .into_iter()
+        .filter(|play| look == Look::Whole || !play.judged)
+        .map(|play| {
+            let (source, id) = match play.source {
+                PlaySource::Object(id) => source_name(state, sight, id),
+                PlaySource::Foretold => ("Foretold".to_owned(), None),
+                PlaySource::Plotted => ("Plotted".to_owned(), None),
+                PlaySource::Adventure => ("Adventure".to_owned(), None),
+            };
+            let duration = play
+                .duration
+                .as_ref()
+                .and_then(|duration| duration_text(duration, &source));
+            let by = play.controller;
+            PlayableView {
+                player: play.player,
+                source,
+                id,
+                by: whose(duration.as_deref(), by),
+                duration,
+                free: play.free,
+            }
+        })
+        .collect()
+}
+
+/// What a delayed trigger does to the `about` objects it names, where the card writer has no words for "that creature"
+/// apart from the spell that named it: "At the beginning of the next end step, sacrifice it."
+fn fate_words(ability: &Ability, about: usize) -> Option<String> {
+    let Ability::Triggered {
+        when: TriggerPattern::StepBegins { step, whose },
+        intervening_if: None,
+        effects,
+        ..
+    } = ability
+    else {
+        return None;
+    };
+    let [effect] = effects.as_slice() else {
+        return None;
+    };
+    let next = match whose {
+        Ref::EachPlayer => "At the beginning of the next",
+        Ref::You => "At the beginning of your next",
+        _ => return None,
+    };
+    let when = match step {
+        Step::Untap => format!("{next} untap step"),
+        Step::Upkeep => format!("{next} upkeep"),
+        Step::End => format!("{next} end step"),
+        Step::EndCombat => "At end of combat".to_string(),
+        _ => return None,
+    };
+    let what = match about {
+        0 => return None,
+        1 => "it",
+        _ => "them",
+    };
+    let fate = match effect {
+        Effect::Sacrifice {
+            who: Ref::You,
+            filter,
+            ..
+        } if filter
+            .0
+            .iter()
+            .any(|pred| matches!(pred, Pred::Is(Ref::Bound(_)))) =>
+        {
+            format!("sacrifice {what}")
+        }
+        Effect::Destroy {
+            what: Ref::Bound(_),
+            ..
+        } => format!("destroy {what}"),
+        Effect::Exile {
+            what: Ref::Bound(_),
+            duration: None,
+            ..
+        } => format!("exile {what}"),
+        Effect::Move {
+            what: Ref::Bound(_),
+            to: Destination::Hand,
+            ..
+        } => format!("return {what} to its owner's hand"),
+        Effect::Move {
+            what: Ref::Bound(_),
+            to: Destination::Battlefield { .. },
+            ..
+        } => format!("return {what} to the battlefield"),
+        _ => return None,
+    };
+    Some(format!("{when}, {fate}."))
+}
+
+/// What waits or lasts without a permanent that shows it (`TableView.lasting`).
+pub(crate) fn lasting_views(state: &GameState, viewer: PlayerId) -> Vec<LastingView> {
+    let found = lasting(state);
+    if found.is_empty() {
+        return Vec::new();
+    }
+    let sight = Sight::new(state, viewer);
+    found
+        .into_iter()
+        .map(|entry| {
+            let (source, id) = source_name(state, &sight, entry.source);
+            let named_source = id.is_some()
+                && state
+                    .object(entry.source)
+                    .is_some_and(|object| sight.look(object) == Look::Whole);
+            LastingView {
+                duration: entry
+                    .duration
+                    .as_ref()
+                    .and_then(|duration| duration_text(duration, &source)),
+                text: entry
+                    .ability
+                    .filter(|_| named_source)
+                    .and_then(|ability| {
+                        rules_words_of(ability).or_else(|| fate_words(ability, entry.about.len()))
+                    })
+                    .map(|text| named(&text, &source)),
+                source,
+                id,
+                controller: entry.controller,
+                waits: entry.ability.is_some(),
+                about: entry
+                    .about
+                    .into_iter()
+                    .filter(|id| {
+                        state
+                            .object(*id)
+                            .is_some_and(|object| sight.look(object) != Look::Hidden)
+                    })
+                    .collect(),
             }
         })
         .collect()
@@ -267,10 +481,12 @@ pub(crate) fn player_effect_views(
 fn sourced(effect: String, source: String, id: Option<ObjectId>) -> ModifierView {
     ModifierView {
         effect,
+        players: Vec::new(),
         source,
         sources: id.into_iter().collect(),
         count: 1,
         duration: None,
+        by: None,
     }
 }
 
@@ -310,9 +526,10 @@ fn colors(set: ColorSet) -> String {
     }
 }
 
-/// Adds what one modification does to the phrase; `host` is the name of the object for `~` in a granted ability.
+/// Adds what one modification does to the phrase; `host` is the name of the object for `~` in a granted
+/// ability and `owner` its owner.
 #[allow(clippy::too_many_lines)]
-fn add(phrase: &mut Phrase, modification: &Modification, host: &str) {
+fn add(phrase: &mut Phrase, modification: &Modification, host: &str, owner: PlayerId) {
     let words = match modification {
         Modification::ModifyPowerToughness { power, toughness } => {
             phrase.power += power;
@@ -396,10 +613,22 @@ fn add(phrase: &mut Phrase, modification: &Modification, host: &str) {
         Modification::MaxBlockers(count) => format!("Can't be blocked by more than {count}"),
         Modification::BlockedByAll => "Must be blocked by every creature able".to_owned(),
         Modification::BlocksAdditional(count) => format!("Can block {count} more"),
-        Modification::CantAttackYou { .. }
-        | Modification::CantAttackOwner { .. }
-        | Modification::R6601CantAttackPlayers { .. } => "Can't attack some players".to_owned(),
-        Modification::Goaded { .. } => "Goaded".to_owned(),
+        Modification::CantAttackYou { you, attacked } => {
+            phrase.aim(cant_attack(*attacked), &[*you]);
+            return;
+        }
+        Modification::CantAttackOwner { attacked } => {
+            phrase.aim(cant_attack(*attacked), &[owner]);
+            return;
+        }
+        Modification::R6601CantAttackPlayers { players } => {
+            phrase.aim("Can't attack", players);
+            return;
+        }
+        Modification::Goaded { by } => {
+            phrase.aim("Goaded by", &[*by]);
+            return;
+        }
     };
     if !phrase.words.contains(&words) {
         phrase.words.push(words);

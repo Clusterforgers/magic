@@ -105,6 +105,8 @@ fn a_permanent_is_named_as_the_source_of_a_players_effect(#[values(2, 3, 4)] sea
                     effect: PlayerEffect::CantGainLife,
                     source: "Vortex".to_owned(),
                     id: Some(id),
+                    duration: None,
+                    by: None,
                 }]
             };
             assert_eq!(

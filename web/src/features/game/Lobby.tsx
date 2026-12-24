@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
 import { cn } from '@/lib/utils'
 import { loadInvites } from '@/lib/invites'
+import { arrived, startsOnArrival } from '@/lib/startOnArrival'
 import { gameFormat } from '@/lib/houseRules'
 import { MODE_WORDS, modeOf, teamChoices, teamOf } from '@/lib/teams'
 import type { DecksApi } from '@/net/decks'
@@ -18,7 +19,7 @@ import type { PreconsApi } from '@/net/precons'
 import { DeckChooser } from './DeckChooser'
 import { useGame, usePlay } from './gameContext'
 import { Invites } from './Invites'
-import { JoinInvite } from './JoinInvite'
+import { CopyInvite, JoinInvite } from './JoinInvite'
 import { lobbyRows, lobbyStatus, mayReady, removable, summaryText } from './lobbyModel'
 import type { LobbyRow, ReadyFacts } from './lobbyModel'
 import { ReadyBar } from './ReadyBar'
@@ -176,6 +177,15 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
     if (stoppedByRequest && asking === null) note.current?.focus()
   }, [stoppedByRequest, asking])
 
+  // A game made to start at once (a quick game against bots) needs no press here: its deck was chosen on the way in.
+  // It waits for the server's roster, the one place that says whether the seat holds its deck.
+  const starting = open && mine?.deck != null && !ready && startsOnArrival(game)
+  useEffect(() => {
+    if (!starting) return
+    arrived(game)
+    session.ready()
+  }, [starting, game, session])
+
   function toggleReady(event: MouseEvent<HTMLButtonElement>): void {
     // The second click of a double click is not a second decision: on a fast connection the label has flipped by then.
     if (event.detail > 1) return
@@ -197,7 +207,10 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
         className="grid min-w-0 grid-cols-1 gap-4 min-[1000px]:col-start-1 min-[1000px]:row-start-1"
       >
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Waiting for players</h1>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <h1 className="text-2xl font-semibold tracking-tight">Waiting for players</h1>
+            {host ? <CopyInvite game={game} /> : null}
+          </div>
           <p data-slot="lobby-format" className="mt-1 text-base">
             <span className="font-medium">{format === 'commander' ? 'Commander' : 'Normal'} game</span>
             <span className="text-muted-foreground"> · {rows.length || seatCount || '?'} seats</span>

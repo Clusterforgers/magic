@@ -91,10 +91,10 @@ export function activatedLines(object: ObjectView, usable: readonly string[] = [
     if (entry.mana === true && entry.announced !== true) return []
     const full = entry.cost === '' ? entry.effect : `${entry.cost}: ${entry.effect}`
     const text =
-      entry.unworded === true
-        ? entry.effect
-        : entry.keyword === undefined
-          ? full
+      entry.keyword === undefined
+        ? full
+        : entry.unworded === true
+          ? entry.keyword
           : `${entry.keyword} (${full})`
     const now = entry.ability !== undefined && usable.includes(abilityKey(entry.ability))
     const keyword = entry.unworded === true ? undefined : entry.keyword

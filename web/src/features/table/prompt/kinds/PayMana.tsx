@@ -2,7 +2,7 @@ import { anchor } from '@/features/learn/anchors'
 import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
-import { usePlay } from '@/features/game/gameContext'
+import { useGame, usePlay } from '@/features/game/gameContext'
 import type { AbilityRef, ManaOption, ManaType, ObjectId } from '@/protocol/generated'
 import { abilityKey, abilityLine, keywordDoing, spoken } from '../activations'
 import { LIFE_PER_SYMBOL, manaWords } from '../../manaSymbols'
@@ -31,9 +31,10 @@ import type { LifeSymbols, Reach, Spend, Whole } from '../payment'
 import { PaymentSummary } from '../PaymentSummary'
 import type { RestrictedEntry } from '../PaymentSummary'
 import { offersOf } from '../offers'
-import { lastTapOf, swapOptions, withSwap } from '../paySwap'
+import { lastTapOf, swapOptions, takenInstead, withSwap } from '../paySwap'
 import { spendAllows, usesWords } from '../spendRules'
 import { manaByPermanent } from '../priorityText'
+import { isRepeatPress, useCarryOver } from '../carryOver'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
 import { useDecisionHome } from '../useDecisionHome'
@@ -52,6 +53,7 @@ interface Chosen {
   note: string
 }
 const START: Chosen = { spends: [], life: [], note: '' }
+const NONE_PICKED: ReadonlySet<Spend> = new Set()
 
 /** Why "Pay for me" is off: the game found no payment (or only one that takes the last life). */
 export const AUTO_REASON = 'The game finds no way to pay this cost with what you have.'
@@ -59,10 +61,11 @@ export const AUTO_REASON = 'The game finds no way to pay this cost with what you
 /**
  * PayMana: what the spell costs, the floating mana, and what is still owed. Untapped permanents with a mana ability
  * are legal; a click adds one (a permanent with several kinds of mana asks which), a click on a chosen one takes it
- * back. Mana that would be wasted is not offered, so a payment is complete when nothing is owed. A Phyrexian symbol
+ * back. Mana that would be wasted is not offered, so a payment is complete when nothing is owed. It opens with the game's
+ * payment (`options.proposal`) laid out: Confirm pays it, a press on another source takes that one instead of one the
+ * game chose, and Clear empties it to pay by hand (docs/ui-design.md, Flows of several steps). A Phyrexian symbol
  * has a switch that pays 2 life for it instead of mana (within the life total and what the options allow). Confirm
- * sends the chosen payment; with nothing chosen yet "Pay for me" lays out the game's payment (`options.proposal`) as
- * picks to confirm or change, and after some picks "Pay the rest for me" adds what is owed the same way; with "Always
+ * sends the chosen payment; with nothing chosen "Pay for me" lays the game's payment out again, and after some picks "Pay the rest for me" adds what is owed the same way; with "Always
  * pay for me" on, both pay at once as the game chooses; Undo or Escape (only when the options allow
  * it) gives up on the cast, and the permanents picked stay untapped since nothing is paid until Confirm. A mana
  * ability that does more than add mana (Vexing Puzzlebox's roll, `options.announced`) is a button and a legal card:
@@ -70,6 +73,7 @@ export const AUTO_REASON = 'The game finds no way to pay this cost with what you
  */
 export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
   const { answer, selection } = usePrompt()
+  const { session } = useGame()
   const { spell, cost, pool } = options
   const announced = useMemo(() => options.announced ?? [], [options.announced])
   const own = useOwnCardIds()
@@ -117,6 +121,10 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
   const names = usePlay(useShallow((state) => named.map((id) => state.objectsById[id]?.name)))
   const nameOf = (id: ObjectId): string =>
     names[named.indexOf(id)] ?? (id === spell ? 'the spell' : 'a permanent')
+  const creatures = usePlay(
+    useShallow((state) => named.map((id) => state.objectsById[id]?.types.includes('Creature') === true)),
+  )
+  const isCreature = (id: ObjectId): boolean => creatures[named.indexOf(id)] === true
   const spellZone = usePlay((state) => state.objectsById[spell]?.zone)
   // What the payment is for, named in the band: the keyword of the ability activated ("Plainscycling"), or a cast.
   const activating = options.ability
@@ -130,9 +138,21 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
       ? 'Casting'
       : undefined
 
-  const [{ spends, life, note }, setChosen] = useState(START)
-  // The payment "Pay for me" laid out, while it stands as laid out: its sources draw dashed and turned with "pays U".
-  const [laidOut, setLaidOut] = useState<readonly Spend[] | null>(null)
+  // The game's payment, laid out from the first look; none where the game found none.
+  const [opening] = useState((): Chosen => {
+    const whole =
+      options.proposal === undefined ? undefined : fromPayment(options.proposal, cost, pool, options.sources)
+    return whole === undefined
+      ? START
+      : { spends: whole.spends, life: whole.life, note: proposalNote(whole, nameOf, isCreature) }
+  })
+  const [{ spends, life, note }, setChosen] = useState(opening)
+  // The payment as laid out, while it stands so: its sources draw dashed and turned with "pays U".
+  const [laidOut, setLaidOut] = useState<readonly Spend[] | null>(
+    opening.spends.length > 0 ? opening.spends : null,
+  )
+  // The sources pressed instead of laid out ones, which a further press leaves alone.
+  const [picked, setPicked] = useState(NONE_PICKED)
   const proposed = laidOut !== null && laidOut === spends
   useEffect(() => {
     publishBadges(
@@ -155,6 +175,8 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
   // "Always pay for me" makes "Pay for me" pay at once; without it the game's payment is proposed for a Confirm.
   const payAtOnce = usePlay((state) => state.autoChoices.auto_pay === true)
   const payAll = usePlay((state) => state.autoChoices.auto_pay_all === true)
+  // The payment is final: the press that answered the question before it must not reach it.
+  const waiting = useCarryOver(session)
   const confirmRef = useRef<HTMLButtonElement>(null)
   const autoReasonId = useId()
   const [choosing] = selection.ids
@@ -163,12 +185,31 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
   const choices = choosing === undefined ? [] : fitting(choosing)
   const chooser = choices.length > 1 ? choosing : undefined
 
+  // While the game's payment stands, the sources that could be tapped instead of one of its own, each with its abilities that fit.
+  const instead = useMemo(() => {
+    const found = new Map<ObjectId, ManaOption[]>()
+    if (!proposed) return found
+    const used = new Set(
+      spends.flatMap((spend) => (spend.kind === 'tap' ? [spend.option.source.object] : [])),
+    )
+    for (const [id, abilities] of byPermanent) {
+      if (used.has(id)) continue
+      const kinds = new Map(abilities.map((option) => [optionKey(option), option]))
+      const fit = [...kinds.values()].filter(
+        (option) => takenInstead(cost, pool, spends, picked, option, life, reach) !== undefined,
+      )
+      if (fit.length > 0) found.set(id, fit)
+    }
+    return found
+  }, [proposed, spends, byPermanent, cost, pool, picked, life, reach])
   const legal = useMemo(
     () =>
       [...byPermanent.keys()].filter(
-        (id) => fittingOptions(cost, pool, spends, byPermanent.get(id) ?? [], life, reach).length > 0,
+        (id) =>
+          instead.has(id) ||
+          fittingOptions(cost, pool, spends, byPermanent.get(id) ?? [], life, reach).length > 0,
       ),
-    [byPermanent, cost, pool, spends, life, reach],
+    [byPermanent, cost, pool, spends, life, reach, instead],
   )
   const taken = useMemo(
     () => spends.flatMap((spend) => (spend.kind === 'tap' ? [spend.option.source.object] : [])),
@@ -243,14 +284,26 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
     })
     selection.clear()
   }
+  // While the game's payment stands: `option` instead of one of its sources. The rest stays laid out.
+  const takeInstead = (option: ManaOption): boolean => {
+    const next = proposed ? takenInstead(cost, pool, spends, picked, option, life, reach) : undefined
+    const now = next?.at(-1)
+    if (next === undefined || now === undefined) return false
+    setChosen({ spends: next, life, note: `Now ${spendWords(now, nameOf)}.` })
+    setLaidOut(next)
+    setPicked(new Set([...picked, now]))
+    return true
+  }
   const clear = (): void => {
     setChosen({ spends: [], life: [], note: 'Cleared the payment.' })
+    setPicked(NONE_PICKED)
     selection.clear()
   }
   // The game's payment laid out as if picked by hand: the sources read pressed and the circles fill, and Confirm pays it.
   const propose = (whole: Whole): void => {
-    setChosen({ spends: whole.spends, life: whole.life, note: proposalNote(whole, nameOf) })
+    setChosen({ spends: whole.spends, life: whole.life, note: proposalNote(whole, nameOf, isCreature) })
     setLaidOut(whole.spends)
+    setPicked(NONE_PICKED)
     selection.clear()
     requestAnimationFrame(() => confirmRef.current?.focus())
   }
@@ -308,6 +361,8 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
       selection.clear()
       return
     }
+    const [other] = instead.get(id) ?? []
+    if (other !== undefined && takeInstead(other)) return
     const here = fitting(id)
     const [only] = here
     if (only === undefined) return
@@ -438,22 +493,25 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
           note={note}
           nameOf={nameOf}
           sources={byPermanent}
-          fitting={(id) => fitting(id)}
+          fitting={(id) => instead.get(id) ?? fitting(id)}
           taken={taken}
           asking={chooser}
           swaps={swaps}
-          onTap={(option) => (option.source.object === chooser ? pick(option) : add({ kind: 'tap', option }))}
+          onTap={(option) => {
+            if (option.source.object === chooser) pick(option)
+            else if (!takeInstead(option)) add({ kind: 'tap', option })
+          }}
           onCancelAsk={closeChooser}
           onSwap={swap}
           onRemove={removeAt}
-          onClear={clear}
+          onClear={proposed ? undefined : clear}
         >
           {nothingChosen && !options.auto_available ? (
             <p id={autoReasonId} data-slot="pay-auto-reason" className="text-muted-foreground text-sm">
               {AUTO_REASON}
             </p>
           ) : null}
-          {nothingChosen && payAtOnce && asked !== '' ? (
+          {(nothingChosen || proposed) && payAtOnce && asked !== '' ? (
             <p data-slot="pay-asked" className="text-muted-foreground text-sm">
               {asked}
             </p>
@@ -533,12 +591,16 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
     >
       <Button
         ref={confirmRef}
-        className="h-10 px-4"
         data-slot="pay-confirm"
         {...anchor('pay.confirm')}
         aria-label="Confirm payment"
-        disabled={!covered}
-        onClick={() => answer({ PayMana: { Manual: toPayment(spends, life) } })}
+        // Drawn as ready while it waits: it takes no press for a moment, which nobody aiming at it notices.
+        disabled={!covered || waiting}
+        data-waiting={(covered && waiting) || undefined}
+        className="h-10 px-4 data-waiting:opacity-100"
+        onClick={(event) => {
+          if (!isRepeatPress(event)) answer({ PayMana: { Manual: toPayment(spends, life) } })
+        }}
       >
         Confirm
       </Button>
@@ -563,12 +625,13 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
       <Button
         className="h-10 px-3"
         variant="ghost"
+        {...(proposed ? anchor('pay.clear') : {})}
         data-slot="pay-undo"
-        aria-label="Undo the last choice"
+        aria-label={proposed ? 'Clear, to pay by hand' : 'Undo the last choice'}
         disabled={spends.length === 0}
-        onClick={() => removeAt(spends.length - 1)}
+        onClick={() => (proposed ? clear() : removeAt(spends.length - 1))}
       >
-        Undo
+        {proposed ? 'Clear' : 'Undo'}
       </Button>
       {options.can_cancel ? (
         options.attack === true || options.block === true ? (

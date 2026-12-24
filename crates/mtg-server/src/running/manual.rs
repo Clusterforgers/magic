@@ -60,14 +60,16 @@ impl Running {
     }
 
     /// After a manual step, the clock (`due`, `shown_at`) of the pending decision when the new one is the same seat's
-    /// and of the same kind, so a change by hand never starts or resets a clock. Clears the mark either way.
+    /// and of the same kind, so a change by hand never starts or resets a clock. Clears the mark either way. After a step
+    /// back in an announcement the clock runs on the same way ([`stepped_clock`](Running::stepped_clock)).
     pub(super) fn carried_clock(
         &mut self,
         decision: &Decision,
         dwell: bool,
     ) -> Option<(Option<Instant>, Option<Instant>)> {
+        let stepped = self.stepped_clock(decision);
         if !std::mem::take(&mut self.clock_kept) || dwell {
-            return None;
+            return stepped;
         }
         self.pending
             .as_ref()
@@ -77,6 +79,29 @@ impl Running {
                     && discriminant(&p.decision.kind) == discriminant(&decision.kind)
             })
             .map(|p| (p.due, p.shown_at))
+    }
+
+    /// Notes a step back from a question of an announcement that `answers` answers led to: its clock runs on.
+    pub(super) fn stepped_back(&mut self, answers: usize) {
+        self.stepped = Some(self.stepped.map_or(answers, |most| most.max(answers)));
+    }
+
+    /// After a step back, the clock of the pending decision while the announcement asks no question further on than it
+    /// was asked before, so going back and answering again buys no time. A question that has no clock gets none.
+    fn stepped_clock(&mut self, decision: &Decision) -> Option<(Option<Instant>, Option<Instant>)> {
+        let most = self.stepped?;
+        let announced = self.engine.announcement().map(|(_, answers)| answers);
+        if announced.is_none_or(|answers| answers > most) {
+            self.stepped = None;
+            return None;
+        }
+        let pending = self.pending.as_ref()?;
+        if pending.decision.player != decision.player || pending.due.is_none() {
+            return None;
+        }
+        self.clock_of(decision)
+            .is_some()
+            .then_some((pending.due, pending.shown_at))
     }
 
     /// Issues `decision` under the new `id` with the clock it carried over.

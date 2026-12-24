@@ -13,7 +13,7 @@ use mtg_engine::state::GameResult;
 use mtg_engine::take_back::{TakeBackOffer, TakeBackRefusal};
 use mtg_engine::tm1d_consult::OpeningAdvice;
 use mtg_engine::turn::Step;
-use mtg_engine::{Answer, Decision, DecisionKind};
+use mtg_engine::{Announcement, Answer, Decision, DecisionKind, Engine};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -857,6 +857,23 @@ impl DecidingView {
             seat: decision.player,
             kind: DecisionName::of(&decision.kind),
         }
+    }
+
+    /// What the table is told of `decision`, a decision `engine` waits on: its seat and kind, and for a question of an
+    /// announcement the kind it began from, so neither a step nor a step back shows.
+    #[must_use]
+    pub fn told(engine: &Engine, decision: &Decision) -> DecidingView {
+        let mut view = Self::of(decision);
+        if engine.decision() == Some(decision)
+            && let Some((announcement, _)) = engine.announcement()
+        {
+            view.kind = match announcement {
+                Announcement::Play => DecisionName::Priority,
+                Announcement::Attack => DecisionName::DeclareAttackers,
+                Announcement::Block => DecisionName::DeclareBlockers,
+            };
+        }
+        view
     }
 }
 

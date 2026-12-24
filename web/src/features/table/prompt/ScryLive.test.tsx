@@ -77,7 +77,7 @@ describe('a replacement choice from the server', () => {
       decision(51, {
         ChooseReplacement: {
           candidates: sources.map((id) => ({ source: id, ability: 0 })),
-          text: 'Create 2 token(s).',
+          text: 'Create 2 tokens.',
         },
       }),
     )

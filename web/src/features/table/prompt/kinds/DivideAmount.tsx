@@ -1,9 +1,8 @@
 import { useId, useMemo, useRef, useState } from 'react'
-import type { ChangeEvent, FocusEvent, FormEvent, KeyboardEvent } from 'react'
+import type { FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { usePlay } from '@/features/game/gameContext'
-import type { ObjectId, Target } from '@/protocol/generated'
+import type { ObjectId } from '@/protocol/generated'
 import { useSeatNamer } from '../../names'
 import { askerWords } from '../choiceText'
 import { uniqueNames } from '../combatText'
@@ -11,92 +10,15 @@ import { divideSentence, divisionAnswer, evenShares, judgeShares, mostFor, setSh
 import { markCards, useCardMarks } from '../marks'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
-import { TargetFace } from '../TargetFace'
+import { ShareRow } from '../ShareRow'
 import { objectWords, targetKey } from '../targetText'
 import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus } from '../usePromptKeys'
 
-/** Props of one row of the division. */
-interface RowProps {
-  target: Target
-  label: string
-  share: number
-  /** The most this row may hold given what the others hold. */
-  max: number
-  active: boolean
-  inputRef(element: HTMLInputElement | null): void
-  onEnter(): void
-  onLeave(): void
-  onChange(wanted: number): void
-}
-
-/** One target: its picture (a card) or its seat, its name, and a stepper (less, a number, more) for its share. */
-function Row({ target, label, share, max, active, inputRef, onEnter, onLeave, onChange }: RowProps) {
-  const step = (by: number) => () => onChange(share + by)
-  const key = (event: KeyboardEvent<HTMLInputElement>): void => {
-    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
-    event.preventDefault()
-    onChange(share + (event.key === 'ArrowUp' ? 1 : -1))
-  }
-  return (
-    <li
-      data-slot="divide-row"
-      data-target={targetKey(target)}
-      data-active={active}
-      onFocus={onEnter}
-      onBlur={(event: FocusEvent<HTMLLIElement>) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) onLeave()
-      }}
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-background px-2 py-1.5 data-[active=true]:border-ring data-[active=true]:ring-2 data-[active=true]:ring-ring/50"
-    >
-      {'Object' in target ? <TargetFace id={target.Object.id} /> : null}
-      <span className="min-w-0 flex-1 text-sm font-medium break-words">{label}</span>
-      <div role="group" aria-label={`Share for ${label}`} className="flex items-center gap-1.5">
-        <Button
-          type="button"
-          variant="outline"
-          className="h-10 w-10 px-0 aria-disabled:opacity-50"
-          aria-label={`Less for ${label}`}
-          aria-disabled={share <= 1}
-          onClick={step(-1)}
-        >
-          <span aria-hidden="true">−</span>
-        </Button>
-        <Input
-          ref={inputRef}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={max}
-          step={1}
-          value={share}
-          aria-label={`Amount for ${label}`}
-          className="h-10 w-16 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-          onFocus={(event: FocusEvent<HTMLInputElement>) => {
-            event.currentTarget.select()
-          }}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(Number(event.target.value))}
-          onKeyDown={key}
-        />
-        <Button
-          type="button"
-          variant="outline"
-          className="h-10 w-10 px-0 aria-disabled:opacity-50"
-          aria-label={`More for ${label}`}
-          aria-disabled={share >= max}
-          onClick={step(1)}
-        >
-          <span aria-hidden="true">+</span>
-        </Button>
-      </div>
-    </li>
-  )
-}
-
 /**
- * DivideAmount: the total of a spell or ability (damage, counters) is divided among its targets, each getting at
+ * DivideAmount, asked where the targets were chosen without their shares (`shares.ts` asks both at once): the total of a spell or ability (damage, counters) is divided among its targets, each getting at
  * least one. One row per target, in the order the engine lists them: the card's picture or the player's name and a
  * stepper (the minus and plus buttons, the arrow keys or a typed number); a share never goes past what the other
  * targets leave. The split starts even, as the response clock would answer, so the common case is one press of
@@ -177,7 +99,7 @@ export const DivideAmountPrompt: PromptComponent<'DivideAmount'> = ({ options })
               const share = shares[index] ?? 1
               const objectId = 'Object' in target ? target.Object.id : undefined
               return (
-                <Row
+                <ShareRow
                   key={targetKey(target)}
                   target={target}
                   label={labels[index] ?? 'a target'}

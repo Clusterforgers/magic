@@ -177,7 +177,7 @@ it('reads a boss that fell as the last fight won', () => {
 })
 
 it.each([
-  [false, 'At camp', 'after a boss it votes for a camp'],
+  [false, 'At camp', 'moves on when every hero has answered'],
   [true, 'Loot before the descent', 'descends to the next floor'],
 ])('words the loot of a descent apart from a camp (descending %s)', (descending, stage, step) => {
   const view = delveView({}, { status: 'Room', at: 3, cleared: [0, 3], floors_cleared: 1, descending })

@@ -1,63 +1,50 @@
-import { useId } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import type { QuickButton } from './quickSelect'
+import type { QuickRow } from './quickSelect'
 
 /** Props of {@link QuickSelect}. */
 export interface QuickSelectProps<T> {
-  buttons: readonly QuickButton<T>[]
+  row: QuickRow<T>
   onSet(next: readonly T[]): void
 }
 
 /**
- * The row of quick selection buttons over a prompt's choices ([`quickButtons`](./quickSelect.ts)). A button that is off
- * stays focusable with `aria-disabled` and tells why in a tooltip and to a screen reader; each is 44 px high under a
- * coarse pointer.
+ * The row of quick selection buttons over a prompt's choices ([`quickButtons`](./quickSelect.ts)): only the ones that can
+ * be pressed. The row keeps its height while the choice changes, so the cards under it stay where they are; each button
+ * is 44 px high under a coarse pointer.
  */
-export function QuickSelect<T>({ buttons, onSet }: QuickSelectProps<T>) {
-  const base = useId()
-  if (buttons.length === 0) return null
+export function QuickSelect<T>({ row, onSet }: QuickSelectProps<T>) {
+  const box = useRef<HTMLDivElement>(null)
+  // A button that did all it can leaves the row: the focus goes on to the first that is left.
+  const pressed = useRef(false)
+  useLayoutEffect(() => {
+    if (!pressed.current) return
+    pressed.current = false
+    if (box.current?.contains(document.activeElement) === false) box.current.querySelector('button')?.focus()
+  })
+  if (!row.stands) return null
   return (
     <div
+      ref={box}
       role="group"
       aria-label="Quick selection"
       data-slot="quick-select"
-      className="flex flex-wrap gap-1.5"
+      className="flex min-h-8 flex-wrap gap-1.5 pointer-coarse:min-h-11"
     >
-      {buttons.map((button) => {
-        const off = button.reason !== undefined
-        const reasonId = `${base}-${button.kind}`
-        const press = (
-          <Button
-            size="sm"
-            variant="outline"
-            data-kind={button.kind}
-            aria-disabled={off || undefined}
-            aria-describedby={off ? reasonId : undefined}
-            className="aria-disabled:opacity-50"
-            onClick={() => {
-              if (!off) onSet(button.next)
-            }}
-          >
-            {button.label}
-          </Button>
-        )
-        return off ? (
-          <span key={button.kind} className="contents">
-            <Tooltip>
-              <TooltipTrigger render={press} />
-              <TooltipContent side="top">{button.reason}</TooltipContent>
-            </Tooltip>
-            <span id={reasonId} className="sr-only">
-              {button.reason}
-            </span>
-          </span>
-        ) : (
-          <span key={button.kind} className="contents">
-            {press}
-          </span>
-        )
-      })}
+      {row.buttons.map((button) => (
+        <Button
+          key={button.kind}
+          size="sm"
+          variant="outline"
+          data-kind={button.kind}
+          onClick={() => {
+            pressed.current = true
+            onSet(button.next)
+          }}
+        >
+          {button.label}
+        </Button>
+      ))}
     </div>
   )
 }

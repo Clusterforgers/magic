@@ -1,4 +1,4 @@
-// Goal: the classes `buttonVariants` gives a link are merged like a `Button`'s, so an outline link keeps its strong border and a large link its larger text instead of the base's transparent border and small text.
+// Goal: the classes `buttonVariants` gives a link are merged like a `Button`'s, so an outline link keeps its strong border and a large link its larger text instead of the base's transparent border and small text, and a row's main action loses its brass while disabled.
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Button, buttonVariants } from './button'
@@ -10,6 +10,19 @@ describe('buttonVariants', () => {
     const classes = classesOf(buttonVariants({ variant: 'outline' }))
     expect(classes).toContain('border-border-strong')
     expect(classes).not.toContain('border-transparent')
+  })
+
+  it.each(['disabled', 'aria-disabled'])('takes the brass off a row action that is %s', (state) => {
+    const classes = classesOf(buttonVariants({ variant: 'row' }))
+    expect(classes).toEqual(expect.arrayContaining(['border-primary', 'text-primary']))
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        `${state}:border-border-strong`,
+        `${state}:bg-transparent`,
+        `${state}:text-foreground`,
+        `${state}:opacity-50`,
+      ]),
+    )
   })
 
   it('lets the large size replace the base text size', () => {

@@ -14,6 +14,25 @@ function mount(text?: string) {
   return { ...table, yes, no }
 }
 
+describe('the words of the card', () => {
+  it.each([
+    ['a question and its verb', '', { question: 'Draw a card?', yes: 'Draw a card' }, 'Draw a card', "Don't"],
+    ['a verb for the words of the engine', 'Pay {2}?', { yes: 'Pay {2}' }, 'Pay {2}', "Don't"],
+    ['no verb', 'Is it odd?', {}, 'Yes', 'No'],
+  ])('with %s name the answers', (_case, text, words, yes, no) => {
+    const { answer, text: said } = renderDecision(
+      { YesNo: { source, text } },
+      { asking: { source, ...words } },
+    )
+    expect(said()).toContain(`${sourceName}: ${'question' in words ? words.question : text}`)
+    const refuse = screen.getByRole('button', { name: no })
+    expect(refuse).toHaveAttribute('aria-keyshortcuts', 'N')
+    expect(refuse).toHaveFocus()
+    screen.getByRole('button', { name: yes }).click()
+    expect(answer).toHaveBeenCalledExactlyOnceWith({ YesNo: true })
+  })
+})
+
 describe('the question', () => {
   it.each([
     ['Draw a card?', `${sourceName}: Draw a card?`],

@@ -24,7 +24,9 @@ import { FRAME, NARROW_PX, SIZE, TAP_MOTION } from './cardSize'
 import type { CardSize } from './cardSize'
 import { isUnattached } from '@/play/hosts'
 import { BackFace, ImageFace, useDrawnWidth } from './ImageFace'
+import { DoingMarks } from './DoingMarks'
 import { DoorMarks } from './DoorMarks'
+import { untold } from './attachMarks'
 import { GrantMarks } from './GrantMarks'
 import { NoteMark, RevealedMark } from './HandMarks'
 import { ByHandMark } from './manual/ByHand'
@@ -284,6 +286,8 @@ export function TextFace({
   const statText = pt ?? stat?.count ?? null
   const shortTurned = turned && size === 'compact'
   const marked = full && clausesOf(object).length > 0
+  // What the card is doing now needs the room more than a second line of its type or keywords.
+  const typeLines = (links?.doing ?? []).length > 0 ? 'line-clamp-1' : 'line-clamp-2'
   // A compact turned face pads its stat box less, so a 50 px creature keeps room for one mark beside it.
   const statClass = cn(classes.name, parts.stat, 'leading-snug font-bold tabular-nums', shortTurned && 'px-1')
   return (
@@ -362,6 +366,12 @@ export function TextFace({
             </span>
           )
         })}
+        <DoingMarks
+          doings={links?.doing ?? []}
+          lines={shortTurned ? 1 : narrow ? 2 : 3}
+          span={width * ART_SHARE}
+          text={classes.text}
+        />
         {narrow
           ? counterChips(object).map((chip) => (
               <GlyphMark
@@ -424,7 +434,10 @@ export function TextFace({
           </span>
         )}
         <GrantMarks
-          attaches={links?.attaches ?? []}
+          attaches={untold(links?.attaches ?? [], {
+            owner: (links?.doing ?? []).some((one) => one.kind === 'owner'),
+            restrictions: false,
+          })}
           compact={size === 'compact'}
           room={artRoom(turned ? (width * 5) / 7 : (width * 7) / 5, chips.length + counters.length, links)}
           span={width * ART_SHARE}
@@ -471,7 +484,7 @@ export function TextFace({
           glyph={noteGlyph(note.label)}
           slot="card-note"
           className={cn(
-            'absolute top-0.5 right-0.5 z-10 bg-primary font-medium text-primary-foreground shadow-sm',
+            'absolute top-0.5 right-0.5 z-10 in-data-[highlight=selected]:right-4.5 bg-primary font-medium text-primary-foreground shadow-sm',
             classes.text,
           )}
         />
@@ -479,7 +492,7 @@ export function TextFace({
         <span
           data-slot="card-note"
           className={cn(
-            'absolute top-0.5 right-0.5 z-10 max-w-[90%] truncate rounded-sm bg-primary px-1 leading-snug font-medium text-primary-foreground shadow-sm',
+            'absolute top-0.5 right-0.5 z-10 in-data-[highlight=selected]:right-4.5 max-w-[80%] truncate rounded-sm bg-primary px-1 leading-snug font-medium text-primary-foreground shadow-sm',
             classes.text,
           )}
         >
@@ -489,16 +502,13 @@ export function TextFace({
       {full ? (
         <span
           data-slot="card-type-line"
-          className={cn(classes.text, parts.type, 'line-clamp-2 leading-tight', dark && 'text-white/85')}
+          className={cn(classes.text, parts.type, typeLines, 'leading-tight', dark && 'text-white/85')}
         >
           {token ? `Token ${typeLine(object)}` : typeLine(object)}
         </span>
       ) : null}
       {full && keywords !== null ? (
-        <span
-          data-slot="card-keywords"
-          className={cn(classes.text, parts.rules, 'line-clamp-2 leading-tight')}
-        >
+        <span data-slot="card-keywords" className={cn(classes.text, parts.rules, typeLines, 'leading-tight')}>
           {keywords}
         </span>
       ) : null}

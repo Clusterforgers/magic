@@ -2,16 +2,54 @@
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
-import type { ObjectView } from '@/protocol/generated'
+import type { LastingView, ObjectId, ObjectView } from '@/protocol/generated'
 import { attachedWords, attachesOf } from './attachMarks'
 import type { Links } from './cardModel'
-import { useSeatNamer } from './names'
+import { doingOf } from './doing'
+import type { Doing } from './doing'
+import { useSeatNamer, useViewerSeat } from './names'
 import { useFrontFaceName } from './printed'
 import { useDoors } from './useDoors'
+import { useStable } from './useStable'
 
 /** The name of the creature a creature is paired with: hidden when the viewer may not look at it, or not in the store. */
 function partnerName(partner: ObjectView | undefined): string {
   return partner === undefined || partner.name === '' ? 'a face-down creature' : partner.name
+}
+
+const NO_WAITS: readonly LastingView[] = []
+const NO_DOING: readonly Doing[] = []
+
+/** What resolved abilities left on `object` (`doing.ts`); the same list until its words change. */
+function useDoing(object: ObjectView | undefined): readonly Doing[] {
+  const name = useSeatNamer()
+  const viewer = useViewerSeat()
+  const id = object?.id
+  const waits = usePlay(
+    useStable((state) => {
+      const lasting = state.view?.lasting
+      if (lasting === undefined || id === undefined) return NO_WAITS
+      const own = lasting.filter((entry) => entry.waits === true && entry.about?.includes(id) === true)
+      return own.length === 0 ? NO_WAITS : own
+    }),
+  )
+  const named = [
+    ...(object?.exiled_with ?? []),
+    ...(object?.chosen_object === undefined ? [] : [object.chosen_object]),
+  ]
+  const names = usePlay(useShallow((state) => named.map((other) => state.objectsById[other]?.name ?? '')))
+  return useMemo(() => {
+    if (object === undefined) return NO_DOING
+    const known = new Map<ObjectId, string>(
+      [
+        ...(object.exiled_with ?? []),
+        ...(object.chosen_object === undefined ? [] : [object.chosen_object]),
+      ].map((other, at) => [other, names[at] ?? '']),
+    )
+    const card = (other: ObjectId) => ({ name: known.get(other) ?? '' })
+    const found = doingOf(object, { name, viewer, card, waits })
+    return found.length === 0 ? NO_DOING : found
+  }, [object, name, viewer, waits, names])
 }
 
 /** The links of a card; a new object only when a name changes, so a memoised card redraws for nothing else. */
@@ -48,8 +86,9 @@ export function useLinks(object: ObjectView | undefined): Links {
   )
   const protectorSeat = object?.protector
   const protector = protectorSeat === undefined ? undefined : namer(protectorSeat)
+  const doing = useDoing(object)
   return useMemo(
-    () => ({ host, attaches, spoken, copyOf, frontFace, partner, doors, protector }),
-    [host, attaches, spoken, copyOf, frontFace, partner, doors, protector],
+    () => ({ host, attaches, spoken, copyOf, frontFace, partner, doors, protector, doing }),
+    [host, attaches, spoken, copyOf, frontFace, partner, doors, protector, doing],
   )
 }

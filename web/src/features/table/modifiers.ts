@@ -3,6 +3,8 @@
  * points at on the board while it is hovered, focused or tapped.
  */
 import { create } from 'zustand'
+import { durationWords, effectWords } from './doing'
+import type { DoingContext } from './doing'
 import type { ModifierView, ObjectId, ObjectView } from '@/protocol/generated'
 
 /** One modifier in the preview's words. */
@@ -21,15 +23,25 @@ export interface ModifierLine {
   words: string
 }
 
-/** The modifiers of `object` in words, in the server's order (pure); empty while nothing changes it. */
-export function modifierLines(object: ObjectView): ModifierLine[] {
+const NOBODY: Pick<DoingContext, 'name' | 'viewer'> = { name: (seat) => `Seat ${seat + 1}`, viewer: null }
+
+/**
+ * The modifiers of `object` in words, in the server's order (pure), the players they name as `at` calls them; empty while
+ * nothing changes it.
+ */
+export function modifierLines(
+  object: ObjectView,
+  at: Pick<DoingContext, 'name' | 'viewer'> = NOBODY,
+): ModifierLine[] {
   return (object.modifiers ?? []).map((modifier: ModifierView, index) => {
     const source = modifier.count > 1 ? `${modifier.source} ×${modifier.count}` : modifier.source
-    const duration = modifier.duration ?? null
-    const words = `${modifier.effect} from ${source}${duration === null ? '' : `, ${duration}`}`
+    const duration =
+      modifier.duration === undefined ? null : durationWords(modifier.duration, modifier.by, at)
+    const effect = effectWords(modifier, at)
+    const words = `${effect} from ${source}${duration === null ? '' : `, ${duration}`}`
     return {
       key: `${index}-${words}`,
-      effect: modifier.effect,
+      effect,
       source,
       duration,
       sources: modifier.sources ?? [],

@@ -19,6 +19,7 @@ use crate::effect::{Effect, Produce};
 use crate::keyword::Keyword;
 use crate::mana::ManaCostX;
 use crate::modify::Modification;
+use crate::printed_lines::{PrintedLines, printed_lines};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::spend::{SpendOn, WhenSpent};
 use crate::support::{
@@ -112,13 +113,30 @@ pub(crate) fn assemble_record(
             definition.rules.extend(siege_rules(&definition));
         }
         if attach && let Some(face) = rules.and_then(|card| card.faces.get(index)) {
-            let runs = |ability: &&Ability| caps.missing(&used_primitives(ability)).is_empty();
-            for lowered in face.abilities.iter().filter(runs).filter_map(lower) {
-                match lowered {
-                    Lowered::Mana(mana) => definition.abilities.push(AbilityDef::Mana(mana)),
-                    Lowered::Rules(rules) => definition.rules.push(rules),
+            let runs = |ability: &Ability| caps.missing(&used_primitives(ability)).is_empty();
+            // Every ability of the face is matched, run or not, so that each counts for its place among those alike.
+            let lines = printed_lines(
+                &printed.faces[index].oracle_text,
+                is_spell(&definition),
+                &face.abilities,
+            );
+            let mut kept = Vec::new();
+            for (ability, line) in face.abilities.iter().zip(lines) {
+                if !runs(ability) {
+                    continue;
+                }
+                match lower(ability) {
+                    Some(Lowered::Mana(mana)) => {
+                        definition.abilities.push(AbilityDef::Mana(mana));
+                    }
+                    Some(Lowered::Rules(rules)) => {
+                        kept.extend(line.map(|line| (Arc::clone(&rules), line)));
+                        definition.rules.push(rules);
+                    }
+                    None => {}
                 }
             }
+            definition.printed = PrintedLines::new(kept);
         }
         definition.manual = manual_clauses(&record, attach, index, printed);
         definition.read = from_draft
@@ -932,6 +950,11 @@ fn c8_time_before(effects: &[Effect]) -> (&[Effect], &[Effect]) {
     effects.split_at(first)
 }
 
+/// Whether the face is an instant or a sorcery, whose lines are one ability.
+fn is_spell(definition: &CardDefinition) -> bool {
+    definition.types.contains(&CardType::Instant) || definition.types.contains(&CardType::Sorcery)
+}
+
 /// Whether no two of the effects are of one kind.
 fn c8_time_distinct(then: &[Effect]) -> bool {
     then.iter()
@@ -1307,6 +1330,7 @@ fn printed_side(face: &PrintedFace) -> CardDefinition {
         pairing: Vec::new(),
         activated: false,
         meld_identity: crate::definition::MeldIdentity::default(),
+        printed: PrintedLines::default(),
     }
 }
 

@@ -1,4 +1,4 @@
-// Goal: a table nobody touches changes nothing: after a load or a resize every layout, from two to six seats, in teams and in a boss fight, with 3 to 40 permanents a seat, with and without a question open, comes to rest and then keeps every box and card size on every frame for two seconds, from 1000x600 to 1920x1080, at browser zooms of 90 to 150 % and with drawn scroll bars.
+// Goal: a table nobody touches changes nothing: after a load or a resize every layout, from two to six seats, in teams and in a boss fight, with 3 to 40 permanents a seat and with seats that left, with and without a question open, comes to rest and then keeps every box and card size on every frame for two seconds, from 1000x600 to 1920x1080, at browser zooms of 90 to 150 % and with drawn scroll bars.
 import type { Page } from '@playwright/test'
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
@@ -33,6 +33,7 @@ const TABLES = [
   'seats=4&permanents=5&prompt=priority',
   'seats=4&permanents=12',
   'seats=4&permanents=40',
+  'seats=4&alone=1&permanents=5',
   'seats=4&mode=focus&permanents=12',
   'seats=4&teams=2v2&permanents=5',
   'seats=4&teams=2hg&permanents=5',

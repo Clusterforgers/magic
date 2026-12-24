@@ -1,5 +1,5 @@
 /** Goal: the payment in the Stack column groups the mana sources by what a tap gives (Sol Ring two colourless, a Signet with its cost, a Treasure and a Command Tower of any colour, a bounce land both mana) with their marks (restricted mana, life, energy, another permanent), equal permanents share a row with a count, a row has a button for each kind its source makes, a row in use says what it pays and offers Untap and its other kinds, the circles count what is paid, floating mana the pool keeps says so, and a source of many options of several pips (a Gilded Lotus) keeps its name whole beside buttons that wrap and is offered when its surplus would float. */
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
@@ -12,7 +12,8 @@ import { TEST_VIEWPORT } from '@/test-utils/tableHarness'
 import { fixtureGame } from '../dev/devGame'
 import { groupByMade, groupWords } from './PayColumn'
 
-function open(name = 'pay-sources') {
+/** The payment of the scene, emptied to pay by hand unless `laidOut`. */
+function open(name = 'pay-sources', laidOut = false) {
   const game = fixtureGame({ seats: 2, prompt: name })
   const answer = vi.spyOn(game.session, 'answer')
   render(
@@ -22,6 +23,8 @@ function open(name = 'pay-sources') {
       </TableOptionsContext>
     </GameContext>,
   )
+  const clear = screen.queryAllByRole('button', { name: 'Clear, to pay by hand' })[0]
+  if (!laidOut && clear !== undefined) fireEvent.click(clear)
   return { answer, user: userEvent.setup() }
 }
 const column = (): HTMLElement => must(document.querySelector<HTMLElement>('[data-slot="pay-column"]'))
@@ -157,9 +160,12 @@ describe('a press on a card of the board pays with it', () => {
     expect(row('Orzhov Signet')).toHaveAttribute('data-used')
   })
 
-  it('"Pay for me" fills the circles with the game payment, and Confirm sends it', async () => {
-    const { user, answer } = open()
-    await user.click(screen.getByRole('button', { name: 'Pay for me' }))
+  it.each([
+    ['opens with the game payment laid out', true],
+    ['lays it out again with "Pay for me"', false],
+  ])('%s, and Confirm sends it', async (_name, laidOut) => {
+    const { user, answer } = open('pay-sources', laidOut)
+    if (!laidOut) await user.click(screen.getByRole('button', { name: 'Pay for me' }))
     expect(answer).not.toHaveBeenCalled()
     expect(paid()).toBe('4 of 4 paid')
     await user.click(screen.getByRole('button', { name: 'Confirm payment' }))

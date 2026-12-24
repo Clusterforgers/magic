@@ -145,6 +145,7 @@ describe('the crowded payment on the table', () => {
       const { ms } = crowdTable(prompt)
       expect(ms).toBeLessThan(bound)
       const paying = await cpuMsAsync(async () => {
+        await user.click(screen.getByRole('button', { name: 'Clear, to pay by hand' }))
         await user.click(screen.getByRole('button', { name: 'Pay for me' }))
         expect(screen.getByRole('button', { name: 'Confirm payment' })).toBeEnabled()
       })

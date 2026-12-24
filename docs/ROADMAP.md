@@ -30,7 +30,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
-- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`).
+- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
 - Interface measure: 60 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
@@ -49,11 +49,23 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
-- [ ] (um1) At 1280x720 with four seats every board keeps one card size and its cards: nothing flips (own cards 139 and 179 px, opponents' 58 and 98 px and 110 px apart) or is rebuilt about ten times a second with nobody touching it (`commander-cast`, `attack-split` in `docs/ui-measure.md`)
-- [ ] (um6) The deck builder at 390 px is no wider than the screen, so the page does not slide sideways
-- [ ] (um2) The graveyard dialog closes once a card in it is cast, so the payment is not covered
-- [ ] (um3) The loop question's counts read as choices: "10" does not look like a filled field beside a greyed Repeat
-- [ ] (pw1) Playwright games with corpus decks that ask every decision kind
+- [ ] (fl1) A payment laid out names a land's other use (an ability of its own) as it does a creature's or a Treasure's, and takes such a source last (`mana_plain.rs`, `PayOptions`, `payText.ts`)
+- [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
+- [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
+- [ ] (fl4) On a phone a question stands once, not in its window and in the bar, and the cast spotlight never lies over a choice (`DecisionWindow` in `PromptLayout.tsx`, `fx/Spotlight.tsx`)
+- [ ] (fl5) The lines for a way to cast and an optional cost name the whole cost ("With kicker {7}{U}{U}"), and a mode that cannot be chosen stands with its reason (`CostsOptions`, `ModeOption`, `announce/`, `ChooseCosts.tsx`, `ChooseMode.tsx`)
+- [ ] (ub1) In a library search the number keys pick the numbered card while the search box is empty, or the numbers wait until the box is left (`ChooseCards.tsx`)
+- [ ] (ub2) When the response clock runs out on several questions asked as one, all of them are answered at once, not one per clock (`as_one`, `response_clock`)
+- [ ] (uw1) What a card asks as it enters (a color, a type, how to pay) and the text of its additional costs have `asking.text` and a clause (`mtg-protocol/src/asking.rs`)
+- [ ] (uw2) A trigger to order whose effect the writer lacks shows the effect half of its printed line (`triggers/queue.rs`)
+- [ ] (uw3) `rules_words` stays under 100 ms on every card: Yasova Dragonclaw, Thief of Sanity and Eshki, Temur's Roar take 2 to 3 s
+- [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
+- [ ] (dm1) A rule that lasts with no words of its own ("In effect now") says what it does, not only its card and until when (Fog, Teferi's Protection)
+- [ ] (dm2) The exile dialog groups its cards by the permanent that holds them and by who may play them
+- [ ] (dm3) A copy says on the board what the card was printed as; the preview alone says it now
+- [ ] (dm4) A counter mark on a card under 60 px keeps a readable word or a sign of its kind, and the kinds folded into "+3" do not read as a bonus to power
+- [ ] (dm5) The city's blessing has a word on the board where the seat's chips are cut to their signs
+- [ ] (dm6) At 1440x900 with four seats every zone chip of the second seat stays inside its pod (`playtest-fit.spec.ts`)
 
 ## Cards
 
@@ -81,6 +93,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
 - [ ] (um4) The interface measure plays the keyboard path, a spectator's table, the boss table and Two-Headed Giant (`docs/ui-measure.md`)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
+- [ ] (um7) In a low window (1097x617 and less) the controls dock never lies over a choice window: its View table button and the end of its question stay clear
+- [ ] (um8) The turn label of the top bar shows whole words at every width: at 1280 px it ends in "Bo's turn · Round 1 · D…" while the room of the turn banner beside it stands empty (`TurnBadge.tsx`, `TurnBanner.tsx`)
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs
@@ -107,6 +121,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai55) Hard and Very Hard animate a manland before combat (`brain/deep.rs`, `brain/eval.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
+- [ ] (us1) A host finds the join code and the seat links again in any tab and on any device (the server keeps them, `docs/server.md`; today one tab's `sessionStorage` does)
+- [ ] (us2) A delve is joined by a link as well as by its code (`/delves/join/$code`)
+- [ ] (us3) The builder's deck pane on a phone shows the first card on the first screen
+- [ ] (us4) The web bench plays the flows of a daily player: a deck to the table, an import with a misspelled name, an invite copied, an old game found (`docs/ui-audit-screens.md`)
+- [ ] (us5) The replay page passes axe: the type line of a white card in the dark theme reaches 4.5:1 and its scrolling boxes take the keyboard
 
 ## Delves
 

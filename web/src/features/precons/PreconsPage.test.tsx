@@ -1,11 +1,10 @@
-// Goal: the precon page lists every precon with its deck check as an icon and words, filters by search, set and state, shows the loading, empty, failed and no-card-data states, opens the details with each card's mark and clauses and a Copy list of the cards that are not Verified, and Play makes a game with `precon:<code>` (one click for an account, a name first for a guest) and opens its lobby, while a deck the game cannot take has a disabled Play and a 422 says so.
+// Goal: the precon page lists every precon with its deck check as an icon and words, filters by search, set and state, shows the loading, empty, failed and no-card-data states, opens the details with each card's mark and clauses and a Copy list of the cards that are not Verified, and Play opens the quick-play dialog with the precon as the deck.
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '@/features/auth/context'
 import { createAuthStore, offlineAccounts } from '@/features/auth/store'
 import { spanOf } from '../decks/unvalidated/fixture'
-import { ApiError } from '@/net/api'
 import type { Api } from '@/net/api'
 import { PreconError } from '@/net/precons'
 import { renderInRouter } from '@/test-utils/router'
@@ -66,7 +65,10 @@ async function open({ user, createGame, starred = [], ...script }: Options = {})
     unstar: vi.fn().mockResolvedValue(undefined),
   }
   const server = startPrecons({ precons: LIST, ...script })
-  const games = { createGame: vi.fn(createGame ?? (() => Promise.resolve(created))) }
+  const games = {
+    createGame: vi.fn(createGame ?? (() => Promise.resolve(created))),
+    listDecks: vi.fn(async () => []),
+  }
   const auth = createAuthStore({
     api: { ...offlineAccounts, myGames: async () => [] },
     initial:
@@ -409,10 +411,7 @@ describe('the details', () => {
     await page.user.click(screen.getByRole('button', { name: 'Details of Arcane Maelstrom' }))
     const dialog = await screen.findByRole('dialog', { name: 'Arcane Maelstrom' })
     expect(await within(dialog).findByText('Sol Ring appears twice.')).toBeInTheDocument()
-    expect(within(dialog).getByRole('button', { name: 'Play Arcane Maelstrom' })).toHaveAttribute(
-      'aria-disabled',
-      'false',
-    )
+    expect(within(dialog).getByRole('button', { name: 'Play Arcane Maelstrom' })).toBeEnabled()
   })
 
   it('says a failed load of the cards and asks again on Retry, spending one request a precon until then', async () => {
@@ -439,93 +438,41 @@ describe('the details', () => {
 })
 
 describe('Play', () => {
-  it('makes a game with the precon as the account’s deck in one click and opens the lobby on seat 1', async () => {
+  it('starts a game with the precon against bots in two presses, never listed', async () => {
     const page = await open({ user: 'Ada_L' })
     await listed()
     await page.user.click(screen.getByRole('button', { name: 'Play Eldrazi Unbound' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Play Eldrazi Unbound' })
+    expect(page.games.createGame).not.toHaveBeenCalled()
+    await page.user.click(within(dialog).getByRole('button', { name: 'Start game' }))
     await waitFor(() => expect(page.router.state.location.pathname).toBe('/game/g1'))
-    expect(page.games.createGame).toHaveBeenCalledWith({
+    expect(page.games.createGame.mock.calls[0]?.[0]).toMatchObject({
       format: 'commander',
-      seats: [{ name: 'Ada_L', deck: 'precon:m3c-eldrazi-unbound' }, { name: 'Player 2' }],
-      visibility: 'public',
-      held: 1,
+      seats: [
+        { name: 'Ada_L', deck: 'precon:m3c-eldrazi-unbound' },
+        { name: 'Bot', bot: true },
+        { name: 'Bot', bot: true },
+        { name: 'Bot', bot: true },
+      ],
+      visibility: 'invite',
+      held: 4,
     })
     expect(screen.getByTestId('game-stub')).toHaveTextContent('g1 /game/g1#seat=0&token=tok0')
   })
 
-  it('makes a Normal game for a deck without a commander', async () => {
-    const page = await open({ user: 'Ada_L' })
-    await listed()
-    await page.user.click(screen.getByRole('button', { name: 'Play Izzet Challenger' }))
-    await waitFor(() => expect(page.games.createGame).toHaveBeenCalled())
-    expect(page.games.createGame.mock.calls[0]?.[0]).toMatchObject({
-      format: 'normal',
-      seats: [{ name: 'Ada_L', deck: 'precon:chl-izzet-challenger' }, { name: 'Player 2' }],
-    })
-  })
-
-  it('asks a guest for a name, remembers it and then makes the game', async () => {
-    const page = await open()
-    await listed()
-    await page.user.click(screen.getByRole('button', { name: 'Play Adaptive Enchantment' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Play Adaptive Enchantment' })
-    expect(page.games.createGame).not.toHaveBeenCalled()
-    await page.user.type(within(dialog).getByLabelText('Your name'), 'Bo')
-    await page.user.click(within(dialog).getByRole('button', { name: 'Play' }))
-    await waitFor(() => expect(page.router.state.location.pathname).toBe('/game/g1'))
-    expect(page.games.createGame.mock.calls[0]?.[0]).toMatchObject({
-      seats: [{ name: 'Bo', deck: 'precon:c18-adaptive-enchantment' }, { name: 'Player 2' }],
-    })
-    expect(window.localStorage.getItem('magic.guestName')).toBe('Bo')
-  })
-
-  it('plays a deck that is not legal, its warning beside the button', async () => {
+  it('offers a deck that is not legal, its warning beside the button', async () => {
     const page = await open({ user: 'Ada_L' })
     await listed()
     const play = screen.getByRole('button', { name: 'Play Arcane Maelstrom' })
-    expect(play).not.toHaveAttribute('aria-disabled', 'true')
     expect(play).toHaveAccessibleDescription(/Not legal in Commander/)
     await page.user.click(play)
-    await waitFor(() => expect(page.games.createGame).toHaveBeenCalled())
-  })
-
-  it('says so when the server refuses the deck, and offers the reasons', async () => {
-    const page = await open({
-      user: 'Ada_L',
-      createGame: () =>
-        Promise.reject(new ApiError('unknown', 422, 'that deck cannot be played in this game')),
-    })
-    await listed()
-    await page.user.click(screen.getByRole('button', { name: 'Play Eldrazi Unbound' }))
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('Could not start a game with Eldrazi Unbound')
-    expect(alert).toHaveTextContent('Eldrazi Unbound has no cards a game can play')
-    expect(page.router.state.location.pathname).toBe('/')
-    await page.user.click(within(alert).getByRole('button', { name: 'Show why' }))
-    expect(await screen.findByRole('dialog', { name: 'Eldrazi Unbound' })).toBeInTheDocument()
-  })
-
-  it('keeps a guest’s dialog up with the reason when the server cannot be reached, so the same name can be sent again', async () => {
-    let fails = true
-    const page = await open({
-      createGame: () =>
-        fails ? Promise.reject(new ApiError('network', 0, 'offline')) : Promise.resolve(created),
-    })
-    await listed()
-    await page.user.click(screen.getByRole('button', { name: 'Play Adaptive Enchantment' }))
-    const dialog = await screen.findByRole('dialog')
-    await page.user.type(within(dialog).getByLabelText('Your name'), 'Bo')
-    await page.user.click(within(dialog).getByRole('button', { name: 'Play' }))
-    expect(await within(dialog).findByText(/Could not reach the server/)).toBeInTheDocument()
-    fails = false
-    await page.user.click(within(dialog).getByRole('button', { name: 'Play' }))
-    await waitFor(() => expect(page.router.state.location.pathname).toBe('/game/g1'))
+    expect(await screen.findByRole('dialog', { name: 'Play Arcane Maelstrom' })).toBeInTheDocument()
   })
 
   it('names a failed list load as a PreconError, not a crash, when the error is not one of ours', async () => {
     const server = startPrecons({ precons: LIST })
     const odd = { list: () => Promise.reject(new Error('boom')), get: server.api.get }
-    await renderInRouter(<PreconsPage api={odd} games={{ createGame: vi.fn() }} />)
+    await renderInRouter(<PreconsPage api={odd} games={{ createGame: vi.fn(), listDecks: vi.fn() }} />)
     expect(await screen.findByText('Something unexpected went wrong. Try again.')).toBeInTheDocument()
     expect(new PreconError('network', 0, 'x').name).toBe('PreconError')
   })

@@ -28,6 +28,11 @@ pub struct ReplacementCandidate {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<String>", optional))]
     pub text: String,
+    /// What the event becomes when this effect applies first ("Create 4 tokens."), one line for each thing that happens;
+    /// empty when another question follows or nothing is known to say. It names no card.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<String>", optional))]
+    pub result: String,
 }
 
 /// The effects the affected player orders.
@@ -36,7 +41,7 @@ pub struct ReplacementCandidate {
 pub struct ReplacementOptions {
     /// The effects that apply, any of which may be chosen first.
     pub candidates: Vec<ReplacementCandidate>,
-    /// The event they replace in words ("Create 2 token(s)."); empty when the engine gave none.
+    /// The event they replace in words ("Create 2 tokens."); empty when the engine gave none.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<String>", optional))]
     pub text: String,

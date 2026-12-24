@@ -1,4 +1,4 @@
-import { Crosshair } from 'lucide-react'
+import { Crosshair, Minus } from 'lucide-react'
 import { useRef } from 'react'
 import type { Ref } from 'react'
 import { usePlay } from '@/features/game/gameContext'
@@ -63,6 +63,14 @@ export interface PromptCardProps {
   badge?: string | undefined
   /** The number of a card whose name another offered card shares, drawn at the middle of its left edge and on its object of the table (`twins.ts`). */
   twin?: number | undefined
+  /** How many equal cards the picture stands for (`equalCards.ts`); one when left out. */
+  count?: number
+  /** How many of them are in the choice. */
+  taken?: number
+  /** What tells the card from the others of its name ("tapped"), drawn across its middle; its label says it too. */
+  apart?: string | undefined
+  /** Takes one of several equal cards back out of the choice. */
+  onLess?: (() => void) | undefined
   ref?: Ref<HTMLButtonElement>
 }
 
@@ -83,6 +91,10 @@ export function PromptCard({
   overlay = false,
   badge,
   twin,
+  count = 1,
+  taken = 0,
+  apart,
+  onLess,
   ref,
 }: PromptCardProps) {
   const object = usePlay((state) => state.objectsById[id])
@@ -98,11 +110,12 @@ export function PromptCard({
     },
     useChoiceAnchor(),
   )
-  return (
+  const tile = (
     <button
       ref={ref}
       type="button"
       data-candidate={id}
+      data-count={count > 1 ? count : undefined}
       data-chosen={chosen || undefined}
       data-size={size}
       data-face={face}
@@ -156,8 +169,27 @@ export function PromptCard({
           {twin}
         </span>
       )}
+      {apart === undefined ? null : (
+        <span
+          aria-hidden="true"
+          data-slot="card-apart"
+          className="absolute inset-x-1.5 top-1/2 z-10 line-clamp-2 -translate-y-1/2 rounded-sm bg-background/90 px-1 text-center text-xs leading-snug font-medium text-foreground"
+        >
+          {apart}
+        </span>
+      )}
+      {count < 2 ? null : (
+        <span
+          aria-hidden="true"
+          data-slot="card-count"
+          className="absolute top-[30%] -right-2 z-20 rounded-full bg-foreground px-1.5 text-xs leading-5 font-semibold whitespace-nowrap text-background tabular-nums ring-2 ring-background"
+        >
+          {taken === 0 ? `×${count}` : `${taken} of ${count}`}
+        </span>
+      )}
       {chosen ? <ChosenMark /> : null}
-      {hotkey === undefined ? null : (
+      {/* The minus stands where the key was. */}
+      {hotkey === undefined || (onLess !== undefined && taken > 0) ? null : (
         <kbd
           aria-hidden="true"
           data-slot="key-hint"
@@ -167,5 +199,24 @@ export function PromptCard({
         </kbd>
       )}
     </button>
+  )
+  if (onLess === undefined) return tile
+  // Several equal cards: a press takes one more, and the button at the corner puts one back.
+  return (
+    <span data-slot="card-stack" className="relative inline-grid shrink-0">
+      {tile}
+      {taken === 0 ? null : (
+        <button
+          type="button"
+          tabIndex={-1}
+          data-slot="card-less"
+          aria-label={`Put back one ${label}`}
+          onClick={onLess}
+          className="absolute -bottom-2 -left-2 z-30 grid size-7 place-items-center rounded-full bg-background text-foreground ring-2 ring-border-strong after:absolute after:-inset-2 hover:ring-primary pointer-fine:after:hidden"
+        >
+          <Minus aria-hidden="true" className="size-4" />
+        </button>
+      )}
+    </span>
   )
 }

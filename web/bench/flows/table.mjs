@@ -35,7 +35,7 @@ const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
-export const TABLE = [
+const FLOWS = [
   // The opening
   {
     id: 'keep-hand',
@@ -108,23 +108,44 @@ export const TABLE = [
     weight: 2,
     kinds: ['Priority', 'PayMana'],
     table: duel({ hand: ['Hill Giant', 'Lightning Bolt'], battlefield: ['Mountain*3', 'Island*3'] }),
-    steps: [
-      'hand Hill Giant',
-      'card Island #1',
-      'card Island #2',
-      'card Island #3',
-      'card Mountain #1',
-      'button Confirm*',
-      'pass',
-    ],
-    touch: [
-      'hand Hill Giant',
-      'button Tap a Island*|Tap an Island*|Tap Island*',
-      'button Tap a Island*|Tap an Island*|Tap Island*',
-      'button Tap a Island*|Tap an Island*|Tap Island*',
-      'button Tap a Mountain*|Tap Mountain*',
-      'button Confirm*',
-      'pass',
+    ways: [
+      {
+        name: 'the payment asked for',
+        until: '6418f6236',
+        steps: [
+          'hand Hill Giant',
+          'card Island #1',
+          'card Island #2',
+          'card Island #3',
+          'card Mountain #1',
+          'button Confirm*',
+          'pass',
+        ],
+        touch: [
+          'hand Hill Giant',
+          'button Tap a Island*|Tap an Island*|Tap Island*',
+          'button Tap a Island*|Tap an Island*|Tap Island*',
+          'button Tap a Island*|Tap an Island*|Tap Island*',
+          'button Tap a Mountain*|Tap Mountain*',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+      {
+        name: 'the payment laid out',
+        since: '6418f6236',
+        steps: ['hand Hill Giant', 'card Mountain #1', 'card Island #3', 'button Confirm*', 'pass'],
+        touch: [
+          'hand Hill Giant',
+          'button Clear*',
+          'button Tap a Island*|Tap an Island*|Tap Island*',
+          'button Tap a Island*|Tap an Island*|Tap Island*',
+          'button Tap a Island*|Tap an Island*|Tap Island*',
+          'button Tap a Mountain*|Tap Mountain*',
+          'button Confirm*',
+          'pass',
+        ],
+      },
     ],
     fewest: { clicks: 5, questions: 2 },
     done: ({ view }) =>
@@ -221,16 +242,27 @@ export const TABLE = [
     weight: 1,
     kinds: ['Priority', 'ChooseNumber', 'ChooseTargets', 'PayMana'],
     table: duel({ hand: ['Blaze', 'Mountain'], battlefield: ['Mountain*6'] }),
-    steps: [
-      'hand Blaze',
-      'button More',
-      'button More',
-      'button More',
-      'button Choose 3',
-      'card Centaur Courser @1',
-      'button Pay for me',
-      'button Confirm*',
-      'pass',
+    ways: [
+      {
+        name: 'as before',
+        until: '6418f6236',
+        steps: [
+          'hand Blaze',
+          'button More',
+          'button More',
+          'button More',
+          'button Choose 3',
+          'card Centaur Courser @1',
+          'button Pay for me',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+      {
+        name: 'a button for each number',
+        since: '6418f6236',
+        steps: ['hand Blaze', 'button 3, total cost*', 'card Centaur Courser @1', 'button Confirm*', 'pass'],
+      },
     ],
     fewest: { clicks: 3, questions: 3 },
     done: ({ answers, view }) =>
@@ -246,15 +278,34 @@ export const TABLE = [
       { hand: ['Arc Lightning', 'Mountain'], battlefield: ['Mountain*3'] },
       { battlefield: ['Forest*4', 'Grizzly Bears', 'Llanowar Elves', 'Centaur Courser'] },
     ),
-    steps: [
-      'hand Arc Lightning',
-      'card Grizzly Bears @1',
-      'card Llanowar Elves @1',
-      'button Confirm*',
-      'button Confirm*',
-      'button Pay for me',
-      'button Confirm*',
-      'pass',
+    ways: [
+      {
+        name: 'as before',
+        until: '0c50dcf18',
+        steps: [
+          'hand Arc Lightning',
+          'card Grizzly Bears @1',
+          'card Llanowar Elves @1',
+          'button Confirm*',
+          'button Confirm*',
+          'button Pay for me',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+      {
+        name: 'targets and shares in one',
+        since: '0c50dcf18',
+        steps: [
+          'hand Arc Lightning',
+          'card Grizzly Bears @1',
+          'card Llanowar Elves @1',
+          'card Grizzly Bears @1',
+          'button Confirm*',
+          'button Confirm*',
+          'pass',
+        ],
+      },
     ],
     fewest: { clicks: 4, questions: 3 },
     done: ({ view }) => gone(view, 'Grizzly Bears', 1) && gone(view, 'Llanowar Elves', 1),
@@ -269,14 +320,25 @@ export const TABLE = [
       { hand: ['Burst Lightning', 'Mountain'], battlefield: ['Mountain*5'] },
       { battlefield: ['Plains*5', 'Serra Angel', 'Silvercoat Lion'] },
     ),
-    steps: [
-      'hand Burst Lightning',
-      'row Kicker',
-      'button Confirm*',
-      'card Serra Angel @1',
-      'button Pay for me',
-      'button Confirm*',
-      'pass',
+    ways: [
+      {
+        name: 'as before',
+        until: '6418f6236',
+        steps: [
+          'hand Burst Lightning',
+          'row Kicker',
+          'button Confirm*',
+          'card Serra Angel @1',
+          'button Pay for me',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+      {
+        name: 'a press on the cost answers',
+        since: '6418f6236',
+        steps: ['hand Burst Lightning', 'row Kicker', 'card Serra Angel @1', 'button Confirm*', 'pass'],
+      },
     ],
     fewest: { clicks: 3, questions: 3 },
     done: ({ view }) => gone(view, 'Serra Angel', 1),
@@ -291,19 +353,31 @@ export const TABLE = [
       hand: ['Village Rites', 'Swamp'],
       battlefield: ['Swamp*2', 'Llanowar Elves', 'Centaur Courser'],
     }),
-    steps: [
-      'hand Village Rites',
-      'card Llanowar Elves @0',
-      'button Confirm*',
-      'button Pay for me',
-      'button Confirm*',
-    ],
-    touch: [
-      'hand Village Rites',
-      'pick Llanowar Elves until button Confirm*',
-      'button Confirm*',
-      'button Pay for me',
-      'button Confirm*',
+    ways: [
+      {
+        name: 'the payment asked for',
+        until: '6418f6236',
+        steps: [
+          'hand Village Rites',
+          'card Llanowar Elves @0',
+          'button Confirm*',
+          'button Pay for me',
+          'button Confirm*',
+        ],
+        touch: [
+          'hand Village Rites',
+          'pick Llanowar Elves until button Confirm*',
+          'button Confirm*',
+          'button Pay for me',
+          'button Confirm*',
+        ],
+      },
+      {
+        name: 'the payment laid out',
+        since: '6418f6236',
+        steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
+        touch: ['hand Village Rites', 'pick Llanowar Elves', 'pick Llanowar Elves', 'button Confirm*'],
+      },
     ],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => gone(view, 'Llanowar Elves', 0) && !gone(view, 'Centaur Courser', 0),
@@ -320,15 +394,33 @@ export const TABLE = [
       graveyard: ['Grizzly Bears', 'Faithless Looting', 'Hill Giant'],
       library: ['Hill Giant*2', 'Mountain*10'],
     }),
-    steps: [
-      'button Graveyard* @0',
-      'card Faithless Looting',
-      'button Close',
-      'button Pay for me',
-      'button Confirm*',
-      'hand Mountain',
-      'hand Mountain #2',
-      'button Confirm*',
+    ways: [
+      {
+        name: 'the list is closed by hand',
+        until: '0220fba79',
+        steps: [
+          'button Graveyard* @0',
+          'card Faithless Looting',
+          'button Close',
+          'button Pay for me',
+          'button Confirm*',
+          'hand Mountain',
+          'hand Mountain #2',
+          'button Confirm*',
+        ],
+      },
+      {
+        name: 'the list closes with the cast',
+        since: '0220fba79',
+        steps: [
+          'button Graveyard* @0',
+          'card Faithless Looting',
+          'button Confirm*',
+          'hand Mountain',
+          'hand Mountain #2',
+          'button Confirm*',
+        ],
+      },
     ],
     fewest: { clicks: 4, questions: 2 },
     done: ({ view }) =>
@@ -399,12 +491,23 @@ export const TABLE = [
       { hand: ['Reclamation Sage', 'Forest'], battlefield: ['Forest*3'] },
       { battlefield: ['Mountain*3', 'Bonesplitter', 'Hardened Scales', 'Hill Giant'] },
     ),
-    steps: [
-      'hand Reclamation Sage',
-      'button Pay for me',
-      'button Confirm*',
-      'card Bonesplitter @1',
-      'button Yes',
+    ways: [
+      {
+        name: 'as before',
+        until: '3c99d0338',
+        steps: [
+          'hand Reclamation Sage',
+          'button Pay for me',
+          'button Confirm*',
+          'card Bonesplitter @1',
+          'button Yes',
+        ],
+      },
+      {
+        name: 'yes is the verb',
+        since: '3c99d0338',
+        steps: ['hand Reclamation Sage', 'button Confirm*', 'card Bonesplitter @1', 'button Destroy'],
+      },
     ],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => gone(view, 'Bonesplitter', 1),
@@ -819,3 +922,23 @@ export const TABLE = [
     done: ({ answers }) => last(answers, 'P170aAssignSectors')?.[0]?.[1] === 'Beta',
   },
 ]
+
+/** The commit from which a payment opens laid out, so nothing is pressed to have the game propose one. */
+const LAID_OUT = '6418f6236'
+const PROPOSE = 'button Pay for me'
+
+/** The flow without the press that asks for a payment, for the versions that lay it out themselves. */
+function withPaymentLaidOut(flow) {
+  if (flow.steps?.includes(PROPOSE) !== true) return flow
+  const { steps, touch, ...rest } = flow
+  const spared = (lines) => lines?.filter((line) => line !== PROPOSE)
+  return {
+    ...rest,
+    ways: [
+      { name: 'the payment asked for', until: LAID_OUT, steps, touch },
+      { name: 'the payment laid out', since: LAID_OUT, steps: spared(steps), touch: spared(touch) },
+    ],
+  }
+}
+
+export const TABLE = FLOWS.map(withPaymentLaidOut)

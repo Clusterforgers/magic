@@ -41,6 +41,23 @@ How the checks run, what they select, and how a new worktree starts from a warm 
 - The first failing binary stops the rest; the run ends with its failures. A process over `MTG_TEST_TIMEOUT` minutes (40) is killed and its tests running over 60 s are named.
 - Stamps: every passed phase is recorded in `~/.cache/mtg-check/stamps`, keyed by content (the crate's and its workspace dependencies' sources, `Cargo.lock`, the toolchain, `.cargo`, `clippy.toml`, `.sqlx`; for `mtg-protocol` also `web/src/protocol`; for the web `web/`, the lock files and the node version). Docs change no key, worktrees with equal content share stamps, and a checked commit needs no new check to release. A gate pass leaves a `gate-test` stamp that `affected` does not accept.
 
+## Dev table
+
+`/dev/deal` plays a real game from a small description, by hand or by Playwright, on a development machine only.
+
+```sh
+MTG_BIND=127.0.0.1:8301 DATABASE_URL= MTG_DWELL_MS=0 cargo run -p mtg-server --example dev_table
+MTG_SERVER_URL=http://127.0.0.1:8301 pnpm --dir web dev --port 6401
+```
+
+- `crates/mtg-server/examples/dev_table` is the real server and a second listener, the door (`MTG_DEV_TABLE_BIND`, default `127.0.0.1:8399`; the dev server reaches it through `MTG_DEV_TABLE_URL`). It is an example, so no image holds it, and it refuses an address other than this machine's. The page is a dev route (`features/table/deal`), which `devBuild.test.ts` keeps out of a production bundle.
+- `/dev/deal` lists the named flows of `flows.json` and takes a description; `/dev/deal?flow=<id>&seat=<n>` deals one and opens a seat's link. `POST /dev-table` takes `{"flow": id}` or a description and answers `{game, seats: [{seat, token}]}`; `flows.json` is read at each request.
+- A description is `{seats, turn, active, step, seed, commander, house_rules, records}`; only `seats` is needed, and the game starts in the first seat's main phase of turn 5. A seat is `{name, by, hand, library, graveyard, battlefield, commanders, life}`. `by` is `person` (its link), `passes` (every question gets the answer that decides least) or `bot`.
+- A card is a corpus card's name, `"Forest*4"` for four; a permanent may be `{card, tapped, sick, counters: [["+1/+1", 2]], on: [seat, place]}`. A library left out is Forests.
+- `records` holds Scryfall records of cards the corpus lacks: each plays the draft of its name (`crates/mtg-cli/drafts`), as if a player had approved it.
+- `cargo test -p mtg-server --example dev_table` starts every named flow.
+- `cargo run -p mtg-protocol --example question_words -- lines` (or `-- games 6 330`) counts the lines and questions that are not in the card's words ([ui-audit-abilities.md](ui-audit-abilities.md#words-of-the-questions)).
+
 ## Game modes and tournaments
 
 End-to-end suites, in `crates/mtg-server/tests/it/` unless named otherwise.

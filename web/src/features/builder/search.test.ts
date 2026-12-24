@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { DECK_FORMATS } from '@/features/decks/format'
 import {
+  filtersSet,
   FILTER_FORMATS,
   hasCriteria,
   IDENTITY_LETTERS,
@@ -132,5 +133,16 @@ describe('zonesFor', () => {
       'contraptions',
       'stickers',
     ])
+  })
+})
+
+describe('filtersSet', () => {
+  it.each([
+    [{}, 0],
+    [{ text: 'goblin' }, 0],
+    [{ identity: ['R', 'G'] }, 1],
+    [{ type: 'elf', manaValue: '3', format: 'modern', identity: ['G'] }, 4],
+  ])('counts %j as %i', (change, count) => {
+    expect(filtersSet({ ...NO_FILTERS, ...change })).toBe(count)
   })
 })

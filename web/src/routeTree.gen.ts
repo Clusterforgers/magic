@@ -30,6 +30,7 @@ import { Route as DecksUnvalidatedRouteImport } from './routes/decks_.unvalidate
 import { Route as DelvesDelveIdRouteImport } from './routes/delves_.$delveId'
 import { Route as DevAccountsRouteImport } from './routes/dev.accounts'
 import { Route as DevBuilderRouteImport } from './routes/dev.builder'
+import { Route as DevDealRouteImport } from './routes/dev.deal'
 import { Route as DevDecksRouteImport } from './routes/dev.decks'
 import { Route as DevDelveRouteImport } from './routes/dev.delve'
 import { Route as DevLobbyRouteImport } from './routes/dev.lobby'
@@ -155,6 +156,11 @@ const DevBuilderRoute = DevBuilderRouteImport.update({
   path: '/dev/builder',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevDealRoute = DevDealRouteImport.update({
+  id: '/dev/deal',
+  path: '/dev/deal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevDecksRoute = DevDecksRouteImport.update({
   id: '/dev/decks',
   path: '/dev/decks',
@@ -273,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/delves/$delveId': typeof DelvesDelveIdRoute
   '/dev/accounts': typeof DevAccountsRoute
   '/dev/builder': typeof DevBuilderRoute
+  '/dev/deal': typeof DevDealRoute
   '/dev/decks': typeof DevDecksRoute
   '/dev/delve': typeof DevDelveRoute
   '/dev/lobby': typeof DevLobbyRoute
@@ -315,6 +322,7 @@ export interface FileRoutesByTo {
   '/delves/$delveId': typeof DelvesDelveIdRoute
   '/dev/accounts': typeof DevAccountsRoute
   '/dev/builder': typeof DevBuilderRoute
+  '/dev/deal': typeof DevDealRoute
   '/dev/decks': typeof DevDecksRoute
   '/dev/delve': typeof DevDelveRoute
   '/dev/lobby': typeof DevLobbyRoute
@@ -358,6 +366,7 @@ export interface FileRoutesById {
   '/delves_/$delveId': typeof DelvesDelveIdRoute
   '/dev/accounts': typeof DevAccountsRoute
   '/dev/builder': typeof DevBuilderRoute
+  '/dev/deal': typeof DevDealRoute
   '/dev/decks': typeof DevDecksRoute
   '/dev/delve': typeof DevDelveRoute
   '/dev/lobby': typeof DevLobbyRoute
@@ -402,6 +411,7 @@ export interface FileRouteTypes {
     | '/delves/$delveId'
     | '/dev/accounts'
     | '/dev/builder'
+    | '/dev/deal'
     | '/dev/decks'
     | '/dev/delve'
     | '/dev/lobby'
@@ -444,6 +454,7 @@ export interface FileRouteTypes {
     | '/delves/$delveId'
     | '/dev/accounts'
     | '/dev/builder'
+    | '/dev/deal'
     | '/dev/decks'
     | '/dev/delve'
     | '/dev/lobby'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/delves_/$delveId'
     | '/dev/accounts'
     | '/dev/builder'
+    | '/dev/deal'
     | '/dev/decks'
     | '/dev/delve'
     | '/dev/lobby'
@@ -529,6 +541,7 @@ export interface RootRouteChildren {
   DelvesDelveIdRoute: typeof DelvesDelveIdRoute
   DevAccountsRoute: typeof DevAccountsRoute
   DevBuilderRoute: typeof DevBuilderRoute
+  DevDealRoute: typeof DevDealRoute
   DevDecksRoute: typeof DevDecksRoute
   DevDelveRoute: typeof DevDelveRoute
   DevLobbyRoute: typeof DevLobbyRoute
@@ -699,6 +712,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevBuilderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/deal': {
+      id: '/dev/deal'
+      path: '/dev/deal'
+      fullPath: '/dev/deal'
+      preLoaderRoute: typeof DevDealRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev/decks': {
       id: '/dev/decks'
       path: '/dev/decks'
@@ -857,6 +877,7 @@ const rootRouteChildren: RootRouteChildren = {
   DelvesDelveIdRoute: DelvesDelveIdRoute,
   DevAccountsRoute: DevAccountsRoute,
   DevBuilderRoute: DevBuilderRoute,
+  DevDealRoute: DevDealRoute,
   DevDecksRoute: DevDecksRoute,
   DevDelveRoute: DevDelveRoute,
   DevLobbyRoute: DevLobbyRoute,

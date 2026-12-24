@@ -302,9 +302,7 @@ describe('several defenders', () => {
 
   it('says what to do before anything is chosen', () => {
     const { text } = attack(optionsOf({ name: '', seats: 4, count: 3 }), 4)
-    expect(text()).toBe(
-      'Click a creature, then the player, planeswalker or battle it attacks (Bo until then).',
-    )
+    expect(text()).toBe('Click a creature, then what it attacks (Bo until then).')
   })
 
   it('offers a planeswalker by name and owner, and answers with it', async () => {
