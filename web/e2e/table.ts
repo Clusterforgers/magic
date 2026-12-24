@@ -126,7 +126,8 @@ export async function chooseTablePrecon(player: Player, deck: PreconListItem): P
   await expect(row).not.toContainText('Checking at this table')
   await expect(row).not.toContainText('Cannot be taken')
   await row.click()
-  await expect(page.locator('[data-slot="deck-note"]')).toContainText('Your deck is now')
+  // An unoptimised server that has just started reads the deck's cards first, which takes seconds on a busy machine.
+  await expect(page.locator('[data-slot="deck-note"]')).toContainText('Your deck is now', { timeout: 30_000 })
 }
 
 /** A deck saved in an account, which the lobby's chooser lists under "Your decks". */

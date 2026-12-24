@@ -67,10 +67,14 @@ test('a change of turn moves nothing of a pod', async ({ page }) => {
     return page.evaluate(() =>
       [...document.querySelectorAll('section[data-seat] h3, section[data-seat] [data-slot="seat-dot"]')]
         .map((element) => element.getBoundingClientRect())
-        .map(({ x, width }) => [Math.round(x), Math.round(width)]),
+        .flatMap(({ x, width }) => [x, width]),
     )
   }
-  expect(await heads('seats=4&turn=you')).toEqual(await heads('seats=4'))
+  const yours = await heads('seats=4&turn=you')
+  const theirs = await heads('seats=4')
+  expect(yours).toHaveLength(theirs.length)
+  // A name is drawn at a fraction of a pixel, so equal places may differ by less than one.
+  expect(yours.filter((at, index) => Math.abs(at - (theirs[index] ?? 0)) >= 1)).toEqual([])
 })
 
 for (const [name, viewport] of [
