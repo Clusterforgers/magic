@@ -435,6 +435,9 @@ impl BlockOptions {
                     return false;
                 }
             }
+            if !self.joined_by_enough(option.object, attacker, blocks) {
+                return false;
+            }
             let free = self
                 .blockers
                 .iter()
@@ -464,6 +467,52 @@ impl BlockOptions {
                     && (others > 0 || !self.must_be_blocked.contains(held))
                     && (several <= 1 || others >= several || others + 1 < several)
                     && !self.r5502_alone_of_kind(option.object, *held, blocks)
+            })
+    }
+
+    /// Whether the join rules of `blocker` ("can't block unless a creature with greater power also blocks") leave it free to
+    /// block `attacker`: enough of the creatures they count block already or could be declared beside it. No requirement
+    /// is met by a declaration that breaks a restriction (CR 509.1c).
+    fn joined_by_enough(
+        &self,
+        blocker: ObjectId,
+        attacker: ObjectId,
+        blocks: &[(ObjectId, ObjectId)],
+    ) -> bool {
+        let blocking = crate::w14c_block_capacity::w14c_distinct_blockers(blocks);
+        // How many more creatures may block beside this one, in all and the same attacker.
+        let room = self.most.map_or(usize::MAX, |most| {
+            most.saturating_sub(blocking.len().saturating_add(1))
+        });
+        let held = blocks.iter().filter(|(_, at)| *at == attacker).count();
+        let beside = self.limit_for(attacker).saturating_sub(held + 1);
+        self.joins
+            .iter()
+            .filter(|rule| rule.object == blocker)
+            .all(|rule| {
+                let (declared, idle): (Vec<ObjectId>, Vec<ObjectId>) = rule
+                    .among
+                    .iter()
+                    .copied()
+                    .partition(|other| blocking.contains(other));
+                let (mut elsewhere, mut same) = (0usize, 0usize);
+                for other in idle {
+                    let Some(other) = self.blockers.iter().find(|held| held.object == other) else {
+                        continue;
+                    };
+                    // A creature with a join rule of its own is no sure partner.
+                    if crate::r286_joins::r286_bound(&self.joins, other.object) {
+                        continue;
+                    }
+                    let alone = |at: &ObjectId| *at != attacker && self.needed_for(*at) <= 1;
+                    if other.can_block.iter().any(alone) {
+                        elsewhere += 1;
+                    } else if other.can_block.contains(&attacker) {
+                        same += 1;
+                    }
+                }
+                let more = (elsewhere + same.min(beside)).min(room);
+                declared.len() + more >= usize::try_from(rule.at_least).unwrap_or(usize::MAX)
             })
     }
 

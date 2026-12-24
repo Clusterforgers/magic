@@ -25,7 +25,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::render_ability;
+use mtg_cards::compile::table_words;
 use mtg_cards::definition::Layout;
 use mtg_cards::modify::Modification;
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
@@ -2541,7 +2541,7 @@ impl Pass<'_> {
     fn words(&self, candidate: &Candidate) -> String {
         let written = |found: Option<&Source>| {
             found
-                .and_then(|s| render_ability(&s.ability))
+                .and_then(|s| table_words(&s.ability))
                 .map_or_default(|text| self.named(&text, candidate.object.id))
         };
         let fixed = match candidate.origin {

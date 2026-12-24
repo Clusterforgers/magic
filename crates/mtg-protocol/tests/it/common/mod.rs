@@ -10,6 +10,7 @@ use std::sync::OnceLock;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine, Event, GameSetup, GameState};
+use mtg_testkit::bot::apply_answer;
 use mtg_testkit::{RandomBot, fuzz_setup};
 
 /// Whether `viewer` may not know which card is in `zone`: any library, or another seat's hand.
@@ -143,7 +144,7 @@ pub fn run_game(setup: GameSetup, seed: u64, mut observe: impl FnMut(&Step)) -> 
         let answer = bots[decision.player.index()].choose(&decision);
         let before = engine.state().clone();
         let from_seq = engine.events().len() as u64;
-        let events = engine.apply(answer).expect("bot answers are legal");
+        let events = apply_answer(&mut engine, &decision, answer).expect("bot answers are legal");
         answers += 1;
         observe(&Step {
             before: &before,

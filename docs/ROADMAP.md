@@ -41,7 +41,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release (`docs/deploy.md`)
 - [ ] (lv2a) The engine and the wording check a stop flag in the loops that can run long, so a move the server gives up ends its thread and a bot's search gives its slot back
 - [ ] (lv2b) The `magic` chart takes the three probes of `docs/deploy.md`, Operations
-- [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: trigger scan, target lists and state-based actions no longer read every permanent
+- [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: trigger scan, target lists and state-based actions no longer read every permanent (Kiki-Jiki with Pestermite at four seats: 400 iterations take 2.3 s, shared by target lists 35 %, state-based actions 29 % and the full priority options 15 %)
 
 ## Table and prompts
 
@@ -69,7 +69,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (fg3c) `translate-forge` `Mismatch` translations split into wording differences and wrong translations, and the mappers fixed
 - [ ] (un33c) Stickers left: named sticker kinds (Bird Gets the Worm, O-Saurus, Rocketship), "whenever you put a sticker" (Make a Splash), "with a name sticker on it", stickers kept through public zones
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
-- [ ] (inv4) Seeded bot games run without an invariant violation (`action_cost 1 2 267 --invariants`: a `Remembered` event with slot `~kept:base` names an object that has ceased to exist)
 - [ ] (t3c) DSL amounts for what an earlier effect did and for a cost's mana value, and a partner by creature type (Foul-Tongue Shriek, The Knight of Land Drops)
 - [ ] (cg1) Gate: every corpus card is Verified or played through manual clauses, fuzz games with a deck from each cluster pass every invariant, and a four-seat Commander game plays from the lobby to a winner in the web
 
@@ -89,7 +88,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)
 - [ ] (ts1f) A diff of card files tests only those cards, the modules and fixture decks that name them and a fixed sample (`scripts/check.sh`)
 - [ ] (ts1j) The built-in library loads from a build-time snapshot instead of 1.1 s of parsing per process, so nextest with per-test timeouts can replace the run cap
-- [ ] (ts1l) The random bot of the `mtg-protocol` game tests never answers a block it cannot pay for (four precon decks, Commander seed 8: `BlockUnaffordable`)
 - [ ] (ts1o) `scripts/check.sh all` sets `MTG_FUZZ_GAMES` to the long count and the fuzz binary still ends within the run cap (`docs/testing.md`)
 - [ ] (ts1n) `scripts/check.sh` puts `scripts/warm-bin` first in `PATH` and runs `scripts/tests/warm_target.sh`, so a warm worktree needs no prefix
 - [ ] (ts1m) A workspace-hack crate (cargo-hakari) fixes dependency features, so `cargo test -p mtg-engine` in a warm worktree compiles nothing
@@ -109,7 +107,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai55) Hard and Very Hard animate a manland before combat (`brain/deep.rs`, `brain/eval.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
-- [ ] (ai57) The Commander pod of seed 6104 (`bot_tournament normal normal 2 cpod 6104 1`) no longer stops on "a planeswalker with no loyalty at a decision point"
 
 ## Delves
 
@@ -129,3 +126,5 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (an1) Animations beyond the table feedback (`docs/web.md`)
 - [ ] (pp1) A performance profile on real hardware with real card art
 - [ ] (p1b) A death re-derives the layers only when an effect reads it (`layers.rs` `leaves_alone`, `crowded_turn.rs`)
+- [ ] (cf1a) A pass on a board of 80 permanents answers under 250 ms: a batch of 180 events works the layers out after each event, for the control check in combat among others (`bot_campaign 4 100056 --games 1`: 301 ms, `6 100038`: 339 ms)
+- [ ] (ts1q) The pass-read games of `mtg-server` (`running/pass_reads.rs`) take back a block a bot cannot pay for, as the `mtg-protocol` games do

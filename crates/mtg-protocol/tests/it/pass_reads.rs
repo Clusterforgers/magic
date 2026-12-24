@@ -12,6 +12,7 @@ use mtg_protocol::{
     AutoYield, ObjectView, StateView, forecasts_worked_out, object_views_built, spectator_viewer,
 };
 use mtg_testkit::RandomBot;
+use mtg_testkit::bot::apply_answer;
 use rstest::rstest;
 
 use crate::common;
@@ -142,7 +143,7 @@ fn commander(seed: u64) -> Tally {
             break;
         };
         let answer = bots[decision.player.index()].choose(&decision);
-        engine.apply(answer).expect("bot answers are legal");
+        apply_answer(&mut engine, &decision, answer).expect("bot answers are legal");
         check(engine.state(), &mut tally);
     }
     tally

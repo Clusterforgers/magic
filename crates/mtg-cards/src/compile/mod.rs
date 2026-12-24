@@ -37,9 +37,9 @@ pub use keywords::quality_word as protection_quality_word;
 pub use keywords::read as read_keyword;
 pub use keywords::read_all as read_keywords;
 pub(crate) use keywords::split_items;
+pub use read::counts_targets;
 /// The limits a text sets on the spell cast, set on the spell.
 pub use read::mp1_spells::limited as mp1_limited;
-pub use read::counts_targets;
 pub use read::subtypes::creature_types;
 pub use read::{
     AskedPlace, BlockPlan, all_groups, asked_clause, block_plan, by_hand_event, champion_line,
@@ -47,8 +47,8 @@ pub use read::{
     equip_line, escalate_cost, escalate_reads, forecast_lines, form_text, keyword_grant,
     keyword_text, mode_line, r304b_triple_texts, r4708_reveal_group_texts, reinforce_line,
     render_ability, render_cost, render_mode, render_variants, rules_words, same_text,
-    same_written_text, static_pair_texts, subject_group, target_phrases, without_header,
-    written_variants,
+    same_written_text, static_pair_texts, subject_group, table_words, target_phrases,
+    without_header, written_variants,
 };
 
 /// Reads a dungeon room's text as a clause of this kind, with no face of its own.

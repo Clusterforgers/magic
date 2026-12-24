@@ -38,6 +38,7 @@ mod graveyards;
 mod group_becomes;
 mod hand_returns;
 mod has_counter;
+pub(super) mod if_texts;
 mod instead;
 mod l294_turn_window;
 mod library_steps;
@@ -1698,6 +1699,7 @@ fn alternatives_anew(targets: &[TargetSpec], effects: &[Effect]) -> Vec<Vec<Stri
         vec![0, u32::MAX >> 1]
     };
     let wordings = wording_choices(effects);
+    let _outer = if_texts::keep();
     let mut found: Vec<Vec<String>> = masks
         .into_iter()
         .flat_map(|mask| wordings.iter().map(move |wording| (mask, *wording)))
@@ -3944,7 +3946,7 @@ impl Writer<'_> {
                 then,
                 otherwise,
             } if otherwise.is_empty() => {
-                let texts = super::gn1js_objects::gn1js_if_texts(condition, self.targets);
+                let texts = if_texts::of(condition, self.targets);
                 let text = texts.get(self.condition).or(texts.first())?;
                 format!("if {text}, {}", self.consequence(condition, then)?)
             }

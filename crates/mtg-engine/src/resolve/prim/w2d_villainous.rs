@@ -2,7 +2,7 @@
 //! they choose.
 
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::render_ability;
+use mtg_cards::compile::table_words;
 use mtg_cards::effect::Effect;
 use mtg_core::ids::PlayerId;
 
@@ -20,7 +20,7 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
     let asked = wording::may(effects);
     let sentence = || {
         let spell = |effects: Vec<Effect>| {
-            render_ability(&Ability::Spell {
+            table_words(&Ability::Spell {
                 targets: Vec::new(),
                 effects,
             })

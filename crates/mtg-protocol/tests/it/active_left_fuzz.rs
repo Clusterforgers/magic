@@ -9,6 +9,7 @@ use mtg_engine::state::Stage;
 use mtg_engine::turn::Step;
 use mtg_engine::{Engine, Event, GameSetup};
 use mtg_protocol::{StateView, TableView, project_events};
+use mtg_testkit::bot::apply_answer;
 use mtg_testkit::{
     InvariantChecker, RandomBot, fuzz_setup, keyword_fuzz_setup, spell_fuzz_setup,
     trigger_fuzz_setup,
@@ -128,7 +129,7 @@ fn play(setup: &GameSetup, seed: u64, totals: &mut Totals) {
                 .expect("a seat in the game may concede")
         } else {
             let answer = bots[decision.player.index()].choose(&decision);
-            engine.apply(answer).expect("bot answers are legal")
+            apply_answer(&mut engine, &decision, answer).expect("bot answers are legal")
         };
         checker
             .observe_engine(&engine)

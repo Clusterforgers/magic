@@ -345,6 +345,14 @@ pub(crate) fn definition_gives_supertype(definition: &CardDefinition) -> bool {
     })
 }
 
+/// Whether a card with this definition has or gives a static ability that sets who controls a permanent.
+pub(crate) fn definition_sets_controller(definition: &CardDefinition) -> bool {
+    definition.rules.iter().any(|rules| {
+        serde_json::to_string(&**rules)
+            .is_ok_and(|text| text.contains("\"Static\"") && text.contains("\"SetController\""))
+    })
+}
+
 /// Whether a card with this definition has a static ability that reads a mana pool (`Amount::ManaInPoolOf`,
 /// `Amount::ManaInPool`).
 pub(crate) fn r5523_static_reads_pool(definition: &CardDefinition) -> bool {

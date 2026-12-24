@@ -11,7 +11,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::{render_ability, rules_words};
+use mtg_cards::compile::{rules_words, table_words};
 use mtg_cards::read::ability_wording;
 
 /// How many abilities are kept at most; past it the memo starts over, so a thread that serves many games holds a
@@ -21,7 +21,7 @@ const KEPT: usize = 4096;
 /// A writer whose words the views show.
 #[derive(Clone, Copy)]
 enum Writer {
-    /// `render_ability`: the words of an activated ability or of one an effect grants.
+    /// `table_words`: the words of an activated ability or of one an effect grants.
     Written,
     /// `rules_words`: the words of an ability on the stack.
     Rules,
@@ -33,7 +33,7 @@ impl Writer {
     /// The words this writer gives `ability`.
     fn write(self, ability: &Ability) -> Option<String> {
         match self {
-            Writer::Written => render_ability(ability),
+            Writer::Written => table_words(ability),
             Writer::Rules => rules_words(ability),
             Writer::Row => ability_wording(ability),
         }
@@ -49,7 +49,7 @@ thread_local! {
     static FRESH: Cell<bool> = const { Cell::new(false) };
 }
 
-/// The words `render_ability` gives `ability`, worded once per thread.
+/// The words `table_words` gives `ability`, worded once per thread.
 pub(crate) fn written_words(ability: &Ability) -> Option<String> {
     kept(Writer::Written, ability)
 }

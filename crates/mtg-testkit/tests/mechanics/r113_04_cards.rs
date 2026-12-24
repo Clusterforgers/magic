@@ -1,6 +1,6 @@
 //! Goal: the r113-04 pieces play at two to four seats: dice rolled as a permanent enters are stored on the permanent it
-//! becomes and set its base power and toughness (Vedalken Squirrel-Whacker), a later six-sided roll may exchange a
-//! result with one of them, declining keeps both; an Aura that enchants an instant card in a graveyard copies it when its
+//! becomes and set its base power and toughness (Vedalken Squirrel-Whacker), on a token copy as on a card, a later
+//! six-sided roll may exchange a result with one of them, declining keeps both; an Aura that enchants an instant card in a graveyard copies it when its
 //! controller casts a sorcery, casts the copy for free and moves to another instant card (Spellweaver Volute); revealed
 //! cards that share a mana value with another each make a Treasure; only the enchanted creature's controller activates
 //! Merseine; The Pandorica holds a permanent phased out while tapped and phases it in when it untaps or leaves; Bell
@@ -168,6 +168,49 @@ fn r113_whacker_table(seats: usize, seed: u64) -> Scenario {
                 ),
             ],
         )
+}
+
+/// The dice are stored on each token as it is created: a token is no object before that (CR 111.1, 614.12).
+#[rstest]
+fn r113_token_copies_of_the_whacker_enter_with_their_own_rolls(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(1, 3)] count: usize,
+    #[values(0, 7)] seed: u64,
+) -> Result<(), ScriptError> {
+    let twin = format!(
+        r#"{{"CreateToken":{{"count":{count},"token":{{"CopyOf":{{"of":{{"Each":[{{"Named":"{WHACKER}"}}]}}}}}}}}}}"#
+    );
+    let scenario = Scenario::new(seats)
+        .seed(seed)
+        // The one copied has no dice of its own: a counter keeps it alive.
+        .battlefield(
+            0,
+            [with_counters(
+                ready(card(WHACKER).unwrap()),
+                CounterKind::PlusOnePlusOne,
+                1,
+            )],
+        )
+        .hand(0, vec![spell("Twin", CardType::Sorcery, &twin)]);
+    let mut driver = Driver::from_scenario(scenario)?;
+    let from = driver.engine().events().len();
+    driver.cast("Twin")?;
+    r113_settle(&mut driver, &|_| 0)?;
+    let rolls = r113_rolls(&driver, from);
+    let stats: Vec<u32> = driver
+        .state()
+        .objects()
+        .filter(|object| object.kind() == mtg_engine::object::ObjectKind::Token)
+        .flat_map(|token| {
+            let chars =
+                mtg_engine::characteristics::characteristics(driver.state(), token.id()).unwrap();
+            [chars.power.unwrap(), chars.toughness.unwrap()]
+        })
+        .map(|stat| u32::try_from(stat).unwrap())
+        .collect();
+    assert_eq!(stats.len(), 2 * count);
+    assert_eq!(stats, rolls);
+    Ok(())
 }
 
 #[rstest]
