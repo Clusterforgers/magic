@@ -55,10 +55,10 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 | 1001 | Server stopping, or the game left the registry |
 | 1002 | Bad handshake or protocol error |
 | 1007 | Text frame that is not UTF-8 |
-| 1008 | Policy: rate limit, malformed run, no `Join` in time, no pong |
+| 1008 | Policy: rate limit, malformed run, no `Join` in time |
 | 1009 | Frame too big |
 | 1011 | A server message could not be serialised |
-| 1013 | Dropped as too slow, or the table is busy with a long move: reconnect |
+| 1013 | Dropped as too slow, no pong, or the table is busy with a long move: reconnect |
 | 4000 | Replaced by a newer socket of the same seat: do not reconnect |
 | 4001 | The seat was taken away: its token opens nothing, do not reconnect |
 | 4002 | The host closed the game before it started: do not reconnect |

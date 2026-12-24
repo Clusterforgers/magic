@@ -118,7 +118,7 @@ impl<S: EventStore> GameActor<S> {
         let mut reloaded = Box::new(running.reloaded(engine));
         let (mut yields, mut stops) = (self.yields.clone(), self.stops.clone());
         let mut events = reloaded.engine.events()[from..].to_vec();
-        let halt = reloaded.skip_idle(&mut events, &mut stops, &mut yields)?;
+        let halt = reloaded.skip_idle(&mut events, &mut stops, &mut yields);
         if !events.is_empty() {
             self.append(count(from), &events).await?;
         }

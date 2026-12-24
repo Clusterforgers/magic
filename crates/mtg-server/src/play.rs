@@ -165,16 +165,15 @@ impl<S: EventStore> GameActor<S> {
         let Phase::Running(running) = &mut self.phase else {
             return Ok(false);
         };
-        let skipped = running.skip_idle(&mut events, &mut stops, &mut yields);
-        let halt = skipped.as_ref().ok().copied().unwrap_or(Halt::Ask);
+        let halt = running.skip_idle(&mut events, &mut stops, &mut yields);
         let earlier = std::mem::take(&mut self.asked);
-        if skipped.is_ok() && halt == Halt::Ask {
+        if halt == Halt::Ask {
             self.rehearse();
         }
-        let committed = match skipped {
-            Ok(_) if cut => self.persist_cut(&events, from_seq).await,
-            Ok(_) => self.persist(&before, &events, from_seq).await,
-            Err(error) => Err(CommitError::from(error)),
+        let committed = if cut {
+            self.persist_cut(&events, from_seq).await
+        } else {
+            self.persist(&before, &events, from_seq).await
         };
         let Phase::Running(running) = &mut self.phase else {
             return Ok(false);
@@ -351,9 +350,15 @@ impl<S: EventStore> GameActor<S> {
             let Event::AbilityLeftToTable(left) = event else {
                 continue;
             };
-            let identity = before
+            let card = before
                 .object(left.source.id)
-                .and_then(|object| object.card().identity.as_ref());
+                .map(mtg_engine::object::GameObject::card);
+            tracing::warn!(
+                card = card.map_or("a card made during the step", |card| card.name.as_str()),
+                text = left.text,
+                "an ability was left to the table"
+            );
+            let identity = card.and_then(|card| card.identity.as_ref());
             if let Some(identity) = identity {
                 recorder
                     .left_to_table(&identity.oracle_id, &left.text)

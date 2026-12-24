@@ -96,6 +96,8 @@ pub(crate) struct Views {
     traits: BTreeMap<(usize, ObjectId), mtg_cards::spend::SpendTraits>,
     /// The payment of a spell, by the address of the state read, the spell, its caster and whether its cost has {X}.
     spend: BTreeMap<(usize, (ObjectId, PlayerId, bool)), crate::spend::Spend>,
+    /// What an object on the stack would count, by the address of the state read and the object.
+    amounts: BTreeMap<(usize, ObjectId), Vec<crate::events::Counted>>,
 }
 
 impl Views {
@@ -137,6 +139,13 @@ pub(crate) fn spend_table(
     views: &mut Views,
 ) -> &mut BTreeMap<(usize, (ObjectId, PlayerId, bool)), crate::spend::Spend> {
     &mut views.spend
+}
+
+/// The amounts of the objects on the stack kept by a scope.
+pub(crate) fn amounts_table(
+    views: &mut Views,
+) -> &mut BTreeMap<(usize, ObjectId), Vec<crate::events::Counted>> {
+    &mut views.amounts
 }
 
 /// `work`, a reading of `state` that depends on nothing else, worked out once per [`FaceViews`] scope: while one is open
@@ -200,12 +209,29 @@ impl<'a> FaceViews<'a> {
                 mana: BTreeMap::new(),
                 traits: BTreeMap::new(),
                 spend: BTreeMap::new(),
+                amounts: BTreeMap::new(),
             });
             true
         });
         FaceViews {
             opened,
             state: PhantomData,
+        }
+    }
+}
+
+/// While alive, what is worked out of a state for one viewer is kept for the next: which mana a player has at hand, what
+/// a spell on the stack would count. The state is borrowed, so it cannot change meanwhile.
+#[must_use]
+pub struct KeptReadings<'a> {
+    _views: FaceViews<'a>,
+}
+
+impl GameState {
+    /// Keeps the costly readings of this state for as long as the result lives.
+    pub fn keep_readings(&self) -> KeptReadings<'_> {
+        KeptReadings {
+            _views: FaceViews::open(self),
         }
     }
 }

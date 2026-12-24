@@ -15,8 +15,3 @@ export const DockFormContext = createContext<DockForm>('full')
 export function useDockForm(): DockForm {
   return useContext(DockFormContext)
 }
-
-/** True in the dock of a phone: the pass controls leave "End turn" to their menu, so the primary button keeps the corner. */
-export function useCompactDock(): boolean {
-  return useDockForm() === 'compact'
-}

@@ -220,6 +220,7 @@ impl Running {
     /// Wraps `engine`; call [`settle`](Running::settle) to issue the first decision id.
     pub(crate) fn new(mut engine: Engine, pace: Pace) -> Running {
         engine.set_rewind_on_cancel(true);
+        engine.set_fail_soft(true);
         let clocks = pace.clocks(engine.state().ruleset().timers());
         let mut banks = Banks::new(engine.state().players().len(), clocks.extension.is_some());
         banks.watch(engine.state());
@@ -836,7 +837,7 @@ impl Running {
         events: &mut Vec<Event>,
         stops: &mut Stops,
         yields: &mut Yields,
-    ) -> Result<Halt, EngineError> {
+    ) -> Halt {
         self.skip_up_to(MAX_IDLE_PASSES, events, stops, yields)
     }
 
@@ -847,21 +848,30 @@ impl Running {
         events: &mut Vec<Event>,
         stops: &mut Stops,
         yields: &mut Yields,
-    ) -> Result<Halt, EngineError> {
+    ) -> Halt {
         for _ in 0..limit {
             let Some(decision) = self.engine.decision() else {
-                return Ok(Halt::Ask);
+                return Halt::Ask;
             };
             let (verdict, answer) = self.judge(decision, stops, yields);
             match verdict {
-                Verdict::Ask => return Ok(Halt::Ask),
-                Verdict::Dwell => return Ok(Halt::Dwell),
+                Verdict::Ask => return Halt::Ask,
+                Verdict::Dwell => return Halt::Dwell,
                 Verdict::Pass => {}
             }
             let answer = answer.unwrap_or_else(pace::pass);
             let at = stops::place(self.engine.state());
             let on_stack = stops::by_hand_on_stack(self.engine.state());
-            let passed = self.engine.apply(answer)?;
+            let seat = decision.player;
+            let passed = match self.engine.apply(answer) {
+                Ok(passed) => passed,
+                // The run ends here with the passes before it: the seat meets the failure itself and can do something else.
+                Err(error) => {
+                    tracing::error!(?seat, %error, "a pass the game gave for a seat failed");
+                    yields.cancel(seat);
+                    return Halt::Ask;
+                }
+            };
             self.banks.watch(self.engine.state());
             self.watch_times();
             stops.left(at, &passed);
@@ -873,7 +883,7 @@ impl Running {
         if let Some(decision) = self.engine.decision().filter(|d| pace::is_priority(d)) {
             yields.cancel(decision.player);
         }
-        Ok(Halt::Ask)
+        Halt::Ask
     }
 
     /// Whether the pending decision is a priority decision of `seat`.
@@ -946,7 +956,7 @@ impl Running {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a run of passes stops at its limit with the next priority decision still pending, and a yield that decision belongs to ends there, so the seat is never handed a prompt while the server still "passes for it"; every other seat is left alone; a seat that cannot act at a window where it waits (a spell on the stack, not its own empty main phase) stops the run with its decision held back (never sent, answered or previewed, passed for by the table with its dwell as the clock) until the rules ask it; a payment of nothing is made for a seat out of Full Control after a single press and asked after several picks.
+    //! Goal: a run of passes stops at its limit with the next priority decision still pending, and a yield that decision belongs to ends there, so the seat is never handed a prompt while the server still "passes for it"; every other seat is left alone; a seat that cannot act at a window where it waits (a spell on the stack, not its own empty main phase) stops the run with its decision held back (never sent, answered or previewed, passed for by the table with its dwell as the clock) until the rules ask it; a payment of nothing is made for a seat out of Full Control after a single press and asked after several picks; a pass for a seat that the engine cannot run ends the run with the passes before it kept, and a server's game leaves a spell that cannot run to the table.
     use super::*;
     use crate::dwell::Dwell;
     use mtg_engine::DecisionKind;
@@ -984,9 +994,7 @@ mod tests {
         let mut running = running();
         let mut yields = yielding(&running, before);
         let mut events = Vec::new();
-        running
-            .skip_up_to(limit, &mut events, &mut Stops::new(2), &mut yields)
-            .unwrap();
+        running.skip_up_to(limit, &mut events, &mut Stops::new(2), &mut yields);
         let passes = events
             .iter()
             .filter(|event| matches!(event, Event::PriorityPassed { .. }))
@@ -1010,12 +1018,68 @@ mod tests {
         let mut stops = Stops::new(2);
         stops.set_full_control(SEATS[1], FullControlMode::Held);
         let mut events = Vec::new();
-        running
-            .skip_idle(&mut events, &mut stops, &mut yields)
-            .unwrap();
+        running.skip_idle(&mut events, &mut stops, &mut yields);
         assert_eq!(events.len(), 1, "seat 1 does not yield and is asked");
         assert_eq!(running.engine.decision().map(|d| d.player), Some(SEATS[1]));
         assert_eq!(yields.get(SEATS[0]), Some(YieldUntil::EndOfTurn));
+    }
+
+    /// Seat 0's free instant is on the stack, its rules cannot run, and both seats yield.
+    fn failing_spell_on_the_stack() -> (Running, Yields) {
+        let failing = mtg_cards::effect::Effect::GainLife {
+            who: mtg_cards::refs::Ref::Affected,
+            amount: mtg_cards::value::Amount::Fixed(1),
+        };
+        let spell = mtg_testkit::trigger_cards::with_rules(
+            &mtg_testkit::cards::instant("Faulty", 0, &[]),
+            vec![mtg_cards::ability::Ability::Spell {
+                targets: Vec::new(),
+                effects: vec![failing],
+            }],
+        );
+        let setup = Scenario::new(2).hand(0, [spell]).setup().unwrap();
+        let mut engine = Engine::new(setup).unwrap();
+        let Some(DecisionKind::Priority(options)) =
+            engine.decision().map(|decision| decision.kind.clone())
+        else {
+            panic!("seat 0 holds priority");
+        };
+        let cast = PriorityAction::CastSpell(options.castable[0]);
+        engine.apply(Answer::Priority(cast)).unwrap();
+        while !matches!(
+            engine.decision().map(|decision| &decision.kind),
+            Some(DecisionKind::Priority(_))
+        ) {
+            engine.apply(Answer::PayMana(PayChoice::Auto)).unwrap();
+        }
+        let running = Running::new(engine, Pace::MANUAL);
+        let yields = yielding(&running, &SEATS);
+        (running, yields)
+    }
+
+    #[test]
+    fn a_pass_for_a_seat_that_fails_keeps_the_passes_before_it_and_asks_the_seat() {
+        let (mut running, mut yields) = failing_spell_on_the_stack();
+        running.engine.set_fail_soft(false);
+        let mut events = Vec::new();
+        let halt = running.skip_idle(&mut events, &mut Stops::new(2), &mut yields);
+        assert_eq!(halt, Halt::Ask);
+        assert_eq!(events, [Event::PriorityPassed { player: SEATS[0] }]);
+        assert_eq!(running.engine.decision().map(|d| d.player), Some(SEATS[1]));
+        assert_eq!(yields.get(SEATS[1]), None, "the seat is asked");
+    }
+
+    #[test]
+    fn a_spell_that_cannot_run_never_holds_a_game_at_the_server() {
+        let (mut running, mut yields) = failing_spell_on_the_stack();
+        let mut events = Vec::new();
+        running.skip_idle(&mut events, &mut Stops::new(2), &mut yields);
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, Event::AbilityLeftToTable(_)))
+        );
+        assert_eq!(running.engine.state().stack().len(), 0);
     }
 
     /// A free instant whose one specification takes `count` targets; none for a spell without targets.
@@ -1134,9 +1198,7 @@ mod tests {
             Some(Verdict::Pass)
         );
         let mut events = Vec::new();
-        let halt = running
-            .skip_idle(&mut events, &mut Stops::new(2), &mut Yields::new(2))
-            .unwrap();
+        let halt = running.skip_idle(&mut events, &mut Stops::new(2), &mut Yields::new(2));
         assert_eq!(halt, Halt::Ask, "nothing waits");
         assert!(!events.is_empty(), "seat 0 was passed for");
         assert_eq!(
@@ -1150,9 +1212,7 @@ mod tests {
     fn the_run_stops_at_a_window_a_seat_cannot_use_and_passes_nothing_for_it() {
         let mut running = idle_with_a_spell(Dwell::fixed(500));
         let mut events = Vec::new();
-        let halt = running
-            .skip_idle(&mut events, &mut Stops::new(2), &mut Yields::new(2))
-            .unwrap();
+        let halt = running.skip_idle(&mut events, &mut Stops::new(2), &mut Yields::new(2));
         assert_eq!(halt, Halt::Dwell);
         assert_eq!(events, [], "the pass waits for the dwell");
         assert_eq!(running.engine.decision().map(|d| d.player), Some(SEATS[0]));
@@ -1162,9 +1222,7 @@ mod tests {
     fn with_the_dwell_off_the_run_passes_at_once_and_stops_where_a_seat_must_decide() {
         let mut running = idle_with_a_spell(Dwell::OFF);
         let mut events = Vec::new();
-        let halt = running
-            .skip_idle(&mut events, &mut Stops::new(2), &mut Yields::new(2))
-            .unwrap();
+        let halt = running.skip_idle(&mut events, &mut Stops::new(2), &mut Yields::new(2));
         assert_eq!(halt, Halt::Ask);
         assert!(!events.is_empty(), "seat 0's idle windows were passed for");
         assert_eq!(

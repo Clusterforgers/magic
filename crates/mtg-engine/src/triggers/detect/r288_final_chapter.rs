@@ -15,18 +15,18 @@ use crate::state::GameState;
 pub(super) fn r288_happened(_pre: &GameState, event: &Event, post: &GameState) -> Option<Happened> {
     match event {
         Event::AbilityTriggered(triggered) if triggered.delayed.is_none() => {
+            let saga = triggered.source.id;
+            // Asked first: the search of the queue for each of many triggers is quadratic.
+            let last = crate::saga::final_chapter(post, saga)?;
             let pending = post
                 .pending_triggers()
                 .iter()
                 .find(|pending| pending.trigger() == &**triggered)?;
             let number = crate::saga::r288_chapter_number(pending.rules())?;
-            let saga = triggered.source.id;
-            (crate::saga::final_chapter(post, saga) == Some(number)).then_some(
-                Happened::FinalChapter {
-                    saga,
-                    resolved: false,
-                },
-            )
+            (last == number).then_some(Happened::FinalChapter {
+                saga,
+                resolved: false,
+            })
         }
         Event::ResolutionEnded {
             object,

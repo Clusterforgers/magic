@@ -56,6 +56,7 @@ pub(crate) use inline::{
     r370_run_instead_bound, run_inline, w5d_run_instead,
 };
 pub use left::LeftToTable;
+pub(crate) use left::{given_up, trigger_given_up};
 pub(crate) use prim::{first_step_done, lower};
 pub use value::{Bindings, ResolveError, Scope};
 pub(crate) use value::{CastTargets, R5520_PAID, zone_kind};

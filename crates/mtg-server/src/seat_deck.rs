@@ -6,7 +6,7 @@
 //! afterwards changes nothing. [`SeatDecks`] keeps one choice per seat while the game is in its
 //! lobby; the decks of the seats go into the game's recipe when it starts.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -203,15 +203,7 @@ impl ChosenDeck {
                 .map(|(oracle_id, _)| oracle_id.clone())
                 .collect();
             self.satchel = cards.iter().map(|(_, card)| Arc::clone(card)).collect();
-            self.fingerprint = DeckFingerprint::of_seat_all(
-                &self.cards,
-                &self.commanders,
-                self.companion.as_ref(),
-                &self.attractions,
-                &self.contraptions,
-                &self.stickers,
-                &self.satchel,
-            )?;
+            self.fingerprint = self.of_every_zone()?;
         }
         Ok(self)
     }
@@ -266,15 +258,7 @@ impl ChosenDeck {
             .filter(|(at, _)| kept(*at))
             .map(|(_, printing)| printing)
             .collect();
-        self.fingerprint = DeckFingerprint::of_seat_all(
-            &self.cards,
-            &self.commanders,
-            self.companion.as_ref(),
-            &self.attractions,
-            &self.contraptions,
-            &self.stickers,
-            &self.satchel,
-        )?;
+        self.fingerprint = self.of_every_zone()?;
         Ok(self)
     }
 
@@ -334,9 +318,8 @@ impl ChosenDeck {
     ) -> Result<ChosenDeck, FingerprintError> {
         if let DeckRef::Oracle { companion, .. } = &mut self.deck {
             *companion = Some(oracle_id);
-            self.fingerprint =
-                DeckFingerprint::of_seat_with(&self.cards, &self.commanders, Some(&card))?;
             self.companion = Some(card);
+            self.fingerprint = self.of_every_zone()?;
         }
         Ok(self)
     }
@@ -494,15 +477,7 @@ impl ChosenDeck {
                 })
                 .collect();
             self.attractions = cards.into_iter().map(|(_, card)| card).collect();
-            self.fingerprint = DeckFingerprint::of_seat_all(
-                &self.cards,
-                &self.commanders,
-                self.companion.as_ref(),
-                &self.attractions,
-                &self.contraptions,
-                &self.stickers,
-                &self.satchel,
-            )?;
+            self.fingerprint = self.of_every_zone()?;
         }
         Ok(self)
     }
@@ -527,15 +502,7 @@ impl ChosenDeck {
                 .map(|(oracle_id, _)| oracle_id.clone())
                 .collect();
             self.contraptions = cards.into_iter().map(|(_, card)| card).collect();
-            self.fingerprint = DeckFingerprint::of_seat_all(
-                &self.cards,
-                &self.commanders,
-                self.companion.as_ref(),
-                &self.attractions,
-                &self.contraptions,
-                &self.stickers,
-                &self.satchel,
-            )?;
+            self.fingerprint = self.of_every_zone()?;
         }
         Ok(self)
     }
@@ -560,15 +527,7 @@ impl ChosenDeck {
                 .map(|(oracle_id, _)| oracle_id.clone())
                 .collect();
             self.stickers = sheets.into_iter().map(|(_, sheet)| sheet).collect();
-            self.fingerprint = DeckFingerprint::of_seat_all(
-                &self.cards,
-                &self.commanders,
-                self.companion.as_ref(),
-                &self.attractions,
-                &self.contraptions,
-                &self.stickers,
-                &self.satchel,
-            )?;
+            self.fingerprint = self.of_every_zone()?;
         }
         Ok(self)
     }
@@ -578,6 +537,13 @@ impl ChosenDeck {
     #[must_use]
     pub fn with_reads(mut self, reads: BTreeMap<String, String>) -> ChosenDeck {
         self.reads = reads;
+        self
+    }
+
+    /// The deck with these drafts pinned beside those it has, for the cards of its Satchel.
+    #[must_use]
+    pub(crate) fn with_more_reads(mut self, reads: BTreeMap<String, String>) -> ChosenDeck {
+        self.reads.extend(reads);
         self
     }
 
@@ -598,15 +564,32 @@ impl ChosenDeck {
         &self.reads
     }
 
-    /// Every card definition of the deck: library, commanders, companion.
+    /// Every card definition of the deck, whatever zone the seat starts with it in.
     fn definitions(&self) -> impl Iterator<Item = &Arc<CardDefinition>> {
         self.cards
             .iter()
             .chain(self.commanders.iter())
             .chain(self.companion.iter())
+            .chain(self.contraptions.iter())
+            .chain(self.stickers.iter())
+            .chain(self.satchel.iter())
+            .chain(self.attractions.iter().map(|attraction| &attraction.card))
     }
 
-    /// The deck with each card of `chosen` it does not already play on that draft rebuilt from the chosen definition
+    /// The fingerprint of the cards the deck holds now, as the recipe's rebuild takes it.
+    fn of_every_zone(&self) -> Result<DeckFingerprint, FingerprintError> {
+        DeckFingerprint::of_seat_all(
+            &self.cards,
+            &self.commanders,
+            self.companion.as_ref(),
+            &self.attractions,
+            &self.contraptions,
+            &self.stickers,
+            &self.satchel,
+        )
+    }
+
+    /// The deck with each card of `chosen` it plays neither on that draft nor by hand rebuilt from the chosen definition
     /// (keeping the deck line's printing) and pinned to it; the fingerprint follows.
     fn adopt(
         &mut self,
@@ -614,14 +597,19 @@ impl ChosenDeck {
     ) -> Result<(), FingerprintError> {
         let mut made: BTreeMap<(String, Option<String>), Arc<CardDefinition>> = BTreeMap::new();
         let mut pinned = BTreeMap::new();
-        let mut swap = |card: &Arc<CardDefinition>| -> Arc<CardDefinition> {
+        let by_hand: BTreeSet<String> = match &self.deck {
+            DeckRef::Oracle { by_hand, .. } => by_hand.iter().map(|id| canonical(id)).collect(),
+            DeckRef::Demo { .. } => BTreeSet::new(),
+        };
+        let mut swap = |card: &Arc<CardDefinition>, own: bool| -> Arc<CardDefinition> {
             let Some(id) = oracle_of(card) else {
                 return Arc::clone(card);
             };
             let Some((hash, source)) = chosen.get(&id) else {
                 return Arc::clone(card);
             };
-            if self.reads.get(&id) == Some(hash) {
+            // What its owner plays by hand is no other seat's to change.
+            if self.reads.get(&id) == Some(hash) || (own && by_hand.contains(&id)) {
                 return Arc::clone(card);
             }
             pinned.insert(id.clone(), hash.clone());
@@ -635,16 +623,40 @@ impl ChosenDeck {
             });
             Arc::clone(built)
         };
-        let cards: Vec<_> = self.cards.iter().map(&mut swap).collect();
-        let commanders: Vec<_> = self.commanders.iter().map(&mut swap).collect();
-        let companion = self.companion.as_ref().map(&mut swap);
+        let cards: Vec<_> = self.cards.iter().map(|card| swap(card, true)).collect();
+        let commanders: Vec<_> = self
+            .commanders
+            .iter()
+            .map(|card| swap(card, true))
+            .collect();
+        let companion = self.companion.as_ref().map(|card| swap(card, true));
+        let contraptions: Vec<_> = self
+            .contraptions
+            .iter()
+            .map(|card| swap(card, true))
+            .collect();
+        let stickers: Vec<_> = self.stickers.iter().map(|card| swap(card, true)).collect();
+        // A card earned in a Delves run always plays by its rules, as the recipe rebuilds it.
+        let satchel: Vec<_> = self.satchel.iter().map(|card| swap(card, false)).collect();
+        let attractions: Vec<_> = self
+            .attractions
+            .iter()
+            .map(|attraction| AttractionCard {
+                card: swap(&attraction.card, true),
+                ..attraction.clone()
+            })
+            .collect();
         if pinned.is_empty() {
             return Ok(());
         }
-        self.fingerprint = DeckFingerprint::of_seat_with(&cards, &commanders, companion.as_ref())?;
         self.cards = cards.into();
         self.commanders = commanders.into();
         self.companion = companion;
+        self.contraptions = contraptions.into();
+        self.stickers = stickers.into();
+        self.satchel = satchel.into();
+        self.attractions = attractions.into();
+        self.fingerprint = self.of_every_zone()?;
         self.reads.extend(pinned);
         Ok(())
     }
@@ -672,7 +684,16 @@ impl ChosenDeck {
                 .chain(self.commanders.iter())
                 .cloned()
                 .collect();
-            match DeckFingerprint::of_seat_with(&cards, &[], self.companion.as_ref()) {
+            let fingerprint = DeckFingerprint::of_seat_all(
+                &cards,
+                &[],
+                self.companion.as_ref(),
+                &self.attractions,
+                &self.contraptions,
+                &self.stickers,
+                &self.satchel,
+            );
+            match fingerprint {
                 Ok(fingerprint) => {
                     if let DeckRef::Oracle {
                         cards: ids,
@@ -736,7 +757,7 @@ fn oracle_of(card: &CardDefinition) -> Option<String> {
 }
 
 /// Puts every seat on one definition per card: a card some seat pinned to a draft plays on that draft (the first
-/// seat's) in every seat that holds it, so the recipe, the fingerprints and a resumed game agree whatever the
+/// seat's) in every seat that holds it and does not play it by hand, so the recipe, the fingerprints and a resumed game agree whatever the
 /// verdicts were when each seat chose.
 pub(crate) fn unify_reads<'a>(
     decks: impl IntoIterator<Item = &'a mut ChosenDeck>,
@@ -777,6 +798,9 @@ pub(crate) struct SeatDecks {
     teams_set: bool,
     /// The Delves fight the game is, which every recipe it writes keeps.
     campaign: Option<mtg_campaign::FightPlan>,
+    /// Whether the lobby came back from its recipe, which tells the deck a player chose from the one the seat was made
+    /// with no longer.
+    resumed: bool,
 }
 
 impl SeatDecks {
@@ -792,6 +816,7 @@ impl SeatDecks {
             bots: Vec::new(),
             teams_set: false,
             campaign: None,
+            resumed: false,
         }
     }
 
@@ -845,10 +870,12 @@ impl SeatDecks {
                 .map(Some),
             })
             .collect::<Result<_, FingerprintError>>()?;
-        Ok(SeatDecks::new(recipe.format, recipe.seed, defaults)
+        let mut decks = SeatDecks::new(recipe.format, recipe.seed, defaults)
             .with_house_rules(recipe.house_rules.clone())
             .with_bots(recipe.bots.clone())
-            .with_campaign(recipe.campaign.clone()))
+            .with_campaign(recipe.campaign.clone());
+        decks.resumed = true;
+        Ok(decks)
     }
 
     /// What the table is told of `seat`'s deck.
@@ -900,9 +927,13 @@ impl SeatDecks {
     }
 
     /// `seat` goes back to the deck the game was made with, if it had one; that deck, for the
-    /// library to follow.
+    /// library to follow. In a lobby that came back from its recipe a list that is not public may be the one the player
+    /// who leaves chose, so the seat goes back to none.
     pub(crate) fn reset(&mut self, seat: usize) -> Option<&ChosenDeck> {
-        let default = self.defaults.get(seat)?.clone();
+        let anyones = |deck: &ChosenDeck| {
+            !self.resumed || deck.is_public() || matches!(deck.deck, DeckRef::Demo { .. })
+        };
+        let default = self.defaults.get(seat)?.clone().filter(anyones);
         *self.current.get_mut(seat)? = default;
         self.current.get(seat)?.as_ref()
     }
@@ -992,7 +1023,7 @@ impl SeatDecks {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a lobby's decks follow the seats: a seat plays what it chose until it is given back and then what the game was made with, a seat without a deck keeps the start's recipe from being written (the lobby stores it on a stand-in), and only a change from the creation decks asks for a new recipe; a lobby read back from its recipe has every seat on its deck with the note the table was told (a plain name for a recipe stored before the note). Only an unchanged precon is a public list, and its recipe keeps that. A commander table lifts the issues of the deck's own check that its relaxed rules replace, and a Normal game lifts none.
+    //! Goal: a lobby's decks follow the seats: a seat plays what it chose until it is given back and then what the game was made with, a seat without a deck keeps the start's recipe from being written (the lobby stores it on a stand-in), and only a change from the creation decks asks for a new recipe; a lobby read back from its recipe has every seat on its deck with the note the table was told (a plain name for a recipe stored before the note). The fingerprint of a deck is the one its recipe rebuilds, whatever zones it fills, whatever table it sits at and whatever drafts other seats pin, and a card its owner plays by hand stays by hand. Only an unchanged precon is a public list, and its recipe keeps that. A commander table lifts the issues of the deck's own check that its relaxed rules replace, and a Normal game lifts none.
     use mtg_cards::deck::IssueCode;
     use mtg_cards::vanilla;
     use mtg_core::color::Color;
@@ -1082,6 +1113,96 @@ mod tests {
             7,
             vec![Some(demo_deck("mono-green")), None],
         )
+    }
+
+    /// `card` as the database hosts it: made for the oracle id `id`, whose subtype `text` tells one draft from another.
+    fn hosted(id: &str, text: &str) -> Arc<CardDefinition> {
+        let mut card = (*vanilla::basic_land(Color::Green)).clone();
+        id.clone_into(&mut card.name);
+        card.subtypes = vec![mtg_core::card::Subtype(text.to_owned())];
+        card.identity = Some(mtg_cards::CardIdentity {
+            oracle_id: id.to_owned(),
+            printing_id: None,
+        });
+        Arc::new(card)
+    }
+
+    /// A led deck with cards in every zone a seat can start with, all of them `text`'s definitions, with `by_hand` played by
+    /// hand from the definition `by hand`.
+    fn deck_of_every_zone(text: &str, by_hand: &[&str]) -> ChosenDeck {
+        let id = |id: &str| id.to_owned();
+        let card = |id: &str| {
+            let hand = by_hand.contains(&id);
+            hosted(id, if hand { "by hand" } else { text })
+        };
+        let ride = AttractionCard {
+            card: card("ride"),
+            lights: mtg_core::attraction::Lights::of([2, 6]),
+        };
+        let note = SeatDeck {
+            name: "Every zone".to_owned(),
+            format: "commander".to_owned(),
+            manual_cards: 0,
+            warnings: 0,
+        };
+        let deck = ChosenDeck::led(
+            vec![id("a"), id("b")],
+            vec![card("a"), card("b")],
+            vec![id("lead")],
+            vec![card("lead")],
+            note,
+        );
+        deck.and_then(|deck| deck.with_companion(id("friend"), card("friend")))
+            .and_then(|deck| deck.with_attractions(vec![(id("ride"), ride)]))
+            .and_then(|deck| deck.with_contraptions(vec![(id("gear"), card("gear"))]))
+            .and_then(|deck| deck.with_stickers(vec![(id("sheet"), card("sheet"))]))
+            // An earned card is never one its owner plays by hand.
+            .and_then(|deck| deck.with_satchel(&[(id("a"), hosted("a", text))]))
+            .unwrap()
+            .with_by_hand(by_hand.iter().map(|id| (*id).to_owned()).collect())
+    }
+
+    /// The seat's cards as a resumed game builds them from the recipe, when every card's automatic definition is `text`'s.
+    fn rebuilt(deck: &ChosenDeck, text: &str) -> DeckFingerprint {
+        let ids = ["a", "b", "lead", "friend", "ride", "gear", "sheet"];
+        let hosting = |text: &str| ids.map(|id| (id.to_owned(), hosted(id, text)));
+        let catalog = crate::recipe::Catalog::new(hosting(text)).with_by_hand(hosting("by hand"));
+        let recipe = crate::recipe::GameRecipe::normal(1, [deck.reference().clone()]);
+        let seats = recipe.resolve(&catalog).unwrap();
+        seats[0].fingerprint().unwrap()
+    }
+
+    #[rstest::rstest]
+    fn the_fingerprint_of_a_deck_is_the_one_its_recipe_rebuilds(
+        #[values(FormatKind::Normal, FormatKind::Commander)] format: FormatKind,
+        #[values(&[], &["a"], &["lead", "ride", "gear"])] by_hand: &[&str],
+        #[values(false, true)] unified: bool,
+    ) {
+        let house = HouseRules::default();
+        let (mut deck, _) = deck_of_every_zone("one", by_hand).for_table(format, &house);
+        let mut text = "one";
+        if unified {
+            // Another seat plays every card on a draft of its own.
+            let hash = |id: &str| (id.to_owned(), "hash".to_owned());
+            let ids = ["a", "b", "lead", "friend", "ride", "gear", "sheet"];
+            let other = deck_of_every_zone("two", &[]).with_reads(ids.map(hash).into());
+            let mut seats = [other, deck];
+            unify_reads(&mut seats).unwrap();
+            let [_, own] = seats;
+            deck = own;
+            text = "two";
+        }
+        assert_eq!(*deck.fingerprint(), rebuilt(&deck, text));
+        for card in deck.cards().iter().chain(deck.commanders()) {
+            if by_hand.contains(&card.name.as_str()) {
+                assert_eq!(
+                    card.subtypes,
+                    hosted("a", "by hand").subtypes,
+                    "{}",
+                    card.name
+                );
+            }
+        }
     }
 
     #[test]

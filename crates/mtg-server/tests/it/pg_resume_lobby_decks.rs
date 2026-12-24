@@ -1,6 +1,6 @@
 //! Goal: a lobby whose seats hold decks of oracle ids (precons, a stored Commander deck, a Delves fight's heroes and boss)
 //! comes back after a restart with every seat on its deck and the name the table was told: Ready starts it under the
-//! recipe it was made with, which the start leaves as it is, and the started game comes back after another restart. A deck a seat chooses in the lobby is stored at once and the lobby comes back on it.
+//! recipe it was made with, which the start leaves as it is, and the started game comes back after another restart. A deck a seat chooses in the lobby is stored at once and the lobby comes back on it, and a seat given back after the restart never keeps the list of the player who left.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::pg_delve_forfeit::fight_run;
@@ -178,4 +178,40 @@ async fn a_deck_chosen_in_the_lobby_is_stored_at_once_and_kept_by_a_restart(pool
     let (after, status) = record(&pool, &game).await;
     assert_eq!(status, RecordStatus::Running);
     assert_eq!(after, stored, "the game starts under the stored choices");
+}
+
+#[sqlx::test(migrations = false)]
+async fn a_seat_given_back_after_a_restart_keeps_no_list_of_the_player_who_left(pool: PgPool) {
+    let server = pg_commander::start(&pool).await;
+    let ann = register(server.addr, "ann", PASSWORD).await;
+    let bo = register(server.addr, "bob", PASSWORD).await;
+    let own = store(&server, &bo, &led_by("Questing Beast")).await;
+    let seats = [
+        json!({"name": "Ann", "deck": on(BEAR)}),
+        json!({"name": "Open"}),
+    ];
+    let (game, _) = ann.create_game(server.addr, &create_body(&seats, 1)).await;
+    let join = format!("/api/games/{game}/join");
+    let told = async |server: &TestServer| {
+        let leaders = listed_leaders(server, &game).await;
+        leaders.into_iter().find(|(seat, _)| *seat == 1)
+    };
+    let his = Some((1, "Questing Beast".to_owned()));
+    let reply = bo
+        .post(server.addr, &join, &json!({ "deck": own }).to_string())
+        .await;
+    assert_eq!(reply.status, 200, "{}", reply.text());
+    assert_eq!(told(&server).await, his);
+
+    let server = restart(server, &pool).await;
+    assert_eq!(told(&server).await, his, "Bob still sits on his deck");
+    let leave = format!("/api/games/{game}/leave");
+    assert_eq!(bo.post(server.addr, &leave, "").await.status, 204);
+    assert_eq!(told(&server).await, None);
+    let (stored, _) = record(&pool, &game).await;
+    assert!(
+        !stored.to_string().contains(&own) && stored["decks"][1]["kind"] == "demo",
+        "the recipe forgets it too: {}",
+        stored["decks"][1]
+    );
 }

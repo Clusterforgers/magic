@@ -152,6 +152,24 @@ impl IntoResponse for ApiError {
     }
 }
 
+/// Runs a request that changes something (any method but `GET`, `HEAD` and `OPTIONS`) in a task of its own, so a client
+/// that leaves before the answer never stops it halfway between the database, the registry and the table.
+pub(crate) async fn to_the_end(request: Request, next: Next) -> Response {
+    if matches!(
+        *request.method(),
+        Method::GET | Method::HEAD | Method::OPTIONS
+    ) {
+        return next.run(request).await;
+    }
+    match tokio::spawn(next.run(request)).await {
+        Ok(response) => response,
+        Err(error) => {
+            tracing::error!(%error, "a request ended without an answer");
+            ApiError::internal().into_response()
+        }
+    }
+}
+
 /// Refuses a request that changes something (any method but `GET`, `HEAD` and `OPTIONS`) when it
 /// comes from another site. Browsers always say where a page they ran came from, so this keeps a
 /// stranger's page from acting with a visitor's cookie; a request with no `Origin` is not from a

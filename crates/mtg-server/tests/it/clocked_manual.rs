@@ -1,4 +1,4 @@
-//! Goal: in a clocked game a manual action that changes a seat's pending decision issues it again under a new id with the deadline it had, so the clock is neither reset nor extended and the old id is stale; and a manual action sent while a replacement question holds a batch waits, sends nothing, and is applied once the question is answered, after the events it held.
+//! Goal: in a clocked game a manual action that changes a seat's pending decision issues it again under a new id with the deadline it had, so the clock is neither reset nor extended and the old id is stale; and a manual action sent while a replacement question holds a batch waits, sends nothing, and is applied once the question is answered, after the events it held, and a seat that sends more than `MAX_DEFERRED` of them has the rest refused.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -18,6 +18,7 @@ use mtg_server::{Dwell, EventStore, GameConfig, GameHandle, MemoryStore, Pace, s
 use mtg_testkit::cards::{forest, free_creature, instant};
 use mtg_testkit::corpus::card;
 use mtg_testkit::{Scenario, ready};
+use rstest::rstest;
 
 const RESPONSE: Duration = Duration::from_secs(10);
 
@@ -163,8 +164,14 @@ async fn a_changed_decision_of_the_same_seat_keeps_its_deadline() {
     );
 }
 
+#[rstest]
+#[case::one(1, 1)]
+#[case::a_flood(200, 16)]
 #[tokio::test(start_paused = true)]
-async fn a_manual_action_waits_for_a_replacement_question_and_follows_its_answer() {
+async fn a_manual_action_waits_for_a_replacement_question_and_follows_its_answer(
+    #[case] sent: usize,
+    #[case] kept: usize,
+) {
     // Two Furnaces of Rath under seat 1 double the damage to seat 1, which chooses the order of the two.
     let setup = Scenario::new(2)
         .at(2, 0, Step::DeclareAttackers)
@@ -223,9 +230,24 @@ async fn a_manual_action_waits_for_a_replacement_question_and_follows_its_answer
             delta: -1,
         },
     };
-    let received = poke(&handle, &mut clients, 0, life).await;
-    for messages in &received {
-        silent(messages);
+    for nth in 0..sent {
+        let received = poke(&handle, &mut clients, 0, life.clone()).await;
+        silent(&received[1]);
+        if nth < kept {
+            silent(&received[0]);
+        } else {
+            assert!(
+                matches!(
+                    received[0][..],
+                    [ServerMessage::Error {
+                        code: ErrorCode::BadMessage,
+                        ..
+                    }]
+                ),
+                "{:?}",
+                received[0]
+            );
+        }
     }
     assert_eq!(
         handle.status().await.unwrap(),
@@ -256,7 +278,7 @@ async fn a_manual_action_waits_for_a_replacement_question_and_follows_its_answer
         log.iter()
             .filter(|e| matches!(e, Event::ManualAction { .. }))
             .count(),
-        1,
-        "applied once"
+        kept,
+        "each applied once"
     );
 }

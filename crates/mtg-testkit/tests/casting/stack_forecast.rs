@@ -327,3 +327,38 @@ proptest! {
         agrees(&mut driver, &lines);
     }
 }
+
+#[rstest]
+#[case::a_table(40, true)]
+#[case::a_crowd(400, false)]
+fn a_sweep_is_forecast_until_the_board_is_past_a_quick_look(
+    #[case] creatures: usize,
+    #[case] told: bool,
+) {
+    let sweep = Arc::new(
+        CardDefinition::new("Sweep")
+            .with_type(CardType::Instant)
+            .with_mana_cost(cost(0, &[mtg_core::color::Color::Red]))
+            .with_rules(Ability::Spell {
+                targets: Vec::new(),
+                effects: vec![Effect::Destroy {
+                    what: Ref::Each(a_creature_of_any()),
+                    regenerate: true,
+                    bind: None,
+                }],
+            }),
+    );
+    let crowd = vec![ready(free_creature("Crowd", 1, 1)); creatures];
+    let table = Scenario::new(2)
+        .hand(0, [sweep])
+        .battlefield(0, lands())
+        .battlefield(1, crowd);
+    let mut driver = Driver::from_scenario(table).unwrap();
+    driver.cast("Sweep").unwrap();
+    let forecast = stack_forecast(driver.state());
+    assert_eq!(forecast.map(|lines| lines.len()), told.then_some(creatures));
+}
+
+fn a_creature_of_any() -> Selector {
+    Selector(vec![Pred::Type(CardType::Creature)])
+}

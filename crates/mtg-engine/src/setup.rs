@@ -282,33 +282,6 @@ impl GameSetup {
         self
     }
 
-    /// The setup with these scheme decks, one for each seat in table order.
-    #[must_use]
-    pub fn with_schemes(mut self, schemes: Vec<Vec<Arc<CardDefinition>>>) -> Self {
-        for (player, deck) in self.players.iter_mut().zip(schemes) {
-            player.schemes = deck;
-        }
-        self
-    }
-
-    /// The setup with every seat's schemes set in motion every `every` of its turns.
-    #[must_use]
-    pub fn with_scheme_every(mut self, every: u32) -> Self {
-        for player in &mut self.players {
-            player.scheme_every = every;
-        }
-        self
-    }
-
-    /// The setup with these leaders, one entry for each seat in table order.
-    #[must_use]
-    pub fn with_leaders(mut self, leaders: Vec<Option<PlayerId>>) -> Self {
-        for (player, leader) in self.players.iter_mut().zip(leaders) {
-            player.leader = leader;
-        }
-        self
-    }
-
     /// The setup with these companions, one entry for each seat in table order.
     #[must_use]
     pub fn with_companions(mut self, companions: Vec<Option<Arc<CardDefinition>>>) -> Self {

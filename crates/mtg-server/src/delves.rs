@@ -364,16 +364,9 @@ async fn sync_fight(app: &AppState, loaded: &mut Loaded) -> Result<(), ApiError>
     )
 }
 
-/// The cards of `names` from the card database, by oracle id, in order; a name the database lacks is left out.
-async fn cards_named(
-    app: &AppState,
-    names: &[String],
-) -> Result<Vec<(String, Arc<CardDefinition>)>, ApiError> {
-    Ok(cards_read(app, names).await?.0)
-}
-
-/// [`cards_named`] as a live game loads them: each card that runs on a draft (Read or Unverified) with the draft the
-/// game pins, so a resumed fight plays the same rules.
+/// The cards of `names` from the card database, by oracle id, in order (a name the database lacks is left out), as a live
+/// game loads them: each card that runs on a draft (Read or Unverified) with the draft the game pins, so a resumed fight
+/// plays the same rules.
 async fn cards_read(
     app: &AppState,
     names: &[String],
@@ -478,10 +471,11 @@ async fn hero_decks(
         };
         match resolve_as(app, deck_owner(loaded, at), &deck.id).await {
             Ok(chosen) => {
-                let added = cards_named(app, &hero.satchel).await?;
+                let (added, reads) = cards_read(app, &hero.satchel).await?;
                 let played = chosen
                     .without(&hero.lost)
-                    .and_then(|deck| deck.with_satchel(&added));
+                    .and_then(|deck| deck.with_satchel(&added))
+                    .map(|deck| deck.with_more_reads(reads));
                 decks.push(played.map_err(|error| {
                     tracing::error!(%error, "a hero's deck could not be fingerprinted");
                     ApiError::internal()
@@ -1194,8 +1188,11 @@ pub(crate) async fn act(
     let action: DelveAction = read_json(request).await?;
     let _turn = delves.turn.lock().await;
     let mut loaded = load(delves, id).await?;
-    let from = loaded.events.len();
+    let mut from = loaded.events.len();
     advance(&app, &mut loaded).await?;
+    // Kept before the action is judged: a refusal must not lose the game a fight was just made in.
+    save(delves, &loaded, from).await?;
+    from = loaded.events.len();
     let leaves = match action {
         DelveAction::Retreat => Some("The host retreated from the fight."),
         DelveAction::Abandon => Some("The host ended the run."),

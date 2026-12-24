@@ -147,7 +147,7 @@ describe('the log a Snapshot brings', () => {
     h.deliver(snapshot)
     h.deliver(batch(snapshot.seq, 4))
     const held = h.state().log
-    h.deliver({ type: 'Snapshot', seq: snapshot.seq + 4, state: base, log: events(0, 6) })
+    h.deliver({ type: 'Snapshot', seq: snapshot.seq + 4, state: base, log: events(snapshot.seq - 2, 6) })
     expect(h.state().log.slice(-4)).toEqual(held)
     expect(
       h
@@ -202,11 +202,16 @@ describe('a rewound Snapshot', () => {
     },
   )
 
-  it('replaces an event the page holds at a position the history covers, which an ordinary Snapshot keeps', () => {
+  it('replaces an event the page holds at a position where the history has another, as an ordinary Snapshot does', () => {
     const plain = started()
     plain.deliver(batch(snapshot.seq, 4))
     plain.deliver({ type: 'Snapshot', seq: snapshot.seq + 4, state: base, log: events(500, 2) })
-    expect(plain.state().log.at(-1)?.event).toEqual(events(snapshot.seq + 3, 1)[0])
+    expect(
+      plain
+        .state()
+        .log.slice(-2)
+        .map((entry) => entry.event),
+    ).toEqual(events(500, 2))
     const { h } = rewound(4, snapshot.seq + 4, 2)
     expect(
       h

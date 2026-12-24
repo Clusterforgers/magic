@@ -300,6 +300,7 @@ pub use decision::{Answer, Decision, DecisionKind, FaceOption};
 pub use engine::{Checkpoint, Engine, replay};
 pub use error::{EngineError, PreviewError};
 pub use events::Event;
+pub use faces::KeptReadings;
 pub use fold::apply_event;
 pub use mana_ability::mana_ways;
 pub use r281_mana_at_priority::{mana_announced, payment_mana, r281_at_priority};

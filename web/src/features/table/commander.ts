@@ -127,11 +127,6 @@ export function returnNoLabel(destination: CommanderDestination | null): string 
   return destination === null ? 'Leave it' : NO_LABEL[destination]
 }
 
-/** Whether `id` is one of the commanders any seat owns. */
-export function isCommander(players: readonly PlayerView[], id: number): boolean {
-  return players.some((player) => player.commanders?.some((commander) => commander.object === id) === true)
-}
-
 const WUBRG: readonly Color[] = ['White', 'Blue', 'Black', 'Red', 'Green']
 
 /** The colours a mana symbol of a cost shows; generic and colourless symbols show none. */

@@ -147,6 +147,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 ### Fail-soft resolution
 
 - A card in state `Read`, `Forge` or `Unverified` runs unproven rules ([cards-dsl.md](cards-dsl.md)). When a resolution step of a source with `read` returns a `ResolveError`, the engine keeps the folded steps, drops the rest and logs `AbilityLeftToTable {source, controller, text}` so the table finishes by hand. Other cards keep the `EngineError` for tests, except `Unsupported`, always left to the table.
+- `Engine::set_fail_soft` (the server's games) leaves every other failure to the table too: a resolution of any card that fails, whose events do not apply or that makes no progress in `MAX_INTERNAL_STEPS`, and a triggered ability that cannot be put on the stack. The log goes back to before the failed step first, and one answer leaves at most `MAX_GIVEN_UP` of them.
 
 ### By-hand lines
 
@@ -427,6 +428,7 @@ The turn is a fixed run of steps (`turn.rs`, `steps.rs`) with two queues (CR 500
 
 - It resolves on a copy with the real code and settles state-based actions, then compares.
 - None while something resolves, when nothing public changes, or when the result depends on more than public state: a question, randomness, a draw, a look, reveal or search, a card leaving a hand or library, a reorder, a turn-up.
+- None past `MAX_WORK` (events folded times permanents on the battlefield), so a sweep of a crowded table holds nobody up.
 - `Engine::preview_targets(seat, &answer)` (`engine/preview_targets.rs`) gives the same list for a spell's `ChooseTargets` answer.
 
 ### Counted amounts
@@ -446,6 +448,8 @@ A step that works out a variable amount says so: `StepDone.amounts` lists `Count
 - Fuzz: seeded bot games at 2, 3, 4 and 6 players over seeds `0..n`; `MTG_FUZZ_GAMES` sets n (`MTG_FUZZ_GAMES=500 cargo test -p mtg-testkit --test fuzz --test fuzz_mz`), `MTG_FUZZ_FROM` shifts them; `MTG_SEED_WORKERS` sets parallelism (one thread under `RUST_TEST_THREADS`).
 - `Watchdog` panics on runaway games with seed, turn, last answers and decks; bots stop casting above `CROWDED_TABLE` (300) permanents; `PlayOptions::runaway_fails` reports `FailureKind::Runaway` instead.
 - Smoke gate: `smoke.rs` plays one card in bot games at 2 and 4 seats (`smoke_card`, [cards-dsl.md](cards-dsl.md)).
+- A pass keeps the counts it makes (`layers/counts.rs`): "for each enchantment you control" on every Aura is counted once until an effect writes a trait the count reads, and "shares a creature type with it" once per set of kinds. Selectors that read anything but the layers are counted each time.
+- `GameState::keep_readings` holds what is worked out of one state (a player's mana, what a spell on the stack counts) while a caller reads it for several viewers.
 - Crowded tables: layers, `block_options`, attachments and trigger detection (`Watchers`) must not scan per permanent; `crowded_turn.rs` bounds it.
 - `RandomBot::new` keeps choices fixed because seeded fixtures replay its games; `with_partial_payments` and `with_symbol_choices` opt into more.
 - Independent checks: payments against an exhaustive search, the forecast against bot games, colour identity against Scryfall, replay at every point against the live hash (`pipeline_log.rs`).

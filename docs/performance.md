@@ -47,6 +47,16 @@ How many CPU seconds the seeded bot games of `mtg-testkit` take; most of a game 
 - Bounds: `crates/mtg-engine/src/mana_scale_tests.rs` (60 and 120 sources of every kind), `web/src/features/table/prompt/paymentScale.test.tsx` and `web/e2e/pay-crowd.spec.ts` (`?prompt=pay-crowd`, `pay-crowd-120`; the pay step opens in under 1 s at 2 and 4 seats, 1400 and 390 wide).
 - Rules: permanents alike are one choice in every payment search; a payment stops growing once it has more parts than mana to use; the client tries the greedy payment first, caches its answers per decision, adds at most four sources that cost mana and gives the benefit of the doubt after 60 payments; the engine answers affordability from one-mana sources first and refuses at once a cost above everything the sources make.
 
+## Crowded boards
+
+What a game costs on boards past anything a table reaches by hand (`mtg_testkit::stress`): counts of the whole board on every permanent, a sweep of hundreds of tokens under sixteen Coats of Arms, hundreds of triggers at once, a stack of sixty questions, copies of copies, an Aura on every creature.
+
+- Method: `cargo run --release -p mtg-protocol --example stress_table all 200 20` plays 20 answers with 4 seats of 200 permanents each and prints the mean and the slowest of every stage; batches are those of all four seats and a spectator. `BOTS=6` adds a Very Hard bot told to stop after 0.5 s.
+- Measurement (4 cores, half of them busy; mean and slowest answer, slowest batches, catch-up of a seat that joins, at 200 permanents a seat): mixed 92 and 285 ms, 404 ms, 1.4 s; tokens 186 ms and 3.5 s (the sweep), 3.4 s, 3.0 s; triggers 69 ms and 1.1 s (30,605 events), 228 ms, 247 ms; stack 1 and 2 ms, 24 ms, 52 ms; copies 59 and 212 ms, 241 ms, 1.6 s; Auras 13 and 63 ms, 220 ms, 195 ms. The view of one seat takes at most 52 ms. Memory peaks at 430 MB, 890 MB with the 30,605 events. At 400 a seat the mixed board takes 476 ms and 1.5 s, 1.1 s and 4.3 s. A Very Hard bot stops at most 1.6 s after its time.
+- Rules: a pass over the layers keeps the counts it makes and the sets its effects apply to until an effect writes what they read; what is worked out of one state is kept for all viewers of a batch; a tax and a chapter ability are looked up at the permanents that have them; the stack forecast gives up past `MAX_WORK` ([engine.md](engine.md), Continuous effects, Stack forecast).
+- Limits: a sweep works the layers out once for each death, so 680 deaths under sixteen Coats of Arms take several seconds; one action that sets off 30,000 events makes a message of 18 MB. The server gives a game's work up at its limit ([server.md](server.md), Game work) and the state before the action holds.
+- Bound: `crates/mtg-protocol/tests/it/crowded_boards.rs` holds every stage on all six boards under a third of that limit in a debug build and restores each game; `crates/mtg-engine/src/layers/crowd.rs` holds the kept counts and sets equal to those made afresh.
+
 ## Game log commits
 
 How long a move waits for its event append to be stored.

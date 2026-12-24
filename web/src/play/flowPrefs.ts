@@ -228,10 +228,12 @@ function isDefault(prefs: FlowPrefs): boolean {
 
 /** Whether `a` and `b` pin the same stops, in any order. */
 function sameStops(a: readonly Stop[], b: readonly Stop[]): boolean {
-  return (
-    a.length === b.length &&
-    a.every((stop) => b.some((other) => other.side === stop.side && other.step === stop.step))
-  )
+  return a.length === b.length && a.every((stop) => b.some((other) => sameStop(stop, other)))
+}
+
+/** Whether `a` and `b` stand at the same step of the same side. */
+export function sameStop(a: Stop, b: Stop): boolean {
+  return a.side === b.side && a.step === b.step
 }
 
 /**
@@ -313,7 +315,7 @@ export function resetFlowPrefs(): void {
   replacedListeners.clear()
 }
 
-/** Whether the default stops were already given to `game`; the first call for a game also notes that they now are. */
+/** Whether the default stops were not yet given to `game`; the first call for a game also notes that they now are. */
 function firstWelcome(game: string): boolean {
   const raw = parseJson(readItem(APPLIED_KEY))
   const games = Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : []
@@ -334,21 +336,34 @@ export interface WelcomeFacts {
   fullControl?: FullControlMode
 }
 
+/** Whether a seat takes the default stops at this `Welcome`: this browser's first of the game, with no stop held yet. */
+export function takesDefaultStops(welcome: Pick<WelcomeFacts, 'game' | 'stops'>): boolean {
+  return firstWelcome(welcome.game) && welcome.stops.length === 0
+}
+
+/** The requests that turn the lasting stops `from` into `to`. */
+export function stopRequests(from: readonly Stop[], to: readonly Stop[]): ClientMessage[] {
+  const without = (stops: readonly Stop[], others: readonly Stop[]) =>
+    stops.filter((stop) => !others.some((other) => sameStop(stop, other)))
+  return [
+    ...without(from, to).map(({ side, step }) => ({ side, step, on: false })),
+    ...without(to, from).map(({ side, step }) => ({ side, step, on: true })),
+  ].map((stop) => ({ type: 'SetStop', ...stop, keep: true }))
+}
+
 /** What the server holds for a seat that the settings of the preferences compare against. */
 export type HeldSettings = Omit<WelcomeFacts, 'game' | 'stops'>
 
 /**
- * The requests that bring the server in line with the preferences at a `Welcome`: the default stops once per game,
- * the first time this browser joins it and only while the seat holds none, then the settings (`settingRequests`).
+ * The requests that bring the server in line with the preferences at a `Welcome`: the default stops when the
+ * seat takes them (`takesDefaultStops`), then the settings (`settingRequests`).
  */
-export function welcomeRequests(welcome: WelcomeFacts, prefs: FlowPrefs = flowPrefs()): ClientMessage[] {
-  const requests: ClientMessage[] = []
-  const first = firstWelcome(welcome.game)
-  if (first && welcome.stops.length === 0) {
-    for (const { side, step } of prefs.defaultStops)
-      requests.push({ type: 'SetStop', side, step, on: true, keep: true })
-  }
-  return [...requests, ...settingRequests(welcome, prefs)]
+export function welcomeRequests(
+  welcome: WelcomeFacts,
+  prefs: FlowPrefs = flowPrefs(),
+  takes: boolean = takesDefaultStops(welcome),
+): ClientMessage[] {
+  return [...(takes ? stopRequests([], prefs.defaultStops) : []), ...settingRequests(welcome, prefs)]
 }
 
 /**

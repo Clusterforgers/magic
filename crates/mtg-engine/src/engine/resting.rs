@@ -27,6 +27,7 @@ impl Engine {
             passes: self.passes.clone(),
             dropped: Vec::new(),
             rewind_on_cancel: self.rewind_on_cancel,
+            fail_soft: self.fail_soft,
             watch: self.watch.clone(),
             looping: self.looping,
         }

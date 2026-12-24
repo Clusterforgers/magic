@@ -336,3 +336,4 @@ unplayable::the_reasons_and_the_offer_cover_the_command_zone
 rework_warrens_a::a_level_five_fight_never_loops
 relic_cards::every_relic_plays_a_real_fight
 rework_warrens_b::a_real_fight_at_level_v_plays_on
+crowded_boards::a_crowded_board_never_holds_the_table

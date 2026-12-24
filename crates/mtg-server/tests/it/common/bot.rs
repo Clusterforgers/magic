@@ -33,6 +33,10 @@ pub struct Bot {
     brain: RandomBot,
     /// An answer decided but not sent (see `drive`), repeated when the same decision shows up again.
     held: Option<(Decision, Answer)>,
+    /// Gives a question it is asked twice the answer it gave before, as a person does.
+    pub steady: bool,
+    /// The last question it answered, by its id.
+    given: Option<Box<(DecisionId, Answer)>>,
     /// Concede instead of answering the n-th decision (counting from 1).
     pub concede_at: Option<usize>,
     /// Ask for this yield each time the bot would pass priority, instead of passing.
@@ -56,6 +60,8 @@ pub struct Bot {
     /// The log names of every snapshot it was sent, in the same order.
     pub snapshot_names: Vec<Vec<LogName>>,
     pub errors: Vec<(ErrorCode, String)>,
+    /// The last answer sent, for a test that sends it again.
+    pub sent: Option<Box<ClientMessage>>,
 }
 
 /// What a bot saw by the time the game ended.
@@ -96,6 +102,9 @@ impl Bot {
             snapshot_logs: Vec::new(),
             snapshot_names: Vec::new(),
             errors: Vec::new(),
+            sent: None,
+            steady: false,
+            given: None,
         }
     }
 
@@ -234,8 +243,16 @@ impl Bot {
                 );
                 answer
             }
-            None => self.brain.choose(&decision),
+            None => match self
+                .given
+                .take()
+                .filter(|given| self.steady && given.0 == id)
+            {
+                Some(given) => given.1,
+                None => self.brain.choose(&decision),
+            },
         };
+        self.given = Some(Box::new((id, answer.clone())));
         if allow {
             // Resolving an empty stack would end at once, so a client asks for it only over a spell.
             if let (Some(until), Answer::Priority(PriorityAction::Pass)) =
@@ -252,6 +269,7 @@ impl Bot {
                 decision: id,
                 answer,
             };
+            self.sent = Some(Box::new(message.clone()));
             handle.send(self.seat, message).await.unwrap();
         } else {
             self.held = Some((decision, answer));

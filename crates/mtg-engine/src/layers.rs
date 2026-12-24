@@ -42,6 +42,7 @@ use crate::state::GameState;
 use crate::text_change::TextWord;
 use crate::zones::Zone;
 
+pub(crate) mod counts;
 mod picked;
 mod reads;
 
@@ -665,6 +666,8 @@ pub(crate) struct LayersCache {
     faced: Mutex<BTreeMap<(ObjectId, Option<u8>), Slot>>,
     /// The objects whose abilities may work where they are (`card_facts::working`), listed from this state's layers.
     working: OnceLock<Box<[ObjectId]>>,
+    /// The permanents whose rules add sacrifices to costs (`r110_sacrifice_tax`), listed from this state's layers.
+    levies: OnceLock<Box<[ObjectId]>>,
 }
 
 /// The layers of one state, filled when first read.
@@ -680,7 +683,7 @@ impl LayersCache {
     pub(crate) fn reset_if_built(&mut self) {
         let faced = self.faced.get_mut().map_or(true, |faced| !faced.is_empty());
         let built = self.derived.get().is_some() || self.bare.get().is_some();
-        if built || faced || self.working.get().is_some() {
+        if built || faced || self.working.get().is_some() || self.levies.get().is_some() {
             self.reset();
         }
     }
@@ -744,6 +747,22 @@ impl GameState {
             .as_ref()
             .into()
     }
+
+    /// The permanents `find` lists of this state, kept for as long as the layers are: the sources of a rule that every
+    /// mana ability asks for. Listed afresh while a pass or a count of it is under way.
+    pub(crate) fn levying(
+        &self,
+        find: impl Fn(&GameState) -> Vec<ObjectId>,
+    ) -> std::borrow::Cow<'_, [ObjectId]> {
+        if !settled() {
+            return find(self).into();
+        }
+        self.layers
+            .levies
+            .get_or_init(|| find(self).into_boxed_slice())
+            .as_ref()
+            .into()
+    }
 }
 
 /// Whether an event leaves what the layers make of the permanents as it was: who has priority, the mana pool, the order
@@ -782,6 +801,8 @@ pub(crate) fn r5523_moves_mana(event: &Event) -> bool {
 pub(crate) struct View<'a> {
     base: &'a BTreeMap<ObjectId, Held>,
     over: Option<&'a BTreeMap<ObjectId, Held>>,
+    /// The counts the pass has made of `base`; none while a trial changes some of it.
+    pub(crate) counts: Option<&'a counts::Counts>,
 }
 
 impl<'a> View<'a> {
@@ -790,6 +811,7 @@ impl<'a> View<'a> {
         View {
             base: &layers.held,
             over: None,
+            counts: None,
         }
     }
 
@@ -1127,6 +1149,8 @@ struct Pass<'a> {
     /// The static abilities of the cards outside the battlefield that work where their cards are, with their holders and
     /// zones, in object order: read once for every layer of the pass.
     elsewhere: Vec<(ObjectRef, ZoneKind, HeldAbility)>,
+    /// The counts made of the permanents as they are now.
+    counts: counts::Counts,
 }
 
 /// The static abilities of the cards of `state` outside the battlefield that work where their cards are (`Pass::elsewhere`).
@@ -1298,6 +1322,7 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
         started: BTreeMap::new(),
         done: BTreeSet::new(),
         elsewhere: statics_elsewhere(state),
+        counts: counts::Counts::default(),
     };
     for layer in LAYERS {
         pass.run(Some(layer));
@@ -1324,6 +1349,8 @@ impl<'a> Pass<'a> {
     /// Applies the effects of one layer (none: the restrictions, which come last), one at a time, each chosen again
     /// from what is left once the one before has applied (CR 613.8c).
     fn run(&mut self, layer: Option<Layer>) {
+        // What the pass itself changes between two layers is not told to the counts.
+        self.counts.clear();
         if layer == Some(Layer::Ability) {
             self.apply_keyword_counters();
         }
@@ -1725,7 +1752,7 @@ impl<'a> Pass<'a> {
             } else {
                 false
             };
-            let each = |selector: &mtg_cards::refs::Selector| -> BTreeSet<ObjectId> {
+            let found = |selector: &mtg_cards::refs::Selector| -> BTreeSet<ObjectId> {
                 let zones = ep22_zones_named(selector);
                 view.iter()
                     .filter(|(id, held)| {
@@ -1736,6 +1763,10 @@ impl<'a> Pass<'a> {
                     })
                     .map(|(id, _)| id)
                     .collect()
+            };
+            let each = |selector: &mtg_cards::refs::Selector| match view.counts {
+                Some(counts) => counts.chosen(selector, controller, || found(selector)),
+                None => found(selector),
             };
             let chosen: BTreeSet<ObjectId> = match affected {
                 Ref::This => BTreeSet::from([cand.holder.id]),
@@ -1784,6 +1815,7 @@ impl<'a> Pass<'a> {
         let view = View {
             base: &self.held,
             over: None,
+            counts: Some(&self.counts),
         };
         let Some(foot) = self.footprint(view, cand) else {
             return false;
@@ -1815,6 +1847,7 @@ impl<'a> Pass<'a> {
                 });
         }
         let exchanged = self.r612_text_boxes(&foot);
+        self.counts.written(writes_of(cand));
         for id in &foot.set {
             if kept.contains(id) {
                 continue;
@@ -1954,6 +1987,7 @@ impl<'a> Pass<'a> {
         let now = View {
             base: &self.held,
             over: None,
+            counts: Some(&self.counts),
         };
         // What each effect does now, worked out when something is found that could change it.
         let mut before: Vec<Option<Option<Foot>>> = vec![None; n];
@@ -1988,6 +2022,7 @@ impl<'a> Pass<'a> {
             let after_b = View {
                 base: &self.held,
                 over: Some(&changed),
+                counts: None,
             };
             for a in readers {
                 let was = before[a].get_or_insert_with(|| self.footprint(now, &waiting[a]));

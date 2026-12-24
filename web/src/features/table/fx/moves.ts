@@ -76,9 +76,6 @@ export interface Moves {
   readonly marks: readonly MoveMark[]
 }
 
-/** No moves and no marks. */
-export const NO_MOVES: Moves = { moves: [], marks: [] }
-
 /** The place of a zone; a shared zone (exile, the battlefield) belongs to `seat`. */
 export function placeOf(zone: Zone, seat: PlayerId, object?: ObjectId): FxPlace {
   const at = object === undefined ? {} : { object }

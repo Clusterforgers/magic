@@ -1,5 +1,6 @@
 //! The public driver: advance until a player must decide, then validate and apply answers.
 
+mod give_up;
 mod loop_run;
 mod preview_targets;
 mod resting;
@@ -115,6 +116,8 @@ pub struct Engine {
     dropped: Vec<(usize, Vec<Event>)>,
     /// Whether backing out of a cast also undoes the mana tapped for it, cutting the log ([`Engine::set_rewind_on_cancel`]).
     rewind_on_cancel: bool,
+    /// Whether what cannot be run is left to the table whoever wrote its card ([`Engine::set_fail_soft`]).
+    fail_soft: bool,
     /// The priority points of the step, watched for loops (`loops`).
     watch: crate::loops::Watch,
     /// A shortcut is running its iterations: answers are not watched.
@@ -150,6 +153,7 @@ impl Engine {
             passes: Vec::new(),
             dropped: Vec::new(),
             rewind_on_cancel: false,
+            fail_soft: false,
             watch: crate::loops::Watch::default(),
             looping: false,
         };
@@ -411,7 +415,13 @@ impl Engine {
         if back.is_some() {
             self.pending = back;
         }
-        let result = self.run(outcome, player).and_then(|()| {
+        // The answer to a question of the replacement step goes on with a batch the game itself proposed.
+        let proposed = self.held.is_some();
+        let ran = match self.run(outcome, player) {
+            Err(error) if proposed => self.give_up(mark, None, error),
+            ran => ran,
+        };
+        let result = ran.and_then(|()| {
             if let (Some(given), Some(pending)) = (announced, self.pending.as_mut()) {
                 pending.note(given);
             }
@@ -494,6 +504,7 @@ impl Engine {
         rebuilt.dropped = std::mem::take(&mut self.dropped);
         rebuilt.dropped.push((from, cut));
         rebuilt.rewind_on_cancel = self.rewind_on_cancel;
+        rebuilt.fail_soft = self.fail_soft;
         rebuilt.last = self.last.take();
         rebuilt.mana_run = Some(crate::mana_undo::without(&run, index));
         *self = rebuilt;
@@ -646,6 +657,7 @@ impl Engine {
         let cut = self.events.split_off(from);
         rebuilt.dropped = std::mem::take(&mut self.dropped);
         rebuilt.rewind_on_cancel = self.rewind_on_cancel;
+        rebuilt.fail_soft = self.fail_soft;
         rebuilt.dropped.push((from, cut));
         *self = rebuilt;
         Ok(self.events[from..].to_vec())
@@ -1226,57 +1238,86 @@ impl Engine {
         Ok((start, replay(&self.setup, &self.events[..start])?))
     }
 
-    /// Runs the game until a decision is needed or the game ends.
+    /// Runs the game until a decision is needed or the game ends, leaving to the table what cannot be run
+    /// ([`Engine::set_fail_soft`]).
     fn advance(&mut self) -> Result<(), EngineError> {
-        for _ in 0..MAX_INTERNAL_STEPS {
-            // A batch waits for the answer to a question of the replacement step: that question is the decision.
-            if self.held.is_some() {
+        for _ in 0..give_up::MAX_GIVEN_UP {
+            let Err((mark, trigger, error)) = self.advance_steps() else {
                 return Ok(());
-            }
-            if let Some(pending) = self.pending.as_mut() {
-                pending.settle(&self.state);
-                let touched = pending.touched;
-                match announce(&self.state, pending) {
-                    Next::Ask(decision) => {
-                        self.set_decision(Some(decision));
-                        return Ok(());
-                    }
-                    // A manual action may have left a cost that no longer applies (a source tapped, a card gone).
-                    Next::Commit(events) if touched && !applies(&self.state, &events) => {
-                        self.drop_pending()?;
-                    }
-                    Next::Commit(events) => {
-                        let events = noted(self.pending.take(), events);
-                        self.commit(events)?;
-                    }
-                    Next::Drop => self.drop_pending()?,
-                }
-                continue;
-            }
-            // The mana ability activated during a payment has resolved: the payment is asked again (CR 601.2g).
-            if self.state.resolving().is_none()
-                && let Some(paused) = self.paused.take()
-            {
-                self.pending = Some(*paused);
-                continue;
-            }
-            match next(&self.state) {
-                Progress::Decide(decision) => {
-                    self.set_decision(Some(decision));
-                    return Ok(());
-                }
-                Progress::Done => {
-                    self.set_decision(None);
-                    return Ok(());
-                }
-                Progress::Put(pending) => self.pending = Some(*pending),
-                Progress::Events(events) => self.commit(events)?,
-                // The answers a step took before a manual action may no longer fit: the step is asked again.
-                Progress::Fail(_) if self.manual_in_step() => self.ask_step_again()?,
-                Progress::Fail(error) => return Err(error),
+            };
+            self.give_up(mark, trigger.as_deref(), error)?;
+        }
+        self.advance_steps().map_err(|(_, _, error)| error)
+    }
+
+    /// The steps of [`advance`](Engine::advance); a failure says where the log stood before the step that failed and which
+    /// triggered ability it was putting on the stack.
+    fn advance_steps(&mut self) -> Result<(), give_up::Failure> {
+        for _ in 0..MAX_INTERNAL_STEPS {
+            let mark = self.events.len();
+            let trigger = self.trigger_being_put();
+            match self.advance_step() {
+                Ok(true) => return Ok(()),
+                Ok(false) => {}
+                Err(error) => return Err((mark, trigger, error)),
             }
         }
-        Err(EngineError::Stalled(MAX_INTERNAL_STEPS))
+        Err((
+            self.events.len(),
+            None,
+            EngineError::Stalled(MAX_INTERNAL_STEPS),
+        ))
+    }
+
+    /// One step towards the next decision; true once a decision is asked or the game is over.
+    fn advance_step(&mut self) -> Result<bool, EngineError> {
+        // A batch waits for the answer to a question of the replacement step: that question is the decision.
+        if self.held.is_some() {
+            return Ok(true);
+        }
+        if let Some(pending) = self.pending.as_mut() {
+            pending.settle(&self.state);
+            let touched = pending.touched;
+            match announce(&self.state, pending) {
+                Next::Ask(decision) => {
+                    self.set_decision(Some(decision));
+                    return Ok(true);
+                }
+                // A manual action may have left a cost that no longer applies (a source tapped, a card gone).
+                Next::Commit(events) if touched && !applies(&self.state, &events) => {
+                    self.drop_pending()?;
+                }
+                Next::Commit(events) => {
+                    let events = noted(self.pending.take(), events);
+                    self.commit(events)?;
+                }
+                Next::Drop => self.drop_pending()?,
+            }
+            return Ok(false);
+        }
+        // The mana ability activated during a payment has resolved: the payment is asked again (CR 601.2g).
+        if self.state.resolving().is_none()
+            && let Some(paused) = self.paused.take()
+        {
+            self.pending = Some(*paused);
+            return Ok(false);
+        }
+        match next(&self.state) {
+            Progress::Decide(decision) => {
+                self.set_decision(Some(decision));
+                return Ok(true);
+            }
+            Progress::Done => {
+                self.set_decision(None);
+                return Ok(true);
+            }
+            Progress::Put(pending) => self.pending = Some(*pending),
+            Progress::Events(events) => self.commit(events)?,
+            // The answers a step took before a manual action may no longer fit: the step is asked again.
+            Progress::Fail(_) if self.manual_in_step() => self.ask_step_again()?,
+            Progress::Fail(error) => return Err(error),
+        }
+        Ok(false)
     }
 
     /// Sets the payment under way aside and begins `player`'s activation of the mana ability `ability` (CR 601.2g); the

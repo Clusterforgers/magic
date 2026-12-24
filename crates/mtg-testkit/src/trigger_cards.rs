@@ -113,13 +113,6 @@ pub mod when {
         }
     }
 
-    /// "Whenever a creature attacks".
-    pub fn any_creature_attacks() -> TriggerPattern {
-        TriggerPattern::Attacks {
-            what: Selector(vec![Pred::Type(CardType::Creature)]),
-        }
-    }
-
     /// "Whenever an opponent casts a spell".
     pub fn opponent_casts() -> TriggerPattern {
         TriggerPattern::SpellCast {

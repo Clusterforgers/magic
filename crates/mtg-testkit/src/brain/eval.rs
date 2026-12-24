@@ -355,13 +355,6 @@ fn team_terms(seen: &Seen<'_>, bodies: &[Body]) -> BTreeMap<u32, TeamTerms> {
     teams
 }
 
-/// What `player` has apart from life: cards in hand, permanents and mana sources.
-pub fn player_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
-    let mut terms = TeamTerms::default();
-    add_standing(seen, player, bodies, &mut terms);
-    terms.score(&Weights::NORMAL)
-}
-
 /// Adds `player`'s cards in hand, permanents and mana sources to `terms`.
 fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut TeamTerms) {
     terms.cards += count(seen.hand_size(player).min(8));

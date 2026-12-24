@@ -57,6 +57,33 @@ pub(crate) fn r111_mana_tax(
         .collect()
 }
 
+/// Whether the ability adds sacrifices to costs.
+fn levies(ability: &Ability) -> bool {
+    matches!(
+        ability,
+        Ability::Rule {
+            rule: GameRule::R110SacrificeTax { .. },
+            ..
+        }
+    )
+}
+
+/// The permanents with an ability that adds sacrifices to costs.
+fn levying(state: &GameState) -> Vec<ObjectId> {
+    let mut found = Vec::new();
+    for id in state.zone(Zone::Battlefield).iter().copied() {
+        let Some(holder) = state.object(id) else {
+            continue;
+        };
+        let mut any = false;
+        each_ability_of(state, holder, |_, ability| any |= levies(ability));
+        if any {
+            found.push(id);
+        }
+    }
+    found
+}
+
 /// What each rule that applies to `taxed` sacrifices and how many times.
 fn r111_taxes(state: &GameState, taxed: R110Taxed<'_>) -> Vec<(Selector, u32)> {
     let (object, printed) = match taxed {
@@ -75,27 +102,21 @@ fn r111_taxes(state: &GameState, taxed: R110Taxed<'_>) -> Vec<(Selector, u32)> {
         return Vec::new();
     };
     let mut parts = Vec::new();
-    for id in state.zone(Zone::Battlefield).iter().copied() {
+    for id in state.levying(levying).iter().copied() {
         let Some(holder) = state.object(id) else {
             continue;
         };
-        let mut levies = Vec::new();
+        let mut held = Vec::new();
         each_ability_of(state, holder, |_, ability| {
-            if matches!(
-                &**ability,
-                Ability::Rule {
-                    rule: GameRule::R110SacrificeTax { .. },
-                    ..
-                }
-            ) {
-                levies.push(Arc::clone(ability));
+            if levies(ability) {
+                held.push(Arc::clone(ability));
             }
         });
-        if levies.is_empty() {
+        if held.is_empty() {
             continue;
         }
         let controller = controller_of_object(state, holder);
-        for ability in levies {
+        for ability in held {
             let Ability::Rule {
                 rule:
                     GameRule::R110SacrificeTax {

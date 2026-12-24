@@ -130,3 +130,36 @@ export function dueLinesAfter(
   }
   return held
 }
+
+/** What a snapshot says of the game's course: its position, its latest events, and whether it cut the log back. */
+export interface SnapshotCourse {
+  seq: number
+  history: readonly EventView[]
+  rewound: boolean
+}
+
+/**
+ * The seat's due lines after a snapshot, given `lines` as the page held them at `seen` (null for a page that held no game
+ * yet): the events the page has not met count as [`dueLinesAfter`]. A log that was cut back only takes lines away, those
+ * its history no longer has, so a line marked done never comes back. Pure.
+ */
+export function dueLinesAtSnapshot(
+  lines: readonly DueLine[],
+  { seq, history, rewound }: SnapshotCourse,
+  seen: number | null,
+  seat: PlayerId | null,
+  before: Objects,
+  after: Objects,
+): readonly DueLine[] {
+  if (seen === null) return dueLinesAfter(lines, history, seat, before, after)
+  if (!rewound && seq >= seen) {
+    const start = seq - history.length
+    return dueLinesAfter(lines, history.slice(Math.max(0, seen - start)), seat, before, after)
+  }
+  const standing = dueLinesAfter([], history, seat, before, after).map((line) => line.text)
+  return lines.filter((line) => {
+    const at = standing.indexOf(line.text)
+    if (at >= 0) standing.splice(at, 1)
+    return at >= 0
+  })
+}

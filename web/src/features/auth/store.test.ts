@@ -1,9 +1,11 @@
-// Goal: the sign-in store moves between loading, signed in, signed out and unavailable exactly as the server's answers say, a failed sign-in never lets anyone in, a sign-out clears the user and the games, answers for an old question never overwrite a newer state, a failed game leaves the list when the server removes it and stays when it cannot, no password is ever kept, the server is asked once whether registering is open, and the admin's list and form follow the admin flag the server gives and take it back when the server does.
+// Goal: the lists of one account are never shown to the next one in the same tab; the sign-in store moves between loading, signed in, signed out and unavailable exactly as the server's answers say, a failed sign-in never lets anyone in, a sign-out clears the user and the games, answers for an old question never overwrite a newer state, a failed game leaves the list when the server removes it and stays when it cannot, no password is ever kept, the server is asked once whether registering is open, and the admin's list and form follow the admin flag the server gives and take it back when the server does.
 import { describe, expect, it, vi } from 'vitest'
 import { AccountError } from '@/net/accounts'
 import { authError, idOf, listed, startAccounts } from '@/test-utils/accountsServer'
 import type { AccountsScript } from '@/test-utils/accountsServer'
 import { jsonResponse } from '@/test-utils/fakeFetch'
+import { deckItem } from '@/features/decks/fakeDecks'
+import { cachedDecks, cachedPrecons } from '@/net/listCache'
 import { createAuthStore, NO_ACCOUNTS, NO_GAMES, offlineAccounts } from './store'
 
 const ADA = { username: 'Ada_L', password: 'correct horse battery' }
@@ -671,5 +673,28 @@ describe("the admin's accounts", () => {
     await state().loadAccounts()
     await state().logout()
     expect(state()).toMatchObject({ status: 'signed-out', user: null, accounts: NO_ACCOUNTS })
+  })
+})
+
+describe('the lists a deck chooser opens with', () => {
+  it('are read again for the next account, and stay for the same one', async () => {
+    const { state } = setup({ users: { [ADA.username]: ADA.password, [NEW.username]: NEW.password } })
+    const decks = {
+      list: vi.fn(async () => [deckItem({ id: 'd', name: state().user?.username ?? 'nobody' })]),
+    }
+    const precons = { list: vi.fn(async () => ({ precons: [], judging: false })) }
+    const names = async () => (await cachedDecks(decks)).map((deck) => deck.name)
+    await state().login(ADA)
+    expect(await names()).toEqual([ADA.username])
+    await cachedPrecons(precons)
+    await state().login(ADA)
+    expect(await names()).toEqual([ADA.username])
+    expect(decks.list).toHaveBeenCalledTimes(1)
+    await state().logout()
+    await state().login(NEW)
+    expect(await names()).toEqual([NEW.username])
+    // The precons belong to nobody.
+    await cachedPrecons(precons)
+    expect(precons.list).toHaveBeenCalledTimes(1)
   })
 })

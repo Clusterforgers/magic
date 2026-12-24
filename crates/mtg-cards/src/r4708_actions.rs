@@ -5,15 +5,6 @@ use crate::effect::Effect;
 use crate::trigger::{ReplaceBy, ReplaceWhen};
 use crate::value::Amount;
 
-/// Whether `when` is the replacement of a scry or a surveil.
-#[must_use]
-pub const fn r4708_is_action(when: &ReplaceWhen) -> bool {
-    matches!(
-        when,
-        ReplaceWhen::Scries { .. } | ReplaceWhen::Surveils { .. }
-    )
-}
-
 /// The problems of a replacement of a scry or a surveil: a scry is replaced only by drawing that many cards instead
 /// (the number of cards as `Triggering`) or by scrying a fixed number more ("scry that many cards plus one instead"); a
 /// surveil only by more cards the controller may look at, and only those

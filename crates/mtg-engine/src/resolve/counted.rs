@@ -60,6 +60,13 @@ pub(super) fn named(state: &GameState, source: ObjectRef, noted: Vec<Counted>) -
 /// The variable amounts the spell or ability `id` on the stack would work out if it resolved now, each effect of its
 /// rules read in the state as it is: a preview that changes with the game, empty when it counts nothing.
 pub fn amounts_ahead(state: &GameState, id: ObjectId) -> Vec<Counted> {
+    crate::faces::remembered(state, crate::faces::amounts_table, id, || {
+        amounts_now(state, id)
+    })
+}
+
+/// [`amounts_ahead`], worked out afresh.
+fn amounts_now(state: &GameState, id: ObjectId) -> Vec<Counted> {
     let Some(object) = state
         .object(id)
         .filter(|object| state.stack().contains(&object.id()))

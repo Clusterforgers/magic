@@ -11,9 +11,13 @@ use tokio::time::Instant;
 
 use super::{Issued, Pending, Rejection, Running, Step, millis};
 
+/// The most manual actions of one seat that wait for a replacement question; more are refused.
+const MAX_DEFERRED: usize = 16;
+
 impl Running {
     /// `seat`'s manual action as a step, or `None` while a replacement question holds a batch: the action then waits
-    /// in order and [`take_deferred`](Running::take_deferred) hands it back once the question is answered.
+    /// in order and [`take_deferred`](Running::take_deferred) hands it back once the question is answered. A seat
+    /// may have [`MAX_DEFERRED`] of them waiting.
     pub(crate) fn manual(
         &mut self,
         seat: PlayerId,
@@ -30,6 +34,12 @@ impl Running {
             ));
         }
         if self.engine.replacing() {
+            if self.deferred.iter().filter(|(by, _)| *by == seat).count() >= MAX_DEFERRED {
+                return Err(Rejection::new(
+                    ErrorCode::BadMessage,
+                    "too many actions wait for the question the table is on",
+                ));
+            }
             self.deferred.push_back((seat, action));
             return Ok(None);
         }

@@ -950,10 +950,13 @@ pub fn project_events(
     from_seq: u64,
 ) -> Result<Vec<EventBatch>, ProtocolError> {
     let mut state = before.clone();
-    let seen = viewers
-        .iter()
-        .map(|viewer| visible_objects(before, *viewer))
-        .collect();
+    let seen = {
+        let _kept = before.keep_readings();
+        viewers
+            .iter()
+            .map(|viewer| visible_objects(before, *viewer))
+            .collect()
+    };
     project_into(&mut state, events, viewers, from_seq, seen).map(|(batches, _)| batches)
 }
 
@@ -1011,6 +1014,8 @@ fn project_into(
     seen: Vec<Vec<ObjectView>>,
 ) -> Result<(Vec<EventBatch>, Vec<Vec<ObjectView>>), ProtocolError> {
     let folded = fold_for(state, events, viewers)?;
+    let state = &*state;
+    let _kept = state.keep_readings();
     Ok(viewers
         .iter()
         .zip(folded.views)
@@ -1237,8 +1242,8 @@ fn note_names(state: &GameState, viewer: PlayerId, names: &mut BTreeMap<ObjectId
         if names.contains_key(&id) || !knows(state, id, viewer) {
             continue;
         }
-        if let Some(view) = ObjectView::of(state, viewer, id).filter(|view| !view.name.is_empty()) {
-            names.insert(id, view.name);
+        if let Some(name) = ObjectView::name_of(state, viewer, id).filter(|name| !name.is_empty()) {
+            names.insert(id, name);
         }
     }
 }

@@ -1,4 +1,4 @@
-//! Goal: a spell, a triggered ability and an activated ability of a card that runs on a player's read, whose rules fail partway, keep the steps already done, log `AbilityLeftToTable` and end like any resolution (the cost paid, the stack and priority consistent, the game going on, a rebuilt engine in the same state) at two to four seats, while the same rules on a card that is not on a read still stop the game and undo the action that reached them; whole bot games full of failing read cards keep every invariant.
+//! Goal: a spell, a triggered ability and an activated ability of a card that runs on a player's read, whose rules fail partway, keep the steps already done, log `AbilityLeftToTable` and end like any resolution (the cost paid, the stack and priority consistent, the game going on, a rebuilt engine in the same state) at two to four seats, while the same rules on a card that is not on a read still stop the game and undo the action that reached them, unless the engine is told to leave to the table whatever cannot run, as a server does, which also ends a resolution that makes no progress; whole bot games full of failing read cards keep every invariant.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -300,6 +300,90 @@ fn the_same_rules_on_a_card_that_is_not_read_stop_the_game_and_undo_the_action(
         left_to_table(driver.engine().events()).is_empty(),
         "{kind:?}: nothing is left to the table"
     );
+}
+
+#[rstest]
+fn a_fail_soft_engine_leaves_the_rules_of_any_card_to_the_table_and_goes_on(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(Kind::Spell, Kind::Trigger, Kind::Activated)] kind: Kind,
+) {
+    let mut engine = scenario(seats, kind, false).build().unwrap();
+    engine.set_fail_soft(true);
+    let mut driver = Driver::new(engine).unwrap();
+    let start = life(&driver, 0);
+    use_card(&mut driver, kind).unwrap();
+    resolve_the_stack(&mut driver).unwrap();
+    let left = left_to_table(driver.engine().events());
+    assert_eq!(left.len(), 1, "{kind:?}");
+    assert_eq!(left[0].source.id, find_source(&driver, kind), "{kind:?}");
+    assert_eq!(left[0].controller, pid(0), "{kind:?}");
+    assert_eq!(
+        left[0].text,
+        ability_wording(&rules_of(kind)).unwrap_or_default()
+    );
+    assert_eq!(
+        life(&driver, 0),
+        start + 2,
+        "{kind:?}: the step before stands"
+    );
+    assert!(driver.state().stack().is_empty() && driver.state().resolving().is_none());
+    let turn = driver.state().turn().number();
+    driver.idle_until(turn + 1, Step::Upkeep).unwrap();
+    // The log alone rebuilds the game: a restart needs no flag to read what was left.
+    let rebuilt = Engine::resume(
+        driver.engine().setup().clone(),
+        driver.engine().events().to_vec(),
+    )
+    .unwrap();
+    assert_eq!(rebuilt.state_hash(), driver.engine().state_hash());
+    assert_eq!(rebuilt.decision(), driver.engine().decision(), "{kind:?}");
+}
+
+/// A spell that gains 1 life for each pair of creatures, one step at a time.
+fn endless_spell() -> Arc<CardDefinition> {
+    let creatures = r#"{"Each":[{"Type":"Creature"}]}"#;
+    let effect: Effect = serde_json::from_str(&format!(
+        r#"{{"RepeatEach":{{"over":{creatures},"as":"a","effects":[{{"RepeatEach":{{"over":{creatures},"as":"b","effects":[
+            {{"GainLife":{{"who":"You","amount":1}}}}]}}}}]}}}}"#
+    ))
+    .unwrap();
+    with_rules(
+        &instant(NAME, 0, &[Color::Green]),
+        vec![Ability::Spell {
+            targets: Vec::new(),
+            effects: vec![effect],
+        }],
+    )
+}
+
+#[rstest]
+#[case::within_the_steps(8, 0)]
+#[case::beyond_the_steps(110, 1)]
+fn a_resolution_that_never_ends_is_left_to_the_table(
+    #[case] creatures: usize,
+    #[case] left: usize,
+) {
+    let mut board = vec![ready(forest()), ready(forest())];
+    board.extend((1..creatures).map(|_| ready(free_creature("Bear", 2, 2))));
+    let mut scenario = scenario(2, Kind::Spell, false)
+        .hand(0, [endless_spell()])
+        .battlefield(0, board);
+    scenario = scenario.library(0, vec![forest(); 12]);
+    let mut engine = scenario.build().unwrap();
+    engine.set_fail_soft(true);
+    let mut driver = Driver::new(engine).unwrap();
+    let start = life(&driver, 0);
+    driver.cast(NAME).unwrap();
+    resolve_the_stack(&mut driver).unwrap();
+    assert_eq!(left_to_table(driver.engine().events()).len(), left);
+    if left == 0 {
+        assert_eq!(
+            life(&driver, 0),
+            start + i32::try_from(creatures * creatures).unwrap()
+        );
+    }
+    assert!(driver.state().stack().is_empty() && driver.state().resolving().is_none());
+    assert_eq!(driver.decision().unwrap().kind.name(), "priority");
 }
 
 #[rstest]

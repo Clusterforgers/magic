@@ -133,26 +133,9 @@ impl<S: EventStore> GameActor<S> {
             let default = self
                 .decks
                 .as_mut()
-                .and_then(|decks| Arc::make_mut(decks).reset(seat.index()))
-                .map(|deck| {
-                    (
-                        deck.cards().to_vec(),
-                        deck.commanders().to_vec(),
-                        deck.companion().cloned(),
-                    )
-                });
-            if let (Some((cards, commanders, companion)), Some(player)) = (
-                default,
-                Arc::make_mut(&mut self.setup).players.get_mut(seat.index()),
-            ) {
-                player.library = cards;
-                player.commanders = commanders;
-                player.companion = companion;
-                // The deck a seat falls back to is built in and brings no Attraction or Contraption deck.
-                player.attractions = Vec::new();
-                player.contraptions = Vec::new();
-                player.stickers = Vec::new();
-                player.satchel = Vec::new();
+                .and_then(|decks| Arc::make_mut(decks).reset(seat.index()).cloned());
+            if let Some(deck) = default {
+                self.play(seat, deck);
             }
         }
         if new_deck {

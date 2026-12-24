@@ -1075,6 +1075,7 @@ impl StateView {
     /// Builds what `viewer` may know: their own hand, every public zone, and counts for the rest. A viewer that is no
     /// seat gets a spectator's view.
     pub fn for_player(state: &GameState, viewer: PlayerId) -> StateView {
+        let _kept = state.keep_readings();
         StateView {
             table: TableView::of(state, viewer),
             objects: visible_objects(state, viewer),

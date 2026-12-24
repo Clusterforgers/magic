@@ -55,6 +55,7 @@ use crate::characteristics::{Characteristics, characteristics, controller_of, se
 use crate::choose::legal_from;
 use crate::choose::{Choices, Target};
 use crate::keywords::{self, OptionalKind, gift};
+use crate::layers::counts::Kinds;
 use crate::layers::{Held, View, outside};
 use crate::object::{Chosen, FaceDown, GameObject, ObjectKind, ObjectRef, PermanentState};
 use crate::party;
@@ -3107,8 +3108,7 @@ impl<'a> Scope<'a> {
                 None => 0,
             },
             Amount::X => i64::from(self.x_value()),
-            Amount::Count(selector) => i64::try_from(self.measured(selector)?.len())
-                .map_err(|_| ResolveError::Invalid("too many objects".into()))?,
+            Amount::Count(selector) => self.counted(selector)?,
             Amount::Stat { of, stat } if r374_counts::is_r374(*stat) => {
                 let mut total = 0i64;
                 for object in self.objects(of)? {
@@ -3764,6 +3764,56 @@ impl<'a> Scope<'a> {
             }
         }
         Ok(greatest)
+    }
+
+    /// How many objects match, kept over a pass of the layers for a count many effects of it make (`layers/counts.rs`).
+    fn counted(&self, of: &Selector) -> Result<i64, ResolveError> {
+        let made = |found: Vec<ObjectRef>| {
+            i64::try_from(found.len()).map_err(|_| ResolveError::Invalid("too many objects".into()))
+        };
+        let Some(counts) = self.layered.and_then(|view| view.counts) else {
+            return made(self.measured(of)?);
+        };
+        let Some(how) = counts.how(of) else {
+            return made(self.measured(of)?);
+        };
+        let mut about = None;
+        if how.compares || how.spares {
+            // Reading it notes that the count hangs on the object.
+            let Ok(&[Target::Object(object)]) = self.affected_ref().as_deref() else {
+                return made(self.measured(of)?);
+            };
+            about = Some(object);
+        }
+        let asked = about.map(|object| object.id);
+        if let Some(value) = counts.read(of, self.controller, asked) {
+            return Ok(value);
+        }
+        let mut kinds = None;
+        let mut itself = 0;
+        if let Some(object) = about {
+            let held = self.layered.and_then(|view| view.get(object.id));
+            let live = self.state.object(object.id);
+            let Some((live, held)) = live.filter(|live| live.reference() == object).zip(held)
+            else {
+                return made(self.measured(of)?);
+            };
+            kinds = how.compares.then(|| Kinds::of(live, held));
+            itself = i64::from(
+                how.spares
+                    && live.zone() == Zone::Battlefield
+                    && self.selects(&how.counted, object)?,
+            );
+        }
+        let count = if let Some(count) = counts.kept(of, self.controller, kinds.as_ref()) {
+            count
+        } else {
+            let count = made(self.measured(&how.counted)?)?;
+            counts.keep(of, self.controller, kinds, count);
+            count
+        };
+        counts.note(of, self.controller, asked, count - itself);
+        Ok(count - itself)
     }
 
     /// The objects an amount over a selector measures: those it matches in its zones, and when it names objects (`Is`),
