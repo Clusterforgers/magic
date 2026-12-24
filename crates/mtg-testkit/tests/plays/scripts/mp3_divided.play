@@ -91,7 +91,6 @@ bf 0 Mountain*2
 hand 0 Rolling Thunder
 do
 cast Rolling Thunder
-target -
 settle
 zone gy 0 Rolling Thunder
 === Pyrokinesis for its alternative cost, all four damage to one

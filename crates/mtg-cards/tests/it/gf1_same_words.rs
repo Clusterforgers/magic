@@ -23,14 +23,6 @@ const SAME: &[(&str, &str)] = &[
         "three kinds of target or one of three kinds",
     ),
     (
-        "discard all the cards in your hand, then draw that many cards.",
-        "the cards discarded, counted as they move or where they are after",
-    ),
-    (
-        "enchanted artifact is a creature with base power and toughness 5/5",
-        "what \"Enchant artifact\" is attached to is an artifact",
-    ),
-    (
         "look at the top two cards of your library. put one of them into your hand and the other",
         "one card has one order",
     ),

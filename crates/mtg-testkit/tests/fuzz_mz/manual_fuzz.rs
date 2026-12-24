@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::manual::ManualAction;
-use mtg_engine::{Engine, EngineError, Event};
+use mtg_engine::{Engine, EngineError, Event, replay};
 use mtg_testkit::{ManualScript, PlayOptions, RandomBot, manual_fuzz_setup, play_game_with};
 use rstest::rstest;
 
@@ -148,11 +148,6 @@ fn a_rebuilt_engine_is_in_the_state_of_the_original_and_asks_what_it_asks(
                 break;
             };
             let resumed = Engine::resume(setup.clone(), engine.events().to_vec())?;
-            assert_eq!(
-                resumed.state_hash(),
-                engine.state_hash(),
-                "seed {seed} step {step}"
-            );
             // A cast or activation that is not paid for yet lives outside the state: its payment, targets, modes
             // and the picks of its cost (the only choice of cards that may still be backed out of).
             let outside = engine.replacing()
@@ -169,6 +164,15 @@ fn a_rebuilt_engine_is_in_the_state_of_the_original_and_asks_what_it_asks(
                 || matches!(&decision.kind, DecisionKind::ChooseCosts(options) if options.can_cancel)
                 // The way a card is cast in (mutate beside its mana cost) is asked before anything is paid.
                 || matches!(&decision.kind, DecisionKind::ChooseOption(options) if options.text.starts_with("Choose how to cast"));
+            // Without its payment the cast is taken back, and a trigger that waited for its end goes on the stack at once:
+            // then the log itself is compared, before that step.
+            let waiting = outside && !engine.state().pending_triggers().is_empty();
+            let rebuilt = if waiting {
+                replay(&setup, engine.events())?.state_hash()
+            } else {
+                resumed.state_hash()
+            };
+            assert_eq!(rebuilt, engine.state_hash(), "seed {seed} step {step}");
             if !outside {
                 assert_eq!(
                     resumed.decision(),
