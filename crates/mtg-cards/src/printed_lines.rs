@@ -333,9 +333,17 @@ fn line_key(text: &str, spell: bool) -> Option<(Key, String)> {
 /// Whether the line `text` says how its own card enters.
 fn enters_itself(text: &str) -> bool {
     let first = text.split(". ").next().unwrap_or(text);
-    let own = ["As ~ ", "As this ", "~ ", "This ", "You may have ", "If ~ ", "If this "]
-        .iter()
-        .any(|lead| first.starts_with(lead));
+    let own = [
+        "As ~ ",
+        "As this ",
+        "~ ",
+        "This ",
+        "You may have ",
+        "If ~ ",
+        "If this ",
+    ]
+    .iter()
+    .any(|lead| first.starts_with(lead));
     own && (first.contains(" enters") || first.contains(" enter "))
 }
 
@@ -451,8 +459,7 @@ mod tests {
     const NAMES_COLOR: &str =
         r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"Choose":"Color"}}}"#;
     const TAPPED: &str = r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":"Tapped"}}"#;
-    const DISCARDS: &str =
-        r#"{"AdditionalCost":{"cost":[{"Discard":{"filter":[{"Type":"Land"}],"count":1}}],"required":true}}"#;
+    const DISCARDS: &str = r#"{"AdditionalCost":{"cost":[{"Discard":{"filter":[{"Type":"Land"}],"count":1}}],"required":true}}"#;
 
     #[rstest]
     #[case::as_it_enters(

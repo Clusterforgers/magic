@@ -76,7 +76,18 @@ fn pay_automatically_taps_lands_before_artifacts_and_creatures(
     #[case] table: &[&str],
     #[case] paid_with: &[&str],
 ) -> Result<(), ScriptError> {
-    let is_land = |name: &&str| matches!(*name, "Forest" | "Mountain" | "Island" | "Plains" | "Mutavault" | "Kessig Wolf Run" | "Reliquary Tower");
+    let is_land = |name: &&str| {
+        matches!(
+            *name,
+            "Forest"
+                | "Mountain"
+                | "Island"
+                | "Plains"
+                | "Mutavault"
+                | "Kessig Wolf Run"
+                | "Reliquary Tower"
+        )
+    };
     let mut order = table.to_vec();
     if lands_first {
         order.sort_by_key(|name| !is_land(name));

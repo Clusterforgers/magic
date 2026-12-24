@@ -459,7 +459,10 @@ fn rule_effects(effects: &[Effect]) -> Vec<Effect> {
         .iter()
         .flat_map(|effect| match effect {
             Effect::Rule { .. } => vec![effect.clone()],
-            _ => branches(effect).into_iter().flat_map(rule_effects).collect(),
+            _ => branches(effect)
+                .into_iter()
+                .flat_map(rule_effects)
+                .collect(),
         })
         .collect()
 }
@@ -486,8 +489,9 @@ pub(crate) fn lasting_views(state: &GameState, viewer: PlayerId) -> Vec<LastingV
                     .and_then(|duration| duration_text(duration, &source)),
                 text: match entry.ability {
                     _ if !named_source => None,
-                    Some(ability) => rules_words_of(ability)
-                        .or_else(|| fate_words(ability, entry.about.len())),
+                    Some(ability) => {
+                        rules_words_of(ability).or_else(|| fate_words(ability, entry.about.len()))
+                    }
                     None => rule_words(state, entry.source, &source),
                 }
                 .map(|text| named(&text, &source)),

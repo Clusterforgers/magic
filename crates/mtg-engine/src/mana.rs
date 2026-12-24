@@ -901,11 +901,7 @@ fn by_permanent(sources: &[ManaOption]) -> Vec<Vec<ManaOption>> {
 
 /// The latest [`ManaOption::late`] of a permanent's options.
 fn lateness(group: &[ManaOption]) -> (bool, bool) {
-    group
-        .iter()
-        .map(ManaOption::late)
-        .max()
-        .unwrap_or_default()
+    group.iter().map(ManaOption::late).max().unwrap_or_default()
 }
 
 fn can_make(group: &[ManaOption], mana: ManaType) -> bool {

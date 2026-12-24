@@ -341,6 +341,7 @@ mod unearth;
 mod w17a_cascade_spells;
 mod w19_conditional_flash;
 mod w2g_next_cast;
+mod whole_costs;
 mod x_after;
 mod x_costs;
 mod x_modes;

@@ -472,6 +472,7 @@ mod ef1_instead;
 mod ef1_returns;
 mod ef1_shields;
 
+use super::super::written_memo::pass;
 use crate::ability::Ability;
 
 /// Adds the wordings of ef1: statics that set colors, delayed triggers, shields and counters the other writers miss.
@@ -541,60 +542,85 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     counters_equal::add(ability, texts);
     counters_put::add(ability, texts);
     add_more(ability, texts);
+    pass(texts);
     add_c4_af(ability, texts);
     add_c4_mr(ability, texts);
+    pass(texts);
     c4_oracle_only(ability, texts);
     add_c4(ability, texts);
+    pass(texts);
     c4_writers(ability, texts);
     add_c5_dice(ability, texts);
+    pass(texts);
     add_c5_af(ability, texts);
     add_c5_mr(ability, texts);
+    pass(texts);
     add_c5_gl(ability, texts);
     add_c5_sz(ability, texts);
+    pass(texts);
     add_c6_eg(ability, texts);
     add_c6_gap(ability, texts);
+    pass(texts);
     add_c6_af(ability, texts);
     add_c6_sz(ability, texts);
+    pass(texts);
     add_c6_gl(ability, texts);
     add_c6_mr(ability, texts);
+    pass(texts);
     add_c9_wr(ability, texts);
     add_c10_cen(ability, texts);
+    pass(texts);
     add_c11g(ability, texts);
     add_c11f(ability, texts);
+    pass(texts);
     add_w4c(ability, texts);
     add_w4e(ability, texts);
+    pass(texts);
     add_w4a(ability, texts);
     add_w4g(ability, texts);
+    pass(texts);
     add_w4f(texts);
     add_w4d(ability, texts);
+    pass(texts);
     add_w4b(ability, texts);
     add_w5b(ability, texts);
+    pass(texts);
     add_w5c(ability, texts);
     add_w5a(ability, texts);
+    pass(texts);
     add_w8c(ability, texts);
     add_w12a(ability, texts);
+    pass(texts);
     add_w13a(ability, texts);
     add_w16a(ability, texts);
+    pass(texts);
     t15a_three_events::add(ability, texts);
     t15a_rewordings::add(texts);
+    pass(texts);
     add_t17b(ability, texts);
     // dk1b
     dk1b_attached::add(ability, texts);
     r5515_attached::r5515_adds(ability, texts);
+    pass(texts);
     // deck-auras
     // t19c
     t19c_put_many::add(ability, texts);
     t19c_either::add(ability, texts);
+    pass(texts);
     // t20a
     t20a_either::add(ability, texts);
+    pass(texts);
     t20a_fold::add(ability, texts);
     t20a_greatest::add(ability, texts);
+    pass(texts);
     // t20c
     t20c_pay::add(ability, texts);
+    pass(texts);
     t20c_rule::add(ability, texts);
     // r5b
     r5b_flow::add(ability, texts);
     fix8_tap_or_untap::add(texts);
+    pass(texts);
     add_latest(ability, texts);
 }
 
@@ -609,6 +635,7 @@ fn add_e17a(ability: &Ability, texts: &mut Vec<String>) {
 /// Adds e17a's wordings, then those of fix29, which read the wordings every other writer has added.
 pub(super) fn add_last(ability: &Ability, texts: &mut Vec<String>) {
     add_e17a(ability, texts);
+    pass(texts);
     f29_wordings::add(ability, texts);
     rmt8_wordings::add(ability, texts);
     r280_wordings::add(ability, texts);

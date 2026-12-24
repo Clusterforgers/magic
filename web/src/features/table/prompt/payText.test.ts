@@ -199,12 +199,18 @@ describe('the note of a proposed payment', () => {
     expect(proposalNote(whole, (id) => (id === 1 ? 'Forest' : 'Island'))).toBe(words)
   })
 
-  const NAMES = ['Forest', 'Llanowar Elves', 'Treasure', 'Gold']
+  const NAMES = ['Forest', 'Llanowar Elves', 'Treasure', 'Gold', 'Mutavault']
   const gone = { sacrifice: true }
   it.each([
     ['plain lands alone', [source(0, 'G')], ''],
     ['a creature that taps', [source(0, 'G'), source(1, 'G')], ' It taps Llanowar Elves.'],
     ['a token used up', [{ ...source(2, 'G'), ...gone }], ' It uses up Treasure.'],
+    [
+      'a land with an ability of its own',
+      [source(0, 'G'), { ...source(4, 'G'), other_use: true }],
+      ' It taps Mutavault, which can do more than make mana.',
+    ],
+    ['a creature with an ability', [{ ...source(1, 'G'), other_use: true }], ' It taps Llanowar Elves.'],
     [
       'both',
       [source(1, 'G'), { ...source(2, 'G'), ...gone }, { ...source(3, 'G'), ...gone }],

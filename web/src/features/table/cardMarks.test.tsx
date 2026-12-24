@@ -69,8 +69,8 @@ describe('the marks over a picture are small and sit at its corners', () => {
   it.each<[NonNullable<ObjectView['counters']>[number], string, string]>([
     [['+1/+1', 2], '+1/+1 ×2', 'up'],
     [['-1/-1', 1], '−1/−1', 'down'],
-    [['poison', 1], '☠', 'plain'],
-    [['charge', 3], '⚡ ×3', 'plain'],
+    [['poison', 1], 'poison', 'plain'],
+    [['charge', 3], 'char.×3', 'plain'],
     [[{ Other: 'oil' }, 1], 'oil', 'plain'],
   ])('puts damage and the counters %j at the foot, each as one small chip', async (counter, text, tone) => {
     offline()
@@ -80,7 +80,7 @@ describe('the marks over a picture are small and sit at its corners', () => {
     expect(foot.querySelector('[data-slot="card-counter"]')?.getAttribute('data-tone')).toBe(tone)
   })
 
-  it('counts the kinds of counters that have no room beside the last one', async () => {
+  it('shows the kind that matters most and that it is not alone where one mark has room, the others in its words', async () => {
     offline()
     const counters: ObjectView['counters'] = [
       ['+1/+1', 2],
@@ -92,8 +92,12 @@ describe('the marks over a picture are small and sit at its corners', () => {
     const { container } = await loaded(permanent({ damage: 1 }, { identity: IDENTITY, counters }))
     expect([...must(footOf(container)).children].map((chip) => chip.textContent)).toEqual([
       '1 dmg',
-      '+1/+1 ×2 +4',
+      '+1 ×2 …',
     ])
+    const mark = must(footOf(container)).querySelector('[data-slot="card-counter"]')
+    expect(mark?.getAttribute('title')).toBe(
+      '2 +1/+1 counters, 1 -1/-1 counter, 1 poison counter, 3 charge counters, 1 oil counter',
+    )
   })
 
   it('puts the identity marks at the head and keeps them out of the foot', async () => {

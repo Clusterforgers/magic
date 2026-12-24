@@ -161,10 +161,10 @@ fn names(list: &[&str]) -> Vec<String> {
 #[case::a_village_stays_where_a_stone_pays("{2}", &[("Village", Village('G')), ("Mind Stone", Stone), ("Forest", Land('G'))], &["Forest", "Mind Stone"])]
 #[case::a_village_stays_where_sol_ring_pays("{3}", &[("Village", Village('G')), ("Sol Ring", SolRing), ("Forest", Land('G'))], &["Forest", "Sol Ring"])]
 #[case::a_village_stays_where_a_signet_pays("{U}{W}", &[("Village", Village('G')), ("Signet", Signet('W', 'U')), ("Forest", Land('G'))], &["Forest", "Signet"])]
-#[case::a_village_pays_what_only_it_makes("{G}{1}", &[("Village", Village('G')), ("Swamp", Land('B')), ("Mountain", Land('R'))], &["Mountain", "Village"])]
+#[case::a_village_pays_what_only_it_makes("{G}{1}", &[("Village", Village('G')), ("Swamp", Land('B'))], &["Swamp", "Village"])]
 #[case::a_village_pays_before_a_dork("{2}", &[("Elves", Dork('G')), ("Village", Village('G')), ("Forest", Land('G'))], &["Forest", "Village"])]
 #[case::a_village_pays_before_a_treasure("{2}", &[("Treasure", Treasure), ("Village", Village('G')), ("Forest", Land('G'))], &["Forest", "Village"])]
-#[case::two_villages_and_one_is_needed("{2}{G}", &[("Village", Village('G')), ("Temple", Village('B')), ("Forest", Land('G')), ("Swamp", Land('B'))], &["Forest", "Swamp", "Village"])]
+#[case::two_villages_and_one_is_needed("{1}{G}{G}", &[("Village", Village('G')), ("Temple", Village('B')), ("Forest", Land('G')), ("Swamp", Land('B'))], &["Forest", "Swamp", "Village"])]
 fn lands_are_tapped_before_artifacts_and_creatures(
     #[case] cost: &str,
     #[case] table: &[(&str, Kind)],

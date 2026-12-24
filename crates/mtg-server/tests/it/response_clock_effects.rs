@@ -603,10 +603,7 @@ const TOLL: &str = r#"{"RepeatEach":{"over":{"Each":[{"Type":"Creature"},{"Contr
 #[case::four_asked_as_one(3)]
 #[tokio::test(start_paused = true)]
 async fn the_expiry_answers_every_question_that_is_asked_as_one(#[case] more: usize) {
-    let toll = trigger(
-        when::this_dies(),
-        vec![serde_json::from_str(TOLL).unwrap()],
-    );
+    let toll = trigger(when::this_dies(), vec![serde_json::from_str(TOLL).unwrap()]);
     let mut others = vec![creature_with("Toll", vec![toll])];
     others.extend((0..more).map(|_| free_creature("Bear", 1, 1)));
     let setup = table(others, false);
@@ -633,7 +630,15 @@ async fn the_expiry_answers_every_question_that_is_asked_as_one(#[case] more: us
     let logged = store.inner().load(game_id(1)).await.unwrap();
     let given_up = logged
         .iter()
-        .filter(|e| matches!(e, Event::ZoneChanged { cause: ZoneCause::Sacrificed, .. }))
+        .filter(|e| {
+            matches!(
+                e,
+                Event::ZoneChanged {
+                    cause: ZoneCause::Sacrificed,
+                    ..
+                }
+            )
+        })
         .count();
     assert_eq!(given_up, more + 1, "one deadline settles every card");
     let again = clients[1].drain().iter().any(|m| {

@@ -197,7 +197,13 @@ fn the_copy_is_shown_to_every_seat_as_a_copy_of_the_encoded_card(#[values(2, 3, 
         assert_eq!(shown.zone, Zone::Stack);
         assert_eq!(shown.kind, ObjectKind::Token);
         assert_eq!(shown.controller, PlayerId(0));
-        assert_eq!(shown.copy, Some(CopyView { of: Some(exiled), printed: None }));
+        assert_eq!(
+            shown.copy,
+            Some(CopyView {
+                of: Some(exiled),
+                printed: None
+            })
+        );
     }
 }
 

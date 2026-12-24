@@ -1,4 +1,4 @@
-// Goal: what stands for the whole table and for a seat reads in whole sentences: every rule that lasts and every trigger that waits once with a count, durations in the viewer's words, day and night with how they turn, the monarch and the initiative only at the seat that holds them, and a dungeon room with its text and its next rooms.
+// Goal: what stands for the whole table and for a seat reads in whole sentences: what a rule that lasts does, with its player named to the others and its end said once, every rule that lasts and every trigger that waits once with a count, durations in the viewer's words, day and night with how they turn, the monarch and the initiative only at the seat that holds them, and a dungeon room with its text and its next rooms.
 import { describe, expect, it } from 'vitest'
 import type { LastingView } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
@@ -17,6 +17,24 @@ describe('standingLines', () => {
     [lasts({ duration: 'until your next turn' }), 0, "Lasts until Bo's next turn."],
     [lasts({ duration: 'until your next turn' }), 1, 'Lasts until your next turn.'],
     [lasts(), null, 'Lasts for the rest of the game.'],
+    [
+      lasts({ duration: 'until end of turn', text: "your opponents can't cast spells" }),
+      0,
+      "Bo's opponents can't cast spells. Lasts until end of turn.",
+    ],
+    [
+      lasts({ duration: 'until end of turn', text: "Your opponents can't cast spells this turn." }),
+      1,
+      "Your opponents can't cast spells this turn.",
+    ],
+    [
+      lasts({
+        duration: 'until your next turn',
+        text: "Your life total can't change and you gain protection from everything.",
+      }),
+      0,
+      "Bo's life total can't change and Bo gains protection from everything. Lasts until Bo's next turn.",
+    ],
     [lasts({ waits: true, text: 'sacrifice it' }), 0, 'Sacrifice it.'],
     [lasts({ waits: true }), 0, 'An ability of it waits to happen.'],
   ])('%j for viewer %s', (entry, viewer, text) => {
@@ -29,6 +47,12 @@ describe('standingLines', () => {
     const lines = standingLines([wait(4), wait(5), lasts()], at(0))
     expect(lines.map((line) => line.title)).toEqual(['Sneak Attack ×2', 'Silence'])
     expect(lines[0]?.ids).toEqual([4, 5])
+  })
+
+  it('says what a rule does to the players rather than the words of its card', () => {
+    const entry = lasts({ duration: 'until end of turn', text: 'something longer' })
+    const [line] = standingLines([entry], at(0), () => ["Ana can't cast spells."])
+    expect(line?.text).toBe("Ana can't cast spells. Lasts until end of turn.")
   })
 
   it('has no line for a table where nothing lasts', () => {

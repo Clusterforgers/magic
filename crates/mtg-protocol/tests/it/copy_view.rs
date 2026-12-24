@@ -61,7 +61,13 @@ fn a_copy_is_shown_as_what_it_copies_with_a_marker_naming_the_original(
     let shown = view_of(driver.state(), viewer, token);
     let original = view_of(driver.state(), viewer, hero);
     assert_eq!(shown.name, HERO);
-    assert_eq!(shown.copy, Some(CopyView { of: Some(hero), printed: None }));
+    assert_eq!(
+        shown.copy,
+        Some(CopyView {
+            of: Some(hero),
+            printed: None
+        })
+    );
     assert_eq!((shown.power, shown.toughness), (Some(3), Some(4)));
     assert_eq!(shown.types, original.types);
     assert_eq!(shown.abilities, original.abilities);
@@ -87,7 +93,14 @@ fn the_marker_only_says_it_is_a_copy_once_the_original_has_left(#[values(2, 3, 4
     for viewer in 0..seats {
         let shown = view_of(&state, viewer, token);
         assert_eq!(shown.name, HERO);
-        assert_eq!(shown.copy, Some(CopyView { of: None, printed: None }), "seat {viewer}");
+        assert_eq!(
+            shown.copy,
+            Some(CopyView {
+                of: None,
+                printed: None
+            }),
+            "seat {viewer}"
+        );
     }
 }
 

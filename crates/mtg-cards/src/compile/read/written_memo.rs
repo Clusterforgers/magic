@@ -113,7 +113,10 @@ impl Drop for Unbound {
 }
 
 /// The work of an ability written anew, and of each wording that gives, beside a wording a writer walks to reword it.
-pub(super) const WRITE_WORK: usize = 16;
+const WRITE_WORK: usize = 16;
+
+/// The wordings compared for one unit of work.
+const PASS_WORK: usize = 1024;
 
 /// `write()`, or `None` when it takes more than `most` work: `WRITE_WORK` for each ability written anew and for each
 /// wording that gives, and one for each wording a writer walks to say it another way. The work hangs on the ability alone, so every machine words the same abilities.
@@ -122,7 +125,12 @@ pub(super) fn bounded<T>(most: usize, write: impl FnOnce() -> T) -> Option<T> {
     let t0 = std::time::Instant::now();
     let written = write();
     if std::env::var("MW_LOG").is_ok() {
-        eprintln!("MW {} {} {:.2}", most, most - LEFT.get().unwrap_or(0), t0.elapsed().as_secs_f64() * 1e3);
+        eprintln!(
+            "MW {} {} {:.2}",
+            most,
+            most - LEFT.get().unwrap_or(0),
+            t0.elapsed().as_secs_f64() * 1e3
+        );
     }
     (LEFT.get() != Some(0)).then_some(written)
 }
@@ -132,9 +140,19 @@ fn spent() -> bool {
     LEFT.get() == Some(0)
 }
 
-/// Takes the work of one ability written anew into `wordings` from what is left.
-fn charge(wordings: usize) {
-    take((wordings + 1) * WRITE_WORK);
+/// Takes the work of one ability written anew, whose data is `size` bytes, into `wordings` from what is left.
+fn charge(size: usize, wordings: usize) {
+    take((wordings + 1) * WRITE_WORK + size / 16);
+}
+
+/// Takes the work of some writers that read all of `texts`, some of them once for each of the others, from what is left;
+/// empties the list when nothing is, for the bounded write gives none.
+pub(super) fn pass(texts: &mut Vec<String>) {
+    let long = texts.len();
+    take(long + long * long / PASS_WORK);
+    if spent() {
+        texts.clear();
+    }
 }
 
 fn take(work: usize) {
@@ -201,6 +219,7 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
         TABLE.with_borrow_mut(|table| table.local = true);
         return write(ability);
     };
+    let size = json.len();
     let key = (TABLE.with_borrow(|table| table.joins), json);
     let found = TABLE.with_borrow_mut(|table| {
         let (texts, local) = table.done.get(&key)?;
@@ -227,7 +246,7 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
     });
     let leave = Leave;
     let texts = write(ability);
-    charge(texts.len());
+    charge(size, texts.len());
     TABLE.with_borrow_mut(|table| {
         let local = table.local;
         table.local = outer || local;
@@ -260,6 +279,7 @@ pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<Strin
         return write(ability);
     }
     let json = text_of(ability);
+    let size = json.as_ref().map_or(0, |json| json.len());
     let key = TABLE.with_borrow(|table| {
         let inside = table.depth > 0;
         let writing = super::zm1_events::zm1_writing();
@@ -291,7 +311,7 @@ pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<Strin
     });
     let leave = LeaveWhole;
     let texts = write(ability);
-    charge(texts.len());
+    charge(size, texts.len());
     TABLE.with_borrow_mut(|table| {
         let local = table.local;
         table.local = outer || local;

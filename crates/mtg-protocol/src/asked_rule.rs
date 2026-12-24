@@ -44,7 +44,10 @@ pub(crate) fn asked_rule(
                 .map(|words| words.replace('~', name))
                 .or_else(|| Some(card.printed_line(rules)?.text.clone()))?;
             let said = words_of(&text);
-            Some((asked.iter().filter(|word| said.contains(word)).count(), text))
+            Some((
+                asked.iter().filter(|word| said.contains(word)).count(),
+                text,
+            ))
         })
         .collect();
     found.sort_by_key(|(shared, _)| std::cmp::Reverse(*shared));

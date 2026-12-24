@@ -103,7 +103,12 @@ pub fn mode_line(text: &str, mode: usize) -> Option<Range<usize>> {
 
 /// The most work the words of one ability may take while a game waits for them.
 const MOST_WORK: usize = 1_000;
-fn most() -> usize { std::env::var("MW_MOST").ok().and_then(|v| v.parse().ok()).unwrap_or(16_000) }
+fn most() -> usize {
+    std::env::var("MW_MOST")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(16_000)
+}
 
 /// The writer's words of an ability, as `render_ability` gives them, for a game that waits for them; `None` also when
 /// they take over `MOST_WORK`.

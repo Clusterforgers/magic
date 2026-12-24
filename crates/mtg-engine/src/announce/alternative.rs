@@ -50,7 +50,9 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             _ => {
                 let options = offered
                     .iter()
-                    .map(|index| ChoiceOption::Label(whole_label(ctx, work.choices, &ctx.needs.ways[*index])))
+                    .map(|index| {
+                        ChoiceOption::Label(whole_label(ctx, work.choices, &ctx.needs.ways[*index]))
+                    })
                     .collect();
                 return Some(ctx.ask(DecisionKind::ChooseOption(OptionOptions {
                     source: ctx.source,

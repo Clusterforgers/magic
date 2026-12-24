@@ -433,9 +433,8 @@ impl AskingView {
                 .then(|| own_rule(state, stack, &decision.kind, Moment::Enters, &view.name))
                 .flatten()
                 .map(|(text, clause)| (Some(text), clause));
-            let (text, clause) = own.unwrap_or_else(|| {
-                spell_words(state, stack, &decision.kind, &view.name, question)
-            });
+            let (text, clause) = own
+                .unwrap_or_else(|| spell_words(state, stack, &decision.kind, &view.name, question));
             return Some(AskingView {
                 stack: Some(stack),
                 resolving,
