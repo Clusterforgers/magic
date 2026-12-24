@@ -23,7 +23,7 @@ pub(crate) const GO_BACK_WAIT: Duration = TAKE_BACK_WAIT;
 
 /// The passes the seats sent themselves, the seats bots play, the open request and what each seat was last told.
 /// Never stored.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub(crate) struct GoBacks {
     /// Each pass a seat sent (not one the server gave for it): the seat and where its events begin in the log.
     sent: Vec<(PlayerId, u64)>,

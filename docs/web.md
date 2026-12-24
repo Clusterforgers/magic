@@ -35,7 +35,8 @@ The session's rules:
 
 - A Snapshot sets the base and `seq`; its log fills what the page lacks (`mergeHistory`), and a `rewound` one replaces what the page holds from the log's first position on. A batch whose `from_seq` is not `seq` (or any batch but the one at 0 while there is no view) sends one Resync; nothing is applied and decisions are ignored until the next Snapshot.
 - A `Decision` replaces `pending`. `answer()` sends once per decision id; a Snapshot or a lost connection forgets answered ids, so the server's repeat can be answered.
-- `GameOver` sets `result` and makes a later close final. `StaleDecision` and `IllegalAnswer` give a notice and a Resync; an `IllegalAnswer` with `refusal` says why in the card's sentence (`features/table/whyWords.ts`, `refusalNotice`). `BadMessage` and `Internal` only a notice.
+- `GameOver` sets `result` and makes a later close final. `StaleDecision` and `IllegalAnswer` give a notice and a Resync; an `IllegalAnswer` with `refusal` says why in the card's sentence (`features/table/whyWords.ts`, `refusalNotice`). `BadMessage` and `Internal` only a notice. `Unfinished` shows the server's sentence and lets the same decision open its prompt again.
+- `Working` sets `working`: `game/WorkingNotice` says "The table is working on a long move…" and, once it is given up, for 8 s that it was taken back, in the lobby and floating under the table's top bar for players and spectators alike (`e2e/long-move.spec.ts` holds it inside the window and off the prompt at 1400 and 390 px).
 - A wrong token is a refused upgrade, which a browser reports as 1006, so the client retries forever.
 
 | Close or message | Socket status |

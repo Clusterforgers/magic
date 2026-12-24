@@ -13,7 +13,7 @@ use tokio::task::JoinHandle;
 
 use super::lessons::{BotAct, BotLine};
 use super::{BOT_SEAT, PLAYER_SEAT};
-use crate::handle::GameHandle;
+use crate::handle::{GameClosed, GameHandle};
 
 /// The bot's memory: what it sees, which lines of its script it has played and the target its last cast aims at.
 struct Bot {
@@ -142,22 +142,20 @@ impl Bot {
     }
 }
 
-/// Plays the bot's seat of `handle` by `script` until the game ends or closes: readies both seats, then answers each
-/// decision sent to the bot after `beat`.
-pub fn spawn(handle: GameHandle, script: &'static [BotLine], beat: Duration) -> JoinHandle<()> {
-    tokio::spawn(async move {
-        let Ok(mut inbox) = handle.join(BOT_SEAT).await else {
-            return;
-        };
-        for seat in [BOT_SEAT, PLAYER_SEAT] {
-            if handle.send(seat, ClientMessage::Ready).await.is_err() {
-                return;
-            }
-        }
-        // The game starts with the second Ready; a snapshot asked for now gives the bot its view of the table.
-        if handle.send(BOT_SEAT, ClientMessage::Resync).await.is_err() {
-            return;
-        }
+/// Readies both seats of `handle`, then plays the bot's by `script` until the game ends or closes, each answer `beat`
+/// after its decision was sent. Once this returns, whoever joins finds the game started.
+pub async fn spawn(
+    handle: GameHandle,
+    script: &'static [BotLine],
+    beat: Duration,
+) -> Result<JoinHandle<()>, GameClosed> {
+    let mut inbox = handle.join(BOT_SEAT).await.map_err(|_| GameClosed)?;
+    for seat in [BOT_SEAT, PLAYER_SEAT] {
+        handle.send(seat, ClientMessage::Ready).await?;
+    }
+    // The game starts with the second Ready; a snapshot asked for now gives the bot its view of the table.
+    handle.send(BOT_SEAT, ClientMessage::Resync).await?;
+    Ok(tokio::spawn(async move {
         let mut bot = Bot::new(script);
         while let Some(message) = inbox.recv().await {
             match message {
@@ -186,5 +184,5 @@ pub fn spawn(handle: GameHandle, script: &'static [BotLine], beat: Duration) -> 
                 _ => {}
             }
         }
-    })
+    }))
 }

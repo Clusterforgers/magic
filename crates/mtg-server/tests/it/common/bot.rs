@@ -189,6 +189,7 @@ impl Bot {
             | ServerMessage::AutoSkips { .. }
             | ServerMessage::Bank { .. }
             | ServerMessage::Presence { .. }
+            | ServerMessage::Working { .. }
             | ServerMessage::Deciding { .. }
             | ServerMessage::Spectators { .. }
             | ServerMessage::DecksRevealed { .. }

@@ -14,6 +14,8 @@ pub(crate) enum Cause {
     Seats,
     /// The saved moves cannot be loaded or replayed.
     Replay,
+    /// Rebuilding the game takes longer than the server waits.
+    TooLong,
     /// The game began while a seat was empty.
     EmptySeat,
     /// The game was marked failed without a reason kept.
@@ -43,6 +45,9 @@ impl Cause {
             Cause::Replay => {
                 "The saved moves of this game cannot be loaded, so it cannot continue.".to_owned()
             }
+            Cause::TooLong => {
+                "Rebuilding this game takes the server too long, so it cannot continue.".to_owned()
+            }
             Cause::EmptySeat => {
                 "This game began with a seat nobody holds, so it cannot continue.".to_owned()
             }
@@ -70,6 +75,7 @@ mod tests {
     #[case::deck(player())]
     #[case::seats(Cause::Seats)]
     #[case::replay(Cause::Replay)]
+    #[case::too_long(Cause::TooLong)]
     #[case::empty(Cause::EmptySeat)]
     #[case::unknown(Cause::Unknown)]
     fn a_reason_is_a_plain_sentence_without_internals(#[case] cause: Cause) {

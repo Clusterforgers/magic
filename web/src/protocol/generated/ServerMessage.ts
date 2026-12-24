@@ -30,6 +30,7 @@ import type { TakeBackOffer } from "./TakeBackOffer";
 import type { TakeBackOutcome } from "./TakeBackOutcome";
 import type { TakeBackRefusal } from "./TakeBackRefusal";
 import type { Teams } from "./Teams";
+import type { WorkStage } from "./WorkStage";
 import type { YieldUntil } from "./YieldUntil";
 
 /**
@@ -311,7 +312,11 @@ connected: boolean,
  * Milliseconds before the game answers for a seat that is away, counted from when this is sent; absent while it
  * is connected or has no decision on a clock.
  */
-deadline_ms?: number, } | { "type": "Deciding", 
+deadline_ms?: number, } | { "type": "Working", 
+/**
+ * How far the table is.
+ */
+stage: WorkStage, } | { "type": "Deciding", 
 /**
  * The seats asked now, in the order the server asks them, each with the kind of its decision.
  */

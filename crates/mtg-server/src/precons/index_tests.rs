@@ -127,7 +127,7 @@ fn to_read(index: &PreconIndex) -> u32 {
         .to_read
 }
 
-/// The test runtime has one worker: the health check answers while the index is built only if the build is off it.
+/// The test runtime has one worker: another task runs while the index is built only if the build is off it.
 #[sqlx::test(migrations = false)]
 async fn the_runtime_serves_while_the_index_is_built_and_one_build_serves_all(pool: PgPool) {
     let (source, _) = seeded(pool).await;
@@ -143,10 +143,8 @@ async fn the_runtime_serves_while_the_index_is_built_and_one_build_serves_all(po
         let source = source.clone();
         async move { source.precon_index().await }
     });
-    assert_eq!(
-        within(tokio::spawn(crate::api::healthz())).await.unwrap(),
-        "ok"
-    );
+    // Another task runs meanwhile.
+    within(tokio::spawn(async {})).await.unwrap();
     within(source.rules()).await.unwrap();
     assert!(!first.is_finished());
     gate.open();

@@ -4,12 +4,13 @@
 use std::pin::Pin;
 
 use mtg_core::ids::PlayerId;
-use mtg_engine::Engine;
+use mtg_engine::{Engine, Event, GameSetup};
 use mtg_protocol::{ErrorCode, ServerMessage};
 
 use crate::actor::{GameActor, Phase};
 use crate::play::CommitError;
-use crate::running::{Rejection, count};
+use crate::running::{Rejection, Running, count};
+use crate::seat_deck::SeatDecks;
 use crate::store::EventStore;
 
 /// What the seat whose move found the log elsewhere is told.
@@ -38,21 +39,62 @@ impl<S: EventStore> GameActor<S> {
             Ok(notices) => {
                 tracing::warn!(game = %self.id, from_seq, stored, "the stored log does not end where the game does; the game goes on from the log");
                 self.refuse(origin, Rejection::new(ErrorCode::StaleDecision, WENT_BACK));
-                let result = match &self.phase {
-                    Phase::Running(running) => running.engine.result(),
-                    Phase::Lobby { .. } => None,
-                };
-                // Before anyone hears `GameOver`, so a client that saw it can trust the record.
-                if let (Some(recorder), Some(result)) = (&self.recorder, result) {
-                    recorder.finished(result).await;
-                }
-                self.announce_cut(notices);
+                self.shown_again(notices).await;
             }
             Err(error) => {
                 tracing::error!(game = %self.id, from_seq, stored, %error, "the stored log could not be reloaded");
                 self.refuse(origin, error.into_rejection());
             }
         }
+    }
+
+    /// Goes on from `log`, the stored log, after a work that had written to the store was given up: a game that was
+    /// still in its lobby starts from it, and every seat and spectator is shown the table as stored.
+    pub(crate) async fn go_on_from(
+        &mut self,
+        mut log: Vec<Event>,
+        held: usize,
+    ) -> Result<(), CommitError> {
+        let engine = match &mut self.phase {
+            Phase::Lobby { .. } if log.is_empty() => return Ok(()),
+            Phase::Lobby { .. } => {
+                let manual_play = self.manual_play();
+                let public = self
+                    .decks
+                    .as_deref()
+                    .map_or_default(SeatDecks::public_seats);
+                let engine = Engine::resume(GameSetup::clone(&self.setup), log)?;
+                let running = Running::new(engine, self.pace)
+                    .with_manual_play(manual_play)
+                    .with_public_lists(public);
+                self.phase = Phase::Running(Box::new(running));
+                None
+            }
+            Phase::Running(running) => {
+                // The events both logs hold, which is all the rebuild asks of the old one.
+                log.truncate(held);
+                Some(running.engine.without_log().with_log(log))
+            }
+        };
+        if let (Phase::Running(running), Some(engine)) = (&mut self.phase, engine) {
+            running.engine = engine;
+        }
+        let notices = self.rebuild().await?;
+        self.shown_again(notices).await;
+        Ok(())
+    }
+
+    /// Records the result, if the rebuilt game has one, and shows every client the table with `notices`.
+    async fn shown_again(&mut self, notices: Vec<(PlayerId, ServerMessage)>) {
+        let result = match &self.phase {
+            Phase::Running(running) => running.engine.result(),
+            Phase::Lobby { .. } => None,
+        };
+        // Before anyone hears `GameOver`, so a client that saw it can trust the record.
+        if let (Some(recorder), Some(result)) = (&self.recorder, result) {
+            recorder.finished(result).await;
+        }
+        self.announce_cut(notices);
     }
 
     /// Rebuilds the running game from the stored log, saves what the rebuild runs past (the engine's own steps to its
@@ -78,8 +120,9 @@ impl<S: EventStore> GameActor<S> {
         let mut events = reloaded.engine.events()[from..].to_vec();
         let halt = reloaded.skip_idle(&mut events, &mut stops, &mut yields)?;
         if !events.is_empty() {
-            self.store.append(self.id, count(from), &events).await?;
+            self.append(count(from), &events).await?;
         }
+        self.asked.clear();
         self.go_backs.cut(count(kept));
         yields.drop_finished(reloaded.engine.state());
         yields.drop_reached(reloaded.engine.state());

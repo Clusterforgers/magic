@@ -16,6 +16,7 @@ use serde_json::json;
 use crate::deck_choice;
 use crate::demo::{self, DemoDeck};
 use crate::game_id::GameId;
+use crate::game_pool::PoolHealth;
 use crate::origin::origin_allowed;
 use crate::recipe::FormatKind;
 use crate::records::Visibility;
@@ -275,9 +276,20 @@ struct DeckLine {
     count: usize,
 }
 
-/// `GET /healthz`: the process is up.
-pub(crate) async fn healthz() -> &'static str {
-    "ok"
+/// `GET /healthz`: 200 while the server can serve, whatever a single game does, and 503 once slow games hold every
+/// thread the games compute on, which only a restart frees for certain. The text names what the threads do.
+pub(crate) async fn healthz(State(app): State<AppState>) -> (StatusCode, String) {
+    let pool = app.registry().pool_health();
+    let PoolHealth { slow, lost, .. } = pool;
+    if pool.is_stuck() {
+        let text =
+            format!("stuck: slow moves hold every game thread ({slow} slow, {lost} given up)");
+        (StatusCode::SERVICE_UNAVAILABLE, text)
+    } else if slow > 0 {
+        (StatusCode::OK, format!("ok ({slow} slow, {lost} given up)"))
+    } else {
+        (StatusCode::OK, "ok".to_owned())
+    }
 }
 
 /// Fallback for paths that match no route.

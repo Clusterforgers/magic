@@ -311,6 +311,7 @@ fn order(messages: &[ServerMessage]) -> Vec<&'static str> {
             ServerMessage::Lobby { .. } => "lobby",
             ServerMessage::Bank { .. } => "bank",
             ServerMessage::Presence { .. } => "presence",
+            ServerMessage::Working { .. } => "working",
             ServerMessage::Deciding { .. } => "deciding",
             ServerMessage::Spectators { .. } => "spectators",
             ServerMessage::DecksRevealed { .. } => "decks revealed",

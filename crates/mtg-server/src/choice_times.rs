@@ -199,7 +199,7 @@ struct Flow {
 }
 
 /// What one seat is timed by.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 struct SeatTimes {
     device: Device,
     /// When its newest connection began.
@@ -211,7 +211,7 @@ struct SeatTimes {
 }
 
 /// The timing of one game's seats; counts nothing until it is given [`ChoiceCounts`]. Never stored.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub(crate) struct ChoiceTimes {
     counts: Option<ChoiceCounts>,
     seats: Vec<SeatTimes>,

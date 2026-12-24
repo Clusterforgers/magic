@@ -39,5 +39,6 @@ export function replaySession(store: PlayStore): Session {
     resync: no,
     clearDueLines: () => undefined,
     dismissNotice: () => store.setState({ notice: null }),
+    dismissWorking: () => store.setState({ working: null }),
   }
 }

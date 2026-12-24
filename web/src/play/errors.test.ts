@@ -21,6 +21,7 @@ describe('server errors', () => {
     ['IllegalAnswer', /not allowed: detail/, 1, 'open'],
     ['BadMessage', /did not accept that: detail/, 0, 'open'],
     ['Internal', /internal error/, 0, 'open'],
+    ['Unfinished', /^detail$/, 0, 'open'],
     ['UnknownGame', /does not exist/, 0, 'stopped'],
     ['UnsupportedVersion', /protocol versions/, 0, 'stopped'],
   ]
@@ -47,7 +48,7 @@ describe('server errors', () => {
     expect(h.state().pending).toMatchObject({ id: 7 })
   })
 
-  it.each(['BadMessage', 'Internal'])(
+  it.each(['BadMessage', 'Internal', 'Unfinished'])(
     '%s repeated twenty times still sends nothing and keeps the game',
     (code) => {
       const h = connected()

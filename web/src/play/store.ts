@@ -237,6 +237,11 @@ export interface PlayState {
   goBackRequest: GoBackRequest | null
   /** How the last go-back request ended (`GoBackEnded`), until it is dismissed or a new request opens. */
   goBackNotice: GoBackNotice | null
+  /**
+   * A move that takes the table long (`Working`): `Started` while it is worked on, `GaveUp` once it was taken back, until
+   * that is dismissed; null otherwise.
+   */
+  working: 'Started' | 'GaveUp' | null
   /** The last advice each seat was given by a teammate on its opening hand (`Consulted`, CR 805.3a), by seat. */
   advice: Readonly<Record<PlayerId, ConsultNote>>
 }
@@ -324,6 +329,7 @@ export function initialPlayState(): PlayState {
     goBackRefused: null,
     goBackRequest: null,
     goBackNotice: null,
+    working: null,
     advice: {},
   }
 }

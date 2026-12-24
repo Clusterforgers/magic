@@ -1301,10 +1301,8 @@ pub(crate) mod tests {
             let source = source.clone();
             async move { source.rules().await }
         });
-        assert_eq!(
-            within(tokio::spawn(crate::api::healthz())).await.unwrap(),
-            "ok"
-        );
+        // Another task runs meanwhile.
+        within(tokio::spawn(async {})).await.unwrap();
         assert!(!first.is_finished());
         gate.open();
         let (first, waiting) = (

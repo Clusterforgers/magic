@@ -15,7 +15,7 @@ use tokio::sync::{Semaphore, watch};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep, sleep_until};
 
-use crate::handle::GameHandle;
+use crate::handle::{GameHandle, JoinError};
 use crate::registry::Removal;
 
 mod tries;
@@ -371,6 +371,22 @@ struct Waiting {
     sent: Vec<Answer>,
     /// Whether the bot conceded after the table refused every answer it tried; the table's clock moves the seat on.
     conceded: bool,
+    /// How often the table could not finish an answer to it.
+    unfinished: u32,
+}
+
+impl Waiting {
+    /// Notes that the table could not finish an answer. Nothing says the answers are illegal, so once all were sent they
+    /// may be given again, [`UNFINISHED_TRIES`] times at most.
+    fn unfinished(&mut self) {
+        self.unfinished += 1;
+        let all_sent = tries(&self.decision)
+            .iter()
+            .all(|answer| self.sent.contains(answer));
+        if all_sent && self.unfinished < UNFINISHED_TRIES {
+            self.sent.clear();
+        }
+    }
 }
 
 /// Plays the seat of `bot` in `handle` at its level until the game ends or leaves the registry (`removed` changes or
@@ -429,11 +445,22 @@ async fn supervise(handle: GameHandle, bot: BotSeat, seed: u64, brain: BotBrain,
     }
 }
 
+/// How long a bot leaves a table alone that could not finish its answer.
+const AFTER_UNFINISHED: Duration = Duration::from_secs(5);
+/// How many times a bot hears that of one decision before it gives its answers up for good and concedes.
+const UNFINISHED_TRIES: u32 = 8;
+
 /// The body of [`spawn_bot_seat`]: joins and plays until the game ends or closes.
 async fn run_seat(handle: GameHandle, seat: PlayerId, mut brain: BotBrain, pace: BotPace) {
     loop {
-        let Ok(mut inbox) = handle.join(seat).await else {
-            return;
+        let mut inbox = match handle.join(seat).await {
+            Ok(inbox) => inbox,
+            // The table could not be shown in time; it still wants its bot.
+            Err(JoinError::Busy) => {
+                sleep(AFTER_UNFINISHED).await;
+                continue;
+            }
+            Err(_) => return,
         };
         handle.mark_bot(seat).await;
         // In a lobby this readies the seat; in a running game the table refuses it, which changes nothing.
@@ -519,12 +546,17 @@ async fn play(
         };
         match message {
             ServerMessage::Decision { id, decision, .. } if decision.player == seat => {
+                // The table asks again after it gave a move up; what this seat tried stays tried.
+                if waiting.as_ref().is_some_and(|held| held.id == id) {
+                    continue;
+                }
                 waiting = Some(Waiting {
                     id,
                     decision,
                     due: Instant::now() + pace.delay,
                     sent: Vec::new(),
                     conceded: false,
+                    unfinished: 0,
                 });
             }
             ServerMessage::Events(batch) => brain.turn_is(batch.table.turn.number),
@@ -551,9 +583,10 @@ async fn play(
                     return Ended::Over;
                 }
             }
-            // An answer refused as illegal, or one the engine failed on: the next safer answer.
+            // An answer refused as illegal, or one the engine failed on or could not finish: the next safer answer.
             ServerMessage::Error {
-                code: code @ (ErrorCode::IllegalAnswer | ErrorCode::Internal),
+                code:
+                    code @ (ErrorCode::IllegalAnswer | ErrorCode::Internal | ErrorCode::Unfinished),
                 message,
                 ..
             } => {
@@ -568,6 +601,10 @@ async fn play(
                     refused = ?held.sent.last(),
                     "bot answer was refused; it tries the next one"
                 );
+                if code == ErrorCode::Unfinished {
+                    sleep(AFTER_UNFINISHED).await;
+                    held.unfinished();
+                }
                 if next_try(handle, seat, &mut held).await.is_none() {
                     return Ended::Over;
                 }

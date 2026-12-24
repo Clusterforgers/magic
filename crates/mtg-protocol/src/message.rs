@@ -43,6 +43,20 @@ pub enum ErrorCode {
     IllegalAnswer,
     /// The server failed; the game itself is unchanged.
     Internal,
+    /// The table could not finish the move in time, or is busy with an earlier one; the move was not used and the game
+    /// itself is unchanged.
+    Unfinished,
+}
+
+/// How far the table is with a move that takes long, as [`ServerMessage::Working`] tells it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub enum WorkStage {
+    /// The table works on the move; nothing else happens until it is done.
+    Started,
+    /// The move is done and the game goes on.
+    Done,
+    /// The table could not finish the move: it was taken back and the game stands where it stood before it.
+    GaveUp,
 }
 
 /// One seat of the lobby, as [`ServerMessage::Lobby`] lists it.
@@ -767,6 +781,15 @@ pub enum ServerMessage {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         deadline_ms: Option<u64>,
+    },
+    /// The table works on a move that takes long, is done with it, or gave it up (`docs/protocol.md`, Long moves).
+    ///
+    /// Public: sent to every connected client once a move has computed for about a second, and again when it ends. A
+    /// move that is given up changes nothing: its seat hears `Error` with [`ErrorCode::Unfinished`], and every pending
+    /// decision is sent again with its id and the time lost added to its clock. Never stored.
+    Working {
+        /// How far the table is.
+        stage: WorkStage,
     },
     /// Who the game waits for now and what each of them decides; empty when it waits for nobody.
     ///

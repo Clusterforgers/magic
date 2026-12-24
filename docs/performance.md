@@ -84,6 +84,13 @@ What the card jobs hold at their peak: the post-release Job runs `compile --all`
 - Rules: the drafts check decides whether a draft loads from its rules and proof alone, which is all that decides it (`Library::drafts_left_out`, one row at a time, no copy of the library); it then peaks at 514 MiB on 4 threads and 521 MiB on 24, so the cores of a node barely count. `compile` writes each batch of 500 rows once it is full and never holds every compiled row. Each card job stays under 1 GiB.
 - Bound: `scripts/card-memory.sh` after a change to the compiler, the drafts or the writers; `partial_draft` checks that the rows left out without the library are those `with_drafts` leaves out, whatever they read back as, and `compile::rows_written_in_small_batches_are_the_rows_written_at_once` the batches.
 
+## Game work
+
+What handing each move to the game pool costs ([server.md](server.md), Game work).
+
+- Measurement: `move_load` with `GAMES=2 MOVES=400` (560 moves, 4 seats, `profiling` build, 4 cores, load 1 to 1.5), three runs each, alternating. Median move with the pool 9.8, 8.5 and 8.4 ms, on the runtime's workers 9.4, 9.1 and 8.7 ms; engine 1.5 to 1.7 ms against 1.6 to 1.7 ms, views 4.1 to 4.7 ms against 4.4 to 4.8 ms. The difference is below the noise.
+- Rules: the engine's state is copy-on-write and the kept copy leaves the log out (`Engine::without_log`), so the length of the game does not enter its cost.
+
 ## Profile
 
 Where the time goes, ranked. Each number names its command; a wall time carries the load (`uptime`, 24 cores) it ran under.

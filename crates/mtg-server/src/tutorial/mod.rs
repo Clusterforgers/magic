@@ -170,7 +170,9 @@ pub(crate) async fn start(
             .await
             .map_err(|_| ApiError::internal())?;
     }
-    spawn_bot(handle, lesson.bot, app.config().tutorial_beat);
+    spawn_bot(handle, lesson.bot, app.config().tutorial_beat)
+        .await
+        .map_err(|_| ApiError::internal())?;
     let Some((seat, token)) = created.seats.into_iter().next() else {
         return Err(ApiError::internal());
     };

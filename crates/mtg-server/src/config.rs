@@ -8,6 +8,7 @@ use thiserror::Error;
 use crate::actor::GameConfig;
 use crate::credentials::Username;
 use crate::dwell::Dwell;
+use crate::game_pool::WorkLimits;
 use crate::images::ImageConfig;
 use crate::pace::{Clocks, MAX_CLOCK_SECS, Pace};
 use crate::passwords::HashCost;
@@ -31,6 +32,12 @@ pub enum ConfigError {
     /// `MTG_BOT_THINKERS` is not a whole number of at least 1.
     #[error("MTG_BOT_THINKERS must be a whole number of at least 1, got {0:?}")]
     BadBotThinkers(String),
+    /// `MTG_GAME_THREADS` is not a whole number of at least 1.
+    #[error("MTG_GAME_THREADS must be a whole number of at least 1, got {0:?}")]
+    BadGameThreads(String),
+    /// `MTG_MOVE_LIMIT_SECS` is not a whole number of seconds from 2 to 600.
+    #[error("MTG_MOVE_LIMIT_SECS must be a whole number of seconds from 2 to 600, got {0:?}")]
+    BadMoveLimit(String),
     /// `MTG_IDLE_CLOSE_SECS` is not a whole number of seconds from 60 to 604800.
     #[error("MTG_IDLE_CLOSE_SECS must be a whole number of seconds from 60 to 604800, got {0:?}")]
     BadIdleCloseSecs(String),
@@ -340,6 +347,8 @@ pub struct ServerConfig {
     pub fixed_seed: Option<u64>,
     /// Tunables handed to each game actor.
     pub game: GameConfig,
+    /// The threads games compute on (`MTG_GAME_THREADS`) and how long a move may take (`MTG_MOVE_LIMIT_SECS`).
+    pub work: WorkLimits,
     /// Per-connection timers and limits.
     pub socket: SocketLimits,
     /// When the janitor drops games.
@@ -370,6 +379,7 @@ impl Default for ServerConfig {
             max_games: DEFAULT_MAX_GAMES,
             fixed_seed: None,
             game: GameConfig::default(),
+            work: WorkLimits::default(),
             socket: SocketLimits::default(),
             retention: Retention::default(),
             shutdown_grace: Duration::from_secs(5),
@@ -398,8 +408,27 @@ fn switch(text: &str) -> Option<bool> {
     }
 }
 
+/// Reads `MTG_GAME_THREADS` and `MTG_MOVE_LIMIT_SECS` into `work`.
+fn apply_work(
+    work: &mut WorkLimits,
+    get: &impl Fn(&str) -> Option<String>,
+) -> Result<(), ConfigError> {
+    if let Some(text) = get("MTG_GAME_THREADS") {
+        work.threads = at_least_one(&text).ok_or(ConfigError::BadGameThreads(text))?;
+    }
+    if let Some(text) = get("MTG_MOVE_LIMIT_SECS") {
+        let limit = text
+            .trim()
+            .parse::<u64>()
+            .ok()
+            .filter(|secs| (2..=600).contains(secs));
+        work.limit = Duration::from_secs(limit.ok_or(ConfigError::BadMoveLimit(text))?);
+    }
+    Ok(())
+}
+
 impl ServerConfig {
-    /// Reads `MTG_BIND`, `MTG_ALLOWED_ORIGINS`, `MTG_MAX_GAMES`, `MTG_BOT_THINKERS`, `MTG_IDLE_CLOSE_SECS`, `MTG_AUTO_PASS`, `MTG_RESPONSE_SECS`,
+    /// Reads `MTG_BIND`, `MTG_ALLOWED_ORIGINS`, `MTG_MAX_GAMES`, `MTG_BOT_THINKERS`, `MTG_GAME_THREADS`, `MTG_MOVE_LIMIT_SECS`, `MTG_IDLE_CLOSE_SECS`, `MTG_AUTO_PASS`, `MTG_RESPONSE_SECS`,
     /// `MTG_BLOCK_SECS`, `MTG_THINK_SECS`, `MTG_ACTIVE_SECS`, `MTG_EXTENSION_SECS`, `MTG_CLOCK_GRACE_SECS`,
     /// `MTG_DWELL_MS`, `MTG_REGISTRATION`, `MTG_ADMIN_USERNAME`, `MTG_COOKIE_SECURE`, `MTG_TRUSTED_PROXIES`, `MTG_SEED`,
     /// `MTG_REGISTER_PER_IP`, `MTG_TEST_HOOKS`, `MTG_TUTORIAL_BEAT_MS`, `MTG_RELEASE`, `MTG_IMAGE_CACHE` and `MTG_IMAGE_CACHE_MIB` from the process environment.
@@ -427,6 +456,7 @@ impl ServerConfig {
         if let Some(text) = get("MTG_BOT_THINKERS") {
             config.bot_thinkers = at_least_one(&text).ok_or(ConfigError::BadBotThinkers(text))?;
         }
+        apply_work(&mut config.work, &get)?;
         config.retention.apply_env(&get)?;
         if let Some(text) = get("MTG_ALLOWED_ORIGINS") {
             for entry in text.split(',').map(str::trim).filter(|e| !e.is_empty()) {
@@ -680,6 +710,27 @@ mod tests {
             load(&[("MTG_BOT_THINKERS", text)]),
             Err(ConfigError::BadBotThinkers(text.to_owned()))
         );
+    }
+
+    #[rstest]
+    #[case("1", "2", Some((1, 2)))]
+    #[case(" 6 ", " 600 ", Some((6, 600)))]
+    #[case("0", "15", None)]
+    #[case("two", "15", None)]
+    #[case("4", "1", None)]
+    #[case("4", "601", None)]
+    #[case("4", "soon", None)]
+    fn the_game_threads_and_the_limit_of_a_move_are_read(
+        #[case] threads: &str,
+        #[case] limit: &str,
+        #[case] expected: Option<(usize, u64)>,
+    ) {
+        let read = load(&[
+            ("MTG_GAME_THREADS", threads),
+            ("MTG_MOVE_LIMIT_SECS", limit),
+        ]);
+        let read = read.ok().map(|c| (c.work.threads, c.work.limit.as_secs()));
+        assert_eq!(read, expected);
     }
 
     #[rstest]

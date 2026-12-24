@@ -14,12 +14,14 @@ use tokio::time::{MissedTickBehavior, interval_at, timeout};
 
 use crate::config::SocketLimits;
 use crate::game_id::GameId;
+use crate::handle::JoinError;
 use crate::limit::RateLimiter;
 use crate::registry::{Removal, SeatAccess};
 
 /// Time a closing socket gets to deliver its close frame and see the peer's reply.
 const CLOSE_WAIT: Duration = Duration::from_secs(2);
-/// How long a socket whose actor stopped waits to hear from the registry whether an admin ended the game.
+/// How long a socket whose queue closed waits for the game's status, and then to hear from the registry whether an admin
+/// ended the game.
 const ADMIN_END_WAIT: Duration = Duration::from_secs(1);
 
 /// What an authenticated socket needs to run.
@@ -139,7 +141,7 @@ async fn handshake(
     } else {
         session.access.handle.join(session.access.seat).await
     };
-    if let (Some(phone), false) = (phone, session.access.spectator) {
+    if let (Ok(_), Some(phone), false) = (&joined, phone, session.access.spectator) {
         let device = if phone { Device::Phone } else { Device::Larger };
         session
             .access
@@ -147,7 +149,10 @@ async fn handshake(
             .device(session.access.seat, device)
             .await;
     }
-    joined.map_err(|_| Exit::Say(GAME_ENDED))
+    joined.map_err(|error| match error {
+        JoinError::Busy => Exit::Say(TOO_SLOW),
+        _ => Exit::Say(GAME_ENDED),
+    })
 }
 
 /// The first text frame (`None` for a binary one), skipping pings and pongs.
@@ -316,12 +321,12 @@ fn why_removed(removed: &watch::Receiver<Removal>) -> Goodbye {
 async fn why_queue_closed(access: &SeatAccess) -> Goodbye {
     if access.spectator {
         // A spectator's queue closes only when it fell behind or the game ended.
-        return match access.handle.status().await {
+        return match access.handle.status_within(ADMIN_END_WAIT).await {
             Ok(_) => TOO_SLOW,
             Err(_) => why_actor_stopped(access).await,
         };
     }
-    match access.handle.status().await {
+    match access.handle.status_within(ADMIN_END_WAIT).await {
         Err(_) => why_actor_stopped(access).await,
         Ok(status) if status.connected.contains(&access.seat) => REPLACED,
         // An emptied seat has no connection and nobody's name; a slow client's seat is still held.

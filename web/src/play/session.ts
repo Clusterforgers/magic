@@ -154,6 +154,8 @@ export interface Session {
   resync(): boolean
   /** Clears the notice. */
   dismissNotice(): void
+  /** Clears the word that a move was taken back. */
+  dismissWorking(): void
   /** Forgets the seat's due lines (`dueLines`): the seat says it applied them. Nothing is sent. */
   clearDueLines(): void
 }
@@ -297,6 +299,7 @@ export function createSession(deps: SessionDeps): Session {
           goBackOffer: null,
           goBackRefused: null,
           goBackRequest: null,
+          working: null,
         })
         // A spectator holds no seat, so it has no settings to bring the server up to date with.
         if (deps.watch !== true) {
@@ -391,6 +394,7 @@ export function createSession(deps: SessionDeps): Session {
           takeBackRequest: null,
           goBackOffer: null,
           goBackRequest: null,
+          working: null,
         })
         return
       case 'GoBackOffer':
@@ -452,6 +456,9 @@ export function createSession(deps: SessionDeps): Session {
           state.view === null ? {} : { view: withPresence(state.view, message.seat, message.connected) },
         )
         awayClocks.presence(message.seat, message.connected, message.deadline_ms)
+        return
+      case 'Working':
+        setState({ working: message.stage === 'Done' ? null : message.stage })
         return
       case 'Deciding':
         setState({ deciding: message.seats })
@@ -667,6 +674,14 @@ export function createSession(deps: SessionDeps): Session {
       case 'Internal':
         setState({ notice: NOTICES.internal })
         return
+      case 'Unfinished':
+        // The move was not used, and the server asks the same decision again: its prompt opens once more.
+        lastAnswered = null
+        yieldedFor = null
+        // The refused seat reads the server's sentence, so the table's own word on it is not needed twice.
+        if (manualRefused(message.message, answeredAt) === 'told') setState({ working: null })
+        else setState({ working: null, notice: message.message })
+        return
       case 'UnknownGame':
       case 'UnsupportedVersion':
         return // the socket stops itself and reports why through its status
@@ -811,6 +826,7 @@ export function createSession(deps: SessionDeps): Session {
     consult: (to, advice) => socket.send({ type: 'Consult', to, advice }),
     resync: () => socket.send({ type: 'Resync' }),
     dismissNotice: () => setState({ notice: null }),
+    dismissWorking: () => setState({ working: null }),
     clearDueLines: () => setState({ dueLines: [] }),
   }
 }

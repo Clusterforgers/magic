@@ -643,7 +643,7 @@ impl<S: EventStore> GameActor<S> {
         let seat = decision.player;
         self.seats.broadcast(&ServerMessage::Bank { seat, bank });
         self.tell_away(seat, Some(deadline_ms));
-        let asking = self.asking(&decision);
+        let asking = self.rehearsed(&decision);
         self.seats.send(
             seat,
             ServerMessage::Decision {

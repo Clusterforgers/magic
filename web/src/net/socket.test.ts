@@ -243,7 +243,7 @@ describe('frames', () => {
     expect(t.timers.pending()).toEqual([])
   })
 
-  it.each(['BadMessage', 'StaleDecision', 'IllegalAnswer', 'Internal'])(
+  it.each(['BadMessage', 'StaleDecision', 'IllegalAnswer', 'Internal', 'Unfinished'])(
     'an Error{%s} is passed on and leaves the connection alone',
     (code) => {
       const t = setup()

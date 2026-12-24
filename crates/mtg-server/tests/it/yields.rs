@@ -204,6 +204,7 @@ fn shape(message: &ServerMessage) -> String {
         ServerMessage::AutoSkips { .. } => "auto skips".into(),
         ServerMessage::Bank { .. } => "bank".into(),
         ServerMessage::Presence { .. } => "presence".into(),
+        ServerMessage::Working { .. } => "working".into(),
         ServerMessage::Deciding { .. } => "deciding".into(),
         ServerMessage::Spectators { .. } => "spectators".into(),
         ServerMessage::DecksRevealed { .. } => "decks revealed".into(),

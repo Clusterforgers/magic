@@ -3,9 +3,10 @@
 use std::time::Instant;
 
 use mtg_engine::GameSetup;
+use tokio::task::JoinSet;
 
 use super::{Cause, Entry, Parts, Registry, SeatSlot};
-use crate::actor::resume_named;
+use crate::actor::{StartError, resume_named};
 use crate::game_id::GameId;
 use crate::recipe::{Catalog, FormatKind, GameRecipe, RecipeError};
 use crate::recorder::Recorder;
@@ -26,7 +27,12 @@ pub struct ResumeReport {
     pub expired: usize,
     /// Games that could not be loaded; each is marked failed in its record.
     pub failed: Vec<GameId>,
+    /// Games still being rebuilt when the boot went on without them; each joins the others once it is, or fails.
+    pub late: Vec<GameId>,
 }
+
+/// How many games a boot waits a fair time for before it only glances at each.
+const FAIR_WAITS: usize = 3;
 
 /// What became of one stored game.
 enum Outcome {
@@ -82,13 +88,46 @@ impl Registry {
     /// Games already resumed count against the cap, which limits creation only. Without a database
     /// this does nothing.
     pub async fn resume(&self) -> Result<ResumeReport, RecordError> {
-        let Some(records) = self.shared.records.clone() else {
-            return Ok(ResumeReport::default());
-        };
+        let (report, _late) = self.resume_and_late().await?;
+        Ok(report)
+    }
+
+    /// [`Registry::resume`] with the tasks that still rebuild the [`late`](ResumeReport::late) games.
+    pub(crate) async fn resume_and_late(&self) -> Result<(ResumeReport, JoinSet<()>), RecordError> {
+        let mut late = JoinSet::new();
         let mut report = ResumeReport::default();
+        let Some(records) = self.shared.records.clone() else {
+            return Ok((report, late));
+        };
         for record in records.unfinished().await? {
             let id = record.id;
-            match self.revive(&records, record).await {
+            let (registry, its_records) = (self.clone(), records.clone());
+            let mut reviving =
+                tokio::spawn(async move { registry.revive(&its_records, record).await });
+            let limits = self.shared.pool.limits();
+            // The first late games get a fair wait each; a boot that meets many does not add them all up.
+            let wait = if report.late.len() < FAIR_WAITS {
+                limits.limit / 3
+            } else {
+                limits.notice
+            };
+            let outcome = match tokio::time::timeout(wait, &mut reviving).await {
+                Ok(Ok(outcome)) => outcome,
+                Ok(Err(error)) => {
+                    tracing::error!(game = %id, %error, "loading a stored game failed");
+                    Outcome::Failed
+                }
+                Err(_) => {
+                    tracing::warn!(game = %id, "a stored game takes long to rebuild; the boot goes on without it");
+                    report.late.push(id);
+                    // A set dropped by the caller stops the waiting, not the task that rebuilds.
+                    late.spawn(async move {
+                        let _ = reviving.await;
+                    });
+                    continue;
+                }
+            };
+            match outcome {
                 Outcome::Live { lobby } => {
                     report.resumed += 1;
                     report.lobbies += usize::from(lobby);
@@ -98,7 +137,7 @@ impl Registry {
                 Outcome::Failed => report.failed.push(id),
             }
         }
-        Ok(report)
+        Ok((report, late))
     }
 
     // One straight path from the stored record to the live entry, each step a few lines.
@@ -135,8 +174,9 @@ impl Registry {
             .with_warmer(self.warmer(), Vec::new())
             .with_reads(self.read_repo(), reads)
             .with_ended(self.shared.ended.clone());
-        // Replaying a log is where a bug would panic; that must cost one game, not the boot.
-        let resuming = tokio::spawn(resume_named(
+        // Replaying a log is where a bug would panic or never end; that must cost one game, not the boot, so it runs on the
+        // game's threads.
+        let resuming = resume_named(
             records.store(),
             id,
             setup,
@@ -144,19 +184,16 @@ impl Registry {
             Some(recorder),
             names,
             Some(decks),
-        ));
-        let handle = match resuming.await {
-            Ok(Ok(handle)) => handle,
-            Ok(Err(error)) => {
-                return give_up(records, id, replay_failed(error.to_string())).await;
+            self.shared.pool.for_game(id),
+        );
+        let handle = match Box::pin(resuming).await {
+            Ok(handle) => handle,
+            Err(StartError::TooLong) => {
+                let detail = StartError::TooLong.to_string();
+                return give_up(records, id, Unloadable::new(detail, Cause::TooLong)).await;
             }
             Err(error) => {
-                return give_up(
-                    records,
-                    id,
-                    replay_failed(format!("resuming failed: {error}")),
-                )
-                .await;
+                return give_up(records, id, replay_failed(error.to_string())).await;
             }
         };
         handle.time_choices(self.shared.choices.clone()).await;
