@@ -14,7 +14,7 @@ const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 const PAY = ['button Pay for me', 'button Confirm*', 'pass']
 
-export const HOLDOUT = [
+const FLOWS = [
   {
     id: 'kill-across-table',
     goal: "Destroy Di's Hill Giant with Murder.",
@@ -66,13 +66,19 @@ export const HOLDOUT = [
         { battlefield: ['Island*3', 'Silvercoat Lion'] },
       ],
     },
-    steps: ['card Goblin Bombardment @0', 'card Goblin Piker @0', 'button Confirm*', 'player 1', 'pass'],
-    touch: [
-      'card Goblin Bombardment @0',
-      'pick Goblin Piker until button Confirm*',
-      'button Confirm*',
-      'player 1',
-      'pass',
+    ways: [
+      {
+        name: 'the player on the table',
+        until: '1647ade9a',
+        steps: ['card Goblin Bombardment @0', 'card Goblin Piker @0', 'player 1', 'pass'],
+        touch: ['card Goblin Bombardment @0', 'pick Goblin Piker', 'pick Goblin Piker', 'player 1', 'pass'],
+      },
+      {
+        name: 'the player among the answers',
+        since: '1647ade9a',
+        steps: ['card Goblin Bombardment @0', 'card Goblin Piker @0', 'player 1', 'pass'],
+        touch: ['card Goblin Bombardment @0', 'pick Goblin Piker', 'button Bo', 'pass'],
+      },
     ],
     fewest: { clicks: 3, questions: 3 },
     done: ({ view }) => life(view, 1) === 19 && on(view, 'Hill Giant', 0).length === 1,
@@ -203,7 +209,6 @@ export const HOLDOUT = [
       "hand Kolaghan's Command",
       'row Destroy target artifact',
       'row deals 2 damage',
-      'button Confirm*',
       'card Bonesplitter @1',
       'card Goblin Piker @1',
       ...PAY,
@@ -302,3 +307,23 @@ export const HOLDOUT = [
     },
   },
 ]
+
+/** The commit from which a payment opens laid out, so nothing is pressed to have the game propose one. */
+const LAID_OUT = '6418f6236'
+const PROPOSE = 'button Pay for me'
+
+/** The flow without the press that asks for a payment, for the versions that lay it out themselves. */
+function withPaymentLaidOut(flow) {
+  if (flow.steps?.includes(PROPOSE) !== true) return flow
+  const { steps, touch, ...rest } = flow
+  const spared = (lines) => lines?.filter((line) => line !== PROPOSE)
+  return {
+    ...rest,
+    ways: [
+      { name: 'the payment asked for', until: LAID_OUT, steps, touch },
+      { name: 'the payment laid out', since: LAID_OUT, steps: spared(steps), touch: spared(touch) },
+    ],
+  }
+}
+
+export const HOLDOUT = FLOWS.map(withPaymentLaidOut)
