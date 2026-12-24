@@ -15,11 +15,14 @@ export function ReadMark({
   object,
   spot,
   compact,
+  short = false,
   text,
 }: {
   object: ObjectView
   spot: ByHandSpot
   compact: boolean
+  /** A card on its side at a small size: the mark is as low as its other marks. */
+  short?: boolean
   text: string
 }) {
   if (object.read !== true) return null
@@ -35,7 +38,7 @@ export function ReadMark({
       className={cn(
         'inline-flex items-center justify-center gap-1 rounded-full font-semibold whitespace-nowrap text-background shadow-sm',
         unverified ? 'bg-support-unverified' : 'bg-support-read',
-        spot === 'chip' && compact ? 'h-5 min-w-5' : 'h-6 min-w-6',
+        spot !== 'chip' || !compact ? 'h-6 min-w-6' : short ? 'h-3 min-w-3' : 'h-5 min-w-5',
         spot === 'corner' ? 'border border-background px-1' : 'px-2',
         text,
       )}

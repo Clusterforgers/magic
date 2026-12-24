@@ -29,7 +29,7 @@ import { playerCounterChips } from './playerCounters'
 import { RevealedFigure } from './RevealedChip'
 import { revealedLabel, revealedOf } from './revealed'
 import { exileOf, holdsPriority, isActiveSeat, playerOf } from './selectors'
-import { PlayerEffectChips } from './PlayerEffectChips'
+import { BlessingWord, PlayerEffectChips } from './PlayerEffectChips'
 import { seatEffects } from './playerEffects'
 import { useStable } from './useStable'
 import { useKeepInView } from './useKeepInView'
@@ -163,7 +163,10 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
     >
       <span className="flex h-6 items-center justify-between gap-2">
         {/* What does not fit is cut inside the name's side, never drawn under the life figures beside it. */}
-        <span data-slot="tile-name-row" className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+        <span
+          data-slot="tile-name-row"
+          className="@container/name flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden"
+        >
           <SeatDot seat={seat} />
           <span className="min-w-10 truncate text-sm font-semibold">{name}</span>
           {team === null || !team.badge ? null : <TeamBadge team={team.team} size="mini" />}
@@ -173,6 +176,7 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
             <PriorityDot label={priorityName(name, false)} />
           ) : null}
           <CrownMarks seat={seat} owner={name} />
+          <BlessingWord player={player} />
           {away ? <AwayMark /> : null}
           <WaitingMark seat={seat} />
         </span>

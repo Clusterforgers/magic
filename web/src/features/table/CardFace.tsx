@@ -363,7 +363,13 @@ export function TextFace({
           dark ? 'bg-black/25' : 'bg-foreground/5',
         )}
       >
-        <ReadMark object={object} spot="chip" compact={size === 'compact'} text={classes.text} />
+        <ReadMark
+          object={object}
+          spot="chip"
+          compact={size === 'compact'}
+          short={shortTurned}
+          text={classes.text}
+        />
         {chips.map((chip) => {
           const { label, tone } = chip
           const back = tone === 'danger' ? 'bg-destructive' : 'bg-foreground'

@@ -154,6 +154,22 @@ export function BlessingMark({ player, owner }: { player: PlayerView; owner: str
   )
 }
 
+/** The city's blessing in a tile's name row, where the row has room for the word; the tile's spoken name says it anyway. */
+export function BlessingWord({ player }: { player: PlayerView }) {
+  if (player.citys_blessing !== true) return null
+  const Icon = ICON.city
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="tile-blessing"
+      className={cn(DENSITY.tile.chip, 'hidden shrink-0 text-xs @min-[13rem]/name:inline-flex')}
+    >
+      <Icon aria-hidden="true" className={cn('shrink-0', DENSITY.tile.icon, TONE.help)} />
+      Blessing
+    </span>
+  )
+}
+
 /** Every effect on `player` but the city's blessing, which a pod says in its name row (`BlessingMark`); nothing while there is none. */
 export function PlayerEffectChips({
   owner,
