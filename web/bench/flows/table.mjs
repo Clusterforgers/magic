@@ -35,7 +35,7 @@ const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
-export const TABLE = [
+const FLOWS = [
   // The opening
   {
     id: 'keep-hand',
@@ -852,3 +852,23 @@ export const TABLE = [
     done: ({ answers }) => last(answers, 'P170aAssignSectors')?.[0]?.[1] === 'Beta',
   },
 ]
+
+/** The commit from which a payment opens laid out, so nothing is pressed to have the game propose one. */
+const LAID_OUT = '6418f6236'
+const PROPOSE = 'button Pay for me'
+
+/** The flow without the press that asks for a payment, for the versions that lay it out themselves. */
+function withPaymentLaidOut(flow) {
+  if (flow.steps?.includes(PROPOSE) !== true) return flow
+  const { steps, touch, ...rest } = flow
+  const spared = (lines) => lines?.filter((line) => line !== PROPOSE)
+  return {
+    ...rest,
+    ways: [
+      { name: 'the payment asked for', until: LAID_OUT, steps, touch },
+      { name: 'the payment laid out', since: LAID_OUT, steps: spared(steps), touch: spared(touch) },
+    ],
+  }
+}
+
+export const TABLE = FLOWS.map(withPaymentLaidOut)
