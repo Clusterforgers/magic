@@ -34,6 +34,8 @@ pub struct PendingTrigger {
     pub(crate) bindings: Bindings,
     pub(crate) ordered: bool,
     pub(crate) round: u32,
+    /// Whether the miracle card it is of has been revealed (`mp5_miracle_reveal`).
+    pub(crate) mp5_revealed: bool,
 }
 
 impl PendingTrigger {
@@ -272,6 +274,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
         bindings,
         ordered: false,
         round: state.trigger_round,
+        mp5_revealed: false,
     });
     Ok(())
 }
@@ -414,6 +417,10 @@ pub(crate) fn next(state: &GameState) -> Option<Progress> {
     // Nobody receives priority in the untap step, so what triggers there waits for the upkeep (CR 502.4).
     if state.turn().step() == Step::Untap {
         return None;
+    }
+    // A miracle card is revealed as it is drawn, before anything is put on the stack.
+    if let Some(decision) = super::mp5_miracle_reveal::decision(state) {
+        return Some(Progress::Decide(decision));
     }
     for player in apnap_order(state) {
         let group = group(state, player);

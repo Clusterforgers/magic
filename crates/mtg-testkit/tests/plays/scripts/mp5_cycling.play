@@ -1,0 +1,249 @@
+=== cycling: Astral Slide sees each player's, and its trigger resolves before the draw
+players 4
+bf 0 Swamp
+bf 1 Astral Slide; Grizzly Bears
+hand 0 Barren Moor
+lib 0 Memnite; Forest*5
+do
+act Barren Moor
+zone gy 0 Barren Moor
+target Grizzly Bears
+stack 2
+size hand 0 0
+settle
+y
+settle
+zone hand 0 Memnite
+zone exile Grizzly Bears
+until End
+settle
+count 1 Grizzly Bears 1
+=== Decree of Justice cycled: the trigger comes first off the stack, X paid then
+players 4
+bf 0 Plains*7
+hand 0 Decree of Justice
+do
+act Decree of Justice
+stack 2
+settle
+y
+num 4
+settle
+count 0 Soldier 4
+size hand 0 1
+=== Decree of Justice cycled, one of its two abilities countered by Stifle: the other still works
+players 4
+bf 0 Plains*5
+bf 1 Island
+hand 1 Stifle
+hand 0 Decree of Justice
+do
+act Decree of Justice
+pass
+cast Stifle > ability of Decree of Justice
+settle
+y
+num 2
+settle
+count 0 Soldier 2
+size hand 0 0
+=== Fluctuator makes cycling {2} free, and less than nothing is nothing
+players 4
+bf 0 Fluctuator; Plains
+hand 0 Renewed Faith
+do
+act Renewed Faith
+settle
+y
+settle
+life 0 22
+taps 0 1
+=== Gavi: the first card cycled each turn is free, the second is not
+players 4
+bf 0 Gavi, Nest Warden; Plains*2
+hand 0 Renewed Faith*3
+do
+act Renewed Faith
+taps 0 0
+settle
+y
+settle
+act Renewed Faith
+taps 0 2
+settle
+y
+settle
+life 0 24
+refuse act Renewed Faith
+=== Rest in Peace: a cycled card is exiled and was cycled all the same
+players 4
+bf 0 Plains*2
+bf 1 Rest in Peace
+hand 0 Renewed Faith
+do
+act Renewed Faith
+settle
+y
+settle
+life 0 22
+zone exile Renewed Faith
+size hand 0 1
+=== Archfiend of Ifnir: a card cycled is one card, one trigger, and its own cycling is none of its
+players 4
+bf 0 Archfiend of Ifnir; Swamp*4
+bf 1 Colossal Dreadmaw
+hand 0 Barren Moor; Archfiend of Ifnir
+do
+act Barren Moor
+settle
+pt Colossal Dreadmaw 5/5
+act Archfiend of Ifnir
+settle
+pt Colossal Dreadmaw 4/4
+=== split second: no cycling while the spell is on the stack
+players 4
+bf 0 Mountain*3
+bf 1 Swamp*2
+hand 1 Barren Moor
+hand 0 Sudden Shock
+do
+cast Sudden Shock > p1
+pass
+cannot Barren Moor
+=== Null Rod does not stop cycling an artifact card
+players 4
+bf 0 Null Rod; Island*3
+hand 0 Glassdust Hulk
+do
+can Glassdust Hulk
+=== plainscycling finds a Plains by its subtype, snow and dual lands too, and no one has to find
+players 4
+bf 0 Plains*4
+hand 0 Eternal Dragon*2
+lib 0 Forest; Savannah; Snow-Covered Plains; Plains
+do
+act Eternal Dragon
+settle
+cards Savannah
+settle
+act Eternal Dragon
+settle
+cards -
+settle
+zone gy 0 Eternal Dragon*2
+zone hand 0 Savannah
+=== plainscycling is cycling: Astral Slide triggers and exiles, the card returns at the next end step
+players 4
+bf 0 Plains*2; Astral Slide; Mulldrifter
+hand 0 Eternal Dragon
+lib 0 Plains; Forest*9
+do
+act Eternal Dragon
+settle
+target Mulldrifter
+settle
+y
+zone exile Mulldrifter
+settle
+cards Plains
+settle
+zone hand 0 Plains
+until End
+settle
+count 0 Mulldrifter 1
+=== Astral Slide in the end step: the card returns at the next turn's end step
+players 4
+bf 0 Swamp; Astral Slide
+bf 1 Grizzly Bears
+hand 0 Barren Moor
+do
+until End
+act Barren Moor
+settle
+target Grizzly Bears
+settle
+y
+settle
+count 1 Grizzly Bears 0
+until 2.Main1
+count 1 Grizzly Bears 0
+until 2.End
+settle
+count 1 Grizzly Bears 1
+=== Astral Drift cycled itself triggers from the graveyard
+players 4
+bf 0 Plains*3
+bf 1 Grizzly Bears
+hand 0 Astral Drift
+do
+act Astral Drift
+settle
+target Grizzly Bears
+settle
+y
+settle
+count 1 Grizzly Bears 0
+until End
+settle
+count 1 Grizzly Bears 1
+=== Astral Slide on a stolen creature: it comes back under its owner's control; a token does not
+players 4
+bf 0 Swamp*2; Astral Slide; Mind Control !a1.0
+bf 1 Grizzly Bears
+hand 0 Barren Moor
+at 5 0 Main1
+do
+act Barren Moor
+settle
+target Grizzly Bears
+settle
+y
+settle
+until End
+settle
+count 1 Grizzly Bears 1
+count 0 Grizzly Bears 0
+=== Hollow One: each card cycled or discarded this turn takes {2} off
+players 4
+bf 0 Swamp*4
+hand 0 Hollow One; Barren Moor*2
+do
+act Barren Moor
+settle
+cast Hollow One
+taps 0 4
+settle
+count 0 Hollow One 1
+=== Hollow One: with three lands and nothing cycled it cannot be cast
+players 4
+bf 0 Swamp*3
+hand 0 Hollow One; Barren Moor
+do
+refuse cast Hollow One
+=== Homing Sliver: each Sliver card in every hand has slivercycling
+players 4
+bf 0 Mountain*3; Homing Sliver
+hand 0 Muscle Sliver
+hand 1 Muscle Sliver
+bf 1 Mountain*3
+lib 0 Forest; Muscle Sliver
+do
+act Muscle Sliver
+settle
+cards Muscle Sliver
+settle
+zone hand 0 Muscle Sliver
+pass
+can Muscle Sliver
+=== Gavi: the draws of two cards cycled are the second draw of the turn
+players 4
+bf 0 Gavi, Nest Warden; Swamp*3
+hand 0 Barren Moor*2
+lib 0 Forest*8
+do
+act Barren Moor
+settle
+count 0 Dinosaur Cat 0
+act Barren Moor
+settle
+count 0 Dinosaur Cat 1

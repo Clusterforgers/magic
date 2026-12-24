@@ -170,7 +170,7 @@ pub(crate) struct Held {
     pub(crate) controller: PlayerId,
     /// The abilities it has: the printed ones less those lost, then those given, in the order they were given.
     pub(crate) abilities: Vec<HeldAbility>,
-    /// The keywords it has, in the order they were gained; one it already has is not listed twice.
+    /// The keywords it has, in the order they were gained; one it already has is not listed twice unless its instances add up.
     pub(crate) keywords: Vec<Keyword>,
     /// The keywords its keyword counters give with the timestamp each held since: an effect older than the counter does not
     /// take it away (CR 613.7).
@@ -230,9 +230,6 @@ impl Held {
         ));
         if suspected && !keywords.contains(&Keyword::Menace) {
             keywords.push(Keyword::Menace);
-        }
-        if crate::r372_suspend::cast_hasty(object) && !keywords.contains(&Keyword::Haste) {
-            keywords.push(Keyword::Haste);
         }
         for keyword in crate::r111_way_riders::r111_rider_keywords(object) {
             if !keywords.contains(&keyword) {
@@ -453,7 +450,7 @@ impl Held {
                 if self.locked.contains(keyword) {
                     return;
                 }
-                if !self.keywords.contains(keyword) {
+                if !self.keywords.contains(keyword) || keyword.adds_up() {
                     self.keywords.push(keyword.clone());
                 }
                 // One trigger of replicate, casualty, conspire or offspring counts every payment of the keyword
@@ -1051,6 +1048,18 @@ pub(crate) fn zone_named(selector: &Named) -> ZoneKind {
 /// The zones a selector looks in: [`zone_named`], or each zone of an `AnyOf` of zones ("creatures you control ... The same
 /// is true for creature spells you control and creature cards you own that aren't on the battlefield").
 pub(crate) fn ep22_zones_named(selector: &Named) -> Vec<ZoneKind> {
+    // "each Vampire creature card you own that isn't on the battlefield": every other zone but the library, whose cards
+    // nobody uses.
+    let elsewhere = Pred::Not(Box::new(Pred::In(ZoneKind::Battlefield)));
+    if selector.0.contains(&elsewhere) {
+        return vec![
+            ZoneKind::Hand,
+            ZoneKind::Graveyard,
+            ZoneKind::Stack,
+            ZoneKind::Exile,
+            ZoneKind::Command,
+        ];
+    }
     let listed = selector.0.iter().find_map(|pred| match pred {
         Pred::AnyOf(list) => list
             .iter()
@@ -1246,12 +1255,6 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
             .iter()
             .filter_map(|id| state.object(*id)?.permanent())
             .any(crate::object::PermanentState::suspected);
-    let hasty_in_play = state.possible.elsewhere
-        && state
-            .zone(Zone::Battlefield)
-            .iter()
-            .filter_map(|id| state.object(*id))
-            .any(crate::r372_suspend::cast_hasty);
     // A permanent cast for a way its card does not print has the keywords of the way's riders (`r111_way_riders`).
     let riders_in_play = state
         .zone(Zone::Battlefield)
@@ -1262,7 +1265,6 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
         && !statics_in_play
         && !counters_in_play
         && !suspected_in_play
-        && !hasty_in_play
         && !riders_in_play
     {
         return Layers::bare();

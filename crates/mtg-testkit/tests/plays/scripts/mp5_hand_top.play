@@ -1,0 +1,221 @@
+=== hideaway: look at four, one exiled face down, the rest to the bottom; played for nothing with the condition
+players 4
+bf 0 Forest*2; Colossal Dreadmaw*2
+hand 0 Mosswort Bridge
+lib 0 Memnite; Craw Wurm; Forest*8
+do
+land Mosswort Bridge
+settle
+cards Craw Wurm
+settle
+zone exile Craw Wurm
+until 5.Main1
+act Mosswort Bridge
+settle
+y
+settle
+count 0 Craw Wurm 1
+taps 0 2
+=== hideaway: a land exiled takes the turn's land drop, so it is not played after another
+players 4
+bf 0 Forest; Colossal Dreadmaw*2
+hand 0 Mosswort Bridge; Forest
+lib 0 Island; Craw Wurm; Forest*8
+do
+land Mosswort Bridge
+settle
+cards Island
+settle
+until 5.Main1
+land Forest
+act Mosswort Bridge
+settle
+count 0 Island 0
+zone exile Island
+=== Watcher for Tomorrow: the card goes to its owner's hand as it leaves
+players 4
+bf 0 Island*2; Swamp*3
+hand 0 Watcher for Tomorrow; Murder
+lib 0 Memnite; Craw Wurm; Forest*8
+do
+cast Watcher for Tomorrow
+settle
+cards Craw Wurm
+settle
+cast Murder > Watcher for Tomorrow
+settle
+zone hand 0 Craw Wurm
+=== Evercoat Ursine: hideaway twice, two cards, one played for each combat damage
+players 4
+bf 0 Forest*5
+hand 0 Evercoat Ursine
+lib 0 Memnite; Island*2; Craw Wurm; Forest*8
+do
+cast Evercoat Ursine
+settle
+cards Memnite
+settle
+cards Craw Wurm
+settle
+until 5.Att
+attack Evercoat Ursine>1
+until Dmg
+settle
+cards Craw Wurm
+settle
+y
+settle
+count 0 Craw Wurm 1
+zone exile Memnite
+life 1 14
+=== a hideaway land blinked: it plays only the card its new object hid
+players 4
+bf 0 Forest*2; Colossal Dreadmaw*2; Plains*2; Island*5
+hand 0 Mosswort Bridge; Ghostly Flicker
+lib 0 Craw Wurm; Forest*3; Memnite; Forest*12
+do
+land Mosswort Bridge
+settle
+cards Craw Wurm
+settle
+cast Ghostly Flicker > Mosswort Bridge; Forest
+settle
+cards Memnite
+settle
+zone exile Craw Wurm; Memnite
+until 5.Main1
+act Mosswort Bridge
+settle
+y
+settle
+count 0 Memnite 1
+zone exile Craw Wurm
+=== miracle: the first card drawn in the turn, in an opponent's turn too, for the miracle cost
+players 4
+bf 0 Island; Mountain
+hand 0 Opt
+lib 0 Memnite; Thunderous Wrath; Forest*5
+at 2 1 Main1
+do
+pass
+pass
+pass
+cast Opt
+settle
+scry Memnite
+y
+settle
+y
+target p1
+settle
+life 1 15
+=== miracle X: Entreat the Angels, X chosen for the miracle cost
+players 4
+bf 0 Plains*5
+lib 0 Entreat the Angels; Forest*5
+at 1 0 Upkeep
+do
+until 1.Draw
+y
+settle
+y
+num 3
+settle
+count 0 Angel 3
+zone gy 0 Entreat the Angels
+=== miracle declined stays in the hand
+players 4
+bf 0 Mountain
+lib 0 Forest*1; Thunderous Wrath; Forest*5
+at 1 0 Main1
+do
+until 9.Draw
+y
+settle
+n
+settle
+zone hand 0 Forest; Thunderous Wrath
+=== madness: discarded to pay a cost, exiled, cast at once for its madness cost before the ability resolves
+players 4
+bf 0 Mountain*4; Merfolk Looter
+hand 0 Fiery Temper
+lib 0 Forest*4
+do
+act Merfolk Looter
+settle
+cards Fiery Temper
+settle
+y
+target p1
+settle
+life 1 17
+zone gy 0 Fiery Temper
+=== madness: X in the madness cost, Avacyn's Judgment
+players 4
+bf 0 Mountain*5; Merfolk Looter
+bf 1 Memnite
+hand 0 Avacyn's Judgment
+lib 0 Forest*4
+do
+act Merfolk Looter
+settle
+cards Avacyn's Judgment
+settle
+y
+num 4
+target p1; Memnite
+divide p1=3; Memnite=1
+settle
+life 1 17
+count 1 Memnite 0
+=== madness in an opponent's turn: a creature at that time
+players 4
+bf 0 Merfolk Looter
+hand 0 Basking Rootwalla
+lib 0 Forest*4
+at 2 1 Main1
+do
+pass
+pass
+pass
+act Merfolk Looter
+settle
+cards Basking Rootwalla
+settle
+y
+settle
+count 0 Basking Rootwalla 1
+=== madness and flashback both: the spell cast by madness is no flashback spell
+players 4
+bf 0 Merfolk Looter; Mountain*4
+hand 0 Fiery Temper
+lib 0 Forest*4
+do
+act Merfolk Looter
+settle
+cards Fiery Temper
+settle
+n
+settle
+zone gy 0 Fiery Temper
+=== flash: Teferi, Mage of Zhalfir gives creature cards flash; and holds the opponents to sorcery time
+players 4
+bf 0 Teferi, Mage of Zhalfir; Forest*2
+hand 0 Grizzly Bears
+bf 1 Island*2; Mountain
+hand 1 Lightning Bolt
+at 2 1 Main1
+do
+until 2.End
+pass
+cannot Lightning Bolt
+=== miracle not revealed: nothing triggers and nobody sees the card
+players 4
+bf 0 Mountain
+lib 0 Thunderous Wrath; Forest*5
+at 1 0 Upkeep
+do
+until 1.Draw
+n
+stack 0
+zone hand 0 Thunderous Wrath

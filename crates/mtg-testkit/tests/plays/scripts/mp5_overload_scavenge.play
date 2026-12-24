@@ -1,0 +1,233 @@
+=== Cyclonic Rift overloaded: no targets, hexproof and shroud do not help, mine stay
+players 4
+bf 0 Island*7; Memnite
+bf 1 Slippery Bogle; Blastoderm
+bf 2 Grizzly Bears
+hand 0 Cyclonic Rift
+do
+cast Cyclonic Rift
+opt Overload
+settle
+count 1 Slippery Bogle 0
+count 1 Blastoderm 0
+count 2 Grizzly Bears 0
+count 0 Memnite 1
+=== overload under Omniscience is another alternative cost and is paid in full
+players 4
+bf 0 Island*7; Omniscience
+bf 1 Grizzly Bears
+bf 2 Grizzly Bears
+hand 0 Cyclonic Rift
+do
+cast Cyclonic Rift
+opt Overload
+taps 0 7
+settle
+count 1 Grizzly Bears 0
+count 2 Grizzly Bears 0
+=== overload by Snapcaster: flashback is an alternative cost, so no overload
+players 4
+bf 0 Island*9
+bf 1 Grizzly Bears
+hand 0 Snapcaster Mage
+gy 0 Cyclonic Rift
+do
+cast Snapcaster Mage
+settle
+target gy:Cyclonic Rift
+settle
+cast Cyclonic Rift > Grizzly Bears
+settle
+zone exile Cyclonic Rift
+taps 0 4
+=== a copy of an overloaded spell is overloaded
+players 4
+bf 0 Island*7; Mountain*4
+bf 1 Grizzly Bears*2
+bf 2 Grizzly Bears
+hand 0 Cyclonic Rift; Reverberate
+do
+cast Cyclonic Rift
+opt Overload
+cast Reverberate > stack:Cyclonic Rift
+resolve
+count 1 Grizzly Bears 2
+resolve
+count 1 Grizzly Bears 0
+count 2 Grizzly Bears 0
+stack 1
+=== an overloaded spell does not trigger ward nor heroic
+players 4
+bf 0 Island*7
+bf 1 Waterfall Aerialist
+hand 0 Cyclonic Rift
+do
+cast Cyclonic Rift
+opt Overload
+settle
+count 1 Waterfall Aerialist 0
+=== Damn overloaded destroys each creature, one indestructible stays, no one is regenerated
+players 4
+bf 0 Plains*2; Swamp*2; Grizzly Bears
+bf 1 Drudge Skeletons; Swamp; Darksteel Myr
+hand 0 Damn
+do
+cast Damn
+opt Overload
+pass
+act Drudge Skeletons
+settle
+count 0 Grizzly Bears 0
+count 1 Drudge Skeletons 0
+count 1 Darksteel Myr 1
+=== Winds of Abandon overloaded: each player searches a land for each creature of theirs
+players 4
+bf 0 Plains*6
+bf 1 Grizzly Bears*2
+bf 2 Grizzly Bears
+lib 1 Forest*5
+lib 2 Island*5
+hand 0 Winds of Abandon
+do
+cast Winds of Abandon
+opt Overload
+settle
+cards Forest
+settle
+cards Forest
+settle
+cards Island
+settle
+count 1 Forest 2
+count 2 Island 1
+tapped Island
+zone exile Grizzly Bears*3
+=== Mizzix's Mastery overloaded: every instant and sorcery in the graveyard
+players 4
+bf 0 Mountain*8
+gy 0 Lightning Bolt; Shock; Grizzly Bears
+hand 0 Mizzix's Mastery
+do
+cast Mizzix's Mastery
+opt Overload
+settle
+cards Lightning Bolt
+target p1
+settle
+y
+target p2
+settle
+life 1 17
+life 2 18
+zone gy 0 Grizzly Bears
+zone exile Lightning Bolt; Shock; Mizzix's Mastery
+=== overload under Thalia: the tax is on top; Goblin Electromancer takes one off
+players 4
+bf 0 Mountain*6
+bf 1 Memnite*2; Thalia, Guardian of Thraben
+hand 0 Vandalblast
+do
+cast Vandalblast
+opt Overload
+taps 0 6
+settle
+count 1 Memnite 0
+count 1 Thalia, Guardian of Thraben 1
+=== a text change: no target for Vandalblast by its mana cost on my own artifact, overloaded mine stay
+players 4
+bf 0 Mountain*5; Memnite
+bf 1 Memnite*2
+hand 0 Vandalblast
+do
+cast Vandalblast
+opt Overload
+settle
+count 0 Memnite 1
+count 1 Memnite 0
+=== scavenge: the counters are the power of the card in the graveyard, the card is exiled as the cost
+players 4
+bf 0 Forest*6; Memnite
+gy 0 Deadbridge Goliath
+do
+act Deadbridge Goliath > Memnite
+zone exile Deadbridge Goliath
+settle
+pt Memnite 6/6
+=== scavenge is a sorcery's time only
+players 4
+bf 0 Forest*6; Memnite
+gy 0 Deadbridge Goliath
+at 2 1 Main1
+do
+pass
+cannot Deadbridge Goliath
+=== Varolz gives scavenge to a card that has it: the cheaper cost may be paid
+players 4
+bf 0 Varolz, the Scar-Striped; Forest; Swamp*2
+gy 0 Dreg Mangler
+do
+act Dreg Mangler > Varolz, the Scar-Striped
+taps 0 3
+settle
+pt Varolz, the Scar-Striped 5/5
+=== Varolz gone in response: the scavenge is on the stack and works
+players 4
+bf 0 Varolz, the Scar-Striped; Forest*2; Memnite
+bf 1 Mountain
+hand 1 Lightning Bolt
+gy 0 Grizzly Bears
+do
+act Grizzly Bears > Memnite
+pass
+cast Lightning Bolt > Varolz, the Scar-Striped
+settle
+pt Memnite 3/3
+=== Varolz and a card without a mana cost: no scavenge that can be paid
+players 4
+bf 0 Varolz, the Scar-Striped; Forest*4
+gy 0 Dryad Arbor
+do
+cannot Dryad Arbor
+=== scavenge with X in the mana cost: the X is announced, the power in the graveyard is zero whatever it is
+players 4
+bf 0 Varolz, the Scar-Striped; Forest*4
+gy 0 Hooded Hydra
+do
+act Hooded Hydra
+num 2
+target Varolz, the Scar-Striped
+taps 0 4
+settle
+pt Varolz, the Scar-Striped 2/2
+zone exile Hooded Hydra
+=== scavenge of a card whose power is a star: Tarmogoyf by Varolz, three card types as it last lay there
+players 4
+bf 0 Varolz, the Scar-Striped; Forest*2; Memnite
+gy 0 Tarmogoyf; Lightning Bolt; Forest
+do
+act Tarmogoyf > Memnite
+settle
+on Memnite +1/+1 3
+pt Memnite 4/4
+zone exile Tarmogoyf
+=== scavenge with Doubling Season
+players 4
+bf 0 Slitherhead; Memnite; Doubling Season
+gy 0 Slitherhead
+do
+act gy:Slitherhead > Memnite
+settle
+pt Memnite 3/3
+=== scavenge with Rest in Peace: exiled as the cost all the same; the target gone, nothing happens
+players 4
+bf 0 Memnite
+bf 1 Mountain
+hand 1 Shock
+gy 0 Slitherhead
+do
+act Slitherhead > Memnite
+pass
+cast Shock > Memnite
+settle
+zone exile Slitherhead
+stack 0

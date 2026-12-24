@@ -47,7 +47,7 @@ use crate::zones::Zone;
 
 /// One thing that happened, as the patterns of triggered abilities see it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-enum Happened {
+pub(super) enum Happened {
     /// A triggered ability triggered on the event it keeps (CR 603.2).
     R111AbilityTriggered {
         /// The ability.
@@ -3347,6 +3347,12 @@ fn r6104_judged<'s>(
     }
 }
 
+/// Whether the trigger never waits for the stack: a triggered mana ability adds its mana with the tap that triggered it
+/// (CR 605.4a), and the delayed trigger of warp came with the spell that resolved.
+fn mp5_done_elsewhere(rules: &Ability) -> bool {
+    mana_trigger(rules).is_some() || crate::cle_resolution_riders::cle_done_by_the_spell(rules)
+}
+
 /// The triggered abilities of `object`, which is in the zone `zone`, that trigger on `happened`: `abilities` are those
 /// that work there. A permanent's abilities may trigger again (`repeats`); a card elsewhere's do not.
 fn object_triggers(
@@ -3375,12 +3381,7 @@ fn object_triggers(
         else {
             continue;
         };
-        // A triggered mana ability adds its mana with the tap that triggered it and never uses the stack (CR 605.4a).
-        if mana_trigger(&rules).is_some() {
-            continue;
-        }
-        // The delayed trigger of warp came with the spell that resolved.
-        if crate::cle_resolution_riders::cle_done_by_the_spell(&rules) {
+        if mp5_done_elsewhere(&rules) {
             continue;
         }
         // Only the events that function in this zone trigger here (CR 113.6j): "When you cast this spell and whenever
@@ -3396,9 +3397,11 @@ fn object_triggers(
         let when = &*when;
         let mut scope = Scope::announcing(state, controller, source).with_caused(used.caused);
         scope.granter_player = crate::abilities::effect_controller(state, address.source);
-        for cause in causes(when, happened, &scope) {
+        let causes = causes(when, happened, &scope);
+        let condition = intervening_if.as_ref();
+        for cause in super::mp5_last_counter::one_for_the_last(causes, when, condition) {
             // CR 603.4: an "if" in the trigger is checked as the event happens.
-            if let Some(condition) = intervening_if {
+            if let Some(condition) = condition {
                 if shot.is_none() {
                     shot = snapshot(state, object.id());
                 }
@@ -3411,7 +3414,9 @@ fn object_triggers(
                     ..Choices::default()
                 };
                 let judged = r6104_judged(state, used.after, happened, source);
-                let mut scope = Scope::triggered(judged, controller, source, &cause);
+                let judged =
+                    super::mp5_enters_attacking::judged(judged, happened, source, condition);
+                let mut scope = Scope::triggered(&judged, controller, source, &cause);
                 scope.choices = &announced;
                 if !scope.holds(condition).unwrap_or(false) {
                     continue;

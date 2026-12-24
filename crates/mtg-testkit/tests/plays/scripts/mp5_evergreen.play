@@ -1,0 +1,421 @@
+=== Thrumming Stone: ripple 4 finds a card of the same name, cast for nothing, which ripples again
+players 4
+bf 0 Thrumming Stone; Mountain*2
+hand 0 Shock
+lib 0 Forest; Shock; Forest*2; Memnite; Forest*3; Shock; Forest*5
+do
+cast Shock > p1
+stack 2
+settle
+y
+y
+target p1
+cards Forest*3
+settle
+n
+settle
+life 1 16
+=== Surging Flame under Thrumming Stone: its own ripple and the given one trigger apart
+players 4
+bf 0 Thrumming Stone; Mountain*2
+hand 0 Surging Flame
+lib 0 Forest*20
+do
+cast Surging Flame > p1
+stack 3
+settle
+n
+settle
+n
+settle
+life 1 18
+=== absorb: two instances prevent one each, of each source
+players 4
+bf 0 Lymph Sliver*2; Mountain
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > Lymph Sliver
+settle
+damaged Lymph Sliver 0
+=== frenzy: two Slivers give two instances, each unblocked attacker gets both; a blocked one none
+players 4
+bf 0 Frenzy Sliver*2
+bf 1 Grizzly Bears
+do
+until Att
+attack Frenzy Sliver>1; Frenzy Sliver>1
+until Blk
+block Grizzly Bears>Frenzy Sliver
+settle
+pt Frenzy Sliver 1/1
+pt Frenzy Sliver~2 3/1
+=== poisonous: two instances give a counter each time, not for damage prevented
+players 4
+bf 0 Virulent Sliver*2; Snake Cult Initiation !a0.0
+do
+until Att
+attack Virulent Sliver>1
+until Dmg
+order 0,1,2
+settle
+counters 1 poison 5
+life 1 19
+=== living weapon under Anointed Procession: two Germs, the Equipment on one, the other dies
+players 4
+bf 0 Anointed Procession; Plains*5
+hand 0 Batterskull
+do
+cast Batterskull
+settle
+count 0 Phyrexian Germ 1
+pt Phyrexian Germ 4/4
+is Phyrexian Germ Lifelink
+=== battle cry twice: each trigger helps the other attackers, not its own
+players 4
+bf 0 Signal Pest*2; Grizzly Bears
+do
+until Att
+attack Signal Pest>1; Signal Pest>2; Grizzly Bears>1
+settle
+pt Grizzly Bears 4/2
+pt Signal Pest 1/1
+pt Signal Pest~2 1/1
+=== battle cry of Hero of Bladehold resolves first: her Soldiers come too late for it
+players 4
+bf 0 Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+order 1,0
+settle
+opt 0
+settle
+count 0 Soldier 2
+pt Soldier 1/1
+=== battle cry of Hero of Bladehold resolves last: her Soldiers have it
+players 4
+bf 0 Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+order 0,1
+settle
+opt 0
+settle
+count 0 Soldier 2
+pt Soldier 2/1
+=== unleash: with the counter it can't block, without it can, a counter of any origin counts
+players 4
+bf 0 Swamp*3; Mountain; Forest
+bf 1 Grizzly Bears
+hand 0 Hellhole Flailer
+do
+cast Hellhole Flailer
+settle
+y
+settle
+pt Hellhole Flailer 4/3
+until 2.Att
+attack Grizzly Bears>0
+until Blk
+refuse block Hellhole Flailer>Grizzly Bears
+=== unleash declined, and the creature may block
+players 4
+bf 0 Swamp*3; Mountain; Forest
+bf 1 Grizzly Bears
+hand 0 Hellhole Flailer
+do
+cast Hellhole Flailer
+settle
+n
+settle
+pt Hellhole Flailer 3/2
+until 2.Att
+attack Grizzly Bears>0
+until Blk
+block Hellhole Flailer>Grizzly Bears
+until 2.Main2
+count 1 Grizzly Bears 0
+=== unleash under Solemnity: nothing is put, so it can block
+players 4
+bf 0 Swamp*3; Mountain; Forest; Solemnity
+bf 1 Grizzly Bears
+hand 0 Hellhole Flailer
+do
+cast Hellhole Flailer
+settle
+y
+settle
+pt Hellhole Flailer 3/2
+until 2.Att
+attack Grizzly Bears>0
+until Blk
+block Hellhole Flailer>Grizzly Bears
+=== horsemanship: blocked only by horsemanship, and it may block without
+players 4
+bf 0 Shu Cavalry
+bf 1 Grizzly Bears; Lu Bu, Master-at-Arms
+do
+until Att
+attack Shu Cavalry>1
+until Blk
+refuse block Grizzly Bears>Shu Cavalry
+block Lu Bu, Master-at-Arms>Shu Cavalry
+=== horsemanship lost to Humility after the attack: any creature may block
+players 4
+bf 0 Shu Cavalry
+bf 1 Grizzly Bears; Island*2
+hand 1 Turn to Frog
+do
+until Att
+attack Shu Cavalry>1
+pass
+cast Turn to Frog > Shu Cavalry
+settle
+until Blk
+block Grizzly Bears>Shu Cavalry
+=== shadow gained after blocks: the blocker keeps blocking and the damage is dealt
+players 4
+bf 0 Dauthi Horror; Grizzly Bears
+bf 1 Grizzly Bears
+do
+until Att
+attack Dauthi Horror>1
+until Blk
+refuse block Grizzly Bears>Dauthi Horror
+until Dmg
+life 1 18
+=== deathtouch and trample: one damage is lethal for each blocker, the rest goes through
+players 4
+bf 0 Colossal Dreadmaw; Typhoid Rats; Forest*3; Mother of Runes
+bf 1 Hill Giant*2
+do
+until Att
+attack Typhoid Rats>1
+until Blk
+block Hill Giant>Typhoid Rats
+until Main2
+count 1 Hill Giant 1
+count 0 Typhoid Rats 0
+=== deathtouch by a source that lost it before damage: not lethal
+players 4
+bf 0 Typhoid Rats
+bf 1 Hill Giant; Island*2
+hand 1 Turn to Frog
+do
+until Att
+attack Typhoid Rats>1
+until Blk
+block Hill Giant>Typhoid Rats
+pass
+cast Turn to Frog > Typhoid Rats
+settle
+until Main2
+count 1 Hill Giant 1
+count 0 Typhoid Rats 0
+=== indestructible: deathtouch and destroy do nothing, zero toughness and sacrifice do
+players 4
+bf 0 Darksteel Myr; Swamp*3
+bf 1 Typhoid Rats
+do
+until 2.Att
+attack Typhoid Rats>0
+until Blk
+block Darksteel Myr>Typhoid Rats
+until 2.Main2
+count 0 Darksteel Myr 1
+=== double strike removed after the first damage: no second damage; two instances are no more than one
+players 4
+bf 0 Boros Swiftblade
+bf 1 Island*2
+hand 1 Turn to Frog
+do
+until Att
+attack Boros Swiftblade>1
+until First
+settle
+life 1 19
+pass
+pass
+until Dmg
+life 1 18
+=== double strike lost between the damage steps: it deals none in the second
+players 4
+bf 0 Boros Swiftblade
+bf 1 Island*2
+hand 1 Turn to Frog
+do
+until Att
+attack Boros Swiftblade>1
+until First
+life 1 19
+pass
+cast Turn to Frog > Boros Swiftblade
+settle
+until Main2
+life 1 19
+=== first strike gained by an attacker after the first damage: it deals none again and still deals no second
+players 4
+bf 0 Black Knight
+bf 1 Grizzly Bears
+do
+until Att
+attack Black Knight>1
+until Blk
+block Grizzly Bears>Black Knight
+until Main2
+count 0 Black Knight 1
+count 1 Grizzly Bears 0
+=== lifelink given twice gains once
+players 4
+bf 0 Grizzly Bears; Loxodon Warhammer !a0.0; Whip of Erebos
+do
+until Att
+attack Grizzly Bears>1
+until Dmg
+life 1 15
+life 0 25
+=== protection from a colour: an Aura of the colour falls off, the Equipment stays
+players 4
+bf 0 Mother of Runes; Grizzly Bears; Loxodon Warhammer !a0.1
+bf 1 Pacifism !a0.1
+do
+act Mother of Runes > Grizzly Bears
+settle
+opt White
+settle
+zone gy 1 Pacifism
+attached Loxodon Warhammer to Grizzly Bears
+=== protection from everything: Wrath of God still destroys Progenitus, who is shuffled in
+players 4
+bf 0 Progenitus
+bf 1 Plains*4
+hand 1 Wrath of God
+lib 0 -
+at 2 1 Main1
+do
+cast Wrath of God
+settle
+count 0 Progenitus 0
+size lib 0 1
+=== shroud from Lightning Greaves: their owner cannot equip another Equipment to it, the greaves may move
+players 4
+bf 0 Grizzly Bears; Lightning Greaves !a0.0; Swiftfoot Boots; Memnite; Forest*2
+do
+refuse act Swiftfoot Boots > Grizzly Bears
+=== hexproof is for opponents: the owner may target, and a stolen Bogle's old owner may not
+players 4
+bf 0 Slippery Bogle; Forest
+bf 1 Mountain
+hand 0 Rancor
+hand 1 Shock
+do
+cast Rancor > Slippery Bogle
+settle
+attached Rancor to Slippery Bogle
+pass
+refuse cast Shock > Slippery Bogle
+=== Shadowspear takes hexproof and indestructible until end of turn
+players 4
+bf 0 Shadowspear; Mountain*2; Grizzly Bears
+bf 1 Slippery Bogle; Darksteel Myr
+hand 0 Shock
+do
+act Shadowspear
+settle
+cast Shock > Slippery Bogle
+settle
+count 1 Slippery Bogle 0
+isnt Darksteel Myr Indestructible
+until 2.Main1
+is Darksteel Myr Indestructible
+=== landwalk by Urborg: swampwalk against a player without a Swamp of their own
+players 4
+bf 0 Bog Wraith; Urborg, Tomb of Yawgmoth
+bf 1 Forest; Grizzly Bears
+do
+until Att
+attack Bog Wraith>1
+until Blk
+refuse block Grizzly Bears>Bog Wraith
+=== landwalk and Blood Moon: a nonbasic Swamp is a Mountain, so it is blocked
+players 4
+bf 0 Bog Wraith; Blood Moon
+bf 1 Watery Grave; Grizzly Bears
+do
+until Att
+attack Bog Wraith>1
+until Blk
+block Grizzly Bears>Bog Wraith
+=== defender gained once it attacks changes nothing; Assault Formation lets a defender attack
+players 4
+bf 0 Alabaster Wall; Assault Formation; Forest
+do
+act Assault Formation > Alabaster Wall
+settle
+until Att
+attack Alabaster Wall>1
+until Dmg
+life 1 16
+=== intimidate is read as blockers are declared: an artifact creature or one that shares a colour
+players 4
+bf 0 Krenko's Enforcer
+bf 1 Grizzly Bears; Memnite; Hill Giant
+do
+until Att
+attack Krenko's Enforcer>1
+until Blk
+refuse block Grizzly Bears>Krenko's Enforcer
+block Memnite>Krenko's Enforcer; Hill Giant>Krenko's Enforcer
+=== vigilance lost after attacks: the attacker stays untapped
+players 4
+bf 0 Grizzly Bears; Batterskull !a0.0
+bf 1 Island*2
+hand 1 Turn to Frog
+do
+until Att
+attack Grizzly Bears>1
+untapped Grizzly Bears
+pass
+cast Turn to Frog > Grizzly Bears
+settle
+untapped Grizzly Bears
+pt Grizzly Bears 5/5
+isnt Grizzly Bears Vigilance
+=== a level up creature loses its levels as it is blinked; first strike from level five
+players 4
+bf 0 Caravan Escort; Plains*11
+hand 0 Cloudshift
+do
+act Caravan Escort
+settle
+act Caravan Escort
+settle
+act Caravan Escort
+settle
+act Caravan Escort
+settle
+act Caravan Escort
+settle
+pt Caravan Escort 5/5
+is Caravan Escort FirstStrike
+cast Cloudshift > Caravan Escort
+settle
+pt Caravan Escort 1/1
+=== banding: the attacker's player deals out the damage of the creature that blocks the band
+players 4
+bf 0 Kjeldoran Knight; Grizzly Bears
+bf 1 Hill Giant
+do
+until Att
+attack Kjeldoran Knight>1; Grizzly Bears>1 band Kjeldoran Knight; Grizzly Bears
+until Blk
+block Hill Giant>Grizzly Bears
+until Dmg
+damage Kjeldoran Knight=3
+until Main2
+count 0 Grizzly Bears 1
+count 0 Kjeldoran Knight 0
+count 1 Hill Giant 0

@@ -18,14 +18,7 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
-            "effects": [
-              {
-                "Destroy": {
-                  "what": { "Each": [{ "Type": "Creature" }, { "HasAttached": ["This"] }] },
-                  "regenerate": false
-                }
-              }
-            ]
+            "effects": [{ "Destroy": { "what": "Attached", "regenerate": false } }]
           }
         }
       ]

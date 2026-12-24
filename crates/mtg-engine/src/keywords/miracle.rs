@@ -2,8 +2,9 @@
 //! this turn. When you reveal it this way, you may cast it by paying [cost] rather than its mana cost."
 //!
 //! The keyword adds a trigger that works from a hand: it fires when its owner draws this card as the first card they
-//! drew this turn, and names the card to every seat while it waits on the stack. The trigger casts the card during its
-//! resolution (`Effect::CastFromZone` with the miracle way) if the card is still in the hand it was drawn into.
+//! drew this turn. Its owner is asked to reveal the card before it goes on the stack (`triggers::mp5_miracle_reveal`),
+//! and it casts the card during its resolution (`Effect::CastFromZone` with the miracle way) if the card is still in the
+//! hand it was drawn into.
 
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
@@ -53,39 +54,6 @@ impl KeywordRules for Miracle {
             }],
         }]
     }
-}
-
-/// The reveal a miracle trigger makes as it triggers (CR 702.94a: the card is revealed as it is drawn, and the reveal
-/// is what triggers it): a `Revealed` of the card by its owner when `trigger` is a miracle trigger of a card in a hand.
-pub(crate) fn reveal(
-    state: &crate::state::GameState,
-    trigger: &crate::triggers::Triggered,
-) -> Option<crate::events::Event> {
-    let card = state.object(trigger.source.id)?;
-    if card.reference() != trigger.source || !matches!(card.zone(), crate::zones::Zone::Hand(_)) {
-        return None;
-    }
-    let address = crate::abilities::AbilityRef {
-        object: trigger.source.id,
-        ability: trigger.ability,
-        source: trigger.origin,
-    };
-    let ability = crate::ability_reader::ability(state, address)?;
-    let miracle = ability.effects().iter().any(|effect| {
-        matches!(
-            effect,
-            Effect::CastFromZone {
-                way: Some(CastWay::Miracle),
-                ..
-            }
-        )
-    });
-    miracle.then(|| {
-        crate::events::Event::Revealed(crate::library::Revealed {
-            player: card.owner(),
-            cards: vec![trigger.source.id],
-        })
-    })
 }
 
 #[cfg(test)]

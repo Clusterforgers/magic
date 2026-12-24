@@ -133,7 +133,16 @@ pub(crate) fn pick_options(
     cx: &Cx<'_>,
     choosers: &[OptionChooser],
 ) -> Result<Optioned, ResolveError> {
-    let mut answers = cx.journal().iter();
+    mp5_pick_options_after(cx, choosers, 0)
+}
+
+/// [`pick_options`] for a step that asked something else first, which `used` answers of the journal belong to.
+pub(crate) fn mp5_pick_options_after(
+    cx: &Cx<'_>,
+    choosers: &[OptionChooser],
+    used: usize,
+) -> Result<Optioned, ResolveError> {
+    let mut answers = cx.journal().iter().skip(used);
     let mut taken = Vec::with_capacity(choosers.len());
     for chooser in choosers {
         match chooser.options.len() {

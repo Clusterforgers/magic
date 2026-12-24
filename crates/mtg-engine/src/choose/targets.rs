@@ -486,9 +486,13 @@ pub(crate) fn legal_from(
             },
         )
     };
+    // A spell is on the stack before its targets are chosen (CR 601.2a), so the card is no target in the zone it is cast
+    // from: Regrowth cast from a graveyard finds every card there but itself.
+    let mp5_itself = (cast_by.is_some() && cause.is_none()).then_some(source.id);
     legal.retain(|target| match target {
         Target::Object(object) => {
-            !crate::w17b_statics::w17b_shielded_in_graveyard(state, object.id)
+            mp5_itself != Some(object.id)
+                && !crate::w17b_statics::w17b_shielded_in_graveyard(state, object.id)
                 && !forbidden(Target::Object(*object))
                 && !r377_walls_shut_out(state, &spec.what, object.id)
                 && (!crate::attach::r3034_aura_spell(state, source.id)
@@ -1136,10 +1140,10 @@ mod tests {
         Arc::new(CardDefinition::new("Relic").with_type(CardType::Artifact))
     }
 
-    /// Seat 0: a Bear, a Relic and a spell in hand; seat 1: an Ogre.
+    /// Seat 0: a Bear, a Relic, and a spell and a Cub in hand; seat 1: an Ogre.
     fn game() -> GameState {
         state(
-            vec![vec![relic()], vec![]],
+            vec![vec![relic(), creature("Cub", 1, 1)], vec![]],
             vec![
                 vec![creature("Bear", 2, 2), relic()],
                 vec![creature("Ogre", 3, 4)],
@@ -1176,7 +1180,7 @@ mod tests {
     #[case::artifacts(r#"{"what":{"Object":[{"Type":"Artifact"}]}}"#, &["Relic"])]
     #[case::a_player_or_an_artifact(r#"{"what":{"Either":["Player",{"Object":[{"Type":"Artifact"}]}]}}"#, &["player 0", "player 1", "Relic"])]
     #[case::a_kind_listed_twice_is_listed_once(r#"{"what":{"Either":["Player","AnyTarget"]}}"#, &["player 0", "player 1", "Bear", "Ogre"])]
-    #[case::cards_in_a_hand(r#"{"what":{"Object":[{"In":"Hand"}]}}"#, &["Relic"])]
+    #[case::mp5_cards_in_a_hand_but_the_spell_itself(r#"{"what":{"Object":[{"In":"Hand"}]}}"#, &["Cub"])]
     #[case::a_selector_the_engine_cannot_read_matches_nothing(r#"{"what":{"Object":[{"Compare":{"stat":"Loyalty","op":"Ge","to":1}}]}}"#, &[])]
     fn a_specification_lists_what_it_lets_a_spell_target(
         #[case] json: &str,

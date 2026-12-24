@@ -1405,3 +1405,17 @@ fn each_payment_of_a_resolution_binds_what_it_took_anew() {
         assert!(apply_event(&mut game, &step).is_ok(), "payment {position}");
     }
 }
+
+/// A keyword given to a card tells the game that a card elsewhere may work only when the keyword does.
+#[rstest]
+#[case::embalm(mtg_cards::keyword::Keyword::Embalm(Cost::default()), true)]
+#[case::unearth(mtg_cards::keyword::Keyword::Unearth(Cost::default()), true)]
+#[case::haste(mtg_cards::keyword::Keyword::Haste, false)]
+#[case::exalted(mtg_cards::keyword::Keyword::Exalted, false)]
+fn mp5_a_given_keyword_works_elsewhere(
+    #[case] keyword: mtg_cards::keyword::Keyword,
+    #[case] elsewhere: bool,
+) {
+    let given = crate::effects::Modification::AddKeyword(keyword);
+    assert_eq!(super::mp5_works_elsewhere(&given), elsewhere);
+}

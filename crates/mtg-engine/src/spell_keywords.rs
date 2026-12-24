@@ -21,8 +21,8 @@ use crate::resolve::Scope;
 use crate::rules::Rule;
 use crate::state::GameState;
 
-/// The keywords that static abilities of the permanents in play give to `spell`, which `caster` casts, each once, in
-/// the order they were found.
+/// The keywords that static abilities of the permanents in play give to `spell`, which `caster` casts, in the order they
+/// were found: each once, but for the instances of a keyword that each count on their own ([`counts_again`]).
 pub(crate) fn given_to_spell(state: &GameState, caster: PlayerId, spell: ObjectId) -> Vec<Keyword> {
     let mut given: Vec<Keyword> = Vec::new();
     let Some(target) = state.object(spell).map(GameObject::reference) else {
@@ -31,7 +31,7 @@ pub(crate) fn given_to_spell(state: &GameState, caster: PlayerId, spell: ObjectI
     for modification in mods_naming_spell(state, caster, spell) {
         if let Modification::AddKeyword(keyword) = modification {
             let keyword = r5510_read_own_cost(state, spell, &keyword);
-            if !given.contains(&keyword) {
+            if !given.contains(&keyword) || counts_again(&keyword) {
                 given.push(keyword);
             }
         }
@@ -50,12 +50,27 @@ pub(crate) fn given_to_spell(state: &GameState, caster: PlayerId, spell: ObjectI
         };
         if effect.controller == caster
             && (what.is_empty() || scope.selects(what, target).unwrap_or(false))
-            && !given.contains(keyword)
+            && (!given.contains(keyword) || counts_again(keyword))
         {
             given.push(keyword.clone());
         }
     }
     given
+}
+
+/// Whether a second equal instance of the keyword does something more to the spell: a cost of its own ([`paid_apart`]), or
+/// another reduction (affinity, CR 702.41b).
+fn counts_again(keyword: &Keyword) -> bool {
+    paid_apart(keyword) || matches!(keyword, Keyword::Affinity(_))
+}
+
+/// Whether two equal instances of the keyword on one spell are two costs to pay (conspire, CR 702.78b; casualty,
+/// CR 702.153b; offspring, CR 702.175b). A cost paid any number of times (replicate, squad) is offered once.
+pub(crate) fn paid_apart(keyword: &Keyword) -> bool {
+    crate::mp1_given_costs::counted(keyword).is_some()
+        && crate::keywords::rules(keyword)
+            .additional_cost(keyword)
+            .is_some_and(|extra| !extra.repeatable)
 }
 
 /// The changes the static abilities of the permanents in play make to `spell`, which `caster` casts, in the order they
@@ -147,4 +162,31 @@ fn r5510_read_own_cost(state: &GameState, spell: ObjectId, keyword: &Keyword) ->
     keyword
         .clone()
         .with_own_mana_cost_x(object.mana_cost(), object.card().x_in_cost)
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: two equal instances are two costs for a keyword paid once each and two reductions for affinity, and one of any other.
+    use mtg_cards::cost::Cost;
+    use rstest::rstest;
+
+    use super::*;
+
+    #[rstest]
+    #[case::conspire(Keyword::Conspire, true)]
+    #[case::offspring(Keyword::Offspring(Cost::default()), true)]
+    #[case::replicate(Keyword::Replicate(Cost::default()), false)]
+    #[case::haste(Keyword::Haste, false)]
+    fn equal_instances_are_paid_apart(#[case] keyword: Keyword, #[case] apart: bool) {
+        assert_eq!(paid_apart(&keyword), apart);
+    }
+
+    #[rstest]
+    #[case::affinity(Keyword::Affinity(Selector::default()), true)]
+    #[case::conspire(Keyword::Conspire, true)]
+    #[case::convoke(Keyword::Convoke, false)]
+    #[case::improvise(Keyword::Improvise, false)]
+    fn a_second_equal_instance_counts_again(#[case] keyword: Keyword, #[case] again: bool) {
+        assert_eq!(counts_again(&keyword), again);
+    }
 }

@@ -1340,6 +1340,12 @@ impl<'a> Scope<'a> {
         let Some(at_start) = self.bindings.get(&format!("{W7D_LEGAL}{index}")) else {
             return self.w7d_legal_now(index);
         };
+        self.mp5_still_named(at_start)
+    }
+
+    /// Those of the targets recorded as the resolution began that still count: one that did not move, or that an earlier
+    /// step moved away.
+    fn mp5_still_named(&self, at_start: &[Target]) -> Vec<Target> {
         at_start
             .iter()
             .copied()
@@ -1361,6 +1367,14 @@ impl<'a> Scope<'a> {
     pub(crate) fn w7d_legal_at_start(&self, starting: bool) -> Vec<(String, Vec<Target>)> {
         if !starting {
             return Vec::new();
+        }
+        // An overloaded spell affects one group all the way through ("each artifact that became a creature this way").
+        if self.choices.way == Some(CastWay::Overload) {
+            return (0..self.specs.len())
+                .map(|index| (index, format!("{W7D_LEGAL}{index}")))
+                .filter(|(_, name)| !self.bindings.contains_key(name))
+                .filter_map(|(index, name)| Some((name, self.mp5_each_now(index).ok()?)))
+                .collect();
         }
         (0..self.choices.targets.len())
             .map(|index| (index, format!("{W7D_LEGAL}{index}")))
@@ -1417,9 +1431,20 @@ impl<'a> Scope<'a> {
     }
 
     /// What an overloaded spell reads instead of the target `index`: each object or player that specification could
-    /// target ("each" for "target", CR 702.96a), whatever protects it.
+    /// target ("each" for "target", CR 702.96a), whatever protects it. The first step fixes them for the later ones.
     fn each_target(&self, index: usize) -> Result<Vec<Target>, ResolveError> {
-        let Some(spec) = self.specs.get(self.target_base + index) else {
+        let index = self.target_base + index;
+        self.bindings
+            .get(&format!("{W7D_LEGAL}{index}"))
+            .map_or_else(
+                || self.mp5_each_now(index),
+                |at_start| Ok(self.mp5_still_named(at_start)),
+            )
+    }
+
+    /// Each object or player the target specification `index` (counted from the first) could target now.
+    fn mp5_each_now(&self, index: usize) -> Result<Vec<Target>, ResolveError> {
+        let Some(spec) = self.specs.get(index) else {
             return Ok(Vec::new());
         };
         let mut what = &spec.what;
@@ -1760,7 +1785,7 @@ impl<'a> Scope<'a> {
     }
 
     /// The source of the ability: the permanent it became when an earlier step put it onto the battlefield.
-    fn rk2_itself(&self) -> Target {
+    pub(super) fn rk2_itself(&self) -> Target {
         self.bindings
             .get(crate::resolve::RK2_ITSELF)
             .and_then(|kept| kept.first().copied())
@@ -2289,6 +2314,12 @@ impl<'a> Scope<'a> {
                     continue;
                 };
                 let reference = object.reference();
+                if zone == Zone::Battlefield
+                    && selector.0.contains(&Pred::This)
+                    && !self.mp5_same_object(reference)
+                {
+                    continue;
+                }
                 if self.selects(selector, reference)? {
                     found.push(reference);
                 }

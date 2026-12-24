@@ -1,0 +1,356 @@
+=== bushido: once for becoming blocked, whatever the number of blockers; for blocking too
+players 4
+bf 0 Takeno, Samurai General; Kentaro, the Smiling Cat
+bf 1 Memnite*2
+do
+until Att
+attack Kentaro, the Smiling Cat>1
+until Blk
+block Memnite>Kentaro, the Smiling Cat; Memnite>Kentaro, the Smiling Cat
+settle
+pt Kentaro, the Smiling Cat 4/3
+=== bushido twice: Sensei Golden-Tail gives a second instance, both trigger, Takeno counts both
+players 4
+bf 0 Kentaro, the Smiling Cat; Sensei Golden-Tail; Plains*2
+bf 1 Memnite
+do
+act Sensei Golden-Tail > Kentaro, the Smiling Cat
+settle
+until Att
+attack Kentaro, the Smiling Cat>1
+until Blk
+block Memnite>Kentaro, the Smiling Cat
+stack 2
+settle
+pt Kentaro, the Smiling Cat 4/3
+=== Takeno counts points of bushido of each other Samurai
+players 4
+bf 0 Kentaro, the Smiling Cat; Sensei Golden-Tail; Plains*2; Takeno, Samurai General
+do
+pt Kentaro, the Smiling Cat 3/2
+act Sensei Golden-Tail > Kentaro, the Smiling Cat
+settle
+pt Kentaro, the Smiling Cat 4/3
+=== flanking: each blocker without it gets -1/-1, a flanking blocker does not
+players 4
+bf 0 Blazing Blade Askari
+bf 1 Memnite; Grizzly Bears; Knight of Valor
+do
+until Att
+attack Blazing Blade Askari>1
+until Blk
+block Memnite>Blazing Blade Askari; Grizzly Bears>Blazing Blade Askari; Knight of Valor>Blazing Blade Askari
+settle
+count 1 Memnite 0
+pt Grizzly Bears 1/1
+pt Knight of Valor 2/2
+=== flanking twice by Cavalry Master: -2/-2
+players 4
+bf 0 Blazing Blade Askari; Cavalry Master
+bf 1 Colossal Dreadmaw
+do
+until Att
+attack Blazing Blade Askari>1
+until Blk
+block Colossal Dreadmaw>Blazing Blade Askari
+settle
+pt Colossal Dreadmaw 4/4
+=== flanking lost before the block: no trigger; Humility
+players 4
+bf 0 Blazing Blade Askari
+bf 1 Memnite; Island*2
+hand 1 Turn to Frog
+do
+until Att
+attack Blazing Blade Askari>1
+pass
+cast Turn to Frog > Blazing Blade Askari
+settle
+until Blk
+block Memnite>Blazing Blade Askari
+settle
+count 1 Memnite 1
+=== rampage: one for each blocker past the first
+players 4
+bf 0 Varchild's War-Riders
+bf 1 Memnite*3
+do
+until Att
+attack Varchild's War-Riders>1
+until Blk
+block Memnite>Varchild's War-Riders; Memnite>Varchild's War-Riders; Memnite>Varchild's War-Riders
+settle
+pt Varchild's War-Riders 5/6
+=== provoke: the creature untaps and must block if able; declined nothing happens
+players 4
+bf 0 Deftblade Elite
+bf 1 Grizzly Bears !t
+bf 2 Memnite
+do
+until Att
+attack Deftblade Elite>1
+settle
+target Grizzly Bears
+settle
+y
+settle
+untapped Grizzly Bears
+until Blk
+refuse block -
+block Grizzly Bears>Deftblade Elite
+=== annihilator: the defending player chooses, before blocks; twice for two instances... of a planeswalker its controller
+players 4
+bf 0 Ulamog's Crusher
+bf 1 Forest*2; Jace Beleren !l3; Memnite
+do
+until Att
+attack Ulamog's Crusher>Jace Beleren
+settle
+ask choose-cards 1
+cards Forest; Jace Beleren
+settle
+size gy 1 2
+until 1.EndC
+life 1 20
+=== annihilator with fewer permanents than its number: all of them
+players 4
+bf 0 Ulamog's Crusher
+bf 1 Forest
+do
+until Att
+attack Ulamog's Crusher>1
+settle
+count 1 Forest 0
+=== exalted: each instance its own trigger, attacking alone; with two attackers none
+players 4
+bf 0 Finest Hour; Rafiq of the Many; Battlegrace Angel; Memnite
+do
+until Att
+attack Memnite>1
+settle
+pt Memnite 4/4
+is Memnite DoubleStrike
+is Memnite Lifelink
+=== exalted: two attackers, one gone before damage: it did not attack alone
+players 4
+bf 0 Battlegrace Angel; Memnite*2
+do
+until Att
+attack Memnite>1; Memnite>2
+stack 0
+=== exalted with a token put onto the battlefield attacking: it attacked alone all the same
+players 4
+bf 0 Battlegrace Angel; Ornithopter; Island*2
+hand 0 Ninja of the Deep Hours
+do
+until Att
+attack Ornithopter>1
+settle
+pt Ornithopter 1/3
+until Blk
+act Ninja of the Deep Hours
+settle
+pt Ninja of the Deep Hours 2/2
+=== swampwalk: no block while the defending player has a Swamp, of any kind; Urborg makes every land one
+players 4
+bf 0 Bog Wraith; Urborg, Tomb of Yawgmoth
+bf 1 Forest; Grizzly Bears
+do
+until Att
+attack Bog Wraith>1
+until 1.EndC
+life 1 17
+=== swampwalk: the player attacked counts, not another
+players 4
+bf 0 Bog Wraith
+bf 1 Forest; Grizzly Bears
+bf 2 Swamp
+do
+until Att
+attack Bog Wraith>1
+until Blk
+block Grizzly Bears>Bog Wraith
+=== Filth in the graveyard with a Swamp of mine: my creatures have swampwalk
+players 4
+bf 0 Memnite; Swamp
+gy 0 Filth
+bf 1 Swamp; Grizzly Bears
+do
+until Att
+attack Memnite>1
+until 1.EndC
+life 1 19
+=== legendary landwalk and desertwalk look at the supertype and the subtype
+players 4
+bf 0 Ayumi, the Last Visitor
+bf 1 Urborg, Tomb of Yawgmoth; Grizzly Bears
+do
+until Att
+attack Ayumi, the Last Visitor>1
+until 1.EndC
+life 1 13
+=== landwalk under Blood Moon: a nonbasic Swamp is a Mountain
+players 4
+bf 0 Bog Wraith; Blood Moon
+bf 1 Watery Grave; Grizzly Bears
+do
+until Att
+attack Bog Wraith>1
+until Blk
+block Grizzly Bears>Bog Wraith
+=== defender: cannot attack, Rolling Stones lets a Wall, Turn to Frog takes it away
+players 4
+bf 0 Wall of Shields; Rolling Stones; Drift of Phantasms; Island*2
+hand 0 Turn to Frog
+do
+cast Turn to Frog > Drift of Phantasms
+settle
+until Att
+attack Wall of Shields>1; Drift of Phantasms>1
+=== defender gained after attackers are declared: it goes on attacking
+players 4
+bf 0 Grozoth; Wastes*4
+do
+until Begin
+act Grozoth
+settle
+until Att
+attack Grozoth>1
+until 1.EndC
+life 1 11
+=== vigilance gained after the attack does not untap; lost after the attack does not tap
+players 4
+bf 0 Memnite; Plains*2
+hand 0 Dress Down
+bf 1 Serra Angel
+do
+until Att
+attack Memnite>1
+tapped Memnite
+=== haste: {T} abilities in the turn it comes; haste lost after the attack, it goes on attacking
+players 4
+bf 0 Mountain*2; Island*2
+hand 0 Hellspark Elemental; Turn to Frog
+do
+cast Hellspark Elemental
+settle
+until Att
+attack Hellspark Elemental>1
+cast Turn to Frog > Hellspark Elemental
+settle
+until 1.EndC
+life 1 19
+until 2.Main1
+count 0 Hellspark Elemental 1
+=== shadow: only by shadow; a creature with shadow cannot block one without
+players 4
+bf 0 Memnite; Dauthi Horror
+bf 1 Dauthi Slayer; Grizzly Bears
+do
+until Att
+attack Memnite>1; Dauthi Horror>1
+until Blk
+refuse block Dauthi Slayer>Memnite
+refuse block Grizzly Bears>Dauthi Horror
+=== fear and intimidate: a multicoloured artifact... intimidate by a shared colour or an artifact creature
+players 4
+bf 0 Shriekmaw; Krenko's Enforcer
+bf 1 Memnite; Grizzly Bears; Goblin Piker
+do
+until Att
+attack Shriekmaw>1; Krenko's Enforcer>1
+until Blk
+refuse block Grizzly Bears>Shriekmaw
+refuse block Grizzly Bears>Krenko's Enforcer
+block Memnite>Shriekmaw; Goblin Piker>Krenko's Enforcer
+=== an umbra armor saves from destruction once, two of them: one is destroyed, the damage goes
+players 4
+bf 0 Grizzly Bears; Bear Umbra !a0.0; Snake Umbra !a0.0; Swamp*3
+bf 1 Swamp*3
+hand 1 Murder
+do
+pass
+cast Murder > Grizzly Bears
+resolve
+replace 0
+settle
+count 0 Grizzly Bears 1
+count 0 Bear Umbra 0
+count 0 Snake Umbra 1
+pt Grizzly Bears 3/3
+=== Umbra Mystic: an Aura of an opponent on my creature has umbra armor
+players 4
+bf 0 Grizzly Bears; Umbra Mystic; Swamp*3
+bf 1 Claustrophobia !a0.0
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+zone gy 1 Claustrophobia
+=== umbra armor and a sacrifice or zero toughness: no help
+players 4
+bf 0 Memnite; Felidar Umbra !a0.0; Swamp*2
+hand 0 Last Gasp
+do
+cast Last Gasp > Memnite
+settle
+zone gy 0 Memnite; Felidar Umbra; Last Gasp
+=== split second: mana abilities and special actions only; a trigger still comes
+players 4
+bf 0 Mountain*3
+bf 1 Island*2; Prodigal Pyromancer
+hand 1 Counterspell
+hand 0 Sudden Shock
+do
+cast Sudden Shock > Prodigal Pyromancer
+pass
+cannot Prodigal Pyromancer
+cannot Counterspell
+=== split second over once it resolves: the spell under it may be answered
+players 4
+bf 0 Mountain*4
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Sudden Shock; Lightning Bolt
+do
+cast Lightning Bolt > p1
+cast Sudden Shock > p1
+pass
+cannot Counterspell
+pass
+pass
+pass
+stack 1
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+life 1 18
+=== Trickbind counters a trigger and stops the permanent's abilities for the turn
+players 4
+bf 0 Island*2
+bf 1 Grozoth; Wastes*8
+hand 0 Trickbind
+at 6 1 Main1
+do
+act Grozoth
+pass
+pass
+pass
+cast Trickbind
+target ability of Grozoth
+settle
+cannot Grozoth
+until 10.Main1
+can Grozoth
+=== changeling: every creature type in every zone, and Nameless Inversion takes them all off
+players 4
+bf 0 Woodland Changeling; Swamp*2; Goblin Chieftain
+hand 0 Nameless Inversion
+do
+pt Woodland Changeling 3/3
+is Woodland Changeling Elf
+is hand:Nameless Inversion Goblin
+cast Nameless Inversion > Woodland Changeling
+settle
+count 0 Woodland Changeling 0

@@ -1,0 +1,371 @@
+=== cumulative upkeep: an age counter each upkeep, the cost for each, sacrificed when not paid
+players 4
+bf 0 Balduvian Fallen; Swamp*3
+do
+until 5.Upkeep
+settle
+y
+settle
+pt Balduvian Fallen 4/5
+on Balduvian Fallen age 1
+taps 0 1
+until 9.Upkeep
+settle
+y
+settle
+pt Balduvian Fallen 5/5
+until 13.Upkeep
+settle
+n
+settle
+count 0 Balduvian Fallen 0
+=== cumulative upkeep declined: sacrificed, and its leaves trigger destroys the tokens made in that upkeep
+players 4
+bf 0 Tombstone Stairwell; Swamp*4
+gy 1 Grizzly Bears*2
+do
+until 2.Upkeep
+settle
+count 1 Tombspawn 2
+until End
+settle
+count 1 Tombspawn 0
+until 5.Upkeep
+order 0,1
+settle
+count 1 Tombspawn 2
+n
+settle
+count 0 Tombstone Stairwell 0
+count 1 Tombspawn 0
+=== Braid of Fire: the mana of the age counters
+players 4
+bf 0 Braid of Fire
+do
+until 5.Upkeep
+settle
+opt Add
+settle
+pool 0 R
+until 9.Upkeep
+settle
+opt Add
+settle
+pool 0 RR
+until 9.Draw
+pool 0 -
+until 13.Upkeep
+settle
+opt Sacrifice Braid of Fire
+settle
+count 0 Braid of Fire 0
+=== Glacial Chasm with Solemnity: no counter, no life, for ever
+players 4
+bf 0 Glacial Chasm; Solemnity
+do
+until 5.Upkeep
+settle
+life 0 20
+count 0 Glacial Chasm 1
+on Glacial Chasm age 0
+=== Jotun Grunt: two cards of a single graveyard for each counter
+players 4
+bf 0 Jötun Grunt
+gy 1 Forest*2
+gy 2 Island
+do
+until 5.Upkeep
+settle
+y
+refuse cards Forest; Island
+cards Forest*2
+settle
+zone gy 1 -
+until 9.Upkeep
+settle
+n
+settle
+count 0 Jötun Grunt 0
+=== Phyrexian Soulgorger may be sacrificed to its own upkeep
+players 4
+bf 0 Phyrexian Soulgorger
+do
+until 5.Upkeep
+settle
+y
+settle
+zone gy 0 Phyrexian Soulgorger
+=== a stolen permanent with cumulative upkeep keeps its age counters: the new controller pays for all
+players 4
+bf 0 Swamp; Balduvian Fallen
+bf 1 Island*4; Swamp
+hand 1 Control Magic
+do
+until 5.Upkeep
+settle
+y
+settle
+until 6.Main1
+cast Control Magic > Balduvian Fallen
+settle
+until 10.Upkeep
+settle
+on Balduvian Fallen age 2
+y
+settle
+taps 1 2
+count 1 Balduvian Fallen 1
+=== echo: in the first upkeep only, unpaid it is sacrificed and the death trigger comes
+players 4
+bf 0 Mountain*2
+hand 0 Mogg War Marshal
+do
+cast Mogg War Marshal
+settle
+until 5.Upkeep
+settle
+n
+settle
+count 0 Goblin 2
+count 0 Mogg War Marshal 0
+=== echo: paid once, not again
+players 4
+bf 0 Mountain*2
+hand 0 Mogg War Marshal
+do
+cast Mogg War Marshal
+settle
+until 5.Upkeep
+settle
+y
+settle
+count 0 Mogg War Marshal 1
+until 9.Upkeep
+stack 0
+until 9.Main1
+count 0 Mogg War Marshal 1
+=== echo again for a new controller: it came under their control since their last upkeep
+players 4
+bf 0 Mogg War Marshal; Mountain*2
+bf 1 Island*4
+hand 1 Control Magic
+do
+until 5.Upkeep
+stack 0
+until 6.Main1
+cast Control Magic > Mogg War Marshal
+settle
+until 10.Upkeep
+stack 1
+settle
+n
+settle
+count 1 Mogg War Marshal 0
+count 1 Goblin 1
+=== echo and a blink: the trigger is of an object that is gone, the new one owes its echo at the next upkeep
+players 4
+bf 0 Mountain*2; Plains
+hand 0 Mogg War Marshal; Cloudshift
+do
+cast Mogg War Marshal
+settle
+until 5.Upkeep
+stack 1
+cast Cloudshift > Mogg War Marshal
+settle
+count 0 Mogg War Marshal 1
+count 0 Goblin 2
+until 9.Upkeep
+stack 1
+settle
+n
+settle
+count 0 Mogg War Marshal 0
+count 0 Goblin 3
+=== fading: no counter left to remove, sacrificed: three upkeeps for Blastoderm, then gone in the fourth
+players 4
+bf 0 Forest*4
+hand 0 Blastoderm
+do
+cast Blastoderm
+settle
+on Blastoderm fade 3
+until 5.Main1
+on Blastoderm fade 2
+until 9.Main1
+on Blastoderm fade 1
+until 13.Main1
+on Blastoderm fade 0
+count 0 Blastoderm 1
+until 17.Main1
+count 0 Blastoderm 0
+=== vanishing: the last counter removed sacrifices it
+players 4
+bf 0 Swamp*4
+hand 0 Waning Wurm
+do
+cast Waning Wurm
+settle
+on Waning Wurm time 2
+until 5.Main1
+on Waning Wurm time 1
+until 9.Main1
+count 0 Waning Wurm 0
+=== vanishing with Solemnity: no counter ever, so nothing removes the last and it stays; fading goes
+players 4
+bf 0 Swamp*4; Forest*4; Solemnity
+hand 0 Waning Wurm; Blastoderm
+do
+cast Waning Wurm
+settle
+cast Blastoderm
+settle
+until 5.Main1
+count 0 Waning Wurm 1
+count 0 Blastoderm 0
+=== Vampire Hexmage removes every time counter: the last one removed, sacrificed at once
+players 4
+bf 0 Swamp*4; Vampire Hexmage
+hand 0 Waning Wurm
+do
+cast Waning Wurm
+settle
+act Vampire Hexmage > Waning Wurm
+settle
+count 0 Waning Wurm 0
+=== Chronozoa dies by vanishing: two tokens with counters of their own; killed with counters: none
+players 4
+bf 0 Island*4
+hand 0 Chronozoa
+do
+cast Chronozoa
+settle
+until 5.Main1
+until 9.Main1
+until 13.Main1
+count 0 Chronozoa 2
+on Chronozoa time 3
+=== Reality Acid's vanishing: the enchanted permanent's controller sacrifices it
+players 4
+bf 0 Island*3
+bf 1 Forest
+hand 0 Reality Acid
+do
+cast Reality Acid > Forest
+settle
+until 13.Main1
+count 1 Forest 0
+=== Doubling Season doubles the time and the fade counters
+players 4
+bf 0 Swamp*4; Forest*4; Doubling Season
+hand 0 Waning Wurm; Blastoderm
+do
+cast Waning Wurm
+settle
+cast Blastoderm
+settle
+on Waning Wurm time 4
+on Blastoderm fade 6
+=== Parallax Wave: the leaves trigger with an exile still on the stack: that creature never returns
+players 4
+bf 0 Plains*4
+bf 1 Grizzly Bears
+bf 2 Forest*3; Runeclaw Bear
+hand 2 Krosan Grip
+hand 0 Parallax Wave
+do
+cast Parallax Wave
+settle
+act Parallax Wave > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+act Parallax Wave > Runeclaw Bear
+settle
+on Parallax Wave fade 3
+until 2.Main1
+pass
+cast Krosan Grip > Parallax Wave
+settle
+count 1 Grizzly Bears 1
+count 2 Runeclaw Bear 1
+=== Saproling Burst: the tokens shrink with the counters, and die as it leaves
+players 4
+bf 0 Forest*5
+hand 0 Saproling Burst
+do
+cast Saproling Burst
+settle
+act Saproling Burst
+settle
+pt Saproling 6/6
+act Saproling Burst
+settle
+pt Saproling~1 5/5
+pt Saproling~2 5/5
+=== Tangle Wire: each player's upkeep, my own trigger of fading and tapping in my order
+players 4
+bf 0 Wastes*3
+bf 1 Forest*5
+hand 0 Tangle Wire
+do
+cast Tangle Wire
+settle
+until 2.Upkeep
+settle
+cards Forest*4
+settle
+taps 1 4
+=== a time counter added by proliferate; vanishing without a number (Out of Time) with no creature: sacrificed never
+players 4
+bf 0 Plains*3
+hand 0 Out of Time
+do
+cast Out of Time
+settle
+until 5.Main1
+count 0 Out of Time 1
+=== Out of Time phases the creatures out until its counters are gone
+players 4
+bf 0 Plains*3; Grizzly Bears
+bf 1 Runeclaw Bear !t
+hand 0 Out of Time
+do
+cast Out of Time
+settle
+count 1 Runeclaw Bear 0
+on Out of Time time 2
+until 5.Main1
+on Out of Time time 1
+until 9.Main1
+count 0 Out of Time 0
+count 0 Grizzly Bears 1
+count 1 Runeclaw Bear 1
+untapped Runeclaw Bear
+=== vanishing: a time counter put on in response to the sacrifice does not save it: "when the last is removed, sacrifice it"
+players 4
+bf 0 Wastes*2; Island*2
+hand 0 Soultether Golem; Snapcaster Mage
+do
+cast Soultether Golem
+settle
+on Soultether Golem time 1
+until 5.Upkeep
+resolve
+on Soultether Golem time 0
+stack 1
+cast Snapcaster Mage
+resolve
+order 1,0
+resolve
+on Soultether Golem time 1
+settle
+settle
+count 0 Soultether Golem 0
+=== a token copy of a permanent with vanishing or fading has its counters, and goes like it
+players 4
+bf 0 Island*8; Waning Wurm
+hand 0 Cackling Counterpart*2
+do
+cast Cackling Counterpart > Waning Wurm
+settle
+on Waning Wurm~2 time 2

@@ -884,7 +884,12 @@ fn keyword_added(
                 _ => None,
             }
         }
-        AbilitySource::GrantedKeyword(grant) => granted_keyword(state, grant, address.object, was),
+        AbilitySource::GrantedKeyword(grant) => {
+            let keyword = granted_keyword(state, grant, address.object, was)?;
+            // "The scavenge cost is equal to its mana cost": the cost of the card that has the keyword.
+            let card = card_of(state, address.object, was.map(|was| was.source))?;
+            Some(keyword.with_own_mana_cost_x(card.mana_cost.as_ref(), card.x_in_cost))
+        }
         AbilitySource::Printed | AbilitySource::Granted(_) | AbilitySource::R111WayRider => None,
     }
 }

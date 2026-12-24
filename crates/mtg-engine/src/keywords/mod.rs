@@ -102,13 +102,12 @@ mod miracle;
 pub(crate) mod r116_beam_me_up;
 mod r5510_fortify;
 pub(crate) use equip::equips_planeswalkers;
-pub(crate) use miracle::reveal as miracle_reveal;
 mod morph;
 mod multikicker;
 mod mutate;
 mod myriad;
 mod nightbound;
-mod ninjutsu;
+pub(crate) mod ninjutsu;
 mod offspring;
 mod outlast;
 mod overload;
@@ -1510,7 +1509,7 @@ mod tests {
     #[case::assist(Keyword::Assist, Hooks::none())]
     #[case::craft(Keyword::Craft(Cost::mana("{2}{B}".parse().unwrap())), Hooks { abilities: 1, ..Hooks::none() })]
     #[case::prototype(Keyword::Prototype { cost: Cost::mana("{1}{U}{U}".parse().unwrap()), power: 2, toughness: 1 }, Hooks::none())]
-    #[case::suspend(Keyword::Suspend { time: 2, cost: Cost::mana("{R}".parse().unwrap()) }, Hooks { abilities: 3, ..Hooks::none() })]
+    #[case::suspend(Keyword::Suspend { time: 2, cost: Cost::mana("{R}".parse().unwrap()) }, Hooks { abilities: 2, ..Hooks::none() })]
     fn a_keyword_answers_the_hooks_of_its_row(#[case] keyword: Keyword, #[case] row: Hooks) {
         assert_eq!(Hooks::of(&keyword), row);
     }

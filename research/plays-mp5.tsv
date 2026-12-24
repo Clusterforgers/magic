@@ -1,0 +1,675 @@
+mechanic	CR	case	result	cards reached
+landfall	207.2c	Valakut Exploration: what was not played goes to the graveyard, each opponent takes one for each	ok	
+landfall	207.2c	Admonition Angel: what landfall exiled comes back as she leaves	ok	
+landfall	207.2c	Undergrowth Champion: the counter goes with the damage prevented	ok	
+landfall	207.2c	Moraug: each landfall in a main phase gives another combat, the power counts the attacks	ok	
+deathtouch	702.2	deathtouch and trample: one damage is lethal for each blocker, the rest goes through	ok	
+deathtouch	702.2	deathtouch by a source that lost it before damage: not lethal	ok	
+deathtouch	702.2	its own hard cases are held by lifelink_deathtouch, fight, trample; the rows here are its meetings with other keywords	played before	
+defender	702.3	defender: cannot attack, Rolling Stones lets a Wall, Turn to Frog takes it away	ok	
+defender	702.3	defender gained after attackers are declared: it goes on attacking	ok	
+defender	702.3	defender gained once it attacks changes nothing; Assault Formation lets a defender attack	ok	
+double strike	702.4	double strike removed after the first damage: no second damage; two instances are no more than one	ok	
+double strike	702.4	double strike lost between the damage steps: it deals none in the second	ok	
+double strike	702.4	its own hard cases are held by first_strike, trample; the rows here are its meetings with other keywords	played before	
+enchant	702.5	Astral Slide on a stolen creature: it comes back under its owner's control; a token does not	ok	
+enchant	702.5	Bestow for collected evidence, from the graveyard	ok	
+enchant	702.5	Eidolon of Countless Battles bestowed counts itself as an Aura, the creature dies and it stays	ok	
+enchant	702.5	Brand of Ill Omen: the enchanted creature's controller casts no creature spell, the upkeep is its own controller's	ok	
+enchant	702.5	Teferi's Curse: the Aura phases out with the creature it gives phasing to	ok	
+enchant	702.5	Gift of Doom turned face up is an Aura and attaches to a creature	ok	
+equip	702.6	Bludgeon Brawl: an artifact is an Equipment, equip for its mana value	fault fixed: a cost equal to the mana cost was not read for embalm, harmonize, madness, mayhem and equip	2 proven, 3 drafts
+equip	702.6	its own hard cases are held by equipment, mp3_costs, protection; the rows here are its meetings with other keywords	played before	
+first strike	702.7	first strike gained by an attacker after the first damage: it deals none again and still deals no second	ok	
+first strike	702.7	its own hard cases are held by first_strike, ninjutsu; the rows here are its meetings with other keywords	played before	
+flash	702.8	flash: Teferi, Mage of Zhalfir gives creature cards flash; and holds the opponents to sorcery time	ok	
+flying	702.9	Breathkeeper Seraph paired: the partner that dies comes back at my next upkeep	ok	
+haste	702.10	haste: {T} abilities in the turn it comes; haste lost after the attack, it goes on attacking	ok	
+hexproof	702.11	Mondo Gecko: hexproof from the colour it became	fault fixed: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	8 drafts
+hexproof	702.11	hexproof is for opponents: the owner may target, and a stolen Bogle's old owner may not	ok	
+hexproof	702.11	Shadowspear takes hexproof and indestructible until end of turn	ok	
+hexproof	702.11	Skrelv: hexproof from the colour and no blocker of that colour	fault fixed: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	8 drafts
+hexproof	702.11	Sungold Sentinel with three powers: hexproof from the colour, not from another	fault fixed: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	8 drafts
+hexproof	702.11	its own hard cases are held by hexproof, layers, mp3_spell_copies; the rows here are its meetings with other keywords	played before	
+indestructible	702.12	indestructible: deathtouch and destroy do nothing, zero toughness and sacrifice do	ok	
+indestructible	702.12	its own hard cases are held by indestructible_regeneration, counters, layers; the rows here are its meetings with other keywords	played before	
+intimidate	702.13	intimidate is read as blockers are declared: an artifact creature or one that shares a colour	ok	
+landwalk	702.14	swampwalk: no block while the defending player has a Swamp, of any kind; Urborg makes every land one	ok	
+landwalk	702.14	swampwalk: the player attacked counts, not another	ok	
+landwalk	702.14	Filth in the graveyard with a Swamp of mine: my creatures have swampwalk	ok	
+landwalk	702.14	legendary landwalk and desertwalk look at the supertype and the subtype	ok	
+landwalk	702.14	landwalk under Blood Moon: a nonbasic Swamp is a Mountain	ok	
+landwalk	702.14	Meandering Towershell: exiled as it attacks, back next turn tapped and attacking	fault fixed: with no attacker declared, what triggered as the declare attackers step began waited for the end of combat	2 drafts
+landwalk	702.14	The Flood of Mars turns a creature into a copy of itself and a land into an Island	ok	
+landwalk	702.14	Witch Engine given away for its mana: the opponent has it, summoning sick	ok	
+landwalk	702.14	Goblin Flotilla unpaid: the blocker of this combat gains first strike	ok	
+landwalk	702.14	Thada Adel: the artifact found may be played this turn, paid as printed	ok	
+landwalk	702.14	Illusionary Presence: the upkeep is paid and the landwalk chosen lasts the turn	fault fixed: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	8 drafts
+landwalk	702.14	Barbarian Guides: snow landwalk of the type chosen, the snow lands alone count	fault fixed: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	8 drafts
+landwalk	702.14	landwalk by Urborg: swampwalk against a player without a Swamp of their own	ok	
+landwalk	702.14	landwalk and Blood Moon: a nonbasic Swamp is a Mountain, so it is blocked	ok	
+lifelink	702.15	lifelink given twice gains once	ok	
+lifelink	702.15	its own hard cases are held by lifelink_deathtouch, mp3_damage_replaced, mp3_replaced; the rows here are its meetings with other keywords	played before	
+protection	702.16	Kitsune Riftwalker: an Arcane spell and a Spirit find no hold	ok	
+protection	702.16	Minion of Leshrac: no other creature, five damage and it is tapped	ok	
+protection	702.16	Sanctifier en-Vec: a red spell goes to exile, so does a black token's card alone	ok	
+protection	702.16	Akroma's Blessing cycled away or cast: protection from the colour chosen for the creatures there	fault fixed: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	8 drafts
+protection	702.16	protection from a colour: an Aura of the colour falls off, the Equipment stays	ok	
+protection	702.16	protection from everything: Wrath of God still destroys Progenitus, who is shuffled in	ok	
+protection	702.16	Faith's Shield for one permanent: protection from the colour chosen, no more	fault fixed: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	8 drafts
+protection	702.16	Faith's Shield at five life or less: the player and everything they have get the protection	fault fixed: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	8 drafts
+protection	702.16	Reverent Mantra by its other cost: protection from the colour for all creatures, mine and theirs	fault fixed: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	8 drafts
+protection	702.16	its own hard cases are held by protection, equipment, mp3_damage_replaced; the rows here are its meetings with other keywords	played before	
+reach	702.17	Simic Manipulator: evolve on each larger creature, the counters removed set the reach	ok	
+shroud	702.18	Autumn Willow: the player named may target it, no other	ok	
+shroud	702.18	shroud from Lightning Greaves: their owner cannot equip another Equipment to it, the greaves may move	ok	
+trample	702.19	its own hard cases are held by trample, mp3_damage_replaced; the rows here are its meetings with other keywords	played before	
+vigilance	702.20	vigilance gained after the attack does not untap; lost after the attack does not tap	ok	
+vigilance	702.20	vigilance lost after attacks: the attacker stays untapped	ok	
+ward	702.21	its own hard cases are held by ward; the rows here are its meetings with other keywords	played before	
+banding	702.22	banding: the attacker's player deals out the damage of the creature that blocks the band	ok	
+rampage	702.23	rampage: one for each blocker past the first	ok	
+cumulative upkeep	702.24	Mwonvuli Ooze: its size counts the age counters, unpaid it goes	ok	
+cumulative upkeep	702.24	Psychic Vortex: the cumulative upkeep draws a card for each counter	ok	
+cumulative upkeep	702.24	Malignant Growth: the growth counters draw and hurt the opponent whose draw step it is	ok	
+cumulative upkeep	702.24	Ritual of Subdual: a Forest gives colourless, so a green spell cannot be paid	ok	
+cumulative upkeep	702.24	Tidal Control: any player may pay two life to counter a red or green spell	ok	
+cumulative upkeep	702.24	Corrosion: the rust counters stay for the next upkeep	ok	
+cumulative upkeep	702.24	two cumulative upkeeps on one creature: each puts a counter, each counts them all	ok	
+cumulative upkeep	702.24	Pir: an age counter comes twice, the second upkeep costs for four	ok	
+cumulative upkeep	702.24	Solemnity: cumulative upkeep without a counter asks for nothing	ok	
+cumulative upkeep	702.24	cumulative upkeep: an age counter each upkeep, the cost for each, sacrificed when not paid	ok	
+cumulative upkeep	702.24	cumulative upkeep declined: sacrificed, and its leaves trigger destroys the tokens made in that upkeep	ok	
+cumulative upkeep	702.24	Braid of Fire: the mana of the age counters	fault fixed: cumulative upkeep paid with an action asked for the first or the second option	6 proven, 0 drafts
+cumulative upkeep	702.24	Glacial Chasm with Solemnity: no counter, no life, for ever	ok	
+cumulative upkeep	702.24	Jotun Grunt: two cards of a single graveyard for each counter	ok	
+cumulative upkeep	702.24	Phyrexian Soulgorger may be sacrificed to its own upkeep	ok	
+cumulative upkeep	702.24	a stolen permanent with cumulative upkeep keeps its age counters: the new controller pays for all	ok	
+flanking	702.25	flanking: each blocker without it gets -1/-1, a flanking blocker does not	ok	
+flanking	702.25	flanking twice by Cavalry Master: -2/-2	ok	
+flanking	702.25	flanking lost before the block: no trigger; Humility	ok	
+flanking	702.25	Telim'Tor: each attacker with flanking grows, given flanking counts	ok	
+flanking	702.25	Knight of the Holy Nimbus: it regenerates by itself, an opponent may stop it	ok	
+phasing	702.26	Shimmer: the lands of the chosen type phase out and in by their controller's untap step	ok	
+phasing	702.26	Teferi's Veil: an attacker phases out with its Aura and Equipment, and they come back on it	ok	
+phasing	702.26	phased out or stolen: a stolen face-down creature is looked at and turned up by its new controller	ok	
+phasing	702.26	Out of Time phases the creatures out until its counters are gone	ok	
+phasing	702.26	its own hard cases are held by mp4_phasing; the rows here are its meetings with other keywords	played before	
+buyback	702.27	buyback paid: back to hand as it resolves; countered it goes to the graveyard	ok	
+buyback	702.27	buyback paid and countered: the graveyard	ok	
+buyback	702.27	buyback paid and no legal target left: not resolved, so the graveyard	ok	
+buyback	702.27	buyback and flashback: whichever applies first, the card is exiled	ok	
+buyback	702.27	buyback with flashback, enough mana	ok	
+buyback	702.27	a copy of a buyback spell never returns, the original does; Reiterate with buyback on itself twice	ok	
+buyback	702.27	buyback under Omniscience still costs its mana	ok	
+buyback	702.27	Corpse Dance bought back and cast again: the top creature card each time, both exiled at the end step	ok	
+buyback	702.27	Evangelize with buyback: the opponent chooses the creature, the card comes back	ok	
+buyback	702.27	Knowledge Pool: a spell with buyback is exiled and never comes back	ok	
+buyback	702.27	Nivmagus Elemental exiles a flashed back or bought back spell from the stack	ok	
+shadow	702.28	shadow: only by shadow; a creature with shadow cannot block one without	ok	
+shadow	702.28	Dauthi Voidwalker and a flashed back spell of an opponent: two replacements, exiled either way	ok	
+shadow	702.28	shadow gained after blocks: the blocker keeps blocking and the damage is dealt	ok	
+cycling	702.29	cycling: Astral Slide sees each player's, and its trigger resolves before the draw	ok	
+cycling	702.29	Decree of Justice cycled: the trigger comes first off the stack, X paid then	ok	
+cycling	702.29	Decree of Justice cycled, one of its two abilities countered by Stifle: the other still works	ok	
+cycling	702.29	Fluctuator makes cycling {2} free, and less than nothing is nothing	ok	
+cycling	702.29	Gavi: the first card cycled each turn is free, the second is not	ok	
+cycling	702.29	Rest in Peace: a cycled card is exiled and was cycled all the same	ok	
+cycling	702.29	Archfiend of Ifnir: a card cycled is one card, one trigger, and its own cycling is none of its	ok	
+cycling	702.29	Null Rod does not stop cycling an artifact card	ok	
+cycling	702.29	plainscycling finds a Plains by its subtype, snow and dual lands too, and no one has to find	ok	
+cycling	702.29	plainscycling is cycling: Astral Slide triggers and exiles, the card returns at the next end step	ok	
+cycling	702.29	Astral Slide in the end step: the card returns at the next turn's end step	ok	
+cycling	702.29	Astral Drift cycled itself triggers from the graveyard	ok	
+cycling	702.29	Hollow One: each card cycled or discarded this turn takes {2} off	ok	
+cycling	702.29	Hollow One: with three lands and nothing cycled it cannot be cast	ok	
+cycling	702.29	Homing Sliver: each Sliver card in every hand has slivercycling	ok	
+cycling	702.29	Gavi: the draws of two cards cycled are the second draw of the turn	ok	
+cycling	702.29	Decree of Annihilation cycled: the trigger destroys the lands, the card is drawn	ok	
+cycling	702.29	Homing Sliver gives slivercycling to the hand of an opponent too	ok	
+cycling	702.29	Tectonic Reformation: a land with cycling of its own may be cycled for either	ok	
+echo	702.30	Echo Mage at level four copies a spell twice	ok	
+echo	702.30	Volcano Hellion: the echo is the life total as it is paid	ok	
+echo	702.30	echo while phased out: it came under its controller's control once, the echo is asked at the next upkeep it is there	ok	
+echo	702.30	echo: in the first upkeep only, unpaid it is sacrificed and the death trigger comes	ok	
+echo	702.30	echo: paid once, not again	ok	
+echo	702.30	echo again for a new controller: it came under their control since their last upkeep	ok	
+echo	702.30	echo and a blink: the trigger is of an object that is gone, the new one owes its echo at the next upkeep	ok	
+horsemanship	702.31	horsemanship: blocked only by horsemanship, and it may block without	ok	
+horsemanship	702.31	horsemanship lost to Humility after the attack: any creature may block	ok	
+fading	702.32	Parallax Dementia: fading takes the counter, then the Aura goes and the creature with it	fault fixed: the rules file asked what the Aura was attached to after it had left (checker refuses it now)	1 draft
+fading	702.32	Parallax Nexus: the card goes back to its owner's hand as the last fade counter is gone and it leaves	ok	
+fading	702.32	Vampire Hexmage on a permanent with fade counters: no counter to remove in the upkeep, sacrificed	ok	
+fading	702.32	fading: no counter left to remove, sacrificed: three upkeeps for Blastoderm, then gone in the fourth	ok	
+fading	702.32	Doubling Season doubles the time and the fade counters	ok	
+fading	702.32	Saproling Burst: the tokens shrink with the counters, and die as it leaves	ok	
+fading	702.32	Tangle Wire: each player's upkeep, my own trigger of fading and tapping in my order	ok	
+kicker	702.33	Batroc multikicked twice: two counters, then his power to each of two targets	ok	
+kicker	702.33	Ravaging Riftwurm kicked: vanishing's counters and three more	ok	
+kicker	702.33	Strength of the Tajuru: the same target is not chosen twice, X for each	ok	
+kicker	702.33	Moss-Pit Skeleton: any +1/+1 counters bring it on top from the graveyard, unearthed kicker or not	ok	
+kicker	702.33	Skyclave Shade: landfall lets the graveyard card be cast, kicked too	ok	
+kicker	702.33	Urza's Rage kicked: ten that cannot be prevented, and it cannot be countered	ok	
+kicker	702.33	Zethi multikicked: the instants exiled with kick counters are copied with each attack	ok	
+kicker	702.33	Spell Contortion multikicked: a card for each time	ok	
+kicker	702.33	Balduvian Atrocity kicked by a cast from the hand returns a creature, sacrificed at the end step	ok	
+kicker	702.33	Elemental Appeal kicked: 14/1, exiled at the next end step	ok	
+kicker	702.33	Scourge of the Skyclaves kicked: half the life first, then its size	ok	
+kicker	702.33	Sea Gate Stormcaller kicked: the next cheap spell is copied twice	ok	
+kicker	702.33	Temporal Firestorm kicked twice: the creatures phase out before the damage	ok	
+kicker	702.33	Vodalian Mindsinger kicked twice: four counters, control of a smaller creature while it is mine	ok	
+kicker	702.33	Molten Disaster kicked has split second: no spell in response	ok	
+kicker	702.33	Molten Disaster not kicked: it may be countered	ok	
+kicker	702.33	two kickers paid, each trigger looks at its own	ok	
+kicker	702.33	one of two kickers: only its trigger	ok	
+kicker	702.33	Archangel of Wrath kicked twice has both triggers, once has one	ok	
+kicker	702.33	a kicked creature blinked was not kicked	ok	
+kicker	702.33	a copy of a kicked creature on the battlefield is not kicked	ok	
+kicker	702.33	a copied creature spell that was kicked: the token is kicked too	ok	
+kicker	702.33	Omniscience: the kicker is an additional cost and is still paid in mana	ok	
+kicker	702.33	Everflowing Chalice kicked any number of times, twice from four mana and a third is too dear	ok	
+kicker	702.33	Thalia raises a kicked spell once	ok	
+kicker	702.33	a kicked spell countered: the enters trigger never comes	ok	
+kicker	702.33	Gatekeeper of Malakir under Panharmonicon: two sacrifices, unkicked none	ok	
+kicker	702.33	kicked from the graveyard by flashback of Past in Flames: both costs	ok	
+kicker	702.33	Verazol copies a kicked spell and Hallar counts each kicked spell cast	ok	
+kicker	702.33	Rite of Replication kicked and countered by Memory Lapse is not kicked when it is drawn and cast again	ok	
+kicker	702.33	a stolen kicked permanent stays kicked: its counters and trample stay	ok	
+flashback	702.34	Visions of Ruin: the flashback costs less for a commander in the command zone	ok	
+flashback	702.34	Creeping Renaissance by flashback returns the cards of the type named, not itself	ok	
+flashback	702.34	Flaming Gambit by flashback: the player may have the damage dealt to a creature of theirs	ok	
+flashback	702.34	Increasing Confusion from the graveyard: twice X	ok	
+flashback	702.34	Kindle the Inner Flame by flashback: three Elementals are beheld from hand and battlefield	ok	
+flashback	702.34	Moment of Glory from the graveyard: a counter on each of the others too	ok	
+flashback	702.34	Otterball Antics cast from exile or the graveyard: the counter comes	ok	
+flashback	702.34	Turn the Earth by flashback: three cards of three graveyards, not itself	fault fixed: a spell cast from a graveyard, hand or exile could take its own card there as a target	64 cards whose spell targets any card in a graveyard (41 proven, 23 drafts), when cast from a graveyard
+flashback	702.34	Wake to Slaughter: an opponent chooses the one for the hand, the other has haste for the turn	ok	
+flashback	702.34	Saving Grasp by flashback returns a creature I own that another controls	ok	
+flashback	702.34	Molten Note by flashback: the damage is the eight mana spent, not the X	ok	
+flashback	702.34	Molten Note under a reduction: seven mana spent, seven damage	ok	
+flashback	702.34	Nibelheim Aflame from the graveyard: the hand goes, four cards come, and the creature it named stays	ok	
+flashback	702.34	Recursive Recruitment by flashback: a counter for every three cards in the graveyard	ok	
+flashback	702.34	Tidings of War from the graveyard amasses three, not one and three	ok	
+flashback	702.34	From Father to Son by flashback: the Vehicle comes onto the battlefield	ok	
+flashback	702.34	Ghoulcaller's Harvest: half the creature cards, rounded up, counted as it resolves	ok	
+flashback	702.34	Parallel Evolution copies every creature token for its controller	ok	
+flashback	702.34	Spirit Flare: the flashback cost asks for mana and life, and a tapped creature is no target	ok	
+flashback	702.34	Snort: only the opponents who discarded are dealt five	ok	
+flashback	702.34	Sorceress's Schemes takes back an exiled card with flashback, itself never	fault fixed: a spell cast from a graveyard, hand or exile could take its own card there as a target	64 cards whose spell targets any card in a graveyard (41 proven, 23 drafts), when cast from a graveyard
+flashback	702.34	Traitor's Clutch by flashback: black, shadow, and only shadow blocks it	ok	
+flashback	702.34	Regrowth cast from the graveyard is on the stack before it looks for a target	fault fixed: a spell cast from a graveyard, hand or exile could take its own card there as a target	64 cards whose spell targets any card in a graveyard (41 proven, 23 drafts), when cast from a graveyard
+flashback	702.34	Regrowth alone in the graveyard has no target, so it cannot be cast from there	fault fixed: a spell cast from a graveyard, hand or exile could take its own card there as a target	64 cards whose spell targets any card in a graveyard (41 proven, 23 drafts), when cast from a graveyard
+flashback	702.34	Increasing Savagery cast from the graveyard: ten counters	ok	
+flashback	702.34	The Final Days by flashback: a Horror for each creature card, the spell itself no creature	ok	
+flashback	702.34	Increasing Ambition flashed back by Snapcaster for its mana cost: it was cast from the graveyard all the same	ok	
+flashback	702.34	Wurmquake by flashback: X is the ten mana spent	ok	
+flashback	702.34	Memory Deluge by flashback looks at seven, for nothing at none	ok	
+flashback	702.34	Seize the Storm: the token counts itself among the flashback cards in exile	ok	
+flashback	702.34	Corpse Cobble by flashback: the sacrifice is asked again	ok	
+flashback	702.34	Hallowed Respite by flashback on my own creature: the counter; another's comes back tapped	ok	
+flashback	702.34	flashback by the cost: exiled as it resolves, and countered it is exiled too	ok	
+flashback	702.34	Remand on a flashed back spell: it would leave the stack, so it is exiled and not returned	ok	
+flashback	702.34	Memory Lapse on a flashed back spell exiles it	ok	
+flashback	702.34	Venser returns a flashed back spell: exiled, not in hand	ok	
+flashback	702.34	Kess lets the card be cast for its mana cost: flashback is another way, and only it pays the flashback cost	ok	
+flashback	702.34	Snapcaster on a card with flashback: two flashback costs, either may be paid	fault fixed: a second, different cost of one keyword was dropped	20 proven, 10 drafts that give an alternative cost
+flashback	702.34	Snapcaster: the card leaves the graveyard and comes back before it is cast: no flashback any more	ok	
+flashback	702.34	Snapcaster: flashback for X, the X is paid	fault fixed: a flashback or escape cost given to a spell with X had no X to pay	20 proven, 10 drafts that give an alternative cost
+flashback	702.34	Snapcaster: a card with no mana cost has a flashback cost nobody can pay	ok	
+flashback	702.34	Snapcaster on Fire // Ice: each half for its own cost	ok	
+flashback	702.34	Thalia taxes the flashback cost and Goblin Electromancer takes one off	ok	
+flashback	702.34	Goblin Electromancer takes one off the flashback cost	ok	
+flashback	702.34	flashback by sacrifice pays the tax in mana	ok	
+flashback	702.34	the sacrifice of a creature nobody has: the card cannot be cast	ok	
+flashback	702.34	Deep Analysis: the life of the flashback cost cannot be paid at two life	ok	
+flashback	702.34	Conflagrate by flashback: X is the number of cards discarded	ok	
+flashback	702.34	Increasing Vengeance from the graveyard copies twice, the copies are not exiled cards	ok	
+flashback	702.34	Lightning Surge with threshold only as it resolves: the seventh card is itself no longer in the graveyard	ok	
+flashback	702.34	Past in Flames flashed back gives flashback to what lies there now, not to what comes later	ok	
+flashback	702.34	Lier: flashback while Lier is there; Lier gone in response, the spell still has it on the stack and is exiled	ok	
+flashback	702.34	Lier: no flashback any more once Lier is gone	ok	
+flashback	702.34	Drannith Magistrate and Grafdigger's Cage forbid flashback	ok	
+flashback	702.34	a flashed back creature spell by a copy: Yawgmoth's Will exiles what flashback does anyhow	ok	
+flashback	702.34	Secrets of the Dead sees each cast from the graveyard, not a copy	ok	
+flashback	702.34	Momentary Blink on Snapcaster: the new Snapcaster gives flashback anew	ok	
+flashback	702.34	a flashback card is a sorcery all the same: not in another's turn, with Leyline of Anticipation it is	ok	
+flashback	702.34	Flash of Insight: the X blue cards exiled are not itself, X is chosen first	ok	
+flashback	702.34	Leyline of the Void: an opponent's flashback is out, persist and undying too	ok	
+madness	702.35	Brain Gorgers cast by madness: a player sacrifices a creature and it is countered	ok	
+madness	702.35	Emrakul, the World Anew: madness for six {C}, the cast trigger comes with it	ok	
+madness	702.35	Welcome to the Fold cast by madness: X sets the toughness	ok	
+madness	702.35	Gorgon Recluse by madness: the creature it fights is destroyed at end of combat	ok	
+madness	702.35	Gibbering Descent: hellbent skips the upkeep, its trigger does not come for that player	ok	
+madness	702.35	Nightshade Assassin by madness: X black cards revealed	ok	
+madness	702.35	Shadowgrange Archfiend by madness: the mana and the eight life	ok	
+madness	702.35	Falkenrath Gorger: a Vampire card with madness of its own may be cast for either cost	ok	
+madness	702.35	madness: discarded to pay a cost, exiled, cast at once for its madness cost before the ability resolves	ok	
+madness	702.35	madness: X in the madness cost, Avacyn's Judgment	ok	
+madness	702.35	madness in an opponent's turn: a creature at that time	ok	
+madness	702.35	madness and flashback both: the spell cast by madness is no flashback spell	ok	
+madness	702.35	Falkenrath Gorger: a Vampire card discarded has madness for its mana cost	fault fixed: a cost equal to the mana cost was not read for embalm, harmonize, madness, mayhem and equip; a static ability on cards not on the battlefield reached no card	2 proven, 3 drafts; the draft Falkenrath Gorger; 21 drafts name such cards
+madness	702.35	Falkenrath Gorger: a card with madness of its own may be cast for either cost	fault fixed: of two different miracle, madness or suspend costs only the first was looked at	3 proven, 1 drafts
+madness	702.35	Falkenrath Gorger gone before the discard: no madness, the card is in the graveyard	ok	
+madness	702.35	Rule of Law: madness after a spell this turn: it cannot be cast and goes to the graveyard	ok	
+madness	702.35	its own hard cases are held by mp4_choices, mp4_library; the rows here are its meetings with other keywords	played before	
+fear	702.36	fear and intimidate: a multicoloured artifact... intimidate by a shared colour or an artifact creature	ok	
+morph	702.37	Kadena's Silencer turned up counters the abilities of the opponents, not the spells	ok	
+morph	702.37	Serpentine Basilisk: the creature it damaged is destroyed at end of combat, itself long dead	ok	
+morph	702.37	Weathered Bodyguards: the damage of the unblocked goes to it while it is untapped	ok	
+morph	702.37	morph: cast face down for three, turned up for its cost with a counterspell held back: no response	ok	
+morph	702.37	a face-down creature spell: Thalia does not tax it, it is a creature spell; Dream Chisel takes one off	ok	
+morph	702.37	Willbender turned up in response changes the target of a spell with one target	ok	
+morph	702.37	Backslide turns a face-up morph creature down again; its counters and damage stay	ok	
+morph	702.37	Hooded Hydra turned up: as it is turned up, five counters; no enters replacement	ok	
+morph	702.37	a face-down creature that dies is revealed: its dies trigger is not of a face-down creature	ok	
+morph	702.37	Ixidron turns the others down: a card without morph cannot be turned up by its owner	ok	
+morph	702.37	Break Open turns up a face-down creature	ok	
+morph	702.37	a copy of a face-down creature is a 2/2 without a name, face up	ok	
+morph	702.37	Kadena: the first face-down spell of the turn costs nothing, and a card is drawn as it enters	ok	
+morph	702.37	Vesuvan Shapeshifter turned up as a copy has the copied creature's abilities and turns down by its own	ok	
+morph	702.37	Deathmist Raptor megamorph: turned up for the cost has a counter; returns face down it can be turned up	ok	
+morph	702.37	Dermoplasm turned up puts a morph creature from hand face up, and returns	ok	
+morph	702.37	Kheru Spellsnatcher turned up in response to a spell: exiled, cast for nothing any time	ok	
+morph	702.37	Humility and morph: a face-down creature without abilities may still be turned up, morph works from the card	ok	
+amplify	702.38	amplify: Zombie cards revealed from hand, not itself	ok	
+provoke	702.39	provoke: the creature untaps and must block if able; declined nothing happens	ok	
+storm	702.40	Storm of Memories: each copy exiles a card and casts it	ok	
+storm	702.40	Galvanic Relay under storm: a card for each copy, playable in the next turn alone	ok	
+storm	702.40	Mordor on the March under storm: each copy exiles a creature card and makes its token	ok	
+storm	702.40	Fiery Encore under storm: the damage of each is by the card discarded for it	ok	
+storm	702.40	Prismari gives storm to a spell that has it: two triggers, each copies for the spells before	ok	
+storm	702.40	Rule of Law: a storm copy is not cast, the count is of the spells before	ok	
+storm	702.40	Possibility Storm and a cascade spell: exiled, the cascade still happens	ok	
+storm	702.40	Possibility Storm and a kicked or delved spell: the card found is cast without either	ok	
+storm	702.40	Eye of the Storm: a flashed back spell is exiled by the Eye, and copied	fault fixed: the rules file triggered on the copies it makes, without end	1 draft
+storm	702.40	Aeve: the storm copies become tokens, each counts the Oozes there as it enters	ok	
+storm	702.40	Kaervek's Torch: a counterspell for it costs two more	ok	
+storm	702.40	its own hard cases are held by mp3_divided, mp3_spell_copies, mp4_exile; the rows here are its meetings with other keywords	played before	
+affinity	702.41	Tomik: two attackers at two of mine cost the attacker three	ok	
+affinity	702.41	Riders of the Mark: bounced at the end step, as many Humans as its toughness was	ok	
+affinity	702.41	Chiss-Goria: the artifact spell cast from the exiled cards has affinity beside its own	fault fixed: a keyword given to cards in exile was dropped; the rules file left out the affinity it gives	1 draft
+affinity	702.41	Goldwardens' Gambit: affinity for Equipment, an Equipment for each token	ok	
+affinity	702.41	Two Mycosynth Golems: an artifact creature spell has affinity from each	fault fixed: two equal affinities given to one spell counted once	3 proven, 3 drafts
+affinity	702.41	Tezzeret's affinity and the Golem's, both for artifacts, on one creature spell	fault fixed: two equal affinities given to one spell counted once	3 proven, 3 drafts
+affinity	702.41	affinity: the count is fixed as the cost is, artifacts may be sacrificed for mana after it	ok	
+affinity	702.41	affinity twice on one spell: Mycosynth Golem and an artifact creature with affinity of its own	ok	
+affinity	702.41	affinity takes nothing from a tax's coloured part: Thoughtcast with Thalia	ok	
+affinity	702.41	Trinisphere and affinity: three at least	ok	
+affinity	702.41	Mycosynth Golem: a spell with affinity of its own has it twice, each takes off its own	ok	
+affinity	702.41	Mycosynth Golem and Frogmite: two artifacts, four off	ok	
+affinity	702.41	Mycosynth Golem: with three artifacts and one land the Enforcer costs one, six off	ok	
+entwine	702.42	entwine: both modes in the order printed; one target spec each	ok	
+entwine	702.42	entwine: Grab the Reins takes a creature and sacrifices it for its power	ok	
+entwine	702.42	entwine not paid: one mode alone	ok	
+entwine	702.42	Shriveling Rot entwined: a creature dealt damage is destroyed, and its toughness is lost as life	ok	
+modular	702.43	modular: dies with counters, they go on an artifact creature, as many as it had at its death	ok	
+modular	702.43	modular with Zabaz: one more counter	ok	
+modular	702.43	modular dying by -1/-1: the counters it had last count	ok	
+modular	702.43	modular declined, or onto a stolen one's: the controller at death gets the trigger	ok	
+modular	702.43	modular and sunburst: Arcbound Wanderer enters with a counter for each colour of mana spent	ok	
+modular	702.43	Winding Constrictor: modular moves as many as it had, one more arrives	ok	
+sunburst	702.44	sunburst: charge counters on a card that is no creature, nothing for colourless mana or a free cast	ok	
+sunburst	702.44	sunburst with Omniscience: no mana spent, a 0/0 dies	ok	
+sunburst	702.44	sunburst: no mana was spent on a copy of the spell, so its token enters with no counter and dies	fault fixed: a copy of a spell counted the mana spent on the original	92 proven, 78 drafts that read mana spent, when copied
+sunburst	702.44	Solar Array: a spell with sunburst of its own gets counters twice	ok	
+bushido	702.45	bushido: once for becoming blocked, whatever the number of blockers; for blocking too	ok	
+bushido	702.45	bushido twice: Sensei Golden-Tail gives a second instance, both trigger, Takeno counts both	fault fixed: a second equal instance of bushido or toxic was not added up	34 proven, 18 drafts
+bushido	702.45	Takeno counts points of bushido of each other Samurai	fault fixed: a second equal instance of bushido or toxic was not added up	34 proven, 18 drafts
+bushido	702.45	Brothers Yamazaki: two stay, each has two bushido-buffed brothers; a third brings the legend rule back	ok	
+soulshift	702.46	soulshift: a Spirit of mana value at most the number, the card itself too small a number for	ok	
+splice	702.47	splice onto Arcane: the spliced card stays in hand and its text is added, revealed as the spell is cast	ok	
+splice	702.47	splice onto instant or sorcery: Everdream onto a spell that is not Arcane draws and stays in the hand	ok	
+splice	702.47	splice Desperate Ritual onto Desperate Ritual: six red, the second stays	ok	
+splice	702.47	a spliced spell whose own target is gone resolves for the spliced one's	ok	
+splice	702.47	Reweave spliced onto an Arcane spell: the permanent changes for another of its type	ok	
+offering	702.48	offering: a Rat sacrificed pays its mana cost off the Patron's, and it is cast at instant speed	ok	
+offering	702.48	offering pays colours too: {1}{U}{U} of a Moonfolk against {5}{U}{U}	ok	
+ninjutsu	702.49	Coiling Stalker by ninjutsu: a creature without a counter alone may take it	ok	
+ninjutsu	702.49	Prosperous Thief: two Ninjas and Rogues that hit two players make a Treasure for each player	ok	
+ninjutsu	702.49	Moon-Circuit Hacker by ninjutsu: entered this turn, no discard	ok	
+ninjutsu	702.49	Thousand-Faced Shadow by ninjutsu copies another attacker, tapped and attacking	fault fixed: a creature put in by ninjutsu was not yet attacking for its own "enters, if it's attacking"	1 draft
+ninjutsu	702.49	Biting-Palm Ninja: the menace counter is removed for the reveal	ok	
+ninjutsu	702.49	Silent-Blade Oni: a spell from the hand of the player it hit	ok	
+ninjutsu	702.49	Satoru Umezawa: a card with ninjutsu of its own may use either cost	ok	
+ninjutsu	702.49	Containment Priest: a ninja is put onto the battlefield, so it is exiled	ok	
+ninjutsu	702.49	its own hard cases are held by ninjutsu; the rows here are its meetings with other keywords	played before	
+epic	702.50	epic: no more spells, a copy each upkeep that digs again	ok	
+epic	702.50	Neverending Torment under epic: the copy each upkeep counts the hand then, and no spell is cast again	ok	
+convoke	702.51	Everything Comes to Dust: the convoking creatures' types are spared	ok	
+convoke	702.51	Winnowing: changelings share a type with every creature chosen	ok	
+convoke	702.51	Collective Inferno: damage of a changeling is doubled for any type named	ok	
+convoke	702.51	Knight-Errant of Eos: the mana value it may take counts the creatures that convoked it	ok	
+convoke	702.51	Hoarding Broodlord: the card it exiled is cast from exile with convoke	ok	
+convoke	702.51	convoke and the tax: Siege Wurm with Thalia is no matter, Stoke the Flames is taxed and creatures pay the tax	ok	
+convoke	702.51	convoke with a summoning sick creature, and it is not mana spent	ok	
+convoke	702.51	convoke colors: a green creature pays no red, an artifact creature pays generic alone	ok	
+convoke	702.51	convoke under Trinisphere: the total is three first, then creatures pay it	ok	
+convoke	702.51	convoke under Omniscience: nothing is left to pay	ok	
+convoke	702.51	Chief Engineer: a creature with summoning sickness pays for an artifact spell	ok	
+dredge	702.52	The Necrobloom: a land in the graveyard has dredge 2	ok	
+dredge	702.52	Abundance and dredge: one replacement or the other	ok	
+dredge	702.52	its own hard cases are held by mp4_library; the rows here are its meetings with other keywords	played before	
+transmute	702.53	transmute: same mana value, a card of a split second... sorcery's time, the discard is a cost	ok	
+bloodthirst	702.54	bloodthirst: an opponent dealt damage this turn, any opponent, before the creature resolves	ok	
+bloodthirst	702.54	bloodthirst: loss of life is no damage	ok	
+bloodthirst	702.54	Bloodlord of Vaasgoth gives a second bloodthirst to a Vampire spell	ok	
+haunt	702.55	haunt: the creature dies, haunts another, and its death does it again	ok	
+haunt	702.55	haunt on a spell: Benediction of Moons, with four players and with one gone	ok	
+haunt	702.55	haunt: the haunted creature leaves by exile: nothing; the card stays exiled	ok	
+haunt	702.55	haunt with no creature: the card stays in the graveyard; a countered spell does not haunt... it was put there from the stack but not as it resolved	ok	
+haunt	702.55	haunt: a token copy of a haunter cannot haunt, for it ceases to be	ok	
+replicate	702.56	replicate: one copy for each time, each with its own target; the copies are not replicated	ok	
+replicate	702.56	Hatchery Sliver gives replicate to a Sliver spell that has it: the costs are the same, the copies are tokens	ok	
+replicate	702.56	a replicated permanent spell: the copies become tokens	ok	
+replicate	702.56	replicate and storm: the copies of a replicated spell are not cast, so storm counts two spells	ok	
+replicate	702.56	Mists of Lorien replicated: each copy has its own target	ok	
+replicate	702.56	Psionic Ritual replicated by tapping Horrors: the copy finds a card too	ok	
+replicate	702.56	Stream of Thought replicated once: eight cards milled, up to eight shuffled back	ok	
+replicate	702.56	Hugh: replicate for an artifact spell, a token for each time	ok	
+forecast	702.57	forecast: my upkeep only, once each turn for each card, revealed until the upkeep ends	ok	
+forecast	702.57	Sky Hussar: two tapped creatures are the whole cost of its forecast, once in the upkeep	ok	
+graft	702.58	graft: a counter moves on each creature that enters, any player's, if the player likes	ok	
+graft	702.58	graft of the last counter: the 0/0 dies; with none left nothing moves	ok	
+graft	702.58	graft on a land: Llanowar Reborn enters with one, and gives it to a creature	ok	
+graft	702.58	graft twice on two creatures: Simic Basilisk and Aquastrand Spider both see the same creature	ok	
+graft	702.58	Winding Constrictor: graft moves one counter and two arrive	ok	
+recover	702.59	recover: a creature dies, half the life or the card is exiled	ok	
+recover	702.59	recover declined: exiled	ok	
+recover	702.59	recover: another player's creature is nothing to it, a token of mine is	ok	
+ripple	702.60	Thrumming Stone: ripple 4 finds a card of the same name, cast for nothing, which ripples again	ok	
+ripple	702.60	Surging Flame under Thrumming Stone: its own ripple and the given one trigger apart	ok	
+split second	702.61	split second: mana abilities and special actions only; a trigger still comes	ok	
+split second	702.61	split second over once it resolves: the spell under it may be answered	ok	
+split second	702.61	Trickbind counters a trigger and stops the permanent's abilities for the turn	ok	
+split second	702.61	split second: no cycling while the spell is on the stack	ok	
+split second	702.61	Inventory Management: each Aura and Equipment may move, nobody answers	ok	
+split second	702.61	Sudden Substitution: a spell and a creature change hands, no answer possible	fault fixed: an exchange of control took no spell, and the rules file let the wrong player choose new targets	1 draft
+split second	702.61	Sudden Substitution on a spell and a creature of one player: nothing changes hands, that player keeps the choice	ok	
+split second	702.61	turned face up under split second: a special action, but Willbender's trigger can still come	ok	
+split second	702.61	Parallax Wave: the leaves trigger with an exile still on the stack: that creature never returns	ok	
+suspend	702.62	Curse of the Cabal suspended: each player's upkeep may add two time counters for a permanent	ok	
+suspend	702.62	Deep-Sea Kraken suspended: an opponent's spell removes a counter, its owner's does not	ok	
+suspend	702.62	Pardic Dragon: an opponent who casts a spell may put a time counter on it	ok	
+suspend	702.62	Timebender turned up removes two time counters: the last one gone casts the card	ok	
+suspend	702.62	Ecstatic Beauty: the exiled cards with suspend get four time counters	ok	
+suspend	702.62	Living End suspended and cast: graveyards and battlefields change places	ok	
+suspend	702.62	Glimpse of Tomorrow counts the permanents owned: a stolen Memnite is shuffled in too	ok	
+suspend	702.62	Nihilith suspended: each card into an opponent's graveyard may take a counter off	ok	
+suspend	702.62	Dichotomancy suspended: for each tapped nonland permanent a card of its name	ok	
+suspend	702.62	Gaea's Will: a spell cast from the graveyard is exiled, a land may be played	ok	
+suspend	702.62	Hypergenesis from suspend: each player in turn puts in a card until no one does	ok	
+suspend	702.62	Chronomantic Escape suspends itself again as it resolves	ok	
+suspend	702.62	Shivan Sand-Mage suspended, then its trigger takes two counters off another card	ok	
+suspend	702.62	Veiling Oddity: the last counter in exile, creatures can't be blocked this turn	ok	
+suspend	702.62	Watcher of Hours: a surveil for each time counter removed in exile	ok	
+suspend	702.62	Riftmarked Knight: two time counters go at once, there is one last counter and one token	fault fixed: "when the last counter is removed" triggered once for each counter removed at the same time	37 proven, 27 drafts (suspend, vanishing and 6 cards that say so)
+suspend	702.62	a player leaves with a suspended card and one of rebound in exile: they leave too	ok	
+suspend	702.62	Vorinclex: a suspended card is no permanent, its counters are not doubled	ok	
+suspend	702.62	Solemnity: a suspended card gets its counter in exile all the same	ok	
+suspend	702.62	Rule of Law: a suspended card with its last counter gone in a turn with a spell stays exiled	ok	
+suspend	702.62	suspend: a counter each upkeep of its owner alone, then cast for nothing with haste for a creature	ok	
+suspend	702.62	Rift Bolt suspended: cast at the next upkeep, the target chosen then	ok	
+suspend	702.62	suspend when it could not be cast: a sorcery in another's turn no, with Leyline of Anticipation yes	ok	
+suspend	702.62	suspend is no cast: Drannith Magistrate allows the suspending, and forbids the cast from exile	ok	
+suspend	702.62	suspended card with Clockspinning removing the last counter in the main phase: it is cast then	fault fixed: a choice to put or remove one counter of a kind did nothing	2 proven, 0 drafts and the draft Clockspinning
+suspend	702.62	Teferi's lock: a suspended card is cast in the upkeep, no time for a sorcery, so it stays in exile	ok	
+suspend	702.62	Aeon Chronicler: suspend X, not for zero, a card for each counter	ok	
+suspend	702.62	Riftmarked Knight: the last counter makes the token, the knight has haste, both triggers	ok	
+suspend	702.62	Jhoira gives suspend to a card without it: four counters	ok	
+suspend	702.62	the suspended creature loses haste when another takes control of it, and does not get it back	fault fixed: a suspended creature kept its haste after another player took control	22 proven, 16 drafts
+suspend	702.62	Clockspinning puts one more time counter on a suspended card, not as many as it has	fault fixed: a choice to put or remove one counter of a kind did nothing	2 proven, 0 drafts and the draft Clockspinning
+suspend	702.62	Paradox Haze: a suspended card loses a counter in each upkeep	ok	
+suspend	702.62	The Tenth Doctor: a card exiled in the attack gains suspend and is cast three upkeeps later	ok	
+suspend	702.62	The Tenth Doctor's time travel on a card with suspend and a vanishing creature	ok	
+suspend	702.62	Jhoira's Timebug removes the last counter of a suspended creature in its owner's main phase	ok	
+vanishing	702.63	Idris vanishes: the imprinted artifact returns as she leaves	ok	
+vanishing	702.63	Regenerations Restored: each time counter vanishing removes scries and gains a life	ok	
+vanishing	702.63	Maelstrom Djinn turned up gains vanishing: two upkeeps, then sacrificed	ok	
+vanishing	702.63	vanishing while phased out: phased in before the upkeep, a counter goes then	ok	
+vanishing	702.63	Vorinclex: vanishing enters with twice the time counters, one goes each upkeep	ok	
+vanishing	702.63	Vorinclex of an opponent: vanishing 2 enters with one counter, and dies the first upkeep	ok	
+vanishing	702.63	Solemnity: vanishing enters with no counter and is never sacrificed; a level up does nothing	ok	
+vanishing	702.63	Obeka, Splitter of Seconds: the added upkeeps take the vanishing counters	ok	
+vanishing	702.63	Fury Charm takes two counters off a vanishing creature: sacrificed at once, one trigger	fault fixed: "when the last counter is removed" triggered once for each counter removed at the same time	37 proven, 27 drafts (suspend, vanishing and 6 cards that say so)
+vanishing	702.63	vanishing: the last counter removed sacrifices it	ok	
+vanishing	702.63	vanishing with Solemnity: no counter ever, so nothing removes the last and it stays; fading goes	ok	
+vanishing	702.63	Vampire Hexmage removes every time counter: the last one removed, sacrificed at once	ok	
+vanishing	702.63	Chronozoa dies by vanishing: two tokens with counters of their own; killed with counters: none	fault fixed: a token entered without the counters its keyword gives it	42 proven, 12 drafts for a token of theirs
+vanishing	702.63	Reality Acid's vanishing: the enchanted permanent's controller sacrifices it	ok	
+vanishing	702.63	a time counter added by proliferate; vanishing without a number (Out of Time) with no creature: sacrificed never	ok	
+vanishing	702.63	vanishing: a time counter put on in response to the sacrifice does not save it: "when the last is removed, sacrifice it"	fault fixed: the last-counter trigger of vanishing and suspend asked again for no counters as it resolved	37 proven, 22 drafts
+vanishing	702.63	a token copy of a permanent with vanishing or fading has its counters, and goes like it	fault fixed: a token entered without the counters its keyword gives it	42 proven, 12 drafts for a token of theirs
+absorb	702.64	absorb: two instances prevent one each, of each source	ok	
+absorb	702.64	Everlasting Torment: absorb prevents nothing, the damage is -1/-1 counters	ok	
+aura swap	702.65	aura swap: exchange with an Aura in hand that can enchant the creature	ok	
+aura swap	702.65	aura swap: the Aura changes places with one in hand, which must be able to enchant the creature	ok	
+aura swap	702.65	aura swap with no Aura in hand: nothing changes	ok	
+delve	702.66	Afterlife from the Loam: one creature card of each graveyard, two of one player are refused	ok	
+delve	702.66	delve: the generic cost only, and each card once; Tasigur	ok	
+delve	702.66	delve with X: Logic Knot	ok	
+delve	702.66	Murktide Regent: a counter for each instant delved, and none more for those that left as it was cast	ok	
+delve	702.66	Hogaak: no mana at all, creatures and the graveyard only	ok	
+delve	702.66	Hogaak: with one creature it cannot be paid, whatever the lands	ok	
+delve	702.66	Rest in Peace leaves no card to delve	ok	
+delve	702.66	Teval gives delve: a card exiled for each generic mana, the life for the mana value	ok	
+delve	702.66	delve pays for the commander tax too: six and two more the second time	ok	
+fortify	702.67	fortify: attached to a land of mine, indestructible; the land is no land any more...	ok	
+frenzy	702.68	frenzy: two Slivers give two instances, each unblocked attacker gets both; a blocked one none	ok	
+gravestorm	702.69	gravestorm: the permanents that went to a graveyard this turn, tokens too, by whoever's hand	ok	
+gravestorm	702.69	Bitter Ordeal under gravestorm: a copy for each permanent put into a graveyard this turn	ok	
+poisonous	702.70	poisonous: two instances give a counter each time, not for damage prevented	ok	
+transfigure	702.71	transfigure: the creature's mana value, sacrificed as the cost	ok	
+champion	702.72	champion: a creature exiled comes back as the champion leaves	ok	
+champion	702.72	champion with nothing else: it is sacrificed	ok	
+champion	702.72	champion declined: it is sacrificed and the other stays	ok	
+champion	702.72	champion killed with its trigger on the stack: what is exiled then is exiled for good	ok	
+champion	702.72	champion of a stolen creature: it returns to its owner	ok	
+champion	702.72	Mistbind Clique championed a Faerie: the lands of a player are tapped; Changeling Titan is a Faerie too	ok	
+champion	702.72	champion by a blinked champion: the first card returns, the new one is championed or another	ok	
+champion	702.72	a Clone of a champion champions the champion: the first card championed comes back	ok	
+champion	702.72	the champion's controller leaves the game: the championed creature of another returns to its owner	ok	
+changeling	702.73	changeling: every creature type in every zone, and Nameless Inversion takes them all off	ok	
+changeling	702.73	Orvar: a spell on two of my permanents gives a copy of one	ok	
+changeling	702.73	Orvar discarded to an opponent's Mind Rot copies a permanent for its owner	ok	
+changeling	702.73	Cairn Wanderer has what the creature cards in all graveyards have, protection and landwalk included	fault fixed: the rules file read flying alone of the thirteen keywords	1 draft
+evoke	702.74	Dauthi Voidwalker: an evoked creature of an opponent goes to exile with a void counter, and is mine to play	ok	
+evoke	702.74	evoke: two triggers in any order, blinked in response the new one stays and is not sacrificed	fault fixed: "sacrifice this" took the card as a new object after it had left and come back	257 proven, 99 drafts that sacrifice themselves
+evoke	702.74	evoke under Torpor Orb: neither the draw nor the sacrifice	ok	
+evoke	702.74	evoke under Panharmonicon: two draws, the second sacrifice finds nothing	ok	
+evoke	702.74	evoked creature stolen before the sacrifice: a thief's creature is sacrificed by its controller	ok	
+evoke	702.74	evoke and the tax: Thalia does not tax a creature, Trinisphere makes evoke of {1}{B} cost three	ok	
+evoke	702.74	a copy of an evoked creature spell is evoked too: both are sacrificed	ok	
+evoke	702.74	evoke by exile of a card: not with no red card but itself	ok	
+evoke	702.74	evoke of Subtlety on a spell, in another's turn	ok	
+evoke	702.74	Electrodominance casts a creature with evoke for nothing: evoke is another alternative cost	ok	
+evoke	702.74	Sundial of the Infinite in answer to evoke's sacrifice: the creature stays	ok	
+hideaway	702.75	Collector's Cage: hideaway five, three creatures of different powers	ok	
+hideaway	702.75	hideaway: look at four, one exiled face down, the rest to the bottom; played for nothing with the condition	ok	
+hideaway	702.75	hideaway: a land exiled takes the turn's land drop, so it is not played after another	ok	
+hideaway	702.75	Watcher for Tomorrow: the card goes to its owner's hand as it leaves	ok	
+hideaway	702.75	Evercoat Ursine: hideaway twice, two cards, one played for each combat damage	ok	
+hideaway	702.75	a hideaway land blinked: it plays only the card its new object hid	ok	
+prowl	702.76	prowl: a Rogue or Goblin dealt combat damage to a player this turn	ok	
+prowl	702.76	prowl: the creature may have left since, its types as it dealt the damage count	ok	
+prowl	702.76	prowl: damage of another player's Rogue is not mine	ok	
+prowl	702.76	Auntie's Snitch: prowl from a hand, the return from a graveyard	ok	
+prowl	702.76	Noggin Whack for its prowl cost: two of the three cards revealed go	ok	
+prowl	702.76	Knowledge Exploitation by prowl: the instant found is cast for nothing	ok	
+prowl	702.76	Notorious Throng by prowl: tokens for the damage dealt and another turn	ok	
+prowl	702.76	Hunting Velociraptor: a Dinosaur spell for its prowl cost once a Dinosaur dealt combat damage	ok	
+reinforce	702.77	reinforce: discarded for its cost at instant speed, on any player's creature	ok	
+conspire	702.78	conspire: two creatures that share a colour with the spell, tapped as it is cast	ok	
+conspire	702.78	conspire: creatures with summoning sickness may be tapped; a colourless one may not	ok	
+conspire	702.78	Wort gives conspire to a spell that has it: each is paid on its own and gives a copy	fault fixed: a second equal conspire was not offered	5 proven, 2 drafts that give conspire, casualty or offspring
+persist	702.79	Samurai of the Pale Curtain: persist, undying and unearthed all go to exile	ok	
+persist	702.79	Rhys gives persist: a token dies for good, a creature with a -1/-1 counter too	ok	
+persist	702.79	persist on a stolen creature: it returns under its owner's control	ok	
+persist	702.79	Winding Constrictor: persist brings Kitchen Finks back with two -1/-1 counters, so it dies for good	ok	
+persist	702.79	Solemnity: persist returns the creature without a counter, again and again	ok	
+persist	702.79	Hushbringer: dying triggers nothing: no persist, undying, haunt or modular	ok	
+persist	702.79	Strionic Resonator copies persist: the first brings the creature back, the second finds nothing	ok	
+persist	702.79	Soul-Scar Mage and persist: a creature killed by -1/-1 counters does not come back	ok	
+persist	702.79	Living Death: a persist creature sacrificed by it comes back, one from the graveyard comes too	ok	
+persist	702.79	its own hard cases are held by dies, counters, mp3_replaced; the rows here are its meetings with other keywords	played before	
+wither	702.80	Spinerock Tyrant: the bolt and its copy have wither	ok	
+wither	702.80	its own hard cases are held by damage_counters, counters, fight; the rows here are its meetings with other keywords	played before	
+retrace	702.81	retrace: a land discarded, back to the graveyard and again	ok	
+retrace	702.81	retrace and flashback on the same card: either way	ok	
+retrace	702.81	Reality Scramble by retrace: the permanent goes to the bottom, a card of its type comes	ok	
+retrace	702.81	Six: retrace in its controller's turn alone	ok	
+devour	702.82	devour: each creature sacrificed gives the counters, tokens too, none at all is allowed	ok	
+devour	702.82	devour under Doubling Season	ok	
+devour	702.82	devour of a creature that dies as it enters: Blood Artist devoured does not see... it sees its own death	ok	
+devour	702.82	Thromok: X squared	ok	
+devour	702.82	Hellkite Hatchling: a Clone of it devours for itself, and one that devoured nothing does not fly	ok	
+devour	702.82	Mycoloth blinked devours anew	ok	
+devour	702.82	Famished Worldsire devours lands	ok	
+devour	702.82	Rise of the devourers at once: two creatures entering together do not devour each other	ok	
+devour	702.82	Bloodspore Thrinax devoured as Mycoloth enters: it was on the battlefield as the counters were counted	ok	
+devour	702.82	Ravenous Tyrannosaurus: the excess of its attack damage goes to the controller of the creature	ok	
+devour	702.82	Ravenous Gigantotherium devours: the damage is its power, and each strikes back	ok	
+exalted	702.83	exalted: each instance its own trigger, attacking alone; with two attackers none	ok	
+exalted	702.83	exalted: two attackers, one gone before damage: it did not attack alone	ok	
+exalted	702.83	exalted with a token put onto the battlefield attacking: it attacked alone all the same	ok	
+exalted	702.83	Merchant of Truth: each Clue has exalted and triggers for the lone attacker	ok	
+unearth	702.84	Mishra: an artifact card has unearth, and the ward sacrifices	ok	
+unearth	702.84	a commander unearthed: exiled at the end step, its owner may put it into the command zone	ok	
+unearth	702.84	Containment Priest: unearth is no cast, the card is exiled for good	ok	
+unearth	702.84	Sundial of the Infinite: the exile of unearth is skipped, the creature stays and leaves for exile only	ok	
+unearth	702.84	unearth: haste, exiled at the next end step, and exiled when it would die	ok	
+unearth	702.84	unearthed creature that dies is exiled, one returned to hand is exiled too	ok	
+unearth	702.84	an unearthed creature blinked is a new object: it stays past the end step and may die	fault fixed: "sacrifice this" took the card as a new object after it had left and come back	257 proven, 99 drafts that sacrifice themselves
+unearth	702.84	the exile of unearth countered by Stifle: it stays, and is exiled all the same when it leaves	ok	
+unearth	702.84	unearth is not activated again while the first waits	ok	
+unearth	702.84	unearth is a sorcery's time only	ok	
+unearth	702.84	the card is exiled in response to unearth: nothing returns	ok	
+unearth	702.84	Hell's Thunder unearthed: sacrificed at the end step it is exiled	ok	
+unearth	702.84	Extractor Demon sees an unearthed creature leave to exile	ok	
+unearth	702.84	an unearthed creature that is stolen is exiled at the end step all the same	ok	
+unearth	702.84	Tri-Sentinel unearthed: its own enters trigger, a target for each opponent	ok	
+unearth	702.84	unearthed creature that loses its abilities is still exiled when it would die: the exile is no ability of it	fault fixed: the exile of an unearthed creature was an ability of the permanent, lost with its abilities	20 proven, 4 drafts
+cascade	702.85	Enigma Sphinx dies: third from the top of its owner's library	ok	
+cascade	702.85	Sakashima's Protege: a copy of a permanent that entered this turn, cascade found it	ok	
+cascade	702.85	Quandrix: an instant from the hand cascades, one from the graveyard does not	ok	
+cascade	702.85	Flamekin Herald and Maelstrom Wanderer: three cascades	ok	
+cascade	702.85	Maelstrom Wanderer cast from the command zone: two cascades	ok	
+cascade	702.85	Rule of Law: the spell a cascade finds is the second and is not cast	ok	
+cascade	702.85	Strionic Resonator copies a cascade: two spells are found	ok	
+cascade	702.85	cascade: the cards exiled go to the bottom, the spell found is cast before the first resolves	ok	
+cascade	702.85	cascade twice: Imoti gives cascade to a spell that has it	ok	
+cascade	702.85	cascade when the spell is countered first: it cascades all the same	ok	
+cascade	702.85	cascade into an adventure or a modal card: Valki is found with two and may be cast only as Valki	ok	
+cascade	702.85	cascade into a card without a mana cost: Ancestral Vision has mana value zero and is cast	ok	
+cascade	702.85	Maelstrom Nexus: the first spell of a turn, cast in each turn	ok	
+cascade	702.85	cascade with nothing found: the library is exiled and put back	ok	
+cascade	702.85	a copy of a cascade spell was not cast: no second cascade	ok	
+cascade	702.85	Drannith Magistrate and cascade: exiled, not cast, put on the bottom	ok	
+cascade	702.85	Zhulodok: cascade twice for a colourless spell of seven from the hand	ok	
+cascade	702.85	Averna: a land among the cards of a cascade, onto the battlefield tapped	ok	
+cascade	702.85	Yidris: cascade for the spells from the hand this turn alone	ok	
+annihilator	702.86	annihilator: the defending player chooses, before blocks; twice for two instances... of a planeswalker its controller	ok	
+annihilator	702.86	annihilator with fewer permanents than its number: all of them	ok	
+annihilator	702.86	Eldrazi Conscription on Ulamog's Crusher: annihilator 2 twice	ok	
+annihilator	702.86	annihilator against a player who left before it resolves	ok	
+annihilator	702.86	annihilator: two attackers, two players, each sacrifices of their own	ok	
+annihilator	702.86	Reins of Power: the stolen annihilator attacks for its new controller, the other's creatures go the other way	ok	
+annihilator	702.86	Strionic Resonator copies the trigger of annihilator	ok	
+level up	702.87	level up: the counters, the size and the abilities; a level up is a sorcery's time	ok	
+level up	702.87	a clone of a levelled creature has no level counters	ok	
+level up	702.87	level counters doubled and proliferated	ok	
+level up	702.87	a base size set later than the level: Turn to Frog wins, the lord adds	ok	
+level up	702.87	a level reached after a size was set: the level's size is of the creature's own text, the set size stays	ok	
+level up	702.87	Lighthouse Chronologist at level seven: an extra turn after each opponent's	ok	
+level up	702.87	Hedron-Field Purists: each level's own text, both do not add up	ok	
+level up	702.87	a level up creature loses its levels as it is blinked; first strike from level five	ok	
+rebound	702.88	Blessed Reincarnation: rebound casts it again in the next upkeep, then the graveyard	ok	
+rebound	702.88	Fevered Suspicion with rebound: each opponent exiles to a nonland card, cast for nothing, and again next turn	ok	
+rebound	702.88	World at War: the extra combat untaps, and rebound gives it again	ok	
+rebound	702.88	Wild-Magic Sorcerer: the first spell cast from exile each turn, a rebound spell	ok	
+rebound	702.88	rebound: exiled as it resolves, cast at my next upkeep, then to the graveyard	ok	
+rebound	702.88	rebound declined: the card stays in exile for good	ok	
+rebound	702.88	rebound of a spell without a legal target: it does not resolve, so into the graveyard	ok	
+rebound	702.88	rebound copied: the copy has rebound and ceases to be	ok	
+rebound	702.88	a rebound spell cast from the graveyard by Past in Flames is exiled by flashback, and does not rebound	ok	
+rebound	702.88	rebound by Taigam twice on a spell that has it: exiled once, cast once	ok	
+rebound	702.88	rebound with Rest in Peace: the exile of rebound is what happens, it is cast again	ok	
+rebound	702.88	rebound under Drannith Magistrate: the cast from exile is forbidden, the card stays exiled	ok	
+rebound	702.88	Ephemerate with rebound on an evoked Mulldrifter	ok	
+rebound	702.88	the owner of a rebound card leaves before the next upkeep: the card leaves with them	ok	
+umbra armor	702.89	an umbra armor saves from destruction once, two of them: one is destroyed, the damage goes	ok	
+umbra armor	702.89	Umbra Mystic: an Aura of an opponent on my creature has umbra armor	ok	
+umbra armor	702.89	umbra armor and a sacrifice or zero toughness: no help	ok	
+umbra armor	702.89	Umbra Mystic: Rancor saves the creature in its place, and returns to its owner's hand	ok	
+umbra armor	702.89	Umbra Mystic and an enemy Pacifism: it has umbra armor too and saves the creature	ok	
+infect	702.90	Septic Rats: the second attack on a poisoned player is stronger	ok	
+infect	702.90	Whispering Specter sacrificed as it hits: a card for each poison counter	ok	
+infect	702.90	its own hard cases are held by damage_counters, counters, fight; the rows here are its meetings with other keywords	played before	
+battle cry	702.91	Ria Ivor: the damage prevented becomes Mites, by battle cry one more	ok	
+battle cry	702.91	battle cry twice: each trigger helps the other attackers, not its own	ok	
+battle cry	702.91	battle cry of Hero of Bladehold resolves first: her Soldiers come too late for it	ok	
+battle cry	702.91	battle cry of Hero of Bladehold resolves last: her Soldiers have it	ok	
+living weapon	702.92	living weapon under Anointed Procession: two Germs, the Equipment on one, the other dies	ok	
+undying	702.93	Undying Evil on a creature with a +1/+1 counter: it does not come back	ok	
+undying	702.93	a commander with undying from Mikaeus, put into the command zone, does not come back	ok	
+undying	702.93	a commander with undying from Mikaeus, left in the graveyard, comes back with the counter	ok	
+undying	702.93	undying and persist on one creature: both trigger, the first brings it back, the other finds nothing	ok	
+undying	702.93	Winding Constrictor: undying brings the creature back with two counters	ok	
+undying	702.93	Containment Priest: undying and persist are exiled instead	ok	
+undying	702.93	its own hard cases are held by dies, mp3_replaced, blink; the rows here are its meetings with other keywords	played before	
+miracle	702.94	Blessings of Nature: four counters distributed among three creatures, one of them gone in response	ok	
+miracle	702.94	Molecule Man: a card with miracle of its own may be cast for either cost	fault fixed: of two different miracle, madness or suspend costs only the first was looked at	3 proven, 1 drafts
+miracle	702.94	Lorehold: miracle in an opponent's upkeep, for the first card drawn that turn	fault fixed: of two different miracle, madness or suspend costs only the first was looked at	3 proven, 1 drafts
+miracle	702.94	miracle: the first card drawn in the turn, in an opponent's turn too, for the miracle cost	ok	
+miracle	702.94	miracle X: Entreat the Angels, X chosen for the miracle cost	ok	
+miracle	702.94	miracle declined stays in the hand	ok	
+miracle	702.94	miracle not revealed: nothing triggers and nobody sees the card	fault fixed: a card with miracle was revealed to every seat without its owner being asked	15 proven, 2 drafts
+miracle	702.94	Aminatou: miracle for the mana cost less four, for an enchantment drawn first	ok	
+miracle	702.94	its own hard cases are held by mp4_library; the rows here are its meetings with other keywords	played before	
+soulbond	702.95	soulbond: paired as one enters, the partner has the ability too	ok	
+soulbond	702.95	soulbond: another creature enters while one is unpaired; the pair ends as the partner dies	ok	
+soulbond	702.95	Mirage Phalanx paired: a token at the beginning of combat for each, without soulbond, exiled at end of combat	ok	
+soulbond	702.95	Donna Noble paired: damage to either is dealt to an opponent	ok	
+soulbond	702.95	a player leaves whose stolen creature is paired by soulbond: the other is unpaired	ok	
+overload	702.96	Rise and Shine overloaded: each noncreature artifact, an artifact creature is left alone	fault fixed: an overloaded spell looked for its group again at each step	13 proven, 6 drafts (one seen to show it, Rise and Shine, draft)
+overload	702.96	Fangs of Kalonia overloaded: one counter, then doubled	ok	
+overload	702.96	Dragonshift overloaded: every creature is the 4/4 Dragon without abilities until end of turn	ok	
+overload	702.96	Spectacular Showdown overloaded: a counter on each creature, each goaded	ok	
+overload	702.96	Spectacular Showdown under Solemnity: no counter is put, so nothing is goaded	ok	
+overload	702.96	Cyclonic Rift overloaded: no targets, hexproof and shroud do not help, mine stay	ok	
+overload	702.96	overload under Omniscience is another alternative cost and is paid in full	ok	
+overload	702.96	overload by Snapcaster: flashback is an alternative cost, so no overload	ok	
+overload	702.96	a copy of an overloaded spell is overloaded	ok	
+overload	702.96	an overloaded spell does not trigger ward nor heroic	ok	
+overload	702.96	Damn overloaded destroys each creature, one indestructible stays, no one is regenerated	ok	
+overload	702.96	Winds of Abandon overloaded: each player searches a land for each creature of theirs	ok	
+overload	702.96	Mizzix's Mastery overloaded: every instant and sorcery in the graveyard	ok	
+overload	702.96	overload under Thalia: the tax is on top; Goblin Electromancer takes one off	ok	
+overload	702.96	a text change: no target for Vandalblast by its mana cost on my own artifact, overloaded mine stay	ok	
+scavenge	702.97	scavenge: the counters are the power of the card in the graveyard, the card is exiled as the cost	ok	
+scavenge	702.97	scavenge is a sorcery's time only	ok	
+scavenge	702.97	Varolz gives scavenge to a card that has it: the cheaper cost may be paid	fault fixed: a granted scavenge or encore whose cost equals the mana cost could not be paid	6 proven, 0 drafts
+scavenge	702.97	Varolz gone in response: the scavenge is on the stack and works	ok	
+scavenge	702.97	Varolz and a card without a mana cost: no scavenge that can be paid	ok	
+scavenge	702.97	scavenge with X in the mana cost: the X is announced, the power in the graveyard is zero whatever it is	ok	
+scavenge	702.97	scavenge of a card whose power is a star: Tarmogoyf by Varolz, three card types as it last lay there	ok	
+scavenge	702.97	scavenge with Doubling Season	ok	
+scavenge	702.97	scavenge with Rest in Peace: exiled as the cost all the same; the target gone, nothing happens	ok	
+unleash	702.98	unleash: with the counter it can't block, without it can, a counter of any origin counts	ok	
+unleash	702.98	unleash declined, and the creature may block	ok	
+unleash	702.98	unleash under Solemnity: nothing is put, so it can block	ok	
+unleash	702.98	a stolen unleashed creature keeps its counter: its new controller cannot block with it	ok	
+cipher	702.99	cipher: the card is exiled encoded, a copy is cast on each combat damage to a player	ok	
+cipher	702.99	cipher on a double striker: a copy for each damage, none of them encoded again	ok	
+cipher	702.99	the encoded creature changes hands: its new controller may cast the copy	ok	
+cipher	702.99	a countered cipher spell is not exiled	ok	
+fuse	702.102	Breaking // Entering fused: the creature card milled may come back, in one spell	ok	
+bestow	702.103	Noble Quarry bestowed: every creature able to block the bearer does	ok	
+bestow	702.103	Spiteful Returned bestowed: the bearer's attack costs two life; as a creature its own	ok	
+bestow	702.103	Springheart Nantuko bestowed: landfall copies the creature, else an Insect	ok	
+improvise	702.126	Inspiring Statuary: artifacts pay for a sorcery, tapped ones do not	ok	
+embalm	702.128	Cursecloth Wrappings: embalm for the card's mana cost, a white Zombie token without a mana cost	fault fixed: a keyword an effect gave to a card off the battlefield was not offered; a cost equal to the mana cost was not read for embalm, harmonize, madness, mayhem and equip	13 proven, 1 drafts; 2 proven, 3 drafts
+embalm	702.128	Cursecloth Wrappings: the embalm is gone next turn	ok	
+encore	702.141	Araumi: encore for the mana cost, a token that attacks each opponent	fault fixed: a granted scavenge or encore whose cost equals the mana cost could not be paid; a keyword an effect gave to a card off the battlefield was not offered	6 proven, 0 drafts; 13 proven, 1 drafts
+blitz	702.152	Henzie: a creature spell of four or more has blitz for its mana cost, a card's own blitz stays too	ok	
+harmonize	702.180	Songcrafter Mage: harmonize for the mana cost, a creature tapped takes its power off the generic mana	fault fixed: a cost equal to the mana cost was not read for embalm, harmonize, madness, mayhem and equip	2 proven, 3 drafts
+mayhem	702.187	Green Goblin: a card discarded this turn may be cast from the graveyard for its mana cost	fault fixed: a cost equal to the mana cost was not read for embalm, harmonize, madness, mayhem and equip	2 proven, 3 drafts

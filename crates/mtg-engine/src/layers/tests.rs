@@ -1251,3 +1251,17 @@ fn the_loss_of_abilities_of_an_aura_keeps_what_is_given_after_it_and_the_restric
     assert!(crate::characteristics::cant_attack(&game, bear));
     assert!(crate::characteristics::cant_block(&game, bear));
 }
+
+/// The zones a static ability that names cards looks in: the one it names, each it lists, or all others for "not on the
+/// battlefield", the library left out.
+#[rstest]
+#[case::hand(r#"[{"In":"Hand"}]"#, &[ZoneKind::Hand])]
+#[case::two(r#"[{"AnyOf":[{"In":"Hand"},"Spell"]}]"#, &[ZoneKind::Hand, ZoneKind::Stack])]
+#[case::elsewhere(
+    r#"[{"Type":"Creature"},{"Not":{"In":"Battlefield"}}]"#,
+    &[ZoneKind::Hand, ZoneKind::Graveyard, ZoneKind::Stack, ZoneKind::Exile, ZoneKind::Command]
+)]
+fn mp5_the_zones_a_selector_names(#[case] selector: &str, #[case] zones: &[ZoneKind]) {
+    let selector: Named = serde_json::from_str(selector).unwrap();
+    assert_eq!(ep22_zones_named(&selector), zones);
+}

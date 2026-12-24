@@ -6,7 +6,7 @@
 use mtg_cards::effect::PerKind;
 use mtg_cards::value::CounterKind;
 
-use crate::choose::{ChoiceOption, OptionChooser, Optioned, pick_options};
+use crate::choose::{ChoiceOption, OptionChooser, Optioned, mp5_pick_options_after};
 use crate::resolve::{Cx, ResolveError, Run};
 
 /// What is done for one kind.
@@ -56,6 +56,7 @@ pub(super) fn l292_picks(
     cx: &Cx<'_>,
     kinds: &[(CounterKind, u32)],
     choice: PerKind,
+    used: usize,
 ) -> Result<Result<Vec<Pick>, Run>, ResolveError> {
     let mut picks = Vec::with_capacity(kinds.len());
     let mut choosers = Vec::with_capacity(kinds.len());
@@ -76,7 +77,7 @@ pub(super) fn l292_picks(
                 .collect::<Vec<_>>(),
         );
     }
-    match pick_options(cx, &choosers)? {
+    match mp5_pick_options_after(cx, &choosers, used)? {
         Optioned::Ask(decision) => Ok(Err(Run::Ask(decision))),
         Optioned::Done(taken) => Ok(Ok(taken
             .iter()
@@ -196,6 +197,32 @@ mod tests {
         #[case] expected: &[(&str, i32)],
     ) {
         let found = deltas(play(&game(kinds), picks));
+        let expected: Vec<(String, i32)> = expected
+            .iter()
+            .map(|(kind, delta)| ((*kind).to_owned(), *delta))
+            .collect();
+        assert_eq!(found, expected);
+    }
+
+    #[rstest]
+    #[case::of_one_kind_held(&[CounterKind::PlusOnePlusOne], &[1], &[("+1/+1", -1)])]
+    #[case::the_kind_first_then_put(
+        &[CounterKind::PlusOnePlusOne, CounterKind::Loyalty],
+        &[1, 0],
+        &[("loyalty", 1)]
+    )]
+    #[case::the_kind_first_then_removed(
+        &[CounterKind::PlusOnePlusOne, CounterKind::Loyalty],
+        &[0, 1],
+        &[("+1/+1", -1)]
+    )]
+    fn one_kind_is_picked_and_then_put_or_removed(
+        #[case] kinds: &[CounterKind],
+        #[case] picks: &[usize],
+        #[case] expected: &[(&str, i32)],
+    ) {
+        let json = r#"{"PutCountersOf":{"on":"This","of":"This","each":1,"one_kind":true,"per_kind":"PutOrRemove"}}"#;
+        let found = deltas(play_with(json, &game(kinds), picks));
         let expected: Vec<(String, i32)> = expected
             .iter()
             .map(|(kind, delta)| ((*kind).to_owned(), *delta))

@@ -153,6 +153,7 @@ bf 1 Grizzly Bears; Runeclaw Bear
 lib 0 Terminus*2; Forest
 do
 until 5.Draw
+y
 settle
 y
 settle

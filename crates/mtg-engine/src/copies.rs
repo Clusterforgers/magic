@@ -408,6 +408,8 @@ pub(crate) fn fold_spell(state: &mut GameState, copy: &SpellCopy) -> Result<(), 
     );
     spell.kind = ObjectKind::Token;
     spell.choices.clone_from(&copy.choices);
+    // No mana was spent to cast a copy: sunburst, converge and adamant count none (CR 707.10, 601.2h).
+    spell.choices.mp5_forget_mana();
     spell.stack_copy = Some(copy.of);
     note_definition(state, &copy.definition);
     state.objects.insert(id, spell);

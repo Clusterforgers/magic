@@ -7,15 +7,6 @@ use crate::choose::{Choice, ChoiceOption, OptionOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::resolve::{Cx, ResolveError, Run};
 
-/// The one kind of `kinds` the controller picks, as a list of it alone (empty when none is held), or the question.
-pub(super) fn ep22_pick(
-    cx: &Cx<'_>,
-    kinds: &[(CounterKind, u32)],
-) -> Result<Result<Vec<(CounterKind, u32)>, Run>, ResolveError> {
-    let picked = r6102_pick(cx, kinds, false)?;
-    Ok(picked.map(|(kinds, _)| kinds))
-}
-
 /// The kinds left after a pick and the number of answers the pick took.
 pub(super) type Picked = (Vec<(CounterKind, u32)>, usize);
 
@@ -64,7 +55,7 @@ fn question(cx: &Cx<'_>, kinds: &[(CounterKind, u32)]) -> Decision {
                 .iter()
                 .map(|(kind, _)| ChoiceOption::Label(format!("{} counter", kind.name())))
                 .collect(),
-            text: "Choose a counter; another of its kind is put.".into(),
+            text: "Choose a counter.".into(),
         }),
     }
 }

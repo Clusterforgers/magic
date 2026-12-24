@@ -1,0 +1,570 @@
+=== Admonition Angel: what landfall exiled comes back as she leaves
+players 4
+bf 0 Admonition Angel
+bf 1 Hill Giant; Swamp*3
+hand 0 Plains
+hand 1 Murder
+do
+land Plains
+settle
+target Hill Giant
+settle
+y
+settle
+zone exile Hill Giant
+until 2.Main1
+cast Murder > Admonition Angel
+settle
+count 1 Hill Giant 1
+zone exile -
+=== Balduvian Atrocity kicked by a cast from the hand returns a creature, sacrificed at the end step
+players 4
+bf 0 Swamp*3; Mountain
+gy 0 Grizzly Bears
+hand 0 Balduvian Atrocity
+do
+cast Balduvian Atrocity
+costs 0
+settle
+target Grizzly Bears
+settle
+is Grizzly Bears Haste
+until End
+settle
+count 0 Grizzly Bears 0
+count 0 Balduvian Atrocity 1
+=== Biting-Palm Ninja: the menace counter is removed for the reveal
+players 4
+bf 0 Memnite; Swamp*3
+hand 0 Biting-Palm Ninja
+hand 1 Shock; Forest
+do
+until Att
+attack Memnite>1
+until Blk
+act Biting-Palm Ninja
+settle
+is Biting-Palm Ninja Menace
+until Dmg
+settle
+y
+settle
+isnt Biting-Palm Ninja Menace
+zone exile Shock
+=== Chiss-Goria: the artifact spell cast from the exiled cards has affinity beside its own
+players 4
+bf 0 Chiss-Goria, Forge Tyrant; Memnite*3; Forest
+lib 0 Myr Enforcer; Forest*8
+do
+until Att
+attack Chiss-Goria, Forge Tyrant>1
+settle
+until Main2
+cast Myr Enforcer
+settle
+count 0 Myr Enforcer 1
+taps 0 1
+=== Chronomantic Escape suspends itself again as it resolves
+players 4
+bf 0 Plains*3; Memnite
+bf 1 Grizzly Bears
+hand 0 Chronomantic Escape
+do
+suspend Chronomantic Escape
+until 13.Upkeep
+settle
+y
+settle
+on exile:Chronomantic Escape time 3
+until 14.Att
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2
+=== Collector's Cage: hideaway five, three creatures of different powers
+players 4
+bf 0 Plains*4; Memnite; Grizzly Bears; Hill Giant
+lib 0 Lightning Bolt; Forest*9
+hand 0 Collector's Cage
+do
+cast Collector's Cage
+settle
+cards Lightning Bolt
+settle
+act Collector's Cage
+target Hill Giant
+settle
+y
+target p1
+settle
+life 1 17
+=== Corpse Cobble by flashback: the sacrifice is asked again
+players 4
+bf 0 Island*3; Swamp*2; Grizzly Bears; Memnite
+gy 0 Corpse Cobble
+do
+cast Corpse Cobble
+num 2
+settle
+count 0 Zombie 1
+pt Zombie 3/3
+zone exile Corpse Cobble
+=== Decree of Annihilation cycled: the trigger destroys the lands, the card is drawn
+players 4
+bf 0 Mountain*8
+bf 1 Forest*2; Memnite
+hand 0 Decree of Annihilation
+do
+act Decree of Annihilation
+settle
+count 0 Mountain 0
+count 1 Forest 0
+count 1 Memnite 1
+size hand 0 1
+=== Donna Noble paired: damage to either is dealt to an opponent
+players 4
+bf 0 Donna Noble; Mountain*3
+hand 0 Memnite; Lightning Bolt
+do
+cast Memnite
+settle
+y
+settle
+cast Lightning Bolt > Memnite
+settle
+target p2
+settle
+life 2 17
+=== Elemental Appeal kicked: 14/1, exiled at the next end step
+players 4
+bf 0 Mountain*9
+hand 0 Elemental Appeal
+do
+cast Elemental Appeal
+costs 0
+settle
+pt Elemental 14/1
+until End
+settle
+count 0 Elemental 0
+=== Goldwardens' Gambit: affinity for Equipment, an Equipment for each token
+players 4
+bf 0 Mountain*2; Loxodon Warhammer; Lightning Greaves; Bonesplitter; Sword of Feast and Famine; Whispersilk Cloak; Swiftfoot Boots
+hand 0 Goldwardens' Gambit
+do
+cast Goldwardens' Gambit
+settle
+y
+cards Loxodon Warhammer
+settle
+y
+cards Loxodon Warhammer
+n
+n
+n
+settle
+attached Loxodon Warhammer to Rebel
+count 0 Rebel 5
+=== Hallowed Respite by flashback on my own creature: the counter; another's comes back tapped
+players 4
+bf 0 Plains*4; Island*4; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Hallowed Respite
+do
+cast Hallowed Respite > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+cast Hallowed Respite > Hill Giant
+settle
+tapped Hill Giant
+pt Hill Giant 3/3
+zone exile Hallowed Respite
+=== Hedron-Field Purists: each level's own text, both do not add up
+players 4
+bf 0 Hedron-Field Purists; Plains*15
+bf 1 Mountain
+hand 1 Shock
+do
+act Hedron-Field Purists
+settle
+pt Hedron-Field Purists 1/4
+act Hedron-Field Purists
+settle
+act Hedron-Field Purists
+settle
+act Hedron-Field Purists
+settle
+act Hedron-Field Purists
+settle
+pt Hedron-Field Purists 2/5
+pass
+cast Shock > p0
+settle
+life 0 20
+=== Knowledge Exploitation by prowl: the instant found is cast for nothing
+players 4
+bf 0 Looter il-Kor; Island*4
+hand 0 Knowledge Exploitation
+lib 1 Lightning Bolt; Forest*6
+do
+until Att
+attack Looter il-Kor>1
+until Dmg
+settle
+cards Forest
+until Main2
+cast Knowledge Exploitation
+settle
+target p1
+settle
+cards Lightning Bolt
+y
+target p2
+settle
+life 2 17
+zone gy 1 Lightning Bolt
+=== Notorious Throng by prowl: tokens for the damage dealt and another turn
+players 4
+bf 0 Looter il-Kor; Island*6
+hand 0 Notorious Throng
+do
+until Att
+attack Looter il-Kor>1
+until Dmg
+settle
+cards Forest
+until Main2
+cast Notorious Throng
+opt Prowl
+settle
+count 0 Faerie Rogue 1
+until 2.Main1
+turn 2 0
+=== Nightshade Assassin by madness: X black cards revealed
+players 4
+bf 0 Greater Good; Memnite; Swamp*2
+bf 1 Grizzly Bears
+hand 0 Nightshade Assassin; Forest*2; Murder; Cut Down
+do
+act Greater Good
+settle
+cards Nightshade Assassin; Forest*2
+settle
+y
+settle
+target Grizzly Bears
+settle
+y
+cards Murder; Cut Down
+settle
+count 1 Grizzly Bears 0
+zone hand 0 Murder; Cut Down; Forest
+=== Parallax Nexus: the card goes back to its owner's hand as the last fade counter is gone and it leaves
+players 4
+bf 0 Swamp*3
+hand 0 Parallax Nexus
+hand 1 Shock
+do
+cast Parallax Nexus
+settle
+on Parallax Nexus fade 5
+act Parallax Nexus
+target p1
+settle
+zone exile Shock
+until 5.Main1
+act Parallax Nexus
+target p1
+settle
+on Parallax Nexus fade 2
+until 13.Upkeep
+settle
+until 17.Upkeep
+settle
+count 0 Parallax Nexus 0
+zone exile -
+=== Ravenous Gigantotherium devours: the damage is its power, and each strikes back
+players 4
+bf 0 Forest*7; Memnite; Ornithopter
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Ravenous Gigantotherium
+do
+cast Ravenous Gigantotherium
+settle
+cards Memnite; Ornithopter
+settle
+target Hill Giant; Grizzly Bears
+divide Hill Giant=5; Grizzly Bears=4
+settle
+pt Ravenous Gigantotherium 9/9
+count 1 Hill Giant 0
+count 1 Grizzly Bears 0
+damaged Ravenous Gigantotherium 5
+=== Sakashima's Protege: a copy of a permanent that entered this turn, cascade found it
+players 4
+bf 0 Island*6
+lib 0 Memnite; Forest*5
+hand 0 Sakashima's Protege
+do
+cast Sakashima's Protege
+settle
+y
+settle
+cards Memnite
+settle
+count 0 Memnite 2
+=== Samurai of the Pale Curtain: persist, undying and unearthed all go to exile
+players 4
+bf 0 Samurai of the Pale Curtain; Kitchen Finks; Mountain
+hand 0 Shock
+do
+cast Shock > Kitchen Finks
+settle
+zone exile Kitchen Finks
+count 0 Kitchen Finks 0
+=== Scourge of the Skyclaves kicked: half the life first, then its size
+players 4
+life 0 20
+bf 0 Swamp*7
+hand 0 Scourge of the Skyclaves
+do
+cast Scourge of the Skyclaves
+costs 0
+settle
+life 0 10
+life 1 10
+pt Scourge of the Skyclaves 10/10
+=== Sea Gate Stormcaller kicked: the next cheap spell is copied twice
+players 4
+bf 0 Island*7; Mountain
+hand 0 Sea Gate Stormcaller; Lightning Bolt
+do
+cast Sea Gate Stormcaller
+costs 0
+settle
+cast Lightning Bolt > p1
+settle
+n
+settle
+n
+settle
+life 1 11
+=== Shadowgrange Archfiend by madness: the mana and the eight life
+players 4
+bf 0 Greater Good; Memnite; Swamp*3
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Shadowgrange Archfiend; Forest*2
+do
+act Greater Good
+settle
+cards Shadowgrange Archfiend; Forest*2
+settle
+y
+settle
+life 0 15
+count 1 Hill Giant 0
+count 1 Grizzly Bears 1
+=== Shivan Sand-Mage suspended, then its trigger takes two counters off another card
+players 4
+bf 0 Mountain*6
+hand 0 Shivan Sand-Mage; Pardic Dragon
+do
+suspend Pardic Dragon
+cast Shivan Sand-Mage
+settle
+mode 0
+target exile:Pardic Dragon
+settle
+stack 1
+y
+settle
+count 0 Pardic Dragon 1
+is Pardic Dragon Haste
+=== Silent-Blade Oni: a spell from the hand of the player it hit
+players 4
+bf 0 Memnite; Island*3; Swamp*3
+hand 0 Silent-Blade Oni
+hand 1 Lightning Bolt; Forest
+do
+until Att
+attack Memnite>1
+until Blk
+act Silent-Blade Oni
+settle
+until Dmg
+settle
+cards Lightning Bolt
+y
+target p2
+settle
+life 2 17
+zone gy 1 Lightning Bolt
+=== Springheart Nantuko bestowed: landfall copies the creature, else an Insect
+players 4
+bf 0 Forest*4; Grizzly Bears
+hand 0 Springheart Nantuko; Forest
+do
+cast Springheart Nantuko
+opt Bestow
+target Grizzly Bears
+settle
+land Forest
+settle
+y
+settle
+count 0 Grizzly Bears 2
+count 0 Insect 0
+=== Temporal Firestorm kicked twice: the creatures phase out before the damage
+players 4
+bf 0 Mountain*5; Plains*2; Island*2; Memnite; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Temporal Firestorm
+do
+cast Temporal Firestorm
+costs 0,1
+settle
+cards Memnite; Grizzly Bears
+settle
+count 0 Memnite 0
+count 1 Hill Giant 0
+until 5.Main1
+count 0 Memnite 1
+count 0 Grizzly Bears 1
+=== Undergrowth Champion: the counter goes with the damage prevented
+players 4
+bf 0 Undergrowth Champion; Forest
+bf 1 Mountain*2
+hand 0 Forest
+hand 1 Shock; Lightning Bolt
+do
+land Forest
+settle
+pt Undergrowth Champion 3/3
+pass
+cast Lightning Bolt > Undergrowth Champion
+settle
+pt Undergrowth Champion 2/2
+=== Veiling Oddity: the last counter in exile, creatures can't be blocked this turn
+players 4
+bf 0 Island*2; Memnite
+bf 1 Grizzly Bears
+hand 0 Veiling Oddity
+do
+suspend Veiling Oddity
+until 9.Upkeep
+until 17.Upkeep
+settle
+y
+settle
+until 17.Att
+attack Memnite>1
+until 17.Blk
+refuse block Grizzly Bears>Memnite
+=== Watcher of Hours: a surveil for each time counter removed in exile
+players 4
+bf 0 Island*2
+hand 0 Watcher of Hours
+do
+suspend Watcher of Hours
+until 5.Upkeep
+settle
+cards Forest
+settle
+zone gy 0 Forest
+on exile:Watcher of Hours time 5
+=== World at War: the extra combat untaps, and rebound gives it again
+players 4
+bf 0 Mountain*5; Grizzly Bears
+hand 0 World at War
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+cast World at War
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 16
+until 5.Upkeep
+settle
+y
+settle
+zone gy 0 World at War
+=== Vodalian Mindsinger kicked twice: four counters, control of a smaller creature while it is mine
+players 4
+bf 0 Island*7; Mountain; Forest
+bf 1 Hill Giant
+hand 0 Vodalian Mindsinger
+do
+cast Vodalian Mindsinger
+costs 0,1
+settle
+target Hill Giant
+settle
+pt Vodalian Mindsinger 6/6
+count 0 Hill Giant 1
+=== Knight of the Holy Nimbus: it regenerates by itself, an opponent may stop it
+players 4
+bf 0 Knight of the Holy Nimbus
+bf 1 Swamp*5; Wastes*2
+hand 1 Murder*2
+do
+pass
+cast Murder > Knight of the Holy Nimbus
+settle
+count 0 Knight of the Holy Nimbus 1
+until 2.Main1
+act Knight of the Holy Nimbus#2
+settle
+cast Murder > Knight of the Holy Nimbus
+settle
+count 0 Knight of the Holy Nimbus 0
+=== Moraug: each landfall in a main phase gives another combat, the power counts the attacks
+players 4
+bf 0 Moraug, Fury of Akoum; Grizzly Bears
+hand 0 Forest
+do
+until Att
+attack Grizzly Bears>1
+pt Grizzly Bears 3/2
+until Main2
+land Forest
+settle
+until Att
+attack Grizzly Bears>1
+pt Grizzly Bears 4/2
+=== Riftmarked Knight: two time counters go at once, there is one last counter and one token
+players 4
+bf 0 Plains*3; Mountain*5
+hand 0 Riftmarked Knight; Shivan Sand-Mage*2
+do
+suspend Riftmarked Knight
+until 5.Main1
+on exile:Riftmarked Knight time 2
+cast Shivan Sand-Mage
+settle
+mode 0
+target exile:Riftmarked Knight
+settle
+stack 2
+y
+settle
+count 0 Knight 1
+count 0 Riftmarked Knight 1
+is Riftmarked Knight Haste
+=== Two Mycosynth Golems: an artifact creature spell has affinity from each
+players 4
+bf 0 Mycosynth Golem*2; Forest*2
+hand 0 Wurmcoil Engine
+do
+cast Wurmcoil Engine
+settle
+count 0 Wurmcoil Engine 1
+=== Tezzeret's affinity and the Golem's, both for artifacts, on one creature spell
+players 4
+bf 0 Mycosynth Golem; Tezzeret, Master of the Bridge; Forest*2; Memnite
+hand 0 Wurmcoil Engine
+do
+cast Wurmcoil Engine
+settle
+count 0 Wurmcoil Engine 1
+taps 0 2

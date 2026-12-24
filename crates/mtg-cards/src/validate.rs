@@ -464,6 +464,8 @@ struct Walker<'a> {
     path: Vec<String>,
     scope: Scope,
     has_kicker: bool,
+    /// The effects under the walk are those of a trigger on the source leaving the battlefield: nothing is attached by then.
+    mp5_left: bool,
     /// The card has a Devour keyword: what `Amount::Devoured` reads.
     w7e_has_devour: bool,
     /// The costs of the card's Kicker keywords: what `KickedWith` may name.
@@ -554,6 +556,7 @@ impl<'a> Walker<'a> {
             path: Vec::new(),
             scope: Scope::default(),
             has_kicker: false,
+            mp5_left: false,
             w7e_has_devour: false,
             kickers: Vec::new(),
             has_additional_cost: false,
@@ -1206,6 +1209,11 @@ impl<'a> Walker<'a> {
             Pred::DealtDamageThisTurn(to) => {
                 self.uses("Pred", "DealtDamageThisTurn");
                 self.at("DealtDamageThisTurn", |w| w.selector(to));
+            }
+            Pred::HasAttached(inner) if self.mp5_left && *inner == Selector::this() => {
+                self.problem(
+                    "nothing has the source attached once it left: what it was attached to is `Attached`",
+                );
             }
             Pred::Targeting(inner) | Pred::HasAttached(inner) | Pred::AbilityFrom(inner) => {
                 self.selector(inner);
@@ -6152,6 +6160,9 @@ impl Walker<'_> {
                 if *absent_only {
                     w.uses("Effect", "PutCountersOf.AbsentOnly");
                 }
+                if per_kind.is_some() && each.is_none() {
+                    w.problem("a choice for each kind puts `each` counters, one for \"another\"");
+                }
                 if *per_kind == Some(crate::effect::PerKind::May) {
                     w.uses("Effect", "PutCountersOf.May");
                 }
@@ -7327,11 +7338,13 @@ impl Walker<'_> {
                 if let Some(condition) = intervening_if {
                     w.at("if", |w| w.condition(condition));
                 }
+                let left = std::mem::replace(&mut w.mp5_left, mp5_leaves_itself(when));
                 w.body(
                     targets,
                     effects,
                     !matches!(when, TriggerPattern::State { .. }),
                 );
+                w.mp5_left = left;
                 w.event = outer;
             }
             Ability::Static {
@@ -9779,6 +9792,17 @@ fn r6400_combat_cost(w: &mut Walker<'_>, cost: &[CostItem]) {
     }
 }
 
+/// Whether a trigger waits for its own source to leave the battlefield.
+fn mp5_leaves_itself(when: &TriggerPattern) -> bool {
+    match when {
+        TriggerPattern::ZoneChange { what, from, .. } => {
+            *what == Selector::this() && *from == Some(ZoneKind::Battlefield)
+        }
+        TriggerPattern::AnyOf(events) => events.iter().any(mp5_leaves_itself),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     //! Goal: every rule of the structural checks is exercised by a small bad card, and a good one passes with the primitives it uses named.
@@ -9798,6 +9822,34 @@ mod tests {
             .into_iter()
             .map(|p| format!("{}: {}", p.path, p.message))
             .collect()
+    }
+
+    /// What an Aura that left was attached to is `Attached`; a live question finds nothing attached. A choice for each kind
+    /// of counter says how many it puts.
+    #[rstest]
+    #[case::attached(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"effects":[{"Destroy":{"what":"Attached"}}]}}"#,
+        true
+    )]
+    #[case::has_attached_as_it_left(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"effects":[{"Destroy":{"what":{"Each":[{"HasAttached":["This"]}]}}}]}}"#,
+        false
+    )]
+    #[case::has_attached_as_it_enters(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Tap":{"what":{"Each":[{"HasAttached":["This"]}]}}}]}}"#,
+        true
+    )]
+    #[case::a_kind_with_its_number(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"PutCountersOf":{"on":"This","of":"This","each":1,"per_kind":"May"}}]}}"#,
+        true
+    )]
+    #[case::a_kind_without_a_number(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"PutCountersOf":{"on":"This","of":"This","per_kind":"May"}}]}}"#,
+        false
+    )]
+    fn mp5_what_an_effect_could_not_find_is_a_problem(#[case] ability: &str, #[case] good: bool) {
+        let found = problems(ability);
+        assert_eq!(found.is_empty(), good, "{found:?}");
     }
 
     /// A card returned as an Aura whose given static ability gives abilities in turn is an effect's grant, as an

@@ -29,6 +29,9 @@ mod detect_turn_nth;
 #[cfg(test)]
 mod l291_detect;
 mod life_floor;
+mod mp5_enters_attacking;
+mod mp5_last_counter;
+pub(crate) mod mp5_miracle_reveal;
 mod queue;
 mod r116_dilemma;
 mod r120_random;

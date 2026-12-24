@@ -59,8 +59,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     }
     kinds.retain(|(_, n)| *n > 0);
     let may_one = *one_kind && *per_kind == Some(mtg_cards::effect::PerKind::May);
-    match r6102_one_kind(cx, kinds, *one_kind, may_one)? {
-        Ok(picked) => kinds = picked,
+    let used;
+    match r6102_one_kind(cx, kinds, *one_kind, *per_kind)? {
+        Ok(picked) => (kinds, used) = picked,
         Err(asked) => return Ok(asked),
     }
     let each = match each {
@@ -68,7 +69,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         None => None,
     };
     let picks = match per_kind.as_ref().filter(|_| !may_one) {
-        Some(choice) => match super::l292_put_or_remove::l292_picks(cx, &kinds, *choice)? {
+        Some(choice) => match super::l292_put_or_remove::l292_picks(cx, &kinds, *choice, used)? {
             Ok(picks) => picks,
             Err(asked) => return Ok(asked),
         },
@@ -114,14 +115,16 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     Ok(Run::events(events))
 }
 
-/// The kinds left once `one_kind` picked one, and for `PerKind::May` once the controller said whether to put it.
+/// The kinds left once `one_kind` picked one, and for `PerKind::May` once the controller said whether to put it, with
+/// how many answers of the journal that took: the choice for the kind picked comes after them.
 fn r6102_one_kind(
     cx: &Cx<'_>,
     mut kinds: Vec<(CounterKind, u32)>,
     one_kind: bool,
-    may_one: bool,
-) -> Result<Result<Vec<(CounterKind, u32)>, Run>, ResolveError> {
-    if may_one {
+    per_kind: Option<mtg_cards::effect::PerKind>,
+) -> Result<Result<super::ep22_one_kind::Picked, Run>, ResolveError> {
+    let mut read = 0;
+    if one_kind && per_kind == Some(mtg_cards::effect::PerKind::May) {
         // "Choose a counter on it. You may put an additional counter of that kind": the kind first, then whether.
         let used = match super::ep22_one_kind::r6102_pick(cx, &kinds, true)? {
             Ok((picked, used)) => {
@@ -136,12 +139,12 @@ fn r6102_one_kind(
             Err(asked) => return Ok(Err(asked)),
         }
     } else if one_kind {
-        match super::ep22_one_kind::ep22_pick(cx, &kinds)? {
-            Ok(picked) => kinds = picked,
+        match super::ep22_one_kind::r6102_pick(cx, &kinds, per_kind.is_some())? {
+            Ok(picked) => (kinds, read) = picked,
             Err(asked) => return Ok(Err(asked)),
         }
     }
-    Ok(Ok(kinds))
+    Ok(Ok((kinds, read)))
 }
 
 /// Whether the controller puts another counter of the one kind picked, the answer after the `used` ones of the pick, or

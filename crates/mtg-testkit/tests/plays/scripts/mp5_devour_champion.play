@@ -1,0 +1,249 @@
+=== devour: each creature sacrificed gives the counters, tokens too, none at all is allowed
+players 4
+bf 0 Forest*5; Grizzly Bears*2
+hand 0 Mycoloth
+do
+cast Mycoloth
+settle
+cards Grizzly Bears*2
+settle
+pt Mycoloth 8/8
+zone gy 0 Grizzly Bears*2
+=== devour under Doubling Season
+players 4
+bf 0 Forest*5; Grizzly Bears; Doubling Season
+hand 0 Mycoloth
+do
+cast Mycoloth
+settle
+cards Grizzly Bears
+settle
+pt Mycoloth 8/8
+until 5.Upkeep
+settle
+count 0 Saproling 8
+=== devour of a creature that dies as it enters: Blood Artist devoured does not see... it sees its own death
+players 4
+bf 0 Forest*5; Blood Artist; Grizzly Bears
+hand 0 Mycoloth
+do
+cast Mycoloth
+settle
+cards Blood Artist; Grizzly Bears
+settle
+target p1
+target p1
+settle
+life 1 18
+=== Thromok: X squared
+players 4
+bf 0 Forest*4; Mountain; Grizzly Bears*3
+hand 0 Thromok the Insatiable
+do
+cast Thromok the Insatiable
+settle
+cards Grizzly Bears*3
+settle
+pt Thromok the Insatiable 9/9
+=== Hellkite Hatchling: a Clone of it devours for itself, and one that devoured nothing does not fly
+players 4
+bf 0 Forest*2; Mountain*2; Island*4; Grizzly Bears
+hand 0 Hellkite Hatchling; Clone
+do
+cast Hellkite Hatchling
+settle
+cards Grizzly Bears
+settle
+is Hellkite Hatchling Flying
+pt Hellkite Hatchling 3/3
+cast Clone
+settle
+cards Hellkite Hatchling
+cards -
+settle
+count 0 Hellkite Hatchling 2
+pt Hellkite Hatchling~2 2/2
+isnt Hellkite Hatchling~2 Flying
+isnt Hellkite Hatchling~2 Trample
+=== Mycoloth blinked devours anew
+players 4
+bf 0 Forest*5; Plains*3; Grizzly Bears*2
+hand 0 Mycoloth; Cloudshift
+do
+cast Mycoloth
+settle
+cards Grizzly Bears
+settle
+cast Cloudshift > Mycoloth
+settle
+cards Grizzly Bears
+settle
+pt Mycoloth 6/6
+=== Famished Worldsire devours lands
+players 4
+bf 0 Forest*9
+hand 0 Famished Worldsire
+lib 0 Forest*5; Memnite; Island*4
+do
+cast Famished Worldsire
+settle
+cards Forest*2
+settle
+cards Forest*5
+settle
+pt Famished Worldsire 6/6
+zone gy 0 Forest*2
+count 0 Forest 12
+=== Rise of the devourers at once: two creatures entering together do not devour each other
+players 4
+bf 0 Bloodspore Thrinax !p2; Forest*5; Grizzly Bears
+hand 0 Mycoloth
+do
+cast Mycoloth
+settle
+cards Grizzly Bears
+settle
+pt Mycoloth 8/8
+=== Bloodspore Thrinax devoured as Mycoloth enters: it was on the battlefield as the counters were counted
+players 4
+bf 0 Bloodspore Thrinax !p2; Forest*5
+hand 0 Mycoloth
+do
+cast Mycoloth
+settle
+cards Bloodspore Thrinax
+settle
+pt Mycoloth 8/8
+=== champion: a creature exiled comes back as the champion leaves
+players 4
+bf 0 Plains*5; Grizzly Bears
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Changeling Hero
+do
+cast Changeling Hero
+settle
+cards Grizzly Bears
+settle
+zone exile Grizzly Bears
+pass
+cast Murder > Changeling Hero
+settle
+count 0 Grizzly Bears 1
+count 0 Changeling Hero 0
+zone exile -
+=== champion with nothing else: it is sacrificed
+players 4
+bf 0 Plains*5
+hand 0 Changeling Hero
+do
+cast Changeling Hero
+settle
+zone gy 0 Changeling Hero
+=== champion declined: it is sacrificed and the other stays
+players 4
+bf 0 Plains*5; Grizzly Bears
+hand 0 Changeling Hero
+do
+cast Changeling Hero
+settle
+cards -
+settle
+zone gy 0 Changeling Hero
+count 0 Grizzly Bears 1
+=== champion killed with its trigger on the stack: what is exiled then is exiled for good
+players 4
+bf 0 Plains*5; Grizzly Bears
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Changeling Hero
+do
+cast Changeling Hero
+resolve
+pass
+cast Murder > Changeling Hero
+resolve
+settle
+cards Grizzly Bears
+settle
+until End
+settle
+count 0 Grizzly Bears 0
+zone exile Grizzly Bears
+=== champion of a stolen creature: it returns to its owner
+players 4
+bf 0 Plains*5; Mind Control !a1.0
+bf 1 Grizzly Bears; Swamp*3
+hand 0 Changeling Hero
+hand 1 Murder
+at 5 0 Main1
+do
+cast Changeling Hero
+settle
+cards Grizzly Bears
+settle
+pass
+cast Murder > Changeling Hero
+settle
+count 1 Grizzly Bears 1
+=== Mistbind Clique championed a Faerie: the lands of a player are tapped; Changeling Titan is a Faerie too
+players 4
+bf 0 Island*4; Changeling Outcast
+bf 1 Forest*3
+hand 0 Mistbind Clique
+do
+cast Mistbind Clique
+settle
+cards Changeling Outcast
+settle
+target p1
+settle
+taps 1 3
+=== champion by a blinked champion: the first card returns, the new one is championed or another
+players 4
+bf 0 Plains*6; Grizzly Bears
+hand 0 Changeling Hero; Cloudshift
+do
+cast Changeling Hero
+settle
+cards Grizzly Bears
+settle
+zone exile Grizzly Bears
+cast Cloudshift > Changeling Hero
+settle
+cards Grizzly Bears
+settle
+count 0 Changeling Hero 1
+zone exile Grizzly Bears
+=== a Clone of a champion champions the champion: the first card championed comes back
+players 4
+bf 0 Plains*5; Grizzly Bears; Runeclaw Bear; Island*4
+hand 0 Changeling Hero; Clone
+do
+cast Changeling Hero
+settle
+cards Grizzly Bears
+settle
+cast Clone
+settle
+cards Changeling Hero
+settle
+cards Changeling Hero
+settle
+count 0 Changeling Hero 1
+count 0 Grizzly Bears 1
+zone exile Changeling Hero
+=== the champion's controller leaves the game: the championed creature of another returns to its owner
+players 4
+bf 0 Plains*5; Mind Control !a1.0
+bf 1 Grizzly Bears
+hand 0 Changeling Hero
+at 5 0 Main1
+do
+cast Changeling Hero
+settle
+cards Grizzly Bears
+settle
+concede 0
+settle
+count 1 Grizzly Bears 1

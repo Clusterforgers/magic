@@ -1,0 +1,214 @@
+=== two kickers paid, each trigger looks at its own
+players 4
+bf 0 Forest*3; Island*3; Swamp*2
+bf 1 Grizzly Bears
+hand 1 Forest*4
+hand 0 Ana Battlemage
+do
+cast Ana Battlemage
+costs 0,1
+taps 0 8
+resolve
+order 0,1
+target p1
+target Grizzly Bears
+settle
+life 1 18
+cards Forest*3
+settle
+size hand 1 1
+=== one of two kickers: only its trigger
+players 4
+bf 0 Forest*3; Island*3; Swamp*2
+bf 1 Grizzly Bears
+hand 1 Forest*4
+hand 0 Ana Battlemage
+do
+cast Ana Battlemage
+costs 1
+settle
+target Grizzly Bears
+settle
+life 1 18
+size hand 1 4
+stack 0
+=== Archangel of Wrath kicked twice has both triggers, once has one
+players 4
+bf 0 Plains*4; Swamp; Mountain
+hand 0 Archangel of Wrath
+do
+cast Archangel of Wrath
+costs 0,1
+settle
+target p1
+settle
+target p2
+settle
+life 1 18
+life 2 18
+=== a kicked creature blinked was not kicked
+players 4
+bf 0 Forest*5; Plains*3
+hand 0 Kavu Titan; Cloudshift
+do
+cast Kavu Titan
+costs 0
+settle
+pt Kavu Titan 5/5
+is Kavu Titan Trample
+cast Cloudshift > Kavu Titan
+settle
+pt Kavu Titan 2/2
+isnt Kavu Titan Trample
+=== a copy of a kicked creature on the battlefield is not kicked
+players 4
+bf 0 Forest*5; Island*4
+hand 0 Kavu Titan; Clone
+do
+cast Kavu Titan
+costs 0
+settle
+cast Clone
+settle
+cards Kavu Titan
+settle
+count 0 Kavu Titan 2
+pt Kavu Titan~1 5/5
+pt Kavu Titan~2 2/2
+=== a copied creature spell that was kicked: the token is kicked too
+players 4
+bf 0 Forest*5; Island*10
+hand 0 Kavu Titan; Double Major
+do
+cast Kavu Titan
+costs 0
+cast Double Major > stack:Kavu Titan
+settle
+count 0 Kavu Titan 2
+pt Kavu Titan~1 5/5
+pt Kavu Titan~2 5/5
+=== Omniscience: the kicker is an additional cost and is still paid in mana
+players 4
+bf 0 Omniscience; Forest*3
+hand 0 Kavu Titan
+do
+cast Kavu Titan
+opt without
+costs 0
+taps 0 3
+settle
+pt Kavu Titan 5/5
+=== Everflowing Chalice kicked any number of times, twice from four mana and a third is too dear
+players 4
+bf 0 Wastes*5
+hand 0 Everflowing Chalice
+do
+cast Everflowing Chalice
+num 2
+settle
+on Everflowing Chalice charge 2
+taps 0 4
+=== Thalia raises a kicked spell once
+players 4
+bf 0 Mountain*6
+bf 1 Thalia, Guardian of Thraben
+hand 0 Burst Lightning
+do
+cast Burst Lightning
+costs 0
+target p1
+settle
+life 1 16
+taps 0 6
+=== a kicked spell countered: the enters trigger never comes
+players 4
+bf 0 Swamp*3
+bf 1 Island*2; Grizzly Bears
+hand 1 Counterspell
+hand 0 Gatekeeper of Malakir
+do
+cast Gatekeeper of Malakir
+costs 0
+pass
+cast Counterspell > stack:Gatekeeper of Malakir
+settle
+count 1 Grizzly Bears 1
+zone gy 0 Gatekeeper of Malakir
+=== Gatekeeper of Malakir under Panharmonicon: two sacrifices, unkicked none
+players 4
+bf 0 Swamp*3; Panharmonicon
+bf 1 Grizzly Bears*3
+hand 0 Gatekeeper of Malakir
+do
+cast Gatekeeper of Malakir
+costs 0
+settle
+target p1
+target p1
+settle
+cards Grizzly Bears
+settle
+cards Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+=== kicked from the graveyard by flashback of Past in Flames: both costs
+players 4
+bf 0 Mountain*9
+gy 0 Burst Lightning
+hand 0 Past in Flames
+do
+cast Past in Flames
+settle
+cast Burst Lightning
+costs 0
+target p1
+settle
+life 1 16
+taps 0 9
+zone exile Burst Lightning
+=== Verazol copies a kicked spell and Hallar counts each kicked spell cast
+players 4
+bf 0 Hallar, the Firefletcher; Mountain*8
+hand 0 Burst Lightning*2
+do
+cast Burst Lightning
+costs 0
+target p1
+settle
+on Hallar, the Firefletcher +1/+1 1
+life 1 15
+life 2 19
+cast Burst Lightning
+target p1
+settle
+life 1 13
+on Hallar, the Firefletcher +1/+1 1
+=== Rite of Replication kicked and countered by Memory Lapse is not kicked when it is drawn and cast again
+players 4
+bf 0 Forest*7
+bf 1 Island*2
+hand 1 Memory Lapse
+hand 0 Kavu Titan
+do
+cast Kavu Titan
+costs 0
+pass
+cast Memory Lapse > stack:Kavu Titan
+settle
+until 5.Main1
+cast Kavu Titan
+costs -
+settle
+pt Kavu Titan 2/2
+=== a stolen kicked permanent stays kicked: its counters and trample stay
+players 4
+bf 0 Forest*5; Island*5
+bf 1 Grizzly Bears
+hand 0 Kavu Titan
+at 5 0 Main1
+hand 1 Control Magic
+do
+cast Kavu Titan
+costs 0
+settle
+is Kavu Titan Trample

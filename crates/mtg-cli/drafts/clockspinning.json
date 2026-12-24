@@ -22,6 +22,7 @@
                 "PutCountersOf": {
                   "on": { "Target": 0 },
                   "of": { "Target": 0 },
+                  "each": 1,
                   "one_kind": true,
                   "per_kind": "PutOrRemove"
                 }

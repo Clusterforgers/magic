@@ -1,0 +1,402 @@
+=== Vorinclex: vanishing enters with twice the time counters, one goes each upkeep
+players 4
+bf 0 Vorinclex, Monstrous Raider; Mountain*2
+hand 0 Keldon Marauders
+do
+cast Keldon Marauders
+settle
+target p1
+settle
+on Keldon Marauders time 4
+until 5.Main1
+on Keldon Marauders time 3
+=== Vorinclex of an opponent: vanishing 2 enters with one counter, and dies the first upkeep
+players 4
+bf 0 Mountain*2
+bf 1 Vorinclex, Monstrous Raider
+hand 0 Keldon Marauders
+do
+cast Keldon Marauders
+settle
+target p1
+settle
+on Keldon Marauders time 1
+until 5.Upkeep
+settle
+target p1
+settle
+count 0 Keldon Marauders 0
+life 1 18
+=== Vorinclex: a suspended card is no permanent, its counters are not doubled
+players 4
+bf 0 Vorinclex, Monstrous Raider; Mountain
+hand 0 Rift Bolt
+do
+suspend Rift Bolt
+on exile:Rift Bolt time 1
+=== Pir: an age counter comes twice, the second upkeep costs for four
+players 4
+bf 0 Pir, Imaginative Rascal; Mwonvuli Ooze; Forest*8
+do
+until 5.Upkeep
+settle
+y
+settle
+taps 0 4
+pt Mwonvuli Ooze 5/5
+=== Winding Constrictor: undying brings the creature back with two counters
+players 4
+bf 0 Winding Constrictor; Young Wolf; Mountain
+hand 0 Shock
+do
+cast Shock > Young Wolf
+settle
+on Young Wolf +1/+1 2
+pt Young Wolf 3/3
+=== Winding Constrictor: persist brings Kitchen Finks back with two -1/-1 counters, so it dies for good
+players 4
+bf 0 Winding Constrictor; Kitchen Finks; Mountain
+hand 0 Shock
+do
+cast Shock > Kitchen Finks
+settle
+count 0 Kitchen Finks 0
+life 0 22
+zone gy 0 Shock; Kitchen Finks
+=== Winding Constrictor: graft moves one counter and two arrive
+players 4
+bf 0 Winding Constrictor; Aquastrand Spider !p2; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+y
+settle
+on Aquastrand Spider +1/+1 1
+on Grizzly Bears +1/+1 2
+=== Winding Constrictor: modular moves as many as it had, one more arrives
+players 4
+bf 0 Winding Constrictor; Arcbound Worker !p1; Memnite; Mountain
+hand 0 Shock
+do
+cast Shock > Arcbound Worker
+settle
+target Memnite
+settle
+y
+settle
+on Memnite +1/+1 2
+=== Solemnity: persist returns the creature without a counter, again and again
+players 4
+bf 0 Solemnity; Kitchen Finks; Mountain*2
+hand 0 Shock; Lightning Bolt
+do
+cast Shock > Kitchen Finks
+settle
+pt Kitchen Finks 3/2
+cast Lightning Bolt > Kitchen Finks
+settle
+count 0 Kitchen Finks 1
+life 0 24
+=== Solemnity: vanishing enters with no counter and is never sacrificed; a level up does nothing
+players 4
+bf 0 Solemnity; Mountain*2
+hand 0 Keldon Marauders
+do
+cast Keldon Marauders
+settle
+target p1
+settle
+until 9.Main1
+count 0 Keldon Marauders 1
+=== Solemnity: cumulative upkeep without a counter asks for nothing
+players 4
+bf 0 Solemnity; Mwonvuli Ooze
+do
+until 5.Upkeep
+settle
+count 0 Mwonvuli Ooze 1
+pt Mwonvuli Ooze 1/1
+=== Solemnity: a suspended card gets its counter in exile all the same
+players 4
+bf 0 Solemnity; Mountain
+hand 0 Rift Bolt
+do
+suspend Rift Bolt
+on exile:Rift Bolt time 1
+=== Containment Priest: undying and persist are exiled instead
+players 4
+bf 0 Containment Priest; Young Wolf; Mountain
+hand 0 Shock
+do
+cast Shock > Young Wolf
+settle
+count 0 Young Wolf 0
+zone exile Young Wolf
+=== Containment Priest: unearth is no cast, the card is exiled for good
+players 4
+bf 1 Containment Priest
+bf 0 Mountain
+gy 0 Dregscape Zombie
+bf 0 Swamp
+do
+act Dregscape Zombie
+settle
+zone exile Dregscape Zombie
+=== Containment Priest: a ninja is put onto the battlefield, so it is exiled
+players 4
+bf 1 Containment Priest
+bf 0 Memnite; Island*3; Swamp*3
+hand 0 Fallen Shinobi
+do
+until Att
+attack Memnite>2
+until Blk
+act Fallen Shinobi
+settle
+zone exile Fallen Shinobi
+zone hand 0 Memnite
+=== Hushbringer: dying triggers nothing: no persist, undying, haunt or modular
+players 4
+bf 0 Kitchen Finks; Young Wolf; Mountain*2
+bf 1 Hushbringer
+hand 0 Shock; Lightning Bolt
+do
+cast Shock > Kitchen Finks
+settle
+cast Lightning Bolt > Young Wolf
+settle
+count 0 Kitchen Finks 0
+count 0 Young Wolf 0
+=== Rule of Law: the spell a cascade finds is the second and is not cast
+players 4
+bf 0 Rule of Law; Forest; Mountain; Mountain
+lib 0 Forest; Memnite; Forest*3
+hand 0 Bloodbraid Elf
+bf 0 Forest
+do
+cast Bloodbraid Elf
+settle
+count 0 Memnite 0
+count 0 Bloodbraid Elf 1
+=== Rule of Law: a storm copy is not cast, the count is of the spells before
+players 4
+bf 0 Rule of Law; Mountain*2
+hand 0 Grapeshot
+hand 1 Shock
+bf 1 Mountain
+do
+pass
+cast Shock > p2
+settle
+cast Grapeshot > p1
+settle
+n
+settle
+life 1 18
+=== Rule of Law: madness after a spell this turn: it cannot be cast and goes to the graveyard
+players 4
+bf 0 Rule of Law; Greater Good; Memnite; Mountain*4
+hand 0 Shock; Stromkirk Occultist; Forest*2
+do
+cast Shock > p1
+settle
+act Greater Good
+settle
+settle
+cards Stromkirk Occultist; Forest*2
+settle
+zone gy 0 Shock; Memnite; Forest*2; Stromkirk Occultist
+=== Rule of Law: a suspended card with its last counter gone in a turn with a spell stays exiled
+players 4
+bf 0 Rule of Law; Mountain*2
+hand 0 Rift Bolt; Shock
+do
+suspend Rift Bolt
+until 5.Upkeep
+cast Shock > p1
+settle
+zone exile Rift Bolt
+count 0 Shock 0
+=== Strionic Resonator copies the trigger of annihilator
+players 4
+bf 0 Ulamog's Crusher; Strionic Resonator; Wastes*2
+bf 1 Forest*5
+do
+until Att
+attack Ulamog's Crusher>1
+act Strionic Resonator
+target ability of Ulamog's Crusher
+settle
+cards Forest*2
+settle
+cards Forest*2
+settle
+count 1 Forest 1
+=== Strionic Resonator copies a cascade: two spells are found
+players 4
+bf 0 Strionic Resonator; Forest*3; Mountain*3
+lib 0 Memnite; Ornithopter; Forest*4
+hand 0 Bloodbraid Elf
+do
+cast Bloodbraid Elf
+act Strionic Resonator
+target ability of Bloodbraid Elf
+settle
+y
+settle
+y
+settle
+count 0 Memnite 1
+count 0 Ornithopter 1
+count 0 Bloodbraid Elf 1
+=== Strionic Resonator copies persist: the first brings the creature back, the second finds nothing
+players 4
+bf 0 Strionic Resonator; Kitchen Finks; Mountain*3
+hand 0 Shock
+do
+cast Shock > Kitchen Finks
+pass
+pass
+pass
+pass
+act Strionic Resonator
+target ability of Kitchen Finks
+settle
+count 0 Kitchen Finks 1
+on Kitchen Finks -1/-1 1
+life 0 22
+=== Possibility Storm and a cascade spell: exiled, the cascade still happens
+players 4
+bf 0 Possibility Storm; Forest*2; Mountain*2
+lib 0 Memnite; Grizzly Bears; Forest*6
+hand 0 Bloodbraid Elf
+do
+cast Bloodbraid Elf
+order 0,1
+settle
+n
+settle
+y
+settle
+count 0 Grizzly Bears 1
+count 0 Bloodbraid Elf 0
+=== Possibility Storm and a kicked or delved spell: the card found is cast without either
+players 4
+bf 0 Possibility Storm; Swamp
+gy 0 Forest*7
+lib 0 Forest; Etched Oracle; Forest*6
+hand 0 Gurmag Angler
+do
+cast Gurmag Angler
+settle
+y
+settle
+zone exile Forest*6
+count 0 Etched Oracle 0
+=== Knowledge Pool: a spell with buyback is exiled and never comes back
+players 4
+bf 0 Knowledge Pool; Island*6
+bf 1 Memnite
+hand 0 Capsize
+do
+cast Capsize
+costs 0
+target Memnite
+settle
+count 1 Memnite 1
+zone exile Capsize
+zone hand 0 -
+=== Eye of the Storm: a flashed back spell is exiled by the Eye, and copied
+players 4
+bf 0 Eye of the Storm; Island*3; Mountain*4
+gy 0 Firebolt
+do
+cast Firebolt > p1
+settle
+y
+target p1
+settle
+life 1 18
+zone gy 0 -
+zone exile Firebolt
+=== Nivmagus Elemental exiles a flashed back or bought back spell from the stack
+players 4
+bf 0 Nivmagus Elemental; Island*6
+bf 1 Memnite
+hand 0 Capsize
+do
+cast Capsize
+costs 0
+target Memnite
+act Nivmagus Elemental
+settle
+zone exile Capsize
+pt Nivmagus Elemental 3/4
+=== Everlasting Torment: absorb prevents nothing, the damage is -1/-1 counters
+players 4
+bf 0 Everlasting Torment; Mountain
+bf 1 Lymph Sliver
+hand 0 Shock
+do
+cast Shock > Lymph Sliver
+settle
+pt Lymph Sliver 1/1
+=== Soul-Scar Mage and persist: a creature killed by -1/-1 counters does not come back
+players 4
+bf 0 Soul-Scar Mage; Mountain
+bf 1 Kitchen Finks
+hand 0 Shock
+do
+cast Shock > Kitchen Finks
+settle
+count 1 Kitchen Finks 0
+=== Electrodominance casts a creature with evoke for nothing: evoke is another alternative cost
+players 4
+bf 0 Mountain*7
+hand 0 Electrodominance; Mulldrifter
+do
+cast Electrodominance
+num 5
+target p1
+settle
+y
+settle
+count 0 Mulldrifter 1
+size hand 0 2
+=== Abundance and dredge: one replacement or the other
+players 4
+bf 0 Abundance
+gy 0 Shambling Shell
+lib 0 Memnite*5; Forest*5
+at 4 3 Main1
+do
+until 5.Draw
+replace 1
+y
+settle
+zone hand 0 Shambling Shell
+zone gy 0 Memnite*3
+=== Living Death: a persist creature sacrificed by it comes back, one from the graveyard comes too
+players 4
+bf 0 Swamp*5; Kitchen Finks
+gy 0 Young Wolf
+bf 1 Grizzly Bears
+hand 0 Living Death
+do
+cast Living Death
+settle
+count 0 Young Wolf 1
+pt Young Wolf 1/1
+pt Kitchen Finks 2/1
+zone gy 1 Grizzly Bears
+=== Leyline of the Void: an opponent's flashback is out, persist and undying too
+players 4
+bf 0 Leyline of the Void; Mountain
+bf 1 Kitchen Finks
+hand 0 Shock
+do
+cast Shock > Kitchen Finks
+settle
+count 1 Kitchen Finks 0
+zone exile Kitchen Finks

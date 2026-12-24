@@ -1,0 +1,239 @@
+=== evoke: two triggers in any order, blinked in response the new one stays and is not sacrificed
+players 4
+bf 0 Island*5; Plains*3
+hand 0 Mulldrifter; Cloudshift
+lib 0 Forest*10
+do
+cast Mulldrifter
+opt Evoke
+resolve
+order 0,1
+stack 2
+cast Cloudshift > Mulldrifter
+settle
+count 0 Mulldrifter 1
+size hand 0 4
+=== evoke under Torpor Orb: neither the draw nor the sacrifice
+players 4
+bf 0 Island*5; Torpor Orb
+hand 0 Mulldrifter
+do
+cast Mulldrifter
+opt Evoke
+settle
+count 0 Mulldrifter 1
+size hand 0 0
+=== evoke under Panharmonicon: two draws, the second sacrifice finds nothing
+players 4
+bf 0 Island*5; Panharmonicon
+hand 0 Mulldrifter
+do
+cast Mulldrifter
+opt Evoke
+settle
+count 0 Mulldrifter 0
+size hand 0 4
+=== evoked creature stolen before the sacrifice: a thief's creature is sacrificed by its controller
+players 4
+bf 0 Island*5
+hand 0 Mulldrifter
+bf 1 Mountain*2
+do
+cast Mulldrifter
+opt Evoke
+settle
+zone gy 0 Mulldrifter
+=== evoke and the tax: Thalia does not tax a creature, Trinisphere makes evoke of {1}{B} cost three
+players 4
+bf 0 Swamp*5; Trinisphere
+bf 1 Grizzly Bears
+hand 0 Shriekmaw
+do
+cast Shriekmaw
+opt Evoke
+taps 0 3
+settle
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+zone gy 0 Shriekmaw
+=== a copy of an evoked creature spell is evoked too: both are sacrificed
+players 4
+bf 0 Island*5; Forest
+hand 0 Mulldrifter; Double Major
+do
+cast Mulldrifter
+opt Evoke
+cast Double Major > stack:Mulldrifter
+settle
+count 0 Mulldrifter 0
+size hand 0 4
+=== evoke by exile of a card: not with no red card but itself
+players 4
+bf 0 Mountain
+hand 0 Fury; Island
+do
+cannot Fury
+=== evoke of Subtlety on a spell, in another's turn
+players 4
+bf 0 Island
+bf 1 Forest*2
+hand 0 Subtlety; Opt
+hand 1 Grizzly Bears
+at 2 1 Main1
+do
+cast Grizzly Bears
+pass
+pass
+pass
+cast Subtlety
+zone exile Opt
+settle
+target stack:Grizzly Bears
+settle
+opt bottom
+settle
+zone gy 0 Subtlety
+count 1 Grizzly Bears 0
+zone gy 1 -
+=== convoke and the tax: Siege Wurm with Thalia is no matter, Stoke the Flames is taxed and creatures pay the tax
+players 4
+bf 0 Goblin Piker*5
+bf 1 Thalia, Guardian of Thraben
+hand 0 Stoke the Flames
+do
+cast Stoke the Flames > p1
+settle
+life 1 16
+=== convoke with a summoning sick creature, and it is not mana spent
+players 4
+bf 0 Grizzly Bears*7 !s
+hand 0 Siege Wurm
+do
+cast Siege Wurm
+settle
+count 0 Siege Wurm 1
+tapped Grizzly Bears~1
+=== convoke colors: a green creature pays no red, an artifact creature pays generic alone
+players 4
+bf 0 Grizzly Bears*3; Mountain
+hand 0 Stoke the Flames
+do
+cannot Stoke the Flames
+=== convoke under Trinisphere: the total is three first, then creatures pay it
+players 4
+bf 0 Goblin Piker*4; Trinisphere
+hand 0 Stoke the Flames
+do
+cast Stoke the Flames > p1
+settle
+life 1 16
+=== convoke under Omniscience: nothing is left to pay
+players 4
+bf 0 Goblin Piker*4; Omniscience
+hand 0 Stoke the Flames
+do
+cast Stoke the Flames
+opt without
+target p1
+taps 0 0
+settle
+life 1 16
+=== affinity: the count is fixed as the cost is, artifacts may be sacrificed for mana after it
+players 4
+bf 0 Darksteel Citadel*4; Island
+hand 0 Thoughtcast
+do
+cast Thoughtcast
+settle
+taps 0 1
+size hand 0 2
+=== affinity twice on one spell: Mycosynth Golem and an artifact creature with affinity of its own
+players 4
+bf 0 Mycosynth Golem; Darksteel Citadel*2
+hand 0 Sojourner's Companion
+do
+cast Sojourner's Companion
+taps 0 1
+=== affinity takes nothing from a tax's coloured part: Thoughtcast with Thalia
+players 4
+bf 0 Darksteel Citadel*4; Island
+bf 1 Thalia, Guardian of Thraben
+hand 0 Thoughtcast
+do
+cast Thoughtcast
+taps 0 2
+=== Trinisphere and affinity: three at least
+players 4
+bf 0 Darksteel Citadel*4; Island*2; Trinisphere
+hand 0 Thoughtcast
+do
+cast Thoughtcast
+taps 0 3
+=== delve: the generic cost only, and each card once; Tasigur
+players 4
+bf 0 Swamp
+gy 0 Forest*7
+hand 0 Tasigur, the Golden Fang
+do
+cast Tasigur, the Golden Fang
+taps 0 1
+zone exile Forest*5
+zone gy 0 Forest*2
+=== delve with X: Logic Knot
+players 4
+bf 0 Island*3
+bf 1 Forest*2
+gy 0 Forest*4
+hand 1 Grizzly Bears
+hand 0 Logic Knot
+at 2 1 Main1
+do
+cast Grizzly Bears
+pass
+pass
+pass
+cast Logic Knot
+num 5
+target stack:Grizzly Bears
+zone exile Forest*4
+taps 0 3
+settle
+n
+settle
+zone gy 1 Grizzly Bears
+zone gy 0 Logic Knot
+=== Murktide Regent: a counter for each instant delved, and none more for those that left as it was cast
+players 4
+bf 0 Island*3
+gy 0 Opt*3; Forest*2
+hand 0 Murktide Regent
+do
+cast Murktide Regent
+zone gy 0 Forest
+settle
+pt Murktide Regent 6/6
+=== Hogaak: no mana at all, creatures and the graveyard only
+players 4
+bf 0 Grizzly Bears*2; Forest*7
+gy 0 Forest*5; Hogaak, Arisen Necropolis
+do
+cast Hogaak, Arisen Necropolis
+zone exile Forest*5
+tapped Grizzly Bears~1
+tapped Grizzly Bears~2
+settle
+count 0 Hogaak, Arisen Necropolis 1
+=== Hogaak: with one creature it cannot be paid, whatever the lands
+players 4
+bf 0 Grizzly Bears; Forest*7
+gy 0 Forest*9
+hand 0 Hogaak, Arisen Necropolis
+do
+cannot Hogaak, Arisen Necropolis
+=== Rest in Peace leaves no card to delve
+players 4
+bf 0 Swamp*3; Rest in Peace
+hand 0 Tasigur, the Golden Fang
+do
+cannot Tasigur, the Golden Fang

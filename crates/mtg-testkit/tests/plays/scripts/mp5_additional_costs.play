@@ -1,0 +1,438 @@
+=== buyback paid: back to hand as it resolves; countered it goes to the graveyard
+players 4
+bf 0 Island*6
+bf 1 Grizzly Bears
+bf 2 Island*2
+hand 2 Counterspell
+hand 0 Capsize
+do
+cast Capsize
+costs 0
+target Grizzly Bears
+settle
+zone hand 0 Capsize
+count 1 Grizzly Bears 0
+=== buyback paid and countered: the graveyard
+players 4
+bf 0 Island*6
+bf 1 Grizzly Bears; Island*2
+hand 1 Counterspell
+hand 0 Capsize
+do
+cast Capsize
+costs 0
+target Grizzly Bears
+pass
+cast Counterspell > stack:Capsize
+settle
+zone gy 0 Capsize
+=== buyback paid and no legal target left: not resolved, so the graveyard
+players 4
+bf 0 Island*6; Swamp
+bf 1 Grizzly Bears; Mountain
+hand 1 Shock
+hand 0 Capsize
+do
+cast Capsize
+costs 0
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+zone gy 0 Capsize
+=== buyback and flashback: whichever applies first, the card is exiled
+players 4
+bf 0 Island*8
+hand 0 Snapcaster Mage
+gy 0 Capsize
+bf 1 Grizzly Bears
+do
+cast Snapcaster Mage
+settle
+target gy:Capsize
+settle
+cast Capsize
+costs 0
+target Grizzly Bears
+settle
+zone hand 1 Grizzly Bears
+zone exile Capsize
+zone hand 0 -
+=== buyback with flashback, enough mana
+players 4
+bf 0 Island*6; Lier, Disciple of the Drowned
+gy 0 Capsize
+bf 1 Grizzly Bears
+do
+cast Capsize
+costs 0
+target Grizzly Bears
+settle
+zone hand 0 -
+zone exile Capsize
+=== a copy of a buyback spell never returns, the original does; Reiterate with buyback on itself twice
+players 4
+bf 0 Mountain*8
+hand 0 Lightning Bolt; Reiterate
+do
+cast Lightning Bolt > p1
+cast Reiterate
+costs 0
+target stack:Lightning Bolt
+settle
+n
+settle
+life 1 14
+zone hand 0 Reiterate
+=== buyback under Omniscience still costs its mana
+players 4
+bf 0 Omniscience; Island*3
+bf 1 Grizzly Bears
+hand 0 Capsize
+do
+cast Capsize
+opt without
+costs 0
+target Grizzly Bears
+settle
+taps 0 3
+zone hand 0 Capsize
+=== Corpse Dance bought back and cast again: the top creature card each time, both exiled at the end step
+players 4
+bf 0 Swamp*8
+gy 0 Grizzly Bears; Runeclaw Bear
+hand 0 Corpse Dance
+do
+cast Corpse Dance
+costs 0
+settle
+count 0 Runeclaw Bear 1
+is Runeclaw Bear Haste
+zone hand 0 Corpse Dance
+cast Corpse Dance
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Corpse Dance
+until End
+settle
+zone exile Grizzly Bears; Runeclaw Bear
+=== replicate: one copy for each time, each with its own target; the copies are not replicated
+players 4
+bf 0 Island*8
+bf 1 Island*2; Memnite
+hand 0 Mimeofacture
+lib 1 Island*3; Memnite
+do
+cast Mimeofacture
+num 1
+target Memnite
+settle
+y
+target Island
+settle
+cards Island
+settle
+cards Memnite
+settle
+count 0 Memnite 1
+count 0 Island 9
+zone gy 0 Mimeofacture
+=== Hatchery Sliver gives replicate to a Sliver spell that has it: the costs are the same, the copies are tokens
+players 4
+bf 0 Hatchery Sliver; Forest*8
+hand 0 Hatchery Sliver
+do
+cast Hatchery Sliver
+num 3
+settle
+count 0 Hatchery Sliver 5
+zone gy 0 -
+=== a replicated permanent spell: the copies become tokens
+players 4
+bf 0 Forest*6
+hand 0 Hatchery Sliver
+do
+cast Hatchery Sliver
+num 2
+settle
+count 0 Hatchery Sliver 3
+=== replicate and storm: the copies of a replicated spell are not cast, so storm counts two spells
+players 4
+bf 0 Island*5; Mountain*4; Mulldrifter
+hand 0 Consign to Memory; Grapeshot; Memnite
+do
+cast Memnite
+cast Consign to Memory
+num 2
+target stack:Memnite
+settle
+n
+settle
+n
+settle
+zone gy 0 Consign to Memory; Memnite
+cast Grapeshot > p1
+settle
+n
+settle
+n
+settle
+life 1 17
+=== conspire: two creatures that share a colour with the spell, tapped as it is cast
+players 4
+bf 0 Mountain*5; Goblin Piker*2; Grizzly Bears
+bf 1 Air Elemental; Colossal Dreadmaw
+hand 0 Traitor's Roar
+do
+cast Traitor's Roar
+costs 0
+target Colossal Dreadmaw
+tapped Goblin Piker~1
+tapped Goblin Piker~2
+settle
+y
+target Air Elemental
+settle
+life 1 10
+=== conspire: creatures with summoning sickness may be tapped; a colourless one may not
+players 4
+bf 0 Mountain*3; Memnite*2
+hand 0 Giantbaiting
+do
+cast Giantbaiting
+settle
+count 0 Giant Warrior 1
+=== entwine: both modes in the order printed; one target spec each
+players 4
+bf 0 Forest*9
+hand 0 Tooth and Nail
+lib 0 Colossal Dreadmaw; Memnite; Forest*8
+do
+cast Tooth and Nail
+costs 0
+settle
+cards Colossal Dreadmaw; Memnite
+settle
+cards Colossal Dreadmaw; Memnite
+settle
+count 0 Colossal Dreadmaw 1
+count 0 Memnite 1
+taps 0 9
+=== entwine: Grab the Reins takes a creature and sacrifices it for its power
+players 4
+bf 0 Mountain*7
+bf 1 Colossal Dreadmaw
+hand 0 Grab the Reins
+do
+cast Grab the Reins
+costs 0
+target Colossal Dreadmaw
+target p2
+settle
+life 2 14
+zone gy 1 Colossal Dreadmaw
+=== entwine not paid: one mode alone
+players 4
+bf 0 Swamp*2; Memnite
+hand 0 Plunge into Darkness
+do
+cast Plunge into Darkness
+mode 0
+settle
+cards Memnite
+settle
+life 0 23
+zone gy 0 Memnite; Plunge into Darkness
+=== splice onto Arcane: the spliced card stays in hand and its text is added, revealed as the spell is cast
+players 4
+bf 0 Mountain*4
+hand 0 Glacial Ray*2
+do
+cast Glacial Ray
+costs 0
+target p1
+target p2
+settle
+life 1 18
+life 2 18
+zone hand 0 Glacial Ray
+zone gy 0 Glacial Ray
+=== splice onto instant or sorcery: Everdream onto a spell that is not Arcane draws and stays in the hand
+players 4
+bf 0 Mountain; Island*3
+hand 0 Lightning Bolt; Everdream
+do
+cast Lightning Bolt
+costs 0
+target p1
+settle
+life 1 17
+size hand 0 2
+zone gy 0 Lightning Bolt
+=== splice Desperate Ritual onto Desperate Ritual: six red, the second stays
+players 4
+bf 0 Mountain*4
+hand 0 Desperate Ritual*2
+do
+cast Desperate Ritual
+costs 0
+settle
+pool 0 RRRRRR
+zone hand 0 Desperate Ritual
+=== a spliced spell whose own target is gone resolves for the spliced one's
+players 4
+bf 0 Mountain*4
+bf 1 Memnite; Mountain
+hand 1 Shock
+hand 0 Glacial Ray*2
+do
+cast Glacial Ray
+costs 0
+target Memnite
+target p2
+pass
+cast Shock > Memnite
+settle
+life 2 18
+zone gy 0 Glacial Ray
+=== retrace: a land discarded, back to the graveyard and again
+players 4
+bf 0 Swamp*6
+gy 0 Syphon Life
+hand 0 Swamp*2; Memnite
+do
+cast Syphon Life
+cards Swamp
+target p1
+settle
+zone gy 0 Swamp; Syphon Life
+cast Syphon Life > p1
+settle
+life 1 16
+life 0 24
+=== retrace and flashback on the same card: either way
+players 4
+bf 0 Swamp*6; Lier, Disciple of the Drowned
+gy 0 Syphon Life
+hand 0 Swamp
+do
+cast Syphon Life
+opt Flashback
+target p1
+settle
+zone exile Syphon Life
+zone hand 0 Swamp
+=== bloodthirst: an opponent dealt damage this turn, any opponent, before the creature resolves
+players 4
+bf 0 Mountain*7
+hand 0 Skarrgan Firebird; Lightning Bolt
+do
+cast Lightning Bolt > p2
+settle
+cast Skarrgan Firebird
+settle
+pt Skarrgan Firebird 6/6
+=== bloodthirst: loss of life is no damage
+players 4
+bf 0 Mountain*6; Swamp*3
+hand 0 Skarrgan Firebird; Syphon Life
+do
+cast Syphon Life > p2
+settle
+cast Skarrgan Firebird
+settle
+pt Skarrgan Firebird 3/3
+=== Bloodlord of Vaasgoth gives a second bloodthirst to a Vampire spell
+players 4
+bf 0 Bloodlord of Vaasgoth; Swamp*5; Mountain
+hand 0 Bloodlord of Vaasgoth; Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+cast Bloodlord of Vaasgoth
+settle
+on Bloodlord of Vaasgoth~2 +1/+1 6
+=== prowl: a Rogue or Goblin dealt combat damage to a player this turn
+players 4
+bf 0 Goblin Piker; Swamp*3
+hand 0 Earwig Squad
+lib 1 Forest*5
+do
+until Att
+attack Goblin Piker>1
+until Main2
+cast Earwig Squad
+settle
+target p1
+settle
+cards Forest*3
+settle
+zone exile Forest*3
+taps 0 3
+=== prowl: the creature may have left since, its types as it dealt the damage count
+players 4
+bf 0 Goblin Piker; Swamp*3; Mountain
+hand 0 Earwig Squad; Shock
+do
+until Att
+attack Goblin Piker>1
+until Main2
+cast Shock > Goblin Piker
+settle
+can Earwig Squad
+=== prowl: damage of another player's Rogue is not mine
+players 4
+bf 0 Swamp*3
+bf 1 Goblin Piker
+hand 0 Earwig Squad
+do
+cannot Earwig Squad
+=== offering: a Rat sacrificed pays its mana cost off the Patron's, and it is cast at instant speed
+players 4
+bf 0 Swamp*6; Typhoid Rats
+hand 0 Patron of the Nezumi
+at 2 1 Main1
+do
+pass
+pass
+pass
+cast Patron of the Nezumi
+taps 0 6
+zone gy 0 Typhoid Rats
+settle
+count 0 Patron of the Nezumi 1
+=== offering pays colours too: {1}{U}{U} of a Moonfolk against {5}{U}{U}
+players 4
+bf 0 Island*3
+hand 0 Patron of the Moon
+do
+cannot Patron of the Moon
+=== gravestorm: the permanents that went to a graveyard this turn, tokens too, by whoever's hand
+players 4
+bf 0 Island*3; Swamp*4
+bf 1 Grizzly Bears*2
+hand 0 Follow the Bodies; Damnation
+do
+cast Damnation
+settle
+cast Follow the Bodies
+settle
+count 0 Clue 3
+=== epic: no more spells, a copy each upkeep that digs again
+players 4
+bf 0 Mountain*8
+hand 0 Undying Flames; Shock
+lib 0 Colossal Dreadmaw; Forest*20
+do
+cast Undying Flames > p1
+settle
+life 1 14
+cannot Shock
+until 5.Upkeep
+settle
+y
+target p2
+settle
+life 2 20
+cannot Shock
+zone gy 0 Undying Flames

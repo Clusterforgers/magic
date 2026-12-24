@@ -70,7 +70,8 @@ impl XCost {
                     return Some(XCost::Parts);
                 }
                 // A cleave, madness, foretell or freerunning cost may hold an `{X}` the mana cost lacks.
-                let symbols = u32::from(card.x_in_cost).max(ways::r283_keyword_x(state, *spell));
+                let symbols =
+                    u32::from(card.x_in_cost).max(ways::r283_keyword_x(state, player, *spell));
                 // "As an additional cost to cast this spell, waterbend {X}": each such part is an `{X}` of the spell.
                 let symbols = symbols.saturating_add(required::r109_waterbend_x(card));
                 // A kicker with `{X}` ("Kicker {X}") asks X once the spell is kicked; its X counts no other symbol.
@@ -143,7 +144,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     if work.choices.way.is_some_and(CastWay::replaces_cost)
         && ctx.needs.x != Some(XCost::Parts)
         && !matches!(ctx.needs.x, Some(XCost::R110Chosen { .. }))
-        && alternative_symbols(ctx, work.choices.way) == Some(0)
+        && alternative_symbols(ctx, work.choices) == Some(0)
         && (super::optional::chosen_x(ctx, work.choices) == 0 || cle_has_own_x(ctx))
         && parts::most(ctx, work.choices).is_none()
     {
@@ -158,7 +159,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             .state
             .object(*spell)
             .is_some_and(|card| card.card().x_in_cost == 0)
-        && ways::r283_keyword_x(ctx.state, *spell) > 0
+        && ways::r283_keyword_x(ctx.state, ctx.player, *spell) > 0
         && ctx.needs.x != Some(XCost::Parts)
     {
         work.choices.x = Some(0);
@@ -261,7 +262,7 @@ fn at_zero(ctx: &Ctx<'_>, choices: &Choices) -> Option<ManaCost> {
 fn per_x(ctx: &Ctx<'_>, choices: &Choices) -> u32 {
     match &ctx.needs.x {
         Some(XCost::Mana { symbols }) => {
-            alternative_symbols(ctx, choices.way).unwrap_or(*symbols)
+            alternative_symbols(ctx, choices).unwrap_or(*symbols)
                 + super::optional::chosen_x(ctx, choices)
         }
         _ => 0,
@@ -455,7 +456,13 @@ pub(super) fn least_x(ctx: &Ctx<'_>, choices: &Choices) -> u32 {
 fn least_x_chosen(ctx: &Ctx<'_>, choices: &Choices) -> u32 {
     let Some(Ability::Activated { cost, .. }) = ctx.ability else {
         // "If you cast this spell this way, X can't be 0." sets the least X of a way (`ways::r115_way_least_x`).
-        let way = ways::r115_way_least_x(ctx.state, ctx.source, choices.way);
+        let way = ways::r115_way_least_x(
+            ctx.state,
+            ctx.player,
+            ctx.source,
+            choices.way,
+            choices.cost_variant(),
+        );
         return super::optional::chosen_least_x(ctx, choices)
             .max(way)
             .max(r107_spell_least_x(ctx));
@@ -562,12 +569,12 @@ pub(super) fn remembered(waiting: &PendingTrigger) -> Option<u32> {
 
 /// How many `{X}` the alternative cost of the spell holds when it is cast that way: `None` for the printed cost, which
 /// has the `{X}` of the card.
-fn alternative_symbols(ctx: &Ctx<'_>, way: Option<CastWay>) -> Option<u32> {
-    let (What::Spell(spell), Some(way)) = (ctx.what, way) else {
+fn alternative_symbols(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
+    let (What::Spell(spell), Some(way)) = (ctx.what, choices.way) else {
         return None;
     };
     way.replaces_cost()
-        .then(|| ways::alternative_x(ctx.state, *spell, way))
+        .then(|| ways::alternative_x(ctx.state, ctx.player, *spell, way, choices.cost_variant()))
 }
 
 /// The color "Spend only black mana on X" asks of the mana paid for X, if any: a part of the cost of an activated

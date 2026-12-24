@@ -59,18 +59,18 @@
                 }
               },
               {
-                "Continuous": {
-                  "affected": { "Arrived": { "of": { "Bound": "auras" }, "zone": "Battlefield" } },
-                  "mods": [
-                    {
-                      "GrantAbility": {
-                        "Replacement": {
-                          "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
-                          "by": { "MoveTo": "Exile" }
+                "Shield": {
+                  "when": {
+                    "ZoneChange": {
+                      "what": [
+                        {
+                          "Is": { "Arrived": { "of": { "Bound": "auras" }, "zone": "Battlefield" } }
                         }
-                      }
+                      ],
+                      "from": "Battlefield"
                     }
-                  ],
+                  },
+                  "by": { "MoveTo": "Exile" },
                   "duration": "Forever"
                 }
               }

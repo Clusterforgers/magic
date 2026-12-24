@@ -1,0 +1,227 @@
+=== Paradox Haze: a suspended card loses a counter in each upkeep
+players 4
+bf 0 Mountain*3; Island*3
+hand 0 Pardic Dragon; Paradox Haze
+do
+cast Paradox Haze > p0
+settle
+suspend Pardic Dragon
+until 5.Upkeep
+order 0,1
+settle
+on exile:Pardic Dragon time 1
+pass
+pass
+pass
+pass
+settle
+y
+settle
+is Pardic Dragon Haste
+=== Obeka, Splitter of Seconds: the added upkeeps take the vanishing counters
+players 4
+bf 0 Obeka, Splitter of Seconds; Mountain*2
+hand 0 Keldon Marauders
+do
+cast Keldon Marauders
+settle
+target p1
+settle
+until Att
+attack Obeka, Splitter of Seconds>1
+until Dmg
+settle
+until Upkeep
+settle
+pass
+pass
+pass
+pass
+settle
+target p1
+settle
+count 0 Keldon Marauders 0
+life 1 16
+=== Sundial of the Infinite: the exile of unearth is skipped, the creature stays and leaves for exile only
+players 4
+bf 0 Sundial of the Infinite; Mountain; Swamp*2
+gy 0 Dregscape Zombie
+do
+act Dregscape Zombie
+settle
+until End
+act Sundial of the Infinite
+settle
+until 5.Main1
+count 0 Dregscape Zombie 1
+=== Sundial of the Infinite in answer to evoke's sacrifice: the creature stays
+players 4
+bf 0 Sundial of the Infinite; Island*3; Swamp
+hand 0 Mulldrifter
+do
+cast Mulldrifter
+pass
+pass
+pass
+pass
+order 0,1
+stack 2
+act Sundial of the Infinite
+settle
+until 2.Main1
+count 0 Mulldrifter 1
+=== Zhulodok: cascade twice for a colourless spell of seven from the hand
+players 4
+bf 0 Zhulodok, Void Gorger; Wastes*8
+lib 0 Memnite; Forest; Ornithopter; Forest*4
+hand 0 Ulamog's Crusher
+do
+cast Ulamog's Crusher
+stack 3
+settle
+y
+settle
+y
+settle
+count 0 Memnite 1
+count 0 Ornithopter 1
+count 0 Ulamog's Crusher 1
+=== Averna: a land among the cards of a cascade, onto the battlefield tapped
+players 4
+bf 0 Averna, the Chaos Bloom; Forest*3; Mountain
+lib 0 Island; Memnite; Forest*4
+hand 0 Bloodbraid Elf
+do
+cast Bloodbraid Elf
+settle
+cards Island
+settle
+y
+settle
+tapped Island
+count 0 Memnite 1
+count 0 Bloodbraid Elf 1
+=== Yidris: cascade for the spells from the hand this turn alone
+players 4
+bf 0 Yidris, Maelstrom Wielder; Mountain*2
+lib 0 Forest; Memnite; Forest*6
+hand 0 Shock
+do
+until Att
+attack Yidris, Maelstrom Wielder>1
+until Main2
+cast Shock > p1
+stack 2
+settle
+y
+settle
+count 0 Memnite 1
+life 1 13
+=== Aeve: the storm copies become tokens, each counts the Oozes there as it enters
+players 4
+bf 0 Forest*6; Mountain
+hand 0 Shock; Aeve, Progenitor Ooze
+do
+cast Shock > p1
+settle
+cast Aeve, Progenitor Ooze
+settle
+count 0 Aeve, Progenitor Ooze 2
+=== Kaervek's Torch: a counterspell for it costs two more
+players 4
+bf 0 Mountain*3
+bf 1 Island*3
+hand 0 Kaervek's Torch
+hand 1 Counterspell
+do
+cast Kaervek's Torch
+num 2
+target p1
+pass
+cannot Counterspell
+settle
+life 1 18
+=== Fury Charm takes two counters off a vanishing creature: sacrificed at once, one trigger
+players 4
+bf 0 Mountain*4
+hand 0 Keldon Marauders; Fury Charm
+do
+cast Keldon Marauders
+settle
+target p1
+settle
+cast Fury Charm
+mode 2
+target Keldon Marauders
+pass
+pass
+pass
+pass
+stack 1
+settle
+target p1
+settle
+count 0 Keldon Marauders 0
+life 1 18
+=== The Tenth Doctor: a card exiled in the attack gains suspend and is cast three upkeeps later
+players 4
+bf 0 The Tenth Doctor
+lib 0 Forest; Hill Giant; Forest*12
+do
+until Att
+attack The Tenth Doctor>1
+settle
+on exile:Hill Giant time 3
+until 13.Upkeep
+settle
+y
+settle
+is Hill Giant Haste
+count 0 Hill Giant 1
+=== The Tenth Doctor's time travel on a card with suspend and a vanishing creature
+players 4
+bf 0 The Tenth Doctor; Island*9; Mountain*3
+hand 0 Rift Bolt; Keldon Marauders
+do
+suspend Rift Bolt
+cast Keldon Marauders
+settle
+target p1
+settle
+act The Tenth Doctor
+settle
+cards Rift Bolt
+cards Keldon Marauders
+cards -
+cards Keldon Marauders
+settle
+cards -
+settle
+count 0 Keldon Marauders 1
+on Keldon Marauders time 0
+zone exile Rift Bolt
+=== Jhoira's Timebug removes the last counter of a suspended creature in its owner's main phase
+players 4
+bf 0 Jhoira's Timebug; Plains*2; Mountain
+hand 0 Rift Bolt
+do
+suspend Rift Bolt
+act Jhoira's Timebug
+target exile:Rift Bolt
+settle
+y
+opt first
+settle
+y
+target p1
+settle
+life 1 17
+=== Vampire Hexmage on a permanent with fade counters: no counter to remove in the upkeep, sacrificed
+players 4
+bf 0 Vampire Hexmage; Forest*4
+hand 0 Blastoderm
+do
+cast Blastoderm
+settle
+until 5.Main1
+on Blastoderm fade 2

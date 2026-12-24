@@ -55,7 +55,7 @@ pub(super) fn counters_are(kind: &CounterKind, op: Cmp, to: i32) -> Condition {
 
 impl KeywordRules for Vanishing {
     /// The upkeep trigger asks for a time counter on the permanent when it is put on the stack and as it resolves; the
-    /// sacrifice follows the removal of the last, whatever removes it, and asks for none left as it resolves.
+    /// sacrifice follows the removal of the last, whatever removes it: a counter put on later does not stop it.
     fn adds_abilities(&self, keyword: &Keyword) -> Vec<Ability> {
         let Keyword::Vanishing(count) = keyword else {
             return Vec::new();
@@ -80,7 +80,11 @@ impl KeywordRules for Vanishing {
                 what: Selector::this(),
                 counter: Some(time.clone()),
             },
-            intervening_if: Some(counters_are(&time, Cmp::Eq, 0)),
+            intervening_if: Some(Condition::AtTrigger(Box::new(counters_are(
+                &time,
+                Cmp::Eq,
+                0,
+            )))),
             limit: None,
             from: ZoneKind::Battlefield,
             targets: Vec::new(),

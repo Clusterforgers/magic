@@ -1,0 +1,511 @@
+=== Increasing Savagery cast from the graveyard: ten counters
+players 4
+bf 0 Forest*8; Memnite
+gy 0 Increasing Savagery
+do
+cast Increasing Savagery > Memnite
+settle
+pt Memnite 11/11
+zone exile Increasing Savagery
+=== The Final Days by flashback: a Horror for each creature card, the spell itself no creature
+players 4
+bf 0 Swamp*6
+gy 0 The Final Days; Grizzly Bears; Memnite; Hill Giant; Forest
+do
+cast The Final Days
+settle
+count 0 Horror 3
+=== Increasing Ambition flashed back by Snapcaster for its mana cost: it was cast from the graveyard all the same
+players 4
+bf 0 Swamp*5; Island*2
+gy 0 Increasing Ambition
+hand 0 Snapcaster Mage
+lib 0 Memnite; Shock; Forest*3
+do
+cast Snapcaster Mage
+settle
+target Increasing Ambition
+settle
+cast Increasing Ambition
+settle
+cards Memnite; Shock
+settle
+zone hand 0 Memnite; Shock
+=== Galvanic Relay under storm: a card for each copy, playable in the next turn alone
+players 4
+bf 0 Mountain*4
+lib 0 Memnite; Ornithopter; Forest*4
+hand 0 Shock; Galvanic Relay
+do
+cast Shock > p1
+settle
+cast Galvanic Relay
+settle
+zone exile Memnite; Ornithopter
+cannot Memnite
+until 5.Upkeep
+order 0,1
+until 5.Main1
+cast Memnite
+settle
+cast Ornithopter
+settle
+count 0 Ornithopter 1
+=== Mordor on the March under storm: each copy exiles a creature card and makes its token
+players 4
+bf 0 Mountain*3; Swamp*3
+gy 0 Hill Giant; Grizzly Bears
+hand 0 Shock; Mordor on the March
+do
+cast Shock > p1
+settle
+cast Mordor on the March
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+count 0 Grizzly Bears 1
+is Hill Giant Haste
+until End
+settle
+count 0 Hill Giant 0
+count 0 Grizzly Bears 0
+=== Fiery Encore under storm: the damage of each is by the card discarded for it
+players 4
+bf 0 Mountain*6
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Shock; Fiery Encore; Ulamog's Crusher; Bloodbraid Elf
+do
+cast Shock > p1
+settle
+cast Fiery Encore
+settle
+cards Ulamog's Crusher
+target Hill Giant
+settle
+cards Bloodbraid Elf
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+count 1 Hill Giant 0
+=== Sudden Substitution: a spell and a creature change hands, no answer possible
+players 4
+bf 0 Island*4; Memnite
+bf 1 Mountain; Hill Giant
+hand 0 Sudden Substitution
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > Memnite
+pass
+pass
+pass
+cast Sudden Substitution
+target Lightning Bolt
+target Memnite
+settle
+y
+target Hill Giant
+settle
+count 1 Memnite 1
+count 1 Hill Giant 0
+zone gy 0 Sudden Substitution
+=== Sudden Substitution on a spell and a creature of one player: nothing changes hands, that player keeps the choice
+players 4
+bf 0 Island*4; Memnite
+bf 1 Mountain; Hill Giant
+hand 0 Sudden Substitution
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > Memnite
+pass
+pass
+pass
+cast Sudden Substitution
+target Lightning Bolt
+target Hill Giant
+pass
+pass
+pass
+pass
+n
+settle
+count 1 Hill Giant 1
+count 0 Memnite 0
+=== Moss-Pit Skeleton: any +1/+1 counters bring it on top from the graveyard, unearthed kicker or not
+players 4
+bf 0 Swamp*2; Forest*4; Young Wolf; Mountain
+gy 0 Moss-Pit Skeleton
+hand 0 Shock
+do
+cast Shock > Young Wolf
+settle
+y
+settle
+until 5.Main1
+zone hand 0 Moss-Pit Skeleton
+=== Skyclave Shade: landfall lets the graveyard card be cast, kicked too
+players 4
+bf 0 Swamp*4
+gy 0 Skyclave Shade
+hand 0 Swamp
+do
+cannot Skyclave Shade
+land Swamp
+settle
+cast Skyclave Shade
+costs 0
+settle
+pt Skyclave Shade 5/3
+=== Valakut Exploration: what was not played goes to the graveyard, each opponent takes one for each
+players 4
+bf 0 Valakut Exploration
+lib 0 Hill Giant; Forest*4
+hand 0 Mountain
+do
+land Mountain
+settle
+zone exile Hill Giant
+until End
+settle
+zone gy 0 Hill Giant
+life 1 19
+life 3 19
+=== Tidal Control: any player may pay two life to counter a red or green spell
+players 4
+bf 0 Tidal Control
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > p0
+pass
+pass
+act Tidal Control
+target Shock
+settle
+life 3 18
+life 0 20
+zone gy 1 Shock
+=== Illusionary Presence: the upkeep is paid and the landwalk chosen lasts the turn
+players 4
+bf 0 Illusionary Presence; Island*2
+bf 1 Forest; Grizzly Bears
+do
+until 5.Upkeep
+settle
+opt Forest
+settle
+y
+settle
+until 5.Att
+attack Illusionary Presence>1
+until 5.Blk
+refuse block Grizzly Bears>Illusionary Presence
+until 5.Main2
+life 1 18
+count 0 Illusionary Presence 1
+=== Noble Quarry bestowed: every creature able to block the bearer does
+players 4
+bf 0 Forest*6; Hill Giant
+bf 1 Grizzly Bears; Memnite
+hand 0 Noble Quarry
+do
+cast Noble Quarry
+opt Bestow
+target Hill Giant
+settle
+pt Hill Giant 4/4
+until Att
+attack Hill Giant>1
+until Blk
+refuse block Grizzly Bears>Hill Giant
+block Grizzly Bears>Hill Giant; Memnite>Hill Giant
+=== Spiteful Returned bestowed: the bearer's attack costs two life; as a creature its own
+players 4
+bf 0 Swamp*4; Memnite
+hand 0 Spiteful Returned
+do
+cast Spiteful Returned
+opt Bestow
+target Memnite
+settle
+until Att
+attack Memnite>1
+settle
+life 1 18
+until Main2
+life 1 16
+=== Urza's Rage kicked: ten that cannot be prevented, and it cannot be countered
+players 4
+bf 0 Mountain*12
+bf 1 Island*2; Lymph Sliver
+hand 0 Urza's Rage
+hand 1 Counterspell
+do
+cast Urza's Rage
+costs 0
+target p1
+pass
+cast Counterspell > Urza's Rage
+settle
+life 1 10
+=== Zethi multikicked: the instants exiled with kick counters are copied with each attack
+players 4
+bf 0 Island*3; Plains; Mountain*2
+gy 0 Lightning Bolt; Shock
+hand 0 Zethi, Arcane Blademaster
+do
+cast Zethi, Arcane Blademaster
+num 2
+settle
+target Lightning Bolt; Shock
+settle
+zone exile Lightning Bolt; Shock
+until 5.Att
+attack Zethi, Arcane Blademaster>1
+settle
+cards Lightning Bolt
+target p1
+cards Shock
+target p1
+settle
+life 1 15
+zone exile Lightning Bolt; Shock
+=== Kadena's Silencer turned up counters the abilities of the opponents, not the spells
+players 4
+bf 0 Island*5
+bf 1 Goblin Bombardment; Memnite; Mountain
+hand 0 Kadena's Silencer
+hand 1 Shock
+do
+cast Kadena's Silencer
+opt face down
+settle
+pass
+act Goblin Bombardment
+target p0
+pass
+pass
+pass
+faceup Kadena's Silencer
+settle
+life 0 20
+on Kadena's Silencer +1/+1 1
+=== Serpentine Basilisk: the creature it damaged is destroyed at end of combat, itself long dead
+players 4
+bf 0 Serpentine Basilisk
+bf 1 Lymph Sliver
+do
+until Att
+attack Serpentine Basilisk>1
+until Blk
+block Lymph Sliver>Serpentine Basilisk
+until Main2
+count 1 Lymph Sliver 0
+=== Weathered Bodyguards: the damage of the unblocked goes to it while it is untapped
+players 4
+bf 0 Weathered Bodyguards
+bf 1 Hill Giant; Memnite
+do
+until 2.Att
+attack Hill Giant>0; Memnite>0
+until Main2
+life 0 20
+damaged Weathered Bodyguards 4
+=== Thousand-Faced Shadow by ninjutsu copies another attacker, tapped and attacking
+players 4
+bf 0 Memnite; Hill Giant; Island*4
+hand 0 Thousand-Faced Shadow
+do
+until Att
+attack Memnite>1; Hill Giant>1
+until Blk
+act Thousand-Faced Shadow
+settle
+cards Memnite
+settle
+target Hill Giant
+settle
+opt PlayerId(1)
+settle
+count 0 Hill Giant 2
+until Main2
+life 1 13
+=== Telim'Tor: each attacker with flanking grows, given flanking counts
+players 4
+bf 0 Telim'Tor; Cavalry Master; Memnite
+do
+until Att
+attack Telim'Tor>1; Cavalry Master>1; Memnite>1
+settle
+pt Telim'Tor 3/3
+pt Memnite 1/1
+=== Ria Ivor: the damage prevented becomes Mites, by battle cry one more
+players 4
+bf 0 Ria Ivor, Bane of Bladehold; Hill Giant
+do
+until Begin
+settle
+target Hill Giant
+settle
+until Att
+attack Ria Ivor, Bane of Bladehold>1; Hill Giant>1
+settle
+until Main2
+life 1 17
+count 0 Phyrexian Mite 4
+=== Wurmquake by flashback: X is the ten mana spent
+players 4
+bf 0 Forest*10
+gy 0 Wurmquake
+do
+cast Wurmquake
+settle
+pt Phyrexian Wurm 10/10
+count 0 Phyrexian Wurm 1
+=== Memory Deluge by flashback looks at seven, for nothing at none
+players 4
+bf 0 Island*7
+gy 0 Memory Deluge
+do
+cast Memory Deluge
+settle
+cards Forest*2
+settle
+zone hand 0 Forest*2
+zone exile Memory Deluge
+=== Seize the Storm: the token counts itself among the flashback cards in exile
+players 4
+bf 0 Mountain*7
+gy 0 Seize the Storm; Shock; Lightning Bolt
+do
+cast Seize the Storm
+settle
+pt Elemental 3/3
+=== Corrosion: the rust counters stay for the next upkeep
+players 4
+bf 0 Corrosion; Swamp; Mountain
+bf 1 Memnite; Sol Ring; Loxodon Warhammer
+do
+until 5.Upkeep
+order 0,1
+target p1
+settle
+y
+settle
+on Loxodon Warhammer rust 1
+count 1 Memnite 0
+count 1 Sol Ring 0
+=== Gibbering Descent: hellbent skips the upkeep, its trigger does not come for that player
+players 4
+bf 0 Gibbering Descent
+hand 1 Forest
+do
+until 2.Main1
+settle
+life 1 19
+until 5.Main1
+life 0 20
+count 0 Gibbering Descent 1
+=== Reality Scramble by retrace: the permanent goes to the bottom, a card of its type comes
+players 4
+bf 0 Mountain*4; Memnite
+gy 0 Reality Scramble
+hand 0 Forest
+lib 0 Forest; Hill Giant; Forest*4
+do
+cast Reality Scramble > Memnite
+settle
+count 0 Hill Giant 1
+zone gy 0 Forest; Reality Scramble
+=== Spell Contortion multikicked: a card for each time
+players 4
+bf 0 Mountain
+bf 1 Island*7
+hand 0 Shock
+hand 1 Spell Contortion
+do
+cast Shock > p1
+pass
+cast Spell Contortion
+num 2
+target Shock
+settle
+n
+settle
+life 1 20
+zone hand 1 Forest*2
+=== Brand of Ill Omen: the enchanted creature's controller casts no creature spell, the upkeep is its own controller's
+players 4
+bf 0 Mountain*4
+bf 1 Hill Giant
+hand 0 Brand of Ill Omen
+hand 1 Memnite
+do
+cast Brand of Ill Omen > Hill Giant
+settle
+until 2.Main1
+cannot Memnite
+until 5.Upkeep
+settle
+n
+settle
+until 6.Main1
+can Memnite
+=== Akroma's Blessing cycled away or cast: protection from the colour chosen for the creatures there
+players 4
+bf 0 Plains*3; Memnite; Grizzly Bears
+bf 1 Mountain*2
+hand 0 Akroma's Blessing
+hand 1 Lightning Bolt; Shock
+do
+cast Akroma's Blessing
+settle
+opt Red
+settle
+pass
+refuse cast Lightning Bolt > Memnite
+target p0
+settle
+life 0 17
+=== Barbarian Guides: snow landwalk of the type chosen, the snow lands alone count
+players 4
+bf 0 Barbarian Guides; Memnite; Mountain*3
+bf 1 Snow-Covered Forest; Hill Giant
+bf 2 Forest; Grizzly Bears
+do
+act Barbarian Guides
+target Memnite
+settle
+opt Forest
+settle
+until Att
+attack Memnite>1
+until Blk
+refuse block Hill Giant>Memnite
+until Main2
+life 1 19
+until End
+settle
+count 0 Memnite 0
+=== Mondo Gecko: hexproof from the colour it became
+players 4
+bf 0 Mondo Gecko; Forest*2
+bf 1 Mountain*2; Island
+hand 0 Memnite
+hand 1 Shock; Unsummon
+do
+act Mondo Gecko
+settle
+opt Red
+settle
+pass
+refuse cast Shock > Mondo Gecko
+target p0
+settle
+pass
+cast Unsummon > Mondo Gecko
+settle
+count 0 Mondo Gecko 0

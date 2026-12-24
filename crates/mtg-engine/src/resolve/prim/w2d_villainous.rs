@@ -17,6 +17,25 @@ use crate::wording;
 /// How an option is offered: what its effects do as a card says it (the prompt wording of a short effect, else the
 /// card's own sentence), or its place when there are no words for them.
 pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
+    let said = mp5_said(effects);
+    let effects = said.as_slice();
+    // The cost of a cumulative upkeep: "Add {R}, once for each counter".
+    if let [
+        Effect::RepeatWhile {
+            effects,
+            times: Some(mtg_cards::value::Amount::Counters { .. }),
+            ask: None,
+            ..
+        },
+    ] = effects
+    {
+        return match w2d_label(effects, fallback) {
+            ChoiceOption::Label(text) if text != fallback => {
+                ChoiceOption::Label(format!("{text}, once for each counter"))
+            }
+            other => other,
+        };
+    }
     let asked = wording::may(effects);
     let sentence = || {
         let spell = |effects: Vec<Effect>| {
@@ -45,6 +64,15 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
     })
 }
 
+/// The effects a player reads: the entries for the log that something was done (`Effect::Performed`) say nothing.
+fn mp5_said(effects: &[Effect]) -> Vec<Effect> {
+    effects
+        .iter()
+        .filter(|effect| !matches!(effect, Effect::Performed { .. }))
+        .cloned()
+        .collect()
+}
+
 /// The option as `player` is offered it: from their side when another player's effect asks them (`chooser_words`).
 pub(super) fn w2d_option(
     cx: &Cx<'_>,
@@ -57,7 +85,8 @@ pub(super) fn w2d_option(
     }
     match w2d_label(effects, fallback) {
         ChoiceOption::Label(text) => {
-            ChoiceOption::Label(super::chooser_words::quoted(cx, player, &text))
+            let said = super::chooser_words::quoted(cx, player, &text);
+            ChoiceOption::Label(said.replace('~', &super::chooser_words::source_name(cx)))
         }
         other => other,
     }
