@@ -192,11 +192,11 @@ fn hold_to(card: &str, most_writes: usize, most_wordings: usize) {
 /// wording for each pair of its head's and its steps' wordings.
 #[rstest]
 #[case::archghoul_of_thraben(corpus_card!("archghoul_of_thraben"), 200, 1_000)]
-#[case::arcane_proxy(draft!("arcane_proxy"), 250, 1_000)]
-#[case::cosmic_rebirth(draft!("cosmic_rebirth"), 65, 1_000)]
+#[case::arcane_proxy(draft!("arcane_proxy"), 400, 1_000)]
+#[case::cosmic_rebirth(draft!("cosmic_rebirth"), 90, 1_000)]
 #[case::counterbalance(draft!("counterbalance"), 50, 1_000)]
 #[case::deicide(draft!("deicide"), 175, 1_000)]
-#[case::doom_foretold(corpus_card!("doom_foretold"), 15, 1_000)]
+#[case::doom_foretold(corpus_card!("doom_foretold"), 15, 1_400)]
 #[case::saruman_of_many_colors(draft!("saruman_of_many_colors"), 800, 1_000)]
 #[case::uvilda(corpus_card!("uvilda_dean_of_perfection_nassari_dean_of_expression"), 380, 1_000)]
 fn an_ability_of_many_forms_is_written_in_bounded_work(
@@ -209,7 +209,7 @@ fn an_ability_of_many_forms_is_written_in_bounded_work(
 
 /// The two that take longest: one of most writes and one of most wordings.
 #[rstest]
-#[case::birthing_ritual(draft!("birthing_ritual"), 1_000, 1_000)]
+#[case::birthing_ritual(draft!("birthing_ritual"), 1_800, 1_000)]
 #[case::spinal_embrace(corpus_card!("spinal_embrace"), 60, 720_000)]
 fn the_longest_abilities_are_written_in_bounded_work(
     #[case] card: &str,

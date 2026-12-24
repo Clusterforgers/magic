@@ -3697,6 +3697,7 @@ Yidaro, Wandering Monster
 Yidris, Maelstrom Wielder
 Yisan, the Wanderer Bard
 You Cannot Pass!
+You Find a Cursed Idol
 Young Wolf
 Youthful Valkyrie
 Yume, Chronicler of Valor

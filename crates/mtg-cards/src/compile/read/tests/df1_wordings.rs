@@ -285,12 +285,35 @@ fn df1_two_rules_of_one_time_read_as_one(
 
 /// An ability no other writer words stays unworded: a clause the print does not use would read as other text.
 #[rstest]
-#[case::and_or_colors(r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":{"Target":0}}]},"mods":["CantBlock"],"duration":"UntilEndOfTurn"}},{"DealDamage":{"to":{"Each":[{"Type":"Creature"},{"AnyOf":[{"Color":"White"},{"Color":"Blue"}]},{"ControlledBy":{"Target":0}}]},"amount":1}}]}}"#)]
 #[case::historic(r#"{"Static":{"affected":"This","mods":[{"AddKeyword":"Indestructible"}],"condition":{"Compare":{"left":{"Count":[{"AnyOf":[{"Type":"Artifact"},{"Supertype":"Legendary"},{"Subtype":"Saga"}]},{"OwnedBy":"You"},{"In":"Graveyard"}]},"op":"Ge","right":4}}}}"#)]
-#[case::taxed_spells(r#"{"CostModifier":{"applies_to":["Spell",{"Type":"Creature"},{"AnyOf":[{"Color":"Red"},{"Color":"Green"}]}],"change":"Increase","mana":"{1}"}}"#)]
-#[case::damage_to_two_colors(r#"{"Spell":{"effects":[{"DealDamage":{"to":{"Each":[{"Type":"Creature"},{"AnyOf":[{"Color":"White"},{"Color":"Blue"}]}]},"amount":1}}]}}"#)]
 fn df1_unworded_abilities_stay_unworded(#[case] json: &str) {
     assert_eq!(written_variants(&ability(json)), Vec::<String>::new());
+}
+
+/// A union of two colors is said before the noun, never of both colors at once.
+#[rstest]
+#[case::and_or_colors(
+    r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":{"Target":0}}]},"mods":["CantBlock"],"duration":"UntilEndOfTurn"}},{"DealDamage":{"to":{"Each":[{"Type":"Creature"},{"AnyOf":[{"Color":"White"},{"Color":"Blue"}]},{"ControlledBy":{"Target":0}}]},"amount":1}}]}}"#,
+    "Creatures target player controls can't block this turn. ~ deals 1 damage to each white and/or blue creature that player controls.",
+    "Creatures target player controls can't block this turn. ~ deals 1 damage to each white and/or blue creature."
+)]
+#[case::taxed_spells(
+    r#"{"CostModifier":{"applies_to":["Spell",{"Type":"Creature"},{"AnyOf":[{"Color":"Red"},{"Color":"Green"}]}],"change":"Increase","mana":"{1}"}}"#,
+    "Red and/or green creature spells cost {1} more to cast.",
+    "Red and green creature spells cost {1} more to cast."
+)]
+#[case::damage_to_two_colors(
+    r#"{"Spell":{"effects":[{"DealDamage":{"to":{"Each":[{"Type":"Creature"},{"AnyOf":[{"Color":"White"},{"Color":"Blue"}]}]},"amount":1}}]}}"#,
+    "~ deals 1 damage to each white and/or blue creature.",
+    "~ deals 1 damage to each white and/or black creature."
+)]
+fn df1_a_union_of_two_colors_reads_as_printed(
+    #[case] json: &str,
+    #[case] printed: &str,
+    #[case] refused: &str,
+) {
+    assert!(df1_written(json, printed), "{printed}");
+    assert!(!df1_written(json, refused), "{refused}");
 }
 
 const DF1_COLORED: &str = r#"{"Loyalty":{"cost":"MinusX","effects":[{"Exile":{"what":{"Each":[{"Not":"Colorless"},{"Compare":{"stat":"ManaValue","op":"Le","to":"X"}}]}}}]}}"#;
