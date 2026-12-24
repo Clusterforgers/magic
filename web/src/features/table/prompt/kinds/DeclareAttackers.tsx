@@ -1,5 +1,5 @@
 import { anchor } from '@/features/learn/anchors'
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Check, Eraser, Link2, Swords, Unlink, UsersRound, X, Zap } from 'lucide-react'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import type { AttackerOption, AttackTarget, ObjectId, PlayerId } from '@/protocol/generated'
@@ -30,6 +30,7 @@ import { PromptLayout } from '../PromptLayout'
 import { ForecastTotal } from '../../combat/ForecastTotal'
 import { PreviewOutcome } from '../PreviewOutcome'
 import type { PromptComponent } from '../types'
+import { ChoiceOverlayContext } from '../choiceOverlay'
 import { usePrimaryKey } from '../usePrimaryKey'
 import { useObjects, useTargetNames } from '../useCombatNames'
 import { brokenJoins, joinWords } from '../r286Joins'
@@ -408,6 +409,8 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
               : several && aim !== undefined
                 ? `Click a creature, then what it attacks (${names.short(aim)} until then).`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
+  // A phone's bar holds the short word beside the other buttons, so the answer keeps its row; the sentence has the number.
+  const phone = useContext(ChoiceOverlayContext)?.phone === true
   // Nothing attacks yet: the button that confirms puts everyone in the attack instead.
   const nothing = declared.length === 0
   // With no creature that may attack only No attack is left to press.
@@ -572,7 +575,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           icon={nothing ? Swords : Check}
           label={nothing ? 'Attack with all' : 'Confirm attack'}
           {...(nothing ? ATTACK_ALL : anchor('attack.confirm'))}
-          word={nothing ? 'Attack with all' : `Attack with ${declared.length}`}
+          word={nothing ? 'Attack with all' : phone ? 'Attack' : `Attack with ${declared.length}`}
           keepWord
           disabled={!nothing && brokenJoins(options.joins, declaredIds).length > 0}
           onClick={nothing ? attackWithAll : confirm}
