@@ -26,11 +26,7 @@ export function AlwaysAnswer({ ability, noYes, onAlways }: AlwaysAnswerProps) {
     onAlways(yes)
   }
   return (
-    <div
-      data-slot="always-answer"
-      title="For the rest of the game"
-      className="flex items-center gap-1"
-    >
+    <div data-slot="always-answer" title="For the rest of the game" className="flex items-center gap-1">
       <span className="contents">
         <Button
           size="sm"

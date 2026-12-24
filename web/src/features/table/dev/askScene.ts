@@ -1,6 +1,6 @@
 /**
  * The decisions the Stack column explains, on a board of their own: `?prompt=ask-may` (a "you may" of one trigger),
- * `ask-chain` and `ask-chain-first` (a run of three triggers), `ask-order` (four triggers to order), `ask-pay` and
+ * `ask-chain` and `ask-chain-first` (a run of three triggers), `ask-order` (four triggers to order), `ask-equal` (six, some equal), `ask-pay` and
  * `ask-pay-paid` (a cost with two-colour lands and a Signet), `ask-departed` (the source has left the battlefield),
  * `ask-fight` (the second of two targets worded alike), `ask-charm` (the target of the second mode, after a dash
  * and bullets), `ask-path` (Path to Exile on the viewer's commander asks its controller's "may search") and
@@ -369,6 +369,15 @@ function orderOf(fixture: Fixture): PendingDecision {
   return { id: 1, decision: { player: fixture.view.viewer, kind: { OrderTriggers: { triggers } } } }
 }
 
+/** Six triggers of which the first two sources triggered three and two times. */
+function equalOf(fixture: Fixture): PendingDecision {
+  const pending = orderOf(fixture)
+  const { kind } = pending.decision
+  const one = typeof kind === 'object' && 'OrderTriggers' in kind ? kind.OrderTriggers.triggers : []
+  const triggers = [0, 1, 0, 2, 1, 0].flatMap((place) => one[place] ?? [])
+  return { ...pending, decision: { ...pending.decision, kind: { OrderTriggers: { triggers } } } }
+}
+
 /** Paying {2}{W}{U} for Brago with a Plains, an Island, two lands of either colour and a Signet. */
 function payOf(fixture: Fixture): PendingDecision {
   const { view } = fixture
@@ -499,6 +508,7 @@ export const ASK_TABLES: Record<string, (fixture: Fixture) => Fixture> = {
   // The first of the three has resolved: two are left, the asking one on top.
   'ask-chain': (fixture) => scene(fixture, { triggers: [...CHAIN.slice(1)].reverse() }).fixture,
   'ask-order': (fixture) => scene(fixture, { triggers: [] }).fixture,
+  'ask-equal': (fixture) => scene(fixture, { triggers: [] }).fixture,
   'ask-pay': (fixture) => scene(fixture, { spell: true }).fixture,
   'ask-fight': (fixture) => scene(fixture, { spell: true, name: 'Prey Upon' }).fixture,
   'ask-charm': (fixture) => scene(fixture, { spell: true, name: 'Orzhov Charm' }).fixture,
@@ -530,6 +540,7 @@ export const ASK_PROMPTS: Record<string, (fixture: Fixture) => PendingDecision> 
   'ask-chain-first': (fixture) => mayOf(fixture, "Soul's Attendant", { index: 1, order: CHAIN }),
   'ask-chain': (fixture) => mayOf(fixture, 'Suture Priest', { index: 2, order: CHAIN }),
   'ask-order': orderOf,
+  'ask-equal': equalOf,
   'ask-pay': payOf,
   'ask-fight': (fixture) => targetOf(fixture, 'Prey Upon', 1, 'target creature', [35, 50]),
   'ask-charm': (fixture) => targetOf(fixture, 'Orzhov Charm', 0, 'target creature', [124, 139], [1, 0]),

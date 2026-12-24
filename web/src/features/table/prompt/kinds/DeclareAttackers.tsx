@@ -405,6 +405,8 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
               : several && aim !== undefined
                 ? `Click a creature, then what it attacks (${names.short(aim)} until then).`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
+  // Nothing attacks yet: the button that confirms puts everyone in the attack instead.
+  const nothing = declared.length === 0 && legal.length > 0
   const cleared = selection.ids.size === required.length && missing.length === 0
 
   return (
@@ -464,15 +466,17 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           ))}
         </NativeSelect>
       ) : null}
-      <BarButton
-        variant="outline"
-        icon={Swords}
-        label="Attack with all"
-        {...anchor('attack.all')}
-        word="All"
-        disabled={legal.length === 0}
-        onClick={attackWithAll}
-      />
+      {nothing ? null : (
+        <BarButton
+          variant="outline"
+          icon={Swords}
+          label="Attack with all"
+          {...anchor('attack.all')}
+          word="All"
+          disabled={legal.every((id) => selection.has(id))}
+          onClick={attackWithAll}
+        />
+      )}
       {several && aim !== undefined && elsewhere ? (
         <BarButton
           variant="outline"
@@ -557,14 +561,15 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           />
         )
       })}
+      {/* One button in one place: all of them while nothing attacks, then the confirmation, so the pointer rests. */}
       <BarButton
-        icon={Check}
-        label="Confirm attack"
-        {...anchor('attack.confirm')}
-        word="Attack"
+        icon={nothing ? Swords : Check}
+        label={nothing ? 'Attack with all' : 'Confirm attack'}
+        {...anchor(nothing ? 'attack.all' : 'attack.confirm')}
+        word={nothing ? 'Attack with all' : `Attack with ${declared.length}`}
         keepWord
-        disabled={declared.length === 0 || brokenJoins(options.joins, declaredIds).length > 0}
-        onClick={confirm}
+        disabled={!nothing && brokenJoins(options.joins, declaredIds).length > 0}
+        onClick={nothing ? attackWithAll : confirm}
       />
       {/* A rule that requires an attacker, or one attacker at some defenders, leaves no empty attack to choose. */}
       {required.length > 0 || (options.at_least_one ?? []).length > 0 ? null : (

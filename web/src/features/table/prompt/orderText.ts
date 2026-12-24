@@ -11,13 +11,51 @@ export function defaultOrder(count: number): number[] {
   return Array.from({ length: count }, (_, index) => count - 1 - index)
 }
 
+/**
+ * What makes two triggers equal in the list: the same source by name, the same ability and the same words, so their
+ * order among themselves changes nothing a player reads.
+ */
+export function triggerKeys(
+  entries: readonly TriggerEntry[],
+  names: readonly (string | undefined)[],
+): string[] {
+  return entries.map((entry, index) =>
+    // A source the view does not name is equal to nothing.
+    JSON.stringify([names[index] ?? index, entry.origin, entry.ability, entry.when ?? '', entry.text ?? '']),
+  )
+}
+
+/** The rows of a list: runs of equal triggers as one row, each on its own where its key is in `split`. */
+export function blocksOf(
+  order: readonly number[],
+  keys: readonly string[],
+  split: ReadonlySet<string>,
+): number[][] {
+  const rows: number[][] = []
+  for (const entry of order) {
+    const key = keys[entry] ?? ''
+    const last = rows.at(-1)
+    if (last?.[0] !== undefined && keys[last[0]] === key && !split.has(key)) last.push(entry)
+    else rows.push([entry])
+  }
+  return rows
+}
+
+/** The order the list starts in: the engine's own, equal triggers together where the first of them stands. */
+export function startOrder(keys: readonly string[]): number[] {
+  const normal = defaultOrder(keys.length)
+  return [...new Set(normal.map((entry) => keys[entry]))].flatMap((key) =>
+    normal.filter((entry) => keys[entry] === key),
+  )
+}
+
 /** The answer for a list: the same triggers in the order they go on the stack, so the one on top of the list is last. */
 export function answerOf(shown: readonly number[]): number[] {
   return [...shown].reverse()
 }
 
-/** The list with the trigger at `place` moved one place up (-1) or down (1); unchanged at either end. */
-export function moved(shown: readonly number[], place: number, by: -1 | 1): number[] {
+/** The list with the one at `place` moved one place up (-1) or down (1); unchanged at either end. */
+export function moved<Row>(shown: readonly Row[], place: number, by: -1 | 1): Row[] {
   const next = [...shown]
   const to = place + by
   const [one, other] = [next[place], next[to]]
@@ -25,12 +63,6 @@ export function moved(shown: readonly number[], place: number, by: -1 | 1): numb
   next[place] = other
   next[to] = one
   return next
-}
-
-/** Whether `shown` is the default order of its triggers. */
-export function isDefaultOrder(shown: readonly number[]): boolean {
-  const normal = defaultOrder(shown.length)
-  return shown.every((entry, place) => entry === normal[place])
 }
 
 /**
@@ -92,16 +124,14 @@ export function whichWord(place: number, count: number): string {
   return PLACE_WORDS[place] ?? ordinal(place + 1)
 }
 
-/** The sentence of a touch screen, where the triggers are pressed in the order they resolve; `picked` have a place. */
-export function pressSentence(count: number, picked: number): string {
-  if (picked >= count) {
-    return `Your ${countOf(count, 'trigger')} are in order. Confirm, or press one to take it out.`
-  }
-  return `Press your ${countOf(count, 'trigger')} in the order they resolve: now the one that resolves ${whichWord(picked, count)}.`
+/** The sentence of a touch screen, where a press gives a row the next place and the rest follow as they stand. */
+export function pressSentence(count: number, note: string | null): string {
+  const head = `Order your ${countOf(count, 'trigger')}: press the ones that should resolve first.`
+  return note === null ? head : `${head} ${note}`
 }
 
 /** The sentence above the list. */
 export function orderSentence(count: number, note: string | null): string {
   const head = `Order your ${countOf(count, 'trigger')}: the top one resolves first.`
-  return note === null ? `${head} Confirm when the order is right.` : `${head} ${note}`
+  return note === null ? head : `${head} ${note}`
 }

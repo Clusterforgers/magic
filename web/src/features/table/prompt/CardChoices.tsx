@@ -75,8 +75,10 @@ export interface CardChoicesProps {
   labels: ReadonlyMap<ObjectId, string>
   /** The views of the cards on offer, for the filter by name or type line; a card the view lacks matches nothing. */
   objects: ReadonlyMap<ObjectId, ObjectView | undefined>
-  /** A press on a card that is not closed. */
-  onPress(id: ObjectId): void
+  /** A press on a card that is not closed; `byKey` when a number key chose it, which only marks. */
+  onPress(id: ObjectId, byKey?: boolean): void
+  /** Enter in the empty search box: sends the choice; true when it did. */
+  onDone?(): boolean
   /** The name of the group for a screen reader. */
   label: string
   /** The keys 1 to 9 and 0 choose the first ten cards in view. */
@@ -133,6 +135,7 @@ export function CardChoices({
   labels,
   objects,
   onPress,
+  onDone,
   label,
   keys = false,
   focusFirst,
@@ -212,11 +215,11 @@ export function CardChoices({
       ...(count > 1 ? [taken === 0 ? `${count} of them` : `${taken} of ${count} chosen`] : []),
     ].join(', ')
   }
-  const press = (head: ObjectId): void => {
+  const press = (head: ObjectId, byKey = false): void => {
     const group = groupOf.get(head)
     const open = (id: ObjectId): boolean => !closed && shut?.has(id) !== true
     const id = group === undefined ? head : pressedOf(group, chosen, open, single)
-    if (id !== undefined) onPress(id)
+    if (id !== undefined) onPress(id, byKey)
   }
   const putBack = (head: ObjectId): void => {
     const last = groupOf.get(head)?.ids.findLast((id) => chosen.includes(id))
@@ -294,7 +297,9 @@ export function CardChoices({
   }
   usePromptKeys(
     keys
-      ? Object.fromEntries(shown.slice(0, 10).map((id, place) => [numberKey(place) ?? '', () => press(id)]))
+      ? Object.fromEntries(
+          shown.slice(0, 10).map((id, place) => [numberKey(place) ?? '', () => press(id, true)]),
+        )
       : {},
     keys && !hidden,
   )
@@ -326,7 +331,7 @@ export function CardChoices({
         closed={(closed || shutAll) && taken === 0}
         tabbable={id === current}
         hotkey={key}
-        onPress={press}
+        onPress={(card) => press(card)}
       />
     )
   }
@@ -339,6 +344,16 @@ export function CardChoices({
       shown={visible.length}
       total={total}
       hiddenChosen={hiddenChosen}
+      onDigit={
+        keys
+          ? (digit) => {
+              const id = shown.slice(0, 10).find((_, place) => numberKey(place) === digit)
+              if (id !== undefined) press(id, true)
+              return id !== undefined
+            }
+          : undefined
+      }
+      onDone={onDone}
       onLeave={() => root.current?.querySelector<HTMLElement>('button[data-candidate]')?.focus()}
       focusOnOpen={search}
       className={host === null ? 'min-w-48 flex-1 basis-48' : toggle === null ? 'shrink-0' : 'min-w-0 flex-1'}
@@ -460,7 +475,9 @@ export function CardChoices({
       )}
     >
       {body}
-      {phone || hidden ? null : <div ref={overlay?.setFoot} data-slot="window-foot" className="window-foot" />}
+      {phone || hidden ? null : (
+        <div ref={overlay?.setFoot} data-slot="window-foot" className="window-foot" />
+      )}
     </div>,
     host,
   )

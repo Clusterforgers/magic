@@ -78,12 +78,7 @@ export function OneLooked({
         </span>
         <KeyHint>K</KeyHint>
       </Button>
-      <Button
-        variant="outline"
-        className="h-10 px-4"
-        aria-keyshortcuts="S"
-        onClick={say(true)}
-      >
+      <Button variant="outline" className="h-10 px-4" aria-keyshortcuts="S" onClick={say(true)}>
         <span>
           Send <span className="sr-only">{name} </span>
           {away}

@@ -222,6 +222,18 @@
     }
   }
 
+  /* A phone's bar has no row to spare for them: they stand before the answers, which share what is left. */
+  &[data-home='bar'] > [data-slot='prompt-choices']:has(> [data-slot='always-answer']) {
+    grid-area: answers;
+    justify-self: start;
+    align-self: end;
+    z-index: 1;
+  }
+  &[data-home='bar']:has(> [data-slot='prompt-choices'] > [data-slot='always-answer'])
+    > [data-slot='prompt-actions'] {
+    margin-inline-start: 11.5rem;
+  }
+
   /* The combat prompts: the sentence and the buttons on one row where it fits. */
   & > [data-slot='combat-bar'] [data-slot='prompt-actions'] {
     justify-content: flex-start;

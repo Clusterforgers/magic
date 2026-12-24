@@ -187,9 +187,7 @@ export function TableGrid({
             }}
             className={cn(
               'relative flex min-h-0 min-w-0 items-center justify-center',
-              opening
-                ? 'pointer-events-none z-25 py-2 *:pointer-events-auto'
-                : 'z-25 bg-scrim p-2',
+              opening ? 'pointer-events-none z-25 py-2 *:pointer-events-auto' : 'z-25 bg-scrim p-2',
             )}
           />
         )}

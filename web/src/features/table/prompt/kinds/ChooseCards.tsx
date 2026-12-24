@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { ObjectId } from '@/protocol/generated'
 import {
@@ -14,6 +14,11 @@ import {
   pressedCard,
 } from '../cardsText'
 import { CardChoices } from '../CardChoices'
+import { useJustOpened } from '../carryOver'
+import { ChoiceOverlayContext } from '../choiceOverlay'
+import { useDrawnCards } from '../drawnCards'
+import { likelyFirst } from '../searchOrder'
+import { useCoarsePointer } from '../../useCoarsePointer'
 import { cardsTotalWords, fitsCardsTotal, overTotal } from '../cardsTotal'
 import { askerWords } from '../choiceText'
 import { equalCards, equalNames } from '../equalCards'
@@ -39,6 +44,8 @@ import { useDefaultFocus } from '../usePromptKeys'
 import { ScryCards } from './ScryCards'
 
 const NONE: readonly ObjectId[] = []
+/** Up to this many cards are pressed on the table alone; more get the window with its search. */
+const ON_TABLE_MOST = 12
 
 /**
  * The pick of cards from a list (a discard, a sacrifice, a search). The cards on offer are drawn from the
@@ -50,7 +57,8 @@ const NONE: readonly ObjectId[] = []
  * search box of a search of a library. Cards picked for the cost of a spell or ability being announced can be backed
  * out of with Undo or Escape, which pays nothing; there the last card of an exact or full number answers
  * (`answersWhenFull`). With room for several the quick selection buttons (`QuickSelect`) add
- * every card, the viewer's own or their teammates', or take all back.
+ * every card, the viewer's own or their teammates', or take all back. Cards the table draws are pressed there with no
+ * window; a search lists the likely cards first, and one for a single card is answered by the press.
  */
 const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   const { answer, asking, selection } = usePrompt()
@@ -104,14 +112,25 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     [from, byId, badges],
   )
   const [warning, setWarning] = useState<ClashWarning | null>(null)
-  const press = (id: ObjectId): void => {
+  const overlay = useContext(ChoiceOverlayContext)
+  const touch = useCoarsePointer()
+  // A search for one card is answered by the press itself where a pointer shows the card before it is pressed; a finger
+  // sees it by its first press, so its second one sends. A number key only marks (`docs/ui-design.md`, Decisions).
+  const takesOne = searching && hi === 1
+  const justOpened = useJustOpened()
+  const press = (id: ObjectId, byKey = false): void => {
     if (!fromSet.has(id) || sameName.has(id)) return
     setWarning(null)
+    if (takesOne && !byKey && latest.current.includes(id)) {
+      if (!justOpened()) confirm([id])
+      return
+    }
     const next = pressedCard(latest.current, id, hi)
     if (next === latest.current) return
     latest.current = next
     selection.set(next)
-    if (answersWhenFull({ ...options, min: bounds.lo, max: hi }, next.length, total)) confirm(next)
+    if (takesOne && !byKey && !touch && !justOpened()) confirm(next)
+    else if (answersWhenFull({ ...options, min: bounds.lo, max: hi }, next.length, total)) confirm(next)
   }
 
   // A whole quick choice keeps to the total, and to one card per name or group.
@@ -144,13 +163,34 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     selection.set(next)
   }
 
+  // The likely cards of a search stand first, under the number keys.
+  const seat = usePlay((state) => state.seat)
+  const table = usePlay((state) => state.objectsById)
+  const listed = useMemo(() => {
+    if (!searching) return from
+    const mine = Object.values(table).filter((object) => object !== undefined && object.controller === seat)
+    return likelyFirst(from, byId, {
+      lands: mine.filter((object) => object.zone === 'Battlefield' && object.types.includes('Land')),
+      hand: mine.filter((object) => typeof object.zone === 'object' && 'Hand' in object.zone),
+    })
+  }, [searching, from, byId, table, seat])
+  // Cards the table draws are pressed there, with no window over them; a phone draws too few of them at once.
+  const drawn = useDrawnCards(from)
+  const onTable =
+    overlay !== null &&
+    !overlay.phone &&
+    !searching &&
+    total > 0 &&
+    total <= ON_TABLE_MOST &&
+    drawn.size === total
+
   const closed = hi > 1 && chosen.length >= hi
   const open = useMemo(
     () => (hi === 0 || closed ? NONE : from.filter((id) => !sameName.has(id))),
     [hi, closed, from, sameName],
   )
   const marks = useMemo(() => markCards(own, open, chosen), [own, open, chosen])
-  useCardMarks(marks, press, { toggles: true })
+  useCardMarks(marks, (id) => press(id), { toggles: true })
 
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)
@@ -175,6 +215,8 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     if (clash === null) answer({ ChooseCards: [...ids] })
     else setWarning(clash)
   }
+  // A search that may find nothing says so on its button until a card is chosen.
+  const finds = !searching || !legal || chosen.length > 0
   const asker = askerWords(source?.name)
   const words = asking?.question ?? options.text ?? ''
   const text =
@@ -201,16 +243,23 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       // The cards are in the centre overlay where there is no column: a sheet over the hand keeps out of the way.
       folded
       choices={
-        <>
+        onTable ? (
+          <QuickSelect row={quick} onSet={setQuick} />
+        ) : (
           <CardChoices
             quick={<QuickSelect row={quick} onSet={setQuick} />}
-            cards={from}
+            cards={listed}
             chosen={chosen}
             closed={closed}
             shut={sameName}
             labels={labels}
             objects={byId}
             onPress={press}
+            onDone={() => {
+              if (chosen.length === 0 || !legal) return false
+              confirm(chosen)
+              return true
+            }}
             label="Cards to choose from"
             keys
             single={hi === 1}
@@ -219,7 +268,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
             rest={quick.stands ? QUICK_ROW_REM : 0}
             badges={badges}
           />
-        </>
+        )
       }
     >
       {warning !== null ? (
@@ -230,8 +279,13 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         />
       ) : (
         <>
-          <Button className="h-9 px-4" disabled={!legal} onClick={() => confirm(chosen)}>
-            Confirm
+          <Button
+            className="h-9 px-4"
+            disabled={!legal}
+            {...(finds ? {} : { 'aria-label': 'Confirm: take nothing' })}
+            onClick={() => confirm(chosen)}
+          >
+            {finds ? 'Confirm' : 'Take nothing'}
           </Button>
           {options.can_cancel === true ? (
             <UndoButton zone={source?.zone} className="h-9 px-4" onUndo={() => void answer('Undo')} />

@@ -63,7 +63,9 @@ export const ScryPrompt: PromptComponent<'Scry'> = ({ options }) => {
         id={only}
         asker={asker}
         away="to the bottom"
-        onAnswer={(goes) => answer({ Scry: goes ? { top: [], bottom: [only] } : { top: [only], bottom: [] } })}
+        onAnswer={(goes) =>
+          answer({ Scry: goes ? { top: [], bottom: [only] } : { top: [only], bottom: [] } })
+        }
       />
     )
   }

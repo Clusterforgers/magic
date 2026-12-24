@@ -17,6 +17,10 @@ export interface CardSearchFieldProps {
   hiddenChosen?: number
   /** Arrow Down or Enter: focus goes to the first card in view. */
   onLeave(): void
+  /** A digit typed while the field is empty; true when it chose a card, and then it is not typed. */
+  onDigit?(digit: string): boolean
+  /** Enter while the field is empty; true when it answered. */
+  onDone?(): boolean
   /** The field takes focus when it appears (not on a touch screen, where it would open the keyboard over the cards). */
   focusOnOpen?: boolean
   /** Classes of the box around the field and the count. */
@@ -31,7 +35,7 @@ function coarsePointer(): boolean {
 /**
  * The search box over a list of cards: the words match a card's name, type line and rules text, the count beside it
  * says how many of the cards are in view, Arrow Down or Enter goes on to the cards, and Escape clears the words before
- * it does anything else.
+ * it does anything else. While it is empty a digit picks the card of that number and Enter sends the choice.
  */
 export function CardSearchField({
   value,
@@ -40,6 +44,8 @@ export function CardSearchField({
   total,
   hiddenChosen = 0,
   onLeave,
+  onDigit,
+  onDone,
   focusOnOpen = false,
   className,
 }: CardSearchFieldProps) {
@@ -51,7 +57,14 @@ export function CardSearchField({
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
-    if (event.key === 'Escape' && value !== '') {
+    const empty = value === ''
+    if (
+      (empty && /^\d$/u.test(event.key) && onDigit?.(event.key)) ||
+      (empty && event.key === 'Enter' && onDone?.())
+    ) {
+      event.preventDefault()
+      event.stopPropagation()
+    } else if (event.key === 'Escape' && value !== '') {
       event.preventDefault()
       event.stopPropagation()
       onChange('')

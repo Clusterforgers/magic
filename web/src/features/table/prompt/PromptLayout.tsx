@@ -489,9 +489,7 @@ export function PromptLayout({
         capital={named && home !== null}
         coach={home !== null}
         // A phone's bar has no line for the quote: it takes the rest of the question's line.
-        aside={
-          chip && home === 'bar' && !stepped ? <AskedQuote where="bar" /> : null
-        }
+        aside={chip && home === 'bar' && !stepped ? <AskedQuote where="bar" /> : null}
       />
       {/* The dock and a window draw no card: the asked clause is quoted. */}
       {chip && (home === 'dock' || home === 'window') ? <AskedQuote where="line" /> : null}

@@ -71,7 +71,8 @@ export const OrderCardsPrompt: PromptComponent<'OrderCards'> = ({ options }) => 
               key: 'placed',
               name: pile === 'top' ? 'First on top' : 'First is highest',
               ids: picked,
-              empty: pile === 'top' ? 'Press the card you want to draw first' : 'Press the card that lies highest',
+              empty:
+                pile === 'top' ? 'Press the card you want to draw first' : 'Press the card that lies highest',
               ordered: true,
             },
             {
