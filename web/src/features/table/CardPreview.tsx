@@ -21,7 +21,7 @@ import { AbilityLine, RulesText } from './RulesText'
 import { ManaPreviewLine } from './ManaStrip'
 import { PreviewCard } from './PreviewCard'
 import { usePreviewFaces } from './usePreviewFaces'
-import { ASPECT, INFO_COLUMN_PX, PANEL_PADDING_PX } from './previewFit'
+import { ASPECT, INFO_COLUMN_PX, PANEL_PADDING_PX, pictureOver } from './previewFit'
 import type { FitRoom } from './previewFit'
 import {
   DoorList,
@@ -32,6 +32,7 @@ import {
   RuleLines,
   StateChips,
 } from './PreviewParts'
+import { doingLines, PreviewDoing } from './PreviewDoing'
 import { PreviewModifiers } from './PreviewModifiers'
 import { useCreatureOutlook } from './combat/drawn'
 import { outlookText } from './combat/forecastText'
@@ -261,7 +262,21 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
     onRead(readable)
     store.dismiss()
   }
-  const high = Math.ceil(fit.picture * ASPECT) + PANEL_PADDING_PX
+  const lines = other || ability ? [] : doingLines(object, links.doing ?? [])
+  const now = <PreviewDoing lines={lines} />
+  // Why the card can't be used now, or what a use of it asks.
+  const why =
+    reason === undefined ? null : (
+      <p
+        data-slot="preview-reason"
+        className="w-fit rounded-md border border-border bg-muted px-2 py-1 text-sm leading-snug font-medium text-foreground"
+      >
+        <SymbolText text={reason.endsWith('.') ? reason : `${reason}.`} />
+      </p>
+    )
+  const under = !wide && !beside
+  const picture = pictureOver(fit, reason === undefined ? lines : [reason, ...lines], window.innerWidth)
+  const high = Math.ceil(picture * ASPECT) + PANEL_PADDING_PX
   return (
     <div
       role="group"
@@ -271,7 +286,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
       data-testid="card-preview"
       data-dock={dock}
       data-layout={wide ? 'wide' : fit.sheet === true ? 'sheet' : beside ? 'beside' : 'stacked'}
-      data-picture={fit.picture}
+      data-picture={picture}
       data-pinned={pinned || undefined}
       style={{
         top: fit.top ?? undefined,
@@ -293,13 +308,13 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
       <div
         data-slot="preview-picture"
         className={wide || beside ? 'shrink-0' : 'mx-auto w-fit max-w-full'}
-        style={wide || beside ? { width: fit.picture } : undefined}
+        style={wide || beside ? { width: picture } : undefined}
       >
         <PreviewCard
           object={object}
           role={role}
           size={beside ? 'medium' : 'large'}
-          width={fit.picture}
+          width={picture}
           revealed={place !== undefined || target.shown !== undefined}
           shown={shown}
           shownName={face?.name}
@@ -321,6 +336,9 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
           wide || beside ? null : 'mt-3',
         )}
       >
+        {/* Under its picture only the first lines show while the card is hovered: why it can't be used now and what its marks stand for come first. */}
+        {under ? why : null}
+        {under ? now : null}
         <div
           data-slot="preview-head"
           className={cn(
@@ -362,14 +380,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
             </Button>
           ) : null}
         </div>
-        {reason === undefined ? null : (
-          <p
-            data-slot="preview-reason"
-            className="w-fit rounded-md border border-border bg-muted px-2 py-1 text-sm leading-snug font-medium text-foreground"
-          >
-            <SymbolText text={reason.endsWith('.') ? reason : `${reason}.`} />
-          </p>
-        )}
+        {under ? null : why}
         {flips && pinned ? <FaceSwitch faces={faces} own={own} shown={shown} onShow={setTurned} /> : null}
         {summary === null ? null : (
           <div data-slot="preview-stack" className="grid gap-1 rounded-md bg-muted px-2.5 py-2">
@@ -394,6 +405,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
           </div>
         )}
         <StateChips facts={facts} />
+        {under ? null : now}
         {/* What the game adds to the card: each fact named in the quiet colour. */}
         {hasFacts ? (
           <dl

@@ -13,6 +13,9 @@ use crate::layers::Applied;
 use crate::object::ObjectRef;
 use crate::state::GameState;
 
+/// How long an effect lasts and who controls it, whose turns that counts.
+pub(crate) type Span = (Duration, PlayerId);
+
 pub use crate::announce::{CostChangeBy, cost_changes_by_source};
 
 /// Where a modifier comes from.
@@ -63,13 +66,15 @@ pub struct Modifier {
     pub changes: Vec<ModifierChange>,
     /// How long a resolved spell or ability's effect lasts; none for a static ability, counters and a copy.
     pub duration: Option<Duration>,
+    /// Who controls that effect, whose turns its duration counts; none where there is no duration.
+    pub controller: Option<PlayerId>,
 }
 
 /// Which origin an applied change belongs to: the changes of one origin are one modifier.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Origin {
     Static(ObjectId, usize),
-    Effect(Option<ObjectRef>, Duration),
+    Effect(Option<ObjectRef>, Duration, PlayerId),
     Borrowed(ObjectId),
     Ring(PlayerId, u8),
 }
@@ -89,6 +94,7 @@ pub fn modifiers(state: &GameState, id: ObjectId) -> Vec<Modifier> {
                 name: copy.shown().name.clone(),
             }],
             duration: None,
+            controller: None,
         });
     }
     let mut origins: Vec<Origin> = Vec::new();
@@ -105,10 +111,12 @@ pub fn modifiers(state: &GameState, id: ObjectId) -> Vec<Modifier> {
             out[at].changes.push(modification);
         } else {
             origins.push(origin);
+            let (duration, controller) = duration.unzip();
             out.push(Modifier {
                 source,
                 changes: vec![modification],
                 duration,
+                controller,
             });
         }
     }
@@ -127,6 +135,7 @@ pub fn modifiers(state: &GameState, id: ObjectId) -> Vec<Modifier> {
                         count,
                     }],
                     duration: None,
+                    controller: None,
                 });
             }
         }
@@ -134,11 +143,11 @@ pub fn modifiers(state: &GameState, id: ObjectId) -> Vec<Modifier> {
     out
 }
 
-/// The origin of an applied change, with its source and duration; none for an effect no longer in the game.
+/// The origin of an applied change, with its source, its duration and who controls that effect; none for an effect no longer in the game.
 fn origin_of(
     state: &GameState,
     applied: &Applied,
-) -> Option<(Origin, ModifierSource, Option<Duration>)> {
+) -> Option<(Origin, ModifierSource, Option<Span>)> {
     Some(match applied.origin {
         Grant::Static { source, rule, .. } => (
             Origin::Static(source, rule),
@@ -161,11 +170,11 @@ fn origin_of(
             let effect = state.effects().iter().find(|e| e.id == effect)?;
             // The effects one resolution began share its source and duration; those of no object go together likewise.
             (
-                Origin::Effect(effect.source, effect.duration.clone()),
+                Origin::Effect(effect.source, effect.duration.clone(), effect.controller),
                 effect.source.map_or(ModifierSource::Game, |source| {
                     ModifierSource::Object(source.id)
                 }),
-                Some(effect.duration.clone()),
+                Some((effect.duration.clone(), effect.controller)),
             )
         }
     })

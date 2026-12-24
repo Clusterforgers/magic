@@ -16,6 +16,7 @@ import { LIFE_PER_SYMBOL, shapeOf, symbolText } from './manaSymbols'
 import type { Attach } from './attachMarks'
 import { doorWords } from './rooms'
 import type { Doors } from './rooms'
+import type { Doing } from './doing'
 
 /** Where a permanent sits on its controller's battlefield. */
 export type RowKind = 'creatures' | 'other' | 'lands'
@@ -284,6 +285,20 @@ export function counterChips(object: ObjectView): CounterChip[] {
     })
 }
 
+// The counters that change what happens to a permanent next: they are read before those that only add up.
+const TELLING: ReadonlySet<string> = new Set(['stun', 'shield', 'finality', 'indestructible'])
+
+/** The counter chips that fit `lines`, those that matter most first, and the kinds left out; in their own order when all fit. */
+export function foldCounters(
+  chips: readonly CounterChip[],
+  lines: number,
+): { shown: readonly CounterChip[]; rest: readonly CounterChip[] } {
+  const room = Math.max(1, Math.floor(lines))
+  if (chips.length <= room) return { shown: chips, rest: [] }
+  const ranked = [...chips].sort((a, b) => Number(TELLING.has(b.key)) - Number(TELLING.has(a.key)))
+  return { shown: ranked.slice(0, room), rest: ranked.slice(room) }
+}
+
 /** The same counters in words, loyalty and defense included, for a screen reader: "2 +1/+1 counters", "loyalty 3", "defense 4". */
 export function counterWords(object: ObjectView): string[] {
   return countersOf(object).map(([kind, count]) =>
@@ -313,6 +328,8 @@ export interface Links {
   partner?: string | undefined
   /** The two doors of a Room permanent, named by the card's faces. */
   doors?: Doors | undefined
+  /** What resolved abilities left on it (`doing.ts`), what matters most first. */
+  doing?: readonly Doing[] | undefined
 }
 
 /** How a battle names its protector: "battle protected by Bo". */
@@ -321,8 +338,16 @@ export function battleWords(protector: string): string {
 }
 
 /** "attached to Grizzly Bears" for an Aura or Equipment; "Pacifism and Bonesplitter attached" for its host. */
-export function linkWords({ host, attached = [], spoken = [], partner, doors, protector }: Links): string[] {
-  const words: string[] = []
+export function linkWords({
+  host,
+  attached = [],
+  spoken = [],
+  partner,
+  doors,
+  protector,
+  doing = [],
+}: Links): string[] {
+  const words: string[] = doing.map((one) => one.words)
   if (doors !== undefined) words.push(doorWords(doors))
   if (partner !== undefined) words.push(`paired with ${partner}`)
   if (protector !== undefined) words.push(battleWords(protector))

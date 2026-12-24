@@ -3,6 +3,7 @@ import type { ObjectView } from '@/protocol/generated'
 import { cn } from '@/lib/utils'
 import { modifierLines, useSourceLit } from './modifiers'
 import type { ModifierLine } from './modifiers'
+import { useSeatNamer, useViewerSeat } from './names'
 import { PreviewSection } from './PreviewParts'
 
 /** The words of one line: the effect, then its source and duration in the quieter colour. */
@@ -32,7 +33,9 @@ export function PreviewModifiers({ object }: { object: ObjectView }) {
   const mouse = useRef(false)
   // A line that pointed at a card stops pointing once the preview closes or shows another card.
   useEffect(() => () => light([]), [light, object.id])
-  const lines = modifierLines(object)
+  const name = useSeatNamer()
+  const viewer = useViewerSeat()
+  const lines = modifierLines(object, { name, viewer })
   if (lines.length === 0) return null
   return (
     <PreviewSection title="Modified by">

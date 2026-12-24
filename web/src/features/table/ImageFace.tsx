@@ -62,7 +62,7 @@ export function ImageFace({ source, box, turned, stacked, imageSize, children, .
         alt={overlay.object.name}
         turned={turned}
         className="size-full"
-        overlay={<Overlay {...overlay} turned={turned} width={width} />}
+        overlay={<Overlay {...overlay} turned={turned} stacked={stacked} width={width} />}
       >
         {children}
       </CardImage>

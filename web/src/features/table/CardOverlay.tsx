@@ -7,12 +7,13 @@
 import { Hourglass, Link as LinkIcon, Link2, Shield, Unlink } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ObjectView } from '@/protocol/generated'
-import { counterChips, statCounterOf, statusChips } from './cardModel'
+import { counterChips, foldCounters, statCounterOf, statusChips } from './cardModel'
 import type { ChipTone, CombatRole, CounterChip, Links } from './cardModel'
 import { CARD_CORNER } from '@/features/cards/CardImage'
 import { SIZE } from './cardSize'
-import { roomFor } from './attachMarks'
+import { roomFor, untold } from './attachMarks'
 import { DoorMarks } from './DoorMarks'
+import { DOING_LINE_PX, DoingMarks } from './DoingMarks'
 import { GrantMarks } from './GrantMarks'
 import { isUnattached } from '@/play/hosts'
 import type { CardSize } from './cardSize'
@@ -28,16 +29,22 @@ import type { CardNote } from './prompt/marks'
 // stat box is at the bottom left.
 const CORNER = {
   upright: {
-    foot: 'bottom-[2.5%] left-[3%] max-w-[62%] flex-col-reverse items-start',
+    foot: 'bottom-[2.5%] left-[3%] flex-col-reverse items-start',
+    // Only the line beside the stat box gives way to it.
+    marks: 'w-full flex-col-reverse items-start [&>*:first-child]:max-w-[66%]',
     head: 'top-[1.5%] right-[3%] max-w-[70%] flex-col items-end',
   },
   turned: {
-    foot: 'top-[3%] left-[2.5%] max-w-[62%] flex-col items-start',
+    foot: 'top-[3%] left-[2.5%] flex-col items-start',
+    marks: 'max-w-[66%] flex-col items-start',
     head: 'right-[2.5%] bottom-[3%] max-w-[70%] flex-col-reverse items-end',
   },
 }
-// The share of a face's width that the foot stack may take (its `max-w-[62%]`).
+// The share of a face's width that the foot stack may take, clear of the stat box: 66 % of the 94 % between the edges.
 const FOOT_SHARE = 0.62
+// The share of a face's height the foot stack may take, and the share it may take with the marks of `doing.ts` over it.
+const FOOT_HEIGHT = 0.4
+const STATE_HEIGHT = 0.6
 // The head column takes 70 % of the face's width; the "By hand" mark with its word is 70 px wide, so a narrower head shows the icon.
 const HEAD_SHARE = 0.7
 const BY_HAND_WORD_PX = 70
@@ -77,6 +84,8 @@ export interface OverlayProps {
   revealed?: boolean
   /** The note a seat put on the card (`ObjectView.note`): its first words at the foot. */
   handNote?: string | undefined
+  /** The face stands for a pile, whose count lies over its lower left corner. */
+  stacked?: boolean
   /** The drawn width of the face in px: it decides how many marks the foot stack has room for. */
   width: number
 }
@@ -91,6 +100,7 @@ export function Overlay({
   links,
   revealed = false,
   handNote,
+  stacked = false,
   width,
 }: OverlayProps) {
   const text = SIZE[size].text
@@ -103,9 +113,9 @@ export function Overlay({
   const damage = chips.find((chip) => chip.kind === 'damage')
   const sick = chips.some((chip) => chip.kind === 'sick')
   const head = chips.filter((chip) => chip.kind === 'role' || chip.kind === 'identity')
-  const counters = counterChips(object)
+  const allCounters = counterChips(object)
   const host = links?.host
-  const attaches = links?.attaches ?? []
+  const carried = links?.attaches ?? []
   const corner = CORNER[turned ? 'turned' : 'upright']
   const unattached = isUnattached(object)
   const paired = object.paired_with !== undefined
@@ -113,15 +123,22 @@ export function Overlay({
   const protector = links?.protector
   const hasFoot =
     damage !== undefined ||
-    counters.length > 0 ||
+    allCounters.length > 0 ||
     host !== undefined ||
     protector !== undefined ||
-    attaches.length > 0 ||
+    carried.length > 0 ||
     unattached ||
     paired ||
     doors !== undefined ||
     revealed ||
     handNote !== undefined
+  const footWidth = width * FOOT_SHARE
+  const height = turned ? (width * 5) / 7 : (width * 7) / 5
+  const footRoom = Math.floor((height * FOOT_HEIGHT) / DOING_LINE_PX)
+  const { shown: counters, rest: moreCounters } = foldCounters(
+    allCounters,
+    footRoom - (damage === undefined ? 0 : 1) - (host === undefined ? 0 : 1),
+  )
   // The marks of the attachments get the lines of the foot stack that the damage, counters and links leave.
   const others =
     (damage === undefined ? 0 : 1) +
@@ -133,8 +150,28 @@ export function Overlay({
     (doors === undefined ? 0 : 2) +
     (revealed ? 1 : 0) +
     (handNote === undefined ? 0 : 1)
-  const footWidth = width * FOOT_SHARE
-  const room = roomFor(turned ? (width * 5) / 7 : (width * 7) / 5, others * OTHER_MARK_PX)
+  const room = roomFor(height, others * OTHER_MARK_PX)
+  // A mark of an attachment that is drawn in words says its restriction itself; one drawn as a count leaves it to ours.
+  const written = carried.length > 0 && size !== 'compact' && room >= 2
+  const attached = new Set(carried.map((attach) => attach.id))
+  const doings = (links?.doing ?? []).filter(
+    (one) =>
+      !(
+        written &&
+        one.kind === 'restrict' &&
+        (one.ids ?? []).length > 0 &&
+        (one.ids ?? []).every((id) => attached.has(id))
+      ),
+  )
+  const attaches = untold(carried, {
+    owner: doings.some((one) => one.kind === 'owner'),
+    restrictions: !written && doings.some((one) => one.kind === 'restrict'),
+  })
+  // Beside the stat box of an upright card a mark would be cut, so without a foot stack to stand on it clears that line.
+  const lifted = doings.length > 0 && !hasFoot && badge !== null && !turned
+  const footLines = hasFoot ? Math.min(footRoom, others + (attaches.length > 0 ? 1 : 0)) : lifted ? 1 : 0
+  // Two lines at least, so the first mark can write its words whole.
+  const doingLines = Math.max(2, Math.floor((height * STATE_HEIGHT) / DOING_LINE_PX) - footLines)
   const hasHead =
     head.length > 0 ||
     granted.length > 0 ||
@@ -151,92 +188,108 @@ export function Overlay({
           className={cn('absolute inset-0 bg-background/25', CARD_CORNER)}
         />
       ) : null}
-      {hasFoot ? (
-        <span
-          data-slot="card-marks-foot"
-          className={cn('absolute flex max-h-[40%] gap-0.5 overflow-hidden', corner.foot)}
-        >
-          {/* What the table put on the card comes first, so it is the line that stays at the foot. */}
-          <HandMarks
-            revealed={revealed}
-            note={handNote}
-            small={size === 'compact'}
-            footWidth={footWidth}
-            text={text}
-          />
-          {damage === undefined ? null : (
+      {hasFoot || doings.length > 0 ? (
+        <span data-slot="card-foot-stack" className={cn('absolute flex w-[94%] gap-0.5', corner.foot)}>
+          {/* The count of a pile lies over the corner: its marks stand above it. */}
+          {stacked && !lifted && !turned ? <span aria-hidden="true" className="h-3 shrink-0" /> : null}
+          {hasFoot ? (
             <span
-              data-slot="card-status"
-              data-tone={damage.tone}
-              className={cn(MARK, TONE[damage.tone], text)}
+              data-slot="card-marks-foot"
+              style={{ maxHeight: height * FOOT_HEIGHT }}
+              className={cn('flex gap-0.5 overflow-hidden', corner.marks)}
             >
-              {damage.label}
-            </span>
-          )}
-          {counters.map((counter) => (
-            <span
-              key={counter.key}
-              data-slot="card-counter"
-              data-tone={counter.tone}
-              className={cn(MARK, COUNTER_TONE[counter.tone], text)}
-            >
-              <span className="truncate">
-                {counter.count === 1 ? counter.symbol : `${counter.symbol} ×${counter.count}`}
-              </span>
-            </span>
-          ))}
-          {host === undefined ? null : (
-            <span
-              data-slot="card-attached-to"
-              className={cn(MARK, 'border border-foreground bg-background text-foreground', text)}
-            >
-              <Link2 aria-hidden="true" className="size-3 shrink-0" />
-              {size === 'compact' ? null : <span className="truncate">{host}</span>}
-            </span>
-          )}
-          {protector === undefined ? null : (
-            <span
-              data-slot="card-protector"
-              title={`Protected by ${protector}`}
-              className={cn(MARK, 'border border-foreground bg-background text-foreground', text)}
-            >
-              <Shield aria-hidden="true" className="size-3 shrink-0" />
-              {size === 'compact' ? null : <span className="truncate">{protector}</span>}
-            </span>
-          )}
-          <GrantMarks
-            attaches={attaches}
-            compact={size === 'compact'}
-            room={room}
-            span={width * FOOT_SHARE}
-            up={!turned}
-            text={text}
-          />
-          {paired ? (
-            <span
-              data-slot="card-paired"
-              className={cn(MARK, 'border border-foreground bg-background text-foreground', text)}
-            >
-              <LinkIcon aria-hidden="true" className="size-3 shrink-0" />
-              <span className={cn('truncate', size === 'compact' && 'sr-only')}>Paired</span>
-            </span>
-          ) : null}
-          {doors === undefined ? null : (
-            <DoorMarks doors={doors} compact={size === 'compact'} text={text} spot="foot" />
-          )}
-          {unattached ? (
-            <span
-              data-slot="card-unattached"
-              className={cn(
-                MARK,
-                'border border-dashed border-foreground bg-background text-foreground',
-                text,
+              {/* What the table put on the card comes first, so it is the line that stays at the foot. */}
+              <HandMarks
+                revealed={revealed}
+                note={handNote}
+                small={size === 'compact'}
+                footWidth={footWidth}
+                text={text}
+              />
+              {damage === undefined ? null : (
+                <span
+                  data-slot="card-status"
+                  data-tone={damage.tone}
+                  className={cn(MARK, TONE[damage.tone], text)}
+                >
+                  {damage.label}
+                </span>
               )}
-            >
-              <Unlink aria-hidden="true" className="size-3 shrink-0" />
-              <span className={cn('truncate', size === 'compact' && 'sr-only')}>Unattached</span>
+              {counters.map((counter, at) => (
+                <span
+                  key={counter.key}
+                  data-slot="card-counter"
+                  data-tone={counter.tone}
+                  className={cn(MARK, COUNTER_TONE[counter.tone], text)}
+                >
+                  <span className="truncate">
+                    {counter.count === 1 ? counter.symbol : `${counter.symbol} ×${counter.count}`}
+                  </span>
+                  {at === counters.length - 1 && moreCounters.length > 0 ? (
+                    <span data-slot="card-counters-more" className="ml-0.5 shrink-0 font-normal opacity-75">
+                      {' '}
+                      +{moreCounters.length}
+                    </span>
+                  ) : null}
+                </span>
+              ))}
+              {host === undefined ? null : (
+                <span
+                  data-slot="card-attached-to"
+                  className={cn(MARK, 'border border-foreground bg-background text-foreground', text)}
+                >
+                  <Link2 aria-hidden="true" className="size-3 shrink-0" />
+                  {size === 'compact' ? null : <span className="truncate">{host}</span>}
+                </span>
+              )}
+              {protector === undefined ? null : (
+                <span
+                  data-slot="card-protector"
+                  title={`Protected by ${protector}`}
+                  className={cn(MARK, 'border border-foreground bg-background text-foreground', text)}
+                >
+                  <Shield aria-hidden="true" className="size-3 shrink-0" />
+                  {size === 'compact' ? null : <span className="truncate">{protector}</span>}
+                </span>
+              )}
+              <GrantMarks
+                attaches={attaches}
+                compact={size === 'compact'}
+                room={room}
+                span={width * FOOT_SHARE}
+                up={!turned}
+                text={text}
+              />
+              {paired ? (
+                <span
+                  data-slot="card-paired"
+                  className={cn(MARK, 'border border-foreground bg-background text-foreground', text)}
+                >
+                  <LinkIcon aria-hidden="true" className="size-3 shrink-0" />
+                  <span className={cn('truncate', size === 'compact' && 'sr-only')}>Paired</span>
+                </span>
+              ) : null}
+              {doors === undefined ? null : (
+                <DoorMarks doors={doors} compact={size === 'compact'} text={text} spot="foot" />
+              )}
+              {unattached ? (
+                <span
+                  data-slot="card-unattached"
+                  className={cn(
+                    MARK,
+                    'border border-dashed border-foreground bg-background text-foreground',
+                    text,
+                  )}
+                >
+                  <Unlink aria-hidden="true" className="size-3 shrink-0" />
+                  <span className={cn('truncate', size === 'compact' && 'sr-only')}>Unattached</span>
+                </span>
+              ) : null}
             </span>
+          ) : lifted ? (
+            <span aria-hidden="true" className="h-5 shrink-0" />
           ) : null}
+          <DoingMarks doings={doings} lines={doingLines} span={width * 0.94} text={text} />
         </span>
       ) : null}
       {hasHead ? (

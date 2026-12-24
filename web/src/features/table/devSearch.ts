@@ -112,6 +112,12 @@ export interface DevSearch {
   reveal?: true
   /** `1` puts counters on every player (`dev/countersScene.ts`): rad, poison, energy, experience and tickets, up to five kinds on one seat. */
   counters?: true
+  /** `1` adds the scene of what resolved abilities leave behind (`dev/doingScene.ts`): chosen values, cards held in exile or playable from it, restrictions, stolen cards, waiting triggers and the marks of a player. */
+  doing?: true
+  /** What the top bar says stands for the whole table: `day` or `night`, then how many rules last (0 to 24): `night`, `day3`, `12`. */
+  standing?: string
+  /** `long` gives every seat a name as long as one may be, to look at what a name pushes away. */
+  names?: 'long'
   /** `1` plays a reveal of three cards and a d20 roll once the table has loaded (`dev/momentScene.ts`), to look at the moments. */
   moments?: true
   /** With `moments`: how many cards the reveal shows (1 to 12), each with rules text as long as a real card's, to look at a reveal of many. */
@@ -246,6 +252,12 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
         : undefined,
     reveal: search.reveal === true || search.reveal === 1 || search.reveal === '1' ? true : undefined,
     counters: search.counters === true || search.counters === 1 || search.counters === '1' ? true : undefined,
+    doing: search.doing === true || search.doing === 1 || search.doing === '1' ? true : undefined,
+    // The router reads a bare number as one.
+    standing: /^(day|night)?(1?\d|2[0-4])?$/.test(String(search.standing ?? ''))
+      ? String(search.standing ?? '') || undefined
+      : undefined,
+    names: search.names === 'long' ? 'long' : undefined,
     crowd: search.crowd === true || search.crowd === 1 || search.crowd === '1' ? true : undefined,
     // The equip move needs the attachments scene, so it brings it.
     equip:

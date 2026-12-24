@@ -1357,7 +1357,7 @@ impl Cast {
 
     /// Whether a permission with a limit has room for another card while it lasts (its uses counted by its source and
     /// the first object it names, over every turn it spans). Any other permission always has.
-    fn r5503_open(&self, state: &GameState) -> bool {
+    pub(crate) fn r5503_open(&self, state: &GameState) -> bool {
         self.limit.is_none_or(|limit| {
             let key = self.r5503_key();
             state.p158_limit_uses.get(&key).copied().unwrap_or(0) < limit

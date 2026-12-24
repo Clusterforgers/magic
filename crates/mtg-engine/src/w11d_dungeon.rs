@@ -10,7 +10,7 @@ use mtg_cards::assemble::token_definition;
 use mtg_cards::card::TokenSpec;
 use mtg_cards::refs::{Ref, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
-use mtg_cards::w11d_dungeon::{W11dDungeon, w11d_dungeons};
+use mtg_cards::w11d_dungeon::{W11dDungeon, W11dRoom, w11d_dungeons};
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
@@ -92,6 +92,17 @@ impl GameState {
                 .any(|index| w11d_dungeon_at(*index).is_some_and(|known| known.name == dungeon))
         })
     }
+}
+
+/// The dungeon `player` is in with its object and the room of their venture marker; none while they are in no dungeon.
+pub fn room_of(
+    state: &GameState,
+    player: PlayerId,
+) -> Option<(ObjectId, &'static W11dDungeon, &'static W11dRoom)> {
+    let marker = state.w11d_marker(player)?;
+    let dungeon = w11d_dungeon_at(marker.dungeon)?;
+    let room = dungeon.rooms.get(usize::from(marker.room))?;
+    Some((marker.object, dungeon, room))
 }
 
 /// The embedded dungeon at this index.

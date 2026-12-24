@@ -31,6 +31,7 @@ import type { Fixture, FixtureOptions } from './fixture'
 import { DEV_PROMPTS, DEV_TABLES, DEV_YIELDS } from './prompts'
 import { STATES_BASE_PERMANENTS, withStates } from './states'
 import { withCrowd } from './crowdScene'
+import { DOING_BASE_PERMANENTS, withDoing } from './doingScene'
 import { withEquip } from './equip'
 import { withRevealed } from './revealScene'
 import { withPlayerCounters } from './countersScene'
@@ -330,6 +331,12 @@ export interface FixtureGameOptions extends FixtureOptions {
   reveal?: true
   /** Counters on every player join the table (`dev/countersScene.ts`). */
   counters?: true
+  /** What resolved abilities leave behind joins the table (`dev/doingScene.ts`), on a table with fewer permanents unless it names a number. */
+  doing?: true
+  /** Day or night and how many rules last, as `night12` (`devSearch.ts`). */
+  standing?: string
+  /** `long`: every seat has a name of the greatest length. */
+  names?: 'long'
   /** Milliseconds the table takes to answer a preview; `PREVIEW_LATENCY_MS` when left out. */
   previewMs?: number
   /** Gives the viewer a plain priority decision (nothing to play) when no prompt is named, so manual actions can be taken. */
@@ -514,15 +521,36 @@ function withActiveLeft(moment: Fixture): Fixture {
   return { ...moment, view: { ...moment.view, players, turn: { ...moment.view.turn, active_left: true } } }
 }
 
+/** The table with day or night and as many lasting rules as `standing` says (`night12`), each of a source of its own. */
+function withStanding(moment: Fixture, standing: string): Fixture {
+  const lasting = Array.from({ length: Number(/\d+$/.exec(standing)?.[0] ?? 0) }, (_, at) => ({
+    source: `Lasting rule ${at + 1}`,
+    controller: moment.view.viewer,
+    duration: 'until end of turn',
+  }))
+  const sky = standing.startsWith('day') ? 'Day' : standing.startsWith('night') ? 'Night' : undefined
+  const turn = { ...moment.view.turn, ...(sky === undefined ? {} : ({ day_night: sky } as const)) }
+  return { ...moment, view: { ...moment.view, turn, lasting } }
+}
+
+/** The longest name a seat may have, told apart by its number. */
+const longName = (seat: number): string => `Bartholomew Longfellow ${seat + 1}`
+
 /** A game context holding a fresh fixture table. */
 export function fixtureGame(options: FixtureGameOptions): GameContextValue {
-  const sized = options.states === true ? { ...options, permanents: STATES_BASE_PERMANENTS } : options
+  const sized =
+    options.states === true
+      ? { ...options, permanents: STATES_BASE_PERMANENTS }
+      : options.doing === true
+        ? { ...options, permanents: options.permanents ?? DOING_BASE_PERMANENTS }
+        : options
   const laid = buildFixture(sized.turn === 'you' ? { ...sized, active: sized.viewer ?? 0 } : sized)
   const stated = options.states === true ? withStates(laid) : laid
   const equipped = options.equip === true ? withEquip(stated) : stated
   const unveiled = options.reveal === true ? withRevealed(equipped) : equipped
   const revealed = options.counters === true ? withPlayerCounters(unveiled) : unveiled
-  const plain = options.crowd === true ? withCrowd(revealed) : revealed
+  const crowded = options.crowd === true ? withCrowd(revealed) : revealed
+  const plain = options.doing === true ? withDoing(crowded) : crowded
   const built = options.real === undefined ? plain : withRealCards(plain, options.real, options.viewer ?? 0)
   const store = createPlayStore()
   const name = options.prompt ?? ''
@@ -549,7 +577,10 @@ export function fixtureGame(options: FixtureGameOptions): GameContextValue {
   const bared = options.bare === true ? withBareBoards(spirited) : spirited
   const lone = options.alone === true ? withLastStanding(bared) : bared
   const voiced = name === 'priority-blocked' ? withOneVoice(lone) : lone
-  const fixture = options.turn === 'left' ? withActiveLeft(voiced) : voiced
+  const left = options.turn === 'left' ? withActiveLeft(voiced) : voiced
+  const stood = options.standing === undefined ? left : withStanding(left, options.standing)
+  const fixture =
+    options.names === 'long' ? { ...stood, names: stood.names.map((_, at) => longName(at)) } : stood
   const shown = prompt !== undefined ? prompt(fixture) : options.holding === true ? undefined : null
   store.setState(fixtureState(fixture, shown))
   const rewound = name === 'priority-detail' ? detailRewound(fixture) : null

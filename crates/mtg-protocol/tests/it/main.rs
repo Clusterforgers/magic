@@ -136,6 +136,7 @@ mod spell_x_hidden;
 mod split_second_view;
 mod stack_fixture;
 mod stack_forecast_view;
+mod standing_view;
 mod sync;
 mod table_hidden;
 mod target_legality_view;

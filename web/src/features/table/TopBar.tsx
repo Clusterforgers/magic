@@ -10,6 +10,7 @@ import { HelpMenu } from './HelpMenu'
 import { SideSheetButton } from './SideTabs'
 import { SpectatorCount } from './SpectatorCount'
 import { TableMenu } from './TableMenu'
+import { TableStanding } from './TableStanding'
 import { TableRules } from './TableRules'
 import type { TableMode } from './layout'
 import { TurnBadge } from './TurnBadge'
@@ -64,7 +65,7 @@ interface TopBarProps {
 /**
  * The top bar of the table: home, the turn badge, the button of the side sheet on a narrow window, and the table menu
  * (layout, stops and Full Control where the dock has no room, theme, Concede). 44 px high, 32 px on a phone on its
- * side. The turn banner stands in the free room after the step ladder while a new turn is announced.
+ * side. On a phone the gaps are tighter and the turn badge gives way before a button leaves the window. The turn banner stands in the free room after the step ladder while a new turn is announced.
  */
 export function TopBar({
   mode,
@@ -80,11 +81,12 @@ export function TopBar({
   // The question goes with the right to concede, such as when the game ends while it is open.
   const allowed = usePlay(canConcede)
   return (
-    // The 3 px rule under the bar takes the colour of the phase (`turn/phase.css`).
+    // The 3 px rule under the bar takes the colour of the phase (`turn/phase.css`). A phone's 44 px buttons lie half of
+    // it lower, over the rule, so none is cut by the window's top.
     <header
       data-region="bar"
       data-themed=""
-      className="relative flex min-h-0 min-w-0 items-center gap-2 border-b-[3px] border-phase bg-surface px-2"
+      className="relative flex min-h-0 min-w-0 items-center gap-2 border-b-[3px] border-phase bg-surface px-2 max-sm:gap-1 max-sm:px-1 max-sm:[&>button]:relative max-sm:[&>button]:top-[1.5px]"
     >
       {/* A boss fight spends the room of the word on the phase pill below a wide window. */}
       <HomeLink narrow={bossFight} />
@@ -96,6 +98,7 @@ export function TopBar({
       <SpiritMoment />
       {/* Room in the bar's flow for a development tool (`dev/DevFxControls`), so it covers no control; empty in a game. */}
       <div data-slot="bar-tools" className="relative flex shrink-0 items-center empty:hidden" />
+      <TableStanding compact={compact} />
       <HelpMenu compact={compact} />
       <TableRules />
       <SpectatorCount />

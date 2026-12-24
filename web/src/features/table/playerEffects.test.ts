@@ -92,11 +92,11 @@ describe('emblemFacts and seatEffects', () => {
     expect(facts[0]?.detail).toBe('Bo has an emblem.')
   })
 
-  it('puts the emblems before the rules and names the group by the labels', () => {
+  it('puts the rules before the emblems, so what hinders a player is not cut off, and names the group by the labels', () => {
     const seat = player({ command: { count: 1, cards: [70] }, effects: ['CantLose'] })
     const all = seatEffects(seat, objects, 'Bo')
-    expect(all.map((fact) => fact.key)).toEqual(['Emblem:70', 'CantLose'])
-    expect(effectsName('Bo', all)).toBe("Effects on Bo: Emblem, Can't lose")
+    expect(all.map((fact) => fact.key)).toEqual(['CantLose', 'Emblem:70'])
+    expect(effectsName('Bo', all)).toBe("Effects on Bo: Can't lose, Emblem")
   })
 
   it('has nothing for a seat without effects', () => {

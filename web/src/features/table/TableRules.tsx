@@ -4,15 +4,40 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { usePlay } from '@/features/game/gameContext'
 import { describeRules } from '@/lib/houseRules'
+import { cn } from '@/lib/utils'
+import { hasStanding } from './standing'
+
+/** The house rules of this game that differ from its format's own, in words. */
+function useRuleWords(): string[] {
+  const rules = usePlay((state) => state.view?.house_rules)
+  const format = usePlay((state) => state.view?.format ?? 'normal')
+  return useMemo(() => describeRules(rules, format), [rules, format])
+}
+
+/** The house rules at the foot of the list of what is in effect, on a phone, whose bar has room for one of the two buttons. */
+export function RulesInStanding() {
+  const words = useRuleWords()
+  if (words.length === 0) return null
+  return (
+    <section data-slot="standing-rules" className="grid gap-1 border-t pt-2 text-sm sm:hidden">
+      <h3 className="font-semibold">House rules</h3>
+      <ul aria-label="House rules of this game" className="grid gap-1 text-muted-foreground">
+        {words.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 /**
  * The house rules of this game that differ from its format's own, in the top bar: a button with the count that opens
- * the list. Nothing is shown when the game plays by its format's rules.
+ * the list. Nothing is shown when the game plays by its format's rules, nor on a phone while the list of what is in
+ * effect has a button (`TableStanding`), which tells them there.
  */
 export function TableRules() {
-  const rules = usePlay((state) => state.view?.house_rules)
-  const format = usePlay((state) => state.view?.format ?? 'normal')
-  const words = useMemo(() => describeRules(rules, format), [rules, format])
+  const words = useRuleWords()
+  const standing = usePlay((state) => hasStanding(state.view))
   if (words.length === 0) return null
   return (
     <Popover>
@@ -22,6 +47,7 @@ export function TableRules() {
             data-slot="table-rules"
             variant="ghost"
             size="sm"
+            className={cn('shrink-0 max-sm:w-11 max-sm:gap-0.5 max-sm:px-0', standing && 'max-sm:hidden')}
             aria-label={`House rules: ${words.length} ${words.length === 1 ? 'differs' : 'differ'} from the format`}
           />
         }

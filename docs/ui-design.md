@@ -318,6 +318,22 @@ An Aura, Equipment or Fortification is read at its host, as Arena and MTGO draw 
 
 - `gives` is the engine's account of each attachment's effects on its host as the layers apply them now (`{ power, toughness, set, keywords, rules }`); the view cannot work it out from card words.
 
+## States of a card
+
+A state an ability leaves behind has a sign for as long as it holds, on the thing it is about.
+
+| Rule | Meaning |
+|---|---|
+| Where | on the card; at the name for a player; in the top bar for the whole table |
+| What | the value itself in plain words ("Elf", "Serra Angel", "Can't block", "Bo's"), not that there is one |
+| How many | two marks at most, what limits or ends first; "+N" counts the rest |
+| Words | whole words or the sign alone, never a word cut by the edge; clear of the name and of power and toughness |
+| Soon | a clock: it ends or happens by itself |
+| Full | one hover or long press: the same words as a sentence, with the source, the player and the end, first under the picture |
+| Piles | equal permanents pile up; one that differs in a mark stands apart |
+| Ordinary | a card with no such state looks as it does without this section |
+| Secret | a secret choice says only that there is one; nothing tells what a seat holds or can do |
+
 ## Manual commands panel
 
 The seat does by hand what the engine does not run, from one persistent panel laid out as Table Commander lays out its tools; the card menu stays as the shortcut for one card.

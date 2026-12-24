@@ -3,6 +3,7 @@ import type { AbilityDef } from "./AbilityDef";
 import type { ActivatedView } from "./ActivatedView";
 import type { CardIdentity } from "./CardIdentity";
 import type { CardType } from "./CardType";
+import type { Chosen } from "./Chosen";
 import type { Color } from "./Color";
 import type { CopyView } from "./CopyView";
 import type { Counted } from "./Counted";
@@ -18,6 +19,7 @@ import type { ModifierView } from "./ModifierView";
 import type { ObjectId } from "./ObjectId";
 import type { ObjectKind } from "./ObjectKind";
 import type { PermanentView } from "./PermanentView";
+import type { PlayableView } from "./PlayableView";
 import type { PlayerId } from "./PlayerId";
 import type { Subtype } from "./Subtype";
 import type { Supertype } from "./Supertype";
@@ -262,4 +264,29 @@ identity?: CardIdentity,
  * Its activated abilities in oracle wording, in the order of its abilities; left out while it has none, and for a
  * card in another seat's hand or library.
  */
-activated?: Array<ActivatedView>, };
+activated?: Array<ActivatedView>, 
+/**
+ * What the controller of a permanent chose for it (a color, a creature type, a name, a player); public, but only
+ * the controller's while the choice is secret (`chosen_secretly`); left out while it chose nothing.
+ */
+chosen?: Chosen, 
+/**
+ * Whether the choice is secret and not yet revealed: every seat sees that there is one, only the controller reads
+ * it; left out while false.
+ */
+chosen_secretly?: boolean, 
+/**
+ * The permanent its controller chose for it as it entered, while that is still the permanent chosen; public, left
+ * out while there is none.
+ */
+chosen_object?: ObjectId, 
+/**
+ * The cards in exile linked to a permanent: those that return when it leaves or that its abilities read, encoded
+ * on it or haunting it; public like the exile, left out while there are none.
+ */
+exiled_with?: Array<ObjectId>, 
+/**
+ * Who may play a card in exile, what lets them and until when; left out for a card nobody may play and for any
+ * object that is not in exile.
+ */
+playable?: Array<PlayableView>, };

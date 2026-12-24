@@ -573,6 +573,14 @@ pub(crate) fn forbidding(state: &GameState, doing: Doing) -> Option<&Banned> {
 }
 
 impl Banned {
+    /// Whether it keeps `player` from casting any spell at all, with no exception: Silence, not Rule of Law.
+    pub(crate) fn stops_casting(&self, player: PlayerId) -> bool {
+        matches!(
+            &self.action,
+            Prohibited::Cast { filter, more_than: None, unless: None } if filter.is_empty()
+        ) && covers(&self.who, Some(player), None)
+    }
+
     /// The spells of its filter a player may cast each turn, for a "can't cast more than N spells each turn" ban.
     pub(crate) const fn cast_limit(&self) -> Option<u32> {
         match &self.action {

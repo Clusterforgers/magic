@@ -67,12 +67,13 @@ describe('the line of the reason in the preview of a dimmed hand card', () => {
     expect(reason()).toBe('Not enough mana.')
   })
 
-  it('sits under the name, before the rest of the card’s text', async () => {
+  it('comes first under the picture, before the name and the rest of the card’s text', async () => {
     const { card, user } = renderPriority(options({ unplayable: [{ card: spell, reason: 'Mana' }] }))
     await user.hover(card(spell))
     const preview = screen.getByTestId('card-preview')
     const line = must(preview.querySelector('[data-slot="preview-reason"]'))
-    expect(line.previousElementSibling).toHaveAttribute('data-slot', 'preview-head')
+    const head = must(preview.querySelector('[data-slot="preview-head"]'))
+    expect(line.compareDocumentPosition(head)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 })
 

@@ -30,7 +30,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
-- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`).
+- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
 - Interface measure: 60 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
@@ -54,6 +54,12 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (um2) The graveyard dialog closes once a card in it is cast, so the payment is not covered
 - [ ] (um3) The loop question's counts read as choices: "10" does not look like a filled field beside a greyed Repeat
 - [ ] (pw1) Playwright games with corpus decks that ask every decision kind
+- [ ] (dm1) A rule that lasts with no words of its own ("In effect now") says what it does, not only its card and until when (Fog, Teferi's Protection)
+- [ ] (dm2) The exile dialog groups its cards by the permanent that holds them and by who may play them
+- [ ] (dm3) A copy says on the board what the card was printed as; the preview alone says it now
+- [ ] (dm4) A counter mark on a card under 60 px keeps a readable word or a sign of its kind, and the kinds folded into "+3" do not read as a bonus to power
+- [ ] (dm5) The city's blessing has a word on the board where the seat's chips are cut to their signs
+- [ ] (dm6) At 1440x900 with four seats every zone chip of the second seat stays inside its pod (`playtest-fit.spec.ts`)
 
 ## Cards
 

@@ -66,35 +66,34 @@ describe('the marks over a picture are small and sit at its corners', () => {
     expect(container.querySelector('[data-slot="card-dim"]')).toBeNull()
   })
 
-  it('puts damage and counters at the foot, each as one small chip with the kind’s symbol', async () => {
+  it.each<[NonNullable<ObjectView['counters']>[number], string, string]>([
+    [['+1/+1', 2], '+1/+1 ×2', 'up'],
+    [['-1/-1', 1], '−1/−1', 'down'],
+    [['poison', 1], '☠', 'plain'],
+    [['charge', 3], '⚡ ×3', 'plain'],
+    [[{ Other: 'oil' }, 1], 'oil', 'plain'],
+  ])('puts damage and the counters %j at the foot, each as one small chip', async (counter, text, tone) => {
     offline()
-    const { container } = await loaded(
-      permanent(
-        { damage: 1 },
-        {
-          identity: IDENTITY,
-          counters: [
-            ['+1/+1', 2],
-            ['-1/-1', 1],
-            ['poison', 1],
-            ['charge', 3],
-            [{ Other: 'oil' }, 1],
-          ],
-        },
-      ),
-    )
+    const { container } = await loaded(permanent({ damage: 1 }, { identity: IDENTITY, counters: [counter] }))
     const foot = must(footOf(container))
-    expect([...foot.children].map((chip) => chip.textContent)).toEqual([
+    expect([...foot.children].map((chip) => chip.textContent)).toEqual(['1 dmg', text])
+    expect(foot.querySelector('[data-slot="card-counter"]')?.getAttribute('data-tone')).toBe(tone)
+  })
+
+  it('counts the kinds of counters that have no room beside the last one', async () => {
+    offline()
+    const counters: ObjectView['counters'] = [
+      ['+1/+1', 2],
+      ['-1/-1', 1],
+      ['poison', 1],
+      ['charge', 3],
+      [{ Other: 'oil' }, 1],
+    ]
+    const { container } = await loaded(permanent({ damage: 1 }, { identity: IDENTITY, counters }))
+    expect([...must(footOf(container)).children].map((chip) => chip.textContent)).toEqual([
       '1 dmg',
-      '+1/+1 ×2',
-      '−1/−1',
-      '☠',
-      '⚡ ×3',
-      'oil',
+      '+1/+1 ×2 +4',
     ])
-    expect(
-      [...foot.querySelectorAll('[data-slot="card-counter"]')].map((chip) => chip.getAttribute('data-tone')),
-    ).toEqual(['up', 'down', 'plain', 'plain', 'plain'])
   })
 
   it('puts the identity marks at the head and keeps them out of the foot', async () => {
@@ -118,7 +117,9 @@ describe('the marks over a picture are small and sit at its corners', () => {
     const { container } = await loaded(
       permanent({ tapped: true, damage: 1 }, { identity: IDENTITY, copy: {} }),
     )
-    expect(must(footOf(container)).className).toContain('top-[3%]')
+    expect(must(must(footOf(container)).closest('[data-slot="card-foot-stack"]')).className).toContain(
+      'top-[3%]',
+    )
     expect(must(headOf(container)).className).toContain('bottom-[3%]')
   })
 })

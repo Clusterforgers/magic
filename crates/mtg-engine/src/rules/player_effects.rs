@@ -7,6 +7,7 @@ use mtg_core::ids::PlayerId;
 use serde::{Deserialize, Serialize};
 
 use super::{RulesInForce, seat_bit};
+use crate::modifiers::Span;
 use crate::object::ObjectRef;
 use crate::state::GameState;
 
@@ -69,12 +70,13 @@ pub fn player_effects(state: &GameState, player: PlayerId) -> Vec<PlayerEffect> 
 }
 
 /// Each effect in force on `player` that a rule of an object brings, with that object; an effect two objects bring is
-/// listed once for each, in the order of [`PlayerEffect`] within the rules of one object.
+/// listed once for each, in the order of [`PlayerEffect`] within the rules of one object. One that a resolved spell or
+/// ability set comes with its duration and whose "your" that is.
 #[must_use]
 pub fn player_effect_sources(
     state: &GameState,
     player: PlayerId,
-) -> Vec<(PlayerEffect, ObjectRef)> {
+) -> Vec<(PlayerEffect, ObjectRef, Option<Span>)> {
     let mut out = Vec::new();
     for (rule, controller, source) in super::rules_by_source(state) {
         let Some(source) = source else { continue };
@@ -86,7 +88,19 @@ pub fn player_effect_sources(
             .filter(|(who, _)| *who == player)
             .map(|(_, keyword)| keyword);
         let effects = with_keywords(ruled(state, &alone, player), keywords);
-        out.extend(effects.into_iter().map(|effect| (effect, source)));
+        if effects.is_empty() {
+            continue;
+        }
+        let lasts = state
+            .rule_effects()
+            .iter()
+            .find(|effect| effect.source == Some(source) && effect.rule == rule)
+            .map(|effect| (effect.duration.clone(), effect.controller));
+        out.extend(
+            effects
+                .into_iter()
+                .map(|effect| (effect, source, lasts.clone())),
+        );
     }
     out
 }
@@ -96,6 +110,7 @@ fn ruled(state: &GameState, rules: &RulesInForce, player: PlayerId) -> Vec<Playe
     let fixed = rules.no_life_change.contains(&player);
     let [cant_lose, spared, winless, cant_cast] =
         rules.w17b.w17b_flags(player, state.turn().active());
+    let cant_cast = cant_cast || rules.cants.iter().any(|ban| ban.stops_casting(player));
     let flags = [
         (cant_lose, PlayerEffect::CantLose),
         (spared, PlayerEffect::LifeSpared),
