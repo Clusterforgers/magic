@@ -61,7 +61,8 @@ function useBadgeFit(pieces: readonly string[]) {
     if (typeof ResizeObserver === 'undefined') return undefined
     const watch = new ResizeObserver(measure)
     watch.observe(box)
-    watch.observe(ruler)
+    // The phase tag before the words, which gains its name on some screens, takes its room from a badge at its full width.
+    for (const part of box.children) watch.observe(part)
     return () => watch.disconnect()
   }, [words])
   return { badge, sizer, rest }
