@@ -13,16 +13,30 @@
             "effects": [
               { "ExileTop": { "who": "EachPlayer", "as": "exiled" } },
               {
-                "Rule": {
-                  "rule": {
-                    "MayCast": {
-                      "who": { "OwnerOf": { "Bound": "exiled" } },
-                      "from": "Exile",
-                      "only": { "Bound": "exiled" },
-                      "play": true
+                "RepeatEach": {
+                  "over": "EachPlayer",
+                  "as": "player",
+                  "effects": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "MayCast": {
+                            "who": { "Bound": "player" },
+                            "from": "Exile",
+                            "only": {
+                              "Each": [
+                                { "In": "Exile" },
+                                { "Is": { "Bound": "exiled" } },
+                                { "OwnedBy": { "Bound": "player" } }
+                              ]
+                            },
+                            "play": true
+                          }
+                        },
+                        "duration": "UntilYourNextEndStep"
+                      }
                     }
-                  },
-                  "duration": "UntilYourNextEndStep"
+                  ]
                 }
               }
             ]

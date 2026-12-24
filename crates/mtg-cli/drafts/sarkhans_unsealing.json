@@ -38,15 +38,19 @@
               {
                 "DealDamage": {
                   "to": {
-                    "Each": [
-                      { "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] },
-                      { "ControlledBy": "Opponents" }
+                    "Union": [
+                      "Opponents",
+                      {
+                        "Each": [
+                          { "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] },
+                          { "ControlledBy": "Opponents" }
+                        ]
+                      }
                     ]
                   },
                   "amount": 4
                 }
-              },
-              { "DealDamage": { "to": "Opponents", "amount": 4 } }
+              }
             ]
           }
         }

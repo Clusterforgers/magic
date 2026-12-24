@@ -178,13 +178,7 @@
             "effects": [
               { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               { "CopyCard": { "what": { "Bound": "exiled" }, "as": "copies" } },
-              {
-                "RepeatEach": {
-                  "over": { "Bound": "copies" },
-                  "as": "copy",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "copy" } } }]
-                }
-              }
+              { "P160CastWithin": { "from": { "Bound": "copies" } } }
             ]
           }
         }

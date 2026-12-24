@@ -10,6 +10,7 @@ mod clread5_judged;
 mod clread6_judged;
 mod clread7_judged;
 mod clread8_judged;
+mod clread9_judged;
 mod commands;
 mod common;
 mod compile;

@@ -27,52 +27,28 @@
                         "as": "pick"
                       }
                     },
-                    { "Bind": { "what": { "Bound": "pick" }, "as": "chosen", "adds": true } }
+                    {
+                      "Bind": {
+                        "what": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "ControlledBy": { "Bound": "player" } },
+                            { "Not": { "Is": { "Bound": "pick" } } },
+                            { "Not": { "SharesSubtype": { "Bound": "pick" } } }
+                          ]
+                        },
+                        "as": "others",
+                        "adds": true
+                      }
+                    }
                   ]
                 }
               },
               {
-                "RepeatEach": {
-                  "over": "EachPlayer",
-                  "as": "sacrificer",
-                  "effects": [
-                    {
-                      "Sacrifice": {
-                        "who": { "Bound": "sacrificer" },
-                        "filter": [
-                          { "Type": "Creature" },
-                          { "Not": { "Is": { "Bound": "chosen" } } },
-                          {
-                            "Not": {
-                              "SharesSubtype": {
-                                "Each": [
-                                  { "Is": { "Bound": "chosen" } },
-                                  { "ControlledBy": { "Bound": "sacrificer" } }
-                                ]
-                              }
-                            }
-                          }
-                        ],
-                        "count": {
-                          "Count": [
-                            { "Type": "Creature" },
-                            { "ControlledBy": { "Bound": "sacrificer" } },
-                            { "Not": { "Is": { "Bound": "chosen" } } },
-                            {
-                              "Not": {
-                                "SharesSubtype": {
-                                  "Each": [
-                                    { "Is": { "Bound": "chosen" } },
-                                    { "ControlledBy": { "Bound": "sacrificer" } }
-                                  ]
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
+                "Sacrifice": {
+                  "who": "EachPlayer",
+                  "filter": [{ "Is": { "Bound": "others" } }],
+                  "count": { "Count": [{ "Is": { "Bound": "others" } }] }
                 }
               }
             ]

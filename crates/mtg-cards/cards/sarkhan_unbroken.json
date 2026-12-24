@@ -1,0 +1,57 @@
+{
+  "oracle_id": "1d37b453-f10c-42f2-8390-626a8a8eb27c",
+  "name": "Sarkhan Unbroken",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Sarkhan Unbroken",
+      "oracle_fingerprint": "7d53b4e4546484341a59766ce0f11e1d",
+      "abilities": [
+        {
+          "Loyalty": {
+            "cost": { "Plus": 1 },
+            "effects": [{ "Draw": {} }, { "AddMana": { "mana": { "AnyColor": 1 } } }]
+          }
+        },
+        {
+          "Loyalty": {
+            "cost": { "Minus": 2 },
+            "effects": [
+              {
+                "CreateToken": {
+                  "token": {
+                    "Custom": {
+                      "name": "Dragon",
+                      "colors": ["Red"],
+                      "types": ["Creature"],
+                      "subtypes": ["Dragon"],
+                      "power": 4,
+                      "toughness": 4,
+                      "abilities": [{ "Keyword": "Flying" }]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Loyalty": {
+            "cost": { "Minus": 8 },
+            "effects": [
+              {
+                "Search": {
+                  "filter": [{ "Subtype": "Dragon" }, { "Type": "Creature" }],
+                  "count": { "min": 0, "max": null },
+                  "as": "card"
+                }
+              },
+              { "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } },
+              { "Shuffle": {} }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

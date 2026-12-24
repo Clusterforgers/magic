@@ -2078,9 +2078,11 @@ fn becomes_target(
         Target::Object(targeting),
         Target::Player(controller_of(state, caster)?),
     ];
-    (scope.selects(what, *targeted).ok()? && scope.selects(by, targeting).ok()?).then(|| Cause {
-        source: Some(targeting),
-        ..cause(state, subjects)
+    (scope.targeted_as(what, *targeted).ok()? && scope.selects(by, targeting).ok()?).then(|| {
+        Cause {
+            source: Some(targeting),
+            ..cause(state, subjects)
+        }
     })
 }
 

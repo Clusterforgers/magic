@@ -9,7 +9,9 @@
       "abilities": [
         { "Keyword": "Flying" },
         { "Keyword": "Trample" },
-        { "Rule": { "rule": { "CantLoseGame": { "who": "Opponents" } } } }
+        {
+          "Rule": { "rule": { "CantLoseGame": { "who": "Opponents", "opponents_cant_win": true } } }
+        }
       ]
     }
   ]

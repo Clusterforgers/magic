@@ -13,16 +13,45 @@
             "effects": [
               { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
-                "Rule": {
-                  "rule": {
-                    "MayCast": {
-                      "who": { "OwnerOf": { "Bound": "exiled" } },
-                      "what": [{ "Is": { "Bound": "exiled" } }],
-                      "from": "Exile",
-                      "play": true
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "exiled" },
+                      "selector": [{ "OwnedBy": "You" }],
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
-                  "duration": "Forever"
+                  "then": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "MayCast": {
+                            "from": "Exile",
+                            "only": { "Bound": "exiled" },
+                            "play": true
+                          }
+                        },
+                        "duration": "Forever"
+                      }
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "MayCast": {
+                            "who": { "OwnerOf": { "Bound": "exiled" } },
+                            "from": "Exile",
+                            "only": { "Bound": "exiled" },
+                            "play": true,
+                            "additional": "{2}"
+                          }
+                        },
+                        "duration": "Forever"
+                      }
+                    }
+                  ]
                 }
               }
             ]

@@ -28,24 +28,16 @@
                 }
               },
               {
-                "RepeatEach": {
-                  "over": {
+                "P160CastWithin": {
+                  "from": {
                     "Each": [
                       { "Is": { "Bound": "exiled2" } },
                       { "OwnedBy": "You" },
                       { "In": "Exile" }
                     ]
                   },
-                  "as": "card3",
-                  "effects": [
-                    {
-                      "CastFromZone": {
-                        "what": { "Bound": "card3" },
-                        "free": true,
-                        "spell": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }]
-                      }
-                    }
-                  ]
+                  "spell": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }],
+                  "free": true
                 }
               }
             ]

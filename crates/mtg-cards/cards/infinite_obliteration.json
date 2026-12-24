@@ -1,0 +1,33 @@
+{
+  "oracle_id": "3bea62dc-14cd-4cbc-b55d-3791c444bdc7",
+  "name": "Infinite Obliteration",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Infinite Obliteration",
+      "oracle_fingerprint": "1a6e14ebc4684c65a00c6c70deb97150",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": "Opponent" }],
+            "effects": [
+              { "ChooseValue": { "kind": { "CardName": [{ "Type": "Creature" }] }, "as": "name" } },
+              {
+                "Search": {
+                  "of": { "Target": 0 },
+                  "zone": "Graveyard",
+                  "also": ["Hand", "Library"],
+                  "filter": [{ "ChosenAs": "name" }],
+                  "count": { "min": 0, "max": null },
+                  "as": "found"
+                }
+              },
+              { "Exile": { "what": { "Bound": "found" } } },
+              { "Shuffle": { "who": { "Target": 0 } } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

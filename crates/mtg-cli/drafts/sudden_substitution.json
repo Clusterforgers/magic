@@ -25,7 +25,13 @@
                   "duration": "Forever"
                 }
               },
-              { "ChangeTargets": { "what": { "Target": 0 }, "to": "Choose" } }
+              {
+                "ChangeTargets": {
+                  "what": { "Target": 0 },
+                  "to": "Choose",
+                  "r115_who": { "ControllerOf": { "Target": 0 } }
+                }
+              }
             ]
           }
         }

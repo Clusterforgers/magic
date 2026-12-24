@@ -74,7 +74,7 @@ fn put_from_zone(ability: &Ability, steps: &[Effect]) -> Option<String> {
             moved,
             Effect::JoinAttack {
                 what,
-                against: None,
+                against: Some(Ref::Defending),
             },
         ] => (choose, moved, *what == bound(choose)?),
         _ => return None,

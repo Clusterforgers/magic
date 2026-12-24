@@ -38,9 +38,7 @@
               {
                 "Let": {
                   "as": "remaining",
-                  "amount": {
-                    "CountOf": { "of": { "Target": 0 }, "filter": [{ "In": "Battlefield" }] }
-                  }
+                  "amount": { "Count": [{ "In": "Battlefield" }, { "Is": { "Target": 0 } }] }
                 }
               },
               {

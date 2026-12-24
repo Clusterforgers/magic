@@ -67,19 +67,12 @@
             "cost": { "Minus": 7 },
             "effects": [
               {
-                "Choose": {
+                "P160CastWithin": {
                   "from": {
                     "Each": [{ "Not": "FaceDown" }, { "OwnedBy": "Opponents" }, { "In": "Exile" }]
                   },
-                  "count": { "min": 0, "max": 3 },
-                  "as": "picked"
-                }
-              },
-              {
-                "RepeatEach": {
-                  "over": { "Bound": "picked" },
-                  "as": "card2",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card2" }, "free": true } }]
+                  "most": 3,
+                  "free": true
                 }
               }
             ]

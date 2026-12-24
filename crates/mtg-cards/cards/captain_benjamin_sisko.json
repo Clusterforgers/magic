@@ -35,28 +35,18 @@
             "effects": [
               { "ExileTop": { "count": 5, "as": "exiled" } },
               {
-                "RepeatEach": {
-                  "over": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
-                  "as": "card",
-                  "effects": [
+                "P160CastWithin": {
+                  "from": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
+                  "spell": [
                     {
-                      "CastFromZone": {
-                        "what": { "Bound": "card" },
-                        "free": true,
-                        "spell": [
-                          {
-                            "Compare": {
-                              "stat": "ManaValue",
-                              "op": "Le",
-                              "to": {
-                                "Count": [{ "Subtype": "Officer" }, { "ControlledBy": "You" }]
-                              }
-                            }
-                          }
-                        ]
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Le",
+                        "to": { "Count": [{ "Subtype": "Officer" }, { "ControlledBy": "You" }] }
                       }
                     }
-                  ]
+                  ],
+                  "free": true
                 }
               }
             ]

@@ -41,7 +41,7 @@
                                     "from": "Exile",
                                     "only": { "Bound": "exiled4" },
                                     "play": true,
-                                    "spend_as": "AnyType"
+                                    "spend_as": "AnyColor"
                                   }
                                 },
                                 "duration": "Forever"

@@ -52,7 +52,7 @@
                 "what": [{ "ExiledWith": "This" }],
                 "from": "Exile",
                 "play": true,
-                "spend_as": "AnyType"
+                "spend_as": "AnyColor"
               }
             },
             "condition": { "Level": { "of": "This", "op": "Ge", "level": 3 } }

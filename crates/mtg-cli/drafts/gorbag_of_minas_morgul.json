@@ -25,10 +25,10 @@
                 "Reflexive": {
                   "effects": [
                     {
-                      "OneOf": {
-                        "options": [
-                          [{ "Draw": {} }],
-                          [{ "CreateToken": { "token": { "Named": "treasure" } } }]
+                      "Modal": {
+                        "modes": [
+                          { "effects": [{ "Draw": {} }] },
+                          { "effects": [{ "CreateToken": { "token": { "Named": "treasure" } } }] }
                         ]
                       }
                     }

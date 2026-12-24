@@ -11,10 +11,12 @@
           "Triggered": {
             "when": {
               "Batch": {
-                "DealsDamage": {
-                  "source": [{ "Subtype": "Warrior" }],
-                  "to": "Opponents",
-                  "combat": true
+                "AllPlayers": {
+                  "DealsDamage": {
+                    "source": [{ "Subtype": "Warrior" }],
+                    "to": "Opponents",
+                    "combat": true
+                  }
                 }
               }
             },

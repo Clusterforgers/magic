@@ -19,7 +19,8 @@
                   { "AddSubtype": "Spider" },
                   { "AddSubtype": "Human" },
                   { "AddSubtype": "Hero" }
-                ]
+                ],
+                "r707_when_you_do": [{ "Exile": { "what": { "Bound": "copied" } } }]
               }
             }
           }

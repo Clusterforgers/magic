@@ -1,0 +1,33 @@
+{
+  "oracle_id": "9c2bbab4-97a9-4aad-96ea-31d7ef9e28fe",
+  "name": "Dispossess",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Dispossess",
+      "oracle_fingerprint": "93151b5dc83930ba6f541d3a6dc185c0",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": "Opponent" }],
+            "effects": [
+              { "ChooseValue": { "kind": { "CardName": [{ "Type": "Artifact" }] }, "as": "name" } },
+              {
+                "Search": {
+                  "of": { "Target": 0 },
+                  "zone": "Graveyard",
+                  "also": ["Hand", "Library"],
+                  "filter": [{ "ChosenAs": "name" }],
+                  "count": { "min": 0, "max": null },
+                  "as": "found"
+                }
+              },
+              { "Exile": { "what": { "Bound": "found" } } },
+              { "Shuffle": { "who": { "Target": 0 } } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
