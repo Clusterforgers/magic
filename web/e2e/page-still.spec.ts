@@ -1,4 +1,4 @@
-// Goal: the game page never scrolls: content that pokes out of the table, a focus or a scroll into view behind a dialog leaves the window, the shell and the table section where they are, at a duel and a boss table from 1400x900 to 1920x1080.
+// Goal: the game page never scrolls: content that pokes out of the table, a focus or a scroll into view behind a dialog leaves the window, the shell and the table section where they are, at a duel and a boss table from 1400x900 to 1920x1080. Copying the invite link moves nothing in the lobby.
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 
@@ -48,4 +48,24 @@ for (const [table, query] of Object.entries(TABLES)) {
       expect(moved).toEqual([])
     })
   }
+}
+
+for (const width of [390, 360]) {
+  test(`copying the invite link moves nothing in the lobby at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto(`${DEV_WEB_URL}/dev/lobby?invites=1`)
+    const copy = page.getByRole('button', { name: 'Copy invite link' }).first()
+    await expect(copy).toBeVisible()
+    const places = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('h1, h2, main button')].map((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect()
+          return [x, y, width, height].map(Math.round).join(' ')
+        }),
+      )
+    const before = await places()
+    await copy.click()
+    await expect(copy).toHaveText(/^(Copied|Copy failed)$/)
+    expect(await places()).toEqual(before)
+  })
 }

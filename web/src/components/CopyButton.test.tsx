@@ -92,6 +92,21 @@ describe('CopyButton', () => {
     expect(screen.getByRole('button')).toHaveTextContent('Copy failed')
   })
 
+  it('makes room for the wider of its words and Copied, whichever it shows', async () => {
+    const user = userEvent.setup()
+    stubClipboard({ writeText: () => Promise.resolve() })
+    render(
+      <CopyButton text="hello" label="Copy invite link">
+        Copy invite link
+      </CopyButton>,
+    )
+    const words = () => screen.getByRole('button').querySelector('[data-other]')
+    expect(words()).toHaveAttribute('data-other', 'Copied')
+    await user.click(screen.getByRole('button'))
+    expect(words()).toHaveTextContent(/^Copied$/)
+    expect(words()).toHaveAttribute('data-other', 'Copy invite link')
+  })
+
   it('goes back to its label after a moment', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) })
