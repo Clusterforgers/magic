@@ -1,4 +1,4 @@
-//! Goal: the game browser bodies keep their documented JSON shape and refuse anything else, the lookup of a game says who may find it, a seat token never reaches `Debug` output, visibility is invite-only unless it says otherwise, every error code has one spelling shared by serde and `as_str`, and the TypeScript bindings carry all of it.
+//! Goal: the game browser bodies keep their documented JSON shape and refuse anything else, the lookup of a game says who may find it, a seat token or a join code never reaches `Debug` output, visibility is invite-only unless it says otherwise, every error code has one spelling shared by serde and `as_str`, and the TypeScript bindings carry all of it.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -8,8 +8,8 @@ use crate::common::generated;
 use mtg_core::ids::PlayerId;
 use mtg_engine::state::GameResult;
 use mtg_protocol::rest::{
-    GameInfo, GameSeat, JoinCodeRequest, JoinRequest, Joined, LobbyCommander, LobbyErrorCode,
-    LobbyGame, LobbyList, Visibility, VisibilityBody,
+    GameInfo, GameSeat, HostInvite, HostInvites, JoinCodeRequest, JoinRequest, Joined,
+    LobbyCommander, LobbyErrorCode, LobbyGame, LobbyList, Visibility, VisibilityBody,
 };
 use rstest::rstest;
 use serde_json::{Value, json};
@@ -255,6 +255,40 @@ fn a_join_answers_with_the_game_the_seat_and_a_token_that_may_be_null() {
 #[case::no_seat(json!({"game": GAME, "token": "t"}))]
 fn an_answer_that_does_not_name_the_game_and_the_seat_is_not_a_join(#[case] body: Value) {
     assert!(serde_json::from_value::<Joined>(body).is_err());
+}
+
+#[rstest]
+#[case::all_linked(None, 3)]
+#[case::by_code_alone(Some("ABCDEFGH"), 0)]
+#[case::both(Some("ABCDEFGH"), 2)]
+fn the_invites_of_a_host_keep_their_shape_and_print_no_secret(
+    #[case] code: Option<&str>,
+    #[case] links: u64,
+) {
+    let token = |seat: u64| format!("{seat}123456789abcdef");
+    let invites = HostInvites {
+        code: code.map(Into::into),
+        seats: (1..=links)
+            .map(|seat| HostInvite {
+                seat: PlayerId(seat),
+                name: format!("Seat {seat}"),
+                token: token(seat),
+            })
+            .collect(),
+    };
+    let body = serde_json::to_value(&invites).unwrap();
+    let seats: Vec<Value> = (1..=links)
+        .map(|seat| json!({ "seat": seat, "name": format!("Seat {seat}"), "token": token(seat) }))
+        .collect();
+    assert_eq!(body, json!({ "code": code, "seats": seats }));
+    assert_eq!(
+        serde_json::from_value::<HostInvites>(body).unwrap(),
+        invites
+    );
+
+    let shown = format!("{invites:?} {invites:#?}");
+    assert!(!shown.contains("ABCDEFGH"), "{shown}");
+    assert!(!shown.contains("123456789abcdef"), "{shown}");
 }
 
 #[test]

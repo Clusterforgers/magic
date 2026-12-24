@@ -38,6 +38,8 @@ export function expertTime(steps, window, device = 'mouse') {
     const distance = rests ? 0 : away
     travel += distance
     total += pointing(distance, step.size, device) + KLM.press
+    // A paste is one chord with the hands on the keys.
+    if (step.paste !== undefined) total += 2 * KLM.home + 2 * KLM.key
     if (step.text !== undefined) total += 2 * KLM.home + step.text.length * KLM.key
     if (!rests) at = step
   }

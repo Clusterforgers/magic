@@ -68,7 +68,7 @@ describe('the Ready button', () => {
     [
       'no deck, one selected',
       { needsDeck: true, previewing: { name: 'Burn' } },
-      { label: 'Ready', disabled: true, hint: /Press Use this deck to take Burn\.$/ },
+      { label: 'Ready', disabled: true, hint: /Press Burn to take it\.$/ },
     ],
     [
       'no connection',

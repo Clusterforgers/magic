@@ -201,11 +201,12 @@ export function CreateForm({ api, decks, precons = preconsApi }: CreateFormProps
         <h1 id="create-title" className="text-2xl font-semibold tracking-tight">
           Create a game
         </h1>
-        <p className="mt-1 text-base text-muted-foreground">
-          {draft.links
-            ? 'Choose how many seats there are, then give each a name and a deck. You get one link per seat to send to your friends.'
-            : 'Your friends take the other seats from the game browser or with a link or code.'}
-        </p>
+        {draft.links ? (
+          <p className="mt-1 text-base text-muted-foreground">
+            Choose how many seats there are, then give each a name and a deck. You get one link per seat to
+            send to your friends.
+          </p>
+        ) : null}
         {account === null ? null : (
           <p data-slot="signed-in-note" className="mt-2 text-sm break-words">
             Signed in as <strong className="font-medium">{account}</strong>. You will play as{' '}

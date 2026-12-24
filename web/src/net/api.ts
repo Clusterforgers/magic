@@ -6,6 +6,7 @@
 import type {
   Color,
   GameInfo,
+  HostInvites,
   HouseRules,
   Joined,
   LobbyGame,
@@ -18,6 +19,7 @@ import { isCount, isRecord, isText } from './check'
 import { LobbyError, lobbyFailure } from './lobbyErrors'
 import {
   readGameInfo,
+  readHostInvites,
   readJoined,
   readLobbyList,
   readSeatDeck,
@@ -196,6 +198,8 @@ export interface Api {
   releaseSeat(game: string, seat: number, as?: SeatCredential): Promise<void>
   /** `PATCH /api/games/{id}`: the host lists the game or hides it again; resolves with the visibility now in force. */
   setVisibility(game: string, visibility: Visibility, as?: SeatCredential): Promise<Visibility>
+  /** `GET /api/games/{id}/invites`: the join code and the seat links, for the host of a game that has not started. */
+  hostInvites(game: string, as?: SeatCredential): Promise<HostInvites>
   /**
    * `PUT /api/games/{id}/teams`: the host sets the teams before the start (null: every player alone); resolves with
    * the teams now in force. Every seat's Ready is taken back.
@@ -424,6 +428,8 @@ export function createApi(options: ApiOptions = {}): Api {
     // `async` so that a token that cannot go into a header rejects like every other failure.
     setVisibility: async (id, visibility, as = {}) =>
       lobbyCall(game(id), readVisibility, change('PATCH', as, { visibility })),
+    hostInvites: async (id, as = {}) =>
+      lobbyCall(`${game(id)}/invites`, readHostInvites, { credentials: 'include', headers: bearer(as) }),
     setTeams: async (id, teams, as = {}) =>
       (await lobbyCall(`${game(id)}/teams`, readTeamsBody, change('PUT', as, { teams }))).teams,
     setSeatTeam: async (id, seat, team, as = {}) => {

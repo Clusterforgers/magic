@@ -1,4 +1,4 @@
-// Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: a new game, the Play page and, for an account, My games.
+// Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: the same quick game again first, a new game, the Play page and, for an account, My games.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
@@ -11,6 +11,7 @@ import { createSession } from '@/play/session'
 import { initialPlayState } from '@/play/store'
 import { winningSeats } from '@/lib/teams'
 import type { GameResult, LossReason, Teams } from '@/protocol/generated'
+import { saveSetup } from '@/features/quickplay/quickPlay'
 import { startAccounts } from '@/test-utils/accountsServer'
 import { clone } from '@/test-utils/batches'
 import { renderInRouter } from '@/test-utils/router'
@@ -287,6 +288,21 @@ describe('the ways on', () => {
       expect(screen.getByRole('link', { name })).not.toHaveClass('bg-primary')
     fireEvent.click(quick)
     expect(await screen.findByRole('dialog', { name: 'Quick game' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['the quick game of this tab', 'over', ['Play again', 'Quick game']],
+    ['any other game', 'another', ['Quick game']],
+  ])('offers %s first the way back into it', async (_, kept, names) => {
+    saveSetup(kept, {
+      choice: { against: 'bots', players: 2, level: 'normal' },
+      deck: { id: 'd1', name: 'Burn', format: 'freeform' },
+      name: 'Ada',
+      botDecks: [],
+    })
+    await renderInRouter(shown(endedGame({ result: 'Draw' })))
+    window.sessionStorage.clear()
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(names)
   })
 })
 

@@ -1,4 +1,4 @@
-import { EllipsisIcon, FolderPlusIcon, Trash2Icon } from 'lucide-react'
+import { EllipsisIcon, FolderPlusIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -10,7 +10,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { DecksApi, ExportFormat } from '@/net/decks'
 import type { DeckListItem } from '@/protocol/generated'
 
@@ -29,7 +28,6 @@ export interface GroupChoice {
 interface DeckMenuProps {
   deck: Pick<DeckListItem, 'id' | 'name'>
   api: DecksApi
-  onDelete(): void
   /** The groups and what changes the deck's place in them; absent while the account's groups are unknown. */
   grouping?: {
     groups: readonly GroupChoice[]
@@ -43,11 +41,10 @@ interface DeckMenuProps {
 }
 
 /**
- * What a deck's row offers beside Play and Edit: a checkbox for each group the deck can sit in (a toggle leaves the
- * menu open), the three files the server writes as links, so the browser saves them under the server's name, and
- * on a phone Delete, which asks first.
+ * What a deck's row offers beside Play, Edit and Delete: a checkbox for each group the deck can sit in (a toggle leaves
+ * the menu open) and the three files the server writes as links, so the browser saves them under the server's name.
  */
-export function DeckMenu({ deck, api, onDelete, grouping }: DeckMenuProps) {
+export function DeckMenu({ deck, api, grouping }: DeckMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -89,23 +86,7 @@ export function DeckMenu({ deck, api, onDelete, grouping }: DeckMenuProps) {
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
-        <DeleteItem onDelete={onDelete} />
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-/** Delete in the menu of a phone's row; a wider row has its own button. */
-function DeleteItem({ onDelete }: Pick<DeckMenuProps, 'onDelete'>) {
-  const phone = useMediaQuery('(max-width: 639.98px)', true)
-  if (!phone) return null
-  return (
-    <>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem className="text-destructive" onClick={onDelete}>
-        <Trash2Icon aria-hidden="true" className="size-4" />
-        Delete…
-      </DropdownMenuItem>
-    </>
   )
 }

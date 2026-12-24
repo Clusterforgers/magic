@@ -23,6 +23,8 @@ export interface ServerScript {
   create?: (body: unknown, call: FetchCall) => Response | Promise<Response>
   /** Answers `GET /api/games/{id}`. */
   game?: (id: string, call: FetchCall) => Response | Promise<Response>
+  /** Answers `GET /api/games/{id}/invites`, what the host may hand out; the code and no seat links by default. */
+  invites?: (call: FetchCall) => Response | Promise<Response>
   /** Answers `GET /api/lobbies`; an empty list by default. */
   lobbies?: (call: FetchCall) => Response | Promise<Response>
   /** Answers `POST /api/join`; gets the parsed JSON body. Seat 1 of `MADE_GAME` by default. */
@@ -152,6 +154,9 @@ export function startServer(script: ServerScript = {}, decks: DeckInfo[] = DECKS
       const body: unknown = typeof call.init.body === 'string' ? JSON.parse(call.init.body) : null
       joins.push(body)
       return script.join?.(body, call) ?? jsonResponse(200, { game: MADE_GAME, seat: 1, token: tokenOf(1) })
+    }
+    if (/^\/api\/games\/[^/]+\/invites$/.test(path)) {
+      return script.invites?.(call) ?? jsonResponse(200, { code: MADE_CODE, seats: [] })
     }
     if (path.startsWith('/api/games/') && call.init?.method === undefined) {
       const id = decodeURIComponent(path.slice('/api/games/'.length))

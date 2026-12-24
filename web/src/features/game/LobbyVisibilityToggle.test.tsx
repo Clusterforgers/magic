@@ -39,14 +39,17 @@ describe('what the host sees', () => {
     expect(line()).toBeNull()
   })
 
-  it('reads the lobby in order: the toggle, the players, the decks to choose, Ready, then Close game', async () => {
+  it('reads the lobby in order: the invite, the toggle, the players, the link and code, the decks to choose, Ready, then Close game', async () => {
     await openLobby()
     expect(
       screen.getAllByRole('button').map((button) => button.getAttribute('aria-label') ?? button.textContent),
     ).toEqual([
+      'Copy invite link',
       LISTED,
       INVITE,
       'Remove Bo from the game',
+      'Copy link',
+      'Copy code',
       'Change',
       'Random precon',
       'Use this deck',

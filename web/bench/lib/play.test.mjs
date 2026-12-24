@@ -1,4 +1,4 @@
-// Goal: a step's line reads as the press, the text or the repeat it names, and a version gets the ways its commits have.
+// Goal: a step's line reads as the press, the text, the paste or the repeat it names, and a version gets the ways its commits have.
 import { expect, test } from 'vitest'
 import { stepOf, waysOf } from './play.mjs'
 
@@ -7,6 +7,7 @@ test.each([
   ['card Hill Giant @1 #2', { target: 'card Hill Giant @1 #2' }],
   ['field Name = Ada', { target: 'field Name', text: 'Ada' }],
   ['css main input = a = b', { target: 'css main input', text: 'a = b' }],
+  ['css #list << 4 Shock|20 Mountain', { target: 'css #list', paste: '4 Shock\n20 Mountain' }],
   ['pick Elf until button Confirm*', { target: 'pick Elf', until: 'button Confirm*' }],
 ])('%s', (line, step) => {
   expect(stepOf(line)).toEqual(step)

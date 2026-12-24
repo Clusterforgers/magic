@@ -6,6 +6,8 @@
 import type {
   CardIdentity,
   GameInfo,
+  HostInvite,
+  HostInvites,
   GameSeat,
   Joined,
   LobbyCommander,
@@ -120,6 +122,17 @@ export { readSeatDeck }
 /** The visibility `PATCH /api/games/{id}` answers with. */
 export function readVisibility(body: unknown): Visibility | null {
   return isRecord(body) && isVisibility(body.visibility) ? body.visibility : null
+}
+
+const isHostInvite = (item: unknown): item is HostInvite =>
+  isRecord(item) && isCount(item.seat) && isText(item.name) && isText(item.token) && item.token !== ''
+
+/** What `GET /api/games/{id}/invites` tells the host. */
+export function readHostInvites(body: unknown): HostInvites | null {
+  if (!isRecord(body) || !isListOf(body.seats, isHostInvite)) return null
+  const { code } = body
+  if (code !== null && (!isText(code) || code === '')) return null
+  return { code, seats: body.seats.map(({ seat, name, token }) => ({ seat, name, token })) }
 }
 
 /** The teams `PUT /api/games/{id}/teams` answers with: the ones now in force, or null for none. */

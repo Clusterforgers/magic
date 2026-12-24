@@ -11,7 +11,7 @@ import { renderInRouter } from '@/test-utils/router'
 import { saveLastDeck } from './quickPlay'
 import type { PlayDeck } from './quickPlay'
 import { QuickPlayDialog } from './QuickPlayDialog'
-import type { QuickPlayApis } from './QuickPlayDialog'
+import type { QuickPlayApis } from './makeQuickGame'
 
 afterEach(() => {
   window.localStorage.clear()

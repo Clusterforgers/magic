@@ -35,6 +35,8 @@ export function OpeningStatus({ floating = false }: { floating?: boolean } = {})
     <section
       aria-label="Opening hand decisions"
       data-slot="opening-status"
+      // A box that scrolls takes the keyboard, which has no other way to the end of the line.
+      tabIndex={floating ? undefined : 0}
       // The strip is one line high: there the list keeps to a line that scrolls sideways in the room the stack's chips
       // leave (it asks for none of its own); the pods say the same.
       className={

@@ -139,9 +139,6 @@ for (const size of SIZES) {
         await expect(row).toBeVisible()
         await expect(row).not.toContainText('Checking at this table')
         await row.click()
-        const use = page.locator('[data-slot="use-deck"]')
-        await expect(use).toBeEnabled()
-        await use.click()
         await expect(page.locator('[data-slot="deck-note"]')).toContainText(`Your deck is now ${deck.name}`)
       }
       for (const [index, { page }] of players.entries()) {

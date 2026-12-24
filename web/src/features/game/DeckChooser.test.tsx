@@ -1,5 +1,5 @@
-// Goal: the deck chooser is a master-detail: rows with a summary each, search and filters, a selection that previews the deck (commanders, legality at the table, support, its cards) and is taken by "Use this deck", Enter or a double click, with arrow keys through the list, designed loading, empty and failed states, the preview beside the list on a wide page and in a dialog on a narrow one.
-import { screen, waitFor, within } from '@testing-library/react'
+// Goal: the deck chooser is a master-detail: rows with a summary each, search and filters, a selection that previews the deck (commanders, legality at the table, support, its cards) and is taken by a press on its row, "Use this deck", Enter or a double click, with arrow keys through the list, designed loading, empty and failed states, the preview beside the list on a wide page and in a dialog on a narrow one.
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DeckInfo } from '@/net/api'
@@ -210,10 +210,24 @@ describe('selecting and choosing', () => {
     expect(within(preview).getByRole('list', { name: 'Spells by mana value' })).toBeInTheDocument()
   })
 
-  it('takes the selected deck with the button', async () => {
+  it('takes a deck with one press on its row', async () => {
     width(true)
     const { user, choose } = await open()
     await user.click(await screen.findByRole('option', { name: /Atraxa Superfriends/ }))
+    expect(choose).toHaveBeenCalledExactlyOnceWith({ id: 'stored-atraxa', name: 'Atraxa Superfriends' })
+  })
+
+  it('takes the deck the arrow keys selected with the button', async () => {
+    width(true)
+    const { user, choose } = await open()
+    const row = await screen.findByRole('option', { name: /Atraxa Superfriends/ })
+    await waitFor(() =>
+      expect(document.querySelector('[role="option"][aria-selected="true"]')).not.toBeNull(),
+    )
+    // Down through the list and back: selecting shows decks and takes none.
+    screen.getAllByRole('option')[0]?.focus()
+    while (row.getAttribute('aria-selected') !== 'true') await user.keyboard('{ArrowDown}')
+    expect(choose).not.toHaveBeenCalled()
     await user.click(await screen.findByRole('button', { name: 'Use this deck' }))
     expect(choose).toHaveBeenCalledWith({ id: 'stored-atraxa', name: 'Atraxa Superfriends' })
   })
@@ -243,9 +257,6 @@ describe('selecting and choosing', () => {
     await user.click(await screen.findByRole('option', { name: /^Pauper Affinity/ }))
     const why = await screen.findByText(/^Not legal in Normal/)
     expect(why).toBeInTheDocument()
-    const use = screen.getByRole('button', { name: 'Use this deck' })
-    expect(use).not.toHaveAttribute('aria-disabled', 'true')
-    await user.click(use)
     expect(choose).toHaveBeenCalledWith({ id: 'stored-pauper', name: 'Pauper Affinity' })
     expect(document.querySelector('[data-slot="deck-blocked"]')).toBeNull()
     expect(screen.getByRole('list', { name: /Why the deck is not legal in Normal/ })).toHaveTextContent(
@@ -423,15 +434,21 @@ describe('one column and two', () => {
     expect(pane).toHaveClass('self-start', 'max-h-full', 'overflow-y-auto')
   })
 
-  it('opens the preview as a dialog from a row on a narrow page, and takes the deck from it', async () => {
+  it('takes a deck with one press on a narrow page too, and shows the cards of the taken one in a dialog', async () => {
     width(false)
-    const { user, choose } = await open()
+    const first = await open()
     expect(document.querySelector('[data-slot="deck-pane"]')).toBeNull()
+    await first.user.click(await screen.findByRole('option', { name: /Atraxa Superfriends/ }))
+    expect(first.choose).toHaveBeenCalledExactlyOnceWith({
+      id: 'stored-atraxa',
+      name: 'Atraxa Superfriends',
+    })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    cleanup()
+    const { user, choose } = await open({ chosenId: 'stored-atraxa' })
     await user.click(await screen.findByRole('option', { name: /Atraxa Superfriends/ }))
     const sheet = await screen.findByRole('dialog')
     expect(within(sheet).getByRole('heading', { name: 'Atraxa Superfriends' })).toBeInTheDocument()
-    await user.click(await within(sheet).findByRole('button', { name: 'Use this deck' }))
-    expect(choose).toHaveBeenCalledWith({ id: 'stored-atraxa', name: 'Atraxa Superfriends' })
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(choose).not.toHaveBeenCalled()
   })
 })

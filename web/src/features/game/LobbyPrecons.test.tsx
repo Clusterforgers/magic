@@ -105,10 +105,9 @@ const deckRows = (): HTMLElement[] =>
   screen.queryAllByRole('option').filter((row) => row.hasAttribute('data-deck-option'))
 const names = (): string[] => deckRows().map((item) => item.querySelector('span span')?.textContent ?? '')
 
-// Choose the way a player does: select the row, then press Use this deck.
+// Choose the way a player does: one press on the row.
 async function use(h: Awaited<ReturnType<typeof openPrecons>>, name: RegExp): Promise<void> {
   await h.user.click(await screen.findByRole('option', { name }))
-  await h.user.click(await screen.findByRole('button', { name: 'Use this deck' }))
 }
 
 describe('the precons on offer', () => {
@@ -164,14 +163,11 @@ describe('the precons on offer', () => {
     ).toBeInTheDocument()
     await h.user.click(screen.getByRole('option', { name: /Merciless Rage/ }))
     expect(await screen.findByText('Legal in Commander')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Use this deck' })).toBeEnabled()
     await h.user.click(screen.getByRole('option', { name: /Arcane Wizardry/ }))
     expect(await screen.findByText(/^Not legal in Commander/)).toBeInTheDocument()
     expect(screen.getByText('The deck has 99 cards, and a Commander deck needs 100.')).toBeInTheDocument()
-    const use = screen.getByRole('button', { name: 'Use this deck' })
-    expect(use).not.toHaveAttribute('aria-disabled', 'true')
-    await h.user.click(use)
-    await waitFor(() => expect(changesOf(h.server).filter((call) => call.method === 'PUT')).toHaveLength(1))
+    // Both presses were sent, the deck that is not legal as well.
+    await waitFor(() => expect(changesOf(h.server).filter((call) => call.method === 'PUT')).toHaveLength(2))
   })
 
   it('chooses a precon with its code and says what the table now sees', async () => {

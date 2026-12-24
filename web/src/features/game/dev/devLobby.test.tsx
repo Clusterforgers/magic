@@ -219,7 +219,8 @@ describe('/dev/lobby in development', () => {
     window.sessionStorage.clear()
     await visit('/dev/lobby?seats=3')
     await screen.findByRole('heading', { name: 'Waiting for players' })
-    expect(document.querySelector('[data-slot="invite-missing"]')).not.toBeNull()
+    // A tab that holds nothing asks the fixture, which answers like the server.
+    expect(await screen.findByRole('button', { name: 'Copy invite link' })).toBeInTheDocument()
   })
 
   it('lets the host try the toggle and Remove: the fixture answers like a server', async () => {

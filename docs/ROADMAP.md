@@ -115,6 +115,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Product
 
+- [ ] (us6) Play on a deck row starts the game against the remembered bots with one press; the choice of opponents stands beside it (flow `deck-play`)
+- [ ] (us8) The layout gate (`e2e/layout.spec.ts`) covers the delve invite page (`/delves/join/$code`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more; Normal stops aiming Pacifism at a teammate in Two-Headed Giant
@@ -122,11 +124,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai55) Hard and Very Hard animate a manland before combat (`brain/deep.rs`, `brain/eval.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
-- [ ] (us1) A host finds the join code and the seat links again in any tab and on any device (the server keeps them, `docs/server.md`; today one tab's `sessionStorage` does)
-- [ ] (us2) A delve is joined by a link as well as by its code (`/delves/join/$code`)
-- [ ] (us3) The builder's deck pane on a phone shows the first card on the first screen
-- [ ] (us4) The web bench plays the flows of a daily player: a deck to the table, an import with a misspelled name, an invite copied, an old game found (`docs/ui-audit-screens.md`)
-- [ ] (us5) The replay page passes axe: the type line of a white card in the dark theme reaches 4.5:1 and its scrolling boxes take the keyboard
 
 ## Delves
 

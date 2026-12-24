@@ -16,6 +16,7 @@ mod admin;
 mod cause;
 mod claims;
 mod departure;
+mod invites;
 mod listing;
 mod practice;
 mod replays;
@@ -66,6 +67,7 @@ pub const MAX_LISTED_GAMES: usize = 100;
 pub use admin::AdminEnd;
 pub use claims::{ClaimError, Entrance, HOST, SeatClaim, Seated, TableError};
 pub use departure::Departure;
+pub use invites::{InviteLink, Invites};
 pub use listing::{ListedGame, MAX_LISTED_LOBBIES};
 use practice::Practice;
 pub use replays::{ReplayBody, ReplayRefusal};
@@ -139,11 +141,10 @@ pub struct GameOptions {
 pub struct Created {
     /// The game.
     pub id: GameId,
-    /// Every held seat with its token, in seat order; open seats have none. This is the only time
-    /// the tokens exist in clear.
+    /// Every held seat with its token, in seat order; open seats have none. Beside this answer only
+    /// [`Registry::invites`] gives any of them out, to the host.
     pub seats: Vec<(PlayerId, SeatToken)>,
-    /// The code that lets anybody who has it into the game's open seats. Like the tokens, it
-    /// exists in clear only here.
+    /// The code that lets anybody who has it into the game's open seats, the host's to hand out.
     pub code: JoinCode,
 }
 
@@ -279,6 +280,7 @@ struct Parts {
     format: FormatKind,
     house_rules: HouseRules,
     code: Option<TokenDigest>,
+    invites: Option<Invites>,
     /// Whether the game is in the database, so changes to its seats are written there too.
     recorded: bool,
     seats: Vec<SeatSlot>,
@@ -296,6 +298,8 @@ struct Entry {
     house_rules: HouseRules,
     /// The digest of the join code; none for a game stored before codes existed.
     code: Option<TokenDigest>,
+    /// The code and seat links in clear, for the host while the game is in its lobby.
+    invites: Option<Invites>,
     recorded: bool,
     /// Every seat in seat order.
     seats: Vec<SeatSlot>,
@@ -334,6 +338,7 @@ impl Entry {
             house_rules: parts.house_rules,
             delve: parts.delve,
             code: parts.code,
+            invites: parts.invites,
             recorded: parts.recorded,
             seats: parts.seats,
             turn: Arc::new(tokio::sync::Mutex::new(())),
@@ -731,9 +736,21 @@ impl Registry {
             .map(|user| user.filter(|_| persistent))
             .collect();
         let slots = seat_slots(names, &tokens, seats, &users);
+        let handed_out =
+            |seat: PlayerId| seat != HOST && !options.bots.iter().any(|bot| bot.seat == seat);
+        let invites = Invites {
+            code: code.clone(),
+            links: tokens
+                .iter()
+                .enumerate()
+                .map(|(seat, token)| (PlayerId::from_index(seat), token.clone()))
+                .filter(|(seat, _)| handed_out(*seat))
+                .collect(),
+        };
         let meta = NewGame {
             visibility: options.visibility,
             code_digest: Some(*code.digest().as_bytes()),
+            invites: invites.clone(),
         };
         let house_rules = setup.house_rules.clone();
         // The seed is the whole game: with it and the recipe's decks a failing run replays exactly.
@@ -762,6 +779,7 @@ impl Registry {
             format,
             house_rules,
             code: Some(code.digest()),
+            invites: Some(invites),
             recorded: persistent,
             seats: slots,
             bots: options.bots.iter().map(|bot| bot.seat).collect(),

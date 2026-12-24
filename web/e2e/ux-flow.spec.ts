@@ -35,6 +35,7 @@ test.describe('the deck builder', () => {
       page
         .getByRole('region', { name: 'Deck', exact: true })
         .getByText(/played by hand/)
+        .filter({ visible: true })
         .first(),
     ).toBeVisible()
     await expect(page.getByRole('searchbox', { name: 'Search cards' })).toBeHidden()

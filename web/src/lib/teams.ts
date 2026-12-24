@@ -9,9 +9,9 @@ export const MODE_WORDS: Record<GameMode, { name: string; words: string }> = {
   free_for_all: { name: 'Free-for-all', words: 'Every player for themself' },
   two_headed_giant: {
     name: 'Two-Headed Giant',
-    words: 'Four players in two teams of two; teammates sit side by side and share one life total',
+    words: 'Two teams of two, each with one life total',
   },
-  teams: { name: 'Teams', words: 'Two teams of equal size; teammates sit apart and win together' },
+  teams: { name: 'Teams', words: 'Two equal teams; teammates win together' },
   shared_turns: {
     name: 'Shared turns',
     words: 'Each team takes one turn together; every player keeps their own life total',

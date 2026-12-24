@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { BotIcon, EyeIcon, FlagIcon, HandshakeIcon, PlusIcon, SwordsIcon, TrophyIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useFitWindow } from '@/components/appChrome'
 import { PageShell } from '@/components/PageShell'
@@ -9,6 +9,8 @@ import { Pill } from '@/components/Pill'
 import { TeamBadge } from '@/components/TeamBadge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
+import { PlayAgain } from '@/features/quickplay/PlayAgain'
+import { loadSetup } from '@/features/quickplay/quickPlay'
 import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
 import { formatTurnTime, turnTimeText } from '@/lib/turnTime'
 import { teamName, winningSeats } from '@/lib/teams'
@@ -37,9 +39,8 @@ const EYEBROW: Record<EndKind, string> = {
 }
 
 /**
- * The end of the game: who won and how, how each seat finished, and the ways on (a quick game with the last deck, a new
- * game, the Play page and, for
- * an account, My games). `onReview` adds a button that closes the result for a look at the final table and log (see
+ * The end of the game: who won and how, how each seat finished, and the ways on (the same quick game again, another
+ * one, a new game, the Play page and, for an account, My games). `onReview` adds a button that closes the result for a look at the final table and log (see
  * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
  * buttons stay in view at any size.
  */
@@ -51,6 +52,8 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
   )
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const { play, dialog } = useQuickPlay()
+  // A quick game against bots of this tab is played again in one press; any other game offers the dialog.
+  const [setup] = useState(() => loadSetup(game))
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
 
@@ -124,8 +127,10 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
           </ul>
         )}
         <div className="grid shrink-0 grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+          {setup === null ? null : <PlayAgain setup={setup} />}
           <Button
             size="lg"
+            variant={setup === null ? 'default' : 'outline'}
             aria-haspopup="dialog"
             className="col-span-2 sm:col-auto"
             onClick={(event) => play(null, event.currentTarget)}
@@ -160,17 +165,14 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
           >
             Watch the replay
           </Link>
-          <Link
-            to="/"
-            className={cn(
-              buttonVariants({ size: 'lg', variant: 'outline' }),
-              !signedIn && 'col-span-2 sm:col-auto',
-            )}
-          >
+          <Link to="/" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
             Back to Play
           </Link>
           {signedIn ? (
-            <Link to="/games" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
+            <Link
+              to="/games"
+              className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'col-span-2 sm:col-auto')}
+            >
               My games
             </Link>
           ) : null}

@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT code, seats, tokens FROM game_invites WHERE game_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game_invites",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "seats",
+        "type_info": "Int4Array",
+        "origin": {
+          "Table": {
+            "table": "game_invites",
+            "name": "seats"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "tokens",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "game_invites",
+            "name": "tokens"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7d72c11c24f69c4e75a32e0d678d631efcd832242b8b7b7f76d89c0434f2f790"
+}
