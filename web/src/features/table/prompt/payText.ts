@@ -224,9 +224,7 @@ function otherUses(
   const uses = [
     ...(gone.length === 0 ? [] : [`uses up ${namesOf(gone, nameOf)}`]),
     ...(tapped.length === 0 ? [] : [`taps ${namesOf(tapped, nameOf)}`]),
-    ...(able.length === 0
-      ? []
-      : [`taps ${namesOf(able, nameOf)}, which can do more than make mana`]),
+    ...(able.length === 0 ? [] : [`taps ${namesOf(able, nameOf)}, which can do more than make mana`]),
   ]
   return uses.length === 0 ? '' : ` It ${uses.join(' and ')}.`
 }
