@@ -3,16 +3,14 @@
 //! trigger up as it resolves (CR 603.7), so it waits whatever abilities the permanent has or loses, uses no stack as
 //! the permanent enters and is no enters trigger; its controller is the one the spell had (CR 603.7d).
 
-use std::sync::LazyLock;
-
 use mtg_cards::ability::Ability;
-use mtg_cards::alt_riders::{CLE_WARPED, cle_warp_exile, warp_riders};
+use mtg_cards::alt_riders::{CLE_WARPED, cle_warp_exile};
 use mtg_cards::effect::{Destination, Effect};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::Modification;
-use mtg_cards::refs::{Pred, Ref, Selector};
+use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::{Step, TriggerPattern};
-use mtg_cards::value::{Amount, CastWay};
+use mtg_cards::value::{Amount, CastWay, Condition};
 use mtg_core::ids::ObjectId;
 
 use crate::abilities::AbilitySource;
@@ -108,11 +106,75 @@ pub(crate) fn cle_entering(state: &GameState, id: ObjectId) -> Option<Event> {
     })))
 }
 
-/// The abilities a card prints for warp beside its cost.
-static PRINTED: LazyLock<Vec<Ability>> = LazyLock::new(warp_riders);
-
-/// Whether the ability is the part of a printed warp line the resolving spell does itself (`cle_entering`), so the
-/// permanent triggers nothing for it.
+/// Whether the ability is the end step part of a warp, dash or blitz line as a card writes it, an enters trigger that sets
+/// the delayed trigger up. The resolving spell does that itself (`cle_entering`), so the permanent triggers nothing for it
+/// and what stops or doubles enters triggers has no part in it.
 pub(crate) fn cle_done_by_the_spell(ability: &Ability) -> bool {
-    matches!(ability, Ability::Triggered { .. }) && PRINTED.contains(ability)
+    let Ability::Triggered {
+        when:
+            TriggerPattern::ZoneChange {
+                what,
+                from: None,
+                to: Some(ZoneKind::Battlefield),
+            },
+        intervening_if: Some(Condition::CastWith(way)),
+        effects,
+        ..
+    } = ability
+    else {
+        return false;
+    };
+    matches!(
+        effects.as_slice(),
+        [
+            Effect::Choose {
+                from: Ref::This,
+                ..
+            },
+            Effect::DelayedTrigger { .. },
+        ]
+    ) && at_end_step(*way).is_some()
+        && *what == Selector::this()
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: warp, dash and blitz set up an end step trigger and no other way does, and only the enters trigger a warp line is written with counts as done by the spell: no ability a keyword adds and no rider of another way.
+    use mtg_cards::alt_riders::{impending_riders, sneak_riders, warp_riders};
+    use mtg_cards::cost::Cost;
+    use rstest::rstest;
+
+    use super::*;
+
+    #[rstest]
+    #[case::warp(CastWay::Warp, true)]
+    #[case::dash(CastWay::Dash, true)]
+    #[case::blitz(CastWay::Blitz, true)]
+    #[case::evoke(CastWay::Evoke, false)]
+    #[case::sneak(CastWay::Sneak, false)]
+    fn a_way_sets_up_an_end_step_trigger(#[case] way: CastWay, #[case] expected: bool) {
+        assert_eq!(at_end_step(way).is_some(), expected);
+    }
+
+    #[rstest]
+    #[case::warp(warp_riders(), 1)]
+    #[case::sneak(sneak_riders(), 0)]
+    #[case::impending(impending_riders(3), 0)]
+    #[case::dash(added(&Keyword::Dash(Cost::default())), 0)]
+    #[case::blitz(added(&Keyword::Blitz(Cost::default())), 0)]
+    #[case::evoke(added(&Keyword::Evoke(Cost::default())), 0)]
+    fn the_spell_does_the_end_step_part_of_a_line(
+        #[case] abilities: Vec<Ability>,
+        #[case] done: usize,
+    ) {
+        let found = abilities
+            .iter()
+            .filter(|a| cle_done_by_the_spell(a))
+            .count();
+        assert_eq!(found, done);
+    }
+
+    fn added(keyword: &Keyword) -> Vec<Ability> {
+        crate::keywords::rules(keyword).adds_abilities(keyword)
+    }
 }

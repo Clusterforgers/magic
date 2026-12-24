@@ -225,7 +225,7 @@ mod tests {
     #[case::buyback("Buyback {3}", OptionalKind::Buyback, Some("with buyback"))]
     #[case::entwine("Entwine {2}", OptionalKind::Entwine, Some("entwined"))]
     #[case::bargain("Bargain", OptionalKind::Additional, Some("bargained"))]
-    #[case::replicate("Replicate {U}", OptionalKind::Kicker, Some("replicated"))]
+    #[case::replicate("Replicate {U}", OptionalKind::Repeated, Some("replicated"))]
     #[case::additional(
         "Sacrifice a creature",
         OptionalKind::Additional,
