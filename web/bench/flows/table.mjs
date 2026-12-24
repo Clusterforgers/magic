@@ -223,7 +223,7 @@ const FLOWS = [
       },
       {
         name: 'the player among the answers',
-        since: 'ed262dd73',
+        since: '1647ade9a',
         steps: ['hand Lightning Bolt', 'player 3', 'button Confirm*', 'pass'],
         touch: ['hand Lightning Bolt', 'button Di', 'button Confirm*', 'pass'],
       },
@@ -433,13 +433,13 @@ const FLOWS = [
       {
         name: 'the payment laid out',
         since: '6418f6236',
-        until: '8d24d5e0d',
+        until: '1647ade9a',
         steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
         touch: ['hand Village Rites', 'pick Llanowar Elves', 'pick Llanowar Elves', 'button Confirm*'],
       },
       {
         name: 'the first press on a phone picks',
-        since: '8d24d5e0d',
+        since: '1647ade9a',
         steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
         touch: ['hand Village Rites', 'pick Llanowar Elves', 'button Confirm*'],
       },

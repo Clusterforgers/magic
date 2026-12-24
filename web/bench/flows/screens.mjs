@@ -76,10 +76,10 @@ export const SCREENS = [
     ways: [
       {
         name: 'a row, then the button beside it',
-        until: '89561a3d3',
+        until: 'fa41641d9',
         steps: ['css [data-deck-option="mono-red"]', 'button Use this deck'],
       },
-      { name: 'one press on the row', since: '89561a3d3', steps: ['css [data-deck-option="mono-red"]'] },
+      { name: 'one press on the row', since: 'fa41641d9', steps: ['css [data-deck-option="mono-red"]'] },
     ],
     fewest: { clicks: 1, questions: 1 },
     done: ({ page }) => says(page, /Your deck is now Mono Red Giants|^Mono Red Giants, Normal/),
