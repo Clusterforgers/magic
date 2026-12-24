@@ -40,7 +40,7 @@ const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
 /** The commit from which a payment taps a land with an ability of its own last and a line names the whole cost. */
-const SPARED = '992de7cf4'
+const SPARED = '76b466c07'
 
 const FLOWS = [
   // The opening
