@@ -1766,7 +1766,8 @@ impl Pass<'_> {
                 || (regeneration.is_some()
                     && !matches!(by, ReplaceBy::UmbraArmor | ReplaceBy::Regenerate))
                 || (matches!(by, ReplaceBy::Regenerate)
-                    && destroyed(&slot.item).is_some_and(|object| {
+                    // A permanent that is buried can't be regenerated (CR 701.19c).
+                    && destroyed(&slot.item).is_none_or(|object| {
                         crate::rules::cant_be_regenerated(step.state, object)
                     }))
                 || (unpreventable && Action::Replace(by.clone()).prevents())
