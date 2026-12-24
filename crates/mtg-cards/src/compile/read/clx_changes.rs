@@ -86,7 +86,7 @@ impl Script<'_> {
             found.extend(self.lit(&on, time));
         }
         if self.opened_by(time, place) {
-            found.extend(self.changes(body, &tail, place, stoods));
+            found.extend(self.changes_for_a_time(body, place));
         }
         if let Some(on) = self.lit(place, &format!("{time} ,")) {
             found.extend(self.changes_for_a_time(body, &on));
