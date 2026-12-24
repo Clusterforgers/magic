@@ -1,4 +1,4 @@
-//! Goal: a card with miracle that its owner draws as the first card of the turn (in the draw step or by an effect) puts a trigger on the stack at once, the trigger asks whether to cast it for its miracle cost and casts it inside the resolution, a second draw of the turn, a decline, a card that left the hand in response, a cost that cannot be paid and an opponent's draw each leave the card as it was, at two, three and four seats.
+//! Goal: a card with miracle that its owner draws as the first card of the turn (in the draw step or by an effect) may be revealed and then puts a trigger on the stack at once, the trigger asks whether to cast it for its miracle cost and casts it inside the resolution, a second draw of the turn, a decline, a card that left the hand in response, a cost that cannot be paid and an opponent's draw each leave the card as it was, at two, three and four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::value::CastWay;
@@ -43,11 +43,22 @@ fn resolve(driver: &mut Driver, seats: usize) -> Result<(), ScriptError> {
     Ok(())
 }
 
-/// Seat 0 casts Study, which draws two cards, and the stack is left with what that triggered.
+/// Answers the question whether to reveal the card just drawn, when one is asked.
+fn reveal(driver: &mut Driver) -> Result<(), ScriptError> {
+    let asked = matches!(&driver.decision()?.kind, DecisionKind::YesNo(question)
+        if question.text.starts_with("Reveal ") && question.text.ends_with(" for its miracle?"));
+    if asked {
+        yes(driver, true)?;
+    }
+    Ok(())
+}
+
+/// Seat 0 casts Study, which draws two cards, reveals a miracle, and the stack is left with what that triggered.
 fn study_resolved(seats: usize, top: &[&str], mountains: usize) -> Result<Driver, ScriptError> {
     let mut driver = Driver::from_scenario(table(seats, top, mountains))?;
     driver.cast("Study")?;
     resolve(&mut driver, seats)?;
+    reveal(&mut driver)?;
     Ok(driver)
 }
 
@@ -141,6 +152,27 @@ fn a_miracle_that_is_declined_stays_in_the_hand(
 }
 
 #[rstest]
+fn a_card_that_is_not_revealed_triggers_nothing_and_no_other_seat_learns_of_it(
+    #[values(2, 3, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    let mut driver = Driver::from_scenario(table(seats, &["Thunderous Wrath"], 1))?;
+    driver.cast("Study")?;
+    resolve(&mut driver, seats)?;
+    assert_eq!(
+        question(&driver),
+        "Reveal Thunderous Wrath for its miracle?"
+    );
+    let events = yes(&mut driver, false)?;
+    assert!(!events.iter().any(|e| matches!(e, Event::Revealed(_))));
+    assert_eq!(stack(&driver), none());
+    assert_eq!(
+        names(driver.state(), Zone::Hand(pid(0))),
+        ["Thunderous Wrath", "Forest"]
+    );
+    Ok(())
+}
+
+#[rstest]
 fn a_miracle_cost_that_cannot_be_paid_is_not_asked(
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
@@ -166,6 +198,7 @@ fn a_card_that_left_the_hand_in_response_is_not_cast(
     let mut driver = Driver::from_scenario(scenario)?;
     driver.cast("Study")?;
     resolve(&mut driver, seats)?;
+    reveal(&mut driver)?;
     assert_eq!(stack(&driver), ["Thunderous Wrath"]);
     // The Goblin discards the card the trigger names, from the hand, in response.
     driver.begin_activation("Rummaging Goblin")?;
@@ -199,6 +232,7 @@ fn the_card_of_the_draw_step_has_miracle_and_the_card_after_it_has_not(
     }
     let mut driver = Driver::from_scenario(scenario)?;
     driver.pass_until(Step::Draw)?;
+    reveal(&mut driver)?;
     // The draw step draws the first card; the miracle card is on top when `second_draw` is 0.
     assert_eq!(stack(&driver).len(), usize::from(second_draw == 0));
     if second_draw == 0 {
@@ -208,6 +242,7 @@ fn the_card_of_the_draw_step_has_miracle_and_the_card_after_it_has_not(
     driver.pass_until(Step::Main1)?;
     driver.cast("Study")?;
     resolve(&mut driver, seats)?;
+    reveal(&mut driver)?;
     // The card Study draws is the second of the turn at the earliest: never a miracle.
     assert_eq!(stack(&driver), none());
     Ok(())
@@ -228,6 +263,7 @@ fn an_opponents_draw_gives_the_trigger_and_the_question_to_that_opponent(
     }
     let mut driver = Driver::from_scenario(scenario)?;
     driver.pass_until(Step::Draw)?;
+    reveal(&mut driver)?;
     assert_eq!(stack(&driver), ["Thunderous Wrath"]);
     let ability = driver.state().zone(Zone::Stack)[0];
     assert_eq!(driver.state().object(ability).unwrap().controller(), pid(1));
@@ -250,6 +286,7 @@ fn a_creature_with_miracle_enters_the_battlefield_for_its_miracle_cost(
     let mut driver = Driver::from_scenario(scenario)?;
     driver.cast("Study")?;
     resolve(&mut driver, seats)?;
+    reveal(&mut driver)?;
     resolve(&mut driver, seats)?;
     assert_eq!(
         question(&driver),

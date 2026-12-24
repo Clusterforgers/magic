@@ -501,14 +501,6 @@ impl SpendOn {
         })
     }
 
-    /// How many of `spent` carry the snow rider.
-    pub fn snow_in(spent: &[Vec<SpendOn>]) -> usize {
-        spent
-            .iter()
-            .filter(|only| only.contains(&SpendOn::Snow))
-            .count()
-    }
-
     /// The riders among `only`: what spending the mana on a spell sets off.
     pub fn riders(only: &[SpendOn]) -> impl Iterator<Item = &WhenSpent> {
         only.iter().filter_map(|on| match on {

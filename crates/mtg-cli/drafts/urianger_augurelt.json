@@ -49,7 +49,7 @@
                 "Rule": {
                   "rule": {
                     "SpellCost": {
-                      "applies_to": ["Spell", { "ExiledWith": "This" }],
+                      "applies_to": ["Spell", { "P170LeftExileWith": "This" }],
                       "change": "Reduce",
                       "mana": "{2}"
                     }

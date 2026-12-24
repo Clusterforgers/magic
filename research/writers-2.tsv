@@ -1,0 +1,2052 @@
+state	wording	alone	with_one_other	drafts	examples
+differs	more than two places	411	60	481	ageless_sentinels absorbing_man aang_and_katara
+missing	Triggered (effect May)	125	12	139	agency_outfitter afflicted_deserter_werewolf_ransacker ach_hans_run
+missing	Spell (effect If)	87	1	88	back_for_seconds anticognition aangs_journey
+missing	Triggered (effect If)	81	13	95	alora_merry_thief acolyte_hybrid academy_loremaster
+missing	Spell (effect RepeatEach)	56	1	57	biorhythm batwing_brume awaken_the_erstwhile
+missing	Static (modification GrantAbility)	55	5	60	animal_friend agent_of_the_shadow_thieves acolyte_of_bahamut
+missing	Triggered (effect Pay)	54	5	60	breeches_the_blastmaker athreos_god_of_passage arni_metalbrow
+missing	Triggered (effect RepeatEach)	51	7	58	bartz_and_boko azra_bladeseeker arna_kennerud_skycaptain
+missing	Activated (cost, timing, condition or limit)	45	5	50	bargaining_table ayli_eternal_pilgrim angus_mackenzie
+missing	Triggered (effect Continuous)	44	3	50	azure_beastbinder ana_sanctuary akroma_vision_of_ixidor
+missing	Static (modification AddKeyword)	37	20	58	abaddon_the_despoiler anya_merciless_angel aragorn_hornburg_hero
+missing	Activated (effect Continuous)	36	4	40	arni_brokenbrow arcane_lighthouse alluring_suitor_deadly_dancer
+missing	Activated (effect If)	35	4	40	collectors_cage ballista_watcher_ballista_wielder chandra_fire_of_kaladesh_chandra_roaring_flame
+missing	Spell (effect Move)	30	3	33	agadeems_awakening_agadeem_the_undercrypt afterlife_from_the_loam aether_burst
+missing	Spell (effect CreateToken)	30	0	30	call_the_coppercoats brood_birthing bottle_cap_blast
+missing	Spell (effect DelayedTrigger)	29	0	29	debt_of_loyalty bonus_round battle_cry
+missing	Triggered (effect Move)	28	6	34	athreos_shroud_veiled astelli_reclaimer aclazotz_deepest_betrayal_temple_of_the_dead
+missing	Triggered (effect CreateToken)	28	4	33	bat_colony baboon_spirit astral_dragon
+missing	Triggered (effect PutCounters)	27	9	36	arcee_sharpshooter_arcee_acrobatic_coupe aetherflux_car aetherflux_conduit
+missing	Spell (effect Continuous)	27	0	27	cloudkill candlekeep_inspiration blood_lust
+missing	Triggered (trigger AnyOf)	26	6	33	autarch_mammoth ashling_rekindled_ashling_rimebound amphibious_kavu
+missing	Spell (effect DealDamage)	24	0	24	comet_storm calamitous_cave_in beacon_bolt
+missing	Spell (effect Pay)	24	0	24	browbeat breaking_point blazing_salvo
+missing	Triggered (effect Rule)	19	4	23	chiss_goria_forge_tyrant cherished_hatchling aerial_extortionist
+missing	Activated (effect Rule)	18	5	23	bosium_strip bill_the_pony autumn_willow
+missing	Activated (effect CreateToken)	18	3	21	country_roads cloudspire_coordinator acorn_catapult
+missing	Static (modification SetPT)	17	5	25	angry_mob adamaro_first_to_desire andrios_roaming_explorer
+missing	Rule (the combination or its shape)	16	6	23	evendo_brushrazer ebondeath_dracolich conquerors_flail
+missing	Activated (effect AddMana)	16	2	19	food_chain cultivator_drone forgers_foundry
+missing	Spell (effect GainLife)	16	0	16	dawnglow_infusion breathe_your_last blessed_reversal
+missing	Spell (effect Search; effect Move)	16	0	16	entish_restoration eerie_ultimatum congregation_at_dawn
+missing	Static (modification ModifyPT)	15	11	26	aspect_of_wolf arcades_sabboth anya_merciless_angel
+missing	Triggered (effect DealDamage)	15	5	20	batroc_the_leaper basalt_ravager curse_of_thirst
+missing	AdditionalCost (the combination or its shape)	15	3	18	champion_of_the_path champion_of_the_clachan caustic_exhale
+missing	Triggered (effect Draw)	14	6	22	april_oneil_hacktivist bandits_talent bladecoil_serpent
+missing	Triggered (trigger Attacks)	14	6	20	atomic_microsizer alesha_who_laughs_at_fate anafenza_the_foremost
+missing	Triggered (effect DelayedTrigger)	14	5	19	cunning conduit_of_storms_conduit_of_emrakul arcane_artisan
+missing	Activated (effect DelayedTrigger)	14	2	16	duskmantle_guildmage delifs_cube aphelia_viper_whisperer
+missing	Activated (effect Choose; effect Shield)	14	0	14	beacon_of_destiny auriok_replica ajanis_aid
+missing	Spell (effect RepeatWhile)	14	0	14	eureka attempted_murder another_round
+missing	Spell (effect Rule)	14	0	14	flamescroll_celebrant_revel_in_silence flames_of_the_blood_hand blaze_of_glory
+missing	Triggered (effect Bind; effect DelayedTrigger)	13	10	23	basalt_golem abomination cockatrice
+missing	Triggered (trigger Batch)	13	7	20	auntie_ool_cursewretch bess_soul_nourisher celes_rune_knight
+missing	Triggered (trigger ZoneChange)	13	4	17	ereboss_titan alex_wilder_runaway chainer_nightmare_adept
+missing	Triggered (effect Sacrifice)	13	2	16	lingering_death labyrinth_raptor ashling_the_extinguisher
+missing	Activated (effect RepeatEach)	13	1	14	isochron_scepter celestial_sword balan_wandering_knight
+missing	Spell (effect Draw)	13	1	14	cut_a_deal cruel_calculations coerced_confession
+missing	Triggered (effect If; effect If)	13	1	14	braidss_frightful_return birthing_ritual auratouched_mage
+missing	Spell (effect Shield)	13	0	13	due_respect blood_of_the_martyr awe_strike
+missing	Activated (effect Move)	12	7	19	campfire balthor_the_defiled crown_of_convergence
+missing	Triggered (effect Destroy)	12	1	13	bladegriff_prototype alaborn_zealot abu_jafar
+missing	Triggered (effect Seek)	12	1	13	effie_fast_learner cerise_slayer_of_fear blightwing_whelp
+missing	Spell (effect Choose; effect Shield)	12	0	12	harms_way eye_for_an_eye deflecting_palm
+missing	Static (modification CantBeBlocked)	12	0	12	graxiplon furtive_courier dream_prowler
+missing	Triggered (effect RepeatWhile)	12	0	12	insatiable_frugivore delina_wild_mage cultivator_colossus
+missing	Spell (effect ChooseValue; effect If)	11	0	11	extinction_event deem_inferior aether_gust
+missing	Spell (effect Destroy)	11	0	11	cut_down blow_your_house_down avenging_arrow
+missing	Triggered (trigger State)	10	7	18	floodgate afiya_grove drop_of_honey
+missing	Triggered (effect Search; effect Move)	10	1	12	forging_the_tyrite_sword dwarven_recruiter central_elevator_promising_stairs
+missing	Spell (effect Discard)	10	0	10	cabal_conditioning breakthrough abandon_hope
+missing	Triggered (effect Discard; effect If)	10	0	10	fanatic_of_the_harrowing cragganwick_cremator aether_rift
+missing	Keyword (the keyword reader does not read this line)	9	10	20	crown_of_gondor belt_of_giant_strength arcbound_wanderer
+missing	Triggered (effect Exile)	9	5	15	banishment bag_of_holding battle_at_the_helvault
+missing	Triggered (effect Choose; effect Move)	9	4	13	avatar_destiny academy_researchers bonny_pall_clearcutter
+missing	AltCast (the combination or its shape)	9	3	12	detectives_phoenix brokkos_apex_of_forever baleful_mastery
+missing	Triggered (effect May; effect If)	9	3	12	hordewing_skaab claim_jumper curse_artifact
+missing	Spell (effect Choose; effect Move)	9	2	12	dredge_the_mire agonizing_memories bound_determined
+missing	Triggered (effect Either)	9	1	10	elspeth_conquers_death ballroom_brawlers anthropede
+missing	Triggered (effect Choose; effect Move; effect If)	9	0	10	nine_fingers_keene nashi_searcher_in_the_dark dermoplasm
+missing	Activated (effect DealDamage)	9	0	9	hobgoblin_bandit_lord goblin_tinkerer coalborn_entity
+missing	Triggered (effect CreateToken; effect DelayedTrigger)	9	0	9	gemini_engine firion_wild_rose_warrior echoing_assault
+missing	Triggered (effect OneOf)	9	0	9	combustible_gearhulk bane_lord_of_darkness angelic_skirmisher
+missing	level, Class or Station block (Static)	9	0	9	extinguisher_battleship exploration_broodship dawnsire_sunstar_dreadnought
+missing	Triggered (trigger SpellCast)	8	8	16	aerial_extortionist cryptic_pursuit don_andres_the_renegade
+missing	Replacement (condition Matches selector+subject)	8	5	13	myojin_of_cleansing_fire myojin_of_blooming_dawn case_of_the_pilfered_proof
+missing	Triggered (trigger StepBegins with condition Compare left:Tallied+op+right)	8	4	12	curious_obsession archmage_ascension boarded_window
+missing	Replacement (when Enters, by WithCounters)	8	3	11	ascendant_acolyte apocalypse_hydra ambitious_dragonborn
+missing	Activated (effect Shield)	8	2	10	barbed_wire aladdins_lamp aegis_of_honor
+missing	Triggered (effect AddMana)	8	1	9	blinkmoth_urn belbe_corrupted_observer barbflare_gremlin
+missing	Triggered (trigger BecomesTarget)	8	1	9	fugitive_druid daru_spiritualist elrond_master_of_healing
+missing	Spell (effect Choose; effect Move; effect Move)	8	0	8	flow_state consult_the_star_charts accumulate_wisdom
+missing	Spell (effect Exile)	8	0	8	grind_dust everything_comes_to_dust decree_of_annihilation
+missing	Spell (effect PutCounters)	8	0	8	picnic_ruiner_stolen_goodies increasing_savagery blessings_of_nature
+missing	Spell (effect Together)	8	0	8	disorder builders_bane bakis_curse
+missing	Static (modification CantAttack)	8	0	8	glacial_crasher bloodcrazed_goblin akron_legionnaire
+missing	Triggered (effect Mill)	8	0	8	exhibition_tidecaller curse_of_the_bloody_tome court_of_cunning
+missing	Rule (rule Cant action:Cast+who)	7	3	10	curse_of_exhaustion circu_dimir_lobotomist archon_of_valors_reach
+missing	Triggered (effect Choose; effect Exile)	7	3	10	fall_of_the_impostor deep_cavern_bat curse_of_oblivion
+missing	Static (modification SetCreatureTypes)	7	2	9	goddric_cloaked_reveler fog_on_the_barrow_downs circle_of_the_moon_druid
+missing	Triggered (effect LoseLife)	7	2	9	mindwrack_demon liability carnage_gladiator
+missing	Spell (effect Sacrifice)	7	1	8	capital_punishment callous_sell_sword_burn_together curse_of_the_cabal
+missing	Activated (effect CopyAbility)	7	0	7	mister_fantastic gogo_master_of_mimicry echo_perceptive_prodigy
+missing	Activated (effect Pay)	7	0	7	barbarian_bully ayesha_tanaka arcums_whistle
+missing	Activated (effect Seek)	7	0	7	gate_to_seatower gate_to_manorborn gate_of_the_black_dragon
+missing	FreeCast (the combination or its shape)	7	0	7	mindbreak_trap lavaball_trap hand_of_emrakul
+missing	Static (modification SetTypes)	7	0	7	minimus_containment enchantmentize arixmethes_slumbering_isle
+missing	Static (the combination or its shape)	7	0	7	ichormoon_gauntlet cultist_of_the_absolute astrologians_planisphere
+missing	Triggered (trigger Did)	7	0	7	herald_of_anafenza cult_of_the_waxing_moon avalanche_of_sector_7
+missing	Triggered (trigger StepBegins with condition All)	7	0	7	emergent_haunting creakwood_safewright barren_glory
+missing	Loyalty (effect If)	6	4	10	garruk_unleashed calix_destinys_hand chandra_pyromaster
+missing	Activated (effect Choose; effect Move)	6	3	10	bane_alley_broker gusthas_scepter myojin_of_lifes_web
+missing	Triggered (effect Discard)	6	2	9	cracked_skull casting_of_bones bladecoil_serpent
+missing	Activated (effect BecomeCopy)	6	2	8	lazav_the_multifarious dimir_doppelganger dermotaxi
+missing	Static (modification CantAttack; modification CantBlock)	6	2	8	hazoret_godseeker flowering_lumberknot bontu_the_glorified
+missing	Rule (rule MayCast what)	6	1	7	cemetery_illuminator banon_the_returners_leader coram_the_undertaker
+missing	Triggered (effect Attach)	6	1	7	iron_hills_stalwart iridescent_drake blacksmiths_talent
+missing	Activated (effect CastFromZone)	6	0	6	lady_octopus_inspired_inventor kaho_minamo_historian brain_in_a_jar
+missing	Spell (effect RepeatEach; effect Move)	6	0	6	doubling_chant dichotomancy breach_the_multiverse
+missing	Spell (effect RepeatEach; effect RepeatEach)	6	0	6	largepox from_the_ashes aura_barbs
+missing	Spell (effect RollDice)	6	0	6	power_of_persuasion gales_redirection diviners_portent
+missing	Triggered (effect Choose; effect Reveal; effect Move; effect Move)	6	0	6	knight_errant_of_eos coralhelm_chronicler amareth_the_lustrous
+missing	Triggered (effect GainLife)	5	4	9	dega_sanctuary collapsing_borders cramped_vents_access_maze
+missing	Loyalty (effect Choose; effect Move)	5	3	9	dakkon_shadow_slayer ashiok_nightmare_weaver karn_scion_of_urza
+missing	Replacement (when Enters, by AsCopy)	5	3	8	flesh_duplicate callidus_assassin activated_sleeper
+missing	Triggered (trigger DealsDamage)	5	3	8	electryte curse_of_stalked_prey aragorn_hornburg_hero
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right)	5	3	8	baird_argivian_recruiter aggression arahbo_roar_of_the_world
+missing	die roll row (the effects of the row have no writer)	5	1	7	contraband_livestock cone_of_cold journey_to_the_lost_city
+missing	Activated (effect Destroy)	5	1	6	miracle_worker mageta_the_lion hakim_loreweaver
+missing	Activated (effect OneOf)	5	1	6	foraging_wickermaw flowstone_sculpture plague_boiler
+missing	Activated (effect Search; effect Move)	5	1	6	gate_to_the_afterlife dark_supplicant night_dealings
+missing	CostModifier (condition Compare left:Tally+op+right)	5	1	6	melek_reforged_researcher kadena_slinking_sorcerer radagast_of_rhosgobel
+missing	Replacement (when ZoneChange, by MoveTo)	5	1	6	kumanos_blessing containment_priest anafenza_the_foremost
+missing	Rule (rule MayCast additional)	5	1	6	into_the_pit festival_of_embers falco_spara_pactweaver
+missing	Triggered (trigger RingTempts)	5	1	6	galadriel_of_lothlorien faramir_field_commander call_of_the_ring
+missing	Triggered (trigger ZoneChange; effect Move)	5	1	6	infernal_vessel enigma_sphinx edea_possessed_sorceress
+missing	Activated (cost, timing, condition or limit; effect Search; effect Move)	5	0	5	shadowborn_apostle say_its_name kyscu_drake
+missing	Activated (effect FlipCoin)	5	0	5	goblin_festival goblin_bangchuckers goblin_artisans
+missing	Spell (effect AddMana)	5	0	5	metamorphosis energy_tap cabal_ritual
+missing	Spell (effect DealDamage; effect DealDamage)	5	0	5	grim_contest friendly_rivalry delayed_blast_fireball
+missing	Spell (effect Either)	5	0	5	mercurial_transformation coax_from_the_blind_eternities abundant_harvest
+missing	Spell (effect Exile; effect Choose; effect Exile; effect Search; effect Exile; effect Shuffle)	5	0	5	extirpate eradicate counterbore
+missing	Spell (effect May)	5	0	5	chain_of_silence chain_of_acid absorb_identity
+missing	Spell (effect Search; effect Exile)	5	0	5	nightmare_incursion neverending_torment mana_severance
+missing	Spell (effect SetLife)	5	0	5	oketras_last_mercy invincible_hymn blessed_wind
+missing	Triggered (effect Choose; effect Pay)	5	0	5	magnetic_mountain feather_radiant_arbiter dream_tides
+missing	Triggered (effect Choose; effect Reveal; effect Discard)	5	0	5	disciple_of_phenax bala_ged_thief acquisitions_expert
+missing	Triggered (effect CopySpell)	5	0	5	radiant_performer precursor_golem mirrorwing_dragon
+missing	Triggered (effect DelayedTrigger; effect Performed)	5	0	5	the_legend_of_kyoshi_avatar_kyoshi the_boulder_ready_to_rumble beifongs_bounty_hunters
+missing	Triggered (effect Discard; effect Draw)	5	0	5	refurbished_familiar fable_of_the_mirror_breaker_reflection_of_kiki_jiki barbed_shocker
+missing	Triggered (effect Exile; effect DelayedTrigger)	5	0	5	meandering_towershell lucius_the_eternal golden_argosy
+missing	Triggered (effect Exile; effect If)	5	0	5	hofri_ghostforge glissas_retriever flameskull
+missing	CastOnly (the combination or its shape)	4	4	8	proft_sinister_mastermind even_the_odds rock_jockey
+missing	Triggered (trigger BecomesBlocked)	4	4	8	dwindle barrow_blade mammoth_harness
+missing	Triggered (effect CastFromZone)	4	3	7	chancellor_of_the_spires buster_sword founding_the_third_path
+missing	Activated (effect May)	4	1	6	planebound_accomplice obeka_brute_chronologist livio_oathsworn_sentinel
+missing	CostModifier (per Count)	4	1	5	sailors_bane obsidian_charmaw hearth_elemental_stoke_genius
+missing	Rule (rule Combat quirk+who:Each)	4	1	5	novice_knight karsus_depthguard ichor_aberration
+missing	Triggered (effect Choose; effect Move; effect Move)	4	1	5	gutless_plunderer gurmag_nightwatch famished_worldsire
+missing	Triggered (effect FlipCoin)	4	1	5	krark_the_thumbless impulsive_maneuvers goblin_psychopath
+missing	Triggered (effect R6602CreateAttached)	4	1	5	questing_cosplayer preston_garvey_minuteman garruks_lost_wolf_hey_has_anyone_seen_garruk
+missing	Triggered (trigger DealsDamage; effect DealDamage)	4	1	5	justice guilty_conscience greatbow_doyen
+missing	Loyalty (effect Rule)	4	0	5	liliana_untouched_by_death chandra_hopes_beacon lukka_coppercoat_outcast
+missing	Activated (effect Discard)	4	0	4	soldevi_sage krovikan_sorcerer discordant_dirge
+missing	Activated (effect Rule; effect DelayedTrigger)	4	0	4	nettling_imp havengul_lich fires_of_mount_doom
+missing	Activated (effect Search; effect Move; effect If)	4	0	4	mazes_end instrument_of_the_bards arachnus_spinner
+missing	Replacement (when Damage, by Instead)	4	0	4	veteran_bodyguard treacherous_link martyrs_of_korlis
+missing	Spell (effect ChooseValue; effect Choose; effect Exile; effect Choose; effect Exile; effect Search; effect Exile)	4	0	4	slaughter_games infinite_obliteration dispossess
+missing	Spell (effect ChooseValue; effect Move)	4	0	4	selective_snare creeping_renaissance aphetto_dredging
+missing	Spell (effect If; effect If)	4	0	4	sundering_stroke gruesome_discovery expel_from_orazca
+missing	Spell (effect LookAtTop; effect Choose; effect Move; effect Move)	4	0	4	ransack memory_deluge farsight_ritual
+missing	Spell (effect Modal mode effect Move)	4	0	4	grubs_command fatehold_charm brutal_expulsion
+missing	Spell (effect Move; effect If)	4	0	4	hallowed_respite essence_flux calibrated_blast
+missing	Spell (effect OneOf)	4	0	4	rite_of_ruin endless_detour abstract_performance
+missing	Spell (effect RevealUntil; effect Move; effect Move)	4	0	4	telemin_performance reality_scramble fathom_trawl
+missing	Spell (effect Search; effect Choose; effect Move; effect Move)	4	0	4	turtles_forever nissas_pilgrimage final_parting
+missing	Static (modification AddKeyword; modification AddKeyword)	4	0	4	hellkite_hatchling gemcutter_buccaneer face_of_divinity
+missing	Static (modification CantBlock)	4	0	4	mogg_toady hobble goblin_goon
+missing	Triggered (effect Choose; effect Exile; effect If)	4	0	4	salt_vampire resplendent_marshal charnel_troll
+missing	Triggered (effect ChooseAtRandom; effect Rule)	4	0	4	ruhan_of_the_fomori raving_dead knight_rampager
+missing	Triggered (effect Counter)	4	0	4	kadenas_silencer jetting_glasskite glyph_keeper
+missing	Triggered (effect Move; effect Draw)	4	0	4	whirlpool_drake mindmoil arjun_the_shifting_flame
+missing	Triggered (effect Reflexive)	4	0	4	etched_slith dimension_x_pizzasaur ancient_brass_dragon
+missing	Triggered (effect Reveal; effect Move; effect Move)	4	0	4	muxus_goblin_grandee goblin_guide brass_herald
+missing	Triggered (effect Shield)	4	0	4	scholar_of_the_lost_trove ria_ivor_bane_of_bladehold old_fat_spider_cant_see_me
+missing	Triggered (trigger Attacks with condition Compare left:Count+op+right)	4	0	4	reaper_of_night_harvest_fear creepy_puppeteer adrestia
+missing	Triggered (trigger StepBegins with condition Compare left:Players+op+right; effect Continuous)	4	0	4	wild_dogs thoughtbound_primoc ghazban_ogre
+missing	Triggered (trigger StepBegins with condition Compare left:Sum+op+right)	4	0	4	fae_offering eshki_dragonclaw avengers_assemble
+missing	Triggered (trigger StepBegins with from Graveyard)	4	0	4	exile_into_darkness death_of_a_thousand_stings akuta_born_of_ash
+missing	Triggered (trigger ZoneChange; effect May)	4	0	4	wild_pair unscythe_killer_of_kings guan_yu_sainted_warrior
+missing	Loyalty (effect CreateEmblem)	3	9	13	dack_fayden chandra_fire_of_kaladesh_chandra_roaring_flame daretti_scrap_savant
+missing	Replacement (when Enters, by AsEnters)	3	6	13	dracoplasm dauntless_bodyguard haktos_the_unscarred
+missing	Loyalty (effect Continuous)	3	4	7	huatli_warrior_poet karn_the_great_creator kaya_the_inexorable
+missing	Loyalty (effect CreateToken)	3	3	7	garruk_cursed_huntsman daretti_ingenious_iconoclast grist_voracious_larva_grist_the_plague_swarm
+missing	Replacement (when Damage, by Prevent)	3	2	5	armored_transport argothian_pixies artifact_ward
+missing	Activated (effect Choose; effect Attach)	3	1	4	nomad_mythmaker crown_of_the_ages kitsune_mystic_autumn_tail_kitsune_sage
+missing	Activated (effect Draw)	3	1	4	gandalf_wandering_wizard bonders_ornament agency_coroner
+missing	Activated (effect RepeatWhile)	3	1	4	grindstone crooked_scales aetherflux_conduit
+missing	CostModifier (per Stat of+stat)	3	1	4	the_scarlet_witch golden_tail_trainer glamdring_foe_hammer_gleam_of_death
+missing	OpeningReveal (the combination or its shape)	3	1	4	chancellor_of_the_tangle chancellor_of_the_annex devourer_of_destiny
+missing	Replacement (when Damage, by Multiply)	3	1	4	inquisitors_flail curse_of_bloodletting mjolnir_hammer_of_thor
+missing	Spell (effect Search; effect If)	3	1	4	the_five_doctors from_father_to_son caravan_vigil
+missing	Spell (effect Seek)	3	1	4	seek_new_knowledge interdisciplinary_studies cathartic_operation
+missing	Triggered (effect CastFromZone; effect Shield)	3	1	4	spectral_arcanist diviner_of_mist kyloxs_voltstrider
+missing	Triggered (effect ChooseValue; effect If)	3	1	4	territorial_aetherkite plan_for_all_outcomes happy_hogan_bodyguard
+missing	Triggered (effect Tap)	3	1	4	tamiyo_upriser_crowned elvish_mariner honest_work
+missing	Triggered (trigger SpellCast; effect Pay)	3	1	4	dash_hopes brain_gorgers mana_vortex
+missing	Triggered (trigger ZoneChange; effect If)	3	1	4	guardian_project fecund_greenshell plane_merge_elf
+missing	Rule (rule MayCast, from Graveyard)	3	0	4	risen_executioner helbrute demilich
+missing	Activated (effect ChooseValue; effect Continuous; effect Continuous)	3	0	3	sungold_sentinel skrelv_defector_mite mondo_gecko
+missing	Activated (effect Counter)	3	0	3	siren_stormtamer mindreaver diplomatic_escort
+missing	Activated (effect ExchangeControl)	3	0	3	phyrexian_infiltrator eyes_everywhere avarice_totem
+missing	Activated (effect ExchangeLife)	3	0	3	soul_conduit mirror_universe magus_of_the_mirror
+missing	Activated (effect GainLife)	3	0	3	mine_worker martyr_of_sands children_of_korlis
+missing	Activated (effect If; effect If)	3	0	3	crown_of_empires bison_whistle ashling_the_pilgrim
+missing	Activated (effect PutCounters)	3	0	3	willowdusk_essence_seer shaile_dean_of_radiance_embrose_dean_of_shadow rex_cyber_hound
+missing	Replacement (when Damage, by PreventUpTo)	3	0	3	sphere_of_purity shield_of_the_realm orbs_of_warding
+missing	Spell (effect Bind; effect DelayedTrigger)	3	0	3	triton_tactics rushed_rebirth berserk
+missing	Spell (effect Choose; effect Exile)	3	0	3	strategic_betrayal never_happened isildurs_fateful_strike
+missing	Spell (effect Choose; effect Move; effect Continuous)	3	0	3	terminal_velocity plow_through_reito charge_across_the_araba
+missing	Spell (effect Choose; effect Move; effect Continuous; effect DelayedTrigger)	3	0	3	treacherous_urge shallow_grave corpse_dance
+missing	Spell (effect Choose; effect Reveal; effect Sacrifice)	3	0	3	single_combat razias_purification planetary_annihilation
+missing	Spell (effect ChooseValue; effect Reveal; effect Discard)	3	0	3	persecute cabal_therapy addle
+missing	Spell (effect CreateToken; effect DelayedTrigger)	3	0	3	waylay diabolical_salvation broken_visage
+missing	Spell (effect CreateToken; effect Performed)	3	0	3	secrets_of_the_key officious_interrogation no_witnesses
+missing	Spell (effect Exile; effect RepeatEach)	3	0	3	oversimplify chaotic_transformation chaos_mutation
+missing	Spell (effect FlipCoin)	3	0	3	odds_ends fiery_gambit aleatory
+missing	Spell (effect Let; effect If)	3	0	3	unravel mana_sculpt drain_life
+missing	Spell (effect LoseLife)	3	0	3	rain_of_daggers debt_to_the_deathless burden_of_greed
+missing	Spell (effect May; effect If)	3	0	3	unexpected_request glacial_dragonhunt clash_of_elements
+missing	Spell (effect Modal mode effect Discard; effect Draw)	3	0	3	steal_the_show mishras_command collective_defiance
+missing	Spell (effect Modal mode effect Move; effect Move)	3	0	3	unbury return_from_extinction raise_the_draugr
+missing	Spell (effect Modal mode effect RemoveCounters)	3	0	3	timecrafting fury_charm dust_of_moments
+missing	Spell (effect Move; effect Continuous)	3	0	3	supper_for_spiders justiciars_portal immortal_obligation
+missing	Spell (effect Move; effect Move)	3	0	3	morality_shift harness_infinity geths_summons
+missing	Spell (effect RepeatEach; effect Destroy)	3	0	3	sadistic_shell_game harsh_mercy grenzos_rebuttal
+missing	Spell (effect RepeatEach; effect Exile)	3	0	3	psionic_ritual mizzixs_mastery grave_consequences
+missing	Spell (effect Reveal; effect Choose; effect Exile)	3	0	3	transgress_the_mind memory_leak appetite_for_brains
+missing	Spell (effect Reveal; effect Choose; effect Move; effect Move)	3	0	3	see_the_unwritten gather_the_pack earths_mightiest_heroes
+missing	Spell (effect Reveal; effect Draw)	3	0	3	withering_gaze interpret_the_signs baleful_stare
+missing	Spell (effect RevealUntil; effect Move; effect Move; effect Shuffle)	3	0	3	transmogrify polymorph blessed_reincarnation
+missing	Static (modification CanBlockOnly)	3	0	3	spitfire_handler orcish_veteran ironclaw_curse
+missing	Triggered (effect CastFromZone; effect If)	3	0	3	vaan_street_thief in_search_of_greatness baral_and_kari_zev
+missing	Triggered (effect CastFromZone; effect Move)	3	0	3	velomachus_lorehold herald_of_amity cosmic_cube
+missing	Triggered (effect Choose; effect Attach)	3	0	3	heavenly_blademaster glamer_spinners beatrix_loyal_general
+missing	Triggered (effect Choose; effect CopyCard; effect CastFromZone)	3	0	3	shiko_paragon_of_the_way jacob_frye arcane_proxy
+missing	Triggered (effect Choose; effect If)	3	0	3	technomancer slithermuse sandstone_oracle
+missing	Triggered (effect Choose; effect Move; effect Move; effect If)	3	0	3	thassas_oracle nael_avizoa_aeronaut gilgamesh_master_at_arms
+missing	Triggered (effect Choose; effect Tap; effect Continuous)	3	0	3	siege_striker orphans_of_the_wheat ledev_champion
+missing	Triggered (effect ChooseValue; effect Pay)	3	0	3	well_of_lost_dreams vizkopa_confessor rampaging_aetherhood
+missing	Triggered (effect RememberValue; effect If)	3	0	3	noosegraf_mob exemplar_of_strength dawn_of_a_new_age
+missing	Triggered (effect Reveal; effect Choose; effect Move; effect Move)	3	0	3	torsten_founder_of_benalia tajuru_paragon adewale_breaker_of_chains
+missing	Triggered (effect RevealUntil; effect Move)	3	0	3	mirko_vosk_mind_drinker consuming_aberration balustrade_spy
+missing	Triggered (effect Rule; effect Rule)	3	0	3	the_brothers_war sen_triplets nahiri_forged_in_fury
+missing	Triggered (effect SetLife)	3	0	3	touch_of_the_eternal magister_sphinx arbiter_of_knollridge
+missing	Triggered (effect Together)	3	0	3	volatile_arsonist_dire_strain_anarchist terastodon don_leo_problem_solvers
+missing	Triggered (effects PutCounters then Pay)	3	0	3	primordial_ooze phantasmal_sphere cyclone
+missing	Triggered (trigger Attacks with condition AtTrigger Compare)	3	0	3	tolsimir_midnights_light tiger_tribe_hunter targ_nar_demon_fang_gnoll
+missing	Triggered (trigger BecomesTarget; effect May)	3	0	3	skophos_maze_warden monk_gyatso cloud_cover
+missing	Triggered (trigger CountersRemoved with its effects)	3	0	3	watcher_of_hours veiling_oddity riftmarked_knight
+missing	Triggered (trigger Discarded)	3	0	3	shipwreck_sifters mary_read_and_anne_bonny anje_falkenrath
+missing	Triggered (trigger Nth)	3	0	3	valgavoth_harrower_of_souls the_council_of_four sevinne_the_chronoclasm
+missing	Triggered (trigger SpellCast; effect CreateToken)	3	0	3	prossh_skyraider_of_kher namor_the_sub_mariner abby_merciless_soldier
+missing	Triggered (trigger ZoneChange with condition Compare left:Count+op+right)	3	0	3	magmatic_scorchwing frenzied_geistblaster dunedain_rangers
+missing	Triggered (trigger ZoneChange with condition Matches selector+subject)	3	0	3	lutri_the_spellchaser historians_wisdom crackling_spellslinger
+missing	Triggered (trigger ZoneChange with limit OncePerTurnDone; effect May)	3	0	3	pucas_covenant lucy_maclean_positively_armed baron_strucker_hydra_overlord
+manual	you apply this clause by hand	2	7	9	darksteel_hydra andrios_roaming_explorer current_curriculum
+missing	Replacement (when Enters, by ChooseWord)	2	6	9	eclipsed_realms dawn_blessed_pennant ashlings_prerogative
+missing	Loyalty (effect DelayedTrigger)	2	3	5	garruk_curse_breaker dovin_grand_arbiter rowan_kenrith
+missing	Static (modification GainAbilitiesOf)	2	2	5	conspicuous_snoop kasmina_enigma_sage myr_welder
+missing	CostModifier (applies_to Spell+AnyOf+ControlledBy)	2	2	4	advanced_reconstruction bilbo_thief_in_the_night fortune_tellers_talent
+missing	Replacement (when Draw, by Instead)	2	2	4	chains_of_mephistopheles abundance archmage_ascension
+missing	Loyalty (effect DealDamage)	2	1	4	chandra_gremlin_wrangler garruk_relentless_garruk_the_veil_cursed nicol_bolas_god_pharaoh
+missing	Triggered (effect CopyCard; effect CastFromZone)	2	1	4	narset_enlightened_exile demilich founding_the_third_path
+differs	"" for "permanent"; "this enchantment" for "~"	2	1	3	quest_for_ancient_secrets measure_of_wickedness energy_field
+missing	Activated (effect CopySpell)	2	1	3	meletis_charlatan errant_street_artist myojin_of_cryptic_dreams
+missing	Activated (effect Discard; effect If)	2	1	3	lumengrid_augur leonardo_da_vinci the_ancient_one
+missing	Activated (effect ExileHidden; effect DelayedTrigger)	2	1	3	memory_jar magus_of_the_jar necropotence
+missing	Activated (effect LoseLife)	2	1	3	tezzerets_simulacrum temur_elevator tinybones_trinket_thief
+missing	Activated (effect PutCounters; effect PutCounters)	2	1	3	sagu_pummeler donald_blake_guise_of_thor kheru_goldkeeper
+missing	Loyalty (effect Move)	2	1	3	tezzeret_master_of_the_bridge sorin_lord_of_innistrad tevesh_szat_doom_of_fools
+missing	Loyalty (effect Search; effect Move)	2	1	3	sarkhan_unbroken nissa_who_shakes_the_world nissa_revane
+missing	Replacement (when Enters, by AsEntersWith)	2	1	3	sin_unending_cataclysm dust_animus mimeoplasm_revered_one
+missing	Rule (rule MayCast play+what)	2	1	3	the_fourth_doctor crystal_skull_isu_spyglass isu_the_abominable
+missing	Spell (effect CreateToken; effect PutCounters)	2	1	3	serpentine_curve applied_geometry slime_against_humanity
+missing	Spell (effect Discard; effect If)	2	1	3	fiery_encore anguished_recollection torrent_sculptor_flamethrower_sonata
+missing	Static (modification AddType)	2	1	3	invasion_of_zendikar_awakened_skyclave encroaching_mycosynth secret_arcade_dusty_parlor
+missing	Static (modification CantBeBlockedBy)	2	1	3	spectral_grasp kor_castigator void_winnower
+missing	Triggered (effect BecomeCopy)	2	1	3	taskmaster_mercenary_mimic permeating_mass infinite_reflection
+missing	Triggered (effect ChooseAtRandom; effect Move)	2	1	3	infectious_rage gorex_the_tombshell omenpath_journey
+missing	Triggered (effect CreateToken; effect Continuous; effect DelayedTrigger)	2	1	3	mishra_eminent_one mirror_march ashling_the_limitless
+missing	Triggered (effect Exile; effect Move)	2	1	3	mirror_of_life_trapping meneldor_swift_savior tamiyo_inquisitive_student_tamiyo_seasoned_scholar
+missing	Triggered (trigger Attacks with condition CountOf op+right+selector+subject:Each)	2	1	3	smirking_spelljacker canal_courier goldbug_humanitys_ally_goldbug_scrappy_scout
+missing	Triggered (trigger Batch with condition AtTrigger)	2	1	3	molten_lavamancer fblthp_impossibly_lost kheru_goldkeeper
+missing	Triggered (trigger StepBegins; effect Pay)	2	1	3	web_of_inertia energy_vortex overencumbered
+missing	CostModifier (per Tally event+filter+who)	2	0	3	the_balrog_durins_bane delightful_discovery demilich
+missing	Rule (rule MayCast free)	2	0	3	maralen_fae_ascendant aluren jacob_hauken_inspector_haukens_insight
+missing	Static (modification AddAllCreatureTypes)	2	0	3	undercover_skrull mistform_ultimus omo_queen_of_vesuva
+missing	Triggered (effect RepeatEach; effect Destroy)	2	0	3	highcliff_felidar fall_of_the_first_civilization the_horus_heresy
+differs	"" for "instead"; "it instead . when you do ," for "that creature and"	2	0	2	nemata_primeval_warden head_of_the_hunt
+differs	"choose any number of target creatures . each of those creatures gains persist" for ""; "" for ", up to X target creatur	2	0	2	cauldron_of_souls cauldron_haze
+differs	"exhaust —" for ""; "" for "and only once"	2	0	2	liliana_the_repentant bitter_work
+missing	Activated (cost, timing, condition or limit; effect Continuous)	2	0	2	veterans_voice monument_to_perfection
+missing	Activated (cost, timing, condition or limit; effect DelayedTrigger)	2	0	2	skeleton_scavengers dwarven_sea_clan
+missing	Activated (cost, timing, condition or limit; effect JoinAttack)	2	0	2	zareth_san_the_trickster nemesis_phoenix
+missing	Activated (cost, timing, condition or limit; effect Move)	2	0	2	lady_sun coastal_wizard
+missing	Activated (cost, timing, condition or limit; effect Shield)	2	0	2	hidden_retreat faunsbane_troll
+missing	Activated (effect Bind; effect Rule)	2	0	2	kethis_the_hidden_hand case_of_the_uneaten_feast
+missing	Activated (effect Choose; effect Exile; effect Move)	2	0	2	puresight_merrow mirror_of_fate
+missing	Activated (effect ChooseAtRandom; effect Reveal; effect If)	2	0	2	wand_of_ith planeswalkers_mischief
+missing	Activated (effect ChooseValue; effect Continuous)	2	0	2	terraformer elsewhere_flask
+missing	Activated (effect CreateToken; effect Continuous)	2	0	2	rootwire_amalgam dollhouse_of_horrors
+missing	Activated (effect CreateToken; effect DelayedTrigger)	2	0	2	splintering_wind feldon_of_the_third_path
+missing	Activated (effect DelayedTrigger; effect DelayedTrigger)	2	0	2	phantasmal_mount giant_oyster
+missing	Activated (effect Either)	2	0	2	owen_grady_raptor_trainer eladamri_korvecdal
+missing	Activated (effect ExileTop; effect Rule)	2	0	2	memorial_vault magus_of_the_mind
+missing	Activated (effect May; effect If)	2	0	2	serum_core_chimera evie_frye
+missing	Activated (effect Move; effect GainLife)	2	0	2	elixir bronzebeak_foragers
+missing	Activated (effect Reveal; effect If)	2	0	2	sindbad faadiyah_seer
+missing	Activated (effect Reveal; effect If; effect If)	2	0	2	harsh_deceiver candles_of_leng
+missing	Activated (effect RollDice)	2	0	2	underdark_rift spiked_pit_trap
+missing	Activated (effect Rule; effect Shield)	2	0	2	nita_forum_conciliator magus_of_the_will
+missing	Activated (effect Search; effect Move; effect Choose; effect Attach)	2	0	2	stonehewer_giant quest_for_the_holy_relic
+missing	Activated (effect Tap; effect Tap; effect Fight)	2	0	2	magus_of_the_arena arena
+missing	CostModifier (applies_to Spell+ControlledBy+Targeting)	2	0	2	kasmina_enigmatic_mentor esior_wardwing_familiar
+missing	CostModifier (condition Compare left:Count+op+right)	2	0	2	mothrider_cavalry forceful_cultivator
+missing	CostModifier (condition Compare left:Tallied+op+right)	2	0	2	even_the_score count_nefaria
+missing	CostModifier (per Times by+of:Tally)	2	0	2	gingerbehemoth death_rattle_oni
+missing	InstantActivation (the combination or its shape)	2	0	2	the_wandering_emperor teferi_master_of_time
+missing	Replacement (condition Not Compare)	2	0	2	temple_of_the_dragon_queen fortified_beachhead
+missing	Replacement (condition Not)	2	0	2	horned_loch_whale_lagoon_breach eddymurk_crab
+missing	Replacement (when Damage, by PreventRemovingCounter)	2	0	2	undergrowth_champion oathsworn_knight
+missing	Replacement (when Destroyed, by Instead)	2	0	2	harmonious_emergence crackling_emergence
+missing	Replacement (when Enters, by Devour)	2	0	2	shimatsu_the_bloodcloaked devouring_hellion
+missing	Replacement (when TurnedFaceUp, by WithCounters)	2	0	2	hooded_hydra bubble_smuggler
+missing	Rule (rule MayCast any_cast+any_turn+once+rather+what)	2	0	2	tlincalli_hunter_retrieve_prey charred_foyer_warped_space
+missing	Rule (rule MayCast from+once+play+riders+what)	2	0	2	the_eighth_doctor serra_paragon
+missing	Rule (rule MayCast rather+what)	2	0	2	runeforge_champion nissa_worldsoul_speaker
+missing	Rule (rule PlayersHave keyword:Protection+who)	2	0	2	runed_halo absolute_virtue
+missing	Spell (effect Amass; effect If)	2	0	2	widespread_brutality foray_of_orcs
+missing	Spell (effect Bind; effect RepeatEach)	2	0	2	parallel_evolution ezuris_predation
+missing	Spell (effect CastFromZone)	2	0	2	counterlash arcane_endeavor
+missing	Spell (effect Choose; effect Exile; effect PutCounters)	2	0	2	cannibalize aggressive_negotiations
+missing	Spell (effect Choose; effect Exile; effect Rule)	2	0	2	psychic_intrusion covetous_urge
+missing	Spell (effect Choose; effect Move; effect Draw)	2	0	2	valakut_awakening_valakut_stoneforge consuming_tide
+missing	Spell (effect Choose; effect Move; effect Move; effect If; effect If)	2	0	2	turntimber_symbiosis_turntimber_serpentine_wood expand_the_sphere
+missing	Spell (effect Choose; effect Move; effect Move; effect LoseLife)	2	0	2	stroke_of_luck blex_vexing_pest_search_for_blex
+missing	Spell (effect Choose; effect PhaseOut)	2	0	2	temporal_firestorm change_of_plans
+missing	Spell (effect Choose; effect PutCounters)	2	0	2	the_elderspell astarions_thirst
+missing	Spell (effect Choose; effect PutCounters; effect Choose; effect PutCounters)	2	0	2	wicked_slumber call_of_the_death_dweller
+missing	Spell (effect Choose; effect Remember; effect Remember; effect RepeatWhile; effect Move)	2	0	2	shrouded_lore forgotten_lore
+missing	Spell (effect Choose; effect Reveal; effect Discard)	2	0	2	mires_toll blackmail
+missing	Spell (effect Choose; effect Reveal; effect If; effect Move)	2	0	2	thunderous_debut break_out
+missing	Spell (effect Choose; effect Tap; effect GainLife)	2	0	2	marshaling_the_troops harmony_of_nature
+missing	Spell (effect ChooseValue; effect Continuous)	2	0	2	reverent_mantra akromas_blessing
+missing	Spell (effect ChooseValue; effect Either)	2	0	2	turnabout choice_of_damnations
+missing	Spell (effect ChooseValue; effect If; effect CreateToken)	2	0	2	not_forgotten lost_days
+missing	Spell (effect ChooseValue; effect Reveal; effect Move; effect Move)	2	0	2	winding_way vigean_intuition
+missing	Spell (effect ChooseValue; effect Rule)	2	0	2	failure_comply conjurers_ban
+missing	Spell (effect CreateToken; effect RepeatEach)	2	0	2	reckless_crew invoke_the_ancients
+missing	Spell (effect Destroy; effect GainLife)	2	0	2	terminal_criticism surge_of_righteousness
+missing	Spell (effect Discard; effect Draw)	2	0	2	skull_raid forget
+missing	Spell (effect Exile; effect DelayedTrigger)	2	0	2	synthetic_destiny dimensional_breach
+missing	Spell (effect Exile; effect Rule)	2	0	2	shadow_of_the_enemy heartless_conscription
+missing	Spell (effect Exile; effect Sacrifice; effect Move)	2	0	2	scrap_mastery living_end
+missing	Spell (effect ExileHidden; effect DelayedTrigger)	2	0	2	suppress ignorant_bliss
+missing	Spell (effect ExileTop; effect Rule)	2	0	2	burning_curiosity archaics_agony
+missing	Spell (effect If; effect If; effect If)	2	0	2	multiple_choice deicide
+missing	Spell (effect Let; effect RepeatEach)	2	0	2	tales_of_the_ancestors balancing_act
+missing	Spell (effect LookAtTop; effect Choose; effect Exile; effect Move)	2	0	2	sealed_fate dimir_machinations
+missing	Spell (effect Modal mode effect Choose; effect Continuous)	2	0	2	sakashimas_will final_showdown
+missing	Spell (effect Modal mode effect Choose; effect Move)	2	0	2	one_last_job blood_on_the_snow
+missing	Spell (effect Modal mode effect Choose; effect PutCounters)	2	0	2	common_black_removal aerith_rescue_mission
+missing	Spell (effect Modal mode effect Counter)	2	0	2	verdant_command drown_in_the_loch
+missing	Spell (effect Modal mode effect CreateToken)	2	0	2	szats_will inscription_of_insight
+missing	Spell (effect Modal mode effect DelayedTrigger)	2	0	2	shriveling_rot great_train_heist
+missing	Spell (effect Modal mode effect Destroy)	2	0	2	scaled_destruction clouds_limit_break
+missing	Spell (effect Modal mode effect Exile)	2	0	2	thraben_charm ereboss_intervention
+missing	Spell (effect Modal mode effect RepeatEach)	2	0	2	will_of_the_abzan kamahls_will
+missing	Spell (effect Modal mode effect Sacrifice)	2	0	2	special_move rush_of_dread
+missing	Spell (effect P160CastWithin)	2	0	2	villainous_wealth hazorets_undying_fury
+missing	Spell (effect PutCounters; effect Continuous)	2	0	2	undercity_upheaval storm_the_seedcore
+missing	Spell (effect PutCounters; effect If)	2	0	2	systems_override outmuscle
+missing	Spell (effect PutCounters; effect Pay)	2	0	2	jolted_awake confiscation_coup
+missing	Spell (effect PutCounters; effect RepeatEach)	2	0	2	signature_slam nissas_judgment
+missing	Spell (effect RemoveCounters)	2	0	2	price_of_betrayal hapatras_mark
+missing	Spell (effect RepeatEach; effect Move; effect Move)	2	0	2	over_the_top aetherspouts
+missing	Spell (effect Reveal; effect Choose; effect If)	2	0	2	reckoner_shakedown nightsnare
+missing	Spell (effect Reveal; effect Discard)	2	0	2	mind_extraction hint_of_insanity
+missing	Spell (effect Reveal; effect Discard; effect If)	2	0	2	traumatic_revelation binding_negotiation
+missing	Spell (effect RevealUntil; effect Move)	2	0	2	mind_funeral destroy_the_evidence
+missing	Spell (effect Rule; effect Shield)	2	0	2	yawgmoths_will gaeas_will
+missing	Spell (effect Scry; effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move; effect DealDamage)	2	0	2	riddle_of_lightning judge_unworthy
+missing	Spell (effect Search; effect ChooseValue; effect If)	2	0	2	hela_mistress_of_darkness_dark_tutor dinas_guidance
+missing	Spell (effect Search; effect Move; effect If)	2	0	2	coveted_prize anchor_to_reality
+missing	Spell (effect Search; effect Move; effect Search; effect Move)	2	0	2	verdant_crescendo journey_for_the_elixir
+missing	Spell (effect Search; effect Move; effect Search; effect Move; effect Search; effect Move)	2	0	2	nissas_encouragement fireminds_foresight
+missing	Spell (effect Search; effect Move; effect Shuffle)	2	0	2	secret_salvage mimeofacture
+missing	Spell (effect Shield; effect If)	2	0	2	disintegrate carbonize
+missing	Spell (effect Shield; effect Shield)	2	0	2	comeuppance channel_harm
+missing	Spell (effect Unattach)	2	0	2	fulgent_distraction disarm
+missing	Spell (effects If then If)	2	0	2	lightning_surge arrow_storm
+missing	Static (modification AddType; modification AddType)	2	0	2	phoenix_fleet_airship midnight_mangler
+missing	Triggered (effect Bind; effect Counter; effect If)	2	0	2	tishanas_tidebinder green_slime
+missing	Triggered (effect Bind; effect Tap; effect Continuous)	2	0	2	kiora_bests_the_sea_god jovens_ferrets
+missing	Triggered (effect Choose; effect ChooseValue; effect If)	2	0	2	the_seventh_doctor master_of_predicaments
+missing	Triggered (effect Choose; effect Continuous)	2	0	2	loxodon_peacekeeper kamiz_obscura_oculus
+missing	Triggered (effect Choose; effect Exile; effect DelayedTrigger)	2	0	2	yorion_sky_nomad nahiris_resolve
+missing	Triggered (effect Choose; effect Reveal; effect If; effect If)	2	0	2	yennett_cryptic_sovereign phyrexian_dreadnought
+missing	Triggered (effect Choose; effect Tap; effect Draw)	2	0	2	minas_tirith_garrison guild_summit
+missing	Triggered (effect Choose; effect Untap)	2	0	2	shriekwood_devourer mist_of_stagnation
+missing	Triggered (effect ChooseAtRandom; effect DealDamage)	2	0	2	vial_smasher_the_fierce cinderheart_giant
+missing	Triggered (effect ChooseValue; effect Rule)	2	0	2	sehts_tiger cheering_fanatic
+missing	Triggered (effect CreateToken; effect PutCounters)	2	0	2	printlifter_ooze outlaw_stitcher
+missing	Triggered (effect CreateToken; effect Reflexive)	2	0	2	ratonhnhake_ton dain_ironfoot
+missing	Triggered (effect Exile; effect CreateToken)	2	0	2	lobelia_sackville_baggins day_of_the_dragons
+missing	Triggered (effect Exile; effect Exile; effect CastFromZone)	2	0	2	wandas_vision the_infamous_cruelclaw
+missing	Triggered (effect ExileUntil; effect CastFromZone)	2	0	2	bre_of_clan_stoutarm bismuth_mindrender
+missing	Triggered (effect If; effect Choose; effect PutCounters)	2	0	2	way_of_the_cryomancer repurposed_enforcer
+missing	Triggered (effect Let; effect If)	2	0	2	chaos_moon celebr_8000
+missing	Triggered (effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move)	2	0	2	gate_to_the_aether balshan_beguiler
+missing	Triggered (effect Manifest)	2	0	2	orochi_soul_reaver omarthis_ghostfire_initiate
+missing	Triggered (effect Modal header Modal choose+different_players+modes)	2	0	2	vindictive_lich balor
+missing	Triggered (effect Modal mode effect Exile; effect Choose; effect Move)	2	0	2	zuko_conflicted solkanar_the_tainted
+missing	Triggered (effect Modal mode effect LoseLife)	2	0	2	skemfar_shadowsage astarion_the_decadent
+missing	Triggered (effect Modal mode effect RemoveCounters)	2	0	2	timebender shivan_sand_mage
+missing	Triggered (effect Move; effect Continuous)	2	0	2	hellcat_undying_vigilante amplifire
+missing	Triggered (effect PayAnyTimes; effect Reflexive)	2	0	2	tranquil_frillback bloodthirsty_adversary
+missing	Triggered (effect PutCounters; effect If)	2	0	2	obsessive_pursuit court_of_garenbrig
+missing	Triggered (effect Reveal; effect CastFromZone)	2	0	2	rashmi_eternities_crafter mindclaw_shaman
+missing	Triggered (effect Reveal; effect Move; effect If)	2	0	2	lost_in_the_woods invasion_of_pyrulea_gargantuan_slabhorn
+missing	Triggered (effect RollDice)	2	0	2	scion_of_stygia aberrant_mind_sorcerer
+missing	Triggered (effect Rule; effect Shield)	2	0	2	walk_in_closet_forgotten_cellar dire_fleet_daredevil
+missing	Triggered (effect Search; effect Move; effect Shuffle)	2	0	2	sylvan_primordial magmatic_hellkite
+missing	Triggered (effect VillainousChoice)	2	0	2	midnight_crusader_shuttle genesis_of_the_daleks
+missing	Triggered (effects If then If)	2	0	2	aurelia_exemplar_of_justice alacrian_armory
+missing	Triggered (trigger AnyOf with limit OncePerTurnDone; effect May)	2	0	2	planetarium_of_wan_shi_tong carpet_of_flowers
+missing	Triggered (trigger AnyOf; effect If)	2	0	2	search_the_city alania_divergent_storm
+missing	Triggered (trigger Batch with from Graveyard)	2	0	2	pyrewild_shaman moss_pit_skeleton
+missing	Triggered (trigger Batch with limit OncePerTurnDone; effect May)	2	0	2	rinoa_angel_wing amzu_swarms_hunger
+missing	Triggered (trigger DealsDamage with condition AtTrigger Compare)	2	0	2	pain_magnification deus_of_calamity
+missing	Triggered (trigger GroupAttacks with condition Compare left:Total+op+right)	2	0	2	ugins_mastery desert_were_worm
+missing	Triggered (trigger SpellCast with condition Compare left:Count+op+right; trigger SpellCast with from Exile)	2	0	2	pardic_dragon deep_sea_kraken
+missing	Triggered (trigger SpellCast with limit OncePerTurnDone)	2	0	2	spider_verse graha_tia_scion_reborn
+missing	Triggered (trigger SpellCast; effect May)	2	0	2	swindlers_scheme spellweaver_helix
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right:Largest)	2	0	2	rivalry greener_pastures
+missing	Triggered (trigger StepBegins with condition Compare left:Tally+op+right)	2	0	2	white_glove_gourmand sidequest_hunt_the_mark_yiazmat_ultimate_mark
+missing	Triggered (trigger StepBegins with condition Compare left:Tally+op+right; trigger StepBegins with from Graveyard)	2	0	2	kami_of_transience arclight_phoenix
+missing	Triggered (trigger StepBegins)	2	0	2	shadow_of_the_second_sun champions_of_minas_tirith
+missing	Triggered (trigger StepBegins; effect DealDamage)	2	0	2	the_rack black_vise
+missing	Triggered (trigger StepBegins; effect Tap)	2	0	2	sentinel_of_the_eternal_watch citadel_siege
+missing	Triggered (trigger ZoneChange with condition All)	2	0	2	sentinels_mark all_out_assault
+missing	Triggered (trigger ZoneChange with condition Compare left:Count+op+right; effect DealDamage)	2	0	2	stalking_yeti earthbind
+missing	Triggered (trigger ZoneChange with condition Compare left:MostCommon+op+right)	2	0	2	littjara_kinseekers chrome_replicator
+stray	text no rule stands for	1	111	128	aetherflame_wall abomination aether_web
+missing	Triggered (effect Remember)	1	8	10	death_in_heaven darkstar_banisher diabolic_servitude
+missing	Replacement (when ZoneChange, by Instead)	1	5	6	darigaaz_reincarnated dauthi_voidwalker draugr_necromancer
+missing	Triggered (effect Move; effect Forget)	1	4	5	admonition_angel bottled_cloister parallax_nexus
+missing	Rule (rule ManaProduced change:OnlyType+what+who)	1	3	4	infernal_darkness naked_singularity reality_twist
+missing	Loyalty (effect May)	1	2	3	sorin_the_mirthless karn_the_great_creator mila_crafty_companion_lukka_wayward_bonder
+missing	Rule (rule MayCast spend_as)	1	2	3	intellect_devourer null_summoner rogue_class
+missing	Rule (rule TriggerAgain cause)	1	2	3	dr_beverly_crusher panoptic_projektor wayta_trainer_prodigy
+missing	Loyalty (effect RepeatEach)	1	1	3	saheeli_the_gifted lukka_coppercoat_outcast sarkhan_the_mad
+differs	"" for "creature"; "as long as it's a creature" for ""	1	1	2	earth_surge depala_pilot_exemplar
+differs	"and/or" for "and"	1	1	2	silvergill_douser uchuulon
+missing	Activated (effect Choose; effect CastFromZone; effect Move)	1	1	2	aetherworks_marvel svella_ice_shaper
+missing	Activated (effect Choose; effect Move; effect If)	1	1	2	evershrike oviya_automech_artisan
+missing	Activated (effect Choose; effect Move; effect If; effect If)	1	1	2	shifty_doppelganger currency_converter
+missing	Activated (effect Choose; effect Rule)	1	1	2	muse_vessel dauthi_voidwalker
+missing	Activated (effect ChooseValue; effect If)	1	1	2	thanos_the_mad_titan aether_refinery
+missing	Activated (effect Exile; effect DelayedTrigger)	1	1	2	argent_sphinx noctis_heir_apparent
+missing	Activated (effect PutCounters; effect Continuous)	1	1	2	obsidian_fireheart myojin_of_towering_might
+missing	Loyalty (effect Bind; effect DelayedTrigger)	1	1	2	angrath_the_flame_chained vronos_masked_inquisitor
+missing	Loyalty (effect Choose; effect Move; effect Move)	1	1	2	teferi_temporal_pilgrim teferi_temporal_archmage
+missing	Loyalty (effect Destroy)	1	1	2	vivien_reid ugin_the_ineffable
+missing	Loyalty (effect OneOf)	1	1	2	elspeth_resplendent invasion_of_new_phyrexia_teferi_akosa_of_zhalfir
+missing	Loyalty (effects Shield then Shield)	1	1	2	kiora_the_crashing_wave dovin_hand_of_control
+missing	Replacement (when Damage, by PreventAnd)	1	1	2	bloatfly_swarm immortal_coil
+missing	Replacement (when TokenCreation, by Instead)	1	1	2	bilbo_fellow_conspirator fishers_talent
+missing	Rule (rule Cant action:BeTargeted+who)	1	1	2	shanna_sisays_legacy artifact_ward
+missing	Rule (rule MayCast from+play+spend_as+what)	1	1	2	haldan_avid_arcanist tinybones_bauble_burglar
+missing	Rule (rule NoLegendRule)	1	1	2	mirror_gallery sakashima_of_a_thousand_faces
+missing	Static (modification SetPT; modification AddType; modification AddSubtype)	1	1	2	warden_of_the_wall puppet_crafting
+missing	Triggered (effect Choose; effect CastFromZone)	1	1	2	silent_blade_oni krang_shredder
+missing	Triggered (effect Choose; effect Reveal; effect If)	1	1	2	armored_kincaller fishers_talent
+missing	Triggered (effect Choose; effect Reveal; effect Sacrifice)	1	1	2	keldon_firebombers limited_resources
+missing	Triggered (effect Choose; effect Tap)	1	1	2	tangle_wire plargg_dean_of_chaos_augusta_dean_of_order
+missing	Triggered (effect Exile; effect Rule)	1	1	2	hostage_taker magik_illyana_rasputin_darkchild_demon_uncaged
+missing	Triggered (effect ExileTop; effect Rule)	1	1	2	dead_mans_chest gonti_night_minister
+missing	Triggered (effect LookAtTop; effect Choose; effect Move; effect Move)	1	1	2	sinuous_benthisaur symbiote_spider_man
+missing	Triggered (effect Reveal; effect If)	1	1	2	hans_eriksson summoners_egg
+missing	Triggered (effect RevealUntil; effect Exile; effect Exile)	1	1	2	umbris_fear_manifest krang_shredder
+missing	Triggered (effect Tap; effect DealDamage)	1	1	2	monsoon angels_trumpet
+missing	Triggered (trigger AnyOf with condition AtTrigger Compare)	1	1	2	burning_sun_cavalry ghyrson_starn_kelermorph
+missing	Triggered (trigger AttacksAlone)	1	1	2	jiang_yanggu_alone yuriko_blade_of_the_mighty
+missing	Triggered (trigger GroupAttacks with condition AtTrigger Compare)	1	1	2	fearless_swashbuckler path_of_mettle_metzali_tower_of_triumph
+missing	Triggered (trigger ZoneChange with condition AtTrigger)	1	1	2	mongrel_pack the_blue_spirit
+missing	Activated (effect CreateToken; effect PutCounters)	1	0	2	littjara_mirrorlake kianne_dean_of_substance_imbraham_dean_of_theory
+missing	Loyalty (effect CreateToken; effect May)	1	0	2	nahiri_heir_of_the_ancients nahiri_the_lithomancer
+missing	Loyalty (effect Search; effect Exile; effect Rule)	1	0	2	chandra_heart_of_fire ugin_eye_of_the_storms
+missing	Replacement (when Enters, by Tapped)	1	0	2	uphill_battle ashlings_prerogative
+missing	Triggered (effect CreateToken; effect Performed)	1	0	2	wojek_investigator blink
+differs	"" for ", create two 1/1 white Spirit creature tokens with flying that are tapped and attacking if that enchantment is l	1	0	1	anduril_flame_of_the_west
+differs	"" for ", that"; ", it" for "also"	1	0	1	built_to_last
+differs	"" for "Cyberman in addition to its other creature types , is an artifact in addition to its other types . then has base	1	0	1	cyber_conversion
+differs	"" for "a"; "" for "spell"	1	0	1	hydroblast
+differs	"" for "all creatures with toughness X or less"; "all creatures with toughness less than or equal to" for "and x is"	1	0	1	engulf_the_shore
+differs	"" for "an"	1	0	1	kestia_the_cultivator
+differs	"" for "and/or cards with typecycling from your graveyard"	1	0	1	sacred_excavation
+differs	"" for "becomes a Horror in addition to its other creature types , becomes an enchantment in addition to its other types	1	0	1	jump_scare
+differs	"" for "destroy"	1	0	1	essence_filter
+differs	"" for "each opponent sacrifices a creature that player controls with the greatest power among creatures if this spell's	1	0	1	extract_a_confession
+differs	"" for "has protection"	1	0	1	sword_of_wealth_and_power
+differs	"" for "if the sacrificed card's toughness was 1 or greater"	1	0	1	feed_the_pack
+differs	"" for "if you do ,"; "and/or" for "from your hand onto the battlefield and you may put"	1	0	1	yunas_decision
+differs	"" for "in any order"	1	0	1	stress_dream
+differs	"" for "non-Werewolf , non-Wolf"; "other than Werewolves and Wolves" for ""	1	0	1	moonmist
+differs	"" for "nontoken"; "card" for ""	1	0	1	profane_memento
+differs	"" for "of that"; "that spell would deal to that permanent or player" for ""	1	0	1	plated_pegasus
+differs	"" for "one or more"; "this creature" for "~"	1	0	1	bioessence_hydra
+differs	"" for "or greater with power 6 or less"; "5 , or 6 , this enchantment" for "~"	1	0	1	sarkhans_unsealing
+differs	"" for "permanent"	1	0	1	vial_smasher_gleeful_grenadier
+differs	"" for "put the rest of those cards on the bottom in any order ."; "" for "your library"	1	0	1	ajani_outland_chaperone
+differs	"" for "tapped"; "that are tapped" for ""	1	0	1	new_master_of_arms
+differs	"" for "that entered the battlefield this turn"; "if that creature entered this turn ," for "you"	1	0	1	samut_vizier_of_naktamun
+differs	"" for "this turn"; "its controller" for "that player"	1	0	1	touch_of_moonglove
+differs	"" for "untap each basic land"; "untaps all basic lands they control" for "controls"	1	0	1	early_harvest
+differs	"" for "until end of turn"; "" for "that creature loses"	1	0	1	urborg
+differs	"" for "white and blue and black and red and green"; "that's all colors" for ""	1	0	1	planewide_celebration
+differs	"" for "you control"	1	0	1	path_of_bravery
+differs	"" for "you control"; "your" for "a"	1	0	1	scrapheap
+differs	"" for "you may"	1	0	1	masterminds_acquisition
+differs	"" for "you"; "the number of creatures sacrificed this way and" for "that damage ."	1	0	1	the_hunger_tide_rises
+differs	", becomes black ," for "until end of turn"; "" for ", then that creature becomes a black until end of turn"	1	0	1	traitors_clutch
+differs	"," for ""; "" for "of the cards revealed this way"	1	0	1	united_battlefront
+differs	"," for ""; "a card for each creature" for "X cards . x is the number of creatures"	1	0	1	avacyn_and_griselbrand
+differs	"," for "and gains hexproof and"; "and gains hexproof ." for "then"	1	0	1	chromium_the_mutable
+differs	". if X is 10 or more , open the " uncovered Cavern " plot booster" for ""	1	0	1	planequake
+differs	". if you roll a 6 , sacrifice this creature and create a 4/4 red Giant Bird creature token" for ""	1	0	1	chicken_egg
+differs	". it has" for "with"; "this token" for "~"	1	0	1	cloudseeder
+differs	". on a 3 or 4 , put a +1/+1 counter on this creature . on a 5 or higher , put two +1/+1 counters on it . on a 1 , remov	1	0	1	inhumaniac
+differs	". that creature" for "and"; "up to" for ""	1	0	1	yare
+differs	". that spell has undaunted" for ""	1	0	1	durnan_of_the_yawning_portal
+differs	". those creatures have" for "with"; "its controller's" for "your"	1	0	1	elephant_resurgence
+differs	"Clue token and a" for ""; "" for ". investigate"	1	0	1	madame_vastra
+differs	"Mounts and Vehicles" for "permanents"; "" for "that are Mounts and/or Vehicles"	1	0	1	miriam_herd_whisperer
+differs	"X , where X is the amount of damage it dealt to" for ""; "player" for "much"	1	0	1	desmond_miles
+differs	"X cards and lose X life , where X is the number of counters" for "a card for each counter"; "" for "and you lose 1 life	1	0	1	savanti_romero_times_exile
+differs	"X is 4 or more" for "at least four mana was spent to cast this spell"	1	0	1	shantotto_tactician_magician
+differs	"a counter" for "counters"; "it" for "them"	1	0	1	xolatoyac_the_smiling_flood
+differs	"a cycling ability" for "typecycling"; "" for "and/or cards with cycling in your graveyard"	1	0	1	zenith_flare
+differs	"a number of cards equal to" for "X . x is"	1	0	1	boing
+differs	"a" for "an additional"	1	0	1	veiled_ascension
+differs	"activate an ability or" for ""; "" for "or activate an ability"	1	0	1	automated_artificer
+differs	"additional" for ""	1	0	1	tropical_storm
+differs	"an additional" for "a"	1	0	1	necrogen_rotpriest
+differs	"and creatures" for ". until end of turn , then each creature"; "get" for "also gets an additional"	1	0	1	zealous_persecution
+differs	"and this creature" for ", Exile ~"; ". it" for "and a creature destroyed this way"	1	0	1	zombie_assassin
+differs	"and" for ", then untap that creature . until end of turn ,"; "untap and" for ""	1	0	1	besmirch
+differs	"and" for "cards in your graveyard plus the number of"	1	0	1	runechanters_pike
+differs	"and" for "on target creature Put"; "target" for "that"	1	0	1	unexpected_fangs
+differs	"and" for "or"	1	0	1	toil_to_renown
+differs	"and" for "then"; "Galactus" for "~"	1	0	1	the_coming_of_galactus
+differs	"and" for "then"; "Smaug" for "this token"	1	0	1	there_and_back_again
+differs	"and/or" for "from your hand onto the battlefield and may put"	1	0	1	michelangelo_improviser
+differs	"another spell" for "2 or more spells"	1	0	1	slick_sequence
+differs	"any number of opponents" for "each opponent"; "" for "up to one"	1	0	1	windgraces_judgment
+differs	"any number of" for "X"; "that many" for "X"	1	0	1	the_astonishing_ant_man
+differs	"any" for "your"; "step" for ""	1	0	1	dwarven_armory
+differs	"as long as this artifact is a creature , it" for "~"	1	0	1	foriysian_totem
+differs	"avian Telepathy —" for ""; "Redwing" for "it"	1	0	1	falcon_winged_wonder
+differs	"back and" for "of those cards on top of their library . then put"; "that player's" for "their"	1	0	1	dimir_charm
+differs	"become" for "becomes"; "them" for "it"	1	0	1	tui_and_la_moon_and_ocean
+differs	"card" for ""; "it" for "that card"	1	0	1	dryad_militant
+differs	"cast" for "control"	1	0	1	ral_crackling_wit
+differs	"choose another player . that player" for "an opponent"; "." for ", then"	1	0	1	discerning_financier
+differs	"choose any number of target creatures ." for ""; "them" for "up to X target creatures and x is the number of creatures 	1	0	1	natures_panoply
+differs	"controlled" for "control"; "permanent" for "spell"	1	0	1	kellan_inquisitive_prodigy_tail_the_suspect
+differs	"controllers'" for "controller's"; "steps ." for "step and you"	1	0	1	sudden_storm
+differs	"creature sources" for "creatures"	1	0	1	absorbing_man_and_titania
+differs	"creature" for ""	1	0	1	wandering_mage
+differs	"creature" for ""; "" for "also"	1	0	1	built_to_smash
+differs	"domain —" for ""; "they control" for "that player controls"	1	0	1	allied_strategies
+differs	"double target creature's power and it" for "that creature"; "" for "and gets +X/+0 , where X is target creature power"	1	0	1	legion_leadership_legion_stronghold
+differs	"each of" for ""	1	0	1	spinning_wheel_kick
+differs	"except for creatures" for "you don't control and/or each creature that doesn't have flying"; "with flying" for ""	1	0	1	flame_sweep
+differs	"except for tokens" for "you don't control and/or each nontoken creature"	1	0	1	ajani_unrelenting
+differs	"except" for ""; "with" for "without"	1	0	1	canopy_cover
+differs	"fifty" for "50"; "this artifact" for "~"	1	0	1	fire_nation_turret
+differs	"frenzy 1" for "" when ~ attacks and isn't blocked , until end of turn , it gets +1/+0 . ""	1	0	1	frenzy_sliver
+differs	"hellbent —" for ""; "if" for "as long as"	1	0	1	gibbering_descent
+differs	"if it's a creature ," for ""; "" for "also"	1	0	1	griffin_canyon
+differs	"if it's not your turn ," for "then"; "those creatures" for "each creature you control during turns other than yours"	1	0	1	zealous_display
+differs	"if you do ," for ""; "that player's" for "their"	1	0	1	precognition
+differs	"if your opponents control no creatures , this creature" for "~"; "" for "unless an opponent controls a creature"	1	0	1	kezzerdrix
+differs	"if" for "as long as"; "this land" for "~"	1	0	1	rising_chicane
+differs	"in a" for "each"; "transform ~" for "convert it"	1	0	1	vances_blasting_cannons_spitfire_bastion
+differs	"in any order" for ""	1	0	1	bow_of_nylea
+differs	"intimidate Them —" for ""; "fend Them Off —" for ""	1	0	1	you_come_to_the_gnoll_camp
+differs	"is put into your graveyard from the battlefield" for "you control dies"; "" for "you"	1	0	1	magus_of_the_bridge
+differs	"it isn't that player's" for "it's not their"	1	0	1	vision_synthezoid_avenger
+differs	"it" for ""; "" for "you"	1	0	1	ivora_insatiable_heir
+differs	"it" for "the copy"; "if the spell is legendary" for ""	1	0	1	double_major
+differs	"it's blocking and" for ""; "" for "and enchanted artifact is blocking"	1	0	1	snow_devil
+differs	"its controller's" for "your"	1	0	1	pale_wayfarer
+differs	"its controller's" for "your"; "." for "and"	1	0	1	wishmonger
+differs	"land" for "creature"; "" for "as long as enchanted permanent is a land"	1	0	1	nyleas_presence
+differs	"land" for "permanent"	1	0	1	star_compass
+differs	"make" for "roll"; "charisma check . \n • if the result plus the number of creatures you control is greater than 11 , pu	1	0	1	kharis_the_beholder
+differs	"mana equal to" for "{X} , where X is"	1	0	1	repulsive_mutation
+differs	"of those" for "1/1 red Goblin creature"	1	0	1	swarming_goblins
+differs	"only you" for ""	1	0	1	kumenas_awakening
+differs	"only" for ""; "" for "also"	1	0	1	golden_demise
+differs	"opponent" for "player"; "" for "you"	1	0	1	psychic_possession
+differs	"or" for "this combat if able and up to one target creature"	1	0	1	boros_battleshaper
+differs	"otherwise ," for ""; "" for "unless it's your turn"	1	0	1	stolen_vitality
+differs	"permanent" for "creature"; ", if it's a creature" for ""	1	0	1	temur_war_shaman
+differs	"put" for "you create"; "onto the battlefield" for ""	1	0	1	robot_chicken
+differs	"raid —" for ""; "your" for "the"	1	0	1	raiders_wake
+differs	"return this card from" for "if ~ is in"; "" for ", you may return ~"	1	0	1	blood_speaker
+differs	"skeletons , Vampires , and Zombies" for "each permanent"; "get" for "that's a Vampire , Skeleton , and/or Zombie gets"	1	0	1	death_priest_of_myrkul
+differs	"source" for ""; "2" for "two"	1	0	1	pyromancers_swath
+differs	"source" for ""; "to that permanent or player" for ""	1	0	1	calamity_bearer
+differs	"sources you control" for "permanents"; "" for "you control"	1	0	1	collective_inferno
+differs	"tap" for "choose"; "it" for "the chosen creature and tap the chosen creature"	1	0	1	rimescale_dragon
+differs	"target this creature" for "targets ~"	1	0	1	spellwild_ouphe
+differs	"that creature's" for "the exiled card's"	1	0	1	shadowheart_dark_justiciar
+differs	"that much" for "1"; "" for "for each attacking creature you control"	1	0	1	foul_tongue_shriek
+differs	"that player" for "then if you control one or more Zombies , its owner also also"; "if you control a Zombie" for ""	1	0	1	compelling_deterrence
+differs	"the beginning of" for ""; "upkeep ," for "turn ."	1	0	1	elkin_bottle
+differs	"the" for "its"; "of the card you exiled" for ""	1	0	1	flesh_blood
+differs	"the" for "that"	1	0	1	paralyze
+differs	"their" for "the"; "" for "of those creatures"	1	0	1	vulpine_harvester
+differs	"them" for "X tide counters from ~ , where X is the number of tide counters on ~"	1	0	1	rikala_homarid_king
+differs	"there's another creature on the battlefield" for "any player controls two or more creatures"	1	0	1	shauku_endbringer
+differs	"they control . then" for "that player controls and"; "all creatures" for "each creature"	1	0	1	villainous_wrath
+differs	"they discard" for "that player discards"	1	0	1	painful_quandary
+differs	"they gain" for "then after this phase , there is an additional combat phase . each attacking creature also gains"; "aft	1	0	1	najeela_the_blade_blossom
+differs	"they gain" for "then each attacking creature also gains"; "." for "and"	1	0	1	karlach_fury_of_avernus
+differs	"they" for "then creatures you control also"	1	0	1	rhystic_shield
+differs	"they" for "then you"	1	0	1	shizuko_caller_of_autumn
+differs	"this artifact and untaps" for "~ . then untap"	1	0	1	contested_game_ball
+differs	"this artifact" for "~"; "d10 . return up to X cards from among cards exiled with this artifact to their owners' hands ,	1	0	1	bag_of_devouring
+differs	"this card" for "it"; "your" for "its owner's"	1	0	1	michelangelo_on_the_scene
+differs	"this creature can't" for "~ can"; "Humans" for "only non-Human permanents"	1	0	1	hunted_ghoul
+differs	"this creature has infect" for ""; "is poisoned" for "has one or more poison counters , ~ has infect"	1	0	1	viridian_betrayers
+differs	"this creature" for "non-Wall creatures without flying"; "be blocked except by Walls and/or creatures with flying" for "	1	0	1	elven_riders
+differs	"this creature" for "~ , then remove it from combat"	1	0	1	witch_engine
+differs	"this creature" for "~"; "" for "up to one"	1	0	1	frenzied_gorespawn
+differs	"this creature" for "~"; ". if you do , that land" for "and it also"	1	0	1	cyclone_sire
+differs	"this creature" for "~"; "additional" for ""	1	0	1	ravaging_riftwurm
+differs	"this creature" for "~"; "creature and each" for "or"	1	0	1	goblin_swine_rider
+differs	"this creature" for "~"; "d20 . when you do , put X +1/+1 counters on each of up to two target creatures , where X is th	1	0	1	ancient_bronze_dragon
+differs	"this creature" for "~"; "its" for "the sacrificed creature's"	1	0	1	myriad_construct
+differs	"this creature" for "~"; "or" for ", draw a card . " and " when ~"	1	0	1	candlekeep_sage
+differs	"this creature" for "~"; "two turns" for "turn . skip your next turn"	1	0	1	eater_of_days
+differs	"this creature" for "~"; "you" for "they"	1	0	1	morgul_knife_wound
+differs	"this spell" for "~ , its controller may pay {1} . if that player doesn't"; "unless they pay {1}" for ""	1	0	1	hope_ender_coatl
+differs	"this spell" for "~"; "opponent you're attacking" for "player being attacked"	1	0	1	astral_confrontation
+differs	"those creatures" for "each creature you control"; "gain" for "also gains"	1	0	1	heroic_charge
+differs	"those players" for "then"; "discard" for "opponent also discards"	1	0	1	skull_rend
+differs	"those" for "Ally"; "" for "you control"	1	0	1	general_tazri
+differs	"total" for "tapped card's"; "of the sacrificed creatures" for ""	1	0	1	corpse_cobble
+differs	"unless an opponent pays {2} ," for ""; "for as long as this creature remains on" for "unless each opponent pays {2} unt	1	0	1	scarwood_bandits
+differs	"untap enchanted land . you gain control of that land" for ""; "" for ", gain control of enchanted permanent , then unta	1	0	1	wellspring
+differs	"until end of" for "in addition to their other types this"	1	0	1	the_thanos_copter
+differs	"with" for ", then it has"; "the Tiger God" for "~"	1	0	1	white_tiger_ava_ayala
+differs	"x" for "you may have X"	1	0	1	outmaneuver
+differs	"you don't control" for "an opponent controls"	1	0	1	tolsimir_friend_to_wolves
+differs	"you draw two cards and" for ""; "" for ", then you draw two cards"	1	0	1	mindculling
+differs	"you may" for ""	1	0	1	clear_the_stage
+differs	"you" for ""; "" for "if you do"	1	0	1	ziatora_the_incinerator
+differs	"you" for ""; "an additional" for "a"	1	0	1	lord_skitters_blessing
+differs	"your opponents control" for ""; "that creature" for "it"	1	0	1	you_look_upon_the_tarrasque
+missing	Activated (cost with its effects)	1	0	1	memory_vessel
+missing	Activated (cost, timing, condition or limit; effect AddMana)	1	0	1	radiant_lotus
+missing	Activated (cost, timing, condition or limit; effect Bind; effect Rule; effect DelayedTrigger)	1	0	1	maddening_imp
+missing	Activated (cost, timing, condition or limit; effect Choose; effect Move; effect Choose; effect Move; effect Choose; effect Move; effect Choose; effect Move)	1	0	1	linessa_zephyr_mage
+missing	Activated (cost, timing, condition or limit; effect Choose; effect Shield)	1	0	1	penance
+missing	Activated (cost, timing, condition or limit; effect CreateToken)	1	0	1	corpseweft
+missing	Activated (cost, timing, condition or limit; effect DealDamage; effect Exile)	1	0	1	sword_of_the_ages
+missing	Activated (cost, timing, condition or limit; effect DelayedTrigger; effect DelayedTrigger)	1	0	1	acidic_dagger
+missing	Activated (cost, timing, condition or limit; effect Destroy; effect Destroy)	1	0	1	diaochan_artful_beauty
+missing	Activated (cost, timing, condition or limit; effect PutCounters)	1	0	1	krovikan_plague
+missing	Activated (cost, timing, condition or limit; effect Reattack)	1	0	1	capricopian
+missing	Activated (cost, timing, condition or limit; effect Sacrifice; effect Draw)	1	0	1	soul_ransom
+missing	Activated (cost, timing, condition or limit; effect Search; effect CastFromZone)	1	0	1	sunforger
+missing	Activated (cost, timing, condition or limit; effect Search; effect If)	1	0	1	scholar_of_new_horizons
+missing	Activated (effect AddMana; effect AddMana; effect AddMana; effect AddMana; effect AddMana)	1	0	1	charmed_pendant
+missing	Activated (effect Bind; effect Continuous; effect DelayedTrigger)	1	0	1	wings_of_hubris
+missing	Activated (effect Bind; effect Continuous; effect Rule)	1	0	1	suicidal_charge
+missing	Activated (effect Bind; effect Counter; effect If)	1	0	1	ouphe_vandals
+missing	Activated (effect Bind; effect CreateToken)	1	0	1	keeper_of_the_beasts
+missing	Activated (effect Bind; effect CreateToken; effect DelayedTrigger)	1	0	1	mechtitan_core
+missing	Activated (effect Bind; effect DelayedTrigger)	1	0	1	goblin_kites
+missing	Activated (effect Bind; effect Reveal; effect Rule)	1	0	1	temporal_aperture
+missing	Activated (effect ChangeTargets)	1	0	1	silver_wyvern
+missing	Activated (effect Choose; effect Choose; effect Unattach; effect If; effect If)	1	0	1	akiri_fearless_voyager
+missing	Activated (effect Choose; effect Continuous)	1	0	1	the_black_gate
+missing	Activated (effect Choose; effect DelayedTrigger)	1	0	1	oracle_en_vec
+missing	Activated (effect Choose; effect Exile; effect CreateToken)	1	0	1	stitcher_geralf
+missing	Activated (effect Choose; effect Exile; effect If; effect If; effect If)	1	0	1	azors_gateway_sanctum_of_the_sun
+missing	Activated (effect Choose; effect Exile; effect PutCounters; effect Continuous; effect RemoveCounters)	1	0	1	alaundo_the_seer
+missing	Activated (effect Choose; effect ExileHidden; effect LookAtTop; effect Move; effect Move)	1	0	1	scroll_rack
+missing	Activated (effect Choose; effect If)	1	0	1	guard_dogs
+missing	Activated (effect Choose; effect Move; effect Continuous)	1	0	1	yggdrasil_rebirth_engine
+missing	Activated (effect Choose; effect Move; effect Continuous; effect DelayedTrigger)	1	0	1	meek_attack
+missing	Activated (effect Choose; effect Move; effect Draw)	1	0	1	credit_voucher
+missing	Activated (effect Choose; effect Move; effect Exile)	1	0	1	eye_of_yawgmoth
+missing	Activated (effect Choose; effect Move; effect If; effect Move)	1	0	1	nick_fury_agent_of_s_h_i_e_l_d
+missing	Activated (effect Choose; effect Move; effect Move)	1	0	1	coin_of_fate
+missing	Activated (effect Choose; effect Move; effect Move; effect If)	1	0	1	lantern_of_revealing
+missing	Activated (effect Choose; effect Reveal; effect Discard)	1	0	1	cabal_interrogator
+missing	Activated (effect Choose; effect Reveal; effect GainLife)	1	0	1	jasmine_seer
+missing	Activated (effect Choose; effect Reveal; effect Search; effect Move)	1	0	1	assembly_hall
+missing	Activated (effect ChooseAtRandom; effect LookAtHand)	1	0	1	urzas_bauble
+missing	Activated (effect ChooseAtRandom; effect Reflexive)	1	0	1	strax_sontaran_nurse
+missing	Activated (effect ChooseValue)	1	0	1	rhystic_cave
+missing	Activated (effect ChooseValue; effect Choose; effect Exile; effect Draw)	1	0	1	the_stone_brain
+missing	Activated (effect ChooseValue; effect ChooseAtRandom; effect Reveal; effect Discard)	1	0	1	nebuchadnezzar
+missing	Activated (effect ChooseValue; effect ChooseValue; effect May)	1	0	1	liars_pendulum
+missing	Activated (effect ChooseValue; effect ChooseValue; effect Reveal; effect If)	1	0	1	scrying_glass
+missing	Activated (effect ChooseValue; effect Continuous; effect Bind; effect DelayedTrigger)	1	0	1	barbarian_guides
+missing	Activated (effect ChooseValue; effect CreateToken)	1	0	1	oona_queen_of_the_fae
+missing	Activated (effect ChooseValue; effect DelayedTrigger)	1	0	1	zombie_boa
+missing	Activated (effect ChooseValue; effect Destroy)	1	0	1	root_greevil
+missing	Activated (effect ChooseValue; effect Reveal; effect If)	1	0	1	vexing_arcanix
+missing	Activated (effect ChooseValue; effect Reveal; effect If; effect If)	1	0	1	diviners_lockbox
+missing	Activated (effect ChooseValue; effect Reveal; effect Move; effect Move)	1	0	1	wood_sage
+missing	Activated (effect ChooseValue; effect RevealUntil; effect If)	1	0	1	petra_sphinx
+missing	Activated (effect ChooseValue; effect RevealUntil; effect Move; effect Exile)	1	0	1	divining_witch
+missing	Activated (effect ChooseValue; effect Shield)	1	0	1	avacyn_guardian_angel
+missing	Activated (effect Continuous; effect Continuous)	1	0	1	secret_tunnel
+missing	Activated (effect Continuous; effect DelayedTrigger)	1	0	1	cycle_of_life
+missing	Activated (effect Continuous; effect Shield; effect DelayedTrigger)	1	0	1	whip_of_erebos
+missing	Activated (effect CreateToken; effect Continuous; effect DelayedTrigger)	1	0	1	echo_chamber
+missing	Activated (effect CreateToken; effect CreateToken)	1	0	1	soul_separator
+missing	Activated (effect CreateToken; effect DelayedTrigger; effect Continuous)	1	0	1	jaxis_the_troublemaker
+missing	Activated (effect DealDamage; effect DealDamage)	1	0	1	banshee
+missing	Activated (effect DelayedTrigger; effect Rule; effect Shield)	1	0	1	runesword
+missing	Activated (effect Discard; effect Draw)	1	0	1	greasewrench_goblin
+missing	Activated (effect Discard; effect Draw; effect Choose; effect Choose; effect Choose; effect Together)	1	0	1	queen_kayla_bin_kroog
+missing	Activated (effect Draw; effect Choose; effect May)	1	0	1	stardew_valley
+missing	Activated (effect Draw; effect CreateToken)	1	0	1	cybernetica_datasmith
+missing	Activated (effect ExchangeLifeWithToughness)	1	0	1	tree_of_perdition
+missing	Activated (effect Exile)	1	0	1	phyrexian_furnace
+missing	Activated (effect Exile; effect CreateToken; effect Exile)	1	0	1	abyssal_harvester
+missing	Activated (effect Exile; effect Draw)	1	0	1	stonespeaker_crystal
+missing	Activated (effect Exile; effect Exile; effect CastFromZone)	1	0	1	nico_minoru_runaway
+missing	Activated (effect Exile; effect If; effect If)	1	0	1	chaos_harlequin
+missing	Activated (effect Exile; effect Remember; effect If)	1	0	1	aetherling
+missing	Activated (effect ExileHidden; effect Rule; effect DelayedTrigger; effect DelayedTrigger)	1	0	1	apple_of_eden_isu_relic
+missing	Activated (effect ExileUntil)	1	0	1	sarevoks_tome
+missing	Activated (effect ExileUntil; effect CastFromZone; effect If)	1	0	1	strago_and_relm
+missing	Activated (effect ExtraTurn)	1	0	1	sage_of_hours
+missing	Activated (effect Let; effect Continuous)	1	0	1	hex_parasite
+missing	Activated (effect Let; effect LoseLife)	1	0	1	asmodeus_the_archfiend
+missing	Activated (effect Let; effect Move; effect Move; effect DealDamage)	1	0	1	audacious_reshapers
+missing	Activated (effect Let; effect MoveCounters; effect If)	1	0	1	black_panther_wakandan_king
+missing	Activated (effect Let; effect RemoveAllCounters; effect DealDamage)	1	0	1	catti_brie_of_mithral_hall
+missing	Activated (effect Let; effect RollDice; effect If)	1	0	1	the_deck_of_many_things
+missing	Activated (effect Let; effect Rule)	1	0	1	kaza_roil_chaser
+missing	Activated (effect LookAtTop; effect Choose; effect Exile; effect Move)	1	0	1	thoughtpicker_witch
+missing	Activated (effect LookAtTop; effect Choose; effect Move; effect Move)	1	0	1	ellyn_harbreeze_busybody
+missing	Activated (effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Draw)	1	0	1	thran_tome
+missing	Activated (effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move)	1	0	1	lonis_cryptozoologist
+missing	Activated (effect LookAtTop; effect Reveal; effect May; effect If)	1	0	1	dakra_mystic
+missing	Activated (effect LoseLife; effect Sacrifice; effect AddMana; effect Draw)	1	0	1	priest_of_forgotten_gods
+missing	Activated (effect Mill; effect DealDamage)	1	0	1	heretics_punishment
+missing	Activated (effect Modal mode effect Scry)	1	0	1	gnostro_voice_of_the_crags
+missing	Activated (effect Move; effect Choose; effect Shield)	1	0	1	shieldmage_advocate
+missing	Activated (effect Move; effect Continuous)	1	0	1	goblin_machinist
+missing	Activated (effect Move; effect Continuous; effect Goad; effect DelayedTrigger)	1	0	1	the_beamtown_bullies
+missing	Activated (effect Move; effect CreateToken)	1	0	1	pinnacle_starcage
+missing	Activated (effect Move; effect DelayedTrigger)	1	0	1	lodestone_bauble
+missing	Activated (effect Move; effect Draw)	1	0	1	kogla_and_yidaro
+missing	Activated (effect Move; effect If)	1	0	1	cellar_door
+missing	Activated (effect Move; effect Move)	1	0	1	grenzo_dungeon_warden
+missing	Activated (effect Move; effect Search; effect Move)	1	0	1	jesters_mask
+missing	Activated (effect Pay; effect Shield)	1	0	1	rhystic_circle
+missing	Activated (effect PutCounters; effect GainSuspend)	1	0	1	jhoira_of_the_ghitu
+missing	Activated (effect Reflexive)	1	0	1	wishing_well
+missing	Activated (effect Regenerate; effect DelayedTrigger)	1	0	1	soldevi_sentry
+missing	Activated (effect Remember; effect CreateToken; effect Forget)	1	0	1	the_scarab_god
+missing	Activated (effect RememberValue; effect If)	1	0	1	woeleecher
+missing	Activated (effect RepeatEach; effect Choose; effect RepeatEach)	1	0	1	wand_of_wonder
+missing	Activated (effect RepeatEach; effect Destroy)	1	0	1	raiding_party
+missing	Activated (effect RepeatEach; effect RepeatEach)	1	0	1	kitsune_palliator
+missing	Activated (effect RepeatEach; effect Sacrifice)	1	0	1	papalymo_totolymo
+missing	Activated (effect RepeatWhile; effect If)	1	0	1	helm_of_obedience
+missing	Activated (effect Reveal)	1	0	1	hauntwoods_shrieker
+missing	Activated (effect Reveal; effect CastFromZone)	1	0	1	djinn_of_wishes
+missing	Activated (effect Reveal; effect Choose; effect If; effect Move)	1	0	1	smelting_vat
+missing	Activated (effect Reveal; effect Continuous)	1	0	1	stormchaser_chimera
+missing	Activated (effect Reveal; effect Discard; effect Reveal; effect Discard)	1	0	1	rakdos_augermage
+missing	Activated (effect Reveal; effect Let; effect AddMana; effect GainLife)	1	0	1	selvala_explorer_returned
+missing	Activated (effect Reveal; effect Move; effect Move; effect Continuous; effect DelayedTrigger)	1	0	1	impromptu_raid
+missing	Activated (effect RevealUntil; effect Move)	1	0	1	undercity_informer
+missing	Activated (effect RevealUntil; effect Move; effect If; effect If)	1	0	1	goblin_charbelcher
+missing	Activated (effect RevealUntil; effect Move; effect Move)	1	0	1	proteus_staff
+missing	Activated (effect Rule; effect If)	1	0	1	hidetsugu_devouring_chaos
+missing	Activated (effect Search; effect Exile; effect CreateToken)	1	0	1	myr_incubator
+missing	Activated (effect Search; effect Exile; effect RepeatEach)	1	0	1	evolving_door
+missing	Activated (effect Search; effect Exile; effect Rule; effect DelayedTrigger)	1	0	1	grinning_totem
+missing	Activated (effect Search; effect Move; effect Continuous; effect DelayedTrigger)	1	0	1	zirilan_of_the_claw
+missing	Activated (effect Search; effect Move; effect DelayedTrigger)	1	0	1	thawing_glaciers
+missing	Activated (effect Search; effect Move; effect Pay)	1	0	1	elven_passage
+missing	Activated (effect Search; effect Search; effect Search; effect Move; effect Move; effect Move)	1	0	1	gem_of_becoming
+missing	Activated (effect SetLife)	1	0	1	the_darkhold
+missing	Activated (effect Tap; effect RepeatEach)	1	0	1	master_of_the_wild_hunt
+missing	Activated (effect Together)	1	0	1	moratorium_stone
+missing	Activated (effect Together; effect DelayedTrigger)	1	0	1	flickerform
+missing	Activated (effects Draw then Discard)	1	0	1	felothar_the_steadfast
+missing	Activated (effects If then If)	1	0	1	forge_of_heroes
+missing	Activated (effects Move then Continuous)	1	0	1	dreams_of_the_dead
+missing	Activated (effects Shield then Shield)	1	0	1	glarecaster
+missing	Activated (effects Tap then Continuous)	1	0	1	samite_alchemist
+missing	CostModifier (applies_to , activating Any)	1	0	1	suppression_field
+missing	CostModifier (applies_to ; change Increase, mana {0}, least ?)	1	0	1	trinisphere
+missing	CostModifier (applies_to ChosenName, activating Every)	1	0	1	skyseers_chariot
+missing	CostModifier (applies_to Commander+OwnedBy)	1	0	1	myth_unbound
+missing	CostModifier (applies_to ControlledBy, activating Any; change Reduce, mana {2}, least ?)	1	0	1	zirda_the_dawnwaker
+missing	CostModifier (applies_to In+OwnedBy, activating Any; change Reduce, mana {2}, least ?)	1	0	1	convergence_of_dominion
+missing	CostModifier (applies_to Spell+ChosenName+ControlledBy)	1	0	1	curse_of_silence
+missing	CostModifier (applies_to Spell+Kicked+ControlledBy; condition Compare left:Tally+op+right)	1	0	1	vine_gecko
+missing	CostModifier (applies_to Spell+Not)	1	0	1	defense_grid
+missing	CostModifier (applies_to Spell+Not+ControlledBy)	1	0	1	gonti_canny_acquisitor
+missing	CostModifier (applies_to Spell+SharesType+ControlledBy)	1	0	1	semblance_anvil
+missing	CostModifier (applies_to Spell+Type+Not+HasKeyword+ControlledBy+ControlledBy; condition All)	1	0	1	momo_friendly_flier
+missing	CostModifier (applies_to Spell+Type+SharesSubtype+ControlledBy)	1	0	1	mistform_warchief
+missing	CostModifier (applies_to Subtype+ControlledBy)	1	0	1	unesh_criosphinx_sovereign
+missing	CostModifier (applies_to Subtype+ControlledBy+ControlledBy, activating Every, targeting This)	1	0	1	bladegraft_aspirant
+missing	CostModifier (applies_to This+Targeting)	1	0	1	lullmages_domination
+missing	CostModifier (applies_to This, activating Equip, targeting Type+Colorless)	1	0	1	ghostfire_blade
+missing	CostModifier (applies_to Type+ControlledBy, activating Any; condition Compare left:Tally+op+right)	1	0	1	tezzeret_betrayer_of_flesh
+missing	CostModifier (applies_to Type+ControlledBy, activating Loyalty)	1	0	1	eidolon_of_obstruction
+missing	CostModifier (applies_to Type+Is, activating Every)	1	0	1	oppressive_rays
+missing	CostModifier (applies_to Type+Is, activating Every; change Reduce, mana {2}, least ?)	1	0	1	power_artifact
+missing	CostModifier (applies_to Type+OwnedBy+In, activating Every)	1	0	1	embalmers_tools
+missing	CostModifier (change Reduce, mana {1}, least ?; per Stat of+stat)	1	0	1	agatha_of_the_vile_cauldron
+missing	CostModifier (condition All)	1	0	1	closing_statement
+missing	CostModifier (condition Compare left:MostCommon+op+right)	1	0	1	synchronized_eviction
+missing	CostModifier (condition Compare left:Players+op+right)	1	0	1	ertais_scorn
+missing	CostModifier (condition Compare left:Sum+op+right:Largest)	1	0	1	avatar_of_might
+missing	CostModifier (condition Compare left:Total+op+right)	1	0	1	orysa_tide_choreographer
+missing	CostModifier (per AtMost most+of:Distinct)	1	0	1	valiant_changeling
+missing	CostModifier (per Largest of+who)	1	0	1	cavern_hoard_dragon
+missing	CostModifier (per Sum)	1	0	1	cemetery_prowler
+missing	CostModifier (per Sum; condition Compare left:Life+op+right:StartingLife)	1	0	1	shadow_of_mortality
+missing	CostModifier (per Tallied what+who)	1	0	1	search_party_captain
+missing	CostModifier (per Times by+of:Count)	1	0	1	the_cauldron_of_eternity
+missing	CostModifier (per Times by+of:Tallied)	1	0	1	hollow_one
+missing	CostModifier (per When condition:StartingPlayer+otherwise+then)	1	0	1	surgical_metamorph
+missing	CostModifier (the combination or its shape)	1	0	1	gloom
+missing	Loyalty (effect AddMana)	1	0	1	domri_chaos_bringer
+missing	Loyalty (effect AddMana; effect Rule)	1	0	1	quintorius_kand
+missing	Loyalty (effect CastFromZone)	1	0	1	chandra_torch_of_defiance
+missing	Loyalty (effect Choose; effect CastFromZone)	1	0	1	tasha_the_witch_queen
+missing	Loyalty (effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Bind; effect Reveal; effect Sacrifice)	1	0	1	liliana_dreadhorde_general
+missing	Loyalty (effect Choose; effect RemoveCounters; effect ExileTop; effect Rule)	1	0	1	chandra_legacy_of_fire
+missing	Loyalty (effect Choose; effect Rule)	1	0	1	jaya_fiery_negotiator
+missing	Loyalty (effect ChooseValue; effect Pay)	1	0	1	karn_living_legacy
+missing	Loyalty (effect CreateToken; effect Continuous; effect DelayedTrigger)	1	0	1	chandra_acolyte_of_flame
+missing	Loyalty (effect Discard)	1	0	1	oko_the_ringleader
+missing	Loyalty (effect Discard; effect Sacrifice)	1	0	1	nicol_bolas_planeswalker
+missing	Loyalty (effect Draw)	1	0	1	jace_memory_adept
+missing	Loyalty (effect Either)	1	0	1	kaya_ghost_assassin
+missing	Loyalty (effect Exile; effect DelayedTrigger)	1	0	1	venser_the_sojourner
+missing	Loyalty (effect ExileTop)	1	0	1	nicol_bolas_the_ravager_nicol_bolas_the_arisen
+missing	Loyalty (effect Let; effect DealDamage)	1	0	1	angrath_minotaur_pirate
+missing	Loyalty (effect Let; effect DealDamage; effect GainLife)	1	0	1	kaya_orzhov_usurper
+missing	Loyalty (effect May; effect If)	1	0	1	narset_of_the_ancient_way
+missing	Loyalty (effect P160CastWithin)	1	0	1	chandra_ablaze
+missing	Loyalty (effect PutCounters; effect Continuous)	1	0	1	vivien_arkbow_ranger
+missing	Loyalty (effect Reveal; effect Choose; effect Move; effect Move; effect CreateToken)	1	0	1	dihada_binder_of_wills
+missing	Loyalty (effect Reveal; effect Move; effect Move)	1	0	1	nissa_natures_artisan
+missing	Loyalty (effect Search; effect Move; effect Continuous)	1	0	1	nissa_worldwaker
+missing	Loyalty (effect Search; effect Move; effect Continuous; effect DelayedTrigger)	1	0	1	nahiri_the_harbinger
+missing	Loyalty (effect SeparatePiles; effect Sacrifice)	1	0	1	liliana_of_the_veil
+missing	Loyalty (effect SetLife)	1	0	1	vraska_relic_seeker
+missing	Loyalty (effect Shield)	1	0	1	jeska_thrice_reborn
+missing	Replacement (condition Any)	1	0	1	henge_walker
+missing	Replacement (condition CastWith)	1	0	1	tizerus_charger
+missing	Replacement (condition Compare left+op+right)	1	0	1	steel_exemplar
+missing	Replacement (condition Compare left:Distinct+op+right)	1	0	1	spirit_of_resistance
+missing	Replacement (condition Compare left:ManaSpent+op+right)	1	0	1	freestrider_commando
+missing	Replacement (condition Compare left:Tallied+op+right)	1	0	1	protean_raider
+missing	Replacement (condition Compare left:Tally+op+right)	1	0	1	hotheaded_giant
+missing	Replacement (condition Compare left:When+op+right)	1	0	1	effortless_master
+missing	Replacement (condition CountOf op+right+selector+subject:Each)	1	0	1	phial_of_galadriel
+missing	Replacement (when Damage, by PreventAmount)	1	0	1	cover_of_winter
+missing	Replacement (when Discarded, by Instead)	1	0	1	nephalia_academy
+missing	Replacement (when Draw, by Instead; condition CountOf op+right+selector+subject:Each)	1	0	1	out_of_the_tombs
+missing	Replacement (when Draw, by Prevent)	1	0	1	possessed_portal
+missing	Replacement (when Draw, by Prevent; condition Compare left:Count+op+right)	1	0	1	living_conundrum
+missing	Replacement (when Enters, by BecomesChoice)	1	0	1	aquamorph_entity
+missing	Replacement (when Enters, by Instead)	1	0	1	sheltered_valley
+missing	Replacement (when Enters, by WithCounters; condition Compare left:Times+op+right)	1	0	1	vodalian_mindsinger
+missing	Replacement (when Enters, by WithCountersAnd)	1	0	1	master_biomancer
+missing	Replacement (when LifeGain, by Prevent)	1	0	1	sulfuric_vortex
+missing	Replacement (when LoseGame, by Instead)	1	0	1	lichs_mirror
+missing	Replacement (when TokenCreation, by Multiply)	1	0	1	ojer_taq_deepest_foundation_temple_of_civilization
+missing	Replacement (when ZoneChange, by IntoLibrary)	1	0	1	wheel_of_sun_and_moon
+missing	Rule (rule Cant action:Activate+who:Each)	1	0	1	intercessors_arrest
+missing	Rule (rule Cant action:BeTargeted+who:Each)	1	0	1	lurker
+missing	Rule (rule Cant action:Cast+who:ControllerOf)	1	0	1	brand_of_ill_omen
+missing	Rule (rule Cant action:Trigger+who)	1	0	1	elesh_norn_mother_of_machines
+missing	Rule (rule CantBeCountered Each)	1	0	1	spider_punk
+missing	Rule (rule CantCastSpells who)	1	0	1	basandra_battle_seraph
+missing	Rule (rule CantLoseGame who)	1	0	1	abyssal_persecutor
+missing	Rule (rule IgnoreHexproof by+players+what:Each)	1	0	1	kaya_bane_of_the_dead
+missing	Rule (rule IgnoreHexproof by+what:Each)	1	0	1	glaring_spotlight
+missing	Rule (rule LifeTotalCantChange)	1	0	1	platinum_emperion
+missing	Rule (rule ManaProduced change:One+what+who)	1	0	1	contamination
+missing	Rule (rule MaxHandSize size+who)	1	0	1	cursed_rack
+missing	Rule (rule MaxHandSize size:Counters+who)	1	0	1	midnight_oil
+missing	Rule (rule MaxHandSize size:Sum+who)	1	0	1	winter_misanthropic_guide
+missing	Rule (rule MayCast additional+from+what)	1	0	1	dawnhand_dissident
+missing	Rule (rule MayCast any_cast+rather+who)	1	0	1	dream_halls
+missing	Rule (rule MayCast flash)	1	0	1	elsha_of_the_infinite
+missing	Rule (rule MayCast flash+from+rather+what)	1	0	1	primal_prayers
+missing	Rule (rule MayCast flash+from+spend_as+what)	1	0	1	azula_cunning_usurper
+missing	Rule (rule MayCast free+from+what)	1	0	1	omnipresence
+missing	Rule (rule MayCast from+spend_as+what+who)	1	0	1	ian_malcolm_chaotician
+missing	Rule (rule MayCast rather)	1	0	1	conspiracy_unraveler
+missing	Rule (rule MayCast spend_as+what)	1	0	1	vizier_of_the_menagerie
+missing	Rule (rule MustAttackPlayers players:ControllerOf+who:Each)	1	0	1	public_enemy
+missing	Rule (rule MustBlockAttacker attacker+who:Each)	1	0	1	talruum_piper
+missing	Rule (rule SpendManaAs spend_as+who)	1	0	1	mycosynth_lattice
+missing	Rule (rule TriggerAgain source)	1	0	1	cloud_midgar_mercenary
+missing	Rule (rule UntapDuring what+whose)	1	0	1	murkfiend_liege
+missing	Spell (effect Amass)	1	0	1	tidings_of_war
+missing	Spell (effect BecomeCopy)	1	0	1	mirrorform
+missing	Spell (effect BidLife; effect LoseLife; effect If)	1	0	1	mages_contest
+missing	Spell (effect Bind)	1	0	1	arcane_denial
+missing	Spell (effect Bind; effect Bind; effect Continuous; effect Continuous; effect Untap; effect Untap; effect Continuous; effect Continuous)	1	0	1	twist_allegiance
+missing	Spell (effect Bind; effect Bind; effect DelayedTrigger; effect Exile)	1	0	1	rescue_from_the_underworld
+missing	Spell (effect Bind; effect Bind; effect Together)	1	0	1	breaking_wave
+missing	Spell (effect Bind; effect Bind; effect Untap; effect Untap; effect Continuous; effect Continuous)	1	0	1	reins_of_power
+missing	Spell (effect Bind; effect Continuous)	1	0	1	murderous_spoils
+missing	Spell (effect Bind; effect Continuous; effect Choose; effect Attach)	1	0	1	fumble
+missing	Spell (effect Bind; effect Continuous; effect Destroy)	1	0	1	day_of_black_sun
+missing	Spell (effect Bind; effect Continuous; effect Untap; effect Continuous; effect Rule)	1	0	1	call_for_aid
+missing	Spell (effect Bind; effect CreateToken; effect Continuous)	1	0	1	dark_salvation
+missing	Spell (effect Bind; effect Exile; effect Reveal; effect Exile)	1	0	1	legions_end
+missing	Spell (effect Bind; effect Let; effect Mill; effect ExileUntil; effect CastFromZone; effect Move)	1	0	1	tibalts_trickery
+missing	Spell (effect Bind; effect May)	1	0	1	chain_of_vapor
+missing	Spell (effect Bind; effect Move; effect DelayedTrigger)	1	0	1	push_the_limit
+missing	Spell (effect Bind; effect Move; effect RepeatEach)	1	0	1	collision_of_realms
+missing	Spell (effect Bind; effect Move; effect RepeatEach; effect Move; effect Move; effect Move)	1	0	1	warp_world
+missing	Spell (effect Bind; effect Move; effect RepeatEach; effect RepeatEach)	1	0	1	guff_rewrites_history
+missing	Spell (effect Bind; effect R6602CreateAttached; effect Reflexive)	1	0	1	curse_of_the_werefox
+missing	Spell (effect Bind; effect RememberValue; effect ExileUntil; effect CastFromZone; effect Move; effect Performed)	1	0	1	zoyowas_justice
+missing	Spell (effect Bind; effect RepeatEach; effect Untap)	1	0	1	scrambleverse
+missing	Spell (effect Bind; effect Reveal; effect Choose; effect Exile; effect If)	1	0	1	specters_shriek
+missing	Spell (effect Bind; effect Reveal; effect DealDamage)	1	0	1	inquisition
+missing	Spell (effect Bind; effect Reveal; effect If)	1	0	1	cerebral_eruption
+missing	Spell (effect Bind; effect RollDice)	1	0	1	danse_macabre
+missing	Spell (effect Bind; effect Sacrifice; effect If)	1	0	1	reweave
+missing	Spell (effect CastFromZone; effect CastFromZone; effect Shield; effect If)	1	0	1	finale_of_promise
+missing	Spell (effect CastFromZone; effect Move; effect Move)	1	0	1	muse_vortex
+missing	Spell (effect CastFromZone; effect Shield)	1	0	1	sorcerous_squall
+missing	Spell (effect Choose)	1	0	1	word_of_command
+missing	Spell (effect Choose; effect BecomeCopy)	1	0	1	polymorphous_rush
+missing	Spell (effect Choose; effect Choose; effect Attach)	1	0	1	armed_and_armored
+missing	Spell (effect Choose; effect Choose; effect Choose; effect Choose; effect Bind; effect Reveal; effect Sacrifice)	1	0	1	cataclysm
+missing	Spell (effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Bind; effect Reveal; effect Move; effect LoseLife)	1	0	1	revival_experiment
+missing	Spell (effect Choose; effect Choose; effect Choose; effect Move)	1	0	1	gruesome_menagerie
+missing	Spell (effect Choose; effect Choose; effect ExchangeControl)	1	0	1	cultural_exchange
+missing	Spell (effect Choose; effect Choose; effect ExchangeControl; effect Choose; effect Choose; effect ExchangeControl)	1	0	1	juxtapose
+missing	Spell (effect Choose; effect Choose; effect If)	1	0	1	sculpted_sunburst
+missing	Spell (effect Choose; effect ChooseValue; effect If)	1	0	1	dream_cache
+missing	Spell (effect Choose; effect Continuous)	1	0	1	rags_riches
+missing	Spell (effect Choose; effect Continuous; effect Shield)	1	0	1	mutational_advantage
+missing	Spell (effect Choose; effect DealDamage; effect Continuous)	1	0	1	trial_of_agony
+missing	Spell (effect Choose; effect Destroy)	1	0	1	divine_reckoning
+missing	Spell (effect Choose; effect Discard)	1	0	1	monomania
+missing	Spell (effect Choose; effect Discard; effect Draw)	1	0	1	into_the_night
+missing	Spell (effect Choose; effect Exile; effect Choose; effect Exile; effect Search; effect Exile; effect Shuffle)	1	0	1	surgical_extraction
+missing	Spell (effect Choose; effect Exile; effect Choose; effect Exile; effect Search; effect Exile; effect Shuffle; effect Draw)	1	0	1	the_end
+missing	Spell (effect Choose; effect Exile; effect If)	1	0	1	cruelclaws_heist
+missing	Spell (effect Choose; effect Exile; effect If; effect If; effect If)	1	0	1	pick_the_brain
+missing	Spell (effect Choose; effect Exile; effect Move; effect Rule; effect DelayedTrigger)	1	0	1	feral_encounter
+missing	Spell (effect Choose; effect Exile; effect RepeatEach)	1	0	1	reap_intellect
+missing	Spell (effect Choose; effect Exile; effect Rule; effect DelayedTrigger)	1	0	1	psychic_theft
+missing	Spell (effect Choose; effect ExileHidden; effect Move; effect CastFromZone; effect Move)	1	0	1	discover_the_impossible
+missing	Spell (effect Choose; effect FlipCoin)	1	0	1	desperate_gambit
+missing	Spell (effect Choose; effect If; effect If)	1	0	1	flaming_gambit
+missing	Spell (effect Choose; effect If; effect If; effect Move)	1	0	1	planar_genesis
+missing	Spell (effect Choose; effect Let; effect Draw; effect Continuous)	1	0	1	spry_and_mighty
+missing	Spell (effect Choose; effect LookAtTop; effect Choose; effect Move; effect Move)	1	0	1	spin_into_myth
+missing	Spell (effect Choose; effect Move; effect Cloak)	1	0	1	hide_in_plain_sight
+missing	Spell (effect Choose; effect Move; effect DealDamage)	1	0	1	barrel_down_sokenzan
+missing	Spell (effect Choose; effect Move; effect Discard)	1	0	1	sink_into_takenuma
+missing	Spell (effect Choose; effect Move; effect If)	1	0	1	cache_grab
+missing	Spell (effect Choose; effect Move; effect Move; effect Choose; effect Move; effect Move)	1	0	1	moment_of_truth
+missing	Spell (effect Choose; effect Move; effect Move; effect Continuous; effect DelayedTrigger)	1	0	1	wake_to_slaughter
+missing	Spell (effect Choose; effect Move; effect Move; effect GainLife)	1	0	1	discerning_taste
+missing	Spell (effect Choose; effect Move; effect Move; effect If)	1	0	1	viviens_invocation
+missing	Spell (effect Choose; effect Move; effect PutCounters)	1	0	1	grave_endeavor
+missing	Spell (effect Choose; effect Move; effect RepeatEach; effect Move; effect RepeatEach)	1	0	1	tempt_with_immortality
+missing	Spell (effect Choose; effect Move; effect Rule; effect Rule; effect Rule; effect Rule; effect Rule; effect Rule; effect Rule; effect Rule)	1	0	1	aminatous_augury
+missing	Spell (effect Choose; effect OneOf)	1	0	1	misfortune
+missing	Spell (effect Choose; effect Remember; effect RepeatEach; effect Destroy)	1	0	1	fortunate_few
+missing	Spell (effect Choose; effect RepeatEach)	1	0	1	invoke_calamity
+missing	Spell (effect Choose; effect RepeatEach; effect Move)	1	0	1	clarion_ultimatum
+missing	Spell (effect Choose; effect Reveal; effect CastFromZone)	1	0	1	extract_brain
+missing	Spell (effect Choose; effect Reveal; effect Choose; effect Discard)	1	0	1	noggin_whack
+missing	Spell (effect Choose; effect Reveal; effect Choose; effect Move)	1	0	1	rofelloss_gift
+missing	Spell (effect Choose; effect Reveal; effect Discard; effect If)	1	0	1	pulse_of_the_dross
+missing	Spell (effect Choose; effect Reveal; effect GainLife)	1	0	1	scent_of_jasmine
+missing	Spell (effect Choose; effect Reveal; effect If)	1	0	1	retraced_image
+missing	Spell (effect Choose; effect Reveal; effect Move; effect Move)	1	0	1	follow_the_lumarets
+missing	Spell (effect Choose; effect Reveal; effect Move; effect Move; effect Move)	1	0	1	zimones_experiment
+missing	Spell (effect Choose; effect Reveal; effect Pay)	1	0	1	scent_of_brine
+missing	Spell (effect Choose; effect Rule; effect Shield)	1	0	1	mission_briefing
+missing	Spell (effect Choose; effect Sacrifice; effect If; effect If; effect Choose; effect Choose; effect Move; effect Choose; effect Move)	1	0	1	infernal_offering
+missing	Spell (effect Choose; effect Sacrifice; effect Move)	1	0	1	barrins_spite
+missing	Spell (effect Choose; effect Sacrifice; effect PutCounters)	1	0	1	retribution
+missing	Spell (effect Choose; effect SeparatePiles; effect Move; effect Move)	1	0	1	boneyard_parley
+missing	Spell (effect Choose; effect SeparatePiles; effect RepeatEach)	1	0	1	brilliant_ultimatum
+missing	Spell (effect Choose; effect Shield; effect GainLife)	1	0	1	healing_grace
+missing	Spell (effect Choose; effect Shield; effect Shield)	1	0	1	gideons_sacrifice
+missing	Spell (effect Choose; effect Tap; effect CreateToken)	1	0	1	devout_invocation
+missing	Spell (effect Choose; effect Tap; effect PutCounters)	1	0	1	urge_to_feed
+missing	Spell (effect ChooseAtRandom; effect DealDamage)	1	0	1	truth_or_consequences
+missing	Spell (effect ChooseAtRandom; effect Destroy)	1	0	1	last_one_standing
+missing	Spell (effect ChooseAtRandom; effect If)	1	0	1	search_for_survivors
+missing	Spell (effect ChooseAtRandom; effect Move)	1	0	1	call_from_the_grave
+missing	Spell (effect ChooseAtRandom; effect Move; effect Move)	1	0	1	sinister_waltz
+missing	Spell (effect ChooseAtRandom; effect Reveal; effect DealDamage; effect DealDamage)	1	0	1	friendly_fire
+missing	Spell (effect ChooseValue; effect Bind; effect Reveal; effect CreateToken)	1	0	1	fertile_imagination
+missing	Spell (effect ChooseValue; effect Bind; effect Reveal; effect DealDamage)	1	0	1	blood_oath
+missing	Spell (effect ChooseValue; effect Bind; effect Reveal; effect Discard; effect If)	1	0	1	brain_pry
+missing	Spell (effect ChooseValue; effect Choose; effect Exile)	1	0	1	ancient_vendetta
+missing	Spell (effect ChooseValue; effect Choose; effect Exile; effect Choose; effect Exile; effect Search; effect Exile; effect CreateToken)	1	0	1	necromentia
+missing	Spell (effect ChooseValue; effect Choose; effect Exile; effect Search; effect Exile; effect Choose; effect Exile; effect Draw)	1	0	1	lost_legacy
+missing	Spell (effect ChooseValue; effect Choose; effect Let; effect Exile; effect Draw)	1	0	1	unmoored_ego
+missing	Spell (effect ChooseValue; effect ChooseValue; effect Reveal; effect If)	1	0	1	mindblaze
+missing	Spell (effect ChooseValue; effect Continuous; effect Draw)	1	0	1	sway_of_illusion
+missing	Spell (effect ChooseValue; effect CreateToken; effect DelayedTrigger)	1	0	1	kindred_charge
+missing	Spell (effect ChooseValue; effect DealDamage)	1	0	1	sudden_demise
+missing	Spell (effect ChooseValue; effect Destroy)	1	0	1	expel_the_interlopers
+missing	Spell (effect ChooseValue; effect Destroy; effect Reveal; effect Discard)	1	0	1	void
+missing	Spell (effect ChooseValue; effect Discard; effect Continuous)	1	0	1	rites_of_initiation
+missing	Spell (effect ChooseValue; effect Draw)	1	0	1	predict
+missing	Spell (effect ChooseValue; effect Draw; effect LoseLife)	1	0	1	pact_of_the_serpent
+missing	Spell (effect ChooseValue; effect Exile; effect Choose; effect Exile; effect Search; effect Exile)	1	0	1	cranial_extraction
+missing	Spell (effect ChooseValue; effect If; effect Connive)	1	0	1	tricksters_stratagem
+missing	Spell (effect ChooseValue; effect If; effect Draw)	1	0	1	lammastide_weave
+missing	Spell (effect ChooseValue; effect MoveCounters)	1	0	1	bioshift
+missing	Spell (effect ChooseValue; effect RemoveCounters; effect RepeatEach; effect If)	1	0	1	wheel_of_potential
+missing	Spell (effect ChooseValue; effect RepeatWhile; effect If)	1	0	1	squees_revenge
+missing	Spell (effect ChooseValue; effect Reveal; effect DealDamage; effect Exile)	1	0	1	thought_hemorrhage
+missing	Spell (effect ChooseValue; effect Reveal; effect If)	1	0	1	mise
+missing	Spell (effect ChooseValue; effect Reveal; effect Move; effect Exile)	1	0	1	desperate_research
+missing	Spell (effect ChooseValue; effect RevealUntil; effect If)	1	0	1	tunnel_vision
+missing	Spell (effect ChooseValue; effect RevealUntil; effect Move; effect Exile)	1	0	1	demonic_consultation
+missing	Spell (effect ChooseValue; effect RevealUntil; effect Move; effect Exile; effect LoseLife)	1	0	1	spoils_of_the_vault
+missing	Spell (effect ChooseValue; effect Sacrifice)	1	0	1	by_invitation_only
+missing	Spell (effect ChooseValue; effect Search; effect Search; effect Search; effect Together)	1	0	1	memoricide
+missing	Spell (effect ChooseValue; effect Shield)	1	0	1	prismatic_strands
+missing	Spell (effect ChooseValue; effect Together)	1	0	1	searing_rays
+missing	Spell (effect Clash)	1	0	1	pulling_teeth
+missing	Spell (effect Continuous; effect Continuous; effect Continuous; effect Continuous)	1	0	1	arm_the_cathars
+missing	Spell (effect Continuous; effect DealDamage)	1	0	1	flourishing_grapple
+missing	Spell (effect Continuous; effect DelayedTrigger)	1	0	1	surge_to_victory
+missing	Spell (effect Continuous; effect Draw)	1	0	1	phantasmal_form
+missing	Spell (effect Continuous; effect Exile; effect PutCounters)	1	0	1	chronomantic_escape
+missing	Spell (effect Continuous; effect Incubate)	1	0	1	searing_barb
+missing	Spell (effect Continuous; effect Shield; effect DelayedTrigger)	1	0	1	gruesome_encore
+missing	Spell (effect Continuous; effect Together; effect If)	1	0	1	rhinos_rampage
+missing	Spell (effect Continuous; effect Untap)	1	0	1	alarum
+missing	Spell (effect Continuous; effect Untap; effect BecomeCopy)	1	0	1	fleeting_reflection
+missing	Spell (effect Continuous; effect Untap; effect Rule)	1	0	1	domineering_will
+missing	Spell (effect CopyAbility)	1	0	1	virtue_of_knowledge_vantress_visions
+missing	Spell (effect CopyCard; effect CastFromZone; effect CopyCard; effect CastFromZone; effect CopyCard; effect CastFromZone; effect Exile)	1	0	1	mnemonic_deluge
+missing	Spell (effect Counter)	1	0	1	emerald_dragon_dissonant_wave
+missing	Spell (effect Counter; effect CreateToken)	1	0	1	glen_elendras_answer
+missing	Spell (effect Counter; effect Draw)	1	0	1	swift_silence
+missing	Spell (effect Counter; effect If)	1	0	1	fold_into_aether
+missing	Spell (effect Counter; effect Untap)	1	0	1	kataras_reversal
+missing	Spell (effect CreateToken; effect Clash)	1	0	1	gilt_leaf_ambush
+missing	Spell (effect CreateToken; effect Continuous; effect CreateToken)	1	0	1	eiganjo_uprising
+missing	Spell (effect CreateToken; effect Continuous; effect RepeatEach)	1	0	1	goldwardens_gambit
+missing	Spell (effect CreateToken; effect CreateToken)	1	0	1	wurmquake
+missing	Spell (effect CreateToken; effect DelayedTrigger; effect Performed)	1	0	1	bumis_feast_lecture
+missing	Spell (effect CreateToken; effect If)	1	0	1	recursive_recruitment
+missing	Spell (effect CreateToken; effect Performed; effect Continuous; effect Untap)	1	0	1	panther_pounce
+missing	Spell (effect CreateToken; effect Sacrifice; effect Sacrifice)	1	0	1	din_of_the_fireherd
+missing	Spell (effect DealDamage; effect GainLife)	1	0	1	brightflame
+missing	Spell (effect DealDamage; effect If; effect If)	1	0	1	nibelheim_aflame
+missing	Spell (effect DealDamage; effect RepeatEach)	1	0	1	alpha_brawl
+missing	Spell (effect DealDamage; effect Shield)	1	0	1	essence_burn
+missing	Spell (effect DealDamage; effect Untap)	1	0	1	molten_note
+missing	Spell (effect DelayedTrigger; effect Draw)	1	0	1	spiritualize
+missing	Spell (effect DelayedTrigger; effect Performed)	1	0	1	rockalanche
+missing	Spell (effect Destroy; effect RepeatEach)	1	0	1	singularity_rupture
+missing	Spell (effect Discard; effect AddMana; effect Draw; effect If)	1	0	1	path_of_the_pyromancer
+missing	Spell (effect Discard; effect Choose; effect Move)	1	0	1	recall
+missing	Spell (effect Discard; effect CreateToken)	1	0	1	occult_epiphany
+missing	Spell (effect Discard; effect Discard)	1	0	1	blightning
+missing	Spell (effect Discard; effect Draw; effect Draw)	1	0	1	wheel_and_deal
+missing	Spell (effect Discard; effect Pay)	1	0	1	rites_of_refusal
+missing	Spell (effect Discard; effect RepeatEach)	1	0	1	strongarm_tactics
+missing	Spell (effect Discard; effect Reveal; effect Discard)	1	0	1	last_rites
+missing	Spell (effect Draw; effect CreateToken)	1	0	1	turn_into_a_pumpkin
+missing	Spell (effect Draw; effect Discard; effect DealDamage)	1	0	1	blast_of_genius
+missing	Spell (effect Draw; effect GainLife)	1	0	1	first_family
+missing	Spell (effect Draw; effect If)	1	0	1	dark_dabbling
+missing	Spell (effect Draw; effect May; effect May; effect TimeTravel)	1	0	1	the_wedding_of_river_song
+missing	Spell (effect Draw; effect Tap; effect If)	1	0	1	mind_spiral
+missing	Spell (effect Draw; effect VillainousChoice)	1	0	1	great_intelligences_plan
+missing	Spell (effect Either; effect OneOf)	1	0	1	hostile_negotiations
+missing	Spell (effect ExchangeControl; effect ChangeTargets)	1	0	1	sudden_substitution
+missing	Spell (effect ExchangeControl; effect If)	1	0	1	modify_memory
+missing	Spell (effect ExchangeLife; effect CreateToken)	1	0	1	profane_transfusion
+missing	Spell (effect Exile; effect CreateToken; effect Performed)	1	0	1	declaration_in_stone
+missing	Spell (effect Exile; effect Exile; effect CreateToken)	1	0	1	waste_management
+missing	Spell (effect Exile; effect If)	1	0	1	desecrate_reality
+missing	Spell (effect Exile; effect If; effect Choose; effect PutCounters)	1	0	1	overwrite_the_multiverse
+missing	Spell (effect Exile; effect May)	1	0	1	settle_the_wreckage
+missing	Spell (effect Exile; effect Move)	1	0	1	worlds_within_worlds
+missing	Spell (effect Exile; effect Move; effect CastFromZone)	1	0	1	creative_technique
+missing	Spell (effect Exile; effect Move; effect RingTempts)	1	0	1	slip_on_the_ring
+missing	Spell (effect Exile; effect RepeatWhile)	1	0	1	thieves_auction
+missing	Spell (effect Exile; effect RevealUntil; effect Move; effect Move)	1	0	1	mass_polymorph
+missing	Spell (effect Exile; effect Rule; effect Rule; effect Exile)	1	0	1	avatars_wrath
+missing	Spell (effect Exile; effect Scry)	1	0	1	devout_decree
+missing	Spell (effect Exile; effect Search; effect Exile)	1	0	1	haunting_echoes
+missing	Spell (effect Exile; effect SetLife)	1	0	1	worldfire
+missing	Spell (effect Exile; effect Surveil)	1	0	1	refute_destiny
+missing	Spell (effect Exile; effect Together)	1	0	1	martyrs_cry
+missing	Spell (effect ExileHidden; effect Rule; effect DelayedTrigger)	1	0	1	three_wishes
+missing	Spell (effect ExileTop; effect Either)	1	0	1	spark_of_creativity
+missing	Spell (effect ExileTop; effect If; effect If)	1	0	1	audacious_swap
+missing	Spell (effect ExileTop; effect Rule; effect If)	1	0	1	suspend_aggression
+missing	Spell (effect ExileUntil; effect CastFromZone)	1	0	1	solstice_revelations
+missing	Spell (effect ExtraTurn; effect RepeatEach)	1	0	1	expropriate
+missing	Spell (effect Fight)	1	0	1	rivals_duel
+missing	Spell (effect Fight; effect May)	1	0	1	barroom_brawl
+missing	Spell (effect Forget; effect RepeatEach; effect Move)	1	0	1	rejoin_the_fight
+missing	Spell (effect GainLife; effect DealDamage)	1	0	1	simulacrum
+missing	Spell (effect GainLife; effect Search; effect Move; effect Shuffle; effect PutCounters)	1	0	1	restorative_technique
+missing	Spell (effect GainLife; effect Shield)	1	0	1	dazzling_reflection
+missing	Spell (effect If; effect Choose; effect PutCounters)	1	0	1	jaces_machinations
+missing	Spell (effect If; effect Draw)	1	0	1	winnow
+missing	Spell (effect If; effect Exile)	1	0	1	deliver_unto_evil
+missing	Spell (effect If; effect GainLife)	1	0	1	cosmic_rebirth
+missing	Spell (effect If; effect If; effect If; effect If; effect If; effect If)	1	0	1	invoke_despair
+missing	Spell (effect If; effect Move)	1	0	1	advice_from_the_fae
+missing	Spell (effect If; effect Shield)	1	0	1	burn_from_within
+missing	Spell (effect Let; effect Let; effect CastFromZone; effect Performed; effect If)	1	0	1	hit_the_mother_lode
+missing	Spell (effect Let; effect Move; effect If)	1	0	1	jailbreak
+missing	Spell (effect Let; effect Move; effect LookAtTop; effect Reveal; effect Move; effect Move; effect Move)	1	0	1	glimpse_of_tomorrow
+missing	Spell (effect Let; effect Move; effect Move; effect DealDamage)	1	0	1	madcap_experiment
+missing	Spell (effect Let; effect Rule)	1	0	1	irencrag_feat
+missing	Spell (effect LookAtTop)	1	0	1	visions
+missing	Spell (effect LookAtTop; effect Choose; effect Exile; effect Move; effect Rule)	1	0	1	nahiris_warcrafting
+missing	Spell (effect LookAtTop; effect Choose; effect Exile; effect Move; effect Shuffle; effect Choose; effect Move; effect Move)	1	0	1	dubious_challenge
+missing	Spell (effect LookAtTop; effect Choose; effect Move; effect Manifest; effect Either)	1	0	1	write_into_being
+missing	Spell (effect LookAtTop; effect Exile; effect Choose; effect Move; effect Continuous; effect DelayedTrigger)	1	0	1	anzrags_rampage
+missing	Spell (effect LookAtTop; effect Move)	1	0	1	spy_network
+missing	Spell (effect LookAtTop; effect RepeatWhile; effect LookAtTop; effect Move)	1	0	1	lim_duls_vault
+missing	Spell (effect LookAtTop; effect Reveal; effect Choose; effect Choose; effect If; effect Move)	1	0	1	green_suns_twilight
+missing	Spell (effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move)	1	0	1	majestic_genesis
+missing	Spell (effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move; effect If)	1	0	1	stomping_slabs
+missing	Spell (effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move; effect Move)	1	0	1	hew_the_entwood
+missing	Spell (effect LookAtTop; effect Reveal; effect CreateToken; effect If)	1	0	1	haunting_imitation
+missing	Spell (effect LookAtTop; effect Reveal; effect If; effect RepeatEach; effect Move)	1	0	1	talent_of_the_telepath
+missing	Spell (effect LookAtTop; effect Reveal; effect Mill; effect Move)	1	0	1	sanity_grinding
+missing	Spell (effect LookAtTop; effect Reveal; effect Move; effect Exile)	1	0	1	clear_the_land
+missing	Spell (effect LookAtTop; effect Reveal; effect OneOf)	1	0	1	covenant_of_minds
+missing	Spell (effect LoseLife; effect GainLife)	1	0	1	devouring_greed
+missing	Spell (effect Mill)	1	0	1	increasing_confusion
+missing	Spell (effect Mill; effect LoseLife)	1	0	1	lilianas_indignation
+missing	Spell (effect Modal header Modal choose)	1	0	1	doomsday_confluence
+missing	Spell (effect Modal header Modal who)	1	0	1	library_of_lat_nam
+missing	Spell (effect Modal mode effect Bind; effect DelayedTrigger)	1	0	1	sapphire_charm
+missing	Spell (effect Modal mode effect Choose; effect ExileHidden; effect Move)	1	0	1	expose_the_culprit
+missing	Spell (effect Modal mode effect Choose; effect Move; effect Draw)	1	0	1	into_the_fire
+missing	Spell (effect Modal mode effect Choose; effect Shield)	1	0	1	riths_charm
+missing	Spell (effect Modal mode effect ChooseValue; effect ChooseValue; effect Continuous)	1	0	1	vision_charm
+missing	Spell (effect Modal mode effect ChooseValue; effect Pay)	1	0	1	plunge_into_darkness
+missing	Spell (effect Modal mode effect ChooseValue; effect Rule)	1	0	1	academic_probation
+missing	Spell (effect Modal mode effect Continuous)	1	0	1	tifas_limit_break
+missing	Spell (effect Modal mode effect Continuous; effect Untap)	1	0	1	ruthless_instincts
+missing	Spell (effect Modal mode effect CopySpell)	1	0	1	choreographed_sparks
+missing	Spell (effect Modal mode effect CreateToken; effect Continuous)	1	0	1	mardu_charm
+missing	Spell (effect Modal mode effect CreateToken; effect DelayedTrigger)	1	0	1	purphoross_intervention
+missing	Spell (effect Modal mode effect DealDamage)	1	0	1	compel_brutality
+missing	Spell (effect Modal mode effect Discard)	1	0	1	innistrad_charm
+missing	Spell (effect Modal mode effect If)	1	0	1	getaway_glamer
+missing	Spell (effect Modal mode effect May)	1	0	1	deadly_complication
+missing	Spell (effect Modal mode effect Mill)	1	0	1	drown_in_dreams
+missing	Spell (effect Modal mode effect Pay)	1	0	1	thassas_intervention
+missing	Spell (effect Modal mode effect RememberValue; effect Draw)	1	0	1	nexus_mentality
+missing	Spell (effect Modal mode effect RemoveAllCounters)	1	0	1	final_act
+missing	Spell (effect Modal mode effect Reveal; effect Discard)	1	0	1	extract_the_truth
+missing	Spell (effect Modal mode effect Search; effect If)	1	0	1	archdruids_charm
+missing	Spell (effect Modal mode effect Search; effect Move; effect If)	1	0	1	auditore_ambush
+missing	Spell (effect Modal mode effect Seek)	1	0	1	sunes_intervention
+missing	Spell (effect Move; effect AddMana)	1	0	1	sorceresss_schemes
+missing	Spell (effect Move; effect CastFromZone)	1	0	1	press_the_enemy
+missing	Spell (effect Move; effect Continuous; effect DelayedTrigger)	1	0	1	random_encounter
+missing	Spell (effect Move; effect DelayedTrigger)	1	0	1	the_eagles_are_coming
+missing	Spell (effect Move; effect Destroy)	1	0	1	remove_enchantments
+missing	Spell (effect Move; effect Draw)	1	0	1	sudden_salvation
+missing	Spell (effect Move; effect If; effect Exile)	1	0	1	long_rest
+missing	Spell (effect Move; effect If; effect If; effect Exile)	1	0	1	once_and_future
+missing	Spell (effect Move; effect Learn)	1	0	1	divide_by_zero
+missing	Spell (effect Move; effect May)	1	0	1	cathartic_parting
+missing	Spell (effect Move; effect Mill)	1	0	1	psychic_spiral
+missing	Spell (effect Move; effect Move; effect Exile)	1	0	1	rite_of_renewal
+missing	Spell (effect Move; effect Move; effect If)	1	0	1	yunas_whistle
+missing	Spell (effect Move; effect Move; effect Move; effect Continuous; effect Continuous; effect Continuous)	1	0	1	relive_the_past
+missing	Spell (effect Move; effect RepeatWhile)	1	0	1	invoke_justice
+missing	Spell (effect Move; effect Search; effect Move)	1	0	1	head_games
+missing	Spell (effect Move; effect SetLife)	1	0	1	sway_of_the_stars
+missing	Spell (effect Move; effect TakeInitiative; effect Shield)	1	0	1	from_the_catacombs
+missing	Spell (effect P160CastWithin; effect Move)	1	0	1	collected_conjuring
+missing	Spell (effect Performed; effect Unsuspect)	1	0	1	eliminate_the_impossible
+missing	Spell (effect PutCounters; effect ChooseValue; effect RemoveCounters; effect Pay)	1	0	1	aether_spike
+missing	Spell (effect PutCounters; effect PutCounters; effect PutCounters)	1	0	1	incremental_growth
+missing	Spell (effect PutCountersOf)	1	0	1	clockspinning
+missing	Spell (effect R6602CreateAttached)	1	0	1	return_triumphant
+missing	Spell (effect R6702Distribute)	1	0	1	blessing_of_frost
+missing	Spell (effect Reflexive)	1	0	1	espers_to_magicite
+missing	Spell (effect Reflexive; effect RepeatEach)	1	0	1	explosion_of_riches
+missing	Spell (effect RememberValue; effect CastFromZone)	1	0	1	counterpoint
+missing	Spell (effect RememberValue; effect Clash)	1	0	1	scattering_stroke
+missing	Spell (effect RememberValue; effect RemoveCounters; effect Draw)	1	0	1	give_take
+missing	Spell (effect RememberValue; effect Seek)	1	0	1	kindred_denial
+missing	Spell (effect RepeatEach; effect Destroy; effect Forget)	1	0	1	celestial_judgment
+missing	Spell (effect RepeatEach; effect Destroy; effect Tap)	1	0	1	bend_or_break
+missing	Spell (effect RepeatEach; effect If)	1	0	1	book_burning
+missing	Spell (effect RepeatEach; effect Let; effect If)	1	0	1	disorienting_choice
+missing	Spell (effect RepeatEach; effect Move; effect Continuous)	1	0	1	ghouls_night_out
+missing	Spell (effect RepeatEach; effect Move; effect RepeatEach)	1	0	1	indomitable_creativity
+missing	Spell (effect RepeatEach; effect Reveal; effect Move)	1	0	1	stronghold_gambit
+missing	Spell (effect RepeatEach; effect Reveal; effect Reveal; effect Together)	1	0	1	call_to_the_void
+missing	Spell (effect RepeatEach; effect Rule)	1	0	1	soulfire_eruption
+missing	Spell (effect RepeatEach; effect Sacrifice)	1	0	1	tragic_arrogance
+missing	Spell (effect RepeatWhile; effect CreateToken)	1	0	1	rally_the_horde
+missing	Spell (effect RepeatWhile; effect If)	1	0	1	dance_with_calamity
+missing	Spell (effect RepeatWhile; effect P160CastWithin)	1	0	1	improvisation_capstone
+missing	Spell (effect RepeatWhile; effect PutCounters)	1	0	1	valgavoths_onslaught
+missing	Spell (effect RepeatWhile; effect Together)	1	0	1	plague_of_vermin
+missing	Spell (effect Reveal)	1	0	1	portent_of_calamity
+missing	Spell (effect Reveal; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Move; effect Move; effect Move)	1	0	1	selective_adaptation
+missing	Spell (effect Reveal; effect Choose; effect Choose; effect Choose; effect Choose; effect Move; effect Move; effect Move)	1	0	1	guided_passage
+missing	Spell (effect Reveal; effect Choose; effect Choose; effect Exile; effect Exile)	1	0	1	dreams_of_steel_and_oil
+missing	Spell (effect Reveal; effect Choose; effect Choose; effect Exile; effect Move; effect CastFromZone)	1	0	1	allure_of_the_unknown
+missing	Spell (effect Reveal; effect Choose; effect Choose; effect Move; effect Move)	1	0	1	animal_magnetism
+missing	Spell (effect Reveal; effect Choose; effect Exile; effect If; effect If)	1	0	1	check_for_traps
+missing	Spell (effect Reveal; effect Choose; effect Exile; effect LoseLife)	1	0	1	agonizing_remorse
+missing	Spell (effect Reveal; effect Choose; effect Exile; effect Search; effect Exile)	1	0	1	lobotomy
+missing	Spell (effect Reveal; effect Choose; effect GainLife; effect Discard)	1	0	1	talaras_bane
+missing	Spell (effect Reveal; effect Choose; effect Move; effect Choose; effect Choose; effect Move; effect Choose; effect Move; effect Choose; effect Move; effect Move)	1	0	1	memories_returning
+missing	Spell (effect Reveal; effect Choose; effect Move; effect Move; effect Continuous)	1	0	1	aethermages_touch
+missing	Spell (effect Reveal; effect Choose; effect Move; effect Move; effect If)	1	0	1	track_down
+missing	Spell (effect Reveal; effect Choose; effect Move; effect Move; effect If; effect If)	1	0	1	nissas_revelation
+missing	Spell (effect Reveal; effect Discard; effect Choose; effect Move)	1	0	1	memory_theft
+missing	Spell (effect Reveal; effect Exile)	1	0	1	thought_distortion
+missing	Spell (effect Reveal; effect If; effect If; effect If)	1	0	1	unexpected_results
+missing	Spell (effect Reveal; effect May)	1	0	1	reversal_of_fortune
+missing	Spell (effect Reveal; effect Move; effect Move; effect If)	1	0	1	animists_awakening
+missing	Spell (effect Reveal; effect RepeatEach)	1	0	1	sirocco
+missing	Spell (effect Reveal; effect RepeatEach; effect Exile)	1	0	1	sword_point_diplomacy
+missing	Spell (effect Reveal; effect RepeatEach; effect Move)	1	0	1	manifold_insights
+missing	Spell (effect Reveal; effect RepeatWhile; effect Move; effect Move)	1	0	1	struggle_for_sanity
+missing	Spell (effect Reveal; effect Reveal; effect Choose; effect Move; effect If)	1	0	1	psychotic_episode
+missing	Spell (effect Reveal; effect SeparatePiles; effect Choose; effect Move; effect Move)	1	0	1	truth_or_tale
+missing	Spell (effect Reveal; effect SeparatePiles; effect Move; effect Move; effect CreateToken; effect PutCounters)	1	0	1	intrude_on_the_mind
+missing	Spell (effect RevealUntil; effect Exile; effect Exile; effect DealDamage)	1	0	1	undying_flames
+missing	Spell (effect RevealUntil; effect Exile; effect Exile; effect P160CastWithin)	1	0	1	fevered_suspicion
+missing	Spell (effect RevealUntil; effect Move; effect Continuous)	1	0	1	erratic_mutation
+missing	Spell (effect RevealUntil; effect Move; effect DealDamage)	1	0	1	erratic_explosion
+missing	Spell (effect RevealUntil; effect Move; effect Move; effect Choose; effect Move)	1	0	1	selvalas_stampede
+missing	Spell (effect RevealUntil; effect Move; effect Move; effect DealDamage)	1	0	1	explosive_revelation
+missing	Spell (effect Rule; effect DelayedTrigger)	1	0	1	mnemonic_betrayal
+missing	Spell (effect Rule; effect Draw)	1	0	1	abeyance
+missing	Spell (effect Rule; effect PutCounters)	1	0	1	ecstatic_beauty
+missing	Spell (effect Rule; effect Rule)	1	0	1	veil_of_summer
+missing	Spell (effect Rule; effect Rule; effect DelayedTrigger)	1	0	1	peace_talks
+missing	Spell (effect Rule; effect Rule; effect Rule; effect Rule)	1	0	1	false_dawn
+missing	Spell (effect Sacrifice; effect Draw; effect Rule; effect Shield)	1	0	1	nahiris_lithoforming
+missing	Spell (effect Sacrifice; effect RevealUntil; effect Move; effect Move)	1	0	1	empty_the_laboratory
+missing	Spell (effect Sacrifice; effect RevealUntil; effect Move; effect Move; effect Shuffle)	1	0	1	shape_anew
+missing	Spell (effect Sacrifice; effect Sacrifice)	1	0	1	death_cloud
+missing	Spell (effect Scry)	1	0	1	graven_lore
+missing	Spell (effect Search; effect CastFromZone)	1	0	1	knowledge_exploitation
+missing	Spell (effect Search; effect Choose; effect Choose; effect Move; effect Move)	1	0	1	ecological_appreciation
+missing	Spell (effect Search; effect Choose; effect Move)	1	0	1	extrapolate_the_impossible
+missing	Spell (effect Search; effect Exile; effect Choose; effect Choose; effect Move; effect P160CastWithin)	1	0	1	emergent_ultimatum
+missing	Spell (effect Search; effect Exile; effect GainLife)	1	0	1	hide_seek
+missing	Spell (effect Search; effect Exile; effect May)	1	0	1	distant_memories
+missing	Spell (effect Search; effect Exile; effect Move)	1	0	1	doomsday
+missing	Spell (effect Search; effect ExileHidden; effect If)	1	0	1	beseech_the_mirror
+missing	Spell (effect Search; effect ExileHidden; effect Rule; effect Rule)	1	0	1	praetors_grasp
+missing	Spell (effect Search; effect If; effect Move)	1	0	1	ruin_in_their_wake
+missing	Spell (effect Search; effect LoseLife)	1	0	1	grim_reminder
+missing	Spell (effect Search; effect Move; effect Choose; effect Move)	1	0	1	travel_through_caradhras
+missing	Spell (effect Search; effect Move; effect Continuous)	1	0	1	rampaging_growth
+missing	Spell (effect Search; effect Move; effect Continuous; effect PutCounters)	1	0	1	emergent_sequence
+missing	Spell (effect Search; effect Move; effect GainLife)	1	0	1	search_for_glory
+missing	Spell (effect Search; effect Move; effect If; effect Shuffle)	1	0	1	tithe
+missing	Spell (effect Search; effect Move; effect PutCounters; effect If)	1	0	1	vision_quest
+missing	Spell (effect Search; effect Move; effect Search; effect Move; effect Search; effect Move; effect Search; effect Move; effect Search; effect Move)	1	0	1	gaeas_balance
+missing	Spell (effect Search; effect Search; effect Search; effect Search; effect Move; effect Move; effect Move; effect Move)	1	0	1	shard_convergence
+missing	Spell (effect SeparatePiles; effect Destroy)	1	0	1	do_or_die
+missing	Spell (effect SeparatePiles; effect Exile; effect Move)	1	0	1	death_or_glory
+missing	Spell (effect Shield; effect Counter; effect Rule)	1	0	1	spelljack
+missing	Spell (effect Shield; effect Draw)	1	0	1	remand
+missing	Spell (effect Shield; effect Exile)	1	0	1	sins_of_the_past
+missing	Spell (effect Shield; effect Rule)	1	0	1	thranduils_decree
+missing	Spell (effect Tap)	1	0	1	spirit_flare
+missing	Spell (effect Tap; effect Draw)	1	0	1	donatellos_science_lesson
+missing	Spell (effect Tap; effect Rule)	1	0	1	aurelias_fury
+missing	Spell (effect Tap; effect Shield)	1	0	1	feint
+missing	Spell (effect Together; effect AddMana)	1	0	1	the_last_agni_kai
+missing	Spell (effect Together; effect CreateToken)	1	0	1	spiteful_repossession
+missing	Spell (effect Untap)	1	0	1	rally_the_righteous
+missing	Spell (effect VillainousChoice)	1	0	1	this_is_how_it_ends
+missing	Spell (effects Sacrifice then DealDamage)	1	0	1	structural_collapse
+missing	Spell (effects Untap then Shield)	1	0	1	energy_arc
+missing	Static (modification AddChosenSubtype)	1	0	1	ashes_of_the_fallen
+missing	Static (modification AddColors)	1	0	1	deep_freeze
+missing	Static (modification AddKeyword; modification GrantAbility)	1	0	1	darkblade_agent
+missing	Static (modification AddSubtype)	1	0	1	laughing_jasper_flint
+missing	Static (modification GrantAbility; modification GrantAbility)	1	0	1	hankyu
+missing	Static (modification GrantAbility; modification RemoveKeywordKind)	1	0	1	nowhere_to_run
+missing	Static (modification SetLandTypes)	1	0	1	lithoform_blight
+missing	Static (modification SetPT; modification SetTypes)	1	0	1	spark_rupture
+missing	Triggered (effect Amass; effect Attach)	1	0	1	goblin_plate_mail
+missing	Triggered (effect Amass; effect If)	1	0	1	grishnakh_brash_instigator
+missing	Triggered (effect Bind; effect Attach; effect Reflexive)	1	0	1	thorin_mountain_king
+missing	Triggered (effect Bind; effect Continuous; effect DelayedTrigger)	1	0	1	love_on_the_battlefield
+missing	Triggered (effect Bind; effect Discard)	1	0	1	momentum_breaker
+missing	Triggered (effect Bind; effect May)	1	0	1	vesuvan_drifter
+missing	Triggered (effect Bind; effect PutCounters; effect Tap; effect Continuous; effect Continuous)	1	0	1	dread_wight
+missing	Triggered (effect Bind; effect Reveal; effect If)	1	0	1	gandalf_westward_voyager
+missing	Triggered (effect Bind; effect Reveal; effect Move)	1	0	1	twilight_prophet
+missing	Triggered (effect Bind; effect Rule)	1	0	1	whispersteel_dagger
+missing	Triggered (effect ChangeTargets)	1	0	1	speedball_new_warrior
+missing	Triggered (effect Choose; effect AddMana)	1	0	1	stadium_vendors
+missing	Triggered (effect Choose; effect Choose; effect Choose; effect Choose; effect Bind; effect Reveal; effect Sacrifice)	1	0	1	cataclysmic_gearhulk
+missing	Triggered (effect Choose; effect Choose; effect May)	1	0	1	dawnbreak_reclaimer
+missing	Triggered (effect Choose; effect Choose; effect Move)	1	0	1	eivor_wolf_kissed
+missing	Triggered (effect Choose; effect Choose; effect Reveal; effect Sacrifice)	1	0	1	malik_grim_manipulator
+missing	Triggered (effect Choose; effect Clash)	1	0	1	captivating_glance
+missing	Triggered (effect Choose; effect CopyCard; effect CastFromZone; effect If)	1	0	1	kaervek_the_punisher
+missing	Triggered (effect Choose; effect DealDamage)	1	0	1	purging_scythe
+missing	Triggered (effect Choose; effect DelayedTrigger)	1	0	1	faramir_prince_of_ithilien
+missing	Triggered (effect Choose; effect Either)	1	0	1	the_night_of_the_doctor
+missing	Triggered (effect Choose; effect Exile; effect Choose; effect Exile; effect Search; effect Exile; effect Shuffle; effect Rule)	1	0	1	kotose_the_silent_spider
+missing	Triggered (effect Choose; effect Exile; effect CreateToken)	1	0	1	nexus_of_becoming
+missing	Triggered (effect Choose; effect Exile; effect If; effect If)	1	0	1	entrails_feaster
+missing	Triggered (effect Choose; effect Exile; effect Move)	1	0	1	ancestral_knowledge
+missing	Triggered (effect Choose; effect Exile; effect Move; effect Choose; effect CastFromZone)	1	0	1	keldon_flamesage
+missing	Triggered (effect Choose; effect Exile; effect Reflexive)	1	0	1	yannik_scavenging_sentinel
+missing	Triggered (effect Choose; effect ExileHidden)	1	0	1	ethereal_valkyrie
+missing	Triggered (effect Choose; effect Let; effect RemoveCounters; effect PutCounters)	1	0	1	garnet_princess_of_alexandria
+missing	Triggered (effect Choose; effect Let; effect Search; effect Choose; effect Move; effect Move)	1	0	1	boreas_charger
+missing	Triggered (effect Choose; effect Move; effect Continuous; effect DelayedTrigger)	1	0	1	emperor_of_bones
+missing	Triggered (effect Choose; effect Move; effect JoinAttack)	1	0	1	shadowfax_lord_of_horses
+missing	Triggered (effect Choose; effect Move; effect JoinAttack; effect Continuous)	1	0	1	nick_fury_spymaster
+missing	Triggered (effect Choose; effect Move; effect Move; effect If; effect If)	1	0	1	armored_skyhunter
+missing	Triggered (effect Choose; effect Move; effect Move; effect JoinAttack)	1	0	1	jet_rebel_leader
+missing	Triggered (effect Choose; effect Move; effect Move; effect JoinAttack; effect Continuous)	1	0	1	winota_joiner_of_forces
+missing	Triggered (effect Choose; effect Move; effect Move; effect JoinAttack; effect DelayedTrigger)	1	0	1	arthur_marigold_knight
+missing	Triggered (effect Choose; effect PhaseOut; effect Choose; effect PhaseOut; effect Choose; effect PhaseOut)	1	0	1	equipoise
+missing	Triggered (effect Choose; effect RepeatEach)	1	0	1	aetherborn_marauder
+missing	Triggered (effect Choose; effect RepeatEach; effect DelayedTrigger; effect Continuous)	1	0	1	storm_herald
+missing	Triggered (effect Choose; effect Reveal; effect Bind; effect Reflexive)	1	0	1	invasion_of_tarkir_defiant_thundermaw
+missing	Triggered (effect Choose; effect Reveal; effect If; effect If; effect Move)	1	0	1	whiskervale_forerunner
+missing	Triggered (effect Choose; effect Reveal; effect Move; effect If)	1	0	1	gathering_stone
+missing	Triggered (effect Choose; effect Reveal; effect Move; effect If; effect If)	1	0	1	sidequest_catch_a_fish_cooking_campsite
+missing	Triggered (effect Choose; effect Tap; effect GainLife)	1	0	1	jaddi_lifestrider
+missing	Triggered (effect Choose; effect Tap; effect Reflexive)	1	0	1	yotia_declares_war
+missing	Triggered (effect ChooseAtRandom; effect Choose; effect Exile; effect RepeatEach)	1	0	1	wildfire_devils
+missing	Triggered (effect ChooseAtRandom; effect Destroy)	1	0	1	capricious_efreet
+missing	Triggered (effect ChooseAtRandom; effect Exile; effect Choose; effect CopyCard; effect CastFromZone)	1	0	1	capricious_hellraiser
+missing	Triggered (effect ChooseAtRandom; effect Exile; effect CopyCard; effect CastFromZone)	1	0	1	wondrous_crucible
+missing	Triggered (effect ChooseAtRandom; effect Exile; effect CopyCard; effect P160CastWithin)	1	0	1	arcane_bombardment
+missing	Triggered (effect ChooseAtRandom; effect Exile; effect If)	1	0	1	rona_herald_of_invasion_rona_tolarian_obliterator
+missing	Triggered (effect ChooseAtRandom; effect Exile; effect Rule; effect DelayedTrigger)	1	0	1	elkin_lair
+missing	Triggered (effect ChooseAtRandom; effect Exile; effect Rule; effect Shield)	1	0	1	radiant_scrollwielder
+missing	Triggered (effect ChooseAtRandom; effect ExileTop; effect Rule; effect DelayedTrigger)	1	0	1	the_ruinous_powers
+missing	Triggered (effect ChooseAtRandom; effect If)	1	0	1	zaffai_thunder_conductor
+missing	Triggered (effect ChooseAtRandom; effect If; effect If)	1	0	1	deadbridge_chant
+missing	Triggered (effect ChooseAtRandom; effect Pay)	1	0	1	indoraptor_the_perfect_hybrid
+missing	Triggered (effect ChooseAtRandom; effect Reveal; effect If)	1	0	1	wild_evocation
+missing	Triggered (effect ChooseValue; effect Bind; effect Reveal; effect If)	1	0	1	isperia_the_inscrutable
+missing	Triggered (effect ChooseValue; effect Continuous)	1	0	1	illusionary_presence
+missing	Triggered (effect ChooseValue; effect DelayedTrigger)	1	0	1	the_clone_saga
+missing	Triggered (effect ChooseValue; effect Forget; effect RepeatWhile; effect If)	1	0	1	yusri_fortunes_flame
+missing	Triggered (effect ChooseValue; effect If; effect If; effect If)	1	0	1	fatespinner
+missing	Triggered (effect ChooseValue; effect If; effect If; effect If; effect If)	1	0	1	teferis_realm
+missing	Triggered (effect ChooseValue; effect If; effect If; effect If; effect If; effect If)	1	0	1	hall_of_gemstone
+missing	Triggered (effect ChooseValue; effect Move)	1	0	1	elvish_soultiller
+missing	Triggered (effect Connive)	1	0	1	mask_of_the_schemer
+missing	Triggered (effect Continuous; effect Continuous)	1	0	1	gloom_ripper
+missing	Triggered (effect Continuous; effect Continuous; effect Continuous)	1	0	1	blue_dragon
+missing	Triggered (effect Continuous; effect DelayedTrigger)	1	0	1	captain_howler_sea_scourge
+missing	Triggered (effect Continuous; effect DelayedTrigger; effect Shield)	1	0	1	moira_and_teshar
+missing	Triggered (effect Continuous; effect If; effect If)	1	0	1	loki_god_of_lies
+missing	Triggered (effect Continuous; effect If; effect If; effect If)	1	0	1	kain_traitorous_dragoon
+missing	Triggered (effect Continuous; effect RepeatEach)	1	0	1	blim_comedic_genius
+missing	Triggered (effect CopyCard; effect P160CastWithin)	1	0	1	zethi_arcane_blademaster
+missing	Triggered (effect Counter; effect CreateToken)	1	0	1	grandmother_goby
+missing	Triggered (effect CreateToken; effect CastFromZone)	1	0	1	rashmi_and_ragavan
+missing	Triggered (effect CreateToken; effect CopySpell)	1	0	1	frontline_heroism
+missing	Triggered (effect CreateToken; effect CreateToken; effect CreateToken; effect RepeatEach)	1	0	1	liberated_livestock
+missing	Triggered (effect CreateToken; effect DealDamage)	1	0	1	chainers_torment
+missing	Triggered (effect CreateToken; effect DelayedTrigger; effect DelayedTrigger)	1	0	1	stangg
+missing	Triggered (effect CreateToken; effect DelayedTrigger; effect PutCounters)	1	0	1	sun_blessed_guardian_furnace_blessed_conqueror
+missing	Triggered (effect CreateToken; effect Exile; effect Forget; effect Remember)	1	0	1	faerie_artisans
+missing	Triggered (effect CreateToken; effect If)	1	0	1	ajanis_chosen
+missing	Triggered (effect CreateToken; effect PutCounters; effect DelayedTrigger)	1	0	1	satya_aetherflux_genius
+missing	Triggered (effect CreateToken; effect PutCountersOf)	1	0	1	ambitious_augmenter
+missing	Triggered (effect CreateToken; effect RepeatEach; effect DelayedTrigger)	1	0	1	stangg_echo_warrior
+missing	Triggered (effect DealDamage; effect Rule)	1	0	1	daredevil_fearless_fighter
+missing	Triggered (effect DelayedTrigger; effect JoinAttack)	1	0	1	thunderkin_awakener
+missing	Triggered (effect Destroy; effect Choose; effect Attach)	1	0	1	steam_vines
+missing	Triggered (effect Destroy; effect If)	1	0	1	demonic_junker
+missing	Triggered (effect Destroy; effect May)	1	0	1	kudzu
+missing	Triggered (effect Destroy; effect PutCounters; effect Continuous)	1	0	1	rhino_terrible_trampler
+missing	Triggered (effect Discard; effect DealDamage)	1	0	1	hellhole_rats
+missing	Triggered (effect Discard; effect Discard)	1	0	1	cait_cage_brawler
+missing	Triggered (effect Discard; effect GainLife)	1	0	1	cruel_grimnarch
+missing	Triggered (effect Discard; effect Let; effect LoseLife)	1	0	1	scythe_specter
+missing	Triggered (effect Discard; effect Move)	1	0	1	silvan_reveler
+missing	Triggered (effect Discard; effect PutCounters)	1	0	1	skullslither_worm
+missing	Triggered (effect Discard; effect PutCounters; effect Draw)	1	0	1	nantuko_cultivator
+missing	Triggered (effect Discard; effect Reflexive)	1	0	1	mount_velus_manticore
+missing	Triggered (effect Discard; effect Seek; effect If)	1	0	1	chomping_mastasaur
+missing	Triggered (effect Draw; effect CreateToken)	1	0	1	smugglers_share
+missing	Triggered (effect Draw; effect Draw)	1	0	1	splinter_aging_champion
+missing	Triggered (effect Draw; effect GainLife)	1	0	1	bounty_board
+missing	Triggered (effect Draw; effect If)	1	0	1	mr_foxglove
+missing	Triggered (effect Draw; effect PutCounters; effect Continuous; effect If)	1	0	1	ms_bumbleflower
+missing	Triggered (effect Draw; effect PutCounters; effect PutCounters)	1	0	1	communal_brewing
+missing	Triggered (effect ExchangeControl)	1	0	1	confusion_in_the_ranks
+missing	Triggered (effect Exile; effect Choose; effect Rule)	1	0	1	author_of_shadows
+missing	Triggered (effect Exile; effect Exile; effect CastFromZone; effect Move)	1	0	1	breaching_dragonstorm
+missing	Triggered (effect Exile; effect Exile; effect ChooseValue; effect If)	1	0	1	illuna_apex_of_wishes
+missing	Triggered (effect Exile; effect Exile; effect Exile; effect Exile; effect Exile; effect Exile; effect Exile; effect Exile; effect CopyCard; effect CopyCard; effect CopyCard; effect CopyCard; effect CopyCard; effect CopyCard; effect CopyCard; effect CopyCard; effect P160CastWithin)	1	0	1	uldaros_theorix
+missing	Triggered (effect Exile; effect Exile; effect Rule)	1	0	1	territorial_bruntar
+missing	Triggered (effect Exile; effect ExileUntil; effect DealDamage)	1	0	1	lady_loki_agent_of_chaos
+missing	Triggered (effect Exile; effect PutCounters; effect GainLife)	1	0	1	froghemoth
+missing	Triggered (effect Exile; effect PutCounters; effect Move)	1	0	1	sibylline_soothsayer
+missing	Triggered (effect Exile; effect RepeatEach)	1	0	1	eye_of_the_storm
+missing	Triggered (effect ExileHidden; effect CastFromZone)	1	0	1	scarlet_witch_chaotic_avenger
+missing	Triggered (effect ExileHidden; effect Draw)	1	0	1	induced_amnesia
+missing	Triggered (effect ExileHidden; effect Remember; effect Rule; effect Rule; effect Forget)	1	0	1	headliner_scarlett
+missing	Triggered (effect ExileTop; effect LoseLife; effect If)	1	0	1	hidetsugu_and_kairi
+missing	Triggered (effect ExileTop; effect P160CastWithin)	1	0	1	kotis_the_fangkeeper
+missing	Triggered (effect ExileUntil)	1	0	1	dazzling_sphinx
+missing	Triggered (effect ExileUntil; effect CastFromZone; effect Move)	1	0	1	ryan_sinclair
+missing	Triggered (effect ExileUntil; effect PutCounters)	1	0	1	kang_prime
+missing	Triggered (effect Fight)	1	0	1	scab_clan_giant
+missing	Triggered (effect Forget; effect Remember; effect Rule)	1	0	1	furious_rise
+missing	Triggered (effect GainLife; effect If)	1	0	1	sonic_shrieker
+missing	Triggered (effect GainLife; effect Rule)	1	0	1	daxos_of_meletis
+missing	Triggered (effect If; effect If; effect If)	1	0	1	battle_angels_of_tyr
+missing	Triggered (effect If; effect If; effect If; effect If; effect If; effect If)	1	0	1	mana_web
+missing	Triggered (effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect If)	1	0	1	super_adaptoid
+missing	Triggered (effect Let; effect Choose; effect Reveal; effect Choose; effect Exile; effect Rule)	1	0	1	taster_of_wares
+missing	Triggered (effect Let; effect Continuous)	1	0	1	perrie_the_pulverizer
+missing	Triggered (effect Let; effect CreateToken; effect Performed)	1	0	1	serene_sleuth
+missing	Triggered (effect Let; effect DelayedTrigger)	1	0	1	ochre_jelly
+missing	Triggered (effect Let; effect Let; effect Continuous; effect Continuous)	1	0	1	serene_master
+missing	Triggered (effect Let; effect Move; effect Draw)	1	0	1	teferis_puzzle_box
+missing	Triggered (effect Let; effect Rule)	1	0	1	maelstrom_muse
+missing	Triggered (effect LockOrUnlockDoor)	1	0	1	ghostly_keybearer
+missing	Triggered (effect LookAtTop; effect Choose; effect Exile; effect Move; effect Choose; effect CastFromZone)	1	0	1	the_key_to_the_vault
+missing	Triggered (effect LookAtTop; effect Choose; effect Exile; effect Move; effect Rule)	1	0	1	florian_voldaren_scion
+missing	Triggered (effect LookAtTop; effect Choose; effect Move; effect Move; effect LookAtTop; effect Choose; effect Move; effect Move)	1	0	1	choco_seeker_of_paradise
+missing	Triggered (effect LookAtTop; effect ExileHidden; effect Rule)	1	0	1	ixhel_scion_of_atraxa
+missing	Triggered (effect LookAtTop; effect May)	1	0	1	enlightened_confidant
+missing	Triggered (effect LookAtTop; effect Move)	1	0	1	cybership
+missing	Triggered (effect LookAtTop; effect Reveal; effect Choose; effect Choose; effect Move; effect Move)	1	0	1	ojer_kaslem_deepest_growth_temple_of_cultivation
+missing	Triggered (effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move; effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move; effect If)	1	0	1	guild_feud
+missing	Triggered (effect LookAtTop; effect Reveal; effect CreateToken; effect Performed)	1	0	1	innocuous_researcher
+missing	Triggered (effect LookAtTop; effect Reveal; effect If)	1	0	1	game_preserve
+missing	Triggered (effect LookAtTop; effect Reveal; effect If; effect If)	1	0	1	paroxysm
+missing	Triggered (effect LookAtTop; effect Reveal; effect Move; effect Move; effect If)	1	0	1	shapeshifters_marrow
+missing	Triggered (effect May; effect If; effect If)	1	0	1	lim_duls_paladin
+missing	Triggered (effect May; effect Reflexive)	1	0	1	gorbag_of_minas_morgul
+missing	Triggered (effect Mill; effect Pay)	1	0	1	memory_vampire
+missing	Triggered (effect Modal header Modal choose)	1	0	1	rankle_and_torbran
+missing	Triggered (effect Modal header Modal choose+mode_costs+modes)	1	0	1	hawkeye_master_marksman
+missing	Triggered (effect Modal header Modal different_players)	1	0	1	splinter_leo_father_son
+missing	Triggered (effect Modal mode effect CastFromZone)	1	0	1	tetsuo_imperial_champion
+missing	Triggered (effect Modal mode effect Choose; effect If; effect Move)	1	0	1	ao_the_dawn_sky
+missing	Triggered (effect Modal mode effect Choose; effect Move)	1	0	1	donnie_april_adorkable_duo
+missing	Triggered (effect Modal mode effect Choose; effect PutCounters)	1	0	1	mikey_mona_mutant_sitters
+missing	Triggered (effect Modal mode effect Choose; effect RemoveCounters)	1	0	1	mister_hyde_monster_within
+missing	Triggered (effect Modal mode effect Choose; effect Rule)	1	0	1	tectonic_giant
+missing	Triggered (effect Modal mode effect Continuous)	1	0	1	glorfindel_dauntless_rescuer
+missing	Triggered (effect Modal mode effect CreateToken; effect DelayedTrigger)	1	0	1	venser_fervent_forger
+missing	Triggered (effect Modal mode effect CreateToken; effect Draw; effect LoseLife)	1	0	1	shadrix_silverquill
+missing	Triggered (effect Modal mode effect Discard)	1	0	1	stone_drake
+missing	Triggered (effect Modal mode effect Exile; effect DelayedTrigger)	1	0	1	charming_prince
+missing	Triggered (effect Modal mode effect If)	1	0	1	bill_ferny_bree_swindler
+missing	Triggered (effect Modal mode effect LoseGame)	1	0	1	triskaidekaphobia
+missing	Triggered (effect Modal mode effect Move)	1	0	1	sentinel_of_lost_lore
+missing	Triggered (effect Modal mode effect R6602CreateAttached)	1	0	1	gylwain_casting_director
+missing	Triggered (effect Modal mode effect Rule)	1	0	1	suncleanser
+missing	Triggered (effect Move; effect AddMana)	1	0	1	the_bath_song
+missing	Triggered (effect Move; effect ChooseValue; effect Choose; effect ChooseValue; effect Bind; effect Reveal; effect If)	1	0	1	gollum_scheming_guide
+missing	Triggered (effect Move; effect DelayedTrigger)	1	0	1	gift_of_immortality
+missing	Triggered (effect Move; effect Flip)	1	0	1	homura_human_ascendant_homuras_essence
+missing	Triggered (effect Move; effect If)	1	0	1	time_reaper
+missing	Triggered (effect Move; effect Move; effect JoinAttack)	1	0	1	raph_mikey_troublemakers
+missing	Triggered (effect MoveCounters)	1	0	1	slippery_bogbonder
+missing	Triggered (effect OneOf; effect If)	1	0	1	lavabrink_floodgates
+missing	Triggered (effect OneOf; effect OneOf; effect Draw)	1	0	1	eumidian_wastewaker
+missing	Triggered (effect P160CastWithin)	1	0	1	hellcarver_demon
+missing	Triggered (effect PutCounters; effect Attach)	1	0	1	sting_bilbos_sword
+missing	Triggered (effect PutCounters; effect CreateToken; effect DelayedTrigger)	1	0	1	altair_ibn_laahad
+missing	Triggered (effect PutCounters; effect DelayedTrigger)	1	0	1	xira_the_golden_sting
+missing	Triggered (effect PutCounters; effect DelayedTrigger; effect Performed)	1	0	1	toph_greatest_earthbender
+missing	Triggered (effect PutCounters; effect GainSuspend)	1	0	1	dooms_time_platform
+missing	Triggered (effect PutCounters; effect If; effect If)	1	0	1	etrata_the_silencer
+missing	Triggered (effect PutCounters; effect PutCounters)	1	0	1	claim_the_kingdom
+missing	Triggered (effect PutCounters; effect Rule)	1	0	1	lara_croft_tomb_raider
+missing	Triggered (effect PutCounters; effect Untap)	1	0	1	the_fifth_doctor
+missing	Triggered (effect R6702Distribute)	1	0	1	feast_of_the_victorious_dead
+missing	Triggered (effect Remember; effect Rule; effect If)	1	0	1	court_of_locthwain
+missing	Triggered (effect RememberValue; effect AddMana)	1	0	1	coalition_relic
+missing	Triggered (effect RememberValue; effect CreateToken; effect DelayedTrigger)	1	0	1	lightning_coils
+missing	Triggered (effect RememberValue; effect If; effect If; effect If)	1	0	1	cocoon
+missing	Triggered (effect RememberValue; effect RemoveCounters; effect If)	1	0	1	clockwork_hydra
+missing	Triggered (effect RememberValue; effect RepeatWhile)	1	0	1	delaying_shield
+missing	Triggered (effect RemoveAllCounters)	1	0	1	blood_hound
+missing	Triggered (effect RepeatEach; effect Choose; effect Move)	1	0	1	bruna_light_of_alabaster
+missing	Triggered (effect RepeatEach; effect ChooseAtRandom; effect Destroy)	1	0	1	chaos_defiler
+missing	Triggered (effect RepeatEach; effect Continuous; effect RepeatEach)	1	0	1	elrond_of_the_white_council
+missing	Triggered (effect RepeatEach; effect Destroy; effect Forget)	1	0	1	rakdos_the_showstopper
+missing	Triggered (effect RepeatEach; effect Destroy; effect RepeatEach)	1	0	1	krenkos_buzzcrusher
+missing	Triggered (effect RepeatEach; effect GainLife)	1	0	1	shadowgrange_archfiend
+missing	Triggered (effect RepeatEach; effect Let; effect If)	1	0	1	augusta_order_returned
+missing	Triggered (effect RepeatEach; effect Move)	1	0	1	summon_valefor
+missing	Triggered (effect RepeatEach; effect Move; effect Move)	1	0	1	tolarian_contempt
+missing	Triggered (effect RepeatEach; effect Performed)	1	0	1	wernog_riders_chaplain
+missing	Triggered (effect RepeatEach; effect PutCounters; effect Continuous)	1	0	1	orzhov_advokist
+missing	Triggered (effect RepeatEach; effect RepeatEach; effect LoseLife)	1	0	1	fandaniel_telophoroi_ascian
+missing	Triggered (effect RepeatEach; effect RepeatEach; effect RepeatEach)	1	0	1	kefka_dancing_mad
+missing	Triggered (effect RepeatWhile; effect DealDamage)	1	0	1	demonlord_belzenlok
+missing	Triggered (effect Reveal; effect Choose; effect Exile; effect Choose; effect Exile; effect Search; effect Exile)	1	0	1	shimian_specter
+missing	Triggered (effect Reveal; effect Choose; effect If)	1	0	1	concealing_curtains_revealing_eye
+missing	Triggered (effect Reveal; effect Choose; effect Move; effect Move; effect Continuous)	1	0	1	putrid_cyclops
+missing	Triggered (effect Reveal; effect Choose; effect Move; effect Move; effect If)	1	0	1	aid_from_the_cowl
+missing	Triggered (effect Reveal; effect ChooseAtRandom; effect Move; effect Move)	1	0	1	getaway_barrel
+missing	Triggered (effect Reveal; effect May)	1	0	1	cloak_and_dagger_entwined
+missing	Triggered (effect Reveal; effect Move)	1	0	1	sifter_wurm
+missing	Triggered (effect Reveal; effect Move; effect If; effect If)	1	0	1	caustic_bronco
+missing	Triggered (effect Reveal; effect Move; effect Move; effect Continuous; effect DelayedTrigger)	1	0	1	killer_instinct
+missing	Triggered (effect Reveal; effect RepeatEach; effect If)	1	0	1	sin_prodder
+missing	Triggered (effect RevealUntil; effect Choose; effect Move; effect Move; effect Move)	1	0	1	aurora_awakener
+missing	Triggered (effect RevealUntil; effect Exile; effect Exile; effect If)	1	0	1	black_widow_super_spy
+missing	Triggered (effect RevealUntil; effect Exile; effect Exile; effect P160CastWithin)	1	0	1	etali_primal_conqueror_etali_primal_sickness
+missing	Triggered (effect RevealUntil; effect If; effect Move)	1	0	1	part_in_friendship
+missing	Triggered (effect RevealUntil; effect Move; effect BecomeCopy)	1	0	1	nascent_metamorph
+missing	Triggered (effect RevealUntil; effect Move; effect Continuous)	1	0	1	trepanation_blade
+missing	Triggered (effect RevealUntil; effect Move; effect Move; effect LoseLife)	1	0	1	jhoira_weatherlight_corsair
+missing	Triggered (effect RevealUntil; effect RevealUntil; effect Together; effect Move; effect Move)	1	0	1	parker_luck
+missing	Triggered (effect Rule; effect Continuous)	1	0	1	eon_frolicker
+missing	Triggered (effect Rule; effect DelayedTrigger)	1	0	1	dragonhawk_fates_tempest
+missing	Triggered (effect Rule; effect If)	1	0	1	cait_sith_fortune_teller
+missing	Triggered (effect Sacrifice; effect Choose; effect Attach; effect If; effect If)	1	0	1	breath_of_fury
+missing	Triggered (effect Sacrifice; effect Move)	1	0	1	bringer_of_the_last_gift
+missing	Triggered (effect SacrificeUpTo; effect CreateToken)	1	0	1	angelic_aberration
+missing	Triggered (effect SacrificeUpTo; effect If)	1	0	1	ravenous_rotbelly
+missing	Triggered (effect SacrificeUpTo; effect RepeatEach)	1	0	1	kylox_visionary_inventor
+missing	Triggered (effect Search; effect ChooseValue; effect If)	1	0	1	sphinx_ambassador
+missing	Triggered (effect Search; effect Exile; effect Rule)	1	0	1	thada_adel_acquisitor
+missing	Triggered (effect Search; effect ExileHidden; effect Rule; effect Rule)	1	0	1	hoarding_broodlord
+missing	Triggered (effect Search; effect If)	1	0	1	nazahn_revered_bladesmith
+missing	Triggered (effect Search; effect Search; effect Search; effect Move; effect Move; effect Move)	1	0	1	lotuslight_dancers
+missing	Triggered (effect Shield; effect Counter; effect Choose; effect CastFromZone)	1	0	1	transcendent_dragon
+missing	Triggered (effect Shield; effect Counter; effect Rule)	1	0	1	kheru_spellsnatcher
+missing	Triggered (effect Shield; effect If)	1	0	1	helmut_zemo_mastermind
+missing	Triggered (effect Shield; effect Shield)	1	0	1	saving_grace
+missing	Triggered (effect Surveil)	1	0	1	spider_man_noir
+missing	Triggered (effect Together; effect RepeatEach)	1	0	1	creeping_dread
+missing	Triggered (effect Vote; effect If; effect If; effect If; effect If)	1	0	1	council_guardian
+missing	Triggered (effects Draw then May)	1	0	1	willie_lumpkin_postman
+missing	Triggered (effects Goad then Continuous)	1	0	1	sontaran_general
+missing	Triggered (effects PutCounters then Continuous)	1	0	1	jenova_ancient_calamity
+missing	Triggered (effects Tap then PutCounters)	1	0	1	hapatra_the_desert_frost
+missing	Triggered (trigger AnyOf with condition All)	1	0	1	canyon_vaulter
+missing	Triggered (trigger AnyOf with condition Any)	1	0	1	voice_of_resurgence
+missing	Triggered (trigger AnyOf with from Graveyard)	1	0	1	bloodfeather_phoenix
+missing	Triggered (trigger AnyOf with from Graveyard; effect Move)	1	0	1	vengeful_pharaoh
+missing	Triggered (trigger AnyOf; effect CreateToken; effect Continuous)	1	0	1	rendmaw_creaking_nest
+missing	Triggered (trigger AnyOf; effect Exile; effect If)	1	0	1	archfiends_vessel
+missing	Triggered (trigger Attacks with condition AtTrigger Compare; effect Choose; effect Move; effect JoinAttack)	1	0	1	minion_of_the_mighty
+missing	Triggered (trigger Attacks with condition Compare left:Count+op+right:Count; effect Rule)	1	0	1	robber_of_the_rich
+missing	Triggered (trigger Attacks with condition Compare left:Tallied+op+right; effect Choose; effect Move)	1	0	1	barrowin_of_clan_undurr
+missing	Triggered (trigger Attacks with its effects)	1	0	1	ian_the_reckless
+missing	Triggered (trigger Attacks; effect Choose; effect CreateToken; effect DelayedTrigger; effect Choose; effect CreateToken; effect DelayedTrigger)	1	0	1	calamity_galloping_inferno
+missing	Triggered (trigger Attacks; effect CreateToken)	1	0	1	tribune_of_rot
+missing	Triggered (trigger Attacks; effect DelayedTrigger)	1	0	1	fortune_loyal_steed
+missing	Triggered (trigger Attacks; effect Exile; effect Move; effect JoinAttack)	1	0	1	the_neutrinos
+missing	Triggered (trigger Attacks; effect If)	1	0	1	strength_testing_hammer
+missing	Triggered (trigger Attacks; effect May)	1	0	1	saw
+missing	Triggered (trigger Attacks; effect PutCounters)	1	0	1	invasion_of_new_capenna_holy_frazzle_cannon
+missing	Triggered (trigger AttacksPlayer)	1	0	1	jin_sakai_ghost_of_tsushima
+missing	Triggered (trigger AttacksPlayer; effect Choose; effect Move; effect JoinAttack; effect Move)	1	0	1	owlbear_cub
+missing	Triggered (trigger AttacksPlayer; effect Continuous)	1	0	1	namor_atlantean_king
+missing	Triggered (trigger AttacksPlayer; effect Exile; effect Draw; effect Rule)	1	0	1	elder_brain
+missing	Triggered (trigger AttacksPlayer; effect RepeatEach)	1	0	1	shredder_shadow_master
+missing	Triggered (trigger Batch with condition AtTrigger Compare)	1	0	1	moonshadow
+missing	Triggered (trigger Batch with condition AtTrigger Compare; effect Performed)	1	0	1	innocent_bystander
+missing	Triggered (trigger Batch with condition AtTrigger Compare; effect Rule)	1	0	1	spinneret_and_spiderling
+missing	Triggered (trigger Batch with condition Matches selector+subject; effect May)	1	0	1	frantic_scapegoat
+missing	Triggered (trigger Batch with from Graveyard; effect Pay)	1	0	1	thunderblade_charge
+missing	Triggered (trigger Batch; effect Choose; effect BecomeCopy)	1	0	1	kaya_spirits_justice
+missing	Triggered (trigger Batch; effect Choose; effect CreateToken)	1	0	1	twilight_diviner
+missing	Triggered (trigger Batch; effect Choose; effect Move; effect Move; effect May)	1	0	1	zurgo_and_ojutai
+missing	Triggered (trigger Batch; effect Continuous)	1	0	1	coveted_jewel
+missing	Triggered (trigger Batch; effect CreateToken; effect PutCounters)	1	0	1	primo_the_unbounded
+missing	Triggered (trigger Batch; effect FlipCoin)	1	0	1	tide_of_war
+missing	Triggered (trigger Batch; effect Performed)	1	0	1	dennick_pious_apprentice_dennick_pious_apparition
+missing	Triggered (trigger Batch; effect Rule)	1	0	1	ob_nixilis_captive_kingpin
+missing	Triggered (trigger BecomesBlocked; effect Continuous)	1	0	1	righteous_indignation
+missing	Triggered (trigger BecomesBlocked; effect DealDamage)	1	0	1	trailblazers_torch
+missing	Triggered (trigger BecomesTarget; effect Destroy)	1	0	1	horobi_deaths_wail
+missing	Triggered (trigger BecomesTarget; effect Move)	1	0	1	cowardice
+missing	Triggered (trigger BecomesTarget; effect PhaseOut)	1	0	1	king_of_the_oathbreakers
+missing	Triggered (trigger Blocks with condition AtTrigger Compare)	1	0	1	lairwatch_giant
+missing	Triggered (trigger Caused)	1	0	1	deep_gnome_terramancer
+missing	Triggered (trigger Caused; effect DrawGame)	1	0	1	divine_intervention
+missing	Triggered (trigger Caused; effect LoseLife)	1	0	1	psychic_purge
+missing	Triggered (trigger Caused; effect May)	1	0	1	karmic_justice
+missing	Triggered (trigger Caused; effect Move)	1	0	1	sacred_ground
+missing	Triggered (trigger Chapter with its effects)	1	0	1	welcome_to_jurassic_park
+missing	Triggered (trigger CountersPut with condition Compare left:Tallied+op+right)	1	0	1	stalwart_successor
+missing	Triggered (trigger CountersPut with condition Compare left:Tally+op+right)	1	0	1	botanical_brawler
+missing	Triggered (trigger DealsDamage with from Graveyard)	1	0	1	aunties_snitch
+missing	Triggered (trigger DealsDamage with limit OncePerTurnDone; effect May)	1	0	1	calix_guided_by_fate
+missing	Triggered (trigger DealsDamage; effect CastFromZone)	1	0	1	aisha_of_sparks_and_smoke
+missing	Triggered (trigger DealsDamage; effect DelayedTrigger)	1	0	1	jayas_phoenix
+missing	Triggered (trigger DealsDamage; effect If)	1	0	1	archmages_newt
+missing	Triggered (trigger DealsDamage; effect May)	1	0	1	holy_avenger
+missing	Triggered (trigger DealsDamage; effect OneOf)	1	0	1	archfiend_of_spite
+missing	Triggered (trigger DealsDamage; effect SetLife)	1	0	1	celestial_mantle
+missing	Triggered (trigger DealtExcess with condition Matches selector+subject)	1	0	1	aegar_the_freezing_flame
+missing	Triggered (trigger DiceRolled with limit OncePerTurnDone; effect May)	1	0	1	priority_boarding
+missing	Triggered (trigger Did with from Graveyard)	1	0	1	voidwing_hybrid
+missing	Triggered (trigger Did; effect CopyAbility)	1	0	1	illusionists_bracers
+missing	Triggered (trigger Drew with condition Compare left:Players+op+right)	1	0	1	tataru_taru
+missing	Triggered (trigger GroupAttacks with condition Any)	1	0	1	undercellar_sweep
+missing	Triggered (trigger GroupAttacks with condition Compare left:Count+op+right:Count)	1	0	1	mob_mentality
+missing	Triggered (trigger GroupAttacks with condition Compare left:Count+op+right; effect Choose; effect Continuous)	1	0	1	mirkwood_trapper
+missing	Triggered (trigger GroupAttacks with condition Compare left:Count+op+right; effect LoseLife)	1	0	1	tomik_wielder_of_law
+missing	Triggered (trigger GroupAttacks)	1	0	1	merry_esquire_of_rohan
+missing	Triggered (trigger Nth with condition Compare left:Count+op+right)	1	0	1	mighty_servant_of_leuk_o
+missing	Triggered (trigger Nth; effect AddPhase)	1	0	1	fear_of_missing_out
+missing	Triggered (trigger Nth; effect Untap)	1	0	1	captain_america_living_legend
+missing	Triggered (trigger PlayerAttacks with condition Compare left:Players+op+right; effect Shield)	1	0	1	suppressor_skyguard
+missing	Triggered (trigger RingTempts; effect RevealUntil; effect Move; effect Move)	1	0	1	smeagol_helpful_guide
+missing	Triggered (trigger SpellCast with condition AtTrigger All)	1	0	1	dovins_acuity
+missing	Triggered (trigger SpellCast with condition AtTrigger Compare)	1	0	1	erayo_soratami_ascendant_erayos_essence
+missing	Triggered (trigger SpellCast with condition AtTrigger Compare; effect Counter)	1	0	1	nullstone_gargoyle
+missing	Triggered (trigger SpellCast with condition AtTrigger Compare; trigger SpellCast with from Graveyard)	1	0	1	vengevine
+missing	Triggered (trigger SpellCast with condition Compare left:Stat+op+right:Stat)	1	0	1	liberator_urzas_battlethopter
+missing	Triggered (trigger SpellCast with condition Compare left:Tally+op+right)	1	0	1	ichneumon_druid
+missing	Triggered (trigger SpellCast with condition CountOf op+right+selector+subject:Each; effect Choose; effect CopySpell)	1	0	1	beamsplitter_mage
+missing	Triggered (trigger SpellCast with condition Matches selector+subject; effect Choose; effect CreateToken)	1	0	1	orvar_the_all_form
+missing	Triggered (trigger SpellCast with condition Matches selector+subject; effect Continuous)	1	0	1	opal_titan
+missing	Triggered (trigger SpellCast with from Graveyard)	1	0	1	dark_intimations
+missing	Triggered (trigger SpellCast; effect CastFromZone; effect Move)	1	0	1	kiora_sovereign_of_the_deep
+missing	Triggered (trigger SpellCast; effect Choose; effect Move)	1	0	1	oblivion_sower
+missing	Triggered (trigger SpellCast; effect CopySpell)	1	0	1	show_of_confidence
+missing	Triggered (trigger SpellCast; effect Exile; effect ExileUntil; effect CastFromZone; effect Move)	1	0	1	possibility_storm
+missing	Triggered (trigger SpellCast; effect Exile; effect If)	1	0	1	knowledge_pool
+missing	Triggered (trigger SpellCast; effect Let; effect RemoveAllCounters; effect Rule)	1	0	1	mutated_cultist
+missing	Triggered (trigger SpellCast; effect RepeatEach)	1	0	1	temporal_extortion
+missing	Triggered (trigger SpellCast; effect RepeatEach; effect Choose; effect CreateToken)	1	0	1	benthic_anomaly
+missing	Triggered (trigger SpellCast; effect RepeatEach; effect SpellEntersWith)	1	0	1	naya_soulbeast
+missing	Triggered (trigger SpellCast; effect Reveal; effect Choose; effect Choose; effect Discard)	1	0	1	distended_mindbender
+missing	Triggered (trigger SpellCast; effect Sacrifice)	1	0	1	gluttonous_hellkite
+missing	Triggered (trigger State; effect Bind; effect Sacrifice; effect If)	1	0	1	bronze_bombshell
+missing	Triggered (trigger State; effect Exile; effect If)	1	0	1	mazemind_tome
+missing	Triggered (trigger State; effect RepeatEach)	1	0	1	bomb_squad
+missing	Triggered (trigger State; effect Sacrifice)	1	0	1	deadly_designs
+missing	Triggered (trigger StepBegins with condition All; effect CreateToken; effect PutCounters)	1	0	1	zimone_all_questioning
+missing	Triggered (trigger StepBegins with condition AtTrigger Compare)	1	0	1	kjeldoran_home_guard
+missing	Triggered (trigger StepBegins with condition AtTrigger Compare; effect If)	1	0	1	daredevil_dragster
+missing	Triggered (trigger StepBegins with condition Compare left+op+right; effect Bind; effect Continuous; effect Untap; effect Continuous)	1	0	1	hot_pursuit
+missing	Triggered (trigger StepBegins with condition Compare left:AnyCounters+op+right)	1	0	1	lux_artillery
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right:Count)	1	0	1	zealots_en_dal
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right; effect ChooseAtRandom; effect Destroy)	1	0	1	haphazard_bombardment
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right; effect FlipCoin)	1	0	1	negative_zone_portal
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right; effect Move)	1	0	1	myr_servitor
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right; effect Move; effect DealDamage)	1	0	1	valakut_exploration
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right; trigger StepBegins with from Exile; effect If; effect If)	1	0	1	all_hallows_eve
+missing	Triggered (trigger StepBegins with condition Compare left:Counters+op+right)	1	0	1	ventifact_bottle
+missing	Triggered (trigger StepBegins with condition Compare left:Distinct+op+right)	1	0	1	mask_of_intolerance
+missing	Triggered (trigger StepBegins with condition Compare left:Distinct+op+right; effect If)	1	0	1	lilianas_contract
+missing	Triggered (trigger StepBegins with condition Compare left:Life+op+right)	1	0	1	razor_pendulum
+missing	Triggered (trigger StepBegins with condition Compare left:LowestHand+op+right; trigger StepBegins with from Graveyard)	1	0	1	rekindled_flame
+missing	Triggered (trigger StepBegins with condition Compare left:Party+op+right)	1	0	1	nimble_trapfinder
+missing	Triggered (trigger StepBegins with condition Compare left:Players+op+right)	1	0	1	joined_researchers_secret_rendezvous
+missing	Triggered (trigger StepBegins with condition Compare left:Sum+op+right; effect Choose; effect Reveal; effect Move; effect Move)	1	0	1	star_charter
+missing	Triggered (trigger StepBegins with condition Compare left:Sum+op+right; effect OneOf)	1	0	1	starseer_mentor
+missing	Triggered (trigger StepBegins with condition Compare left:Tallied+op+right; effect Choose; effect Attach)	1	0	1	sidequest_play_blitzball_world_champion_celestial_weapon
+missing	Triggered (trigger StepBegins with condition Compare left:Tallied+op+right; effect DealDamage)	1	0	1	sawblade_skinripper
+missing	Triggered (trigger StepBegins with condition Compare left:Tallied+op+right; effect PutCounters)	1	0	1	profts_eidetic_memory
+missing	Triggered (trigger StepBegins with condition Compare left:Tallied+op+right; effect Reveal; effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect Move)	1	0	1	hurkyl_master_wizard
+missing	Triggered (trigger StepBegins with condition Compare left:Tally+op+right; effect CreateToken; effect PutCounters)	1	0	1	fractal_tender
+missing	Triggered (trigger StepBegins with condition Compare left:Tally+op+right; effect Reveal; effect Choose; effect Move; effect Move)	1	0	1	the_lady_of_otaria
+missing	Triggered (trigger StepBegins with condition Compare left:Total+op+right; effect If; effect If)	1	0	1	betor_kin_to_all
+missing	Triggered (trigger StepBegins with condition CountOf op+right+selector+subject:Each; effect Move)	1	0	1	krovikan_vampire
+missing	Triggered (trigger StepBegins with condition Matches selector+subject; effect Sacrifice)	1	0	1	thirsting_axe
+missing	Triggered (trigger StepBegins with condition Not Matches; effect If)	1	0	1	erg_raiders
+missing	Triggered (trigger StepBegins with from Graveyard; effect CastFromZone)	1	0	1	sproutback_trudge
+missing	Triggered (trigger StepBegins with its effects)	1	0	1	chevill_bane_of_monsters
+missing	Triggered (trigger StepBegins; effect SeparatePiles; effect Continuous)	1	0	1	fight_or_flight
+missing	Triggered (trigger TappedForMana with condition Not Matches; effect Destroy)	1	0	1	price_of_glory
+missing	Triggered (trigger TappedForMana)	1	0	1	caged_sun
+missing	Triggered (trigger TappedForMana; effect AddMana)	1	0	1	extraplanar_lens
+missing	Triggered (trigger Unblocked with from Exile; effect Move; effect JoinAttack)	1	0	1	senu_keen_eyed_protector
+missing	Triggered (trigger Unblocked; effect May)	1	0	1	cloak_of_confusion
+missing	Triggered (trigger ZoneChange with condition All; trigger ZoneChange with from Graveyard; effect Rule)	1	0	1	skyclave_shade
+missing	Triggered (trigger ZoneChange with condition Any)	1	0	1	clockwork_servant
+missing	Triggered (trigger ZoneChange with condition Any; effect Exile; effect Performed)	1	0	1	thijarian_witness
+missing	Triggered (trigger ZoneChange with condition AsCast Compare)	1	0	1	codespell_cleric
+missing	Triggered (trigger ZoneChange with condition Compare left+op+right)	1	0	1	archangel_of_wrath
+missing	Triggered (trigger ZoneChange with condition Compare left:Count+op+right; effect Continuous; effect Attach; effect DelayedTrigger)	1	0	1	necromancy
+missing	Triggered (trigger ZoneChange with condition Compare left:Count+op+right; effect Exile; effect DelayedTrigger)	1	0	1	portcullis
+missing	Triggered (trigger ZoneChange with condition Compare left:Count+op+right; trigger ZoneChange with from Exile)	1	0	1	nihilith
+missing	Triggered (trigger ZoneChange with condition Compare left:Distinct+op+right)	1	0	1	field_of_the_dead
+missing	Triggered (trigger ZoneChange with condition Compare left:Life+op+right:StartingLife; effect SetLife)	1	0	1	resolute_archangel
+missing	Triggered (trigger ZoneChange with condition Compare left:ManaSpent+op+right; effect CreateToken)	1	0	1	marut
+missing	Triggered (trigger ZoneChange with condition Compare left:Tally+op+right)	1	0	1	tunnel_ignus
+missing	Triggered (trigger ZoneChange with condition Compare left:Tally+op+right; effect Choose; effect Move)	1	0	1	confounding_conundrum
+missing	Triggered (trigger ZoneChange with condition Compare left:Tally+op+right; effect Choose; effect Reveal; effect Move; effect Move)	1	0	1	sandstalker_moloch
+missing	Triggered (trigger ZoneChange with condition InCombat; effect DealDamage)	1	0	1	cathedral_membrane
+missing	Triggered (trigger ZoneChange with condition Matches selector+subject; effect Continuous)	1	0	1	princess_yue
+missing	Triggered (trigger ZoneChange with condition Matches selector+subject; effect Move)	1	0	1	wave_of_rats
+missing	Triggered (trigger ZoneChange with condition Not Matches)	1	0	1	urzas_miter
+missing	Triggered (trigger ZoneChange with from Graveyard)	1	0	1	gate_colossus
+missing	Triggered (trigger ZoneChange with from Graveyard; effect May)	1	0	1	sword_of_the_meek
+missing	Triggered (trigger ZoneChange with limit OncePerTurnDone)	1	0	1	pantlaza_sun_favored
+missing	Triggered (trigger ZoneChange; effect Bind; effect DelayedTrigger)	1	0	1	brood_of_cockroaches
+missing	Triggered (trigger ZoneChange; effect LoseLife)	1	0	1	brainstealer_dragon
+missing	Triggered (trigger ZoneChange; effect May; effect Let; effect Draw; effect If)	1	0	1	balin_loremaster
+missing	Triggered (trigger ZoneChange; effect Move; effect Attach)	1	0	1	scythe_of_the_wretched
+missing	Triggered (trigger ZoneChange; effect Move; effect Continuous)	1	0	1	fang_rokus_companion
+missing	Triggered (trigger ZoneChange; effect RepeatEach)	1	0	1	high_perfect_morcant
+missing	Triggering: the event is about a player	0	15	15	angels_trumpet blightwing_whelp curse_artifact
+missing	Rule (rule Cant action:ActivateKind+who)	0	3	4	encrust hold_for_questioning scheming_fence
+missing	Activated (effect Remember)	0	3	3	coffin_queen myr_welder shell_of_the_last_kappa
+missing	Replacement (when Enters, by Choose)	0	3	3	sanctum_prelate squall_gunblade_duelist talion_the_kindly_lord
+missing	Triggered (effect Choose; effect Exile; effect Remember)	0	3	3	cemetery_gatekeeper cemetery_protector severance_priest
+missing	Triggered (effect Forget; effect Remember)	0	3	3	laquatuss_champion slithery_stalker soul_scourge
+missing	Triggered (trigger BecomesBlocked; effect Destroy)	0	3	3	dead_iron_sledge no_quarter wooden_stake
+differs	"during" for "as long as it's"; "or activate abilities of artifacts , creatures , or enchantments" for ""	0	2	2	grand_abolisher myrel_shield_of_argive
+missing	Activated (effect Choose; effect Exile; effect Remember)	0	2	2	panoptic_mirror parallax_nexus
+missing	CostModifier (applies_to AnyOf+ControlledBy)	0	2	2	dovin_hand_of_control primal_amulet_primal_wellspring
+missing	Rule (rule Cant action+who:Each)	0	2	2	disciple_of_caelus_nin worms_of_the_earth
+missing	Rule (rule Cant action:Cast+who:PlayersWhere)	0	2	2	angelic_arbiter ward_of_bones
+missing	Static (modification AddKeyword; modification AddSubtype)	0	2	2	ezio_brash_novice hero_of_bretagard
+missing	Static (modification RemoveType)	0	2	2	arvinox_the_mind_flail luxior_giadas_gift
+missing	Triggered (effect Choose; effect Destroy)	0	2	2	drop_of_honey porphyry_nodes
+missing	Triggered (effect Choose; effect Forget; effect Remember)	0	2	2	beckoning_will_o_wisp triarch_stalker
+missing	Triggered (effect ChooseValue)	0	2	2	mystic_barrier petrified_hamlet
+missing	Triggered (effect Exile; effect PutCounters)	0	2	2	mari_the_killing_quill tinybones_bauble_burglar
+missing	Triggered (effect Exile; effect Remember)	0	2	2	gelatinous_cube wall_of_nets
+missing	Triggered (effect ExileTop)	0	2	2	jeleva_nephalias_scourge jesters_scepter
+missing	Triggered (effect If; effect Forget)	0	2	2	severance_priest skyclave_apparition
+missing	Triggered (effect LookAtTop; effect ExileHidden)	0	2	2	lobelia_defender_of_bag_end rogue_class
+missing	Triggered (effect Search; effect Exile)	0	2	2	omenpath_journey skyship_weatherlight
+missing	Triggered (effect Search; effect Exile; effect Remember)	0	2	2	endless_horizons strata_scythe
+missing	Triggered (effect Search; effect ExileHidden)	0	2	2	mangaras_tome the_creation_of_avacyn
+missing	Triggered (trigger Attacks; effect Continuous)	0	2	2	razorfield_ripper sephiroth_fallen_hero
+missing	Triggered (effect Exile; effect Forget)	0	1	3	dance_of_many diabolic_servitude dual_nature
+missing	Rule (rule CantDraw)	0	1	2	mornsong_aria omen_machine
+missing	Triggered (effect CreateToken; effect Remember)	0	1	2	dance_of_many dual_nature
+missing	Triggered (trigger SpellCast; effect Exile)	0	1	2	devourer_of_destiny ugin_eye_of_the_storms
+differs	"" for ". for each opponent , ~ deals X damage to up to one target creature that player controls , then x is the greates	0	1	1	mega_flare
+differs	"" for ". if there are 7 or more cards in your graveyard , instead it deals 4 damage to that target"	0	1	1	shower_of_coals
+differs	"" for ". if there are 7 or more cards in your graveyard , it deals 4 damage to the creature's controller"	0	1	1	kamahls_sledge
+differs	"" for ". if you cast this spell during your main phase , put a +1/+1 counter on each creature you control . until end o	0	1	1	unbreakable_formation
+differs	"" for ". if your life total is 5 or less , each creature you control also also gains indestructible until end of turn"	0	1	1	break_of_day
+differs	"" for ". if your life total is 5 or less , tap all attacking creatures . then if you have 5 or less life , attacking cr	0	1	1	clinging_mists
+differs	"" for ". then attacking creatures don't untap during their controllers' next untap steps"	0	1	1	tangle
+differs	"" for ". then creatures that player or that planeswalker's controller controls can't block this turn if you control 3 o	0	1	1	concussive_bolt
+differs	"" for ". then if a nonland permanent left the battlefield this turn or a spell was warped this turn , draw an additiona	0	1	1	hymn_of_the_faller
+differs	"" for ". then if there are four and/or more card types among cards in your graveyard , instead search your library for 	0	1	1	demonic_counsel
+differs	"" for ". then if there are two or more cards in your graveyard that are instant and/or sorcery , creatures you control 	0	1	1	kytheons_tactics
+differs	"" for ". then those creatures don't untap during their controllers' next untap steps if you control a creature with pow	0	1	1	icy_blast
+differs	"" for ". then ~'s controller loses the game at the beginning of your next end step"	0	1	1	glorious_end
+differs	"" for ". when you cast a noncreature spell , you draw a card"	0	1	1	illuminating_lash
+differs	"" for "choose that creature and draw a card ."	0	1	1	niveous_wisps
+differs	"" for "colorless"; "creature" for "token"	0	1	1	koma_and_toski_compleated
+differs	"" for "end the turn . then ~'s controller loses the game"; ", you lose the game" for ""	0	1	1	glorious_end
+differs	"" for "gets +2/+2 if you control a creature with power 4 or greater until end of turn . then then that creature"	0	1	1	savage_punch
+differs	"" for "in addition to its other creature types and is a"	0	1	1	weatherlight_compleated
+differs	"" for "one or more permanents deal"; "is dealt" for ""	0	1	1	risona_asari_commander
+differs	"" for "put all cards revealed this way that weren't put onto the battlefield on the bottom of your library in any order	0	1	1	hei_bai_forest_guardian
+differs	"" for "return target card from your graveyard to your hand . if you return a nonland permanent this way , ~ deals X dam	0	1	1	vengeful_rebirth
+differs	"" for "scry 3 and you"; "" for "if you cast this spell during your main phase"	0	1	1	precognitive_perception
+differs	"" for "target creature becomes white until end of turn . choose that creature and"; "" for ". tap that creature"	0	1	1	niveous_wisps
+differs	"" for "then"; "and" for "and/or"	0	1	1	depala_pilot_exemplar
+differs	"" for "three times X"; "equal to three times the number of creatures tapped this way" for ""	0	1	1	burn_at_the_stake
+differs	"" for "with mutate"; "if it has mutate" for ""	0	1	1	pollywog_symbiote
+differs	"+0/+1 counter or a" for ""	0	1	1	dwarven_armorer
+differs	", and they can't attack you or planeswalkers you control" for ""	0	1	1	varchild_betrayer_of_kjeldor
+differs	", and you may play lands from the top of your library" for ""	0	1	1	radha_heart_of_keld
+differs	", attacks each combat if able ," for ""	0	1	1	skeletal_swarming
+differs	", must be blocked if able ," for ""	0	1	1	predatory_impetus
+differs	"," for "and"; ", and can block creatures with shadow as though they didn't have shadow" for ""	0	1	1	aether_web
+differs	". activate only if ~ is on the battlefield or in your graveyard" for ""	0	1	1	skyblades_boon
+differs	". as long as it's legendary , it gets an additional +2/+2 . as long as it's red , it has trample" for ""	0	1	1	tenza_godos_maul
+differs	". as long as you have the city's blessing , they also have vigilance" for ""	0	1	1	radiant_destiny
+differs	". it gets an additional +0/+2 and has deathtouch as long as an Equipment named Bride's Gown is attached to a creature y	0	1	1	grooms_finery
+differs	". it gets an additional +0/+2 and has first strike as long as an Equipment named Groom's Finery is attached to a creatu	0	1	1	brides_gown
+differs	". it loses all abilities and has " {T} : remove a task counter from ~ . then if it has no task counters on it , destroy	0	1	1	heliods_punishment
+differs	". otherwise , it has base power and toughness 1/1 and can't block Detectives" for ""	0	1	1	burden_of_proof
+differs	". otherwise , it has reach" for ""	0	1	1	hunters_blowgun
+differs	". otherwise , prevent all damage that would be dealt by enchanted creature" for ""	0	1	1	armament_of_nyx
+differs	". this ability triggers only if ~ is on the battlefield or if ~ is in your graveyard and you control a Giant" for ""	0	1	1	quakebringer
+differs	". you may spend mana as though it were mana of any color to activate those abilities" for ""	0	1	1	drana_and_linvala
+differs	". ~ gets an additional +5/+5 as long as your life total is at least 10 greater than your starting life total" for ""	0	1	1	elenda_saint_of_dusk
+differs	"It" for "Until end of turn , ~"; "until end of turn" for ""	0	1	1	lightfoot_rogue
+differs	"It" for "~"; "" for "until end of turn"	0	1	1	lightfoot_rogue
+differs	"acquired taste" for "acquiredtaste"; "this artifact" for "~"	0	1	1	moth_herb_elixir
+differs	"adamant —" for ""; "" for ". then you may return a creature card from your graveyard to the battlefield with an additio	0	1	1	cauldrons_gift
+differs	"addendum —" for "scry 3 and you draw three cards"; ", instead scry 3 , then draw three cards" for ""	0	1	1	precognitive_perception
+differs	"an additional" for "another"; "~" for "it"	0	1	1	ed_e_lonesome_eyebot
+differs	"and " prevent all damage that would be dealt to this creature . "" for ""	0	1	1	caduceus_staff_of_hermes
+differs	"and Lesson spells you control" for ""	0	1	1	lo_and_li_twin_tutors
+differs	"and abilities your opponents activate cost {1} more to activate unless they're mana abilities" for ""	0	1	1	tithe_taker
+differs	"and all creatures able to block it do so" for ""	0	1	1	gift_of_the_deity
+differs	"and can't be enchanted by other Auras" for ""	0	1	1	consecrate_land
+differs	"and creatures you control" for ""	0	1	1	blessed_sanctuary
+differs	"and dealt by" for ""	0	1	1	statecraft
+differs	"and equip abilities you activate cost {1} less to activate" for ""	0	1	1	nahiri_storm_of_stone
+differs	"and other Heroes you control" for ""	0	1	1	captain_america_super_soldier
+differs	"and other permanents you control" for ""	0	1	1	the_wanderer
+differs	"and this creature" for ""	0	1	1	gruul_spellbreaker
+differs	"and" for ", you"; "" for "unless a nonland permanent left the battlefield this turn or a spell was warped this turn , t	0	1	1	decode_transmissions
+differs	"artifact token" for "permanent"	0	1	1	roxanne_starfall_savant
+differs	"do" for "return each Aura enchantment card from your graveyard to"; "same for Aura cards" for "battlefield"	0	1	1	estrid_the_masked
+differs	"during each of your turns ," for ""; "a land and cast a permanent spell of each permanent type" for "lands"	0	1	1	muldrotha_the_gravetide
+differs	"during your turn" for ""; "" for "as long as it's your turn"	0	1	1	paladin_class
+differs	"end" for "beginning"; "turn" for "end step"	0	1	1	fruitcake_elemental
+differs	"ferocious —" for "tap X target creatures . then those creatures don't untap during their controllers' next untap steps"	0	1	1	icy_blast
+differs	"modified" for "returned"; "sacrificed" for "a modified permanent"	0	1	1	lethal_throwdown
+differs	"or a charge counter" for ""; "this enchantment" for "it"	0	1	1	ion_storm
+differs	"or dying" for "the battlefield"	0	1	1	hushbringer
+differs	"or leaving" for ""; "that ability" for "it"	0	1	1	gandalf_the_white
+differs	"or play a land" for ""; "it" for "that spell"	0	1	1	the_magic_bandit
+differs	"permanent spells" for "each spell that has an Adventure"; "that have an Adventure cost" for "costs"	0	1	1	beluna_grandsquall_seek_thrills
+differs	"sources" for "permanents"	0	1	1	energy_field
+differs	"this Class" for "~"; "they discard" for "each opponent discards"	0	1	1	bandits_talent
+differs	"this ability" for ""	0	1	1	riku_and_riku
+differs	"this card" for "~ from your graveyard"	0	1	1	loathsome_troll
+differs	"this card" for "~"; "your" for "its owner's"	0	1	1	loathsome_troll
+differs	"this creature attacks each combat if able" for "enchanted permanent gets +2/+2"	0	1	1	mogiss_warhound
+differs	"this creature blocks each combat if able" for "enchanted permanent gets +4/+1"	0	1	1	spirespine
+differs	"this creature has trample" for ""; "haste as long as you control a Goblin , first strike as long as you control a Soldi	0	1	1	tribal_golem
+differs	"this creature or enchanted creature" for "~"	0	1	1	noble_quarry
+differs	"this spell" for "~"; ". this spell costs {2} less to cast if evidence was collected" for ""	0	1	1	bite_down_on_crime
+differs	"this spell" for "~"; "any number of" for "X"	0	1	1	burn_at_the_stake
+differs	"this spell" for "~"; "or sacrifice a modified creature" for ""	0	1	1	lethal_throwdown
+differs	"void —" for "surveil 1 , then you draw a card and lose 1 life . then"; "another" for "an additional"	0	1	1	hymn_of_the_faller
+differs	"void —" for "you draw two cards , you lose 2 life unless a nonland permanent left the battlefield this turn or a spell 	0	1	1	decode_transmissions
+differs	"when this token enters , it deals 2 damage to any target " and "" for ""; "" for "and " when ~ enters , that creature d	0	1	1	roxanne_starfall_savant
+differs	"you attack with" for ""; "and whenever" for "you control attack or"	0	1	1	kratos_stoic_father
+differs	"you control and Elementals" for ""	0	1	1	caterwauling_boggart
+missing	Activated (cost, timing, condition or limit; effect If)	0	1	1	jesters_scepter
+missing	Activated (effect Choose; effect CastFromZone)	0	1	1	shell_of_the_last_kappa
+missing	Activated (effect Choose; effect CreateToken; effect DelayedTrigger)	0	1	1	mimic_vat
+missing	Activated (effect Choose; effect Destroy)	0	1	1	urzas_sylex
+missing	Activated (effect Choose; effect Exile; effect If)	0	1	1	arcane_artisan
+missing	Activated (effect Choose; effect PutCounters)	0	1	1	champion_of_the_weird
+missing	Activated (effect ChooseAtRandom; effect CastFromZone)	0	1	1	ore_rich_stalactite_cosmium_catalyst
+missing	Activated (effect ChooseAtRandom; effect Destroy)	0	1	1	path_of_mettle_metzali_tower_of_triumph
+missing	Activated (effect ChooseAtRandom; effect Move)	0	1	1	skyship_weatherlight
+missing	Activated (effect Discard; effect If; effect If)	0	1	1	civilized_scholar_homicidal_brute
+missing	Activated (effect Discard; effect Remember; effect If; effect If; effect Forget)	0	1	1	vohar_vodalian_desecrator
+missing	Activated (effect ExileHidden)	0	1	1	kaylas_music_box
+missing	Activated (effect If; effect If; effect If; effect If; effect If)	0	1	1	sarpadian_empires_vol_vii
+missing	Activated (effect If; effect Move)	0	1	1	jace_vryns_prodigy_jace_telepath_unbound
+missing	Activated (effect Mill)	0	1	1	riverchurn_monument
+missing	Activated (effect Modal mode effect Rule)	0	1	1	lobelia_defender_of_bag_end
+missing	Activated (effect Monstrosity)	0	1	1	maester_seymour
+missing	Activated (effect P160CastWithin)	0	1	1	forgers_foundry
+missing	Activated (effect Sacrifice)	0	1	1	rakdos_riteknife
+missing	CostModifier (applies_to ControlledBy, activating Equip, targeting Type+Is)	0	1	1	strong_back
+missing	CostModifier (applies_to Spell+Commander+ControlledBy+ControlledBy)	0	1	1	sagrada_familiar
+missing	CostModifier (applies_to Spell+Subtype+ControlledBy+Targeting)	0	1	1	strong_back
+missing	CostModifier (per Tallied what+who:ControllerOf)	0	1	1	damping_sphere
+missing	Loyalty (effect AddMana; effect DealDamage)	0	1	1	chandra_dressed_to_kill
+missing	Loyalty (effect Choose; effect CopyCard; effect CastFromZone; effect CopyCard; effect CastFromZone; effect CopyCard; effect CastFromZone)	0	1	1	chandra_pyromaster
+missing	Loyalty (effect Choose; effect Discard; effect Draw)	0	1	1	jaya_ballard
+missing	Loyalty (effect Choose; effect Exile)	0	1	1	ashiok_nightmare_muse
+missing	Loyalty (effect Choose; effect RepeatEach)	0	1	1	ashiok_nightmare_muse
+missing	Loyalty (effect Choose; effect Reveal; effect Move; effect If; effect Move)	0	1	1	ellywick_tumblestrum
+missing	Loyalty (effect Choose; effect Tap; effect Reflexive)	0	1	1	invasion_of_new_phyrexia_teferi_akosa_of_zhalfir
+missing	Loyalty (effect CreateToken; effect Either)	0	1	1	vivien_monsters_advocate
+missing	Loyalty (effect Discard; effect RepeatEach)	0	1	1	garruk_veiled_butcher
+missing	Loyalty (effect Exile; effect Remember)	0	1	1	ashiok_nightmare_weaver
+missing	Loyalty (effect ExileTop; effect CreateToken; effect DelayedTrigger)	0	1	1	ugin_the_ineffable
+missing	Loyalty (effect If; effect If)	0	1	1	tevesh_szat_doom_of_fools
+missing	Loyalty (effect Move; effect Move)	0	1	1	mordenkainen
+missing	Loyalty (effect PutCounters)	0	1	1	tezzeret_cruel_captain
+missing	Loyalty (effect R6602CreateAttached)	0	1	1	estrid_the_masked
+missing	Loyalty (effect RepeatEach; effect P160CastWithin)	0	1	1	jace_architect_of_thought
+missing	Loyalty (effect Reveal; effect Choose; effect Choose; effect May; effect If)	0	1	1	jace_architect_of_thought
+missing	Loyalty (effect Reveal; effect Choose; effect Move; effect Exile; effect PutCounters)	0	1	1	karn_scion_of_urza
+missing	Loyalty (effect Reveal; effect Move)	0	1	1	sorin_grim_nemesis
+missing	Loyalty (effect Reveal; effect Move; effect DealDamage)	0	1	1	sarkhan_the_mad
+missing	Loyalty (effect RevealUntil; effect Exile; effect Exile; effect Rule)	0	1	1	nicol_bolas_god_pharaoh
+missing	Loyalty (effect Rule; effect CreateEmblem)	0	1	1	chandra_dressed_to_kill
+missing	Loyalty (effect Rule; effect Shield)	0	1	1	jace_vryns_prodigy_jace_telepath_unbound
+missing	Loyalty (effect Search; effect Exile; effect CastFromZone)	0	1	1	kasmina_enigma_sage
+missing	Loyalty (effect Untap; effect Tap; effect GainLife)	0	1	1	teferi_who_slows_the_sunset
+missing	Loyalty (effects Continuous then PutCounters)	0	1	1	geyadrone_dihada
+missing	Replacement (when CountersPut, by Instead)	0	1	1	melira_the_living_cure
+missing	Replacement (when CountersPut, by Multiply)	0	1	1	aether_refinery
+missing	Replacement (when Damage, by PreventAllBut)	0	1	1	hyperion_supreme_hero
+missing	Rule (rule AttackOnlyNearest ChosenAs)	0	1	1	mystic_barrier
+missing	Rule (rule Cant action:Attack+who)	0	1	1	angelic_arbiter
+missing	Rule (rule Cant action:BeAttachedBy+who:Each)	0	1	1	kondas_banner
+missing	Rule (rule CantGainLife)	0	1	1	grievous_wound
+missing	Rule (rule LookAtExiled what)	0	1	1	bane_alley_broker
+missing	Rule (rule ManaProduced change:SeveralToOne+what+who)	0	1	1	damping_sphere
+missing	Rule (rule MayCast free+when:All+who)	0	1	1	weftwalking
+missing	Rule (rule MayCast from+once+play+spend_as+what)	0	1	1	evelyn_the_covetous
+missing	Rule (rule MayCast from+once+rather+what)	0	1	1	cramped_vents_access_maze
+missing	Rule (rule MayCast from+only:Remembered+play+spend_as+who)	0	1	1	share_the_spoils
+missing	Rule (rule MayCast from+play+what)	0	1	1	grolnok_the_omnivore
+missing	Rule (rule MayCast from+play+what+who)	0	1	1	uba_mask
+missing	Rule (rule MayCast from+what)	0	1	1	draugr_necromancer
+missing	Rule (rule MustAttack Each)	0	1	1	mogiss_warhound
+missing	Rule (rule MustBlock Each)	0	1	1	spirespine
+missing	Rule (rule NoLegendRuleFor)	0	1	1	brothers_yamazaki
+missing	Spell (effect Bind; effect Continuous; effect DelayedTrigger)	0	1	1	tears_of_rage
+missing	Spell (effect Bind; effect Rule; effect DelayedTrigger)	0	1	1	sirens_call
+missing	Spell (effect ExileUntil; effect CastFromZone; effect Performed)	0	1	1	ashayas_enduring_bond
+missing	Spell (effect If; effect Search; effect Move)	0	1	1	fervent_mastery
+missing	Static (modification ModifyPT; modification AddKeyword; modification AddKeyword; modification AddSubtype)	0	1	1	don_andres_the_renegade
+missing	Triggered (effect Bind; effect Continuous; effect If)	0	1	1	ultra_magnus_tactician_ultra_magnus_armored_carrier
+missing	Triggered (effect Bind; effect Shield; effect Shield)	0	1	1	lightning_army_of_one
+missing	Triggered (effect Choose; effect Exile; effect PutCounters)	0	1	1	torrent_sculptor_flamethrower_sonata
+missing	Triggered (effect Choose; effect ExileHidden; effect Move)	0	1	1	clone_shell
+missing	Triggered (effect Choose; effect If; effect DealDamage)	0	1	1	curse_of_the_pierced_heart
+missing	Triggered (effect Choose; effect PutCounters)	0	1	1	shadow_urchin
+missing	Triggered (effect Choose; effect Shield)	0	1	1	ascent_of_the_worthy
+missing	Triggered (effect ChooseValue; effect Goad)	0	1	1	day_of_the_moon
+missing	Triggered (effect Cloak)	0	1	1	etrata_deadly_fugitive
+missing	Triggered (effect Continuous; effect Draw)	0	1	1	coveted_falcon
+missing	Triggered (effect CreateToken; effect CreateToken; effect CreateToken)	0	1	1	overencumbered
+missing	Triggered (effect Destroy; effect Forget)	0	1	1	tombstone_stairwell
+missing	Triggered (effect Draw; effect DealDamage; effect GainLife)	0	1	1	sword_of_fire_and_ice_and_war_and_peace
+missing	Triggered (effect Draw; effect Discard)	0	1	1	zurzoth_chaos_rider
+missing	Triggered (effect Draw; effect LoseLife)	0	1	1	oft_nabbed_goat
+missing	Triggered (effect ExileHidden; effect Remember)	0	1	1	bottled_cloister
+missing	Triggered (effect ExileHidden; effect Rule; effect Rule)	0	1	1	arvinox_the_mind_flail
+missing	Triggered (effect Goad)	0	1	1	seifer_balamb_rival
+missing	Triggered (effect If; effect Forget; effect RememberValue)	0	1	1	sigardas_splendor
+missing	Triggered (effect If; effect Move)	0	1	1	clive_ifrits_dominant_ifrit_warden_of_inferno
+missing	Triggered (effect Let; effect Bind; effect DelayedTrigger)	0	1	1	nine_lives_familiar
+missing	Triggered (effect Let; effect Draw)	0	1	1	aclazotz_deepest_betrayal_temple_of_the_dead
+missing	Triggered (effect Let; effect PutCounters)	0	1	1	secret_arcade_dusty_parlor
+missing	Triggered (effect LookAtTop; effect Choose; effect Move; effect Manifest; effect Performed; effect Forget)	0	1	1	unidentified_hovership
+missing	Triggered (effect LookAtTop; effect Choose; effect Move; effect Manifest; effect Performed; effect PutCounters; effect PutCounters)	0	1	1	experimental_lab_staff_room
+missing	Triggered (effect LoseLife; effect RememberValue)	0	1	1	soulgorger_orgg
+missing	Triggered (effect Mill; effect LoseLife)	0	1	1	tinybones_joins_up
+missing	Triggered (effect PhaseOut)	0	1	1	dream_fighter
+missing	Triggered (effect PutCounters; effect Tap; effect Continuous; effect Continuous)	0	1	1	jon_irenicus_shattered_one
+missing	Triggered (effect RepeatEach; effect Exile)	0	1	1	the_legend_of_yangchen_avatar_yangchen
+missing	Triggered (effect RepeatEach; effect PhaseOut)	0	1	1	disciple_of_caelus_nin
+missing	Triggered (effect Reveal)	0	1	1	clone_shell
+missing	Triggered (effect Reveal; effect If; effect If)	0	1	1	jadzi_oracle_of_arcavios_journey_to_the_oracle
+missing	Triggered (effect RevealUntil; effect Move; effect Move)	0	1	1	an_unearthly_child
+missing	Triggered (effect Rule; effect Exile; effect Move)	0	1	1	urabrask_the_great_work
+missing	Triggered (effect Seek; effect Forget)	0	1	1	darkstar_banisher
+missing	Triggered (effect Transform)	0	1	1	goldbug_humanitys_ally_goldbug_scrappy_scout
+missing	Triggered (effect Untap; effect Continuous)	0	1	1	tadeas_juniper_ascendant
+missing	Triggered (trigger AnyOf with condition Matches selector+subject)	0	1	1	cemetery_gatekeeper
+missing	Triggered (trigger AnyOf; effect Choose; effect Move; effect Move)	0	1	1	rediscover_the_way
+missing	Triggered (trigger AnyOf; effect CreateToken)	0	1	1	rocco_street_chef
+missing	Triggered (trigger AnyOf; effect DelayedTrigger)	0	1	1	nightmares_and_daydreams
+missing	Triggered (trigger AnyOf; effect LookAtTop; effect Choose; effect ExileHidden; effect PutCounters; effect Move)	0	1	1	the_dragon_kami_reborn_dragon_kamis_egg
+missing	Triggered (trigger AnyOf; effect Move)	0	1	1	duplicity
+missing	Triggered (trigger AnyOf; effect Seek)	0	1	1	oasis_of_renewal
+missing	Triggered (trigger Attacks with condition CountOf op+right+selector+subject:Each; effect Exile; effect Remember)	0	1	1	savior_of_ollenbock
+missing	Triggered (trigger Attacks; effect LoseLife)	0	1	1	nihiloor
+missing	Triggered (trigger Batch; effect CreateToken)	0	1	1	wan_shi_tong_all_knowing
+missing	Triggered (trigger BecomesBlocked; effect Bind; effect DelayedTrigger)	0	1	1	venom
+missing	Triggered (trigger DealsDamage with condition Compare left:Count+op+right; effect Choose; effect Continuous; effect Untap)	0	1	1	turf_war
+missing	Triggered (trigger DealsDamage; effect Rule)	0	1	1	curse_of_hospitality
+missing	Triggered (trigger Drew)	0	1	1	wedding_ring
+missing	Triggered (trigger GroupAttacks with condition Compare left:Count+op+right:Counters)	0	1	1	ed_e_lonesome_eyebot
+missing	Triggered (trigger GroupAttacks with condition Compare left:Players+op+right; effect Draw)	0	1	1	norns_decree
+missing	Triggered (trigger GroupAttacks with condition CountOf op+right+selector+subject:Each)	0	1	1	alluring_suitor_deadly_dancer
+missing	Triggered (trigger GroupAttacksAt with condition CountOf op+right+selector+subject)	0	1	1	squall_gunblade_duelist
+missing	Triggered (trigger LifeGained)	0	1	1	wedding_ring
+missing	Triggered (trigger Nth with condition Compare left:Players+op+right)	0	1	1	zurzoth_chaos_rider
+missing	Triggered (trigger R6701WhileActivating; effect Choose; effect Move; effect Move)	0	1	1	satoru_umezawa
+missing	Triggered (trigger SpellCast with condition All)	0	1	1	geralf_the_fleshwright
+missing	Triggered (trigger SpellCast; effect Choose; effect Reveal; effect Move; effect Move)	0	1	1	invasion_of_ravnica_guildpact_paragon
+missing	Triggered (trigger SpellCast; effect Reveal; effect Move; effect Move)	0	1	1	the_fourteenth_doctor
+missing	Triggered (trigger SpellCast; effect Shield)	0	1	1	gale_waterdeep_prodigy
+missing	Triggered (trigger StepBegins with condition All; effect Solve)	0	1	1	case_of_the_gorgons_kiss
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right; effect Together)	0	1	1	tombstone_stairwell
+missing	Triggered (trigger StepBegins with condition Compare left:Count+op+right; trigger StepBegins with from Exile; effect If)	0	1	1	curse_of_the_cabal
+missing	Triggered (trigger StepBegins with condition Compare left:Players+op+right; effect Choose; effect Move)	0	1	1	sothera_the_supervoid
+missing	Triggered (trigger StepBegins with condition Matches selector+subject; trigger StepBegins with from Exile)	0	1	1	darigaaz_reincarnated
+missing	Triggered (trigger Tapped with condition Any)	0	1	1	roots_of_life
+missing	Triggered (trigger ZoneChange with condition InCombat)	0	1	1	noctis_heir_apparent
+missing	Triggered (trigger ZoneChange with from Command)	0	1	1	inalla_archmage_ritualist
+missing	Triggered (trigger ZoneChange; effect Exile; effect PutCounters)	0	1	1	grolnok_the_omnivore
+missing	Triggered (trigger ZoneChange; effect PutCounters)	0	1	1	evelyn_the_covetous
+differs	order only	0	0	4	ghostfire their_number_is_legion unnatural_summons
+differs	"" for "basic"; "" for ", is a Cave in addition to its other types , is a Desert in addition to its other types , is a G	0	0	1	omo_queen_of_vesuva
+differs	"" for "create X tapped 2/2 black Necron Warrior artifact creature tokens , then"; "may cast this card from your graveya	0	0	1	their_number_is_legion
+differs	"" for "create a Food token and"; "and a Food token" for ""	0	0	1	vault_101_birthday_party
+differs	"" for "spells you control can't be countered and you"; "" for "until end of turn"	0	0	1	bound_determined
+differs	"" for "white"; "if it's white , hexproof if it's blue , lifelink if it's black , first strike if it's red , and trample	0	0	1	scion_of_draco
+differs	"" for "you"; "five times , then" for "and incubate 2 and incubate 2 and you incubate 2 and incubate 2 and"	0	0	1	elesh_norn_the_argent_etchings
+differs	"," for "and"; ", can't attack you or planeswalkers you control , and can't be sacrificed" for ""	0	0	1	assault_suit
+differs	"2 — 9" for "1"; "Create five Treasure tokens" for "You lose 3 life"	0	0	1	treasure_chest
+differs	"Trapped ! — you" for "You"	0	0	1	treasure_chest
+differs	"corrupted — as long as an opponent has three or more poison counters and this card is in your graveyard , it has flashb	0	0	1	viral_spawning
+differs	"destroy" for "choose"; "." for ", then destroy the chosen creature , then"	0	0	1	unforgiving_overtake
+differs	"each of" for ""; "" for "an everything counter on"	0	0	1	omo_queen_of_vesuva
+differs	"if you weren't the starting player , this spell costs {1} less to cast" for "manifest dread"	0	0	1	unnatural_summons
+differs	"if" for "as long as"; ", deathtouch if you control a Rogue , haste if you control a Warrior , and flying if you control	0	0	1	multiclass_baldric
+differs	"is colorless" for "deals 3 damage to any target"	0	0	1	ghostfire
+differs	"or another permanent you control" for ""	0	0	1	rem_karolus_stalwart_slayer
+differs	"or block creatures you control" for ""	0	0	1	storm_windrider
+differs	"other" for ""; "this" for "and you draw a card until end of"	0	0	1	bound_determined
+differs	"shut Down ! —" for ""	0	0	1	mr_monopoly_on_the_go
+differs	"this artifact and puts" for "~ . then put"	0	0	1	jinxed_choker
+differs	"this artifact or remove one from it" for "~"	0	0	1	jinxed_choker
+differs	"~ has flash as long as you've committed a crime this" for "choose target creature . until end of"; "" for ", Gain contr	0	0	1	take_for_a_ride
+missing	Activated (effect Choose; effect ExileHidden)	0	0	1	jacob_hauken_inspector_haukens_insight
+missing	Activated (effect Choose; effect ExileHidden; effect Remember; effect Rule)	0	0	1	gusthas_scepter
+missing	Activated (effect PutCounters; effect May)	0	0	1	kianne_dean_of_substance_imbraham_dean_of_theory
+missing	Activated (effect Rule; effect Rule)	0	0	1	urianger_augurelt
+missing	CostModifier (applies_to Spell+Type+Test+ControlledBy)	0	0	1	doran_besieged_by_time
+missing	CostModifier (per Times by+of:Distinct)	0	0	1	scion_of_draco
+missing	Loyalty (effect Discard; effect Remember; effect Draw; effect Forget)	0	0	1	daretti_scrap_savant
+missing	Loyalty (effect RevealUntil; effect Move; effect Move)	0	0	1	lukka_coppercoat_outcast
+missing	Loyalty (effect Sacrifice; effect Remember; effect If; effect Forget)	0	0	1	daretti_scrap_savant
+missing	Static (modification ModifyPT; modification AddKeyword)	0	0	1	tyrannical_pitlord
+missing	Triggered (effect Continuous; effect If)	0	0	1	bladecoil_serpent
+missing	Triggered (effect ExileHidden)	0	0	1	jacob_hauken_inspector_haukens_insight
+missing	Triggered (trigger AnyOf; effect Move; effect Forget)	0	0	1	gusthas_scepter
+missing	Triggered (trigger DealsDamage; effect Bind; effect If)	0	0	1	living_lore
+missing	Triggered (trigger ZoneChange; effect Exile; effect Forget)	0	0	1	diabolic_servitude
+missing	Triggered (trigger ZoneChange; effect Forget)	0	0	1	dance_of_many

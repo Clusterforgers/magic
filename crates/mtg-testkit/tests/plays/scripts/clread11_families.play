@@ -1,0 +1,184 @@
+=== Beacon of Destiny: only the next damage of the chosen source is dealt to it instead
+players 2
+bf 0 Mountain*2; Prodigal Pyromancer
+bf 1 Beacon of Destiny
+hand 0 Shock
+do
+cast Shock > p1
+pass
+act Beacon of Destiny
+settle
+cards Shock
+settle
+life 1 20
+damaged Beacon of Destiny 2
+act Prodigal Pyromancer > p1
+settle
+life 1 19
+=== Oracle's Attendants: all damage of the chosen source this turn, none of another source
+players 2
+bf 0 Prodigal Pyromancer; Mountain
+bf 1 Oracle's Attendants; Grizzly Bears
+hand 0 Shock
+do
+act Prodigal Pyromancer > Grizzly Bears
+pass
+act Oracle's Attendants > Grizzly Bears
+settle
+cards Prodigal Pyromancer
+settle
+damaged Oracle's Attendants 1
+damaged Grizzly Bears 0
+cast Shock > Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+=== Cho-Arrim Alchemist: the damage is prevented and that much life is gained
+players 2
+bf 0 Mountain*1
+bf 1 Cho-Arrim Alchemist; Plains*3
+hand 0 Lightning Bolt
+hand 1 Forest
+do
+cast Lightning Bolt > p1
+pass
+act Cho-Arrim Alchemist
+settle
+cards Lightning Bolt
+settle
+life 1 23
+=== Jade Monolith: the damage to the creature is dealt to you instead
+players 2
+bf 0 Mountain
+bf 1 Jade Monolith; Forest; Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+act Jade Monolith > Grizzly Bears
+settle
+cards Lightning Bolt
+settle
+life 1 17
+zone gy 1 -
+=== Rock Basilisk: blocked by two creatures, only the non-Wall is destroyed at end of combat
+players 2
+bf 0 Rock Basilisk
+bf 1 Giant Spider; Wall of Blossoms
+do
+until Att
+attack Rock Basilisk>1
+until Blk
+block Giant Spider>Rock Basilisk; Wall of Blossoms>Rock Basilisk
+until Dmg
+damage Giant Spider=2; Wall of Blossoms=2
+count 1 Giant Spider 1
+until Main2
+zone gy 1 Giant Spider
+count 1 Wall of Blossoms 1
+=== Thicket Basilisk blocks: the attacker is destroyed at end of combat
+players 2
+bf 0 Hill Giant
+bf 1 Thicket Basilisk
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Thicket Basilisk>Hill Giant
+until Main2
+zone gy 0 Hill Giant
+=== Blackmail: three of the cards are shown and one of those is discarded
+players 2
+bf 0 Swamp
+hand 0 Blackmail
+hand 1 Forest; Shock; Island; Mountain
+do
+cast Blackmail > p1
+settle
+cards Forest; Shock; Island
+settle
+cards Shock
+settle
+zone gy 1 Shock
+=== Blessings of Nature: four counters among two creatures
+players 2
+bf 0 Forest*5; Grizzly Bears; Hill Giant
+hand 0 Blessings of Nature
+do
+cast Blessings of Nature > Grizzly Bears; Hill Giant
+divide Grizzly Bears=3; Hill Giant=1
+settle
+pt Grizzly Bears 5/5
+pt Hill Giant 4/4
+=== Champion of the Clachan: the Kithkin exiled as it was cast comes back to hand when it leaves
+players 2
+bf 0 Plains*8
+bf 1 Mountain*4
+hand 0 Champion of the Clachan; Kinsbaile Aspirant
+hand 1 Lightning Bolt; Lightning Bolt
+do
+cast Champion of the Clachan
+settle
+zone exile Kinsbaile Aspirant
+pass
+cast Lightning Bolt > Champion of the Clachan
+settle
+pass
+cast Lightning Bolt > Champion of the Clachan
+settle
+zone exile -
+zone hand 0 Kinsbaile Aspirant
+=== Hollow Specter: X is paid as the trigger resolves
+players 2
+bf 0 Hollow Specter; Swamp*2
+hand 1 Forest; Shock; Island
+do
+until Att
+attack Hollow Specter>1
+until Dmg
+settle
+y
+num 2
+settle
+cards Forest; Shock
+settle
+cards Shock
+settle
+zone gy 1 Shock
+=== Pendrell Flux: the creature is sacrificed when its mana cost is not paid
+players 2
+bf 0 Island*2
+bf 1 Grizzly Bears; Forest*2
+hand 0 Pendrell Flux
+do
+cast Pendrell Flux > Grizzly Bears
+settle
+until 2.Upkeep
+settle
+n
+settle
+zone gy 1 Grizzly Bears
+=== Mudslide: tapped creatures are untapped for a payment each
+players 2
+bf 0 Mudslide; Grizzly Bears !t; Hill Giant !t; Mountain*3
+do
+until 3.Upkeep
+settle
+cards Hill Giant
+settle
+y
+settle
+taps 0 2
+=== Pendrell Flux: paid, the creature stays
+players 2
+bf 0 Island*2
+bf 1 Grizzly Bears; Forest*2
+hand 0 Pendrell Flux
+do
+cast Pendrell Flux > Grizzly Bears
+settle
+until 2.Upkeep
+settle
+y
+settle
+taps 1 2
+count 1 Grizzly Bears 1

@@ -533,6 +533,7 @@ pub(crate) fn router(state: AppState) -> Router {
         .route("/ws/{game}", get(ws::upgrade_as_user))
         .fallback(api::not_found)
         .method_not_allowed_fallback(api::method_not_allowed)
+        .layer(middleware::from_fn(api::to_the_end))
         .layer(middleware::from_fn_with_state(
             state.clone(),
             api::same_site_only,

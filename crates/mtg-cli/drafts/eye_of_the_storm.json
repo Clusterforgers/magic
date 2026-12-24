@@ -10,7 +10,12 @@
         {
           "Triggered": {
             "when": {
-              "SpellCast": { "what": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }] }
+              "SpellCast": {
+                "what": [
+                  { "Not": "Token" },
+                  { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
+                ]
+              }
             },
             "effects": [
               { "Exile": { "what": "Triggering", "as": "exiled" } },

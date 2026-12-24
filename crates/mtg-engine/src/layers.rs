@@ -24,6 +24,8 @@ use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::{Duration, Modification as Wanted};
 use mtg_cards::refs::{Pred, Ref, Selector as Named, ZoneKind};
+use mtg_cards::value::CounterKind;
+use mtg_core::card::Subtype;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use crate::abilities::{AbilityRef, AbilitySource, Grant};
@@ -40,6 +42,7 @@ use crate::state::GameState;
 use crate::text_change::TextWord;
 use crate::zones::Zone;
 
+pub(crate) mod counts;
 mod picked;
 mod reads;
 
@@ -168,7 +171,7 @@ pub(crate) struct Held {
     pub(crate) controller: PlayerId,
     /// The abilities it has: the printed ones less those lost, then those given, in the order they were given.
     pub(crate) abilities: Vec<HeldAbility>,
-    /// The keywords it has, in the order they were gained; one it already has is not listed twice.
+    /// The keywords it has, in the order they were gained; one it already has is not listed twice unless its instances add up.
     pub(crate) keywords: Vec<Keyword>,
     /// The keywords its keyword counters give with the timestamp each held since: an effect older than the counter does not
     /// take it away (CR 613.7).
@@ -228,9 +231,6 @@ impl Held {
         ));
         if suspected && !keywords.contains(&Keyword::Menace) {
             keywords.push(Keyword::Menace);
-        }
-        if crate::r372_suspend::cast_hasty(object) && !keywords.contains(&Keyword::Haste) {
-            keywords.push(Keyword::Haste);
         }
         for keyword in crate::r111_way_riders::r111_rider_keywords(object) {
             if !keywords.contains(&keyword) {
@@ -451,7 +451,7 @@ impl Held {
                 if self.locked.contains(keyword) {
                     return;
                 }
-                if !self.keywords.contains(keyword) {
+                if !self.keywords.contains(keyword) || keyword.adds_up() {
                     self.keywords.push(keyword.clone());
                 }
                 // One trigger of replicate, casualty, conspire or offspring counts every payment of the keyword
@@ -666,6 +666,8 @@ pub(crate) struct LayersCache {
     faced: Mutex<BTreeMap<(ObjectId, Option<u8>), Slot>>,
     /// The objects whose abilities may work where they are (`card_facts::working`), listed from this state's layers.
     working: OnceLock<Box<[ObjectId]>>,
+    /// The permanents whose rules add sacrifices to costs (`r110_sacrifice_tax`), listed from this state's layers.
+    levies: OnceLock<Box<[ObjectId]>>,
 }
 
 /// The layers of one state, filled when first read.
@@ -681,7 +683,7 @@ impl LayersCache {
     pub(crate) fn reset_if_built(&mut self) {
         let faced = self.faced.get_mut().map_or(true, |faced| !faced.is_empty());
         let built = self.derived.get().is_some() || self.bare.get().is_some();
-        if built || faced || self.working.get().is_some() {
+        if built || faced || self.working.get().is_some() || self.levies.get().is_some() {
             self.reset();
         }
     }
@@ -745,6 +747,22 @@ impl GameState {
             .as_ref()
             .into()
     }
+
+    /// The permanents `find` lists of this state, kept for as long as the layers are: the sources of a rule that every
+    /// mana ability asks for. Listed afresh while a pass or a count of it is under way.
+    pub(crate) fn levying(
+        &self,
+        find: impl Fn(&GameState) -> Vec<ObjectId>,
+    ) -> std::borrow::Cow<'_, [ObjectId]> {
+        if !settled() {
+            return find(self).into();
+        }
+        self.layers
+            .levies
+            .get_or_init(|| find(self).into_boxed_slice())
+            .as_ref()
+            .into()
+    }
 }
 
 /// Whether an event leaves what the layers make of the permanents as it was: who has priority, the mana pool, the order
@@ -783,6 +801,8 @@ pub(crate) fn r5523_moves_mana(event: &Event) -> bool {
 pub(crate) struct View<'a> {
     base: &'a BTreeMap<ObjectId, Held>,
     over: Option<&'a BTreeMap<ObjectId, Held>>,
+    /// The counts the pass has made of `base`; none while a trial changes some of it.
+    pub(crate) counts: Option<&'a counts::Counts>,
 }
 
 impl<'a> View<'a> {
@@ -791,6 +811,7 @@ impl<'a> View<'a> {
         View {
             base: &layers.held,
             over: None,
+            counts: None,
         }
     }
 
@@ -1049,6 +1070,18 @@ pub(crate) fn zone_named(selector: &Named) -> ZoneKind {
 /// The zones a selector looks in: [`zone_named`], or each zone of an `AnyOf` of zones ("creatures you control ... The same
 /// is true for creature spells you control and creature cards you own that aren't on the battlefield").
 pub(crate) fn ep22_zones_named(selector: &Named) -> Vec<ZoneKind> {
+    // "each Vampire creature card you own that isn't on the battlefield": every other zone but the library, whose cards
+    // nobody uses.
+    let elsewhere = Pred::Not(Box::new(Pred::In(ZoneKind::Battlefield)));
+    if selector.0.contains(&elsewhere) {
+        return vec![
+            ZoneKind::Hand,
+            ZoneKind::Graveyard,
+            ZoneKind::Stack,
+            ZoneKind::Exile,
+            ZoneKind::Command,
+        ];
+    }
     let listed = selector.0.iter().find_map(|pred| match pred {
         Pred::AnyOf(list) => list
             .iter()
@@ -1116,6 +1149,8 @@ struct Pass<'a> {
     /// The static abilities of the cards outside the battlefield that work where their cards are, with their holders and
     /// zones, in object order: read once for every layer of the pass.
     elsewhere: Vec<(ObjectRef, ZoneKind, HeldAbility)>,
+    /// The counts made of the permanents as they are now.
+    counts: counts::Counts,
 }
 
 /// The static abilities of the cards of `state` outside the battlefield that work where their cards are (`Pass::elsewhere`).
@@ -1234,7 +1269,9 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
             .iter()
             .filter_map(|id| state.object(*id)?.permanent())
             .any(|permanent| {
-                power_toughness_from_counters(permanent) != (0, 0) || has_keyword_counter(permanent)
+                power_toughness_from_counters(permanent) != (0, 0)
+                    || has_keyword_counter(permanent)
+                    || hone_counters(permanent) > 0
             });
     let suspected_in_play = state.possible.suspected
         && state
@@ -1242,12 +1279,6 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
             .iter()
             .filter_map(|id| state.object(*id)?.permanent())
             .any(crate::object::PermanentState::suspected);
-    let hasty_in_play = state.possible.elsewhere
-        && state
-            .zone(Zone::Battlefield)
-            .iter()
-            .filter_map(|id| state.object(*id))
-            .any(crate::r372_suspend::cast_hasty);
     // A permanent cast for a way its card does not print has the keywords of the way's riders (`r111_way_riders`).
     let riders_in_play = state
         .zone(Zone::Battlefield)
@@ -1258,7 +1289,6 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
         && !statics_in_play
         && !counters_in_play
         && !suspected_in_play
-        && !hasty_in_play
         && !riders_in_play
     {
         return Layers::bare();
@@ -1292,6 +1322,7 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
         started: BTreeMap::new(),
         done: BTreeSet::new(),
         elsewhere: statics_elsewhere(state),
+        counts: counts::Counts::default(),
     };
     for layer in LAYERS {
         pass.run(Some(layer));
@@ -1318,6 +1349,8 @@ impl<'a> Pass<'a> {
     /// Applies the effects of one layer (none: the restrictions, which come last), one at a time, each chosen again
     /// from what is left once the one before has applied (CR 613.8c).
     fn run(&mut self, layer: Option<Layer>) {
+        // What the pass itself changes between two layers is not told to the counts.
+        self.counts.clear();
         if layer == Some(Layer::Ability) {
             self.apply_keyword_counters();
         }
@@ -1401,6 +1434,31 @@ impl<'a> Pass<'a> {
                 .toughness
                 .map(|base| base.saturating_add(toughness));
         }
+        for (host, honed) in self.honed() {
+            if let Some(held) = self.held.get_mut(&host) {
+                held.chars.power = held.chars.power.map(|base| base.saturating_add(honed));
+            }
+        }
+    }
+
+    /// The power the hone counters of each Equipment grant the creature it is attached to: each counter +1/+0, whatever put
+    /// it there and whatever became of the Equipment's own abilities.
+    fn honed(&self) -> Vec<(ObjectId, i32)> {
+        self.held
+            .iter()
+            .filter_map(|(id, held)| {
+                let object = self.state.object(*id)?;
+                let permanent = object.permanent()?;
+                let honed = hone_counters(permanent);
+                let equipment = honed > 0
+                    && held
+                        .chars
+                        .has_subtype(&object.card().subtypes, &Subtype("Equipment".to_owned()));
+                let host = permanent.attached_to().filter(|_| equipment)?;
+                (self.state.object(host.id)?.reference() == host)
+                    .then(|| (host.id, i32::try_from(honed).unwrap_or(i32::MAX)))
+            })
+            .collect()
     }
 
     /// Puts the waiting effects in the order they apply in when nothing depends on anything, and finds out what each
@@ -1694,7 +1752,7 @@ impl<'a> Pass<'a> {
             } else {
                 false
             };
-            let each = |selector: &mtg_cards::refs::Selector| -> BTreeSet<ObjectId> {
+            let found = |selector: &mtg_cards::refs::Selector| -> BTreeSet<ObjectId> {
                 let zones = ep22_zones_named(selector);
                 view.iter()
                     .filter(|(id, held)| {
@@ -1705,6 +1763,10 @@ impl<'a> Pass<'a> {
                     })
                     .map(|(id, _)| id)
                     .collect()
+            };
+            let each = |selector: &mtg_cards::refs::Selector| match view.counts {
+                Some(counts) => counts.chosen(selector, controller, || found(selector)),
+                None => found(selector),
             };
             let chosen: BTreeSet<ObjectId> = match affected {
                 Ref::This => BTreeSet::from([cand.holder.id]),
@@ -1753,6 +1815,7 @@ impl<'a> Pass<'a> {
         let view = View {
             base: &self.held,
             over: None,
+            counts: Some(&self.counts),
         };
         let Some(foot) = self.footprint(view, cand) else {
             return false;
@@ -1784,6 +1847,7 @@ impl<'a> Pass<'a> {
                 });
         }
         let exchanged = self.r612_text_boxes(&foot);
+        self.counts.written(writes_of(cand));
         for id in &foot.set {
             if kept.contains(id) {
                 continue;
@@ -1923,6 +1987,7 @@ impl<'a> Pass<'a> {
         let now = View {
             base: &self.held,
             over: None,
+            counts: Some(&self.counts),
         };
         // What each effect does now, worked out when something is found that could change it.
         let mut before: Vec<Option<Option<Foot>>> = vec![None; n];
@@ -1957,6 +2022,7 @@ impl<'a> Pass<'a> {
             let after_b = View {
                 base: &self.held,
                 over: Some(&changed),
+                counts: None,
             };
             for a in readers {
                 let was = before[a].get_or_insert_with(|| self.footprint(now, &waiting[a]));
@@ -2024,6 +2090,20 @@ fn has_keyword_counter(permanent: &PermanentState) -> bool {
     permanent
         .counters()
         .any(|(kind, _)| kind.keyword().is_some())
+}
+
+/// Whether a counter is a hone counter.
+pub(crate) fn is_hone(kind: &CounterKind) -> bool {
+    matches!(kind, CounterKind::Other(name) if name == "hone")
+}
+
+/// The hone counters on a permanent: on an Equipment each grants +1/+0 to the equipped creature.
+fn hone_counters(permanent: &PermanentState) -> u32 {
+    permanent
+        .counters()
+        .filter(|(kind, _)| is_hone(kind))
+        .map(|(_, count)| count)
+        .sum()
 }
 
 /// What the counters on a permanent add to its power and to its toughness, summed over every kind that carries numbers

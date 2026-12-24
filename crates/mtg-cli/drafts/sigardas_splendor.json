@@ -12,7 +12,7 @@
             "when": { "Enters": { "what": ["This"] } },
             "by": {
               "AsEnters": [
-                { "RememberValue": { "value": { "Life": "You" }, "slot": "noted_life" } }
+                { "R114StoreValue": { "value": { "Life": "You" }, "slot": "noted_life" } }
               ]
             }
           }
@@ -27,14 +27,13 @@
                     "Compare": {
                       "left": { "Life": "You" },
                       "op": "Ge",
-                      "right": { "Remembered": { "on": "This", "slot": "noted_life" } }
+                      "right": { "R113Stored": { "on": "This", "slot": "noted_life", "index": 0 } }
                     }
                   },
                   "then": [{ "Draw": {} }]
                 }
               },
-              { "Forget": { "slot": "noted_life" } },
-              { "RememberValue": { "value": { "Life": "You" }, "slot": "noted_life" } }
+              { "R114StoreValue": { "value": { "Life": "You" }, "slot": "noted_life" } }
             ]
           }
         },

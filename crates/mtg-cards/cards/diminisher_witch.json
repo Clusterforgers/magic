@@ -1,7 +1,7 @@
 {
   "oracle_id": "c2283655-f6b8-4399-ba1f-68a7107f9485",
   "name": "Diminisher Witch",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Diminisher Witch",
@@ -9,9 +9,35 @@
       "abilities": [
         { "Keyword": "Bargain" },
         {
-          "Manual": {
-            "reason": "you apply this triggered ability by hand",
-            "span": { "start": 87, "end": 308 }
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "if": "AdditionalCostPaid",
+            "targets": [
+              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] } }
+            ],
+            "effects": [
+              {
+                "R6602CreateAttached": {
+                  "token": {
+                    "Custom": {
+                      "name": "Cursed Role",
+                      "types": ["Enchantment"],
+                      "subtypes": ["Aura", "Role"],
+                      "abilities": [
+                        { "Keyword": { "Enchant": [{ "Type": "Creature" }] } },
+                        {
+                          "Static": {
+                            "affected": "Attached",
+                            "mods": [{ "SetPT": { "power": 1, "toughness": 1 } }]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "to": { "Target": 0 }
+                }
+              }
+            ]
           }
         }
       ]

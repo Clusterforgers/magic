@@ -33,8 +33,7 @@
                             { "Type": "Creature" },
                             { "Not": "Token" },
                             { "Is": { "Bound": "destroyed" } },
-                            { "In": "Graveyard" },
-                            { "OwnedBy": "You" }
+                            { "In": "Graveyard" }
                           ]
                         },
                         "as": "picked2"

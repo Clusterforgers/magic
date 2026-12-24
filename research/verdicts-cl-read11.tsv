@@ -1,0 +1,171 @@
+number	slug	verdict	fault	fixed
+1256	polymorph	right		
+1257	godsend	right		
+1258	shilgengar_sire_of_famine	right		
+1259	vindictive_lich	right		
+1260	summon_brynhildr	edge	any counter put on the Saga opens the card, not only a lore counter	left: clread11b
+1261	body_launderer	right		
+1262	curse_of_bloodletting	right		
+1263	radagast_the_brown	right		
+1264	overwhelming_victory	right		
+1265	intellect_devourer	right		
+1266	discerning_financier	edge	a teammate cannot be the player with more lands	fixed; stardew_valley had the same
+1267	vraska_the_unseen	right		
+1268	liliana_the_last_hope	right		
+1269	myr_welder	right		
+1270	the_akroan_war	right		
+1271	sage_of_hours	right		
+1272	henrika_domnathi_henrika_infernal_seer	right		
+1273	refurbished_familiar	right		
+1274	meneldor_swift_savior	right		
+1275	moonshadow	wrong	any nontoken card put into a graveyard triggers, not only a permanent card	fixed; grolnok_the_omnivore had the same
+1276	altair_ibn_laahad	right		
+1277	daemogoth_woe_eater	right		
+1278	confusion_in_the_ranks	right		
+1279	obeka_brute_chronologist	right		
+1280	narset_transcendent	right		
+1281	kamahls_will	right		
+1282	kitsunes_technique	right		
+1283	howlpack_piper_wildsong_howler	right		
+1284	collective_defiance	right		
+1285	kamiz_obscura_oculus	right		
+1286	predators_hour	edge	mana is spent as any type instead of any color	fixed; rogue_class had the same
+1287	unlucky_cabbage_merchant	edge	no shuffle once the card has left, and the owner's library instead of yours	fixed
+1288	fatehold_charm	right		
+1289	divergent_transformations	right		
+1290	cemetery_gatekeeper	right		
+1291	ezio_auditore_da_firenze	right		
+1292	myojin_of_cryptic_dreams	right		
+1293	tony_stark_the_invincible_iron_man	right		
+1294	midnight_tilling	right		
+1295	razorfield_ripper	wrong	the energy half of the reconfigure cost is missing	fixed
+1296	bard_class	right		
+1297	chiss_goria_forge_tyrant	wrong	the exiled artifact spell has no affinity for artifacts	fixed
+1298	confiscation_coup	right		
+1299	thrilling_encore	right		
+1300	lichs_mastery	right		
+1301	dont_move	right		
+1302	dragonlord_kolaghan	right		
+1303	ferrafor_young_yew	right		
+1304	curse_of_hospitality	right		
+1305	symmetry_matrix	right		
+1306	beatrix_loyal_general	right		
+1307	kassandra_eagle_bearer	right		
+1308	guilty_conscience	right		
+1309	commander_liara_portyr	right		
+1310	amped_raptor	right		
+1311	outlaws_merriment	right		
+1312	admonition_angel	right		
+1313	hunters_blowgun	right		
+1314	coalstoke_gearhulk	right		
+1315	aurora_shifter	right		
+1316	battlefield_improvisation	right		
+1317	tithe_taker	right		
+1318	tomik_izzet_sparkmage	right		
+1319	armed_and_armored	right		
+1320	deep_cavern_bat	right		
+1321	into_the_fire	right		
+1322	aurelias_fury	right		
+1323	officious_interrogation	right		
+1324	rejoin_the_fight	right		
+1325	daretti_rocketeer_engineer	right		
+1326	elixir	right		
+1327	amzu_swarms_hunger	right		
+1328	pumpkin_bombs	right		
+1329	thunderwave	right		
+1330	synthetic_destiny	right		
+1331	shiko_and_narset_unified	right		
+1332	bladegraft_aspirant	right		
+1333	noctis_prince_of_lucis	wrong	the card cast from the graveyard enters without a finality counter	fixed
+1334	mirror_gallery	right		
+1335	kid_loki	right		
+1336	phyrexian_processor	right		
+1337	signature_slam	right		
+1338	in_search_of_greatness	right		
+1339	voyager_staff	right		
+1340	minimus_containment	edge	the artifact keeps its old artifact subtypes	left: clread11a
+1341	brokkos_apex_of_forever	right		
+1342	modify_memory	right		
+1343	dooms_time_platform	right		
+1344	primal_surge	right		
+1345	flamekin_herald	right		
+1346	rapid_augmenter	right		
+1347	congregation_at_dawn	right		
+1348	mister_negative	right		
+1349	advanced_reconstruction	right		
+1350	tasigur_the_golden_fang	right		
+1351	country_roads	right		
+1352	yunas_whistle	right		
+1353	energy_tap	right		
+1354	rem_karolus_stalwart_slayer	right		
+1355	wedding_invitation	right		
+1356	sorin_the_mirthless	right		
+1357	super_soldier_serum	right		
+1358	cramped_vents_access_maze	right		
+1359	the_cyber_controller	right		
+1360	saheeli_rai	right		
+1361	ajani_mentor_of_heroes	right		
+1362	beifongs_bounty_hunters	right		
+1363	mordenkainen	right		
+1364	spry_and_mighty	edge	with one creature chosen X is its power instead of nothing	fixed
+1365	fortune_loyal_steed	right		
+1366	jayas_phoenix	right		
+1367	mass_polymorph	right		
+1368	ill_timed_explosion	right		
+1369	petrified_hamlet	wrong	the chosen name is not kept: neither the ban nor the granted ability does anything	fixed
+1370	confounding_conundrum	right		
+1371	ran_and_shaw	right		
+1372	pinnacle_kill_ship	right		
+1373	honest_work	edge	the creature keeps its name	fixed; awakening_of_vitu_ghazi had the same
+1374	devourer_of_destiny	right		
+1375	vanishing	right		
+1376	kheru_spellsnatcher	edge	the exile instead of the graveyard lasts to end of turn when the spell was not countered	left: cl6d
+1377	belbe_corrupted_observer	right		
+1378	worldfire	right		
+1379	ebony_fly	right		
+1380	valgavoths_onslaught	right		
+1381	arthur_marigold_knight	right		
+1382	nettling_nuisance	right		
+1383	midnight_crusader_shuttle	wrong	the creature it takes never attacks	fixed
+1384	dr_eggman	right		
+1385	rampaging_aetherhood	right		
+1386	wayta_trainer_prodigy	right		
+1387	you_look_upon_the_tarrasque	right		
+1388	osgir_the_reconstructor	right		
+1389	domineering_will	right		
+1390	astelli_reclaimer	right		
+1391	shadow_kin	right		
+1392	kabira_evangel	right		
+1393	morbid_curiosity	right		
+1394	dain_ironfoot	right		
+1395	barbflare_gremlin	right		
+1396	rowans_grim_search	right		
+1397	invasion_of_tarkir_defiant_thundermaw	right		
+1398	iron_man_armor	right		
+1399	mosswood_dreadknight_dread_whispers	right		
+1400	neera_wild_mage	right		
+1401	urianger_augurelt	wrong	a spell cast from exile costs no less: the card is no longer in exile as its cost is counted	fixed
+1402	arena	right		
+1403	nine_fingers_keene	right		
+1404	metamorphosis	right		
+1405	breeches_the_blastmaker	right		
+1406	chevill_bane_of_monsters	right		
+1407	the_ruinous_powers	right		
+1408	mirrorshell_crab	right		
+1409	summoners_sending	right		
+1410	azors_elocutors	right		
+1411	for_the_ancestors	right		
+1412	dovin_hand_of_control	right		
+1413	jacob_frye	right		
+1414	profane_memento	right		
+1415	gonti_canny_acquisitor	right		
+1416	thorin_mountain_king	wrong	the damage is dealt although nothing became attached	fixed
+1417	sting_bilbos_sword	wrong	a hone counter gives the equipped creature nothing (engine)	fixed; dwalin_weaponmaster (corpus) had the same
+1418	winding_way	right		
+1419	plasma_caster	right		
+1420	localized_destruction	right		
+1421	imodane_the_pyrohammer	right		
+1422	burning_curiosity	right		
+1423	tellah_great_sage	right		
+1424	harnesser_of_storms	right		
+1425	havi_the_all_father	right		

@@ -196,11 +196,13 @@ async fn table_with(pool: &PgPool, behavior: Behavior, lines: Lines) -> Table {
 
 async fn seat_and_ready(table: &Table) -> mtg_server::GameHandle {
     let names = vec!["Bot 0".to_owned(), "Bot 1".to_owned()];
-    let created = table
-        .registry
-        .create_from_recipe(table.recipe.clone(), names, None)
-        .await
-        .unwrap();
+    let created = Box::pin(
+        table
+            .registry
+            .create_from_recipe(table.recipe.clone(), names, None),
+    )
+    .await
+    .unwrap();
     let handle = table.registry.handle(created.id).unwrap();
     let bots = [
         Bot::join(&handle, 0, 5).await,

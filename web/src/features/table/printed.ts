@@ -15,6 +15,9 @@ export type DetailFetcher = (oracleId: string) => Promise<CardDetail>
 /** One printed face: its stats and its name. */
 type PrintedFace = PrintedStats & { name: string }
 
+/** How long a card whose read failed waits until the next one, in ms. */
+export const RETRY_MS = 30_000
+
 let fetcher: DetailFetcher = (id) => cardsApi.get(id)
 const known = new Map<string, readonly PrintedFace[] | 'loading' | 'unavailable'>()
 const listeners = new Set<() => void>()
@@ -44,7 +47,16 @@ function ask(oracleId: string): void {
           defense,
         })),
       ),
-    () => settle('unavailable'),
+    () => {
+      settle('unavailable')
+      // One lost request is not the last word on a card: whoever still shows it then asks again.
+      setTimeout(() => {
+        if (known.get(oracleId) !== 'unavailable') return
+        known.delete(oracleId)
+        version += 1
+        for (const listener of listeners) listener()
+      }, RETRY_MS)
+    },
   )
 }
 

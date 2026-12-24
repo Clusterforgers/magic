@@ -1,0 +1,340 @@
+=== flashback by the cost: exiled as it resolves, and countered it is exiled too
+players 4
+bf 0 Mountain*6
+bf 1 Island*2
+hand 1 Counterspell
+gy 0 Faithless Looting; Engulfing Flames
+bf 2 Colossal Dreadmaw
+do
+cast Faithless Looting
+pass
+cast Counterspell > stack:Faithless Looting
+settle
+zone exile Faithless Looting
+zone gy 0 Engulfing Flames
+=== Remand on a flashed back spell: it would leave the stack, so it is exiled and not returned
+players 4
+bf 0 Mountain*3
+bf 1 Island*2
+hand 1 Remand
+gy 0 Faithless Looting
+do
+cast Faithless Looting
+pass
+cast Remand > stack:Faithless Looting
+settle
+zone exile Faithless Looting
+zone hand 0 -
+size hand 1 1
+=== Memory Lapse on a flashed back spell exiles it
+players 4
+bf 0 Mountain*3
+bf 1 Island*2
+hand 1 Memory Lapse
+gy 0 Faithless Looting
+do
+cast Faithless Looting
+pass
+cast Memory Lapse > stack:Faithless Looting
+settle
+zone exile Faithless Looting
+=== Venser returns a flashed back spell: exiled, not in hand
+players 4
+bf 0 Mountain*3
+bf 1 Island*4
+hand 1 Venser, Shaper Savant
+gy 0 Faithless Looting
+do
+cast Faithless Looting
+pass
+cast Venser, Shaper Savant
+settle
+target stack:Faithless Looting
+settle
+zone exile Faithless Looting
+zone hand 0 -
+=== Kess lets the card be cast for its mana cost: flashback is another way, and only it pays the flashback cost
+players 4
+bf 0 Kess, Dissident Mage; Mountain*4
+gy 0 Faithless Looting; Reckless Charge
+do
+cast Faithless Looting
+opt 0
+settle
+taps 0 1
+zone exile Faithless Looting
+=== Snapcaster on a card with flashback: two flashback costs, either may be paid
+players 4
+bf 0 Island*8
+hand 0 Snapcaster Mage
+gy 0 Deep Analysis
+do
+cast Snapcaster Mage
+settle
+target gy:Deep Analysis
+settle
+cast Deep Analysis
+ask choose-option 0
+opt {3}{U}
+target p0
+settle
+life 0 20
+size hand 0 2
+taps 0 6
+zone exile Deep Analysis
+=== Snapcaster: the card leaves the graveyard and comes back before it is cast: no flashback any more
+players 4
+bf 0 Island*8
+hand 0 Snapcaster Mage
+gy 0 Opt
+do
+cast Snapcaster Mage
+settle
+target gy:Opt
+settle
+cast Opt
+settle
+scry -
+settle
+zone exile Opt
+size hand 0 1
+cannot Opt
+=== Snapcaster: flashback for X, the X is paid
+players 4
+bf 0 Mountain*7; Island*2
+hand 0 Snapcaster Mage
+gy 0 Fireball
+do
+cast Snapcaster Mage
+settle
+target gy:Fireball
+settle
+cast Fireball
+num 5
+target p1
+settle
+life 1 15
+zone exile Fireball
+=== Snapcaster: a card with no mana cost has a flashback cost nobody can pay
+players 4
+bf 0 Island*8
+hand 0 Snapcaster Mage
+gy 0 Ancestral Vision
+do
+cast Snapcaster Mage
+settle
+target gy:Ancestral Vision
+settle
+cannot Ancestral Vision
+=== Snapcaster on Fire // Ice: each half for its own cost
+players 4
+bf 0 Mountain*2; Island*4
+hand 0 Snapcaster Mage
+gy 0 Fire // Ice
+bf 1 Forest
+do
+cast Snapcaster Mage
+settle
+target gy:Fire // Ice
+settle
+cast Fire // Ice
+opt Fire
+target p1
+settle
+life 1 18
+zone exile Fire // Ice
+=== Thalia taxes the flashback cost and Goblin Electromancer takes one off
+players 4
+bf 0 Mountain*3
+bf 1 Thalia, Guardian of Thraben
+gy 0 Faithless Looting
+do
+cannot Faithless Looting
+=== Goblin Electromancer takes one off the flashback cost
+players 4
+bf 0 Mountain*2; Goblin Electromancer
+gy 0 Faithless Looting
+do
+cast Faithless Looting
+taps 0 2
+=== flashback by sacrifice pays the tax in mana
+players 4
+bf 0 Swamp; Grizzly Bears
+bf 1 Thalia, Guardian of Thraben
+gy 0 Cabal Therapy
+hand 2 Lightning Bolt*2
+do
+cast Cabal Therapy
+target p2
+settle
+taps 0 1
+zone gy 0 Grizzly Bears
+name Lightning Bolt
+settle
+size hand 2 0
+zone exile Cabal Therapy
+=== the sacrifice of a creature nobody has: the card cannot be cast
+players 4
+bf 0 Swamp
+gy 0 Cabal Therapy
+do
+cannot Cabal Therapy
+=== Deep Analysis: the life of the flashback cost cannot be paid at two life
+players 4
+life 0 2
+bf 0 Island*2
+gy 0 Deep Analysis
+do
+cannot Deep Analysis
+=== Conflagrate by flashback: X is the number of cards discarded
+players 4
+bf 0 Mountain*2
+hand 0 Forest*3
+gy 0 Conflagrate
+do
+cast Conflagrate
+num 3
+target p1; p2
+divide p1=2; p2=1
+settle
+life 1 18
+life 2 19
+size hand 0 0
+zone exile Conflagrate
+=== Increasing Vengeance from the graveyard copies twice, the copies are not exiled cards
+players 4
+bf 0 Mountain*6
+hand 0 Lightning Bolt
+gy 0 Increasing Vengeance
+do
+cast Lightning Bolt > p1
+cast Increasing Vengeance > stack:Lightning Bolt
+settle
+n
+settle
+n
+settle
+life 1 11
+zone exile Increasing Vengeance
+zone gy 0 Lightning Bolt
+=== Lightning Surge with threshold only as it resolves: the seventh card is itself no longer in the graveyard
+players 4
+bf 0 Mountain*7
+gy 0 Lightning Surge; Forest*6
+do
+cast Lightning Surge > p1
+settle
+life 1 16
+zone exile Lightning Surge
+=== Past in Flames flashed back gives flashback to what lies there now, not to what comes later
+players 4
+bf 0 Mountain*8
+gy 0 Past in Flames; Lightning Bolt
+hand 0 Shock
+do
+cast Past in Flames
+settle
+zone exile Past in Flames
+cast Shock > p1
+settle
+cannot gy:Shock
+cast Lightning Bolt > p1
+settle
+life 1 15
+zone exile Past in Flames; Lightning Bolt
+=== Lier: flashback while Lier is there; Lier gone in response, the spell still has it on the stack and is exiled
+players 4
+bf 0 Lier, Disciple of the Drowned; Mountain
+bf 1 Mountain*3; Swamp*3
+hand 1 Murder
+gy 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+pass
+cast Murder > Lier, Disciple of the Drowned
+settle
+life 1 17
+zone exile Lightning Bolt
+=== Lier: no flashback any more once Lier is gone
+players 4
+bf 0 Lier, Disciple of the Drowned; Mountain; Swamp*3
+hand 0 Murder
+gy 0 Lightning Bolt
+do
+can Lightning Bolt
+cast Murder > Lier, Disciple of the Drowned
+settle
+cannot Lightning Bolt
+=== Drannith Magistrate and Grafdigger's Cage forbid flashback
+players 4
+bf 0 Mountain*3
+bf 1 Drannith Magistrate
+gy 0 Faithless Looting
+do
+cannot Faithless Looting
+=== a flashed back creature spell by a copy: Yawgmoth's Will exiles what flashback does anyhow
+players 4
+bf 0 Swamp*3; Mountain*4
+hand 0 Yawgmoth's Will
+gy 0 Faithless Looting
+lib 0 Forest*6
+do
+cast Yawgmoth's Will
+settle
+cast Faithless Looting
+opt 0
+settle
+zone gy 0 -
+zone exile Yawgmoth's Will; Faithless Looting; Forest*2
+=== Secrets of the Dead sees each cast from the graveyard, not a copy
+players 4
+bf 0 Mountain*6; Secrets of the Dead
+gy 0 Increasing Vengeance
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+cast Increasing Vengeance > stack:Lightning Bolt
+settle
+n
+settle
+n
+settle
+size hand 0 1
+=== Momentary Blink on Snapcaster: the new Snapcaster gives flashback anew
+players 4
+bf 0 Snapcaster Mage; Island*5; Plains*2; Mountain
+gy 0 Lightning Bolt
+hand 0 Momentary Blink
+do
+cast Momentary Blink > Snapcaster Mage
+settle
+target gy:Lightning Bolt
+settle
+cast Lightning Bolt > p1
+settle
+zone exile Lightning Bolt
+cast Momentary Blink > Snapcaster Mage
+settle
+zone exile Lightning Bolt; Momentary Blink
+=== a flashback card is a sorcery all the same: not in another's turn, with Leyline of Anticipation it is
+players 4
+bf 0 Mountain*3
+gy 0 Faithless Looting
+at 6 1 Main1
+do
+pass
+cannot Faithless Looting
+=== Flash of Insight: the X blue cards exiled are not itself, X is chosen first
+players 4
+bf 0 Island*2
+gy 0 Flash of Insight; Opt; Counterspell; Shock
+lib 0 Memnite; Mountain; Forest*4
+do
+cast Flash of Insight
+num 2
+zone gy 0 Shock
+settle
+cards Memnite
+settle
+zone hand 0 Memnite
+zone exile Flash of Insight; Opt; Counterspell

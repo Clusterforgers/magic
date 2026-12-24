@@ -1,0 +1,289 @@
+=== a commander with undying from Mikaeus, put into the command zone, does not come back
+players 4
+commander
+cmd 0 Karador, Ghost Chieftain
+bf 0 Mikaeus, the Unhallowed; Swamp*6; Plains; Forest
+hand 1 Wrath of God
+bf 1 Plains*4
+do
+cast Karador, Ghost Chieftain
+settle
+pt Karador, Ghost Chieftain 4/5
+until 2.Main1
+cast Wrath of God
+settle
+y
+settle
+zone cmd 0 Karador, Ghost Chieftain
+count 0 Karador, Ghost Chieftain 0
+=== a commander with undying from Mikaeus, left in the graveyard, comes back with the counter
+players 4
+commander
+cmd 0 Karador, Ghost Chieftain
+bf 0 Mikaeus, the Unhallowed; Swamp*6; Plains; Forest
+hand 1 Wrath of God
+bf 1 Plains*4
+do
+cast Karador, Ghost Chieftain
+settle
+until 2.Main1
+cast Wrath of God
+settle
+n
+settle
+count 0 Karador, Ghost Chieftain 1
+on Karador, Ghost Chieftain +1/+1 1
+=== a commander unearthed: exiled at the end step, its owner may put it into the command zone
+players 4
+commander
+cmd 0 Tri-Sentinel, Act of Vengeance
+bf 0 Wastes*14
+hand 1 Wrath of God
+bf 1 Plains*4
+do
+cast Tri-Sentinel, Act of Vengeance
+settle
+until 2.Main1
+cast Wrath of God
+settle
+n
+settle
+until 5.Main1
+act Tri-Sentinel, Act of Vengeance
+settle
+count 0 Tri-Sentinel, Act of Vengeance 1
+until End
+settle
+y
+settle
+zone cmd 0 Tri-Sentinel, Act of Vengeance
+zone exile -
+=== delve pays for the commander tax too: six and two more the second time
+players 4
+commander
+cmd 0 Tasigur, the Golden Fang
+bf 0 Swamp*2; Grizzly Bears
+gy 0 Forest*12
+bf 1 Swamp*3
+hand 1 Murder
+do
+cast Tasigur, the Golden Fang
+settle
+zone exile Forest*4
+until 2.Main1
+cast Murder > Tasigur, the Golden Fang
+settle
+y
+settle
+until 5.Main1
+cast Tasigur, the Golden Fang
+settle
+zone exile Forest*10
+taps 0 2
+count 0 Tasigur, the Golden Fang 1
+=== Maelstrom Wanderer cast from the command zone: two cascades
+players 4
+commander
+cmd 0 Maelstrom Wanderer
+bf 0 Forest*3; Island*3; Mountain*3
+lib 0 Forest; Shock; Island; Memnite; Forest*4
+do
+cast Maelstrom Wanderer
+stack 3
+settle
+y
+target p1
+settle
+y
+settle
+count 0 Memnite 1
+count 0 Maelstrom Wanderer 1
+is Memnite Haste
+life 1 38
+=== Teferi's Veil: an attacker phases out with its Aura and Equipment, and they come back on it
+players 4
+bf 0 Teferi's Veil; Grizzly Bears; Loxodon Warhammer !a0.1; Rancor !a0.1
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+settle
+life 1 13
+count 0 Grizzly Bears 0
+count 0 Rancor 0
+until 5.Main1
+attached Rancor to Grizzly Bears
+attached Loxodon Warhammer to Grizzly Bears
+pt Grizzly Bears 7/2
+=== vanishing while phased out: phased in before the upkeep, a counter goes then
+players 4
+bf 0 Teferi's Veil; Mountain*2
+hand 0 Keldon Marauders
+do
+cast Keldon Marauders
+settle
+target p1
+settle
+on Keldon Marauders time 2
+until 5.Att
+attack Keldon Marauders>1
+until 5.Main2
+settle
+count 0 Keldon Marauders 0
+until 9.Upkeep
+settle
+target p1
+settle
+life 1 15
+=== echo while phased out: it came under its controller's control once, the echo is asked at the next upkeep it is there
+players 4
+bf 0 Mountain*2; Plains*3
+hand 0 Mogg War Marshal; Teferi's Protection
+do
+cast Mogg War Marshal
+settle
+cast Teferi's Protection
+settle
+count 0 Mogg War Marshal 0
+until 5.Upkeep
+stack 1
+settle
+y
+settle
+count 0 Mogg War Marshal 1
+until 9.Upkeep
+stack 0
+=== annihilator against a player who left before it resolves
+players 4
+bf 0 Ulamog's Crusher
+bf 1 Forest*3
+do
+until Att
+attack Ulamog's Crusher>1
+stack 1
+concede 1
+settle
+stack 0
+=== annihilator: two attackers, two players, each sacrifices of their own
+players 4
+bf 0 Ulamog's Crusher*2
+bf 1 Forest*3
+bf 2 Forest
+do
+until Att
+attack Ulamog's Crusher>1; Ulamog's Crusher>2
+settle
+cards Forest*2
+settle
+count 1 Forest 1
+count 2 Forest 0
+=== a player leaves with a suspended card and one of rebound in exile: they leave too
+players 4
+bf 1 Mountain*5
+hand 1 Rift Bolt; Staggershock
+at 2 1 Main1
+do
+suspend Rift Bolt
+cast Staggershock > p0
+settle
+zone exile Rift Bolt; Staggershock
+concede 1
+zone exile -
+=== persist on a stolen creature: it returns under its owner's control
+players 4
+bf 0 Mountain*4
+bf 1 Kitchen Finks
+hand 0 Act of Treason; Shock
+do
+cast Act of Treason > Kitchen Finks
+settle
+cast Shock > Kitchen Finks
+settle
+count 1 Kitchen Finks 1
+pt Kitchen Finks 2/1
+life 1 22
+=== undying and persist on one creature: both trigger, the first brings it back, the other finds nothing
+players 4
+bf 0 Mikaeus, the Unhallowed; Kitchen Finks; Mountain*2; Greater Good
+hand 0 Shock
+do
+act Greater Good
+cards Kitchen Finks
+order 0,1
+settle
+cards Forest*3
+settle
+count 0 Kitchen Finks 1
+pt Kitchen Finks 5/4
+=== a stolen unleashed creature keeps its counter: its new controller cannot block with it
+players 4
+bf 0 Swamp*3; Mountain; Forest
+bf 1 Island*4
+bf 2 Memnite
+hand 0 Hellhole Flailer
+hand 1 Control Magic
+do
+cast Hellhole Flailer
+settle
+y
+settle
+until 2.Main1
+cast Control Magic > Hellhole Flailer
+settle
+count 1 Hellhole Flailer 1
+until 7.Att
+attack Memnite>1
+until Blk
+refuse block Hellhole Flailer>Memnite
+=== Reins of Power: the stolen annihilator attacks for its new controller, the other's creatures go the other way
+players 4
+bf 0 Island*4; Grizzly Bears
+bf 1 Ulamog's Crusher; Forest*3
+hand 0 Reins of Power
+do
+cast Reins of Power > p1
+settle
+count 1 Grizzly Bears 1
+until Att
+attack Ulamog's Crusher>1
+settle
+cards Forest*2
+settle
+count 1 Forest 1
+=== aura swap: the Aura changes places with one in hand, which must be able to enchant the creature
+players 4
+bf 0 Grizzly Bears; Arcanum Wings !a0.0; Island*3
+hand 0 Eldrazi Conscription; Forest
+do
+act Arcanum Wings
+settle
+cards Eldrazi Conscription
+settle
+attached Eldrazi Conscription to Grizzly Bears
+pt Grizzly Bears 12/12
+zone hand 0 Arcanum Wings; Forest
+=== aura swap with no Aura in hand: nothing changes
+players 4
+bf 0 Grizzly Bears; Arcanum Wings !a0.0; Island*3
+hand 0 Forest
+do
+act Arcanum Wings
+settle
+attached Arcanum Wings to Grizzly Bears
+=== a player leaves whose stolen creature is paired by soulbond: the other is unpaired
+players 4
+bf 0 Island*3; Control Magic !a1.0
+bf 1 Grizzly Bears
+hand 0 Tandem Lookout
+do
+cast Tandem Lookout
+settle
+y
+settle
+concede 1
+count 0 Grizzly Bears 0
+until Att
+attack Tandem Lookout>2
+settle
+until Main2
+life 2 18

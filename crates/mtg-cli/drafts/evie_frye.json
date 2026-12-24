@@ -13,7 +13,7 @@
             "cost": [{ "Mana": "{1}" }, "Tap"],
             "effects": [
               { "Draw": {} },
-              { "May": { "effects": [{ "Discard": { "as": "discarded" } }] } },
+              { "Discard": { "as": "discarded" } },
               {
                 "If": {
                   "condition": {

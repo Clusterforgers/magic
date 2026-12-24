@@ -172,6 +172,8 @@ fn asked(seats: usize, plains_count: usize) -> Result<Driver, ScriptError> {
     let mut driver = Driver::from_scenario(miracle_table(seats, plains_count))?;
     driver.cast("Study")?;
     settle(&mut driver, seats)?;
+    // The card drawn is revealed.
+    driver.answer(Answer::YesNo(YesNoChoice(true)))?;
     settle(&mut driver, seats)?;
     Ok(driver)
 }

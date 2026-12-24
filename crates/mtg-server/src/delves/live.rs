@@ -30,7 +30,7 @@ use crate::user_id::UserId;
 struct Goodbye(u16, &'static str);
 
 const SHUTTING_DOWN: Goodbye = Goodbye(1001, "server shutting down");
-const IDLE: Goodbye = Goodbye(1008, "no answer to ping");
+const IDLE: Goodbye = Goodbye(1013, "no answer to ping; reconnect");
 const UNREADABLE: Goodbye = Goodbye(1011, "the run could not be read; reconnect");
 
 /// The upgrade handler. A malformed address is 404 whoever asks; then no session is 401; then an unknown run is 404.

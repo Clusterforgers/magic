@@ -150,5 +150,6 @@ async fn a_client_that_answers_pings_stays_and_one_that_does_not_is_dropped() {
         [PlayerId::from_index(0)],
         "the deaf seat is dropped"
     );
-    assert_eq!(deaf.closed().await, Some(1008));
+    // Not a policy violation: a laptop that slept reconnects.
+    assert_eq!(deaf.closed().await, Some(1013));
 }

@@ -72,6 +72,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (mp4a) The passes of a repeat that discards and then draws for each player ("each player discards their hand, then draws") are two steps for all players, not one player after another (Dark Deal, Incendiary Command, Awaken the Erstwhile, Truce)
 - [ ] (mp4b) Under an "exile instead" replacement the passes of a repeat over players move all their cards in one event, as without it
 - [ ] (mp4c) Every option and yes-no question has words of its own: "The first option" (Kaya, Fiery Gambit, villainous choices), the empty question of a "you may" that chooses first (World Queller, Dr. Eggman), and a replacement names the card it moves (Library of Leng)
+- [ ] (mp5a) A cost's words name each clause once (Jötun Grunt: "from a single graveyard" twice)
+- [ ] (mp5b) A blitz or escape cost given to a card with X in its mana cost asks for X (Henzie), as a given flashback cost does
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step."
 - [ ] (dk1b2b) The other Sieges' unread clauses: enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn and Regatha, and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
 - [ ] (dk1c4a) The soulbond cards the compiler leaves out: Donna Noble, Joint Assault, Doom Weaver, Imperious Mindbreaker, Breathkeeper Seraph, Mirage Phalanx, Flowering Lumberknot, Tarelily, Azra Matchthrower
@@ -102,7 +104,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (um11) `pnpm lint` ends without a warning (about 110, most of them files that export more than components), and `-D warnings` then holds it there
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
-- [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs
+- [ ] (pf2a) Stricter clippy and TypeScript lints for the workspace, with what they find fixed
+- [ ] (pf2b) `POST /api/games`, `/api/tutorial` and replay builds have a limit per account, and requests for one replay at once share its build
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold), so no late writer misses a fold and an ability's wordings stay bounded
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)
 - [ ] (ts1f) A diff of card files tests only those cards, the modules and fixture decks that name them and a fixed sample (`scripts/check.sh`)

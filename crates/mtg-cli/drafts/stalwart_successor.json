@@ -14,10 +14,18 @@
               "CountersPut": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
             },
             "if": {
-              "Compare": {
-                "left": { "Tallied": { "who": "Triggering", "what": "CountersPut" } },
-                "op": "Eq",
-                "right": 1
+              "AtTrigger": {
+                "Compare": {
+                  "left": {
+                    "Tally": {
+                      "event": "CountersPut",
+                      "who": "EachPlayer",
+                      "filter": [{ "Is": "Triggering" }]
+                    }
+                  },
+                  "op": "Eq",
+                  "right": "Triggering"
+                }
               }
             },
             "effects": [{ "PutCounters": { "on": "Triggering", "counter": "+1/+1" } }]

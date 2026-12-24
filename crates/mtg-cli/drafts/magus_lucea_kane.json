@@ -23,8 +23,8 @@
                 "DelayedTrigger": {
                   "when": {
                     "AnyOf": [
-                      { "SpellCast": { "what": ["XInCost"], "by": "You" } },
-                      { "Did": { "action": "Activated", "who": "You", "what": ["XInCost"] } }
+                      { "SpellCast": { "by": "You" } },
+                      { "Did": { "action": "Activated", "who": "You" } }
                     ]
                   },
                   "this_turn": true,
@@ -32,15 +32,44 @@
                     {
                       "If": {
                         "condition": {
-                          "Matches": { "subject": "Triggering", "selector": ["Spell"] }
+                          "Compare": {
+                            "left": { "CountOf": { "of": "Triggering", "filter": ["Spell"] } },
+                            "op": "Ge",
+                            "right": 1
+                          }
                         },
                         "then": [{ "CopySpell": { "what": "Triggering", "new_targets": true } }],
-                        "otherwise": [
-                          { "CopyAbility": { "what": "Triggering", "new_targets": true } }
-                        ]
+                        "otherwise": [{ "CopyAbility": { "what": "Dealer", "new_targets": true } }]
                       }
                     }
-                  ]
+                  ],
+                  "intervening_if": {
+                    "AtTrigger": {
+                      "Any": [
+                        {
+                          "Compare": {
+                            "left": {
+                              "CountOf": { "of": "Triggering", "filter": ["Spell", "XInCost"] }
+                            },
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        {
+                          "Compare": {
+                            "left": {
+                              "CountOf": {
+                                "of": "Dealer",
+                                "filter": [{ "Ability": "Activated" }, "XInCost"]
+                              }
+                            },
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             ]

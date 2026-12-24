@@ -9,6 +9,7 @@ import { createStore } from 'zustand/vanilla'
 import type { StoreApi } from 'zustand/vanilla'
 import { AccountError, accountsApi } from '@/net/accounts'
 import type { AccountsApi } from '@/net/accounts'
+import { forgetAccountLists } from '@/net/listCache'
 import type { AccountRow, CreatedAccount, Credentials, MyGame, UserView } from '@/protocol/generated'
 import { accountErrorText } from './errors'
 
@@ -140,6 +141,7 @@ export function createAuthStore({ api = accountsApi, initial }: AuthDeps = {}): 
     function become(status: AuthStatus, user: UserView | null): void {
       round += 1
       listRound += 1
+      if (get().user?.id !== user?.id) forgetAccountLists()
       set({ status, user, games: NO_GAMES, accounts: NO_ACCOUNTS, notice: null })
     }
 

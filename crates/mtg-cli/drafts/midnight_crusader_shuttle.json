@@ -33,7 +33,8 @@
                         "duration": "UntilEndOfTurn"
                       }
                     },
-                    { "Tap": { "what": { "Bound": "stolen" } } }
+                    { "Tap": { "what": { "Bound": "stolen" } } },
+                    { "JoinAttack": { "what": { "Bound": "stolen" }, "against": "Defending" } }
                   ]
                 }
               }

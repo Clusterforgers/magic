@@ -29,18 +29,10 @@
             },
             "effects": [
               { "ExileTop": { "who": "Triggering", "as": "exiled" } },
-              { "CastFromZone": { "what": { "Bound": "exiled" } } },
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled" },
-                      "selector": [],
-                      "op": "Gt",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "CreateToken": { "token": { "Named": "treasure" } } }]
+                "CastFromZone": {
+                  "what": { "Bound": "exiled" },
+                  "otherwise": [{ "CreateToken": { "token": { "Named": "treasure" } } }]
                 }
               }
             ]

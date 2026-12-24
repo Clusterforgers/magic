@@ -46,6 +46,13 @@ fn r109_modifies_entering(rules: &Ability) -> bool {
     )
 }
 
+/// Whether a rule printed on a token modifies how it enters, or is a keyword that adds such a rule (vanishing, modular, devour).
+fn mp5_enters_changed(rules: &Ability) -> bool {
+    r109_modifies_entering(rules)
+        || matches!(rules, Ability::Keyword(keyword)
+            if crate::ability_reader::added_by(keyword).iter().any(|added| r109_modifies_entering(added)))
+}
+
 /// The state with the tokens the batch creates (and those `added` by replacements on an earlier run) made, and their
 /// ids, when an effect over a permanent's entering may apply to one of them: some source holds such a replacement, or a
 /// token's own rules do. `None` otherwise, and when a token cannot be folded.
@@ -68,7 +75,7 @@ pub(super) fn r109_token_view(
         .any(|source| r109_modifies_entering(&source.ability));
     let own = tokens.iter().any(|event| {
         matches!(event, Event::TokenCreated(token)
-            if crate::ability_reader::printed_rules(&token.definition).any(|rules| r109_modifies_entering(rules)))
+            if crate::ability_reader::printed_rules(&token.definition).any(|rules| mp5_enters_changed(rules)))
     });
     let barred = shields.iter().any(|effect| {
         matches!(&effect.rule, Rule::Replaces { when, .. } if super::clread7_barred::barred(when).is_some())

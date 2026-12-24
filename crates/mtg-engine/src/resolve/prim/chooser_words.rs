@@ -46,7 +46,7 @@ fn named(cx: &Cx<'_>, player: PlayerId) -> String {
 }
 
 /// The name of the source of the spell or ability; an ability is named by the card it is of.
-fn source_name(cx: &Cx<'_>) -> String {
+pub(super) fn source_name(cx: &Cx<'_>) -> String {
     let state = cx.state();
     state
         .object(cx.scope.source.id)

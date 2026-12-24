@@ -36,13 +36,33 @@
                 "Shield": {
                   "when": {
                     "ZoneChange": {
-                      "what": [{ "In": "Stack" }, { "SameCard": { "Target": 0 } }],
+                      "what": [{ "Is": { "Target": 0 } }],
                       "from": "Stack",
                       "to": "Graveyard"
                     }
                   },
                   "by": { "MoveTo": "Exile" },
-                  "duration": "Forever"
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "SpellCost": {
+                      "applies_to": [
+                        "Spell",
+                        { "SameCard": { "Target": 0 } },
+                        {
+                          "Not": {
+                            "Targeting": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                          }
+                        }
+                      ],
+                      "change": "Increase",
+                      "mana": "{8}"
+                    }
+                  },
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

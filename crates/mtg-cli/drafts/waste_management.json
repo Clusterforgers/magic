@@ -53,7 +53,9 @@
                   },
                   "count": {
                     "Count": [
-                      { "Is": { "Bound": "exiled2" } },
+                      {
+                        "AnyOf": [{ "Is": { "Bound": "exiled" } }, { "Is": { "Bound": "exiled2" } }]
+                      },
                       {
                         "AnyOf": [
                           { "In": "Battlefield" },

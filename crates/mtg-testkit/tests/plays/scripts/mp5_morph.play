@@ -1,0 +1,276 @@
+=== morph: cast face down for three, turned up for its cost with a counterspell held back: no response
+players 4
+bf 0 Plains*7
+hand 0 Exalted Angel
+hand 1 Counterspell
+bf 1 Island*2
+do
+cast Exalted Angel
+opt face down
+settle
+pt down:Exalted Angel 2/2
+isnt down:Exalted Angel Flying
+faceup Exalted Angel
+stack 0
+pt Exalted Angel 4/5
+is Exalted Angel Flying
+=== a face-down creature spell: Thalia does not tax it, it is a creature spell; Dream Chisel takes one off
+players 4
+bf 0 Plains*2; Dream Chisel
+bf 1 Thalia, Guardian of Thraben
+hand 0 Exalted Angel
+do
+cast Exalted Angel
+taps 0 2
+settle
+=== Willbender turned up in response changes the target of a spell with one target
+players 4
+bf 0 Island*5
+bf 1 Mountain
+hand 1 Lightning Bolt
+hand 0 Willbender
+do
+cast Willbender
+opt face down
+settle
+pass
+cast Lightning Bolt > p0
+pass
+pass
+pass
+faceup Willbender
+settle
+target stack:Lightning Bolt
+settle
+target p1
+settle
+life 0 20
+life 1 17
+=== turned face up under split second: a special action, but Willbender's trigger can still come
+players 4
+bf 0 Island*5
+bf 1 Mountain*3
+hand 1 Sudden Shock
+hand 0 Willbender; Opt
+do
+cast Willbender
+opt face down
+settle
+pass
+cast Sudden Shock > p0
+pass
+pass
+pass
+cannot Opt
+faceup Willbender
+target stack:Sudden Shock
+settle
+target p1
+settle
+life 0 20
+life 1 18
+=== Backslide turns a face-up morph creature down again; its counters and damage stay
+players 4
+bf 0 Exalted Angel !p1; Island*2; Plains*4
+hand 0 Backslide
+do
+pt Exalted Angel 5/6
+cast Backslide > Exalted Angel
+settle
+pt down:Exalted Angel 3/3
+isnt down:Exalted Angel Flying
+faceup Exalted Angel
+pt Exalted Angel 5/6
+=== Hooded Hydra turned up: as it is turned up, five counters; no enters replacement
+players 4
+bf 0 Forest*8
+hand 0 Hooded Hydra
+do
+cast Hooded Hydra
+opt face down
+settle
+faceup Hooded Hydra
+on Hooded Hydra +1/+1 5
+pt Hooded Hydra 5/5
+=== a face-down creature that dies is revealed: its dies trigger is not of a face-down creature
+players 4
+bf 0 Forest*3; Mountain*4
+hand 0 Hooded Hydra; Shock
+do
+cast Hooded Hydra
+opt face down
+settle
+cast Shock > down:Hooded Hydra
+settle
+zone gy 0 Hooded Hydra; Shock
+count 0 Snake 0
+stack 0
+=== Ixidron turns the others down: a card without morph cannot be turned up by its owner
+players 4
+bf 0 Grizzly Bears; Exalted Angel; Plains*4; Island*5
+hand 0 Ixidron
+do
+cast Ixidron
+settle
+pt Ixidron 2/2
+pt down:Grizzly Bears 2/2
+refuse faceup Grizzly Bears
+faceup Exalted Angel
+pt Exalted Angel 4/5
+pt Ixidron 1/1
+=== Break Open turns up a face-down creature
+players 4
+bf 0 Mountain*2; Plains*3
+bf 1 Island*3
+hand 1 Hooded Hydra
+hand 0 Break Open
+at 2 1 Main1
+do
+cast Hooded Hydra
+settle
+pass
+pass
+pass
+cast Break Open > down:Hooded Hydra
+settle
+pt Hooded Hydra 5/5
+on Hooded Hydra +1/+1 5
+=== a copy of a face-down creature is a 2/2 without a name, face up
+players 4
+bf 0 Plains*3; Island*4
+hand 0 Exalted Angel; Clone
+do
+cast Exalted Angel
+opt face down
+settle
+cast Clone
+settle
+cards down:Exalted Angel
+settle
+count 0 Clone 0
+refuse faceup Clone
+=== Kadena: the first face-down spell of the turn costs nothing, and a card is drawn as it enters
+players 4
+commander
+cmd 0 Kadena, Slinking Sorcerer
+bf 0 Forest*2; Island*2; Swamp*2
+hand 0 Willbender
+do
+cast Kadena, Slinking Sorcerer
+settle
+cast Willbender
+taps 0 4
+settle
+size hand 0 1
+=== Vesuvan Shapeshifter turned up as a copy has the copied creature's abilities and turns down by its own
+players 4
+bf 0 Island*5; Colossal Dreadmaw
+hand 0 Vesuvan Shapeshifter
+do
+cast Vesuvan Shapeshifter
+opt face down
+settle
+faceup Vesuvan Shapeshifter
+cards Colossal Dreadmaw
+pt Colossal Dreadmaw~2 6/6
+is Colossal Dreadmaw~2 Trample
+until 5.Upkeep
+settle
+y
+settle
+pt down:Vesuvan Shapeshifter 2/2
+=== Deathmist Raptor megamorph: turned up for the cost has a counter; returns face down it can be turned up
+players 4
+bf 0 Forest*8
+hand 0 Deathmist Raptor
+do
+cast Deathmist Raptor
+opt face down
+settle
+faceup Deathmist Raptor
+on Deathmist Raptor +1/+1 1
+pt Deathmist Raptor 4/4
+=== Dermoplasm turned up puts a morph creature from hand face up, and returns
+players 4
+bf 0 Island*8
+hand 0 Dermoplasm; Exalted Angel
+do
+cast Dermoplasm
+opt face down
+settle
+faceup Dermoplasm
+settle
+cards Exalted Angel
+settle
+count 0 Exalted Angel 1
+pt Exalted Angel 4/5
+zone hand 0 Dermoplasm
+=== Gift of Doom turned face up is an Aura and attaches to a creature
+players 4
+bf 0 Swamp*3; Grizzly Bears; Memnite
+hand 0 Gift of Doom
+do
+cast Gift of Doom
+settle
+faceup Gift of Doom
+cards Memnite
+cards Grizzly Bears
+zone gy 0 Memnite
+attached Gift of Doom to Grizzly Bears
+is Grizzly Bears Indestructible
+stack 0
+=== Kheru Spellsnatcher turned up in response to a spell: exiled, cast for nothing any time
+players 4
+bf 0 Island*9
+bf 1 Forest*2
+hand 1 Grizzly Bears
+hand 0 Kheru Spellsnatcher
+do
+cast Kheru Spellsnatcher
+opt face down
+settle
+until 2.Main1
+cast Grizzly Bears
+pass
+pass
+pass
+faceup Kheru Spellsnatcher
+settle
+target stack:Grizzly Bears
+settle
+zone exile Grizzly Bears
+until 5.Main1
+cast Grizzly Bears
+taps 0 0
+settle
+count 0 Grizzly Bears 1
+=== phased out or stolen: a stolen face-down creature is looked at and turned up by its new controller
+players 4
+bf 0 Island*3
+hand 0 Willbender
+bf 1 Island*6
+hand 1 Control Magic
+do
+cast Willbender
+opt face down
+settle
+until 2.Main1
+cast Control Magic > down:Willbender
+settle
+until 6.Main1
+faceup Willbender
+count 1 Willbender 1
+pt Willbender 1/2
+taps 1 2
+=== Humility and morph: a face-down creature without abilities may still be turned up, morph works from the card
+players 4
+bf 0 Plains*7; Humility
+hand 0 Exalted Angel
+do
+cast Exalted Angel
+opt face down
+settle
+pt down:Exalted Angel 1/1
+faceup Exalted Angel
+pt Exalted Angel 1/1
+isnt Exalted Angel Flying

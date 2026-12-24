@@ -11,6 +11,19 @@ use crate::events::Event;
 
 /// The players for whom `event`, after `earlier` in its batch, is a random action, once for each action it begins.
 pub(super) fn r120_random_actions(earlier: &[Event], event: &Event) -> Vec<PlayerId> {
+    // Asked for by the few events that count: a search back for each event of a long batch is quadratic.
+    if !matches!(
+        event,
+        Event::DieRolled { .. } | Event::CoinFlipped { .. } | Event::CardDiscarded { .. }
+    ) {
+        return match event {
+            Event::SpellCast {
+                player, choices, ..
+            } => announced(*player, choices),
+            Event::AbilityPutOnStack(put) => announced(put.controller, &put.choices),
+            _ => Vec::new(),
+        };
+    }
     // A step of a resolution ends one instruction.
     let from = earlier
         .iter()
@@ -45,10 +58,6 @@ pub(super) fn r120_random_actions(earlier: &[Event], event: &Event) -> Vec<Playe
                 .into_iter()
                 .collect()
         }
-        Event::SpellCast {
-            player, choices, ..
-        } => announced(*player, choices),
-        Event::AbilityPutOnStack(put) => announced(put.controller, &put.choices),
         _ => Vec::new(),
     }
 }

@@ -14,6 +14,8 @@ use serde_json::{Value, json};
 pub fn texts(first: &Ability, second: &Ability) -> Vec<String> {
     let mut texts = fight_texts(first, second);
     texts.extend(fight_texts(second, first));
+    texts.extend(super::clread11_fights::clread11_fight_texts(first, second));
+    texts.extend(super::clread11_fights::clread11_fight_texts(second, first));
     texts.extend(shield_texts(first, second));
     texts.extend(super::fix32_pairs::damage_to_player_or_permanent(
         first, second,
@@ -172,7 +174,7 @@ fn and_its_controller(body: &str) -> Option<String> {
 }
 
 /// Whether the targets and effects of `dealt` are those of `named` with the event's creature named as the dealer.
-fn same_but_dealer(named: &Ability, dealt: &Ability) -> bool {
+pub(super) fn same_but_dealer(named: &Ability, dealt: &Ability) -> bool {
     let body = |ability: &Ability| json!([ability.targets(), ability.effects()]);
     let mut renamed = body(named);
     rename(&mut renamed);

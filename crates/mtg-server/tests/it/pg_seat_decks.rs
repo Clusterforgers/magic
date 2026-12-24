@@ -1,4 +1,4 @@
-//! Goal: on Postgres an account plays one of its stored decks: it chooses it at creation, when joining and later by token or session, the table is told the deck's name, format and a count of manual cards and never a card, another account's deck is the 404 of a deck nobody has, an illegal deck (banned, wrong size, a command zone at a Normal table, off identity) is taken with its warnings counted to every seat and listed to its owner and its game starts, a deck with no playable card is the one refused, a card its owner plays by hand makes the table one played by hand and the recipe names it, the recipe names the decks at the start with the fingerprint of their cards, a started game survives the deletion of its stored decks and resumes with the same decks and state, a start whose recipe cannot be stored is refused and tried again, and a table with a deck played by hand lists as one, stores that when it starts and resumes as one after a restart, and the printing a deck line chose is the printing of the cards in the game's views (a line with none leaves it out, a built-in deck has none) and in the recipe, and the same after a restart.
+//! Goal: on Postgres an account plays one of its stored decks: it chooses it at creation, when joining and later by token or session, the table is told the deck's name, format and a count of manual cards and never a card, another account's deck is the 404 of a deck nobody has, an illegal deck (banned, wrong size, a command zone at a Normal table, off identity) is taken with its warnings counted to every seat and listed to its owner and its game starts, a deck with no playable card is the one refused, a card its owner plays by hand makes the table one played by hand and the recipe names it, the recipe names the decks at the start with the fingerprint of their cards, a started game survives the deletion of its stored decks and resumes with the same decks and state, a start whose recipe cannot be stored is refused and tried again, and a table with a deck played by hand lists as one, stores that when it starts and resumes as one after a restart, and the printing a deck line chose is the printing of the cards in the game's views (a line with none leaves it out, a built-in deck has none) and in the recipe, and the same after a restart, and a deck still being read when the host gives the seat to another player is refused.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::net;
@@ -837,4 +837,35 @@ async fn the_art_an_account_prefers_names_the_cards_whose_line_chose_none(pool: 
         let wanted = (object.name == "Forest").then(|| printing("Forest"));
         assert_eq!(identity.printing_id, wanted, "{}", object.name);
     }
+}
+
+#[sqlx::test(migrations = false)]
+async fn a_deck_read_too_late_stays_off_the_seat_of_the_next_player(pool: PgPool) {
+    let server = start(&pool).await;
+    let ann = register(server.addr, "Ann", PASSWORD).await;
+    let bo = register(server.addr, "Bob", PASSWORD).await;
+    let cy = register(server.addr, "Cyd", PASSWORD).await;
+    let own = store(&server, &bo, &bears()).await;
+    let game = create(&server, &ann, "mono-red").await;
+    let join = format!("/api/games/{game}/join");
+    assert_eq!(bo.post(server.addr, &join, "{}").await.status, 200);
+
+    let mut lock = pool.begin().await.unwrap();
+    sqlx::query("LOCK TABLE decks IN ACCESS EXCLUSIVE MODE")
+        .execute(&mut *lock)
+        .await
+        .unwrap();
+    let change = async {
+        // The deck waits for the lock while the seat changes hands.
+        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+        let release = format!("/api/games/{game}/seats/1/release");
+        assert_eq!(ann.post(server.addr, &release, "").await.status, 204);
+        let reply = cy.post(server.addr, &join, "{}").await;
+        assert_eq!(reply.json()["seat"], 1, "{}", reply.text());
+        lock.commit().await.unwrap();
+    };
+    let (chosen, ()) = tokio::join!(choose(&server, &bo, &game, 1, &own), change);
+    let page = ann.get(server.addr, &format!("/api/games/{game}")).await;
+    assert!(!page.text().contains("Beasts and Bears"), "{}", page.text());
+    assert_eq!(chosen.status, 404, "{}", chosen.text());
 }

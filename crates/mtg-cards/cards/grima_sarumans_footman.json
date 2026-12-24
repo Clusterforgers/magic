@@ -13,42 +13,17 @@
             "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "who": "Triggering",
                   "filter": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }],
                   "as": "found",
-                  "revealed_as": "revealed2"
+                  "exiled_as": "exiled"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_moved3" } },
-              { "Exile": { "what": { "Bound": "revealed2" }, "as": "rest_moved4" } },
-              {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      { "Is": { "Bound": "found_moved3" } },
-                      { "In": "Exile" }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked5"
-                }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked5" }, "free": true } },
+              { "CastFromZone": { "what": { "Bound": "found" }, "free": true } },
               {
                 "Move": {
-                  "what": {
-                    "Each": [
-                      {
-                        "AnyOf": [
-                          { "Is": { "Bound": "rest_moved4" } },
-                          { "Is": { "Bound": "found_moved3" } }
-                        ]
-                      },
-                      { "In": "Exile" }
-                    ]
-                  },
+                  "what": { "Bound": "exiled" },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               }

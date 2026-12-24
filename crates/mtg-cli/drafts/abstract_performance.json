@@ -36,6 +36,7 @@
                     ],
                     [
                       { "Move": { "what": { "Bound": "up" }, "to": "Graveyard" } },
+                      { "LookAtFaceDown": { "what": { "Bound": "down" } } },
                       {
                         "Choose": {
                           "from": {

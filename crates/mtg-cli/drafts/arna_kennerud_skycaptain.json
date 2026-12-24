@@ -19,7 +19,33 @@
               { "MultiplyCounters": { "on": "Triggering" } },
               {
                 "RepeatEach": {
-                  "over": { "Each": [{ "Not": "Token" }, { "AttachedTo": "Triggering" }] },
+                  "over": {
+                    "Each": [
+                      { "Not": "Token" },
+                      { "AttachedTo": "Triggering" },
+                      { "Subtype": "Aura" }
+                    ]
+                  },
+                  "as": "attachment",
+                  "effects": [
+                    {
+                      "R6602CreateAttached": {
+                        "token": { "CopyOf": { "of": { "Bound": "attachment" } } },
+                        "to": "Triggering"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": {
+                    "Each": [
+                      { "Not": "Token" },
+                      { "AttachedTo": "Triggering" },
+                      { "Not": { "Subtype": "Aura" } }
+                    ]
+                  },
                   "as": "attachment",
                   "effects": [
                     {

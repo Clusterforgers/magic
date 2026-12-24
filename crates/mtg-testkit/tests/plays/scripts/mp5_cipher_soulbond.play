@@ -1,0 +1,261 @@
+=== cipher: the card is exiled encoded, a copy is cast on each combat damage to a player
+players 4
+bf 0 Island*2; Memnite
+hand 0 Hidden Strings
+do
+cast Hidden Strings
+target Memnite
+target Island
+settle
+opt Untap
+opt Untap
+cards Memnite
+settle
+zone exile Hidden Strings
+until Att
+attack Memnite>1
+until Dmg
+settle
+y
+target Island
+target Memnite
+settle
+opt Untap
+opt Untap
+settle
+untapped Memnite
+zone exile Hidden Strings
+until 5.Att
+attack Memnite>1
+until Dmg
+stack 1
+settle
+n
+settle
+life 1 18
+zone exile Hidden Strings
+=== cipher on a double striker: a copy for each damage, none of them encoded again
+players 4
+bf 0 Island*6; Fencing Ace; Memnite
+hand 0 Stolen Identity
+do
+cast Stolen Identity > Memnite
+settle
+cards Fencing Ace
+settle
+zone exile Stolen Identity
+until Att
+attack Fencing Ace>1
+until First
+settle
+y
+target Memnite
+settle
+count 0 Memnite 3
+until Dmg
+settle
+y
+target Memnite
+settle
+count 0 Memnite 4
+zone exile Stolen Identity
+=== the encoded creature changes hands: its new controller may cast the copy
+players 4
+bf 0 Island*2; Memnite
+hand 0 Hidden Strings
+bf 1 Mountain*3
+hand 1 Threaten
+do
+cast Hidden Strings
+target Memnite
+target Island
+settle
+opt Untap
+opt Untap
+cards Memnite
+settle
+until 2.Main1
+cast Threaten > Memnite
+settle
+until Att
+attack Memnite>2
+until Dmg
+stack 1
+settle
+ask yes-no 1
+=== a countered cipher spell is not exiled
+players 4
+bf 0 Island*2; Memnite
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Hidden Strings
+do
+cast Hidden Strings > Memnite | Island@0
+pass
+cast Counterspell > stack:Hidden Strings
+settle
+zone gy 0 Hidden Strings
+=== soulbond: paired as one enters, the partner has the ability too
+players 4
+bf 0 Island*3; Memnite
+bf 1 Island*4
+hand 0 Tandem Lookout
+do
+cast Tandem Lookout
+settle
+y
+size hand 0 0
+until Att
+attack Memnite>1
+until Main2
+size hand 0 1
+=== soulbond: another creature enters while one is unpaired; the pair ends as the partner dies
+players 4
+bf 0 Tandem Lookout; Memnite; Swamp*2
+hand 0 Ornithopter; Cut Down
+do
+cast Ornithopter
+settle
+y
+settle
+cast Cut Down > Ornithopter
+settle
+until Att
+attack Tandem Lookout>1; Memnite>1
+until Main2
+size hand 0 0
+life 1 17
+=== Mirage Phalanx paired: a token at the beginning of combat for each, without soulbond, exiled at end of combat
+players 4
+bf 0 Mountain*6; Memnite
+hand 0 Mirage Phalanx
+do
+cast Mirage Phalanx
+settle
+y
+settle
+until Begin
+order 0,1
+settle
+count 0 Memnite 2
+count 0 Mirage Phalanx 2
+is Memnite~2 Haste
+until EndC
+order 0,1
+settle
+count 0 Memnite 1
+count 0 Mirage Phalanx 1
+=== level up: the counters, the size and the abilities; a level up is a sorcery's time
+players 4
+bf 0 Student of Warfare; Plains*8
+do
+act Student of Warfare
+cannot Student of Warfare
+settle
+act Student of Warfare
+settle
+pt Student of Warfare 3/3
+is Student of Warfare FirstStrike
+act Student of Warfare
+settle
+on Student of Warfare level 3
+=== a clone of a levelled creature has no level counters
+players 4
+bf 0 Student of Warfare; Plains*2; Island*4
+hand 0 Clone
+do
+act Student of Warfare
+settle
+act Student of Warfare
+settle
+cast Clone
+settle
+cards Student of Warfare
+settle
+pt Student of Warfare~1 3/3
+pt Student of Warfare~2 1/1
+=== level counters doubled and proliferated
+players 4
+bf 0 Student of Warfare; Plains; Doubling Season
+do
+act Student of Warfare
+settle
+pt Student of Warfare 3/3
+=== a base size set later than the level: Turn to Frog wins, the lord adds
+players 4
+bf 0 Student of Warfare; Plains*2; Island*2
+hand 0 Turn to Frog
+do
+act Student of Warfare
+settle
+act Student of Warfare
+settle
+pt Student of Warfare 3/3
+cast Turn to Frog > Student of Warfare
+settle
+pt Student of Warfare 1/1
+isnt Student of Warfare FirstStrike
+cannot Student of Warfare
+=== a level reached after a size was set: the level's size is of the creature's own text, the set size stays
+players 4
+bf 0 Student of Warfare; Plains*2; Godhead of Awe
+do
+act Student of Warfare
+settle
+act Student of Warfare
+settle
+pt Student of Warfare 1/1
+is Student of Warfare FirstStrike
+=== Lighthouse Chronologist at level seven: an extra turn after each opponent's
+players 4
+bf 0 Lighthouse Chronologist; Island*7
+do
+act Lighthouse Chronologist
+settle
+act Lighthouse Chronologist
+settle
+act Lighthouse Chronologist
+settle
+act Lighthouse Chronologist
+settle
+act Lighthouse Chronologist
+settle
+act Lighthouse Chronologist
+settle
+act Lighthouse Chronologist
+settle
+pt Lighthouse Chronologist 3/5
+until End
+settle
+stack 0
+until 2.End
+settle
+until 3.Main1
+turn 3 0
+until 3.End
+until 4.Main1
+turn 4 2
+=== Echo Mage at level four copies a spell twice
+players 4
+bf 0 Echo Mage; Island*10; Mountain
+hand 0 Lightning Bolt
+do
+act Echo Mage
+settle
+act Echo Mage
+settle
+act Echo Mage
+settle
+act Echo Mage
+settle
+pt Echo Mage 2/5
+cast Lightning Bolt > p1
+act Echo Mage > stack:Lightning Bolt
+settle
+y
+target p2
+settle
+n
+settle
+life 1 14
+life 2 17

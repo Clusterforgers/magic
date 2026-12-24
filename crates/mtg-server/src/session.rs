@@ -48,7 +48,8 @@ const TOO_BIG: Goodbye = Goodbye::new(1009, "message too big");
 const RATE_LIMITED: Goodbye = Goodbye::new(1008, "rate limit exceeded");
 const TOO_MANY_BAD: Goodbye = Goodbye::new(1008, "too many malformed messages");
 const JOIN_TIMEOUT: Goodbye = Goodbye::new(1008, "no join in time");
-const IDLE: Goodbye = Goodbye::new(1008, "no answer to ping");
+/// The connection went quiet (a sleeping laptop, a lost network), so the client may come back.
+const IDLE: Goodbye = Goodbye::new(1013, "no answer to ping; reconnect");
 const INTERNAL: Goodbye = Goodbye::new(1011, "internal error");
 const TOO_SLOW: Goodbye = Goodbye::new(1013, "too slow; reconnect");
 /// Application code: another connection took this seat, so do not reconnect on your own.

@@ -55,15 +55,13 @@
             "targets": [{ "what": "Opponent" }],
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "who": { "Target": 0 },
                   "filter": [{ "Type": "Land" }],
                   "as": "found",
-                  "revealed_as": "revealed2"
+                  "exiled_as": "exiled"
                 }
-              },
-              { "Exile": { "what": { "Bound": "found" } } },
-              { "Exile": { "what": { "Bound": "revealed2" } } }
+              }
             ]
           }
         }

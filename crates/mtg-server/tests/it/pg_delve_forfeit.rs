@@ -283,3 +283,27 @@ async fn retreating_with_the_last_heart_ends_the_run_in_defeat(pool: PgPool) {
     let more = act(&server, &id, &host, json!({"kind": "retreat"})).await;
     assert_eq!(more.status, 409, "a lost run has no fight to leave");
 }
+
+#[sqlx::test(migrations = false)]
+async fn a_refused_action_never_leaves_a_fight_game_nobody_knows(pool: PgPool) {
+    let server = pg_commander::start(&pool).await;
+    let host = register(server.addr, "hostess", PASSWORD).await;
+    let stranger = register(server.addr, "stranger", PASSWORD).await;
+    let (id, game) = fight_run(&server, &host, None).await;
+    // The table is lost, so the next request of the run makes the fight again.
+    server
+        .registry
+        .sweep(Instant::now() + Duration::from_hours(2))
+        .await;
+    for who in [&stranger, &host] {
+        let refused = act(&server, &id, who, json!({"kind": "start"})).await;
+        assert!((400..500).contains(&refused.status), "{}", refused.text());
+    }
+    let view = read(&server, &id, &host).await;
+    assert_ne!(game_of(&view), game);
+    let open: Vec<String> = sqlx::query_scalar("SELECT id::text FROM games WHERE status = 'lobby'")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(open, [game_of(&view)], "one table for the fight");
+}

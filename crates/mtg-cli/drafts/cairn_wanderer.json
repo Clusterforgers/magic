@@ -11,20 +11,28 @@
         {
           "Static": {
             "affected": "This",
-            "mods": [{ "AddKeyword": "Flying" }],
-            "condition": {
-              "Compare": {
-                "left": {
-                  "Count": [
-                    { "Type": "Creature" },
-                    { "In": "Graveyard" },
-                    { "HasKeyword": "Flying" }
+            "mods": [
+              {
+                "KeywordsOf": {
+                  "from": { "Each": [{ "Type": "Creature" }, { "In": "Graveyard" }] },
+                  "keywords": [
+                    "Flying",
+                    "Fear",
+                    "FirstStrike",
+                    "DoubleStrike",
+                    "Deathtouch",
+                    "Haste",
+                    { "Landwalk": [] },
+                    "Lifelink",
+                    { "Protection": [] },
+                    "Reach",
+                    "Trample",
+                    "Shroud",
+                    "Vigilance"
                   ]
-                },
-                "op": "Ge",
-                "right": 1
+                }
               }
-            }
+            ]
           }
         }
       ]

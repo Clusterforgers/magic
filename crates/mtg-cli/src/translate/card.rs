@@ -601,13 +601,3 @@ fn reason(message: &str) -> String {
         .take(60)
         .collect()
 }
-
-/// The event or mode a line of a face names, for a gap's name.
-pub fn line_name(body: &str) -> String {
-    let params = Params::parse(body);
-    ["Mode", "Event", "SP", "AB", "DB"]
-        .iter()
-        .find_map(|key| params.get(key))
-        .unwrap_or("?")
-        .to_owned()
-}

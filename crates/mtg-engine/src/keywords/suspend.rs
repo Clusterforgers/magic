@@ -5,14 +5,13 @@
 //! gains haste until you lose control of the spell or the permanent it becomes."
 //!
 //! The special action is not an ability: `priority.rs` offers it (`PriorityAction::Suspend`) and `announce/suspend.rs`
-//! pays for it. The keyword adds the two triggers, which work from exile, and a static ability that gives a creature
-//! cast this way haste while its owner controls it.
+//! pays for it. The keyword adds the two triggers, which work from exile; the haste is an effect of the casting
+//! (`r372_suspend.rs`).
 
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
-use mtg_cards::modify::Modification;
-use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
+use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::{Step, TriggerPattern};
 use mtg_cards::value::{Amount, CastWay, Cmp, Condition, CounterKind};
 
@@ -66,7 +65,7 @@ impl KeywordRules for Suspend {
                     what: Selector::this(),
                     counter: Some(time_counter()),
                 },
-                intervening_if: Some(time_counters(Cmp::Eq, 0)),
+                intervening_if: Some(Condition::AtTrigger(Box::new(time_counters(Cmp::Eq, 0)))),
                 limit: None,
                 from: ZoneKind::Exile,
                 targets: Vec::new(),
@@ -86,35 +85,19 @@ impl KeywordRules for Suspend {
                     must: false,
                 }],
             },
-            Ability::Static {
-                affected: Ref::This,
-                mods: vec![Modification::AddKeyword(Keyword::Haste)],
-                condition: Some(Condition::All(vec![
-                    Condition::CastWith(CastWay::Suspend),
-                    Condition::Matches {
-                        subject: Ref::This,
-                        selector: Selector(vec![
-                            Pred::ControlledBy(Ref::You),
-                            Pred::OwnedBy(Ref::You),
-                        ]),
-                    },
-                ])),
-                defining: false,
-                from: ZoneKind::Battlefield,
-            },
         ]
     }
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: Suspend adds the upkeep trigger and the trigger of the last counter that work from exile, and the haste of a creature cast this way that works on the battlefield, and no other keyword adds them.
+    //! Goal: Suspend adds the upkeep trigger and the trigger of the last counter, which work from exile, and no other keyword adds them.
     use mtg_cards::cost::Cost;
 
     use super::*;
 
     #[test]
-    fn suspend_adds_two_triggers_from_exile_and_a_static_of_haste() {
+    fn suspend_adds_two_triggers_from_exile() {
         let keyword = Keyword::Suspend {
             time: 3,
             cost: Cost::mana("{R}".parse().unwrap()),
@@ -129,10 +112,6 @@ mod tests {
                 },
                 Ability::Triggered {
                     from: ZoneKind::Exile,
-                    ..
-                },
-                Ability::Static {
-                    from: ZoneKind::Battlefield,
                     ..
                 }
             ]

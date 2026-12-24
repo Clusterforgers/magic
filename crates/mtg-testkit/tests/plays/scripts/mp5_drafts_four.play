@@ -1,0 +1,456 @@
+=== Knight-Errant of Eos: the mana value it may take counts the creatures that convoked it
+players 4
+bf 0 Plains*3; Memnite; Grizzly Bears
+lib 0 Hill Giant; Young Wolf; Ornithopter; Forest*7
+hand 0 Knight-Errant of Eos
+do
+cast Knight-Errant of Eos
+settle
+cards Young Wolf; Ornithopter
+settle
+zone hand 0 Young Wolf; Ornithopter
+=== Hoarding Broodlord: the card it exiled is cast from exile with convoke
+players 4
+bf 0 Swamp*5; Memnite*3; Grizzly Bears
+hand 0 Hoarding Broodlord
+lib 0 Ulamog's Crusher; Forest*6
+do
+cast Hoarding Broodlord
+settle
+cards Ulamog's Crusher
+settle
+until 5.Main1
+cast Ulamog's Crusher
+settle
+count 0 Ulamog's Crusher 1
+=== Molten Note by flashback: the damage is the eight mana spent, not the X
+players 4
+bf 0 Mountain*7; Plains; Memnite !t
+bf 1 Ulamog's Crusher
+gy 0 Molten Note
+do
+cast Molten Note > Ulamog's Crusher
+settle
+count 1 Ulamog's Crusher 0
+untapped Memnite
+zone exile Molten Note
+=== Molten Note under a reduction: seven mana spent, seven damage
+players 4
+bf 0 Goblin Electromancer; Mountain*6; Plains
+bf 1 Ulamog's Crusher
+gy 0 Molten Note
+do
+cast Molten Note > Ulamog's Crusher
+settle
+damaged Ulamog's Crusher 7
+=== Nibelheim Aflame from the graveyard: the hand goes, four cards come, and the creature it named stays
+players 4
+bf 0 Mountain*7; Hill Giant
+bf 1 Grizzly Bears
+gy 0 Nibelheim Aflame
+hand 0 Memnite
+do
+cast Nibelheim Aflame > Hill Giant
+settle
+count 1 Grizzly Bears 0
+count 0 Hill Giant 1
+size hand 0 4
+=== Recursive Recruitment by flashback: a counter for every three cards in the graveyard
+players 4
+bf 0 Island*8; Swamp
+gy 0 Recursive Recruitment; Forest*6
+do
+cast Recursive Recruitment
+settle
+pt Cadet 4/4
+count 0 Cadet 2
+=== Tidings of War from the graveyard amasses three, not one and three
+players 4
+bf 0 Mountain*4
+gy 0 Tidings of War
+do
+cast Tidings of War
+settle
+pt Goblin Army 3/3
+count 0 Goblin Army 1
+=== From Father to Son by flashback: the Vehicle comes onto the battlefield
+players 4
+bf 0 Plains*7
+gy 0 From Father to Son
+lib 0 Forest; Smuggler's Copter; Forest*4
+do
+cast From Father to Son
+settle
+cards Smuggler's Copter
+settle
+count 0 Smuggler's Copter 1
+=== Ghoulcaller's Harvest: half the creature cards, rounded up, counted as it resolves
+players 4
+bf 0 Swamp*3; Forest*2
+gy 0 Ghoulcaller's Harvest; Memnite; Hill Giant; Grizzly Bears
+do
+cast Ghoulcaller's Harvest
+settle
+count 0 Zombie 2
+is Zombie Decayed
+=== Parallel Evolution copies every creature token for its controller
+players 4
+bf 0 Forest*5; Plains*4; Mountain
+hand 0 Raise the Alarm; Parallel Evolution
+do
+cast Raise the Alarm
+settle
+cast Parallel Evolution
+settle
+count 0 Soldier 4
+=== Spectacular Showdown overloaded: a counter on each creature, each goaded
+players 4
+bf 0 Mountain*8; Memnite
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Spectacular Showdown
+do
+cast Spectacular Showdown
+settle
+opt Overload
+settle
+is Memnite DoubleStrike
+is Grizzly Bears DoubleStrike
+is Hill Giant DoubleStrike
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2
+=== Spectacular Showdown under Solemnity: no counter is put, so nothing is goaded
+players 4
+bf 0 Mountain*2; Solemnity
+bf 1 Grizzly Bears
+hand 0 Spectacular Showdown
+do
+cast Spectacular Showdown > Grizzly Bears
+settle
+isnt Grizzly Bears DoubleStrike
+until 2.Main2
+=== Shriveling Rot entwined: a creature dealt damage is destroyed, and its toughness is lost as life
+players 4
+bf 0 Swamp*7; Mountain
+bf 1 Colossal Dreadmaw
+hand 0 Shriveling Rot; Shock
+do
+cast Shriveling Rot
+costs 0
+settle
+cast Shock > Colossal Dreadmaw
+settle
+count 1 Colossal Dreadmaw 0
+life 1 14
+=== Reweave spliced onto an Arcane spell: the permanent changes for another of its type
+players 4
+bf 0 Island*6
+bf 1 Hill Giant
+lib 1 Forest; Memnite; Forest*4
+hand 0 Reach Through Mists; Reweave
+do
+cast Reach Through Mists
+costs 0
+target Hill Giant
+settle
+count 1 Hill Giant 0
+count 1 Memnite 1
+zone hand 0 Reweave; Forest
+=== Orvar: a spell on two of my permanents gives a copy of one
+players 4
+bf 0 Orvar, the All-Form; Forest*2; Memnite
+hand 0 Giant Growth
+do
+cast Giant Growth > Memnite
+settle
+count 0 Memnite 2
+pt Memnite 4/4
+=== Orvar discarded to an opponent's Mind Rot copies a permanent for its owner
+players 4
+bf 0 Swamp*3; Hill Giant
+hand 0 Mind Rot
+hand 1 Orvar, the All-Form
+do
+cast Mind Rot > p1
+settle
+target Hill Giant
+settle
+count 1 Hill Giant 1
+count 0 Hill Giant 1
+=== Sanctifier en-Vec: a red spell goes to exile, so does a black token's card alone
+players 4
+bf 0 Sanctifier en-Vec; Memnite
+bf 1 Mountain; Swamp*3
+hand 1 Shock; Murder
+gy 2 Hill Giant; Memnite
+do
+pass
+cast Shock > Memnite
+settle
+zone exile Shock
+zone gy 0 Memnite
+refuse cast Murder > Sanctifier en-Vec
+=== Breathkeeper Seraph paired: the partner that dies comes back at my next upkeep
+players 4
+bf 0 Plains*6; Memnite; Mountain
+hand 0 Breathkeeper Seraph; Shock
+do
+cast Breathkeeper Seraph
+settle
+y
+settle
+cast Shock > Memnite
+settle
+zone gy 0 Memnite; Shock
+y
+settle
+until 5.Upkeep
+settle
+count 0 Memnite 1
+=== Cairn Wanderer has what the creature cards in all graveyards have, protection and landwalk included
+players 4
+bf 0 Cairn Wanderer
+gy 1 White Knight; Serra Angel; Bog Wraith; Shock
+do
+is Cairn Wanderer Flying
+is Cairn Wanderer Vigilance
+is Cairn Wanderer FirstStrike
+isnt Cairn Wanderer Trample
+isnt Cairn Wanderer Haste
+=== Gorgon Recluse by madness: the creature it fights is destroyed at end of combat
+players 4
+bf 0 Gorgon Recluse
+bf 1 Colossal Dreadmaw
+do
+until Att
+attack Gorgon Recluse>1
+until Blk
+block Colossal Dreadmaw>Gorgon Recluse
+until Main2
+count 1 Colossal Dreadmaw 0
+count 0 Gorgon Recluse 0
+=== Prosperous Thief: two Ninjas and Rogues that hit two players make a Treasure for each player
+players 4
+bf 0 Prosperous Thief; Looter il-Kor; Moon-Circuit Hacker
+do
+until Att
+attack Prosperous Thief>1; Moon-Circuit Hacker>1; Looter il-Kor>2
+until Dmg
+order 0,1,2,3
+settle
+y
+settle
+count 0 Treasure 2
+=== Moon-Circuit Hacker by ninjutsu: entered this turn, no discard
+players 4
+bf 0 Memnite; Island
+hand 0 Moon-Circuit Hacker
+do
+until Att
+attack Memnite>1
+until Blk
+act Moon-Circuit Hacker
+settle
+until Dmg
+settle
+y
+settle
+size hand 0 2
+=== Ravenous Tyrannosaurus: the excess of its attack damage goes to the controller of the creature
+players 4
+bf 0 Ravenous Tyrannosaurus
+bf 1 Grizzly Bears
+do
+until Att
+attack Ravenous Tyrannosaurus>2
+target Grizzly Bears
+settle
+life 1 16
+count 1 Grizzly Bears 0
+=== Spirit Flare: the flashback cost asks for mana and life, and a tapped creature is no target
+players 4
+bf 0 Plains*2; Hill Giant; Memnite
+bf 1 Grizzly Bears
+gy 0 Spirit Flare
+do
+until 2.Att
+attack Grizzly Bears>0
+pass
+pass
+pass
+cast Spirit Flare
+target Hill Giant
+target Grizzly Bears
+settle
+life 0 17
+tapped Hill Giant
+count 1 Grizzly Bears 0
+zone exile Spirit Flare
+=== Snort: only the opponents who discarded are dealt five
+players 4
+bf 0 Mountain*6
+hand 1 Memnite
+hand 2 Shock
+gy 0 Snort
+do
+cast Snort
+settle
+n
+y
+n
+n
+settle
+life 1 15
+life 2 20
+size hand 1 5
+zone exile Snort
+=== Sorceress's Schemes takes back an exiled card with flashback, itself never
+players 4
+bf 0 Mountain*5
+gy 0 Sorceress's Schemes; Think Twice
+do
+cast Sorceress's Schemes
+refuse target Sorceress's Schemes
+target Think Twice
+settle
+zone hand 0 Think Twice
+zone exile Sorceress's Schemes
+=== Traitor's Clutch by flashback: black, shadow, and only shadow blocks it
+players 4
+bf 0 Swamp*2; Memnite
+bf 1 Grizzly Bears
+gy 0 Traitor's Clutch
+do
+cast Traitor's Clutch > Memnite
+settle
+is Memnite Shadow
+pt Memnite 2/1
+until Main2
+=== Stream of Thought replicated once: eight cards milled, up to eight shuffled back
+players 4
+bf 0 Island*5
+gy 0 Memnite; Forest*5
+hand 0 Stream of Thought
+do
+cast Stream of Thought
+num 1
+target p0
+stack 2
+settle
+n
+settle
+cards Memnite; Forest*3
+settle
+cards Forest*4
+settle
+size hand 0 0
+zone gy 0 Forest*6; Stream of Thought
+=== Malignant Growth: the growth counters draw and hurt the opponent whose draw step it is
+players 4
+bf 0 Malignant Growth; Forest*2
+do
+until 5.Upkeep
+order 0,1
+settle
+y
+settle
+until 6.Main1
+life 1 19
+size hand 1 3
+=== Thada Adel: the artifact found may be played this turn, paid as printed
+players 4
+bf 0 Thada Adel, Acquisitor; Island*3
+lib 1 Sol Ring; Forest*6
+do
+until Att
+attack Thada Adel, Acquisitor>1
+until Dmg
+settle
+cards Sol Ring
+settle
+until Main2
+cast Sol Ring
+settle
+count 0 Sol Ring 1
+=== Bitter Ordeal under gravestorm: a copy for each permanent put into a graveyard this turn
+players 4
+bf 0 Swamp*3; Mountain*2; Memnite; Ornithopter
+hand 0 Shock*2; Bitter Ordeal
+do
+cast Shock > Memnite
+settle
+cast Shock > Ornithopter
+settle
+cast Bitter Ordeal > p1
+stack 2
+settle
+y
+target p2
+settle
+n
+stack 3
+settle
+cards Forest
+settle
+cards Forest
+settle
+cards Forest
+settle
+zone exile Forest*3
+stack 0
+=== Autumn Willow: the player named may target it, no other
+players 4
+bf 0 Autumn Willow; Forest
+bf 1 Mountain
+bf 2 Mountain
+hand 1 Shock
+hand 2 Shock
+do
+act Autumn Willow
+target p1
+settle
+pass
+cast Shock > Autumn Willow
+settle
+damaged Autumn Willow 2
+pass
+pass
+refuse cast Shock > Autumn Willow
+=== Ritual of Subdual: a Forest gives colourless, so a green spell cannot be paid
+players 4
+bf 0 Ritual of Subdual; Forest*2
+hand 0 Grizzly Bears; Mind Stone
+do
+cannot Grizzly Bears
+cast Mind Stone
+settle
+count 0 Mind Stone 1
+=== Regrowth cast from the graveyard is on the stack before it looks for a target
+players 4
+bf 0 Island*2; Forest*2
+gy 0 Regrowth; Memnite
+hand 0 Snapcaster Mage
+do
+cast Snapcaster Mage
+settle
+target Regrowth
+settle
+cast Regrowth
+refuse target Regrowth
+target Memnite
+settle
+zone hand 0 Memnite
+zone exile Regrowth
+=== Regrowth alone in the graveyard has no target, so it cannot be cast from there
+players 4
+bf 0 Island*2; Forest*2
+gy 0 Regrowth
+hand 0 Snapcaster Mage
+do
+cast Snapcaster Mage
+settle
+target Regrowth
+settle
+cannot Regrowth

@@ -23,21 +23,23 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } },
+              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "moved" } },
               {
                 "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [
-                    { "AddKeyword": { "CumulativeUpkeep": "{2}" } },
-                    {
-                      "GrantAbility": {
-                        "Replacement": {
-                          "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
-                          "by": { "MoveTo": "Exile" }
-                        }
-                      }
+                  "affected": { "Bound": "moved" },
+                  "mods": [{ "AddKeyword": { "CumulativeUpkeep": "{2}" } }],
+                  "duration": "Forever"
+                }
+              },
+              {
+                "Shield": {
+                  "when": {
+                    "ZoneChange": {
+                      "what": [{ "Is": { "Bound": "moved" } }],
+                      "from": "Battlefield"
                     }
-                  ],
+                  },
+                  "by": { "MoveTo": "Exile" },
                   "duration": "Forever"
                 }
               }

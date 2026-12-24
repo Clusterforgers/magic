@@ -407,7 +407,12 @@ fn declare_attackers(state: &GameState) -> Progress {
             kind: DecisionKind::DeclareAttackers(options),
         });
     }
-    if state.combat().attackers().is_empty() {
+    // With nobody attacking the step ends at once, unless an ability triggered as it began: that one resolves in this step
+    // and may still bring an attacker ("at the beginning of the declare attackers step on your next turn", CR 508.8).
+    if state.combat().attackers().is_empty()
+        && state.pending_triggers().is_empty()
+        && state.stack().is_empty()
+    {
         return Progress::Events(leave_step(state));
     }
     Progress::Events(vec![grant(state)])

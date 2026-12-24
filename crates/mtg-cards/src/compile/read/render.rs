@@ -15,6 +15,7 @@ mod c6_blk_aura;
 mod c7_untap;
 mod ce29_charm;
 mod chance;
+mod clread11_steps;
 mod compared_to_chosen;
 mod control;
 mod created;
@@ -49,6 +50,7 @@ mod multi;
 mod opponent_picks;
 mod optional_return;
 pub(super) mod oracle_only;
+pub(super) use oracle_only::clread10_until_add;
 pub(super) use oracle_only::r5522_read_whole;
 pub(super) use oracle_only::r5523_read_whole;
 pub(super) use oracle_only::{
@@ -1005,6 +1007,8 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::en1_wordings::en1_wordings(ability, written_variants, &mut texts);
     // The general rules of right drafts no other writer words (clw).
     super::clw_wordings::clw_wordings(ability, written_variants, &mut texts);
+    // Steps worded through a plain step that stands for them (clread11).
+    super::clread11_stands_for::clread11_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
@@ -2242,7 +2246,14 @@ fn digital_text(effect: &Effect) -> Option<String> {
             ))
         }
         Effect::Seek { filter, count, .. } if count.is_one() => {
-            let text = phrase_text(filter, Form::Subject)?;
+            let text = match filter.0.as_slice() {
+                // "nonland": any card but one of the type.
+                [Pred::Not(kind)] if matches!(**kind, Pred::Type(_)) => {
+                    let kind = Selector(vec![(**kind).clone()]);
+                    format!("non{}", phrase_text(&kind, Form::Subject)?)
+                }
+                _ => phrase_text(filter, Form::Subject)?,
+            };
             // Only a plain card kind reads as "a creature card"; any other filter is not worded.
             text.chars().all(|c| c.is_ascii_lowercase()).then_some(())?;
             Some(format!("seek {} {text} card", article(&text)))

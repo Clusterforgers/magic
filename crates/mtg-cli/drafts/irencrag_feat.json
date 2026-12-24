@@ -31,7 +31,7 @@
                           "unless": {
                             "Compare": {
                               "left": { "Tallied": { "who": "You", "what": "SpellsCast" } },
-                              "op": "Le",
+                              "op": "Lt",
                               "right": { "Sum": [{ "Bound": "cast" }, 1] }
                             }
                           }

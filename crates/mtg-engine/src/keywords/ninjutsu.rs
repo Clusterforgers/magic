@@ -19,7 +19,7 @@ use mtg_core::card::CardType;
 use super::KeywordRules;
 
 /// The name the card put onto the battlefield is bound to.
-const NINJA: &str = "ninja";
+pub(crate) const NINJA: &str = "ninja";
 
 /// The rules of ninjutsu.
 #[derive(Debug)]

@@ -20,16 +20,18 @@
               "CountersPut": { "what": ["Other", { "ControlledBy": "You" }], "counter": "+1/+1" }
             },
             "if": {
-              "Compare": {
-                "left": {
-                  "Tally": {
-                    "event": "PlusOneCountersPut",
-                    "who": "EachPlayer",
-                    "filter": [{ "Is": "Triggering" }]
-                  }
-                },
-                "op": "Eq",
-                "right": 1
+              "AtTrigger": {
+                "Compare": {
+                  "left": {
+                    "Tally": {
+                      "event": "PlusOneCountersPut",
+                      "who": "EachPlayer",
+                      "filter": [{ "Is": "Triggering" }]
+                    }
+                  },
+                  "op": "Eq",
+                  "right": "Triggering"
+                }
               }
             },
             "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]

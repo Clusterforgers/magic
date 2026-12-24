@@ -10,13 +10,16 @@ use serde_json::Value;
 use mtg_cards::ability::Ability;
 use mtg_cards::card::{Card, ImplStatus};
 use mtg_cards::compile::{
-    ClauseKind, Compiled, compile, either_way_pair_texts, equip_line, escalate_cost,
+    ClauseKind, Compiled, clx_says, compile, either_way_pair_texts, equip_line, escalate_cost,
     escalate_reads, forecast_lines, own_names, r304b_triple_texts, reinforce_line,
     same_written_text, static_pair_texts, written_variants,
 };
+use mtg_cards::cost::CostItem;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::load::Library;
+use mtg_cards::refs::Pred;
 use mtg_cards::support::PrintedCard;
+use mtg_cards::trigger::TriggerPattern;
 
 use common::{ADDING, Corpus, UPDATE, printed};
 
@@ -84,22 +87,23 @@ fn reproduces(compiled: &Compiled, by_hand: &Card) -> bool {
 #[test]
 fn every_ability_the_compiler_reads_is_in_the_hand_written_file() {
     let library = hand_written();
+    let mut strange = Vec::new();
     for (printed, compiled) in compiled_corpus() {
         let Some(card) = compiled.card else { continue };
         let by_hand = library.card(&printed.oracle_id).unwrap();
         for (face, ability) in card.abilities() {
-            if !ability.is_manual() {
-                assert!(
-                    by_hand.faces[face]
-                        .abilities
-                        .iter()
-                        .any(|written| same_ability(written, ability)),
-                    "{} (face {face}): {ability:?} is not in the hand-written file",
-                    printed.name
-                );
+            let written = &by_hand.faces[face].abilities;
+            if !ability.is_manual() && !written.iter().any(|written| same_ability(written, ability))
+            {
+                strange.push(format!(
+                    "{} (face {face}): {} is not in the hand-written file",
+                    printed.name,
+                    serde_json::to_string(ability).unwrap()
+                ));
             }
         }
     }
+    assert!(strange.is_empty(), "{}", strange.join("\n"));
 }
 
 /// The ratchet list: the corpus cards whose compiled abilities are the hand-written file's, face by face, one
@@ -358,6 +362,27 @@ fn without_die_rows(lines: &[&str]) -> String {
     spell.join("\n")
 }
 
+/// Whether the ability is written toward the text of a clause; a chapter is asked with its numeral, which the text lost.
+fn written_toward(ability: &Ability, text: &str) -> bool {
+    let chapter = match ability {
+        Ability::Triggered {
+            when: TriggerPattern::Chapter { number },
+            ..
+        } => ["I", "II", "III", "IV", "V", "VI", "VII"].get(*number as usize - 1),
+        _ => None,
+    };
+    chapter.map_or_else(
+        || {
+            // The name of an activated ability may be no ability word of the rules ("I've Come Up with a New Recipe!").
+            let bare = text.split_once(" \u{2014} ").map(|(_, bare)| bare);
+            clx_says(ability, text)
+                || matches!(ability, Ability::Activated { .. })
+                    && bare.is_some_and(|bare| clx_says(ability, bare))
+        },
+        |numeral| clx_says(ability, &format!("{numeral} \u{2014} {text}")),
+    )
+}
+
 /// Every spell, triggered or mana ability of a hand-written file that the renderer can write is
 /// written as the text of the card: the clauses of its kind, on the same face.
 #[test]
@@ -560,6 +585,28 @@ fn revealed_line(listed: &[(usize, &Ability)], face: usize, line: &str) -> bool 
     })
 }
 
+/// "f a Dragon was beheld", with the type the face's own additional cost beholds.
+fn beheld_words(listed: &[(usize, &Ability)], face: usize) -> Option<String> {
+    listed.iter().find_map(|(of, ability)| {
+        let Ability::AdditionalCost { cost, .. } = ability else {
+            return None;
+        };
+        let [CostItem::Behold { filter, .. }] = cost.0.as_slice() else {
+            return None;
+        };
+        let [Pred::Subtype(kind)] = filter.0.as_slice() else {
+            return None;
+        };
+        let kind = &kind.0;
+        let article = if kind.starts_with(['A', 'E', 'I', 'O', 'U']) {
+            "an"
+        } else {
+            "a"
+        };
+        (*of == face).then(|| format!("f {article} {kind} was beheld"))
+    })
+}
+
 /// How many abilities of the hand-written card the renderer writes, and each one not written as a clause of the card.
 #[allow(clippy::too_many_lines)]
 fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usize, Vec<String>) {
@@ -670,7 +717,7 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
             _ if is_draft_rule(ability) => &[ClauseKind::Static, ClauseKind::Spell],
             // "X can't be 0." of an instant or sorcery is a spell line (Ertai's Meddling).
             Ability::AdditionalCost { cost, .. }
-                if matches!(cost.0.as_slice(), [mtg_cards::cost::CostItem::XAtLeast(_)]) =>
+                if matches!(cost.0.as_slice(), [CostItem::XAtLeast(_)]) =>
             {
                 &[ClauseKind::Static, ClauseKind::Spell]
             }
@@ -766,19 +813,21 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
             }
         }
         // The checker reads "if evidence was collected" and "if a Dragon was beheld" as the paid additional cost of the face, as written.
+        let beheld = beheld_words(&listed, face);
         let paid: Vec<String> = wanted
             .iter()
             .filter(|text| {
-                text.contains("f evidence was collected") || text.contains("f a Dragon was beheld")
+                text.contains("f evidence was collected")
+                    || beheld.as_ref().is_some_and(|words| text.contains(words))
             })
             .map(|text| {
+                let text = beheld.as_ref().map_or_else(
+                    || text.clone(),
+                    |words| text.replace(words, "f this spell's additional cost was paid"),
+                );
                 text.replace("If evidence was", "If this spell's additional cost was")
                     .replace("if evidence was", "if this spell's additional cost was")
                     .replace("additional cost was collected", "additional cost was paid")
-                    .replace(
-                        "f a Dragon was beheld",
-                        "f this spell's additional cost was paid",
-                    )
             })
             .collect();
         wanted.extend(paid);
@@ -796,7 +845,8 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
                 let variant = unworded(variant);
                 same_written_text(variant, text) || same_written_text(&shown(variant), text)
             })
-        }) {
+        }) && !wanted.iter().any(|text| written_toward(ability, text))
+        {
             missing.push(format!(
                 "{}: none of {written:?} is in {wanted:?}",
                 printed.name

@@ -1,0 +1,82 @@
+=== Faith's Shield for one permanent: protection from the colour chosen, no more
+players 4
+bf 0 Plains*2; Memnite; Grizzly Bears; Swamp*2
+hand 0 Faith's Shield
+bf 1 Mountain
+hand 1 Shock
+do
+cast Faith's Shield > Memnite
+settle
+opt Red
+settle
+pass
+refuse cast Shock > Memnite
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+=== Faith's Shield at five life or less: the player and everything they have get the protection
+players 4
+life 0 5
+bf 0 Plains; Memnite; Grizzly Bears
+hand 0 Faith's Shield
+bf 1 Mountain
+hand 1 Shock
+do
+cast Faith's Shield > Memnite
+settle
+opt Red
+settle
+pass
+refuse cast Shock > Memnite
+refuse cast Shock > Grizzly Bears
+refuse cast Shock > p0
+=== Reverent Mantra by its other cost: protection from the colour for all creatures, mine and theirs
+players 4
+bf 0 Memnite; Mountain
+bf 1 Grizzly Bears
+hand 0 Reverent Mantra; Swords to Plowshares; Shock
+do
+cast Reverent Mantra
+settle
+opt Red
+settle
+refuse cast Shock > Grizzly Bears
+refuse cast Shock > Memnite
+=== Skrelv: hexproof from the colour and no blocker of that colour
+players 4
+bf 0 Skrelv, Defector Mite; Grizzly Bears; Plains
+bf 1 Hill Giant; Memnite; Mountain
+hand 1 Shock
+do
+act Skrelv, Defector Mite
+target Grizzly Bears
+settle
+opt Red
+settle
+pass
+refuse cast Shock > Grizzly Bears
+target p2
+settle
+until Att
+attack Grizzly Bears>1
+until Blk
+refuse block Hill Giant>Grizzly Bears
+block Memnite>Grizzly Bears
+=== Sungold Sentinel with three powers: hexproof from the colour, not from another
+players 4
+bf 0 Sungold Sentinel; Memnite; Grizzly Bears; Plains*2
+bf 1 Mountain; Swamp*3
+hand 1 Lightning Bolt; Murder
+do
+act Sungold Sentinel
+settle
+opt Red
+settle
+pass
+refuse cast Lightning Bolt > Sungold Sentinel
+target p0
+settle
+pass
+cast Murder > Sungold Sentinel
+settle
+count 0 Sungold Sentinel 0

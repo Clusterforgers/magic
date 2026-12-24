@@ -1,0 +1,493 @@
+=== Afterlife from the Loam: one creature card of each graveyard, two of one player are refused
+players 4
+bf 0 Swamp*8
+gy 0 Memnite
+gy 1 Hill Giant; Grizzly Bears
+hand 0 Afterlife from the Loam
+do
+cast Afterlife from the Loam
+refuse target Hill Giant; Grizzly Bears
+target Memnite; Hill Giant
+settle
+count 0 Hill Giant 1
+count 0 Memnite 1
+zone gy 1 Grizzly Bears
+=== Coiling Stalker by ninjutsu: a creature without a counter alone may take it
+players 4
+bf 0 Memnite; Forest*2; Young Wolf !p1
+hand 0 Coiling Stalker
+do
+until Att
+attack Memnite>1
+until Blk
+act Coiling Stalker
+settle
+until Dmg
+refuse target Young Wolf
+target Coiling Stalker
+settle
+pt Coiling Stalker 3/2
+=== Blessings of Nature: four counters distributed among three creatures, one of them gone in response
+players 4
+bf 0 Forest*5; Memnite; Ornithopter; Young Wolf
+bf 1 Mountain
+hand 0 Blessings of Nature
+hand 1 Shock
+do
+cast Blessings of Nature
+target Memnite; Ornithopter; Young Wolf
+divide Memnite=2; Ornithopter=1; Young Wolf=1
+pass
+cast Shock > Memnite
+settle
+count 0 Memnite 0
+pt Ornithopter 1/3
+pt Young Wolf 2/2
+=== Creeping Renaissance by flashback returns the cards of the type named, not itself
+players 4
+bf 0 Forest*7
+gy 0 Creeping Renaissance; Memnite; Hill Giant; Shock
+do
+cast Creeping Renaissance
+settle
+opt Creature
+settle
+zone hand 0 Memnite; Hill Giant
+zone gy 0 Shock
+zone exile Creeping Renaissance
+=== Dauthi Voidwalker: an evoked creature of an opponent goes to exile with a void counter, and is mine to play
+players 4
+bf 0 Dauthi Voidwalker
+bf 1 Island*3
+hand 1 Mulldrifter
+do
+until 2.Main1
+cast Mulldrifter
+settle
+zone exile Mulldrifter
+until 5.Main1
+act Dauthi Voidwalker
+settle
+cast Mulldrifter
+settle
+count 0 Mulldrifter 1
+size hand 0 3
+=== Dauthi Voidwalker and a flashed back spell of an opponent: two replacements, exiled either way
+players 4
+bf 0 Dauthi Voidwalker
+bf 1 Island*3
+gy 1 Think Twice
+do
+until 2.Main1
+cast Think Twice
+settle
+zone exile Think Twice
+=== Dichotomancy suspended: for each tapped nonland permanent a card of its name
+players 4
+bf 0 Island*3
+bf 1 Memnite !t; Hill Giant !t; Grizzly Bears
+lib 1 Forest; Memnite; Forest*30
+hand 0 Dichotomancy
+do
+suspend Dichotomancy
+on exile:Dichotomancy time 3
+=== Fevered Suspicion with rebound: each opponent exiles to a nonland card, cast for nothing, and again next turn
+players 4
+bf 0 Swamp*4; Mountain*4
+lib 1 Forest; Memnite; Forest*9
+lib 2 Shock; Forest*9
+lib 3 Ornithopter; Forest*9
+hand 0 Fevered Suspicion
+do
+cast Fevered Suspicion
+settle
+cards Shock
+target p1
+cards Memnite
+cards Ornithopter
+settle
+life 1 18
+count 0 Memnite 1
+zone exile Fevered Suspicion; Forest
+until 5.Upkeep
+settle
+y
+settle
+zone gy 0 Fevered Suspicion
+count 0 Memnite 1
+=== Flaming Gambit by flashback: the player may have the damage dealt to a creature of theirs
+players 4
+bf 0 Mountain*5
+bf 1 Hill Giant
+gy 0 Flaming Gambit
+do
+cast Flaming Gambit
+num 3
+target p1
+settle
+cards Hill Giant
+settle
+count 1 Hill Giant 0
+life 1 20
+=== Increasing Confusion from the graveyard: twice X
+players 4
+bf 0 Island*4
+gy 0 Increasing Confusion
+do
+cast Increasing Confusion
+num 3
+target p1
+settle
+size gy 1 6
+=== Gaea's Will: a spell cast from the graveyard is exiled, a land may be played
+players 4
+bf 0 Forest; Mountain*2
+hand 0 Gaea's Will
+gy 0 Shock; Forest
+do
+suspend Gaea's Will
+until 9.Main1
+until 13.Main1
+until 17.Upkeep
+settle
+y
+settle
+until 17.Main1
+cast Shock > p1
+settle
+land Forest
+zone exile Shock; Gaea's Will
+=== Hypergenesis from suspend: each player in turn puts in a card until no one does
+players 4
+bf 0 Forest*3
+hand 0 Hypergenesis; Hill Giant
+hand 1 Memnite
+hand 2 Shock
+do
+suspend Hypergenesis
+until 9.Main1
+until 13.Upkeep
+settle
+y
+settle
+cards Hill Giant
+cards Memnite
+cards -
+cards -
+cards Forest
+cards -
+cards -
+cards -
+cards Forest
+cards -
+cards -
+cards -
+cards -
+cards -
+cards -
+settle
+zone gy 0 Hypergenesis
+count 0 Forest 5
+=== Kindle the Inner Flame by flashback: three Elementals are beheld from hand and battlefield
+players 4
+bf 0 Mountain*2; Mulldrifter; Shriekmaw
+hand 0 Fury
+gy 0 Kindle the Inner Flame
+do
+cast Kindle the Inner Flame
+target Mulldrifter
+settle
+count 0 Mulldrifter 2
+zone hand 0 Fury; Forest*2
+until End
+settle
+count 0 Mulldrifter 1
+=== Kitsune Riftwalker: an Arcane spell and a Spirit find no hold
+players 4
+bf 0 Kitsune Riftwalker
+bf 1 Mountain*2; Lava Dart
+hand 1 Lava Spike; Glacial Ray
+do
+pass
+refuse cast Glacial Ray > Kitsune Riftwalker
+=== Meandering Towershell: exiled as it attacks, back next turn tapped and attacking
+players 4
+bf 0 Meandering Towershell
+do
+until Att
+attack Meandering Towershell>1
+settle
+zone exile Meandering Towershell
+until 5.Draw
+until 5.Att
+settle
+opt PlayerId(1)
+settle
+tapped Meandering Towershell
+until 5.Main2
+life 1 15
+=== Moment of Glory from the graveyard: a counter on each of the others too
+players 4
+bf 0 Plains*5; Memnite; Ornithopter
+gy 0 Moment of Glory
+do
+cast Moment of Glory > Memnite
+settle
+pt Memnite 2/2
+pt Ornithopter 1/3
+=== Neverending Torment under epic: the copy each upkeep counts the hand then, and no spell is cast again
+players 4
+bf 0 Swamp*6; Mountain
+hand 0 Neverending Torment; Shock; Forest
+do
+cast Neverending Torment > p1
+settle
+cards Forest*2
+settle
+zone exile Forest*2
+cannot Shock
+until 5.Upkeep
+settle
+n
+settle
+zone exile Forest*2
+cards Forest*2
+settle
+zone exile Forest*4
+zone gy 0 Neverending Torment
+stack 0
+=== Noggin Whack for its prowl cost: two of the three cards revealed go
+players 4
+bf 0 Looter il-Kor; Swamp*2
+hand 0 Noggin Whack
+hand 1 Shock; Memnite; Hill Giant; Grizzly Bears
+do
+until Att
+attack Looter il-Kor>1
+until Dmg
+settle
+cards Forest
+until Main2
+cast Noggin Whack > p1
+settle
+cards Shock; Memnite; Hill Giant
+cards Shock; Hill Giant
+settle
+zone gy 1 Shock; Hill Giant
+zone hand 1 Memnite; Grizzly Bears
+=== Otterball Antics cast from exile or the graveyard: the counter comes
+players 4
+bf 0 Island*4
+gy 0 Otterball Antics
+do
+cast Otterball Antics
+settle
+pt Otter 2/2
+=== Psionic Ritual replicated by tapping Horrors: the copy finds a card too
+players 4
+bf 0 Island*6; Universal Automaton
+gy 0 Shock; Lightning Bolt
+hand 0 Psionic Ritual
+do
+cast Psionic Ritual
+num 1
+target Shock
+settle
+y
+target Lightning Bolt
+settle
+y
+target p1
+settle
+y
+target p2
+settle
+life 1 17
+zone exile Lightning Bolt; Shock; Psionic Ritual
+=== Spinerock Tyrant: the bolt and its copy have wither
+players 4
+bf 0 Spinerock Tyrant; Mountain
+bf 1 Colossal Dreadmaw
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Colossal Dreadmaw
+settle
+y
+settle
+n
+settle
+count 1 Colossal Dreadmaw 0
+stack 0
+=== Septic Rats: the second attack on a poisoned player is stronger
+players 4
+bf 0 Septic Rats
+do
+until Att
+attack Septic Rats>1
+until Main2
+counters 1 poison 2
+until 5.Att
+attack Septic Rats>1
+settle
+pt Septic Rats 3/3
+until 5.Main2
+counters 1 poison 5
+=== Whispering Specter sacrificed as it hits: a card for each poison counter
+players 4
+bf 0 Whispering Specter
+hand 1 Memnite; Shock; Hill Giant
+do
+until Att
+attack Whispering Specter>1
+until Dmg
+settle
+y
+settle
+counters 1 poison 1
+cards Shock
+settle
+zone gy 1 Shock
+=== The Flood of Mars turns a creature into a copy of itself and a land into an Island
+players 4
+bf 0 The Flood of Mars
+bf 1 Hill Giant; Forest
+do
+until Att
+attack The Flood of Mars>1
+target Hill Giant
+settle
+count 1 The Flood of Mars 1
+count 1 Hill Giant 0
+=== Turn the Earth by flashback: three cards of three graveyards, not itself
+players 4
+bf 0 Forest*2
+gy 0 Turn the Earth; Memnite
+gy 1 Shock
+gy 2 Hill Giant
+do
+cast Turn the Earth
+refuse target Turn the Earth
+target Memnite; Shock; Hill Giant
+settle
+life 0 22
+zone gy 1 -
+zone exile Turn the Earth
+=== Wake to Slaughter: an opponent chooses the one for the hand, the other has haste for the turn
+players 4
+bf 0 Swamp*5; Mountain
+gy 0 Wake to Slaughter; Memnite; Hill Giant
+do
+cast Wake to Slaughter > Memnite; Hill Giant
+settle
+opt PlayerId(1)
+cards Memnite
+settle
+count 0 Hill Giant 1
+is Hill Giant Haste
+until End
+settle
+zone exile Hill Giant; Wake to Slaughter
+=== Witch Engine given away for its mana: the opponent has it, summoning sick
+players 4
+bf 0 Witch Engine
+hand 0 Murder
+do
+act Witch Engine
+target p1
+settle
+count 1 Witch Engine 1
+pool 0 BBBB
+=== Winnowing: changelings share a type with every creature chosen
+players 4
+bf 0 Plains*6; Memnite; Changeling Outcast
+bf 1 Hill Giant; Grizzly Bears; Universal Automaton
+hand 0 Winnowing
+do
+cast Winnowing
+settle
+cards Memnite
+cards Hill Giant
+settle
+count 0 Memnite 1
+count 0 Changeling Outcast 1
+count 1 Hill Giant 1
+count 1 Grizzly Bears 0
+count 1 Universal Automaton 1
+=== Tomik: two attackers at two of mine cost the attacker three
+players 4
+bf 0 Tomik, Wielder of Law
+bf 1 Memnite; Hill Giant
+do
+until 2.Att
+attack Memnite>0; Hill Giant>0
+settle
+life 1 17
+size hand 0 1
+=== Goblin Flotilla unpaid: the blocker of this combat gains first strike
+players 4
+bf 0 Goblin Flotilla
+bf 1 Grizzly Bears
+do
+until Begin
+settle
+n
+settle
+until Att
+attack Goblin Flotilla>1
+until Blk
+block Grizzly Bears>Goblin Flotilla
+settle
+is Grizzly Bears FirstStrike
+=== Minion of Leshrac: no other creature, five damage and it is tapped
+players 4
+bf 0 Minion of Leshrac
+do
+until 5.Upkeep
+settle
+n
+settle
+life 0 15
+tapped Minion of Leshrac
+=== Saving Grasp by flashback returns a creature I own that another controls
+players 4
+bf 0 Plains; Memnite
+gy 0 Saving Grasp
+do
+cast Saving Grasp > Memnite
+settle
+zone hand 0 Memnite
+=== Inventory Management: each Aura and Equipment may move, nobody answers
+players 4
+bf 0 Loxodon Warhammer; Memnite; Ornithopter; Mountain; Plains
+hand 0 Inventory Management
+do
+cast Inventory Management
+settle
+y
+cards Ornithopter
+settle
+attached Loxodon Warhammer to Ornithopter
+pt Ornithopter 3/2
+=== Riders of the Mark: bounced at the end step, as many Humans as its toughness was
+players 4
+bf 0 Riders of the Mark
+do
+until Att
+attack Riders of the Mark>1
+until End
+settle
+zone hand 0 Riders of the Mark
+count 0 Human Soldier 4
+=== Collective Inferno: damage of a changeling is doubled for any type named
+players 4
+bf 0 Mountain*5; Universal Automaton; Memnite
+hand 0 Collective Inferno
+do
+cast Collective Inferno
+settle
+opt Goblin
+settle
+until Att
+attack Universal Automaton>1; Memnite>1
+until Main2
+life 1 17

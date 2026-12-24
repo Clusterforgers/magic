@@ -1,0 +1,499 @@
+=== Batroc multikicked twice: two counters, then his power to each of two targets
+players 4
+bf 0 Mountain*6
+bf 1 Memnite
+hand 0 Batroc the Leaper
+do
+cast Batroc the Leaper
+num 2
+settle
+target p1; Memnite
+settle
+pt Batroc the Leaper 4/4
+life 1 16
+count 1 Memnite 0
+=== Blessed Reincarnation: rebound casts it again in the next upkeep, then the graveyard
+players 4
+bf 0 Island*4
+bf 1 Memnite
+bf 2 Grizzly Bears
+lib 1 Forest; Hill Giant; Forest*4
+lib 2 Forest; Virulent Sliver; Forest*8
+hand 0 Blessed Reincarnation
+do
+cast Blessed Reincarnation > Memnite
+settle
+count 1 Hill Giant 1
+zone exile Memnite; Blessed Reincarnation
+until 5.Upkeep
+settle
+y
+target Grizzly Bears
+settle
+count 2 Virulent Sliver 1
+zone gy 0 Blessed Reincarnation
+=== Brain Gorgers cast by madness: a player sacrifices a creature and it is countered
+players 4
+bf 0 Greater Good; Memnite; Swamp*2
+bf 1 Grizzly Bears
+hand 0 Brain Gorgers; Forest*2
+do
+act Greater Good
+settle
+cards Brain Gorgers; Forest*2
+settle
+y
+settle
+n
+settle
+y
+settle
+count 1 Grizzly Bears 0
+zone gy 0 Memnite; Forest*2; Brain Gorgers
+=== Breaking // Entering fused: the creature card milled may come back, in one spell
+players 4
+bf 0 Island*2; Swamp*4; Mountain*4
+hand 0 Breaking // Entering
+lib 1 Hill Giant; Forest*12
+do
+cast Breaking // Entering
+opt Breaking // Entering
+settle
+target p1
+settle
+count 0 Hill Giant 1
+is Hill Giant Haste
+zone gy 0 Breaking // Entering
+=== Curse of the Cabal suspended: each player's upkeep may add two time counters for a permanent
+players 4
+bf 0 Swamp*4
+bf 1 Forest*4
+hand 0 Curse of the Cabal
+do
+suspend Curse of the Cabal
+on exile:Curse of the Cabal time 2
+until 2.Upkeep
+settle
+y
+cards Forest
+settle
+on exile:Curse of the Cabal time 4
+count 1 Forest 3
+=== Deep-Sea Kraken suspended: an opponent's spell removes a counter, its owner's does not
+players 4
+bf 0 Island*3; Mountain
+bf 1 Mountain
+hand 0 Deep-Sea Kraken; Shock
+hand 1 Shock
+do
+suspend Deep-Sea Kraken
+cast Shock > p2
+settle
+on exile:Deep-Sea Kraken time 9
+until 2.Main1
+cast Shock > p2
+settle
+on exile:Deep-Sea Kraken time 8
+=== Pardic Dragon: an opponent who casts a spell may put a time counter on it
+players 4
+bf 0 Mountain*2
+bf 1 Mountain
+hand 0 Pardic Dragon
+hand 1 Shock
+do
+suspend Pardic Dragon
+until 2.Main1
+cast Shock > p2
+settle
+y
+settle
+on exile:Pardic Dragon time 3
+=== Timebender turned up removes two time counters: the last one gone casts the card
+players 4
+bf 0 Island*4; Mountain
+hand 0 Rift Bolt; Timebender
+do
+suspend Rift Bolt
+cast Timebender
+opt face down
+settle
+faceup Timebender
+mode 0
+target exile:Rift Bolt
+settle
+y
+target p1
+settle
+life 1 17
+=== Ecstatic Beauty: the exiled cards with suspend get four time counters
+players 4
+bf 0 Mountain*3
+lib 0 Rift Bolt; Forest; Durkwood Baloth; Forest*4
+hand 0 Ecstatic Beauty
+do
+cast Ecstatic Beauty
+settle
+on exile:Rift Bolt time 4
+on exile:Durkwood Baloth time 4
+until 5.Upkeep
+settle
+on exile:Rift Bolt time 3
+=== Emrakul, the World Anew: madness for six {C}, the cast trigger comes with it
+players 4
+bf 0 Greater Good; Memnite; Wastes*6
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Emrakul, the World Anew; Forest*2
+do
+act Greater Good
+settle
+cards Emrakul, the World Anew; Forest*2
+settle
+y
+target p1
+settle
+count 0 Emrakul, the World Anew 1
+count 0 Hill Giant 1
+count 0 Grizzly Bears 1
+=== Evangelize with buyback: the opponent chooses the creature, the card comes back
+players 4
+bf 0 Plains*9
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Evangelize
+do
+cast Evangelize
+costs 0
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+zone hand 0 Evangelize
+=== Living End suspended and cast: graveyards and battlefields change places
+players 4
+bf 0 Swamp*4; Memnite
+gy 0 Hill Giant
+bf 1 Grizzly Bears
+gy 1 Forest; Virulent Sliver
+hand 0 Living End
+do
+suspend Living End
+until 13.Upkeep
+settle
+y
+settle
+count 0 Hill Giant 1
+count 0 Memnite 0
+count 1 Virulent Sliver 1
+count 1 Grizzly Bears 0
+zone gy 0 Memnite; Living End
+=== Glimpse of Tomorrow counts the permanents owned: a stolen Memnite is shuffled in too
+players 4
+bf 0 Mountain*2; Memnite
+bf 1 Control Magic !a0.2
+lib 0 Forest*20
+hand 0 Glimpse of Tomorrow
+do
+suspend Glimpse of Tomorrow
+count 1 Memnite 1
+until 13.Upkeep
+settle
+y
+settle
+count 1 Memnite 0
+zone gy 1 Control Magic
+zone gy 0 Glimpse of Tomorrow
+=== Idris vanishes: the imprinted artifact returns as she leaves
+players 4
+bf 0 Island*2; Mountain; Etched Oracle !p1; Loxodon Warhammer
+hand 0 Idris, Soul of the TARDIS
+do
+cast Idris, Soul of the TARDIS
+settle
+cards Loxodon Warhammer
+settle
+pt Idris, Soul of the TARDIS 6/6
+until 13.Main1
+settle
+count 0 Idris, Soul of the TARDIS 0
+count 0 Loxodon Warhammer 1
+=== Ravaging Riftwurm kicked: vanishing's counters and three more
+players 4
+bf 0 Forest*7
+hand 0 Ravaging Riftwurm
+do
+cast Ravaging Riftwurm
+costs 0
+settle
+on Ravaging Riftwurm time 5
+=== Regenerations Restored: each time counter vanishing removes scries and gains a life
+players 4
+bf 0 Plains; Island
+hand 0 Regenerations Restored
+do
+cast Regenerations Restored
+settle
+on Regenerations Restored time 12
+until 5.Upkeep
+settle
+settle
+scry Forest
+settle
+life 0 21
+on Regenerations Restored time 11
+=== Parallax Dementia: fading takes the counter, then the Aura goes and the creature with it
+players 4
+bf 0 Swamp*2
+bf 1 Grizzly Bears
+hand 0 Parallax Dementia
+do
+cast Parallax Dementia > Grizzly Bears
+settle
+pt Grizzly Bears 5/4
+until 5.Main1
+on Parallax Dementia fade 0
+until 9.Main1
+count 0 Parallax Dementia 0
+count 1 Grizzly Bears 0
+=== Mwonvuli Ooze: its size counts the age counters, unpaid it goes
+players 4
+bf 0 Mwonvuli Ooze; Forest*2
+do
+pt Mwonvuli Ooze 1/1
+until 5.Upkeep
+settle
+y
+settle
+pt Mwonvuli Ooze 3/3
+until 9.Upkeep
+settle
+n
+settle
+count 0 Mwonvuli Ooze 0
+=== Psychic Vortex: the cumulative upkeep draws a card for each counter
+players 4
+bf 0 Psychic Vortex; Island*3
+do
+until 1.End
+settle
+cards Island
+settle
+until 5.Upkeep
+settle
+y
+settle
+size hand 0 1
+on Psychic Vortex age 1
+=== Brothers Yamazaki: two stay, each has two bushido-buffed brothers; a third brings the legend rule back
+players 4
+bf 0 Brothers Yamazaki*2; Mountain*3
+hand 0 Brothers Yamazaki
+do
+pt Brothers Yamazaki 4/3
+cast Brothers Yamazaki
+settle
+cards Brothers Yamazaki
+settle
+count 0 Brothers Yamazaki 1
+pt Brothers Yamazaki 2/1
+=== Strength of the Tajuru: the same target is not chosen twice, X for each
+players 4
+bf 0 Forest*6; Memnite; Grizzly Bears
+hand 0 Strength of the Tajuru
+do
+cast Strength of the Tajuru
+num 1
+num 2
+target Memnite; Grizzly Bears
+settle
+pt Memnite 3/3
+pt Grizzly Bears 4/4
+=== Rise and Shine overloaded: each noncreature artifact, an artifact creature is left alone
+players 4
+bf 0 Island*6; Memnite; Loxodon Warhammer
+hand 0 Rise and Shine
+do
+cast Rise and Shine
+opt Overload
+settle
+pt Loxodon Warhammer 4/4
+pt Memnite 1/1
+=== Fangs of Kalonia overloaded: one counter, then doubled
+players 4
+bf 0 Forest*7; Memnite; Grizzly Bears !p2
+bf 1 Hill Giant
+hand 0 Fangs of Kalonia
+do
+cast Fangs of Kalonia
+opt Overload
+settle
+pt Memnite 3/3
+pt Grizzly Bears 8/8
+pt Hill Giant 3/3
+=== Bestow for collected evidence, from the graveyard
+players 4
+bf 0 Mountain; Memnite
+gy 0 Detective's Phoenix; Hill Giant; Hill Giant
+do
+cast Detective's Phoenix
+cards Hill Giant*2
+settle
+target Memnite
+settle
+pt Memnite 3/3
+is Memnite Haste
+zone exile Hill Giant*2
+zone gy 0 -
+=== Eidolon of Countless Battles bestowed counts itself as an Aura, the creature dies and it stays
+players 4
+bf 0 Plains*5; Swamp*3; Memnite
+hand 0 Eidolon of Countless Battles; Murder
+do
+cast Eidolon of Countless Battles
+opt Bestow
+target Memnite
+settle
+pt Memnite 3/3
+cast Murder > Memnite
+settle
+pt Eidolon of Countless Battles 1/1
+=== Simic Manipulator: evolve on each larger creature, the counters removed set the reach
+players 4
+bf 0 Simic Manipulator; Forest*4
+bf 1 Memnite
+hand 0 Grizzly Bears; Virulent Sliver
+do
+cast Grizzly Bears
+settle
+pt Simic Manipulator 1/2
+cast Virulent Sliver
+settle
+pt Simic Manipulator 1/2
+act Simic Manipulator
+target Memnite
+settle
+count 0 Memnite 1
+pt Simic Manipulator 0/1
+=== Storm of Memories: each copy exiles a card and casts it
+players 4
+bf 0 Mountain*6
+gy 0 Shock; Lightning Bolt; Lava Spike
+hand 0 Shock; Storm of Memories
+do
+cast Shock > p1
+settle
+cast Storm of Memories
+settle
+n
+settle
+y
+target p2
+settle
+life 2 17
+=== Everything Comes to Dust: the convoking creatures' types are spared
+players 4
+bf 0 Plains*8; Grizzly Bears; Memnite
+bf 1 Runeclaw Bear; Hill Giant
+hand 0 Everything Comes to Dust
+do
+cast Everything Comes to Dust
+settle
+count 0 Memnite 0
+count 0 Grizzly Bears 1
+count 1 Runeclaw Bear 1
+count 1 Hill Giant 0
+=== Mists of Lorien replicated: each copy has its own target
+players 4
+bf 0 Island*4
+bf 1 Memnite; Grizzly Bears
+bf 2 Runeclaw Bear; Hill Giant
+hand 0 Mists of Lórien
+do
+cast Mists of Lórien
+num 1
+target Memnite
+settle
+y
+target Grizzly Bears
+settle
+count 1 Memnite 0
+count 2 Runeclaw Bear 0
+count 2 Hill Giant 1
+=== Visions of Ruin: the flashback costs less for a commander in the command zone
+players 4
+commander
+cmd 0 Karador, Ghost Chieftain
+bf 0 Mountain*2
+gy 0 Visions of Ruin
+bf 1 Memnite
+do
+cast Visions of Ruin
+settle
+count 0 Treasure 1
+zone exile Visions of Ruin
+=== Nihilith suspended: each card into an opponent's graveyard may take a counter off
+players 4
+bf 0 Swamp*2; Mountain
+bf 1 Memnite
+hand 0 Nihilith; Shock
+do
+suspend Nihilith
+cast Shock > Memnite
+settle
+y
+settle
+on exile:Nihilith time 6
+=== Auntie's Snitch: prowl from a hand, the return from a graveyard
+players 4
+bf 0 Goblin Wardriver
+gy 0 Auntie's Snitch
+do
+until Att
+attack Goblin Wardriver>1
+until Dmg
+settle
+y
+settle
+zone hand 0 Auntie's Snitch
+until Main2
+cannot Auntie's Snitch
+=== Enigma Sphinx dies: third from the top of its owner's library
+players 4
+bf 0 Enigma Sphinx; Swamp*3
+lib 0 Forest; Island; Memnite; Forest*4
+hand 0 Murder
+do
+cast Murder > Enigma Sphinx
+settle
+until 5.Main1
+zone hand 0 Forest
+until 13.Main1
+zone hand 0 Forest; Island; Enigma Sphinx
+=== Welcome to the Fold cast by madness: X sets the toughness
+players 4
+bf 0 Greater Good; Memnite; Island*5
+bf 1 Hill Giant
+hand 0 Welcome to the Fold; Forest*2
+do
+act Greater Good
+settle
+cards Welcome to the Fold; Forest*2
+settle
+y
+num 3
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+=== Dragonshift overloaded: every creature is the 4/4 Dragon without abilities until end of turn
+players 4
+bf 0 Island*4; Mountain*4; Memnite; Virulent Sliver
+bf 1 Hill Giant
+hand 0 Dragonshift
+do
+cast Dragonshift
+opt Overload
+settle
+pt Memnite 4/4
+is Memnite Flying
+pt Virulent Sliver 4/4
+pt Hill Giant 3/3
+until 2.Main1
+pt Memnite 1/1

@@ -904,6 +904,15 @@ fn item_text(item: &CostItem) -> Option<String> {
                 taken_text(&said, &Amount::one())?
             )
         }
+        CostItem::Behold {
+            filter,
+            count,
+            exile,
+        } => match (count.is_one(), exile) {
+            (_, false) => format!("Behold {}", taken_text(filter, count)?),
+            (true, true) => format!("Behold {} and exile it", taken_text(filter, count)?),
+            (false, true) => return None,
+        },
         CostItem::OpponentGainsLife(amount) => format!("An opponent gains {amount} life"),
         other => return dk27_among_item(other),
     })

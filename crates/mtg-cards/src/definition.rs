@@ -589,11 +589,6 @@ impl CardDefinition {
         specs
     }
 
-    /// The conditions its abilities (and those of its faces) ask "as you cast this spell" (`Condition::AsCast`), each once.
-    pub fn as_cast_conditions(&self) -> Vec<crate::value::Condition> {
-        self.as_cast_asks().0
-    }
-
     /// The conditions it asks and the amounts it counts "as you cast this spell" (`Condition::AsCast`,
     /// `Amount::CountedAsCast`), each once.
     pub fn as_cast_asks(&self) -> (Vec<crate::value::Condition>, Vec<crate::value::Amount>) {

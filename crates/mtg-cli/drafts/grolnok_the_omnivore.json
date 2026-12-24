@@ -16,7 +16,23 @@
         {
           "Triggered": {
             "when": {
-              "ZoneChange": { "what": [{ "OwnedBy": "You" }], "from": "Library", "to": "Graveyard" }
+              "ZoneChange": {
+                "what": [
+                  {
+                    "AnyOf": [
+                      { "Type": "Artifact" },
+                      { "Type": "Battle" },
+                      { "Type": "Creature" },
+                      { "Type": "Enchantment" },
+                      { "Type": "Land" },
+                      { "Type": "Planeswalker" }
+                    ]
+                  },
+                  { "OwnedBy": "You" }
+                ],
+                "from": "Library",
+                "to": "Graveyard"
+              }
             },
             "effects": [
               { "Exile": { "what": "Triggering", "as": "exiled" } },

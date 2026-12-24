@@ -1,0 +1,419 @@
+=== Mycosynth Golem: a spell with affinity of its own has it twice, each takes off its own
+players 4
+bf 0 Mycosynth Golem; Forest*3
+hand 0 Myr Enforcer
+do
+cannot Myr Enforcer
+=== Mycosynth Golem and Frogmite: two artifacts, four off
+players 4
+bf 0 Mycosynth Golem; Ornithopter
+hand 0 Frogmite
+do
+cast Frogmite
+settle
+count 0 Frogmite 1
+=== Maelstrom Djinn turned up gains vanishing: two upkeeps, then sacrificed
+players 4
+bf 0 Island*8
+hand 0 Maelstrom Djinn
+do
+cast Maelstrom Djinn
+opt face down
+settle
+faceup Maelstrom Djinn
+settle
+on Maelstrom Djinn time 2
+until 5.Main1
+on Maelstrom Djinn time 1
+until 9.Upkeep
+settle
+count 0 Maelstrom Djinn 0
+=== Umbra Mystic: Rancor saves the creature in its place, and returns to its owner's hand
+players 4
+bf 0 Umbra Mystic; Grizzly Bears; Rancor !a0.1
+bf 1 Mountain*2; Swamp*3
+hand 1 Murder
+do
+pass
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 0 Rancor 0
+zone hand 0 Rancor
+=== Umbra Mystic and an enemy Pacifism: it has umbra armor too and saves the creature
+players 4
+bf 0 Umbra Mystic; Grizzly Bears
+bf 1 Pacifism !a0.1; Swamp*3
+hand 1 Murder
+do
+pass
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 1 Pacifism 0
+=== Teval gives delve: a card exiled for each generic mana, the life for the mana value
+players 4
+bf 0 Teval, Arbiter of Virtue; Swamp*2
+bf 1 Grizzly Bears
+gy 0 Forest*3
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+life 0 17
+zone exile Forest
+count 1 Grizzly Bears 0
+=== Hunting Velociraptor: a Dinosaur spell for its prowl cost once a Dinosaur dealt combat damage
+players 4
+bf 0 Hunting Velociraptor; Mountain*3
+hand 0 Colossal Dreadmaw
+do
+cannot Colossal Dreadmaw
+until Att
+attack Hunting Velociraptor>1
+until Main2
+cast Colossal Dreadmaw
+settle
+taps 0 3
+count 0 Colossal Dreadmaw 1
+=== Volcano Hellion: the echo is the life total as it is paid
+players 4
+life 0 6
+bf 0 Mountain*8; Memnite
+hand 0 Volcano Hellion
+do
+cast Volcano Hellion
+settle
+target Memnite
+settle
+num 0
+settle
+until 5.Upkeep
+settle
+y
+settle
+count 0 Volcano Hellion 1
+taps 0 6
+=== Satoru Umezawa: a card with ninjutsu of its own may use either cost
+players 4
+bf 0 Satoru Umezawa; Memnite; Island*2; Swamp*2
+hand 0 Fallen Shinobi; Colossal Dreadmaw
+lib 0 Forest*8
+do
+until Att
+attack Memnite>1
+until Blk
+act Colossal Dreadmaw
+settle
+cards Forest
+settle
+cards Forest*2
+settle
+count 0 Colossal Dreadmaw 1
+is Colossal Dreadmaw Trample
+=== The Necrobloom: a land in the graveyard has dredge 2
+players 4
+bf 0 The Necrobloom
+gy 0 Plains
+hand 0 Forest
+lib 0 Memnite*2; Forest*6
+at 4 3 Main1
+do
+until 5.Draw
+y
+settle
+zone hand 0 Forest; Plains
+zone gy 0 Memnite*2
+=== Homing Sliver gives slivercycling to the hand of an opponent too
+players 4
+bf 0 Homing Sliver
+bf 1 Mountain*3
+hand 1 Virulent Sliver
+lib 1 Forest*3; Lymph Sliver; Forest*3
+at 2 1 Main1
+do
+act Virulent Sliver
+settle
+cards Lymph Sliver
+settle
+zone hand 1 Lymph Sliver
+zone gy 1 Virulent Sliver
+=== Solar Array: a spell with sunburst of its own gets counters twice
+players 4
+bf 0 Solar Array; Plains; Island
+hand 0 Suntouched Myr
+do
+mana Solar Array for R
+settle
+cast Suntouched Myr
+settle
+pt Suntouched Myr 6/6
+=== Inspiring Statuary: artifacts pay for a sorcery, tapped ones do not
+players 4
+bf 0 Inspiring Statuary; Memnite*2; Ornithopter !t; Swamp*2
+bf 1 Grizzly Bears
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+=== Merchant of Truth: each Clue has exalted and triggers for the lone attacker
+players 4
+bf 0 Merchant of Truth; Grizzly Bears; Mountain
+hand 0 Shock
+bf 0 Memnite*2
+do
+cast Shock > Memnite
+settle
+count 0 Clue 1
+until Att
+attack Grizzly Bears>1
+settle
+pt Grizzly Bears 3/3
+=== Prismari gives storm to a spell that has it: two triggers, each copies for the spells before
+players 4
+bf 0 Prismari, the Inspiration; Mountain*3
+hand 0 Shock; Grapeshot
+do
+cast Shock > p1
+stack 2
+settle
+cast Grapeshot > p1
+stack 3
+settle
+settle
+n
+settle
+n
+settle
+life 1 15
+=== Tectonic Reformation: a land with cycling of its own may be cycled for either
+players 4
+bf 0 Tectonic Reformation; Mountain
+hand 0 Forest; Drifting Meadow
+lib 0 Memnite; Forest*5
+do
+act Forest
+settle
+zone gy 0 Forest
+zone hand 0 Drifting Meadow; Memnite
+=== Mishra: an artifact card has unearth, and the ward sacrifices
+players 4
+bf 0 Mishra, Tamer of Mak Fawa; Mountain*2; Swamp*2
+gy 0 Memnite
+do
+act Memnite
+settle
+count 0 Memnite 1
+is Memnite Haste
+taps 0 3
+until End
+settle
+zone exile Memnite
+=== Six: retrace in its controller's turn alone
+players 4
+bf 0 Six; Forest*2
+gy 0 Grizzly Bears
+hand 0 Island
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Island
+=== Molecule Man: a card with miracle of its own may be cast for either cost
+players 4
+bf 0 Molecule Man
+lib 0 Thunderous Wrath; Forest*6
+at 4 3 Main1
+do
+until 5.Draw
+y
+settle
+y
+settle
+target p1
+settle
+life 1 15
+=== Lorehold: miracle in an opponent's upkeep, for the first card drawn that turn
+players 4
+bf 0 Lorehold, the Historian; Mountain*2
+hand 0 Forest
+lib 0 Lightning Bolt; Forest*6
+at 1 0 Main2
+do
+until 2.Upkeep
+settle
+y
+y
+settle
+y
+target p2
+settle
+life 2 17
+=== Molten Disaster kicked has split second: no spell in response
+players 4
+bf 0 Mountain*5
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Molten Disaster
+do
+cast Molten Disaster
+costs 0
+num 2
+pass
+cannot Counterspell
+settle
+life 1 18
+=== Molten Disaster not kicked: it may be countered
+players 4
+bf 0 Mountain*5
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Molten Disaster
+do
+cast Molten Disaster
+costs -
+num 2
+pass
+cast Counterspell > Molten Disaster
+settle
+life 1 20
+=== Shimmer: the lands of the chosen type phase out and in by their controller's untap step
+players 4
+bf 0 Island*4; Forest*2
+hand 0 Shimmer
+do
+cast Shimmer
+settle
+opt Forest
+settle
+count 0 Forest 2
+until 5.Main1
+count 0 Forest 0
+until 9.Main1
+count 0 Forest 2
+=== Teferi's Curse: the Aura phases out with the creature it gives phasing to
+players 4
+bf 0 Island*2
+bf 1 Grizzly Bears
+hand 0 Teferi's Curse
+do
+cast Teferi's Curse > Grizzly Bears
+settle
+until 2.Upkeep
+count 1 Grizzly Bears 0
+count 0 Teferi's Curse 0
+until 6.Upkeep
+attached Teferi's Curse to Grizzly Bears
+until 10.Upkeep
+count 1 Grizzly Bears 0
+=== Eldrazi Conscription on Ulamog's Crusher: annihilator 2 twice
+players 4
+bf 0 Ulamog's Crusher; Eldrazi Conscription !a0.0
+bf 1 Forest*5
+do
+until Att
+attack Ulamog's Crusher>1
+settle
+cards Forest*2
+settle
+cards Forest*2
+settle
+count 1 Forest 1
+=== two cumulative upkeeps on one creature: each puts a counter, each counts them all
+players 4
+bf 0 Balduvian Fallen; Swamp*3
+bf 1 Mana Chains !a0.0
+do
+until 5.Upkeep
+settle
+y
+settle
+y
+settle
+on Balduvian Fallen age 2
+taps 0 3
+=== Chief Engineer: a creature with summoning sickness pays for an artifact spell
+players 4
+bf 0 Chief Engineer !s; Grizzly Bears !s; Forest
+hand 0 Darksteel Myr
+do
+cast Darksteel Myr
+settle
+count 0 Darksteel Myr 1
+=== Quandrix: an instant from the hand cascades, one from the graveyard does not
+players 4
+bf 0 Quandrix, the Proof; Mountain
+hand 0 Shock
+lib 0 Forest; Memnite; Forest*3
+do
+cast Shock > p1
+stack 2
+settle
+y
+settle
+count 0 Memnite 1
+=== Flamekin Herald and Maelstrom Wanderer: three cascades
+players 4
+commander
+cmd 0 Maelstrom Wanderer
+bf 0 Flamekin Herald; Forest*3; Island*3; Mountain*2
+lib 0 Memnite; Forest*4
+do
+cast Maelstrom Wanderer
+stack 4
+=== Rhys gives persist: a token dies for good, a creature with a -1/-1 counter too
+players 4
+bf 0 Plains*2; Mountain; Grizzly Bears
+hand 0 Rhys, the Evermore; Shock
+do
+cast Rhys, the Evermore
+settle
+target Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+pt Grizzly Bears 1/1
+=== Undying Evil on a creature with a +1/+1 counter: it does not come back
+players 4
+bf 0 Swamp; Mountain; Grizzly Bears !p1
+hand 0 Undying Evil; Lightning Bolt
+do
+cast Undying Evil > Grizzly Bears
+settle
+cast Lightning Bolt > Grizzly Bears
+settle
+zone gy 0 Undying Evil; Lightning Bolt; Grizzly Bears
+=== Hugh: replicate for an artifact spell, a token for each time
+players 4
+bf 0 Hugh, First of Many; Island*2; Mountain*4
+hand 0 Memnite
+do
+cast Memnite
+num 2
+settle
+count 0 Memnite 3
+=== Mycosynth Golem: with three artifacts and one land the Enforcer costs one, six off
+players 4
+bf 0 Mycosynth Golem; Ornithopter*2; Forest
+hand 0 Myr Enforcer
+do
+cast Myr Enforcer
+settle
+taps 0 1
+count 0 Myr Enforcer 1
+=== Falkenrath Gorger: a Vampire card with madness of its own may be cast for either cost
+players 4
+bf 0 Falkenrath Gorger; Greater Good; Memnite; Mountain*3
+hand 0 Stromkirk Occultist; Forest*2
+do
+act Greater Good
+cards Memnite
+settle
+cards Stromkirk Occultist; Forest*2
+settle
+y
+opt {1}{R}
+settle
+count 0 Stromkirk Occultist 1
+taps 0 2

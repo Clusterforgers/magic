@@ -122,6 +122,7 @@ impl DiskCache {
     }
 
     /// Whether the cache holds `key`, without counting it as used.
+    #[cfg(test)]
     pub(crate) async fn contains(&self, key: &str) -> bool {
         self.load().await;
         self.index().files.contains_key(key)

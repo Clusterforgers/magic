@@ -1,0 +1,46 @@
+{
+  "oracle_id": "5370ee80-0354-454f-a16e-ec133e432ecb",
+  "name": "Breaching Dragonstorm",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Breaching Dragonstorm",
+      "oracle_fingerprint": "14c1d61a638bb4ea48ea49efbd351858",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [
+              {
+                "ExileUntil": {
+                  "filter": [{ "Not": { "Type": "Land" } }],
+                  "as": "found",
+                  "exiled_as": "exiled"
+                }
+              },
+              {
+                "CastFromZone": {
+                  "what": { "Bound": "found" },
+                  "free": true,
+                  "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": 8 } }],
+                  "otherwise": [{ "Move": { "what": { "Bound": "found" }, "to": "Hand" } }]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": {
+              "ZoneChange": {
+                "what": [{ "Subtype": "Dragon" }, { "ControlledBy": "You" }],
+                "to": "Battlefield"
+              }
+            },
+            "effects": [{ "Move": { "what": "This", "to": "Hand" } }]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -13,8 +13,7 @@
             "by": {
               "AsEnters": [
                 { "ChooseValue": { "kind": { "Number": [0, 7] }, "as": "n" } },
-                { "Forget": { "slot": "number" } },
-                { "RememberValue": { "value": { "ChosenAs": "n" }, "slot": "number" } }
+                { "R114StoreValue": { "value": { "ChosenAs": "n" }, "slot": "number" } }
               ]
             }
           }
@@ -27,8 +26,7 @@
                 "May": {
                   "effects": [
                     { "ChooseValue": { "kind": { "Number": [0, 7] }, "as": "n" } },
-                    { "Forget": { "slot": "number" } },
-                    { "RememberValue": { "value": { "ChosenAs": "n" }, "slot": "number" } }
+                    { "R114StoreValue": { "value": { "ChosenAs": "n" }, "slot": "number" } }
                   ]
                 }
               }
@@ -41,14 +39,14 @@
             "mods": [
               {
                 "SetPT": {
-                  "power": { "Remembered": { "on": "This", "slot": "number" } },
+                  "power": { "R113Stored": { "on": "This", "slot": "number", "index": 0 } },
                   "toughness": {
                     "Sum": [
                       7,
                       {
                         "Times": {
                           "by": -1,
-                          "of": { "Remembered": { "on": "This", "slot": "number" } }
+                          "of": { "R113Stored": { "on": "This", "slot": "number", "index": 0 } }
                         }
                       }
                     ]

@@ -6,9 +6,11 @@
 //! damage, `!pN` and `!mN` +1/+1 and -1/-1 counters, `!lN` loyalty and `!aSEAT.PLACE` attached to that seat's permanent.
 //!
 //! After `do`, a name is a card's (in any case) with `@SEAT` for its controller, `~N` for the Nth of them and `zone:` for
-//! another zone than the battlefield (`gy:`, `stack:`, `exile:`, `hand:`, `lib:`, `cmd:`); `pN` is the player in seat N.
+//! another zone than the battlefield (`gy:`, `stack:`, `exile:`, `hand:`, `lib:`, `cmd:`), `down:` before the card of a
+//! face-down permanent; `pN` is the player in seat N.
 //! `attack A>1; B>1 band A; B` declares a band, `name CARD` names a card, `ignore NAME` pays to ignore that permanent's
-//! effect and `companion` puts the companion into the hand. Targets follow ` > `, those of several specifications with
+//! effect and `companion` puts the companion into the hand. `suspend NAME` suspends a card of the hand and
+//! `faceup NAME` turns the face-down permanent of that card face up. Targets follow ` > `, those of several specifications with
 //! ` | ` between. `ask KIND [SEAT]` states who decides what, `refuse LINE` that the engine does not take the line;
 //! `resolve` passes until the top of the stack is gone.
 //!
@@ -499,6 +501,15 @@ impl Table {
             "cmd" => each(Zone::Command),
             "stack" => self.state().zone(Zone::Stack).to_vec(),
             "exile" => self.state().zone(Zone::Exile).to_vec(),
+            // A face-down permanent has no name: `down:NAME` is the one of that card.
+            "down" => {
+                let battlefield = self.state().zone(Zone::Battlefield);
+                let downs = battlefield
+                    .iter()
+                    .copied()
+                    .filter(|&id| self.name_of(id).is_empty() && self.is_card(id, name));
+                return Some((downs.collect(), String::new()));
+            }
             _ => return None,
         };
         Some((ids, name.to_owned()))
@@ -530,6 +541,22 @@ impl Table {
         self.one(offered, words)
     }
 
+    /// The face-down permanent among `offered` whose card has this name.
+    fn turnable(&self, offered: &[ObjectId], name: &str) -> Outcome<ObjectId> {
+        offered
+            .iter()
+            .copied()
+            .find(|&id| self.is_card(id, name))
+            .ok_or_else(|| format!("{name:?} is not offered to turn face up: {offered:?}"))
+    }
+
+    /// Whether the object is of the card with this name, whatever it is now.
+    fn is_card(&self, id: ObjectId, name: &str) -> bool {
+        self.state()
+            .object(id)
+            .is_some_and(|o| o.whole_card().name.eq_ignore_ascii_case(name.trim()))
+    }
+
     fn target(&self, words: &str, legal: &[Target]) -> Outcome<Target> {
         let words = words.trim();
         if let Some(seat) = words.strip_prefix('p').and_then(|s| s.parse().ok()) {
@@ -558,7 +585,7 @@ impl Table {
         let mut left = from.to_vec();
         let mut found = Vec::new();
         for (name, _) in listed(words) {
-            let id = self.one(&left, &name)?;
+            let id = self.pick(&left, &name)?;
             left.retain(|other| *other != id);
             found.push(id);
         }
@@ -856,6 +883,17 @@ impl Table {
                 self.announce(targets)?;
             }
             "companion" => self.priority(PriorityAction::BringCompanion)?,
+            // `suspend NAME` from the hand, `faceup NAME` of a permanent: special actions, their costs paid.
+            "suspend" => {
+                let id = self.pick(&holding()?.suspendable, name)?;
+                self.priority(PriorityAction::Suspend(id))?;
+                self.announce(targets)?;
+            }
+            "faceup" => {
+                let id = self.turnable(&holding()?.turnable, name)?;
+                self.priority(PriorityAction::TurnFaceUp(id))?;
+                self.announce(targets)?;
+            }
             "unlock" => {
                 let door = holding()?
                     .unlockable
@@ -1096,10 +1134,11 @@ impl Table {
                 let (name, count) = split()?;
                 let (name, kind) = name.rsplit_once(' ').ok_or("on NAME KIND N")?;
                 let id = self.find(name)?;
-                let got = state
-                    .object(id)
-                    .and_then(|o| o.permanent())
-                    .map_or(0, |p| p.counters_of(&counter(kind)));
+                let kind = counter(kind);
+                let got = state.object(id).map_or(0, |o| {
+                    o.permanent()
+                        .map_or_else(|| o.card_counters_of(&kind), |p| p.counters_of(&kind))
+                });
                 Table::holds(&got.to_string(), count, rest)
             }
             "damaged" => {

@@ -31,6 +31,18 @@ pub(super) fn wordings(value: &Value) -> Vec<String> {
     ability_of(value).map_or_default(|ability| written_variants(&ability))
 }
 
+/// Whether the delayed trigger has only an event, its steps and how often it triggers: a condition, targets of its own or
+/// an end of its time must be said, and the writers of "at the beginning of the next end step" say none.
+pub(super) fn is_plain_delayed(delayed: &Value) -> bool {
+    delayed.as_object().is_some_and(|fields| {
+        fields.iter().all(|(key, value)| match key.as_str() {
+            "when" | "effects" | "once" | "this_turn" => true,
+            "until" => *value == json!("Forever"),
+            _ => false,
+        })
+    })
+}
+
 /// The wordings of a spell with these effects, without the closing period and with a lower-case first letter.
 pub(super) fn clauses(effects: &[Value]) -> Vec<String> {
     wordings(&json!({"Spell": {"effects": effects}}))

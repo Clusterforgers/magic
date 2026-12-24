@@ -336,8 +336,8 @@ pub(crate) fn r117_paid_with(card: &CardDefinition, paid: &[usize], cost: &Cost)
 }
 
 /// The optional costs of a spell, in the order the card prints them, then the costs of the keywords static abilities give
-/// it that it does not print ("Each instant and sorcery spell you cast has replicate", CR 702.56b; casualty, conspire,
-/// offspring).
+/// it ("Each instant and sorcery spell you cast has replicate", CR 702.56b; casualty, conspire, offspring): one paid any
+/// number of times only when the card does not print it.
 pub(super) fn read(state: &GameState, what: &What) -> Vec<Optional> {
     let What::Spell(spell) = what else {
         return Vec::new();
@@ -355,7 +355,7 @@ pub(super) fn read(state: &GameState, what: &What) -> Vec<Optional> {
     let given = crate::spell_keywords::given_to_spell(state, object.controller(), *spell);
     for keyword in &given {
         if let Some(counted) = crate::mp1_given_costs::counted(keyword)
-            && !printed_keywords.contains(&keyword)
+            && (!printed_keywords.contains(&keyword) || crate::spell_keywords::paid_apart(keyword))
             && let Some(extra) = keywords::rules(keyword).additional_cost(keyword)
         {
             costs.push(Optional {

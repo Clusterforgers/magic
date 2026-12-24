@@ -35,7 +35,8 @@
                     ]
                   }
                 ],
-                "rather": [{ "PayEnergy": 8 }]
+                "rather": [{ "PayEnergy": 8 }],
+                "any_cast": true
               }
             }
           }

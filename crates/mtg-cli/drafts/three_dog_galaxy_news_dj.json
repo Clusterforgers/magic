@@ -43,14 +43,8 @@
                                     "as": "creature",
                                     "effects": [
                                       {
-                                        "CreateToken": {
+                                        "R6602CreateAttached": {
                                           "token": { "CopyOf": { "of": { "Bound": "aura" } } },
-                                          "as": "aura_copy"
-                                        }
-                                      },
-                                      {
-                                        "Attach": {
-                                          "what": { "Bound": "aura_copy" },
                                           "to": { "Bound": "creature" }
                                         }
                                       }

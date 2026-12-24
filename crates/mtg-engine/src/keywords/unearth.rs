@@ -3,10 +3,8 @@
 //!
 //! An activated ability that works from a graveyard. The card is bound as it leaves, so every later step reads the
 //! permanent that arrived and nothing else: a card that left the graveyard in response does nothing (CR 400.7). The
-//! permanent is given haste and a replacement effect that exiles it instead of letting it leave the battlefield, and
+//! permanent gains haste, a replacement effect of the ability exiles it instead of letting it leave the battlefield, and
 //! a delayed trigger exiles it at the next end step.
-
-use std::sync::Arc;
 
 use mtg_cards::ability::{Ability, Timing};
 use mtg_cards::cost::Cost;
@@ -77,12 +75,10 @@ fn activation(cost: &Cost) -> Ability {
                 then: vec![
                     Effect::Continuous {
                         affected: unearthed(),
-                        mods: vec![
-                            Modification::AddKeyword(Keyword::Haste),
-                            Modification::GrantAbility(Arc::new(exile_instead_of_leaving())),
-                        ],
+                        mods: vec![Modification::AddKeyword(Keyword::Haste)],
                         duration: Duration::Forever,
                     },
+                    exile_instead_of_leaving(),
                     Effect::DelayedTrigger {
                         intervening_if: None,
                         until: None,
@@ -106,17 +102,17 @@ fn activation(cost: &Cost) -> Ability {
     }
 }
 
-/// "If it would leave the battlefield, exile it instead of putting it anywhere else."
-fn exile_instead_of_leaving() -> Ability {
-    Ability::Replacement {
+/// "If it would leave the battlefield, exile it instead of putting it anywhere else": an effect of the unearth ability,
+/// not an ability of the permanent, so a permanent that loses its abilities is exiled all the same (CR 702.84a).
+fn exile_instead_of_leaving() -> Effect {
+    Effect::Shield {
         when: ReplaceWhen::ZoneChange {
-            what: Selector::this(),
+            what: Selector(vec![Pred::Is(unearthed())]),
             from: Some(ZoneKind::Battlefield),
             to: None,
         },
         by: ReplaceBy::MoveTo(ZoneKind::Exile),
-        condition: None,
-        from: ZoneKind::Battlefield,
+        duration: Duration::Forever,
     }
 }
 
@@ -177,20 +173,18 @@ mod tests {
         };
         let [
             Effect::Continuous { mods, duration, .. },
+            Effect::Shield {
+                by: ReplaceBy::MoveTo(ZoneKind::Exile),
+                duration: Duration::Forever,
+                ..
+            },
             Effect::DelayedTrigger { when, once, .. },
         ] = then.as_slice()
         else {
-            panic!("a continuous effect and a delayed trigger, got {then:?}");
+            panic!("haste, a replacement and a delayed trigger, got {then:?}");
         };
         assert_eq!(*duration, Duration::Forever);
         assert!(mods.contains(&Modification::AddKeyword(Keyword::Haste)));
-        assert!(mods.iter().any(|m| matches!(
-            m,
-            Modification::GrantAbility(granted) if matches!(
-                **granted,
-                Ability::Replacement { by: ReplaceBy::MoveTo(ZoneKind::Exile), .. }
-            )
-        )));
         assert!(*once);
         assert!(matches!(
             when,

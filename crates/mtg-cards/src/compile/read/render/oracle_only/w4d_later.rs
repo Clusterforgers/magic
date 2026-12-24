@@ -142,6 +142,9 @@ fn described(targets: &[Value], reference: &Value) -> Vec<String> {
 
 /// The sentences of the delayed trigger, its object named back by each of `names`.
 fn later_sentences(delayed: &Value, reference: Option<&Value>, names: &[String]) -> Vec<String> {
+    if !super::w4d_parts::is_plain_delayed(delayed) {
+        return Vec::new();
+    }
     let mut when = delayed.get("when").cloned().unwrap_or_default();
     let mut effects = delayed.get("effects").cloned().unwrap_or_default();
     let this = json!("This");

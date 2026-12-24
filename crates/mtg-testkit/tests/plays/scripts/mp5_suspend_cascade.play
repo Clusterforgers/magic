@@ -1,0 +1,309 @@
+=== suspend: a counter each upkeep of its owner alone, then cast for nothing with haste for a creature
+players 4
+bf 0 Forest
+hand 0 Durkwood Baloth
+do
+suspend Durkwood Baloth
+taps 0 1
+on exile:Durkwood Baloth time 5
+until 2.Upkeep
+until 5.Main1
+on exile:Durkwood Baloth time 4
+until 9.Main1
+until 13.Main1
+until 17.Main1
+on exile:Durkwood Baloth time 1
+until 21.Upkeep
+settle
+y
+settle
+count 0 Durkwood Baloth 1
+is Durkwood Baloth Haste
+=== Rift Bolt suspended: cast at the next upkeep, the target chosen then
+players 4
+bf 0 Mountain
+hand 0 Rift Bolt
+do
+suspend Rift Bolt
+until 5.Upkeep
+settle
+y
+target p1
+settle
+life 1 17
+=== suspend when it could not be cast: a sorcery in another's turn no, with Leyline of Anticipation yes
+players 4
+bf 0 Mountain
+hand 0 Rift Bolt
+at 6 1 Main1
+do
+pass
+cannot Rift Bolt
+=== suspend is no cast: Drannith Magistrate allows the suspending, and forbids the cast from exile
+players 4
+bf 0 Mountain
+bf 1 Drannith Magistrate
+hand 0 Rift Bolt
+do
+suspend Rift Bolt
+until 5.Upkeep
+settle
+stack 0
+zone exile Rift Bolt
+on exile:Rift Bolt time 0
+=== suspended card with Clockspinning removing the last counter in the main phase: it is cast then
+players 4
+bf 0 Mountain; Island
+hand 0 Rift Bolt; Clockspinning
+do
+suspend Rift Bolt
+cast Clockspinning > exile:Rift Bolt
+settle
+opt Remove
+on exile:Rift Bolt time 0
+stack 1
+settle
+y
+target p1
+settle
+life 1 17
+=== Teferi's lock: a suspended card is cast in the upkeep, no time for a sorcery, so it stays in exile
+players 4
+bf 0 Island
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+bf 1 Teferi, Time Raveler !l4
+hand 0 Ancestral Vision
+do
+suspend Ancestral Vision
+until 9.Main1
+until 17.Upkeep
+settle
+stack 0
+size hand 0 3
+zone exile Ancestral Vision
+=== Aeon Chronicler: suspend X, not for zero, a card for each counter
+players 4
+bf 0 Island*6
+hand 0 Aeon Chronicler
+lib 0 Forest*20
+do
+suspend Aeon Chronicler
+refuse num 0
+num 2
+taps 0 6
+on exile:Aeon Chronicler time 2
+until 5.Upkeep
+settle
+size hand 0 1
+until 9.Upkeep
+settle
+y
+settle
+count 0 Aeon Chronicler 1
+=== Riftmarked Knight: the last counter makes the token, the knight has haste, both triggers
+players 4
+bf 0 Plains*3
+hand 0 Riftmarked Knight
+do
+suspend Riftmarked Knight
+until 5.Upkeep
+settle
+until 9.Upkeep
+settle
+until 13.Upkeep
+settle
+y
+settle
+count 0 Knight 1
+count 0 Riftmarked Knight 1
+is Riftmarked Knight Haste
+is Knight Haste
+=== Jhoira gives suspend to a card without it: four counters
+players 4
+bf 0 Jhoira of the Ghitu; Island*2
+hand 0 Colossal Dreadmaw
+do
+act Jhoira of the Ghitu
+settle
+on exile:Colossal Dreadmaw time 4
+until 5.Main1
+on exile:Colossal Dreadmaw time 3
+=== the suspended creature loses haste when another takes control of it, and does not get it back
+players 4
+bf 0 Jhoira of the Ghitu; Island*2; Plains*2
+bf 1 Island*4
+hand 1 Control Magic
+hand 0 Colossal Dreadmaw; Disenchant
+do
+act Jhoira of the Ghitu
+cards Colossal Dreadmaw
+settle
+until 9.Main1
+until 17.Upkeep
+settle
+y
+settle
+is Colossal Dreadmaw Haste
+until 18.Main1
+cast Control Magic > Colossal Dreadmaw
+settle
+isnt Colossal Dreadmaw Haste
+pass
+pass
+pass
+cast Disenchant > Control Magic
+settle
+count 0 Colossal Dreadmaw 1
+isnt Colossal Dreadmaw Haste
+=== cascade: the cards exiled go to the bottom, the spell found is cast before the first resolves
+players 4
+bf 0 Mountain*2; Forest*2
+hand 0 Bloodbraid Elf
+lib 0 Forest; Mountain; Colossal Dreadmaw; Grizzly Bears; Island
+do
+cast Bloodbraid Elf
+stack 2
+resolve
+y
+stack 2
+resolve
+count 0 Grizzly Bears 1
+size lib 0 4
+settle
+count 0 Bloodbraid Elf 1
+=== cascade twice: Imoti gives cascade to a spell that has it
+players 4
+bf 0 Imoti, Celebrant of Bounty; Island*3; Mountain*3
+hand 0 Etherium-Horn Sorcerer
+lib 0 Grizzly Bears; Runeclaw Bear; Forest*5
+do
+cast Etherium-Horn Sorcerer
+stack 3
+settle
+y
+settle
+y
+settle
+count 0 Grizzly Bears 1
+count 0 Runeclaw Bear 1
+count 0 Etherium-Horn Sorcerer 1
+=== cascade when the spell is countered first: it cascades all the same
+players 4
+bf 0 Mountain*2; Forest*2
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Bloodbraid Elf
+lib 0 Forest; Grizzly Bears; Island
+do
+cast Bloodbraid Elf
+pass
+cast Counterspell > stack:Bloodbraid Elf
+resolve
+zone gy 0 Bloodbraid Elf
+settle
+y
+settle
+count 0 Grizzly Bears 1
+=== cascade into an adventure or a modal card: Valki is found with two and may be cast only as Valki
+players 4
+bf 0 Mountain*2; Forest*2
+hand 0 Bloodbraid Elf
+lib 0 Valki, God of Lies // Tibalt, Cosmic Impostor; Forest*5
+do
+cast Bloodbraid Elf
+resolve
+y
+settle
+count 0 Valki, God of Lies 1
+=== cascade into a card without a mana cost: Ancestral Vision has mana value zero and is cast
+players 4
+bf 0 Mountain*2; Forest*2
+hand 0 Bloodbraid Elf
+lib 0 Ancestral Vision; Forest*5
+do
+cast Bloodbraid Elf
+resolve
+y
+target p0
+settle
+size hand 0 3
+zone gy 0 Ancestral Vision
+=== Maelstrom Nexus: the first spell of a turn, cast in each turn
+players 4
+bf 0 Maelstrom Nexus; Forest*4; Plains
+hand 0 Grizzly Bears; Runeclaw Bear
+lib 0 Memnite; Forest*5
+do
+cast Grizzly Bears
+stack 2
+settle
+y
+settle
+count 0 Memnite 1
+cast Runeclaw Bear
+stack 1
+=== cascade with nothing found: the library is exiled and put back
+players 4
+bf 0 Mountain*2; Forest*2
+hand 0 Bloodbraid Elf
+lib 0 Forest*3
+do
+cast Bloodbraid Elf
+settle
+count 0 Bloodbraid Elf 1
+size lib 0 3
+zone exile -
+=== a copy of a cascade spell was not cast: no second cascade
+players 4
+bf 0 Forest*5; Mountain*2; Island*2
+hand 0 Bloodbraid Elf; Double Major
+lib 0 Forest*5
+do
+cast Bloodbraid Elf
+cast Double Major > stack:Bloodbraid Elf
+settle
+count 0 Bloodbraid Elf 2
+=== Drannith Magistrate and cascade: exiled, not cast, put on the bottom
+players 4
+bf 0 Mountain*2; Forest*2
+bf 1 Drannith Magistrate
+hand 0 Bloodbraid Elf
+lib 0 Grizzly Bears; Forest*5
+do
+cast Bloodbraid Elf
+settle
+zone exile -
+size lib 0 6
+count 0 Bloodbraid Elf 1
+=== Wild-Magic Sorcerer: the first spell cast from exile each turn, a rebound spell
+players 4
+bf 0 Wild-Magic Sorcerer; Mountain*3
+hand 0 Staggershock
+lib 0 Memnite*2; Forest*6
+do
+cast Staggershock > p1
+settle
+until 5.Upkeep
+settle
+y
+target p2
+stack 2
+settle
+y
+settle
+count 0 Memnite 1
+life 2 18
+=== Clockspinning puts one more time counter on a suspended card, not as many as it has
+players 4
+bf 0 Forest; Island
+hand 0 Durkwood Baloth; Clockspinning
+do
+suspend Durkwood Baloth
+cast Clockspinning > exile:Durkwood Baloth
+settle
+opt Put another
+settle
+on exile:Durkwood Baloth time 6

@@ -523,6 +523,10 @@ pub(crate) async fn choose_deck(
     let deck = deck_choice::resolve_for(&app, &headers, &body.deck, format, seed)
         .await
         .map_err(Refused::into_error)?;
+    // Reading a deck takes time, in which the host may have given the seat to somebody else.
+    if holder(&app, &headers, game).await? != by {
+        return Err(ApiError::not_found());
+    }
     let note = app.registry().choose_deck(game, seat, by, deck).await?;
     Ok(Json(note))
 }

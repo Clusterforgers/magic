@@ -32,7 +32,7 @@
               { "what": { "Object": [{ "Subtype": "Treasure" }, { "ControlledBy": "You" }] } }
             ],
             "effects": [
-              { "Choose": { "from": "Opponents", "as": "player" } },
+              { "Choose": { "from": "OtherPlayers", "as": "player" } },
               {
                 "Continuous": {
                   "affected": { "Target": 0 },

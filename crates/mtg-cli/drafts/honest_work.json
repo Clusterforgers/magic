@@ -24,6 +24,7 @@
             "affected": "Attached",
             "mods": [
               "LoseAbilities",
+              { "SetName": "Humble Merchant" },
               { "SetCreatureTypes": ["Citizen"] },
               { "SetPT": { "power": 1, "toughness": 1 } },
               {

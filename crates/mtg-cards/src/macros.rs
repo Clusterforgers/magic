@@ -185,11 +185,6 @@ pub fn is_keyword(name: &str) -> bool {
     find(KEYWORDS, name).is_some()
 }
 
-/// Whether a keyword action of that name exists.
-pub fn is_action(name: &str) -> bool {
-    find(ACTIONS, name).is_some()
-}
-
 /// The template with the number and the object put in.
 fn fill(template: &str, amount: &Amount, on: &Ref) -> Option<String> {
     let on = serde_json::to_string(on).ok()?;

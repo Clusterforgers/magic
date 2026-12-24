@@ -31,6 +31,7 @@ use crate::keywords::{self, aftermath, keywords_of};
 use crate::mana::{ManaOption, ManaPool, can_afford, can_afford_with};
 use crate::mana_takes::for_card;
 use crate::merged;
+use crate::mp5_two_costs;
 use crate::object::{FaceDown, GameObject, ObjectKind};
 use crate::parts::Part;
 use crate::permit_costs::{self, Added};
@@ -99,6 +100,11 @@ pub(crate) fn cast_cost_counting(
         .map(|(mana, parts, _)| (mana, parts))
 }
 
+/// [`cast_cost_counting`] that also allows `{X}` in the mana, which the caller reads apart.
+fn cast_cost_mana(cost: &mtg_cards::cost::Cost, counted: bool) -> Option<(ManaCost, Vec<Part>)> {
+    cast_cost_x(cost, counted).map(|(mana, parts, _)| (mana, parts))
+}
+
 /// [`cast_cost_counting`] that also allows `{X}` in the mana: the mana without the X, the parts, and how many `{X}` the
 /// cost holds.
 fn cast_cost_x(cost: &mtg_cards::cost::Cost, counted: bool) -> Option<(ManaCost, Vec<Part>, u32)> {
@@ -121,7 +127,13 @@ fn cast_cost_x(cost: &mtg_cards::cost::Cost, counted: bool) -> Option<(ManaCost,
 /// How many `{X}` the cost of the alternative way `way` of the card `id` holds: the miracle and cleave costs may hold some
 /// ("Miracle {X}{W}{W}", "Cleave {X}{R}{W}", CR 107.3), whose X is announced in place of the one of the printed cost; any
 /// other way holds none.
-pub(crate) fn alternative_x(state: &GameState, id: ObjectId, way: CastWay) -> u32 {
+pub(crate) fn alternative_x(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+    way: CastWay,
+    variant: u8,
+) -> u32 {
     if way == CastWay::Harmonize {
         return crate::c9_emerge_ways::c9_emerge_harmonize_x(&keywords_of(state, id));
     }
@@ -129,29 +141,9 @@ pub(crate) fn alternative_x(state: &GameState, id: ObjectId, way: CastWay) -> u3
     if let Some(x) = r301_alt_cast_x(state, id, way) {
         return x;
     }
-    if !matches!(
-        way,
-        CastWay::Miracle | CastWay::Cleave | CastWay::R122SuspendCost
-    ) && !R283_X_WAYS.contains(&way)
-    {
-        return 0;
-    }
-    let kept = crate::r110_foretell::r110_kept_keyword(state, id);
-    keywords_of(state, id)
-        .into_iter()
-        .chain(kept.as_ref())
-        .find_map(|keyword| match (way, keyword) {
-            (CastWay::Miracle, Keyword::Miracle(cost))
-            | (CastWay::Cleave, Keyword::Cleave { cost, .. })
-            | (CastWay::R122SuspendCost, Keyword::Suspend { cost, .. })
-            | (CastWay::Madness, Keyword::Madness(cost))
-            | (CastWay::Foretold, Keyword::Foretell(cost))
-            | (CastWay::Freerunning, Keyword::Freerunning(cost)) => {
-                cast_cost_x(cost, false).map(|(_, _, x)| x)
-            }
-            _ => None,
-        })
-        .unwrap_or(0)
+    mp5_two_costs::cost_of(state, player, id, way, variant)
+        .and_then(|cost| cast_cost_x(&cost, true))
+        .map_or(0, |(_, _, x)| x)
 }
 
 /// The `{X}` symbols of the cost of the card's `AltCast` for `way`; `None` when the card has none for it.
@@ -168,7 +160,9 @@ fn r301_alt_cast_x(state: &GameState, id: ObjectId, way: CastWay) -> Option<u32>
 
 /// The ways whose keyword cost may hold an `{X}` the mana cost lacks ("Madness {X}{B}{B}", "Foretell {X}{X}{W}",
 /// "Freerunning {X}{R}"), announced as the spell is cast that way and 0 otherwise (CR 107.3b), as a cleave cost's is.
-pub(crate) const R283_X_WAYS: [CastWay; 4] = [
+pub(crate) const R283_X_WAYS: [CastWay; 6] = [
+    CastWay::Flashback,
+    CastWay::Escape,
     CastWay::Cleave,
     CastWay::Madness,
     CastWay::Foretold,
@@ -176,10 +170,11 @@ pub(crate) const R283_X_WAYS: [CastWay; 4] = [
 ];
 
 /// The most `{X}` any keyword cost of the card holds that its mana cost may lack (`R283_X_WAYS`).
-pub(crate) fn r283_keyword_x(state: &GameState, id: ObjectId) -> u32 {
-    R283_X_WAYS
+pub(crate) fn r283_keyword_x(state: &GameState, player: PlayerId, id: ObjectId) -> u32 {
+    mp5_two_costs::costs(state, player, id)
         .iter()
-        .map(|way| alternative_x(state, id, *way))
+        .filter(|(way, _)| R283_X_WAYS.contains(way))
+        .filter_map(|(_, cost)| cast_cost_x(cost, true).map(|(_, _, x)| x))
         .max()
         .unwrap_or(0)
 }
@@ -401,31 +396,27 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     {
         ways.push(way);
     }
+    let costs = mp5_two_costs::costs(state, player, id);
     for keyword in keywords_of(state, id) {
         ways.extend(crate::c9_emerge_ways::c9_emerge_ways(
             state, id, keyword, here, instant,
         ));
-        if let Some(way) = keyword_way(state, player, id, keyword, here, instant)
-            && !ways.iter().any(|w| w.alternative == way.alternative)
-        {
-            ways.push(way);
+        if let Some(way) = keyword_way(state, player, id, keyword, here, instant) {
+            mp5_two_costs::add(&mut ways, &costs, keyword, way);
         }
     }
     // A card foretold with a foretell cost it was only given is cast for the cost it kept (CR 702.143a).
     if let Some(kept) = crate::r110_foretell::r110_kept_keyword(state, id)
         && let Some(way) = keyword_way(state, player, id, &kept, here, instant)
-        && !ways.iter().any(|w| w.alternative == way.alternative)
     {
-        ways.push(way);
+        mp5_two_costs::add(&mut ways, &costs, &kept, way);
     }
     let given = crate::spell_keywords::given_to_spell(state, player, id);
     ways.extend(r5510_given_emerge(state, id, &given, here, instant));
     // An alternative cost a static ability gives the spell as it is cast ("Each creature spell you cast ... has blitz").
     for keyword in &given {
-        if let Some(way) = keyword_way(state, player, id, keyword, here, instant)
-            && !ways.iter().any(|w| w.alternative == way.alternative)
-        {
-            ways.push(way);
+        if let Some(way) = keyword_way(state, player, id, keyword, here, instant) {
+            mp5_two_costs::add(&mut ways, &costs, keyword, way);
         }
     }
     r282_ways(state, player, id, here, instant, &mut ways);
@@ -823,10 +814,12 @@ fn keyword_way(
     } else {
         cost
     };
-    // Overload and foretell are paid with mana alone.
+    // Overload and foretell are paid with mana alone. An `{X}` of the cost is announced as the spell is cast.
+    let mut cost_x = 0;
     let (mana, parts) = if way == CastWay::Flashback {
         // A flashback part may count the X the spell announces ("Discard X cards"): it takes the spell's X.
-        cast_cost_counting(cost, true)?
+        cost_x = cast_cost_x(cost, true)?.2;
+        cast_cost_mana(cost, true)?
     } else if matches!(
         way,
         CastWay::Evoke
@@ -843,18 +836,20 @@ fn keyword_way(
     ) {
         // A part that counts X is paid at the X of the mana cost, announced for the cast (Conflagrate's flashback).
         let counted = state.object(id)?.card().x_in_cost > 0;
-        cast_cost_counting(cost, counted)?
+        cost_x = cast_cost_x(cost, counted)?.2;
+        cast_cost_mana(cost, counted)?
     } else if matches!(
         way,
         CastWay::Cleave | CastWay::Freerunning | CastWay::Foretold
     ) {
         // A cleave, freerunning or foretell cost may hold `{X}`, announced as the spell is cast (`alternative_x`).
-        let (mana, parts, _) = cast_cost_with_x(cost).filter(|(_, parts, _)| parts.is_empty())?;
+        let (mana, parts, x) = cast_cost_with_x(cost).filter(|(_, parts, _)| parts.is_empty())?;
+        cost_x = x;
         (mana, parts)
     } else {
         (mana_only(cost)?, Vec::new())
     };
-    let x = "{X}".repeat(usize::try_from(alternative_x(state, id, way)).unwrap_or(0));
+    let x = "{X}".repeat(usize::try_from(cost_x).unwrap_or(0));
     Some(Way {
         alternative: Some(way),
         label: format!("{name} {x}{}", cost_words(&mana, &parts)),
@@ -1045,22 +1040,31 @@ fn granted_before_required(
         {
             return Vec::new();
         }
-        return keyword_cost(state, id, named)
-            .map(|(mana, parts)| Way {
+        // A card with two different costs of the keyword may be cast for either.
+        let costs = mp5_two_costs::costs(state, player, id);
+        let mut ways = Vec::new();
+        for keyword in keywords_of(state, id) {
+            let Some((mana, parts, x)) =
+                mp5_two_costs::cost_for(keyword, named).and_then(|cost| cast_cost_x(cost, false))
+            else {
+                continue;
+            };
+            let way = Way {
                 alternative: Some(named),
                 label: format!(
                     "{} {}{}",
                     way_name(named),
-                    "{X}".repeat(usize::try_from(alternative_x(state, id, named)).unwrap_or(0)),
+                    "{X}".repeat(usize::try_from(x).unwrap_or(0)),
                     cost_words(&mana, &parts)
                 ),
                 mana: Some(mana),
                 instant: true,
                 variant: 0,
                 parts,
-            })
-            .into_iter()
-            .collect();
+            };
+            mp5_two_costs::add(&mut ways, &costs, keyword, way);
+        }
+        return ways;
     }
     if let Some(cost) = &granted.rather {
         return instead_way(state, player, card, cost, true)
@@ -1316,10 +1320,17 @@ pub(crate) fn alternative_cost(
             CastWay::Madness | CastWay::Miracle | CastWay::R122SuspendCost
         )
     })?;
-    keyword_cost(state, id, way).map(|(mana, _)| {
-        let x = "{X}".repeat(usize::try_from(alternative_x(state, id, way)).unwrap_or(0));
-        (way, format!("{x}{mana}"))
-    })
+    let costs: Vec<String> = mp5_two_costs::costs(
+        state,
+        state.object(id).map_or(PlayerId(0), GameObject::owner),
+        id,
+    )
+    .iter()
+    .filter(|(own, _)| *own == way)
+    .filter_map(|(_, cost)| cast_cost_x(cost, false))
+    .map(|(mana, _, x)| format!("{}{mana}", "{X}".repeat(usize::try_from(x).unwrap_or(0))))
+    .collect();
+    (!costs.is_empty()).then(|| (way, costs.join(" or ")))
 }
 
 /// The name a cost-bearing way goes by in a label.
@@ -1329,20 +1340,6 @@ const fn way_name(way: CastWay) -> &'static str {
         CastWay::R122SuspendCost => "Suspend",
         _ => "Madness",
     }
-}
-
-/// The mana and the other parts of the cost of the keyword that names `way` on the card `id` (madness or miracle).
-fn keyword_cost(state: &GameState, id: ObjectId, way: CastWay) -> Option<(ManaCost, Vec<Part>)> {
-    keywords_of(state, id)
-        .into_iter()
-        .find_map(|keyword| match (way, keyword) {
-            (CastWay::Madness, Keyword::Madness(cost))
-            | (CastWay::Miracle, Keyword::Miracle(cost))
-            | (CastWay::R122SuspendCost, Keyword::Suspend { cost, .. }) => {
-                cast_cost_x(cost, false).map(|(mana, parts, _)| (mana, parts))
-            }
-            _ => None,
-        })
 }
 
 /// Whether a resolution can have `player` cast the card `id` now: its targets can be announced and, unless it is cast
@@ -1607,7 +1604,7 @@ fn hindrance_noting(
         }
         // "X can't be 0": a part that counts X takes at least the least X the way allows; a way with no least X is judged
         // by its parts as they are (a Shoal's pick sets its own X).
-        let least = r115_way_least_x(state, id, way.alternative);
+        let least = r115_way_least_x(state, player, id, way.alternative, way.variant);
         let parts: std::borrow::Cow<'_, [Part]> = if least == 0 {
             std::borrow::Cow::Borrowed(&way.parts)
         } else {
@@ -1713,7 +1710,7 @@ fn why_as_is(
             let (_, rules) = spell_ability(state, id).unzip();
             x_short_way(state, player, id, (pool, sources, life))
                 .and_then(|(way, most)| {
-                    let least = r115_way_least_x(state, id, way).min(most);
+                    let least = r115_way_least_x(state, player, id, way, 0).min(most);
                     crate::why::x_target(rules.as_ref()?, least, most)
                 })
                 .or_else(|| crate::why::target(state, player, id, rules.as_ref()?))
@@ -1814,26 +1811,15 @@ fn w17c_cast_only_holds(state: &GameState, player: PlayerId, card: &GameObject) 
 /// The least X the keyword cost of the way `way` lets the caster of the card `id` announce ("Flashback—{3}{R}, Remove X
 /// loyalty counters from among planeswalkers you control. If you cast this spell this way, X can't be 0.", CR 107.3,
 /// 601.2b); 0 for the mana cost and a way whose cost sets no least X.
-pub(crate) fn r115_way_least_x(state: &GameState, id: ObjectId, way: Option<CastWay>) -> u32 {
-    let Some(way) = way else {
-        return 0;
-    };
-    keywords_of(state, id)
-        .iter()
-        .find_map(|keyword| {
-            let (own, cost) = match keyword {
-                Keyword::Flashback(cost) => (CastWay::Flashback, cost),
-                Keyword::Escape(cost) => (CastWay::Escape, cost),
-                Keyword::Evoke(cost) => (CastWay::Evoke, cost),
-                Keyword::Dash(cost) => (CastWay::Dash, cost),
-                Keyword::Blitz(cost) => (CastWay::Blitz, cost),
-                Keyword::Spectacle(cost) => (CastWay::Spectacle, cost),
-                Keyword::Mayhem(cost) => (CastWay::Mayhem, cost),
-                _ => return None,
-            };
-            (own == way).then(|| announce::least_of(cost))
-        })
-        .unwrap_or(0)
+pub(crate) fn r115_way_least_x(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+    way: Option<CastWay>,
+    variant: u8,
+) -> u32 {
+    way.and_then(|way| mp5_two_costs::cost_of(state, player, id, way, variant))
+        .map_or(0, |cost| announce::least_of(&cost))
 }
 
 /// The mutate way of the creature card `id` in `player`'s hand while it has no creature to merge with, which [`of`]

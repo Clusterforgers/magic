@@ -125,6 +125,7 @@ pub mod spectacle_cards;
 pub mod split_second_cards;
 pub mod static_cards;
 pub mod station_cards;
+pub mod stress;
 pub mod tail_cards;
 pub mod third_cards;
 pub mod trigger_cards;

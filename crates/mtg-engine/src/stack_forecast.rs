@@ -8,7 +8,8 @@
 //!
 //! Every seat reads the same forecast, so it exists only when the public state alone decides it: a resolution that asks
 //! a player anything (its own questions or the replacement step's), draws a random number, or touches a hidden card
-//! (draws, looks, reveals, searches, a card that leaves a hand or library, a face-down card turned up) has none.
+//! (draws, looks, reveals, searches, a card that leaves a hand or library, a face-down card turned up) has none. A
+//! resolution that moves more of a crowded battlefield than is quickly worked out has none either.
 
 use std::collections::BTreeMap;
 
@@ -28,6 +29,10 @@ use crate::zones::Zone;
 
 /// The most batches one resolution and the state-based actions after it may take; this bounds a bug, not a game.
 const MAX_BATCHES: usize = 256;
+
+/// The most work a forecast may take, in events folded times permanents on the battlefield: a sweep of a hundred creatures
+/// among two hundred permanents. Past it there is none, as the seats wait for the forecast with every batch.
+const MAX_WORK: usize = 20_000;
 
 /// Who or what a forecast line is about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -151,6 +156,8 @@ struct Resolution {
     events: Vec<Event>,
     /// The answers given to the questions of the replacement step.
     picks: Picks,
+    /// The events folded, each times the permanents on the battlefield as it was: what folding them costs.
+    work: usize,
 }
 
 impl Resolution {
@@ -159,12 +166,19 @@ impl Resolution {
             after: state.clone(),
             events: Vec::new(),
             picks: Picks::default(),
+            work: 0,
         }
     }
 
-    /// Sends `events` through the replacement step and folds what comes out; `None` if that fails.
+    /// Sends `events` through the replacement step and folds what comes out; `None` if that fails or if the forecast
+    /// would take longer than it is worth.
     fn commit(&mut self, events: &[Event]) -> Option<()> {
         let events = settle(&mut self.after, events, &mut self.picks).ok()?;
+        let crowd = self.after.zone(Zone::Battlefield).len();
+        self.work = self.work.saturating_add(events.len().saturating_mul(crowd));
+        if self.work > MAX_WORK {
+            return None;
+        }
         let mut fresh = crate::batch_ids::FreshIds::default();
         for event in events {
             let event = fresh.renamed(&self.after, &event).unwrap_or(event);

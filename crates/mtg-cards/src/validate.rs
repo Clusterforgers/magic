@@ -464,6 +464,8 @@ struct Walker<'a> {
     path: Vec<String>,
     scope: Scope,
     has_kicker: bool,
+    /// The effects under the walk are those of a trigger on the source leaving the battlefield: nothing is attached by then.
+    mp5_left: bool,
     /// The card has a Devour keyword: what `Amount::Devoured` reads.
     w7e_has_devour: bool,
     /// The costs of the card's Kicker keywords: what `KickedWith` may name.
@@ -554,6 +556,7 @@ impl<'a> Walker<'a> {
             path: Vec::new(),
             scope: Scope::default(),
             has_kicker: false,
+            mp5_left: false,
             w7e_has_devour: false,
             kickers: Vec::new(),
             has_additional_cost: false,
@@ -1206,6 +1209,11 @@ impl<'a> Walker<'a> {
             Pred::DealtDamageThisTurn(to) => {
                 self.uses("Pred", "DealtDamageThisTurn");
                 self.at("DealtDamageThisTurn", |w| w.selector(to));
+            }
+            Pred::HasAttached(inner) if self.mp5_left && *inner == Selector::this() => {
+                self.problem(
+                    "nothing has the source attached once it left: what it was attached to is `Attached`",
+                );
             }
             Pred::Targeting(inner) | Pred::HasAttached(inner) | Pred::AbilityFrom(inner) => {
                 self.selector(inner);
@@ -3156,6 +3164,26 @@ impl<'a> Walker<'a> {
                 self.payment_of_the_source(cost);
             }
             // The cost of these is paid as the cost of an activated ability the keyword adds.
+            Keyword::Equip(cost)
+                if cost
+                    .0
+                    .iter()
+                    .any(|item| matches!(item, CostItem::Changed { .. })) =>
+            {
+                // "This ability costs {X} less to activate, where X is the power of the creature it targets."
+                let equipped = TargetSpec {
+                    what: Targetable::Object(Selector(vec![Pred::Type(
+                        mtg_core::card::CardType::Creature,
+                    )])),
+                    bounds: Bounds::default(),
+                    divide: None,
+                };
+                let scope = std::mem::replace(&mut self.scope, Scope::new(&[equipped], false));
+                let held = std::mem::replace(&mut self.activated_cost, true);
+                self.at("cost", |w| w.cost(cost));
+                self.activated_cost = held;
+                self.scope = scope;
+            }
             Keyword::Equip(cost)
             | Keyword::Fortify(cost)
             | Keyword::Reconfigure(cost)
@@ -6152,6 +6180,9 @@ impl Walker<'_> {
                 if *absent_only {
                     w.uses("Effect", "PutCountersOf.AbsentOnly");
                 }
+                if per_kind.is_some() && each.is_none() {
+                    w.problem("a choice for each kind puts `each` counters, one for \"another\"");
+                }
                 if *per_kind == Some(crate::effect::PerKind::May) {
                     w.uses("Effect", "PutCountersOf.May");
                 }
@@ -6695,11 +6726,11 @@ impl Walker<'_> {
                 w.at("when", |w| w.trigger_pattern(when));
                 let outer = w.delayed_event(when);
                 let saved = std::mem::replace(&mut w.scope.in_trigger, true);
+                // A delayed trigger on a block or on damage names the one who did it, as any triggered ability does.
+                let dealer = std::mem::replace(&mut w.scope.dealer, true);
                 if let Some(condition) = intervening_if {
                     w.at("intervening_if", |w| w.condition(condition));
                 }
-                // A delayed trigger on a block or on damage names the one who did it, as any triggered ability does.
-                let dealer = std::mem::replace(&mut w.scope.dealer, true);
                 // The trigger it leaves behind remembers the X of the spell or ability that sets it up; one on another
                 // spell being cast reads the X that spell was cast with instead ("when you next cast a spell with {X}").
                 let reads_cast = casts_another_spell(when);
@@ -7327,11 +7358,13 @@ impl Walker<'_> {
                 if let Some(condition) = intervening_if {
                     w.at("if", |w| w.condition(condition));
                 }
+                let left = std::mem::replace(&mut w.mp5_left, mp5_leaves_itself(when));
                 w.body(
                     targets,
                     effects,
                     !matches!(when, TriggerPattern::State { .. }),
                 );
+                w.mp5_left = left;
                 w.event = outer;
             }
             Ability::Static {
@@ -9779,6 +9812,17 @@ fn r6400_combat_cost(w: &mut Walker<'_>, cost: &[CostItem]) {
     }
 }
 
+/// Whether a trigger waits for its own source to leave the battlefield.
+fn mp5_leaves_itself(when: &TriggerPattern) -> bool {
+    match when {
+        TriggerPattern::ZoneChange { what, from, .. } => {
+            *what == Selector::this() && *from == Some(ZoneKind::Battlefield)
+        }
+        TriggerPattern::AnyOf(events) => events.iter().any(mp5_leaves_itself),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     //! Goal: every rule of the structural checks is exercised by a small bad card, and a good one passes with the primitives it uses named.
@@ -9798,6 +9842,34 @@ mod tests {
             .into_iter()
             .map(|p| format!("{}: {}", p.path, p.message))
             .collect()
+    }
+
+    /// What an Aura that left was attached to is `Attached`; a live question finds nothing attached. A choice for each kind
+    /// of counter says how many it puts.
+    #[rstest]
+    #[case::attached(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"effects":[{"Destroy":{"what":"Attached"}}]}}"#,
+        true
+    )]
+    #[case::has_attached_as_it_left(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"effects":[{"Destroy":{"what":{"Each":[{"HasAttached":["This"]}]}}}]}}"#,
+        false
+    )]
+    #[case::has_attached_as_it_enters(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Tap":{"what":{"Each":[{"HasAttached":["This"]}]}}}]}}"#,
+        true
+    )]
+    #[case::a_kind_with_its_number(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"PutCountersOf":{"on":"This","of":"This","each":1,"per_kind":"May"}}]}}"#,
+        true
+    )]
+    #[case::a_kind_without_a_number(
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"PutCountersOf":{"on":"This","of":"This","per_kind":"May"}}]}}"#,
+        false
+    )]
+    fn mp5_what_an_effect_could_not_find_is_a_problem(#[case] ability: &str, #[case] good: bool) {
+        let found = problems(ability);
+        assert_eq!(found.is_empty(), good, "{found:?}");
     }
 
     /// A card returned as an Aura whose given static ability gives abilities in turn is an effect's grant, as an
@@ -10194,6 +10266,8 @@ mod tests {
     #[case::w6c_the_x_of_a_monstrosity(r#"{"Triggered":{"when":{"BecomesMonstrous":{"what":["This"]}},"targets":[{"what":{"Object":[{"Type":"Creature"}]},"bounds":{"min":0,"max":"X"}}],"effects":[{"Tap":{"what":{"Target":0}}}]}}"#, &["Ability.Triggered", "Effect.Tap", "Trigger.BecomesMonstrous"])]
     #[case::w6c_the_x_of_another_cards_cycling(r#"{"Triggered":{"when":{"Cycled":{"by":"You"}},"effects":[{"Draw":{"count":"X"}}]}}"#, &["Ability.Triggered", "Amount.X.Elsewhere", "Effect.Draw", "Trigger.Cycled"])]
     #[case::attaching_the_source_to_a_target(r#"{"Activated":{"cost":"{2}","timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"Attach":{"what":"This","to":{"Target":0}}}]}}"#, &["Ability.Activated", "Ability.Sorcery", "Cost.Mana", "Effect.Attach"])]
+    #[case::clread10_equip_costs_less_for_the_power_of_its_target(r#"{"Keyword":{"Equip":[{"Mana":"{10}"},{"Changed":{"change":"Reduce","mana":"{1}","per":{"Stat":{"of":{"Target":0},"stat":"Power"}}}}]}}"#, &["Cost.Changed", "Cost.Mana", "Keyword.Equip"])]
+    #[case::clread10_a_delayed_trigger_asks_about_the_one_who_did_it(r#"{"Spell":{"effects":[{"DelayedTrigger":{"when":{"Did":{"action":"Activated","who":"You"}},"intervening_if":{"Compare":{"left":{"CountOf":{"of":"Dealer","filter":["XInCost"]}},"op":"Ge","right":1}},"effects":[{"Draw":{}}]}}]}}"#, &["Ability.Spell", "Amount.CountOf", "Effect.DelayedTrigger", "Effect.Draw", "Trigger.Did"])]
     #[case::equip_pays_a_mana_cost(r#"{"Keyword":{"Equip":"{2}"}}"#, &["Cost.Mana", "Keyword.Equip"])]
     #[case::reconfigure_pays_a_mana_cost(r#"{"Keyword":{"Reconfigure":"{2}"}}"#, &["Cost.Mana", "Keyword.Reconfigure"])]
     #[case::unattaching_the_source_only_while_it_is_attached(r#"{"Activated":{"cost":"{2}","timing":"Sorcery","condition":{"Compare":{"left":{"Count":[{"Is":"Attached"},{"Type":"Creature"}]},"op":"Ge","right":1}},"effects":[{"Unattach":{"what":"This"}}]}}"#, &["Ability.Activated", "Ability.Condition", "Ability.Sorcery", "Cost.Mana", "Effect.Unattach"])]

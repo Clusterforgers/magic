@@ -72,11 +72,6 @@ impl Images {
         }
     }
 
-    /// Whether the picture is in the cache now.
-    pub async fn is_cached(&self, link: &ImageLink) -> bool {
-        self.inner.cache.contains(link.key()).await
-    }
-
     /// The bytes of the picture: from the cache, else from the CDN, and then kept. Requests that
     /// arrive while the CDN is asked wait for that one answer, failure included.
     pub async fn get(&self, link: &ImageLink) -> Result<Bytes, ImageError> {

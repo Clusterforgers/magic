@@ -1,4 +1,4 @@
-//! Goal: +1/+1 and -1/-1 counters change power and toughness in layer 7c (CR 613.4c) whatever else is in play, even in a game with no effect and no static ability: after what sets power and toughness and before what switches them, in step with the other pumps whatever their timestamps, before an effect that reads power or toughness; counters of other kinds change nothing; the result follows the counters as events change them, and goes with the permanent when it leaves.
+//! Goal: +1/+1 and -1/-1 counters change power and toughness in layer 7c (CR 613.4c) whatever else is in play, even in a game with no effect and no static ability: after what sets power and toughness and before what switches them, in step with the other pumps whatever their timestamps, before an effect that reads power or toughness; counters of other kinds change nothing; a hone counter on an Equipment gives the equipped creature +1/+0; the result follows the counters as events change them, and goes with the permanent when it leaves.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -279,6 +279,54 @@ fn a_permanent_without_power_and_toughness_is_not_given_any() {
     put(&mut game, "Relic", PLUS, 2);
     let chars = characteristics(&game, named(&game, "Relic").id).unwrap();
     assert_eq!((chars.power, chars.toughness), (None, None));
+}
+
+/// A Bear 2/2 of seat 0, and an artifact of this subtype attached to it, or to nothing, with these counters.
+fn honed(subtype: &str, attached: bool, counters: &[(CounterKind, u32)]) -> GameState {
+    let mut blade = CardDefinition::new("Blade").with_type(CardType::Artifact);
+    blade.subtypes.push(Subtype(subtype.to_owned()));
+    let mut setup = setup(vec![vec![], vec![]], vec![vec![], vec![]]);
+    setup.players[0].battlefield = vec![
+        PresetPermanent::new(creature("Bear", 2, 2)),
+        PresetPermanent {
+            counters: counters.to_vec(),
+            attached_to: attached.then_some((0, 0)),
+            ..PresetPermanent::new(Arc::new(blade))
+        },
+    ];
+    GameState::from_setup(&setup).unwrap()
+}
+
+#[rstest]
+#[case::one("Equipment", true, &[(named_counter("hone"), 1)], (3, 2))]
+#[case::three("Equipment", true, &[(named_counter("hone"), 3)], (5, 2))]
+#[case::beside_other_counters("Equipment", true, &[(named_counter("hone"), 2), (PLUS, 4)], (4, 2))]
+#[case::none("Equipment", true, &[], (2, 2))]
+#[case::another_counter("Equipment", true, &[(named_counter("charge"), 3)], (2, 2))]
+#[case::attached_to_nothing("Equipment", false, &[(named_counter("hone"), 3)], (2, 2))]
+#[case::no_equipment("Clue", true, &[(named_counter("hone"), 3)], (2, 2))]
+fn a_hone_counter_on_an_equipment_gives_the_equipped_creature_one_power(
+    #[case] subtype: &str,
+    #[case] attached: bool,
+    #[case] counters: &[(CounterKind, u32)],
+    #[case] expected: (i32, i32),
+) {
+    let mut game = honed(subtype, attached, counters);
+    assert_eq!(pump(&game, "Bear"), Some(expected));
+    // One more counter shows at once where they count at all, and a set of the base values comes before them.
+    put(&mut game, "Blade", named_counter("hone"), 1);
+    let more = i32::from(attached && subtype == "Equipment");
+    assert_eq!(pump(&game, "Bear"), Some((expected.0 + more, expected.1)));
+    effect(
+        &mut game,
+        "Bear",
+        Modification::SetPowerToughness {
+            power: 0,
+            toughness: 1,
+        },
+        9,
+    );
+    assert_eq!(pump(&game, "Bear"), Some((expected.0 + more - 2, 1)));
 }
 
 proptest! {

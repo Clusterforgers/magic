@@ -27,9 +27,6 @@ import { useMenuInput } from './useMenuInput'
 // The form of an action that asks for more (a number, a target) is opened from the menu: its code loads apart from the table.
 const FORM = lazyPart(() => import('./ManualForm').then((module) => module.ManualForm))
 
-/** Loads the code of the manual form; the table calls it once it is idle, so the form draws without a gap. */
-export const preloadManualForm = FORM.load
-
 function focusables(panel: HTMLElement): HTMLElement[] {
   return [...panel.querySelectorAll<HTMLElement>('[role="menuitem"]')]
 }

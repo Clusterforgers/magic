@@ -106,6 +106,7 @@ fn w17b_cards_in_graveyards_are_no_targets_under_ground_seal(
 ) {
     let mut scenario = Scenario::new(3)
         .at(3, 0, Step::Main1)
+        .hand(0, [burn("Bolt", 1)])
         .graveyard(2, [creature("Corpse", 1, &[], 2, 2)]);
     if sealed {
         scenario = scenario.battlefield_named(1, ["Ground Seal"]);
@@ -114,7 +115,7 @@ fn w17b_cards_in_graveyards_are_no_targets_under_ground_seal(
     let spec = one_target(Targetable::Object(Selector(vec![Pred::In(
         ZoneKind::Graveyard,
     )])));
-    let source = driver.state().zone(Zone::Graveyard(pid(2)))[0];
+    let source = driver.state().zone(Zone::Hand(pid(0)))[0];
     let targets = mtg_engine::choose::legal_targets(driver.state(), &spec, source, pid(0));
     assert_eq!(
         targets

@@ -1,0 +1,768 @@
+//! clx: how a clause names an object or a player the data names: "~", "enchanted creature", a target or a choice at its
+//! first place, "it", "that creature", "its controller" and "that player" after. A pronoun is written only for the last
+//! thing named that it can stand for.
+
+use serde_json::{Value, json};
+
+use super::clx_groups::owner_in;
+use super::clx_text::{Owed, Place, Said};
+use super::clx_toward::Script;
+
+/// The words for what an Aura or an Equipment is attached to.
+const ATTACHED: [&str; 8] = [
+    "enchanted creature",
+    "equipped creature",
+    "enchanted permanent",
+    "enchanted land",
+    "enchanted artifact",
+    "enchanted enchantment",
+    "enchanted planeswalker",
+    "fortified land",
+];
+
+/// "You" as the data writes it.
+pub(super) fn you() -> Value {
+    json!("You")
+}
+
+/// The name without what only says where the object is now.
+pub(super) fn plain(name: &Value) -> &Value {
+    match name.get("Arrived") {
+        Some(arrived) if arrived.get("of").is_some() => &arrived["of"],
+        _ => match name
+            .get("Each")
+            .and_then(Value::as_array)
+            .map(Vec::as_slice)
+        {
+            Some([one]) if one.get("Is").is_some() => plain(&one["Is"]),
+            _ => name,
+        },
+    }
+}
+
+/// Whether the name is of a player alone.
+pub(super) fn names_player(name: &Value) -> bool {
+    matches!(
+        name.as_str(),
+        Some(
+            "You"
+                | "Opponents"
+                | "EachPlayer"
+                | "TriggeringPlayer"
+                | "ActivePlayer"
+                | "AttachedPlayer"
+                | "Defending"
+                | "OtherPlayers"
+                | "Chosen"
+        )
+    ) || name.get("ControllerOf").is_some()
+        || name.get("OwnerOf").is_some()
+        || name.get("PlayersWhere").is_some()
+}
+
+impl Script<'_> {
+    /// The places after the object, with whether it is several.
+    pub(super) fn object(&self, name: &Value, place: &Place) -> Vec<(Place, bool)> {
+        let name = plain(place.still(name).unwrap_or(name));
+        let mut found = Vec::new();
+        if name == "This"
+            && let Some(on) = self.lit(place, "~")
+        {
+            let mut on = on.saying(this());
+            on.by_name = true;
+            found.push((on, false));
+        }
+        if name == "Attached" {
+            for words in ATTACHED {
+                if let Some(on) = self.lit(place, words) {
+                    let noun = words.rsplit(' ').next().unwrap_or("permanent");
+                    let said = Said {
+                        now: vec![name.clone()],
+                        was: Vec::new(),
+                        nouns: vec![noun.to_owned(), "permanent".to_owned()],
+                        many: false,
+                        player: false,
+                    };
+                    found.push((on.saying(said), false));
+                }
+            }
+        }
+        if let Some(index) = place.find(name, false) {
+            found.extend(self.again(index, place));
+            return found;
+        }
+        // What moved is another object now: only its owner and its qualities are still asked by the old name.
+        if place.find(name, true).is_some() {
+            return found;
+        }
+        if let Some(index) = name.get("Target").and_then(Value::as_u64) {
+            found.extend(self.target(index, place));
+        }
+        if let Some(bound) = name.get("Bound").and_then(Value::as_str)
+            && let Some(at) = place.owed.iter().position(|owed| owed.name == bound)
+        {
+            found.extend(self.owed(at, place));
+        }
+        if let Some(sel) = name.get("Each").and_then(Value::as_array) {
+            found.extend(self.everyone(sel, name, place));
+        }
+        if let Some(parts) = name.get("Union").and_then(Value::as_array)
+            && let [first, second] = parts.as_slice()
+        {
+            for (one, _) in self.object(first, place) {
+                if let Some(on) = self.lit(&one, "and") {
+                    found.extend(
+                        self.object(second, &on)
+                            .into_iter()
+                            .map(|(on, _)| (on, true)),
+                    );
+                }
+            }
+        }
+        found
+    }
+
+    /// A thing named before, by a pronoun or by "that" and a noun of it.
+    fn again(&self, index: usize, place: &Place) -> Vec<(Place, bool)> {
+        let said = &place.said[index];
+        if said.player {
+            return self.player_again(index, place);
+        }
+        let later = &place.said[index + 1..];
+        let mut found = Vec::new();
+        let mut add = |words: &str| {
+            if let Some(on) = self.lit(place, words) {
+                found.push((on.again(index), said.many));
+            }
+        };
+        // "Attach ~ to it": what the step just called by its name is not "it" in the same step.
+        let last = !later.iter().any(|other| {
+            !other.player
+                && other.many == said.many
+                && !(place.by_name && other.is(&json!("This"), false))
+        });
+        if last && said.many {
+            ["them", "they", "each of them", "both of them", "each"]
+                .iter()
+                .take(4)
+                .for_each(|word| add(word));
+        } else if last {
+            add("it");
+            add("itself");
+        }
+        for noun in &said.nouns {
+            if noun == "rest" {
+                for words in [
+                    "the rest",
+                    "the other",
+                    "the others",
+                    "the other cards",
+                    "the other card",
+                    "all other cards revealed this way",
+                ] {
+                    add(words);
+                }
+                continue;
+            }
+            // Two that the noun fits: "that creature" could be either.
+            if later
+                .iter()
+                .any(|other| !other.player && other.many == said.many && other.nouns.contains(noun))
+            {
+                continue;
+            }
+            if said.many {
+                let many = many(noun);
+                add(&format!("those {many}"));
+                add(&format!("the {many}"));
+                add(&format!("each of those {many}"));
+                add(&format!("both of those {many}"));
+            } else {
+                add(&format!("that {noun}"));
+                add(&format!("the {noun}"));
+            }
+        }
+        found
+    }
+
+    /// A player named before.
+    fn player_again(&self, index: usize, place: &Place) -> Vec<(Place, bool)> {
+        let said = &place.said[index];
+        let last = !place.said[index + 1..]
+            .iter()
+            .any(|other| other.player && !other.is(&you(), false));
+        let mut found = Vec::new();
+        if !last {
+            return found;
+        }
+        for noun in said.nouns.iter().map(String::as_str).chain(["player"]) {
+            for (words, bare) in [
+                (format!("that {noun}"), false),
+                (format!("the {noun}"), false),
+                (format!("those {noun}s"), true),
+            ] {
+                if (!bare || said.many)
+                    && let Some(on) = self.lit(place, &words)
+                    && !found
+                        .iter()
+                        .any(|(known, _): &(Place, bool)| known.at == on.at)
+                {
+                    found.push((on.again(index), bare));
+                }
+            }
+        }
+        for word in ["they", "them"] {
+            if let Some(on) = self.lit(place, word) {
+                found.push((on.again(index), true));
+            }
+        }
+        found
+    }
+
+    /// The places after the player, with whether the verbs that follow have no "s".
+    pub(super) fn player(&self, name: &Value, place: &Place) -> Vec<(Place, bool)> {
+        let mut found: Vec<(Place, bool)> = Vec::new();
+        if *name == you() {
+            return self
+                .lit(place, "you")
+                .map(|on| (on, true))
+                .into_iter()
+                .collect();
+        }
+        if let Some(index) = place.find(name, false) {
+            found.extend(self.player_again(index, place));
+        }
+        let mut open = |words: &str, bare: bool, noun: &str, many: bool| {
+            if let Some(on) = self.lit(place, words) {
+                found.push((on.saying(someone(name, noun, many)), bare));
+            }
+        };
+        match name.as_str() {
+            Some("Opponents") => {
+                open("each opponent", false, "opponent", false);
+                open("your opponents", true, "opponent", true);
+            }
+            Some("EachPlayer") => {
+                open("each player", false, "player", false);
+                open("players", true, "player", true);
+            }
+            Some("OtherPlayers") => open("each other player", false, "player", false),
+            Some("Defending") => open("defending player", false, "player", false),
+            Some("AttachedPlayer") => open("enchanted player", false, "player", false),
+            Some("Chosen") => open("the chosen player", false, "player", false),
+            Some("Monarch") => open("the monarch", false, "player", false),
+            _ => {}
+        }
+        for (key, noun) in [("ControllerOf", "controller"), ("OwnerOf", "owner")] {
+            let Some(of) = name.get(key) else {
+                continue;
+            };
+            for on in self.owner(of, place) {
+                for (word, bare) in [(noun.to_owned(), false), (format!("{noun}s"), true)] {
+                    if let Some(on) = self.lit(&on, &word) {
+                        found.push((on.saying(someone(name, noun, bare)), bare));
+                    }
+                }
+            }
+            if *plain(of) == "This"
+                && key == "OwnerOf"
+                && let Some(on) = self.lit(place, "you")
+            {
+                found.push((on, true));
+            }
+        }
+        if let Some(index) = name.get("Target").and_then(Value::as_u64)
+            && place.find(name, false).is_none()
+        {
+            found.extend(
+                self.target(index, place)
+                    .into_iter()
+                    .filter(|(on, _)| on.said.last().is_some_and(|said| said.player)),
+            );
+        }
+        if let Some(bound) = name.get("Bound").and_then(Value::as_str)
+            && let Some(at) = place.owed.iter().position(|owed| owed.name == bound)
+        {
+            found.extend(self.owed(at, place));
+        }
+        found
+    }
+
+    /// The places after the possessive of the object or player: "its", "that creature's", "your".
+    pub(super) fn owner(&self, name: &Value, place: &Place) -> Vec<Place> {
+        let name = plain(name);
+        if *name == you() {
+            return self.lit(place, "your").into_iter().collect();
+        }
+        let mut found = Vec::new();
+        let was = place.find(name, true);
+        if let Some(index) = was {
+            let said = &place.said[index];
+            let later = &place.said[index + 1..];
+            let last = !later.iter().any(|other| {
+                other.player == said.player
+                    && !other.is(&you(), false)
+                    && (said.player || other.many == said.many)
+            });
+            let word = if said.many || said.player {
+                "their"
+            } else {
+                "its"
+            };
+            if last && let Some(on) = self.lit(place, word) {
+                found.push(on.again(index));
+            }
+            // By its noun, also after it moved: it is asked about as it was.
+            for (on, _) in self.again(index, place) {
+                found.extend(self.apostrophe(&on));
+            }
+        }
+        if was.is_none() || *name == "This" || *name == "Attached" {
+            let named = if names_player(name) {
+                self.player(name, place)
+            } else {
+                self.object(name, place)
+            };
+            for (on, _) in named {
+                found.extend(self.apostrophe(&on));
+            }
+        }
+        found
+    }
+
+    /// The place after "'s" or the apostrophe of a plural.
+    fn apostrophe(&self, place: &Place) -> Option<Place> {
+        self.lit(place, "'s").or_else(|| self.lit(place, "'"))
+    }
+
+    /// A target at its first place.
+    pub(super) fn target(&self, index: u64, place: &Place) -> Vec<(Place, bool)> {
+        let Some(spec) = usize::try_from(index)
+            .ok()
+            .and_then(|at| self.targets.get(at))
+        else {
+            return Vec::new();
+        };
+        let name = json!({ "Target": index });
+        let Some(fields) = spec.as_object() else {
+            return Vec::new();
+        };
+        if fields.keys().any(|key| key != "what" && key != "bounds") {
+            return Vec::new();
+        }
+        let what = &spec["what"];
+        let mut found = Vec::new();
+        for (on, many) in self.how_many(spec.get("bounds"), place) {
+            for (words, noun, player) in [
+                ("Player", "player", true),
+                ("Opponent", "opponent", true),
+                ("AnyTarget", "", false),
+            ] {
+                if what == words {
+                    let words = match (words, many) {
+                        ("AnyTarget", false) => "any target".to_owned(),
+                        ("AnyTarget", true) => "targets".to_owned(),
+                        (_, false) => format!("target {noun}"),
+                        (_, true) => format!("target {noun}s"),
+                    };
+                    if let Some(on) = self.lit(&on, &words) {
+                        let said = Said {
+                            player,
+                            nouns: if noun.is_empty() {
+                                Vec::new()
+                            } else {
+                                vec![noun.to_owned()]
+                            },
+                            ..someone(&name, noun, many)
+                        };
+                        found.push((on.saying(said), many && player));
+                    }
+                }
+            }
+            let Some(sel) = what.get("Object").and_then(Value::as_array) else {
+                continue;
+            };
+            // "Another" is another than the target before it, else than the card.
+            let before = place.said.iter().any(|said| {
+                !said.player && said.now.iter().any(|name| name.get("Target").is_some())
+            });
+            let other = sel.iter().position(|item| {
+                if before {
+                    item.get("Not")
+                        .and_then(|not| not.get("Is"))
+                        .is_some_and(|is| place.find(is, false).is_some())
+                } else {
+                    item == "Other"
+                }
+            });
+            let mut heads = Vec::new();
+            if let Some(on) = self.lit(&on, "target") {
+                heads.push((on, sel.clone()));
+            }
+            if let Some(at) = other {
+                let mut rest = sel.clone();
+                rest.remove(at);
+                // "Up to one other target creature", "another target creature".
+                let word = if many || on.at > place.at {
+                    "other target"
+                } else {
+                    "another target"
+                };
+                if let Some(on) = self.lit(&on, word) {
+                    heads.push((on, rest));
+                }
+            }
+            for (on, sel) in heads {
+                for (on, nouns) in self.group(&sel, many, &on) {
+                    let said = Said {
+                        now: vec![name.clone()],
+                        was: Vec::new(),
+                        nouns,
+                        many,
+                        player: false,
+                    };
+                    let on = holder(on, &name, &sel);
+                    found.push((on.saying(said), many));
+                }
+            }
+        }
+        found
+    }
+
+    /// The number of targets or cards before their noun, with whether it is several; nothing for one.
+    pub(super) fn how_many(&self, bounds: Option<&Value>, place: &Place) -> Vec<(Place, bool)> {
+        let Some(bounds) = bounds else {
+            return vec![(place.clone(), false)];
+        };
+        let (min, max) = match bounds {
+            Value::Object(fields) if fields.keys().all(|key| key == "min" || key == "max") => (
+                bounds.get("min").cloned().unwrap_or(json!(0)),
+                bounds["max"].clone(),
+            ),
+            other => (other.clone(), other.clone()),
+        };
+        let mut found = Vec::new();
+        let zero = min == json!(0);
+        if zero && max.is_null() {
+            found.extend(self.lit(place, "any number of").map(|on| (on, true)));
+            return found;
+        }
+        let several = max != json!(1);
+        if !zero && min != max {
+            // "One or two target creatures".
+            if min == json!(1) && max == json!(2) {
+                found.extend(self.lit(place, "one or two").map(|on| (on, true)));
+            }
+            return found;
+        }
+        if min == max && !several {
+            return vec![(place.clone(), false)];
+        }
+        let start = if zero {
+            self.lit(place, "up to")
+        } else {
+            Some(place.clone())
+        };
+        if let Some(start) = start {
+            found.extend(
+                self.number(&max, &start)
+                    .into_iter()
+                    .map(|on| (on, several)),
+            );
+        }
+        found
+    }
+
+    /// The choice at `at` of the choices not said yet, where a step names it: "a creature card from your hand".
+    fn owed(&self, at: usize, place: &Place) -> Vec<(Place, bool)> {
+        let owed = place.owed[at].clone();
+        // Who chooses is who does the step: a choice of another player is not said by "a card from your hand".
+        let doer = place
+            .doer
+            .as_ref()
+            .map_or_else(you, |doer| doer.who.clone());
+        if owed.who != doer && !owed.random {
+            return Vec::new();
+        }
+        let mut rest = place.clone();
+        rest.owed.remove(at);
+        self.choice(&owed, &rest)
+    }
+
+    /// What is chosen, with the choice's name bound to it, and what is left bound to its own.
+    pub(super) fn choice(&self, owed: &Owed, place: &Place) -> Vec<(Place, bool)> {
+        let name = json!({ "Bound": owed.name });
+        let sel = owed.from.get("Each").and_then(Value::as_array);
+        let from = plain(&owed.from);
+        let owner = sel.and_then(|sel| owner_in(sel).cloned()).or_else(|| {
+            place
+                .owners
+                .iter()
+                .find(|(known, _)| known == from)
+                .map(|(_, owner)| owner.clone())
+        });
+        self.choose(owed, place)
+            .into_iter()
+            .filter_map(|(on, many)| {
+                let chosen = self.words[place.at..on.at].join(" ");
+                if !owed.random {
+                    return (!chosen.contains("at random")).then_some((on, many));
+                }
+                if chosen.contains("at random") {
+                    return Some((on, many));
+                }
+                self.lit(&on, "at random").map(|on| (on, many))
+            })
+            .map(|(mut on, many)| {
+                on = on.owned(&name, owner.as_ref());
+                on.did.push(owed.name.clone());
+                if let Some(zone) =
+                    sel.and_then(|sel| sel.iter().find_map(|item| item.get("In")?.as_str()))
+                {
+                    on.zones.push((name.clone(), zone.to_owned()));
+                }
+                if let Some(rest) = &owed.rest {
+                    let rest = json!({ "Bound": rest });
+                    let at = on.said.len().saturating_sub(1);
+                    on.said.insert(
+                        at,
+                        Said {
+                            now: vec![rest.clone()],
+                            was: Vec::new(),
+                            nouns: vec!["rest".to_owned()],
+                            many: true,
+                            player: false,
+                        },
+                    );
+                    on = on.owned(&rest, owner.as_ref());
+                }
+                (on, many)
+            })
+            .collect()
+    }
+
+    /// The words of [`Script::choice`].
+    #[allow(clippy::too_many_lines)]
+    fn choose(&self, owed: &Owed, place: &Place) -> Vec<(Place, bool)> {
+        let name = json!({ "Bound": owed.name });
+        let one = owed.count.is_null() || owed.count == json!(1);
+        let maybe_one = owed.count == json!({ "min": 0, "max": 1 });
+        let mut found = Vec::new();
+        // A player.
+        if let Some((words, noun)) = match owed.from.as_str() {
+            Some("Opponents") => Some(("an opponent", "opponent")),
+            Some("EachPlayer") => Some(("a player", "player")),
+            _ => None,
+        } {
+            if one && let Some(on) = self.lit(place, words) {
+                found.push((on.saying(someone(&name, noun, false)), false));
+            }
+            return found;
+        }
+        // Some of what a step before showed: "one of them", "any number of them".
+        if let Some(index) = place.find(plain(&owed.from), false)
+            && !place.said[index].player
+        {
+            let said = &place.said[index];
+            let nouns = said.nouns.clone();
+            let mut counts: Vec<(Place, bool)> = Vec::new();
+            if one || (maybe_one && owed.may) {
+                counts.extend(self.lit(place, "one").map(|on| (on, false)));
+                counts.extend(self.lit(place, "a card").map(|on| (on, false)));
+            }
+            if !one {
+                counts.extend(self.how_many(Some(&owed.count), place));
+            }
+            for (on, many) in counts {
+                for joint in ["of", "from among"] {
+                    let Some(on) = self.lit(&on, joint) else {
+                        continue;
+                    };
+                    for (on, _) in self.object(&owed.from, &on) {
+                        let said = Said {
+                            now: vec![name.clone()],
+                            was: Vec::new(),
+                            nouns: nouns.clone(),
+                            many,
+                            player: false,
+                        };
+                        found.push((on.saying(said), many));
+                    }
+                }
+            }
+            return found;
+        }
+        // One of a group.
+        if let Some(sel) = owed.from.get("Each").and_then(Value::as_array) {
+            // "A nonland card from it", after "reveals their hand".
+            if one
+                && sel.contains(&json!({ "In": "Hand" }))
+                && let Some(owner) = owner_in(sel)
+            {
+                let rest: Vec<Value> = sel
+                    .iter()
+                    .filter(|item| item.get("In").is_none() && item.get("OwnedBy").is_none())
+                    .cloned()
+                    .collect();
+                for (on, nouns) in self.of_hand(&rest, &json!({ "Hand": owner }), place) {
+                    let said = Said {
+                        now: vec![name.clone()],
+                        was: Vec::new(),
+                        nouns,
+                        many: false,
+                        player: false,
+                    };
+                    found.push((on.saying(said), false));
+                }
+            }
+            // "May" said the choice of none already; without it only "up to one" does.
+            let mut starts: Vec<(Place, bool)> = Vec::new();
+            if one || (maybe_one && owed.may) {
+                starts.push((place.clone(), false));
+            }
+            if maybe_one {
+                starts.extend(self.lit(place, "up to one").map(|on| (on, false)));
+            }
+            let mut found_all = Vec::new();
+            for (on, many) in starts {
+                let said_one = on.at > place.at;
+                for (on, nouns) in self.one_of(sel, said_one, &on) {
+                    let said = Said {
+                        now: vec![name.clone()],
+                        was: Vec::new(),
+                        nouns,
+                        many,
+                        player: false,
+                    };
+                    found_all.push((on.saying(said), many));
+                }
+            }
+            if !one && !maybe_one {
+                for (on, many) in self.how_many(Some(&owed.count), place) {
+                    if !many {
+                        continue;
+                    }
+                    for (on, nouns) in self.group(sel, true, &on) {
+                        let said = Said {
+                            now: vec![name.clone()],
+                            was: Vec::new(),
+                            nouns,
+                            many: true,
+                            player: false,
+                        };
+                        found_all.push((on.saying(said), true));
+                    }
+                }
+            }
+            found.extend(found_all);
+        }
+        found
+    }
+
+    /// One object of the group: "a creature you control", "another artifact"; without the article after a number.
+    pub(super) fn one_of(
+        &self,
+        sel: &[Value],
+        counted: bool,
+        place: &Place,
+    ) -> Vec<(Place, Vec<String>)> {
+        let mut found = Vec::new();
+        if counted {
+            return self.group(sel, false, place);
+        }
+        for article in ["a", "an"] {
+            if let Some(on) = self.lit(place, article) {
+                found.extend(self.group(sel, false, &on));
+            }
+        }
+        if let Some(at) = sel.iter().position(|item| item == "Other")
+            && let Some(on) = self.lit(place, "another")
+        {
+            let mut rest = sel.to_vec();
+            rest.remove(at);
+            found.extend(self.group(&rest, false, &on));
+        }
+        found
+    }
+
+    /// Every object of a group: "each creature you control", "all creatures", "creatures you control".
+    fn everyone(&self, sel: &[Value], name: &Value, place: &Place) -> Vec<(Place, bool)> {
+        let mut found = Vec::new();
+        for (head, many) in [("each", false), ("all", true), ("", true)] {
+            let on = if head.is_empty() {
+                Some(place.clone())
+            } else {
+                self.lit(place, head)
+            };
+            let Some(on) = on else {
+                continue;
+            };
+            for (on, nouns) in self.group(sel, many, &on) {
+                let said = Said {
+                    now: vec![name.clone()],
+                    was: Vec::new(),
+                    nouns,
+                    many: true,
+                    player: false,
+                };
+                let on = on.owned(name, owner_in(sel));
+                found.push((on.saying(said), many));
+            }
+        }
+        found
+    }
+}
+
+/// The place with the player who holds an object of the selector named: "target creature an opponent controls" names an
+/// opponent, whom "that player" means after.
+pub(super) fn holder(place: Place, name: &Value, sel: &[Value]) -> Place {
+    let mut place = place.owned(name, owner_in(sel));
+    for (key, role) in [("ControlledBy", "ControllerOf"), ("OwnedBy", "OwnerOf")] {
+        if sel
+            .iter()
+            .any(|item| item.get(key) == Some(&json!("Opponents")))
+        {
+            let mut said = someone(&json!({ role: name }), "opponent", false);
+            if key == "OwnedBy" {
+                said.now.push(json!({ "ControllerOf": name }));
+            }
+            place = place.saying(said);
+        }
+    }
+    place
+}
+
+/// The plural of a noun of one or more words.
+pub(super) fn many(noun: &str) -> String {
+    if let Some((head, last)) = noun.rsplit_once(' ') {
+        return format!("{head} {}", many(last));
+    }
+    let mut letters = noun.chars();
+    let capital: String = letters
+        .next()
+        .map_or_default(|first| first.to_uppercase().chain(letters).collect());
+    super::subtypes::plural_subtype(&capital).to_lowercase()
+}
+
+/// The card itself, as named.
+pub(super) fn this() -> Said {
+    Said {
+        now: vec![json!("This")],
+        was: Vec::new(),
+        nouns: Vec::new(),
+        many: false,
+        player: false,
+    }
+}
+
+/// A player, as named.
+pub(super) fn someone(name: &Value, noun: &str, many: bool) -> Said {
+    let noun = if noun == "opponent" { noun } else { "player" };
+    Said {
+        now: vec![name.clone()],
+        was: Vec::new(),
+        nouns: vec![noun.to_owned()],
+        many,
+        player: true,
+    }
+}

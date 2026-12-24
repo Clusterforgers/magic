@@ -16,13 +16,24 @@ pub(crate) fn r401_entering(state: &GameState, id: ObjectId, before: &[Event]) -
     let Some(spell) = state.object(id) else {
         return Vec::new();
     };
-    given(
+    let mut effects = given(
         state,
         spell.reference(),
         spell.controller(),
         spell.cast_riders(),
         before,
-    )
+    );
+    let at = made(before) + made(&effects);
+    effects.extend(crate::r372_suspend::mp5_haste(state, spell, at));
+    effects
+}
+
+/// How many effects the events make.
+fn made(events: &[Event]) -> u64 {
+    let effects = events
+        .iter()
+        .filter(|event| matches!(event, Event::EffectCreated { .. }));
+    u64::try_from(effects.count()).unwrap_or(0)
 }
 
 /// The effects a land `player` plays through a permission has from its riders ("play a land ... it gains ..."), numbered as
@@ -53,13 +64,6 @@ fn given(
         counter: from.counter + 1,
         ..from
     };
-    let made = u64::try_from(
-        before
-            .iter()
-            .filter(|event| matches!(event, Event::EffectCreated { .. }))
-            .count(),
-    )
-    .unwrap_or(0);
     riders
         .iter()
         .filter_map(|rider| match rider {
@@ -80,7 +84,7 @@ fn given(
             )),
             _ => None,
         })
-        .zip(made..)
+        .zip(made(before)..)
         .map(|((modification, duration), at)| Event::EffectCreated {
             effect: ContinuousEffect::new(
                 EffectId(state.next_effect + at),

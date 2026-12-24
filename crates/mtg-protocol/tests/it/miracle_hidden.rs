@@ -1,13 +1,14 @@
-//! Goal: a miracle card drawn first in a turn is named to every seat by its trigger on the stack and nothing else of the hand is, while the same card drawn second (no trigger) stays unnamed in every other seat's events, table and objects, at two, three and four seats.
+//! Goal: a miracle card drawn first in a turn is named to every seat once its owner reveals it and nothing else of the hand is; while the owner is asked, and after a no, no other seat learns what was drawn; the same card drawn second (no trigger) stays unnamed in every other seat's events, table and objects, at two, three and four seats.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::BTreeMap;
 
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::GameState;
+use mtg_engine::choose::YesNoChoice;
 use mtg_engine::zones::Zone;
-use mtg_protocol::project_events;
+use mtg_engine::{Answer, DecisionKind, GameState};
+use mtg_protocol::{AskingView, StateView, project_events};
 use mtg_testkit::cards::{forest, island, mountain, study};
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;
@@ -47,14 +48,21 @@ fn table(seats: usize, library: &[&str]) -> Scenario {
     scenario
 }
 
-/// Seat 0 casts Study; the stack holds what its draw triggered when this returns.
-fn drawn(seats: usize, library: &[&str]) -> (GameState, Driver) {
+/// Seat 0 casts Study and answers `reveal` when asked about the card it drew (`None` leaves the question open); the
+/// stack holds what the draw triggered when this returns.
+fn drawn(seats: usize, library: &[&str], reveal: Option<bool>) -> (GameState, Driver) {
     let scenario = table(seats, library);
     let before = GameState::from_setup(&scenario.clone().setup().unwrap()).unwrap();
     let mut driver = Driver::from_scenario(scenario).unwrap();
     driver.cast("Study").unwrap();
     for _ in 0..seats {
         driver.pass().unwrap();
+    }
+    // A miracle drawn first may be revealed.
+    if let Some(yes) = reveal
+        && matches!(driver.decision().unwrap().kind, DecisionKind::YesNo(_))
+    {
+        driver.answer(Answer::YesNo(YesNoChoice(yes))).unwrap();
     }
     (before, driver)
 }
@@ -73,7 +81,7 @@ fn in_hand(state: &GameState, name: &str) -> ObjectId {
 fn the_card_of_a_miracle_trigger_is_named_to_every_seat_and_the_rest_of_the_hand_is_not(
     #[values(2, 3, 4)] seats: usize,
 ) {
-    let (before, driver) = drawn(seats, &[MIRACLE, "Lightning Bolt"]);
+    let (before, driver) = drawn(seats, &[MIRACLE, "Lightning Bolt"], Some(true));
     let after = driver.state().clone();
     assert_eq!(after.zone(Zone::Stack).len(), 1, "the trigger is waiting");
     let card = in_hand(&after, MIRACLE);
@@ -102,7 +110,7 @@ fn the_card_of_a_miracle_trigger_is_named_to_every_seat_and_the_rest_of_the_hand
 
 #[rstest]
 fn a_card_drawn_second_is_unnamed_in_every_other_seat(#[values(2, 3, 4)] seats: usize) {
-    let (before, driver) = drawn(seats, &["Lightning Bolt", MIRACLE]);
+    let (before, driver) = drawn(seats, &["Lightning Bolt", MIRACLE], Some(true));
     let after = driver.state().clone();
     assert!(after.zone(Zone::Stack).is_empty(), "no trigger");
     let events = driver.engine().events().to_vec();
@@ -116,5 +124,56 @@ fn a_card_drawn_second_is_unnamed_in_every_other_seat(#[values(2, 3, 4)] seats: 
             "the card is in the owner's hand: {hidden:?}"
         );
         assert_clean(batch, &hidden);
+    }
+}
+
+#[rstest]
+fn nobody_else_learns_of_a_miracle_that_is_not_revealed(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(None, Some(false))] reveal: Option<bool>,
+) {
+    let (before, driver) = drawn(seats, &[MIRACLE, "Lightning Bolt"], reveal);
+    let after = driver.state().clone();
+    assert!(after.zone(Zone::Stack).is_empty(), "no trigger");
+    let decision = driver.decision().unwrap().clone();
+    assert_eq!(
+        matches!(decision.kind, DecisionKind::YesNo(_)),
+        reveal.is_none(),
+        "the owner is asked until they answer: {:?}",
+        decision.kind
+    );
+    let events = driver.engine().events().to_vec();
+    let others: Vec<PlayerId> = (1..seats).map(PlayerId::from_index).collect();
+    let batches = project_events(&before, &events, &others, 0).unwrap();
+    for (viewer, batch) in others.iter().zip(&batches) {
+        let hidden = hidden_in(&after, *viewer);
+        assert!(hidden.values().any(|name| name == MIRACLE), "{hidden:?}");
+        assert_clean(batch, &hidden);
+        let listed = serde_json::to_string(&batch.events).unwrap();
+        assert!(
+            !listed.contains("AbilityTriggered") && !listed.contains("TriggerRemoved"),
+            "seat {} is told that something triggered: {listed}",
+            viewer.index()
+        );
+        assert_eq!(
+            batch.events.len() as u64 + batch.folded,
+            events.len() as u64,
+            "what is left out is counted, so the next batch follows"
+        );
+        let mut told = vec![
+            serde_json::to_string(batch).unwrap(),
+            serde_json::to_string(&StateView::for_player(&after, *viewer)).unwrap(),
+        ];
+        told.push(
+            serde_json::to_string(&AskingView::in_game(driver.engine(), *viewer, &decision))
+                .unwrap(),
+        );
+        for text in told {
+            assert!(
+                !text.contains(MIRACLE) && !text.to_lowercase().contains("miracle"),
+                "seat {} is told of the miracle: {text}",
+                viewer.index()
+            );
+        }
     }
 }

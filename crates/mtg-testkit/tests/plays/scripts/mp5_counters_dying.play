@@ -1,0 +1,362 @@
+=== modular: dies with counters, they go on an artifact creature, as many as it had at its death
+players 4
+bf 0 Arcbound Tracker !p2; Memnite; Swamp*3
+hand 0 Murder
+do
+cast Murder > Arcbound Tracker
+settle
+target Memnite
+settle
+y
+settle
+pt Memnite 3/3
+=== modular with Zabaz: one more counter
+players 4
+bf 0 Arcbound Tracker !p2; Memnite; Swamp*3; Zabaz, the Glimmerwasp !p1
+hand 0 Murder
+do
+cast Murder > Arcbound Tracker
+settle
+target Memnite
+settle
+y
+settle
+pt Memnite 4/4
+=== modular dying by -1/-1: the counters it had last count
+players 4
+bf 0 Arcbound Tracker !p2; Memnite; Swamp*2
+hand 0 Last Gasp
+do
+cast Last Gasp > Arcbound Tracker
+settle
+target Memnite
+settle
+y
+settle
+pt Memnite 3/3
+=== modular declined, or onto a stolen one's: the controller at death gets the trigger
+players 4
+bf 0 Mind Control !a1.0; Swamp*3; Memnite
+bf 1 Arcbound Tracker !p2; Memnite
+hand 0 Murder
+at 5 0 Main1
+do
+cast Murder > Arcbound Tracker
+settle
+ask choose-targets 0
+target Memnite@0
+settle
+y
+settle
+pt Memnite@0 3/3
+=== modular and sunburst: Arcbound Wanderer enters with a counter for each colour of mana spent
+players 4
+bf 0 Plains*2; Swamp*2; Forest; Island
+hand 0 Arcbound Wanderer
+do
+cast Arcbound Wanderer
+settle
+pt Arcbound Wanderer 4/4
+=== sunburst: charge counters on a card that is no creature, nothing for colourless mana or a free cast
+players 4
+bf 0 Plains; Wastes
+hand 0 Pentad Prism
+do
+cast Pentad Prism
+settle
+on Pentad Prism charge 1
+=== sunburst with Omniscience: no mana spent, a 0/0 dies
+players 4
+bf 0 Omniscience
+hand 0 Suntouched Myr
+do
+cast Suntouched Myr
+settle
+zone gy 0 Suntouched Myr
+=== sunburst: no mana was spent on a copy of the spell, so its token enters with no counter and dies
+players 4
+bf 0 Plains; Swamp; Forest*2; Island*2
+hand 0 Suntouched Myr; Double Major
+do
+cast Suntouched Myr
+cast Double Major > stack:Suntouched Myr
+settle
+count 0 Suntouched Myr 1
+=== graft: a counter moves on each creature that enters, any player's, if the player likes
+players 4
+bf 0 Aquastrand Spider !p2
+bf 1 Forest*2
+hand 1 Grizzly Bears
+at 6 1 Main1
+do
+cast Grizzly Bears
+settle
+y
+settle
+pt Grizzly Bears 3/3
+pt Aquastrand Spider 1/1
+=== graft of the last counter: the 0/0 dies; with none left nothing moves
+players 4
+bf 0 Aquastrand Spider !p1
+hand 0 Memnite*2
+do
+cast Memnite
+settle
+y
+settle
+count 0 Aquastrand Spider 0
+pt Memnite 2/2
+cast Memnite
+settle
+pt Memnite~2 1/1
+=== graft on a land: Llanowar Reborn enters with one, and gives it to a creature
+players 4
+hand 0 Llanowar Reborn; Memnite
+do
+land Llanowar Reborn
+settle
+on Llanowar Reborn +1/+1 1
+cast Memnite
+settle
+y
+settle
+pt Memnite 2/2
+on Llanowar Reborn +1/+1 0
+=== graft twice on two creatures: Simic Basilisk and Aquastrand Spider both see the same creature
+players 4
+bf 0 Aquastrand Spider !p2; Simic Basilisk !p3
+hand 0 Memnite
+do
+cast Memnite
+settle
+y
+settle
+y
+settle
+pt Memnite 3/3
+pt Aquastrand Spider 1/1
+pt Simic Basilisk 2/2
+=== haunt: the creature dies, haunts another, and its death does it again
+players 4
+bf 0 Blind Hunter; Swamp*3; Mountain
+bf 1 Memnite
+hand 0 Murder; Shock
+do
+cast Murder > Blind Hunter
+settle
+target Memnite
+settle
+zone exile Blind Hunter
+cast Shock > Memnite
+settle
+target p2
+settle
+life 2 18
+life 0 22
+zone exile Blind Hunter
+=== haunt on a spell: Benediction of Moons, with four players and with one gone
+players 4
+bf 0 Plains; Mountain
+bf 1 Memnite
+hand 0 Benediction of Moons; Shock
+do
+cast Benediction of Moons
+settle
+life 0 24
+target Memnite
+settle
+zone exile Benediction of Moons
+concede 3
+cast Shock > Memnite
+settle
+life 0 27
+=== haunt: the haunted creature leaves by exile: nothing; the card stays exiled
+players 4
+bf 0 Plains*2
+bf 1 Memnite
+hand 0 Benediction of Moons; Path to Exile
+do
+cast Benediction of Moons
+settle
+target Memnite
+settle
+cast Path to Exile > Memnite
+settle
+life 0 24
+=== haunt with no creature: the card stays in the graveyard; a countered spell does not haunt... it was put there from the stack but not as it resolved
+players 4
+bf 0 Plains
+bf 1 Memnite; Island*2
+hand 1 Counterspell
+hand 0 Benediction of Moons
+do
+cast Benediction of Moons
+pass
+cast Counterspell > stack:Benediction of Moons
+settle
+zone gy 0 Benediction of Moons
+stack 0
+=== haunt: a token copy of a haunter cannot haunt, for it ceases to be
+players 4
+bf 0 Blind Hunter; Island*4; Swamp*3
+hand 0 Cackling Counterpart; Murder
+bf 1 Memnite
+do
+cast Cackling Counterpart > Blind Hunter
+settle
+target p1
+settle
+count 0 Blind Hunter 2
+life 1 18
+cast Murder > Blind Hunter~2
+settle
+target Memnite
+settle
+zone exile -
+life 1 18
+=== soulshift: a Spirit of mana value at most the number, the card itself too small a number for
+players 4
+bf 0 He Who Hungers; Swamp*3
+gy 0 Deathknell Kami; He Who Hungers; Belfry Spirit
+hand 0 Murder
+do
+cast Murder > He Who Hungers
+settle
+target gy:Deathknell Kami
+settle
+y
+settle
+zone hand 0 Deathknell Kami
+=== reinforce: discarded for its cost at instant speed, on any player's creature
+players 4
+bf 0 Forest*4
+bf 1 Grizzly Bears
+hand 0 Hunting Triad
+at 2 1 Main1
+do
+pass
+pass
+pass
+act Hunting Triad > Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+zone gy 0 Hunting Triad
+=== forecast: my upkeep only, once each turn for each card, revealed until the upkeep ends
+players 4
+bf 0 Plains*4; Memnite
+hand 0 Steeling Stance*2
+do
+until 5.Upkeep
+act Steeling Stance > Memnite
+settle
+pt Memnite 2/2
+act Steeling Stance > Memnite
+settle
+pt Memnite 3/3
+refuse act Steeling Stance > Memnite
+until 5.Main1
+refuse act Steeling Stance > Memnite
+=== Sky Hussar: two tapped creatures are the whole cost of its forecast, once in the upkeep
+players 4
+bf 0 Wind Drake*2
+hand 0 Sky Hussar
+do
+until 5.Upkeep
+act Sky Hussar
+tapped Wind Drake~1
+tapped Wind Drake~2
+settle
+size hand 0 2
+refuse act Sky Hussar
+=== recover: a creature dies, half the life or the card is exiled
+players 4
+bf 0 Memnite; Mountain
+life 0 15
+gy 0 Garza's Assassin
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+y
+settle
+life 0 7
+zone hand 0 Garza's Assassin
+=== recover declined: exiled
+players 4
+bf 0 Memnite; Mountain
+gy 0 Garza's Assassin
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+n
+settle
+zone exile Garza's Assassin
+=== recover: another player's creature is nothing to it, a token of mine is
+players 4
+bf 0 Mountain
+bf 1 Memnite
+gy 0 Garza's Assassin
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+zone exile -
+stack 0
+zone gy 0 Shock; Garza's Assassin
+=== amplify: Zombie cards revealed from hand, not itself
+players 4
+bf 0 Swamp*3
+hand 0 Embalmed Brawler; Gravecrawler*2; Memnite
+do
+cast Embalmed Brawler
+settle
+cards Gravecrawler*2
+settle
+pt Embalmed Brawler 4/4
+size hand 0 3
+=== transmute: same mana value, a card of a split second... sorcery's time, the discard is a cost
+players 4
+bf 0 Island*3; Swamp
+hand 0 Muddle the Mixture
+lib 0 Grizzly Bears; Memnite; Murder; Forest*3
+do
+act Muddle the Mixture
+zone gy 0 Muddle the Mixture
+settle
+cards Grizzly Bears
+settle
+zone hand 0 Grizzly Bears
+=== transfigure: the creature's mana value, sacrificed as the cost
+players 4
+bf 0 Fleshwrither; Swamp*3
+lib 0 Wind Drake; Moss Viper; Air Elemental; Karmic Guide; Tarmogoyf; Hellspark Elemental; Juggernaut; Forest
+do
+act Fleshwrither
+zone gy 0 Fleshwrither
+settle
+cards Juggernaut
+settle
+count 0 Juggernaut 1
+=== aura swap: exchange with an Aura in hand that can enchant the creature
+players 4
+bf 0 Memnite; Arcanum Wings !a0.0; Island*3
+hand 0 Bear Umbra; Memnite
+do
+act Arcanum Wings
+settle
+cards Bear Umbra
+settle
+attached Bear Umbra to Memnite
+pt Memnite 3/3
+isnt Memnite Flying
+zone hand 0 Memnite; Arcanum Wings
+=== fortify: attached to a land of mine, indestructible; the land is no land any more...
+players 4
+bf 0 Darksteel Garrison; Wastes*4; Memnite
+do
+act Darksteel Garrison > Wastes
+settle
+attached Darksteel Garrison to Wastes
+is Wastes Indestructible
+refuse act Darksteel Garrison > Memnite

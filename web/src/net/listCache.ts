@@ -111,3 +111,11 @@ export function forgetDeckLists(): void {
   listCache.removeQueries({ queryKey: ['deck-list'], type: 'inactive' })
   void listCache.invalidateQueries({ queryKey: ['deck-list'] })
 }
+
+/** Drops every list that belongs to an account, when who is signed in changes; a list on screen is read again. */
+export function forgetAccountLists(): void {
+  for (const queryKey of [['deck-list'], ['group-list'], ['favourite-list']]) {
+    listCache.removeQueries({ queryKey, type: 'inactive' })
+    void listCache.resetQueries({ queryKey })
+  }
+}

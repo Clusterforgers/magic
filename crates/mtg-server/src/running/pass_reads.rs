@@ -117,9 +117,7 @@ fn play(setup: GameSetup, seed: u64) -> Tally {
             tally.by_rule += usize::from(auto_skips::answer(decision, &stops, state).is_some());
         }
         let mut events = Vec::new();
-        running
-            .skip_idle(&mut events, &mut stops, &mut yields)
-            .expect("the passes apply");
+        running.skip_idle(&mut events, &mut stops, &mut yields);
         tally.views += object_views_built() - views;
         tally.forecasts += forecasts_worked_out() - forecasts;
         tally.runs += 1;

@@ -979,8 +979,15 @@ impl Keyword {
         | Keyword::Replicate(cost)
         | Keyword::Scavenge(cost)
         | Keyword::Encore(cost)
+        | Keyword::Embalm(cost)
+        | Keyword::Eternalize(cost)
+        | Keyword::Unearth(cost)
         | Keyword::Emerge(cost)
         | Keyword::Miracle(cost)
+        | Keyword::Madness(cost)
+        | Keyword::Mayhem(cost)
+        | Keyword::Harmonize(cost)
+        | Keyword::Equip(cost)
         | Keyword::Foretell(cost)
         | Keyword::Flashback(cost)
         | Keyword::Blitz(cost)
@@ -1018,6 +1025,16 @@ impl Keyword {
             }
         }
         self
+    }
+
+    /// Whether the numbers of several instances on one object are added together: toxic (CR 702.164b) and the points of
+    /// bushido a card counts (CR 702.45).
+    pub fn adds_up(&self) -> bool {
+        match self {
+            Keyword::Toxic(_) => true,
+            Keyword::Macro { name, .. } => name.eq_ignore_ascii_case("bushido"),
+            _ => false,
+        }
     }
 
     /// Whether Scryfall's keyword text names a keyword of this enum (case-insensitive).

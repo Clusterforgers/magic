@@ -16,6 +16,7 @@
                 "Continuous": {
                   "affected": { "Target": 0 },
                   "mods": [
+                    { "SetName": "Vitu-Ghazi" },
                     { "AddSupertype": "Legendary" },
                     { "AddType": "Creature" },
                     { "SetPT": { "power": 0, "toughness": 0 } },

@@ -112,8 +112,8 @@ const fn loses_abilities(wanted: &Wanted) -> bool {
 }
 
 /// The objects the effect names as it begins: permanents and spells (what a spell gains stays with the permanent it
-/// becomes, CR 608.3, `follow_spell`), and cards in a graveyard when it only adds keywords ("gains flashback until end
-/// of turn").
+/// becomes, CR 608.3, `follow_spell`), and cards in a graveyard or in exile when it only adds keywords ("gains flashback
+/// until end of turn", "If you do, it has affinity for artifacts" of a card cast from exile).
 fn named_objects(
     cx: &Cx<'_>,
     affected: &mtg_cards::refs::Ref,
@@ -136,7 +136,7 @@ fn named_objects(
         .into_iter()
         .filter(|object| {
             matches!(object.zone(), Zone::Battlefield | Zone::Stack)
-                || (keywords_only && matches!(object.zone(), Zone::Graveyard(_)))
+                || (keywords_only && matches!(object.zone(), Zone::Graveyard(_) | Zone::Exile))
                 || (r112_works_in_exile && object.zone() == Zone::Exile)
         })
         .map(GameObject::reference)
@@ -679,7 +679,9 @@ pub(crate) fn lower(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, 
         }
         Wanted::SetColors(colors) => Modification::SetColors(colors.iter().copied().collect()),
         Wanted::AddColors(colors) => Modification::AddColors(colors.iter().copied().collect()),
-        Wanted::AddKeyword(keyword) => Modification::AddKeyword(chosen_in(scope, keyword)),
+        Wanted::AddKeyword(keyword) => Modification::AddKeyword(
+            super::mp5_chosen_keyword::written(scope, chosen_in(scope, keyword)),
+        ),
         Wanted::R6601KeywordX { keyword, count } => {
             let number = u32::try_from(scope.amount(count)?.max(0)).unwrap_or(u32::MAX);
             let numbered = keyword
@@ -771,12 +773,15 @@ pub(crate) fn lower(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, 
             by: scope.controller,
         },
         Wanted::CantBeBlockedBy(blockers) => Modification::CantBeBlockedBy {
-            by: super::r112_piles::r112_fix_bound(scope, blockers),
+            by: super::mp5_chosen_keyword::written_in(
+                scope,
+                super::r112_piles::r112_fix_bound(scope, blockers),
+            ),
             controller: scope.controller,
             source: scope.source,
         },
         Wanted::CanBlockOnly(only) => Modification::CanBlockOnly {
-            only: only.clone(),
+            only: super::mp5_chosen_keyword::written_in(scope, only.clone()),
             controller: scope.controller,
             source: scope.source,
         },

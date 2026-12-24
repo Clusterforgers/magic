@@ -4,7 +4,7 @@ use mtg_cards::effect::Effect;
 use mtg_cards::refs::Ref;
 
 use super::wrong_effect;
-use crate::characteristics::characteristics;
+use crate::characteristics::{characteristics, controller_of};
 use crate::choose::{OptionChooser, Optioned, Questions, Stop, pick_options};
 use crate::combat::AttackTarget;
 use crate::events::Event;
@@ -82,7 +82,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .into_iter()
         .filter(|object| {
             object.zone() == Zone::Battlefield
-                && object.controller() == cx.scope.controller
+                && controller_of(state, object.id()) == Some(cx.scope.controller)
                 && characteristics(state, object.id()).is_some_and(|c| c.is_creature())
                 && !combat.attackers().iter().any(|a| a.object() == object.id())
         })

@@ -117,3 +117,124 @@ fn the_options_of_a_round_work_out_each_face_of_a_card_once(#[values(1, 3)] card
     assert_eq!(options.castable, Vec::new());
     assert_eq!(options.unplayable.len(), cards);
 }
+
+/// How the count of a crowd is written: what an effect on each creature adds up, all of which the pass keeps.
+#[rstest]
+#[case::by_controller(r#"[{"Type":"Creature"},{"ControlledBy":"You"}]"#)]
+#[case::of_two_types(r#"[{"AnyOf":[{"Type":"Creature"},{"Type":"Enchantment"}]}]"#)]
+#[case::of_its_kind(
+    r#"[{"Type":"Creature"},{"SharesSubtype":"Affected"},{"Not":{"Is":"Affected"}}]"#
+)]
+#[case::of_all_others(r#"[{"Type":"Creature"},{"Not":{"Is":"Affected"}}]"#)]
+#[case::of_other_players(r#"[{"Type":"Creature"},{"ControlledBy":"Opponents"}]"#)]
+fn a_kept_count_is_the_one_made_afresh_for_every_creature(#[case] counted: &str) {
+    let coat = |name: &str, extra: &str| {
+        let text = format!(
+            r#"{{"Static":{{"affected":{{"Each":[{{"Type":"Creature"}}]}},"mods":[{extra}{{"ModifyPT":{{"power":{{"Count":{counted}}},"toughness":0}}}}]}}}}"#
+        );
+        Arc::new(
+            CardDefinition::new(name)
+                .with_type(CardType::Enchantment)
+                .with_rules(rules(&text)),
+        )
+    };
+    let of_kind = |name: &str, kinds: &[&str]| {
+        let mut card = (*creature(name, 1, 1)).clone();
+        card.subtypes = kinds
+            .iter()
+            .map(|kind| mtg_core::card::Subtype((*kind).to_owned()))
+            .collect();
+        Arc::new(card)
+    };
+    let mine = vec![
+        coat("One", ""),
+        coat("Two", r#"{"AddSubtype":"Elf"},"#),
+        of_kind("Elf", &["Elf"]),
+        of_kind("Elf Druid", &["Elf", "Druid"]),
+        of_kind("Bare", &[]),
+        of_kind("Goblin", &["Goblin"]),
+    ];
+    let theirs = vec![
+        coat("Three", ""),
+        of_kind("Druid", &["Druid"]),
+        of_kind("Other Goblin", &["Goblin"]),
+    ];
+    let game = state(vec![vec![], vec![]], vec![mine, theirs]);
+    let selector: Named = serde_json::from_str(counted).unwrap();
+    // The three effects write power alone in the layer that counts, so every count is that of the finished layers.
+    let in_play = || {
+        let battlefield = game.zone(crate::zones::Zone::Battlefield).iter();
+        battlefield.filter_map(|id| game.object(*id))
+    };
+    for creature in in_play().filter(|o| o.card().types.contains(&CardType::Creature)) {
+        let expected: i64 = in_play()
+            .filter(|o| o.card().types.contains(&CardType::Enchantment))
+            .map(|source| {
+                let read = Cell::new(false);
+                let scope = Scope::announcing(&game, source.controller(), source.reference())
+                    .with_affected(creature.reference(), &read);
+                i64::try_from(scope.matching(&selector).unwrap().len()).unwrap()
+            })
+            .sum();
+        let power = game.layers().get(creature.id()).unwrap().chars.power;
+        assert_eq!(
+            power.map(i64::from),
+            Some(1 + expected),
+            "{} counts {counted}",
+            creature.card().name
+        );
+    }
+}
+
+/// "Each `of` you control is a `into` in addition to its other types."
+fn also(name: &str, of: &str, into: &str) -> Arc<CardDefinition> {
+    let text = format!(
+        r#"{{"Static":{{"affected":{{"Each":[{{"Subtype":"{of}"}},{{"ControlledBy":"You"}}]}},"mods":[{{"AddSubtype":"{into}"}}]}}}}"#
+    );
+    Arc::new(
+        CardDefinition::new(name)
+            .with_type(CardType::Enchantment)
+            .with_rules(rules(&text)),
+    )
+}
+
+/// The effects of one layer that apply to the same permanents share the set, until one of them changes who is in it: a
+/// Goblin maker waits for the Druid maker that feeds it, whichever came first, and each player's set is their own. An
+/// effect that depends on none when its turn comes applies then, to nobody if nobody is there yet (CR 613.8a).
+#[rstest]
+#[case::fed_last(&[("Druid", "Goblin"), ("Druid", "Goblin"), ("Elf", "Druid")])]
+#[case::fed_first(&[("Elf", "Druid"), ("Druid", "Goblin"), ("Druid", "Goblin")])]
+#[case::an_orc_maker_too_early(&[("Goblin", "Orc"), ("Druid", "Goblin"), ("Elf", "Druid"), ("Druid", "Goblin")])]
+fn a_kept_set_is_forgotten_when_an_effect_changes_who_is_in_it(#[case] chain: &[(&str, &str)]) {
+    let elf = |name: &str| {
+        let mut card = (*creature(name, 1, 1)).clone();
+        card.subtypes = vec![mtg_core::card::Subtype("Elf".to_owned())];
+        Arc::new(card)
+    };
+    let mut mine: Vec<Arc<CardDefinition>> = chain
+        .iter()
+        .enumerate()
+        .map(|(at, (of, into))| also(&format!("Maker {at}"), of, into))
+        .collect();
+    mine.push(elf("Mine"));
+    let theirs = vec![also("Their Maker", "Druid", "Goblin"), elf("Theirs")];
+    let game = state(vec![vec![], vec![]], vec![mine, theirs]);
+    let kinds = |name: &str| -> std::collections::BTreeSet<String> {
+        let id = game
+            .zone(crate::zones::Zone::Battlefield)
+            .iter()
+            .copied()
+            .find(|id| game.object(*id).unwrap().card().name == name)
+            .unwrap();
+        let held = game.layers().get(id).unwrap();
+        held.chars
+            .subtypes
+            .iter()
+            .map(|kind| kind.0.clone())
+            .collect()
+    };
+    // What the layers add to the printed Elf.
+    let added = ["Druid", "Goblin"].map(str::to_owned);
+    assert_eq!(kinds("Mine"), std::collections::BTreeSet::from(added));
+    assert_eq!(kinds("Theirs"), std::collections::BTreeSet::new());
+}

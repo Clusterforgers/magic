@@ -68,17 +68,15 @@
             "when": { "Chapter": { "number": 3 } },
             "effects": [
               {
+                "Bind": {
+                  "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "as": "exiled"
+                }
+              },
+              { "Bind": { "what": "This", "as": "saga" } },
+              {
                 "Move": {
-                  "what": {
-                    "Each": [
-                      {
-                        "AnyOf": [
-                          { "Is": "This" },
-                          { "Is": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
-                        ]
-                      }
-                    ]
-                  },
+                  "what": { "Union": [{ "Bound": "saga" }, { "Bound": "exiled" }] },
                   "to": "Hand"
                 }
               }

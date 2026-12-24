@@ -1,0 +1,309 @@
+=== unearth: haste, exiled at the next end step, and exiled when it would die
+players 4
+bf 0 Swamp*2
+hand 1 Lightning Bolt
+bf 1 Mountain
+gy 0 Dregscape Zombie
+do
+act Dregscape Zombie
+settle
+is Dregscape Zombie Haste
+until Att
+attack Dregscape Zombie>1
+until End
+settle
+zone exile Dregscape Zombie
+=== unearthed creature that dies is exiled, one returned to hand is exiled too
+players 4
+bf 0 Swamp*2
+bf 1 Island*4
+hand 1 Venser, Shaper Savant
+gy 0 Dregscape Zombie
+do
+act Dregscape Zombie
+settle
+pass
+cast Venser, Shaper Savant
+settle
+target Dregscape Zombie
+settle
+zone exile Dregscape Zombie
+zone hand 0 -
+=== an unearthed creature blinked is a new object: it stays past the end step and may die
+players 4
+bf 0 Swamp*2; Plains
+hand 0 Cloudshift
+gy 0 Dregscape Zombie
+do
+act Dregscape Zombie
+settle
+cast Cloudshift > Dregscape Zombie
+settle
+until 2.Main1
+count 0 Dregscape Zombie 1
+isnt Dregscape Zombie Haste
+=== the exile of unearth countered by Stifle: it stays, and is exiled all the same when it leaves
+players 4
+bf 0 Swamp*2; Island; Mountain
+hand 0 Stifle; Lightning Bolt
+gy 0 Dregscape Zombie
+do
+act Dregscape Zombie
+settle
+until End
+cast Stifle > ability of Dregscape Zombie
+settle
+count 0 Dregscape Zombie 1
+cast Lightning Bolt > Dregscape Zombie
+settle
+zone exile Dregscape Zombie
+zone gy 0 Stifle; Lightning Bolt
+=== unearth is not activated again while the first waits
+players 4
+bf 0 Swamp*2
+gy 0 Dregscape Zombie
+do
+act Dregscape Zombie
+cannot Dregscape Zombie
+settle
+count 0 Dregscape Zombie 1
+=== unearth is a sorcery's time only
+players 4
+bf 0 Swamp*2
+gy 0 Dregscape Zombie
+at 2 1 Main1
+do
+pass
+cannot Dregscape Zombie
+=== the card is exiled in response to unearth: nothing returns
+players 4
+bf 0 Swamp*2
+bf 1 Withered Wretch; Swamp
+gy 0 Dregscape Zombie
+do
+act Dregscape Zombie
+pass
+act Withered Wretch > gy:Dregscape Zombie
+settle
+count 0 Dregscape Zombie 0
+zone exile Dregscape Zombie
+=== Hell's Thunder unearthed: sacrificed at the end step it is exiled
+players 4
+bf 0 Mountain*5
+gy 0 Hell's Thunder
+do
+act Hell's Thunder
+settle
+until End
+settle
+zone exile Hell's Thunder
+zone gy 0 -
+=== Extractor Demon sees an unearthed creature leave to exile
+players 4
+bf 0 Swamp*2; Extractor Demon
+gy 0 Dregscape Zombie
+do
+act Dregscape Zombie
+settle
+until End
+settle
+target p1
+settle
+y
+settle
+size gy 1 2
+=== an unearthed creature that is stolen is exiled at the end step all the same
+players 4
+bf 0 Swamp
+bf 1 Island*4
+hand 1 Ray of Command
+gy 0 Dregscape Zombie
+do
+act Dregscape Zombie
+settle
+pass
+cast Ray of Command > Dregscape Zombie
+settle
+count 1 Dregscape Zombie 1
+until End
+settle
+count 1 Dregscape Zombie 0
+zone exile Dregscape Zombie
+=== Tri-Sentinel unearthed: its own enters trigger, a target for each opponent
+players 4
+bf 0 Wastes*7
+bf 1 Grizzly Bears
+bf 2 Grizzly Bears
+gy 0 Tri-Sentinel, Act of Vengeance
+do
+act Tri-Sentinel, Act of Vengeance
+settle
+target Grizzly Bears@1; Grizzly Bears@2
+settle
+count 1 Grizzly Bears 0
+count 2 Grizzly Bears 0
+until End
+settle
+zone exile Tri-Sentinel, Act of Vengeance
+=== rebound: exiled as it resolves, cast at my next upkeep, then to the graveyard
+players 4
+bf 0 Mountain*3
+hand 0 Staggershock
+do
+cast Staggershock > p1
+settle
+life 1 18
+zone exile Staggershock
+until 5.Upkeep
+settle
+y
+target p2
+settle
+life 2 18
+zone gy 0 Staggershock
+=== rebound declined: the card stays in exile for good
+players 4
+bf 0 Mountain*3
+hand 0 Staggershock
+do
+cast Staggershock > p1
+settle
+until 5.Upkeep
+settle
+n
+settle
+zone exile Staggershock
+until 9.Upkeep
+zone exile Staggershock
+=== rebound of a spell without a legal target: it does not resolve, so into the graveyard
+players 4
+bf 0 Mountain*4
+bf 1 Grizzly Bears
+hand 0 Staggershock; Lightning Bolt
+do
+cast Staggershock > Grizzly Bears
+cast Lightning Bolt > Grizzly Bears
+settle
+zone gy 0 Staggershock; Lightning Bolt
+=== rebound copied: the copy has rebound and ceases to be
+players 4
+bf 0 Mountain*5
+hand 0 Staggershock; Reverberate
+do
+cast Staggershock > p1
+cast Reverberate > stack:Staggershock
+settle
+n
+settle
+life 1 16
+until 5.Upkeep
+settle
+y
+target p2
+settle
+life 2 18
+zone gy 0 Staggershock; Reverberate
+=== a rebound spell cast from the graveyard by Past in Flames is exiled by flashback, and does not rebound
+players 4
+bf 0 Mountain*7
+hand 0 Past in Flames
+gy 0 Staggershock
+do
+cast Past in Flames
+settle
+cast Staggershock > p1
+settle
+zone exile Staggershock
+until 5.Main1
+life 1 18
+=== rebound by Taigam twice on a spell that has it: exiled once, cast once
+players 4
+bf 0 Taigam, Ojutai Master; Mountain*3
+hand 0 Staggershock
+do
+until Att
+attack Taigam, Ojutai Master>2
+until Main2
+cast Staggershock > p1
+settle
+life 1 18
+zone exile Staggershock
+until 5.Upkeep
+stack 1
+settle
+y
+target p1
+settle
+life 1 16
+zone gy 0 Staggershock
+=== rebound with Rest in Peace: the exile of rebound is what happens, it is cast again
+players 4
+bf 0 Mountain*3; Rest in Peace
+hand 0 Staggershock
+do
+cast Staggershock > p1
+resolve
+replace 1
+settle
+until 5.Upkeep
+settle
+y
+target p1
+settle
+life 1 16
+zone exile Staggershock
+=== rebound under Drannith Magistrate: the cast from exile is forbidden, the card stays exiled
+players 4
+bf 0 Mountain*3
+bf 1 Drannith Magistrate
+hand 0 Staggershock
+do
+cast Staggershock > p1
+settle
+until 5.Upkeep
+settle
+stack 0
+zone exile Staggershock
+=== Ephemerate with rebound on an evoked Mulldrifter
+players 4
+bf 0 Island*5; Plains
+hand 0 Mulldrifter; Ephemerate
+lib 0 Forest*15
+do
+cast Mulldrifter
+opt Evoke
+resolve
+order 0,1
+cast Ephemerate > Mulldrifter
+settle
+count 0 Mulldrifter 1
+size hand 0 4
+until 5.Upkeep
+settle
+y
+target Mulldrifter
+settle
+size hand 0 6
+=== the owner of a rebound card leaves before the next upkeep: the card leaves with them
+players 4
+bf 0 Mountain*3
+hand 0 Staggershock
+do
+cast Staggershock > p1
+settle
+concede 0
+zone exile -
+=== unearthed creature that loses its abilities is still exiled when it would die: the exile is no ability of it
+players 4
+bf 0 Swamp*2; Mountain; Island*2
+gy 0 Dregscape Zombie
+hand 0 Turn to Frog; Shock
+do
+act Dregscape Zombie
+settle
+cast Turn to Frog > Dregscape Zombie
+settle
+isnt Dregscape Zombie Haste
+cast Shock > Dregscape Zombie
+settle
+zone exile Dregscape Zombie

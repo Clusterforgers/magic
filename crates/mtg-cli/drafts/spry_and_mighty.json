@@ -18,32 +18,53 @@
                 }
               },
               {
-                "Let": {
-                  "as": "x",
-                  "amount": {
-                    "Difference": [
-                      {
-                        "Times": {
-                          "by": 2,
-                          "of": {
-                            "Greatest": { "of": [{ "Is": { "Bound": "chosen" } }], "stat": "Power" }
-                          }
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "chosen" },
+                      "selector": [],
+                      "op": "Eq",
+                      "right": 2
+                    }
+                  },
+                  "then": [
+                    {
+                      "Let": {
+                        "as": "x",
+                        "amount": {
+                          "Difference": [
+                            {
+                              "Times": {
+                                "by": 2,
+                                "of": {
+                                  "Greatest": {
+                                    "of": [{ "Is": { "Bound": "chosen" } }],
+                                    "stat": "Power"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "Total": { "of": [{ "Is": { "Bound": "chosen" } }], "stat": "Power" }
+                            }
+                          ]
                         }
-                      },
-                      { "Total": { "of": [{ "Is": { "Bound": "chosen" } }], "stat": "Power" } }
-                    ]
-                  }
-                }
-              },
-              { "Draw": { "count": { "Bound": "x" } } },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "chosen" },
-                  "mods": [
-                    { "ModifyPT": { "power": { "Bound": "x" }, "toughness": { "Bound": "x" } } },
-                    { "AddKeyword": "Trample" }
-                  ],
-                  "duration": "UntilEndOfTurn"
+                      }
+                    },
+                    { "Draw": { "count": { "Bound": "x" } } },
+                    {
+                      "Continuous": {
+                        "affected": { "Bound": "chosen" },
+                        "mods": [
+                          {
+                            "ModifyPT": { "power": { "Bound": "x" }, "toughness": { "Bound": "x" } }
+                          },
+                          { "AddKeyword": "Trample" }
+                        ],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
                 }
               }
             ]

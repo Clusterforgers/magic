@@ -356,7 +356,12 @@ pub(crate) fn exiled_by(source: ObjectRef, events: &[Event], state: &GameState) 
             Event::ZoneChanged {
                 object,
                 to: Zone::Exile,
-                cause: ZoneCause::Exiled | ZoneCause::ExiledUntil { .. },
+                cause:
+                    ZoneCause::Exiled
+                    | ZoneCause::ExiledUntil { .. }
+                    | ZoneCause::Hideaway { .. }
+                    | ZoneCause::Held { .. }
+                    | ZoneCause::Sealed { .. },
                 ..
             } if *object != source.id => state.object(*object).map(|was| ObjectRef {
                 id: *object,

@@ -21,6 +21,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Some(delayed) = last.get("DelayedTrigger") else {
         return;
     };
+    if !super::w4d_parts::is_plain_delayed(delayed) {
+        return;
+    }
     let once = delayed.get("once").is_none_or(|once| *once == json!(true));
     let this_turn = delayed
         .get("this_turn")

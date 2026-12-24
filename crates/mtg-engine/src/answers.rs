@@ -130,9 +130,12 @@ fn w11a_declare(
     Ok(crate::spotlight_aim::noted(outcome, note))
 }
 
-/// Whether a yes-or-no question outside any resolution is one the game itself asks: about a commander or a mutating spell.
+/// Whether a yes-or-no question outside any resolution is one the game itself asks: about a commander, a mutating
+/// spell or a card with miracle.
 fn table_asks(state: &GameState, options: &choose::YesNoOptions) -> bool {
-    crate::commanders::asks(state, options) || crate::merged::asks(state, options)
+    crate::commanders::asks(state, options)
+        || crate::merged::asks(state, options)
+        || crate::triggers::mp5_miracle_reveal::asks(state, options)
 }
 
 /// The answer to a question of [`table_asks`].
@@ -143,6 +146,8 @@ fn table_answer(
 ) -> Outcome {
     if crate::commanders::asks(state, options) {
         crate::commanders::answer(state, options, choice)
+    } else if crate::triggers::mp5_miracle_reveal::asks(state, options) {
+        crate::triggers::mp5_miracle_reveal::answer(state, options, choice)
     } else {
         crate::merged::answer(state, options, choice)
     }

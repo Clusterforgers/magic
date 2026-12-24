@@ -13,7 +13,7 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               { "LoseLife": { "amount": { "Sum": [{ "Life": "You" }, -1] } } },
-              { "RememberValue": { "value": "LifeLostThisWay", "slot": "lost" } }
+              { "R114StoreValue": { "value": "LifeLostThisWay", "slot": "lost" } }
             ]
           }
         },
@@ -21,7 +21,11 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
             "effects": [
-              { "GainLife": { "amount": { "Remembered": { "on": "This", "slot": "lost" } } } }
+              {
+                "GainLife": {
+                  "amount": { "R113Stored": { "on": "This", "slot": "lost", "index": 0 } }
+                }
+              }
             ]
           }
         }

@@ -173,7 +173,7 @@ mod tests {
 
     use super::*;
 
-    const ELLIE: &str = include_str!("../drafts/ellie_vengeful_hunter.json");
+    const STRESS: &str = include_str!("../drafts/stress_dream.json");
     const AETHER: &str = include_str!("../drafts/aether_web.json");
     const MARKED: &str = r#"{"source": "forge", "oracle_matches": true, "differs": true}"#;
 
@@ -186,21 +186,19 @@ mod tests {
     #[test]
     fn a_wording_only_draft_is_a_candidate_and_a_dropped_clause_a_miss() {
         let cards = [
-            printed(include_str!(
-                "../drafts/fixtures/ellie_vengeful_hunter.json"
-            )),
+            printed(include_str!("../drafts/fixtures/stress_dream.json")),
             printed(include_str!("../drafts/fixtures/aether_web.json")),
         ];
-        let files = [("aether_web", AETHER), ("ellie_vengeful_hunter", ELLIE)];
-        let meta = [("aether_web", MARKED), ("ellie_vengeful_hunter", MARKED)];
+        let files = [("aether_web", AETHER), ("stress_dream", STRESS)];
+        let meta = [("aether_web", MARKED), ("stress_dream", MARKED)];
         let judged = judge(&files, &meta, &mtg_engine::caps(), &cards).unwrap();
         assert_eq!(judged.len(), 2);
-        let (aether, ellie) = (&judged[0], &judged[1]);
+        let (aether, stress) = (&judged[0], &judged[1]);
         assert_eq!(aether.candidate, None);
         assert_eq!(aether.misses.len(), 1);
-        let clauses = ellie.candidate.as_ref().unwrap();
-        assert_eq!(clauses[0].rules, [Rule::Elision]);
-        assert_eq!(ellie.misses, Vec::<(String, String)>::new());
+        let clauses = stress.candidate.as_ref().unwrap();
+        assert_eq!(clauses[0].rules, [Rule::AnyOrder]);
+        assert_eq!(stress.misses, Vec::<(String, String)>::new());
 
         let table = tsv(&judged);
         assert_eq!(table.lines().count(), 2);
@@ -209,15 +207,15 @@ mod tests {
                 .lines()
                 .nth(1)
                 .unwrap()
-                .starts_with("ellie_vengeful_hunter\tEllie, Vengeful Hunter\t")
+                .starts_with("stress_dream\tStress Dream\t")
         );
-        assert!(table.trim_end().ends_with("\telision"));
+        assert!(table.trim_end().ends_with("\tany_order"));
         let counts = summary(&judged);
         assert!(
             counts.starts_with("2 drafts marked differs, 1 bulk candidates"),
             "{counts}"
         );
-        assert!(counts.contains("elision"), "{counts}");
+        assert!(counts.contains("any_order"), "{counts}");
 
         let unmarked = judge(&files, &[], &mtg_engine::caps(), &cards).unwrap();
         assert_eq!(unmarked.len(), 0);

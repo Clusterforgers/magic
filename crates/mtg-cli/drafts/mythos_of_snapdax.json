@@ -68,25 +68,17 @@
                             }
                           },
                           {
-                            "Sacrifice": {
-                              "who": { "Bound": "player" },
-                              "filter": [
-                                { "Not": { "Type": "Land" } },
-                                { "Not": { "Is": { "Bound": "artifact" } } },
-                                { "Not": { "Is": { "Bound": "creature" } } },
-                                { "Not": { "Is": { "Bound": "enchantment" } } },
-                                { "Not": { "Is": { "Bound": "planeswalker" } } }
-                              ],
-                              "count": {
-                                "Count": [
-                                  { "Not": { "Type": "Land" } },
-                                  { "ControlledBy": { "Bound": "player" } },
-                                  { "Not": { "Is": { "Bound": "artifact" } } },
-                                  { "Not": { "Is": { "Bound": "creature" } } },
-                                  { "Not": { "Is": { "Bound": "enchantment" } } },
-                                  { "Not": { "Is": { "Bound": "planeswalker" } } }
+                            "Bind": {
+                              "what": {
+                                "Union": [
+                                  { "Bound": "artifact" },
+                                  { "Bound": "creature" },
+                                  { "Bound": "enchantment" },
+                                  { "Bound": "planeswalker" }
                                 ]
-                              }
+                              },
+                              "as": "kept",
+                              "adds": true
                             }
                           }
                         ]
@@ -152,31 +144,38 @@
                             }
                           },
                           {
-                            "Sacrifice": {
-                              "who": { "Bound": "player" },
-                              "filter": [
-                                { "Not": { "Type": "Land" } },
-                                { "Not": { "Is": { "Bound": "artifact" } } },
-                                { "Not": { "Is": { "Bound": "creature" } } },
-                                { "Not": { "Is": { "Bound": "enchantment" } } },
-                                { "Not": { "Is": { "Bound": "planeswalker" } } }
-                              ],
-                              "count": {
-                                "Count": [
-                                  { "Not": { "Type": "Land" } },
-                                  { "ControlledBy": { "Bound": "player" } },
-                                  { "Not": { "Is": { "Bound": "artifact" } } },
-                                  { "Not": { "Is": { "Bound": "creature" } } },
-                                  { "Not": { "Is": { "Bound": "enchantment" } } },
-                                  { "Not": { "Is": { "Bound": "planeswalker" } } }
+                            "Bind": {
+                              "what": {
+                                "Union": [
+                                  { "Bound": "artifact" },
+                                  { "Bound": "creature" },
+                                  { "Bound": "enchantment" },
+                                  { "Bound": "planeswalker" }
                                 ]
-                              }
+                              },
+                              "as": "kept",
+                              "adds": true
                             }
                           }
                         ]
                       }
                     }
                   ]
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": "EachPlayer",
+                  "filter": [
+                    { "Not": { "Type": "Land" } },
+                    { "Not": { "Is": { "Bound": "kept" } } }
+                  ],
+                  "count": {
+                    "Count": [
+                      { "Not": { "Type": "Land" } },
+                      { "Not": { "Is": { "Bound": "kept" } } }
+                    ]
+                  }
                 }
               }
             ]

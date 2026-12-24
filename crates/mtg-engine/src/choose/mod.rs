@@ -64,7 +64,7 @@ pub(crate) use mode::{
     every_mode_is_legal, label_of, modal_of, mode_options, spec_bases, targets_before,
     unmet_target,
 };
-pub(crate) use option::{OptionChooser, Optioned, pick_options};
+pub(crate) use option::{OptionChooser, Optioned, mp5_pick_options_after, pick_options};
 pub(crate) use targets::{
     asks, controls, legal_for, legal_from, of_the_chooser, options_for, r118_kind_of, reads_x,
     targets_met, without_earlier,
@@ -289,6 +289,14 @@ impl Choices {
     /// The mana spent to cast the spell, as it was paid (CR 601.2h).
     pub fn spent(&self) -> &[mtg_core::mana::ManaType] {
         self.spent.as_deref().map_or(&[], Vec::as_slice)
+    }
+
+    /// Forgets the mana that was spent and its sources: a copy of a spell has what the spell announced, not its payment.
+    pub(crate) fn mp5_forget_mana(&mut self) {
+        self.spent = None;
+        if let Some(taken) = self.cost_taken.as_deref_mut() {
+            taken.sources.clear();
+        }
     }
 
     /// The sources of the mana spent to cast the spell.

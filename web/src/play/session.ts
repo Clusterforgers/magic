@@ -18,6 +18,7 @@ import type {
   PlayerId,
   ServerMessage,
   Step,
+  Stop,
   StopSide,
   YieldUntil,
 } from '@/protocol/generated'
@@ -26,16 +27,20 @@ import type { ManualReply } from './manualLedger'
 import { previewKey } from './preview'
 import { canHoldStop } from './stops'
 import {
+  flowPrefs,
   onPrefsReplaced,
   saveAutoChoices,
   saveAutoYields,
   saveEndTurnByHand,
   saveFullControlHeld,
+  sameStop,
   settingRequests,
+  stopRequests,
+  takesDefaultStops,
   welcomeRequests,
 } from './flowPrefs'
 import { mergeLogNames, rememberDeparted } from './rememberNames'
-import { dueLinesAfter, owesByHand } from './byHand'
+import { dueLinesAfter, dueLinesAtSnapshot, owesByHand } from './byHand'
 import { appendChat, appendLog, createPlayStore, mergeHistory } from './store'
 import type { PlayState, PlayStore } from './store'
 import { applyBatch, batchEnd, fromFirstBatch, fromSnapshot, indexById, withBank, withPresence } from './view'
@@ -174,12 +179,20 @@ const NOTICES = {
   lost: 'the connection was interrupted before the server answered; the log shows whether it counted.',
 }
 
+/** How long after a refused Resync the next one goes out. */
+const RESYNC_AGAIN_MS = 1000
+
 /** Creates a session; it does nothing until `connect()`. */
 export function createSession(deps: SessionDeps): Session {
   const store = createPlayStore()
   const { getState, setState } = store
   // Bookkeeping of the current connection, not state a screen needs.
   let awaitingSnapshot = false
+  // True from a Resync until its Snapshot: a busy table refuses the Resync, and it is then sent again.
+  let resyncing = false
+  let resyncTimer: number | null = null
+  // The default stops this session gave its seat, until the player sets a stop: an account's own then replace them.
+  let givenStops: readonly Stop[] | null = null
   let lastAnswered: number | null = null
   // The Priority decision this seat asked to yield in. The server passes for it at once, but says so (`Yielding`) only
   // when the yield lasts past the step; the game moving on while it waits is the other sign, since nothing happens then.
@@ -254,6 +267,7 @@ export function createSession(deps: SessionDeps): Session {
       // A decision, its id and a pending resync belong to one connection; the next Snapshot starts fresh.
       welcomed = false
       awaitingSnapshot = false
+      resyncDone()
       lastAnswered = null
       yieldedFor = null
       asked = []
@@ -305,15 +319,18 @@ export function createSession(deps: SessionDeps): Session {
         if (deps.watch !== true) {
           welcomed = true
           if (deps.savedPrefs === false) return
-          for (const request of welcomeRequests({
+          const prefs = flowPrefs()
+          const takes = takesDefaultStops(message)
+          if (takes) givenStops = prefs.defaultStops
+          const facts = {
             game: message.game,
             stops: message.stops,
             endTurnByHand: message.end_turn_by_hand,
             autoChoices: message.auto_choices,
             autoYields: message.auto_yields,
             fullControl: message.full_control,
-          }))
-            socket.send(request)
+          }
+          for (const request of welcomeRequests(facts, prefs, takes)) socket.send(request)
         }
         return
       case 'Yielding':
@@ -334,7 +351,7 @@ export function createSession(deps: SessionDeps): Session {
         return
       case 'AutoYields':
         setState({ autoYields: message.yields })
-        saveAutoYields(message.yields)
+        if (deps.savedPrefs !== false) saveAutoYields(message.yields)
         return
       case 'AutoSkips':
         setState({ autoSkips: message.rules })
@@ -497,6 +514,7 @@ export function createSession(deps: SessionDeps): Session {
 
   function onSnapshot(message: Of<'Snapshot'>): void {
     awaitingSnapshot = false
+    resyncDone()
     lastAnswered = null
     answeredAt = null
     yieldedFor = null
@@ -512,9 +530,10 @@ export function createSession(deps: SessionDeps): Session {
         objectsById,
         // The history is the latest events: a pass or a resolution in it decides, else what was held stays.
         byHand: owesByHand(state.byHand, message.log ?? [], state.seat, state.objectsById, objectsById),
-        dueLines: dueLinesAfter(
+        dueLines: dueLinesAtSnapshot(
           state.dueLines,
-          message.log ?? [],
+          { seq: message.seq, history: message.log ?? [], rewound: message.rewound === true },
+          state.view === null ? null : state.seq,
           state.seat,
           state.objectsById,
           objectsById,
@@ -543,7 +562,7 @@ export function createSession(deps: SessionDeps): Session {
           : null
     if (view === null) {
       // Wait for the Snapshot only if the Resync really went out.
-      awaitingSnapshot = socket.send({ type: 'Resync' })
+      awaitingSnapshot = resync()
       return
     }
     // The game has moved on past the decision this seat yielded in, so the server has passed for it.
@@ -672,12 +691,16 @@ export function createSession(deps: SessionDeps): Session {
         return
       }
       case 'Internal':
+        if (manualRefused(NOTICES.internal, answeredAt) === 'told') return
         setState({ notice: NOTICES.internal })
+        // The answer in flight was not used, and its question is still open.
+        if (answeredAt !== null) resyncUnlessWaiting()
         return
       case 'Unfinished':
         // The move was not used, and the server asks the same decision again: its prompt opens once more.
         lastAnswered = null
         yieldedFor = null
+        if (resyncing) resyncTimer ??= timers.setTimeout(resync, RESYNC_AGAIN_MS)
         // The refused seat reads the server's sentence, so the table's own word on it is not needed twice.
         if (manualRefused(message.message, answeredAt) === 'told') setState({ working: null })
         else setState({ working: null, notice: message.message })
@@ -701,13 +724,31 @@ export function createSession(deps: SessionDeps): Session {
   /** Brings the seat's settings in line with preferences that replaced the ones its Welcome was answered with. */
   function onReplaced(): void {
     if (!welcomed) return
+    const given = givenStops
+    if (given !== null && getState().stops.every((stop) => given.some((g) => sameStop(g, stop)))) {
+      givenStops = flowPrefs().defaultStops
+      for (const request of stopRequests(given, givenStops)) socket.send(request)
+    }
     const { endTurnByHand, autoChoices, autoYields, fullControl } = getState()
     for (const request of settingRequests({ endTurnByHand, autoChoices, autoYields, fullControl }))
       socket.send(request)
   }
 
   function resyncUnlessWaiting(): void {
-    if (!awaitingSnapshot) socket.send({ type: 'Resync' })
+    if (!awaitingSnapshot) resync()
+  }
+
+  /** Asks for the game as the server holds it; false when nothing was sent. */
+  function resync(): boolean {
+    resyncDone()
+    resyncing = socket.send({ type: 'Resync' })
+    return resyncing
+  }
+
+  function resyncDone(): void {
+    resyncing = false
+    if (resyncTimer !== null) timers.clearTimeout(resyncTimer)
+    resyncTimer = null
   }
 
   return {
@@ -739,8 +780,11 @@ export function createSession(deps: SessionDeps): Session {
       return true
     },
     concede: () => socket.send({ type: 'Concede' }),
-    setStop: (side, step, on, keep) =>
-      canHoldStop(step) && socket.send({ type: 'SetStop', side, step, on, keep }),
+    setStop(side, step, on, keep) {
+      if (!canHoldStop(step) || !socket.send({ type: 'SetStop', side, step, on, keep })) return false
+      givenStops = null
+      return true
+    },
     setFullControl(mode) {
       if (!socket.send({ type: 'FullControl', mode })) return false
       saveFullControlHeld(mode === 'Held')
@@ -824,7 +868,7 @@ export function createSession(deps: SessionDeps): Session {
       return socket.send({ type: 'Chat', text: line })
     },
     consult: (to, advice) => socket.send({ type: 'Consult', to, advice }),
-    resync: () => socket.send({ type: 'Resync' }),
+    resync,
     dismissNotice: () => setState({ notice: null }),
     dismissWorking: () => setState({ working: null }),
     clearDueLines: () => setState({ dueLines: [] }),

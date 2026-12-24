@@ -793,8 +793,9 @@ impl GameRecipe {
                         stickers: catalog
                             .deck_by_hand(stickers, by_hand)
                             .map_err(|ids| RecipeError::UnknownCards { seat, ids })?,
+                        // Earned in the run, not part of the deck whose cards the owner plays by hand.
                         satchel: catalog
-                            .deck_by_hand(satchel, by_hand)
+                            .deck(satchel)
                             .map_err(|ids| RecipeError::UnknownCards { seat, ids })?,
                     }
                 }
@@ -1297,6 +1298,22 @@ mod tests {
                 vec!["bear-40".to_owned()]
             }
         );
+    }
+
+    #[rstest]
+    #[case::the_engines(&[])]
+    #[case::played_by_hand(&["bear-40"])]
+    fn a_card_earned_in_a_run_is_the_engines_whatever_the_deck_plays_by_hand(
+        #[case] manual: &[&str],
+    ) {
+        let mut deck = by_hand_deck(manual);
+        if let DeckRef::Oracle { satchel, .. } = &mut deck {
+            satchel.push("bear-40".to_owned());
+        }
+        let catalog = catalog(2).with_by_hand(manual_bears());
+        let seats = GameRecipe::normal(8, [deck]).resolve(&catalog).unwrap();
+        let earned = catalog.deck(&["bear-40".to_owned()]).unwrap();
+        assert_eq!(seats[0].satchel, earned);
     }
 
     #[test]

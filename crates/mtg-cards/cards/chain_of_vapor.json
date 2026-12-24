@@ -1,0 +1,43 @@
+{
+  "oracle_id": "2167ac25-d042-4b48-b770-8b94acc1a965",
+  "name": "Chain of Vapor",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Chain of Vapor",
+      "oracle_fingerprint": "0e6c14d51159f32044d702990a4b95da",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": { "Object": [{ "Not": { "Type": "Land" } }] } }],
+            "effects": [
+              { "Move": { "what": { "Target": 0 }, "to": "Hand" } },
+              {
+                "Pay": {
+                  "who": { "ControllerOf": { "Target": 0 } },
+                  "cost": [{ "Sacrifice": { "filter": [{ "Type": "Land" }] } }],
+                  "paid": [
+                    {
+                      "May": {
+                        "who": { "ControllerOf": { "Target": 0 } },
+                        "effects": [
+                          {
+                            "CopySpell": {
+                              "what": "This",
+                              "who": { "ControllerOf": { "Target": 0 } },
+                              "new_targets": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

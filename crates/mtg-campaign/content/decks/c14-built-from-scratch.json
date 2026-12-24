@@ -403,9 +403,9 @@
       "Warrior": 2,
       "Wizard": 1
     },
-    "tokens": 6,
+    "tokens": 8,
     "counters": 3,
-    "graveyard": 4,
+    "graveyard": 5,
     "creature_commanders": 0
   }
 }

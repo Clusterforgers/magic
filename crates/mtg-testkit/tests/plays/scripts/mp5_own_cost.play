@@ -1,0 +1,169 @@
+=== Falkenrath Gorger: a Vampire card discarded has madness for its mana cost
+players 4
+bf 0 Falkenrath Gorger; Looter il-Kor; Swamp*2
+hand 0 Blood Artist
+do
+until Att
+attack Looter il-Kor>1
+until Dmg
+settle
+cards Blood Artist
+settle
+y
+taps 0 2
+settle
+count 0 Blood Artist 1
+=== Falkenrath Gorger: a card with madness of its own may be cast for either cost
+players 4
+bf 0 Falkenrath Gorger; Looter il-Kor; Swamp*2
+hand 0 Asylum Visitor
+do
+until Att
+attack Looter il-Kor>1
+until Dmg
+settle
+cards Asylum Visitor
+settle
+y
+settle
+count 0 Asylum Visitor 1
+=== Falkenrath Gorger gone before the discard: no madness, the card is in the graveyard
+players 4
+bf 0 Falkenrath Gorger; Looter il-Kor; Swamp*2; Viscera Seer
+hand 0 Blood Artist
+do
+until Att
+attack Looter il-Kor>1
+act Viscera Seer
+cards Falkenrath Gorger
+settle
+scry Forest
+until Dmg
+settle
+cards Blood Artist
+settle
+zone gy 0 Falkenrath Gorger; Blood Artist
+=== Cursecloth Wrappings: embalm for the card's mana cost, a white Zombie token without a mana cost
+players 4
+bf 0 Cursecloth Wrappings; Forest*2
+gy 0 Grizzly Bears
+do
+act Cursecloth Wrappings > Grizzly Bears
+settle
+act Grizzly Bears
+taps 0 2
+settle
+count 0 Grizzly Bears 1
+is Grizzly Bears Zombie
+pt Grizzly Bears 3/3
+zone exile Grizzly Bears
+=== Cursecloth Wrappings: the embalm is gone next turn
+players 4
+bf 0 Cursecloth Wrappings; Forest*2
+gy 0 Grizzly Bears
+do
+act Cursecloth Wrappings > Grizzly Bears
+settle
+until 5.Main1
+refuse act Grizzly Bears
+=== Songcrafter Mage: harmonize for the mana cost, a creature tapped takes its power off the generic mana
+players 4
+bf 0 Forest*2; Island*3; Mountain*3; Colossal Dreadmaw
+hand 0 Songcrafter Mage
+gy 0 Staggershock
+do
+cast Songcrafter Mage
+settle
+target gy:Staggershock
+settle
+cast Staggershock
+opt Tap an untapped
+cards Colossal Dreadmaw
+target p1
+settle
+life 1 18
+zone exile Staggershock
+taps 0 4
+=== Green Goblin: a card discarded this turn may be cast from the graveyard for its mana cost
+players 4
+bf 0 Norman Osborn // Green Goblin; Island*2; Swamp; Mountain; Forest
+hand 0 Grizzly Bears
+do
+until Att
+attack Norman Osborn>1
+until Dmg
+settle
+cards Grizzly Bears
+settle
+until Main2
+cannot Grizzly Bears
+act Norman Osborn
+settle
+cast Grizzly Bears
+taps 0 5
+settle
+count 0 Grizzly Bears 1
+=== Bludgeon Brawl: an artifact is an Equipment, equip for its mana value
+players 4
+bf 0 Bludgeon Brawl; Sol Ring; Grizzly Bears; Forest*2
+do
+act Sol Ring > Grizzly Bears
+taps 0 1
+settle
+attached Sol Ring to Grizzly Bears
+pt Grizzly Bears 3/2
+=== Henzie: a creature spell of four or more has blitz for its mana cost, a card's own blitz stays too
+players 4
+bf 0 Henzie "Toolbox" Torre; Mountain*4
+hand 0 Jaxis, the Troublemaker
+lib 0 Forest*5
+do
+cast Jaxis, the Troublemaker
+opt Blitz {1}{R}
+taps 0 2
+settle
+is Jaxis, the Troublemaker Haste
+=== Aminatou: miracle for the mana cost less four, for an enchantment drawn first
+players 4
+bf 0 Aminatou, Veil Piercer; Island*2
+bf 1 Grizzly Bears
+lib 0 Forest*2; Control Magic; Forest*3
+do
+until 5.Upkeep
+settle
+cards Forest*2
+until 5.Draw
+y
+settle
+y
+target Grizzly Bears
+taps 0 2
+settle
+count 0 Grizzly Bears 1
+=== Wort gives conspire to a spell that has it: each is paid on its own and gives a copy
+players 4
+bf 0 Wort, the Raidmother; Mountain*3; Mogg War Marshal*4
+hand 0 Giantbaiting
+do
+cast Giantbaiting
+costs 0,1
+cards Mogg War Marshal*2
+cards Mogg War Marshal*2
+resolve
+stack 3
+settle
+count 0 Giant Warrior 3
+=== Araumi: encore for the mana cost, a token that attacks each opponent
+players 3
+bf 0 Araumi of the Dead Tide; Forest*2
+gy 0 Grizzly Bears; Forest*2
+do
+act Araumi of the Dead Tide
+cards Forest*2
+target gy:Grizzly Bears
+settle
+act Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+is Grizzly Bears Haste
+zone exile Grizzly Bears; Forest*2

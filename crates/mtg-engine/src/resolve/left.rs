@@ -11,6 +11,7 @@ use crate::abilities::AbilityObject;
 use crate::events::Event;
 use crate::object::{GameObject, ObjectRef};
 use crate::state::GameState;
+use crate::triggers::{self, PendingTrigger};
 
 /// An ability the game could not run, which its controller and the table resolve by hand: what `AbilityLeftToTable` says.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,9 +34,7 @@ pub(super) fn left_to_table(
     rules: &Ability,
     error: &ResolveError,
 ) -> Option<Vec<Event>> {
-    let source = object
-        .ability()
-        .map_or_else(|| object.reference(), AbilityObject::source);
+    let source = source_of(object);
     // What the engine does not play yet is never a reason to stop a game, whoever wrote the card.
     let on_a_read = state
         .source_object(source.id)
@@ -46,11 +45,45 @@ pub(super) fn left_to_table(
     {
         return None;
     }
+    Some(leaving(state, object, Some(rules)))
+}
+
+/// The object whose spell or ability `object` is.
+fn source_of(object: &GameObject) -> ObjectRef {
+    object
+        .ability()
+        .map_or_else(|| object.reference(), AbilityObject::source)
+}
+
+/// The note that `object` is left to the table, then the end of its resolution.
+fn leaving(state: &GameState, object: &GameObject, rules: Option<&Ability>) -> Vec<Event> {
     let mut events = vec![Event::AbilityLeftToTable(Box::new(LeftToTable {
-        source,
+        source: source_of(object),
         controller: object.controller(),
-        text: ability_wording(rules).unwrap_or_default(),
+        text: rules.and_then(ability_wording).unwrap_or_default(),
     }))];
     events.extend(finish(state, object));
-    Some(events)
+    events
+}
+
+/// The events that leave what is resolving to the table, whoever wrote its card; none while nothing resolves.
+pub(crate) fn given_up(state: &GameState) -> Option<Vec<Event>> {
+    let object = state.object(state.resolving()?.object)?;
+    Some(leaving(
+        state,
+        object,
+        super::rules_of(state, object).as_deref(),
+    ))
+}
+
+/// The events that leave a triggered ability to the table which cannot be put on the stack.
+pub(crate) fn trigger_given_up(waiting: &PendingTrigger) -> Vec<Event> {
+    vec![
+        Event::AbilityLeftToTable(Box::new(LeftToTable {
+            source: waiting.trigger().source,
+            controller: waiting.trigger().controller,
+            text: ability_wording(&waiting.rules).unwrap_or_default(),
+        })),
+        triggers::removing(waiting),
+    ]
 }

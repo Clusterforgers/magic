@@ -29,6 +29,9 @@ mod detect_turn_nth;
 #[cfg(test)]
 mod l291_detect;
 mod life_floor;
+mod mp5_enters_attacking;
+mod mp5_last_counter;
+pub(crate) mod mp5_miracle_reveal;
 mod queue;
 mod r116_dilemma;
 mod r120_random;
@@ -62,6 +65,7 @@ pub(crate) use cause_of::{CausedBy, cause_of};
 pub use delayed::{Delayed, DelayedCreated, DelayedId};
 pub use detect::{ByHandDue, detect, due};
 pub(crate) use detect::{needs_before, r603_targeting, step_matches};
+pub use mp5_miracle_reveal::unrevealed_miracle;
 pub use queue::{PendingTrigger, RunMember, TriggerRun, effect_words, public_cause};
 pub(crate) use r116_dilemma::r116_note_dilemma;
 pub(crate) use reads_x::read as x_read;

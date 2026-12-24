@@ -1,0 +1,602 @@
+=== the noted life total outlasts the ability: Sigarda's Splendor after life was lost
+players 2
+bf 0 Plains*4
+hand 0 Sigarda's Splendor
+bf 1 Mountain
+hand 1 Shock
+lib 0 Forest*6
+do
+cast Sigarda's Splendor
+settle
+pass
+cast Shock > p0
+settle
+until 3.Upkeep
+settle
+size hand 0 0
+=== Sigarda's Splendor with the life it noted
+players 2
+bf 0 Plains*4
+hand 0 Sigarda's Splendor
+lib 0 Forest*6
+do
+cast Sigarda's Splendor
+settle
+until 3.Upkeep
+settle
+size hand 0 1
+=== the number chosen as it enters holds: Shapeshifter
+players 2
+bf 0 Mountain*6
+hand 0 Shapeshifter
+do
+cast Shapeshifter
+settle
+num 5
+settle
+pt Shapeshifter 5/2
+until Main2
+pt Shapeshifter 5/2
+=== Soulgorger Orgg gives back the life it took
+players 2
+bf 0 Mountain*8
+hand 0 Soulgorger Orgg
+bf 1 Swamp*2
+hand 1 Murder
+life 0 17
+bf 1 Swamp
+do
+cast Soulgorger Orgg
+settle
+life 0 1
+pass
+cast Murder > Soulgorger Orgg
+settle
+life 0 17
+=== the first counters of the turn, however many: Botanical Brawler
+players 2
+bf 0 Botanical Brawler !p2; Forest*8; Grizzly Bears
+hand 0 Dragonscale Boon; Battlegrowth
+do
+cast Dragonscale Boon > Grizzly Bears
+settle
+pt Botanical Brawler 3/3
+cast Battlegrowth > Grizzly Bears
+settle
+pt Botanical Brawler 3/3
+=== Stalwart Successor adds one to the first counters of the turn alone
+players 2
+bf 0 Stalwart Successor; Grizzly Bears; Forest*8
+hand 0 Dragonscale Boon; Battlegrowth
+do
+cast Dragonscale Boon > Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+cast Battlegrowth > Grizzly Bears
+settle
+pt Grizzly Bears 6/6
+=== an instant is no permanent card: Grolnok, the Omnivore
+players 2
+bf 0 Grolnok, the Omnivore
+lib 0 Shock; Grizzly Bears; Island; Island
+do
+until Att
+attack Grolnok, the Omnivore>1
+settle
+zone gy 0 Shock
+zone exile Grizzly Bears; Island
+=== one more spell this turn: Irencrag Feat
+players 2
+bf 0 Mountain*8
+hand 0 Shock; Irencrag Feat; Shock; Shock
+do
+cast Shock > p1
+settle
+cast Irencrag Feat
+settle
+can Shock
+cast Shock > p1
+cannot Shock
+settle
+cannot Shock
+=== that player is out of reach, another is not: Call for Aid
+players 3
+bf 0 Mountain*5; Grizzly Bears
+hand 0 Call for Aid
+bf 1 Hill Giant
+do
+cast Call for Aid > p1
+settle
+until Att
+refuse attack Grizzly Bears>1
+refuse attack Hill Giant>1
+attack Grizzly Bears>2; Hill Giant>2
+=== the ability with X is copied: Magus Lucea Kane
+players 2
+bf 0 Magus Lucea Kane; Mountain*4; Helix Pinnacle
+do
+mana Magus Lucea Kane
+act Helix Pinnacle
+num 2
+settle
+on Helix Pinnacle tower 4
+=== Magus Lucea Kane copies a spell with X
+players 2
+bf 0 Magus Lucea Kane; Mountain*4
+hand 0 Blaze
+do
+mana Magus Lucea Kane
+cast Blaze
+num 2
+target p1
+settle
+n
+settle
+life 1 16
+=== Magus Lucea Kane does not copy a spell without X
+players 2
+bf 0 Magus Lucea Kane; Mountain*4
+hand 0 Shock
+do
+mana Magus Lucea Kane
+cast Shock > p1
+settle
+life 1 18
+=== a player is a target too: Loki, God of Mischief, once a turn
+players 2
+bf 0 Loki, God of Mischief; Prodigal Pyromancer; Prodigal Pyromancer
+lib 0 Island*4
+do
+act Prodigal Pyromancer > p1
+settle
+size hand 0 1
+act Prodigal Pyromancer > p1
+settle
+size hand 0 1
+=== Loki, God of Mischief: the target of a spell draws nothing
+players 2
+bf 0 Loki, God of Mischief; Mountain
+hand 0 Shock
+lib 0 Island*4
+do
+cast Shock > p1
+settle
+size hand 0 0
+=== the equip cost falls with the power of the target: Belt of Giant Strength
+players 2
+bf 0 Belt of Giant Strength; Forest*7; Hill Giant; Ornithopter
+do
+act Belt of Giant Strength > Hill Giant
+settle
+pt Hill Giant 10/10
+untapped Ornithopter
+=== the card of another player returns: Zero Point Ballad
+players 2
+bf 0 Swamp*8; Grizzly Bears
+bf 1 Serra Angel
+hand 0 Zero Point Ballad
+do
+cast Zero Point Ballad
+num 6
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+life 0 14
+=== the card not cast makes a Treasure: Vaan, Street Thief
+players 2
+bf 0 Vaan, Street Thief; Mountain
+lib 1 Shock; Island
+do
+until Att
+attack Vaan, Street Thief>1
+until Dmg
+settle
+n
+settle
+count 0 Treasure 1
+=== the card cast makes none: Vaan, Street Thief
+players 2
+bf 0 Vaan, Street Thief; Mountain
+lib 1 Shock; Island
+do
+until Att
+attack Vaan, Street Thief>1
+until Dmg
+settle
+y
+target p1
+settle
+count 0 Treasure 0
+life 1 16
+=== both cards come back together: The Aesir Escape Valhalla
+players 2
+bf 0 Forest*3; Grizzly Bears
+hand 0 The Aesir Escape Valhalla
+gy 0 Serra Angel
+lib 0 Forest*8
+do
+cast The Aesir Escape Valhalla
+settle
+life 0 25
+until 3.Main1
+target Grizzly Bears
+settle
+pt Grizzly Bears 7/7
+until 5.Main1
+settle
+zone hand 0 Forest; Forest; Serra Angel; The Aesir Escape Valhalla
+=== each player chooses before anyone sacrifices: Mythos of Snapdax
+players 2
+bf 0 Plains*4; Grizzly Bears; Hill Giant
+hand 0 Mythos of Snapdax
+bf 1 Serra Angel; Grizzly Bears
+do
+cast Mythos of Snapdax
+settle
+cards Hill Giant
+ask choose-cards 1
+count 0 Grizzly Bears 1
+cards Serra Angel
+settle
+zone gy 0 Grizzly Bears; Mythos of Snapdax
+zone gy 1 Grizzly Bears
+=== the library is shuffled when nothing is found: Emergent Ultimatum
+players 2
+lib 0 Shock; Shatter
+hand 0 Emergent Ultimatum
+bf 0 Swamp*3; Forest*3; Island*3
+do
+cast Emergent Ultimatum
+settle
+cards -
+settle
+event LibraryShuffled
+=== the token of an Aura enters attached: Arna Kennerüd, Skycaptain
+players 2
+bf 0 Arna Kennerüd, Skycaptain; Grizzly Bears !p2; Bonesplitter !a0.1; Rancor !a0.1
+do
+until Att
+attack Grizzly Bears>1
+settle
+pt Grizzly Bears 14/6
+count 0 Rancor 2
+count 0 Bonesplitter 2
+=== Three Dog, Galaxy News DJ: the copies are attached to the others
+players 2
+bf 0 Three Dog, Galaxy News DJ; Grizzly Bears; Hill Giant; Plains*2; Rancor !a0.0
+do
+until Att
+attack Three Dog, Galaxy News DJ>1; Grizzly Bears>1
+settle
+y
+settle
+pt Grizzly Bears 4/2
+pt Hill Giant 3/3
+count 0 Rancor 1
+=== the exiled cards can be looked at: Hostile Negotiations
+players 2
+bf 0 Swamp*4
+hand 0 Hostile Negotiations
+lib 0 Shock*6
+do
+cast Hostile Negotiations
+settle
+event looker: PlayerId(0)
+noevent looker: PlayerId(1)
+=== the discard is no choice: Evie Frye
+players 2
+bf 0 Evie Frye; Island*2
+lib 0 Island*4
+hand 0 Hill Giant
+do
+act Evie Frye
+settle
+ask choose-cards 0
+refuse cards -
+cards Hill Giant
+=== one roll of two dice: Celebr-8000
+players 2
+bf 0 Celebr-8000
+do
+until Begin
+settle
+event DieRolled
+=== Belt of Giant Strength costs the whole {10} for a creature without power
+players 2
+bf 0 Belt of Giant Strength; Forest*7; Hill Giant; Ornithopter
+do
+act Belt of Giant Strength > Ornithopter
+settle
+pt Ornithopter 0/2
+=== Sigarda's Splendor compares with the life of the last upkeep
+players 2
+bf 0 Plains*4
+hand 0 Sigarda's Splendor
+bf 1 Mountain
+hand 1 Shock
+lib 0 Forest*9
+do
+cast Sigarda's Splendor
+settle
+until 3.Draw
+settle
+size hand 0 2
+until 4.Main1
+cast Shock > p0
+settle
+until 5.Upkeep
+settle
+size hand 0 2
+=== Shapeshifter chooses again
+players 2
+bf 0 Mountain*6
+hand 0 Shapeshifter
+lib 0 Forest*9
+do
+cast Shapeshifter
+settle
+num 5
+settle
+until 3.Upkeep
+settle
+y
+num 3
+settle
+pt Shapeshifter 3/4
+until 3.Main1
+pt Shapeshifter 3/4
+=== Vaan, Street Thief: no card to exile, no card cast
+players 2
+bf 0 Vaan, Street Thief
+lib 1 -
+do
+until Att
+attack Vaan, Street Thief>1
+until Dmg
+settle
+count 0 Treasure 1
+=== the caster of a stolen commander pays with energy: Nissa, Worldsoul Speaker
+players 2
+commander
+bf 0 Nissa, Worldsoul Speaker
+cmd 0 Isamaru, Hound of Konda
+hand 0 Forest; Forest
+do
+land Forest
+settle
+cannot Isamaru, Hound of Konda
+=== Qala, Ajani's Pridemate raises your creatures alone
+players 2
+bf 0 Qala, Ajani's Pridemate !p2; Grizzly Bears
+do
+until Att
+attack Qala, Ajani's Pridemate>1; Grizzly Bears>1
+settle
+pt Grizzly Bears 4/2
+=== starting with you on the turn of another player: Mana-Charged Dragon blocks
+players 3
+at 3 2 Main1
+bf 0 Mana-Charged Dragon; Mountain*2
+bf 1 Mountain
+bf 2 Hill Giant; Mountain
+do
+until Att
+attack Hill Giant>0
+until Blk
+block Mana-Charged Dragon>Hill Giant
+settle
+ask yes-no 0
+=== starting with you on the turn of another player: Plague of Vermin at instant speed
+players 3
+at 3 2 Main1
+bf 0 Swamp*7; Leyline of Anticipation
+hand 0 Plague of Vermin
+do
+pass
+cast Plague of Vermin
+settle
+ask yes-no 0
+y
+num 1
+ask yes-no 1
+n
+ask yes-no 2
+n
+n
+n
+n
+settle
+count 0 Rat 1
+=== Breaching Dragonstorm: the card found may be cast for nothing
+players 2
+bf 0 Mountain*5
+hand 0 Breaching Dragonstorm
+lib 0 Forest; Shock; Island
+do
+cast Breaching Dragonstorm
+settle
+y
+target p1
+settle
+life 1 18
+size hand 0 0
+=== Breaching Dragonstorm: not cast, it goes to the hand
+players 2
+bf 0 Mountain*5
+hand 0 Breaching Dragonstorm
+lib 0 Forest; Shock; Island
+do
+cast Breaching Dragonstorm
+settle
+n
+settle
+zone hand 0 Shock
+zone exile Forest
+=== Time Spiral: hands and graveyards are shuffled away, seven new cards, lands untapped
+players 2
+bf 0 Island*6
+hand 0 Time Spiral; Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Time Spiral
+settle
+cards Island~1; Island~2
+settle
+size hand 0 7
+size hand 1 7
+zone exile Time Spiral
+=== Chain of Vapor: the controller of the returned permanent gives a land, and the copy takes a new target
+players 2
+bf 0 Island; Grizzly Bears
+bf 1 Island*2; Hill Giant
+hand 0 Chain of Vapor
+do
+cast Chain of Vapor
+settle
+target Hill Giant
+settle
+y
+cards Island
+settle
+y
+y
+target Grizzly Bears
+settle
+size hand 1 1
+size hand 0 1
+zone gy 1 Island
+=== Chain of Vapor: the land may be given and nothing copied
+players 2
+bf 0 Island; Grizzly Bears
+bf 1 Island; Hill Giant
+hand 0 Chain of Vapor
+do
+cast Chain of Vapor
+settle
+target Hill Giant
+settle
+y
+settle
+n
+settle
+size hand 0 0
+size hand 1 1
+size gy 1 1
+=== String of Disappearances: the controller of the returned creature pays and copies it
+players 2
+bf 0 Island; Grizzly Bears
+bf 1 Island*2; Hill Giant
+hand 0 String of Disappearances
+do
+cast String of Disappearances
+settle
+target Hill Giant
+settle
+y
+settle
+y
+y
+target Grizzly Bears
+settle
+size hand 1 1
+size hand 0 1
+=== Chain of Silence: a land given copies it
+players 2
+bf 0 Plains*2; Grizzly Bears
+bf 1 Island*2; Hill Giant
+hand 0 Chain of Silence
+do
+cast Chain of Silence
+settle
+target Hill Giant
+settle
+y
+cards Island
+settle
+y
+y
+target Grizzly Bears
+settle
+zone gy 1 Island
+=== Never Happened reveals the hand and takes a card from it or the graveyard
+players 2
+bf 0 Swamp*3
+hand 0 Never Happened
+hand 1 Shock; Forest
+gy 1 Grizzly Bears; Island
+do
+cast Never Happened > p1
+settle
+event Revealed
+cards Grizzly Bears
+settle
+zone hand 1 Shock; Forest
+zone gy 1 Island
+=== Lost Hours reveals the hand and puts the card third from the top
+players 2
+bf 0 Swamp*2
+hand 0 Lost Hours
+hand 1 Shock; Forest
+lib 1 Island; Plains; Swamp
+do
+cast Lost Hours > p1
+settle
+event Revealed
+settle
+zone hand 1 Forest
+=== Ghastlord of Fugue reveals the hand of the player it hit
+players 3
+bf 0 Ghastlord of Fugue
+hand 2 Shock; Forest
+do
+until Att
+attack Ghastlord of Fugue>2
+until Dmg
+settle
+event Revealed
+cards Shock
+settle
+zone exile Shock
+=== Dazzling Sphinx: the spell found is cast for nothing and the rest goes to the bottom
+players 2
+bf 0 Dazzling Sphinx
+lib 1 Swamp; Forest; Shock; Island
+do
+until Att
+attack Dazzling Sphinx>1
+until Dmg
+settle
+y
+target p1
+settle
+zone gy 1 Shock
+size lib 1 3
+=== Dazzling Sphinx: not cast, the card found goes to the bottom with the rest
+players 2
+bf 0 Dazzling Sphinx
+lib 1 Swamp; Forest; Shock; Island
+do
+until Att
+attack Dazzling Sphinx>1
+until Dmg
+settle
+n
+settle
+size gy 1 0
+size lib 1 4
+=== Gríma, Saruman's Footman: the spell found is cast for nothing and the rest goes to the bottom
+players 2
+bf 0 Gríma, Saruman's Footman
+lib 1 Swamp; Forest; Shock; Island
+do
+until Att
+attack Gríma, Saruman's Footman>1
+until Dmg
+settle
+y
+target p1
+settle
+zone gy 1 Shock
+size lib 1 3

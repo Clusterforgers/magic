@@ -55,6 +55,7 @@ use crate::characteristics::{Characteristics, characteristics, controller_of, se
 use crate::choose::legal_from;
 use crate::choose::{Choices, Target};
 use crate::keywords::{self, OptionalKind, gift};
+use crate::layers::counts::Kinds;
 use crate::layers::{Held, View, outside};
 use crate::object::{Chosen, FaceDown, GameObject, ObjectKind, ObjectRef, PermanentState};
 use crate::party;
@@ -1340,6 +1341,12 @@ impl<'a> Scope<'a> {
         let Some(at_start) = self.bindings.get(&format!("{W7D_LEGAL}{index}")) else {
             return self.w7d_legal_now(index);
         };
+        self.mp5_still_named(at_start)
+    }
+
+    /// Those of the targets recorded as the resolution began that still count: one that did not move, or that an earlier
+    /// step moved away.
+    fn mp5_still_named(&self, at_start: &[Target]) -> Vec<Target> {
         at_start
             .iter()
             .copied()
@@ -1361,6 +1368,14 @@ impl<'a> Scope<'a> {
     pub(crate) fn w7d_legal_at_start(&self, starting: bool) -> Vec<(String, Vec<Target>)> {
         if !starting {
             return Vec::new();
+        }
+        // An overloaded spell affects one group all the way through ("each artifact that became a creature this way").
+        if self.choices.way == Some(CastWay::Overload) {
+            return (0..self.specs.len())
+                .map(|index| (index, format!("{W7D_LEGAL}{index}")))
+                .filter(|(_, name)| !self.bindings.contains_key(name))
+                .filter_map(|(index, name)| Some((name, self.mp5_each_now(index).ok()?)))
+                .collect();
         }
         (0..self.choices.targets.len())
             .map(|index| (index, format!("{W7D_LEGAL}{index}")))
@@ -1417,9 +1432,20 @@ impl<'a> Scope<'a> {
     }
 
     /// What an overloaded spell reads instead of the target `index`: each object or player that specification could
-    /// target ("each" for "target", CR 702.96a), whatever protects it.
+    /// target ("each" for "target", CR 702.96a), whatever protects it. The first step fixes them for the later ones.
     fn each_target(&self, index: usize) -> Result<Vec<Target>, ResolveError> {
-        let Some(spec) = self.specs.get(self.target_base + index) else {
+        let index = self.target_base + index;
+        self.bindings
+            .get(&format!("{W7D_LEGAL}{index}"))
+            .map_or_else(
+                || self.mp5_each_now(index),
+                |at_start| Ok(self.mp5_still_named(at_start)),
+            )
+    }
+
+    /// Each object or player the target specification `index` (counted from the first) could target now.
+    fn mp5_each_now(&self, index: usize) -> Result<Vec<Target>, ResolveError> {
+        let Some(spec) = self.specs.get(index) else {
             return Ok(Vec::new());
         };
         let mut what = &spec.what;
@@ -1760,7 +1786,7 @@ impl<'a> Scope<'a> {
     }
 
     /// The source of the ability: the permanent it became when an earlier step put it onto the battlefield.
-    fn rk2_itself(&self) -> Target {
+    pub(super) fn rk2_itself(&self) -> Target {
         self.bindings
             .get(crate::resolve::RK2_ITSELF)
             .and_then(|kept| kept.first().copied())
@@ -2289,6 +2315,12 @@ impl<'a> Scope<'a> {
                     continue;
                 };
                 let reference = object.reference();
+                if zone == Zone::Battlefield
+                    && selector.0.contains(&Pred::This)
+                    && !self.mp5_same_object(reference)
+                {
+                    continue;
+                }
                 if self.selects(selector, reference)? {
                     found.push(reference);
                 }
@@ -2396,6 +2428,12 @@ impl<'a> Scope<'a> {
             .is_some_and(|object| object.counter() == reference.counter);
         if !now {
             return Ok(false);
+        }
+        // The cost of a cast is worked out while the card may still be in exile: it leaves with the cast.
+        if self.casting.is_some_and(|(spell, _)| spell == reference.id)
+            && self.exiled_with(named, reference)?
+        {
+            return Ok(true);
         }
         Ok(self.objects(named)?.into_iter().any(|source| {
             crate::memory::p170_held_before(
@@ -3070,8 +3108,7 @@ impl<'a> Scope<'a> {
                 None => 0,
             },
             Amount::X => i64::from(self.x_value()),
-            Amount::Count(selector) => i64::try_from(self.measured(selector)?.len())
-                .map_err(|_| ResolveError::Invalid("too many objects".into()))?,
+            Amount::Count(selector) => self.counted(selector)?,
             Amount::Stat { of, stat } if r374_counts::is_r374(*stat) => {
                 let mut total = 0i64;
                 for object in self.objects(of)? {
@@ -3727,6 +3764,56 @@ impl<'a> Scope<'a> {
             }
         }
         Ok(greatest)
+    }
+
+    /// How many objects match, kept over a pass of the layers for a count many effects of it make (`layers/counts.rs`).
+    fn counted(&self, of: &Selector) -> Result<i64, ResolveError> {
+        let made = |found: Vec<ObjectRef>| {
+            i64::try_from(found.len()).map_err(|_| ResolveError::Invalid("too many objects".into()))
+        };
+        let Some(counts) = self.layered.and_then(|view| view.counts) else {
+            return made(self.measured(of)?);
+        };
+        let Some(how) = counts.how(of) else {
+            return made(self.measured(of)?);
+        };
+        let mut about = None;
+        if how.compares || how.spares {
+            // Reading it notes that the count hangs on the object.
+            let Ok(&[Target::Object(object)]) = self.affected_ref().as_deref() else {
+                return made(self.measured(of)?);
+            };
+            about = Some(object);
+        }
+        let asked = about.map(|object| object.id);
+        if let Some(value) = counts.read(of, self.controller, asked) {
+            return Ok(value);
+        }
+        let mut kinds = None;
+        let mut itself = 0;
+        if let Some(object) = about {
+            let held = self.layered.and_then(|view| view.get(object.id));
+            let live = self.state.object(object.id);
+            let Some((live, held)) = live.filter(|live| live.reference() == object).zip(held)
+            else {
+                return made(self.measured(of)?);
+            };
+            kinds = how.compares.then(|| Kinds::of(live, held));
+            itself = i64::from(
+                how.spares
+                    && live.zone() == Zone::Battlefield
+                    && self.selects(&how.counted, object)?,
+            );
+        }
+        let count = if let Some(count) = counts.kept(of, self.controller, kinds.as_ref()) {
+            count
+        } else {
+            let count = made(self.measured(&how.counted)?)?;
+            counts.keep(of, self.controller, kinds, count);
+            count
+        };
+        counts.note(of, self.controller, asked, count - itself);
+        Ok(count - itself)
     }
 
     /// The objects an amount over a selector measures: those it matches in its zones, and when it names objects (`Is`),

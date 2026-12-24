@@ -20,7 +20,7 @@
                   "then": [
                     {
                       "CreateToken": {
-                        "token": { "CopyOf": { "of": { "Bound": "destroyed" } } },
+                        "token": { "CopyOf": { "of": { "Departed": { "Bound": "destroyed" } } } },
                         "as": "copy2"
                       }
                     },

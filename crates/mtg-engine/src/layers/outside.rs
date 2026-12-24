@@ -150,17 +150,14 @@ fn a_static_ability_changes_the_characteristics_of_the_cards_it_names(
     #[case] kind: CardType,
     #[case] name: &str,
 ) {
-    let game = table(lord(
-        r#"{"Type":"Creature"},{"OwnedBy":"You"},{"Not":{"In":"Battlefield"}}"#,
-        change,
-    ));
-    // A selector with no zone looks at the battlefield: the cards outside it are as printed.
-    assert!(
-        !characteristics(&game, named(&game, name))
-            .unwrap()
-            .types
-            .contains(kind)
-    );
+    // A selector with no zone looks at the battlefield: the cards outside it are as printed. "Not on the battlefield"
+    // names every other zone.
+    for (zone, reached) in [("", false), (r#",{"Not":{"In":"Battlefield"}}"#, true)] {
+        let of = format!(r#"{{"Type":"Creature"}},{{"OwnedBy":"You"}}{zone}"#);
+        let game = table(lord(&of, change));
+        let types = characteristics(&game, named(&game, name)).unwrap().types;
+        assert_eq!(types.contains(kind), reached, "{of}");
+    }
     let game = table(lord(
         r#"{"Type":"Creature"},{"In":"Hand"},{"OwnedBy":"You"}"#,
         change,

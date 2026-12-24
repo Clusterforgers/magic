@@ -49,7 +49,7 @@
             ]
           }
         },
-        { "Keyword": { "Reconfigure": "{2}" } }
+        { "Keyword": { "Reconfigure": [{ "OneOf": ["{2}", [{ "PayEnergy": 3 }]] }] } }
       ]
     }
   ]

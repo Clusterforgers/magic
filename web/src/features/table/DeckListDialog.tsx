@@ -25,9 +25,6 @@ function useSeatList(seat: PlayerId): SeatList | null {
 // The list is opened by a press: its code loads apart from the table, once the table is idle.
 const BODY = lazyPart(() => import('./DeckListBody').then((module) => module.ListBody))
 
-/** Loads the code of the list's body, so a list opened later draws at once. */
-export const preloadDeckList = BODY.load
-
 interface DeckListDialogProps {
   seat: PlayerId
   open: boolean
