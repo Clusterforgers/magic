@@ -12,6 +12,7 @@ import type { ChipDensity } from './PodParts'
 import { usePreviewStore } from './preview'
 import { useLegalCount } from './prompt/marks'
 import { TopFace } from './TopFace'
+import { useClosesOnPlay } from './useClosesOnPlay'
 
 /** The width of the top card's picture in the chip, in px. */
 const THUMB_PX = 20
@@ -34,9 +35,15 @@ export function LibraryTopChip({ player, density = 'line', thumb = THUMB_PX }: L
   const name = usePlay((state) => (top === undefined ? undefined : state.objectsById[top]?.name))
   const ids = useMemo(() => (top === undefined ? [] : [top]), [top])
   const legal = useLegalCount(ids) > 0
-  // The card it was opened for: once that card leaves the top (cast or played), the dialog closes by itself.
+  // The card it was opened for: once that card leaves the top or was played (`useClosesOnPlay`), the dialog closes by itself.
   const [openFor, setOpenFor] = useState<ObjectId | null>(null)
   const preview = usePreviewStore()
+  const change = (next: boolean): void => {
+    setOpenFor(next && top !== undefined ? top : null)
+    if (!next) preview.dismiss()
+  }
+  const open = openFor !== null && openFor === top
+  const closes = useClosesOnPlay(open, () => change(false))
   if (top === undefined || name === undefined) return null
   const Icon = ZONE_ICON.library
   const line = density === 'line'
@@ -68,14 +75,8 @@ export function LibraryTopChip({ player, density = 'line', thumb = THUMB_PX }: L
         <span aria-hidden="true">Top</span>
         {legal ? <LegalBadge className="right-auto -left-1" /> : null}
       </Button>
-      <Dialog
-        open={openFor === top}
-        onOpenChange={(next) => {
-          setOpenFor(next ? top : null)
-          if (!next) preview.dismiss()
-        }}
-      >
-        <DialogContent>
+      <Dialog open={open} onOpenChange={change}>
+        <DialogContent {...closes}>
           <DialogTitle>Top of your library</DialogTitle>
           <DialogDescription>{topDialogLine(legal)}</DialogDescription>
           <CardRow ids={ids} label="The top card of your library" size="normal" />

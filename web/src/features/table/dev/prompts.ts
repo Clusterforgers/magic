@@ -36,6 +36,7 @@ import { withBlocked } from './blockedScene'
 import { withDetail, withDetailCards } from './detailScene'
 import { ASK_PROMPTS, ASK_TABLES } from './askScene'
 import { ASKED_PROMPTS, ASKED_TABLES } from './askedClauseScene'
+import { LOOP_PROMPTS } from './loopScene'
 import { TWIN_PROMPTS, TWIN_TABLES } from './twinScene'
 import {
   payLotus,
@@ -679,6 +680,7 @@ export const DEV_PROMPTS: Record<string, DevPrompt> = {
   'commander-return': commanderReturn,
   ...ASK_PROMPTS,
   ...ASKED_PROMPTS,
+  ...LOOP_PROMPTS,
   ...TWIN_PROMPTS,
   ...EFFECT_PROMPTS,
   ...LOOKED_PROMPTS,

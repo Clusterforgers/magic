@@ -49,6 +49,22 @@ describe.each<[number, TableMode | undefined]>([
   })
 })
 
+describe('the counts', () => {
+  it('are buttons that say what they do, and Repeat stands out only once a number is typed', async () => {
+    const { user } = mount()
+    for (const times of ['10', '100', '1,000'])
+      expect(screen.getByRole('button', { name: `Repeat ${times} times` })).toHaveTextContent(
+        `Repeat ${times} times`,
+      )
+    const repeat = screen.getByRole('button', { name: 'Repeat' })
+    expect(repeat).toBeDisabled()
+    const idle = repeat.className
+    await user.type(screen.getByRole('spinbutton', { name: 'Times to repeat' }), '7')
+    expect(repeat).toBeEnabled()
+    expect(repeat.className).not.toBe(idle)
+  })
+})
+
 describe('the number field', () => {
   it('repeats a typed number', async () => {
     const { answer, user } = mount()

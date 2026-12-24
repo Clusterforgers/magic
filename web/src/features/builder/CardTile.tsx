@@ -140,9 +140,10 @@ export function CardTile({ line, format, room, check, outside = null, actions, f
           </span>
         </p>
       )}
-      <div className="flex items-center justify-between gap-1">
+      {/* Touch buttons are wider than half a phone: there the switch and the menu take a line of their own. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-1">
         <Copies line={line} room={room} actions={actions} />
-        <span className="flex items-center">
+        <span className="ml-auto flex items-center">
           <ByHandToggle line={line} actions={actions} />
           <MoveMenu line={line} format={format} actions={actions} withRemove />
         </span>

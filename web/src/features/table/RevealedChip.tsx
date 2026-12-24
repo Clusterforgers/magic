@@ -11,6 +11,7 @@ import type { ChipDensity } from './PodParts'
 import { usePreviewStore } from './preview'
 import { revealedChipName, revealedLabel, revealedOf, revealedWhere } from './revealed'
 import type { RevealedCards } from './revealed'
+import { useClosesOnPlay } from './useClosesOnPlay'
 
 interface RevealedChipProps {
   /** The seat's name, in the title of the list. */
@@ -19,7 +20,7 @@ interface RevealedChipProps {
   player: PlayerView
 }
 
-/** The cards of a seat that are face up to every seat, in a dialog. */
+/** The cards of a seat that are face up to every seat, in a dialog, which closes once one of them is played. */
 function RevealedDialog({
   owner,
   cards,
@@ -32,16 +33,15 @@ function RevealedDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const preview = usePreviewStore()
+  const change = (next: boolean): void => {
+    onOpenChange(next)
+    // A card previewed from inside the list would otherwise stay up behind the closed dialog.
+    if (!next) preview.dismiss()
+  }
+  const closes = useClosesOnPlay(open, () => change(false))
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next)
-        // A card previewed from inside the list would otherwise stay up behind the closed dialog.
-        if (!next) preview.dismiss()
-      }}
-    >
-      <DialogContent>
+    <Dialog open={open} onOpenChange={change}>
+      <DialogContent {...closes}>
         <DialogTitle>{owner}&rsquo;s revealed cards</DialogTitle>
         <DialogDescription>{revealedWhere(cards)}.</DialogDescription>
         <CardRow ids={cards.all} label={`${owner}'s revealed cards`} size="normal" />
