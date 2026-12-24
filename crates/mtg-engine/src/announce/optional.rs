@@ -154,7 +154,7 @@ fn read_cost(printed: Printed) -> Optional {
     let mana = price.mana.clone().unwrap_or_default();
     // A kicker and a replicate cost equal to a mana cost may hold `{X}`: the spell announces one X for all of them once
     // they are chosen (CR 107.3a).
-    let x = if kind == OptionalKind::Kicker {
+    let x = if matches!(kind, OptionalKind::Kicker | OptionalKind::Repeated) {
         price.x
     } else {
         0

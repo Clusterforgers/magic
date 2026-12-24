@@ -3372,8 +3372,8 @@ fn object_triggers(
         if mana_trigger(&rules).is_some() {
             continue;
         }
-        // The delayed trigger of dash, blitz and warp came with the spell that resolved.
-        if crate::mp1_entry_delayed::set_up(&rules).is_some() {
+        // The delayed trigger of warp came with the spell that resolved.
+        if crate::cle_resolution_riders::cle_done_by_the_spell(&rules) {
             continue;
         }
         // Only the events that function in this zone trigger here (CR 113.6j): "When you cast this spell and whenever
@@ -3473,14 +3473,11 @@ impl Watchers {
     fn of(state: &GameState) -> Watchers {
         let mut watchers = Vec::new();
         for &id in state.zone(Zone::Battlefield) {
-            let mut abilities = abilities_of(state, id);
+            let abilities = abilities_of(state, id);
             if abilities
                 .iter()
                 .any(|(_, rules)| matches!(**rules, Ability::Triggered { .. }))
             {
-                abilities.retain(|(_, rules)| {
-                    !crate::cle_resolution_riders::cle_done_by_the_spell(rules)
-                });
                 watchers.push((id, abilities));
             }
         }
