@@ -473,7 +473,6 @@ settle
 y
 settle
 act Prototype Portal
-num 0
 settle
 count 0 Ornithopter 1
 is Ornithopter Artifact

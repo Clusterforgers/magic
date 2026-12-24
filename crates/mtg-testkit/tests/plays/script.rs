@@ -476,8 +476,9 @@ impl Table {
         })
     }
 
-    /// Everything the words can name: the battlefield, or the zone before a colon.
-    fn anywhere(&self, words: &str) -> (Vec<ObjectId>, String) {
+    /// The zone before a colon and the name after it; none for a name that has a colon of its own ("Circle of Protection:
+    /// Red").
+    fn zoned(&self, words: &str) -> Option<(Vec<ObjectId>, String)> {
         let seats: Vec<PlayerId> = self
             .state()
             .players()
@@ -490,22 +491,25 @@ impl Table {
                 .flat_map(|&seat| self.state().zone(zone(seat)).to_vec())
                 .collect::<Vec<_>>()
         };
-        if let Some((zone, name)) = words.split_once(':') {
-            let ids = match zone {
-                "gy" => each(Zone::Graveyard),
-                "hand" => each(Zone::Hand),
-                "lib" => each(Zone::Library),
-                "cmd" => each(Zone::Command),
-                "stack" => self.state().zone(Zone::Stack).to_vec(),
-                "exile" => self.state().zone(Zone::Exile).to_vec(),
-                _ => return (Vec::new(), words.to_owned()),
-            };
-            return (ids, name.to_owned());
-        }
-        (
-            self.state().zone(Zone::Battlefield).to_vec(),
-            words.to_owned(),
-        )
+        let (zone, name) = words.split_once(':')?;
+        let ids = match zone {
+            "gy" => each(Zone::Graveyard),
+            "hand" => each(Zone::Hand),
+            "lib" => each(Zone::Library),
+            "cmd" => each(Zone::Command),
+            "stack" => self.state().zone(Zone::Stack).to_vec(),
+            "exile" => self.state().zone(Zone::Exile).to_vec(),
+            _ => return None,
+        };
+        Some((ids, name.to_owned()))
+    }
+
+    /// Everything the words can name: the battlefield, or the zone before a colon.
+    fn anywhere(&self, words: &str) -> (Vec<ObjectId>, String) {
+        self.zoned(words).unwrap_or_else(|| {
+            let field = self.state().zone(Zone::Battlefield).to_vec();
+            (field, words.to_owned())
+        })
     }
 
     fn find(&self, words: &str) -> Outcome<ObjectId> {
@@ -515,8 +519,7 @@ impl Table {
 
     /// The first of `offered` the words name; `exile:` and the like before the name takes those of that zone alone.
     fn pick(&self, offered: &[ObjectId], words: &str) -> Outcome<ObjectId> {
-        let (from, name) = self.anywhere(words);
-        if words.contains(':') {
+        if let Some((from, name)) = self.zoned(words) {
             let zoned: Vec<ObjectId> = offered
                 .iter()
                 .copied()
@@ -524,7 +527,7 @@ impl Table {
                 .collect();
             return self.one(&zoned, &name);
         }
-        self.one(offered, &name)
+        self.one(offered, words)
     }
 
     fn target(&self, words: &str, legal: &[Target]) -> Outcome<Target> {
