@@ -10,27 +10,19 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "End", "whose": "You" } },
-            "effects": [
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Sum": [
-                          {
-                            "Tally": { "event": "Entered", "who": "EachPlayer", "filter": ["This"] }
-                          },
-                          { "Count": ["This", "AttackedThisTurn"] }
-                        ]
-                      },
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Sacrifice": { "filter": ["This"] } }]
-                }
+            "if": {
+              "Compare": {
+                "left": {
+                  "Sum": [
+                    { "Tally": { "event": "Entered", "who": "EachPlayer", "filter": ["This"] } },
+                    { "Count": ["This", "AttackedThisTurn"] }
+                  ]
+                },
+                "op": "Eq",
+                "right": 0
               }
-            ]
+            },
+            "effects": [{ "Sacrifice": { "filter": ["This"] } }]
           }
         }
       ]

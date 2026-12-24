@@ -41,13 +41,24 @@
                 "Exile": {
                   "what": {
                     "Each": [
-                      { "OwnedBy": { "Target": 0 } },
                       { "ChosenAs": "name" },
-                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Hand" }, { "In": "Library" }] }
+                      { "In": "Graveyard" },
+                      { "OwnedBy": { "Target": 0 } }
                     ]
                   }
                 }
               },
+              {
+                "Search": {
+                  "of": { "Target": 0 },
+                  "zone": "Hand",
+                  "also": ["Library"],
+                  "filter": [{ "ChosenAs": "name" }],
+                  "count": { "min": 0, "max": null },
+                  "as": "found"
+                }
+              },
+              { "Exile": { "what": { "Bound": "found" } } },
               { "Shuffle": { "who": { "Target": 0 } } }
             ]
           }

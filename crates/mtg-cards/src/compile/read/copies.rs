@@ -787,11 +787,18 @@ fn is(r: &mut Reader<'_>, mods: &mut Vec<Modification>) -> Option<()> {
             .is_some()
     {
         mods.push(Modification::SetTypes(types));
-        mods.extend(
-            kinds
-                .into_iter()
-                .filter(|kind| matches!(kind, Modification::AddSubtype(_))),
-        );
+        // The artifact types it is said to have replace the ones it copied (CR 205.1a).
+        let (of_artifacts, others): (Vec<_>, Vec<_>) = kinds
+            .into_iter()
+            .filter_map(|kind| match kind {
+                Modification::AddSubtype(name) => Some(name),
+                _ => None,
+            })
+            .partition(Subtype::is_artifact_type);
+        if !of_artifacts.is_empty() {
+            mods.push(Modification::Cle2SetArtifactTypes(of_artifacts));
+        }
+        mods.extend(others.into_iter().map(Modification::AddSubtype));
         mods.extend(with.into_iter().map(Modification::AddKeyword));
         return Some(());
     }
@@ -989,7 +996,12 @@ fn plain_parts(mods: &[Modification], subject: Subject, terse: bool) -> Option<V
             Modification::SetTypes(_) => {
                 let subtypes = rest[1..]
                     .iter()
-                    .take_while(|m| matches!(m, Modification::AddSubtype(_)))
+                    .take_while(|m| {
+                        matches!(
+                            m,
+                            Modification::AddSubtype(_) | Modification::Cle2SetArtifactTypes(_)
+                        )
+                    })
                     .count();
                 let keywords = rest[1 + subtypes..]
                     .iter()
@@ -1032,13 +1044,18 @@ fn plain_parts(mods: &[Modification], subject: Subject, terse: bool) -> Option<V
                     .map(|found| type_name(*found))
                     .collect::<Vec<_>>()
                     .join(" ");
-                let subtypes: Vec<&str> = these
-                    .iter()
-                    .filter_map(|found| match found {
-                        Modification::AddSubtype(Subtype(name)) => Some(name.as_str()),
-                        _ => None,
-                    })
-                    .collect();
+                let mut subtypes: Vec<&str> = Vec::new();
+                for found in these {
+                    match found {
+                        // An artifact type said beside the types replaces the others, so it is not one more.
+                        Modification::AddSubtype(name) if name.is_artifact_type() => return None,
+                        Modification::AddSubtype(Subtype(name)) => subtypes.push(name),
+                        Modification::Cle2SetArtifactTypes(names) => {
+                            subtypes.extend(names.iter().map(|name| name.0.as_str()));
+                        }
+                        _ => {}
+                    }
+                }
                 let names = subtypes
                     .iter()
                     .copied()

@@ -1339,7 +1339,8 @@ pub fn cost_paid_text(condition: &Condition, spell: bool) -> Option<String> {
         return (!spell).then(|| format!("it was kicked with its {cost} kicker"));
     }
     if *condition == Condition::Kicked {
-        return spell.then(|| "this spell was kicked".to_owned());
+        let card = if spell { "this spell" } else { "~" };
+        return Some(format!("{card} was kicked"));
     }
     let Condition::CastWith(way) = condition else {
         return None;

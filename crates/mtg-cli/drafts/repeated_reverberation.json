@@ -30,9 +30,7 @@
                           { "CopySpell": { "what": "Triggering", "count": 2, "new_targets": true } }
                         ],
                         "otherwise": [
-                          {
-                            "CopyAbility": { "what": "Triggering", "count": 2, "new_targets": true }
-                          }
+                          { "CopyAbility": { "what": "Dealer", "count": 2, "new_targets": true } }
                         ]
                       }
                     }

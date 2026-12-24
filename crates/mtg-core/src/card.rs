@@ -121,6 +121,12 @@ const OTHER_TYPES: &[&str] = &[
     "Shard",
     "Contraption",
     "Attraction",
+    "Bobblehead",
+    "Infinity",
+    "Lander",
+    "Mutagen",
+    "Spacecraft",
+    "Stone",
     "Aura",
     "Background",
     "Cartouche",
@@ -142,6 +148,30 @@ const OTHER_TYPES: &[&str] = &[
     "Scheme",
     "Vanguard",
     "Phenomenon",
+];
+
+/// The artifact types (CR 205.3g).
+const ARTIFACT_TYPES: [&str; 20] = [
+    "Attraction",
+    "Blood",
+    "Bobblehead",
+    "Clue",
+    "Contraption",
+    "Equipment",
+    "Food",
+    "Fortification",
+    "Gold",
+    "Incubator",
+    "Infinity",
+    "Junk",
+    "Lander",
+    "Map",
+    "Mutagen",
+    "Powerstone",
+    "Spacecraft",
+    "Stone",
+    "Treasure",
+    "Vehicle",
 ];
 
 /// The land types a player may name (CR 205.3i): "Urza's" is one type, and "Urza's Mine" is it with "Mine".
@@ -175,6 +205,11 @@ impl Subtype {
     /// Whether the subtype is a creature type, which an effect that sets creature types replaces (CR 205.1b).
     pub fn is_creature_type(&self) -> bool {
         !OTHER_TYPES.contains(&self.0.as_str())
+    }
+
+    /// Whether the subtype is an artifact type, which an effect that sets artifact types replaces (CR 205.3g).
+    pub fn is_artifact_type(&self) -> bool {
+        ARTIFACT_TYPES.contains(&self.0.as_str())
     }
 
     /// The two land types a name of two words stands for: "Urza's Mine" is the types "Urza's" and "Mine" (CR 205.3i),

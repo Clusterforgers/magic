@@ -295,7 +295,8 @@ fn the_parts_of_a_cost_are_paid_with_the_events_the_engine_logs() {
         events(r#"{"PayLife":2}"#, &[]),
         [Event::LifePaid {
             player: ME,
-            amount: 2
+            amount: 2,
+            beyond: 0
         }]
     );
     assert_eq!(events(r#"{"PayLife":0}"#, &[]), []);

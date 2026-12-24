@@ -1,4 +1,4 @@
-//! Goal: the reflexive "When you do," reads into the steps that exist (an `If` of `Performed` after a sacrifice, the next steps after a surveil or a scry when they choose no target, the `paid` steps of a payment that choose a target), a counter and a fight read as one sentence, each reads back as the printed text, and a link with no step to depend on, a reflexive target after a step that is no payment, a follow-up that is no sentence or a fight of another creature stays with the table.
+//! Goal: the reflexive "When you do," reads into the steps that exist (a `Reflexive` trigger with or without targets after a sacrifice, a surveil or a scry, the `paid` steps of a payment that choose a target; an `If` of `Performed` for "If you do,"), a counter and a fight read as one sentence, each reads back as the printed text, and a link with no step to depend on, a reflexive target after a step that is no payment, a follow-up that is no sentence or a fight of another creature stays with the table.
 use super::*;
 use crate::effect::Effect;
 
@@ -6,7 +6,7 @@ use crate::effect::Effect;
 #[rstest]
 #[case::sacrifice_then_search(
     "When ~ enters, sacrifice it. When you do, search your library for a basic Mountain, Forest, or Plains card, put it onto the battlefield tapped, then shuffle and you gain 1 life.",
-    r#""If":{"condition":"Performed""#
+    r#""Reflexive":{"effects":"#
 )]
 #[case::sacrifice_if_you_do(
     "When ~ enters, sacrifice it. If you do, search your library for a basic Mountain, Forest, or Plains card, put it onto the battlefield tapped, then shuffle and you gain 1 life.",
@@ -14,15 +14,15 @@ use crate::effect::Effect;
 )]
 #[case::sacrifice_then_draw(
     "Whenever ~ attacks, sacrifice it. When you do, draw a card.",
-    r#""If":{"condition":"Performed""#
+    r#""Reflexive":{"effects":"#
 )]
 #[case::surveil_then_draw(
     "When ~ enters, surveil 2. When you do, draw a card.",
-    r#""Surveil":{"count":2}"#
+    r#""Reflexive":{"effects":"#
 )]
 #[case::scry_then_draw(
     "When ~ enters, scry 2. When you do, draw a card.",
-    r#""Scry":{"count":2}"#
+    r#""Reflexive":{"effects":"#
 )]
 #[case::payment_then_damage(
     "Whenever ~ attacks, you may pay {2}. When you do, ~ deals 3 damage to any target.",

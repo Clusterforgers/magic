@@ -11,7 +11,7 @@ use super::wrong_effect;
 use crate::choose::{CardsOptions, Choice, Target};
 use crate::decision::{Decision, DecisionKind};
 use crate::resolve::tree::is_next_pass;
-use crate::resolve::{CLEAR, Cx, Next, ResolveError, Run};
+use crate::resolve::{Bindings, CLEAR, Cx, Next, ResolveError, Run};
 
 /// The name under which the items still to come are kept; no card can write it, since a name has no `~`.
 pub(in crate::resolve) fn left_name(bind: &str) -> String {
@@ -36,7 +36,16 @@ pub(super) fn clear_pass(
     effects: &[Effect],
     extra: &[String],
 ) -> Vec<(String, Vec<Target>)> {
-    let held = cx.resolving.bindings();
+    pass_names(cx.resolving.bindings(), &repeat_at(cx), effects, extra)
+}
+
+/// [`clear_pass`] for the repeat at `at` with the names `held`.
+pub(in crate::resolve) fn pass_names(
+    held: &Bindings,
+    at: &[usize],
+    effects: &[Effect],
+    extra: &[String],
+) -> Vec<(String, Vec<Target>)> {
     let gathered = gathered_names(effects);
     let mut bound: Vec<(String, Vec<Target>)> = Vec::new();
     for name in bound_names(effects)
@@ -47,7 +56,7 @@ pub(super) fn clear_pass(
             bound.push((format!("{CLEAR}{name}"), Vec::new()));
         }
     }
-    let inside = format!("{}.", performed_name(&repeat_at(cx)));
+    let inside = format!("{}.", performed_name(at));
     bound.extend(
         held.keys()
             .filter(|name| name.starts_with(&inside))

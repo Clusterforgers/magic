@@ -197,6 +197,7 @@ pub(crate) fn made(
         events.push(Event::LifePaid {
             player,
             amount: life,
+            beyond: 0,
         });
     }
     events.extend(r6400_events(

@@ -1,0 +1,242 @@
+=== Sunken Palace copies the spell its mana was spent on
+players 2
+bf 0 Sunken Palace; Island*3
+bf 1 Memnite; Grizzly Bears
+gy 0 Forest*7
+hand 0 Boomerang
+do
+act Sunken Palace#1
+cast Boomerang > Memnite
+stack 2
+settle
+y
+target Grizzly Bears
+settle
+count 1 Memnite 0
+count 1 Grizzly Bears 0
+size hand 1 2
+=== Sunken Palace copies the ability its mana was spent on
+players 3
+bf 0 Sunken Palace; Island*2; Mind Stone
+gy 0 Forest*7
+lib 0 Forest*9
+do
+act Sunken Palace#1
+act Mind Stone
+stack 2
+settle
+size hand 0 2
+=== Sunken Palace: other mana copies nothing
+players 2
+bf 0 Sunken Palace; Island*2; Mind Stone
+gy 0 Forest*7
+lib 0 Forest*9
+do
+mana Sunken Palace#0
+act Mind Stone
+settle
+size hand 0 1
+=== Verdant Command counters a loyalty ability of a planeswalker, not another ability
+players 3
+bf 0 Jace Beleren; Mind Stone; Island
+bf 1 Forest*2
+hand 1 Verdant Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Jace Beleren#0
+pass
+cast Verdant Command
+mode 1,3
+target ability of Jace Beleren
+target p1
+settle
+size hand 0 0
+life 1 23
+=== Exotic Pets: a counter of each kind goes on either token, as chosen
+players 2
+bf 0 Grizzly Bears !p1; Island*3; Plains*3
+hand 0 Exotic Pets
+do
+cast Exotic Pets
+settle
+show
+=== Exotic Pets without counters asks nothing
+players 2
+bf 0 Grizzly Bears; Island*3; Plains*3
+hand 0 Exotic Pets
+do
+cast Exotic Pets
+settle
+count 0 Fish 2
+=== Kitesail Larcenist: an Equipment becomes a Treasure and is no Equipment
+players 3
+bf 0 Island*3
+bf 1 Basilisk Collar; Grizzly Bears
+bf 2 Darksteel Myr
+hand 0 Kitesail Larcenist
+do
+cast Kitesail Larcenist
+settle
+target Basilisk Collar; Darksteel Myr
+settle
+is Basilisk Collar Treasure
+isnt Basilisk Collar Equipment
+is Darksteel Myr Treasure
+isnt Darksteel Myr Creature
+isnt Darksteel Myr Indestructible
+=== World at War cast in the first main phase: combat and main phase after the second one
+players 3
+bf 0 Memnite; Mountain*5
+hand 0 World at War
+do
+cast World at War
+settle
+until Att
+attack Memnite>1
+until Main2
+until Att
+attack Memnite>1
+until Main2
+life 1 18
+until End
+life 1 18
+=== World at War cast in the second main phase
+players 2
+bf 0 Memnite; Mountain*5
+hand 0 World at War
+do
+until Att
+attack Memnite>1
+until Main2
+cast World at War
+settle
+until Att
+attack Memnite>1
+until End
+life 1 18
+=== Zara: the creature attacks a planeswalker of the player Zara attacks
+players 3
+bf 0 Zara, Renegade Recruiter
+bf 1 Jace Beleren
+bf 2 Jace Beleren
+hand 1 Colossal Dreadmaw
+do
+until Att
+attack Zara, Renegade Recruiter>1
+settle
+y
+opt 1
+until EndC
+life 1 16
+life 2 20
+count 1 Jace Beleren 0
+count 2 Jace Beleren 1
+until End
+settle
+zone hand 1 Colossal Dreadmaw
+=== Hans Eriksson: the creature attacks the defending player or a planeswalker they control
+players 4
+bf 0 Hans Eriksson
+bf 1 Jace Beleren
+bf 2 Jace Beleren
+lib 0 Memnite; Forest*5
+do
+until Att
+attack Hans Eriksson>1
+settle
+opt 1
+show
+=== Tezzeret, Betrayer of Flesh: the first ability costs less, a mana ability among them
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Mind Stone*2; Island
+lib 0 Forest*9
+do
+act Mind Stone
+settle
+size hand 0 1
+untapped Island
+act Mind Stone
+settle
+size hand 0 2
+tapped Island
+=== Tezzeret, Betrayer of Flesh: a mana ability of an artifact is the first ability
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Mind Stone*2; Island
+lib 0 Forest*9
+do
+mana Mind Stone
+act Mind Stone
+settle
+size hand 0 1
+pool 0 -
+=== Dance of the Manse with X 6: the artifacts enter as 4/4 creatures, and Soul Warden sees them
+players 2
+bf 0 Island*4; Plains*4; Soul Warden
+gy 0 Mind Stone; Memnite; Basilisk Collar
+hand 0 Dance of the Manse
+do
+cast Dance of the Manse
+num 6
+target Mind Stone; Memnite
+settle
+pt Mind Stone 4/4
+pt Memnite 4/4
+life 0 22
+=== Dance of the Manse with X 2: they are what they are
+players 3
+bf 0 Island*2; Plains*2; Soul Warden
+gy 0 Mind Stone; Memnite
+hand 0 Dance of the Manse
+do
+cast Dance of the Manse
+num 2
+target Mind Stone; Memnite
+settle
+pt Memnite 1/1
+isnt Mind Stone Creature
+life 0 21
+=== Lim-Dul the Necromancer: the creature enters as a Zombie, a creature land comes back as a land
+players 2
+bf 0 Lim-Dûl the Necromancer; Swamp*2; Mountain
+bf 1 Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+y
+settle
+is Grizzly Bears Zombie
+is Grizzly Bears Bear
+
+=== Lurrus opens the graveyard for a card cast face down, whatever its own mana value, once each turn
+players 2
+bf 0 Lurrus of the Dream-Den; Forest*9
+gy 0 Krosan Colossus; Zoetic Cavern; Memnite
+do
+cast Krosan Colossus
+settle
+size gy 0 2
+refuse cast Zoetic Cavern
+refuse cast Memnite
+
+=== Lurrus and a land card with morph
+players 3
+bf 0 Lurrus of the Dream-Den; Forest*3
+gy 0 Zoetic Cavern; Memnite
+do
+cast Zoetic Cavern
+settle
+size gy 0 1
+refuse cast Memnite
+
+=== Muldrotha opens the graveyard for a creature spell, which a card cast face down is
+players 2
+bf 0 Muldrotha, the Gravetide; Forest*9
+gy 0 Zoetic Cavern; Grizzly Bears
+do
+cast Zoetic Cavern
+settle
+size gy 0 1
+refuse cast Grizzly Bears

@@ -98,6 +98,7 @@ fn events(pre: &GameState, acts: &[Act]) -> Vec<Event> {
             Pay(seat) => Event::LifePaid {
                 player: player(seat),
                 amount: 1,
+                beyond: 0,
             },
             Hit(seat) => Event::DamageDealt {
                 source: id(pre, "Bear"),

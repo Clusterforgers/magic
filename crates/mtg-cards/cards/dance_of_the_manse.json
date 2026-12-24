@@ -24,21 +24,26 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "them" } },
               {
                 "If": {
                   "condition": { "Compare": { "left": "X", "op": "Ge", "right": 6 } },
                   "then": [
                     {
-                      "Continuous": {
-                        "affected": { "Bound": "them" },
-                        "mods": [
-                          { "AddType": "Creature" },
-                          { "SetPT": { "power": 4, "toughness": 4 } }
-                        ],
-                        "duration": "Forever"
+                      "Move": {
+                        "what": { "Target": 0 },
+                        "to": {
+                          "R6502BattlefieldAs": {
+                            "becomes": [
+                              { "AddType": "Creature" },
+                              { "SetPT": { "power": 4, "toughness": 4 } }
+                            ]
+                          }
+                        }
                       }
                     }
+                  ],
+                  "otherwise": [
+                    { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
                   ]
                 }
               }

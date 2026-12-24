@@ -992,6 +992,7 @@ fn ordinal(post: &GameState, later: &[Event], player: PlayerId, kind: Tally) -> 
             | Event::LifePaid {
                 player: who,
                 amount,
+                ..
             },
         ) => *who == player && *amount > 0,
         (
@@ -1429,14 +1430,22 @@ fn about_players_and_permanents(
             amount: *amount,
             nth: ordinal(look.post, look.later, *player, Tally::Gained),
         }),
-        Event::LifeLost { player, amount } | Event::LifePaid { player, amount } => {
-            found.push(Happened::LifeLost {
-                player: *player,
-                amount: *amount,
-                nth: loss_ordinal(look, *player, *amount),
-                from_damage: false,
-            });
-        }
+        Event::LifePaid {
+            player,
+            amount,
+            beyond,
+        } => found.push(Happened::LifeLost {
+            player: *player,
+            amount: amount.saturating_add(*beyond),
+            nth: loss_ordinal(look, *player, *amount),
+            from_damage: false,
+        }),
+        Event::LifeLost { player, amount } => found.push(Happened::LifeLost {
+            player: *player,
+            amount: *amount,
+            nth: loss_ordinal(look, *player, *amount),
+            from_damage: false,
+        }),
         Event::FirstDrawRevealed {
             player,
             card,
@@ -1741,6 +1750,48 @@ fn seen_too(mut cause: Cause, state: &GameState, other: ObjectRef) -> Cause {
     cause
 }
 
+/// The cause of a trigger about a permanent described by what is attached to it ("whenever an enchanted creature dies"),
+/// with what was attached to it as it was in `state`: "each Aura you controlled that was attached to it" counts tokens
+/// and Auras of other owners too, which have left by the time the trigger resolves (CR 608.2h).
+fn cle2_with_attached(mut cause: Cause, state: &GameState, what: &Selector) -> Cause {
+    if what
+        .0
+        .iter()
+        .any(|pred| matches!(pred, Pred::HasAttached(_)))
+    {
+        let attached: Vec<ObjectId> = cause
+            .snapshots
+            .iter()
+            .filter(|shot| shot.zone == Zone::Battlefield)
+            .flat_map(|shot| shot.attachments.iter().copied())
+            .collect();
+        cause
+            .snapshots
+            .extend(attached.into_iter().filter_map(|id| snapshot(state, id)));
+    }
+    cause
+}
+
+/// The cause of a trigger on casting a spell with a single target ("a spell that targets only a single creature"): the
+/// spell goes against that target, as the object it is as the spell is cast, whatever becomes of either (CR 608.2h).
+fn cle2_against_its_target(
+    mut cause: Cause,
+    state: &GameState,
+    what: &Selector,
+    spell: ObjectRef,
+) -> Cause {
+    if !what.0.contains(&Pred::SingleTarget) {
+        return cause;
+    }
+    cause.against = state
+        .object(spell.id)
+        .and_then(|spell| spell.choices().targets.iter().flatten().next().copied());
+    if let Some(target) = cause.against.and_then(Target::object) {
+        cause.snapshots.extend(snapshot(state, target.id));
+    }
+    cause
+}
+
 /// What an attacker attacks, as what its event goes against.
 fn attacked(state: &GameState, at: AttackTarget) -> Option<Target> {
     match at {
@@ -1811,7 +1862,9 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             };
             let reference = object(*moved)?;
             (named(left, *from) && named(entered, *to) && scope.selects(what, reference).ok()?)
-                .then(|| cause(state, vec![Target::Object(reference)]))
+                .then(|| {
+                    cle2_with_attached(cause(state, vec![Target::Object(reference)]), state, what)
+                })
         }
         // A resolved spell moves with no cause; a countered one with `Countered`.
         (
@@ -1957,7 +2010,7 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
                     cause.r113_spent_from = state
                         .object(reference.id)
                         .map_or_default(|spell| spell.mana_spent_from().to_vec());
-                    cause
+                    cle2_against_its_target(cause, state, what, reference)
                 },
             )
         }

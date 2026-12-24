@@ -10,8 +10,20 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "if": { "Not": { "CastWith": "Escape" } },
-            "effects": [{ "Sacrifice": { "filter": ["This"] } }]
+            "effects": [
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "Count": ["This", { "CastWith": "Escape" }] },
+                      "op": "Eq",
+                      "right": 0
+                    }
+                  },
+                  "then": [{ "Sacrifice": { "filter": ["This"] } }]
+                }
+              }
+            ]
           }
         },
         {

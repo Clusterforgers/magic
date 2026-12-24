@@ -22,7 +22,7 @@ const CONSTRICTOR_YOU: &str =
     r#"{"Replacement":{"when":{"CountersPut":{"on":"You"}},"by":{"Add":1}}}"#;
 const TEYSA: &str = r#"{"Triggered":{"when":{"DealsDamage":{"source":[{"Type":"Creature"}],"to":"You","combat":true}},"effects":[{"Destroy":{"what":"Dealer"}}]}}"#;
 const SKOLA: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Land"},{"OwnedBy":"You"}],"to":"Graveyard"}},"effects":[{"GainLife":{"amount":1}}]}}"#;
-const DROPLET: &str = r#"{"Triggered":{"when":{"DealsDamage":{"source":[],"to":"You"}},"effects":[{"PutCounters":{"on":"This","counter":"charge","count":"Triggering"}}]}}"#;
+const DROPLET: &str = r#"{"Triggered":{"when":{"Batch":{"DealsDamage":{"source":[],"to":"You"}}},"effects":[{"PutCounters":{"on":"This","counter":"charge","count":"Triggering"}}]}}"#;
 const SVYELUN: &str = r#"{"Static":{"affected":"This","mods":[{"AddKeyword":"Indestructible"}],"condition":{"Compare":{"left":{"Count":[{"Subtype":"Merfolk"},"Other",{"ControlledBy":"You"}]},"op":"Ge","right":2}}}}"#;
 const NOULITHS: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":1,"toughness":0}},{"GrantAbility":{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":{"Object":[{"Type":"Creature"},"Attacking"]}}],"effects":[{"Untap":{"what":{"Target":0}}}]}}},{"AddSubtype":"Cleric"}]}}"#;
 const TAIL: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChange":{"what":["This"],"to":"Battlefield"}},{"StepBegins":{"step":"Upkeep","whose":"You"}}]},"effects":[{"Surveil":{}}]}}"#;

@@ -60,9 +60,7 @@
                     {
                       "Triggered": {
                         "when": { "Did": { "action": "Activated", "who": "You" } },
-                        "effects": [
-                          { "CopyAbility": { "what": "Triggering", "new_targets": true } }
-                        ]
+                        "effects": [{ "CopyAbility": { "what": "Dealer", "new_targets": true } }]
                       }
                     }
                   ]

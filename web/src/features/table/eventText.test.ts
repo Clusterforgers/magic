@@ -1461,6 +1461,10 @@ describe('events with more than one shape', () => {
       'Hill Giant becomes Weird until end of turn',
     ],
     [
+      effect(objects(2), { Cle2SetArtifactTypes: ['Treasure'] }, 'Forever'),
+      'Hill Giant becomes Treasure',
+    ],
+    [
       effect(objects(2), { SetLandTypes: ['Mountain'] }, 'UntilEndOfTurn'),
       'Hill Giant becomes Mountain until end of turn',
     ],

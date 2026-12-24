@@ -41,6 +41,7 @@ impl KeywordRules for Typecycling {
                     count: Bounds::default(),
                     reveal: true,
                     distinct: false,
+                    differ: None,
                     bind: FOUND.into(),
                 },
                 Effect::Move {

@@ -112,7 +112,6 @@ mod damage_back;
 mod damage_each_and;
 mod damage_instead;
 mod dealt_damage;
-mod dealt_damage_sz;
 mod defending_mills;
 mod delayed_first;
 mod destroy_all;
@@ -1164,7 +1163,6 @@ fn add_sz3(ability: &Ability, texts: &mut Vec<String>) {
     color_lists::add(texts);
     conditional_rule::add(ability, texts);
     damage_back::add(ability, texts);
-    dealt_damage_sz::add(ability, texts);
     destroy_that::add(ability, texts);
     enters_and_step::add(ability, texts);
     entry_sum::add(ability, texts);

@@ -33,7 +33,7 @@
                           "R6502BattlefieldAs": {
                             "becomes": [
                               { "SetTypes": ["Artifact"] },
-                              { "AddSubtype": "Treasure" },
+                              { "Cle2SetArtifactTypes": ["Treasure"] },
                               {
                                 "GrantAbility": {
                                   "Activated": {

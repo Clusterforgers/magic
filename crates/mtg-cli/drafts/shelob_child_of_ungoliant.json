@@ -46,7 +46,7 @@
                       "of": "Triggering",
                       "except": [
                         { "SetTypes": ["Artifact"] },
-                        { "AddSubtype": "Food" },
+                        { "Cle2SetArtifactTypes": ["Food"] },
                         {
                           "GrantAbility": {
                             "Activated": {

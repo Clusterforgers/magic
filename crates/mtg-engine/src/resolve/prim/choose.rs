@@ -163,7 +163,7 @@ fn settled(
 }
 
 /// The group of each object by what `rule` keeps apart: equal keys share a group, numbered in order of first sight.
-fn groups(
+pub(super) fn groups(
     cx: &Cx<'_>,
     rule: &mtg_cards::refs::TargetSet,
     from: &[ObjectId],

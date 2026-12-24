@@ -84,6 +84,9 @@ fn held(condition: &Condition) -> Option<Vec<Vec<String>>> {
         } else if *list[at] == Condition::BeforeAttackers {
             parts.push(vec!["before attackers are declared".to_owned()]);
             at += 1;
+        } else if *list[at] == Condition::Cle2BeforeCombatDamage {
+            parts.push(vec!["before the combat damage step".to_owned()]);
+            at += 1;
         } else {
             let said = match list[at] {
                 // "if this land entered this turn or if you control a basic land"

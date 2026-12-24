@@ -23,28 +23,31 @@
                   "paid": [
                     {
                       "Move": {
-                        "what": { "Each": [{ "In": "Graveyard" }, { "SameCard": "Triggering" }] },
-                        "to": { "Battlefield": { "under": "You" } },
-                        "as": "returned"
+                        "what": {
+                          "Each": [
+                            { "In": "Graveyard" },
+                            { "SameCard": "Triggering" },
+                            { "Not": { "Type": "Creature" } }
+                          ]
+                        },
+                        "to": { "Battlefield": { "under": "You" } }
                       }
                     },
                     {
-                      "If": {
-                        "condition": {
-                          "Matches": {
-                            "subject": { "Bound": "returned" },
-                            "selector": [{ "Type": "Creature" }]
-                          }
+                      "Move": {
+                        "what": {
+                          "Each": [
+                            { "In": "Graveyard" },
+                            { "SameCard": "Triggering" },
+                            { "Type": "Creature" }
+                          ]
                         },
-                        "then": [
-                          {
-                            "Continuous": {
-                              "affected": { "Bound": "returned" },
-                              "mods": [{ "AddSubtype": "Zombie" }],
-                              "duration": "Forever"
-                            }
+                        "to": {
+                          "R6502BattlefieldAs": {
+                            "becomes": [{ "AddSubtype": "Zombie" }],
+                            "under": "You"
                           }
-                        ]
+                        }
                       }
                     }
                   ]

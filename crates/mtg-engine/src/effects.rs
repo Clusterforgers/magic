@@ -161,6 +161,8 @@ pub enum Modification {
     R2051RemoveSubtype(Subtype),
     /// Replaces the creature types with these (layer 4); the other subtypes stay (CR 205.1b).
     SetCreatureTypes(Vec<Subtype>),
+    /// Makes these the only artifact types (layer 4); the other subtypes stay (CR 205.1a).
+    Cle2SetArtifactTypes(Vec<Subtype>),
     /// Makes these the land types (layer 4): the land types and the abilities it had are gone and it has the mana ability of
     /// each basic land type among them (CR 305.7); the other subtypes stay.
     SetLandTypes(Vec<Subtype>),
@@ -348,6 +350,7 @@ impl Modification {
             self,
             Modification::SetTypes(_)
                 | Modification::SetCreatureTypes(_)
+                | Modification::Cle2SetArtifactTypes(_)
                 | Modification::SetLandTypes(_)
                 | Modification::SetColors(_)
                 | Modification::SetPowerToughness { .. }
@@ -374,6 +377,7 @@ impl Modification {
             | Modification::AddSubtype(_)
             | Modification::R2051RemoveSubtype(_)
             | Modification::SetCreatureTypes(_)
+            | Modification::Cle2SetArtifactTypes(_)
             | Modification::SetLandTypes(_)
             | Modification::AddAllCreatureTypes => Layer::Type,
             Modification::SetColors(_) | Modification::AddColors(_) => Layer::Color,
@@ -449,6 +453,7 @@ impl Modification {
                 }
             }
             Modification::SetCreatureTypes(types) => set_creature_types(chars, types),
+            Modification::Cle2SetArtifactTypes(types) => cle2_set_artifact_types(chars, types),
             Modification::SetLandTypes(types) => set_land_types(chars, types),
             Modification::AddAllCreatureTypes => chars.all_creature_types = true,
             Modification::ChangeText { from, to } => {
@@ -545,6 +550,18 @@ fn set_creature_types(chars: &mut Characteristics, types: &[Subtype]) {
     chars.all_creature_types = false;
     chars.creature_types_set = true;
     for subtype in types {
+        if !chars.subtypes.contains(subtype) {
+            chars.subtypes.push(subtype.clone());
+        }
+    }
+}
+
+/// Makes `types` the only artifact types (layer 4).
+fn cle2_set_artifact_types(chars: &mut Characteristics, types: &[Subtype]) {
+    chars.subtypes.retain(|subtype| !subtype.is_artifact_type());
+    chars.artifact_types_set = true;
+    for subtype in types {
+        chars.subtypes_removed.retain(|held| held != subtype);
         if !chars.subtypes.contains(subtype) {
             chars.subtypes.push(subtype.clone());
         }
@@ -1123,6 +1140,50 @@ mod tests {
 
     const ME: PlayerId = PlayerId(0);
     const FOE: PlayerId = PlayerId(1);
+
+    /// Artifact types set in place of the others (CR 205.1a): the artifact types printed or added before are gone, those
+    /// added later stay, and no creature or enchantment type moves.
+    #[rstest]
+    fn cle2_artifact_types_replace_only_artifact_types(
+        #[values(&["Equipment"], &["Clue", "Food"], &["Golem"], &["Shapeshifter", "Vehicle"], &["Aura"])]
+        printed: &[&str],
+        #[values(&["Vehicle"], &["Treasure"], &["Equipment", "Food"])] set: &[&str],
+        #[values(None, Some("Map"))] later: Option<&str>,
+    ) {
+        let kinds = |names: &[&str]| names.iter().map(|name| Subtype((*name).into())).collect();
+        let (printed, set): (Vec<Subtype>, Vec<Subtype>) = (kinds(printed), kinds(set));
+        let mut chars = Characteristics {
+            subtypes: printed.clone(),
+            ..Characteristics::empty()
+        };
+        cle2_set_artifact_types(&mut chars, &set);
+        chars
+            .subtypes
+            .extend(later.map(|name| Subtype(name.into())));
+        for name in [
+            "Equipment",
+            "Clue",
+            "Food",
+            "Golem",
+            "Shapeshifter",
+            "Vehicle",
+            "Aura",
+            "Treasure",
+            "Map",
+        ] {
+            let kind = Subtype(name.into());
+            let expected = if kind.is_artifact_type() {
+                set.contains(&kind) || later == Some(name)
+            } else {
+                printed.contains(&kind)
+            };
+            assert_eq!(
+                chars.has_subtype(&printed, &kind),
+                expected,
+                "{name}: {chars:?}"
+            );
+        }
+    }
 
     fn game() -> GameState {
         state(

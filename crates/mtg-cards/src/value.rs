@@ -534,7 +534,7 @@ pub enum TallyEvent {
     Attacked,
     /// A creature was declared as a blocker (the blocker; `Pred::DidThisTurn` reads the attacker it blocks).
     Blocked,
-    /// An ability was activated, a mana ability excepted (the source of the ability).
+    /// An ability was activated, a mana ability too except of a land that is nothing else (the source of the ability).
     Activated,
     /// An activated ability with a target was activated, a mana ability excepted (each object it targets, as it was then,
     /// for the player who activated it): "the first activated ability you activate during your turn that targets a
@@ -2379,6 +2379,9 @@ pub enum Condition {
     Step(Step),
     /// The turn has not reached its declare attackers step: "Activate only ... before attackers are declared".
     BeforeAttackers,
+    /// The turn has not reached a combat damage step, in any of its combat phases: "Cast this spell only before the
+    /// combat damage step" (CR 506.7).
+    Cle2BeforeCombatDamage,
     /// The turn is in its combat phase after blockers are declared: "Activate only during combat after blockers are
     /// declared" (the declare blockers step, the combat damage steps and the end of combat step).
     AfterBlockers,

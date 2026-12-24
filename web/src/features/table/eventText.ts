@@ -235,6 +235,9 @@ function modificationWords(modification: Modification, group: boolean, n: EventN
   if ('SetCreatureTypes' in modification) {
     return `${becomes} ${joinWords(modification.SetCreatureTypes)}`
   }
+  if ('Cle2SetArtifactTypes' in modification) {
+    return `${becomes} ${joinWords(modification.Cle2SetArtifactTypes)}`
+  }
   if ('SetLandTypes' in modification) return `${becomes} ${joinWords(modification.SetLandTypes)}`
   if ('SetColors' in modification) {
     const colors = colorsInSet(modification.SetColors).map((color) => color.toLowerCase())
@@ -1676,7 +1679,10 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   if ('LibraryRefilled' in event) {
     return quiet(`${n.seat(event.LibraryRefilled.player)} shuffles their graveyard into their library`)
   }
-  if ('LifePaid' in event) return line(`${n.seat(event.LifePaid.player)} pays ${event.LifePaid.amount} life`)
+  if ('LifePaid' in event) {
+    const { player, amount, beyond = 0 } = event.LifePaid
+    return line(`${n.seat(player)} pays ${amount} life${beyond > 0 ? ` and loses ${beyond} more` : ''}`)
+  }
   if ('CardDrawn' in event)
     return line(`${n.seat(event.CardDrawn.player)} draws ${n.card(event.CardDrawn.object)}`)
   if ('DrewFromEmptyLibrary' in event) {

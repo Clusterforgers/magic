@@ -10,19 +10,7 @@
         {
           "Activated": {
             "cost": ["Tap"],
-            "condition": {
-              "All": [
-                "YourTurn",
-                {
-                  "Any": [
-                    { "Step": "Upkeep" },
-                    { "Step": "Draw" },
-                    { "Step": "Main1" },
-                    { "Step": "BeginCombat" }
-                  ]
-                }
-              ]
-            },
+            "condition": { "All": ["YourTurn", "BeforeAttackers"] },
             "targets": [
               { "what": { "Object": [{ "Type": "Creature" }] } },
               {

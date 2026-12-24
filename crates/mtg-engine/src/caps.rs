@@ -302,6 +302,7 @@ const RUNS: &[&str] = &[
     "CountersPut.R113Keyword",
     "ReplaceBy.UnderYourControl",
     "Search.Of",
+    "Search.Differ",
     "Search.OfZones",
     "Effect.Shuffle",
     "Effect.Move",
@@ -396,6 +397,7 @@ const RUNS: &[&str] = &[
     "Effect.PutCountersOf",
     "Effect.PutCountersOf.AbsentOnly",
     "Effect.PutCountersOf.May",
+    "Effect.PutCountersOf.Cle2OnOneOfThem",
     "Effect.PutRandomCounter",
     "Effect.Tap",
     "Effect.Untap",
@@ -832,6 +834,7 @@ const RUNS: &[&str] = &[
     "Mod.R2051RemoveSubtype",
     "Mod.SetCreatureTypes",
     "Mod.SetLandTypes",
+    "Mod.Cle2SetArtifactTypes",
     "Mod.AddAllCreatureTypes",
     "Mod.SetColors",
     "Mod.AddColors",
@@ -1404,6 +1407,7 @@ const RUNS: &[&str] = &[
     "Condition.Searched",
     "Condition.Step",
     "Condition.BeforeAttackers",
+    "Condition.Cle2BeforeCombatDamage",
     "Condition.AfterBlockers",
     "Condition.InCombat",
     "Condition.FirstCombat",
@@ -1442,6 +1446,7 @@ const RUNS: &[&str] = &[
     "Pred.Modified",
     "Pred.RingBearer",
     "Pred.HasAdventure",
+    "Pred.Ability.Cle2Loyalty",
     "Pred.HasAbility",
     "Pred.HasThisAbility",
     "Pred.R702185Warped",
@@ -1595,6 +1600,7 @@ mod tests {
     #[case::r5517_life_its_own_spell_gives("LifeGain.CausedOwn", true)]
     #[case::r5517_under_your_control_instead("ReplaceBy.UnderYourControl", true)]
     #[case::searching_another_library("Search.Of", true)]
+    #[case::cle2_searching_different_powers("Search.Differ", true)]
     #[case::searching_another_players_zones("Search.OfZones", true)]
     #[case::sacrificing("Effect.Sacrifice", true)]
     #[case::damage("Effect.DealDamage", true)]
@@ -1638,6 +1644,7 @@ mod tests {
     #[case::evasion_by_shadow("Keyword.Shadow", true)]
     #[case::all_creature_types("Mod.AddAllCreatureTypes", true)]
     #[case::land_types("Mod.SetLandTypes", true)]
+    #[case::cle2_artifact_types("Mod.Cle2SetArtifactTypes", true)]
     #[case::replacement_effects("Ability.Replacement", true)]
     #[case::replacing_token_creation("ReplaceWhen.TokenCreation", true)]
     #[case::replacing_damage("ReplaceWhen.Damage", true)]
@@ -1664,6 +1671,7 @@ mod tests {
     #[case::r5516_steps_its_controller_may_choose("ReplaceBy.MayInstead", true)]
     #[case::r6102_only_a_new_kind("Effect.PutCountersOf.AbsentOnly", true)]
     #[case::r6102_may_put_another_of_a_kind("Effect.PutCountersOf.May", true)]
+    #[case::cle2_a_counter_on_one_of_them("Effect.PutCountersOf.Cle2OnOneOfThem", true)]
     #[case::r6102_a_counter_of_a_random_kind("Effect.PutRandomCounter", true)]
     #[case::r6102_enters_with_the_kinds_of_another("ReplaceBy.WithKindsOn", true)]
     #[case::r6008_optional_library("ReplaceBy.IntoLibrary.Optional", true)]
@@ -1973,6 +1981,7 @@ mod tests {
     #[case::r379_entered_since_your_last_turn("Pred.EnteredSinceLastTurn", true)]
     #[case::r379_hurt_since_your_last_turn("Condition.CombatDamagedSinceLastTurn", true)]
     #[case::adventure_cards("Pred.HasAdventure", true)]
+    #[case::cle2_loyalty_abilities("Pred.Ability.Cle2Loyalty", true)]
     #[case::amassing("Effect.Amass", true)]
     #[case::r5508_empowering("Effect.Empower", true)]
     #[case::r5508_choosing_within("Effect.ChooseWithin", true)]
@@ -2271,6 +2280,7 @@ mod tests {
     #[case::a_search_of_the_library_this_way("Condition.Searched", true)]
     #[case::a_step_of_the_turn("Condition.Step", true)]
     #[case::before_attackers("Condition.BeforeAttackers", true)]
+    #[case::cle2_before_combat_damage("Condition.Cle2BeforeCombatDamage", true)]
     #[case::in_combat("Condition.InCombat", true)]
     #[case::the_first_combat("Condition.FirstCombat", true)]
     #[case::counting_players("Amount.Players", true)]

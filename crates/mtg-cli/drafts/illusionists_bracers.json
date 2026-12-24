@@ -10,7 +10,7 @@
         {
           "Triggered": {
             "when": { "Did": { "action": "Activated", "what": [{ "Is": "Attached" }] } },
-            "effects": [{ "CopyAbility": { "what": "Triggering", "new_targets": true } }]
+            "effects": [{ "CopyAbility": { "what": "Dealer", "new_targets": true } }]
           }
         },
         { "Keyword": { "Equip": "{3}" } }

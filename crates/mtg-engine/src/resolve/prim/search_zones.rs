@@ -5,7 +5,6 @@ use mtg_cards::refs::ZoneKind;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::search::zone_of;
-use super::wrong_effect;
 use crate::choose::{ChoiceOption, Questions, Stop, Target};
 use crate::events::Event;
 use crate::library::{CardsFound, Revealed};
@@ -75,10 +74,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         count,
         reveal,
         distinct,
+        differ: None,
         bind,
     } = effect
     else {
-        return Err(wrong_effect("Search"));
+        return Err(ResolveError::Unsupported("Effect.Search.Differ"));
     };
     let state = cx.state();
     // Another player's zones ("search its controller's graveyard, hand, and library"): every zone named is searched, so
@@ -163,7 +163,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         } else if matches.len() <= fewest {
             matches
         } else {
-            let text = wording::search_zones(&searched, filter, required, most);
+            let text = super::search::cle2_whose(
+                owner,
+                wording::search_zones(&searched, filter, required, most),
+            );
             match asked.cards_named(player, matches, (fewest, take.max(fewest)), text, *distinct) {
                 Ok(cards) => cards,
                 Err(stop) => return Stop::settle(Err(stop)),

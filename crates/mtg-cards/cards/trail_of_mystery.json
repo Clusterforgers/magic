@@ -37,26 +37,20 @@
         {
           "Triggered": {
             "when": { "TurnedFaceUp": { "what": [{ "ControlledBy": "You" }] } },
+            "if": {
+              "CountOf": {
+                "subject": "Triggering",
+                "selector": [{ "Type": "Creature" }],
+                "op": "Ge",
+                "right": 1
+              }
+            },
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "Triggering",
-                      "selector": [{ "Type": "Creature" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": "Triggering",
-                        "mods": [{ "ModifyPT": { "power": 2, "toughness": 2 } }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
+                "Continuous": {
+                  "affected": "Triggering",
+                  "mods": [{ "ModifyPT": { "power": 2, "toughness": 2 } }],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

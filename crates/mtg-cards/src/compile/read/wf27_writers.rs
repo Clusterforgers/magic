@@ -870,16 +870,7 @@ fn cast_moments(condition: &Value) -> Option<&'static str> {
     {
         return Some("during combat after blockers are declared");
     }
-    if condition
-        == &steps(&[
-            "Upkeep",
-            "Draw",
-            "Main1",
-            "BeginCombat",
-            "DeclareAttackers",
-            "DeclareBlockers",
-        ])
-    {
+    if condition == "Cle2BeforeCombatDamage" {
         return Some("before the combat damage step");
     }
     if condition == "YourTurn" {

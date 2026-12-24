@@ -498,6 +498,7 @@ mod tests {
             subtypes_removed: Vec::new(),
             creature_types_set: false,
             land_types_set: false,
+            artifact_types_set: false,
             all_creature_types: false,
             colors: mtg_core::color::ColorSet::default(),
             power: Some(power),

@@ -66,30 +66,33 @@ fn moves(effect: &Value, name: &Value, to: &Value) -> bool {
     step(effect, "Move") == Some(&json!({"what": {"Bound": name}, "to": to}))
 }
 
-/// The search without its demand of different names, and whether it is for up to X cards, which it then says as two;
-/// `None` when it makes no demand or is for one card.
-fn without_distinct(search: &Value) -> Option<(Value, bool)> {
+/// The search without its demand of different names or powers, whether it is for up to X cards, which it then says as
+/// two, and the words of the demand; `None` when it makes no demand or is for one card.
+fn without_distinct(search: &Value) -> Option<(Value, bool, &'static str)> {
     let mut plain = step(search, "Search")?.clone();
     let fields = plain.as_object_mut()?;
-    if fields.remove("distinct")? != json!(true) {
-        return None;
-    }
+    let demand = match (fields.remove("distinct"), fields.remove("differ")) {
+        (Some(Value::Bool(true)), None) => "with different names",
+        (None, Some(rule)) if rule == json!("DifferentPowers") => "with different powers",
+        (None, Some(rule)) if rule == json!("DifferentManaValues") => "with different mana values",
+        _ => return None,
+    };
     let max = fields.get_mut("count")?.get_mut("max")?;
     let for_x = *max == json!("X");
     if for_x {
         *max = json!(2);
     }
-    (max.as_u64()? > 1).then(|| (json!({"Search": plain}), for_x))
+    (max.as_u64()? > 1).then(|| (json!({"Search": plain}), for_x, demand))
 }
 
-/// The cards of a search with "with different names" said of them: "creature cards", "creature cards with mana value X".
-fn named_apart(cards: &str) -> Option<String> {
+/// The cards of a search with its demand ("with different names") said of them: "creature cards", "creature cards with mana value X".
+fn named_apart(cards: &str, demand: &str) -> Option<String> {
     if cards.ends_with(" cards") {
-        return Some(format!("{cards} with different names"));
+        return Some(format!("{cards} {demand}"));
     }
     let (cards, value) = cards.split_once(" cards with mana value ")?;
     Some(format!(
-        "{cards} cards with different names that each have mana value {value}"
+        "{cards} cards {demand} that each have mana value {value}"
     ))
 }
 
@@ -106,7 +109,7 @@ fn cl6_different_names(value: &Value, steps: &[Value]) -> Vec<String> {
         .iter()
         .enumerate()
         .any(|(other, effect)| other != at && effect.to_string().contains("\"Search\""));
-    let Some((plain, for_x)) = without_distinct(&steps[at]).filter(|_| !others) else {
+    let Some((plain, for_x, demand)) = without_distinct(&steps[at]).filter(|_| !others) else {
         return Vec::new();
     };
     let mut twin = steps.to_vec();
@@ -120,7 +123,7 @@ fn cl6_different_names(value: &Value, steps: &[Value]) -> Vec<String> {
                 .filter_map(|after| text[from..].find(after))
                 .min()?
                 + from;
-            let cards = named_apart(&text[from..to])?;
+            let cards = named_apart(&text[from..to], demand)?;
             let cards = if for_x {
                 cards.replacen(" up to two ", " up to X ", 1)
             } else {

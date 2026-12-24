@@ -21,17 +21,23 @@
               "Instead": [
                 { "Exile": { "what": "Triggering" } },
                 {
-                  "CreateToken": {
-                    "token": {
-                      "Custom": {
-                        "name": "Saproling",
-                        "colors": ["Green"],
-                        "types": ["Creature"],
-                        "subtypes": ["Saproling"],
-                        "power": 1,
-                        "toughness": 1
+                  "Reflexive": {
+                    "effects": [
+                      {
+                        "CreateToken": {
+                          "token": {
+                            "Custom": {
+                              "name": "Saproling",
+                              "colors": ["Green"],
+                              "types": ["Creature"],
+                              "subtypes": ["Saproling"],
+                              "power": 1,
+                              "toughness": 1
+                            }
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 }
               ]

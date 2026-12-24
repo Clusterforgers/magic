@@ -130,7 +130,10 @@ pub(super) fn attackable(state: &GameState, player: PlayerId) -> Vec<(AttackTarg
 
 /// The players and planeswalkers a union names as what the tokens may attack ("that player or a planeswalker they
 /// control"); a permanent that left and came back is no longer named (CR 400.7).
-fn r407_defenders(cx: &Cx<'_>, against: &Ref) -> Result<Vec<AttackTarget>, ResolveError> {
+pub(super) fn r407_defenders(
+    cx: &Cx<'_>,
+    against: &Ref,
+) -> Result<Vec<AttackTarget>, ResolveError> {
     let state = cx.state();
     Ok(cx
         .scope

@@ -15,6 +15,7 @@
                   "filter": [{ "Type": "Creature" }],
                   "count": { "min": 0, "max": 4 },
                   "reveal": true,
+                  "differ": "DifferentPowers",
                   "as": "found"
                 }
               },

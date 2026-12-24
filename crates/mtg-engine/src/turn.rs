@@ -330,6 +330,11 @@ impl TurnState {
         self.r306_again & step_bit(self.step) != 0
     }
 
+    /// Whether a step of the kind has begun this turn, in any of its phases.
+    pub(crate) fn cle2_has_begun(&self, step: Step) -> bool {
+        self.r306_seen & step_bit(step) != 0
+    }
+
     /// Notes that `step` begins: a kind begun before this turn is begun again.
     pub(crate) fn r306_note_step(&mut self, step: Step) {
         let bit = step_bit(step);

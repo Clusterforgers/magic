@@ -59,6 +59,7 @@ pub(super) fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
             count,
             reveal,
             distinct: false,
+            differ: None,
             bind,
         },
         Effect::Move {

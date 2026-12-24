@@ -205,6 +205,7 @@ pub(crate) fn phrase(selector: &Selector) -> (String, String) {
             Pred::Spell => nouns.push("spell".to_owned()),
             Pred::Ability(AbilityKind::Activated) => nouns.push("activated ability".to_owned()),
             Pred::Ability(AbilityKind::Triggered) => nouns.push("triggered ability".to_owned()),
+            Pred::Ability(AbilityKind::Cle2Loyalty) => nouns.push("loyalty ability".to_owned()),
             state if state_word(state).is_some() => {
                 adjectives.extend(state_word(state).map(str::to_owned));
             }
@@ -285,10 +286,12 @@ fn on_the_stack(any: &[Pred]) -> Option<String> {
         any.iter()
             .any(|pred| matches!(pred, Pred::Ability(kind) if *kind == wanted))
     };
-    if !any
-        .iter()
-        .all(|pred| matches!(pred, Pred::Spell | Pred::Ability(_)))
-    {
+    if !any.iter().all(|pred| {
+        matches!(
+            pred,
+            Pred::Spell | Pred::Ability(AbilityKind::Activated | AbilityKind::Triggered)
+        )
+    }) {
         return None;
     }
     let ability = match (has(AbilityKind::Activated), has(AbilityKind::Triggered)) {

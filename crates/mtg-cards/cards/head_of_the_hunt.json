@@ -21,17 +21,23 @@
               "Instead": [
                 { "Exile": { "what": "Triggering" } },
                 {
-                  "CreateToken": {
-                    "token": {
-                      "Custom": {
-                        "name": "Wolf",
-                        "colors": ["Green"],
-                        "types": ["Creature"],
-                        "subtypes": ["Wolf"],
-                        "power": 2,
-                        "toughness": 2
+                  "Reflexive": {
+                    "effects": [
+                      {
+                        "CreateToken": {
+                          "token": {
+                            "Custom": {
+                              "name": "Wolf",
+                              "colors": ["Green"],
+                              "types": ["Creature"],
+                              "subtypes": ["Wolf"],
+                              "power": 2,
+                              "toughness": 2
+                            }
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 }
               ]

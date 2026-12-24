@@ -27,16 +27,7 @@
               {
                 "CreateToken": {
                   "token": {
-                    "CopyOf": {
-                      "of": {
-                        "Each": [
-                          { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
-                          { "ControlledBy": "You" },
-                          { "TargetedBy": "Triggering" }
-                        ]
-                      },
-                      "except": [{ "RemoveSupertype": "Legendary" }]
-                    }
+                    "CopyOf": { "of": "Against", "except": [{ "RemoveSupertype": "Legendary" }] }
                   }
                 }
               }

@@ -44,6 +44,7 @@ fn ability(has_x: bool) -> Spend {
 /// A rider on mana: it sets something off when the mana is spent on a creature spell.
 fn rider() -> SpendOn {
     SpendOn::When(Box::new(WhenSpent {
+        abilities: false,
         spell: SpendFilter::of_type(CardType::Creature),
         effects: Vec::new(),
         source: Some(ObjectId(1)),

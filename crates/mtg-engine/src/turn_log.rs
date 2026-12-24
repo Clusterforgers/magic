@@ -7,6 +7,7 @@
 
 use mtg_cards::refs::{Pred, Ref, Selector};
 use mtg_cards::value::TallyEvent;
+use mtg_core::card::{CardType, CardTypes};
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::choose::Target;
@@ -83,6 +84,16 @@ impl GameState {
             amount,
             combat,
         });
+    }
+
+    /// Records the activation of a mana ability like that of any other ability (CR 605.1a), except of a land that is
+    /// nothing else: no card counts those, and a turn has many.
+    pub(crate) fn cle2_record_mana_ability(&mut self, player: PlayerId, source: ObjectId) {
+        let only_land = crate::characteristics::characteristics(self, source)
+            .is_some_and(|chars| chars.types == CardTypes::default().with(CardType::Land));
+        if !only_land {
+            self.record(TallyEvent::Activated, Some(player), (source, None), 1);
+        }
     }
 
     /// The player who controls the spell or ability that is resolving.

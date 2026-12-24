@@ -3513,6 +3513,20 @@ pub(crate) fn fold_expired(state: &mut GameState, id: EffectId) -> Result<(), En
     Ok(())
 }
 
+/// Ends the shields over a counter ("if that spell is countered this way, exile it instead"): they are about the counter
+/// the resolution that made them did, so none outlives that resolution, also when the spell was not countered.
+pub(crate) fn cle2_end_counter_shields(state: &mut GameState) {
+    state.rule_effects.retain(|effect| {
+        !matches!(
+            effect.rule,
+            Rule::DiesInstead {
+                countered: true,
+                ..
+            }
+        )
+    });
+}
+
 /// The most creatures that may attack together this combat, the least of the limits in force (CR 508.1c); none while
 /// no rule limits the declaration.
 pub fn attack_limit(state: &GameState) -> Option<usize> {
@@ -4449,7 +4463,7 @@ pub(crate) fn r5503_limit_use(
 }
 
 /// The key of the permission that works once each turn which a cast of `card` by `player` from `from` for `way` uses
-/// up: a cast for the mana cost from a zone other than a hand or the command zone that no other permission for that zone
+/// up: a cast for the mana cost or face down from a zone other than a hand or the command zone that no other permission for that zone
 /// covers, through the first such permission that covers it; a free cast as `r5503_free_once_source` finds it. None for any
 /// other cast.
 pub(crate) fn c11b_once_source(
@@ -4465,14 +4479,19 @@ pub(crate) fn c11b_once_source(
     if way == Some(mtg_cards::value::CastWay::Free) {
         return r5503_free_once_source(state, player, card);
     }
-    if way.is_some() || matches!(from, Zone::Hand(_) | Zone::Command(_)) {
+    let down = way == Some(mtg_cards::value::CastWay::FaceDown);
+    if way.is_some() && !down || matches!(from, Zone::Hand(_) | Zone::Command(_)) {
         return None;
     }
-    let card = state.object(card)?;
+    let view = down
+        .then(|| crate::face_down::laid_down(state, card))
+        .flatten();
+    let judged = view.as_ref().unwrap_or(state);
+    let card = judged.object(card)?;
     let zone = crate::resolve::zone_kind(from);
     let covering: Vec<&Cast> = cast_permissions(state)
         .iter()
-        .filter(|cast| cast.adds_to_printed(zone) && cast.covers(state, player, card))
+        .filter(|cast| cast.adds_to_printed(zone) && cast.covers(judged, player, card))
         .collect();
     if covering.iter().any(|cast| !cast.once) {
         return None;
@@ -4495,7 +4514,7 @@ fn r5503_free_once_source(state: &GameState, player: PlayerId, card: ObjectId) -
 }
 
 /// The riders a cast of `card` by `player` from `from` for `way` takes from the permission it goes through: a cast for the
-/// mana cost from a zone other than a hand or the command zone, a free cast, or a cast for the cost a permission puts in
+/// mana cost or face down from a zone other than a hand or the command zone, a free cast, or a cast for the cost a permission puts in
 /// place of the mana cost goes through the first permission that covers it, one that works once each turn after the others (as [`c11b_once_source`] counts it). None for any other
 /// cast.
 pub(crate) fn r401_cast_riders(
@@ -4508,10 +4527,17 @@ pub(crate) fn r401_cast_riders(
     let free = way == Some(mtg_cards::value::CastWay::Free);
     // A cast for the cost a permission puts in place of the mana cost (Glimpse the Cosmos) takes that permission's riders.
     let rather = way == Some(mtg_cards::value::CastWay::Alternative);
-    if (way.is_some() && !free && !rather) || matches!(from, Zone::Hand(_) | Zone::Command(_)) {
+    let down = way == Some(mtg_cards::value::CastWay::FaceDown);
+    if (way.is_some() && !free && !rather && !down)
+        || matches!(from, Zone::Hand(_) | Zone::Command(_))
+    {
         return Vec::new();
     }
-    let Some(card) = state.object(card) else {
+    let view = down
+        .then(|| crate::face_down::laid_down(state, card))
+        .flatten();
+    let judged = view.as_ref().unwrap_or(state);
+    let Some(card) = judged.object(card) else {
         return Vec::new();
     };
     let zone = crate::resolve::zone_kind(from);
@@ -4527,7 +4553,7 @@ pub(crate) fn r401_cast_riders(
                 } else {
                     cast.adds_to_printed(zone)
                 })
-                && cast.covers(state, player, card)
+                && cast.covers(judged, player, card)
         })
         .collect();
     covering.sort_by_key(|cast| cast.once);

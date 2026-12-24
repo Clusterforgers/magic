@@ -851,6 +851,7 @@ pub(crate) fn activation(
         events.push(Event::LifePaid {
             player,
             amount: added,
+            beyond: 0,
         });
     }
     if shape.as_ref().is_none_or(|shape| shape.tap) {

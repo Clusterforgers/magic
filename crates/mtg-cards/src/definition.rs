@@ -740,6 +740,15 @@ impl CardDefinition {
                     }
                 }
             }
+            // "it's a Treasure artifact": the artifact types are these alone (CR 205.1a).
+            Modification::Cle2SetArtifactTypes(types) => {
+                self.subtypes.retain(|subtype| !subtype.is_artifact_type());
+                for subtype in types {
+                    if !self.subtypes.contains(subtype) {
+                        self.subtypes.push(subtype.clone());
+                    }
+                }
+            }
             Modification::RemoveSupertype(supertype) => {
                 self.supertypes.retain(|kept| kept != supertype);
             }
@@ -980,6 +989,28 @@ mod tests {
             values.subtypes.iter().any(|subtype| subtype.0 == "Elf"),
             keeps_the_elf
         );
+    }
+
+    #[rstest]
+    #[case::a_treasure(vec!["Treasure"], &["Treasure", "Elf"])]
+    #[case::the_type_it_has(vec!["Equipment"], &["Equipment", "Elf"])]
+    #[case::none(vec![], &["Elf"])]
+    fn cle2_an_exception_of_artifact_types_replaces_only_the_artifact_types(
+        #[case] set: Vec<&str>,
+        #[case] expected: &[&str],
+    ) {
+        let mut values = legendary_elf();
+        values.subtypes.insert(0, Subtype("Equipment".to_owned()));
+        let set = set
+            .into_iter()
+            .map(|name| Subtype(name.to_owned()))
+            .collect();
+        assert!(values.except(&Modification::Cle2SetArtifactTypes(set)));
+        let mut names: Vec<&str> = values.subtypes.iter().map(|s| s.0.as_str()).collect();
+        names.sort_unstable();
+        let mut expected = expected.to_vec();
+        expected.sort_unstable();
+        assert_eq!(names, expected);
     }
 
     #[rstest]

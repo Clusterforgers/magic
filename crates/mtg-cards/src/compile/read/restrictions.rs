@@ -83,6 +83,8 @@ fn part(
         *limit = Some(Limit::OncePerGame);
     } else if r.words(BEFORE_ATTACKERS) {
         held.push(Condition::BeforeAttackers);
+    } else if r.words("before the combat damage step") {
+        held.push(Condition::Cle2BeforeCombatDamage);
     } else if r.word("during") {
         let (_, found) = moments()
             .into_iter()

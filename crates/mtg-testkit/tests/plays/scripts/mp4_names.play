@@ -92,6 +92,8 @@ settle
 name Memnite
 settle
 life 1 14
+cards Memnite; Memnite; Memnite
+settle
 zone exile Memnite; Memnite; Memnite; Memnite
 zone hand 1 Forest
 === Conundrum Sphinx: each names a card, all reveal, a right one is taken

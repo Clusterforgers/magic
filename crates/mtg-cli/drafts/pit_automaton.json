@@ -29,7 +29,7 @@
                 "DelayedTrigger": {
                   "when": { "Did": { "action": "ActivatedExhaust", "who": "You" } },
                   "this_turn": true,
-                  "effects": [{ "CopyAbility": { "what": "Triggering", "new_targets": true } }]
+                  "effects": [{ "CopyAbility": { "what": "Dealer", "new_targets": true } }]
                 }
               }
             ]

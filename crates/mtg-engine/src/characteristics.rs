@@ -16,6 +16,8 @@ use crate::state::GameState;
 use crate::zones::Zone;
 
 /// The characteristics of an object right now; never stored, always recomputed.
+// Each flag is a separate fact.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct Characteristics {
@@ -45,6 +47,10 @@ pub struct Characteristics {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub land_types_set: bool,
+    /// An effect set the artifact types: the printed ones no longer count, only those in `subtypes` do (CR 205.1a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub artifact_types_set: bool,
     /// An effect made it every creature type (changeling, CR 702.73): it has each of them, unless another effect sets the types.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
@@ -130,7 +136,8 @@ impl Characteristics {
             || (self.all_creature_types && subtype.is_creature_type())
             || (printed.contains(subtype)
                 && !(self.creature_types_set && subtype.is_creature_type())
-                && !(self.land_types_set && is_land_type(subtype)))
+                && !(self.land_types_set && is_land_type(subtype))
+                && !(self.artifact_types_set && subtype.is_artifact_type()))
     }
 
     /// What nothing has: no types, colors, power, toughness or abilities.
@@ -143,6 +150,7 @@ impl Characteristics {
             subtypes_removed: Vec::new(),
             creature_types_set: false,
             land_types_set: false,
+            artifact_types_set: false,
             all_creature_types: false,
             colors: ColorSet::default(),
             power: None,
@@ -548,6 +556,7 @@ pub(crate) fn base(object: &GameObject) -> Characteristics {
         subtypes_removed: Vec::new(),
         creature_types_set: false,
         land_types_set: false,
+        artifact_types_set: false,
         all_creature_types: false,
         colors: prototype.map_or_else(|| card.colors(), |(cost, _, _)| cost.colors()),
         power: prototype.map_or(card.power, |(_, power, _)| Some(power)),

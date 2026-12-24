@@ -70,6 +70,8 @@ pub enum Modification {
     R2051RemoveSubtype(Subtype),
     /// Replaces the creature types with these (layer 4): "becomes a red Weird" (CR 205.1b).
     SetCreatureTypes(Vec<Subtype>),
+    /// Makes these the only artifact types (layer 4): "becomes a Treasure artifact" (CR 205.1a).
+    Cle2SetArtifactTypes(Vec<Subtype>),
     /// Gives each of the listed keywords that one of the objects the reference names has, with the variant it has
     /// ("hexproof from white" for hexproof) (layer 6): "If a creature card with flying was exiled with this creature's
     /// delve ability, this creature has flying. The same is true for ..." (Soulflayer).
@@ -316,6 +318,7 @@ impl Modification {
             | Modification::AddSubtype(_)
             | Modification::R2051RemoveSubtype(_)
             | Modification::SetCreatureTypes(_)
+            | Modification::Cle2SetArtifactTypes(_)
             | Modification::SetCreatureTypesOf(_)
             | Modification::SetLandTypesNthChosen(_)
             | Modification::SetLandTypes(_)

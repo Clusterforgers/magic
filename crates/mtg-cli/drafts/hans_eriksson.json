@@ -29,7 +29,19 @@
                         "as": "entered"
                       }
                     },
-                    { "JoinAttack": { "what": { "Bound": "entered" } } },
+                    {
+                      "JoinAttack": {
+                        "what": { "Bound": "entered" },
+                        "against": {
+                          "Union": [
+                            "Defending",
+                            {
+                              "Each": [{ "Type": "Planeswalker" }, { "ControlledBy": "Defending" }]
+                            }
+                          ]
+                        }
+                      }
+                    },
                     {
                       "Reflexive": {
                         "effects": [{ "Fight": { "what": { "Bound": "entered" }, "with": "This" } }]

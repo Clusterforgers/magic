@@ -27,7 +27,20 @@
                   "mana": { "Fixed": ["Blue"] },
                   "when_spent": {
                     "spell": {},
-                    "effects": [{ "CopySpell": { "what": "Triggering", "new_targets": true } }]
+                    "abilities": true,
+                    "effects": [
+                      {
+                        "If": {
+                          "condition": {
+                            "Matches": { "subject": "Triggering", "selector": ["Spell"] }
+                          },
+                          "then": [{ "CopySpell": { "what": "Triggering", "new_targets": true } }],
+                          "otherwise": [
+                            { "CopyAbility": { "what": "Dealer", "new_targets": true } }
+                          ]
+                        }
+                      }
+                    ]
                   }
                 }
               }

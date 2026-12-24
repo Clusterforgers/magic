@@ -52,6 +52,7 @@ impl KeywordRules for Transmute {
                     count: Bounds::default(),
                     reveal: true,
                     distinct: false,
+                    differ: None,
                     bind: FOUND.into(),
                 },
                 Effect::Move {

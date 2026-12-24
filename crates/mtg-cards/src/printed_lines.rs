@@ -10,7 +10,7 @@ use crate::ability::{Ability, LoyaltyCost};
 use crate::compile::{ClauseKind, classify_clause, render_cost};
 use crate::cost::Cost;
 use crate::effect::{Effect, Mode, branches};
-use crate::trigger::TriggerPattern;
+use crate::trigger::{ReplaceWhen, TriggerPattern};
 
 /// The printed words of one rule.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,6 +82,10 @@ enum Key {
     Triggered,
     /// The text of an instant or sorcery.
     Spell,
+    /// A replacement effect on an object entering ("~ enters tapped.", CR 614.12).
+    Enters,
+    /// Any other replacement or prevention effect ("If you would draw a card, ...").
+    Replacement,
 }
 
 /// The printed line of each of `abilities`, the rules of a face printed with `oracle`; `spell` for an instant or sorcery.
@@ -317,7 +321,25 @@ fn line_key(text: &str, spell: bool) -> Option<(Key, String)> {
         },
         ClauseKind::Spell => Some((Key::Spell, whole())),
         ClauseKind::Modal if spell => Some((Key::Spell, whole())),
+        ClauseKind::Static => replacement_key(text).map(|key| (key, whole())),
         _ => None,
+    }
+}
+
+/// What a line that replaces an event is compared by, read outside quotes: "would" or "Prevent" for an event, "enters"
+/// for an object that enters.
+fn replacement_key(text: &str) -> Option<Key> {
+    let text = unquoted(text);
+    let says = |word: &str| {
+        text.split(|c: char| !c.is_ascii_alphanumeric())
+            .any(|one| one.eq_ignore_ascii_case(word))
+    };
+    if says("would") || says("prevent") {
+        Some(Key::Replacement)
+    } else if says("enters") || says("enter") {
+        Some(Key::Enters)
+    } else {
+        None
     }
 }
 
@@ -343,6 +365,11 @@ fn rule_key(ability: &Ability) -> Option<Key> {
             _ => Key::Triggered,
         },
         Ability::Spell { .. } => Key::Spell,
+        Ability::Replacement {
+            when: ReplaceWhen::Enters { .. },
+            ..
+        } => Key::Enters,
+        Ability::Replacement { .. } => Key::Replacement,
         _ => return None,
     })
 }
@@ -450,6 +477,39 @@ mod tests {
         let found = lines(oracle, true, &[charm(modes)]);
         let words = found[0].as_ref().map_or(&[][..], |line| &line.modes[..]);
         assert_eq!(words, expected);
+    }
+
+    #[rstest]
+    #[case::an_event(
+        "Flying\nIf an opponent would lose life during your turn, they lose twice that much life instead.",
+        &[r#"{"Replacement":{"when":{"LifeLoss":{"who":"Opponents"}},"by":{"LossTimes":2}}}"#],
+        &[Some("If an opponent would lose life during your turn, they lose twice that much life instead.")]
+    )]
+    #[case::entering_and_an_event(
+        "Creatures you control enter tapped.\nPrevent all damage that would be dealt to you.",
+        &[
+            r#"{"Replacement":{"when":{"LifeLoss":{"who":"You"}},"by":{"LossTimes":0}}}"#,
+            r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":"Tapped"}}"#,
+        ],
+        &[Some("Prevent all damage that would be dealt to you."), Some("Creatures you control enter tapped.")]
+    )]
+    #[case::two_lines_for_one_rule(
+        "If you would lose life, gain it instead.\nIf you would draw a card, skip it instead.",
+        &[r#"{"Replacement":{"when":{"LifeLoss":{"who":"You"}},"by":{"LossTimes":2}}}"#],
+        &[None]
+    )]
+    #[case::words_in_quotes_are_another_abilitys(
+        "Equipped creature has \"If you would lose life, lose twice that much instead.\"",
+        &[r#"{"Replacement":{"when":{"LifeLoss":{"who":"You"}},"by":{"LossTimes":2}}}"#],
+        &[None]
+    )]
+    fn a_replacement_effect_finds_its_line(
+        #[case] oracle: &str,
+        #[case] rules: &[&str],
+        #[case] expected: &[Option<&str>],
+    ) {
+        let rules: Vec<String> = rules.iter().map(|rule| (*rule).to_owned()).collect();
+        assert_eq!(texts(&lines(oracle, false, &rules)), expected);
     }
 
     #[test]

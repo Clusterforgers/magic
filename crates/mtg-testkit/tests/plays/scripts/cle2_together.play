@@ -1,0 +1,315 @@
+=== Curfew: every player chooses in turn order, and nothing moves before the last has chosen
+players 4
+bf 0 Island; Grizzly Bears
+bf 1 Grizzly Bears; Memnite
+bf 2 Grizzly Bears; Memnite
+bf 3 Grizzly Bears; Memnite
+hand 0 Curfew
+do
+cast Curfew
+settle
+ask choose-cards 1
+cards Memnite
+ask choose-cards 2
+count 0 Grizzly Bears 1
+count 1 Memnite 1
+cards Grizzly Bears
+ask choose-cards 3
+count 2 Grizzly Bears 1
+cards Memnite
+settle
+zone hand 0 Grizzly Bears
+zone hand 1 Memnite
+zone hand 2 Grizzly Bears
+zone hand 3 Memnite
+=== Plaguecrafter: the creatures die at once, and the players who had none discard after
+players 4
+bf 0 Swamp*3; Blood Artist
+bf 1 Grizzly Bears; Memnite
+bf 2 Memnite; Grizzly Bears
+hand 0 Plaguecrafter
+hand 3 Forest; Island
+do
+cast Plaguecrafter
+settle
+ask choose-cards 0
+cards Blood Artist
+ask choose-cards 1
+count 0 Blood Artist 1
+cards Memnite
+ask choose-cards 2
+count 1 Memnite 1
+cards Memnite
+ask choose-cards 3
+count 0 Blood Artist 0
+count 1 Memnite 0
+count 2 Memnite 0
+cards Island
+target p1
+target p1
+target p1
+settle
+life 0 23
+life 1 17
+zone hand 3 Forest
+=== Kwain, two players: the draws come after both answers, the life after the draws
+players 2
+bf 0 Kwain, Itinerant Meddler
+lib 0 Island*3
+lib 1 Island*3
+do
+act Kwain, Itinerant Meddler
+settle
+ask yes-no 0
+y
+ask yes-no 1
+size hand 0 0
+n
+settle
+size hand 0 1
+size hand 1 0
+life 0 21
+life 1 20
+=== Kwain, four players: only those who drew gain life
+players 4
+bf 0 Kwain, Itinerant Meddler
+lib 0 Island*3
+lib 1 Island*3
+lib 2 Island*3
+lib 3 Island*3
+do
+act Kwain, Itinerant Meddler
+settle
+n
+y
+size hand 1 0
+n
+ask yes-no 3
+size hand 1 0
+y
+settle
+size hand 0 0
+size hand 1 1
+size hand 2 0
+size hand 3 1
+life 0 20
+life 1 21
+life 2 20
+life 3 21
+=== Raphael's Technique: no hand is discarded and no card drawn before the last player answers
+players 3
+bf 0 Mountain*6
+hand 0 Raphael's Technique; Forest
+hand 1 Swamp*2
+hand 2 Plains*3
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Raphael's Technique
+settle
+y
+size hand 0 1
+y
+ask yes-no 2
+size hand 0 1
+size hand 1 2
+n
+settle
+size hand 0 7
+size hand 1 7
+size hand 2 3
+zone gy 1 Swamp*2
+=== Ruin Grinder: the same offer as a trigger, two players
+players 2
+bf 0 Ruin Grinder; Swamp*3
+hand 0 Murder; Forest
+hand 1 Swamp*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Murder > Ruin Grinder
+settle
+y
+size hand 0 1
+y
+settle
+size hand 0 7
+size hand 1 7
+=== Veteran Explorer: the lands enter when all have searched
+players 3
+bf 0 Veteran Explorer; Mountain
+hand 0 Lightning Bolt
+lib 0 Forest*3
+lib 1 Island*3
+lib 2 Swamp*3
+do
+cast Lightning Bolt > Veteran Explorer
+settle
+y
+cards Forest; Forest
+ask yes-no 1
+count 0 Forest 0
+n
+ask yes-no 2
+y
+count 0 Forest 0
+cards Swamp
+settle
+count 0 Forest 2
+count 1 Island 0
+count 2 Swamp 1
+size lib 0 1
+=== Agitator Ant: the counters are put after the last choice
+players 4
+bf 0 Agitator Ant
+bf 1 Grizzly Bears; Memnite
+bf 2 Grizzly Bears
+bf 3 Grizzly Bears; Memnite
+do
+until End
+settle
+y
+ask yes-no 1
+on Agitator Ant +1/+1 0
+y
+cards Memnite
+ask yes-no 2
+on Memnite@1 +1/+1 0
+n
+y
+on Memnite@1 +1/+1 0
+cards Grizzly Bears
+settle
+on Agitator Ant +1/+1 2
+on Memnite@1 +1/+1 2
+on Grizzly Bears@2 +1/+1 0
+on Grizzly Bears@3 +1/+1 2
+=== Professor Onyx: each round the cards are discarded and the life lost after all have decided
+players 3
+bf 0 Professor Onyx !l8
+hand 1 Swamp*2; Forest
+hand 2 -
+lib 0 Island*9
+do
+act Professor Onyx#3
+settle
+ask yes-no 1
+y
+size hand 1 3
+cards Swamp
+ask yes-no 2
+size hand 1 3
+n
+ask yes-no 1
+size hand 1 2
+life 2 17
+=== Fell Beast's Shriek: the creatures are tapped together
+players 3
+bf 0 Island*3; Mountain*3
+bf 1 Grizzly Bears; Memnite
+bf 2 Grizzly Bears; Memnite
+hand 0 Fell Beast's Shriek
+do
+cast Fell Beast's Shriek
+settle
+cards Memnite
+untapped Memnite@1
+cards Grizzly Bears
+settle
+tapped Memnite@1
+tapped Grizzly Bears@2
+untapped Memnite@2
+
+=== Zagorka: the lands are created after the last player has answered
+players 3
+bf 0 Zagorka, Mother of Sanctum
+do
+until End
+settle
+y
+count 0 Sanctum 0
+y
+count 1 Sanctum 0
+n
+settle
+count 0 Sanctum 1
+count 1 Sanctum 1
+count 2 Sanctum 0
+
+=== Duskmantle Seer: every player loses life at the same time
+players 3
+bf 1 Duskmantle Seer
+lib 0 Colossal Dreadmaw*3
+lib 1 Grizzly Bears*3
+lib 2 Forest*3
+do
+until 2.Upkeep
+settle
+life 0 14
+life 1 18
+life 2 20
+size hand 0 1
+size hand 1 1
+size hand 2 1
+
+=== Wernog: an opponent who does not investigate loses life
+players 3
+bf 0 Plains; Swamp
+hand 0 Wernog, Rider's Chaplain
+do
+cast Wernog, Rider's Chaplain
+settle
+opt 0
+count 1 Clue 0
+opt 1
+settle
+count 1 Clue 1
+count 2 Clue 0
+life 1 20
+life 2 19
+count 0 Clue 2
+=== Pox Plague: everyone gives up half at once, after the last player has chosen
+players 3
+bf 0 Swamp*5
+bf 1 Grizzly Bears; Memnite
+bf 2 Grizzly Bears; Memnite
+hand 0 Pox Plague
+do
+cast Pox Plague
+settle
+life 0 10
+life 1 10
+life 2 10
+ask choose-cards 0
+cards Swamp; Swamp
+ask choose-cards 1
+count 0 Swamp 5
+cards Memnite
+ask choose-cards 2
+count 1 Memnite 1
+cards Grizzly Bears
+settle
+count 1 Memnite 0
+count 1 Grizzly Bears 1
+count 2 Memnite 1
+count 2 Grizzly Bears 0
+count 0 Swamp 3
+=== Sivriss, Nightmare Speaker: a card is milled for each opponent, never one card for all of them
+players 4
+bf 0 Sivriss, Nightmare Speaker; Memnite
+lib 0 Forest; Island; Swamp; Mountain
+do
+act Sivriss, Nightmare Speaker
+settle
+ask yes-no 1
+n
+ask yes-no 2
+y
+ask yes-no 3
+n
+settle
+life 1 20
+life 2 17
+size hand 0 2
+size lib 0 1

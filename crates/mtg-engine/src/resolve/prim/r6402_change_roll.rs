@@ -126,6 +126,7 @@ fn r6402_paid(player: PlayerId, changer: &R6402RollChanger) -> Event {
         R6402RollPay::Life(life) => Event::LifePaid {
             player,
             amount: *life,
+            beyond: 0,
         },
         R6402RollPay::RemoveCounter(counter) => Event::CountersChanged(CountersChanged {
             on: Target::Object(changer.source),

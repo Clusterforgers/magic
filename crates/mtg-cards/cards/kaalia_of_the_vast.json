@@ -40,7 +40,7 @@
                         "to": { "Battlefield": { "tapped": true } }
                       }
                     },
-                    { "JoinAttack": { "what": { "Bound": "c" }, "against": "Defending" } }
+                    { "JoinAttack": { "what": { "Bound": "c" }, "against": "Against" } }
                   ]
                 }
               }

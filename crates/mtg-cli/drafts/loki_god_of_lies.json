@@ -21,48 +21,19 @@
             "effects": [
               {
                 "Continuous": {
-                  "affected": {
-                    "Each": [
-                      { "TargetedBy": "Triggering" },
-                      { "Type": "Creature" },
-                      { "In": "Battlefield" }
-                    ]
-                  },
+                  "affected": "Against",
                   "mods": [{ "SetController": "You" }],
                   "duration": "UntilEndOfTurn"
                 }
               },
-              {
-                "If": {
-                  "condition": "YourTurn",
-                  "then": [
-                    {
-                      "Untap": {
-                        "what": {
-                          "Each": [
-                            { "TargetedBy": "Triggering" },
-                            { "Type": "Creature" },
-                            { "In": "Battlefield" }
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                }
-              },
+              { "If": { "condition": "YourTurn", "then": [{ "Untap": { "what": "Against" } }] } },
               {
                 "If": {
                   "condition": "YourTurn",
                   "then": [
                     {
                       "Continuous": {
-                        "affected": {
-                          "Each": [
-                            { "TargetedBy": "Triggering" },
-                            { "Type": "Creature" },
-                            { "In": "Battlefield" }
-                          ]
-                        },
+                        "affected": "Against",
                         "mods": [{ "AddKeyword": "Haste" }],
                         "duration": "UntilEndOfTurn"
                       }

@@ -35,7 +35,19 @@
                         "as": "entered"
                       }
                     },
-                    { "JoinAttack": { "what": { "Bound": "entered" }, "against": "Defending" } },
+                    {
+                      "JoinAttack": {
+                        "what": { "Bound": "entered" },
+                        "against": {
+                          "Union": [
+                            "Defending",
+                            {
+                              "Each": [{ "Type": "Planeswalker" }, { "ControlledBy": "Defending" }]
+                            }
+                          ]
+                        }
+                      }
+                    },
                     {
                       "DelayedTrigger": {
                         "when": { "StepBegins": { "step": "End" } },

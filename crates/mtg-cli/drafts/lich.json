@@ -22,7 +22,7 @@
         },
         {
           "Triggered": {
-            "when": { "DealsDamage": { "source": [], "to": "You" } },
+            "when": { "Batch": { "DealsDamage": { "source": [], "to": "You" } } },
             "effects": [
               {
                 "If": {

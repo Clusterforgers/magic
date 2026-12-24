@@ -358,7 +358,7 @@ pub(super) fn did_happened(
             Some(*player),
             Some(*object),
         )),
-        Event::LifePaid { player, amount } => found.push(Happened::Did {
+        Event::LifePaid { player, amount, .. } => found.push(Happened::Did {
             r113_spent: Vec::new(),
             action: Action::PaidLife,
             player: Some(*player),

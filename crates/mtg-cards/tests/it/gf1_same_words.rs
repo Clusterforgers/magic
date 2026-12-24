@@ -79,10 +79,6 @@ const SAME: &[(&str, &str)] = &[
         "choosing none is not returning one",
     ),
     (
-        "when ~ enters, sacrifice it unless it escaped.",
-        "whether it escaped does not change after it entered",
-    ),
-    (
         "when ~ enters, you may search your library for any number of cards named ~",
         "no more than there are, said or not",
     ),

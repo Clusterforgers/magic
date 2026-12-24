@@ -132,6 +132,7 @@ mod tests {
             events.push(Event::LifePaid {
                 player: ME,
                 amount: 1,
+                beyond: 0,
             });
             events.push(milled(ME, top));
         }

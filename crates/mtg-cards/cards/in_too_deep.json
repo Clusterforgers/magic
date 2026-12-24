@@ -22,7 +22,7 @@
             "affected": "Attached",
             "mods": [
               { "SetTypes": ["Artifact"] },
-              { "AddSubtype": "Clue" },
+              { "Cle2SetArtifactTypes": ["Clue"] },
               { "SetColors": [] },
               "LoseAbilities",
               {

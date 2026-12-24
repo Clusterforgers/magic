@@ -78,6 +78,7 @@ pub(super) fn searches(
         count,
         reveal,
         distinct: false,
+        differ: None,
         bind,
     };
     let (filter, count, bind) = first;
