@@ -36,12 +36,21 @@
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     grid-template-areas:
       'chip reading clock stops'
-      'steps steps steps steps'
       'question question question question'
       'quote quote quote quote'
       'choices choices choices choices'
       'answers answers answers answers';
     column-gap: 0.5rem;
+  }
+  /* The steps taken have a row only while there are any: an empty row still costs its gap. */
+  &[data-home='dock']:has(> [data-slot='prompt-steps']) {
+    grid-template-areas:
+      'chip reading clock stops'
+      'steps steps steps steps'
+      'question question question question'
+      'quote quote quote quote'
+      'choices choices choices choices'
+      'answers answers answers answers';
   }
   &[data-home='dock'] > [data-slot='asked-quote'] {
     grid-area: quote;
@@ -104,6 +113,15 @@
     height: 100%;
     padding-block: 0;
     gap: 0.25rem 0.5rem;
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas:
+      'chip clock stops stack'
+      'question question question question'
+      'reading reading reading reading'
+      'choices choices choices choices'
+      'answers answers answers answers';
+  }
+  &[data-home='bar']:has(> [data-slot='prompt-steps']) {
     grid-template-rows: auto auto auto auto 1fr auto;
     grid-template-areas:
       'chip clock stops stack'
@@ -112,6 +130,14 @@
       'reading reading reading reading'
       'choices choices choices choices'
       'answers answers answers answers';
+  }
+  /* The combat prompts are one box with the stops beside its sentence: no row or gap for what they never hold. */
+  &[data-home='bar']:has(> [data-slot='combat-bar']) {
+    grid-template-rows: auto;
+    grid-template-areas: 'chip clock stops stack';
+    & > [data-slot='combat-bar'] {
+      grid-row: 1;
+    }
   }
   &[data-home='bar'] > [data-slot='bar-stack'] {
     grid-area: stack;
@@ -226,6 +252,17 @@
  */
 [data-dock-form='short']
   .decision-home[data-home='dock']:has(> [data-slot='prompt-asker']):has(> [data-slot='prompt-meter']) {
+  grid-template-areas:
+    'chip chip clock stops'
+    'reading reading reading reading'
+    'question question question question'
+    'choices choices choices choices'
+    'answers answers answers answers';
+}
+[data-dock-form='short']
+  .decision-home[data-home='dock']:has(> [data-slot='prompt-asker']):has(> [data-slot='prompt-meter']):has(
+    > [data-slot='prompt-steps']
+  ) {
   grid-template-areas:
     'chip chip clock stops'
     'reading reading reading reading'

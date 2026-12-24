@@ -403,7 +403,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
                   names,
                 )}.${several && heldTarget !== undefined ? ` Click a player, planeswalker or battle to send ${heldCreature?.name ?? 'it'} there.` : ''}`
               : several && aim !== undefined
-                ? `Click a creature, then the player, planeswalker or battle it attacks (${names.short(aim)} until then).`
+                ? `Click a creature, then what it attacks (${names.short(aim)} until then).`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
   const cleared = selection.ids.size === required.length && missing.length === 0
 
