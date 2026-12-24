@@ -37,7 +37,7 @@
             "effects": [
               { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               { "CopyCard": { "what": { "Bound": "exiled" }, "as": "copy2" } },
-              { "CastFromZone": { "what": { "Bound": "copy2" }, "free": true, "play": true } }
+              { "CastFromZone": { "what": { "Bound": "copy2" }, "free": true } }
             ]
           }
         }

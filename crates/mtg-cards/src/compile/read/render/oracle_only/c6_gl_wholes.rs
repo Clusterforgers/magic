@@ -64,7 +64,7 @@ const C6_GL_WHOLES: [(&str, &str); 22] = [
         "When this creature enters, you may discard your hand and draw cards equal to the damage dealt to target opponent this turn.",
     ),
     (
-        r#"{"Activated":{"cost":"{X}{G}","effects":[{"Continuous":{"affected":"This","mods":[{"AddType":"Creature"},{"SetPT":{"power":"X","toughness":"X"}},{"SetColors":["Green"]},{"AddSubtype":"Hydra"}],"duration":"UntilEndOfTurn"}}]}}"#,
+        r#"{"Activated":{"cost":[{"Mana":"{X}{G}"},{"XAtLeast":1}],"effects":[{"Continuous":{"affected":"This","mods":[{"AddType":"Creature"},{"SetPT":{"power":"X","toughness":"X"}},{"SetColors":["Green"]},{"AddSubtype":"Hydra"}],"duration":"UntilEndOfTurn"}}]}}"#,
         "{X}{G}: Until end of turn, this land becomes an X/X green Hydra creature. It's still a land. X can't be 0.",
     ),
     (

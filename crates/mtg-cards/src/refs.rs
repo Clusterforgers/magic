@@ -777,7 +777,7 @@ pub enum Pred {
     BandedWith(Ref),
     /// Is a creature blocking one of the creatures the reference names.
     Blocks(Ref),
-    /// Is a target of one of the spells or abilities on the stack the reference names.
+    /// Is a target of one of the spells or abilities the reference names: on the stack, or as a spell last was there.
     TargetedBy(Ref),
     /// Is an activated or triggered ability on the stack whose source matches the selector, as the source is now or, once
     /// it has left its zone, as it last existed ("activated ability from an artifact source", CR 113.7a).

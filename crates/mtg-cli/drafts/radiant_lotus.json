@@ -17,9 +17,54 @@
             "targets": [{ "what": "Player" }],
             "effects": [
               {
-                "AddMana": {
-                  "who": { "Target": 0 },
-                  "mana": { "AnyColor": { "Times": { "by": 3, "of": "X" } } }
+                "OneOf": {
+                  "options": [
+                    [
+                      {
+                        "AddMana": {
+                          "who": { "Target": 0 },
+                          "mana": { "Fixed": ["White", "White", "White"] },
+                          "times": "X"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "AddMana": {
+                          "who": { "Target": 0 },
+                          "mana": { "Fixed": ["Blue", "Blue", "Blue"] },
+                          "times": "X"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "AddMana": {
+                          "who": { "Target": 0 },
+                          "mana": { "Fixed": ["Black", "Black", "Black"] },
+                          "times": "X"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "AddMana": {
+                          "who": { "Target": 0 },
+                          "mana": { "Fixed": ["Red", "Red", "Red"] },
+                          "times": "X"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "AddMana": {
+                          "who": { "Target": 0 },
+                          "mana": { "Fixed": ["Green", "Green", "Green"] },
+                          "times": "X"
+                        }
+                      }
+                    ]
+                  ]
                 }
               }
             ]

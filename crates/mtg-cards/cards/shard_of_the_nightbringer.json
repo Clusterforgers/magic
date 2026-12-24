@@ -24,7 +24,7 @@
                   "amount": { "Half": { "of": { "Life": { "Target": 0 } }, "up": true } }
                 }
               },
-              { "GainLife": { "amount": 0 } }
+              { "GainLife": { "amount": "LifeLostThisWay" } }
             ]
           }
         }

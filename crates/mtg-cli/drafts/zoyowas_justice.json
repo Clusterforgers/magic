@@ -63,6 +63,7 @@
               {
                 "Performed": {
                   "action": "Discovered",
+                  "who": { "Bound": "owner" },
                   "card": { "Bound": "found" },
                   "value": { "Remembered": { "on": "This", "slot": "remembered_number" } }
                 }

@@ -54,15 +54,12 @@
               {
                 "Move": {
                   "what": "Triggering",
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddSubtype": "Spirit" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Spirit" }],
+                      "under": "You"
+                    }
+                  }
                 }
               }
             ]

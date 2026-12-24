@@ -103,6 +103,7 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
     let mana = modifiers::apply(ctx, choices, mana);
     let mana = c9_emerge_reduce::c9_emerge_reduce(ctx, choices, mana);
     let mana = r301_offering_reduce(ctx, choices, mana);
+    let mana = modifiers::raised_to_least(ctx, choices, mana);
     // "Spend only mana of the chosen color to activate this ability" colors the total.
     let mana = match (ctx.what, ctx.ability, mana) {
         (What::Ability(address), Some(Ability::Activated { cost, .. }), Some(mana)) => Some(

@@ -414,12 +414,18 @@ fn next_spell(what: &Selector, benefit: &SpellBenefit, duration: &Duration) -> V
 fn next_spells(first: &Effect, second: &Effect) -> Vec<String> {
     let (
         Effect::Rule {
-            rule: GameRule::NextSpell { what: one, benefit },
+            rule:
+                GameRule::NextSpell {
+                    who: Ref::You,
+                    what: one,
+                    benefit,
+                },
             duration,
         },
         Effect::Rule {
             rule:
                 GameRule::NextSpell {
+                    who: Ref::You,
                     what: other,
                     benefit: same,
                 },
@@ -508,7 +514,11 @@ fn rule_sentences(said: &Said, effect: &Effect) -> Vec<String> {
             .into_iter()
             .map(|(subject, _)| format!("{subject} can't be regenerated this turn"))
             .collect(),
-        GameRule::NextSpell { what, benefit } => next_spell(what, benefit, duration),
+        GameRule::NextSpell {
+            who: Ref::You,
+            what,
+            benefit,
+        } => next_spell(what, benefit, duration),
         GameRule::PlayersHave { who, keyword } => players_gain(who, keyword, duration),
         GameRule::Cant {
             who: Ref::EachPlayer,

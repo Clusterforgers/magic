@@ -9,7 +9,9 @@ use mtg_core::mana::ManaType;
 use super::{unsupported, wrong_effect};
 use crate::choose::{ChoiceOption, OptionChooser, Optioned, pick_options};
 use crate::events::Event;
-use crate::mana_kinds::{colors_among, devotion_lists, identity_types, producible_types};
+use crate::mana_kinds::{
+    colors_among, devotion_lists, identity_types, paid_types, producible_types,
+};
 use crate::object::{Chosen, GameObject, PermanentState};
 use crate::resolve::{Cx, ResolveError, Run};
 
@@ -320,6 +322,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             [player] => (identity_types(state, *player), *each),
             _ => return unsupported("Effect.AddMana.CommanderIdentity.Players"),
         },
+        Produce::ProducedBy {
+            among,
+            count,
+            colorless,
+        } if crate::mana_ability::r120_names_paid(among) => {
+            (paid_types(&cx.scope, *colorless), *count)
+        }
         Produce::ProducedBy {
             among,
             count,

@@ -68,19 +68,40 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         (_, other) => other.clone(),
     };
     let duration = crate::effects::r109_mark_duration(state, &duration);
-    let created = Event::RuleCreated {
-        effect: Box::new(RuleEffect {
-            id: EffectId(state.next_effect),
-            rule,
-            turn: crate::effects::began_turn(state, &duration, controller),
-            duration,
-            source: Some(cx.scope.source),
-            controller,
-        }),
-    };
-    Ok(Run::events(
-        std::iter::once(created).chain(airbent).collect(),
-    ))
+    let holders = clread8_holders(cx, &wanted, &duration, controller)?;
+    let created = holders
+        .into_iter()
+        .zip(state.next_effect..)
+        .map(|(controller, id)| Event::RuleCreated {
+            effect: Box::new(RuleEffect {
+                id: EffectId(id),
+                rule: rule.clone(),
+                turn: crate::effects::began_turn(state, &duration, controller),
+                duration: duration.clone(),
+                source: Some(cx.scope.source),
+                controller,
+            }),
+        });
+    Ok(Run::events(created.chain(airbent).collect()))
+}
+
+/// The players the rule is begun for, one rule each: the players whose next spell a `NextSpell` rule is about, and
+/// `controller` for any other rule.
+fn clread8_holders(
+    cx: &Cx<'_>,
+    wanted: &GameRule,
+    duration: &Duration,
+    controller: PlayerId,
+) -> Result<Vec<PlayerId>, ResolveError> {
+    match wanted {
+        GameRule::NextSpell { who, .. } if !who.is_you() => {
+            if *duration != Duration::UntilEndOfTurn {
+                return Err(ResolveError::Unsupported("Rule.NextSpell.who.Duration"));
+            }
+            cx.scope.players(who)
+        }
+        _ => Ok(vec![controller]),
+    }
 }
 
 /// The player the rule is begun for: `begun_for` (the resolving controller, or the player of `UntilTheirNextTurn`), or for

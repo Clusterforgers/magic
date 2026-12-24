@@ -578,8 +578,9 @@ fn spell_cast(
         )));
     }
     expect_in(state, object, from)?;
-    let (uncounterable, resolves) = crate::rules::spend_next_spells(state, player, object);
+    // Read before the cast spends the rule about the next spell.
     let r112_gained = crate::r112_spells_gain::r112_gained_as_cast(state, player, object);
+    let (uncounterable, resolves) = crate::rules::spend_next_spells(state, player, object);
     // Read before the tally below closes a permission that works once each turn.
     let riders = crate::rules::r401_cast_riders(state, player, object, from, choices.way);
     note_permission_used(state, player, object, from, choices.way);

@@ -43,27 +43,24 @@
                             },
                             "then": [
                               { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
-                            ]
-                          }
-                        },
-                        {
-                          "Move": {
-                            "what": { "Target": 0 },
-                            "to": { "Battlefield": {} },
-                            "as": "moved"
-                          }
-                        },
-                        {
-                          "Continuous": {
-                            "affected": { "Bound": "moved" },
-                            "mods": [
-                              { "SetPT": { "power": 3, "toughness": 3 } },
-                              { "AddType": "Artifact" },
-                              { "AddType": "Creature" },
-                              { "AddSubtype": "Robot" },
-                              { "AddKeyword": "Flying" }
                             ],
-                            "duration": "Forever"
+                            "otherwise": [
+                              {
+                                "Move": {
+                                  "what": { "Target": 0 },
+                                  "to": {
+                                    "R6502BattlefieldAs": {
+                                      "becomes": [
+                                        { "SetPT": { "power": 3, "toughness": 3 } },
+                                        { "AddType": "Creature" },
+                                        { "AddSubtype": "Robot" },
+                                        { "AddKeyword": "Flying" }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
                           }
                         }
                       ]

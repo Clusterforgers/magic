@@ -2545,7 +2545,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
                 limit: permission.limit,
             }
         }
-        GameRule::NextSpell { what, benefit } => next_spell(scope, what, benefit)?,
+        GameRule::NextSpell { what, benefit, .. } => next_spell(scope, what, benefit)?,
         GameRule::R112SpellsGain { what, keyword } => Rule::R112SpellsGain {
             what: what.clone(),
             keyword: keyword.clone(),
@@ -3306,7 +3306,14 @@ pub(crate) fn fold_created(state: &mut GameState, effect: &RuleEffect) -> Result
     }
     // A keyword the spells gain as they are cast may trigger on that cast (cascade): its triggers are watched on the
     // stack from now on.
-    if matches!(effect.rule, Rule::R112SpellsGain { .. }) {
+    if matches!(
+        effect.rule,
+        Rule::R112SpellsGain { .. }
+            | Rule::NextSpell {
+                benefit: mtg_cards::modify::SpellBenefit::Keyword(_),
+                ..
+            }
+    ) {
         state.possible.elsewhere = true;
         state.triggers_possible = true;
         state.statics_possible = true;
@@ -4388,6 +4395,16 @@ pub(crate) type LimitKey = (ObjectRef, ObjectRef, u64);
 /// The permissions to cast cards in force: the one place a cast reads them (`ways`).
 pub(crate) fn cast_permissions(state: &GameState) -> &[Cast] {
     &state.rules().casts
+}
+
+/// Whether `events` may use up a permission that works once each turn: a cast or land play while one is in force. The use
+/// is judged by the state before it (`Action::R8002UsedPermission`), which only then is kept.
+pub(crate) fn may_use_once_permission(state: &GameState, events: &[crate::events::Event]) -> bool {
+    use crate::events::Event;
+    events
+        .iter()
+        .any(|event| matches!(event, Event::SpellCast { .. } | Event::LandPlayed { .. }))
+        && cast_permissions(state).iter().any(|cast| cast.once)
 }
 
 /// The source and key of the limited permission a cast or land play of `card` by `player` from `from` uses up: the first

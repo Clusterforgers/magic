@@ -61,6 +61,23 @@ fn activated_on_stack(
     })
 }
 
+/// The use of a permission that works once each turn, by the cast or land play of the card `object` for `way`, judged where
+/// the card was before; its object is the permission's source.
+fn used_permission(
+    pre: &GameState,
+    player: PlayerId,
+    object: ObjectId,
+    way: Option<mtg_cards::value::CastWay>,
+) -> Option<Happened> {
+    let from = pre.object(object)?.zone();
+    let source = crate::rules::c11b_once_source(pre, player, object, from, way)?;
+    Some(did(
+        Action::R8002UsedPermission,
+        Some(player),
+        Some(source.id),
+    ))
+}
+
 /// The loyalty counters a loyalty ability's cost removed: its fixed minus, or the X it was activated with; 0 for a plus
 /// or zero cost and any other ability.
 fn r5508_loyalty_removed(
@@ -200,7 +217,13 @@ pub(super) fn did_happened(
         }
         Event::LandPlayed { player, object, .. } => {
             found.push(did(Action::PlayedLand, Some(*player), Some(*object)));
+            found.extend(used_permission(pre, *player, *object, None));
         }
+        Event::SpellCast {
+            player,
+            object,
+            choices,
+        } => found.extend(used_permission(pre, *player, *object, choices.way)),
         Event::Transformed { object, .. } => found.push(of(Action::Transformed, *object)),
         Event::Flipped { object } => found.push(of(Action::Flipped, *object)),
         Event::Unattached { object } => found.push(of(Action::Unattached, *object)),

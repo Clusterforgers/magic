@@ -466,7 +466,8 @@ pub enum Ability {
         /// targets announced; before they are, while some object in play matches. Abilities only.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         targeting: Option<Selector>,
-        /// A reduction never takes the cost below this much mana (the cost itself when it is already less).
+        /// A reduction never takes the cost below this much mana (the cost itself when it is already less); an increase
+        /// raises the total to this much once every other change is made ("costs three mana to cast").
         #[serde(default, skip_serializing_if = "is_zero")]
         least: u32,
         /// Life the caster pays besides the mana, each time, with the other parts of the cost ("cost an additional 3 life

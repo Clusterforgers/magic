@@ -20,26 +20,23 @@
                       { "In": "Graveyard" }
                     ]
                   },
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "cards"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Arrived": { "of": { "Bound": "cards" }, "zone": "Battlefield" } },
-                  "mods": [
-                    { "SetTypes": ["Artifact"] },
-                    { "AddSubtype": "Food" },
-                    {
-                      "GrantAbility": {
-                        "Activated": {
-                          "cost": [{ "Mana": "{2}" }, "Tap", "SacrificeSelf"],
-                          "effects": [{ "GainLife": { "amount": 3 } }]
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [
+                        { "SetTypes": ["Artifact"] },
+                        { "AddSubtype": "Food" },
+                        {
+                          "GrantAbility": {
+                            "Activated": {
+                              "cost": [{ "Mana": "{2}" }, "Tap", "SacrificeSelf"],
+                              "effects": [{ "GainLife": { "amount": 3 } }]
+                            }
+                          }
                         }
-                      }
+                      ],
+                      "under": "You"
                     }
-                  ],
-                  "duration": "Forever"
+                  }
                 }
               }
             ]

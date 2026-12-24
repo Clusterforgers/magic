@@ -39,9 +39,7 @@
                     ]
                   },
                   "as": "card",
-                  "effects": [
-                    { "CastFromZone": { "what": { "Bound": "card" }, "free": true, "play": true } }
-                  ]
+                  "effects": [{ "CastFromZone": { "what": { "Bound": "card" }, "free": true } }]
                 }
               }
             ]

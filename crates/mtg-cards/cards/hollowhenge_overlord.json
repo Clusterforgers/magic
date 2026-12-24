@@ -26,19 +26,8 @@
                   },
                   "count": {
                     "Count": [
-                      {
-                        "AnyOf": [
-                          {
-                            "Not": {
-                              "AnyOf": [
-                                { "Not": { "Type": "Creature" } },
-                                { "Not": { "Subtype": "Wolf" } }
-                              ]
-                            }
-                          },
-                          { "Subtype": "Werewolf" }
-                        ]
-                      },
+                      { "Type": "Creature" },
+                      { "AnyOf": [{ "Subtype": "Wolf" }, { "Subtype": "Werewolf" }] },
                       { "ControlledBy": "You" }
                     ]
                   }

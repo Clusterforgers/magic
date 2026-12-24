@@ -53,7 +53,7 @@
                   "as": "picked"
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true, "play": true } }
+              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
             ]
           }
         }

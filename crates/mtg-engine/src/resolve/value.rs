@@ -202,6 +202,8 @@ pub(super) struct Seen<'a> {
     /// Its power and toughness after the layers that set them, where the layers have worked them out: else it is the
     /// printed ones.
     base_pt: Option<(Option<i32>, Option<i32>)>,
+    /// The snapshot it is read from once it is another object: what was spent to cast it is only held there.
+    shot: Option<&'a crate::snapshot::Snapshot>,
 }
 
 /// The counters of an object that was seen.
@@ -1198,6 +1200,9 @@ impl<'a> Scope<'a> {
             let counters = object
                 .permanent()
                 .map_or(Counted::Card(&object.card_counters), Counted::Live);
+            let suspected = object
+                .permanent()
+                .is_some_and(crate::object::PermanentState::suspected);
             if let Some(view) = self.layered {
                 return Some(match view.get(object.id()) {
                     Some(held) => Seen {
@@ -1211,10 +1216,9 @@ impl<'a> Scope<'a> {
                         keywords: Some(&held.keywords),
                         counters,
                         x: stacked_x(object),
-                        suspected: object
-                            .permanent()
-                            .is_some_and(crate::object::PermanentState::suspected),
+                        suspected,
                         base_pt: Some(held.base_pt),
+                        shot: None,
                     },
                     None => Seen {
                         owner: object.owner(),
@@ -1227,10 +1231,9 @@ impl<'a> Scope<'a> {
                         keywords: None,
                         counters,
                         x: stacked_x(object),
-                        suspected: object
-                            .permanent()
-                            .is_some_and(crate::object::PermanentState::suspected),
+                        suspected,
                         base_pt: None,
+                        shot: None,
                     },
                 });
             }
@@ -1250,14 +1253,13 @@ impl<'a> Scope<'a> {
                 keywords: None,
                 counters,
                 x: stacked_x(object),
-                suspected: object
-                    .permanent()
-                    .is_some_and(crate::object::PermanentState::suspected),
+                suspected,
                 base_pt: self
                     .state
                     .layers()
                     .get(object.id())
                     .map(|held| held.base_pt),
+                shot: None,
             });
         }
         let shot = self
@@ -1282,6 +1284,7 @@ impl<'a> Scope<'a> {
             },
             suspected: shot.suspected,
             base_pt: None,
+            shot: Some(shot),
         })
     }
 
@@ -1312,6 +1315,7 @@ impl<'a> Scope<'a> {
                 .permanent()
                 .is_some_and(crate::object::PermanentState::suspected),
             base_pt: Some(held.base_pt),
+            shot: None,
         };
         for pred in &selector.0 {
             if !self.pred(pred, object.reference(), &seen)? {
@@ -1851,7 +1855,7 @@ impl<'a> Scope<'a> {
     /// The objects the cost picked, in the order of its parts: one the cost took out of its zone is theobject it was
     /// (`Choices.cost_shots` holds how it was), any other the object it is now. A copy of a spell paid nothing and names
     /// what the original's cost took.
-    fn paid(&self) -> Vec<Target> {
+    pub(crate) fn paid(&self) -> Vec<Target> {
         let shots = self.choices.cost_shots();
         let named = |id: ObjectId| {
             shots
@@ -2932,6 +2936,13 @@ impl<'a> Scope<'a> {
             .map(|card| seen.chars.name_for(&card.card().name))
     }
 
+    /// The mana spent to cast the object: as it was once it is another object, else as it remembers it.
+    fn spent_on<'s>(seen: &'s Seen<'_>) -> Option<&'s [ManaType]> {
+        seen.shot
+            .map(|shot| shot.spent.as_slice())
+            .or_else(|| seen.card.map(GameObject::mana_spent))
+    }
+
     pub(super) fn stat(seen: &Seen<'_>, stat: StatKind) -> Option<i64> {
         match stat {
             // Without the state, the number it stations with is its power; `r6500_station_value` reads the rule.
@@ -2947,9 +2958,9 @@ impl<'a> Scope<'a> {
                 .base_pt
                 .map_or_else(|| seen.card.and_then(|c| c.card().toughness), |base| base.1)
                 .map(i64::from),
-            StatKind::ManaSpent => seen
-                .card
-                .and_then(|c| i64::try_from(c.mana_spent().len()).ok()),
+            StatKind::ManaSpent => {
+                Self::spent_on(seen).and_then(|spent| i64::try_from(spent.len()).ok())
+            }
             StatKind::Kicks => Self::fe1a_cast_object(seen).and_then(|card| {
                 i64::try_from(payments(
                     card.card(),
@@ -2958,9 +2969,9 @@ impl<'a> Scope<'a> {
                 ))
                 .ok()
             }),
-            StatKind::ColorsSpent => seen
-                .card
-                .and_then(|c| i64::try_from(colors_among(c.mana_spent())).ok()),
+            StatKind::ColorsSpent => {
+                Self::spent_on(seen).and_then(|spent| i64::try_from(colors_among(spent)).ok())
+            }
             StatKind::ColoredManaSymbols => seen
                 .card
                 .filter(|card| card.face_down().is_none())
@@ -2976,8 +2987,10 @@ impl<'a> Scope<'a> {
                 }),
             StatKind::R107GenericMana => r107_generic_mana(seen),
             StatKind::TreasureManaSpent | StatKind::ArtifactManaSpent => seen
-                .card
-                .map(|c| r5511_spent_from(c.mana_spent_from(), stat)),
+                .shot
+                .map(|shot| shot.spent_from.as_slice())
+                .or_else(|| seen.card.map(GameObject::mana_spent_from))
+                .map(|from| r5511_spent_from(from, stat)),
             // A spell on the stack counts the X it was cast with for each {X} of its cost (CR 202.3e).
             StatKind::ManaValue => seen
                 .card

@@ -172,7 +172,7 @@ pub(crate) fn split(made: &[ManaType]) -> Option<(ManaType, u32, Vec<ManaType>)>
 }
 
 /// Whether `among` names the permanent the cost takes (`Is(Paid)`): "any type that land could produce".
-fn r120_names_paid(among: &mtg_cards::refs::Selector) -> bool {
+pub(crate) fn r120_names_paid(among: &mtg_cards::refs::Selector) -> bool {
     among
         .0
         .iter()

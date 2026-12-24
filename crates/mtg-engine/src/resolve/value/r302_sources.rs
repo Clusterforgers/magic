@@ -46,6 +46,7 @@ impl Scope<'_> {
             x: 0,
             suspected: shot.suspected,
             base_pt: None,
+            shot: Some(shot),
         };
         for pred in &sources.0 {
             if !self.pred(pred, shot.reference(), &as_it_was)? {

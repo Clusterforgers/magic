@@ -1,10 +1,12 @@
 //! "As you cast spells from your hand this turn, they gain cascade." (`Rule::R112SpellsGain`): a spell its controller
-//! casts that the rule's selector picks, judged where it is cast from, gains the keyword as it is cast. The effect names
+//! casts that the rule's selector picks, judged where it is cast from, gains the keyword as it is cast, and so does the
+//! next spell of a `Rule::NextSpell` whose benefit is a keyword ("the next spell you cast has cascade"). The effect names
 //! the spell itself (CR 611.2c), so the keyword stays while the spell is on the stack and a keyword that triggers on
 //! the cast (cascade, CR 702.85a) triggers.
 
 use crate::effects::{Duration, Modification};
 use mtg_cards::keyword::Keyword;
+use mtg_cards::modify::SpellBenefit;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use crate::effects::{ContinuousEffect, Selector};
@@ -28,12 +30,20 @@ pub(crate) fn r112_gained_as_cast(
         .rule_effects
         .iter()
         .filter_map(|effect| {
-            let Rule::R112SpellsGain { what, keyword } = &effect.rule else {
-                return None;
-            };
             // The card is judged where it is cast from, before it moves: a selector naming a hand reads the hand.
             let scope =
                 Scope::announcing(state, effect.controller, effect.source.unwrap_or(target));
+            let (what, keyword, scope) = match &effect.rule {
+                Rule::R112SpellsGain { what, keyword } => (what, keyword, scope),
+                Rule::NextSpell {
+                    what,
+                    benefit: SpellBenefit::Keyword(keyword),
+                } => {
+                    let casting = Some((spell, player));
+                    (what, keyword, Scope { casting, ..scope })
+                }
+                _ => return None,
+            };
             (effect.controller == player
                 && (what.is_empty() || scope.selects(what, target).unwrap_or(false)))
             .then(|| (keyword.clone(), effect.source))

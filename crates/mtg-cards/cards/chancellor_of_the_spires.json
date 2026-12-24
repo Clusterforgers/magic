@@ -22,13 +22,13 @@
                 "what": {
                   "Object": [
                     { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                    { "OwnedBy": "Opponents" },
-                    { "In": "Graveyard" }
+                    { "In": "Graveyard" },
+                    { "OwnedBy": "Opponents" }
                   ]
                 }
               }
             ],
-            "effects": [{ "CastFromZone": { "what": { "Target": 0 }, "free": true, "play": true } }]
+            "effects": [{ "CastFromZone": { "what": { "Target": 0 }, "free": true } }]
           }
         }
       ]

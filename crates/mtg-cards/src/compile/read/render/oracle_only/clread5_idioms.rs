@@ -48,7 +48,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 }
 
 /// Runs `change` on every object of the JSON that has the key alone, until it makes one change.
-fn first_step(value: &mut Value, key: &str, change: &mut dyn FnMut(&mut Value) -> bool) -> bool {
+pub(super) fn first_step(
+    value: &mut Value,
+    key: &str,
+    change: &mut dyn FnMut(&mut Value) -> bool,
+) -> bool {
     match value {
         Value::Array(all) => all.iter_mut().any(|each| first_step(each, key, change)),
         Value::Object(map) => {
@@ -65,7 +69,7 @@ fn first_step(value: &mut Value, key: &str, change: &mut dyn FnMut(&mut Value) -
 }
 
 /// How many times the key stands in the JSON.
-fn times(value: &Value, key: &str) -> usize {
+pub(super) fn times(value: &Value, key: &str) -> usize {
     match value {
         Value::Array(all) => all.iter().map(|each| times(each, key)).sum(),
         Value::Object(map) => {

@@ -1645,10 +1645,14 @@ pub enum GameRule {
         /// The way of casting it holds for.
         way: crate::value::CastWay,
     },
-    /// The next spell the rule's controller casts that `what` selects gets the benefit, and the rule ends with that cast
-    /// ("the next creature spell you cast this turn costs {1} less"); with the duration `UntilEndOfTurn` it also ends with
-    /// the turn. `what` names the cards, not the stack object (no `Spell`).
+    /// The next spell `who` casts that `what` selects gets the benefit, and the rule ends with that cast ("the next
+    /// creature spell you cast this turn costs {1} less"); with the duration `UntilEndOfTurn` it also ends with the turn.
+    /// `what` names the cards, not the stack object (no `Spell`).
     NextSpell {
+        /// Whose next spell it is, named as the rule begins: "you" when absent, each for themselves when several
+        /// ("the next spell they cast this turn has cascade").
+        #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
+        who: Ref,
         /// The cards the cast must match.
         #[serde(default, skip_serializing_if = "Selector::is_empty")]
         what: Selector,

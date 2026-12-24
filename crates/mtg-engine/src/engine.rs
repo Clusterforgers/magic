@@ -1136,8 +1136,12 @@ impl Engine {
         }
         // A batch that brings in the first thing that can trigger (a token, a granted ability) is watched too.
         let watching = self.state.watches() || triggers::introduces(&events);
-        let before = (watching && !open && !was_open && triggers::needs_before(&events))
-            .then(|| self.state.clone());
+        let looks_back = watching
+            && !open
+            && !was_open
+            && (triggers::needs_before(&events)
+                || crate::rules::may_use_once_permission(&self.state, &events));
+        let before = looks_back.then(|| self.state.clone());
         let start = self.events.len();
         let mut fresh = crate::batch_ids::FreshIds::default();
         for event in events {

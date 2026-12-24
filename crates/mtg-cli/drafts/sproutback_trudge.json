@@ -27,7 +27,7 @@
               }
             },
             "from": "Graveyard",
-            "effects": [{ "CastFromZone": { "what": "This", "play": true } }]
+            "effects": [{ "CastFromZone": { "what": "This" } }]
           }
         }
       ]

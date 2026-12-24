@@ -9,23 +9,27 @@
       "abilities": [
         { "Keyword": "Flying" },
         {
-          "Rule": {
-            "rule": {
-              "Cant": {
-                "who": "Opponents",
-                "action": {
-                  "Attack": {
-                    "unless": {
-                      "Compare": {
-                        "left": { "Tallied": { "who": "You", "what": "SpellsCast" } },
-                        "op": "Eq",
-                        "right": 0
+          "Static": {
+            "affected": {
+              "Each": [
+                { "Type": "Creature" },
+                {
+                  "ControlledBy": {
+                    "PlayersWhere": {
+                      "who": "Opponents",
+                      "test": {
+                        "Compare": {
+                          "left": { "Tallied": { "who": "You", "what": "SpellsCast" } },
+                          "op": "Ge",
+                          "right": 1
+                        }
                       }
                     }
                   }
                 }
-              }
-            }
+              ]
+            },
+            "mods": ["CantAttack"]
           }
         },
         {

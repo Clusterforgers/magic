@@ -427,6 +427,7 @@ pub(crate) fn modified(
         less,
         colored,
         floor,
+        total,
         ..
     }) = changes(state, player, spell, specs, choices, judging)
     else {
@@ -449,13 +450,46 @@ pub(crate) fn modified(
     } else {
         Some(joined(mana.unwrap_or(ManaCost::ZERO), &more))
     };
-    match mana {
+    let mana = match mana {
         Some(cost) if !less.symbols().is_empty() || !colored.symbols().is_empty() => {
             let taken = reduced(&reduced_colored(&cost, &colored), &less);
             Some(floored(&cost, taken, floor))
         }
         other => other,
+    };
+    raised(mana, total)
+}
+
+/// `mana` raised with generic mana to `total` when it is less, a spell cast for no mana too ("Each spell that would cost
+/// less than three mana to cast costs three mana to cast").
+fn raised(mana: Option<ManaCost>, total: u32) -> Option<ManaCost> {
+    let short = total.saturating_sub(mana.as_ref().map_or(0, ManaCost::mana_value));
+    if short == 0 {
+        return mana;
     }
+    Some(
+        mana.unwrap_or(ManaCost::ZERO)
+            .with(ManaSymbol::Generic(short)),
+    )
+}
+
+/// `mana` of the spell `ctx` announces raised to the least total a modifier asks for, once every other change is made.
+pub(super) fn raised_to_least(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    mana: Option<ManaCost>,
+) -> Option<ManaCost> {
+    let What::Spell(spell) = ctx.what else {
+        return mana;
+    };
+    if !ctx.state.possible.costs {
+        return mana;
+    }
+    let specs = targets::specs(ctx, choices);
+    let judging = (choices.targets.len() < specs.len()).then_some(specs.as_slice());
+    let total =
+        changes(ctx.state, ctx.player, *spell, &specs, choices, judging).map_or(0, |all| all.total);
+    raised(mana, total)
 }
 
 /// The life the cost modifiers that apply to the spell add to its cost ("cost an additional 3 life to cast"), read with
@@ -485,6 +519,8 @@ struct Changes {
     colored: ManaCost,
     /// The least mana the reductions leave.
     floor: u32,
+    /// The least mana the total is, whatever else changes it.
+    total: u32,
     /// The life the increases add.
     life: u32,
 }
@@ -501,7 +537,7 @@ fn changes(
 ) -> Option<Changes> {
     let (mut more, mut less, mut floor) = (ManaCost::ZERO, ManaCost::ZERO, 0u32);
     let mut colored = ManaCost::ZERO;
-    let mut life = 0u32;
+    let (mut life, mut total) = (0u32, 0u32);
     each_change(
         state,
         player,
@@ -513,6 +549,7 @@ fn changes(
             CostChange::Increase => {
                 more = joined(std::mem::replace(&mut more, ManaCost::ZERO), &part);
                 life = life.saturating_add(each);
+                total = total.max(least);
             }
             CostChange::Reduce | CostChange::R122ReduceOrGeneric => {
                 floor = floor.max(least);
@@ -529,6 +566,7 @@ fn changes(
         less,
         colored,
         floor,
+        total,
         life,
     })
 }
@@ -585,7 +623,7 @@ pub fn cost_changes_by_source(
 }
 
 /// Calls `found` with each modifier that applies to `spell`, which `player` casts with `choices` announced: what it does,
-/// the mana it changes the cost by, the least mana a reduction leaves and the life an increase adds. `None` when the
+/// the mana it changes the cost by, the least mana a reduction leaves or an increase asks for and the life an increase adds. `None` when the
 /// spell is gone.
 fn each_change(
     state: &GameState,

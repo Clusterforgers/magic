@@ -7904,7 +7904,8 @@ impl Walker<'_> {
             GameRule::NoLegendRuleFor(what) | GameRule::AbilitiesAsThoughHaste(what) => {
                 self.at(tag, |w| w.selector(what));
             }
-            GameRule::NextSpell { what, benefit } => {
+            GameRule::NextSpell { who, what, benefit } => {
+                self.at(tag, |w| w.at("who", |w| w.reference(who, Kind::Player)));
                 self.at(tag, |w| w.at("what", |w| w.selector(what)));
                 self.r109_next_spell_benefit(benefit);
             }

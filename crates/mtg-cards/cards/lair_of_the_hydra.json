@@ -28,7 +28,7 @@
         },
         {
           "Activated": {
-            "cost": "{X}{G}",
+            "cost": [{ "Mana": "{X}{G}" }, { "XAtLeast": 1 }],
             "effects": [
               {
                 "Continuous": {

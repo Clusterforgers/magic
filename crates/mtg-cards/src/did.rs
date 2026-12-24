@@ -181,6 +181,9 @@ pub enum Action {
     /// A player lost control of a permanent (CR 613.1b): another player gained control of it, or it left the battlefield (the
     /// Khârn the Betrayer ruling); the player is the one who controlled it, `what` the permanent, judged as it was before.
     R112LostControl,
+    /// A player played a land or cast a spell through a permission that works once each turn ("once each turn, you may play
+    /// a card exiled with this. When you do, ..."); `what` is the permission's source, never the card.
+    R8002UsedPermission,
 }
 
 impl Action {
@@ -333,6 +336,10 @@ impl Action {
             Action::R112LostControl => (
                 "lose control of a permanent",
                 "loses control of a permanent",
+            ),
+            Action::R8002UsedPermission => (
+                "play a card with a permission that works once each turn",
+                "plays a card with a permission that works once each turn",
             ),
             Action::ControlTakenByOpponent => (
                 "have an opponent gain control of a permanent from you",

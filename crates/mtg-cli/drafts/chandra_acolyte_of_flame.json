@@ -50,7 +50,7 @@
                 "Continuous": {
                   "affected": { "Bound": "token" },
                   "mods": [{ "AddKeyword": "Haste" }],
-                  "duration": "UntilEndOfTurn"
+                  "duration": "Forever"
                 }
               },
               {
