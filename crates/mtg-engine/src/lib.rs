@@ -73,6 +73,7 @@ mod mana_sources_tests;
 mod mana_takes;
 mod mp1_given_costs;
 mod mp1_ways_anywhere;
+mod mp3_entering_counters;
 mod mulligan;
 mod parts;
 mod permit_costs;

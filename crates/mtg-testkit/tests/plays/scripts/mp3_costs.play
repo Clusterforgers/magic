@@ -1,0 +1,315 @@
+=== Increases first, then reductions, then Trinisphere: a Shock costs three whatever is in play
+players 4
+bf 0 Mountain*6; Trinisphere; Ruby Medallion*2
+hand 0 Shock; Goblin Piker; Colossal Dreadmaw
+do
+cast Shock > p1
+taps 0 3
+settle
+cast Goblin Piker
+taps 0 6
+=== Trinisphere counts after the increase, and an alternative cost of nothing is three
+players 4
+bf 0 Mountain*6; Trinisphere; Sphere of Resistance
+hand 0 Shock; Lightning Bolt; Ornithopter
+do
+cast Shock > p1
+taps 0 3
+resolve
+cast Ornithopter
+taps 0 6
+=== Trinisphere tapped does nothing
+players 4
+bf 0 Mountain*2; Trinisphere !t
+hand 0 Shock
+do
+cast Shock > p1
+taps 0 1
+=== A reduction takes generic mana alone, and never goes below the colored part
+players 4
+bf 0 Mountain*4; Ruby Medallion*3
+hand 0 Shock; Hill Giant
+do
+cast Shock > p1
+taps 0 1
+settle
+cast Hill Giant
+taps 0 2
+=== Increase and reduction together: Thalia adds one, the Electromancer takes it off
+players 4
+bf 0 Mountain*3; Island; Goblin Electromancer
+bf 1 Thalia, Guardian of Thraben
+hand 0 Shock; Hill Giant; Divination
+do
+cast Shock > p1
+taps 0 1
+settle
+cast Divination
+taps 0 4
+=== Thalia taxes her own controller, and no creature spell
+players 4
+bf 0 Thalia, Guardian of Thraben; Mountain*4
+hand 0 Shock; Goblin Piker
+do
+cast Shock > p1
+taps 0 2
+settle
+cast Goblin Piker
+taps 0 4
+=== Grand Arbiter: a white and blue spell is reduced twice; the opponents pay one more
+players 4
+bf 0 Grand Arbiter Augustin IV; Island*2; Plains*2
+bf 1 Mountain*2
+hand 0 Azorius Guildmage
+hand 1 Shock
+do
+cast Azorius Guildmage
+taps 0 2
+settle
+pass
+cast Shock > p2
+taps 1 2
+=== Grand Arbiter: Supreme Verdict costs two less
+players 4
+bf 0 Grand Arbiter Augustin IV; Island; Plains*2
+hand 0 Supreme Verdict
+do
+cast Supreme Verdict
+taps 0 3
+=== Animar's reduction grows by its counters as they are, and leaves colored mana
+players 4
+bf 0 Animar, Soul of Elements !p6; Forest*4
+hand 0 Colossal Dreadmaw; Grizzly Bears; Ornithopter
+do
+cast Colossal Dreadmaw
+taps 0 2
+settle
+on Animar, Soul of Elements +1/+1 7
+cast Grizzly Bears
+taps 0 3
+=== Semblance Anvil: a spell that shares two types with the card is reduced once
+players 4
+bf 0 Island*6
+hand 0 Semblance Anvil; Ornithopter; Steel Overseer; Mind Stone; Divination
+do
+cast Semblance Anvil
+resolve
+resolve
+y
+cards Ornithopter
+cast Steel Overseer
+taps 0 3
+settle
+cast Mind Stone
+taps 0 3
+settle
+cast Divination
+taps 0 6
+=== Defiler of Vigor: two life takes a green mana off, once for each spell
+players 4
+bf 0 Defiler of Vigor; Forest
+hand 0 Kalonian Tusker
+do
+cast Kalonian Tusker
+life 0 18
+taps 0 1
+stack 2
+=== Training Grounds leaves one mana at least, and takes generic mana only
+players 4
+bf 0 Training Grounds; Frozen Shade; Walking Ballista !p2; Swamp; Forest*3
+do
+act Frozen Shade
+taps 0 1
+settle
+act Walking Ballista
+taps 0 3
+=== Suppression Field raises an ability, Training Grounds lowers the total
+players 4
+bf 0 Training Grounds; Suppression Field; Frozen Shade; Swamp*3; Llanowar Elves
+do
+act Frozen Shade
+taps 0 1
+settle
+mana Llanowar Elves
+pool 0 G
+=== Suppression Field raises equip and loyalty abilities and no mana ability
+players 4
+bf 0 Suppression Field; Bonesplitter; Grizzly Bears; Forest*5; Ajani, Mentor of Heroes
+do
+act Bonesplitter > Grizzly Bears
+taps 0 3
+settle
+act Ajani, Mentor of Heroes#0 > Grizzly Bears
+taps 0 5
+=== Kopala: a spell that targets two Merfolk costs two more once, and two if there are two of her
+players 4
+bf 0 Kopala, Warden of Waves; Merfolk Looter
+bf 1 Mountain*8
+hand 1 Shock; Forked Bolt
+do
+pass
+cast Shock > Merfolk Looter
+taps 1 3
+settle
+=== Kopala does not tax a spell that targets none of her Merfolk
+players 4
+bf 0 Kopala, Warden of Waves; Grizzly Bears
+bf 1 Mountain*8
+hand 1 Shock
+do
+pass
+cast Shock > Grizzly Bears
+taps 1 1
+=== Terror of the Peaks: three life for a spell that targets it; at two life it cannot be cast
+players 4
+bf 0 Terror of the Peaks
+bf 1 Mountain*2
+hand 1 Shock*2
+bf 2 Mountain
+life 2 2
+hand 2 Shock
+do
+pass
+cast Shock > Terror of the Peaks
+life 1 17
+pass
+cast Shock > Terror of the Peaks
+taps 2 0
+life 2 2
+=== Heartless Summoning takes two generic off a creature spell, not the colored part
+players 4
+bf 0 Heartless Summoning; Mountain*2
+hand 0 Hill Giant; Goblin Piker
+do
+cast Hill Giant
+taps 0 2
+settle
+pt Hill Giant 2/2
+=== Helm of Awakening is for every player and never below zero
+players 4
+bf 0 Helm of Awakening*3; Mountain
+bf 1 Mountain
+hand 0 Mind Stone; Shock
+hand 1 Goblin Piker
+do
+cast Mind Stone
+taps 0 0
+settle
+cast Shock > p1
+taps 0 1
+pass
+=== Aura of Silence taxes the artifact and enchantment spells of opponents by two
+players 4
+bf 0 Aura of Silence; Plains*2
+bf 1 Island*4
+hand 0 Mind Stone
+hand 1 Mind Stone
+do
+cast Mind Stone
+taps 0 2
+settle
+until 2.Main1
+cast Mind Stone
+taps 1 4
+=== Rhystic Study: the opponent may pay one; not paid, a card
+players 4
+bf 0 Rhystic Study
+bf 1 Mountain*3
+hand 1 Shock*2
+do
+pass
+cast Shock > p2
+resolve
+ask yes-no 1
+n
+y
+size hand 0 1
+settle
+pass
+cast Shock > p2
+resolve
+y
+settle
+size hand 0 1
+taps 1 3
+=== Esper Sentinel: only the first noncreature spell of the turn, the power counted as it resolves
+players 4
+bf 0 Esper Sentinel !p1; Mountain
+bf 1 Mountain*4
+hand 1 Shock*2; Goblin Piker
+do
+pass
+cast Shock > p2
+resolve
+ask yes-no 1
+n
+settle
+size hand 0 1
+pass
+cast Shock > p2
+stack 1
+=== Ghostly Prison twice asks four for each attacker; a player who does not pay does not attack
+players 4
+bf 0 Grizzly Bears; Hill Giant; Forest*5
+bf 1 Ghostly Prison; Propaganda
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>2
+pay
+taps 0 4
+attacking Grizzly Bears>1
+attacking Hill Giant>2
+=== Commander tax and a reduction: the tax is generic mana the reduction takes
+players 4
+bf 0 Mountain*3; Ruby Medallion*2
+hand 0 Shock
+do
+cast Shock > p1
+taps 0 1
+=== X is chosen before the reduction, which takes it from the generic part
+players 4
+bf 0 Mountain*4; Ruby Medallion*2
+hand 0 Rolling Thunder
+do
+cast Rolling Thunder
+num 4
+target p1
+taps 0 4
+settle
+life 1 16
+=== Thalia taxes an alternative cost too: Force of Will takes one mana
+players 4
+bf 0 Thalia, Guardian of Thraben; Mountain*2
+hand 0 Shock
+bf 1 Island
+hand 1 Force of Will; Divination
+do
+cast Shock > p2
+pass
+cast Force of Will > stack:Shock
+life 1 19
+taps 1 1
+settle
+life 2 20
+=== Damping Sphere counts a spell that was countered
+players 4
+bf 0 Mountain*4; Damping Sphere
+bf 1 Island*2
+hand 0 Shock*2
+hand 1 Counterspell
+do
+cast Shock > p2
+pass
+cast Counterspell > stack:Shock
+settle
+cast Shock > p2
+taps 0 3
+settle
+life 2 18
+=== Trinisphere and a spell cast for free: three mana all the same
+players 4
+bf 0 Trinisphere; Omniscience; Mountain*3
+hand 0 Colossal Dreadmaw
+do
+cast Colossal Dreadmaw
+taps 0 3

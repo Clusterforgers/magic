@@ -52,7 +52,7 @@ impl Pass<'_> {
             effects,
             &mut || answers.next().cloned(),
             None,
-            None,
+            (None, &[]),
         ) {
             Ok(Inline::Events(events)) => Ran::Events(events),
             Ok(Inline::Ask(decision)) => Ran::Ask(decision),

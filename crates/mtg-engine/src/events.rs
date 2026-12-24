@@ -1888,6 +1888,19 @@ pub enum ResolutionOutcome {
     Lapsed,
 }
 
+impl ResolutionOutcome {
+    /// Why a spell that did not resolve leaves the stack: it was countered, or it went unresolved with no legal target
+    /// left, which counters nothing (CR 608.2b).
+    pub const fn move_cause(self) -> ZoneCause {
+        match self {
+            ResolutionOutcome::Countered => ZoneCause::Countered,
+            ResolutionOutcome::Resolved
+            | ResolutionOutcome::Fizzled
+            | ResolutionOutcome::Lapsed => ZoneCause::Moved,
+        }
+    }
+}
+
 /// Why an object moved from one zone to another.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]

@@ -1,0 +1,572 @@
+=== Countering a spell: the card goes to its owner's graveyard and nothing of it happens, no mana comes back
+players 4
+bf 0 Mountain
+bf 1 Island*2
+hand 0 Lightning Bolt
+hand 1 Counterspell
+do
+cast Lightning Bolt > p2
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+life 2 20
+zone gy 0 Lightning Bolt
+zone gy 1 Counterspell
+tapped Mountain
+=== A spell that can't be countered is a legal target, the counterspell does the rest of what it says
+players 4
+bf 0 Mountain*8; Grizzly Bears
+bf 1 Island*4; Grizzly Bears
+lib 1 Forest*3
+hand 0 Obliterate
+hand 1 Remand
+do
+cast Obliterate
+pass
+cast Remand > stack:Obliterate
+resolve
+size hand 1 1
+zone stack Obliterate
+settle
+count 1 Grizzly Bears 0
+zone gy 0 Obliterate; Mountain*8; Grizzly Bears
+=== Remand returns a spell to its owner's hand and draws; a flashed-back spell is exiled instead
+players 4
+bf 0 Mountain*3; Island*2
+bf 1 Island*4
+lib 0 Forest*5
+lib 1 Forest*5
+gy 0 Faithless Looting
+hand 1 Remand; Remand
+hand 0 Lightning Bolt
+do
+cast Faithless Looting
+pass
+cast Remand > stack:Faithless Looting
+settle
+zone exile Faithless Looting
+size hand 1 2
+size gy 0 0
+=== Remand of an ordinary spell: it can be cast again
+players 2
+bf 0 Mountain*2
+bf 1 Island*2
+lib 1 Forest*5
+hand 0 Lightning Bolt
+hand 1 Remand
+do
+cast Lightning Bolt > p1
+pass
+cast Remand > stack:Lightning Bolt
+settle
+zone hand 0 Lightning Bolt
+cast Lightning Bolt > p1
+settle
+life 1 17
+=== The target is gone before the counterspell resolves (three spells)
+players 4
+bf 0 Mountain
+bf 1 Island*4
+bf 2 Island*4
+lib 1 Forest*3
+hand 0 Lightning Bolt
+hand 1 Remand
+hand 2 Swan Song
+do
+cast Lightning Bolt > p3
+pass
+cast Remand > stack:Lightning Bolt
+pass
+cast Swan Song > stack:Lightning Bolt
+settle
+life 3 20
+size hand 1 0
+count 0 Bird 1
+zone gy 0 Lightning Bolt
+zone gy 1 Remand
+=== Swan Song on a stolen spell: its new controller gets the Bird, the card goes to its owner's graveyard
+players 4
+bf 0 Island*7; Mountain
+bf 1 Island*7
+bf 2 Island
+hand 0 Lightning Bolt
+hand 1 Aethersnatch
+hand 2 Swan Song
+do
+cast Lightning Bolt > p3
+pass
+cast Aethersnatch > stack:Lightning Bolt
+resolve
+y
+target p0
+pass
+pass
+cast Swan Song > stack:Lightning Bolt
+settle
+life 0 20
+life 3 20
+count 1 Bird 1
+count 0 Bird 0
+zone gy 0 Lightning Bolt
+=== Memory Lapse puts it on top of its owner's library, Dissipate exiles it
+players 4
+bf 0 Mountain*2
+bf 1 Island*8
+lib 0 Forest*5
+hand 0 Lightning Bolt; Shock
+hand 1 Memory Lapse; Dissipate
+do
+cast Lightning Bolt > p1
+pass
+cast Memory Lapse > stack:Lightning Bolt
+settle
+size lib 0 6
+size gy 0 0
+cast Shock > p1
+pass
+cast Dissipate > stack:Shock
+settle
+zone exile Shock
+life 1 20
+=== Mana Drain: colorless mana equal to the mana value at the next main phase, X counts
+players 4
+bf 0 Forest*5
+bf 1 Island*2
+hand 0 Hurricane
+hand 1 Mana Drain; Hall of Triumph
+lib 1 Forest*5
+do
+cast Hurricane
+num 4
+pass
+cast Mana Drain > stack:Hurricane
+settle
+until 2.Main1
+settle
+event ManaAdded
+cast Hall of Triumph
+settle
+opt Green
+count 1 Hall of Triumph 1
+untapped Island~1
+untapped Island~2
+=== Mana Drain in your own main phase
+players 2
+bf 0 Island*2; Mountain
+bf 1 Forest; Mountain*2
+hand 0 Shock; Mana Drain; Mind Stone
+hand 1 Fork
+do
+cast Shock > p1
+pass
+cast Fork > stack:Shock
+pass
+cast Mana Drain > stack:Fork
+settle
+until 1.Main2
+settle
+cast Mind Stone
+=== Arcane Denial: at the beginning of the next turn's upkeep each draws, up to two for the countered player
+players 4
+bf 0 Mountain
+bf 1 Island*2
+lib 0 Forest*5
+lib 1 Forest*5
+hand 0 Lightning Bolt
+hand 1 Arcane Denial
+do
+cast Lightning Bolt > p3
+pass
+cast Arcane Denial > stack:Lightning Bolt
+settle
+size hand 0 0
+until 2.Upkeep
+settle
+num 2
+settle
+size hand 0 2
+size hand 1 1
+=== Cryptic Command: the spell is gone, the other target is not: it still does the rest
+players 4
+bf 0 Island*4; Mountain; Grizzly Bears
+bf 1 Island*8
+bf 2 Island*2
+lib 1 Forest*5
+hand 0 Lightning Bolt
+hand 1 Cryptic Command
+hand 2 Counterspell
+do
+cast Lightning Bolt > p3
+pass
+cast Cryptic Command
+mode 0,1
+target stack:Lightning Bolt | Grizzly Bears
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+count 0 Grizzly Bears 0
+zone hand 0 Grizzly Bears
+=== Cryptic Command to counter and draw: its only target gone, no card is drawn
+players 4
+bf 0 Island*4; Mountain; Grizzly Bears
+bf 1 Island*8
+bf 2 Island*2
+lib 1 Forest*5
+hand 0 Lightning Bolt
+hand 1 Cryptic Command
+hand 2 Counterspell
+do
+cast Lightning Bolt > p3
+pass
+cast Cryptic Command
+mode 0,3
+target stack:Lightning Bolt
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+size hand 1 0
+=== Voidslime counters an activated ability though its source is gone, the cost stays paid
+players 4
+bf 0 Mountain*2; Mogg Fanatic
+bf 1 Forest*2; Island*4
+hand 1 Voidslime
+do
+act Mogg Fanatic > p3
+count 0 Mogg Fanatic 0
+pass
+cast Voidslime > stack:ability of Mogg Fanatic
+settle
+life 3 20
+zone gy 0 Mogg Fanatic
+=== Stifle counters a delayed trigger: the exiled permanent stays in exile
+players 4
+bf 0 Plains*5; Island*3; Grizzly Bears
+bf 1 Island*4
+hand 0 Oath of Teferi
+hand 1 Stifle
+do
+cast Oath of Teferi
+settle
+target Grizzly Bears
+settle
+zone exile Grizzly Bears
+until 1.End
+stack 1
+pass
+cast Stifle > stack:ability of Oath of Teferi
+settle
+zone exile Grizzly Bears
+until 2.End
+zone exile Grizzly Bears
+=== Summary Dismissal exiles a spell that can't be countered and counters the abilities
+players 4
+bf 0 Mountain*9; Mogg Fanatic
+bf 1 Island*4
+hand 0 Obliterate
+hand 1 Summary Dismissal
+do
+act Mogg Fanatic > p1
+resolve
+life 1 19
+cast Obliterate
+pass
+cast Summary Dismissal
+settle
+zone exile Obliterate
+count 0 Mountain 9
+=== Venser returns a spell to its owner's hand; it is not countered, so a spell that can't be countered goes too
+players 4
+bf 0 Mountain*8
+bf 1 Island*4; Baral, Chief of Compliance
+hand 0 Obliterate
+hand 1 Venser, Shaper Savant
+do
+cast Obliterate
+pass
+cast Venser, Shaper Savant
+resolve
+target stack:Obliterate
+settle
+zone hand 0 Obliterate
+count 1 Venser, Shaper Savant 1
+ask priority 0
+=== Allosaurus Shepherd: itself and green spells of its controller can't be countered, others can
+players 4
+bf 0 Forest*4; Mountain
+bf 1 Island*8
+hand 0 Allosaurus Shepherd; Grizzly Bears; Lightning Bolt
+hand 1 Counterspell; Counterspell; Counterspell
+do
+cast Allosaurus Shepherd
+pass
+cast Counterspell > stack:Allosaurus Shepherd
+settle
+count 0 Allosaurus Shepherd 1
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Lightning Bolt > p1
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+life 1 20
+=== Vexing Shusher protects a spell of any player; a copy made of it can be countered
+players 2
+bf 0 Mountain*5; Vexing Shusher
+bf 1 Island*4
+hand 0 Lightning Bolt
+hand 1 Counterspell
+do
+cast Lightning Bolt > p1
+act Vexing Shusher > stack:Lightning Bolt
+resolve
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+life 1 17
+=== Spell Pierce: paying, and declining to pay
+players 4
+bf 0 Mountain*4
+bf 1 Island*4
+hand 0 Lightning Bolt; Lightning Bolt
+hand 1 Spell Pierce; Spell Pierce
+do
+cast Lightning Bolt > p1
+pass
+cast Spell Pierce > stack:Lightning Bolt
+resolve
+ask yes-no 0
+y
+settle
+life 1 17
+tapped Mountain~2
+tapped Mountain~3
+cast Lightning Bolt > p1
+pass
+cast Spell Pierce > stack:Lightning Bolt
+settle
+life 1 17
+=== Flusterstorm: each copy asks alone, the copies are not cast
+players 2
+bf 0 Mountain*4
+bf 1 Island*4
+hand 0 Lightning Bolt
+hand 1 Flusterstorm
+do
+cast Lightning Bolt > p1
+pass
+cast Flusterstorm > stack:Lightning Bolt
+resolve
+n
+stack 3
+resolve
+y
+resolve
+y
+settle
+life 1 17
+=== Rewind untaps up to four lands, also of another player; its target gone, it untaps none
+players 2
+bf 0 Mountain*2
+bf 1 Island*4
+hand 0 Lightning Bolt
+hand 1 Rewind
+do
+cast Lightning Bolt > p1
+pass
+cast Rewind > stack:Lightning Bolt
+settle
+cards Island~1; Island~2; Mountain~1
+settle
+untapped Mountain
+untapped Island~1
+tapped Island~4
+=== Spell Queller: it leaves, the owner may cast the card free
+players 4
+bf 0 Mountain*3
+bf 1 Island*2; Plains*2
+hand 0 Lightning Bolt; Incinerate
+hand 1 Spell Queller
+do
+cast Lightning Bolt > p3
+pass
+cast Spell Queller
+resolve
+target stack:Lightning Bolt
+settle
+zone exile Lightning Bolt
+life 3 20
+cast Incinerate > Spell Queller
+settle
+count 1 Spell Queller 0
+=== Baral triggers for a spell and for an ability that counters, not for a spell that can't be countered
+players 4
+bf 0 Mountain*9
+bf 1 Island*8; Baral, Chief of Compliance; Lullmage Mentor
+lib 1 Forest*3
+hand 0 Lightning Bolt; Obliterate
+hand 1 Counterspell; Counterspell
+do
+cast Lightning Bolt > p3
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+n
+settle
+n
+until 1.Main2
+cast Obliterate
+pass
+cast Counterspell > stack:Obliterate
+resolve
+stack 1
+settle
+count 1 Baral, Chief of Compliance 0
+=== Multani's Presence: the controller of the countered spell draws
+players 4
+bf 0 Mountain*2; Multani's Presence
+bf 1 Island*8; Multani's Presence
+lib 0 Forest*3
+lib 1 Forest*3
+hand 0 Lightning Bolt
+hand 1 Counterspell
+do
+cast Lightning Bolt > p3
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+size hand 0 1
+size hand 1 0
+=== Chalice of the Void at zero counters a free spell and not a copy
+players 4
+bf 0 Chalice of the Void; Mountain*2
+hand 0 Mox Pearl
+do
+cast Mox Pearl
+settle
+zone gy 0 Mox Pearl
+=== Nullstone Gargoyle: the first noncreature spell of the turn alone, whoever casts it
+players 4
+bf 0 Nullstone Gargoyle; Mountain*3; Forest*2
+bf 1 Mountain
+hand 0 Lightning Bolt; Lightning Bolt; Grizzly Bears
+hand 1 Lightning Bolt
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Lightning Bolt > p1
+settle
+life 1 20
+cast Lightning Bolt > p1
+settle
+life 1 17
+=== Nether Void: each player who casts pays or not; a spell that can't be countered stays
+players 4
+bf 0 Nether Void; Mountain*8
+bf 1 Mountain*4
+hand 0 Lightning Bolt; Lightning Bolt
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > p1
+resolve
+y
+settle
+life 1 17
+cast Lightning Bolt > p1
+resolve
+n
+settle
+life 1 17
+pass
+cast Lightning Bolt > p0
+resolve
+ask yes-no 1
+y
+settle
+life 0 17
+=== Desertion: a creature spell comes in under the counterspell's control and goes home to its owner
+players 4
+bf 0 Forest*4; Mountain
+bf 1 Island*5
+hand 0 Grizzly Bears; Shock
+hand 1 Desertion
+do
+cast Grizzly Bears
+pass
+cast Desertion > stack:Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+cast Shock > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears; Shock
+=== A countered commander may go to the command zone; the tax counts the cast
+players 4
+commander
+bf 0 Forest*8; Plains*4
+bf 1 Island*5
+cmd 0 Isamaru, Hound of Konda
+hand 1 Counterspell
+do
+cast Isamaru, Hound of Konda
+pass
+cast Counterspell > stack:Isamaru, Hound of Konda
+settle
+y
+zone cmd 0 Isamaru, Hound of Konda
+until 1.Main2
+cast Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+tapped Plains~2
+=== Tale's End: a legendary spell, not another
+players 4
+bf 0 Plains; Forest*2
+bf 1 Island*5
+hand 0 Isamaru, Hound of Konda; Grizzly Bears
+hand 1 Tale's End
+do
+cast Isamaru, Hound of Konda
+pass
+can Tale's End
+cast Tale's End > stack:Isamaru, Hound of Konda
+settle
+zone gy 0 Isamaru, Hound of Konda
+=== Tale's End finds no target in a spell that is not legendary
+players 4
+bf 0 Plains; Forest*2
+bf 1 Island*5
+hand 0 Isamaru, Hound of Konda; Grizzly Bears
+hand 1 Tale's End
+do
+cast Grizzly Bears
+pass
+cannot Tale's End
+=== Whirlwind Denial: each opponent's spell and ability apart, not its controller's own
+players 4
+bf 0 Mountain*9; Mogg Fanatic
+bf 1 Island*4; Mogg Fanatic
+hand 0 Lightning Bolt
+hand 1 Whirlwind Denial
+do
+cast Lightning Bolt > p3
+act Mogg Fanatic > p3
+pass
+act Mogg Fanatic > p3
+cast Whirlwind Denial
+settle
+y
+settle
+=== A spell whose only target is gone does not resolve and is not countered
+players 4
+bf 0 Multani's Presence; Mountain; Island
+bf 1 Grizzly Bears
+hand 0 Shock; Unsummon
+do
+cast Shock > Grizzly Bears
+cast Unsummon > Grizzly Bears
+settle
+zone gy 0 Shock; Unsummon
+size hand 0 0

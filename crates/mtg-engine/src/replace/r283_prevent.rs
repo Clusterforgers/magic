@@ -13,8 +13,8 @@ use crate::resolve::{Inline, r370_run_instead_bound};
 use crate::rules::Rule;
 
 impl Pass<'_> {
-    /// The targets the shield behind the candidate fixed as it began; none for any other replacement.
-    fn r370_shield_bound(
+    /// The targets and names the shield behind the candidate fixed as it began; none for any other replacement.
+    pub(super) fn r370_shield_bound(
         &self,
         candidate: &Candidate,
     ) -> Vec<(String, Vec<crate::choose::Target>)> {
@@ -26,6 +26,7 @@ impl Pass<'_> {
             .find(|effect| effect.id == id)
             .and_then(|effect| match &effect.rule {
                 Rule::PreventDamage(shield) => Some(shield.bound.clone()),
+                Rule::Replaces { bound, .. } => Some(bound.clone()),
                 _ => None,
             })
             .unwrap_or_default()

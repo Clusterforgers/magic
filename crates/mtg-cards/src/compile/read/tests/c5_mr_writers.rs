@@ -44,7 +44,7 @@ const C5_MR_RIGHTEOUS_DRAW: &str = r#"{"Triggered":{"when":{"StepBegins":{"step"
 const C5_MR_RIGHTEOUS_SIZE: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":{"Count":[{"In":"Hand"},{"OwnedBy":{"ControllerOf":"Attached"}}]},"toughness":{"Count":[{"In":"Hand"},{"OwnedBy":{"ControllerOf":"Attached"}}]}}}]}}"#;
 
 /// "Whenever another creature you control enters, this creature deals 2 damage to it. If a Dinosaur is dealt damage this way, this creature gets +2/+0 until end of turn."
-const C5_MR_MARAUDING_RAPTOR: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"to":"Battlefield"}},"effects":[{"DealDamage":{"to":"Triggering","amount":2}},{"If":{"condition":{"Matches":{"subject":"Triggering","selector":[{"Subtype":"Dinosaur"}]}},"then":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":2,"toughness":0}}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
+const C5_MR_MARAUDING_RAPTOR: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"ControlledBy":"You"}],"to":"Battlefield"}},"effects":[{"DealDamage":{"to":"Triggering","amount":2}},{"If":{"condition":{"Matches":{"subject":"Triggering","selector":[{"Subtype":"Dinosaur"},{"DamagedBy":"This"}]}},"then":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":2,"toughness":0}}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
 
 /// "Whenever an artifact an opponent controls is put into a graveyard from the battlefield, this creature deals 1 damage to that player."
 const C5_MR_PAIN_DAMAGE: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Artifact"},{"ControlledBy":"Opponents"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"DealDamage":{"to":{"ControllerOf":"Triggering"},"amount":1}}]}}"#;
@@ -274,6 +274,12 @@ fn c5_mr_golden(#[case] json: &str, #[case] clause: &str) {
     r#""OwnedBy":{"ControllerOf":"Attached"}}]},"toughness""#,
     r#""OwnedBy":"Opponents"}]},"toughness""#,
     "Enchanted creature gets +1/+1 for each card in its controller's hand."
+)]
+#[case(
+    C5_MR_MARAUDING_RAPTOR,
+    r#",{"DamagedBy":"This"}"#,
+    "",
+    "Whenever another creature you control enters, this creature deals 2 damage to it. If a Dinosaur is dealt damage this way, this creature gets +2/+0 until end of turn."
 )]
 #[case(
     C5_MR_MARAUDING_RAPTOR,

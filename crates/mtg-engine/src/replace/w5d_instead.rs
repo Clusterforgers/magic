@@ -145,6 +145,7 @@ impl Pass<'_> {
             settled: &settled,
             replaced: &replaced,
         };
+        let bound = self.r370_shield_bound(candidate);
         let ran = w5d_run_instead(
             state,
             (candidate.controller, candidate.object),
@@ -152,7 +153,7 @@ impl Pass<'_> {
             effects,
             &mut || answers.borrow_mut().next().cloned(),
             Some(&mut |now: &GameState, events: Vec<Event>| self.r114_inner(now, events, &inner)),
-            entering,
+            (entering, &bound),
         );
         self.answers = answers.into_inner();
         self.r114_settled = settled.into_inner();
@@ -290,6 +291,10 @@ impl Pass<'_> {
         if matches!(unit, Unit::Draw { .. }) {
             self.draws_changed = true;
         }
+        // What happens instead of damage is not that damage: its source gains life only for damage it deals now.
+        if let Item::One(Event::DamageDealt { source, amount, .. }) = self.slots[at].item {
+            self.follow_lifelink(at, source, amount, 0);
+        }
         let events = self.w9c_fresh_tokens(events);
         let slots: Vec<_> = slots_of(events)
             .into_iter()
@@ -377,6 +382,7 @@ mod tests {
 
     const DRONE: &str = r#"{"Replacement":{"when":{"LifeGain":{"who":"Opponents"}},"by":{"Instead":[{"LoseLife":{"who":"Triggering","amount":"Triggering"}}]}}}"#;
     const REDIRECT: &str = r#"{"Replacement":{"when":{"Damage":{"to":"You"}},"by":{"Instead":[{"DealDamage":{"source":"Dealer","to":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]},"amount":"Triggering"}}]}}}"#;
+    const NO_DAMAGE: &str = r#"{"Replacement":{"when":{"Damage":{"to":"You"}},"by":{"Instead":[{"Mill":{"who":"Triggering","count":"Triggering"}}]}}}"#;
     const EXILE: &str = r#"{"Replacement":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"Opponents"}],"from":"Battlefield","to":"Graveyard"}},"by":{"Instead":[{"Exile":{"what":"Triggering"}}]}}}"#;
     const ASKS: &str = r#"{"Replacement":{"when":{"LifeGain":{"who":"Opponents"}},"by":{"Instead":[{"May":{"effects":[{"Draw":{}}]}}]}}}"#;
     const ENTERS_EXILED: &str = r#"{"Replacement":{"when":{"Enters":{"what":[{"Type":"Creature"}]}},"by":{"Instead":[{"Exile":{"what":"Triggering"}}]}}}"#;
@@ -455,6 +461,40 @@ mod tests {
                 if *source == bear && *to == wall && *a == amount),
             "{dealt:?}"
         );
+    }
+
+    #[rstest]
+    #[case::dealt_to_a_creature_instead(REDIRECT, 1)]
+    #[case::exiled_from_the_library_instead(NO_DAMAGE, 0)]
+    fn lifelink_gains_only_for_the_damage_dealt_now(#[case] rules: &str, #[case] gains: usize) {
+        let linked = CardDefinition::new("Bear")
+            .with_type(CardType::Creature)
+            .with_power_toughness(2, 2)
+            .with_rules(serde_json::from_str(r#"{"Keyword":"Lifelink"}"#).unwrap());
+        let source = CardDefinition::new("Source")
+            .with_type(CardType::Enchantment)
+            .with_rules(serde_json::from_str(rules).unwrap());
+        let game = state(
+            vec![vec![], vec![]],
+            vec![
+                vec![std::sync::Arc::new(source), creature("Wall", 0, 4)],
+                vec![std::sync::Arc::new(linked)],
+            ],
+        );
+        let bear = at(&game, 2);
+        let batch = crate::damage::dealt_by(
+            &game,
+            &crate::damage::Dealer::live(&game, bear),
+            DamageTarget::Player(PlayerId(0)),
+            3,
+        );
+        assert_eq!(batch.len(), 2, "the damage and its life");
+        let done = events(&game, batch);
+        let gained: Vec<&Event> = done
+            .iter()
+            .filter(|event| matches!(event, Event::LifeGained { .. }))
+            .collect();
+        assert_eq!(gained.len(), gains, "{done:?}");
     }
 
     #[test]

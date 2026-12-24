@@ -28,7 +28,7 @@ const C6_GL_WHOLES: [(&str, &str); 22] = [
         "You may play Desert lands from your graveyard.",
     ),
     (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":"AnyTarget"}],"effects":[{"May":{"effects":[{"Choose":{"from":{"Each":["Other",{"Type":"Creature"},{"ControlledBy":"You"}]},"as":"fodder"}},{"Sacrifice":{"filter":[{"Is":{"Bound":"fodder"}}]}},{"DealDamage":{"to":{"Target":0},"amount":{"Stat":{"of":{"Bound":"fodder"},"stat":"Power"}}}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"May":{"effects":[{"Sacrifice":{"filter":[{"Type":"Creature"},"Other"],"as":"fodder"}},{"If":{"condition":{"Compare":{"left":{"Bound":"fodder~moved"},"op":"Ge","right":1}},"then":[{"Bind":{"what":{"Bound":"fodder"},"as":"when"}},{"Reflexive":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":{"Stat":{"of":{"Bound":"when"},"stat":"Power"}}}}]}}]}}]}}]}}"#,
         "When this creature enters, you may sacrifice another creature. When you do, this creature deals damage equal to that creature's power to any target.",
     ),
     (

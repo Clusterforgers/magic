@@ -31,11 +31,19 @@ pub struct ManaTrigger<'a> {
     pub optional: bool,
     /// What the mana it adds may be spent on ("Spend this mana only to pay cumulative upkeep costs"); empty means anything.
     pub only: &'a [crate::spend::SpendOn],
+    /// What the ability does after it adds the mana ("and this enchantment deals 1 damage to the player").
+    pub then: &'a [Effect],
 }
 
 /// The shape of `ability` as a triggered mana ability, if it has one: an event of a permanent tapped for mana, no
 /// targets, and one `AddMana` for the player who tapped it, once, or a `May` of that player around it; it works from the battlefield, or from the command zone on an emblem.
 pub fn mana_trigger(ability: &Ability) -> Option<ManaTrigger<'_>> {
+    mp3_mana_trigger(ability).filter(|shape| shape.then.is_empty())
+}
+
+/// The shape of `ability` as a triggered mana ability that may do more once the mana is added: damage or a continuous
+/// effect, which asks nothing and names no target (CR 605.1b).
+pub fn mp3_mana_trigger(ability: &Ability) -> Option<ManaTrigger<'_>> {
     let Ability::Triggered {
         when:
             TriggerPattern::TappedForMana {
@@ -67,16 +75,26 @@ pub fn mana_trigger(ability: &Ability) -> Option<ManaTrigger<'_>> {
             lasts,
             when_spent: None,
         },
+        then @ ..,
     ] = effects
     else {
         return None;
     };
+    let runs = |effect: &Effect| {
+        matches!(
+            effect,
+            Effect::DealDamage { .. } | Effect::Continuous { .. }
+        )
+    };
+    if !then.iter().all(runs) || (optional && !then.is_empty()) {
+        return None;
+    }
     if chooser.is_some_and(|chooser| chooser != who) {
         return None;
     }
     // "You add" is the player who tapped it only when that is the player the event names.
     let taps_for_you = *who == Ref::You && *by == Ref::You;
-    let taps_for_them = *who == Ref::Triggering;
+    let taps_for_them = matches!(who, Ref::Triggering | Ref::TriggeringPlayer);
     let adds = match mana {
         Produce::Fixed(list) => !list.is_empty(),
         Produce::AnyColor(count) => count.fixed().is_some_and(|count| count > 0),
@@ -103,6 +121,7 @@ pub fn mana_trigger(ability: &Ability) -> Option<ManaTrigger<'_>> {
             mana,
             optional,
             only,
+            then,
         })
 }
 
@@ -167,5 +186,43 @@ mod tests {
     )]
     fn any_other_trigger_on_a_tap_for_mana_stays_on_the_stack(#[case] json: &str) {
         assert!(mana_trigger(&ability(json)).is_none(), "{json}");
+    }
+
+    #[rstest]
+    #[case::overabundance(
+        r#"{"Triggered":{"when":{"TappedForMana":{"what":[{"Type":"Land"}]}},"effects":[{"AddMana":{"who":"Triggering","mana":"OfTapped"}},{"DealDamage":{"to":"Triggering","amount":1}}]}}"#,
+        Some(1)
+    )]
+    #[case::mana_alone(
+        r#"{"Triggered":{"when":{"TappedForMana":{"what":[{"Type":"Land"}]}},"effects":[{"AddMana":{"who":"Triggering","mana":"OfTapped"}}]}}"#,
+        Some(0)
+    )]
+    #[case::the_damage_first(
+        r#"{"Triggered":{"when":{"TappedForMana":{"what":[{"Type":"Land"}]}},"effects":[{"DealDamage":{"to":"Triggering","amount":1}},{"AddMana":{"who":"Triggering","mana":"OfTapped"}}]}}"#,
+        None
+    )]
+    #[case::a_draw(
+        r#"{"Triggered":{"when":{"TappedForMana":{"what":[{"Type":"Land"}],"by":"You"}},"effects":[{"AddMana":{"mana":"OfTapped"}},{"Draw":{}}]}}"#,
+        None
+    )]
+    #[case::a_choice_to_add(
+        r#"{"Triggered":{"when":{"TappedForMana":{"what":[{"Type":"Land"}]}},"effects":[{"May":{"who":"Triggering","effects":[{"AddMana":{"who":"Triggering","mana":"OfTapped"}},{"DealDamage":{"to":"Triggering","amount":1}}]}}]}}"#,
+        None
+    )]
+    #[case::a_target(
+        r#"{"Triggered":{"when":{"TappedForMana":{"what":[{"Type":"Land"}]}},"targets":[{"what":"AnyTarget"}],"effects":[{"AddMana":{"who":"Triggering","mana":"OfTapped"}},{"DealDamage":{"to":{"Target":0},"amount":1}}]}}"#,
+        None
+    )]
+    fn what_a_triggered_mana_ability_does_after_the_mana(
+        #[case] json: &str,
+        #[case] then: Option<usize>,
+    ) {
+        let ability = ability(json);
+        assert_eq!(
+            mp3_mana_trigger(&ability).map(|shape| shape.then.len()),
+            then,
+            "{json}"
+        );
+        assert_eq!(mana_trigger(&ability).is_some(), then == Some(0), "{json}");
     }
 }

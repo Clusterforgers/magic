@@ -10,7 +10,16 @@
         {
           "Spell": {
             "effects": [
-              { "Choose": { "from": { "Each": [] }, "as": "source" } },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      { "AnyOf": [{ "In": "Battlefield" }, { "In": "Stack" }, { "In": "Command" }] }
+                    ]
+                  },
+                  "as": "source"
+                }
+              },
               {
                 "Shield": {
                   "when": { "Damage": { "to": "You", "source": [{ "Is": { "Bound": "source" } }] } },

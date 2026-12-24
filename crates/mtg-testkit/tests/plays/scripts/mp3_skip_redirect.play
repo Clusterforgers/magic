@@ -1,0 +1,343 @@
+=== Meditate: the caster's next turn is skipped, once each
+players 2
+bf 0 Island*3
+hand 0 Meditate
+lib 0 Shock*30
+lib 1 Shock*30
+do
+cast Meditate
+settle
+size hand 0 4
+until 2.Main1
+until 3.Main1
+ask priority 1
+until 4.Main1
+ask priority 0
+=== Chronatog and Meditate: two turns are skipped one after the other
+players 2
+bf 0 Island*3; Chronatog
+hand 0 Meditate
+lib 0 Shock*30
+lib 1 Shock*30
+do
+cast Meditate
+settle
+act Chronatog
+settle
+pt Chronatog 4/5
+refuse act Chronatog
+until 3.Main1
+ask priority 1
+until 4.Main1
+ask priority 1
+until 5.Main1
+ask priority 0
+=== Meditate and Time Warp: the extra turn is the turn skipped
+players 2
+bf 0 Island*8
+hand 0 Meditate; Time Warp
+lib 0 Shock*30
+lib 1 Shock*30
+do
+cast Meditate
+settle
+cast Time Warp > p0
+settle
+until 2.Main1
+ask priority 1
+until 3.Main1
+ask priority 0
+=== Savor the Moment: an extra turn without an untap step
+players 2
+bf 0 Island*3; Forest !t
+hand 0 Savor the Moment
+lib 0 Shock*30
+lib 1 Shock*30
+do
+cast Savor the Moment
+settle
+until 2.Upkeep
+ask priority 0
+tapped Forest
+until 4.Upkeep
+untapped Forest
+=== Stonehorn Dignitary twice: two combat phases, whenever they come
+players 2
+bf 0 Plains*8
+bf 1 Grizzly Bears
+hand 0 Stonehorn Dignitary*2
+lib 0 Shock*30
+lib 1 Shock*30
+do
+cast Stonehorn Dignitary
+resolve
+settle
+target p1
+settle
+cast Stonehorn Dignitary
+settle
+target p1
+settle
+until 2.Main1
+until 2.Main2
+until 4.Main1
+until 4.Main2
+until 6.Att
+ask declare-attackers 1
+=== Shisato: the player dealt combat damage skips the next untap step, and only that
+players 2
+bf 0 Shisato, Whispering Hunter; Coiled Tinviper
+bf 1 Mountain*2 !t
+lib 0 Shock*30
+lib 1 Shock*30
+do
+until Att
+attack Shisato, Whispering Hunter>1
+until EndC
+until 2.Main1
+taps 1 2
+until 3.Upkeep
+resolve
+cards Coiled Tinviper
+until 4.Main1
+taps 1 0
+=== Eon Hub: no upkeep, so no upkeep triggers and no cumulative upkeep
+players 2
+bf 0 Eon Hub; Braid of Fire; Stasis; Island
+lib 0 Shock*30
+lib 1 Shock*30
+do
+until 2.Main1
+until 3.Main1
+count 0 Stasis 1
+=== Paradox Haze gives one more upkeep
+players 2
+bf 0 Island*3; Phyrexian Arena
+hand 0 Paradox Haze
+lib 0 Shock*30
+lib 1 Shock*30
+do
+cast Paradox Haze > p0
+settle
+until 3.Upkeep
+order 0,1
+settle
+until 3.Draw
+life 0 18
+size hand 0 3
+=== Fasting: the draw step may be skipped for two life; an Archive doubles it
+players 2
+bf 0 Fasting; Boon Reflection
+lib 0 Shock*30
+lib 1 Shock*30
+do
+until 3.Upkeep
+resolve
+pass
+pass
+ask yes-no 0
+y
+life 0 24
+until 3.Main1
+size hand 0 0
+count 0 Fasting 1
+=== Necropotence: no draw step, a card paid for comes at the end step
+players 2
+bf 0 Necropotence
+lib 0 Shock*30
+lib 1 Shock*30
+do
+act Necropotence
+act Necropotence
+settle
+size hand 0 0
+life 0 18
+until End
+settle
+size hand 0 2
+until 3.Main1
+size hand 0 2
+=== Pariah on an opponent's creature: all damage, one source at a time; two Pariahs are ordered by the player
+players 4
+bf 0 Pariah !a1.0; Forest
+bf 1 Hill Giant; Colossal Dreadmaw; Mountain
+hand 1 Shock
+do
+pass
+cast Shock > p0
+settle
+life 0 20
+damaged Hill Giant 2
+=== Pariah and a creature with protection from the source: redirected damage is prevented
+players 4
+bf 0 White Knight; Pariah !a0.0
+bf 1 Swamp*2; Child of Night
+do
+until 2.Att
+attack Child of Night>0
+until 2.EndC
+life 0 20
+life 1 20
+damaged White Knight 0
+=== Pariah: combat damage redirected is still combat damage, and lifelink still gains
+players 4
+bf 0 Archangel of Thune
+bf 1 Pariah !a1.1; Hill Giant
+do
+until Att
+attack Archangel of Thune>1
+until EndC
+life 1 20
+life 0 23
+count 1 Hill Giant 0
+=== Pariah: infect damage redirected puts -1/-1 counters
+players 4
+bf 0 Glistener Elf
+bf 1 Pariah !a1.1; Hill Giant
+do
+until Att
+attack Glistener Elf>1
+until EndC
+counters 1 poison 0
+on Hill Giant -1/-1 1
+=== Palisade Giant takes damage for the player and the others, not for another Palisade Giant's damage twice
+players 4
+bf 0 Palisade Giant; Grizzly Bears
+bf 1 Mountain*2
+hand 1 Shock*2
+do
+pass
+cast Shock > Grizzly Bears
+settle
+damaged Palisade Giant 2
+pass
+cast Shock > p0
+settle
+damaged Palisade Giant 4
+life 0 20
+=== Two Palisade Giants: damage bounces to one, then the other, and stops
+players 4
+bf 0 Palisade Giant*2
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > p0
+resolve
+replace 0
+settle
+damaged Palisade Giant~1 0
+damaged Palisade Giant~2 2
+life 0 20
+=== Captain's Maneuver: the next damage is split between shield and rest
+players 4
+bf 0 Mountain*4; Plains
+bf 1 Hill Giant
+hand 0 Captain's Maneuver; Lightning Bolt
+do
+cast Captain's Maneuver
+num 2
+target p1 | Hill Giant
+settle
+cast Lightning Bolt > p1
+settle
+life 1 19
+damaged Hill Giant 2
+=== General's Regalia: the next time a chosen source would deal damage
+players 4
+bf 0 General's Regalia; Forest*3; Hill Giant
+bf 1 Mountain; Grizzly Bears
+hand 1 Shock
+do
+pass
+cast Shock > p0
+pass
+pass
+pass
+act General's Regalia > Hill Giant
+resolve
+cards Shock
+settle
+life 0 20
+damaged Hill Giant 2
+=== Jade Monolith takes the damage of a source for a creature
+players 4
+bf 0 Jade Monolith; Forest; Grizzly Bears
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > Grizzly Bears
+pass
+pass
+pass
+act Jade Monolith > Grizzly Bears
+resolve
+cards Shock
+settle
+life 0 18
+damaged Grizzly Bears 0
+=== Martyrs of Korlis take the damage of an artifact while untapped
+players 4
+bf 0 Martyrs of Korlis
+bf 1 Memnite; Grizzly Bears
+do
+until 2.Main1
+until Att
+attack Memnite>0; Grizzly Bears>0
+until EndC
+life 0 18
+damaged Martyrs of Korlis 1
+=== Veteran Bodyguard takes the damage of unblocked creatures, not a spell's
+players 4
+bf 0 Veteran Bodyguard
+bf 1 Memnite; Grizzly Bears; Mountain
+hand 1 Shock
+do
+until 2.Main1
+cast Shock > p0
+settle
+life 0 18
+until Att
+attack Memnite>0; Grizzly Bears>0
+until EndC
+life 0 18
+damaged Veteran Bodyguard 3
+=== Stuffy Doll dealt damage deals it on; the player who chose is the one hit even if stolen
+players 4
+bf 0 Forest*5; Mountain*3
+hand 0 Stuffy Doll; Shock
+do
+cast Stuffy Doll
+resolve
+opt 2
+settle
+cast Shock > Stuffy Doll
+settle
+life 2 18
+=== Boros Reckoner and Pariah: the redirected damage is dealt by the source and triggers Reckoner
+players 4
+bf 0 Boros Reckoner; Pariah !a0.0
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > p0
+settle
+target p1
+settle
+life 1 18
+life 0 20
+=== Lashknife Barrier: each source one less; Furnace of Rath with it, the creature's controller orders
+players 4
+bf 0 Lashknife Barrier; Colossal Dreadmaw
+bf 1 Mountain; Furnace of Rath
+hand 1 Shock
+do
+pass
+cast Shock > Colossal Dreadmaw
+resolve
+ask choose-replacement 0
+replace 1
+settle
+damaged Colossal Dreadmaw 3

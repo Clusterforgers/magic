@@ -1,0 +1,159 @@
+# A player who leaves the game (CR 800.4) while the mechanics of the mp3 tables wait for them or work for them.
+=== Rule of Law and a tax leave with their owner: the others cast freely
+players 4
+bf 0 Mountain*3
+bf 1 Rule of Law; Thalia, Guardian of Thraben
+hand 0 Shock*2
+do
+cast Shock > p2
+settle
+cannot Shock
+concede 1
+cast Shock > p2
+settle
+life 2 16
+=== Fireball at a player who has left: the damage is spread over the target still there
+players 4
+bf 0 Mountain*8
+hand 0 Fireball
+do
+cast Fireball
+num 4
+target p1; p2
+concede 1
+settle
+life 2 16
+=== Forked Bolt: the share of a player who left is lost
+players 4
+bf 0 Mountain
+hand 0 Forked Bolt
+do
+cast Forked Bolt > p1; p2
+divide p1=1; p2=1
+concede 1
+settle
+life 2 19
+=== Shock at a player who has left: no legal target, the spell does nothing
+players 4
+bf 0 Mountain
+hand 0 Shock
+do
+cast Shock > p1
+concede 1
+settle
+zone gy 0 Shock
+life 0 20
+life 2 20
+=== Commandeer: the new controller leaves, the spell is gone with them, the card stays its owner's
+players 4
+bf 0 Mountain*2
+hand 0 Shock
+hand 1 Commandeer; Opt; Ponder
+do
+cast Shock > p2
+pass
+cast Commandeer > Shock
+resolve
+y
+target p3
+concede 1
+settle
+stack 0
+zone exile Shock
+life 2 20
+life 3 20
+=== Stolen by Desertion: the creature leaves the game's battlefield when its controller goes, exiled for its owner
+players 4
+bf 0 Forest*2
+bf 1 Island*5
+hand 0 Grizzly Bears
+hand 1 Desertion
+do
+cast Grizzly Bears
+pass
+cast Desertion > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+concede 1
+settle
+zone exile Grizzly Bears
+count 0 Grizzly Bears 0
+=== Pariah's controller leaves: the damage is dealt to the others as it is
+players 4
+bf 0 Mountain
+bf 1 Hill Giant; Pariah !a1.0
+hand 0 Shock
+do
+concede 1
+cast Shock > p2
+settle
+life 2 18
+=== A Control Magic leaves with its owner: the creature is its owner's again
+players 4
+bf 0 Island*4; Plains*3
+bf 1 Hill Giant
+bf 2 Mountain
+hand 0 Sower of Temptation
+do
+cast Sower of Temptation
+resolve
+target Hill Giant
+settle
+count 0 Hill Giant 1
+concede 0
+settle
+count 1 Hill Giant 1
+=== Stasis' owner leaves: the next player untaps
+players 4
+bf 1 Forest !t
+bf 0 Stasis
+do
+concede 0
+until 2.Upkeep
+untapped Forest
+=== Furnace of Rath and Mirari's Wake go with their owner
+players 4
+bf 0 Mountain
+bf 1 Furnace of Rath; Mana Flare
+hand 0 Shock
+do
+concede 1
+cast Shock > p2
+settle
+life 2 18
+pool 0 -
+=== Umbra armor and a regeneration shield: the controller chooses, either saves the creature
+players 4
+bf 0 Swamp*3
+bf 1 Drudge Skeletons; Hyena Umbra !a1.0; Swamp
+hand 0 Murder
+do
+cast Murder > Drudge Skeletons
+pass
+act Drudge Skeletons
+resolve
+resolve
+replace 1
+settle
+count 1 Hyena Umbra 1
+tapped Drudge Skeletons
+=== Hyena Umbra alone: the Aura is destroyed instead and all damage is removed
+players 4
+bf 0 Swamp*3
+bf 1 Grizzly Bears; Hyena Umbra !a1.0
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+zone gy 1 Hyena Umbra
+=== Cone of Flame: three different targets, 1, 2 and 3 damage; one gone, the others get theirs
+players 4
+bf 0 Mountain*5
+bf 1 Grizzly Bears
+hand 0 Cone of Flame
+do
+cast Cone of Flame > Grizzly Bears | p1 | p2
+concede 1
+settle
+life 2 17

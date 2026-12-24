@@ -1,0 +1,426 @@
+=== Oblivion Ring gone before its first ability resolves: the permanent is exiled for good
+players 4
+bf 0 Plains*3
+bf 1 Hill Giant; Forest*2
+hand 0 Oblivion Ring
+hand 1 Naturalize
+do
+cast Oblivion Ring
+resolve
+target Hill Giant
+pass
+cast Naturalize > Oblivion Ring
+settle
+zone exile Hill Giant
+=== Banisher Priest gone before its ability resolves: nothing is exiled
+players 4
+bf 0 Plains*3
+bf 1 Hill Giant; Mountain
+hand 0 Banisher Priest
+hand 1 Shock
+do
+cast Banisher Priest
+resolve
+target Hill Giant
+pass
+cast Shock > Banisher Priest
+settle
+count 1 Hill Giant 1
+=== Banisher Priest: the creature returns at once under its owner's control, with no trigger on the stack
+players 4
+bf 0 Plains*3; Island*4
+bf 1 Hill Giant; Mountain
+hand 0 Banisher Priest
+hand 1 Shock
+do
+cast Banisher Priest
+resolve
+target Hill Giant
+settle
+count 1 Hill Giant 0
+pass
+cast Shock > Banisher Priest
+resolve
+stack 0
+count 1 Hill Giant 1
+=== Banisher Priest's controller leaves the game: the creature comes back
+players 4
+bf 0 Plains*3
+bf 1 Hill Giant
+hand 0 Banisher Priest
+do
+cast Banisher Priest
+resolve
+target Hill Giant
+settle
+concede 0
+count 1 Hill Giant 1
+=== Banisher Priest: the creature's owner leaves, nothing comes back
+players 4
+bf 0 Plains*3; Mountain
+bf 1 Hill Giant
+hand 0 Banisher Priest; Shock
+do
+cast Banisher Priest
+resolve
+target Hill Giant
+settle
+concede 1
+cast Shock > Banisher Priest
+settle
+zone exile -
+=== Banisher Priest and a token: the token is gone for good
+players 4
+bf 0 Plains*3; Mountain; Doubling Season
+bf 1 Plains*2
+hand 0 Banisher Priest; Shock
+hand 1 Raise the Alarm
+do
+pass
+cast Raise the Alarm
+settle
+cast Banisher Priest
+resolve
+target Soldier~1
+settle
+cast Shock > Banisher Priest
+settle
+count 1 Soldier 1
+=== A copy of Banisher Priest has a link of its own
+players 4
+bf 0 Plains*3; Island*4; Mountain
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Banisher Priest; Clone; Shock
+do
+cast Banisher Priest
+resolve
+target Hill Giant
+settle
+cast Clone
+resolve
+cards Banisher Priest
+settle
+target Grizzly Bears
+settle
+cast Shock > Banisher Priest~1
+settle
+count 1 Hill Giant 1
+count 1 Grizzly Bears 0
+count 0 Banisher Priest 1
+zone exile Grizzly Bears
+=== Fiend Hunter returned to hand with its trigger on the stack: the creature is exiled for good
+players 4
+bf 0 Plains*3; Island*2
+bf 1 Hill Giant
+hand 0 Fiend Hunter; Unsummon
+do
+cast Fiend Hunter
+resolve
+target Hill Giant
+cast Unsummon > Fiend Hunter
+settle
+y
+settle
+zone exile Hill Giant
+count 1 Hill Giant 0
+=== Detention Sphere takes all of a name and gives them all back
+players 4
+bf 0 Plains*2; Island
+bf 1 Grizzly Bears*2; Forest*2
+bf 2 Grizzly Bears
+hand 0 Detention Sphere
+hand 1 Naturalize
+do
+cast Detention Sphere
+resolve
+target Grizzly Bears@1~1
+resolve
+y
+settle
+count 1 Grizzly Bears 0
+count 2 Grizzly Bears 0
+pass
+cast Naturalize > Detention Sphere
+settle
+count 1 Grizzly Bears 2
+count 2 Grizzly Bears 1
+=== Isochron Scepter: the copy is cast, counts as cast, costs X zero; it may be declined
+players 4
+bf 0 Island*2; Mountain*2
+hand 0 Isochron Scepter; Lightning Bolt
+do
+cast Isochron Scepter
+resolve
+resolve
+y
+cards Lightning Bolt
+settle
+until 5.Main1
+act Isochron Scepter
+resolve
+n
+zone exile Lightning Bolt
+until 9.Main1
+act Isochron Scepter
+resolve
+y
+target p1
+settle
+life 1 17
+=== Chrome Mox with nothing imprinted makes no mana; with a card one of its colors
+players 4
+hand 0 Chrome Mox*2; Electrolyze
+do
+cast Chrome Mox
+resolve
+resolve
+y
+cards -
+cannot mana Chrome Mox
+cast Chrome Mox
+resolve
+resolve
+y
+cards Electrolyze
+mana Chrome Mox#1
+=== Duplicant takes the size and the types of the creature card, and is itself again once that leaves
+players 4
+bf 0 Island*6
+bf 1 Colossal Dreadmaw
+hand 0 Duplicant
+do
+cast Duplicant
+resolve
+target Colossal Dreadmaw
+resolve
+y
+settle
+pt Duplicant 6/6
+is Duplicant Dinosaur
+is Duplicant Shapeshifter
+=== Tidehollow Sculler gone first: the card is never given back
+players 4
+bf 0 Plains; Swamp
+bf 1 Mountain*2
+hand 0 Tidehollow Sculler
+hand 1 Shock; Hill Giant
+do
+cast Tidehollow Sculler
+resolve
+target p1
+pass
+cast Shock > Tidehollow Sculler
+settle
+zone exile Hill Giant
+=== Parallax Wave: each activation is its own, all come back together as it goes
+players 4
+bf 0 Plains*4
+bf 1 Hill Giant; Grizzly Bears; Forest*2
+hand 0 Parallax Wave
+hand 1 Naturalize
+do
+cast Parallax Wave
+settle
+act Parallax Wave > Hill Giant
+settle
+act Parallax Wave > Grizzly Bears
+settle
+on Parallax Wave fade 3
+count 1 Hill Giant 0
+pass
+cast Naturalize > Parallax Wave
+settle
+count 1 Hill Giant 1
+count 1 Grizzly Bears 1
+=== Phyrexian Processor: the life paid as it entered sets every Minion
+players 4
+bf 0 Swamp*8
+hand 0 Phyrexian Processor
+do
+cast Phyrexian Processor
+resolve
+y
+num 7
+settle
+life 0 13
+act Phyrexian Processor
+settle
+pt Phyrexian Minion 7/7
+=== Portcullis: the third creature waits in exile until Portcullis goes
+players 4
+bf 0 Portcullis; Grizzly Bears; Hill Giant; Mountain*2; Forest*2
+hand 0 Goblin Piker; Naturalize
+do
+cast Goblin Piker
+settle
+zone exile Goblin Piker
+cast Naturalize > Portcullis
+settle
+count 0 Goblin Piker 1
+=== Portcullis gone before its own trigger resolves: the creature is exiled for good
+players 4
+bf 0 Portcullis; Grizzly Bears; Hill Giant; Mountain*2; Forest*2
+hand 0 Goblin Piker; Naturalize
+do
+cast Goblin Piker
+resolve
+cast Naturalize > Portcullis
+settle
+zone exile Goblin Piker
+=== Cloned Voice of All chooses a color of its own
+players 4
+bf 0 Voice of All; Island*4; Mountain*2
+hand 0 Clone; Shock*2
+do
+cast Clone
+resolve
+cards Voice of All
+opt Red
+cast Shock > Voice of All~1
+refuse cast Shock > Voice of All~2
+=== Meddling Mage blinked chooses again
+players 4
+bf 0 Plains*3; Island; Mountain
+hand 0 Meddling Mage; Momentary Blink; Shock
+do
+cast Meddling Mage
+resolve
+name Shock
+settle
+cannot Shock
+cast Momentary Blink > Meddling Mage
+resolve
+name Hill Giant
+settle
+cast Shock > p1
+=== Prototype Portal: the token costs the card's mana value
+players 4
+bf 0 Island*6
+hand 0 Prototype Portal; Mind Stone
+do
+cast Prototype Portal
+resolve
+resolve
+y
+act Prototype Portal
+settle
+count 0 Mind Stone 1
+taps 0 6
+=== Skyclave Apparition gone first: the permanent is exiled for good and no Illusion is made
+players 4
+bf 0 Plains*3
+bf 1 Hill Giant; Mountain
+hand 0 Skyclave Apparition
+hand 1 Shock
+do
+cast Skyclave Apparition
+resolve
+target Hill Giant
+pass
+cast Shock > Skyclave Apparition
+settle
+zone exile Hill Giant
+count 1 Illusion 0
+=== Skyclave Apparition: the owner of the exiled card makes the Illusion, not who controlled it
+players 4
+bf 0 Plains*3; Mountain
+bf 1 Island*4
+bf 2 Hill Giant
+hand 0 Skyclave Apparition; Shock
+hand 1 Control Magic
+do
+until 2.Main1
+cast Control Magic > Hill Giant
+settle
+until 5.Main1
+cast Skyclave Apparition
+resolve
+target Hill Giant
+settle
+count 1 Hill Giant 0
+cast Shock > Skyclave Apparition
+settle
+count 2 Illusion 1
+pt Illusion 4/4
+=== Sower of Temptation gone before its ability resolves takes nothing; later her leaving gives it back
+players 4
+bf 0 Island*4; Mountain
+bf 1 Hill Giant
+hand 0 Sower of Temptation; Shock
+do
+cast Sower of Temptation
+resolve
+target Hill Giant
+cast Shock > Sower of Temptation
+settle
+count 1 Hill Giant 1
+count 0 Hill Giant 0
+=== Sower of Temptation stolen gives the creature to the Sower's first controller still
+players 4
+bf 0 Island*4
+bf 1 Hill Giant
+bf 2 Island*4
+hand 0 Sower of Temptation
+hand 2 Control Magic
+do
+cast Sower of Temptation
+resolve
+target Hill Giant
+settle
+count 0 Hill Giant 1
+until 3.Main1
+cast Control Magic > Sower of Temptation
+settle
+count 2 Sower of Temptation 1
+count 0 Hill Giant 1
+=== Tawnos's Coffin: the counters and the Aura come back with the creature
+players 4
+bf 0 Tawnos's Coffin; Plains*3; Forest*2
+bf 1 Hill Giant !p2; Pariah !a1.0
+hand 0 Naturalize
+do
+act Tawnos's Coffin > Hill Giant
+settle
+count 1 Hill Giant 0
+count 1 Pariah 0
+cast Naturalize > Tawnos's Coffin
+settle
+on Hill Giant +1/+1 2
+tapped Hill Giant
+attached Pariah to Hill Giant
+=== Leonin Relic-Warder gives back what it took, and takes again when blinked
+players 4
+bf 0 Plains*3
+bf 1 Sol Ring; Mind Stone
+hand 0 Leonin Relic-Warder; Cloudshift
+do
+cast Leonin Relic-Warder
+resolve
+target Sol Ring
+resolve
+y
+settle
+count 1 Sol Ring 0
+cast Cloudshift > Leonin Relic-Warder
+settle
+target Mind Stone
+settle
+y
+settle
+count 1 Mind Stone 0
+count 1 Sol Ring 1
+=== Animate Dead gone: the creature is sacrificed by whoever controls it
+players 4
+bf 0 Swamp*2; Forest*2
+bf 1 Mountain
+gy 1 Hill Giant
+hand 0 Animate Dead; Naturalize
+do
+cast Animate Dead > gy:Hill Giant
+settle
+count 0 Hill Giant 1
+pt Hill Giant 2/3
+cast Naturalize > Animate Dead
+settle
+count 0 Hill Giant 0
+zone gy 1 Hill Giant

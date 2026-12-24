@@ -73,6 +73,14 @@ pub enum Processed {
     },
 }
 
+/// The events of a batch without what goes past a cap, the counters its arriving permanents can't have and the draws
+/// past a limit.
+fn mp3_within_limits(state: &GameState, events: Vec<Event>) -> Vec<Event> {
+    let events = crate::r6500_caps::r6500_capped(state, events);
+    let events = crate::mp3_entering_counters::kept(state, events);
+    mp3_draw_limit::capped(state, events)
+}
+
 /// Passes the proposed events through the replacement effects that apply to them in `state`. `journal` holds the answers
 /// given so far to the questions of this very batch, in the order they were asked.
 pub fn process(
@@ -88,7 +96,7 @@ pub fn process(
         || proposed.is_empty()
     {
         let events = damage_counters::apart(state, proposed.clone());
-        let events = crate::r6500_caps::r6500_capped(state, events);
+        let events = mp3_within_limits(state, events);
         return r4708_reveal::r4708_reveals(state, proposed, events, journal);
     }
     // A card that enters as one of its faces (a land played as one, a card put onto the battlefield transformed)
@@ -119,7 +127,7 @@ pub fn process(
         })
     {
         let events = damage_counters::apart(state, proposed.clone());
-        let events = crate::r6500_caps::r6500_capped(state, events);
+        let events = mp3_within_limits(state, events);
         return r4708_reveal::r4708_reveals(state, proposed, events, journal);
     }
     let original = proposed.clone();
@@ -176,7 +184,7 @@ pub fn process(
                 let left: Vec<(PlayerId, Choice)> = step.answers.clone().cloned().collect();
                 let mut events = step.finish();
                 cost_counters::resettle(&original, &mut events);
-                let mut events = crate::r6500_caps::r6500_capped(state, events);
+                let mut events = mp3_within_limits(state, events);
                 mp1_named_tokens::renamed(&original, &mut events);
                 return r4708_reveal::r4708_reveals(state, original, events, &left);
             }
@@ -760,28 +768,30 @@ fn moving(state: &GameState, event: &Event) -> Option<(ObjectId, Zone, Zone)> {
     }
 }
 
-/// Whether the effect is about its own object alone: a self-replacement effect applies first (CR 614.15).
+/// Whether the effect applies before the others: how its own object enters, turns face up, transforms or untaps ("enters as
+/// a copy" goes before every other effect on what enters, CR 616.1c), and what a resolving spell does with itself
+/// (CR 614.15). Damage, counters, a destruction or a move of its own object is an event like any other, and the affected
+/// player orders the effects on it (CR 616.1).
 fn is_self(when: &ReplaceWhen) -> bool {
     use mtg_cards::refs::Pred;
     let only_this = |selector: &mtg_cards::refs::Selector| selector.0.contains(&Pred::This);
     match when {
         ReplaceWhen::Enters { what }
-        | ReplaceWhen::ZoneChange { what, .. }
-        | ReplaceWhen::Destroyed { what }
-        | ReplaceWhen::Countered { what }
-        | ReplaceWhen::R115CounteredBy { what, .. }
         | ReplaceWhen::R6503Resolves { what }
         | ReplaceWhen::TurnedFaceUp { what }
-        | ReplaceWhen::Discarded { what, .. }
         | ReplaceWhen::R6105Uncycled { what }
         | ReplaceWhen::R115UntapStep { what }
         | ReplaceWhen::R6603Transforms { what }
         | ReplaceWhen::R614PutOnto { what, .. }
         | ReplaceWhen::BecomesAttached { what } => only_this(what),
-        ReplaceWhen::Damage { to, .. } | ReplaceWhen::CountersPut { on: to, .. } => {
-            matches!(to, Some(Ref::This))
-        }
-        ReplaceWhen::TokenCreation { .. }
+        ReplaceWhen::ZoneChange { .. }
+        | ReplaceWhen::Destroyed { .. }
+        | ReplaceWhen::Countered { .. }
+        | ReplaceWhen::R115CounteredBy { .. }
+        | ReplaceWhen::Discarded { .. }
+        | ReplaceWhen::Damage { .. }
+        | ReplaceWhen::CountersPut { .. }
+        | ReplaceWhen::TokenCreation { .. }
         | ReplaceWhen::R6001DamageBetweenChosen
         | ReplaceWhen::R117CreaturesSharingColor
         | ReplaceWhen::Mill { .. }
@@ -860,6 +870,7 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
         ReplaceBy::LossTimes(_) => matches!(
             unit,
             Unit::LifeLoss { .. }
+                | Unit::R115LifePay { .. }
                 | Unit::Damage {
                     loses_life: true,
                     ..
@@ -976,6 +987,24 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
         ReplaceBy::NextBatch(inner) => {
             matches!(unit, Unit::Enter { .. }) && applies_to(inner, unit)
         }
+    }
+}
+
+/// The effects one of which applies next: the self-replacements, then those that change who controls what enters, then all
+/// (CR 616.1a, 616.1b).
+fn foremost(candidates: &[Candidate]) -> Vec<&Candidate> {
+    let selfs: Vec<&Candidate> = candidates.iter().filter(|c| c.is_self).collect();
+    if !selfs.is_empty() {
+        return selfs;
+    }
+    let control: Vec<&Candidate> = candidates
+        .iter()
+        .filter(|c| matches!(c.action, Action::Replace(ReplaceBy::UnderYourControl)))
+        .collect();
+    if control.is_empty() {
+        candidates.iter().collect()
+    } else {
+        control
     }
 }
 
@@ -1572,7 +1601,9 @@ impl Pass<'_> {
                 scope.players(who)?.contains(player)
                     && self.state.zone(Zone::Library(*player)).len() >= *amount as usize
             }
-            (ReplaceWhen::LifeGain { who, .. }, Unit::Life { player })
+            // Life paid is life lost (CR 119.4).
+            (ReplaceWhen::LifeLoss { who }, Unit::R115LifePay { player, .. })
+            | (ReplaceWhen::LifeGain { who, .. }, Unit::Life { player })
             | (ReplaceWhen::LoseGame { who }, Unit::Loss { player })
             | (ReplaceWhen::Draw { who, .. }, Unit::Draw { player }) => {
                 scope.players(who)?.contains(player)
@@ -2629,6 +2660,11 @@ impl Pass<'_> {
                     "replacement effects went on without end".into(),
                 ));
             }
+            if self.mp3_past_draw_limit(at) {
+                self.slots.remove(at);
+                self.draws_changed = true;
+                continue;
+            }
             if let Some(decision) = self.e19_mill(at)? {
                 return Ok(Run::Ask(decision));
             }
@@ -2644,19 +2680,7 @@ impl Pass<'_> {
                 at += 1;
                 continue;
             } else {
-                let selfs: Vec<&Candidate> = candidates.iter().filter(|c| c.is_self).collect();
-                // After the self-replacements, one that changes who controls what enters goes first (CR 616.1b).
-                let control: Vec<&Candidate> = candidates
-                    .iter()
-                    .filter(|c| matches!(c.action, Action::Replace(ReplaceBy::UnderYourControl)))
-                    .collect();
-                let pool: Vec<&Candidate> = if !selfs.is_empty() {
-                    selfs
-                } else if !control.is_empty() {
-                    control
-                } else {
-                    candidates.iter().collect()
-                };
+                let pool = foremost(&candidates);
                 // Preventing all of it twice is the same whichever comes first.
                 let alike = pool
                     .iter()
@@ -3019,6 +3043,7 @@ impl Pass<'_> {
                         _ => Zone::Graveyard(owner),
                     };
                     self.bar_entering(at, *object, destination, &applied);
+                    self.mp3_without_arrival(*object);
                 }
             }
             (
@@ -3686,7 +3711,9 @@ impl Pass<'_> {
                     .chain(holder.map(|player| Event::PriorityGranted { player }))
                     .collect()
             }
-            ended @ Event::ResolutionEnded { .. } => vec![moved(ZoneCause::Countered), ended],
+            ended @ Event::ResolutionEnded { outcome, .. } => {
+                vec![moved(outcome.move_cause()), ended]
+            }
             other => vec![other],
         };
         // What carries the move out (the end of the resolution, the priority after it) is not replaced a second time.
@@ -4986,6 +5013,8 @@ mod face_down_enters;
 #[cfg(test)]
 mod ep21_plus;
 mod ep28_under;
+mod mp3_draw_limit;
+mod mp3_kept_out;
 mod r111_names;
 mod r4702_names;
 mod r6f_redirect;

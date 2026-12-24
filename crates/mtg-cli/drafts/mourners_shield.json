@@ -22,6 +22,7 @@
                 "Choose": {
                   "from": {
                     "Each": [
+                      { "AnyOf": [{ "In": "Battlefield" }, { "In": "Stack" }, { "In": "Command" }] },
                       { "SharesColor": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
                     ]
                   },

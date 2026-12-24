@@ -51,8 +51,8 @@ pub use asked::{
 };
 pub use counted::amounts_ahead;
 pub(crate) use inline::{
-    Inline, R114Replaced, r114_run_bound, r304_run_then_count, r370_run_instead_bound, run_inline,
-    w5d_run_instead,
+    Inline, R114Replaced, mp3_run_triggered, r114_run_bound, r304_run_then_count,
+    r370_run_instead_bound, run_inline, w5d_run_instead,
 };
 pub use left::LeftToTable;
 pub(crate) use prim::{first_step_done, lower};

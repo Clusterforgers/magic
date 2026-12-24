@@ -1,0 +1,398 @@
+=== A copy keeps its target when no new one is chosen, resolves first and ceases to exist
+players 4
+bf 0 Mountain*2; Island*2
+hand 0 Lightning Bolt; Twincast
+do
+cast Lightning Bolt > p1
+cast Twincast > stack:Lightning Bolt
+resolve
+n
+stack 2
+resolve
+life 1 17
+settle
+life 1 14
+zone gy 0 Lightning Bolt; Twincast
+=== A copy of an opponent's spell with a new target belongs to the copier
+players 4
+bf 0 Mountain*2
+bf 1 Island*2; Archangel of Thune
+hand 0 Lightning Bolt
+hand 1 Twincast
+do
+cast Lightning Bolt > Archangel of Thune
+pass
+cast Twincast > stack:Lightning Bolt
+resolve
+y
+target p0
+settle
+life 0 17
+damaged Archangel of Thune 3
+=== The spell to copy is gone: no copy
+players 4
+bf 0 Mountain*2; Island*2
+bf 1 Island*2
+hand 0 Lightning Bolt; Twincast
+hand 1 Counterspell
+do
+cast Lightning Bolt > p1
+cast Twincast > stack:Lightning Bolt
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+life 1 20
+=== A copy keeps the X, the kicks and the modes chosen
+players 4
+bf 0 Mountain*8; Swamp; Island*2; Forest
+bf 1 Mind Stone; Grizzly Bears
+hand 0 Kolaghan's Command; Twincast
+hand 1 Forest*3
+do
+cast Kolaghan's Command
+mode 2,3
+target Mind Stone | Grizzly Bears
+cast Twincast > stack:Kolaghan's Command
+resolve
+y
+target p1
+settle
+count 1 Mind Stone 0
+count 1 Grizzly Bears 0
+life 1 18
+size hand 1 3
+=== A copy is not cast: triggers on casting do not see it, those on copying do
+players 4
+bf 0 Mountain*2; Island*2; Young Pyromancer; Archmage Emeritus
+lib 0 Forest*9
+hand 0 Lightning Bolt; Twincast
+do
+cast Lightning Bolt > p1
+order
+cast Twincast > stack:Lightning Bolt
+order
+settle
+n
+settle
+count 0 Elemental 2
+size hand 0 3
+=== A copy of a spell that divides keeps the division, the new targets take the shares
+players 4
+bf 0 Mountain*5; Island*2
+bf 1 Grizzly Bears; Prodigal Pyromancer; Hill Giant
+hand 0 Arc Lightning; Twincast
+do
+cast Arc Lightning
+target Grizzly Bears; Hill Giant
+divide Grizzly Bears=2; Hill Giant=1
+cast Twincast > stack:Arc Lightning
+resolve
+y
+target Prodigal Pyromancer; Hill Giant
+settle
+count 1 Grizzly Bears 0
+count 1 Prodigal Pyromancer 0
+damaged Hill Giant 2
+=== A copied creature spell becomes a token, not legendary with Double Major
+players 4
+bf 0 Plains; Forest; Island; Forest
+hand 0 Isamaru, Hound of Konda; Double Major
+do
+cast Isamaru, Hound of Konda
+cast Double Major > stack:Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 2
+=== The copy made by Lithoform Engine is legendary: the legend rule
+players 4
+bf 0 Plains*6; Lithoform Engine
+hand 0 Isamaru, Hound of Konda
+do
+cast Isamaru, Hound of Konda
+act Lithoform Engine > stack:Isamaru, Hound of Konda
+resolve
+resolve
+resolve
+cards Isamaru, Hound of Konda~1
+settle
+count 0 Isamaru, Hound of Konda 1
+=== Strionic Resonator copies an enters trigger with a new target
+players 4
+bf 0 Plains*3; Mountain*2; Strionic Resonator
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Banisher Priest
+do
+cast Banisher Priest
+resolve
+target Grizzly Bears
+act Strionic Resonator > stack:ability of Banisher Priest
+resolve
+y
+target Hill Giant
+settle
+zone exile Grizzly Bears; Hill Giant
+=== Rings of Brighthearth: paid, the ability of a creature sacrificed for it is copied
+players 4
+bf 0 Mountain*2; Mogg Fanatic; Rings of Brighthearth
+do
+act Mogg Fanatic > p1
+resolve
+y
+y
+target p2
+settle
+life 1 19
+life 2 19
+=== Rings of Brighthearth declined; a mana ability does not trigger it
+players 4
+bf 0 Mountain*2; Mogg Fanatic; Rings of Brighthearth; Mind Stone
+do
+mana Mind Stone
+stack 0
+act Mogg Fanatic > p1
+resolve
+n
+settle
+life 1 19
+=== Radiate: a copy for each other permanent and player it could target, the original resolves last
+players 4
+bf 0 Mountain*9
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Lightning Bolt; Radiate
+do
+cast Lightning Bolt > p1
+cast Radiate > stack:Lightning Bolt
+settle
+settle
+life 0 17
+life 1 17
+life 2 17
+life 3 17
+count 1 Grizzly Bears 0
+count 2 Hill Giant 0
+=== Radiate and a creature with hexproof or protection: no copy for it
+players 4
+bf 0 Mountain*9
+bf 1 Slippery Bogle; White Knight
+bf 2 Hill Giant
+hand 0 Terminate; Radiate
+bf 0 Swamp*2
+do
+cast Terminate > Hill Giant
+cast Radiate > stack:Terminate
+settle
+settle
+count 1 Slippery Bogle 1
+count 1 White Knight 1
+count 2 Hill Giant 0
+=== Zada: each other creature of hers, whoever's spell of the caster alone
+players 4
+bf 0 Forest*2; Zada, Hedron Grinder; Grizzly Bears; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Giant Growth
+do
+cast Giant Growth > Zada, Hedron Grinder
+settle
+settle
+pt Zada, Hedron Grinder 6/6
+pt Grizzly Bears@0 5/5
+pt Hill Giant 6/6
+pt Grizzly Bears@1 2/2
+=== Precursor Golem: the caster of the spell copies it for each other Golem, of any player
+players 4
+bf 0 Mountain*2; Precursor Golem
+bf 1 Precursor Golem
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Precursor Golem@1
+settle
+settle
+zone gy 0 Lightning Bolt; Precursor Golem
+zone gy 1 Precursor Golem
+=== Chain Lightning: the player hit pays and copies, and so on
+players 2
+bf 0 Mountain*3
+bf 1 Mountain*2
+hand 0 Chain Lightning
+do
+cast Chain Lightning > p1
+resolve
+ask yes-no 1
+y
+y
+target p0
+settle
+life 1 17
+ask yes-no 0
+y
+y
+target p1
+settle
+life 0 17
+life 1 14
+=== Chain Lightning on a creature: the controller of that permanent may pay, also when it died
+players 4
+bf 0 Mountain
+bf 1 Grizzly Bears
+bf 2 Mountain*2
+bf 1 Mountain*2
+hand 0 Chain Lightning
+do
+cast Chain Lightning > Grizzly Bears
+resolve
+ask yes-no 1
+y
+y
+target p0
+settle
+life 0 17
+=== Twinning Staff: one more copy, which alone may take a new target too
+players 4
+bf 0 Mountain*2; Island*2; Twinning Staff
+hand 0 Lightning Bolt; Twincast
+do
+cast Lightning Bolt > p1
+cast Twincast > stack:Lightning Bolt
+resolve
+y
+target p2
+y
+target p3
+settle
+life 1 17
+life 2 17
+life 3 17
+=== Thousand-Year Storm counts the spells cast before it this turn, also a countered one
+players 4
+bf 0 Mountain*4; Thousand-Year Storm
+bf 1 Island*2
+hand 0 Lightning Bolt; Lightning Bolt; Lightning Bolt
+hand 1 Counterspell
+do
+cast Lightning Bolt > p1
+resolve
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+life 1 20
+cast Lightning Bolt > p2
+resolve
+y
+target p1
+settle
+life 1 17
+life 2 17
+cast Lightning Bolt > p2
+resolve
+n
+n
+settle
+life 2 8
+=== Narset's Reversal: the copy stays, the card goes back to its owner's hand
+players 4
+bf 0 Mountain
+bf 1 Island*2
+hand 0 Lightning Bolt
+hand 1 Narset's Reversal
+do
+cast Lightning Bolt > p1
+pass
+cast Narset's Reversal > stack:Lightning Bolt
+resolve
+y
+target p0
+settle
+life 0 17
+life 1 20
+zone hand 0 Lightning Bolt
+=== Pyromancer's Goggles: the mana spent on a red instant copies it, on another spell nothing
+players 4
+bf 0 Pyromancer's Goggles; Mountain
+hand 0 Lightning Bolt
+do
+mana Pyromancer's Goggles
+cast Lightning Bolt > p1
+stack 2
+resolve
+y
+target p2
+settle
+life 1 17
+life 2 17
+=== Dualcaster Mage flashed in copies a spell of an opponent; blinked with none on the stack it does nothing
+players 4
+bf 0 Island*2; Mountain
+bf 1 Mountain*4
+lib 0 Forest*5
+hand 0 Divination
+hand 1 Dualcaster Mage
+lib 1 Forest*5
+do
+cast Divination
+pass
+cast Dualcaster Mage
+resolve
+target stack:Divination
+settle
+size hand 0 2
+size hand 1 2
+=== Naru Meha copies only a spell its controller controls
+players 4
+bf 0 Island*4; Mountain
+bf 1 Mountain
+hand 0 Naru Meha, Master Wizard
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+pass
+pass
+pass
+cast Naru Meha, Master Wizard
+settle
+life 0 17
+count 0 Naru Meha, Master Wizard 1
+=== Swarm Intelligence twice: two copies, each its own choice
+players 4
+bf 0 Mountain; Swarm Intelligence*2
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+y
+y
+target p2
+settle
+n
+settle
+life 1 17
+life 2 17
+=== A copy's controller for "you": Reverberate on a draw spell of an opponent draws for the copier
+players 4
+bf 0 Island*3
+bf 1 Mountain*2
+lib 0 Forest*5
+lib 1 Forest*5
+hand 0 Divination
+hand 1 Reverberate
+do
+cast Divination
+pass
+cast Reverberate > stack:Divination
+settle
+size hand 0 2
+size hand 1 2
+=== The copy with no legal target left does nothing, the original is untouched
+players 4
+bf 0 Mountain*4; Island*2; Mogg Fanatic
+bf 1 Grizzly Bears
+hand 0 Terminate; Twincast
+bf 0 Swamp
+do
+cast Terminate > Grizzly Bears
+cast Twincast > stack:Terminate
+settle
+n
+settle
+zone gy 1 Grizzly Bears
+zone gy 0 Terminate; Twincast

@@ -387,6 +387,7 @@ impl Action {
                 | Action::R6104ActivatedSacrificing
                 | Action::ActivatedAny
                 | Action::Destroyed
+                | Action::Countered
                 | Action::Exiled
                 | Action::Sacrificed
                 | Action::Exploited

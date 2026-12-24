@@ -277,6 +277,8 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - Entering untapped is ordered after effects that tap the permanent (CR 616.1). A cause filter reads the controller of the resolving or announced spell (`triggers::cause_of`).
 - A mill is one event (`ReplaceWhen::Mill`, `replace/e19_mill.rs`). Keyword actions (`Explores`, `Connives`, `Proliferates`) are replaced before they are performed (`resolve/prim/r406_actions.rs`).
 - Shields are `RuleEffect`s (`Rule::PreventDamage`, `Regenerate`, `DiesInstead`); `ShieldShape` (mtg-cards) names those the engine plays. A class shield fixes its targets as it begins (`bound`); `ReplaceBy::NextBatch` covers one batch (`replace/r109_next_batch.rs`).
+- After the replacement effects a batch loses what no rule allows: the counters an arriving permanent can't have (`mp3_entering_counters`, CR 614.17) and the draws past a limit (`replace/mp3_draw_limit.rs`), so a replaced draw uses up no limit. A move onto the battlefield that a rule forbids is no arrival: later steps read the card where it lies.
+- Life paid is life lost (CR 119.4): a `LifeLoss` replacement also covers `Event::LifePaid`, whose price stays and whose rest is a `LifeLost` beside it. Damage replaced through `Instead` takes its lifelink gain with it.
 - An inner draw of an `Instead` passes through the remaining replacements first (`replace/r114_inner_draws.rs`, CR 614.6).
 - A replacement condition on a draw ("while you have no cards in hand", "while your library has no cards in it") is judged after the draws of the batch before it (`lg1_before_draw`, CR 121.2).
 - Every prevention logs `Event::DamagePrevented`, read by `TriggerPattern::DamagePrevented`.

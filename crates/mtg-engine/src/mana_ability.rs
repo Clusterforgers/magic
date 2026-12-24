@@ -765,6 +765,9 @@ pub(crate) fn logged_activation(
         .iter()
         .filter(|event| matches!(event, Event::ManaAdded { source: Some(from), .. } if *from == source.id))
         .count();
+    if tapped {
+        events.extend(mana_bonus::mp3_more(state, player, source, &option.made())?);
+    }
     events.push(Event::ManaAbilityActivated {
         player,
         source,

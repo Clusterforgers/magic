@@ -9,25 +9,28 @@
 //! another zone than the battlefield (`gy:`, `stack:`, `exile:`, `hand:`, `lib:`, `cmd:`); `pN` is the player in seat N.
 //! `attack A>1; B>1 band A; B` declares a band, `name CARD` names a card, `ignore NAME` pays to ignore that permanent's
 //! effect and `companion` puts the companion into the hand. Targets follow ` > `, those of several specifications with
-//! ` | ` between. `ask KIND [SEAT]` states who decides what,
-//! `refuse LINE` that the engine does not take the line.
+//! ` | ` between. `ask KIND [SEAT]` states who decides what, `refuse LINE` that the engine does not take the line;
+//! `resolve` passes until the top of the stack is gone.
 //!
-//! A card is any of the corpus, of `cards.jsonl` or of the drafts of `mtg-cli` (`drafts/`, with `drafts/fixtures/`).
+//! A card is any of the corpus, of `cards.jsonl` or of the drafts of `mtg-cli` (`drafts/`, with `drafts/fixtures/`); a
+//! card without a proved reading plays with its draft, as a player's read would run it.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use mtg_cards::assemble::assemble;
+use mtg_cards::assemble::{Assembled, assemble};
 use mtg_cards::card::Card;
 use mtg_cards::compile::compile;
 use mtg_cards::keyword::Keyword;
-use mtg_cards::support::Support;
+use mtg_cards::load::parse_json;
+use mtg_cards::support::{PrintedCard, Support};
 use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, builtin};
 use mtg_core::card::{CardType, Subtype, Supertype};
 use mtg_core::house::HouseRules;
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_core::mana::ManaType;
 use mtg_core::teams::Teams;
 use mtg_engine::characteristics::{Characteristics, characteristics, controller_of, has_supertype};
 use mtg_engine::choose::{
@@ -66,24 +69,36 @@ fn extra(name: &str) -> Outcome<String> {
     Err(format!("no card {name:?}"))
 }
 
-/// The folder of the drafts, beside their Scryfall records in `fixtures/`.
+/// The record of a card with a draft, from `mtg-cli`'s fixtures.
+fn draft_fixture(name: &str) -> Option<String> {
+    let file = format!("fixtures/{}.json", mtg_cards::load::slug(name));
+    std::fs::read_to_string(drafts_dir().join(file)).ok()
+}
+
 fn drafts_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../mtg-cli/drafts")
 }
 
-/// The rules of the card's draft, for a card neither a rules file nor the compiler plays.
-fn draft(name: &str) -> Outcome<Option<Card>> {
-    let file = drafts_dir().join(format!("{}.json", mtg_cards::load::slug(name)));
-    let Ok(text) = std::fs::read_to_string(&file) else {
-        return Ok(None);
-    };
-    serde_json::from_str(&text)
-        .map(Some)
-        .map_err(|error| format!("the draft of {name:?}: {error}"))
+/// The card's draft as a player's read would run it, if it has one; a line left to the table does not hold back its others.
+fn draft(printed: &PrintedCard) -> Option<Outcome<Assembled>> {
+    let file = format!("{}.json", mtg_cards::load::slug(&printed.name));
+    let text = std::fs::read_to_string(drafts_dir().join(&file)).ok()?;
+    Some(
+        parse_json::<Card>(&file, &text)
+            .map_err(|error| error.to_string())
+            .map(|card| {
+                let mut made = assemble(printed, Some(&card), &mtg_engine::caps());
+                made.definition.read = true;
+                if made.support.support == Support::Partial {
+                    made.support.support = Support::Verified;
+                }
+                made
+            }),
+    )
 }
 
 /// The card with this full name, once per process: with its rules file as the server assembles it, as the compiler
-/// reads it, or else with its draft, whose failures are errors here and not left to the table.
+/// reads it, or with its draft.
 fn card(name: &str) -> Outcome<Arc<CardDefinition>> {
     static MADE: OnceLock<Mutex<BTreeMap<String, Arc<CardDefinition>>>> = OnceLock::new();
     let made = MADE.get_or_init(Mutex::default);
@@ -91,12 +106,10 @@ fn card(name: &str) -> Outcome<Arc<CardDefinition>> {
         return Ok(Arc::clone(found));
     }
     let file = fixture_dir().join(format!("{}.json", mtg_cards::load::slug(name)));
-    let drafted = drafts_dir()
-        .join("fixtures")
-        .join(file.file_name().ok_or("no file name")?);
     let text = std::fs::read_to_string(&file)
-        .or_else(|_| std::fs::read_to_string(&drafted))
-        .or_else(|_| extra(name))?;
+        .ok()
+        .or_else(|| draft_fixture(name))
+        .map_or_else(|| extra(name), Ok)?;
     let record = cards(format!("[{text}]").as_bytes())
         .next()
         .ok_or("no record")?
@@ -109,13 +122,9 @@ fn card(name: &str) -> Outcome<Arc<CardDefinition>> {
         assemble(&printed, compile(&printed).card.as_ref(), &caps)
     };
     if assembled.support.support != Support::Verified
-        && let Some(rules) = draft(name)?
+        && let Some(read) = draft(&printed)
     {
-        assembled = assemble(&printed, Some(&rules), &caps);
-        if assembled.support.support == Support::Partial {
-            // A draft with a line left to the table plays its other lines.
-            assembled.support.support = Support::Verified;
-        }
+        assembled = read?;
     }
     if assembled.support.support != Support::Verified {
         return Err(format!("{name:?} is {:?}", assembled.support.support));
@@ -623,6 +632,19 @@ impl Table {
         Err("the stack does not empty".to_owned())
     }
 
+    /// Passes until the top object of the stack is gone or something else is asked than priority.
+    fn resolve_top(&mut self) -> Outcome<()> {
+        let top = self.state().zone(Zone::Stack).last().copied();
+        for _ in 0..200 {
+            let still = top.is_some_and(|id| self.state().zone(Zone::Stack).contains(&id));
+            if !still || !matches!(self.kind(), Ok(DecisionKind::Priority(_))) {
+                return Ok(());
+            }
+            self.priority(PriorityAction::Pass)?;
+        }
+        Err("the top of the stack does not resolve".to_owned())
+    }
+
     /// Passes (and declares no attack and no block) until the step; another question stops it.
     fn until(&mut self, words: &str) -> Outcome<()> {
         let (turn, name) = match words.split_once('.') {
@@ -743,6 +765,11 @@ impl Table {
         let holding = || options.clone().ok_or("no priority");
         match word {
             "show" => println!("{}", self.show()),
+            "ways" => {
+                for way in holding()?.mana_abilities {
+                    println!("     . {}", self.named(&format!("{way:?}")));
+                }
+            }
             "events" => {
                 let events = self.driver.engine().events();
                 for event in &events[number::<usize>(rest).unwrap_or(0).min(events.len())..] {
@@ -751,6 +778,7 @@ impl Table {
             }
             "pass" => self.priority(PriorityAction::Pass)?,
             "settle" => self.settle()?,
+            "resolve" => self.resolve_top()?,
             "until" => self.until(rest)?,
             "attack" => self.attack(rest)?,
             "block" => self.block(rest)?,
@@ -788,7 +816,12 @@ impl Table {
                 self.priority(PriorityAction::Activate(ability))?;
                 self.announce(targets)?;
             }
+            // `mana NAME`, `mana NAME for G` by the first type it makes, `mana NAME#N` the Nth way of the ones it has.
             "mana" => {
+                let (name, nth) = match name.rsplit_once('#') {
+                    Some((name, at)) => (name, number::<usize>(at)?),
+                    None => (name, 0),
+                };
                 let (name, color) = match name.rsplit_once(" for ") {
                     Some((name, color)) => (name, Some(color)),
                     None => (name, None),
@@ -803,7 +836,8 @@ impl Table {
                 let id = self.one(&ids, name)?;
                 let source = sources
                     .into_iter()
-                    .find(|s| s.object == id)
+                    .filter(|s| s.object == id)
+                    .nth(nth)
                     .ok_or("no source")?;
                 self.priority(PriorityAction::ActivateMana(source))?;
             }
@@ -844,6 +878,7 @@ impl Table {
                 self.give(Answer::ChooseNumber(NumberChoice::Number(number(rest)?)))?;
                 self.announce(None)?;
             }
+            // `name NAME`: the card name a permanent asks for.
             "name" => {
                 self.give(Answer::ChooseName(NameChoice(rest.to_owned())))?;
                 self.announce(None)?;
@@ -1134,6 +1169,36 @@ impl Table {
                     rest.to_owned()
                 };
                 Table::holds(&got, &wanted, &self.pending())
+            }
+            // `pool SEAT RGC`: the mana in the pool by letter, restricted mana with it, in the order WUBRGC; `-` for none.
+            "pool" => {
+                let pool = state.player(seat()?).ok_or("no such seat")?.mana();
+                let mut held: Vec<ManaType> = pool.restricted().iter().map(|r| r.mana).collect();
+                for kind in ManaType::ALL {
+                    held.extend((0..pool.get(kind)).map(|_| kind));
+                }
+                held.sort_by_key(|kind| kind.index());
+                let got: String = held.iter().map(|kind| kind.symbol()).collect();
+                Table::holds(if got.is_empty() { "-" } else { &got }, after, rest)
+            }
+            // `taps SEAT n`: how many lands the seat controls are tapped, which is what a cost took.
+            "taps" => {
+                let who = seat()?;
+                let got = state
+                    .zone(Zone::Battlefield)
+                    .iter()
+                    .filter(|&&id| {
+                        controller_of(state, id) == Some(who)
+                            && self
+                                .traits(id)
+                                .is_some_and(|c| c.types.contains(CardType::Land))
+                            && state
+                                .object(id)
+                                .and_then(|o| o.permanent())
+                                .is_some_and(mtg_engine::object::PermanentState::tapped)
+                    })
+                    .count();
+                Table::holds(&got.to_string(), after, rest)
             }
             "stack" => Table::holds(&state.stack().len().to_string(), rest, "the stack"),
             "turn" => Table::holds(

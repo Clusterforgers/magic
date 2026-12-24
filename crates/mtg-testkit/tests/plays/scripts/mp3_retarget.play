@@ -1,0 +1,245 @@
+=== Deflection: the new target must be legal and another one
+players 4
+bf 0 Mountain
+bf 1 Island*4
+hand 0 Lightning Bolt
+hand 1 Deflection
+do
+cast Lightning Bolt > p1
+pass
+cast Deflection > stack:Lightning Bolt
+resolve
+ask choose-targets 1
+refuse target p1
+target p0
+settle
+life 0 17
+life 1 20
+=== Deflection finds no spell with a single target in one with two
+players 4
+bf 0 Mountain
+bf 1 Island*4
+hand 0 Forked Bolt
+hand 1 Deflection
+do
+cast Forked Bolt
+target p1; p2
+divide p1=1; p2=1
+pass
+cannot Deflection
+=== Deflection with no other legal target: it stays
+players 4
+bf 0 Swamp; Mountain; Grizzly Bears
+bf 1 Island*4
+hand 0 Terminate
+hand 1 Deflection
+do
+cast Terminate > Grizzly Bears
+pass
+cast Deflection > stack:Terminate
+settle
+count 0 Grizzly Bears 0
+=== Spellskite: a target of a spell is changed to it, if it can be
+players 4
+bf 0 Swamp; Mountain
+bf 1 Island*4; Grizzly Bears; Spellskite
+hand 0 Terminate
+do
+cast Terminate > Grizzly Bears
+pass
+act Spellskite > stack:Terminate
+settle
+count 1 Grizzly Bears 1
+count 1 Spellskite 0
+=== Spellskite and a spell that can't target it: no change; it can be paid with life
+players 4
+bf 0 Island*2
+bf 1 Grizzly Bears; Spellskite
+hand 0 Counterspell; Doom Blade
+bf 0 Swamp*3
+do
+cast Doom Blade > Grizzly Bears
+pass
+act Spellskite > stack:Doom Blade
+settle
+life 1 18
+count 1 Spellskite 0
+count 1 Grizzly Bears 1
+=== Spellskite and a spell whose target must be a player: no change
+players 4
+bf 0 Mountain
+bf 1 Island*4; Spellskite
+hand 0 Lava Spike
+do
+cast Lava Spike > p1
+pass
+act Spellskite > stack:Lava Spike
+settle
+life 1 17
+count 1 Spellskite 1
+=== Spellskite and an Arc Lightning at two targets: one share moves, the division stays
+players 4
+bf 0 Mountain*3
+bf 1 Island*4; Spellskite; Grizzly Bears
+hand 0 Arc Lightning
+do
+cast Arc Lightning
+target p1; Grizzly Bears
+divide p1=2; Grizzly Bears=1
+pass
+act Spellskite > stack:Arc Lightning
+resolve
+target Grizzly Bears
+settle
+damaged Spellskite 1
+count 1 Grizzly Bears 1
+damaged Grizzly Bears 0
+life 1 18
+=== Spellskite and a spell that already targets it: the other target can't become it too
+players 4
+bf 0 Mountain*3
+bf 1 Island*4; Spellskite; Grizzly Bears
+hand 0 Arc Lightning
+do
+cast Arc Lightning
+target Spellskite; Grizzly Bears
+divide Spellskite=2; Grizzly Bears=1
+pass
+act Spellskite > stack:Arc Lightning
+settle
+damaged Spellskite 2
+damaged Grizzly Bears 1
+=== Redirect: each target may change, or none
+players 4
+bf 0 Mountain
+bf 1 Island*4
+hand 0 Forked Bolt
+hand 1 Redirect
+do
+cast Forked Bolt
+target p1; p2
+divide p1=1; p2=1
+pass
+cast Redirect > stack:Forked Bolt
+resolve
+y
+target p0; p2
+settle
+life 0 19
+life 1 20
+life 2 19
+=== Bolt Bend on an ability with a single target, for less with a creature of power 4
+players 4
+bf 0 Prodigal Pyromancer
+bf 1 Mountain; Hill Giant !p1
+hand 1 Bolt Bend
+do
+act Prodigal Pyromancer > p1
+pass
+cast Bolt Bend > stack:ability of Prodigal Pyromancer
+resolve
+target Prodigal Pyromancer
+settle
+count 0 Prodigal Pyromancer 0
+life 1 20
+=== Imp's Mischief: the life lost is the mana value of the spell, though its target did not change
+players 4
+bf 0 Swamp; Mountain; Grizzly Bears
+bf 1 Swamp*2
+hand 0 Terminate
+hand 1 Imp's Mischief
+do
+cast Terminate > Grizzly Bears
+pass
+cast Imp's Mischief > stack:Terminate
+settle
+life 1 18
+count 0 Grizzly Bears 0
+=== Rebound: only a spell that targets only a player, and to a player
+players 4
+bf 0 Mountain*2; Grizzly Bears
+bf 1 Island*2
+hand 0 Lightning Bolt; Lightning Bolt
+hand 1 Rebound
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+cannot Rebound
+settle
+cast Lightning Bolt > p1
+pass
+cast Rebound > stack:Lightning Bolt
+resolve
+target p2
+settle
+life 2 17
+=== Commandeer: the controller of the spell changes, "you" with it
+players 4
+bf 0 Island*3
+bf 1 Island*7
+lib 0 Forest*4
+lib 1 Forest*4
+hand 0 Divination
+hand 1 Commandeer
+do
+cast Divination
+pass
+cast Commandeer > stack:Divination
+settle
+size hand 1 2
+size hand 0 0
+zone gy 0 Divination
+=== Commandeer for two blue cards; the permanent enters under the new controller, to its owner's graveyard later
+players 4
+bf 0 Island*3; Mountain*3
+bf 1 Island
+hand 0 Mind Stone; Shatter
+hand 1 Commandeer; Counterspell; Divination
+do
+cast Mind Stone
+pass
+cast Commandeer
+target stack:Mind Stone
+settle
+zone exile Counterspell; Divination
+count 1 Mind Stone 1
+cast Shatter > Mind Stone
+settle
+zone gy 0 Mind Stone; Shatter
+=== The changed target is gone or illegal at resolution: nothing
+players 4
+bf 0 Mountain; Mogg Fanatic
+bf 1 Island*4
+hand 0 Lightning Bolt
+hand 1 Deflection
+do
+cast Lightning Bolt > p1
+pass
+cast Deflection > stack:Lightning Bolt
+resolve
+target Mogg Fanatic
+act Mogg Fanatic > p1
+settle
+life 1 19
+zone gy 0 Lightning Bolt; Mogg Fanatic
+=== Copy with new targets of a spell whose target was changed: the copy has the changed target
+players 4
+bf 0 Mountain
+bf 1 Island*4
+bf 2 Mountain*2
+hand 0 Lightning Bolt
+hand 1 Deflection
+hand 2 Reverberate
+do
+cast Lightning Bolt > p1
+pass
+cast Deflection > stack:Lightning Bolt
+resolve
+target p3
+pass
+pass
+cast Reverberate > stack:Lightning Bolt
+resolve
+n
+settle
+life 3 14

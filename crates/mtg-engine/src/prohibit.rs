@@ -514,6 +514,17 @@ pub(crate) fn attack_forbidden(
 /// The parts of a cast prohibition: the filter, the spells a player may cast each turn and the exception.
 type CastBan<'a> = (&'a Selector, Option<u32>, Option<&'a Condition>);
 
+/// Whether a filter asks where or by whom a spell was cast ("from anywhere other than their hands"), so that the card is
+/// judged as the spell being cast; any other filter reads the card in the zone it is in ("from graveyards").
+fn mp3_reads_cast(pred: &Pred) -> bool {
+    match pred {
+        Pred::WasCast { .. } => true,
+        Pred::Not(inner) => mp3_reads_cast(inner),
+        Pred::AnyOf(any) => any.iter().any(mp3_reads_cast),
+        _ => false,
+    }
+}
+
 /// Whether a cast prohibition forbids `player` to cast `card`: the card matches the filter, the caster has cast as many
 /// such spells this turn as the limit allows (any number when there is none) and the exception does not hold for them.
 fn casting_forbidden(
@@ -526,7 +537,21 @@ fn casting_forbidden(
     let Some(object) = state.object(card) else {
         return false;
     };
-    if !picks(state, ban, filter, object.reference()) {
+    let picked = if filter.0.iter().any(mp3_reads_cast) {
+        Scope {
+            casting: Some((card, player)),
+            ..Scope::announcing(
+                state,
+                ban.controller,
+                ban.source.unwrap_or(object.reference()),
+            )
+        }
+        .selects(filter, object.reference())
+        .unwrap_or(false)
+    } else {
+        picks(state, ban, filter, object.reference())
+    };
+    if !picked {
         return false;
     }
     if let Some(limit) = limit {
@@ -570,6 +595,19 @@ pub(crate) fn forbidding(state: &GameState, doing: Doing) -> Option<&Banned> {
         .cants
         .iter()
         .find(|ban| applies(state, ban, doing.clone()))
+}
+
+/// Whether a prohibition in force that `counts` forbids `doing`.
+pub(crate) fn forbidden_by(
+    state: &GameState,
+    doing: &Doing,
+    counts: impl Fn(&Banned) -> bool,
+) -> bool {
+    state
+        .rules()
+        .cants
+        .iter()
+        .any(|ban| counts(ban) && applies(state, ban, doing.clone()))
 }
 
 impl Banned {

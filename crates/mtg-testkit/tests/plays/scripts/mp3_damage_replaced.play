@@ -1,0 +1,576 @@
+=== Furnace of Rath doubles any source's damage to anything, twice with two, and lifelink with it
+players 4
+bf 0 Furnace of Rath; Mountain*2; Archangel of Thune
+bf 1 Colossal Dreadmaw
+hand 0 Lightning Bolt; Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 1 14
+until Att
+attack Archangel of Thune>1
+until EndC
+life 1 8
+life 0 26
+=== Torbran and Furnace of Rath: the player dealt damage chooses the order, and only once each
+players 4
+bf 0 Furnace of Rath; Mountain*2; Torbran, Thane of Red Fell
+hand 0 Shock
+do
+cast Shock > p1
+resolve
+ask choose-replacement 1
+settle
+=== Torbran: a red source of its controller, to an opponent alone; the damage of zero is not raised
+players 4
+bf 0 Mountain*4; Torbran, Thane of Red Fell; Prodigal Pyromancer
+bf 1 Mountain
+hand 0 Shock; Shock
+hand 1 Shock
+do
+cast Shock > p1
+settle
+life 1 16
+cast Shock > p0
+settle
+life 0 18
+pass
+cast Shock > p2
+settle
+life 2 18
+act Prodigal Pyromancer > p3
+settle
+life 3 17
+=== Fiery Emancipation triples a trample assignment after it is assigned
+players 4
+bf 0 Fiery Emancipation; Colossal Dreadmaw
+bf 1 Hill Giant
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Hill Giant>Colossal Dreadmaw
+until Dmg
+damage Hill Giant=3
+until EndC
+life 1 11
+=== Gisela doubles to the opponents and halves to her controller, rounded up what is prevented
+players 4
+bf 0 Gisela, Blade of Goldnight; Mountain
+bf 1 Mountain*2
+hand 0 Lightning Bolt
+hand 1 Lightning Bolt; Shock
+do
+cast Lightning Bolt > p1
+settle
+life 1 14
+pass
+cast Lightning Bolt > p0
+settle
+life 0 19
+pass
+cast Shock > Gisela, Blade of Goldnight
+settle
+damaged Gisela, Blade of Goldnight 1
+=== Pariah on a creature: all the damage, more than it can take
+players 4
+bf 0 Mountain*2
+bf 1 Grizzly Bears; Pariah !a1.0
+hand 0 Lightning Bolt; Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 1 20
+zone gy 1 Grizzly Bears; Pariah
+cast Lightning Bolt > p1
+settle
+life 1 17
+=== Pariah on an opponent's creature: its controller's own spell hits it
+players 4
+bf 0 Mountain*2; Colossal Dreadmaw; Swamp*3
+bf 1 Mountain; Pariah !a0.2
+hand 0 Terminate; Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 1 20
+damaged Colossal Dreadmaw 3
+=== Palisade Giant takes combat damage of several attackers and the damage to another creature
+players 2
+bf 0 Grizzly Bears; Hill Giant; Mountain
+bf 1 Palisade Giant; Elvish Mystic
+hand 0 Shock
+do
+cast Shock > Elvish Mystic
+settle
+count 1 Elvish Mystic 1
+damaged Palisade Giant 2
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+until EndC
+life 1 20
+count 1 Palisade Giant 0
+zone gy 1 Palisade Giant
+=== Two Palisade Giants: the damage goes once to each other at most
+players 2
+bf 0 Mountain
+bf 1 Palisade Giant*2
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 1 20
+=== Worship: damage alone, and only with a creature; loss of life goes through
+players 2
+bf 0 Mountain*9; Swamp
+bf 1 Worship; Grizzly Bears
+life 1 3
+hand 0 Lightning Bolt; Shock; Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 1 1
+alive 1
+cast Shock > Grizzly Bears
+settle
+cast Lightning Bolt > p1
+settle
+left 1
+=== Worship and two attackers at once: together they reduce it to 1, lifelink gains the whole damage
+players 2
+bf 0 Archangel of Thune; Hill Giant
+bf 1 Worship; Grizzly Bears !t
+life 1 4
+do
+until Att
+attack Archangel of Thune>1; Hill Giant>1
+until EndC
+life 1 1
+life 0 23
+=== Fog prevents combat damage of the turn, not a trigger's
+players 2
+bf 0 Forest; Hill Giant; Mountain
+bf 1 Forest
+hand 0 Lightning Bolt
+hand 1 Fog
+do
+until Att
+attack Hill Giant>1
+until Blk
+pass
+cast Fog
+settle
+cast Lightning Bolt > p1
+settle
+until EndC
+life 1 17
+=== Circle of Protection: Red: the next time of one source; a second time of it goes through
+players 4
+bf 0 Prodigal Pyromancer; Mountain
+bf 1 Circle of Protection: Red; Plains*3
+hand 0 Lightning Bolt
+do
+act Prodigal Pyromancer > p1
+pass
+act Circle of Protection: Red
+settle
+life 1 20
+cast Lightning Bolt > p1
+settle
+life 1 17
+=== Mending Hands prevents the next 4 over several sources
+players 4
+bf 0 Mountain*3
+bf 1 Plains
+hand 0 Lightning Bolt; Lightning Bolt; Shock
+hand 1 Mending Hands
+do
+pass
+cast Mending Hands > p1
+settle
+cast Lightning Bolt > p1
+settle
+life 1 20
+cast Lightning Bolt > p1
+settle
+life 1 18
+=== Damage that can't be prevented does not use up the shield
+players 4
+bf 0 Mountain*6
+bf 1 Plains
+hand 0 Skullcrack; Lightning Bolt
+hand 1 Mending Hands
+do
+pass
+cast Mending Hands > p1
+settle
+cast Skullcrack > p1
+settle
+life 1 17
+cast Lightning Bolt > p1
+settle
+life 1 14
+=== Deflecting Palm: prevented damage comes back at the source's controller, the Palm is the source
+players 4
+bf 0 Mountain
+bf 1 Plains; Mountain
+hand 0 Lightning Bolt
+hand 1 Deflecting Palm
+do
+cast Lightning Bolt > p1
+pass
+cast Deflecting Palm
+resolve
+cards Lightning Bolt
+settle
+life 1 20
+life 0 17
+=== Deflecting Palm when damage can't be prevented: it hits and nothing comes back
+players 4
+bf 0 Mountain*3
+bf 1 Plains; Mountain
+hand 0 Skullcrack
+hand 1 Deflecting Palm
+do
+cast Skullcrack > p1
+pass
+cast Deflecting Palm
+resolve
+cards Skullcrack
+settle
+life 1 17
+life 0 20
+=== Phytohydra: counters instead of damage; the source's lifelink gains nothing
+players 2
+bf 0 Archangel of Thune
+bf 1 Phytohydra
+do
+until Att
+attack Archangel of Thune>1
+until EndC
+life 0 23
+=== Phytohydra dealt damage by lightning gets counters
+players 2
+bf 0 Mountain
+bf 1 Phytohydra
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Phytohydra
+settle
+pt Phytohydra 4/4
+damaged Phytohydra 0
+=== Soul-Scar Mage: -1/-1 counters instead of noncombat damage; Phytohydra's controller chooses which applies
+players 2
+bf 0 Mountain*2; Soul-Scar Mage
+bf 1 Hill Giant; Phytohydra
+hand 0 Shock; Shock
+do
+cast Shock > Hill Giant
+settle
+pt Hill Giant 1/1
+damaged Hill Giant 0
+cast Shock > Phytohydra
+resolve
+resolve
+ask choose-replacement 1
+=== Boros Reckoner dealt damage by several at once triggers once, with the total
+players 2
+bf 0 Grizzly Bears; Hill Giant; Colossal Dreadmaw
+bf 1 Boros Reckoner
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Boros Reckoner>Colossal Dreadmaw
+until Dmg
+damage Boros Reckoner=6
+target p0
+settle
+life 0 14
+=== Stuffy Doll under Furnace of Rath: doubled going in and going out
+players 2
+bf 0 Mountain*6; Furnace of Rath
+hand 0 Stuffy Doll; Shock
+do
+cast Stuffy Doll
+resolve
+opt 1
+settle
+cast Shock > Stuffy Doll
+settle
+life 1 12
+=== Vigor: prevented, counters for each; with damage that can't be prevented none
+players 2
+bf 0 Mountain*6
+bf 1 Vigor; Grizzly Bears
+hand 0 Shock; Skullcrack; Shock
+do
+cast Shock > Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+damaged Grizzly Bears 0
+cast Skullcrack > p1
+settle
+cast Shock > Grizzly Bears
+settle
+damaged Grizzly Bears 2
+pt Grizzly Bears 4/4
+=== Phyrexian Hydra: counters for each damage prevented
+players 2
+bf 0 Mountain*2
+bf 1 Phyrexian Hydra
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Phyrexian Hydra
+settle
+pt Phyrexian Hydra 4/4
+=== Benevolent Unicorn: a spell's damage less one, not an ability's
+players 2
+bf 0 Mountain*2; Prodigal Pyromancer; Benevolent Unicorn
+hand 0 Shock
+do
+cast Shock > p1
+settle
+life 1 19
+act Prodigal Pyromancer > p1
+settle
+life 1 18
+=== Urza's Armor twice: each prevents one of each source
+players 2
+bf 0 Grizzly Bears; Hill Giant
+bf 1 Urza's Armor*2
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+until Blk
+pass
+pass
+ask choose-replacement 1
+replace 0
+settle
+life 1 19
+=== Purity: the life gained is the damage prevented, no damage dealt
+players 2
+bf 0 Mountain
+bf 1 Purity
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 1 23
+=== Shining Shoal: the next X of a source, to another target; the rest is dealt
+players 4
+bf 0 Mountain*3
+bf 1 Plains*4
+hand 0 Lightning Bolt
+hand 1 Shining Shoal
+do
+cast Lightning Bolt > p1
+pass
+cast Shining Shoal
+num 2
+target p2
+settle
+cards Lightning Bolt
+settle
+life 1 19
+life 2 18
+=== Harm's Way: the new target is gone, the damage is dealt as before
+players 4
+bf 0 Mountain
+bf 1 Plains
+bf 2 Mogg Fanatic
+hand 0 Lightning Bolt
+hand 1 Harm's Way
+do
+cast Lightning Bolt > p1
+pass
+cast Harm's Way > Mogg Fanatic
+resolve
+cards Lightning Bolt
+pass
+pass
+act Mogg Fanatic > p3
+settle
+life 1 17
+=== Harm's Way: two of the three go to the new target
+players 4
+bf 0 Mountain
+bf 1 Plains
+hand 0 Lightning Bolt
+hand 1 Harm's Way
+do
+cast Lightning Bolt > p1
+pass
+cast Harm's Way > p0
+resolve
+cards Lightning Bolt
+settle
+life 1 19
+life 0 18
+=== Eye for an Eye: the same damage to both
+players 4
+bf 0 Mountain
+bf 1 Plains*2
+hand 0 Lightning Bolt
+hand 1 Eye for an Eye
+do
+cast Lightning Bolt > p1
+pass
+cast Eye for an Eye
+resolve
+cards Lightning Bolt
+settle
+life 1 17
+life 0 17
+=== Mirror Strike: the unblocked creature's combat damage goes to its controller
+players 2
+bf 0 Hill Giant; Grizzly Bears
+bf 1 Plains*4
+hand 1 Mirror Strike
+do
+until Att
+attack Hill Giant>1; Grizzly Bears>1
+until Blk
+pass
+cast Mirror Strike > Hill Giant
+settle
+until EndC
+life 0 17
+life 1 18
+=== Everlasting Torment: damage to a creature is counters, and Vigor prevents nothing
+players 2
+bf 0 Everlasting Torment; Mountain
+bf 1 Vigor; Hill Giant
+hand 0 Shock
+do
+cast Shock > Hill Giant
+settle
+pt Hill Giant 1/1
+damaged Hill Giant 0
+=== Phyrexian Unlife at 0 or less: the damage is poison
+players 2
+life 1 2
+bf 0 Mountain*2
+bf 1 Phyrexian Unlife
+hand 0 Lightning Bolt; Shock
+do
+cast Lightning Bolt > p1
+settle
+life 1 -1
+counters 1 poison 0
+cast Shock > p1
+settle
+life 1 -1
+counters 1 poison 2
+=== Repercussion and Tamanoa see the damage that was dealt
+players 2
+bf 0 Repercussion; Tamanoa; Mountain
+bf 1 Hill Giant
+hand 0 Shock
+do
+cast Shock > Hill Giant
+settle
+life 1 18
+life 0 24
+=== Gideon's Sacrifice: all to the chosen creature until it is gone
+players 2
+bf 0 Mountain*2
+bf 1 Plains; Colossal Dreadmaw; Grizzly Bears
+hand 0 Lightning Bolt; Shock
+hand 1 Gideon's Sacrifice
+do
+pass
+cast Gideon's Sacrifice
+settle
+cards Colossal Dreadmaw
+settle
+cast Lightning Bolt > p1
+settle
+cast Shock > Grizzly Bears
+settle
+life 1 20
+damaged Colossal Dreadmaw 5
+damaged Grizzly Bears 0
+=== Comeuppance: a creature gets it itself, for another source its controller
+players 2
+bf 0 Mountain; Hill Giant
+bf 1 Plains*4
+hand 0 Lightning Bolt
+hand 1 Comeuppance
+do
+pass
+cast Comeuppance
+settle
+cast Lightning Bolt > p1
+settle
+life 1 20
+life 0 17
+until Att
+attack Hill Giant>1
+until EndC
+life 1 20
+count 0 Hill Giant 0
+=== Nefarious Lich: cards of the graveyard instead of damage; not enough and the game is lost
+players 2
+bf 0 Mountain*3
+bf 1 Nefarious Lich
+gy 1 Forest*4
+hand 0 Lightning Bolt; Shock
+do
+cast Lightning Bolt > p1
+settle
+cards Forest; Forest; Forest
+settle
+life 1 20
+size gy 1 1
+cast Shock > p1
+settle
+left 1
+=== Two Boon-like doublers of damage in the hands of two players: both apply to the same damage
+players 4
+bf 0 Dictate of the Twin Gods; Mountain
+bf 1 Furnace of Rath
+hand 0 Shock
+do
+cast Shock > p2
+settle
+life 2 12
+=== Marauding Raptor: a Dinosaur whose damage is prevented is not dealt damage this way
+players 4
+bf 0 Marauding Raptor; Bubble Matrix; Forest*6
+hand 0 Colossal Dreadmaw
+do
+cast Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 0
+pt Marauding Raptor 2/3
+=== Marauding Raptor: a Dinosaur dealt damage makes it grow
+players 4
+bf 0 Marauding Raptor; Forest*6
+hand 0 Colossal Dreadmaw
+do
+cast Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 2
+pt Marauding Raptor 4/3
+=== Provoke the Trolls: a creature whose damage is prevented does not grow
+players 4
+bf 0 Mountain*4; Bubble Matrix
+bf 1 Colossal Dreadmaw
+hand 0 Provoke the Trolls
+do
+cast Provoke the Trolls > Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 0
+pt Colossal Dreadmaw 6/6
+=== Provoke the Trolls: a creature dealt damage gets +5/+0
+players 4
+bf 0 Mountain*4
+bf 1 Colossal Dreadmaw
+hand 0 Provoke the Trolls
+do
+cast Provoke the Trolls > Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 3
+pt Colossal Dreadmaw 11/6

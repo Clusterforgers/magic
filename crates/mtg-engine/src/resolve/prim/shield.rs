@@ -245,7 +245,7 @@ pub(super) fn damage_shield(
             .collect(),
     );
     let (from, source) = c9_fight_fixed_sources(cx, &chosen)?;
-    let bound = if then.is_empty() {
+    let bound = if then.is_empty() && !matches!(instead, Some(ReplaceBy::Instead(_))) {
         Vec::new()
     } else {
         super::r370_bound::r370_shield_targets(cx)?

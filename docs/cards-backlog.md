@@ -83,6 +83,10 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r6003c) Names beyond one chosen as the permanent enters: a land name chosen by a trigger (Petrified Hamlet)
 - [ ] (c1j) A mana ability that takes permanents and is used more than once in a payment may take its own source with its last use (Skirk Prospector)
 - [ ] (c1k) The triggered mana abilities of a nonland permanent and with a condition (Kinnan, Bonder Prodigy)
+- [ ] (mp3a) A "When you do" without a target is a reflexive trigger of its own (CR 603.12), not a step of the same resolution (Brokers Hideout, Maestros Theater, Obscura Storefront, Riveteers Overlook)
+- [ ] (mp3b) Life paid under a doubled loss is one event, so "whenever you lose life" triggers once for it (Bloodletter of Aclazotz)
+- [ ] (mp3c) Every choice between replacement effects names each effect by its text
+- [ ] (mp3d) "Discard all the cards in your hand, then draw that many cards" is one set of rules on every card (Decaying Time Loop beside Shattered Perception and Tolarian Winds; `gf1_same_words`), and "of that type" is not written for two groups of a chosen type (`cl6_shared_steps`)
 - [ ] (c1l) Mana abilities still unread: Domain counts, X mana by a where clause, counted sacrifices, mana not for generic costs (Springjack Pasture)
 - [ ] (r2f) Cost wordings still unread: "another creature or an artifact" as another creature or any artifact (`OneOf`; it reads as `AnyOf` with `Other` today, which differs only when the source is an artifact), `Pay.ExileSelf`, "an artifact or token" without the second article (Ice Cream Kitty), "Discard a Mountain card or a red card" (Chandra's Regulator), a creature named by another card (Bubbling Cauldron); `compile/read/r2e_costs.rs`
 - [ ] (r1va) Reductions of other activated abilities: "abilities of Foods", "the first activated ability each turn"; frees about 12 cards (Sam, Loyal Attendant, Tezzeret, Betrayer of Flesh)
