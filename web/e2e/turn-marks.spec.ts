@@ -1,5 +1,6 @@
 // Goal: whose turn it is is painted at the table, not only written in class names: in each form of the table (a duel, a grid, tiles, two teams, a boss fight, a phone) exactly the seats that have the turn stand in a frame of the turn's colour with their name on a filled plate, the tile of one has its edge, a merged permanent's preview shows every card in it without a scroll, and nothing of a pod is wider or higher for it.
 import { expect, test } from './test'
+import { DEV_WEB_URL } from './ports'
 import type { Page } from '@playwright/test'
 
 /** What the page paints on the seats: the framed boards, the filled name plates and the edged tiles, by seat. */
@@ -52,7 +53,7 @@ const FORMS: [string, string, typeof DESKTOP, number[], number[]][] = [
 for (const [name, query, viewport, turn, tiles] of FORMS) {
   test(`the seats that have the turn are marked at ${name}`, async ({ page }) => {
     await page.setViewportSize(viewport)
-    await page.goto(`/dev/table?${query}`)
+    await page.goto(`${DEV_WEB_URL}/dev/table?${query}`)
     await expect(page.locator('[data-seat-area]').first()).toBeVisible()
     await expect.poll(() => painted(page)).toEqual({ frames: turn, plates: turn, edges: tiles })
   })
@@ -61,7 +62,7 @@ for (const [name, query, viewport, turn, tiles] of FORMS) {
 test('a change of turn moves nothing of a pod', async ({ page }) => {
   await page.setViewportSize(DESKTOP)
   const heads = async (query: string) => {
-    await page.goto(`/dev/table?${query}`)
+    await page.goto(`${DEV_WEB_URL}/dev/table?${query}`)
     await expect(page.locator('[data-seat-area]').first()).toBeVisible()
     return page.evaluate(() =>
       [...document.querySelectorAll('section[data-seat] h3, section[data-seat] [data-slot="seat-dot"]')]
@@ -80,7 +81,7 @@ for (const [name, viewport] of [
     page,
   }) => {
     await page.setViewportSize(viewport)
-    await page.goto('/dev/table?states=1')
+    await page.goto(`${DEV_WEB_URL}/dev/table?states=1`)
     await page.locator('[data-object-id]').filter({ hasText: 'Gemrazer' }).first().hover()
     const cards = page.getByTestId('card-preview').locator('[data-merged-card]')
     await expect(cards).toHaveCount(2)
