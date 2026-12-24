@@ -964,6 +964,11 @@ impl GameObject {
         }
     }
 
+    /// The card the object is by itself, without the copy effect it is under: a Clone, whatever it copies.
+    pub fn own_card(&self) -> &CardDefinition {
+        &self.def
+    }
+
     /// The cards the object is made of, when it is a permanent a mutating creature spell merged with (CR 729).
     pub fn merged(&self) -> Option<&Merged> {
         self.permanent.as_ref().and_then(PermanentState::merged)

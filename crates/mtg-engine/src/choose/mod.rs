@@ -38,9 +38,9 @@ pub(crate) fn none_listed(list: &Box<Vec<ObjectId>>) -> bool {
 
 pub use auto::{damage_in_order, triggers_in_order};
 pub use cards::{CardsChoice, CardsOptions, CardsTotal};
-pub use costs::{CostsChoice, CostsOptions, OptionalCost};
+pub use costs::{CostsChoice, CostsOptions, CostsTotal, OptionalCost};
 pub use divide::{DivideChoice, DivideOptions};
-pub use mode::{ModeChoice, ModeOption, ModeOptions};
+pub use mode::{BarredMode, ModeBar, ModeChoice, ModeOption, ModeOptions};
 pub use name::{MAX_NAME_LEN, NameChoice, NameOptions, is_name};
 pub use number::{NumberChoice, NumberOptions};
 pub use option::{ChoiceOption, CoinSide, OptionChoice, OptionOptions};

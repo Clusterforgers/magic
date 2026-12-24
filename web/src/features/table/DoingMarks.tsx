@@ -1,5 +1,5 @@
 /** The marks on a card for what resolved abilities left on it (`doing.ts`): a small icon and a few words each. */
-import { Archive, Ban, ChevronsUp, Play, Tag, Timer } from 'lucide-react'
+import { Archive, Ban, ChevronsUp, Copy, Play, Tag, Timer } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Fragment } from 'react'
 import { ColorDot } from '@/components/ColorDot'
@@ -16,6 +16,7 @@ const ICON: Record<Exclude<DoingKind, 'owner'>, LucideIcon> = {
   playable: Play,
   holds: Archive,
   chosen: Tag,
+  copy: Copy,
   grant: ChevronsUp,
 }
 
@@ -27,6 +28,7 @@ const TONE: Record<DoingKind, string> = {
   owner: '',
   holds: 'text-muted-foreground',
   chosen: 'text-muted-foreground',
+  copy: 'text-muted-foreground',
   grant: 'text-success',
 }
 
@@ -107,6 +109,16 @@ export function doingWords(
   if ((!alone.cut && alone.lines.join(' ') === full) || told(alone) > told(beside) + 2)
     return { lines: cutName(one, alone.lines, fits), sign: false }
   return { lines: told(beside) === 0 ? [] : cutName(one, beside.lines, fits), sign: true }
+}
+
+/** The rows that the marks of `doings` take, each of at most two lines, with none left out but those past `most`. */
+export function doingRows(
+  doings: readonly Doing[],
+  { span, font, most }: { span: number; font: number; most: number },
+): number {
+  return doings
+    .slice(0, most)
+    .reduce((rows, one) => rows + Math.max(1, doingWords(one, span, font, 2).lines.length), 0)
 }
 
 interface DoingMarksProps {

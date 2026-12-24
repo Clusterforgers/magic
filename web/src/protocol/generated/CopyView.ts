@@ -9,4 +9,8 @@ export type CopyView = {
 /**
  * The object it copies, while that is an object the viewer can see; left out once it has left or is hidden.
  */
-of?: ObjectId, };
+of?: ObjectId, 
+/**
+ * The name printed on the card, while it is another than the name it copies; left out for a token and a face-down permanent.
+ */
+printed?: string, };

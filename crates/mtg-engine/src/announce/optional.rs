@@ -410,10 +410,16 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         if offered.is_empty() {
             work.done.repeated = Some(0);
         } else {
+            let totals = total::with_each(ctx, &offered, |costs| {
+                let mut trial = work.choices.clone();
+                trial.optional_costs.extend_from_slice(costs);
+                trial
+            });
             return Some(ctx.ask(DecisionKind::ChooseCosts(CostsOptions {
                 source: ctx.source,
                 optional: offered,
                 can_cancel: ctx.can_cancel(),
+                totals,
             })));
         }
     }

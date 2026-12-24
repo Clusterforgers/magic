@@ -8,6 +8,7 @@
 //! of it come from [`bindings`].
 
 mod apply;
+mod asked_rule;
 mod boss_view;
 mod diff;
 mod forecast_cache;

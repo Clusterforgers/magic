@@ -112,11 +112,18 @@ impl Drop for Unbound {
     }
 }
 
-/// `write()`, or `None` when it takes more than `most` work: one for each ability written anew and one for each wording
-/// that gives. The work hangs on the ability alone, so every machine words the same abilities.
+/// The work of an ability written anew, and of each wording that gives, beside a wording a writer walks to reword it.
+pub(super) const WRITE_WORK: usize = 16;
+
+/// `write()`, or `None` when it takes more than `most` work: `WRITE_WORK` for each ability written anew and for each
+/// wording that gives, and one for each wording a writer walks to say it another way. The work hangs on the ability alone, so every machine words the same abilities.
 pub(super) fn bounded<T>(most: usize, write: impl FnOnce() -> T) -> Option<T> {
     let _unbound = Unbound(LEFT.replace(Some(most)));
+    let t0 = std::time::Instant::now();
     let written = write();
+    if std::env::var("MW_LOG").is_ok() {
+        eprintln!("MW {} {} {:.2}", most, most - LEFT.get().unwrap_or(0), t0.elapsed().as_secs_f64() * 1e3);
+    }
     (LEFT.get() != Some(0)).then_some(written)
 }
 
@@ -127,7 +134,18 @@ fn spent() -> bool {
 
 /// Takes the work of one ability written anew into `wordings` from what is left.
 fn charge(wordings: usize) {
-    LEFT.set(LEFT.get().map(|left| left.saturating_sub(wordings + 1)));
+    take((wordings + 1) * WRITE_WORK);
+}
+
+fn take(work: usize) {
+    LEFT.set(LEFT.get().map(|left| left.saturating_sub(work)));
+}
+
+/// Takes the work of a writer that walks `texts` wordings to reword them from what is left; `false` when nothing is, and
+/// the wordings are of no use: the bounded write gives none.
+pub(super) fn walk(texts: usize) -> bool {
+    take(texts);
+    !spent()
 }
 
 /// What `write` words for the data of `json`, kept in the table `kept` picks while a write lasts: the plain writers are asked for the
@@ -147,6 +165,7 @@ fn plainly<T: Clone>(
         return found;
     }
     let before = TABLE.with_borrow(|table| table.asked);
+    take(WRITE_WORK / 4);
     let texts = write();
     TABLE.with_borrow_mut(|table| {
         if table.asked == before {

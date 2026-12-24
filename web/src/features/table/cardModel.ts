@@ -412,7 +412,8 @@ export function statusChips(object: ObjectView, role: CombatRole | null): Status
   if (role === 'blocking') add('role', 'Blocking')
   if (object.face_down === true) add('identity', 'Face down')
   if (showsBackFace(object)) add('identity', 'Back face')
-  if (object.copy !== undefined) add('identity', 'Copy')
+  // A card that is a copy says what it was (`doing.ts`); a token is only a copy.
+  if (object.copy !== undefined && object.copy.printed === undefined) add('identity', 'Copy')
   if (mergedCount(object) > 1) add('identity', `Merged ×${mergedCount(object)}`)
   if (state?.phased_out === true) add('identity', 'Phased out')
   if (state?.exerted === true) add('identity', 'Exerted')

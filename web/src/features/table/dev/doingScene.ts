@@ -136,7 +136,7 @@ export function withDoing(fixture: Fixture): Fixture {
   // A copy, and a creature that leaves at the end of the turn.
   const hoof = put(rival(1), 'Craterhoof Behemoth', { keywords: ['Haste'] })
   const clone = put(me, 'Craterhoof Behemoth', {
-    copy: { of: hoof },
+    copy: { of: hoof, printed: 'Clone' },
     identity: { oracle_id: realCard('Clone').oracle },
     keywords: ['Haste'],
   })

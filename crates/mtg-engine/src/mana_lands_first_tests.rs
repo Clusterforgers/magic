@@ -1,4 +1,4 @@
-//! Goal: an automatic payment taps lands before artifacts and creatures that make mana whenever the cost can still be paid, whatever the order the sources come in and the number of taps they save, while sacrifices and sources that do more than add mana still come before it, a colored symbol still gets the one source that can make it, and a cost that was payable stays payable.
+//! Goal: an automatic payment taps lands before artifacts and creatures that make mana, and a source with another use (a creature, a land with an ability of its own) after both, whenever the cost can still be paid, whatever the order the sources come in and the number of taps they save, while sacrifices and sources that do more than add mana still come before it, a colored symbol still gets the one source that can make it, and a cost that was payable stays payable.
 
 use mtg_core::ids::ObjectId;
 use mtg_core::mana::{ManaCost, ManaType};
@@ -16,6 +16,8 @@ enum Kind {
     Land(char),
     /// A land that taps for one mana of the letter and hurts its controller for it.
     Painland(char),
+    /// A land that taps for one mana of the letter and has an ability of its own that needs it untapped.
+    Village(char),
     /// A creature that taps for one mana of the letter.
     Dork(char),
     /// An artifact that taps for one colorless mana (Mind Stone).
@@ -28,7 +30,7 @@ enum Kind {
     Treasure,
 }
 
-use Kind::{Dork, Land, Painland, Signet, SolRing, Stone, Treasure};
+use Kind::{Dork, Land, Painland, Signet, SolRing, Stone, Treasure, Village};
 
 fn mana(letter: char) -> ManaType {
     match letter {
@@ -57,8 +59,13 @@ fn options(object: u64, kind: Kind) -> Vec<ManaOption> {
             extra: true,
             ..one(mana(letter))
         }],
+        Village(letter) => vec![ManaOption {
+            other_use: true,
+            ..one(mana(letter))
+        }],
         Dork(letter) => vec![ManaOption {
             nonland: true,
+            other_use: true,
             ..one(mana(letter))
         }],
         Stone => vec![ManaOption {
@@ -149,6 +156,15 @@ fn names(list: &[&str]) -> Vec<String> {
 #[case::a_land_that_hurts_comes_after_a_dork("{G}", &[("Elves", Dork('G')), ("Painland", Painland('G'))], &["Elves"])]
 #[case::a_land_that_hurts_pays_when_nothing_else_can("{G}{G}{G}", &[("Elves", Dork('G')), ("Painland", Painland('G')), ("Forest", Land('G'))], &["Elves", "Forest", "Painland"])]
 #[case::lands_are_free_of_the_rest("{2}", &[("Elves", Dork('G')), ("Mind Stone", Stone), ("Sol Ring", SolRing), ("Forest", Land('G')), ("Swamp", Land('B'))], &["Forest", "Swamp"])]
+#[case::a_village_stays_for_the_generic("{1}{G}", &[("Village", Village('G')), ("Forest", Land('G')), ("Mountain", Land('R'))], &["Forest", "Mountain"])]
+#[case::a_village_stays_for_the_color("{G}", &[("Village", Village('G')), ("Forest", Land('G'))], &["Forest"])]
+#[case::a_village_stays_where_a_stone_pays("{2}", &[("Village", Village('G')), ("Mind Stone", Stone), ("Forest", Land('G'))], &["Forest", "Mind Stone"])]
+#[case::a_village_stays_where_sol_ring_pays("{3}", &[("Village", Village('G')), ("Sol Ring", SolRing), ("Forest", Land('G'))], &["Forest", "Sol Ring"])]
+#[case::a_village_stays_where_a_signet_pays("{U}{W}", &[("Village", Village('G')), ("Signet", Signet('W', 'U')), ("Forest", Land('G'))], &["Forest", "Signet"])]
+#[case::a_village_pays_what_only_it_makes("{G}{1}", &[("Village", Village('G')), ("Swamp", Land('B')), ("Mountain", Land('R'))], &["Mountain", "Village"])]
+#[case::a_village_pays_before_a_dork("{2}", &[("Elves", Dork('G')), ("Village", Village('G')), ("Forest", Land('G'))], &["Forest", "Village"])]
+#[case::a_village_pays_before_a_treasure("{2}", &[("Treasure", Treasure), ("Village", Village('G')), ("Forest", Land('G'))], &["Forest", "Village"])]
+#[case::two_villages_and_one_is_needed("{2}{G}", &[("Village", Village('G')), ("Temple", Village('B')), ("Forest", Land('G')), ("Swamp", Land('B'))], &["Forest", "Swamp", "Village"])]
 fn lands_are_tapped_before_artifacts_and_creatures(
     #[case] cost: &str,
     #[case] table: &[(&str, Kind)],
@@ -158,7 +174,7 @@ fn lands_are_tapped_before_artifacts_and_creatures(
     let mut table = table.to_vec();
     if lands_first {
         // The earlier a source is numbered, the earlier it is taken among equals: the lands come first as well.
-        table.sort_by_key(|(_, kind)| !matches!(kind, Land(_) | Painland(_)));
+        table.sort_by_key(|(_, kind)| !matches!(kind, Land(_) | Painland(_) | Village(_)));
     }
     assert_eq!(tapped(cost, &table), Some(names(expected)));
 }
@@ -168,6 +184,7 @@ fn lands_are_tapped_before_artifacts_and_creatures(
 #[case::two_colors_from_a_dork_and_a_land("{R}{G}", &[("Elves", Dork('G')), ("Mountain", Land('R'))])]
 #[case::a_dork_and_a_signet("{3}", &[("Elves", Dork('G')), ("Signet", Signet('W', 'U')), ("Plains", Land('W'))])]
 #[case::sol_ring_alone("{2}", &[("Sol Ring", SolRing)])]
+#[case::a_village_and_a_signet("{W}{U}", &[("Village", Village('G')), ("Signet", Signet('W', 'U'))])]
 #[case::a_treasure_alone("{G}", &[("Treasure", Treasure)])]
 #[case::too_much("{4}", &[("Sol Ring", SolRing), ("Forest", Land('G'))])]
 #[case::a_color_nobody_makes("{U}", &[("Elves", Dork('G')), ("Forest", Land('G'))])]
@@ -181,6 +198,7 @@ fn a_cost_that_could_be_paid_before_can_be_paid_now(
         let mut all = sources(&cleared);
         for option in &mut all {
             option.nonland = false;
+            option.other_use = false;
         }
         auto_payment(&cost, &ManaPool::default(), &all, LIFE, &Spend::other()).is_some()
     };

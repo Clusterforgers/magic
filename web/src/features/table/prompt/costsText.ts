@@ -3,7 +3,8 @@
  * ("Kicker {2}{R}"), the extra cost of a choice added up, and the rule that refuses a combination. A gift is offered
  * once per opponent as `SEAT_BASE + seat`, and the engine accepts one gift at most.
  */
-import type { Color, ManaCost, ManaSymbol, OptionalCost } from '@/protocol/generated'
+import type { Color, CostsOptions, ManaCost, ManaSymbol, OptionalCost } from '@/protocol/generated'
+import { costText } from '../cardModel'
 import { symbolText } from '../manaSymbols'
 
 /** The first number among the costs that names a seat: a gift promised to an opponent (`gift::SEAT_BASE` in the engine). */
@@ -71,6 +72,37 @@ export function labelPieces(label: string): LabelPiece[] {
   if (words !== '') pieces.push({ text: words })
   return pieces
 }
+
+/** The whole mana cost with exactly the costs `chosen`, where the server worked it out. */
+export function wholeCost(options: CostsOptions, chosen: readonly number[]): ManaCost | undefined {
+  return options.totals?.find(
+    (total) => total.costs.length === chosen.length && total.costs.every((cost) => chosen.includes(cost)),
+  )?.mana
+}
+
+/** A run of mana symbols in a label, and the name before it. */
+const PRICED = /^([^{]*?)\s*((?:\{[^}]*\})+)/
+
+/**
+ * The line that takes an optional cost, with the whole cost of the spell in place of the cost it adds: "With kicker
+ * {7}{U}{U}", "With kicker {4}{B}, sacrifice a creature". A cost without mana keeps its words before the whole cost;
+ * without a total the line is the cost as the card prints it.
+ */
+export function withCostLine(cost: OptionalCost, whole: ManaCost | undefined): string {
+  if (whole === undefined) return cost.label
+  const [run, name = ''] = PRICED.exec(cost.label) ?? []
+  if (run === undefined) return `${cost.label}, ${costText(whole)} in all`
+  return `With ${name === '' ? 'the extra cost' : lowered(name)} ${costText(whole)}${cost.label.slice(run.length)}`
+}
+
+/** The line that leaves an optional cost out, with the whole cost of the spell: "Without kicker {2}{U}{U}". */
+export function withoutCostLine(cost: OptionalCost, whole: ManaCost | undefined): string {
+  if (whole === undefined) return 'No extra cost'
+  const [, name = ''] = PRICED.exec(cost.label) ?? []
+  return `${name === '' ? 'No extra cost' : `Without ${lowered(name)}`} ${costText(whole)}`
+}
+
+const lowered = (name: string): string => name.charAt(0).toLowerCase() + name.slice(1)
 
 /** What the chosen costs add to the cost of the spell: their mana added up, and the costs that are not mana. */
 export interface ExtraCost {

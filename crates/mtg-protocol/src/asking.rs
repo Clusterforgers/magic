@@ -21,6 +21,7 @@ use mtg_engine::{AnnouncedStep, Announcing, Decision, DecisionKind, Engine};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::asked_rule::{Moment, asked_rule};
 use crate::question;
 use crate::view::ObjectView;
 use crate::wording::target_spans;
@@ -356,6 +357,16 @@ impl AskingView {
             (Some(rules), ..) => spoken(state, cast.source, rules, &name),
             _ => None,
         };
+        // The spell's own words say nothing of what its additional costs take.
+        if let Some((text, clause)) = own_rule(state, cast.source, kind, Moment::Cast, &name) {
+            return AskingView {
+                source: Some(cast.source),
+                name,
+                text: Some(text),
+                clause,
+                ..AskingView::default()
+            };
+        }
         let asked = matches!(kind, DecisionKind::ChooseMode(_))
             .then(|| modes_asked(cast.rules.as_ref()?))
             .flatten();
@@ -397,7 +408,11 @@ impl AskingView {
                 .object(named)
                 .filter(|object| object.ability().is_none() && object.zone() != Zone::Battlefield)
                 .map_or_default(|_| {
-                    spell_words(state, named, &decision.kind, &view.name, question)
+                    own_rule(state, named, &decision.kind, Moment::Enters, &view.name)
+                        .map(|(text, clause)| (Some(text), clause))
+                        .unwrap_or_else(|| {
+                            spell_words(state, named, &decision.kind, &view.name, question)
+                        })
                 });
             return Some(AskingView {
                 source: Some(named),
@@ -414,7 +429,13 @@ impl AskingView {
             .is_some_and(|running| running.object() == stack);
         let asked = asked_at(state, stack, &decision.kind);
         let Some(ability) = object.ability() else {
-            let (text, clause) = spell_words(state, stack, &decision.kind, &view.name, question);
+            let own = (resolving && asked.is_none())
+                .then(|| own_rule(state, stack, &decision.kind, Moment::Enters, &view.name))
+                .flatten()
+                .map(|(text, clause)| (Some(text), clause));
+            let (text, clause) = own.unwrap_or_else(|| {
+                spell_words(state, stack, &decision.kind, &view.name, question)
+            });
             return Some(AskingView {
                 stack: Some(stack),
                 resolving,
@@ -572,6 +593,23 @@ fn spell_words(
         .as_deref()
         .and_then(|text| marked(text, asked.as_ref(), rules.as_deref(), name, question));
     (text, clause)
+}
+
+/// The rule of the card `id` that asks `kind` by itself at `moment`, and its clause; nothing while the viewer does not see
+/// its name.
+fn own_rule(
+    state: &GameState,
+    id: ObjectId,
+    kind: &DecisionKind,
+    moment: Moment,
+    name: &str,
+) -> Option<(String, Option<(u32, u32)>)> {
+    if name.is_empty() {
+        return None;
+    }
+    let (text, span) = asked_rule(state.object(id)?.card(), kind, moment, name)?;
+    let clause = utf16_span(&text, span.start, span.end);
+    Some((text, clause))
 }
 
 /// The name of the one object `stack` targets, as `viewer` reads it, while it is where it was targeted.

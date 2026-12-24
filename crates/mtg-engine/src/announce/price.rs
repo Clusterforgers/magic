@@ -14,7 +14,9 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 
 use super::{Ctx, optional, total};
-use crate::choose::{Choices, ModeOptions, modal_of, mode_options};
+use crate::choose::{
+    BarredMode, Choices, ModeBar, ModeOption, ModeOptions, modal_of, mode_options,
+};
 use crate::parts::Part;
 use crate::price::Price;
 use crate::resolve::spell_ability;
@@ -156,9 +158,19 @@ pub(super) fn restrict(ctx: &Ctx<'_>, choices: &Choices, options: &mut ModeOptio
     let Some(costs) = &ctx.needs.modes else {
         return true;
     };
+    let (paid, unpaid) = std::mem::take(&mut options.modes)
+        .into_iter()
+        .partition(|mode| costs.payable(mode.index) && fits(ctx, choices, &[mode.index]));
+    options.modes = paid;
+    let unpaid: Vec<ModeOption> = unpaid;
     options
-        .modes
-        .retain(|mode| costs.payable(mode.index) && fits(ctx, choices, &[mode.index]));
+        .barred
+        .extend(unpaid.into_iter().map(|mode| BarredMode {
+            index: mode.index,
+            label: mode.label,
+            why: ModeBar::Cost,
+        }));
+    options.barred.sort_by_key(|mode| mode.index);
     for mode in &mut options.modes {
         mode.cost = costs.label(mode.index).map(str::to_owned);
     }

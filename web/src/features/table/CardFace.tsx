@@ -11,7 +11,6 @@ import {
   costNow,
   costPips,
   counterChips,
-  counterLabels,
   frameOf,
   keywordLine,
   powerToughness,
@@ -24,7 +23,7 @@ import { FRAME, NARROW_PX, SIZE, TAP_MOTION } from './cardSize'
 import type { CardSize } from './cardSize'
 import { isUnattached } from '@/play/hosts'
 import { BackFace, ImageFace, useDrawnWidth } from './ImageFace'
-import { DoingMarks } from './DoingMarks'
+import { DoingMarks, doingRows } from './DoingMarks'
 import { DoorMarks } from './DoorMarks'
 import { untold } from './attachMarks'
 import { GrantMarks } from './GrantMarks'
@@ -33,7 +32,11 @@ import { ByHandMark } from './manual/ByHand'
 import { clausesOf } from './manual/clauses'
 import { ReadMark } from './manual/ReadMark'
 import { ManaPips } from './ManaPips'
-import { GlyphMark, counterGlyph, linkGlyph, noteGlyph, statusGlyph, turnedMarks } from './narrowMarks'
+import { counterMarks, counterRows } from './counterMarks'
+import { faceRoom } from './faceRoom'
+import { fontPx } from './GrantMarks'
+import { markPx } from './markLayout'
+import { GlyphMark, linkGlyph, noteGlyph, statusGlyph, turnedMarks } from './narrowMarks'
 import { statBadge } from './overlay'
 import { usePrinted } from './printed'
 import { roomTitle } from './rooms'
@@ -97,8 +100,10 @@ const TOKEN_BORDER: Record<Frame, string> = {
 // The edges stay inside the 6 px between boxes of a line and the 4 px between lines.
 const PILE = 'shadow-[2px_2px_0_0_var(--color-border-strong),4px_4px_0_0_var(--color-border)]'
 
-// What the art slot leaves of the face's width for a mark.
-const ART_SHARE = 0.88
+// The border of the face and the margin of the art slot at both sides, which a mark cannot use.
+const ART_INSET_PX = 8
+// The px of a name's letters by size.
+const NAME_PX: Record<CardSize, number> = { compact: 12, normal: 12, medium: 14, large: 16 }
 // The height the name, cost, type line and stat box take from a face, and a row of chips with the gap under it.
 const FACE_FRAME_PX = 70
 const ART_ROW_PX = 20
@@ -272,7 +277,7 @@ export function TextFace({
   const chips = statusChips(object, role)
   const keywords = keywordLine(object)
   const pt = powerToughness(object)
-  const counters = counterLabels(object)
+  const kinds = counterChips(object)
   const stat = statCounterOf(object)
   const modified = statBadge(object, usePrinted(object), stat)?.modified ?? null
   // A compact face that draws its cost keeps two lines of name, so the name and the cost fit the top a hand row shows.
@@ -286,8 +291,29 @@ export function TextFace({
   const statText = pt ?? stat?.count ?? null
   const shortTurned = turned && size === 'compact'
   const marked = full && clausesOf(object).length > 0
-  // What the card is doing now needs the room more than a second line of its type or keywords.
-  const typeLines = (links?.doing ?? []).length > 0 ? 'line-clamp-1' : 'line-clamp-2'
+  // What the card is doing now needs the room more than its type, its cost or a second line of keywords.
+  const span = width - ART_INSET_PX
+  const font = fontPx(classes.text)
+  const doings = links?.doing ?? []
+  const others =
+    doingRows(doings, { span, font, most: 2 }) +
+    (links?.host === undefined ? 0 : 1) +
+    (links?.protector === undefined ? 0 : 1)
+  const title = roomTitle(object.name, links?.doors)
+  const chipRows = (narrow ? Math.ceil(chips.length / 2) : chips.length) + (object.read === true ? 1 : 0)
+  const room = faceRoom({
+    height: turned ? (width * 5) / 7 : (width * 7) / 5,
+    nameLines: narrow || markPx(title, NAME_PX[size]) <= width ? 1 : 2,
+    cost: full && shownCost !== null,
+    stat: statText !== null,
+    keywords: full && keywords !== null,
+    rows: full || narrow ? chipRows + others + counterRows(kinds, span, font) : 0,
+  })
+  const marks = counterMarks(kinds, {
+    span,
+    rows: full || narrow ? room.rows - chipRows - others : Number.MAX_SAFE_INTEGER,
+    fontPx: font,
+  })
   // A compact turned face pads its stat box less, so a 50 px creature keeps room for one mark beside it.
   const statClass = cn(classes.name, parts.stat, 'leading-snug font-bold tabular-nums', shortTurned && 'px-1')
   return (
@@ -308,10 +334,10 @@ export function TextFace({
     >
       <span className={cn(classes.name, parts.name, 'leading-tight font-semibold')}>
         <span data-name className={cn('block', nameLines)}>
-          <Words text={roomTitle(object.name, links?.doors)} single={narrow} />
+          <Words text={title} single={narrow} />
         </span>
       </span>
-      {(full || (cost && !turned)) && shownCost !== null ? (
+      {((full && room.cost) || (cost && !turned)) && shownCost !== null ? (
         <ManaPips
           pips={costPips(shownCost)}
           sizeClass={classes.pip}
@@ -323,7 +349,7 @@ export function TextFace({
       <span
         data-slot="card-art"
         className={cn(
-          'mx-1 my-0.5 flex min-h-0 flex-1 flex-wrap content-start gap-0.5 overflow-hidden rounded-sm p-0.5',
+          'mx-0.5 my-0.5 flex min-h-0 flex-1 flex-wrap content-start gap-0.5 overflow-hidden rounded-sm',
           // A compact turned face has a few px of art: its marks are 12 px high, and where even that row does not fit
           // they drop out rather than show cut in half; the most important move beside the stat box (`turnedMarks`).
           shortTurned &&
@@ -369,33 +395,22 @@ export function TextFace({
         <DoingMarks
           doings={links?.doing ?? []}
           lines={shortTurned ? 1 : narrow ? 2 : 3}
-          span={width * ART_SHARE}
+          span={span}
           text={classes.text}
         />
-        {narrow
-          ? counterChips(object).map((chip) => (
-              <GlyphMark
-                key={`counter-${chip.key}`}
-                glyph={counterGlyph(chip)}
-                slot="card-counter"
-                className={cn(
-                  'border border-foreground bg-background font-semibold text-foreground',
-                  classes.text,
-                )}
-              />
-            ))
-          : counters.map((label) => (
-              <span
-                key={`counter-${label}`}
-                data-slot="card-counter"
-                className={cn(
-                  'h-fit rounded-sm border border-foreground bg-background px-1 leading-snug font-semibold text-foreground',
-                  classes.text,
-                )}
-              >
-                {label}
-              </span>
-            ))}
+        {marks.map((mark) => (
+          <span
+            key={`counter-${mark.key}`}
+            data-slot={mark.more === true ? 'card-counters-more' : 'card-counter'}
+            title={mark.words}
+            className={cn(
+              'h-fit rounded-sm bg-background px-1 leading-4 ring-1 ring-foreground ring-inset font-semibold whitespace-nowrap text-foreground tabular-nums',
+              classes.text,
+            )}
+          >
+            {mark.text}
+          </span>
+        ))}
         {links?.host === undefined ? null : narrow ? (
           <GlyphMark
             glyph={linkGlyph('host', links.host)}
@@ -439,8 +454,8 @@ export function TextFace({
             restrictions: false,
           })}
           compact={size === 'compact'}
-          room={artRoom(turned ? (width * 5) / 7 : (width * 7) / 5, chips.length + counters.length, links)}
-          span={width * ART_SHARE}
+          room={artRoom(turned ? (width * 5) / 7 : (width * 7) / 5, chips.length + marks.length, links)}
+          span={span}
           text={classes.text}
         />
         {links?.doors === undefined ? null : (
@@ -499,16 +514,30 @@ export function TextFace({
           {size === 'compact' ? note.label.replace(/^Pay /, '') : note.label}
         </span>
       )}
-      {full ? (
+      {full && room.type > 0 ? (
         <span
           data-slot="card-type-line"
-          className={cn(classes.text, parts.type, typeLines, 'leading-tight', dark && 'text-white/85')}
+          className={cn(
+            classes.text,
+            parts.type,
+            room.type === 1 ? 'line-clamp-1' : 'line-clamp-2',
+            'leading-tight',
+            dark && 'text-white/85',
+          )}
         >
           {token ? `Token ${typeLine(object)}` : typeLine(object)}
         </span>
       ) : null}
-      {full && keywords !== null ? (
-        <span data-slot="card-keywords" className={cn(classes.text, parts.rules, typeLines, 'leading-tight')}>
+      {full && keywords !== null && room.keywords > 0 ? (
+        <span
+          data-slot="card-keywords"
+          className={cn(
+            classes.text,
+            parts.rules,
+            room.keywords === 1 ? 'line-clamp-1' : 'line-clamp-2',
+            'leading-tight',
+          )}
+        >
           {keywords}
         </span>
       ) : null}

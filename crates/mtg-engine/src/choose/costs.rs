@@ -4,6 +4,7 @@
 //! are not chosen here: each is a way of casting the spell of its own.
 
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_core::mana::ManaCost;
 use serde::{Deserialize, Serialize};
 
 use crate::answers::Outcome;
@@ -32,6 +33,26 @@ pub struct CostsOptions {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub can_cancel: bool,
+    /// The whole mana cost of the spell with each set of these costs, none first; the sets of one alone when there are
+    /// more than [`CostsOptions::SETS`] costs, and left out while an X is open.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CostsTotal>>", optional))]
+    pub totals: Vec<CostsTotal>,
+}
+
+impl CostsOptions {
+    /// The most costs of which every set has its total.
+    pub const SETS: usize = 4;
+}
+
+/// The whole mana cost of a spell with a set of its optional costs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct CostsTotal {
+    /// The costs of the set, by index, in ascending order.
+    pub costs: Vec<usize>,
+    /// The mana to pay with them.
+    pub mana: ManaCost,
 }
 
 /// The answer to a costs decision.
@@ -98,6 +119,7 @@ mod tests {
                 })
                 .collect(),
             can_cancel,
+            totals: Vec::new(),
         }
     }
 

@@ -10,7 +10,8 @@ use crate::ability::{Ability, LoyaltyCost};
 use crate::compile::{ClauseKind, classify_clause, render_cost};
 use crate::cost::Cost;
 use crate::effect::{Effect, Mode, branches};
-use crate::trigger::TriggerPattern;
+use crate::refs::Pred;
+use crate::trigger::{ReplaceWhen, TriggerPattern};
 
 /// The printed words of one rule.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,6 +83,10 @@ enum Key {
     Triggered,
     /// The text of an instant or sorcery.
     Spell,
+    /// An additional cost of the spell.
+    ExtraCost,
+    /// How the card itself enters: "As ~ enters, choose a color.".
+    Enters,
 }
 
 /// The printed line of each of `abilities`, the rules of a face printed with `oracle`; `spell` for an instant or sorcery.
@@ -295,6 +300,9 @@ fn line_key(text: &str, spell: bool) -> Option<(Key, String)> {
     {
         return Some((Key::Activated(symbols(&text[..end])), whole()));
     }
+    if text.starts_with("As an additional cost") {
+        return Some((Key::ExtraCost, whole()));
+    }
     match classify_clause(text, spell) {
         ClauseKind::Activated => {
             let end = colon(text)?;
@@ -317,8 +325,18 @@ fn line_key(text: &str, spell: bool) -> Option<(Key, String)> {
         },
         ClauseKind::Spell => Some((Key::Spell, whole())),
         ClauseKind::Modal if spell => Some((Key::Spell, whole())),
+        ClauseKind::Static if enters_itself(text) => Some((Key::Enters, whole())),
         _ => None,
     }
+}
+
+/// Whether the line `text` says how its own card enters.
+fn enters_itself(text: &str) -> bool {
+    let first = text.split(". ").next().unwrap_or(text);
+    let own = ["As ~ ", "As this ", "~ ", "This ", "You may have ", "If ~ ", "If this "]
+        .iter()
+        .any(|lead| first.starts_with(lead));
+    own && (first.contains(" enters") || first.contains(" enter "))
 }
 
 /// What the rule `ability` is compared by; `None` for a rule of another kind.
@@ -343,13 +361,18 @@ fn rule_key(ability: &Ability) -> Option<Key> {
             _ => Key::Triggered,
         },
         Ability::Spell { .. } => Key::Spell,
+        Ability::AdditionalCost { .. } => Key::ExtraCost,
+        Ability::Replacement {
+            when: ReplaceWhen::Enters { what },
+            ..
+        } if what.0.contains(&Pred::This) => Key::Enters,
         _ => return None,
     })
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: each rule finds its own printed line by kind, cost and place, with reminder text, ability words, mode bullets and mode costs left out, and a rule whose line is in doubt (another number of lines, a target only one of them names, other modes) finds none.
+    //! Goal: each rule, also one a card asks by as it enters or is cast, finds its own printed line by kind, cost and place, with reminder text, ability words, mode bullets and mode costs left out, and a rule whose line is in doubt (another number of lines, a target only one of them names, other modes) finds none.
     use rstest::rstest;
 
     use super::*;
@@ -423,6 +446,43 @@ mod tests {
         #[case] expected: &[Option<&str>],
     ) {
         assert_eq!(texts(&lines(oracle, false, abilities)), expected);
+    }
+
+    const NAMES_COLOR: &str =
+        r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"Choose":"Color"}}}"#;
+    const TAPPED: &str = r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":"Tapped"}}"#;
+    const DISCARDS: &str =
+        r#"{"AdditionalCost":{"cost":[{"Discard":{"filter":[{"Type":"Land"}],"count":1}}],"required":true}}"#;
+
+    #[rstest]
+    #[case::as_it_enters(
+        "Flying\nAs ~ enters, choose a color. (Any.)",
+        false,
+        &[NAMES_COLOR],
+        &[Some("As ~ enters, choose a color.")]
+    )]
+    #[case::two_by_place(
+        "This land enters tapped.\nAs this land enters, choose a color.",
+        false,
+        &[TAPPED, NAMES_COLOR],
+        &[Some("This land enters tapped."), Some("As this land enters, choose a color.")]
+    )]
+    #[case::two_in_one_line("~ enters tapped. As it enters, choose a color.", false, &[TAPPED, NAMES_COLOR], &[None, None])]
+    #[case::another_card_enters("Creatures you control enter tapped.", false, &[TAPPED], &[None])]
+    #[case::an_extra_cost_is_no_part_of_the_spell(
+        "As an additional cost to cast this spell, discard a land card.\nDraw a card.",
+        true,
+        &[DISCARDS, r#"{"Spell":{"effects":[{"Draw":{}}]}}"#],
+        &[Some("As an additional cost to cast this spell, discard a land card."), Some("Draw a card.")]
+    )]
+    fn what_a_card_asks_by_itself_finds_its_line(
+        #[case] oracle: &str,
+        #[case] spell: bool,
+        #[case] abilities: &[&str],
+        #[case] expected: &[Option<&str>],
+    ) {
+        let abilities: Vec<String> = abilities.iter().map(|&json| json.to_owned()).collect();
+        assert_eq!(texts(&lines(oracle, spell, &abilities)), expected);
     }
 
     fn charm(modes: usize) -> String {

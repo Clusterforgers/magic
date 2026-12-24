@@ -255,12 +255,15 @@ export function campaignFacts(
   return facts
 }
 
+/** The key of the city's blessing among a seat's effects. */
+export const BLESSING_KEY = 'CitysBlessing'
+
 /** The city's blessing and the dungeon of a seat. */
 export function designationFacts(player: PlayerView, owner: string): EffectFacts[] {
   const facts: EffectFacts[] = []
   if (player.citys_blessing === true)
     facts.push({
-      key: 'CitysBlessing',
+      key: BLESSING_KEY,
       icon: 'city',
       label: 'Blessing',
       tone: 'help',

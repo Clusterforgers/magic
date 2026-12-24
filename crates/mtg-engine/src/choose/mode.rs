@@ -62,6 +62,34 @@ pub struct ModeOptions {
     /// cost. The first `min` are a set the player can afford, which an automatic answer takes.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cheapest: Vec<usize>,
+    /// The printed modes that cannot be chosen now, each with its reason; no answer may name one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<BarredMode>>", optional))]
+    pub barred: Vec<BarredMode>,
+}
+
+/// A printed mode that cannot be chosen now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct BarredMode {
+    /// Its index among the ability's modes.
+    pub index: usize,
+    /// A short name, when the card gives one.
+    pub label: Option<String>,
+    /// Why it cannot be chosen.
+    pub why: ModeBar,
+}
+
+/// Why a mode cannot be chosen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub enum ModeBar {
+    /// It was chosen before, and the ability chooses each mode once.
+    Used,
+    /// It has no legal target.
+    NoTarget,
+    /// Its cost cannot be paid.
+    Cost,
 }
 
 /// The answer to a mode decision.
@@ -341,19 +369,27 @@ pub(crate) fn announced_mode_options(
     announced: Option<&Choices>,
 ) -> Option<ModeOptions> {
     let card = state.object(source).map(GameObject::card);
-    let modes: Vec<ModeOption> = modal
-        .modes
-        .iter()
-        .enumerate()
-        .filter(|(index, _)| modal.once == C11dOnce::Any || !modal.used.contains(index))
-        .filter(|(_, mode)| is_legal(state, source, controller, mode, cause, modal.r118_by))
-        .map(|(index, _)| ModeOption {
-            index,
-            label: label_of(modal.modes, index, card),
-            cost: None,
-            weight: modal.pawprints.get(index).copied(),
-        })
-        .collect();
+    let mut modes: Vec<ModeOption> = Vec::new();
+    let mut barred: Vec<BarredMode> = Vec::new();
+    for (index, mode) in modal.modes.iter().enumerate() {
+        let label = label_of(modal.modes, index, card);
+        let why = if modal.once != C11dOnce::Any && modal.used.contains(&index) {
+            Some(ModeBar::Used)
+        } else if is_legal(state, source, controller, mode, cause, modal.r118_by) {
+            None
+        } else {
+            Some(ModeBar::NoTarget)
+        };
+        match why {
+            Some(why) => barred.push(BarredMode { index, label, why }),
+            None => modes.push(ModeOption {
+                index,
+                label,
+                cost: None,
+                weight: modal.pawprints.get(index).copied(),
+            }),
+        }
+    }
     let available = u32::try_from(modes.len()).unwrap_or(u32::MAX);
     if !enough_modes(modal, available) {
         return None;
@@ -396,6 +432,7 @@ pub(crate) fn announced_mode_options(
         repeat: modal.repeat,
         can_cancel,
         cheapest: Vec::new(),
+        barred,
     })
 }
 
@@ -577,6 +614,7 @@ mod tests {
             repeat,
             can_cancel,
             cheapest: Vec::new(),
+            barred: Vec::new(),
         }
     }
 

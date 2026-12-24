@@ -7,19 +7,22 @@
 import { Hourglass, Link as LinkIcon, Link2, Shield, Unlink } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ObjectView } from '@/protocol/generated'
-import { counterChips, foldCounters, statCounterOf, statusChips } from './cardModel'
+import { counterChips, statCounterOf, statusChips } from './cardModel'
 import type { ChipTone, CombatRole, CounterChip, Links } from './cardModel'
 import { CARD_CORNER } from '@/features/cards/CardImage'
 import { SIZE } from './cardSize'
 import { roomFor, untold } from './attachMarks'
 import { DoorMarks } from './DoorMarks'
 import { DOING_LINE_PX, DoingMarks } from './DoingMarks'
-import { GrantMarks } from './GrantMarks'
+import { fontPx, GrantMarks } from './GrantMarks'
+import { counterMarks } from './counterMarks'
 import { isUnattached } from '@/play/hosts'
 import type { CardSize } from './cardSize'
 import { HandMarks } from './HandMarks'
 import { ByHandMark } from './manual/ByHand'
 import { ReadMark } from './manual/ReadMark'
+import { markPx } from './markLayout'
+import { GlyphMark, statusGlyph } from './narrowMarks'
 import { statBadge } from './overlay'
 import { usePrinted } from './printed'
 import type { CardNote } from './prompt/marks'
@@ -135,10 +138,12 @@ export function Overlay({
   const footWidth = width * FOOT_SHARE
   const height = turned ? (width * 5) / 7 : (width * 7) / 5
   const footRoom = Math.floor((height * FOOT_HEIGHT) / DOING_LINE_PX)
-  const { shown: counters, rest: moreCounters } = foldCounters(
-    allCounters,
-    footRoom - (damage === undefined ? 0 : 1) - (host === undefined ? 0 : 1),
-  )
+  const counters = counterMarks(allCounters, {
+    span: footWidth,
+    rows: footRoom - (damage === undefined ? 0 : 1) - (host === undefined ? 0 : 1),
+    fontPx: fontPx(text),
+    single: true,
+  })
   // The marks of the attachments get the lines of the foot stack that the damage, counters and links leave.
   const others =
     (damage === undefined ? 0 : 1) +
@@ -215,22 +220,15 @@ export function Overlay({
                   {damage.label}
                 </span>
               )}
-              {counters.map((counter, at) => (
+              {counters.map((mark) => (
                 <span
-                  key={counter.key}
-                  data-slot="card-counter"
-                  data-tone={counter.tone}
-                  className={cn(MARK, COUNTER_TONE[counter.tone], text)}
+                  key={mark.key}
+                  data-slot={mark.more === true ? 'card-counters-more' : 'card-counter'}
+                  data-tone={mark.tone}
+                  title={mark.words}
+                  className={cn(MARK, COUNTER_TONE[mark.tone], text)}
                 >
-                  <span className="truncate">
-                    {counter.count === 1 ? counter.symbol : `${counter.symbol} ×${counter.count}`}
-                  </span>
-                  {at === counters.length - 1 && moreCounters.length > 0 ? (
-                    <span data-slot="card-counters-more" className="ml-0.5 shrink-0 font-normal opacity-75">
-                      {' '}
-                      +{moreCounters.length}
-                    </span>
-                  ) : null}
+                  {mark.text}
                 </span>
               ))}
               {host === undefined ? null : (
@@ -318,11 +316,27 @@ export function Overlay({
               <span className="sr-only">Summoning sick</span>
             </span>
           ) : null}
-          {head.map(({ label, tone }) => (
-            <span key={label} data-slot="card-status" data-tone={tone} className={cn(MARK, TONE[tone], text)}>
-              {label}
-            </span>
-          ))}
+          {head.map((chip) =>
+            // A word wider than the head would be cut at the edge of the card: its sign stands for it.
+            markPx(chip.label, fontPx(text)) > width * HEAD_SHARE ? (
+              <GlyphMark
+                key={chip.label}
+                glyph={statusGlyph(chip)}
+                slot="card-status"
+                tone={chip.tone}
+                className={cn('shadow-sm', TONE[chip.tone], text)}
+              />
+            ) : (
+              <span
+                key={chip.label}
+                data-slot="card-status"
+                data-tone={chip.tone}
+                className={cn(MARK, TONE[chip.tone], text)}
+              >
+                {chip.label}
+              </span>
+            ),
+          )}
           {granted.map((what) => (
             <span
               key={what}

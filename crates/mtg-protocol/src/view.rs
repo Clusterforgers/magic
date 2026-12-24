@@ -98,6 +98,10 @@ pub struct CopyView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub of: Option<ObjectId>,
+    /// The name printed on the card, while it is another than the name it copies; left out for a token and a face-down permanent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub printed: Option<String>,
 }
 
 /// What a triggered ability on the stack triggered on, so copies of one trigger can be told apart: the players and
@@ -622,8 +626,8 @@ pub struct LastingView {
     #[serde(default, skip_serializing_if = "is_false")]
     #[ts(as = "Option<bool>", optional)]
     pub waits: bool,
-    /// What the trigger does in the words of its card; left out for a rule, for a source the viewer may not identify and
-    /// where the card writer has no words.
+    /// What the trigger or the rule does in the words of its card; left out for a source the viewer may not identify and
+    /// where neither the card writer nor the card has words for it alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub text: Option<String>,

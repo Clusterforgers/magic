@@ -1,7 +1,9 @@
 //! Times the wordings of every ability of the corpus and the drafts and fingerprints them, so a change to the writers
 //! shows what it costs and whether any set of wordings changed.
 //!
-//! `cargo run --release -p mtg-cards --example words_cost -- OUT.tsv [--limit SECONDS] [--jobs N] [--only SLUG,SLUG]`
+//! `cargo run --release -p mtg-cards --example words_cost -- OUT.tsv [--limit SECONDS] [--jobs N] [--only SLUG,SLUG] [--table]`
+//!
+//! `--table` times the words the table shows (`rules_words`) instead of every wording.
 //!
 //! Each line of `OUT.tsv`: card, face and ability; milliseconds; wordings; distinct wordings; the hash of the sorted
 //! distinct wordings; the hash of the distinct wordings in the order written. An ability over the limit, or whose
@@ -20,7 +22,7 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::written_variants;
+use mtg_cards::compile::{rules_words, written_variants};
 use sha2::{Digest, Sha256};
 
 /// One ability to write: where it stands and its JSON.
@@ -32,7 +34,7 @@ struct Job {
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|arg| arg == "--worker") {
-        work();
+        work(args.iter().any(|arg| arg == "--table"));
         return Ok(());
     }
     let value = |name: &str| {
@@ -43,12 +45,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     let limit = value("--limit").map_or(Ok(60), |v| v.parse())?;
     let jobs = value("--jobs").map_or(Ok(4), |v| v.parse())?;
     let only = value("--only");
+    let table = args.iter().any(|arg| arg == "--table");
     let abilities = abilities(only.as_deref())?;
     let next = AtomicUsize::new(0);
     let lines = Mutex::new(vec![String::new(); abilities.len()]);
     std::thread::scope(|scope| {
         let runs: Vec<_> = (0..jobs)
-            .map(|_| scope.spawn(|| run(&abilities, &next, &lines, Duration::from_secs(limit))))
+            .map(|_| {
+                scope.spawn(|| run(&abilities, &next, &lines, Duration::from_secs(limit), table))
+            })
             .collect();
         for run in runs {
             run.join().map_err(|_| "a run panicked")??;
@@ -103,9 +108,10 @@ struct Worker {
 }
 
 impl Worker {
-    fn start() -> std::io::Result<Self> {
+    fn start(table: bool) -> std::io::Result<Self> {
         let mut child = Command::new(std::env::current_exe()?)
             .arg("--worker")
+            .args(table.then_some("--table"))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()?;
@@ -144,8 +150,9 @@ fn run(
     next: &AtomicUsize,
     lines: &Mutex<Vec<String>>,
     limit: Duration,
+    table: bool,
 ) -> std::io::Result<()> {
-    let mut worker = Worker::start()?;
+    let mut worker = Worker::start(table)?;
     loop {
         let at = next.fetch_add(1, Ordering::Relaxed);
         let Some(job) = jobs.get(at) else {
@@ -159,7 +166,7 @@ fn run(
             Err(RecvTimeoutError::Disconnected) => ("0\tdied\t\t\t".to_owned(), true),
         };
         if failed {
-            std::mem::replace(&mut worker, Worker::start()?).stop();
+            std::mem::replace(&mut worker, Worker::start(table)?).stop();
         }
         let mut lines = lines.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(line) = lines.get_mut(at) {
@@ -169,14 +176,18 @@ fn run(
 }
 
 /// The worker: an ability per line in, its measure per line out.
-fn work() {
+fn work(table: bool) {
     for line in std::io::stdin().lines().map_while(Result::ok) {
         let Ok(ability) = serde_json::from_str::<Ability>(&line) else {
             println!("0\tunread\t\t\t");
             continue;
         };
         let start = Instant::now();
-        let texts = written_variants(&ability);
+        let texts = if table {
+            rules_words(&ability).into_iter().collect()
+        } else {
+            written_variants(&ability)
+        };
         let ms = start.elapsed().as_secs_f64() * 1e3;
         let mut seen = HashSet::new();
         let mut distinct: Vec<&str> = texts.iter().map(String::as_str).collect();

@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { CounterChip, StatusChip } from './cardModel'
+import type { StatusChip } from './cardModel'
 import { PAYS_COST_BADGE, TARGETED_BADGE } from './prompt/costTarget'
 
 /** A mark drawn short: an icon, a glyph of at most `GLYPH_MAX` characters, or both; `words` says it in full. */
@@ -98,18 +98,6 @@ export function turnedMarks(chips: readonly StatusChip[]): StatusChip[] {
     })
     .sort((a, b) => a.rank - b.rank)
     .map(({ chip }) => chip)
-}
-
-const COUNTER_ICON: Partial<Record<string, LucideIcon>> = { shield: ShieldCheck }
-
-/** A counter chip as a glyph: "+2" for two +1/+1 counters, "−1" for a −1/−1, its symbol or icon and the count otherwise. */
-export function counterGlyph(chip: CounterChip): Glyph {
-  const words = `${chip.count} ${chip.key} ${chip.count === 1 ? 'counter' : 'counters'}`
-  const count = countText(chip.count)
-  if (chip.tone === 'up') return { icon: null, text: `+${count}`, words }
-  if (chip.tone === 'down') return { icon: null, text: `−${count}`, words }
-  if (chip.symbol !== chip.key) return { icon: null, text: `${chip.symbol}${count}`, words }
-  return { icon: COUNTER_ICON[chip.key] ?? CircleDot, text: count, words }
 }
 
 /** A link of the face (what it is on, who protects it) as an icon; the names stay in its words. */

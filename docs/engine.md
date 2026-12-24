@@ -160,7 +160,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 ## Payment
 
 - Payment goes through resolutions (CR 601.2b): `ManaCost::resolutions()` lists each way to pay hybrid and Phyrexian symbols as plain cost plus life; `can_afford`, `auto_payment`, `check_payment` and `complete_payment` try them.
-- A permanent is one tap whatever ability is used. `auto_payment` prefers mana to life, then least life, fewer sacrifices, fewer sources that do more than add mana, lands before other sources (`ManaOption.nonland`), fewest taps, then the player's most plentiful colours; it never pays life to 0, while a manual payment may (CR 119.4).
+- A permanent is one tap whatever ability is used. `auto_payment` prefers mana to life, then least life, fewer sacrifices, fewer sources that do more than add mana, fewer sources with another use (`ManaOption.other_use`: a creature, a permanent whose own ability needs it untapped), lands before other sources (`nonland`), fewest taps, then the player's most plentiful colours; it never pays life to 0, while a manual payment may (CR 119.4).
 - `mana::propose` is the payment for `PayChoice::Auto` and `PayOptions.proposal`: `plain_payment` first (only pure mana abilities, no life or help), else `auto_payment_with`, with `AskedWhy` naming what more it needs.
 - A payment has nothing to spare (`spent_of`); excess mana from a multi-mana tap floats (`mana_plan.rs`).
 - Sources with costs (`ManaOption.cost`, `takes`, `repeat`, `tapless`) pay too (`costly_mana.rs`); `check_payment` orders costs so each is paid from earlier mana (`schedule`). Planners search backwards (`mana_cost::auto`, at most `CHAIN` costly sources); the exhaustive check in `mana.rs` must match the four payment functions.

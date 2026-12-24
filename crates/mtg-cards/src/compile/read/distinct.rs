@@ -3,6 +3,8 @@
 
 use std::collections::HashSet;
 
+use super::written_memo::walk;
+
 /// The most wordings looked for by reading through the list; more than that repay a table of it.
 const FEW: usize = 32;
 
@@ -20,6 +22,10 @@ pub(super) trait Distinct {
 
 impl Distinct for Vec<String> {
     fn add_new(&mut self, more: impl IntoIterator<Item = String>) {
+        if !walk(self.len()) {
+            self.clear();
+            return;
+        }
         let more: Vec<String> = more.into_iter().collect();
         if more.len() <= FEW {
             for text in more {
@@ -53,6 +59,9 @@ impl Distinct for Vec<String> {
 
     fn first_new(&self, most: usize, more: impl IntoIterator<Item = String>) -> Vec<String> {
         let mut found: Vec<String> = Vec::new();
+        if !walk(self.len()) {
+            return found;
+        }
         let mut held: Option<HashSet<&str>> = None;
         let mut more = more.into_iter();
         while found.len() < most {

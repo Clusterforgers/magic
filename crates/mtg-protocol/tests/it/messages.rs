@@ -475,6 +475,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             repeat: false,
             can_cancel: true,
             cheapest: Vec::new(),
+            barred: Vec::new(),
         }),
         DecisionKind::ChooseNumber(NumberOptions {
             source: b,
@@ -540,6 +541,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                 label: "Kicker {R}".into(),
             }],
             can_cancel: true,
+            totals: Vec::new(),
         }),
         DecisionKind::OrderTriggers(TriggersOptions {
             triggers: vec![
@@ -2161,6 +2163,7 @@ fn the_question_of_a_yes_no_or_option_decision_is_left_out_while_empty_and_a_mod
             repeat: false,
             can_cancel: false,
             cheapest: Vec::new(),
+            barred: Vec::new(),
         })),
         json!({"ChooseMode": {
             "source": 4, "modes": [{"index": 1, "label": null}],

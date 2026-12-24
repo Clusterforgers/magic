@@ -50,7 +50,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             _ => {
                 let options = offered
                     .iter()
-                    .map(|index| ChoiceOption::Label(ctx.needs.ways[*index].label.clone()))
+                    .map(|index| ChoiceOption::Label(whole_label(ctx, work.choices, &ctx.needs.ways[*index])))
                     .collect();
                 return Some(ctx.ask(DecisionKind::ChooseOption(OptionOptions {
                     source: ctx.source,
@@ -65,6 +65,38 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     work.choices.choose_cost(ctx.needs.ways[picked].variant);
     work.done.alternative = true;
     None
+}
+
+/// The label of a way with the whole mana cost of the spell cast that way, taxes and reductions included, in place of the
+/// cost the way prints; the printed one while an X is open.
+fn whole_label(ctx: &Ctx<'_>, choices: &Choices, way: &Way) -> String {
+    let mut trial = choices.clone();
+    trial.way = way.alternative;
+    trial.choose_cost(way.variant);
+    let printed = way.cost(printed_mana(ctx).as_ref());
+    match total::mana_of(ctx, &trial) {
+        Some(total) => with_total(&way.label, printed.as_ref(), &total),
+        None => way.label.clone(),
+    }
+}
+
+/// The mana cost of the card being cast.
+fn printed_mana(ctx: &Ctx<'_>) -> Option<ManaCost> {
+    ctx.state.object(ctx.source)?.card().mana_cost.clone()
+}
+
+/// `label` with `total` in place of the `printed` cost in it; one that names no cost says the total after its words.
+fn with_total(label: &str, printed: Option<&ManaCost>, total: &ManaCost) -> String {
+    let said = printed
+        .map(ToString::to_string)
+        .filter(|cost| !cost.is_empty() && label.matches(cost.as_str()).count() == 1);
+    match said {
+        Some(cost) => label.replacen(&cost, &total.to_string(), 1),
+        None if !label.contains('{') && !total.symbols().is_empty() => {
+            format!("{label}, {total} in all")
+        }
+        None => label.to_owned(),
+    }
 }
 
 /// The ways, by index, that can be used now: the targets can be announced and the cost of the way can be paid.

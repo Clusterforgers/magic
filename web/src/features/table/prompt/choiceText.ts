@@ -1,5 +1,5 @@
 /** The questions of effects in plain words: who asks, what is asked, which keys answer, and what each answer is called. */
-import type { ChoiceOption, ModeOption, ObjectId, PlayerId } from '@/protocol/generated'
+import type { ChoiceOption, ModeBar, ModeOption, ObjectId, PlayerId } from '@/protocol/generated'
 import { countOf } from './combatText'
 
 /** The keys that choose the first ten entries of a list, in order: 1 to 9, then 0. */
@@ -75,6 +75,18 @@ export function modeLabel(mode: ModeOption): string {
   const name = mode.label ?? 'A mode the card describes'
   const priced = mode.cost ? `${name} (${mode.cost})` : name
   return mode.weight === undefined ? priced : `${'{P}'.repeat(mode.weight)} — ${priced}`
+}
+
+/** Why a mode cannot be chosen now, in the fewest words. */
+export function barWords(why: ModeBar): string {
+  switch (why) {
+    case 'Used':
+      return 'Already chosen'
+    case 'NoTarget':
+      return 'No legal target'
+    case 'Cost':
+      return "Can't pay"
+  }
 }
 
 /** What choosing a mode takes from the most: its pawprints ({P}), else one. */

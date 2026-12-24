@@ -351,7 +351,16 @@ fn copy_view(state: &GameState, sight: &Sight<'_>, object: &GameObject) -> Optio
                     seen.counter() == original.counter && !matches!(sight.look(seen), Look::Hidden)
                 })
             }),
+            printed: printed_under_copy(object),
         })
+}
+
+/// The name printed on a permanent that copies another card: "Clone".
+fn printed_under_copy(object: &GameObject) -> Option<String> {
+    let copy = object.copy_effect()?;
+    let own = &object.own_card().name;
+    let told = object.kind() == ObjectKind::Card && object.face_down().is_none();
+    (told && *own != copy.shown().name).then(|| own.clone())
 }
 
 /// The player who protects `object`, a battle on the battlefield with a protector.

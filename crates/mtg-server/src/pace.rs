@@ -1092,6 +1092,7 @@ mod tests {
             repeat,
             can_cancel,
             cheapest: Vec::new(),
+            barred: Vec::new(),
         })
     }
 
@@ -1128,6 +1129,7 @@ mod tests {
                 })
                 .collect(),
             can_cancel,
+            totals: Vec::new(),
         })
     }
 

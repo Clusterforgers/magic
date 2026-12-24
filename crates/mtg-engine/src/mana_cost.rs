@@ -862,7 +862,7 @@ enum Candidate<'a> {
 
 /// The best payment found so far: its weight (sacrifices, side effects, sources that are no land, taps, unrestricted
 /// sources) and the payment.
-type Found = ((usize, usize, usize, usize, usize), Payment);
+type Found = ((usize, usize, usize, usize, usize, usize), Payment);
 
 /// The most nodes [`exhaustive`] looks at before it gives up.
 const SEARCH_BUDGET: usize = 20_000;
@@ -913,6 +913,7 @@ fn exhaustive(
                     let weight = (
                         used.iter().filter(|o| o.gives_up()).count(),
                         used.iter().filter(|o| o.extra).count(),
+                        used.iter().filter(|o| o.other_use).count(),
                         used.iter().filter(|o| o.nonland).count(),
                         used.len(),
                         used.iter().filter(|o| o.only.is_empty()).count(),

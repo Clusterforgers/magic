@@ -1,7 +1,7 @@
 /**
  * What resolved abilities leave on a card, in words (pure): the value chosen for it, the cards it holds in exile, who may
  * play it from exile and until when, whose card a stolen one is, what a waiting trigger will do to it, and what it may
- * not do or gained. One list feeds the marks on the card, its spoken name and the preview, so they say the same.
+ * not do or gained, and what a copy was printed as. One list feeds the marks on the card, its spoken name and the preview, so they say the same.
  */
 import type {
   Chosen,
@@ -17,7 +17,16 @@ import { listWords, shortKeyword } from './attachMarks'
 import type { SeatNamer } from './names'
 
 /** What a piece of state is about, in the order a card with little room keeps them. */
-export const DOING_KINDS = ['restrict', 'leaves', 'owner', 'playable', 'holds', 'chosen', 'grant'] as const
+export const DOING_KINDS = [
+  'restrict',
+  'leaves',
+  'owner',
+  'playable',
+  'holds',
+  'chosen',
+  'copy',
+  'grant',
+] as const
 
 /** One of `DOING_KINDS`. */
 export type DoingKind = (typeof DOING_KINDS)[number]
@@ -351,6 +360,21 @@ function choices(object: ObjectView, at: DoingContext): Doing[] {
   return out
 }
 
+/** What a copy is by its own print: "Was Clone". */
+function printed(object: ObjectView): Doing[] {
+  const name = object.copy?.printed
+  if (name === undefined) return []
+  return [
+    {
+      key: `copy:${name}`,
+      kind: 'copy',
+      label: `Was ${name}`,
+      title: true,
+      words: `Printed as ${name}: it is a copy now`,
+    },
+  ]
+}
+
 /** Everything resolved abilities left on `object`, what matters most first; empty for an ordinary card. */
 export function doingOf(object: ObjectView, at: DoingContext): Doing[] {
   const all = [
@@ -360,6 +384,7 @@ export function doingOf(object: ObjectView, at: DoingContext): Doing[] {
     ...(object.playable ?? []).map((play) => played(play, at)),
     ...held(object, at),
     ...choices(object, at),
+    ...printed(object),
   ]
   const rank = (one: Doing): number => DOING_KINDS.indexOf(one.kind)
   return all.sort((a, b) => rank(a) - rank(b))

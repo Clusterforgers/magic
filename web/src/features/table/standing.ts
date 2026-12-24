@@ -36,6 +36,21 @@ const DAY: Record<DayNight, string> = {
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
 const ended = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`)
 
+const MODAL = /^(can|can't|may|must|don't|do|would|could|cannot|and|or|to|this|each)$/i
+
+/** Words of a card about "you" and "your", with another player's name in their place: "Your opponents" is "Bo's opponents". */
+function byName(text: string, by: PlayerId, at: Pick<DoingContext, 'name' | 'viewer'>): string {
+  if (by === at.viewer) return text
+  const name = at.name(by)
+  return text
+    .replace(/\byour\b/gi, `${name}'s`)
+    .replace(/\byou don't\b/gi, `${name} doesn't`)
+    .replace(/\byou ([a-z']+)/gi, (_, verb: string) =>
+      MODAL.test(verb) ? `${name} ${verb}` : `${name} ${verb}s`,
+    )
+    .replace(/\byou\b/gi, name)
+}
+
 /** What waits or lasts, each once with how many alike: the game's own order. */
 export function standingLines(
   lasting: readonly LastingView[],
@@ -45,13 +60,16 @@ export function standingLines(
 ): StandingLine[] {
   const lines = lasting.map((entry, index): StandingLine => {
     const until = entry.duration === undefined ? '' : durationWords(entry.duration, entry.controller, at)
+    const does = entry.text === undefined ? undefined : byName(entry.text, entry.controller, at)
+    const lasts = ended(until === '' ? 'Lasts for the rest of the game' : `Lasts ${until}`)
+    // What a rule does to the players names them; else the words of its card, which may say until when themselves.
+    const facts = said(entry.source)
+    const rule = facts.length > 0 ? facts : does === undefined ? [] : [ended(capital(does))]
+    const told = facts.length === 0 && does !== undefined && /\b(this turn|until|this combat)\b/i.test(does)
     const text =
       entry.waits === true
-        ? ended(capital(entry.text ?? 'An ability of it waits to happen'))
-        : [
-            ...said(entry.source),
-            ended(until === '' ? 'Lasts for the rest of the game' : `Lasts ${until}`),
-          ].join(' ')
+        ? ended(capital(does ?? 'An ability of it waits to happen'))
+        : [...rule, ...(told ? [] : [lasts])].join(' ')
     return {
       key: `${index}:${entry.source}`,
       title: entry.source,
