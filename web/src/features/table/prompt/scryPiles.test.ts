@@ -1,6 +1,6 @@
 /** Goal: the piles of a scry never lose or repeat a card whatever is sent across, shifted or dropped between them, keep the order of both piles, put a dropped card before the card it is dropped on or last, and read as the scry that changes nothing only while every card is on top in the order looked at, for 1 to 5 cards. */
 import { describe, expect, it } from 'vitest'
-import { crossed, isStart, pileOfCard, placed, scryPreview, shifted, startPiles } from './scryPiles'
+import { crossed, isStart, pileOfCard, placed, shifted, startPiles } from './scryPiles'
 
 const cards = (count: number): number[] => Array.from({ length: count }, (_, i) => i + 1)
 
@@ -72,12 +72,5 @@ describe('placed', () => {
 
   it('puts a card last when the card it is dropped before is in the other pile', () => {
     expect(placed({ top: [1, 2], bottom: [3] }, 1, 'bottom', 2)).toEqual({ top: [2], bottom: [3, 1] })
-  })
-})
-
-describe('scryPreview', () => {
-  it('names both piles, top first, or none', () => {
-    expect(scryPreview(['A', 'B'], ['C'])).toBe('Top of your library: A, then B. Bottom, top to bottom: C.')
-    expect(scryPreview([], ['A', 'B'])).toBe('Top of your library: none. Bottom, top to bottom: A, then B.')
   })
 })

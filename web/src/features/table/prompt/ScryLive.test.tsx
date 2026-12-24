@@ -39,18 +39,22 @@ describe('a scry of four cards', () => {
     const { h, send, user, prompt } = mount()
     const press = (id: ObjectId, move: string) =>
       user.click(
-        document.querySelector<HTMLElement>(`button[data-card="${id}"][data-move="${move}"]`) as HTMLElement,
+        document.querySelector<HTMLElement>(
+          move === 'cross'
+            ? `button[data-candidate="${id}"]`
+            : `button[data-card="${id}"][data-move="${move}"]`,
+        ) as HTMLElement,
       )
 
     send(decision(41, { Scry: { source, cards: [a, b, c, d], text: SCRY } }))
-    // The band asks; the piles are in the Stack column.
+    // The trays, the question and the answers stand in one window.
     expect(prompt('Scry')).not.toBeNull()
-    expect(document.querySelector('[data-slot="decision-panel"] [data-slot="scry-piles"]')).not.toBeNull()
+    expect(document.querySelector('[data-slot="decision-window"] [data-slot="scry-trays"]')).not.toBeNull()
     await press(b, 'cross')
     await press(d, 'cross')
     await press(d, 'up')
     await press(c, 'up')
-    await user.dblClick(screen.getByRole('button', { name: 'Confirm' }))
+    await user.dblClick(screen.getByRole('button', { name: /^Confirm/ }))
     expect(h.sentOf('Answer')).toEqual([
       { type: 'Answer', decision: 41, answer: { Scry: { top: [c, a], bottom: [d, b] } } },
     ])
@@ -62,7 +66,7 @@ describe('a scry of four cards', () => {
     const { h, send, user } = mount()
     const cards = library.slice(0, 3)
     send(decision(44, { Scry: { source, cards, text: SCRY } }))
-    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await user.click(screen.getByRole('button', { name: /^Confirm/ }))
     expect(h.sentOf('Answer')).toEqual([
       { type: 'Answer', decision: 44, answer: { Scry: { top: cards, bottom: [] } } },
     ])

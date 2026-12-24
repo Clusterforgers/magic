@@ -74,14 +74,13 @@ export function OneLooked({
     >
       <Button ref={keep} className="h-10 px-4" aria-keyshortcuts="K" onClick={say(false)}>
         <span>
-          Keep <span className="sr-only">{name} </span>on top
+          Keep <span className="sr-only">{name}</span> on top
         </span>
         <KeyHint>K</KeyHint>
       </Button>
       <Button variant="outline" className="h-10 px-4" aria-keyshortcuts="S" onClick={say(true)}>
         <span>
-          Send <span className="sr-only">{name} </span>
-          {away}
+          Send <span className="sr-only">{name}</span> {away}
         </span>
         <KeyHint>S</KeyHint>
       </Button>

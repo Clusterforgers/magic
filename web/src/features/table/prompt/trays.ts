@@ -71,7 +71,8 @@ export function trayLayout(
   const row = drawn((width - rowPad) / slots, height)
   const columnPad = TRAY_PAD_PX + (cards - 1) * GAP_PX
   const column = drawn((width - columnPad) / cards, (height - (trays - 1) * GAP_PX) / trays)
-  const stacked = column > row
+  // A phone is narrow: where both draw the least card, a tray of the whole width wraps into fewer rows.
+  const stacked = room.phone ? column >= row : column > row
   const wide = stacked ? cards * column + columnPad : slots * row + rowPad
   return { card: stacked ? column : row, stacked, width: Math.floor(Math.min(width, wide)) }
 }

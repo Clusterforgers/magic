@@ -1,4 +1,4 @@
-/** Goal: every decision kind of the registry has one home in every layout (column on Stack or on Log, folded, an open rail, a sheet, a phone), a card's question in the panel only while its Stack tab shows, the game's in the dock, a phone's in the bar; the detail stands inline, as a list, in a window or a phone's payment sheet as `docs/ui-design.md` (Detail and windows) says; board choices and the one-press targets are told apart. */
+/** Goal: every decision kind of the registry has one home in every layout (column on Stack or on Log, folded, an open rail, a sheet, a phone), the dock whatever the side panel shows, a payment in the panel while its Stack tab shows, a phone's in the bar; the detail stands inline, as a list, in a window or a phone's payment sheet as `docs/ui-design.md` (Detail and windows) says; board choices and the one-press targets are told apart. */
 import { describe, expect, it } from 'vitest'
 import type { DecisionName } from '../turnText'
 import {
@@ -31,7 +31,8 @@ const GAME: Record<string, Home> = {
   sheet: 'dock',
   phone: 'bar',
 }
-const CARD: Record<string, Home> = {
+/** A payment, the one kind whose details stay beside the table. */
+const PAYMENT: Record<string, Home> = {
   stack: 'panel',
   log: 'dock',
   folded: 'dock',
@@ -80,7 +81,7 @@ describe('decision homes', () => {
   it.each(rows)('%s on %s has one home', (kind, layout, card) => {
     const { side, plan } = LAYOUTS[layout] ?? LAYOUTS['stack']!
     expect(askedByCard(kind)).toBe(card)
-    expect(decisionHome(kind, side, plan)).toBe((card ? CARD : GAME)[layout])
+    expect(decisionHome(kind, side, plan)).toBe((kind === 'PayMana' ? PAYMENT : GAME)[layout])
   })
 
   it.each(Object.entries(KINDS))('%s puts its detail where the home says', (kind, row) => {

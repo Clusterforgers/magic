@@ -1,14 +1,16 @@
-// Goal: for any number of triggers the list on screen starts in the order the engine would take, the answer is always every trigger once with the one on top of the list last, a move changes only the two places it swaps and does nothing at an end, labels tell triggers apart and stay with their trigger, and the ordinals read right.
+// Goal: for any number of triggers the list on screen starts in the order the engine would take, the answer is always every trigger once with the one on top of the list last, a move changes only the two places it swaps and does nothing at an end, equal triggers stand together in one row until parted, labels tell triggers apart and stay with their trigger, and the ordinals read right.
 import { describe, expect, it } from 'vitest'
 import type { TriggerEntry } from '@/protocol/generated'
 import {
   answerOf,
+  blocksOf,
   defaultOrder,
-  isDefaultOrder,
   moved,
   orderSentence,
   ordinal,
   placeWords,
+  startOrder,
+  triggerKeys,
   triggerLabels,
 } from './orderText'
 
@@ -25,13 +27,54 @@ describe('the two orders', () => {
       const shown = defaultOrder(count)
       expect(shown).toEqual(Array.from({ length: count }, (_, i) => count - 1 - i))
       expect(answerOf(shown)).toEqual(Array.from({ length: count }, (_, i) => i))
-      expect(isDefaultOrder(shown)).toBe(true)
     },
   )
 
   it('answers the list reversed, whatever order it is in, with every trigger once', () => {
     expect(answerOf([2, 0, 1])).toEqual([1, 0, 2])
     expect(answerOf([])).toEqual([])
+  })
+})
+
+describe('equal triggers', () => {
+  // Each letter is a trigger, equal letters equal triggers, in the order they triggered.
+  const keys = (letters: string): string[] => [...letters]
+  const none: ReadonlySet<string> = new Set()
+  it.each([
+    ['ABC', [2, 1, 0], [[2], [1], [0]]],
+    ['AAA', [2, 1, 0], [[2, 1, 0]]],
+    [
+      'ABAB',
+      [3, 1, 2, 0],
+      [
+        [3, 1],
+        [2, 0],
+      ],
+    ],
+    ['ABACBA', [5, 2, 0, 4, 1, 3], [[5, 2, 0], [4, 1], [3]]],
+  ])('%s start together, one row for each', (letters, order, rows) => {
+    expect(startOrder(keys(letters))).toEqual(order)
+    expect(blocksOf(order, keys(letters), none)).toEqual(rows)
+    expect(order.toSorted()).toEqual([...letters].map((_, i) => i))
+  })
+
+  it('stand on their own rows where parted, the others together', () => {
+    const letters = keys('ABAB')
+    expect(blocksOf(startOrder(letters), letters, new Set(['A']))).toEqual([[3, 1], [2], [0]])
+  })
+
+  it('are equal by source name, ability and words, never without a name', () => {
+    const entries = [
+      entry(1, 0, 'x'),
+      entry(2, 0, 'x'),
+      entry(3, 1, 'x'),
+      entry(4, 0, 'y'),
+      entry(5),
+      entry(6),
+    ]
+    const [a, b, ...rest] = triggerKeys(entries, ['Elf', 'Elf', 'Elf', 'Elf', undefined, undefined])
+    expect(a).toBe(b)
+    expect(new Set([a, ...rest]).size).toBe(5)
   })
 })
 
@@ -59,7 +102,6 @@ describe('moved', () => {
     for (let i = 0; i < 4; i += 1) shown = moved(shown, i, 1)
     expect(shown).toEqual([3, 2, 1, 0, 4])
     expect([...shown].sort()).toEqual([0, 1, 2, 3, 4])
-    expect(isDefaultOrder(shown)).toBe(false)
   })
 })
 
@@ -125,9 +167,7 @@ describe('words', () => {
   })
 
   it('asks for the order, and says where the last move put a trigger', () => {
-    expect(orderSentence(2, null)).toBe(
-      'Order your 2 triggers: the top one resolves first. Confirm when the order is right.',
-    )
+    expect(orderSentence(2, null)).toBe('Order your 2 triggers: the top one resolves first.')
     expect(orderSentence(3, 'Elf is now 2nd of 3.')).toBe(
       'Order your 3 triggers: the top one resolves first. Elf is now 2nd of 3.',
     )

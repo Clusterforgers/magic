@@ -1,3 +1,4 @@
+import { ChoiceOverlayContext } from './choiceOverlay'
 import { useContext, useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import { SideContext } from '../sideContext'
@@ -59,16 +60,21 @@ export function usePromptKeys(keys: Readonly<Record<string, () => void>>, enable
  * not lose its cursor to a question), and without scrolling the page.
  */
 export function useDefaultFocus(target: RefObject<HTMLElement | null>): void {
-  // What a prompt chooses among is drawn in the Stack column a frame after the prompt (`PromptLayout`): a target
-  // that is not in the page yet takes the focus once the column holds it.
+  // What a prompt chooses among is drawn in the window over the boards, or a payment's in the Stack column, a frame
+  // after the prompt (`PromptLayout`): a target that is not in the page, or not shown yet, takes the focus once it is.
   const host = useContext(SideContext)?.detail ?? null
+  const overlay = useContext(ChoiceOverlayContext)
+  const shown = overlay?.open === true ? overlay.host : null
   // The answers are drawn into the decision's home once its element is in the page (`useDecisionHome`).
   const element = useContext(HomeSlotsContext)
   const done = useRef(false)
   useEffect(() => {
     if (done.current || target.current === null) return
-    done.current = true
-    if (isTyping(document.activeElement)) return
+    if (isTyping(document.activeElement)) {
+      done.current = true
+      return
+    }
     target.current.focus({ preventScroll: true })
-  }, [target, host, element])
+    done.current = target.current.closest('[hidden]') === null && document.activeElement === target.current
+  }, [target, host, element, shown])
 }

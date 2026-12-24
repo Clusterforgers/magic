@@ -8,6 +8,7 @@ import { useCoarsePointer } from '../useCoarsePointer'
 import { ChoiceAnchorContext } from './choiceAnchor'
 import { useOverlayRoom } from './choiceOverlay'
 import { PromptCard } from './PromptCard'
+import { useDefaultFocus } from './usePromptKeys'
 import { trayLayout, trayPx, trayWords } from './trays'
 
 /** The arrow keys that move the focused card toward the front (-1) or the back (1) of its tray. */
@@ -79,6 +80,9 @@ export function CardTrays<Key extends string>({
     refocus.current = null
     if (selector !== null) root.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
   }, [trays])
+  const lead = useRef<HTMLButtonElement>(null)
+  useDefaultFocus(lead)
+  const first = trays.flatMap((tray) => tray.ids)[0]
   const dragged = useRef<ObjectId | null>(null)
 
   const press = (id: ObjectId): void => {
@@ -183,6 +187,7 @@ export function CardTrays<Key extends string>({
                     </span>
                   ) : null}
                   <PromptCard
+                    ref={id === first ? lead : undefined}
                     id={id}
                     label={labelOf(id, tray.key)}
                     size="normal"

@@ -200,7 +200,7 @@ describe("the corner beside the strip is your pod's", () => {
 
   it.each([2, 4])('lifts your pod column over the strip at a table of %i, and no other', (seats) => {
     const { container } = renderTable({ seats, options: { viewport: WIDE } })
-    const lift = podLift(false)
+    const lift = podLift()
     expect(lift).toEqual({ top: STRIP_PX + 8, bottom: 0 })
     expect(main(container).style.getPropertyValue(POD_LIFT_VARS.top)).toBe(`${lift.top}px`)
     expect(main(container).style.getPropertyValue(POD_LIFT_VARS.bottom)).toBe('0px')
@@ -209,12 +209,6 @@ describe("the corner beside the strip is your pod's", () => {
     for (const column of area(container, 'opponents').querySelectorAll('[data-slot="pod-column"]')) {
       expect(column).not.toHaveAttribute('data-lift')
     }
-  })
-
-  it('keeps the pod where it stands while a choice overlay trades the strip and your board', () => {
-    const [open, closed] = [podLift(true), podLift(false)]
-    expect(open.top + open.bottom).toBe(closed.top + closed.bottom)
-    expect(open.bottom).toBe(STRIP_PX)
   })
 
   it('lets presses in the corner through to the pod: only the sheet of the strip takes them', () => {

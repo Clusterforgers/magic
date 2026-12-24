@@ -1,15 +1,15 @@
-// Goal: a choice of cards takes the centre overlay where `wantsOverlay` says so (every choice on a phone or wherever the dock is the home, a long list anywhere): its cards leave the home for an overlay over both boards drawn whole, the home keeps the sentence and the buttons, and an answer closes it; a wide window keeps a short list in the Stack panel; the opening hand stands over the whole table clear of your pod where the main area holds its least row beside the pod margins, else over the opponents and the strip.
+// Goal: what a prompt chooses among stands in one window over the boards wherever the table does not draw it, whole, with the question and the answers in its foot off a phone and in the bar on a phone; opening and closing it moves no area of the table, and cards the table draws open none; the opening hand stands over the whole table clear of your pod where the main area holds its least row beside the pod margins, else over the opponents and the strip.
 import { act, render, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
 import type { Viewport } from '../layout'
-import { CHOICE_AREAS, PHONE_AREAS, PHONE_CHOICE_AREAS, TABLE_AREAS } from '../layout'
+import { PHONE_AREAS, TABLE_AREAS } from '../layout'
 import { GameTable } from '../GameTable'
 import { TableOptionsContext } from '../tableOptions'
 import { fixtureGame } from '../dev/devGame'
 import { must } from '@/test-utils/batches'
-import { OPENING_ROOM_LEAST_PX, OWN_POD_REACH_PX, openingPlace, wantsOverlay } from './choiceOverlay'
+import { OPENING_ROOM_LEAST_PX, OWN_POD_REACH_PX, openingPlace } from './choiceOverlay'
 import { OPENING_CARD_LEAST_PX, OPENING_PANEL_PAD_PX } from './openingCard'
 import { FILTER_FROM } from './cardsText'
 
@@ -27,25 +27,10 @@ function table(prompt: string, viewport: Viewport) {
   )
   const main = must(view.container.querySelector<HTMLElement>('[data-slot="table-main"]'))
   const host = must(view.container.querySelector<HTMLElement>('[data-slot="choice-host"]'))
-  // The decision's home: the dock or the bar while the overlay holds the cards, the Stack panel otherwise.
+  // The question and the answers: in the window's foot off a phone, in a phone's bar, in the dock without a window.
   const strip = must(view.container.querySelector<HTMLElement>('[data-slot="decision-line"]'))
   return { game, main, host, strip, ...view }
 }
-
-describe('wantsOverlay', () => {
-  it.each([
-    [0, true, false],
-    [1, true, true],
-    [7, true, true],
-    [1, false, false],
-    [7, false, false],
-    [FILTER_FROM, false, false],
-    [FILTER_FROM + 1, false, true],
-    [40, false, true],
-  ])('a choice of %i cards on a phone (%s) takes the overlay: %s', (count, phone, wants) => {
-    expect(wantsOverlay(count, phone)).toBe(wants)
-  })
-})
 
 describe('openingPlace', () => {
   it.each([
@@ -81,12 +66,12 @@ describe.each(['cards', 'cards-battlefield'])('?prompt=%s on a phone', (prompt) 
     expect(strip.querySelector('[data-slot="card-choices"]')).toBeNull()
     expect(strip.querySelector('[data-slot="prompt-text"]')).not.toBeNull()
     expect(within(strip).getByRole('button', { name: /Confirm/ })).toBeInTheDocument()
-    expect(main.style.gridTemplateAreas).toBe(PHONE_CHOICE_AREAS)
+    expect(main.style.gridTemplateAreas).toBe(PHONE_AREAS)
   })
 })
 
 describe('the overlay closes', () => {
-  it('when the choice is answered, and the strip goes back between the boards', async () => {
+  it('when the choice is answered, and the boards never moved', async () => {
     const { host, main, strip, game } = table('cards', PHONE)
     const user = userEvent.setup()
     const cards = [...host.querySelectorAll<HTMLElement>('button[data-candidate]')]
@@ -113,7 +98,7 @@ describe('a long list in a wide window', () => {
     for (const card of cards) expect(card.dataset['size']).toBe('normal')
     expect(strip.querySelector('[data-slot="card-choices"]')).toBeNull()
     expect(within(strip).getByRole('button', { name: /Confirm/ })).toBeInTheDocument()
-    expect(main.style.gridTemplateAreas).toBe(CHOICE_AREAS)
+    expect(main.style.gridTemplateAreas).toBe(TABLE_AREAS)
   })
 })
 
@@ -151,7 +136,7 @@ function targets(viewport: Viewport) {
 describe('the panel of a long list', () => {
   it('is a compact plaque at most 80% of the room on a desktop window, and the whole room on a phone', () => {
     expect(targets(WIDE).overlay.className).toContain('max-w-[80%]')
-    expect(targets(WIDE).overlay.className).toContain('max-h-[80%]')
+    expect(targets(WIDE).overlay.className).toContain('max-h-[94%]')
     expect(targets(PHONE).overlay.className).toContain('max-w-full')
   })
 
@@ -244,10 +229,18 @@ describe('the panel lays out for the room the table measures', () => {
 })
 
 describe('a wide window', () => {
-  it('keeps a short choice of cards under the asking card in the Stack panel', () => {
-    const { host, strip, main } = table('cards', WIDE)
-    expect(host.hidden).toBe(true)
-    expect(strip.querySelector('[data-slot="card-choices"]')).not.toBeNull()
+  it('holds the cards, the question and the answers in one window, and moves nothing', () => {
+    const { host, strip, main } = table('cards-many', WIDE)
+    const window = must(host.querySelector<HTMLElement>('[data-slot="choice-overlay"]'))
+    expect(window).toContainElement(strip)
+    expect(window.querySelector('[data-slot="card-choices"]')).not.toBeNull()
     expect(main.style.gridTemplateAreas).toBe(TABLE_AREAS)
+  })
+
+  it('opens no window for cards the table draws: they are pressed there and the dock asks', () => {
+    const { host, strip, main } = table('cards-battlefield', WIDE)
+    expect(host.hidden).toBe(true)
+    expect(document.querySelector('[data-slot="choice-overlay"]')).toBeNull()
+    expect(must(main.querySelector<HTMLElement>('[data-area="controls"]'))).toContainElement(strip)
   })
 })

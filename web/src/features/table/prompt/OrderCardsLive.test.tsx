@@ -44,11 +44,8 @@ describe('an order of cards from the server', () => {
     const { h, send, user, prompt } = mount()
     send(asked(51))
     expect(prompt()).not.toBeNull()
-    const [first] = cards as [ObjectId]
-    await user.click(
-      must(document.querySelector<HTMLElement>(`button[data-card="${first}"][data-move="down"]`)),
-    )
-    await user.dblClick(screen.getByRole('button', { name: 'Confirm order' }))
+    await user.click(must(document.querySelector<HTMLElement>(`button[data-candidate="${cards[1]}"]`)))
+    await user.dblClick(screen.getByRole('button', { name: /^Confirm/ }))
     expect(h.sentOf('Answer')).toEqual([
       { type: 'Answer', decision: 51, answer: { OrderCards: [cards[1], cards[0], cards[2]] } },
     ])
@@ -59,11 +56,9 @@ describe('an order of cards from the server', () => {
   it('starts the next decision in its own order', async () => {
     const { send, user } = mount()
     send(asked(52))
-    await user.click(
-      must(document.querySelector<HTMLElement>(`button[data-card="${cards[2]}"][data-move="up"]`)),
-    )
+    await user.click(must(document.querySelector<HTMLElement>(`button[data-candidate="${cards[2]}"]`)))
     send(asked(53))
-    expect(screen.getByRole('button', { name: 'Original order' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Confirm/ })).toHaveTextContent('Keep this order')
   })
 
   it('draws no prompt for the order of another seat', () => {

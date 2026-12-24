@@ -14,7 +14,6 @@ import {
   distinctCards,
   filterCount,
   matchesFilter,
-  orderSentence,
   orderTitle,
   pressedCard,
 } from './cardsText'
@@ -196,13 +195,6 @@ describe('the order', () => {
     [3, 'Put the 3 cards in order.'],
   ])('of %i cards reads "%s"', (count, title) => {
     expect(orderTitle(count)).toBe(title)
-  })
-
-  it('names the asker and the last move', () => {
-    expect(orderSentence('Opt', 'Put them back.', null)).toBe('Opt: Put them back.')
-    expect(orderSentence('Opt', 'Put them back.', 'Island is now 2nd of 3.')).toBe(
-      'Opt: Put them back. Island is now 2nd of 3.',
-    )
   })
 
   it.each([

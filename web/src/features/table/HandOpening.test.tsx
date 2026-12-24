@@ -7,7 +7,7 @@ import { KINDS } from '@/test-utils/decisions'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
 import { DEV_PROMPTS } from './dev/prompts'
-import { CHOICE_AREAS, clampedHeight, HAND_GROW_VAR, HAND_PHONE_CLAMP, TABLE_AREAS } from './layout'
+import { clampedHeight, HAND_GROW_VAR, HAND_PHONE_CLAMP, TABLE_AREAS } from './layout'
 import { HAND_DOCK_SIDES_PX, HAND_FLOOR_PX, handCardWidth } from './handFit'
 
 /** The room every element reports; jsdom has no layout. */
@@ -101,7 +101,7 @@ describe('the hand dock at the opening hand', () => {
     const fixture = buildFixture({ seats: 5 })
     const pending = must(DEV_PROMPTS['targets-many'])(fixture)
     renderTable({ fixture, state: (state) => ({ ...state, pending }) })
-    expect(main().style.gridTemplateAreas).toBe(CHOICE_AREAS)
+    expect(main().style.gridTemplateAreas).toBe(TABLE_AREAS)
   })
 
   it('draws its cards again once the keep or mulligan is answered', () => {
