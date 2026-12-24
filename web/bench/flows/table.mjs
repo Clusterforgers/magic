@@ -394,15 +394,33 @@ const FLOWS = [
       graveyard: ['Grizzly Bears', 'Faithless Looting', 'Hill Giant'],
       library: ['Hill Giant*2', 'Mountain*10'],
     }),
-    steps: [
-      'button Graveyard* @0',
-      'card Faithless Looting',
-      'button Close',
-      'button Pay for me',
-      'button Confirm*',
-      'hand Mountain',
-      'hand Mountain #2',
-      'button Confirm*',
+    ways: [
+      {
+        name: 'the list is closed by hand',
+        until: '0220fba79',
+        steps: [
+          'button Graveyard* @0',
+          'card Faithless Looting',
+          'button Close',
+          'button Pay for me',
+          'button Confirm*',
+          'hand Mountain',
+          'hand Mountain #2',
+          'button Confirm*',
+        ],
+      },
+      {
+        name: 'the list closes with the cast',
+        since: '0220fba79',
+        steps: [
+          'button Graveyard* @0',
+          'card Faithless Looting',
+          'button Confirm*',
+          'hand Mountain',
+          'hand Mountain #2',
+          'button Confirm*',
+        ],
+      },
     ],
     fewest: { clicks: 4, questions: 2 },
     done: ({ view }) =>
