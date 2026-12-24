@@ -33,6 +33,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
+- Interface measure: 60 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
 - Testing and deployment: scenarios, invariants, fuzz, `scripts/check.sh`, two images, the Helm chart, nightly backups, card jobs under 1 GiB, the profile harness (`docs/testing.md`, `docs/deploy.md`, `docs/performance.md`).
 
 ## Live game
@@ -46,6 +47,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
+- [ ] (um1) At 1280x720 with four seats every board keeps one card size and its cards: nothing flips (own cards 139 and 179 px, opponents' 58 and 98 px and 110 px apart) or is rebuilt about ten times a second with nobody touching it (`commander-cast`, `attack-split` in `docs/ui-measure.md`)
+- [ ] (um6) The deck builder at 390 px is no wider than the screen, so the page does not slide sideways
+- [ ] (um2) The graveyard dialog closes once a card in it is cast, so the payment is not covered
+- [ ] (um3) The loop question's counts read as choices: "10" does not look like a filled field beside a greyed Repeat
 - [ ] (pw1) Playwright games with corpus decks that ask every decision kind
 
 ## Cards
@@ -75,6 +80,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1j) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (now 197 s alone and 430 s in a gate; 76 drafts whose wordings explode take 1,570 of its 2,000 CPU-s, each on one core)
 - [ ] (pf1h) No ability has over 2,000 wordings (now up to 34,150; the writers take 80% of judging, and 15,205 of the 31,054 compiled abilities equal one written before), held by the `mtg-cli` example `checker_cost`
 - [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
+- [ ] (um4) The interface measure plays the keyboard path, a spectator's table, the boss table and Two-Headed Giant (`docs/ui-measure.md`)
+- [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs

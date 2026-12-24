@@ -1,0 +1,33 @@
+--- a/web/src/features/table/prompt/PassControls.tsx
++++ b/web/src/features/table/prompt/PassControls.tsx
+@@ -75,8 +75,11 @@
+   const [asked, setAsked] = useState(false)
+   const free = canPass && !asked
+ 
++  // Worse on purpose: the first press only asks again, and the answer waits.
++  const [sure, setSure] = useState(false)
+   const pass = (): void => {
+-    answer({ Priority: 'Pass' })
++    if (sure) setTimeout(() => answer({ Priority: 'Pass' }), 150)
++    else setSure(true)
+   }
+   const yieldTo = (until: YieldUntil): void => {
+     if (!free) return
+@@ -206,7 +209,7 @@
+           data-held={held || undefined}
+           aria-disabled={held || undefined}
+           className={cn(
+-            'action-glow h-11 min-w-0 font-semibold max-sm:flex-1',
++            'h-7 min-w-0 bg-muted text-xs text-muted-foreground/40',
+             padding,
+             held && 'opacity-50 saturate-50',
+           )}
+@@ -216,7 +219,7 @@
+           aria-description={primaryDescription(situation)}
+           onClick={pass}
+         >
+-          <span className="truncate">{label}</span>
++          <span className="truncate">{sure ? 'Do you really want to go on? Press again' : label}</span>
+           {full ? (
+             <kbd aria-hidden="true" data-slot="key-cap" className={`${KEY_CAP} border-primary-foreground/40`}>
+               {yieldKey ? 'Space' : 'Space · Enter'}
