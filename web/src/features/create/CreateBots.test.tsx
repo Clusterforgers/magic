@@ -1,4 +1,4 @@
-// Goal: the create form fills the seats after the creator's with bots: the count runs from none to every other seat and follows the seat count, a difficulty shown with bots sets every bot's level, a Normal bot plays the deck the form gave its seat and a Commander bot a playable precon (Verified first), bot seats are held and never handed out as links, a table without a usable precon asks to go without bots, and a link per seat has none.
+// Goal: the create form fills the seats after the creator's with bots: the count runs from none to every other seat and follows the seat count, a difficulty shown with bots sets every bot's level, a Normal bot plays the deck the form gave its seat and a Commander bot any playable precon but the creator's own, all as likely, bot seats are held and never handed out as links, a table without a usable precon asks to go without bots, and a link per seat has none.
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { preconItem } from '@/features/precons/fakePrecons'
@@ -70,14 +70,29 @@ describe('pickBotPrecons', () => {
   const freeform = preconItem({ code: 'f', format: 'freeform' })
 
   it.each([
-    [[verified, read], 1, ['precon:v']],
-    [[read, verified], 2, ['precon:v', 'precon:r']],
+    [[read, verified], 2, ['precon:r', 'precon:v']],
     [[verified], 3, ['precon:v', 'precon:v', 'precon:v']],
     [[blocked, freeform, read], 1, ['precon:r']],
     [[blocked, freeform], 2, []],
     [[], 1, []],
   ])('from %j picks %i as %j', (list, count, picked) => {
-    expect(pickBotPrecons(list, count, () => 0.5)).toEqual(picked)
+    expect(pickBotPrecons(list, count, null, () => 0.5)).toEqual(picked)
+  })
+
+  it.each([
+    ['leaves out the precon you play', [read, verified], ['precon:v', 'precon:v']],
+    ['takes yours where there is no other', [read], ['precon:r', 'precon:r']],
+  ])('%s', (_name, list, picked) => {
+    expect(pickBotPrecons(list, 2, 'precon:r', () => 0.5)).toEqual(picked)
+  })
+
+  it('draws every precon as often as any other, whatever is proven of its cards', () => {
+    const list = Array.from({ length: 20 }, (_, at) => preconItem({ code: `p${at}`, verified: at < 2 }))
+    const drawn = new Map<string, number>()
+    for (let game = 0; game < 2000; game += 1)
+      for (const deck of pickBotPrecons(list, 3)) drawn.set(deck, (drawn.get(deck) ?? 0) + 1)
+    expect(drawn.size).toBe(20)
+    for (const times of drawn.values()) expect(Math.abs(times - 300)).toBeLessThan(120)
   })
 })
 

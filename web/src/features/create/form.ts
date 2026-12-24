@@ -191,24 +191,21 @@ export function chooseBotLevel(draft: Draft, level: BotLevel): Draft {
 }
 
 /**
- * The precons `count` Commander bots play, as deck ids (`precon:<code>`): Commander precons a game takes, the Verified
- * ones first, each group shuffled by `random`, and used again from the start when there are fewer than bots.
+ * The precons `count` Commander bots play, as deck ids (`precon:<code>`): drawn evenly from every Commander precon a game
+ * takes but `own`, the creator's, each once and again from the start when there are fewer than bots.
  */
 export function pickBotPrecons(
   precons: readonly PreconListItem[],
   count: number,
+  own: string | null = null,
   random: () => number = Math.random,
 ): string[] {
   const usable = precons.filter((precon) => precon.playable && precon.format === 'commander')
-  const shuffled = (list: PreconListItem[]): PreconListItem[] =>
-    list
-      .map((precon) => ({ precon, key: random() }))
-      .sort((a, b) => a.key - b.key)
-      .map((entry) => entry.precon)
-  const ordered = [
-    ...shuffled(usable.filter((precon) => precon.verified)),
-    ...shuffled(usable.filter((precon) => !precon.verified)),
-  ]
+  const others = usable.filter((precon) => `precon:${precon.code}` !== own)
+  const ordered = (others.length === 0 ? usable : others)
+    .map((precon) => ({ precon, key: random() }))
+    .sort((a, b) => a.key - b.key)
+    .map((entry) => entry.precon)
   if (ordered.length === 0) return []
   return Array.from({ length: count }, (_, at) => `precon:${ordered[at % ordered.length]?.code ?? ''}`)
 }
