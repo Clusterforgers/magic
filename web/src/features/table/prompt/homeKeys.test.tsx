@@ -1,4 +1,4 @@
-// Goal: the keys of a decision work in its home: A moves the focus to the answers, Enter with nothing focused presses the primary answer, Escape hides a window before it cancels, a Tab ring runs answers → detail → lit objects and round; and a player target is pressed on its pod, which wears the legal mark, while a pointed stack item lights its source and targets.
+// Goal: the keys of a decision work in its home: A moves the focus to the answers, Enter with nothing focused presses the primary answer, Escape cancels from a window at any size, a Tab ring runs answers → detail → lit objects and round; and a player target is pressed on its pod, which wears the legal mark, while a pointed stack item lights its source and targets.
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -47,13 +47,9 @@ describe('the keys of a decision', () => {
     expect(answer).toHaveBeenCalledTimes(1)
   })
 
-  it('hides a window with Escape before Escape cancels', async () => {
-    const { answer, user } = table('mode-two', { width: 1100, height: 800 })
-    const window = (): HTMLElement =>
-      must(document.querySelector<HTMLElement>('[data-slot="decision-window"]'))
-    await user.keyboard('{Escape}')
-    expect(window()).toHaveAttribute('data-peek')
-    expect(answer).not.toHaveBeenCalled()
+  it.each([1400, 1100, 390])('cancels with Escape while a window is open, %i px wide', async (width) => {
+    const { answer, user } = table('mode-two', { width, height: 800 })
+    expect(document.querySelector('[data-slot="decision-window"]')).not.toBeNull()
     await user.keyboard('{Escape}')
     expect(answer).toHaveBeenCalledWith('Undo')
   })
