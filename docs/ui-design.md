@@ -200,39 +200,41 @@ A whole sequence stays under 1.7 s; `--fx-slow` stretches all of them. Under red
 
 Every decision has one home that holds its question and answers; who asks and the layout choose it. The board shows what can be chosen and what will happen.
 
-| Asked by | Kinds | Home |
-|---|---|---|
-| the game | priority, the opening hand, cards to the bottom, discard, attackers, blockers | the controls dock |
-| a card | how to cast or activate it: way, optional costs, modes, a number | a box at the card; on a phone the bar |
-| a card | every other kind | under the asking item in the Stack panel while the Stack tab shows, else the dock |
+| What is chosen among | Where it is asked, on every table off a phone |
+|---|---|
+| how to cast or activate a card: way, optional costs, modes, a number | a box at the card |
+| what lies on the table: targets, cards to sacrifice, to discard, attackers, blockers, a payment | pressed there; question and answers in the controls dock |
+| cards or lines that are not on the table: a search, a scry, an order, piles, triggers, modes, replacements, a name | a window over the boards that holds the question, the choices and the answers |
+| yes or no, up to four options, a number | the controls dock, where the pass button is |
 
-| Layout | A card's question | The game's question |
-|---|---|---|
-| L, XL, column open | the panel; the Stack tab comes forward and gives the tab back afterwards | dock |
-| L, XL folded; M and S | dock, led by the asking card's chip; the lit Stack icon opens the panel | dock |
-| XS (phone) | the bar; a payment grows it into a sheet over the hand | bar |
-
-- A viewer who turns to another tab mid-decision gets the question in the dock; nothing else moves a home.
-- Panel block, top to bottom: a kicker ("Asking you", "Resolving now · asks you", "<cause> · trigger 2 of 3"), the asking card with the asked clause marked, the question, one reading line, the detail, the clock and the answers as a fixed 44 px foot; only the detail scrolls. Under it: "Below it on the stack".
-- Dock form: the asking chip, a reading line, the question and the answers where the pass buttons stand, primary at the right. While the panel is the home the dock keeps the stops and "Answer under <card> in the Stack panel" (A); a payment's answers stand in the dock itself, Confirm where the pass button does, with its details in the panel.
+- One kind of question has one place, on every table and whatever the side panel shows. The Stack panel is never where a question is answered: it shows the asking card with the asked clause marked, its run and what lies below it. Only a payment keeps its list of sources there, with its answers in the dock.
+- On a phone the bar holds every question and its answers, once; the window over the boards holds the cards or lines alone.
+- A window opens and closes without moving a box of the table: it lies over the opponents, the strip and your board, never over the hand or the dock, and no arrow, spotlight or dock lies over it. Cards stand in its middle; a list stands at its lower right, next to the dock.
+- Dock form: the asking chip, a reading line, the question, the asked clause quoted and the answers where the pass buttons stand, primary at the right.
+- Rests on: Arena asks yes or no at its pass button and lays the cards of a scry, a search or an order out over the board, answers under them ([ui-research.md](ui-research.md), 4 and 11); an answer beside what it is about needs no look at a second place.
 - The bar keeps its height in every prompt; the payment sheet is at most 330 px and its handle folds it back.
 - The opening hand keeps its centred panel; on a phone the hand dock shows the hand and the bar holds Keep and Mulligan.
 
 #### Detail and windows
 
-| Detail | Panel is the home | Dock or bar is the home |
+| Detail | Dock, or the window over the boards | Phone |
 |---|---|---|
-| yes or no, a mana colour | buttons | buttons |
-| a number, up to four options | buttons | buttons; a phone's window, since its bar has no row for them |
-| modes, optional costs, trigger order, divided amounts, damage, piles, replacements, a name | a list under the question | a window over the dock; a sheet on a phone |
-| a payment | circles, then sources by what they make | meter and answers in the dock, sources pressed on the board; the sheet on a phone |
-| cards on the table | pressed on the table | pressed on the table |
+| yes or no, a mana colour, "Always" | buttons in the dock | buttons in the bar |
+| a number, up to four options | buttons in the dock | a window, since the bar has no row for them |
+| modes, optional costs, trigger order, divided amounts, damage, replacements, a name | a list in the window | a list in the window |
+| scry, surveil, an order, piles | trays in the window | trays in the window |
+| a payment | meter and answers in the dock, sources pressed on the board | a sheet over the hand |
+| cards on the table | pressed on the table | targets pressed on the table; other cards in a window with Pick on board, since a phone's board scrolls |
 | cards not on the table, or more than twelve | a window | a window |
 
-- A window groups cards by owner, dims what cannot be chosen and carries the question in its foot; the answers stay in the home, so View table (V) hides it without losing them. Pick on board (V) hands the choice to the table; copies of one card carry the same number in the window and on the table.
+- A window groups cards by owner and dims what cannot be chosen. View table (V) puts it away: the question and its answers then stand in the dock with "Show choices" (V). Where some of its cards lie on the table the button reads "Pick on board" and the table takes the presses; copies of one card carry the same number in the window and on the table.
+- **Trays** (scry, surveil, an order, piles): each tray has a name that says where its cards go; a press sends a card to the other tray, and a number key does the same. Confirm says what it does ("Put 2 on top"). In an order the presses give the places, first press first, and what is left follows as it lies. A scry or surveil of one card shows no trays: the card and its two answers ("Keep on top", "Put on the bottom"), one press.
+- **A search** shows the likely cards first: lands that make a colour your lands lack, then what you could cast soonest. While its box is empty the number keys pick a card.
+- **When the press on a card answers while something resolves:** in a search for exactly one card, off touch. The card is drawn whole and large under the pointer before the press, so the press is as considered as Confirm would be; the question names what happens to the card; and a press within 300 ms of the window opening does nothing. On touch, where the first tap is how a card is read, the tap chooses and a second tap or Confirm sends it. A number key only chooses, and Enter sends it. Everything else that shows hidden cards waits for a button that says what it does.
 - When a press answers and when Confirm does: [Flows of several steps](#flows-of-several-steps), rule 3.
 - A payment opens laid out: its sources stand dashed with "pays U" and Confirm pays it; Clear empties it, and "Pay for me" lays it out again.
-- A run of triggers shows done entries ticked, the asking one expanded, the next numbered; "Always Yes", "Always No" and "Always use this order" stand under the answers.
+- A run of triggers shows done entries ticked with what came of them, the asking one expanded, the next numbered; "Always Yes" and "Always No" stand small at the far end of the answers, "Always use this order" under the rows.
+- Equal triggers are one row with a count, moved as one; "Split" parts them.
 - An answer never changes place between prompts of one kind; No keeps the right end and the focus.
 
 #### The board
@@ -289,7 +291,7 @@ A flow is everything from the first press on a card to the last answer its cast,
 |---|---|---|
 | 1. How is asked at the card | Which ability, which face, how to cast, optional costs, modes and X open beside the pressed card, one line for each, the plain way first, always in the same order, with the cost on the line | findings 1 and 2; the place for modes and X is a guess |
 | 2. What lies on the table is pressed on the table | Targets, cards to sacrifice, sources of mana; the question and its answers stand in the home | finding 4 |
-| 3. A press is enough while it can be taken back; Confirm stands where it cannot | While a spell or ability is announced, the last pick of an exact or full number answers. A number the player may still leave open ("up to two" with one chosen), and every choice of several while something resolves, waits for Confirm | finding 4 asks for a Confirm after several targets, since its clients cannot go back a step; that rule 4 replaces it is a guess |
+| 3. A press is enough while it can be taken back; Confirm stands where it cannot | While a spell or ability is announced, the last pick of an exact or full number answers. A number the player may still leave open ("up to two" with one chosen), and every choice of several while something resolves, waits for Confirm, but for a search for one card ([Detail and windows](#detail-and-windows)) | finding 4 asks for a Confirm after several targets, since its clients cannot go back a step; that rule 4 replaces it is a guess |
 | 4. What is chosen stays in sight and is the way back | One line of chips over the question: "Kicker", "2 modes", "X = 3", "→ Serra Angel". A press on a chip asks that step again and keeps those before it; Backspace goes back one | findings 9 and 10 |
 | 5. The payment is laid out | It opens as the game would pay it, on the board and in the home; Confirm pays, a press on a source changes it, a cost of nothing asks nothing | finding 3 in part: Arena shows on hover which lands it would tap; that a payment laid out at once is read before it is confirmed is a guess the bench decides |
 | 6. The card asks in its own words | The asking card stands with its text and the asked clause marked; the question says what happens to what is chosen | findings 10 and 11, cause A |
@@ -303,12 +305,12 @@ Confirm therefore comes once in a cast, at the payment, where it means the same 
 |---|---|---|
 | the ability, the face or the land to play | the menu at the card | a sheet at the foot |
 | how to cast, optional costs, modes, X and other numbers of an announcement | a box at the card (`data-home="card"`) | the bar and its window, under the thumb that pressed the card |
-| targets, cards for a cost | the board; question, chips and Cancel in the panel or dock | the board; the bar |
-| the payment | the board; meter and Confirm in the panel or dock | the bar and its sheet |
-| everything asked while something resolves | the panel or dock, windows as in [Detail and windows](#detail-and-windows) | the bar |
+| targets, cards for a cost | the board; question, chips and Cancel in the dock | the board; the bar |
+| the payment | the board; meter and Confirm in the dock | the bar and its sheet |
+| everything asked while something resolves | the dock, or the window over the boards ([Detail and windows](#detail-and-windows)) | the bar and its window |
 
 - The box at the card opens above a hand card and beside a permanent, never over the card it belongs to, over the pass buttons or outside the window. It lies over the board and moves nothing. Once the announcement needs the table it is gone.
-- A card that is not on screen (cast from a graveyard list) keeps its box in the panel or dock.
+- A card that is not on screen (cast from a graveyard list) keeps its question in the dock.
 - While the box is open the panel shows the asking card with its words, so the lines are read against the card.
 
 #### The line of steps
@@ -351,12 +353,14 @@ The text of a card is a list of buttons where each choice is a line of it: activ
 | ChooseCards while resolving | Confirm, whose button says what it does ("Put 2 on top", "Sacrifice Grizzly Bears"). Equal cards stand once with their count, in a search, a sacrifice and a discard; one that differs stands apart and says how ("tapped", "exiled Serra Angel") |
 | PayMana | Laid out on the board before the press on Confirm; a press on another source takes it instead of one that pays the same. A source with another use (a creature, a Treasure, a land with an ability) says so and is taken last. Clear empties it for paying by hand |
 | Discard, BottomCards | Pressed in the hand, one Confirm |
-| Scry, surveil, piles, OrderCards | One pair of trays with their names; a press sends a card to the other tray; one Confirm |
+| Scry, surveil, piles, OrderCards | Named trays; a press sends a card to the other tray; one Confirm that says what it does. One card: two answers, one press |
+| A search | Likely cards first; for one card the press answers off touch |
 | YesNo | "Draw a card" and "Don't", the verb of the clause, instead of Yes and No |
 | ChooseName | The field with suggestions; a press on a suggestion answers |
 | OrderTriggers | Equal triggers are one row with a count; the triggers that ask something then ask as a run ("2 of 3") with the outcome of the done ones |
 | ChooseReplacement | Each row with the result it leads to ("4 counters") |
-| AssignDamage, DeclareAttackers, DeclareBlockers | On the board with one Confirm that says the total |
+| AssignDamage, DeclareBlockers | On the board with one Confirm that says the total |
+| DeclareAttackers | "Attack with all" stands where Confirm does while nothing attacks, and Confirm takes its place with the count |
 | Loop, R706ChooseDice | A number as above; the dice as buttons with their faces |
 | Each player chooses | The strip names the seats that still owe an answer where all owe it; never at priority |
 
