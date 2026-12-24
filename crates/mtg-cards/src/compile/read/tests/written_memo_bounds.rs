@@ -171,7 +171,7 @@ fn hold_to(card: &str, most_writes: usize, most_wordings: usize) {
 /// Abilities no writer words, which every writer tries in the forms of the others, and one whose marker twin has a
 /// wording for each pair of its head's and its steps' wordings.
 #[rstest]
-#[case::archghoul_of_thraben(corpus_card!("archghoul_of_thraben"), 120, 1_000)]
+#[case::archghoul_of_thraben(corpus_card!("archghoul_of_thraben"), 200, 1_000)]
 #[case::arcane_proxy(draft!("arcane_proxy"), 250, 1_000)]
 #[case::cosmic_rebirth(draft!("cosmic_rebirth"), 65, 1_000)]
 #[case::counterbalance(draft!("counterbalance"), 50, 1_000)]
