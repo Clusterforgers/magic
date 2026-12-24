@@ -18,6 +18,7 @@ pub mod endgame;
 pub mod eval;
 pub mod haunt;
 pub mod knobs;
+pub mod naming;
 pub mod priority;
 pub mod satchel;
 pub mod seen;
@@ -365,6 +366,7 @@ impl HeuristicBot {
             DecisionKind::YesNo(_)
             | DecisionKind::ChooseMode(_)
             | DecisionKind::ChooseNumber(_)
+            | DecisionKind::ChooseName(_)
             | DecisionKind::ChooseOption(_)
             | DecisionKind::ChooseCards(_)
             | DecisionKind::ChooseCosts(_)

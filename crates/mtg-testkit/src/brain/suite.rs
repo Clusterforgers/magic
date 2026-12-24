@@ -6,6 +6,8 @@
 //! a [`Judge::Outcome`] case lets the brain play seat 0 while every other seat answers passively
 //! ([`Driver::passive_answer`]) until [`Until`], then reads the game.
 
+mod sense;
+
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -72,6 +74,8 @@ pub enum Theme {
     Trick,
     /// Activated abilities: loyalty, tap and mana-sink abilities, each in its window.
     Ability,
+    /// Plays no person would miss.
+    Sense,
 }
 
 /// When an outcome case stops playing.
@@ -1732,6 +1736,13 @@ fn animate_the_manland_and_attack() -> Result<Table, SuiteError> {
     swing_table(mine, 2)
 }
 
+use sense::{
+    block_all_three_to_live, choose_the_type_we_play, kill_the_brute_not_the_spent_drawer,
+    kill_the_player_within_reach, name_what_they_activate, put_the_quiet_permanent_down,
+    sacrifice_the_idle_creature, tapped_blockers_do_not_save_anyone,
+    walls_elsewhere_do_not_stop_an_attack,
+};
+
 /// Every case of the suite.
 pub fn cases() -> Vec<Case> {
     macro_rules! case {
@@ -1821,5 +1832,14 @@ pub fn cases() -> Vec<Case> {
         case!(Ability, equip_before_combat),
         case!(Ability, crew_the_copter_and_attack),
         case!(Ability, animate_the_manland_and_attack),
+        case!(Sense, walls_elsewhere_do_not_stop_an_attack),
+        case!(Sense, tapped_blockers_do_not_save_anyone),
+        case!(Sense, kill_the_player_within_reach),
+        case!(Sense, block_all_three_to_live),
+        case!(Sense, choose_the_type_we_play),
+        case!(Sense, name_what_they_activate),
+        case!(Sense, sacrifice_the_idle_creature),
+        case!(Sense, kill_the_brute_not_the_spent_drawer),
+        case!(Sense, put_the_quiet_permanent_down),
     ]
 }

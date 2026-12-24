@@ -689,6 +689,11 @@ impl RandomBot {
         }
     }
 
+    /// Chooses from here on by substream `stream` of the generator keyed by `seed`, keeping what it knows of the game.
+    pub fn reseed(&mut self, seed: u64, stream: u64) {
+        self.rng = GameRng::substream(seed, stream);
+    }
+
     /// Also pays by choosing part of a payment and letting the engine finish it (`PayChoice::Complete`).
     #[must_use]
     pub const fn with_partial_payments(mut self) -> Self {

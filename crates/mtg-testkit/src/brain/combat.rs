@@ -10,10 +10,11 @@ use mtg_engine::decision::{Answer, AttackOptions, BlockOptions, DamageOptions};
 use mtg_engine::forecast::CombatForecast;
 
 use super::eval::{creature_value, life_value, pressure};
+use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
 use super::threat;
-use crate::bot::affordable_attack;
+use crate::bot::{affordable_attack, apply_answer};
 
 /// A declaration of attackers.
 pub type Attack = Vec<(ObjectId, AttackTarget)>;
@@ -68,6 +69,73 @@ fn bodies_by_id(seen: &Seen<'_>) -> BTreeMap<ObjectId, Body> {
         .collect()
 }
 
+/// The damage `attackers` deal the team of `player` whatever its untapped creatures block: each blocks one attacker it
+/// can, so that the most power is stopped. A menace attacker counts as stopped by one blocker and trample as nothing,
+/// so the damage is a floor.
+pub fn sure_damage(
+    seen: &Seen<'_>,
+    bodies: &[Body],
+    attackers: &[ObjectId],
+    player: PlayerId,
+) -> i32 {
+    let hits = |body: &Body| body.power().max(0) * if body.keys.double_strike { 2 } else { 1 };
+    let mut attacking: Vec<&Body> = bodies
+        .iter()
+        .filter(|body| body.is_creature() && !body.cant_attack && attackers.contains(&body.id))
+        .collect();
+    attacking.sort_by_key(|body| (std::cmp::Reverse(hits(body)), body.id));
+    let blockers: Vec<&Body> = bodies
+        .iter()
+        .filter(|body| {
+            body.is_creature()
+                && !body.tapped
+                && !body.cant_block
+                && seen.same_team(body.controller, player)
+        })
+        .collect();
+    // By attacker the blockers able to stop it; by blocker the attacker it stops. Taken by falling damage, an attacker
+    // that finds a blocker, others moved over for it, keeps one: the most damage is stopped.
+    let able: Vec<Vec<usize>> = attacking
+        .iter()
+        .map(|attacker| {
+            (0..blockers.len())
+                .filter(|at| attacker.blockable_by(blockers[*at]))
+                .collect()
+        })
+        .collect();
+    let mut stops: Vec<Option<usize>> = vec![None; blockers.len()];
+    let mut through = 0;
+    for (at, attacker) in attacking.iter().enumerate() {
+        if !assign(at, &able, &mut stops, &mut vec![false; blockers.len()]) {
+            through += hits(attacker);
+        }
+    }
+    through
+}
+
+/// Finds attacker `at` a blocker among `able`, moving blockers in `stops` to other attackers when it must.
+fn assign(
+    at: usize,
+    able: &[Vec<usize>],
+    stops: &mut Vec<Option<usize>>,
+    asked: &mut Vec<bool>,
+) -> bool {
+    for &blocker in &able[at] {
+        if std::mem::replace(&mut asked[blocker], true) {
+            continue;
+        }
+        let free = match stops[blocker] {
+            None => true,
+            Some(other) => assign(other, able, stops, asked),
+        };
+        if free {
+            stops[blocker] = Some(at);
+            return true;
+        }
+    }
+    false
+}
+
 /// The opponent the seat's attacks go at among `offered`: one its creatures can kill this turn, else the one who
 /// threatens its team most ([`threat::player_threat`], the archenemy), less for each untapped creature of theirs that
 /// punishes the seat's attackers. With several opponents the kill must get past every blocker, and recent damage leans
@@ -112,7 +180,21 @@ pub fn focus(
         .cloned()
         .collect();
     let own_team = seen.team_of(seen.seat());
-    let reach = |player: PlayerId| pressure(seen, &strikers, own_team, seen.team_of(player));
+    let ready: Vec<ObjectId> = strikers
+        .iter()
+        .filter(|body| {
+            body.controller == seen.seat()
+                && !mtg_engine::keywords::summoning_sick(seen.state(), body.id)
+        })
+        .map(|body| body.id)
+        .collect();
+    let reach = |player: PlayerId| {
+        if follows(Rule::SureKill) {
+            sure_damage(seen, &strikers, &ready, player)
+        } else {
+            pressure(seen, &strikers, own_team, seen.team_of(player))
+        }
+    };
     for player in pool {
         let life = seen.life(player);
         let board = threat::player_threat(seen, player, &all);
@@ -258,13 +340,21 @@ pub fn quick_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
     let bodies = bodies_by_id(seen);
     let at = aim_of(seen, &bodies, options);
     let all = aimed(seen, options, at);
-    // Only the aimed hero's creatures block a boss's side's attack at them; any other seat reads every opposing one.
-    let boss = super::spotlight::boss_seat(seen);
+    // Only the creatures of the attacked player's team block, and of the heroes only the one a boss aims at.
     let defenders: Vec<&Body> = bodies
         .values()
         .filter(|body| body.is_creature() && !body.tapped && !seen.is_teammate(body.controller))
-        .filter(|body| !boss || at.is_none_or(|target| body.controller == target))
         .collect();
+    let boss = super::spotlight::boss_seat(seen);
+    let blocks_for = |target: Option<PlayerId>, body: &Body| {
+        target.is_none_or(|target| {
+            if boss {
+                body.controller == target
+            } else {
+                !follows(Rule::OwnBlockers) || seen.same_team(body.controller, target)
+            }
+        })
+    };
     let attacking: Vec<&Body> = all.iter().filter_map(|(id, _)| bodies.get(id)).collect();
     if let Some(target) = at {
         let mut powers: Vec<i32> = attacking
@@ -272,21 +362,38 @@ pub fn quick_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
             .map(|body| body.power() * if body.keys.double_strike { 2 } else { 1 })
             .collect();
         powers.sort_unstable_by(|a, b| b.cmp(a));
-        let through: i32 = powers.iter().skip(defenders.len()).sum();
-        if through >= seen.life(target) && options.accepts(&all) {
+        let walls = defenders.iter().filter(|body| blocks_for(at, body)).count();
+        let through: i32 = powers.iter().skip(walls).sum();
+        let life = seen.life(target);
+        let sure = || {
+            let field: Vec<Body> = bodies.values().cloned().collect();
+            let sent: Vec<ObjectId> = all
+                .iter()
+                .filter(|(_, aim)| *aim == AttackTarget::Player(target))
+                .map(|(id, _)| *id)
+                .collect();
+            sure_damage(seen, &field, &sent, target) >= life
+        };
+        if (through >= life || (follows(Rule::SureKill) && sure())) && options.accepts(&all) {
             return all;
         }
     }
+    let free_at = |id: &ObjectId, target: &AttackTarget| {
+        let defending = match target {
+            AttackTarget::Player(player) => Some(*player),
+            AttackTarget::Planeswalker(walker) => seen.controller(*walker),
+        };
+        bodies.get(id).is_some_and(|attacker| {
+            attacker.power() > 0
+                && !defenders
+                    .iter()
+                    .any(|b| blocks_for(defending, b) && punishes(b, attacker))
+        })
+    };
     let attack: Attack = all
         .iter()
-        .filter(|(id, _)| {
-            options.required.contains(id)
-                || bodies.get(id).is_some_and(|attacker| {
-                    attacker.power() > 0
-                        && !defenders.iter().any(|blocker| punishes(blocker, attacker))
-                })
-        })
         .copied()
+        .filter(|(id, target)| options.required.contains(id) || free_at(id, target))
         .collect();
     if options.accepts(&attack) {
         attack
@@ -362,7 +469,18 @@ pub fn lethal(seen: &Seen<'_>, attack: &Attack) -> bool {
             players.push(*player);
         }
     }
+    let field: Vec<Body> = bodies.values().cloned().collect();
     players.into_iter().any(|player| {
+        if follows(Rule::SureKill) {
+            let sent: Vec<ObjectId> = attack
+                .iter()
+                .filter(|(_, target)| *target == AttackTarget::Player(player))
+                .map(|(id, _)| *id)
+                .collect();
+            if sure_damage(seen, &field, &sent, player) >= seen.life(player) {
+                return true;
+            }
+        }
         let blockers = bodies
             .values()
             .filter(|body| {
@@ -378,6 +496,68 @@ pub fn lethal(seen: &Seen<'_>, attack: &Attack) -> bool {
         powers.sort_unstable_by(|a, b| b.cmp(a));
         powers.iter().skip(blockers).sum::<i32>() >= seen.life(player)
     })
+}
+
+/// The attack that kills a player whatever they block, when there is one and the other opponents cannot kill the seat
+/// for it: the quick attack, at a table of several opponents without the creatures that the kill does not need and a
+/// blocker would eat. A boss's side has none, since the spotlight chooses its attacks.
+pub fn sure_kill(seen: &Seen<'_>, options: &AttackOptions) -> Option<Attack> {
+    if !follows(Rule::SureKill) || super::spotlight::boss_seat(seen) {
+        return None;
+    }
+    let mut attack = quick_attack(seen, options);
+    let field = seen.bodies();
+    let Some((_, AttackTarget::Player(player))) = attack.first().copied() else {
+        return None;
+    };
+    let kills = |attack: &Attack| {
+        let sent: Vec<ObjectId> = attack
+            .iter()
+            .filter(|(_, target)| *target == AttackTarget::Player(player))
+            .map(|(id, _)| *id)
+            .collect();
+        sure_damage(seen, &field, &sent, player) >= seen.life(player)
+    };
+    if !kills(&attack) || !options.accepts(&attack) {
+        return None;
+    }
+    let last = seen
+        .opponents()
+        .into_iter()
+        .all(|other| seen.same_team(other, player));
+    if last {
+        return Some(attack);
+    }
+    let eaten = |id: ObjectId| {
+        field.iter().find(|body| body.id == id).is_some_and(|body| {
+            field.iter().any(|blocker| {
+                blocker.is_creature()
+                    && !blocker.tapped
+                    && seen.same_team(blocker.controller, player)
+                    && punishes(blocker, body)
+            })
+        })
+    };
+    for (id, _) in attack.clone() {
+        if options.required.contains(&id) || !eaten(id) {
+            continue;
+        }
+        let without: Attack = attack.iter().copied().filter(|(a, _)| *a != id).collect();
+        if kills(&without) && options.accepts(&without) {
+            attack = without;
+        }
+    }
+    (crack_back(seen, &attack) < seen.life(seen.seat())).then_some(attack)
+}
+
+/// [`sure_kill`] when `engine` takes it as declared: an attack may cost mana, life or permanents the seat has not.
+pub fn payable_kill(engine: &Engine, seen: &Seen<'_>, options: &AttackOptions) -> Option<Attack> {
+    let kill = sure_kill(seen, options)?;
+    let decision = engine.decision()?.clone();
+    let answer = Answer::DeclareAttackers(kill.clone());
+    (affordable_attack(options, &kill) == kill
+        && apply_answer(&mut engine.clone(), &decision, answer).is_ok())
+    .then_some(kill)
 }
 
 /// What a combat forecast is worth to `seen`'s team: the values of opposing creatures that die less its own, the life
@@ -400,6 +580,10 @@ fn forecast_score(
         if seen.is_teammate(player.player) {
             if player.lethal || player.life_after <= 0 {
                 score -= super::knobs::knobs().lethal_hit;
+                // The less past lethal the better: one more block may be enough.
+                if follows(Rule::Survive) {
+                    score -= 5.0 * f64::from(player.life_after.min(0).abs().min(60));
+                }
             } else {
                 score += change;
             }
@@ -619,6 +803,9 @@ pub fn attack_candidates(seen: &Seen<'_>, options: &AttackOptions) -> Vec<Attack
 pub fn plan_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) -> Attack {
     let seat = search.seat();
     let seen = Seen::new(engine.state(), seat);
+    if let Some(kill) = payable_kill(engine, &seen, options) {
+        return kill;
+    }
     if !search.settings().combat_search {
         let attack = if search.settings().careful {
             safe_attack(&seen, options)

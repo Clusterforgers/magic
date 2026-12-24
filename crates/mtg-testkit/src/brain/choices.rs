@@ -4,8 +4,8 @@
 use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, ChoiceOption, ModeChoice, NumberChoice, OptionChoice, ScryChoice,
-    ScryOptions, YesNoChoice,
+    CardsChoice, CardsOptions, ChoiceOption, CostsChoice, ModeChoice, NumberChoice, OptionChoice,
+    ScryChoice, ScryOptions, YesNoChoice,
 };
 use mtg_engine::decision::{Answer, DecisionKind, MulliganOptions, PayChoice};
 use mtg_engine::zones::Zone;
@@ -13,7 +13,8 @@ use mtg_engine::{Decision, Engine};
 
 use super::aim;
 use super::eval::permanent_value;
-use super::seen::Seen;
+use super::knobs::{Rule, follows};
+use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
 use crate::bot::RandomBot;
 
@@ -35,11 +36,15 @@ fn lands_out(seen: &Seen<'_>) -> usize {
 /// spell of mana value two or less to cast early (fewer cards ask for fewer lands); always after two mulligans or when
 /// no mulligan is offered.
 pub fn keep(seen: &Seen<'_>, options: &MulliganOptions) -> bool {
-    if !options.can_mulligan || options.mulligans_taken >= 2 {
+    if !options.can_mulligan {
         return true;
     }
     let lands = options.hand.iter().filter(|id| is_land(seen, **id)).count();
     let kept = options.hand.len().saturating_sub(options.bottom_if_keep);
+    if options.mulligans_taken >= 2 {
+        let hopeless = lands == 0 || lands == options.hand.len();
+        return !(follows(Rule::BadHand) && hopeless && kept > 5);
+    }
     if kept >= 7 {
         let early = options
             .hand
@@ -122,6 +127,24 @@ pub fn scry(seen: &Seen<'_>, options: &ScryOptions) -> ScryChoice {
 /// hand least useful first (a discard), anything else most valuable first; as many as the least count asks, or as
 /// many as allowed when they are not the seat's own.
 pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
+    let bodies = seen.bodies();
+    let sources = bodies
+        .iter()
+        .filter(|body| body.controller == seen.seat() && (body.is_land() || body.makes_mana))
+        .count();
+    let held = |body: &Body| {
+        if !follows(Rule::LeastLoss) {
+            return permanent_value(body);
+        }
+        let mana = if !body.is_land() && !body.makes_mana {
+            0.0
+        } else if sources <= 6 {
+            3.0
+        } else {
+            0.6
+        };
+        permanent_value(body) + super::threat::engine_value(seen, body, &bodies) + mana
+    };
     let own = |id: ObjectId| match seen.zone(id) {
         Some(Zone::Battlefield) => seen.controller(id).is_some_and(|p| seen.is_teammate(p)),
         Some(Zone::Hand(owner)) => owner == seen.seat(),
@@ -132,9 +155,7 @@ pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
         .iter()
         .map(|id| {
             let worth = match seen.zone(*id) {
-                Some(Zone::Battlefield) => {
-                    seen.body(*id).map_or(0.0, |body| permanent_value(&body))
-                }
+                Some(Zone::Battlefield) => seen.body(*id).map_or(0.0, |body| held(&body)),
                 Some(Zone::Hand(_)) => usefulness(seen, *id, lands_out(seen)),
                 _ => 1.0 + count(seen.mana_value(*id) as usize),
             };
@@ -201,7 +222,14 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
         DecisionKind::PayMana(options) if !options.announced.is_empty() => {
             Answer::PayMana(PayChoice::Activate(options.announced[0]))
         }
-        DecisionKind::ChooseOption(options) => threatening_color(&seen, &options.options)
+        DecisionKind::ChooseName(options) if follows(Rule::Naming) => Answer::ChooseName(
+            mtg_engine::choose::NameChoice(super::naming::card_name(&seen, options)),
+        ),
+        DecisionKind::ChooseOption(options) => super::naming::kinds(&seen, options)
+            .first()
+            .copied()
+            .or_else(|| super::naming::own_color(&seen, options))
+            .or_else(|| threatening_color(&seen, &options.options))
             .map_or_else(
                 || random.choose_in(decision, engine.state()),
                 |at| Answer::ChooseOption(OptionChoice(at)),
@@ -284,11 +312,37 @@ fn threatening_color(seen: &Seen<'_>, options: &[ChoiceOption]) -> Option<usize>
         .map(|(_, std::cmp::Reverse(at))| at)
 }
 
+/// Whether `options` offers cards of the asked seat's own hand alone.
+fn from_own_hand(engine: &Engine, decision: &Decision, options: &CardsOptions) -> bool {
+    let hand = Zone::Hand(decision.player);
+    let zone = |id: ObjectId| {
+        engine
+            .state()
+            .object(id)
+            .map(mtg_engine::object::GameObject::zone)
+    };
+    options.from.iter().all(|id| zone(*id) == Some(hand))
+}
+
 /// A few candidate answers to a choice that a search can tell apart: the quick answer, then each simple alternative.
 fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> Vec<Answer> {
     // Where an Aura goes is known from what it does.
     if let Some(aim::Narrowed::Answer(answer)) = aim::placed(engine, decision) {
         return vec![answer];
+    }
+    // Nothing paid comes first and wins a tie: an optional cost is paid for what it changes.
+    if let DecisionKind::ChooseCosts(options) = &decision.kind
+        && follows(Rule::CostsLast)
+    {
+        let count = options.optional.len().min(4);
+        let mut answers = vec![Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))];
+        answers.extend((0..count).map(|at| Answer::ChooseCosts(CostsChoice::Costs(vec![at]))));
+        if count > 1 {
+            answers.push(Answer::ChooseCosts(CostsChoice::Costs(
+                (0..count).collect(),
+            )));
+        }
+        return answers;
     }
     let mut answers = vec![quick_choice(engine, decision, random)];
     match &decision.kind {
@@ -309,8 +363,20 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
             }
         }
         DecisionKind::ChooseOption(options) => {
-            for at in 0..options.options.len().min(6) {
+            let seen = Seen::new(engine.state(), decision.player);
+            let kinds = super::naming::kinds(&seen, options);
+            for at in kinds.into_iter().chain(0..options.options.len().min(6)) {
                 answers.push(Answer::ChooseOption(OptionChoice(at)));
+            }
+        }
+        // Which cards leave the hand shows nowhere on the table: the least useful, never one at random.
+        DecisionKind::ChooseCards(options)
+            if follows(Rule::LeastLoss) && from_own_hand(engine, decision, options) => {}
+        // A card of the seat's own hand, for an ability that checks the name against it.
+        DecisionKind::ChooseName(_) if follows(Rule::Naming) => {
+            let seen = Seen::new(engine.state(), decision.player);
+            if let Some(name) = super::naming::own_hand_name(&seen) {
+                answers.push(Answer::ChooseName(mtg_engine::choose::NameChoice(name)));
             }
         }
         DecisionKind::ChooseCards(_)

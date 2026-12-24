@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 
+use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
 use super::threat::{engine_value, held_interaction};
 
@@ -118,8 +119,15 @@ pub fn permanent_value(body: &Body) -> f64 {
     if body.chars.types.contains(CardType::Planeswalker) {
         return 2.0 + f64::from(body.loyalty) + 0.4 * f64::from(body.mana_value);
     }
-    1.0 + 0.6 * f64::from(body.mana_value)
-        + 0.3 * f64::from(u32::try_from(body.rules.min(4)).unwrap_or(4))
+    let rules = 0.3 * f64::from(u32::try_from(body.rules.min(4)).unwrap_or(4));
+    let worth = 1.0 + 0.6 * f64::from(body.mana_value) + rules;
+    // A card of its own is worth casting; a token is not worth more than what it is made for, and an Aura is what it
+    // does to its host.
+    if follows(Rule::Deploy) && body.mana_value > 0 && !body.aura {
+        worth.max(CARD + 0.5 + 0.2 * f64::from(body.mana_value) + rules)
+    } else {
+        worth
+    }
 }
 
 /// What `sources` mana sources are worth.
@@ -501,6 +509,7 @@ mod tests {
             mana_value: 2,
             rules: 0,
             makes_mana: false,
+            aura: false,
             loyalty: 0,
             keys,
             cant_attack: false,

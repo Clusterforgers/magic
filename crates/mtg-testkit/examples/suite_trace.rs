@@ -2,7 +2,7 @@
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::ids::PlayerId;
-use mtg_engine::decision::{Answer, PriorityAction};
+use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::{Decision, Engine};
 use mtg_testkit::brain::suite::{cases, run};
 use mtg_testkit::brain::{Level, SeatBrain, brain};
@@ -22,6 +22,11 @@ impl SeatBrain for Traced {
                 decision.kind.name(),
                 state.stack().len()
             );
+            if let (Answer::ChooseOption(at), DecisionKind::ChooseOption(options)) =
+                (&answer, &decision.kind)
+            {
+                println!("   chooses {:?}", options.options.get(at.0));
+            }
             if let Answer::Priority(PriorityAction::CastSpell(id)) = &answer
                 && let Some(object) = state.object(*id)
             {

@@ -163,6 +163,36 @@ pub fn commander_deck(
     Ok((deck, commander))
 }
 
+/// The cards of its theme a [`themed_deck`] holds at most, before the rest of its [`MOST_SPELLS`].
+const THEME_CARDS: usize = 38;
+
+/// A Commander deck as [`commander_deck`] makes one, up to [`THEME_CARDS`] of its cards among those `wanted` holds for.
+pub fn themed_deck(
+    rng: &mut GameRng,
+    wanted: impl Fn(&CardDefinition) -> bool,
+) -> Result<(Vec<Arc<CardDefinition>>, Arc<CardDefinition>), CorpusError> {
+    let playable = playable_read()?;
+    let leaders: Vec<_> = playable
+        .iter()
+        .filter(|read| read.leader && read.identity.iter().count() >= 2)
+        .collect();
+    let leader = leaders
+        .get(rng.index(leaders.len().max(1)))
+        .ok_or_else(|| CorpusError::Data("the corpus has no commander".into()))?;
+    let mut required: Vec<_> = playable
+        .iter()
+        .filter(|read| read.single && read.identity.is_subset_of(leader.identity))
+        .filter(|read| read.card.name != leader.card.name && wanted(&read.card))
+        .filter(|read| !read.card.is_type(CardType::Land))
+        .map(|read| Arc::clone(&read.card))
+        .collect();
+    rng.shuffle(&mut required);
+    required.truncate(THEME_CARDS);
+    let commander = Arc::clone(&leader.card);
+    let deck = deck_for(rng, playable, &[&commander], &required, DECK_CARDS);
+    Ok((deck, commander))
+}
+
 /// A deck and its pair of partners.
 pub type PartnerDeck = (Vec<Arc<CardDefinition>>, [Arc<CardDefinition>; 2]);
 

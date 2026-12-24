@@ -225,6 +225,14 @@ pub struct Search {
     forecasts_left: u32,
     deadline: Option<Instant>,
     others: RandomBot,
+    /// The key of the quick answers left to luck.
+    seed: u64,
+    /// Which roll of the dice the simulations play by ([`Search::roll`]).
+    rolled: u64,
+    /// Whether a quick answer was left to luck since [`Search::roll`].
+    lucky: bool,
+    /// How often each player was asked each kind of question left to luck in this simulation ([`Search::luck`]).
+    asked: Vec<(PlayerId, std::mem::Discriminant<DecisionKind>, u64)>,
     /// Lands and spells each seat may still play by itself in the current simulation ([`ROLLOUT_PLAYS`]), by seat.
     plays_left: Vec<u32>,
     /// The turn `plays_left` was filled for: a new turn fills it again.
@@ -249,6 +257,9 @@ pub fn after_combat(step: Step) -> bool {
     )
 }
 
+/// The substream of the quick answers left to luck.
+const LUCK: u64 = 0x005E_A4C4;
+
 impl Search {
     /// A search for `seat` with `settings`; `seed` keys the quick answers of the other seats.
     pub fn new(seat: PlayerId, settings: Settings, seed: u64) -> Search {
@@ -258,7 +269,11 @@ impl Search {
             sims_left: settings.sims,
             forecasts_left: settings.forecasts,
             deadline: settings.time.map(|time| Instant::now() + time),
-            others: RandomBot::new(seed, 0x005E_A4C4),
+            others: RandomBot::new(seed, LUCK),
+            seed,
+            rolled: 0,
+            lucky: false,
+            asked: Vec::new(),
             plays_left: Vec::new(),
             plays_turn: 0,
             judged: false,
@@ -338,6 +353,7 @@ impl Search {
             turn: sim.state().turn().number(),
         };
         apply_answer(&mut sim, &decision, answer).ok()?;
+        self.asked.clear();
         self.prime(&sim);
         self.settle(sim, start, horizon, 0)
     }
@@ -422,16 +438,7 @@ impl Search {
                 apply_answer(&mut engine, &decision, fallback).ok()?;
             }
         }
-        let seen = Seen::new(engine.state(), self.seat);
-        let outcome = Outcome {
-            score: evaluate_with(&seen, self.settings.weights),
-            lasting: durable(&engine, self.seat),
-            sources: seen
-                .bodies()
-                .iter()
-                .filter(|body| body.controller == self.seat && (body.is_land() || body.makes_mana))
-                .count(),
-        };
+        let outcome = self.stands(&engine);
         Some((outcome, engine))
     }
 
@@ -480,6 +487,53 @@ impl Search {
             }
         }
         best
+    }
+
+    /// Rolls the luck of the simulations from here on anew, as roll `roll` of this search; whether the ones since the
+    /// last roll left anything to luck.
+    pub fn roll(&mut self, roll: u64) -> bool {
+        self.rolled = roll;
+        std::mem::take(&mut self.lucky)
+    }
+
+    /// The outcome of leaving the game as `engine` has it.
+    pub fn stands(&self, engine: &Engine) -> Outcome {
+        let seen = Seen::new(engine.state(), self.seat);
+        Outcome {
+            score: evaluate_with(&seen, self.settings.weights),
+            lasting: durable(engine, self.seat),
+            sources: seen
+                .bodies()
+                .iter()
+                .filter(|body| body.controller == self.seat && (body.is_land() || body.makes_mana))
+                .count(),
+        }
+    }
+
+    /// Readies the luck of the next quick answer: the same for the nth question of its kind to its player in every
+    /// simulation of this search, so two plays are compared by what they do and not by the dice each of them met.
+    fn luck(&mut self, decision: &Decision) {
+        self.lucky = true;
+        if !super::knobs::follows(super::knobs::Rule::SameLuck) {
+            return;
+        }
+        let kind = std::mem::discriminant(&decision.kind);
+        let known = self
+            .asked
+            .iter_mut()
+            .find(|(player, asked, _)| *player == decision.player && *asked == kind);
+        let nth = if let Some((_, _, times)) = known {
+            *times += 1;
+            *times
+        } else {
+            self.asked.push((decision.player, kind, 0));
+            0
+        };
+        let seat = u64::try_from(decision.player.index()).unwrap_or(0);
+        self.others.reseed(
+            self.seed,
+            LUCK ^ (nth << 32) ^ (self.rolled << 48) ^ (seat << 56),
+        );
     }
 
     /// The quick answer of whoever is asked `decision` in a simulation.
@@ -536,9 +590,13 @@ impl Search {
                 target_answer(options, ranked.into_iter().take(wanted).collect())
             }
             _ if own || self.settings.fair => {
+                self.luck(decision);
                 super::choices::quick_choice(engine, decision, &mut self.others)
             }
-            _ => self.others.choose_in(decision, engine.state()),
+            _ => {
+                self.luck(decision);
+                self.others.choose_in(decision, engine.state())
+            }
         }
     }
 }
@@ -756,7 +814,10 @@ pub(crate) fn reached(
 ) -> bool {
     let state = engine.state();
     let at_priority = matches!(decision.kind, DecisionKind::Priority(_)) && !engine.announcing();
-    if steps == 0 || !at_priority {
+    // The first question after the answer counts too: a pass on an empty stack leaves the table as it stands.
+    let begun = steps > 0
+        || (horizon == Horizon::Settle && super::knobs::follows(super::knobs::Rule::PassStands));
+    if !begun || !at_priority {
         return false;
     }
     let turn = state.turn().number();

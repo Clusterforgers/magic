@@ -1,7 +1,7 @@
 //! Seeded tournaments between bot levels on the duel decks: `cargo run --release -p mtg-testkit --example
 //! bot_tournament -- <strong> <weak> [games] [mode] [first seed] [threads]`, a level being `easy`, `normal`, `hard` or
-//! `veryhard` (`old-<level>` for main's frozen brains), a mode `1v1`, `2v2`, `3ffa`, `4ffa`, `pod` (four seats, two of each side, alternating) or `cpod` (a pod of
-//! random Commander decks). Games are untimed, so
+//! `veryhard` (`old-<level>` for main's frozen brains, `plain-<level>` without the common-sense rules), a mode `1v1`, `2v2`, `3ffa`, `4ffa`, `pod` (four seats, two of each side, alternating) or `cpod` (a pod of
+//! random Commander decks) or `tables` (a pod of the detectors' precon lists, themed and random decks). Games are untimed, so
 //! each result replays with its seed (`TIMED=1` times them). `DECKS` picks the decks: `2` (default, the creature
 //! mirrors), `3` (with Izzet), `interaction` (every pairing with an interaction deck), `auras` (the Aura deck
 //! against the decks that hold Auras) or `all`. Each deal is played once
@@ -145,6 +145,10 @@ enum Who {
     Level(Level),
     /// A level aiming as main does: the low-life lean, no retaliation or spread (`Knobs::archenemy` 0).
     Main(Level),
+    /// A level without the common-sense rules (`Knobs::sense` 0).
+    Plain(Level),
+    /// Normal with the common-sense rules up to this number.
+    Sense(u8),
     Baseline,
     Exp,
     /// A level of the frozen brains of the main branch before the threat model.
@@ -158,6 +162,9 @@ fn level(name: &str) -> Who {
         "hard" => Who::Level(Level::Hard),
         "veryhard" => Who::Level(Level::VeryHard),
         "baseline" => Who::Baseline,
+        "plain-normal" => Who::Plain(Level::Normal),
+        "plain-hard" => Who::Plain(Level::Hard),
+        "plain-veryhard" => Who::Plain(Level::VeryHard),
         "main-normal" => Who::Main(Level::Normal),
         "main-hard" => Who::Main(Level::Hard),
         "main-veryhard" => Who::Main(Level::VeryHard),
@@ -165,7 +172,10 @@ fn level(name: &str) -> Who {
         "old-hard" => Who::Old(legacy::Level::Hard),
         "old-veryhard" => Who::Old(legacy::Level::VeryHard),
         "exp" => Who::Exp,
-        other => panic!("unknown level {other}"),
+        other => match other.strip_prefix("sense-") {
+            Some(rules) => Who::Sense(rules.parse().unwrap()),
+            None => panic!("unknown level {other}"),
+        },
     }
 }
 
@@ -178,6 +188,13 @@ fn number<T: std::str::FromStr>(name: &str, default: T) -> T {
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(default)
+}
+
+/// `inner` with the common-sense rules up to `rules`.
+fn sensible(inner: Box<dyn SeatBrain>, rules: u8) -> Box<dyn SeatBrain> {
+    let mut knobs = mtg_testkit::brain::knobs::Knobs::TUNED;
+    knobs.sense = f64::from(rules);
+    Box::new(Knobbed { inner, knobs })
 }
 
 /// The brain of `seat` played by `who`.
@@ -194,6 +211,8 @@ fn make(who: Who, seed: u64, seat: PlayerId, timed: bool) -> Box<dyn SeatBrain> 
                 knobs,
             })
         }
+        Who::Plain(level) => sensible(brain(level, seed, seat, timed), 0),
+        Who::Sense(rules) => sensible(brain(Level::Normal, seed, seat, timed), rules),
         Who::Old(level) => legacy::brain(level, seed, seat, timed),
         Who::Baseline => Box::new(HeuristicBot::new(seed, seat, Settings::BASELINE.untimed())),
         Who::Exp => {
@@ -383,7 +402,7 @@ fn main() {
         "1v1" => (2, None),
         "2v2" => (4, Some(Teams::even(TeamMode::Teams, 2, 2))),
         "3ffa" => (3, None),
-        "4ffa" | "pod" | "cpod" => (4, None),
+        "4ffa" | "pod" | "cpod" | "tables" => (4, None),
         other => panic!("unknown mode {other}"),
     };
     let next = AtomicU64::new(0);
@@ -444,7 +463,7 @@ fn main() {
                         break;
                     }
                     // Each deal is played once with the strong side in each place, so both sides get the same luck.
-                    let pod = mode == "pod" || mode == "cpod";
+                    let pod = matches!(mode.as_str(), "pod" | "cpod" | "tables");
                     let rotations = if pod { 2 } else { seats };
                     let seed = first + game / rotations as u64;
                     let pairing = pairings[usize::try_from(seed).unwrap() % pairings.len()];
@@ -459,6 +478,9 @@ fn main() {
                     // A Commander pod deals each seat a random corpus Commander deck.
                     let setup = if mode == "cpod" {
                         mtg_testkit::commander_cards::commander_fuzz_setup(seats, seed).unwrap()
+                    } else if mode == "tables" {
+                        mtg_testkit::sense::decks::table(mtg_testkit::sense::decks::Mode::Pod, seed)
+                            .unwrap()
                     } else {
                         duel_setup(&decks, seed, house).unwrap()
                     };
