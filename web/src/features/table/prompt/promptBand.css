@@ -303,21 +303,56 @@
 }
 
 /*
- * A low window's dock: a line a question does not have (its quote, its choices) takes no gap, so a short question fits
- * the height the dock rests at.
+ * In the dock a line a question does not have (its quote, its choices) takes no gap, so a short question fits the
+ * height the dock rests at.
  */
-@media (max-height: 839.98px) {
-  .decision-home[data-home='dock']:not([data-decision='Priority']) {
-    row-gap: 0;
-    &
-      > :is(
-        [data-slot='prompt-steps'],
-        [data-slot='prompt-sentence'],
-        [data-slot='asked-quote'],
-        [data-slot='prompt-actions']
-      ),
-    & > [data-slot='prompt-choices']:not(:empty) {
-      margin-top: 0.25rem;
+.decision-home[data-home='dock']:not([data-decision='Priority']) {
+  --line-gap: 0.375rem;
+  row-gap: 0;
+  @media (max-height: 839.98px) {
+    --line-gap: 0.25rem;
+  }
+  &
+    > :is(
+      [data-slot='prompt-steps'],
+      [data-slot='prompt-sentence'],
+      [data-slot='asked-quote'],
+      [data-slot='prompt-actions']
+    ),
+  & > [data-slot='prompt-choices']:not(:empty) {
+    margin-top: var(--line-gap);
+  }
+}
+
+/*
+ * A short dock (288 px) after View table: the switch back stands on the head line beside the stops, and the answers of a
+ * target choice (Undo, Confirm, Cancel) share one row, so the dock keeps its height and your board its place.
+ */
+[data-dock-form='short']
+  .decision-home[data-home='dock']:has(> [data-slot='prompt-actions'] > [data-slot='pick-on-board']) {
+  position: relative;
+  & > [data-slot='home-stops'] {
+    margin-inline-start: 2.375rem;
+    @media (pointer: coarse) {
+      margin-inline-start: 3.125rem;
+    }
+  }
+  & > [data-slot='prompt-actions'] {
+    position: static;
+    & > button {
+      padding-inline: 0.625rem;
+    }
+    & > [data-slot='pick-on-board'] {
+      position: absolute;
+      top: 0;
+      inset-inline-end: 2.375rem;
+      height: 2rem;
+      min-height: 0;
+      padding-inline: 0;
+      @media (pointer: coarse) {
+        inset-inline-end: 3.125rem;
+        height: 2.75rem;
+      }
     }
   }
 }

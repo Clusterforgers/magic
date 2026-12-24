@@ -51,6 +51,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
 - [ ] (fl1) A payment laid out names a land's other use (an ability of its own) as it does a creature's or a Treasure's, and takes such a source last (`mana_plain.rs`, `PayOptions`, `payText.ts`)
 - [ ] (fl3a) A run of triggers shows the outcome of its done triggers (`detail/runMemory.ts`)
+- [ ] (fl2a) A "you may" whose target was just chosen is answered with that choice where no player responded, so it asks once.
 - [ ] (fl5) The lines for a way to cast and an optional cost name the whole cost ("With kicker {7}{U}{U}"), and a mode that cannot be chosen stands with its reason (`CostsOptions`, `ModeOption`, `announce/`, `ChooseCosts.tsx`, `ChooseMode.tsx`)
 - [ ] (ub2) When the response clock runs out on several questions asked as one, all of them are answered at once, not one per clock (`as_one`, `response_clock`)
 - [ ] (uw1) What a card asks as it enters (a color, a type, how to pay) and the text of its additional costs have `asking.text` and a clause (`mtg-protocol/src/asking.rs`)
