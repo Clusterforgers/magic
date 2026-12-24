@@ -19,4 +19,15 @@ Every pair is `<name>-before.png` (`origin/stage-r215`) and `<name>-after.png`. 
 - `mode-barred-phone`: the same question at 390 px.
 - `pay-creature-land`: a payment that needs Mutavault says that the land can do more than make mana.
 - `spare-creature-land`: a real game, Grizzly Bears with a Forest, a Mountain and Mutavault: the payment laid out leaves Mutavault untapped.
-- `enters-color`: a real game, Painter's Servant enters: the question stands under the line of the card that asks it.
+
+## Readers
+
+Two fresh readers per version answered the questions of `docs/ui-measure.md` on the board, the exile list and the list of what lasts.
+
+| | Right of 22, reader one | Right of 22, reader two | What the copy was printed as |
+| --- | --- | --- | --- |
+| Before | 19 | 19 | 0 of 2 |
+| After | 22 | 21 | 2 of 2 |
+
+- Wrong before: the city's blessing, what Fog does, which counters stand on a card.
+- Wrong after: one reader does not tell that "Trap!" is a room of a dungeon. Both remark that the crown and the flag have no word beside them (`docs/ROADMAP.md`, dm7).
