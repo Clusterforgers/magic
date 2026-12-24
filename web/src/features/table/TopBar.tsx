@@ -90,7 +90,7 @@ export function TopBar({
     >
       {/* A boss fight spends the room of the word on the phase pill below a wide window. */}
       <HomeLink narrow={bossFight} />
-      <TurnBadge />
+      <TurnBadge narrow={bossFight} />
       <BossPhasePill />
       <StepLadder />
       <TurnBanner />
