@@ -176,6 +176,20 @@ describe('the opening hands list', () => {
     )
   })
 
+  it('stands in the strip as one line that ends in an ellipsis where it is cut, the seats that are not done first', () => {
+    opening(4, (seat) => [seat === 2 ? 'Mulliganing' : seat === 3 ? 'Deciding' : 'Kept', 0])
+    const line = must(list().querySelector<HTMLElement>('p[aria-hidden="true"]'))
+    const seats = (line.textContent ?? '').split(/\s{2,}/)
+    expect(seats).toHaveLength(4)
+    expect(seats.slice(0, 2).map((seat) => seat.replace(/^.*: /, ''))).toEqual([
+      'taking a mulligan',
+      'deciding',
+    ])
+    expect(seats.slice(2).every((seat) => seat.endsWith(': kept'))).toBe(true)
+    expect(line).toHaveClass('truncate')
+    expect(line).toHaveAttribute('title', line.textContent)
+  })
+
   it('prints a name as plain text, long or not', () => {
     const fixture = buildFixture({ seats: 2 })
     const odd = `<b>${'x'.repeat(29)}`

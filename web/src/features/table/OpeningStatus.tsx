@@ -19,6 +19,8 @@ function kindOf(status: MulliganStatus): 'choosing' | 'done' | 'again' {
  * During the opening hands, one line that lists every seat with what it is doing: deciding, kept (and how many
  * cards it still bottoms), taking a mulligan, and how many mulligans it has taken. It is the public part of what the
  * seat panels say, in one place, so a table of any size shows it at a glance. Nothing before or after that stage.
+ * In the strip it is one line of text in the room the stack's chips leave, the seats that are not done first, that ends in an
+ * ellipsis where it is cut; the list itself is there for a screen reader.
  */
 export function OpeningStatus({ floating = false }: { floating?: boolean } = {}) {
   const name = useSeatNamer()
@@ -31,47 +33,55 @@ export function OpeningStatus({ floating = false }: { floating?: boolean } = {})
   // The floating decision carries the list itself; the strip leaves it out while that is open.
   const carried = useOpeningInOverlay()
   if (stage !== 'Mulligan' || players === undefined || (carried && !floating)) return null
+  const seats = players.map((player) => {
+    const after = declaresAfter(view, player.seat)
+    return {
+      seat: player.seat,
+      name: player.seat === me ? 'You' : name(player.seat),
+      kind: after === null ? kindOf(player.mulligan) : ('waiting' as const),
+      says: describeOpening(player.mulligan, player.mulligans, after === null ? null : teamLabel(after)),
+    }
+  })
+  const line = [...seats]
+    .sort((a, b) => Number(a.kind === 'done') - Number(b.kind === 'done'))
+    .map((seat) => `${seat.name}: ${seat.says}`)
+    .join('   ')
   return (
     <section
       aria-label="Opening hand decisions"
       data-slot="opening-status"
-      // The strip is one line high: there the list keeps to a line that scrolls sideways in the room the stack's chips
-      // leave (it asks for none of its own); the pods say the same.
       className={
         floating
           ? 'text-center'
-          : 'min-w-32 flex-1 overflow-x-auto [contain:inline-size] [scrollbar-width:none]'
+          : 'flex min-w-32 flex-1 items-center gap-2 overflow-hidden text-sm [contain:inline-size]'
       }
     >
-      <ul
-        className={cn(
-          'flex gap-x-5 gap-y-1 text-sm',
-          floating ? 'flex-wrap justify-center' : 'w-max flex-nowrap whitespace-nowrap',
-        )}
-      >
-        {players.map((player) => {
-          const after = declaresAfter(view, player.seat)
-          const kind = after === null ? kindOf(player.mulligan) : 'waiting'
-          return (
-            <li
-              key={player.seat}
-              data-seat-status={player.seat}
-              data-status={kind}
-              className={floating ? 'min-w-0 [overflow-wrap:anywhere]' : 'shrink-0'}
-            >
-              <span className="font-medium">{player.seat === me ? 'You' : name(player.seat)}:</span>{' '}
-              <span className={cn(kind === 'choosing' ? 'text-foreground' : 'text-muted-foreground')}>
-                {describeOpening(player.mulligan, player.mulligans, after === null ? null : teamLabel(after))}
-              </span>
-            </li>
-          )
-        })}
-        {advise ? (
+      {floating ? null : (
+        <p aria-hidden="true" title={line} className="min-w-0 flex-1 truncate whitespace-pre">
+          {line}
+        </p>
+      )}
+      <ul className={floating ? 'flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm' : 'sr-only'}>
+        {seats.map((seat) => (
+          <li
+            key={seat.seat}
+            data-seat-status={seat.seat}
+            data-status={seat.kind}
+            className="min-w-0 [overflow-wrap:anywhere]"
+          >
+            <span className="font-medium">{seat.name}:</span>{' '}
+            <span className={cn(seat.kind === 'choosing' ? 'text-foreground' : 'text-muted-foreground')}>
+              {seat.says}
+            </span>
+          </li>
+        ))}
+        {advise && floating ? (
           <li className="shrink-0">
             <TeamConsult phone={false} />
           </li>
         ) : null}
       </ul>
+      {advise && !floating ? <TeamConsult phone={false} /> : null}
     </section>
   )
 }
