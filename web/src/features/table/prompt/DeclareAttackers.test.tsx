@@ -182,16 +182,17 @@ describe('one defender', () => {
     ])
   })
 
-  it('clears the attack, which disables Confirm attack', async () => {
+  it('clears the attack, which gives Attack with all its place back', async () => {
     const { card, user, button, marks } = attack(optionsOf(spec))
-    expect(button('Confirm attack')).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Confirm attack' })).toBeNull()
     expect(button('Clear')).toBeDisabled()
     await user.click(card(a))
     await user.click(card(b))
     expect(button('Confirm attack')).toBeEnabled()
     await user.click(button('Clear'))
     expect(marks().get(a)).toBe('legal')
-    expect(button('Confirm attack')).toBeDisabled()
+    expect(button('Attack with all')).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Confirm attack' })).toBeNull()
   })
 
   it('answers an empty attack with No attack, even with creatures chosen', async () => {
@@ -224,8 +225,8 @@ describe('no attackers', () => {
   it('says so, offers only No attack and answers an empty attack', async () => {
     const { text, button, user, answer } = attack({ attackers: [] })
     expect(text()).toBe('None of your creatures can attack. Choose No attack to go on.')
-    expect(button('Attack with all')).toBeDisabled()
-    expect(button('Confirm attack')).toBeDisabled()
+    for (const name of ['Attack with all', 'Confirm attack'])
+      expect(screen.queryByRole('button', { name })).toBeNull()
     await user.click(button('No attack'))
     expect(answer.mock.calls).toEqual([[{ DeclareAttackers: [] }]])
   })
@@ -385,7 +386,7 @@ describe('a replaced decision', () => {
     expect(table.marks().get(c)).toBe('dimmed')
     expect(table.notes().size).toBe(0)
     expect(screen.getByRole('combobox', { name: 'Attack at' })).toHaveValue('player:1')
-    expect(table.button('Confirm attack')).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Confirm attack' })).toBeNull()
   })
 
   it('takes every mark and note away once the decision is gone', async () => {

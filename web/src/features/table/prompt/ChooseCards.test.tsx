@@ -1,4 +1,4 @@
-/** Goal: for choices of exactly one, of several, of up to some and of at least one card, from a hand, the battlefield and a long list, the prompt asks in the card's words (a sentence from min and max without them), draws the cards on offer from the views, chooses by click and by number key under the rules of one or several, keeps Confirm closed until the number is legal and sends the cards in the order chosen once, marks the table's cards on offer as targets are marked (the attacker a ninjutsu cost returns among several), filters a long list without losing the choice, moves focus along the cards with the arrow keys, and leaves the keys to a text field. */
+/** Goal: for choices of exactly one, of several, of up to some and of at least one card, from a hand, the battlefield and a long list, the prompt asks in the card's words (a sentence from min and max without them), draws the cards on offer from the views, chooses by click and by number key under the rules of one or several, keeps Confirm closed until the number is legal and sends the cards in the order chosen once, marks the table's cards on offer as targets are marked (the attacker a ninjutsu cost returns among several), filters a long list without losing the choice, moves focus along the cards with the arrow keys, and leaves the keys to a text field that holds words; the cards the table draws are pressed there. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ObjectId } from '@/protocol/generated'
@@ -6,18 +6,28 @@ import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, ownOf, renderDecision } from '@/test-utils/combatTable'
 
 const fixture = fixtureOf(2)
-const hand = must(fixture.view.players[0]?.hand.cards)
+const held = must(fixture.view.players[0]?.hand.cards)
+/**
+ * The same cards in the graveyard, which the table does not draw, so the window shows them. Each has a note of its own:
+ * no two are equal and every card is drawn (`oneQuestion.test.tsx` has the equal ones).
+ */
+const buried = (ids: readonly ObjectId[]): ObjectId[] =>
+  ids.map((id) => {
+    const copy = must(fixture.view.objects.find((object) => object.id === id))
+    fixture.view.objects.push({ ...copy, id: id + 100_000, zone: { Graveyard: 0 }, note: `Card ${id}` })
+    return id + 100_000
+  })
+const hand = buried(held)
 const mine = creaturesOf(fixture, 0).slice(0, 4)
 const source = must(creaturesOf(fixture, 1)[0])
 const sourceName = must(fixture.view.objects.find((object) => object.id === source)).name
 const nameOf = (id: ObjectId): string => must(fixture.view.objects.find((object) => object.id === id)).name
-/** Seat 0's permanents on the battlefield: a list long enough to get a filter box. */
-const permanents = fixture.view.objects
-  .filter((object) => object.zone === 'Battlefield' && object.controller === 0)
-  .map((object) => object.id)
-// Each has a note of its own, so no two are equal and every card is drawn (`oneQuestion.test.tsx` has the equal ones).
-for (const object of fixture.view.objects)
-  if (permanents.includes(object.id)) object.note = `Card ${object.id}`
+/** The copies of seat 0's permanents: a list long enough to get a filter box. */
+const permanents = buried(
+  fixture.view.objects
+    .filter((object) => object.zone === 'Battlefield' && object.controller === 0)
+    .map((object) => object.id),
+)
 
 function mount(from: ObjectId[], min: number, max: number, text?: string) {
   const table = renderDecision(
@@ -177,9 +187,12 @@ describe('a choice with different names', () => {
     const other = permanents.find((id) => nameOf(id) !== nameOf(permanents[0] as ObjectId))
     const from = [...twins.slice(0, 2), other].filter((id): id is ObjectId => id !== undefined)
     if (twins.length < 2) return
-    const table = renderDecision({
-      ChooseCards: { source, from, min: 0, max: 2, one_per_name: true },
-    })
+    const table = renderDecision(
+      {
+        ChooseCards: { source, from, min: 0, max: 2, one_per_name: true },
+      },
+      { fixture },
+    )
     const group = within(screen.getByRole('group', { name: 'Cards to choose from' }))
     const [first, second] = group.getAllByRole('button')
     await table.user.click(must(first))
@@ -193,9 +206,12 @@ describe('a choice with different powers', () => {
   it('closes a second card of a chosen group and opens it again when the first is put back', async () => {
     const from = permanents.slice(0, 3)
     if (from.length < 3) return
-    const table = renderDecision({
-      ChooseCards: { source, from, min: 0, max: 3, groups: [0, 0, 1] },
-    })
+    const table = renderDecision(
+      {
+        ChooseCards: { source, from, min: 0, max: 3, groups: [0, 0, 1] },
+      },
+      { fixture },
+    )
     const group = within(screen.getByRole('group', { name: 'Cards to choose from' }))
     const [first, second, third] = group.getAllByRole('button')
     await table.user.click(must(first))
@@ -285,13 +301,17 @@ describe('the number keys', () => {
     expect(chosen()).toEqual([permanents[0], permanents[9]])
   })
 
-  it('leave the digits to a text field', async () => {
+  it('mark a card from the empty search field, and are letters of it once something is typed', async () => {
     const { user, chosen } = mount(permanents.slice(0, 14), 0, 14)
     const field = screen.getByRole('searchbox', { name: 'Filter cards' })
     await user.click(field)
-    await user.keyboard('1')
-    expect(chosen()).toEqual([])
-    expect(field).toHaveValue('1')
+    await user.keyboard('2')
+    expect(chosen()).toEqual([permanents[1]])
+    expect(field).toHaveValue('')
+    await user.keyboard('a1')
+    expect(field).toHaveValue('a1')
+    await user.clear(field)
+    expect(chosen()).toEqual([permanents[1]])
   })
 })
 
@@ -371,6 +391,20 @@ describe('a long list', () => {
 })
 
 describe('the table', () => {
+  it.each([
+    ['battlefield', mine],
+    ['hand', held],
+  ])('is where cards of the %s that it draws are pressed: no window repeats them', async (_where, ids) => {
+    const { container, tableCard, count, confirm, user, sent } = mount([...ids], 2, 2)
+    expect(container.querySelector('[data-slot="decision-window"]')).toBeNull()
+    expect(container.querySelectorAll('[data-candidate]')).toHaveLength(0)
+    await user.click(tableCard(must(ids[2])))
+    await user.click(tableCard(must(ids[0])))
+    expect(count()).toBe(`Choose 2 of ${ids.length} · 2 chosen`)
+    await user.click(confirm())
+    expect(sent()).toEqual({ ChooseCards: [ids[2], ids[0]] })
+  })
+
   it('marks the cards on the battlefield that are on offer as targets are marked, and dims the others of the viewer', async () => {
     const { marks, tableCard, user, confirm, answer, sent } = mount(mine, 1, 1, 'Sacrifice a creature.')
     const own = ownOf(fixture)
@@ -386,9 +420,9 @@ describe('the table', () => {
   })
 
   it('closes the table cards when the choice is full, and keeps the chosen ones to take back', async () => {
-    const { marks, user, cards } = mount(mine, 1, 2)
-    await user.click(must(cards()[0]))
-    await user.click(must(cards()[1]))
+    const { marks, user, tableCard } = mount(mine, 1, 2)
+    await user.click(tableCard(must(mine[0])))
+    await user.click(tableCard(must(mine[1])))
     const states = marks()
     expect(states.get(mine[0] as ObjectId)).toBe('selected')
     expect(states.get(mine[1] as ObjectId)).toBe('selected')
@@ -396,8 +430,8 @@ describe('the table', () => {
   })
 
   it('marks a hand that is on offer, as a discard does', () => {
-    const { marks } = mount(hand, 1, 1)
-    for (const id of hand) expect(marks().get(id)).toBe('legal')
+    const { marks } = mount(held, 1, 1)
+    for (const id of held) expect(marks().get(id)).toBe('legal')
   })
 
   it('asks which of two unblocked attackers a ninjutsu cost returns, offers only those, and sends the one chosen last', async () => {

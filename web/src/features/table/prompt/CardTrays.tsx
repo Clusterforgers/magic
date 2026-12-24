@@ -4,6 +4,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
+import { focusQuietly } from '../pointerRest'
 import { useCoarsePointer } from '../useCoarsePointer'
 import { ChoiceAnchorContext } from './choiceAnchor'
 import { useOverlayRoom } from './choiceOverlay'
@@ -78,7 +79,7 @@ export function CardTrays<Key extends string>({
   useEffect(() => {
     const selector = refocus.current
     refocus.current = null
-    if (selector !== null) root.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
+    if (selector !== null) focusQuietly(root.current?.querySelector<HTMLElement>(selector))
   }, [trays])
   const lead = useRef<HTMLButtonElement>(null)
   useDefaultFocus(lead)

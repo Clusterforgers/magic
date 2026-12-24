@@ -16,6 +16,7 @@ import type { ReactNode, RefObject } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useGame } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
+import { focusQuietly } from '../pointerRest'
 import { SideContext } from '../sideContext'
 import { DECISION_LABEL } from '../turnText'
 import type { DecisionName } from '../turnText'
@@ -318,11 +319,26 @@ function useHomeBox(target: HTMLElement | null): HTMLElement {
     made.style.display = 'contents'
     return made
   })
+  // The control of the line that has the focus: a window that is put away drops it before the line has moved.
+  const held = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    const follow = (event: Event): void => {
+      const at = event.target
+      held.current = at instanceof HTMLElement && box.contains(at) ? at : null
+    }
+    document.addEventListener('focusin', follow)
+    document.addEventListener('pointerdown', follow)
+    return () => {
+      document.removeEventListener('focusin', follow)
+      document.removeEventListener('pointerdown', follow)
+    }
+  }, [box])
   useLayoutEffect(() => {
     if (target === null) return
-    const focused = box.contains(document.activeElement) ? document.activeElement : null
+    const focused = held.current
+    const free = document.activeElement === document.body || box.contains(document.activeElement)
     target.append(box)
-    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true })
+    if (free && focused !== null && box.contains(focused)) focusQuietly(focused)
   }, [box, target])
   useLayoutEffect(() => () => box.remove(), [box])
   return box
@@ -428,7 +444,7 @@ export function PromptLayout({
         className="prompt-answers sticky bottom-0 z-10 empty:hidden"
       >
         {children}
-        {pick.value.hidden || (home === 'window' && pick.offered) ? (
+        {pick.value.hidden || (home !== 'bar' && pick.offered) ? (
           <PickOnBoardButton pick={pick.value} />
         ) : null}
         {meterBeside ? (

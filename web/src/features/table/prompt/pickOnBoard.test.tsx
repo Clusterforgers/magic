@@ -108,10 +108,10 @@ describe('the key V', () => {
 })
 
 describe('a choice with no card on the table', () => {
-  it('offers no Pick on board', () => {
+  it('offers to view the table, not to pick on it', () => {
     const { host } = table('cards-graveyard', PHONE, 4)
     expect(host.querySelector('[data-slot="choice-overlay"]')).not.toBeNull()
-    expect(host.querySelector('[data-slot="pick-on-board"]')).toBeNull()
+    expect(must(host.querySelector('[data-slot="pick-on-board"]'))).toHaveTextContent('View table')
   })
 })
 

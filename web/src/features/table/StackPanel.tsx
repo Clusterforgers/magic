@@ -16,7 +16,7 @@ import { ManaPips } from './ManaPips'
 import { useSeatNamer, useViewerSeat } from './names'
 import { SeatDot } from './PodParts'
 import { StackYieldMenu, yieldKeyOf } from './StackYieldMenu'
-import { hasDetail, kindKey, namedSource } from './prompt/detail/asking'
+import { hasDetail, namedSource } from './prompt/detail/asking'
 import { DecisionDetail, Kicker } from './prompt/detail/DecisionDetail'
 import { ownDecision } from './prompt/ownDecision'
 import { objectWords } from './prompt/targetText'
@@ -320,10 +320,6 @@ export function StackPanel() {
  */
 export function StackRest() {
   const asking = usePlay((state) => ownDecision(state)?.asking)
-  const ordering = usePlay((state) => {
-    const own = ownDecision(state)
-    return own !== null && kindKey(own.decision.kind) === 'OrderTriggers'
-  })
   // The asking spell or ability and the triggers of its run are drawn above, in the decision's own list.
   const named = usePlay((state) => {
     const own = ownDecision(state)
@@ -340,7 +336,7 @@ export function StackRest() {
   const count = usePlay((state) => (state.view?.stack.cards ?? []).filter((id) => !shown.has(id)).length)
   return (
     <div data-slot="stack-rest" className="grid gap-2">
-      <Kicker lead={ordering ? 'Below them on the stack' : 'Below it on the stack'} />
+      <Kicker lead="Below it on the stack" />
       {count === 0 ? (
         <p className="rounded-lg border border-dashed px-2.5 py-2 text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
           Nothing else is on the stack.

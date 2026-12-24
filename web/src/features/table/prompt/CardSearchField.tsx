@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { filterCount } from './cardsText'
-import { isTyping } from './usePromptKeys'
+import { useDefaultFocus } from './usePromptKeys'
 
 /** Props of `CardSearchField`. */
 export interface CardSearchFieldProps {
@@ -26,6 +26,9 @@ export interface CardSearchFieldProps {
   /** Classes of the box around the field and the count. */
   className?: string
 }
+
+/** For a field that leaves the focus where it is. */
+const NOTHING = { current: null }
 
 /** Whether the main pointer is a finger. */
 function coarsePointer(): boolean {
@@ -50,10 +53,9 @@ export function CardSearchField({
   className,
 }: CardSearchFieldProps) {
   const field = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    if (!focusOnOpen || coarsePointer() || isTyping(document.activeElement)) return
-    field.current?.focus({ preventScroll: true })
-  }, [focusOnOpen])
+  // A finger's focus would open the keyboard over the cards.
+  const [takes] = useState(() => focusOnOpen && !coarsePointer())
+  useDefaultFocus(takes ? field : NOTHING)
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.altKey || event.ctrlKey || event.metaKey) return

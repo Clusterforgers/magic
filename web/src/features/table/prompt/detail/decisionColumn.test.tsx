@@ -1,4 +1,4 @@
-// Goal: in every game mode and window a card's question has one home, under the asking card in the Stack panel of a column, in the dock on a rail and in the bar on a phone, and the strip asks nothing; the panel holds the asking card with the asked clause marked, the run it is one of with what was answered, the triggers to order as rows that move or are pressed in order, a payment as circles captioned with their sources over rows grouped by what they make (on a phone the rows in the sheet the bar grows into, the cost shown once by the bar's chip and meter); the column gives its tab back afterwards, and a source the view does not hold is named and not pointed at.
+// Goal: in every game mode and window a card's question has one home, the dock and on a phone the bar, whatever the column shows, and the strip asks nothing; the Stack panel of a column holds the asking card with the asked clause marked, the run it is one of with what was answered, the triggers to order as rows that move or are pressed in order, a payment as circles captioned with their sources over rows grouped by what they make (on a phone the rows in the sheet the bar grows into, the cost shown once by the bar's chip and meter); the column gives its tab back afterwards, and a source the view does not hold is named and not pointed at.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -27,11 +27,12 @@ const MODES: Array<[string, Partial<FixtureGameOptions>]> = [
   ['Two-Headed Giant', { seats: 4, permanents: 16, teams: 'two_headed_giant' }],
   ['a boss fight', { seats: 4, permanents: 16, boss: 1 }],
 ]
-const WINDOWS: Array<[string, Viewport, 'panel' | 'dock' | 'bar']> = [
-  ['1400x900', DESKTOP, 'panel'],
-  ['1280x720', LAPTOP, 'panel'],
-  ['a rail at 1100', RAIL, 'dock'],
-  ['a phone', PHONE, 'bar'],
+/** Each window, where it asks, and whether a column beside the boards tells of the asking card. */
+const WINDOWS: Array<[string, Viewport, 'dock' | 'bar', boolean]> = [
+  ['1400x900', DESKTOP, 'dock', true],
+  ['1280x720', LAPTOP, 'dock', true],
+  ['a rail at 1100', RAIL, 'dock', false],
+  ['a phone', PHONE, 'bar', false],
 ]
 
 /** The table of the dev prompt `prompt`, every answer going to a spy that accepts it and clears the decision. */
@@ -77,7 +78,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('a "you may" in every mode and window', () => {
   describe.each(MODES)('%s', (_mode, options) => {
-    it.each(WINDOWS)('at %s', (_window, viewport, home) => {
+    it.each(WINDOWS)('at %s', (_window, viewport, home, column) => {
       const table = owe('ask-may', options, viewport)
       // One home holds the question, Yes and No; the strip between the boards asks nothing.
       const [line, ...others] = table.all('[data-slot="decision-line"]')
@@ -92,17 +93,17 @@ describe('a "you may" in every mode and window', () => {
       ).toEqual(['No', 'Yes'])
       expect(table.one('[data-region="shared"]').querySelector('[data-slot="prompt-actions"]')).toBeNull()
       expect(table.all('[data-slot="decision-sheet"]')).toHaveLength(0)
-      // Off the panel the asking card's chip leads the question; in the panel the card stands above it.
-      if (home !== 'panel') {
-        const chip = within(must(line)).getByRole('button', { name: /^Mentor of the Meek asks/ })
-        expect(chip).toHaveTextContent('Mentor of the Meek')
+      // The asking card's chip leads the question; a column shows the card itself.
+      const chip = within(must(line)).getByRole('button', { name: /^Mentor of the Meek asks\./ })
+      expect(chip).toHaveTextContent('Mentor of the Meek')
+      if (!column) {
         expect(table.all('[data-slot="decision-detail"]')).toHaveLength(0)
         return
       }
       const [detail, ...more] = table.all('[data-slot="decision-detail"]')
       expect(more).toHaveLength(0)
       expect(detail).toHaveAttribute('data-where', 'column')
-      expect(must(detail).contains(must(line))).toBe(true)
+      expect(must(detail).contains(must(line))).toBe(false)
       const entry = within(must(detail))
       expect(entry.getByText('Resolving now')).toBeInTheDocument()
       expect(entry.getByText('Asking you')).toBeInTheDocument()
@@ -150,17 +151,15 @@ describe('the Stack column', () => {
     expect(document.querySelector('[data-slot="decision-detail"]')).toBeNull()
   })
 
-  it('gives a card`s question to the dock while another tab is on show, and takes it back on the Stack tab', async () => {
+  it('leaves a card`s question where it stands whichever tab is on show', async () => {
     const table = owe('ask-may')
-    expect(table.one('[data-slot="decision-line"]')).toHaveAttribute('data-home', 'panel')
-    await table.user.click(screen.getByRole('tab', { name: /^Log/ }))
-    expect(table.one('[data-slot="decision-line"]')).toHaveAttribute('data-home', 'dock')
-    expect(table.one('[data-slot="decision-dock"]').contains(table.one('[data-slot="decision-line"]'))).toBe(
-      true,
-    )
-    await table.user.click(screen.getByRole('tab', { name: /^Stack/ }))
-    expect(table.one('[data-slot="decision-line"]')).toHaveAttribute('data-home', 'panel')
-    expect(table.all('[data-slot="answer-jump"]')).toHaveLength(1)
+    const line = table.one('[data-slot="decision-line"]')
+    for (const tab of [/^Stack/, /^Log/, /^Stack/]) {
+      await table.user.click(screen.getByRole('tab', { name: tab }))
+      expect(line).toBeInTheDocument()
+      expect(line).toHaveAttribute('data-home', 'dock')
+      expect(table.one('[data-slot="decision-dock"]')).toContainElement(line)
+    }
   })
 })
 
@@ -179,24 +178,27 @@ describe('a payment', () => {
 })
 
 describe('a run of triggers', () => {
-  it.each(WINDOWS)('names its place, what is done and what comes at %s', (_window, viewport, home) => {
-    const table = owe('ask-chain', {}, viewport)
-    expect(table.one('[data-slot="run-dots"]')).toHaveAccessibleName('Trigger 2 of 3')
-    if (home !== 'panel') return
-    const detail = table.one('[data-slot="decision-detail"]')
-    expect(detail.querySelector('[data-slot="detail-kicker"]')).toHaveTextContent(
-      'Brago, King Eternal · trigger 2 of 3',
-    )
-    const rows = [...detail.querySelectorAll<HTMLElement>('[data-slot="run"] > li')]
-    expect(rows.map((row) => row.textContent)).toEqual([
-      expect.stringMatching(/✓.*Soul's Attendant.*Done/),
-      expect.stringMatching(/Asking · 2 of 3.*Suture Priest/),
-      expect.stringMatching(/3.*Mentor of the Meek.*Next · You may pay \{1\}\. If you do, draw a card\./),
-    ])
-    expect(rows[0]).toHaveAttribute('data-done')
-    // The triggers of the run are not listed again under it.
-    expect(within(detail).getByText('Nothing else is on the stack.')).toBeInTheDocument()
-  })
+  it.each(WINDOWS)(
+    'names its place, what is done and what comes at %s',
+    (_window, viewport, _home, column) => {
+      const table = owe('ask-chain', {}, viewport)
+      expect(table.one('[data-slot="run-dots"]')).toHaveAccessibleName('Trigger 2 of 3')
+      if (!column) return
+      const detail = table.one('[data-slot="decision-detail"]')
+      expect(detail.querySelector('[data-slot="detail-kicker"]')).toHaveTextContent(
+        'Brago, King Eternal · trigger 2 of 3',
+      )
+      const rows = [...detail.querySelectorAll<HTMLElement>('[data-slot="run"] > li')]
+      expect(rows.map((row) => row.textContent)).toEqual([
+        expect.stringMatching(/✓.*Soul's Attendant.*Done/),
+        expect.stringMatching(/Asking · 2 of 3.*Suture Priest/),
+        expect.stringMatching(/3.*Mentor of the Meek.*Next · You may pay \{1\}\. If you do, draw a card\./),
+      ])
+      expect(rows[0]).toHaveAttribute('data-done')
+      // The triggers of the run are not listed again under it.
+      expect(within(detail).getByText('Nothing else is on the stack.')).toBeInTheDocument()
+    },
+  )
 
   it('remembers what was answered for the next question', async () => {
     const table = owe('ask-chain-first')
@@ -208,11 +210,11 @@ describe('a run of triggers', () => {
     expect(done).toHaveTextContent('Yes · Gain 1 life')
   })
 
-  it('offers the rule for the rest of the game under the asking card, off the band', () => {
+  it('offers the rule for the rest of the game once, beside the question', () => {
     const table = owe('ask-may')
-    const always = table.one('[data-slot="always-answer"]')
-    expect(always.closest('[data-slot="decision-detail"]')).not.toBeNull()
-    expect(always.closest('[data-slot="prompt-actions"]')).toBeNull()
+    const [always, ...others] = table.all('[data-slot="always-answer"]')
+    expect(others).toHaveLength(0)
+    expect(table.one('[data-slot="decision-line"]')).toContainElement(must(always))
   })
 })
 
@@ -233,9 +235,10 @@ describe('ordering triggers', () => {
     expect(rows[1]).not.toHaveTextContent('first')
     expect(rows[3]).toHaveTextContent('Draw a card.')
     expect(rows[3]).not.toHaveTextContent('Whenever')
-    expect(table.one('[data-slot="decision-detail"]')).toHaveTextContent('Below them on the stack')
     const band = table.one('[data-slot="decision-line"]')
-    expect(table.one('[data-slot="decision-detail"]')).toHaveTextContent('Order 4 triggers')
+    expect(band).toHaveTextContent('Order your 4 triggers')
+    // The rows are told once: the column keeps the stack below them.
+    expect(table.all('[data-slot="decision-detail"]')).toHaveLength(0)
     await table.user.click(screen.getByRole('button', { name: /^Move Welcoming Vampire.* up$/ }))
     await table.user.click(screen.getByRole('button', { name: /^Move Welcoming Vampire.* up$/ }))
     expect(names(table)[1]).toBe('Welcoming Vampire')
@@ -258,25 +261,19 @@ describe('ordering triggers', () => {
     expect(names(table)[0]).toBe('Welcoming Vampire')
   })
 
-  it('on a touch screen takes them in the order pressed, the last by itself', async () => {
+  it('on a touch screen takes them in the order pressed, the rest in the order they stand', async () => {
     coarse()
     const table = owe('ask-order', {}, PHONE)
     const band = table.one('[data-slot="decision-line"]')
     const confirm = within(band).getByRole('button', { name: 'Confirm order' })
-    expect(confirm).toBeDisabled()
+    expect(confirm).toBeEnabled()
     expect(table.one('[data-slot="trigger-order"]')).toHaveAttribute('data-mode', 'press')
     const list = within(table.one('[data-slot="trigger-order"]'))
     const press = (name: RegExp) => table.user.click(list.getByRole('button', { name }))
     await press(/^Welcoming Vampire/)
     await press(/^Mentor of the Meek/)
-    expect(confirm).toBeDisabled()
-    await press(/^Soul's Attendant/)
-    // Three pressed: the fourth has one place left.
-    const numbers = table.all('[data-slot="trigger-row"] .detail-number').map((n) => n.textContent)
-    expect(numbers).toEqual(['1', '2', '3', '4'])
-    expect(confirm).toBeEnabled()
-    await table.user.click(within(band).getByRole('button', { name: 'Start over' }))
-    expect(table.all('[data-slot="trigger-row"][data-picked]')).toHaveLength(0)
+    await table.user.click(confirm)
+    expect(table.answer).toHaveBeenCalledWith({ OrderTriggers: [2, 3, 1, 0] })
   })
 })
 
@@ -284,7 +281,7 @@ describe('paying', () => {
   const captions = (table: ReturnType<typeof owe>): string[] =>
     table.all('[data-slot="pay-caption"]').map((caption) => caption.textContent ?? '')
 
-  it.each(WINDOWS.filter(([, , home]) => home !== 'dock'))(
+  it.each(WINDOWS.filter(([, , home, column]) => home === 'bar' || column))(
     'draws the circles (not on a phone, whose bar shows the meter alone), the groups and the meter at %s',
     (_window, viewport, home) => {
       const table = owe('ask-pay', {}, viewport)
@@ -399,12 +396,15 @@ describe("a phone's payment sheet", () => {
     expect(table.one('[data-slot="decision-line"]')).toHaveAttribute('data-home', 'bar')
   })
 
-  it('holds short choices in the home: the bar on a phone, the panel on a desktop', () => {
+  it('has the number field once: over the boards on a phone, in the dock on a desktop', () => {
     const phone = owe('x', {}, PHONE)
-    expect(phone.one('[data-slot="prompt-choices"]').closest('[data-home="bar"]')).not.toBeNull()
+    expect(phone.all('[data-slot="prompt-choices"]')).toHaveLength(1)
+    expect(phone.one('[data-slot="decision-window"] [data-slot="prompt-choices"]')).toBeInTheDocument()
     phone.unmount()
     const desk = owe('x')
-    expect(desk.one('[data-slot="prompt-choices"]').closest('[data-home="panel"]')).not.toBeNull()
+    expect(desk.one('[data-slot="prompt-choices"]').closest('[data-home]')?.getAttribute('data-home')).toBe(
+      'dock',
+    )
   })
 })
 

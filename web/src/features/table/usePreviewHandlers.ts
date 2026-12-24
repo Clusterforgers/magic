@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { FocusEvent, MouseEvent, PointerEvent } from 'react'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
-import { onceMoved, pressedByFinger } from './pointerRest'
+import { focusReads, onceMoved } from './pointerRest'
 import { anchorOf, usePreviewStore } from './preview'
 
 /** The events that drive the preview of one card; spread them on its element. */
@@ -45,8 +45,9 @@ export function usePreviewHandlers(
     },
     onPointerLeave: () => preview.hide(id),
     onFocus(event) {
-      // A finger that chose a card leaves the focus on it: its preview would lie over the next question.
-      if (!pressedByFinger()) preview.show(id, anchor(event.currentTarget))
+      // A finger that chose a card leaves the focus on it, and a question that opens puts it on its first card: the
+      // preview would lie over the question.
+      if (focusReads()) preview.show(id, anchor(event.currentTarget))
     },
     onBlur: () => preview.hide(id),
   }

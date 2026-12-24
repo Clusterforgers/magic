@@ -379,7 +379,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       <Button className="h-10 px-4" onClick={confirm}>
         Confirm order
       </Button>
-      {arranged === null && picks.length === 0 && split.size === 0 ? null : (
+      {order.join() === start.join() && picks.length === 0 && split.size === 0 ? null : (
         <Button
           variant="ghost"
           className="h-10 px-4"

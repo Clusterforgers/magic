@@ -66,7 +66,7 @@ export function OneLooked({
             <PromptPicture
               object={card}
               size="normal"
-              className="[--card-h:calc(var(--card-w)*7/5)]! [--card-w:inherit]!"
+              className="[--card-h:calc(var(--card-w)*7/5)]! [--card-w:inherit]! min-w-0!"
             />
           </span>
         </ChoiceAnchorContext>

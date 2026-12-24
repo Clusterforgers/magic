@@ -36,28 +36,34 @@ describe('the clicks of an attack', () => {
     expect(t.container.querySelector('[data-slot="card-note"]')).toBeNull()
   })
 
-  it('shows an attacker as chosen and pressed, takes it back and disables Confirm again', async () => {
+  it('shows an attacker as chosen and pressed, takes it back and gives Attack with all its place back', async () => {
     const options = attackers(2, [{ Player: 1 }])
     const [first] = options.map((option) => option.object) as [ObjectId]
     const t = table(2, options)
-    expect(t.button('Confirm attack')).toBeDisabled()
+    const confirms = () => screen.queryAllByRole('button', { name: 'Confirm attack' })
+    expect(confirms()).toHaveLength(0)
     await t.user.click(t.card(first))
+    expect(confirms()).toHaveLength(1)
     expect(t.marks().get(first)).toBe('selected')
     expect(t.card(first)).toHaveAttribute('aria-pressed', 'true')
     await t.user.click(t.card(first))
     expect(t.marks().get(first)).toBe('legal')
-    expect(t.button('Confirm attack')).toBeDisabled()
+    expect(confirms()).toHaveLength(0)
+    expect(t.button('Attack with all')).toBeEnabled()
   })
 
-  it('has a bar of icon buttons in one row and no list, panel or defender choice at two seats', () => {
+  it('has a bar of icon buttons in one row and no list, panel or defender choice at two seats', async () => {
     const t = table(2, attackers(2, [{ Player: 1 }]))
     const bar = must(t.container.querySelector('[data-slot="combat-bar"]'))
     // The Stops button stands beside the sentence; the bar's own buttons follow.
-    expect(
+    const names = () =>
       [...bar.querySelectorAll('button:not([data-slot="stops-button"])')].map((button) =>
         button.getAttribute('aria-label'),
-      ),
-    ).toEqual(['Attack with all', 'Clear', 'Confirm attack', 'No attack'])
+      )
+    expect(names()).toEqual(['Clear', 'Attack with all', 'No attack'])
+    // The confirmation takes the place Attack with all was pressed in.
+    await t.user.click(t.button('Attack with all'))
+    expect(names()).toEqual(['Attack with all', 'Clear', 'Confirm attack', 'No attack'])
     expect(screen.queryByRole('combobox', { name: 'Attack at' })).toBeNull()
     expect(t.container.querySelector('[data-defender]')).toBeNull()
   })

@@ -1,6 +1,7 @@
 import { ChoiceOverlayContext } from './choiceOverlay'
 import { useContext, useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
+import { focusQuietly } from '../pointerRest'
 import { SideContext } from '../sideContext'
 import { HomeSlotsContext } from './useDecisionHome'
 
@@ -74,7 +75,7 @@ export function useDefaultFocus(target: RefObject<HTMLElement | null>): void {
       done.current = true
       return
     }
-    target.current.focus({ preventScroll: true })
+    focusQuietly(target.current)
     done.current = target.current.closest('[hidden]') === null && document.activeElement === target.current
   }, [target, host, element, shown])
 }

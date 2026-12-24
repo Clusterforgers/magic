@@ -6,6 +6,9 @@ import { countOf } from './combatText'
 const FRAME_PX = 28
 /** What the question and the answers take under the trays off a phone, in px. */
 const FOOT_PX = 128
+/** The same in a room under `LOW_PX` high, where the chip is left out (`window-foot`), in px. */
+const LOW_FOOT_PX = 84
+const LOW_PX = 300
 /** What View table takes over the trays on a phone, in px. */
 const HEAD_PX = 52
 /** The gap between cards and between trays, in px. */
@@ -47,7 +50,10 @@ export interface TrayExtras {
 function inner(room: OverlayRoom): { width: number; height: number } {
   return room.phone
     ? { width: room.width - FRAME_PX, height: room.height - FRAME_PX - HEAD_PX }
-    : { width: room.width * 0.92 - FRAME_PX, height: room.height * 0.94 - FRAME_PX - FOOT_PX }
+    : {
+        width: room.width * 0.92 - FRAME_PX,
+        height: room.height * 0.94 - FRAME_PX - (room.height < LOW_PX ? LOW_FOOT_PX : FOOT_PX),
+      }
 }
 
 /**

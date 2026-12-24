@@ -23,8 +23,17 @@ if (typeof document !== 'undefined') {
   document.addEventListener('keydown', () => (finger = false), true)
 }
 
-/** Whether the last thing pressed was the screen, by a finger: the focus it leaves behind is no wish to read a card. */
-export const pressedByFinger = (): boolean => finger
+let quiet = false
+
+/** Puts the focus on `element` for the player, who pressed nothing to get there: a card that takes it shows no preview. */
+export function focusQuietly(element: HTMLElement | null | undefined): void {
+  quiet = true
+  element?.focus({ preventScroll: true })
+  quiet = false
+}
+
+/** Whether the focus that moves now is the player's wish to read a card, by a key: not a finger's and not a program's. */
+export const focusReads = (): boolean => !finger && !quiet
 
 const movedFrom = (from: { x: number; y: number }, event: PointerEvent): boolean =>
   Math.hypot(event.clientX - from.x, event.clientY - from.y) >= MOVED

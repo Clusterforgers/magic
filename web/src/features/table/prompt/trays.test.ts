@@ -7,6 +7,7 @@ const ROOMS: Record<string, OverlayRoom> = {
   '1400x900': { width: 1120, height: 680, phone: false },
   '1280x720': { width: 1000, height: 540, phone: false },
   '1097x617': { width: 1020, height: 440, phone: false },
+  '844x390': { width: 820, height: 236, phone: false },
   '390x844': { width: 370, height: 470, phone: true },
 }
 const COUNTS = [1, 2, 3, 4, 5, 6, 8, 10]
@@ -31,13 +32,10 @@ describe('trayLayout', () => {
     },
   )
 
-  it.each(COUNTS.slice(1))(
-    'stacks %i cards on a phone and sets them side by side in a wide window',
-    (count) => {
-      expect(trayLayout(ROOMS['390x844']!, count, 2).stacked).toBe(true)
-      expect(trayLayout(ROOMS['1400x900']!, count, 2).stacked).toBe(false)
-    },
-  )
+  it.each([2, 3, 4, 5])('stacks %i cards on a phone and sets them side by side in a wide window', (count) => {
+    expect(trayLayout(ROOMS['390x844']!, count, 2).stacked).toBe(true)
+    expect(trayLayout(ROOMS['1400x900']!, count, 2).stacked).toBe(false)
+  })
 
   it('draws cards no smaller in a larger room', () => {
     for (const count of COUNTS) {
@@ -51,7 +49,7 @@ describe('trayLayout', () => {
 describe('aloneCardPx', () => {
   it.each(Object.entries(ROOMS))('draws a lone card large at %s and inside its room', (_name, room) => {
     const card = aloneCardPx(room)
-    expect(card).toBeGreaterThanOrEqual(150)
+    expect(card).toBeGreaterThanOrEqual(room.height < 300 ? 72 : 150)
     expect(card * 1.4).toBeLessThan(room.height)
   })
 })

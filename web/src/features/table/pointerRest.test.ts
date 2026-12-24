@@ -1,6 +1,6 @@
 // Goal: a card that comes under a mouse at rest after a press (a box closed over it) waits for a real move, a card the mouse moves onto answers at once, and a finger's press is known until a key or the mouse follows it.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { onceMoved, pressedByFinger } from './pointerRest'
+import { focusQuietly, focusReads, onceMoved } from './pointerRest'
 
 const at = (type: string, x: number, y: number, pointerType = 'mouse'): PointerEvent =>
   Object.assign(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }), {
@@ -60,17 +60,30 @@ describe('a pointer that enters a card', () => {
   })
 })
 
-describe('a press by a finger', () => {
+describe('the focus reads a card', () => {
+  const key = () => new KeyboardEvent('keydown', { key: 'Tab' })
+  const moved = (move: (element: HTMLElement) => void): boolean => {
+    const element = document.body.appendChild(document.createElement('button'))
+    let reads = false
+    element.addEventListener('focus', () => (reads = focusReads()))
+    move(element)
+    expect(document.activeElement).toBe(element)
+    element.remove()
+    return reads
+  }
+
   it.each([
-    ['is the last one', [at('pointerdown', 5, 5, 'touch')], true],
-    ['ends with the mouse', [at('pointerdown', 5, 5, 'touch'), at('pointerdown', 5, 5)], false],
-    [
-      'ends with a key',
-      [at('pointerdown', 5, 5, 'touch'), new KeyboardEvent('keydown', { key: 'Tab' })],
-      false,
-    ],
+    ['not after a finger', () => [at('pointerdown', 5, 5, 'touch')], false],
+    ['after the mouse', () => [at('pointerdown', 5, 5, 'touch'), at('pointerdown', 5, 5)], true],
+    ['after a key', () => [at('pointerdown', 5, 5, 'touch'), key()], true],
   ])('%s', (_what, events, by) => {
-    for (const event of events) document.dispatchEvent(event)
-    expect(pressedByFinger()).toBe(by)
+    for (const event of events()) document.dispatchEvent(event)
+    expect(moved((element) => element.focus())).toBe(by)
+  })
+
+  it('never where the program moves it, and again once a key does', () => {
+    document.dispatchEvent(key())
+    expect(moved(focusQuietly)).toBe(false)
+    expect(moved((element) => element.focus())).toBe(true)
   })
 })

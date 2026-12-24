@@ -50,11 +50,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
 - [ ] (fl1) A payment laid out names a land's other use (an ability of its own) as it does a creature's or a Treasure's, and takes such a source last (`mana_plain.rs`, `PayOptions`, `payText.ts`)
-- [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
-- [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
-- [ ] (fl4) On a phone a question stands once, not in its window and in the bar, and the cast spotlight never lies over a choice (`DecisionWindow` in `PromptLayout.tsx`, `fx/Spotlight.tsx`)
+- [ ] (fl3a) A run of triggers shows the outcome of its done triggers (`detail/runMemory.ts`)
 - [ ] (fl5) The lines for a way to cast and an optional cost name the whole cost ("With kicker {7}{U}{U}"), and a mode that cannot be chosen stands with its reason (`CostsOptions`, `ModeOption`, `announce/`, `ChooseCosts.tsx`, `ChooseMode.tsx`)
-- [ ] (ub1) In a library search the number keys pick the numbered card while the search box is empty, or the numbers wait until the box is left (`ChooseCards.tsx`)
 - [ ] (ub2) When the response clock runs out on several questions asked as one, all of them are answered at once, not one per clock (`as_one`, `response_clock`)
 - [ ] (uw1) What a card asks as it enters (a color, a type, how to pay) and the text of its additional costs have `asking.text` and a clause (`mtg-protocol/src/asking.rs`)
 - [ ] (uw2) A trigger to order whose effect the writer lacks shows the effect half of its printed line (`triggers/queue.rs`)
@@ -93,7 +90,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
 - [ ] (um4) The interface measure plays the keyboard path, a spectator's table, the boss table and Two-Headed Giant (`docs/ui-measure.md`)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
-- [ ] (um7) In a low window (1097x617 and less) the controls dock never lies over a choice window: its View table button and the end of its question stay clear
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs

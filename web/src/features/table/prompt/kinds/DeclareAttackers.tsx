@@ -406,7 +406,9 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
                 ? `Click a creature, then what it attacks (${names.short(aim)} until then).`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
   // Nothing attacks yet: the button that confirms puts everyone in the attack instead.
-  const nothing = declared.length === 0 && legal.length > 0
+  const nothing = declared.length === 0
+  // With no creature that may attack only No attack is left to press.
+  const nobody = nothing && legal.length === 0
   const cleared = selection.ids.size === required.length && missing.length === 0
 
   return (
@@ -562,15 +564,17 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
         )
       })}
       {/* One button in one place: all of them while nothing attacks, then the confirmation, so the pointer rests. */}
-      <BarButton
-        icon={nothing ? Swords : Check}
-        label={nothing ? 'Attack with all' : 'Confirm attack'}
-        {...anchor(nothing ? 'attack.all' : 'attack.confirm')}
-        word={nothing ? 'Attack with all' : `Attack with ${declared.length}`}
-        keepWord
-        disabled={!nothing && brokenJoins(options.joins, declaredIds).length > 0}
-        onClick={nothing ? attackWithAll : confirm}
-      />
+      {nobody ? null : (
+        <BarButton
+          icon={nothing ? Swords : Check}
+          label={nothing ? 'Attack with all' : 'Confirm attack'}
+          {...anchor(nothing ? 'attack.all' : 'attack.confirm')}
+          word={nothing ? 'Attack with all' : `Attack with ${declared.length}`}
+          keepWord
+          disabled={!nothing && brokenJoins(options.joins, declaredIds).length > 0}
+          onClick={nothing ? attackWithAll : confirm}
+        />
+      )}
       {/* A rule that requires an attacker, or one attacker at some defenders, leaves no empty attack to choose. */}
       {required.length > 0 || (options.at_least_one ?? []).length > 0 ? null : (
         <BarButton

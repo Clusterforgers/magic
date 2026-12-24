@@ -466,6 +466,23 @@ body:has([data-slot='table-grid'][data-window]) .fx-spotlight {
       max-width: 28rem;
     }
   }
+  /* A phone on its side: no chip, one line for the question and one for the answers, so the cards keep the height. */
+  @media (height < 30rem) {
+    & .decision-home:not(:has(> [data-slot='prompt-steps'])) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'question question clock'
+        'reading answers answers'
+        'choices choices choices';
+    }
+    & .decision-home > :is([data-slot='prompt-asker'], [data-slot='asked-quote']) {
+      display: none;
+    }
+    & .decision-home > [data-slot='prompt-actions'] {
+      max-width: none;
+      flex-wrap: nowrap;
+    }
+  }
 }
 
 /*

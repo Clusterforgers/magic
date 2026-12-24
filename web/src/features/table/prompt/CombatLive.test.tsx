@@ -123,7 +123,7 @@ describe('an attack decision from the server', () => {
     expect(noted()).toBe(0)
     // The defender chosen last is where the next attack starts.
     expect(screen.getByRole('combobox', { name: 'Attack at' })).toHaveValue('player:2')
-    expect(screen.getByRole('button', { name: 'Confirm attack' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Attack with all' })).toBeEnabled()
   })
 
   it('can be answered again when the server repeats it after a new snapshot', async () => {
