@@ -16,11 +16,7 @@
                   "as": "discarded"
                 }
               },
-              {
-                "Draw": {
-                  "count": { "Bound": "discarded~moved" }
-                }
-              }
+              { "Draw": { "count": { "Bound": "discarded~moved" } } }
             ]
           }
         }
