@@ -9,16 +9,7 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [
-              {
-                "what": "AnyTarget",
-                "bounds": {
-                  "min": 0,
-                  "max": { "Sum": [{ "Players": "EachPlayer" }, { "Count": [] }] }
-                },
-                "divide": "X"
-              }
-            ],
+            "targets": [{ "what": "AnyTarget", "bounds": { "min": 0, "max": "X" }, "divide": "X" }],
             "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "Divided" } }]
           }
         }

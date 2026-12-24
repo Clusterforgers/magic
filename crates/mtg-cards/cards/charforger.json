@@ -41,16 +41,7 @@
                 "to": "Graveyard"
               }
             },
-            "effects": [
-              {
-                "If": {
-                  "condition": {
-                    "Compare": { "left": { "Count": ["This"] }, "op": "Ge", "right": 1 }
-                  },
-                  "then": [{ "PutCounters": { "on": "This", "counter": { "Other": "oil" } } }]
-                }
-              }
-            ]
+            "effects": [{ "PutCounters": { "on": "This", "counter": { "Other": "oil" } } }]
           }
         },
         {
