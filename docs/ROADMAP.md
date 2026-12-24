@@ -118,6 +118,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai57) The Commander pod of seed 6104 (`bot_tournament normal normal 2 cpod 6104 1`) no longer stops on "a planeswalker with no loyalty at a decision point"
+- [ ] (us1) A host finds the join code and the seat links again in any tab and on any device (the server keeps them, `docs/server.md`; today one tab's `sessionStorage` does)
+- [ ] (us2) A delve is joined by a link as well as by its code (`/delves/join/$code`)
+- [ ] (us3) The builder's deck pane on a phone shows the first card on the first screen
+- [ ] (us4) The web bench plays the flows of a daily player: a deck to the table, an import with a misspelled name, an invite copied, an old game found (`docs/ui-audit-screens.md`)
+- [ ] (us5) The replay page passes axe: the type line of a white card in the dark theme reaches 4.5:1 and its scrolling boxes take the keyboard
 
 ## Delves
 

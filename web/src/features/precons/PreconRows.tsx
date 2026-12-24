@@ -22,10 +22,6 @@ export interface RowsProps {
   onDetails(precon: PreconListItem, opener: HTMLElement): void
   /** Starts a game with a precon; `opener` is the button that asked. */
   onPlay(precon: PreconListItem, opener: HTMLElement): void
-  /** The code of the precon whose game is being made, or null; that Play spins. */
-  playing: string | null
-  /** Some game is being made: every Play is disabled while one is. */
-  busy: boolean
   /** The account's favourites; none for a guest, who has no star. */
   favourites?: Favourites
 }
@@ -35,14 +31,7 @@ const legalityId = (precon: PreconListItem): string => `precon-legality-${precon
 const cardsLabel = (precon: PreconListItem): string => `${precon.card_count} cards`
 
 /** The Details and Play buttons of a row. Play is there for every deck; a legality warning is said beside the badge. */
-function Actions({
-  precon,
-  onDetails,
-  onPlay,
-  playing,
-  busy,
-  favourites,
-}: RowsProps & { precon: PreconListItem }) {
+function Actions({ precon, onDetails, onPlay, favourites }: RowsProps & { precon: PreconListItem }) {
   return (
     <div className="flex items-center gap-2">
       {favourites === undefined ? null : (
@@ -57,20 +46,17 @@ function Actions({
       >
         Details
       </Button>
-      {/* A quiet button in each row, so the page keeps one main action and the list reads as rows. */}
+      {/* Brass line, not filled: it leads its row, and a list of them stays a list. */}
       <Button
         type="button"
-        variant="secondary"
+        variant="row"
         data-play={precon.code}
         aria-label={`Play ${precon.name}`}
         aria-describedby={precon.summary.legal ? undefined : legalityId(precon)}
-        disabled={busy}
-        loading={playing === precon.code}
-        // A disabled button that keeps focus does not drop it when another Play starts while it is the one in hand.
-        focusableWhenDisabled
+        aria-haspopup="dialog"
         onClick={(event) => onPlay(precon, event.currentTarget)}
       >
-        {playing === precon.code ? null : <PlayIcon aria-hidden="true" />}
+        <PlayIcon aria-hidden="true" />
         Play
       </Button>
     </div>

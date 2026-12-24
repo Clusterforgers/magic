@@ -67,8 +67,8 @@ export function UnvalidatedPage({
             This server has no accounts, so it keeps no decks to check. Pick one of its built-in decks when
             you create a game.
           </p>
-          <Link to="/" className={buttonVariants({ size: 'lg' })}>
-            Create a game
+          <Link to="/new" className={buttonVariants({ size: 'lg' })}>
+            Create game
           </Link>
         </section>
       </PageShell>

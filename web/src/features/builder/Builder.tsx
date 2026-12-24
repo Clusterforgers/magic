@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { describeDeckError, isSessionEnded } from '@/features/decks/errors'
 import { STATE_LABEL } from '@/features/decks/format'
 import { nameProblem as checkName } from '@/features/decks/rules'
+import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { BY_HAND } from '@/lib/byHand'
 import { cn } from '@/lib/utils'
@@ -149,6 +150,7 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
   const commanderIdentity = commanders.length === 0 ? null : identityOf(commanders)
   const check = useLiveCheck(api, { draft: stored.draft, report: stored.view.report }, draft)
   usePageTitle(`Edit ${stored.view.name}`)
+  const quick = useQuickPlay()
   const blocker = useUnsavedGuard(dirty)
 
   const nameOf = (zone: DeckZone, oracleId: string): string =>
@@ -242,13 +244,15 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
     )
   }
 
-  async function save(): Promise<void> {
-    if (savingRef.current || !dirty) return
+  // Whether the deck stands saved as it is on the screen.
+  async function save(): Promise<boolean> {
+    if (savingRef.current) return false
+    if (!dirty) return true
     const problem = checkName(draft.name)
     setNameProblem(problem)
     if (problem !== null) {
       nameRef.current?.focus()
-      return
+      return false
     }
     savingRef.current = true
     setSaving(true)
@@ -261,12 +265,14 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
       // Edits made while the save was in flight stay as they are; otherwise the draft is what the server stored.
       setDraft((current) => (current === sent ? fresh : current))
       setAnnouncement(`Saved “${saved.name}”: ${STATE_LABEL[saved.state]}.`)
+      return true
     } catch (error) {
       setSaveError({
         message: describeDeckError(error),
         sessionEnded: isSessionEnded(error),
         deckId: stored.view.id,
       })
+      return false
     } finally {
       savingRef.current = false
       setSaving(false)
@@ -280,6 +286,13 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
     },
     setFormat: (format) => setDraft((current) => ({ ...current, format })),
     save: () => void save(),
+    play: (from) => {
+      const { id } = stored.view
+      const { name, format } = draft
+      void save().then((saved) => {
+        if (saved) quick.play({ id, name, format }, from)
+      })
+    },
     increment: (zone, id) => setDraft((current) => increment(current, zone, id)),
     decrement: (zone, id) => {
       const line = lineIn(draft, zone, id)
@@ -412,6 +425,7 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
           }}
         />
       )}
+      {quick.dialog}
       <LeaveDialog blocker={blocker} name={draft.name} />
     </PageShell>
   )

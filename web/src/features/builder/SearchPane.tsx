@@ -4,6 +4,7 @@ import {
   CircleAlertIcon,
   SearchIcon,
   SearchXIcon,
+  SlidersHorizontalIcon,
   TriangleAlertIcon,
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -22,7 +23,7 @@ import type { CardHit, CardSearchPage, DeckZone } from '@/protocol/generated'
 import type { Draft } from './deckEdit'
 import { FilterBar } from './FilterBar'
 import { ResultRow } from './ResultRow'
-import { NO_FILTERS } from './search'
+import { filtersSet, NO_FILTERS } from './search'
 import type { SearchFilters } from './search'
 import { useCardSearch } from './useCardSearch'
 
@@ -93,7 +94,7 @@ function Pager({ page, onGo, busy }: { page: CardSearchPage; onGo: (page: number
 }
 
 /**
- * The search half of the builder: a search box, the filters and the hits, 40 to a page. Typing is waited out for a
+ * The search half of the builder: a search box, the filters (behind a button on a phone) and the hits, 40 to a page. Typing is waited out for a
  * moment before a search is sent; Enter in the box adds the first hit to the main deck (or searches at once when the
  * hits are for older text). With nothing typed or chosen it says how to start instead of listing every card.
  */
@@ -110,10 +111,14 @@ export function SearchPane({
   const [filters, setFilters] = useState<SearchFilters>(NO_FILTERS)
   const [seeded, setSeeded] = useState(seed?.id ?? 0)
   const box = useRef<HTMLInputElement>(null)
+  // Folded only where the pane is a phone wide, so the first hits stand under the search box.
+  const [unfolded, setUnfolded] = useState(false)
+  const filterId = useId()
   if (seed !== null && seed.id !== seeded) {
     setSeeded(seed.id)
     setFilters(seed.filters)
   }
+  const chosen = filtersSet(filters)
   const seedId = seed?.id ?? 0
   useEffect(() => {
     if (seedId > 0) box.current?.focus()
@@ -133,7 +138,7 @@ export function SearchPane({
   let body: ReactNode
   if (state.status === 'idle') {
     body = (
-      <EmptyState icon={SearchIcon} as="h3" title="Find cards to add">
+      <EmptyState icon={SearchIcon} as="h2" title="Find cards to add">
         Type a name or some rules text, or narrow by color identity, type, mana value or format. Enter adds
         the first card to the main deck.
       </EmptyState>
@@ -172,7 +177,7 @@ export function SearchPane({
     body = (
       <EmptyState
         icon={SearchXIcon}
-        as="h3"
+        as="h2"
         title="No cards match"
         action={
           <Button type="button" variant="outline" onClick={() => setFilters(NO_FILTERS)}>
@@ -211,42 +216,57 @@ export function SearchPane({
       {...anchor('builder.search')}
       className={cn('surface min-h-0 flex-col gap-3 p-3', className)}
     >
-      <div className="relative">
-        <SearchIcon
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          ref={box}
-          type="search"
-          aria-label="Search cards"
-          aria-describedby={hintId}
-          autoComplete="off"
-          spellCheck={false}
-          enterKeyHint="search"
-          maxLength={100}
-          placeholder="Search by name or rules text"
-          value={filters.text}
-          className="pl-8"
-          onChange={(event) => setFilters({ ...filters, text: event.target.value })}
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-            event.preventDefault()
-            if (search.pending) {
-              search.flush()
-              return
-            }
-            const first = state.status === 'ready' ? state.page.cards[0] : undefined
-            if (first === undefined) return
-            onAdd(first, 'main')
-            event.currentTarget.select()
-          }}
-        />
-        <p id={hintId} className="sr-only">
-          Enter adds the first card to the main deck.
-        </p>
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <SearchIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            ref={box}
+            type="search"
+            aria-label="Search cards"
+            aria-describedby={hintId}
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            maxLength={100}
+            placeholder="Search by name or rules text"
+            value={filters.text}
+            className="pl-8"
+            onChange={(event) => setFilters({ ...filters, text: event.target.value })}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+              event.preventDefault()
+              if (search.pending) {
+                search.flush()
+                return
+              }
+              const first = state.status === 'ready' ? state.page.cards[0] : undefined
+              if (first === undefined) return
+              onAdd(first, 'main')
+              event.currentTarget.select()
+            }}
+          />
+          <p id={hintId} className="sr-only">
+            Enter adds the first card to the main deck.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="shrink-0 sm:hidden"
+          aria-expanded={unfolded}
+          aria-controls={filterId}
+          onClick={() => setUnfolded(!unfolded)}
+        >
+          <SlidersHorizontalIcon aria-hidden="true" />
+          Filters{chosen === 0 ? '' : ` (${chosen})`}
+        </Button>
       </div>
-      <FilterBar filters={filters} onChange={setFilters} commanderIdentity={commanderIdentity} />
+      <div id={filterId} className={cn(!unfolded && 'max-sm:hidden')}>
+        <FilterBar filters={filters} onChange={setFilters} commanderIdentity={commanderIdentity} />
+      </div>
       <p role="status" className="sr-only">
         {state.status === 'loading' ? 'Searching cards…' : null}
         {state.status === 'ready' ? `${state.page.total} cards found.` : null}

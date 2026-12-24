@@ -235,7 +235,7 @@ describe('/dev/builder in a production build', () => {
   it('answers not found and draws no fixture', async () => {
     vi.stubEnv('DEV', false)
     await visit('/dev/builder')
-    expect(await screen.findByText('Not Found')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     expect(document.querySelector('[data-fixture]')).toBeNull()
     expect(screen.queryByRole('region', { name: 'Deck' })).toBeNull()
   })

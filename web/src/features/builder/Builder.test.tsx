@@ -71,7 +71,7 @@ describe('loading the deck', () => {
   it('says a server without a database keeps no decks', async () => {
     await renderBuilder({ wait: false, decks: { unavailable: true } })
     expect(await screen.findByText('This server keeps no decks')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Create a game' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Create game' })).toHaveAttribute('href', '/new')
   })
 
   it('words a failed load and loads again on Retry', async () => {
@@ -396,6 +396,19 @@ describe('under the M breakpoint', () => {
     expect(screen.getByRole('list', { name: 'Search results' })).toBeInTheDocument()
   })
 
+  it.each([
+    ['constructed', 'modern'],
+    ['commander', 'commander'],
+  ])('starts the Deck pane with its own heading, so no level is skipped (%s)', async (_, format) => {
+    await renderBuilder({ view: { format } })
+    const levels = within(deckPane())
+      .getAllByRole('heading')
+      .map((heading) => Number(heading.tagName.slice(1)))
+    expect(levels[0]).toBe(2)
+    for (const [index, level] of levels.entries())
+      expect(level - (levels[index - 1] ?? 1)).toBeLessThanOrEqual(1)
+  })
+
   it('counts the deck on the switch as cards are added', async () => {
     const { user } = await renderBuilder()
     await user.click(screen.getByRole('button', { name: 'Add one Lightning Bolt' }))
@@ -436,5 +449,22 @@ describe('the fit of the page', () => {
     for (const element of [page(), searchPane().parentElement, hits, lines]) {
       expect(unprefixed(element).filter((name) => /^(h-|max-h-|overflow-)/.test(name))).toEqual([])
     }
+  })
+})
+
+describe('Play', () => {
+  it('starts from a saved deck at once and saves an unsaved one first', async () => {
+    const { decks, user } = await renderBuilder()
+    const saves = () => decks.calls.filter((call) => call.init?.method === 'PUT').length
+    const before = saves()
+    await user.click(pane().getByRole('button', { name: 'Play this deck' }))
+    expect(await screen.findByRole('dialog', { name: 'Play Burn' })).toBeInTheDocument()
+    expect(saves()).toBe(before)
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await user.type(pane().getByRole('textbox', { name: 'Deck name' }), '!')
+    await user.click(pane().getByRole('button', { name: 'Save and play this deck' }))
+    expect(await screen.findByRole('dialog', { name: 'Play Burn!' })).toBeInTheDocument()
+    expect(saves()).toBe(before + 1)
   })
 })

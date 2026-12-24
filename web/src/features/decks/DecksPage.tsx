@@ -57,8 +57,8 @@ export function DecksPage({ api = decksApi, clock = Date.now, groupsApi }: Decks
             This server has no accounts, so it keeps no decks. Pick one of its built-in decks when you create
             a game.
           </p>
-          <Link to="/" className={buttonVariants({ size: 'lg' })}>
-            Create a game
+          <Link to="/new" className={buttonVariants({ size: 'lg' })}>
+            Create game
           </Link>
         </section>
       </PageShell>

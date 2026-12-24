@@ -63,3 +63,14 @@ export function nameFromFile(fileName: string): string {
     .trim()
     .slice(0, MAX_DECK_NAME_CHARS)
 }
+
+/**
+ * `text` with the card name `to` on every line that names the card `from`: after a count (`2 Bolt`, `SB: 1x Bolt`), alone
+ * on a line, or as a value of a CSV or `.dek` file. Null when no line does, so a name inside a longer one is never touched.
+ */
+export function replaceCardName(text: string, from: string, to: string): string | null {
+  const name = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const line = new RegExp(`^(\\s*(?:SB:\\s*)?(?:\\d+x?\\s+)?|.*[",])${name}(?=\\s*$|\\s+[([*#^]|[",])`, 'gm')
+  const next = text.replace(line, (_, before: string) => `${before}${to}`)
+  return next === text ? null : next
+}

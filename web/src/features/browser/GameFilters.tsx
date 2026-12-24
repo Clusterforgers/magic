@@ -24,7 +24,7 @@ export function GameFilters({ games, filters, onChange }: Props) {
   return (
     <div role="group" aria-label="Filter the open games" className="flex flex-wrap items-end gap-x-4 gap-y-3">
       <div className="grid gap-1">
-        <Label htmlFor="filter-seats" className="text-xs text-muted-foreground">
+        <Label htmlFor="filter-seats" className="text-xs text-muted-foreground max-sm:sr-only">
           Seats
         </Label>
         <NativeSelect
@@ -35,7 +35,7 @@ export function GameFilters({ games, filters, onChange }: Props) {
             onChange({ ...filters, seats: event.target.value === '' ? null : Number(event.target.value) })
           }
         >
-          <NativeSelectOption value="">Any number</NativeSelectOption>
+          <NativeSelectOption value="">Any seats</NativeSelectOption>
           {seats.map((count) => (
             <NativeSelectOption key={count} value={String(count)}>
               {count} seats
@@ -44,7 +44,7 @@ export function GameFilters({ games, filters, onChange }: Props) {
         </NativeSelect>
       </div>
       <div className="grid gap-1">
-        <Label htmlFor="filter-format" className="text-xs text-muted-foreground">
+        <Label htmlFor="filter-format" className="text-xs text-muted-foreground max-sm:sr-only">
           Format
         </Label>
         <NativeSelect

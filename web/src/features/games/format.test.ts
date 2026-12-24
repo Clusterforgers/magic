@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { listed } from '@/test-utils/accountsServer'
 import {
   continueLabel,
+  findGames,
   gamesText,
   joinNames,
   NO_REASON,
@@ -144,7 +145,33 @@ describe('continueLabel', () => {
     expect(continueLabel(listed({ others: [bo, cy] }))).toBe('Continue your game with Bo and cy')
   })
 
+  it('names the own deck, so two games against the same players differ', () => {
+    const bo = { seat: 1, name: 'Bo', user: null }
+    expect(continueLabel(listed({ others: [bo], deck: 'Elves' }))).toBe(
+      'Continue your game with Bo, playing Elves',
+    )
+  })
+
   it('does not name nobody', () => {
     expect(continueLabel(listed({ others: [] }))).toBe('Continue your game')
+  })
+})
+
+describe('findGames', () => {
+  const others = (name: string) => [{ seat: 1, name, user: null }]
+  const GAMES = [
+    listed({ game: 'a', status: 'finished', seat: 0, others: others('Bo'), result: { Winner: 0 } }),
+    listed({ game: 'b', status: 'finished', seat: 0, others: others('Bo'), result: { Winner: 1 } }),
+    listed({ game: 'c', status: 'running', seat: 0, others: others('Cyra'), deck: 'Krenko' }),
+  ]
+  it.each([
+    ['', ['a', 'b', 'c']],
+    ['bo', ['a', 'b']],
+    ['BO  you won', ['a']],
+    ['running', ['c']],
+    ['krenko cyra', ['c']],
+    ['nobody', []],
+  ])('%j finds %j', (query, found) => {
+    expect(findGames(GAMES, query).map((game) => game.game)).toEqual(found)
   })
 })

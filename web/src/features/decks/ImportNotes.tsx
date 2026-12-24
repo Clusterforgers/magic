@@ -1,5 +1,6 @@
 import { InfoIcon, TriangleAlertIcon } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import type { ImportResult } from '@/protocol/generated'
 import { cardsText } from './format'
 
@@ -10,12 +11,20 @@ const sentence = (text: string): string => (/[.!?]$/.test(text.trim()) ? text.tr
 
 const lines = (count: number): string => `${count} ${count === 1 ? 'line' : 'lines'}`
 
+interface ImportNotesProps {
+  result: ImportResult
+  /** A list is being read or saved. */
+  busy?: boolean
+  /** The way to put another card's name in the place of `name`, or null when the list does not hold it word for word. */
+  correctedTo(name: string): ((suggestion: string) => void) | null
+}
+
 /**
- * What an import left out, in words: the lines no card was found for (with the names that might have been meant, never
- * applied), the lines that were no card entries, and the parts of the list that are not deck cards, such as the
+ * What an import left out, in words: the lines no card was found for (with a button for each name that might have been
+ * meant, never applied by itself), the lines that were no card entries, and the parts of the list that are not deck cards, such as the
  * maybeboard. Nothing is drawn for a clean list.
  */
-export function ImportNotes({ result }: { result: ImportResult }) {
+export function ImportNotes({ result, busy = false, correctedTo }: ImportNotesProps) {
   const { unresolved, problems, ignored } = result
   return (
     <>
@@ -29,20 +38,42 @@ export function ImportNotes({ result }: { result: ImportResult }) {
           </AlertTitle>
           <AlertDescription>
             <ul className="grid max-h-48 gap-1 overflow-y-auto">
-              {unresolved.map((line, index) => (
-                <li key={`${line.zone}:${line.name}:${index}`}>
-                  <span className="font-medium text-foreground">
-                    {line.count} {line.name}
-                  </span>
-                  {`: ${line.suggestions.length === 0 ? line.message : sentence(line.message)}`}
-                  {line.suggestions.length === 0
-                    ? null
-                    : ` Did you mean ${line.suggestions
+              {unresolved.map((line, index) => {
+                const use = correctedTo(line.name)
+                return (
+                  <li key={`${line.zone}:${line.name}:${index}`}>
+                    <span className="font-medium text-foreground">
+                      {line.count} {line.name}
+                    </span>
+                    {`: ${line.suggestions.length === 0 ? line.message : sentence(line.message)}`}
+                    {line.suggestions.length === 0 ? null : use === null ? (
+                      ` Did you mean ${line.suggestions
                         .slice(0, SUGGESTED)
                         .map((suggestion) => suggestion.name)
-                        .join(', ')}?`}
-                </li>
-              ))}
+                        .join(', ')}?`
+                    ) : (
+                      <span className="mt-1 mb-2 flex flex-wrap items-center gap-2">
+                        Did you mean
+                        {line.suggestions.slice(0, SUGGESTED).map((suggestion) => (
+                          <Button
+                            key={suggestion.name}
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-auto min-h-8 whitespace-normal"
+                            data-use={suggestion.name}
+                            aria-label={`Use ${suggestion.name} for ${line.name}`}
+                            disabled={busy}
+                            onClick={() => use(suggestion.name)}
+                          >
+                            Use {suggestion.name}
+                          </Button>
+                        ))}
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           </AlertDescription>
         </Alert>

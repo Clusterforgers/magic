@@ -11,7 +11,8 @@ const TWO = [deckItem({ id: 'deck-a', name: 'Atraxa' }), deckItem({ id: 'deck-b'
 async function ask(script: Parameters<typeof renderDecks>[0] = { decks: TWO }) {
   const app = await renderDecks(script)
   await screen.findByRole('list', { name: 'Your decks' })
-  await app.user.click(screen.getByRole('button', { name: 'Delete Atraxa' }))
+  await app.user.click(screen.getByRole('button', { name: 'More for Atraxa' }))
+  await app.user.click(await screen.findByRole('menuitem', { name: 'Delete…' }))
   const question = await screen.findByRole('alertdialog', { name: 'Delete “Atraxa”?' })
   return { ...app, question }
 }
@@ -34,7 +35,7 @@ describe('asking first', () => {
     await waitFor(() => expect(dialog()).toBeNull())
     expect(requests(server.calls)).toEqual(['GET /api/decks'])
     expect(deckRows()).toHaveLength(2)
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Delete Atraxa' })).toHaveFocus())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'More for Atraxa' })).toHaveFocus())
   })
 
   it('sends nothing on Escape', async () => {
@@ -48,8 +49,21 @@ describe('asking first', () => {
     const { user, question } = await ask()
     await user.click(within(question).getByRole('button', { name: 'Keep deck' }))
     await waitFor(() => expect(dialog()).toBeNull())
-    await user.click(screen.getByRole('button', { name: 'Delete Burn' }))
+    await user.click(screen.getByRole('button', { name: 'More for Burn' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete…' }))
     expect(await screen.findByRole('alertdialog', { name: 'Delete “Burn”?' })).toBeInTheDocument()
+  })
+})
+
+describe('the way to it', () => {
+  it('is one press on a wide row, and the focus comes back to its button', async () => {
+    const { user } = await renderDecks({ decks: TWO })
+    const button = await screen.findByRole('button', { name: 'Delete Burn' })
+    expect(button).toHaveClass('max-sm:hidden')
+    await user.click(button)
+    const question = await screen.findByRole('alertdialog', { name: 'Delete “Burn”?' })
+    await user.click(within(question).getByRole('button', { name: 'Keep deck' }))
+    await waitFor(() => expect(button).toHaveFocus())
   })
 })
 

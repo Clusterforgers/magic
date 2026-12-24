@@ -579,7 +579,11 @@ test('the game-over screen of a real game keeps the layout rules at every size i
     )
     const rules: Rules = {
       fitsFrom: 0,
-      actions: { 'Create another game': 'main a[href="/new"]', 'Back to Play': 'main a[href="/"]' },
+      actions: {
+        'Quick game': 'main button[aria-haspopup="dialog"]',
+        'Create another game': 'main a[href="/new"]',
+        'Back to Play': 'main a[href="/"]',
+      },
       // The winner's burst is decoration that flies past the window's edge from a phone's gutter.
       exempt: ['[aria-hidden="true"]:has(> [data-slot="win-piece"])'],
     }

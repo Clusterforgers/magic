@@ -31,6 +31,8 @@ for (const size of SIZES) {
     await expect(refusal).toContainText('Goblin Guide cannot be added as a commander')
     await expect(refusal).toContainText('it is no legendary creature and does not say it can')
 
+    // A phone keeps the filters behind their button.
+    if (size.width < 640) await page.getByRole('button', { name: 'Filters' }).click()
     const within = page.getByRole('button', { name: /^Within the commander’s colors/ })
     await expect(within).toHaveAttribute('aria-pressed', 'false')
     await within.click()

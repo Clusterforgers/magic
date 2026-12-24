@@ -106,7 +106,7 @@ function GroupSection({
         <div id={`${id}-decks`}>
           {section.items.length === 0 ? (
             <p className="rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
-              No decks here. Drag a deck onto this group, or use its Groups menu.
+              No decks here. Drag a deck onto this group, or tick the group in the deck’s menu.
             </p>
           ) : (
             <ul aria-label={`Decks in ${name}`} className="grid gap-3">
@@ -123,7 +123,7 @@ function GroupSection({
  * The decks page in groups: each group a collapsible section (the collapsed state is kept on the server), in the
  * owner's order, then the decks in no group. A deck shows under every group it sits in. Dropping a row on another
  * group moves it there out of the group it was dragged from (Ctrl or Alt keeps it in both), dropping it on Ungrouped
- * takes it out of that group only; the row's Groups menu adds or removes any group.
+ * takes it out of that group only; the row's menu adds or removes any group.
  */
 export function GroupedDecks({ decks, groups, renderRow, onRename, onAnnounce }: GroupedDecksProps) {
   const [looseClosed, setLooseClosed] = useState(false)

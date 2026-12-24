@@ -7,7 +7,7 @@ import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { GuestJoinDialog } from '@/features/browser/GuestJoinDialog'
+import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { api as sharedApi } from '@/net/api'
 import type { Api } from '@/net/api'
@@ -25,7 +25,6 @@ import { PreconFilters } from './PreconFilters'
 import { PreconRows } from './PreconRows'
 import { PRECON_SORT_CAPTION, sortPrecons, usePreconSort } from './sort'
 import { useFavourites } from './useFavourites'
-import { usePlayPrecon } from './usePlayPrecon'
 import { usePreconDetail } from './usePreconDetail'
 import { usePrecons } from './usePrecons'
 
@@ -34,7 +33,7 @@ export interface PreconsPageProps {
   /** The precon calls; the shared client by default. */
   api?: Pick<PreconsApi, 'list' | 'get'>
   /** The call that makes a game; the shared client by default. */
-  games?: Pick<Api, 'createGame'>
+  games?: Pick<Api, 'createGame' | 'listDecks'>
   /** The account's favourite precons; defaults to the server's. */
   favouritesApi?: FavouritesApi
 }
@@ -61,8 +60,8 @@ function RowsSkeleton() {
 /**
  * `/precons`: every precon deck of the server with the game's check of it (the whole deck runs, some cards are played
  * by hand, or the game cannot take it), filters by name, set, commander and check, the details of a deck and a Play
- * button that makes a game with it and opens the lobby. The page fits the window under the header; only the list
- * scrolls. A signed-in visitor plays in one click; a guest gives a name first.
+ * button that starts a game with it against bots or friends (`QuickPlayDialog`). The page fits the window under the header; only the list
+ * scrolls.
  */
 export function PreconsPage({
   api = preconsApi,
@@ -72,7 +71,9 @@ export function PreconsPage({
   usePageTitle('Precons')
   useFitWindow()
   const list = usePrecons(api)
-  const play = usePlayPrecon(games)
+  const quick = useQuickPlay({ games, precons: api })
+  const play = (precon: PreconListItem, opener: HTMLElement | null): void =>
+    quick.play({ id: `precon:${precon.code}`, name: precon.name, format: precon.format }, opener)
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const favourites = useFavourites(favouritesSource, signedIn)
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
@@ -88,7 +89,6 @@ export function PreconsPage({
     () => sortPrecons(filterPrecons(precons, filters), sort, favourites.codes),
     [precons, filters, sort, favourites.codes],
   )
-  const { asking, failure } = play
 
   const openDetails = (precon: PreconListItem, opener: HTMLElement | null): void =>
     setDetails({ precon, opener, open: true })
@@ -137,9 +137,7 @@ export function PreconsPage({
           rows={rows}
           label={PRECON_SORT_CAPTION[sort]}
           onDetails={openDetails}
-          onPlay={(precon, opener) => play.start(precon, opener)}
-          playing={play.playing}
-          busy={play.busy}
+          onPlay={play}
           favourites={signedIn ? favourites : undefined}
         />
       </div>
@@ -158,7 +156,7 @@ export function PreconsPage({
             {list.state.status === 'ready' ? countLine(rows.length, precons.length) : ''}
           </p>
         </div>
-        <p className="text-base text-muted-foreground">
+        <p className="text-base text-muted-foreground max-sm:hidden">
           Ready-made decks. Pick one and play: nothing to import, and the check says which cards the game
           plays by hand.
         </p>
@@ -183,32 +181,6 @@ export function PreconsPage({
           <AlertDescription>{favourites.problem}</AlertDescription>
           <div className="col-start-2 mt-2">
             <Button type="button" variant="outline" size="sm" onClick={favourites.clearProblem}>
-              Dismiss
-            </Button>
-          </div>
-        </Alert>
-      )}
-
-      {failure === null ? null : (
-        <Alert variant="destructive" data-slot="play-failure">
-          <CircleAlertIcon aria-hidden="true" />
-          <AlertTitle>{`Could not start a game with ${failure.precon.name}`}</AlertTitle>
-          <AlertDescription>{failure.text}</AlertDescription>
-          <div className="col-start-2 mt-2 flex flex-wrap gap-2">
-            {failure.blocked ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={(event) => {
-                  openDetails(failure.precon, event.currentTarget)
-                  play.dismiss()
-                }}
-              >
-                Show why
-              </Button>
-            ) : null}
-            <Button type="button" variant="outline" size="sm" onClick={play.dismiss}>
               Dismiss
             </Button>
           </div>
@@ -240,26 +212,12 @@ export function PreconsPage({
           returnFocus={() => (details.opener?.isConnected === true ? details.opener : null)}
           onPlay={() => {
             setDetails((was) => (was === null ? null : { ...was, open: false }))
-            play.start(details.precon, details.opener)
+            play(details.precon, details.opener)
           }}
-          playing={play.playing === details.precon.code}
-          busy={play.busy}
         />
       )}
 
-      {asking === null ? null : (
-        <GuestJoinDialog
-          title={`Play ${asking.precon.name}`}
-          submitLabel="Play"
-          open={asking.open}
-          pending={play.busy}
-          failure={play.dialogFailure}
-          returnFocus={() => (asking.opener?.isConnected === true ? asking.opener : null)}
-          onSubmit={play.submit}
-          onCancel={play.cancel}
-          onClosed={play.closed}
-        />
-      )}
+      {quick.dialog}
     </PageShell>
   )
 }

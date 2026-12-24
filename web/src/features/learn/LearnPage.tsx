@@ -14,6 +14,7 @@ import { useStore } from 'zustand'
 import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
 import { LexiconDialog } from '@/features/table/lexicon/LexiconDialog'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn } from '@/lib/utils'
@@ -166,13 +167,15 @@ function TutorialRow({
 }
 
 /**
- * `/learn`: the course of seven lessons as a numbered path whose next lesson is the one primary button, then the app's
+ * `/learn`: the course of seven lessons as a numbered path whose next lesson is the one primary button (a first
+ * real game once every lesson is done), then the app's
  * tutorials (the page tours and the manual panel). Done marks are kept in this browser. A lesson starts its own
  * scripted game against the practice bot and opens it; a page tour opens its first page.
  */
 export function LearnPage({ api = sharedApi }: LearnPageProps) {
   usePageTitle('Learn')
   const navigate = useNavigate()
+  const { play, dialog } = useQuickPlay()
   const done = useStore(doneStore, (state) => state.done)
   const [starting, setStarting] = useState<TutorialId | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
@@ -203,8 +206,7 @@ export function LearnPage({ api = sharedApi }: LearnPageProps) {
 
   const finished = COURSE.filter((lesson) => done.includes(lesson.id)).length
   const next = COURSE.find((lesson) => !done.includes(lesson.id)) ?? null
-  const primary =
-    next === null ? 'Replay from the start' : finished === 0 ? 'Start' : `Continue: ${next.title}`
+  const primary = next === null ? 'Quick game' : finished === 0 ? 'Start' : `Continue: ${next.title}`
   const busy = starting !== null
   return (
     <PageShell width="wide" className="flex flex-col gap-5 sm:py-6">
@@ -222,7 +224,7 @@ export function LearnPage({ api = sharedApi }: LearnPageProps) {
           type="button"
           data-slot="learn-next"
           disabled={busy}
-          onClick={() => void open((next ?? COURSE[0] ?? { id: 'seat' as const }).id)}
+          onClick={(event) => (next === null ? play(null, event.currentTarget) : void open(next.id))}
         >
           {starting !== null && starting !== 'manual' ? 'Starting…' : primary}
         </Button>
@@ -270,6 +272,7 @@ export function LearnPage({ api = sharedApi }: LearnPageProps) {
         </ul>
       </section>
       <LexiconDialog />
+      {dialog}
     </PageShell>
   )
 }

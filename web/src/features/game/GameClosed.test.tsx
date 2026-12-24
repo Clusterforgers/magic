@@ -12,7 +12,7 @@ describe('a game the host closed', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'The host closed this game.' })).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Nobody can join it any more')
     expect(screen.getByRole('link', { name: 'Back to Play' })).toHaveAttribute('href', '/')
-    expect(screen.getByRole('link', { name: 'Create a game' })).toHaveAttribute('href', '/new')
+    expect(screen.getByRole('link', { name: 'Create game' })).toHaveAttribute('href', '/new')
     expect(screen.queryByRole('heading', { name: 'Waiting for players' })).toBeNull()
     expect(document.title).toMatch(/Game closed/)
   })

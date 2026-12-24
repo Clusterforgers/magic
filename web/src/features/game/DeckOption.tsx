@@ -70,7 +70,7 @@ export function DeckOption({
       onKeyDown={press}
       className={cn(
         'flex min-w-0 cursor-pointer items-center gap-3 rounded-lg border bg-card p-2 pr-3 transition-colors duration-fast ease-out hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2',
-        selected && 'border-primary bg-primary/8 hover:bg-primary/12',
+        selected && 'border-primary ring-1 ring-primary',
       )}
     >
       <DeckPictures entry={entry} fallback={fallback} />

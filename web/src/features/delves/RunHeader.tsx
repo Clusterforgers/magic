@@ -229,6 +229,7 @@ export function RunHeader({ view, content }: { view: DelveView; content: DelveCo
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-sm max-sm:shrink-0">
           <span
+            role="img"
             className={cn('inline-flex items-center gap-1 font-medium', folds)}
             aria-label={heatWords(run.heat)}
             title={`${heatWords(run.heat)}. Each later boss is harder than the one before.`}

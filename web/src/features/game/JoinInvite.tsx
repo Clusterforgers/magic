@@ -4,6 +4,17 @@ import { CopyButton } from '@/components/CopyButton'
 import { loadInvites } from '@/lib/invites'
 import { codeText, joinLinkUrl } from '@/lib/joinCode'
 
+/** The host's first job in a new lobby, beside its heading: one press copies the invite link. Nothing without a code. */
+export function CopyInvite({ game }: { game: string }) {
+  const [code] = useState(() => loadInvites(game)?.code)
+  if (code === undefined) return null
+  return (
+    <CopyButton text={joinLinkUrl(window.location.origin, code)} label="Copy invite link">
+      Copy invite link
+    </CopyButton>
+  )
+}
+
 /**
  * The host's way to bring friends in: the invite link and the join code, each with a copy button. The server shows
  * the code once, so it comes from this tab's `sessionStorage`; a tab that does not have it says so instead.
@@ -46,7 +57,7 @@ export function JoinInvite({ game }: { game: string }) {
             </a>
           </dd>
           <dd>
-            <CopyButton text={link} label="Copy invite link">
+            <CopyButton text={link} label="Copy link">
               Copy
             </CopyButton>
           </dd>

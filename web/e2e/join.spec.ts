@@ -144,7 +144,7 @@ test('a code no game has ends in one sentence with the ways on, and a link with 
   await expect(page.getByText('ABCD-2345', { exact: true })).toBeVisible()
   const miss = await missCode(page)
   await expect(main.getByRole('link', { name: 'Play' })).toBeFocused()
-  await expect(main.getByRole('link', { name: 'Create a game' })).toBeVisible()
+  await expect(main.getByRole('link', { name: 'Create game' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Join game' })).toHaveCount(0)
   expect(joins).toHaveLength(1)
   // The page that is resized gets the server's own answer again: a second miss would spend the address's budget.
@@ -153,7 +153,7 @@ test('a code no game has ends in one sentence with the ways on, and a link with 
     await other.route('**/api/join', (route) => route.fulfill(replay))
     await missCode(other)
   })
-  await main.getByRole('link', { name: 'Create a game' }).click()
+  await main.getByRole('link', { name: 'Create game' }).click()
   await expect(page.getByRole('heading', { name: 'Create a game' })).toBeVisible()
 
   // A link that was cut off holds no code: said at once, with no request.

@@ -420,7 +420,7 @@ describe('one column and two', () => {
     await open()
     await screen.findByRole('option', { name: /Atraxa Superfriends/ })
     const pane = must(document.querySelector('[data-slot="deck-pane"]'))
-    expect(pane).toHaveClass('self-start', 'max-h-[70dvh]', 'overflow-y-auto')
+    expect(pane).toHaveClass('self-start', 'max-h-full', 'overflow-y-auto')
   })
 
   it('opens the preview as a dialog from a row on a narrow page, and takes the deck from it', async () => {

@@ -56,7 +56,7 @@ type User = ReturnType<typeof userEvent.setup>
 const joinButton = () => screen.getByRole('button', { name: 'Join game' })
 const nameField = () => screen.getByLabelText('Your name')
 const playLink = () => screen.getByRole('link', { name: 'Play' })
-const createLink = () => screen.getByRole('link', { name: 'Create a game' })
+const createLink = () => screen.getByRole('link', { name: 'Create game' })
 const stub = () => screen.getByTestId('game-stub')
 const codeShown = () => document.querySelector('[data-slot="join-code"]')
 

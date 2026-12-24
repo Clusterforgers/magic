@@ -163,6 +163,7 @@ function readGame(item: unknown): MyGame | null {
   if (item.result !== null && !isGameResult(item.result)) return null
   if (item.reason !== null && !isText(item.reason)) return null
   if (item.team !== undefined && !isCount(item.team)) return null
+  if (item.deck !== undefined && !isText(item.deck)) return null
   const others: MyGameSeat[] = []
   for (const entry of item.others) {
     const seat = readSeat(entry)
@@ -179,6 +180,7 @@ function readGame(item: unknown): MyGame | null {
     result: item.result,
     reason: item.reason,
     ...(isCount(item.team) ? { team: item.team } : {}),
+    ...(isText(item.deck) ? { deck: item.deck } : {}),
   }
 }
 

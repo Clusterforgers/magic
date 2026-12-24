@@ -72,6 +72,14 @@ describe('/', () => {
   })
 })
 
+describe('an address without a page', () => {
+  it.each(['/nothing', '/decks/a/b/c', '/dev/nothing'])('%s says so and leads back to Play', async (url) => {
+    await visit(url)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to Play' })).toHaveAttribute('href', '/')
+  })
+})
+
 describe('/new', () => {
   it('is the create-game page inside the app shell', async () => {
     await visit('/new')

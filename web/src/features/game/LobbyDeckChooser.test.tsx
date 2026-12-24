@@ -1,7 +1,7 @@
 // Goal: a player chooses the deck of their own seat in the lobby until they are Ready: a guest among the demo decks, a signed-in player among the stored decks too (each with its check state, a blocked one shown with its reason and not pressable); a choice goes out with the seat's token, shows its pending state with every other control waiting, says the result as name, format and manual cards, and on every kind of failure puts the old choice back with the reason in words (a refused deck lists its issues); a seat without a deck says so and cannot press Ready, which opens when the roster shows a deck, and the chooser locks while the seat is ready.
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createAuthStore } from '@/features/auth/store'
 import { deckIn, deckView, legalityIssue, lineOf, reportCard, reportOf } from '@/features/decks/fakeDecks'
 import { startAccounts } from '@/test-utils/accountsServer'
@@ -454,6 +454,19 @@ describe('Ready needs a deck', () => {
     expect(document.querySelector('[data-slot="lobby-summary"]')).toHaveTextContent(
       '0 of 2 ready, waiting for you to choose a deck and Bo to press Ready',
     )
+  })
+
+  it('leads to the decks with one press, until the seat has one', async () => {
+    // jsdom has no layout, so it has no `scrollIntoView` either.
+    const scrolled = vi.fn()
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scrolled, configurable: true })
+    const h = await openChooser()
+    await h.user.click(screen.getByRole('button', { name: 'Choose a deck' }))
+    expect(scrolled).toHaveBeenCalledOnce()
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+    expect(screen.getByRole('heading', { name: 'Your deck' })).toHaveFocus()
+    h.deliver(lobbyMessage(WITH_DECK))
+    expect(screen.queryByRole('button', { name: 'Choose a deck' })).toBeNull()
   })
 
   it('opens Ready when the roster shows the seat’s deck, and locks the chooser once the seat is ready', async () => {

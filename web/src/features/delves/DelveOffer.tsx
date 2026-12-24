@@ -519,7 +519,7 @@ export function DelveOffer({
                   <div
                     className={cn(
                       'grid aspect-[5/7] place-items-center rounded-xl border-2 border-delve bg-surface shadow-e1',
-                      sold && 'opacity-60',
+                      sold && 'opacity-65',
                     )}
                   >
                     <CrownIcon aria-hidden="true" className="size-12 text-delve" />
@@ -572,7 +572,7 @@ export function DelveOffer({
             const short = gold < item.Relic.price
             return (
               <li key={item.Relic.id} data-slot="shop-offer" className="flex flex-col gap-2">
-                <CustomCardFrame card={relic} className={cn('flex-1', item.Relic.sold && 'opacity-60')} />
+                <CustomCardFrame card={relic} className={cn('flex-1', item.Relic.sold && 'opacity-65')} />
                 <Button
                   size="sm"
                   variant="outline"

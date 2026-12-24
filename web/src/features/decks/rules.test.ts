@@ -1,4 +1,4 @@
-// Goal: the name and list checks accept what the server accepts (a name of 1 to 100 characters without control or invisible characters; a list of at most 100,000 characters and 1,000 lines) and say plainly what is wrong with the rest; their limits are the constants of the Rust protocol crate.
+// Goal: the name and list checks accept what the server accepts (a name of 1 to 100 characters without control or invisible characters; a list of at most 100,000 characters and 1,000 lines) and say plainly what is wrong with the rest; their limits are the constants of the Rust protocol crate; a misspelled card is replaced on the lines that name it and nowhere else.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -12,6 +12,7 @@ import {
   nameFromCommanders,
   nameFromFile,
   nameProblem,
+  replaceCardName,
 } from './rules'
 
 describe('the limits', () => {
@@ -143,5 +144,28 @@ describe('nameFromFile', () => {
     [`${'n'.repeat(150)}.txt`, 'n'.repeat(MAX_DECK_NAME_CHARS)],
   ])('suggests the name of %j as %j', (file, name) => {
     expect(nameFromFile(file)).toBe(name)
+  })
+})
+
+describe('replaceCardName', () => {
+  it.each([
+    ['2 Bolt', '2 Fixed'],
+    ['Bolt', 'Fixed'],
+    ['4x Bolt', '4x Fixed'],
+    ['SB: 1 Bolt', 'SB: 1 Fixed'],
+    ['1 Bolt (M10) 146', '1 Fixed (M10) 146'],
+    ['1 Bolt *CMDR*\r\n1 Bolt', '1 Fixed *CMDR*\r\n1 Fixed'],
+    ['"2","Bolt","M10"', '"2","Fixed","M10"'],
+    ['<Cards Quantity="2" Name="Bolt" />', '<Cards Quantity="2" Name="Fixed" />'],
+  ])('replaces the name in %j', (text, next) => {
+    expect(replaceCardName(text, 'Bolt', 'Fixed')).toBe(next)
+  })
+
+  it.each(['1 Lightning Bolt', '1 Bolt Bend', '1 Bolts', '// Bolt, too'])('leaves %j alone', (text) => {
+    expect(replaceCardName(text, 'Bolt', 'Fixed')).toBeNull()
+  })
+
+  it('takes marks of a pattern in either name as letters', () => {
+    expect(replaceCardName('1 Who? (A+B)', 'Who? (A+B)', '$& $1')).toBe('1 $& $1')
   })
 })

@@ -169,7 +169,7 @@ export function ConnectionNotice({
         ) : null}
         {connection.kind === 'closed' ? (
           <Link to="/new" className={buttonVariants({ variant: 'outline' })}>
-            Create a game
+            Create game
           </Link>
         ) : null}
       </div>

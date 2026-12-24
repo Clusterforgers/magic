@@ -44,10 +44,12 @@ export const openLabel = (game: LobbyGame): string => `Open your seat in ${game.
 export const joinLabel = (game: LobbyGame): string =>
   `Join ${game.host}'s game, ${game.filled} of ${game.total} seats`
 
-/** The polite count line: "3 open games", "1 open game", and "2 of 12 open games" while a filter hides some. */
-export function openGamesText(shown: number, all: number): string {
-  const noun = all === 1 ? 'open game' : 'open games'
-  return shown === all ? `${all} ${noun}` : `${shown} of ${all} ${noun}`
+/** The count beside the heading, "3" or "2 of 12" while a filter hides some, and the noun a screen reader adds. */
+export function openGamesCount(shown: number, all: number): { count: string; noun: string } {
+  return {
+    count: shown === all ? `${all}` : `${shown} of ${all}`,
+    noun: all === 1 ? 'open game' : 'open games',
+  }
 }
 
 /** The filters above the list: an exact seat count, one format, and whether full games are hidden. */

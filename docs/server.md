@@ -122,7 +122,7 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 
 - `seats.user_id` is unique per game. A signed-in create binds seat 0 to the creator and the first signed-in join through an unbound seat's link binds that seat. One guarded `UPDATE` decides (`Registry::bind_seat`), so a bound seat never changes hands; a failed binding is logged and never stops the join. Old links keep working, and another account using a bound seat's token plays like a guest.
 - `GET /ws/{game}` answers, after the origin check, 404 for a non-id, 503 `accounts_unavailable`, 401 `unauthenticated`, then one 404 for an unknown game and for a game the user holds no seat in.
-- `GET /api/me/games` lists the user's `lobby`, `running`, `finished` and `failed` games, newest first, at most 100, with each seat's `team` so a team's win reads as won for each member. A failed game shows its `failure_reason` to its seat holders only.
+- `GET /api/me/games` lists the user's `lobby`, `running`, `finished` and `failed` games, newest first, at most 100, with each seat's `team` so a team's win reads as won for each member, and the name of the user's own `deck` (a deck drawn at random or a built-in one only once the game has started). A failed game shows its `failure_reason` to its seat holders only.
 - `DELETE /api/me/games/{id}` hides a failed game from the user's list (204) by marking their seat `hidden`; anything else is 404.
 
 ## Open games

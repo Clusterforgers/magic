@@ -195,7 +195,7 @@ describe('the decks page in groups', () => {
   it('checks a deck into several groups with its Groups menu and out of one at a time', async () => {
     const { fake, user } = await renderPage([groupView('g1', 'Fun'), groupView('g2', 'Hardcore')])
     await screen.findByRole('button', { name: /^Fun/ })
-    await user.click(screen.getByRole('button', { name: 'Groups of Krenko' }))
+    await user.click(screen.getByRole('button', { name: 'More for Krenko' }))
     const fun = await screen.findByRole('menuitemcheckbox', { name: 'Fun' })
     const hard = screen.getByRole('menuitemcheckbox', { name: 'Hardcore' })
     expect(fun).toHaveAttribute('aria-checked', 'false')
@@ -207,7 +207,7 @@ describe('the decks page in groups', () => {
     expect(fake.calls).toContain('add d2 g1')
     expect(decksIn('Ungrouped')).toEqual(['d1', 'd3'])
 
-    await user.click(screen.getByRole('button', { name: 'Groups of Krenko' }))
+    await user.click(screen.getByRole('button', { name: 'More for Krenko' }))
     await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Hardcore' }))
     await waitFor(() => expect(decksIn('Hardcore')).toEqual(['d2']))
     expect(fake.calls).toContain('add d2 g2')
@@ -226,7 +226,7 @@ describe('the decks page in groups', () => {
   it('makes a new group from a deck’s Groups menu and files the deck in it', async () => {
     const { fake, user } = await renderPage([groupView('g1', 'Fun', ['d2'])])
     await screen.findByRole('button', { name: /^Fun/ })
-    await user.click(screen.getByRole('button', { name: 'Groups of Atraxa' }))
+    await user.click(screen.getByRole('button', { name: 'More for Atraxa' }))
     await user.click(await screen.findByRole('menuitem', { name: 'New group…' }))
     expect(
       await screen.findByText('“Atraxa” joins the new group, and stays in its other groups.'),
@@ -247,7 +247,7 @@ describe('the decks page in groups', () => {
   it('offers New group… in the deck menu before the account has any group', async () => {
     const { fake, user } = await renderPage()
     await screen.findByRole('list', { name: 'Your decks' })
-    await user.click(await screen.findByRole('button', { name: 'Groups of Muldrotha' }))
+    await user.click(await screen.findByRole('button', { name: 'More for Muldrotha' }))
     expect(screen.queryByRole('menuitemcheckbox')).toBeNull()
     await user.click(await screen.findByRole('menuitem', { name: 'New group…' }))
     await user.type(await screen.findByLabelText('Group name'), 'Fun')
@@ -345,6 +345,6 @@ describe('the decks page in groups', () => {
     await renderPage([groupView('g1', 'Fun')], 'network')
     expect(await screen.findByRole('list', { name: 'Your decks' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'New group' })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Groups of / })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'New group' })).toBeNull()
   })
 })

@@ -61,7 +61,7 @@ function DeadEnd({ title, children }: { title: string; children: ReactNode }) {
           Play
         </Link>
         <Link to="/new" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
-          Create a game
+          Create game
         </Link>
       </div>
     </>
@@ -171,7 +171,7 @@ export interface JoinCodePageProps {
  * `/join/$code`: where an invite link leads. It shows the code in its normal form and one Join button; a guest also
  * gives a name here, and a signed-in visitor joins as the account. A code that cannot be one is said so without asking
  * the server. A code no open game has, or a game that is full or started, ends in a sentence and the way back to Play or
- * to Create a game; a failure that sending again could mend stays on the form.
+ * to Create game; a failure that sending again could mend stays on the form.
  */
 export function JoinCodePage({ code, api = sharedApi }: JoinCodePageProps) {
   usePageTitle('Join a game')

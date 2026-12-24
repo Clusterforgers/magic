@@ -23,6 +23,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** The count beside the heading, with the words a screen reader adds. */
+const gameCount = () => screen.getAllByRole('status').find((node) => node.tagName === 'P')
 const user = () => userEvent.setup({ delay: null })
 
 async function open(lobbies: FakeLobbies) {
@@ -60,7 +62,7 @@ describe('polling', () => {
     const bo = row('g2')
     lobbies.set([lobbyRow({ game: 'g0', host: 'Zed' }), ...three])
     await settle(POLL_MS)
-    expect(screen.getByText('4 open games')).toBeInTheDocument()
+    expect(gameCount()).toHaveTextContent('4 open games')
     expect(row('g0')).not.toBeNull()
     expect(row('g2')).toBe(bo)
   })
@@ -81,7 +83,7 @@ describe('polling', () => {
     })
     await settle()
     expect(lobbies.listLobbies).toHaveBeenCalledTimes(2)
-    expect(screen.getByText('2 open games')).toBeInTheDocument()
+    expect(gameCount()).toHaveTextContent('2 open games')
   })
 })
 

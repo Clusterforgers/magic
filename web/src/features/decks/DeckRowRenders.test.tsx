@@ -37,7 +37,8 @@ describe('a list of 40 decks', () => {
     await app.user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 
-    await app.user.click(screen.getByRole('button', { name: 'Delete Deck 3' }))
+    await app.user.click(screen.getByRole('button', { name: 'More for Deck 3' }))
+    await app.user.click(await screen.findByRole('menuitem', { name: 'Delete…' }))
     expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
     await app.user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())

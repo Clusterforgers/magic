@@ -363,10 +363,12 @@ The seat does by hand what the engine does not run, from one persistent panel la
 
 ## Game browser and lobby
 
-`/` is Play: open games, Create game and Join with a code; `/new` creates, `/join/$code` is the invite, My games lists one's games. Private lobbies are hidden and joined by code, as in Steamworks and Unity lobbies.
+`/` is Play: Quick game, Create game, Join with a code and the open games; `/new` creates, `/join/$code` is the invite, My games lists one's games. Private lobbies are hidden and joined by code, as in Steamworks and Unity lobbies.
 
+- A deck reaches the table in two presses from wherever it is shown: Play, then Start game. The dialog keeps the last answers, and a game against bots starts without a stop in the lobby.
+- One filled button per screen for what most players came for; the same act has the same name everywhere (Quick game, Create game, Import deck, Play). The main act of a row or an empty list is a `row` button: brass line and words on a faint brass ground (5.7:1 or more in both themes), stronger than the outlined ones beside it; disabled it loses the brass.
 - Each open game is a card: the seats' commanders as art crops in seat colours, host, format, "2 of 4" seats, age, and Join as its one primary button; a full game dims.
-- States: skeleton after 300 ms; empty ("No open games. Create one, or join with a code."); an error with Retry, stale rows kept and dimmed. The list polls every 5 s while visible.
+- States: skeleton after 300 ms; empty ("No open games. Play against bots now, create a game for friends, or join with a code."); an error with Retry, stale rows kept and dimmed. The list polls every 5 s while visible.
 - Join: a guest gives a name, a signed-in user joins in one click; the deck is chosen in the lobby.
 - Create: 2 to 256 seats, name, deck, Visibility with its consequence, Game mode (Free-for-all, Two-Headed Giant, Teams); a count the mode cannot play blocks Create with the reason.
 - Lobby teams: each seat row carries its team's edge and label; a change takes every Ready back.

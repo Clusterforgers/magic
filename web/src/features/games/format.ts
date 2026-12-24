@@ -48,6 +48,9 @@ export function resultText(game: MyGame): string | null {
   return `${other === undefined ? `Seat ${winner + 1}` : playerLabel(other)} won`
 }
 
+/** ", playing Krenko" after a game's words, so two games against the same players are told apart; empty before a deck is chosen. */
+const withDeck = (game: MyGame): string => (game.deck === undefined ? '' : `, playing ${game.deck}`)
+
 /** The label of a game's state; the colour of its badge never carries the meaning alone. */
 export const STATUS_LABEL: Record<MyGame['status'], string> = {
   lobby: 'Lobby',
@@ -63,24 +66,39 @@ export const gamesText = (count: number): string =>
 /** What a Continue link is called for a screen reader: the visible word, then which game. */
 export function continueLabel(game: MyGame): string {
   const others = othersText(game)
-  return others === '' ? 'Continue your game' : `Continue your game with ${others}`
+  return `Continue your game${others === '' ? '' : ` with ${others}`}${withDeck(game)}`
 }
 
 /** What the Play page's link into one of the user's games says: "Continue your game with Bo", "Back to your lobby". */
 export function continueText(game: MyGame): string {
   const others = othersText(game)
   const what = game.status === 'lobby' ? 'Back to your lobby' : 'Continue your game'
-  return others === '' ? what : `${what} with ${others}`
+  return `${what}${others === '' ? '' : ` with ${others}`}${withDeck(game)}`
 }
 
 /** What a Replay link is called for a screen reader: the visible word, then which game. */
 export function replayLabel(game: MyGame): string {
   const others = othersText(game)
-  return others === '' ? 'Replay your game' : `Replay your game with ${others}`
+  return `Replay your game${others === '' ? '' : ` with ${others}`}${withDeck(game)}`
 }
 
 /** What a Remove button is called for a screen reader: the visible word, then which game. */
 export function removeLabel(game: MyGame): string {
   const others = othersText(game)
   return others === '' ? 'Remove your failed game' : `Remove your failed game with ${others}`
+}
+
+/** The fewest games that get a search: fewer are seen at a glance. */
+export const FIND_FROM_GAMES = 8
+
+/** The games that hold every word of `query` among their players, own deck, state and result, in the order they came. */
+export function findGames(games: readonly MyGame[], query: string): readonly MyGame[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return games
+  return games.filter((game) => {
+    const text = [othersText(game), game.deck ?? '', STATUS_LABEL[game.status], resultText(game) ?? '']
+      .join(' ')
+      .toLowerCase()
+    return words.every((word) => text.includes(word))
+  })
 }

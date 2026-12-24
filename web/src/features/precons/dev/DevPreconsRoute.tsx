@@ -55,7 +55,8 @@ const devFavorites = (): FavouritesApi => {
   }
 }
 
-const devGames = (refused: boolean): Pick<Api, 'createGame'> => ({
+const devGames = (refused: boolean): Pick<Api, 'createGame' | 'listDecks'> => ({
+  listDecks: () => Promise.resolve([]),
   createGame: () =>
     refused
       ? Promise.reject(new ApiError('unknown', 422, 'that deck cannot be played in this game'))
@@ -65,8 +66,7 @@ const devGames = (refused: boolean): Pick<Api, 'createGame'> => ({
 /**
  * `/dev/precons?view=list&account=1&play=refused`: the real precon page over a fixed list in memory, for looking at
  * it. `view` is `list` (every check state, long names, two commanders and none), `empty`, `loading` (the list never
- * arrives), `error` or `unavailable`; `account=1` makes this page a signed-in player, who plays in one click, where a
- * guest is asked for a name; `play=refused` ends every Play in the server's 422. A name opens the details of its
+ * arrives), `error` or `unavailable`; `account=1` makes this page a signed-in player, where a guest is asked for a name; `play=refused` ends every Play in the server's 422. A name opens the details of its
  * precon, whose cards are made up.
  */
 export function DevPreconsRoute() {

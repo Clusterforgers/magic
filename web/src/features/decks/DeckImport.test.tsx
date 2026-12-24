@@ -13,6 +13,7 @@ import {
   reportOf,
 } from './fakeDecks'
 import { MAX_IMPORT_FILE_BYTES, MAX_IMPORT_LINES } from './rules'
+import { jsonResponse } from '@/test-utils/fakeFetch'
 import { listed, renderDecks, requests } from './renderDecks'
 
 type App = Awaited<ReturnType<typeof renderDecks>>
@@ -213,6 +214,34 @@ describe('the review', () => {
     expect(missing).not.toHaveTextContent('Did you mean Bolt')
     const problems = within(form).getByText('1 line is no card entry').closest('[data-note]') as HTMLElement
     expect(problems).toHaveTextContent('Line 7: no count')
+  })
+
+  it('corrects a misspelled line with one press: the changed list is read again and the focus goes on', async () => {
+    const missing = {
+      name: 'Lightening Bolt',
+      count: 2,
+      zone: 'main' as const,
+      reason: 'unknown_card' as const,
+      message: 'no card has this name',
+      suggestions: [{ oracle_id: 'a', name: 'Lightning Bolt' }],
+    }
+    const app = await openImport({
+      override: {
+        import: (call) =>
+          jsonResponse(
+            200,
+            importResult({ unresolved: String(call.init?.body).includes('Lightening') ? [missing] : [] }),
+          ),
+      },
+    })
+    const form = await review(app, '2 Lightening Bolt\n20 Mountain')
+    await app.user.click(within(form).getByRole('button', { name: 'Use Lightning Bolt for Lightening Bolt' }))
+    await waitFor(() => expect(form.querySelector('[data-note="unresolved"]')).toBeNull())
+    expect(app.server.imports.map((sent) => sent.text)).toEqual([
+      '2 Lightening Bolt\n20 Mountain',
+      '2 Lightning Bolt\n20 Mountain',
+    ])
+    await waitFor(() => expect(nameField()).toHaveFocus())
   })
 
   it('says "1 line was" for a single line', async () => {

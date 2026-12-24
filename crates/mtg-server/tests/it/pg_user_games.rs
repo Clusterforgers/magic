@@ -1,4 +1,4 @@
-//! Goal: games and accounts meet correctly on Postgres: a signed-in creator owns seat 0, the first signed-in visitor of a seat link claims the seat and nobody can take a claimed seat or hold two in a game, guests and stale cookies play exactly as before, `/api/me/games` lists the user's lobbies, running and finished games newest first with the other seats, a bound seat is rejoined with the session alone (and refused to everyone else), a whole game is played through real sockets by a signed-in user who rejoins after a disconnect, and all of it survives a restart.
+//! Goal: games and accounts meet correctly on Postgres: a signed-in creator owns seat 0, the first signed-in visitor of a seat link claims the seat and nobody can take a claimed seat or hold two in a game, guests and stale cookies play exactly as before, `/api/me/games` lists the user's lobbies, running and finished games newest first with the other seats and the user's own deck, a bound seat is rejoined with the session alone (and refused to everyone else), a whole game is played through real sockets by a signed-in user who rejoins after a disconnect, and all of it survives a restart.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -416,6 +416,10 @@ async fn the_list_has_lobbies_running_and_finished_games_newest_first_with_the_o
     // Where the user sits, what the game is and what became of it.
     assert_eq!(listed1["seat"], 0);
     assert_eq!(listed1["name"], "Host");
+    // A built-in deck stands in for one not chosen yet, so a lobby does not name it.
+    assert_eq!(listed1.get("deck"), None);
+    assert_eq!(listed2["deck"], "Mono Green Stompers");
+    assert_eq!(listed3["deck"], "Mono Green Stompers");
     assert_eq!(listed1["status"], "lobby");
     assert_eq!(listed1["result"], Value::Null);
     assert_eq!(
@@ -456,14 +460,16 @@ async fn the_list_has_lobbies_running_and_finished_games_newest_first_with_the_o
     let bobs: Vec<&str> = bobs.iter().map(|g| g["game"].as_str().unwrap()).collect();
     assert_eq!(bobs, [g5.as_str(), g4.as_str(), g1.as_str()]);
 
-    // Every item has exactly the documented keys.
+    // Every item has exactly the documented keys; a lobby without a chosen deck leaves `deck` out.
     for game in &games {
+        assert_eq!(game.get("deck").is_none(), game["status"] == "lobby");
         let mut keys: Vec<&str> = game
             .as_object()
             .unwrap()
             .keys()
             .map(String::as_str)
             .collect();
+        keys.retain(|key| *key != "deck");
         keys.sort_unstable();
         assert_eq!(
             keys,
@@ -478,6 +484,35 @@ async fn the_list_has_lobbies_running_and_finished_games_newest_first_with_the_o
                 "status"
             ]
         );
+    }
+}
+
+#[sqlx::test(migrations = false)]
+async fn a_deck_drawn_at_random_is_named_once_its_game_has_started(pool: PgPool) {
+    let server = start(&pool).await;
+    let ann = register(server.addr, "Ann", PASSWORD).await;
+    let (game, _) = ann.create_game(server.addr, &host_game()).await;
+    pause().await;
+    sqlx::query(
+        r#"UPDATE games SET recipe = jsonb_set(recipe, '{decks,0,note}',
+           '{"name": "Random precon", "hidden": "Burn"}') WHERE id = $1::uuid"#,
+    )
+    .bind(&game)
+    .execute(&pool)
+    .await
+    .unwrap();
+    for (status, name) in [
+        ("lobby", "Random precon"),
+        ("running", "Burn"),
+        ("finished", "Burn"),
+    ] {
+        sqlx::query("UPDATE games SET status = $2 WHERE id = $1::uuid")
+            .bind(&game)
+            .bind(status)
+            .execute(&pool)
+            .await
+            .unwrap();
+        assert_eq!(ann.games(server.addr).await[0]["deck"], name, "{status}");
     }
 }
 

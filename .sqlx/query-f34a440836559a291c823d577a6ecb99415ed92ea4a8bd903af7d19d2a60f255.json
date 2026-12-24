@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT g.id, s.seat, g.status, g.result, g.failure_reason,\n                      g.recipe -> 'house_rules' -> 'teams' AS teams,\n                      to_char(g.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')\n                          AS \"created_at!\"\n               FROM seats s JOIN games g ON g.id = s.game_id\n               WHERE s.user_id = $1\n                 AND (g.status IN ('lobby', 'running', 'finished')\n                      OR (g.status = 'failed' AND NOT s.hidden))\n               ORDER BY g.created_at DESC, g.id DESC\n               LIMIT $2",
+  "query": "SELECT g.id, s.seat, g.status, g.result, g.failure_reason,\n                      g.recipe -> 'house_rules' -> 'teams' AS teams,\n                      CASE WHEN g.status = 'lobby' THEN g.recipe #>> ARRAY['decks', s.seat::text, 'note', 'name']\n                           ELSE COALESCE(g.recipe #>> ARRAY['decks', s.seat::text, 'note', 'hidden'],\n                                         g.recipe #>> ARRAY['decks', s.seat::text, 'note', 'name'])\n                      END AS deck,\n                      g.recipe -> 'decks' -> s.seat ->> 'id' AS built_in,\n                      to_char(g.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')\n                          AS \"created_at!\"\n               FROM seats s JOIN games g ON g.id = s.game_id\n               WHERE s.user_id = $1\n                 AND (g.status IN ('lobby', 'running', 'finished')\n                      OR (g.status = 'failed' AND NOT s.hidden))\n               ORDER BY g.created_at DESC, g.id DESC\n               LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -66,6 +66,18 @@
       },
       {
         "ordinal": 6,
+        "name": "deck",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "built_in",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
         "name": "created_at!",
         "type_info": "Text",
         "origin": "Expression"
@@ -84,8 +96,10 @@
       true,
       true,
       null,
+      null,
+      null,
       null
     ]
   },
-  "hash": "2ea5f3e9ae9e4ff2c21bcff4990935afbe8523f3b75c6687e8fed50d9f6265d8"
+  "hash": "f34a440836559a291c823d577a6ecb99415ed92ea4a8bd903af7d19d2a60f255"
 }

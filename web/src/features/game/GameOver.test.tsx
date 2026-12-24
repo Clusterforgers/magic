@@ -1,7 +1,7 @@
 // Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: a new game, the Play page and, for an account, My games.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { useIsFitWindow } from '@/components/appChrome'
@@ -279,10 +279,14 @@ describe('the ways on', () => {
     ).toEqual(['Create another game', 'Watch the replay', 'Back to Play', 'My games'])
   })
 
-  it('makes the new game the one primary button and the others outlined', async () => {
+  it('makes a quick game the one primary button and the others outlined', async () => {
     await renderInRouter(shown(endedGame({ result: 'Draw' })))
-    expect(screen.getByRole('link', { name: 'Create another game' })).toHaveClass('bg-primary')
-    expect(screen.getByRole('link', { name: 'Back to Play' })).not.toHaveClass('bg-primary')
+    const quick = screen.getByRole('button', { name: 'Quick game' })
+    expect(quick).toHaveClass('bg-primary')
+    for (const name of ['Create another game', 'Back to Play'])
+      expect(screen.getByRole('link', { name })).not.toHaveClass('bg-primary')
+    fireEvent.click(quick)
+    expect(await screen.findByRole('dialog', { name: 'Quick game' })).toBeInTheDocument()
   })
 })
 

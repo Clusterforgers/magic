@@ -57,6 +57,10 @@ export function toggleLetter(identity: readonly string[], letter: string): strin
 /** True when anything narrows the search: text or any filter (a mana value that is wrong does not count). */
 export const hasCriteria = (filters: SearchFilters): boolean => queryOf(filters) !== null
 
+/** How many of the filters under the box are set; the text does not count. */
+export const filtersSet = (filters: SearchFilters): number =>
+  [filters.identity.length > 0, filters.type, filters.manaValue, filters.format].filter(Boolean).length
+
 /** The request for `filters` at `page`, or null when there is nothing to search for. A wrong mana value is left out. */
 export function queryOf(filters: SearchFilters, page = 1): CardQuery | null {
   const text = filters.text.trim()
