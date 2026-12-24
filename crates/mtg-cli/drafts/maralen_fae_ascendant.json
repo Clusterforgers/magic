@@ -63,11 +63,12 @@
                     }
                   },
                   { "ExiledWith": "This" },
-                  "EnteredThisTurn"
+                  "ArrivedThisTurn"
                 ],
                 "from": "Exile",
                 "free": true,
-                "once": true
+                "once": true,
+                "any_turn": true
               }
             }
           }

@@ -15,7 +15,7 @@ export interface EventContext {
 }
 
 /** The question of a flip an option answered: the call of the coin or which of two coins to keep (Krark's Thumb). */
-export type CoinAnswer = 'call' | 'keep'
+export type CoinAnswer = 'call' | 'keep' | 'keepSide'
 
 /** How far after an activation its ability goes on the stack (costs are paid in between). */
 const LOOKAHEAD = 24
@@ -85,6 +85,8 @@ function coinAnswer(events: readonly EventView[], index: number, player: number)
   if (after === null || typeof after === 'string' || !('CoinFlipped' in after)) return undefined
   if (after.CoinFlipped.player !== player) return undefined
   const at = index - first
+  // Nobody calls an uncalled coin: the only answer is the coin kept.
+  if (after.CoinFlipped.uncalled === true) return at === 0 ? 'keepSide' : undefined
   return at === 0 ? 'call' : at === 1 ? 'keep' : undefined
 }
 

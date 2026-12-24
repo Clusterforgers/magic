@@ -133,7 +133,7 @@ const R300_WHOLES: [(&str, &str); 31] = [
     ),
     // the_jolly_balloon_man
     (
-        r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap"],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":1,"toughness":1}},{"AddColors":["Red"]},{"AddType":"Creature"},{"AddSubtype":"Balloon"},{"AddKeyword":"Flying"},{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}]}}]}}]}}"#,
+        r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap"],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":1,"toughness":1}},{"AddColors":["Red"]},{"AddType":"Creature"},{"AddSubtype":"Balloon"},{"AddKeyword":"Flying"},{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}],"count":{"Count":[{"Is":{"Bound":"copy"}}]}}}]}}]}}"#,
         r"{1}, {T}: Create a token that's a copy of another target creature you control, except it's a 1/1 red Balloon creature in addition to its other colors and types and it has flying and haste. Sacrifice it at the beginning of the next end step. Activate only as a sorcery.",
     ),
     // thrull_wizard

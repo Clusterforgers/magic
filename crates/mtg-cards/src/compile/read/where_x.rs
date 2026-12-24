@@ -269,6 +269,15 @@ const COUNTS: [&str; 18] = [
     "ManaSymbols",
 ];
 
+/// Whether the data is a sacrifice of all it names ("sacrifice them"): its count is no amount the text says.
+fn sacrifices_all(map: &serde_json::Map<String, Value>) -> bool {
+    map.get("filter").is_some_and(|filter| {
+        let named = |only: &[Value]| matches!(only, [one] if one.get("Is").is_some());
+        filter.as_array().is_some_and(|only| named(only))
+            && map.get("count").and_then(|count| count.get("Count")) == Some(filter)
+    })
+}
+
 /// The counts in the data, each once; what a count holds is not searched.
 fn counts(value: &Value, found: &mut Vec<Value>) {
     match value {
@@ -294,6 +303,7 @@ fn counts(value: &Value, found: &mut Vec<Value>) {
                         .and_then(|count| count.get("Counters"))
                         .is_some_and(|counted| counted.get("on") == Some(&Value::from("This")))
             }) => {}
+        Value::Object(map) if sacrifices_all(map) => {}
         Value::Object(map) => map.values().for_each(|child| counts(child, found)),
         Value::Array(items) => items.iter().for_each(|child| counts(child, found)),
         _ => {}

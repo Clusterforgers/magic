@@ -75,7 +75,8 @@ pub(super) fn property(ctx: &Ctx, prop: &str) -> Tr<Vec<Value>> {
     let one = |value: Value| Ok(vec![value]);
     match prop {
         // Teams do not exist at our tables: a player's team is the player.
-        "YouCtrl" | "YourTeamCtrl" => return one(json!({"ControlledBy": "You"})),
+        "YouCtrl" => return one(json!({"ControlledBy": "You"})),
+        "YourTeamCtrl" => return one(json!({"ControlledBy": "YourTeam"})),
         "OppCtrl" => return one(json!({"ControlledBy": "Opponents"})),
         "YouDontCtrl" => return one(json!({"Not": {"ControlledBy": "You"}})),
         "YouOwn" => return one(json!({"OwnedBy": "You"})),

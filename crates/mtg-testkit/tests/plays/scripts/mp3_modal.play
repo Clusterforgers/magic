@@ -1,0 +1,360 @@
+=== Cryptic Command: two modes; the bounce target gone, no other target, so no card is drawn
+players 4
+bf 0 Island*4
+bf 1 Grizzly Bears; Plains
+hand 0 Cryptic Command
+hand 1 Swords to Plowshares
+do
+cast Cryptic Command
+refuse mode 1
+refuse mode 1,1
+mode 1,3
+target Grizzly Bears
+pass
+cast Swords to Plowshares > Grizzly Bears
+settle
+size hand 0 0
+=== Cryptic Command: one of two targets gone, the other still happens
+players 4
+bf 0 Island*4; Sol Ring
+bf 1 Mountain
+hand 0 Cryptic Command
+hand 1 Shock
+do
+pass
+cast Shock > p0
+pass
+pass
+pass
+cast Cryptic Command
+mode 0,1
+target stack:Shock | Mountain
+settle
+life 0 20
+zone hand 1 Mountain
+=== Cryptic Command taps creatures of each opponent, and draws
+players 4
+bf 0 Island*4; Hill Giant
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Cryptic Command
+do
+cast Cryptic Command
+mode 2,3
+settle
+tapped Grizzly Bears
+tapped Hill Giant@2
+untapped Hill Giant@0
+size hand 0 1
+=== Kolaghan's Command modes happen in the order written, whatever the order chosen
+players 4
+bf 0 Mountain*3; Swamp
+gy 0 Grizzly Bears
+bf 1 Sol Ring
+hand 0 Kolaghan's Command
+do
+cast Kolaghan's Command
+mode 1,0
+target gy:Grizzly Bears | p0
+resolve
+zone gy 0 Grizzly Bears; Kolaghan's Command
+=== Fiery Confluence with one mode three times
+players 4
+bf 0 Mountain*4
+bf 1 Hill Giant
+hand 0 Fiery Confluence
+do
+cast Fiery Confluence
+mode 0,0,0
+settle
+count 1 Hill Giant 0
+life 1 20
+=== Fiery Confluence with two modes, one twice
+players 4
+bf 0 Mountain*4
+bf 1 Sol Ring
+hand 0 Fiery Confluence
+do
+cast Fiery Confluence
+mode 1,1,2
+target Sol Ring
+settle
+count 1 Sol Ring 0
+life 1 16
+life 3 16
+life 0 20
+=== Mystic Confluence: two counters on one spell ask for three twice
+players 4
+bf 0 Island*5
+bf 1 Mountain*7
+hand 0 Mystic Confluence
+hand 1 Hill Giant
+do
+until 2.Main1
+cast Hill Giant
+pass
+pass
+pass
+cast Mystic Confluence
+mode 0,0,2
+target stack:Hill Giant | stack:Hill Giant
+settle
+ask yes-no 1
+y
+ask yes-no 1
+n
+settle
+size hand 0 1
+count 1 Hill Giant 0
+=== Archmage's Charm needs a spell for its first mode, and takes a small permanent for good
+players 4
+bf 0 Island*3
+bf 1 Sol Ring; Grizzly Bears
+hand 0 Archmage's Charm
+do
+cast Archmage's Charm
+refuse mode 0
+mode 2
+refuse target Grizzly Bears
+target Sol Ring
+settle
+count 0 Sol Ring 1
+=== Farewell: one or more, each mode once; an artifact creature goes with either
+players 4
+bf 0 Plains*6; Sol Ring; Glorious Anthem
+bf 1 Ornithopter; Grizzly Bears
+gy 2 Shock
+hand 0 Farewell
+do
+cast Farewell
+refuse mode -
+refuse mode 0,0
+mode 0,3
+settle
+count 0 Sol Ring 0
+count 1 Ornithopter 0
+count 1 Grizzly Bears 1
+count 0 Glorious Anthem 1
+size gy 2 0
+zone gy 0 Farewell
+=== Casualties of War: five modes, the ones with no legal target cannot be chosen
+players 4
+bf 0 Swamp*3; Forest*3
+bf 1 Ornithopter; Mountain
+hand 0 Casualties of War
+do
+cast Casualties of War
+refuse mode 2
+mode 0,1,3
+target Ornithopter | Ornithopter | Mountain
+settle
+count 1 Ornithopter 0
+count 1 Mountain 0
+=== Collective Brutality: a card discarded for each mode past the first
+players 4
+bf 0 Swamp*2
+bf 1 Grizzly Bears
+hand 0 Collective Brutality; Shock; Divination
+hand 1 Lightning Bolt; Forest
+do
+cast Collective Brutality
+mode 0,1,2
+cards Shock
+target p1 | Grizzly Bears | p2
+settle
+life 0 22
+life 2 18
+zone gy 1 Grizzly Bears; Lightning Bolt
+=== Collective Defiance: escalate, and two modes for one player
+players 4
+bf 0 Mountain*5
+bf 1 Hill Giant
+hand 0 Collective Defiance
+hand 1 Forest; Shock
+do
+cast Collective Defiance
+mode 0,1,2
+target p1 | Hill Giant | p1
+taps 0 5
+settle
+life 1 17
+count 1 Hill Giant 0
+size hand 1 2
+=== Collective Defiance: the escalate cost is reduced by a cost reduction for the spell's total
+players 4
+bf 0 Mountain*4; Ruby Medallion
+bf 1 Hill Giant
+hand 0 Collective Defiance
+do
+cast Collective Defiance
+mode 0,1,2
+target p1 | Hill Giant | p1
+taps 0 4
+=== Return the Favor: spree pays for each mode; both on one spell
+players 4
+bf 0 Mountain*5
+hand 0 Return the Favor; Shock
+do
+cast Shock > p1
+cast Return the Favor
+mode 0,1
+target stack:Shock | stack:Shock
+resolve
+y
+target p2
+settle
+target p3
+settle
+life 2 18
+life 3 18
+life 1 20
+=== Season of the Burrow: five pawprints
+players 4
+bf 0 Plains*5
+bf 1 Hill Giant
+gy 0 Grizzly Bears
+hand 0 Season of the Burrow
+do
+cast Season of the Burrow
+refuse mode 2,2
+mode 1,2
+target Hill Giant | gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+on Grizzly Bears indestructible 1
+size hand 1 1
+=== Shadrix Silverquill: two modes, each a different player
+players 4
+bf 0 Shadrix Silverquill
+do
+until Begin
+mode 0
+target p0 | p2
+settle
+count 0 Inkling 1
+size hand 2 1
+life 2 19
+=== Vindictive Lich: one or more modes, each a different player
+players 4
+bf 0 Vindictive Lich; Swamp*4
+bf 1 Hill Giant
+hand 0 Murder
+hand 2 Shock*3
+do
+cast Murder > Vindictive Lich
+resolve
+mode 0,1,2
+target p1
+refuse target p1
+target p2
+target p3
+settle
+cards Shock; Shock
+count 1 Hill Giant 0
+size hand 2 1
+life 3 15
+=== Demonic Pact: a mode chosen is not chosen again, and the last one loses the game
+players 2
+bf 0 Demonic Pact
+lib 0 Forest*20
+lib 1 Forest*20
+hand 1 Shock*3
+do
+until 3.Upkeep
+mode 0
+target p1
+settle
+life 0 24
+life 1 16
+until 5.Upkeep
+refuse mode 0
+mode 2
+until 7.Upkeep
+mode 1
+target p1
+settle
+cards Shock; Shock
+until 9.Upkeep
+mode 3
+settle
+left 0
+=== Tooth and Nail entwined does both, in order
+players 4
+bf 0 Forest*9
+lib 0 Colossal Dreadmaw; Hill Giant
+hand 0 Tooth and Nail
+do
+cast Tooth and Nail
+costs 0
+resolve
+cards Colossal Dreadmaw; Hill Giant
+settle
+cards Colossal Dreadmaw; Hill Giant
+settle
+count 0 Hill Giant 1
+count 0 Colossal Dreadmaw 1
+=== Sublime Epiphany: counter a spell and an ability and copy a creature
+players 4
+bf 0 Island*6; Mulldrifter
+bf 1 Hill Giant; Mountain
+hand 0 Sublime Epiphany
+hand 1 Shock
+do
+pass
+cast Shock > p0
+pass
+pass
+pass
+cast Sublime Epiphany
+mode 0,2,3,4
+target stack:Shock | Hill Giant | Mulldrifter | p2
+resolve
+settle
+count 0 Mulldrifter 2
+zone hand 1 Hill Giant
+size hand 2 1
+size hand 0 2
+=== Bow of Nylea: a modal activated ability with up to four targets
+players 4
+bf 0 Bow of Nylea; Forest*2
+gy 0 Shock; Hill Giant
+do
+act Bow of Nylea
+mode 3
+target gy:Shock; gy:Hill Giant
+resolve
+cards Shock; Hill Giant
+size gy 0 0
+=== Black Market Connections: three modes of a trigger, in order, each paid
+players 4
+bf 0 Black Market Connections
+do
+until 5.Main1
+mode 0,1,2
+settle
+count 0 Treasure 1
+count 0 Shapeshifter 1
+size hand 0 2
+life 0 14
+=== Akroma's Will without a commander is one mode only
+players 4
+bf 0 Plains*4; Hill Giant
+hand 0 Akroma's Will
+do
+cast Akroma's Will
+refuse mode 0,1
+mode 1
+settle
+is Hill Giant Lifelink
+=== Promise of Power entwined: the Demon counts the cards just drawn
+players 4
+bf 0 Swamp*9
+hand 0 Promise of Power
+lib 0 Forest*8
+do
+cast Promise of Power
+costs 0
+settle
+size hand 0 5
+life 0 15
+pt Demon 5/5

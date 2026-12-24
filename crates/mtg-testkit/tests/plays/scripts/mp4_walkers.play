@@ -1,0 +1,303 @@
+=== Ugin, the Spirit Dragon: -X exiles colored permanents of value X or less, X is at most the loyalty
+players 4
+bf 0 Ugin, the Spirit Dragon !l3; Memnite
+bf 1 Grizzly Bears; Bog Wraith; Forest
+do
+act Ugin, the Spirit Dragon#1
+num 2
+settle
+count 1 Grizzly Bears 0
+count 1 Bog Wraith 1
+count 0 Memnite 1
+on Ugin, the Spirit Dragon loyalty 1
+=== Liliana of the Veil: every player discards at once in turn order, empty hands do nothing
+players 4
+bf 0 Liliana of the Veil; Megrim
+hand 0 Forest
+hand 1 Swamp*2
+hand 3 Island
+do
+act Liliana of the Veil#0
+settle
+cards Swamp
+settle
+size hand 0 0
+size hand 1 1
+size hand 3 0
+life 1 18
+life 3 18
+life 2 20
+=== Liliana of the Veil: the last ability, the piles are mine to make, the player chooses
+players 4
+bf 0 Liliana of the Veil !l6
+bf 1 Forest*2; Memnite
+do
+act Liliana of the Veil#2 > p1
+settle
+cards Memnite; Forest
+settle
+opt 0
+settle
+count 1 Forest 1
+count 1 Memnite 0
+=== Karn Liberated: the hand's card is chosen by the target player, exiled with Karn
+players 4
+bf 0 Karn Liberated
+hand 1 Memnite; Forest
+do
+act Karn Liberated#0 > p1
+settle
+ask choose-cards 1
+cards Forest
+settle
+zone exile Forest
+on Karn Liberated loyalty 10
+=== Nicol Bolas, Dragon-God: has the abilities of an opponent's planeswalker and pays with its own loyalty
+players 4
+bf 0 Nicol Bolas, Dragon-God
+bf 1 Liliana of the Veil
+hand 0 Forest
+hand 1 Forest
+do
+act Nicol Bolas, Dragon-God#0
+settle
+zone gy 0 Forest
+zone gy 1 Forest
+=== Teferi, Temporal Archmage's emblem: loyalty abilities on another player's turn, once each turn
+players 4
+bf 0 Teferi, Temporal Archmage !l15
+lib 0 Forest*20
+do
+act Teferi, Temporal Archmage#2
+settle
+until 2.Main1
+pass
+pass
+pass
+act Teferi, Temporal Archmage#0
+settle
+cards Forest
+settle
+size hand 0 1
+cannot Teferi, Temporal Archmage#0
+until 3.Main1
+pass
+pass
+act Teferi, Temporal Archmage#0
+settle
+cards Forest
+settle
+on Teferi, Temporal Archmage loyalty 7
+=== Chandra, Awakened Inferno: each opponent's emblem is theirs and lasts after Chandra's controller leaves
+players 4
+bf 0 Chandra, Awakened Inferno
+do
+act Chandra, Awakened Inferno#1
+settle
+until 2.Upkeep
+settle
+life 1 19
+concede 0
+until 3.Draw
+life 2 19
+=== Gideon Jura: the creatures of the opponent's next turn attack Gideon if able
+players 4
+bf 0 Gideon Jura
+bf 1 Grizzly Bears
+do
+act Gideon Jura#0 > p1
+settle
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>Gideon Jura
+=== Gideon Jura as a creature: damage is prevented and no loyalty is lost
+players 4
+bf 0 Gideon Jura
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+act Gideon Jura#2
+settle
+is Gideon Jura Creature
+is Gideon Jura Planeswalker
+pass
+cast Lightning Bolt > Gideon Jura
+settle
+on Gideon Jura loyalty 6
+damaged Gideon Jura 0
+=== The Chain Veil: a second activation this turn, no life lost at the end step
+players 4
+bf 0 The Chain Veil; Forest*4; Domri Rade
+lib 0 Grizzly Bears; Forest*5
+do
+act Domri Rade#0
+settle
+cards -
+settle
+cannot Domri Rade
+act The Chain Veil
+settle
+can Domri Rade
+=== The Chain Veil: no loyalty ability activated costs 2 life
+players 4
+bf 0 The Chain Veil
+do
+until 1.End
+settle
+life 0 18
+=== Tezzeret the Seeker: X is chosen up to the loyalty, the artifact found has at most that value
+players 4
+bf 0 Tezzeret the Seeker
+lib 0 Memnite; Sol Ring; Forest
+do
+act Tezzeret the Seeker#1
+refuse num 5
+num 0
+settle
+cards Memnite
+settle
+count 0 Memnite 1
+on Tezzeret the Seeker loyalty 4
+=== Doubling Season: loyalty enters doubled, a loyalty cost adds no more
+players 4
+bf 0 Doubling Season; Forest; Mountain; Forest
+hand 0 Domri Rade
+lib 0 Forest*5
+do
+cast Domri Rade
+settle
+on Domri Rade loyalty 6
+act Domri Rade#0
+settle
+on Domri Rade loyalty 7
+=== Venser, the Sojourner: an owned permanent another controls comes back under my control
+players 4
+bf 0 Venser, the Sojourner; Grizzly Bears
+bf 1 Island*4
+hand 1 Control Magic
+at 2 1 Main1
+do
+cast Control Magic > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+until 5.Main1
+act Venser, the Sojourner#0 > Grizzly Bears
+settle
+until 5.End
+settle
+count 0 Grizzly Bears 1
+=== Ugin, the Ineffable: the card returns to its owner's hand as the token leaves
+players 4
+bf 0 Ugin, the Ineffable
+bf 1 Mountain
+hand 1 Lightning Bolt
+lib 0 Memnite; Forest*5
+do
+act Ugin, the Ineffable#1
+settle
+count 0 Spirit 1
+size hand 0 0
+pass
+cast Lightning Bolt > Spirit
+settle
+zone hand 0 Memnite
+=== Jace, the Mind Sculptor: the last ability shuffles the hand into an empty library
+players 4
+bf 0 Jace, the Mind Sculptor !l12
+hand 1 Forest*3
+lib 1 Island*5
+do
+act Jace, the Mind Sculptor#3 > p1
+settle
+size lib 1 3
+size hand 1 0
+=== Nissa, Steward of Elements: X loyalty, the counters read as it resolves
+players 4
+bf 0 Nissa, Steward of Elements !l3
+lib 0 Bog Wraith; Forest
+do
+act Nissa, Steward of Elements#1
+settle
+settle
+count 0 Bog Wraith 0
+size lib 0 2
+=== Kaya, Ghost Assassin: exiled itself, back at my next upkeep, a token does not return
+players 4
+bf 0 Kaya, Ghost Assassin
+bf 1 Grizzly Bears
+do
+act Kaya, Ghost Assassin#0 > -
+settle
+settle
+opt 0
+settle
+life 0 18
+zone exile Kaya, Ghost Assassin
+until 4.Main1
+zone exile Kaya, Ghost Assassin
+until 5.Main1
+count 0 Kaya, Ghost Assassin 1
+act Kaya, Ghost Assassin#1
+settle
+life 0 20
+life 1 18
+=== a planeswalker's loyalty ability cannot be activated twice though it left and came back is a new object
+players 4
+bf 0 Venser, the Sojourner; Plains; Domri Rade
+hand 0 Ephemerate
+lib 0 Forest*5
+do
+act Domri Rade#0
+settle
+cannot Domri Rade
+=== The Wandering Emperor: her loyalty abilities at instant speed in the turn she entered, no other planeswalker's
+players 4
+bf 0 Plains*4; Liliana of the Veil
+bf 1 Grizzly Bears
+hand 0 The Wandering Emperor
+hand 1 Forest
+hand 2 Forest
+do
+until 2.Att
+attack Grizzly Bears>0
+pass
+pass
+pass
+cast The Wandering Emperor
+settle
+pass
+pass
+pass
+cannot Liliana of the Veil
+act The Wandering Emperor#4 > Grizzly Bears
+settle
+zone exile Grizzly Bears
+life 0 22
+until 3.Main1
+pass
+pass
+cannot The Wandering Emperor
+=== Teferi, Master of Time: his abilities on any turn, once each turn, another planeswalker's not
+players 4
+bf 0 Teferi, Master of Time; Liliana of the Veil
+bf 1 Grizzly Bears
+hand 0 Forest*2
+lib 0 Island*9
+do
+act Teferi, Master of Time#1
+settle
+cards Forest
+settle
+until 2.Upkeep
+pass
+pass
+pass
+cannot Liliana of the Veil
+act Teferi, Master of Time#1
+settle
+cards Forest
+settle
+cannot Teferi, Master of Time
+size gy 0 2
+size hand 0 2

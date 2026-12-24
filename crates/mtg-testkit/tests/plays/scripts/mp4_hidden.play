@@ -1,0 +1,113 @@
+=== Evercoat Ursine: two cards hidden, one played for each hit, the other after the next
+players 4
+bf 0 Forest*5; Hellraiser Goblin
+hand 0 Evercoat Ursine
+lib 0 Colossal Dreadmaw; Forest; Forest; Grizzly Bears; Forest; Forest; Forest*4
+do
+cast Evercoat Ursine
+settle
+cards Colossal Dreadmaw
+settle
+cards Grizzly Bears
+settle
+until Att
+attack Evercoat Ursine>1; Hellraiser Goblin>1
+until Dmg
+settle
+cards Grizzly Bears
+y
+settle
+count 0 Grizzly Bears 1
+zone exile Colossal Dreadmaw
+=== Windbrisk Heights stolen by Annex: the new controller may look and play, the owner may not
+players 4
+bf 0 Plains*2
+hand 0 Windbrisk Heights
+lib 0 Colossal Dreadmaw; Forest*9
+bf 1 Island*4; Plains; Memnite*3
+hand 1 Annex
+do
+land Windbrisk Heights
+settle
+cards Colossal Dreadmaw
+settle
+until 2.Main1
+cast Annex > Windbrisk Heights
+settle
+until 6.Att
+attack Memnite>2; Memnite~1>2; Memnite~1>2
+settle
+until 6.Main2
+act Windbrisk Heights#2
+settle
+y
+settle
+count 1 Colossal Dreadmaw 1
+=== Regna: my team gained life once this turn, two Warriors
+players 4
+teams two_headed_giant
+bf 0 Regna, the Redeemer
+bf 1 Ajani's Pridemate; Soul Warden
+hand 0 Memnite
+do
+cast Memnite
+settle
+life 0 31
+until 1.End
+settle
+count 0 Warrior 2
+until 2.End
+settle
+count 0 Warrior 2
+=== Imperial Mask: a teammate gets a copy that makes no more
+players 4
+teams two_headed_giant
+bf 0 Plains*5
+hand 0 Imperial Mask
+do
+cast Imperial Mask
+settle
+count 0 Imperial Mask 1
+count 1 Imperial Mask 1
+count 2 Imperial Mask 0
+=== Pir: counters on a permanent of my team are one more
+players 4
+teams two_headed_giant
+bf 0 Pir, Imaginative Rascal; Forest*2
+bf 1 Grizzly Bears
+bf 2 Runeclaw Bear
+hand 0 Battlegrowth*2
+do
+cast Battlegrowth > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+cast Battlegrowth > Runeclaw Bear
+settle
+on Runeclaw Bear +1/+1 1
+=== Partner with: the target player searches, a player may decline
+players 4
+bf 0 Forest*3
+hand 0 Pir, Imaginative Rascal
+lib 0 Forest; Toothy, Imaginary Friend; Forest
+do
+cast Pir, Imaginative Rascal
+settle
+target p0
+settle
+y
+cards Toothy, Imaginary Friend
+settle
+zone hand 0 Toothy, Imaginary Friend
+=== Two-Headed Giant: the team loses together, a team's poison is 15 of both
+players 4
+teams two_headed_giant
+poison 2 9
+poison 3 5
+bf 0 Fynn, the Fangbearer
+do
+until Att
+attack Fynn, the Fangbearer>2
+until Dmg
+settle
+left 2
+left 3

@@ -37,7 +37,8 @@
                           "duration": "Forever"
                         }
                       }
-                    ]
+                    ],
+                    "heads": true
                   }
                 }
               ]

@@ -76,7 +76,7 @@ const OF_TARGET: &str =
 )]
 #[case::sacrificed_at_the_end_step(
     "Create a token that's a copy of target creature you control, except it has haste. Sacrifice it at the beginning of the next end step.",
-    r#"{"Spell":{TARGETS,"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}]}}]}}]}}"#
+    r#"{"Spell":{TARGETS,"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}],"count":{"Count":[{"Is":{"Bound":"copy"}}]}}}]}}]}}"#
 )]
 #[case::the_copies_are_exiled_too(
     "Create two tokens that are copies of target creature you control, except they have haste. Exile them at the beginning of the next end step.",

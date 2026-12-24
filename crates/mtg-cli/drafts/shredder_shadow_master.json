@@ -12,30 +12,47 @@
             "when": { "AttacksPlayer": { "what": ["This"], "at": "EachPlayer" } },
             "effects": [
               {
-                "RepeatEach": {
-                  "over": {
-                    "PlayersWhere": {
-                      "who": "Opponents",
-                      "test": { "Not": { "Among": "Defending" } }
-                    }
-                  },
-                  "as": "opp",
+                "Together": {
                   "effects": [
                     {
-                      "CreateToken": {
-                        "token": {
-                          "CopyOf": { "of": "This", "except": [{ "RemoveSupertype": "Legendary" }] }
+                      "RepeatEach": {
+                        "over": {
+                          "PlayersWhere": {
+                            "who": "Opponents",
+                            "test": { "Not": { "Among": "Defending" } }
+                          }
                         },
-                        "tapped": true,
-                        "attacking": true,
-                        "against": { "Bound": "opp" },
-                        "as": "token"
+                        "as": "opp",
+                        "effects": [
+                          {
+                            "CreateToken": {
+                              "token": {
+                                "CopyOf": {
+                                  "of": "This",
+                                  "except": [{ "RemoveSupertype": "Legendary" }]
+                                }
+                              },
+                              "tapped": true,
+                              "attacking": true,
+                              "against": { "Bound": "opp" },
+                              "as": "token"
+                            }
+                          },
+                          { "Bind": { "what": { "Bound": "token" }, "as": "tokens", "adds": true } }
+                        ]
                       }
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "EndCombat" } },
+                  "effects": [
                     {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "EndCombat" } },
-                        "effects": [{ "Sacrifice": { "filter": [{ "Is": { "Bound": "token" } }] } }]
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Bound": "tokens" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "tokens" } }] }
                       }
                     }
                   ]

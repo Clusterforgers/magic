@@ -20,36 +20,34 @@
                         "who": { "Bound": "player" },
                         "effects": [
                           {
-                            "Discard": {
-                              "who": { "Bound": "player" },
-                              "count": {
-                                "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }]
-                              }
-                            }
-                          },
-                          { "Draw": { "who": { "Bound": "player" }, "count": 5 } }
-                        ]
-                      }
-                    },
-                    {
-                      "If": {
-                        "condition": "Performed",
-                        "then": [
-                          {
-                            "DealDamage": {
-                              "to": {
-                                "PlayersWhere": {
-                                  "who": "Opponents",
-                                  "test": { "Among": { "Bound": "player" } }
-                                }
-                              },
-                              "amount": 5
+                            "Bind": {
+                              "what": { "Bound": "player" },
+                              "as": "discarders",
+                              "adds": true
                             }
                           }
                         ]
                       }
                     }
                   ]
+                }
+              },
+              {
+                "Discard": {
+                  "who": { "Bound": "discarders" },
+                  "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "discarders" } }] }
+                }
+              },
+              { "Draw": { "who": { "Bound": "discarders" }, "count": 5 } },
+              {
+                "DealDamage": {
+                  "to": {
+                    "PlayersWhere": {
+                      "who": "Opponents",
+                      "test": { "Among": { "Bound": "discarders" } }
+                    }
+                  },
+                  "amount": 5
                 }
               }
             ]

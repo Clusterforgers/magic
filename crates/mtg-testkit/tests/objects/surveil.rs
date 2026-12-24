@@ -1,4 +1,4 @@
-//! Goal: Consider, Curate and the other surveil cards play whole at tables of two, three and four seats, as their cards say: a surveil shows the top cards to its player alone and asks which go into the graveyard (none, some or all, from a library of any length, and not at all for a count of nothing or an empty library) and the order of the cards that stay; the cards put there are moved by an effect and not milled; a card that replaces a move to the graveyard sends the surveilled card elsewhere; every player of "each player surveils" decides before a library changes; and the log replays to the state it was played to.
+//! Goal: Consider, Curate and the other surveil cards play whole at tables of two, three and four seats, as their cards say: a surveil shows the top cards to its player alone and asks which go into the graveyard (none, some or all, from a library of any length, and not at all for a count of nothing or an empty library, though the empty library still triggers what watches for it) and the order of the cards that stay; the cards put there are moved by an effect and not milled; a card that replaces a move to the graveyard sends the surveilled card elsewhere; every player of "each player surveils" decides before a library changes; and the log replays to the state it was played to.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -301,11 +301,12 @@ fn a_surveil_puts_any_number_into_the_graveyard_and_orders_what_stays_on_top(
 }
 
 #[rstest]
-#[case::a_count_of_nothing(0, &LIBRARY)]
-#[case::an_empty_library(3, &[])]
-fn a_surveil_of_nothing_or_of_an_empty_library_asks_nothing_and_does_not_happen(
+#[case::a_count_of_nothing(0, &LIBRARY, &["resolved"])]
+#[case::an_empty_library(3, &[], &["surveilled", "resolved"])]
+fn a_surveil_of_nothing_does_not_happen_and_one_of_an_empty_library_asks_nothing(
     #[case] count: i32,
     #[case] deck: &[&str],
+    #[case] told: &[&str],
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(table(seats, surveiler("Surveil", 0, count), deck))?;
@@ -313,7 +314,7 @@ fn a_surveil_of_nothing_or_of_an_empty_library_asks_nothing_and_does_not_happen(
     resolve(&mut driver, "Surveil")?;
     assert!(matches!(driver.decision()?.kind, DecisionKind::Priority(_)));
     assert_eq!(driver.state().stack(), []);
-    assert_eq!(story(driver.engine().events()), ["resolved"]);
+    assert_eq!(story(driver.engine().events()), told);
     assert_eq!(held(&driver, 0), before);
     Ok(())
 }

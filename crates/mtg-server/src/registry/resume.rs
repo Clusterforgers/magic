@@ -219,6 +219,14 @@ impl Registry {
         if status.started && record.status == RecordStatus::Lobby {
             note(records.mark_running(id).await, id);
         }
+        let invites = if status.started {
+            None
+        } else {
+            records.invites(id).await.unwrap_or_else(|error| {
+                tracing::warn!(game = %id, %error, "could not load the invites of a lobby");
+                None
+            })
+        };
         // A resumed game keeps the age it had, so the lobby clock does not restart with the boot.
         let now = Instant::now();
         let created = now.checked_sub(record.age).unwrap_or(now);
@@ -227,6 +235,7 @@ impl Registry {
             format,
             house_rules,
             code: record.code_digest.map(TokenDigest::from_bytes),
+            invites,
             recorded: true,
             seats,
             bots: bots.0.iter().map(|bot| bot.seat).collect(),

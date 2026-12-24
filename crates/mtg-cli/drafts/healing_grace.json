@@ -11,7 +11,16 @@
           "Spell": {
             "targets": [{ "what": "AnyTarget" }],
             "effects": [
-              { "Choose": { "from": { "Each": [] }, "as": "source" } },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      { "AnyOf": [{ "In": "Battlefield" }, { "In": "Stack" }, { "In": "Command" }] }
+                    ]
+                  },
+                  "as": "source"
+                }
+              },
               {
                 "Shield": {
                   "when": {

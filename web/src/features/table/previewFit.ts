@@ -87,13 +87,18 @@ const AROUND_WORDS_PX = 64
 
 /**
  * The picture's width where the sentences `words` stand right under it: narrower than the fit's as far as they need the
- * height, and never under the least picture.
+ * height, and never under the least picture. `extra` is the height of a row that stands there with them (merged cards).
  */
-export function pictureOver(fit: PreviewFit, words: readonly string[], viewportWidth: number): number {
-  if (words.length === 0 || fit.beside || (fit.info ?? 0) > 0) return fit.picture
+export function pictureOver(
+  fit: PreviewFit,
+  words: readonly string[],
+  viewportWidth: number,
+  extra = 0,
+): number {
+  if ((words.length === 0 && extra === 0) || fit.beside || (fit.info ?? 0) > 0) return fit.picture
   const wide = (fit.width ?? viewportWidth - 2 * INSET_NARROW_PX) - 2 * PANEL_PADDING_PX
   const lines = words.reduce((sum, line) => sum + Math.ceil((line.length * LETTER_PX) / wide), 0)
-  const text = lines * LINE_PX + (words.length - 1) * LINE_GAP_PX + AROUND_WORDS_PX
+  const text = lines * LINE_PX + Math.max(0, words.length - 1) * LINE_GAP_PX + AROUND_WORDS_PX + extra
   const room = Math.floor((fit.maxHeight - PANEL_PADDING_PX - text) / ASPECT)
   return Math.min(fit.picture, Math.max(room, PICTURE_FLOOR.narrow))
 }

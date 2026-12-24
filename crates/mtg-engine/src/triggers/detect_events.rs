@@ -438,6 +438,7 @@ fn c8_vote_a_won_flip_triggers_for_the_players_the_pattern_names(
                 CoinSide::Tails
             },
             coins: Vec::new(),
+            uncalled: false,
         }],
     );
     assert_eq!(found.len(), expected);
@@ -458,6 +459,7 @@ fn r5513_flip(player: PlayerId, won: bool) -> Event {
             CoinSide::Tails
         },
         coins: Vec::new(),
+        uncalled: false,
     }
 }
 
@@ -481,6 +483,19 @@ fn r5513_a_lost_flip_triggers_for_the_flipper_the_pattern_names(
 ) {
     let pre = board(when);
     assert_eq!(fires(&pre, &[r5513_flip(player, won)]).len(), expected);
+}
+
+#[rstest]
+#[case::won(r#"{"CoinFlipWon":{}}"#, true)]
+#[case::lost(r#"{"Did":{"action":"LostCoinFlip"}}"#, false)]
+fn mp4_a_coin_nobody_called_is_neither_won_nor_lost(#[case] when: &str, #[case] won: bool) {
+    let mut flip = r5513_flip(ME, won);
+    let pre = board(when);
+    assert_eq!(fires(&pre, std::slice::from_ref(&flip)).len(), 1);
+    if let Event::CoinFlipped { uncalled, .. } = &mut flip {
+        *uncalled = true;
+    }
+    assert_eq!(fires(&pre, &[flip]).len(), 0);
 }
 
 #[rstest]

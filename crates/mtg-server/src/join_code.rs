@@ -1,5 +1,5 @@
-//! Join codes: eight characters a person can read out or type, shown once to the game's creator and
-//! kept only as a SHA-256 digest, like a seat token.
+//! Join codes: eight characters a person can read out or type, found by its SHA-256
+//! digest and kept in clear for the host alone while the game is in its lobby (`registry/invites.rs`).
 //!
 //! A code has 40 bits: 32 symbols, 5 bits each. The alphabet leaves out the characters that are
 //! mistaken for each other (`I` and `1`, `O` and `0`). Guessing one is bounded by the throttle

@@ -1,4 +1,4 @@
-//! Goal: Opt, Brainstorm and the other library effects play whole at tables of two, three and four seats, as their cards say: a scry shows the top cards and asks one question that splits them (none, some or all to the bottom, from a library of any length, and not at all for a count of nothing or an empty library) and orders both piles; Brainstorm draws three and takes two from the hand back on top in the order its player chooses; a shuffle comes from the game's random stream, the same for the same seed; a reveal, a look and a move to the bottom work in the order of the card, Eternal Witness returns a card from the graveyard only when its controller says yes, the controller of the spell chooses the order of the cards it puts into a library, answers to an order of cards are checked by name, an engine rebuilt from the log asks the same question at each decision, and the log replays to the state it was played to.
+//! Goal: Opt, Brainstorm and the other library effects play whole at tables of two, three and four seats, as their cards say: a scry shows the top cards and asks one question that splits them (none, some or all to the bottom, from a library of any length, and not at all for a count of nothing or an empty library, though the empty library still triggers what watches for it) and orders both piles; Brainstorm draws three and takes two from the hand back on top in the order its player chooses; a shuffle comes from the game's random stream, the same for the same seed; a reveal, a look and a move to the bottom work in the order of the card, Eternal Witness returns a card from the graveyard only when its controller says yes, the controller of the spell chooses the order of the cards it puts into a library, answers to an order of cards are checked by name, an engine rebuilt from the log asks the same question at each decision, and the log replays to the state it was played to.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -285,11 +285,12 @@ fn a_scry_puts_any_number_on_the_bottom_and_orders_what_is_left_on_each_side(
 }
 
 #[rstest]
-#[case::a_count_of_nothing(0, &LIBRARY)]
-#[case::an_empty_library(3, &[])]
-fn a_scry_of_nothing_or_of_an_empty_library_asks_nothing_and_does_not_happen(
+#[case::a_count_of_nothing(0, &LIBRARY, &["resolved"])]
+#[case::an_empty_library(3, &[], &["scried", "resolved"])]
+fn a_scry_of_nothing_does_not_happen_and_one_of_an_empty_library_asks_nothing(
     #[case] count: i32,
     #[case] deck: &[&str],
+    #[case] told: &[&str],
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(table(seats, scryer("Scry", 0, count), &[], deck))?;
@@ -297,7 +298,7 @@ fn a_scry_of_nothing_or_of_an_empty_library_asks_nothing_and_does_not_happen(
     resolve(&mut driver, "Scry")?;
     assert!(matches!(driver.decision()?.kind, DecisionKind::Priority(_)));
     assert_eq!(driver.state().stack(), []);
-    assert_eq!(story(driver.engine().events()), ["resolved"]);
+    assert_eq!(story(driver.engine().events()), told);
     assert_eq!(held(&driver, 0), before);
     Ok(())
 }

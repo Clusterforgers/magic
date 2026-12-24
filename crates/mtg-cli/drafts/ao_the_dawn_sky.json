@@ -35,34 +35,15 @@
                                     { "Type": "Land" },
                                     { "Type": "Planeswalker" }
                                   ]
-                                }
+                                },
+                                { "TotalAtMost": { "stat": "ManaValue", "most": 4 } }
                               ]
                             },
                             "count": { "min": 0, "max": 7 },
                             "as": "kept"
                           }
                         },
-                        {
-                          "If": {
-                            "condition": {
-                              "Compare": {
-                                "left": {
-                                  "Total": {
-                                    "of": [{ "Is": { "Bound": "kept" } }],
-                                    "stat": "ManaValue"
-                                  }
-                                },
-                                "op": "Le",
-                                "right": 4
-                              }
-                            },
-                            "then": [
-                              {
-                                "Move": { "what": { "Bound": "kept" }, "to": { "Battlefield": {} } }
-                              }
-                            ]
-                          }
-                        },
+                        { "Move": { "what": { "Bound": "kept" }, "to": { "Battlefield": {} } } },
                         {
                           "Move": {
                             "what": { "Bound": "top" },

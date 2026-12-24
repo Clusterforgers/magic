@@ -179,16 +179,22 @@ pub fn token_copy(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
                     duration: None,
                 }
             } else {
-                Effect::Sacrifice {
-                    who: Ref::You,
-                    filter: Selector(vec![Pred::Is(copy)]),
-                    count: Amount::one(),
-                    bind: None,
-                }
+                sacrifice_them(copy)
             }],
         });
     }
     Some(effects)
+}
+
+/// "Sacrifice it", "sacrifice them": every token of the name, as an effect that doubles tokens makes "it" several.
+pub(super) fn sacrifice_them(named: Ref) -> Effect {
+    let named = Selector(vec![Pred::Is(named)]);
+    Effect::Sacrifice {
+        who: Ref::You,
+        filter: named.clone(),
+        count: Amount::Count(named),
+        bind: None,
+    }
 }
 
 /// "Choose target artifact creature you control. For each creature chosen this way,", "Choose up to two target
@@ -470,12 +476,7 @@ fn populate_later(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             once: true,
             this_turn: false,
             targets: Vec::new(),
-            effects: vec![Effect::Sacrifice {
-                who: Ref::You,
-                filter: Selector(vec![Pred::Is(token)]),
-                count: Amount::one(),
-                bind: None,
-            }],
+            effects: vec![sacrifice_them(token)],
         },
     ])
 }
@@ -1355,14 +1356,7 @@ pub(super) fn delay_text(created: &Effect, delayed: &Effect, plural: bool) -> Op
                 duration: None,
             },
         ] if *what == copy => "exile",
-        [
-            Effect::Sacrifice {
-                who: Ref::You,
-                filter,
-                count,
-                ..
-            },
-        ] if filter.0 == [Pred::Is(copy)] && count.is_one() => "sacrifice",
+        [sacrificed] if *sacrificed == sacrifice_them(copy) => "sacrifice",
         _ => return None,
     };
     let pronoun = copy_objects(plural)[0];

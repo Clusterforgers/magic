@@ -200,7 +200,7 @@ fn attacking_copies(effects: &Value) -> Option<String> {
         json!({"DelayedTrigger": {
             "when": {"StepBegins": {"step": "EndCombat"}},
             "effects": [match verb {
-                "Sacrifice" => json!({"Sacrifice": {"filter": [{"Is": {"Bound": "copy"}}]}}),
+                "Sacrifice" => json!({"Sacrifice": {"filter": [{"Is": {"Bound": "copy"}}], "count": {"Count": [{"Is": {"Bound": "copy"}}]}}}),
                 _ => json!({"Exile": {"what": {"Bound": "copy"}}}),
             }]
         }})

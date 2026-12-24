@@ -14,7 +14,7 @@
               { "Mill": { "count": "X", "as": "milled" } },
               {
                 "CastFromZone": {
-                  "what": { "Each": [{ "Is": { "Bound": "milled" } }, { "In": "Graveyard" }] },
+                  "what": { "Bound": "milled" },
                   "free": true,
                   "spell": [
                     { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },

@@ -1485,7 +1485,12 @@ impl InvariantChecker {
                         .any(|(_, rules)| matches!(**rules, Ability::InstantActivation { .. }))
             });
         // An emblem may let its owner activate loyalty abilities any time they could cast an instant (Teferi's Talent).
-        let loyalty_open = loyalty && mtg_engine::rules::loyalty_any_time(&self.shadow, player);
+        // A planeswalker may let its own be activated so (The Wandering Emperor).
+        let loyalty_open = loyalty
+            && (mtg_engine::rules::loyalty_any_time(&self.shadow, player)
+                || self.shadow.object(source.id).is_some_and(|walker| {
+                    mtg_engine::loyalty::mp4_own_any_time(&self.shadow, player, walker)
+                }));
         if instant_too || loyalty_open {
             return Ok(());
         }

@@ -328,6 +328,7 @@ pub(crate) fn reads_of_ref(reference: &Ref) -> Traits {
         | Ref::R6601HighestRollers
         | Ref::MostLife
         | Ref::Teammates
+        | Ref::YourTeam
         | Ref::OtherPlayers
         | Ref::R6501PlayersFromYou
         | Ref::ActivePlayer

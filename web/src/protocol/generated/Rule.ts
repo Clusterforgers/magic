@@ -53,7 +53,11 @@ group: LaterArrivals,
 /**
  * The player the creatures of the group must attack, for `MustAttackPlayers`.
  */
-attacked: PlayerId | null, } } | { "MustBlock": Array<ObjectRef> } | { "MustBlockAttacker": { 
+attacked: PlayerId | null, 
+/**
+ * The other players any one of whom they may attack in place of that one ("attack a player other than you").
+ */
+or_attacked?: Array<PlayerId>, } } | { "MustBlock": Array<ObjectRef> } | { "MustBlockAttacker": { 
 /**
  * The creatures that must block it.
  */

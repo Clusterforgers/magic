@@ -376,7 +376,7 @@ fn the_renderer_writes_the_hand_written_abilities_as_the_cards_text() {
 }
 
 /// Aurora Champion's attack trigger with this effect and this count of other Warriors you control.
-fn aurora_champion(effect: &str, count: u32) -> Card {
+fn aurora_champion(effect: &str, who: &str, count: u32) -> Card {
     serde_json::from_value(serde_json::json!({
         "oracle_id": "a4499cf9-04a0-45c5-9c73-19f8e7e95da6",
         "name": "Aurora Champion",
@@ -387,7 +387,7 @@ fn aurora_champion(effect: &str, count: u32) -> Card {
             "abilities": [{"Triggered": {
                 "when": {"Attacks": {"what": ["This"]}},
                 "if": {"Compare": {
-                    "left": {"Count": [{"Subtype": "Warrior"}, "Other", {"ControlledBy": "You"}]},
+                    "left": {"Count": [{"Subtype": "Warrior"}, "Other", {"ControlledBy": who}]},
                     "op": "Ge",
                     "right": count,
                 }},
@@ -400,13 +400,15 @@ fn aurora_champion(effect: &str, count: u32) -> Card {
 }
 
 /// The corpus compares a rule's text with the card's as the offer does: a rule the checker reads as the card
-/// ("your team controls" written "you control") passes, and one it marks `Differs` fails.
+/// passes, and one it marks `Differs` fails ("your team controls" written as "you control").
 #[rstest::rstest]
-#[case::as_printed("Tap", 1, false)]
-#[case::another_effect("Untap", 1, true)]
-#[case::another_count("Tap", 2, true)]
+#[case::as_printed("Tap", "YourTeam", 1, false)]
+#[case::another_effect("Untap", "YourTeam", 1, true)]
+#[case::another_count("Tap", "YourTeam", 2, true)]
+#[case::your_things_alone("Tap", "You", 1, true)]
 fn the_corpus_fails_a_rule_the_checker_marks_differs(
     #[case] effect: &str,
+    #[case] who: &str,
     #[case] count: u32,
     #[case] differs: bool,
 ) {
@@ -414,7 +416,7 @@ fn the_corpus_fails_a_rule_the_checker_marks_differs(
         .into_iter()
         .find(|card| card.name == "Aurora Champion")
         .unwrap();
-    let rules = aurora_champion(effect, count);
+    let rules = aurora_champion(effect, who, count);
     let checker = !mtg_cards::proposal::differing(&rules, &printed).is_empty();
     assert_eq!(checker, differs, "the checker");
     let (_, misses) = unwritten(&printed, &compile(&printed), &rules);

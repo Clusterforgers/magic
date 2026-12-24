@@ -1,0 +1,580 @@
+=== Boon Reflection and Angel of Vitality: the player who gains orders them, plus one then twice
+players 4
+bf 0 Boon Reflection; Angel of Vitality; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+resolve
+replace 1
+settle
+life 0 28
+=== Two Boon Reflections make four times; life gained by a set life total is doubled too
+players 4
+bf 0 Boon Reflection*2; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 32
+=== Tainted Remedy: an opponent's life gain is a loss, and no gain trigger
+players 4
+bf 0 Tainted Remedy
+bf 1 Archangel of Thune; Plains
+hand 1 Healing Salve
+do
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 17
+on Archangel of Thune +1/+1 0
+=== Tainted Remedy and Boon Reflection: the player who would gain chooses the order
+players 4
+bf 0 Tainted Remedy
+bf 1 Boon Reflection; Plains
+hand 1 Healing Salve
+do
+pass
+cast Healing Salve
+mode 0
+target p1
+resolve
+ask choose-replacement 1
+replace 1
+settle
+life 1 14
+=== Two Tainted Remedies: life lost once, no second replacement
+players 4
+bf 0 Tainted Remedy*2
+bf 1 Plains
+hand 1 Healing Salve
+do
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 17
+=== Rain of Gore takes the gain of a spell's controller, not lifelink
+players 4
+bf 0 Rain of Gore; Plains; Archangel of Thune
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 17
+until Att
+attack Archangel of Thune>1
+until EndC
+life 0 20
+=== Bloodletter doubles a drain and the damage on its controller's turn alone
+players 4
+bf 0 Bloodletter of Aclazotz; Swamp*5; Mountain
+bf 1 Mountain
+hand 0 Gray Merchant of Asphodel; Shock
+hand 1 Shock
+do
+cast Shock > p2
+settle
+life 2 16
+until 2.Main1
+cast Shock > p2
+settle
+life 2 14
+=== Bloodletter: a life payment is a loss too
+players 4
+bf 0 Bloodletter of Aclazotz
+bf 1 Mana Confluence
+do
+pass
+mana Mana Confluence
+life 1 18
+=== Platinum Emperion: no gain, no loss, no payment of life; damage is still dealt
+players 4
+bf 0 Platinum Emperion; Plains; Mana Confluence
+bf 1 Mountain; Sulfuric Vortex
+hand 0 Healing Salve
+hand 1 Shock
+do
+refuse mana Mana Confluence
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 20
+pass
+cast Shock > p0
+settle
+life 0 20
+=== Doubling Season twice makes four tokens, and four times the counters
+players 4
+bf 0 Doubling Season*2; Plains*2; Forest
+hand 0 Raise the Alarm; Travel Preparations
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 8
+=== Doubling Season and Hardened Scales: the controller of the creature chooses
+players 4
+bf 0 Doubling Season; Hardened Scales; Grizzly Bears; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Grizzly Bears
+resolve
+ask choose-replacement 0
+replace 1
+settle
+on Grizzly Bears +1/+1 4
+=== Hardened Scales on a creature with counters as it enters
+players 4
+bf 0 Hardened Scales*2; Forest*2
+hand 0 Servant of the Scale
+do
+cast Servant of the Scale
+settle
+on Servant of the Scale +1/+1 3
+=== Vorinclex: an opponent's one counter is halved to none, the loyalty cost stays
+players 4
+bf 0 Vorinclex, Monstrous Raider
+bf 1 Forest; Grizzly Bears; Ajani, Mentor of Heroes
+hand 1 Battlegrowth
+do
+pass
+cast Battlegrowth > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 0
+=== Vorinclex and a planeswalker: he enters with twice the loyalty, and a plus counts double
+players 4
+bf 0 Vorinclex, Monstrous Raider; Island*3; Plains; Forest*5
+bf 1 Vorinclex, Monstrous Raider; Forest*3; Plains*2
+hand 0 Ajani, Mentor of Heroes
+do
+cast Ajani, Mentor of Heroes
+resolve
+ask choose-replacement 0
+replace 1
+settle
+on Ajani, Mentor of Heroes loyalty 4
+=== Doubling Season on a planeswalker: twice as he enters, not for the loyalty cost
+players 4
+bf 0 Doubling Season; Forest*4; Plains
+hand 0 Ajani, Mentor of Heroes
+do
+cast Ajani, Mentor of Heroes
+settle
+on Ajani, Mentor of Heroes loyalty 8
+act Ajani, Mentor of Heroes#1
+on Ajani, Mentor of Heroes loyalty 9
+=== Solemnity: no counter at all, a Saga gets none, undying returns with none again and again
+players 4
+bf 0 Solemnity; Young Wolf; Swamp*4; Forest
+hand 0 Murder; Battlegrowth
+do
+cast Battlegrowth > Young Wolf
+settle
+on Young Wolf +1/+1 0
+cast Murder > Young Wolf
+settle
+count 0 Young Wolf 1
+on Young Wolf +1/+1 0
+=== Melira: persist comes back with no counter, poison is not gotten
+players 4
+bf 0 Melira, Sylvok Outcast; Kitchen Finks; Swamp*3
+hand 0 Murder
+do
+cast Murder > Kitchen Finks
+settle
+count 0 Kitchen Finks 1
+on Kitchen Finks -1/-1 0
+life 0 22
+=== Notion Thief: two of them, the one who would draw chooses, and the draw goes on
+players 4
+bf 0 Notion Thief
+bf 1 Island*4
+bf 2 Notion Thief
+hand 1 Inspiration
+do
+pass
+cast Inspiration > p1
+resolve
+ask choose-replacement 1
+replace 1
+replace 0
+settle
+size hand 0 1
+size hand 1 0
+size hand 2 1
+=== Notion Thief: the first draw of the draw step is left, a loot still discards
+players 4
+bf 0 Notion Thief
+bf 1 Merfolk Looter
+hand 1 Shock
+do
+until 2.Main1
+size hand 1 2
+act Merfolk Looter
+resolve
+cards Shock
+settle
+size hand 0 1
+size hand 1 1
+=== Alhammarret's Archive and Teferi's Ageless Insight: two become four each... each draw asks once
+players 4
+bf 0 Alhammarret's Archive; Teferi's Ageless Insight; Island*4
+hand 0 Inspiration
+do
+cast Inspiration > p0
+settle
+size hand 0 8
+=== Thought Reflection and Laboratory Maniac on an empty library
+players 4
+bf 0 Thought Reflection; Laboratory Maniac; Island*4
+lib 0 -
+hand 0 Inspiration
+do
+cast Inspiration > p0
+resolve
+replace 1
+replace 0
+settle
+alive 0
+=== Chains of Mephistopheles: discard first, a hand of nothing mills
+players 4
+bf 0 Chains of Mephistopheles
+bf 1 Island*4
+hand 1 Inspiration; Shock
+do
+pass
+cast Inspiration > p1
+settle
+size hand 1 1
+size gy 1 3
+=== Abundance and Underrealm Lich: the player chooses which replaces the draw
+players 4
+bf 0 Abundance; Underrealm Lich; Island*4
+hand 0 Inspiration
+do
+cast Inspiration > p0
+resolve
+replace 1
+cards Forest
+replace 1
+cards Forest
+settle
+size gy 0 5
+size hand 0 2
+=== Words of Worship waits for one draw
+players 4
+bf 0 Words of Worship; Island*5
+hand 0 Inspiration
+do
+act Words of Worship
+settle
+cast Inspiration > p0
+settle
+life 0 25
+size hand 0 1
+=== Rest in Peace: a creature exiled does not die, its trigger does not go; a countered spell is exiled
+players 4
+bf 0 Rest in Peace; Mulldrifter; Swamp*3; Blood Artist
+bf 1 Island*2
+hand 0 Murder
+hand 1 Counterspell
+do
+cast Murder > Mulldrifter
+settle
+life 0 20
+zone exile Mulldrifter; Murder
+size gy 0 0
+=== Rest in Peace and Progenitus: its controller chooses between the library and exile
+players 4
+bf 0 Swamp*4
+bf 1 Rest in Peace; Progenitus
+hand 0 Damnation
+do
+cast Damnation
+resolve
+replace 0
+settle
+zone exile Progenitus; Damnation
+=== Rest in Peace and Loxodon Smiter discarded by an opponent's spell: its owner chooses
+players 4
+bf 0 Rest in Peace; Swamp*3
+hand 0 Mind Rot
+hand 1 Loxodon Smiter; Shock
+do
+cast Mind Rot > p1
+resolve
+replace 1
+count 1 Loxodon Smiter 1
+zone exile Shock; Mind Rot
+=== Wilt-Leaf Liege discarded by the owner's own spell is just discarded
+players 4
+bf 0 Island*3
+lib 0 Forest*5
+hand 0 Thirst for Knowledge; Wilt-Leaf Liege
+do
+cast Thirst for Knowledge
+resolve
+n
+cards Forest; Wilt-Leaf Liege
+settle
+count 0 Wilt-Leaf Liege 0
+zone gy 0 Forest; Thirst for Knowledge; Wilt-Leaf Liege
+=== Darksteel Colossus milled is shuffled in; discarded too
+players 4
+bf 0 Island*4
+lib 1 Darksteel Colossus; Forest; Forest; Forest
+hand 0 Tome Scour
+do
+cast Tome Scour > p1
+settle
+size gy 1 3
+size lib 1 1
+=== Leyline of the Void takes the owner's graveyard, not the controller's: a stolen creature and a token
+players 4
+bf 0 Leyline of the Void; Swamp*3
+bf 1 Grizzly Bears
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+zone exile Grizzly Bears
+size gy 0 1
+=== Kalitas against Rest in Peace: the creature's controller chooses; with Rest in Peace no Zombie
+players 4
+bf 0 Kalitas, Traitor of Ghet; Swamp*3
+bf 1 Rest in Peace; Grizzly Bears
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+resolve
+ask choose-replacement 1
+replace 1
+settle
+count 0 Zombie 0
+zone exile Murder; Grizzly Bears
+=== Kalitas and a token: nothing is made for a token
+players 4
+bf 0 Kalitas, Traitor of Ghet; Mountain
+bf 1 Plains*2
+hand 0 Shock
+hand 1 Raise the Alarm
+do
+pass
+cast Raise the Alarm
+settle
+cast Shock > Soldier~1
+settle
+count 0 Zombie 0
+count 1 Soldier 1
+=== Containment Priest: a creature put onto the battlefield is exiled, and a flicker is the end of it
+players 4
+bf 0 Containment Priest
+bf 1 Plains*2; Hill Giant
+hand 1 Momentary Blink
+do
+pass
+cast Momentary Blink > Hill Giant
+settle
+zone exile Hill Giant
+=== Containment Priest leaves a token and a creature cast alone
+players 4
+bf 0 Containment Priest; Plains*4
+hand 0 Raise the Alarm; Serra's Guardian
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+=== Grafdigger's Cage: a creature does not leave the graveyard; the spell resolves
+players 4
+bf 0 Grafdigger's Cage; Swamp
+gy 0 Grizzly Bears
+hand 0 Reanimate
+do
+cast Reanimate > gy:Grizzly Bears
+settle
+zone gy 0 Grizzly Bears; Reanimate
+life 0 18
+=== Gather Specimens: an opponent's creature enters under the caster's control, its own trigger is theirs
+players 4
+bf 0 Island*6
+bf 1 Island*5
+hand 0 Gather Specimens
+hand 1 Mulldrifter
+do
+until 2.Main1
+cast Mulldrifter
+opt 0
+pass
+pass
+pass
+cast Gather Specimens
+settle
+count 0 Mulldrifter 1
+size hand 0 2
+size hand 1 1
+=== Panharmonicon twice: an enters trigger three times
+players 4
+bf 0 Panharmonicon*2; Island*5
+hand 0 Mulldrifter
+do
+cast Mulldrifter
+opt 0
+settle
+size hand 0 6
+=== Torpor Orb and Panharmonicon: nothing triggers
+players 4
+bf 0 Panharmonicon; Torpor Orb; Island*5
+hand 0 Mulldrifter
+do
+cast Mulldrifter
+opt 0
+settle
+size hand 0 0
+=== Worship: damage to one, not a loss of life
+players 4
+bf 0 Swamp*2; Mountain
+bf 1 Worship; Grizzly Bears
+life 1 3
+hand 0 Sign in Blood; Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 1 1
+cast Sign in Blood > p1
+settle
+left 1
+=== Lifelink on Worship's damage gains the full damage dealt
+players 4
+bf 0 Archangel of Thune !p2
+bf 1 Worship; Ornithopter
+life 1 3
+do
+until Att
+attack Archangel of Thune>1
+until EndC
+life 1 1
+life 0 25
+=== Primal Vigor doubles for everybody, and only +1/+1 counters on creatures
+players 4
+bf 0 Primal Vigor
+bf 1 Plains*2; Forest; Primal Vigor
+hand 1 Raise the Alarm; Battlegrowth
+do
+pass
+cast Raise the Alarm
+settle
+count 1 Soldier 8
+pass
+cast Battlegrowth > Soldier~1
+settle
+on Soldier~1 +1/+1 4
+=== Hallowed Moonlight for one turn: a creature reanimated and a token are exiled, a creature cast enters
+players 4
+bf 0 Plains*2; Llanowar Elves
+gy 0 Colossal Dreadmaw
+hand 0 Hallowed Moonlight; Grizzly Bears; Reanimate
+bf 0 Swamp; Forest*2; Plains*2
+do
+cast Hallowed Moonlight
+settle
+cast Reanimate > gy:Colossal Dreadmaw
+settle
+zone exile Colossal Dreadmaw
+life 0 14
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Hallowed Moonlight and creature tokens: none is made
+players 4
+bf 0 Plains*4
+hand 0 Hallowed Moonlight; Raise the Alarm
+do
+cast Hallowed Moonlight
+settle
+cast Raise the Alarm
+settle
+count 0 Soldier 0
+=== Hallowed Moonlight and a creature that would come back with a counter
+players 4
+bf 0 Plains*2; Kitchen Finks; Swamp*3
+hand 0 Hallowed Moonlight; Murder
+do
+cast Hallowed Moonlight
+settle
+cast Murder > Kitchen Finks
+settle
+zone exile Kitchen Finks
+=== Magus of the Mirror under Boon Reflection and Tainted Remedy: life exchanged is gained and lost
+players 2
+bf 0 Magus of the Mirror; Boon Reflection
+life 0 5
+life 1 15
+lib 0 Shock*20
+lib 1 Shock*20
+do
+until 3.Upkeep
+act Magus of the Mirror > p1
+settle
+life 0 25
+life 1 5
+=== Soul Conduit with a player who can't gain life: no exchange at all
+players 4
+bf 0 Soul Conduit; Island*6; Erebos, God of the Dead
+life 1 5
+life 2 15
+do
+act Soul Conduit > p1 | p2
+settle
+life 1 5
+life 2 15
+=== Exquisite Blood counts each loss; Leyline of Punishment stops the gain
+players 4
+bf 0 Exquisite Blood; Mountain*2; Swamp*2
+hand 0 Shock; Sign in Blood
+do
+cast Shock > p1
+settle
+life 0 22
+cast Sign in Blood > p2
+settle
+life 0 24
+=== Rhox Faithmender and Archangel of Thune: lifelink is one gain, doubled, one trigger
+players 4
+bf 0 Rhox Faithmender; Archangel of Thune
+do
+until Att
+attack Archangel of Thune>1
+until EndC
+life 0 26
+on Archangel of Thune +1/+1 1
+=== Fog against Leyline of Punishment: the damage is dealt
+players 4
+bf 0 Grizzly Bears; Leyline of Punishment
+bf 1 Forest
+hand 1 Fog
+do
+until Att
+attack Grizzly Bears>1
+pass
+cast Fog
+settle
+until EndC
+life 1 18
+=== Rest in Peace and undying: exiled, nothing comes back
+players 4
+bf 0 Rest in Peace; Young Wolf; Swamp*3
+hand 0 Murder
+do
+cast Murder > Young Wolf
+settle
+zone exile Murder; Young Wolf
+count 0 Young Wolf 0

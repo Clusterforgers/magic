@@ -527,7 +527,7 @@ fn another_group_place_kind_or_life_does_not_read(#[case] json: &str, #[case] cl
 const NOVA_FLAME: &str = r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1","count":"X"}},{"DealDamage":{"source":{"Target":0},"to":{"Each":[{"Type":"Creature"},{"Not":{"Is":{"Target":0}}}]},"amount":{"Stat":{"of":{"Target":0},"stat":"Power"}}}}]}}"#;
 
 /// "~ deals 3 damage to any target. If a creature is dealt damage this way, it gets +5/+0 until end of turn."
-const PROVOKE_THE_TROLLS: &str = r#"{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"source":"This","to":{"Target":0},"amount":3}},{"If":{"condition":{"Matches":{"subject":{"Target":0},"selector":[{"Type":"Creature"}]}},"then":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":5,"toughness":0}}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
+const PROVOKE_THE_TROLLS: &str = r#"{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"source":"This","to":{"Target":0},"amount":3}},{"If":{"condition":{"Matches":{"subject":{"Target":0},"selector":[{"Type":"Creature"},{"DamagedBy":"This"}]}},"then":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":5,"toughness":0}}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
 
 #[rstest]
 #[case::damage_by_the_target(
@@ -554,6 +554,10 @@ fn a_last_sentence_about_the_target_reads(#[case] json: &str, #[case] clause: &s
 #[case::another_stat(
     NOVA_FLAME,
     "Put X +1/+1 counters on target creature you control. It deals damage equal to its toughness to each other creature."
+)]
+#[case::damage_that_may_be_prevented(
+    &PROVOKE_THE_TROLLS.replace(r#",{"DamagedBy":"This"}"#, ""),
+    "~ deals 3 damage to any target. If a creature is dealt damage this way, it gets +5/+0 until end of turn."
 )]
 #[case::another_bonus(
     PROVOKE_THE_TROLLS,

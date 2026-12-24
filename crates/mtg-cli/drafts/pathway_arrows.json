@@ -21,7 +21,12 @@
                       {
                         "Tap": {
                           "what": {
-                            "Each": [{ "Type": "Creature" }, { "Is": { "Target": 0 } }, "Colorless"]
+                            "Each": [
+                              { "Type": "Creature" },
+                              { "Is": { "Target": 0 } },
+                              "Colorless",
+                              { "DamagedBy": "This" }
+                            ]
                           }
                         }
                       }

@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use mtg_cards::ability::{Ability, Limit};
 use mtg_cards::did::Action;
-use mtg_cards::mana_trigger::mana_trigger;
+use mtg_cards::mana_trigger::mp3_mana_trigger as mana_trigger;
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_cards::value::{CounterKind, DayNight, TallyEvent};
@@ -623,16 +623,18 @@ fn moved(pre: &GameState, event: &Event, post: &GameState) -> Option<Happened> {
             let spell = pre
                 .object(*object)
                 .filter(|o| o.kind() != ObjectKind::Ability)?;
-            // A spell a replacement effect sent elsewhere was moved by the event that did it.
-            let landed = post.object(*object)?.zone();
-            if !matches!(landed, Zone::Graveyard(_)) {
+            // A spell a replacement effect sent elsewhere was moved by the event that did it; a copy ceased to exist.
+            if post
+                .object(*object)
+                .is_some_and(|landed| !matches!(landed.zone(), Zone::Graveyard(_)))
+            {
                 return None;
             }
             (
                 *object,
                 Zone::Stack,
                 Zone::Graveyard(spell.owner()),
-                Some(ZoneCause::Countered),
+                Some(outcome.move_cause()),
             )
         }
         _ => return None,
@@ -1628,7 +1630,10 @@ fn about_players_and_permanents(
             found.push(Happened::W15cClashWon { player: *player });
         }
         Event::CoinFlipped {
-            player, won: true, ..
+            player,
+            won: true,
+            uncalled: false,
+            ..
         } => {
             found.push(Happened::CoinFlipWon { player: *player });
         }
@@ -3616,7 +3621,10 @@ fn delayed(
     used: &mut Used,
 ) {
     for waiting in post.delayed() {
-        if used.delayed.contains(&waiting.id()) || waiting.lapsed(post) {
+        if used.delayed.contains(&waiting.id())
+            || waiting.lapsed(post)
+            || crate::mana_bonus::mp3_delayed_mana(waiting)
+        {
             continue;
         }
         let Some(pattern) = waiting.pattern() else {

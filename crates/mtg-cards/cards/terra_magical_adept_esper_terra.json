@@ -98,7 +98,14 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End", "whose": "You" } },
-                  "effects": [{ "Sacrifice": { "filter": [{ "Is": { "Bound": "tokens" } }] } }]
+                  "effects": [
+                    {
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Bound": "tokens" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "tokens" } }] }
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -152,7 +159,14 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End", "whose": "You" } },
-                  "effects": [{ "Sacrifice": { "filter": [{ "Is": { "Bound": "tokens" } }] } }]
+                  "effects": [
+                    {
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Bound": "tokens" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "tokens" } }] }
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -206,7 +220,14 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End", "whose": "You" } },
-                  "effects": [{ "Sacrifice": { "filter": [{ "Is": { "Bound": "tokens" } }] } }]
+                  "effects": [
+                    {
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Bound": "tokens" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "tokens" } }] }
+                      }
+                    }
+                  ]
                 }
               }
             ]

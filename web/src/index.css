@@ -468,12 +468,16 @@
   }
 }
 
-/* A plaque on the table (a pod, the centre strip): the surface lifted off the felt with a soft shadow and a lit top edge. */
+/*
+ * A plaque on the table (a pod, the centre strip): the surface lifted off the felt with a soft shadow and a lit top edge.
+ * The shadow is composed with the rings of the element as Tailwind's own shadows are, so it never paints over them.
+ */
 @utility plaque {
   background: linear-gradient(180deg, color-mix(in oklch, var(--surface), white 4%), var(--surface));
+  --tw-shadow: 0 6px 18px oklch(0 0 0 / 0.3), inset 0 1px 0 oklch(1 0 0 / 0.07);
   box-shadow:
-    0 6px 18px oklch(0 0 0 / 0.3),
-    inset 0 1px 0 oklch(1 0 0 / 0.07);
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow),
+    var(--tw-shadow);
 }
 
 /* The hand and the controls: the table's darkest ground under a brass hairline. */

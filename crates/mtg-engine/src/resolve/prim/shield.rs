@@ -245,7 +245,7 @@ pub(super) fn damage_shield(
             .collect(),
     );
     let (from, source) = c9_fight_fixed_sources(cx, &chosen)?;
-    let bound = if then.is_empty() {
+    let bound = if then.is_empty() && !matches!(instead, Some(ReplaceBy::Instead(_))) {
         Vec::new()
     } else {
         super::r370_bound::r370_shield_targets(cx)?
@@ -272,7 +272,7 @@ fn judged_per_event(kind: &Selector) -> bool {
     fn player(named: &Ref) -> bool {
         matches!(
             named,
-            Ref::You | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
+            Ref::You | Ref::YourTeam | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
         )
     }
     fn plain(pred: &Pred) -> bool {
@@ -316,7 +316,7 @@ fn r374_fixed_players(
         ReplaceWhen::Draw { who, .. }
             if !matches!(
                 who,
-                Ref::You | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
+                Ref::You | Ref::YourTeam | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
             ) =>
         {
             let players = cx.scope.players(who)?;

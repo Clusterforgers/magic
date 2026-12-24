@@ -1,0 +1,171 @@
+=== a player leaves with a spell of theirs on the stack: it ceases to exist, the others stay
+players 4
+bf 0 Mountain
+bf 1 Mountain
+hand 0 Lightning Bolt
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > p2
+pass
+cast Lightning Bolt > p3
+concede 1
+stack 1
+settle
+life 2 17
+life 3 20
+=== a player leaves with a stolen creature: it returns to its owner, and the Aura of theirs goes
+players 4
+bf 0 Grizzly Bears
+bf 1 Island*4
+hand 1 Control Magic
+at 2 1 Main1
+do
+cast Control Magic > Grizzly Bears
+settle
+concede 1
+count 0 Grizzly Bears 1
+=== a player leaves with Bribery's creature: the card is another's, the effect gave no other controller, so it is exiled
+players 4
+bf 0 Island*5
+lib 1 Grizzly Bears; Forest*3
+hand 0 Bribery
+do
+cast Bribery > p1
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+concede 0
+zone exile Grizzly Bears
+=== the owner leaves while another controls the permanent: it leaves with them
+players 4
+bf 0 Island*4; Forest
+bf 1 Grizzly Bears
+hand 0 Control Magic
+do
+cast Control Magic > Grizzly Bears
+settle
+concede 1
+count 0 Grizzly Bears 0
+zone gy 0 Control Magic
+=== a player leaves as their death trigger is on the stack: it does not resolve
+players 4
+bf 0 Mountain
+bf 1 Blood Artist; Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+pass
+pass
+pass
+target p2
+concede 1
+settle
+life 2 20
+stack 0
+=== Grave Pact of a player who dies with their creatures: leaving is not dying
+players 4
+bf 1 Grave Pact; Grizzly Bears
+bf 0 Memnite
+do
+concede 1
+count 0 Memnite 1
+zone exile -
+=== the active player leaves: the turn goes on without them to its end
+players 4
+bf 0 Grizzly Bears
+lib 1 Forest*5
+do
+concede 0
+until 2.Main1
+turn 2 1
+=== the extra turn of a player who left is not taken
+players 4
+bf 0 Island*6
+hand 0 Time Warp
+do
+cast Time Warp > p0
+settle
+concede 0
+until 2.Main1
+turn 2 1
+=== a target player who left: the spell does not resolve
+players 4
+bf 0 Swamp*3
+hand 0 Mind Rot
+hand 1 Forest*2
+do
+cast Mind Rot > p1
+concede 1
+settle
+stack 0
+zone gy 0 Mind Rot
+=== the player asked to choose leaves in the middle of the choice
+players 4
+bf 0 Swamp*4; Memnite
+bf 1 Memnite*3
+bf 2 Memnite*3
+hand 0 Barter in Blood
+do
+cast Barter in Blood
+settle
+ask choose-cards 1
+concede 1
+settle
+ask choose-cards 2
+cards Memnite*2
+settle
+count 2 Memnite 1
+count 0 Memnite 0
+=== Gather Specimens and the like: a control effect of a player who left ends at once
+players 4
+bf 0 Mountain*3
+bf 1 Colossal Dreadmaw
+hand 0 Act of Treason
+do
+cast Act of Treason > Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+concede 0
+count 1 Colossal Dreadmaw 1
+=== a delayed trigger of a player who left does nothing; the token sacrifice of theirs goes with them
+players 4
+bf 0 Mountain; Sneak Attack
+hand 0 Colossal Dreadmaw
+do
+act Sneak Attack
+settle
+y
+settle
+concede 0
+until 2.Main1
+count 0 Colossal Dreadmaw 0
+=== the monarch-like emblem: an emblem's owner leaves and its triggers with them
+players 4
+bf 0 Chandra, Torch of Defiance !l7
+hand 0 Memnite
+do
+act Chandra, Torch of Defiance#3
+settle
+cast Memnite
+concede 0
+settle
+stack 0
+=== Act on a commander: the owner leaves, a commander another player controls goes with them
+players 4
+commander
+bf 0 Island*4
+cmd 1 Isamaru, Hound of Konda
+bf 1 Plains
+hand 0 Control Magic
+at 2 1 Main1
+do
+cast Isamaru, Hound of Konda
+settle
+until 5.Main1
+cast Control Magic > Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+concede 1
+count 0 Isamaru, Hound of Konda 0

@@ -1269,6 +1269,9 @@ mod r11w;
 // e10c
 mod cl6_shared_steps;
 mod clread5_idioms;
+mod clread7_all_but;
+mod clread7_tokens_later;
+mod clread8_idioms;
 mod clw_otherwise;
 mod clw_phrases;
 mod clw_steps;

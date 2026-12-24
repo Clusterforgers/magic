@@ -68,19 +68,40 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         (_, other) => other.clone(),
     };
     let duration = crate::effects::r109_mark_duration(state, &duration);
-    let created = Event::RuleCreated {
-        effect: Box::new(RuleEffect {
-            id: EffectId(state.next_effect),
-            rule,
-            turn: crate::effects::began_turn(state, &duration, controller),
-            duration,
-            source: Some(cx.scope.source),
-            controller,
-        }),
-    };
-    Ok(Run::events(
-        std::iter::once(created).chain(airbent).collect(),
-    ))
+    let holders = clread8_holders(cx, &wanted, &duration, controller)?;
+    let created = holders
+        .into_iter()
+        .zip(state.next_effect..)
+        .map(|(controller, id)| Event::RuleCreated {
+            effect: Box::new(RuleEffect {
+                id: EffectId(id),
+                rule: rule.clone(),
+                turn: crate::effects::began_turn(state, &duration, controller),
+                duration: duration.clone(),
+                source: Some(cx.scope.source),
+                controller,
+            }),
+        });
+    Ok(Run::events(created.chain(airbent).collect()))
+}
+
+/// The players the rule is begun for, one rule each: the players whose next spell a `NextSpell` rule is about, and
+/// `controller` for any other rule.
+fn clread8_holders(
+    cx: &Cx<'_>,
+    wanted: &GameRule,
+    duration: &Duration,
+    controller: PlayerId,
+) -> Result<Vec<PlayerId>, ResolveError> {
+    match wanted {
+        GameRule::NextSpell { who, .. } if !who.is_you() => {
+            if *duration != Duration::UntilEndOfTurn {
+                return Err(ResolveError::Unsupported("Rule.NextSpell.who.Duration"));
+            }
+            cx.scope.players(who)
+        }
+        _ => Ok(vec![controller]),
+    }
 }
 
 /// The player the rule is begun for: `begun_for` (the resolving controller, or the player of `UntilTheirNextTurn`), or for
@@ -127,6 +148,7 @@ fn fixed_choices(scope: &Scope<'_>, rule: &GameRule) -> GameRule {
     if matches!(rule, GameRule::PlayersHave { .. }) {
         chosen |= fix_named_player(scope, &mut value);
     }
+    chosen |= fix_shared_name(scope, &mut value);
     if !en1_fix_compared(scope, &mut value) && !chosen {
         return rule.clone();
     }
@@ -157,6 +179,34 @@ fn fix_named_player(scope: &Scope<'_>, value: &mut Value) -> bool {
         Value::Array(items) => items
             .iter_mut()
             .fold(false, |any, item| fix_named_player(scope, item) | any),
+        _ => false,
+    }
+}
+
+/// Writes in the names of the objects of this resolution a quality asks to share ("spells with the same name as that
+/// creature"): the rule keeps them after those objects are gone (CR 611.2c). An ability the rule holds is left alone.
+fn fix_shared_name(scope: &Scope<'_>, value: &mut Value) -> bool {
+    match value {
+        Value::Object(fields) => {
+            if fields.len() == 1
+                && let Some(of) = fields.get("SharesName")
+                && (of == "Triggering" || of.get("Target").is_some() || of.get("Bound").is_some())
+                && let Ok(of) = serde_json::from_value::<mtg_cards::refs::Ref>(of.clone())
+                && let Ok(names) = scope.names_of(&of)
+                && let Ok(written) =
+                    serde_json::to_value(Pred::AnyOf(names.into_iter().map(Pred::Named).collect()))
+            {
+                *value = written;
+                return true;
+            }
+            fields.iter_mut().fold(false, |any, (key, inner)| {
+                let held = matches!(key.as_str(), "effects" | "abilities" | "GrantAbility");
+                (!held && fix_shared_name(scope, inner)) | any
+            })
+        }
+        Value::Array(items) => items
+            .iter_mut()
+            .fold(false, |any, item| fix_shared_name(scope, item) | any),
         _ => false,
     }
 }

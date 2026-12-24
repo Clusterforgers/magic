@@ -62,7 +62,7 @@ mod rmt2_shares;
 mod unattach;
 mod w2d_villainous;
 mod w6e_exchange;
-pub(crate) use continuous::lower;
+pub(crate) use continuous::{chosen_in, lower};
 pub(super) use repeat_each::left_name;
 
 /// The name under which the first choice of an ability with these steps binds whether it was done ("you may ...", "you

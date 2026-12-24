@@ -9,7 +9,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
 import { cn } from '@/lib/utils'
-import { loadInvites } from '@/lib/invites'
 import { arrived, startsOnArrival } from '@/lib/startOnArrival'
 import { gameFormat } from '@/lib/houseRules'
 import { MODE_WORDS, modeOf, teamChoices, teamOf } from '@/lib/teams'
@@ -30,6 +29,7 @@ import { LobbyVisibility } from './LobbyVisibility'
 import { TeamColumns } from './TeamColumns'
 import { seatListClasses } from './seatListShape'
 import { useDeckChoice } from './useDeckChoice'
+import { useHostInvites } from './useHostInvites'
 import { useLobbyAnnouncement } from './useLobbyAnnouncement'
 import { useLobbyControls } from './useLobbyControls'
 import type { LobbyApi } from './useLobbyControls'
@@ -102,10 +102,9 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
   })
   const shownTeams = teams.shown
   const mode = modeOf(shownTeams)
-  // The seats this tab holds a token for came with the game; the server cannot give those back.
-  const [issued] = useState<ReadonlySet<number>>(
-    () => new Set(loadInvites(game)?.seats.map((invite) => invite.seat) ?? []),
-  )
+  const invites = useHostInvites({ api, game, credential: controls.credential, host })
+  // The seats with a link of their own came with the game; the server cannot give those back.
+  const issued = useMemo(() => new Set(invites.seats.map((invite) => invite.seat)), [invites.seats])
   const seatsHeading = useRef<HTMLHeadingElement>(null)
   const note = useRef<HTMLDivElement>(null)
   const rows = useMemo(
@@ -209,7 +208,7 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
         <div>
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <h1 className="text-2xl font-semibold tracking-tight">Waiting for players</h1>
-            {host ? <CopyInvite game={game} /> : null}
+            {host ? <CopyInvite invites={invites} /> : null}
           </div>
           <p data-slot="lobby-format" className="mt-1 text-base">
             <span className="font-medium">{format === 'commander' ? 'Commander' : 'Normal'} game</span>
@@ -220,9 +219,6 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
                 {MODE_WORDS[mode].name}
               </span>
             )}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            The game starts as soon as every seat has joined and pressed Ready.
           </p>
           <LobbyRules rules={tableRules} format={tableFormat} />
           {host && editable && visibility.shown !== undefined ? (
@@ -238,19 +234,14 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
           data-done={summary.done || undefined}
           className="surface grid gap-3 p-4"
         >
-          <div className="flex items-baseline justify-between gap-3">
-            <h2
-              id="seats-title"
-              ref={seatsHeading}
-              tabIndex={-1}
-              className="text-lg font-semibold outline-none"
-            >
-              Seats
-            </h2>
-            <span data-slot="lobby-progress" className="text-sm text-muted-foreground tabular-nums">
-              {summary.ready} of {summary.seats} ready
-            </span>
-          </div>
+          <h2
+            id="seats-title"
+            ref={seatsHeading}
+            tabIndex={-1}
+            className="text-lg font-semibold outline-none"
+          >
+            Seats
+          </h2>
           <div
             aria-hidden="true"
             className="h-1.5 overflow-hidden rounded-full bg-muted"
@@ -321,9 +312,9 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
         </section>
 
         {/* Under the seats, which stand on the first screen beside the deck chooser; the host scrolls a little for the link. */}
-        {host ? <JoinInvite game={game} /> : null}
+        {host ? <JoinInvite invites={invites} /> : null}
 
-        <Invites game={game} mine={seat} />
+        <Invites game={game} invites={invites} mine={seat} />
       </div>
 
       {/* On a phone this wrapper takes no box of its own, so the Ready bar can stick to the bottom of the page. */}

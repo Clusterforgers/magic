@@ -37,7 +37,12 @@
                           "DelayedTrigger": {
                             "when": { "StepBegins": { "step": "End" } },
                             "effects": [
-                              { "Sacrifice": { "filter": [{ "Is": { "Bound": "token" } }] } }
+                              {
+                                "Sacrifice": {
+                                  "filter": [{ "Is": { "Bound": "token" } }],
+                                  "count": { "Count": [{ "Is": { "Bound": "token" } }] }
+                                }
+                              }
                             ]
                           }
                         }

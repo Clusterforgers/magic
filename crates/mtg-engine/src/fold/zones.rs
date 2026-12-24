@@ -513,8 +513,10 @@ fn note_permission_used(
     from: Zone,
     way: Option<CastWay>,
 ) {
-    if let Some(source) = crate::rules::c11b_once_source(state, player, object, from, way) {
-        state.tally_object(source, None, Tally::C11bOnceUsed);
+    if let Some((source, covered)) =
+        crate::rules::c11b_once_source(state, player, object, from, way)
+    {
+        state.tally_object(source, None, Tally::C11bOnceUsed(covered));
     }
     if let Some(key) = crate::rules::r5503_limit_use(state, player, object, from) {
         *state.p158_limit_uses.entry(key).or_default() += 1;
@@ -578,8 +580,9 @@ fn spell_cast(
         )));
     }
     expect_in(state, object, from)?;
-    let (uncounterable, resolves) = crate::rules::spend_next_spells(state, player, object);
+    // Read before the cast spends the rule about the next spell.
     let r112_gained = crate::r112_spells_gain::r112_gained_as_cast(state, player, object);
+    let (uncounterable, resolves) = crate::rules::spend_next_spells(state, player, object);
     // Read before the tally below closes a permission that works once each turn.
     let riders = crate::rules::r401_cast_riders(state, player, object, from, choices.way);
     note_permission_used(state, player, object, from, choices.way);

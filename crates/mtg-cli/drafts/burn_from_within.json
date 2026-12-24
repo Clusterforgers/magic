@@ -15,7 +15,10 @@
               {
                 "If": {
                   "condition": {
-                    "Matches": { "subject": { "Target": 0 }, "selector": [{ "Type": "Creature" }] }
+                    "Matches": {
+                      "subject": { "Target": 0 },
+                      "selector": [{ "Type": "Creature" }, { "DamagedBy": "This" }]
+                    }
                   },
                   "then": [
                     {

@@ -734,6 +734,7 @@ Debris Field Crusher
 Debtors' Transport
 Deceit
 Decompose
+Decorated Champion
 Decorum Dissertation
 Decree of Justice
 Decree of Pain
@@ -894,6 +895,7 @@ Dusk Charger
 Dusk Legion Zealot
 Dusk Mangler
 Duskshell Crawler
+Dwarven Lightsmith
 Dying to Serve
 Dáin of the Ancient Halls
 Dúnedain Blade
@@ -1698,6 +1700,7 @@ Kessig Cagebreakers
 Kessig Naturalist // Lord of the Ulvenwald
 Kessig Wolf Run
 Khan, Despot by Design
+Khorvath Brightflame
 Khorvath's Fury
 Kiki-Jiki, Mirror Breaker
 Kill! Maim! Burn!
@@ -2526,6 +2529,7 @@ Regal Behemoth
 Regal Imperiosaur
 Regisaur Alpha
 Regna's Sanction
+Regna, the Redeemer
 Reign of Terror
 Reiterate
 Rejuvenation Chamber
@@ -2640,6 +2644,7 @@ Rumbling Crescendo
 Rummaging Goblin
 Rune of Sustenance
 Runebound Wolf
+Rushblade Commander
 Rust-Shield Rampager
 Rustrazor Butcher
 Ruthless Radrat
@@ -3103,6 +3108,7 @@ Sword-Swallowing Seraph
 Swords to Plowshares
 Sygg's Command
 Sylvan Advocate
+Sylvia Brightspear
 Sylvia Tilly, Joy of Discovery
 Sylvok Battle-Chair
 Syndic of Tithes
@@ -3284,6 +3290,7 @@ Thoughtseize
 Thousand-Year Storm
 Thraben Watcher
 Thran Dynamo
+Thrasher Brute
 Thrashing Brontodon
 Thrashing Mossdog
 Thraximundar

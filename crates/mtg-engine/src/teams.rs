@@ -37,6 +37,13 @@ impl GameState {
         order
     }
 
+    /// `player` and their teammates still in the game, in turn order from the active player.
+    pub fn mp4_team_of(&self, player: PlayerId) -> Vec<PlayerId> {
+        let mut order = self.turn_order_from(self.turn().active());
+        order.retain(|other| *other == player || self.are_teammates(player, *other));
+        order
+    }
+
     /// Every player but `player` still in the game, in turn order from the active player.
     pub fn others_than(&self, player: PlayerId) -> Vec<PlayerId> {
         let mut order = self.turn_order_from(self.turn().active());

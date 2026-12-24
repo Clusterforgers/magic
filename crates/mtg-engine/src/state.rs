@@ -150,7 +150,7 @@ pub(crate) enum Tally {
     /// An artifact spell cast (counted for the player).
     C11aArtifactCast,
     /// A spell cast through a permission that works once each turn (counted for the permission's source).
-    C11bOnceUsed,
+    C11bOnceUsed(u64),
     /// A creature exerted (counted for the object, and for the player who exerted it).
     W11aExerted,
     /// Life gained, once for each event.

@@ -15,10 +15,7 @@
                 { "Did": { "action": "LostGame", "who": "Opponents" } }
               ]
             },
-            "effects": [
-              { "ExileTop": { "who": "EachPlayer", "as": "exiled" } },
-              { "Remember": { "what": { "Bound": "exiled" }, "slot": "spoils" } }
-            ]
+            "effects": [{ "ExileTop": { "who": "EachPlayer", "as": "exiled" } }]
           }
         },
         {
@@ -26,12 +23,20 @@
             "rule": {
               "MayCast": {
                 "who": "ActivePlayer",
+                "what": [{ "ExiledWith": "This" }],
                 "from": "Exile",
-                "only": { "Remembered": { "on": "This", "slot": "spoils" } },
                 "play": true,
+                "once": true,
+                "any_turn": true,
                 "spend_as": "AnyColor"
               }
             }
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "Did": { "action": "R8002UsedPermission", "what": ["This"] } },
+            "effects": [{ "ExileTop": { "who": "TriggeringPlayer", "as": "exiled" } }]
           }
         }
       ]

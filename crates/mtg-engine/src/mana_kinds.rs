@@ -11,8 +11,10 @@ use mtg_core::mana::ManaType;
 
 use crate::ability_reader::abilities_of;
 use crate::characteristics::{characteristics, controller_of_object};
+use crate::choose::Target;
 use crate::object::{Chosen, PermanentState};
 use crate::resolve::Scope;
+use crate::snapshot::Snapshot;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -201,6 +203,50 @@ pub(crate) fn could_produce(state: &GameState, id: ObjectId) -> Vec<ManaType> {
     let mut found = Vec::new();
     types_of(state, id, &mut Vec::new(), &mut found);
     found
+}
+
+/// The types of mana what the cost took could produce ("one mana of any type the sacrificed land could produce"): as it
+/// is while it is in play, as it last was once the cost took it out of its zone (CR 608.2h).
+pub(crate) fn paid_types(scope: &Scope<'_>, colorless: bool) -> Vec<ManaType> {
+    let state = scope.state;
+    let mut found = Vec::new();
+    for target in scope.paid() {
+        let Target::Object(paid) = target else {
+            continue;
+        };
+        match scope.snapshot_of(paid) {
+            Some(shot) => left_types(state, shot, &mut found),
+            None => types_of(state, paid.id, &mut Vec::new(), &mut found),
+        }
+    }
+    let all = COLORS
+        .into_iter()
+        .chain(colorless.then_some(ManaType::Colorless));
+    all.filter(|mana| found.contains(mana)).collect()
+}
+
+/// Adds the types a permanent that has left could produce: its plain mana abilities as they last were, and those its
+/// card prints unless an effect had set its land types, which takes them away (CR 305.7).
+fn left_types(state: &GameState, shot: &Snapshot, found: &mut Vec<ManaType>) {
+    for AbilityDef::Mana(mana) in &shot.characteristics.abilities {
+        found.push(mana.produces);
+    }
+    if shot.characteristics.land_types_set {
+        return;
+    }
+    types_of(state, shot.id, &mut Vec::new(), found);
+    if let Some(Chosen::Color(color)) = shot.chosen
+        && abilities_of(state, shot.id).iter().any(|(_, rules)| {
+            mana_shape(rules).is_some_and(|shape| {
+                matches!(
+                    shape.produces,
+                    ManaProduced::ChosenColor(_) | ManaProduced::OrChosenColor(_)
+                )
+            })
+        })
+    {
+        found.push(mana_of(color));
+    }
 }
 
 fn types_of(

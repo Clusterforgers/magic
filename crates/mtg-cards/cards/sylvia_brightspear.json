@@ -11,7 +11,7 @@
         { "Keyword": "DoubleStrike" },
         {
           "Static": {
-            "affected": { "Each": [{ "Subtype": "Dragon" }, { "ControlledBy": "You" }] },
+            "affected": { "Each": [{ "Subtype": "Dragon" }, { "ControlledBy": "YourTeam" }] },
             "mods": [{ "AddKeyword": "DoubleStrike" }]
           }
         }

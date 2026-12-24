@@ -50,7 +50,7 @@ fn says(json: &str, text: &str) -> bool {
     "When ~ dies, its owner loses half their life, rounded up."
 )]
 #[case::balloon_copy(
-    r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap"],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":1,"toughness":1}},{"AddColors":["Red"]},{"AddSubtype":"Balloon"},{"AddType":"Creature"},{"AddKeyword":"Flying"},{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}]}}]}}]}}"#,
+    r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap"],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":1,"toughness":1}},{"AddColors":["Red"]},{"AddSubtype":"Balloon"},{"AddType":"Creature"},{"AddKeyword":"Flying"},{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}],"count":{"Count":[{"Is":{"Bound":"copy"}}]}}}]}}]}}"#,
     "{1}, {T}: Create a token that's a copy of another target creature you control, except it's a 1/1 red Balloon creature in addition to its other colors and types and it has flying and haste. Sacrifice it at the beginning of the next end step. Activate only as a sorcery."
 )]
 #[case::excess_draws(
@@ -127,11 +127,11 @@ fn the_shape_is_worded_as_the_card_prints_it(#[case] json: &str, #[case] text: &
     "When ~ dies, its owner loses half their life, rounded up."
 )]
 #[case::balloon_one_keyword(
-    r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap"],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":1,"toughness":1}},{"AddColors":["Red"]},{"AddSubtype":"Balloon"},{"AddType":"Creature"},{"AddKeyword":"Flying"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}]}}]}}]}}"#,
+    r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap"],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":1,"toughness":1}},{"AddColors":["Red"]},{"AddSubtype":"Balloon"},{"AddType":"Creature"},{"AddKeyword":"Flying"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}],"count":{"Count":[{"Is":{"Bound":"copy"}}]}}}]}}]}}"#,
     "{1}, {T}: Create a token that's a copy of another target creature you control, except it's a 1/1 red Balloon creature in addition to its other colors and types and it has flying and haste. Sacrifice it at the beginning of the next end step. Activate only as a sorcery."
 )]
 #[case::balloon_kept(
-    r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap"],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":1,"toughness":1}},{"AddColors":["Red"]},{"AddSubtype":"Balloon"},{"AddType":"Creature"},{"AddKeyword":"Flying"},{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}]}}]}}]}}"#,
+    r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap"],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":1,"toughness":1}},{"AddColors":["Red"]},{"AddSubtype":"Balloon"},{"AddType":"Creature"},{"AddKeyword":"Flying"},{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}],"count":{"Count":[{"Is":{"Bound":"copy"}}]}}}]}}]}}"#,
     "{1}, {T}: Create a token that's a copy of another target creature you control, except it's a 1/1 red Balloon creature in addition to its other colors and types and it has flying and haste. Sacrifice it at the beginning of the next end step. Activate only as a sorcery."
 )]
 #[case::excess_to_any(

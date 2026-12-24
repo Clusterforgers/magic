@@ -1,0 +1,227 @@
+=== Echo Inspector: connives without a card to draw, the discard and the loss
+players 4
+bf 0 Island*4
+hand 0 Echo Inspector; Memnite; Forest
+lib 0 -
+do
+cast Echo Inspector
+settle
+cards Memnite
+settle
+left 0
+=== Echo Inspector gone before its trigger resolves: it still connives and gets no counter
+players 4
+bf 0 Island*4; Mountain
+hand 0 Echo Inspector; Lightning Bolt; Memnite
+lib 0 Forest*4
+do
+cast Echo Inspector
+pass
+pass
+pass
+pass
+stack 1
+cast Lightning Bolt > Echo Inspector
+settle
+cards Memnite
+settle
+zone gy 0 Echo Inspector; Lightning Bolt; Memnite
+size hand 0 1
+=== Lethal Scheme: each creature that convoked connives, in the order I choose
+players 4
+bf 0 Swamp*2; Grizzly Bears; Memnite
+bf 1 Colossal Dreadmaw
+hand 0 Lethal Scheme; Runeclaw Bear; Ornithopter
+lib 0 Forest*4
+do
+cast Lethal Scheme > Colossal Dreadmaw
+settle
+cards Runeclaw Bear
+settle
+cards Forest
+settle
+on Grizzly Bears +1/+1 1
+on Memnite +1/+1 0
+=== Kamiz: the target connives before the other is chosen by lesser power
+players 4
+bf 0 Kamiz, Obscura Oculus; Grizzly Bears; Runeclaw Bear
+hand 0 Memnite
+lib 0 Forest*4
+do
+until Att
+attack Grizzly Bears>1; Runeclaw Bear>2
+target Grizzly Bears
+settle
+cards Memnite
+settle
+is Runeclaw Bear DoubleStrike
+isnt Grizzly Bears DoubleStrike
+=== Dredge: a draw of three with two dredgers, each replaces one draw
+players 4
+bf 0 Forest*3
+gy 0 Stinkweed Imp; Golgari Grave-Troll
+hand 0 Harmonize
+bf 0 Forest
+lib 0 Forest*12
+do
+cast Harmonize
+settle
+y
+settle
+y
+settle
+size gy 0 12
+zone hand 0 Forest; Golgari Grave-Troll; Stinkweed Imp
+=== Dredge: not with fewer cards in the library than its number
+players 4
+bf 0 Island*3
+gy 0 Stinkweed Imp; Darkblast
+hand 0 Divination
+lib 0 Forest*4
+do
+cast Divination
+settle
+ask yes-no 0
+y
+settle
+size gy 0 5
+zone hand 0 Darkblast; Forest
+=== Traumatize under Bruvac, and with an odd library
+players 4
+bf 0 Island*5
+hand 0 Traumatize
+lib 1 Forest*9
+do
+cast Traumatize > p1
+settle
+size lib 1 5
+size gy 1 4
+=== Mind Grind: X lands of each opponent, a library without enough goes whole
+players 4
+bf 0 Island; Swamp*3
+hand 0 Mind Grind
+lib 1 Memnite; Forest; Ornithopter; Forest; Grizzly Bears
+lib 2 Memnite*3
+lib 3 Forest*4
+do
+cast Mind Grind
+num 2
+settle
+zone lib 1 Grizzly Bears
+zone lib 2 -
+size gy 3 2
+=== Fraying Sanity: the cards that turn, its own trigger counted as it resolves
+players 4
+bf 0 Island*9
+hand 0 Fraying Sanity; Tome Scour
+lib 1 Forest*30
+do
+cast Fraying Sanity > p1
+settle
+cast Tome Scour > p1
+settle
+size gy 1 5
+until 2.Upkeep
+size gy 1 10
+=== Whispering Madness: encoded on a creature, the copy wheels again on damage
+players 4
+bf 0 Island*2; Swamp*2; Slither Blade
+hand 0 Whispering Madness; Forest
+hand 1 Forest*3
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+lib 3 Forest*20
+do
+cast Whispering Madness
+settle
+cards Slither Blade
+settle
+zone exile Whispering Madness
+until Att
+attack Slither Blade>1
+until Dmg
+settle
+y
+settle
+size gy 1 6
+zone exile Whispering Madness
+=== Terminus drawn first in a turn is a miracle, a second card drawn is not
+players 4
+bf 0 Plains
+bf 1 Grizzly Bears; Runeclaw Bear
+lib 0 Terminus*2; Forest
+do
+until 5.Draw
+settle
+y
+settle
+cards Grizzly Bears; Runeclaw Bear
+settle
+count 1 Grizzly Bears 0
+zone gy 0 Terminus
+=== Shared Trauma: the mana of all, each mills the total
+players 4
+bf 0 Swamp*3
+bf 2 Forest*2
+hand 0 Shared Trauma
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*2
+do
+cast Shared Trauma
+settle
+y
+num 2
+settle
+n
+settle
+y
+num 1
+settle
+n
+settle
+size gy 0 4
+size gy 1 3
+size lib 3 0
+=== Disinformation Campaign: a surveil of two is one trigger
+players 4
+bf 0 Disinformation Campaign; Island*3; Swamp*3; Copy Catchers
+hand 0 Notion Rain
+lib 0 Forest*9
+do
+cast Notion Rain
+settle
+cards Forest
+settle
+y
+settle
+count 0 Copy Catchers 2
+zone hand 0 Disinformation Campaign; Forest; Forest
+=== Hoarder's Greed: won, the whole is repeated, a tie wins nothing
+players 4
+bf 0 Swamp*4
+hand 0 Hoarder's Greed
+lib 0 Forest*2; Colossal Dreadmaw; Forest; Memnite; Forest*9
+lib 1 Forest*9
+do
+cast Hoarder's Greed
+settle
+opt 0
+settle
+n
+settle
+n
+settle
+life 0 16
+zone hand 0 Colossal Dreadmaw; Forest*3
+opt 0
+settle
+y
+settle
+n
+settle
+life 0 16
+size hand 0 4
+size lib 0 10

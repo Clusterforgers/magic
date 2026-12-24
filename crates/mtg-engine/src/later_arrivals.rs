@@ -136,7 +136,7 @@ fn written_pred(scope: &Scope<'_>, pred: &Pred, negated: bool) -> Option<Pred> {
 fn written_player(scope: &Scope<'_>, who: &Ref) -> Option<Ref> {
     if matches!(
         who,
-        Ref::You | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
+        Ref::You | Ref::YourTeam | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
     ) {
         return Some(who.clone());
     }
@@ -176,7 +176,7 @@ pub(crate) fn begin_rule(
     ) {
         return Ok(None);
     }
-    let mut attacked = None;
+    let mut attacked = Vec::new();
     let who = match wanted {
         GameRule::MustAttack(who)
         | GameRule::MustBlock(who)
@@ -189,8 +189,15 @@ pub(crate) fn begin_rule(
             what: Some(who), ..
         } => who,
         GameRule::MustAttackPlayers { who, players } => {
-            attacked = scope.players(players)?.first().copied();
-            if attacked.is_none() {
+            attacked = scope.players(players)?.into_iter().take(1).collect();
+            if attacked.is_empty() {
+                return Ok(None);
+            }
+            who
+        }
+        GameRule::R6702MustAttackOneOf { who, players } => {
+            attacked = scope.players(players)?;
+            if attacked.is_empty() {
                 return Ok(None);
             }
             who
@@ -201,17 +208,18 @@ pub(crate) fn begin_rule(
         LaterArrivals::begin(scope, who).map(|group| Rule::Arriving {
             rule: Box::new(lowered.clone()),
             group: Box::new(group),
-            attacked,
+            attacked: attacked.first().copied(),
+            or_attacked: attacked.get(1..).unwrap_or_default().to_vec(),
         }),
     )
 }
 
-/// The rule over the objects of the group as they are now.
+/// The rule over the objects of the group as they are now; `attacked` are the players each of them must attack one of.
 pub(crate) fn rule_now(
     state: &GameState,
     rule: &Rule,
     group: &LaterArrivals,
-    attacked: Option<PlayerId>,
+    attacked: &[PlayerId],
 ) -> Rule {
     let mut now = rule.clone();
     match &mut now {
@@ -232,7 +240,7 @@ pub(crate) fn rule_now(
             *pairs = group
                 .members(state, Zone::Battlefield)
                 .into_iter()
-                .filter_map(|creature| Some((creature, attacked?)))
+                .flat_map(|creature| attacked.iter().map(move |player| (creature, *player)))
                 .collect();
         }
         Rule::Cant { who, .. } => {

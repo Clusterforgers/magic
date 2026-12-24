@@ -29,15 +29,12 @@
               {
                 "Move": {
                   "what": { "Bound": "card" },
-                  "to": { "Battlefield": { "counters": [["+1/+1", 1]] } },
-                  "as": "moved2"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved2" },
-                  "mods": [{ "AddSubtype": "Vampire" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Vampire" }],
+                      "r110_counters": [["+1/+1", 1]]
+                    }
+                  }
                 }
               }
             ]

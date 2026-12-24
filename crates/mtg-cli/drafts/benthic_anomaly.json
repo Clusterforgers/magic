@@ -51,7 +51,7 @@
                           }
                         },
                         { "SetColors": [] },
-                        { "AddType": "Creature" },
+                        { "SetTypes": ["Creature"] },
                         { "SetCreatureTypes": ["Eldrazi"] }
                       ]
                     }

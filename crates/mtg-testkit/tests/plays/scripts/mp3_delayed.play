@@ -1,0 +1,598 @@
+=== Kiki-Jiki with Doubling Season: every token made is sacrificed
+players 4
+bf 0 Kiki-Jiki, Mirror Breaker; Doubling Season; Hill Giant
+do
+act Kiki-Jiki, Mirror Breaker > Hill Giant
+settle
+count 0 Hill Giant 3
+is Hill Giant~3 Haste
+until End
+settle
+count 0 Hill Giant 1
+=== Kiki-Jiki's token whose controller changed is not sacrificed by another
+players 4
+bf 0 Kiki-Jiki, Mirror Breaker; Hill Giant
+bf 1 Island*4; Llanowar Elves
+hand 1 Ray of Command
+do
+act Kiki-Jiki, Mirror Breaker > Hill Giant
+settle
+pass
+cast Ray of Command > Hill Giant~2
+settle
+count 1 Hill Giant 1
+until End
+settle
+count 1 Hill Giant 1
+=== Kiki-Jiki activated in the end step: the token stays until the next one
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Hill Giant
+lib 0 Shock*20
+lib 1 Shock*20
+do
+until End
+act Kiki-Jiki, Mirror Breaker > Hill Giant
+settle
+count 0 Hill Giant 2
+until 2.Main1
+count 0 Hill Giant 2
+until 3.Upkeep
+count 0 Hill Giant 1
+=== Sneak Attack: a creature that left and came back is another, and stays
+players 4
+bf 0 Sneak Attack; Mountain; Plains*2
+hand 0 Hill Giant; Momentary Blink
+do
+act Sneak Attack
+resolve
+y
+settle
+is Hill Giant Haste
+cast Momentary Blink > Hill Giant
+settle
+isnt Hill Giant Haste
+until End
+settle
+count 0 Hill Giant 1
+=== Sneak Attack is gone before the end step: the creature is sacrificed all the same
+players 4
+bf 0 Sneak Attack; Mountain; Forest*2
+bf 1 Forest*2
+hand 0 Hill Giant
+hand 1 Naturalize
+do
+act Sneak Attack
+resolve
+y
+settle
+pass
+cast Naturalize > Sneak Attack
+settle
+until End
+settle
+count 0 Hill Giant 0
+zone gy 0 Hill Giant; Sneak Attack
+=== Flickerwisp: in its controller's end step, returned in the next turn's end step; a token never
+players 2
+bf 0 Plains*3
+bf 1 Hill Giant
+hand 0 Flickerwisp
+lib 0 Shock*20
+lib 1 Shock*20
+do
+cast Flickerwisp
+settle
+target Hill Giant
+settle
+count 1 Hill Giant 0
+until End
+settle
+count 1 Hill Giant 1
+=== Flickerwisp on a stolen creature: it comes back under its owner's control
+players 4
+bf 0 Plains*7; Island*4
+bf 1 Hill Giant
+hand 0 Flickerwisp; Control Magic
+do
+cast Control Magic > Hill Giant
+settle
+count 0 Hill Giant 1
+cast Flickerwisp
+settle
+target Hill Giant
+settle
+until End
+settle
+count 1 Hill Giant 1
+count 0 Hill Giant 0
+=== Flickerwisp's controller has left the game before the end step
+players 4
+bf 0 Plains*3
+bf 1 Hill Giant
+hand 0 Flickerwisp
+do
+cast Flickerwisp
+settle
+target Hill Giant
+settle
+concede 0
+until End
+settle
+zone exile Hill Giant
+=== Otherworldly Journey: the +1/+1 counter as it enters
+players 4
+bf 0 Plains*2; Hardened Scales
+bf 1 Hill Giant
+hand 0 Otherworldly Journey
+do
+cast Otherworldly Journey > Hill Giant
+settle
+until End
+settle
+on Hill Giant +1/+1 1
+=== Obzedat: exiled in the end step, back in the next upkeep of its controller with haste
+players 2
+bf 0 Obzedat, Ghost Council
+lib 0 Shock*20
+lib 1 Shock*20
+do
+until End
+resolve
+y
+settle
+count 0 Obzedat, Ghost Council 0
+until 3.Upkeep
+settle
+target p1
+settle
+count 0 Obzedat, Ghost Council 1
+is Obzedat, Ghost Council Haste
+life 1 18
+=== Aetherling comes back once though it left twice
+players 4
+bf 0 Aetherling; Island*2
+do
+act Aetherling#0
+settle
+zone exile Aetherling
+until End
+settle
+count 0 Aetherling 1
+=== Geist of Saint Traft: the Angel is exiled at end of combat, tapped and attacking before
+players 4
+bf 0 Geist of Saint Traft
+do
+until Att
+attack Geist of Saint Traft>1
+resolve
+opt 0
+attacking Angel>1
+tapped Angel
+until EndC
+life 1 14
+until Main2
+count 0 Angel 0
+=== Pact of Negation: the payment missed loses the game; with the Pact's controller at the next upkeep
+players 2
+bf 0 Island
+bf 1 Mountain
+hand 0 Pact of Negation
+hand 1 Shock
+lib 0 Shock*20
+lib 1 Shock*20
+do
+pass
+cast Shock > p0
+pass
+cast Pact of Negation > stack:Shock
+settle
+life 0 20
+until 3.Upkeep
+resolve
+n
+left 0
+=== Mana Drain in one's own first main phase pays in the second
+players 4
+bf 0 Island*2
+bf 1 Mountain
+hand 0 Mana Drain
+hand 1 Shock
+do
+pass
+cast Shock > p0
+pass
+pass
+pass
+cast Mana Drain > stack:Shock
+settle
+until Main2
+resolve
+pool 0 C
+=== Rally the Ancestors exiles only those it returned, at the caster's next upkeep
+players 2
+bf 0 Plains*4; Goblin Piker
+gy 0 Grizzly Bears; Colossal Dreadmaw
+hand 0 Rally the Ancestors
+lib 0 Shock*20
+lib 1 Shock*20
+do
+cast Rally the Ancestors
+num 2
+settle
+count 0 Grizzly Bears 1
+zone exile Rally the Ancestors
+until 3.Upkeep
+settle
+count 0 Grizzly Bears 0
+count 0 Goblin Piker 1
+zone exile Rally the Ancestors; Grizzly Bears
+=== Berserk destroys an attacker at the end step, a creature that stayed home not
+players 4
+bf 0 Forest*2; Grizzly Bears; Hill Giant
+hand 0 Berserk*2
+do
+cast Berserk > Hill Giant
+settle
+pt Hill Giant 6/3
+until Att
+attack Grizzly Bears>1
+cast Berserk > Grizzly Bears
+settle
+until EndC
+life 1 16
+until End
+settle
+count 0 Grizzly Bears 0
+count 0 Hill Giant 1
+=== Saffi watches one creature for one turn; a token does not return
+players 4
+bf 0 Saffi Eriksdotter; Hill Giant; Swamp*6
+hand 0 Murder*2
+do
+act Saffi Eriksdotter > Hill Giant
+settle
+cast Murder > Hill Giant
+settle
+count 0 Hill Giant 1
+cast Murder > Hill Giant
+settle
+count 0 Hill Giant 0
+=== Norin leaves for a spell and comes back in the end step
+players 4
+bf 0 Norin the Wary; Mountain*2
+hand 0 Shock*2
+do
+cast Shock > p1
+settle
+count 0 Norin the Wary 0
+cast Shock > p1
+settle
+until End
+settle
+count 0 Norin the Wary 1
+=== Grave Betrayal: two creatures at once come back under the control of Betrayal's controller as black Zombies
+players 4
+bf 0 Grave Betrayal; Swamp*4
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Damnation
+do
+cast Damnation
+settle
+until End
+settle
+count 0 Hill Giant 1
+count 0 Grizzly Bears 1
+is Hill Giant Zombie
+is Hill Giant Giant
+on Hill Giant +1/+1 1
+=== Yorion: what it exiled comes back in the end step, and enters anew
+players 4
+bf 0 Plains*5; Mulldrifter; Sol Ring
+bf 1 Hill Giant
+hand 0 Yorion, Sky Nomad
+do
+cast Yorion, Sky Nomad
+resolve
+resolve
+cards Mulldrifter; Sol Ring
+settle
+count 0 Mulldrifter 0
+count 0 Sol Ring 0
+until End
+settle
+count 0 Mulldrifter 1
+count 0 Sol Ring 1
+size hand 0 2
+=== Heart-Piercer Manticore: the reflexive trigger is targeted after the sacrifice and reads the creature as it last was
+players 4
+bf 0 Mountain*4; Hill Giant !p2
+hand 0 Heart-Piercer Manticore
+do
+cast Heart-Piercer Manticore
+resolve
+resolve
+y
+target p1
+settle
+life 1 15
+=== Heart-Piercer Manticore: declined, or with nothing to sacrifice, no second ability
+players 4
+bf 0 Mountain*4; Hill Giant
+hand 0 Heart-Piercer Manticore
+do
+cast Heart-Piercer Manticore
+resolve
+resolve
+n
+settle
+count 0 Hill Giant 1
+stack 0
+=== Ziatora: the sacrifice, then damage and three Treasures; the target gone, no Treasures
+players 4
+bf 0 Ziatora, the Incinerator; Hill Giant
+bf 1 Grizzly Bears; Mountain
+hand 1 Shock
+do
+until End
+resolve
+y
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Treasure 0
+=== Ahn-Crop Crasher: exerted, the reflexive trigger goes on the stack above nothing else
+players 4
+bf 0 Ahn-Crop Crasher
+bf 1 Hill Giant
+do
+until Att
+attack Ahn-Crop Crasher>1 exert Ahn-Crop Crasher
+target Hill Giant
+settle
+until EndC
+life 1 17
+=== Mimic Vat: a second creature sends the first back to its owner's graveyard
+players 4
+bf 0 Mimic Vat; Swamp*9
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Murder*2
+do
+cast Murder > Hill Giant
+resolve
+resolve
+y
+zone exile Hill Giant
+cast Murder > Grizzly Bears
+resolve
+resolve
+y
+zone exile Grizzly Bears
+zone gy 1 Hill Giant
+act Mimic Vat
+settle
+count 0 Grizzly Bears 1
+is Grizzly Bears Haste
+until End
+settle
+count 0 Grizzly Bears 0
+=== Conjurer's Closet on a stolen creature gives it to the Closet's controller for good
+players 4
+bf 0 Conjurer's Closet; Mountain*3
+bf 1 Hill Giant
+hand 0 Act of Treason
+do
+cast Act of Treason > Hill Giant
+settle
+until End
+target Hill Giant
+resolve
+y
+settle
+until 2.Main1
+count 0 Hill Giant 1
+=== Plasm Capture: the first main phase of the next own turn, not the one now
+players 2
+bf 0 Forest*2; Island*2
+bf 1 Mountain*4
+hand 0 Plasm Capture
+hand 1 Hill Giant
+lib 0 Shock*20
+lib 1 Shock*20
+do
+until 2.Main1
+cast Hill Giant
+pass
+cast Plasm Capture > stack:Hill Giant
+settle
+until 3.Main1
+resolve
+opt Green
+opt Green
+opt Green
+opt Blue
+pool 0 UGGG
+=== Whip of Erebos: the creature that would return to the hand or die is exiled instead, and no dies trigger
+players 4
+bf 0 Whip of Erebos; Swamp*7; Island
+gy 0 Mulldrifter; Doomed Traveler
+hand 0 Unsummon; Murder
+do
+act Whip of Erebos > gy:Doomed Traveler
+settle
+is Doomed Traveler Haste
+cast Murder > Doomed Traveler
+settle
+zone exile Doomed Traveler
+count 0 Spirit 0
+=== Whip of Erebos and a creature exiled by an effect that returns it: it is a new creature and stays
+players 4
+bf 0 Whip of Erebos; Swamp*4; Plains*3
+gy 0 Mulldrifter
+hand 0 Cloudshift
+do
+act Whip of Erebos > gy:Mulldrifter
+settle
+cast Cloudshift > Mulldrifter
+settle
+until End
+settle
+count 0 Mulldrifter 1
+=== Whip of Erebos: its delayed trigger countered, the creature stays and is still exiled later
+players 4
+bf 0 Whip of Erebos; Swamp*7; Island
+bf 1 Island
+gy 0 Hill Giant
+hand 0 Murder
+hand 1 Stifle
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+until End
+pass
+cast Stifle > stack:ability of Whip of Erebos
+settle
+count 0 Hill Giant 1
+cast Murder > Hill Giant
+settle
+zone exile Hill Giant
+=== Corpse Dance twice for the buyback: each creature is exiled at the end step
+players 4
+bf 0 Swamp*10
+gy 0 Hill Giant; Grizzly Bears
+hand 0 Corpse Dance
+do
+cast Corpse Dance
+costs 0
+settle
+cast Corpse Dance
+costs 0
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 1
+is Hill Giant Haste
+until End
+settle
+zone exile Grizzly Bears; Hill Giant
+=== Goryo's Vengeance: exiled in the end step whoever controls it then
+players 4
+bf 0 Swamp*2
+bf 1 Island*4
+gy 0 Geist of Saint Traft
+hand 0 Goryo's Vengeance
+hand 1 Ray of Command
+do
+cast Goryo's Vengeance > gy:Geist of Saint Traft
+settle
+count 0 Geist of Saint Traft 1
+until End
+settle
+zone exile Geist of Saint Traft
+=== Gift of Immortality: the creature returns at once, the Aura in the end step on that creature
+players 4
+bf 0 Hill Giant; Gift of Immortality !a0.0; Swamp*3
+hand 0 Murder
+do
+cast Murder > Hill Giant
+settle
+count 0 Hill Giant 1
+zone gy 0 Gift of Immortality; Murder
+until End
+settle
+attached Gift of Immortality to Hill Giant
+=== Gift of Immortality: the creature gone again before the end step, the Aura stays in the graveyard
+players 4
+bf 0 Hill Giant; Gift of Immortality !a0.0; Swamp*6
+hand 0 Murder*2
+do
+cast Murder > Hill Giant
+settle
+cast Murder > Hill Giant
+settle
+until End
+settle
+count 0 Hill Giant 0
+zone gy 0 Gift of Immortality; Hill Giant; Murder; Murder
+=== Gift of Immortality on an opponent's creature: the creature returns to its owner, the Aura to its own
+players 4
+bf 0 Gift of Immortality !a1.0; Swamp*3
+bf 1 Hill Giant
+hand 0 Murder
+do
+cast Murder > Hill Giant
+settle
+count 1 Hill Giant 1
+until End
+settle
+count 0 Gift of Immortality 1
+attached Gift of Immortality to Hill Giant
+=== Ghostway: tokens are gone, a stolen creature goes home
+players 4
+bf 0 Plains*5; Island*4; Hill Giant !p2
+bf 1 Grizzly Bears
+hand 0 Raise the Alarm; Control Magic; Ghostway
+do
+cast Control Magic > Grizzly Bears
+settle
+cast Raise the Alarm
+settle
+cast Ghostway
+settle
+count 0 Soldier 0
+count 0 Hill Giant 0
+zone gy 0 Control Magic; Ghostway; Raise the Alarm
+until End
+settle
+count 0 Hill Giant 1
+on Hill Giant +1/+1 0
+count 1 Grizzly Bears 1
+count 0 Grizzly Bears 0
+=== Feldon's token is sacrificed at the next end step, with its dies trigger
+players 4
+bf 0 Feldon of the Third Path; Mountain*3
+gy 0 Doomed Traveler
+do
+act Feldon of the Third Path > gy:Doomed Traveler
+settle
+is Doomed Traveler Artifact
+is Doomed Traveler Haste
+until End
+settle
+count 0 Doomed Traveler 0
+count 0 Spirit 1
+=== Astral Slide twice for one cycled card: each target returns
+players 4
+bf 0 Astral Slide*2; Mountain*3
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Starstorm
+do
+act Starstorm
+order 0,1
+target Grizzly Bears
+target Hill Giant
+resolve
+y
+resolve
+y
+count 1 Hill Giant 0
+count 1 Grizzly Bears 0
+until End
+settle
+count 1 Hill Giant 1
+count 1 Grizzly Bears 1
+=== Puppeteer Clique: exiled at its controller's own next end step
+players 2
+bf 0 Swamp*5
+gy 1 Hill Giant
+hand 0 Puppeteer Clique
+lib 0 Shock*20
+lib 1 Shock*20
+do
+cast Puppeteer Clique
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+until End
+settle
+zone exile Hill Giant

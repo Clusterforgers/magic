@@ -20,7 +20,8 @@
               {
                 "FlipCoin": {
                   "win": [{ "Counter": { "what": { "Target": 0 } } }],
-                  "lose": [{ "CopySpell": { "what": { "Target": 0 }, "new_targets": true } }]
+                  "lose": [{ "CopySpell": { "what": { "Target": 0 }, "new_targets": true } }],
+                  "heads": true
                 }
               }
             ]

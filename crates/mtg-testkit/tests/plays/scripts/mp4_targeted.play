@@ -1,0 +1,110 @@
+=== Phantasmal Image: a target makes it go, the ability that comes for the target is on the stack above
+players 4
+bf 0 Island*2; Colossal Dreadmaw
+bf 1 Mountain
+hand 0 Phantasmal Image
+hand 1 Lightning Bolt
+do
+cast Phantasmal Image
+settle
+cards Colossal Dreadmaw
+settle
+is Colossal Dreadmaw~2 Illusion
+pass
+cast Lightning Bolt > Colossal Dreadmaw~2
+stack 2
+settle
+count 0 Colossal Dreadmaw 1
+zone gy 0 Phantasmal Image
+=== Dismiss into Dream: my own Equipment does it too, a creature of mine is no Illusion
+players 4
+bf 0 Dismiss into Dream; Grizzly Bears
+bf 1 Grizzly Bears; Bonesplitter; Forest
+do
+until 2.Main1
+isnt Grizzly Bears@0 Illusion
+is Grizzly Bears@1 Illusion
+act Bonesplitter > Grizzly Bears@1
+settle
+count 1 Grizzly Bears 0
+=== Kira: the first time each turn for each creature, the second goes through
+players 4
+bf 0 Kira, Great Glass-Spinner; Grizzly Bears
+bf 1 Mountain*3
+hand 1 Lightning Bolt*3
+do
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+pass
+cast Lightning Bolt > Kira, Great Glass-Spinner
+settle
+count 0 Kira, Great Glass-Spinner 1
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+=== Rayne: one spell with two targets of mine triggers twice, a copy with a target too
+players 4
+bf 0 Rayne, Academy Chancellor; Grizzly Bears
+bf 1 Mountain*2; Forest*4
+hand 1 Fall of the Titans
+lib 0 Forest*9
+do
+pass
+cast Fall of the Titans
+num 1
+target Grizzly Bears; p0
+stack 3
+pass
+pass
+pass
+pass
+y
+settle
+y
+settle
+size hand 0 2
+life 0 19
+damaged Grizzly Bears 1
+=== Feather: the spell that targets my creature is exiled as it resolves and comes back; countered it does not
+players 4
+bf 0 Feather, the Redeemed; Mountain; Plains
+hand 0 Lightning Bolt
+bf 1 Island*2
+hand 1 Counterspell
+do
+cast Lightning Bolt > Feather, the Redeemed
+settle
+zone exile Lightning Bolt
+until End
+settle
+zone hand 0 Lightning Bolt
+=== Zada: a copy for each other creature that spell could target, a creature it cannot target gets none
+players 4
+bf 0 Zada, Hedron Grinder; Grizzly Bears; Forest; Memnite
+bf 1 Runeclaw Bear
+hand 0 Giant Growth
+do
+cast Giant Growth > Zada, Hedron Grinder
+settle
+pt Grizzly Bears 5/5
+pt Memnite 4/4
+pt Zada, Hedron Grinder 6/6
+pt Runeclaw Bear 2/2
+=== Precursor Golem: an opponent's bolt copies for each other Golem and the caster controls the copies
+players 4
+bf 0 Forest*5
+bf 1 Mountain
+hand 0 Precursor Golem
+hand 1 Lightning Bolt
+do
+cast Precursor Golem
+settle
+count 0 Golem 2
+pass
+cast Lightning Bolt > Golem
+settle
+count 0 Golem 0
+count 0 Precursor Golem 0

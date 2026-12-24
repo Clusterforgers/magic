@@ -25,15 +25,12 @@
               {
                 "Move": {
                   "what": "Triggering",
-                  "to": { "Battlefield": { "counters": [["+1/+1", 1]] } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddSubtype": "Angel" }, { "AddKeyword": "Flying" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Angel" }, { "AddKeyword": "Flying" }],
+                      "r110_counters": [["+1/+1", 1]]
+                    }
+                  }
                 }
               }
             ]

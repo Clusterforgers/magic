@@ -1,0 +1,307 @@
+mechanic	CR	case	result	cards reached
+a player who leaves	800.4	a player leaves with a spell of theirs on the stack: it ceases to exist, the others stay	ok	
+a player who leaves	800.4	a player leaves with a stolen creature: it returns to its owner, and the Aura of theirs goes	ok	
+a player who leaves	800.4	a player leaves with Bribery's creature: the card is another's, the effect gave no other controller, so it is exiled	ok	
+a player who leaves	800.4	the owner leaves while another controls the permanent: it leaves with them	ok	
+a player who leaves	800.4	a player leaves as their death trigger is on the stack: it does not resolve	ok	
+a player who leaves	800.4	the active player leaves: the turn goes on without them to its end	ok	
+a player who leaves	800.4	the extra turn of a player who left is not taken	ok	
+a player who leaves	800.4	a target player who left: the spell does not resolve	ok	
+a player who leaves	800.4	the player asked to choose leaves in the middle of the choice	ok	
+a player who leaves	800.4	Gather Specimens and the like: a control effect of a player who left ends at once	ok	
+a player who leaves	800.4	a delayed trigger of a player who left does nothing; the token sacrifice of theirs goes with them	ok	
+a player who leaves	800.4	Act on a commander: the owner leaves, a commander another player controls goes with them	ok	
+assist	702.132	Huddle Up: another player pays the generic mana, two players draw	ok	
+background	702.124	Raised by Giants: a commander one owns, also under another's control, is 10/10	ok	
+background	702.124	Raised by Giants: a Background gives its text to the commander its owner has, not to a stolen one of another	ok	
+background	702.124	Raised by Giants: the commander controlled by another player stays 10/10 as its owner owns it	ok	
+banding	702.22	phasing banding: helm gives banding to a creature that attacks with another and the damage is mine to divide	ok	
+becoming the target	115, 603.2	Phantasmal Image: a target makes it go, the ability that comes for the target is on the stack above	ok	
+becoming the target	115, 603.2	Dismiss into Dream: my own Equipment does it too, a creature of mine is no Illusion	ok	
+becoming the target	115, 603.2	Kira: the first time each turn for each creature, the second goes through	ok	
+becoming the target	115, 603.2	Rayne: one spell with two targets of mine triggers twice, a copy with a target too	ok	
+becoming the target	115, 603.2	Feather: the spell that targets my creature is exiled as it resolves and comes back; countered it does not	ok	
+becoming the target	115, 603.2	Zada: a copy for each other creature that spell could target, a creature it cannot target gets none	ok	
+becoming the target	115, 603.2	Precursor Golem: an opponent's bolt copies for each other Golem and the caster controls the copies	ok	
+cipher	702.99	Whispering Madness: encoded on a creature, the copy wheels again on damage	ok	
+clash	701.30	Hoarder's Greed: won, the whole is repeated, a tie wins nothing	ok	
+clash	701.30	Lash Out: a clash is won by the greater mana value, each may put the card on the bottom	ok	
+coins and dice	705, 706	Krark's Thumb with Stitch in Time: two coins, one ignored; two Thumbs flip four	ok	
+coins and dice	705, 706	Okaun and Zndrsplt: a flip until one is lost, both trigger on each win	ok	
+coins and dice	705, 706	Mana Clash: a game that repeats until both are heads	ok	
+coins and dice	705, 706	Krark, the Thumbless: the copy of a spell is not cast	ok	
+coins and dice	705, 706	Molten Sentry: the coin is flipped as it enters, and a Clone flips its own	fault fixed: a coin nobody calls was asked for a call and counted as won or lost	8 cards (3 proven), and 6 that trigger on a won flip
+coins and dice	705, 706	Rakdos, the Showstopper: a coin for each creature, all destroyed at once	fault fixed: a coin nobody calls was asked for a call and counted as won or lost	8 cards (3 proven), and 6 that trigger on a won flip
+coins and dice	705, 706	Fiery Gambit: stopping after two wins, the target must be there	ok	
+coins and dice	705, 706	Game of Chaos: the stakes double, the loser of the flip decides	ok	
+coins and dice	705, 706	Planar Chaos: each player who casts flips	ok	
+coins and dice	705, 706	Myrkul's Edict	ok	
+color, type and name choices	201.4, 105.4	Pithing Needle: the named permanent's abilities are off, its mana abilities are on, a card in hand too	ok	
+color, type and name choices	201.4, 105.4	Demonic Consultation: a name not in the library exiles it all	ok	
+color, type and name choices	201.4, 105.4	Demonic Consultation with no such card: the library is empty, nothing drawn	ok	
+color, type and name choices	201.4, 105.4	Thought Hemorrhage: 3 damage for each in hand, those in library and graveyard exiled as well	ok	
+color, type and name choices	201.4, 105.4	Conundrum Sphinx: each names a card, all reveal, a right one is taken	ok	
+color, type and name choices	201.4, 105.4	Predict: the milled card has the name, exile instead of the graveyard counts as milled	ok	
+color, type and name choices	201.4, 105.4	Meddling Mage: the split card's other name is banned with it, a face-down spell has no name	ok	
+color, type and name choices	201.4, 105.4	Caged Sun and Gauntlet of Power: each its own color, the mana added once for each	ok	
+color, type and name choices	201.4, 105.4	Painter's Servant: every spell and permanent is blue; Coat of Arms counts shared types once	ok	
+color, type and name choices	201.4, 105.4	Realmwalker: the chosen type, itself every type, castable from the top while it is the top card	ok	
+companion	702.139	a companion: put into the hand for three at sorcery speed once	ok	
+connive	701.50	Raffine: connive X, the attackers counted on resolution, a land discarded gives no counter	ok	
+connive	701.50	Echo Inspector: connives without a card to draw, the discard and the loss	ok	
+connive	701.50	Echo Inspector gone before its trigger resolves: it still connives and gets no counter	ok	
+connive	701.50	Lethal Scheme: each creature that convoked connives, in the order I choose	ok	
+connive	701.50	Kamiz: the target connives before the other is chosen by lesser power	ok	
+day and night	731, 702.145	day and night: no spell in a turn makes it night in the next one, two make it day	ok	
+day and night	731, 702.145	The Celestus: an instance of night triggers Vandal and the Celestus	ok	
+day and night	731, 702.145	Tovolar: at three Wolves or Werewolves it becomes night, he transforms with the Human Werewolves chosen	ok	
+dice	706	Pixie Guide and Wyll: two advantages add two dice and ignore the two lowest	ok	
+dice	706	Mr. House: a six gives a Robot and a Treasure, each die its own	ok	
+dice	706	Delina: the token attacks the same or another player, fifteen or more asks to roll again	ok	
+dice	706	Vrondiss: the roll damages it and the damage makes a token	ok	
+dice	706	Diviner's Portent: the hand is added to the roll, the d20 itself stays the natural result	ok	
+dice	706	Treasure Chest: with Barbarian Class the lowest is ignored, one trigger for the roll	ok	
+dice	706	Lae'zel's Acrobatics: ten or more returns them now, exiles again and returns them at the end step	ok	
+dice	706	Agent of the Iron Throne: a commander has it, each opponent loses one for each artifact or creature that dies	ok	
+dice	706	Laelia: the attack's card is playable this turn, each exile from library or graveyard is one counter	ok	
+dice	706	Clone Shell: a creature card is put onto the battlefield as it dies, a noncreature card stays face up	ok	
+dice	706	Smallpox: a creature discarded and one sacrificed die apart	ok	
+dice	706	Heartless Hidetsugu: two at the same total die at once and the game goes on, all even is a draw	ok	
+dice	706	Grave Pact of a player who dies with their creatures: leaving is not dying	ok	
+dice	706	Cinderclasm kicked: Blood Artist and the creatures die at once, it sees them all	ok	
+dice	706	Call to the Void: each creature chosen by any player, one chosen twice dies once	ok	
+discard, wheels and draw replacements	701.9, 121	Waste Not and Megrim: every card discarded by a wheel triggers once, my own do not	ok	
+discard, wheels and draw replacements	701.9, 121	Waste Not: a stolen card is the discarding player's, and a discard to an empty hand is none	ok	
+discard, wheels and draw replacements	701.9, 121	Tergrid: a discarded permanent card comes under my control from exile's graveyard only, not with Rest in Peace	fault fixed: a card found by "this way" after it moved on discard was not taken	2 (Tergrid proven, Toluz draft)
+discard, wheels and draw replacements	701.9, 121	Loxodon Smiter: discarded by an opponent's spell it enters, by a wheel of its own controller it does not	ok	
+discard, wheels and draw replacements	701.9, 121	Library of Leng: a discard to an effect may go on top, one that is a cost does not	ok	
+discard, wheels and draw replacements	701.9, 121	Containment Construct: the discarded card is exiled and may be played this turn alone	ok	
+draw replacement	121.6, 614.11	Windfall under Notion Thief: the opponents skip every draw, its controller draws them all	ok	
+draw replacement	121.6, 614.11	Windfall under Narset: each opponent draws one	ok	
+draw replacement	121.6, 614.11	Underrealm Lich and Teferi's Ageless Insight: the drawer orders the two replacements	ok	
+draw replacement	121.6, 614.11	Alhammarret's Archive and Thought Reflection double twice: one draw is four, a draw step's first is two	ok	
+draw replacement	121.6, 614.11	two Notion Thieves of two players: the draw goes to one and then to the other, each at most once	ok	
+draw replacement	121.6, 614.11	Laboratory Maniac: two draws from one card win, and Notion Thief takes the draw before	ok	
+draw replacement	121.6, 614.11	Chains of Mephistopheles: discard then draw, an empty hand mills, the first draw of the draw step is free	ok	
+draw replacement	121.6, 614.11	Abundance: the draw may find a land or a nonland, the rest go to the bottom	ok	
+draw replacement	121.6, 614.11	Uba Mask: the drawn cards are exiled face up and are the drawing player's to play this turn only	fault fixed: cards of a replaced draw were not remembered	1 draft
+draw replacement	121.6, 614.11	Out of the Tombs: with an empty library a draw returns a creature, with none left the player loses	ok	
+draw replacement	121.6, 614.11	Words of Wind: the next draw becomes a bounce of each player, the second draw is a draw	ok	
+draw replacement	121.6, 614.11	Spirit of the Labyrinth: a second draw this turn is not made, for its controller too	ok	
+dredge	702.52	Dredge: a draw of three with two dredgers, each replaces one draw	ok	
+dredge	702.52	Dredge: not with fewer cards in the library than its number	ok	
+each player chooses	101.4	Balancing Act: the fewest permanents and the smallest hand set the number, all sacrificed at once	fault fixed: the permanents were not touched	1 draft
+each player chooses	101.4	Cataclysm: an artifact creature chosen twice is one permanent, a player with none keeps none	ok	
+each player chooses	101.4	Destined Confrontation: a total power of four, nothing chosen loses all	ok	
+each player chooses	101.4	Divine Reckoning: the rest are destroyed, an indestructible creature stays	ok	
+each player chooses	101.4	Consuming Tide: one kept for each player, the hands are compared after the return	ok	
+each player chooses	101.4	Covetous Elegy: the Treasures count what is left	ok	
+each player chooses	101.4	Archangel of Strife: a stolen creature follows its controller's choice	ok	
+each player chooses	101.4	Eye of Doom: any player's permanent, twice the same one, it goes itself first	ok	
+each player chooses	101.4	Chalk Outline: a wheel of creatures out of the graveyard is one trigger	ok	
+each player chooses	101.4	Plaguecrafter: whoever cannot sacrifice discards, all of it seen by one Blood Artist	ok	
+each player chooses	101.4	Barter in Blood with Grave Pact out: my two make two more triggers	ok	
+each player chooses	101.4	Biorhythm: a player with no creature is at zero and loses, all at once	ok	
+each player chooses	101.4	Order of Succession: the creatures change hands at once, in the direction chosen	ok	
+each player chooses	101.4	Vona's Hunger with the blessing: half rounded up	ok	
+each player chooses	101.4	World Queller: the type chosen on resolution, each player's own permanent	ok	
+emblems	114	Chandra, Torch of Defiance: the emblem triggers for each spell, its damage is an emblem's and not Chandra's	ok	
+emblems	114	the monarch-like emblem: an emblem's owner leaves and its triggers with them	ok	
+emblems	114	Gideon of the Trials: the emblem holds only while I control a Gideon	ok	
+emblems	114	Teferi, Temporal Archmage's emblem: loyalty abilities on another player's turn, once each turn	fault fixed: the emblem opened no loyalty ability at instant speed	1 draft
+emblems	114	Chandra, Awakened Inferno: each opponent's emblem is theirs and lasts after Chandra's controller leaves	ok	
+graveyard return and shuffles	400.7, 404	Living Death: the creatures sacrificed do not return, those that enter see each other	fault fixed: each player acted after the other, so abilities missed what left with them	138 cards (71 proven)
+graveyard return and shuffles	400.7, 404	Rise of the Dark Realms: all under my control, their owners keep them on death	ok	
+graveyard return and shuffles	400.7, 404	Open the Vaults: an Aura enters attached to what its owner chooses, not to what enters with it	ok	
+graveyard return and shuffles	400.7, 404	Open the Vaults: an Aura that can enchant nothing stays in the graveyard	ok	
+graveyard return and shuffles	400.7, 404	Warp World: owners count, tokens count as nothing, enchantments come after	ok	
+graveyard return and shuffles	400.7, 404	Syr Konrad: dying, milled and leaving the graveyard each cost each opponent 1	ok	
+graveyard return and shuffles	400.7, 404	Syr Konrad and Living Death: exiled, dying and returning all counted	fault fixed: each player acted after the other, so abilities missed what left with them	138 cards (71 proven)
+graveyard return and shuffles	400.7, 404	Sidisi: one trigger for all the creatures milled at once	ok	
+graveyard return and shuffles	400.7, 404	Gaea's Blessing milled with others: the whole graveyard is shuffled in; discarded nothing happens	ok	
+graveyard return and shuffles	400.7, 404	Progenitus: never in the graveyard, no discard to the graveyard is seen but the discard is	ok	
+graveyard return and shuffles	400.7, 404	Kozilek: from the battlefield or the hand its owner shuffles, exiled by Rest in Peace nothing	ok	
+graveyard return and shuffles	400.7, 404	Wheel of Sun and Moon: the card goes to the bottom of its owner's library, Megrim still sees the discard	ok	
+graveyard return and shuffles	400.7, 404	Show and Tell: each in turn order chooses, all enter at once	ok	
+graveyard return and shuffles	400.7, 404	Eureka: again and again until all decline in a row	ok	
+graveyard return and shuffles	400.7, 404	Thieves' Auction: each card under the chooser's control, a token is not touched	ok	
+graveyard return and shuffles	400.7, 404	Pox: thirds rounded up, one after the other	fault fixed: the steps ran player by player instead of step by step	4 drafts (Pox, Pox Plague, Fraying Omnipotence, Blim)
+graveyard return and shuffles	400.7, 404	Death Cloud for one: each step for all players at once, the lands last	ok	
+graveyard return and shuffles	400.7, 404	Grave Betrayal and Rise: each creature I do not control returns at the end step to me with its counter	ok	
+graveyard return and shuffles	400.7, 404	Animate Dead: the Aura leaves, the controller sacrifices; stolen, the thief does	ok	
+graveyard return and shuffles	400.7, 404	Whip of Erebos: the returned creature leaves to exile, also when bounced	ok	
+graveyard return and shuffles	400.7, 404	Oath of Druids: the upkeep's player chooses an opponent with more creatures, none left on resolution does nothing	ok	
+graveyard return and shuffles	400.7, 404	Death by Dragons	ok	
+graveyard return and shuffles	400.7, 404	Syphon Mind: the cards discarded counted, a player with none adds none	ok	
+graveyard return and shuffles	400.7, 404	Heartless Hidetsugu: half of each life total, seen before any damage	ok	
+hideaway	702.75	Mosswort Bridge: hidden by the enters trigger, played free with ten power, a land only in my turn	ok	
+hideaway	702.75	Mosswort Bridge destroyed: the card stays in exile face down for good	ok	
+hideaway	702.75	Evercoat Ursine: two cards hidden, one played for each hit, the other after the next	ok	
+hideaway	702.75	Windbrisk Heights stolen by Annex: the new controller may look and play, the owner may not	ok	
+imprint	607.2	Chrome Mox: an imprinted gold card gives either color, with nothing imprinted no mana	ok	
+imprint	607.2	Isochron Scepter: the copy is cast without paying, twice in two turns, and does not stay	ok	
+imprint	607.2	Isochron Scepter untapped and gone in response: the copy is still cast from last information	ok	
+imprint	607.2	Panoptic Mirror: a sorcery cast in the upkeep, one of two chosen	ok	
+imprint	607.2	Prototype Portal: a token of the imprinted card, X is its mana value	ok	
+imprint	607.2	Duplicant: the last creature card exiled with it, a land that was a creature gives nothing	ok	
+imprint	607.2	Extraplanar Lens: every land of that name, also an opponent's, gives one more	ok	
+impulse draw and cards exiled with a permanent	406, 607	Light Up the Stage: playable until the end of my next turn, then stuck in exile	ok	
+impulse draw and cards exiled with a permanent	406, 607	Light Up the Stage: after my next turn nothing may be played	ok	
+impulse draw and cards exiled with a permanent	406, 607	Light Up the Stage cast in an opponent's turn by Leyline of Anticipation is not my next turn over	ok	
+impulse draw and cards exiled with a permanent	406, 607	Prosper: the end step's exile lasts until my next turn ends, a card played from exile makes a Treasure	ok	
+impulse draw and cards exiled with a permanent	406, 607	Prosper: a land played from exile by another player's permission counts for its player alone	ok	
+impulse draw and cards exiled with a permanent	406, 607	Chandra, Torch of Defiance: the card declined deals 2 to each opponent, a land cannot be cast	ok	
+impulse draw and cards exiled with a permanent	406, 607	Etali, Primal Storm: spells of all four libraries, a land stays exiled, in any order	ok	
+impulse draw and cards exiled with a permanent	406, 607	Stolen Strategy: the cards are castable this turn alone and go to their owners' graveyards	ok	
+impulse draw and cards exiled with a permanent	406, 607	Nightveil Specter: the cards stay playable only while the Specter that exiled them is mine	ok	
+impulse draw and cards exiled with a permanent	406, 607	Nightveil Specter stolen: the new controller may play the cards it exiled	ok	
+impulse draw and cards exiled with a permanent	406, 607	Hostage Taker: the exiled card is castable while it is exiled, the Taker's death returns it before	ok	
+impulse draw and cards exiled with a permanent	406, 607	Hostage Taker: cast from exile the creature is mine, the Taker leaving returns nothing	ok	
+impulse draw and cards exiled with a permanent	406, 607	Banishing Light: gone before its trigger resolves, nothing is exiled	ok	
+impulse draw and cards exiled with a permanent	406, 607	Banishing Light on a stolen permanent: it returns to its owner	ok	
+impulse draw and cards exiled with a permanent	406, 607	Banishing Light's owner leaves the game: the exiled permanent returns to its owner	ok	
+impulse draw and cards exiled with a permanent	406, 607	Banishing Light on a token: it ceases to exist and nothing returns	ok	
+impulse draw and cards exiled with a permanent	406, 607	Gonti: exiled face down, castable with any mana as long as it is exiled, also after Gonti is gone	ok	
+impulse draw and cards exiled with a permanent	406, 607	Gonti: the caster leaves, the card in exile is its owner's and stays	ok	
+impulse draw and cards exiled with a permanent	406, 607	Watcher for Tomorrow: the card goes to its owner's hand though another player controls the Watcher	ok	
+join forces	207.2c	New Frontiers with X 2: each player in turn order, up to X	ok	
+join forces	207.2c	Collective Voyage: the payments in turn order, X their total, zero paid finds nothing	ok	
+join forces	207.2c	Mana-Charged Dragon: the payments of all are added	ok	
+join forces	207.2c	Alliance of Arms: a token doubler, a player who left pays and gets nothing	ok	
+legend rule	704.5j	the legend rule: one of two kept, the other is put into the graveyard, which is no destruction and no sacrifice	ok	
+legend rule	704.5j	the legend rule and lethal damage are found together: neither saves the other	ok	
+looking at the top and playing from it	401.5, 601.3	Future Sight: lands and spells off the top one after the other, the land drop is one	ok	
+looking at the top and playing from it	401.5, 601.3	Bolas's Citadel: life for the mana value, X is 0, not more life than there is	ok	
+looking at the top and playing from it	401.5, 601.3	Bolas's Citadel: the life is paid, the creature enters, the next card is seen	ok	
+looking at the top and playing from it	401.5, 601.3	Bolas's Citadel with Aven Mindcensor-like taxes and a flash card in another turn: only what timing allows	ok	
+looking at the top and playing from it	401.5, 601.3	Mystic Forge: colorless or artifact from the top, a colored creature not, exiled for one life	ok	
+looking at the top and playing from it	401.5, 601.3	Vizier of the Menagerie: a creature from the top with mana of any type, a noncreature not	fault fixed: mana of any type paid no creature spell	1 card, a draft then and proven since
+looking at the top and playing from it	401.5, 601.3	Vizier of the Menagerie: any mana for a creature card in hand as well	fault fixed: mana of any type paid no creature spell	1 card, a draft then and proven since
+looking at the top and playing from it	401.5, 601.3	Experimental Frenzy: nothing from the hand, everything from the top	ok	
+looking at the top and playing from it	401.5, 601.3	Courser of Kruphix: a land from the top, one life for it, no spell	ok	
+looking at the top and playing from it	401.5, 601.3	Future Sight stolen: the player who controls it plays their own top card	ok	
+looking at the top and playing from it	401.5	Panglacial Wurm: cast during the search with the mana there is, the search goes on	ok	
+looking at the top and playing from it	401.5	Necropotence: no draw step, a card exiled face down comes back at the end step, a discard is exiled	ok	
+looking at the top and playing from it	401.5	Yennett: an odd top card may be cast free, an even one is drawn	ok	
+looking at the top and playing from it	401.5	Yennett: odd and cast, declined draws	ok	
+looking at the top and playing from it	401.5	Sensei's Divining Top: in response to its own draw, the look; the Top goes on top of its owner's library	ok	
+madness	702.35	Anje Falkenrath: a madness card discarded to pay untaps her while the ability is on the stack	ok	
+madness	702.35	madness: declined, the card goes to the graveyard and is discarded all the same	ok	
+madness	702.35	madness with Rest in Peace: exiled either way, still castable	ok	
+madness, plays from zones, villainous choices	702.35, 601.3	Rielle: the first discard of a turn alone, that many cards, the cost counts too	ok	
+madness, plays from zones, villainous choices	702.35, 601.3	Bone Miser: each discarded card by its kind, a creature land once	ok	
+madness, plays from zones, villainous choices	702.35, 601.3	Agent of the Iron Throne: with the commander on the battlefield	ok	
+madness, plays from zones, villainous choices	702.35, 601.3	Hellkite Courser: the commander from the command zone is not cast, the tax does not grow, back at the end step	ok	
+madness, plays from zones, villainous choices	702.35, 601.3	Muldrotha: one permanent of each type from the graveyard, an artifact creature takes one of them	fault fixed: one use closed every kind of card	2 drafts
+madness, plays from zones, villainous choices	702.35, 601.3	Yawgmoth's Will: a card cast from the graveyard is exiled, another put there too, a land may be played	ok	
+madness, plays from zones, villainous choices	702.35, 601.3	Coram, the Undertaker: a land and a spell from graveyards, each once a turn	fault fixed: one use closed every kind of card	2 drafts
+milling	701.17	Bruvac doubles each opponent's mill, a half is counted before it is doubled	ok	
+milling	701.17	two Bruvacs quadruple	ok	
+milling	701.17	Traumatize under Bruvac, and with an odd library	ok	
+milling	701.17	Mind Grind: X lands of each opponent, a library without enough goes whole	ok	
+milling	701.17	Fraying Sanity: the cards that turn, its own trigger counted as it resolves	ok	
+milling	701.17	Shared Trauma: the mana of all, each mills the total	ok	
+miracle	702.94	Terminus drawn first in a turn is a miracle, a second card drawn is not	ok	
+partner	702.124	Command Tower and Arcane Signet with two partners: either one's colors	ok	
+partner	702.124	commander tax is counted for each partner apart	ok	
+partner	702.124	Partner with: the target player searches, a player may decline	ok	
+partner, background, companion, color identity	903	War Room: life equal to the colors of both commanders' identity	ok	
+partner, background, companion, color identity	903	Command Beacon: from the command zone to the hand, cast from there without tax	ok	
+partner, background, companion, color identity	903	Opal Palace: the counters are the times it was cast from the command zone, this one too	ok	
+phasing, banding, day and night	702.26	Teferi's Protection: life cannot change, everything phases out and is back at my untap	ok	
+phasing, banding, day and night	702.26	an Aura on a phased out creature phases out with it and stays attached; a token phases in	ok	
+phasing, banding, day and night	702.26	Out of Time: every creature leaves until it goes, a token too, and nothing triggers as they come back	ok	
+phasing, banding, day and night	702.26	Oubliette: the creature phases in tapped with its counters	ok	
+phasing, banding, day and night	702.26	Breezekeeper: phases out in my untap step and in at the next one, attacking at once	ok	
+phasing, banding, day and night	702.26	a phased out permanent of a player who leaves does not come back	ok	
+phasing, banding, day and night	702.26	Oubliette's controller leaves the game: the creature phases in	ok	
+phasing, banding, day and night	702.26	Control Magic phased out with the creature: it phases in with the creature's controller	ok	
+phasing, banding, day and night	702.26	Teferi's Realm: the player chooses a type, tokens stay	ok	
+phasing, banding, day and night	702.26	Equipoise: lands, then artifacts, then creatures in excess phase out	ok	
+phasing, banding, day and night	702.26	Guardian of Faith: attacking creatures phased out leave combat	ok	
+planeswalkers and emblems	606, 114	Ugin, the Spirit Dragon: -X exiles colored permanents of value X or less, X is at most the loyalty	ok	
+planeswalkers and emblems	606, 114	Liliana of the Veil: every player discards at once in turn order, empty hands do nothing	ok	
+planeswalkers and emblems	606, 114	Liliana of the Veil: the last ability, the piles are mine to make, the player chooses	ok	
+planeswalkers and emblems	606, 114	Karn Liberated: the hand's card is chosen by the target player, exiled with Karn	ok	
+planeswalkers and emblems	606, 114	Nicol Bolas, Dragon-God: has the abilities of an opponent's planeswalker and pays with its own loyalty	ok	
+planeswalkers and emblems	606, 114	Gideon Jura: the creatures of the opponent's next turn attack Gideon if able	ok	
+planeswalkers and emblems	606, 114	Gideon Jura as a creature: damage is prevented and no loyalty is lost	ok	
+planeswalkers and emblems	606, 114	The Chain Veil: a second activation this turn, no life lost at the end step	ok	
+planeswalkers and emblems	606, 114	The Chain Veil: no loyalty ability activated costs 2 life	ok	
+planeswalkers and emblems	606, 114	Tezzeret the Seeker: X is chosen up to the loyalty, the artifact found has at most that value	ok	
+planeswalkers and emblems	606, 114	Doubling Season: loyalty enters doubled, a loyalty cost adds no more	ok	
+planeswalkers and emblems	606, 114	Venser, the Sojourner: an owned permanent another controls comes back under my control	ok	
+planeswalkers and emblems	606, 114	Ugin, the Ineffable: the card returns to its owner's hand as the token leaves	ok	
+planeswalkers and emblems	606, 114	Jace, the Mind Sculptor: the last ability shuffles the hand into an empty library	ok	
+planeswalkers and emblems	606, 114	Nissa, Steward of Elements: X loyalty, the counters read as it resolves	ok	
+planeswalkers and emblems	606, 114	Kaya, Ghost Assassin: exiled itself, back at my next upkeep, a token does not return	ok	
+planeswalkers and emblems	606, 114	a planeswalker's loyalty ability cannot be activated twice though it left and came back is a new object	ok	
+planeswalkers and emblems	606, 114	The Wandering Emperor: her loyalty abilities at instant speed in the turn she entered, no other planeswalker's	fault fixed: its own loyalty abilities stayed at sorcery speed	2 drafts
+planeswalkers and emblems	606, 114	Teferi, Master of Time: his abilities on any turn, once each turn, another planeswalker's not	fault fixed: its own loyalty abilities stayed at sorcery speed	2 drafts
+poison	704.5c	ten poison: Fynn's trigger, not with a permanent that cannot lose	ok	
+protection of a player	702.16	Commander's Plate: protection from the colors not in the identity	ok	
+protection of a player	702.16	Runed Halo: spells of that name cannot target me and creatures of it deal no damage	fault fixed: a player was not protected from cards of a chosen name	up to 12 cards (6 proven)
+protection of a player	702.16	Runed Halo: the named creature's combat damage is prevented	fault fixed: a player was not protected from cards of a chosen name	up to 12 cards (6 proven)
+protection of a player	702.16	Runed Halo copied by a token of Doubling Season cannot; a double-faced card's back name counts on the back alone	fault fixed: a player was not protected from cards of a chosen name	up to 12 cards (6 proven)
+protection of a player	702.16	Absolute Virtue: no damage and no target by an opponent's source, one's own still	fault fixed: protection given to a player by a static ability was never looked for	the same 12 cards
+searching and shuffling	701.23	Path to Exile on a stolen creature: its controller searches, not its owner, and the land is the controller's	ok	
+searching and shuffling	701.23	Path to Exile declined: no search and no shuffle	ok	
+searching and shuffling	701.23	Path to Exile with an empty library: the search is made, finds nothing	ok	
+searching and shuffling	701.23	Leonin Arbiter: without the payment there is no search, but the library is shuffled and the player who paid searches	ok	
+searching and shuffling	701.23	Aven Mindcensor: Veteran Explorer's opponents search four cards alone, its controller the whole library	ok	
+searching and shuffling	701.23	Opposition Agent: the searching opponent's card is exiled and may be played by the Agent's controller with any mana	ok	
+searching and shuffling	701.23	Ashiok, Dream Render: an opponent's own search fails, the search my spell lets them do works	ok	
+searching and shuffling	701.23	a search for a basic land may fail to find, a search for a card may not	ok	
+searching and shuffling	701.23	Extirpate: graveyard, hand and library of the owner, the owner shuffles, and may find fewer	ok	
+searching and shuffling	701.23	Settle the Wreckage: a token and a stolen creature count, the player attacked searches nothing	ok	
+searching and shuffling	701.23	Maralen of the Mornsong: nobody draws, each draw step loses 3 and tutors	ok	
+state-based actions at once	704	state-based actions: a drain at one life each takes three players at once and the drainer wins	ok	
+state-based actions at once	704	state-based actions: two players at zero at once, both with a permanent of the other	ok	
+state-based actions at once	704	counters of both kinds go off in pairs as other actions are done	ok	
+state-based actions at once	704	Persist and a +1/+1 counter: the counters go off and it persists again	ok	
+state-based actions at once	704	Darksteel Angel: below zero its controller stays, and Swords gives them the life before they could lose	ok	
+surveil	701.25	Mirko and Dimir Spybug: a surveil of an empty library still triggers, each once	fault fixed: a surveil or scry of an empty library triggered nothing	35 cards with such triggers (23 proven), 387 that scry or surveil
+surveil	701.25	Doom Whisperer: surveil looks at two at once, put one in the graveyard	ok	
+surveil	701.25	Rest in Peace: a surveilled card is exiled, milled creatures make no Sidisi trigger	ok	
+surveil	701.25	Disinformation Campaign: a surveil of two is one trigger	ok	
+teams	810	Regna: my team gained life once this turn, two Warriors	fault fixed: "your team" was read as "you"	14 cards (13 proven)
+teams	810	Imperial Mask: a teammate gets a copy that makes no more	ok	
+teams	810	Pir: counters on a permanent of my team are one more	fault fixed: "your team" was read as "you"	14 cards (13 proven)
+teams	810	Two-Headed Giant: the team loses together, a team's poison is 15 of both	ok	
+teams	810	Two-Headed Giant: each opponent is both of the other team, life is one total	ok	
+teams	810	Two-Headed Giant: Syphon Soul hits each other player, the partner's half too	ok	
+teams	810	teams: a teammate is no opponent for Megrim, and is for each other player	ok	
+tempting offer	207.2c	Tempt with Discovery: two take the offer, one with nothing to find, all who searched shuffle at the end	ok	
+tempting offer	207.2c	Tempt with Vengeance: X tokens for each who takes it and once more for me	ok	
+tempting offer	207.2c	Tempt with Reflections: the target gone, nobody is tempted	ok	
+tempting offer	207.2c	Tempt with Glory: an opponent with no creature takes the offer, no counters of it and none for me	ok	
+villainous choice	701.55	The Dalek Emperor: each opponent in turn order, one with no creature may choose to sacrifice	ok	
+villainous choice	701.55	Davros: only an opponent who lost three life faces it, a player with an empty hand may choose to discard	ok	
+villainous choice	701.55	Dr. Eggman: the choice faced, with no card to put it is still a choice	ok	
+villainous choice	701.55	This Is How It Ends: the owner, not the controller, faces it; a token is gone	ok	
+votes, offers, join forces, clash, secret choices	701.38, 101.4	Prisoner's Dilemma: one silent pays 12, and the choices are secret until all are made	ok	
+votes, offers, join forces, clash, secret choices	701.38, 101.4	Prisoner's Dilemma: a player who has left is not one of the opponents	ok	
+votes, offers, join forces, clash, secret choices	701.38, 101.4	Menacing Ogre: two tied at the highest both lose it, the controller among them gets counters	ok	
+votes, offers, join forces, clash, secret choices	701.38, 101.4	Whims of the Fates, Tragic Arrogance: for each player I choose, the sacrifices happen at once	ok	
+votes, offers, join forces, clash, secret choices	701.38, 101.4	Stronghold Gambit: the lowest mana value among the creatures revealed, a tie puts both	ok	
+votes, offers, join forces, clash, secret choices	701.38, 101.4	Fact or Fiction: an opponent makes the piles, one may be empty	ok	
+voting	701.38	Council's Judgment: a tie exiles both, nothing is targeted, a player who left does not vote	ok	
+voting	701.38	Council's Judgment: hexproof and protection do not matter	ok	
+voting	701.38	Grudge Keeper: each opponent who voted for a choice its controller did not vote for loses 2	ok	
+voting	701.38	Tivit: its controller votes twice, both votes one after the other	ok	
+voting	701.38	Illusion of Choice: I choose how each player votes this turn	ok	
+voting	701.38	Magister of Worth: a tie is condemnation, the Magister survives	ok	
+voting	701.38	Split Decision: a copy with new targets on a tie	ok	
+voting	701.38	Expropriate: a money vote takes a permanent the voter owns, not one it only controls	ok	
+voting	701.38	Truth or Consequences: secret votes, the opponent at random	ok	
+voting	701.38	Elrond of the White Council: the voter chooses, I gain control, the creature cannot attack its owner	fault fixed: the creature could attack its owner	1 draft
+wheels	121, 701.9	Windfall: the greatest number discarded, one player's empty hand counts nothing, all draw as many	ok	
+wheels	121, 701.9	Windfall with Rest in Peace out: cards discarded into exile are discarded and count	ok	
+wheels	121, 701.9	Loxodon Smiter: its own controller's Windfall puts it into the graveyard	ok	
+wheels	121, 701.9	Reforge the Soul with empty hands: everybody draws seven	ok	
+wheels	121, 701.9	Magus of the Jar: hands exiled face down, seven drawn, at the end step those are discarded and the old ones return	ok	
+wheels	121, 701.9	Molten Psyche: the cards shuffled in are counted for each player, the damage counts every card drawn this turn	ok	
+dredge	702.52	several dredgers, too small a library, declined	not played: covered by tests/objects/dredge.rs, tests/fuzz/dredge_fuzz.rs (two plays added)	
+legend rule	704.5j	two at once, copies, one each of several names	not played: covered by tests/objects/legend_rule.rs, copies.rs (two plays added)	
+secret choices	101.4	hidden until all are made	not played: covered by mtg-engine secret choices tests (plays in votes)	
+rule numbers		the text of the rules was not at hand: numbers follow the docs, the tests and the rulings of the cards, those of 701.x, 702.x and 731 may be off by a few	not checked	

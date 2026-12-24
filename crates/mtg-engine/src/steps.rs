@@ -318,8 +318,12 @@ pub(crate) fn draw_exact(state: &GameState, player: PlayerId, count: usize) -> V
     if cant_draw(state, player) {
         return Vec::new();
     }
-    // "Can't draw more than one card each turn": the draws past the limit don't happen.
-    let count = crate::rules::ep24_draws_left(state, player).map_or(count, |left| count.min(left));
+    // "Can't draw more than one card each turn": the draws past the limit don't happen. Where a replacement may take
+    // the place of a draw, the replacement step counts them.
+    let count = match crate::rules::ep24_draws_left(state, player) {
+        Some(left) if left == 0 || !state.possible.replacements => count.min(left),
+        _ => count,
+    };
     let library = state.zone(Zone::Library(player));
     let bottom = crate::rules::draws_from_bottom(state, player);
     (0..count)

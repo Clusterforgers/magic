@@ -146,6 +146,7 @@ mod tests {
             call: crate::choose::CoinSide::default(),
             side: crate::choose::CoinSide::default(),
             coins: Vec::new(),
+            uncalled: false,
         }
     }
 

@@ -789,6 +789,7 @@ impl<'a> Walker<'a> {
             | Ref::R6601HighestRollers
             | Ref::MostLife
             | Ref::Teammates
+            | Ref::YourTeam
             | Ref::OtherPlayers
             | Ref::R6501PlayersFromYou
             | Ref::ActivePlayer
@@ -2691,6 +2692,13 @@ impl<'a> Walker<'a> {
         if let Some(when) = &permission.when {
             self.at("when", |w| w.condition(when));
         }
+        if permission.from.is_none() && !permission.any_cast && !permission.spend_as.is_normal() {
+            self.at("spend_as", |w| {
+                w.problem(
+                    "how mana is spent on casts a player may make anyway is the rule `SpendManaAs`",
+                );
+            });
+        }
         if let Some(limit) = permission.limit {
             self.uses("CastPermission", "limit");
             if limit == 0 || permission.only.is_none() {
@@ -4551,6 +4559,7 @@ impl Walker<'_> {
             | Ref::R6601HighestRollers
             | Ref::MostLife
             | Ref::Teammates
+            | Ref::YourTeam
             | Ref::OtherPlayers
             | Ref::R6501PlayersFromYou
             | Ref::ActivePlayer
@@ -5887,6 +5896,9 @@ impl Walker<'_> {
                 }
                 if only.iter().any(|on| matches!(on, SpendOn::Spell(f) | SpendOn::Ability(f) | SpendOn::Uncounterable(f) if f.types.iter().any(|t| f.without.contains(t)))) {
                     w.problem("a restriction names a card type it also excludes");
+                }
+                if SpendOn::riders(only).next().is_some() {
+                    w.problem("a rider on the mana is its `when_spent`, not a use of `only`: nothing sets it off there");
                 }
                 if only.iter().any(SpendOn::restricts) {
                     w.uses("Effect", "AddMana.Restricted");
@@ -7767,7 +7779,10 @@ impl Walker<'_> {
                     w.problem("an additional land play is at least one");
                 }
             }),
-            GameRule::PlayersHave { who, .. } => self.at(tag, |w| w.reference(who, Kind::Player)),
+            GameRule::PlayersHave { who, keyword } => self.at(tag, |w| {
+                w.reference(who, Kind::Player);
+                w.keyword(keyword);
+            }),
             GameRule::R6603LoyaltyAgain(times) => {
                 if *times == 0 {
                     self.at(tag, |w| w.problem("more activations are at least one"));
@@ -7904,7 +7919,8 @@ impl Walker<'_> {
             GameRule::NoLegendRuleFor(what) | GameRule::AbilitiesAsThoughHaste(what) => {
                 self.at(tag, |w| w.selector(what));
             }
-            GameRule::NextSpell { what, benefit } => {
+            GameRule::NextSpell { who, what, benefit } => {
+                self.at(tag, |w| w.at("who", |w| w.reference(who, Kind::Player)));
                 self.at(tag, |w| w.at("what", |w| w.selector(what)));
                 self.r109_next_spell_benefit(benefit);
             }
@@ -11389,6 +11405,18 @@ mod tests {
     )]
     #[case::colorless_for_all(
         r#"{"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"ColorlessAsAnyColor"}}}}"#,
+        false
+    )]
+    #[case::mana_as_any_type_for_casts_anyone_makes(
+        r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Creature"}],"spend_as":"AnyType"}}}}"#,
+        false
+    )]
+    #[case::a_rider_on_the_mana(
+        r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Red"]},"when_spent":{"spell":{"types":["Instant"]},"effects":[{"CopySpell":{"what":"Triggering","new_targets":true}}]}}}]}}"#,
+        true
+    )]
+    #[case::a_rider_as_a_use_of_the_mana(
+        r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Red"]},"only":[{"When":{"spell":{"types":["Instant"]},"effects":[{"CopySpell":{"what":"Triggering","new_targets":true}}]}}]}}]}}"#,
         false
     )]
     fn en1_the_pieces_are_refused_where_they_mean_nothing(#[case] json: &str, #[case] valid: bool) {

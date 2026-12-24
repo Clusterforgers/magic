@@ -16,7 +16,7 @@
                 "DelayedTrigger": {
                   "when": {
                     "ZoneChange": {
-                      "what": [{ "Is": { "Target": 0 } }],
+                      "what": [{ "Is": { "Target": 0 } }, { "DamagedBy": "This" }],
                       "from": "Battlefield",
                       "to": "Graveyard"
                     }

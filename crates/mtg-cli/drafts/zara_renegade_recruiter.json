@@ -35,7 +35,7 @@
                         "as": "entered"
                       }
                     },
-                    { "JoinAttack": { "what": { "Bound": "entered" } } },
+                    { "JoinAttack": { "what": { "Bound": "entered" }, "against": "Defending" } },
                     {
                       "DelayedTrigger": {
                         "when": { "StepBegins": { "step": "End" } },

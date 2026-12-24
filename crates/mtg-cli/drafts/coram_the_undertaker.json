@@ -35,7 +35,11 @@
           "Rule": {
             "rule": {
               "MayCast": {
-                "what": [{ "Type": "Land" }, { "ArrivedFrom": "Library" }],
+                "what": [
+                  { "Type": "Land" },
+                  { "ArrivedFrom": "Library" },
+                  { "OwnedBy": "EachPlayer" }
+                ],
                 "from": "Graveyard",
                 "play": true,
                 "once": true
@@ -47,7 +51,11 @@
           "Rule": {
             "rule": {
               "MayCast": {
-                "what": [{ "Not": { "Type": "Land" } }, { "ArrivedFrom": "Library" }],
+                "what": [
+                  { "Not": { "Type": "Land" } },
+                  { "ArrivedFrom": "Library" },
+                  { "OwnedBy": "EachPlayer" }
+                ],
                 "from": "Graveyard",
                 "play": true,
                 "once": true

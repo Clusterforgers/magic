@@ -32,7 +32,18 @@
         },
         {
           "Activated": {
-            "cost": [{ "Mana": "{X}" }, "Tap"],
+            "cost": [
+              { "Mana": "{X}" },
+              "Tap",
+              {
+                "XIs": {
+                  "Stat": {
+                    "of": { "Remembered": { "on": "This", "slot": "imprint" } },
+                    "stat": "ManaValue"
+                  }
+                }
+              }
+            ],
             "effects": [
               {
                 "CreateToken": {

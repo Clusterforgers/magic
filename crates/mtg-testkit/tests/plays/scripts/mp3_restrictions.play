@@ -1,0 +1,471 @@
+=== Rule of Law: the spell that was countered counts, on another's turn a new count
+players 4
+bf 0 Rule of Law; Mountain*3
+bf 1 Island*4; Mountain
+hand 0 Shock*2
+hand 1 Counterspell; Shock
+do
+cast Shock > p2
+pass
+cast Counterspell > stack:Shock
+settle
+refuse cast Shock > p2
+pass
+refuse cast Shock > p2
+until 2.Main1
+cast Shock > p2
+settle
+life 2 18
+=== Rule of Law cast this turn is itself the one spell
+players 4
+bf 0 Plains*3; Mountain
+hand 0 Rule of Law; Shock
+do
+cast Rule of Law
+settle
+refuse cast Shock > p1
+=== Ethersworn Canonist: any number of artifact spells and one other, counted before it came
+players 4
+bf 0 Mountain*2; Plains*2; Sol Ring
+hand 0 Shock*2; Ethersworn Canonist; Ornithopter
+do
+cast Shock > p1
+settle
+cast Ethersworn Canonist
+settle
+refuse cast Shock > p1
+cast Ornithopter
+settle
+count 0 Ornithopter 1
+=== A copy of a spell is not cast and gets past Rule of Law
+players 4
+bf 0 Rule of Law; Mountain*3; Island*3; Mirari
+hand 0 Shock
+do
+cast Shock > p1
+resolve
+y
+y
+target p2
+settle
+life 1 18
+life 2 18
+taps 0 4
+=== Curse of Exhaustion holds the enchanted player alone
+players 4
+bf 0 Mountain*2; Plains*4
+bf 1 Mountain*2
+hand 0 Curse of Exhaustion; Shock*2
+hand 1 Shock*2
+do
+cast Curse of Exhaustion > p1
+settle
+cast Shock > p1
+settle
+pass
+cast Shock > p2
+settle
+pass
+refuse cast Shock > p2
+=== Dosan: no spell on another's turn; Dosan's controller too; abilities stay
+players 4
+bf 0 Dosan the Falling Leaf; Mountain
+bf 1 Mountain; Prodigal Pyromancer
+hand 0 Shock
+hand 1 Shock
+do
+pass
+refuse cast Shock > p0
+act Prodigal Pyromancer > p2
+settle
+life 2 19
+until 2.Main1
+pass
+pass
+pass
+refuse cast Shock > p2
+=== City of Solitude stops abilities too, mana abilities with them
+players 4
+bf 0 City of Solitude
+bf 1 Prodigal Pyromancer; Forest
+do
+pass
+refuse act Prodigal Pyromancer > p2
+refuse mana Forest
+until 2.Main1
+act Prodigal Pyromancer > p2
+=== Grand Abolisher: on its controller's turn no spells, no abilities of artifacts, creatures and enchantments; lands and planeswalkers may
+players 4
+bf 0 Grand Abolisher; Sol Ring
+bf 1 Mountain; Prodigal Pyromancer; Sol Ring
+hand 1 Shock
+do
+pass
+refuse cast Shock > p0
+refuse act Prodigal Pyromancer > p0
+refuse mana Sol Ring
+mana Mountain
+until 2.Main1
+act Prodigal Pyromancer > p0
+settle
+life 0 19
+=== Teferi, Time Raveler: opponents at sorcery speed only
+players 4
+bf 0 Teferi, Time Raveler
+bf 1 Mountain*2
+hand 1 Shock*2
+do
+pass
+refuse cast Shock > p0
+until 2.Upkeep
+refuse cast Shock > p0
+until 2.Main1
+cast Shock > p0
+refuse cast Shock > p0
+settle
+life 0 18
+=== Null Rod stops mana abilities of artifacts, and a creature that is an artifact
+players 4
+bf 0 Null Rod; Sol Ring; Steel Overseer; Mountain
+do
+refuse mana Sol Ring
+refuse act Steel Overseer
+mana Mountain
+=== Damping Matrix and Pithing Needle leave mana abilities alone
+players 4
+bf 0 Damping Matrix; Sol Ring; Steel Overseer; Llanowar Elves; Prodigal Pyromancer
+do
+mana Sol Ring
+mana Llanowar Elves
+refuse act Steel Overseer
+refuse act Prodigal Pyromancer > p1
+=== Cursed Totem stops mana abilities of creatures, not those of a creature card elsewhere
+players 4
+bf 0 Cursed Totem; Llanowar Elves; Mountain*2; Forest*2
+hand 0 Krosan Tusker
+do
+refuse mana Llanowar Elves
+=== Linvala stops the creatures of opponents alone, a stolen one is free
+players 4
+bf 0 Linvala, Keeper of Silence; Llanowar Elves; Island*4; Mountain
+bf 1 Llanowar Elves; Prodigal Pyromancer
+hand 0 Control Magic
+do
+mana Llanowar Elves
+pass
+refuse mana Llanowar Elves
+refuse act Prodigal Pyromancer > p0
+=== Phyrexian Revoker names a card and stops every copy of it, mana abilities too
+players 4
+bf 0 Mountain*2
+bf 1 Sol Ring
+hand 0 Phyrexian Revoker
+do
+cast Phyrexian Revoker
+resolve
+name Sol Ring
+settle
+pass
+cannot Sol Ring
+refuse mana Sol Ring
+=== Winter Orb: one land each untap step; tapped it does nothing
+players 2
+bf 0 Winter Orb; Forest*3 !t
+lib 0 Shock*9
+lib 1 Shock*9
+do
+until 3.Untap
+cards Forest
+until 3.Upkeep
+taps 0 2
+=== Static Orb: two permanents, whatever they are
+players 2
+bf 0 Static Orb; Forest*2 !t; Grizzly Bears !t
+lib 0 Shock*9
+lib 1 Shock*9
+do
+until 3.Untap
+cards Forest; Grizzly Bears
+until 3.Upkeep
+taps 0 1
+untapped Grizzly Bears
+=== Back to Basics holds nonbasic lands in their controller's untap step
+players 2
+bf 0 Back to Basics; Forest !t; Reflecting Pool !t
+lib 0 Shock*9
+lib 1 Shock*9
+do
+until 3.Upkeep
+untapped Forest
+tapped Reflecting Pool
+=== Stasis: no untap step for anyone, phased-out permanents stay out
+players 2
+bf 0 Stasis; Island*2; Forest !t
+bf 1 Mountain !t
+lib 0 Shock*9
+lib 1 Shock*9
+do
+until 2.Upkeep
+tapped Mountain
+until 3.Upkeep
+tapped Forest
+resolve
+n
+settle
+count 0 Stasis 0
+until 4.Main1
+taps 1 0
+=== Claustrophobia: the creature stays tapped in its controller's untap step, and untaps otherwise
+players 2
+bf 0 Island*3
+bf 1 Hill Giant; Island
+hand 0 Claustrophobia
+hand 1 Twiddle
+lib 0 Shock*9
+lib 1 Shock*9
+do
+cast Claustrophobia > Hill Giant
+settle
+tapped Hill Giant
+until 2.Upkeep
+tapped Hill Giant
+cast Twiddle > Hill Giant
+settle
+y
+opt Untap
+settle
+untapped Hill Giant
+=== Leovold: one card each turn for each opponent, a draw of three is one
+players 4
+bf 0 Leovold, Emissary of Trest
+bf 1 Island*3
+hand 1 Divination
+do
+until 2.Main1
+size hand 1 2
+cast Divination
+settle
+size hand 1 1
+=== Leovold off that player's turn: a draw of two draws one
+players 4
+bf 0 Leovold, Emissary of Trest
+bf 1 Island*4
+hand 1 Opportunity; Inspiration
+do
+pass
+cast Inspiration > p1
+settle
+size hand 1 2
+=== Narset and a draw replaced: the first draw dredged is no draw
+players 4
+bf 0 Narset, Parter of Veils
+bf 1 Island*8; Forest
+gy 1 Stinkweed Imp
+hand 1 Inspiration
+do
+pass
+cast Inspiration > p1
+resolve
+y
+settle
+size hand 1 2
+=== Maralen: no draws at all, a wheel draws nothing and is still a discard
+players 4
+bf 0 Maralen of the Mornsong
+bf 1 Mountain*4
+hand 1 Wheel of Fortune; Shock*2
+do
+until 2.Upkeep
+until 2.Draw
+resolve
+cards Forest
+settle
+size hand 1 4
+life 1 17
+until 2.Main1
+cast Wheel of Fortune
+settle
+size hand 1 0
+size gy 1 4
+=== Aven Mindcensor: an opponent searches the top four only; shuffles all
+players 4
+bf 0 Aven Mindcensor
+bf 1 Evolving Wilds
+lib 1 Shock*4; Forest*3
+do
+pass
+act Evolving Wilds
+resolve
+size lib 1 7
+count 1 Forest 0
+=== Stranglehold: an opponent finds nothing, its own controller searches; the shuffle happens
+players 4
+bf 0 Stranglehold; Evolving Wilds
+bf 1 Evolving Wilds
+lib 1 Forest*3
+do
+pass
+act Evolving Wilds
+settle
+count 1 Forest 0
+size gy 1 1
+=== Stranglehold: an extra turn of an opponent is skipped
+players 4
+bf 0 Stranglehold
+bf 1 Island*5
+hand 1 Time Warp
+do
+until 2.Main1
+cast Time Warp > p1
+settle
+until 3.Main1
+pass
+ask priority 3
+=== Ashiok, Dream Render: a search the opponent's own spell causes does not happen, one that Ashiok's controller causes does
+players 4
+bf 0 Ashiok, Dream Render; Plains
+bf 1 Evolving Wilds; Hill Giant
+lib 1 Forest*3
+hand 0 Path to Exile
+do
+cast Path to Exile > Hill Giant
+resolve
+y
+cards Forest
+settle
+tapped Forest
+pass
+act Evolving Wilds
+settle
+count 1 Forest 1
+=== Erebos: opponents gain no life, by lifelink neither; a payment of life still happens
+players 4
+bf 0 Erebos, God of the Dead; Swamp*2
+bf 1 Healer's Hawk; Plains
+hand 1 Healing Salve
+do
+until 2.Main1
+until Att
+attack Healer's Hawk>0
+until 2.EndC
+life 1 20
+life 0 19
+=== Sulfuric Vortex: no player gains life, a drain still takes it
+players 4
+bf 0 Sulfuric Vortex; Swamp*5
+bf 1 Grizzly Bears
+hand 0 Gray Merchant of Asphodel
+do
+cast Gray Merchant of Asphodel
+settle
+life 0 20
+life 1 18
+until 2.Upkeep
+settle
+life 1 16
+=== Drannith Magistrate: no spell from a graveyard or a command zone; a land may be played from elsewhere
+players 4
+commander
+bf 0 Drannith Magistrate
+bf 1 Mountain*4; Island*3
+gy 1 Think Twice
+hand 1 Shock
+do
+pass
+refuse cast Think Twice
+cast Shock > p0
+=== Meddling Mage, Nevermore: the named spell cannot be cast by anyone
+players 4
+bf 0 Plains*3; Mountain
+bf 1 Mountain
+hand 0 Nevermore; Shock
+hand 1 Shock
+do
+cast Nevermore
+resolve
+name Shock
+settle
+cannot Shock
+pass
+cannot Shock
+=== Void Winnower: zero is even; no even spell, no even blocker
+players 4
+bf 0 Void Winnower; Hill Giant
+bf 1 Grizzly Bears; Goblin Piker; Mountain; Memnite; Savannah Lions
+hand 1 Shock; Ornithopter
+do
+pass
+cast Shock > p2
+settle
+refuse cast Ornithopter
+until Att
+attack Hill Giant>1
+until Blk
+refuse block Grizzly Bears>Hill Giant
+refuse block Memnite>Hill Giant
+block Savannah Lions>Hill Giant
+=== Gaddock Teeg: mana value four or more and X spells are no go; X counts as zero in a hand
+players 4
+bf 0 Gaddock Teeg; Mountain*6; Forest*6
+hand 0 Fireball; Fiery Confluence; Colossal Dreadmaw; Divination
+do
+refuse cast Fireball > p1
+refuse cast Fiery Confluence
+cast Colossal Dreadmaw
+=== Iona: opponents cast no spell of the color, a multicolored one neither
+players 4
+bf 0 Plains*9; Mountain
+bf 1 Mountain*2; Island*2; Swamp*2
+hand 0 Iona, Shield of Emeria; Shock
+hand 1 Shock; Electrolyze; Opt
+do
+cast Iona, Shield of Emeria
+resolve
+opt Red
+settle
+cast Shock > p1
+settle
+pass
+refuse cast Shock > p0
+refuse cast Electrolyze > p0
+cast Opt
+=== Lavinia: a noncreature spell above the number of lands; a spell paid with no mana is countered
+players 4
+bf 0 Lavinia, Azorius Renegade
+bf 1 Mountain*2; Sol Ring; Mox Opal
+hand 1 Hill Giant; Fiery Confluence; Ornithopter; Lotus Petal
+do
+until 2.Main1
+cast Lotus Petal
+settle
+count 1 Lotus Petal 0
+=== Frozen Aether: opponents' artifacts, creatures and lands enter tapped, tokens too
+players 4
+bf 0 Frozen Aether; Mountain
+bf 1 Plains*2; Mountain
+hand 1 Raise the Alarm; Mountain
+hand 0 Mountain
+do
+land Mountain
+untapped Mountain@0~1
+pass
+cast Raise the Alarm
+settle
+tapped Soldier@1~1
+=== Grafdigger's Cage: no spell is cast from a graveyard, one from a hand is
+players 4
+bf 0 Island*3; Mountain
+bf 1 Grafdigger's Cage
+gy 0 Think Twice
+hand 0 Shock
+do
+cannot Think Twice
+can Shock
+=== Experimental Frenzy: no spell from the hand, the top of the library is played
+players 4
+bf 0 Experimental Frenzy; Mountain*3
+hand 0 Shock
+lib 0 Lightning Bolt
+do
+cannot Shock
+can Lightning Bolt

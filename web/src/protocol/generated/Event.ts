@@ -1501,7 +1501,12 @@ side: CoinSide,
  * Every coin flipped for this flip when a rule made it more than one (Krark's Thumb, CR 705.3), in the order
  * they came up; empty for a single coin.
  */
-coins?: Array<CoinSide>, } } | { "Proliferated": { 
+coins?: Array<CoinSide>, 
+/**
+ * Nobody called the coin, since the effect asks only which side came up: the flip is neither won nor lost
+ * (CR 705.2), and `won` says that the side is heads.
+ */
+uncalled?: boolean, } } | { "Proliferated": { 
 /**
  * Who proliferated.
  */

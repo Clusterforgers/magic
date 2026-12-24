@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PlayDeck } from './quickPlay'
 import { QuickPlayDialog } from './QuickPlayDialog'
-import type { QuickPlayApis } from './QuickPlayDialog'
+import type { QuickPlayApis } from './makeQuickGame'
 
 /** A page's way to start a game from a deck. */
 export interface QuickPlay {

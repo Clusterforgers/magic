@@ -14,7 +14,7 @@
               {
                 "AddMana": {
                   "mana": { "Fixed": ["Green"] },
-                  "only": [{ "When": { "spell": { "min_value": 6 }, "effects": [{ "Draw": {} }] } }]
+                  "when_spent": { "spell": { "min_value": 6 }, "effects": [{ "Draw": {} }] }
                 }
               }
             ]

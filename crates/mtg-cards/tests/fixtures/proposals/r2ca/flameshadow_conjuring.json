@@ -1,1 +1,43 @@
-{"faces":[{"abilities":[{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"Not":"Token"},{"ControlledBy":"You"}],"to":"Battlefield"}},"effects":[{"Pay":{"cost":"{R}","paid":[{"CreateToken":{"token":{"CopyOf":{"of":"Triggering","except":[{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Exile":{"what":{"Bound":"copy"}}}]}}]}}]}}]}]}
+{
+  "faces": [
+    {
+      "abilities": [
+        {
+          "Triggered": {
+            "when": {
+              "ZoneChange": {
+                "what": [{ "Type": "Creature" }, { "Not": "Token" }, { "ControlledBy": "You" }],
+                "to": "Battlefield"
+              }
+            },
+            "effects": [
+              {
+                "Pay": {
+                  "cost": "{R}",
+                  "paid": [
+                    {
+                      "CreateToken": { "token": { "CopyOf": { "of": "Triggering" } }, "as": "copy" }
+                    },
+                    {
+                      "Continuous": {
+                        "affected": { "Bound": "copy" },
+                        "mods": [{ "AddKeyword": "Haste" }],
+                        "duration": "Forever"
+                      }
+                    },
+                    {
+                      "DelayedTrigger": {
+                        "when": { "StepBegins": { "step": "End" } },
+                        "effects": [{ "Exile": { "what": { "Bound": "copy" } } }]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

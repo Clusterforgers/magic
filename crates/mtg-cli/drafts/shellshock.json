@@ -53,7 +53,8 @@
                           { "In": "Stack" }
                         ]
                       },
-                      { "Type": "Creature" }
+                      { "Type": "Creature" },
+                      { "DamagedBy": "This" }
                     ]
                   }
                 }

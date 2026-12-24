@@ -1,0 +1,221 @@
+/** A signed-in player's account in memory: the bench server has no database, so a flow's page is answered from here. */
+
+const NOW = Date.now()
+const ago = (days) => new Date(NOW - days * 86_400_000).toISOString().replace(/\.\d+/, '')
+const id = (name) => `oracle-${name.toLowerCase().replace(/\W+/g, '-')}`
+
+const KNOWN = {
+  'Goblin Guide': ['{R}', 1, 'Creature — Goblin Scout'],
+  'Lightning Bolt': ['{R}', 1, 'Instant'],
+  'Lava Spike': ['{R}', 1, 'Sorcery — Arcane'],
+  Mountain: ['', 0, 'Basic Land — Mountain'],
+}
+const hit = (name) => {
+  const [mana_cost, mana_value, type_line] = KNOWN[name]
+  const colors = name === 'Mountain' ? [] : ['R']
+  return {
+    oracle_id: id(name),
+    name,
+    mana_cost,
+    mana_value,
+    type_line,
+    colors,
+    color_identity: ['R'],
+    images: { card: null, faces: [] },
+    support: 'verified',
+  }
+}
+
+const counts = (total) => ({
+  total,
+  verified: total,
+  read: 0,
+  forge: 0,
+  unverified: 0,
+  partial: 0,
+  manual: 0,
+  stale: 0,
+  unplayable: 0,
+})
+const summary = (format, total) => ({
+  format,
+  state: 'verified',
+  legal: true,
+  counts: counts(total),
+  zones: [{ zone: 'main', counts: counts(total) }],
+  issues: 0,
+  to_read: 0,
+})
+const report = (format, cards) => ({
+  deck_hash: 'a'.repeat(64),
+  coverage_hash: 'b'.repeat(64),
+  format,
+  legality: [],
+  cards,
+  summary: summary(
+    format,
+    cards.reduce((sum, card) => sum + card.count, 0),
+  ),
+})
+const deck = (key, name, format, total, days) => ({
+  id: key,
+  name,
+  format,
+  created_at: ago(days + 9),
+  updated_at: ago(days),
+  state: 'verified',
+  verified: true,
+  changed: false,
+  checked_at: ago(days),
+  summary: summary(format, total),
+  commanders: [],
+  pictures: [],
+})
+
+/** The precons the bots of a Commander game draw from. */
+const PRECONS = ['Arcane Wizardry', 'Draconic Domination', 'Feline Ferocity', 'Vampiric Bloodlust'].map(
+  (name, index) => ({
+    code: `C17-${index}`,
+    name,
+    set: 'C17',
+    deck_type: 'Commander Deck',
+    release_date: '2017-08-25',
+    commanders: [],
+    pictures: [],
+    color_identity: ['R'],
+    card_count: 100,
+    format: 'commander',
+    state: 'verified',
+    verified: true,
+    playable: true,
+    summary: summary('commander', 100),
+  }),
+)
+
+/** A dozen games against friends, newest first; one of two against Cy is won and one still waits for its players. */
+const GAMES = [
+  ['Bo', 'lobby', null, 0],
+  ['Cy', 'finished', { Winner: 1 }, 1],
+  ['Bo', 'finished', { Winner: 1 }, 1],
+  ['Eli', 'finished', { Winner: 0 }, 2],
+  ['Dee', 'finished', 'Draw', 3],
+  ['Bo', 'finished', { Winner: 1 }, 5],
+  ['Cy', 'finished', { Winner: 0 }, 6],
+  ['Eli', 'finished', { Winner: 1 }, 8],
+  ['Bo', 'finished', { Winner: 0 }, 9],
+  ['Dee', 'finished', { Winner: 0 }, 12],
+].map(([other, status, result, days], index) => ({
+  game: `8f2c1a52-31de-4c77-9a35-0d1d3f6a7b${String(index).padStart(2, '0')}`,
+  seat: 0,
+  name: 'Ada',
+  status,
+  created_at: ago(days),
+  others: [{ seat: 1, name: other, user: other.toLowerCase() }],
+  result,
+  reason: null,
+  deck: 'Mono-Red Burn',
+}))
+
+/** Reads `4 Lightning Bolt` lines; a name that is no card is answered with the one that was meant. */
+function read(text) {
+  const cards = []
+  const unresolved = []
+  for (const line of text.split('\n')) {
+    const [, count, name] = /^(\d+) (.+)$/.exec(line.trim()) ?? []
+    if (name === undefined) continue
+    if (KNOWN[name] !== undefined)
+      cards.push({ zone: 'main', count: Number(count), printing_id: null, card: hit(name) })
+    else
+      unresolved.push({
+        name,
+        count: Number(count),
+        zone: 'main',
+        reason: 'unknown_card',
+        message: 'no card has this name',
+        suggestions: [{ oracle_id: id('Lightning Bolt'), name: 'Lightning Bolt' }],
+      })
+  }
+  return { source: 'arena', cards, unresolved, problems: [], ignored: [] }
+}
+
+const notFound = [404, { error: 'not_found', message: 'no such resource' }]
+
+/**
+ * What the account of one play answers: `[status, body]` of a call, or null for what the real server answers. A guest
+ * (`signedIn: false`) has the precons alone. The bench server knows no precon, so a game made here is made there from
+ * its built-in decks (`create`).
+ */
+export function account({ signedIn = true } = {}) {
+  const decks = [
+    deck('d1', 'Mono-Red Burn', 'freeform', 60, 1),
+    deck('d2', 'Kitchen Table Elves', 'freeform', 60, 4),
+    deck('d3', 'Atraxa Superfriends', 'commander', 100, 20),
+  ]
+  const views = new Map()
+  const guest = [401, { error: 'unauthenticated', message: 'sign in first' }]
+  return {
+    answer(method, path, body) {
+      if (path === '/api/precons') return [200, { precons: PRECONS, judging: false }]
+      if (path === '/api/auth/me')
+        return signedIn ? [200, { id: 'ada', username: 'Ada', is_admin: false }] : guest
+      if (!signedIn) return null
+      if (path === '/api/me/games') return [200, { games: GAMES }]
+      if (path === '/api/me/deck-groups') return [200, { groups: [] }]
+      if (path === '/api/me/favourite-precons') return [200, { codes: [] }]
+      if (path === '/api/decks/import') return [200, read(body.text)]
+      if (path === '/api/decks/check') {
+        const names = Object.keys(KNOWN)
+        const cards = body.cards.map((line) => ({
+          oracle_id: line.oracle_id,
+          name: names.find((name) => id(name) === line.oracle_id) ?? 'Mountain',
+          zone: line.zone,
+          count: line.count,
+          support: 'verified',
+          reasons: [],
+        }))
+        return [200, report(body.format, cards)]
+      }
+      if (path === '/api/decks' && method === 'POST') {
+        const total = body.cards.reduce((sum, line) => sum + line.count, 0)
+        const made = deck(`made-${decks.length}`, body.name, body.format, total, 0)
+        const names = Object.keys(KNOWN)
+        const lines = body.cards.map((line) => ({
+          zone: line.zone,
+          count: line.count,
+          printing_id: null,
+          card: hit(names.find((name) => id(name) === line.oracle_id) ?? 'Mountain'),
+        }))
+        const view = { ...made, notes: '', cards: lines, check: null, report: report(body.format, []) }
+        decks.unshift(made)
+        views.set(made.id, view)
+        return [201, view]
+      }
+      if (path === '/api/decks') return [200, { decks }]
+      const one = /^\/api\/decks\/([^/]+)$/.exec(path)
+      if (one !== null) return views.has(one[1]) ? [200, views.get(one[1])] : notFound
+      return null
+    },
+    /** The body the bench server can make the same game from: its own decks in as many seats. */
+    create: (body) => ({
+      format: 'normal',
+      visibility: body.visibility,
+      ...(body.held === undefined ? {} : { held: body.held }),
+      seats: body.seats.map((seat, index) => ({ ...seat, deck: index === 0 ? 'mono-red' : 'mono-green' })),
+    }),
+  }
+}
+
+/** Puts `world` before the server for every call of `page`. */
+export async function answerFrom(page, world) {
+  await page.route('**/api/**', async (route) => {
+    const request = route.request()
+    const { pathname } = new URL(request.url())
+    const text = request.postData()
+    const body = text === null ? null : JSON.parse(text)
+    if (pathname === '/api/games' && request.method() === 'POST')
+      return route.continue({ postData: JSON.stringify(world.create(body)) })
+    const found = world.answer(request.method(), pathname, body)
+    if (found === null) return route.continue()
+    return route.fulfill({ status: found[0], json: found[1] })
+  })
+}

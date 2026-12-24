@@ -12,7 +12,9 @@
             "when": { "Attacks": { "what": ["This"] } },
             "if": {
               "Compare": {
-                "left": { "Count": [{ "Subtype": "Warrior" }, "Other", { "ControlledBy": "You" }] },
+                "left": {
+                  "Count": [{ "Subtype": "Warrior" }, "Other", { "ControlledBy": "YourTeam" }]
+                },
                 "op": "Ge",
                 "right": 1
               }

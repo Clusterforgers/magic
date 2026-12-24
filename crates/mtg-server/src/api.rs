@@ -249,7 +249,7 @@ struct NewSeat {
 #[derive(Debug, Serialize)]
 pub(crate) struct CreatedBody {
     game: String,
-    /// The join code, shown here and never again.
+    /// The join code; `GET /api/games/{id}/invites` shows it to the host again.
     code: String,
     /// The seats that are held, each with its token; open seats have none.
     seats: Vec<CreatedSeat>,

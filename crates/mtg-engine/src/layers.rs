@@ -931,7 +931,12 @@ fn r305c_union_selectors(parts: &[Ref]) -> impl Iterator<Item = &mtg_cards::refs
 fn is_player_ref(affected: &Ref) -> bool {
     matches!(
         affected,
-        Ref::You | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer | Ref::AttachedPlayer
+        Ref::You
+            | Ref::YourTeam
+            | Ref::Opponents
+            | Ref::OtherPlayers
+            | Ref::EachPlayer
+            | Ref::AttachedPlayer
     )
 }
 
@@ -1049,6 +1054,7 @@ pub(crate) fn ep22_zones_named(selector: &Named) -> Vec<ZoneKind> {
             .iter()
             .map(|each| match each {
                 Pred::In(kind) => Some(*kind),
+                Pred::Spell => Some(ZoneKind::Stack),
                 _ => None,
             })
             .collect::<Option<Vec<ZoneKind>>>(),
@@ -1291,6 +1297,11 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
         pass.run(Some(layer));
         if layer == Layer::PtSet {
             for held in pass.held.values_mut() {
+                // A permanent made a creature with no power and toughness printed or set is 0/0.
+                if held.chars.is_creature() {
+                    held.chars.power.get_or_insert(0);
+                    held.chars.toughness.get_or_insert(0);
+                }
                 held.base_pt = (held.chars.power, held.chars.toughness);
             }
         }

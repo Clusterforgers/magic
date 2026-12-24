@@ -11,29 +11,19 @@
           "Spell": {
             "effects": [
               {
-                "RepeatEach": {
-                  "over": "Opponents",
-                  "as": "opp",
-                  "effects": [
-                    {
-                      "SeparatePiles": {
-                        "who": { "Bound": "opp" },
-                        "what": {
-                          "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Bound": "opp" } }]
-                        },
-                        "chooser": "You",
-                        "as": "chosen",
-                        "rest_as": "other"
-                      }
-                    },
-                    {
-                      "Sacrifice": {
-                        "who": { "Bound": "opp" },
-                        "filter": [{ "Is": { "Bound": "chosen" } }],
-                        "count": { "Count": [{ "Is": { "Bound": "chosen" } }] }
-                      }
-                    }
-                  ]
+                "R112Piles": {
+                  "who": "Opponents",
+                  "what": { "Each": [{ "Type": "Creature" }] },
+                  "piles": ["first", "second"],
+                  "pick": { "By": "You" },
+                  "as": "chosen"
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": "Opponents",
+                  "filter": [{ "Is": { "Bound": "chosen" } }],
+                  "count": { "Count": [{ "Is": { "Bound": "chosen" } }] }
                 }
               }
             ]

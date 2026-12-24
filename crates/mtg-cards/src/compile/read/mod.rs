@@ -238,6 +238,7 @@ mod mass_moves;
 mod mo1_exiles;
 mod mo1_modes;
 mod modal;
+mod mp4_your_team;
 mod nc1_wholes;
 mod opponent_attacks;
 mod outside;
@@ -985,7 +986,8 @@ const MEANINGFUL_WORDS: [&str; 6] = [
 /// A clause left to the table is the compiler's to mark with its own span, so a table entry that reads as `Manual`
 /// is not a reading.
 pub fn clause_with(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<Ability> {
-    each_other_player::read(text, |twin| clause_read(twin, kind, x_free, own))
+    mp4_your_team::read(text, |twin| clause_read(twin, kind, x_free, own))
+        .or_else(|| each_other_player::read(text, |twin| clause_read(twin, kind, x_free, own)))
         .or_else(|| clause_read(text, kind, x_free, own))
         .filter(|found| !found.is_manual())
         .map(r117_04_affected::r117_04_affected)

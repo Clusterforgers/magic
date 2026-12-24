@@ -1,30 +1,29 @@
-import { useState } from 'react'
-import { anchor } from '@/features/learn/anchors'
 import { CopyButton } from '@/components/CopyButton'
-import { loadInvites } from '@/lib/invites'
+import { Button } from '@/components/ui/button'
+import { anchor } from '@/features/learn/anchors'
 import { codeText, joinLinkUrl } from '@/lib/joinCode'
+import type { HostInvites } from './useHostInvites'
 
 /** The host's first job in a new lobby, beside its heading: one press copies the invite link. Nothing without a code. */
-export function CopyInvite({ game }: { game: string }) {
-  const [code] = useState(() => loadInvites(game)?.code)
-  if (code === undefined) return null
+export function CopyInvite({ invites }: { invites: HostInvites }) {
+  if (invites.code === null) {
+    // Its place is kept while the server is asked, so the heading's row does not grow under the player.
+    return invites.state === 'asking' ? (
+      <span aria-hidden="true" className="invisible inline-flex h-7 pointer-coarse:h-11" />
+    ) : null
+  }
   return (
-    <CopyButton text={joinLinkUrl(window.location.origin, code)} label="Copy invite link">
+    <CopyButton text={joinLinkUrl(window.location.origin, invites.code)} label="Copy invite link">
       Copy invite link
     </CopyButton>
   )
 }
 
-/**
- * The host's way to bring friends in: the invite link and the join code, each with a copy button. The server shows
- * the code once, so it comes from this tab's `sessionStorage`; a tab that does not have it says so instead.
- */
-export function JoinInvite({ game }: { game: string }) {
-  // Read once: sessionStorage may be blocked, and the answer cannot change while the lobby is open.
-  const [stored] = useState(() => loadInvites(game))
+/** The host's way to bring friends in: the invite link and the join code, each with a copy button. */
+export function JoinInvite({ invites }: { invites: HostInvites }) {
+  const { code, state, retry } = invites
   // A game made with a link for every seat has no open seat to take by code; its links are listed beside this.
-  if (stored !== null && stored.code === undefined) return null
-  const code = stored?.code ?? null
+  if (code === null && state !== 'failed') return null
   const shown = code === null ? null : codeText(code)
   const link = code === null ? null : joinLinkUrl(window.location.origin, code)
   return (
@@ -38,12 +37,19 @@ export function JoinInvite({ game }: { game: string }) {
         <h2 id="invite-title" className="text-lg font-semibold">
           Invite players
         </h2>
-        <p className="text-sm text-muted-foreground">Share the link, or the code to type on Play.</p>
+        {shown === null ? null : (
+          <p className="text-sm text-muted-foreground">Share the link, or the code to type on Play.</p>
+        )}
       </div>
       {shown === null || link === null ? (
-        <p data-slot="invite-missing" className="text-sm text-muted-foreground">
-          The code is shown only in the browser tab that made the game, and this tab does not have it.
-        </p>
+        <div data-slot="invite-missing" className="flex flex-wrap items-center justify-between gap-2">
+          <p role="alert" className="text-sm">
+            The invite link could not be loaded.
+          </p>
+          <Button type="button" variant="outline" size="sm" onClick={retry}>
+            Retry
+          </Button>
+        </div>
       ) : (
         <dl className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
           <dt className="text-xs text-muted-foreground">Link</dt>

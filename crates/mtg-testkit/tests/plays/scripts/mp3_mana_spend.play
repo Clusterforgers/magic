@@ -1,0 +1,232 @@
+=== Food Chain makes mana for creature spells alone, one more than the mana value exiled
+players 4
+bf 0 Food Chain; Hill Giant; Island*3
+hand 0 Lightning Bolt; Air Elemental
+do
+act Food Chain
+opt Red
+pool 0 RRRRR
+refuse cast Lightning Bolt > p1
+mana Island~1
+mana Island~1
+cast Air Elemental
+pool 0 RR
+settle
+count 0 Air Elemental 1
+=== Ancient Ziggurat pays for a creature spell and neither an instant nor a creature's ability
+players 4
+bf 0 Ancient Ziggurat*2; Prodigal Pyromancer; Frozen Shade
+hand 0 Shock; Goblin Piker
+do
+refuse cast Shock > p1
+refuse act Frozen Shade
+cast Goblin Piker
+settle
+count 0 Goblin Piker 1
+=== Mishra's Workshop pays the taxes of an artifact spell, and no other spell
+players 4
+bf 0 Mishra's Workshop; Sphere of Resistance
+hand 0 Sol Ring; Mind Stone; Divination
+do
+refuse cast Divination
+cast Mind Stone
+settle
+count 0 Mind Stone 1
+=== Cavern of Souls: a creature spell of the type is not countered, one of another type is
+players 4
+bf 0 Island*8
+hand 0 Cavern of Souls; Goblin Piker
+bf 1 Island*6
+hand 1 Counterspell*2
+do
+land Cavern of Souls
+opt Goblin
+mana Cavern of Souls for R
+pool 0 R
+cast Goblin Piker
+pass
+cast Counterspell > stack:Goblin Piker
+settle
+count 0 Goblin Piker 1
+zone gy 1 Counterspell
+=== Boseiju's mana makes a sorcery uncounterable, not a creature spell
+players 4
+bf 0 Boseiju, Who Shelters All; Island*2
+hand 0 Divination
+bf 1 Island*4
+hand 1 Counterspell
+do
+mana Boseiju, Who Shelters All
+life 0 18
+pool 0 C
+cast Divination
+pass
+cast Counterspell > stack:Divination
+settle
+size hand 0 2
+=== Boseiju's mana spent on a creature spell shelters nothing
+players 4
+bf 0 Boseiju, Who Shelters All; Forest
+hand 0 Grizzly Bears
+bf 1 Island*4
+hand 1 Counterspell
+do
+mana Boseiju, Who Shelters All
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+=== Hall of the Bandit Lord's mana gives haste for good, Generator Servant's until end of turn
+players 4
+bf 0 Hall of the Bandit Lord; Generator Servant; Mountain*3
+hand 0 Hill Giant; Goblin Piker
+do
+mana Generator Servant
+pool 0 CC
+cast Hill Giant
+settle
+is Hill Giant Haste
+mana Hall of the Bandit Lord
+life 0 17
+cast Goblin Piker
+settle
+is Goblin Piker Haste
+until Begin
+is Goblin Piker Haste
+until 2.Upkeep
+is Goblin Piker Haste
+isnt Hill Giant Haste
+=== Mycosynth Lattice: any mana as any color, for every player
+players 4
+bf 0 Mycosynth Lattice
+bf 1 Forest*2
+hand 1 Lightning Bolt; Counterspell
+do
+pass
+cast Lightning Bolt > p0
+settle
+life 0 17
+=== Mycosynth Lattice gives no colorless mana, which is no color
+players 4
+bf 0 Mycosynth Lattice; Forest*8
+hand 0 Matter Reshaper
+do
+refuse cast Matter Reshaper
+=== Celestial Dawn: white mana as any color, other mana only as colorless
+players 4
+bf 0 Celestial Dawn; Forest*2; Sol Ring; Llanowar Elves
+hand 0 Counterspell; Lightning Bolt; Grizzly Bears
+do
+mana Llanowar Elves
+pool 0 G
+cast Lightning Bolt > p1
+settle
+life 1 17
+taps 0 1
+=== Celestial Dawn: green mana does not pay a green cost
+players 4
+bf 0 Celestial Dawn; Llanowar Elves
+hand 0 Elvish Mystic; Ornithopter
+do
+refuse cast Elvish Mystic
+=== Vizier of the Menagerie: creature spells take mana of any type, other spells do not
+players 4
+bf 0 Vizier of the Menagerie; Forest*3
+lib 0 Hill Giant
+hand 0 Hill Giant; Lightning Bolt; Matter Reshaper
+do
+refuse cast Lightning Bolt > p1
+refuse cast Hill Giant
+cast Matter Reshaper
+settle
+count 0 Matter Reshaper 1
+=== Sunglasses of Urza: white as red, not red as white
+players 4
+bf 0 Sunglasses of Urza; Plains
+bf 1 Sunglasses of Urza; Mountain
+hand 0 Lightning Bolt
+hand 1 Swords to Plowshares
+do
+cast Lightning Bolt > p1
+settle
+life 1 17
+pass
+refuse cast Swords to Plowshares > Sunglasses of Urza
+=== Hostage Taker: the card taken is cast with mana of any type, by the Taker's controller, and stays if she leaves
+players 4
+bf 0 Island*2; Swamp*4
+bf 1 Colossal Dreadmaw; Mountain
+hand 1 Lightning Bolt
+hand 0 Hostage Taker; Ornithopter
+do
+cast Hostage Taker
+settle
+target Colossal Dreadmaw
+settle
+zone exile Colossal Dreadmaw
+count 1 Colossal Dreadmaw 0
+pass
+cast Lightning Bolt > Hostage Taker
+settle
+count 1 Colossal Dreadmaw 1
+=== Eldrazi Temple's two mana pay a colorless Eldrazi spell only
+players 4
+bf 0 Eldrazi Temple; Wastes*2
+hand 0 Matter Reshaper; Mind Stone; Thought-Knot Seer
+do
+cast Thought-Knot Seer
+settle
+target p1
+settle
+count 0 Thought-Knot Seer 1
+=== Unclaimed Territory's colored mana is spent on the type chosen alone
+players 4
+bf 0 Forest
+hand 0 Unclaimed Territory; Grizzly Bears; Llanowar Elves
+do
+land Unclaimed Territory
+opt Elf
+mana Unclaimed Territory for G
+pool 0 G
+cast Llanowar Elves
+pool 0 -
+taps 0 1
+=== Doubling Cube doubles restricted mana without the restriction
+players 4
+bf 0 Mishra's Workshop; Doubling Cube; Sol Ring; Forest; Island
+hand 0 Divination
+do
+mana Mishra's Workshop
+pool 0 CCC
+mana Forest
+act Doubling Cube
+pool 0 CCCCCC
+cast Divination
+=== Chromatic Orrery pays a color of an ability too
+players 4
+bf 0 Chromatic Orrery; Frozen Shade; Forest
+do
+act Frozen Shade
+settle
+pt Frozen Shade 1/2
+=== Omnath and Leyline of Abundance: green stays over the steps, colorless goes
+players 4
+bf 0 Omnath, Locus of Mana; Forest*2; Sol Ring
+do
+mana Forest
+mana Forest
+mana Sol Ring
+pt Omnath, Locus of Mana 3/3
+until End
+pool 0 GG
+until 2.Main1
+pool 0 GG
+=== Horizon Stone: the mana that is not lost keeps its restriction and becomes colorless
+players 4
+bf 0 Horizon Stone; Ancient Ziggurat
+hand 0 Ornithopter; Mind Stone
+do
+mana Ancient Ziggurat for G
+until Main2
+pool 0 C

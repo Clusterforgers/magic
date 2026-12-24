@@ -18,18 +18,18 @@
               }
             },
             "if": {
-              "Matches": {
-                "subject": "Triggering",
-                "selector": [
-                  {
-                    "DamagedBy": {
-                      "Each": [
-                        { "AnyOf": [{ "Subtype": "Giant" }, { "Subtype": "Wizard" }, "Spell"] },
-                        { "ControlledBy": "You" }
-                      ]
-                    }
+              "Compare": {
+                "left": {
+                  "DamageDealers": {
+                    "to": "Triggering",
+                    "by": [
+                      { "AnyOf": [{ "Subtype": "Giant" }, { "Subtype": "Wizard" }, "Spell"] },
+                      { "ControlledBy": "You" }
+                    ]
                   }
-                ]
+                },
+                "op": "Ge",
+                "right": 1
               }
             },
             "effects": [{ "Draw": {} }]

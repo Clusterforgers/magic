@@ -1,0 +1,431 @@
+mechanic	CR	case	result	cards reached
+Delayed and reflexive triggers	603.7, 603.12	Kiki-Jiki with Doubling Season: every token made is sacrificed	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Kiki-Jiki's token whose controller changed is not sacrificed by another	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Kiki-Jiki activated in the end step: the token stays until the next one	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Sneak Attack: a creature that left and came back is another, and stays	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Sneak Attack is gone before the end step: the creature is sacrificed all the same	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Flickerwisp: in its controller's end step, returned in the next turn's end step; a token never	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Flickerwisp on a stolen creature: it comes back under its owner's control	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Flickerwisp's controller has left the game before the end step	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Otherworldly Journey: the +1/+1 counter as it enters	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Obzedat: exiled in the end step, back in the next upkeep of its controller with haste	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Aetherling comes back once though it left twice	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Geist of Saint Traft: the Angel is exiled at end of combat, tapped and attacking before	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Pact of Negation: the payment missed loses the game; with the Pact's controller at the next upkeep	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Mana Drain in one's own first main phase pays in the second	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Rally the Ancestors exiles only those it returned, at the caster's next upkeep	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Berserk destroys an attacker at the end step, a creature that stayed home not	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Saffi watches one creature for one turn; a token does not return	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Norin leaves for a spell and comes back in the end step	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Grave Betrayal: two creatures at once come back under the control of Betrayal's controller as black Zombies	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Yorion: what it exiled comes back in the end step, and enters anew	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Heart-Piercer Manticore: the reflexive trigger is targeted after the sacrifice and reads the creature as it last was	fault, fixed: the target was chosen before the sacrifice; the reader accepted that	1 rules file
+Delayed and reflexive triggers	603.7, 603.12	Heart-Piercer Manticore: declined, or with nothing to sacrifice, no second ability	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Ziatora: the sacrifice, then damage and three Treasures; the target gone, no Treasures	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Ahn-Crop Crasher: exerted, the reflexive trigger goes on the stack above nothing else	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Mimic Vat: a second creature sends the first back to its owner's graveyard	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Conjurer's Closet on a stolen creature gives it to the Closet's controller for good	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Plasm Capture: the first main phase of the next own turn, not the one now	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Whip of Erebos: the creature that would return to the hand or die is exiled instead, and no dies trigger	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Whip of Erebos and a creature exiled by an effect that returns it: it is a new creature and stays	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Whip of Erebos: its delayed trigger countered, the creature stays and is still exiled later	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Corpse Dance twice for the buyback: each creature is exiled at the end step	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Goryo's Vengeance: exiled in the end step whoever controls it then	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Gift of Immortality: the creature returns at once, the Aura in the end step on that creature	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Gift of Immortality: the creature gone again before the end step, the Aura stays in the graveyard	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Gift of Immortality on an opponent's creature: the creature returns to its owner, the Aura to its own	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Ghostway: tokens are gone, a stolen creature goes home	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Feldon's token is sacrificed at the next end step, with its dies trigger	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Astral Slide twice for one cycled card: each target returns	ok	1326 with the mechanic
+Delayed and reflexive triggers	603.7, 603.12	Puppeteer Clique: exiled at its controller's own next end step	ok	1326 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Boon Reflection and Angel of Vitality: the player who gains orders them, plus one then twice	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Two Boon Reflections make four times; life gained by a set life total is doubled too	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Tainted Remedy: an opponent's life gain is a loss, and no gain trigger	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Tainted Remedy and Boon Reflection: the player who would gain chooses the order	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Two Tainted Remedies: life lost once, no second replacement	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Rain of Gore takes the gain of a spell's controller, not lifelink	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Bloodletter doubles a drain and the damage on its controller's turn alone	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Bloodletter: a life payment is a loss too	fault, fixed: life paid was not life lost	2 rules files
+Several replacements: life, draws, counters, zones	614, 616.1	Platinum Emperion: no gain, no loss, no payment of life; damage is still dealt	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Doubling Season twice makes four tokens, and four times the counters	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Doubling Season and Hardened Scales: the controller of the creature chooses	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Hardened Scales on a creature with counters as it enters	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Vorinclex: an opponent's one counter is halved to none, the loyalty cost stays	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Vorinclex and a planeswalker: he enters with twice the loyalty, and a plus counts double	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Doubling Season on a planeswalker: twice as he enters, not for the loyalty cost	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Solemnity: no counter at all, a Saga gets none, undying returns with none again and again	fault, fixed: counters a permanent enters with passed a prohibition of counters	7 rules files, 2 drafts
+Several replacements: life, draws, counters, zones	614, 616.1	Melira: persist comes back with no counter, poison is not gotten	fault, fixed: as above	7 rules files, 2 drafts
+Several replacements: life, draws, counters, zones	614, 616.1	Notion Thief: two of them, the one who would draw chooses, and the draw goes on	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Notion Thief: the first draw of the draw step is left, a loot still discards	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Alhammarret's Archive and Teferi's Ageless Insight: two become four each... each draw asks once	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Thought Reflection and Laboratory Maniac on an empty library	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Chains of Mephistopheles: discard first, a hand of nothing mills	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Abundance and Underrealm Lich: the player chooses which replaces the draw	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Words of Worship waits for one draw	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Rest in Peace: a creature exiled does not die, its trigger does not go; a countered spell is exiled	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Rest in Peace and Progenitus: its controller chooses between the library and exile	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Rest in Peace and Loxodon Smiter discarded by an opponent's spell: its owner chooses	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Wilt-Leaf Liege discarded by the owner's own spell is just discarded	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Darksteel Colossus milled is shuffled in; discarded too	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Leyline of the Void takes the owner's graveyard, not the controller's: a stolen creature and a token	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Kalitas against Rest in Peace: the creature's controller chooses; with Rest in Peace no Zombie	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Kalitas and a token: nothing is made for a token	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Containment Priest: a creature put onto the battlefield is exiled, and a flicker is the end of it	fault, fixed: "exile it instead" of entering did nothing (also built by cl-read7, taken from there)	2 rules files, 1 draft
+Several replacements: life, draws, counters, zones	614, 616.1	Containment Priest leaves a token and a creature cast alone	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Grafdigger's Cage: a creature does not leave the graveyard; the spell resolves	fault, fixed: a card kept off the battlefield was read as moved, so its mana value was 0	5 files that forbid entering, with 18 that read the card after the move
+Several replacements: life, draws, counters, zones	614, 616.1	Gather Specimens: an opponent's creature enters under the caster's control, its own trigger is theirs	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Panharmonicon twice: an enters trigger three times	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Torpor Orb and Panharmonicon: nothing triggers	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Worship: damage to one, not a loss of life	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Lifelink on Worship's damage gains the full damage dealt	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Primal Vigor doubles for everybody, and only +1/+1 counters on creatures	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Hallowed Moonlight for one turn: a creature reanimated and a token are exiled, a creature cast enters	fault, fixed: as above	2 rules files, 1 draft
+Several replacements: life, draws, counters, zones	614, 616.1	Hallowed Moonlight and creature tokens: none is made	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Hallowed Moonlight and a creature that would come back with a counter	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Magus of the Mirror under Boon Reflection and Tainted Remedy: life exchanged is gained and lost	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Soul Conduit with a player who can't gain life: no exchange at all	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Exquisite Blood counts each loss; Leyline of Punishment stops the gain	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Rhox Faithmender and Archangel of Thune: lifelink is one gain, doubled, one trigger	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Fog against Leyline of Punishment: the damage is dealt	ok	1255 with the mechanic
+Several replacements: life, draws, counters, zones	614, 616.1	Rest in Peace and undying: exiled, nothing comes back	ok	1255 with the mechanic
+Linked abilities	607	Oblivion Ring gone before its first ability resolves: the permanent is exiled for good	ok	680 with the mechanic
+Linked abilities	607	Banisher Priest gone before its ability resolves: nothing is exiled	ok	680 with the mechanic
+Linked abilities	607	Banisher Priest: the creature returns at once under its owner's control, with no trigger on the stack	ok	680 with the mechanic
+Linked abilities	607	Banisher Priest's controller leaves the game: the creature comes back	ok	680 with the mechanic
+Linked abilities	607	Banisher Priest: the creature's owner leaves, nothing comes back	ok	680 with the mechanic
+Linked abilities	607	Banisher Priest and a token: the token is gone for good	ok	680 with the mechanic
+Linked abilities	607	A copy of Banisher Priest has a link of its own	ok	680 with the mechanic
+Linked abilities	607	Fiend Hunter returned to hand with its trigger on the stack: the creature is exiled for good	ok	680 with the mechanic
+Linked abilities	607	Detention Sphere takes all of a name and gives them all back	ok	680 with the mechanic
+Linked abilities	607	Isochron Scepter: the copy is cast, counts as cast, costs X zero; it may be declined	ok	680 with the mechanic
+Linked abilities	607	Chrome Mox with nothing imprinted makes no mana; with a card one of its colors	ok	680 with the mechanic
+Linked abilities	607	Duplicant takes the size and the types of the creature card, and is itself again once that leaves	ok	680 with the mechanic
+Linked abilities	607	Tidehollow Sculler gone first: the card is never given back	ok	680 with the mechanic
+Linked abilities	607	Parallax Wave: each activation is its own, all come back together as it goes	ok	680 with the mechanic
+Linked abilities	607	Phyrexian Processor: the life paid as it entered sets every Minion	ok	680 with the mechanic
+Linked abilities	607	Portcullis: the third creature waits in exile until Portcullis goes	ok	680 with the mechanic
+Linked abilities	607	Portcullis gone before its own trigger resolves: the creature is exiled for good	ok	680 with the mechanic
+Linked abilities	607	Cloned Voice of All chooses a color of its own	ok	680 with the mechanic
+Linked abilities	607	Meddling Mage blinked chooses again	ok	680 with the mechanic
+Linked abilities	607	Prototype Portal: the token costs the card's mana value	fault, fixed: X was free to choose	2 drafts
+Linked abilities	607	Skyclave Apparition gone first: the permanent is exiled for good and no Illusion is made	ok	680 with the mechanic
+Linked abilities	607	Skyclave Apparition: the owner of the exiled card makes the Illusion, not who controlled it	ok	680 with the mechanic
+Linked abilities	607	Sower of Temptation gone before its ability resolves takes nothing; later her leaving gives it back	ok	680 with the mechanic
+Linked abilities	607	Sower of Temptation stolen gives the creature to the Sower's first controller still	ok	680 with the mechanic
+Linked abilities	607	Tawnos's Coffin: the counters and the Aura come back with the creature	ok	680 with the mechanic
+Linked abilities	607	Leonin Relic-Warder gives back what it took, and takes again when blinked	ok	680 with the mechanic
+Linked abilities	607	Animate Dead gone: the creature is sacrificed by whoever controls it	ok	680 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Increases first, then reductions, then Trinisphere: a Shock costs three whatever is in play	fault, fixed: the least a cost comes to was not read	1 draft
+Costs raised and reduced, taxes	601.2f, 118.7	Trinisphere counts after the increase, and an alternative cost of nothing is three	fault, fixed: as above	1 draft
+Costs raised and reduced, taxes	601.2f, 118.7	Trinisphere tapped does nothing	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	A reduction takes generic mana alone, and never goes below the colored part	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Increase and reduction together: Thalia adds one, the Electromancer takes it off	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Thalia taxes her own controller, and no creature spell	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Grand Arbiter: a white and blue spell is reduced twice; the opponents pay one more	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Grand Arbiter: Supreme Verdict costs two less	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Animar's reduction grows by its counters as they are, and leaves colored mana	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Semblance Anvil: a spell that shares two types with the card is reduced once	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Defiler of Vigor: two life takes a green mana off, once for each spell	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Training Grounds leaves one mana at least, and takes generic mana only	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Suppression Field raises an ability, Training Grounds lowers the total	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Suppression Field raises equip and loyalty abilities and no mana ability	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Kopala: a spell that targets two Merfolk costs two more once, and two if there are two of her	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Kopala does not tax a spell that targets none of her Merfolk	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Terror of the Peaks: three life for a spell that targets it; at two life it cannot be cast	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Heartless Summoning takes two generic off a creature spell, not the colored part	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Helm of Awakening is for every player and never below zero	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Aura of Silence taxes the artifact and enchantment spells of opponents by two	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Rhystic Study: the opponent may pay one; not paid, a card	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Esper Sentinel: only the first noncreature spell of the turn, the power counted as it resolves	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Ghostly Prison twice asks four for each attacker; a player who does not pay does not attack	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Commander tax and a reduction: the tax is generic mana the reduction takes	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	X is chosen before the reduction, which takes it from the generic part	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Thalia taxes an alternative cost too: Force of Will takes one mana	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Damping Sphere counts a spell that was countered	ok	660 with the mechanic
+Costs raised and reduced, taxes	601.2f, 118.7	Trinisphere and a spell cast for free: three mana all the same	fault, fixed: as above	1 draft
+Damage replaced, prevented, redirected	614, 615, 616	Furnace of Rath doubles any source's damage to anything, twice with two, and lifelink with it	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Torbran and Furnace of Rath: the player dealt damage chooses the order, and only once each	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Torbran: a red source of its controller, to an opponent alone; the damage of zero is not raised	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Fiery Emancipation triples a trample assignment after it is assigned	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Gisela doubles to the opponents and halves to her controller, rounded up what is prevented	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Pariah on a creature: all the damage, more than it can take	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Pariah on an opponent's creature: its controller's own spell hits it	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Palisade Giant takes combat damage of several attackers and the damage to another creature	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Two Palisade Giants: the damage goes once to each other at most	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Worship: damage alone, and only with a creature; loss of life goes through	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Worship and two attackers at once: together they reduce it to 1, lifelink gains the whole damage	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Fog prevents combat damage of the turn, not a trigger's	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Circle of Protection: Red: the next time of one source; a second time of it goes through	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Mending Hands prevents the next 4 over several sources	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Damage that can't be prevented does not use up the shield	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Deflecting Palm: prevented damage comes back at the source's controller, the Palm is the source	fault, fixed: an effect instead of the next damage could not read the source chosen or its target	8 drafts
+Damage replaced, prevented, redirected	614, 615, 616	Deflecting Palm when damage can't be prevented: it hits and nothing comes back	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Phytohydra: counters instead of damage; the source's lifelink gains nothing	fault, fixed: as above: no damage is dealt, no life gained	38 files that replace damage with an effect
+Damage replaced, prevented, redirected	614, 615, 616	Phytohydra dealt damage by lightning gets counters	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Soul-Scar Mage: -1/-1 counters instead of noncombat damage; Phytohydra's controller chooses which applies	fault, fixed: a replacement effect about the object itself applied first without asking the affected player	108 files with such an effect
+Damage replaced, prevented, redirected	614, 615, 616	Boros Reckoner dealt damage by several at once triggers once, with the total	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Stuffy Doll under Furnace of Rath: doubled going in and going out	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Vigor: prevented, counters for each; with damage that can't be prevented none	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Phyrexian Hydra: counters for each damage prevented	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Benevolent Unicorn: a spell's damage less one, not an ability's	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Urza's Armor twice: each prevents one of each source	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Purity: the life gained is the damage prevented, no damage dealt	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Shining Shoal: the next X of a source, to another target; the rest is dealt	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Harm's Way: the new target is gone, the damage is dealt as before	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Harm's Way: two of the three go to the new target	fault, fixed: a spell on the stack could not be chosen as the source	7 drafts
+Damage replaced, prevented, redirected	614, 615, 616	Eye for an Eye: the same damage to both	fault, fixed: as above	8 drafts
+Damage replaced, prevented, redirected	614, 615, 616	Mirror Strike: the unblocked creature's combat damage goes to its controller	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Everlasting Torment: damage to a creature is counters, and Vigor prevents nothing	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Phyrexian Unlife at 0 or less: the damage is poison	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Repercussion and Tamanoa see the damage that was dealt	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Gideon's Sacrifice: all to the chosen creature until it is gone	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Comeuppance: a creature gets it itself, for another source its controller	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Nefarious Lich: cards of the graveyard instead of damage; not enough and the game is lost	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Two Boon-like doublers of damage in the hands of two players: both apply to the same damage	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Marauding Raptor: a Dinosaur whose damage is prevented is not dealt damage this way	fault, fixed: as above	2 rules files, 5 drafts
+Damage replaced, prevented, redirected	614, 615, 616	Marauding Raptor: a Dinosaur dealt damage makes it grow	ok	482 with the mechanic
+Damage replaced, prevented, redirected	614, 615, 616	Provoke the Trolls: a creature whose damage is prevented does not grow	fault, fixed: as above	2 rules files, 5 drafts
+Damage replaced, prevented, redirected	614, 615, 616	Provoke the Trolls: a creature dealt damage gets +5/+0	ok	482 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Rule of Law: the spell that was countered counts, on another's turn a new count	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Rule of Law cast this turn is itself the one spell	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Ethersworn Canonist: any number of artifact spells and one other, counted before it came	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	A copy of a spell is not cast and gets past Rule of Law	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Curse of Exhaustion holds the enchanted player alone	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Dosan: no spell on another's turn; Dosan's controller too; abilities stay	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	City of Solitude stops abilities too, mana abilities with them	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Grand Abolisher: on its controller's turn no spells, no abilities of artifacts, creatures and enchantments; lands and planeswalkers may	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Teferi, Time Raveler: opponents at sorcery speed only	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Null Rod stops mana abilities of artifacts, and a creature that is an artifact	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Damping Matrix and Pithing Needle leave mana abilities alone	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Cursed Totem stops mana abilities of creatures, not those of a creature card elsewhere	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Linvala stops the creatures of opponents alone, a stolen one is free	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Phyrexian Revoker names a card and stops every copy of it, mana abilities too	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Winter Orb: one land each untap step; tapped it does nothing	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Static Orb: two permanents, whatever they are	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Back to Basics holds nonbasic lands in their controller's untap step	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Stasis: no untap step for anyone, phased-out permanents stay out	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Claustrophobia: the creature stays tapped in its controller's untap step, and untaps otherwise	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Leovold: one card each turn for each opponent, a draw of three is one	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Leovold off that player's turn: a draw of two draws one	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Narset and a draw replaced: the first draw dredged is no draw	fault, fixed: a replaced draw used up the limit of draws	3 rules files, with 55 that replace a draw
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Maralen: no draws at all, a wheel draws nothing and is still a discard	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Aven Mindcensor: an opponent searches the top four only; shuffles all	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Stranglehold: an opponent finds nothing, its own controller searches; the shuffle happens	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Stranglehold: an extra turn of an opponent is skipped	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Ashiok, Dream Render: a search the opponent's own spell causes does not happen, one that Ashiok's controller causes does	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Erebos: opponents gain no life, by lifelink neither; a payment of life still happens	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Sulfuric Vortex: no player gains life, a drain still takes it	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Drannith Magistrate: no spell from a graveyard or a command zone; a land may be played from elsewhere	fault, fixed: a ban on casting from anywhere but the hand forbade every spell	2 drafts
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Meddling Mage, Nevermore: the named spell cannot be cast by anyone	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Void Winnower: zero is even; no even spell, no even blocker	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Gaddock Teeg: mana value four or more and X spells are no go; X counts as zero in a hand	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Iona: opponents cast no spell of the color, a multicolored one neither	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Lavinia: a noncreature spell above the number of lands; a spell paid with no mana is countered	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Frozen Aether: opponents' artifacts, creatures and lands enter tapped, tokens too	ok	450 with the mechanic
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Grafdigger's Cage: no spell is cast from a graveyard, one from a hand is	fault, fixed: a card kept off the battlefield was read as moved, so its mana value was 0	5 files that forbid entering, with 18 that read the card after the move
+Restrictions: casts, abilities, untapping, draws, searches, life	101.2, 614.17	Experimental Frenzy: no spell from the hand, the top of the library is played	ok	450 with the mechanic
+Modal spells and abilities	700.2	Cryptic Command: two modes; the bounce target gone, no other target, so no card is drawn	ok	392 with the mechanic
+Modal spells and abilities	700.2	Cryptic Command: one of two targets gone, the other still happens	ok	392 with the mechanic
+Modal spells and abilities	700.2	Cryptic Command taps creatures of each opponent, and draws	ok	392 with the mechanic
+Modal spells and abilities	700.2	Kolaghan's Command modes happen in the order written, whatever the order chosen	ok	392 with the mechanic
+Modal spells and abilities	700.2	Fiery Confluence with one mode three times	ok	392 with the mechanic
+Modal spells and abilities	700.2	Fiery Confluence with two modes, one twice	ok	392 with the mechanic
+Modal spells and abilities	700.2	Mystic Confluence: two counters on one spell ask for three twice	ok	392 with the mechanic
+Modal spells and abilities	700.2	Archmage's Charm needs a spell for its first mode, and takes a small permanent for good	ok	392 with the mechanic
+Modal spells and abilities	700.2	Farewell: one or more, each mode once; an artifact creature goes with either	ok	392 with the mechanic
+Modal spells and abilities	700.2	Casualties of War: five modes, the ones with no legal target cannot be chosen	ok	392 with the mechanic
+Modal spells and abilities	700.2	Collective Brutality: a card discarded for each mode past the first	ok	392 with the mechanic
+Modal spells and abilities	700.2	Collective Defiance: escalate, and two modes for one player	ok	392 with the mechanic
+Modal spells and abilities	700.2	Collective Defiance: the escalate cost is reduced by a cost reduction for the spell's total	ok	392 with the mechanic
+Modal spells and abilities	700.2	Return the Favor: spree pays for each mode; both on one spell	ok	392 with the mechanic
+Modal spells and abilities	700.2	Season of the Burrow: five pawprints	ok	392 with the mechanic
+Modal spells and abilities	700.2	Shadrix Silverquill: two modes, each a different player	ok	392 with the mechanic
+Modal spells and abilities	700.2	Vindictive Lich: one or more modes, each a different player	ok	392 with the mechanic
+Modal spells and abilities	700.2	Demonic Pact: a mode chosen is not chosen again, and the last one loses the game	ok	392 with the mechanic
+Modal spells and abilities	700.2	Tooth and Nail entwined does both, in order	ok	392 with the mechanic
+Modal spells and abilities	700.2	Sublime Epiphany: counter a spell and an ability and copy a creature	ok	392 with the mechanic
+Modal spells and abilities	700.2	Bow of Nylea: a modal activated ability with up to four targets	ok	392 with the mechanic
+Modal spells and abilities	700.2	Black Market Connections: three modes of a trigger, in order, each paid	ok	392 with the mechanic
+Modal spells and abilities	700.2	Akroma's Will without a commander is one mode only	ok	392 with the mechanic
+Modal spells and abilities	700.2	Promise of Power entwined: the Demon counts the cards just drawn	ok	392 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Countering a spell: the card goes to its owner's graveyard and nothing of it happens, no mana comes back	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	A spell that can't be countered is a legal target, the counterspell does the rest of what it says	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Remand returns a spell to its owner's hand and draws; a flashed-back spell is exiled instead	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Remand of an ordinary spell: it can be cast again	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	The target is gone before the counterspell resolves (three spells)	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Swan Song on a stolen spell: its new controller gets the Bird, the card goes to its owner's graveyard	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Memory Lapse puts it on top of its owner's library, Dissipate exiles it	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Mana Drain: colorless mana equal to the mana value at the next main phase, X counts	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Mana Drain in your own main phase	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Arcane Denial: at the beginning of the next turn's upkeep each draws, up to two for the countered player	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Cryptic Command: the spell is gone, the other target is not: it still does the rest	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Cryptic Command to counter and draw: its only target gone, no card is drawn	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Voidslime counters an activated ability though its source is gone, the cost stays paid	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Stifle counters a delayed trigger: the exiled permanent stays in exile	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Summary Dismissal exiles a spell that can't be countered and counters the abilities	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Venser returns a spell to its owner's hand; it is not countered, so a spell that can't be countered goes too	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Allosaurus Shepherd: itself and green spells of its controller can't be countered, others can	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Vexing Shusher protects a spell of any player; a copy made of it can be countered	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Spell Pierce: paying, and declining to pay	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Flusterstorm: each copy asks alone, the copies are not cast	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Rewind untaps up to four lands, also of another player; its target gone, it untaps none	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Spell Queller: it leaves, the owner may cast the card free	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Baral triggers for a spell and for an ability that counters, not for a spell that can't be countered	fault, fixed: "counters a spell" looked for the card after it had moved	2 rules files, 1 draft
+Counterspells, "can't be countered"	701.6, 608.2b	Multani's Presence: the controller of the countered spell draws	fault, fixed: as above; a spell with no legal target was also logged as countered	2 rules files, 1 draft
+Counterspells, "can't be countered"	701.6, 608.2b	Chalice of the Void at zero counters a free spell and not a copy	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Nullstone Gargoyle: the first noncreature spell of the turn alone, whoever casts it	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Nether Void: each player who casts pays or not; a spell that can't be countered stays	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Desertion: a creature spell comes in under the counterspell's control and goes home to its owner	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	A countered commander may go to the command zone; the tax counts the cast	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Tale's End: a legendary spell, not another	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Tale's End finds no target in a spell that is not legendary	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	Whirlwind Denial: each opponent's spell and ability apart, not its controller's own	ok	344 with the mechanic
+Counterspells, "can't be countered"	701.6, 608.2b	A spell whose only target is gone does not resolve and is not countered	fault, fixed: a spell with no legal target was logged as countered	2 rules files, 1 draft
+Copies of spells and abilities	707.10	A copy keeps its target when no new one is chosen, resolves first and ceases to exist	ok	298 with the mechanic
+Copies of spells and abilities	707.10	A copy of an opponent's spell with a new target belongs to the copier	ok	298 with the mechanic
+Copies of spells and abilities	707.10	The spell to copy is gone: no copy	ok	298 with the mechanic
+Copies of spells and abilities	707.10	A copy keeps the X, the kicks and the modes chosen	ok	298 with the mechanic
+Copies of spells and abilities	707.10	A copy is not cast: triggers on casting do not see it, those on copying do	ok	298 with the mechanic
+Copies of spells and abilities	707.10	A copy of a spell that divides keeps the division, the new targets take the shares	ok	298 with the mechanic
+Copies of spells and abilities	707.10	A copied creature spell becomes a token, not legendary with Double Major	ok	298 with the mechanic
+Copies of spells and abilities	707.10	The copy made by Lithoform Engine is legendary: the legend rule	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Strionic Resonator copies an enters trigger with a new target	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Rings of Brighthearth: paid, the ability of a creature sacrificed for it is copied	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Rings of Brighthearth declined; a mana ability does not trigger it	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Radiate: a copy for each other permanent and player it could target, the original resolves last	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Radiate and a creature with hexproof or protection: no copy for it	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Zada: each other creature of hers, whoever's spell of the caster alone	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Precursor Golem: the caster of the spell copies it for each other Golem, of any player	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Chain Lightning: the player hit pays and copies, and so on	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Chain Lightning on a creature: the controller of that permanent may pay, also when it died	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Twinning Staff: one more copy, which alone may take a new target too	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Thousand-Year Storm counts the spells cast before it this turn, also a countered one	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Narset's Reversal: the copy stays, the card goes back to its owner's hand	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Pyromancer's Goggles: the mana spent on a red instant copies it, on another spell nothing	fault, fixed: the rider on the mana was written as a restriction and never set off; the loader refuses it now	4 drafts
+Copies of spells and abilities	707.10	Dualcaster Mage flashed in copies a spell of an opponent; blinked with none on the stack it does nothing	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Naru Meha copies only a spell its controller controls	ok	298 with the mechanic
+Copies of spells and abilities	707.10	Swarm Intelligence twice: two copies, each its own choice	ok	298 with the mechanic
+Copies of spells and abilities	707.10	A copy's controller for "you": Reverberate on a draw spell of an opponent draws for the copier	ok	298 with the mechanic
+Copies of spells and abilities	707.10	The copy with no legal target left does nothing, the original is untouched	ok	298 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Food Chain makes mana for creature spells alone, one more than the mana value exiled	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Ancient Ziggurat pays for a creature spell and neither an instant nor a creature's ability	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Mishra's Workshop pays the taxes of an artifact spell, and no other spell	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Cavern of Souls: a creature spell of the type is not countered, one of another type is	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Boseiju's mana makes a sorcery uncounterable, not a creature spell	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Boseiju's mana spent on a creature spell shelters nothing	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Hall of the Bandit Lord's mana gives haste for good, Generator Servant's until end of turn	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Mycosynth Lattice: any mana as any color, for every player	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Mycosynth Lattice gives no colorless mana, which is no color	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Celestial Dawn: white mana as any color, other mana only as colorless	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Celestial Dawn: green mana does not pay a green cost	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Vizier of the Menagerie: creature spells take mana of any type, other spells do not	fault, fixed: the permission was written in a rule that does not carry it; the loader refuses it now	1 draft
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Sunglasses of Urza: white as red, not red as white	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Hostage Taker: the card taken is cast with mana of any type, by the Taker's controller, and stays if she leaves	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Eldrazi Temple's two mana pay a colorless Eldrazi spell only	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Unclaimed Territory's colored mana is spent on the type chosen alone	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Doubling Cube doubles restricted mana without the restriction	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Chromatic Orrery pays a color of an ability too	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Omnath and Leyline of Abundance: green stays over the steps, colorless goes	ok	174 with the mechanic
+Mana with a restriction or a rider, "as though"	106.6, 609.4b	Horizon Stone: the mana that is not lost keeps its restriction and becomes colorless	ok	174 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Meditate: the caster's next turn is skipped, once each	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Chronatog and Meditate: two turns are skipped one after the other	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Meditate and Time Warp: the extra turn is the turn skipped	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Savor the Moment: an extra turn without an untap step	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Stonehorn Dignitary twice: two combat phases, whenever they come	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Shisato: the player dealt combat damage skips the next untap step, and only that	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Eon Hub: no upkeep, so no upkeep triggers and no cumulative upkeep	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Paradox Haze gives one more upkeep	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Fasting: the draw step may be skipped for two life; an Archive doubles it	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Necropotence: no draw step, a card paid for comes at the end step	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Pariah on an opponent's creature: all damage, one source at a time; two Pariahs are ordered by the player	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Pariah and a creature with protection from the source: redirected damage is prevented	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Pariah: combat damage redirected is still combat damage, and lifelink still gains	fault, fixed: lifelink gained for the damage replaced and for the damage dealt instead	38 files that replace damage with an effect
+Skipped steps and turns, redirection	614.10, 614.9	Pariah: infect damage redirected puts -1/-1 counters	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Palisade Giant takes damage for the player and the others, not for another Palisade Giant's damage twice	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Two Palisade Giants: damage bounces to one, then the other, and stops	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Captain's Maneuver: the next damage is split between shield and rest	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	General's Regalia: the next time a chosen source would deal damage	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Jade Monolith takes the damage of a source for a creature	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Martyrs of Korlis take the damage of an artifact while untapped	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Veteran Bodyguard takes the damage of unblocked creatures, not a spell's	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Stuffy Doll dealt damage deals it on; the player who chose is the one hit even if stolen	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Boros Reckoner and Pariah: the redirected damage is dealt by the source and triggers Reckoner	ok	124 with the mechanic
+Skipped steps and turns, redirection	614.10, 614.9	Lashknife Barrier: each source one less; Furnace of Rath with it, the creature's controller orders	ok	124 with the mechanic
+Divided damage and counters	601.2d	Fireball: X is five over three targets, seven generic, one damage each	ok	123 with the mechanic
+Divided damage and counters	601.2d	Fireball: the damage of a target gone is spread over the others	ok	123 with the mechanic
+Divided damage and counters	601.2d	Forked Bolt: the damage announced for a target gone is lost	ok	123 with the mechanic
+Divided damage and counters	601.2d	Arc Lightning: each target gets at least one, and not more than three	ok	123 with the mechanic
+Divided damage and counters	601.2d	Electrolyze with one target gone still draws, with every target gone draws nothing	ok	123 with the mechanic
+Divided damage and counters	601.2d	Rolling Thunder with X of three over three; a copy keeps the division	ok	123 with the mechanic
+Divided damage and counters	601.2d	Rolling Thunder with X of zero has no target, and does nothing	ok	123 with the mechanic
+Divided damage and counters	601.2d	Pyrokinesis for its alternative cost, all four damage to one	ok	123 with the mechanic
+Divided damage and counters	601.2d	Contagion distributes -2/-1 counters, a +1/+1 counter beside it stays	ok	123 with the mechanic
+Divided damage and counters	601.2d	Verdurous Gearhulk: the counters for a creature gone are lost, itself may be a target	ok	123 with the mechanic
+Divided damage and counters	601.2d	Verdurous Gearhulk with Doubling Season: each creature gets twice its share	ok	123 with the mechanic
+Divided damage and counters	601.2d	Biogenic Upgrade doubles the counters it gave with those that were there	ok	123 with the mechanic
+Divided damage and counters	601.2d	Aurelia's Fury taps the creatures dealt damage and stops noncreature spells of the players dealt damage	ok	123 with the mechanic
+Divided damage and counters	601.2d	Aurelia's Fury prevented from a player stops nothing	fault, fixed: "dealt damage this way" ignored prevented damage	2 rules files, 5 drafts
+Divided damage and counters	601.2d	Fight with Fire kicked divides ten among any targets	ok	123 with the mechanic
+Divided damage and counters	601.2d	Torbran adds two to each share of a divided damage	ok	123 with the mechanic
+Divided damage and counters	601.2d	Inferno Titan: the source gone, its last known damage; a target with protection is not legal	ok	123 with the mechanic
+Divided damage and counters	601.2d	Crackle with Power: up to X targets, five times X to each	ok	123 with the mechanic
+Divided damage and counters	601.2d	Comet Storm: one more target for each kick	ok	123 with the mechanic
+Divided damage and counters	601.2d	Ajani, Mentor of Heroes distributes counters; one creature takes all three	ok	123 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Mirari's Wake adds one of a type the land made, for its controller's own lands; two add twice; no stack	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Mana Flare is for every player and the mana goes to the one who tapped	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Mana Reflection doubles any permanent's mana and not the mana of a trigger	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Nyxbloom Ancient and Mana Reflection make six	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Contamination makes one black of any land's mana, and the Wake adds a black	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Infernal Darkness changes the type and keeps the amount	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Contamination and Mana Reflection: the one who would get the mana chooses the order	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Contamination and Mana Reflection, the other order	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Damping Sphere: two mana of a land become one colorless, one stays, an artifact is no land	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Damping Sphere: every other spell of that player this turn costs one more	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Wild Growth on another's land adds to the land's controller	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Utopia Sprawl adds the color chosen	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	High Tide cast twice adds twice, for every player and Islands alone	fault, fixed: a delayed triggered mana ability went on the stack	4 rules files, 1 draft
+Triggered mana abilities, doublers, filters	605, 106.12	Caged Sun adds for a land's ability alone, and only the color chosen	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Overabundance: mana and damage by one mana ability, with no stack	fault, fixed: a triggered mana ability that also does something gave no mana	3 drafts
+Triggered mana abilities, doublers, filters	605, 106.12	Manabarbs is no mana ability: its damage waits on the stack	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Vorinclex: an opponent's tapped land stays tapped in the next untap step only	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Kinnan and Leyline of Abundance on a creature; Kinnan on a Treasure is a type it made	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Fetid Heath filters one white or black into two	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Doubling Cube doubles each type unspent	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Reflecting Pool and Exotic Orchard read what the lands could make	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Kruphix keeps mana as colorless, Upwelling keeps it as it is, the others lose it	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Kruphix and Omnath together: green mana is not lost, so nothing becomes colorless	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Upwelling keeps all mana of every player	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Yurlok makes a player lose life for the mana lost	ok	38 with the mechanic
+Triggered mana abilities, doublers, filters	605, 106.12	Mirari's Wake on a land that made two types gives the choice of one of them, and nothing else	fault, fixed: "any type that land produced" gave no choice and could read the mana of another trigger	5 rules files, 6 drafts
+Triggered mana abilities, doublers, filters	605, 106.12	Barbflare Gremlin, tapped: mana, and the land deals the damage; untapped nothing	fault, fixed: as above	3 drafts
+Triggered mana abilities, doublers, filters	605, 106.12	Winter's Night: one more mana and the land stays tapped once	fault, fixed: as above	3 drafts
+Triggered mana abilities, doublers, filters	605, 106.12	Overabundance pays for a spell and the damage comes with the payment	ok	38 with the mechanic
+Changed targets	115.7	Deflection: the new target must be legal and another one	ok	27 with the mechanic
+Changed targets	115.7	Deflection finds no spell with a single target in one with two	ok	27 with the mechanic
+Changed targets	115.7	Deflection with no other legal target: it stays	ok	27 with the mechanic
+Changed targets	115.7	Spellskite: a target of a spell is changed to it, if it can be	ok	27 with the mechanic
+Changed targets	115.7	Spellskite and a spell that can't target it: no change; it can be paid with life	ok	27 with the mechanic
+Changed targets	115.7	Spellskite and a spell whose target must be a player: no change	ok	27 with the mechanic
+Changed targets	115.7	Spellskite and an Arc Lightning at two targets: one share moves, the division stays	ok	27 with the mechanic
+Changed targets	115.7	Spellskite and a spell that already targets it: the other target can't become it too	ok	27 with the mechanic
+Changed targets	115.7	Redirect: each target may change, or none	ok	27 with the mechanic
+Changed targets	115.7	Bolt Bend on an ability with a single target, for less with a creature of power 4	ok	27 with the mechanic
+Changed targets	115.7	Imp's Mischief: the life lost is the mana value of the spell, though its target did not change	ok	27 with the mechanic
+Changed targets	115.7	Rebound: only a spell that targets only a player, and to a player	ok	27 with the mechanic
+Changed targets	115.7	Commandeer: the controller of the spell changes, "you" with it	ok	27 with the mechanic
+Changed targets	115.7	Commandeer for two blue cards; the permanent enters under the new controller, to its owner's graveyard later	ok	27 with the mechanic
+Changed targets	115.7	The changed target is gone or illegal at resolution: nothing	ok	27 with the mechanic
+Changed targets	115.7	Copy with new targets of a spell whose target was changed: the copy has the changed target	ok	27 with the mechanic
+A player who leaves with these mechanics at work	800.4	Rule of Law and a tax leave with their owner: the others cast freely	ok	all of them
+A player who leaves with these mechanics at work	800.4	Fireball at a player who has left: the damage is spread over the target still there	ok	all of them
+A player who leaves with these mechanics at work	800.4	Forked Bolt: the share of a player who left is lost	ok	all of them
+A player who leaves with these mechanics at work	800.4	Shock at a player who has left: no legal target, the spell does nothing	ok	all of them
+A player who leaves with these mechanics at work	800.4	Commandeer: the new controller leaves, the spell is gone with them, the card stays its owner's	ok	all of them
+A player who leaves with these mechanics at work	800.4	Stolen by Desertion: the creature leaves the game's battlefield when its controller goes, exiled for its owner	ok	all of them
+A player who leaves with these mechanics at work	800.4	Pariah's controller leaves: the damage is dealt to the others as it is	ok	all of them
+A player who leaves with these mechanics at work	800.4	A Control Magic leaves with its owner: the creature is its owner's again	ok	all of them
+A player who leaves with these mechanics at work	800.4	Stasis' owner leaves: the next player untaps	ok	all of them
+A player who leaves with these mechanics at work	800.4	Furnace of Rath and Mirari's Wake go with their owner	ok	all of them
+A player who leaves with these mechanics at work	800.4	Umbra armor and a regeneration shield: the controller chooses, either saves the creature	ok	all of them
+A player who leaves with these mechanics at work	800.4	Hyena Umbra alone: the Aura is destroyed instead and all damage is removed	ok	all of them
+A player who leaves with these mechanics at work	800.4	Cone of Flame: three different targets, 1, 2 and 3 damage; one gone, the others get theirs	ok	all of them

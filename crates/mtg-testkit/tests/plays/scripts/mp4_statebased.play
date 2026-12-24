@@ -1,0 +1,154 @@
+=== state-based actions: a drain at one life each takes three players at once and the drainer wins
+players 4
+life 1 1
+life 2 1
+life 3 1
+bf 0 Zulaport Cutthroat; Memnite; Viscera Seer
+do
+act Viscera Seer
+cards Memnite
+settle
+left 1
+left 2
+left 3
+life 0 21
+=== state-based actions: two players at zero at once, both with a permanent of the other
+players 4
+life 1 2
+life 2 2
+bf 0 Syr Konrad, the Grim; Swamp*4
+bf 3 Grizzly Bears*2
+hand 0 Wrath of God
+bf 0 Plains*4
+do
+cast Wrath of God
+settle
+left 1
+left 2
+alive 3
+life 3 18
+count 0 Syr Konrad, the Grim 0
+=== the legend rule: one of two kept, the other is put into the graveyard, which is no destruction and no sacrifice
+players 4
+bf 0 Krenko, Mob Boss; Island*4; Blood Artist
+hand 0 Clone
+do
+cast Clone
+settle
+cards Krenko, Mob Boss
+settle
+cards Krenko, Mob Boss
+settle
+target p1
+settle
+count 0 Krenko, Mob Boss 1
+life 0 21
+=== the legend rule and lethal damage are found together: neither saves the other
+players 4
+bf 0 Krenko, Mob Boss !d2; Island*4; Mirror Gallery; Mountain*3
+hand 0 Clone; Smash to Smithereens
+do
+cast Clone
+settle
+cards Krenko, Mob Boss
+settle
+count 0 Krenko, Mob Boss 2
+cast Smash to Smithereens > Mirror Gallery
+settle
+cards Krenko, Mob Boss~2
+settle
+life 0 17
+count 0 Krenko, Mob Boss 1
+zone gy 0 Clone; Mirror Gallery; Smash to Smithereens
+=== counters of both kinds go off in pairs as other actions are done
+players 4
+bf 0 Grizzly Bears !p2 !m1; Memnite !p1 !m2
+do
+settle
+on Grizzly Bears +1/+1 1
+on Grizzly Bears -1/-1 0
+count 0 Memnite 0
+=== Persist and a +1/+1 counter: the counters go off and it persists again
+players 4
+bf 0 Kitchen Finks !m1; Viscera Seer; Ajani's Pridemate; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Kitchen Finks
+settle
+on Kitchen Finks -1/-1 0
+act Viscera Seer
+cards Kitchen Finks
+settle
+scry -
+settle
+on Kitchen Finks -1/-1 1
+on Kitchen Finks +1/+1 0
+life 0 22
+=== Darksteel Angel: below zero its controller stays, and Swords gives them the life before they could lose
+players 4
+life 0 2
+bf 0 Darksteel Angel; Island*5
+hand 1 Lightning Bolt*2
+hand 2 Swords to Plowshares
+bf 1 Mountain*2
+bf 2 Plains
+do
+until 2.Main1
+cast Lightning Bolt > p0
+settle
+alive 0
+life 0 -1
+until 3.Main1
+cast Swords to Plowshares > Darksteel Angel
+settle
+life 0 3
+alive 0
+=== ten poison: Fynn's trigger, not with a permanent that cannot lose
+players 4
+poison 1 8
+poison 2 8
+bf 0 Fynn, the Fangbearer; Marsh Viper
+bf 2 Darksteel Angel
+do
+until Att
+attack Fynn, the Fangbearer>1; Marsh Viper>2
+until Dmg
+order 1, 0
+settle
+until 1.Main2
+left 1
+alive 2
+=== Cinderclasm kicked: Blood Artist and the creatures die at once, it sees them all
+players 4
+bf 0 Forest; Blood Artist
+bf 1 Grizzly Bears
+hand 0 Cinderclasm
+bf 0 Mountain*3
+do
+cast Cinderclasm
+costs 0
+settle
+target p1
+settle
+target p1
+settle
+count 1 Grizzly Bears 0
+life 1 18
+life 0 22
+=== Gideon of the Trials: the emblem holds only while I control a Gideon
+players 4
+life 0 3
+bf 0 Gideon of the Trials
+bf 1 Mountain*2; Grizzly Bears
+hand 1 Lightning Bolt*2
+do
+act Gideon of the Trials#2
+settle
+until 2.Main1
+cast Lightning Bolt > p0
+settle
+alive 0
+life 0 0
+cast Lightning Bolt > Gideon of the Trials
+settle
+left 0

@@ -46,8 +46,7 @@
                             "CastFromZone": {
                               "who": "Triggering",
                               "what": { "Bound": "top" },
-                              "free": true,
-                              "play": true
+                              "free": true
                             }
                           }
                         ]

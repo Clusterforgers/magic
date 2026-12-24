@@ -14,20 +14,10 @@
               {
                 "AddMana": {
                   "mana": { "Fixed": ["Red"] },
-                  "only": [
-                    {
-                      "When": {
-                        "spell": { "types": ["Instant"], "colors": ["Red"] },
-                        "effects": [{ "CopySpell": { "what": "Triggering", "new_targets": true } }]
-                      }
-                    },
-                    {
-                      "When": {
-                        "spell": { "types": ["Sorcery"], "colors": ["Red"] },
-                        "effects": [{ "CopySpell": { "what": "Triggering", "new_targets": true } }]
-                      }
-                    }
-                  ]
+                  "when_spent": {
+                    "spell": { "types": ["Instant", "Sorcery"], "colors": ["Red"] },
+                    "effects": [{ "CopySpell": { "what": "Triggering", "new_targets": true } }]
+                  }
                 }
               }
             ]

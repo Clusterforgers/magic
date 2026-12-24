@@ -1,7 +1,7 @@
 //! Planeswalkers: the loyalty a planeswalker enters with (CR 306.5b), when its loyalty abilities may be activated and what
 //! paying their cost does (CR 606), and the loyalty abilities a permanent has.
 
-use mtg_cards::ability::{Ability, LoyaltyCost};
+use mtg_cards::ability::{Ability, ActivationKind, LoyaltyCost};
 use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -13,6 +13,7 @@ use crate::counters::{CountersChanged, change};
 use crate::events::Event;
 use crate::object::{GameObject, ObjectRef};
 use crate::priority::sorcery_timing;
+use crate::resolve::Scope;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -75,7 +76,9 @@ pub(crate) fn r6603_can_activate(
     ability: Option<usize>,
 ) -> bool {
     if object.zone() != Zone::Battlefield
-        || !(sorcery_timing(state, player) || crate::rules::loyalty_any_time(state, player))
+        || !(sorcery_timing(state, player)
+            || crate::rules::loyalty_any_time(state, player)
+            || mp4_own_any_time(state, player, object))
         || state.r6603_loyalty_spent_by(object.reference(), ability)
     {
         return false;
@@ -90,6 +93,21 @@ pub(crate) fn r6603_can_activate(
                 >= removed
         }),
     }
+}
+
+/// Whether the planeswalker `object` itself lets `player` activate its loyalty abilities any time they could cast an
+/// instant: it has an `InstantActivation` of loyalty abilities whose condition holds, which opens no other permanent's
+/// (The Wandering Emperor, Teferi, Master of Time).
+#[must_use]
+pub fn mp4_own_any_time(state: &GameState, player: PlayerId, object: &GameObject) -> bool {
+    abilities_of(state, object.id()).iter().any(|(_, ability)| {
+        matches!(&**ability, Ability::InstantActivation { kind: ActivationKind::Loyalty, condition }
+        if condition.as_ref().is_none_or(|held| {
+            Scope::announcing(state, player, object.reference())
+                .holds(held)
+                .unwrap_or(false)
+        }))
+    })
 }
 
 /// The change of loyalty counters paying `cost` makes, with the X announced for a `-X`; `None` for a `-X` that has

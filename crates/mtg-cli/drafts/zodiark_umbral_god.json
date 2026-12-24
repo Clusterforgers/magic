@@ -18,24 +18,53 @@
                   "as": "each",
                   "effects": [
                     {
-                      "Sacrifice": {
+                      "Choose": {
                         "who": { "Bound": "each" },
-                        "filter": [{ "Type": "Creature" }, { "Not": { "Subtype": "God" } }],
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "Not": { "Subtype": "God" } },
+                            { "ControlledBy": { "Bound": "each" } }
+                          ]
+                        },
                         "count": {
-                          "Half": {
-                            "of": {
-                              "Count": [
-                                { "Type": "Creature" },
-                                { "Not": { "Subtype": "God" } },
-                                { "ControlledBy": { "Bound": "each" } }
-                              ]
-                            },
-                            "up": false
+                          "min": {
+                            "Half": {
+                              "of": {
+                                "Count": [
+                                  { "Type": "Creature" },
+                                  { "Not": { "Subtype": "God" } },
+                                  { "ControlledBy": { "Bound": "each" } }
+                                ]
+                              },
+                              "up": false
+                            }
+                          },
+                          "max": {
+                            "Half": {
+                              "of": {
+                                "Count": [
+                                  { "Type": "Creature" },
+                                  { "Not": { "Subtype": "God" } },
+                                  { "ControlledBy": { "Bound": "each" } }
+                                ]
+                              },
+                              "up": false
+                            }
                           }
-                        }
+                        },
+                        "as": "pick"
                       }
-                    }
+                    },
+                    { "Bind": { "what": { "Bound": "pick" }, "as": "picks", "adds": true } }
                   ]
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": "EachPlayer",
+                  "filter": [{ "Is": { "Bound": "picks" } }],
+                  "count": { "Count": [{ "Is": { "Bound": "picks" } }] }
                 }
               }
             ]

@@ -798,9 +798,11 @@ function coinCount(count: number): string {
   return ['two', 'three', 'four'][count - 2] ?? String(count)
 }
 
-/** What an answer to a question of a coin flip says, after the name: the call (heads first) or the coin kept (a won one first). */
+/** What an answer to a question of a coin flip says, after the name: the call (heads first) or the coin kept (a won one, or heads,
+ * first). */
 function coinChoiceWords(coin: CoinAnswer, option: number): string {
   if (coin === 'call') return `calls ${option === 0 ? 'heads' : 'tails'}`
+  if (coin === 'keepSide') return option === 0 ? 'keeps heads' : 'keeps tails'
   return option === 0 ? 'keeps a won coin' : 'keeps a lost coin'
 }
 
@@ -1401,14 +1403,20 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     )
   }
   if ('CoinFlipped' in event) {
-    const { player, won, call, side, coins } = event.CoinFlipped
+    const { player, won, call, side, coins, uncalled } = event.CoinFlipped
     const who = n.seat(player)
     if (coins !== undefined && coins.length > 1) {
       const flipped = joinWords(coins.map((coin) => coin.toLowerCase()))
+      if (uncalled === true) {
+        return line(
+          `${who} flips ${coinCount(coins.length)} coins: ${flipped}; ${who} keeps ${side.toLowerCase()}`,
+        )
+      }
       return line(
         `${who} calls ${call.toLowerCase()} and flips ${coinCount(coins.length)} coins: ${flipped}; ${who} keeps ${side.toLowerCase()} and ${won ? 'wins' : 'loses'} the flip`,
       )
     }
+    if (uncalled === true) return line(`${who} flips a coin: ${side.toLowerCase()}`)
     return line(
       `${who} calls ${call.toLowerCase()}, the coin comes up ${side.toLowerCase()}: ${who} ${won ? 'wins' : 'loses'} the flip`,
     )

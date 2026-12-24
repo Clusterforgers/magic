@@ -13,9 +13,40 @@
             "effects": [
               { "ChooseAtRandom": { "from": "Opponents", "as": "player" } },
               {
-                "DealDamage": {
-                  "to": { "Bound": "player" },
-                  "amount": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
+                "Choose": {
+                  "from": {
+                    "Each": [{ "Type": "Planeswalker" }, { "ControlledBy": { "Bound": "player" } }]
+                  },
+                  "count": { "min": 0, "max": 1 },
+                  "as": "walker"
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "walker" },
+                      "selector": [],
+                      "op": "Eq",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "DealDamage": {
+                        "to": { "Bound": "player" },
+                        "amount": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
+                      }
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "DealDamage": {
+                        "to": { "Bound": "walker" },
+                        "amount": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
+                      }
+                    }
+                  ]
                 }
               }
             ]

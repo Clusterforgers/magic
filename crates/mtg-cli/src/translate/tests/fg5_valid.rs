@@ -22,7 +22,7 @@ use super::{abilities, gaps};
     "Creature.ActivePlayerCtrl",
     json!([{"Type": "Creature"}, {"ControlledBy": "ActivePlayer"}])
 )]
-#[case::team("Creature.YourTeamCtrl", json!([{"Type": "Creature"}, {"ControlledBy": "You"}]))]
+#[case::team("Creature.YourTeamCtrl", json!([{"Type": "Creature"}, {"ControlledBy": "YourTeam"}]))]
 #[case::in_zone("Creature.inZoneBattlefield", json!([{"Type": "Creature"}, {"In": "Battlefield"}]))]
 #[case::in_graveyard("Creature.inZoneGraveyard", json!([{"Type": "Creature"}, {"In": "Graveyard"}]))]
 #[case::controlled_by_the_defender(

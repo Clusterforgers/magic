@@ -154,7 +154,7 @@ export function readyState(facts: ReadyFacts): { label: string; disabled: boolea
     }
   if (needsDeck) {
     const lead = 'Ready needs a deck. Choose one under Your deck.'
-    const hint = previewing === null ? lead : `${lead} Press Use this deck to take ${previewing.name}.`
+    const hint = previewing === null ? lead : `${lead} Press ${previewing.name} to take it.`
     return { label, disabled: true, hint }
   }
   if (!open) return { label, disabled: true, hint: 'Ready is back when the connection is.' }

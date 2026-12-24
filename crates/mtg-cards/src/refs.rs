@@ -171,6 +171,9 @@ pub enum Ref {
     MostLife,
     /// The controller's teammates still in the game, in turn order (CR 810.2): nobody at a table without teams.
     Teammates,
+    /// The controller and their teammates still in the game ("your team controls", CR 810.7): the controller alone at a
+    /// table without teams.
+    YourTeam,
     /// Every player but the controller ("each other player"): the opponents, and the teammates at a table with teams.
     OtherPlayers,
     /// The player whose turn it is; nobody once they have left the game.
@@ -348,7 +351,8 @@ pub enum Pred {
     Apart(TargetSet),
     /// Is one of the objects the reference names (`{"Is": {"Bound": "creature"}}`).
     Is(Ref),
-    /// Shares a subtype with one of the objects the reference names (`{"SharesSubtype": {"Bound": "land"}}`).
+    /// Shares a creature type or a land type with one of the objects the reference names (`{"SharesSubtype": {"Bound":
+    /// "land"}}`); a subtype of another kind, such as Vehicle or Equipment, is not compared.
     SharesSubtype(Ref),
     /// Shares a creature type with each of the objects the reference names ("that shares a creature type with each
     /// creature tapped this way"); true when it names none.
@@ -777,7 +781,7 @@ pub enum Pred {
     BandedWith(Ref),
     /// Is a creature blocking one of the creatures the reference names.
     Blocks(Ref),
-    /// Is a target of one of the spells or abilities on the stack the reference names.
+    /// Is a target of one of the spells or abilities the reference names: on the stack, or as a spell last was there.
     TargetedBy(Ref),
     /// Is an activated or triggered ability on the stack whose source matches the selector, as the source is now or, once
     /// it has left its zone, as it last existed ("activated ability from an artifact source", CR 113.7a).

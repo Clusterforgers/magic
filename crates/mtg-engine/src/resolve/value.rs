@@ -25,6 +25,7 @@ use thiserror::Error;
 use super::W7D_LEGAL;
 use super::share::{OUTSIDE_A_DIVISION, Share};
 
+mod clread7_shares;
 mod fe1a_atoms;
 mod r287_above;
 mod r302_sources;
@@ -202,6 +203,8 @@ pub(super) struct Seen<'a> {
     /// Its power and toughness after the layers that set them, where the layers have worked them out: else it is the
     /// printed ones.
     base_pt: Option<(Option<i32>, Option<i32>)>,
+    /// The snapshot it is read from once it is another object: what was spent to cast it is only held there.
+    shot: Option<&'a crate::snapshot::Snapshot>,
 }
 
 /// The counters of an object that was seen.
@@ -1198,6 +1201,9 @@ impl<'a> Scope<'a> {
             let counters = object
                 .permanent()
                 .map_or(Counted::Card(&object.card_counters), Counted::Live);
+            let suspected = object
+                .permanent()
+                .is_some_and(crate::object::PermanentState::suspected);
             if let Some(view) = self.layered {
                 return Some(match view.get(object.id()) {
                     Some(held) => Seen {
@@ -1211,10 +1217,9 @@ impl<'a> Scope<'a> {
                         keywords: Some(&held.keywords),
                         counters,
                         x: stacked_x(object),
-                        suspected: object
-                            .permanent()
-                            .is_some_and(crate::object::PermanentState::suspected),
+                        suspected,
                         base_pt: Some(held.base_pt),
+                        shot: None,
                     },
                     None => Seen {
                         owner: object.owner(),
@@ -1227,10 +1232,9 @@ impl<'a> Scope<'a> {
                         keywords: None,
                         counters,
                         x: stacked_x(object),
-                        suspected: object
-                            .permanent()
-                            .is_some_and(crate::object::PermanentState::suspected),
+                        suspected,
                         base_pt: None,
+                        shot: None,
                     },
                 });
             }
@@ -1250,14 +1254,13 @@ impl<'a> Scope<'a> {
                 keywords: None,
                 counters,
                 x: stacked_x(object),
-                suspected: object
-                    .permanent()
-                    .is_some_and(crate::object::PermanentState::suspected),
+                suspected,
                 base_pt: self
                     .state
                     .layers()
                     .get(object.id())
                     .map(|held| held.base_pt),
+                shot: None,
             });
         }
         let shot = self
@@ -1282,6 +1285,7 @@ impl<'a> Scope<'a> {
             },
             suspected: shot.suspected,
             base_pt: None,
+            shot: Some(shot),
         })
     }
 
@@ -1312,6 +1316,7 @@ impl<'a> Scope<'a> {
                 .permanent()
                 .is_some_and(crate::object::PermanentState::suspected),
             base_pt: Some(held.base_pt),
+            shot: None,
         };
         for pred in &selector.0 {
             if !self.pred(pred, object.reference(), &seen)? {
@@ -1653,7 +1658,9 @@ impl<'a> Scope<'a> {
             })],
             // Written in as the token was made (`cle_maker`); no object made what is read anywhere else.
             Ref::CleMaker => Vec::new(),
-            Ref::Opponents | Ref::Teammates | Ref::OtherPlayers => self.r4710_side(reference),
+            Ref::Opponents | Ref::Teammates | Ref::YourTeam | Ref::OtherPlayers => {
+                self.r4710_side(reference)
+            }
             Ref::EachPlayer | Ref::R6501PlayersFromYou => self.r6501_turn_order(reference),
             Ref::This => vec![self.rk2_itself()],
             Ref::Affected => self.affected_ref()?,
@@ -1838,10 +1845,11 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
-    /// The controller's opponents, their teammates, or both, still in the game in turn order.
+    /// The controller's opponents, their teammates, their team, or everybody else, still in the game in turn order.
     fn r4710_side(&self, reference: &Ref) -> Vec<Target> {
         let players = match reference {
             Ref::Teammates => self.state.r4710_teammates_of(self.controller),
+            Ref::YourTeam => self.state.mp4_team_of(self.controller),
             Ref::OtherPlayers => self.state.others_than(self.controller),
             _ => self.state.opponents_of(self.controller),
         };
@@ -1851,7 +1859,7 @@ impl<'a> Scope<'a> {
     /// The objects the cost picked, in the order of its parts: one the cost took out of its zone is theobject it was
     /// (`Choices.cost_shots` holds how it was), any other the object it is now. A copy of a spell paid nothing and names
     /// what the original's cost took.
-    fn paid(&self) -> Vec<Target> {
+    pub(crate) fn paid(&self) -> Vec<Target> {
         let shots = self.choices.cost_shots();
         let named = |id: ObjectId| {
             shots
@@ -2110,11 +2118,22 @@ impl<'a> Scope<'a> {
         let mut found: Vec<Target> = Vec::new();
         // A name a move of this resolution renewed already names the permanent that arrived.
         let moved_on = self.bindings.get(crate::resolve::R4007_ARRIVED);
+        // The event of a discard names the card as it lies in the zone it was put into: it has arrived (Tergrid).
+        let seen_there = |named: ObjectRef| {
+            self.cause.is_some_and(|cause| {
+                cause.snapshots.iter().any(|shot| {
+                    shot.id == named.id
+                        && shot.counter == named.counter
+                        && zone_kind(shot.zone) == zone
+                })
+            })
+        };
         for named in self.objects(of)? {
             if let Some(now) = self.state.object(named.id).filter(|now| {
                 (now.counter() == named.counter + 1
                     || (now.counter() == named.counter
-                        && moved_on.is_some_and(|kept| kept.contains(&Target::Object(named)))))
+                        && (moved_on.is_some_and(|kept| kept.contains(&Target::Object(named)))
+                            || seen_there(named))))
                     && now.kind() != ObjectKind::Ability
                     && zone_kind(now.zone()) == zone
             }) && !found.contains(&Target::Object(now.reference()))
@@ -2440,73 +2459,6 @@ impl<'a> Scope<'a> {
             .objects(named)?
             .into_iter()
             .any(|permanent| self.state.crewed_by(permanent, saddle, reference)))
-    }
-
-    /// Whether the object shares a subtype (its printed ones included) with one of the objects the reference names.
-    fn shares_subtype(&self, named: &Ref, seen: &Seen<'_>) -> Result<bool, ResolveError> {
-        for other in self.objects(named)? {
-            let Some(theirs) = self.seen(other) else {
-                continue;
-            };
-            let printed = theirs.card.map(|c| c.card().subtypes.as_slice());
-            let shares = theirs
-                .chars
-                .subtypes
-                .iter()
-                .chain(printed.unwrap_or_default())
-                .any(|subtype| {
-                    seen.chars.has_subtype(&[], subtype)
-                        || seen
-                            .card
-                            .is_some_and(|c| seen.chars.has_subtype(&c.card().subtypes, subtype))
-                });
-            if shares {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
-
-    /// Whether the object seen shares a creature type with each object `named` names (`Pred::SharesCreatureTypeWithEach`):
-    /// a creature type both have, every creature type counting for one with all of them (changeling).
-    fn r376_shares_creature_type(
-        &self,
-        named: &Ref,
-        seen: &Seen<'_>,
-    ) -> Result<bool, ResolveError> {
-        let types = |one: &Seen<'_>| -> (Vec<Subtype>, bool, Vec<Subtype>) {
-            let printed = one.card.map_or_default(|c| c.card().subtypes.clone());
-            let listed = one
-                .chars
-                .subtypes
-                .iter()
-                .chain(&printed)
-                .filter(|subtype| {
-                    subtype.is_creature_type() && one.chars.has_subtype(&printed, subtype)
-                })
-                .cloned()
-                .collect();
-            (listed, one.chars.all_creature_types, printed)
-        };
-        let (mine, all_mine, my_printed) = types(seen);
-        for other in self.objects(named)? {
-            let Some(theirs) = self.seen(other) else {
-                return Ok(false);
-            };
-            let (listed, all_theirs, their_printed) = types(&theirs);
-            let shares = (all_mine && (all_theirs || !listed.is_empty()))
-                || (all_theirs && !mine.is_empty())
-                || mine
-                    .iter()
-                    .any(|subtype| theirs.chars.has_subtype(&their_printed, subtype))
-                || listed
-                    .iter()
-                    .any(|subtype| seen.chars.has_subtype(&my_printed, subtype));
-            if !shares {
-                return Ok(false);
-            }
-        }
-        Ok(true)
     }
 
     #[allow(clippy::too_many_lines)]
@@ -2932,6 +2884,13 @@ impl<'a> Scope<'a> {
             .map(|card| seen.chars.name_for(&card.card().name))
     }
 
+    /// The mana spent to cast the object: as it was once it is another object, else as it remembers it.
+    fn spent_on<'s>(seen: &'s Seen<'_>) -> Option<&'s [ManaType]> {
+        seen.shot
+            .map(|shot| shot.spent.as_slice())
+            .or_else(|| seen.card.map(GameObject::mana_spent))
+    }
+
     pub(super) fn stat(seen: &Seen<'_>, stat: StatKind) -> Option<i64> {
         match stat {
             // Without the state, the number it stations with is its power; `r6500_station_value` reads the rule.
@@ -2947,9 +2906,9 @@ impl<'a> Scope<'a> {
                 .base_pt
                 .map_or_else(|| seen.card.and_then(|c| c.card().toughness), |base| base.1)
                 .map(i64::from),
-            StatKind::ManaSpent => seen
-                .card
-                .and_then(|c| i64::try_from(c.mana_spent().len()).ok()),
+            StatKind::ManaSpent => {
+                Self::spent_on(seen).and_then(|spent| i64::try_from(spent.len()).ok())
+            }
             StatKind::Kicks => Self::fe1a_cast_object(seen).and_then(|card| {
                 i64::try_from(payments(
                     card.card(),
@@ -2958,9 +2917,9 @@ impl<'a> Scope<'a> {
                 ))
                 .ok()
             }),
-            StatKind::ColorsSpent => seen
-                .card
-                .and_then(|c| i64::try_from(colors_among(c.mana_spent())).ok()),
+            StatKind::ColorsSpent => {
+                Self::spent_on(seen).and_then(|spent| i64::try_from(colors_among(spent)).ok())
+            }
             StatKind::ColoredManaSymbols => seen
                 .card
                 .filter(|card| card.face_down().is_none())
@@ -2976,8 +2935,10 @@ impl<'a> Scope<'a> {
                 }),
             StatKind::R107GenericMana => r107_generic_mana(seen),
             StatKind::TreasureManaSpent | StatKind::ArtifactManaSpent => seen
-                .card
-                .map(|c| r5511_spent_from(c.mana_spent_from(), stat)),
+                .shot
+                .map(|shot| shot.spent_from.as_slice())
+                .or_else(|| seen.card.map(GameObject::mana_spent_from))
+                .map(|from| r5511_spent_from(from, stat)),
             // A spell on the stack counts the X it was cast with for each {X} of its cost (CR 202.3e).
             StatKind::ManaValue => seen
                 .card

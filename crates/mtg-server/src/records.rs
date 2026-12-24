@@ -7,6 +7,7 @@
 //! Run [`migrate`](crate::migrate) before use.
 
 mod claims;
+mod invites;
 mod users;
 
 use std::collections::HashMap;
@@ -22,6 +23,7 @@ use uuid::Uuid;
 use crate::game_id::GameId;
 use crate::pg_store::PgEventStore;
 use crate::recipe::GameRecipe;
+use crate::registry::Invites;
 use crate::user_id::UserId;
 
 pub(crate) use claims::Claimed;
@@ -132,11 +134,13 @@ impl SeatState {
 }
 
 /// What a new game is stored with besides its recipe and seats.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(crate) struct NewGame {
     pub(crate) visibility: Visibility,
     /// SHA-256 of the join code.
     pub(crate) code_digest: Option<[u8; 32]>,
+    /// The code and the seat links in clear, for the host until the lobby is over.
+    pub(crate) invites: Invites,
 }
 
 /// A seat to store with a new game.
@@ -310,6 +314,7 @@ impl GameRecords {
         )
         .execute(&mut *tx)
         .await?;
+        invites::insert(&mut tx, id, &game.invites).await?;
         Ok(tx.commit().await?)
     }
 

@@ -1,6 +1,7 @@
 //! Goal: `Pred::SharesCreatureTypeWithEach` holds for a card in hand that shares a creature type with every creature
 //! the reference names, one to three of them, fails when one shares none, counts a changeling as every creature type on
-//! either side, and holds when the reference names nothing.
+//! either side, and holds when the reference names nothing; `Pred::SharesSubtype` holds when one of the objects named
+//! shares a creature type or a land type, and no other kind of subtype counts for either.
 
 use std::sync::Arc;
 
@@ -34,6 +35,11 @@ fn creature(name: &str, types: &[&str]) -> Arc<CardDefinition> {
 
 /// Whether the card in hand shares a creature type with each creature on the battlefield.
 fn shares(battlefield: &[&[&str]], hand: &[&str]) -> bool {
+    judged(battlefield, hand, Pred::SharesCreatureTypeWithEach)
+}
+
+/// Whether the card in hand meets the predicate read over the creatures on the battlefield.
+fn judged(battlefield: &[&[&str]], hand: &[&str], pred: fn(Ref) -> Pred) -> bool {
     let field = battlefield
         .iter()
         .enumerate()
@@ -48,7 +54,7 @@ fn shares(battlefield: &[&[&str]], hand: &[&str]) -> bool {
     let source = game.object(card).unwrap().reference();
     let selector = Selector(vec![
         Pred::In(ZoneKind::Hand),
-        Pred::SharesCreatureTypeWithEach(Ref::Each(Selector(vec![Pred::Type(CardType::Creature)]))),
+        pred(Ref::Each(Selector(vec![Pred::Type(CardType::Creature)]))),
     ]);
     Scope::announcing(&game, PlayerId(0), source)
         .matching(&selector)
@@ -74,4 +80,25 @@ fn a_card_shares_a_creature_type_with_each(
 ) {
     let field: Vec<&[&str]> = battlefield.iter().map(Vec::as_slice).collect();
     assert_eq!(shares(&field, &hand), expected);
+}
+
+#[rstest]
+#[case::one_shared(vec![vec!["Elf", "Warrior"], vec!["Goblin"]], vec!["Goblin"], true, false)]
+#[case::changeling_in_hand(vec![vec!["Elf"]], vec!["Changeling"], true, true)]
+#[case::changeling_on_the_battlefield(vec![vec!["Changeling"]], vec!["Goblin"], true, true)]
+#[case::two_changelings(vec![vec!["Changeling"]], vec!["Changeling"], true, true)]
+#[case::two_vehicles(vec![vec!["Vehicle"]], vec!["Vehicle"], false, false)]
+#[case::a_changeling_and_a_vehicle(vec![vec!["Changeling"]], vec!["Vehicle"], false, false)]
+#[case::equipment(vec![vec!["Germ", "Equipment"]], vec!["Elf", "Equipment"], false, false)]
+#[case::a_land_type(vec![vec!["Dryad", "Forest"]], vec!["Forest"], true, false)]
+#[case::nothing_named(vec![], vec!["Elf"], false, true)]
+fn clread7_only_creature_types_and_land_types_are_shared(
+    #[case] battlefield: Vec<Vec<&str>>,
+    #[case] hand: Vec<&str>,
+    #[case] with_one: bool,
+    #[case] type_with_each: bool,
+) {
+    let field: Vec<&[&str]> = battlefield.iter().map(Vec::as_slice).collect();
+    assert_eq!(judged(&field, &hand, Pred::SharesSubtype), with_one);
+    assert_eq!(shares(&field, &hand), type_with_each);
 }

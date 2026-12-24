@@ -37,6 +37,11 @@ impl SeatToken {
         random_token().map(SeatToken)
     }
 
+    /// A token kept for the host of a lobby (`registry/invites.rs`); `None` when the text is none.
+    pub(crate) fn from_storage(text: &str) -> Option<SeatToken> {
+        looks_like_token(text).then(|| SeatToken(text.to_owned()))
+    }
+
     /// The token text, for the one response that hands it to its owner.
     pub fn expose(&self) -> &str {
         &self.0

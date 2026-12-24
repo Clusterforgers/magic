@@ -1,11 +1,10 @@
-// Goal: every colour the turn cues draw with is defined for the light and the dark theme, mapped to a utility, and meets its contrast in both: the banner's text on its fill (4.5:1), and the ladder's marks (current, passed, skipped, upcoming) against every surface the bar can sit on (3:1), the edge of the active seat and the priority dot against the pod, the tile and the table around them (3:1), and the text on the active tile's tint (4.5:1), the way tokens.test.ts holds the rest of the palette.
+// Goal: every colour the turn cues draw with is defined for the light and the dark theme, mapped to a utility, and meets its contrast in both: the banner's text on its fill (4.5:1), and the ladder's marks (current, passed, skipped, upcoming) against every surface the bar can sit on (3:1), the frame and the edge of the active seat and the priority dot against the pod, the tile and the table around them (3:1), the way tokens.test.ts holds the rest of the palette.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { contrastRatio, over, parseOklch, toSrgb } from '@/test-utils/color'
+import { contrastRatio, parseOklch, toSrgb } from '@/test-utils/color'
 import type { Mapping, Rgb } from '@/test-utils/color'
 import { blockAfter } from '@/test-utils/cssBlocks'
-import { ACTIVE_TINT } from '../PodParts'
 
 // Read as text rather than imported, which would hand back what Tailwind builds from it.
 const css = readFileSync(join(import.meta.dirname, '../../../index.css'), 'utf8')
@@ -53,8 +52,8 @@ interface Pair {
 }
 
 const pairs: Pair[] = [
-  { use: 'banner on your turn', fg: 'on-turn-you', bg: 'turn-you', min: 4.5 },
-  { use: 'banner on another seat’s turn', fg: 'on-turn-them', bg: 'turn-them', min: 4.5 },
+  { use: 'banner and name plate on your turn', fg: 'on-turn-you', bg: 'turn-you', min: 4.5 },
+  { use: 'banner and name plate on another seat’s turn', fg: 'on-turn-them', bg: 'turn-them', min: 4.5 },
   { use: 'ticker line', fg: 'muted-foreground', bg: 'card', min: 4.5 },
   ...SEAT_GROUNDS.flatMap((bg) => [
     { use: 'edge of your pod on your turn', fg: 'turn-you-edge', bg, min: 3 },
@@ -96,26 +95,12 @@ describe.each(['light', 'dark'] as const)('contrast of the turn cues in the %s t
       expect(ratio, `${fg} on ${bg}, ${mapping}`).toBeGreaterThanOrEqual(min)
     }
   })
+})
 
-  describe('the tint of the active tile', () => {
-    const alpha = Number(/\/(\d+)$/.exec(ACTIVE_TINT)?.[1]) / 100
-
-    it('is a faint wash of the opponent’s turn colour, 10 % at most', () => {
-      expect(ACTIVE_TINT).toMatch(/^bg-turn-them\/\d+$/)
-      expect(alpha).toBeGreaterThan(0)
-      expect(alpha).toBeLessThanOrEqual(0.1)
-    })
-
-    it.each([
-      ['text', 'foreground', 4.5],
-      ['the zone figures', 'muted-foreground', 4.5],
-      ['the edge', 'turn-them', 3],
-      ['the priority dot', 'foreground', 3],
-    ])('keeps %s (%s) at %d:1 or more on the tint over the tile', (_use, fg, min) => {
-      for (const mapping of MAPPINGS) {
-        const tint = over(paint(name, 'turn-them', mapping), paint(name, 'card', mapping), alpha)
-        expect(contrastRatio(paint(name, fg, mapping), tint), `${fg}, ${mapping}`).toBeGreaterThanOrEqual(min)
-      }
-    })
+describe('the plate under a pod or a tile', () => {
+  it('composes its shadow with the rings of the element, so an edge or a focus ring on it is painted', () => {
+    const plaque = blockAfter(css, '@utility plaque')
+    for (const part of ['inset-ring-shadow', 'ring-shadow', 'shadow'])
+      expect(plaque).toContain(`var(--tw-${part})`)
   })
 })

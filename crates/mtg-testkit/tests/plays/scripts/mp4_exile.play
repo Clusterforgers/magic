@@ -1,0 +1,528 @@
+=== Light Up the Stage: playable until the end of my next turn, then stuck in exile
+players 4
+bf 0 Mountain*3
+hand 0 Light Up the Stage
+lib 0 Memnite; Mountain; Forest*9
+do
+cast Light Up the Stage
+settle
+land Mountain
+until 5.Main1
+cast Memnite
+settle
+count 0 Memnite 1
+=== Light Up the Stage: after my next turn nothing may be played
+players 4
+bf 0 Mountain*3
+hand 0 Light Up the Stage
+lib 0 Memnite; Mountain; Forest*9
+do
+cast Light Up the Stage
+settle
+until 5.End
+until 9.Main1
+cannot exile:Memnite
+zone exile Memnite; Mountain
+=== Light Up the Stage cast in an opponent's turn by Leyline of Anticipation is not my next turn over
+players 4
+bf 0 Mountain*3; Leyline of Anticipation
+hand 0 Light Up the Stage
+lib 0 Memnite; Mountain; Forest*9
+at 4 3 Main1
+do
+pass
+cast Light Up the Stage
+settle
+until 5.Main1
+can Memnite
+until 9.Main1
+cannot Memnite
+=== Prosper: the end step's exile lasts until my next turn ends, a card played from exile makes a Treasure
+players 4
+bf 0 Prosper, Tome-Bound
+lib 0 Forest; Island; Swamp; Memnite; Plains
+do
+until 1.End
+settle
+zone exile Forest
+until 5.Main1
+land Forest
+settle
+count 0 Treasure 1
+=== Prosper: a land played from exile by another player's permission counts for its player alone
+players 4
+bf 0 Prosper, Tome-Bound; Opposition Agent
+bf 1 Forest*2
+hand 1 Rampant Growth
+lib 1 Mountain*5
+lib 0 Forest*8
+at 2 1 Main1
+do
+cast Rampant Growth
+settle
+cards Mountain
+settle
+until 5.Main1
+land exile:Mountain
+settle
+count 0 Treasure 1
+=== Chandra, Torch of Defiance: the card declined deals 2 to each opponent, a land cannot be cast
+players 4
+bf 0 Chandra, Torch of Defiance !l0; Mountain
+lib 0 Forest; Memnite
+do
+act Chandra, Torch of Defiance#0
+settle
+life 1 18
+life 2 18
+life 3 18
+zone exile Forest
+=== Chandra, Torch of Defiance: the emblem triggers for each spell, its damage is an emblem's and not Chandra's
+players 4
+bf 0 Chandra, Torch of Defiance !l7
+hand 0 Memnite
+do
+act Chandra, Torch of Defiance#3
+settle
+cast Memnite
+settle
+target p2
+settle
+life 2 15
+=== Laelia: the attack's card is playable this turn, each exile from library or graveyard is one counter
+players 4
+bf 0 Laelia, the Blade Reforged; Mountain*3
+hand 0 Light Up the Stage
+lib 0 Forest; Island; Memnite; Swamp
+do
+cast Light Up the Stage
+settle
+on Laelia, the Blade Reforged +1/+1 1
+until Att
+attack Laelia, the Blade Reforged>1
+settle
+on Laelia, the Blade Reforged +1/+1 2
+until 2.Main1
+cannot exile:Memnite
+=== Etali, Primal Storm: spells of all four libraries, a land stays exiled, in any order
+players 4
+bf 0 Etali, Primal Storm
+lib 0 Forest; Island
+lib 1 Memnite
+lib 2 Lightning Bolt
+lib 3 Counterspell
+do
+until Att
+attack Etali, Primal Storm>1
+settle
+cards Memnite
+settle
+cards Lightning Bolt
+target p2
+settle
+n
+settle
+life 2 17
+count 0 Memnite 1
+zone exile Forest; Counterspell
+=== Stolen Strategy: the cards are castable this turn alone and go to their owners' graveyards
+players 4
+bf 0 Stolen Strategy; Forest*2
+lib 0 Forest*9
+lib 1 Lightning Bolt; Forest*3
+lib 2 Forest*4
+lib 3 Memnite; Forest*3
+at 4 3 End
+do
+until 5.Upkeep
+settle
+until 5.Main1
+cannot exile:Forest
+cast Lightning Bolt > p2
+settle
+life 2 17
+zone gy 1 Lightning Bolt
+until 6.Main1
+zone exile Forest; Memnite
+=== Nightveil Specter: the cards stay playable only while the Specter that exiled them is mine
+players 4
+bf 0 Nightveil Specter; Forest
+bf 1 Mountain
+hand 1 Lightning Bolt
+lib 1 Memnite; Forest*3
+lib 0 Forest*5
+do
+until Att
+attack Nightveil Specter>1
+until Main2
+can exile:Memnite
+pass
+cast Lightning Bolt > Nightveil Specter
+settle
+until 5.Main1
+cannot exile:Memnite
+=== Nightveil Specter stolen: the new controller may play the cards it exiled
+players 4
+bf 0 Nightveil Specter
+bf 2 Island*4
+hand 2 Control Magic
+lib 1 Memnite; Forest*3
+lib 0 Forest*5
+lib 2 Forest*9
+do
+until Att
+attack Nightveil Specter>1
+until 3.Main1
+cast Control Magic > Nightveil Specter
+settle
+can exile:Memnite
+cast Memnite
+settle
+count 2 Memnite 1
+=== Hostage Taker: the exiled card is castable while it is exiled, the Taker's death returns it before
+players 4
+bf 0 Island*2; Swamp*2; Forest*2
+bf 1 Grizzly Bears; Mountain
+hand 0 Hostage Taker
+hand 1 Lightning Bolt
+do
+cast Hostage Taker
+settle
+target Grizzly Bears
+settle
+can exile:Grizzly Bears
+pass
+cast Lightning Bolt > Hostage Taker
+settle
+count 1 Grizzly Bears 1
+cannot exile:Grizzly Bears
+=== Hostage Taker: cast from exile the creature is mine, the Taker leaving returns nothing
+players 4
+bf 0 Island*2; Swamp*2; Forest*2
+bf 1 Grizzly Bears; Mountain
+hand 0 Hostage Taker
+hand 1 Lightning Bolt
+do
+cast Hostage Taker
+settle
+target Grizzly Bears
+settle
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+pass
+cast Lightning Bolt > Hostage Taker
+settle
+count 0 Grizzly Bears 1
+count 1 Grizzly Bears 0
+=== Banishing Light: gone before its trigger resolves, nothing is exiled
+players 4
+bf 0 Plains*3
+bf 1 Grizzly Bears; Forest*3
+hand 0 Banishing Light
+hand 1 Krosan Grip
+do
+cast Banishing Light
+pass
+pass
+pass
+pass
+target Grizzly Bears
+pass
+cast Krosan Grip > Banishing Light
+settle
+count 1 Grizzly Bears 1
+zone gy 0 Banishing Light
+=== Banishing Light on a stolen permanent: it returns to its owner
+players 4
+bf 0 Plains*3
+bf 1 Grizzly Bears
+bf 2 Island*4; Forest*3
+hand 2 Control Magic; Krosan Grip
+hand 0 Banishing Light
+lib 0 Plains*9
+at 3 2 Main1
+do
+cast Control Magic > Grizzly Bears
+settle
+until 5.Main1
+cast Banishing Light
+settle
+target Grizzly Bears
+settle
+zone gy 2 Control Magic
+pass
+pass
+cast Krosan Grip > Banishing Light
+settle
+count 1 Grizzly Bears 1
+count 2 Grizzly Bears 0
+=== Banishing Light's owner leaves the game: the exiled permanent returns to its owner
+players 4
+bf 0 Plains*3
+bf 1 Grizzly Bears
+hand 0 Banishing Light
+do
+cast Banishing Light
+settle
+target Grizzly Bears
+settle
+concede 0
+count 1 Grizzly Bears 1
+=== Banishing Light on a token: it ceases to exist and nothing returns
+players 4
+bf 0 Plains*3
+bf 1 Mountain*3
+hand 0 Banishing Light
+hand 1 Dragon Fodder
+at 2 1 Main1
+do
+cast Dragon Fodder
+settle
+until 5.Main1
+cast Banishing Light
+settle
+target Goblin
+settle
+count 1 Goblin 1
+zone exile -
+=== Gonti: exiled face down, castable with any mana as long as it is exiled, also after Gonti is gone
+players 4
+bf 0 Swamp*7
+bf 1 Mountain
+hand 0 Gonti, Lord of Luxury
+hand 1 Lightning Bolt
+lib 1 Forest; Grizzly Bears; Island; Plains; Swamp
+do
+cast Gonti, Lord of Luxury
+settle
+target p1
+settle
+cards Grizzly Bears
+settle
+size lib 1 4
+pass
+cast Lightning Bolt > Gonti, Lord of Luxury
+settle
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Gonti: the caster leaves, the card in exile is its owner's and stays
+players 4
+bf 0 Swamp*7
+hand 0 Gonti, Lord of Luxury
+lib 1 Forest; Grizzly Bears; Island; Plains; Swamp
+do
+cast Gonti, Lord of Luxury
+settle
+target p1
+settle
+cards Grizzly Bears
+settle
+cast Grizzly Bears
+settle
+concede 0
+count 0 Grizzly Bears 0
+count 1 Grizzly Bears 0
+zone exile Grizzly Bears
+=== Mosswort Bridge: hidden by the enters trigger, played free with ten power, a land only in my turn
+players 4
+bf 0 Forest*1; Colossal Dreadmaw*2
+hand 0 Mosswort Bridge
+lib 0 Grizzly Bears; Island; Swamp; Plains; Forest*9
+do
+land Mosswort Bridge
+settle
+cards Grizzly Bears
+settle
+size lib 0 12
+until 5.Main1
+act Mosswort Bridge
+settle
+y
+settle
+zone exile -
+count 0 Grizzly Bears 1
+=== Mosswort Bridge destroyed: the card stays in exile face down for good
+players 4
+bf 0 Forest*1; Colossal Dreadmaw*2
+bf 1 Wasteland
+hand 0 Mosswort Bridge
+lib 0 Grizzly Bears; Island; Swamp; Plains; Forest*9
+do
+land Mosswort Bridge
+settle
+cards Grizzly Bears
+settle
+pass
+act Wasteland > Mosswort Bridge
+settle
+size lib 0 12
+until 5.Main1
+cannot exile:Grizzly Bears
+=== Watcher for Tomorrow: the card goes to its owner's hand though another player controls the Watcher
+players 4
+bf 0 Island*2
+bf 1 Island*4
+hand 0 Watcher for Tomorrow
+hand 1 Control Magic; Lightning Bolt
+bf 1 Island*4; Mountain
+lib 0 Memnite; Island; Swamp; Plains; Forest*9
+do
+cast Watcher for Tomorrow
+settle
+cards Memnite
+settle
+until 2.Main1
+cast Control Magic > Watcher for Tomorrow
+settle
+cast Lightning Bolt > Watcher for Tomorrow
+settle
+zone hand 0 Memnite
+=== Chrome Mox: an imprinted gold card gives either color, with nothing imprinted no mana
+players 4
+hand 0 Chrome Mox; Lightning Helix
+do
+cast Chrome Mox
+settle
+y
+settle
+cards Lightning Helix
+settle
+refuse mana Chrome Mox for G
+mana Chrome Mox for R
+tapped Chrome Mox
+=== Isochron Scepter: the copy is cast without paying, twice in two turns, and does not stay
+players 4
+bf 0 Mountain*6
+hand 0 Isochron Scepter; Lightning Bolt
+do
+cast Isochron Scepter
+settle
+y
+settle
+cards Lightning Bolt
+settle
+zone exile Lightning Bolt
+act Isochron Scepter
+settle
+y
+target p1
+settle
+life 1 17
+zone exile Lightning Bolt
+until 5.Main1
+act Isochron Scepter
+settle
+n
+settle
+life 1 17
+zone exile Lightning Bolt
+=== Isochron Scepter untapped and gone in response: the copy is still cast from last information
+players 4
+bf 0 Mountain*4
+bf 1 Forest*2
+hand 0 Isochron Scepter; Lightning Bolt
+hand 1 Naturalize
+do
+cast Isochron Scepter
+settle
+y
+settle
+cards Lightning Bolt
+settle
+act Isochron Scepter
+pass
+cast Naturalize > Isochron Scepter
+settle
+y
+target p1
+settle
+life 1 17
+zone gy 0 Isochron Scepter
+=== Panoptic Mirror: a sorcery cast in the upkeep, one of two chosen
+players 4
+bf 0 Panoptic Mirror; Island*3
+hand 0 Divination
+lib 0 Forest*9
+do
+act Panoptic Mirror
+num 3
+settle
+settle
+cards Divination
+settle
+until 5.Upkeep
+settle
+y
+settle
+cards Divination
+y
+settle
+size hand 0 2
+size gy 0 0
+zone exile Divination
+zone exile Divination
+=== Prototype Portal: a token of the imprinted card, X is its mana value
+players 4
+bf 0 Forest*8
+hand 0 Prototype Portal; Ornithopter
+do
+cast Prototype Portal
+settle
+y
+settle
+act Prototype Portal
+settle
+count 0 Ornithopter 1
+is Ornithopter Artifact
+zone exile Ornithopter
+=== Duplicant: the last creature card exiled with it, a land that was a creature gives nothing
+players 4
+bf 0 Forest*6; Mutavault
+bf 1 Colossal Dreadmaw
+hand 0 Duplicant
+do
+cast Duplicant
+settle
+target Colossal Dreadmaw
+settle
+y
+settle
+zone exile Colossal Dreadmaw
+pt Duplicant 6/6
+is Duplicant Dinosaur
+is Duplicant Shapeshifter
+=== Clone Shell: a creature card is put onto the battlefield as it dies, a noncreature card stays face up
+players 4
+bf 0 Forest*5; Mountain*2
+hand 0 Clone Shell; Lightning Bolt
+lib 0 Colossal Dreadmaw; Forest; Island; Swamp; Plains
+do
+cast Clone Shell
+settle
+cards Colossal Dreadmaw
+cards Swamp; Island; Forest
+settle
+cast Lightning Bolt > Clone Shell
+settle
+count 0 Colossal Dreadmaw 1
+=== Extraplanar Lens: every land of that name, also an opponent's, gives one more
+players 4
+bf 0 Forest*5
+bf 1 Forest; Island
+hand 0 Extraplanar Lens; Grizzly Bears
+do
+cast Extraplanar Lens
+settle
+target Forest
+settle
+y
+settle
+zone exile Forest
+count 0 Forest 4
+mana Forest for G
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+untapped Forest@0~4

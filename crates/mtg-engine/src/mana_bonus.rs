@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Produce;
-use mtg_cards::mana_trigger::mana_trigger;
+use mtg_cards::mana_trigger::mp3_mana_trigger as mana_trigger;
 use mtg_cards::refs::ZoneKind;
 use mtg_core::ids::PlayerId;
 use mtg_core::mana::ManaType;
@@ -82,7 +82,52 @@ fn triggers(state: &GameState) -> Vec<Trigger> {
             }
         }
     }
+    // "Until end of turn, whenever a player taps an Island for mana" waits as a delayed trigger (CR 605.1b, 603.7).
+    found.extend(
+        state
+            .delayed()
+            .iter()
+            .filter(|waiting| mp3_delayed_mana(waiting) && !waiting.lapsed(state))
+            .map(|waiting| Trigger {
+                source: waiting.source(),
+                controller: waiting.controller(),
+                body: Arc::clone(&waiting.rules),
+            }),
+    );
     found
+}
+
+/// Whether the delayed trigger `waiting` is a triggered mana ability, which adds its mana with the tap and never goes on
+/// the stack; one that triggers once is not, for its use would have to be kept.
+pub(crate) fn mp3_delayed_mana(waiting: &crate::triggers::Delayed) -> bool {
+    !waiting.once && mana_trigger(&waiting.rules).is_some()
+}
+
+/// What the triggered mana abilities do besides adding mana as `player` taps the permanent `land` for `made`: "and this
+/// enchantment deals 1 damage to the player".
+pub(crate) fn mp3_more(
+    state: &GameState,
+    player: PlayerId,
+    land: ObjectRef,
+    made: &[ManaType],
+) -> Result<Vec<crate::Event>, crate::resolve::ResolveError> {
+    let mut events = Vec::new();
+    for trigger in &triggers(state) {
+        let Some(shape) = mana_trigger(&trigger.body).filter(|shape| !shape.then.is_empty()) else {
+            continue;
+        };
+        if fires(state, trigger, player, land, made) {
+            let cause = Cause {
+                subjects: vec![Target::Object(land), Target::Player(player)],
+                ..Cause::default()
+            };
+            let by = (trigger.controller, trigger.source);
+            events.extend(crate::resolve::mp3_run_triggered(
+                state, by, &cause, shape.then,
+            )?);
+        }
+    }
+    Ok(events)
 }
 
 /// Each way `trigger` adds its mana for a tap that makes `option`: one way for a fixed mana, one for each color of
@@ -91,7 +136,7 @@ fn ways(
     state: &GameState,
     trigger: &Trigger,
     mana: &Produce,
-    option: &ManaOption,
+    made: &[ManaType],
     land: ObjectRef,
 ) -> Vec<Vec<ManaType>> {
     match mana {
@@ -111,10 +156,15 @@ fn ways(
             } else {
                 base
             };
-            ways(state, trigger, chosen, option, land)
+            ways(state, trigger, chosen, made, land)
         }
         Produce::Fixed(list) => vec![list.clone()],
-        Produce::OfTapped => vec![vec![option.produces]],
+        // A land that made several types gives the choice of one of them, as the rulings of Mirari's Wake say.
+        Produce::OfTapped => ManaType::ALL
+            .into_iter()
+            .filter(|kind| made.contains(kind))
+            .map(|kind| vec![kind])
+            .collect(),
         Produce::AnyCombination { count, among } => count
             .fixed()
             .map_or_else(|| vec![Vec::new()], |count| combinations(among, count)),
@@ -225,8 +275,9 @@ fn expand(
         };
         found = found
             .into_iter()
-            .flat_map(|(option, number)| {
-                let mut all = ways(state, trigger, shape.mana, &option, land);
+            .flat_map(|(mut option, number)| {
+                option.extra |= !shape.then.is_empty();
+                let mut all = ways(state, trigger, shape.mana, &made, land);
                 // A player who may add the mana may also add none of it.
                 if shape.optional {
                     all.insert(0, Vec::new());

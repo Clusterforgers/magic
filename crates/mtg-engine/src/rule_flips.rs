@@ -26,6 +26,7 @@ pub(crate) fn flip(state: &GameState, player: PlayerId, offset: u64) -> Event {
         call: CoinSide::Heads,
         side,
         coins: Vec::new(),
+        uncalled: false,
     }
 }
 

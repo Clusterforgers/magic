@@ -514,7 +514,15 @@ fn onto_battlefield(
             cx, object, becomes, &mut made,
         ));
         snapshots.extend(shot);
-        entered.push(object.id());
+        // A card that can't enter stays the object it is, and the steps after the move read it where it lies.
+        if !crate::prohibit::forbidden(
+            state,
+            crate::prohibit::Doing::EnterBattlefield {
+                object: object.id(),
+            },
+        ) {
+            entered.push(object.id());
+        }
         if transformed {
             events.push(Event::Transformed {
                 object: object.id(),

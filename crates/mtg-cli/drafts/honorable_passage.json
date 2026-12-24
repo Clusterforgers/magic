@@ -27,7 +27,7 @@
                     "Damage": { "to": { "Target": 0 }, "source": [{ "Is": { "Bound": "source" } }] }
                   },
                   "by": {
-                    "InsteadNext": [
+                    "PreventNextAnd": [
                       {
                         "If": {
                           "condition": {

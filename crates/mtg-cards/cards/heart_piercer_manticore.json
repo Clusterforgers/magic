@@ -10,24 +10,34 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "targets": [{ "what": "AnyTarget" }],
             "effects": [
               {
                 "May": {
                   "effects": [
+                    { "Sacrifice": { "filter": [{ "Type": "Creature" }, "Other"], "as": "fodder" } },
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": ["Other", { "Type": "Creature" }, { "ControlledBy": "You" }]
+                      "If": {
+                        "condition": {
+                          "Compare": { "left": { "Bound": "fodder~moved" }, "op": "Ge", "right": 1 }
                         },
-                        "as": "fodder"
-                      }
-                    },
-                    { "Sacrifice": { "filter": [{ "Is": { "Bound": "fodder" } }] } },
-                    {
-                      "DealDamage": {
-                        "to": { "Target": 0 },
-                        "amount": { "Stat": { "of": { "Bound": "fodder" }, "stat": "Power" } }
+                        "then": [
+                          { "Bind": { "what": { "Bound": "fodder" }, "as": "when" } },
+                          {
+                            "Reflexive": {
+                              "targets": [{ "what": "AnyTarget" }],
+                              "effects": [
+                                {
+                                  "DealDamage": {
+                                    "to": { "Target": 0 },
+                                    "amount": {
+                                      "Stat": { "of": { "Bound": "when" }, "stat": "Power" }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
                       }
                     }
                   ]

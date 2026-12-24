@@ -19,7 +19,20 @@
                       {
                         "Continuous": {
                           "affected": {
-                            "Each": [{ "SharesSubtype": "This" }, { "ControlledBy": "You" }]
+                            "Each": [
+                              {
+                                "AnyOf": [
+                                  "This",
+                                  {
+                                    "R117AllOf": [
+                                      { "Type": "Creature" },
+                                      { "ControlledBy": "You" },
+                                      { "SharesSubtype": "This" }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           "mods": [
                             { "ModifyPT": { "power": 2, "toughness": 0 } },

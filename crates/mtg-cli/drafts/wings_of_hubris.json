@@ -23,14 +23,7 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End" } },
-                  "effects": [
-                    {
-                      "Sacrifice": {
-                        "who": { "ControllerOf": { "Bound": "creature" } },
-                        "filter": [{ "Is": { "Bound": "creature" } }]
-                      }
-                    }
-                  ]
+                  "effects": [{ "Sacrifice": { "filter": [{ "Is": { "Bound": "creature" } }] } }]
                 }
               }
             ]

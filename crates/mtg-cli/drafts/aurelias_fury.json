@@ -12,12 +12,33 @@
             "targets": [{ "what": "AnyTarget", "bounds": { "min": 0, "max": "X" }, "divide": "X" }],
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": "Divided" } },
-              { "Tap": { "what": { "Each": [{ "Is": { "Target": 0 } }, { "Type": "Creature" }] } } },
+              {
+                "Tap": {
+                  "what": {
+                    "Each": [
+                      { "Is": { "Target": 0 } },
+                      { "Type": "Creature" },
+                      { "DamagedBy": "This" }
+                    ]
+                  }
+                }
+              },
               {
                 "Rule": {
                   "rule": {
                     "Cant": {
-                      "who": { "Target": 0 },
+                      "who": {
+                        "PlayersWhere": {
+                          "who": { "Target": 0 },
+                          "test": {
+                            "Compare": {
+                              "left": { "DamageDealtByTo": { "by": "This", "to": "You" } },
+                              "op": "Gt",
+                              "right": 0
+                            }
+                          }
+                        }
+                      },
                       "action": { "Cast": { "filter": [{ "Not": { "Type": "Creature" } }] } }
                     }
                   },

@@ -23,7 +23,8 @@ impl KeywordRules for Equip {
     }
 }
 
-/// The rules of equip with a restriction ("Equip legendary creature {1}").
+/// The rules of equip with a restriction ("Equip legendary creature {1}"); "Equip planeswalker" attaches the permanent to
+/// a planeswalker as though it were a creature (CR 702.6).
 #[derive(Debug)]
 pub(super) struct EquipTo;
 
@@ -37,10 +38,23 @@ impl KeywordRules for EquipTo {
             && let Some(Targetable::Object(Selector(host))) =
                 targets.first_mut().map(|spec| &mut spec.what)
         {
+            if names_planeswalkers(to) {
+                host.retain(|pred| *pred != Pred::Type(CardType::Creature));
+            }
             host.extend(to.0.iter().cloned());
         }
         vec![ability]
     }
+}
+
+/// Whether the restriction of the keyword names planeswalkers in place of creatures.
+fn names_planeswalkers(to: &Selector) -> bool {
+    to.0.contains(&Pred::Type(CardType::Planeswalker))
+}
+
+/// Whether the keyword is "equip planeswalker", which lets its permanent be attached to one.
+pub(crate) fn equips_planeswalkers(keyword: &Keyword) -> bool {
+    matches!(keyword, Keyword::EquipTo { to, .. } if names_planeswalkers(to))
 }
 
 /// "[Cost]: Attach this permanent to target creature you control. Activate only as a sorcery." With `another`, the
@@ -77,7 +91,7 @@ pub(super) fn attach_to_a_creature_you_control(
 
 #[cfg(test)]
 mod tests {
-    //! Goal: Equip adds one activated ability that costs its equip cost, may be activated only as a sorcery and attaches its source to the one creature its controller controls that it targets, the attach ability that reconfigure shares leaves the source out of the creatures it may target, and no other keyword adds it.
+    //! Goal: Equip adds one activated ability that costs its equip cost, may be activated only as a sorcery and attaches its source to the one creature its controller controls that it targets, equip planeswalker targets a planeswalker in place of a creature, the attach ability that reconfigure shares leaves the source out of the creatures it may target, and no other keyword adds it.
     use mtg_cards::ability::Ability;
     use rstest::rstest;
 
@@ -118,6 +132,30 @@ mod tests {
             [written("{3}", &format!("{YOURS},{restriction}"))]
         );
         assert_eq!(Equip.adds_abilities(&keyword), []);
+    }
+
+    #[rstest]
+    #[case::planeswalker(r#"{"Type":"Planeswalker"}"#, true)]
+    #[case::a_named_walker(r#"{"Type":"Planeswalker"},{"Supertype":"Legendary"}"#, true)]
+    #[case::creature(r#"{"Subtype":"Knight"}"#, false)]
+    fn clread7_equip_planeswalker_asks_for_no_creature(
+        #[case] restriction: &str,
+        #[case] walkers: bool,
+    ) {
+        let keyword = Keyword::EquipTo {
+            to: Box::new(serde_json::from_str(&format!("[{restriction}]")).unwrap()),
+            cost: Cost::mana("{1}".parse().unwrap()),
+        };
+        let yours = if walkers {
+            r#"{"ControlledBy":"You"}"#
+        } else {
+            YOURS
+        };
+        assert_eq!(equips_planeswalkers(&keyword), walkers);
+        assert_eq!(
+            EquipTo.adds_abilities(&keyword),
+            [written("{1}", &format!("{yours},{restriction}"))]
+        );
     }
 
     #[test]

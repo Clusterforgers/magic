@@ -20,21 +20,14 @@
               {
                 "Move": {
                   "what": "Triggering",
-                  "to": { "BattlefieldFaceDown": { "under": "You" } },
-                  "as": "returned"
-                }
-              },
-              { "Tap": { "what": { "Bound": "returned" } } },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "returned" },
-                  "mods": [
-                    { "SetPT": { "power": 2, "toughness": 2 } },
-                    { "AddSubtype": "Cyberman" },
-                    { "AddType": "Artifact" },
-                    { "AddType": "Creature" }
-                  ],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddType": "Artifact" }, { "AddSubtype": "Cyberman" }],
+                      "under": "You",
+                      "tapped": true,
+                      "face_down": true
+                    }
+                  }
                 }
               }
             ]

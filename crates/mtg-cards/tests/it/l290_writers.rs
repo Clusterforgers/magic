@@ -139,11 +139,11 @@ fn a_shape_reads_as_its_card(#[case] json: &str, #[case] text: &str) {
     "Whenever you activate an ability that targets a creature or player, copy that ability. You may choose new targets for the copy."
 )]
 #[case::modified_copies_sacrificed(
-    r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"RepeatEach":{"over":{"Each":[{"Type":"Creature"},"Attacking","Modified",{"ControlledBy":"You"}]},"as":"c","effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Bound":"c"}}},"tapped":true,"attacking":true,"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"EndCombat"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}]}}]}}]}}]}}"#,
+    r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"RepeatEach":{"over":{"Each":[{"Type":"Creature"},"Attacking","Modified",{"ControlledBy":"You"}]},"as":"c","effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Bound":"c"}}},"tapped":true,"attacking":true,"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"EndCombat"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}],"count":{"Count":[{"Is":{"Bound":"copy"}}]}}}]}}]}}]}}"#,
     "Whenever ~ attacks, for each attacking modified creature you control, create a tapped and attacking token that's a copy of that creature. Exile those tokens at end of combat."
 )]
 #[case::exiled_copy_not_an_illusion(
-    r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]}}},"tapped":true,"attacking":true,"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"EndCombat"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}]}}]}}]}}"#,
+    r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]}}},"tapped":true,"attacking":true,"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"EndCombat"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}],"count":{"Count":[{"Is":{"Bound":"copy"}}]}}}]}}]}}"#,
     "Whenever ~ attacks, create a tapped and attacking token that's a copy of the exiled card, except it's an Illusion in addition to its other types. Sacrifice that token at end of combat."
 )]
 #[case::any_other_wall(

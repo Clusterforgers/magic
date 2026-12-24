@@ -19,13 +19,23 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [
-                  { "Type": "Creature" },
-                  "Other",
-                  { "DamagedBy": { "Each": [{ "Subtype": "Spider" }, { "ControlledBy": "You" }] } }
-                ],
+                "what": [{ "Type": "Creature" }, "Other"],
                 "from": "Battlefield",
                 "to": "Graveyard"
+              }
+            },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": {
+                    "DamageDealers": {
+                      "to": "Triggering",
+                      "by": [{ "Subtype": "Spider" }, { "ControlledBy": "You" }]
+                    }
+                  },
+                  "op": "Ge",
+                  "right": 1
+                }
               }
             },
             "effects": [

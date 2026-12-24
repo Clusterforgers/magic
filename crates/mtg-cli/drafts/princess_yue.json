@@ -20,25 +20,24 @@
               {
                 "Move": {
                   "what": "This",
-                  "to": { "Battlefield": { "tapped": true, "under": "You" } },
-                  "as": "moon"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moon" },
-                  "mods": [
-                    { "SetTypes": ["Land"] },
-                    {
-                      "GrantAbility": {
-                        "Activated": {
-                          "cost": ["Tap"],
-                          "effects": [{ "AddMana": { "mana": { "Fixed": ["Colorless"] } } }]
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [
+                        { "SetTypes": ["Land"] },
+                        { "SetName": "Moon" },
+                        {
+                          "GrantAbility": {
+                            "Activated": {
+                              "cost": ["Tap"],
+                              "effects": [{ "AddMana": { "mana": { "Fixed": ["Colorless"] } } }]
+                            }
+                          }
                         }
-                      }
+                      ],
+                      "under": "You",
+                      "tapped": true
                     }
-                  ],
-                  "duration": "Forever"
+                  }
                 }
               }
             ]

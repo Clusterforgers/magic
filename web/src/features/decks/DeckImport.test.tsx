@@ -1,4 +1,4 @@
-// Goal: Import deck reads a pasted list or a chosen file in two steps: it refuses an empty, over-long or oversized list before sending, sends the text and the chosen format and lets the server detect the kind of list, then shows what was read together with the ignored parts, the lines no card was found for and the lines that were no entries, and saves the resolved cards under a name only after the review; failures stay in the dialog with their reason.
+// Goal: Import deck reads a list in two steps: a whole list pasted into the empty field and a chosen file are read at once, a typed or added one with the button, it refuses an empty, over-long or oversized list before sending, lets the server detect the kind of list, reads it again when the format changes in the review, then shows what was read together with the ignored parts, the lines no card was found for and the lines that were no entries, and saves the resolved cards under a name only after the review; failures stay in the dialog with their reason.
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {
@@ -38,20 +38,25 @@ async function paste(app: App, text: string) {
   await app.user.paste(text)
 }
 
-/** Pastes `list`, reads it, and resolves in the review step. */
+/** Pastes `list`, which is read at once, and resolves in the review step. */
 async function review(app: App, list = LIST) {
   await paste(app, list)
-  await app.user.click(readButton())
   return screen.findByRole('dialog', { name: 'Review the list' })
 }
 
+/** Chooses another format in the review and waits until the list was read in it. */
+async function chooseFormat(app: App, format: string) {
+  await app.user.selectOptions(screen.getByLabelText('Format'), format)
+  await waitFor(() => expect(app.server.imports.at(-1)?.format).toBe(format))
+  await waitFor(() => expect(screen.getByLabelText('Format')).toBeEnabled())
+}
+
 describe('the first step', () => {
-  it('opens on the list, with Commander chosen and a way to choose a file', async () => {
+  it('opens on the list, with a way to choose a file and nothing else to decide', async () => {
     const { form } = await openImport()
     await waitFor(() => expect(listField()).toHaveFocus())
-    expect(within(form).getByLabelText('Format')).toHaveValue('commander')
+    expect(within(form).queryByLabelText('Format')).toBeNull()
     expect(within(form).getByLabelText('Or choose a file')).toHaveAttribute('type', 'file')
-    expect(within(form).getByText(/the server detects which kind it is/i)).toBeInTheDocument()
   })
 
   it('sends nothing on Cancel and on Escape', async () => {
@@ -85,29 +90,37 @@ describe('the first step', () => {
     expect(app.server.imports).toEqual([])
   })
 
-  it('sends the pasted text as it is with the chosen format and no kind, so the server detects it', async () => {
+  it('reads a pasted list at once: the text as it is and no kind, so the server detects it', async () => {
     const app = await openImport()
-    await app.user.selectOptions(screen.getByLabelText('Format'), 'modern')
     await review(app)
-    expect(app.server.imports).toEqual([{ text: LIST, source: null, format: 'modern' }])
+    expect(app.server.imports).toEqual([{ text: LIST, source: null, format: 'commander' }])
     const sent = app.server.calls.find((call) => call.url === '/api/decks/import')
     expect(sent?.init?.credentials).toBe('include')
   })
 
-  it('reads a chosen file into the list and suggests its name for the deck', async () => {
+  it('leaves a typed list, and a paste into it, to the button', async () => {
+    const app = await openImport()
+    await app.user.type(listField(), '1 Duress{Enter}')
+    await app.user.paste(LIST)
+    expect(listField()).toHaveValue(`1 Duress\n${LIST}`)
+    expect(app.server.imports).toEqual([])
+    await app.user.click(readButton())
+    await screen.findByRole('dialog', { name: 'Review the list' })
+    expect(app.server.imports.map((sent) => sent.text)).toEqual([`1 Duress\n${LIST}`])
+  })
+
+  it('reads a chosen file at once and suggests its name for the deck', async () => {
     const app = await openImport()
     const file = new File(['4 Lightning Bolt\n'], 'Burn Deck.txt', { type: 'text/plain' })
     await app.user.upload(screen.getByLabelText('Or choose a file'), file)
-    await waitFor(() => expect(listField()).toHaveValue('4 Lightning Bolt\n'))
-    await app.user.click(readButton())
     await screen.findByRole('dialog', { name: 'Review the list' })
     expect(nameField()).toHaveValue('Burn Deck')
-    expect(app.server.imports[0]?.text).toBe('4 Lightning Bolt\n')
+    expect(app.server.imports.map((sent) => sent.text)).toEqual(['4 Lightning Bolt\n'])
   })
 
   it('refuses a file larger than the server reads and leaves the list as it was', async () => {
     const app = await openImport()
-    await paste(app, LIST)
+    await app.user.type(listField(), LIST)
     const big = new File(['x'], 'big.txt', { type: 'text/plain' })
     Object.defineProperty(big, 'size', { value: MAX_IMPORT_FILE_BYTES + 1 })
     await app.user.upload(screen.getByLabelText('Or choose a file'), big)
@@ -120,13 +133,13 @@ describe('the first step', () => {
       override: { import: () => deckError(400, 'invalid_request', 'the list is at most 1000 lines') },
     })
     await paste(app, LIST)
-    await app.user.click(readButton())
     expect(await within(app.form).findByRole('alert')).toHaveTextContent('The list is at most 1000 lines.')
     expect(listField()).toHaveValue(LIST)
+    await waitFor(() => expect(readButton()).toBeEnabled())
     expect(readButton()).not.toHaveAttribute('aria-busy')
   })
 
-  it('sends once when the button is pressed twice while the server reads', async () => {
+  it('sends once when the button is pressed while the server reads a paste', async () => {
     const release: { current: (() => void) | null } = { current: null }
     const app = await openImport({
       override: {
@@ -137,7 +150,6 @@ describe('the first step', () => {
       },
     })
     await paste(app, LIST)
-    await app.user.click(readButton())
     await app.user.click(readButton())
     expect(app.server.imports).toHaveLength(1)
     expect(readButton()).toHaveAttribute('aria-busy', 'true')
@@ -152,7 +164,7 @@ describe('the review', () => {
     const form = await review(app)
     expect(within(form).getByText('Read as Arena: 24 cards.')).toBeInTheDocument()
     await waitFor(() => expect(nameField()).toHaveFocus())
-    expect(within(form).getByText('Format: Commander. Go back to change it.')).toBeInTheDocument()
+    expect(within(form).getByLabelText('Format')).toHaveValue('commander')
     expect(within(form).queryByRole('status')).toBeNull()
   })
 
@@ -263,13 +275,44 @@ describe('the review', () => {
     expect(within(form).getByText('1 line was not found and is left out of the deck')).toBeInTheDocument()
   })
 
+  it('reads the list again in another format, with the name kept', async () => {
+    const app = await openImport()
+    await review(app)
+    await app.user.clear(nameField())
+    await app.user.type(nameField(), 'Mine')
+    await chooseFormat(app, 'pauper')
+    expect(app.server.imports).toEqual([
+      { text: LIST, source: null, format: 'commander' },
+      { text: LIST, source: null, format: 'pauper' },
+    ])
+    expect(nameField()).toHaveValue('Mine')
+  })
+
+  it('stays in its format, with the reason, when the list cannot be read in another', async () => {
+    let reads = 0
+    const app = await openImport({
+      override: {
+        import: () => {
+          reads += 1
+          return reads === 1 ? jsonResponse(200, importResult()) : deckError(500, 'internal', 'boom')
+        },
+      },
+    })
+    const form = await review(app)
+    await app.user.selectOptions(screen.getByLabelText('Format'), 'pauper')
+    expect(await within(form).findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByLabelText('Format')).toHaveValue('commander')
+  })
+
   it('goes back to the list with the text and the format kept', async () => {
     const app = await openImport()
-    await app.user.selectOptions(screen.getByLabelText('Format'), 'pauper')
     const form = await review(app)
+    await chooseFormat(app, 'pauper')
     await app.user.click(within(form).getByRole('button', { name: 'Back' }))
     await screen.findByRole('dialog', { name: 'Import a deck' })
     expect(listField()).toHaveValue(LIST)
+    await app.user.click(readButton())
+    await screen.findByRole('dialog', { name: 'Review the list' })
     expect(screen.getByLabelText('Format')).toHaveValue('pauper')
   })
 
@@ -287,6 +330,9 @@ describe('saving', () => {
   it('needs a name the server would take, and sends nothing without one', async () => {
     const app = await openImport()
     const form = await review(app)
+    // A list that brings no name has one to be going on with, selected so that typing replaces it.
+    expect(nameField()).toHaveValue('Imported deck')
+    await app.user.clear(nameField())
     await app.user.click(within(form).getByRole('button', { name: 'Save deck' }))
     expect(await within(form).findByText(/enter a name for the deck/i)).toBeInTheDocument()
     expect(nameField()).toHaveAttribute('aria-invalid', 'true')
@@ -334,12 +380,14 @@ describe('saving', () => {
     ])
   })
 
-  it('saves in the format chosen for the reading', async () => {
+  it('saves in the format chosen in the review, under a name typed over the suggested one', async () => {
     const app = await openImport()
-    await app.user.selectOptions(screen.getByLabelText('Format'), 'legacy')
     await review(app)
+    await chooseFormat(app, 'legacy')
+    await app.user.clear(nameField())
     await app.user.type(nameField(), 'Legacy Burn{Enter}')
     await waitFor(() => expect(app.server.created[0]?.format).toBe('legacy'))
+    expect(app.server.created[0]?.name).toBe('Legacy Burn')
     await waitFor(() => expect(app.router.state.location.pathname).toBe('/decks/made-1'))
   })
 
@@ -347,8 +395,6 @@ describe('saving', () => {
     const app = await openImport()
     const file = new File(['4 Lightning Bolt\n'], 'Burn Deck.txt', { type: 'text/plain' })
     await app.user.upload(screen.getByLabelText('Or choose a file'), file)
-    await waitFor(() => expect(listField()).toHaveValue('4 Lightning Bolt\n'))
-    await app.user.click(readButton())
     const form = await screen.findByRole('dialog', { name: 'Review the list' })
     await app.user.clear(nameField())
     await app.user.type(nameField(), 'Mine')
@@ -380,6 +426,7 @@ describe('saving', () => {
         },
       })
       const form = await review(app)
+      await app.user.clear(nameField())
       await app.user.type(nameField(), 'Burn')
       await app.user.click(within(form).getByRole('button', { name: 'Save deck' }))
       expect(await within(form).findByRole('alert')).toHaveTextContent(words)
@@ -398,11 +445,11 @@ describe('the check of the list in the review', () => {
 
   it('names the support of the list before it is saved, as the builder bar does', async () => {
     const app = await openImport({ importResult: importResult({ cards: [MOUNTAIN, FIREBALL] }) })
-    await app.user.selectOptions(screen.getByLabelText('Format'), 'modern')
     await review(app)
+    await chooseFormat(app, 'modern')
     expect(within(check()).getByText('20 of 23 verified, 3 played by hand')).toBeInTheDocument()
     expect(check()).toHaveAttribute('data-state', 'manual_play')
-    const sent = app.server.calls.find((call) => call.url === '/api/decks/check')
+    const sent = app.server.calls.findLast((call) => call.url === '/api/decks/check')
     expect(JSON.parse(String(sent?.init?.body))).toEqual({
       deck: null,
       format: 'modern',

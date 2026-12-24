@@ -11,10 +11,7 @@
         {
           "Static": {
             "affected": "Attached",
-            "mods": [{ "SetPT": { "power": 5, "toughness": 5 } }, { "AddType": "Creature" }],
-            "condition": {
-              "Matches": { "subject": "Attached", "selector": [{ "Type": "Artifact" }] }
-            }
+            "mods": [{ "SetPT": { "power": 5, "toughness": 5 } }, { "AddType": "Creature" }]
           }
         }
       ]

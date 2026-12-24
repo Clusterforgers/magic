@@ -466,7 +466,8 @@ pub enum Ability {
         /// targets announced; before they are, while some object in play matches. Abilities only.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         targeting: Option<Selector>,
-        /// A reduction never takes the cost below this much mana (the cost itself when it is already less).
+        /// A reduction never takes the cost below this much mana (the cost itself when it is already less); an increase
+        /// raises the total to this much once every other change is made ("costs three mana to cast").
         #[serde(default, skip_serializing_if = "is_zero")]
         least: u32,
         /// Life the caster pays besides the mana, each time, with the other parts of the cost ("cost an additional 3 life
@@ -509,7 +510,8 @@ pub enum Ability {
         condition: Option<Condition>,
     },
     /// "You may activate equip abilities any time you could cast an instant." (CR 602.5d): the controller activates the
-    /// abilities of the kind that are activated only as a sorcery at instant speed while the condition holds for them.
+    /// abilities of the kind that are activated only as a sorcery at instant speed while the condition holds for them. Of
+    /// loyalty abilities it opens this permanent's own alone (The Wandering Emperor).
     InstantActivation {
         /// The kind of ability.
         kind: ActivationKind,

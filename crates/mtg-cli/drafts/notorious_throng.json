@@ -12,26 +12,32 @@
           "Spell": {
             "effects": [
               {
-                "RepeatEach": {
-                  "over": "Opponents",
-                  "as": "opponent",
+                "Together": {
                   "effects": [
                     {
-                      "CreateToken": {
-                        "token": {
-                          "Custom": {
-                            "name": "Faerie Rogue",
-                            "colors": ["Black"],
-                            "types": ["Creature"],
-                            "subtypes": ["Faerie", "Rogue"],
-                            "power": 1,
-                            "toughness": 1,
-                            "abilities": [{ "Keyword": "Flying" }]
+                      "RepeatEach": {
+                        "over": "Opponents",
+                        "as": "opponent",
+                        "effects": [
+                          {
+                            "CreateToken": {
+                              "token": {
+                                "Custom": {
+                                  "name": "Faerie Rogue",
+                                  "colors": ["Black"],
+                                  "types": ["Creature"],
+                                  "subtypes": ["Faerie", "Rogue"],
+                                  "power": 1,
+                                  "toughness": 1,
+                                  "abilities": [{ "Keyword": "Flying" }]
+                                }
+                              },
+                              "count": {
+                                "Tallied": { "who": { "Bound": "opponent" }, "what": "DamageTaken" }
+                              }
+                            }
                           }
-                        },
-                        "count": {
-                          "Tallied": { "who": { "Bound": "opponent" }, "what": "DamageTaken" }
-                        }
+                        ]
                       }
                     }
                   ]

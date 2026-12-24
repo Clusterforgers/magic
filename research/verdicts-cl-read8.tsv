@@ -1,0 +1,151 @@
+number	slug	verdict	fault	fixed
+757	sauron_lord_of_the_rings	right		
+758	serah_farron_crystallized_serah	right		
+759	oona_queen_of_the_fae	right		
+760	ashling_the_limitless	edge	sacrifices the token even when another player controls it	fixed
+761	unsubstantiate	right		
+763	arvinox_the_mind_flail	right		
+764	olivia_crimson_bride	right		
+765	transit_mage	right		
+766	valkyries_call	wrong	becomes a flying Angel only after it entered	fixed
+767	kotis_the_fangkeeper	right		
+768	angelic_arbiter	wrong	the ban reads the spells of the player attacked, not of the attacker	fixed
+769	bigger_on_the_inside	wrong	the next spell of the activator gets cascade, not that of the player named	fixed
+770	manaform_hellkite	edge	a spell that left the stack counted no mana spent (engine)	fixed
+771	progenitors_icon	right		
+773	idol_of_false_gods	right		
+775	xolatoyac_the_smiling_flood	right		
+776	oft_nabbed_goat	right		
+777	maralen_fae_ascendant	wrong	no card exiled this turn is ever castable; once each turn was once each of your turns	fixed
+778	champions_of_minas_tirith	right		
+779	squandered_resources	wrong	announced at priority it adds no mana: the sacrificed land is gone (engine)	fixed
+780	omo_queen_of_vesuva	right		
+781	contraband_livestock	right		
+782	goblin_negotiation	right		Verified
+783	hoard_hauler	right		
+784	sab_sunen_luxa_embodied	right		
+785	share_the_spoils	wrong	no limit of one card a turn; the exile "when they do" is missing	fixed
+786	grishnakh_brash_instigator	right		
+787	accumulate_wisdom	right		
+788	obsessive_pursuit	right		
+789	nicol_bolas_the_ravager_nicol_bolas_the_arisen	right		
+790	slash_the_ranks	right		
+791	jaheiras_respite	right		
+792	perplexing_chimera	right		
+793	trinisphere	wrong	does nothing: the engine reads the least of a reduction only	fixed
+794	raiders_wake	edge	the end step of every player, not only yours	fixed, Verified
+795	hexhaven_invigorator	right		
+796	doomsday_excruciator	right		
+797	don_andres_the_renegade	right		
+798	braids_conjurer_adept	right		
+799	star_athlete	right		
+800	mirror_shield	right		
+801	cait_sith_fortune_teller	right		
+802	engulf_the_shore	right		
+803	shadow_mysterious_assassin	right		
+804	realm_of_koh	right		Verified
+805	orvar_the_all_form	edge	a spell that left the stack had no targets (engine)	fixed
+806	lonis_cryptozoologist	right		
+807	quintorius_kand	right		
+808	karn_scion_of_urza	right		
+809	szats_will	right		
+810	bloatfly_swarm	right		
+811	proteus_staff	right		
+812	timestream_navigator	right		
+813	sylvan_awakening	right		
+814	squee_dubious_monarch	right		
+815	dazzling_sphinx	right		
+816	elspeth_resplendent	right		
+817	wash_out	right		Verified
+818	the_wandering_emperor	right		
+819	suspend	right		
+820	crown_of_gondor	right		
+821	raph_mikey_troublemakers	right		
+822	wars_toll	right		
+823	mary_read_and_anne_bonny	right		
+824	expand_the_sphere	right		
+825	behold_the_sinister_six	right		
+826	through_the_forest_gate	right		
+827	gaeas_blessing	right		
+828	agatha_of_the_vile_cauldron	right		
+829	zoyowas_justice	edge	the discover was logged for the caster, not the owner	fixed
+830	arcbond	right		
+831	ivora_insatiable_heir	right		
+832	tam_mindful_first_year	right		
+833	narset_enlightened_exile	edge	the copy could be played as a land	fixed, Verified
+835	rush_of_dread	right		
+836	deep_sea_kraken	right		
+837	karn_living_legacy	right		
+838	ayli_eternal_pilgrim	right		
+840	summons_of_saruman	edge	a milled card a replacement exiled was not castable	fixed
+841	agent_of_the_shadow_thieves	right		Verified
+843	nahiri_forged_in_fury	right		
+844	radiant_lotus	wrong	the player targeted names the color	fixed
+845	radioactive_spider	right		
+846	tale_of_katara_and_toph	right		
+848	najeela_the_blade_blossom	right		
+849	vial_smasher_the_fierce	wrong	a planeswalker of that player can't be hit	fixed
+850	magebane_lizard	right		
+851	make_an_example	edge	each opponent sacrificed before the next piles were made	fixed
+852	glamdring	right		
+853	the_infamous_cruelclaw	right		
+854	shadow_the_hedgehog	right		
+855	lifecraft_engine	right		
+856	candlekeep_sage	right		
+857	lantern_of_insight	right		
+858	ivory_tower	right		
+859	raul_trouble_shooter	right		
+860	iymrith_desert_doom	right		Verified
+861	chandra_flameshaper	right		
+862	aether_refinery	right		
+863	kira_great_glass_spinner	right		Verified
+864	hollowhenge_overlord	edge	counts a Werewolf that is no creature	fixed, Verified
+865	chain_lightning	right		
+866	gornog_the_red_reaper	right		
+867	captain_america_living_legend	right		
+868	the_legend_of_kuruk_avatar_kuruk	right		Verified
+869	summon_kujata	right		
+870	strength_testing_hammer	right		
+871	life_death	right		
+872	graha_tia_scion_reborn	right		
+873	tamiyo_the_moon_sage	right		
+874	welcome_to_jurassic_park	right		
+875	shard_of_the_nightbringer	wrong	gains no life	fixed, Verified
+876	serra_the_benevolent	right		
+877	soldevi_adnate	right		
+878	citadel_siege	right		
+879	yuffie_materia_hunter	right		
+880	ezuri_claw_of_progress	right		
+881	kratos_god_of_war	right		
+882	sadistic_shell_game	wrong	the caster chooses first	fixed
+883	loyal_inventor	right		
+884	thada_adel_acquisitor	right		
+885	isengard_unleashed	right		
+886	the_wandering_minstrel	right		
+887	jace_memory_adept	right		
+888	staff_of_eden_vaults_key	right		
+889	fevered_suspicion	right		
+890	grand_warlord_radha	right		
+891	radiant_destiny	right		
+892	finale_of_promise	right		
+893	desmond_miles	right		
+894	jill_shivas_dominant_shiva_warden_of_ice	right		
+895	sauron_the_necromancer	right		
+896	the_master_of_keys	right		
+897	oblivion_stone	right		
+898	chandra_acolyte_of_flame	edge	haste ends with the turn	fixed
+899	mind_grind	edge	X could be 0	fixed
+900	hex_parasite	right		
+901	squirming_emergence	right		
+902	shriekwood_devourer	right		
+903	emeritus_of_truce_swords_to_plowshares	right		
+904	price_of_glory	right		
+905	commodore_guff	right		
+906	dune_chanter	right		
+907	fire_nation_turret	right		
+908	majestic_genesis	right		
+909	dreadhound	right		
+910	tangle	right		
+911	mirrorform	right		
+912	nyleas_intervention	right		
+914	ixhel_scion_of_atraxa	right		

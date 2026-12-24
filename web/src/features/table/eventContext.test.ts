@@ -175,6 +175,23 @@ describe('the answers of a coin flip', () => {
       ['Bo calls tails', 'Bo keeps a lost coin'],
     ],
     ['a won coin kept of two', [option(1, 1), option(1, 0), two], ['Bo calls tails', 'Bo keeps a won coin']],
+    [
+      'the side kept of two coins nobody called',
+      [
+        option(1, 1),
+        {
+          CoinFlipped: {
+            player: 1,
+            won: false,
+            call: 'Heads',
+            side: 'Tails',
+            coins: ['Tails', 'Heads'],
+            uncalled: true,
+          },
+        },
+      ],
+      ['Bo keeps tails'],
+    ],
     ["an option before another player's flip", [option(0, 1), flip(1)], ['Ana chooses option 2']],
     [
       'an option with no flip after it',

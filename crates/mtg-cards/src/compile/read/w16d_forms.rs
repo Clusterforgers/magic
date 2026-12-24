@@ -5,7 +5,7 @@
 /// The text with each of the forms below written one way.
 pub(super) fn normal(text: &str) -> String {
     let mut text = text.to_owned();
-    for step in [label, words, anaphora, attached_to_itself, team, tense] {
+    for step in [label, words, anaphora, attached_to_itself, tense] {
         if let Some(changed) = step(&text) {
             text = changed;
         }
@@ -201,12 +201,6 @@ fn attached_to_itself(text: &str) -> Option<String> {
     });
     (ends_word && !named && !text.contains("target"))
         .then(|| format!("{} attached to ~{}", &text[..at], &text[end..]))
-}
-
-/// "your team controls" as "you control": a game has no teams, so the team is the player.
-fn team(text: &str) -> Option<String> {
-    text.contains(" your team controls")
-        .then(|| text.replace(" your team controls", " you control"))
 }
 
 /// "If its mana value was 3 or less" and "If X was 7 or more" as "is": the value is the same one when the text is read.

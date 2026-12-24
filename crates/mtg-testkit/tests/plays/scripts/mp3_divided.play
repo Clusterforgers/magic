@@ -1,0 +1,267 @@
+=== Fireball: X is five over three targets, seven generic, one damage each
+players 4
+bf 0 Mountain*8
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Fireball
+do
+cast Fireball
+num 5
+target Hill Giant; Grizzly Bears; p2
+taps 0 8
+settle
+damaged Hill Giant 1
+damaged Grizzly Bears 1
+life 2 19
+=== Fireball: the damage of a target gone is spread over the others
+players 4
+bf 0 Mountain*7
+bf 1 Hill Giant; Grizzly Bears; Plains
+hand 0 Fireball
+hand 1 Swords to Plowshares
+do
+cast Fireball
+num 5
+target Hill Giant; Grizzly Bears
+pass
+cast Swords to Plowshares > Hill Giant
+resolve
+settle
+count 1 Grizzly Bears 0
+=== Forked Bolt: the damage announced for a target gone is lost
+players 4
+bf 0 Mountain
+bf 1 Hill Giant; Grizzly Bears; Plains
+hand 0 Forked Bolt
+hand 1 Swords to Plowshares
+do
+cast Forked Bolt > Hill Giant; Grizzly Bears
+divide Hill Giant=1; Grizzly Bears=1
+pass
+cast Swords to Plowshares > Hill Giant
+settle
+damaged Grizzly Bears 1
+=== Arc Lightning: each target gets at least one, and not more than three
+players 4
+bf 0 Mountain*3
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Arc Lightning
+do
+cast Arc Lightning > Hill Giant; Grizzly Bears
+refuse divide Hill Giant=3; Grizzly Bears=0
+refuse divide Hill Giant=2; Grizzly Bears=2
+refuse divide Hill Giant=1; Grizzly Bears=1
+divide Hill Giant=1; Grizzly Bears=2
+settle
+count 1 Grizzly Bears 0
+damaged Hill Giant 1
+=== Electrolyze with one target gone still draws, with every target gone draws nothing
+players 4
+bf 0 Mountain; Island*2
+bf 1 Grizzly Bears; Plains
+hand 0 Electrolyze
+hand 1 Swords to Plowshares
+do
+cast Electrolyze > Grizzly Bears
+pass
+cast Swords to Plowshares > Grizzly Bears
+settle
+size hand 0 0
+life 1 22
+=== Rolling Thunder with X of three over three; a copy keeps the division
+players 4
+bf 0 Mountain*7; Island
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Rolling Thunder; Twincast
+bf 0 Island
+do
+cast Rolling Thunder
+num 3
+target Hill Giant; Grizzly Bears; p3
+divide Hill Giant=1; Grizzly Bears=1; p3=1
+cast Twincast > stack:Rolling Thunder
+resolve
+n
+settle
+life 3 18
+damaged Hill Giant 2
+count 1 Grizzly Bears 0
+=== Rolling Thunder with X of zero has no target, and does nothing
+players 4
+bf 0 Mountain*2
+hand 0 Rolling Thunder
+do
+cast Rolling Thunder
+target -
+settle
+zone gy 0 Rolling Thunder
+=== Pyrokinesis for its alternative cost, all four damage to one
+players 4
+bf 1 Grizzly Bears
+hand 0 Pyrokinesis; Shock
+do
+cast Pyrokinesis > Grizzly Bears
+zone exile Shock
+settle
+count 1 Grizzly Bears 0
+=== Contagion distributes -2/-1 counters, a +1/+1 counter beside it stays
+players 4
+bf 0 Swamp*5
+bf 1 Hill Giant !p1; Colossal Dreadmaw
+hand 0 Contagion
+do
+cast Contagion > Hill Giant; Colossal Dreadmaw
+divide Hill Giant=1; Colossal Dreadmaw=1
+settle
+pt Hill Giant 2/3
+on Hill Giant +1/+1 1
+pt Colossal Dreadmaw 4/5
+=== Verdurous Gearhulk: the counters for a creature gone are lost, itself may be a target
+players 4
+bf 0 Forest*5; Grizzly Bears
+bf 1 Mountain
+hand 0 Verdurous Gearhulk
+hand 1 Shock
+do
+cast Verdurous Gearhulk
+resolve
+target Verdurous Gearhulk; Grizzly Bears
+divide Verdurous Gearhulk=1; Grizzly Bears=3
+pass
+cast Shock > Grizzly Bears
+settle
+on Verdurous Gearhulk +1/+1 1
+count 0 Grizzly Bears 0
+=== Verdurous Gearhulk with Doubling Season: each creature gets twice its share
+players 4
+bf 0 Forest*5; Grizzly Bears; Doubling Season
+hand 0 Verdurous Gearhulk
+do
+cast Verdurous Gearhulk
+resolve
+target Verdurous Gearhulk; Grizzly Bears
+divide Verdurous Gearhulk=1; Grizzly Bears=3
+settle
+on Verdurous Gearhulk +1/+1 2
+on Grizzly Bears +1/+1 6
+=== Biogenic Upgrade doubles the counters it gave with those that were there
+players 4
+bf 0 Forest*6; Grizzly Bears !p1; Hill Giant
+hand 0 Biogenic Upgrade
+do
+cast Biogenic Upgrade > Grizzly Bears; Hill Giant
+divide Grizzly Bears=1; Hill Giant=2
+settle
+on Grizzly Bears +1/+1 4
+on Hill Giant +1/+1 4
+=== Aurelia's Fury taps the creatures dealt damage and stops noncreature spells of the players dealt damage
+players 4
+bf 0 Mountain*2; Plains*2
+bf 1 Hill Giant; Mountain; Forest*2
+hand 0 Aurelia's Fury
+hand 1 Shock; Grizzly Bears
+bf 2 Mountain
+hand 2 Shock
+do
+cast Aurelia's Fury
+num 2
+target Hill Giant; p1
+divide Hill Giant=1; p1=1
+settle
+tapped Hill Giant
+life 1 19
+pass
+refuse cast Shock > p0
+pass
+cast Shock > p0
+settle
+life 0 18
+=== Aurelia's Fury prevented from a player stops nothing
+players 4
+bf 0 Mountain*2; Plains*2
+bf 1 Hill Giant; Mountain; Glacial Chasm
+hand 0 Aurelia's Fury
+hand 1 Shock
+do
+cast Aurelia's Fury
+num 2
+target Hill Giant; p1
+divide Hill Giant=1; p1=1
+settle
+life 1 20
+pass
+cast Shock > p0
+settle
+life 0 18
+=== Fight with Fire kicked divides ten among any targets
+players 4
+bf 0 Mountain*9
+bf 1 Hill Giant
+hand 0 Fight with Fire
+do
+cast Fight with Fire
+costs 0
+target Hill Giant; p1; p2
+divide Hill Giant=3; p1=3; p2=4
+settle
+count 1 Hill Giant 0
+life 1 17
+life 2 16
+=== Torbran adds two to each share of a divided damage
+players 4
+bf 0 Mountain*3; Torbran, Thane of Red Fell
+hand 0 Arc Lightning
+do
+cast Arc Lightning > p1; p2
+divide p1=1; p2=2
+settle
+life 1 17
+life 2 16
+=== Inferno Titan: the source gone, its last known damage; a target with protection is not legal
+players 4
+bf 0 Mountain*6
+bf 1 White Knight; Plains
+hand 0 Inferno Titan
+hand 1 Swords to Plowshares
+do
+cast Inferno Titan
+resolve
+target p1; p2; White Knight
+divide p1=1; p2=1; White Knight=1
+pass
+cast Swords to Plowshares > Inferno Titan
+settle
+life 1 19
+life 2 19
+life 0 26
+damaged White Knight 1
+=== Crackle with Power: up to X targets, five times X to each
+players 4
+bf 0 Mountain*8
+hand 0 Crackle with Power
+do
+cast Crackle with Power
+num 2
+target p1; p2
+settle
+life 1 10
+life 2 10
+=== Comet Storm: one more target for each kick
+players 4
+bf 0 Mountain*6
+hand 0 Comet Storm
+do
+cast Comet Storm
+num 2
+num 1
+target p1; p2; p3
+settle
+life 1 19
+life 2 19
+life 3 19
+=== Ajani, Mentor of Heroes distributes counters; one creature takes all three
+players 4
+bf 0 Ajani, Mentor of Heroes; Grizzly Bears
+do
+act Ajani, Mentor of Heroes#0 > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 3

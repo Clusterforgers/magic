@@ -20,6 +20,8 @@
                 "who": "ActivePlayer",
                 "what": [{ "ExiledWith": "This" }, { "Not": { "OwnedBy": "ActivePlayer" } }],
                 "from": "Exile",
+                "once": true,
+                "any_turn": true,
                 "spend_as": "AnyType"
               }
             }

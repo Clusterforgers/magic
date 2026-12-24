@@ -14,14 +14,10 @@
               {
                 "AddMana": {
                   "mana": { "Fixed": ["Blue"] },
-                  "only": [
-                    {
-                      "When": {
-                        "spell": { "types": ["Creature"], "subtypes": ["Dragon"] },
-                        "effects": [{ "Scry": { "count": 2 } }]
-                      }
-                    }
-                  ]
+                  "when_spent": {
+                    "spell": { "types": ["Creature"], "subtypes": ["Dragon"] },
+                    "effects": [{ "Scry": { "count": 2 } }]
+                  }
                 }
               }
             ]

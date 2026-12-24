@@ -122,13 +122,17 @@ pub(crate) fn r114_run_bound(
     }
 }
 
+/// The names a shield fixed as it began, with what each stands for.
+type Mp3Bound<'a> = &'a [(String, Vec<crate::choose::Target>)];
+
 /// The events of `effects` that a replacement effect of `source` runs in place of the event `cause` describes: the
 /// effects read its player or object (`Triggering`), its amount and the source of its damage (`Dealer`).
 ///
 /// A question is asked of the player the effect names, the controller of the replacement by default (CR 614.1, 616):
 /// `answer` gives the answers so far in order, and the first question left without one comes back as `Inline::Ask`.
 /// `replace` passes the draws of a step through the other replacement effects before the steps after it run (CR 614.6).
-/// `entering` is the card an "as enters" replacement runs for and the permanent it becomes (`Scope::r614_enters`).
+/// `entering` is the card an "as enters" replacement runs for and the permanent it becomes (`Scope::r614_enters`), and
+/// `bound` what a shield fixed as it began.
 pub(crate) fn w5d_run_instead(
     state: &GameState,
     (player, source): (PlayerId, ObjectRef),
@@ -136,7 +140,7 @@ pub(crate) fn w5d_run_instead(
     effects: &[Effect],
     answer: Answers<'_>,
     replace: Option<R114Replace<'_>>,
-    entering: Option<(ObjectRef, ObjectRef)>,
+    (entering, bound): (Option<(ObjectRef, ObjectRef)>, Mp3Bound<'_>),
 ) -> Result<Inline, ResolveError> {
     let base = Base::Instead {
         state,
@@ -150,11 +154,28 @@ pub(crate) fn w5d_run_instead(
         source.id,
         effects,
         answer,
-        (None, &[]),
+        (None, bound),
         replace,
         true,
     )
     .map(|(ran, _)| ran)
+}
+
+/// The events of the `effects` a triggered mana ability has besides its mana, run on the spot for its controller with the
+/// tap that triggered it as its cause (CR 605.4a).
+pub(crate) fn mp3_run_triggered(
+    state: &GameState,
+    by: (PlayerId, ObjectRef),
+    cause: &Cause,
+    effects: &[Effect],
+) -> Result<Vec<Event>, ResolveError> {
+    match r370_run_instead_bound(state, by, cause, effects, &[], &mut || None)? {
+        Inline::Events(events) => Ok(events),
+        Inline::Declined => Ok(Vec::new()),
+        Inline::Ask(_) | Inline::R115Continue { .. } => Err(ResolveError::Invalid(
+            "a triggered mana ability asked a question".into(),
+        )),
+    }
 }
 
 /// `w5d_run_instead` with names bound before the first step: the targets a damage shield fixed as it began.

@@ -31,29 +31,43 @@
                         {
                           "RepeatEach": {
                             "over": { "Target": 0 },
-                            "as": "opp",
+                            "as": "each",
                             "effects": [
                               {
-                                "Sacrifice": {
-                                  "who": { "Bound": "opp" },
-                                  "filter": [
-                                    { "Type": "Creature" },
-                                    {
-                                      "GreatestAmong": {
-                                        "stat": "Power",
-                                        "group": [
-                                          { "Type": "Creature" },
-                                          { "ControlledBy": { "Bound": "opp" } }
-                                        ]
+                                "Choose": {
+                                  "who": { "Bound": "each" },
+                                  "from": {
+                                    "Each": [
+                                      { "Type": "Creature" },
+                                      { "ControlledBy": { "Bound": "each" } },
+                                      {
+                                        "GreatestAmong": {
+                                          "stat": "Power",
+                                          "group": [
+                                            { "Type": "Creature" },
+                                            { "ControlledBy": { "Bound": "each" } }
+                                          ]
+                                        }
                                       }
-                                    }
-                                  ]
+                                    ]
+                                  },
+                                  "as": "pick"
                                 }
                               },
-                              { "LoseLife": { "who": { "Bound": "opp" }, "amount": 3 } }
+                              {
+                                "Bind": { "what": { "Bound": "pick" }, "as": "picks", "adds": true }
+                              }
                             ]
                           }
-                        }
+                        },
+                        {
+                          "Sacrifice": {
+                            "who": "EachPlayer",
+                            "filter": [{ "Is": { "Bound": "picks" } }],
+                            "count": { "Count": [{ "Is": { "Bound": "picks" } }] }
+                          }
+                        },
+                        { "LoseLife": { "who": { "Target": 0 }, "amount": 3 } }
                       ]
                     },
                     {

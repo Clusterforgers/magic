@@ -49,6 +49,7 @@ pub(super) fn ep26_next_spell_text(effect: &crate::effect::Effect) -> Option<Str
     let crate::effect::Effect::Rule {
         rule:
             GameRule::NextSpell {
+                who: crate::refs::Ref::You,
                 what,
                 benefit: SpellBenefit::Uncounterable,
             },

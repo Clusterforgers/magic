@@ -24,7 +24,7 @@
                 "Shield": {
                   "when": { "Damage": { "to": "You", "source": [{ "Is": { "Bound": "source" } }] } },
                   "by": {
-                    "InsteadNext": [
+                    "PreventNextAnd": [
                       {
                         "DealDamage": {
                           "to": { "ControllerOf": { "Bound": "source" } },

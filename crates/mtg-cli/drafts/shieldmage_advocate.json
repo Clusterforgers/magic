@@ -16,7 +16,16 @@
             ],
             "effects": [
               { "Move": { "what": { "Target": 0 }, "to": "Hand" } },
-              { "Choose": { "from": { "Each": [] }, "as": "source" } },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      { "AnyOf": [{ "In": "Battlefield" }, { "In": "Stack" }, { "In": "Command" }] }
+                    ]
+                  },
+                  "as": "source"
+                }
+              },
               {
                 "Shield": {
                   "when": {

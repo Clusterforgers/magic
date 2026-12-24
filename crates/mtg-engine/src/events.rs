@@ -1545,6 +1545,11 @@ pub enum Event {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CoinSide>>", optional))]
         coins: Vec<CoinSide>,
+        /// Nobody called the coin, since the effect asks only which side came up: the flip is neither won nor lost
+        /// (CR 705.2), and `won` says that the side is heads.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+        uncalled: bool,
     },
     /// A player proliferated (CR 701.34): the counters it gave are the `CountersChanged` events that follow it.
     Proliferated {
@@ -1881,6 +1886,19 @@ pub enum ResolutionOutcome {
     Countered,
     /// Its intervening "if" was no longer true as it resolved, so it did nothing (CR 603.4).
     Lapsed,
+}
+
+impl ResolutionOutcome {
+    /// Why a spell that did not resolve leaves the stack: it was countered, or it went unresolved with no legal target
+    /// left, which counters nothing (CR 608.2b).
+    pub const fn move_cause(self) -> ZoneCause {
+        match self {
+            ResolutionOutcome::Countered => ZoneCause::Countered,
+            ResolutionOutcome::Resolved
+            | ResolutionOutcome::Fizzled
+            | ResolutionOutcome::Lapsed => ZoneCause::Moved,
+        }
+    }
 }
 
 /// Why an object moved from one zone to another.

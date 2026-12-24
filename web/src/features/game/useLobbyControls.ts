@@ -11,6 +11,7 @@ export type LobbyApi = Pick<
   Api,
   | 'closeGame'
   | 'leaveGame'
+  | 'hostInvites'
   | 'releaseSeat'
   | 'setVisibility'
   | 'setTeams'

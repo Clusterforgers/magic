@@ -404,11 +404,18 @@ impl Scope<'_> {
     }
 
     fn fe1a_targeted_by(&self, named: &Ref, reference: ObjectRef) -> Result<bool, ResolveError> {
+        let left = &self.state.tallies.left_spells;
         Ok(self.objects(named)?.into_iter().any(|source| {
+            // A spell that has left the stack is read as it last was there (CR 608.2h).
             self.state
                 .object(source.id)
                 .filter(|object| object.counter() == source.counter && object.zone() == Zone::Stack)
-                .is_some_and(|object| object.choices().targeted_objects().contains(&reference))
+                .map(crate::object::GameObject::choices)
+                .or_else(|| {
+                    let kept = left.iter().rev().find(|kept| kept.of == source);
+                    kept.map(|kept| &kept.choices)
+                })
+                .is_some_and(|choices| choices.targeted_objects().contains(&reference))
         }))
     }
 

@@ -1,0 +1,150 @@
+601	bandits_talent	right		
+602	benthic_anomaly	edge	keeps the creature types of the thing it was	fixed
+603	scroll_of_fate	wrong	a card manifested from the hand is no manifest: it can never be turned up for its mana cost	fixed, Verified
+604	zodiark_umbral_god	edge	players sacrifice one after another	fixed
+605	blast_furnace_hellkite	right		
+606	fractured_identity	right		
+607	thundering_raiju	right		
+608	realmbreaker_the_invasion_tree	right		
+609	bitter_work	right		
+610	tail_swipe	right		
+611	chandra_hopes_beacon	right		
+612	tifas_limit_break	right		
+613	shuri_wakandan_inventor	right		
+614	summon_valefor	right		
+615	the_gitrog_ravenous_ride	right		
+616	notorious_throng	edge	the tokens enter one opponent at a time	fixed
+617	syr_vondam_sunstar_exemplar	right		
+620	clockspinning	right		
+621	tavern_brawler	right		
+622	hordewing_skaab	right		
+623	consuming_tide	right		
+624	norman_osborn_green_goblin	right		
+625	gargos_vicious_watcher	right		
+626	moonmist	right		Verified
+627	gilgamesh_master_at_arms	right		
+628	urban_retreat	right		
+629	birthing_ritual	right		
+630	luxior_giadas_gift	wrong	can not equip a planeswalker; one made a creature has no power and toughness and dies	fixed
+631	fevered_visions	right		
+632	dazzling_denial	right		
+633	canopy_cover	right		Verified
+634	maximum_carnage	wrong	creatures that arrive later neither must attack nor are goaded	fixed
+635	cauldron_of_souls	right		
+636	villainous_wrath	right		
+637	uchuulon	right		
+638	ao_the_dawn_sky	wrong	each card is held to mana value 4 instead of the total	fixed
+639	vicious_rumors	right		
+640	cosmic_cube	right		
+641	snort	edge	the discarding players are damaged one after another	fixed
+642	captain_nghathrod	right		
+643	shadowgrange_archfiend	edge	players sacrifice one after another	fixed
+644	jackdaw_savior	right		
+645	umbra_mystic	right		
+646	merry_esquire_of_rohan	right		
+647	phial_of_galadriel	right		
+648	kitesail_larcenist	edge	the permanent keeps its other artifact types	left
+649	ob_nixilis_captive_kingpin	right		
+650	descendants_fury	edge	a changeling shares no creature type	fixed
+651	creative_technique	right		
+652	deeproot_pilgrimage	right		
+653	garnet_princess_of_alexandria	right		
+654	lozhan_dragons_legacy	right		
+655	urabrask_heretic_praetor	right		
+656	senu_keen_eyed_protector	right		
+657	tasha_the_witch_queen	right		
+659	guff_rewrites_history	right		
+660	liliana_heretical_healer_liliana_defiant_necromancer	right		
+661	avatar_roku_firebender	right		
+662	purphoros_bronze_blooded	right		
+663	remand	edge	the replacement stays when the counter fails	left
+664	seance_board	right		
+665	celes_rune_knight	right		
+666	yorion_sky_nomad	right		
+667	sokrates_athenian_teacher	right		
+668	prishes_wanderings	right		
+669	savvy_trader	right		
+670	mechtitan_core	wrong	the exiled cards never come back	fixed
+671	wojek_investigator	right		
+672	neriv_heart_of_the_storm	right		
+673	skemfar_shadowsage	right		
+674	serpent_of_yawning_depths	right		Verified
+675	summon_good_king_mog_xii	right		
+676	sunken_palace	wrong	the mana can not be tied to an activated ability	left
+677	olorins_searing_light	edge	players exile one after another	fixed
+678	ugins_mastery	edge	the condition is read as the ability resolves instead of as it triggers	fixed
+679	kiora_bests_the_sea_god	right		
+680	angelic_skirmisher	right		
+681	triple_triad	wrong	the cards that may be cast are read again after each cast	fixed
+682	pyre_of_heroes	edge	a changeling shares no creature type	fixed
+683	marisi_breaker_of_the_coil	right		
+684	death_kiss	right		
+685	everything_comes_to_dust	right		
+686	bonus_round	right		
+687	shanid_sleepers_scourge	right		
+689	flood_of_tears	right		
+690	finneas_ace_archer	right		
+691	the_boulder_ready_to_rumble	right		
+692	winota_joiner_of_forces	right		
+693	faramir_prince_of_ithilien	wrong	an attacker that has left combat no longer attacked you	fixed
+694	the_raven_man	right		
+695	titan_of_littjara	edge	a changeling shares no creature type	fixed
+696	jolene_the_plunder_queen	right		
+697	star_compass	right		
+698	slip_on_the_ring	right		
+699	gyome_master_chef	right		
+700	haunted_one	edge	a commander without a creature type gets nothing; a changeling shares none	fixed
+701	sylvan_offering	right		
+702	twinflame_travelers	right		
+703	secret_arcade_dusty_parlor	wrong	permanent spells never become enchantments	fixed
+704	breeches_brazen_plunderer	right		
+705	possibility_storm	edge	a spell that is gone shares no type	fixed
+706	shadow_of_mortality	right		
+707	lady_octopus_inspired_inventor	right		
+708	platinum_emperion	right		
+709	paladin_class	right		
+710	trenzalore_clocktower	right		
+711	kellan_inquisitive_prodigy_tail_the_suspect	right		
+712	hateful_eidolon	wrong	no Aura is counted, they have left with the creature	fixed
+713	coiling_rebirth	right		
+714	faerie_artisans	right		
+715	theater_of_horrors	right		
+716	combat_calligrapher	right		
+717	reluctant_role_model	right		
+718	containment_priest	wrong	nothing is exiled: the replacement reaches no entering	fixed
+719	reflector_mage	wrong	the name is not banned once the creature has left	fixed
+720	clouds_limit_break	right		
+721	captain_howler_sea_scourge	right		
+722	the_wanderer	right		
+723	kellan_the_kid	edge	a card that is not cast may not be put onto the battlefield	fixed
+724	grave_betrayal	right		
+725	long_term_plans	right		
+726	sword_of_once_and_future	right		
+727	wondrous_crucible	right		
+728	norin_the_wary	right		
+729	sorin_lord_of_innistrad	right		
+730	fade_from_history	right		
+731	treasure_chest	right		
+733	nemata_primeval_warden	edge	the token is made inside the replacement	left
+734	monk_gyatso	right		
+736	ravenous_tyrannosaurus	right		
+737	shredder_shadow_master	edge	the tokens enter one opponent at a time, each with a sacrifice of its own	fixed
+738	the_bath_song	right		
+739	rockalanche	right		
+740	tinybones_trinket_thief	right		
+741	contest_of_claws	right		
+742	toph_greatest_earthbender	right		
+743	astor_bearer_of_blades	right		
+744	elenda_saint_of_dusk	right		
+745	zara_renegade_recruiter	wrong	the creature attacks a player of your choice; "or a planeswalker they control" is missing	fixed in part
+746	cyber_conversion	edge	the types stay after it is turned face up	fixed
+747	cut_down	right		
+748	gideons_sacrifice	right		
+749	shelob_child_of_ungoliant	wrong	a Spider that has left the battlefield no longer counts as having dealt damage	fixed
+750	god_eternal_rhonas	right		
+751	verdant_command	edge	any activated ability of a planeswalker is a legal target, not only a loyalty ability	left
+752	doomsday	right		
+753	toby_beastie_befriender	right		
+754	cadric_soul_kindler	edge	haste is a copiable value of the token	fixed, Verified
+755	entropic_battlecruiser	edge	the opponents discard and lose life one after another	fixed
+756	cache_grab	right		

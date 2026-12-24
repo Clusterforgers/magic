@@ -399,10 +399,10 @@ pub(crate) fn r110_seat_of(player: mtg_core::ids::PlayerId) -> Option<u8> {
     u8::try_from(player.index()).ok()
 }
 
-/// The keyword with the colour, creature type or land type the source chose as it entered written into a protection
+/// The keyword with the colour, creature type, land type or card name the source chose as it entered written into a protection
 /// quality or a landwalk: the holder of a granted keyword (an Aura's host, a creature of a lord) made no choice, so "the
 /// chosen color" is fixed by the source that grants it.
-fn chosen_in(scope: &Scope<'_>, keyword: &Keyword) -> Keyword {
+pub(crate) fn chosen_in(scope: &Scope<'_>, keyword: &Keyword) -> Keyword {
     let Some(chosen) = scope.entered_choice() else {
         return keyword.clone();
     };
@@ -415,6 +415,7 @@ fn chosen_in(scope: &Scope<'_>, keyword: &Keyword) -> Keyword {
             | Chosen::R6700PlaneswalkerType(subtype),
         ) => Pred::Subtype(subtype.clone()),
         (Pred::ChosenSubtype, Chosen::CardType(kind)) => Pred::Type(*kind),
+        (Pred::ChosenName, Chosen::Name(name)) => Pred::Named(name.clone()),
         (Pred::ControlledBy(Ref::Chosen), Chosen::Player(player)) => r110_seat_of(*player)
             .map_or_else(
                 || pred.clone(),

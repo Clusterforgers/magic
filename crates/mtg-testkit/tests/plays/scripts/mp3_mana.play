@@ -1,0 +1,311 @@
+=== Mirari's Wake adds one of a type the land made, for its controller's own lands; two add twice; no stack
+players 4
+bf 0 Mirari's Wake; Forest; Ancient Tomb; Llanowar Elves
+bf 1 Forest
+do
+mana Forest
+pool 0 GG
+stack 0
+mana Llanowar Elves
+pool 0 GGG
+mana Ancient Tomb
+life 0 18
+pool 0 GGGCCC
+pass
+mana Forest
+pool 1 G
+=== Mana Flare is for every player and the mana goes to the one who tapped
+players 4
+bf 0 Mana Flare*2
+bf 1 Island
+do
+pass
+mana Island
+pool 1 UUU
+pool 0 -
+=== Mana Reflection doubles any permanent's mana and not the mana of a trigger
+players 4
+bf 0 Mana Reflection; Mirari's Wake; Forest; Sol Ring; Llanowar Elves
+bf 1 Forest
+do
+mana Forest
+pool 0 GGG
+mana Sol Ring
+pool 0 GGGCCCC
+mana Llanowar Elves
+pool 0 GGGGGCCCC
+pass
+mana Forest
+pool 1 G
+=== Nyxbloom Ancient and Mana Reflection make six
+players 4
+bf 0 Mana Reflection; Nyxbloom Ancient; Forest
+do
+mana Forest
+pool 0 GGGGGG
+=== Contamination makes one black of any land's mana, and the Wake adds a black
+players 4
+bf 0 Mirari's Wake; Ancient Tomb; Sol Ring
+bf 1 Contamination; Forest
+do
+mana Ancient Tomb
+pool 0 BB
+life 0 18
+mana Sol Ring
+pool 0 BBCC
+=== Infernal Darkness changes the type and keeps the amount
+players 4
+bf 0 Ancient Tomb; Forest
+bf 1 Infernal Darkness
+do
+mana Ancient Tomb
+pool 0 BB
+mana Forest
+pool 0 BBB
+=== Contamination and Mana Reflection: the one who would get the mana chooses the order
+players 4
+bf 0 Mana Reflection; Forest
+bf 1 Contamination
+do
+mana Forest#1
+pool 0 BB
+=== Contamination and Mana Reflection, the other order
+players 4
+bf 0 Mana Reflection; Forest
+bf 1 Contamination
+do
+mana Forest#0
+pool 0 B
+refuse mana Forest#2
+=== Damping Sphere: two mana of a land become one colorless, one stays, an artifact is no land
+players 4
+bf 0 Ancient Tomb; Forest; Sol Ring; Damping Sphere
+do
+mana Ancient Tomb
+pool 0 C
+mana Forest
+pool 0 GC
+mana Sol Ring
+pool 0 GCCC
+=== Damping Sphere: every other spell of that player this turn costs one more
+players 4
+bf 0 Mountain*6; Damping Sphere
+bf 1 Mountain
+hand 0 Shock*3
+hand 1 Shock
+do
+cast Shock > p2
+taps 0 1
+settle
+cast Shock > p2
+taps 0 3
+settle
+cast Shock > p2
+taps 0 6
+settle
+life 2 14
+pass
+cast Shock > p2
+taps 1 1
+=== Wild Growth on another's land adds to the land's controller
+players 4
+bf 0 Forest
+bf 1 Wild Growth !a0.0; Overgrowth !a0.0
+do
+mana Forest
+pool 0 GGGG
+pool 1 -
+=== Utopia Sprawl adds the color chosen
+players 4
+bf 0 Llanowar Elves; Forest; Mirari's Wake
+hand 0 Utopia Sprawl
+do
+mana Llanowar Elves
+cast Utopia Sprawl > Forest
+resolve
+opt Blue
+mana Forest
+pool 0 UGG
+=== High Tide cast twice adds twice, for every player and Islands alone
+players 4
+bf 0 Island*3; Mountain
+bf 1 Island
+hand 0 High Tide*2
+do
+cast High Tide
+settle
+cast High Tide
+settle
+mana Mountain
+pool 0 UR
+pass
+mana Island
+pool 1 UUU
+=== Caged Sun adds for a land's ability alone, and only the color chosen
+players 4
+bf 0 Forest*8; Island; Llanowar Elves
+hand 0 Caged Sun
+do
+cast Caged Sun
+resolve
+opt Green
+mana Forest
+pool 0 GG
+mana Llanowar Elves
+pool 0 GGG
+mana Island
+pool 0 UGGG
+=== Overabundance: mana and damage by one mana ability, with no stack
+players 4
+bf 0 Forest
+bf 1 Overabundance
+do
+mana Forest
+pool 0 GG
+stack 0
+life 0 19
+=== Manabarbs is no mana ability: its damage waits on the stack
+players 4
+bf 0 Forest
+bf 1 Manabarbs
+do
+mana Forest
+pool 0 G
+life 0 20
+stack 1
+settle
+life 0 19
+=== Vorinclex: an opponent's tapped land stays tapped in the next untap step only
+players 2
+bf 0 Forest; Vorinclex, Voice of Hunger
+bf 1 Island*2
+lib 0 Forest*5
+lib 1 Forest*5
+do
+mana Forest
+pool 0 GG
+pass
+mana Island~1
+settle
+until 2.Upkeep
+tapped Island~1
+until 4.Upkeep
+untapped Island~1
+=== Kinnan and Leyline of Abundance on a creature; Kinnan on a Treasure is a type it made
+players 4
+bf 0 Kinnan, Bonder Prodigy; Leyline of Abundance; Llanowar Elves; Sol Ring; Forest
+do
+mana Llanowar Elves
+pool 0 GGG
+mana Sol Ring
+pool 0 GGGCCC
+mana Forest
+pool 0 GGGGCCC
+=== Fetid Heath filters one white or black into two
+players 4
+bf 0 Fetid Heath; Plains
+do
+mana Plains
+mana Fetid Heath for W
+pool 0 WW
+=== Doubling Cube doubles each type unspent
+players 4
+bf 0 Doubling Cube; Forest*2; Island; Sol Ring; Mountain
+do
+mana Forest~1
+mana Forest~1
+mana Island
+mana Mountain
+mana Sol Ring
+act Doubling Cube
+pool 0 GGCCCC
+=== Reflecting Pool and Exotic Orchard read what the lands could make
+players 4
+bf 0 Reflecting Pool; Forest; Exotic Orchard
+bf 1 Island
+do
+mana Reflecting Pool for G
+pool 0 G
+refuse mana Reflecting Pool for R
+mana Exotic Orchard
+pool 0 UG
+=== Kruphix keeps mana as colorless, Upwelling keeps it as it is, the others lose it
+players 4
+bf 0 Kruphix, God of Horizons; Forest
+bf 1 Forest
+do
+mana Forest
+until Begin
+pool 0 C
+until End
+pool 0 C
+=== Kruphix and Omnath together: green mana is not lost, so nothing becomes colorless
+players 4
+bf 0 Kruphix, God of Horizons; Forest; Island; Omnath, Locus of Mana
+do
+mana Forest
+mana Island
+pt Omnath, Locus of Mana 2/2
+until Begin
+pool 0 GC
+pt Omnath, Locus of Mana 2/2
+=== Upwelling keeps all mana of every player
+players 4
+bf 1 Upwelling
+bf 0 Forest
+do
+mana Forest
+until EndC
+pool 0 G
+=== Yurlok makes a player lose life for the mana lost
+players 4
+bf 0 Yurlok of Scorch Thrash; Forest
+do
+mana Forest
+act Yurlok of Scorch Thrash
+until Begin
+life 0 17
+life 1 17
+life 3 17
+=== Mirari's Wake on a land that made two types gives the choice of one of them, and nothing else
+players 4
+bf 0 Mirari's Wake; Simic Growth Chamber
+do
+refuse mana Simic Growth Chamber#2
+mana Simic Growth Chamber#1
+pool 0 UGG
+=== Barbflare Gremlin, tapped: mana, and the land deals the damage; untapped nothing
+players 4
+bf 0 Barbflare Gremlin !t; Forest
+bf 1 Barbflare Gremlin; Forest
+do
+mana Forest
+pool 0 GG
+life 0 19
+pass
+mana Forest
+pool 1 GG
+life 1 19
+=== Winter's Night: one more mana and the land stays tapped once
+players 2
+bf 0 Winter's Night; Snow-Covered Forest; Forest
+lib 0 Forest*5
+lib 1 Forest*5
+do
+mana Snow-Covered Forest
+pool 0 GG
+mana Forest
+pool 0 GGG
+until 3.Upkeep
+tapped Snow-Covered Forest
+untapped Forest
+until 5.Upkeep
+untapped Snow-Covered Forest
+=== Overabundance pays for a spell and the damage comes with the payment
+players 4
+bf 0 Forest; Overabundance
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+life 0 19
+settle

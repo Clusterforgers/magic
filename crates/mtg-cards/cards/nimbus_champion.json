@@ -32,7 +32,7 @@
                                       "to": {
                                         "Count": [
                                           { "Subtype": "Warrior" },
-                                          { "ControlledBy": "You" }
+                                          { "ControlledBy": "YourTeam" }
                                         ]
                                       }
                                     }

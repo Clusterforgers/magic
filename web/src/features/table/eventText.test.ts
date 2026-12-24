@@ -769,6 +769,23 @@ const MORE: [Event, string][] = [
     'Bo calls tails and flips two coins: heads and heads; Bo keeps heads and loses the flip',
   ],
   [
+    { CoinFlipped: { player: 1, won: false, call: 'Heads', side: 'Tails', uncalled: true } },
+    'Bo flips a coin: tails',
+  ],
+  [
+    {
+      CoinFlipped: {
+        player: 1,
+        won: true,
+        call: 'Heads',
+        side: 'Heads',
+        coins: ['Tails', 'Heads'],
+        uncalled: true,
+      },
+    },
+    'Bo flips two coins: tails and heads; Bo keeps heads',
+  ],
+  [
     {
       CoinFlipped: {
         player: 1,

@@ -10,31 +10,8 @@
         {
           "Spell": {
             "effects": [
-              { "Let": { "as": "fewest", "amount": { "LowestHand": "EachPlayer" } } },
-              {
-                "RepeatEach": {
-                  "over": "EachPlayer",
-                  "as": "player",
-                  "effects": [
-                    {
-                      "Choose": {
-                        "who": { "Bound": "player" },
-                        "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }] },
-                        "count": { "min": { "Bound": "fewest" }, "max": { "Bound": "fewest" } },
-                        "as": "kept",
-                        "rest_as": "rest"
-                      }
-                    },
-                    {
-                      "Discard": {
-                        "who": { "Bound": "player" },
-                        "count": { "Count": [{ "Is": { "Bound": "rest" } }] },
-                        "filter": [{ "Is": { "Bound": "rest" } }]
-                      }
-                    }
-                  ]
-                }
-              }
+              { "Balance": { "what": { "Permanents": [] } } },
+              { "Balance": { "what": "Hand" } }
             ]
           }
         }

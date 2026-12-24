@@ -77,7 +77,8 @@ fn sentence(before: &Effect, last: &Effect) -> Option<String> {
                 }
             ) =>
         {
-            let [Pred::Type(kind)] = selector.0.as_slice() else {
+            // Prevented damage is not dealt: the rules have to ask for it.
+            let [Pred::Type(kind), Pred::DamagedBy(Ref::This)] = selector.0.as_slice() else {
                 return None;
             };
             let [
