@@ -27,7 +27,7 @@ use crate::error::EngineError;
 use crate::events::Event;
 use crate::fold::invalid;
 use crate::hash::stable_hash;
-use crate::object::{GameObject, ObjectKind, PermanentState};
+use crate::object::{GameObject, ObjectKind, ObjectRef, PermanentState};
 use crate::state::GameState;
 use crate::zones::{Placement, Zone};
 
@@ -40,6 +40,10 @@ pub struct Component {
     kind: ObjectKind,
     counter: u32,
     over: bool,
+    /// The values the card has in place of its own: those of the melded card once another card merged with it.
+    shown: Option<Arc<CardDefinition>>,
+    /// Whether it is the partner of a melded card, which adds nothing of its own to the permanent (CR 712.4).
+    partner: bool,
 }
 
 impl Component {
@@ -52,6 +56,8 @@ impl Component {
             kind: object.kind,
             counter: object.counter,
             over,
+            shown: None,
+            partner: false,
         }
     }
 
@@ -60,8 +66,13 @@ impl Component {
         self.id
     }
 
-    /// The card with the face it is in use as.
+    /// What the card is in the permanent: the melded card's values once it melded, else its own.
     pub fn card(&self) -> &CardDefinition {
+        self.shown.as_deref().unwrap_or_else(|| self.printed())
+    }
+
+    /// The card with the face it is in use as.
+    pub(crate) fn printed(&self) -> &CardDefinition {
         match self.face {
             Some(face) => self.definition.face(face),
             None => &self.definition,
@@ -122,6 +133,10 @@ impl Merged {
     /// The melded permanent of the card `first` and its partner `with`, with the characteristics of `melded`.
     fn melded(first: Component, with: Component, melded: Arc<CardDefinition>) -> Self {
         let definition = Arc::new(melded.copiable());
+        let with = Component {
+            partner: true,
+            ..with
+        };
         Merged {
             fingerprint: stable_hash(&*definition),
             components: vec![first, with],
@@ -136,29 +151,29 @@ impl Merged {
         self.melded.is_some()
     }
 
-    /// The card whose values are the permanent's copiable values: the melded card, else the topmost card (CR 707.2,
-    /// 729.2a).
+    /// The card whose values are the permanent's copiable values: the melded card, else the topmost card with the abilities
+    /// of every card, since the merge is a copiable effect (CR 613.2a, 702.140d, 729.2a).
     pub fn copiable_card(&self) -> &CardDefinition {
         match &self.melded {
             Some(melded) => melded,
-            None => self.top().card(),
+            None => &self.definition,
         }
     }
 
     /// The mana value of a melded permanent: the total of its front faces' (CR 712.8); none for a mutated one.
     pub fn melded_mana_value(&self) -> Option<u32> {
-        self.melded.as_ref()?;
-        Some(
-            self.components
-                .iter()
-                .map(|card| card.card().mana_value())
-                .sum(),
-        )
+        let first = self.components.first()?;
+        let partner = self.components.iter().find(|card| card.partner)?;
+        (self.top().id == first.id)
+            .then(|| first.printed().mana_value() + partner.printed().mana_value())
     }
 
     /// The permanent with `card` merged in, on top of the others or under them.
     fn with(&self, card: Component) -> Self {
         let mut components = self.components.clone();
+        if let (Some(melded), Some(first)) = (&self.melded, components.first_mut()) {
+            first.shown = Some(Arc::clone(melded));
+        }
         components.push(card);
         Merged::of(components)
     }
@@ -191,24 +206,18 @@ impl Merged {
         if self.is_melded() {
             return 0;
         }
-        u32::try_from(self.others().len()).unwrap_or(u32::MAX)
+        let mutated = self.others().iter().filter(|card| !card.partner);
+        u32::try_from(mutated.count()).unwrap_or(u32::MAX)
     }
 
-    /// What the permanent is under a copy effect that gives the copiable values `copy`: they stand in the place of the
-    /// topmost card's, and the abilities of the other cards stay (CR 729.2c).
-    pub(crate) fn under_copy(&self, copy: &CardDefinition) -> CardDefinition {
-        // A melded permanent has no abilities of its cards beside the melded card's.
-        if self.is_melded() {
-            return copy.clone();
+    /// What the permanent is while its card `card` has the copiable values `copy`: a copy effect that began before another
+    /// card merged with the permanent gives them to the card that was on top then (CR 613.7, 729.2a).
+    pub(crate) fn with_copied(&self, card: ObjectId, copy: &Arc<CardDefinition>) -> CardDefinition {
+        let mut components = self.components.clone();
+        if let Some(card) = components.iter_mut().find(|part| part.id == card) {
+            card.shown = Some(Arc::clone(copy));
         }
-        let top = self
-            .components
-            .iter()
-            .rposition(|card| card.over)
-            .unwrap_or(0);
-        let cards = self.components.iter().enumerate();
-        copy.clone()
-            .with_abilities_of(cards.map(|(at, card)| if at == top { copy } else { card.card() }))
+        derive(&components)
     }
 
     /// The ids of the cards other than the one the permanent was that become objects of their own when it leaves the
@@ -270,10 +279,12 @@ fn top_of(components: &[Component]) -> &Component {
 
 /// What the permanent is: the topmost card's characteristics and every card's abilities (CR 729.2a, 702.140d).
 fn derive(components: &[Component]) -> CardDefinition {
-    top_of(components)
-        .card()
-        .copiable()
-        .with_abilities_of(components.iter().map(Component::card))
+    top_of(components).card().copiable().with_abilities_of(
+        components
+            .iter()
+            .filter(|card| !card.partner)
+            .map(Component::card),
+    )
 }
 
 /// The target of a creature spell cast for its mutate cost: a non-Human creature with the same owner (CR 702.140a).
@@ -353,8 +364,9 @@ pub(crate) fn answer(state: &GameState, options: &YesNoOptions, choice: YesNoCho
     }])
 }
 
-/// Folds `Mutated`: the spell leaves the stack and its card joins the permanent, which lies face up from now on
-/// (CR 729.2).
+/// Folds `Mutated`: the spell leaves the stack and its card joins the permanent, which lies face up from now on when the
+/// card is on top of it (CR 729.2). The merge comes after a copy effect the permanent is under, which gives its values
+/// to the card that was on top and no longer to the permanent (CR 613.7, 729.2a).
 pub(crate) fn fold(
     state: &mut GameState,
     permanent: ObjectId,
@@ -382,12 +394,15 @@ pub(crate) fn fold(
     let Some(held) = host.permanent.as_mut() else {
         return Err(invalid(format!("{permanent:?} is no permanent")));
     };
+    let on_top = start.top().id;
     let merged = start.with(added);
     if let Some(copy) = held.copy.as_mut() {
-        copy.over(Some(&merged));
+        copy.over(&merged, on_top);
     }
     held.merged = Some(merged);
-    host.face_down = None;
+    if over {
+        host.face_down = None;
+    }
     crate::fold::priority_to_active(state);
     Ok(())
 }
@@ -437,6 +452,24 @@ pub(crate) fn cards_apart(object: &GameObject) -> Vec<ObjectId> {
         .map_or_else(Vec::new, |merged| merged.apart().collect())
 }
 
+/// The cards that leave with `object` as the objects they become in the next zone (CR 400.7, 729.3).
+pub(crate) fn become_apart(object: &GameObject) -> Vec<ObjectRef> {
+    object
+        .permanent()
+        .and_then(PermanentState::merged)
+        .map_or_else(Vec::new, |merged| {
+            merged
+                .others()
+                .iter()
+                .filter(|card| !card.is_token())
+                .map(|card| ObjectRef {
+                    id: card.id,
+                    counter: card.counter + 1,
+                })
+                .collect()
+        })
+}
+
 /// The commander cards of `object` with their zone-change counters when it is a merged permanent (the card it was among
 /// them), else none.
 pub(crate) fn commander_cards(state: &GameState, object: &GameObject) -> Vec<(ObjectId, u32)> {
@@ -462,7 +495,7 @@ pub(crate) fn card_name(object: &GameObject, card: ObjectId) -> Option<&str> {
         .components
         .iter()
         .find(|part| part.id == card)
-        .map(|part| part.card().name.as_str())
+        .map(|part| part.printed().name.as_str())
 }
 
 /// Folds `Event::CardParted`: the card `card` of the merged permanent `permanent` goes to `to` when the permanent leaves.

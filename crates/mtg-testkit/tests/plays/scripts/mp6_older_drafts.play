@@ -1,0 +1,273 @@
+=== exploit: what Profaner returns is less tough than the creature exploited last was
+players 4
+bf 0 Island*4; Grizzly Bears !p1
+bf 1 Memnite; Fleecemane Lion; Grizzly Bears
+hand 0 Profaner of the Dead
+do
+cast Profaner of the Dead
+settle
+y
+cards Grizzly Bears
+settle
+count 1 Memnite 0
+count 1 Grizzly Bears 0
+count 1 Fleecemane Lion 1
+=== exploit: with no creature but itself, a player may decline
+players 4
+bf 0 Swamp*2
+hand 0 Mindleech Ghoul
+hand 1 Forest*2
+do
+cast Mindleech Ghoul
+settle
+n
+settle
+count 0 Mindleech Ghoul 1
+size hand 1 2
+=== outlast given by Arcus Acolyte: gone with the first counter
+players 4
+bf 0 Arcus Acolyte; Memnite; Plains*4
+do
+act Memnite
+settle
+pt Memnite 2/2
+refuse act Memnite
+act Arcus Acolyte
+settle
+pt Arcus Acolyte 3/3
+=== outlast given by Arcus Acolyte who dies in answer: the counter is still put
+players 4
+bf 0 Arcus Acolyte; Memnite; Plains*4; Mountain
+hand 0 Lightning Bolt
+do
+act Memnite
+cast Lightning Bolt > Arcus Acolyte
+settle
+pt Memnite 2/2
+=== Herald of Anafenza: the Warrior comes first, the copy of the outlast makes none
+players 4
+bf 0 Herald of Anafenza; Plains*3; Island*2; Strionic Resonator; Rings of Brighthearth
+do
+act Herald of Anafenza
+order 0,1
+settle
+y
+settle
+on Herald of Anafenza +1/+1 2
+count 0 Warrior 1
+=== melee: Custodi Soulcaller counts players attacked, not planeswalkers
+players 4
+bf 0 Custodi Soulcaller; Memnite; Ornithopter
+gy 0 Grizzly Bears; Fleecemane Lion
+do
+until Att
+attack Custodi Soulcaller>1; Memnite>2; Ornithopter>2
+order 0,1
+target Fleecemane Lion
+settle
+pt Custodi Soulcaller 3/4
+count 0 Fleecemane Lion 1
+=== jump-start of Risk Factor: exiled, and the target chooses again
+players 4
+bf 0 Mountain*6
+hand 0 Risk Factor; Forest
+lib 0 Memnite*9
+do
+cast Risk Factor > p1
+settle
+y
+settle
+life 1 16
+cast gy:Risk Factor
+target p2
+settle
+n
+settle
+size hand 0 3
+zone exile Risk Factor
+=== jump-start: Beacon Bolt counts itself neither on the stack nor twice
+players 4
+bf 0 Mountain*4; Island*4
+bf 1 Colossal Dreadmaw
+hand 0 Beacon Bolt; Forest
+gy 0 Lightning Bolt; Murder
+do
+cast Beacon Bolt > Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 2
+cast gy:Beacon Bolt
+target Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 4
+zone exile Beacon Bolt
+=== populate X times: each time the tokens there are
+players 4
+bf 0 Forest*7; Ministrant of Obligation; Swamp*3
+hand 0 Full Flowering; Murder
+do
+cast Murder > Ministrant of Obligation
+settle
+cast Full Flowering
+num 3
+settle
+cards Spirit
+cards Spirit
+cards Spirit
+settle
+count 0 Spirit 5
+=== afterlife of Tithe Taker, and its tax while it lives
+players 4
+bf 0 Tithe Taker; Swamp*3
+bf 1 Mountain
+hand 0 Murder
+hand 1 Lightning Bolt
+do
+pass
+cannot Lightning Bolt
+=== riot given by Spider-Punk to himself never, to another Spider once
+players 4
+bf 0 Spider-Punk; Mountain*4; Forest*4; Island*2
+hand 0 Giant Spider; Clone
+do
+cast Giant Spider
+settle
+opt 0
+settle
+on Giant Spider +1/+1 1
+isnt Giant Spider Haste
+cast Clone
+settle
+cards Giant Spider
+opt 1
+settle
+on Giant Spider~2 +1/+1 0
+is Giant Spider~2 Haste
+=== riot: Gruul Spellbreaker made a copy of itself has the choice again
+players 4
+bf 0 Mountain*2; Forest*3; Island*4
+hand 0 Gruul Spellbreaker; Clone
+do
+cast Gruul Spellbreaker
+settle
+opt 1
+settle
+is Gruul Spellbreaker Haste
+cast Clone
+settle
+cards Gruul Spellbreaker
+opt 0
+settle
+on Gruul Spellbreaker~2 +1/+1 1
+isnt Gruul Spellbreaker~2 Haste
+=== spectacle of Rix Maadi Reveler under Panharmonicon: twice three cards
+players 4
+bf 0 Panharmonicon; Swamp*2; Mountain*3
+hand 0 Rix Maadi Reveler; Lightning Bolt; Forest*2
+lib 0 Memnite*9
+do
+cast Lightning Bolt > p1
+settle
+cast Rix Maadi Reveler
+opt 1
+settle
+size hand 0 3
+size lib 0 3
+size gy 0 6
+=== Council Guardian: protection from each color tied for the most
+players 4
+bf 0 Plains*6; Mountain; Swamp*3
+bf 1 Island*3
+hand 0 Council Guardian; Lightning Bolt
+do
+cast Council Guardian
+settle
+opt 0
+opt 2
+opt 0
+opt 2
+settle
+refuse cast Lightning Bolt > Council Guardian
+=== Capital Punishment in a game of three, one left
+players 4
+bf 0 Swamp*6
+bf 1 Memnite; Grizzly Bears
+hand 0 Capital Punishment
+hand 1 Forest*2
+hand 2 Forest*2
+do
+concede 3
+cast Capital Punishment
+settle
+opt 0
+opt 1
+opt 1
+settle
+cards Memnite
+count 1 Grizzly Bears 1
+size hand 1 0
+size hand 2 0
+=== escalate with four mana: three modes for five
+players 4
+bf 0 Mountain*5
+bf 1 Colossal Dreadmaw
+hand 0 Collective Defiance; Forest*2
+lib 0 Memnite*9
+do
+cast Collective Defiance
+mode 0,1,2
+target p0
+target Colossal Dreadmaw
+target p2
+settle
+size hand 0 2
+damaged Colossal Dreadmaw 4
+life 2 17
+taps 0 5
+=== fuse: Give then Take, five counters give five cards
+players 4
+bf 0 Forest*3; Island*3; Memnite !p2
+hand 0 Give // Take
+lib 0 Memnite*9
+do
+cast Give // Take
+opt 2
+target Memnite
+target Memnite
+settle
+pt Memnite 1/1
+size hand 0 5
+=== hideaway: Shelldock Isle plays the card once a library is small
+players 4
+bf 0 Island*2
+hand 0 Shelldock Isle
+lib 0 Memnite; Forest; Grizzly Bears; Colossal Dreadmaw; Forest*3
+do
+land Shelldock Isle
+settle
+cards Colossal Dreadmaw
+settle
+until 5.Main1
+act Shelldock Isle
+settle
+y
+settle
+count 0 Colossal Dreadmaw 1
+=== Expropriate: one turn for each vote, and what is taken stays
+players 4
+bf 0 Island*9
+bf 1 Memnite
+bf 2 Grizzly Bears
+hand 0 Expropriate
+lib 0 Forest*9
+do
+cast Expropriate
+settle
+opt 0
+opt 1
+opt 1
+opt 0
+count 0 Memnite 1
+count 0 Grizzly Bears 1
+until 3.Main1
+size lib 0 7
+count 0 Grizzly Bears 1

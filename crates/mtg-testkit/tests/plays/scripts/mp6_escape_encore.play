@@ -1,0 +1,186 @@
+=== Kroxa cast is sacrificed, escaped it stays
+players 4
+bf 0 Swamp*4; Mountain*4
+gy 0 Kroxa, Titan of Death's Hunger; Memnite; Ornithopter; Forest*3
+hand 1 Memnite
+do
+cast gy:Kroxa, Titan of Death's Hunger
+settle
+count 0 Kroxa, Titan of Death's Hunger 1
+size gy 0 0
+life 2 17
+life 1 20
+=== an escaped permanent flickered did not escape
+players 4
+bf 0 Swamp*4; Mountain*4; Plains
+gy 0 Kroxa, Titan of Death's Hunger; Memnite; Ornithopter; Forest*3
+hand 0 Cloudshift
+do
+cast gy:Kroxa, Titan of Death's Hunger
+settle
+cast Cloudshift > Kroxa, Titan of Death's Hunger
+settle
+count 0 Kroxa, Titan of Death's Hunger 0
+zone gy 0 Cloudshift; Kroxa, Titan of Death's Hunger
+=== too few other cards to escape
+players 4
+bf 0 Swamp*4; Mountain*4
+gy 0 Kroxa, Titan of Death's Hunger; Forest*4
+do
+cannot gy:Kroxa, Titan of Death's Hunger
+=== an escape countered: the card goes back to the graveyard, the others stay exiled
+players 4
+bf 0 Swamp*5
+bf 1 Island*2
+gy 0 Woe Strider; Forest*4
+hand 1 Counterspell
+do
+cast gy:Woe Strider
+pass
+cast Counterspell > stack:Woe Strider
+settle
+zone gy 0 Woe Strider
+zone exile Forest; Forest; Forest; Forest
+=== Polukranos escapes with twelve counters and not eighteen
+players 4
+bf 0 Swamp*3; Forest*3
+gy 0 Polukranos, Unchained; Forest*6
+do
+cast gy:Polukranos, Unchained
+settle
+pt Polukranos, Unchained 12/12
+=== Polukranos under Hardened Scales, cast from the hand
+players 4
+bf 0 Swamp*2; Forest*2; Hardened Scales
+hand 0 Polukranos, Unchained
+do
+cast Polukranos, Unchained
+settle
+pt Polukranos, Unchained 7/7
+=== a commander that escapes from the graveyard pays no tax
+players 4
+commander
+bf 0 Forest*4; Island*4
+lib 0 Forest*9
+gy 0 Uro, Titan of Nature's Wrath; Forest*5
+do
+cast gy:Uro, Titan of Nature's Wrath
+settle
+y
+settle
+taps 0 4
+life 0 43
+=== Nethergoyf's escape: four card types among the cards
+players 4
+bf 0 Swamp*3
+gy 0 Nethergoyf; Memnite; Forest; Murder
+do
+cast gy:Nethergoyf
+cards Memnite; Forest; Murder
+settle
+pt Nethergoyf 0/1
+=== Nethergoyf with three types only
+players 4
+bf 0 Swamp*3
+gy 0 Nethergoyf; Grizzly Bears; Forest; Murder
+do
+cannot gy:Nethergoyf
+=== Skyway Robber escaped casts an artifact exiled with it, only once a hit
+players 4
+bf 0 Island*4
+gy 0 Skyway Robber; Sol Ring; Memnite; Forest*3
+do
+cast gy:Skyway Robber
+settle
+until 5.Att
+attack Skyway Robber>1
+until Dmg
+settle
+cards Sol Ring
+settle
+count 0 Sol Ring 1
+=== Tizerus Charger: one of the two counters
+players 4
+bf 0 Swamp*5
+gy 0 Tizerus Charger; Forest*5
+do
+cast gy:Tizerus Charger
+settle
+opt 1
+settle
+is Tizerus Charger Flying
+pt Tizerus Charger 3/2
+=== encore: a copy for each opponent, each attacks its own, all sacrificed
+players 4
+bf 0 Swamp*4
+gy 0 Briarblade Adept
+bf 1 Colossal Dreadmaw
+do
+act gy:Briarblade Adept
+settle
+count 0 Briarblade Adept 3
+is Briarblade Adept~1 Haste
+zone exile Briarblade Adept
+until Att
+refuse attack Briarblade Adept~1>1; Briarblade Adept~1>1; Briarblade Adept~1>1
+attack Briarblade Adept~1>1; Briarblade Adept~1>2; Briarblade Adept~1>3
+settle
+target Colossal Dreadmaw
+target Colossal Dreadmaw
+target Colossal Dreadmaw
+settle
+until 2.Main1
+count 0 Briarblade Adept 0
+=== encore with a player gone: two copies
+players 4
+bf 0 Swamp*4
+gy 0 Briarblade Adept
+do
+concede 2
+settle
+act gy:Briarblade Adept
+settle
+count 0 Briarblade Adept 2
+=== encore under Anointed Procession: two for each opponent
+players 4
+bf 0 Swamp*4; Anointed Procession
+gy 0 Briarblade Adept
+do
+act gy:Briarblade Adept
+settle
+count 0 Briarblade Adept 6
+=== Impulsive Pilferer's encore: a Treasure for each token sacrificed
+players 4
+bf 0 Mountain*4
+gy 0 Impulsive Pilferer
+do
+act gy:Impulsive Pilferer
+settle
+until Att
+attack Impulsive Pilferer~1>1; Impulsive Pilferer~1>2; Impulsive Pilferer~1>3
+until End
+settle
+until 2.Main1
+count 0 Treasure 3
+=== Sliver Gravemother gives encore for the mana value, a Sliver's own legend rule is off
+players 4
+bf 0 Mountain*8; Sliver Gravemother
+gy 0 Muscle Sliver
+do
+act gy:Muscle Sliver
+settle
+count 0 Muscle Sliver 3
+taps 0 2
+=== Kitesail Skirmisher: each token gives flying to one that attacks the same player
+players 4
+bf 0 Island*5; Memnite
+gy 0 Kitesail Skirmisher
+do
+act gy:Kitesail Skirmisher
+settle
+until Att
+attack Kitesail Skirmisher~1>1; Kitesail Skirmisher~1>2; Kitesail Skirmisher~1>3; Memnite>1
+settle
+target Memnite
+settle
+is Memnite Flying

@@ -228,6 +228,7 @@ fn spares(state: &GameState, keyword: &Keyword, attachment: ObjectId, host: Obje
                     Grant::Borrowed { .. }
                     | Grant::R111Lent { .. }
                     | Grant::Ring { .. }
+                    | Grant::Mp6Counter { .. }
                     | Grant::R114Sticker(_) => None,
                 })
                 .collect()

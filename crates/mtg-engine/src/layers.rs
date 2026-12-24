@@ -175,7 +175,7 @@ pub(crate) struct Held {
     pub(crate) keywords: Vec<Keyword>,
     /// The keywords its keyword counters give with the timestamp each held since: an effect older than the counter does not
     /// take it away (CR 613.7).
-    counter_keywords: Vec<(Keyword, u64)>,
+    counter_keywords: Vec<(Keyword, u64, u32)>,
     /// The keywords it can't have or gain any more (a lock): a later effect that adds one adds nothing.
     locked: Vec<Keyword>,
     /// The mana cost its card prints, which a keyword given "equal to its mana cost" reads.
@@ -325,16 +325,38 @@ impl Held {
         }
     }
 
-    /// Gives back the keywords of the keyword counters put on after the effect with the timestamp `stamp` that `named` selects.
+    /// Gives back the keywords of the keyword counters put on after the effect with the timestamp `stamp` that `named`
+    /// selects, with the abilities they add.
     fn keep_newer_counter_keywords(&mut self, stamp: u64, named: impl Fn(&Keyword) -> bool) {
-        for (keyword, since) in &self.counter_keywords {
-            if *since > stamp
-                && named(keyword)
-                && !self.locked.contains(keyword)
-                && !self.keywords.contains(keyword)
-            {
-                self.keywords.push(keyword.clone());
+        for (keyword, since, count) in self.counter_keywords.clone() {
+            if since > stamp && named(&keyword) && !self.locked.contains(&keyword) {
+                self.mp6_counter_keyword(&keyword, since, count);
             }
+        }
+    }
+
+    /// Gives the keyword of `count` counters put on at `since`. Each exalted counter is an instance of exalted (CR
+    /// 122.1b, 702.83b), each with its trigger; one trigger of decayed does what several would.
+    fn mp6_counter_keyword(&mut self, keyword: &Keyword, since: u64, count: u32) {
+        if !self.keywords.contains(keyword) {
+            self.keywords.push(keyword.clone());
+        }
+        let decayed = *keyword == Keyword::Decayed;
+        let instances = match keyword {
+            Keyword::Decayed => count.min(1),
+            Keyword::Exalted => count,
+            _ => 0,
+        };
+        for nth in 0..instances {
+            let source = AbilitySource::GrantedKeyword(Grant::Mp6Counter { decayed, nth });
+            let added = provided(self.id, keyword, source);
+            self.abilities
+                .extend(added.into_iter().map(|(address, body)| HeldAbility {
+                    address,
+                    body,
+                    since,
+                    keyword: Some(keyword.clone()),
+                }));
         }
     }
 
@@ -487,16 +509,15 @@ impl Held {
                     self.locked.push(keyword.clone());
                 }
                 self.keywords.retain(|held| held != keyword);
-                self.keep_newer_counter_keywords(stamp, |held| held == keyword);
                 self.abilities.retain(|held| {
                     held.keyword.as_ref() != Some(keyword)
                         && !matches!(&*held.body, Ability::Keyword(named) if named == keyword)
                 });
+                self.keep_newer_counter_keywords(stamp, |held| held == keyword);
             }
             Modification::RemoveKeywordKind(kind) => {
                 let kind = *kind;
                 self.keywords.retain(|held| !kind.covers(held));
-                self.keep_newer_counter_keywords(stamp, |held| kind.covers(held));
                 self.abilities.retain(|held| {
                     !held
                         .keyword
@@ -504,6 +525,7 @@ impl Held {
                         .is_some_and(|keyword| kind.covers(keyword))
                         && !matches!(&*held.body, Ability::Keyword(named) if kind.covers(named))
                 });
+                self.keep_newer_counter_keywords(stamp, |held| kind.covers(held));
             }
             // The land has no ability of its rules text any more (CR 305.7); a layer 6 effect can still give one.
             Modification::LoseAbilities | Modification::SetLandTypes(_) => {
@@ -1399,22 +1421,20 @@ impl<'a> Pass<'a> {
 
     /// The keywords the keyword counters give the permanents (CR 122.1b, 613.1f): they apply first in layer 6, so an
     /// effect that takes the keyword or the abilities away applies after them, and a keyword from two counters or from
-    /// a counter and the card is held once.
+    /// a counter and the card is held once, exalted aside, whose every instance triggers.
     fn apply_keyword_counters(&mut self) {
         let state = self.state;
         for (id, held) in &mut self.held {
             let Some(permanent) = state.object(*id).and_then(GameObject::permanent) else {
                 continue;
             };
-            for (kind, _) in permanent.counters() {
+            for (kind, count) in permanent.counters() {
                 let Some(keyword) = kind.keyword() else {
                     continue;
                 };
                 let since = permanent.keyword_stamps.get(kind).copied().unwrap_or(0);
-                if !held.keywords.contains(&keyword) {
-                    held.keywords.push(keyword.clone());
-                }
-                held.counter_keywords.push((keyword, since));
+                held.mp6_counter_keyword(&keyword, since, count);
+                held.counter_keywords.push((keyword, since, count));
             }
         }
     }

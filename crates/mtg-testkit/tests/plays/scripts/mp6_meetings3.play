@@ -1,0 +1,138 @@
+=== three instances of backup: two on another creature, whose two gained triggers each count the damage
+players 4
+bf 0 Forest*6; Memnite
+hand 0 Conclave Sledge-Captain
+do
+cast Conclave Sledge-Captain
+settle
+target Memnite
+settle
+target Memnite
+settle
+target Conclave Sledge-Captain
+settle
+on Memnite +1/+1 2
+on Conclave Sledge-Captain +1/+1 1
+until Att
+attack Memnite>1
+until Main2
+life 1 17
+on Memnite +1/+1 8
+=== exhausted under one player, exhausted under the next
+players 4
+bf 0 Afterburner Expert; Forest*4
+bf 1 Forest*4; Mountain*3
+hand 1 Act of Treason
+do
+act Afterburner Expert
+settle
+on Afterburner Expert +1/+1 2
+until 2.Main1
+cast Act of Treason > Afterburner Expert
+settle
+refuse act Afterburner Expert
+=== Dress Down and a stationed Spacecraft: a creature still, without flying
+players 4
+bf 0 Wedgelight Rammer; Colossal Dreadmaw; Craw Wurm; Island*2
+hand 0 Dress Down
+do
+act Wedgelight Rammer
+cards Colossal Dreadmaw
+settle
+act Wedgelight Rammer
+settle
+is Wedgelight Rammer Creature
+is Wedgelight Rammer Flying
+cast Dress Down
+settle
+is Wedgelight Rammer Creature
+isnt Wedgelight Rammer Flying
+pt Wedgelight Rammer 3/4
+=== a dashed creature that is phased out at the end step stays
+players 4
+bf 0 Mountain*2; Plains*3
+hand 0 Mardu Scout; Teferi's Protection
+lib 0 Forest*5
+do
+cast Mardu Scout
+opt 1
+settle
+cast Teferi's Protection
+settle
+until 5.Main1
+count 0 Mardu Scout 1
+until 6.Main1
+count 0 Mardu Scout 1
+=== discover and Rule of Law: the card discovered goes to the hand
+players 4
+bf 0 Mountain*4; Rule of Law
+hand 0 Geological Appraiser
+lib 0 Grizzly Bears; Forest*9
+do
+cast Geological Appraiser
+settle
+zone hand 0 Grizzly Bears
+=== Expose the Culprit: face-up creatures with disguise are cloaked, new and summoning sick
+players 4
+bf 0 Mountain*2; Basilica Stalker; Aurelia's Vindicator; Memnite
+hand 0 Expose the Culprit
+do
+cast Expose the Culprit
+mode 1
+settle
+cards Basilica Stalker; Aurelia's Vindicator
+settle
+count 0 Basilica Stalker 0
+until Att
+attack Memnite>1
+refuse attack ?Basilica Stalker>1
+=== disturb under Underworld Breach: the front face escapes, and it goes to the graveyard when it dies
+players 4
+bf 0 Underworld Breach; Plains*4; Mountain
+gy 0 Chaplain of Alms // Chapel Shieldgeist; Forest*3
+hand 0 Lightning Bolt
+do
+cast gy:Chaplain of Alms
+opt 0
+settle
+size gy 0 0
+cast Lightning Bolt > Chaplain of Alms
+settle
+zone gy 0 Lightning Bolt; Chaplain of Alms
+=== an Adventure cast by escape goes on its adventure
+players 4
+bf 0 Underworld Breach; Mountain*5
+bf 1 Grizzly Bears
+gy 0 Bonecrusher Giant // Stomp; Forest*3
+do
+cast gy:Bonecrusher Giant
+opt 1
+target Grizzly Bears
+settle
+zone exile Bonecrusher Giant; Forest; Forest; Forest
+cast exile:Bonecrusher Giant
+settle
+count 0 Bonecrusher Giant 1
+=== bestow under Underworld Breach: a creature, no Aura
+players 4
+bf 0 Underworld Breach; Forest*6; Memnite
+gy 0 Boon Satyr; Mountain*3
+do
+cast gy:Boon Satyr
+settle
+is Boon Satyr Creature
+taps 0 3
+=== Snapcaster Mage on a card with flashback of its own: either cost
+players 4
+bf 0 Island*2; Mountain*3; Snapcaster Mage
+gy 0 Faithless Looting
+hand 0 Snapcaster Mage
+lib 0 Forest*9
+do
+cast Snapcaster Mage
+settle
+target gy:Faithless Looting
+settle
+cast gy:Faithless Looting
+opt 1
+taps 0 3

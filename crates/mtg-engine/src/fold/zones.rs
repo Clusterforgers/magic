@@ -704,6 +704,41 @@ fn link_haunting(state: &mut GameState, card: ObjectId, cause: &ZoneCause) {
     }
 }
 
+/// The card that moved and those of a merged permanent (`apart`) that went to exile with it (CR 729.3) wait for what brings
+/// them back: a permanent that leaves, or a new monarch.
+fn wait_in_exile(
+    state: &mut GameState,
+    (moved, apart): (ObjectId, &[ObjectId]),
+    cause: ZoneCause,
+    from: Zone,
+) {
+    if !matches!(
+        cause,
+        ZoneCause::ExiledUntil { .. } | ZoneCause::ExiledUntilMonarch { .. }
+    ) {
+        return;
+    }
+    let with_it = apart.iter().copied().filter(|id| {
+        state
+            .objects
+            .get(id)
+            .is_some_and(|card| card.zone == Zone::Exile)
+    });
+    let cards: Vec<ObjectId> = std::iter::once(moved).chain(with_it).collect();
+    for card in cards {
+        match cause {
+            ZoneCause::ExiledUntil { by } => exiled_until(state, card, by, from),
+            ZoneCause::ExiledUntilMonarch { by } => {
+                state.possible.linked_exile = true;
+                if let Some(card) = state.objects.get_mut(&card) {
+                    card.monarch_wait = Some((by, false));
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 /// A card exiled until `by` leaves waits for it, and remembers a hand it came from to go back there (CR 610.3c).
 fn exiled_until(state: &mut GameState, card: ObjectId, by: ObjectRef, from: Zone) {
     state.possible.linked_exile = true;
@@ -754,6 +789,10 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             let before = state.objects.get(object).map(|o| o.controller);
             log_sacrifice(state, (*cause, *from), before, *object);
             super::r285_ruin::log_ruin(state, *cause, *from, *object);
+            let apart = state
+                .objects
+                .get(object)
+                .map_or_else(Vec::new, crate::merged::cards_apart);
             let r110_kept = crate::r110_foretell::r110_kept_cost(state, *cause, *object);
             move_object(state, *object, *to, Placement::Top)?;
             crate::r110_foretell::r110_keep(state, *object, r110_kept);
@@ -775,21 +814,13 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             if let Some(how) = cause.face_down(state.turn.number()) {
                 crate::r5522_history::r5522_put_face_down(state, *object, how, *to);
             }
-            if let ZoneCause::ExiledUntil { by } = cause {
-                exiled_until(state, *object, *by, *from);
-            }
+            wait_in_exile(state, (*object, &apart), *cause, *from);
             if let ZoneCause::Encoded { by } = cause
                 && let Some(object) = state.objects.get_mut(object)
             {
                 object.encoded_on = Some(*by);
             }
             link_haunting(state, *object, cause);
-            if let ZoneCause::ExiledUntilMonarch { by } = cause {
-                state.possible.linked_exile = true;
-                if let Some(object) = state.objects.get_mut(object) {
-                    object.monarch_wait = Some((*by, false));
-                }
-            }
         }
         Event::Entered {
             object,

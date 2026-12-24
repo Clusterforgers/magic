@@ -13,7 +13,7 @@ use mtg_cards::cost::Cost;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 
-use super::{Ctx, optional, total};
+use super::{Ctx, optional};
 use crate::choose::{Choices, ModeOptions, modal_of, mode_options};
 use crate::parts::Part;
 use crate::price::Price;
@@ -147,7 +147,7 @@ fn fits(ctx: &Ctx<'_>, choices: &Choices, modes: &[usize]) -> bool {
     let mut trial = choices.clone();
     trial.modes = modes.to_vec();
     trial.modes.sort_unstable();
-    total::of(ctx, &trial).is_some_and(|total| total::affordable(ctx, &total))
+    super::mp6_paid_less::mp6_affordable(ctx, &trial)
 }
 
 /// Narrows the modes offered to those the player can pay for, and the most to choose to what the cheapest pay for.

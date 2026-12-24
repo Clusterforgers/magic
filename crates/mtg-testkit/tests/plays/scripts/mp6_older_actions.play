@@ -1,0 +1,238 @@
+=== monstrosity twice in answer: once monstrous
+players 4
+bf 0 Domesticated Hydra; Forest*12
+do
+act Domesticated Hydra
+num 2
+act Domesticated Hydra
+num 3
+settle
+pt Domesticated Hydra 6/6
+=== monstrous: a copy of a monstrous creature is not, and can become so
+players 4
+bf 0 Fleecemane Lion; Forest*6; Plains*6; Island
+hand 0 Clone
+do
+act Fleecemane Lion
+settle
+is Fleecemane Lion Hexproof
+cast Clone
+settle
+cards Fleecemane Lion
+settle
+pt Fleecemane Lion~2 3/3
+isnt Fleecemane Lion~2 Hexproof
+=== monstrous: a flicker makes a new creature that is not
+players 4
+bf 0 Fleecemane Lion; Forest*6; Plains*6
+hand 0 Cloudshift
+do
+act Fleecemane Lion
+settle
+cast Cloudshift > Fleecemane Lion
+settle
+isnt Fleecemane Lion Hexproof
+act Fleecemane Lion
+settle
+pt Fleecemane Lion 4/4
+=== monstrosity under Dress Down: the ability on the stack still works
+players 4
+bf 0 Fleecemane Lion; Forest*4; Plains*4; Island*2
+hand 0 Dress Down
+do
+act Fleecemane Lion
+cast Dress Down
+settle
+pt Fleecemane Lion 4/4
+isnt Fleecemane Lion Hexproof
+until 2.Main1
+is Fleecemane Lion Hexproof
+=== adapt twice in answer: once the counters
+players 4
+bf 0 Growth-Chamber Guardian; Forest*6
+lib 0 Memnite*5
+do
+act Growth-Chamber Guardian
+act Growth-Chamber Guardian
+settle
+n
+settle
+pt Growth-Chamber Guardian 4/4
+=== adapt after the counters are gone: again
+players 4
+bf 0 Benthic Biomancer; Island*4
+bf 1 Mountain*2
+hand 0 Forest*2
+lib 0 Memnite*5
+do
+act Benthic Biomancer
+settle
+cards Forest
+settle
+act Benthic Biomancer
+settle
+pt Benthic Biomancer 2/2
+taps 0 4
+size hand 0 2
+=== bolster: of two with the least toughness its controller picks as it resolves
+players 4
+bf 0 Memnite; Fleecemane Lion; Vampire Cutthroat; Forest*3
+hand 0 Cached Defenses
+do
+cast Cached Defenses
+settle
+cards Vampire Cutthroat
+settle
+pt Vampire Cutthroat 4/4
+=== bolster with Dromoka: she herself is the only one
+players 4
+bf 0 Dromoka, the Eternal
+do
+until Att
+attack Dromoka, the Eternal>1
+settle
+pt Dromoka, the Eternal 7/7
+=== support: two of an opponent, two cards
+players 4
+bf 0 Forest*3
+bf 1 Memnite; Grizzly Bears
+hand 0 Generous Patron
+lib 0 Forest*9
+do
+cast Generous Patron
+settle
+target Memnite; Grizzly Bears
+settle
+size hand 0 2
+pt Memnite 2/2
+=== populate a token with counters: the copy has none
+players 4
+bf 0 Ghired, Conclave Exile; Forest*4; Plains*3; Mountain
+hand 0 Cloudshift; Cached Defenses; Rootborn Defenses
+do
+cast Cloudshift > Ghired, Conclave Exile
+settle
+cast Cached Defenses
+settle
+pt Rhino 7/7
+cast Rootborn Defenses
+settle
+count 0 Rhino 2
+pt Rhino~2 4/4
+=== populate as Ghired attacks: the copy attacks too, whomever its controller likes
+players 4
+bf 0 Ghired, Conclave Exile !s; Plains
+hand 0 Cloudshift
+do
+cast Cloudshift > Ghired, Conclave Exile
+settle
+until 5.Att
+attack Ghired, Conclave Exile>1
+settle
+opt 2
+settle
+tapped Rhino~2
+until Main2
+life 1 18
+life 3 16
+=== detain: no attack, no block, no ability until the next turn of its controller
+players 4
+bf 0 Plains*3; Island
+bf 1 Fleecemane Lion; Plains*3; Forest*2
+hand 0 Azorius Justiciar
+do
+cast Azorius Justiciar
+settle
+target Fleecemane Lion
+settle
+until 2.Main1
+refuse act Fleecemane Lion
+until 5.Main1
+until 6.Main1
+act Fleecemane Lion
+settle
+pt Fleecemane Lion 4/4
+=== detain a creature that leaves and comes back
+players 4
+bf 0 Plains*2; Island
+bf 1 Fleecemane Lion; Plains*4; Forest*2
+hand 0 Lyev Skyknight
+hand 1 Cloudshift
+do
+cast Lyev Skyknight
+settle
+target Fleecemane Lion
+settle
+pass
+cast Cloudshift > Fleecemane Lion
+settle
+until 2.Main1
+act Fleecemane Lion
+settle
+pt Fleecemane Lion 4/4
+=== exert: untapped by an effect it stays exerted, and does not untap the next time only
+players 4
+bf 0 Pride Sovereign; Plains
+do
+act Pride Sovereign
+settle
+count 0 Cat 2
+until 5.Main1
+tapped Pride Sovereign
+until 9.Main1
+untapped Pride Sovereign
+=== vote: two of three for grace, a player who left has no vote
+players 4
+bf 0 Plains*3; Swamp*3; Memnite
+gy 1 Grizzly Bears
+hand 0 Magister of Worth
+do
+concede 3
+cast Magister of Worth
+settle
+opt 0
+opt 1
+opt 0
+settle
+count 1 Grizzly Bears 1
+count 0 Memnite 1
+=== vote twice: Tivit makes his controller vote again
+players 4
+bf 0 Plains*2; Swamp*2; Island*2
+hand 0 Tivit, Seller of Secrets
+do
+cast Tivit, Seller of Secrets
+settle
+opt 0
+opt 1
+opt 0
+opt 0
+opt 1
+count 0 Clue 3
+count 0 Treasure 2
+=== time travel and storm: each copy anew
+players 4
+bf 0 Island*4; Mountain; Memnite
+hand 0 Rift Bolt; Ornithopter; All of History, All at Once
+do
+suspend Rift Bolt
+cast Ornithopter
+settle
+cast All of History, All at Once
+settle
+cards -
+cards Rift Bolt
+settle
+y
+target p1
+settle
+life 1 17
+zone gy 0 All of History, All at Once; Rift Bolt
+=== prowess given twice: each triggers
+players 4
+bf 0 Harmonic Prodigy; Mountain*2
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+pt Harmonic Prodigy 2/4

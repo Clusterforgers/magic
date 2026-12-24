@@ -20,6 +20,7 @@ pub(crate) mod foretell;
 mod legality;
 mod modes;
 mod modifiers;
+mod mp6_paid_less;
 pub(crate) use paid_words::{branch_words, paid_words};
 
 pub use modifiers::{CostChangeBy, cost_changes_by_source};

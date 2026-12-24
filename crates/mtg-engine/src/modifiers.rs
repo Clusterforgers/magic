@@ -91,7 +91,7 @@ pub fn modifiers(state: &GameState, id: ObjectId) -> Vec<Modifier> {
         out.push(Modifier {
             source: ModifierSource::Object(copy.of().id),
             changes: vec![ModifierChange::Copy {
-                name: copy.shown().name.clone(),
+                name: copy.definition().name.clone(),
             }],
             duration: None,
             controller: None,
@@ -161,6 +161,8 @@ fn origin_of(
             let donor = crate::un34_stickers::r114_sticker_holder(state, at)?;
             (Origin::Borrowed(donor), ModifierSource::Object(donor), None)
         }
+        // The counters on it are listed by themselves.
+        Grant::Mp6Counter { .. } => return None,
         Grant::Ring { player, level } => (
             Origin::Ring(player, level),
             ModifierSource::Ring { player, level },

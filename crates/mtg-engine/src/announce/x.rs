@@ -271,7 +271,7 @@ fn per_x(ctx: &Ctx<'_>, choices: &Choices) -> u32 {
 
 /// Whether `pays` accepts the total cost of casting the spell `id` for `cost` (the cost modifiers applied), choosing
 /// the least X that leaves each target specification with a legal target (CR 601.2b, 601.2c): more X only costs more.
-/// `fixed` is a cast that pays an alternative cost, where X is 0. A spell whose targets do not read X is paid for as it
+/// `fixed` is a cast that pays an alternative cost, whose own `{X}` alone is chosen. A spell whose targets do not read X is paid for as it
 /// is; for a modal one the X must leave enough modes with their targets (CR 700.2a).
 pub(crate) fn payable(
     state: &GameState,
@@ -327,13 +327,17 @@ pub(crate) fn paid_for_x(
             XPaid::Short
         };
     };
+    // An alternative cost has the `{X}` of its own and none of the mana cost (CR 107.3b).
+    let own = way.filter(|_| fixed);
     let symbols = state.object(id).map_or(0, |card| {
-        u32::from(card.card().x_in_cost) + required::r109_waterbend_x(card.card())
+        own.map_or(u32::from(card.card().x_in_cost), |way| {
+            ways::alternative_x(state, player, id, way, 0)
+        }) + required::r109_waterbend_x(card.card())
     });
     let color = state
         .object(id)
         .and_then(|card| crate::price::spell_x_color(card.card()));
-    let most = if fixed || symbols == 0 { 0 } else { MOST_X };
+    let most = if symbols == 0 { 0 } else { MOST_X };
     for x in 0..=most {
         let total = crate::price::with_x(cost.clone(), x.saturating_mul(symbols), color);
         if !pays(&cheapest(state, player, id, way, &total)) {

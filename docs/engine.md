@@ -359,7 +359,9 @@ A copy effect (CR 707) gives a permanent another object's copiable values (`copi
 - Token copies are `TokenRef::CopyOf`; copies for a duration end with `CopyEnded`, checked in housekeeping for attachment- and tapped-bound durations.
 - `ReplaceBy::AsCopy` (`must`, `except_if`, `r707_when_you_do`) copies as a permanent enters; a static copy (`Modification::R707CopyOf`, CR 613.2a) is kept in step by `copies::r707_static_copies`.
 - `CopySpell`/`CopyAbility` with `each_target` copy once per other legal target; `R114CopySpellOnto` aims one copy (`r114_sole_target.rs`). A departed spell is read as the turn kept it (`tallies.left_spells`, CR 608.2h).
-- Spell copies (CR 707.10) are `SpellCopied` tokens; the controller may choose new targets once per copy. Ability copies clone the `AbilityObject` (`AbilityCopied`).
+- Spell copies (CR 707.10) are `SpellCopied` tokens; the controller may choose new targets once per copy. Ability copies clone the `AbilityObject` (`AbilityCopied`). A copy pays nothing and still names what the original's cost took or tapped (`Choices::forget_cost_picks`).
+- An effect about entering permanents judges each as it will be on the battlefield: under the player it enters under and as the copy it enters as (CR 614.12, `replace/mp6_entering.rs`).
+- Two instances of a keyword with a cost are two ways to cast (`mp5_two_costs.rs`), and a keyword cost equal to a mana cost with `{X}` asks for its X.
 - A copy of a Room has both doors, and that a door is unlocked is no copiable value (CR 709.5, 707.2): a token copy and a permanent that becomes a copy have their own `Doors`, a copy of a Room spell keeps the door cast. `CleRoomHalf` makes a token that is a Room of one half, `CleUnlockDoorOf` unlocks a door of the Rooms named (`prim/cle_room_half.rs`).
 
 ## Rules of the game

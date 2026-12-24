@@ -13,7 +13,7 @@ fn creature(lines: &str) -> String {
 #[case::warp("K:Warp:1 R", "Warp", 2)]
 #[case::surge("K:Surge:3 R R", "Surge", 1)]
 #[case::web("K:Web-slinging:2 W", "WebSlinging", 1)]
-#[case::impending("K:Impending:3:2 U U", "Impending", 3)]
+#[case::impending("K:Impending:3:2 U U", "Impending", 4)]
 #[case::prototype("K:Prototype:1 U U:2:1", "Prototype", 1)]
 #[case::sneak("K:Sneak:W B", "Sneak", 2)]
 fn keyword_alt_costs(#[case] line: &str, #[case] way: &str, #[case] count: usize) {

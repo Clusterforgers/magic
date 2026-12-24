@@ -100,7 +100,7 @@ pub enum Chosen {
     R115ColorAndPlayer(mtg_core::color::Color, PlayerId),
     /// A creature card name and a creature type chosen together ("choose a creature card name and a creature type").
     R121NameAndType(String, mtg_core::card::Subtype),
-    /// The chapter a Saga with read ahead entered at (CR 702.155): lower chapters don't trigger.
+    /// The chapter a Saga with read ahead was chosen to enter at (CR 702.155).
     Chapter(u32),
 }
 
@@ -890,6 +890,10 @@ impl GameObject {
 
     /// The printed definition of the object: the face it is in use as (`face`), else the card as a whole.
     pub fn card(&self) -> &CardDefinition {
+        // The face-down characteristics stand over a copy effect's values and those of merged cards (CR 708.10).
+        if let Some(shown) = self.face_down_shown() {
+            return shown;
+        }
         if let Some(copy) = self.copy_effect() {
             // A copy of a Room has doors of its own (CR 709.5a, 707.2).
             let shown = copy.shown();
@@ -901,9 +905,6 @@ impl GameObject {
         }
         if let Some(merged) = self.merged() {
             return merged.definition();
-        }
-        if let Some(shown) = self.face_down_shown() {
-            return shown;
         }
         if let Some(room) = self
             .permanent
@@ -961,6 +962,14 @@ impl GameObject {
             (Some(copy), _) => copy.shown(),
             (None, Some(merged)) => merged.definition(),
             (None, None) => &self.def,
+        }
+    }
+
+    /// The card (or token) the permanent is, whatever it copies: of a merged permanent the topmost.
+    pub(crate) fn own_card(&self) -> &CardDefinition {
+        match self.merged() {
+            Some(merged) => merged.top().printed(),
+            None => &self.def,
         }
     }
 
@@ -1075,12 +1084,12 @@ impl GameObject {
 
     /// The printed card types of the face in use (no effects applied); a bestowed Aura is no creature (CR 702.103b).
     pub fn base_types(&self) -> CardTypes {
-        let printed = if let Some(copy) = self.copy_effect() {
+        let printed = if let Some(shown) = self.face_down_shown() {
+            shown.type_set()
+        } else if let Some(copy) = self.copy_effect() {
             copy.shown().type_set()
         } else if let Some(merged) = self.merged() {
             merged.definition().type_set()
-        } else if let Some(shown) = self.face_down_shown() {
-            shown.type_set()
         } else {
             match self.face() {
                 Some(face) if self.kind != ObjectKind::Ability => self.def.face(face).type_set(),

@@ -1,0 +1,201 @@
+=== More Than Meets the Eye: a Vehicle that is a creature in the turn of its controller only
+players 4
+bf 0 Mountain; Plains; Swamp*2; Island
+hand 0 Megatron, Tyrant // Megatron, Destructive Force
+do
+cast Megatron, Tyrant
+settle
+taps 0 4
+is Megatron, Destructive Force Creature
+pt Megatron, Destructive Force 4/5
+until 2.Main1
+isnt Megatron, Destructive Force Creature
+=== living metal: a clone of the Vehicle is one too, and is no creature in the turn of another
+players 4
+bf 0 Mountain*4; Plains; Swamp*2; Island*4
+hand 0 Slicer, Hired Muscle // Slicer, High-Speed Antagonist; Clone
+do
+cast Slicer, Hired Muscle
+opt 1
+settle
+is Slicer, High-Speed Antagonist Creature
+cast Clone
+settle
+cards Slicer, High-Speed Antagonist
+cards Slicer, High-Speed Antagonist
+count 0 Slicer, High-Speed Antagonist 1
+=== Arcee: the counters removed are the damage, and she converts
+players 4
+bf 0 Mountain*4; Plains; Forest*2
+bf 1 Colossal Dreadmaw
+hand 0 Arcee, Sharpshooter // Arcee, Acrobatic Coupe; Giant Growth
+do
+cast Arcee, Sharpshooter
+opt 1
+settle
+cast Giant Growth > Arcee, Acrobatic Coupe
+settle
+on Arcee, Sharpshooter +1/+1 1
+=== Moritte as a copy of a land: no counters, no changeling, but legendary and snow
+players 4
+bf 0 Forest*3; Island*3; Fabled Passage
+hand 0 Moritte of the Frost
+do
+cast Moritte of the Frost
+settle
+cards Fabled Passage
+settle
+on Fabled Passage~2 +1/+1 0
+isnt Fabled Passage~2 Creature
+is Fabled Passage~2 Legendary
+=== Moritte as a copy of a creature
+players 4
+bf 0 Forest*3; Island*3; Memnite
+hand 0 Moritte of the Frost
+do
+cast Moritte of the Frost
+settle
+cards Memnite
+settle
+pt Memnite~2 3/3
+is Memnite~2 Changeling
+=== a clone of Primal Clay chooses a form of its own
+players 4
+bf 0 Island*8
+hand 0 Primal Clay; Clone
+do
+cast Primal Clay
+settle
+opt 1
+settle
+is Primal Clay Flying
+cast Clone
+settle
+cards Primal Clay
+settle
+opt 2
+settle
+pt Primal Clay~1 2/2
+pt Primal Clay~2 1/6
+is Primal Clay~2 Defender
+is Primal Clay~2 Flying
+=== Primal Clay under Displaced Dinosaurs: both forms
+players 4
+bf 0 Displaced Dinosaurs; Island*8
+hand 0 Primal Clay
+do
+cast Primal Clay
+settle
+opt 2
+settle
+is Primal Clay Defender
+is Primal Clay Artifact
+=== a clone of Epochrasite cast from the hand has no counters, a token of it has three
+players 4
+bf 0 Epochrasite; Kiki-Jiki, Mirror Breaker; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Epochrasite
+settle
+pt Epochrasite~2 1/1
+act Kiki-Jiki, Mirror Breaker > Epochrasite
+settle
+pt Epochrasite~3 4/4
+=== Essence of the Wild: a Clone enters as Essence, whatever it would copy
+players 4
+bf 0 Essence of the Wild; Memnite; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Memnite
+settle
+pt Essence of the Wild~2 6/6
+is Essence of the Wild~2 Avatar
+=== Essence of the Wild applied first: the Clone is no Clone any more
+players 4
+bf 0 Essence of the Wild; Memnite; Island*4
+hand 0 Clone
+do
+cast Clone
+resolve
+replace 1
+settle
+pt Essence of the Wild~2 6/6
+=== Essence of the Wild that enters alone, and Orb of Dreams that enters untapped
+players 4
+bf 0 Forest*6; Wastes*3
+hand 0 Essence of the Wild; Orb of Dreams
+do
+cast Essence of the Wild
+settle
+pt Essence of the Wild 6/6
+cast Orb of Dreams
+settle
+untapped Orb of Dreams
+=== a token copy of Orb of Dreams enters tapped for the one that is there
+players 4
+bf 0 Orb of Dreams; Saheeli Rai
+do
+act Saheeli Rai#1 > Orb of Dreams
+settle
+tapped Orb of Dreams~2
+=== Essence of the Wild and a foe's Urabrask: a tapped Essence
+players 4
+bf 1 Urabrask the Hidden
+bf 0 Island*4; Essence of the Wild
+hand 0 Memnite
+do
+cast Memnite
+settle
+tapped Essence of the Wild~2
+=== a creature under Essence of the Wild loses the counters of its own text
+players 4
+bf 0 Essence of the Wild; Forest*6
+hand 0 Aberrant
+do
+cast Aberrant
+num 4
+settle
+pt Essence of the Wild~2 6/6
+=== Altered Ego: X counters beside those the copied creature enters with
+players 4
+bf 0 Forest*3; Island*4; Epochrasite
+hand 0 Altered Ego
+do
+cast Altered Ego
+num 3
+settle
+cards Epochrasite
+settle
+pt Epochrasite~2 4/4
+=== Metallic Mimic names what a Clone becomes
+players 4
+bf 0 Memnite; Grizzly Bears; Island*6
+hand 0 Metallic Mimic; Clone
+do
+cast Metallic Mimic
+settle
+opt Bear
+settle
+cast Clone
+settle
+cards Memnite
+settle
+pt Memnite~2 1/1
+=== Metallic Mimic: a Clone that enters as one of the kind
+players 4
+bf 0 Grizzly Bears; Island*6
+hand 0 Metallic Mimic; Clone
+do
+cast Metallic Mimic
+settle
+opt Bear
+settle
+cast Clone
+settle
+cards Grizzly Bears
+settle
+pt Grizzly Bears~2 3/3

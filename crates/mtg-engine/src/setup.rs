@@ -706,6 +706,7 @@ impl GameState {
             r6703_ignored: Vec::new(),
             r112_untap_types: Vec::new(),
             r6703_countered_in: None,
+            mp6_judged: None,
             limits_spent: BTreeSet::new(),
             game_limits_spent: BTreeSet::new(),
             r5515_power_ups: BTreeMap::new(),
@@ -932,6 +933,7 @@ impl GameState {
         self.possible.attachments |= crate::attach::definition_attaches(&stuck);
         self.possible.supertypes |= reader::definition_gives_supertype(&stuck);
         self.possible.controls |= reader::definition_sets_controller(&stuck);
+        self.possible.mp6_changes |= reader::mp6_definition_changes_what_enters(&stuck);
         self.possible.legends |= self.possible.supertypes;
         self.possible.pools |= reader::r5523_static_reads_pool(&stuck);
         self.possible.costs |= reader::definition_has_cost_modifier(&stuck);
@@ -940,8 +942,10 @@ impl GameState {
     }
 
     /// Notes whether some card sets who controls a permanent or can bring day and night, the city's blessing, an
-    /// enduring story or speed.
+    /// enduring story or speed, or changes what permanents are, so what enters is judged with it.
     fn note_designations(&mut self) {
+        self.possible.mp6_changes |=
+            self.any_face(crate::ability_reader::mp6_definition_changes_what_enters);
         self.possible.controls = self.any_face(crate::ability_reader::definition_sets_controller);
         self.possible.day_night = self.any_face(crate::ability_reader::definition_has_day_night);
         self.possible.ascend = self.any_face(crate::ability_reader::definition_has_ascend);

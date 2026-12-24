@@ -417,7 +417,7 @@ pub enum Keyword {
     /// control to its owner's hand. Then exile this spell." An alternative cost from its owner's graveyard with the return
     /// as an additional cost; the spell is exiled when it leaves the stack.
     R116BeamMeUp(Cost),
-    /// Read ahead (CR 702.155): as the Saga enters, its controller chooses a chapter number and it enters with that many lore counters; chapter abilities with a lower number don't trigger.
+    /// Read ahead (CR 702.155): as the Saga enters, its controller chooses a chapter number and it enters with that many lore counters; in the turn it entered a chapter triggers only at exactly its number of lore counters.
     ReadAhead,
     /// Exert as it attacks (CR 701.43): its controller may exert the creature as it is declared an attacker; with
     /// `once_per_turn`, only while it hasn't been exerted this turn ("If this creature hasn't been exerted this turn").
@@ -959,7 +959,7 @@ impl Keyword {
     /// The keyword with the `OwnManaCost` part of its cost read as `mana`, the mana cost of the card it is on, and the
     /// `OwnManaValue` part as generic mana of its mana value; the keywords a
     /// static ability gives with "equal to its mana cost" (escape, replicate, scavenge, encore, emerge, flashback, blitz,
-    /// plot, beam me up).
+    /// plot, embalm, eternalize, harmonize, mayhem, madness, equip, dash, beam me up).
     #[must_use]
     pub fn with_own_mana_cost(self, mana: &mtg_core::mana::ManaCost) -> Keyword {
         self.with_own_mana_cost_x(Some(mana), 0)
@@ -975,6 +975,12 @@ impl Keyword {
         mana: Option<&mtg_core::mana::ManaCost>,
         x: u8,
     ) -> Keyword {
+        // Scavenge puts its counters for the card in the graveyard, whose X is 0 (Varolz ruling, CR 107.3g).
+        let x = if matches!(self, Keyword::Scavenge(_)) {
+            0
+        } else {
+            x
+        };
         if let Keyword::Escape(cost)
         | Keyword::Replicate(cost)
         | Keyword::Scavenge(cost)
@@ -992,6 +998,7 @@ impl Keyword {
         | Keyword::Flashback(cost)
         | Keyword::Blitz(cost)
         | Keyword::Plot(cost)
+        | Keyword::Dash(cost)
         | Keyword::R116BeamMeUp(cost) = &mut self
         {
             for item in &mut cost.0 {

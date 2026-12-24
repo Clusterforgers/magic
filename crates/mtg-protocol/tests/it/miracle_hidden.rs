@@ -5,8 +5,9 @@
 use std::collections::BTreeMap;
 
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::GameState;
+use mtg_engine::choose::YesNoChoice;
 use mtg_engine::zones::Zone;
+use mtg_engine::{Answer, DecisionKind, GameState};
 use mtg_protocol::project_events;
 use mtg_testkit::cards::{forest, island, mountain, study};
 use mtg_testkit::{Driver, Scenario, ready};
@@ -55,6 +56,10 @@ fn drawn(seats: usize, library: &[&str]) -> (GameState, Driver) {
     driver.cast("Study").unwrap();
     for _ in 0..seats {
         driver.pass().unwrap();
+    }
+    // A miracle drawn first may be revealed: it is.
+    if matches!(driver.decision().unwrap().kind, DecisionKind::YesNo(_)) {
+        driver.answer(Answer::YesNo(YesNoChoice(true))).unwrap();
     }
     (before, driver)
 }

@@ -283,6 +283,7 @@ fn from(state: &GameState, applied: &Applied, id: ObjectId) -> bool {
         Grant::Borrowed { .. }
         | Grant::R111Lent { .. }
         | Grant::Ring { .. }
+        | Grant::Mp6Counter { .. }
         | Grant::R114Sticker(_) => false,
         Grant::Effect(effect) | Grant::R6701Nested { effect, .. } => state
             .effects()

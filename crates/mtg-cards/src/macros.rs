@@ -60,7 +60,7 @@ pub const KEYWORDS: &[Entry] = &[
     Entry {
         name: "training",
         template: r#"[{"Triggered":{"when":{"Attacks":{"what":["This"]}},
-             "if":{"Compare":{"left":{"Count":["Attacking",{"Compare":{"stat":"Power","op":"Gt","to":{"Stat":{"of":"This","stat":"Power"}}}}]},"op":"Ge","right":1}},
+             "if":{"AtTrigger":{"Compare":{"left":{"Count":["Attacking",{"Compare":{"stat":"Power","op":"Gt","to":{"Stat":{"of":"This","stat":"Power"}}}}]},"op":"Ge","right":1}}},
              "effects":[{"PutCounters":{"on":"This","counter":"+1/+1","count":1}}]}}]"#,
     },
     Entry {

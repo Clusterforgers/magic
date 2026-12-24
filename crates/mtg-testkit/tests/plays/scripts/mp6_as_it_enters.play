@@ -1,0 +1,143 @@
+=== Blood Moon: a land that enters tapped is a Mountain and enters untapped
+players 4
+bf 0 Blood Moon
+hand 0 Thriving Isle
+do
+land Thriving Isle
+settle
+untapped Thriving Isle
+=== Humility: Walking Ballista has no counters
+players 4
+bf 0 Humility; Island*4; Hardened Scales
+hand 0 Walking Ballista
+do
+cast Walking Ballista
+num 2
+settle
+on Walking Ballista +1/+1 0
+pt Walking Ballista 1/1
+=== Dress Down: Walking Ballista has no counters and dies
+players 4
+bf 0 Dress Down; Island*4
+hand 0 Walking Ballista
+do
+cast Walking Ballista
+num 2
+settle
+zone gy 0 Walking Ballista
+=== Authority of the Consuls: a god that is no creature enters untapped
+players 4
+bf 1 Authority of the Consuls
+bf 0 Island*3
+hand 0 Thassa, God of the Sea
+do
+cast Thassa, God of the Sea
+settle
+untapped Thassa, God of the Sea
+life 1 20
+=== Maskwood Nexus: every creature is a Dragon as it enters
+players 4
+bf 0 Maskwood Nexus; Dragonstorm Globe; Wastes
+hand 0 Memnite
+do
+cast Memnite
+settle
+pt Memnite 2/2
+=== Hardened Scales: a foe's Polukranos taken from the graveyard
+players 4
+bf 0 Hardened Scales; Swamp*3
+gy 1 Polukranos, Unchained
+hand 0 Reanimate
+do
+cast Reanimate > Polukranos, Unchained
+settle
+on Polukranos, Unchained +1/+1 7
+=== Hardened Scales of the owner does nothing for the thief
+players 4
+bf 1 Hardened Scales
+bf 0 Swamp*3
+gy 1 Polukranos, Unchained
+hand 0 Reanimate
+do
+cast Reanimate > Polukranos, Unchained
+settle
+on Polukranos, Unchained +1/+1 6
+=== Ashaya: a creature that is a Forest land enters untapped for the lord of lands
+players 4
+bf 0 Ashaya, Soul of the Wild; Wastes
+bf 1 Zhao, the Moon Slayer
+hand 0 Memnite
+do
+cast Memnite
+settle
+tapped Memnite
+=== March of the Machines: an artifact that is a creature as it enters is tapped by the Consuls
+players 4
+bf 0 March of the Machines; Wastes*4
+bf 1 Authority of the Consuls
+hand 0 Hedron Archive
+do
+cast Hedron Archive
+settle
+tapped Hedron Archive
+=== Thassa with four blue symbols beside her: her own is not counted as she enters
+players 4
+bf 1 Authority of the Consuls
+bf 0 Island*3; Cloudfin Raptor*4
+hand 0 Thassa, God of the Sea
+do
+cast Thassa, God of the Sea
+settle
+untapped Thassa, God of the Sea
+life 1 21
+=== Thassa with five blue symbols beside her is a creature that enters tapped
+players 4
+bf 1 Authority of the Consuls
+bf 0 Island*3; Cloudfin Raptor*5
+hand 0 Thassa, God of the Sea
+do
+cast Thassa, God of the Sea
+settle
+tapped Thassa, God of the Sea
+=== Blood Moon and a shock land: no life is asked
+players 4
+bf 0 Blood Moon
+hand 0 Steam Vents
+do
+land Steam Vents
+settle
+untapped Steam Vents
+life 0 20
+=== Dress Down: a Clone is no copy and dies
+players 4
+bf 0 Dress Down; Memnite; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+zone gy 0 Clone
+=== Humility after a riot: the haste and the counter are not asked
+players 4
+bf 0 Humility; Mountain*3; Forest*3
+hand 0 Gruul Spellbreaker
+do
+cast Gruul Spellbreaker
+settle
+pt Gruul Spellbreaker 1/1
+=== Dress Down and evoke's kin: Mycoloth devours nothing
+players 4
+bf 0 Dress Down; Forest*5; Memnite
+hand 0 Mycoloth
+do
+cast Mycoloth
+settle
+pt Mycoloth 4/4
+count 0 Memnite 1
+=== Magus of the Moon in the graveyard of nobody: a Temple enters tapped as printed
+players 4
+bf 0 Island
+hand 0 Temple of Mystery; Magus of the Moon
+do
+land Temple of Mystery
+settle
+tapped Temple of Mystery

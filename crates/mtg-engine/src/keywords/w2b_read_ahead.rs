@@ -1,9 +1,9 @@
-//! Read ahead (CR 702.155): "As this Saga enters, choose a chapter number. It enters with that many lore counters, and
-//! chapter abilities with a lower number don't trigger."
+//! Read ahead (CR 702.155): "As this Saga enters, choose a chapter number. It enters with that many lore counters", and
+//! in the turn it entered a chapter triggers only when the lore counters are exactly its number.
 //!
 //! The keyword adds an `Enters` replacement that asks for the chapter (`EntersChoice::Chapter`); the choice turns the
-//! lore counter the Saga enters with into that many (`replace.rs`) and is remembered, so the trigger detection skips
-//! the chapters below it (`saga::w2b_read_past`).
+//! lore counter the Saga enters with into that many (`replace.rs`), and the trigger detection skips the chapters of
+//! another number (`saga::mp6_read_past`).
 
 use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;

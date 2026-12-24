@@ -36,8 +36,8 @@ pub struct CopyEffect {
     ends: Option<C10XpCopyEnds>,
     /// The copy effect this temporary one is over, which applies again when it ends (CR 613.7).
     under: Option<Box<CopyEffect>>,
-    /// What a merged permanent shows under the effect: the copiable values with the abilities of its other cards.
-    merged: Option<Arc<CardDefinition>>,
+    /// What the permanent shows once a card merged with it after the effect began, and the card of it the values are of.
+    merged: Option<(ObjectId, Arc<CardDefinition>)>,
 }
 
 impl CopyEffect {
@@ -54,17 +54,22 @@ impl CopyEffect {
         }
     }
 
-    /// What the permanent shows: the copiable values, and for a merged permanent those with the abilities of its other
-    /// cards (CR 729.2c).
+    /// What the permanent shows: the copiable values, or what a card that merged with it later made of them
+    /// (CR 613.7, 729.2a).
     pub fn shown(&self) -> &CardDefinition {
-        self.merged.as_deref().unwrap_or(&self.definition)
+        match &self.merged {
+            Some((_, merged)) => merged,
+            None => &self.definition,
+        }
     }
 
-    /// Works out what the permanent shows under this effect and the ones it is over, once `merged` is what it is made of.
-    pub(crate) fn over(&mut self, merged: Option<&Merged>) {
-        self.merged = merged.map(|cards| Arc::new(cards.under_copy(&self.definition)));
+    /// Works out what the permanent shows under this effect and the ones it is over once it is made of `merged`: the
+    /// values stay with the card that was on top as the first card merged after the effect began, `on_top` now.
+    pub(crate) fn over(&mut self, merged: &Merged, on_top: ObjectId) {
+        let card = self.merged.as_ref().map_or(on_top, |(card, _)| *card);
+        self.merged = Some((card, Arc::new(merged.with_copied(card, &self.definition))));
         if let Some(under) = self.under.as_mut() {
-            under.over(merged);
+            under.over(merged, on_top);
         }
     }
 
@@ -137,11 +142,6 @@ impl CopyEffect {
     /// The copiable values the effect gives, exceptions included (CR 707.9b).
     pub fn definition(&self) -> &CardDefinition {
         &self.definition
-    }
-
-    /// The copiable values, shared with the copy effect.
-    pub(crate) fn shared(&self) -> Arc<CardDefinition> {
-        Arc::clone(&self.definition)
     }
 
     /// The timestamp of the copy effect: a later one replaces an earlier one (CR 613.7).
@@ -371,9 +371,6 @@ pub(crate) fn fold(state: &mut GameState, event: &BecameCopy) -> Result<(), Engi
         Some(ends) => began.temporary(ends, permanent.copy.take()),
         None => began,
     });
-    if let Some(copy) = permanent.copy.as_mut() {
-        copy.over(permanent.merged.as_ref());
-    }
     state.next_timestamp += 1;
     note_definition(state, &event.definition);
     Ok(())
@@ -696,10 +693,10 @@ pub(crate) fn copiable_values(
         .object(reference.id)
         .filter(|object| object.counter() == reference.counter)
     {
-        // A merged permanent has the copiable values of its topmost card alone, or of the copy effect it is under
-        // (CR 729.2a).
+        // A merged permanent has the values of its topmost card and the abilities of every card, or the values of the
+        // copy effect it is under (CR 613.2a, 729.2a).
         let printed = match (object.merged(), object.copy_effect()) {
-            (_, Some(copy)) => copy.definition(),
+            (_, Some(copy)) => copy.shown(),
             (Some(merged), None) => merged.copiable_card(),
             (None, None) => object.card(),
         };

@@ -15,6 +15,14 @@ use crate::object::{GameObject, ObjectKind, ObjectRef};
 use crate::zones::Zone;
 
 impl Scope<'_> {
+    /// What the object attacks, or was attacking as it left (CR 608.2h).
+    fn mp6_attacked(&self, reference: ObjectRef, seen: &Seen<'_>) -> Option<AttackTarget> {
+        let attackers = self.state.combat().attackers();
+        let now = attackers.iter().find(|a| a.object() == reference.id);
+        now.map(crate::combat::Attacker::target)
+            .or_else(|| seen.shot.and_then(|shot| shot.attacking))
+    }
+
     /// Whether the object attacks in the band of one of the creatures `named` names, other than that creature.
     fn l290_banded_with(&self, named: &Ref, reference: ObjectRef) -> Result<bool, ResolveError> {
         let combat = self.state.combat();
@@ -72,18 +80,11 @@ impl Scope<'_> {
                 self.fe1a_was_cast(by.as_ref(), *from, reference, seen)?
             },
             Pred::CastWith(way) => self.cast_the_way(*way, reference, seen),
-            Pred::Attacking => self
-                .state
-                .combat()
-                .attackers()
-                .iter()
-                .any(|a| a.object() == reference.id),
+            Pred::Attacking => self.mp6_attacked(reference, seen).is_some(),
             Pred::AttackingPlayer(who) => {
                 let attacked = self.players(who)?;
-                self.state.combat().attackers().iter().any(|a| {
-                    a.object() == reference.id
-                        && matches!(a.target(), AttackTarget::Player(player) if attacked.contains(&player))
-                })
+                matches!(self.mp6_attacked(reference, seen),
+                    Some(AttackTarget::Player(player)) if attacked.contains(&player))
             }
             Pred::AttackingPlaneswalkerOf(who) => {
                 self.g13a_attacking_planeswalker_of(who, reference)?

@@ -1,0 +1,448 @@
+=== offspring: a 1/1 token copy, whose own enters trigger makes no more
+players 4
+bf 0 Mountain*4; Impact Tremors
+hand 0 Agate Instigator
+do
+cast Agate Instigator
+costs 0
+settle
+count 0 Agate Instigator 2
+pt Agate Instigator~2 1/1
+pt Agate Instigator~1 1/3
+taps 0 4
+life 1 17
+=== offspring not paid
+players 4
+bf 0 Mountain*4
+hand 0 Agate Instigator
+do
+cast Agate Instigator
+costs -
+settle
+count 0 Agate Instigator 1
+taps 0 2
+=== offspring: the creature gone in response, the token comes all the same
+players 4
+bf 0 Plains*3
+bf 1 Swamp*3
+hand 0 Flowerfoot Swordmaster
+hand 1 Murder
+do
+cast Flowerfoot Swordmaster
+costs 0
+resolve
+pass
+cast Murder > Flowerfoot Swordmaster
+settle
+count 0 Flowerfoot Swordmaster 1
+pt Flowerfoot Swordmaster 1/1
+=== offspring under Panharmonicon: two tokens
+players 4
+bf 0 Plains*3; Panharmonicon
+hand 0 Flowerfoot Swordmaster
+do
+cast Flowerfoot Swordmaster
+costs 0
+settle
+count 0 Flowerfoot Swordmaster 3
+=== offspring under Torpor Orb: none
+players 4
+bf 0 Plains*3
+bf 1 Torpor Orb
+hand 0 Flowerfoot Swordmaster
+do
+cast Flowerfoot Swordmaster
+costs 0
+settle
+count 0 Flowerfoot Swordmaster 1
+taps 0 3
+=== offspring paid and the creature flickered with the trigger on the stack: one token, the new one was not cast
+players 4
+bf 0 Plains*4
+hand 0 Flowerfoot Swordmaster; Cloudshift
+do
+cast Flowerfoot Swordmaster
+costs 0
+resolve
+cast Cloudshift > Flowerfoot Swordmaster
+settle
+count 0 Flowerfoot Swordmaster 2
+=== a creature spell with offspring copied: the copy was paid for too
+players 4
+bf 0 Forest*2; Island*4; Plains*3
+hand 0 Flowerfoot Swordmaster; Double Major
+do
+cast Flowerfoot Swordmaster
+costs 0
+cast Double Major > stack:Flowerfoot Swordmaster
+settle
+count 0 Flowerfoot Swordmaster 4
+=== Omniscience: the offspring cost is still paid
+players 4
+bf 0 Omniscience; Plains*2
+hand 0 Flowerfoot Swordmaster
+do
+cast Flowerfoot Swordmaster
+opt 1
+costs 0
+settle
+count 0 Flowerfoot Swordmaster 2
+taps 0 2
+=== offspring under Doubling Season: two tokens
+players 4
+bf 0 Plains*3; Doubling Season
+hand 0 Flowerfoot Swordmaster
+do
+cast Flowerfoot Swordmaster
+costs 0
+settle
+count 0 Flowerfoot Swordmaster 3
+=== Pawpatch Recruit: one trigger for each of the two targets
+players 4
+bf 0 Forest*3; Memnite
+bf 1 Swamp*3
+hand 0 Pawpatch Recruit
+hand 1 Murder
+do
+cast Pawpatch Recruit
+costs 0
+settle
+count 0 Pawpatch Recruit 2
+pt Pawpatch Recruit~2 1/1
+pass
+cast Murder > Memnite
+settle
+target Pawpatch Recruit~1
+target Pawpatch Recruit~2
+settle
+pt Pawpatch Recruit~1 3/2
+pt Pawpatch Recruit~2 2/2
+=== Thornplate Intimidator: each of the two asks
+players 4
+bf 0 Swamp*7
+bf 1 Memnite
+hand 0 Thornplate Intimidator
+do
+cast Thornplate Intimidator
+costs 0
+settle
+target p1
+settle
+=== gift a card: the opponent chosen draws before the spell does its work
+players 4
+bf 0 Forest*2
+gy 0 Memnite; Ornithopter
+lib 1 Forest*5
+hand 0 Peerless Recycling
+do
+cast Peerless Recycling
+costs 65537
+target gy:Memnite
+target gy:Ornithopter
+settle
+size hand 1 1
+zone hand 0 Memnite; Ornithopter
+=== gift not promised: the lone target
+players 4
+bf 0 Forest*2
+gy 0 Memnite; Ornithopter
+lib 1 Forest*5
+hand 0 Peerless Recycling
+do
+cast Peerless Recycling
+costs -
+target gy:Memnite
+settle
+size hand 1 0
+zone hand 0 Memnite
+=== a countered spell gives no gift
+players 4
+bf 0 Island
+bf 1 Memnite
+bf 2 Island*2
+hand 0 Into the Flood Maw
+hand 2 Counterspell
+do
+cast Into the Flood Maw
+costs 65537
+target Memnite
+pass
+pass
+cast Counterspell > stack:Into the Flood Maw
+settle
+count 1 Fish 0
+count 1 Memnite 1
+=== the only target illegal: the spell does nothing, the gift is not given
+players 4
+bf 0 Island
+bf 1 Memnite; Swamp*3
+hand 0 Into the Flood Maw
+hand 1 Murder
+do
+cast Into the Flood Maw
+costs 65537
+target Memnite
+pass
+cast Murder > Memnite
+settle
+count 1 Fish 0
+=== a gift on a permanent: given when it enters, by a trigger
+players 4
+bf 0 Forest*3
+bf 1 Sol Ring
+lib 2 Forest*5
+hand 0 Scrapshooter
+do
+cast Scrapshooter
+costs 65538
+settle
+target Sol Ring
+settle
+size hand 2 1
+count 1 Sol Ring 0
+=== Kitnap with the gift promised: no stun counters
+players 4
+bf 0 Island*4
+bf 1 Colossal Dreadmaw
+lib 1 Forest*5
+hand 0 Kitnap
+do
+cast Kitnap
+costs 65537
+target Colossal Dreadmaw
+settle
+size hand 1 1
+tapped Colossal Dreadmaw
+on Colossal Dreadmaw stun 0
+count 0 Colossal Dreadmaw 1
+=== Kitnap without the gift
+players 4
+bf 0 Island*4
+bf 1 Colossal Dreadmaw
+lib 1 Forest*5
+hand 0 Kitnap
+do
+cast Kitnap
+costs -
+target Colossal Dreadmaw
+settle
+on Colossal Dreadmaw stun 3
+size hand 1 0
+=== the promised opponent left: no gift, the spell still works as promised
+players 4
+bf 0 Swamp*3
+bf 1 Memnite
+hand 0 Nocturnal Hunger
+do
+cast Nocturnal Hunger
+costs 65538
+target Memnite
+concede 2
+settle
+count 1 Memnite 0
+life 0 20
+=== a gift spell copied: the copy gives the gift too
+players 4
+bf 0 Plains*2; Mountain*4
+lib 1 Forest*5
+hand 0 Dawn's Truce; Reverberate
+do
+cast Dawn's Truce
+costs 65537
+cast Reverberate > stack:Dawn's Truce
+settle
+size hand 1 2
+=== Parting Gust promised: exiled for good, a Fish for the opponent
+players 4
+bf 0 Plains*2
+bf 1 Memnite
+hand 0 Parting Gust
+do
+cast Parting Gust
+costs 65537
+target Memnite
+settle
+count 1 Fish 1
+tapped Fish
+until 2.Main1
+count 1 Memnite 0
+=== Parting Gust without the gift: back at the end step with a counter
+players 4
+bf 0 Plains*2
+bf 1 Memnite
+hand 0 Parting Gust
+do
+cast Parting Gust
+costs -
+target Memnite
+settle
+count 1 Memnite 0
+until 2.Main1
+count 1 Memnite 1
+pt Memnite 2/2
+=== Coiling Rebirth: a 1/1 copy of the creature returned
+players 4
+bf 0 Swamp*5
+lib 1 Forest*5
+gy 0 Colossal Dreadmaw
+hand 0 Coiling Rebirth
+do
+cast Coiling Rebirth
+costs 65537
+target gy:Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 2
+pt Colossal Dreadmaw~2 1/1
+size hand 1 1
+=== Mind Spiral: the target of the gift only when promised
+players 4
+bf 0 Island*5
+bf 1 Memnite
+lib 0 Forest*5
+hand 0 Mind Spiral
+do
+cast Mind Spiral
+costs 65537
+target p0 | Memnite
+settle
+size hand 0 3
+on Memnite stun 1
+count 1 Fish 1
+=== bargain: a token, an artifact or an enchantment is sacrificed as the spell is cast, and the cost is less
+players 4
+bf 0 Forest*5; Sol Ring; Memnite; Grizzly Bears
+hand 0 Hamlet Glutton
+do
+cast Hamlet Glutton
+costs 0
+refuse cards Grizzly Bears
+cards Memnite
+settle
+pt Hamlet Glutton 6/6
+life 0 23
+zone gy 0 Memnite
+=== bargained and countered: the permanent stays sacrificed
+players 4
+bf 0 Island*2; Memnite; Grizzly Bears
+bf 1 Island*2; Mountain
+hand 0 Ice Out
+hand 1 Counterspell; Lightning Bolt
+do
+pass
+cast Lightning Bolt > Grizzly Bears
+pass
+pass
+pass
+cast Ice Out
+costs 0
+target stack:Lightning Bolt
+pass
+cast Counterspell > stack:Ice Out
+settle
+zone gy 0 Ice Out; Memnite; Grizzly Bears
+taps 0 2
+=== Agatha's Champion: bargained it fights
+players 4
+bf 0 Forest*5; Memnite
+bf 1 Grizzly Bears
+hand 0 Agatha's Champion
+do
+cast Agatha's Champion
+costs 0
+settle
+target Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+damaged Agatha's Champion 2
+=== High Fae Negotiator flickered: the new one was not bargained
+players 4
+bf 0 Swamp*5; Plains*4; Memnite
+hand 0 High Fae Negotiator; Cloudshift
+do
+cast High Fae Negotiator
+costs 0
+settle
+life 1 17
+life 0 23
+cast Cloudshift > High Fae Negotiator
+settle
+life 1 17
+=== Torch the Tower bargained: three damage, a scry, exiled instead of dying
+players 4
+bf 0 Mountain; Memnite
+bf 1 Hill Giant
+lib 0 Forest*5
+hand 0 Torch the Tower
+do
+cast Torch the Tower
+costs 0
+target Hill Giant
+settle
+=== a bargained spell copied is bargained
+players 4
+bf 0 Swamp*2; Memnite; Mountain*4
+bf 1 Colossal Dreadmaw; Colossal Dreadmaw
+hand 0 Candy Grapple; Reverberate
+do
+cast Candy Grapple
+costs 0
+target Colossal Dreadmaw~1
+cast Reverberate > stack:Candy Grapple
+settle
+y
+target Colossal Dreadmaw~2
+settle
+pt Colossal Dreadmaw~1 1/1
+pt Colossal Dreadmaw~2 1/1
+=== Rowan's Grim Search bargained
+players 4
+bf 0 Swamp*3; Memnite
+lib 0 Forest; Grizzly Bears; Memnite; Ornithopter; Forest*5
+hand 0 Rowan's Grim Search
+do
+cast Rowan's Grim Search
+costs 0
+settle
+cards Grizzly Bears; Ornithopter
+cards Grizzly Bears; Ornithopter
+settle
+zone hand 0 Grizzly Bears; Ornithopter
+life 0 18
+=== Hamlet Glutton with five lands: it can only be cast bargained
+players 4
+bf 0 Forest*5; Memnite
+hand 0 Hamlet Glutton
+do
+can Hamlet Glutton
+cast Hamlet Glutton
+costs 0
+settle
+count 0 Hamlet Glutton 1
+zone gy 0 Memnite
+=== Hamlet Glutton with nothing to bargain cannot be cast for less
+players 4
+bf 0 Forest*5
+hand 0 Hamlet Glutton
+do
+cannot Hamlet Glutton
+=== Hamlet Glutton not bargained with five lands: the cast is taken back
+players 4
+bf 0 Forest*5; Memnite
+hand 0 Hamlet Glutton
+do
+cast Hamlet Glutton
+costs -
+zone hand 0 Hamlet Glutton
+count 0 Memnite 1
+taps 0 0
+=== Johann's Stopgap: two less and no other pays
+players 4
+bf 0 Island*2; Memnite
+bf 1 Colossal Dreadmaw
+hand 0 Johann's Stopgap
+do
+cast Johann's Stopgap
+costs 0
+target Colossal Dreadmaw
+settle
+zone hand 1 Colossal Dreadmaw

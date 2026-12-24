@@ -353,6 +353,35 @@ pub(crate) fn definition_sets_controller(definition: &CardDefinition) -> bool {
     })
 }
 
+/// Whether a card with this definition has or gives a static ability that changes the types, colors, names or abilities of
+/// permanents, so that a permanent may enter as something else than its card (CR 614.12).
+pub(crate) fn mp6_definition_changes_what_enters(definition: &CardDefinition) -> bool {
+    const CHANGES: [&str; 17] = [
+        "\"AddType\"",
+        "\"RemoveType\"",
+        "\"SetTypes\"",
+        "\"AddSubtype\"",
+        "\"AddAllCreatureTypes",
+        "\"AddCreatureTypeChosen",
+        "\"AddLandTypeChosen",
+        "\"AddChosenSubtype",
+        "\"SetCreatureTypes",
+        "\"SetLandTypes",
+        "\"SetColors",
+        "\"AddColors",
+        "\"SetChosenColor",
+        "\"AddChosenColor",
+        "\"ChangeText",
+        "\"LoseAbilities",
+        "\"LosePrinted",
+    ];
+    definition.rules.iter().any(|rules| {
+        serde_json::to_string(&**rules).is_ok_and(|text| {
+            text.contains("\"Static\"") && CHANGES.iter().any(|change| text.contains(change))
+        })
+    })
+}
+
 /// Whether a card with this definition has a static ability that reads a mana pool (`Amount::ManaInPoolOf`,
 /// `Amount::ManaInPool`).
 pub(crate) fn r5523_static_reads_pool(definition: &CardDefinition) -> bool {
@@ -963,7 +992,7 @@ fn granted_ability(
         }
         Grant::Ring { player, level } => crate::ring::ability_given(state, player, level),
         // Read with its holder (`r111_lent::r111_read`).
-        Grant::R111Lent { .. } => None,
+        Grant::R111Lent { .. } | Grant::Mp6Counter { .. } => None,
         Grant::R114Sticker(at) => match state.sticker(at) {
             Some(mtg_cards::ability::Sticker::Ability { ability, .. }) => {
                 Some(Arc::new((**ability).clone()))
@@ -1032,6 +1061,11 @@ fn granted_keyword(
             _ => None,
         },
         Grant::R111Lent { .. } | Grant::Ring { .. } => None,
+        Grant::Mp6Counter { decayed, .. } => Some(if decayed {
+            Keyword::Decayed
+        } else {
+            Keyword::Exalted
+        }),
         // A sticker that is a keyword gives it.
         Grant::R114Sticker(at) => match state.sticker(at) {
             Some(mtg_cards::ability::Sticker::Ability { ability, .. }) => match &**ability {

@@ -30,6 +30,7 @@ pub(crate) fn c7_untap_spent(state: &GameState, actives: &[PlayerId]) -> Vec<Eve
             | Grant::Borrowed { .. }
             | Grant::R111Lent { .. }
             | Grant::Ring { .. }
+            | Grant::Mp6Counter { .. }
             | Grant::R114Sticker(_) => None,
         })
         .filter(|id| {

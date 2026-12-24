@@ -1,0 +1,332 @@
+=== evolve: a greater power or toughness, a smaller creature does not
+players 4
+bf 0 Forest*8; Experiment One; Adaptive Snapjaw
+hand 0 Memnite; Grizzly Bears; Colossal Dreadmaw
+do
+cast Memnite
+settle
+on Experiment One +1/+1 0
+cast Grizzly Bears
+settle
+on Experiment One +1/+1 1
+on Adaptive Snapjaw +1/+1 0
+cast Colossal Dreadmaw
+settle
+on Experiment One +1/+1 2
+on Adaptive Snapjaw +1/+1 1
+=== two creatures at once: the second trigger compares again as it resolves
+players 4
+bf 0 Forest*8; Experiment One; Anointed Procession
+gy 0 Sacred Cat
+hand 0 Grizzly Bears; Double Major
+bf 0 Island*2
+do
+cast Grizzly Bears
+cast Double Major > stack:Grizzly Bears
+settle
+on Experiment One +1/+1 1
+=== the creature that entered shrinks before the trigger resolves
+players 4
+bf 0 Forest*2; Experiment One
+bf 1 Swamp*2
+hand 0 Grizzly Bears
+hand 1 Candy Grapple
+do
+cast Grizzly Bears
+resolve
+stack 1
+pass
+cast Candy Grapple > Grizzly Bears
+settle
+on Experiment One +1/+1 1
+=== the creature that evolves grew in response: it is no longer smaller
+players 4
+bf 0 Forest*3; Experiment One
+hand 0 Grizzly Bears; Giant Growth
+do
+cast Grizzly Bears
+resolve
+cast Giant Growth > Experiment One
+settle
+on Experiment One +1/+1 0
+=== Hardened Scales and evolve
+players 4
+bf 0 Forest*2; Experiment One; Hardened Scales
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+on Experiment One +1/+1 2
+=== Watchful Radstag: the copy enters and compares, both evolve on
+players 4
+bf 0 Forest*6; Watchful Radstag
+hand 0 Colossal Dreadmaw
+do
+cast Colossal Dreadmaw
+settle
+count 0 Watchful Radstag 2
+pt Watchful Radstag~1 3/3
+pt Watchful Radstag~2 2/2
+=== Renegade Krasis: the others with counters grow as it evolves
+players 4
+bf 0 Forest*6; Renegade Krasis; Memnite !p1; Ornithopter
+hand 0 Colossal Dreadmaw
+do
+cast Colossal Dreadmaw
+settle
+pt Renegade Krasis 4/3
+pt Memnite 3/3
+on Ornithopter +1/+1 0
+=== Fathom Mage draws for each counter of an evolve under Hardened Scales
+players 4
+bf 0 Forest*2; Fathom Mage; Hardened Scales
+lib 0 Forest*9
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+y
+settle
+y
+settle
+size hand 0 2
+=== Simic Manipulator takes a creature for good
+players 4
+bf 0 Simic Manipulator !p3; Island
+bf 1 Hill Giant
+do
+act Simic Manipulator > Hill Giant
+settle
+count 0 Hill Giant 1
+on Simic Manipulator +1/+1 0
+=== dash: haste, and back to its owner's hand at the next end step
+players 4
+bf 0 Mountain*2
+hand 0 Zurgo Bellstriker
+do
+cast Zurgo Bellstriker
+opt 1
+settle
+is Zurgo Bellstriker Haste
+until Att
+attack Zurgo Bellstriker>1
+until 2.Main1
+zone hand 0 Zurgo Bellstriker
+life 1 18
+=== dashed and flickered: a new object without haste, which stays
+players 4
+bf 0 Mountain*2; Plains*3
+hand 0 Zurgo Bellstriker; Cloudshift
+do
+cast Zurgo Bellstriker
+opt 1
+settle
+cast Cloudshift > Zurgo Bellstriker
+settle
+isnt Zurgo Bellstriker Haste
+until 2.Main1
+count 0 Zurgo Bellstriker 1
+=== dashed and stolen: it goes to its owner's hand
+players 4
+bf 0 Mountain*2
+bf 1 Island*4; Leyline of Anticipation
+hand 0 Zurgo Bellstriker
+hand 1 Control Magic
+do
+cast Zurgo Bellstriker
+opt 1
+settle
+pass
+cast Control Magic > Zurgo Bellstriker
+settle
+count 1 Zurgo Bellstriker 1
+until 2.Main1
+zone hand 0 Zurgo Bellstriker
+=== a copy of a dashed creature has no haste and stays
+players 4
+bf 0 Mountain*2; Island*3
+hand 0 Mardu Scout; Cackling Counterpart
+do
+cast Mardu Scout
+opt 1
+settle
+cast Cackling Counterpart > Mardu Scout
+settle
+isnt Mardu Scout~2 Haste
+until 2.Main1
+count 0 Mardu Scout 1
+zone hand 0 Mardu Scout
+=== a dashed creature spell copied: the token was dashed too and is returned, so it is gone
+players 4
+bf 0 Mountain*2; Island*3; Forest*2
+hand 0 Mardu Scout; Double Major
+do
+cast Mardu Scout
+opt 1
+cast Double Major > stack:Mardu Scout
+settle
+is Mardu Scout~1 Haste
+is Mardu Scout~2 Haste
+until End
+order 0,1
+until 2.Main1
+count 0 Mardu Scout 0
+zone hand 0 Mardu Scout
+=== a commander dashed: the tax, and back to the hand
+players 4
+commander
+bf 0 Mountain*8
+cmd 0 Zurgo Bellstriker
+do
+cast Zurgo Bellstriker
+opt 1
+settle
+taps 0 2
+until End
+settle
+n
+settle
+until 2.Main1
+zone hand 0 Zurgo Bellstriker
+=== dash is another cost: no free dash with Omniscience
+players 4
+bf 0 Omniscience; Mountain*2
+hand 0 Mardu Scout
+do
+cast Mardu Scout
+opt 0
+settle
+isnt Mardu Scout Haste
+=== backup and dash: backup gives itself the counter, or another its double strike until the turn ends
+players 4
+bf 0 Mountain*4; Memnite
+hand 0 Death-Greeter's Champion
+do
+cast Death-Greeter's Champion
+opt 1
+settle
+target Memnite
+settle
+pt Memnite 2/2
+is Memnite DoubleStrike
+isnt Memnite Haste
+until 2.Main1
+pt Memnite 2/2
+isnt Memnite DoubleStrike
+zone hand 0 Death-Greeter's Champion
+=== backup on itself: a counter and no second copy of its abilities
+players 4
+bf 0 Mountain*4
+hand 0 Death-Greeter's Champion
+do
+cast Death-Greeter's Champion
+opt 0
+settle
+target Death-Greeter's Champion
+settle
+pt Death-Greeter's Champion 3/2
+is Death-Greeter's Champion DoubleStrike
+=== the backup creature dies before its trigger resolves: the target still gets its abilities
+players 4
+bf 0 Plains*5; Memnite
+bf 1 Swamp*3
+hand 0 Boon-Bringer Valkyrie
+hand 1 Murder
+do
+cast Boon-Bringer Valkyrie
+settle
+target Memnite
+pass
+cast Murder > Boon-Bringer Valkyrie
+settle
+pt Memnite 2/2
+is Memnite Flying
+is Memnite Lifelink
+is Memnite FirstStrike
+=== backup when the creature lost its abilities before the trigger resolved
+players 4
+bf 0 Plains*5; Memnite
+bf 1 Plains*2; Swamp*2
+hand 0 Boon-Bringer Valkyrie
+hand 1 Dress Down
+bf 1 Island*2
+do
+cast Boon-Bringer Valkyrie
+settle
+target Memnite
+pass
+cast Dress Down
+settle
+pt Memnite 2/2
+=== blitz: haste, sacrificed at the end step, a card when it dies
+players 4
+bf 0 Swamp*4
+lib 0 Forest*5
+hand 0 Girder Goons
+do
+cast Girder Goons
+settle
+is Girder Goons Haste
+until End
+settle
+until 2.Main1
+zone gy 0 Girder Goons
+count 0 Rogue 1
+size hand 0 1
+=== blitzed and flickered: no sacrifice, no card
+players 4
+bf 0 Swamp*4; Plains*3
+lib 0 Forest*5
+hand 0 Girder Goons; Cloudshift
+do
+cast Girder Goons
+opt 1
+settle
+cast Cloudshift > Girder Goons
+settle
+until 2.Main1
+count 0 Girder Goons 1
+size hand 0 0
+=== blitzed and killed before the end step: the card is drawn
+players 4
+bf 0 Swamp*3
+bf 1 Swamp*3
+lib 0 Forest*5
+hand 0 Night Clubber
+hand 1 Murder
+do
+cast Night Clubber
+opt 1
+settle
+pass
+cast Murder > Night Clubber
+settle
+size hand 0 1
+=== Tenacious Underdog from the graveyard: blitz only, two life
+players 4
+bf 0 Swamp*4
+lib 0 Forest*5
+gy 0 Tenacious Underdog
+do
+cast gy:Tenacious Underdog
+settle
+life 0 18
+is Tenacious Underdog Haste
+taps 0 4
+until 2.Main1
+zone gy 0 Tenacious Underdog
+size hand 0 1
+=== Jaxis: a hasty copy that is sacrificed and draws
+players 4
+bf 0 Mountain*2; Jaxis, the Troublemaker; Colossal Dreadmaw
+lib 0 Forest*5
+hand 0 Memnite; Memnite
+do
+act Jaxis, the Troublemaker
+cards Memnite~1
+target Colossal Dreadmaw
+settle
+is Colossal Dreadmaw~2 Haste
+until 2.Main1
+count 0 Colossal Dreadmaw 1
+size hand 0 2

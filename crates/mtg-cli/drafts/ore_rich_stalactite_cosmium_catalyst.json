@@ -51,7 +51,7 @@
             "effects": [
               {
                 "ChooseAtRandom": {
-                  "from": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] },
+                  "from": { "Each": [{ "In": "Exile" }, { "Is": "R6702CraftedWith" }] },
                   "as": "crafted"
                 }
               },

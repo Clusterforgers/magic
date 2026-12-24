@@ -11,7 +11,7 @@ use crate::zones::Zone;
 
 /// Each permanent the effect names that is still on the battlefield and face up is turned face down by its controller, all
 /// together and in the order the reference lists them. Anything else is passed over: a permanent that is face down
-/// already, a card in another zone, an object that changed zones since it was named and a player.
+/// already, a double-faced one (CR 712.15), a card in another zone, an object that changed zones since it was named and a player.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let (what, horror) = match effect {
         Effect::TurnFaceDown { what } => (what, false),
@@ -23,7 +23,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .scope
         .live_objects(what)?
         .into_iter()
-        .filter(|object| object.zone() == Zone::Battlefield && object.face_down().is_none())
+        .filter(|object| {
+            object.zone() == Zone::Battlefield
+                && object.face_down().is_none()
+                && !crate::mp6_turn_up::is_double_faced(object)
+        })
         .map(|object| Event::TurnedFaceDown {
             object: object.id(),
             player: controller_of_object(state, object),

@@ -107,20 +107,25 @@ fn increased_and_reduced_cheapest<'a>(
     if !state.possible.costs {
         return Cow::Borrowed(printed);
     }
+    let choices = Choices {
+        way,
+        x: dk27_most_counted(state, player, spell),
+        ..Choices::default()
+    };
+    let specs = possible_specs(state, spell);
     let cost = modified(
         state,
         player,
         spell,
         &[],
-        &Choices {
-            way,
-            x: dk27_most_counted(state, player, spell),
-            ..Choices::default()
-        },
+        &choices,
         Some(printed.clone()),
-        Some(&possible_specs(state, spell)),
-    );
-    Cow::Owned(cost.unwrap_or(ManaCost::ZERO))
+        Some(&specs),
+    )
+    .unwrap_or(ManaCost::ZERO);
+    Cow::Owned(super::mp6_paid_less::mp6_paid_less(
+        state, player, spell, &choices, printed, &specs, cost,
+    ))
 }
 
 /// The X a spell with no `{X}` in its mana cost is judged at before anything is announced: the most its required

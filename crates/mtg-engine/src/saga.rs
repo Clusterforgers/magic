@@ -3,6 +3,7 @@
 //! the card (`TriggerPattern::Chapter`) that the trigger detection fires as lore counters reach their number.
 
 use mtg_cards::ability::Ability;
+use mtg_cards::keyword::Keyword;
 use mtg_cards::trigger::TriggerPattern;
 use mtg_cards::value::CounterKind;
 use mtg_core::card::Subtype;
@@ -13,8 +14,9 @@ use crate::characteristics::seen_as;
 use crate::choose::Target;
 use crate::counters::CountersChanged;
 use crate::events::{Event, ZoneCause};
+use crate::keywords::has_keyword;
 use crate::object::{GameObject, ObjectRef};
-use crate::state::GameState;
+use crate::state::{GameState, Tally};
 use crate::zones::Zone;
 
 /// The Saga subtype.
@@ -81,14 +83,18 @@ fn is_saga(state: &GameState, object: &GameObject) -> bool {
         .is_some_and(|(chars, _)| chars.has_subtype(&object.card().subtypes, &saga()))
 }
 
-/// Whether the Saga `id` entered by read ahead at a chapter after `number`, so chapter `number` does not trigger (CR
-/// 702.155c).
-pub(crate) fn w2b_read_past(state: &GameState, id: ObjectId, number: u32) -> bool {
-    state
-        .object(id)
-        .and_then(GameObject::permanent)
-        .and_then(|permanent| permanent.chosen())
-        .is_some_and(|chosen| matches!(chosen, crate::object::Chosen::Chapter(at) if number < *at))
+/// Whether read ahead keeps the chapter `number` of the Saga `saga` from triggering as it has `counters` lore counters: in
+/// the turn it entered, a chapter triggers only when that is exactly its number (CR 702.155a). So the chapters before the
+/// chosen one are skipped, and with twice the counters every chapter the count passes.
+pub(crate) fn mp6_read_past(
+    state: &GameState,
+    saga: ObjectRef,
+    number: u32,
+    counters: u32,
+) -> bool {
+    number != counters
+        && has_keyword(state, saga.id, &Keyword::ReadAhead)
+        && state.object_tallied(saga, None, Tally::Entered) > 0
 }
 
 /// The number of the last chapter ability the permanent has; `None` for one with no chapter abilities.

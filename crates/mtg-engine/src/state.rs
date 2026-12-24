@@ -86,6 +86,9 @@ pub(crate) struct Possible {
     pub(crate) controls: bool,
     /// Some card or token made has a cost modifier, so the cost of a spell is worked out against the permanents.
     pub(crate) costs: bool,
+    /// Some card has a static ability that changes the types, colors or abilities of permanents, so a permanent may enter
+    /// as something else than its card (CR 614.12).
+    pub(crate) mp6_changes: bool,
     /// Some card has daybound or nightbound, so the day and night are watched.
     pub(crate) day_night: bool,
     /// Some card has ascend, so the city's blessing is watched.
@@ -380,6 +383,9 @@ pub struct GameState {
     pub(crate) r112_untap_types: Vec<(PlayerId, mtg_core::card::CardType)>,
     /// The countered spell a replacement just put onto the battlefield, whose countering ends next (Desertion).
     pub(crate) r6703_countered_in: Option<ObjectId>,
+    /// The permanent a view of the replacement step puts onto the battlefield to judge it: its mana cost is not yet counted
+    /// for devotion. Never set in a game.
+    pub(crate) mp6_judged: Option<ObjectId>,
     pub(crate) limits_spent: BTreeSet<(ObjectRef, AbilitySource, usize)>,
     /// The once-each-game abilities used, as `limits_spent`; a new turn keeps them.
     pub(crate) game_limits_spent: BTreeSet<(ObjectRef, AbilitySource, usize)>,

@@ -1,0 +1,431 @@
+=== foretold for two with a spell on the stack, not cast that turn, cast on another player's turn for the foretell cost
+players 4
+bf 0 Island*7
+bf 1 Forest*2
+hand 0 Saw It Coming; Demon Bolt
+hand 1 Grizzly Bears
+do
+foretell Saw It Coming
+taps 0 2
+refuse cast Saw It Coming
+until 2.Main1
+cast Grizzly Bears
+pass
+pass
+pass
+cast Saw It Coming > stack:Grizzly Bears
+settle
+taps 0 4
+zone gy 1 Grizzly Bears
+zone gy 0 Saw It Coming
+=== no foretelling on another player's turn, but with Cosmos Charger, and for one less
+players 4
+bf 0 Island*7
+hand 0 Saw It Coming; Cosmos Charger
+do
+cast Cosmos Charger
+settle
+until 2.Main1
+pass
+pass
+pass
+foretell Saw It Coming
+taps 0 5
+=== without Cosmos Charger a card is not foretold on another player's turn
+players 2
+bf 0 Island*7
+hand 0 Saw It Coming
+do
+until 2.Main1
+pass
+refuse foretell Saw It Coming
+=== Dream Devourer: any nonland card, its mana cost less two, also once the Demon is gone
+players 4
+bf 0 Swamp*4; Forest*4; Dream Devourer
+bf 1 Swamp*3
+hand 0 Colossal Dreadmaw; Forest
+hand 1 Murder
+do
+refuse foretell Forest
+foretell Colossal Dreadmaw
+settle
+pt Dream Devourer 2/3
+until 2.Main1
+cast Murder > Dream Devourer
+settle
+until 5.Main1
+cast Colossal Dreadmaw
+settle
+taps 0 4
+pt Colossal Dreadmaw 6/6
+=== Dream Devourer gives no second foretell to a card that has one
+players 4
+bf 0 Swamp*4; Island*4; Dream Devourer
+hand 0 Behold the Multiverse
+lib 0 Forest*9
+do
+foretell Behold the Multiverse
+settle
+until 5.Main1
+cast Behold the Multiverse
+taps 0 2
+=== Ranar: the first card foretold each turn is free and each card put into exile makes a Spirit
+players 4
+bf 0 Island*8; Ranar the Ever-Watchful
+hand 0 Saw It Coming; Augury Raven
+do
+foretell Saw It Coming
+taps 0 0
+settle
+count 0 Spirit 1
+foretell Augury Raven
+taps 0 2
+settle
+count 0 Spirit 2
+=== Ranar and Cosmos Charger: free on each turn, never less than nothing
+players 4
+bf 0 Island*8; Ranar the Ever-Watchful; Cosmos Charger
+hand 0 Saw It Coming; Augury Raven; Behold the Multiverse
+do
+foretell Saw It Coming
+foretell Augury Raven
+taps 0 1
+settle
+until 2.Main1
+pass
+pass
+pass
+foretell Behold the Multiverse
+taps 0 1
+=== Alrund counts foretold cards and the hand
+players 4
+bf 0 Island*8; Alrund, God of the Cosmos // Hakka, Whispering Raven
+hand 0 Saw It Coming; Augury Raven; Forest
+do
+pt Alrund, God of the Cosmos 4/4
+foretell Saw It Coming
+pt Alrund, God of the Cosmos 4/4
+=== Drannith Magistrate: a foretold card is in no hand
+players 4
+bf 0 Island*8
+bf 1 Drannith Magistrate
+hand 0 Augury Raven
+do
+foretell Augury Raven
+until 5.Main1
+cannot exile:Augury Raven
+=== Aven Interrupter taxes the foretold card by two
+players 4
+bf 0 Island*8
+bf 1 Aven Interrupter
+hand 0 Augury Raven
+do
+foretell Augury Raven
+until 5.Main1
+cast Augury Raven
+settle
+taps 0 4
+=== Riftsweeper finds face-up cards: a foretold one is no target
+players 4
+bf 0 Island*8
+bf 1 Forest*3
+hand 0 Augury Raven
+hand 1 Riftsweeper
+do
+foretell Augury Raven
+until 2.Main1
+cast Riftsweeper
+settle
+size hand 0 0
+zone exile Augury Raven
+=== Riftsweeper takes a plotted card
+players 4
+bf 0 Forest*8
+bf 1 Forest*3
+hand 0 Aloe Alchemist
+hand 1 Riftsweeper
+do
+plot Aloe Alchemist
+settle
+until 2.Main1
+cast Riftsweeper
+settle
+target exile:Aloe Alchemist
+settle
+zone exile -
+=== Delayed Blast Fireball foretold: five to each, cast from exile
+players 4
+bf 0 Mountain*8
+bf 1 Colossal Dreadmaw
+hand 0 Delayed Blast Fireball
+do
+foretell Delayed Blast Fireball
+until 5.Main1
+cast Delayed Blast Fireball
+settle
+life 1 15
+life 2 15
+damaged Colossal Dreadmaw 5
+life 0 20
+=== Skull Raid foretold: the cards not discarded are drawn
+players 4
+bf 0 Swamp*8
+hand 0 Skull Raid
+hand 1 Forest
+lib 0 Forest*9
+do
+foretell Skull Raid
+until 5.Main1
+size hand 0 1
+cast Skull Raid > p2
+settle
+size hand 0 2
+=== Ranar triggers once for one foretell, Dream Devourer beside it reduces none of the two
+players 4
+bf 0 Island*4; Swamp*4; Ranar the Ever-Watchful; Dream Devourer
+hand 0 Grizzly Bears; Ravenous Chupacabra
+do
+foretell Grizzly Bears
+order
+settle
+count 0 Spirit 1
+foretell Ravenous Chupacabra
+order
+settle
+taps 0 2
+count 0 Spirit 2
+pt Dream Devourer 4/3
+=== a foretold spell that is countered goes to the graveyard, Memory Lapse puts it on the library
+players 4
+bf 0 Island*8
+bf 1 Island*4
+hand 0 Augury Raven
+hand 1 Memory Lapse
+lib 0 Forest*5
+do
+foretell Augury Raven
+until 5.Main1
+cast Augury Raven
+pass
+cast Memory Lapse > stack:Augury Raven
+settle
+zone exile -
+zone gy 0 -
+size hand 0 1
+=== foretell with split second on the stack: a special action
+players 2
+bf 0 Island*4; Mountain*4
+hand 0 Sudden Shock; Saw It Coming
+do
+cast Sudden Shock > p1
+foretell Saw It Coming
+stack 1
+=== plotted at sorcery speed only, cast on a later turn for nothing, its trigger as it is plotted
+players 4
+bf 0 Forest*8; Grizzly Bears
+bf 1 Memnite
+hand 0 Aloe Alchemist; Colossal Dreadmaw
+do
+cast Colossal Dreadmaw
+refuse plot Aloe Alchemist
+settle
+until Main2
+plot Aloe Alchemist
+target Grizzly Bears
+settle
+pt Grizzly Bears 5/4
+refuse cast Aloe Alchemist
+until 5.Upkeep
+cannot exile:Aloe Alchemist
+until 5.Main1
+cast Aloe Alchemist
+settle
+taps 0 0
+count 0 Aloe Alchemist 1
+=== Rule of Law: plotting is no cast, the plotted card is one
+players 4
+bf 0 Forest*8; Rule of Law
+hand 0 Aloe Alchemist; Grizzly Bears; Freestrider Commando
+do
+cast Grizzly Bears
+settle
+plot Freestrider Commando
+until 5.Main1
+cast Freestrider Commando
+settle
+pt Freestrider Commando 5/5
+cannot Aloe Alchemist
+=== Freestrider Commando taxed by Aven Interrupter: mana was spent
+players 4
+bf 0 Forest*8
+bf 1 Aven Interrupter
+hand 0 Freestrider Commando
+do
+plot Freestrider Commando
+until 5.Main1
+cast Freestrider Commando
+settle
+taps 0 2
+pt Freestrider Commando 3/3
+=== Freestrider Commando blinked was not cast; cast from the hand it has no counter
+players 4
+bf 0 Forest*8; Plains
+hand 0 Freestrider Commando; Cloudshift
+do
+cast Freestrider Commando
+settle
+pt Freestrider Commando 3/3
+cast Cloudshift > Freestrider Commando
+settle
+pt Freestrider Commando 5/5
+=== Aven Interrupter exiles a spell: its owner casts it on a later turn of theirs for the tax alone
+players 4
+bf 0 Forest*8
+bf 1 Plains*3
+hand 0 Colossal Dreadmaw
+hand 1 Aven Interrupter
+do
+cast Colossal Dreadmaw
+pass
+cast Aven Interrupter
+settle
+target stack:Colossal Dreadmaw
+settle
+zone exile Colossal Dreadmaw
+until 5.Main1
+cast Colossal Dreadmaw
+settle
+taps 0 2
+count 0 Colossal Dreadmaw 1
+=== a plotted spell of X is cast with X nothing
+players 4
+bf 0 Forest*8; Island; Plains
+hand 0 Kellan Joins Up; Broodguard Elite
+do
+cast Kellan Joins Up
+settle
+y
+settle
+zone exile Broodguard Elite
+until 5.Main1
+cast Broodguard Elite
+settle
+zone gy 0 Broodguard Elite
+=== a plotted card with offspring: the additional cost is offered and paid
+players 4
+bf 0 Forest*8; Island; Plains
+hand 0 Kellan Joins Up; Finch Formation
+do
+cast Kellan Joins Up
+settle
+y
+settle
+until 5.Main1
+cast Finch Formation
+costs 0
+settle
+target Finch Formation
+settle
+count 0 Finch Formation 2
+taps 0 3
+=== Fblthp: the top card is plotted for its mana cost, a land is not
+players 4
+bf 0 Forest*8; Fblthp, Lost on the Range
+lib 0 Colossal Dreadmaw; Forest*8
+do
+plot lib:Colossal Dreadmaw
+taps 0 6
+refuse plot lib:Forest
+until 5.Main1
+cast Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+=== Lilah: a multicolored spell from the hand becomes plotted, cast from exile it goes to the graveyard
+players 4
+bf 0 Island*4; Mountain*4; Forest*4; Lilah, Undefeated Slickshot; Grizzly Bears
+hand 0 Double Major; Growth Spiral
+lib 0 Forest*9
+do
+cast Growth Spiral
+settle
+n
+settle
+zone exile Growth Spiral
+until 5.Main1
+cast Growth Spiral
+settle
+n
+settle
+zone gy 0 Growth Spiral
+zone exile -
+=== Outlaw Stitcher counts the spells of the turn, itself not
+players 4
+bf 0 Island*8; Forest*4
+hand 0 Outlaw Stitcher; Memnite; Llanowar Elves
+do
+plot Outlaw Stitcher
+until 5.Main1
+cast Memnite
+settle
+cast Llanowar Elves
+settle
+cast Outlaw Stitcher
+settle
+pt Zombie Rogue 6/6
+=== Step Between Worlds plotted: each player may, and it is exiled
+players 4
+bf 0 Island*8
+hand 0 Step Between Worlds; Memnite
+hand 1 Forest; Memnite
+lib 0 Forest*20
+lib 1 Forest*20
+do
+plot Step Between Worlds
+until 5.Main1
+cast Step Between Worlds
+settle
+y
+settle
+n
+settle
+n
+settle
+n
+settle
+zone exile Step Between Worlds
+size hand 0 7
+size hand 1 3
+=== a player who leaves takes their plotted and foretold cards along
+players 4
+bf 0 Island*8; Forest*3
+hand 0 Aloe Alchemist; Saw It Coming
+bf 1 Memnite
+do
+plot Aloe Alchemist
+target Memnite
+settle
+foretell Saw It Coming
+concede 0
+zone exile -
+=== Dual Strike copies a plotted sorcery cast for nothing, each copy asks again
+players 4
+bf 0 Mountain*8; Forest
+hand 0 Highway Robbery; Dual Strike
+lib 0 Forest*20
+do
+plot Highway Robbery
+until 5.Main1
+cast Dual Strike
+settle
+cast Highway Robbery
+settle
+opt 1
+y
+cards Forest
+settle
+opt 1
+y
+cards Mountain~1
+settle
+size hand 0 5
+zone gy 0 Dual Strike; Highway Robbery; Forest; Mountain

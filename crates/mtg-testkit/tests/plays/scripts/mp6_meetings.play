@@ -1,0 +1,378 @@
+=== mayhem and the escape of Underworld Breach: either way from the graveyard
+players 4
+bf 0 Mountain*3; Merfolk Looter; Underworld Breach
+gy 0 Forest*3
+hand 0 Electro's Bolt
+lib 0 Forest*9
+bf 1 Grizzly Bears
+do
+act Merfolk Looter
+settle
+cards Electro's Bolt
+settle
+cast gy:Electro's Bolt
+opt 1
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+=== Uro under Underworld Breach: both escape costs are open, five cards for its own
+players 4
+bf 0 Forest*3; Island*3; Underworld Breach
+gy 0 Uro, Titan of Nature's Wrath; Forest*5
+lib 0 Forest*9
+do
+cast gy:Uro, Titan of Nature's Wrath
+opt 0
+settle
+n
+settle
+count 0 Uro, Titan of Nature's Wrath 1
+taps 0 4
+size gy 0 0
+=== Uro cast by the escape of Underworld Breach has escaped
+players 4
+bf 0 Forest*2; Island; Underworld Breach
+gy 0 Uro, Titan of Nature's Wrath; Forest*3
+lib 0 Forest*9
+do
+cast gy:Uro, Titan of Nature's Wrath
+settle
+n
+settle
+count 0 Uro, Titan of Nature's Wrath 1
+taps 0 3
+=== Chainer: a creature cast from the graveyard for its dash cost
+players 4
+bf 0 Mountain*3; Chainer, Nightmare Adept
+gy 0 Mardu Scout
+hand 0 Forest
+lib 0 Forest*9
+do
+act Chainer, Nightmare Adept
+settle
+cast gy:Mardu Scout
+opt 1
+settle
+is Mardu Scout Haste
+until 2.Main1
+count 0 Mardu Scout 0
+zone hand 0 Mardu Scout
+=== Drannith Magistrate: no plotted, foretold or escaping spell of the opponents
+players 4
+bf 0 Mountain*8
+bf 1 Drannith Magistrate
+gy 0 Woe Strider; Forest*5
+hand 0 Highway Robbery
+lib 0 Forest*20
+do
+plot Highway Robbery
+cannot gy:Woe Strider
+until 5.Main1
+cannot exile:Highway Robbery
+=== Vexing Bauble counters a plotted spell: into the graveyard
+players 4
+bf 0 Mountain*8
+bf 1 Vexing Bauble
+hand 0 Highway Robbery
+lib 0 Forest*20
+do
+plot Highway Robbery
+until 5.Main1
+cast Highway Robbery
+settle
+zone gy 0 Highway Robbery
+=== Vexing Bauble lets a foretold spell be, whose foretell cost is mana
+players 4
+bf 0 Mountain*8
+bf 1 Vexing Bauble; Grizzly Bears
+hand 0 Demon Bolt
+lib 0 Forest*20
+do
+foretell Demon Bolt
+until 5.Main1
+cast exile:Demon Bolt > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+=== Aven Interrupter plots a spell cast with flashback: its owner casts it for nothing later
+players 4
+bf 0 Island*5
+bf 1 Plains*3
+gy 0 Deep Analysis
+hand 1 Aven Interrupter
+lib 0 Forest*20
+do
+cast gy:Deep Analysis > p0
+pass
+cast Aven Interrupter
+settle
+target stack:Deep Analysis
+settle
+zone exile Deep Analysis
+life 0 17
+until 5.Main1
+cannot exile:Island
+cast exile:Deep Analysis > p0
+settle
+taps 0 2
+zone gy 0 Deep Analysis
+=== Aven Interrupter plots a commander: the command zone is the other choice
+players 4
+commander
+bf 0 Mountain
+cmd 0 Zurgo Bellstriker
+bf 1 Plains*3
+hand 1 Aven Interrupter
+do
+cast Zurgo Bellstriker
+pass
+cast Aven Interrupter
+settle
+target stack:Zurgo Bellstriker
+settle
+y
+settle
+zone cmd 0 Zurgo Bellstriker
+=== Aven Interrupter on a bestowed creature: a creature card plotted
+players 4
+bf 0 Forest*5; Memnite
+bf 1 Plains*3
+hand 0 Boon Satyr
+hand 1 Aven Interrupter
+lib 0 Forest*20
+do
+cast Boon Satyr
+opt 1
+target Memnite
+pass
+cast Aven Interrupter
+settle
+target stack:Boon Satyr
+settle
+zone exile Boon Satyr
+until 5.Main1
+cast exile:Boon Satyr
+settle
+is Boon Satyr Creature
+=== Feather and harmonize both exile the spell: Feather's exile brings it back
+players 4
+bf 0 Mountain*5; Feather, the Redeemed
+gy 0 Wild Ride
+lib 0 Forest*20
+do
+cast gy:Wild Ride
+opt 0
+target Feather, the Redeemed
+settle
+until End
+settle
+zone hand 0 Wild Ride
+=== Taigam: a cleaved spell rebounds, cast again without cleave
+players 4
+bf 0 Island*2; Taigam, Ojutai Master
+bf 1 Colossal Dreadmaw
+hand 0 Alchemist's Retrieval
+lib 0 Forest*20
+lib 1 Forest*20
+do
+until Att
+attack Taigam, Ojutai Master>2
+until Main2
+cast Alchemist's Retrieval
+opt 1
+target Colossal Dreadmaw
+settle
+zone exile Alchemist's Retrieval
+until 5.Upkeep
+settle
+y
+target Taigam, Ojutai Master
+settle
+count 0 Taigam, Ojutai Master 0
+=== Lier: flashback of a paradigm spell, the paradigm works all the same
+players 4
+bf 0 Swamp*5; Lier, Disciple of the Drowned
+gy 0 Decorum Dissertation
+lib 0 Forest*20
+do
+cast gy:Decorum Dissertation > p1
+settle
+zone exile Decorum Dissertation
+until 5.Main1
+settle
+y
+target p1
+settle
+life 1 16
+=== Henzie: a creature with blitz of its own has two blitz costs
+players 4
+bf 0 Swamp*5; Henzie "Toolbox" Torre
+hand 0 Girder Goons
+do
+cast Girder Goons
+opt 2
+settle
+taps 0 5
+is Girder Goons Haste
+until 1.End
+settle
+until 2.Main1
+count 0 Girder Goons 0
+=== Offspring under Panharmonicon: two small copies
+players 4
+bf 0 Forest*4; Panharmonicon; Plains*4
+hand 0 Flowerfoot Swordmaster
+do
+cast Flowerfoot Swordmaster
+costs 0
+settle
+count 0 Flowerfoot Swordmaster 3
+=== Feldon copies a creature card with offspring: nothing was paid
+players 4
+bf 0 Mountain*3; Feldon of the Third Path
+gy 0 Flowerfoot Swordmaster
+do
+act Feldon of the Third Path
+target gy:Flowerfoot Swordmaster
+settle
+count 0 Flowerfoot Swordmaster 1
+until 2.Main1
+count 0 Flowerfoot Swordmaster 0
+=== Whip of Erebos and a creature that would come back: exiled instead
+players 4
+bf 0 Swamp*4; Whip of Erebos; Goblin Bombardment
+gy 0 Woe Strider
+do
+act Whip of Erebos
+target gy:Woe Strider
+settle
+act Goblin Bombardment
+cards Woe Strider
+target p1
+settle
+zone exile Woe Strider
+=== Falkenrath Gorger: a Vampire discarded is cast for its madness
+players 4
+bf 0 Falkenrath Gorger; Merfolk Looter; Swamp*3
+hand 0 Gastal Raider
+lib 0 Forest*9
+do
+act Merfolk Looter
+settle
+cards Gastal Raider
+settle
+y
+settle
+target p1
+settle
+count 0 Gastal Raider 1
+speed 0 1
+=== Damping Sphere raises what a bargain lowers
+players 4
+bf 0 Forest*6; Memnite; Damping Sphere
+hand 0 Ornithopter; Hamlet Glutton
+do
+cast Ornithopter
+settle
+cast Hamlet Glutton
+costs 0
+cards Memnite
+settle
+taps 0 6
+count 0 Hamlet Glutton 1
+=== Sundial of the Infinite: the turn ends with the end step triggers of blitz and encore undone
+players 4
+bf 0 Swamp*4; Mountain; Sundial of the Infinite
+hand 0 Girder Goons
+do
+cast Girder Goons
+opt 1
+settle
+until End
+act Sundial of the Infinite
+until 5.Main1
+count 0 Girder Goons 1
+=== Songcrafter Mage: a sorcery card has harmonize for its mana cost, less the power of the creature tapped
+players 4
+bf 0 Forest*2; Island*2; Mountain*2; Grizzly Bears
+gy 0 Divination
+hand 0 Songcrafter Mage
+lib 0 Forest*20
+do
+cast Songcrafter Mage
+settle
+target gy:Divination
+settle
+cast gy:Divination
+opt 1
+cards Grizzly Bears
+settle
+zone exile Divination
+size hand 0 2
+taps 0 4
+=== Songcrafter Mage: the harmonize is gone on the next turn
+players 4
+bf 0 Forest*2; Island*3; Mountain*2
+gy 0 Divination
+hand 0 Songcrafter Mage
+lib 0 Forest*20
+do
+cast Songcrafter Mage
+settle
+target gy:Divination
+settle
+until 5.Main1
+cannot gy:Divination
+=== Cursecloth Wrappings: embalm for the mana cost, a token that is a Zombie larger by one
+players 4
+bf 0 Cursecloth Wrappings; Forest*2
+gy 0 Grizzly Bears
+do
+act Cursecloth Wrappings
+target gy:Grizzly Bears
+settle
+act gy:Grizzly Bears
+settle
+zone exile Grizzly Bears
+pt Grizzly Bears 3/3
+is Grizzly Bears Zombie
+taps 0 2
+=== Cursecloth Wrappings: a card with embalm of its own, either cost
+players 4
+bf 0 Cursecloth Wrappings; Island*9
+gy 0 Glyph Keeper
+do
+act Cursecloth Wrappings
+target gy:Glyph Keeper
+settle
+act gy:Glyph Keeper##1
+settle
+is Glyph Keeper Zombie
+taps 0 5
+=== Green Goblin: a card discarded this turn has mayhem for its mana cost less two, one of before has not
+players 4
+bf 0 Merfolk Looter; Island*2; Swamp; Mountain; Forest*2
+hand 0 Colossal Dreadmaw; Norman Osborn // Green Goblin
+gy 0 Grizzly Bears
+lib 0 Forest*20
+do
+cast Norman Osborn
+opt 1
+settle
+act Merfolk Looter
+settle
+cards Colossal Dreadmaw
+settle
+cannot gy:Colossal Dreadmaw
+cannot gy:Grizzly Bears
+until 5.Main1
+cannot gy:Colossal Dreadmaw
+=== Bludgeon Brawl: a noncreature artifact is an Equipment, equip and bonus are its mana value
+players 4
+bf 0 Bludgeon Brawl; Mind Stone; Forest*3; Memnite
+do
+act Mind Stone##1
+target Memnite
+settle
+attached Mind Stone to Memnite
+pt Memnite 3/1
+taps 0 2

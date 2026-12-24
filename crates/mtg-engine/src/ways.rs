@@ -141,9 +141,28 @@ pub(crate) fn alternative_x(
     if let Some(x) = r301_alt_cast_x(state, id, way) {
         return x;
     }
+    if way == CastWay::Emerge {
+        return mp6_emerge_x(state, player, id);
+    }
     mp5_two_costs::cost_of(state, player, id, way, variant)
         .and_then(|cost| cast_cost_x(&cost, true))
         .map_or(0, |(_, _, x)| x)
+}
+
+/// The `{X}` symbols of the emerge cost of the card, its own or one a static ability gives it (`c9_emerge_ways` lists its
+/// ways): one equal to the mana cost has those of the mana cost.
+fn mp6_emerge_x(state: &GameState, player: PlayerId, id: ObjectId) -> u32 {
+    let given = crate::spell_keywords::given_to_spell(state, player, id);
+    keywords_of(state, id)
+        .into_iter()
+        .chain(&given)
+        .find_map(|keyword| match keyword {
+            Keyword::Emerge(cost) | Keyword::R6701EmergeFromArtifact(cost) => {
+                cast_cost_x(cost, true).map(|(_, _, x)| x)
+            }
+            _ => None,
+        })
+        .unwrap_or(0)
 }
 
 /// The `{X}` symbols of the cost of the card's `AltCast` for `way`; `None` when the card has none for it.
@@ -1278,8 +1297,8 @@ pub(crate) fn can_plot(
         )
 }
 
-/// Whether `player` can turn the face-down permanent `id` face up now: they control it and can pay its morph, megamorph or
-/// disguise cost (CR 702.37e). It is a special action, so the timing is any time they have priority.
+/// Whether `player` can turn the face-down permanent `id` face up now: they control it and can pay one of its costs (CR
+/// 702.37e). It is a special action, so the timing is any time they have priority.
 pub(crate) fn can_turn_up(
     state: &GameState,
     player: PlayerId,
@@ -1288,23 +1307,10 @@ pub(crate) fn can_turn_up(
     sources: &[ManaOption],
     life: i32,
 ) -> bool {
-    let Some(up) = face_down::turn_up(state, id) else {
-        return false;
-    };
-    // The parts beyond mana take what the player has, never the permanent being turned up.
-    let parts_paid = up.parts.is_empty()
-        || crate::price::Price::casting(up.parts)
-            .claimed(state, player, id)
-            .is_some();
     controller_of(state, id) == Some(player)
-        && parts_paid
-        && can_afford(
-            &up.mana,
-            pool,
-            &for_card(state, sources, id),
-            life,
-            &Spend::special(mtg_cards::spend::SpecialAction::TurnFaceUp).r111_by(state, player),
-        )
+        && face_down::turn_ups(state, id)
+            .iter()
+            .any(|up| crate::mp6_turn_up::can_pay(state, (player, id), up, (pool, sources, life)))
 }
 
 /// The way and the mana, in words, of the madness or miracle cost of the card `id` (CR 702.35, 702.94) when a resolution
@@ -1765,7 +1771,7 @@ pub(crate) fn elsewhere(state: &GameState, player: PlayerId) -> Vec<ObjectId> {
 }
 
 /// The lands in exile, in the graveyard and on top of the library of `player` that they may play (CR 305.1): the land
-/// cards exiled on an adventure they may play from there (CR 715.4), and those under a cast permission that lets them play
+/// cards exiled on an adventure they may play from there (CR 715.4), those with mayhem they discarded this turn, and those under a cast permission that lets them play
 /// the cards it covers. The timing and the land plays left are those of any land, judged
 /// by the caller.
 pub(crate) fn lands_elsewhere(state: &GameState, player: PlayerId) -> Vec<ObjectId> {
@@ -1775,11 +1781,25 @@ pub(crate) fn lands_elsewhere(state: &GameState, player: PlayerId) -> Vec<Object
         .collect();
     let on_adventure =
         |card: &GameObject| card.zone() == Zone::Exile && card.on_adventure() == Some(player);
+    // A land's mayhem plays it from the graveyard the turn it was discarded (CR 702.190b).
+    let mayhem = |card: &GameObject| {
+        card.zone() == Zone::Graveyard(player)
+            && card.base_types().contains(CardType::Land)
+            && state.discarded_this_turn(player, card.id())
+            && keywords_of(state, card.id())
+                .iter()
+                .any(|keyword| matches!(keyword, Keyword::Mayhem(_)))
+    };
     if permissions.is_empty()
         && !state
             .zone(Zone::Exile)
             .iter()
-            .any(|id| state.object(*id).is_some_and(on_adventure))
+            .chain(state.zone(Zone::Graveyard(player)))
+            .any(|id| {
+                state
+                    .object(*id)
+                    .is_some_and(|card| on_adventure(card) || mayhem(card))
+            })
     {
         return Vec::new();
     }
@@ -1790,6 +1810,7 @@ pub(crate) fn lands_elsewhere(state: &GameState, player: PlayerId) -> Vec<Object
                 card.kind() == ObjectKind::Card
                     && card.base_types().contains(CardType::Land)
                     && (on_adventure(card)
+                        || mayhem(card)
                         || permissions
                             .iter()
                             .any(|permission| permission.plays(state, player, card)))

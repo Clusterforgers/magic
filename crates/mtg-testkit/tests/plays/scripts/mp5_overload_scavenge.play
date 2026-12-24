@@ -188,15 +188,14 @@ bf 0 Varolz, the Scar-Striped; Forest*4
 gy 0 Dryad Arbor
 do
 cannot Dryad Arbor
-=== scavenge with X in the mana cost: the X is announced, the power in the graveyard is zero whatever it is
+=== scavenge with X in the mana cost: X is zero, and so is the power in the graveyard
 players 4
 bf 0 Varolz, the Scar-Striped; Forest*4
 gy 0 Hooded Hydra
 do
 act Hooded Hydra
-num 2
 target Varolz, the Scar-Striped
-taps 0 4
+taps 0 2
 settle
 pt Varolz, the Scar-Striped 2/2
 zone exile Hooded Hydra

@@ -186,8 +186,9 @@ pub struct CostTaken {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Vec<ObjectId>>>", optional))]
     pub picks: Vec<Vec<ObjectId>>,
-    /// The permanents and cards the cost took out of their zones (a sacrifice, a discard, an exile), as they were just
-    /// before: "the sacrificed creature's power" reads them (CR 608.2h). Public, as every such object is shown as it leaves.
+    /// The permanents and cards the cost took out of their zones (a sacrifice, a discard, an exile) or tapped face up, as
+    /// they were just before: "the sacrificed creature's power" reads them (CR 608.2h). Public, as every such object is
+    /// shown.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Snapshot>>", optional))]
     pub shots: Vec<Snapshot>,
@@ -377,10 +378,17 @@ impl Choices {
         self.cost_taken.as_deref().map_or(0, |taken| taken.removed)
     }
 
-    /// Forgets the objects picked, as a copy of a spell pays nothing; what the cost of the original took stays named.
+    /// Forgets the objects picked that the cost took out of their zones, as a copy of a spell or ability pays nothing;
+    /// `shots` still names them, and the picks those that stayed where they are unseen, such as a face-down creature
+    /// tapped (CR 707.10).
     pub(crate) fn forget_cost_picks(&mut self) {
         if let Some(taken) = self.cost_taken.as_deref_mut() {
-            taken.picks.clear();
+            let shots = &taken.shots;
+            taken
+                .picks
+                .iter_mut()
+                .for_each(|picked| picked.retain(|id| !shots.iter().any(|shot| shot.id == *id)));
+            taken.picks.retain(|picked| !picked.is_empty());
             taken.kinds.clear();
             taken.players.clear();
         }

@@ -100,10 +100,13 @@ impl FaceDown {
     }
 }
 
-/// The mana of turning the face-down permanent `id` face up and whether it is a megamorph's, as [`turn_up`] reads it.
+/// The mana of the cheapest way to turn the face-down permanent `id` face up and whether it is a megamorph's.
 #[cfg(test)]
 pub(crate) fn turn_up_cost(state: &GameState, id: ObjectId) -> Option<(ManaCost, bool)> {
-    turn_up(state, id).map(|up| (up.mana, up.megamorph))
+    turn_ups(state, id)
+        .into_iter()
+        .min_by_key(|up| up.mana.mana_value())
+        .map(|up| (up.mana, up.megamorph))
 }
 
 /// What turning a face-down permanent face up costs (CR 702.37e, 702.168d).
@@ -117,52 +120,59 @@ pub(crate) struct TurnUp {
     pub(crate) megamorph: bool,
     /// Whether it is a morph or megamorph cost, which changes of morph costs change.
     pub(crate) morph: bool,
+    /// Whether it is a disguise cost.
+    pub(crate) disguise: bool,
     /// The `{X}` symbols of the cost, whose X is announced as it is paid ("Morph {X}{X}{R}").
     pub(crate) x: u32,
 }
 
-/// What turning the face-down permanent `id` face up takes: its morph, megamorph or disguise cost. A manifested or
-/// cloaked creature card can also be turned face up for its mana cost, an {X} in it counting as 0 (CR 701.40a); a card
-/// with both is turned up for the cheaper, and for its mana cost when the keyword cost takes more than mana. `None` for a
-/// permanent that is not face down, has no such cost or is held down by an effect ("can't be turned face up").
-pub(crate) fn turn_up(state: &GameState, id: ObjectId) -> Option<TurnUp> {
-    let object = state.object(id)?;
-    let how = object.face_down()?;
+/// The ways to turn the face-down permanent `id` face up: its morph, megamorph or disguise cost, if it would have that
+/// ability face up (CR 702.37e, 702.168d), then the mana cost of a manifested or cloaked creature card, an {X} in it
+/// counting as 0 (CR 701.40a). Two ways that take the same are one. None for a permanent that is not face down, has no
+/// such cost or is held down by an effect ("can't be turned face up").
+pub(crate) fn turn_ups(state: &GameState, id: ObjectId) -> Vec<TurnUp> {
+    let Some(object) = state.object(id) else {
+        return Vec::new();
+    };
+    let Some(how) = object.face_down() else {
+        return Vec::new();
+    };
     if object.zone() != Zone::Battlefield
         || !how.shows_characteristics()
         || cant_be_turned_face_up(state, id)
     {
-        return None;
+        return Vec::new();
     }
     let card = object.whole_card();
-    let printed = keyword_cost(card).map(|mut printed| {
-        if printed.morph {
-            printed.mana = crate::activation_kind::r402_morph_modified(state, id, printed.mana);
-        }
-        printed
-    });
+    let mut ways: Vec<TurnUp> = keyword_cost(card)
+        .filter(|_| crate::mp6_turn_up::keeps_its_keyword(state, id))
+        .map(|mut printed| {
+            if printed.morph {
+                printed.mana = crate::activation_kind::r402_morph_modified(state, id, printed.mana);
+            }
+            printed
+        })
+        .into_iter()
+        .collect();
     let natural = how
         .is_put_face_down_by_an_effect()
-        .then(|| card.types.contains(&CardType::Creature))
-        .filter(|creature| *creature)
-        .and_then(|_| card.mana_cost.clone())
+        .then(|| object.own_card())
+        .filter(|own| own.types.contains(&CardType::Creature))
+        .and_then(|own| own.mana_cost.clone())
         .map(|mana| TurnUp {
             mana,
             parts: Vec::new(),
             megamorph: false,
             morph: false,
+            disguise: false,
             x: 0,
         });
-    match (printed, natural) {
-        (Some(printed), Some(natural)) => Some(
-            if printed.parts.is_empty() && printed.mana.mana_value() <= natural.mana.mana_value() {
-                printed
-            } else {
-                natural
-            },
-        ),
-        (printed, natural) => printed.or(natural),
-    }
+    ways.extend(natural.filter(|natural| {
+        !ways.iter().any(|way| {
+            way.mana == natural.mana && way.parts.is_empty() && !way.megamorph && way.x == 0
+        })
+    }));
+    ways
 }
 
 /// The morph, megamorph or disguise cost of `card` when the engine pays it: mana, `{X}` and fixed parts, and nothing
@@ -190,6 +200,7 @@ fn keyword_cost(card: &CardDefinition) -> Option<TurnUp> {
             parts: price.parts,
             megamorph,
             morph,
+            disguise: !morph,
             x: price.x,
         })
     })

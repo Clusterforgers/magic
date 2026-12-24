@@ -7,7 +7,7 @@
 
 use mtg_core::mana::ManaCost;
 
-use super::{Ctx, Next, What, Work, total};
+use super::{Ctx, Next, What, Work};
 use crate::choose::{Choices, CostsOptions, OptionalCost};
 use crate::decision::DecisionKind;
 use crate::keywords::splice::{Spliceable, spliceable};
@@ -39,8 +39,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         .filter(|(_, card)| {
             let mut trial = work.choices.clone();
             trial.set_spliced(vec![card.card]);
-            total::of(ctx, &trial).is_some_and(|total| total::affordable(ctx, &total))
-                && claimable(ctx, &trial)
+            super::mp6_paid_less::mp6_affordable(ctx, &trial) && claimable(ctx, &trial)
         })
         .map(|(index, card)| OptionalCost {
             index,

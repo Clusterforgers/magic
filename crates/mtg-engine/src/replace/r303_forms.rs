@@ -70,7 +70,13 @@ impl Pass<'_> {
         else {
             return Ok(Asked::Got(None));
         };
-        let Some(mut values) = copiable_values(self.state, entering, None) else {
+        // A permanent that already enters as a copy takes the form over the copied values (CR 616.1c, 707.2).
+        let copied = self
+            .entering_copy(object)
+            .map(|copy| (*copy.definition).clone());
+        let is_copy = copied.is_some();
+        let Some(mut values) = copied.or_else(|| copiable_values(self.state, entering, None))
+        else {
             return Ok(Asked::Got(None));
         };
         for change in forms.get(picked).into_iter().flatten() {
@@ -81,6 +87,10 @@ impl Pass<'_> {
         let rule = crate::ability_reader::printed_rules(&values).position(|rule| {
             matches!(&**rule, Ability::Replacement { by: ReplaceBy::BecomesChoice(same), .. } if same == forms)
         });
+        if is_copy {
+            self.mp6_change_copy(object, values);
+            return Ok(Asked::Got(rule));
+        }
         self.begin_copy(
             at,
             BecameCopy {

@@ -885,28 +885,10 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
     Ok(())
 }
 
-/// Whether the change gives a keyword one of whose abilities works outside the battlefield.
-fn mp5_works_elsewhere(modification: &crate::effects::Modification) -> bool {
-    let works = |keyword: &mtg_cards::keyword::Keyword| {
-        crate::keywords::rules(keyword)
-            .adds_abilities(keyword)
-            .iter()
-            .any(crate::ability_reader::works_elsewhere)
-    };
-    match modification {
-        crate::effects::Modification::AddKeyword(keyword) => works(keyword),
-        crate::effects::Modification::AddKeywords(keywords) => keywords.iter().any(works),
-        _ => false,
-    }
-}
-
-/// Whether the change gives a triggered ability that works outside the battlefield, itself or through a keyword.
-fn r112_triggers_elsewhere(modification: &crate::effects::Modification) -> bool {
-    use mtg_cards::ability::Ability;
-    let elsewhere = |ability: &Ability| {
-        matches!(ability, Ability::Triggered { .. })
-            && crate::ability_reader::works_elsewhere(ability)
-    };
+/// Whether the change gives an ability that works outside the battlefield, itself or through a keyword: a trigger of
+/// cascade, the activated ability of embalm.
+fn r112_works_elsewhere(modification: &crate::effects::Modification) -> bool {
+    let elsewhere = crate::ability_reader::works_elsewhere;
     match modification {
         crate::effects::Modification::AddKeyword(keyword) => crate::keywords::rules(keyword)
             .adds_abilities(keyword)
@@ -976,13 +958,9 @@ pub(crate) fn create_effect(
     {
         state.possible.costs = true;
     }
-    // A keyword given to a card off the battlefield that is used there (embalm in a graveyard) is offered from now on.
-    if mp5_works_elsewhere(&effect.modification) {
-        state.possible.elsewhere = true;
-    }
-    // A keyword or ability given to a card or spell off the battlefield that triggers from there (cascade on a spell, a
-    // granted trigger of an exiled card) is watched there.
-    if r112_triggers_elsewhere(&effect.modification) {
+    // A keyword or ability given to a card or spell off the battlefield that works from there (cascade on a spell, a
+    // granted trigger of an exiled card, embalm in a graveyard) is looked for there.
+    if r112_works_elsewhere(&effect.modification) {
         state.possible.elsewhere = true;
         state.triggers_possible = true;
         state.statics_possible = true;

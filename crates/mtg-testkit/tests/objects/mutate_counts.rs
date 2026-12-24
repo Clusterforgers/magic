@@ -1,4 +1,4 @@
-//! Goal: "the number of times this creature has mutated" counts the cards merged into the permanent (Insatiable Hemophage, Huntmaster Liger, Porcuparrot): each trigger or activation reads the count it finds, a permanent destroyed in response to its trigger still counts by last known information, and a merged permanent leaves a snapshot that is copied by its topmost card alone and read for its abilities as the cards together, at 2 to 4 seats.
+//! Goal: "the number of times this creature has mutated" counts the cards merged into the permanent (Insatiable Hemophage, Huntmaster Liger, Porcuparrot): each trigger or activation reads the count it finds, a permanent destroyed in response to its trigger still counts by last known information, and a merged permanent leaves a snapshot that is copied and read for its abilities as the cards together, a copy effect that comes after a merge replaces them and one before it gives its values to the card that was on top, at 2 to 4 seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -221,7 +221,7 @@ fn mtg_testkit_names(state: &GameState) -> Vec<String> {
 }
 
 #[rstest]
-fn a_snapshot_of_a_merged_permanent_is_copied_by_its_top_card_alone_and_read_as_all_the_cards(
+fn a_snapshot_of_a_merged_permanent_is_copied_and_read_as_all_the_cards(
     #[values(2, 3, 4)] seats: usize,
     #[values(1, 2)] mutations: usize,
     #[values(true, false)] over: bool,
@@ -232,10 +232,10 @@ fn a_snapshot_of_a_merged_permanent_is_copied_by_its_top_card_alone_and_read_as_
     let shot = snapshot(driver.state(), host).unwrap();
     let rules = card(HEMOPHAGE.name).unwrap().rules.len();
     assert_eq!(shot.mutations, Some(u32::try_from(mutations).unwrap()));
-    // What a copy of it takes: the Bear's nothing, or the Hemophage's rules once, never those of the cards under it.
+    // What a copy of it takes: the top card's name and the abilities of every card, since the merge is copiable.
     let copy = shot.copy.as_deref().unwrap();
     assert_eq!(copy.name, if over { HEMOPHAGE.name } else { BEARS });
-    assert_eq!(copy.rules.len(), if over { rules } else { 0 });
+    assert_eq!(copy.rules.len(), rules * mutations);
     // What its abilities read after it has left: the abilities of every card.
     let merged = shot.merged.as_deref().unwrap();
     assert_eq!(merged.rules.len(), rules * mutations);
@@ -274,7 +274,7 @@ fn become_a_giant(driver: &mut Driver, host: mtg_core::ids::ObjectId) -> Result<
 }
 
 #[rstest]
-fn a_merged_permanent_under_a_copy_effect_keeps_the_abilities_of_its_other_cards(
+fn a_copy_effect_replaces_the_cards_merged_before_it_and_is_the_card_under_a_later_merge(
     #[values(2, 3, 4)] seats: usize,
     #[values(true, false)] over: bool,
     #[values(true, false)] copy_first: bool,
@@ -294,23 +294,31 @@ fn a_merged_permanent_under_a_copy_effect_keeps_the_abilities_of_its_other_cards
         card("Trumpeting Gnarr").unwrap(),
         card(HEMOPHAGE.name).unwrap(),
     );
-    // The copy takes the place of the top card: its values, and the abilities of the card under it.
+    // The later of the copy and the merge applies over the other (CR 613.7).
+    let merged_last = if over {
+        (HEMOPHAGE.name, (3, 3))
+    } else {
+        ("Hill Giant", (3, 4))
+    };
+    let (name, size) = if copy_first {
+        merged_last
+    } else {
+        ("Hill Giant", (3, 4))
+    };
+    let rules = if copy_first {
+        hemophage.rules.clone()
+    } else {
+        Vec::new()
+    };
     let shown = driver.state().object(host).unwrap().card();
-    assert_eq!(shown.name, "Hill Giant");
-    assert_eq!(
-        shown.rules,
-        if over {
-            gnarr.rules.clone()
-        } else {
-            hemophage.rules.clone()
-        }
-    );
+    assert_eq!(shown.name, name);
+    assert_eq!(shown.rules, rules);
     let chars = characteristics(driver.state(), host).unwrap();
-    assert_eq!((chars.power, chars.toughness), (Some(3), Some(4)));
-    // A copy of the permanent is a copy of the copy, with none of the abilities of the cards.
+    assert_eq!((chars.power, chars.toughness), (Some(size.0), Some(size.1)));
+    // A copy of the permanent has the same values.
     let shot = snapshot(driver.state(), host).unwrap();
-    assert_eq!(shot.copy.as_deref().unwrap().name, "Hill Giant");
-    assert_eq!(shot.copy.as_deref().unwrap().rules.len(), 0);
+    assert_eq!(shot.copy.as_deref().unwrap().name, name);
+    assert_eq!(shot.copy.as_deref().unwrap().rules, rules);
     check_state(driver.state()).unwrap();
     // The cleanup step ends the copy: the abilities of both cards, and the top card's characteristics.
     driver.idle_until(2, Step::Upkeep)?;

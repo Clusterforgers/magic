@@ -14,12 +14,13 @@ use std::sync::Arc;
 
 use super::{Done, Next, Phase, suspend};
 use crate::characteristics::controller_of;
-use crate::choose::{CardsOptions, Choices, NumberOptions, Target};
+use crate::choose::{CardsOptions, Choices, NumberOptions, OptionOptions, Target};
 use crate::copies::{BecameCopy, copiable_values, may_be_copied};
 use crate::counters::CountersChanged;
 use crate::decision::{Decision, DecisionKind};
 use crate::events::Event;
-use crate::face_down::{TurnUp, turn_up};
+use crate::face_down::TurnUp;
+use crate::mp6_turn_up::{chosen, labels, payable as payable_ways};
 use crate::parts::{Part, Payer};
 use crate::state::GameState;
 
@@ -32,12 +33,17 @@ pub(super) fn next(
     choices: &mut Choices,
     done: &mut Done,
 ) -> Next {
-    let Some(up) = turn_up(state, card) else {
-        return Next::Drop;
-    };
     if controller_of(state, card) != Some(player) {
         return Next::Drop;
     }
+    if !done.alternative
+        && let Some(next) = mp6_way(state, player, card, choices, done)
+    {
+        return next;
+    }
+    let Some(up) = chosen(state, card, choices) else {
+        return Next::Drop;
+    };
     // "Morph {X}{X}{R}": X is announced first (CR 601.2b by way of 702.37e), and the cost takes X mana per `{X}`.
     if up.x > 0 && !done.x {
         done.asked = Some(Phase::X);
@@ -131,6 +137,39 @@ pub(super) fn next(
     })
 }
 
+/// Settles which cost turns `card` face up, or returns the question that does or the end of the attempt.
+fn mp6_way(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+    choices: &mut Choices,
+    done: &mut Done,
+) -> Option<Next> {
+    let ways = payable_ways(state, player, card);
+    let picked = match ways.as_slice() {
+        [] => return Some(Next::Drop),
+        [only] => only,
+        _ => {
+            let Some(picked) = done.way_picked.and_then(|pick| ways.get(pick)) else {
+                done.asked = Some(Phase::Alternative);
+                return Some(Next::Ask(Decision {
+                    player,
+                    kind: DecisionKind::ChooseOption(OptionOptions {
+                        source: card,
+                        options: labels(&ways),
+                        text: "Choose how to turn it face up.".to_owned(),
+                        can_cancel: true,
+                    }),
+                }));
+            };
+            picked
+        }
+    };
+    choices.choose_cost(picked.0);
+    done.alternative = true;
+    None
+}
+
 /// A pick of at most one of `options` after the parts of the cost, skipped as an empty pick when there is none.
 fn optional_pick(
     state: &GameState,
@@ -186,7 +225,7 @@ pub(crate) fn events(
     card: ObjectId,
     choices: &Choices,
 ) -> Option<Vec<Event>> {
-    let up = turn_up(state, card)?;
+    let up = chosen(state, card, choices)?;
     let object = state.object(card)?;
     let mut events = Vec::new();
     let mut picks = choices.cost_picks().iter();
@@ -315,7 +354,7 @@ pub(crate) fn r6702_hosts(
 ) -> Option<Vec<ObjectId>> {
     let to = r6702_may_attach(state, card)?;
     let mut after = state.clone();
-    let up = turn_up(state, card)?;
+    let up = chosen(state, card, choices)?;
     let mut picks = choices.cost_picks().iter();
     let mut events = Vec::new();
     for part in &up.parts {

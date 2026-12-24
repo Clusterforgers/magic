@@ -102,6 +102,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             id: object.id(),
             counter: object.counter() + 1,
         }));
+        // An effect that finds a merged permanent in exile finds each of its cards (CR 729.3).
+        exiled.extend(
+            crate::merged::become_apart(object)
+                .into_iter()
+                .map(Target::Object),
+        );
     }
     Ok(Run::Done {
         events,

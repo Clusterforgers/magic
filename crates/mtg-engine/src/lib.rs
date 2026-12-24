@@ -75,6 +75,7 @@ mod mp1_given_costs;
 mod mp1_ways_anywhere;
 mod mp3_entering_counters;
 mod mp5_two_costs;
+mod mp6_turn_up;
 mod mulligan;
 mod parts;
 mod permit_costs;
