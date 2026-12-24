@@ -1,6 +1,6 @@
 //! Goal: one pick of each kind for each player ("chooses a creature and a land they control, then sacrifices the rest") and
-//! each player taking back the permanents they own both work at tables of two, three and four seats, with the log replaying
-//! to the live state.
+//! each player taking back the permanents they own both work at tables of two, three and four seats, and one player who
+//! chooses again for each of the others never takes the same card twice, with the log replaying to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -148,6 +148,45 @@ fn each_player_takes_back_the_creatures_they_own(
             "creatures of seat {seat}"
         );
     }
+    replays(&driver);
+    Ok(())
+}
+
+/// "For each opponent, <do something to> a creature of yours": one player chooses once for each of the others, from
+/// what the choice before left.
+#[rstest]
+#[case::returned(
+    r#"[{"In":"Graveyard"},{"OwnedBy":"You"}]"#,
+    r#"{"Battlefield":{}}"#,
+    2,
+    1
+)]
+#[case::taken_back(r#"[{"Type":"Creature"},{"ControlledBy":"You"}]"#, r#""Hand""#, 2, -1)]
+fn one_player_choosing_for_each_of_the_others_takes_a_new_card_each_time(
+    #[case] pool: &str,
+    #[case] to: &str,
+    #[case] spare: usize,
+    #[case] change: i32,
+    #[values(2, 3, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    let effects = format!(
+        r#"[{{"RepeatEach":{{"over":"Opponents","as":"opp","effects":[
+            {{"Choose":{{"from":{{"Each":{pool}}},"as":"one"}}}},
+            {{"Move":{{"what":{{"Bound":"one"}},"to":{to}}}}}]}}}}]"#
+    );
+    let bears = || (0..seats - 1 + spare).map(|_| free_creature("Bear", 2, 2));
+    let mut driver = Driver::from_scenario(
+        Scenario::new(seats)
+            .hand(0, [sorcery("Again", &effects)])
+            .graveyard(0, bears().collect::<Vec<_>>())
+            .battlefield(0, bears().map(ready).collect::<Vec<_>>()),
+    )?;
+    let before = controlled(&driver, 0, true);
+    driver.cast("Again")?;
+    play_out(&mut driver)?;
+    let others = i32::try_from(seats - 1).unwrap();
+    let after = i32::try_from(controlled(&driver, 0, true)).unwrap();
+    assert_eq!(after - i32::try_from(before).unwrap(), change * others);
     replays(&driver);
     Ok(())
 }

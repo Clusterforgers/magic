@@ -10,7 +10,7 @@ use std::cell::RefCell;
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::{Effect, branches};
-use mtg_cards::refs::Ref;
+use mtg_cards::refs::{Pred, Ref};
 use mtg_core::ids::ObjectId;
 
 use super::prim::left_name;
@@ -85,18 +85,29 @@ pub(crate) fn acts_together(effect: &Effect) -> bool {
     players(over)
         && effects
             .iter()
-            .all(|step| at_once(step) && !searches_for_them(step, bind))
+            .all(|step| at_once(step) && !one_player_again(step, bind))
 }
 
-/// Whether the step has one player search again and again, once for each player of the repeat ("for each opponent who
-/// searches a library this way, search your library"): each search sees what the one before it found.
-fn searches_for_them(step: &Effect, each: &str) -> bool {
+/// Whether the step has one player search or choose from cards of their own again and again, once for each player of the
+/// repeat ("for each opponent who does, return a creature card from your graveyard"): each pass sees what the one before
+/// it took.
+fn one_player_again(step: &Effect, each: &str) -> bool {
     match step {
         Effect::Search { who, .. } => !matches!(who, Ref::Bound(name) if name == each),
+        Effect::Choose {
+            who: Ref::You,
+            from: Ref::Each(pool),
+            ..
+        } => pool.0.iter().any(|filter| {
+            matches!(
+                filter,
+                Pred::OwnedBy(Ref::You) | Pred::ControlledBy(Ref::You)
+            )
+        }),
         _ => branches(step)
             .into_iter()
             .flatten()
-            .any(|inner| searches_for_them(inner, each)),
+            .any(|inner| one_player_again(inner, each)),
     }
 }
 
