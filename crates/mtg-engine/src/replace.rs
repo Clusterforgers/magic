@@ -134,8 +134,12 @@ pub fn process(
     // step runs again with the view holding the tokens a replacement adds to the batch.
     let mut more_tokens: Vec<Event> = Vec::new();
     for _ in 0..r109_tokens_enter::R109_RERUNS {
-        let token_view =
-            r109_tokens_enter::r109_token_view(state, &proposed, &more_tokens, &sources);
+        let token_view = r109_tokens_enter::r109_token_view(
+            state,
+            &proposed,
+            &more_tokens,
+            (&sources, &shields),
+        );
         let (read, r109_tokens) = match &token_view {
             Some((view, made)) => (view, made.clone()),
             None => (state, Vec::new()),
@@ -897,7 +901,7 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
                 | Unit::Draw { .. }
         ),
         ReplaceBy::MoveTo(kind) => {
-            matches!(unit, Unit::Move { .. })
+            matches!(unit, Unit::Move { .. } | Unit::Enter { .. })
                 && matches!(kind, ZoneKind::Exile | ZoneKind::Graveyard | ZoneKind::Hand)
         }
         ReplaceBy::IntoLibrary { place, .. } => {
@@ -1653,6 +1657,9 @@ impl Pass<'_> {
                     return Ok(false);
                 };
                 scope.selects(what, reference)?
+            }
+            (ReplaceWhen::ZoneChange { .. }, Unit::Enter { object, .. }) => {
+                self.bars_entering(&scope, when, *object)?
             }
             (ReplaceWhen::R614PutOnto { what, by }, Unit::Enter { object, controller }) => {
                 let Some(reference) = self.reference(*object) else {
@@ -3001,6 +3008,17 @@ impl Pass<'_> {
                 self.slots[at].applied.clone_from(&applied);
                 if destination != *to {
                     self.redirect(at, *object, *from, destination, &applied);
+                }
+            }
+            (ReplaceBy::MoveTo(kind), Unit::Enter { object, .. }) => {
+                self.slots[at].applied.clone_from(&applied);
+                if let Some(owner) = self.state.object(*object).map(GameObject::owner) {
+                    let destination = match kind {
+                        ZoneKind::Exile => Zone::Exile,
+                        ZoneKind::Hand => Zone::Hand(owner),
+                        _ => Zone::Graveyard(owner),
+                    };
+                    self.bar_entering(at, *object, destination, &applied);
                 }
             }
             (
@@ -4845,6 +4863,7 @@ fn zone_word(zone: Zone) -> &'static str {
     }
 }
 
+mod clread7_barred;
 mod copied_counters;
 mod cost_counters;
 mod damage_counters;

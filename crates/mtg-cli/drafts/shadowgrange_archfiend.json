@@ -14,28 +14,39 @@
               {
                 "RepeatEach": {
                   "over": "Opponents",
-                  "as": "opp",
+                  "as": "each",
                   "effects": [
                     {
-                      "Sacrifice": {
-                        "who": { "Bound": "opp" },
-                        "filter": [
-                          { "Type": "Creature" },
-                          {
-                            "GreatestAmong": {
-                              "stat": "Power",
-                              "group": [
-                                { "Type": "Creature" },
-                                { "ControlledBy": { "Bound": "opp" } }
-                              ]
+                      "Choose": {
+                        "who": { "Bound": "each" },
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "ControlledBy": { "Bound": "each" } },
+                            {
+                              "GreatestAmong": {
+                                "stat": "Power",
+                                "group": [
+                                  { "Type": "Creature" },
+                                  { "ControlledBy": { "Bound": "each" } }
+                                ]
+                              }
                             }
-                          }
-                        ],
-                        "as": "sac"
+                          ]
+                        },
+                        "as": "pick"
                       }
                     },
-                    { "Bind": { "what": { "Bound": "sac" }, "as": "sacrificed", "adds": true } }
+                    { "Bind": { "what": { "Bound": "pick" }, "as": "picks", "adds": true } }
                   ]
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": "EachPlayer",
+                  "filter": [{ "Is": { "Bound": "picks" } }],
+                  "count": { "Count": [{ "Is": { "Bound": "picks" } }] },
+                  "as": "sacrificed"
                 }
               },
               {

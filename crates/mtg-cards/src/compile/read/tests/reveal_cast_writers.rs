@@ -311,7 +311,7 @@ fn iteration(keyword: &str, later: &str) -> String {
     )
 }
 
-const SACRIFICE_IT: &str = r#"{"Sacrifice":{"filter":[{"Is":{"Bound":"tokens"}}]}}"#;
+const SACRIFICE_IT: &str = r#"{"Sacrifice":{"filter":[{"Is":{"Bound":"tokens"}}],"count":{"Count":[{"Is":{"Bound":"tokens"}}]}}}"#;
 
 #[test]
 fn populate_with_a_keyword_and_a_sacrifice_at_the_end_step_is_written_as_the_oracle_words_it() {

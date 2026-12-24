@@ -137,6 +137,16 @@ impl Scope<'_> {
             .any(|theirs| relation(seen, &theirs)))
     }
 
+    /// The names of the objects the reference names, as they are or as they last existed.
+    pub(crate) fn names_of(&self, named: &Ref) -> Result<Vec<String>, ResolveError> {
+        Ok(self
+            .objects(named)?
+            .into_iter()
+            .filter_map(|other| self.seen(other))
+            .filter_map(|seen| w6d_name(&seen))
+            .collect())
+    }
+
     /// Whether the object has the name of one of the objects the reference names.
     fn w6d_shares_name(&self, named: &Ref, seen: &Seen<'_>) -> Result<bool, ResolveError> {
         self.w6d_any_named(named, seen, |mine, theirs| {

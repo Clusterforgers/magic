@@ -94,7 +94,8 @@ fn later(effects: &[Effect]) -> Option<(String, usize)> {
     else {
         return None;
     };
-    (*filter == Selector(vec![Pred::Is(token)]) && *count == Amount::one()).then_some(())?;
+    let named = Selector(vec![Pred::Is(token)]);
+    (*filter == named && *count == Amount::Count(named)).then_some(())?;
     (mods
         .iter()
         .all(|given| matches!(given, Modification::AddKeyword(_))))

@@ -21,12 +21,16 @@
               {
                 "CreateToken": {
                   "token": {
-                    "CopyOf": {
-                      "of": { "Target": 0 },
-                      "except": [{ "AddType": "Artifact" }, { "AddKeyword": "Haste" }]
-                    }
+                    "CopyOf": { "of": { "Target": 0 }, "except": [{ "AddType": "Artifact" }] }
                   },
                   "as": "copy"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Bound": "copy" },
+                  "mods": [{ "AddKeyword": "Haste" }],
+                  "duration": "Forever"
                 }
               },
               {

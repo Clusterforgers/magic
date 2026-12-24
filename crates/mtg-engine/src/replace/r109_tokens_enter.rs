@@ -9,11 +9,13 @@
 //! apply: those were gathered before, and a token's own enters replacements are read as a card's are.
 
 use mtg_cards::ability::Ability;
+use mtg_cards::refs::ZoneKind;
 use mtg_cards::trigger::ReplaceWhen;
 use mtg_core::ids::ObjectId;
 
 use super::{Item, Pass, Slot, Source};
 use crate::events::Event;
+use crate::rules::{Rule, RuleEffect};
 use crate::state::GameState;
 
 /// How many times the step runs again for tokens a replacement adds (each run adds at least one token to the view).
@@ -34,7 +36,11 @@ fn r109_modifies_entering(rules: &Ability) -> bool {
     matches!(
         rules,
         Ability::Replacement {
-            when: ReplaceWhen::Enters { .. },
+            when: ReplaceWhen::Enters { .. }
+                | ReplaceWhen::ZoneChange {
+                    to: Some(ZoneKind::Battlefield),
+                    ..
+                },
             ..
         }
     )
@@ -47,7 +53,7 @@ pub(super) fn r109_token_view(
     state: &GameState,
     proposed: &[Event],
     added: &[Event],
-    sources: &[Source],
+    (sources, shields): (&[Source], &[RuleEffect]),
 ) -> Option<(GameState, Vec<ObjectId>)> {
     let tokens: Vec<&Event> = proposed
         .iter()
@@ -64,7 +70,10 @@ pub(super) fn r109_token_view(
         matches!(event, Event::TokenCreated(token)
             if crate::ability_reader::printed_rules(&token.definition).any(|rules| r109_modifies_entering(rules)))
     });
-    if !from_sources && !own {
+    let barred = shields.iter().any(|effect| {
+        matches!(&effect.rule, Rule::Replaces { when, .. } if super::clread7_barred::barred(when).is_some())
+    });
+    if !from_sources && !own && !barred {
         return None;
     }
     let mut view = state.clone();

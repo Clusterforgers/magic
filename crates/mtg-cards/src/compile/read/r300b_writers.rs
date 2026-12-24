@@ -325,7 +325,7 @@ fn balloon_copy(body: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<Strin
         return Vec::new();
     };
     let sacrifice = json!({"DelayedTrigger": {"when": {"StepBegins": {"step": "End"}}, "effects": [
-        {"Sacrifice": {"filter": [{"Is": {"Bound": "copy"}}]}}
+        {"Sacrifice": {"filter": [{"Is": {"Bound": "copy"}}], "count": {"Count": [{"Is": {"Bound": "copy"}}]}}}
     ]}});
     let made = &create["CreateToken"];
     if *delayed != sacrifice || made["as"] != json!("copy") {

@@ -16,8 +16,8 @@
                   "on": {
                     "Each": [
                       { "Type": "Planeswalker" },
-                      { "ControlledBy": "You" },
-                      { "Color": "Red" }
+                      { "Color": "Red" },
+                      { "ControlledBy": "You" }
                     ]
                   },
                   "counter": "loyalty"
@@ -77,9 +77,9 @@
                 "what": {
                   "Object": [
                     { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                    { "OwnedBy": "You" },
                     { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } },
-                    { "In": "Graveyard" }
+                    { "In": "Graveyard" },
+                    { "OwnedBy": "You" }
                   ]
                 }
               }

@@ -348,7 +348,8 @@ pub enum Pred {
     Apart(TargetSet),
     /// Is one of the objects the reference names (`{"Is": {"Bound": "creature"}}`).
     Is(Ref),
-    /// Shares a subtype with one of the objects the reference names (`{"SharesSubtype": {"Bound": "land"}}`).
+    /// Shares a creature type or a land type with one of the objects the reference names (`{"SharesSubtype": {"Bound":
+    /// "land"}}`); a subtype of another kind, such as Vehicle or Equipment, is not compared.
     SharesSubtype(Ref),
     /// Shares a creature type with each of the objects the reference names ("that shares a creature type with each
     /// creature tapped this way"); true when it names none.

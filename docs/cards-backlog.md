@@ -291,6 +291,14 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r3w6a) The A to L mismatches left: "you may have it fight", "you and target opponent each create", "another target player", a token "that's all colors", one of two counter removals as a cost; Commodore Guff, Kazuul and Gyome need a rewrite
 - [ ] (r3w5a) Writers for the rules of the r3 samples: a type and a granted ability during your turn (Gourmand's Talent)
 
+- [ ] (clread7a) Mana that does something when it is spent on an ability too: `when_spent` covers spells only ("when you spend this mana to cast a spell or activate an ability, copy that spell or ability", Sunken Palace)
+- [ ] (clread7b) "Target loyalty ability of a planeswalker" as a target (Verdant Command takes any activated ability of a planeswalker)
+- [ ] (clread7c) A creature that enters attacking "that player or a planeswalker they control" (`JoinAttack`, Zara, Renegade Recruiter attacks the player only)
+- [ ] (clread7d) "If that spell is countered this way, exile it instead" ends with the counter that fails, instead of waiting for another counter (`Shield` over `Countered`: Remand, Syncopate)
+- [ ] (clread7e) Auras that were attached to a creature that died are counted as they were then: token Auras and Auras another player owns too (Hateful Eidolon counts the cards in your graveyard)
+- [ ] (clread7f) An artifact subtype set in place of the others leaves only that one ("the chosen permanents become Treasure artifacts", Kitesail Larcenist)
+- [ ] (clread7g) Players act one after another where the printed text has them act at once: raphaels_technique, ruin_grinder, professor_onyx, plaguecrafter, curfew, promise_of_loyalty, fell_beasts_shriek, summon_esper_valigarmanda
+
 ## Layouts
 
 - [ ] (c11) The initiative, dungeons and the remaining long-tail mechanics found by the report, one task each

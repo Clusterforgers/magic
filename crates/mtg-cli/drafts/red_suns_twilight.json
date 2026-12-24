@@ -20,13 +20,15 @@
                   "then": [
                     {
                       "CreateToken": {
-                        "token": {
-                          "CopyOf": {
-                            "of": { "Bound": "destroyed" },
-                            "except": [{ "AddKeyword": "Haste" }]
-                          }
-                        },
+                        "token": { "CopyOf": { "of": { "Bound": "destroyed" } } },
                         "as": "copy2"
+                      }
+                    },
+                    {
+                      "Continuous": {
+                        "affected": { "Bound": "copy2" },
+                        "mods": [{ "AddKeyword": "Haste" }],
+                        "duration": "Forever"
                       }
                     },
                     {

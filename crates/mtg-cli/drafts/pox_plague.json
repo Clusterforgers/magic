@@ -20,38 +20,86 @@
                         "who": { "Bound": "each" },
                         "amount": { "Half": { "of": { "Life": { "Bound": "each" } }, "up": false } }
                       }
-                    },
-                    {
-                      "Discard": {
-                        "who": { "Bound": "each" },
-                        "count": {
-                          "Half": {
-                            "of": {
-                              "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "each" } }]
-                            },
-                            "up": false
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "Sacrifice": {
-                        "who": { "Bound": "each" },
-                        "filter": [],
-                        "count": {
-                          "Half": {
-                            "of": {
-                              "Largest": {
-                                "who": { "Bound": "each" },
-                                "of": [{ "ControlledBy": { "Bound": "each" } }]
-                              }
-                            },
-                            "up": false
-                          }
-                        }
-                      }
                     }
                   ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": "EachPlayer",
+                  "as": "each",
+                  "effects": [
+                    {
+                      "Choose": {
+                        "who": { "Bound": "each" },
+                        "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "each" } }] },
+                        "count": {
+                          "min": {
+                            "Half": {
+                              "of": {
+                                "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "each" } }]
+                              },
+                              "up": false
+                            }
+                          },
+                          "max": {
+                            "Half": {
+                              "of": {
+                                "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "each" } }]
+                              },
+                              "up": false
+                            }
+                          }
+                        },
+                        "as": "pick"
+                      }
+                    },
+                    { "Bind": { "what": { "Bound": "pick" }, "as": "discards", "adds": true } }
+                  ]
+                }
+              },
+              {
+                "Discard": {
+                  "who": "EachPlayer",
+                  "count": { "Count": [{ "Is": { "Bound": "discards" } }, { "In": "Hand" }] },
+                  "filter": [{ "Is": { "Bound": "discards" } }]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": "EachPlayer",
+                  "as": "each",
+                  "effects": [
+                    {
+                      "Choose": {
+                        "who": { "Bound": "each" },
+                        "from": { "Each": [{ "ControlledBy": { "Bound": "each" } }] },
+                        "count": {
+                          "min": {
+                            "Half": {
+                              "of": { "Count": [{ "ControlledBy": { "Bound": "each" } }] },
+                              "up": false
+                            }
+                          },
+                          "max": {
+                            "Half": {
+                              "of": { "Count": [{ "ControlledBy": { "Bound": "each" } }] },
+                              "up": false
+                            }
+                          }
+                        },
+                        "as": "pick"
+                      }
+                    },
+                    { "Bind": { "what": { "Bound": "pick" }, "as": "picks", "adds": true } }
+                  ]
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": "EachPlayer",
+                  "filter": [{ "Is": { "Bound": "picks" } }],
+                  "count": { "Count": [{ "Is": { "Bound": "picks" } }] }
                 }
               }
             ]

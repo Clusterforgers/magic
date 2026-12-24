@@ -26,60 +26,38 @@
             },
             "effects": [
               {
-                "May": {
-                  "effects": [
+                "CastFromZone": {
+                  "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                  "free": true,
+                  "spell": [
                     {
-                      "CastFromZone": {
-                        "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
-                        "free": true,
-                        "spell": [
-                          {
-                            "Compare": {
-                              "stat": "ManaValue",
-                              "op": "Le",
-                              "to": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
-                            }
-                          },
-                          {
-                            "AnyOf": [
-                              { "Type": "Artifact" },
-                              { "Type": "Battle" },
-                              { "Type": "Creature" },
-                              { "Type": "Enchantment" },
-                              { "Type": "Land" },
-                              { "Type": "Planeswalker" }
-                            ]
-                          }
-                        ],
-                        "as": "cast"
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Le",
+                        "to": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
                       }
                     },
                     {
-                      "If": {
-                        "condition": {
-                          "CountOf": {
-                            "subject": { "Bound": "cast" },
-                            "selector": [],
-                            "op": "Eq",
-                            "right": 0
-                          }
-                        },
-                        "then": [
-                          {
-                            "Choose": {
-                              "from": {
-                                "Each": [{ "Type": "Land" }, { "OwnedBy": "You" }, { "In": "Hand" }]
-                              },
-                              "count": { "min": 0, "max": 1 },
-                              "as": "picked3"
-                            }
-                          },
-                          {
-                            "Move": { "what": { "Bound": "picked3" }, "to": { "Battlefield": {} } }
-                          }
-                        ]
-                      }
+                      "AnyOf": [
+                        { "Type": "Artifact" },
+                        { "Type": "Battle" },
+                        { "Type": "Creature" },
+                        { "Type": "Enchantment" },
+                        { "Type": "Planeswalker" }
+                      ]
                     }
+                  ],
+                  "otherwise": [
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [{ "Type": "Land" }, { "OwnedBy": "You" }, { "In": "Hand" }]
+                        },
+                        "count": { "min": 0, "max": 1 },
+                        "as": "picked3"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "picked3" }, "to": { "Battlefield": {} } } }
                   ]
                 }
               }

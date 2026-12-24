@@ -21,10 +21,17 @@
                         "token": {
                           "CopyOf": {
                             "of": { "Target": 0 },
-                            "except": [{ "AddType": "Enchantment" }, { "AddKeyword": "Haste" }]
+                            "except": [{ "AddType": "Enchantment" }]
                           }
                         },
                         "as": "copy"
+                      }
+                    },
+                    {
+                      "Continuous": {
+                        "affected": { "Bound": "copy" },
+                        "mods": [{ "AddKeyword": "Haste" }],
+                        "duration": "Forever"
                       }
                     },
                     {

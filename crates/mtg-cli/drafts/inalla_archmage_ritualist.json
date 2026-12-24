@@ -27,11 +27,13 @@
                   "cost": "{1}",
                   "paid": [
                     {
-                      "CreateToken": {
-                        "token": {
-                          "CopyOf": { "of": "Triggering", "except": [{ "AddKeyword": "Haste" }] }
-                        },
-                        "as": "copy"
+                      "CreateToken": { "token": { "CopyOf": { "of": "Triggering" } }, "as": "copy" }
+                    },
+                    {
+                      "Continuous": {
+                        "affected": { "Bound": "copy" },
+                        "mods": [{ "AddKeyword": "Haste" }],
+                        "duration": "Forever"
                       }
                     },
                     {
@@ -73,11 +75,13 @@
                   "cost": "{1}",
                   "paid": [
                     {
-                      "CreateToken": {
-                        "token": {
-                          "CopyOf": { "of": "Triggering", "except": [{ "AddKeyword": "Haste" }] }
-                        },
-                        "as": "copy"
+                      "CreateToken": { "token": { "CopyOf": { "of": "Triggering" } }, "as": "copy" }
+                    },
+                    {
+                      "Continuous": {
+                        "affected": { "Bound": "copy" },
+                        "mods": [{ "AddKeyword": "Haste" }],
+                        "duration": "Forever"
                       }
                     },
                     {

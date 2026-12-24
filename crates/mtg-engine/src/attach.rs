@@ -93,7 +93,7 @@ pub(crate) fn enchant_restriction(state: &GameState, id: ObjectId) -> Option<Sel
 
 /// Whether `attachment` may become attached to `host` as they stand: the Aura enchants what its enchant ability allows and
 /// is not a creature (CR 303.4d, 303.4e), an Equipment equips another creature and is no creature, unless it has reconfigure
-/// (CR 301.5c), a Fortification fortifies another land (CR 301.6). A permanent never attaches to itself.
+/// (CR 301.5c) or a planeswalker by "equip planeswalker" (CR 702.6), a Fortification fortifies another land (CR 301.6). A permanent never attaches to itself.
 pub(crate) fn legal_host(state: &GameState, attachment: ObjectId, host: ObjectId) -> bool {
     judged_host(state, attachment, host, true)
 }
@@ -137,7 +137,12 @@ fn judged_host(state: &GameState, attachment: ObjectId, host: ObjectId, in_play:
                     || !crate::characteristics::r3034_cant_be_enchanted(state, host))
         }
         Some(Kind::Equipment) => {
-            (!chars.is_creature() || has_reconfigure(state, attachment)) && host_chars.is_creature()
+            (!chars.is_creature() || has_reconfigure(state, attachment))
+                && (host_chars.is_creature()
+                    || (host_chars.types.contains(CardType::Planeswalker)
+                        && keywords_of(state, attachment)
+                            .into_iter()
+                            .any(keywords::equips_planeswalkers)))
         }
         Some(Kind::Fortification) => host_chars.types.contains(CardType::Land),
         None => false,

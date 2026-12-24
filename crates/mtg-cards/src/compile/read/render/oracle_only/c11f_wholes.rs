@@ -6,7 +6,7 @@ use crate::ability::Ability;
 use std::sync::LazyLock;
 
 /// The abilities, as JSON, each with its wording.
-const C11F_WHOLES: [(&str, &str); 99] = [
+const C11F_WHOLES: [(&str, &str); 98] = [
     (
         r#"{"Triggered":{"when":{"AttacksPlayer":{"what":[{"Type":"Creature"}],"at":"Opponents"}},"effects":[{"LoseLife":{"who":"Attacked","amount":1}}]}}"#,
         "Whenever a creature attacks one of your opponents, that player loses 1 life.",
@@ -218,10 +218,6 @@ const C11F_WHOLES: [(&str, &str); 99] = [
     (
         r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"if":{"Compare":{"left":{"Count":[{"Subtype":"Pirate"},"Other",{"Not":"Token"},{"ControlledBy":"You"}]},"op":"Ge","right":1}},"effects":[{"Pay":{"cost":"{2}","paid":[{"CreateToken":{"token":{"Custom":{"name":"Pirate","colors":["Black"],"types":["Creature"],"subtypes":["Pirate"],"power":2,"toughness":2,"abilities":[{"Keyword":"Menace"}]}}}}]}}]}}"#,
         "Whenever this creature attacks, if you control another nontoken Pirate, you may pay {2}. If you do, create a 2/2 black Pirate creature token with menace.",
-    ),
-    (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},"Other",{"Not":"Token"},{"ControlledBy":"You"}],"to":"Battlefield"}},"effects":[{"Pay":{"cost":"{R}","paid":[{"CreateToken":{"token":{"CopyOf":{"of":"Triggering","except":[{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Exile":{"what":{"Bound":"copy"}}}]}}]}}]}}"#,
-        "Whenever a nontoken creature you control enters, you may pay {R}. If you do, create a token that's a copy of that creature. That token gains haste. Exile it at the beginning of the next end step.",
     ),
     (
         r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},"Commander",{"OwnedBy":"You"}]},"mods":[{"GrantAbility":{"Triggered":{"when":{"SpellCast":{"what":[{"SharesSubtype":"This"}],"by":"You"}},"limit":"OncePerTurn","effects":[{"Draw":{}}]}}}]}}"#,

@@ -15,31 +15,12 @@
               { "what": { "Object": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }] } }
             ],
             "effects": [
-              {
-                "CreateToken": {
-                  "token": {
-                    "CopyOf": { "of": { "Target": 0 }, "except": [{ "AddKeyword": "Haste" }] }
-                  },
-                  "as": "copy"
-                }
-              },
-              {
-                "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "End" } },
-                  "effects": [
-                    {
-                      "Sacrifice": {
-                        "filter": [{ "Is": { "Bound": "copy" } }],
-                        "count": { "Count": [{ "Is": { "Bound": "copy" } }] }
-                      }
-                    }
-                  ]
-                }
-              },
+              { "CreateToken": { "token": { "CopyOf": { "of": { "Target": 0 } } }, "as": "copy" } },
               {
                 "Continuous": {
                   "affected": { "Bound": "copy" },
                   "mods": [
+                    { "AddKeyword": "Haste" },
                     {
                       "GrantAbility": {
                         "Triggered": {
@@ -55,7 +36,20 @@
                       }
                     }
                   ],
-                  "duration": "UntilEndOfTurn"
+                  "duration": "Forever"
+                }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "End" } },
+                  "effects": [
+                    {
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Bound": "copy" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "copy" } }] }
+                      }
+                    }
+                  ]
                 }
               }
             ]

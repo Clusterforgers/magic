@@ -21,11 +21,17 @@
                           { "ChosenAs": "chosen" },
                           { "ControlledBy": "You" }
                         ]
-                      },
-                      "except": [{ "AddKeyword": "Haste" }]
+                      }
                     }
                   },
                   "as": "copy2"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Bound": "copy2" },
+                  "mods": [{ "AddKeyword": "Haste" }],
+                  "duration": "Forever"
                 }
               },
               {

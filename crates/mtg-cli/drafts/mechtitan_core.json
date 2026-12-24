@@ -24,7 +24,9 @@
               }
             ],
             "effects": [
-              { "Bind": { "what": "Paid", "as": "exiled" } },
+              {
+                "Bind": { "what": { "Arrived": { "of": "Paid", "zone": "Exile" } }, "as": "exiled" }
+              },
               {
                 "CreateToken": {
                   "token": {
@@ -59,7 +61,7 @@
                   "effects": [
                     {
                       "Move": {
-                        "what": { "Arrived": { "of": { "Bound": "exiled" }, "zone": "Exile" } },
+                        "what": { "Bound": "exiled" },
                         "to": { "Battlefield": { "tapped": true } }
                       }
                     }

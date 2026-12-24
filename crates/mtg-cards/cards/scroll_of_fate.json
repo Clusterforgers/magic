@@ -17,7 +17,7 @@
                   "as": "card"
                 }
               },
-              { "Move": { "what": { "Bound": "card" }, "to": { "BattlefieldFaceDown": {} } } }
+              { "Manifest": { "cards": { "Bound": "card" } } }
             ]
           }
         }

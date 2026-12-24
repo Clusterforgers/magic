@@ -23,7 +23,8 @@
                   "count": {
                     "Count": [
                       { "Subtype": "Aura" },
-                      { "ControlledBy": "You" },
+                      { "In": "Graveyard" },
+                      { "OwnedBy": "You" },
                       { "AttachedTo": "Triggering" }
                     ]
                   }

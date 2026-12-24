@@ -17,15 +17,17 @@
           "Triggered": {
             "when": { "GroupAttacks": { "what": [{ "ControlledBy": "You" }] } },
             "if": {
-              "Compare": {
-                "left": {
-                  "Total": {
-                    "of": [{ "Type": "Creature" }, "Attacking", { "ControlledBy": "You" }],
-                    "stat": "Power"
-                  }
-                },
-                "op": "Ge",
-                "right": 6
+              "AtTrigger": {
+                "Compare": {
+                  "left": {
+                    "Total": {
+                      "of": [{ "Type": "Creature" }, "Attacking", { "ControlledBy": "You" }],
+                      "stat": "Power"
+                    }
+                  },
+                  "op": "Ge",
+                  "right": 6
+                }
               }
             },
             "effects": [

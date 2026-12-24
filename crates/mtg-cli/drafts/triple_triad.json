@@ -13,35 +13,44 @@
             "effects": [
               { "ExileTop": { "who": "EachPlayer", "as": "exiled" } },
               {
-                "Rule": {
-                  "rule": {
-                    "MayCast": {
-                      "what": [
-                        {
-                          "AnyOf": [
-                            { "OwnedBy": "You" },
-                            {
-                              "Compare": {
-                                "stat": "ManaValue",
-                                "op": "Lt",
-                                "to": {
-                                  "Total": {
-                                    "of": [
-                                      { "OwnedBy": "You" },
-                                      { "Is": { "Bound": "exiled" } },
-                                      { "In": "Exile" }
-                                    ],
-                                    "stat": "ManaValue"
-                                  }
+                "Bind": {
+                  "what": {
+                    "Each": [
+                      { "Is": { "Bound": "exiled" } },
+                      { "In": "Exile" },
+                      {
+                        "AnyOf": [
+                          { "OwnedBy": "You" },
+                          {
+                            "Compare": {
+                              "stat": "ManaValue",
+                              "op": "Lt",
+                              "to": {
+                                "Total": {
+                                  "of": [
+                                    { "OwnedBy": "You" },
+                                    { "Is": { "Bound": "exiled" } },
+                                    { "In": "Exile" }
+                                  ],
+                                  "stat": "ManaValue"
                                 }
                               }
                             }
-                          ]
-                        }
-                      ],
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "as": "playable"
+                }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "MayCast": {
                       "from": "Exile",
                       "free": true,
-                      "only": { "Bound": "exiled" },
+                      "only": { "Bound": "playable" },
                       "play": true
                     }
                   },

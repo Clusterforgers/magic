@@ -13,50 +13,73 @@
               {
                 "RepeatEach": {
                   "over": "Opponents",
-                  "as": "opp",
+                  "as": "each",
                   "effects": [
                     {
                       "Choose": {
-                        "who": { "Bound": "opp" },
+                        "who": { "Bound": "each" },
                         "from": {
                           "Each": [
                             { "Type": "Creature" },
-                            { "ControlledBy": { "Bound": "opp" } },
+                            { "ControlledBy": { "Bound": "each" } },
                             {
                               "GreatestAmong": {
                                 "stat": "Power",
                                 "group": [
                                   { "Type": "Creature" },
-                                  { "ControlledBy": { "Bound": "opp" } }
+                                  { "ControlledBy": { "Bound": "each" } }
                                 ]
                               }
                             }
                           ]
                         },
-                        "as": "chosen"
+                        "as": "pick"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "chosen" } } },
+                    { "Bind": { "what": { "Bound": "pick" }, "as": "picks", "adds": true } }
+                  ]
+                }
+              },
+              { "Exile": { "what": { "Bound": "picks" } } },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                          { "OwnedBy": "You" },
+                          { "In": "Graveyard" }
+                        ]
+                      },
+                      "op": "Ge",
+                      "right": 2
+                    }
+                  },
+                  "then": [
                     {
-                      "If": {
-                        "condition": {
-                          "Compare": {
-                            "left": {
-                              "Count": [
-                                { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                                { "OwnedBy": "You" },
-                                { "In": "Graveyard" }
-                              ]
-                            },
-                            "op": "Ge",
-                            "right": 2
-                          }
-                        },
-                        "then": [
+                      "Together": {
+                        "effects": [
                           {
-                            "DealDamage": {
-                              "to": { "Bound": "opp" },
-                              "amount": { "Stat": { "of": { "Bound": "chosen" }, "stat": "Power" } }
+                            "RepeatEach": {
+                              "over": "Opponents",
+                              "as": "exiler",
+                              "effects": [
+                                {
+                                  "DealDamage": {
+                                    "to": { "Bound": "exiler" },
+                                    "amount": {
+                                      "Total": {
+                                        "of": [
+                                          { "Is": { "Departed": { "Bound": "picks" } } },
+                                          { "ControlledBy": { "Bound": "exiler" } }
+                                        ],
+                                        "stat": "Power"
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
                             }
                           }
                         ]

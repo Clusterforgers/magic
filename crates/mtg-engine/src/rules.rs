@@ -89,6 +89,9 @@ pub enum Rule {
         group: Box<crate::later_arrivals::LaterArrivals>,
         /// The player the creatures of the group must attack, for `MustAttackPlayers`.
         attacked: Option<PlayerId>,
+        /// The other players any one of whom they may attack in place of that one ("attack a player other than you").
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        or_attacked: Vec<PlayerId>,
     },
     /// The creatures block each combat if able (CR 509.1c).
     MustBlock(Vec<ObjectRef>),
@@ -2986,9 +2989,11 @@ fn each_rule(state: &GameState, mut found: impl FnMut(&Rule, PlayerId, Option<Ob
             rule,
             group,
             attacked,
+            or_attacked,
         } = &effect.rule
         {
-            let now = crate::later_arrivals::rule_now(state, rule, group, *attacked);
+            let players: Vec<PlayerId> = attacked.iter().chain(or_attacked).copied().collect();
+            let now = crate::later_arrivals::rule_now(state, rule, group, &players);
             found(&now, effect.controller, effect.source, false);
         } else {
             found(&effect.rule, effect.controller, effect.source, false);

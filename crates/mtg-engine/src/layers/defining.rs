@@ -222,7 +222,7 @@ fn the_characteristic_defining_power_comes_before_the_other_effects_of_power_and
 }
 
 #[rstest]
-#[case::power_and_toughness_come_after_layer_six_and_are_lost_with_the_abilities(hulk(), (None, None), false)]
+#[case::power_and_toughness_come_after_layer_six_and_are_lost_with_the_abilities(hulk(), (Some(0), Some(0)), false)]
 #[case::colours_come_before_it_and_stay(chameleon(true), (Some(1), Some(1)), true)]
 fn an_ability_that_acts_after_layer_six_is_lost_with_the_abilities_one_before_it_is_not(
     #[case] card: Arc<CardDefinition>,

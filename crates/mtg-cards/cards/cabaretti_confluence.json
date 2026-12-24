@@ -39,7 +39,12 @@
                           "DelayedTrigger": {
                             "when": { "StepBegins": { "step": "End" } },
                             "effects": [
-                              { "Sacrifice": { "filter": [{ "Is": { "Bound": "copy" } }] } }
+                              {
+                                "Sacrifice": {
+                                  "filter": [{ "Is": { "Bound": "copy" } }],
+                                  "count": { "Count": [{ "Is": { "Bound": "copy" } }] }
+                                }
+                              }
                             ]
                           }
                         }

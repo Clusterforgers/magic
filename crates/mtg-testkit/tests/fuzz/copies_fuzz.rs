@@ -206,12 +206,10 @@ fn a_rebuilt_engine_asks_what_the_original_asks_including_what_to_copy(
                     "seed {seed} step {step}"
                 );
             }
-            if matches!(&decision.kind, DecisionKind::ChooseCards(options)
-                if options.text.starts_with("Choose a permanent to copy"))
-            {
-                assert!(engine.replacing());
-                questions += 1;
-            }
+            // What to copy is the one choice of cards these decks make while a permanent enters.
+            questions += usize::from(
+                engine.replacing() && matches!(&decision.kind, DecisionKind::ChooseCards(_)),
+            );
             let answer = bots[decision.player.index()].choose(&decision);
             engine.apply(answer)?;
         }

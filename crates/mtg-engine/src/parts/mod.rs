@@ -1113,8 +1113,8 @@ impl Part {
     }
 }
 
-/// The objects the picks of `parts` take out of their zones (a sacrifice, a discard, an exile from a graveyard or a
-/// hand), each as it is before the cost is paid: what "the sacrificed creature's power" reads. A tapped permanent stays
+/// The objects the picks of `parts` take out of their zones (a sacrifice, a discard, an exile from the battlefield, a
+/// graveyard or a hand), each as it is before the cost is paid: what "the sacrificed creature's power" reads. A tapped permanent stays
 /// where it is, and a returned one goes to a hand where a face-down permanent must stay hidden, so neither is photographed.
 pub(crate) fn photographed(
     state: &GameState,
@@ -1132,6 +1132,7 @@ pub(crate) fn photographed(
                 | Kind::Discard
                 | Kind::Exile
                 | Kind::ExileAny
+                | Kind::ExilePermanent
                 | Kind::Evidence
                 | Kind::R6703TotalValue(_)
                 | Kind::R5511CardTypes

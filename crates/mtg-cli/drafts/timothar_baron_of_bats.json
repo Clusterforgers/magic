@@ -55,7 +55,12 @@
                         },
                         "until": "Forever",
                         "effects": [
-                          { "Sacrifice": { "filter": [{ "Is": { "Bound": "bat" } }] } },
+                          {
+                            "Sacrifice": {
+                              "filter": [{ "Is": { "Bound": "bat" } }],
+                              "count": { "Count": [{ "Is": { "Bound": "bat" } }] }
+                            }
+                          },
                           {
                             "Move": {
                               "what": { "Bound": "exiled" },

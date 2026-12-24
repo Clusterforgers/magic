@@ -59,28 +59,24 @@
             },
             "effects": [
               {
-                "RepeatEach": {
-                  "over": "Opponents",
-                  "as": "opp",
-                  "effects": [
-                    {
-                      "If": {
-                        "condition": {
-                          "Compare": {
-                            "left": {
-                              "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "opp" } }]
-                            },
-                            "op": "Gt",
-                            "right": 0
-                          }
-                        },
-                        "then": [{ "Discard": { "who": { "Bound": "opp" } } }],
-                        "otherwise": [{ "LoseLife": { "who": { "Bound": "opp" }, "amount": 3 } }]
+                "Bind": {
+                  "what": {
+                    "PlayersWhere": {
+                      "who": "Opponents",
+                      "test": {
+                        "Compare": {
+                          "left": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                          "op": "Eq",
+                          "right": 0
+                        }
                       }
                     }
-                  ]
+                  },
+                  "as": "emptyhanded"
                 }
-              }
+              },
+              { "Discard": { "who": "Opponents" } },
+              { "LoseLife": { "who": { "Bound": "emptyhanded" }, "amount": 3 } }
             ]
           }
         }

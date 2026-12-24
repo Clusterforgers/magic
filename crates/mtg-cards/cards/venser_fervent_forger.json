@@ -38,14 +38,16 @@
                       "effects": [
                         {
                           "CreateToken": {
-                            "token": {
-                              "CopyOf": {
-                                "of": { "Target": 0 },
-                                "except": [{ "AddKeyword": "Haste" }]
-                              }
-                            },
+                            "token": { "CopyOf": { "of": { "Target": 0 } } },
                             "count": 2,
                             "as": "copy"
+                          }
+                        },
+                        {
+                          "Continuous": {
+                            "affected": { "Bound": "copy" },
+                            "mods": [{ "AddKeyword": "Haste" }],
+                            "duration": "Forever"
                           }
                         },
                         {

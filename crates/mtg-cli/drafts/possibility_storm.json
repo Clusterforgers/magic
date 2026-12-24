@@ -15,7 +15,7 @@
               {
                 "ExileUntil": {
                   "who": "TriggeringPlayer",
-                  "filter": [{ "SharesType": { "Bound": "spell" } }],
+                  "filter": [{ "SharesType": "Triggering" }],
                   "as": "found",
                   "exiled_as": "exiled"
                 }

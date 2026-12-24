@@ -101,6 +101,7 @@ mod mentor;
 mod miracle;
 pub(crate) mod r116_beam_me_up;
 mod r5510_fortify;
+pub(crate) use equip::equips_planeswalkers;
 pub(crate) use miracle::reveal as miracle_reveal;
 mod morph;
 mod multikicker;

@@ -25,6 +25,7 @@ use thiserror::Error;
 use super::W7D_LEGAL;
 use super::share::{OUTSIDE_A_DIVISION, Share};
 
+mod clread7_shares;
 mod fe1a_atoms;
 mod r287_above;
 mod r302_sources;
@@ -2444,73 +2445,6 @@ impl<'a> Scope<'a> {
             .objects(named)?
             .into_iter()
             .any(|permanent| self.state.crewed_by(permanent, saddle, reference)))
-    }
-
-    /// Whether the object shares a subtype (its printed ones included) with one of the objects the reference names.
-    fn shares_subtype(&self, named: &Ref, seen: &Seen<'_>) -> Result<bool, ResolveError> {
-        for other in self.objects(named)? {
-            let Some(theirs) = self.seen(other) else {
-                continue;
-            };
-            let printed = theirs.card.map(|c| c.card().subtypes.as_slice());
-            let shares = theirs
-                .chars
-                .subtypes
-                .iter()
-                .chain(printed.unwrap_or_default())
-                .any(|subtype| {
-                    seen.chars.has_subtype(&[], subtype)
-                        || seen
-                            .card
-                            .is_some_and(|c| seen.chars.has_subtype(&c.card().subtypes, subtype))
-                });
-            if shares {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
-
-    /// Whether the object seen shares a creature type with each object `named` names (`Pred::SharesCreatureTypeWithEach`):
-    /// a creature type both have, every creature type counting for one with all of them (changeling).
-    fn r376_shares_creature_type(
-        &self,
-        named: &Ref,
-        seen: &Seen<'_>,
-    ) -> Result<bool, ResolveError> {
-        let types = |one: &Seen<'_>| -> (Vec<Subtype>, bool, Vec<Subtype>) {
-            let printed = one.card.map_or_default(|c| c.card().subtypes.clone());
-            let listed = one
-                .chars
-                .subtypes
-                .iter()
-                .chain(&printed)
-                .filter(|subtype| {
-                    subtype.is_creature_type() && one.chars.has_subtype(&printed, subtype)
-                })
-                .cloned()
-                .collect();
-            (listed, one.chars.all_creature_types, printed)
-        };
-        let (mine, all_mine, my_printed) = types(seen);
-        for other in self.objects(named)? {
-            let Some(theirs) = self.seen(other) else {
-                return Ok(false);
-            };
-            let (listed, all_theirs, their_printed) = types(&theirs);
-            let shares = (all_mine && (all_theirs || !listed.is_empty()))
-                || (all_theirs && !mine.is_empty())
-                || mine
-                    .iter()
-                    .any(|subtype| theirs.chars.has_subtype(&their_printed, subtype))
-                || listed
-                    .iter()
-                    .any(|subtype| seen.chars.has_subtype(&my_printed, subtype));
-            if !shares {
-                return Ok(false);
-            }
-        }
-        Ok(true)
     }
 
     #[allow(clippy::too_many_lines)]

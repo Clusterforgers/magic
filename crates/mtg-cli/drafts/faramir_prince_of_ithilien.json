@@ -19,21 +19,11 @@
                     {
                       "If": {
                         "condition": {
-                          "Compare": {
-                            "left": {
-                              "Count": [
-                                { "Type": "Creature" },
-                                {
-                                  "DidThisTurn": {
-                                    "event": "Attacked",
-                                    "by": { "Bound": "opp" },
-                                    "to": "You"
-                                  }
-                                }
-                              ]
-                            },
-                            "op": "Eq",
-                            "right": 0
+                          "Not": {
+                            "AttackedThisTurnBy": {
+                              "player": "You",
+                              "by": [{ "ControlledBy": { "Bound": "opp" } }]
+                            }
                           }
                         },
                         "then": [{ "Draw": {} }],

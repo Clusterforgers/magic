@@ -204,7 +204,7 @@ const C5_GL_TWINS: [C5GlTwin; 23] = [
     },
     C5GlTwin {
         json: &[(
-            r#"{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]},"mods":["Goaded"],"duration":"UntilYourNextTurn"}}"#,
+            r#"{"Rule":{"rule":{"MustAttack":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}},"duration":"UntilYourNextTurn"}},{"Rule":{"rule":{"R6702MustAttackOneOf":{"who":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]},"players":"Opponents"}},"duration":"UntilYourNextTurn"}}"#,
             r#"{"Draw":{}}"#,
         )],
         words: &[(
