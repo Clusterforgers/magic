@@ -1,0 +1,426 @@
+=== Council's Judgment: a tie exiles both, nothing is targeted, a player who left does not vote
+players 4
+bf 0 Plains*3
+bf 1 Grizzly Bears
+bf 2 Runeclaw Bear
+bf 3 Forest
+hand 0 Council's Judgment
+do
+concede 3
+cast Council's Judgment
+settle
+cards Grizzly Bears
+settle
+cards Runeclaw Bear
+settle
+cards Runeclaw Bear
+settle
+zone exile Runeclaw Bear
+count 1 Grizzly Bears 1
+=== Council's Judgment: hexproof and protection do not matter
+players 3
+bf 0 Plains*3
+bf 1 Progenitus
+hand 0 Council's Judgment
+do
+cast Council's Judgment
+settle
+zone exile Progenitus
+=== Grudge Keeper: each opponent who voted for a choice its controller did not vote for loses 2
+players 4
+bf 0 Plains*5; Grudge Keeper
+hand 0 Lieutenants of the Guard
+do
+cast Lieutenants of the Guard
+settle
+opt 0
+opt 0
+opt 1
+opt 1
+settle
+life 0 20
+life 1 20
+life 2 18
+life 3 18
+on Lieutenants of the Guard +1/+1 2
+count 0 Soldier 2
+=== Tivit: its controller votes twice, both votes one after the other
+players 4
+bf 0 Plains*2; Island*2; Swamp*2
+hand 0 Tivit, Seller of Secrets
+do
+cast Tivit, Seller of Secrets
+settle
+opt evidence
+opt bribery
+settle
+opt bribery
+opt evidence
+opt evidence
+settle
+count 0 Clue 3
+count 0 Treasure 2
+=== Illusion of Choice: I choose how each player votes this turn
+players 4
+bf 0 Island; Plains*5
+hand 0 Illusion of Choice; Lieutenants of the Guard
+lib 0 Forest*3
+do
+cast Illusion of Choice
+settle
+cast Lieutenants of the Guard
+settle
+ask choose-option 0
+opt 0
+ask choose-option 0
+opt 0
+ask choose-option 0
+opt 0
+ask choose-option 0
+opt 0
+settle
+on Lieutenants of the Guard +1/+1 4
+=== Magister of Worth: a tie is condemnation, the Magister survives
+players 4
+bf 0 Plains*3; Swamp*3
+bf 1 Grizzly Bears
+gy 0 Memnite
+hand 0 Magister of Worth
+do
+cast Magister of Worth
+settle
+opt 0
+opt 0
+opt 1
+opt 1
+settle
+count 1 Grizzly Bears 0
+count 0 Magister of Worth 1
+zone gy 0 Memnite
+=== Split Decision: a copy with new targets on a tie
+players 4
+bf 0 Island*3
+bf 1 Mountain
+hand 0 Split Decision
+hand 1 Lightning Bolt
+at 2 1 Main1
+do
+cast Lightning Bolt > p0
+pass
+pass
+pass
+cast Split Decision > stack:Lightning Bolt
+settle
+opt 0
+opt 0
+opt 1
+opt 1
+settle
+y
+target p1
+settle
+life 0 17
+life 1 17
+=== Expropriate: a money vote takes a permanent the voter owns, not one it only controls
+players 4
+bf 0 Island*9
+bf 1 Grizzly Bears
+bf 2 Memnite; Island*4
+hand 0 Expropriate
+do
+cast Expropriate
+settle
+opt 0
+opt 1
+opt 1
+opt 0
+settle
+cards Memnite
+settle
+count 0 Memnite 1
+count 0 Grizzly Bears 1
+zone exile Expropriate
+until 3.Main1
+turn 3 0
+until 4.Main1
+turn 4 1
+=== Tempt with Vengeance: X tokens for each who takes it and once more for me
+players 4
+bf 0 Mountain*3
+hand 0 Tempt with Vengeance
+do
+cast Tempt with Vengeance
+num 2
+settle
+ask yes-no 1
+y
+settle
+ask yes-no 2
+n
+settle
+ask yes-no 3
+y
+settle
+count 0 Elemental 6
+count 1 Elemental 2
+count 2 Elemental 0
+count 3 Elemental 2
+=== Tempt with Reflections: the target gone, nobody is tempted
+players 4
+bf 0 Island*4; Grizzly Bears
+bf 1 Mountain
+hand 0 Tempt with Reflections
+hand 1 Lightning Bolt
+do
+cast Tempt with Reflections > Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+count 1 Grizzly Bears 0
+stack 0
+=== Tempt with Glory: an opponent with no creature takes the offer, no counters of it and none for me
+players 4
+bf 0 Plains*6; Grizzly Bears
+bf 1 Memnite
+hand 0 Tempt with Glory
+do
+cast Tempt with Glory
+settle
+y
+settle
+n
+y
+settle
+pt Grizzly Bears 5/5
+pt Memnite 2/2
+=== Mana-Charged Dragon: the payments of all are added
+players 4
+bf 0 Mana-Charged Dragon; Mountain*2
+bf 1 Island*3
+bf 2 Island*3
+do
+until Att
+attack Mana-Charged Dragon>1
+settle
+y
+num 2
+settle
+y
+num 1
+settle
+n
+settle
+n
+settle
+pt Mana-Charged Dragon 8/5
+until 1.Main2
+life 1 12
+=== Alliance of Arms: a token doubler, a player who left pays and gets nothing
+players 4
+bf 0 Plains*3; Doubling Season
+bf 1 Plains*2
+hand 0 Alliance of Arms
+do
+concede 2
+cast Alliance of Arms
+settle
+y
+num 2
+settle
+y
+num 1
+settle
+n
+settle
+count 0 Soldier 6
+count 1 Soldier 3
+count 3 Soldier 3
+=== Prisoner's Dilemma: one silent pays 12, and the choices are secret until all are made
+players 4
+bf 0 Mountain*5
+hand 0 Prisoner's Dilemma
+do
+cast Prisoner's Dilemma
+settle
+ask choose-option 1
+opt 0
+opt 1
+opt 1
+settle
+life 1 8
+life 2 20
+life 3 20
+=== Prisoner's Dilemma: a player who has left is not one of the opponents
+players 4
+bf 0 Mountain*5
+hand 0 Prisoner's Dilemma
+do
+concede 3
+cast Prisoner's Dilemma
+settle
+opt 0
+opt 0
+settle
+life 1 16
+life 2 16
+=== Menacing Ogre: two tied at the highest both lose it, the controller among them gets counters
+players 4
+bf 0 Mountain*5
+hand 0 Menacing Ogre
+do
+cast Menacing Ogre
+settle
+num 5
+num 5
+num 4
+num 0
+settle
+life 0 15
+life 1 15
+life 2 20
+on Menacing Ogre +1/+1 2
+=== Call to the Void: each creature chosen by any player, one chosen twice dies once
+players 4
+bf 0 Swamp*5; Memnite
+bf 1 Grizzly Bears; Runeclaw Bear
+bf 2 Bog Wraith
+hand 0 Call to the Void
+do
+cast Call to the Void
+settle
+cards Grizzly Bears
+settle
+cards Grizzly Bears
+settle
+cards Bog Wraith
+settle
+cards Grizzly Bears
+settle
+cards Memnite
+settle
+zone gy 0 Memnite; Call to the Void
+zone gy 1 Grizzly Bears
+zone gy 2 Bog Wraith
+count 1 Runeclaw Bear 1
+=== Whims of the Fates, Tragic Arrogance: for each player I choose, the sacrifices happen at once
+players 4
+bf 0 Plains*5; Memnite; Grizzly Bears; Grave Pact
+bf 1 Memnite; Ornithopter; Forest
+hand 0 Tragic Arrogance
+do
+cast Tragic Arrogance
+settle
+cards Grizzly Bears
+settle
+cards Memnite
+settle
+cards Memnite
+settle
+zone gy 1 Ornithopter
+count 1 Forest 1
+zone gy 0 Tragic Arrogance
+=== Stronghold Gambit: the lowest mana value among the creatures revealed, a tie puts both
+players 4
+bf 0 Mountain*2
+hand 0 Stronghold Gambit; Grizzly Bears
+hand 1 Runeclaw Bear
+hand 2 Forest
+do
+cast Stronghold Gambit
+settle
+count 0 Grizzly Bears 1
+count 1 Runeclaw Bear 1
+=== Truth or Consequences: secret votes, the opponent at random
+players 2
+bf 0 Island*3; Mountain*3
+hand 0 Truth or Consequences
+lib 0 Forest*5
+do
+cast Truth or Consequences
+settle
+opt 0
+opt 1
+settle
+size hand 0 1
+life 1 17
+=== Elrond of the White Council: the voter chooses, I gain control, the creature cannot attack its owner
+players 3
+bf 0 Island*3; Plains*3; Forest*2
+bf 1 Grizzly Bears
+bf 2 Bog Wraith
+hand 0 Elrond of the White Council
+do
+cast Elrond of the White Council
+settle
+opt fellowship
+opt fellowship
+opt aid
+settle
+pt Grizzly Bears 3/3
+count 0 Grizzly Bears 1
+pt Elrond of the White Council 4/4
+count 2 Bog Wraith 1
+until 4.Att
+
+refuse attack Grizzly Bears>1
+attack Grizzly Bears>2
+=== Fact or Fiction: an opponent makes the piles, one may be empty
+players 4
+bf 0 Island*4
+hand 0 Fact or Fiction
+lib 0 Forest; Island; Swamp; Plains; Mountain; Memnite
+do
+cast Fact or Fiction
+settle
+opt 1
+settle
+cards Mountain; Plains; Swamp; Island; Forest
+settle
+n
+settle
+zone hand 0 -
+zone gy 0 Forest; Island; Swamp; Plains; Mountain; Fact or Fiction
+=== Lash Out: a clash is won by the greater mana value, each may put the card on the bottom
+players 4
+bf 0 Mountain*2; Sylvan Echoes; Rebellion of the Flamekin; Forest
+bf 1 Grizzly Bears
+hand 0 Lash Out
+lib 0 Bog Wraith; Forest; Forest
+lib 2 Memnite; Forest
+do
+cast Lash Out > Grizzly Bears
+settle
+opt 1
+settle
+n
+settle
+n
+settle
+y
+settle
+y
+settle
+life 1 17
+zone hand 0 Bog Wraith
+count 0 Elemental Shaman 1
+=== Huddle Up: another player pays the generic mana, two players draw
+players 4
+bf 0 Island
+bf 1 Forest*2
+hand 0 Huddle Up
+lib 0 Forest
+lib 1 Forest
+do
+cast Huddle Up
+target p0; p1
+settle
+opt 1
+num 2
+pay
+settle
+zone hand 0 Forest
+zone hand 1 Forest
+tapped Forest@1~1
+tapped Forest@1~2
+tapped Island

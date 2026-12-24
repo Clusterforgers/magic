@@ -1751,6 +1751,7 @@ mod tests {
                 call: CoinSide::Tails,
                 side: CoinSide::Tails,
                 coins: Vec::new(),
+                uncalled: false,
             },
         ];
         for event in &events {

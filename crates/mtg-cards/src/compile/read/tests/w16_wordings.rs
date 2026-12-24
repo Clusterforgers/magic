@@ -213,7 +213,7 @@ fn w16_unordered_lists(#[case] left: &str, #[case] right: &str, #[case] same: bo
 #[case::team(
     "Knights your team controls have flying.",
     "Knights you control have flying.",
-    true
+    false
 )]
 #[case::opponents(
     "Knights your team controls have flying.",

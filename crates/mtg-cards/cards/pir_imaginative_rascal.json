@@ -12,7 +12,7 @@
           "Replacement": {
             "when": {
               "CountersPut": {
-                "on": { "Each": [{ "ControlledBy": "You" }, { "In": "Battlefield" }] }
+                "on": { "Each": [{ "ControlledBy": "YourTeam" }, { "In": "Battlefield" }] }
               }
             },
             "by": { "Add": 1 }

@@ -33,7 +33,14 @@
               {
                 "Continuous": {
                   "affected": { "Bound": "chosen" },
-                  "mods": [{ "SetController": "You" }],
+                  "mods": [
+                    { "SetController": "You" },
+                    {
+                      "GrantAbility": {
+                        "Static": { "affected": "This", "mods": [{ "CantAttackOwner": "Player" }] }
+                      }
+                    }
+                  ],
                   "duration": "Forever"
                 }
               },

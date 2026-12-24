@@ -1,0 +1,178 @@
+=== Future Sight: lands and spells off the top one after the other, the land drop is one
+players 4
+bf 0 Future Sight; Forest*3
+lib 0 Forest; Grizzly Bears; Island; Memnite
+do
+land lib:Forest
+cast lib:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cannot lib:Island
+=== Bolas's Citadel: life for the mana value, X is 0, not more life than there is
+players 4
+life 0 5
+bf 0 Bolas's Citadel
+lib 0 Colossal Dreadmaw; Forest
+do
+cannot lib:Colossal Dreadmaw
+=== Bolas's Citadel: the life is paid, the creature enters, the next card is seen
+players 4
+bf 0 Bolas's Citadel
+lib 0 Colossal Dreadmaw; Grizzly Bears; Forest
+do
+cast lib:Colossal Dreadmaw
+settle
+life 0 14
+cast lib:Grizzly Bears
+settle
+life 0 12
+land lib:Forest
+count 0 Forest 1
+=== Bolas's Citadel with Aven Mindcensor-like taxes and a flash card in another turn: only what timing allows
+players 4
+bf 0 Bolas's Citadel
+lib 0 Lightning Bolt; Grizzly Bears
+do
+until 2.Upkeep
+pass
+pass
+pass
+cast lib:Lightning Bolt > p1
+settle
+life 0 19
+life 1 17
+cannot lib:Grizzly Bears
+=== Mystic Forge: colorless or artifact from the top, a colored creature not, exiled for one life
+players 4
+bf 0 Mystic Forge; Forest*4
+lib 0 Memnite; Grizzly Bears; Ornithopter
+do
+cast lib:Memnite
+settle
+cannot lib:Grizzly Bears
+act Mystic Forge
+settle
+life 0 19
+zone exile Grizzly Bears
+can lib:Ornithopter
+=== Vizier of the Menagerie: a creature from the top with mana of any type, a noncreature not
+players 4
+bf 0 Vizier of the Menagerie; Forest*5
+hand 0 Lightning Bolt
+lib 0 Bone Miser; Runeclaw Bear; Lightning Bolt
+do
+cast lib:Bone Miser
+settle
+count 0 Bone Miser 1
+cannot lib:Runeclaw Bear
+zone hand 0 Lightning Bolt
+cannot hand:Lightning Bolt
+=== Vizier of the Menagerie: any mana for a creature card in hand as well
+players 4
+bf 0 Vizier of the Menagerie; Forest*5
+hand 0 Bone Miser
+lib 0 Forest
+do
+cast Bone Miser
+settle
+count 0 Bone Miser 1
+cannot lib:Forest
+=== Experimental Frenzy: nothing from the hand, everything from the top
+players 4
+bf 0 Experimental Frenzy; Mountain*3
+hand 0 Memnite; Forest
+lib 0 Forest; Ornithopter; Lightning Bolt
+do
+cannot hand:Memnite
+cannot hand:Forest
+land lib:Forest
+cast lib:Ornithopter
+settle
+cast lib:Lightning Bolt > p3
+settle
+life 3 17
+=== Courser of Kruphix: a land from the top, one life for it, no spell
+players 4
+bf 0 Courser of Kruphix; Forest*2
+lib 0 Forest; Grizzly Bears
+do
+land lib:Forest
+settle
+life 0 21
+cannot lib:Grizzly Bears
+=== Future Sight stolen: the player who controls it plays their own top card
+players 4
+bf 0 Island*4; Control Magic
+bf 1 Future Sight; Forest
+lib 0 Forest
+lib 1 Forest
+do
+cannot lib:Forest
+=== Panglacial Wurm: cast during the search with the mana there is, the search goes on
+players 4
+bf 0 Forest*7; Evolving Wilds
+lib 0 Panglacial Wurm; Island; Forest*4
+do
+act Evolving Wilds
+settle
+cards Panglacial Wurm
+settle
+cards Island
+settle
+count 0 Panglacial Wurm 1
+count 0 Island 1
+=== Necropotence: no draw step, a card exiled face down comes back at the end step, a discard is exiled
+players 4
+bf 0 Necropotence
+hand 0 Forest*7
+lib 0 Memnite; Island*5
+at 4 3 End
+do
+until 5.Main1
+size hand 0 7
+act Necropotence
+settle
+life 0 19
+size hand 0 7
+until 5.End
+settle
+size hand 0 8
+until 6.Upkeep
+zone exile Forest
+zone hand 0 Forest; Forest; Forest; Forest; Forest; Forest; Memnite
+=== Yennett: an odd top card may be cast free, an even one is drawn
+players 4
+bf 0 Yennett, Cryptic Sovereign
+lib 0 Grizzly Bears; Forest
+do
+until Att
+attack Yennett, Cryptic Sovereign>1
+settle
+size hand 0 1
+=== Yennett: odd and cast, declined draws
+players 4
+bf 0 Yennett, Cryptic Sovereign
+lib 0 Lightning Bolt; Forest
+do
+until Att
+attack Yennett, Cryptic Sovereign>1
+settle
+n
+settle
+zone hand 0 Lightning Bolt
+=== Sensei's Divining Top: in response to its own draw, the look; the Top goes on top of its owner's library
+players 4
+bf 0 Sensei's Divining Top; Forest
+lib 0 Memnite; Island; Swamp; Mountain
+do
+act Sensei's Divining Top#1
+act Sensei's Divining Top#0
+pass
+pass
+pass
+pass
+cards Island; Memnite; Swamp
+settle
+zone hand 0 Island
+settle
+zone gy 0 -

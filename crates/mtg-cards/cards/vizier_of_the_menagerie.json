@@ -13,7 +13,13 @@
         },
         {
           "Rule": {
-            "rule": { "MayCast": { "what": [{ "Type": "Creature" }], "spend_as": "AnyType" } }
+            "rule": {
+              "SpendManaAs": {
+                "who": "You",
+                "spend_as": "AnyType",
+                "spells": [{ "Type": "Creature" }]
+              }
+            }
           }
         }
       ]

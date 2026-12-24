@@ -1,0 +1,243 @@
+=== Krark's Thumb with Stitch in Time: two coins, one ignored; two Thumbs flip four
+players 4
+seed 3
+bf 0 Mountain; Island*3; Krark's Thumb; Mirror Gallery; Krark's Thumb
+hand 0 Stitch in Time
+do
+cast Stitch in Time
+settle
+opt 0
+settle
+opt 0
+settle
+zone gy 0 Stitch in Time
+until 2.Main1
+turn 2 0
+=== Okaun and Zndrsplt: a flip until one is lost, both trigger on each win
+players 4
+seed 5
+bf 0 Okaun, Eye of Chaos; Zndrsplt, Eye of Wisdom
+lib 0 Forest*30
+do
+until Begin
+settle
+opt 1
+settle
+opt 1
+settle
+pt Okaun, Eye of Chaos 6/6
+size hand 0 1
+ask choose-option 0
+=== Pixie Guide and Wyll: two advantages add two dice and ignore the two lowest
+players 4
+seed 2
+bf 0 Pixie Guide; Wyll, Blade of Frontiers; Bucknard's Everfull Purse; Forest
+do
+act Bucknard's Everfull Purse
+settle
+count 0 Treasure 3
+size hand 0 0
+=== Mana Clash: a game that repeats until both are heads
+players 4
+seed 4
+bf 0 Mountain
+hand 0 Mana Clash
+do
+cast Mana Clash > p2
+settle
+life 0 20
+life 2 19
+=== Krark, the Thumbless: the copy of a spell is not cast
+players 4
+seed 1
+bf 0 Krark, the Thumbless; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+opt 0
+settle
+y
+target p2
+settle
+life 1 17
+life 2 17
+noevent SpellCast { object: <Lightning Bolt#12
+=== Mr. House: a six gives a Robot and a Treasure, each die its own
+players 4
+seed 6
+bf 0 Mr. House, President and CEO; Mountain*4
+do
+act Mr. House, President and CEO
+settle
+count 0 Robot 1
+count 0 Treasure 0
+=== Delina: the token attacks the same or another player, fifteen or more asks to roll again
+players 4
+seed 8
+bf 0 Delina, Wild Mage; Grizzly Bears
+do
+until Att
+attack Delina, Wild Mage>1
+settle
+target Grizzly Bears
+settle
+opt 0
+settle
+count 0 Grizzly Bears 2
+is Grizzly Bears~2 Creature
+isnt Grizzly Bears~2 Legendary
+attacking Grizzly Bears~2>1
+=== Vrondiss: the roll damages it and the damage makes a token
+players 4
+bf 0 Vrondiss, Rage of Ancients; Bucknard's Everfull Purse; Forest
+do
+act Bucknard's Everfull Purse
+settle
+y
+settle
+y
+settle
+count 0 Dragon Spirit 1
+damaged Vrondiss, Rage of Ancients 1
+count 3 Bucknard's Everfull Purse 1
+=== Molten Sentry: the coin is flipped as it enters, and a Clone flips its own
+players 4
+seed 2
+bf 0 Mountain*4
+hand 0 Molten Sentry
+do
+cast Molten Sentry
+settle
+settle
+pt Molten Sentry 5/2
+is Molten Sentry Haste
+isnt Molten Sentry Defender
+=== Rakdos, the Showstopper: a coin for each creature, all destroyed at once
+players 4
+seed 7
+bf 0 Swamp*3; Mountain*3; Memnite*2; Blood Artist
+bf 1 Grizzly Bears*3
+hand 0 Rakdos, the Showstopper
+do
+cast Rakdos, the Showstopper
+settle
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+zone gy 0 Memnite; Blood Artist
+zone gy 1 Grizzly Bears; Grizzly Bears
+life 1 16
+=== Fiery Gambit: stopping after two wins, the target must be there
+players 4
+seed 1
+bf 0 Mountain*3
+bf 1 Colossal Dreadmaw
+hand 0 Fiery Gambit
+do
+cast Fiery Gambit > Colossal Dreadmaw
+settle
+opt 0
+settle
+opt 1
+opt 0
+opt 0
+settle
+is Colossal Dreadmaw Trample
+damaged Colossal Dreadmaw 3
+life 0 20
+life 1 14
+life 3 14
+=== Diviner's Portent: the hand is added to the roll, the d20 itself stays the natural result
+players 4
+seed 4
+bf 0 Island*6; Farideh, Devil's Chosen
+hand 0 Diviner's Portent; Forest*5
+lib 0 Forest*9
+do
+cast Diviner's Portent
+num 2
+settle
+size hand 0 7
+=== Treasure Chest: with Barbarian Class the lowest is ignored, one trigger for the roll
+players 4
+seed 4
+bf 0 Treasure Chest; Forest*4; Barbarian Class
+lib 0 Forest*9
+do
+act Treasure Chest
+settle
+life 0 23
+size hand 0 3
+=== Lae'zel's Acrobatics: ten or more returns them now, exiles again and returns them at the end step
+players 4
+seed 3
+bf 0 Plains*4; Mulldrifter; Memnite
+hand 0 Lae'zel's Acrobatics
+lib 0 Forest*20
+do
+cast Lae'zel's Acrobatics
+settle
+zone exile Mulldrifter; Memnite
+until End
+settle
+count 0 Mulldrifter 1
+count 0 Memnite 1
+size hand 0 4
+=== Game of Chaos: the stakes double, the loser of the flip decides
+players 4
+seed 2
+bf 0 Mountain*3
+hand 0 Game of Chaos
+do
+cast Game of Chaos > p1
+settle
+opt 0
+settle
+y
+settle
+opt 0
+settle
+n
+settle
+life 0 19
+life 1 21
+=== Planar Chaos: each player who casts flips
+players 4
+seed 2
+bf 0 Planar Chaos
+hand 0 Memnite*3
+do
+cast Memnite
+settle
+opt 0
+settle
+cast Memnite
+settle
+opt 0
+settle
+zone hand 0 Memnite
+zone gy 0 Memnite
+count 0 Memnite 1
+=== Myrkul's Edict
+players 4
+seed 2
+bf 0 Swamp*2; Memnite
+bf 1 Memnite
+bf 2 Grizzly Bears; Colossal Dreadmaw
+hand 0 Myrkul's Edict
+do
+cast Myrkul's Edict
+settle
+cards Grizzly Bears
+settle
+zone gy 1 Memnite
+zone gy 2 Grizzly Bears
+count 0 Memnite 1
+count 2 Colossal Dreadmaw 1

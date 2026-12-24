@@ -13,6 +13,7 @@ mod counted;
 mod counted_tests;
 mod inline;
 mod left;
+mod mp4_player_batch;
 pub(crate) mod prim;
 pub(crate) mod r115_continued;
 mod r119_01_facts;

@@ -1351,11 +1351,27 @@ impl Cast {
     }
 
     /// Whether a permission that works once each turn is open: it is its controller's turn (any turn with `any_turn`) and
-    /// no spell was cast through it this turn (`Tally::C11bOnceUsed` of its source). Any other permission is always open.
+    /// no spell was cast through it this turn (`Tally::C11bOnceUsed` of its source and the cards it covers). Any other permission is always open.
     fn c11b_open(&self, state: &GameState) -> bool {
         !self.once
             || ((self.any_turn || state.is_active(self.controller))
-                && state.object_tallied(self.source, None, Tally::C11bOnceUsed) == 0)
+                && state.object_tallied(self.source, None, Tally::C11bOnceUsed(self.mp4_covered()))
+                    == 0)
+    }
+
+    /// What tells the permissions of one source apart: the cards it covers, 0 for every card ("you may play a land and
+    /// cast a permanent spell of each permanent type from your graveyard").
+    fn mp4_covered(&self) -> u64 {
+        if self.what.is_empty() {
+            0
+        } else {
+            crate::hash::stable_hash(&self.what)
+        }
+    }
+
+    /// The source and covered cards by which the uses of a permission that works once each turn are counted.
+    fn mp4_once_key(&self) -> OnceKey {
+        (self.source, self.mp4_covered())
     }
 
     /// Whether a permission with a limit has room for another card while it lasts (its uses counted by its source and
@@ -1374,11 +1390,7 @@ impl Cast {
         (
             self.source,
             first.unwrap_or(self.source),
-            if self.what.is_empty() {
-                0
-            } else {
-                crate::hash::stable_hash(&self.what)
-            },
+            self.mp4_covered(),
         )
     }
 
@@ -2380,7 +2392,8 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         GameRule::NoCommanderTax(who) => Rule::NoCommanderTax(scope.players(who)?),
         GameRule::PlayersHave { who, keyword } => Rule::PlayersHave {
             who: scope.players(who)?,
-            keyword: keyword.clone(),
+            // A player holds it who chose nothing: "the chosen card name" is what the source chose.
+            keyword: crate::resolve::prim::chosen_in(scope, keyword),
         },
         GameRule::CantDraw(who) => Rule::CantDraw(scope.players(who)?),
         GameRule::DrawFromBottom(who) => Rule::DrawFromBottom(scope.players(who)?),
@@ -4394,6 +4407,9 @@ fn r305c_cast_anyway(state: &GameState, player: PlayerId, card: &GameObject) -> 
     }
 }
 
+/// What the uses of a permission that works once each turn are counted by: its source and the cards it covers.
+pub(crate) type OnceKey = (ObjectRef, u64);
+
 /// What the uses of a limited permission are counted by: its source, the first object it names and the cards it covers.
 pub(crate) type LimitKey = (ObjectRef, ObjectRef, u64);
 
@@ -4436,7 +4452,7 @@ pub(crate) fn r5503_limit_use(
     covering.first().map(|cast| cast.r5503_key())
 }
 
-/// The source of the permission that works once each turn which a cast of `card` by `player` from `from` for `way` uses
+/// The key of the permission that works once each turn which a cast of `card` by `player` from `from` for `way` uses
 /// up: a cast for the mana cost from a zone other than a hand or the command zone that no other permission for that zone
 /// covers, through the first such permission that covers it; a free cast as `r5503_free_once_source` finds it. None for any
 /// other cast.
@@ -4446,7 +4462,7 @@ pub(crate) fn c11b_once_source(
     card: ObjectId,
     from: Zone,
     way: Option<mtg_cards::value::CastWay>,
-) -> Option<ObjectRef> {
+) -> Option<OnceKey> {
     if way == Some(mtg_cards::value::CastWay::Alternative) {
         return r400_rather_once_source(state, player, card);
     }
@@ -4465,16 +4481,12 @@ pub(crate) fn c11b_once_source(
     if covering.iter().any(|cast| !cast.once) {
         return None;
     }
-    covering.first().map(|cast| cast.source)
+    covering.first().map(|cast| cast.mp4_once_key())
 }
 
-/// The source of the permission that works once each turn which a free cast of `card` by `player` uses up: the first free
+/// The key of the permission that works once each turn which a free cast of `card` by `player` uses up: the first free
 /// permission that covers the card, when every free one that does works once each turn; none otherwise.
-fn r5503_free_once_source(
-    state: &GameState,
-    player: PlayerId,
-    card: ObjectId,
-) -> Option<ObjectRef> {
+fn r5503_free_once_source(state: &GameState, player: PlayerId, card: ObjectId) -> Option<OnceKey> {
     let card = state.object(card)?;
     let covering: Vec<&Cast> = cast_permissions(state)
         .iter()
@@ -4483,7 +4495,7 @@ fn r5503_free_once_source(
     if covering.iter().any(|cast| !cast.once) {
         return None;
     }
-    covering.first().map(|cast| cast.source)
+    covering.first().map(|cast| cast.mp4_once_key())
 }
 
 /// The riders a cast of `card` by `player` from `from` for `way` takes from the permission it goes through: a cast for the
@@ -4563,19 +4575,15 @@ pub(crate) fn en1_land_riders(
     covering.first().map_or_default(|cast| cast.riders.clone())
 }
 
-/// The source of the permission that works once each turn whose cost a cast of `card` by `player` for an alternative cost
+/// The key of the permission that works once each turn whose cost a cast of `card` by `player` for an alternative cost
 /// pays: the first permission that covers the card with a cost in place of the mana cost, which is the way that cast
 /// takes (`ways::rather_way`); none when that permission works every time.
-fn r400_rather_once_source(
-    state: &GameState,
-    player: PlayerId,
-    card: ObjectId,
-) -> Option<ObjectRef> {
+fn r400_rather_once_source(state: &GameState, player: PlayerId, card: ObjectId) -> Option<OnceKey> {
     let card = state.object(card)?;
     let rather = cast_permissions(state)
         .iter()
         .find(|cast| cast.instead.is_some() && cast.covers(state, player, card))?;
-    rather.once.then_some(rather.source)
+    rather.once.then(|| rather.mp4_once_key())
 }
 
 /// The taxes on blocking in force: the one place the block declaration reads this rule (`block_tax`).

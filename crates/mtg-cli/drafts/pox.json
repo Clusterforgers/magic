@@ -22,7 +22,15 @@
                           "Quotient": { "of": { "Life": { "Bound": "each" } }, "by": 3, "up": true }
                         }
                       }
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": "EachPlayer",
+                  "as": "each",
+                  "effects": [
                     {
                       "Discard": {
                         "who": { "Bound": "each" },
@@ -36,7 +44,15 @@
                           }
                         }
                       }
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": "EachPlayer",
+                  "as": "each",
+                  "effects": [
                     {
                       "Sacrifice": {
                         "who": { "Bound": "each" },
@@ -57,7 +73,15 @@
                           }
                         }
                       }
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": "EachPlayer",
+                  "as": "each",
+                  "effects": [
                     {
                       "Sacrifice": {
                         "who": { "Bound": "each" },

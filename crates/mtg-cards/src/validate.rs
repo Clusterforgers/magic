@@ -789,6 +789,7 @@ impl<'a> Walker<'a> {
             | Ref::R6601HighestRollers
             | Ref::MostLife
             | Ref::Teammates
+            | Ref::YourTeam
             | Ref::OtherPlayers
             | Ref::R6501PlayersFromYou
             | Ref::ActivePlayer
@@ -4551,6 +4552,7 @@ impl Walker<'_> {
             | Ref::R6601HighestRollers
             | Ref::MostLife
             | Ref::Teammates
+            | Ref::YourTeam
             | Ref::OtherPlayers
             | Ref::R6501PlayersFromYou
             | Ref::ActivePlayer
@@ -7767,7 +7769,10 @@ impl Walker<'_> {
                     w.problem("an additional land play is at least one");
                 }
             }),
-            GameRule::PlayersHave { who, .. } => self.at(tag, |w| w.reference(who, Kind::Player)),
+            GameRule::PlayersHave { who, keyword } => self.at(tag, |w| {
+                w.reference(who, Kind::Player);
+                w.keyword(keyword);
+            }),
             GameRule::R6603LoyaltyAgain(times) => {
                 if *times == 0 {
                     self.at(tag, |w| w.problem("more activations are at least one"));

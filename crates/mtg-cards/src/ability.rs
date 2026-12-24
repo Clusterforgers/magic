@@ -510,7 +510,8 @@ pub enum Ability {
         condition: Option<Condition>,
     },
     /// "You may activate equip abilities any time you could cast an instant." (CR 602.5d): the controller activates the
-    /// abilities of the kind that are activated only as a sorcery at instant speed while the condition holds for them.
+    /// abilities of the kind that are activated only as a sorcery at instant speed while the condition holds for them. Of
+    /// loyalty abilities it opens this permanent's own alone (The Wandering Emperor).
     InstantActivation {
         /// The kind of ability.
         kind: ActivationKind,

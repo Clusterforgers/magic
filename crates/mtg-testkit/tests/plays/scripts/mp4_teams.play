@@ -1,0 +1,38 @@
+=== Two-Headed Giant: each opponent is both of the other team, life is one total
+players 4
+teams two_headed_giant
+bf 0 Swamp*5
+hand 0 Gray Merchant of Asphodel
+do
+cast Gray Merchant of Asphodel
+settle
+life 0 34
+life 1 34
+life 2 26
+life 3 26
+=== Two-Headed Giant: Syphon Soul hits each other player, the partner's half too
+players 4
+teams two_headed_giant
+bf 0 Swamp*3
+hand 0 Syphon Soul
+do
+cast Syphon Soul
+settle
+life 0 34
+life 2 26
+=== teams: a teammate is no opponent for Megrim, and is for each other player
+players 4
+teams teams
+bf 0 Megrim; Swamp*4
+hand 0 Syphon Mind
+hand 1 Forest
+hand 2 Forest
+hand 3 Forest
+lib 0 Forest*9
+do
+cast Syphon Mind
+settle
+size hand 0 3
+life 1 18
+life 2 20
+life 3 18

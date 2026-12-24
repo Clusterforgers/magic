@@ -14,9 +14,9 @@
             "when": { "StepBegins": { "step": "End" } },
             "if": {
               "Compare": {
-                "left": { "Tallied": { "who": "You", "what": "LifeGained" } },
-                "op": "Gt",
-                "right": 0
+                "left": { "Tallied": { "who": "YourTeam", "what": "LifeGained" } },
+                "op": "Ge",
+                "right": 1
               }
             },
             "effects": [

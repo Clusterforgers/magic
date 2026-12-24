@@ -83,8 +83,8 @@ function rollOf(event: Payload): { player: PlayerId; sides: number; result: numb
 /** The coin a public event flipped, with who flipped it, the side and the call; null for any other event. */
 function coinOf(event: Payload): Omit<CoinMoment, 'kind' | 'key' | 'why'> | null {
   if ('CoinFlipped' in event) {
-    const { player, won, call, side } = event.CoinFlipped
-    return { player, side, call: { side: call, won } }
+    const { player, won, call, side, uncalled } = event.CoinFlipped
+    return { player, side, call: uncalled === true ? null : { side: call, won } }
   }
   if ('ManualRolled' in event) {
     const { player, kind, result } = event.ManualRolled

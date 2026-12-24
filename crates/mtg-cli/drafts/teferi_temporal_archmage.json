@@ -31,7 +31,11 @@
           "Loyalty": {
             "cost": { "Minus": 10 },
             "effects": [
-              { "CreateEmblem": { "abilities": [{ "InstantActivation": { "kind": "Loyalty" } }] } }
+              {
+                "CreateEmblem": {
+                  "abilities": [{ "Rule": { "rule": { "LoyaltyAnyTime": "You" } } }]
+                }
+              }
             ]
           }
         },

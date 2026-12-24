@@ -1,0 +1,206 @@
+=== Pithing Needle: the named permanent's abilities are off, its mana abilities are on, a card in hand too
+players 4
+bf 0 Forest
+bf 1 Krenko, Mob Boss
+hand 0 Pithing Needle
+do
+cast Pithing Needle
+settle
+name Krenko, Mob Boss
+settle
+until 2.Main1
+cannot Krenko, Mob Boss
+=== Runed Halo: spells of that name cannot target me and creatures of it deal no damage
+players 4
+bf 0 Plains*2
+bf 1 Mountain; Grizzly Bears
+hand 0 Runed Halo
+hand 1 Lightning Bolt
+do
+cast Runed Halo
+settle
+name Lightning Bolt
+settle
+pass
+cast Lightning Bolt
+refuse target p0
+target p2
+settle
+life 0 20
+=== Runed Halo: the named creature's combat damage is prevented
+players 4
+bf 0 Plains*2
+bf 1 Grizzly Bears
+hand 0 Runed Halo
+do
+cast Runed Halo
+settle
+name Grizzly Bears
+settle
+until 2.Att
+attack Grizzly Bears>0
+until 2.Main2
+life 0 20
+=== Runed Halo copied by a token of Doubling Season cannot; a double-faced card's back name counts on the back alone
+players 4
+bf 0 Plains*2
+bf 1 Tovolar, Dire Overlord // Tovolar, the Midnight Scourge
+hand 0 Runed Halo
+do
+cast Runed Halo
+settle
+name Tovolar, Dire Overlord
+settle
+until 2.Att
+attack Tovolar, Dire Overlord>0
+until 2.Main2
+life 0 20
+=== Demonic Consultation: a name not in the library exiles it all
+players 4
+bf 0 Swamp
+hand 0 Demonic Consultation
+lib 0 Forest*7; Island; Memnite; Swamp*3
+do
+cast Demonic Consultation
+settle
+name Memnite
+settle
+zone hand 0 Memnite
+size lib 0 3
+=== Demonic Consultation with no such card: the library is empty, nothing drawn
+players 4
+bf 0 Swamp
+hand 0 Demonic Consultation
+lib 0 Forest*9
+do
+cast Demonic Consultation
+settle
+name Plains
+settle
+size lib 0 0
+size hand 0 0
+=== Thought Hemorrhage: 3 damage for each in hand, those in library and graveyard exiled as well
+players 4
+bf 0 Swamp*2; Mountain*2
+hand 0 Thought Hemorrhage
+hand 1 Memnite*2; Forest
+gy 1 Memnite
+lib 1 Memnite; Forest*3
+do
+cast Thought Hemorrhage > p1
+settle
+name Memnite
+settle
+life 1 14
+zone exile Memnite; Memnite; Memnite; Memnite
+zone hand 1 Forest
+=== Conundrum Sphinx: each names a card, all reveal, a right one is taken
+players 4
+bf 0 Conundrum Sphinx
+lib 0 Forest; Island
+lib 1 Swamp; Island
+lib 2 -
+lib 3 Forest; Swamp
+do
+until Att
+attack Conundrum Sphinx>1
+settle
+name Forest
+name Forest
+name Forest
+name Forest
+settle
+zone hand 0 Forest
+zone hand 3 Forest
+size lib 1 2
+=== Predict: the milled card has the name, exile instead of the graveyard counts as milled
+players 4
+bf 0 Island*2; Rest in Peace
+hand 0 Predict
+lib 0 Memnite; Forest*5
+do
+cast Predict > p0
+settle
+name Memnite
+settle
+size hand 0 2
+zone exile Memnite; Predict
+=== Meddling Mage: the split card's other name is banned with it, a face-down spell has no name
+players 4
+bf 0 Plains; Island
+hand 0 Meddling Mage; Rags // Riches
+gy 0 Rags // Riches
+do
+cast Meddling Mage
+settle
+name Rags
+settle
+cannot gy:Rags // Riches
+=== Caged Sun and Gauntlet of Power: each its own color, the mana added once for each
+players 4
+bf 0 Island*6; Forest*5
+hand 0 Caged Sun; Grizzly Bears*2
+do
+cast Caged Sun
+settle
+opt Green
+settle
+until 5.Main1
+cast Grizzly Bears
+settle
+cast Grizzly Bears
+settle
+pt Grizzly Bears~1 3/3
+count 0 Grizzly Bears 2
+=== Painter's Servant: every spell and permanent is blue; Coat of Arms counts shared types once
+players 4
+bf 0 Forest*2; Grizzly Bears; Coat of Arms
+bf 1 Runeclaw Bear; Memnite
+hand 0 Painter's Servant
+do
+pt Grizzly Bears 3/3
+pt Memnite 1/1
+cast Painter's Servant
+settle
+opt Blue
+settle
+pt Grizzly Bears 3/3
+pt Memnite 1/1
+pt Painter's Servant 1/3
+=== Realmwalker: the chosen type, itself every type, castable from the top while it is the top card
+players 4
+bf 0 Forest*3; Forest*4
+hand 0 Realmwalker
+lib 0 Grizzly Bears; Runeclaw Bear; Bog Wraith
+do
+cast Realmwalker
+settle
+opt "Bear"
+settle
+can lib:Grizzly Bears
+cast lib:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+can lib:Runeclaw Bear
+cast lib:Runeclaw Bear
+settle
+cannot lib:Bog Wraith
+=== Absolute Virtue: no damage and no target by an opponent's source, one's own still
+players 4
+bf 0 Absolute Virtue; Mountain
+bf 1 Grizzly Bears; Mountain
+hand 0 Lightning Bolt
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > p0
+settle
+life 0 17
+until 2.Att
+attack Grizzly Bears>0
+until 2.Main2
+life 0 17
+cast Lightning Bolt
+refuse target p0
+target p2
+settle
+life 2 17

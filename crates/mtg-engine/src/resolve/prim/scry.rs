@@ -15,8 +15,8 @@ use crate::wording;
 /// Each player the effect names who is still in the game scries the count, in turn order: they look at that many
 /// cards from the top of their library (all of a shorter one) and answer one decision that splits them into the cards
 /// that stay on top and those for the bottom (any number, none or all) and orders both piles. Each player is asked,
-/// always, since seeing the cards is the point. A scry of nothing, or of an empty library, does not happen
-/// (CR 701.22b). All the scries are decided before the library of anyone changes; each is one `Scried`. A player who
+/// always, since seeing the cards is the point. A scry of nothing does not happen (CR 701.22b);
+/// one of an empty library does, with no card and no question (CR 701.22d). All the scries are decided before the library of anyone changes; each is one `Scried`. A player who
 /// would scry while a replacement draws that many cards instead (`ReplaceWhen::Scries`) draws them and is not asked; one
 /// that adds cards ("scry that many cards plus one instead") scries that many more, and with both the player chooses
 /// whether the cards are added before the draw.
@@ -35,12 +35,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     Stop::settle(scries(cx, &players, wanted).map(Run::events))
 }
 
-/// The scry of each player who has cards to look at, asking in turn.
+/// The scry of each player, asking in turn those who have cards to look at.
 fn scries(cx: &Cx<'_>, players: &[PlayerId], wanted: usize) -> Result<Vec<Event>, Stop> {
     let mut questions = Questions::new(cx);
     let mut events = Vec::new();
     for player in players {
-        if wanted == 0 || top_cards(cx.state(), *player, wanted).is_empty() {
+        if wanted == 0 {
             continue;
         }
         let candidates = r4708_candidates(cx.state(), *player, false)?;
@@ -63,6 +63,14 @@ fn scries(cx: &Cx<'_>, players: &[PlayerId], wanted: usize) -> Result<Vec<Event>
             continue;
         }
         let looked = top_cards(cx.state(), *player, wanted.saturating_add(added));
+        if looked.is_empty() {
+            events.push(Event::Scried(Scried {
+                player: *player,
+                top: Vec::new(),
+                bottom: Vec::new(),
+            }));
+            continue;
+        }
         let chosen = questions.scry(*player, looked, wording::SCRY.to_owned())?;
         events.push(Event::Scried(Scried {
             player: *player,
@@ -76,7 +84,7 @@ fn scries(cx: &Cx<'_>, players: &[PlayerId], wanted: usize) -> Result<Vec<Event>
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a scry looks at the top cards (all of a short library, none of an empty one or for a count of nothing), asks one decision per player that splits the cards into a top pile and a bottom pile and orders both, logs one `Scried` per player with both piles in the order answered, decides every player's scry before any library changes, and refuses an answer it did not ask for.
+    //! Goal: a scry looks at the top cards (all of a short library, no card of an empty one, which is scried all the same, and nothing for a count of nothing), asks one decision per player that splits the cards into a top pile and a bottom pile and orders both, logs one `Scried` per player with both piles in the order answered, decides every player's scry before any library changes, and refuses an answer it did not ask for.
     use mtg_core::ids::{ObjectId, PlayerId};
     use rstest::rstest;
 
@@ -217,7 +225,8 @@ mod tests {
     }
 
     #[test]
-    fn a_short_library_is_looked_at_whole_and_an_empty_one_or_a_count_of_nothing_does_not_happen() {
+    fn a_short_library_is_looked_at_whole_an_empty_one_scried_with_no_card_and_a_count_of_nothing_does_not_happen()
+     {
         let game = game();
         let decision = asked(run_with(&game, Vec::new(), r#"{"Scry":{"count":9}}"#).unwrap());
         let DecisionKind::Scry(options) = decision.kind else {
@@ -240,7 +249,11 @@ mod tests {
         let game = GameState::from_setup(&empty).unwrap();
         assert_eq!(
             scried(run_with(&game, Vec::new(), r#"{"Scry":{"count":2}}"#).unwrap()),
-            []
+            [Scried {
+                player: ME,
+                top: Vec::new(),
+                bottom: Vec::new(),
+            }]
         );
     }
 

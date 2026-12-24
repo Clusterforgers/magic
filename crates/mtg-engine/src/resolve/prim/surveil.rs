@@ -17,7 +17,7 @@ use crate::zones::Zone;
 /// cards from the top of their library (all of a shorter one), choose which go into the graveyard (any number, none
 /// or all), then put the cards that stay on top back in any order. Each player is asked first which cards go,
 /// always, since seeing the cards is the point; an order of fewer than two cards is no question. A surveil of
-/// nothing, or of an empty library, does not happen (CR 701.25c). All the surveils are decided before the library
+/// nothing does not happen (CR 701.25c); one of an empty library does, with no card and no question (CR 701.25d). All the surveils are decided before the library
 /// of anyone changes; each is one `Surveilled` followed by a `ZoneChanged` for each card put into the graveyard,
 /// which is not milling. Before looking, a player meets each replacement that offers more cards
 /// (`ReplaceWhen::Surveils`): its controller is asked whether to look at that many more.
@@ -63,7 +63,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     }))
 }
 
-/// The surveil of each player who has cards to look at, asking in turn.
+/// The surveil of each player, asking in turn those who have cards to look at.
 fn surveils(cx: &Cx<'_>, players: &[PlayerId], wanted: usize) -> Result<Vec<Event>, Stop> {
     let mut questions = Questions::new(cx);
     let mut events = Vec::new();
@@ -79,7 +79,15 @@ fn surveils(cx: &Cx<'_>, players: &[PlayerId], wanted: usize) -> Result<Vec<Even
             }
         }
         let looked = top_cards(cx.state(), *player, wanted.saturating_add(more));
+        if wanted.saturating_add(more) == 0 {
+            continue;
+        }
         if looked.is_empty() {
+            events.push(Event::Surveilled(Surveilled {
+                player: *player,
+                top: Vec::new(),
+                graveyard: Vec::new(),
+            }));
             continue;
         }
         let chosen = questions.cards(
@@ -286,7 +294,7 @@ mod tests {
     }
 
     #[test]
-    fn a_count_of_nothing_or_an_empty_library_does_not_happen() {
+    fn a_count_of_nothing_does_not_happen_and_an_empty_library_is_surveilled_with_no_card() {
         let game = game();
         for json in [r#"{"Surveil":{"count":0}}"#, r#"{"Surveil":{"count":-3}}"#] {
             assert_eq!(done(run_with(&game, Vec::new(), json).unwrap()), []);
@@ -299,7 +307,11 @@ mod tests {
         let game = GameState::from_setup(&empty).unwrap();
         assert_eq!(
             done(run_with(&game, Vec::new(), r#"{"Surveil":{"count":2}}"#).unwrap()),
-            []
+            [Event::Surveilled(Surveilled {
+                player: ME,
+                top: Vec::new(),
+                graveyard: Vec::new(),
+            })]
         );
     }
 

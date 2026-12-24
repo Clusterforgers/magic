@@ -30,39 +30,19 @@
                   "as": "each",
                   "effects": [
                     {
-                      "Choose": {
+                      "Discard": {
                         "who": { "Bound": "each" },
-                        "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "each" } }] },
                         "count": {
-                          "min": {
-                            "Half": {
-                              "of": {
-                                "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "each" } }]
-                              },
-                              "up": true
-                            }
-                          },
-                          "max": {
-                            "Half": {
-                              "of": {
-                                "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "each" } }]
-                              },
-                              "up": true
-                            }
+                          "Half": {
+                            "of": {
+                              "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "each" } }]
+                            },
+                            "up": true
                           }
-                        },
-                        "as": "pick"
+                        }
                       }
-                    },
-                    { "Bind": { "what": { "Bound": "pick" }, "as": "discards", "adds": true } }
+                    }
                   ]
-                }
-              },
-              {
-                "Discard": {
-                  "who": "EachPlayer",
-                  "count": { "Count": [{ "Is": { "Bound": "discards" } }, { "In": "Hand" }] },
-                  "filter": [{ "Is": { "Bound": "discards" } }]
                 }
               },
               {
@@ -71,47 +51,26 @@
                   "as": "each",
                   "effects": [
                     {
-                      "Choose": {
+                      "Sacrifice": {
                         "who": { "Bound": "each" },
-                        "from": {
-                          "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Bound": "each" } }]
-                        },
+                        "filter": [{ "Type": "Creature" }],
                         "count": {
-                          "min": {
-                            "Half": {
-                              "of": {
-                                "Count": [
+                          "Half": {
+                            "of": {
+                              "Largest": {
+                                "who": { "Bound": "each" },
+                                "of": [
                                   { "Type": "Creature" },
                                   { "ControlledBy": { "Bound": "each" } }
                                 ]
-                              },
-                              "up": true
-                            }
-                          },
-                          "max": {
-                            "Half": {
-                              "of": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "ControlledBy": { "Bound": "each" } }
-                                ]
-                              },
-                              "up": true
-                            }
+                              }
+                            },
+                            "up": true
                           }
-                        },
-                        "as": "pick"
+                        }
                       }
-                    },
-                    { "Bind": { "what": { "Bound": "pick" }, "as": "picks", "adds": true } }
+                    }
                   ]
-                }
-              },
-              {
-                "Sacrifice": {
-                  "who": "EachPlayer",
-                  "filter": [{ "Is": { "Bound": "picks" } }],
-                  "count": { "Count": [{ "Is": { "Bound": "picks" } }] }
                 }
               }
             ]

@@ -13,6 +13,10 @@ use crate::rng::GameRng;
 const KEEP_WON: &str = "Keep a won flip";
 /// The option that keeps a lost flip.
 const KEEP_LOST: &str = "Keep a lost flip";
+/// The option that keeps a coin that came up heads, when nobody called it.
+const KEEP_HEADS: &str = "Keep heads";
+/// The option that keeps a coin that came up tails, when nobody called it.
+const KEEP_TAILS: &str = "Keep tails";
 
 /// What a flip of more than one coin gave: the call, the side of the coin kept and every coin in the order it came up.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,15 +31,19 @@ pub(super) struct Ep22Coins {
 
 /// The call and the side of the coin kept, or the question: the call is asked first; every coin comes from the next
 /// substream of the game's random stream (the first as a single flip would come up); when the coins differ the flipper
-/// picks a won or a lost one. The answers are read back from the journal in that order.
+/// picks a won or a lost one. Nobody calls the coins of an `uncalled` flip (heads stands for the call) and the flipper picks
+/// heads or tails. The answers are read back from the journal in that order.
 pub(super) fn ep22_flip(
     cx: &Cx<'_>,
     player: PlayerId,
+    uncalled: bool,
 ) -> Result<Result<Ep22Coins, Run>, ResolveError> {
     let state = cx.state();
     let mut answers = cx.journal().iter();
-    let call = match answers.next() {
-        None => {
+    let asked = if uncalled { None } else { Some(answers.next()) };
+    let call = match asked {
+        None => CoinSide::Heads,
+        Some(None) => {
             let options = SIDES.map(ChoiceOption::Side).to_vec();
             return Ok(Err(Run::Ask(question(
                 cx,
@@ -44,10 +52,10 @@ pub(super) fn ep22_flip(
                 CALL.to_owned(),
             ))));
         }
-        Some((who, Choice::Option(index))) if *who == player && *index < SIDES.len() => {
+        Some(Some((who, Choice::Option(index)))) if *who == player && *index < SIDES.len() => {
             SIDES[*index]
         }
-        Some(other) => {
+        Some(Some(other)) => {
             return Err(ResolveError::Invalid(format!(
                 "{other:?} is no answer to the call of a coin"
             )));
@@ -68,12 +76,17 @@ pub(super) fn ep22_flip(
     } else {
         match answers.next() {
             None => {
+                let (first, second, came_up) = if uncalled {
+                    (KEEP_HEADS, KEEP_TAILS, "heads and tails")
+                } else {
+                    (KEEP_WON, KEEP_LOST, "won and lost")
+                };
                 let options = vec![
-                    ChoiceOption::Label(KEEP_WON.into()),
-                    ChoiceOption::Label(KEEP_LOST.into()),
+                    ChoiceOption::Label(first.into()),
+                    ChoiceOption::Label(second.into()),
                 ];
                 let text = format!(
-                    "You flipped {coins} coins, won and lost; keep one and ignore the others."
+                    "You flipped {coins} coins, {came_up}; keep one and ignore the others."
                 );
                 return Ok(Err(Run::Ask(question(cx, player, options, text))));
             }
@@ -161,7 +174,7 @@ mod tests {
 
     type Flipped = Result<Result<Ep22Coins, Run>, ResolveError>;
 
-    fn flip(game: &GameState, answers: &[usize]) -> Flipped {
+    fn flip_as(game: &GameState, answers: &[usize], uncalled: bool) -> Flipped {
         let source = game.object(game.zone(Zone::Battlefield)[0]).unwrap();
         let resolving = Resolving {
             journal: answers
@@ -174,7 +187,12 @@ mod tests {
             scope: Scope::announcing(game, ME, source.reference()),
             resolving: &resolving,
         };
-        ep22_flip(&cx, ME)
+        ep22_flip(&cx, ME, uncalled)
+    }
+
+    /// A flip the player calls.
+    fn flip(game: &GameState, answers: &[usize]) -> Flipped {
+        flip_as(game, answers, false)
     }
 
     #[rstest]
@@ -193,6 +211,28 @@ mod tests {
     fn the_call_is_asked_first() {
         assert!(matches!(flip(&game(0, &[ME]), &[]), Ok(Err(Run::Ask(_)))));
         assert!(flip(&game(0, &[ME]), &[2]).is_err());
+    }
+
+    #[rstest]
+    #[case::keep_heads(0, CoinSide::Heads)]
+    #[case::keep_tails(1, CoinSide::Tails)]
+    fn nobody_calls_uncalled_coins_and_the_flipper_keeps_a_side(
+        #[case] answer: usize,
+        #[case] side: CoinSide,
+    ) {
+        let mut asked = 0;
+        for seed in 0..32 {
+            let game = game(seed, &[ME]);
+            match flip_as(&game, &[], true).unwrap() {
+                Err(_) => {
+                    asked += 1;
+                    let found = flip_as(&game, &[answer], true).unwrap().unwrap();
+                    assert_eq!((found.call, found.kept), (CoinSide::Heads, side));
+                }
+                Ok(found) => assert!(found.coins.iter().all(|coin| *coin == found.kept)),
+            }
+        }
+        assert!(asked > 0);
     }
 
     #[rstest]

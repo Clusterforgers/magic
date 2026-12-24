@@ -11,7 +11,7 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Subtype": "Warrior" }, "Other", { "ControlledBy": "You" }],
+                "what": [{ "Subtype": "Warrior" }, "Other", { "ControlledBy": "YourTeam" }],
                 "to": "Battlefield"
               }
             },

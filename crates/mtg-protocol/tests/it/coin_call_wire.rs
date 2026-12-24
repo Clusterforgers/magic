@@ -24,6 +24,7 @@ fn a_flip_carries_its_call_and_its_side(
         call,
         side,
         coins: coins.clone(),
+        uncalled: false,
     };
     let wire = serde_json::to_value(&event).unwrap();
     let mut expected = json!({
@@ -64,6 +65,7 @@ fn a_flip_logged_without_a_call_reads_as_heads() {
             call: CoinSide::Heads,
             side: CoinSide::Heads,
             coins: Vec::new(),
+            uncalled: false,
         }
     );
 }

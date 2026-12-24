@@ -10,25 +10,15 @@
         {
           "Triggered": {
             "when": {
-              "ZoneChange": {
-                "what": [
-                  {
-                    "AnyOf": [
-                      "This",
-                      {
-                        "Not": {
-                          "AnyOf": [
-                            { "Not": { "Subtype": "Warrior" } },
-                            { "Not": "Other" },
-                            { "Not": { "ControlledBy": "You" } }
-                          ]
-                        }
-                      }
-                    ]
+              "AnyOf": [
+                { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+                {
+                  "ZoneChange": {
+                    "what": [{ "Subtype": "Warrior" }, "Other", { "ControlledBy": "YourTeam" }],
+                    "to": "Battlefield"
                   }
-                ],
-                "to": "Battlefield"
-              }
+                }
+              ]
             },
             "targets": [{ "what": "Opponent" }],
             "effects": [

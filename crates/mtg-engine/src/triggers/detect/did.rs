@@ -70,7 +70,7 @@ fn used_permission(
     way: Option<mtg_cards::value::CastWay>,
 ) -> Option<Happened> {
     let from = pre.object(object)?.zone();
-    let source = crate::rules::c11b_once_source(pre, player, object, from, way)?;
+    let (source, _) = crate::rules::c11b_once_source(pre, player, object, from, way)?;
     Some(did(
         Action::R8002UsedPermission,
         Some(player),
@@ -335,7 +335,10 @@ pub(super) fn did_happened(
         }
         // The flipper loses a flip whose call missed (CR 705.2); a won flip is `CoinFlipWon`.
         Event::CoinFlipped {
-            player, won: false, ..
+            player,
+            won: false,
+            uncalled: false,
+            ..
         } => found.push(did(Action::LostCoinFlip, Some(*player), None)),
         Event::Solved { object } => found.push(did(
             Action::SolvedCase,

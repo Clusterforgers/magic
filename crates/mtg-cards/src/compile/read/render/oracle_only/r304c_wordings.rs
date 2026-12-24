@@ -351,12 +351,11 @@ fn counters_changed(ability: &Ability) -> Vec<String> {
                     Pred::In(ZoneKind::Battlefield),
                 ] =>
         {
-            for owner in ["your team controls", "you control"] {
-                texts.push(format!(
-                    "If one or more counters would be put on a permanent {owner}, that many plus one of each of \
-                     those kinds of counters are put on that permanent instead."
-                ));
-            }
+            texts.push(
+                "If one or more counters would be put on a permanent you control, that many plus one of each of \
+                 those kinds of counters are put on that permanent instead."
+                    .to_owned(),
+            );
         }
         (Ref::Each(what), Some(kind), None, ReplaceBy::Subtract(1)) => {
             if let (Some(place), Some(kind)) = (subject_text(what), counter_name(kind)) {

@@ -270,7 +270,7 @@ Errors name the file and the path inside it; all are collected.
 - `ClePutBack` has the player it names put cards back on top in an order that player chooses; a `Move` to a library asks the effect's controller.
 - `CleMaker` names, in the abilities of a described token, the permanent that made it ("the number of fade counters on Saproling Burst", CR 201.5a); a copy of the token names the same one, and one that left or is phased out counts for nothing.
 - Rare whole abilities no other writer words are entries of `compile/read/cle_wholes.json`: an ability and the exact words it reads and writes.
-- "Each other player" is `OtherPlayers`, a teammate too; "each opponent" is `Opponents`.
+- "Each other player" is `OtherPlayers`, a teammate too; "each opponent" is `Opponents`. "Your team" is `YourTeam`: you and your teammates, you alone at a table without teams (`compile/read/mp4_your_team.rs`).
 - A colored reduction (`Reduce`) takes one generic mana for each colored symbol the cost lacks (CR 118.7c); `ReduceColored` is for "This effect reduces only the amount of colored mana you pay".
 - `CastFromZone.at_most` limits the mana value of the spell, read from the face cast (cascade, discover).
 - `CastFromZone.spell` and `P160CastWithin.spell` say what the spell is ("cast an instant or sorcery spell with mana value 4 or less"), judged on each face it can be cast as; `what` says where the cards are. `compile/read/mp1_spells.rs` moves the limits a reader sets on the card to the spell where the text says "spell", and reads a rules file that limits the card as text about cards only.

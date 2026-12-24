@@ -1,0 +1,123 @@
+=== Command Tower and Arcane Signet with two partners: either one's colors
+players 4
+commander
+cmd 0 Thrasios, Triton Hero; Krark, the Thumbless
+bf 0 Command Tower; Forest
+do
+mana Command Tower for G
+refuse mana Command Tower for B
+=== War Room: life equal to the colors of both commanders' identity
+players 4
+commander
+cmd 0 Thrasios, Triton Hero; Krark, the Thumbless
+bf 0 War Room; Forest*3
+lib 0 Forest*5
+do
+act War Room
+settle
+life 0 37
+size hand 0 1
+=== Raised by Giants: a Background gives its text to the commander its owner has, not to a stolen one of another
+players 4
+commander
+cmd 0 Wyll, Blade of Frontiers; Raised by Giants
+bf 0 Forest*6; Mountain*4
+do
+cast Raised by Giants
+settle
+cast Wyll, Blade of Frontiers
+settle
+pt Wyll, Blade of Frontiers 10/10
+is Wyll, Blade of Frontiers Giant
+=== Raised by Giants: the commander controlled by another player stays 10/10 as its owner owns it
+players 4
+commander
+cmd 0 Wyll, Blade of Frontiers; Raised by Giants
+bf 0 Forest*6; Mountain*4
+bf 1 Island*4
+hand 1 Control Magic
+do
+cast Raised by Giants
+settle
+cast Wyll, Blade of Frontiers
+settle
+until 2.Main1
+cast Control Magic > Wyll, Blade of Frontiers
+settle
+pt Wyll, Blade of Frontiers 10/10
+=== commander tax is counted for each partner apart
+players 4
+commander
+cmd 0 Thrasios, Triton Hero; Krark, the Thumbless
+bf 0 Forest*2; Island*2; Mountain*3
+bf 1 Plains*2
+hand 1 Path to Exile
+do
+cast Thrasios, Triton Hero
+settle
+pass
+cast Path to Exile > Thrasios, Triton Hero
+settle
+y
+cards Forest
+y
+settle
+cast Thrasios, Triton Hero
+settle
+pt Thrasios, Triton Hero 1/3
+untapped Mountain~3
+=== Command Beacon: from the command zone to the hand, cast from there without tax
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Command Beacon; Plains
+do
+act Command Beacon
+settle
+n
+settle
+zone hand 0 Isamaru, Hound of Konda
+cast Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+=== a companion: put into the hand for three at sorcery speed once
+players 4
+commander
+companion 0 Jegantha, the Wellspring
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*3
+do
+until 5.Main1
+companion
+settle
+pay
+settle
+zone hand 0 Forest; Jegantha, the Wellspring
+=== Commander's Plate: protection from the colors not in the identity
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Commander's Plate !a0.1; Memnite
+bf 1 Mountain; Plains
+hand 1 Lightning Bolt; Path to Exile
+do
+pass
+cast Lightning Bolt
+refuse target Memnite
+target p3
+settle
+pass
+cast Path to Exile > Memnite
+settle
+count 0 Memnite 0
+=== Opal Palace: the counters are the times it was cast from the command zone, this one too
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Opal Palace; Forest
+do
+mana Forest for G
+mana Opal Palace for W
+cast Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 3/3

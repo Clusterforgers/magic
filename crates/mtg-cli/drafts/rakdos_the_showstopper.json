@@ -29,7 +29,8 @@
                       "FlipCoin": {
                         "lose": [
                           { "Remember": { "what": { "Bound": "creature" }, "slot": "tails" } }
-                        ]
+                        ],
+                        "heads": true
                       }
                     }
                   ]

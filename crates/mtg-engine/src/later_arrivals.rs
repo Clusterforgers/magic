@@ -136,7 +136,7 @@ fn written_pred(scope: &Scope<'_>, pred: &Pred, negated: bool) -> Option<Pred> {
 fn written_player(scope: &Scope<'_>, who: &Ref) -> Option<Ref> {
     if matches!(
         who,
-        Ref::You | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
+        Ref::You | Ref::YourTeam | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
     ) {
         return Some(who.clone());
     }

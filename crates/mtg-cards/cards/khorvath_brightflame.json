@@ -12,7 +12,7 @@
         { "Keyword": "Haste" },
         {
           "Static": {
-            "affected": { "Each": [{ "Subtype": "Knight" }, { "ControlledBy": "You" }] },
+            "affected": { "Each": [{ "Subtype": "Knight" }, { "ControlledBy": "YourTeam" }] },
             "mods": [{ "AddKeyword": "Flying" }, { "AddKeyword": "Haste" }]
           }
         }

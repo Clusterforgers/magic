@@ -24,7 +24,8 @@
                               "duration": "UntilEndOfTurn"
                             }
                           }
-                        ]
+                        ],
+                        "heads": true
                       }
                     }
                   ],
@@ -39,10 +40,12 @@
                               "duration": "UntilEndOfTurn"
                             }
                           }
-                        ]
+                        ],
+                        "heads": true
                       }
                     }
-                  ]
+                  ],
+                  "heads": true
                 }
               }
             ]

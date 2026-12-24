@@ -1,0 +1,359 @@
+=== Windfall: the greatest number discarded, one player's empty hand counts nothing, all draw as many
+players 4
+bf 0 Island*3
+hand 0 Windfall; Forest
+hand 1 Swamp*3
+hand 3 Forest*2
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Windfall
+settle
+size hand 0 3
+size hand 1 3
+size hand 2 3
+size hand 3 3
+size gy 1 3
+=== Windfall with Rest in Peace out: cards discarded into exile are discarded and count
+players 4
+bf 0 Island*3; Rest in Peace
+hand 0 Windfall; Forest
+hand 1 Swamp*3
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Windfall
+settle
+size hand 2 3
+size hand 1 3
+=== Windfall under Notion Thief: the opponents skip every draw, its controller draws them all
+players 4
+bf 0 Island*3; Notion Thief
+hand 0 Windfall; Forest
+hand 1 Swamp*3
+lib 0 Forest*30
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Windfall
+settle
+size hand 0 12
+size hand 1 0
+size hand 2 0
+=== Windfall under Narset: each opponent draws one
+players 4
+bf 0 Island*3; Narset, Parter of Veils
+hand 0 Windfall; Forest
+hand 1 Swamp*3
+lib 0 Forest*30
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Windfall
+settle
+size hand 0 3
+size hand 1 1
+size hand 2 1
+size hand 3 1
+=== Waste Not and Megrim: every card discarded by a wheel triggers once, my own do not
+players 4
+bf 0 Island*3; Waste Not; Megrim
+hand 0 Windfall; Swamp
+hand 1 Grizzly Bears; Forest; Lightning Bolt
+hand 2 Memnite
+lib 0 Forest*30
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Windfall
+settle
+size hand 0 4
+count 0 Zombie 2
+life 1 14
+life 2 18
+life 0 20
+=== Waste Not: a stolen card is the discarding player's, and a discard to an empty hand is none
+players 4
+bf 0 Waste Not; Swamp*3
+hand 0 Mind Rot
+hand 1 Dryad Arbor
+do
+cast Mind Rot > p1
+settle
+count 0 Zombie 1
+=== Tergrid: a discarded permanent card comes under my control from exile's graveyard only, not with Rest in Peace
+players 4
+bf 0 Tergrid, God of Fright // Tergrid's Lantern; Swamp*3
+hand 0 Mind Rot
+hand 1 Grizzly Bears; Lightning Bolt; Forest
+do
+cast Mind Rot > p1
+settle
+cards Grizzly Bears; Lightning Bolt
+settle
+y
+settle
+count 0 Grizzly Bears 1
+zone gy 1 Lightning Bolt
+=== Loxodon Smiter: discarded by an opponent's spell it enters, by a wheel of its own controller it does not
+players 4
+bf 0 Swamp*3
+bf 1 Megrim
+hand 0 Mind Rot
+hand 1 Loxodon Smiter; Forest
+do
+cast Mind Rot > p1
+settle
+count 1 Loxodon Smiter 1
+=== Loxodon Smiter: its own controller's Windfall puts it into the graveyard
+players 4
+bf 0 Island*3
+hand 0 Windfall; Loxodon Smiter
+hand 1 Loxodon Smiter
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+lib 3 Forest*5
+do
+cast Windfall
+settle
+count 1 Loxodon Smiter 1
+count 0 Loxodon Smiter 0
+size hand 1 1
+=== Library of Leng: a discard to an effect may go on top, one that is a cost does not
+players 4
+bf 0 Swamp*3
+bf 1 Library of Leng; Megrim
+hand 0 Mind Rot
+hand 1 Forest; Island; Swamp
+lib 1 Mountain
+do
+cast Mind Rot > p1
+settle
+cards Forest; Island
+settle
+y
+settle
+n
+settle
+size lib 1 2
+zone gy 1 Island
+zone hand 1 Swamp
+life 1 20
+=== Containment Construct: the discarded card is exiled and may be played this turn alone
+players 4
+bf 0 Containment Construct; Mountain*3
+hand 0 Tormenting Voice; Memnite
+lib 0 Forest*5
+do
+cast Tormenting Voice
+settle
+y
+settle
+zone exile Memnite
+can exile:Memnite
+until 2.Main1
+cannot exile:Memnite
+=== Reforge the Soul with empty hands: everybody draws seven
+players 4
+bf 0 Mountain*5
+hand 0 Reforge the Soul
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*5
+do
+cast Reforge the Soul
+settle
+size hand 0 7
+size hand 1 7
+size hand 2 7
+left 3
+=== Magus of the Jar: hands exiled face down, seven drawn, at the end step those are discarded and the old ones return
+players 4
+bf 0 Magus of the Jar
+hand 0 Swamp*2
+hand 1 Island
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+act Magus of the Jar
+settle
+size hand 0 7
+size hand 1 7
+size hand 2 7
+until End
+settle
+zone hand 0 Swamp*2
+zone hand 1 Island
+size hand 2 0
+size gy 1 7
+=== Molten Psyche: the cards shuffled in are counted for each player, the damage counts every card drawn this turn
+players 4
+bf 0 Mountain*3; Memnite*3
+hand 0 Molten Psyche; Swamp*2
+hand 1 Island*3
+hand 2 Island
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Molten Psyche
+settle
+size hand 0 2
+size hand 1 3
+life 1 17
+life 2 19
+life 3 20
+=== Underrealm Lich and Teferi's Ageless Insight: the drawer orders the two replacements
+players 4
+bf 0 Underrealm Lich; Island*2
+hand 0 Divination
+bf 0 Underrealm Lich; Island*3
+lib 0 Forest; Island; Swamp; Mountain; Plains; Memnite; Grizzly Bears
+do
+cast Divination
+settle
+cards Island
+settle
+cards Mountain
+settle
+zone hand 0 Island; Mountain
+zone gy 0 Forest; Swamp; Plains; Memnite; Divination
+=== Alhammarret's Archive and Thought Reflection double twice: one draw is four, a draw step's first is two
+players 4
+bf 0 Alhammarret's Archive; Thought Reflection; Island
+hand 0 Opt
+lib 0 Forest*30
+do
+cast Opt
+settle
+scry -
+settle
+size hand 0 4
+until 5.Main1
+size hand 0 7
+=== two Notion Thieves of two players: the draw goes to one and then to the other, each at most once
+players 4
+bf 0 Notion Thief
+bf 1 Notion Thief
+bf 2 Island*3
+hand 2 Divination
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+at 3 2 Main1
+do
+cast Divination
+settle
+size hand 1 2
+size hand 0 0
+size hand 2 0
+=== Laboratory Maniac: two draws from one card win, and Notion Thief takes the draw before
+players 4
+bf 0 Laboratory Maniac; Island*3
+hand 0 Divination
+lib 0 Forest
+do
+cast Divination
+settle
+left 1
+left 2
+left 3
+=== Chains of Mephistopheles: discard then draw, an empty hand mills, the first draw of the draw step is free
+players 4
+bf 1 Chains of Mephistopheles
+bf 0 Island*3
+hand 0 Divination; Forest
+lib 0 Island*2; Swamp*8
+do
+cast Divination
+settle
+size hand 0 1
+zone gy 0 Forest; Island; Divination
+until 5.Draw
+size hand 0 2
+=== Abundance: the draw may find a land or a nonland, the rest go to the bottom
+players 4
+bf 0 Abundance; Island*3
+hand 0 Divination
+lib 0 Memnite; Grizzly Bears; Forest; Swamp; Mountain
+do
+cast Divination
+settle
+opt 1
+settle
+cards Grizzly Bears; Memnite
+settle
+opt 2
+settle
+cards Mountain; Swamp
+settle
+zone hand 0 Forest; Grizzly Bears
+=== Uba Mask: the drawn cards are exiled face up and are the drawing player's to play this turn only
+players 4
+bf 1 Uba Mask
+bf 0 Island*3; Forest*2
+hand 0 Divination
+lib 0 Grizzly Bears; Forest; Swamp
+do
+cast Divination
+settle
+size hand 0 0
+zone exile Grizzly Bears; Forest
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+land Forest
+until 2.Main1
+size hand 1 0
+=== Out of the Tombs: with an empty library a draw returns a creature, with none left the player loses
+players 4
+bf 0 Out of the Tombs; Island*3
+hand 0 Divination
+lib 0 -
+gy 0 Grizzly Bears
+do
+cast Divination
+settle
+left 0
+=== Words of Wind: the next draw becomes a bounce of each player, the second draw is a draw
+players 4
+bf 0 Words of Wind; Island*4
+bf 1 Memnite
+bf 2 Grizzly Bears
+hand 0 Divination
+lib 0 Forest*5
+do
+act Words of Wind
+settle
+cast Divination
+settle
+cards Island
+settle
+count 1 Memnite 0
+size hand 1 1
+count 2 Grizzly Bears 0
+size hand 2 1
+size hand 0 2
+size hand 3 0
+=== Spirit of the Labyrinth: a second draw this turn is not made, for its controller too
+players 4
+bf 0 Spirit of the Labyrinth; Island*3
+hand 0 Divination
+lib 0 Forest*5
+do
+cast Divination
+settle
+size hand 0 1
+size lib 0 4

@@ -1658,7 +1658,9 @@ impl<'a> Scope<'a> {
             })],
             // Written in as the token was made (`cle_maker`); no object made what is read anywhere else.
             Ref::CleMaker => Vec::new(),
-            Ref::Opponents | Ref::Teammates | Ref::OtherPlayers => self.r4710_side(reference),
+            Ref::Opponents | Ref::Teammates | Ref::YourTeam | Ref::OtherPlayers => {
+                self.r4710_side(reference)
+            }
             Ref::EachPlayer | Ref::R6501PlayersFromYou => self.r6501_turn_order(reference),
             Ref::This => vec![self.rk2_itself()],
             Ref::Affected => self.affected_ref()?,
@@ -1843,10 +1845,11 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
-    /// The controller's opponents, their teammates, or both, still in the game in turn order.
+    /// The controller's opponents, their teammates, their team, or everybody else, still in the game in turn order.
     fn r4710_side(&self, reference: &Ref) -> Vec<Target> {
         let players = match reference {
             Ref::Teammates => self.state.r4710_teammates_of(self.controller),
+            Ref::YourTeam => self.state.mp4_team_of(self.controller),
             Ref::OtherPlayers => self.state.others_than(self.controller),
             _ => self.state.opponents_of(self.controller),
         };
@@ -2115,11 +2118,22 @@ impl<'a> Scope<'a> {
         let mut found: Vec<Target> = Vec::new();
         // A name a move of this resolution renewed already names the permanent that arrived.
         let moved_on = self.bindings.get(crate::resolve::R4007_ARRIVED);
+        // The event of a discard names the card as it lies in the zone it was put into: it has arrived (Tergrid).
+        let seen_there = |named: ObjectRef| {
+            self.cause.is_some_and(|cause| {
+                cause.snapshots.iter().any(|shot| {
+                    shot.id == named.id
+                        && shot.counter == named.counter
+                        && zone_kind(shot.zone) == zone
+                })
+            })
+        };
         for named in self.objects(of)? {
             if let Some(now) = self.state.object(named.id).filter(|now| {
                 (now.counter() == named.counter + 1
                     || (now.counter() == named.counter
-                        && moved_on.is_some_and(|kept| kept.contains(&Target::Object(named)))))
+                        && (moved_on.is_some_and(|kept| kept.contains(&Target::Object(named)))
+                            || seen_there(named))))
                     && now.kind() != ObjectKind::Ability
                     && zone_kind(now.zone()) == zone
             }) && !found.contains(&Target::Object(now.reference()))

@@ -159,10 +159,8 @@ impl Pass<'_> {
         self.r109_replaced.extend(replaced.into_inner());
         match ran {
             Ok(Inline::Events(mut events)) => {
-                // A permanent remembers what the shield its ability made exiled, as any effect of it (CR 607.2a).
-                if matches!(candidate.origin, Origin::Shield(_))
-                    && let Some(remembered) =
-                        crate::memory::exiled_by(candidate.object, &events, state)
+                // A permanent remembers what its replacement exiled, as any effect of it (CR 607.2a: Uba Mask).
+                if let Some(remembered) = crate::memory::exiled_by(candidate.object, &events, state)
                 {
                     events.push(remembered);
                 }
@@ -471,7 +469,7 @@ mod tests {
         };
         let moved = events(&game, vec![died]);
         assert!(
-            matches!(&moved[..], [Event::ZoneChanged { object, to: Zone::Exile, .. }] if *object == bear),
+            matches!(&moved[..], [Event::ZoneChanged { object, to: Zone::Exile, .. }, Event::Remembered(_)] if *object == bear),
             "{moved:?}"
         );
     }
@@ -496,7 +494,7 @@ mod tests {
         ];
         let moved = events(&game, entering);
         assert!(
-            matches!(&moved[..], [Event::ZoneChanged { object, to: Zone::Exile, .. }] if *object == bear),
+            matches!(&moved[..], [Event::ZoneChanged { object, to: Zone::Exile, .. }, Event::Remembered(_)] if *object == bear),
             "{moved:?}"
         );
     }

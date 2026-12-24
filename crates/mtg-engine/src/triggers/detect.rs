@@ -1628,7 +1628,10 @@ fn about_players_and_permanents(
             found.push(Happened::W15cClashWon { player: *player });
         }
         Event::CoinFlipped {
-            player, won: true, ..
+            player,
+            won: true,
+            uncalled: false,
+            ..
         } => {
             found.push(Happened::CoinFlipWon { player: *player });
         }

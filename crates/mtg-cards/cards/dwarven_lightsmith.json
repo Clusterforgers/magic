@@ -14,7 +14,7 @@
             "effects": [
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                  "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "YourTeam" }] },
                   "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }],
                   "duration": "UntilEndOfTurn"
                 }

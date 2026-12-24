@@ -1,0 +1,259 @@
+=== Teferi's Protection: life cannot change, everything phases out and is back at my untap
+players 4
+bf 0 Plains*3; Grizzly Bears !p2; Memnite
+bf 1 Colossal Dreadmaw
+hand 0 Teferi's Protection
+lib 0 Forest*9
+do
+cast Teferi's Protection
+settle
+count 0 Grizzly Bears 0
+count 0 Plains 0
+zone exile Teferi's Protection
+until 2.Att
+attack Colossal Dreadmaw>0
+until 5.Main1
+life 0 20
+count 0 Plains 3
+on Grizzly Bears +1/+1 2
+=== an Aura on a phased out creature phases out with it and stays attached; a token phases in
+players 4
+bf 0 Island*3; Krenko, Mob Boss
+bf 1 Grizzly Bears; Pacifism !a1.0
+hand 0 March of Swirling Mist
+lib 1 Forest*9
+do
+act Krenko, Mob Boss
+settle
+cast March of Swirling Mist
+num 2
+target Krenko, Mob Boss; Grizzly Bears
+settle
+count 0 Krenko, Mob Boss 0
+count 1 Grizzly Bears 0
+count 1 Pacifism 0
+count 0 Goblin 1
+until 2.Upkeep
+count 1 Grizzly Bears 1
+count 1 Pacifism 1
+attached Pacifism to Grizzly Bears
+count 0 Krenko, Mob Boss 0
+until 5.Upkeep
+count 0 Krenko, Mob Boss 1
+=== Out of Time: every creature leaves until it goes, a token too, and nothing triggers as they come back
+players 4
+bf 0 Plains*3; Blood Artist; Goblin Chieftain
+bf 1 Grizzly Bears !t; Soul Warden
+bf 2 Forest*3
+hand 0 Out of Time
+hand 2 Krosan Grip
+do
+cast Out of Time
+settle
+on Out of Time time 4
+count 1 Grizzly Bears 0
+pass
+pass
+cast Krosan Grip > Out of Time
+settle
+count 1 Grizzly Bears 1
+untapped Grizzly Bears
+life 0 20
+=== Oubliette: the creature phases in tapped with its counters
+players 4
+bf 0 Swamp*3
+bf 1 Grizzly Bears !p3; Forest*3
+hand 0 Oubliette
+hand 1 Krosan Grip
+do
+cast Oubliette
+settle
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+until 2.Main1
+count 1 Grizzly Bears 0
+cast Krosan Grip > Oubliette
+settle
+tapped Grizzly Bears
+on Grizzly Bears +1/+1 3
+=== Breezekeeper: phases out in my untap step and in at the next one, attacking at once
+players 4
+bf 0 Breezekeeper
+lib 0 Forest*9
+do
+until 5.Main1
+count 0 Breezekeeper 0
+until 9.Main1
+count 0 Breezekeeper 1
+until 9.Att
+attack Breezekeeper>1
+=== a phased out permanent of a player who leaves does not come back
+players 4
+bf 0 Swamp*3
+bf 1 Grizzly Bears
+hand 0 Oubliette
+do
+cast Oubliette
+settle
+target Grizzly Bears
+settle
+concede 1
+concede 0
+count 1 Grizzly Bears 0
+alive 2
+=== Oubliette's controller leaves the game: the creature phases in
+players 4
+bf 0 Swamp*3
+bf 1 Grizzly Bears
+hand 0 Oubliette
+do
+cast Oubliette
+settle
+target Grizzly Bears
+settle
+concede 0
+settle
+count 1 Grizzly Bears 1
+=== Control Magic phased out with the creature: it phases in with the creature's controller
+players 4
+bf 0 Grizzly Bears; Island*3
+bf 1 Island*4
+hand 1 Control Magic
+hand 0 March of Swirling Mist
+lib 0 Forest*9
+lib 1 Forest*9
+at 2 1 Main1
+do
+cast Control Magic > Grizzly Bears
+settle
+pass
+pass
+pass
+cast March of Swirling Mist
+num 1
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+until 6.Main1
+count 1 Grizzly Bears 1
+attached Control Magic to Grizzly Bears
+=== Teferi's Realm: the player chooses a type, tokens stay
+players 4
+bf 0 Teferi's Realm; Krenko, Mob Boss; Forest
+bf 1 Grizzly Bears; Forest*2
+do
+act Krenko, Mob Boss
+settle
+until 2.Upkeep
+settle
+opt land
+settle
+count 1 Forest 0
+count 0 Forest 0
+count 1 Grizzly Bears 1
+until 3.Upkeep
+settle
+opt creature
+settle
+count 0 Krenko, Mob Boss 0
+count 0 Goblin 1
+count 1 Grizzly Bears 0
+count 0 Forest 0
+=== Equipoise: lands, then artifacts, then creatures in excess phase out
+players 4
+bf 0 Equipoise; Forest
+bf 1 Forest*3; Memnite
+at 4 3 End
+do
+until 5.Upkeep
+settle
+target p1
+settle
+cards Forest; Forest
+settle
+count 1 Forest 1
+count 1 Memnite 0
+count 0 Forest 1
+=== Guardian of Faith: attacking creatures phased out leave combat
+players 4
+bf 0 Plains*3; Grizzly Bears
+bf 1 Colossal Dreadmaw
+hand 0 Guardian of Faith
+do
+until Att
+attack Grizzly Bears>1
+cast Guardian of Faith
+settle
+target Grizzly Bears
+settle
+until Main2
+life 1 20
+count 0 Grizzly Bears 0
+until 5.Main1
+count 0 Grizzly Bears 1
+=== phasing banding: helm gives banding to a creature that attacks with another and the damage is mine to divide
+players 4
+bf 0 Helm of Chatzuk; Forest; Grizzly Bears; Runeclaw Bear
+bf 1 Colossal Dreadmaw
+do
+act Helm of Chatzuk > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1; Runeclaw Bear>1 band Grizzly Bears; Runeclaw Bear
+until 1.Blk
+block Colossal Dreadmaw>Grizzly Bears
+until 1.Dmg
+damage Grizzly Bears=1; Runeclaw Bear=5
+settle
+count 0 Grizzly Bears 1
+count 0 Runeclaw Bear 0
+damaged Colossal Dreadmaw 4
+life 1 20
+=== day and night: no spell in a turn makes it night in the next one, two make it day
+players 4
+bf 0 Forest*3; Mountain*3
+hand 0 Brimstone Vandal; Memnite*2
+lib 0 Forest*9
+do
+cast Brimstone Vandal
+settle
+until 2.Main1
+life 1 20
+until 3.Main1
+life 1 19
+until 4.Main1
+life 1 19
+until 5.Main1
+cast Memnite
+settle
+cast Memnite
+settle
+until 6.Main1
+life 1 18
+
+=== The Celestus: an instance of night triggers Vandal and the Celestus
+players 4
+bf 0 Forest*3; Mountain*3
+hand 0 Brimstone Vandal
+bf 0 The Celestus; Forest*3; Mountain*3
+do
+cast Brimstone Vandal
+settle
+act The Celestus#2
+settle
+y
+settle
+life 0 21
+life 3 19
+size hand 0 0
+=== Tovolar: at three Wolves or Werewolves it becomes night, he transforms with the Human Werewolves chosen
+players 4
+bf 0 Tovolar, Dire Overlord // Tovolar, the Midnight Scourge; Arlinn, the Pack's Hope // Arlinn, the Moon's Fury
+do
+act Arlinn, the Pack's Hope#1
+settle
+until 5.Upkeep
+settle
+pt Tovolar, the Midnight Scourge 4/4
+until 5.End

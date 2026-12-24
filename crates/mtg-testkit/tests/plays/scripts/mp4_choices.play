@@ -1,0 +1,244 @@
+=== Rielle: the first discard of a turn alone, that many cards, the cost counts too
+players 4
+bf 0 Rielle, the Everwise; Mountain*4
+hand 0 Tormenting Voice; Tormenting Voice; Forest*3
+lib 0 Island*12
+do
+cast Tormenting Voice
+settle
+cards Forest
+settle
+size hand 0 6
+cast Tormenting Voice
+cards Forest
+settle
+size hand 0 6
+=== Bone Miser: each discarded card by its kind, a creature land once
+players 4
+bf 0 Bone Miser; Swamp*3
+hand 0 Mind Rot; Memnite; Forest; Lightning Bolt
+lib 0 Island*5
+do
+cast Mind Rot > p0
+settle
+cards Memnite; Lightning Bolt
+settle
+count 0 Zombie 1
+size hand 0 2
+=== Anje Falkenrath: a madness card discarded to pay untaps her while the ability is on the stack
+players 4
+bf 0 Anje Falkenrath; Mountain
+hand 0 Fiery Temper; Forest
+lib 0 Island*5
+do
+act Anje Falkenrath
+cards Fiery Temper
+settle
+y
+target p1
+settle
+life 1 17
+untapped Anje Falkenrath
+size hand 0 2
+=== madness: declined, the card goes to the graveyard and is discarded all the same
+players 4
+bf 0 Megrim; Swamp*3
+hand 0 Mind Rot
+hand 1 Basking Rootwalla; Fiery Temper
+do
+cast Mind Rot > p1
+settle
+n
+settle
+zone gy 1 Basking Rootwalla; Fiery Temper
+life 1 16
+=== madness with Rest in Peace: exiled either way, still castable
+players 4
+bf 0 Rest in Peace; Swamp*3
+hand 0 Mind Rot
+hand 1 Basking Rootwalla; Forest
+do
+cast Mind Rot > p1
+settle
+y
+settle
+count 1 Basking Rootwalla 1
+zone exile Forest; Mind Rot
+=== The Dalek Emperor: each opponent in turn order, one with no creature may choose to sacrifice
+players 4
+bf 0 The Dalek Emperor
+bf 1 Grizzly Bears
+do
+until Begin
+settle
+opt 0
+settle
+opt 0
+settle
+opt 1
+settle
+count 1 Grizzly Bears 0
+count 0 Dalek 1
+=== Davros: only an opponent who lost three life faces it, a player with an empty hand may choose to discard
+players 4
+bf 0 Davros, Dalek Creator; Mountain
+hand 0 Lightning Bolt
+lib 0 Forest*4
+do
+cast Lightning Bolt > p2
+settle
+until End
+settle
+opt 1
+settle
+size hand 0 0
+count 0 Dalek 1
+=== Dr. Eggman: the choice faced, with no card to put it is still a choice
+players 4
+bf 0 Dr. Eggman
+hand 1 Forest
+hand 2 Forest
+lib 0 Forest*3
+do
+until End
+settle
+opt 0
+settle
+opt 1
+settle
+n
+settle
+opt 0
+settle
+size hand 1 0
+size hand 2 1
+size hand 3 0
+size hand 0 1
+=== This Is How It Ends: the owner, not the controller, faces it; a token is gone
+players 4
+bf 0 Swamp*4
+bf 1 Grizzly Bears; Runeclaw Bear
+hand 0 This Is How It Ends
+lib 1 Forest*2
+do
+cast This Is How It Ends > Grizzly Bears
+settle
+opt 1
+settle
+count 1 Runeclaw Bear 0
+size lib 1 4
+life 1 20
+=== Raffine: connive X, the attackers counted on resolution, a land discarded gives no counter
+players 4
+bf 0 Raffine, Scheming Seer; Grizzly Bears
+hand 0 Forest; Memnite
+lib 0 Forest*5
+do
+until Att
+attack Raffine, Scheming Seer>1; Grizzly Bears>1
+target Grizzly Bears
+settle
+cards Forest; Memnite
+settle
+pt Grizzly Bears 3/3
+size hand 0 2
+=== Agent of the Iron Throne: a commander has it, each opponent loses one for each artifact or creature that dies
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Agent of the Iron Throne; Plains; Memnite; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Memnite
+settle
+life 1 40
+=== Agent of the Iron Throne: with the commander on the battlefield
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Agent of the Iron Throne; Plains; Memnite; Mountain
+hand 0 Lightning Bolt
+do
+cast Isamaru, Hound of Konda
+settle
+cast Lightning Bolt > Memnite
+settle
+life 1 39
+life 2 39
+life 0 40
+=== Raised by Giants: a commander one owns, also under another's control, is 10/10
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Raised by Giants; Plains
+do
+cast Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 10/10
+is Isamaru, Hound of Konda Giant
+is Isamaru, Hound of Konda Dog
+=== Hellkite Courser: the commander from the command zone is not cast, the tax does not grow, back at the end step
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Forest*4; Mountain*4; Plains
+hand 0 Hellkite Courser
+do
+cast Hellkite Courser
+settle
+y
+settle
+count 0 Isamaru, Hound of Konda 1
+is Isamaru, Hound of Konda Haste
+until 1.End
+settle
+zone cmd 0 Isamaru, Hound of Konda
+until 5.Main1
+cast Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+=== Muldrotha: one permanent of each type from the graveyard, an artifact creature takes one of them
+players 4
+bf 0 Muldrotha, the Gravetide; Forest*4
+gy 0 Memnite; Grizzly Bears; Runeclaw Bear; Forest; Ornithopter
+do
+land gy:Forest
+cast gy:Grizzly Bears
+settle
+cannot gy:Runeclaw Bear
+cast gy:Memnite
+settle
+cannot gy:Ornithopter
+=== Yawgmoth's Will: a card cast from the graveyard is exiled, another put there too, a land may be played
+players 4
+bf 0 Swamp*3; Mountain*2
+hand 0 Yawgmoth's Will
+gy 0 Lightning Bolt; Forest; Memnite
+do
+cast Yawgmoth's Will
+settle
+land gy:Forest
+cast gy:Lightning Bolt > p1
+settle
+zone gy 0 Memnite
+zone exile Yawgmoth's Will; Lightning Bolt
+until 5.Main1
+cannot gy:Memnite
+=== Coram, the Undertaker: a land and a spell from graveyards, each once a turn
+players 4
+bf 0 Coram, the Undertaker; Forest*4
+lib 0 Forest*2
+lib 1 Grizzly Bears
+lib 2 Runeclaw Bear
+lib 3 Memnite
+do
+until Att
+attack Coram, the Undertaker>1
+settle
+until 1.Main2
+land gy:Forest@0
+cast gy:Grizzly Bears@1
+settle
+count 0 Grizzly Bears 1
+cannot gy:Runeclaw Bear@2
+cannot gy:Memnite@3

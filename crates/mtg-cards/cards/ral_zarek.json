@@ -31,11 +31,11 @@
           "Loyalty": {
             "cost": { "Minus": 7 },
             "effects": [
-              { "FlipCoin": { "win": [{ "ExtraTurn": {} }] } },
-              { "FlipCoin": { "win": [{ "ExtraTurn": {} }] } },
-              { "FlipCoin": { "win": [{ "ExtraTurn": {} }] } },
-              { "FlipCoin": { "win": [{ "ExtraTurn": {} }] } },
-              { "FlipCoin": { "win": [{ "ExtraTurn": {} }] } }
+              { "FlipCoin": { "win": [{ "ExtraTurn": {} }], "heads": true } },
+              { "FlipCoin": { "win": [{ "ExtraTurn": {} }], "heads": true } },
+              { "FlipCoin": { "win": [{ "ExtraTurn": {} }], "heads": true } },
+              { "FlipCoin": { "win": [{ "ExtraTurn": {} }], "heads": true } },
+              { "FlipCoin": { "win": [{ "ExtraTurn": {} }], "heads": true } }
             ]
           }
         }

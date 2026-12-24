@@ -1,0 +1,277 @@
+=== Balancing Act: the fewest permanents and the smallest hand set the number, all sacrificed at once
+players 4
+bf 0 Plains*2; Swamp*2; Blood Artist; Memnite
+bf 1 Grizzly Bears; Forest
+bf 2 Runeclaw Bear; Forest*2
+bf 3 Memnite*3
+hand 0 Balancing Act; Forest*2
+hand 1 Forest
+hand 2 Forest*3
+hand 3 Forest*2
+do
+cast Balancing Act
+settle
+cards Blood Artist; Plains
+settle
+cards Runeclaw Bear; Forest
+settle
+cards Memnite*2
+settle
+cards Forest
+settle
+cards Forest
+settle
+cards Forest
+settle
+target p1
+target p1
+settle
+life 1 18
+life 0 22
+zone gy 0 Balancing Act; Forest; Memnite; Plains; Swamp*2
+size hand 2 1
+size hand 1 1
+=== Cataclysm: an artifact creature chosen twice is one permanent, a player with none keeps none
+players 4
+bf 0 Plains*4; Memnite; Blood Artist
+bf 1 Memnite; Grizzly Bears; Forest*2
+hand 0 Cataclysm
+do
+cast Cataclysm
+settle
+cards Memnite
+settle
+cards Grizzly Bears
+settle
+cards Plains
+settle
+cards Forest
+settle
+target p1
+settle
+life 1 19
+count 0 Memnite 1
+count 1 Memnite 1
+count 1 Grizzly Bears 1
+=== Destined Confrontation: a total power of four, nothing chosen loses all
+players 4
+bf 0 Plains*4; Blood Artist; Grizzly Bears*2
+bf 1 Colossal Dreadmaw; Memnite
+bf 2 Grizzly Bears
+hand 0 Destined Confrontation
+do
+cast Destined Confrontation
+settle
+cards Grizzly Bears*2
+settle
+cards -
+settle
+cards Grizzly Bears
+settle
+target p1
+target p1
+target p1
+settle
+life 1 17
+count 1 Memnite 0
+count 0 Grizzly Bears 2
+=== Divine Reckoning: the rest are destroyed, an indestructible creature stays
+players 4
+bf 0 Plains*4; Grizzly Bears; Runeclaw Bear
+bf 1 Darksteel Angel; Memnite
+hand 0 Divine Reckoning
+do
+cast Divine Reckoning
+settle
+cards Runeclaw Bear
+settle
+cards Memnite
+settle
+count 0 Grizzly Bears 0
+count 0 Runeclaw Bear 1
+count 1 Darksteel Angel 1
+count 1 Memnite 1
+=== Consuming Tide: one kept for each player, the hands are compared after the return
+players 4
+bf 0 Island*4; Memnite
+bf 1 Memnite; Grizzly Bears; Runeclaw Bear
+bf 2 Grizzly Bears
+hand 0 Consuming Tide
+lib 0 Forest*5
+do
+cast Consuming Tide
+settle
+cards Memnite
+settle
+count 1 Memnite 1
+size hand 1 2
+size hand 0 1
+=== Covetous Elegy: the Treasures count what is left
+players 4
+bf 0 Plains*3; Swamp*3; Mountain*3; Memnite
+bf 1 Memnite; Grizzly Bears; Runeclaw Bear
+bf 2 Grizzly Bears
+hand 0 Covetous Elegy
+do
+cast Covetous Elegy
+settle
+cards -
+settle
+cards Memnite; Grizzly Bears
+settle
+cards Grizzly Bears
+settle
+count 0 Memnite 0
+count 1 Runeclaw Bear 0
+count 0 Treasure 3
+=== Archangel of Strife: a stolen creature follows its controller's choice
+players 4
+bf 0 Plains*5; Mountain*2; Memnite
+bf 1 Grizzly Bears
+hand 0 Archangel of Strife; Act of Treason
+bf 0 Mountain*3
+do
+cast Archangel of Strife
+settle
+opt 0
+opt 1
+opt 1
+opt 0
+settle
+pt Archangel of Strife 9/6
+pt Memnite 4/1
+pt Grizzly Bears 2/5
+cast Act of Treason > Grizzly Bears
+settle
+pt Grizzly Bears 5/2
+=== Eye of Doom: any player's permanent, twice the same one, it goes itself first
+players 4
+bf 0 Forest*6; Memnite
+bf 1 Grizzly Bears
+hand 0 Eye of Doom
+do
+cast Eye of Doom
+settle
+cards Grizzly Bears
+settle
+cards Memnite
+settle
+cards Grizzly Bears
+settle
+cards Eye of Doom
+settle
+act Eye of Doom
+settle
+count 0 Memnite 0
+count 1 Grizzly Bears 0
+zone gy 0 Eye of Doom; Memnite
+=== Chalk Outline: a wheel of creatures out of the graveyard is one trigger
+players 4
+bf 0 Chalk Outline; Swamp*7; Ark of Hunger
+gy 0 Memnite; Grizzly Bears; Runeclaw Bear
+gy 1 Memnite
+hand 0 Rise of the Dark Realms
+bf 0 Swamp*2
+do
+cast Rise of the Dark Realms
+settle
+count 0 Detective 1
+count 0 Clue 1
+life 1 19
+life 0 21
+=== Plaguecrafter: whoever cannot sacrifice discards, all of it seen by one Blood Artist
+players 4
+bf 0 Swamp*3; Blood Artist
+bf 1 Liliana of the Veil; Forest
+bf 2 Grizzly Bears
+hand 0 Plaguecrafter
+hand 3 Forest*2
+do
+cast Plaguecrafter
+settle
+cards Plaguecrafter
+settle
+cards Forest
+settle
+target p1
+target p1
+settle
+life 1 18
+count 1 Liliana of the Veil 0
+size hand 3 1
+=== Barter in Blood with Grave Pact out: my two make two more triggers
+players 4
+bf 0 Swamp*4; Grave Pact; Memnite*2
+bf 1 Grizzly Bears*4
+bf 2 Grizzly Bears*3
+hand 0 Barter in Blood
+do
+cast Barter in Blood
+settle
+cards Grizzly Bears*2
+settle
+cards Grizzly Bears*2
+settle
+cards Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+count 2 Grizzly Bears 0
+count 0 Memnite 0
+=== Biorhythm: a player with no creature is at zero and loses, all at once
+players 4
+bf 0 Forest*8; Memnite
+bf 1 Grizzly Bears*3
+bf 2 Memnite
+hand 0 Biorhythm
+do
+cast Biorhythm
+settle
+life 0 1
+life 1 3
+life 2 1
+left 3
+=== Order of Succession: the creatures change hands at once, in the direction chosen
+players 4
+bf 0 Island*4; Memnite
+bf 1 Grizzly Bears
+bf 2 Runeclaw Bear
+hand 0 Order of Succession
+do
+cast Order of Succession
+settle
+opt 0
+settle
+count 0 Grizzly Bears 1
+count 1 Runeclaw Bear 1
+count 2 Memnite 0
+count 3 Memnite 1
+=== Vona's Hunger with the blessing: half rounded up
+players 4
+bf 0 Swamp*10
+bf 1 Grizzly Bears*3
+bf 2 Grizzly Bears
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+cards Grizzly Bears*2
+settle
+count 1 Grizzly Bears 1
+count 2 Grizzly Bears 0
+=== World Queller: the type chosen on resolution, each player's own permanent
+players 4
+at 4 3 End
+bf 0 World Queller; Forest
+bf 1 Forest; Grizzly Bears
+bf 2 Memnite
+do
+until 5.Upkeep
+settle
+y
+settle
+opt Creature
+settle
+count 0 World Queller 0
+count 1 Grizzly Bears 0
+count 1 Forest 1
+count 2 Memnite 0

@@ -171,6 +171,9 @@ pub enum Ref {
     MostLife,
     /// The controller's teammates still in the game, in turn order (CR 810.2): nobody at a table without teams.
     Teammates,
+    /// The controller and their teammates still in the game ("your team controls", CR 810.7): the controller alone at a
+    /// table without teams.
+    YourTeam,
     /// Every player but the controller ("each other player"): the opponents, and the teammates at a table with teams.
     OtherPlayers,
     /// The player whose turn it is; nobody once they have left the game.

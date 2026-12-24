@@ -679,6 +679,9 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
 
 /// [`written_variants`] before a limit on the spell cast is told apart from one on the card.
 fn written_of_cards(ability: &Ability) -> Vec<String> {
+    if let Some(texts) = super::mp4_your_team::texts(ability, written_in_group) {
+        return texts;
+    }
     if let Some(texts) = super::each_other_player::texts(ability, written_in_group) {
         return texts;
     }

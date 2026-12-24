@@ -1,0 +1,307 @@
+=== Path to Exile on a stolen creature: its controller searches, not its owner, and the land is the controller's
+players 4
+bf 0 Plains
+bf 1 Grizzly Bears
+bf 2 Island*4
+hand 0 Path to Exile
+hand 2 Control Magic
+lib 1 Forest*5
+lib 2 Swamp*5
+at 3 2 Main1
+do
+cast Control Magic > Grizzly Bears
+settle
+pass
+pass
+cast Path to Exile > Grizzly Bears
+settle
+ask yes-no 2
+y
+settle
+cards Swamp
+settle
+count 2 Swamp 1
+size lib 1 5
+size lib 2 4
+zone exile Grizzly Bears
+=== Path to Exile declined: no search and no shuffle
+players 4
+bf 0 Plains
+bf 1 Grizzly Bears
+hand 0 Path to Exile
+lib 1 Forest*5
+do
+cast Path to Exile > Grizzly Bears
+settle
+n
+size lib 1 5
+noevent Shuffled
+=== Path to Exile with an empty library: the search is made, finds nothing
+players 4
+bf 0 Plains
+bf 1 Grizzly Bears
+hand 0 Path to Exile
+lib 1 -
+do
+cast Path to Exile > Grizzly Bears
+settle
+y
+settle
+size lib 1 0
+stack 0
+=== Leonin Arbiter: without the payment there is no search, but the library is shuffled and the player who paid searches
+players 4
+bf 0 Leonin Arbiter; Field of Ruin; Plains*4
+bf 1 Mutavault; Island*2
+lib 0 Plains*3
+lib 1 Island*3
+lib 2 Swamp*3
+lib 3 Forest*3
+do
+pass
+ignore Leonin Arbiter
+pass
+pass
+pass
+act Field of Ruin > Mutavault
+settle
+cards Island
+settle
+size lib 1 2
+size lib 0 3
+size lib 2 3
+size lib 3 3
+=== Aven Mindcensor: Veteran Explorer's opponents search four cards alone, its controller the whole library
+players 4
+bf 0 Aven Mindcensor; Swamp; Veteran Explorer
+hand 0 Tragic Slip
+lib 0 Bog Wraith*5; Plains*3
+lib 1 Bog Wraith*4; Island*3
+lib 2 Bog Wraith*3; Swamp*3
+lib 3 Forest*3
+do
+cast Tragic Slip > Veteran Explorer
+settle
+y
+cards Plains; Plains
+settle
+y
+settle
+y
+cards Swamp
+settle
+y
+cards Forest; Forest
+settle
+count 0 Plains 2
+count 1 Island 0
+count 2 Swamp 1
+count 3 Forest 2
+=== Opposition Agent: the searching opponent's card is exiled and may be played by the Agent's controller with any mana
+players 4
+bf 0 Opposition Agent; Swamp*5
+bf 1 Forest*2
+hand 1 Rampant Growth
+lib 0 Forest*5
+lib 1 Mountain*4
+at 2 1 Main1
+do
+cast Rampant Growth
+settle
+ask choose-cards 0
+cards Mountain
+settle
+zone exile Mountain
+size lib 1 3
+until 5.Main1
+land Mountain
+count 0 Mountain 1
+=== Ashiok, Dream Render: an opponent's own search fails, the search my spell lets them do works
+players 4
+bf 0 Ashiok, Dream Render; Plains
+bf 1 Forest*2; Grizzly Bears
+hand 1 Rampant Growth
+hand 0 Path to Exile
+lib 0 Plains*5
+lib 1 Mountain*4
+at 2 1 Main1
+do
+cast Rampant Growth
+settle
+size lib 1 4
+count 1 Mountain 0
+pass
+pass
+pass
+cast Path to Exile > Grizzly Bears
+settle
+y
+settle
+cards Mountain
+settle
+count 1 Mountain 1
+=== a search for a basic land may fail to find, a search for a card may not
+players 4
+bf 0 Forest*2; Swamp*2
+hand 0 Rampant Growth; Demonic Tutor
+lib 0 Forest*5
+do
+cast Rampant Growth
+settle
+cards -
+settle
+size lib 0 5
+cast Demonic Tutor
+settle
+refuse cards -
+cards Forest
+settle
+size hand 0 1
+=== Extirpate: graveyard, hand and library of the owner, the owner shuffles, and may find fewer
+players 4
+bf 0 Swamp
+hand 0 Extirpate
+gy 1 Grizzly Bears
+hand 1 Grizzly Bears; Forest
+lib 1 Grizzly Bears*2; Forest*3
+do
+cast Extirpate > gy:Grizzly Bears
+settle
+cards Grizzly Bears
+settle
+cards Grizzly Bears
+settle
+zone exile Grizzly Bears; Grizzly Bears; Grizzly Bears
+zone hand 1 Forest
+size lib 1 4
+event LibraryShuffled { player: PlayerId(1)
+=== Settle the Wreckage: a token and a stolen creature count, the player attacked searches nothing
+players 4
+bf 0 Plains*4
+bf 1 Grizzly Bears; Runeclaw Bear
+hand 0 Settle the Wreckage
+lib 1 Forest*5
+at 2 1 Main1
+do
+until Att
+attack Grizzly Bears>0; Runeclaw Bear>0
+pass
+pass
+pass
+cast Settle the Wreckage > p1
+settle
+y
+settle
+cards Forest*2
+settle
+count 1 Forest 2
+tapped Forest~2
+=== Maralen of the Mornsong: nobody draws, each draw step loses 3 and tutors
+players 4
+bf 0 Maralen of the Mornsong
+lib 0 Forest*5
+lib 1 Island*4; Mountain
+lib 2 Swamp*5
+do
+until 2.Draw
+settle
+ask choose-cards 1
+cards Mountain
+settle
+life 1 17
+zone hand 1 Mountain
+until 3.Draw
+settle
+cards Swamp
+settle
+life 2 17
+=== Tempt with Discovery: two take the offer, one with nothing to find, all who searched shuffle at the end
+players 4
+bf 0 Forest*4
+hand 0 Tempt with Discovery
+lib 0 Forest*6
+lib 1 Island*3
+lib 2 Grizzly Bears*3
+lib 3 Swamp*3
+do
+cast Tempt with Discovery
+settle
+cards Forest
+settle
+y
+y
+n
+settle
+cards Island
+settle
+settle
+cards Forest
+settle
+settle
+count 0 Forest 6
+count 1 Island 1
+count 2 Grizzly Bears 0
+count 3 Swamp 0
+=== New Frontiers with X 2: each player in turn order, up to X
+players 4
+bf 0 Forest*3
+hand 0 New Frontiers
+lib 0 Forest*6
+lib 1 Island*3
+lib 2 Grizzly Bears*3
+lib 3 Swamp*3
+do
+cast New Frontiers
+num 2
+settle
+y
+cards Forest; Forest
+settle
+y
+cards Island
+settle
+n
+y
+cards Swamp; Swamp
+settle
+count 0 Forest 5
+count 1 Island 1
+tapped Island@1
+count 2 Swamp 0
+count 3 Swamp 2
+=== Collective Voyage: the payments in turn order, X their total, zero paid finds nothing
+players 4
+bf 0 Forest*1
+bf 1 Island
+bf 2 Swamp
+hand 0 Collective Voyage
+lib 0 Forest*6
+lib 1 Island*3
+lib 2 Grizzly Bears*3
+lib 3 Swamp*3
+do
+cast Collective Voyage
+settle
+ask yes-no 0
+n
+settle
+y
+num 1
+settle
+n
+settle
+n
+settle
+cards Forest
+settle
+cards Island
+settle
+settle
+cards Swamp
+settle
+count 0 Forest 2
+count 1 Island 2
+count 2 Swamp 1
+untapped Swamp@2
+count 3 Swamp 1
+count 3 Plains 0

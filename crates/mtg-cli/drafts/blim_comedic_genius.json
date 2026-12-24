@@ -45,7 +45,15 @@
                           ]
                         }
                       }
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": "EachPlayer",
+                  "as": "each",
+                  "effects": [
                     {
                       "Discard": {
                         "who": { "Bound": "each" },

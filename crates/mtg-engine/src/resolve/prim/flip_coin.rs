@@ -57,7 +57,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         };
         (CoinSide::Heads, CoinSide::Heads, coins)
     } else if crate::rules::ep22_coins_per_flip(state, player) > 1 {
-        match super::ep22_two_coins::ep22_flip(cx, player)? {
+        match super::ep22_two_coins::ep22_flip(cx, player, *heads)? {
             Ok(found) => (found.call, found.kept, found.coins),
             Err(asked) => return Ok(asked),
         }
@@ -116,6 +116,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             call,
             side,
             coins,
+            uncalled: *heads && !edgar,
         }],
         bound,
         snapshots: Vec::new(),
@@ -226,6 +227,7 @@ mod tests {
                 call,
                 side: landed,
                 coins: Vec::new(),
+                uncalled: false,
             }]
         );
         assert_eq!(

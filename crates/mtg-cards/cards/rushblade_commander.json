@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Static": {
-            "affected": { "Each": [{ "Subtype": "Warrior" }, { "ControlledBy": "You" }] },
+            "affected": { "Each": [{ "Subtype": "Warrior" }, { "ControlledBy": "YourTeam" }] },
             "mods": [{ "AddKeyword": "Haste" }]
           }
         }

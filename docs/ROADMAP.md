@@ -69,6 +69,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Cards
 
+- [ ] (mp4a) The passes of a repeat that discards and then draws for each player ("each player discards their hand, then draws") are two steps for all players, not one player after another (Dark Deal, Incendiary Command, Awaken the Erstwhile, Truce)
+- [ ] (mp4b) Under an "exile instead" replacement the passes of a repeat over players move all their cards in one event, as without it
+- [ ] (mp4c) Every option and yes-no question has words of its own: "The first option" (Kaya, Fiery Gambit, villainous choices), the empty question of a "you may" that chooses first (World Queller, Dr. Eggman), and a replacement names the card it moves (Library of Leng)
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step."
 - [ ] (dk1b2b) The other Sieges' unread clauses: enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn and Regatha, and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
 - [ ] (dk1c4a) The soulbond cards the compiler leaves out: Donna Noble, Joint Assault, Doom Weaver, Imperious Mindbreaker, Breathkeeper Seraph, Mirage Phalanx, Flowering Lumberknot, Tarelily, Azra Matchthrower
