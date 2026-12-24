@@ -78,7 +78,7 @@ use crate::parts::Part;
 use crate::price::Price;
 use crate::resolve::spell_ability;
 use crate::state::GameState;
-use crate::triggers::PendingTrigger;
+use crate::triggers::{PendingTrigger, Triggered};
 use crate::ways::Way;
 use anchor::Anchor;
 
@@ -861,6 +861,82 @@ fn source_of(what: &What) -> ObjectId {
         What::Attack(attackers, _) => attackers.first().map_or(ObjectId(0), |(object, _)| *object),
         What::Block(blocks) => blocks.first().map_or(ObjectId(0), |(object, _)| *object),
     }
+}
+
+impl Pending {
+    /// The spell or ability being announced as the questions of its announcement read it; `None` for a special action
+    /// and for the cost of an attack or a block.
+    pub(crate) fn announcing<'a>(&'a self, state: &GameState) -> Option<Announcing<'a>> {
+        if self.special.is_some() {
+            return None;
+        }
+        // A spell reads as the face it is cast as, the one of an adventure or a split card too.
+        let faced = match self.what {
+            What::Spell(card) => state.with_face(card, self.choices.face),
+            _ => state.with_face(source_of(&self.what), None),
+        };
+        let state = &*faced;
+        let attaches = match self.what {
+            What::Spell(_) if self.choices.way == Some(CastWay::Mutate) => Some("Mutate onto"),
+            What::Spell(card)
+                if self.choices.way == Some(CastWay::Bestow)
+                    || crate::attach::cast_target(state, card).is_some() =>
+            {
+                Some("Enchant")
+            }
+            _ => None,
+        };
+        let rules = rules_of(
+            state,
+            &self.what,
+            self.choices.spliced(),
+            self.choices.way,
+            self.choices.cost_variant(),
+        );
+        if rules.is_none() && attaches.is_none() {
+            return None;
+        }
+        let name = match self.what {
+            What::Spell(card) if self.choices.face.is_some() => {
+                Some(faces::describe(state, card, self.choices.face).0)
+            }
+            _ => None,
+        };
+        let (ability, trigger) = match &self.what {
+            What::Spell(_) => (None, None),
+            What::Ability(address) => (Some(address.ability), None),
+            What::Trigger(waiting) => (Some(waiting.trigger.ability), Some(&waiting.trigger)),
+            What::Attack(..) | What::Block(_) => return None,
+        };
+        Some(Announcing {
+            source: source_of(&self.what),
+            player: self.player,
+            rules,
+            attaches,
+            face: name,
+            ability,
+            trigger,
+        })
+    }
+}
+
+/// The spell or ability a player is putting on the stack.
+#[derive(Debug, Clone)]
+pub struct Announcing<'a> {
+    /// The card being cast, or the source of the ability.
+    pub source: ObjectId,
+    /// Who casts, activates or controls it.
+    pub player: PlayerId,
+    /// Its rules as announced so far; `None` for a permanent spell that only targets what it goes onto.
+    pub rules: Option<Arc<Ability>>,
+    /// What a permanent spell does to its one target: "Enchant", "Mutate onto".
+    pub attaches: Option<&'static str>,
+    /// The name of the face a spell of several faces is cast as.
+    pub face: Option<String>,
+    /// The index of the ability among the rules of its source; `None` for a spell.
+    pub ability: Option<usize>,
+    /// What triggered, for a triggered ability.
+    pub trigger: Option<&'a Triggered>,
 }
 
 /// The rules of the spell or ability being announced: an activated ability with the `variant` of its cost chosen

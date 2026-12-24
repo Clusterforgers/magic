@@ -26,6 +26,11 @@ export function yesNoSentence(asker: string, text: string): string {
   return `${asker}: ${text === '' ? 'do you want to do this?' : text}`
 }
 
+/** The two answers of a yes-or-no question: the verb the server gave ("Draw a card") and "Don't", else Yes and No. */
+export function yesNoLabels(verb: string | undefined): { yes: string; no: string } {
+  return verb === undefined || verb === '' ? { yes: 'Yes', no: 'No' } : { yes: verb, no: "Don't" }
+}
+
 /** The option question: the engine's words after the asker, else a plain one. */
 export function optionSentence(asker: string, text: string): string {
   return `${asker}: ${text === '' ? 'choose one.' : text}`
@@ -65,9 +70,9 @@ export function optionLabel(
   return 'Secret' in option ? option.Secret : option.Label
 }
 
-/** One mode as its button names it: the card's name for it, else its place on the card, with the cost it adds. */
+/** One mode as its button names it: the card's words for it, with the cost it adds; never its place on the card. */
 export function modeLabel(mode: ModeOption): string {
-  const name = mode.label ?? `Mode ${mode.index + 1}`
+  const name = mode.label ?? 'A mode the card describes'
   const priced = mode.cost ? `${name} (${mode.cost})` : name
   return mode.weight === undefined ? priced : `${'{P}'.repeat(mode.weight)} — ${priced}`
 }

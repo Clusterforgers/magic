@@ -53,7 +53,7 @@ const NONE: readonly ObjectId[] = []
  * every card, the viewer's own or their teammates', or take all back.
  */
 const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
-  const { answer, selection } = usePrompt()
+  const { answer, asking, selection } = usePrompt()
   const own = useOwnCardIds()
   const from = useMemo(() => distinctCards(options.from), [options.from])
   const total = from.length
@@ -176,7 +176,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     else setWarning(clash)
   }
   const asker = askerWords(source?.name)
-  const words = options.text ?? ''
+  const words = asking?.question ?? options.text ?? ''
   const text =
     warning !== null ? (
       <CostTargetText warning={warning} />

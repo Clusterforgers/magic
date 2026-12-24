@@ -202,12 +202,18 @@ describe('how an ability is worded', () => {
     ],
     [
       'an ability the writer cannot word',
-      worded(ref(10, 1), { cost: '', effect: 'Activated ability 2', unworded: true }),
-      'Activated ability 2',
+      worded(ref(10, 1), { cost: '', effect: 'Use its ability.', unworded: true }),
+      'Use its ability.',
       undefined,
-      'Activate Activated ability 2',
+      'Activate Use its ability.',
     ],
-    ['no words at all', undefined, 'Activated ability 2', undefined, 'Activate Activated ability 2'],
+    [
+      'no words at all',
+      undefined,
+      'Use an ability of this card',
+      undefined,
+      'Activate an ability of this card',
+    ],
   ])('%s', (_name, activated, label, detail, words) => {
     const play = lineOf(activated)
     expect(play?.label).toBe(label)

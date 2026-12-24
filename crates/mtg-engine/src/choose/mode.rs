@@ -5,6 +5,7 @@
 //! few modes to choose cannot be cast or put on the stack at all. The modes are kept in the order they are printed,
 //! which is the order they happen in.
 
+use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::render_mode;
 use mtg_cards::cost::Cost;
@@ -242,15 +243,24 @@ pub(crate) fn every_mode_is_legal(
         .all(|mode| is_legal(state, source, controller, mode, cause, modal.r118_by))
 }
 
-/// What a mode is called in the prompt: the label the card gives it, else the oracle wording of what it does (a
-/// compiled mode has no label), with the card's own name where the wording says `~`.
-pub(crate) fn label_of(mode: &Mode, card: Option<&str>) -> Option<String> {
-    mode.label.clone().or_else(|| {
-        render_mode(mode).map(|text| match card {
-            Some(name) => text.replace('~', name),
-            None => text,
+/// What the mode at `index` of `modes` is called in the prompt: the label the card gives it, else the oracle wording of
+/// what it does (a compiled mode has no label) with the card's own name where the wording says `~`, else its printed
+/// line.
+pub(crate) fn label_of(
+    modes: &[Mode],
+    index: usize,
+    card: Option<&CardDefinition>,
+) -> Option<String> {
+    let mode = modes.get(index)?;
+    mode.label
+        .clone()
+        .or_else(|| {
+            render_mode(mode).map(|text| match card {
+                Some(card) => text.replace('~', &card.name),
+                None => text,
+            })
         })
-    })
+        .or_else(|| card?.printed_mode(modes, index).map(str::to_owned))
 }
 
 /// Whether `available` legal modes are enough to choose the fewest the ability asks for.
@@ -330,18 +340,16 @@ pub(crate) fn announced_mode_options(
     cause: Option<&Cause>,
     announced: Option<&Choices>,
 ) -> Option<ModeOptions> {
-    let card = state
-        .object(source)
-        .map(|object| object.card().name.as_str());
+    let card = state.object(source).map(GameObject::card);
     let modes: Vec<ModeOption> = modal
         .modes
         .iter()
         .enumerate()
         .filter(|(index, _)| modal.once == C11dOnce::Any || !modal.used.contains(index))
         .filter(|(_, mode)| is_legal(state, source, controller, mode, cause, modal.r118_by))
-        .map(|(index, mode)| ModeOption {
+        .map(|(index, _)| ModeOption {
             index,
-            label: label_of(mode, card),
+            label: label_of(modal.modes, index, card),
             cost: None,
             weight: modal.pawprints.get(index).copied(),
         })

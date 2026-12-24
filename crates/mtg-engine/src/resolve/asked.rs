@@ -72,6 +72,30 @@ pub fn effect_on_card<'a>(root: &'a [Effect], path: &[usize]) -> Option<&'a Effe
     rest.is_empty().then_some(effect)
 }
 
+/// The effect at `path` and those that follow it in its list, in the card's own terms.
+pub fn effects_from<'a>(root: &'a [Effect], path: &[usize]) -> Option<&'a [Effect]> {
+    let mut list = root;
+    let mut rest = path;
+    while let [index, branch, deeper @ ..] = rest
+        && !deeper.is_empty()
+    {
+        list = branches(list.get(*index)?).get(*branch)?;
+        rest = deeper;
+    }
+    let [index] = rest else {
+        return None;
+    };
+    list.get(*index..).filter(|list| !list.is_empty())
+}
+
+/// The modes of the first modal effect of `rules`, asked as the spell or ability is announced.
+pub fn modes_asked(rules: &Arc<Ability>) -> Option<AskedAt> {
+    Some(AskedAt {
+        part: AskedPart::Modes(first_modal(rules.effects())?),
+        rules: Arc::clone(rules),
+    })
+}
+
 /// The path of the first modal effect, the lists inside each effect searched before the next effect.
 fn first_modal(list: &[Effect]) -> Option<Vec<usize>> {
     list.iter().enumerate().find_map(|(index, effect)| {

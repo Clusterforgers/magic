@@ -573,15 +573,17 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                     ability: 0,
                     shield: None,
                     text: String::new(),
+                    result: String::new(),
                 },
                 ReplacementCandidate {
                     source: b,
                     ability: 0,
                     shield: Some(mtg_core::ids::EffectId(3)),
                     text: "~ enters tapped.".into(),
+                    result: String::new(),
                 },
             ],
-            text: "Create 2 token(s).".into(),
+            text: "Create 2 tokens.".into(),
         }),
     ]
 }

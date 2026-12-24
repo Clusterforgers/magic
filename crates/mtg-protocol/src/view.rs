@@ -257,8 +257,8 @@ pub struct ActivatedView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub keyword: Option<String>,
-    /// Whether the card writer cannot word it: `effect` then is its keyword line, or names it by its place among the
-    /// object's activated abilities (`Activated ability 2`).
+    /// Whether neither the card writer nor the printed card has words for it: `effect` then is its keyword line, or
+    /// "Use its ability.".
     #[serde(default, skip_serializing_if = "is_false")]
     #[ts(as = "Option<bool>", optional)]
     pub unworded: bool,

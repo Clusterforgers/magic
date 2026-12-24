@@ -640,7 +640,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   async YesNo({ player }) {
     if (await answersEach(player.page)) return 'answers for each card'
     // A question only No answers (a payment that cannot be made) disables Yes.
-    const yes = prompt(player.page).getByRole('button', { name: 'Yes', exact: true })
+    const yes = prompt(player.page).locator('[data-answer="yes"]')
     if ((await yes.count()) > 0 && (await yes.isEnabled())) {
       await yes.click()
       return 'says yes'
@@ -650,7 +650,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
       await back.click()
       return 'returns the commander'
     }
-    await prompt(player.page).getByRole('button', { name: 'No', exact: true }).click()
+    await prompt(player.page).locator('[data-answer="no"]').click()
     return 'says no'
   },
 

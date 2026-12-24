@@ -457,7 +457,9 @@ fn stack_text(object: &GameObject, shown: &str, granter: Option<Granter>) -> Opt
     {
         return Some(rules.to_owned());
     }
-    let text = rules_words_of(ability.rules())?;
+    let Some(text) = rules_words_of(ability.rules()) else {
+        return Some(object.card().printed_line(ability.rules())?.text.clone());
+    };
     let stands_for_source = match granter {
         Some(granter) => granter.source_words(),
         None => shown,

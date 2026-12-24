@@ -41,7 +41,7 @@ function ReplacementRow({ index, candidate, object, label, onChoose, buttonRef }
         variant="outline"
         data-slot="replacement-effect"
         data-effect={index}
-        aria-label={wording === null ? label : `${label}: ${wording}`}
+        aria-label={`${label}: ${[candidate.result, wording].filter(Boolean).join(' ')}`.replace(/: $/, '')}
         aria-keyshortcuts={key}
         title={wording ?? undefined}
         className="h-auto w-full items-start justify-start gap-2 p-1.5 text-left whitespace-normal"
@@ -53,6 +53,11 @@ function ReplacementRow({ index, candidate, object, label, onChoose, buttonRef }
             <span className="line-clamp-2 min-w-0 break-words">{label}</span>
             {key === undefined ? null : <KeyHint>{key}</KeyHint>}
           </span>
+          {candidate.result === undefined ? null : (
+            <span data-slot="replacement-result" className="block text-xs font-medium">
+              First: {candidate.result}
+            </span>
+          )}
           {wording === null ? null : (
             <span
               data-slot="replacement-wording"

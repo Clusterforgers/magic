@@ -45,7 +45,9 @@ use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 pub use as_one::{AsOne, as_one};
-pub use asked::{AskedAt, AskedPart, asked_at, effect_on_card, stack_rules};
+pub use asked::{
+    AskedAt, AskedPart, asked_at, effect_on_card, effects_from, modes_asked, stack_rules,
+};
 pub use counted::amounts_ahead;
 pub(crate) use inline::{
     Inline, R114Replaced, r114_run_bound, r304_run_then_count, r370_run_instead_bound, run_inline,

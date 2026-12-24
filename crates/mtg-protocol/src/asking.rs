@@ -5,21 +5,25 @@
 
 use std::sync::Arc;
 
-use mtg_cards::CardIdentity;
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::{AskedPlace, asked_clause, mode_line};
 use mtg_cards::effect::Effect;
+use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::choose::{TargetOptions, spec_words};
-use mtg_engine::resolve::{AsOne, AskedAt, AskedPart, as_one, asked_at, stack_rules};
+use mtg_engine::choose::{Target, TargetOptions, spec_words};
+use mtg_engine::resolve::{
+    AsOne, AskedAt, AskedPart, as_one, asked_at, effects_from, modes_asked, stack_rules,
+};
 use mtg_engine::state::GameState;
 use mtg_engine::triggers::{effect_words, public_cause};
 use mtg_engine::zones::Zone;
-use mtg_engine::{AnnouncedStep, Decision, DecisionKind, Engine};
+use mtg_engine::{AnnouncedStep, Announcing, Decision, DecisionKind, Engine};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::question;
 use crate::view::ObjectView;
+use crate::wording::target_spans;
 use crate::wording_memo::rules_words_of;
 
 /// The spell or ability a decision belongs to, for the seat that answers.
@@ -63,6 +67,16 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub clause: Option<(u32, u32)>,
+    /// The question in the words of the card, what happens to what is chosen with it ("Destroy target artifact.");
+    /// left out when the decision's own words say as much, and then the table shows those.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub question: Option<String>,
+    /// The words of Yes for a question answered by yes or no: the verb of its clause ("Draw a card"); left out when the
+    /// question opens with no verb.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub yes: Option<String>,
     /// Whether the question is not in the words of the source (`YesNoOptions::foreign`): a rule of the game asks it,
     /// such as a commander's return to the command zone (CR 903.9), or another object's effect does. Nothing of the
     /// source's text is marked, here or by the table.
@@ -173,35 +187,211 @@ enum Question<'a> {
 }
 
 impl AskingView {
-    /// What asks `decision`, a decision `engine` waits on, as the seat that answers it may see it: [`of`](AskingView::of)
-    /// with the steps of the announcement when it is the engine's own decision.
-    pub fn asked_by(engine: &Engine, decision: &Decision) -> Option<AskingView> {
-        let mut view = Self::of(engine.state(), decision.player, decision)?;
-        if engine.decision() == Some(decision) {
-            view.steps = engine.announced_steps(decision.player);
+    /// What asks the pending `decision` of `engine`, as `viewer` may see it, with the steps of the announcement for the seat
+    /// that is asked; `None` for a decision no spell or ability asks (priority, combat, the opening hand).
+    pub fn in_game(engine: &Engine, viewer: PlayerId, decision: &Decision) -> Option<AskingView> {
+        let mut view = Self::with(
+            engine.state(),
+            viewer,
+            decision,
+            engine.announced_now().as_ref(),
+        )?;
+        if viewer == decision.player && engine.decision() == Some(decision) {
+            view.steps = engine.announced_steps(viewer);
         }
         Some(view)
     }
 
-    /// What asks `decision`, as `viewer` may see it; `None` for a decision no spell or ability asks (priority, combat,
-    /// the opening hand).
+    /// [`AskingView::in_game`] from the state alone, which knows no ability before it is on the stack.
     pub fn of(state: &GameState, viewer: PlayerId, decision: &Decision) -> Option<AskingView> {
-        let mut view = Self::named(state, viewer, decision)?;
-        if matches!(&decision.kind, DecisionKind::YesNo(options) if options.foreign) {
+        Self::with(state, viewer, decision, None)
+    }
+
+    fn with(
+        state: &GameState,
+        viewer: PlayerId,
+        decision: &Decision,
+        announcing: Option<&Announcing<'_>>,
+    ) -> Option<AskingView> {
+        let mut view = Self::named(state, viewer, decision, announcing)?;
+        let foreign = matches!(&decision.kind, DecisionKind::YesNo(options) if options.foreign);
+        if foreign {
             view.foreign = true;
             view.clause = None;
+        } else {
+            view.question = view.question_of(state, decision, announcing);
+        }
+        if let DecisionKind::YesNo(options) = &decision.kind {
+            view.yes = question::yes_label(view.question.as_deref().unwrap_or(&options.text));
         }
         view.as_one = as_one(state, decision);
         Some(view)
     }
 
+    /// The question in the words of the card, when it says more than the decision does.
+    fn question_of(
+        &self,
+        state: &GameState,
+        decision: &Decision,
+        announcing: Option<&Announcing<'_>>,
+    ) -> Option<String> {
+        if let DecisionKind::ChooseTargets(options) = &decision.kind
+            && announcing.is_none()
+            && !self.resolving
+            && self.stack.is_some()
+            && state.resolving().is_some()
+            && !self.name.is_empty()
+        {
+            // Another spell or ability changes the targets of this one, or chooses those of its copy.
+            return Some(question::new_target(&self.name, &options.wording));
+        }
+        let controller = match (self.stack, announcing) {
+            (Some(stack), _) => state.object(stack)?.controller(),
+            (None, Some(announcing)) => announcing.player,
+            (None, None) => decision.player,
+        };
+        let at = self
+            .stack
+            .and_then(|stack| asked_at(state, stack, &decision.kind));
+        let effects = at.as_ref().and_then(|at| match &at.part {
+            AskedPart::Effect(path) => effects_from(at.rules.effects(), path),
+            AskedPart::Modes(_) => None,
+        });
+        let chosen = self
+            .stack
+            .and_then(|stack| chosen_name(state, decision.player, stack));
+        question::question(
+            &decision.kind,
+            &question::Asked {
+                chosen: chosen.as_deref(),
+                text: self.text.as_deref(),
+                clause: self.clause,
+                name: &self.name,
+                own: controller == decision.player,
+                effects: effects.unwrap_or_default(),
+            },
+        )
+    }
+
+    /// An ability before it is on the stack, `question` asking about its modes, targets or costs. A trigger whose source
+    /// has left its zone is named after what the source was, which its controller knows.
+    fn announced(
+        state: &GameState,
+        viewer: PlayerId,
+        announcing: &Announcing<'_>,
+        kind: &DecisionKind,
+        question: Question<'_>,
+    ) -> Option<AskingView> {
+        let source = announcing.source;
+        let there = announcing.trigger.is_none_or(|trigger| {
+            state
+                .object(source)
+                .is_some_and(|object| object.counter() == trigger.source.counter)
+        });
+        let seen = there
+            .then(|| ObjectView::of(state, viewer, source))
+            .flatten();
+        let name = match (&seen, announcing.trigger) {
+            (Some(seen), _) => seen.name.clone(),
+            (None, Some(trigger)) if viewer == trigger.controller => {
+                state.source_object(source)?.card().name.clone()
+            }
+            _ => return None,
+        };
+        let rules = announcing.rules.as_ref()?;
+        let text = (!name.is_empty())
+            .then(|| {
+                rules_words_of(rules)
+                    .map(|words| words.replace('~', &name))
+                    .or_else(|| {
+                        let card = state.source_object(source)?.card();
+                        Some(card.printed_line(rules)?.text.clone())
+                    })
+            })
+            .flatten();
+        let asked = matches!(kind, DecisionKind::ChooseMode(_))
+            .then(|| modes_asked(rules))
+            .flatten();
+        let clause = text
+            .as_deref()
+            .and_then(|text| marked(text, asked.as_ref(), Some(rules), &name, question));
+        let caused_by = announcing.trigger.and_then(|trigger| {
+            let object = public_cause(state, &trigger.cause)?;
+            Some(AskingCause {
+                object,
+                name: ObjectView::of(state, viewer, object)?.name,
+                entered: text.as_deref().is_some_and(waits_for_entering),
+            })
+        });
+        Some(AskingView {
+            source: seen.map(|seen| seen.id),
+            name,
+            ability: announcing.ability,
+            text,
+            clause,
+            cause: caused_by,
+            ..AskingView::default()
+        })
+    }
+
+    /// The spell `cast` before it is on the stack, seen as `view`: its words are those of the face it is cast as, and an
+    /// Aura's those of its enchant ability.
+    fn cast(
+        state: &GameState,
+        cast: &Announcing<'_>,
+        view: ObjectView,
+        kind: &DecisionKind,
+        question: Question<'_>,
+    ) -> AskingView {
+        let name = if view.name.is_empty() {
+            view.name
+        } else {
+            cast.face.clone().unwrap_or(view.name)
+        };
+        let text = match (&cast.rules, cast.attaches, question) {
+            _ if name.is_empty() => None,
+            (_, Some(verb), Question::Target(options)) => {
+                Some(format!("{verb} {}.", options.wording))
+            }
+            (Some(rules), ..) => spoken(state, cast.source, rules, &name),
+            _ => None,
+        };
+        let asked = matches!(kind, DecisionKind::ChooseMode(_))
+            .then(|| modes_asked(cast.rules.as_ref()?))
+            .flatten();
+        let clause = text
+            .as_deref()
+            .and_then(|text| marked(text, asked.as_ref(), cast.rules.as_deref(), &name, question));
+        AskingView {
+            source: Some(cast.source),
+            name,
+            text,
+            clause,
+            ..AskingView::default()
+        }
+    }
+
     /// What asks `decision` by the object it names, its clause found in that object's words.
-    fn named(state: &GameState, viewer: PlayerId, decision: &Decision) -> Option<AskingView> {
+    fn named(
+        state: &GameState,
+        viewer: PlayerId,
+        decision: &Decision,
+        announcing: Option<&Announcing<'_>>,
+    ) -> Option<AskingView> {
         let (named, question) = asked(&decision.kind)?;
+        if let Some(announcing) = announcing
+            && announcing.ability.is_some()
+            && announcing.source == named
+        {
+            return Self::announced(state, viewer, announcing, &decision.kind, question);
+        }
         let stack = asking_stack_object(state, named);
         let Some(stack) = stack else {
             // Not on the stack: the named object itself, while the viewer sees it.
             let view = ObjectView::of(state, viewer, named)?;
+            if let Some(cast) = announcing.filter(|cast| cast.source == named) {
+                return Some(Self::cast(state, cast, view, &decision.kind, question));
+            }
             // A card being cast off the battlefield reads as the spell it becomes.
             let (text, clause) = state
                 .object(named)
@@ -276,11 +466,61 @@ impl AskingView {
             clause: marked,
             cause,
             run: run_of(state, viewer, stack),
-            foreign: false,
-            as_one: None,
-            steps: Vec::new(),
+            ..AskingView::default()
         })
     }
+}
+
+/// The question its controller is asked for the target `spec` of `rules`, an ability of `card`, or for the target at the
+/// second place of `mode` in its mode at the first; `None` where the decision's own words stand.
+pub fn target_question(
+    card: &CardDefinition,
+    rules: &Ability,
+    spec: usize,
+    mode: Option<(u16, u16)>,
+) -> Option<String> {
+    let specs = match (mode, rules.effects()) {
+        (Some((mode, _)), [Effect::Modal { modes, .. }]) => &modes.get(usize::from(mode))?.targets,
+        _ => rules.targets(),
+    };
+    let wanted = specs.get(mode.map_or(spec, |(_, at)| usize::from(at)))?;
+    let options = TargetOptions {
+        source: ObjectId(0),
+        spec,
+        legal: Vec::new(),
+        min: 1,
+        max: 1,
+        can_cancel: false,
+        wording: spec_words(wanted),
+        triggered: false,
+        apart: Vec::new(),
+        divide: None,
+        together: None,
+        total: None,
+        paid: Box::default(),
+        mode,
+    };
+    let text = rules_words_of(rules)
+        .map(|words| words.replace('~', &card.name))
+        .or_else(|| Some(card.printed_line(rules)?.text.clone()))?;
+    let clause = marked(
+        &text,
+        None,
+        Some(rules),
+        &card.name,
+        Question::Target(&options),
+    );
+    question::question(
+        &DecisionKind::ChooseTargets(options),
+        &question::Asked {
+            text: Some(&text),
+            clause,
+            name: &card.name,
+            own: true,
+            chosen: None,
+            effects: &[],
+        },
+    )
 }
 
 /// The spell or ability on the stack that asks about `named`: the one resolving when it is `named` or comes from it,
@@ -327,12 +567,32 @@ fn spell_words(
         .filter(|_| !name.is_empty());
     let text = rules
         .as_deref()
-        .and_then(rules_words_of)
-        .map(|words| words.replace('~', name));
+        .and_then(|rules| spoken(state, id, rules, name));
     let clause = text
         .as_deref()
         .and_then(|text| marked(text, asked.as_ref(), rules.as_deref(), name, question));
     (text, clause)
+}
+
+/// The name of the one object `stack` targets, as `viewer` reads it, while it is where it was targeted.
+fn chosen_name(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<String> {
+    let mut targets = state.object(stack)?.choices().targets.iter().flatten();
+    let (Some(Target::Object(object)), None) = (targets.next(), targets.next()) else {
+        return None;
+    };
+    let name = state
+        .object(object.id)
+        .filter(|found| found.counter() == object.counter)
+        .and_then(|_| ObjectView::of(state, viewer, object.id))?
+        .name;
+    (!name.is_empty()).then_some(name)
+}
+
+/// The words of `rules` of the object `id`, its name `name` for `~`: the card writer's, else the printed line.
+fn spoken(state: &GameState, id: ObjectId, rules: &Ability, name: &str) -> Option<String> {
+    rules_words_of(rules)
+        .map(|words| words.replace('~', name))
+        .or_else(|| Some(state.object(id)?.card().printed_line(rules)?.text.clone()))
 }
 
 /// The clause of `text` (the words of the asking rules `rules`, `name` for `~`) the decision asks about, in UTF-16 code
@@ -393,7 +653,9 @@ fn run_of(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<RunVie
                     let text = object
                         .ability()
                         .filter(|_| !view.name.is_empty())
-                        .map(|ability| effect_of(ability.rules(), &view.name))
+                        .map(|ability| {
+                            effect_words(ability.rules(), &view.name, Some(object.card()))
+                        })
                         .filter(|text| !text.is_empty());
                     RunEntryView {
                         object: Some(member.object),
@@ -418,11 +680,6 @@ fn run_of(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<RunVie
         index: u32::try_from(index + 1).unwrap_or(u32::MAX),
         entries,
     })
-}
-
-/// What `rules` does in the card's words, the source by `name`.
-fn effect_of(rules: &Ability, name: &str) -> String {
-    effect_words(rules, name)
 }
 
 /// The sentences that carry on a "you may": what happens if the player does or does not.
@@ -509,9 +766,16 @@ fn target_words(
             from = at + words.len();
         }
     }
-    let at = phrase_at(&lower, &asked, from..range.end)
-        .or_else(|| phrase_at(&lower, &asked, range.clone()))?;
-    Some((at, at + asked.len()))
+    if let Some(at) = phrase_at(&lower, &asked, from..range.end)
+        .or_else(|| phrase_at(&lower, &asked, range.clone()))
+    {
+        return Some((at, at + asked.len()));
+    }
+    // The card says it in other words ("target nonland permanent an opponent controls"): with as many targets named as
+    // the rules have, the one at the same place.
+    let spans = target_spans(text.get(range.clone())?);
+    let span = spans.get(index).filter(|_| spans.len() == specs.len())?;
+    Some((range.start + span.start, range.start + span.end))
 }
 
 /// Where `words` first stand in `lower` within `range` as whole words, in bytes.

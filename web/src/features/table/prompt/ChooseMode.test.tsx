@@ -36,10 +36,10 @@ function mount(over: Partial<ModeOptions> = {}, source = spell.id) {
 }
 
 describe('one mode', () => {
-  it('asks in words, names a mode without a label by its place and gives each its key', () => {
+  it('asks in words, never names a mode by its place and gives each its key', () => {
     const { text, mode } = mount()
     expect(text()).toBe(`${spell.name}: choose one mode. Press 1 to 4 to choose.`)
-    expect(within(mode(2)).getByText('Mode 5')).toBeInTheDocument()
+    expect(within(mode(2)).getByText('A mode the card describes')).toBeInTheDocument()
     expect([0, 1, 2, 3].map((n) => mode(n).getAttribute('aria-keyshortcuts'))).toEqual(['1', '2', '3', '4'])
   })
 

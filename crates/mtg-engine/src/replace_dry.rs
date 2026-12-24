@@ -137,6 +137,7 @@ mod tests {
                 ability: 0,
                 shield: None,
                 text: String::new(),
+                result: String::new(),
             })
             .collect();
         Decision {

@@ -53,12 +53,12 @@ function fewNumbers(options: NumberOptions): readonly number[] | null {
  * says the total cost for it; the digit keys press the first ten.
  */
 function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: readonly number[] }) {
-  const { answer } = usePrompt()
+  const { answer, asking } = usePrompt()
   const { home } = useDecisionHome()
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)
-  const text = options.text ?? ''
+  const text = asking?.question ?? options.text ?? ''
   const choose = (value: number) => () => void answer({ ChooseNumber: { Number: value } })
   usePromptKeys(Object.fromEntries(numbers.filter((n) => n < 10).map((n) => [String(n), choose(n)] as const)))
   const costOf = (n: number): string | undefined =>
@@ -102,7 +102,7 @@ function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: 
 
 /** A number typed or stepped to, sent with Confirm: a wide range, or a number that cannot be taken back. */
 function NumberField({ options }: { options: NumberOptions }) {
-  const { answer } = usePrompt()
+  const { answer, asking } = usePrompt()
   const { home } = useDecisionHome()
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const [typed, setTyped] = useState(() => String(firstAllowed(options)))
@@ -117,7 +117,7 @@ function NumberField({ options }: { options: NumberOptions }) {
   const top = topOf(options)
   const current = Number.isFinite(value) ? value : options.min
   const set = (n: number): void => setTyped(String(n))
-  const text = options.text ?? ''
+  const text = asking?.question ?? options.text ?? ''
   const label = text === '' ? 'Number' : text
   const total =
     options.cost === undefined || problem !== undefined

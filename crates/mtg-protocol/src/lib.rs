@@ -21,6 +21,7 @@ pub mod events;
 pub mod message;
 pub mod pictures;
 pub mod project;
+mod question;
 pub mod rest;
 pub mod view;
 pub mod wording;

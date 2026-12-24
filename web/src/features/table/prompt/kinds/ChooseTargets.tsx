@@ -75,7 +75,7 @@ const NO_IDS: readonly ObjectId[] = []
  * target that would go over it is neither marked nor taken.
  */
 export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options }) => {
-  const { answer, id: decisionId } = usePrompt()
+  const { answer, asking, id: decisionId } = usePrompt()
   const own = useOwnCardIds()
   const seatName = useSeatNamer()
   const me = usePlay((state) => state.seat)
@@ -295,7 +295,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   const wording = options.wording ?? ''
   const sentence =
     divide === undefined
-      ? targetsSentence({ subject, wording, min, max, chosen: chosen.length })
+      ? targetsSentence({ subject, wording, question: asking?.question, min, max, chosen: chosen.length })
       : sharesSentence(subject, wording, noun, picked, rule)
   const totalText = totalWords(options.legal, total, chosen)
   const allies = useAllies()

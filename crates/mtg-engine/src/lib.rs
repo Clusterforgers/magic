@@ -226,6 +226,7 @@ pub mod r706_dice;
 pub mod r707_spells;
 mod redeal;
 pub mod replace;
+mod replace_results;
 pub mod resolve;
 mod restart;
 pub mod retargeted;
@@ -290,7 +291,7 @@ mod r702185_warped;
 #[cfg(test)]
 mod w9c_saturation;
 
-pub use announce::{AnnouncedStep, Announcement, StepChoice};
+pub use announce::{AnnouncedStep, Announcement, Announcing, StepChoice};
 pub use caps::caps;
 pub use characteristics::{Characteristics, characteristics};
 pub use day_night::DayNight;

@@ -367,7 +367,7 @@ The text of a card is a list of buttons where each choice is a line of it: activ
 | `Answer::Back(n)` | the engine gives the first `n` answers of the announcement again and asks the next (`announce/again.rs`); legal wherever `Answer::Undo` is |
 | `AskingView.steps` | what the player answered so far, for the announcing seat alone: the way, costs, modes, number, targets, cards, each with its `n` while there is a way back |
 | a payment of nothing | answered by the table (`running.rs`) out of Full Control, as in [When the game answers](#when-the-game-answers) |
-| `AskingView.text` and `clause` | in every question, also of a trigger that is not on the stack yet |
+| `AskingView.text`, `clause`, `question` and `yes` | in every question a card's words cover, also of a trigger that is not on the stack yet ([protocol.md](protocol.md)) |
 | `TargetOptions.divide` | the amount the targets share, with the least share that destroys each; `TargetChoice::Shares` answers both |
 | `AskingView.as_one` | the questions about several mana or several cards that one `Answer::AsOne` answers |
 | `ObjectView.exiled_with` | what a permanent exiled, so two that hold different cards are not equal |

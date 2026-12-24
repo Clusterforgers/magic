@@ -13,9 +13,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::ability::Ability;
 use crate::compile::{ClauseKind, classify_clause};
-use crate::effect::is_false;
+use crate::effect::{Mode, is_false};
 use crate::keyword::Keyword;
 use crate::modify::Modification;
+use crate::printed_lines::{PrintedLine, PrintedLines};
 use crate::trigger::TriggerPattern;
 use crate::value::Amount;
 
@@ -234,6 +235,9 @@ pub struct CardDefinition {
     /// holds the whole meld group ([`CardDefinition::with_meld_identity`]), never serialized.
     #[serde(skip)]
     pub meld_identity: MeldIdentity,
+    /// The printed line of each rule whose line is certain, for the rules the card writer cannot word; never serialized.
+    #[serde(skip)]
+    pub printed: PrintedLines,
 }
 
 /// A flag the table shows that is no part of what a card is: equal to any other and hashed as nothing, and left out of
@@ -297,7 +301,24 @@ impl CardDefinition {
             pairing: Vec::new(),
             activated: false,
             meld_identity: MeldIdentity::default(),
+            printed: PrintedLines::default(),
         }
+    }
+
+    /// The printed line of `rules`, a rule of this card or of one of its faces.
+    pub fn printed_line(&self, rules: &Ability) -> Option<&PrintedLine> {
+        self.sides().find_map(|side| side.printed.of(rules))
+    }
+
+    /// The printed words of the mode at `index` of the modal rule of this card, or of one of its faces, with `modes`.
+    pub fn printed_mode(&self, modes: &[Mode], index: usize) -> Option<&str> {
+        let line = self.sides().find_map(|side| side.printed.of_modes(modes))?;
+        line.modes.get(index).map(String::as_str)
+    }
+
+    /// The card itself and then each of its faces.
+    fn sides(&self) -> impl Iterator<Item = &CardDefinition> {
+        std::iter::once(self).chain(&self.faces)
     }
 
     /// Sets the faces of a card with more than one and how they are used.

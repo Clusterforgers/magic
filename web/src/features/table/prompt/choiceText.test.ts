@@ -13,8 +13,20 @@ import {
   optionLabel,
   optionSentence,
   pressedMode,
+  yesNoLabels,
   yesNoSentence,
 } from './choiceText'
+
+describe('the answers of a yes or no', () => {
+  it.each([
+    ['Draw a card', 'Draw a card', "Don't"],
+    ['Pay {2}', 'Pay {2}', "Don't"],
+    ['', 'Yes', 'No'],
+    [undefined, 'Yes', 'No'],
+  ])('with the verb %j are "%s" and "%s"', (verb, yes, no) => {
+    expect(yesNoLabels(verb)).toEqual({ yes, no })
+  })
+})
 
 describe('the questions', () => {
   it.each([
@@ -90,9 +102,9 @@ describe('what an answer is called', () => {
 
   it.each([
     [{ index: 0, label: 'Draw a card' }, 'Draw a card'],
-    [{ index: 2, label: null }, 'Mode 3'],
+    [{ index: 2, label: null }, 'A mode the card describes'],
     [{ index: 0, label: 'Draw a card', cost: '{1}{G}' }, 'Draw a card ({1}{G})'],
-    [{ index: 1, label: null, cost: '{2}' }, 'Mode 2 ({2})'],
+    [{ index: 1, label: null, cost: '{2}' }, 'A mode the card describes ({2})'],
   ])('%j is "%s"', (mode, label) => {
     expect(modeLabel(mode)).toBe(label)
   })

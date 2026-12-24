@@ -948,3 +948,54 @@ fn a_rebuilt_engine_asks_the_same_question_of_a_held_resolution() -> Result<(), 
 fn keep_unused_helpers_used() {
     let _ = (with_counters, Step::Main1);
 }
+
+// The result each order leads to
+
+/// The numbers in `words`.
+fn numbers(words: &str) -> Vec<i64> {
+    words
+        .split(|c: char| !c.is_ascii_digit())
+        .filter_map(|part| part.parse().ok())
+        .collect()
+}
+
+#[rstest]
+#[case::season_and_scales(&["Doubling Season", "Hardened Scales"])]
+#[case::two_doublers_and_scales(&["Doubling Season", "Hardened Scales", "Branching Evolution"])]
+fn each_choice_says_the_counters_its_order_puts(
+    #[case] permanents_named: &[&str],
+    #[values(2, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    let table = || {
+        Driver::from_scenario(
+            Scenario::new(seats)
+                .battlefield(
+                    0,
+                    permanents(permanents_named)
+                        .into_iter()
+                        .chain([ready(free_creature("Cub", 2, 2)), ready(forest())]),
+                )
+                .hand(0, [growth_spurt().unwrap()]),
+        )
+    };
+    for choice in 0..permanents_named.len() {
+        let mut driver = table()?;
+        let target = driver.target_named("Cub")?;
+        driver.cast_at("Growth Spurt", &[target])?;
+        let said = std::cell::RefCell::new(Vec::new());
+        settle(&mut driver, &|_, options| {
+            let at = if said.borrow().is_empty() { choice } else { 0 };
+            said.borrow_mut()
+                .push(numbers(&options.candidates[at].result));
+            at
+        })?;
+        let put = i64::from(counters_on(&driver, "Cub", &PLUS));
+        assert!(said.borrow()[0].contains(&put), "{put} of {said:?}");
+        assert_eq!(
+            said.borrow().last().expect("asked").first(),
+            Some(&put),
+            "the last choice says one number"
+        );
+    }
+    Ok(())
+}

@@ -221,6 +221,7 @@ mod tests {
                     ability: at,
                     shield: None,
                     text: String::new(),
+                    result: String::new(),
                 })
                 .collect(),
             text: String::new(),

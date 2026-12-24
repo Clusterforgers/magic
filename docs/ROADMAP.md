@@ -56,6 +56,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (fl5) The lines for a way to cast and an optional cost name the whole cost ("With kicker {7}{U}{U}"), and a mode that cannot be chosen stands with its reason (`CostsOptions`, `ModeOption`, `announce/`, `ChooseCosts.tsx`, `ChooseMode.tsx`)
 - [ ] (ub1) In a library search the number keys pick the numbered card while the search box is empty, or the numbers wait until the box is left (`ChooseCards.tsx`)
 - [ ] (ub2) When the response clock runs out on several questions asked as one, all of them are answered at once, not one per clock (`as_one`, `response_clock`)
+- [ ] (uw1) What a card asks as it enters (a color, a type, how to pay) and the text of its additional costs have `asking.text` and a clause (`mtg-protocol/src/asking.rs`)
+- [ ] (uw2) A trigger to order whose effect the writer lacks shows the effect half of its printed line (`triggers/queue.rs`)
+- [ ] (uw3) `rules_words` stays under 100 ms on every card: Yasova Dragonclaw, Thief of Sanity and Eshki, Temur's Roar take 2 to 3 s
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 - [ ] (dm1) A rule that lasts with no words of its own ("In effect now") says what it does, not only its card and until when (Fog, Teferi's Protection)
 - [ ] (dm2) The exile dialog groups its cards by the permanent that holds them and by who may play them

@@ -3,7 +3,8 @@ import { useMemo, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import type { AutoYield, ObjectView } from '@/protocol/generated'
 import { commanderDestination, returnDetail, returnNoLabel, returnQuestion } from '../../commander'
-import { askerWords, NO_KEY, YES_NO_KEYS, yesNoSentence } from '../choiceText'
+import { SymbolText } from '../../SymbolText'
+import { askerWords, NO_KEY, YES_NO_KEYS, yesNoLabels, yesNoSentence } from '../choiceText'
 import { rememberOutcome } from '../detail/runMemory'
 import { RunDots } from '../detail/RunDots'
 import { KeyHint } from '../KeyHint'
@@ -64,25 +65,28 @@ function PlainYesNo({
   ability: AutoYield | null
 }) {
   const { answer, asking } = usePrompt()
+  // The card's words where the decision has none, and Yes as the verb of the question.
+  const question = asking?.question ?? text
+  const { yes, no: refuse } = yesNoLabels(asking?.yes)
   const run = asking?.run
   // The column's done row of a run says what was answered.
-  const send = (yes: boolean): void => {
+  const send = (accepted: boolean): void => {
     if (run !== undefined) {
-      const asked = text.replace(/\?+$/, '')
+      const asked = question.replace(/\?+$/, '')
       rememberOutcome(
         run.id,
         run.index,
-        asked === '' ? (yes ? 'Yes' : 'No') : `${yes ? 'Yes' : 'No'} · ${asked}`,
+        asked === '' ? (accepted ? 'Yes' : 'No') : `${accepted ? 'Yes' : 'No'} · ${asked}`,
       )
     }
-    answer({ YesNo: yes })
+    answer({ YesNo: accepted })
   }
   const no = useRef<HTMLButtonElement>(null)
   useDefaultFocus(no)
-  const say = (yes: boolean) => () => send(yes)
+  const say = (accepted: boolean) => () => send(accepted)
   usePromptKeys(onlyNo ? { n: say(false) } : { y: say(true), n: say(false) })
 
-  const sentence = yesNoSentence(askerWords(name), text)
+  const sentence = yesNoSentence(askerWords(name), question)
   return (
     <PromptLayout
       text={
@@ -101,22 +105,24 @@ function PlainYesNo({
         ref={no}
         variant="outline"
         className="h-10 min-w-24 px-4"
-        aria-label="No"
+        data-answer="no"
+        aria-label={refuse}
         aria-keyshortcuts="N"
         onClick={say(false)}
       >
-        No
+        {refuse}
         <KeyHint>N</KeyHint>
       </Button>
       <Button
         variant="outline"
         className="h-10 min-w-24 px-4"
-        aria-label="Yes"
+        data-answer="yes"
+        aria-label={yes}
         aria-keyshortcuts={onlyNo ? undefined : 'Y'}
         disabled={onlyNo}
         onClick={say(true)}
       >
-        Yes
+        <SymbolText text={yes} />
         <KeyHint>Y</KeyHint>
       </Button>
     </PromptLayout>

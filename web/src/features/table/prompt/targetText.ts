@@ -74,6 +74,8 @@ export interface TargetsAsked {
   subject: string
   /** The specification in the words of a card ("target creature you control"); empty when the engine gave none. */
   wording: string
+  /** What happens to what is chosen, in the words of the card ("Destroy target artifact."), when the server gave it. */
+  question?: string | undefined
   min: number
   max: number
   /** How many targets are chosen so far. */
@@ -81,7 +83,8 @@ export interface TargetsAsked {
 }
 
 /** The live sentence of the prompt: the question at first, then what is chosen and what is left to do. */
-export function targetsSentence({ subject, wording, min, max, chosen }: TargetsAsked): string {
+export function targetsSentence({ subject, wording, question, min, max, chosen }: TargetsAsked): string {
+  if (chosen === 0 && question !== undefined) return `${subject}: ${question}`
   if (chosen === 0) return `${subject}: choose ${wording === '' ? boundsWords(min, max) : wording}.`
   if (chosen < min)
     return `${subject}: ${chosen} of ${countOf(min, 'target')} chosen. Choose ${min - chosen} more.`
@@ -105,6 +108,9 @@ export function subjectWords(name: string | undefined, triggered: boolean): stri
 /** The name of a seat, as it is given to a button that picks it. */
 export type SeatNamer = (seat: PlayerId) => string
 
+/** Whose a zone is, from the seat's name: "your" for the seat that reads it. */
+const whose = (name: string): string => (name === 'You' ? 'your' : `${name}'s`)
+
 /** Whose an object is or where it is: "Bo" on the battlefield, "on the stack, Bo", "in Bo's graveyard". */
 function placeWords(object: ObjectView, seatName: SeatNamer): string {
   const { zone } = object
@@ -112,10 +118,10 @@ function placeWords(object: ObjectView, seatName: SeatNamer): string {
   if (zone === 'Stack') return `on the stack, ${seatName(object.controller)}`
   if (zone === 'Exile') return 'in exile'
   if (zone === 'PhasedOut') return `phased out, ${seatName(object.controller)}`
-  if ('Graveyard' in zone) return `in ${seatName(zone.Graveyard)}'s graveyard`
-  if ('Hand' in zone) return `in ${seatName(zone.Hand)}'s hand`
-  if ('Library' in zone) return `in ${seatName(zone.Library)}'s library`
-  return `in ${seatName(zone.Command)}'s command zone`
+  if ('Graveyard' in zone) return `in ${whose(seatName(zone.Graveyard))} graveyard`
+  if ('Hand' in zone) return `in ${whose(seatName(zone.Hand))} hand`
+  if ('Library' in zone) return `in ${whose(seatName(zone.Library))} library`
+  return `in ${whose(seatName(zone.Command))} command zone`
 }
 
 /**

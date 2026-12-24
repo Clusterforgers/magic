@@ -14,7 +14,7 @@ use crate::announce::{
 use crate::answers::{Outcome, handle};
 use crate::characteristics::controller_of_object;
 use crate::choose::{Choice, Target};
-use crate::decision::{Answer, Decision, Unplayable};
+use crate::decision::{Answer, Decision, DecisionKind, Unplayable};
 use crate::effects::{ContinuousEffect, Duration, Modification, Selector};
 use crate::error::{EngineError, PreviewError};
 use crate::events::Event;
@@ -228,6 +228,11 @@ impl Engine {
     /// The pending decision; `None` once the game is over.
     pub fn decision(&self) -> Option<&Decision> {
         self.shown.as_ref()
+    }
+
+    /// The spell or ability the pending decision announces, before it is on the stack.
+    pub fn announced_now(&self) -> Option<crate::Announcing<'_>> {
+        self.pending.as_ref()?.announcing(&self.state)
     }
 
     /// The pending decision as the engine asks it: of the player it is about, whoever answers it (CR 722).
@@ -1080,7 +1085,19 @@ impl Engine {
                 let events = crate::r304b_lost_priority::r304b_passed_on(&self.state, events);
                 self.fold_and_log(crate::tokens::without_departed_tokens(events))
             }
-            Processed::Ask { decision, proposed } => {
+            Processed::Ask {
+                mut decision,
+                proposed,
+            } => {
+                if let DecisionKind::ChooseReplacement(options) = &mut decision.kind {
+                    crate::replace_results::fill(
+                        &self.state,
+                        &proposed,
+                        &journal,
+                        decision.player,
+                        options,
+                    );
+                }
                 self.held = Some(Held { proposed, journal });
                 self.set_decision(Some(decision));
                 Ok(())

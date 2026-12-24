@@ -61,10 +61,10 @@ export interface DecisionSetup {
   id?: number
   /** The table to show instead of the fixture of `seats` seats. */
   fixture?: Fixture
+  /** What asks the decision, as the server names it. */
+  asking?: AskingView
   /** Where the layout starts, such as focus mode. */
   options?: TableOptions
-  /** What the server says about who asks. */
-  asking?: AskingView
 }
 
 /** Renders the table of `seats` seats facing any decision `kind` as decision `id`; every answer goes to a spy that accepts it. */

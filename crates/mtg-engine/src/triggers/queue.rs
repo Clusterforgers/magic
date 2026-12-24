@@ -5,6 +5,7 @@
 
 use std::sync::Arc;
 
+use mtg_cards::CardDefinition;
 use mtg_cards::ability::{Ability, Limit};
 use mtg_core::ids::{ObjectId, PlayerId};
 
@@ -88,11 +89,12 @@ impl PendingTrigger {
 
     /// What it does in the words of its card, the source by its name.
     fn effect(&self, state: &GameState) -> String {
-        let name = state
+        let card = state
             .source_object(self.trigger.source.id)
             .filter(|object| object.face_down().is_none())
-            .map_or("this permanent", |object| object.card().name.as_str());
-        effect_words(&self.rules, name)
+            .map(crate::object::GameObject::card);
+        let name = card.map_or("this permanent", |card| card.name.as_str());
+        effect_words(&self.rules, name, card)
     }
 
     /// The object whose event triggered it, while it lies where every player sees it.
@@ -174,13 +176,14 @@ fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: Run
 }
 
 /// What a triggered ability does in the words of its card, without the event it waits for: "You may pay {1}. If you
-/// do, draw a card." The whole text for any other ability; empty for one the card writer cannot word while a
-/// game waits.
-pub fn effect_words(rules: &Ability, name: &str) -> String {
-    let Some(text) = mtg_cards::compile::table_words(rules) else {
+/// do, draw a card." The whole text for any other ability. An ability the card writer cannot word while a
+/// game waits reads as `card` prints it; empty when neither has words.
+pub fn effect_words(rules: &Ability, name: &str, card: Option<&CardDefinition>) -> String {
+    let written = mtg_cards::compile::table_words(rules).map(|text| text.replace('~', name));
+    let printed = || Some(card?.printed_line(rules)?.text.clone());
+    let Some(text) = written.or_else(printed) else {
         return String::new();
     };
-    let text = text.replace('~', name);
     if matches!(rules, Ability::Triggered { .. }) {
         without_event(&text)
     } else {
@@ -805,7 +808,7 @@ mod tests {
 
     #[test]
     fn the_words_of_a_trigger_name_its_source_and_leave_out_the_event() {
-        let words = effect_words(&watching(2), "Alpha");
+        let words = effect_words(&watching(2), "Alpha", None);
         let whole = mtg_cards::compile::render_ability(&watching(2)).unwrap();
         assert!(!words.is_empty() && !words.starts_with("When"), "{words}");
         assert!(

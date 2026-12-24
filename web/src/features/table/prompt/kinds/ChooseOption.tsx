@@ -31,7 +31,7 @@ const FILTER_FROM = 12
  * choice made while a spell or ability is announced (the face or the way to cast it) has Undo, and Escape, to back out.
  */
 const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
-  const { answer } = usePrompt()
+  const { answer, asking } = usePrompt()
   const { home } = useDecisionHome()
   const seatName = useSeatNamer()
   const me = usePlay((state) => state.seat)
@@ -60,7 +60,7 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
     ),
   )
 
-  const sentence = optionSentence(askerWords(source?.name), options.text ?? '')
+  const sentence = optionSentence(askerWords(source?.name), asking?.question ?? options.text ?? '')
   return (
     <PromptLayout
       text={

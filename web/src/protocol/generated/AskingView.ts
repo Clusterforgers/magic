@@ -49,6 +49,16 @@ text?: string,
  */
 clause?: [number, number], 
 /**
+ * The question in the words of the card, what happens to what is chosen with it ("Destroy target artifact.");
+ * left out when the decision's own words say as much, and then the table shows those.
+ */
+question?: string, 
+/**
+ * The words of Yes for a question answered by yes or no: the verb of its clause ("Draw a card"); left out when the
+ * question opens with no verb.
+ */
+yes?: string, 
+/**
  * Whether the question is not in the words of the source (`YesNoOptions::foreign`): a rule of the game asks it,
  * such as a commander's return to the command zone (CR 903.9), or another object's effect does. Nothing of the
  * source's text is marked, here or by the table.

@@ -56,6 +56,7 @@ MTG_SERVER_URL=http://127.0.0.1:8301 pnpm --dir web dev --port 6401
 - A card is a corpus card's name, `"Forest*4"` for four; a permanent may be `{card, tapped, sick, counters: [["+1/+1", 2]], on: [seat, place]}`. A library left out is Forests.
 - `records` holds Scryfall records of cards the corpus lacks: each plays the draft of its name (`crates/mtg-cli/drafts`), as if a player had approved it.
 - `cargo test -p mtg-server --example dev_table` starts every named flow.
+- `cargo run -p mtg-protocol --example question_words -- lines` (or `-- games 6 330`) counts the lines and questions that are not in the card's words ([ui-audit-abilities.md](ui-audit-abilities.md#words-of-the-questions)).
 
 ## Game modes and tournaments
 

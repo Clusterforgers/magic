@@ -37,8 +37,8 @@ So the payment is the one step nearly every play has, and it takes two presses (
 | D | No way back but Cancel, which throws every answer away; nothing says what was chosen before | engine `Answer::Undo`, the panel |
 | E | How to cast is asked at the far side of the screen (about 1,000 px from the hand), while the abilities of the same card are asked at the card | `home.ts`; `AbilityChooser` |
 | F | A cost of nothing still asks for a payment | `running.rs`, `PayMana` |
-| G | The words of an ability or mode are missing: "Activated ability 1", "Mode 2" | `mtg-protocol/src/wording.rs` where the writer has no words |
-| H | The question says less than the card: "Choose 2 cards in your hand", "Choose up to 4 targets", "Choose target permanent" for a spell | `CardsOptions.text`, `TargetOptions.wording` |
+| G | The words of an ability or mode are missing: "Activated ability 1", "Mode 2" | `mtg-protocol/src/wording.rs` where the writer has no words (mended: the printed line stands, [Words of the questions](#words-of-the-questions)) |
+| H | The question says less than the card: "Choose 2 cards in your hand", "Choose up to 4 targets", "Choose target permanent" for a spell | `CardsOptions.text`, `TargetOptions.wording` (mended: `AskingView.question`) |
 | I | X and the times a cost is paid start at 0 and move by one | `CountedChoice.tsx` |
 | J | Targets, then their shares, are two questions with two Confirms | engine phases Targets and Division (mended: `TargetOptions.divide`, `TargetChoice::Shares`) |
 | K | A search lists every copy: 25 Forests for Cultivate; the bulk buttons are all disabled | `CardChoices.tsx`, `QuickSelect.tsx` (mended: `equalCards.ts`) |
@@ -46,6 +46,23 @@ So the payment is the one step nearly every play has, and it takes two presses (
 | M | The ability menu has no edges or numbers and covers the pass button and the card's neighbours | `AbilityChooser.tsx` |
 | N | On a phone the same sentence stands in the window and in the bar; the row for X is cut by the answers; the spotlight covers the search | `PromptLayout.tsx`, `CastSpotlight` |
 | O | A target window opens for more than twelve permanents and covers the table they lie on | `ChooseTargets`, `WINDOW_FROM` |
+
+## Words of the questions
+
+`cargo run -p mtg-protocol --example question_words -- lines` words every line and target question of the corpus cards and drafts; `-- games 6 330` plays seeded games and counts, by kind, the questions that say no more than that something is chosen, and those without `text` or `clause`. A card's own "Choose target creature." counts as such a question.
+
+| What | Asked | Generic without the card's words | Generic |
+|---|---|---|---|
+| Ability lines, corpus and drafts | 5,756 | 1,889 | 38 |
+| Mode lines | 1,209 | 243 | 9 |
+| Rules texts | 16,263 | 4,561 | 348 |
+| Target questions of every specification | 8,824 | all | 132 |
+| Target questions in games | 1,878 | 1,878 | 31 |
+| Yes or no in games | 182 | 77 | 7 |
+| Cards in games | 264 | 46 | 14 |
+| Modes in games | 83 | 34 | 0 |
+| Triggers to order in games | 51 | 24 | 21 |
+| Target questions without `text`, without `clause` | 1,878 | 707, 841 | 2, 3 |
 
 ## Flows, worst first
 

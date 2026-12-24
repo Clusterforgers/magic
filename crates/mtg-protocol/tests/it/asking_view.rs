@@ -298,13 +298,13 @@ fn the_steps_of_an_announcement_are_told_to_its_seat_and_the_table_only_that_it_
     for (n, steps) in told.into_iter().enumerate() {
         let engine = driver.engine();
         let decision = engine.decision().unwrap();
-        let own = AskingView::asked_by(engine, decision).unwrap();
+        let own = AskingView::in_game(engine, decision.player, decision).unwrap();
         assert_eq!(own.steps.len(), steps, "after {n} answers");
         let foreign = Decision {
             player: PlayerId(1),
             kind: decision.kind.clone(),
         };
-        let other = AskingView::asked_by(engine, &foreign);
+        let other = AskingView::in_game(engine, foreign.player, &foreign);
         assert!(other.is_none_or(|asking| asking.steps.is_empty()));
         let public = DecidingView::told(engine, decision);
         assert_eq!((public.seat, public.kind), (ME, DecisionName::Priority));
