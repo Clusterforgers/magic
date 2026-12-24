@@ -182,7 +182,7 @@ pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
 const LAST_LIFE: i32 = 3;
 const NEARLY_DEAD: i32 = 10;
 
-/// Whether a yes to `decision` pays life the seat cannot spare. A search weighs its own question; the ones after it
+/// Whether a yes to `decision` costs life the seat cannot spare and a no would keep. A search weighs its own question; the ones after it
 /// are answered here, so a yes to each of them would make every answer to the first look equally deadly.
 fn pays_the_last_life(engine: &Engine, decision: &Decision) -> bool {
     let seat = decision.player;
@@ -190,12 +190,14 @@ fn pays_the_last_life(engine: &Engine, decision: &Decision) -> bool {
     if life > NEARLY_DEAD {
         return false;
     }
-    let mut paid = engine.clone();
-    if crate::bot::apply_answer(&mut paid, decision, Answer::YesNo(YesNoChoice(true))).is_err() {
-        return false;
-    }
-    let left = Seen::new(paid.state(), seat).life(seat);
-    left < life && left <= LAST_LIFE
+    let left_after = |yes| {
+        let mut answered = engine.clone();
+        crate::bot::apply_answer(&mut answered, decision, Answer::YesNo(YesNoChoice(yes))).ok()?;
+        Some(Seen::new(answered.state(), seat).life(seat))
+    };
+    left_after(true).is_some_and(|left| {
+        left < life && left <= LAST_LIFE && left_after(false).is_some_and(|kept| left < kept)
+    })
 }
 
 /// The seat's answer to `decision` without a search: the heuristics above where they apply, an automatic payment,

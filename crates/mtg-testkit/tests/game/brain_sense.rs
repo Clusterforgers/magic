@@ -561,3 +561,37 @@ fn the_last_life_is_not_paid_for_cards(
     assert_eq!(asked, attackers, "each creature that hits asks once");
     assert!(driver.engine().state().player(pid(0)).unwrap().life() > 0);
 }
+
+/// A yes that saves life is no payment, though less life is left after it than before.
+#[rstest]
+fn damage_is_prevented_whenever_that_is_offered(
+    #[values(Level::Normal, Level::Hard)] level: Level,
+    #[values(2, 4, 9, 20)] life: i32,
+) {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(4, 1, Step::End)
+            .battlefield(0, [ready(card("Battletide Alchemist").unwrap())])
+            .battlefield(0, (0..2).map(|_| ready(swamp())))
+            .battlefield(1, [ready(card("Karma").unwrap())])
+            .library(0, (0..20).map(|_| swamp()))
+            .library(1, (0..20).map(|_| forest()))
+            .life(0, life),
+    )
+    .unwrap();
+    let mut bot = brain(level, 7, pid(0), false);
+    let mut asked = 0;
+    while driver.engine().state().turn().step() != Step::Main1 {
+        let decision = driver.decision().unwrap().clone();
+        let answer = if matches!(decision.kind, DecisionKind::YesNo(_)) {
+            asked += 1;
+            bot.choose(&decision, Some(driver.engine()))
+        } else {
+            Driver::passive_answer(&decision)
+        };
+        driver.answer(answer).unwrap();
+    }
+    assert_eq!(asked, 1);
+    let left = driver.engine().state().player(pid(0)).unwrap().life();
+    assert_eq!(left, life - 1, "one of the two damage is prevented");
+}
