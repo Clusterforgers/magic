@@ -36,7 +36,7 @@
                 "Continuous": {
                   "affected": { "Target": 0 },
                   "mods": [{ "SetPT": { "power": 3, "toughness": 3 } }, { "AddType": "Creature" }],
-                  "duration": "UntilEndOfTurn"
+                  "duration": "Forever"
                 }
               },
               {

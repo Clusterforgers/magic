@@ -3,7 +3,9 @@
 //! written as the sentence about the permanents and the sentence that extends it.
 
 use crate::ability::Ability;
+use crate::modify::Modification;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use mtg_core::card::CardType;
 
 /// Every zone of a game, as the selector of a static ability over all of them lists it.
 pub const EVERY_ZONE: [ZoneKind; 7] = [
@@ -84,6 +86,10 @@ pub(super) fn texts(ability: &Ability) -> Vec<String> {
         );
     }
     let noun = match rest.as_slice() {
+        // "Other creatures you control are ...": the spells and cards of the second sentence are other objects anyway.
+        [Pred::Type(kind), Pred::Other, Pred::ControlledBy(Ref::You)] => {
+            format!("{kind:?}").to_lowercase()
+        }
         [Pred::Type(kind), Pred::ControlledBy(Ref::You)]
         | [Pred::ControlledBy(Ref::You), Pred::Type(kind)] => format!("{kind:?}").to_lowercase(),
         _ => {
@@ -103,7 +109,21 @@ pub(super) fn texts(ability: &Ability) -> Vec<String> {
         defining: *defining,
         from: *from,
     };
-    let written = super::render::written_variants(&plain);
+    let mut written = super::render::written_variants(&plain);
+    if *mods == [Modification::AddAllCreatureTypes]
+        && condition.is_none()
+        && !*defining
+        && *from == ZoneKind::Battlefield
+    {
+        written.extend(match selector.0.as_slice() {
+            [
+                Pred::Type(CardType::Creature),
+                Pred::ControlledBy(Ref::You),
+                _,
+            ] => Some("Creatures you control are every creature type.".to_owned()),
+            _ => None,
+        });
+    }
     // "Lands you control and land cards you own that aren't on the battlefield are Deserts": a land is never a spell, so
     // the land cards outside the battlefield are every other zone.
     let lands: Vec<String> = written

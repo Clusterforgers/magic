@@ -16,7 +16,7 @@
               "Compare": {
                 "left": {
                   "Tally": {
-                    "event": { "KindActivated": "Any" },
+                    "event": "Activated",
                     "who": "You",
                     "filter": [{ "Type": "Artifact" }]
                   }

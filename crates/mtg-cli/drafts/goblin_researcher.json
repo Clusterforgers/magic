@@ -24,7 +24,7 @@
                           "left": {
                             "Tally": {
                               "event": "Attacked",
-                              "who": "EachPlayer",
+                              "who": "You",
                               "filter": [{ "Type": "Creature" }, "This"]
                             }
                           },

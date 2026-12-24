@@ -25,62 +25,62 @@ use rstest::rstest;
 use crate::fb27_reported::draft;
 
 /// The definition of the draft or card `slug` with no fallback to the table: a resolution that fails fails the test.
-fn strict(slug: &str) -> Arc<CardDefinition> {
+pub fn strict(slug: &str) -> Arc<CardDefinition> {
     let mut definition = (*draft(slug)).clone();
     definition.read = false;
     Arc::new(definition)
 }
 
-fn pid(seat: usize) -> PlayerId {
+pub fn pid(seat: usize) -> PlayerId {
     PlayerId::from_index(seat)
 }
 
 /// The cards named `name` in `zone`.
-fn all(driver: &Driver, zone: Zone, name: &str) -> Vec<ObjectId> {
+pub fn all(driver: &Driver, zone: Zone, name: &str) -> Vec<ObjectId> {
     let state = driver.state();
     let ids = state.zone(zone).iter().copied();
     ids.filter(|id| state.object(*id).unwrap().card().name == name)
         .collect()
 }
 
-fn named(driver: &Driver, zone: Zone, name: &str) -> usize {
+pub fn named(driver: &Driver, zone: Zone, name: &str) -> usize {
     all(driver, zone, name).len()
 }
 
 /// How many permanents named `name` the seat controls.
-fn held(driver: &Driver, seat: usize, name: &str) -> usize {
+pub fn held(driver: &Driver, seat: usize, name: &str) -> usize {
     all(driver, Zone::Battlefield, name)
         .into_iter()
         .filter(|id| controller_of(driver.state(), *id) == Some(pid(seat)))
         .count()
 }
 
-fn life(driver: &Driver, seat: usize) -> i32 {
+pub fn life(driver: &Driver, seat: usize) -> i32 {
     driver.state().player(pid(seat)).unwrap().life()
 }
 
-fn hand(driver: &Driver, seat: usize) -> usize {
+pub fn hand(driver: &Driver, seat: usize) -> usize {
     driver.state().zone(Zone::Hand(pid(seat))).len()
 }
 
-fn counters(driver: &Driver, name: &str, kind: &CounterKind) -> u32 {
+pub fn counters(driver: &Driver, name: &str, kind: &CounterKind) -> u32 {
     let id = driver.id_of(name).unwrap();
     let object = driver.state().object(id).unwrap();
     object.permanent().map_or(0, |held| held.counters_of(kind))
 }
 
-fn tapped(driver: &Driver, id: ObjectId) -> bool {
+pub fn tapped(driver: &Driver, id: ObjectId) -> bool {
     let object = driver.state().object(id).unwrap();
     object.permanent().unwrap().tapped()
 }
 
 /// A 2/2 for {2}.
-fn bear() -> Arc<CardDefinition> {
+pub fn bear() -> Arc<CardDefinition> {
     creature("Bear", 2, &[], 2, 2)
 }
 
 /// A free instant with these steps, as JSON.
-fn spell(name: &str, effects: &str) -> Arc<CardDefinition> {
+pub fn spell(name: &str, effects: &str) -> Arc<CardDefinition> {
     let ability: Ability =
         serde_json::from_str(&format!(r#"{{"Spell":{{"effects":[{effects}]}}}}"#)).unwrap();
     Arc::new(
@@ -91,7 +91,7 @@ fn spell(name: &str, effects: &str) -> Arc<CardDefinition> {
     )
 }
 
-fn artifact(name: &str) -> Arc<CardDefinition> {
+pub fn artifact(name: &str) -> Arc<CardDefinition> {
     Arc::new(
         CardDefinition::new(name)
             .with_type(CardType::Artifact)
@@ -99,7 +99,7 @@ fn artifact(name: &str) -> Arc<CardDefinition> {
     )
 }
 
-fn lands(
+pub fn lands(
     count: usize,
     land: fn() -> Arc<CardDefinition>,
 ) -> Vec<mtg_engine::setup::PresetPermanent> {
@@ -107,7 +107,7 @@ fn lands(
 }
 
 /// A scenario of `seats` at seat 0's first main phase, with eight Islands in every library.
-fn table(seats: usize) -> Scenario {
+pub fn table(seats: usize) -> Scenario {
     let mut scenario = Scenario::new(seats).at(1, 0, Step::Main1);
     for seat in 0..seats {
         scenario = scenario.library(seat, (0..8).map(|_| island()).collect::<Vec<_>>());
@@ -117,7 +117,7 @@ fn table(seats: usize) -> Scenario {
 
 /// Answers until the stack is empty at a priority: `other` first, else yes, the first legal targets, the fewest cards
 /// but at least one, and the first option.
-fn run_with(
+pub fn run_with(
     driver: &mut Driver,
     mut other: impl FnMut(&Driver, &DecisionKind) -> Option<Answer>,
 ) -> Result<Vec<Event>, ScriptError> {
@@ -144,7 +144,7 @@ fn run_with(
     panic!("the scenario did not settle at {:?}", driver.decision());
 }
 
-fn run(driver: &mut Driver) -> Result<Vec<Event>, ScriptError> {
+pub fn run(driver: &mut Driver) -> Result<Vec<Event>, ScriptError> {
     run_with(driver, |_, _| None)
 }
 

@@ -30,6 +30,7 @@
                     "Count": [
                       { "Type": "Creature" },
                       "Attacking",
+                      { "ControlledBy": "You" },
                       { "HasAttached": [{ "Subtype": "Equipment" }] }
                     ]
                   }

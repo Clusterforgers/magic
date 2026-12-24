@@ -6,6 +6,7 @@ mod automatic;
 mod c11i_propose_local;
 mod check_rules;
 mod choice_times;
+mod clread6_judged;
 mod commands;
 mod common;
 mod compile;

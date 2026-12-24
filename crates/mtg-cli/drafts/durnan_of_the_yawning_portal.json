@@ -25,7 +25,7 @@
                   "as": "kept"
                 }
               },
-              { "Exile": { "what": { "Bound": "kept" } } },
+              { "Exile": { "what": { "Bound": "kept" }, "as": "gone" } },
               {
                 "Move": {
                   "what": { "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }] },
@@ -34,7 +34,7 @@
               },
               {
                 "Rule": {
-                  "rule": { "MayCast": { "from": "Exile", "only": { "Bound": "kept" } } },
+                  "rule": { "MayCast": { "from": "Exile", "only": { "Bound": "gone" } } },
                   "duration": "Forever"
                 }
               }

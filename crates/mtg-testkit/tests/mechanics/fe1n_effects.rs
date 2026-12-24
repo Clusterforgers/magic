@@ -219,7 +219,8 @@ const PILES: &str = r#"[
     {"SeparatePiles":{"what":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"chooser":"Opponents","as":"keep","rest_as":"lose"}},
     {"Destroy":{"what":{"Bound":"lose"}}}]"#;
 
-/// Answers the piles: the first pile holds `first`, and the chooser takes pile `pick` (0 or 1).
+/// Answers the piles: the first pile holds `first`, the controller has the last of several opponents choose, and the
+/// chooser takes pile `pick` (0 or 1).
 fn separate(
     driver: &mut Driver,
     first: &[&str],
@@ -237,6 +238,12 @@ fn separate(
                     .map(|n| driver.id_of(n))
                     .collect::<Result<_, _>>()?;
                 driver.answer(Answer::ChooseCards(CardsChoice(ids)))?;
+            }
+            // Only a table of three or more asks the controller which opponent chooses.
+            DecisionKind::ChooseOption(options) if decision.player.index() == 0 => {
+                assert_eq!(options.options.len(), driver.state().players().len() - 1);
+                let last = options.options.len() - 1;
+                driver.answer(Answer::ChooseOption(OptionChoice(last)))?;
             }
             DecisionKind::ChooseOption(_) => {
                 seats.1 = decision.player.index();
@@ -278,7 +285,11 @@ fn a_pile_is_separated_by_one_player_and_chosen_by_another(
     )?;
     let (separator, chooser) = separate(&mut driver, first, pick)?;
     assert_eq!(separator, 0, "the controller separates");
-    assert_eq!(chooser, 1, "the first opponent chooses");
+    assert_eq!(
+        chooser,
+        seats - 1,
+        "the opponent the controller named chooses"
+    );
     let mut left = names(driver.state(), Zone::Battlefield);
     left.sort();
     assert_eq!(

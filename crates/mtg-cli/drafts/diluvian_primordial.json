@@ -26,18 +26,26 @@
               }
             ],
             "effects": [
-              { "CastFromZone": { "what": { "Target": 0 }, "free": true, "as": "cast" } },
               {
-                "Shield": {
-                  "when": {
-                    "ZoneChange": {
-                      "what": [{ "Is": { "Bound": "cast" } }],
-                      "from": "Stack",
-                      "to": "Graveyard"
+                "RepeatEach": {
+                  "over": { "Target": 0 },
+                  "as": "one",
+                  "effects": [
+                    { "CastFromZone": { "what": { "Bound": "one" }, "free": true, "as": "cast" } },
+                    {
+                      "Shield": {
+                        "when": {
+                          "ZoneChange": {
+                            "what": [{ "Is": { "Bound": "cast" } }],
+                            "from": "Stack",
+                            "to": "Graveyard"
+                          }
+                        },
+                        "by": { "MoveTo": "Exile" },
+                        "duration": "Forever"
+                      }
                     }
-                  },
-                  "by": { "MoveTo": "Exile" },
-                  "duration": "Forever"
+                  ]
                 }
               }
             ]

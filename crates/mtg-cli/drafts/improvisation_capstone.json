@@ -32,7 +32,7 @@
                   "at_least_once": true
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "exiled" }, "free": true } }
+              { "P160CastWithin": { "from": { "Bound": "exiled" }, "free": true } }
             ]
           }
         },

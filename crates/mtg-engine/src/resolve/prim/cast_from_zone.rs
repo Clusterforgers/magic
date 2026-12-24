@@ -1,6 +1,7 @@
 //! `Effect::CastFromZone`: a player may cast a card as part of a resolution (CR 608.2g), or play it (CR 305.1, 702.75a).
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::Ref;
 use mtg_cards::value::CastWay;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -16,6 +17,24 @@ use crate::priority::may_play_land_while_resolving;
 use crate::resolve::{Cast, Cx, Next, ResolveError, Run};
 use crate::ways;
 use crate::wording;
+
+/// The cards `what` names that are there, and those a name held before a step exiled them, as the cards they became in
+/// exile ("exile that card. You may cast it"; CR 400.7).
+fn named_cards<'a>(cx: &Cx<'a>, what: &Ref) -> Result<Vec<&'a GameObject>, ResolveError> {
+    let mut found = cx.scope.live_objects(what)?;
+    if matches!(what, Ref::Bound(_)) {
+        let exiled = Ref::Arrived {
+            of: Box::new(what.clone()),
+            zone: mtg_cards::refs::ZoneKind::Exile,
+        };
+        for card in cx.scope.live_objects(&exiled)? {
+            if !found.iter().any(|seen| seen.id() == card.id()) {
+                found.push(card);
+            }
+        }
+    }
+    Ok(found)
+}
 
 /// The player the effect names is asked whether to cast the card, unless nothing lets them: a card that is not where it
 /// was named, a land (unless the effect plays it), a card with no mana cost to pay (when it is not cast free), a spell
@@ -71,7 +90,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let offered = |card: &&GameObject| r6082g_offered(cx, player, effect, card);
     match (next, after) {
         (None, _) => {
-            let card = cx.scope.live_objects(what)?.into_iter().find(offered);
+            let card = named_cards(cx, what)?.into_iter().find(offered);
             Ok(card.map_or_else(
                 || c11b_cast_done(cx, effect, false),
                 |card| {
@@ -100,7 +119,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             Ok(c11b_cast_done(cx, effect, false))
         }
         (Some((who, Choice::YesNo(true))), None) if *who == player => {
-            let found = cx.scope.live_objects(what)?.into_iter().find(offered);
+            let found = named_cards(cx, what)?.into_iter().find(offered);
             let Some(card) = found else {
                 if sure {
                     return Ok(c11b_cast_done(cx, effect, false));
@@ -147,9 +166,7 @@ fn one_of_several(
     let mut answers = cx.journal().iter();
     match (answers.next(), answers.next()) {
         (None, _) if !*must && !super::repeat_each::r6082g_picked(cx) => {
-            let from: Vec<ObjectId> = cx
-                .scope
-                .live_objects(what)?
+            let from: Vec<ObjectId> = named_cards(cx, what)?
                 .into_iter()
                 .filter(|card| r6082g_offered(cx, player, effect, card))
                 .map(GameObject::id)

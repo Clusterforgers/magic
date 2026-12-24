@@ -44,7 +44,24 @@ impl Scope<'_> {
         reference: ObjectRef,
         seen: &Seen<'_>,
     ) -> Result<bool, ResolveError> {
-        // The objects a share names are read with the tested object as `Ref::Candidate`: "a card in its controller's graveyard".
+        // `Ref::Candidate` alone names the object an enclosing `Pred::Test` judges ("two cards that share a color").
+        if self.candidate.get().is_some()
+            && matches!(
+                pred,
+                Pred::SharesName(Ref::Candidate)
+                    | Pred::SharesType(Ref::Candidate)
+                    | Pred::SharesColor(Ref::Candidate)
+                    | Pred::SharesManaValue(Ref::Candidate)
+                    | Pred::SharesTypeOf {
+                        with: Ref::Candidate,
+                        ..
+                    }
+            )
+        {
+            return self.g9a_w6d_pred(pred, seen);
+        }
+        // Else the objects a share names are read with the tested object as `Ref::Candidate`: "a card in its controller's
+        // graveyard".
         let before = self.candidate.replace(Some(reference));
         let held = self.g9a_w6d_pred(pred, seen);
         self.candidate.set(before);

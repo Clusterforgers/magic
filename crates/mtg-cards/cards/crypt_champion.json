@@ -41,8 +41,14 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "if": { "Not": { "ManaSpent": "Red" } },
-            "effects": [{ "Sacrifice": { "filter": ["This"] } }]
+            "effects": [
+              {
+                "If": {
+                  "condition": { "Not": { "ManaSpent": "Red" } },
+                  "then": [{ "Sacrifice": { "filter": ["This"] } }]
+                }
+              }
+            ]
           }
         }
       ]

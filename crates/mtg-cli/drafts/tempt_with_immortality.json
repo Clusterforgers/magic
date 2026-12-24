@@ -38,7 +38,7 @@
                         "as": "theirs"
                       }
                     },
-                    { "Move": { "what": { "Bound": "theirs" }, "to": { "Battlefield": {} } } },
+                    { "Bind": { "what": { "Bound": "theirs" }, "as": "offered", "adds": true } },
                     {
                       "If": {
                         "condition": {
@@ -57,6 +57,7 @@
                   ]
                 }
               },
+              { "Move": { "what": { "Bound": "offered" }, "to": { "Battlefield": {} } } },
               {
                 "RepeatEach": {
                   "over": { "Bound": "accepted" },

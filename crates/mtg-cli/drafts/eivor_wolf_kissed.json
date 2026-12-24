@@ -28,7 +28,6 @@
                   "as": "picked2"
                 }
               },
-              { "Move": { "what": { "Bound": "picked2" }, "to": { "Battlefield": {} } } },
               {
                 "Choose": {
                   "from": {
@@ -36,14 +35,30 @@
                       { "Type": "Land" },
                       { "OwnedBy": "You" },
                       { "Is": { "Bound": "milled" } },
-                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] }
+                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] },
+                      { "Not": { "Is": { "Bound": "picked2" } } }
                     ]
                   },
                   "count": { "min": 0, "max": 1 },
                   "as": "picked3"
                 }
               },
-              { "Move": { "what": { "Bound": "picked3" }, "to": { "Battlefield": {} } } }
+              {
+                "Move": {
+                  "what": {
+                    "Each": [
+                      {
+                        "AnyOf": [
+                          { "Is": { "Bound": "picked2" } },
+                          { "Is": { "Bound": "picked3" } }
+                        ]
+                      },
+                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] }
+                    ]
+                  },
+                  "to": { "Battlefield": {} }
+                }
+              }
             ]
           }
         }

@@ -1673,8 +1673,23 @@ impl<'a> Walker<'a> {
             Amount::R110MostDamageToOne => self.uses("Amount", "R110MostDamageToOne"),
             Amount::R110RemovedThisWay(_) => self.uses("Amount", "R110RemovedThisWay"),
             Amount::R119PutThisWay(_) => self.uses("Amount", "R119PutThisWay"),
-            Amount::Tally { who, filter, .. } => {
+            Amount::Tally { who, filter, event } => {
                 self.player_amount("Tally", who);
+                // The turn's log keeps an activation under its own kind, never under a group of kinds.
+                if matches!(
+                    event,
+                    crate::value::TallyEvent::KindActivated(
+                        crate::ability::ActivationKind::Any
+                            | crate::ability::ActivationKind::AnyButLoyalty
+                            | crate::ability::ActivationKind::Every
+                            | crate::ability::ActivationKind::TapCost
+                            | crate::ability::ActivationKind::Mana
+                    )
+                ) {
+                    self.problem(
+                        "an activation is counted under its own kind; `Activated` counts them all",
+                    );
+                }
                 self.at("filter", |w| w.selector(filter));
             }
             Amount::R374AtMost(inner, _) => {

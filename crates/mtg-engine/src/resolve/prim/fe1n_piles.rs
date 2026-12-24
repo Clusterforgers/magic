@@ -1,8 +1,10 @@
 //! `Effect::SeparatePiles`: a player separates objects into two piles (CR 700.3) and another chooses one of them.
 
 use mtg_cards::effect::{Effect, FaceDownPiles};
+use mtg_cards::refs::Ref;
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use super::an_opponent::one_chooser;
 use super::wrong_effect;
 use crate::choose::{ChoiceOption, Questions, Stop, Target};
 use crate::library::Revealed;
@@ -32,7 +34,7 @@ fn describe(state: &GameState, pile: &[ObjectId], face_down: bool) -> String {
 }
 
 /// The first player `who` names who is in the game.
-fn player_of(cx: &Cx<'_>, who: &mtg_cards::refs::Ref) -> Result<Option<PlayerId>, ResolveError> {
+fn player_of(cx: &Cx<'_>, who: &Ref) -> Result<Option<PlayerId>, ResolveError> {
     Ok(cx
         .scope
         .players(who)?
@@ -51,13 +53,14 @@ struct Piles {
 }
 
 /// The separator picks the cards of the first pile, the face-down one when one is, and the rest make the second; the
-/// chooser then picks a pile.
+/// chooser then picks a pile. Nobody left to choose leaves both piles unmade.
 fn walk(
     cx: &Cx<'_>,
-    (separator, chooser): (PlayerId, PlayerId),
+    separator: PlayerId,
+    chooser: &Ref,
     objects: &[crate::object::ObjectRef],
     face_down: FaceDownPiles,
-) -> Result<Piles, Stop> {
+) -> Result<Option<Piles>, Stop> {
     let ids: Vec<ObjectId> = objects.iter().map(|object| object.id).collect();
     let mut questions = Questions::new(cx);
     let first = questions.cards(
@@ -82,6 +85,9 @@ fn walk(
         .copied()
         .filter(|id| !first.contains(id))
         .collect();
+    let Some(chooser) = one_chooser(cx, &mut questions, chooser)? else {
+        return Ok(None);
+    };
     let state = cx.state();
     let options = vec![
         ChoiceOption::Label(format!(
@@ -107,7 +113,7 @@ fn walk(
     } else {
         (&second, &first)
     };
-    Ok(Piles {
+    Ok(Some(Piles {
         chosen: split(chosen),
         rest: split(rest),
         face_up: if face_down == FaceDownPiles::One {
@@ -115,11 +121,11 @@ fn walk(
         } else {
             Vec::new()
         },
-    })
+    }))
 }
 
-/// The objects `what` names are separated by the first player `who` names, and the first player `chooser` names takes a
-/// pile: that pile is bound as `chosen_as` and the other as `rest_as`. Nothing to separate, or nobody to separate or to
+/// The objects `what` names are separated by the first player `who` names, and the player `chooser` names (one opponent
+/// of the controller's choice for `Ref::Opponents`) takes a pile: that pile is bound as `chosen_as` and the other as `rest_as`. Nothing to separate, or nobody to separate or to
 /// choose, binds both names to nothing. The face-up pile beside a face-down one is shown to every player.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::SeparatePiles {
@@ -134,12 +140,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Err(wrong_effect("SeparatePiles"));
     };
     let objects = cx.scope.objects(what)?;
-    let people = (player_of(cx, who)?, player_of(cx, chooser)?);
+    let somebody_chooses = player_of(cx, chooser)?.is_some();
     let mut events = Vec::new();
-    let piles = match people {
-        (Some(separator), Some(chooser)) if !objects.is_empty() => {
-            match walk(cx, (separator, chooser), &objects, *face_down) {
-                Ok(piles) => {
+    let piles = match player_of(cx, who)? {
+        Some(separator) if somebody_chooses && !objects.is_empty() => {
+            match walk(cx, separator, chooser, &objects, *face_down) {
+                Ok(None) => (Vec::new(), Vec::new()),
+                Ok(Some(piles)) => {
                     events.push(crate::events::Event::R112Grouped {
                         object: cx.resolving.object,
                     });

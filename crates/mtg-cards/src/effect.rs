@@ -719,7 +719,9 @@ pub enum Effect {
         #[serde(rename = "as")]
         bind: String,
     },
-    /// The player chooses some of a bound set and binds the choice (and optionally the rest).
+    /// The player chooses some of a bound set and binds the choice (and optionally the rest). Several players named each
+    /// choose, but `Opponents` choosing from one set (no `Ref::Chooser` in `from`) is "an opponent": the controller picks
+    /// which one chooses.
     Choose {
         /// Who chooses.
         #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
@@ -2242,7 +2244,7 @@ pub enum Effect {
         ask: Option<Ref>,
     },
     /// `who` separates the objects `what` names into two piles (CR 700.3), then `chooser` chooses one pile: that pile is
-    /// bound as `chosen_as`, the other as `rest_as`.
+    /// bound as `chosen_as`, the other as `rest_as`. `Opponents` as the chooser is one opponent the controller picks.
     SeparatePiles {
         /// Who separates the objects.
         #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
@@ -2533,8 +2535,9 @@ pub enum Effect {
         /// The second option, after "or".
         second: Vec<Effect>,
     },
-    /// `who` chooses one of the lists as the effect resolves and only that one is done ("choose one of three ways"); the
-    /// first of several players named who is still in the game chooses, and the chooser is the controller by default. The
+    /// `who` chooses one of the lists as the effect resolves and only that one is done ("choose one of three ways"); one
+    /// opponent the controller picks for `Opponents`, else the first player named who is still in the game; the controller
+    /// by default. The
     /// choice is public, and an unanswered question takes the first option.
     OneOf {
         /// Who chooses.

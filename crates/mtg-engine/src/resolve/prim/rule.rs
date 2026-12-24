@@ -123,11 +123,42 @@ fn fixed_choices(scope: &Scope<'_>, rule: &GameRule) -> GameRule {
     let Ok(mut value) = serde_json::to_value(rule) else {
         return rule.clone();
     };
-    let chosen = fix(scope, &mut value);
+    let mut chosen = fix(scope, &mut value);
+    if matches!(rule, GameRule::PlayersHave { .. }) {
+        chosen |= fix_named_player(scope, &mut value);
+    }
     if !en1_fix_compared(scope, &mut value) && !chosen {
         return rule.clone();
     }
     serde_json::from_value(value).unwrap_or_else(|_| rule.clone())
+}
+
+/// Writes in the one player a quality of a player's keyword names by this resolution ("you gain protection from that
+/// player"), as a fixed seat: the keyword is read after the resolution is over.
+fn fix_named_player(scope: &Scope<'_>, value: &mut Value) -> bool {
+    match value {
+        Value::Object(fields) => {
+            if let Some(named) = fields.get("ControlledBy")
+                && (named.get("Bound").is_some() || named.get("Target").is_some())
+                && let Ok(named) = serde_json::from_value::<mtg_cards::refs::Ref>(named.clone())
+                && let Ok([player]) = scope.players(&named).as_deref()
+                && let Some(seat) = super::continuous::r110_seat_of(*player)
+            {
+                fields.insert(
+                    "ControlledBy".to_owned(),
+                    serde_json::json!({ "R110Seat": seat }),
+                );
+                return true;
+            }
+            fields
+                .values_mut()
+                .fold(false, |any, inner| fix_named_player(scope, inner) | any)
+        }
+        Value::Array(items) => items
+            .iter_mut()
+            .fold(false, |any, item| fix_named_player(scope, item) | any),
+        _ => false,
+    }
 }
 
 /// Writes in the number a quality compares with when an object of this resolution has it ("spells with the same mana value

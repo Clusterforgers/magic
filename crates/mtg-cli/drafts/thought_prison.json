@@ -32,8 +32,8 @@
                         "as": "card"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "card" } } },
-                    { "Remember": { "what": { "Bound": "card" }, "slot": "imprint" } }
+                    { "Exile": { "what": { "Bound": "card" }, "as": "gone" } },
+                    { "Remember": { "what": { "Bound": "gone" }, "slot": "imprint" } }
                   ]
                 }
               }
