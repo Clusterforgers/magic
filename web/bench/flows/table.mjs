@@ -35,7 +35,7 @@ const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
-/** The commit from which a payment taps a land with an ability of its own after the others. */
+/** The commit from which a payment taps a land with an ability of its own last and a line names the whole cost. */
 const SPARED = '092e4c537'
 
 const FLOWS = [
@@ -340,7 +340,13 @@ const FLOWS = [
       {
         name: 'a press on the cost answers',
         since: '6418f6236',
+        until: SPARED,
         steps: ['hand Burst Lightning', 'row Kicker', 'card Serra Angel @1', 'button Confirm*', 'pass'],
+      },
+      {
+        name: 'the line names the whole cost',
+        since: SPARED,
+        steps: ['hand Burst Lightning', 'row With kicker', 'card Serra Angel @1', 'button Confirm*', 'pass'],
       },
     ],
     fewest: { clicks: 3, questions: 3 },

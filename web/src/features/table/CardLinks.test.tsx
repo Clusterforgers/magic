@@ -110,7 +110,7 @@ describe('attachments', () => {
       card({ id: 902, name: 'Bonesplitter', types: ['Artifact'] }),
     ])
     const cues = [...container.querySelectorAll('[data-slot="card-grant"]')].map((c) => c.textContent)
-    expect(cues).toEqual(['Pacifism', 'Bonesplitt.'])
+    expect(cues).toEqual(['Pacifism', 'Bonesplitter'])
     expect(screen.getByRole('button').getAttribute('aria-label')).toMatch(
       /Pacifism attached, Bonesplitter attached/,
     )

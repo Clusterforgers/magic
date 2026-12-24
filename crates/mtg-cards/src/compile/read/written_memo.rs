@@ -112,14 +112,16 @@ impl Drop for Unbound {
     }
 }
 
-/// The work of an ability written anew, and of each wording that gives, beside a wording a writer walks to reword it.
-const WRITE_WORK: usize = 16;
+/// The work of an ability written anew for each byte of its data, in `written` and again in `whole`, beside a wording a
+/// writer walks to reword it: every writer reads the data, so its size tells the time a write takes.
+const BYTE_WORK: usize = 6;
 
-/// The wordings compared for one unit of work.
-const PASS_WORK: usize = 1024;
+/// The pairs of wordings compared for one unit of work.
+const PASS_WORK: usize = 3072;
 
-/// `write()`, or `None` when it takes more than `most` work: `WRITE_WORK` for each ability written anew and for each
-/// wording that gives, and one for each wording a writer walks to say it another way. The work hangs on the ability alone, so every machine words the same abilities.
+/// `write()`, or `None` when it takes more than `most` work: `BYTE_WORK` for each byte of an ability written anew, and
+/// one for each wording a writer walks to say it another way. The work hangs on the ability alone, so every machine
+/// words the same abilities.
 pub(super) fn bounded<T>(most: usize, write: impl FnOnce() -> T) -> Option<T> {
     let _unbound = Unbound(LEFT.replace(Some(most)));
     let t0 = std::time::Instant::now();
@@ -140,16 +142,18 @@ fn spent() -> bool {
     LEFT.get() == Some(0)
 }
 
-/// Takes the work of one ability written anew, whose data is `size` bytes, into `wordings` from what is left.
-fn charge(size: usize, wordings: usize) {
-    take((wordings + 1) * WRITE_WORK + size / 4);
+/// Takes the work of one ability written anew, whose data is `size` bytes, from what is left; `false` when nothing is,
+/// and the ability is not written.
+fn charge(size: usize) -> bool {
+    take(size * BYTE_WORK);
+    !spent()
 }
 
 /// Takes the work of some writers that read all of `texts`, some of them once for each of the others, from what is left;
 /// empties the list when nothing is, for the bounded write gives none.
 pub(super) fn pass(texts: &mut Vec<String>) {
     let long = texts.len();
-    take(long + long * long / PASS_WORK);
+    take(long / 16 + long * long / PASS_WORK);
     if spent() {
         texts.clear();
     }
@@ -184,7 +188,7 @@ fn plainly<T: Clone>(
         return found;
     }
     let before = TABLE.with_borrow(|table| table.asked);
-    take(WRITE_WORK / 4);
+    take(1);
     let texts = write();
     TABLE.with_borrow_mut(|table| {
         if table.asked == before {
@@ -232,7 +236,7 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
         take(1 + found.len());
         return found;
     }
-    if spent() {
+    if !charge(size) {
         return Vec::new();
     }
     let outer = TABLE.with_borrow_mut(|table| {
@@ -249,7 +253,6 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
     });
     let leave = Leave;
     let texts = write(ability);
-    charge(size, texts.len());
     TABLE.with_borrow_mut(|table| {
         let local = table.local;
         table.local = outer || local;
@@ -302,7 +305,7 @@ pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<Strin
         take(1 + found.len());
         return found;
     }
-    if spent() {
+    if !charge(size) {
         return Vec::new();
     }
     let outer = TABLE.with_borrow_mut(|table| {
@@ -316,7 +319,6 @@ pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<Strin
     });
     let leave = LeaveWhole;
     let texts = write(ability);
-    charge(size, texts.len());
     TABLE.with_borrow_mut(|table| {
         let local = table.local;
         table.local = outer || local;

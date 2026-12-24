@@ -428,8 +428,9 @@ export const SeatPanel = memo(function SeatPanel({
             >
               {hand}
               {oneRow ? grave : library}
-              {/* A team's badge needs the room of the clock and the blessing: they go to the rows under the name. */}
-              {badged ? null : timers}
+              {/* A team's badge needs the room of the clock and the blessing: they go to the rows under the name. The
+                  clock does too in a two-line pod, whose name would be cut to a letter. */}
+              {badged || oneRow ? null : timers}
             </div>
             <AttackBadges seat={seat} />
             <SeatForecast seat={seat} />
@@ -473,6 +474,7 @@ export const SeatPanel = memo(function SeatPanel({
                 (a phone, whose lands show it, keeps the chip). */}
             {lands}
             <UntappedSources seat={seat} dense className="flex-nowrap @min-[21rem]:gap-x-1 max-sm:hidden" />
+            {timers}
             <div role="group" aria-label={`${owner}'s zones`} className="flex items-center gap-1">
               {library}
               {zones}
@@ -482,7 +484,6 @@ export const SeatPanel = memo(function SeatPanel({
               {marksOfSeat}
             </div>
             {rest}
-            {badged ? timers : null}
           </div>
         ) : (
           <>

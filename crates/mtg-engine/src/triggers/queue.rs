@@ -194,28 +194,10 @@ pub fn effect_words(rules: &Ability, name: &str, card: Option<&CardDefinition>) 
 /// The text of a triggered ability without the event it waits for, its first letter a capital; the whole text when no
 /// event can be told from the effect.
 fn without_event(text: &str) -> String {
-    // The event ends at the first comma that is no part of a list ("creatures, planeswalkers, or battles"): one
-    // before "or" or "and", or before an item of a word or two that such a comma follows.
-    let joins = |rest: &str| rest.starts_with("or ") || rest.starts_with("and ");
-    let mut from = 0;
-    let effect = loop {
-        let Some(at) = text[from..].find(", ").map(|at| at + from) else {
-            break None;
-        };
-        let rest = &text[at + 2..];
-        let item = rest.find(", ").is_some_and(|next| {
-            joins(&rest[next + 2..]) && rest[..next].split_whitespace().count() <= 2
-        });
-        if joins(rest) || item {
-            from = at + 2;
-            continue;
-        }
-        break Some(rest);
-    };
-    let Some(effect) = effect.filter(|effect| !effect.is_empty()) else {
+    let Some(at) = mtg_cards::printed_lines::effect_start(text) else {
         return text.to_owned();
     };
-    let mut effect = effect.to_owned();
+    let mut effect = text[at..].to_owned();
     if let Some(first) = effect.get_mut(..1) {
         first.make_ascii_uppercase();
     }
