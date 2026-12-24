@@ -15,8 +15,7 @@
                   { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
                   "Spell",
                   { "ControlledBy": "You" },
-                  "SingleTarget",
-                  { "Targeting": [{ "Type": "Creature" }] }
+                  { "R114TargetsOnlyOne": [{ "Type": "Creature" }] }
                 ],
                 "to": { "Each": [{ "Type": "Creature" }, { "TargetedBy": "Dealer" }] }
               }

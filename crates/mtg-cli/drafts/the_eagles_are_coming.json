@@ -27,6 +27,7 @@
             ],
             "effects": [
               { "Move": { "what": { "Target": 0 }, "to": "Hand", "as": "moved" } },
+              { "Let": { "as": "returned", "amount": { "Bound": "moved~moved" } } },
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "Upkeep" } },
@@ -45,21 +46,7 @@
                             "abilities": [{ "Keyword": "Flying" }]
                           }
                         },
-                        "count": {
-                          "Count": [
-                            { "Is": { "Bound": "moved" } },
-                            {
-                              "AnyOf": [
-                                { "In": "Battlefield" },
-                                { "In": "Hand" },
-                                { "In": "Library" },
-                                { "In": "Graveyard" },
-                                { "In": "Exile" },
-                                { "In": "Stack" }
-                              ]
-                            }
-                          ]
-                        }
+                        "count": { "Bound": "returned" }
                       }
                     }
                   ]

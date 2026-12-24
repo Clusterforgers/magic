@@ -11,9 +11,11 @@
         {
           "Triggered": {
             "when": {
-              "DealsDamage": {
-                "source": [],
-                "to": { "Each": [{ "Subtype": "Dinosaur" }, { "ControlledBy": "You" }] }
+              "Batch": {
+                "DealsDamage": {
+                  "source": [],
+                  "to": { "Each": [{ "Subtype": "Dinosaur" }, { "ControlledBy": "You" }] }
+                }
               }
             },
             "targets": [

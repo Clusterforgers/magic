@@ -19,7 +19,7 @@
                   "as": "chosen"
                 }
               },
-              { "Reveal": { "what": { "Bound": "chosen" } } },
+              { "LookAtHand": { "of": { "Target": 0 }, "only": { "Bound": "chosen" } } },
               { "CastFromZone": { "what": { "Bound": "chosen" }, "free": true } }
             ]
           }

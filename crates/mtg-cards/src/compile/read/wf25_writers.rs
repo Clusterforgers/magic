@@ -256,9 +256,11 @@ fn wf25_removed_wordings(
 fn as_itself(ability: &Ability) -> Option<(Ability, Vec<&'static str>, bool)> {
     let mut value = value_of(ability)?;
     let body = value.get_mut("Triggered")?;
-    // The objects of a batch are "those creatures", one object only where the batch is about the attached permanent.
+    // The objects of a batch are "those creatures", one object only where the batch is about the attached permanent or
+    // about the damage each creature is dealt.
     if let Some(batch) = body.get("when").and_then(|when| when.get("Batch"))
         && !batch.to_string().contains(r#""to":"Attached""#)
+        && !clread12_each_dealt_damage(batch)
     {
         return None;
     }
@@ -288,6 +290,18 @@ fn as_itself(ability: &Ability) -> Option<(Ability, Vec<&'static str>, bool)> {
         return None;
     }
     Some((ability_of(&value).ok()?, swapped, itself))
+}
+
+/// Whether the batch is of the damage dealt to each object of a group by whatever deals it ("a creature is dealt damage"),
+/// one event of each.
+fn clread12_each_dealt_damage(batch: &Value) -> bool {
+    batch.get("DealsDamage").is_some_and(|damage| {
+        damage
+            .get("source")
+            .and_then(Value::as_array)
+            .is_none_or(Vec::is_empty)
+            && damage.pointer("/to/Each").is_some()
+    })
 }
 
 /// Whether a step of the verb acts on the card itself, at any depth.

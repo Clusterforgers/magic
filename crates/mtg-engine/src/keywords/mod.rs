@@ -1769,9 +1769,9 @@ mod tests {
             [&Keyword::Haste],
             "another permanent"
         );
-        // Effects touch permanents only; the keyword is not on a card in a hand.
+        // A card named in a hand has the keyword too ("it becomes foretold").
         grant(&mut game, idle, Keyword::Flying, 2);
-        assert_eq!(keywords_of(&game, idle).len(), 0);
+        assert_eq!(keywords_of(&game, idle), [&Keyword::Flying]);
         // A new object does not keep what the old one was given (CR 400.7).
         game.objects.get_mut(&plain).unwrap().counter += 1;
         // The test changed the object without an event, so the layers are asked again.

@@ -11,16 +11,10 @@
           "Spell": {
             "targets": [{ "what": { "Object": [{ "OwnedBy": "You" }] } }],
             "effects": [
-              {
-                "Move": {
-                  "what": { "Target": 0 },
-                  "to": { "Library": { "place": "Bottom" } },
-                  "as": "moved"
-                }
-              },
+              { "Move": { "what": { "Target": 0 }, "to": { "Library": { "place": "Bottom" } } } },
               {
                 "RevealUntil": {
-                  "filter": [{ "SharesType": { "Bound": "moved" } }],
+                  "filter": [{ "SharesType": { "Target": 0 } }],
                   "as": "found2",
                   "revealed_as": "revealed3"
                 }

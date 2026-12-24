@@ -263,7 +263,7 @@ fn whole_clauses_of_cards_are_read(#[case] text: &str) {
     "Whenever ~ or another bewildered creature you control dies, draw a card."
 )]
 #[case::paired("Whenever ~ or a creature it's paired with is dealt damage, draw a card.")]
-// The card is dealt damage once for each batch and another creature once for each source: no one event reads both.
+// The damage to the card and the damage to another creature are two batches: no one event reads both.
 #[case::is_dealt_damage("Whenever ~ or another creature you control is dealt damage, draw a card.")]
 #[case::the_wrong_verb_form("Whenever ~ or another Elf you control enter, draw a card.")]
 #[case::no_verb("Whenever ~ or another creature you control, draw a card.")]

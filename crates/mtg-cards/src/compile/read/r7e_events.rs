@@ -50,14 +50,11 @@ pub(super) fn r7e_one_object_damage(inner: &TriggerPattern) -> Option<String> {
         let damaged = match to.as_ref()? {
             Ref::This => Selector::this(),
             Ref::Attached => Selector(vec![Pred::Is(Ref::Attached)]),
-            Ref::Each(what) if one_object(what) => what.clone(),
+            Ref::Each(what) => what.clone(),
             _ => return None,
         };
-        return Some(format!(
-            "Whenever {} is dealt {}",
-            one_subject(&damaged)?,
-            kind(*combat)
-        ));
+        let subject = one_subject(&damaged).or_else(|| subject_text(&damaged))?;
+        return Some(format!("Whenever {subject} is dealt {}", kind(*combat)));
     }
     let dealer = one_subject(source)?;
     let to = match to {
@@ -90,16 +87,17 @@ pub(super) fn fix10_each_source(pattern: &TriggerPattern) -> Option<String> {
     }
     Some(format!(
         "Whenever a source deals damage to {}",
-        one_subject(&damaged(to)?)?
+        one_subject(&damaged(to)?).or_else(|| subject_text(&damaged(to)?))?
     ))
 }
 
-/// The one object a recipient names: the card itself or the creature attached to.
+/// What a recipient names, each object of which is dealt damage by itself: the card, the creature attached to, or each
+/// creature of a group.
 fn damaged(to: &Ref) -> Option<Selector> {
     match to {
         Ref::This => Some(Selector::this()),
         Ref::Attached => Some(Selector(vec![Pred::Is(Ref::Attached)])),
-        Ref::Each(what) if one_object(what) => Some(what.clone()),
+        Ref::Each(what) => Some(what.clone()),
         _ => None,
     }
 }

@@ -18,7 +18,7 @@
         { "Keyword": "Menace" },
         {
           "Triggered": {
-            "when": { "DealsDamage": { "source": [], "to": "This" } },
+            "when": { "Batch": { "DealsDamage": { "source": [], "to": "This" } } },
             "effects": [
               { "ChooseAtRandom": { "from": "Opponents", "as": "opp" } },
               {

@@ -14,9 +14,8 @@
               "SpellCast": {
                 "what": [
                   { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                  "SingleTarget",
                   {
-                    "Targeting": [
+                    "R114TargetsOnlyOne": [
                       { "Type": "Creature" },
                       { "ControlledBy": "You" },
                       { "In": "Battlefield" }

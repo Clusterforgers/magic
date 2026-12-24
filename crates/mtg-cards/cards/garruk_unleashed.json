@@ -49,7 +49,12 @@
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": { "Count": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] },
+                      "left": {
+                        "Largest": {
+                          "who": "Opponents",
+                          "of": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                        }
+                      },
                       "op": "Gt",
                       "right": { "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
                     }
@@ -74,10 +79,10 @@
                           {
                             "May": {
                               "effects": [
-                                { "Search": { "filter": [{ "Type": "Creature" }], "as": "found" } },
+                                { "Search": { "filter": [{ "Type": "Creature" }], "as": "card" } },
                                 {
                                   "Move": {
-                                    "what": { "Bound": "found" },
+                                    "what": { "Bound": "card" },
                                     "to": { "Battlefield": {} }
                                   }
                                 },

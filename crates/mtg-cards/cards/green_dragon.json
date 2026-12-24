@@ -15,9 +15,11 @@
               {
                 "DelayedTrigger": {
                   "when": {
-                    "DealsDamage": {
-                      "source": [],
-                      "to": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] }
+                    "Batch": {
+                      "DealsDamage": {
+                        "source": [],
+                        "to": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] }
+                      }
                     }
                   },
                   "once": false,

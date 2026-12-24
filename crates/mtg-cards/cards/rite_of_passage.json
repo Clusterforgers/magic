@@ -10,9 +10,11 @@
         {
           "Triggered": {
             "when": {
-              "DealsDamage": {
-                "source": [],
-                "to": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+              "Batch": {
+                "DealsDamage": {
+                  "source": [],
+                  "to": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                }
               }
             },
             "effects": [{ "PutCounters": { "on": "Triggering", "counter": "+1/+1" } }]

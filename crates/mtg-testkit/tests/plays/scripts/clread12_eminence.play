@@ -1,0 +1,50 @@
+=== eminence works from the command zone
+players 2
+commander
+at 5 0 Main1
+cmd 0 Edgar Markov
+bf 0 Swamp*3
+hand 0 Vampire Interloper
+do
+cast Vampire Interloper
+settle
+count 0 Vampire 1
+=== eminence does nothing once the card left the battlefield
+players 2
+at 5 0 Main1
+bf 0 Edgar Markov; Swamp*3
+hand 0 Vampire Interloper
+bf 1 Swamp*3
+hand 1 Murder
+do
+cast Vampire Interloper
+pass
+cast Murder > Edgar Markov
+settle
+count 0 Vampire 0
+=== eminence does nothing once the card was cast from the command zone
+players 2
+commander
+at 5 0 Main1
+cmd 0 Inalla, Archmage Ritualist
+bf 0 Vedalken Orrery; Island*3; Swamp*3; Mountain*3
+hand 0 Prodigal Pyromancer
+do
+cast Prodigal Pyromancer
+resolve
+cast Inalla, Archmage Ritualist
+settle
+count 0 Prodigal Pyromancer 1
+=== eminence of a card that stays in the command zone copies the Wizard
+players 2
+commander
+at 5 0 Main1
+cmd 0 Inalla, Archmage Ritualist
+bf 0 Island*3; Mountain*2
+hand 0 Prodigal Pyromancer
+do
+cast Prodigal Pyromancer
+settle
+y
+settle
+count 0 Prodigal Pyromancer 2

@@ -27,9 +27,11 @@
         {
           "Triggered": {
             "when": {
-              "DealsDamage": {
-                "source": [],
-                "to": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+              "Batch": {
+                "DealsDamage": {
+                  "source": [],
+                  "to": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                }
               }
             },
             "limit": "OncePerTurnDone",

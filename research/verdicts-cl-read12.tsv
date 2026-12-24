@@ -1,0 +1,171 @@
+number	slug	verdict	fault	fixed
+1426	angelic_aberration	right		
+1427	venerable_warsinger	right		
+1428	slick_sequence	edge	counts every spell of the turn, itself too, so a copy of it draws nothing	fixed
+1430	riders_of_the_mark	right		
+1433	diviner_of_mist	right		
+1434	inalla_archmage_ritualist	edge	still works when the commander has left the command zone	fixed in the engine for every eminence trigger (edgar_markov, oloro_ageless_ascetic, sahir_visitor_in_darkness, sidar_jabari_of_zhalfir, arahbo_roar_of_the_world)
+1435	unesh_criosphinx_sovereign	right		
+1438	garruk_unleashed	wrong	the creatures of all opponents are added up, one opponent must control more	fixed; pulse_of_the_tangle had the same
+1439	radha_heart_of_keld	right		
+1440	detectives_phoenix	right		
+1441	hei_bai_forest_guardian	right		
+1443	smokestack	right		
+1444	ratonhnhake_ton	right		
+1445	tangle_wire	right		
+1447	the_notary_hobbits	right		
+1448	curious_obsession	right		
+1449	spider_man_noir	right		
+1450	undergrowth_champion	right		
+1451	masterminds_acquisition	right		
+1453	sonic_the_hedgehog	wrong	several creatures dealt damage at once trigger once	fixed in the engine: a batch of damage to a group is one event of each object; death_pits_of_rath, green_dragon, jennifer_walters_the_sensational_she_hulk, repercussion, rite_of_passage, termination_facilitator, wrathful_raptors, wrathful_red_dragon, expedited_inheritance and vengeful_pharaoh triggered once for each source
+1454	threats_undetected	wrong	nothing demands different powers of the cards found	fixed on origin/cl-engine (Search.differ, cl6b)
+1455	frontline_heroism	edge	a spell whose several targets are one creature does not trigger	fixed; zada_hedron_grinder, mirrorwing_dragon, precursor_golem, ivy_gleeful_spellthief, beamsplitter_mage, radiant_performer, feather_radiant_arbiter, imodane_the_pyrohammer, leyline_of_resonance and reflective_golem had the same
+1456	bruce_banner_the_incredible_hulk	right		
+1458	from_the_catacombs	right		
+1459	risk_factor	right		
+1460	tax_collector	right		
+1461	dispelling_exhale	right		
+1462	strago_and_relm	right		
+1464	master_of_the_wild_hunt	wrong	the target creature deals no damage back to the Wolves	backlog clread12a
+1465	torment_of_scarabs	right		
+1466	phoenix_fleet_airship	right		
+1467	katsumasa_the_animator	right		
+1468	headliner_scarlett	right		
+1469	grave_endeavor	edge	the counters are put on after the creature entered	fixed
+1470	gideon_blackblade	right		
+1471	seasons_past	wrong	the cards have different names instead of different mana values	fixed
+1473	grell_philosopher	wrong	blue mana does not pay for any color of the gained abilities	fixed
+1474	the_eagles_are_coming	wrong	the count at the next upkeep misses creatures that moved on and tokens	fixed
+1476	temur_war_shaman	right		
+1477	quest_for_ulas_temple	edge	a Kraken, Leviathan or Octopus card that is no creature is allowed	fixed
+1478	capricopian	right		
+1479	extract_brain	edge	the chosen cards are shown to every player	fixed
+1480	anchor_to_reality	right		
+1481	central_elevator_promising_stairs	right		
+1482	vivien_on_the_hunt	right		
+1484	visions_of_ruin	right		
+1485	jhoiras_timebug	right		
+1487	kiora_sovereign_of_the_deep	right		
+1488	forging_the_tyrite_sword	right		
+1489	anje_falkenrath	right		
+1490	chaos_mutation	right		
+1491	stick_together	edge	the players sacrifice one after another	fixed
+1492	the_creation_of_avacyn	wrong	chapter II never turns the exiled card face up	fixed
+1493	adrestia	edge	an Assassin that crewed and has left or changed since is not counted	backlog clread12b
+1494	the_sentry_golden_guardian	right		
+1495	progenitor_exarch	right		
+1497	errant_street_artist	right		
+1498	decode_transmissions	right		
+1500	t_45_power_armor	right		
+1501	kaza_roil_chaser	right		
+1502	indoraptor_the_perfect_hybrid	wrong	damage of several sources at once triggers once for each source	fixed; vrondiss_rage_of_ancients had the same
+1503	emissary_green	right		
+1504	bill_the_pony	right		
+1505	their_number_is_legion	right		
+1506	furious_rise	right		
+1507	hazoret_godseeker	right		
+1508	strata_scythe	right		
+1509	sorcerous_squall	right		
+1510	gorbag_of_minas_morgul	right		
+1512	printlifter_ooze	edge	the counters are put on after the token entered	known, clread9d
+1513	pox_plague	right		
+1514	enlightened_confidant	wrong	looks at the card and may put it away instead of surveilling	fixed
+1515	conquerors_galleon_conquerors_foothold	edge	returns under its owner's control	fixed
+1516	gideon_ally_of_zendikar	right		
+1517	omarthis_ghostfire_initiate	right		
+1518	dragonspark_reactor	right		
+1519	volo_guide_to_monsters	right		
+1520	activated_sleeper	right		
+1521	omega_heartless_evolution	right		
+1522	kaya_intangible_slayer	edge	judges the card in exile, not the permanent as it was: a bestowed creature or a copy	fixed
+1523	shadow_of_the_grave	edge	a card discarded with madness and put into the graveyard from exile is not found	known, clread10c
+1524	plagon_lord_of_the_beach	right		
+1525	god_pharaohs_gift	right		
+1526	gilanra_caller_of_wirewood	right		
+1527	rushed_rebirth	right		
+1528	aang_and_katara	right		
+1530	moonlight_hunt	edge	a Wolf that is no creature deals damage	fixed
+1531	black_panther_wakandan_king	edge	life and a card although no counter moved	fixed
+1532	etrata_deadly_fugitive	right		
+1533	sakashimas_will	right		
+1536	the_clone_saga	right		
+1537	bonders_ornament	right		
+1538	tom_bert_and_william	right		
+1539	jaws_relentless_predator	right		
+1540	abaddon_the_despoiler	right		
+1541	fraying_omnipotence	right		
+1542	relic_golem	right		
+1543	audacious_reshapers	right		
+1544	elminster	right		
+1547	curse_of_shaken_faith	right		
+1548	reality_scramble	edge	a token or an animated land is judged by what it is after it moved	fixed; reweave and chaotic_transformation had the same
+1549	tithe	right		
+1550	karametras_blessing	right		
+1551	extinction_event	right		
+1553	squees_revenge	right		
+1554	madame_null_power_broker	right		
+1555	the_flood_of_mars	right		
+1556	last_night_together	right		
+1557	baird_argivian_recruiter	right		
+1558	slumbering_trudge	wrong	never enters tapped when X is 2 or less	fixed
+1559	fae_offering	right		
+1560	mists_of_lorien	right		
+1561	lazav_the_multifarious	right		
+1562	spinerock_tyrant	right		
+1563	norns_inquisitor	right		
+1564	the_destined_white_mage	right		
+1566	mutated_cultist	right		
+1567	curse_of_exhaustion	right		
+1568	prototype_portal	right		
+1569	sin_spiras_punishment	right		
+1570	atemsis_all_seeing	right		
+1573	shirei_shizos_caretaker	right		
+1576	harsh_mercy	right		
+1577	bioengineered_future	right		
+1578	unexpected_fangs	right		
+1579	multiversal_incursion	right		
+1580	fishers_talent	right		
+1581	pollywog_symbiote	right		
+1582	six_sided_die	right		
+1583	master_of_predicaments	right		
+1584	frodo_baggins	right		
+1585	automated_artificer	right		
+1586	invoke_despair	right		
+1588	sen_triplets	wrong	the hand is not revealed and mana abilities are still open to the player	fixed
+1589	release_to_the_wind	right		
+1590	biting_palm_ninja	right		
+1591	doomsday_confluence	right		
+1592	quakebringer	edge	the condition on when it triggers is asked again as it resolves	fixed
+1593	red_hulk	right		
+1594	scourge_of_nel_toth	right		
+1595	the_scarlet_witch	right		
+1596	myth_unbound	edge	with two commanders the casts of both count for each	backlog clread12c
+1597	synth_eradicator	right		
+1598	nahiri_the_harbinger	right		
+1599	impending_flux	right		
+1600	urborg	right		
+1601	raise_the_draugr	right		
+1602	leaders_talent	right		
+1605	uba_mask	wrong	a player may play cards another player exiled	fixed
+1606	jason_bright_glowing_prophet	right		
+1607	claim_the_kingdom	right		
+1608	the_hunger_tide_rises	right		
+1609	spinneret_and_spiderling	right		
+1610	astral_drift	right		
+1611	choreographed_sparks	right		
+1612	pucas_mischief	right		
+1613	geyadrone_dihada	right		
+1615	horned_loch_whale_lagoon_breach	right		
+1616	unquenchable_fury	edge	an attacked planeswalker is dealt the damage instead of the defending player	fixed
+1617	second_sunrise	right		
+1618	ethereal_valkyrie	wrong	the card is only exiled face down, not foretold	fixed; keywords given to a card in a hand reach it (engine)
+1619	lost_isle_calling	right		
+1620	dream_cache	right		
+1621	symbiote_spider_man	edge	the card for the hand may be declined	fixed
+1622	tombstone_stairwell	right		
+1623	celeborn_the_wise	right		
+1625	mysterious_stranger	right		
+1626	call_of_the_death_dweller	right		
+1627	balin_loremaster	right		
+1628	havengul_laboratory_havengul_mystery	right		

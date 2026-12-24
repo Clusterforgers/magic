@@ -9,6 +9,7 @@
 mod as_one;
 pub mod asked;
 pub(crate) mod cle2_passes;
+mod clread12_eminence;
 mod counted;
 #[cfg(test)]
 mod counted_tests;
@@ -631,6 +632,15 @@ fn run_step(
         } = rules
         && !matches!(condition, mtg_cards::value::Condition::AtTrigger(_))
         && !scope.holds(condition)?
+    {
+        return Ok(Progress::Done(vec![Event::ResolutionEnded {
+            object: object.id(),
+            outcome: ResolutionOutcome::Lapsed,
+        }]));
+    }
+    if resolving.position == START
+        && unbound(resolving, object)
+        && clread12_eminence::lapsed(state, object, rules)
     {
         return Ok(Progress::Done(vec![Event::ResolutionEnded {
             object: object.id(),

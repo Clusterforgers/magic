@@ -148,8 +148,19 @@ fn zm1_spell_cast(
             Pred::SpentFrom { from, least } if said.condition.is_none() => {
                 said.condition = Some(zm1_spent_from(from, *least)?);
             }
-            Pred::SingleTarget => said.after.push(zm1_single_target(what)?),
-            Pred::Targeting(_) if what.0.contains(&Pred::SingleTarget) => {}
+            // "Targets only a single creature" holds for several targets that are that creature, so it is not one target.
+            Pred::SingleTarget
+                if what
+                    .0
+                    .iter()
+                    .any(|other| matches!(other, Pred::Targeting(_))) =>
+            {
+                return None;
+            }
+            Pred::SingleTarget => said.after.push(" with a single target".to_owned()),
+            Pred::R114TargetsOnlyOne(targeted) => {
+                said.after.push(clread12_only_one(targeted)?);
+            }
             Pred::Targeting(targeted) => said.after.push(zm1_targets(targeted)?),
             Pred::SharesName(names) => said.after.push(zm1_same_name(names)?),
             Pred::Not(inner) if **inner == Pred::Colorless => {
@@ -261,15 +272,8 @@ fn zm1_spent_from(from: &SpendFilter, least: u32) -> Option<String> {
     None
 }
 
-/// " with a single target", " that targets only a single creature you control", " that targets only ~".
-fn zm1_single_target(what: &Selector) -> Option<String> {
-    let targeted = what.0.iter().find_map(|pred| match pred {
-        Pred::Targeting(targeted) => Some(targeted),
-        _ => None,
-    });
-    let Some(targeted) = targeted else {
-        return Some(" with a single target".to_owned());
-    };
+/// " that targets only a single creature you control", " that targets only ~".
+fn clread12_only_one(targeted: &Selector) -> Option<String> {
     if targeted.0 == [Pred::This] {
         return Some(" that targets only ~".to_owned());
     }

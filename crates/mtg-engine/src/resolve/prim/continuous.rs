@@ -112,8 +112,9 @@ const fn loses_abilities(wanted: &Wanted) -> bool {
 }
 
 /// The objects the effect names as it begins: permanents and spells (what a spell gains stays with the permanent it
-/// becomes, CR 608.3, `follow_spell`), and cards in a graveyard or in exile when it only adds keywords ("gains flashback
-/// until end of turn", "If you do, it has affinity for artifacts" of a card cast from exile).
+/// becomes, CR 608.3, `follow_spell`), and cards in a graveyard, in exile when it only adds keywords ("gains flashback
+/// until end of turn", "If you do, it has affinity for artifacts" of a card cast from exile) or in a hand ("its foretell
+/// cost is its mana cost reduced by {2}").
 fn named_objects(
     cx: &Cx<'_>,
     affected: &mtg_cards::refs::Ref,
@@ -136,7 +137,11 @@ fn named_objects(
         .into_iter()
         .filter(|object| {
             matches!(object.zone(), Zone::Battlefield | Zone::Stack)
-                || (keywords_only && matches!(object.zone(), Zone::Graveyard(_) | Zone::Exile))
+                || (keywords_only
+                    && matches!(
+                        object.zone(),
+                        Zone::Graveyard(_) | Zone::Exile | Zone::Hand(_)
+                    ))
                 || (r112_works_in_exile && object.zone() == Zone::Exile)
         })
         .map(GameObject::reference)

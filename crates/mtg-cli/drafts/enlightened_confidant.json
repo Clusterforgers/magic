@@ -19,40 +19,24 @@
               }
             },
             "effects": [
-              { "LookAtTop": { "as": "card" } },
+              { "Surveil": { "as": "card" } },
               {
-                "May": {
-                  "effects": [
-                    { "Move": { "what": { "Bound": "card" }, "to": "Graveyard" } },
-                    {
-                      "If": {
-                        "condition": {
-                          "Matches": {
-                            "subject": { "Bound": "card" },
-                            "selector": [
-                              {
-                                "Compare": {
-                                  "stat": "ManaValue",
-                                  "op": "Le",
-                                  "to": { "Tallied": { "who": "You", "what": "LifeGainedTotal" } }
-                                }
-                              }
-                            ]
+                "If": {
+                  "condition": {
+                    "Matches": {
+                      "subject": { "Bound": "card" },
+                      "selector": [
+                        {
+                          "Compare": {
+                            "stat": "ManaValue",
+                            "op": "Le",
+                            "to": { "Tallied": { "who": "You", "what": "LifeGainedTotal" } }
                           }
-                        },
-                        "then": [
-                          {
-                            "Move": {
-                              "what": {
-                                "Arrived": { "of": { "Bound": "card" }, "zone": "Graveyard" }
-                              },
-                              "to": "Hand"
-                            }
-                          }
-                        ]
-                      }
+                        }
+                      ]
                     }
-                  ]
+                  },
+                  "then": [{ "Move": { "what": { "Bound": "card" }, "to": "Hand" } }]
                 }
               }
             ]

@@ -19,7 +19,7 @@
                     "effects": [
                       {
                         "DealDamage": {
-                          "to": "Against",
+                          "to": "Defending",
                           "amount": { "Count": [{ "In": "Hand" }, { "OwnedBy": "Defending" }] }
                         }
                       }

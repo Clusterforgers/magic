@@ -17,14 +17,10 @@
                   "condition": {
                     "Compare": {
                       "left": {
-                        "Tally": {
-                          "event": "SpellCast",
-                          "who": "EachPlayer",
-                          "filter": [{ "ControlledBy": "You" }]
-                        }
+                        "Tally": { "event": "SpellCast", "who": "You", "filter": ["Other"] }
                       },
                       "op": "Ge",
-                      "right": 2
+                      "right": 1
                     }
                   },
                   "then": [{ "Draw": {} }]

@@ -34,9 +34,8 @@
             "when": {
               "SpellCast": {
                 "what": [
-                  "SingleTarget",
                   {
-                    "Targeting": [
+                    "R114TargetsOnlyOne": [
                       { "Type": "Creature" },
                       { "ControlledBy": "You" },
                       { "In": "Battlefield" }
@@ -63,12 +62,7 @@
                   "as": "token"
                 }
               },
-              {
-                "CopySpell": {
-                  "what": "Triggering",
-                  "each_target": [{ "Is": { "Bound": "token" } }]
-                }
-              }
+              { "R114CopySpellOnto": { "what": "Triggering", "onto": { "Bound": "token" } } }
             ]
           }
         }

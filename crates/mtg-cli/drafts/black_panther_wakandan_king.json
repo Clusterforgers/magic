@@ -48,9 +48,27 @@
                 }
               },
               {
+                "Let": {
+                  "as": "moved",
+                  "amount": {
+                    "Sum": [
+                      { "Bound": "n" },
+                      {
+                        "Times": {
+                          "by": -1,
+                          "of": { "Counters": { "on": { "Target": 0 }, "counter": "+1/+1" } }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
                 "If": {
-                  "condition": { "Compare": { "left": { "Bound": "n" }, "op": "Ge", "right": 1 } },
-                  "then": [{ "GainLife": { "amount": { "Bound": "n" } } }, { "Draw": {} }]
+                  "condition": {
+                    "Compare": { "left": { "Bound": "moved" }, "op": "Ge", "right": 1 }
+                  },
+                  "then": [{ "GainLife": { "amount": { "Bound": "moved" } } }, { "Draw": {} }]
                 }
               }
             ]

@@ -42,7 +42,7 @@ fn trigger(when: &str) -> String {
 )]
 #[case::a_creature_you_control_is_dealt_damage(
     "Whenever a creature you control is dealt damage, draw a card.",
-    r#"{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}}}"#
+    r#"{"Batch":{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}}}}"#
 )]
 fn fix10_the_singular_wording_reads_as_the_batch(#[case] text: &str, #[case] when: &str) {
     reads_as(text, ClauseKind::Triggered, false, &trigger(when));
@@ -69,6 +69,10 @@ fn fix10_it_is_the_object_dealt_damage(#[case] text: &str, #[case] json: &str) {
 #[case::the_per_source_pattern_of_equipped(
     r#"{"DealsDamage":{"source":[],"to":"Attached"}}"#,
     "Whenever equipped creature is dealt damage, draw a card."
+)]
+#[case::the_per_source_pattern_of_a_group(
+    r#"{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"}]}}}"#,
+    "Whenever a creature is dealt damage, draw a card."
 )]
 #[case::the_per_recipient_pattern_is_not_deals(
     r#"{"DealsDamage":{"source":["This"]}}"#,

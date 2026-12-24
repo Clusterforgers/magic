@@ -297,6 +297,10 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r3w6a) The A to L mismatches left: "you may have it fight", "you and target opponent each create", "another target player", a token "that's all colors", one of two counter removals as a cost; Commodore Guff, Kazuul and Gyome need a rewrite
 - [ ] (r3w5a) Writers for the rules of the r3 samples: a type and a granted ability during your turn (Gourmand's Talent)
 
+- [ ] (clread12a) Damage that a player divides as they choose among a group as the ability resolves ("deals damage equal to its power divided as its controller chooses among any number of those Wolves", Master of the Wild Hunt)
+- [ ] (clread12b) The creatures that crewed a Vehicle this turn, judged as they were when they were tapped, also when they have left or changed ("if an Assassin crewed it this turn", Adrestia)
+- [ ] (clread12c) The casts of one commander from the command zone (`CommanderCasts` adds up both partners: Myth Unbound takes too much off each)
+- [ ] (clread12d) "A spell that targets only a single creature" with several targets that are that creature: `SingleTarget` in Loki, God of Lies and Vesuvan Duplimancy asks for one target, `R114TargetsOnlyOne` reads the words
 
 ## Layouts
 

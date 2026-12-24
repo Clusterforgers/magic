@@ -68,7 +68,7 @@ use super::*;
 )]
 #[case::a_creature_dealt_damage(
     "Whenever a creature you control is dealt damage, draw a card.",
-    r#"{"Triggered":{"when":{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}}},"effects":[{"Draw":{}}]}}"#
+    r#"{"Triggered":{"when":{"Batch":{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}}}},"effects":[{"Draw":{}}]}}"#
 )]
 #[case::that_much_life(
     "Whenever you gain life, target opponent loses that much life.",

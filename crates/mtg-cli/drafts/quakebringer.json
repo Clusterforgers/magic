@@ -19,10 +19,12 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "if": {
-              "Compare": {
-                "left": { "Count": [{ "ControlledBy": "You" }, { "Subtype": "Giant" }] },
-                "op": "Ge",
-                "right": 1
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Count": [{ "ControlledBy": "You" }, { "Subtype": "Giant" }] },
+                  "op": "Ge",
+                  "right": 1
+                }
               }
             },
             "from": "Graveyard",

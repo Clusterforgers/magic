@@ -1096,23 +1096,19 @@ fn first_time(r: &mut Reader<'_>, event: TriggerPattern) -> TriggerPattern {
     }
 }
 
-/// "is dealt damage": one object is dealt damage once for all the damage dealt to it at the same time, from any number
-/// of sources (the batch, of which only the first of a turn is counted); a group per source and creature.
+/// "is dealt damage": an object is dealt damage once for all the damage dealt to it at the same time, from any number
+/// of sources (the batch, one for each creature of "a creature", of which only the first of a turn is counted).
 fn dealt_damage(r: &mut Reader<'_>, what: &Selector) -> Option<TriggerPattern> {
     let to = match what.0.as_slice() {
         [Pred::This] => Ref::This,
         [Pred::Is(Ref::Attached)] => Ref::Attached,
         _ => Ref::Each(what.clone()),
     };
-    let one = !matches!(&to, Ref::Each(group) if !super::r7e_events::one_object(group));
     let damaged = TriggerPattern::DealsDamage {
         source: Selector::default(),
         to: Some(to),
         combat: None,
     };
-    if !one {
-        return Some(first_time(r, damaged));
-    }
     match first_time(r, TriggerPattern::Batch(Box::new(damaged))) {
         TriggerPattern::Nth { nth, .. } if nth != 1 => None,
         counted => Some(counted),

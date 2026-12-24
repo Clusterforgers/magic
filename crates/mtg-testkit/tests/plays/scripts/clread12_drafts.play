@@ -1,0 +1,231 @@
+=== the creatures of two opponents are not added up
+players 3
+at 5 0 Main1
+bf 0 Garruk, Unleashed !l4; Grizzly Bears
+bf 1 Hill Giant*2
+bf 2 Hill Giant*2
+do
+act Garruk, Unleashed#1
+settle
+on Garruk, Unleashed loyalty 2
+=== one opponent with more creatures counts
+players 3
+at 5 0 Main1
+bf 0 Garruk, Unleashed !l4; Grizzly Bears
+bf 1 Hill Giant*3
+do
+act Garruk, Unleashed#1
+settle
+on Garruk, Unleashed loyalty 3
+=== cards of the same mana value are not taken together
+players 2
+at 5 0 Main1
+bf 0 Forest*6
+gy 0 Shock; Giant Growth; Grizzly Bears; Forest
+hand 0 Seasons Past
+do
+cast Seasons Past
+settle
+refuse cards Shock; Giant Growth
+cards Shock; Grizzly Bears; Forest
+settle
+zone gy 0 Giant Growth
+size hand 0 3
+=== a Trudge with few counters enters untapped, with many tapped
+players 2
+at 5 0 Main1
+bf 0 Forest*8
+hand 0 Slumbering Trudge*2
+do
+cast Slumbering Trudge
+num 3
+settle
+untapped Slumbering Trudge
+on Slumbering Trudge stun 0
+=== a Trudge with X 2 enters tapped with one stun counter
+players 2
+at 5 0 Main1
+bf 0 Forest*8
+hand 0 Slumbering Trudge
+do
+cast Slumbering Trudge
+num 2
+settle
+tapped Slumbering Trudge
+on Slumbering Trudge stun 1
+=== a player under Sen Triplets makes no mana from permanents
+players 2
+at 4 1 End
+bf 0 Sen Triplets
+bf 1 Mountain; Prodigal Pyromancer
+hand 1 Shock
+do
+until Upkeep
+target p1
+settle
+pass
+refuse act Prodigal Pyromancer > p0
+=== each player plays only the cards they exiled
+players 2
+at 5 0 Main1
+bf 0 Uba Mask; Island*3; Mountain*2
+bf 1 Mountain
+hand 0 Divination
+lib 0 Shock; Island*3
+do
+cast Divination
+settle
+zone exile Shock; Island
+can Shock
+pass
+cannot Shock
+=== a card exiled by the Valkyrie is foretold for two less
+players 2
+at 5 0 Main1
+bf 0 Plains*3; Island*3; Forest*4
+hand 0 Ethereal Valkyrie; Craw Wurm
+lib 0 Island*4
+do
+cast Ethereal Valkyrie
+settle
+cards Craw Wurm
+settle
+zone hand 0 Island
+cannot Craw Wurm
+until Upkeep
+until Main1
+until Upkeep
+until Main1
+cast Craw Wurm
+settle
+count 0 Craw Wurm 1
+=== surveil that finds a cheap card takes it
+players 2
+at 5 0 Main1
+bf 0 Enlightened Confidant; Soul Warden; Forest*2
+hand 0 Grizzly Bears
+lib 0 Forest; Island*3
+do
+cast Grizzly Bears
+settle
+until End
+settle
+cards Forest
+settle
+zone hand 0 Forest
+=== creatures returned as tokens count for the Eagles
+players 2
+at 5 0 Main1
+bf 0 Grizzly Bears; Hill Giant; Plains*10
+hand 0 The Eagles Are Coming!
+do
+cast The Eagles Are Coming!
+costs 0
+target Grizzly Bears; Hill Giant
+settle
+until Upkeep
+settle
+count 0 Bird Soldier 2
+=== Slick Sequence itself is not another spell
+players 2
+at 5 0 Main1
+bf 0 Island*4; Mountain*4
+hand 0 Slick Sequence*2
+lib 0 Forest*3
+do
+cast Slick Sequence > p1
+settle
+size hand 0 1
+cast Slick Sequence > p1
+settle
+size hand 0 1
+=== a high card surveiled away stays in the graveyard
+players 2
+at 5 0 Main1
+bf 0 Enlightened Confidant; Soul Warden; Forest*2
+hand 0 Grizzly Bears
+lib 0 Hill Giant; Island*3
+do
+cast Grizzly Bears
+settle
+until End
+settle
+cards Hill Giant
+settle
+zone gy 0 Hill Giant
+=== the returned creature enters with its counters
+players 2
+at 5 0 Main1
+bf 0 Swamp*9
+gy 0 Grizzly Bears
+hand 0 Grave Endeavor
+do
+cast Grave Endeavor
+settle
+opt 0
+settle
+on Grizzly Bears +1/+1 3
+life 0 21
+life 1 19
+=== every party is chosen before anyone sacrifices
+players 2
+at 5 0 Main1
+bf 0 Merfolk Looter; Hill Giant; Plains*5
+bf 1 Grizzly Bears; Merfolk Looter*2
+hand 0 Stick Together
+do
+cast Stick Together
+settle
+ask choose-cards 0
+cards Merfolk Looter
+ask choose-cards 1
+count 0 Hill Giant 1
+cards Merfolk Looter
+settle
+count 0 Hill Giant 0
+count 0 Merfolk Looter 1
+count 1 Grizzly Bears 0
+count 1 Merfolk Looter 1
+=== only moved counters give life and a card
+players 2
+at 5 0 Main1
+bf 0 Black Panther, Wakandan King; Dryad Arbor !p2; Island*6
+lib 0 Island*4
+do
+act Black Panther, Wakandan King > Dryad Arbor | Dryad Arbor
+settle
+life 0 20
+size hand 0 0
+act Black Panther, Wakandan King > Dryad Arbor | Black Panther, Wakandan King
+settle
+life 0 22
+size hand 0 1
+=== the exiled card is turned face up before it is judged
+players 2
+at 5 0 Main1
+bf 0 Swamp*4
+hand 0 The Creation of Avacyn
+lib 0 Island; Craw Wurm; Island*3
+do
+cast The Creation of Avacyn
+settle
+cards Craw Wurm
+settle
+until Upkeep
+until Main1
+until Upkeep
+until Main1
+settle
+life 0 14
+zone exile Craw Wurm
+=== an unquenchable fury hits the player a planeswalker's attacker faces
+players 2
+at 5 0 Main1
+bf 0 Grizzly Bears; Unquenchable Fury !a0.0
+bf 1 Garruk, Unleashed !l4
+hand 1 Island*3
+do
+until Att
+attack Grizzly Bears>Garruk, Unleashed@1
+settle
+life 1 17

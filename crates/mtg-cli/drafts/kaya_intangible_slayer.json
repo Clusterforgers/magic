@@ -50,12 +50,12 @@
               }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
+              { "Exile": { "what": { "Target": 0 } } },
               {
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": { "Bound": "exiled" },
+                      "subject": { "Target": 0 },
                       "selector": [{ "Not": { "Subtype": "Aura" } }],
                       "op": "Ge",
                       "right": 1
@@ -66,7 +66,7 @@
                       "CreateToken": {
                         "token": {
                           "CopyOf": {
-                            "of": { "Bound": "exiled" },
+                            "of": { "Target": 0 },
                             "except": [
                               { "SetPT": { "power": 1, "toughness": 1 } },
                               { "SetColors": ["White"] },
