@@ -346,6 +346,8 @@ fn event_amount(p: Params, intervening: Option<Value>) -> Tr<(Params, Option<Val
         let on_itself = p.get("ValidCard") == Some("Card.Self");
         let kind = p.get("CounterType").and_then(super::amount::counter_kind);
         match (on_itself, kind) {
+            // "When the third counter is put on ~" is one moment, however many counters pass it: the pattern says it.
+            (true, Some(_)) if key == "CounterAmount" && op == "Eq" => return Ok((p, intervening)),
             (true, Some(kind)) => json!({"Counters": {"on": "This", "counter": kind}}),
             _ => return unmapped("key:Trigger.CounterAmount.Total"),
         }
