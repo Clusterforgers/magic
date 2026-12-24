@@ -19,7 +19,7 @@ node web/bench/readers.mjs score --run <dir>             # their answers, scored
 | `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose) |
 | `--repeats <n>`    | plays of each flow at each size on each version (default 1)               |
 
-- A run over every flow takes about nine minutes for two versions on four cores, builds apart.
+- A run over every flow takes about ten minutes for two versions on four cores, builds apart.
 - A version is a commit. Its web is built as it ships and once more with the development pages; its server is `cargo build --example bench_table`. Builds are kept by content in `~/.cache/magic-bench` (`MTG_BENCH_CACHE`), so versions with the same crates share one server and a second run builds nothing.
 - `bench_table` (`crates/mtg-server/examples/`) is the real server plus one address that starts a game from named cards. An example never enters a release build. The runner lays its own copy over the ref it builds. The server is built unoptimised: from nothing in about four minutes, the web in about two.
 - Builds and servers run under a 12 GB limit (`ulimit -v`). The browser does not: Chromium reserves more address space than that before it draws anything.
