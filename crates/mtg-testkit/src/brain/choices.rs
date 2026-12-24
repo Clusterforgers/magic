@@ -178,8 +178,28 @@ pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
     scored.into_iter().take(wanted).map(|(_, id)| id).collect()
 }
 
+/// The life at which a seat stops paying life unasked, and the most it has when a payment is looked at.
+const LAST_LIFE: i32 = 3;
+const NEARLY_DEAD: i32 = 10;
+
+/// Whether a yes to `decision` pays life the seat cannot spare. A search weighs its own question; the ones after it
+/// are answered here, so a yes to each of them would make every answer to the first look equally deadly.
+fn pays_the_last_life(engine: &Engine, decision: &Decision) -> bool {
+    let seat = decision.player;
+    let life = Seen::new(engine.state(), seat).life(seat);
+    if life > NEARLY_DEAD {
+        return false;
+    }
+    let mut paid = engine.clone();
+    if crate::bot::apply_answer(&mut paid, decision, Answer::YesNo(YesNoChoice(true))).is_err() {
+        return false;
+    }
+    let left = Seen::new(paid.state(), seat).life(seat);
+    left < life && left <= LAST_LIFE
+}
+
 /// The seat's answer to `decision` without a search: the heuristics above where they apply, an automatic payment,
-/// yes to a "you may", and otherwise the question alone decides ([`RandomBot::choose`]).
+/// yes to a "you may" that does not cost the last life, and otherwise the question alone decides ([`RandomBot::choose`]).
 pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> Answer {
     let seen = Seen::new(engine.state(), decision.player);
     if let Some(aim::Narrowed::Answer(answer)) = aim::placed(engine, decision) {
@@ -214,7 +234,9 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
                 options.within_total(pick_cards(&seen, options)),
             ))
         }
-        DecisionKind::YesNo(options) => Answer::YesNo(YesNoChoice(!options.only_no)),
+        DecisionKind::YesNo(options) => Answer::YesNo(YesNoChoice(
+            !options.only_no && !pays_the_last_life(engine, decision),
+        )),
         DecisionKind::PayMana(options) if options.auto_available => {
             Answer::PayMana(PayChoice::Auto)
         }

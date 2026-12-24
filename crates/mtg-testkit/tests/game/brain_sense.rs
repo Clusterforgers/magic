@@ -518,3 +518,46 @@ fn a_kill_in_reach_that_cannot_be_paid_for_is_not_declared(
         assert!(refused.is_none(), "{answer:?}: {refused:?}");
     }
 }
+
+/// Several triggers that each ask for a life are answered one by one: the last life is never among what is paid.
+#[rstest]
+fn the_last_life_is_not_paid_for_cards(
+    #[values(Level::Normal, Level::Hard)] level: Level,
+    #[values(1, 2, 3, 8)] life: i32,
+    #[values(1, 3, 5)] attackers: usize,
+) {
+    let mut mine = vec![ready(card("Gix, Yawgmoth Praetor").unwrap())];
+    mine.extend((1..attackers).map(|_| ready(creature("Friend", 1, &[], 2, 2))));
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(5, 0, Step::DeclareAttackers)
+            .battlefield(0, mine)
+            .library(0, (0..20).map(|_| swamp()))
+            .library(1, (0..20).map(|_| forest()))
+            .life(0, life)
+            .life(1, 40),
+    )
+    .unwrap();
+    let mut bot = brain(level, 7, pid(0), false);
+    let mut asked = 0;
+    while driver.engine().state().turn().step() != Step::Main2 {
+        let decision = driver.decision().unwrap().clone();
+        let answer = match &decision.kind {
+            DecisionKind::DeclareAttackers(options) => Answer::DeclareAttackers(
+                options
+                    .attackers
+                    .iter()
+                    .map(|option| (option.object, AttackTarget::Player(pid(1))))
+                    .collect(),
+            ),
+            DecisionKind::YesNo(_) => {
+                asked += 1;
+                bot.choose(&decision, Some(driver.engine()))
+            }
+            _ => Driver::passive_answer(&decision),
+        };
+        driver.answer(answer).unwrap();
+    }
+    assert_eq!(asked, attackers, "each creature that hits asks once");
+    assert!(driver.engine().state().player(pid(0)).unwrap().life() > 0);
+}
