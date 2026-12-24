@@ -11,6 +11,7 @@ use crate::ability::{Ability, LoyaltyCost};
 use crate::compile::{ClauseKind, classify_clause, render_cost};
 use crate::cost::Cost;
 use crate::effect::{Effect, Mode, branches};
+use crate::refs::Pred;
 use crate::trigger::{ReplaceWhen, TriggerPattern};
 
 /// The printed words of one rule.
@@ -85,8 +86,9 @@ enum Key {
     Spell,
     /// An additional cost of the spell.
     ExtraCost,
-    /// A replacement effect on an object entering ("~ enters tapped.", CR 614.12).
-    Enters,
+    /// A replacement effect on an object entering (CR 614.12): the card itself ("~ enters tapped.") or others
+    /// ("Creatures your opponents control enter tapped.").
+    Enters { itself: bool },
     /// Any other replacement or prevention effect ("If you would draw a card, ...").
     Replacement,
 }
@@ -422,10 +424,29 @@ fn replacement_key(text: &str) -> Option<Key> {
     if says("would") || says("prevent") {
         Some(Key::Replacement)
     } else if says("enters") || says("enter") {
-        Some(Key::Enters)
+        Some(Key::Enters {
+            itself: enters_itself(&text),
+        })
     } else {
         None
     }
+}
+
+/// Whether the line `text` says how its own card enters.
+fn enters_itself(text: &str) -> bool {
+    let first = text.split(". ").next().unwrap_or(text);
+    let own = [
+        "As ~ ",
+        "As this ",
+        "~ ",
+        "This ",
+        "You may have ",
+        "If ~ ",
+        "If this ",
+    ]
+    .iter()
+    .any(|lead| first.starts_with(lead));
+    own && (first.contains(" enters") || first.contains(" enter "))
 }
 
 /// What the rule `ability` is compared by; `None` for a rule of another kind.
@@ -452,9 +473,11 @@ fn rule_key(ability: &Ability) -> Option<Key> {
         Ability::Spell { .. } => Key::Spell,
         Ability::AdditionalCost { .. } => Key::ExtraCost,
         Ability::Replacement {
-            when: ReplaceWhen::Enters { .. },
+            when: ReplaceWhen::Enters { what },
             ..
-        } => Key::Enters,
+        } => Key::Enters {
+            itself: what.0.contains(&Pred::This),
+        },
         Ability::Replacement { .. } => Key::Replacement,
         _ => return None,
     })
@@ -683,7 +706,7 @@ mod tests {
         "Creatures you control enter tapped.\nPrevent all damage that would be dealt to you.",
         &[
             r#"{"Replacement":{"when":{"LifeLoss":{"who":"You"}},"by":{"LossTimes":0}}}"#,
-            r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":"Tapped"}}"#,
+            r#"{"Replacement":{"when":{"Enters":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"by":"Tapped"}}"#,
         ],
         &[Some("Prevent all damage that would be dealt to you."), Some("Creatures you control enter tapped.")]
     )]
