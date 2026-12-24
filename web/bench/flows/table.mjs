@@ -35,6 +35,9 @@ const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
+/** The commit from which a question asked on resolution stands over the boards and a scry of one card is one press. */
+const RESOLVES_IN_PLACE = '957af2910'
+
 const FLOWS = [
   // The opening
   {
@@ -438,7 +441,18 @@ const FLOWS = [
       battlefield: ['Island*3', 'Plains*2'],
       library: ['Island', 'Serra Angel', 'Plains*10'],
     }),
-    steps: ['hand Opt', 'button Pay for me', 'button Confirm*', 'button Send Island*', 'button Confirm*'],
+    ways: [
+      {
+        name: 'as before',
+        until: RESOLVES_IN_PLACE,
+        steps: ['hand Opt', 'button Pay for me', 'button Confirm*', 'button Send Island*', 'button Confirm*'],
+      },
+      {
+        name: 'the press answers',
+        since: RESOLVES_IN_PLACE,
+        steps: ['hand Opt', 'button Confirm*', 'button Send Island*'],
+      },
+    ],
     fewest: { clicks: 2, questions: 2 },
     done: ({ answers }) => last(answers, 'Scry')?.bottom?.length === 1,
   },
@@ -453,7 +467,25 @@ const FLOWS = [
       battlefield: ['Forest*3'],
       library: ['Forest*6', 'Grizzly Bears*4', 'Swamp*2', 'Craw Wurm*3', 'Forest*6'],
     }),
-    steps: ['hand Rampant Growth', 'button Pay for me', 'button Confirm*', 'pick Swamp', 'button Confirm*'],
+    ways: [
+      {
+        name: 'as before',
+        until: RESOLVES_IN_PLACE,
+        steps: [
+          'hand Rampant Growth',
+          'button Pay for me',
+          'button Confirm*',
+          'pick Swamp',
+          'button Confirm*',
+        ],
+      },
+      {
+        name: 'the press answers',
+        since: RESOLVES_IN_PLACE,
+        steps: ['hand Rampant Growth', 'button Confirm*', 'pick Swamp'],
+        touch: ['hand Rampant Growth', 'button Confirm*', 'pick Swamp', 'button Confirm*'],
+      },
+    ],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => on(view, 'Swamp', 0).length === 1,
   },
@@ -468,19 +500,159 @@ const FLOWS = [
       battlefield: ['Island*2', 'Plains*3'],
       library: ['Island', 'Plains', 'Opt', 'Serra Angel', 'Island', 'Plains*10'],
     }),
-    steps: [
-      'hand Index',
-      'button Pay for me',
-      'button Confirm*',
-      'button Move Serra Angel up',
-      'button Move Serra Angel up',
-      'button Move Serra Angel up',
-      'button Confirm*',
+    ways: [
+      {
+        name: 'as before',
+        until: RESOLVES_IN_PLACE,
+        steps: [
+          'hand Index',
+          'button Pay for me',
+          'button Confirm*',
+          'button Move Serra Angel up',
+          'button Move Serra Angel up',
+          'button Move Serra Angel up',
+          'button Confirm*',
+        ],
+      },
+      {
+        name: 'the rest follow',
+        since: RESOLVES_IN_PLACE,
+        steps: ['hand Index', 'button Confirm*', 'pick Serra Angel', 'button Confirm*'],
+      },
     ],
     fewest: { clicks: 3, questions: 2 },
     done: ({ answers }) => last(answers, 'OrderCards') !== undefined,
   },
   // Triggers and questions of effects
+  {
+    id: 'scry-several',
+    goal: 'Cast Preordain. Put the Island on the bottom of your library and keep Serra Angel on top.',
+    asks: /land|cast|play|main/i,
+    weight: 2,
+    kinds: ['Priority', 'PayMana', 'Scry'],
+    table: duel({
+      hand: ['Preordain', 'Serra Angel'],
+      battlefield: ['Island*3', 'Plains*2'],
+      library: ['Island', 'Serra Angel', 'Plains*10'],
+    }),
+    steps: ['hand Preordain', 'button Confirm*', 'button Send Island*', 'button Confirm*'],
+    fewest: { clicks: 3, questions: 2 },
+    done: ({ answers }) => last(answers, 'Scry')?.bottom?.length === 1,
+  },
+  {
+    id: 'surveil-one',
+    goal: 'Cast Consider and put the Island you look at into your graveyard.',
+    asks: /land|cast|play|main/i,
+    weight: 2,
+    kinds: ['Priority', 'PayMana', 'ChooseCards'],
+    table: duel({
+      hand: ['Consider', 'Serra Angel'],
+      battlefield: ['Island*3', 'Plains*2'],
+      library: ['Island', 'Serra Angel', 'Plains*10'],
+    }),
+    ways: [
+      {
+        name: 'as before',
+        until: RESOLVES_IN_PLACE,
+        steps: ['hand Consider', 'button Confirm*', 'pick Island', 'button Confirm*'],
+      },
+      {
+        name: 'the press answers',
+        since: RESOLVES_IN_PLACE,
+        steps: ['hand Consider', 'button Confirm*', 'button Send Island*'],
+      },
+    ],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => view.objects.some((one) => one.name === 'Island' && one.zone.Graveyard === 0),
+  },
+  {
+    id: 'split-piles',
+    goal: 'Cast Steam Augury. Put Serra Angel alone in one pile and the other cards in the second.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'PayMana', 'ChooseCards'],
+    table: duel({
+      hand: ['Steam Augury'],
+      battlefield: ['Island*2', 'Mountain*2'],
+      library: ['Island', 'Serra Angel', 'Opt', 'Plains', 'Hill Giant', 'Plains*10'],
+    }),
+    steps: ['hand Steam Augury', 'button Confirm*', 'pick Serra Angel', 'button Confirm*'],
+    fewest: { clicks: 3, questions: 2 },
+    done: ({ answers }) => last(answers, 'ChooseCards')?.length === 1,
+  },
+  {
+    id: 'search-any',
+    goal: 'Cast Worldly Tutor and take Serra Angel.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'PayMana', 'ChooseCards'],
+    table: duel({
+      hand: ['Worldly Tutor'],
+      battlefield: ['Forest*2', 'Plains*2'],
+      library: [
+        'Forest*6',
+        'Plains*6',
+        'Craw Wurm*2',
+        'Hill Giant',
+        'Serra Angel',
+        'Llanowar Elves',
+        'Centaur Courser',
+        'Grizzly Bears*2',
+      ],
+    }),
+    ways: [
+      {
+        name: 'as before',
+        until: RESOLVES_IN_PLACE,
+        steps: ['hand Worldly Tutor', 'button Confirm*', 'pick Serra Angel', 'button Confirm*'],
+      },
+      {
+        name: 'the press answers',
+        since: RESOLVES_IN_PLACE,
+        steps: ['hand Worldly Tutor', 'button Confirm*', 'pick Serra Angel'],
+        touch: ['hand Worldly Tutor', 'button Confirm*', 'pick Serra Angel', 'button Confirm*'],
+      },
+    ],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ answers }) => last(answers, 'ChooseCards')?.length === 1,
+  },
+  {
+    id: 'order-equal-triggers',
+    goal: 'Three creatures trigger at once, two of them Zulaport Cutthroat. Let Blood Artist happen first.',
+    asks: /order|trigger|first/i,
+    weight: 1,
+    kinds: ['OrderTriggers'],
+    table: duel({
+      hand: ['Swamp'],
+      battlefield: [
+        'Swamp*2',
+        'Blood Artist',
+        'Zulaport Cutthroat*2',
+        'Llanowar Elves',
+        'Goblin Bombardment',
+      ],
+    }),
+    lead: {
+      until: { kind: 'OrderTriggers' },
+      lines: [...activate('Goblin Bombardment', 0, 1), choose('Llanowar Elves')],
+    },
+    ways: [
+      {
+        name: 'as before',
+        until: RESOLVES_IN_PLACE,
+        steps: ['button Move Blood Artist* up', 'button Move Blood Artist* up', 'button Confirm*'],
+        touch: ['row Blood Artist', 'row Zulaport Cutthroat', 'button Confirm*'],
+      },
+      {
+        name: 'equal ones in one row',
+        since: RESOLVES_IN_PLACE,
+        steps: ['button Move Blood Artist* up', 'button Confirm*'],
+        touch: ['row Blood Artist', 'button Confirm*'],
+      },
+    ],
+    fewest: { clicks: 2, questions: 1 },
+    done: ({ answers }) => last(answers, 'OrderTriggers')?.length === 3,
+  },
   {
     id: 'may-trigger',
     goal: "Cast Reclamation Sage and use it to destroy Bo's Bonesplitter.",
@@ -627,7 +799,18 @@ const FLOWS = [
       { battlefield: ['Island*3'] },
       { at: OWN_COMBAT },
     ),
-    steps: ['button Attack with all|All', 'button Confirm*', 'pass'],
+    ways: [
+      {
+        name: 'as before',
+        until: RESOLVES_IN_PLACE,
+        steps: ['button Attack with all|All', 'button Confirm*', 'pass'],
+      },
+      {
+        name: 'in one place',
+        since: RESOLVES_IN_PLACE,
+        steps: ['button Attack with all', 'button Confirm*', 'pass'],
+      },
+    ],
     also: ['card Centaur Courser @0', 'card Grizzly Bears @0'],
     fewest: { clicks: 1, questions: 1 },
     done: ({ view }) => life(view, 1) === 15,
@@ -929,15 +1112,27 @@ const PROPOSE = 'button Pay for me'
 
 /** The flow without the press that asks for a payment, for the versions that lay it out themselves. */
 function withPaymentLaidOut(flow) {
-  if (flow.steps?.includes(PROPOSE) !== true) return flow
-  const { steps, touch, ...rest } = flow
+  const { steps, touch, ways = [{ steps, touch }], ...rest } = flow
+  const asks = (way) =>
+    way.steps.includes(PROPOSE) && (way.until === undefined || way.until === RESOLVES_IN_PLACE)
+  if (!ways.some(asks)) return flow
   const spared = (lines) => lines?.filter((line) => line !== PROPOSE)
   return {
     ...rest,
-    ways: [
-      { name: 'the payment asked for', until: LAID_OUT, steps, touch },
-      { name: 'the payment laid out', since: LAID_OUT, steps: spared(steps), touch: spared(touch) },
-    ],
+    ways: ways.flatMap((way) =>
+      asks(way)
+        ? [
+            { ...way, name: 'the payment asked for', until: LAID_OUT },
+            {
+              ...way,
+              name: 'the payment laid out',
+              since: LAID_OUT,
+              steps: spared(way.steps),
+              touch: spared(way.touch),
+            },
+          ]
+        : [way],
+    ),
   }
 }
 
