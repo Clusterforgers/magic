@@ -234,7 +234,7 @@ describe('who gets which button', () => {
     const sizes = (buttons: HTMLElement[]): string[] =>
       buttons.map((button) => {
         const tall = /\bh-(8|9|11)\b/.exec(button.className)?.[1]
-        const coarse = /\bpointer-coarse:h-11\b/.test(button.className) || tall === '11'
+        const coarse = /\bpointer-coarse:(?:min-)?h-11\b/.test(button.className) || tall === '11'
         return `${button.textContent}:${tall === undefined ? 'none' : 'ok'}:${coarse ? 'coarse' : 'small'}`
       })
     for (const entry of sizes(screen.getAllByRole('button'))) expect(entry).toMatch(/:ok:coarse$/)
@@ -246,7 +246,7 @@ describe('who gets which button', () => {
     const question = await screen.findByRole('alertdialog', { name: 'Close this game?' })
     for (const button of within(question).getAllByRole('button')) {
       expect(button.className).toMatch(/\bh-9\b/)
-      expect(button.className).toMatch(/pointer-coarse:h-11/)
+      expect(button.className).toMatch(/pointer-coarse:min-h-11/)
     }
   })
 

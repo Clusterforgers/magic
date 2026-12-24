@@ -9,6 +9,7 @@ import { clone, must } from '@/test-utils/batches'
 import { fixtureOf } from '@/test-utils/combatTable'
 import { renderTable } from '@/test-utils/tableHarness'
 import { Card } from './Card'
+import type { CardSize } from './cardSize'
 import { counterLabels, counterName, counterWords, linkWords, loyaltyOf, statCounterOf } from './cardModel'
 import type { StatCounter } from './cardModel'
 import { groupPermanents } from './group'
@@ -16,9 +17,9 @@ import { groupPermanents } from './group'
 const ID = 900
 
 /** Card 900 on its own beside `others` in the store. */
-function renderWith(object: Partial<ObjectView>, others: ObjectView[] = []) {
+function renderWith(object: Partial<ObjectView>, others: ObjectView[] = [], size?: CardSize) {
   return renderTable({
-    ui: <Card id={ID} />,
+    ui: <Card id={ID} {...(size === undefined ? {} : { size })} />,
     state: (state) => {
       const view = clone(must(state.view))
       view.objects = [...view.objects, card({ ...object, id: ID }), ...others]
@@ -32,13 +33,17 @@ const face = (container: HTMLElement): HTMLElement =>
 
 describe('counters', () => {
   it('shows a badge a kind, with the number when there are several', () => {
-    const { container } = renderWith({
-      counters: [
-        ['+1/+1', 2],
-        ['charge', 1],
-        [{ Other: 'time' }, 3],
-      ],
-    })
+    const { container } = renderWith(
+      {
+        counters: [
+          ['+1/+1', 2],
+          ['charge', 1],
+          [{ Other: 'time' }, 3],
+        ],
+      },
+      [],
+      'large',
+    )
     const badges = [...container.querySelectorAll('[data-slot="card-counter"]')].map((b) => b.textContent)
     expect(badges).toEqual(['+1/+1 ×2', 'charge', 'time ×3'])
     expect(screen.getByRole('button').getAttribute('aria-label')).toMatch(

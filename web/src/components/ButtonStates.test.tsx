@@ -8,9 +8,9 @@ type Size = NonNullable<Parameters<typeof buttonVariants>[0]>['size']
 
 describe('button sizes', () => {
   it.each<[NonNullable<Size>, string, string | null]>([
-    ['xs', 'h-6', 'pointer-coarse:h-8'],
-    ['sm', 'h-8', 'pointer-coarse:h-11'],
-    ['default', 'h-9', 'pointer-coarse:h-11'],
+    ['xs', 'h-6', 'pointer-coarse:min-h-8'],
+    ['sm', 'h-8', 'pointer-coarse:min-h-11'],
+    ['default', 'h-9', 'pointer-coarse:min-h-11'],
     ['lg', 'h-11', null],
     ['icon-xs', 'size-6', 'pointer-coarse:size-8'],
     ['icon-sm', 'size-8', 'pointer-coarse:size-11'],

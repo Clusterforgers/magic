@@ -95,7 +95,7 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub face: Option<u8>,
-    /// The copiable values it had when it was a copy of another object (CR 707.2), or of its topmost card alone when it
+    /// The copiable values it had when it was a copy of another object (CR 707.2), or of its cards together when it
     /// was a merged permanent (CR 729.2a), which a token or a copy made from it after it left reads; absent for any other
     /// object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -121,6 +121,10 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub suspected: bool,
+    /// What it was attacking (CR 508.1): "if it was attacking" reads it after it has left; absent for any other object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub attacking: Option<crate::combat::AttackTarget>,
     /// What it chose as it entered or since (a chosen type, player, color or name), which "the chosen ..." reads after
     /// it has left (CR 608.2h, 113.7a); absent when it chose nothing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -197,6 +201,12 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
         suspected: object
             .permanent()
             .is_some_and(crate::object::PermanentState::suspected),
+        attacking: state
+            .combat()
+            .attackers()
+            .iter()
+            .find(|attacker| attacker.object() == id)
+            .map(crate::combat::Attacker::target),
         chosen: object
             .permanent()
             .and_then(crate::object::PermanentState::chosen)
@@ -204,11 +214,11 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
     })
 }
 
-/// The copiable values the object leaves for a copy of it: those of its copy effect, or of the topmost card of a merged
-/// permanent alone (CR 707.2, 729.2a).
+/// The copiable values the object leaves for a copy of it: those of its copy effect, or of a merged permanent as the
+/// cards together (CR 707.2, 729.2a).
 fn copiable(object: &crate::object::GameObject) -> Option<Arc<CardDefinition>> {
     match (object.copy_effect(), object.merged()) {
-        (Some(copy), _) => Some(copy.shared()),
+        (Some(copy), _) => Some(Arc::new(copy.shown().clone())),
         (None, Some(cards)) => Some(Arc::new(cards.copiable_card().copiable())),
         (None, None) => None,
     }

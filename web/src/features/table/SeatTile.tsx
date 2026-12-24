@@ -153,7 +153,7 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
       }}
       className={cn(
         line ? 'min-w-32' : 'min-w-44',
-        'relative grid h-full flex-1 grid-cols-[minmax(0,1fr)] content-center gap-0.5 overflow-hidden plaque rounded-lg px-2 py-0.5 text-left text-xs ring-1 ring-foreground/10 outline-none hover:brightness-125 focus-visible:ring-3 focus-visible:ring-primary',
+        'relative grid h-full flex-1 grid-cols-[minmax(0,1fr)] content-center gap-0.5 overflow-hidden plaque rounded-lg px-2 py-0.5 text-left text-xs ring-1 ring-foreground/10 outline-none hover:brightness-125 focus-visible:ring-3 focus-visible:ring-foreground',
         focused && 'ring-2 ring-primary',
         attacked && ATTACKED_EDGE,
         eliminated && 'border-l-4 border-destructive',

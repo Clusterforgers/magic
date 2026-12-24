@@ -99,12 +99,15 @@ export function useDefender(seat: PlayerId): { state: DefenderState | undefined;
   return { state, pick }
 }
 
-/** How a seat's tile or board reads while an attack is aimed: an outline for a seat that may be attacked, filled when chosen. */
+/**
+ * How a seat's pod, tile or board reads while an attack is aimed: a dashed outline for a seat that may be attacked, a
+ * solid one for the seat chosen, so the two never differ by colour alone.
+ */
 export function defenderOutline(state: DefenderState | undefined): string | undefined {
   if (state === undefined) return undefined
   return state === 'chosen'
-    ? 'cursor-pointer outline-2 outline-primary'
-    : 'cursor-pointer outline-1 outline-primary/40 hover:outline-2 hover:outline-primary'
+    ? 'cursor-pointer outline-3 -outline-offset-3 outline-solid outline-primary'
+    : 'cursor-pointer outline-2 -outline-offset-2 outline-dashed outline-primary hover:outline-solid'
 }
 
 /** A click on a seat's board that no card or control inside it took picks the seat as the defender. */

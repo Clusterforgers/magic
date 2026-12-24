@@ -3,7 +3,7 @@ import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import { cardLabel } from './cardModel'
-import { HIGHLIGHT, SIZE } from './cardSize'
+import { FOCUS_RING, HIGHLIGHT, SIZE } from './cardSize'
 import type { CardSize } from './cardSize'
 import { CardFace } from './CardFace'
 import { ChosenMark } from './ChosenMark'
@@ -39,6 +39,8 @@ export interface CardStackProps {
   tabbable?: boolean
   /** Opens the stack in place, given the card on top; called by a click and by Enter or Space. */
   onOpen: (id: ObjectId) => void
+  /** Another card lies over all but the name line, where the row writes the count (`HeadMarks`). */
+  covered?: boolean
 }
 
 /**
@@ -52,6 +54,7 @@ export const CardStack = memo(function CardStack({
   fit = false,
   tabbable = true,
   onOpen,
+  covered = false,
 }: CardStackProps) {
   const object = usePlay((state) => state.objectsById[id])
   // A stack with a member the prompt needs is open, so the only mark a closed one carries is the dimming of the rest.
@@ -73,13 +76,14 @@ export const CardStack = memo(function CardStack({
       tabIndex={tabbable ? 0 : -1}
       {...handlers}
       className={cn(
-        'relative grid h-(--card-h) w-(--card-w) shrink-0 place-items-center rounded-md outline-offset-2 outline-primary focus-visible:outline-2',
+        'relative grid h-(--card-h) w-(--card-w) shrink-0 place-items-center rounded-md outline-offset-3',
+        FOCUS_RING,
         fit ? null : SIZE[size].vars,
         highlight === undefined ? null : HIGHLIGHT[highlight],
       )}
     >
       <CardFace object={object} role={null} size={size} fit={fit} stacked />
-      <StackCount count={count} />
+      {covered ? null : <StackCount count={count} />}
       {highlight === 'selected' ? <ChosenMark /> : null}
     </button>
   )

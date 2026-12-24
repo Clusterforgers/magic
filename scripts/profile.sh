@@ -59,9 +59,10 @@ top() {
 calls() {
   awk -v want="$2" '
     /^c?fn=\(/ {
-      match($0, /^(c?fn)=\(([0-9]+)\)( (.*))?/, m)
-      if (m[4] != "") name[m[2]] = m[4]
-      if (m[1] == "cfn") callee = m[2]
+      id = substr($0, index($0, "(") + 1); id = substr(id, 1, index(id, ")") - 1)
+      word = substr($0, index($0, ")") + 2)
+      if (word != "") name[id] = word
+      if (/^cfn/) callee = id
       next
     }
     /^calls=/ { split($0, a, /[= ]/); count[callee] += a[2] }

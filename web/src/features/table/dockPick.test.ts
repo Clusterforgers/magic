@@ -32,8 +32,10 @@ describe.each([false, true])('dockLayouts while picking among the hand (coarse p
     for (const { width, height, count, commanders, where } of cases) {
       const picked = dockLayouts({ width, height, count, commanders, coarse, pick: true })
       const shared = dockLayouts({ width, height, count, commanders, coarse })
+      // Cards that lie over one another under a finger keep their size, and so does the head's.
+      const head = picked.hand.gap < HAND_GAP_PX ? picked.hand.box.width : HAND_FLOOR_PX
       const beside = handLayout({
-        width: width - (HAND_FLOOR_PX + HAND_GAP_PX + COMMAND_GAP_PX),
+        width: width - (head + HAND_GAP_PX + COMMAND_GAP_PX),
         height,
         count,
         coarse,
@@ -63,7 +65,7 @@ describe.each([false, true])('dockLayouts while picking among the hand (coarse p
         coarse,
         pick: true,
       })
-      const card = hand.box.width + hand.gap
+      const card = hand.box.width + HAND_GAP_PX
       const head = commanders * card + COMMAND_GAP_PX
       expect(command?.perRow, where).toBe(commanders)
       expect(command?.rows, where).toBe(1)

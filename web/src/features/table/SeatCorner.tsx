@@ -78,7 +78,8 @@ function CommanderSlot({ owner, ids, width, height, tax }: CommanderSlotProps) {
         className="content-start"
       />
       {tax.length === 0 ? null : (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-px">
+        // Above the line of the power and toughness, which it would lie over.
+        <div className="pointer-events-none absolute inset-x-0 bottom-5 flex flex-wrap justify-center gap-px">
           <TaxChips chips={tax} density="tile" compact className="bg-foreground text-background" />
         </div>
       )}

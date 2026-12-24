@@ -31,6 +31,10 @@ const gone = (view, name, seat) => on(view, name, seat).length === 0
 /** Bo's side of a quiet duel. */
 const bo = { hand: ['Forest*3'], battlefield: ['Forest*4', 'Centaur Courser', 'Grizzly Bears'] }
 const duel = (you, across = bo, rest = {}) => ({ seats: [you, across], ...rest })
+/** Four seats: you, then Bo, Cy and Di with nothing on their boards to do. */
+const four = (you, across = { hand: ['Forest'], battlefield: ['Forest*2'] }) => ({
+  seats: [you, across, across, across],
+})
 const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
@@ -146,6 +150,18 @@ const FLOWS = [
           'pass',
         ],
       },
+      {
+        name: 'the payment laid out, changed by one press',
+        since: '6418f6236',
+        steps: ['hand Hill Giant', 'card Mountain #1', 'card Island #3', 'button Confirm*', 'pass'],
+        // The third Island takes the place of the Mountain that pays too much.
+        touch: [
+          'hand Hill Giant',
+          'button Tap a Island*|Tap an Island*|Tap Island*',
+          'button Confirm*',
+          'pass',
+        ],
+      },
     ],
     fewest: { clicks: 5, questions: 2 },
     done: ({ view }) =>
@@ -172,6 +188,48 @@ const FLOWS = [
     steps: ['hand Lightning Bolt', 'player 1', 'button Pay for me', 'button Confirm*', 'pass'],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => life(view, 1) === 17,
+  },
+  {
+    id: 'two-targets',
+    goal: "Tap Bo's Hill Giant and Centaur Courser with A Good Day to Pie.",
+    asks: /land|cast|play|main/i,
+    weight: 2,
+    kinds: ['Priority', 'ChooseTargets', 'PayMana'],
+    table: duel(
+      { hand: ['A Good Day to Pie', 'Plains'], battlefield: ['Plains*3', 'Silvercoat Lion'] },
+      { battlefield: ['Forest*4', 'Centaur Courser', 'Hill Giant', 'Grizzly Bears', 'Llanowar Elves'] },
+    ),
+    steps: [
+      'hand A Good Day to Pie',
+      'card Hill Giant @1',
+      'card Centaur Courser @1',
+      'button Confirm*',
+      'pass',
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    done: ({ view }) => ['Hill Giant', 'Centaur Courser'].every((name) => on(view, name, 1).some(tapped)),
+  },
+  {
+    id: 'burn-one-of-three',
+    goal: 'Deal 3 damage to Di with Lightning Bolt.',
+    asks: /land|cast|play|main/i,
+    weight: 2,
+    kinds: ['Priority', 'ChooseTargets', 'PayMana'],
+    table: four({ hand: ['Lightning Bolt', 'Hill Giant'], battlefield: ['Mountain*3'] }),
+    ways: [
+      {
+        name: 'the player on the table',
+        steps: ['hand Lightning Bolt', 'player 3', 'button Confirm*', 'pass'],
+      },
+      {
+        name: 'the player among the answers',
+        since: '1647ade9a',
+        steps: ['hand Lightning Bolt', 'player 3', 'button Confirm*', 'pass'],
+        touch: ['hand Lightning Bolt', 'button Di', 'button Confirm*', 'pass'],
+      },
+    ],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => life(view, 3) === 17,
   },
   {
     id: 'steal',
@@ -375,8 +433,15 @@ const FLOWS = [
       {
         name: 'the payment laid out',
         since: '6418f6236',
+        until: '1647ade9a',
         steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
         touch: ['hand Village Rites', 'pick Llanowar Elves', 'pick Llanowar Elves', 'button Confirm*'],
+      },
+      {
+        name: 'the first press on a phone picks',
+        since: '1647ade9a',
+        steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
+        touch: ['hand Village Rites', 'pick Llanowar Elves', 'button Confirm*'],
       },
     ],
     fewest: { clicks: 2, questions: 2 },

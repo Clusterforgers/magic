@@ -52,7 +52,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (fl1) A payment laid out names a land's other use (an ability of its own) as it does a creature's or a Treasure's, and takes such a source last (`mana_plain.rs`, `PayOptions`, `payText.ts`)
 - [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
-- [ ] (fl4) On a phone a question stands once, not in its window and in the bar, and the cast spotlight never lies over a choice (`DecisionWindow` in `PromptLayout.tsx`, `fx/Spotlight.tsx`)
 - [ ] (fl5) The lines for a way to cast and an optional cost name the whole cost ("With kicker {7}{U}{U}"), and a mode that cannot be chosen stands with its reason (`CostsOptions`, `ModeOption`, `announce/`, `ChooseCosts.tsx`, `ChooseMode.tsx`)
 - [ ] (ub1) In a library search the number keys pick the numbered card while the search box is empty, or the numbers wait until the box is left (`ChooseCards.tsx`)
 - [ ] (ub2) When the response clock runs out on several questions asked as one, all of them are answered at once, not one per clock (`as_one`, `response_clock`)
@@ -98,10 +97,15 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
 - [ ] (um4) The interface measure plays the keyboard path, a spectator's table, the boss table and Two-Headed Giant (`docs/ui-measure.md`)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
-- [ ] (um7) In a low window (1097x617 and less) the controls dock never lies over a choice window: its View table button and the end of its question stay clear
-- [ ] (um8) The turn label of the top bar shows whole words at every width: at 1280 px it ends in "Bo's turn · Round 1 · D…" while the room of the turn banner beside it stands empty (`TurnBadge.tsx`, `TurnBanner.tsx`)
-- [ ] (um9) In the Stops popover of a phone no stop's press area reaches over the switch "Stops for" (`StepLadder.tsx`; `learn-anchors.spec.ts`, turn at phone)
-- [ ] (um11) `pnpm lint` ends without a warning (about 110, most of them files that export more than components), and `-D warnings` then holds it there
+- [ ] (um12) On a phone on its side a pod shows that its graveyard, exile and command zone wait under its fold (`Seats.tsx`; now the cards' tops fade under your pod and nothing shows under an opponent's)
+- [ ] (um13) A phone's zone chips and the stack's "+N more" chip have 44 px press areas that touch no neighbour (33 px wide side by side, 40x24 in the strip)
+- [ ] (um14) Outside the lessons a phone's table tells once that holding a card shows it and its commands (`fingerHold.ts`)
+- [ ] (um15) At 820 px with four seats or a boss the strip's priority line is whole or gone, never cut (`StripMeta`)
+- [ ] (um16) The stack lesson walks to its end in `learn-course.spec.ts` every time: a press on a held pass button always shakes the coach card (at the steps `trigger` and `open` a press can stay without an answer)
+- [ ] (um17) The paint audit judges the arrows, the step ladder, the response clock, the stack's chips, an eliminated seat, a phased-out card and the marks that move (`web/e2e/paintMarks.ts`)
+- [ ] (um18) The "Target" tag of a pod leaves its mana and clock in view (`docs/ui-design.md`)
+- [ ] (um19) The attractions and contraptions chips of a seat pod stay inside the pod on the four-seat table (`web/e2e/playtest-fit.spec.ts`).
+- [ ] (um20) A blocker's shield, hourglass and rules mark do not overlap over a small picture, two By hand marks do not meet on a tucked card, and the three shield signs look less alike.
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2a) Stricter clippy and TypeScript lints for the workspace, with what they find fixed
@@ -132,6 +136,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai59) A bot picks the modes of a modal spell by the side each mode's target is on (`brain/aim`, `brain/choices.rs`)
+- [ ] (ai59a) Normal attacks the open player rather than one whose lone blocker has deathtouch, and double-blocks to kill (`brain/suite.rs`: `swing_at_the_open_player`, `double_block_to_kill`)
+- [ ] (ai59b) An ability that guesses (Cursed Scroll's name) or costs a card for a small swing is used only when it gains on average; `bot_sense` counts them as `AbilityForNothing` and `HurtsItself`
+- [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
+- [ ] (ai59d) `bot_sense` also reads a turn's mana spent before the main phase and a draw from an empty library (`sense/read.rs`)
+- [ ] (ai59e) Normal attacks an open player with creatures the aimed player's blockers hold off, without losing Commander pods (`bot_sense`: `SparesOpenPlayer`; `walls_elsewhere_do_not_stop_an_attack`; `examples/bot_tournament.rs`)
 
 ## Delves
 

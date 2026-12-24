@@ -1,0 +1,179 @@
+=== meld: both gone, one creature, and both cards back in the graveyard
+players 4
+know Hanweir, the Writhing Township
+bf 0 Hanweir Battlements; Hanweir Garrison; Mountain*5; Swamp*7
+hand 0 Murder
+do
+act Hanweir Battlements#1
+settle
+pt Hanweir, the Writhing Township 7/4
+size gy 0 0
+cast Murder > Hanweir, the Writhing Township
+settle
+size gy 0 3
+=== meld: a token copy of the other half is no card and melds nothing
+players 4
+know Hanweir, the Writhing Township
+bf 0 Hanweir Battlements; Memnite; Mountain*5; Kiki-Jiki, Mirror Breaker
+bf 1 Hanweir Garrison
+do
+act Hanweir Battlements#1
+settle
+count 0 Hanweir Battlements 1
+=== meld: a permanent flickered returns as its two cards
+players 4
+know Hanweir, the Writhing Township
+bf 0 Hanweir Battlements; Hanweir Garrison; Mountain*5; Plains*6
+hand 0 Cloudshift
+do
+act Hanweir Battlements#1
+settle
+cast Cloudshift > Hanweir, the Writhing Township
+settle
+count 0 Hanweir Battlements 1
+count 0 Hanweir Garrison 1
+=== meld: a clone of the melded creature is one, and the legend rule buries one of them
+players 4
+know Hanweir, the Writhing Township
+bf 0 Hanweir Battlements; Hanweir Garrison; Mountain*7; Island*8
+hand 0 Clone
+do
+act Hanweir Battlements#1
+settle
+cast Clone
+settle
+cards Hanweir, the Writhing Township
+cards Hanweir, the Writhing Township~1
+settle
+pt Hanweir, the Writhing Township 7/4
+count 0 Hanweir, the Writhing Township 1
+zone gy 0 Hanweir Battlements; Hanweir Garrison
+=== meld: Brisela at the end step
+players 4
+know Brisela, Voice of Nightmares
+bf 0 Gisela, the Broken Blade; Bruna, the Fading Light
+do
+until 1.End
+settle
+pt Brisela, Voice of Nightmares 9/10
+=== meld: a clone of Gisela beside Bruna exiles both and melds nothing
+players 4
+know Brisela, Voice of Nightmares
+bf 1 Gisela, the Broken Blade
+bf 0 Bruna, the Fading Light; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Gisela, the Broken Blade
+settle
+until 1.End
+settle
+count 0 Brisela, Voice of Nightmares 0
+zone exile Clone; Bruna, the Fading Light
+=== surge: only after another spell, and Crush gives its Octopus
+players 4
+bf 0 Island*6
+hand 0 Memnite; Crush of Tentacles
+do
+cast Memnite
+settle
+cast Crush of Tentacles
+opt 1
+settle
+taps 0 5
+count 0 Octopus 1
+count 0 Memnite 0
+=== surge: the first spell has none
+players 4
+bf 0 Mountain*2
+bf 1 Island
+hand 0 Reckless Bushwhacker
+do
+cannot cast Reckless Bushwhacker
+=== surge: Reckless Bushwhacker gives the others +1/+0 and haste
+players 4
+bf 0 Mountain*3; Memnite
+hand 0 Reckless Bushwhacker; Memnite
+do
+cast Memnite
+settle
+cast Reckless Bushwhacker
+opt 1
+settle
+taps 0 2
+pt Memnite~1 2/1
+is Memnite~1 Haste
+=== assist: the caster has one Island, another player pays the two
+players 4
+bf 0 Island
+bf 1 Island*2
+hand 0 Huddle Up
+do
+cast Huddle Up
+target p0; p1
+opt 1
+num 2
+pay
+settle
+size hand 0 1
+taps 1 2
+=== learn: nothing outside the game, a card is discarded for one
+players 4
+bf 0 Plains*2
+hand 0 Professor of Symbology; Memnite
+do
+cast Professor of Symbology
+settle
+cards Memnite
+settle
+zone gy 0 Memnite
+size hand 0 1
+=== cipher: encoded, and a copy cast at each combat damage
+players 4
+bf 0 Island*2; Memnite; Mountain
+hand 0 Hidden Strings
+do
+cast Hidden Strings
+target Mountain
+target Island
+settle
+opt 0
+opt 1
+cards Memnite
+settle
+zone exile Hidden Strings
+until 1.Att
+attack Memnite>1
+until 1.Dmg
+resolve
+y
+target Mountain
+target Island
+settle
+zone exile Hidden Strings
+size gy 0 0
+=== Moonmist: a Human werewolf with daybound does not transform
+players 4
+bf 0 Forest*2; Hound Tamer // Untamed Pup
+hand 0 Moonmist
+do
+cast Moonmist
+settle
+pt Hound Tamer 3/3
+=== a clone of a werewolf at night is its night face
+players 4
+bf 0 Hound Tamer // Untamed Pup; The Celestus; Island*7
+hand 0 Clone
+do
+act The Celestus#2
+resolve
+resolve
+n
+settle
+pt Untamed Pup 4/4
+cast Clone
+settle
+cards Untamed Pup
+settle
+pt Untamed Pup~2 4/4

@@ -105,7 +105,8 @@ export const TAP_MOTION = 'motion-safe:transition-[height] motion-safe:duration-
  * the wider crimson ring, and the rest only loses a little colour, so a board never reads as switched off.
  */
 export const HIGHLIGHT: Record<Highlight, string> = {
-  legal: 'ring-2 ring-primary shadow-[0_0_12px_color-mix(in_oklch,var(--primary)_55%,transparent)]',
+  legal:
+    'ring-2 ring-primary ring-offset-1 ring-offset-background focus-visible:ring-offset-0 shadow-[0_0_12px_color-mix(in_oklch,var(--primary)_55%,transparent)]',
   selected: 'ring-4 ring-selected',
   dimmed: 'saturate-[0.8]',
 }
@@ -116,6 +117,14 @@ export const HIGHLIGHT: Record<Highlight, string> = {
  */
 export const ABILITY_ONLY =
   "shadow-[0_0_8px_color-mix(in_oklch,var(--primary)_35%,transparent)] after:pointer-events-none after:absolute after:-inset-0.5 after:z-10 after:rounded-[inherit] after:border-2 after:border-dashed after:border-primary after:content-['']"
+
+/**
+ * The keyboard's focus on a card: a solid outline in the colour of the text, outside every ring a prompt draws, so it
+ * is not one more golden line and no mark that is an outline too takes its place. A legal card gives up the gap in its
+ * ring for it: a lane has 5 px over its cards.
+ */
+export const FOCUS_RING =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-foreground focus-visible:outline-solid'
 
 /** A compact face narrower than this (px) has no room for a second line of name nor a wrapped row of marks. */
 export const NARROW_PX = 76

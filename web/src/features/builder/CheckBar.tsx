@@ -87,7 +87,7 @@ export function CheckBar({
             to="/review"
             search={{ deck: deckId }}
             data-slot="check-unvalidated"
-            className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+            className="relative hit-area text-sm text-muted-foreground underline-offset-4 hover:underline"
           >
             Review cards
           </Link>

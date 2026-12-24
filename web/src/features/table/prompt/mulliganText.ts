@@ -37,6 +37,34 @@ export function mulliganText(options: MulliganOptions): string {
   return `Keep ${thisHand}, or take a mulligan? ${soFar}${keeping} ${cost}`
 }
 
+/**
+ * The same question for a phone's bar, which has two lines: what keeping this hand and one more mulligan cost, without
+ * the count so far.
+ */
+export function shortMulliganText(options: MulliganOptions): string {
+  const { hand, mulligans_taken: taken, can_mulligan: can } = options
+  const { bottom_if_keep: keep, bottom_if_mulligan: next } = options
+  const size = hand.length
+  const newSize = options.hand_if_mulligan ?? size
+  const scryKeep = options.scry_if_keep ?? 0
+  const scryNext = options.scry_if_mulligan ?? 0
+  const kept = [
+    ...(keep === 0 ? [] : [`put ${cards(keep)} on the bottom`]),
+    ...(scryKeep === 0 ? [] : [`scry ${scryKeep}`]),
+  ]
+  const question = `Keep ${size === 0 ? 'this hand' : cards(size)}${kept.map((cost) => ` and ${cost}`).join('')}?`
+  if (!can) return `${question} You cannot take another mulligan.`
+  const another = taken === 0 ? 'A mulligan' : 'Another mulligan'
+  const scried = scryNext === 0 ? '' : `, then scries ${scryNext}`
+  const cost =
+    newSize < size
+      ? `deals ${cards(newSize)}${scried}`
+      : next > keep
+        ? `puts ${cards(next)} on the bottom${scried}`
+        : `is free${scried}`
+  return `${question} ${another} ${cost}.`
+}
+
 /** The other seats that have not finished the opening hand: still deciding to keep, or choosing cards to bottom. */
 export function othersDeciding(state: PlayState): PlayerId[] {
   const { view, seat } = state

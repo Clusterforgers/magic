@@ -20,7 +20,7 @@ export function PickOnBoardButton({ pick }: { pick: PickOnBoard }) {
       aria-keyshortcuts="V"
       title={`${words} (V)`}
       onClick={pick.flip}
-      className="shrink-0 pointer-coarse:h-11"
+      className="shrink-0"
     >
       {pick.hidden ? <LayoutGrid aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
       <span data-slot="pick-words">{words}</span>

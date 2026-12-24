@@ -1115,7 +1115,8 @@ impl Part {
 
 /// The objects the picks of `parts` take out of their zones (a sacrifice, a discard, an exile from the battlefield, a
 /// graveyard or a hand), each as it is before the cost is paid: what "the sacrificed creature's power" reads. A tapped permanent stays
-/// where it is, and a returned one goes to a hand where a face-down permanent must stay hidden, so neither is photographed.
+/// where it is and is read there; how it was counts once it has left (CR 608.2h). A returned one goes to a hand, where a
+/// face-down permanent must stay hidden, as a face-down one that is tapped must, so neither is photographed.
 pub(crate) fn photographed(
     state: &GameState,
     parts: &[Part],
@@ -1146,6 +1147,17 @@ pub(crate) fn photographed(
                 | Kind::Lc4Unattach
         ) {
             shots.extend(picked.iter().filter_map(|id| snapshot(state, *id)));
+        } else if pick.kind == Kind::Tap {
+            shots.extend(
+                picked
+                    .iter()
+                    .filter(|id| {
+                        state
+                            .object(**id)
+                            .is_some_and(|tapped| tapped.face_down().is_none())
+                    })
+                    .filter_map(|id| snapshot(state, *id)),
+            );
         }
     }
     shots

@@ -155,7 +155,11 @@ pub fn candidates(
             plays.into_iter().map(Answer::Priority).collect()
         }
         DecisionKind::DeclareAttackers(options) if !options.attackers.is_empty() => {
-            combat::attack_candidates(&seen, options)
+            combat::payable_kill(engine, &seen, options)
+                .map_or_else(
+                    || combat::attack_candidates(&seen, options),
+                    |kill| vec![kill],
+                )
                 .into_iter()
                 .map(Answer::DeclareAttackers)
                 .collect()

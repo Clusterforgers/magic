@@ -287,7 +287,7 @@ function ReplayTable({
         <input
           type="range"
           aria-label="Step"
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 pointer-coarse:h-11"
           min={0}
           max={last}
           value={index}

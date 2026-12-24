@@ -35,13 +35,13 @@
                 "SetPT": {
                   "power": {
                     "Distinct": {
-                      "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
+                      "of": [{ "Is": "R6702CraftedWith" }, { "In": "Exile" }],
                       "stat": "Colors"
                     }
                   },
                   "toughness": {
                     "Distinct": {
-                      "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
+                      "of": [{ "Is": "R6702CraftedWith" }, { "In": "Exile" }],
                       "stat": "Colors"
                     }
                   }
@@ -57,7 +57,7 @@
             "effects": [
               {
                 "AddMana": {
-                  "mana": { "EachColorAmong": [{ "ExiledWith": "This" }, { "In": "Exile" }] }
+                  "mana": { "EachColorAmong": [{ "Is": "R6702CraftedWith" }, { "In": "Exile" }] }
                 }
               }
             ]

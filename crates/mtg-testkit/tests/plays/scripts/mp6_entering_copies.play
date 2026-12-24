@@ -1,0 +1,58 @@
+=== Clone of an Angel under Giada: a counter for each Angel there was
+players 4
+bf 0 Giada, Font of Hope; Angel of Invention; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Angel of Invention
+settle
+y
+settle
+on Angel of Invention~2 +1/+1 4
+=== Phyrexian Metamorph as an artifact that is no creature: not tapped by Authority of the Consuls
+players 4
+bf 1 Authority of the Consuls
+bf 0 Mind Stone; Memnite; Island*4
+hand 0 Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+settle
+cards Mind Stone
+settle
+untapped Mind Stone~2
+life 1 20
+=== Phyrexian Metamorph as a creature: tapped
+players 4
+bf 1 Authority of the Consuls
+bf 0 Mind Stone; Memnite; Island*4
+hand 0 Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+settle
+cards Memnite
+settle
+tapped Memnite~2
+life 1 21
+=== Clone of a legendary creature under Displaced Dinosaurs: historic, so a 7/7
+players 4
+bf 0 Displaced Dinosaurs; Island*4
+bf 1 Marchesa, the Black Rose
+hand 0 Clone
+do
+cast Clone
+settle
+cards Marchesa, the Black Rose
+settle
+pt Marchesa, the Black Rose~2 7/7
+=== a Clone that copies nothing is judged as itself
+players 4
+bf 0 Rhythm of the Wild; Island*4; Memnite
+hand 0 Clone
+do
+cast Clone
+settle
+cards Memnite
+opt 0
+settle
+pt Memnite~2 2/2

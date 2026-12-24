@@ -1,0 +1,313 @@
+=== cast as a prototype it is a small spell and permanent of that mana value and colour
+players 4
+bf 0 Plains*3
+bf 1 Swamp*2
+hand 0 Steel Seraph
+hand 1 Doom Blade
+do
+cast Steel Seraph
+settle
+pt Steel Seraph 3/3
+taps 0 3
+pass
+cast Doom Blade > Steel Seraph
+settle
+count 0 Steel Seraph 0
+=== flickered a prototype comes back with its printed size
+players 4
+bf 0 Plains*4
+hand 0 Steel Seraph; Cloudshift
+do
+cast Steel Seraph
+settle
+cast Cloudshift > Steel Seraph
+settle
+pt Steel Seraph 5/4
+=== a token copy of a prototype is a prototype
+players 4
+bf 0 Plains*3; Island*3
+hand 0 Steel Seraph; Cackling Counterpart
+do
+cast Steel Seraph
+opt 1
+settle
+cast Cackling Counterpart > Steel Seraph
+settle
+pt Steel Seraph~2 3/3
+=== Boulderbranch Golem: life for the power it entered with
+players 4
+bf 0 Forest*4; Plains*4
+hand 0 Boulderbranch Golem; Cloudshift
+do
+cast Boulderbranch Golem
+opt 1
+settle
+life 0 23
+cast Cloudshift > Boulderbranch Golem
+settle
+life 0 29
+=== Skitterbeam Battalion as a prototype: two small copies, which were not cast
+players 4
+bf 0 Mountain*5
+hand 0 Skitterbeam Battalion
+do
+cast Skitterbeam Battalion
+settle
+count 0 Skitterbeam Battalion 3
+pt Skitterbeam Battalion~3 2/2
+stack 0
+=== Skitterbeam Battalion flickered in response to its trigger: no tokens for the new one, the trigger copies what left
+players 4
+bf 0 Mountain*5; Plains*4
+hand 0 Skitterbeam Battalion; Cloudshift
+do
+cast Skitterbeam Battalion
+opt 1
+resolve
+cast Cloudshift > Skitterbeam Battalion
+settle
+count 0 Skitterbeam Battalion 3
+pt Skitterbeam Battalion~1 4/4
+pt Skitterbeam Battalion~2 2/2
+=== Hulking Metamorph as a prototype: a copy with its own small size
+players 4
+bf 0 Island*4; Colossal Dreadmaw
+hand 0 Hulking Metamorph
+do
+cast Hulking Metamorph
+settle
+cards Colossal Dreadmaw
+settle
+pt Colossal Dreadmaw~2 3/3
+is Colossal Dreadmaw~2 Artifact
+is Colossal Dreadmaw~2 Trample
+=== Phyrexian Fleshgorger: the ward is life for its power now
+players 4
+bf 0 Swamp*3
+bf 1 Swamp*3
+hand 0 Phyrexian Fleshgorger
+hand 1 Murder
+do
+cast Phyrexian Fleshgorger
+settle
+pass
+cast Murder > Phyrexian Fleshgorger
+settle
+y
+settle
+life 1 17
+count 0 Phyrexian Fleshgorger 0
+=== Omniscience: free as a prototype or as the whole card
+players 4
+bf 0 Omniscience; Forest*4
+hand 0 Boulderbranch Golem; Boulderbranch Golem
+do
+cast Boulderbranch Golem
+opt 0
+settle
+taps 0 0
+=== reanimated it has its printed size
+players 4
+bf 0 Swamp
+gy 0 Phyrexian Fleshgorger
+hand 0 Reanimate
+do
+cast Reanimate > gy:Phyrexian Fleshgorger
+settle
+pt Phyrexian Fleshgorger 7/5
+life 0 13
+=== Woodcaller Automaton as a prototype: the land has its small size and haste
+players 4
+bf 0 Forest*4
+hand 0 Woodcaller Automaton
+do
+cast Woodcaller Automaton
+settle
+target Forest
+settle
+pt Forest 3/3
+is Forest Haste
+is Forest Treefolk
+is Forest Land
+untapped Forest
+=== Rootwire Amalgam as a prototype: three times the power it had
+players 4
+bf 0 Forest*8
+hand 0 Rootwire Amalgam
+do
+cast Rootwire Amalgam
+opt 1
+settle
+act Rootwire Amalgam
+settle
+pt Golem 6/6
+is Golem Haste
+=== Arcane Proxy as a prototype: a card of mana value two or less
+players 4
+bf 0 Island*3
+gy 0 Counterspell; Cackling Counterpart; Cloudshift
+bf 0 Grizzly Bears
+hand 0 Arcane Proxy
+do
+cast Arcane Proxy
+settle
+refuse target gy:Cackling Counterpart
+target gy:Cloudshift
+settle
+cards Cloudshift
+settle
+y
+target Arcane Proxy
+settle
+zone exile Cloudshift
+pt Arcane Proxy 4/3
+=== embalm: a white Zombie copy, the card is gone as the cost
+players 4
+bf 0 Plains
+bf 1 Swamp*2
+gy 0 Sacred Cat
+hand 1 Doom Blade
+do
+act gy:Sacred Cat
+zone exile Sacred Cat
+settle
+pt Sacred Cat 1/1
+is Sacred Cat Zombie
+is Sacred Cat Cat
+is Sacred Cat Lifelink
+taps 0 1
+size gy 0 0
+=== embalm only as a sorcery
+players 4
+bf 0 Plains
+gy 0 Sacred Cat
+do
+until 2.Main1
+pass
+refuse act gy:Sacred Cat
+=== Anointed Procession doubles an embalmed token
+players 4
+bf 0 Plains; Anointed Procession
+gy 0 Sacred Cat
+do
+act gy:Sacred Cat
+settle
+count 0 Sacred Cat 2
+=== Grafdigger's Cage does not stop embalm
+players 4
+bf 0 Plains; Grafdigger's Cage
+gy 0 Sacred Cat
+do
+act gy:Sacred Cat
+settle
+count 0 Sacred Cat 1
+=== Angel of Sanctions embalmed: the exiled permanent returns when the token leaves
+players 4
+bf 0 Plains*6
+bf 1 Grizzly Bears; Swamp*3
+gy 0 Angel of Sanctions
+hand 1 Murder
+do
+act gy:Angel of Sanctions
+settle
+target Grizzly Bears
+settle
+y
+settle
+count 1 Grizzly Bears 0
+pass
+cast Murder > Angel of Sanctions
+settle
+count 1 Grizzly Bears 1
+=== Vizier of Many Faces embalmed: a copy that is a white Zombie too
+players 4
+bf 0 Island*5
+bf 1 Colossal Dreadmaw
+gy 0 Vizier of Many Faces
+do
+act gy:Vizier of Many Faces
+settle
+cards Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+is Colossal Dreadmaw@0 Zombie
+is Colossal Dreadmaw@0 Dinosaur
+pt Colossal Dreadmaw@0 6/6
+=== Vizier of Many Faces cast: a copy without the Zombie
+players 4
+bf 0 Island*5
+bf 1 Colossal Dreadmaw
+hand 0 Vizier of Many Faces
+do
+cast Vizier of Many Faces
+settle
+cards Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+isnt Colossal Dreadmaw@0 Zombie
+=== a commander embalmed is exiled as the cost, its owner may put it into the command zone, the token comes
+players 4
+commander
+bf 0 Plains*4; Island*4
+gy 0 Temmet, Vizier of Naktamun
+do
+act gy:Temmet, Vizier of Naktamun
+settle
+count 0 Temmet, Vizier of Naktamun 1
+is Temmet, Vizier of Naktamun Zombie
+=== eternalize Champion of Wits: a 4/4 whose trigger draws four
+players 4
+bf 0 Island*7
+gy 0 Champion of Wits
+lib 0 Forest*20
+do
+act gy:Champion of Wits
+settle
+y
+settle
+cards Forest; Forest
+settle
+pt Champion of Wits 4/4
+size hand 0 2
+is Champion of Wits Zombie
+=== Fanatic of Rhonas eternalized is itself a creature of power four
+players 4
+bf 0 Forest*4
+gy 0 Fanatic of Rhonas
+do
+act gy:Fanatic of Rhonas
+settle
+until 5.Main1
+pt Fanatic of Rhonas 4/4
+mana Fanatic of Rhonas#1
+pool 0 GGGG
+=== a copy of an eternalized token is a black 4/4 Zombie
+players 4
+bf 0 Plains*5; Island*3
+bf 1 Swamp*2
+gy 0 Adorned Pouncer
+hand 0 Cackling Counterpart
+hand 1 Doom Blade
+do
+act gy:Adorned Pouncer
+settle
+cast Cackling Counterpart > Adorned Pouncer
+settle
+pt Adorned Pouncer~2 4/4
+is Adorned Pouncer~2 Zombie
+is Adorned Pouncer~2 DoubleStrike
+until 2.Main1
+refuse cast Doom Blade > Adorned Pouncer~2
+=== Glyph Keeper embalmed: the first time each turn it is a target
+players 4
+bf 0 Island*7
+bf 1 Swamp*6
+gy 0 Glyph Keeper
+hand 1 Murder; Murder
+do
+act gy:Glyph Keeper
+settle
+pass
+cast Murder > Glyph Keeper
+settle
+count 0 Glyph Keeper 1

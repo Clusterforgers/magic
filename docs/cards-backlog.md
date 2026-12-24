@@ -207,6 +207,8 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 - [ ] (t17e) Slips the proposal repair still leaves: an ability whose printed line the abilities of its kind do not give one-to-one, a target used in an event, phrases the target reader does not read ("target player's library"), a group in a static (`ControllerOf` as `affected`), a player where an object is meant, an `X` standing for "the chosen number"
 - [ ] (mp1-a) A card with morph or disguise is cast face down through a permission for spells of a mana value or a color (Lurrus of the Dream-Den): the permission judges the face-down spell, colorless with mana value 0
+- [ ] (mp6-a) A land that sets its own land types as it enters (Multiversal Passage) loses its "as it enters" to Blood Moon and Humility like any other (`replace/mp6_entering.rs`)
+- [ ] (mp6-b) The `differs` draft of Flawless Forgery reads back as printed: "Copy that card. You may cast the copy without paying its mana cost." of the card its own exile took
 - [ ] (t19d) `mtg-cli compile` counts the cards with no rules text outside reminder text (they play as printed, nothing to store) apart from the cards it cannot read
 - [ ] (t17f) Corpus cards and testkit scenarios for the attachment groups and counts of `t17b_attached.rs` (Kor Blademaster, Kor Spiritdancer, Civic Saber, Thran Power Suit): fixtures from the Scryfall cache, rules files, a scenario with an attachment moved and removed
 - [ ] (t17h) Writers for a quoted triggered ability granted by a spell to its target (Undying Malice, Supernatural Stamina), "for each Aura you control that's attached to a creature" (Sage's Reverie) and a target that becomes a color

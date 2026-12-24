@@ -1,0 +1,452 @@
+=== craft: the artifact and another are exiled as the cost, it returns with its back face up
+players 4
+bf 0 Island*3; Lodestone Needle // Guidestone Compass; Sol Ring; Impact Tremors
+do
+act Lodestone Needle
+zone exile Lodestone Needle; Sol Ring
+settle
+count 0 Guidestone Compass 1
+zone exile Sol Ring
+=== craft with a creature of the graveyard: the back face counts what crafted it
+players 4
+bf 0 Swamp*4; Altar of the Wretched // Wretched Bonemass; Memnite
+gy 0 Colossal Dreadmaw; Boon-Bringer Valkyrie
+do
+act Altar of the Wretched#0
+num 2
+cards Colossal Dreadmaw; Boon-Bringer Valkyrie
+settle
+pt Wretched Bonemass 10/10
+is Wretched Bonemass Flying
+is Wretched Bonemass Trample
+isnt Wretched Bonemass Vigilance
+count 0 Memnite 1
+=== a crafted creature flickered comes back as its front face
+players 4
+bf 0 Swamp*4; Plains*3; Altar of the Wretched // Wretched Bonemass; Memnite
+gy 0 Colossal Dreadmaw
+hand 0 Cloudshift
+do
+act Altar of the Wretched#0
+num 1
+cards Colossal Dreadmaw
+settle
+pt Wretched Bonemass 6/6
+cast Cloudshift > Wretched Bonemass
+settle
+count 0 Altar of the Wretched 1
+=== a token copy of a crafted creature was crafted of nothing
+players 4
+bf 0 Swamp*4; Island*6; Altar of the Wretched // Wretched Bonemass; Memnite
+gy 0 Colossal Dreadmaw
+hand 0 Cackling Counterpart
+do
+act Altar of the Wretched#0
+num 1
+cards Colossal Dreadmaw
+settle
+cast Cackling Counterpart > Wretched Bonemass
+settle
+count 0 Wretched Bonemass 1
+=== craft is sorcery speed, and needs the material
+players 4
+bf 0 Island*3; Lodestone Needle // Guidestone Compass
+do
+refuse act Lodestone Needle
+=== Sandswirl Wanderglyph entered by craft was not cast: no creature is destroyed
+players 4
+bf 0 Plains*5; Unstable Glyphbridge // Sandswirl Wanderglyph; Sol Ring; Memnite
+bf 1 Colossal Dreadmaw
+do
+act Unstable Glyphbridge
+cards Sol Ring
+settle
+pt Sandswirl Wanderglyph 5/3
+count 1 Colossal Dreadmaw 1
+=== Mastercraft Raptor: the power of the Dinosaurs exiled
+players 4
+bf 0 Mountain*5; Saheeli's Lattice // Mastercraft Raptor; Colossal Dreadmaw
+do
+act Saheeli's Lattice
+settle
+pt Mastercraft Raptor 6/4
+=== reconfigure: an Equipment that is no creature while attached
+players 4
+bf 0 Mountain*4; Lizard Blades; Memnite
+do
+act Lizard Blades#0 > Memnite
+settle
+isnt Lizard Blades Creature
+is Memnite DoubleStrike
+attached Lizard Blades to Memnite
+act Lizard Blades#1
+settle
+is Lizard Blades Creature
+isnt Memnite DoubleStrike
+=== the equipped creature dies: the Equipment is a creature again
+players 4
+bf 0 Mountain*2; Lizard Blades; Memnite
+bf 1 Swamp*3
+hand 1 Murder
+do
+act Lizard Blades > Memnite
+settle
+pass
+cast Murder > Memnite
+settle
+is Lizard Blades Creature
+pt Lizard Blades 1/1
+=== a reconfigured Equipment is no target for creature removal
+players 4
+bf 0 Mountain*2; Lizard Blades; Memnite
+bf 1 Swamp*3
+hand 1 Murder
+do
+act Lizard Blades > Memnite
+settle
+until 2.Main1
+refuse cast Murder > Lizard Blades
+=== a reconfigured Equipment is a target for artifact removal
+players 4
+bf 0 Mountain*2; Lizard Blades; Memnite
+bf 1 Forest*3
+hand 1 Krosan Grip
+do
+act Lizard Blades > Memnite
+settle
+pass
+cast Krosan Grip > Lizard Blades
+settle
+count 0 Lizard Blades 0
+=== Lion Sash: the counters count for the equipped creature
+players 4
+bf 0 Plains*3; Lion Sash; Memnite
+gy 1 Grizzly Bears; Murder
+do
+act Lion Sash#0 > gy:Grizzly Bears
+settle
+pt Lion Sash 2/2
+act Lion Sash##1 > Memnite
+settle
+pt Memnite 2/2
+=== Blade of the Oni sets the size, counters go on top
+players 4
+bf 0 Swamp*4; Blade of the Oni; Memnite !p1
+do
+act Blade of the Oni > Memnite
+settle
+pt Memnite 6/6
+is Memnite Menace
+is Memnite Demon
+is Memnite Construct
+=== Razorfield Ripper paid with energy it does not have
+players 4
+bf 0 Plains*2; Razorfield Ripper; Memnite
+do
+act Razorfield Ripper > Memnite
+settle
+attached Razorfield Ripper to Memnite
+until Att
+attack Memnite>1
+settle
+pt Memnite 2/2
+=== The Reality Chip attached: spells from the top of the library
+players 4
+bf 0 Island*3; Plains*2; The Reality Chip; Memnite
+lib 0 Sacred Cat; Forest; Forest
+do
+cannot lib:Sacred Cat
+act The Reality Chip > Memnite
+settle
+can lib:Sacred Cat
+=== suspect: menace
+players 4
+bf 0 Swamp*6; Mountain; Memnite
+hand 0 Frantic Scapegoat
+do
+cast Frantic Scapegoat
+settle
+is Frantic Scapegoat Menace
+=== Frantic Scapegoat hands the suspicion on
+players 4
+bf 0 Mountain*3; Forest*3
+hand 0 Frantic Scapegoat; Grizzly Bears
+do
+cast Frantic Scapegoat
+settle
+cast Grizzly Bears
+settle
+y
+settle
+is Grizzly Bears Menace
+isnt Frantic Scapegoat Menace
+=== a suspected creature flickered is not suspected
+players 4
+bf 0 Mountain; Forest*2; Plains*3
+hand 0 Frantic Scapegoat; Cloudshift; Grizzly Bears
+do
+cast Frantic Scapegoat
+settle
+cast Grizzly Bears
+settle
+y
+settle
+cast Cloudshift > Grizzly Bears
+settle
+isnt Grizzly Bears Menace
+=== a copy of a suspected creature is not suspected
+players 4
+bf 0 Swamp*3; Island*6; Repeat Offender
+hand 0 Cackling Counterpart
+do
+act Repeat Offender
+settle
+is Repeat Offender Menace
+cast Cackling Counterpart > Repeat Offender
+settle
+isnt Repeat Offender~2 Menace
+=== a creature put onto the battlefield by the spell that suspects it
+players 4
+bf 0 Swamp*6; Repeat Offender
+bf 1 Memnite
+hand 0 It Doesn't Add Up
+gy 0 Barbed Servitor
+do
+cast It Doesn't Add Up > gy:Barbed Servitor
+settle
+is Barbed Servitor Menace
+is Barbed Servitor Indestructible
+=== a suspected creature that loses all abilities can block
+players 4
+bf 0 Swamp*3; Island*2; Repeat Offender
+bf 1 Memnite
+hand 0 Dress Down
+do
+act Repeat Offender
+settle
+cast Dress Down
+settle
+isnt Repeat Offender Menace
+=== a suspected creature cannot block
+players 4
+bf 0 Swamp*3; Repeat Offender
+bf 1 Memnite
+do
+act Repeat Offender
+settle
+until 2.Att
+attack Memnite>0
+until 2.Main2
+life 0 19
+=== Agrus Kos: suspects, and exiles what is suspected already
+players 4
+bf 0 Agrus Kos, Spirit of Justice
+bf 1 Memnite
+do
+until Att
+attack Agrus Kos, Spirit of Justice>1
+settle
+target Memnite
+settle
+is Memnite Menace
+until 5.Att
+attack Agrus Kos, Spirit of Justice>1
+settle
+target Memnite
+settle
+zone exile Memnite
+=== collect evidence as a cost: cards of total mana value six
+players 4
+bf 0 Island*3
+bf 1 Memnite
+gy 0 Colossal Dreadmaw; Forest; Forest
+hand 0 Crimestopper Sprite
+do
+cast Crimestopper Sprite
+costs 0
+zone exile Colossal Dreadmaw; Forest; Forest
+settle
+target Memnite
+settle
+on Memnite stun 1
+=== too little in the graveyard: no evidence can be collected
+players 4
+bf 0 Island*3
+bf 1 Memnite
+gy 0 Grizzly Bears; Grizzly Bears
+hand 0 Crimestopper Sprite
+do
+cast Crimestopper Sprite
+settle
+target Memnite
+settle
+on Memnite stun 0
+tapped Memnite
+size gy 0 2
+=== Surveillance Monitor sees its own evidence, and that of another cost
+players 4
+bf 0 Island*7
+gy 0 Colossal Dreadmaw; Colossal Dreadmaw
+bf 1 Memnite
+hand 0 Surveillance Monitor; Crimestopper Sprite
+do
+cast Surveillance Monitor
+settle
+y
+cards Colossal Dreadmaw~1
+settle
+count 0 Thopter 1
+cast Crimestopper Sprite
+costs 0
+settle
+target Memnite
+settle
+count 0 Thopter 2
+=== ward collect evidence: paid from the graveyard of the player who targets
+players 4
+bf 0 Axebane Ferox
+bf 1 Swamp*6
+gy 1 Colossal Dreadmaw
+hand 1 Murder; Murder
+do
+until 2.Main1
+cast Murder > Axebane Ferox
+settle
+y
+settle
+count 0 Axebane Ferox 0
+zone exile Colossal Dreadmaw
+=== ward collect evidence that cannot be paid
+players 4
+bf 0 Axebane Ferox
+bf 1 Swamp*3
+hand 1 Murder
+do
+until 2.Main1
+cast Murder > Axebane Ferox
+settle
+count 0 Axebane Ferox 1
+=== Conspiracy Unraveler: ten evidence in place of the mana cost
+players 4
+bf 0 Swamp*2; Island*2; Conspiracy Unraveler
+gy 0 Colossal Dreadmaw; Colossal Dreadmaw
+hand 0 Colossal Dreadmaw
+do
+cast Colossal Dreadmaw
+cards Colossal Dreadmaw~1; Colossal Dreadmaw~1
+settle
+count 0 Colossal Dreadmaw 1
+taps 0 0
+size gy 0 0
+=== Extract a Confession: the greatest power among the creatures of each opponent
+players 4
+bf 0 Swamp*2
+bf 1 Memnite; Colossal Dreadmaw
+bf 2 Grizzly Bears
+gy 0 Colossal Dreadmaw
+hand 0 Extract a Confession
+do
+cast Extract a Confession
+costs 0
+settle
+count 1 Colossal Dreadmaw 0
+count 1 Memnite 1
+count 2 Grizzly Bears 0
+=== Bite Down on Crime: two mana less with evidence
+players 4
+bf 0 Forest*2; Memnite
+bf 1 Grizzly Bears
+gy 0 Colossal Dreadmaw
+hand 0 Bite Down on Crime
+do
+cast Bite Down on Crime
+costs 0
+target Memnite | Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+taps 0 2
+=== forage: three cards of the graveyard or a Food
+players 4
+bf 0 Corpseberry Cultivator
+gy 0 Forest*3
+do
+until Begin
+settle
+y
+settle
+pt Corpseberry Cultivator 3/4
+size gy 0 0
+=== forage as a cost with two cards only
+players 4
+bf 0 Thornvault Forager
+gy 0 Forest*2
+do
+refuse mana Thornvault Forager#1
+=== endure: counters or a Spirit of that size
+players 4
+bf 0 Swamp*8
+hand 0 Sandskitter Outrider; Sandskitter Outrider
+do
+cast Sandskitter Outrider
+settle
+opt 0
+settle
+pt Sandskitter Outrider 4/3
+cast Sandskitter Outrider
+settle
+opt 1
+settle
+pt Spirit 2/2
+=== the creature that endures is gone: only the token is left to choose
+players 4
+bf 0 Swamp*4
+bf 1 Swamp*3
+hand 0 Sandskitter Outrider
+hand 1 Murder
+do
+cast Sandskitter Outrider
+resolve
+pass
+cast Murder > Sandskitter Outrider
+settle
+pt Spirit 2/2
+=== Anafenza endures for each of two that die at once
+players 4
+bf 0 Anafenza, Unyielding Lineage; Memnite; Grizzly Bears; Goblin Bombardment
+do
+act Goblin Bombardment
+cards Memnite
+target p1
+settle
+opt 0
+settle
+pt Anafenza, Unyielding Lineage 4/4
+=== Warden of the Grove: X is its counters now, the creature that enters endures
+players 4
+bf 0 Warden of the Grove !p3; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+opt 0
+settle
+pt Grizzly Bears 5/5
+=== Warden of the Grove with no counters: it endures zero and nothing happens
+players 4
+bf 0 Warden of the Grove; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+count 0 Spirit 0
+pt Grizzly Bears 2/2
+=== Hardened Scales and endure
+players 4
+bf 0 Swamp*4; Hardened Scales
+hand 0 Sandskitter Outrider
+do
+cast Sandskitter Outrider
+settle
+opt 0
+settle
+pt Sandskitter Outrider 5/4

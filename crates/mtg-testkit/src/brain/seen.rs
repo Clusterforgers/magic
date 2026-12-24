@@ -3,7 +3,7 @@
 
 use mtg_cards::keyword::Keyword;
 use mtg_cards::value::CounterKind;
-use mtg_core::card::CardType;
+use mtg_core::card::{CardType, Subtype};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::characteristics::{Characteristics, characteristics, controller_of, sidelined};
 use mtg_engine::keywords::keywords_of;
@@ -38,6 +38,8 @@ pub struct Body {
     pub rules: usize,
     /// Whether a printed ability of it adds mana.
     pub makes_mana: bool,
+    /// Whether its card is an Aura.
+    pub aura: bool,
     /// Its loyalty counters, for a planeswalker.
     pub loyalty: u32,
     /// The keywords that matter in combat.
@@ -294,6 +296,22 @@ impl<'a> Seen<'a> {
         characteristics(self.state, id)
     }
 
+    /// The creature types of the creature `id`, printed or given; none for anything else.
+    pub fn creature_types(&self, id: ObjectId) -> Vec<Subtype> {
+        let Some(chars) = self.chars(id).filter(Characteristics::is_creature) else {
+            return Vec::new();
+        };
+        let printed: &[Subtype] = self.card(id).map_or(&[], |card| &card.subtypes);
+        let mut kinds: Vec<Subtype> = Vec::new();
+        for kind in printed.iter().chain(&chars.subtypes) {
+            if kind.is_creature_type() && chars.has_subtype(printed, kind) && !kinds.contains(kind)
+            {
+                kinds.push(kind.clone());
+            }
+        }
+        kinds
+    }
+
     /// The mana value of `id` as the seat sees it: 0 for a face-down permanent.
     pub fn mana_value(&self, id: ObjectId) -> u32 {
         self.object(id)
@@ -335,6 +353,7 @@ impl<'a> Seen<'a> {
             mana_value: if hidden { 0 } else { object.mana_value() },
             rules,
             makes_mana,
+            aura: !hidden && card.subtypes.iter().any(|kind| kind.0 == "Aura"),
             loyalty,
             keys: Keys::of(&keywords_of(self.state, id)),
             cant_attack,

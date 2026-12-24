@@ -10,26 +10,12 @@
         { "Keyword": { "Macro": { "name": "training", "amount": 0 } } },
         {
           "Triggered": {
-            "when": { "Attacks": { "what": ["This"] } },
-            "if": {
-              "CountOf": {
-                "subject": {
-                  "Each": [
-                    { "Type": "Creature" },
-                    "Attacking",
-                    "Other",
-                    {
-                      "Compare": {
-                        "stat": "Power",
-                        "op": "Gt",
-                        "to": { "Stat": { "of": "This", "stat": "Power" } }
-                      }
-                    }
-                  ]
+            "when": {
+              "Caused": {
+                "inner": {
+                  "Batch": { "CountersPut": { "what": ["This"], "counter": "+1/+1", "each": true } }
                 },
-                "selector": [],
-                "op": "Gt",
-                "right": 0
+                "source": ["This"]
               }
             },
             "targets": [

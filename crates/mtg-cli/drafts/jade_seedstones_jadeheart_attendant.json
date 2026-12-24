@@ -44,7 +44,7 @@
                 "GainLife": {
                   "amount": {
                     "Total": {
-                      "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
+                      "of": [{ "Is": "R6702CraftedWith" }, { "In": "Exile" }],
                       "stat": "ManaValue"
                     }
                   }

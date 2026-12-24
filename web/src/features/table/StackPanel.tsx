@@ -316,7 +316,7 @@ export function StackPanel() {
  * What else is on the stack while a decision's detail is up: every item but the asking one, as plain rows; a dashed
  * note when there is none.
  */
-export function StackRest() {
+export function StackRest({ quiet = false }: { quiet?: boolean }) {
   const asking = usePlay((state) => ownDecision(state)?.asking)
   const ordering = usePlay((state) => {
     const own = ownDecision(state)
@@ -336,6 +336,7 @@ export function StackRest() {
     return ids
   }, [asking, named])
   const count = usePlay((state) => (state.view?.stack.cards ?? []).filter((id) => !shown.has(id)).length)
+  if (count === 0 && quiet) return null
   return (
     <div data-slot="stack-rest" className="grid gap-2">
       <Kicker lead={ordering ? 'Below them on the stack' : 'Below it on the stack'} />

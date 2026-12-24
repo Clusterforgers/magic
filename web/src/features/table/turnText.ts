@@ -164,6 +164,27 @@ export function badgeParts(text: string): { who: string; rest: string } {
   return at < 0 ? { who: text, rest: '' } : { who: text.slice(0, at), rest: text.slice(at) }
 }
 
+/**
+ * The pieces of the badge's rest (" · Round 3", " · Precombat main") that stand whole in `room` px, by place. The round
+ * goes first, then the step, then who controls whom, so the label never ends in half a word; `widths` are the pieces'.
+ */
+export function piecesThatFit(pieces: readonly string[], widths: readonly number[], room: number): boolean[] {
+  const kept = pieces.map(() => true)
+  const taken = (): number => widths.reduce((sum, width, at) => sum + (kept[at] === true ? width : 0), 0)
+  const round = pieces.findIndex((piece) => /^ · Round \d/.test(piece))
+  const goes = [...(round < 0 ? [] : [round]), ...pieces.map((_, at) => at).toReversed()]
+  for (const at of goes) {
+    if (taken() <= room) break
+    kept[at] = false
+  }
+  return kept
+}
+
+/** The badge's rest cut before each " · ", every piece with its own dot. */
+export function restPieces(rest: string): string[] {
+  return rest.split(/(?= · )/).filter((piece) => piece !== '')
+}
+
 /** The tooltip of the turn badge: "Turn 5", the count of every turn taken, which the round in its words leaves out. */
 export function badgeTitle(input: BannerInput): string | undefined {
   return input.stage === 'Turns' ? `Turn ${input.turn}` : undefined

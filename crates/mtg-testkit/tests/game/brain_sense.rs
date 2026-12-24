@@ -1,0 +1,597 @@
+//! Goal: the common-sense rules of the bots hold over hundreds of generated boards (no attack that wastes a kill or
+//! throws creatures away, no block that loses a game another block saves, equal luck for every play compared, types
+//! read off the seat's own cards, no hand of lands alone), where the policy without them slips; and the detectors name
+//! a bad play and stay silent on the good one beside it.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::collections::BTreeMap;
+
+use mtg_cards::keyword::Keyword;
+use mtg_engine::combat::AttackTarget;
+use mtg_engine::decision::{Answer, DecisionKind, MulliganOptions, PriorityAction};
+use mtg_engine::rng::GameRng;
+use mtg_engine::turn::Step;
+use mtg_engine::{Engine, PresetPermanent};
+use mtg_testkit::bot::apply_answer;
+use mtg_testkit::brain::choices::keep;
+use mtg_testkit::brain::combat::sure_damage;
+use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::{Horizon, Level, Search, Seen, Settings, brain};
+use mtg_testkit::cards::{creature, forest, keyworded, mountain, swamp};
+use mtg_testkit::corpus::card;
+use mtg_testkit::driver::Driver;
+use mtg_testkit::scenario::tapped;
+use mtg_testkit::sense::{Slip, Watch};
+use mtg_testkit::{Scenario, ready};
+use rstest::rstest;
+
+use crate::common::pid;
+
+/// Up to `most` creatures of random size and keywords, some of them tapped.
+fn board(rng: &mut GameRng, side: usize, most: u64) -> Vec<PresetPermanent> {
+    let keywords: [&[Keyword]; 5] = [
+        &[],
+        &[],
+        &[Keyword::Flying],
+        &[Keyword::Deathtouch],
+        &[Keyword::Vigilance],
+    ];
+    (0..rng.below(most + 1))
+        .map(|at| {
+            let (power, toughness) = (rng.below(6), 1 + rng.below(6));
+            let made = keyworded(
+                &format!("Beast {side}.{at}"),
+                i32::try_from(power).unwrap(),
+                i32::try_from(toughness).unwrap(),
+                keywords[usize::try_from(rng.below(5)).unwrap()],
+            );
+            if side > 0 && rng.below(3) == 0 {
+                tapped(made)
+            } else {
+                ready(made)
+            }
+        })
+        .collect()
+}
+
+/// A random table of `seats` with seat 0 to attack, or with seat 1 attacking and seat 0 to block.
+fn random_table(seats: usize, seed: u64) -> Scenario {
+    let mut rng = GameRng::substream(seed, 0x5E_45E);
+    let mut scenario = Scenario::new(seats);
+    for seat in 0..seats {
+        let life = i32::try_from(3 + rng.below(20)).unwrap();
+        scenario = scenario
+            .battlefield(seat, board(&mut rng, seat, 5))
+            .life(seat, life);
+    }
+    scenario
+}
+
+/// The slips a detector reads in `answer` to the pending decision.
+fn read(engine: &Engine, answer: &Answer) -> Vec<Slip> {
+    let mut watch = Watch::default();
+    watch.answered(engine, engine.decision().unwrap(), answer);
+    watch.findings().iter().map(|found| found.slip).collect()
+}
+
+/// The slips of Normal's answers over `tables`, with the common-sense rules up to `sense`.
+fn slips_of(tables: &[Engine], sense: f64) -> BTreeMap<Slip, usize> {
+    let mut knobs = Knobs::TUNED;
+    knobs.sense = sense;
+    with_knobs(knobs, || {
+        let mut counts = BTreeMap::new();
+        for engine in tables {
+            let mut bot = brain(Level::Normal, 7, pid(0), false);
+            let answer = bot.choose(engine.decision().unwrap(), Some(engine));
+            for slip in read(engine, &answer) {
+                *counts.entry(slip).or_default() += 1;
+            }
+        }
+        counts
+    })
+}
+
+#[rstest]
+#[case::duel(2)]
+#[case::three(3)]
+#[case::four(4)]
+fn no_attack_misses_a_kill_or_throws_creatures_away(#[case] seats: usize) {
+    let tables: Vec<Engine> = (0..200)
+        .map(|seed| {
+            random_table(seats, seed)
+                .at(6, 0, Step::DeclareAttackers)
+                .build()
+                .unwrap()
+        })
+        .filter(|engine| {
+            matches!(engine.decision().map(|d| &d.kind), Some(DecisionKind::DeclareAttackers(o)) if !o.attackers.is_empty())
+        })
+        .collect();
+    assert!(tables.len() > 100, "{} tables", tables.len());
+    let plain = slips_of(&tables, 0.0);
+    let now = slips_of(&tables, 99.0);
+    let kill = if seats == 2 {
+        Slip::MissesWinningAttack
+    } else {
+        Slip::MissesKill
+    };
+    assert!(plain.get(&kill).copied().unwrap_or(0) > 0, "{plain:?}");
+    for slip in [Slip::MissesWinningAttack, Slip::ChumpAttack] {
+        assert_eq!(now.get(&slip), None, "{now:?}");
+    }
+    // Spreading the attack over the table loses games, so an open player may be spared, though less often.
+    let spares =
+        |counts: &BTreeMap<Slip, usize>| counts.get(&Slip::SparesOpenPlayer).copied().unwrap_or(0);
+    assert!(spares(&now) <= spares(&plain), "{now:?} against {plain:?}");
+    // A kill that leaves the seat dead to the others' next attacks may be left alone.
+    let spared = now.get(&Slip::MissesKill).copied().unwrap_or(0);
+    assert!(10 * spared <= plain[&kill], "{spared} of {plain:?}");
+}
+
+#[test]
+fn no_block_loses_a_game_another_block_saves() {
+    let mut tables = Vec::new();
+    for seed in 0..300 {
+        // Several attackers, each worth a block, and too little life to let more than one or two through.
+        let mut rng = GameRng::substream(seed, 0xB10C);
+        let mut side = |name: &str, most: u64| -> Vec<PresetPermanent> {
+            (0..2 + rng.below(most))
+                .map(|at| {
+                    let (power, toughness) = (1 + rng.below(5), 1 + rng.below(5));
+                    ready(keyworded(
+                        &format!("{name} {at}"),
+                        i32::try_from(power).unwrap(),
+                        i32::try_from(toughness).unwrap(),
+                        &[],
+                    ))
+                })
+                .collect()
+        };
+        let scenario = Scenario::new(2)
+            .at(6, 1, Step::DeclareAttackers)
+            .battlefield(0, side("Guard", 4))
+            .battlefield(1, side("Raider", 4))
+            .life(0, i32::try_from(2 + seed % 6).unwrap());
+        let mut driver = Driver::from_scenario(scenario).unwrap();
+        let decision = driver.decision().unwrap().clone();
+        let DecisionKind::DeclareAttackers(options) = &decision.kind else {
+            continue;
+        };
+        let attack = options
+            .attackers
+            .iter()
+            .map(|option| (option.object, AttackTarget::Player(pid(0))))
+            .collect();
+        driver.answer(Answer::DeclareAttackers(attack)).unwrap();
+        for _ in 0..10 {
+            let Ok(decision) = driver.decision().cloned() else {
+                break;
+            };
+            if matches!(decision.kind, DecisionKind::DeclareBlockers(_)) {
+                tables.push(driver.engine().clone());
+                break;
+            }
+            driver.answer(Driver::passive_answer(&decision)).unwrap();
+        }
+    }
+    assert!(tables.len() > 100, "{} tables", tables.len());
+    let plain = slips_of(&tables, 0.0);
+    assert!(
+        plain.get(&Slip::DiesUnblocked).copied().unwrap_or(0) > 0,
+        "{plain:?}"
+    );
+    let now = slips_of(&tables, 99.0);
+    for slip in [
+        Slip::DiesUnblocked,
+        Slip::CommanderChump,
+        Slip::PointlessChump,
+    ] {
+        assert_eq!(now.get(&slip), None, "{now:?}");
+    }
+}
+
+/// The scores ten simulations of the same cast give, under the rules up to `sense`.
+fn scores(engine: &Engine, sense: f64) -> Vec<f64> {
+    let mut knobs = Knobs::TUNED;
+    knobs.sense = sense;
+    with_knobs(knobs, || {
+        let Some(DecisionKind::Priority(options)) = engine.decision().map(|d| &d.kind) else {
+            panic!("no priority");
+        };
+        let play = Answer::Priority(PriorityAction::CastSpell(options.castable[0]));
+        let mut search = Search::new(pid(0), Settings::NORMAL, 7);
+        (0..10)
+            .map(|_| {
+                search
+                    .outcome(engine, play.clone(), Horizon::Settle)
+                    .unwrap()
+                    .score
+            })
+            .collect()
+    })
+}
+
+#[rstest]
+fn the_same_play_meets_the_same_luck(
+    #[values("Consuming Vapors", "Clip Wings")] edict: &str,
+    #[values(2, 4, 6)] creatures: i32,
+) {
+    // What the opponent gives up is their choice, which a simulation leaves to luck.
+    let theirs = (1..=creatures).map(|size| {
+        ready(keyworded(
+            &format!("Bird {size}"),
+            size,
+            size,
+            &[Keyword::Flying],
+        ))
+    });
+    let engine = Scenario::new(2)
+        .at(5, 0, Step::Main1)
+        .hand(0, [card(edict).unwrap()])
+        .battlefield(0, (0..4).flat_map(|_| [ready(swamp()), ready(forest())]))
+        .battlefield(1, theirs)
+        .build()
+        .unwrap();
+    let differ = |scores: &[f64]| scores.iter().any(|score| (score - scores[0]).abs() > 1e-9);
+    assert!(differ(&scores(&engine, 0.0)), "luck decides nothing here");
+    assert!(!differ(&scores(&engine, 99.0)));
+}
+
+#[rstest]
+fn a_hand_of_no_land_or_lands_alone_goes_back(
+    #[values(0, 1, 2, 3, 4, 5, 6, 7)] lands: usize,
+    #[values(0, 1, 2, 3)] taken: u32,
+) {
+    let hand = (0..7).map(|at| {
+        if at < lands {
+            mountain()
+        } else {
+            creature(&format!("Bear {at}"), 1, &[], 2, 2)
+        }
+    });
+    let engine = Scenario::new(2)
+        .at(1, 0, Step::Main1)
+        .hand(0, hand)
+        .build()
+        .unwrap();
+    let seen = Seen::new(engine.state(), pid(0));
+    let options = MulliganOptions {
+        hand: seen.own_hand().to_vec(),
+        mulligans_taken: taken,
+        can_mulligan: true,
+        free_mulligans: 1,
+        bottom_if_keep: taken.saturating_sub(1) as usize,
+        bottom_if_mulligan: taken as usize,
+        hand_if_mulligan: None,
+        scry_if_keep: None,
+        scry_if_mulligan: None,
+        r115_powders: Vec::new(),
+    };
+    let kept = keep(&seen, &options);
+    let hopeless = lands == 0 || lands == 7;
+    if hopeless && taken <= 2 {
+        assert!(!kept);
+    }
+    // With five cards left, or a hand that plays, the third is kept.
+    if taken == 3 || (taken == 2 && !hopeless) {
+        assert!(kept);
+    }
+}
+
+#[rstest]
+#[case::elves("Llanowar Elves", 14)]
+#[case::bears("Grizzly Bears", 11)]
+#[case::visionary("Elvish Visionary", 14)]
+fn a_chosen_creature_type_is_one_of_the_seats_own(#[case] ours: &str, #[case] life: i32) {
+    let engine = Scenario::new(2)
+        .at(5, 0, Step::Main1)
+        .hand(0, [card("Adaptive Automaton").unwrap()])
+        .battlefield(
+            0,
+            (0..3)
+                .flat_map(|_| [ready(mountain()), ready(card(ours).unwrap())])
+                .collect::<Vec<_>>(),
+        )
+        .battlefield(1, (0..3).map(|_| ready(swamp())))
+        .life(1, 20)
+        .build()
+        .unwrap();
+    let mut driver = Driver::new(engine).unwrap();
+    let mut bot = brain(Level::Normal, 7, pid(0), false);
+    while driver.engine().state().turn().step() != Step::Main2 {
+        let decision = driver.decision().unwrap().clone();
+        let answer = if decision.player == pid(0) {
+            bot.choose(&decision, Some(driver.engine()))
+        } else {
+            Driver::passive_answer(&decision)
+        };
+        driver.answer(answer).unwrap();
+    }
+    assert_eq!(driver.engine().state().player(pid(1)).unwrap().life(), life);
+}
+
+/// A table where seat 0 has to act, a play its detector names, and one it does not.
+struct Pair {
+    engine: Engine,
+    bad: Answer,
+    good: Answer,
+    slip: Slip,
+}
+
+/// Seat 0 attacks with two 3/3 against `theirs`, seat 1 at `life`.
+fn attack_pair(theirs: Vec<PresetPermanent>, life: i32, all: bool, slip: Slip) -> Pair {
+    let engine = Scenario::new(2)
+        .at(5, 0, Step::DeclareAttackers)
+        .battlefield(
+            0,
+            [
+                ready(creature("A", 1, &[], 3, 3)),
+                ready(creature("B", 1, &[], 3, 3)),
+            ],
+        )
+        .battlefield(1, theirs)
+        .life(1, life)
+        .build()
+        .unwrap();
+    let Some(DecisionKind::DeclareAttackers(options)) = engine.decision().map(|d| d.kind.clone())
+    else {
+        panic!("no attack");
+    };
+    let everyone = Answer::DeclareAttackers(
+        options
+            .attackers
+            .iter()
+            .map(|option| (option.object, AttackTarget::Player(pid(1))))
+            .collect(),
+    );
+    let nobody = Answer::DeclareAttackers(Vec::new());
+    let (bad, good) = if all {
+        (everyone, nobody)
+    } else {
+        (nobody, everyone)
+    };
+    Pair {
+        engine,
+        bad,
+        good,
+        slip,
+    }
+}
+
+#[rstest]
+#[case::win_missed(attack_pair(vec![], 6, false, Slip::MissesWinningAttack))]
+#[case::win_missed_past_one_blocker(attack_pair(vec![ready(creature("Wall", 1, &[], 0, 9))], 3, false, Slip::MissesWinningAttack))]
+#[case::win_missed_past_the_tapped(attack_pair(vec![tapped(creature("Wall", 1, &[], 9, 9))], 6, false, Slip::MissesWinningAttack))]
+#[case::open_player_spared(attack_pair(vec![], 20, false, Slip::SparesOpenPlayer))]
+#[case::chump_attack(attack_pair(vec![ready(creature("Big", 1, &[], 5, 5)), ready(creature("Bigger", 1, &[], 6, 6))], 20, true, Slip::ChumpAttack))]
+fn a_detector_names_the_bad_attack_and_not_the_good_one(#[case] pair: Pair) {
+    assert_eq!(read(&pair.engine, &pair.bad), vec![pair.slip]);
+    assert_eq!(read(&pair.engine, &pair.good), Vec::new());
+}
+
+/// The least damage `attack` (power and whether it flies) deals past `block` (whether it flies), by trying every block.
+fn least(attack: &[(i32, bool)], block: &[bool]) -> i32 {
+    let Some((flies, rest)) = block.split_first() else {
+        return attack.iter().map(|(power, _)| power).sum();
+    };
+    let mut best = least(attack, rest);
+    for at in 0..attack.len() {
+        if *flies || !attack[at].1 {
+            let mut left = attack.to_vec();
+            left.remove(at);
+            best = best.min(least(&left, rest));
+        }
+    }
+    best
+}
+
+#[test]
+fn sure_damage_is_what_the_best_blocks_let_through() {
+    for seed in 0..300 {
+        let mut rng = GameRng::substream(seed, 0x5AFE);
+        let attack: Vec<(i32, bool)> = (0..=rng.below(5))
+            .map(|_| (i32::try_from(rng.below(6)).unwrap(), rng.below(2) == 0))
+            .collect();
+        let block: Vec<bool> = (0..rng.below(5)).map(|_| rng.below(2) == 0).collect();
+        let keys =
+            |flies: bool| -> &'static [Keyword] { if flies { &[Keyword::Flying] } else { &[] } };
+        let engine = Scenario::new(2)
+            .at(5, 0, Step::DeclareAttackers)
+            .battlefield(
+                0,
+                attack
+                    .iter()
+                    .enumerate()
+                    .map(|(at, (power, flies))| {
+                        ready(keyworded(&format!("A{at}"), *power, 4, keys(*flies)))
+                    })
+                    .collect::<Vec<_>>(),
+            )
+            .battlefield(
+                1,
+                block
+                    .iter()
+                    .enumerate()
+                    .map(|(at, flies)| ready(keyworded(&format!("B{at}"), 1, 1, keys(*flies))))
+                    .collect::<Vec<_>>(),
+            )
+            .build()
+            .unwrap();
+        let seen = Seen::new(engine.state(), pid(0));
+        let bodies = seen.bodies();
+        let ours: Vec<_> = bodies
+            .iter()
+            .filter(|body| body.controller == pid(0))
+            .map(|body| body.id)
+            .collect();
+        assert_eq!(
+            sure_damage(&seen, &bodies, &ours, pid(1)),
+            least(&attack, &block),
+            "{attack:?} past {block:?}"
+        );
+    }
+}
+
+/// How many of the boards with `outlet` and tapped creatures of its own the last seat to pass in an opponent's end step
+/// sacrifices one on.
+fn sacrificed(outlet: &str) -> usize {
+    let mut given_up = 0;
+    for seats in 2..=4 {
+        for size in 2..=5 {
+            let mut scenario = Scenario::new(seats).at(6, 1, Step::End).battlefield(
+                0,
+                [
+                    tapped(card(outlet).unwrap()),
+                    tapped(creature("Friend", 1, &[], size, size)),
+                    tapped(creature("Other friend", 1, &[], 3, 3)),
+                    ready(swamp()),
+                    ready(swamp()),
+                ],
+            );
+            // The player whose turn ends has attacked: their blockers are back once the next turn starts.
+            for seat in 1..seats {
+                let foe = || creature("Foe", 1, &[], 4, 4);
+                let foes = (0..3).map(|_| {
+                    if seat == 1 {
+                        tapped(foe())
+                    } else {
+                        ready(foe())
+                    }
+                });
+                // Within reach now, and no longer once they untap.
+                let life = if seat == 1 { 3 } else { 20 };
+                scenario = scenario.battlefield(seat, foes).life(seat, life);
+            }
+            let mut driver = Driver::from_scenario(scenario).unwrap();
+            while driver.decision().unwrap().player != pid(0) {
+                let decision = driver.decision().unwrap().clone();
+                driver.answer(Driver::passive_answer(&decision)).unwrap();
+            }
+            let decision = driver.decision().unwrap().clone();
+            let mut bot = brain(Level::Normal, 7, pid(0), false);
+            let answer = bot.choose(&decision, Some(driver.engine()));
+            given_up += usize::from(answer != Answer::Priority(PriorityAction::Pass));
+        }
+    }
+    given_up
+}
+
+#[test]
+fn nothing_is_sacrificed_for_the_turn_that_follows() {
+    let outlets = [
+        "Carrion Feeder",
+        "Nantuko Husk",
+        "Blood Bairn",
+        "Goblin Bombardment",
+    ];
+    for outlet in outlets {
+        assert_eq!(sacrificed(outlet), 0, "{outlet}");
+    }
+}
+
+#[rstest]
+fn a_kill_in_reach_that_cannot_be_paid_for_is_not_declared(
+    #[values(Level::Normal, Level::Hard)] level: Level,
+    #[values("Exalted Dragon", "Floodtide Serpent", "Grizzly Bears")] attacker: &str,
+    #[values(
+        None,
+        Some("Ghostly Prison"),
+        Some("Flooded Woodlands"),
+        Some("Norn's Annex")
+    )]
+    tax: Option<&str>,
+    #[values(0, 1, 3)] lands: usize,
+) {
+    let mut mine = vec![ready(card(attacker).unwrap())];
+    mine.extend((0..lands).map(|_| tapped(forest())));
+    let engine = Scenario::new(2)
+        .at(5, 0, Step::DeclareAttackers)
+        .battlefield(0, mine)
+        .battlefield(1, tax.map(|name| ready(card(name).unwrap())))
+        .life(1, 2)
+        .build()
+        .unwrap();
+    let decision = engine.decision().unwrap().clone();
+    let answer = brain(level, 7, pid(0), false).choose(&decision, Some(&engine));
+    if matches!(decision.kind, DecisionKind::DeclareAttackers(_)) {
+        let refused = apply_answer(&mut engine.clone(), &decision, answer.clone()).err();
+        assert!(refused.is_none(), "{answer:?}: {refused:?}");
+    }
+}
+
+/// Several triggers that each ask for a life are answered one by one: the last life is never among what is paid.
+#[rstest]
+fn the_last_life_is_not_paid_for_cards(
+    #[values(Level::Normal, Level::Hard)] level: Level,
+    #[values(1, 2, 3, 8)] life: i32,
+    #[values(1, 3, 5)] attackers: usize,
+) {
+    let mut mine = vec![ready(card("Gix, Yawgmoth Praetor").unwrap())];
+    mine.extend((1..attackers).map(|_| ready(creature("Friend", 1, &[], 2, 2))));
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(5, 0, Step::DeclareAttackers)
+            .battlefield(0, mine)
+            .library(0, (0..20).map(|_| swamp()))
+            .library(1, (0..20).map(|_| forest()))
+            .life(0, life)
+            .life(1, 40),
+    )
+    .unwrap();
+    let mut bot = brain(level, 7, pid(0), false);
+    let mut asked = 0;
+    while driver.engine().state().turn().step() != Step::Main2 {
+        let decision = driver.decision().unwrap().clone();
+        let answer = match &decision.kind {
+            DecisionKind::DeclareAttackers(options) => Answer::DeclareAttackers(
+                options
+                    .attackers
+                    .iter()
+                    .map(|option| (option.object, AttackTarget::Player(pid(1))))
+                    .collect(),
+            ),
+            DecisionKind::YesNo(_) => {
+                asked += 1;
+                bot.choose(&decision, Some(driver.engine()))
+            }
+            _ => Driver::passive_answer(&decision),
+        };
+        driver.answer(answer).unwrap();
+    }
+    assert_eq!(asked, attackers, "each creature that hits asks once");
+    assert!(driver.engine().state().player(pid(0)).unwrap().life() > 0);
+}
+
+/// A yes that saves life is no payment, though less life is left after it than before.
+#[rstest]
+fn damage_is_prevented_whenever_that_is_offered(
+    #[values(Level::Normal, Level::Hard)] level: Level,
+    #[values(2, 4, 9, 20)] life: i32,
+) {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(4, 1, Step::End)
+            .battlefield(0, [ready(card("Battletide Alchemist").unwrap())])
+            .battlefield(0, (0..2).map(|_| ready(swamp())))
+            .battlefield(1, [ready(card("Karma").unwrap())])
+            .library(0, (0..20).map(|_| swamp()))
+            .library(1, (0..20).map(|_| forest()))
+            .life(0, life),
+    )
+    .unwrap();
+    let mut bot = brain(level, 7, pid(0), false);
+    let mut asked = 0;
+    while driver.engine().state().turn().step() != Step::Main1 {
+        let decision = driver.decision().unwrap().clone();
+        let answer = if matches!(decision.kind, DecisionKind::YesNo(_)) {
+            asked += 1;
+            bot.choose(&decision, Some(driver.engine()))
+        } else {
+            Driver::passive_answer(&decision)
+        };
+        driver.answer(answer).unwrap();
+    }
+    assert_eq!(asked, 1);
+    let left = driver.engine().state().player(pid(0)).unwrap().life();
+    assert_eq!(left, life - 1, "one of the two damage is prevented");
+}

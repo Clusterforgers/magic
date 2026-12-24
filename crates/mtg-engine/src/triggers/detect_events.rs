@@ -958,7 +958,20 @@ fn counters(state: &GameState, on: &str, counter: CounterKind, delta: i32) -> Ev
 }
 
 #[rstest]
-#[case::any_counters(r#"{"CountersPut":{}}"#, "Ogre", CounterKind::PlusOnePlusOne, 2, 1)]
+#[case::any_counters_once_per_counter(
+    r#"{"CountersPut":{}}"#,
+    "Ogre",
+    CounterKind::PlusOnePlusOne,
+    2,
+    2
+)]
+#[case::two_in_a_batch_once(
+    r#"{"Batch":{"CountersPut":{}}}"#,
+    "Ogre",
+    CounterKind::PlusOnePlusOne,
+    2,
+    1
+)]
 #[case::on_a_creature_of_mine(
     r#"{"CountersPut":{"what":[{"ControlledBy":"You"}]}}"#,
     "Bear",

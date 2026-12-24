@@ -197,7 +197,8 @@ export function TableGrid({
               'relative flex min-h-0 min-w-0 items-center justify-center',
               opening
                 ? 'pointer-events-none z-25 py-2 *:pointer-events-auto'
-                : 'z-15 bg-scrim px-2 pt-2 pb-0.5',
+                : // The scrim is a layer of its own under the window, so a card pointed at (`twinStyle`) lies between them.
+                  'px-2 pt-2 pb-0.5 before:absolute before:inset-0 before:z-15 before:bg-scrim *:z-17',
             )}
           />
         )}

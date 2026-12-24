@@ -2755,7 +2755,7 @@ fn matching_permanents(
                 && *kind == CounterKind::lore()
                 && before < number
                 && *number <= after
-                && !crate::saga::w2b_read_past(state, on.id, *number)
+                && !crate::saga::mp6_read_past(state, on, *number, after)
                 && picks(&Selector::this(), on)?)
             .then(|| counted(state, vec![Target::Object(on)], happened.amount()))
         }
@@ -3129,11 +3129,16 @@ fn found_causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>
             batch_causes(inner, firsts, scope)
         }
         (TriggerPattern::Batch(_), _) | (_, Happened::Batch(_)) => Vec::new(),
-        // "Whenever a +1/+1 counter is removed from ~" triggers once for each counter removed (CR 603.2c), each with
-        // an amount of one; "one or more counters" is a `Batch`.
-        (TriggerPattern::CountersRemoved { .. }, Happened::Counters { delta, .. }) => {
+        // "Whenever a +1/+1 counter is put on ~" and "is removed from ~" trigger once for each counter (CR 603.2c), each
+        // with an amount of one; "one or more counters" is a `Batch`.
+        (one, Happened::Counters { delta, .. }) if mp6_each_counter(one) => {
             matching(pattern, happened, scope).map_or_default(|cause| {
-                let one = Cause { amount: 1, ..cause };
+                let counters = cause.counters.iter().map(|(kind, _)| (kind.clone(), 1));
+                let one = Cause {
+                    amount: 1,
+                    counters: counters.collect(),
+                    ..cause
+                };
                 (0..delta.unsigned_abs()).map(|_| one.clone()).collect()
             })
         }
@@ -3285,6 +3290,15 @@ fn batch_causes<'a>(
         }
     }
     groups.into_iter().map(|(_, cause)| cause).collect()
+}
+
+/// Whether the pattern speaks of a single counter put or removed, by anyone or by a cause it names.
+fn mp6_each_counter(pattern: &TriggerPattern) -> bool {
+    match pattern {
+        TriggerPattern::CountersPut { .. } | TriggerPattern::CountersRemoved { .. } => true,
+        TriggerPattern::Caused { inner, .. } => mp6_each_counter(inner),
+        _ => false,
+    }
 }
 
 /// "One or more opponents each lose exactly 1 life": the players `event` names who lose this much in all in the batch,
@@ -3681,13 +3695,15 @@ fn delayed(
 
 /// Whether [`detect`] reads the state before `events`: only a move out of the battlefield, a death, a discard, a change
 /// of day or night (which was something else before), damage (a life floor cuts the life it takes, the excess to a
-/// permanent is over what was lethal before), an arrival on the battlefield and a
+/// permanent is over what was lethal before), an arrival on the battlefield, a land played and a
 /// spell or ability that ends without resolving look back at it. Any other batch is judged by the state after it
 /// alone, which saves copying the whole state for it.
 pub(crate) fn needs_before(events: &[Event]) -> bool {
     events.iter().any(|event| match event {
+        // "When this land enters from a graveyard": a land is played from where it was.
+        Event::LandPlayed { .. }
         // Damage to a permanent: its excess is what goes beyond the damage that was lethal before (CR 120.10).
-        Event::DamageDealt { .. }
+        | Event::DamageDealt { .. }
         | Event::CreatureDied { .. }
         | Event::CardDiscarded { .. }
         | Event::DayNightChanged { .. }
@@ -4898,7 +4914,7 @@ mod tests {
         to: Zone::Graveyard(ME),
         cause: ZoneCause::Moved,
     }], false)]
-    #[case::a_land_played(vec![Event::LandPlayed { player: ME, object: ObjectId(1), face: None }], false)]
+    #[case::a_land_played(vec![Event::LandPlayed { player: ME, object: ObjectId(1), face: None }], true)]
     #[case::a_draw(vec![Event::CardDrawn { player: ME, object: ObjectId(1) }], false)]
     #[case::a_spell_cast(vec![Event::SpellCast { player: ME, object: ObjectId(1), choices: Choices::default() }], false)]
     #[case::a_step(vec![Event::StepBegan { step: Step::Upkeep }], false)]
@@ -4927,11 +4943,6 @@ mod tests {
         let pre = board(everything);
         let at = Target::Object(reference(&pre, "Ogre"));
         let batches = [
-            vec![Event::LandPlayed {
-                player: ME,
-                object: id(&pre, "Field"),
-                face: None,
-            }],
             vec![Event::CardDrawn {
                 player: FOE,
                 object: *pre.zone(Zone::Library(FOE)).last().unwrap(),

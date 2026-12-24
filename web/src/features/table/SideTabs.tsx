@@ -267,7 +267,8 @@ export function SideSheetButton({ compact = false }: { compact?: boolean }) {
         <span
           aria-hidden="true"
           data-slot="side-count"
-          className="absolute top-0.5 right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs font-medium text-on-primary tabular-nums"
+          // The bar of a phone on its side is lower than the button.
+          className="absolute top-0.5 right-0.5 inline-flex [@media(height<30rem)]:top-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs font-medium text-on-primary tabular-nums"
         >
           {countLabel(waiting)}
         </span>

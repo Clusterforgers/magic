@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import type { FocusEvent, MouseEvent, PointerEvent } from 'react'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
+import { useFingerHold } from './fingerHold'
+import type { HoldHandlers } from './fingerHold'
 import { onceMoved, pressedByFinger } from './pointerRest'
 import { anchorOf, usePreviewStore } from './preview'
 
 /** The events that drive the preview of one card; spread them on its element. */
-export interface PreviewHandlers {
+export interface PreviewHandlers extends HoldHandlers {
   onClick(event: MouseEvent<HTMLElement>): void
   onPointerEnter(event: PointerEvent<HTMLElement>): void
   onPointerLeave(): void
@@ -30,7 +32,13 @@ export function usePreviewHandlers(
   // An element that leaves the screen while hovered gets no pointer-leave.
   useEffect(() => () => preview.hide(id), [preview, id])
   const anchor = (card: HTMLElement) => anchorOf(dockFrom === undefined ? card : dockFrom(card))
+  const hold = useFingerHold((card) => {
+    const now = preview.get()
+    // A pin on the card already pinned would close it.
+    if (now?.pinned !== true || now.id !== id) preview.pin(id, anchor(card), shown)
+  })
   return {
+    ...hold,
     onClick(event) {
       if (onClick !== undefined) {
         onClick(event.currentTarget)

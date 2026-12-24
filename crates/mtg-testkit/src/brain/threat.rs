@@ -12,6 +12,7 @@ use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::eval::{creature_value, permanent_value};
+use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
 
 /// What a card does, read once from its rules.
@@ -21,8 +22,12 @@ use super::seen::{Body, Seen};
 pub struct Traits {
     /// A permanent ability that draws cards again and again.
     pub draws: bool,
+    /// Every ability of it that draws cards does so once: as it enters, or at the cost of itself.
+    pub draws_once: bool,
     /// A permanent ability that makes tokens again and again.
     pub tokens: bool,
+    /// Every ability of it that makes tokens does so once.
+    pub tokens_once: bool,
     /// It searches a library.
     pub tutor: bool,
     /// A spell that counters a spell or ability.
@@ -85,8 +90,15 @@ fn read_traits(card: &CardDefinition) -> Traits {
             Ability::Triggered { targets, .. } | Ability::Activated { targets, .. }
                 if !rule.is_mana_ability() =>
             {
-                traits.draws |= has("Draw {");
-                traits.tokens |= has("CreateToken");
+                let once = happens_once(rule);
+                if has("Draw {") {
+                    traits.draws_once = once && (!traits.draws || traits.draws_once);
+                    traits.draws = true;
+                }
+                if has("CreateToken") {
+                    traits.tokens_once = once && (!traits.tokens || traits.tokens_once);
+                    traits.tokens = true;
+                }
                 traits.tutor |= has("Search {");
                 if !targets.is_empty() {
                     traits.removal |= has("Destroy {") || has("Exile {") || has("DealDamage");
@@ -97,6 +109,20 @@ fn read_traits(card: &CardDefinition) -> Traits {
     }
     traits.fast |= instant;
     traits
+}
+
+/// Whether an activated or triggered ability of a permanent works once: it costs the permanent itself, or waits for it
+/// to enter or leave.
+fn happens_once(rule: &Ability) -> bool {
+    match rule {
+        Ability::Activated { cost, .. } => format!("{cost:?}").contains("SacrificeSelf"),
+        Ability::Triggered { when, .. } => {
+            let when = format!("{when:?}");
+            (when.starts_with("Enters") || when.starts_with("ZoneChange"))
+                && when.contains("[This]")
+        }
+        _ => false,
+    }
 }
 
 /// Pairs of cards that win or make infinite resources together: either half is worth far more beside the other.
@@ -155,10 +181,11 @@ pub fn engine_value(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
     };
     let traits = traits(card);
     let mut value = 0.0;
-    if traits.draws {
+    let one_shot = follows(Rule::OneShot);
+    if traits.draws && !(one_shot && traits.draws_once) {
         value += 7.0;
     }
-    if traits.tokens {
+    if traits.tokens && !(one_shot && traits.tokens_once) {
         value += 4.0;
     }
     if traits.tutor {

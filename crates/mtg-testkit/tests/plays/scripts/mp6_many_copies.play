@@ -1,0 +1,406 @@
+=== myriad: a tapped and attacking copy for each other opponent, exiled at end of combat
+players 4
+bf 0 Herald of the Host
+do
+until Att
+attack Herald of the Host>1
+settle
+opt 0
+opt 0
+settle
+count 0 Herald of the Host 3
+until Main2
+life 1 16
+life 2 16
+life 3 16
+count 0 Herald of the Host 1
+zone exile -
+=== myriad declined for one opponent
+players 4
+bf 0 Herald of the Host
+do
+until Att
+attack Herald of the Host>1
+settle
+opt 0
+opt 1
+settle
+count 0 Herald of the Host 2
+=== myriad with one opponent makes nothing
+players 2
+bf 0 Herald of the Host
+do
+until Att
+attack Herald of the Host>1
+settle
+count 0 Herald of the Host 1
+=== myriad when one opponent has left: only the others
+players 4
+bf 0 Herald of the Host
+do
+concede 2
+until Att
+attack Herald of the Host>1
+settle
+opt 0
+settle
+count 0 Herald of the Host 2
+=== myriad tokens did not attack: their own myriad does nothing, their hits count
+players 4
+bf 0 Broodbirth Viper
+lib 0 Forest*20
+do
+until Att
+attack Broodbirth Viper>1
+settle
+opt 0
+opt 0
+settle
+count 0 Broodbirth Viper 3
+until Dmg
+settle
+y
+settle
+y
+settle
+y
+settle
+size hand 0 3
+=== myriad and mobilize side by side keep their own end
+players 4
+bf 0 Herald of the Host; Zurgo Stormrender
+lib 0 Forest*20
+do
+until Att
+attack Herald of the Host>1; Zurgo Stormrender>1
+settle
+opt 0
+settle
+opt 0
+opt 0
+settle
+count 0 Herald of the Host 3
+count 0 Warrior 1
+until Main2
+count 0 Herald of the Host 1
+count 0 Warrior 1
+until 2.Main1
+count 0 Warrior 0
+=== a myriad creature with Dress Down in answer: the trigger still copies, and the copies stay
+players 4
+bf 0 Herald of the Host; Island*2
+hand 0 Dress Down
+lib 0 Forest*9
+do
+until Att
+attack Herald of the Host>1
+cast Dress Down
+settle
+opt 0
+opt 0
+settle
+count 0 Herald of the Host 3
+isnt Herald of the Host~2 Flying
+=== the myriad creature is gone before the trigger resolves: the copies are of what it was
+players 4
+bf 0 Herald of the Host
+bf 1 Swamp*3
+hand 1 Murder
+do
+until Att
+attack Herald of the Host>1
+pass
+cast Murder > Herald of the Host
+settle
+opt 0
+opt 0
+settle
+count 0 Herald of the Host 2
+=== mobilize: tokens tapped and attacking the same player or not, kept from the sacrifice by Zurgo
+players 4
+bf 0 Zurgo, Thunder's Decree
+do
+until Att
+attack Zurgo, Thunder's Decree>1
+settle
+opt 3
+opt 0
+opt 1
+settle
+count 0 Warrior 2
+until Main2
+life 1 17
+life 2 19
+until 2.Main1
+count 0 Warrior 2
+=== mobilize X counts as it resolves
+players 4
+bf 0 Avenger of the Fallen; Memnite
+gy 0 Grizzly Bears
+do
+until Att
+attack Avenger of the Fallen>1
+settle
+opt 0
+settle
+count 0 Warrior 1
+until 2.Main1
+count 0 Warrior 0
+=== mobilize X of nothing
+players 4
+bf 0 Avenger of the Fallen
+do
+until Att
+attack Avenger of the Fallen>1
+settle
+count 0 Warrior 0
+=== Zurgo Stormrender's Warrior leaves while it attacks: a card
+players 4
+bf 0 Zurgo Stormrender; Goblin Bombardment
+lib 0 Forest*20
+do
+until Att
+attack Zurgo Stormrender>1
+settle
+opt 0
+settle
+act Goblin Bombardment
+cards Warrior
+target p2
+settle
+size hand 0 1
+life 2 19
+life 3 20
+=== squad: as many copies as payments, and the copies make none
+players 4
+bf 0 Forest*7
+hand 0 Galadhrim Brigade
+do
+cast Galadhrim Brigade
+num 2
+settle
+count 0 Galadhrim Brigade 3
+pt Galadhrim Brigade~1 4/4
+=== squad flickered: the new one was not paid for
+players 4
+bf 0 Forest*5; Plains*3
+hand 0 Galadhrim Brigade; Cloudshift
+do
+cast Galadhrim Brigade
+num 1
+settle
+count 0 Galadhrim Brigade 2
+cast Cloudshift > Galadhrim Brigade~1
+settle
+count 0 Galadhrim Brigade 2
+=== squad leaves before its trigger resolves: the tokens copy it still
+players 4
+bf 0 Forest*5
+bf 1 Swamp*3
+hand 0 Galadhrim Brigade
+hand 1 Murder
+do
+cast Galadhrim Brigade
+num 1
+resolve
+pass
+cast Murder > Galadhrim Brigade
+settle
+count 0 Galadhrim Brigade 1
+=== squad with Panharmonicon: twice as many
+players 4
+bf 0 Forest*5; Panharmonicon
+hand 0 Galadhrim Brigade
+do
+cast Galadhrim Brigade
+num 1
+settle
+count 0 Galadhrim Brigade 3
+=== squad on a spell cast for nothing is paid all the same
+players 4
+bf 0 Forest*4; Omniscience
+hand 0 Galadhrim Brigade
+do
+cast Galadhrim Brigade
+opt 1
+num 2
+settle
+count 0 Galadhrim Brigade 3
+taps 0 4
+=== casualty: a creature of that power is sacrificed, the spell is copied
+players 4
+bf 0 Swamp; Memnite; Ornithopter
+bf 1 Grizzly Bears; Llanowar Elves
+hand 0 Grisly Sigil
+do
+cast Grisly Sigil
+costs 0
+target Grizzly Bears
+settle
+y
+target Llanowar Elves
+settle
+count 1 Llanowar Elves 0
+count 1 Grizzly Bears 1
+damaged Grizzly Bears 1
+life 0 22
+zone gy 0 Memnite; Grisly Sigil
+=== casualty declined
+players 4
+bf 0 Swamp; Memnite
+bf 1 Llanowar Elves
+hand 0 Grisly Sigil
+do
+cast Grisly Sigil
+costs -
+target Llanowar Elves
+settle
+count 1 Llanowar Elves 0
+count 0 Memnite 1
+life 0 21
+=== casualty offers nothing without the power
+players 4
+bf 0 Swamp*3; Grizzly Bears
+hand 0 Cut of the Profits
+lib 0 Forest*9
+do
+cast Cut of the Profits
+num 1
+settle
+size hand 0 1
+life 0 19
+count 0 Grizzly Bears 1
+=== casualty copies X
+players 4
+bf 0 Swamp*4; Colossal Dreadmaw
+hand 0 Cut of the Profits
+lib 0 Forest*9
+do
+cast Cut of the Profits
+costs 0
+num 2
+settle
+size hand 0 4
+life 0 16
+=== casualty: the spell is countered, the copy stays
+players 4
+bf 0 Swamp*5; Grizzly Bears
+bf 1 Island*2
+hand 0 Join the Maestros
+hand 1 Counterspell
+do
+cast Join the Maestros
+costs 0
+pass
+cast Counterspell > stack:Join the Maestros
+settle
+count 0 Ogre Warrior 1
+=== Flawless Forgery copied by casualty: two cards from the graveyards
+players 4
+bf 0 Island*5; Colossal Dreadmaw
+gy 1 Lightning Bolt; Shock
+hand 0 Flawless Forgery
+do
+cast Flawless Forgery
+costs 0
+target Lightning Bolt
+settle
+y
+target Shock
+settle
+y
+target p1
+settle
+y
+target p1
+settle
+life 1 15
+zone exile Lightning Bolt; Shock
+=== demonstrate: the caster copies, and an opponent does too
+players 4
+bf 0 Plains*4
+bf 1 Colossal Dreadmaw
+bf 2 Grizzly Bears
+bf 3 Memnite
+hand 0 Excavation Technique
+do
+cast Excavation Technique > Colossal Dreadmaw
+settle
+y
+y
+target Grizzly Bears
+opt 2
+y
+target Memnite
+settle
+count 1 Colossal Dreadmaw 0
+count 2 Grizzly Bears 0
+count 3 Memnite 0
+count 3 Treasure 2
+=== demonstrate declined
+players 4
+bf 0 Plains*4
+bf 1 Colossal Dreadmaw
+hand 0 Excavation Technique
+do
+cast Excavation Technique > Colossal Dreadmaw
+settle
+n
+settle
+count 1 Colossal Dreadmaw 0
+count 1 Treasure 2
+=== Creative Technique demonstrated: each player from their own library
+players 4
+bf 0 Mountain*5
+lib 0 Memnite; Memnite; Memnite
+lib 1 Grizzly Bears
+hand 0 Creative Technique
+do
+cast Creative Technique
+settle
+y
+opt 0
+settle
+y
+settle
+y
+settle
+y
+settle
+count 0 Memnite 2
+count 1 Grizzly Bears 1
+=== for each other opponent, Blade of Selves gives the same myriad
+players 4
+bf 0 Memnite; Blade of Selves !a0.0
+do
+until Att
+attack Memnite>1
+settle
+opt 0
+opt 0
+settle
+count 0 Memnite 3
+until Main2
+count 0 Memnite 1
+=== Blade of Selves on a myriad creature: two triggers
+players 4
+bf 0 Herald of the Host; Blade of Selves !a0.0
+do
+until Att
+attack Herald of the Host>1
+settle
+opt 0
+opt 0
+settle
+opt 0
+opt 0
+settle
+count 0 Herald of the Host 5
+=== encore and myriad: the token for each opponent must attack that opponent, and its own myriad copies it
+players 4
+bf 0 Mountain*8; Sliver Gravemother
+gy 0 Muscle Sliver
+do
+act gy:Muscle Sliver
+settle
+count 0 Muscle Sliver 3

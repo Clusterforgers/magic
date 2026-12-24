@@ -1,0 +1,468 @@
+=== earthbend: a land creature with haste, back tapped when it dies
+players 4
+bf 0 Forest*5
+bf 1 Swamp*3
+hand 0 Earthbending Lesson
+hand 1 Murder
+do
+cast Earthbending Lesson
+target Forest~1
+settle
+pt Forest~1 4/4
+is Forest~1 Haste
+is Forest~1 Land
+pass
+cast Murder > Forest~1
+settle
+count 0 Forest 5
+zone gy 0 Earthbending Lesson
+taps 0 4
+=== the earthbent land that came back is a land alone, and does not come back again
+players 4
+bf 0 Forest*4; Swamp*1
+bf 1 Swamp*6
+hand 0 Earthbending Lesson
+hand 1 Murder
+do
+cast Earthbending Lesson
+target Swamp@0
+settle
+pass
+cast Murder > Swamp@0
+settle
+isnt Swamp@0 Creature
+on Swamp@0 +1/+1 0
+tapped Swamp@0
+=== an earthbent land exiled returns too
+players 4
+bf 0 Forest*4; Swamp*1
+bf 1 Plains
+hand 0 Earthbending Lesson
+hand 1 Path to Exile
+do
+cast Earthbending Lesson
+target Swamp@0
+settle
+pass
+cast Path to Exile > Swamp@0
+settle
+n
+settle
+count 0 Swamp 1
+isnt Swamp@0 Creature
+=== an earthbent land bounced stays in the hand
+players 4
+bf 0 Forest*4; Swamp*1; Island*4
+hand 0 Earthbending Lesson; Venser, Shaper Savant
+do
+cast Earthbending Lesson
+target Swamp@0
+settle
+cast Venser, Shaper Savant
+settle
+target Swamp@0
+settle
+count 0 Swamp 0
+zone hand 0 Swamp
+=== a stolen earthbent land comes back under the control of the one who bent it
+players 4
+bf 0 Forest*4; Swamp*1
+bf 1 Mountain*3; Swamp*3
+hand 0 Earthbending Lesson
+hand 1 Act of Treason; Murder
+do
+cast Earthbending Lesson
+target Swamp@0
+settle
+until 2.Main1
+cast Act of Treason > Swamp@0
+settle
+count 0 Swamp 0
+cast Murder > Swamp~1
+settle
+count 0 Swamp 1
+=== earthbend twice on one land: the counters add up, it comes back once
+players 4
+bf 0 Forest*4; Swamp*1
+bf 1 Swamp*3
+hand 0 Cracked Earth Technique
+hand 1 Murder
+do
+cast Cracked Earth Technique
+target Swamp@0 | Swamp@0
+settle
+pt Swamp@0 6/6
+life 0 23
+pass
+cast Murder > Swamp@0
+settle
+count 0 Swamp 1
+stack 0
+=== earthbend after Humility: 0/0 and haste have the later timestamp, the counters count
+players 4
+bf 0 Forest*4; Swamp*1; Humility
+hand 0 Earthbending Lesson
+do
+cast Earthbending Lesson
+target Swamp@0
+settle
+pt Swamp@0 4/4
+is Swamp@0 Haste
+=== Toph: an artifact that is a land is earthbent, and stays an artifact
+players 4
+bf 0 Toph, the First Metalbender; Sol Ring
+do
+until End
+target Sol Ring
+settle
+is Sol Ring Creature
+is Sol Ring Artifact
+pt Sol Ring 2/2
+=== earthbend with Doubling Season
+players 4
+bf 0 Forest*4; Doubling Season
+hand 0 Earthbending Lesson
+do
+cast Earthbending Lesson
+target Forest~1
+settle
+pt Forest~1 8/8
+=== Earth Kingdom General: life for the counters, once a turn
+players 4
+bf 0 Forest*8
+hand 0 Earth Kingdom General; Earthbending Lesson
+do
+cast Earth Kingdom General
+settle
+target Forest~1
+settle
+y
+settle
+life 0 22
+cast Earthbending Lesson
+target Forest~1
+settle
+life 0 22
+=== an earthbent land taps for its own mana still
+players 4
+bf 0 Forest*6; Badgermole Cub
+hand 0 Earthbending Lesson
+do
+cast Earthbending Lesson
+target Forest~1
+settle
+mana Forest~1
+pool 0 G
+=== Toph, the Blind Bandit counts the counters on lands
+players 4
+bf 0 Forest*3
+hand 0 Toph, the Blind Bandit
+do
+cast Toph, the Blind Bandit
+settle
+target Forest~1
+settle
+pt Toph, the Blind Bandit 2/3
+=== Toph, Greatest Earthbender: X is the mana spent
+players 4
+bf 0 Forest*2; Mountain*2; Omniscience
+hand 0 Toph, Greatest Earthbender
+do
+cast Toph, Greatest Earthbender
+opt 0
+settle
+target Forest~1
+settle
+pt Forest~1 4/4
+is Forest~1 DoubleStrike
+=== Rockalanche flashed back earthbends for the Forests
+players 4
+bf 0 Forest*6
+gy 0 Rockalanche
+do
+cast gy:Rockalanche
+target Forest~1
+settle
+pt Forest~1 6/6
+zone exile Rockalanche
+=== Earthshape: the creatures no greater than the land
+players 4
+bf 0 Plains*3; Memnite; Colossal Dreadmaw
+bf 1 Swamp*3
+hand 0 Earthshape
+hand 1 Murder
+do
+cast Earthshape
+target Plains~1
+settle
+is Memnite Hexproof
+is Plains~1 Indestructible
+isnt Colossal Dreadmaw Hexproof
+=== airbend: exiled, its owner may cast it for two
+players 4
+bf 0 Plains*3
+bf 1 Colossal Dreadmaw; Forest*2
+lib 0 Forest*9
+hand 0 Airbending Lesson
+do
+cast Airbending Lesson > Colossal Dreadmaw
+settle
+zone exile Colossal Dreadmaw
+until 2.Main1
+cast exile:Colossal Dreadmaw
+settle
+count 1 Colossal Dreadmaw 1
+taps 1 2
+=== an airbent card of a player who left is gone; one with flash timing only casts at its own time
+players 4
+bf 0 Plains*3
+bf 1 Colossal Dreadmaw; Forest*2
+lib 0 Forest*9
+hand 0 Airbending Lesson
+do
+cast Airbending Lesson > Colossal Dreadmaw
+settle
+pass
+cannot exile:Colossal Dreadmaw
+=== an airbent token ceases to exist
+players 4
+bf 0 Plains*3; Island*3; Memnite
+lib 0 Forest*9
+hand 0 Airbending Lesson; Cackling Counterpart
+do
+cast Cackling Counterpart > Memnite
+settle
+cast Airbending Lesson > Memnite~2
+settle
+count 0 Memnite 1
+zone exile -
+=== airbend one's own permanent: cast again for two, later turns too
+players 4
+bf 0 Plains*5; Mulldrifter
+lib 0 Forest*9
+hand 0 Airbending Lesson
+do
+cast Airbending Lesson > Mulldrifter
+settle
+cast exile:Mulldrifter
+settle
+count 0 Mulldrifter 1
+size hand 0 3
+taps 0 5
+=== a stolen permanent airbent: its owner casts it
+players 4
+bf 0 Plains*3
+bf 1 Colossal Dreadmaw; Forest*2
+bf 2 Island*4
+lib 0 Forest*9
+hand 2 Control Magic
+hand 0 Airbending Lesson
+do
+until 3.Main1
+cast Control Magic > Colossal Dreadmaw
+settle
+until 5.Main1
+cast Airbending Lesson > Colossal Dreadmaw
+settle
+until 6.Main1
+can exile:Colossal Dreadmaw
+=== a commander airbent may go to the command zone
+players 4
+commander
+bf 0 Plains*3
+bf 1 Mountain*3
+cmd 1 Zurgo Bellstriker
+lib 0 Forest*9
+hand 0 Airbending Lesson
+do
+until 2.Main1
+cast Zurgo Bellstriker
+opt 0
+settle
+until 5.Main1
+cast Airbending Lesson > Zurgo Bellstriker
+settle
+y
+settle
+zone cmd 1 Zurgo Bellstriker
+=== a mutated creature airbent: its owner may cast each card
+players 4
+bf 0 Plains*8; Forest*6; Grizzly Bears
+lib 0 Forest*9
+hand 0 Airbending Lesson; Gemrazer
+do
+cast Gemrazer
+opt 1
+target Grizzly Bears
+settle
+y
+settle
+cast Airbending Lesson > Gemrazer
+settle
+can exile:Gemrazer
+can exile:Grizzly Bears
+=== an airbent card with bestow: two mana is its own cost
+players 4
+bf 0 Plains*5; Memnite; Boon Satyr
+lib 0 Forest*9
+hand 0 Airbending Lesson
+do
+cast Airbending Lesson > Boon Satyr
+settle
+cast exile:Boon Satyr
+settle
+pt Boon Satyr 4/2
+=== Avatar's Wrath: all but one, no spells from elsewhere for the opponents
+players 4
+bf 0 Plains*4; Memnite
+bf 1 Colossal Dreadmaw; Forest*2
+hand 0 Avatar's Wrath
+do
+cast Avatar's Wrath
+target Memnite
+settle
+count 0 Memnite 1
+zone exile Avatar's Wrath; Colossal Dreadmaw
+until 2.Main1
+cannot exile:Colossal Dreadmaw
+until 6.Main1
+can exile:Colossal Dreadmaw
+=== Monk Gyatso answers a removal spell with an airbend
+players 4
+bf 0 Monk Gyatso; Memnite
+bf 1 Swamp*3
+hand 1 Murder
+do
+until 2.Main1
+cast Murder > Memnite
+settle
+y
+settle
+zone exile Memnite
+size gy 1 1
+=== discover: the first nonland card of that mana value or less, cast or into the hand
+players 4
+bf 0 Mountain*5
+lib 0 Forest; Colossal Dreadmaw; Grizzly Bears; Memnite
+hand 0 Daring Discovery
+do
+cast Daring Discovery
+settle
+y
+settle
+count 0 Grizzly Bears 1
+size lib 0 3
+=== discover: taken into the hand
+players 4
+bf 0 Mountain*5
+lib 0 Forest; Colossal Dreadmaw; Grizzly Bears; Memnite
+hand 0 Daring Discovery
+do
+cast Daring Discovery
+settle
+n
+settle
+zone hand 0 Grizzly Bears
+=== discover finds nothing: all go to the bottom
+players 4
+bf 0 Mountain*5
+lib 0 Forest; Colossal Dreadmaw; Forest
+hand 0 Daring Discovery
+do
+cast Daring Discovery
+settle
+size lib 0 3
+size hand 0 0
+=== Geological Appraiser from a discover was not cast from... it was cast, so it discovers again
+players 4
+bf 0 Mountain*5
+lib 0 Geological Appraiser; Memnite; Forest
+hand 0 Daring Discovery
+do
+cast Daring Discovery
+settle
+y
+settle
+y
+settle
+count 0 Geological Appraiser 1
+count 0 Memnite 1
+=== discover and a split mana value: a card with X is X zero
+players 4
+bf 0 Mountain*5
+lib 0 Walking Ballista; Forest
+hand 0 Daring Discovery
+do
+cast Daring Discovery
+settle
+y
+settle
+count 0 Walking Ballista 0
+zone gy 0 Daring Discovery; Walking Ballista
+=== discover a prototype card: the whole card's mana value counts
+players 4
+bf 0 Mountain*5
+lib 0 Steel Seraph; Memnite; Forest
+hand 0 Daring Discovery
+do
+cast Daring Discovery
+settle
+y
+settle
+count 0 Steel Seraph 0
+count 0 Memnite 1
+=== discover cards with bestow and disturb: the front as printed
+players 4
+bf 0 Mountain*5; Memnite
+lib 0 Boon Satyr; Forest
+hand 0 Daring Discovery
+do
+cast Daring Discovery
+target -
+settle
+y
+settle
+pt Boon Satyr 4/2
+is Boon Satyr Creature
+=== Quintorius Kand: a spell discovered is cast from exile
+players 4
+bf 0 Quintorius Kand !l5
+lib 0 Memnite; Forest
+do
+act Quintorius Kand#2
+settle
+y
+settle
+life 0 22
+life 1 18
+life 3 18
+=== Hit the Mother Lode: Treasures for the difference
+players 4
+bf 0 Mountain*7
+lib 0 Colossal Dreadmaw; Forest
+hand 0 Hit the Mother Lode
+do
+cast Hit the Mother Lode
+settle
+n
+settle
+count 0 Treasure 4
+=== Hurl into History: the mana value of the spell countered
+players 4
+bf 0 Island*5
+bf 1 Forest*6
+lib 0 Colossal Dreadmaw; Forest
+hand 0 Hurl into History
+hand 1 Colossal Dreadmaw
+do
+until 2.Main1
+cast Colossal Dreadmaw
+pass
+pass
+pass
+cast Hurl into History > stack:Colossal Dreadmaw
+settle
+y
+settle
+count 0 Colossal Dreadmaw 1
+count 1 Colossal Dreadmaw 0

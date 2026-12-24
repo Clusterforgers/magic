@@ -169,7 +169,7 @@ test('a counterspell, a combat trick and a sacrifice by hand, both seats reading
     await pass(ada)
     await holdsPriority(bo)
     await pass(bo)
-    await expect(sentence(bo)).toContainText('Click a blocker, then the attacker it blocks')
+    await expect(sentence(bo)).toContainText('Choose a blocker, then the attacker it blocks')
     await ownCard(bo, 'Soldier').click()
     await bo.page.getByRole('button', { name: 'Confirm blocks' }).click()
     await expect(banner(ada)).toContainText('Declare blockers')

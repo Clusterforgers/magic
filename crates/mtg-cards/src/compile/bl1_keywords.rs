@@ -385,7 +385,7 @@ mod tests {
         "Ward\u{2014}Pay life equal to this creature's toughness."
     )]
     #[case::ward_waterbend_nothing("Ward\u{2014}Waterbend {0}.")]
-    // A land's mayhem plays it from the graveyard, which no way of the engine does yet.
+    // A land's mayhem has no cost to read (`ways::lands_elsewhere` plays it).
     #[case::mayhem_of_a_land("Mayhem")]
     #[case::collect_no_evidence("Ward\u{2014}Collect evidence 0.")]
     #[case::discard_two_at_random("Ward\u{2014}Discard two cards at random.")]

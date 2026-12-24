@@ -11,6 +11,7 @@ import {
   costNow,
   costPips,
   counterChips,
+  foldCounters,
   counterLabels,
   frameOf,
   keywordLine,
@@ -21,6 +22,7 @@ import {
 } from './cardModel'
 import type { CombatRole, Frame, Links, StatusChip } from './cardModel'
 import { FRAME, NARROW_PX, SIZE, TAP_MOTION } from './cardSize'
+import { faceLines, wordRows, LEAST_SIGN_PX, LOW_FACE_PX, MARK_ROW_PX } from './faceRoom'
 import type { CardSize } from './cardSize'
 import { isUnattached } from '@/play/hosts'
 import { BackFace, ImageFace, useDrawnWidth } from './ImageFace'
@@ -99,6 +101,17 @@ const PILE = 'shadow-[2px_2px_0_0_var(--color-border-strong),4px_4px_0_0_var(--c
 
 // What the art slot leaves of the face's width for a mark.
 const ART_SHARE = 0.88
+// A creature on its side lower than this (px) has 12 px left for its numbers.
+const LOWEST_PX = 40
+// The border, padding and margins of a face and its slot, left and right.
+const SLOT_SIDES_PX = 20
+// What a compact face draws beside its marks: its border, one line of name and its stat box.
+const COMPACT_LINES_PX = 38
+// A sign with its number and the gap after it.
+const SIGN_PX = 30
+const NAME_SIDES_PX = 14
+// A mana symbol of the cost, which starts a second line when the first is full.
+const PIP_PX = 18
 // The height the name, cost, type line and stat box take from a face, and a row of chips with the gap under it.
 const FACE_FRAME_PX = 70
 const ART_ROW_PX = 20
@@ -196,6 +209,8 @@ interface TurnedMarksProps {
   /** The stat box's number, drawn invisible to keep its room; none when the face has no stat box. */
   statText: string | number | null
   statClass: string
+  /** The slot's own marks are words, which need a higher row before they give way to these signs. */
+  words: boolean
 }
 
 /**
@@ -204,14 +219,21 @@ interface TurnedMarksProps {
  * exactly where the slot hides its own marks; positioned on the face, so the slot does not clip it. Drawn for the eye
  * only: the card's name says the same words.
  */
-function TurnedMarks({ chips, statText, statClass }: TurnedMarksProps) {
+function TurnedMarks({ chips, statText, statClass, words }: TurnedMarksProps) {
   const marks = turnedMarks(chips)
   if (marks.length === 0) return null
   return (
     <span
       data-turned-marks
       aria-hidden="true"
-      className="absolute inset-x-0 bottom-0.5 hidden items-center [@container(max-height:11.5px)]:flex"
+      className={cn(
+        'absolute inset-x-0 bottom-0.5 hidden items-center',
+        words
+          ? chips.length > 1
+            ? '[@container(max-height:36px)]:flex'
+            : '[@container(max-height:16px)]:flex'
+          : '[@container(max-height:11.5px)]:flex',
+      )}
     >
       {/* A first item of no width: a glyph wider than the room wraps onto the hidden second line, never cut. */}
       <span className="flex h-3 min-w-0 flex-1 flex-wrap overflow-hidden pl-px">
@@ -278,18 +300,65 @@ export function TextFace({
   // A compact face that draws its cost keeps two lines of name, so the name and the cost fit the top a hand row shows.
   const narrow = size === 'compact' && width < NARROW_PX
   const shownCost = costNow(object)
-  const nameLines = nameLinesOf(turned, full || (cost && shownCost !== null), size, narrow)
+  const height = turned ? (width * 5) / 7 : (width * 7) / 5
   // A token whose picture is missing still looks like a card: the card back's colours, its name, "Token" and its type.
   const token = object.kind === 'Token'
   // Only a token drawn as text is dark; one drawn as a card (its picture is missing) keeps its frame colour.
   const dark = token && !card
   const statText = pt ?? stat?.count ?? null
-  const shortTurned = turned && size === 'compact'
+  const shortTurned = turned && (size === 'compact' || height < LOW_FACE_PX)
   const marked = full && clausesOf(object).length > 0
   // What the card is doing now needs the room more than a second line of its type or keywords.
-  const typeLines = (links?.doing ?? []).length > 0 ? 'line-clamp-1' : 'line-clamp-2'
+  const hasMarks =
+    chips.length > 0 ||
+    counters.length > 0 ||
+    (links?.doing ?? []).length > 0 ||
+    (links?.attaches ?? []).length > 0 ||
+    links?.host !== undefined ||
+    links?.protector !== undefined ||
+    object.paired_with !== undefined ||
+    isUnattached(object) ||
+    revealed ||
+    handNote !== undefined
+  const words = [
+    ...chips.map((chip) => chip.label),
+    ...counters,
+    ...(links?.host === undefined ? [] : [`On ${links.host}`]),
+    ...(links?.protector === undefined ? [] : [`Protected by ${links.protector}`]),
+  ]
+  // Two lines for one mark of `doing.ts`, which writes its words whole.
+  const doingRows = (links?.doing ?? []).length > 0 ? 2 : 0
+  const wordLines = wordRows(words, width - SLOT_SIDES_PX)
+  const pips = full && shownCost !== null ? costPips(shownCost).length : 0
+  const lines = faceLines({
+    height,
+    cost: Math.ceil((pips * PIP_PX) / (width - NAME_SIDES_PX)),
+    keywords: keywords !== null,
+    marks: Math.max(hasMarks ? 1 : 0, wordLines + doingRows + ((links?.attaches ?? []).length > 0 ? 1 : 0)),
+  })
+  const nameLines =
+    full && lines.name === 1
+      ? 'line-clamp-1'
+      : nameLinesOf(turned, full || (cost && shownCost !== null), size, narrow)
+  const typeLines = lines.type < 2 ? 'line-clamp-1' : 'line-clamp-2'
+  // One row of a small face holds signs, not words: each says its words in a tooltip and the card's spoken name.
+  // The counters that fit as signs, those that matter most first, and how many kinds are left out.
+  const folded = foldCounters(
+    counterChips(object),
+    Math.max(1, full ? lines.rows : Math.floor((height - COMPACT_LINES_PX) / MARK_ROW_PX)) *
+      Math.max(1, Math.floor((width - SLOT_SIDES_PX) / SIGN_PX)) -
+      chips.length,
+  )
+  const signs = narrow || (full && !shortTurned && wordLines > Math.max(1, lines.rows - doingRows))
   // A compact turned face pads its stat box less, so a 50 px creature keeps room for one mark beside it.
-  const statClass = cn(classes.name, parts.stat, 'leading-snug font-bold tabular-nums', shortTurned && 'px-1')
+  const statClass = cn(
+    classes.name,
+    parts.stat,
+    'leading-snug font-bold tabular-nums',
+    shortTurned && 'px-1',
+    // The lowest faces hold the name and the numbers only with nothing to spare.
+    turned && height < LOWEST_PX && 'shrink-0 pt-px leading-none',
+  )
   return (
     <span
       data-slot="card-face"
@@ -326,18 +395,22 @@ export function TextFace({
           'mx-1 my-0.5 flex min-h-0 flex-1 flex-wrap content-start gap-0.5 overflow-hidden rounded-sm p-0.5',
           // A compact turned face has a few px of art: its marks are 12 px high, and where even that row does not fit
           // they drop out rather than show cut in half; the most important move beside the stat box (`turnedMarks`).
+          shortTurned && 'my-0 p-0 [container-type:size]',
           shortTurned &&
-            'my-0 p-0 [container-type:size] [&>[data-glyph]]:h-3 [&>:not([data-turned-marks])]:[@container(max-height:11.5px)]:hidden',
+            (size === 'compact'
+              ? '[&>[data-glyph]]:h-3 [&>:not([data-turned-marks])]:[@container(max-height:11.5px)]:hidden'
+              : chips.length > 1
+                ? '[&>:not([data-turned-marks])]:[@container(max-height:36px)]:hidden'
+                : '[&>:not([data-turned-marks])]:[@container(max-height:16px)]:hidden'),
           // Glyph marks (`narrowMarks`) that never shrink: a word cut to a stub would not read.
-          narrow && 'items-start *:shrink-0',
+          signs && 'items-start *:shrink-0',
           dark ? 'bg-black/25' : 'bg-foreground/5',
         )}
       >
-        <ReadMark object={object} spot="chip" compact={size === 'compact'} text={classes.text} />
         {chips.map((chip) => {
           const { label, tone } = chip
           const back = tone === 'danger' ? 'bg-destructive' : 'bg-foreground'
-          if (narrow)
+          if (signs)
             return (
               <GlyphMark
                 key={label}
@@ -368,12 +441,14 @@ export function TextFace({
         })}
         <DoingMarks
           doings={links?.doing ?? []}
-          lines={shortTurned ? 1 : narrow ? 2 : 3}
+          lines={
+            shortTurned ? 1 : narrow ? 2 : Math.max(1, Math.min(3, lines.rows - (words.length > 0 ? 1 : 0)))
+          }
           span={width * ART_SHARE}
           text={classes.text}
         />
-        {narrow
-          ? counterChips(object).map((chip) => (
+        {signs
+          ? folded.shown.map((chip) => (
               <GlyphMark
                 key={`counter-${chip.key}`}
                 glyph={counterGlyph(chip)}
@@ -396,7 +471,16 @@ export function TextFace({
                 {label}
               </span>
             ))}
-        {links?.host === undefined ? null : narrow ? (
+        {signs && folded.rest.length > 0 ? (
+          <span
+            data-slot="card-counters-more"
+            title={folded.rest.map((chip) => counterGlyph(chip).words).join(', ')}
+            className={cn('leading-4 font-semibold', classes.text)}
+          >
+            +{folded.rest.length}
+          </span>
+        ) : null}
+        {links?.host === undefined ? null : signs ? (
           <GlyphMark
             glyph={linkGlyph('host', links.host)}
             slot="card-attached-to"
@@ -416,7 +500,7 @@ export function TextFace({
             On {links.host}
           </span>
         )}
-        {links?.protector === undefined ? null : narrow ? (
+        {links?.protector === undefined ? null : signs ? (
           <GlyphMark
             glyph={linkGlyph('protector', links.protector)}
             slot="card-protector"
@@ -474,7 +558,11 @@ export function TextFace({
         {handNote === undefined ? null : (
           <NoteMark note={handNote} compact={size === 'compact'} text={classes.text} />
         )}
-        {shortTurned ? <TurnedMarks chips={chips} statText={statText} statClass={statClass} /> : null}
+        {/* What the card is doing comes before who has checked it, so this mark is the one without room. */}
+        <ReadMark object={object} spot="chip" compact={size === 'compact' || signs} text={classes.text} />
+        {shortTurned && height >= LEAST_SIGN_PX ? (
+          <TurnedMarks chips={chips} statText={statText} statClass={statClass} words={size !== 'compact'} />
+        ) : null}
       </span>
       {/* In a corner: a chip in the art lies on the middle of the face, and a press there is the card's. */}
       <ByHandMark object={object} spot="foot" compact={!full} text={classes.text} />
@@ -499,7 +587,7 @@ export function TextFace({
           {size === 'compact' ? note.label.replace(/^Pay /, '') : note.label}
         </span>
       )}
-      {full ? (
+      {full && lines.type > 0 ? (
         <span
           data-slot="card-type-line"
           className={cn(classes.text, parts.type, typeLines, 'leading-tight', dark && 'text-white/85')}
@@ -507,8 +595,16 @@ export function TextFace({
           {token ? `Token ${typeLine(object)}` : typeLine(object)}
         </span>
       ) : null}
-      {full && keywords !== null ? (
-        <span data-slot="card-keywords" className={cn(classes.text, parts.rules, typeLines, 'leading-tight')}>
+      {full && keywords !== null && lines.keywords > 0 ? (
+        <span
+          data-slot="card-keywords"
+          className={cn(
+            classes.text,
+            parts.rules,
+            lines.keywords < 2 ? 'line-clamp-1' : 'line-clamp-2',
+            'leading-tight',
+          )}
+        >
           {keywords}
         </span>
       ) : null}
@@ -526,10 +622,12 @@ export function TextFace({
         />
       ) : (
         <span
-          data-slot={pt === null && stat !== null ? `card-${stat.kind}` : undefined}
+          data-slot={pt === null && stat !== null ? `card-${stat.kind}` : 'card-pt'}
           data-modified={modified ?? undefined}
           className={cn(
             statClass,
+            // The lowest face has no line of its own for the numbers: they lie over its corner instead of being cut.
+            turned && height < LOWEST_PX && 'absolute right-0 bottom-0',
             // The by-hand mark beside the box is taller than a short one: the lines above end clear of it.
             marked && 'mt-1.5',
             modified === 'up' && 'border-background bg-support-verified text-background',

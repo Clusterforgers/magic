@@ -37,6 +37,8 @@ export function CombatLegend() {
                 viewBox="0 0 30 10"
                 className="combat-group"
                 data-kind={entry.kind}
+                // At full strength: only an arrow between two other seats is faint, and its key is not.
+                data-mine
                 data-pending={entry.pending || undefined}
                 data-outcome={entry.outcome}
               >

@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import { Card } from './Card'
 import type { CardSize } from './cardSize'
+import { HeadMarks } from './HeadMarks'
 import { CardStack } from './CardStack'
 import { CardWidthContext } from './ImageFace'
 import { GhostCard } from './fx/GhostCard'
@@ -211,16 +212,19 @@ export function CardRow({
           className,
         )}
       >
-        {items.map((item) => {
+        {items.map((item, at) => {
           if (typeof item !== 'number') {
             return <GhostCard key={`ghost-${item.token}`} ghost={item} size={size} fit={fit} />
           }
           const entry = entryOf.get(item)
           const tabbable = item === roving.current
+          // A card of a fanned pile lies under the next one but for its name line; the last of a pile is in full view.
+          const covered = fanned && (at + 1) % fan.pile !== 0 && at !== items.length - 1
           const itemClass = cn(
             'flex',
             spaced && 'relative hover:z-10 focus-within:z-10 [&:not(:first-child)]:ml-(--card-gap)',
             // No raise on hover: a raised card would cover the head of the next one under the pointer. The lane's ground under each card keeps a translucent text face from showing the one below.
+            covered && '[&>button_[data-glyph]]:hidden',
             fanned &&
               'relative isolate rounded-md bg-lane has-focus-visible:z-10 [&>button]:place-items-start [&_[data-name]]:line-clamp-1',
             // Every box of a lane with a tuck is as tall, so the cards of a line stand on one foot.
@@ -232,6 +236,7 @@ export function CardRow({
               <li
                 key={item}
                 data-flip={item}
+                data-covered={covered || undefined}
                 className={itemClass}
                 style={lifted === undefined ? undefined : { paddingTop: lifted.lift }}
               >
@@ -242,7 +247,9 @@ export function CardRow({
                   fit={fit}
                   tabbable={tabbable}
                   onOpen={toggle}
+                  covered={covered}
                 />
+                {covered ? <HeadMarks id={item} count={entry.ids.length} /> : null}
               </li>
             )
           }
@@ -252,6 +259,7 @@ export function CardRow({
             <li
               key={item}
               data-flip={item}
+              data-covered={covered || undefined}
               data-stack-open={entry !== undefined && entry.ids[0] === item ? entry.ids.length : undefined}
               className={cn(itemClass, closes && 'relative')}
               style={lifted === undefined ? undefined : { paddingTop: lifted.lift }}
@@ -282,6 +290,7 @@ export function CardRow({
                     <Card key={id} id={id} size={size} fit={fit} tabbable={id === roving.current} />
                   ))
                 : null}
+              {covered ? <HeadMarks id={item} /> : null}
               {closes ? (
                 <button
                   type="button"
@@ -289,7 +298,10 @@ export function CardRow({
                   aria-label={`Close the stack of ${entry.ids.length}`}
                   aria-expanded={true}
                   onClick={() => toggle(item)}
-                  className="absolute -bottom-1 -left-1 rounded-full bg-foreground px-1.5 text-xs leading-4 font-semibold text-background tabular-nums ring-2 ring-primary"
+                  className={cn(
+                    'absolute rounded-full bg-foreground px-1.5 text-xs leading-4 font-semibold text-background tabular-nums ring-2 ring-primary',
+                    covered ? 'top-0.5 -right-1 z-20' : '-bottom-1 -left-1',
+                  )}
                 >
                   ×{entry.ids.length}
                 </button>

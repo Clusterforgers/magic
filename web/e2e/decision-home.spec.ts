@@ -264,6 +264,68 @@ test.describe('the decision homes', () => {
     await expect(handle).toHaveAttribute('aria-expanded', 'false')
   })
 
+  // The object of the pointed picture is lifted over the scrim: it may not reach over the window that asks.
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [1280, 720],
+    [1400, 900],
+  ] as const)
+    test(`keeps every picture of a choice window on top while one is pointed at, at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await show(page, 'seats=2&board=duel', 'sacrifice-targeted', 'folded')
+      const pictures = page.locator('[data-slot="choice-overlay"] button[data-candidate]')
+      await expect(pictures.nth(1)).toBeVisible()
+      const count = await pictures.count()
+      expect(count).toBeGreaterThan(1)
+      for (let at = 0; at < count; at += 1) {
+        await pictures.nth(at).hover()
+        const covered = await pictures.evaluateAll((all) =>
+          all.flatMap((picture, index) => {
+            const box = picture.getBoundingClientRect()
+            const over = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+            return over?.closest('[data-slot="choice-overlay"]') == null ? [index] : []
+          }),
+        )
+        expect(covered, `picture ${at} pointed at`).toEqual([])
+      }
+    })
+
+  for (const [width, height] of [
+    [390, 844],
+    [360, 740],
+  ] as const)
+    test(`lays no line of the combat bar over another with four seats at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await show(page, 'seats=4&board=duel', 'attack')
+      const lines = () =>
+        page.locator('[data-slot="combat-bar"]').evaluate((bar) => {
+          const box = (query: string) => bar.querySelector(query)?.getBoundingClientRect()
+          const answers = [...bar.querySelectorAll('[data-answers]')].map((one) =>
+            one.getBoundingClientRect(),
+          )
+          return {
+            words: box('[data-slot="prompt-text"]')?.bottom ?? Infinity,
+            helpers: box('[data-slot="native-select-wrapper"]')?.top ?? -Infinity,
+            under: box('[data-slot="native-select-wrapper"]')?.bottom ?? Infinity,
+            answers: Math.min(...answers.map((one) => one.top)),
+            foot: Math.max(...answers.map((one) => one.bottom)) - bar.getBoundingClientRect().bottom,
+          }
+        })
+      for (const step of ['nothing chosen', 'all chosen']) {
+        const at = await lines()
+        expect(at.words, step).toBeLessThanOrEqual(at.helpers + 1)
+        expect(at.under, step).toBeLessThanOrEqual(at.answers + 1)
+        expect(at.foot, step).toBeLessThanOrEqual(1)
+        if (step === 'nothing chosen')
+          await page.getByRole('button', { name: 'Attack with all', exact: true }).click()
+      }
+    })
+
   for (const [table, query] of [
     ['a duel', 'seats=2&board=duel'],
     ['a grid of four', 'seats=4&permanents=16'],

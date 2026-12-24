@@ -1,6 +1,6 @@
 /**
  * The tip of a legal target on the table (`docs/ui-design.md`, Forecast): hovering or focusing it asks the engine for a
- * preview of that answer, and its foot says what the press does and what the engine forecasts ("Click to target ·
+ * preview of that answer, and its foot says what the press does and what the engine forecasts ("Press to target ·
  * 3 damage · dies"). The client only says the engine's words (`previewForecastWords`).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -21,7 +21,7 @@ export function pointedTarget(target: EventTarget | null): ObjectId | null {
 
 /** The words of a target's tip: what the press does, and the engine's forecast when it gave one. */
 export function tipWords(forecast: string | null): string {
-  return forecast === null ? 'Click to target' : `Click to target · ${forecast}`
+  return forecast === null ? 'Press to target' : `Press to target · ${forecast}`
 }
 
 /**

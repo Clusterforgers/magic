@@ -1,0 +1,336 @@
+=== warp: exiled at the next end step, cast later from exile for its mana cost alone
+players 4
+bf 0 Plains*10
+hand 0 Starfield Shepherd
+lib 0 Memnite; Forest*20
+do
+cast Starfield Shepherd
+opt 1
+settle
+cards -
+settle
+taps 0 2
+until 2.Main1
+zone exile Starfield Shepherd
+until 5.Main1
+cast Starfield Shepherd
+taps 0 5
+settle
+cards -
+settle
+until 6.Main1
+count 0 Starfield Shepherd 1
+=== a warped creature that is flickered stays
+players 4
+bf 0 Island*10; Plains
+hand 0 Quantum Riddler; Cloudshift
+lib 0 Forest*20
+do
+cast Quantum Riddler
+opt 1
+settle
+cast Cloudshift > Quantum Riddler
+settle
+until 2.Main1
+count 0 Quantum Riddler 1
+zone exile -
+=== a copy of a warped creature stays, the creature goes
+players 4
+bf 0 Island*12
+hand 0 Quantum Riddler; Cackling Counterpart
+lib 0 Forest*20
+do
+cast Quantum Riddler
+opt 1
+settle
+cast Cackling Counterpart > Quantum Riddler
+settle
+until 2.Main1
+count 0 Quantum Riddler 1
+zone exile Quantum Riddler
+=== a warped creature stolen in the same turn is exiled at that end step, its owner casts it later
+players 2
+bf 0 Island*10
+bf 1 Mountain*6
+hand 0 Quantum Riddler
+hand 1 Act of Aggression
+lib 0 Forest*20
+do
+cast Quantum Riddler
+opt 1
+settle
+pass
+cast Act of Aggression > Quantum Riddler
+settle
+count 1 Quantum Riddler 1
+until 2.Main1
+zone exile Quantum Riddler
+until 3.Main1
+cast Quantum Riddler
+settle
+count 0 Quantum Riddler 1
+=== warp from exile is no longer offered: the spell costs its mana cost, or it is not cast
+players 4
+bf 0 Island*4
+hand 0 Quantum Riddler
+lib 0 Forest*20
+do
+cast Quantum Riddler
+settle
+until 5.Main1
+cannot exile:Quantum Riddler
+=== warp with X, and the counters go on
+players 4
+bf 0 Forest*6; Memnite
+hand 0 Broodguard Elite
+lib 0 Forest*20
+do
+cast Broodguard Elite
+opt 1
+num 3
+settle
+taps 0 4
+on Broodguard Elite +1/+1 3
+until 1.End
+settle
+target Memnite
+settle
+on Memnite +1/+1 3
+=== Omniscience: free or warp, not both
+players 4
+bf 0 Omniscience; Mountain*3
+bf 1 Grizzly Bears
+hand 0 Nova Hellkite
+do
+cast Nova Hellkite
+opt 0
+settle
+target Grizzly Bears
+settle
+taps 0 0
+until 2.Main1
+count 0 Nova Hellkite 1
+=== Timeline Culler warped from the graveyard with life, cast from there for its mana cost never
+players 4
+bf 0 Swamp
+gy 0 Timeline Culler
+do
+cast gy:Timeline Culler
+settle
+life 0 18
+count 0 Timeline Culler 1
+until 2.Main1
+zone exile Timeline Culler
+=== Timeline Culler with one life cannot be warped
+players 4
+bf 0 Swamp*3
+life 0 1
+gy 0 Timeline Culler
+do
+cannot gy:Timeline Culler
+=== Astelli Reclaimer counts the mana spent on the warp
+players 4
+bf 0 Plains*8
+hand 0 Astelli Reclaimer
+gy 0 Mastery of the Unseen; Omniscience; Smuggler's Copter
+do
+cast Astelli Reclaimer
+opt 1
+settle
+target Smuggler's Copter
+settle
+count 0 Smuggler's Copter 1
+=== a warped enchantment doubles counters for a turn
+players 4
+bf 0 Forest*3; Memnite
+hand 0 Loading Zone; Courage in Crisis
+do
+cast Loading Zone
+settle
+until 2.Main1
+zone exile Loading Zone
+=== Full Bore: trample and haste for a warped creature alone
+players 4
+bf 0 Mountain*8
+hand 0 Weftstalker Ardent; Full Bore
+do
+cast Weftstalker Ardent
+opt 1
+settle
+cast Full Bore > Weftstalker Ardent
+settle
+is Weftstalker Ardent Trample
+is Weftstalker Ardent Haste
+=== Full Bore: a creature cast for its mana cost has neither
+players 4
+bf 0 Mountain*8
+hand 0 Weftstalker Ardent; Full Bore
+do
+cast Weftstalker Ardent
+opt 0
+settle
+cast Full Bore > Weftstalker Ardent
+settle
+isnt Weftstalker Ardent Trample
+=== Tannuk gives warp to a red creature in hand: a noncreature red card has none
+players 4
+bf 0 Mountain*3; Tannuk, Steadfast Second
+hand 0 Etali, Primal Storm; Memnite
+do
+cast Etali, Primal Storm
+settle
+count 0 Etali, Primal Storm 1
+is Etali, Primal Storm Haste
+until 2.Main1
+zone exile Etali, Primal Storm
+=== Close Encounter reads a warped card in exile
+players 4
+bf 0 Forest*6; Island*4
+bf 1 Colossal Dreadmaw
+hand 0 Mightform Harmonizer; Close Encounter
+do
+cast Mightform Harmonizer
+opt 1
+settle
+until 5.Main1
+cast Close Encounter
+settle
+=== a warped commander: exiled at the end step its owner may put it into the command zone
+players 4
+commander
+bf 0 Plains*8
+hand 0 Haliya, Guided by Light
+cmd 0 Marwyn, the Nurturer
+do
+cast Haliya, Guided by Light
+opt 1
+settle
+life 0 41
+until 1.End
+settle
+until 2.Main1
+zone exile Haliya, Guided by Light
+=== the warp spell is countered: a card in the graveyard, no exile
+players 4
+bf 0 Island*8
+bf 1 Island*4
+hand 0 Quantum Riddler
+hand 1 Counterspell
+do
+cast Quantum Riddler
+opt 1
+pass
+cast Counterspell > stack:Quantum Riddler
+settle
+until 2.Main1
+zone gy 0 Quantum Riddler
+=== Doubling Season: twice the time counters, one goes each end step
+players 4
+bf 0 Swamp*8; Doubling Season
+hand 0 Overlord of the Balemurk
+lib 0 Forest*30
+do
+cast Overlord of the Balemurk
+opt 1
+settle
+taps 0 2
+on Overlord of the Balemurk time 10
+isnt Overlord of the Balemurk Creature
+until 2.Main1
+on Overlord of the Balemurk time 9
+until 5.Main1
+on Overlord of the Balemurk time 9
+=== Solemnity: impending without counters is a creature at once
+players 4
+bf 0 Swamp*8; Solemnity
+hand 0 Overlord of the Balemurk
+lib 0 Forest*30
+do
+cast Overlord of the Balemurk
+opt 1
+settle
+is Overlord of the Balemurk Creature
+pt Overlord of the Balemurk 5/5
+=== Vampire Hexmage: the last counter gone, it is a creature that attacks as it was there since the turn began
+players 4
+bf 0 Forest*8; Vampire Hexmage
+hand 0 Overlord of the Hauntwoods
+lib 0 Forest*30
+do
+cast Overlord of the Hauntwoods
+opt 1
+settle
+count 0 Everywhere 1
+until 5.Main1
+act Vampire Hexmage > Overlord of the Hauntwoods
+settle
+is Overlord of the Hauntwoods Creature
+until Att
+attack Overlord of the Hauntwoods>1
+settle
+count 0 Everywhere 2
+=== a time counter on an Overlord cast for its mana cost: still a creature, no counter goes
+players 4
+bf 0 Forest*8; Island*4; Ichormoon Gauntlet
+hand 0 Overlord of the Hauntwoods; Overlord of the Floodpits
+lib 0 Forest*30
+do
+cast Overlord of the Hauntwoods
+opt 0
+settle
+is Overlord of the Hauntwoods Creature
+on Overlord of the Hauntwoods time 0
+=== an impending permanent flickered comes back a creature
+players 4
+bf 0 Plains*8; Island*3
+hand 0 Overlord of the Mistmoors; Ghostly Flicker
+do
+cast Overlord of the Mistmoors
+opt 1
+settle
+count 0 Insect 2
+isnt Overlord of the Mistmoors Creature
+cast Ghostly Flicker > Insect; Plains
+settle
+count 0 Insect 1
+=== proliferate adds a time counter, a flicker of the noncreature permanent brings a creature
+players 4
+bf 0 Plains*8; Karn's Bastion; Island*3
+bf 1 Island*3
+hand 0 Overlord of the Mistmoors; Venser, Shaper Savant
+do
+cast Overlord of the Mistmoors
+opt 1
+settle
+act Karn's Bastion
+settle
+cards Overlord of the Mistmoors
+settle
+on Overlord of the Mistmoors time 5
+until 2.Main1
+on Overlord of the Mistmoors time 4
+=== Humility: an impending permanent stays no creature, the last counter gone it is one, without its abilities no counter goes
+players 4
+bf 0 Forest*3; Plains*4; Vampire Hexmage
+hand 0 Overlord of the Hauntwoods; Humility
+lib 0 Forest*30
+do
+cast Overlord of the Hauntwoods
+opt 1
+settle
+cast Humility
+settle
+isnt Overlord of the Hauntwoods Creature
+count 0 Everywhere 1
+until 2.Main1
+on Overlord of the Hauntwoods time 3
+=== Humility first: an impending permanent would be a creature with no abilities, so it enters with no counters
+players 4
+bf 0 Forest*8; Humility
+hand 0 Overlord of the Hauntwoods
+do
+cast Overlord of the Hauntwoods
+opt 1
+settle
+on Overlord of the Hauntwoods time 0
+pt Overlord of the Hauntwoods 1/1

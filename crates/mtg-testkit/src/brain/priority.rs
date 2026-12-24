@@ -7,6 +7,7 @@ use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions
 use mtg_engine::turn::Step;
 
 use super::aim;
+use super::knobs::{Rule, follows};
 use super::seen::Seen;
 use super::sim::{Horizon, Search};
 use super::threat;
@@ -224,6 +225,9 @@ fn new_attacker(before: &Engine, after: &Engine, seat: mtg_core::ids::PlayerId) 
     ready(after).iter().any(|id| !had.contains(id))
 }
 
+/// How often a play that won with luck involved is compared with the pass again.
+const SECOND_ROLLS: u64 = 2;
+
 /// The play [`judge_plays`] found, and whether it judged every play.
 struct Judged {
     /// The play, a pass when none beats passing.
@@ -246,18 +250,31 @@ fn judge_plays(
 ) -> Judged {
     let combat = window == Window::Combat;
     let pass = Answer::Priority(PriorityAction::Pass);
-    let Some(baseline) = search.outcome(engine, pass, horizon) else {
+    // A pass that would settle an empty stack leaves the table as it stands; played on, the last seat's would be scored
+    // in the next step or turn, after other untaps and attacks than the plays beside it.
+    let stands = horizon == Horizon::Settle
+        && engine.state().stack().is_empty()
+        && follows(Rule::PassStands);
+    search.roll(0);
+    let passed = if stands {
+        Some(search.stands(engine))
+    } else {
+        search.outcome(engine, pass.clone(), horizon)
+    };
+    let Some(baseline) = passed else {
         return Judged {
             play: PriorityAction::Pass,
             cut: true,
         };
     };
     let mut best: Option<(f64, PriorityAction)> = None;
+    // What the best play is worth beyond its outcome; none when it was judged by the end of the turn.
+    let mut beyond: Option<f64> = None;
     let mut scored: Vec<(f64, PriorityAction, Engine)> = Vec::new();
     let mut complete = true;
     let before_combat = window == Window::Main && seen.turn().step() == Step::Main1;
     // The pass played through the combat, once a play needs it ([`new_attacker`]).
-    let mut pass_through: Option<Option<super::sim::Outcome>> = None;
+    let mut pass_through: Option<super::sim::Outcome> = None;
     for play in plays {
         if !search.can_simulate() {
             complete = false;
@@ -268,31 +285,18 @@ fn judge_plays(
         else {
             continue;
         };
-        if !combat && outcome.lasting == baseline.lasting {
+        let attacks_only = !combat && outcome.lasting == baseline.lasting;
+        if attacks_only {
             // A crew or an animation lasts only the turn, but the attacker it makes can deal damage that lasts: such a
             // play before combat is judged by the end of the turn, against the pass played as far.
             if !(before_combat && new_attacker(engine, &after, search.seat())) {
                 continue;
             }
-            let through = *pass_through.get_or_insert_with(|| {
-                search.outcome(
-                    engine,
-                    Answer::Priority(PriorityAction::Pass),
-                    Horizon::EndOfTurn,
-                )
-            });
-            let Some(through) = through else {
-                continue;
-            };
-            let Some(attacked) =
-                search.outcome(engine, Answer::Priority(play.clone()), Horizon::EndOfTurn)
+            let Some(gain) = attacks_gain(search, engine, play, &mut pass_through, &mut complete)
             else {
                 continue;
             };
-            if attacked.lasting == through.lasting {
-                continue;
-            }
-            outcome.score = baseline.score + attacked.score - through.score;
+            outcome.score = baseline.score + gain;
         }
         let knobs = super::knobs::knobs();
         let ramp = if window == Window::Main && count(baseline.sources) < knobs.ramp_until {
@@ -316,6 +320,26 @@ fn judge_plays(
         };
         if wins && best.as_ref().is_none_or(|(held, _)| score > *held) {
             best = Some((score, play.clone()));
+            beyond = (!attacks_only).then_some(score - outcome.score);
+        }
+    }
+    // A play that won with the dice in the game has to win over more rolls than one.
+    if !follow_ups
+        && follows(Rule::SameLuck)
+        && search.roll(0)
+        && let (Some((score, play)), Some(beyond)) = (&best, beyond)
+    {
+        let free = window == Window::EndStep && matches!(play, PriorityAction::Activate(_));
+        let stood = stands.then_some(baseline);
+        let first = score - baseline.score;
+        let gain = first_and_more_rolls(search, engine, play, horizon, stood, (first, beyond));
+        let margin = if free {
+            0.0
+        } else {
+            super::knobs::knobs().margin
+        };
+        if gain < margin {
+            best = None;
         }
     }
     if follow_ups {
@@ -330,6 +354,59 @@ fn judge_plays(
         play: best.map_or(PriorityAction::Pass, |(_, play)| play),
         cut: !complete,
     }
+}
+
+/// What `play` gains over the pass on average over its first roll of the dice and [`SECOND_ROLLS`] more: `first` is
+/// that first gain with what the play is worth beyond its outcome, `stood` the pass when no simulation has to find it.
+fn first_and_more_rolls(
+    search: &mut Search,
+    engine: &Engine,
+    play: &PriorityAction,
+    horizon: Horizon,
+    stood: Option<super::sim::Outcome>,
+    first: (f64, f64),
+) -> f64 {
+    let (mut gain, beyond) = first;
+    let mut rolls = 1.0;
+    for roll in 1..=SECOND_ROLLS {
+        search.roll(roll);
+        let passed = stood
+            .or_else(|| search.outcome(engine, Answer::Priority(PriorityAction::Pass), horizon));
+        let played = search.outcome(engine, Answer::Priority(play.clone()), horizon);
+        if let (Some(passed), Some(played)) = (passed, played) {
+            gain += played.score + beyond - passed.score;
+            rolls += 1.0;
+        }
+    }
+    search.roll(0);
+    gain / rolls
+}
+
+/// What a play that lasts no longer than the turn is worth by the end of it, against `through`, the pass played as far
+/// (found once, when first asked for): its gain, or `None` when it changes nothing by then either. `complete` turns
+/// false when the budget ends first.
+fn attacks_gain(
+    search: &mut Search,
+    engine: &Engine,
+    play: &PriorityAction,
+    through: &mut Option<super::sim::Outcome>,
+    complete: &mut bool,
+) -> Option<f64> {
+    if through.is_none() {
+        *through = search.outcome(
+            engine,
+            Answer::Priority(PriorityAction::Pass),
+            Horizon::EndOfTurn,
+        );
+    }
+    let passed = *through;
+    let attacked = passed
+        .and_then(|_| search.outcome(engine, Answer::Priority(play.clone()), Horizon::EndOfTurn));
+    let (Some(passed), Some(attacked)) = (passed, attacked) else {
+        *complete &= search.can_simulate();
+        return None;
+    };
+    (attacked.lasting != passed.lasting).then_some(attacked.score - passed.score)
 }
 
 /// The knob `ramp` per mana source `play` adds in the main phase while the seat has fewer than the knob `ramp_until`

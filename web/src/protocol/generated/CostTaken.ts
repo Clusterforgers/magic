@@ -18,8 +18,9 @@ export type CostTaken = {
  */
 picks?: Array<Array<ObjectId>>, 
 /**
- * The permanents and cards the cost took out of their zones (a sacrifice, a discard, an exile), as they were just
- * before: "the sacrificed creature's power" reads them (CR 608.2h). Public, as every such object is shown as it leaves.
+ * The permanents and cards the cost took out of their zones (a sacrifice, a discard, an exile) or tapped face up, as
+ * they were just before: "the sacrificed creature's power" reads them (CR 608.2h). Public, as every such object is
+ * shown.
  */
 shots?: Array<Snapshot>, 
 /**

@@ -245,8 +245,11 @@ describe('a card picture on the table', () => {
       ),
     )
     const overlay = must(container.querySelector('[data-slot="card-overlay"]'))
-    expect(overlay.textContent).toContain('2 dmg')
-    expect(overlay.textContent).toContain('+1/+1 ×2')
+    expect(must(overlay.querySelector('[data-slot="card-status"]'))).toHaveAttribute('title', '2 damage')
+    expect(must(overlay.querySelector('[data-slot="card-counter"]'))).toHaveAttribute(
+      'title',
+      '2 +1/+1 counters',
+    )
     expect(overlay.textContent).not.toContain('Tapped')
     expect(container.querySelector('[data-slot="card-picture"]')).toHaveAttribute('data-turned', 'true')
     expect(must(container.querySelector('[data-slot="card-support"]')).getAttribute('title')).toContain(

@@ -136,7 +136,8 @@ describe('the targets of the dock', () => {
     const has = (name: string): boolean => classes.includes(name)
     const big = has('h-11') || has('size-11')
     const desktop = big || has('h-8') || has('size-8') || has('h-9') || has('size-9')
-    const coarse = big || has('pointer-coarse:h-11') || has('pointer-coarse:size-11')
+    const coarse =
+      big || has('pointer-coarse:h-11') || has('pointer-coarse:min-h-11') || has('pointer-coarse:size-11')
     return desktop && coarse
   }
 

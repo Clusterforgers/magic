@@ -131,7 +131,10 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
           >
             <StackChips />
           </div>
-          <div data-slot="strip-status" className="flex min-w-0 items-center gap-x-3 whitespace-nowrap">
+          <div
+            data-slot="strip-status"
+            className="flex min-w-0 has-data-[slot=opening-status]:flex-1 items-center gap-x-3 whitespace-nowrap"
+          >
             {mine ? null : (
               <p
                 data-slot="waiting-line"

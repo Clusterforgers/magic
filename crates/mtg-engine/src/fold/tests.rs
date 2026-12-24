@@ -1417,5 +1417,5 @@ fn mp5_a_given_keyword_works_elsewhere(
     #[case] elsewhere: bool,
 ) {
     let given = crate::effects::Modification::AddKeyword(keyword);
-    assert_eq!(super::mp5_works_elsewhere(&given), elsewhere);
+    assert_eq!(super::r112_works_elsewhere(&given), elsewhere);
 }

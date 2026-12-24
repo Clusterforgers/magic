@@ -1,5 +1,5 @@
 /** A table of seat 0 facing a decision (a combat one, or any other), with an answer spy and readers of what the cards show. */
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { vi } from 'vitest'
 import { buildFixture } from '@/features/table/dev/fixture'
 import type { Fixture } from '@/features/table/dev/fixture'
@@ -108,4 +108,12 @@ export function renderDecision(
   const text = (): string => must(root.querySelector('[data-slot="prompt-text"]')).textContent ?? ''
   const button = (name: string | RegExp): HTMLElement => screen.getByRole('button', { name })
   return { ...table, fixture, answer, card, hasCard, marks, notes, text, button }
+}
+
+/** Waits until the button that took the place of "Attack with all" takes presses. */
+export async function settled(): Promise<void> {
+  await waitFor(() => {
+    const confirm = screen.getByRole('button', { name: 'Confirm attack' })
+    if (confirm.style.pointerEvents === 'none') throw new Error('Confirm attack does not take presses yet')
+  })
 }

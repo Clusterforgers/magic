@@ -1,0 +1,454 @@
+=== cleave: without the words in brackets any nonland permanent
+players 4
+bf 0 Island*2
+bf 1 Colossal Dreadmaw
+hand 0 Alchemist's Retrieval
+do
+cast Alchemist's Retrieval
+target Colossal Dreadmaw
+settle
+zone hand 1 Colossal Dreadmaw
+taps 0 2
+=== not cleaved, only one's own
+players 4
+bf 0 Island
+bf 1 Colossal Dreadmaw
+hand 0 Alchemist's Retrieval
+do
+cannot Alchemist's Retrieval
+=== a copy of a cleaved spell is cleaved
+players 4
+bf 0 Island*2; Mountain*4
+bf 1 Colossal Dreadmaw; Memnite
+hand 0 Alchemist's Retrieval; Reverberate
+do
+cast Alchemist's Retrieval
+target Colossal Dreadmaw
+cast Reverberate > stack:Alchemist's Retrieval
+resolve
+y
+target Memnite
+settle
+zone hand 1 Colossal Dreadmaw; Memnite
+=== Omniscience: not cleaved as well
+players 4
+bf 0 Omniscience; Memnite
+bf 1 Colossal Dreadmaw; Forest
+hand 0 Alchemist's Retrieval
+do
+cast Alchemist's Retrieval
+refuse target Colossal Dreadmaw
+=== Lantern Flare cleaved asks for X, else it counts
+players 4
+bf 0 Plains*3; Mountain*2; Memnite; Ornithopter
+bf 1 Colossal Dreadmaw
+hand 0 Lantern Flare; Lantern Flare
+do
+cast Lantern Flare
+opt 0
+target Colossal Dreadmaw
+settle
+life 0 22
+damaged Colossal Dreadmaw 2
+cast Lantern Flare
+opt 1
+num 1
+target Colossal Dreadmaw
+settle
+life 0 23
+=== Snapcaster Mage gives flashback: no cleave with it
+players 4
+bf 0 Island*6
+bf 1 Colossal Dreadmaw
+gy 0 Alchemist's Retrieval
+hand 0 Snapcaster Mage
+do
+cast Snapcaster Mage
+settle
+target Alchemist's Retrieval
+settle
+cast gy:Alchemist's Retrieval
+refuse target Colossal Dreadmaw
+target Snapcaster Mage
+settle
+zone hand 0 Snapcaster Mage
+taps 0 3
+=== spree: only the modes that are paid
+players 4
+bf 0 Plains*3; Memnite
+bf 1 Sol Ring; Humility
+hand 0 Requisition Raid
+do
+cast Requisition Raid
+mode 0,1
+target Sol Ring
+target Humility
+settle
+count 1 Sol Ring 0
+count 1 Humility 0
+taps 0 3
+=== spree cast for nothing: the modes are paid for all the same
+players 4
+bf 0 Plains*2; Omniscience; Memnite
+bf 1 Sol Ring
+hand 0 Requisition Raid
+do
+cast Requisition Raid
+mode 0
+opt 1
+target Sol Ring
+settle
+count 1 Sol Ring 0
+taps 0 1
+=== a copy of a spree spell has its modes
+players 4
+bf 0 Plains*2; Mountain*4
+bf 1 Sol Ring; Memnite
+hand 0 Requisition Raid; Reverberate
+do
+cast Requisition Raid
+mode 0
+target Sol Ring
+cast Reverberate > stack:Requisition Raid
+resolve
+y
+target Memnite
+settle
+count 1 Sol Ring 0
+count 1 Memnite 0
+taps 0 4
+=== Rush of Dread: three halves of one opponent, four players
+players 4
+bf 0 Swamp*8
+bf 1 Memnite; Ornithopter; Grizzly Bears
+hand 0 Rush of Dread
+hand 1 Forest*3
+do
+cast Rush of Dread
+mode 0,1,2
+target p1
+target p1
+target p1
+settle
+cards Memnite; Ornithopter
+settle
+cards Forest; Forest
+settle
+life 1 10
+size hand 1 1
+count 1 Grizzly Bears 1
+=== Final Showdown: abilities lost, then indestructible given, then all destroyed
+players 4
+bf 0 Plains*8; Memnite
+bf 1 Darksteel Colossus; Colossal Dreadmaw
+hand 0 Final Showdown
+do
+cast Final Showdown
+mode 0,1,2
+settle
+count 0 Memnite 1
+count 1 Darksteel Colossus 0
+count 1 Colossal Dreadmaw 0
+=== Great Train Heist: the combat again, each hit a Treasure
+players 4
+bf 0 Mountain*6; Memnite
+hand 0 Great Train Heist
+do
+until Att
+attack Memnite>1
+until Dmg
+cast Great Train Heist
+mode 0
+settle
+untapped Memnite
+until Main2
+life 1 19
+=== escalate: a cost for each mode beyond the first
+players 4
+bf 0 Forest*4
+bf 1 Sol Ring; Humility
+hand 0 Collective Resistance
+do
+cast Collective Resistance
+mode 0,1
+target Sol Ring
+target Humility
+settle
+taps 0 3
+count 1 Sol Ring 0
+count 1 Humility 0
+=== escalate with no mana to spare: one mode
+players 4
+bf 0 Forest*2
+bf 1 Sol Ring; Humility
+hand 0 Collective Resistance
+do
+cast Collective Resistance
+refuse mode 0; 1
+=== Collective Defiance with three modes
+players 4
+bf 0 Mountain*5
+bf 1 Colossal Dreadmaw
+hand 0 Collective Defiance
+hand 1 Forest; Forest
+lib 1 Memnite; Memnite; Memnite
+do
+cast Collective Defiance
+mode 0,1,2
+target p1
+target Colossal Dreadmaw
+target p2
+settle
+zone hand 1 Memnite; Memnite
+damaged Colossal Dreadmaw 4
+life 2 17
+=== emerge: less by the mana value of the creature
+players 4
+bf 0 Island*3; Mulldrifter
+bf 1 Colossal Dreadmaw; Grizzly Bears
+hand 0 Elder Deep-Fiend
+do
+cast Elder Deep-Fiend
+settle
+target Colossal Dreadmaw; Grizzly Bears
+settle
+count 0 Elder Deep-Fiend 1
+count 0 Mulldrifter 0
+tapped Colossal Dreadmaw
+taps 0 2
+=== emerge with a token of no mana value
+players 4
+bf 0 Island*4; Memnite
+hand 0 Elder Deep-Fiend
+do
+cannot Elder Deep-Fiend
+=== emerge countered: the creature stays sacrificed
+players 4
+bf 0 Island*3; Mulldrifter
+bf 1 Island*2
+hand 0 Elder Deep-Fiend
+hand 1 Counterspell
+do
+cast Elder Deep-Fiend
+target -
+pass
+cast Counterspell > stack:Elder Deep-Fiend
+settle
+zone gy 0 Mulldrifter; Elder Deep-Fiend
+=== Adipose Offspring emerged: the toughness of what was sacrificed
+players 4
+bf 0 Plains*3; Island*2; Mulldrifter
+hand 0 Adipose Offspring
+do
+cast Adipose Offspring
+opt 1
+settle
+count 0 Alien 2
+=== Adipose Offspring emerged and flickered: one token the second time
+players 4
+bf 0 Plains*6; Mulldrifter
+hand 0 Adipose Offspring; Cloudshift
+do
+cast Adipose Offspring
+opt 1
+settle
+count 0 Alien 2
+cast Cloudshift > Adipose Offspring
+settle
+count 0 Alien 3
+=== Herigast: every creature spell has emerge for its mana cost
+players 4
+bf 0 Forest*2; Herigast, Erupting Nullkite; Mulldrifter
+hand 0 Colossal Dreadmaw
+do
+cast Colossal Dreadmaw
+cards Mulldrifter
+settle
+count 0 Mulldrifter 0
+count 0 Colossal Dreadmaw 1
+taps 0 2
+=== Herigast and a creature card with X: X is zero with nothing said, the emerge cost has X
+players 4
+bf 0 Forest*4; Herigast, Erupting Nullkite; Mulldrifter
+hand 0 Aberrant
+do
+cast Aberrant
+opt 1
+cards Mulldrifter
+num 5
+settle
+pt Aberrant 5/5
+=== Cresting Mosasaurus put onto the battlefield returns nothing
+players 4
+bf 0 Island*3; Plains; Colossal Dreadmaw; Cresting Mosasaurus
+hand 0 Cloudshift
+do
+cast Cloudshift > Cresting Mosasaurus
+settle
+count 0 Colossal Dreadmaw 1
+=== mayhem: cast from the graveyard the turn it was discarded
+players 4
+bf 0 Mountain*4; Merfolk Looter
+hand 0 Electro's Bolt
+lib 0 Forest*9
+bf 1 Grizzly Bears
+do
+act Merfolk Looter
+settle
+cards Electro's Bolt
+settle
+cast gy:Electro's Bolt > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+taps 0 2
+zone gy 0 Electro's Bolt
+=== mayhem of a card milled or discarded another turn
+players 4
+bf 0 Mountain*4
+gy 0 Electro's Bolt
+bf 1 Grizzly Bears
+do
+cannot gy:Electro's Bolt
+=== mayhem, not later than the turn
+players 4
+bf 0 Mountain*4; Merfolk Looter
+hand 0 Raging Goblinoids
+lib 0 Forest*9
+do
+act Merfolk Looter
+settle
+cards Raging Goblinoids
+settle
+can gy:Raging Goblinoids
+until 5.Main1
+cannot gy:Raging Goblinoids
+=== mayhem on a land: played from the graveyard
+players 4
+bf 0 Merfolk Looter
+hand 0 Oscorp Industries
+lib 0 Forest*9
+do
+act Merfolk Looter
+settle
+cards Oscorp Industries
+settle
+land gy:Oscorp Industries
+settle
+count 0 Oscorp Industries 1
+life 0 18
+=== mayhem and Rest in Peace: exiled as discarded, no cast
+players 4
+bf 0 Mountain*4; Merfolk Looter; Rest in Peace
+hand 0 Electro's Bolt
+lib 0 Forest*9
+bf 1 Grizzly Bears
+do
+act Merfolk Looter
+settle
+cards Electro's Bolt
+settle
+zone exile Electro's Bolt
+cannot exile:Electro's Bolt
+=== harmonize: a creature tapped takes its power off
+players 4
+bf 0 Mountain*3; Grizzly Bears !s; Colossal Dreadmaw
+gy 0 Wild Ride
+do
+cast gy:Wild Ride
+cards Grizzly Bears
+target Colossal Dreadmaw
+settle
+pt Colossal Dreadmaw 9/6
+tapped Grizzly Bears
+zone exile Wild Ride
+=== harmonize without a creature
+players 4
+bf 0 Mountain*5; Memnite
+gy 0 Wild Ride
+do
+cast gy:Wild Ride
+opt 0
+target Memnite
+settle
+pt Memnite 4/1
+untapped Memnite
+taps 0 5
+=== harmonize countered: exiled
+players 4
+bf 0 Mountain*5; Memnite !t
+bf 1 Island*2
+gy 0 Wild Ride
+hand 1 Counterspell
+do
+cast gy:Wild Ride > Memnite
+pass
+cast Counterspell > stack:Wild Ride
+settle
+zone exile Wild Ride
+=== harmonize takes no more than the generic mana
+players 4
+bf 0 Mountain; Colossal Dreadmaw
+gy 0 Wild Ride
+do
+cast gy:Wild Ride
+settle
+target Colossal Dreadmaw
+settle
+pt Colossal Dreadmaw 9/6
+taps 0 1
+=== harmonize with X
+players 4
+bf 0 Mountain*2; Grizzly Bears
+gy 0 Zenith Festival
+lib 0 Forest*9
+do
+cast gy:Zenith Festival
+opt 1
+num 2
+settle
+size lib 0 7
+=== Glacial Dragonhunt harmonized: a nonland card discarded
+players 4
+bf 0 Island*3; Mountain*3; Grizzly Bears !t
+gy 0 Glacial Dragonhunt
+hand 0 Memnite
+bf 1 Colossal Dreadmaw
+lib 0 Forest*9
+do
+cast gy:Glacial Dragonhunt
+settle
+y
+cards Memnite
+settle
+target Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 3
+zone exile Glacial Dragonhunt
+=== waterbend: creatures and artifacts help, summoning sick too
+players 4
+bf 0 Island; Giant Koi !s; Memnite; Mind Stone !t; Ornithopter !s
+do
+act Giant Koi
+settle
+taps 0 1
+tapped Giant Koi
+tapped Memnite
+tapped Mind Stone
+untapped Ornithopter
+=== Yue: a spell for nothing after a waterbend cost
+players 4
+bf 0 Island*5; Yue, the Moon Spirit
+hand 0 Divination
+lib 0 Forest*9
+do
+act Yue, the Moon Spirit
+settle
+y
+settle
+size hand 0 2
+=== Yue cannot tap herself for the waterbend, her own {T} is a cost
+players 4
+bf 0 Island*4; Yue, the Moon Spirit
+hand 0 Divination
+do
+refuse act Yue, the Moon Spirit

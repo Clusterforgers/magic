@@ -1,0 +1,643 @@
+mechanic	CR	case	result	cards reached
+permanent that enters	614.12	Blood Moon: a land that enters tapped is a Mountain and enters untapped	fault: the effects a permanent prints about its own entering applied though a static ability takes them away as it enters (CR 614.12, Blood Moon rulings)	817 corpus cards that enter with, tapped or as (V) under 11 corpus effects (Blood Moon, Humility, Dress Down ...); 220 drafts, 3 more effects
+permanent that enters	614.12	Humility: Walking Ballista has no counters	fault: the effects a permanent prints about its own entering applied though a static ability takes them away as it enters (CR 614.12, Blood Moon rulings)	817 corpus cards that enter with, tapped or as (V) under 11 corpus effects (Blood Moon, Humility, Dress Down ...); 220 drafts, 3 more effects
+permanent that enters	614.12	Dress Down: Walking Ballista has no counters and dies	fault: the effects a permanent prints about its own entering applied though a static ability takes them away as it enters (CR 614.12, Blood Moon rulings)	817 corpus cards that enter with, tapped or as (V) under 11 corpus effects (Blood Moon, Humility, Dress Down ...); 220 drafts, 3 more effects
+permanent that enters	614.12	Authority of the Consuls: a god that is no creature enters untapped	fault: an effect about entering permanents judged the printed types of the card, not those it has on the battlefield (a God without devotion entered tapped)	44 group effects in the corpus (V), 15 drafts, with 110 corpus cards that change types
+permanent that enters	614.12	Maskwood Nexus: every creature is a Dragon as it enters	ok	
+permanent that enters	614.12	Hardened Scales: a foe's Polukranos taken from the graveyard	fault: the counters a permanent enters with were judged by its owner, not by the player it enters under (Hardened Scales, Doubling Season with Reanimate)	each counter replacement in the corpus (V)
+permanent that enters	614.12	Hardened Scales of the owner does nothing for the thief	fault: the counters a permanent enters with were judged by its owner, not by the player it enters under (Hardened Scales, Doubling Season with Reanimate)	each counter replacement in the corpus (V)
+permanent that enters	614.12	Ashaya: a creature that is a Forest land enters untapped for the lord of lands	fault: an effect about entering permanents judged the printed types of the card, not those it has on the battlefield (a God without devotion entered tapped)	44 group effects in the corpus (V), 15 drafts, with 110 corpus cards that change types
+permanent that enters	614.12	March of the Machines: an artifact that is a creature as it enters is tapped by the Consuls	fault: an effect about entering permanents judged the printed types of the card, not those it has on the battlefield (a God without devotion entered tapped)	44 group effects in the corpus (V), 15 drafts, with 110 corpus cards that change types
+permanent that enters	614.12	Thassa with four blue symbols beside her: her own is not counted as she enters	ok	
+permanent that enters	614.12	Thassa with five blue symbols beside her is a creature that enters tapped	ok	
+permanent that enters	614.12	Blood Moon and a shock land: no life is asked	fault: the effects a permanent prints about its own entering applied though a static ability takes them away as it enters (CR 614.12, Blood Moon rulings)	817 corpus cards that enter with, tapped or as (V) under 11 corpus effects (Blood Moon, Humility, Dress Down ...); 220 drafts, 3 more effects
+permanent that enters	614.12	Dress Down: a Clone is no copy and dies	fault: the effects a permanent prints about its own entering applied though a static ability takes them away as it enters (CR 614.12, Blood Moon rulings)	817 corpus cards that enter with, tapped or as (V) under 11 corpus effects (Blood Moon, Humility, Dress Down ...); 220 drafts, 3 more effects
+riot	702.136	Humility after a riot: the haste and the counter are not asked	fault: the effects a permanent prints about its own entering applied though a static ability takes them away as it enters (CR 614.12, Blood Moon rulings)	817 corpus cards that enter with, tapped or as (V) under 11 corpus effects (Blood Moon, Humility, Dress Down ...); 220 drafts, 3 more effects
+devour	702.82	Dress Down and evoke's kin: Mycoloth devours nothing	fault: the effects a permanent prints about its own entering applied though a static ability takes them away as it enters (CR 614.12, Blood Moon rulings)	817 corpus cards that enter with, tapped or as (V) under 11 corpus effects (Blood Moon, Humility, Dress Down ...); 220 drafts, 3 more effects
+permanent that enters	614.12	Magus of the Moon in the graveyard of nobody: a Temple enters tapped as printed	ok	
+permanent that enters	614.12	Gather Specimens: the caster of it controls the Clone and chooses what it copies	ok	
+permanent that enters	614.12	Gather Specimens and Essence of the Wild: the taker's Essence, not the owner's	fault: an effect about permanents a player controls that enter judged a card of another player by its owner, not by the player it enters under (Reanimate, Gather Specimens, a land played from the exile of another)	36 in the corpus (V), 11 drafts
+devour	702.82	devour: a clone sacrifices for itself	ok	
+tribute	702.104	tribute: a clone asks an opponent again	ok	
+riot	702.136	riot: a clone chooses	ok	
+sunburst	702.44	sunburst and converge see the mana the Clone was paid with	ok	
+permanent that enters	614.12	a clone of Walking Ballista has X of nothing and dies	ok	
+permanent that enters	614.12	a clone of Phage was not cast from the hand? It was, and nobody loses	ok	
+permanent that enters	614.12	Thief of Blood copied: the counters of the board go	ok	
+permanent that enters	614.12	Containment Priest: a flickered creature under Essence of the Wild is exiled	fault: an entering replaced by exile kept its copy event, and the resolution stopped with an error	Containment Priest (D) with every clone and Essence of the Wild
+permanent that enters	614.12	Solemnity: a Polukranos copy with no counters dies	ok	
+escape	702.138	Yixlid Jailer: Polukranos in the graveyard has no escape to cast it by	ok	
+escape	702.138	Essence of the Wild and an escaped Polukranos: no counters, an Essence	ok	
+permanent that enters	614.12	reanimated from the graveyard of the lord's controller under another: tapped	fault: an effect about permanents a player controls that enter judged a card of another player by its owner, not by the player it enters under (Reanimate, Gather Specimens, a land played from the exile of another)	36 in the corpus (V), 11 drafts
+permanent that enters	614.12	reanimated from a foe's graveyard under Essence of the Wild	fault: an effect about permanents a player controls that enter judged a card of another player by its owner, not by the player it enters under (Reanimate, Gather Specimens, a land played from the exile of another)	36 in the corpus (V), 11 drafts
+permanent that enters	614.12	Urabrask's controller reanimates a card of a foe: untapped	fault: an effect about permanents a player controls that enter judged a card of another player by its owner, not by the player it enters under (Reanimate, Gather Specimens, a land played from the exile of another)	36 in the corpus (V), 11 drafts
+permanent that enters	614.12	Gather Specimens under a foe's Urabrask and one's own	fault: an effect about permanents a player controls that enter judged a card of another player by its owner, not by the player it enters under (Reanimate, Gather Specimens, a land played from the exile of another)	36 in the corpus (V), 11 drafts
+permanent that enters	614.12	reanimated from a foe's graveyard, Mirror Image copies a creature of its new controller	fault: an effect about permanents a player controls that enter judged a card of another player by its owner, not by the player it enters under (Reanimate, Gather Specimens, a land played from the exile of another)	36 in the corpus (V), 11 drafts
+permanent that enters	614.12	Giada: an Angel from a foe's graveyard has the counters, one a foe takes has none	fault: an effect about permanents a player controls that enter judged a card of another player by its owner, not by the player it enters under (Reanimate, Gather Specimens, a land played from the exile of another)	36 in the corpus (V), 11 drafts
+permanent that enters	614.12	Containment Priest: a flickered Clone is exiled whatever it would copy	fault: an entering replaced by exile kept its copy event, and the resolution stopped with an error	Containment Priest (D) with every clone and Essence of the Wild
+meld	701.42	meld: both gone, one creature, and both cards back in the graveyard	ok	
+meld	701.42	meld: a token copy of the other half is no card and melds nothing	ok	
+meld	701.42	meld: a permanent flickered returns as its two cards	ok	
+meld	701.42	meld: a clone of the melded creature is one, and the legend rule buries one of them	ok	
+meld	701.42	meld: Brisela at the end step	ok	
+meld	701.42	meld: a clone of Gisela beside Bruna exiles both and melds nothing	ok	
+surge	702.117	surge: only after another spell, and Crush gives its Octopus	ok	
+surge	702.117	surge: the first spell has none	ok	
+surge	702.117	surge: Reckless Bushwhacker gives the others +1/+0 and haste	ok	
+assist	702.132	assist: the caster has one Island, another player pays the two	ok	
+learn	701.48	learn: nothing outside the game, a card is discarded for one	ok	
+cipher	702.99	cipher: encoded, and a copy cast at each combat damage	ok	
+daybound and nightbound	702.145	Moonmist: a Human werewolf with daybound does not transform	ok	
+daybound and nightbound	702.145	a clone of a werewolf at night is its night face	ok	
+more than meets the eye	702.162	More Than Meets the Eye: a Vehicle that is a creature in the turn of its controller only	ok	
+living metal	702.161	living metal: a clone of the Vehicle is one too, and is no creature in the turn of another	ok	
+convert	701.28	Arcee: the counters removed are the damage, and she converts	ok	
+copy that enters	616.1	Moritte as a copy of a land: no counters, no changeling, but legendary and snow	ok	
+copy that enters	616.1	Moritte as a copy of a creature	ok	
+copy that enters	616.1	a clone of Primal Clay chooses a form of its own	ok	
+copy that enters	616.1	Primal Clay under Displaced Dinosaurs: both forms	ok	
+copy that enters	616.1	a clone of Epochrasite cast from the hand has no counters, a token of it has three	ok	
+copy that enters	616.1	Essence of the Wild: a Clone enters as Essence, whatever it would copy	fault: of two copy effects on one entering the first was kept, not the last	Essence of the Wild (V), Infinite Reflection (D) with each clone
+copy that enters	616.1	Essence of the Wild applied first: the Clone is no Clone any more	ok	
+copy that enters	616.1	Essence of the Wild that enters alone, and Orb of Dreams that enters untapped	fault: an effect about a group of entering permanents was applied to its own permanent (Orb of Dreams tapped itself)	Orb of Dreams and the others whose group holds themselves (Gorma, the Gullet; Kira Nerys, Firebrand) (V)
+copy that enters	616.1	a token copy of Orb of Dreams enters tapped for the one that is there	ok	
+copy that enters	616.1	Essence of the Wild and a foe's Urabrask: a tapped Essence	ok	
+copy that enters	616.1	a creature under Essence of the Wild loses the counters of its own text	fault: the counters a creature prints were put on it before a copy effect of another permanent applied (order of CR 616.1b-c)	Essence of the Wild (V), Infinite Reflection (D), each with every creature that enters with counters, tapped or by a choice
+copy that enters	616.1	Altered Ego: X counters beside those the copied creature enters with	ok	
+copy that enters	616.1	Metallic Mimic names what a Clone becomes	ok	
+copy that enters	616.1	Metallic Mimic: a Clone that enters as one of the kind	ok	
+copy that enters	614.12	Clone of an Angel under Giada: a counter for each Angel there was	fault: an effect about entering permanents judged a permanent that enters as a copy by its own card	44 in the corpus (V), 15 drafts
+copy that enters	614.12	Phyrexian Metamorph as an artifact that is no creature: not tapped by Authority of the Consuls	fault: an effect about entering permanents judged a permanent that enters as a copy by its own card	44 in the corpus (V), 15 drafts
+copy that enters	614.12	Phyrexian Metamorph as a creature: tapped	ok	
+copy that enters	614.12	Clone of a legendary creature under Displaced Dinosaurs: historic, so a 7/7	fault: the form an effect gives an entering permanent was put on the card, not on the copy, and the question what to copy came back for ever	Displaced Dinosaurs (V)
+copy that enters	614.12	a Clone that copies nothing is judged as itself	ok	
+monstrosity	701.37	monstrosity twice in answer: once monstrous	ok	
+monstrosity	701.37	monstrous: a copy of a monstrous creature is not, and can become so	ok	
+monstrosity	701.37	monstrous: a flicker makes a new creature that is not	ok	
+monstrosity	701.37	monstrosity under Dress Down: the ability on the stack still works	ok	
+adapt	701.46	adapt twice in answer: once the counters	ok	
+adapt	701.46	adapt after the counters are gone: again	ok	
+bolster	701.39	bolster: of two with the least toughness its controller picks as it resolves	ok	
+bolster	701.39	bolster with Dromoka: she herself is the only one	ok	
+support	701.41	support: two of an opponent, two cards	ok	
+populate	701.36	populate a token with counters: the copy has none	ok	
+populate	701.36	populate as Ghired attacks: the copy attacks too, whomever its controller likes	ok	
+detain	701.35	detain: no attack, no block, no ability until the next turn of its controller	ok	
+detain	701.35	detain a creature that leaves and comes back	ok	
+exert	701.43	exert: untapped by an effect it stays exerted, and does not untap the next time only	ok	
+vote	701.38	vote: two of three for grace, a player who left has no vote	ok	
+vote	701.38	vote twice: Tivit makes his controller vote again	ok	
+time travel	701.56	time travel and storm: each copy anew	ok	
+prowess	702.108	prowess given twice: each triggers	ok	
+exploit	702.110	exploit: what Profaner returns is less tough than the creature exploited last was	ok	
+exploit	702.110	exploit: with no creature but itself, a player may decline	ok	
+outlast	702.107	outlast given by Arcus Acolyte: gone with the first counter	ok	
+outlast	702.107	outlast given by Arcus Acolyte who dies in answer: the counter is still put	ok	
+outlast	702.107	Herald of Anafenza: the Warrior comes first, the copy of the outlast makes none	ok	
+melee	702.121	melee: Custodi Soulcaller counts players attacked, not planeswalkers	ok	
+jump-start	702.133	jump-start of Risk Factor: exiled, and the target chooses again	ok	
+jump-start	702.133	jump-start: Beacon Bolt counts itself neither on the stack nor twice	ok	
+populate	701.36	populate X times: each time the tokens there are	ok	
+afterlife	702.135	afterlife of Tithe Taker, and its tax while it lives	ok	
+riot	702.136	riot given by Spider-Punk to himself never, to another Spider once	fault: an effect about entering permanents judged a permanent that enters as a copy by its own card (riot given to a kind of creature)	44 in the corpus (V), 15 drafts
+riot	702.136	riot: Gruul Spellbreaker made a copy of itself has the choice again	ok	
+spectacle	702.137	spectacle of Rix Maadi Reveler under Panharmonicon: twice three cards	ok	
+vote	701.38	Council Guardian: protection from each color tied for the most	ok	
+vote	701.38	Capital Punishment in a game of three, one left	ok	
+escalate	702.120	escalate with four mana: three modes for five	ok	
+fuse	702.102	fuse: Give then Take, five counters give five cards	ok	
+hideaway	702.75	hideaway: Shelldock Isle plays the card once a library is small	ok	
+vote	701.38	Expropriate: one turn for each vote, and what is taken stays	ok	
+exploit	702.110	exploit: a creature that sacrifices itself has exploited	ok	
+exploit	702.110	exploit copied: two sacrifices, two Zombies	ok	
+exploit	702.110	exploit: the creature is gone, what is sacrificed was not exploited	ok	
+dethrone	702.105	dethrone twice: one of its own and one of Marchesa	ok	
+dethrone	702.105	dethrone: not against a player with less life than another	ok	
+extort	702.101	extort of a creature that has two: three payments	ok	
+tribute	702.104	tribute not paid under Panharmonicon: twice the bonus	ok	
+renown	702.112	renown: once, and a new object after a flicker is not renowned	ok	
+skulk	702.118	skulk: a creature with greater power cannot block, one with as much can	ok	
+melee	702.121	melee doubled by Wulfgar: three opponents attacked, twice	ok	
+fabricate	702.123	fabricate: the creature is gone, so Servos are made	ok	
+undaunted	702.125	undaunted: a player who left counts no longer	ok	
+improvise	702.126	improvise: artifacts pay for generic mana only, whatever their age	ok	
+improvise	702.126	improvise pays for no colored mana	ok	
+afflict	702.130	afflict: blocked by two, once	ok	
+ascend	702.131	ascend: the tenth permanent, and the blessing stays	ok	
+mentor	702.134	mentor: the target grew in answer	ok	
+afterlife	702.135	afterlife and Teysa: twice the Spirits, and they have lifelink	ok	
+riot	702.136	riot twice: a counter and haste	ok	
+spectacle	702.137	spectacle: once an opponent lost life, not before	ok	
+spectacle	702.137	spectacle: the clone of a creature cast for it was not	ok	
+boast	702.142	boast: once a turn, after an attack	ok	
+boast	702.142	boast after a flicker: a new creature that has not attacked	ok	
+jump-start	702.133	jump-start: countered, the card is exiled	ok	
+awaken	702.113	awaken: a land becomes a creature with four counters	ok	
+awaken	702.113	awaken on Planar Outburst: the land that becomes a creature lives	ok	
+umbra armor	702.89	umbra armor twice: one Aura is destroyed	ok	
+prowess	702.108	prowess of a Wizard with Harmonic Prodigy: twice	ok	
+awaken	702.113	awaken: the land is destroyed in answer, no card is drawn	ok	
+flashback	702.34	flashback given to a card with X: X is chosen	fault: the X of a keyword cost equal to the mana cost was always 0 (flashback, escape, emerge, blitz)	17 in the corpus that give one (V), 2 drafts, with every card with X in its cost
+escape	702.138	escape given to a card with X: X is chosen	fault: the X of a keyword cost equal to the mana cost was always 0 (flashback, escape, emerge, blitz)	17 in the corpus that give one (V), 2 drafts, with every card with X in its cost
+emerge	702.119	emerge given to a card with X: X is chosen, the sacrifice pays for part of it	fault: the X of a keyword cost equal to the mana cost was always 0 (flashback, escape, emerge, blitz)	17 in the corpus that give one (V), 2 drafts, with every card with X in its cost
+blitz	702.152	blitz given to a card with X: X is chosen	fault: the X of a keyword cost equal to the mana cost was always 0 (flashback, escape, emerge, blitz)	17 in the corpus that give one (V), 2 drafts, with every card with X in its cost
+flashback	702.34	a printed flashback cost beside a given one with X: each asks for its own	fault: the X of a keyword cost equal to the mana cost was always 0 (flashback, escape, emerge, blitz)	17 in the corpus that give one (V), 2 drafts, with every card with X in its cost
+foretell	702.143	foretell given for {2} less keeps the X	ok	
+scavenge	702.97	scavenge given to a card with X: X is zero	fault: a scavenge cost equal to a mana cost with X asked for the X	Varolz, Young Deathclaws (V)
+encore	702.141	encore given to a card with X: X is chosen and the tokens have none	ok	
+replicate	702.56	replicate given to a spell with X: the same X	ok	
+emerge	702.119	emerge given: a creature with X in its cost takes nothing off for it	ok	
+flashback	702.34	flashback given for less than the X wanted: what a reducer takes off goes to the X	fault: the X of a keyword cost equal to the mana cost was always 0 (flashback, escape, emerge, blitz)	17 in the corpus that give one (V), 2 drafts, with every card with X in its cost
+crew	702.122	a clone of a crewed Vehicle is a Vehicle that is no creature	ok	
+crew	702.122	a crewed Vehicle flickered is no creature	ok	
+station	702.184	station and proliferate: a charge counter more	ok	
+station	702.184	station under Doubling Season: twice the power	ok	
+station	702.184	station: the creature tapped died in answer, its last power counts	fault: the creature tapped for a cost that died before the ability resolved was read as its card, without counters	44 with station, conspire and teamwork (V)
+station	702.184	the station ability copied: twice the counters, from the creature the original tapped	fault: a copied ability forgot the creatures its cost had tapped	44 with station (V)
+ward	702.21	a ward trigger copied: paid twice or countered	ok	
+ward	702.21	a copy of a spell turned on a creature with ward: the copy is countered, the spell not	ok	
+explore	701.44	explore and Rest in Peace: the card put into the graveyard is exiled, the counter stays	ok	
+explore	701.44	explore under Panharmonicon: four explorations, one trigger for each	ok	
+amass	701.47	Widespread Brutality under Doubling Season: two Armies, one has the counters and deals the damage	ok	
+amass	701.47	Barad-dur: an Army of Orcs becomes a Zombie too	ok	
+incubate	701.53	incubate twice under Doubling Season	ok	
+incubate	701.53	Brimaz: the mana value of a spell with X counts X	ok	
+connive	701.50	connive: three cards for three attackers, the counters at once under Doubling Season	ok	
+compleated	702.150	Vraska compleated: with life two loyalty less, and proliferate gives her one	ok	
+backup	702.165	three instances of backup: two on another creature, whose two gained triggers each count the damage	ok	
+exhaust	702.177	exhausted under one player, exhausted under the next	ok	
+station	702.184	Dress Down and a stationed Spacecraft: a creature still, without flying	ok	
+dash	702.109	a dashed creature that is phased out at the end step stays	ok	
+discover	701.57	discover and Rule of Law: the card discovered goes to the hand	ok	
+cloak	701.58	Expose the Culprit: face-up creatures with disguise are cloaked, new and summoning sick	ok	
+disturb	702.146	disturb under Underworld Breach: the front face escapes, and it goes to the graveyard when it dies	ok	
+escape	702.138	an Adventure cast by escape goes on its adventure	ok	
+bestow	702.103	bestow under Underworld Breach: a creature, no Aura	ok	
+flashback	702.34	Snapcaster Mage on a card with flashback of its own: either cost	ok	
+disguise	702.168	manifested card with disguise: no ward, turned up for its mana cost or its disguise cost	fault: only one of the two costs to turn it up was offered	every manifest or cloak of a card with morph or disguise, 56 makers (V)
+manifest	701.40	manifested instant: no action turns it up, and an effect that would leaves it face down	ok	
+face down	708	a face-down instant that is flickered stays in exile	ok	
+manifest	701.40	a manifested creature that is flickered comes back face up and its enters trigger happens	ok	
+face down	708	turning up is no entering: an enters trigger does not happen, damage, counters and the tapped state stay	ok	
+disguise	702.168	Dress Down: a creature cast face down with disguise cannot be turned up, a manifested one can for its mana cost	fault: a face-down creature that lost its abilities offered no turning up of a manifested card and still offered disguise	25 with disguise, 78 with morph (V)
+face down	708	Turn to Frog on a face-down creature: it is still a blue Frog 1/1 once face up	ok	
+face down	708	a copy of a face-down creature is a 2/2 without a name or a cost to turn it up	ok	
+disguise	702.168	the ward of a creature cast face down with disguise: the spell is countered unless its controller pays	ok	
+face down	708	split second does not stop turning up: the trigger of ward stays though the creature lost it	ok	
+face down	708	a stolen face-down creature: its new controller turns it up and has its trigger	ok	
+face down	708.2	Ixidron: every other nontoken creature lies face down, a token not, a transforming card not	fault: a double-faced permanent was turned face down	Ixidron, Backslide and the like, 17 (V)
+face down	708.2	Backslide finds morph alone, a creature with disguise is no target	ok	
+manifest	701.40	a card of two faces manifested: face up its front, for the front's cost	ok	
+disguise	702.168	a commander with disguise cast face down from the command zone pays the tax, turned up it deals commander damage	ok	
+manifest	701.40	Trail of Mystery and a manifested land: found once, no turning up	ok	
+manifest	701.40	Zimone: the second landfall turns a land up, which is then a land that made no landfall	ok	
+manifest	701.40	Mastery of the Unseen counts creatures as the trigger resolves	ok	
+face down	708	a face-down spell is a colorless creature spell of mana value 0	ok	
+face down	708	a face-down spell that is countered is revealed and goes to its owner's graveyard	ok	
+face down	708	Unyielding Gatekeeper: one's own permanent comes back tapped, an opponent's leaves a Detective	ok	
+disguise	702.168	Printlifter Ooze sees itself and others turned up, the count as the token enters	ok	
+manifest	701.40	Valgavoth's Onslaught for two: the counters stay as a creature is turned up	ok	
+manifest dread	701.62	manifest dread with one card in the library, and with none	ok	
+manifest	701.40	Whisperwood: a face-down creature gains no ability, a face-up one does	ok	
+disguise	702.168	the X of a disguise cost is that of the trigger	ok	
+face down	708	a counter for a creature turned up, and for the one that turns it up alone	ok	
+face down	708	a player leaves with a face-down card of theirs in another's hands	ok	
+foretell	702.143	foretold for two with a spell on the stack, not cast that turn, cast on another player's turn for the foretell cost	ok	
+foretell	702.143	no foretelling on another player's turn, but with Cosmos Charger, and for one less	ok	
+foretell	702.143	without Cosmos Charger a card is not foretold on another player's turn	ok	
+foretell	702.143	Dream Devourer: any nonland card, its mana cost less two, also once the Demon is gone	ok	
+foretell	702.143	Dream Devourer gives no second foretell to a card that has one	ok	
+foretell	702.143	Ranar: the first card foretold each turn is free and each card put into exile makes a Spirit	ok	
+foretell	702.143	Ranar and Cosmos Charger: free on each turn, never less than nothing	ok	
+foretell	702.143	Alrund counts foretold cards and the hand	ok	
+foretell	702.143	Drannith Magistrate: a foretold card is in no hand	ok	
+foretell	702.143	Aven Interrupter taxes the foretold card by two	ok	
+foretell	702.143	Riftsweeper finds face-up cards: a foretold one is no target	ok	
+plot	702.170	Riftsweeper takes a plotted card	ok	
+foretell	702.143	Delayed Blast Fireball foretold: five to each, cast from exile	ok	
+foretell	702.143	Skull Raid foretold: the cards not discarded are drawn	ok	
+foretell	702.143	Ranar triggers once for one foretell, Dream Devourer beside it reduces none of the two	ok	
+foretell	702.143	a foretold spell that is countered goes to the graveyard, Memory Lapse puts it on the library	ok	
+foretell	702.143	foretell with split second on the stack: a special action	ok	
+plot	702.170	plotted at sorcery speed only, cast on a later turn for nothing, its trigger as it is plotted	ok	
+plot	702.170	Rule of Law: plotting is no cast, the plotted card is one	ok	
+plot	702.170	Freestrider Commando taxed by Aven Interrupter: mana was spent	ok	
+plot	702.170	Freestrider Commando blinked was not cast; cast from the hand it has no counter	ok	
+plot	702.170	Aven Interrupter exiles a spell: its owner casts it on a later turn of theirs for the tax alone	ok	
+plot	702.170	a plotted spell of X is cast with X nothing	ok	
+plot	702.170	a plotted card with offspring: the additional cost is offered and paid	ok	
+plot	702.170	Fblthp: the top card is plotted for its mana cost, a land is not	ok	
+plot	702.170	Lilah: a multicolored spell from the hand becomes plotted, cast from exile it goes to the graveyard	ok	
+plot	702.170	Outlaw Stitcher counts the spells of the turn, itself not	ok	
+plot	702.170	Step Between Worlds plotted: each player may, and it is exiled	ok	
+plot	702.170	a player who leaves takes their plotted and foretold cards along	ok	
+plot	702.170	Dual Strike copies a plotted sorcery cast for nothing, each copy asks again	ok	
+warp	702.185	warp: exiled at the next end step, cast later from exile for its mana cost alone	ok	
+warp	702.185	a warped creature that is flickered stays	ok	
+warp	702.185	a copy of a warped creature stays, the creature goes	ok	
+warp	702.185	a warped creature stolen in the same turn is exiled at that end step, its owner casts it later	ok	
+warp	702.185	warp from exile is no longer offered: the spell costs its mana cost, or it is not cast	ok	
+warp	702.185	warp with X, and the counters go on	ok	
+warp	702.185	Omniscience: free or warp, not both	ok	
+warp	702.185	Timeline Culler warped from the graveyard with life, cast from there for its mana cost never	ok	
+warp	702.185	Timeline Culler with one life cannot be warped	ok	
+warp	702.185	Astelli Reclaimer counts the mana spent on the warp	ok	
+warp	702.185	a warped enchantment doubles counters for a turn	ok	
+warp	702.185	Full Bore: trample and haste for a warped creature alone	ok	
+warp	702.185	Full Bore: a creature cast for its mana cost has neither	ok	
+warp	702.185	Tannuk gives warp to a red creature in hand: a noncreature red card has none	ok	
+warp	702.185	Close Encounter reads a warped card in exile	ok	
+warp	702.185	a warped commander: exiled at the end step its owner may put it into the command zone	ok	
+warp	702.185	the warp spell is countered: a card in the graveyard, no exile	ok	
+impending	702.176	Doubling Season: twice the time counters, one goes each end step	ok	
+impending	702.176	Solemnity: impending without counters is a creature at once	fault: impending read the counters at the cast	5 Overlords (V)
+impending	702.176	Vampire Hexmage: the last counter gone, it is a creature that attacks as it was there since the turn began	fault: impending read the counters at the cast	5 Overlords (V)
+impending	702.176	a time counter on an Overlord cast for its mana cost: still a creature, no counter goes	ok	
+impending	702.176	an impending permanent flickered comes back a creature	ok	
+impending	702.176	proliferate adds a time counter, a flicker of the noncreature permanent brings a creature	ok	
+impending	702.176	Humility: an impending permanent stays no creature, the last counter gone it is one, without its abilities no counter goes	ok	
+impending	702.176	Humility first: an impending permanent would be a creature with no abilities, so it enters with no counters	fault: the impending counters were put under Humility	Humility, Dress Down (V) with the 5 Overlords (V)
+mutate	702.140	mutate on top: the new name and size with the abilities from under it, no enters trigger, the damage stays, no summoning sickness	ok	
+mutate	702.140	mutate under: the target's name and size stay, the trigger from under it happens	ok	
+mutate	702.140	a Human is no target, nor another player's creature	ok	
+mutate	702.140	the target gone in response: a creature that did not mutate	ok	
+mutate	702.140	the two cards leave together, each to its owner's graveyard, one dies trigger for the one creature	ok	
+mutate	702.140	a merged permanent flickered: two creatures come back, neither mutated	fault: a merged permanent that was exiled gave back one card	23 with mutate (V)
+mutate	702.140	a token under the card: returned to the hand the card alone goes	ok	
+mutate	702.140	a copy of a mutated creature has its abilities and never mutated	ok	
+mutate	702.140	mutate three times: the count is of times, each trigger from above and under	ok	
+mutate	702.140	a commander mutated onto a creature: it dies and goes to the command zone alone, its damage is commander damage	ok	
+mutate	702.140	a commander under another creature deals commander damage as one permanent	ok	
+mutate	702.140	Brokkos from the graveyard for its mutate cost only	ok	
+mutate	702.140	Brokkos in the graveyard with no creature to mutate onto	ok	
+mutate	702.140	Illuna: a card of nonland is put onto the battlefield or into the hand	ok	
+mutate	702.140	Auspicious Starrix counts how often it mutated, a land and a creature are permanent cards	ok	
+mutate	702.140	a stolen creature one owns is a target, and stays with the player who controls it	ok	
+mutate	702.140	Humility: mutate happens and nothing triggers	ok	
+mutate	702.140	mutated under a face-down creature: it stays a 2/2 without abilities, turned up it has them	fault: a card mutated under a face-down creature turned it up	23 with mutate (V)
+mutate	702.140	a mutating spell copied: the copy mutates too and the token is under or over the card	ok	
+mutate	702.140	a copy token of a mutated creature works with the abilities from under it	fault: a mutate onto a copy, and a copy of a mutated creature, lost the abilities from under it	23 with mutate and every copy effect (V)
+mutate	702.140	a clone under a mutated card: the new card's name and size, the copy's abilities stay under it	fault: a mutate onto a copy, and a copy of a mutated creature, lost the abilities from under it	23 with mutate and every copy effect (V)
+mutate	702.140	a mutated creature that becomes a copy until the turn ends has the copy's abilities alone, then its own again	fault: a mutate onto a copy, and a copy of a mutated creature, lost the abilities from under it	23 with mutate and every copy effect (V)
+mutate	702.140	exiled until a permanent leaves, both cards come back	fault: a merged permanent that was exiled gave back one card	23 with mutate (V)
+mutate	702.140	a card mutated under a melded creature: the melded card's name and size, three cards when it dies	ok	
+bestow	702.103	bestow: an Aura that gives its size, no creature enters, and it is a creature once its host died	ok	
+bestow	702.103	the target gone in response: the spell resolves as a creature, and it enters	ok	
+bestow	702.103	a bestowed permanent there since the turn began attacks the turn its host leaves	ok	
+bestow	702.103	bestowed the same turn it cannot attack when its host leaves	ok	
+bestow	702.103	the host flickered: the Aura stays as a creature	ok	
+bestow	702.103	Hypnotic Siren keeps a creature while attached, the creature goes back when the Siren leaves	ok	
+bestow	702.103	the stolen creature dies: the Siren is a 1/1 of its own controller	ok	
+bestow	702.103	Nighthowler counts for itself and its host	ok	
+bestow	702.103	Humility: a bestowed Aura is no creature and keeps its abilities, an unattached one loses them	ok	
+bestow	702.103	a commander bestowed: the tax is added to the bestow cost, it dies as a creature	ok	
+bestow	702.103	Detective's Phoenix from the graveyard for its bestow cost only	ok	
+bestow	702.103	Detective's Phoenix in the graveyard without evidence	ok	
+bestow	702.103	Springheart Nantuko: a landfall copy of the host, unattached a landfall gives an Insect	ok	
+bestow	702.103	a bestowed Aura and Control Magic: the host is stolen, the Aura still counts for it	ok	
+disturb	702.146	disturb: cast from the graveyard with the back face up, it goes to exile when it dies	ok	
+disturb	702.146	a disturb spell countered is exiled	ok	
+bestow	702.103	flickered it comes back with its front face up	ok	
+disturb	702.146	a disturbed Aura whose target is gone is exiled	ok	
+disturb	702.146	a disturbed Aura whose host dies is exiled	ok	
+disturb	702.146	no disturb under Grafdigger's Cage nor at instant speed	ok	
+disturb	702.146	disturb is sorcery speed	ok	
+disturb	702.146	a token copy of a disturbed creature is the back face, and dies as a token	ok	
+disturb	702.146	Luminous Phantom does not see itself leave	ok	
+disturb	702.146	Mirrorhall Mimic disturbed: each upkeep a token copy of the host that is a Spirit too	ok	
+disturb	702.146	Mimic as a copy dies as its own card and is disturbed again	ok	
+disturb	702.146	Faithbound Judge's curse on a player: the third counter and the player loses	ok	
+disturb	702.146	the cursed player left before: the curse goes to exile	ok	
+disturb	702.146	Brine Comber: an Aura spell that is a creature card counts, a creature spell does not	ok	
+disturb	702.146	a disturbed permanent returned to the hand is cast as its front face	ok	
+prototype	702.160	cast as a prototype it is a small spell and permanent of that mana value and colour	ok	
+prototype	702.160	flickered a prototype comes back with its printed size	ok	
+prototype	702.160	a token copy of a prototype is a prototype	ok	
+prototype	702.160	Boulderbranch Golem: life for the power it entered with	ok	
+prototype	702.160	Skitterbeam Battalion as a prototype: two small copies, which were not cast	ok	
+prototype	702.160	Skitterbeam Battalion flickered in response to its trigger: no tokens for the new one, the trigger copies what left	ok	
+prototype	702.160	Hulking Metamorph as a prototype: a copy with its own small size	ok	
+prototype	702.160	Phyrexian Fleshgorger: the ward is life for its power now	ok	
+prototype	702.160	Omniscience: free as a prototype or as the whole card	ok	
+prototype	702.160	reanimated it has its printed size	ok	
+prototype	702.160	Woodcaller Automaton as a prototype: the land has its small size and haste	ok	
+prototype	702.160	Rootwire Amalgam as a prototype: three times the power it had	ok	
+prototype	702.160	Arcane Proxy as a prototype: a card of mana value two or less	ok	
+embalm	702.128	embalm: a white Zombie copy, the card is gone as the cost	ok	
+embalm	702.128	embalm only as a sorcery	ok	
+embalm	702.128	Anointed Procession doubles an embalmed token	ok	
+embalm	702.128	Grafdigger's Cage does not stop embalm	ok	
+embalm	702.128	Angel of Sanctions embalmed: the exiled permanent returns when the token leaves	ok	
+embalm	702.128	Vizier of Many Faces embalmed: a copy that is a white Zombie too	ok	
+embalm	702.128	Vizier of Many Faces cast: a copy without the Zombie	ok	
+embalm	702.128	a commander embalmed is exiled as the cost, its owner may put it into the command zone, the token comes	ok	
+eternalize	702.129	eternalize Champion of Wits: a 4/4 whose trigger draws four	ok	
+eternalize	702.129	Fanatic of Rhonas eternalized is itself a creature of power four	ok	
+eternalize	702.129	a copy of an eternalized token is a black 4/4 Zombie	ok	
+embalm	702.128	Glyph Keeper embalmed: the first time each turn it is a target	ok	
+offspring	702.175	offspring: a 1/1 token copy, whose own enters trigger makes no more	ok	
+offspring	702.175	offspring not paid	ok	
+offspring	702.175	offspring: the creature gone in response, the token comes all the same	ok	
+offspring	702.175	offspring under Panharmonicon: two tokens	ok	
+offspring	702.175	offspring under Torpor Orb: none	ok	
+offspring	702.175	offspring paid and the creature flickered with the trigger on the stack: one token, the new one was not cast	ok	
+offspring	702.175	a creature spell with offspring copied: the copy was paid for too	ok	
+offspring	702.175	Omniscience: the offspring cost is still paid	ok	
+offspring	702.175	offspring under Doubling Season: two tokens	ok	
+offspring	702.175	Pawpatch Recruit: one trigger for each of the two targets	ok	
+offspring	702.175	Thornplate Intimidator: each of the two asks	ok	
+gift	702.174	gift a card: the opponent chosen draws before the spell does its work	ok	
+gift	702.174	gift not promised: the lone target	ok	
+gift	702.174	a countered spell gives no gift	ok	
+gift	702.174	the only target illegal: the spell does nothing, the gift is not given	ok	
+gift	702.174	a gift on a permanent: given when it enters, by a trigger	ok	
+gift	702.174	Kitnap with the gift promised: no stun counters	ok	
+gift	702.174	Kitnap without the gift	ok	
+gift	702.174	the promised opponent left: no gift, the spell still works as promised	ok	
+gift	702.174	a gift spell copied: the copy gives the gift too	ok	
+gift	702.174	Parting Gust promised: exiled for good, a Fish for the opponent	ok	
+gift	702.174	Parting Gust without the gift: back at the end step with a counter	ok	
+gift	702.174	Coiling Rebirth: a 1/1 copy of the creature returned	ok	
+gift	702.174	Mind Spiral: the target of the gift only when promised	ok	
+bargain	702.166	bargain: a token, an artifact or an enchantment is sacrificed as the spell is cast, and the cost is less	ok	
+bargain	702.166	bargained and countered: the permanent stays sacrificed	ok	
+bargain	702.166	Agatha's Champion: bargained it fights	ok	
+bargain	702.166	High Fae Negotiator flickered: the new one was not bargained	ok	
+bargain	702.166	Torch the Tower bargained: three damage, a scry, exiled instead of dying	ok	
+bargain	702.166	a bargained spell copied is bargained	ok	
+bargain	702.166	Rowan's Grim Search bargained	ok	
+bargain	702.166	Hamlet Glutton with five lands: it can only be cast bargained	fault: a spell cheaper once bargained or with evidence could not be cast at the lower price	3 in the corpus (V), Bite Down on Crime draft
+bargain	702.166	Hamlet Glutton with nothing to bargain cannot be cast for less	fault: a spell cheaper once bargained or with evidence could not be cast at the lower price	3 in the corpus (V), Bite Down on Crime draft
+bargain	702.166	Hamlet Glutton not bargained with five lands: the cast is taken back	ok	
+bargain	702.166	Johann's Stopgap: two less and no other pays	fault: a spell cheaper once bargained or with evidence could not be cast at the lower price	3 in the corpus (V), Bite Down on Crime draft
+evolve	702.100	evolve: a greater power or toughness, a smaller creature does not	ok	
+evolve	702.100	two creatures at once: the second trigger compares again as it resolves	ok	
+evolve	702.100	the creature that entered shrinks before the trigger resolves	ok	
+evolve	702.100	the creature that evolves grew in response: it is no longer smaller	ok	
+evolve	702.100	Hardened Scales and evolve	ok	
+evolve	702.100	Watchful Radstag: the copy enters and compares, both evolve on	ok	
+evolve	702.100	Renegade Krasis: the others with counters grow as it evolves	ok	
+evolve	702.100	Fathom Mage draws for each counter of an evolve under Hardened Scales	fault: "whenever a +1/+1 counter is put" triggered once for several counters	6 in the corpus, 2 drafts (V)
+evolve	702.100	Simic Manipulator takes a creature for good	ok	
+dash	702.109	dash: haste, and back to its owner's hand at the next end step	ok	
+dash	702.109	dashed and flickered: a new object without haste, which stays	ok	
+dash	702.109	dashed and stolen: it goes to its owner's hand	ok	
+dash	702.109	a copy of a dashed creature has no haste and stays	ok	
+dash	702.109	a dashed creature spell copied: the token was dashed too and is returned, so it is gone	ok	
+dash	702.109	a commander dashed: the tax, and back to the hand	ok	
+dash	702.109	dash is another cost: no free dash with Omniscience	ok	
+backup	702.165	backup and dash: backup gives itself the counter, or another its double strike until the turn ends	ok	
+backup	702.165	backup on itself: a counter and no second copy of its abilities	ok	
+backup	702.165	the backup creature dies before its trigger resolves: the target still gets its abilities	ok	
+backup	702.165	backup when the creature lost its abilities before the trigger resolved	ok	
+blitz	702.152	blitz: haste, sacrificed at the end step, a card when it dies	ok	
+blitz	702.152	blitzed and flickered: no sacrifice, no card	ok	
+blitz	702.152	blitzed and killed before the end step: the card is drawn	ok	
+blitz	702.152	Tenacious Underdog from the graveyard: blitz only, two life	ok	
+blitz	702.152	Jaxis: a hasty copy that is sacrificed and draws	ok	
+escape	702.138	Kroxa cast is sacrificed, escaped it stays	ok	
+escape	702.138	an escaped permanent flickered did not escape	ok	
+escape	702.138	too few other cards to escape	ok	
+escape	702.138	an escape countered: the card goes back to the graveyard, the others stay exiled	ok	
+escape	702.138	Polukranos escapes with twelve counters and not eighteen	ok	
+escape	702.138	Polukranos under Hardened Scales, cast from the hand	ok	
+escape	702.138	a commander that escapes from the graveyard pays no tax	ok	
+escape	702.138	Nethergoyf's escape: four card types among the cards	ok	
+escape	702.138	Nethergoyf with three types only	ok	
+escape	702.138	Skyway Robber escaped casts an artifact exiled with it, only once a hit	ok	
+escape	702.138	Tizerus Charger: one of the two counters	ok	
+encore	702.141	encore: a copy for each opponent, each attacks its own, all sacrificed	ok	
+encore	702.141	encore with a player gone: two copies	ok	
+encore	702.141	encore under Anointed Procession: two for each opponent	ok	
+encore	702.141	Impulsive Pilferer's encore: a Treasure for each token sacrificed	ok	
+encore	702.141	Sliver Gravemother gives encore for the mana value, a Sliver's own legend rule is off	fault: a keyword given for the mana value of the card had no cost	4 that give encore (V)
+encore	702.141	Kitesail Skirmisher: each token gives flying to one that attacks the same player	ok	
+craft	702.167	craft: the artifact and another are exiled as the cost, it returns with its back face up	ok	
+craft	702.167	craft with a creature of the graveyard: the back face counts what crafted it	fault: the back face named the wrong exiled cards	5 drafts
+craft	702.167	a crafted creature flickered comes back as its front face	ok	
+craft	702.167	a token copy of a crafted creature was crafted of nothing	ok	
+craft	702.167	craft is sorcery speed, and needs the material	ok	
+craft	702.167	Sandswirl Wanderglyph entered by craft was not cast: no creature is destroyed	ok	
+craft	702.167	Mastercraft Raptor: the power of the Dinosaurs exiled	fault: the back face named the wrong exiled cards	5 drafts
+reconfigure	702.151	reconfigure: an Equipment that is no creature while attached	ok	
+reconfigure	702.151	the equipped creature dies: the Equipment is a creature again	ok	
+reconfigure	702.151	a reconfigured Equipment is no target for creature removal	ok	
+reconfigure	702.151	a reconfigured Equipment is a target for artifact removal	ok	
+reconfigure	702.151	Lion Sash: the counters count for the equipped creature	ok	
+reconfigure	702.151	Blade of the Oni sets the size, counters go on top	ok	
+reconfigure	702.151	Razorfield Ripper paid with energy it does not have	ok	
+reconfigure	702.151	The Reality Chip attached: spells from the top of the library	ok	
+suspect	701.60	suspect: menace	ok	
+suspect	701.60	Frantic Scapegoat hands the suspicion on	ok	
+suspect	701.60	a suspected creature flickered is not suspected	ok	
+suspect	701.60	a copy of a suspected creature is not suspected	ok	
+suspect	701.60	a creature put onto the battlefield by the spell that suspects it	ok	
+suspect	701.60	a suspected creature that loses all abilities can block	ok	
+suspect	701.60	a suspected creature cannot block	ok	
+suspect	701.60	Agrus Kos: suspects, and exiles what is suspected already	ok	
+collect evidence	701.59	collect evidence as a cost: cards of total mana value six	ok	
+collect evidence	701.59	too little in the graveyard: no evidence can be collected	ok	
+collect evidence	701.59	Surveillance Monitor sees its own evidence, and that of another cost	ok	
+ward	702.21	ward collect evidence: paid from the graveyard of the player who targets	ok	
+ward	702.21	ward collect evidence that cannot be paid	ok	
+collect evidence	701.59	Conspiracy Unraveler: ten evidence in place of the mana cost	ok	
+collect evidence	701.59	Extract a Confession: the greatest power among the creatures of each opponent	ok	
+collect evidence	701.59	Bite Down on Crime: two mana less with evidence	fault: a spell cheaper with evidence could not be cast at the lower price	see Hamlet Glutton
+forage	701.61	forage: three cards of the graveyard or a Food	ok	
+forage	701.61	forage as a cost with two cards only	ok	
+endure	701.63	endure: counters or a Spirit of that size	ok	
+endure	701.63	the creature that endures is gone: only the token is left to choose	ok	
+endure	701.63	Anafenza endures for each of two that die at once	ok	
+endure	701.63	Warden of the Grove: X is its counters now, the creature that enters endures	ok	
+endure	701.63	Warden of the Grove with no counters: it endures zero and nothing happens	ok	
+endure	701.63	Hardened Scales and endure	ok	
+earthbend	701.66	earthbend: a land creature with haste, back tapped when it dies	ok	
+earthbend	701.66	the earthbent land that came back is a land alone, and does not come back again	ok	
+earthbend	701.66	an earthbent land exiled returns too	ok	
+earthbend	701.66	an earthbent land bounced stays in the hand	ok	
+earthbend	701.66	a stolen earthbent land comes back under the control of the one who bent it	ok	
+earthbend	701.66	earthbend twice on one land: the counters add up, it comes back once	ok	
+earthbend	701.66	earthbend after Humility: 0/0 and haste have the later timestamp, the counters count	ok	
+earthbend	701.66	Toph: an artifact that is a land is earthbent, and stays an artifact	ok	
+earthbend	701.66	earthbend with Doubling Season	ok	
+earthbend	701.66	Earth Kingdom General: life for the counters, once a turn	ok	
+earthbend	701.66	an earthbent land taps for its own mana still	ok	
+earthbend	701.66	Toph, the Blind Bandit counts the counters on lands	ok	
+earthbend	701.66	Toph, Greatest Earthbender: X is the mana spent	ok	
+earthbend	701.66	Rockalanche flashed back earthbends for the Forests	ok	
+earthbend	701.66	Earthshape: the creatures no greater than the land	ok	
+airbend	701.65	airbend: exiled, its owner may cast it for two	ok	
+airbend	701.65	an airbent card of a player who left is gone; one with flash timing only casts at its own time	ok	
+airbend	701.65	an airbent token ceases to exist	ok	
+airbend	701.65	airbend one's own permanent: cast again for two, later turns too	ok	
+airbend	701.65	a stolen permanent airbent: its owner casts it	ok	
+airbend	701.65	a commander airbent may go to the command zone	ok	
+airbend	701.65	a mutated creature airbent: its owner may cast each card	ok	
+airbend	701.65	an airbent card with bestow: two mana is its own cost	ok	
+airbend	701.65	Avatar's Wrath: all but one, no spells from elsewhere for the opponents	ok	
+airbend	701.65	Monk Gyatso answers a removal spell with an airbend	ok	
+discover	701.57	discover: the first nonland card of that mana value or less, cast or into the hand	ok	
+discover	701.57	discover: taken into the hand	ok	
+discover	701.57	discover finds nothing: all go to the bottom	ok	
+discover	701.57	Geological Appraiser from a discover was not cast from... it was cast, so it discovers again	ok	
+discover	701.57	discover and a split mana value: a card with X is X zero	ok	
+discover	701.57	discover a prototype card: the whole card's mana value counts	ok	
+discover	701.57	discover cards with bestow and disturb: the front as printed	ok	
+discover	701.57	Quintorius Kand: a spell discovered is cast from exile	ok	
+discover	701.57	Hit the Mother Lode: Treasures for the difference	ok	
+discover	701.57	Hurl into History: the mana value of the spell countered	ok	
+myriad	702.116	myriad: a tapped and attacking copy for each other opponent, exiled at end of combat	ok	
+myriad	702.116	myriad declined for one opponent	ok	
+myriad	702.116	myriad with one opponent makes nothing	ok	
+myriad	702.116	myriad when one opponent has left: only the others	ok	
+myriad	702.116	myriad tokens did not attack: their own myriad does nothing, their hits count	ok	
+mobilize	702.181	myriad and mobilize side by side keep their own end	ok	
+myriad	702.116	a myriad creature with Dress Down in answer: the trigger still copies, and the copies stay	ok	
+myriad	702.116	the myriad creature is gone before the trigger resolves: the copies are of what it was	ok	
+mobilize	702.181	mobilize: tokens tapped and attacking the same player or not, kept from the sacrifice by Zurgo	ok	
+mobilize	702.181	mobilize X counts as it resolves	ok	
+mobilize	702.181	mobilize X of nothing	ok	
+mobilize	702.181	Zurgo Stormrender's Warrior leaves while it attacks: a card	fault: "if it was attacking" was read after the creature had left	Zurgo Stormrender, Garna (V)
+squad	702.157	squad: as many copies as payments, and the copies make none	ok	
+squad	702.157	squad flickered: the new one was not paid for	ok	
+squad	702.157	squad leaves before its trigger resolves: the tokens copy it still	ok	
+squad	702.157	squad with Panharmonicon: twice as many	ok	
+squad	702.157	squad on a spell cast for nothing is paid all the same	ok	
+casualty	702.153	casualty: a creature of that power is sacrificed, the spell is copied	ok	
+casualty	702.153	casualty declined	ok	
+casualty	702.153	casualty offers nothing without the power	ok	
+casualty	702.153	casualty copies X	ok	
+casualty	702.153	casualty: the spell is countered, the copy stays	ok	
+casualty	702.153	Flawless Forgery copied by casualty: two cards from the graveyards	fault: the copied card was never cast	1 draft
+demonstrate	702.144	demonstrate: the caster copies, and an opponent does too	ok	
+demonstrate	702.144	demonstrate declined	ok	
+demonstrate	702.144	Creative Technique demonstrated: each player from their own library	ok	
+myriad	702.116	for each other opponent, Blade of Selves gives the same myriad	ok	
+myriad	702.116	Blade of Selves on a myriad creature: two triggers	ok	
+myriad	702.116	encore and myriad: the token for each opponent must attack that opponent, and its own myriad copies it	ok	
+cleave	702.148	cleave: without the words in brackets any nonland permanent	ok	
+cleave	702.148	not cleaved, only one's own	ok	
+cleave	702.148	a copy of a cleaved spell is cleaved	ok	
+cleave	702.148	Omniscience: not cleaved as well	ok	
+cleave	702.148	Lantern Flare cleaved asks for X, else it counts	ok	
+cleave	702.148	Snapcaster Mage gives flashback: no cleave with it	ok	
+spree	702.172	spree: only the modes that are paid	ok	
+spree	702.172	spree cast for nothing: the modes are paid for all the same	ok	
+spree	702.172	a copy of a spree spell has its modes	ok	
+spree	702.172	Rush of Dread: three halves of one opponent, four players	ok	
+spree	702.172	Final Showdown: abilities lost, then indestructible given, then all destroyed	ok	
+spree	702.172	Great Train Heist: the combat again, each hit a Treasure	ok	
+escalate	702.120	escalate: a cost for each mode beyond the first	ok	
+escalate	702.120	escalate with no mana to spare: one mode	ok	
+escalate	702.120	Collective Defiance with three modes	ok	
+emerge	702.119	emerge: less by the mana value of the creature	ok	
+emerge	702.119	emerge with a token of no mana value	ok	
+emerge	702.119	emerge countered: the creature stays sacrificed	ok	
+emerge	702.119	Adipose Offspring emerged: the toughness of what was sacrificed	ok	
+emerge	702.119	Adipose Offspring emerged and flickered: one token the second time	ok	
+emerge	702.119	Herigast: every creature spell has emerge for its mana cost	ok	
+emerge	702.119	Herigast and a creature card with X: X is zero with nothing said, the emerge cost has X	ok	
+emerge	702.119	Cresting Mosasaurus put onto the battlefield returns nothing	ok	
+mayhem	702.190	mayhem: cast from the graveyard the turn it was discarded	ok	
+mayhem	702.190	mayhem of a card milled or discarded another turn	ok	
+mayhem	702.190	mayhem, not later than the turn	ok	
+mayhem	702.190	mayhem on a land: played from the graveyard	fault: a land with mayhem was never playable, and a land played from a graveyard read as coming from the battlefield	1 draft; every trigger on where a land is played from
+mayhem	702.190	mayhem and Rest in Peace: exiled as discarded, no cast	ok	
+harmonize	702.180	harmonize: a creature tapped takes its power off	ok	
+harmonize	702.180	harmonize without a creature	ok	
+harmonize	702.180	harmonize countered: exiled	ok	
+harmonize	702.180	harmonize takes no more than the generic mana	ok	
+harmonize	702.180	harmonize with X	ok	
+harmonize	702.180	Glacial Dragonhunt harmonized: a nonland card discarded	ok	
+waterbend	701.67	waterbend: creatures and artifacts help, summoning sick too	ok	
+waterbend	701.67	Yue: a spell for nothing after a waterbend cost	ok	
+waterbend	701.67	Yue cannot tap herself for the waterbend, her own {T} is a cost	ok	
+ravenous	702.156	ravenous: counters for X, a card when X is five	ok	
+ravenous	702.156	ravenous with X of four: no card; Hardened Scales does not count	ok	
+ravenous	702.156	ravenous copied on the stack: X too	ok	
+ravenous	702.156	ravenous flickered: X is zero, it dies	ok	
+enlist	702.154	enlist: a creature that does not attack lends its power	ok	
+training	702.149	training: with a creature of greater power	ok	
+training	702.149	training alone or with an equal	ok	
+training	702.149	training: the greater creature is gone before it resolves, it trains all the same and exiles as it trained	fault: training did nothing once the greater creature was gone, and "trains" was read as "attacks"	5 with training (V), Savior of Ollenbock draft
+training	702.149	training countered: Savior of Ollenbock did not train	ok	
+training	702.149	Savior of Ollenbock: a counter from elsewhere is no training	ok	
+training	702.149	two trainings: Torens's Soldiers each train with Torens	ok	
+decayed	702.147	a decayed creature cannot block and is sacrificed at end of combat	ok	
+decayed	702.147	a decayed counter given by renew	fault: a decayed or exalted counter gave nothing	Rot-Curse Rakshasa, Emissary of Soulfire (V)
+for Mirrodin!	702.163	For Mirrodin!: the Rebel wears it	ok	
+for Mirrodin!	702.163	For Mirrodin! when the Equipment is gone: a Rebel all the same	ok	
+for Mirrodin!	702.163	For Mirrodin! flickered: another Rebel	ok	
+job select	702.182	Job select: a Hero who is a Wizard	ok	
+compleated	702.150	compleated: two life and two fewer loyalty	ok	
+compleated	702.150	compleated paid with mana: five loyalty	ok	
+compleated	702.150	compleated and Doubling Season: twice what is left	fault: in the turn a Saga with read ahead entered, chapters triggered at more counters than their number	9 in the corpus (V), 3 drafts
+compleated	702.150	compleated flickered: five again	ok	
+tiered	702.183	tiered: one mode and its cost	ok	
+tiered	702.183	tiered, only what can be paid	ok	
+tiered	702.183	tiered: Memnite with a counter tripled	ok	
+start your engines!	702.179	start your engines: speed one, once a turn, up to four	ok	
+exhaust	702.177	exhaust: once only, and again as a new object	ok	
+exhaust	702.177	Elvish Refueler: once more, only while no exhaust ability was activated this turn	ok	
+exhaust	702.177	Boom Scholar: other exhaust abilities cost two less	ok	
+exhaust	702.177	an exhaust ability copied	ok	
+power-up	702	power-up: less by its mana cost the turn it entered	ok	
+power-up	702	power-up the full cost later	ok	
+power-up	702	a token copy with power-up is new: the cost of its mana cost off	ok	
+freerunning	702.173	freerunning: after a hit by a commander	ok	
+freerunning	702.173	freerunning not open to a hit by another creature	ok	
+increment	702	increment: more mana than power or toughness	ok	
+increment	702	increment at two two needs three; a spell for nothing counts nothing	ok	
+increment	702	increment reads the creature as the trigger resolves	ok	
+increment	702	Ambitious Augmenter dies: the Fractal takes its counters	ok	
+firebending	702	firebending: mana until end of combat	ok	
+firebending	702	Firebending Student: X as the trigger resolves	ok	
+firebending	702	Fire Lord Azula copies what is cast while attacking	ok	
+paradigm	702	paradigm: exiled as it resolves, a copy each first main phase	ok	
+paradigm	702	paradigm countered: not exiled, nothing later	ok	
+paradigm	702	paradigm: the second of the name is exiled, one trigger for the first	ok	
+teamwork	702	teamwork: creatures of that total power tapped	ok	
+teamwork	702	teamwork without the power	ok	
+read ahead	702.155	read ahead: the chapters before are skipped	ok	
+read ahead	702.155	read ahead with two: chapter two alone	ok	
+read ahead	702.155	read ahead at two and Doubling Season: four counters are no chapter's number, nothing triggers and it is sacrificed	fault: in the turn a Saga with read ahead entered, chapters triggered at more counters than their number	9 in the corpus (V), 3 drafts
+read ahead	702.155	read ahead at one and Doubling Season: two counters, chapter two alone	fault: in the turn a Saga with read ahead entered, chapters triggered at more counters than their number	9 in the corpus (V), 3 drafts
+harness	701.64	The Mind Stone harnessed	ok	
+harness	701.64	The Mind Stone not harnessed does nothing	ok	
+exalted counters	122.1b	exalted counters: each is an instance of exalted	fault: a decayed or exalted counter gave nothing	Rot-Curse Rakshasa, Emissary of Soulfire (V)
+decayed	702.147	a decayed counter on a creature that has decayed: one sacrifice	fault: a decayed or exalted counter gave nothing	Rot-Curse Rakshasa, Emissary of Soulfire (V)
+two mechanics meeting	601.2b	mayhem and the escape of Underworld Breach: either way from the graveyard	ok	
+two mechanics meeting	601.2b	Uro under Underworld Breach: both escape costs are open, five cards for its own	fault: of two costs of one keyword only the first was offered	6 that give escape or blitz, 16 that give flashback (V)
+two mechanics meeting	601.2b	Uro cast by the escape of Underworld Breach has escaped	fault: of two costs of one keyword only the first was offered	6 that give escape or blitz, 16 that give flashback (V)
+two mechanics meeting	601.2b	Chainer: a creature cast from the graveyard for its dash cost	ok	
+two mechanics meeting	601.2b	Drannith Magistrate: no plotted, foretold or escaping spell of the opponents	ok	
+two mechanics meeting	601.2b	Vexing Bauble counters a plotted spell: into the graveyard	ok	
+two mechanics meeting	601.2b	Vexing Bauble lets a foretold spell be, whose foretell cost is mana	ok	
+two mechanics meeting	601.2b	Aven Interrupter plots a spell cast with flashback: its owner casts it for nothing later	ok	
+two mechanics meeting	601.2b	Aven Interrupter plots a commander: the command zone is the other choice	ok	
+two mechanics meeting	601.2b	Aven Interrupter on a bestowed creature: a creature card plotted	ok	
+two mechanics meeting	601.2b	Feather and harmonize both exile the spell: Feather's exile brings it back	fault: "exile that card instead" could not be applied before the exile of flashback or harmonize	7 in the corpus (V)
+two mechanics meeting	601.2b	Taigam: a cleaved spell rebounds, cast again without cleave	ok	
+two mechanics meeting	601.2b	Lier: flashback of a paradigm spell, the paradigm works all the same	fault: a paradigm spell cast with flashback was exiled for good	4 with paradigm (V), with 16 that give flashback
+two mechanics meeting	601.2b	Henzie: a creature with blitz of its own has two blitz costs	fault: of two costs of one keyword only the first was offered	6 that give escape or blitz, 16 that give flashback (V)
+two mechanics meeting	601.2b	Offspring under Panharmonicon: two small copies	ok	
+two mechanics meeting	601.2b	Feldon copies a creature card with offspring: nothing was paid	ok	
+two mechanics meeting	601.2b	Whip of Erebos and a creature that would come back: exiled instead	ok	
+two mechanics meeting	601.2b	Falkenrath Gorger: a Vampire discarded is cast for its madness	fault: a grant to cards "not on the battlefield" reached none, and madness for its mana cost had no cost	1 draft
+two mechanics meeting	601.2b	Damping Sphere raises what a bargain lowers	ok	
+two mechanics meeting	601.2b	Sundial of the Infinite: the turn ends with the end step triggers of blitz and encore undone	ok	
+two mechanics meeting	601.2b	Songcrafter Mage: a sorcery card has harmonize for its mana cost, less the power of the creature tapped	fault: a keyword given for a cost equal to the mana cost had none (harmonize, embalm, mayhem, madness, equip), and embalm given in a graveyard was not looked for there	2 in the corpus (V), 3 drafts
+two mechanics meeting	601.2b	Songcrafter Mage: the harmonize is gone on the next turn	ok	
+two mechanics meeting	601.2b	Cursecloth Wrappings: embalm for the mana cost, a token that is a Zombie larger by one	fault: a keyword given for a cost equal to the mana cost had none (harmonize, embalm, mayhem, madness, equip), and embalm given in a graveyard was not looked for there	2 in the corpus (V), 3 drafts
+two mechanics meeting	601.2b	Cursecloth Wrappings: a card with embalm of its own, either cost	fault: a keyword given for a cost equal to the mana cost had none (harmonize, embalm, mayhem, madness, equip), and embalm given in a graveyard was not looked for there	2 in the corpus (V), 3 drafts
+two mechanics meeting	601.2b	Green Goblin: a card discarded this turn has mayhem for its mana cost less two, one of before has not	fault: a keyword given for a cost equal to the mana cost had none (harmonize, embalm, mayhem, madness, equip), and embalm given in a graveyard was not looked for there	2 in the corpus (V), 3 drafts
+two mechanics meeting	601.2b	Bludgeon Brawl: a noncreature artifact is an Equipment, equip and bonus are its mana value	fault: a keyword given for a cost equal to the mana cost had none (harmonize, embalm, mayhem, madness, equip), and embalm given in a graveyard was not looked for there	2 in the corpus (V), 3 drafts
+crew and saddle	702.122, 702.171	played in vehicles.play	skipped	
+ward	702.21	played in ward.play	skipped	
+toxic	702.164	played in damage_counters.play, counters.play	skipped	
+station	702.184	played in vehicles.play, sneak_etc.play	skipped	
+ninjutsu and sneak	702.49, 702.190	played in sneak_etc.play	skipped	
+explore, connive, amass	701.44, 701.50, 701.47	played in explore.play, makers.play	skipped	
+incubate and investigate	701.53, 701.16	played in makers.play	skipped	
+proliferate	701.34	played in counters.play, sagas_walkers.play	skipped	
+goad	701.15	played in goad.play, evasion.play	skipped	

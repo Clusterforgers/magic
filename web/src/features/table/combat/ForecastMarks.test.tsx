@@ -120,6 +120,27 @@ describe('ForecastMarks', () => {
     expect(turned.root.querySelector('[data-slot="forecast-dealt-place"]')).toBeNull()
   })
 
+  it.each([
+    { damage: 2, dies: false, dealt: 3 },
+    { damage: 6, dies: true, dealt: 2 },
+  ])(
+    'has one line on a compact card on its side ($damage damage), so no badge lies on its stat box',
+    (outlook) => {
+      const { row, dealt } = mark(outlook, { tapped: true, compact: true })
+      expect(row?.children).toHaveLength(1)
+      expect(dealt).toBeNull()
+      expect(
+        mark({ ...outlook, damage: 0, dies: false }, { tapped: true, compact: true }).dealt,
+      ).not.toBeNull()
+    },
+  )
+
+  it('stands on a turned picture, which lies at the top of its box', () => {
+    expect(mark({ damage: 1, dies: false }, { tapped: true }).root.className).toContain(
+      'card-picture]]/card:top-0',
+    )
+  })
+
   it('joins the skull to the damage badge on a compact card on its side, which has no room for a third row', () => {
     const { damage, doomed } = mark({ damage: 6, dies: true, dealt: 2 }, { tapped: true, compact: true })
     expect(doomed).toBeNull()

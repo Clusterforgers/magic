@@ -81,6 +81,13 @@ describe('textParts', () => {
     expect(plainText(textParts('{look} Serra Angel.', words, coarse))).toBe(want)
   })
 
+  it.each([
+    [false, 'Shortcut: right-click it. Tap it.'],
+    [true, 'Shortcut: press and hold it, then press the three dots. Tap it.'],
+  ])('says the way to a card`s menu for a coarse pointer %s', (coarse, want) => {
+    expect(plainText(textParts('Shortcut: {menu}. Tap it.', words, coarse))).toBe(want)
+  })
+
   it('links a lexicon term', () => {
     expect(textParts('It waits on the [[stack]].', words, false)[1]).toEqual({ kind: 'term', text: 'stack' })
   })

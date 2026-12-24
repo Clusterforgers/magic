@@ -54,4 +54,12 @@ player: PlayerId,
 /**
  * The Ring level that gives it.
  */
-level: number, } } | { "R114Sticker": StickerAt };
+level: number, } } | { "Mp6Counter": { 
+/**
+ * Whether the counters are decayed counters, and not exalted ones.
+ */
+decayed: boolean, 
+/**
+ * The place of the counter among those of its kind.
+ */
+nth: number, } } | { "R114Sticker": StickerAt };

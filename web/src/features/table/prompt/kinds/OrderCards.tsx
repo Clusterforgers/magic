@@ -50,13 +50,19 @@ function OrderRow({ id, object, label, place, count, size, onMove }: OrderRowPro
         {place === 0 ? <span className="text-muted-foreground"> (first)</span> : null}
         {place === count - 1 && count > 1 ? <span className="text-muted-foreground"> (last)</span> : null}
       </span>
-      <span onPointerEnter={preview.onPointerEnter} onPointerLeave={preview.onPointerLeave}>
+      {/* A tap reads the card, as a finger has no hover. */}
+      <span
+        onClick={preview.onClick}
+        onPointerEnter={preview.onPointerEnter}
+        onPointerLeave={preview.onPointerLeave}
+      >
         <PromptPicture object={object} size={size} />
       </span>
-      <span className="flex shrink-0 gap-1">
+      <span className="flex shrink-0 gap-1 pointer-coarse:w-full">
         <Button
           size="icon-xs"
           variant="outline"
+          className="pointer-coarse:h-11 pointer-coarse:min-w-0 pointer-coarse:flex-1"
           data-card={id}
           data-move="up"
           aria-label={`Move ${label} up`}
@@ -70,6 +76,7 @@ function OrderRow({ id, object, label, place, count, size, onMove }: OrderRowPro
         <Button
           size="icon-xs"
           variant="outline"
+          className="pointer-coarse:h-11 pointer-coarse:min-w-0 pointer-coarse:flex-1"
           data-card={id}
           data-move="down"
           aria-label={`Move ${label} down`}

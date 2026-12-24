@@ -108,7 +108,8 @@ use mtg_cli::translate::ctx::World;
 #[case::the_third_counter_one_at_a_time(1, 3, 5)]
 #[case::two_is_not_the_third(1, 2, 0)]
 #[case::three_at_once_is_a_total_of_three(3, 1, 5)]
-#[case::steps_over_three(2, 2, 0)]
+#[case::steps_over_three(2, 2, 5)]
+#[case::past_three_already(3, 2, 5)]
 fn the_nth_counter_is_the_total_on_the_object(
     #[case] per_step: u32,
     #[case] steps: usize,

@@ -3,6 +3,15 @@
   "plugins": ["react", "typescript", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    // Only how a hot reload keeps state in development: small helpers stay beside the component they belong to.
+    "react/only-export-components": "off",
+    // The rules below hold code to what the React Compiler can rewrite. This app is built without it, and measures the
+    // table in layout effects and keeps the last layout in refs on purpose, which these rules cannot tell from a fault.
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "react/purity": "off",
+    "react/globals": "off",
+    "react/immutability": "off",
+    "react/preserve-manual-memoization": "off"
   }
 }

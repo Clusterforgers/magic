@@ -1911,17 +1911,17 @@ impl<'a> Scope<'a> {
         {
             return took.clone();
         }
-        let refs: Vec<ObjectRef> = if picked.is_empty() {
-            shots
-                .iter()
-                .map(|shot| ObjectRef {
-                    id: shot.id,
-                    counter: shot.counter,
-                })
-                .collect()
-        } else {
-            picked.into_iter().filter_map(named).collect()
-        };
+        // A copy names what left its zone by the shots alone (`Choices::forget_cost_picks`).
+        let left: Vec<ObjectRef> = shots
+            .iter()
+            .filter(|shot| !picked.contains(&shot.id))
+            .map(|shot| ObjectRef {
+                id: shot.id,
+                counter: shot.counter,
+            })
+            .collect();
+        let mut refs: Vec<ObjectRef> = picked.into_iter().filter_map(named).collect();
+        refs.extend(left);
         refs.into_iter().map(Target::Object).collect()
     }
 
@@ -3882,6 +3882,10 @@ impl<'a> Scope<'a> {
         ]);
         let mut total = 0i64;
         for object in self.matching(&mine)? {
+            // A God is judged before it is on the battlefield: its own mana cost does not count (Thassa rulings).
+            if self.state.mp6_judged == Some(object.id) {
+                continue;
+            }
             let cost = self
                 .seen(object)
                 .and_then(|seen| seen.card)

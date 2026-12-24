@@ -1,0 +1,205 @@
+=== a clone of a crewed Vehicle is a Vehicle that is no creature
+players 4
+bf 0 Smuggler's Copter; Memnite; Island*4
+hand 0 Clone
+do
+act Smuggler's Copter
+settle
+is Smuggler's Copter Creature
+cast Clone
+settle
+cards Smuggler's Copter
+settle
+count 0 Smuggler's Copter 2
+is Smuggler's Copter~1 Creature
+isnt Smuggler's Copter~2 Creature
+=== a crewed Vehicle flickered is no creature
+players 4
+bf 0 Smuggler's Copter; Memnite; Plains*3
+hand 0 Cloudshift
+do
+act Smuggler's Copter
+settle
+cast Cloudshift > Smuggler's Copter
+settle
+isnt Smuggler's Copter Creature
+=== station and proliferate: a charge counter more
+players 4
+bf 0 Wedgelight Rammer; Grizzly Bears; Karn's Bastion; Island*4
+do
+act Wedgelight Rammer
+settle
+on Wedgelight Rammer charge 2
+act Karn's Bastion
+settle
+cards Wedgelight Rammer
+settle
+on Wedgelight Rammer charge 3
+=== station under Doubling Season: twice the power
+players 4
+bf 0 Wedgelight Rammer; Grizzly Bears; Doubling Season
+do
+act Wedgelight Rammer
+settle
+on Wedgelight Rammer charge 4
+=== station: the creature tapped died in answer, its last power counts
+players 4
+bf 0 Wedgelight Rammer; Grizzly Bears !p1
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+act Wedgelight Rammer
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+on Wedgelight Rammer charge 3
+=== the station ability copied: twice the counters, from the creature the original tapped
+players 4
+bf 0 Wedgelight Rammer; Grizzly Bears; Strionic Resonator; Lithoform Engine; Island*2
+do
+act Wedgelight Rammer
+act Lithoform Engine
+target ability of Wedgelight Rammer
+settle
+on Wedgelight Rammer charge 4
+=== a ward trigger copied: paid twice or countered
+players 4
+bf 0 Adrix and Nev, Twincasters; Strionic Resonator; Island*2
+bf 1 Mountain*3
+hand 1 Lightning Bolt
+do
+until 2.Main1
+cast Lightning Bolt > Adrix and Nev, Twincasters
+pass
+pass
+pass
+act Strionic Resonator
+target ability of Adrix and Nev, Twincasters
+settle
+y
+settle
+n
+settle
+count 0 Adrix and Nev, Twincasters 1
+zone gy 1 Lightning Bolt
+=== a copy of a spell turned on a creature with ward: the copy is countered, the spell not
+players 4
+bf 0 Adrix and Nev, Twincasters; Memnite
+bf 1 Mountain*4
+hand 1 Lightning Bolt; Reverberate
+do
+until 2.Main1
+cast Lightning Bolt > Memnite
+cast Reverberate > stack:Lightning Bolt
+settle
+y
+target Adrix and Nev, Twincasters
+settle
+n
+settle
+count 0 Memnite 0
+count 0 Adrix and Nev, Twincasters 1
+=== explore and Rest in Peace: the card put into the graveyard is exiled, the counter stays
+players 4
+bf 0 Forest*3; Rest in Peace
+hand 0 Jadelight Ranger
+lib 0 Memnite; Ornithopter; Forest*3
+do
+cast Jadelight Ranger
+settle
+cards Memnite
+cards Ornithopter
+settle
+zone exile Memnite; Ornithopter
+pt Jadelight Ranger 4/3
+=== explore under Panharmonicon: four explorations, one trigger for each
+players 4
+bf 0 Forest*3; Panharmonicon; Merfolk Cave-Diver
+hand 0 Jadelight Ranger
+lib 0 Forest*8
+do
+cast Jadelight Ranger
+settle
+pt Merfolk Cave-Diver 6/4
+size hand 0 4
+=== Widespread Brutality under Doubling Season: two Armies, one has the counters and deals the damage
+players 4
+bf 0 Mountain*3; Swamp*3; Doubling Season
+bf 1 Colossal Dreadmaw; Giant Spider
+hand 0 Widespread Brutality
+do
+cast Widespread Brutality
+settle
+cards Zombie Army~1
+settle
+count 0 Zombie Army 1
+pt Zombie Army 4/4
+count 1 Giant Spider 0
+count 1 Colossal Dreadmaw 1
+=== Barad-dur: an Army of Orcs becomes a Zombie too
+players 4
+bf 0 Barad-dûr; Swamp*5; Island*2; Goblin Bombardment; Memnite
+hand 0 Lazotep Plating
+do
+act Goblin Bombardment
+target p1
+settle
+act Barad-dûr#1
+num 2
+settle
+pt Orc Army 2/2
+cast Lazotep Plating
+settle
+pt Orc Army 3/3
+is Orc Army Zombie
+is Orc Army Orc
+=== incubate twice under Doubling Season
+players 4
+bf 0 Glissa, Herald of Predation; Doubling Season
+do
+until Begin
+settle
+mode 0
+settle
+count 0 Incubator 4
+on Incubator~4 +1/+1 4
+=== Brimaz: the mana value of a spell with X counts X
+players 4
+bf 0 Brimaz, Blight of Oreskos; Forest*3; Plains*3
+hand 0 Venerated Rotpriest; Progenitor Exarch
+do
+cast Venerated Rotpriest
+settle
+count 0 Incubator 1
+cast Progenitor Exarch
+num 1
+settle
+count 0 Incubator 3
+=== connive: three cards for three attackers, the counters at once under Doubling Season
+players 4
+bf 0 Raffine, Scheming Seer; Memnite; Ornithopter; Doubling Season
+hand 0 Grizzly Bears; Giant Spider; Forest
+lib 0 Forest*9
+do
+until Att
+attack Raffine, Scheming Seer>1; Memnite>1; Ornithopter>2
+target Memnite
+settle
+cards Grizzly Bears; Giant Spider; Forest
+settle
+on Memnite +1/+1 4
+=== Vraska compleated: with life two loyalty less, and proliferate gives her one
+players 4
+bf 0 Swamp*5
+hand 0 Vraska, Betrayal's Sting
+lib 0 Forest*3
+do
+cast Vraska, Betrayal's Sting
+settle
+on Vraska, Betrayal's Sting loyalty 4
+act Vraska, Betrayal's Sting
+settle
+cards Vraska, Betrayal's Sting
+settle
+on Vraska, Betrayal's Sting loyalty 5
+life 0 17

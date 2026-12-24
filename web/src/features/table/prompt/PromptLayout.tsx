@@ -43,6 +43,7 @@ import { HomeSlotsContext, useDecisionHome } from './useDecisionHome'
 import { PickOnBoardContext, usePickOnBoardHost } from './pickOnBoard'
 import { PickOnBoardButton } from './PickOnBoardButton'
 import { SymbolText } from '../SymbolText'
+import { useDockStand } from '../dockNotch'
 
 /** The coach's anchors of a decision's home: its question and its primary answer. */
 const QUESTION = anchor('ask.question')
@@ -130,7 +131,7 @@ function Sentence({
       data-slot="prompt-sentence"
       data-open={open || undefined}
       data-quiet={quiet || undefined}
-      className={cn('flex min-w-0 items-start gap-1', quiet && 'sr-only')}
+      className={cn('relative flex min-w-0 items-start gap-1', quiet && 'sr-only')}
     >
       <LiveText
         coach={coach}
@@ -156,7 +157,11 @@ function Sentence({
           aria-controls={id}
           aria-label={open ? 'Show less' : 'Show the whole sentence'}
           onClick={() => setOpen((was) => !was)}
-          className="-my-0.5 shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className={cn(
+            '-my-0.5 shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
+            // Under a finger the whole sentence opens it; a quote beside it takes its own presses.
+            aside === null && 'pointer-coarse:before:absolute pointer-coarse:before:inset-0',
+          )}
         >
           {open ? (
             <ChevronUp aria-hidden="true" className="size-4" />
@@ -240,8 +245,8 @@ function choicesAt(name: string, home: Home | null, inline: boolean, folded: boo
 
 /**
  * The window a list stands in where its home has no room for it (the dock, a phone's bar): anchored over the dock, a
- * bottom sheet on a phone. Its foot holds the question (the answers stay in the home, one set), and View table (V) shows
- * the table through it and the window again.
+ * bottom sheet on a phone. Beside the dock its foot repeats the question (the answers stay in the home, one set), and
+ * View table (V) shows the table through it and the window again.
  */
 function DecisionWindow({
   children,
@@ -256,6 +261,10 @@ function DecisionWindow({
 }) {
   const { id } = usePrompt()
   const [peek, setPeek] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  // In a low window the dock's body grows over the foot of the boards: the window stands on it or beside it, never under it.
+  const stand = useDockStand(box, home !== 'bar')
+  const beside = stand.right > 0
   usePromptKeys({ v: () => setPeek((was) => !was) })
   // Escape hides the window before it cancels: after a preview and a search, before the prompt's Cancel (`undo.ts`).
   useEffect(() => {
@@ -270,31 +279,53 @@ function DecisionWindow({
   }, [peek])
   return (
     <div
+      ref={box}
       data-slot="decision-window"
+      style={
+        stand.bottom > 0
+          ? { marginBottom: stand.bottom, maxHeight: `calc(100% - ${stand.bottom}px)` }
+          : beside
+            ? { marginRight: stand.right, width: `min(36rem, calc(100% - ${stand.right}px))` }
+            : undefined
+      }
+      data-beside={beside || undefined}
       data-decision={name}
       data-decision-id={id}
       data-home={home}
       data-peek={peek || undefined}
       className={cn(
-        'plaque flex max-h-full flex-col gap-2 overflow-hidden rounded-xl border-2 border-brass p-3 shadow-e3',
+        'plaque flex max-h-full gap-2 overflow-hidden rounded-xl border-2 border-brass p-3 shadow-e3',
+        // Beside the dock height is what is short: View table stands at the side of the choices.
+        beside ? 'flex-row' : 'flex-col',
         home === 'bar' ? 'w-full self-end rounded-b-none' : 'ms-auto w-[min(36rem,100%)] self-end',
       )}
     >
       <div
         data-slot="prompt-choices"
-        className={cn('fade-scroll grid min-h-0 content-start gap-2 overflow-y-auto', peek && 'invisible')}
+        className={cn(
+          'fade-scroll grid min-h-0 content-start gap-2 overflow-y-auto',
+          beside && 'min-w-0 flex-1',
+          peek && 'invisible',
+        )}
       >
         {children}
       </div>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div
+        className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', beside && 'max-w-32 shrink-0 self-end')}
+      >
         <AskedQuote where="window" />
-        <p data-slot="window-question" aria-hidden="true" className="min-w-0 flex-1 text-sm font-semibold">
-          {text}
-        </p>
+        {/* A phone's bar says the question right under the window; beside a dock the window says it too, unless it is so
+            low (a phone on its side) that those lines would take the room of the choices. */}
+        {home === 'bar' || beside ? null : (
+          <p data-slot="window-question" aria-hidden="true" className="min-w-0 flex-1 text-sm font-semibold">
+            {text}
+          </p>
+        )}
         <Button
           variant="ghost"
           size="sm"
           data-slot="view-table"
+          className="ms-auto"
           aria-pressed={peek}
           aria-keyshortcuts="V"
           onClick={() => setPeek((was) => !was)}

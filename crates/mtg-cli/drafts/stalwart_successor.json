@@ -11,7 +11,12 @@
         {
           "Triggered": {
             "when": {
-              "CountersPut": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+              "Batch": {
+                "CountersPut": {
+                  "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                  "each": true
+                }
+              }
             },
             "if": {
               "AtTrigger": {

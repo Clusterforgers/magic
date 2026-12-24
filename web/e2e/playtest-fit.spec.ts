@@ -134,7 +134,7 @@ test.describe('the duel table', () => {
       return {
         words,
         end: range.getBoundingClientRect().right,
-        edge: pill.getBoundingClientRect().right - 12,
+        edge: pill.getBoundingClientRect().right - parseFloat(getComputedStyle(pill).paddingRight) + 0.5,
       }
     })
     expect(room).not.toBeNull()

@@ -768,8 +768,7 @@ fn moving(state: &GameState, event: &Event) -> Option<(ObjectId, Zone, Zone)> {
     }
 }
 
-/// Whether the effect applies before the others: how its own object enters, turns face up, transforms or untaps ("enters as
-/// a copy" goes before every other effect on what enters, CR 616.1c), and what a resolving spell does with itself
+/// Whether the effect applies before the others: how its own object enters, turns face up, transforms or untaps, and what a resolving spell does with itself
 /// (CR 614.15). Damage, counters, a destruction or a move of its own object is an event like any other, and the affected
 /// player orders the effects on it (CR 616.1).
 fn is_self(when: &ReplaceWhen) -> bool {
@@ -990,22 +989,20 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
     }
 }
 
-/// The effects one of which applies next: the self-replacements, then those that change who controls what enters, then all
-/// (CR 616.1a, 616.1b).
+/// The effects one of which applies next: those that change who controls what enters, then those that make it a copy, then
+/// those of its own object (`is_self`), then all (CR 616.1b, 616.1c, 614.15).
 fn foremost(candidates: &[Candidate]) -> Vec<&Candidate> {
-    let selfs: Vec<&Candidate> = candidates.iter().filter(|c| c.is_self).collect();
-    if !selfs.is_empty() {
-        return selfs;
-    }
-    let control: Vec<&Candidate> = candidates
+    let ranks: [fn(&Candidate) -> bool; 4] = [
+        |c| matches!(c.action, Action::Replace(ReplaceBy::UnderChosenOpponent)),
+        |c| matches!(c.action, Action::Replace(ReplaceBy::UnderYourControl)),
+        |c| matches!(c.action, Action::Replace(ReplaceBy::AsCopy { .. })),
+        |c| c.is_self,
+    ];
+    ranks
         .iter()
-        .filter(|c| matches!(c.action, Action::Replace(ReplaceBy::UnderYourControl)))
-        .collect();
-    if control.is_empty() {
-        candidates.iter().collect()
-    } else {
-        control
-    }
+        .map(|rank| candidates.iter().filter(|c| rank(c)).collect::<Vec<_>>())
+        .find(|pool| !pool.is_empty())
+        .unwrap_or_else(|| candidates.iter().collect())
 }
 
 /// Whether the effect changes a part of the entering of its own: entering tapped or untapped, a choice made as it
@@ -1366,6 +1363,15 @@ impl Pass<'_> {
                 // A permanent that enters is judged as the permanent it becomes (CR 614.12): it is still in the zone it
                 // comes from, which "a permanent you control" does not name.
                 Some(reference) if self.entering_controller(object.id).is_some() => {
+                    let judged = self.mp6_as_entered(object.id);
+                    let scope = &Scope {
+                        state: judged.as_ref().unwrap_or(self.state),
+                        ..scope.clone()
+                    };
+                    let reference = scope
+                        .state
+                        .object(object.id)
+                        .map_or(reference, GameObject::reference);
                     let on_battlefield = Pred::In(ZoneKind::Battlefield);
                     let entered = Selector(
                         selector
@@ -1682,12 +1688,25 @@ impl Pass<'_> {
             )
             | (ReplaceWhen::BecomesAttached { what }, Unit::Attach { object })
             | (ReplaceWhen::R6603Transforms { what }, Unit::Transform { object, .. })
-            | (ReplaceWhen::R115UntapStep { what }, Unit::R115Untap { object })
-            | (ReplaceWhen::Enters { what }, Unit::Enter { object, .. }) => {
+            | (ReplaceWhen::R115UntapStep { what }, Unit::R115Untap { object }) => {
                 let Some(reference) = self.reference(*object) else {
                     return Ok(false);
                 };
                 scope.selects(what, reference)?
+            }
+            (
+                ReplaceWhen::Enters { what },
+                Unit::Enter {
+                    object: entered, ..
+                },
+            ) => {
+                let Some(reference) = self.reference(*entered) else {
+                    return Ok(false);
+                };
+                match self.mp6_selects_entered((controller, object), bound, what, *entered)? {
+                    Some(selected) => selected,
+                    None => scope.selects(what, reference)?,
+                }
             }
             (ReplaceWhen::ZoneChange { .. }, Unit::Enter { object, .. }) => {
                 self.bars_entering(&scope, when, *object)?
@@ -1760,6 +1779,7 @@ impl Pass<'_> {
                 Origin::Ability(source.address)
             };
             if matches!(when, ReplaceWhen::R6603Transforms { .. }) != into
+                || mp6_entering::mp6_own_group(source.object.id, when, &unit)
                 || slot.applied.contains(&origin)
                 || found.iter().any(|c| c.origin == origin)
                 || !applies_to(by, &unit)
@@ -1818,17 +1838,16 @@ impl Pass<'_> {
         // The card that enters is not in play yet: the effects it prints about its own entering work from wherever it is.
         // A card put onto the battlefield face down has no abilities as it enters (CR 708.2), so what it prints about its
         // own entering does not apply.
-        if let Unit::Enter { object, .. } = &unit
+        if let Unit::Enter { object, controller } = &unit
             && let Some(card) = self.state.object(*object)
             && (card.zone() != Zone::Battlefield || self.r109_is_entering_token(*object))
             && !enters_face_down(&slot.item)
         {
-            let controller = controller_of_object(self.state, card);
             for (address, rules, copied) in self.own_abilities(*object) {
                 let own = Source {
                     address,
                     ability: rules,
-                    controller,
+                    controller: *controller,
                     object: card.reference(),
                     copied,
                 };
@@ -1866,18 +1885,32 @@ impl Pass<'_> {
     /// The rules about a move that are no abilities: the exile of a spell that leaves the stack, buyback, an
     /// Adventure, rebound and the death shields.
     fn move_rule_candidates(&self, slot: &Slot) -> Vec<Candidate> {
+        // "Then exile this spell" of paradigm is the last instruction of the spell and no replacement: no move is left for
+        // flashback or a permission to exile it from.
+        if let Some(paradigm) = self.paradigm_candidate(slot) {
+            return vec![paradigm];
+        }
+        // "Exile that card instead of putting it into your graveyard as it resolves" may be applied before the exile of
+        // flashback: the player orders them (CR 616.1). Beside any other effect the exile of flashback goes first, the
+        // result being the same.
+        let instead = self.r6503_resolves_instead(slot);
+        let from_stack = self
+            .exile_from_stack_candidate(slot)
+            .map(|exile| Candidate {
+                is_self: instead.is_empty(),
+                ..exile
+            });
         [
-            self.exile_from_stack_candidate(slot),
+            from_stack,
             self.buyback_candidate(slot),
             self.adventure_candidate(slot),
             self.rebound_candidate(slot),
-            self.paradigm_candidate(slot),
             self.finality_candidate(slot),
         ]
         .into_iter()
         .flatten()
         .chain(self.c7_untap_dies(slot))
-        .chain(self.r6503_resolves_instead(slot))
+        .chain(instead)
         .collect()
     }
 
@@ -3743,7 +3776,7 @@ impl Pass<'_> {
         self.out_of_library_batches(&gone);
     }
 
-    /// Drops the `Entered` event of `object` when nothing in the batch still puts it onto the battlefield (a replacement
+    /// Drops the `Entered` event of `object`, the copy it would enter as and the counters it would enter with when nothing in the batch still puts it onto the battlefield (a replacement
     /// sent it elsewhere).
     pub(super) fn drop_stray_entered(&mut self, object: ObjectId) {
         let arrives = self.slots.iter().any(|slot| {
@@ -3753,8 +3786,13 @@ impl Pass<'_> {
             )
         });
         if !arrives {
-            self.slots.retain(|slot| {
-                !matches!(&slot.item, Item::One(Event::Entered { object: o, .. }) if *o == object)
+            self.slots.retain(|slot| match &slot.item {
+                Item::One(Event::Entered { object: o, .. }) => *o != object,
+                Item::One(Event::BecameCopy(copy)) => copy.object != object,
+                Item::One(Event::CountersChanged(counters)) => {
+                    !matches!(counters.on, Target::Object(on) if on.id == object)
+                }
+                _ => true,
             });
         }
     }
@@ -4143,7 +4181,7 @@ impl Pass<'_> {
     /// has the copied values from the start (CR 614.12a), so the effects they print about entering, and those their
     /// keywords add (vanishing, devour), apply in place of its own.
     fn own_abilities(&self, object: ObjectId) -> Vec<(AbilityRef, Arc<Ability>, bool)> {
-        match self.entering_copy(object) {
+        let own: Vec<(AbilityRef, Arc<Ability>, bool)> = match self.entering_copy(object) {
             Some(copy) => crate::ability_reader::printed_rules(&copy.definition)
                 .enumerate()
                 .flat_map(|(index, rules)| {
@@ -4164,7 +4202,9 @@ impl Pass<'_> {
                 .into_iter()
                 .map(|(address, rules)| (address, rules, false))
                 .collect(),
-        }
+        };
+        // Blood Moon and Humility take the abilities of what enters away before they apply (CR 614.12).
+        self.mp6_kept(object, own)
     }
 
     /// The copy the batch makes `object` as it enters, once the replacement that chose it has applied.
@@ -4177,6 +4217,10 @@ impl Pass<'_> {
 
     /// Puts the copy right after the entering at `at`, so the effects of the copied values apply to its entering.
     fn begin_copy(&mut self, at: usize, copy: BecameCopy, applied: &[Origin]) {
+        // Of two copy effects on one entering the one applied last says what it is.
+        self.slots.retain(|slot| {
+            !matches!(&slot.item, Item::One(Event::BecameCopy(earlier)) if earlier.object == copy.object)
+        });
         let mut inherited = applied.to_vec();
         inherited.dedup();
         let (object, definition) = (copy.object, copy.definition.clone());
@@ -5016,6 +5060,7 @@ mod ep21_plus;
 mod ep28_under;
 mod mp3_draw_limit;
 mod mp3_kept_out;
+mod mp6_entering;
 mod r111_names;
 mod r4702_names;
 mod r6f_redirect;

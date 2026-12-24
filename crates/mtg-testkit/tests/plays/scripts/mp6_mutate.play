@@ -1,0 +1,450 @@
+=== mutate on top: the new name and size with the abilities from under it, no enters trigger, the damage stays, no summoning sickness
+players 4
+bf 0 Forest*8; Ravenous Chupacabra !d1
+bf 1 Memnite
+hand 0 Migratory Greathorn
+lib 0 Forest*20
+do
+cast Migratory Greathorn
+opt 1
+target Ravenous Chupacabra
+settle
+y
+settle
+cards Forest
+settle
+pt Migratory Greathorn 3/4
+damaged Migratory Greathorn 1
+count 0 Ravenous Chupacabra 0
+count 1 Memnite 1
+until Att
+attack Migratory Greathorn>1
+=== mutate under: the target's name and size stay, the trigger from under it happens
+players 4
+bf 0 Forest*8; Colossal Dreadmaw
+hand 0 Migratory Greathorn
+lib 0 Forest*20
+do
+cast Migratory Greathorn
+opt 1
+target Colossal Dreadmaw
+settle
+n
+settle
+cards Forest
+settle
+pt Colossal Dreadmaw 6/6
+taps 0 4
+=== a Human is no target, nor another player's creature
+players 4
+bf 0 Forest*8; Dragon Hunter; Grizzly Bears
+bf 1 Colossal Dreadmaw
+hand 0 Gemrazer
+do
+cast Gemrazer
+opt 1
+refuse target Dragon Hunter
+refuse target Colossal Dreadmaw
+target Grizzly Bears
+=== the target gone in response: a creature that did not mutate
+players 4
+bf 0 Forest*8; Grizzly Bears
+bf 1 Swamp*3; Memnite
+hand 0 Migratory Greathorn
+hand 1 Murder
+lib 0 Forest*20
+do
+cast Migratory Greathorn
+opt 1
+target Grizzly Bears
+pass
+cast Murder > Grizzly Bears
+settle
+count 0 Migratory Greathorn 1
+pt Migratory Greathorn 3/4
+size hand 0 0
+=== the two cards leave together, each to its owner's graveyard, one dies trigger for the one creature
+players 4
+bf 0 Forest*8; Solemn Simulacrum
+bf 1 Swamp*3
+hand 0 Gemrazer
+hand 1 Murder
+lib 0 Forest*20
+do
+cast Gemrazer
+opt 1
+target Solemn Simulacrum
+settle
+y
+settle
+pass
+cast Murder > Gemrazer
+settle
+y
+settle
+zone gy 0 Gemrazer; Solemn Simulacrum
+size hand 0 1
+=== a merged permanent flickered: two creatures come back, neither mutated
+players 4
+bf 0 Forest*8; Plains; Grizzly Bears
+hand 0 Migratory Greathorn; Cloudshift
+lib 0 Forest*20
+do
+cast Migratory Greathorn
+opt 1
+target Grizzly Bears
+settle
+y
+settle
+cards Forest
+settle
+cast Cloudshift > Migratory Greathorn
+settle
+count 0 Migratory Greathorn 1
+count 0 Grizzly Bears 1
+=== a token under the card: returned to the hand the card alone goes
+players 4
+bf 0 Forest*8; Island*8; Grizzly Bears
+hand 0 Migratory Greathorn; Cackling Counterpart; Venser, Shaper Savant
+lib 0 Forest*20
+do
+cast Cackling Counterpart > Grizzly Bears
+settle
+cast Migratory Greathorn
+opt 1
+target Grizzly Bears~2
+settle
+y
+settle
+cards Forest
+settle
+cast Venser, Shaper Savant
+settle
+target Migratory Greathorn
+settle
+zone hand 0 Migratory Greathorn
+count 0 Grizzly Bears 1
+=== a copy of a mutated creature has its abilities and never mutated
+players 4
+bf 0 Mountain*8; Island*8; Grizzly Bears
+hand 0 Porcuparrot; Cackling Counterpart; Dreamtail Heron
+lib 0 Forest*20
+do
+cast Porcuparrot
+opt 1
+target Grizzly Bears
+settle
+y
+settle
+cast Dreamtail Heron
+opt 1
+target Porcuparrot
+settle
+y
+settle
+size hand 0 2
+cast Cackling Counterpart > Dreamtail Heron
+settle
+act Dreamtail Heron~1 > p1
+settle
+life 1 18
+pt Dreamtail Heron~2 3/4
+=== mutate three times: the count is of times, each trigger from above and under
+players 4
+bf 0 Forest*8; Mountain*8; Memnite
+hand 0 Glowstone Recluse; Porcuparrot; Glowstone Recluse
+lib 0 Forest*20
+do
+cast Glowstone Recluse
+opt 1
+target Memnite
+settle
+y
+settle
+pt Glowstone Recluse 4/5
+cast Glowstone Recluse
+opt 1
+target Glowstone Recluse
+settle
+y
+settle
+pt Glowstone Recluse 8/9
+cast Porcuparrot
+opt 1
+target Glowstone Recluse
+settle
+n
+settle
+pt Glowstone Recluse 12/13
+act Glowstone Recluse > p1
+settle
+life 1 17
+=== a commander mutated onto a creature: it dies and goes to the command zone alone, its damage is commander damage
+players 4
+commander
+bf 0 Forest*8; Swamp*4; Island*4; Grizzly Bears
+bf 1 Swamp*3
+hand 1 Murder
+cmd 0 Otrimi, the Ever-Playful
+do
+cast Otrimi, the Ever-Playful
+opt 1
+target Grizzly Bears
+settle
+n
+settle
+taps 0 4
+until 2.Main1
+cast Murder > Grizzly Bears
+settle
+y
+settle
+zone gy 0 Grizzly Bears
+zone cmd 0 Otrimi, the Ever-Playful
+=== a commander under another creature deals commander damage as one permanent
+players 2
+commander
+life 1 40
+bf 0 Forest*8; Swamp*4; Island*4; Colossal Dreadmaw
+cmd 0 Otrimi, the Ever-Playful
+do
+cast Otrimi, the Ever-Playful
+opt 1
+target Colossal Dreadmaw
+settle
+n
+settle
+until Att
+attack Colossal Dreadmaw>1
+until 3.Att
+attack Colossal Dreadmaw>1
+until 5.Att
+attack Colossal Dreadmaw>1
+until 7.Att
+attack Colossal Dreadmaw>1
+until Main2
+=== Brokkos from the graveyard for its mutate cost only
+players 4
+bf 0 Forest*8; Swamp*4; Island*4; Grizzly Bears
+gy 0 Brokkos, Apex of Forever
+do
+cast gy:Brokkos, Apex of Forever
+target Grizzly Bears
+settle
+y
+settle
+pt Brokkos, Apex of Forever 6/6
+taps 0 5
+=== Brokkos in the graveyard with no creature to mutate onto
+players 4
+bf 0 Forest*8; Swamp*4; Island*4; Dragon Hunter
+gy 0 Brokkos, Apex of Forever
+do
+cannot gy:Brokkos, Apex of Forever
+=== Illuna: a card of nonland is put onto the battlefield or into the hand
+players 4
+bf 0 Forest*8; Island*4; Grizzly Bears
+hand 0 Illuna, Apex of Wishes
+lib 0 Forest; Counterspell; Colossal Dreadmaw; Forest*9
+do
+cast Illuna, Apex of Wishes
+target Grizzly Bears
+settle
+y
+settle
+opt 0
+settle
+count 0 Colossal Dreadmaw 1
+zone exile Forest; Counterspell
+=== Auspicious Starrix counts how often it mutated, a land and a creature are permanent cards
+players 4
+bf 0 Forest*12; Grizzly Bears
+hand 0 Auspicious Starrix
+lib 0 Counterspell; Memnite; Island*9
+do
+cast Auspicious Starrix
+opt 1
+target Grizzly Bears
+settle
+y
+settle
+count 0 Memnite 1
+zone exile Counterspell
+=== a stolen creature one owns is a target, and stays with the player who controls it
+players 4
+bf 0 Forest*8; Grizzly Bears
+bf 1 Island*8
+hand 0 Gemrazer
+hand 1 Control Magic
+do
+until 2.Main1
+cast Control Magic > Grizzly Bears
+settle
+until 5.Main1
+cast Gemrazer
+opt 1
+target Grizzly Bears
+settle
+y
+settle
+count 1 Gemrazer 1
+=== Humility: mutate happens and nothing triggers
+players 4
+bf 0 Forest*8; Humility; Memnite
+bf 1 Smuggler's Copter
+hand 0 Gemrazer
+do
+cast Gemrazer
+opt 1
+target Memnite
+settle
+y
+settle
+pt Gemrazer 1/1
+count 1 Smuggler's Copter 1
+=== mutated under a face-down creature: it stays a 2/2 without abilities, turned up it has them
+players 4
+bf 0 Forest*12; Scroll of Fate; Mastery of the Unseen
+bf 1 Smuggler's Copter
+hand 0 Colossal Dreadmaw; Gemrazer
+do
+act Scroll of Fate
+settle
+cards Colossal Dreadmaw
+settle
+cast Gemrazer
+opt 1
+target ?Colossal Dreadmaw
+settle
+n
+settle
+pt ?Colossal Dreadmaw 2/2
+count 1 Smuggler's Copter 1
+faceup ?Colossal Dreadmaw
+settle
+is Colossal Dreadmaw Reach
+=== a mutating spell copied: the copy mutates too and the token is under or over the card
+players 4
+bf 0 Forest*12; Island*4; Memnite
+bf 1 Smuggler's Copter; Mastery of the Unseen
+hand 0 Gemrazer; Double Major
+do
+cast Gemrazer
+opt 1
+target Memnite
+cast Double Major > stack:Gemrazer
+settle
+y
+settle
+target Smuggler's Copter
+settle
+y
+settle
+target Mastery of the Unseen
+settle
+target Mastery of the Unseen
+settle
+count 0 Gemrazer 1
+=== a copy token of a mutated creature works with the abilities from under it
+players 4
+bf 0 Mountain*8; Island*8; Glowstone Recluse
+hand 0 Dreamtail Heron; Cackling Counterpart
+lib 0 Forest*20
+do
+cast Dreamtail Heron
+opt 1
+target Glowstone Recluse
+settle
+y
+settle
+cast Cackling Counterpart > Dreamtail Heron
+settle
+pt Dreamtail Heron~2 3/4
+is Dreamtail Heron~2 Reach
+is Dreamtail Heron~2 Flying
+=== a clone under a mutated card: the new card's name and size, the copy's abilities stay under it
+players 4
+bf 0 Forest*8; Island*8; Glowstone Recluse
+hand 0 Clone; Gemrazer
+lib 0 Forest*20
+do
+cast Clone
+settle
+cards Glowstone Recluse
+settle
+cast Gemrazer
+opt 1
+target Glowstone Recluse~2
+settle
+y
+settle
+pt Gemrazer 6/6
+is Gemrazer Reach
+=== a mutated creature that becomes a copy until the turn ends has the copy's abilities alone, then its own again
+players 4
+bf 0 Forest*12; Island*8; Memnite
+bf 1 Colossal Dreadmaw
+hand 0 Glowstone Recluse; Cytoshape
+lib 0 Forest*20
+do
+cast Glowstone Recluse
+opt 1
+target Memnite
+settle
+y
+settle
+cast Cytoshape > Glowstone Recluse
+settle
+cards Colossal Dreadmaw
+settle
+pt Colossal Dreadmaw~1 8/8
+isnt Colossal Dreadmaw~1 Reach
+until 2.Main1
+pt Glowstone Recluse 4/5
+is Glowstone Recluse Reach
+=== exiled until a permanent leaves, both cards come back
+players 4
+bf 0 Forest*8; Grizzly Bears
+bf 1 Plains*8; Forest*8
+hand 0 Dreamtail Heron; Migratory Greathorn
+hand 1 Banishing Light; Krosan Grip
+lib 0 Forest*20
+do
+cast Migratory Greathorn
+opt 1
+target Grizzly Bears
+settle
+y
+settle
+cards Forest
+settle
+until 2.Main1
+cast Banishing Light
+settle
+target Migratory Greathorn
+settle
+zone exile Migratory Greathorn; Grizzly Bears
+cast Krosan Grip > Banishing Light
+settle
+count 0 Migratory Greathorn 1
+count 0 Grizzly Bears 1
+=== a card mutated under a melded creature: the melded card's name and size, three cards when it dies
+players 4
+know Brisela, Voice of Nightmares
+bf 0 Forest*8; Gisela, the Broken Blade; Bruna, the Fading Light
+bf 1 Swamp*3
+hand 0 Gemrazer
+hand 1 Murder
+lib 0 Forest*20
+do
+until 5.Main1
+pt Brisela, Voice of Nightmares 9/10
+cast Gemrazer
+opt 1
+target Brisela, Voice of Nightmares
+settle
+n
+settle
+pt Brisela, Voice of Nightmares 9/10
+is Brisela, Voice of Nightmares Reach
+is Brisela, Voice of Nightmares Flying

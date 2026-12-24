@@ -244,7 +244,11 @@ fn only_what_targets(alternatives: &Value) -> bool {
 
 /// `CounterAdded` and `CounterRemoved` of the kind `CounterType$` names.
 pub(super) fn counters(ctx: &Ctx, p: &Params, variant: &str) -> Tr<Value> {
-    keys(p, "Counter", &["ValidCard", "ValidObject", "CounterType"])?;
+    keys(
+        p,
+        "Counter",
+        &["ValidCard", "ValidObject", "CounterType", "CounterAmount"],
+    )?;
     // `ValidObject$` is what a player puts counters on (`CounterPlayerAddedAll`).
     let valid = p.get("ValidCard").or_else(|| p.get("ValidObject"));
     let what = selector_any(ctx, valid.unwrap_or("Permanent"))?;
@@ -253,6 +257,16 @@ pub(super) fn counters(ctx: &Ctx, p: &Params, variant: &str) -> Tr<Value> {
         let Some(kind) = super::amount::counter_kind(kind) else {
             return unmapped("key:Trigger.Counter.CounterType");
         };
+        // `event_amount` leaves the total of a permanent's own counters here.
+        if let Some(number) = p.get("CounterAmount") {
+            let number = number
+                .strip_prefix("EQ")
+                .and_then(|n| n.parse::<u32>().ok());
+            return match number.filter(|_| variant == "CountersPut") {
+                Some(number) => Ok(json!({"NthCounterPut": {"counter": kind, "number": number}})),
+                None => unmapped("key:Trigger.CounterAmount"),
+            };
+        }
         pattern["counter"] = kind;
     }
     Ok(json!({ variant: pattern }))

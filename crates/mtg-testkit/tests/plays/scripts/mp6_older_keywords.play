@@ -1,0 +1,360 @@
+=== exploit: a creature that sacrifices itself has exploited
+players 4
+bf 0 Island; Swamp
+hand 0 Skull Skaab
+do
+cast Skull Skaab
+settle
+y
+settle
+count 0 Skull Skaab 0
+count 0 Zombie 1
+=== exploit copied: two sacrifices, two Zombies
+players 4
+bf 0 Island*2; Swamp*2; Strionic Resonator; Memnite; Ornithopter
+hand 0 Skull Skaab
+do
+cast Skull Skaab
+pass
+pass
+pass
+pass
+act Strionic Resonator
+target ability of Skull Skaab
+settle
+y
+cards Memnite
+settle
+y
+cards Ornithopter
+settle
+count 0 Zombie 2
+=== exploit: the creature is gone, what is sacrificed was not exploited
+players 4
+bf 0 Island; Swamp; Memnite; Mountain
+hand 0 Skull Skaab; Lightning Bolt
+do
+cast Skull Skaab
+pass
+pass
+pass
+pass
+cast Lightning Bolt > Skull Skaab
+settle
+y
+settle
+count 0 Memnite 0
+count 0 Zombie 0
+=== dethrone twice: one of its own and one of Marchesa
+players 4
+bf 0 Marchesa, the Black Rose; Scourge of the Throne
+do
+until Att
+attack Scourge of the Throne>1
+settle
+on Scourge of the Throne +1/+1 2
+=== dethrone: not against a player with less life than another
+players 4
+bf 0 Marchesa, the Black Rose; Mountain; Memnite
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+until Att
+attack Marchesa, the Black Rose>1; Memnite>2
+settle
+on Marchesa, the Black Rose +1/+1 0
+on Memnite +1/+1 1
+=== extort of a creature that has two: three payments
+players 4
+bf 0 Pontiff of Blight; Syndic of Tithes; Swamp*3
+hand 0 Ornithopter
+do
+cast Ornithopter
+settle
+y
+settle
+y
+settle
+y
+settle
+life 1 17
+life 3 17
+life 0 29
+taps 0 3
+=== tribute not paid under Panharmonicon: twice the bonus
+players 4
+bf 0 Panharmonicon; Mountain*2; Forest
+hand 0 Fanatic of Xenagos
+do
+cast Fanatic of Xenagos
+settle
+opt 1
+n
+settle
+pt Fanatic of Xenagos 5/5
+is Fanatic of Xenagos Haste
+=== renown: once, and a new object after a flicker is not renowned
+players 4
+bf 0 Honored Hierarch; Plains
+hand 0 Cloudshift
+do
+refuse mana Honored Hierarch
+until Att
+attack Honored Hierarch>1
+until Main2
+on Honored Hierarch +1/+1 1
+cast Cloudshift > Honored Hierarch
+settle
+pt Honored Hierarch 1/1
+until 5.Main1
+isnt Honored Hierarch Vigilance
+=== skulk: a creature with greater power cannot block, one with as much can
+players 4
+bf 0 Vampire Cutthroat
+bf 1 Grizzly Bears; Memnite
+do
+until Att
+attack Vampire Cutthroat>1
+until Blk
+refuse block Grizzly Bears>Vampire Cutthroat
+block Memnite>Vampire Cutthroat
+=== melee doubled by Wulfgar: three opponents attacked, twice
+players 4
+bf 0 Wulfgar of Icewind Dale; Memnite; Ornithopter
+do
+until Att
+attack Wulfgar of Icewind Dale>1; Memnite>2; Ornithopter>3
+settle
+pt Wulfgar of Icewind Dale 10/10
+=== fabricate: the creature is gone, so Servos are made
+players 4
+bf 0 Forest*5; Mountain*3
+hand 0 Cultivator of Blades; Lightning Bolt
+do
+cast Cultivator of Blades
+pass
+pass
+pass
+pass
+cast Lightning Bolt > Cultivator of Blades
+settle
+count 0 Servo 2
+=== undaunted: a player who left counts no longer
+players 4
+bf 0 Island*5
+hand 0 Coastal Breach
+do
+can Coastal Breach
+concede 3
+can Coastal Breach
+concede 2
+cannot Coastal Breach
+=== improvise: artifacts pay for generic mana only, whatever their age
+players 4
+bf 0 Island*2; Ornithopter !s; Memnite; Sol Ring !t; Mind Stone
+hand 0 Reverse Engineer
+lib 0 Forest*9
+do
+cast Reverse Engineer
+settle
+size hand 0 3
+=== improvise pays for no colored mana
+players 4
+bf 0 Island; Ornithopter; Memnite; Sol Ring !t; Mind Stone; Bonesplitter
+hand 0 Reverse Engineer
+do
+cannot Reverse Engineer
+=== afflict: blocked by two, once
+players 4
+bf 0 Neheb, the Eternal
+bf 1 Memnite; Grizzly Bears
+do
+until Att
+attack Neheb, the Eternal>1
+until Blk
+block Memnite>Neheb, the Eternal; Grizzly Bears>Neheb, the Eternal
+settle
+life 1 17
+until Dmg
+damage Grizzly Bears=3; Memnite=1
+until Main2
+settle
+pool 0 RRR
+=== ascend: the tenth permanent, and the blessing stays
+players 4
+bf 0 Plains*4; Forest*4; Memnite; Ornithopter
+hand 0 Pride of Conquerors; Pride of Conquerors
+do
+cast Pride of Conquerors
+settle
+pt Memnite 3/3
+=== mentor: the target grew in answer
+players 4
+bf 0 Sunhome Stalwart; Memnite; Forest
+hand 0 Giant Growth
+do
+until Att
+attack Sunhome Stalwart>1; Memnite>1
+target Memnite
+cast Giant Growth > Memnite
+settle
+on Memnite +1/+1 0
+=== afterlife and Teysa: twice the Spirits, and they have lifelink
+players 4
+bf 0 Teysa Karlov; Ministrant of Obligation; Swamp*3
+hand 0 Murder
+do
+cast Murder > Ministrant of Obligation
+settle
+count 0 Spirit 4
+is Spirit Lifelink
+=== riot twice: a counter and haste
+players 4
+bf 0 Rhythm of the Wild; Mountain*5
+hand 0 Skarrgan Hellkite
+do
+cast Skarrgan Hellkite
+settle
+opt 0
+opt 1
+settle
+on Skarrgan Hellkite +1/+1 1
+is Skarrgan Hellkite Haste
+=== spectacle: once an opponent lost life, not before
+players 4
+bf 0 Mountain*2
+hand 0 Skewer the Critics; Lightning Bolt
+do
+cannot Skewer the Critics
+cast Lightning Bolt > p1
+settle
+cast Skewer the Critics > p2
+settle
+life 2 17
+=== spectacle: the clone of a creature cast for it was not
+players 4
+bf 0 Mountain*4; Swamp*2; Island*4
+hand 0 Rafter Demon; Lightning Bolt; Clone
+hand 1 Forest*4
+hand 2 Forest*4
+hand 3 Forest*4
+bf 0 Swamp
+do
+cast Lightning Bolt > p1
+settle
+cast Rafter Demon
+settle
+opt 1
+settle
+cards Forest
+settle
+cards Forest
+settle
+cards Forest
+settle
+size hand 1 3
+cast Clone
+settle
+cards Rafter Demon
+settle
+size hand 1 3
+=== boast: once a turn, after an attack
+players 4
+bf 0 Axgard Braggart; Plains*4
+do
+refuse act Axgard Braggart
+until Att
+attack Axgard Braggart>1
+act Axgard Braggart
+settle
+untapped Axgard Braggart
+pt Axgard Braggart 4/4
+refuse act Axgard Braggart
+=== boast after a flicker: a new creature that has not attacked
+players 4
+bf 0 Axgard Braggart; Plains*4
+hand 0 Cloudshift
+do
+until Att
+attack Axgard Braggart>1
+cast Cloudshift > Axgard Braggart
+settle
+refuse act Axgard Braggart
+=== jump-start: countered, the card is exiled
+players 4
+bf 0 Island*2
+bf 1 Island*2
+hand 0 Forest
+hand 1 Counterspell
+gy 0 Radical Idea
+do
+cast gy:Radical Idea
+pass
+cast Counterspell > stack:Radical Idea
+settle
+zone exile Radical Idea
+zone gy 0 Forest
+=== awaken: a land becomes a creature with four counters
+players 4
+bf 0 Island*7
+hand 0 Coastal Discovery
+lib 0 Forest*5
+do
+cast Coastal Discovery
+opt 1
+target Island~1
+settle
+size hand 0 2
+on Island~1 +1/+1 4
+=== awaken on Planar Outburst: the land that becomes a creature lives
+players 4
+bf 0 Plains*8; Memnite
+bf 1 Grizzly Bears
+hand 0 Planar Outburst
+do
+cast Planar Outburst
+opt 1
+target Plains~1
+settle
+count 0 Memnite 0
+count 1 Grizzly Bears 0
+count 0 Plains 8
+=== umbra armor twice: one Aura is destroyed
+players 4
+bf 0 Grizzly Bears; Bear Umbra !a0.0; Eel Umbra !a0.0; Plains*4
+hand 0 Day of Judgment
+do
+cast Day of Judgment
+resolve
+replace 1
+settle
+count 0 Grizzly Bears 1
+count 0 Bear Umbra 1
+pt Grizzly Bears 4/4
+=== prowess of a Wizard with Harmonic Prodigy: twice
+players 4
+bf 0 Harmonic Prodigy; Stormwing Entity; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+pt Harmonic Prodigy 2/4
+pt Stormwing Entity 4/4
+=== awaken: the land is destroyed in answer, no card is drawn
+players 4
+bf 0 Island*7
+bf 1 Mountain*3; Forest*3
+hand 0 Coastal Discovery
+hand 1 Beast Within
+lib 0 Forest*5
+do
+cast Coastal Discovery
+opt 1
+target Island~1
+pass
+cast Beast Within > Island~1
+settle
+size hand 0 0
+count 0 Beast 1
+zone gy 0 Island; Coastal Discovery

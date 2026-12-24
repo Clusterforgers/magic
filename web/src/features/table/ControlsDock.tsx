@@ -14,6 +14,7 @@ import { ownDecision } from './prompt/ownDecision'
 import { HomeSlotsContext, useDecisionHome } from './prompt/useDecisionHome'
 import { DockFormContext, useDockForm } from './dockLayout'
 import type { DockForm } from './dockLayout'
+import { ChoiceOverlayContext } from './prompt/choiceOverlay'
 import { StopsDock } from './stops/StopsDock'
 import { GoBackControl } from './GoBackControl'
 import { TakeBackControls } from './TakeBackControls'
@@ -85,14 +86,11 @@ function Dock() {
   const lineTaken = phone ? requested : null
   // A question other than priority answered here has the Stops button on its own first line (`PromptLayout`), so it
   // costs the dock no line.
+  const floats = useContext(ChoiceOverlayContext)?.opening === true
   const asking = usePlay((state) => {
     const own = ownDecision(state)
-    // The opening hand answers in its centred panel off a phone: the dock keeps its head then.
-    return (
-      own !== null &&
-      !('Priority' in own.decision.kind) &&
-      !('Mulligan' in own.decision.kind && homes?.phone !== true)
-    )
+    // Where the opening hand answers in its centred panel the dock keeps its head.
+    return own !== null && !('Priority' in own.decision.kind) && !('Mulligan' in own.decision.kind && floats)
   })
   const folded = asking && home !== 'panel' && home !== 'card'
   const upperZone = (
@@ -124,7 +122,8 @@ function Dock() {
         data-slot="go-back-slot"
         className={cn(
           'max-w-full min-w-0 empty:hidden',
-          phone && 'flex-[0_1_auto] [&_button]:max-w-full',
+          // Beside a take-back it is its icon alone, which gives that button the room.
+          phone && 'flex-[1_1_8rem] [&_button]:max-w-full [:not(:empty)+&]:flex-none',
           lineTaken === 'goBack' && 'flex-[1_1_auto]',
           lineTaken === 'takeBack' && 'hidden',
         )}

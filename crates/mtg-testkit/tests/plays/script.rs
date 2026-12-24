@@ -1,16 +1,15 @@
 //! The words of a play: a board, the answers given and what must be true, one a line.
 //!
 //! `=== title` opens a play. Before `do`: `players N`, `commander`, `teams MODE` (two even teams), `companion SEAT card`,
-//! `seed N`, `at TURN SEAT Step`, `life SEAT N`, `poison SEAT N` and `bf|hand|lib|gy|cmd SEAT card; card*3; ...` (the
+//! `seed N`, `at TURN SEAT Step`, `life SEAT N`, `poison SEAT N`, `know CARD` (a melded card) and `bf|hand|lib|gy|cmd SEAT card; card*3; ...` (the
 //! first card of `lib` is on top; `lib SEAT -` is empty). A permanent takes `!t` tapped, `!s` summoning sick, `!dN`
 //! damage, `!pN` and `!mN` +1/+1 and -1/-1 counters, `!lN` loyalty and `!aSEAT.PLACE` attached to that seat's permanent.
 //!
 //! After `do`, a name is a card's (in any case) with `@SEAT` for its controller, `~N` for the Nth of them and `zone:` for
-//! another zone than the battlefield (`gy:`, `stack:`, `exile:`, `hand:`, `lib:`, `cmd:`), `down:` before the card of a
-//! face-down permanent; `pN` is the player in seat N.
-//! `attack A>1; B>1 band A; B` declares a band, `name CARD` names a card, `ignore NAME` pays to ignore that permanent's
-//! effect and `companion` puts the companion into the hand. `suspend NAME` suspends a card of the hand and
-//! `faceup NAME` turns the face-down permanent of that card face up. Targets follow ` > `, those of several specifications with
+//! another zone than the battlefield (`gy:`, `stack:`, `exile:`, `hand:`, `lib:`, `cmd:`); `pN` is the player in seat N.
+//! `attack A>1; B>1 band A; B` declares a band and `attack A>1 enlist A with B` taps B, `name CARD` names a card, `ignore NAME` pays to ignore that permanent's
+//! effect and `companion` puts the companion into the hand. A face-down object is `?CARD` or `down:CARD`; `faceup`,
+//! `foretell`, `plot` and `suspend CARD` are the special actions of those names. Targets follow ` > `, those of several specifications with
 //! ` | ` between. `ask KIND [SEAT]` states who decides what, `refuse LINE` that the engine does not take the line;
 //! `resolve` passes until the top of the stack is gone.
 //!
@@ -45,7 +44,7 @@ use mtg_engine::format::Commander;
 use mtg_engine::keywords::has_keyword;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
-use mtg_engine::{Event, GameState, PresetPermanent, replay};
+use mtg_engine::{Engine, Event, GameState, PresetPermanent, replay};
 use mtg_import::scryfall::cards;
 use mtg_testkit::corpus::{fixture_dir, printed_card};
 use mtg_testkit::{Driver, Scenario, ready};
@@ -227,6 +226,7 @@ fn board(lines: &[&str]) -> Outcome<Driver> {
         .find_map(|line| line.strip_prefix("players "))
         .map_or(Ok(2), number)?;
     let mut scenario = Scenario::new(seats);
+    let mut known = Vec::new();
     for line in lines {
         let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
         let (seat, text) = rest.split_once(' ').unwrap_or((rest, ""));
@@ -238,6 +238,10 @@ fn board(lines: &[&str]) -> Outcome<Driver> {
         };
         scenario = match word {
             "players" => scenario,
+            "know" => {
+                known.push((rest.to_owned(), card(rest)?));
+                scenario
+            }
             "commander" => scenario.format(Arc::new(Commander)),
             "seed" => scenario.seed(number(rest)?),
             "teams" => {
@@ -271,7 +275,9 @@ fn board(lines: &[&str]) -> Outcome<Driver> {
             _ => return Err(format!("no board line {line:?}")),
         };
     }
-    Driver::from_scenario(scenario).map_err(|error| error.to_string())
+    let setup = scenario.setup().map_err(|error| error.to_string())?;
+    let engine = Engine::new(setup.with_conjurable(known)).map_err(|error| error.to_string())?;
+    Driver::new(engine).map_err(|error| error.to_string())
 }
 
 /// A game with what it says.
@@ -293,10 +299,14 @@ impl Table {
         };
         object.ability().map_or_else(
             || {
-                self.traits(id).map_or_else(
+                let name = self.traits(id).map_or_else(
                     || object.card().name.clone(),
                     |c| c.name_for(&object.card().name),
-                )
+                );
+                if name.is_empty() && object.face_down().is_some() {
+                    return format!("?{}", object.whole_card().name);
+                }
+                name
             },
             |_| format!("ability of {}", object.card().name),
         )
@@ -507,8 +517,8 @@ impl Table {
                 let downs = battlefield
                     .iter()
                     .copied()
-                    .filter(|&id| self.name_of(id).is_empty() && self.is_card(id, name));
-                return Some((downs.collect(), String::new()));
+                    .filter(|&id| self.name_of(id).starts_with('?') && self.is_card(id, name));
+                return Some((downs.collect(), format!("?{}", name.trim())));
             }
             _ => return None,
         };
@@ -713,6 +723,8 @@ impl Table {
         // "A; B>2 band A; B; C": at most one band a declaration.
         let (words, banded) = words.split_once(" band ").unwrap_or((words, "-"));
         let (words, exerted) = words.split_once(" exert ").unwrap_or((words, "-"));
+        // "A>1; B>2 enlist A with C": the attacker that enlists and the creature it taps.
+        let (words, enlisting) = words.split_once(" enlist ").unwrap_or((words, "-"));
         let mut left: Vec<ObjectId> = options.attackers.iter().map(|a| a.object).collect();
         let mut chosen = Vec::new();
         for pair in words.split(';').map(str::trim).filter(|w| *w != "-") {
@@ -729,20 +741,27 @@ impl Table {
         let among: Vec<ObjectId> = chosen.iter().map(|(id, _)| *id).collect();
         let exert = self.ids(&among, exerted)?;
         let band = self.ids(&among, banded)?;
-        self.give(if exert.is_empty() && band.is_empty() {
-            Answer::DeclareAttackers(chosen)
-        } else {
-            Answer::DeclareExerting {
-                attackers: chosen,
-                exert,
-                bands: if band.is_empty() {
-                    Vec::new()
-                } else {
-                    vec![band]
-                },
-                r114_enlist: Vec::new(),
-            }
-        })
+        let mut enlisted = Vec::new();
+        for pair in enlisting.split(';').map(str::trim).filter(|w| *w != "-") {
+            let (name, taps) = pair.split_once(" with ").ok_or("enlist NAME with NAME")?;
+            enlisted.push((self.one(&among, name.trim())?, self.find(taps.trim())?));
+        }
+        self.give(
+            if exert.is_empty() && band.is_empty() && enlisted.is_empty() {
+                Answer::DeclareAttackers(chosen)
+            } else {
+                Answer::DeclareExerting {
+                    attackers: chosen,
+                    exert,
+                    bands: if band.is_empty() {
+                        Vec::new()
+                    } else {
+                        vec![band]
+                    },
+                    r114_enlist: enlisted,
+                }
+            },
+        )
     }
 
     fn block(&mut self, words: &str) -> Outcome<()> {
@@ -827,6 +846,11 @@ impl Table {
                 self.announce(targets)?;
             }
             "act" => {
+                // `##N`: the Nth ability offered of the object, for a printed one and one of a keyword with one number.
+                let (name, nth) = match name.rsplit_once("##") {
+                    Some((name, nth)) => (name, number::<usize>(nth)?),
+                    None => (name, 0),
+                };
                 let (name, ability) = match name.rsplit_once('#') {
                     Some((name, at)) => (name, Some(number::<usize>(at)?)),
                     None => (name, None),
@@ -841,7 +865,8 @@ impl Table {
                 let id = self.pick(&ids, name)?;
                 let ability = offered
                     .into_iter()
-                    .find(|a| a.object == id)
+                    .filter(|a| a.object == id)
+                    .nth(nth)
                     .ok_or("no ability")?;
                 self.priority(PriorityAction::Activate(ability))?;
                 self.announce(targets)?;
@@ -883,16 +908,30 @@ impl Table {
                 self.announce(targets)?;
             }
             "companion" => self.priority(PriorityAction::BringCompanion)?,
-            // `suspend NAME` from the hand, `faceup NAME` of a permanent: special actions, their costs paid.
+            "faceup" => {
+                let offered = holding()?.turnable;
+                let id = if name.starts_with('?') {
+                    self.pick(&offered, name)?
+                } else {
+                    self.turnable(&offered, name)?
+                };
+                self.priority(PriorityAction::TurnFaceUp(id))?;
+                self.announce(targets)?;
+            }
+            "foretell" => {
+                let id = self.pick(&holding()?.foretellable, name)?;
+                self.priority(PriorityAction::Foretell(id))?;
+                self.announce(None)?;
+            }
+            "plot" => {
+                let id = self.pick(&holding()?.plottable, name)?;
+                self.priority(PriorityAction::Plot(id))?;
+                self.announce(None)?;
+            }
             "suspend" => {
                 let id = self.pick(&holding()?.suspendable, name)?;
                 self.priority(PriorityAction::Suspend(id))?;
-                self.announce(targets)?;
-            }
-            "faceup" => {
-                let id = self.turnable(&holding()?.turnable, name)?;
-                self.priority(PriorityAction::TurnFaceUp(id))?;
-                self.announce(targets)?;
+                self.announce(None)?;
             }
             "unlock" => {
                 let door = holding()?
@@ -1063,6 +1102,7 @@ impl Table {
                 let player = state.player(seat()?).ok_or("no such seat")?;
                 Table::holds(&player.life().to_string(), after, rest)
             }
+            "speed" => Table::holds(&state.speed(seat()?).to_string(), after, rest),
             // `counters SEAT kind n`: a player's counters.
             "counters" => {
                 let player = state.player(seat()?).ok_or("no such seat")?;

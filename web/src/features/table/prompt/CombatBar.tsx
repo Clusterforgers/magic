@@ -8,9 +8,9 @@ export interface BarButtonProps extends Omit<ComponentProps<typeof Button>, 'chi
   icon: LucideIcon
   /** The accessible name and the tooltip: "Attack with all". */
   label: string
-  /** The short word the eye reads beside the icon: "All"; hidden on a phone, where the icon stands for it. */
+  /** The short word the eye reads beside the icon: "All"; hidden in a narrow home, where the icon stands for it. */
   word: string
-  /** Keeps the word on a phone too (the button that answers). */
+  /** The button answers: it keeps its word everywhere and stands on the last line of a phone's bar. */
   keepWord?: boolean
 }
 
@@ -24,14 +24,16 @@ export function BarButton({
   ...props
 }: BarButtonProps) {
   return (
-    <Button size="sm" aria-label={label} title={label} className={cn('gap-1.5 px-2.5', className)} {...props}>
+    <Button
+      size="sm"
+      aria-label={label}
+      title={label}
+      data-answers={keepWord ? (props.variant === 'outline' ? 'other' : 'main') : undefined}
+      className={cn('gap-1.5 px-2.5', className)}
+      {...props}
+    >
       <Icon aria-hidden="true" className="size-4" />
-      <span
-        aria-hidden="true"
-        data-slot="bar-word"
-        data-keep={keepWord || undefined}
-        className={keepWord ? undefined : 'max-sm:hidden'}
-      >
+      <span aria-hidden="true" data-slot="bar-word" data-keep={keepWord || undefined}>
         {word}
       </span>
     </Button>

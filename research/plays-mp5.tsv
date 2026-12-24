@@ -270,7 +270,7 @@ morph	702.37	Vesuvan Shapeshifter turned up as a copy has the copied creature's 
 morph	702.37	Deathmist Raptor megamorph: turned up for the cost has a counter; returns face down it can be turned up	ok	
 morph	702.37	Dermoplasm turned up puts a morph creature from hand face up, and returns	ok	
 morph	702.37	Kheru Spellsnatcher turned up in response to a spell: exiled, cast for nothing any time	ok	
-morph	702.37	Humility and morph: a face-down creature without abilities may still be turned up, morph works from the card	ok	
+morph	702.37	Humility and morph: a face-down creature without abilities has no morph to turn it up with	ok	
 amplify	702.38	amplify: Zombie cards revealed from hand, not itself	ok	
 provoke	702.39	provoke: the creature untaps and must block if able; declined nothing happens	ok	
 storm	702.40	Storm of Memories: each copy exiles a card and casts it	ok	
@@ -650,7 +650,7 @@ scavenge	702.97	scavenge is a sorcery's time only	ok
 scavenge	702.97	Varolz gives scavenge to a card that has it: the cheaper cost may be paid	fault fixed: a granted scavenge or encore whose cost equals the mana cost could not be paid	6 proven, 0 drafts
 scavenge	702.97	Varolz gone in response: the scavenge is on the stack and works	ok	
 scavenge	702.97	Varolz and a card without a mana cost: no scavenge that can be paid	ok	
-scavenge	702.97	scavenge with X in the mana cost: the X is announced, the power in the graveyard is zero whatever it is	ok	
+scavenge	702.97	scavenge with X in the mana cost: X is zero, and so is the power in the graveyard	ok	
 scavenge	702.97	scavenge of a card whose power is a star: Tarmogoyf by Varolz, three card types as it last lay there	ok	
 scavenge	702.97	scavenge with Doubling Season	ok	
 scavenge	702.97	scavenge with Rest in Peace: exiled as the cost all the same; the target gone, nothing happens	ok	

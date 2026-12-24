@@ -87,7 +87,12 @@ function PileCard({
         <span className="text-muted-foreground">{place + 1}.</span>
         <span className="sr-only"> {label}</span>
       </span>
-      <span onPointerEnter={preview.onPointerEnter} onPointerLeave={preview.onPointerLeave}>
+      {/* A tap reads the card, as a finger has no hover. */}
+      <span
+        onClick={preview.onClick}
+        onPointerEnter={preview.onPointerEnter}
+        onPointerLeave={preview.onPointerLeave}
+      >
         <PromptPicture
           object={object}
           size={size}

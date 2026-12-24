@@ -10,6 +10,7 @@ mod legacy;
 use std::collections::BTreeMap;
 
 use mtg_core::ids::PlayerId;
+use mtg_testkit::brain::knobs::{Knobs, with_knobs};
 use mtg_testkit::brain::suite::{Theme, cases, run};
 use mtg_testkit::brain::{Level, brain};
 
@@ -74,7 +75,11 @@ fn main() {
                 Who::New(level) => brain(level, seed, seat, timed),
                 Who::Old(level) => legacy::brain(level, seed, seat, timed),
             };
-            match run(case, bot.as_mut()) {
+            let mut knobs = Knobs::TUNED;
+            if let Some(sense) = std::env::var("SENSE").ok().and_then(|s| s.parse().ok()) {
+                knobs.sense = sense;
+            }
+            match with_knobs(knobs, || run(case, bot.as_mut())) {
                 Ok(verdict) => {
                     total += 1;
                     longest = longest.max(verdict.longest);

@@ -52,8 +52,8 @@ describe("the top item's forecast line", () => {
 
 describe("a target's tip", () => {
   it.each([
-    [null, 'Click to target'],
-    ['3 damage · dies', 'Click to target · 3 damage · dies'],
+    [null, 'Press to target'],
+    ['3 damage · dies', 'Press to target · 3 damage · dies'],
   ])('reads %j as %s', (forecast, words) => {
     expect(tipWords(forecast)).toBe(words)
   })

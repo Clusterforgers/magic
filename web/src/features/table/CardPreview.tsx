@@ -1,5 +1,5 @@
 import { anchor } from '@/features/learn/anchors'
-import { BookOpen, ChevronDown, Crosshair, Hand, X } from 'lucide-react'
+import { BookOpen, ChevronDown, Crosshair, EllipsisVertical, Hand, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { usePlay } from '@/features/game/gameContext'
@@ -54,6 +54,7 @@ import {
   zoneText,
 } from './previewText'
 import { clausesOf } from './manual/clauses'
+import { useMenuStore } from './manual/menuStore'
 import { useCardMark } from './prompt/marks'
 import { noteName, revealedLine, revealedPlace } from './revealed'
 import { combatRoleIn, playerOf } from './selectors'
@@ -79,7 +80,7 @@ const DOCK: Record<Dock, string> = {
  * The large view of the card under the pointer or keyboard focus, with its abilities text. It docks at the edge of
  * the screen away from its card and draws the picture up to twice the size the table gives it (`previewFit`), so it
  * never covers what it shows and the card's own text reads. It keeps off the prompt's strip and the docks
- * (`fitClear`, `keepClear`). A click pins it; Escape, Close or a press outside it and its card dismisses it.
+ * (`fitClear`, `keepClear`). A click or a held finger pins it; Escape, Close or a press outside it and its card dismisses it.
  * Nothing is subscribed to until a card is shown, so the idle preview costs a game no renders.
  */
 export function CardPreview() {
@@ -208,6 +209,14 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
   const links = useLinks(object)
   const note = useCardMark(id).note
   const reason = note?.line
+  const menus = useMenuStore()
+  const plays = usePlay((state) => state.seat !== null && state.view?.spectator !== true)
+  const commanded =
+    pinned &&
+    menus !== null &&
+    plays &&
+    !(typeof object.zone === 'object' && 'Library' in object.zone) &&
+    target.shown === undefined
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const clear = useKeepClear()
   const fit = usePreviewFit(target, clear, ROOM)
@@ -217,6 +226,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
   const panel = useRef<HTMLDivElement>(null)
   usePreviewDismiss(target, panel, store)
   const [clipped, setClipped] = useState(false)
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- measured after every render; only a change is set
   useLayoutEffect(() => {
     const box = panel.current
     const over = !pinned && box !== null && box.scrollHeight > box.clientHeight + 1
@@ -263,6 +273,13 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
     if (readable === null) return
     onRead(readable)
     store.dismiss()
+  }
+  // On touch the preview is how a card's manual menu is reached; a right click opens it with a mouse.
+  const commands = (): void => {
+    const opener = document.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)
+    const { left, bottom } = panel.current?.getBoundingClientRect() ?? { left: 0, bottom: 0 }
+    store.dismiss()
+    menus?.open({ id, x: left, y: bottom, opener })
   }
   const lines = other || ability ? [] : doingLines(object, links.doing ?? [])
   const now = <PreviewDoing lines={lines} />
@@ -378,6 +395,18 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
               />
             </span>
           )}
+          {commanded ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              data-slot="preview-commands"
+              aria-label="Commands for this card"
+              className="-mt-1 hidden shrink-0 pointer-coarse:inline-flex"
+              onClick={commands}
+            >
+              <EllipsisVertical aria-hidden="true" />
+            </Button>
+          ) : null}
           {pinned ? (
             <Button
               variant="ghost"

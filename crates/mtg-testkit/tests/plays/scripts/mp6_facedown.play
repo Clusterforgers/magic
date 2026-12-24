@@ -1,0 +1,426 @@
+=== manifested card with disguise: no ward, turned up for its mana cost or its disguise cost
+players 4
+bf 0 Plains*4; Mastery of the Unseen; Forest*2
+lib 0 Nervous Gardener; Forest*4
+do
+act Mastery of the Unseen
+settle
+pt ?Nervous Gardener 2/2
+faceup ?Nervous Gardener
+opt 0
+settle
+cards Forest
+settle
+taps 0 5
+is Nervous Gardener Dryad
+life 0 21
+=== manifested instant: no action turns it up, and an effect that would leaves it face down
+players 4
+bf 0 Island*3; Plains*4; Mastery of the Unseen; Mountain*2
+lib 0 Counterspell; Forest*4
+hand 0 Expose the Culprit
+do
+act Mastery of the Unseen
+settle
+refuse faceup ?Counterspell
+cast Expose the Culprit
+mode 0
+target ?Counterspell
+settle
+pt ?Counterspell 2/2
+life 0 20
+zone gy 0 Expose the Culprit
+=== a face-down instant that is flickered stays in exile
+players 4
+bf 0 Plains*5; Mastery of the Unseen
+lib 0 Counterspell; Forest*4
+hand 0 Cloudshift
+do
+act Mastery of the Unseen
+settle
+cast Cloudshift > ?Counterspell
+settle
+zone exile Counterspell
+=== a manifested creature that is flickered comes back face up and its enters trigger happens
+players 4
+bf 0 Plains*5; Mastery of the Unseen
+bf 1 Grizzly Bears
+lib 0 Ravenous Chupacabra; Forest*4
+hand 0 Cloudshift
+do
+act Mastery of the Unseen
+settle
+cast Cloudshift > ?Ravenous Chupacabra
+settle
+target Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+life 0 20
+=== turning up is no entering: an enters trigger does not happen, damage, counters and the tapped state stay
+players 4
+bf 0 Swamp*8; Scroll of Fate
+bf 1 Grizzly Bears; Mountain*2
+hand 0 Ravenous Chupacabra
+do
+act Scroll of Fate
+settle
+faceup ?Ravenous Chupacabra
+settle
+count 1 Grizzly Bears 1
+pt Ravenous Chupacabra 2/2
+=== Dress Down: a creature cast face down with disguise cannot be turned up, a manifested one can for its mana cost
+players 4
+bf 0 Forest*8; Island*4; Scroll of Fate
+hand 0 Nervous Gardener; Grizzly Bears; Dress Down
+lib 0 Forest*9
+do
+cast Nervous Gardener
+opt 1
+settle
+act Scroll of Fate
+settle
+cards Grizzly Bears
+settle
+cast Dress Down
+settle
+refuse faceup ?Nervous Gardener
+faceup ?Grizzly Bears
+is Grizzly Bears Bear
+=== Turn to Frog on a face-down creature: it is still a blue Frog 1/1 once face up
+players 4
+bf 0 Forest*8; Island*4; Scroll of Fate
+hand 0 Colossal Dreadmaw; Turn to Frog
+do
+act Scroll of Fate
+settle
+cards Colossal Dreadmaw
+settle
+cast Turn to Frog > ?Colossal Dreadmaw
+settle
+pt ?Colossal Dreadmaw 1/1
+faceup ?Colossal Dreadmaw
+pt Colossal Dreadmaw 1/1
+is Colossal Dreadmaw Frog
+isnt Colossal Dreadmaw Trample
+isnt Colossal Dreadmaw Dinosaur
+=== a copy of a face-down creature is a 2/2 without a name or a cost to turn it up
+players 4
+bf 0 Island*12; Scroll of Fate
+hand 0 Colossal Dreadmaw; Clone; Cackling Counterpart
+do
+act Scroll of Fate
+settle
+cards Colossal Dreadmaw
+settle
+cast Clone
+settle
+cards ?Colossal Dreadmaw
+settle
+refuse faceup 
+cast Cackling Counterpart > ?Colossal Dreadmaw
+settle
+=== the ward of a creature cast face down with disguise: the spell is countered unless its controller pays
+players 4
+bf 0 Forest*4; Mountain*2
+bf 1 Mountain*2
+hand 0 Nervous Gardener
+hand 1 Sudden Shock
+do
+cast Nervous Gardener
+opt 1
+settle
+pass
+cast Sudden Shock > ?Nervous Gardener
+settle
+n
+count 0 ?Nervous Gardener 1
+=== split second does not stop turning up: the trigger of ward stays though the creature lost it
+players 4
+bf 0 Forest*4
+bf 1 Mountain*4
+hand 0 Nervous Gardener
+lib 0 Forest*4
+hand 1 Sudden Shock
+do
+cast Nervous Gardener
+opt 1
+settle
+pass
+cast Sudden Shock > ?Nervous Gardener
+stack 2
+pass
+pass
+pass
+faceup ?Nervous Gardener
+stack 3
+=== a stolen face-down creature: its new controller turns it up and has its trigger
+players 4
+bf 0 Forest*4
+bf 1 Mountain*5; Forest
+hand 0 Nervous Gardener
+hand 1 Act of Treason
+lib 1 Forest*6
+do
+cast Nervous Gardener
+opt 1
+settle
+until 2.Main1
+cast Act of Treason > ?Nervous Gardener
+settle
+y
+settle
+count 1 ?Nervous Gardener 1
+faceup ?Nervous Gardener
+settle
+cards Forest
+settle
+size hand 1 2
+until 3.Main1
+count 0 Nervous Gardener 1
+=== Ixidron: every other nontoken creature lies face down, a token not, a transforming card not
+players 4
+bf 0 Island*5; Forest*4; Grizzly Bears !p1; Nervous Gardener; Scute Swarm
+bf 1 Delver of Secrets // Insectile Aberration; Ravenous Chupacabra
+lib 0 Forest*4
+hand 0 Ixidron
+do
+cast Ixidron
+settle
+pt ?Grizzly Bears 3/3
+refuse faceup ?Grizzly Bears
+pt ?Ravenous Chupacabra 2/2
+pt Delver of Secrets 1/1
+pt Ixidron 4/4
+faceup ?Nervous Gardener
+pt Ixidron 3/3
+=== Backslide finds morph alone, a creature with disguise is no target
+players 4
+bf 0 Island*4; Nervous Gardener; Vesuvan Shapeshifter !p1
+hand 0 Backslide
+do
+cast Backslide
+refuse target Nervous Gardener
+target Vesuvan Shapeshifter
+settle
+pt ?Vesuvan Shapeshifter 3/3
+=== a card of two faces manifested: face up its front, for the front's cost
+players 4
+bf 0 Island*2; Plains*4; Mastery of the Unseen
+lib 0 Delver of Secrets // Insectile Aberration; Forest*3
+do
+act Mastery of the Unseen
+settle
+faceup ?Delver of Secrets
+settle
+pt Delver of Secrets 1/1
+taps 0 5
+=== a commander with disguise cast face down from the command zone pays the tax, turned up it deals commander damage
+players 4
+commander
+bf 0 Forest*4; Swamp*5
+cmd 0 Aveline de Grandpré
+bf 1 Swamp*3
+hand 1 Murder
+do
+cast Aveline de Grandpré
+opt 1
+settle
+taps 0 3
+until 2.Main1
+until 5.Att
+attack ?Aveline de Grandpré>1
+settle
+faceup ?Aveline de Grandpré
+until 5.Main2
+life 1 37
+on Aveline de Grandpré +1/+1 3
+until 6.Main1
+cast Murder > Aveline de Grandpré
+settle
+y
+until 9.Main1
+cast Aveline de Grandpré
+opt 1
+settle
+taps 0 5
+=== Trail of Mystery and a manifested land: found once, no turning up
+players 4
+bf 0 Forest*4; Trail of Mystery; Scroll of Fate
+hand 0 Forest
+lib 0 Island*4
+do
+act Scroll of Fate
+settle
+y
+cards Island
+settle
+refuse faceup ?Forest
+size hand 0 1
+=== Zimone: the second landfall turns a land up, which is then a land that made no landfall
+players 4
+bf 0 Forest*4; Island*2; Zimone, Mystery Unraveler; Growing Dread
+hand 0 Forest; Island
+lib 0 Swamp; Swamp; Mountain*9
+do
+land Forest
+settle
+cards Swamp
+settle
+count 0 ?Swamp 1
+pt ?Swamp 2/2
+size gy 0 1
+=== Mastery of the Unseen counts creatures as the trigger resolves
+players 4
+bf 0 Forest*4; Plains*4; Mastery of the Unseen; Memnite; Grizzly Bears
+lib 0 Llanowar Elves; Forest*4
+do
+act Mastery of the Unseen
+settle
+faceup ?Llanowar Elves
+stack 1
+settle
+life 0 23
+=== a face-down spell is a colorless creature spell of mana value 0
+players 4
+bf 0 Forest*6; Ugin's Mastery
+bf 1 Island*2
+hand 0 Nervous Gardener
+hand 1 Counterspell
+lib 0 Memnite; Forest*3
+do
+cast Nervous Gardener
+opt 1
+stack 2
+settle
+pt ?Memnite 2/2
+pt ?Nervous Gardener 2/2
+=== a face-down spell that is countered is revealed and goes to its owner's graveyard
+players 4
+bf 0 Forest*6
+bf 1 Island*4
+hand 0 Nervous Gardener
+hand 1 Counterspell
+do
+cast Nervous Gardener
+opt 1
+pass
+cast Counterspell > stack:?Nervous Gardener
+settle
+zone gy 0 Nervous Gardener
+=== Unyielding Gatekeeper: one's own permanent comes back tapped, an opponent's leaves a Detective
+players 4
+bf 0 Plains*6; Solemn Simulacrum
+bf 1 Grizzly Bears
+hand 0 Unyielding Gatekeeper
+do
+cast Unyielding Gatekeeper
+opt 1
+settle
+faceup ?Unyielding Gatekeeper
+target Grizzly Bears
+settle
+count 1 Detective 1
+zone exile Grizzly Bears
+=== Printlifter Ooze sees itself and others turned up, the count as the token enters
+players 4
+bf 0 Forest*10; Memnite; Scroll of Fate
+hand 0 Printlifter Ooze; Grizzly Bears
+do
+cast Printlifter Ooze
+opt 1
+settle
+act Scroll of Fate
+settle
+faceup ?Printlifter Ooze
+settle
+on Ooze +1/+1 3
+=== Valgavoth's Onslaught for two: the counters stay as a creature is turned up
+players 4
+bf 0 Forest*8
+hand 0 Valgavoth's Onslaught
+lib 0 Memnite; Forest; Grizzly Bears; Forest; Island*4
+do
+cast Valgavoth's Onslaught
+num 2
+settle
+cards Memnite
+settle
+cards Grizzly Bears
+settle
+pt ?Memnite 4/4
+pt ?Grizzly Bears 4/4
+faceup ?Memnite
+pt Memnite 3/3
+zone gy 0 Forest; Forest; Valgavoth's Onslaught
+=== manifest dread with one card in the library, and with none
+players 4
+bf 0 Forest*8; Paranormal Analyst
+hand 0 Valgavoth's Onslaught
+lib 0 Memnite
+do
+cast Valgavoth's Onslaught
+num 2
+settle
+pt ?Memnite 4/4
+size gy 0 1
+size hand 0 0
+=== Whisperwood: a face-down creature gains no ability, a face-up one does
+players 4
+bf 0 Forest*8; Plains*4; Whisperwood Elemental; Grizzly Bears; Scroll of Fate
+hand 0 Memnite; Wrath of God
+lib 0 Forest*5
+do
+act Scroll of Fate
+settle
+cards Memnite
+settle
+act Whisperwood Elemental
+settle
+cast Wrath of God
+settle
+count 0 ?Forest 1
+zone gy 0 Memnite; Grizzly Bears; Whisperwood Elemental; Wrath of God
+=== the X of a disguise cost is that of the trigger
+players 4
+bf 0 Plains*12
+bf 1 Memnite; Grizzly Bears
+hand 0 Aurelia's Vindicator
+do
+cast Aurelia's Vindicator
+opt 1
+settle
+faceup ?Aurelia's Vindicator
+num 2
+target Memnite; Grizzly Bears
+settle
+zone exile Memnite; Grizzly Bears
+=== a counter for a creature turned up, and for the one that turns it up alone
+players 4
+bf 0 Forest*8; Scroll of Fate; Growing Dread; Hauntwoods Shrieker
+hand 0 Grizzly Bears
+do
+act Scroll of Fate
+settle
+act Hauntwoods Shrieker > ?Grizzly Bears
+settle
+y
+settle
+pt Grizzly Bears 3/3
+=== a player leaves with a face-down card of theirs in another's hands
+players 4
+bf 0 Forest*4
+bf 1 Mountain*5
+hand 0 Nervous Gardener
+hand 1 Act of Treason
+do
+cast Nervous Gardener
+opt 1
+settle
+until 2.Main1
+cast Act of Treason > ?Nervous Gardener
+settle
+y
+settle
+concede 0
+count 1 ?Nervous Gardener 0
+alive 1

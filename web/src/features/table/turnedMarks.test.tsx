@@ -58,12 +58,21 @@ describe('turned marks', () => {
     },
   )
 
-  it.each(['normal', 'compact-upright'] as const)('draws no turned row on a %s face', (kind) => {
+  it('keeps the row ready on a turned face with words, whose own row is cut as soon as the zone is low', () => {
+    const box = render(<TextFace object={permanent(TAPPED)} role="attacking" size="normal" />).container
+    const row = box.querySelector('[data-turned-marks]')
+    expect([...(row?.querySelectorAll('[title]') ?? [])].map((mark) => mark.getAttribute('title'))).toEqual([
+      'Attacking',
+      'Tapped',
+    ])
+  })
+
+  it.each(['large', 'compact-upright'] as const)('draws no turned row on a %s face', (kind) => {
     const box = render(
       <TextFace
         object={permanent(TAPPED)}
         role="attacking"
-        size={kind === 'normal' ? 'normal' : 'compact'}
+        size={kind === 'large' ? 'large' : 'compact'}
         upright={kind === 'compact-upright'}
       />,
     ).container

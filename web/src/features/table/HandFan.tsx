@@ -38,6 +38,7 @@ import type { HandLayout } from './handFit'
 import { leavingCard } from './handLeaving'
 import { ManaPips } from './ManaPips'
 import { CardWidthContext } from './ImageFace'
+import { HOLD_DRIFT_PX } from './fingerHold'
 import { holdPreview, previewHeld, usePreviewStore } from './preview'
 import { useMarksStore } from './prompt/marks'
 import { objectIdOf, rovingTarget, useRoving } from './useRoving'
@@ -129,6 +130,8 @@ const SILENT: Announcements = {
   onDragEnd: () => undefined,
   onDragCancel: () => undefined,
 }
+/** Whether a finger started the drag. */
+const isTouch = (event: Event): boolean => event.type.startsWith('touch')
 const INSTRUCTIONS = { draggable: '' }
 let offPage: HTMLElement | undefined
 function offPageElement(): HTMLElement {
@@ -196,7 +199,8 @@ export function HandFan({
       : ({
           '--card-w': `${layout.box.width}px`,
           '--card-h': `${layout.box.height}px`,
-          '--card-gap': `${layout.gap}px`,
+          '--card-gap': `${Math.max(0, layout.gap)}px`,
+          '--card-tuck': `${Math.min(0, layout.gap)}px`,
           '--hand-lift': `${rows > 1 ? Math.max(layout.lift, layout.overlap) : layout.lift}px`,
           ...(rows > 1 ? { width: `${perRow * layout.box.width + (perRow - 1) * layout.gap + 8}px` } : null),
         } as CSSProperties)
@@ -215,14 +219,19 @@ export function HandFan({
     roving.onKeyDown(event)
   }
   const objectTypes = (id: ObjectId): readonly string[] => objects.getState().objectsById[id]?.types ?? []
+  const keepPreviewsShut = (): void => {
+    if (heldPreview.current) return
+    heldPreview.current = !previewHeld() && preview.get() === null
+    if (heldPreview.current) holdPreview(true)
+  }
   const start = (event: DragStartEvent) => {
     const id = Number(event.active.id)
     const dock = list.current?.closest('[data-region="hand"]') ?? list.current
     const playable = plays && playableBy(marks, id)
     // The dragged card is in hand: its preview closes, and the cards it passes over open none.
     preview.hide(id)
-    heldPreview.current = !previewHeld() && preview.get() === null
-    if (heldPreview.current) holdPreview(true)
+    // A finger that only rests on the card reads it (`fingerHold.ts`): its previews stay open until it moves.
+    if (!isTouch(event.activatorEvent)) keepPreviewsShut()
     setSnaps(false)
     setDrag({
       id,
@@ -240,6 +249,10 @@ export function HandFan({
   const zoneAt = (dy: number): DragZone =>
     drag === null || !plays ? 'hand' : dragZone(drag.startY, drag.startY + dy, drag.dockTop)
   const move = (event: DragMoveEvent) => {
+    if (Math.hypot(event.delta.x, event.delta.y) > HOLD_DRIFT_PX && !heldPreview.current) {
+      preview.dismiss()
+      keepPreviewsShut()
+    }
     const zone = zoneAt(event.delta.y)
     if (drag !== null && zone !== drag.zone) setDrag({ ...drag, zone })
   }
@@ -284,7 +297,9 @@ export function HandFan({
       style={style}
       className={cn(
         'flex max-w-full items-end overflow-x-auto overflow-y-hidden px-1 pb-1 [scrollbar-width:thin]',
-        layout === undefined ? 'gap-1.5 pt-1' : 'gap-x-(--card-gap) pt-(--hand-lift)',
+        layout === undefined
+          ? 'gap-1.5 pt-1'
+          : 'gap-x-(--card-gap) pt-(--hand-lift) [&>li+li]:ml-(--card-tuck)',
         rows > 1 && 'flex-wrap content-start justify-center',
         // The empty room above the cards lets presses through to the table; a scrollbar takes them only from a box
         // that takes the pointer, so a line that scrolls does when `grabs` (it would cover the table under it otherwise).

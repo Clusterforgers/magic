@@ -1,0 +1,446 @@
+=== bestow: an Aura that gives its size, no creature enters, and it is a creature once its host died
+players 4
+bf 0 Forest*5; Grizzly Bears; Impact Tremors
+bf 1 Swamp*3
+hand 0 Boon Satyr
+hand 1 Murder
+do
+cast Boon Satyr
+opt 1
+target Grizzly Bears
+settle
+pt Grizzly Bears 6/4
+isnt Boon Satyr Creature
+is Boon Satyr Aura
+attached Boon Satyr to Grizzly Bears
+life 1 20
+taps 0 5
+pass
+cast Murder > Grizzly Bears
+settle
+is Boon Satyr Creature
+isnt Boon Satyr Aura
+pt Boon Satyr 4/2
+life 1 20
+=== the target gone in response: the spell resolves as a creature, and it enters
+players 4
+bf 0 Forest*5; Grizzly Bears; Impact Tremors
+bf 1 Swamp*3
+hand 0 Boon Satyr
+hand 1 Murder
+do
+cast Boon Satyr
+opt 1
+target Grizzly Bears
+pass
+cast Murder > Grizzly Bears
+settle
+pt Boon Satyr 4/2
+is Boon Satyr Creature
+life 1 19
+=== a bestowed permanent there since the turn began attacks the turn its host leaves
+players 4
+bf 0 Forest*5; Plains; Grizzly Bears
+hand 0 Boon Satyr; Path to Exile
+do
+cast Boon Satyr
+opt 1
+target Grizzly Bears
+settle
+until 5.Main1
+cast Path to Exile > Grizzly Bears
+settle
+n
+settle
+pt Boon Satyr 4/2
+until 5.Att
+attack Boon Satyr>1
+=== bestowed the same turn it cannot attack when its host leaves
+players 4
+bf 0 Forest*5; Plains*3; Grizzly Bears; Memnite
+hand 0 Boon Satyr; Path to Exile
+do
+cast Boon Satyr
+opt 1
+target Grizzly Bears
+settle
+cast Path to Exile > Grizzly Bears
+settle
+n
+settle
+until Att
+refuse attack Boon Satyr>1
+attack Memnite>1
+=== the host flickered: the Aura stays as a creature
+players 4
+bf 0 Forest*5; Plains*3; Grizzly Bears
+hand 0 Boon Satyr; Cloudshift
+do
+cast Boon Satyr
+opt 1
+target Grizzly Bears
+settle
+cast Cloudshift > Grizzly Bears
+settle
+pt Boon Satyr 4/2
+pt Grizzly Bears 2/2
+=== Hypnotic Siren keeps a creature while attached, the creature goes back when the Siren leaves
+players 4
+bf 0 Island*8
+bf 1 Colossal Dreadmaw; Forest*3
+hand 0 Hypnotic Siren
+hand 1 Krosan Grip
+do
+cast Hypnotic Siren
+opt 1
+target Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+pt Colossal Dreadmaw 7/7
+pass
+cast Krosan Grip > Hypnotic Siren
+settle
+count 1 Colossal Dreadmaw 1
+pt Colossal Dreadmaw 6/6
+zone gy 0 Hypnotic Siren
+=== the stolen creature dies: the Siren is a 1/1 of its own controller
+players 4
+bf 0 Island*8
+bf 1 Colossal Dreadmaw; Swamp*3
+hand 0 Hypnotic Siren
+hand 1 Murder
+do
+cast Hypnotic Siren
+opt 1
+target Colossal Dreadmaw
+settle
+pass
+cast Murder > Colossal Dreadmaw
+settle
+count 0 Hypnotic Siren 1
+pt Hypnotic Siren 1/1
+zone gy 1 Colossal Dreadmaw; Murder
+=== Nighthowler counts for itself and its host
+players 4
+bf 0 Swamp*4; Grizzly Bears
+gy 1 Memnite; Colossal Dreadmaw
+gy 2 Memnite
+hand 0 Nighthowler
+do
+cast Nighthowler
+opt 1
+target Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+=== Humility: a bestowed Aura is no creature and keeps its abilities, an unattached one loses them
+players 4
+bf 0 Forest*5; Grizzly Bears; Humility
+bf 1 Swamp*3
+hand 0 Boon Satyr
+hand 1 Murder
+do
+cast Boon Satyr
+opt 1
+target Grizzly Bears
+settle
+pt Grizzly Bears 5/3
+pass
+cast Murder > Grizzly Bears
+settle
+pt Boon Satyr 1/1
+=== a commander bestowed: the tax is added to the bestow cost, it dies as a creature
+players 4
+commander
+bf 0 Forest*6; Plains*6; Island*6; Grizzly Bears
+bf 1 Swamp*6
+hand 1 Murder; Murder
+cmd 0 Kestia, the Cultivator
+do
+cast Kestia, the Cultivator
+opt 1
+target Grizzly Bears
+settle
+pt Grizzly Bears 6/6
+taps 0 6
+until 2.Main1
+cast Murder > Grizzly Bears
+settle
+pt Kestia, the Cultivator 4/4
+cast Murder > Kestia, the Cultivator
+settle
+y
+settle
+until 5.Main1
+cast Kestia, the Cultivator
+settle
+taps 0 6
+=== Detective's Phoenix from the graveyard for its bestow cost only
+players 4
+bf 0 Mountain*4; Grizzly Bears
+gy 0 Detective's Phoenix; Colossal Dreadmaw
+do
+cast gy:Detective's Phoenix
+target Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+is Grizzly Bears Flying
+taps 0 1
+zone exile Colossal Dreadmaw
+=== Detective's Phoenix in the graveyard without evidence
+players 4
+bf 0 Mountain*8; Grizzly Bears
+gy 0 Detective's Phoenix; Grizzly Bears*2
+do
+cannot gy:Detective's Phoenix
+=== Springheart Nantuko: a landfall copy of the host, unattached a landfall gives an Insect
+players 4
+bf 0 Forest*4; Llanowar Elves; Forest*2
+bf 1 Swamp*3
+hand 0 Springheart Nantuko; Forest; Forest
+hand 1 Murder
+do
+cast Springheart Nantuko
+opt 1
+target Llanowar Elves
+settle
+land Forest
+settle
+y
+settle
+count 0 Llanowar Elves 2
+pt Llanowar Elves~1 2/2
+pt Llanowar Elves~2 1/1
+until 2.Main1
+cast Murder > Llanowar Elves~1
+settle
+is Springheart Nantuko Creature
+until 5.Main1
+land Forest
+settle
+count 0 Insect 1
+=== a bestowed Aura and Control Magic: the host is stolen, the Aura still counts for it
+players 4
+bf 0 Forest*5; Grizzly Bears
+bf 1 Island*4; Swamp*3
+hand 0 Boon Satyr
+hand 1 Control Magic; Murder
+do
+cast Boon Satyr
+opt 1
+target Grizzly Bears
+settle
+until 2.Main1
+cast Control Magic > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+pt Grizzly Bears 6/4
+count 0 Boon Satyr 1
+cast Murder > Grizzly Bears
+settle
+count 0 Boon Satyr 1
+is Boon Satyr Creature
+=== disturb: cast from the graveyard with the back face up, it goes to exile when it dies
+players 4
+bf 0 Island*2; Impact Tremors
+bf 1 Swamp*3
+gy 0 Baithook Angler // Hook-Haunt Drifter
+hand 1 Murder
+do
+cast gy:Baithook Angler
+settle
+pt Hook-Haunt Drifter 1/2
+is Hook-Haunt Drifter Flying
+isnt Hook-Haunt Drifter Human
+taps 0 2
+life 1 19
+pass
+cast Murder > Hook-Haunt Drifter
+settle
+size gy 0 0
+zone exile Baithook Angler
+=== a disturb spell countered is exiled
+players 4
+bf 0 Island*2
+bf 1 Island*2
+gy 0 Baithook Angler // Hook-Haunt Drifter
+hand 1 Counterspell
+do
+cast gy:Baithook Angler
+pass
+cast Counterspell > stack:Hook-Haunt Drifter
+settle
+size gy 0 0
+zone exile Baithook Angler
+=== flickered it comes back with its front face up
+players 4
+bf 0 Island*2; Plains*3
+gy 0 Baithook Angler // Hook-Haunt Drifter
+hand 0 Cloudshift
+do
+cast gy:Baithook Angler
+settle
+cast Cloudshift > Hook-Haunt Drifter
+settle
+pt Baithook Angler 2/1
+is Baithook Angler Human
+=== a disturbed Aura whose target is gone is exiled
+players 4
+bf 0 Plains*2; Grizzly Bears
+bf 1 Swamp*3
+gy 0 Kindly Ancestor // Ancestor's Embrace
+hand 1 Murder
+do
+cast gy:Kindly Ancestor
+target Grizzly Bears
+pass
+cast Murder > Grizzly Bears
+settle
+size gy 0 1
+zone exile Kindly Ancestor
+=== a disturbed Aura whose host dies is exiled
+players 4
+bf 0 Plains*2; Grizzly Bears
+bf 1 Swamp*3
+gy 0 Kindly Ancestor // Ancestor's Embrace
+hand 1 Murder
+do
+cast gy:Kindly Ancestor
+target Grizzly Bears
+settle
+is Grizzly Bears Lifelink
+pass
+cast Murder > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears
+zone exile Kindly Ancestor
+=== no disturb under Grafdigger's Cage nor at instant speed
+players 4
+bf 0 Island*2; Forest
+bf 1 Grafdigger's Cage
+hand 0 Krosan Grip
+gy 0 Baithook Angler // Hook-Haunt Drifter
+do
+cannot gy:Baithook Angler
+=== disturb is sorcery speed
+players 4
+bf 0 Island*2
+gy 0 Baithook Angler // Hook-Haunt Drifter
+do
+until 2.Main1
+pass
+cannot gy:Baithook Angler
+=== a token copy of a disturbed creature is the back face, and dies as a token
+players 4
+bf 0 Island*8
+bf 1 Swamp*3
+gy 0 Lunarch Veteran // Luminous Phantom
+hand 0 Cackling Counterpart
+hand 1 Murder
+bf 0 Plains*2
+do
+cast gy:Lunarch Veteran
+settle
+cast Cackling Counterpart > Luminous Phantom
+settle
+is Luminous Phantom~2 Flying
+pass
+cast Murder > Luminous Phantom~2
+settle
+life 0 21
+count 0 Luminous Phantom 1
+=== Luminous Phantom does not see itself leave
+players 4
+bf 0 Plains*2
+bf 1 Swamp*3
+gy 0 Lunarch Veteran // Luminous Phantom
+hand 1 Murder
+do
+cast gy:Lunarch Veteran
+settle
+pass
+cast Murder > Luminous Phantom
+settle
+life 0 20
+=== Mirrorhall Mimic disturbed: each upkeep a token copy of the host that is a Spirit too
+players 4
+bf 0 Island*5; Grizzly Bears
+gy 0 Mirrorhall Mimic // Ghastly Mimicry
+do
+cast gy:Mirrorhall Mimic
+target Grizzly Bears
+settle
+until 5.Main1
+count 0 Grizzly Bears 2
+is Grizzly Bears~2 Spirit
+is Grizzly Bears~2 Bear
+=== Mimic as a copy dies as its own card and is disturbed again
+players 4
+bf 0 Island*9; Grizzly Bears
+bf 1 Swamp*3
+hand 0 Mirrorhall Mimic // Ghastly Mimicry
+hand 1 Murder
+do
+cast Mirrorhall Mimic
+settle
+cards Grizzly Bears
+settle
+is Grizzly Bears~2 Spirit
+pass
+cast Murder > Grizzly Bears~2
+settle
+zone gy 0 Mirrorhall Mimic
+can gy:Mirrorhall Mimic
+=== Faithbound Judge's curse on a player: the third counter and the player loses
+players 4
+bf 0 Plains*7
+lib 0 Forest*20
+gy 0 Faithbound Judge // Sinner's Judgment
+do
+cast gy:Faithbound Judge
+target p2
+settle
+until 5.Main1
+on Sinner's Judgment judgment 1
+until 9.Main1
+on Sinner's Judgment judgment 2
+until 13.Main1
+left 2
+zone exile Faithbound Judge
+=== the cursed player left before: the curse goes to exile
+players 4
+bf 0 Plains*7
+gy 0 Faithbound Judge // Sinner's Judgment
+do
+cast gy:Faithbound Judge
+target p2
+settle
+concede 2
+settle
+zone exile Faithbound Judge
+=== Brine Comber: an Aura spell that is a creature card counts, a creature spell does not
+players 4
+bf 0 Forest*8; Island; Plains; Brine Comber // Brinebound Gift
+hand 0 Boon Satyr
+do
+cast Boon Satyr
+opt 1
+target Brine Comber
+settle
+count 0 Spirit 1
+pt Brine Comber 5/3
+=== a disturbed permanent returned to the hand is cast as its front face
+players 4
+bf 0 Island*8; Plains*2
+gy 0 Baithook Angler // Hook-Haunt Drifter
+hand 0 Venser, Shaper Savant
+do
+cast gy:Baithook Angler
+settle
+cast Venser, Shaper Savant
+settle
+target Hook-Haunt Drifter
+settle
+zone hand 0 Baithook Angler
+cast Baithook Angler
+settle
+pt Baithook Angler 2/1

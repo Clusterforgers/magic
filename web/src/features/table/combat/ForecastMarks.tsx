@@ -63,8 +63,10 @@ export function ForecastMarks({ outlook, tapped, compact, cornerTaken = false }:
   const words = (text: string): string => (choice ? `${text}, ${CHOICE_WORDS}` : text)
   // A compact card on its side is too low for three rows of badges: the skull joins the damage badge ("☠-6").
   const merged = compact && tapped && damage > 0 && dies
+  // Its one line then says what happens to it; what it deals is its power, which stands under that line.
+  const oneLine = compact && tapped && damage > 0
   const dealtBadge =
-    dealt > 0 ? (
+    dealt > 0 && !oneLine ? (
       <Badge slot="forecast-dealt" label={words(dealtWords(dealt))} className="rounded bg-neutral-900 px-0.5">
         <Sword aria-hidden="true" className="size-3" />
         <span aria-hidden="true">
@@ -78,7 +80,10 @@ export function ForecastMarks({ outlook, tapped, compact, cornerTaken = false }:
       data-slot="forecast"
       className={cn(
         'pointer-events-none absolute inset-x-0 overflow-hidden rounded-md',
-        tapped ? 'top-[calc((var(--card-h)-var(--card-w)*5/7)/2)] h-[calc(var(--card-w)*5/7)]' : 'inset-y-0',
+        tapped
+          ? // A turned picture stands at the top of its box, a turned text face in the middle.
+            'top-[calc((var(--card-h)-var(--card-w)*5/7)/2)] h-[calc(var(--card-w)*5/7)] group-has-[[data-slot=card-picture]]/card:top-0'
+          : 'inset-y-0',
       )}
     >
       {dies ? (

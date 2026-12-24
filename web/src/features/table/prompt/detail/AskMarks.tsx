@@ -8,9 +8,9 @@ import { usePreviewTarget } from '../../preview'
 import { stackLights } from '../../stackHover'
 import { useStackEntries } from '../../useStackEntries'
 
-/** The colour of a tone and of the words on it. */
-const TONE: Record<BadgeTone, { edge: string; ink: string }> = {
-  ask: { edge: 'var(--turn-you)', ink: 'var(--on-turn-you)' },
+/** The colour of a tone and of the words on it; `line` is its ring where the colour itself is too pale for a line. */
+const TONE: Record<BadgeTone, { edge: string; ink: string; line?: string }> = {
+  ask: { edge: 'var(--turn-you)', ink: 'var(--on-turn-you)', line: 'var(--turn-you-edge)' },
   cause: { edge: 'var(--success)', ink: 'var(--surface)' },
   placed: { edge: 'var(--selected)', ink: 'var(--on-selected)' },
   done: { edge: 'var(--success)', ink: 'var(--surface)' },
@@ -20,22 +20,29 @@ const TONE: Record<BadgeTone, { edge: string; ink: string }> = {
 /** A table card by id: the board's and the hand's cards carry `data-size`, a stack chip does not. */
 const card = (id: ObjectId): string => `[data-slot='table-grid'] button[data-object-id='${id}'][data-size]`
 
+/** The ring a card wears already (`HIGHLIGHT`), in the parts a Tailwind ring is made of. */
+const OWN_RING = 'var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000)'
+
 /** Words safe inside a CSS string. */
 const quoted = (words: string): string => `'${words.replace(/[\\']/g, '').replace(/[\n\r]/g, ' ')}'`
 
 /** The style rules of one badge: a ring in its tone and its word in the card's lower left corner, where no board edge cuts it. */
 function badgeRules({ id, label, tone }: BoardBadge): string {
-  const { edge, ink } = TONE[tone]
+  const { edge, ink, line = edge } = TONE[tone]
+  // The glow keeps the card's own ring: one `box-shadow` takes the place of another, and the asker may be legal too.
   const glow =
     tone === 'ask'
-      ? `box-shadow:0 0 0 5px color-mix(in oklch,${edge} 32%,transparent),0 0 22px color-mix(in oklch,${edge} 55%,transparent);`
+      ? `box-shadow:${OWN_RING},0 0 0 5px color-mix(in oklch,${edge} 32%,transparent),0 0 22px color-mix(in oklch,${edge} 55%,transparent);`
       : ''
   // A source a proposed payment taps: a dashed edge and turned a little, as a tapped card leans, smaller so that no
   // board edge cuts it. Its badge says what it makes, in the place of the symbol.
   const style = tone === 'proposed' ? 'dashed' : 'solid'
   const turn = tone === 'proposed' ? 'rotate:-4deg;scale:0.94;' : ''
   return (
-    `${card(id)}{outline:2.5px ${style} ${edge};outline-offset:1px;overflow:visible;z-index:3;${turn}${glow}}` +
+    `${card(id)}{overflow:visible;z-index:3;${turn}${glow}}` +
+    // The keyboard's focus is an outline too, and wins; a ring of the card stays in view inside this one.
+    `${card(id)}:not(:focus-visible){outline:2.5px ${style} ${line};outline-offset:1px}` +
+    `${card(id)}:is([data-highlight='legal'],[data-highlight='selected']):not(:focus-visible){outline-offset:4px}` +
     `${card(id)}::after{content:${quoted(label)};position:absolute;bottom:0.1875rem;left:0.1875rem;z-index:4;max-width:calc(100% - 0.375rem);overflow:hidden;text-overflow:ellipsis;` +
     `padding:0 0.5rem;border-radius:999px;background:${edge};color:${ink};font-weight:700;font-size:0.75rem;line-height:1rem;` +
     `white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px oklch(0 0 0/.4)}` +
@@ -46,8 +53,8 @@ function badgeRules({ id, label, tone }: BoardBadge): string {
 /** The rule of the card a chip or row points at: a stronger ring that pulses unless motion is reduced. */
 function litRules(id: ObjectId): string {
   return (
-    `${card(id)}{outline:3px solid var(--turn-you);outline-offset:2px;z-index:3;` +
-    `box-shadow:0 0 0 7px color-mix(in oklch,var(--turn-you) 40%,transparent),0 0 28px var(--turn-you)}` +
+    `${card(id)}{outline:3px solid var(--turn-you-edge);outline-offset:2px;z-index:3;` +
+    `box-shadow:${OWN_RING},0 0 0 7px color-mix(in oklch,var(--turn-you) 40%,transparent),0 0 28px var(--turn-you)}` +
     `@media (prefers-reduced-motion:no-preference){${card(id)}{animation:ask-lit 900ms var(--ease-out) infinite alternate}}` +
     `@keyframes ask-lit{from{outline-offset:1px}to{outline-offset:4px}}`
   )

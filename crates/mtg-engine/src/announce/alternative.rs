@@ -8,7 +8,7 @@
 
 use mtg_core::mana::ManaCost;
 
-use super::{Ctx, Granted, Next, What, Work, total};
+use super::{Ctx, Granted, Next, What, Work};
 use crate::choose::{ChoiceOption, Choices, OptionOptions};
 use crate::decision::DecisionKind;
 use crate::state::GameState;
@@ -78,7 +78,7 @@ fn usable(ctx: &Ctx<'_>, choices: &Choices) -> Vec<usize> {
             trial.way = way.alternative;
             trial.choose_cost(way.variant);
             ways::announceable_in(ctx.state, ctx.player, ctx.source, way.alternative)
-                && total::of(ctx, &trial).is_some_and(|total| total::affordable(ctx, &total))
+                && super::mp6_paid_less::mp6_affordable(ctx, &trial)
         })
         .map(|(index, _)| index)
         .collect()

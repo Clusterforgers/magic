@@ -2,7 +2,7 @@ import { anchor } from '@/features/learn/anchors'
 import type { StopAnchor } from '@/features/learn/anchors'
 import { Pin } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { FocusEvent, KeyboardEvent } from 'react'
+import type { CSSProperties, FocusEvent, KeyboardEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
@@ -35,6 +35,28 @@ const CURRENT = {
   them: 'border-2 border-phase bg-phase-soft',
 }
 
+/** The word under a mark where the ladder has room for one: a finger has no tooltip to read. */
+const SHORT_LABEL: Record<StopStep, string> = {
+  Upkeep: 'Upkeep',
+  Draw: 'Draw',
+  Main1: 'Main 1',
+  BeginCombat: 'Begin',
+  DeclareAttackers: 'Attack',
+  DeclareBlockers: 'Block',
+  FirstStrikeDamage: 'First',
+  CombatDamage: 'Damage',
+  EndCombat: 'End',
+  Main2: 'Main 2',
+  End: 'End',
+}
+
+/** The live phase tokens for a ladder in a popover, which lies outside the table root that carries them (`phase.css`). */
+const phaseTokens = (id: string): CSSProperties & Record<`--${string}`, string> => ({
+  '--phase': `var(--phase-${id})`,
+  '--phase-soft': `var(--phase-${id}-soft)`,
+  '--on-phase': `var(--on-phase-${id})`,
+})
+
 interface MarkProps {
   step: StopStep
   state: PipState
@@ -62,12 +84,15 @@ function PlainMark({ step, state, className, hold = 'off' }: MarkProps & { hold?
   )
 }
 
-/** The dot under a held stop's mark: a pin for a lasting one. */
-function HoldDot({ hold }: { hold: StopState }) {
+/** The dot under a held stop's mark, or `beside` it where a word stands under it: a pin for a lasting one. */
+function HoldDot({ hold, beside = false }: { hold: StopState; beside?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute top-full left-1/2 mt-1 flex -translate-x-1/2 items-center"
+      className={cn(
+        'pointer-events-none absolute flex items-center',
+        beside ? 'inset-y-0 left-full ml-1' : 'top-full left-1/2 mt-1 -translate-x-1/2',
+      )}
     >
       {hold === 'lasting' ? (
         <Pin className="size-2.5 text-primary" />
@@ -83,7 +108,7 @@ interface StopMarkProps extends MarkProps {
   hold: StopState
   /** Whether this mark is the ladder's one tab stop. */
   tabbable: boolean
-  /** The ladder has room to space its marks 44 px apart under a coarse pointer (the popovers, not the top bar). */
+  /** The ladder has room for a press area of 56 by 44 px and a word at each mark (the popovers, not the top bar). */
   roomy: boolean
   /** Whether the mark carries the coach's `stops.step.<Step>` anchor (not in the zoomed copy). */
   coach: boolean
@@ -91,7 +116,7 @@ interface StopMarkProps extends MarkProps {
 
 /**
  * A step's mark that is also its stop: a press toggles the stop on the side the ladder shows. A held stop is an
- * outline round the mark and a dot under it (a pin for a lasting one); the current step is the mark's fill.
+ * outline round the mark and a dot under it, or beside it over a word (a pin for a lasting one); the current step is the mark's fill.
  */
 function StopMark({ step, state, className, controls, hold, tabbable, roomy, coach }: StopMarkProps) {
   const { showing, keep, online } = controls
@@ -105,8 +130,8 @@ function StopMark({ step, state, className, controls, hold, tabbable, roomy, coa
       data-themed=""
       className={cn(
         'relative h-3 w-5 rounded-[3px] data-hold:outline-2 data-hold:outline-offset-1 data-hold:outline-primary',
-        // 20 px of mark and 12 px of margin on each side: a 44 px stop button per mark, none over its neighbour.
-        roomy && 'pointer-coarse:mx-3',
+        // The mark, the word under it and the margins are the 56 by 44 px of the button, so none lies over its neighbour.
+        roomy && 'mx-4.5 mt-2 mb-6',
         className,
       )}
     >
@@ -126,14 +151,28 @@ function StopMark({ step, state, className, controls, hold, tabbable, roomy, coa
         title={description === undefined ? STEP_LABEL[step] : `${STEP_LABEL[step]}. ${description}`}
         tabIndex={tabbable ? 0 : -1}
         className={cn(
-          'absolute top-1/2 left-1/2 h-9 w-6 -translate-x-1/2 -translate-y-1/2 rounded-md outline-none hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-50 pointer-coarse:h-11',
-          roomy ? 'pointer-coarse:w-11' : 'pointer-coarse:w-7',
+          'absolute left-1/2 -translate-x-1/2 rounded-md outline-none hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-50',
+          roomy
+            ? '-top-2 h-11 w-14'
+            : 'top-1/2 h-9 w-6 -translate-y-1/2 pointer-coarse:h-11 pointer-coarse:w-7',
         )}
         onClick={(event) => {
           if (online) controls.press(showing, step, event.shiftKey)
         }}
       />
-      <HoldDot hold={hold} />
+      {roomy ? (
+        <span
+          aria-hidden="true"
+          data-slot="stop-word"
+          className={cn(
+            'pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2 text-xs leading-4 whitespace-nowrap',
+            hold === 'off' && state !== 'current' ? 'text-muted-foreground' : 'font-medium text-foreground',
+          )}
+        >
+          {SHORT_LABEL[step]}
+        </span>
+      ) : null}
+      <HoldDot hold={hold} beside={roomy} />
     </li>
   )
 }
@@ -146,8 +185,8 @@ function StopMark({ step, state, className, controls, hold, tabbable, roomy, coa
  * toggles the stop at that step on the side the stops control picks, with the arrow keys, Home and End moving along
  * the ladder, which is one tab stop. Otherwise it is a picture of what the turn badge already says in words, so a
  * screen reader skips it. It sits in the top bar from 1024 px (`place` bar) and in the stops popover below that
- * (`panel`), where it wraps. Under a coarse pointer the top bar's marks are too close for a finger: the ladder there is
- * one button that opens the same ladder below it (`zoom`), where, as in the stops popover, each mark hits at 44 px.
+ * (`panel`), where it wraps and a word stands under each mark. Under a coarse pointer the top bar's marks are too close for a finger: the ladder there is
+ * one button that opens the same ladder below it (`zoom`), where, as in the stops popover, each mark hits at 56 by 44 px.
  */
 export function StepLadder({ place = 'bar' }: { place?: 'bar' | 'panel' | 'zoom' }) {
   const { on, slow } = useCueOptions()
@@ -221,13 +260,14 @@ export function StepLadder({ place = 'bar' }: { place?: 'bar' | 'panel' | 'zoom'
       data-slot="step-ladder"
       {...(place === 'zoom' ? {} : anchor('turn.ladder'))}
       data-place={place}
+      style={place !== 'bar' && turns ? phaseTokens(phase.id) : undefined}
       data-side={yours ? 'you' : 'them'}
       data-stops-side={interactive ? showing : undefined}
       data-left={left || undefined}
       className={cn(
         'shrink-0 items-center gap-2',
         place !== 'bar'
-          ? 'flex flex-wrap justify-center gap-y-4 pb-3'
+          ? 'flex flex-wrap justify-center gap-y-0.5'
           : interactive || zooms
             ? 'flex'
             : 'hidden lg:flex',
@@ -250,8 +290,13 @@ export function StepLadder({ place = 'bar' }: { place?: 'bar' | 'panel' | 'zoom'
               data-themed=""
               className={cn('size-4 shrink-0', lit ? 'text-phase' : 'text-muted-foreground')}
             />
-            {lit ? <span className="text-xs font-medium text-foreground">{run.phase.name}</span> : null}
-            <ol aria-label={run.phase.name} className="flex items-center gap-1">
+            {lit && (place === 'bar' || !interactive) ? (
+              <span className="text-xs font-medium text-foreground">{run.phase.name}</span>
+            ) : null}
+            <ol
+              aria-label={run.phase.name}
+              className={cn('flex items-center', interactive && place !== 'bar' ? 'gap-0' : 'gap-1')}
+            >
               {run.steps.map((name, inRun) => {
                 const state = states[(starts[index] ?? 0) + inRun] ?? 'upcoming'
                 const className = state === 'current' ? CURRENT[yours ? 'you' : 'them'] : PIP[state]

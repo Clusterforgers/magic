@@ -1,0 +1,151 @@
+=== flashback given to a card with X: X is chosen
+players 4
+bf 0 Snapcaster Mage; Island*2; Mountain*5
+gy 0 Blaze
+hand 0 Snapcaster Mage
+lib 0 Forest*9
+do
+cast Snapcaster Mage
+settle
+target gy:Blaze
+settle
+cast gy:Blaze
+num 4
+target p1
+settle
+life 1 16
+=== escape given to a card with X: X is chosen
+players 4
+bf 0 Underworld Breach; Mountain*6
+gy 0 Walking Ballista; Forest*3
+do
+cast gy:Walking Ballista
+num 3
+settle
+pt Walking Ballista 3/3
+=== emerge given to a card with X: X is chosen, the sacrifice pays for part of it
+players 4
+bf 0 Forest*4; Herigast, Erupting Nullkite; Mulldrifter
+hand 0 Aberrant
+lib 0 Forest*9
+do
+cast Aberrant
+opt 1
+cards Mulldrifter
+num 7
+settle
+pt Aberrant 7/7
+size hand 0 1
+=== blitz given to a card with X: X is chosen
+players 4
+bf 0 Henzie "Toolbox" Torre; Forest*7
+hand 0 Broodlord
+bf 1 Memnite
+lib 0 Forest*9
+do
+cast Broodlord
+opt 1
+num 3
+settle
+taps 0 7
+on Broodlord +1/+1 3
+=== a printed flashback cost beside a given one with X: each asks for its own
+players 4
+bf 0 Snapcaster Mage; Island*2; Mountain*6
+gy 0 Conflagrate
+hand 0 Snapcaster Mage; Forest*2
+lib 0 Forest*9
+do
+cast Snapcaster Mage
+settle
+target gy:Conflagrate
+settle
+cast gy:Conflagrate
+opt 0
+num 2
+target p1
+settle
+life 1 18
+size hand 0 0
+taps 0 4
+=== foretell given for {2} less keeps the X
+players 4
+bf 0 Dream Devourer; Mountain*7
+hand 0 Exocrine
+lib 0 Forest*9
+do
+foretell Exocrine
+until 5.Main1
+cast exile:Exocrine
+num 5
+settle
+pt Exocrine 7/7
+life 1 15
+size hand 0 2
+=== scavenge given to a card with X: X is zero
+players 4
+bf 0 Varolz, the Scar-Striped; Swamp*2; Mountain*6
+gy 0 Exocrine
+do
+act Exocrine > Varolz, the Scar-Striped
+settle
+on Varolz, the Scar-Striped +1/+1 2
+taps 0 3
+=== encore given to a card with X: X is chosen and the tokens have none
+players 4
+bf 0 Araumi of the Dead Tide; Mountain*7
+gy 0 Exocrine; Forest*3
+bf 1 Colossal Dreadmaw
+do
+act Araumi of the Dead Tide
+cards Forest; Forest; Forest
+target Exocrine
+settle
+act Exocrine
+num 2
+settle
+count 0 Exocrine 3
+taps 0 5
+life 1 20
+=== replicate given to a spell with X: the same X
+players 4
+bf 0 Djinn Illuminatus; Mountain*6
+hand 0 Blaze
+do
+cast Blaze
+num 2
+num 1
+target p1
+settle
+n
+settle
+n
+settle
+life 1 17
+=== emerge given: a creature with X in its cost takes nothing off for it
+players 4
+bf 0 Forest*4; Herigast, Erupting Nullkite; Exocrine !p3
+hand 0 Colossal Dreadmaw
+lib 0 Forest*9
+do
+cast Colossal Dreadmaw
+cards Exocrine
+settle
+taps 0 3
+=== flashback given for less than the X wanted: what a reducer takes off goes to the X
+players 4
+bf 0 Snapcaster Mage; Mountain*3; Goblin Electromancer; Island*2
+gy 0 Blaze
+hand 0 Snapcaster Mage
+lib 0 Forest*9
+do
+cast Snapcaster Mage
+settle
+target gy:Blaze
+settle
+cast gy:Blaze
+num 3
+target p1
+settle
+life 1 17
+taps 0 5

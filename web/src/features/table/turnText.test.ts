@@ -9,6 +9,8 @@ import { buildFixture } from './dev/fixture'
 import {
   badgeParts,
   badgeText,
+  piecesThatFit,
+  restPieces,
   badgeTitle,
   bannerText,
   DECISION_LABEL,
@@ -456,5 +458,36 @@ describe('waitingText', () => {
 
   it('prints an idle label as it is', () => {
     expect(waitingText({ kind: 'idle', label: 'The game is over' }, name)).toBe('The game is over')
+  })
+})
+
+describe('piecesThatFit', () => {
+  const words = ' · you control them · Round 3 · Declare blockers'
+  const widths = [130, 60, 120]
+
+  it('cuts the rest before each dot and loses no character', () => {
+    expect(restPieces(words)).toEqual([' · you control them', ' · Round 3', ' · Declare blockers'])
+    expect(restPieces(words).join('')).toBe(words)
+    expect(restPieces('')).toEqual([])
+  })
+
+  it.each([
+    [310, [true, true, true]],
+    [309, [true, false, true]],
+    [250, [true, false, true]],
+    [249, [true, false, false]],
+    [129, [false, false, false]],
+    [0, [false, false, false]],
+  ])('in %i px keeps whole pieces only, the round going before the step', (room, kept) => {
+    expect(piecesThatFit(restPieces(words), widths, room)).toEqual(kept)
+  })
+
+  it('never keeps more than the room holds, whatever the widths', () => {
+    for (let room = 0; room <= 320; room += 7) {
+      const kept = piecesThatFit(restPieces(words), widths, room)
+      expect(widths.reduce((sum, width, at) => sum + (kept[at] === true ? width : 0), 0)).toBeLessThanOrEqual(
+        room,
+      )
+    }
   })
 })

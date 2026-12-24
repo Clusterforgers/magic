@@ -47,7 +47,7 @@ describe('who can be removed', () => {
     const button = screen.getByRole('button', { name: 'Remove Bo from the game' })
     expect(button).toHaveTextContent('Remove')
     expect(button.className).toMatch(/\bh-8\b/)
-    expect(button.className).toMatch(/pointer-coarse:h-11/)
+    expect(button.className).toMatch(/pointer-coarse:min-h-11/)
   })
 
   it('leaves out the seats this tab holds a token for, which came with the game and cannot be given back', async () => {

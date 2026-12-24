@@ -43,7 +43,7 @@
                           "Each": [
                             { "In": "Exile" },
                             { "Type": "Creature" },
-                            { "ExiledWith": "This" }
+                            { "Is": "R6702CraftedWith" }
                           ]
                         },
                         "as": "card"

@@ -81,6 +81,6 @@ describe('the rows', () => {
     await renderDecks({ decks: DECKS })
     await screen.findByRole('list', { name: 'Your decks' })
     const edit = screen.getByRole('link', { name: 'Edit Burn' })
-    expect(edit).toHaveClass('h-8', 'pointer-coarse:h-11')
+    expect(edit).toHaveClass('h-8', 'pointer-coarse:min-h-11')
   })
 })

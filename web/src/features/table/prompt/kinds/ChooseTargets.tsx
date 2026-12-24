@@ -347,6 +347,30 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       </Button>
     )
 
+  const playerButtons = players.map((target) => {
+    const chosenNow = has(target)
+    return (
+      <Button
+        key={targetKey(target)}
+        size="sm"
+        variant="outline"
+        aria-pressed={chosenNow}
+        disabled={(closed || !fits(target, chosen)) && !chosenNow}
+        onClick={() => choose(target)}
+        className={chosenNow ? CHOSEN_BUTTON : undefined}
+      >
+        {chosenNow ? <Check aria-hidden="true" strokeWidth={3} /> : null}
+        {'Player' in target ? <PlayerFace seat={target.Player} /> : null}
+        <span className="min-w-0 truncate">{labelOf(target)}</span>
+        {divide !== undefined && chosenNow ? ` · ${shareOf(picked, target)}` : null}
+      </Button>
+    )
+  })
+  // A phone's bar has no line for a list over its answers. Where a press on a player answers, the players stand among
+  // the answers; otherwise the pods and the cards take the presses, say what each has, and Undo takes a press back.
+  const noRoom = home === 'bar' && offTable.length === 0
+  const playersAnswer = noRoom && onPress && pending === null
+
   return (
     <PromptLayout
       text={text}
@@ -379,7 +403,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             alone={divide !== undefined}
             rest={quick.stands ? QUICK_ROW_REM : 0}
             lead={
-              players.length === 0 ? undefined : (
+              players.length === 0 || noRoom ? undefined : (
                 // The players stand on a line of their own over the cards, so a player never reads as a card.
                 <div
                   role="group"
@@ -390,31 +414,13 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
                   <span aria-hidden="true" className="text-xs text-muted-foreground">
                     Players
                   </span>
-                  {players.map((target) => {
-                    const chosenNow = has(target)
-                    return (
-                      <Button
-                        key={targetKey(target)}
-                        size="sm"
-                        variant="outline"
-                        aria-pressed={chosenNow}
-                        disabled={(closed || !fits(target, chosen)) && !chosenNow}
-                        onClick={() => choose(target)}
-                        className={chosenNow ? CHOSEN_BUTTON : undefined}
-                      >
-                        {chosenNow ? <Check aria-hidden="true" strokeWidth={3} /> : null}
-                        {'Player' in target ? <PlayerFace seat={target.Player} /> : null}
-                        {labelOf(target)}
-                        {divide !== undefined && chosenNow ? ` · ${shareOf(picked, target)}` : null}
-                      </Button>
-                    )
-                  })}
+                  {playerButtons}
                 </div>
               )
             }
           />
           {home === 'panel' ? giveRest : null}
-          {divide === undefined || chosen.length === 0 ? null : (
+          {divide === undefined || chosen.length === 0 || noRoom ? null : (
             <ul
               aria-label="Your targets and their shares"
               data-slot="chosen-shares"
@@ -437,7 +443,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
               })}
             </ul>
           )}
-          {divide !== undefined || chosen.length === 0 ? null : (
+          {divide !== undefined || chosen.length === 0 || noRoom ? null : (
             <ul
               aria-label="Your targets"
               data-slot="chosen-targets"
@@ -461,6 +467,11 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
         </>
       }
     >
+      {playersAnswer && players.length > 0 ? (
+        <div role="group" aria-label="Players" data-slot="player-answers">
+          {playerButtons}
+        </div>
+      ) : null}
       {pending !== null ? (
         <CostTargetAnswers
           anyway="Target anyway"

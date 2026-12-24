@@ -262,7 +262,7 @@ faceup Willbender
 count 1 Willbender 1
 pt Willbender 1/2
 taps 1 2
-=== Humility and morph: a face-down creature without abilities may still be turned up, morph works from the card
+=== Humility and morph: a face-down creature without abilities has no morph to turn it up with
 players 4
 bf 0 Plains*7; Humility
 hand 0 Exalted Angel
@@ -271,6 +271,4 @@ cast Exalted Angel
 opt face down
 settle
 pt down:Exalted Angel 1/1
-faceup Exalted Angel
-pt Exalted Angel 1/1
-isnt Exalted Angel Flying
+refuse faceup Exalted Angel

@@ -1,0 +1,659 @@
+=== ravenous: counters for X, a card when X is five
+players 4
+bf 0 Forest*7
+hand 0 Aberrant
+lib 0 Forest*5
+do
+cast Aberrant
+num 5
+settle
+pt Aberrant 5/5
+size hand 0 1
+=== ravenous with X of four: no card; Hardened Scales does not count
+players 4
+bf 0 Forest*6; Hardened Scales
+hand 0 Aberrant
+lib 0 Forest*5
+do
+cast Aberrant
+num 4
+settle
+pt Aberrant 5/5
+size hand 0 0
+=== ravenous copied on the stack: X too
+players 4
+bf 0 Forest*7; Island*8
+hand 0 Aberrant; Double Major
+lib 0 Forest*5
+do
+cast Aberrant
+num 5
+cast Double Major > stack:Aberrant
+settle
+pt Aberrant~1 5/5
+pt Aberrant~2 5/5
+size hand 0 2
+=== ravenous flickered: X is zero, it dies
+players 4
+bf 0 Forest*7; Plains*3
+hand 0 Broodlord; Cloudshift
+do
+cast Broodlord
+num 2
+settle
+pt Broodlord 5/5
+cast Cloudshift > Broodlord
+settle
+pt Broodlord 3/3
+=== enlist: a creature that does not attack lends its power
+players 4
+bf 0 Balduvian Berserker; Colossal Dreadmaw
+do
+until Att
+attack Balduvian Berserker>1 enlist Balduvian Berserker with Colossal Dreadmaw
+settle
+pt Balduvian Berserker 7/3
+tapped Colossal Dreadmaw
+=== training: with a creature of greater power
+players 4
+bf 0 Gryffwing Cavalry; Colossal Dreadmaw
+do
+until Att
+attack Gryffwing Cavalry>1; Colossal Dreadmaw>2
+settle
+target Colossal Dreadmaw
+settle
+n
+settle
+on Gryffwing Cavalry +1/+1 1
+=== training alone or with an equal
+players 4
+bf 0 Savior of Ollenbock; Ornithopter
+do
+until Att
+attack Savior of Ollenbock>1; Ornithopter>1
+settle
+on Savior of Ollenbock +1/+1 0
+=== training: the greater creature is gone before it resolves, it trains all the same and exiles as it trained
+players 4
+bf 0 Savior of Ollenbock; Colossal Dreadmaw
+bf 1 Swamp*3; Memnite
+hand 1 Murder
+do
+until Att
+attack Savior of Ollenbock>1; Colossal Dreadmaw>1
+pass
+cast Murder > Colossal Dreadmaw
+settle
+target Memnite
+pt Savior of Ollenbock 2/3
+settle
+zone exile Memnite
+=== training countered: Savior of Ollenbock did not train
+players 4
+bf 0 Savior of Ollenbock; Colossal Dreadmaw
+bf 1 Island*2; Memnite
+hand 1 Stifle
+do
+until Att
+attack Savior of Ollenbock>1; Colossal Dreadmaw>1
+pass
+cast Stifle
+settle
+count 1 Memnite 1
+pt Savior of Ollenbock 1/2
+=== Savior of Ollenbock: a counter from elsewhere is no training
+players 4
+bf 0 Savior of Ollenbock; Forest
+bf 1 Memnite
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Savior of Ollenbock
+settle
+pt Savior of Ollenbock 2/3
+count 1 Memnite 1
+=== two trainings: Torens's Soldiers each train with Torens
+players 4
+bf 0 Torens, Fist of the Angels; Forest*2; Swiftfoot Boots
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+until 5.Att
+attack Torens, Fist of the Angels>1; Human Soldier>1
+settle
+on Human Soldier +1/+1 1
+on Torens, Fist of the Angels +1/+1 0
+=== a decayed creature cannot block and is sacrificed at end of combat
+players 4
+bf 0 Rot-Curse Rakshasa
+do
+until Att
+attack Rot-Curse Rakshasa>1
+until Main2
+life 1 15
+count 0 Rot-Curse Rakshasa 0
+=== a decayed counter given by renew
+players 4
+bf 0 Swamp*3
+bf 1 Colossal Dreadmaw
+gy 0 Rot-Curse Rakshasa
+do
+act Rot-Curse Rakshasa
+num 1
+target Colossal Dreadmaw
+settle
+on Colossal Dreadmaw decayed 1
+until 2.Att
+attack Colossal Dreadmaw>0
+until 2.Main2
+count 1 Colossal Dreadmaw 0
+life 0 14
+=== For Mirrodin!: the Rebel wears it
+players 4
+bf 0 Mountain*2
+hand 0 Barbed Batterfist
+do
+cast Barbed Batterfist
+settle
+attached Barbed Batterfist to Rebel
+pt Rebel 3/1
+=== For Mirrodin! when the Equipment is gone: a Rebel all the same
+players 4
+bf 0 Mountain*2
+bf 1 Forest*3
+hand 0 Barbed Batterfist
+hand 1 Krosan Grip
+do
+cast Barbed Batterfist
+resolve
+pass
+cast Krosan Grip > Barbed Batterfist
+settle
+pt Rebel 2/2
+=== For Mirrodin! flickered: another Rebel
+players 4
+bf 0 Island*4; Barbed Batterfist
+hand 0 Essence Flux; Ghostly Flicker
+bf 0 Memnite
+do
+cast Ghostly Flicker
+target Barbed Batterfist; Memnite
+settle
+count 0 Rebel 1
+attached Barbed Batterfist to Rebel
+=== Job select: a Hero who is a Wizard
+players 4
+bf 0 Swamp*2; Mountain
+hand 0 Black Mage's Rod; Lightning Bolt
+do
+cast Black Mage's Rod
+settle
+is Hero Wizard
+pt Hero 2/1
+cast Lightning Bolt > p1
+settle
+life 1 16
+life 2 19
+=== compleated: two life and two fewer loyalty
+players 4
+bf 0 Forest*3; Island
+hand 0 Tamiyo, Compleated Sage
+do
+cast Tamiyo, Compleated Sage
+settle
+life 0 18
+on Tamiyo, Compleated Sage loyalty 3
+=== compleated paid with mana: five loyalty
+players 4
+bf 0 Forest*4; Island
+hand 0 Tamiyo, Compleated Sage
+do
+cast Tamiyo, Compleated Sage
+settle
+on Tamiyo, Compleated Sage loyalty 5
+=== compleated and Doubling Season: twice what is left
+players 4
+bf 0 Forest*3; Island; Doubling Season
+hand 0 Tamiyo, Compleated Sage
+do
+cast Tamiyo, Compleated Sage
+settle
+on Tamiyo, Compleated Sage loyalty 6
+=== compleated flickered: five again
+players 4
+bf 0 Forest; Island; Plains*2
+hand 0 Tamiyo, Compleated Sage; Flicker
+lib 0 Forest*9
+do
+cast Tamiyo, Compleated Sage
+settle
+on Tamiyo, Compleated Sage loyalty 3
+until 5.Main1
+cast Flicker > Tamiyo, Compleated Sage
+settle
+on Tamiyo, Compleated Sage loyalty 5
+=== tiered: one mode and its cost
+players 4
+bf 0 Swamp*3; Memnite
+bf 1 Swamp*3
+hand 0 Vincent's Limit Break
+hand 1 Murder
+do
+cast Vincent's Limit Break
+mode 1
+target Memnite
+settle
+pt Memnite 5/2
+taps 0 3
+pass
+cast Murder > Memnite
+settle
+count 0 Memnite 1
+tapped Memnite
+pt Memnite 1/1
+=== tiered, only what can be paid
+players 4
+bf 0 Forest*3; Memnite
+hand 0 Tifa's Limit Break
+do
+cast Tifa's Limit Break
+refuse mode 2
+mode 1
+target Memnite
+settle
+pt Memnite 2/2
+=== tiered: Memnite with a counter tripled
+players 4
+bf 0 Forest*8; Memnite !p1
+hand 0 Tifa's Limit Break
+do
+cast Tifa's Limit Break
+mode 2
+target Memnite
+settle
+pt Memnite 6/6
+=== start your engines: speed one, once a turn, up to four
+players 4
+bf 0 Mountain*4; Swamp*2; Goblin Bombardment; Memnite*4
+hand 0 Gastal Raider
+do
+cast Gastal Raider
+settle
+target p3
+settle
+speed 0 1
+act Goblin Bombardment
+cards Memnite
+target p1
+settle
+speed 0 2
+act Goblin Bombardment
+cards Memnite
+target p2
+settle
+speed 0 2
+pt Gastal Raider 2/1
+=== exhaust: once only, and again as a new object
+players 4
+bf 0 Forest*8; Plains; Afterburner Expert
+hand 0 Cloudshift
+do
+act Afterburner Expert
+settle
+pt Afterburner Expert 6/4
+refuse act Afterburner Expert
+cast Cloudshift > Afterburner Expert
+settle
+act Afterburner Expert
+settle
+pt Afterburner Expert 6/4
+=== Elvish Refueler: once more, only while no exhaust ability was activated this turn
+players 4
+bf 0 Forest*6; Elvish Refueler
+do
+act Elvish Refueler
+settle
+on Elvish Refueler +1/+1 1
+refuse act Elvish Refueler
+until 5.Main1
+act Elvish Refueler
+settle
+on Elvish Refueler +1/+1 2
+refuse act Elvish Refueler
+=== Boom Scholar: other exhaust abilities cost two less
+players 4
+bf 0 Mountain; Boom Scholar; Greasewrench Goblin
+hand 0 Forest; Forest
+lib 0 Memnite; Memnite; Memnite
+do
+act Greasewrench Goblin
+settle
+cards Forest; Forest
+settle
+zone hand 0 Memnite; Memnite
+pt Greasewrench Goblin 3/2
+=== an exhaust ability copied
+players 4
+bf 0 Mountain*6; Greasewrench Goblin; Strionic Resonator
+hand 0 Memnite
+do
+act Greasewrench Goblin
+settle
+cards Memnite
+settle
+pt Greasewrench Goblin 3/2
+=== power-up: less by its mana cost the turn it entered
+players 4
+bf 0 Mountain*5
+hand 0 Extremis Elite
+do
+cast Extremis Elite
+settle
+act Extremis Elite
+target p1
+settle
+pt Extremis Elite 4/4
+life 1 19
+taps 0 5
+refuse act Extremis Elite
+=== power-up the full cost later
+players 4
+bf 0 Mountain*4; Extremis Elite
+do
+until 5.Main1
+refuse act Extremis Elite
+=== a token copy with power-up is new: the cost of its mana cost off
+players 4
+bf 0 Mountain*4; Island*6; Extremis Elite
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > Extremis Elite
+settle
+act Extremis Elite~2
+target p1
+settle
+pt Extremis Elite~2 4/4
+=== freerunning: after a hit by a commander
+players 4
+commander
+bf 0 Swamp*2
+cmd 0 Zurgo Bellstriker
+bf 0 Mountain
+bf 1 Memnite
+hand 0 Petty Larceny
+lib 1 Forest*5
+do
+cast Zurgo Bellstriker
+opt 0
+settle
+until 5.Main1
+cannot Petty Larceny
+until Att
+attack Zurgo Bellstriker>2
+until Main2
+cast Petty Larceny
+target p1
+settle
+taps 0 2
+count 0 Treasure 1
+=== freerunning not open to a hit by another creature
+players 4
+bf 0 Swamp*2; Memnite
+bf 1 Colossal Dreadmaw
+hand 0 Chain Assassination
+do
+until Att
+attack Memnite>2
+until Main2
+cannot Chain Assassination
+=== increment: more mana than power or toughness
+players 4
+bf 0 Forest*2; Cuboid Colony
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+pt Cuboid Colony 2/2
+=== increment at two two needs three; a spell for nothing counts nothing
+players 4
+bf 0 Forest*6; Cuboid Colony !p1; Pensive Professor
+hand 0 Memnite; Colossal Dreadmaw
+lib 0 Forest*4
+do
+cast Memnite
+settle
+pt Cuboid Colony 2/2
+cast Colossal Dreadmaw
+settle
+pt Cuboid Colony 3/3
+pt Pensive Professor 1/3
+=== increment reads the creature as the trigger resolves
+players 4
+bf 0 Forest*3; Ambitious Augmenter
+hand 0 Grizzly Bears; Giant Growth
+do
+cast Grizzly Bears
+cast Giant Growth > Ambitious Augmenter
+settle
+pt Ambitious Augmenter 4/4
+on Ambitious Augmenter +1/+1 0
+=== Ambitious Augmenter dies: the Fractal takes its counters
+players 4
+bf 0 Ambitious Augmenter !p2; Goblin Bombardment
+do
+act Goblin Bombardment
+target p1
+settle
+pt Fractal 2/2
+=== firebending: mana until end of combat
+players 4
+bf 0 Rough Rhino Cavalry
+hand 0 Lightning Bolt; Shock
+do
+until Att
+attack Rough Rhino Cavalry>1
+settle
+pool 0 RR
+cast Lightning Bolt > p1
+settle
+pool 0 R
+until Main2
+pool 0 -
+life 1 12
+=== Firebending Student: X as the trigger resolves
+players 4
+bf 0 Firebending Student; Mountain
+hand 0 Lightning Bolt
+do
+until Att
+attack Firebending Student>1
+cast Lightning Bolt > p2
+settle
+pool 0 RR
+=== Fire Lord Azula copies what is cast while attacking
+players 4
+bf 0 Fire Lord Azula
+hand 0 Lightning Bolt
+do
+until Att
+attack Fire Lord Azula>1
+settle
+cast Lightning Bolt > p1
+settle
+y
+target p2
+settle
+life 1 17
+life 2 17
+=== paradigm: exiled as it resolves, a copy each first main phase
+players 4
+bf 0 Swamp*5
+hand 0 Decorum Dissertation
+lib 0 Forest*20
+do
+cast Decorum Dissertation > p0
+settle
+zone exile Decorum Dissertation
+life 0 18
+until 5.Main1
+settle
+y
+target p1
+settle
+life 1 18
+zone exile Decorum Dissertation
+=== paradigm countered: not exiled, nothing later
+players 4
+bf 0 Swamp*5
+bf 1 Island*2
+hand 0 Decorum Dissertation
+hand 1 Counterspell
+do
+cast Decorum Dissertation > p0
+pass
+cast Counterspell > stack:Decorum Dissertation
+settle
+zone gy 0 Decorum Dissertation
+=== paradigm: the second of the name is exiled, one trigger for the first
+players 4
+bf 0 Swamp*10
+hand 0 Decorum Dissertation; Decorum Dissertation
+lib 0 Forest*20
+do
+cast Decorum Dissertation > p1
+settle
+cast Decorum Dissertation > p1
+settle
+zone exile Decorum Dissertation; Decorum Dissertation
+until 5.Main1
+settle
+y
+target p2
+settle
+life 2 18
+size hand 2 3
+=== teamwork: creatures of that total power tapped
+players 4
+bf 0 Mountain*4; Grizzly Bears !s; Memnite
+bf 1 Colossal Dreadmaw
+hand 0 Repulsor Blast
+do
+cast Repulsor Blast
+costs 0
+cards Grizzly Bears
+target Colossal Dreadmaw
+settle
+life 1 18
+tapped Grizzly Bears
+untapped Memnite
+=== teamwork without the power
+players 4
+bf 0 Mountain*4; Memnite
+bf 1 Colossal Dreadmaw
+hand 0 Repulsor Blast
+do
+cast Repulsor Blast
+target Colossal Dreadmaw
+settle
+life 1 20
+untapped Memnite
+=== read ahead: the chapters before are skipped
+players 4
+bf 0 Plains*3; Memnite
+hand 0 Love Song of Night and Day
+do
+cast Love Song of Night and Day
+settle
+opt 2
+settle
+target Memnite
+settle
+pt Memnite 2/2
+count 0 Love Song of Night and Day 0
+=== read ahead with two: chapter two alone
+players 4
+bf 0 Plains*3
+hand 0 Love Song of Night and Day
+lib 0 Forest*5
+do
+cast Love Song of Night and Day
+settle
+opt 1
+settle
+count 0 Bird 1
+size hand 0 0
+=== read ahead at two and Doubling Season: four counters are no chapter's number, nothing triggers and it is sacrificed
+players 4
+bf 0 Plains*3; Doubling Season; Memnite
+hand 0 Love Song of Night and Day
+do
+cast Love Song of Night and Day
+settle
+opt 1
+settle
+zone gy 0 Love Song of Night and Day
+count 0 Bird 0
+pt Memnite 1/1
+=== read ahead at one and Doubling Season: two counters, chapter two alone
+players 4
+bf 0 Plains*3; Doubling Season; Memnite
+hand 0 Love Song of Night and Day
+do
+cast Love Song of Night and Day
+settle
+opt 0
+settle
+count 0 Bird 2
+on Love Song of Night and Day lore 2
+size hand 0 0
+=== The Mind Stone harnessed
+players 4
+bf 0 Plains*7; The Mind Stone; Barbed Batterfist
+do
+act The Mind Stone
+settle
+until End
+settle
+target Barbed Batterfist
+settle
+count 0 Rebel 1
+=== The Mind Stone not harnessed does nothing
+players 4
+bf 0 Plains*7; The Mind Stone; Barbed Batterfist
+do
+until 2.Main1
+count 0 Rebel 0
+=== exalted counters: each is an instance of exalted
+players 4
+bf 0 Island*3; Plains*3; Memnite; Grizzly Bears
+hand 0 Emissary of Soulfire; Emissary of Soulfire
+do
+cast Emissary of Soulfire
+settle
+cast Emissary of Soulfire
+settle
+act Emissary of Soulfire~1 > Memnite
+settle
+act Emissary of Soulfire~1 > Memnite
+settle
+on Memnite exalted 2
+act Emissary of Soulfire~1 > Memnite
+settle
+until Att
+attack Grizzly Bears>1
+settle
+pt Grizzly Bears 5/5
+=== a decayed counter on a creature that has decayed: one sacrifice
+players 4
+bf 0 Swamp*3; Memnite
+gy 0 Rot-Curse Rakshasa
+do
+act Rot-Curse Rakshasa
+num 1
+target Memnite
+settle
+until Att
+attack Memnite>1
+until Main2
+count 0 Memnite 0

@@ -66,6 +66,14 @@ pub enum Grant {
         /// The Ring level that gives it.
         level: u8,
     },
+    /// A keyword counter on the object that holds the ability, of a keyword that adds one (CR 122.1b): the `nth` exalted
+    /// counter on it, or its decayed counters.
+    Mp6Counter {
+        /// Whether the counters are decayed counters, and not exalted ones.
+        decayed: bool,
+        /// The place of the counter among those of its kind.
+        nth: u32,
+    },
     /// An ability sticker (CR 123) on another object, whose ability an object has because a static ability says it
     /// has the abilities of the ability stickers on that object (`Modification::R114StickerAbilitiesOf`).
     R114Sticker(crate::un34_stickers::StickerAt),

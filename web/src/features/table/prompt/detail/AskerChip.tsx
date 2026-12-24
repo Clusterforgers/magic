@@ -121,7 +121,7 @@ function Chip({
             : `${words}, from ${name}. Show the card.`
       }
       title={doing === undefined ? name : `${doing} ${name}`}
-      className="asker-chip outline-primary focus-visible:outline-2"
+      className="asker-chip relative hit-area outline-primary focus-visible:outline-2"
       {...both}
     >
       <ArtDisc object={object} name={name} />

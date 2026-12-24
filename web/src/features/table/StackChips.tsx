@@ -124,7 +124,12 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
         ) : null}
         <ByHandMark object={object} spot="chip" compact text="text-xs" />
         {object.mana_cost === null ? null : (
-          <ManaPips pips={costPips(object.mana_cost)} sizeClass={SIZE.compact.pip} label="Mana cost" />
+          <ManaPips
+            pips={costPips(object.mana_cost)}
+            sizeClass={SIZE.compact.pip}
+            label="Mana cost"
+            className="shrink-0 flex-nowrap"
+          />
         )}
         {fx.map((entry) =>
           isMarkFx(entry.kind) ? <FxMark key={entry.token} kind={entry.kind} inline /> : null,
@@ -230,6 +235,7 @@ function useFitCount(
   const key = items.map(itemKey).join(' ')
   // A chip changes width with its count and marks, so every render measures again. Only a new count is set: setting
   // the same one still costs the table a second commit.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- measured after every render, see above
   useLayoutEffect(() => {
     const element = list.current
     if (element === null) return

@@ -3,6 +3,9 @@ import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 import type { Page } from '@playwright/test'
 
+// `/dev/table` is on the dev server alone.
+test.use({ baseURL: DEV_WEB_URL })
+
 /** What the page paints on the seats: the framed boards, the filled name plates and the edged tiles, by seat. */
 async function painted(page: Page) {
   return page.evaluate(() => {
@@ -60,6 +63,8 @@ for (const [name, query, viewport, turn, tiles] of FORMS) {
 }
 
 test('a change of turn moves nothing of a pod', async ({ page }) => {
+  // The pod whose turn begins swells for a moment; what counts is where its parts come to rest.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize(DESKTOP)
   const heads = async (query: string) => {
     await page.goto(`${DEV_WEB_URL}/dev/table?${query}`)

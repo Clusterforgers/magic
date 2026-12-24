@@ -35,7 +35,7 @@ export function selectorsOf(anchor: Anchor): string[] {
 // A tapped card lies on its side inside its box, so the face (whose bounding box is the card as seen) is measured,
 // not the button. Only a card button has a face of its own: a seat panel holds cards, and the first of those is not
 // the panel.
-const FACE = '[data-slot="card-face"]'
+const FACE = '[data-slot="card-face"], [data-slot="card-picture"]'
 const faceOf = (element: Element): Element =>
   (element.hasAttribute('data-object-id') ? element.querySelector(FACE) : null) ?? element
 

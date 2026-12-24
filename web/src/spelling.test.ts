@@ -38,7 +38,7 @@ describe('britishWords', () => {
     ['JSX text', '<p>Narrow by colour identity</p>', ['colour']],
     ['American words', "const label = 'Color identity, colorless, colors'", []],
     ['an identifier', 'const colours = colourCounts(played)', []],
-    ['a template substitution', 'const text = `\ (ability 2)`', []],
+    ['a template substitution', 'const text = `${colourOf(card)} (ability 2)`', []],
     ['a comment', "// The colour of the border\nconst label = 'Border'", []],
     ['a block comment', "/** The colours of a deck. */\nconst label = 'Deck'", []],
   ])('finds the British spelling in %s', (_what, source, found) => {

@@ -269,8 +269,8 @@ impl CounterKind {
         CounterKind::Other("defense".to_owned())
     }
 
-    /// The keyword a counter of this kind gives its permanent (CR 122.1b): a counter named for a keyword that adds no
-    /// ability of its own. `exalted` and `decayed` counters are not among them.
+    /// The keyword a counter of this kind gives its permanent (CR 122.1b): a counter named for one of the
+    /// keywords the rule lists.
     pub fn keyword(&self) -> Option<Keyword> {
         let CounterKind::Other(name) = self else {
             return None;
@@ -280,6 +280,8 @@ impl CounterKind {
             "first strike" => Keyword::FirstStrike,
             "double strike" => Keyword::DoubleStrike,
             "deathtouch" => Keyword::Deathtouch,
+            "decayed" => Keyword::Decayed,
+            "exalted" => Keyword::Exalted,
             "haste" => Keyword::Haste,
             "hexproof" => Keyword::Hexproof,
             "indestructible" => Keyword::Indestructible,

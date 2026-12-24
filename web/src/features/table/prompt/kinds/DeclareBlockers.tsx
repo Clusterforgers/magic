@@ -92,7 +92,7 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
       return can.length === 1 && only !== undefined ? [[blocker, only]] : []
     })
     if (sole.length > 0) setPairs(new Map(sole))
-  })
+  }, [required, offered])
   // The required blockers that block nothing yet, which Confirm waits for.
   const unblocking = useMemo(() => required.filter((blocker) => !pairs.has(blocker)), [required, pairs])
   const unblockingCreatures = useObjects(unblocking)
@@ -296,7 +296,7 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
     (legal.length === 0
       ? 'None of your creatures can block. Choose No blocks to go on.'
       : choosing !== undefined
-        ? `Click the attacker ${blockerName(choosing)} blocks.`
+        ? `Choose the attacker ${blockerName(choosing)} blocks.`
         : unblocking.length > 0
           ? `${unblockingCreatures.map((object) => object?.name ?? 'A creature').join(', ')} must block if able.`
           : unserved.length > 0 && pairs.size === 0
@@ -304,7 +304,7 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
             : firstShort !== undefined
               ? `${attackerName(firstShort[0])} needs ${blockersNeeded(firstShort[1])}. Choose another creature to block it, or take its block back.`
               : pairs.size === 0
-                ? 'Click a blocker, then the attacker it blocks.'
+                ? 'Choose a blocker, then the attacker it blocks.'
                 : `${blockSummary(pairs.size, new Set(pairs.values()).size)}.`)
 
   return (

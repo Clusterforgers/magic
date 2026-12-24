@@ -51,6 +51,13 @@ const printedFaces = (power: string, toughness: string): CardDetail =>
 
 const offline = (): void => setDetailFetcher(() => Promise.reject(new Error('offline')))
 
+/** What an eye reads of a chip: its text without the words for a screen reader. */
+const drawn = (chip: Element): string => {
+  const copy = chip.cloneNode(true) as Element
+  for (const hidden of copy.querySelectorAll('.sr-only')) hidden.remove()
+  return copy.textContent
+}
+
 describe('the marks over a picture are small and sit at its corners', () => {
   it('draws summoning sickness as a small icon and a slight dim, never as a label', async () => {
     offline()
@@ -67,7 +74,8 @@ describe('the marks over a picture are small and sit at its corners', () => {
   })
 
   it.each<[NonNullable<ObjectView['counters']>[number], string, string]>([
-    [['+1/+1', 2], '+1/+1 ×2', 'up'],
+    // Its words are wider than the room beside the stat box, so it is a sign.
+    [['+1/+1', 2], '+2', 'up'],
     [['-1/-1', 1], '−1/−1', 'down'],
     [['poison', 1], '☠', 'plain'],
     [['charge', 3], '⚡ ×3', 'plain'],
@@ -76,7 +84,7 @@ describe('the marks over a picture are small and sit at its corners', () => {
     offline()
     const { container } = await loaded(permanent({ damage: 1 }, { identity: IDENTITY, counters: [counter] }))
     const foot = must(footOf(container))
-    expect([...foot.children].map((chip) => chip.textContent)).toEqual(['1 dmg', text])
+    expect([...foot.children].map(drawn)).toEqual(['1 dmg', text])
     expect(foot.querySelector('[data-slot="card-counter"]')?.getAttribute('data-tone')).toBe(tone)
   })
 
@@ -90,10 +98,7 @@ describe('the marks over a picture are small and sit at its corners', () => {
       [{ Other: 'oil' }, 1],
     ]
     const { container } = await loaded(permanent({ damage: 1 }, { identity: IDENTITY, counters }))
-    expect([...must(footOf(container)).children].map((chip) => chip.textContent)).toEqual([
-      '1 dmg',
-      '+1/+1 ×2 +4',
-    ])
+    expect([...must(footOf(container)).children].map(drawn)).toEqual(['1 dmg', '+2+4'])
   })
 
   it('puts the identity marks at the head and keeps them out of the foot', async () => {

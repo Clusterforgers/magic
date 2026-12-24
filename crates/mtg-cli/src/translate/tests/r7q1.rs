@@ -15,19 +15,20 @@ fn trigger(line: &str) -> String {
 #[rstest]
 #[case::on_itself(
     "CounterAdded | ValidCard$ Card.Self | CounterType$ P1P1 | CounterAmount$ EQ3",
-    Some(json!({"AtTrigger": {"Compare": {"left": {"Counters": {"on": "This", "counter": "+1/+1"}}, "op": "Eq", "right": 3}}}))
+    Some(json!({"NthCounterPut": {"counter": "+1/+1", "number": 3}}))
 )]
 #[case::on_another_creature_waits(
     "CounterAdded | ValidCard$ Creature | CounterType$ P1P1 | CounterAmount$ EQ3",
     None
 )]
 #[case::of_no_kind_waits("CounterAdded | ValidCard$ Card.Self | CounterAmount$ EQ3", None)]
-fn the_nth_counter_compares_the_total(#[case] mode: &str, #[case] condition: Option<Value>) {
+fn the_nth_counter_is_a_pattern_of_its_own(#[case] mode: &str, #[case] pattern: Option<Value>) {
     let text = trigger(mode);
-    match condition {
-        Some(condition) => {
+    match pattern {
+        Some(pattern) => {
             assert_eq!(gaps(&text), Vec::<String>::new());
-            assert_eq!(abilities(&text)[0]["Triggered"]["if"], condition);
+            assert_eq!(abilities(&text)[0]["Triggered"]["when"], pattern);
+            assert!(abilities(&text)[0]["Triggered"].get("if").is_none());
         }
         None => assert!(
             gaps(&text)

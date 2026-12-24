@@ -53,6 +53,42 @@ pub struct Knobs {
     pub rival: f64,
     /// What each point of damage an opponent took lately, past the least-hit opponent, takes from focusing them.
     pub spread: f64,
+    /// The common-sense rules in play, counted from the first ([`Rule`]); 0 plays without them, as a yardstick
+    /// (`main-<level>` of `examples/bot_tournament.rs`).
+    pub sense: f64,
+}
+
+/// A rule against plays no person would make, each measured by the detectors of [`crate::sense`]; the knob `sense`
+/// keeps those up to its number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rule {
+    /// Only the attacked player's creatures count as blockers of an attack.
+    OwnBlockers = 1,
+    /// An attack that surely kills counts evasion and tapped blockers, and goes ahead.
+    SureKill = 2,
+    /// A pass on an empty stack is worth the table as it stands, not the next step.
+    PassStands = 4,
+    /// A card that draws or makes tokens once is no engine.
+    OneShot = 5,
+    /// Blocks are built toward survival when no single one is enough.
+    Survive = 6,
+    /// Names, colours and creature types are chosen by the cards on the table and in hand.
+    Naming = 7,
+    /// A sacrifice weighs engines, commanders and needed lands.
+    LeastLoss = 8,
+    /// An opening hand of no land or of lands alone goes back while five cards remain.
+    BadHand = 9,
+    /// A permanent is worth more on the table than its card in hand.
+    Deploy = 10,
+    /// Every play of a decision meets the same luck in its simulation: a question is answered alike each time.
+    SameLuck = 11,
+    /// An optional cost is paid only when it changes something for the better.
+    CostsLast = 12,
+}
+
+/// Whether the current thread plays by `rule`.
+pub fn follows(rule: Rule) -> bool {
+    knobs().sense >= f64::from(rule as u8)
 }
 
 impl Knobs {
@@ -81,6 +117,7 @@ impl Knobs {
         archenemy: 1.0,
         rival: 0.4,
         spread: 0.2,
+        sense: 99.0,
     };
 
     /// The constants every brain plays with.

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import { cardLabel } from './cardModel'
 import type { Highlight } from './cardModel'
-import { ABILITY_ONLY, HIGHLIGHT, PICKED, SIZE, SOURCE_LIT } from './cardSize'
+import { ABILITY_ONLY, FOCUS_RING, HIGHLIGHT, PICKED, SIZE, SOURCE_LIT } from './cardSize'
 import type { CardSize } from './cardSize'
 import { AbilityCue } from './AbilityCue'
 import { CardFace } from './CardFace'
@@ -159,7 +159,8 @@ export const Card = memo(function Card({
       {...manual}
       className={cn(
         // The box is the same tapped or not (the face lies down inside it), so a row counts one box per card.
-        'group/card relative grid h-(--card-h) w-(--card-w) shrink-0 place-items-center rounded-md outline-offset-2 outline-primary focus-visible:outline-2',
+        'group/card relative grid h-(--card-h) w-(--card-w) shrink-0 place-items-center rounded-md outline-offset-3',
+        FOCUS_RING,
         fit ? null : SIZE[size].vars,
         highlight === undefined ? null : abilityOnly ? ABILITY_ONLY : HIGHLIGHT[highlight],
         picked ? PICKED : null,

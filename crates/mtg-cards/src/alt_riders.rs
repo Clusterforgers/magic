@@ -165,7 +165,8 @@ fn time() -> CounterKind {
     CounterKind::Other("time".to_owned())
 }
 
-/// Impending N: "enters with N time counters", "isn't a creature while it has a time counter".
+/// Impending N (CR 702.176a): for a spell cast for that cost, "enters with N time counters", "isn't a creature while it has
+/// a time counter" and "at the beginning of your end step, remove a time counter from it".
 pub fn impending_riders(count: u32) -> Vec<Ability> {
     vec![
         Ability::Replacement {
@@ -183,16 +184,35 @@ pub fn impending_riders(count: u32) -> Vec<Ability> {
         Ability::Static {
             affected: Ref::This,
             mods: vec![Modification::RemoveType(CardType::Creature)],
-            condition: Some(Condition::Compare {
-                left: Amount::Counters {
-                    on: Ref::This,
-                    counter: time(),
+            condition: Some(Condition::All(vec![
+                Condition::CastWith(CastWay::Impending),
+                Condition::Compare {
+                    left: Amount::Counters {
+                        on: Ref::This,
+                        counter: time(),
+                    },
+                    op: Cmp::Gt,
+                    right: Amount::Fixed(0),
                 },
-                op: Cmp::Gt,
-                right: Amount::Fixed(0),
-            }),
+            ])),
             defining: false,
             from: ZoneKind::Battlefield,
+        },
+        Ability::Triggered {
+            when: TriggerPattern::StepBegins {
+                step: Step::End,
+                whose: Ref::You,
+            },
+            intervening_if: Some(Condition::CastWith(CastWay::Impending)),
+            limit: None,
+            from: ZoneKind::Battlefield,
+            targets: Vec::new(),
+            effects: vec![Effect::RemoveCounters {
+                from: Ref::This,
+                counter: Some(time()),
+                count: Amount::one(),
+                up_to: false,
+            }],
         },
     ]
 }
@@ -309,7 +329,7 @@ mod tests {
     #[case::warp(CastWay::Warp, "{1}{R}", "Warp {1}{R}", 2)]
     #[case::surge(CastWay::Surge, "{3}{R}{R}", "Surge {3}{R}{R}", 1)]
     #[case::web(CastWay::WebSlinging, "{2}{W}", "Web-slinging {2}{W}", 1)]
-    #[case::impending(CastWay::Impending, "{2}{U}{U}", "Impending 3\u{2014}{2}{U}{U}", 3)]
+    #[case::impending(CastWay::Impending, "{2}{U}{U}", "Impending 3\u{2014}{2}{U}{U}", 4)]
     #[case::sneak(CastWay::Sneak, "{W}{B}", "Sneak {W}{B}", 2)]
     fn a_keyword_line_is_written(
         #[case] way: CastWay,

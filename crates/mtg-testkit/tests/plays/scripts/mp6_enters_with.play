@@ -1,0 +1,214 @@
+=== Gather Specimens: the caster of it controls the Clone and chooses what it copies
+players 4
+bf 1 Island*6; Grizzly Bears
+bf 0 Island*4
+hand 0 Clone
+hand 1 Gather Specimens
+do
+cast Clone
+pass
+cast Gather Specimens
+settle
+cards Grizzly Bears
+settle
+count 1 Grizzly Bears 2
+count 0 Grizzly Bears 0
+=== Gather Specimens and Essence of the Wild: the taker's Essence, not the owner's
+players 4
+bf 1 Island*6
+bf 0 Essence of the Wild; Wastes*2
+hand 0 Memnite
+hand 1 Gather Specimens
+do
+cast Memnite
+pass
+cast Gather Specimens
+settle
+count 1 Memnite 1
+pt Memnite 1/1
+=== devour: a clone sacrifices for itself
+players 4
+bf 0 Mycoloth; Memnite*2; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Mycoloth
+cards Memnite; Memnite
+settle
+on Mycoloth~2 +1/+1 4
+=== tribute: a clone asks an opponent again
+players 4
+bf 0 Nessian Wilds Ravager; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Nessian Wilds Ravager
+opt 1
+y
+settle
+on Nessian Wilds Ravager~2 +1/+1 6
+=== riot: a clone chooses
+players 4
+bf 0 Gruul Spellbreaker; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Gruul Spellbreaker
+opt 1
+settle
+is Gruul Spellbreaker~2 Haste
+=== sunburst and converge see the mana the Clone was paid with
+players 4
+bf 0 Crystalline Crawler*1; Island*2; Mountain; Forest
+hand 0 Clone
+do
+cast Clone
+settle
+cards Crystalline Crawler
+settle
+on Crystalline Crawler~2 +1/+1 3
+=== a clone of Walking Ballista has X of nothing and dies
+players 4
+bf 0 Hardened Scales; Walking Ballista !p2; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Walking Ballista
+settle
+zone gy 0 Clone
+=== a clone of Phage was not cast from the hand? It was, and nobody loses
+players 4
+bf 0 Phage the Untouchable; Phantasmal Image; Island*2
+hand 0 Phantasmal Image
+do
+cast Phantasmal Image
+settle
+cards Phage the Untouchable
+cards Phage the Untouchable~1
+settle
+life 0 20
+=== Thief of Blood copied: the counters of the board go
+players 4
+bf 0 Thief of Blood; Island*4
+bf 1 Memnite !p3
+hand 0 Clone
+do
+cast Clone
+settle
+cards Thief of Blood
+settle
+on Memnite +1/+1 0
+on Thief of Blood~2 +1/+1 3
+=== Containment Priest: a flickered creature under Essence of the Wild is exiled
+players 4
+bf 0 Essence of the Wild; Memnite; Plains
+bf 1 Containment Priest
+hand 0 Cloudshift
+do
+cast Cloudshift > Memnite
+settle
+zone exile Memnite
+=== Solemnity: a Polukranos copy with no counters dies
+players 4
+bf 0 Polukranos, Unchained !p6; Solemnity; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Polukranos, Unchained
+settle
+zone gy 0 Clone
+=== Yixlid Jailer: Polukranos in the graveyard has no escape to cast it by
+players 4
+bf 0 Swamp*4; Forest*4
+bf 1 Yixlid Jailer
+gy 0 Polukranos, Unchained; Memnite*8
+do
+cannot cast Polukranos, Unchained
+=== Essence of the Wild and an escaped Polukranos: no counters, an Essence
+players 4
+bf 0 Essence of the Wild; Swamp*4; Forest*4
+gy 0 Polukranos, Unchained; Memnite*6
+do
+cast Polukranos, Unchained
+settle
+pt Essence of the Wild~2 6/6
+on Essence of the Wild~2 +1/+1 0
+=== reanimated from the graveyard of the lord's controller under another: tapped
+players 4
+bf 0 Swamp*4
+bf 1 Urabrask the Hidden
+gy 1 Memnite
+hand 0 Reanimate
+do
+cast Reanimate > Memnite
+settle
+tapped Memnite
+=== reanimated from a foe's graveyard under Essence of the Wild
+players 4
+bf 0 Swamp*4; Essence of the Wild
+gy 1 Memnite
+hand 0 Reanimate
+do
+cast Reanimate > Memnite
+settle
+count 0 Essence of the Wild 2
+=== Urabrask's controller reanimates a card of a foe: untapped
+players 4
+bf 0 Swamp*4; Urabrask the Hidden
+gy 1 Memnite
+hand 0 Reanimate
+do
+cast Reanimate > Memnite
+settle
+untapped Memnite
+=== Gather Specimens under a foe's Urabrask and one's own
+players 4
+bf 1 Island*6; Urabrask the Hidden
+bf 0 Wastes*2
+hand 0 Memnite
+hand 1 Gather Specimens
+do
+cast Memnite
+pass
+cast Gather Specimens
+settle
+untapped Memnite
+=== reanimated from a foe's graveyard, Mirror Image copies a creature of its new controller
+players 4
+bf 0 Swamp*4; Grizzly Bears
+bf 1 Memnite
+gy 1 Mirror Image
+hand 0 Reanimate
+do
+cast Reanimate > Mirror Image
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+=== Giada: an Angel from a foe's graveyard has the counters, one a foe takes has none
+players 4
+bf 0 Swamp*4; Giada, Font of Hope
+gy 1 Serra Angel
+hand 0 Reanimate
+do
+cast Reanimate > Serra Angel
+settle
+pt Serra Angel 5/5
+=== Containment Priest: a flickered Clone is exiled whatever it would copy
+players 4
+bf 0 Grizzly Bears; Plains*2; Island*4
+bf 1 Containment Priest
+hand 0 Cloudshift; Clone
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+cast Cloudshift > Grizzly Bears~2
+settle
+zone exile Clone

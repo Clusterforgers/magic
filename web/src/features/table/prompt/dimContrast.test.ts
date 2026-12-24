@@ -36,6 +36,15 @@ describe('the names of dimmed cards', () => {
     expect(blockAfter(rule, ':not(:has([data-name])) {')).toMatch(/opacity:\s*0\.4/)
   })
 
+  it('darken a picture and take the colour from a frame, which is all a small or covered card shows', () => {
+    expect(rule).toMatch(/\[data-slot='card-picture'\] img \{\s*filter: brightness\(0\.5\)/)
+    expect(rule).toMatch(/\[data-slot='card-face'\] \{\s*border-color:/)
+  })
+
+  it('leave a card in combat lit, which a block is about', () => {
+    expect(/\[data-board-choice\]\n[^{]*/.exec(band)?.[0]).toContain(":has([data-slot='forecast'])")
+  })
+
   it.each([
     ['light', root],
     ['dark', dark],
