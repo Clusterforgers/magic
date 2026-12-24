@@ -11,6 +11,7 @@ use super::super::written_variants;
 use super::standin::with_effects;
 use super::twin_json::lowered;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{Effect, ValueKind};
 use crate::refs::Ref;
 
@@ -178,11 +179,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     } else if except.is_empty() {
         found = of_steps(ability, rest, name);
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// The ability with a choice of any creature type.

@@ -13,6 +13,7 @@ use serde_json::{Map, Value, json};
 use super::twin_json::inner_mut;
 use super::w4d_parts::wordings;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 
 /// A number no card of these idioms prints: the wordings with it are said again with the idiom in its place.
 const STAND_IN: u64 = 7;
@@ -40,11 +41,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     found.extend(hand_traded_in(&value));
     found.extend(stolen(&value));
     found.extend(copies_as(&value));
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
 
 /// Runs `change` on every object of the JSON that has the key alone, until it makes one change.

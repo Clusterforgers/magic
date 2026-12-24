@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 use super::super::written_variants;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 
 /// The objects given up and the group they are the greatest of.
 const NOUNS: [(&str, &str); 4] = [
@@ -197,11 +198,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Ok(twin) = serde_json::from_value::<Ability>(value) else {
         return;
     };
-    for text in written_variants(&twin) {
-        for text in said(&text, way, stat) {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
-    }
+    texts.add_new(
+        written_variants(&twin)
+            .iter()
+            .flat_map(|text| said(text, way, stat)),
+    );
 }

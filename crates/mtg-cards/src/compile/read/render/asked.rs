@@ -101,8 +101,8 @@ pub fn mode_line(text: &str, mode: usize) -> Option<Range<usize>> {
     bullet(text, 0..text.len(), mode)
 }
 
-/// The most work the words of one ability may take while a game waits for them (`bounded`): some 60 ms.
-const MOST_WORK: usize = 100_000;
+/// The most work the words of one ability may take while a game waits for them (`bounded`): under 100 ms.
+const MOST_WORK: usize = 70_000;
 
 /// The writer's words of an ability, as `render_ability` gives them, for a game that waits for them; `None` also when
 /// they take over `MOST_WORK`.

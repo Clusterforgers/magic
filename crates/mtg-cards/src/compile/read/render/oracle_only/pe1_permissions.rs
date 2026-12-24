@@ -631,15 +631,12 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     let looked_said = sentences(cards, permission, &kinds, duration, true);
+    let mut found = Vec::new();
     for (head, looks) in openings(ability, targets, before) {
-        let said = if looks { &looked_said } else { &plain_said };
-        for sentence in said {
-            for tail in &tails {
-                let text = format!("{head} {}.{tail}", upper_first(sentence));
-                if !texts.contains(&text) {
-                    texts.push(text);
-                }
-            }
+        for sentence in if looks { &looked_said } else { &plain_said } {
+            let sentence = upper_first(sentence);
+            found.extend(tails.iter().map(|tail| format!("{head} {sentence}.{tail}")));
         }
     }
+    texts.add_new(found);
 }

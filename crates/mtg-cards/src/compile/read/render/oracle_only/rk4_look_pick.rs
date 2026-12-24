@@ -13,6 +13,7 @@ use super::rr1_lasting::with_steps;
 use super::standin::with_effects;
 use super::twin_json::lowered;
 use crate::ability::Ability;
+use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::Ref;
 
@@ -686,9 +687,5 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             }
         }
     }
-    for text in found {
-        if !texts.contains(&text) {
-            texts.push(text);
-        }
-    }
+    texts.add_new(found);
 }
