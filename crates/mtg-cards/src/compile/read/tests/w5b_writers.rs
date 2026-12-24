@@ -87,6 +87,9 @@ const FELIX: &str = r#"{"Rule":{"rule":{"TriggerAgain":{"cause":{"DealsDamage":{
 const FELIX_ANY: &str = r#"{"Rule":{"rule":{"TriggerAgain":{"cause":{"DealsDamage":{"source":[{"Type":"Creature"},{"ControlledBy":"You"}],"to":"EachPlayer"}}}}}}"#;
 const VEYRAN: &str = r#"{"Rule":{"rule":{"TriggerAgain":{"cause":{"AnyOf":[{"SpellCast":{"what":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}],"by":"You"}},{"SpellCopied":{"what":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}],"by":"You"}}]}}}}}"#;
 const VEYRAN_CAST: &str = r#"{"Rule":{"rule":{"TriggerAgain":{"cause":{"SpellCast":{"what":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}],"by":"You"}}}}}}"#;
+const WAYTA: &str = r#"{"Rule":{"rule":{"TriggerAgain":{"cause":{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}}}}}}}"#;
+const WAYTA_COMBAT: &str = r#"{"Rule":{"rule":{"TriggerAgain":{"cause":{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"combat":true}}}}}}"#;
+const WAYTA_TEXT: &str = "If a creature you control being dealt damage causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.";
 const FELIX_TEXT: &str = "If a creature you control dealing combat damage to a player causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.";
 const VEYRAN_TEXT: &str = "If you casting or copying an instant or sorcery spell causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.";
 
@@ -101,6 +104,8 @@ const INDOMITABLE: &str = "You may cast this card from your graveyard as long as
 #[rstest]
 #[case::felix(FELIX, FELIX_TEXT, true)]
 #[case::felix_any_damage(FELIX_ANY, FELIX_TEXT, false)]
+#[case::wayta(WAYTA, WAYTA_TEXT, true)]
+#[case::wayta_combat_damage(WAYTA_COMBAT, WAYTA_TEXT, false)]
 #[case::veyran(VEYRAN, VEYRAN_TEXT, true)]
 #[case::veyran_cast_only(VEYRAN_CAST, VEYRAN_TEXT, false)]
 #[case::indomitable(&indomitable(3, r#","Tapped""#), INDOMITABLE, true)]
