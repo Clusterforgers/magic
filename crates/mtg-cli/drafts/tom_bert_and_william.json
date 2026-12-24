@@ -32,15 +32,12 @@
               {
                 "Move": {
                   "what": "Triggering",
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "SetTypes": ["Artifact"] }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "SetTypes": ["Artifact"] }],
+                      "under": "You"
+                    }
+                  }
                 }
               }
             ]

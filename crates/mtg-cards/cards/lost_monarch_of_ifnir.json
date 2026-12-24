@@ -20,7 +20,7 @@
             "if": {
               "Compare": {
                 "left": {
-                  "CleDamagers": {
+                  "DamageDealers": {
                     "to": "EachPlayer",
                     "by": [{ "Subtype": "Zombie" }],
                     "combat": true

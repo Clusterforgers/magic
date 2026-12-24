@@ -25,16 +25,15 @@
                     "Each": [{ "Type": "Creature" }, { "In": "Exile" }, { "ExiledWith": "This" }]
                   },
                   "to": {
-                    "Battlefield": { "under": "You", "counters": [[{ "Other": "flying" }, 1]] }
-                  },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "SetPT": { "power": 1, "toughness": 1 } }, { "AddSubtype": "Spirit" }],
-                  "duration": "Forever"
+                    "R6502BattlefieldAs": {
+                      "becomes": [
+                        { "SetPT": { "power": 1, "toughness": 1 } },
+                        { "AddSubtype": "Spirit" }
+                      ],
+                      "r110_counters": [[{ "Other": "flying" }, 1]],
+                      "under": "You"
+                    }
+                  }
                 }
               }
             ]

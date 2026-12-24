@@ -76,6 +76,7 @@ mod choose_first;
 mod choose_targets;
 mod chosen_color_cast;
 mod cl6_shared_steps;
+mod clread5_idioms;
 mod color_lists;
 mod commander_draw;
 mod conditional_rule;
@@ -630,6 +631,7 @@ fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
     rr1_lasting::add(ability, texts);
     rk3_idioms::add(ability, texts);
     cl6_shared_steps::add(ability, texts);
+    clread5_idioms::add(ability, texts);
     rr1_passes::add(ability, texts);
     pe1_permissions::add(ability, texts);
     rk4_chosen_type::add(ability, texts);

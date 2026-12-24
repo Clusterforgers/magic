@@ -11,7 +11,7 @@
           "FreeCast": {
             "condition": {
               "Compare": {
-                "left": { "CleDamagers": { "to": "You", "by": [{ "Type": "Creature" }] } },
+                "left": { "DamageDealers": { "to": "You", "by": [{ "Type": "Creature" }] } },
                 "op": "Ge",
                 "right": 2
               }

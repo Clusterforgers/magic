@@ -18,8 +18,7 @@
                       { "Type": "Creature" },
                       { "Not": "Token" },
                       { "Is": { "Bound": "destroyed" } },
-                      { "In": "Graveyard" },
-                      { "OwnedBy": "You" }
+                      { "In": "Graveyard" }
                     ]
                   },
                   "as": "picked2"
@@ -28,15 +27,12 @@
               {
                 "Move": {
                   "what": { "Bound": "picked2" },
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "moved3"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved3" },
-                  "mods": [{ "AddSubtype": "Zombie" }, { "AddColors": ["Black"] }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Zombie" }, { "AddColors": ["Black"] }],
+                      "under": "You"
+                    }
+                  }
                 }
               },
               { "Exile": { "what": "This" } }

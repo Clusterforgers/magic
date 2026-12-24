@@ -1785,8 +1785,8 @@ impl<'a> Walker<'a> {
                 self.at("to", |w| w.reference(to, Kind::Either));
                 self.at("by", |w| w.selector(by));
             }
-            Amount::CleDamagers { to, by, .. } => {
-                self.uses("Amount", "CleDamagers");
+            Amount::DamageDealers { to, by, combat: _ } => {
+                self.uses("Amount", "DamageDealers");
                 self.at("to", |w| w.reference(to, Kind::Either));
                 self.at("by", |w| w.selector(by));
             }
@@ -1839,7 +1839,6 @@ impl<'a> Walker<'a> {
                 if matches!(
                     event,
                     crate::value::TallyEvent::Damaged
-                        | crate::value::TallyEvent::CleCombatDamaged
                         | crate::value::TallyEvent::Attacked
                         | crate::value::TallyEvent::Blocked
                         | crate::value::TallyEvent::Activated
@@ -4266,9 +4265,17 @@ impl Walker<'_> {
                 r110_counters,
                 r122_typed_counters,
                 under,
+                tapped,
+                face_down,
             } => {
                 if let Some(who) = under {
                     self.at("under", |w| w.reference(who, Kind::Player));
+                }
+                if *tapped {
+                    self.uses("Effect", "Move.AsTapped");
+                }
+                if *face_down {
+                    self.uses("Effect", "Move.AsFaceDown");
                 }
                 let effect_grant = std::mem::replace(&mut self.r6701_effect_grant, true);
                 // Counters alone are a return "with X +1/+1 counters on it" that changes nothing else.
@@ -4354,7 +4361,7 @@ impl Walker<'_> {
 
     /// The exceptions of a copy effect are changes to its copiable values; a modification that is not one waits.
     /// The exceptions of a copy that is not a permanent becoming a copy: keeping its own ability is not played there.
-    /// A permanent that enters with counters and with a keyword or an ability (`ReplaceBy::WithCountersAnd`).
+    /// A permanent that enters with counters and with a keyword, an ability or one more type (`ReplaceBy::WithCountersAnd`).
     fn enters_with_changes(
         &mut self,
         enters: bool,
@@ -4369,10 +4376,13 @@ impl Walker<'_> {
         if given.iter().any(|given| {
             !matches!(
                 given,
-                Modification::AddKeyword(_) | Modification::GrantAbility(_)
+                Modification::AddKeyword(_)
+                    | Modification::GrantAbility(_)
+                    | Modification::AddType(_)
+                    | Modification::AddSubtype(_)
             )
         }) {
-            self.problem("a permanent enters with a keyword or an ability only");
+            self.problem("a permanent enters with a keyword, an ability or one more type only");
         }
         // Counters of several kinds alone ("a +1/+1 counter, a flying counter, ... and a shield counter") need no change.
         if !(given.is_empty() && more_kinds) {
@@ -5321,7 +5331,13 @@ impl Walker<'_> {
                     w.at("as", |w| w.bind(name, Kind::Object));
                 }
             }
-            Effect::LookAtHand { of } => w.at("of", |w| w.reference(of, Kind::Player)),
+            Effect::LookAtHand { of, only } => {
+                w.at("of", |w| w.reference(of, Kind::Player));
+                if let Some(only) = only {
+                    w.uses("Effect", "LookAtHand.Only");
+                    w.at("only", |w| w.reference(only, Kind::Object));
+                }
+            }
             Effect::LookAtFaceDown { what } => w.at("what", |w| w.reference(what, Kind::Object)),
             Effect::Reveal { what }
             | Effect::Untap { what }

@@ -44,6 +44,7 @@ fn taxed(who: &str, zones: &str, change: &str) -> String {
 }
 
 const ELSEWHERE: &str = r#"{"AnyOf":[{"CastFrom":"Graveyard"},{"CastFrom":"Exile"}]}"#;
+const YOURS_OR_EXILE: &str = r#"{"AnyOf":[{"Not":{"AnyOf":[{"Not":{"CastFrom":"Graveyard"}},{"Not":{"OwnedBy":"You"}}]}},{"CastFrom":"Exile"}]}"#;
 const GRAVEYARD: &str = r#"{"CastFrom":"Graveyard"}"#;
 
 fn per(amount: &str) -> String {
@@ -145,9 +146,14 @@ fn draft(rule: &str) -> String {
     true
 )]
 #[case::you_pay_less(
-    taxed("You", ELSEWHERE, "Reduce"),
+    taxed("You", YOURS_OR_EXILE, "Reduce"),
     "Spells you cast from your graveyard or from exile cost {2} less to cast.",
     true
+)]
+#[case::any_graveyard_is_not_yours(
+    taxed("You", ELSEWHERE, "Reduce"),
+    "Spells you cast from your graveyard or from exile cost {2} less to cast.",
+    false
 )]
 #[case::less_is_not_more(
     taxed("Opponents", ELSEWHERE, "Reduce"),

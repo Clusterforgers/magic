@@ -28,7 +28,7 @@
                           "test": {
                             "Compare": {
                               "left": {
-                                "CleDamagers": {
+                                "DamageDealers": {
                                   "to": "You",
                                   "by": [{ "Subtype": "Pirate" }],
                                   "combat": true

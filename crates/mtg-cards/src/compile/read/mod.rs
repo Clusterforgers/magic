@@ -70,6 +70,7 @@ mod choices;
 mod class;
 mod cle_died;
 mod cle_wholes;
+mod clread5_enters_as;
 mod conditional;
 mod copies;
 mod copy_spells;

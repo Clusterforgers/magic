@@ -36,7 +36,7 @@
                         "test": {
                           "Compare": {
                             "left": {
-                              "CleDamagers": {
+                              "DamageDealers": {
                                 "to": "You",
                                 "by": [{ "AnyOf": ["This", { "Subtype": "Dragon" }] }],
                                 "combat": true

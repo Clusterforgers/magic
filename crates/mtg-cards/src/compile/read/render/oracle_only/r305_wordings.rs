@@ -118,18 +118,27 @@ fn cast_from_elsewhere(value: &Value) -> Option<String> {
     if modifier.len() != 3 {
         return None;
     }
-    let zones = json!({ "AnyOf": [{ "CastFrom": "Graveyard" }, { "CastFrom": "Exile" }] });
-    let (whose, graveyard) = ["You", "Opponents"].into_iter().find_map(|who| {
-        (modifier.get("applies_to")? == &json!(["Spell", { "ControlledBy": who }, zones]))
-            .then_some(who)
-            .map(|who| {
-                if who == "You" {
-                    ("you", "your graveyard")
-                } else {
-                    ("your opponents", "graveyards")
-                }
-            })
-    })?;
+    // "Your graveyard" is the graveyard of a card you own; a card in exile may be anyone's.
+    let yours = json!({ "Not": { "AnyOf": [
+        { "Not": { "CastFrom": "Graveyard" } },
+        { "Not": { "OwnedBy": "You" } },
+    ] } });
+    let any = json!({ "CastFrom": "Graveyard" });
+    let (whose, graveyard) =
+        [("You", yours), ("Opponents", any)]
+            .into_iter()
+            .find_map(|(who, from)| {
+                let zones = json!({ "AnyOf": [from, { "CastFrom": "Exile" }] });
+                (modifier.get("applies_to")? == &json!(["Spell", { "ControlledBy": who }, zones]))
+                    .then_some(who)
+                    .map(|who| {
+                        if who == "You" {
+                            ("you", "your graveyard")
+                        } else {
+                            ("your opponents", "graveyards")
+                        }
+                    })
+            })?;
     let change = match modifier.get("change")?.as_str()? {
         "Reduce" => "less",
         "Increase" => "more",

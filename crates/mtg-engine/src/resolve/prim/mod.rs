@@ -64,9 +64,14 @@ mod w2d_villainous;
 mod w6e_exchange;
 pub(crate) use continuous::lower;
 
-/// The name under which the first step of a resolution binds whether it was done ("you may ...", "you may pay ...").
-pub(crate) fn first_step_done() -> String {
-    may::performed_name(&[0])
+/// The name under which the first choice of an ability with these steps binds whether it was done ("you may ...", "you
+/// may pay ..."): its first step, past the looks at a library that come before it.
+pub(crate) fn first_step_done(steps: &[Effect]) -> String {
+    let first = steps
+        .iter()
+        .position(|step| !matches!(step, Effect::LookAtTop { .. }))
+        .unwrap_or(0);
+    may::performed_name(&[first])
 }
 mod c6_kw_exploit;
 mod c6_kw_renown;

@@ -21,15 +21,12 @@
               {
                 "Move": {
                   "what": "Triggering",
-                  "to": { "Battlefield": { "counters": [[{ "Other": "finality" }, 1]] } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddSubtype": "Hero" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Hero" }],
+                      "r110_counters": [[{ "Other": "finality" }, 1]]
+                    }
+                  }
                 }
               }
             ]

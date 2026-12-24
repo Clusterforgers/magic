@@ -24,13 +24,7 @@
                       "abilities": [{ "Keyword": "Flying" }]
                     }
                   },
-                  "count": {
-                    "Tally": {
-                      "event": "Entered",
-                      "who": "EachPlayer",
-                      "filter": ["Token", { "OwnedBy": "You" }]
-                    }
-                  }
+                  "count": { "Tally": { "event": "TokenCreated", "who": "You", "filter": [] } }
                 }
               }
             ]

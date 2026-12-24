@@ -24,15 +24,12 @@
                     {
                       "Move": {
                         "what": "Triggering",
-                        "to": { "Battlefield": { "under": "You" } },
-                        "as": "moved"
-                      }
-                    },
-                    {
-                      "Continuous": {
-                        "affected": { "Bound": "moved" },
-                        "mods": [{ "AddSubtype": "Warlock" }],
-                        "duration": "Forever"
+                        "to": {
+                          "R6502BattlefieldAs": {
+                            "becomes": [{ "AddSubtype": "Warlock" }],
+                            "under": "You"
+                          }
+                        }
                       }
                     }
                   ]

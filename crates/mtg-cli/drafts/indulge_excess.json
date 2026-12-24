@@ -54,11 +54,11 @@
                 "CreateToken": {
                   "token": { "Named": "treasure" },
                   "count": {
-                    "Count": [
-                      { "Type": "Creature" },
-                      { "ControlledBy": "You" },
-                      { "DidThisTurn": { "event": "Damaged", "to": "EachPlayer", "combat": true } }
-                    ]
+                    "DamageDealers": {
+                      "to": "EachPlayer",
+                      "by": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                      "combat": true
+                    }
                   }
                 }
               }

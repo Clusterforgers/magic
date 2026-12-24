@@ -231,6 +231,13 @@ pub enum Destination {
         /// control as a non-Aura enchantment").
         #[serde(default, skip_serializing_if = "Option::is_none")]
         under: Option<Ref>,
+        /// Enters tapped.
+        #[serde(default, skip_serializing_if = "is_false")]
+        tapped: bool,
+        /// Enters face down (CR 708.3), the changes on top of what a face-down permanent is ("return it to the
+        /// battlefield face down. It's a Forest land.").
+        #[serde(default, skip_serializing_if = "is_false")]
+        face_down: bool,
     },
     /// The battlefield under its owner's control, tapped, with the number and kind of counters an earlier
     /// `Effect::R122NoteCounters` noted under the name ("return that exiled card to the battlefield under its owner's
@@ -673,6 +680,9 @@ pub enum Effect {
     LookAtHand {
         /// Whose hand.
         of: Ref,
+        /// Only these cards of it ("look at a card at random in target player's hand"); the whole hand when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        only: Option<Ref>,
     },
     /// The controller looks at each face-down permanent the reference names (CR 708.5): only they learn what it is, and
     /// they may identify it for as long as it stays that object; a face-up one is passed over.

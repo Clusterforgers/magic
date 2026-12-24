@@ -32,19 +32,16 @@
               {
                 "Move": {
                   "what": { "Target": 0 },
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [
-                    { "SetPT": { "power": 3, "toughness": 3 } },
-                    { "SetCreatureTypes": ["Mutant"] },
-                    { "SetColors": ["Green"] }
-                  ],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [
+                        { "SetPT": { "power": 3, "toughness": 3 } },
+                        { "SetCreatureTypes": ["Mutant"] },
+                        { "SetColors": ["Green"] }
+                      ],
+                      "under": "You"
+                    }
+                  }
                 }
               }
             ]

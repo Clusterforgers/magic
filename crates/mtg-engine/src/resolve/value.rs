@@ -3450,9 +3450,9 @@ impl<'a> Scope<'a> {
                 let named = self.refs(to)?;
                 self.r378d_damage_to_from_sources(&named, by)
             }
-            Amount::CleDamagers { to, by, combat } => {
+            Amount::DamageDealers { to, by, combat } => {
                 let named = self.refs(to)?;
-                self.cle_damagers(&named, by, *combat)
+                self.damage_dealers(&named, by, *combat)
             }
             Amount::DamageDealtByTo { by, to } => {
                 let dealers = self.objects(by)?;

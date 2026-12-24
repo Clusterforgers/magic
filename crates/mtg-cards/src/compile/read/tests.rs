@@ -1268,6 +1268,7 @@ mod r379_writers;
 mod r11w;
 // e10c
 mod cl6_shared_steps;
+mod clread5_idioms;
 mod cp10_wordings;
 mod cp1_optional_writers;
 mod cp3_continuous_writers;

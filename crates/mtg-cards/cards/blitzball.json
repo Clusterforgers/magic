@@ -19,7 +19,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "CleDamagers": {
+                  "DamageDealers": {
                     "to": "Opponents",
                     "by": [{ "Type": "Creature" }, { "Supertype": "Legendary" }],
                     "combat": true

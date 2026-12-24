@@ -572,8 +572,6 @@ pub enum TallyEvent {
     /// Noncombat damage was dealt (the dealer, as for `Damaged`; an amount counts the damage dealt): "if red sources you
     /// controlled dealt 4 or more noncombat damage this turn".
     R6100NoncombatDamaged,
-    /// Combat damage was dealt (the dealer, as for `Damaged`; an amount counts the damage dealt).
-    CleCombatDamaged,
 }
 
 /// Which result of the latest die roll an amount reads.
@@ -930,17 +928,6 @@ pub enum Amount {
         /// The players who controlled the sources.
         players: Ref,
     },
-    /// How many different sources the selector picks dealt damage this turn to a player or object the reference names, each
-    /// judged as it was when it dealt it and counted once however often it did ("a player who was dealt combat damage by
-    /// three or more Pirates this turn"): one that left since still counts.
-    CleDamagers {
-        /// The players and objects damaged.
-        to: Ref,
-        /// The sources, judged as they were when they dealt it.
-        by: Selector,
-        /// Only combat damage.
-        combat: bool,
-    },
     /// The damage dealt this turn, after prevention, to the players and objects `to` names (as they were then) by sources
     /// the filter selects as each was when it dealt the damage, one that has left included: "the amount of damage dealt to
     /// this creature this turn by other sources named Blazing Effigy".
@@ -949,6 +936,17 @@ pub enum Amount {
         to: Ref,
         /// The sources, judged as they were when they dealt it.
         by: Selector,
+    },
+    /// How many different sources the selector picks dealt damage this turn to a player or object the reference names, each
+    /// judged as it was when it dealt it and counted once however often it did ("a player who was dealt combat damage by
+    /// three or more Pirates this turn"): one that left since still counts.
+    DamageDealers {
+        /// The players and objects it was dealt to.
+        to: Ref,
+        /// The sources, judged as they were when they dealt it.
+        by: Selector,
+        /// Only combat damage.
+        combat: bool,
     },
     /// The number of the turn, counting from 1 (CR 500).
     TurnNumber,
@@ -1355,7 +1353,7 @@ enum Tagged {
         to: Ref,
         by: Selector,
     },
-    CleDamagers {
+    DamageDealers {
         to: Ref,
         by: Selector,
         #[serde(default)]
@@ -1620,10 +1618,10 @@ enum TaggedRef<'a> {
         to: &'a Ref,
         by: &'a Selector,
     },
-    CleDamagers {
+    DamageDealers {
         to: &'a Ref,
         by: &'a Selector,
-        #[serde(skip_serializing_if = "crate::effect::is_false")]
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
         combat: bool,
     },
     CommanderColors(&'a Ref),
@@ -1819,7 +1817,7 @@ impl From<Tagged> for Amount {
                 Amount::DamageToFromPlayers { to, players }
             }
             Tagged::DamageToFromSources { to, by } => Amount::DamageToFromSources { to, by },
-            Tagged::CleDamagers { to, by, combat } => Amount::CleDamagers { to, by, combat },
+            Tagged::DamageDealers { to, by, combat } => Amount::DamageDealers { to, by, combat },
             Tagged::CommanderColors(who) => Amount::CommanderColors(who),
             Tagged::SourcesDealtDamage(who) => Amount::SourcesDealtDamage(who),
             Tagged::MostDamageBySource(who) => Amount::MostDamageBySource(who),
@@ -2020,12 +2018,10 @@ impl Serialize for Amount {
             Amount::DamageToFromSources { to, by } => {
                 TaggedRef::DamageToFromSources { to, by }.serialize(serializer)
             }
-            Amount::CleDamagers { to, by, combat } => TaggedRef::CleDamagers {
-                to,
-                by,
-                combat: *combat,
+            Amount::DamageDealers { to, by, combat } => {
+                let combat = *combat;
+                TaggedRef::DamageDealers { to, by, combat }.serialize(serializer)
             }
-            .serialize(serializer),
             Amount::DamageDealtByTo { by, to } => {
                 TaggedRef::DamageDealtByTo { by, to }.serialize(serializer)
             }
@@ -2600,9 +2596,13 @@ mod tests {
         Amount::DamageToFromSources { to: Ref::This, by: Selector(vec![Pred::Other, Pred::Named("Blazing Effigy".to_owned())]) },
         r#"{"DamageToFromSources":{"to":"This","by":["Other",{"Named":"Blazing Effigy"}]}}"#
     )]
-    #[case::cle_sources_of_combat_damage(
-        Amount::CleDamagers { to: Ref::You, by: Selector(vec![Pred::Other]), combat: true },
-        r#"{"CleDamagers":{"to":"You","by":["Other"],"combat":true}}"#
+    #[case::clread5_dealers_of_combat_damage(
+        Amount::DamageDealers { to: Ref::You, by: Selector(vec![Pred::Type(CardType::Creature)]), combat: true },
+        r#"{"DamageDealers":{"to":"You","by":[{"Type":"Creature"}],"combat":true}}"#
+    )]
+    #[case::clread5_dealers_of_damage(
+        Amount::DamageDealers { to: Ref::You, by: Selector(vec![]), combat: false },
+        r#"{"DamageDealers":{"to":"You","by":[]}}"#
     )]
     #[case::r6008_most_damage_by_one_source(
         Amount::MostDamageBySource(Ref::You),

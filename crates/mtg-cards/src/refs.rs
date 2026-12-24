@@ -674,7 +674,7 @@ pub enum Pred {
         /// What it was done to (the player or object damaged, attacked or blocked); anything when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         to: Option<Ref>,
-        /// Only in the combat phase now going on or the latest one.
+        /// Only in the combat phase now going on or the latest one; of damage, only combat damage, in any combat of the turn.
         #[serde(default, skip_serializing_if = "crate::effect::is_false")]
         combat: bool,
     },

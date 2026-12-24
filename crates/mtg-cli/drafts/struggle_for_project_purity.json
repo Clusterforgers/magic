@@ -32,19 +32,7 @@
                 "PutCounters": {
                   "on": "Triggering",
                   "counter": { "Other": "rad" },
-                  "count": {
-                    "Times": {
-                      "by": 2,
-                      "of": {
-                        "Count": [
-                          { "Type": "Creature" },
-                          "Attacking",
-                          { "ControlledBy": "Triggering" },
-                          { "AttackingPlayer": "You" }
-                        ]
-                      }
-                    }
-                  }
+                  "count": { "Times": { "by": 2, "of": "Triggering" } }
                 }
               }
             ]

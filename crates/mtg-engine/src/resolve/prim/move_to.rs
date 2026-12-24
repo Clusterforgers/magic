@@ -256,6 +256,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             r110_counters,
             r122_typed_counters,
             under,
+            tapped,
+            face_down,
         } => {
             let becomes = super::r6502_enters_as::lowered(cx, becomes)?;
             // "with X additional +1/+1 counters on it": the counters are counted as the cards move (CR 122.6).
@@ -274,6 +276,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 counters: &counters,
                 becomes: &becomes,
                 r122_typed: &typed,
+                tapped: *tapped,
+                face_down: *face_down,
                 ..Entry::plain()
             };
             return Stop::settle(onto_battlefield(cx, what, &objects, &entry));

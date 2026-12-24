@@ -12,33 +12,56 @@
             "effects": [
               {
                 "RepeatEach": {
-                  "over": { "Each": [{ "Type": "Creature" }, "Attacking"] },
-                  "as": "creature",
+                  "over": "EachPlayer",
+                  "as": "owner",
                   "effects": [
                     {
-                      "OneOf": {
-                        "who": { "OwnerOf": { "Bound": "creature" } },
-                        "options": [
-                          [
-                            {
-                              "Move": {
-                                "what": { "Bound": "creature" },
-                                "to": { "Library": { "place": "Top" } }
-                              }
-                            }
-                          ],
-                          [
-                            {
-                              "Move": {
-                                "what": { "Bound": "creature" },
-                                "to": { "Library": { "place": "Bottom" } }
-                              }
-                            }
+                      "RepeatEach": {
+                        "over": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            "Attacking",
+                            { "OwnedBy": { "Bound": "owner" } }
                           ]
+                        },
+                        "as": "creature",
+                        "effects": [
+                          {
+                            "OneOf": {
+                              "who": { "Bound": "owner" },
+                              "options": [
+                                [
+                                  {
+                                    "Bind": {
+                                      "what": { "Bound": "creature" },
+                                      "as": "tops",
+                                      "adds": true
+                                    }
+                                  }
+                                ],
+                                [
+                                  {
+                                    "Bind": {
+                                      "what": { "Bound": "creature" },
+                                      "as": "bottoms",
+                                      "adds": true
+                                    }
+                                  }
+                                ]
+                              ]
+                            }
+                          }
                         ]
                       }
                     }
                   ]
+                }
+              },
+              { "Move": { "what": { "Bound": "tops" }, "to": { "Library": { "place": "Top" } } } },
+              {
+                "Move": {
+                  "what": { "Bound": "bottoms" },
+                  "to": { "Library": { "place": "Bottom" } }
                 }
               }
             ]

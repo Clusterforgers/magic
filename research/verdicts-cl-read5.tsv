@@ -1,0 +1,151 @@
+number	slug	verdict	fault	fixed
+301	ultima_origin_of_oblivion	right		
+302	zenith_chronicler	right		
+303	wrenn_and_realmbreaker	right		
+304	gandalf_the_white	right		
+305	tamiyo_field_researcher	right		
+306	collective_inferno	right		
+307	toph_hardheaded_teacher	right		
+308	thalisse_reverent_medium	edge	a resolved copy of a permanent spell counted as created	yes
+309	reckless_handling	right		
+310	twinferno	right		
+311	spectacular_showdown	edge	goads a creature that got no counter	yes
+312	urzas_bauble	wrong	the card is never shown	yes
+313	murkfiend_liege	right		
+314	traumatize	right		
+315	thousand_faced_shadow	edge	"if it's attacking" not checked on resolution	yes
+316	witch_king_of_angmar	edge	damage of an earlier combat of the turn not counted	yes
+317	cloudstone_curio	edge	a shared kindred type counted	yes
+318	ygra_eater_of_all	right		
+319	sword_of_war_and_peace	right		
+320	expel_the_interlopers	right		
+321	rakdos_patron_of_chaos	right		
+322	emet_selch_of_the_third_seat	right		
+323	thrakkus_the_butcher	right		
+324	howlsquad_heavy	right		
+325	venerated_rotpriest	right		
+326	aetherspouts	wrong	creatures move one by one between the choices	yes
+327	repulsive_mutation	right		
+328	tishanas_tidebinder	wrong	the source keeps its abilities	yes
+329	gathering_stone	right		
+330	struggle_for_project_purity	wrong	counts attackers on resolution, not those declared	yes
+331	kozileks_unsealing	right		
+332	eclipsed_realms	right		
+333	pyromancers_goggles	right		
+334	charred_foyer_warped_space	wrong	opens every exiled card, in your turns only	yes
+335	nowhere_to_run	wrong	ward still triggers	yes
+336	sulfuric_vortex	right		
+337	fatal_push	right		
+338	comeuppance	right		
+339	oswald_fiddlebender	right		
+340	fraying_sanity	right		
+341	gisa_glorious_resurrector	right		
+342	hell_to_pay	right		
+343	impostor_syndrome	right		
+344	fecund_greenshell	right		
+345	lost_monarch_of_ifnir	wrong	a Zombie that left or hit in an earlier combat not counted	yes
+346	canopy_gargantuan	right		
+347	sovereign_okinec_ahau	right		
+348	derevi_empyrial_tactician	right		
+349	rampaging_yao_guai	right		
+350	stonespeaker_crystal	right		
+351	silent_blade_oni	right		
+352	thraben_charm	right		
+353	laezels_acrobatics	right		
+354	liliana_of_the_veil	right		
+355	mazes_end	right		
+356	doppelgang	right		
+357	bribery	right		
+358	planetarium_of_wan_shi_tong	wrong	the choice comes before the look, and declining spends the turn	yes
+359	oviya_automech_artisan	right		
+360	ardyn_the_usurper	right		
+361	rivaz_of_the_claw	right		
+362	defend_the_rider	right		
+363	fandaniel_telophoroi_ascian	edge	an opponent acts before the next one chooses	yes
+364	betor_kin_to_all	right		
+365	redoubled_stormsinger	right		
+366	tolarian_winds	right		
+367	consult_the_star_charts	right		
+368	lagomos_hand_of_hatred	right		
+369	athreos_god_of_passage	right		
+370	world_at_war	edge	a third main phase adds a combat phase too	no
+371	kenrith_the_returned_king	right		
+372	tezzeret_master_of_the_bridge	right		
+373	treasure_map_treasure_cove	right		
+374	splash_portal	right		
+375	sauron_the_dark_lord	right		
+376	inevitable_betrayal	right		
+377	clive_ifrits_dominant_ifrit_warden_of_inferno	right		
+378	darkstar_augur	right		
+379	ziatora_the_incinerator	right		
+380	elspeth_conquers_death	right		
+381	gogo_master_of_mimicry	edge	the ability can be copied (backlog ep31a)	no
+382	abyssal_harvester	right		
+383	roxanne_starfall_savant	right		
+384	parapet_thrasher	right		
+385	double_major	right		
+386	windgraces_judgment	right		
+387	rottenmouth_viper	edge	an opponent acts before the next one chooses	no
+388	tectonic_giant	right		
+389	ghost_vacuum	wrong	a Spirit only after it entered	yes
+390	tenuous_truce	right		
+391	riverchurn_monument	right		
+392	conspicuous_snoop	right		
+393	oscorp_industries	right		
+394	lunar_convocation	right		
+395	malcolm_keen_eyed_navigator	edge	one trigger for each opponent instead of one	yes
+396	hashaton_scarabs_fist	right		
+397	one_ring_to_rule_them_all	right		
+398	master_biomancer	wrong	"as a Mutant" missing	yes
+399	dalkovan_encampment	right		
+400	chain_of_smog	right		
+401	ovika_enigma_goliath	right		
+402	mjolnir_storm_hammer	right		
+403	ensnared_by_the_mara	right		
+404	spider_punk	right		
+405	eowyn_fearless_knight	right		
+406	goblin_recruiter	right		
+407	orzhov_advokist	edge	a player puts the counters before the next one chooses	yes
+408	summon_leviathan	right		
+409	blitzball	wrong	a dealer that left or hit in an earlier combat not counted	yes
+410	coalition_relic	right		
+411	teferi_temporal_pilgrim	right		
+412	luminarch_ascension	right		
+413	hope_of_ghirapur	edge	damage of an earlier combat of the turn not counted	yes
+414	white_plume_adventurer	right		
+415	quest_for_renewal	right		
+416	court_of_vantress	right		
+417	all_out_assault	right		
+418	meathook_massacre_ii	right		
+419	maester_seymour	right		
+420	counterbalance	edge	an empty library counters a spell of mana value 0	yes
+421	satoru_the_infiltrator	edge	Satoru as a token does not trigger	yes
+422	zirda_the_dawnwaker	right		
+423	mjolnir_hammer_of_thor	right		
+424	lembas	right		
+425	famished_worldsire	right		
+426	lord_of_the_void	right		
+427	yedora_grave_gardener	wrong	enters as a creature, then becomes a Forest	yes
+428	blossoming_tortoise	right		
+429	berserk	edge	castable before the damage of a later combat phase	no
+430	out_of_the_tombs	right		
+431	smile_at_death	right		
+432	ultron_artificial_malevolence	right		
+433	grievous_wound	right		
+434	shadowheart_dark_justiciar	right		
+435	dihada_binder_of_wills	right		
+436	esior_wardwing_familiar	right		
+437	ghostway	right		
+438	court_of_locthwain	right		
+439	hooded_hydra	right		
+440	rona_herald_of_invasion_rona_tolarian_obliterator	right		
+441	eidolon_of_countless_battles	right		
+442	repurposing_bay	right		
+443	lux_artillery	right		
+444	lord_of_the_nazgul	right		
+445	necromantic_selection	wrong	a Zombie only after it entered; only your own cards	yes
+446	anduril_flame_of_the_west	right		
+447	slicer_hired_muscle_slicer_high_speed_antagonist	right		
+448	deadbridge_chant	right		
+449	nim_deathmantle	right		
+450	karumonix_the_rat_king	right		

@@ -17,51 +17,46 @@
                   "as": "player",
                   "effects": [
                     {
-                      "May": {
+                      "Choose": {
                         "who": { "Bound": "player" },
-                        "effects": [
-                          {
-                            "Choose": {
-                              "who": { "Bound": "player" },
-                              "from": {
-                                "Each": [
-                                  { "Type": "Creature" },
-                                  { "ControlledBy": { "Bound": "player" } }
-                                ]
-                              },
-                              "as": "chosen"
-                            }
-                          },
-                          {
-                            "PutCounters": {
-                              "on": { "Bound": "chosen" },
-                              "counter": "+1/+1",
-                              "count": 2
-                            }
-                          }
-                        ]
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "ControlledBy": { "Bound": "player" } }
+                          ]
+                        },
+                        "count": { "min": 0, "max": 1 },
+                        "as": "chosen"
                       }
                     },
+                    { "Bind": { "what": { "Bound": "chosen" }, "as": "picked", "adds": true } },
                     {
                       "If": {
-                        "condition": "Performed",
+                        "condition": {
+                          "Compare": {
+                            "left": { "Count": [{ "Is": { "Bound": "chosen" } }] },
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
                         "then": [
                           {
-                            "Continuous": {
-                              "affected": {
-                                "Each": [
-                                  { "Type": "Creature" },
-                                  { "ControlledBy": { "Bound": "player" } }
-                                ]
-                              },
-                              "mods": [{ "CantAttackYou": "Both" }],
-                              "duration": "UntilYourNextTurn"
-                            }
+                            "Bind": { "what": { "Bound": "player" }, "as": "takers", "adds": true }
                           }
                         ]
                       }
                     }
                   ]
+                }
+              },
+              { "PutCounters": { "on": { "Bound": "picked" }, "counter": "+1/+1", "count": 2 } },
+              {
+                "Continuous": {
+                  "affected": {
+                    "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Bound": "takers" } }]
+                  },
+                  "mods": [{ "CantAttackYou": "Both" }],
+                  "duration": "UntilYourNextTurn"
                 }
               }
             ]

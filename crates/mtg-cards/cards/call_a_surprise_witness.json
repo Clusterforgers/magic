@@ -22,15 +22,14 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "moved" } },
-              { "PutCounters": { "on": { "Bound": "moved" }, "counter": { "Other": "flying" } } },
               {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddSubtype": "Spirit" }],
-                  "duration": "Forever"
+                "Move": {
+                  "what": { "Target": 0 },
+                  "to": { "R6502BattlefieldAs": { "becomes": [{ "AddSubtype": "Spirit" }] } },
+                  "as": "moved"
                 }
-              }
+              },
+              { "PutCounters": { "on": { "Bound": "moved" }, "counter": { "Other": "flying" } } }
             ]
           }
         }

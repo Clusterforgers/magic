@@ -290,6 +290,9 @@ const RUNS: &[&str] = &[
     "Effect.PlayerLooksAtTop",
     "Effect.ClePutBack",
     "Effect.LookAtHand",
+    "Effect.LookAtHand.Only",
+    "Effect.Move.AsTapped",
+    "Effect.Move.AsFaceDown",
     "Effect.LookAtFaceDown",
     "Effect.Reveal",
     "Effect.Search",
@@ -1117,7 +1120,7 @@ const RUNS: &[&str] = &[
     "Amount.R119PutThisWay",
     "Amount.DamageToFromPlayers",
     "Amount.DamageToFromSources",
-    "Amount.CleDamagers",
+    "Amount.DamageDealers",
     "Rule.SpendManaAs.AbilitiesOnly",
     "Amount.Drafted",
     "Amount.CommanderColors",
@@ -1857,7 +1860,7 @@ mod tests {
     #[case::commander_colors("Amount.CommanderColors", true)]
     #[case::turn_number("Amount.TurnNumber", true)]
     #[case::damage_dealt_by_to("Amount.DamageDealtByTo", true)]
-    #[case::cle_damagers("Amount.CleDamagers", true)]
+    #[case::damage_dealers("Amount.DamageDealers", true)]
     #[case::r378d_damage_to_from_sources("Amount.DamageToFromSources", true)]
     #[case::triggering_targets("Amount.TriggeringTargets", true)]
     #[case::starting_player("Condition.StartingPlayer", true)]

@@ -31,7 +31,15 @@
       "abilities": [
         {
           "Rule": {
-            "rule": { "MayCast": { "what": [{ "In": "Exile" }], "free": true, "once": true } }
+            "rule": {
+              "MayCast": {
+                "what": [{ "In": "Exile" }],
+                "once": true,
+                "any_turn": true,
+                "rather": "{0}",
+                "any_cast": true
+              }
+            }
           }
         }
       ]

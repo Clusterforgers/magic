@@ -1,4 +1,4 @@
-//! `Effect::LookAtHand`: the controller looks at the whole hand of a player.
+//! `Effect::LookAtHand`: the controller looks at the whole hand of a player, or at the cards of it a step before named.
 
 use mtg_cards::effect::Effect;
 
@@ -11,13 +11,20 @@ use crate::zones::Zone;
 /// The controller looks at the hand of each player the effect names, in turn order. Each hand is one `HandLooked`
 /// (only the controller learns the cards; the others see how many). An empty hand is no event.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::LookAtHand { of } = effect else {
+    let Effect::LookAtHand { of, only } = effect else {
         return Err(wrong_effect("LookAtHand"));
     };
     let state = cx.state();
+    let only = only
+        .as_ref()
+        .map(|only| cx.scope.objects(only))
+        .transpose()?;
     let mut events = Vec::new();
     for owner in cx.scope.players(of)? {
-        let cards = state.zone(Zone::Hand(owner)).to_vec();
+        let mut cards = state.zone(Zone::Hand(owner)).to_vec();
+        if let Some(only) = &only {
+            cards.retain(|card| only.iter().any(|named| named.id == *card));
+        }
         if !cards.is_empty() {
             events.push(Event::HandLooked(HandLooked {
                 player: cx.controller(),

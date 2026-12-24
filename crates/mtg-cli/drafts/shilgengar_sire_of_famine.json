@@ -43,15 +43,12 @@
                   "what": {
                     "Each": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
                   },
-                  "to": { "Battlefield": { "counters": [[{ "Other": "finality" }, 1]] } },
-                  "as": "returned"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "returned" },
-                  "mods": [{ "AddSubtype": "Vampire" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Vampire" }],
+                      "r110_counters": [[{ "Other": "finality" }, 1]]
+                    }
+                  }
                 }
               }
             ]

@@ -705,6 +705,7 @@ fn written_variants_checked(ability: &Ability) -> Vec<String> {
     super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
     super::fm4_discards::fm4_say_graveyard(ability, &mut texts);
     said_again(&mut texts);
+    super::clread5_enters_as::clread5_keep(ability, &mut texts);
     texts
 }
 
@@ -782,6 +783,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r6008_wholes::r6008_wordings(ability, &mut texts);
     super::r6102_wholes::r6102_wordings(ability, &mut texts);
     super::r6502_wholes::r6502_wordings(ability, &mut texts);
+    super::clread5_enters_as::clread5_wordings(ability, written_variants, &mut texts);
     super::r5519_wholes::r5519_whole_texts(ability, &mut texts);
     super::r6003_wholes::r6003_whole_texts(ability, &mut texts);
     super::r5516_actions::r5516_wordings(ability, &mut texts);
@@ -3425,8 +3427,9 @@ impl Writer<'_> {
             } => self.returned_to_hand(what).or_else(|| self.moved(effect))?,
             Effect::AddMana { .. } => self.mana_added_by(effect)?,
             // "look at target player's hand" (wf26).
-            Effect::LookAtHand { of: Ref::You } => "look at your hand".to_owned(),
-            Effect::LookAtHand { of } => format!("look at {}'s hand", self.player(of)?),
+            Effect::LookAtHand { only: Some(_), .. } => return None,
+            Effect::LookAtHand { of: Ref::You, .. } => "look at your hand".to_owned(),
+            Effect::LookAtHand { of, .. } => format!("look at {}'s hand", self.player(of)?),
             // "look at target face-down creature" (r40-4).
             Effect::LookAtFaceDown { what } => format!("look at {}", self.object(what)?),
             Effect::RingTempts { who: Ref::You } => "the Ring tempts you".to_owned(),

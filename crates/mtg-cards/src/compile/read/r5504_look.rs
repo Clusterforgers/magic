@@ -23,6 +23,7 @@ fn look_at_an_opponents_hand() -> Vec<Effect> {
         },
         Effect::LookAtHand {
             of: Ref::Bound(OPPONENT.to_owned()),
+            only: None,
         },
     ]
 }

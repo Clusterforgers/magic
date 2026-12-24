@@ -742,7 +742,10 @@ pub fn hand_peeker(name: &str) -> Arc<CardDefinition> {
             .with_mana_cost(cost(0, &[Color::Blue]))
             .with_rules(Ability::Spell {
                 targets: Vec::new(),
-                effects: vec![Effect::LookAtHand { of: Ref::Opponents }],
+                effects: vec![Effect::LookAtHand {
+                    of: Ref::Opponents,
+                    only: None,
+                }],
             }),
     )
 }

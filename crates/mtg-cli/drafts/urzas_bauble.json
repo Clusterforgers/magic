@@ -18,6 +18,7 @@
                   "as": "card"
                 }
               },
+              { "LookAtHand": { "of": { "Target": 0 }, "only": { "Bound": "card" } } },
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "Upkeep" } },
