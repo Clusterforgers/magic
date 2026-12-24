@@ -79,4 +79,9 @@ repeat?: boolean,
  * "Activate only as an instant" (Lion's Eye Diamond): offered at priority only, never as a source of a payment; left out
  * means both.
  */
-priority_only?: boolean, };
+priority_only?: boolean, 
+/**
+ * Its source has a use the payment takes away: a creature, or a permanent with an ability of its own that needs it
+ * untapped (Mutavault, Kessig Wolf Run). An automatic payment takes it after the others; left out means it has none.
+ */
+other_use?: boolean, };

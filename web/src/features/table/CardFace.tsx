@@ -283,7 +283,6 @@ export function TextFace({
   // A compact face that draws its cost keeps two lines of name, so the name and the cost fit the top a hand row shows.
   const narrow = size === 'compact' && width < NARROW_PX
   const shownCost = costNow(object)
-  const nameLines = nameLinesOf(turned, full || (cost && shownCost !== null), size, narrow)
   // A token whose picture is missing still looks like a card: the card back's colours, its name, "Token" and its type.
   const token = object.kind === 'Token'
   // Only a token drawn as text is dark; one drawn as a card (its picture is missing) keeps its frame colour.
@@ -300,10 +299,15 @@ export function TextFace({
     (links?.host === undefined ? 0 : 1) +
     (links?.protector === undefined ? 0 : 1)
   const title = roomTitle(object.name, links?.doors)
+  // A card on its side has the height of one line of name and one of marks.
+  const oneName = turned && (object.read === true || others > 0 || kinds.length > 0)
+  const nameLines = oneName
+    ? 'truncate'
+    : nameLinesOf(turned, full || (cost && shownCost !== null), size, narrow)
   const chipRows = (narrow ? Math.ceil(chips.length / 2) : chips.length) + (object.read === true ? 1 : 0)
   const room = faceRoom({
     height: turned ? (width * 5) / 7 : (width * 7) / 5,
-    nameLines: narrow || markPx(title, NAME_PX[size]) <= width ? 1 : 2,
+    nameLines: narrow || oneName || markPx(title, NAME_PX[size]) <= width ? 1 : 2,
     cost: full && shownCost !== null,
     stat: statText !== null,
     keywords: full && keywords !== null,

@@ -234,7 +234,18 @@ export function withDoing(fixture: Fixture): Fixture {
       text: 'At the beginning of the next end step, sacrifice Emrakul, the Aeons Torn.',
       about: [eldrazi],
     },
-    { source: 'Silence', controller: me, duration: END },
+    {
+      source: 'Silence',
+      controller: me,
+      duration: END,
+      text: "Your opponents can't cast spells this turn.",
+    },
+    {
+      source: 'Fog',
+      controller: me,
+      duration: END,
+      text: 'Prevent all combat damage that would be dealt this turn.',
+    },
   ]
 
   const bearer = objects.find((object) => object.name === 'Banisher Priest')?.id

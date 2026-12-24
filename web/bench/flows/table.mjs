@@ -35,6 +35,9 @@ const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
+/** The commit from which a payment taps a land with an ability of its own after the others. */
+const SPARED = '092e4c537'
+
 const FLOWS = [
   // The opening
   {
@@ -342,6 +345,42 @@ const FLOWS = [
     ],
     fewest: { clicks: 3, questions: 3 },
     done: ({ view }) => gone(view, 'Serra Angel', 1),
+  },
+  {
+    id: 'spare-creature-land',
+    goal: 'Cast Grizzly Bears. Keep Mutavault untapped: it can become a creature and block.',
+    asks: /land|cast|play|main/i,
+    weight: 2,
+    kinds: ['Priority', 'PayMana'],
+    table: duel({
+      hand: ['Grizzly Bears', 'Hill Giant'],
+      battlefield: ['Forest', 'Mutavault', 'Mountain'],
+    }),
+    ways: [
+      {
+        name: 'the payment taken as laid out',
+        since: SPARED,
+        steps: ['hand Grizzly Bears', 'button Confirm*', 'pass'],
+      },
+      {
+        name: 'Mutavault taken out of the payment',
+        until: SPARED,
+        steps: ['hand Grizzly Bears', 'card Mutavault @0', 'card Mountain @0', 'button Confirm*', 'pass'],
+      },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ view }) => on(view, 'Grizzly Bears', 0).length === 1 && !on(view, 'Mutavault', 0).some(tapped),
+  },
+  {
+    id: 'enters-color',
+    goal: "Cast Painter's Servant and choose blue for it.",
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'PayMana', 'ChooseOption'],
+    table: duel({ hand: ["Painter's Servant", 'Hill Giant'], battlefield: ['Island*2'] }),
+    steps: ["hand Painter's Servant", 'button Pay for me', 'button Confirm*', 'button Blue*'],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => on(view, "Painter's Servant", 0).some((one) => one.chosen?.Color === 'Blue'),
   },
   {
     id: 'sacrifice-cost',

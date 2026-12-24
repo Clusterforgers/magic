@@ -22,11 +22,11 @@ pub(super) trait Distinct {
 
 impl Distinct for Vec<String> {
     fn add_new(&mut self, more: impl IntoIterator<Item = String>) {
-        if !walk(self.len()) {
+        let more: Vec<String> = more.into_iter().collect();
+        if !walk(self.len() + more.len()) {
             self.clear();
             return;
         }
-        let more: Vec<String> = more.into_iter().collect();
         if more.len() <= FEW {
             for text in more {
                 if !self.contains(&text) {

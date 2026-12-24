@@ -458,7 +458,7 @@ fn rule_effects(effects: &[Effect]) -> Vec<Effect> {
     effects
         .iter()
         .flat_map(|effect| match effect {
-            Effect::Rule { .. } => vec![effect.clone()],
+            Effect::Rule { .. } | Effect::Shield { .. } => vec![effect.clone()],
             _ => branches(effect)
                 .into_iter()
                 .flat_map(rule_effects)

@@ -408,7 +408,10 @@ impl AskingView {
                 .object(named)
                 .filter(|object| object.ability().is_none() && object.zone() != Zone::Battlefield)
                 .map_or_default(|_| {
-                    own_rule(state, named, &decision.kind, Moment::Enters, &view.name)
+                    own_rule(state, named, &decision.kind, Moment::Cast, &view.name)
+                        .or_else(|| {
+                            own_rule(state, named, &decision.kind, Moment::Enters, &view.name)
+                        })
                         .map(|(text, clause)| (Some(text), clause))
                         .unwrap_or_else(|| {
                             spell_words(state, named, &decision.kind, &view.name, question)
@@ -429,7 +432,9 @@ impl AskingView {
             .is_some_and(|running| running.object() == stack);
         let asked = asked_at(state, stack, &decision.kind);
         let Some(ability) = object.ability() else {
-            let own = (resolving && asked.is_none())
+            // A permanent spell has left off resolving when what it asks as it enters is asked.
+            let own = asked
+                .is_none()
                 .then(|| own_rule(state, stack, &decision.kind, Moment::Enters, &view.name))
                 .flatten()
                 .map(|(text, clause)| (Some(text), clause));

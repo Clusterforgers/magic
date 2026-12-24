@@ -29,8 +29,8 @@ duration?: string,
  */
 waits?: boolean, 
 /**
- * What the trigger does in the words of its card; left out for a rule, for a source the viewer may not identify and
- * where the card writer has no words.
+ * What the trigger or the rule does in the words of its card; left out for a source the viewer may not identify and
+ * where neither the card writer nor the card has words for it alone.
  */
 text?: string, 
 /**

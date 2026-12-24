@@ -142,7 +142,7 @@ fn spent() -> bool {
 
 /// Takes the work of one ability written anew, whose data is `size` bytes, into `wordings` from what is left.
 fn charge(size: usize, wordings: usize) {
-    take((wordings + 1) * WRITE_WORK + size / 16);
+    take((wordings + 1) * WRITE_WORK + size / 4);
 }
 
 /// Takes the work of some writers that read all of `texts`, some of them once for each of the others, from what is left;
@@ -180,6 +180,7 @@ fn plainly<T: Clone>(
     let key = (LAST_RESORT.get(), json);
     let found = TABLE.with_borrow_mut(|table| kept(table).get(&key).cloned());
     if let Some(found) = found {
+        take(1);
         return found;
     }
     let before = TABLE.with_borrow(|table| table.asked);
@@ -227,6 +228,8 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
         Some(texts.clone())
     });
     if let Some(found) = found {
+        // Every caller gets a list of its own.
+        take(1 + found.len());
         return found;
     }
     if spent() {
@@ -295,6 +298,8 @@ pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<Strin
         Some(kept.texts.clone())
     });
     if let Some(found) = found {
+        // Every caller gets a list of its own.
+        take(1 + found.len());
         return found;
     }
     if spent() {
