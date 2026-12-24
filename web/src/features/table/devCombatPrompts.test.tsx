@@ -6,6 +6,7 @@ import { isStateView, parseMessage } from '@/net/parse'
 import { GameContext } from '@/features/game/gameContext'
 import type { AttackTarget, ObjectId, StateView } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
+import { settled } from '@/test-utils/combatTable'
 import { fixtureGame } from './dev/devGame'
 import { GameTable } from './GameTable'
 
@@ -130,7 +131,10 @@ describe.each([
     expect(container.querySelector(`[data-decision="${decision}"]`)).not.toBeNull()
     expect(container.querySelectorAll('[data-highlight="legal"]').length).toBeGreaterThanOrEqual(4)
     expect(container.querySelectorAll('[data-highlight="dimmed"]').length).toBeGreaterThan(3)
-    if (first !== null) await user.click(screen.getByRole('button', { name: first }))
+    if (first !== null) {
+      await user.click(screen.getByRole('button', { name: first }))
+      await settled()
+    }
     await user.click(screen.getByRole('button', { name: last }))
     expect(game.session.store.getState().pending).toBeNull()
     expect(container.querySelector('[data-decision]')).toBeNull()

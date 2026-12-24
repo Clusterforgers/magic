@@ -173,11 +173,12 @@ const Table = memo(function Table() {
   const folding = options.foldLands ?? FOLD_LANDS_BY_DEFAULT
   const fx = useTableFx(options.effects ?? EFFECTS_BY_DEFAULT, options.effectsSlow)
   const moments = useTableMoments(options.effects ?? EFFECTS_BY_DEFAULT)
-  // The opening-hand decision floats in the overlay at every table but a phone's, so the dock keeps its size then.
+  // The opening-hand decision floats in the overlay at every table but a phone's, upright or on its side: a phone's
+  // low room holds no row of cards with its answers, so the hand stays in its dock.
   const choice = useChoiceOverlayHost(
     regions.phone,
     viewport,
-    true,
+    !regions.landscape,
     regions.side !== 'column',
     regions.phone || regions.landscape,
   )

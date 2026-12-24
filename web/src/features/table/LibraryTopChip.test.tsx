@@ -37,7 +37,7 @@ describe('the words of the top card chip', () => {
       'a card to cast',
       true,
       'Top of your library: Serra Angel, can be cast or played now, opens the card',
-      'Only you see it. Click the card to cast or play it.',
+      'Only you see it. Press the card to cast or play it.',
     ],
     ['a card only seen', false, 'Top of your library: Serra Angel, opens the card', 'Only you see it.'],
   ])('names %s', (_name, legal, chip, line) => {

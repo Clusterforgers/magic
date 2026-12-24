@@ -1,4 +1,4 @@
-// Goal: the layout of a hand of 1 to 24 cards in docks from 230 to 1500 px wide and 96 to 200 px high keeps every card in the shape of a card and not under 68 px unless the dock is lower, puts the hand in one row of whole cards while they fit, then in two or three balanced rows of which each lies over the one before it so that the top 54 px (name and cost) of every card shows, never leaves a row wider than the dock or the rows taller than it, scrolls only when three rows at 68 px do not hold the hand (a touch screen keeping the full card size), and lifts a card by 40 % of its height.
+// Goal: the layout of a hand of 1 to 24 cards in docks from 230 to 1500 px wide and 96 to 200 px high keeps every card in the shape of a card and not under 68 px unless the dock is lower, puts the hand in one row of whole cards while they fit, then in two or three balanced rows of which each lies over the one before it so that the top 54 px (name and cost) of every card shows, never leaves a row wider than the dock or the rows taller than it, scrolls only when three rows at 68 px do not hold the hand (a touch screen keeping the full card size and tucking the cards over one another down to 44 px of each first), and lifts a card by 40 % of its height.
 import { describe, expect, it } from 'vitest'
 import { CARD_ASPECT, FIT_LIMITS } from './fit'
 import {
@@ -7,6 +7,7 @@ import {
   HAND_HEAD_PX,
   HAND_LIFT,
   HAND_MAX_ROWS,
+  HAND_TUCK_LEAST_PX,
   handCardWidth,
   handLayout,
 } from './handFit'
@@ -88,8 +89,9 @@ describe.each([false, true])('handLayout (coarse pointer %s)', (coarse) => {
       for (const height of HEIGHTS) {
         const seen = new Map<number, number>()
         for (const count of COUNTS) {
-          const { box, rows, scrolls } = handLayout({ width, height, count, coarse })
-          if (scrolls) continue
+          const { box, gap, rows, scrolls } = handLayout({ width, height, count, coarse })
+          // Cards that lie over one another under a finger keep their full size.
+          if (scrolls || gap < HAND_GAP_PX) continue
           const before = seen.get(rows) ?? Number.POSITIVE_INFINITY
           expect(box.width, `${count} cards in ${width}x${height}`).toBeLessThanOrEqual(before)
           seen.set(rows, box.width)
@@ -143,6 +145,35 @@ describe('handLayout compared with the dock', () => {
     expect(layout.box.width).toBe(handCardWidth(122))
     expect(layout.gap).toBe(HAND_GAP_PX)
     expect(layout).toMatchObject({ rows: 1, overlap: 0, scrolls: false })
+  })
+
+  it('tucks a touch screen`s cards only as far as the line needs, a finger`s width of each in reach, before it scrolls', () => {
+    for (const width of WIDTHS) {
+      for (const height of HEIGHTS) {
+        for (const count of COUNTS) {
+          const where = `${count} cards in ${width}x${height}`
+          const { box, gap, rows, scrolls } = handLayout({ width, height, count, coarse: true })
+          if (gap === HAND_GAP_PX) continue
+          expect(rows, where).toBe(1)
+          expect(box.width, where).toBe(handCardWidth(height))
+          expect(box.width + gap, where).toBeGreaterThanOrEqual(HAND_TUCK_LEAST_PX)
+          if (scrolls) expect(box.width + gap, where).toBe(HAND_TUCK_LEAST_PX)
+          // One pixel more of each card would not fit the line.
+          else expect(rowOf(count, box.width, gap + 1), where).toBeGreaterThan(width)
+        }
+      }
+    }
+  })
+
+  // The hand line of a phone 390 and 360 px wide.
+  it.each([
+    [366, 5, HAND_GAP_PX, false],
+    [366, 7, -37, false],
+    [366, 8, -40, true],
+    [336, 7, -40, true],
+  ])('in %i px, %i cards: %i px apart, scrolls %s', (width, count, gap, scrolls) => {
+    const layout = handLayout({ width, height: 118, count, coarse: true })
+    expect([layout.gap, layout.scrolls]).toEqual([gap, scrolls])
   })
 
   it('keeps the card size under a touch screen and scrolls instead of shrinking', () => {

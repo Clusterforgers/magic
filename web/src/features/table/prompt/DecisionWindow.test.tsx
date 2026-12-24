@@ -1,5 +1,5 @@
 // Goal: where the dock or a phone's bar is the home, a list stands in a window over the table that repeats the question in its foot while the answers stay in the home, one set sent once, and View table (V) shows the table through the window and the window again.
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
@@ -31,14 +31,16 @@ describe('the window of a list', () => {
     ['a rail', RAIL, 'dock'],
     ['a phone', PHONE, 'bar'],
   ] as const)(
-    'stands over the table on %s with the question, the answers staying in its home',
+    'stands over the table on %s, the answers staying in its home and the question said once on a phone',
     (_name, viewport, home) => {
       table('costs', viewport)
       const window = must(document.querySelector<HTMLElement>('[data-slot="decision-window"]'))
       expect(window).toHaveAttribute('data-home', home)
       expect(window.closest('[data-slot="choice-host"]')).not.toBeNull()
-      expect(within(window).getByText(/./, { selector: '[data-slot="window-question"]' })).toBeInTheDocument()
+      // The bar of a phone stands right under the window and says the question; a dock stands beside it.
+      expect(window.querySelectorAll('[data-slot="window-question"]')).toHaveLength(home === 'bar' ? 0 : 1)
       const line = must(document.querySelector<HTMLElement>('[data-slot="decision-line"]'))
+      expect(line.querySelector('[data-slot="prompt-text"]')).toHaveTextContent(/./)
       expect(line).toHaveAttribute('data-home', home)
       // One set of answers: the home keeps them, the window none.
       expect(window.querySelector('[data-slot="prompt-actions"]')).toBeNull()

@@ -63,7 +63,7 @@ export function DecisionSheet({ phone }: { phone: boolean }) {
           className="min-h-0 overflow-y-auto overscroll-contain px-2.5 pb-3 [scrollbar-width:thin]"
         >
           <DecisionDetail where="sheet">
-            <StackRest />
+            <StackRest quiet />
           </DecisionDetail>
         </div>
       </section>

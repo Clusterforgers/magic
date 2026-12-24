@@ -60,7 +60,7 @@ describe('the bar', () => {
       const who = must(badge().querySelector<HTMLElement>('[data-slot="turn-who"]'))
       expect(who.textContent).toMatch(/^(Your|.+'s) turn$/)
       expect(who.nextElementSibling).toHaveTextContent(/^· Round \d+ · /)
-      expect(who.nextElementSibling).toHaveClass('min-w-0', 'truncate')
+      expect(who.nextElementSibling).toHaveClass('min-w-0', 'overflow-hidden')
       // The badge has no `min-w-0`, so the bar cannot squeeze it below these words; the pill gives way instead.
       expect(must(document.querySelector('[data-slot="turn-badge"]'))).not.toHaveClass('min-w-0')
       expect(badgePill()).toHaveClass('grid-cols-[minmax(min-content,auto)_minmax(0,max-content)]')

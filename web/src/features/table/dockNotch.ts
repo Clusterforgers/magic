@@ -97,6 +97,70 @@ export function useDockNotch(
   return notch
 }
 
+/** How far a window standing on `floor` must rise so that the dock's body, whose top edge is `top`, covers none of it. */
+export function dockLift(floor: number, top: number): number {
+  return top >= floor ? 0 : Math.ceil(floor - top + NOTCH_GAP_PX)
+}
+
+/** Where a window stands by the dock: the room kept free under it and at its right, in px. */
+export interface DockStand {
+  bottom: number
+  right: number
+}
+
+/** A window over the dock with less height than this stands beside it, if this width is there. */
+export const STAND_LEAST = { height: 220, width: 340 }
+
+/**
+ * How a window at the foot of `host` keeps clear of the dock's `body`: over it, or beside it at the full height where
+ * too little is left over it (a phone on its side).
+ */
+export function dockStand(host: Edges, body: Edges): DockStand {
+  const bottom = dockLift(host.bottom, body.top)
+  if (bottom === 0) return NO_STAND
+  const low = host.bottom - host.top - bottom < STAND_LEAST.height
+  const beside = body.left - NOTCH_GAP_PX - host.left
+  if (!low || beside < STAND_LEAST.width) return { bottom, right: 0 }
+  return { bottom: 0, right: Math.ceil(host.right - body.left + NOTCH_GAP_PX) }
+}
+
+const NO_STAND: DockStand = { bottom: 0, right: 0 }
+
+/** `dockStand` of the window `ref` in its parent, followed as the dock grows; no room kept while `on` is false. */
+export function useDockStand(ref: RefObject<HTMLElement | null>, on: boolean): DockStand {
+  const [stand, setStand] = useState(NO_STAND)
+  useLayoutEffect(() => {
+    const host = ref.current?.parentElement ?? null
+    const body = document.querySelector(DOCK_BODY)
+    if (!on || host === null || body === null) {
+      setStand(NO_STAND)
+      return undefined
+    }
+    const measure = (): void => {
+      const box = host.getBoundingClientRect()
+      const style = getComputedStyle(host)
+      const px = (value: string): number => parseFloat(value) || 0
+      const next = dockStand(
+        {
+          left: box.left + px(style.paddingLeft),
+          top: box.top + px(style.paddingTop),
+          right: box.right - px(style.paddingRight),
+          bottom: box.bottom - px(style.paddingBottom),
+        },
+        body.getBoundingClientRect(),
+      )
+      setStand((was) => (was.bottom === next.bottom && was.right === next.right ? was : next))
+    }
+    measure()
+    if (typeof ResizeObserver !== 'function') return undefined
+    const observer = new ResizeObserver(measure)
+    observer.observe(body)
+    observer.observe(host)
+    return () => observer.disconnect()
+  }, [ref, on])
+  return stand
+}
+
 /** `box` with the dock's corner as its notch. */
 export function withNotch(box: FitBox | null, notch: FitNotch | null): FitBox | null {
   return box === null || notch === null ? box : { ...box, notch }

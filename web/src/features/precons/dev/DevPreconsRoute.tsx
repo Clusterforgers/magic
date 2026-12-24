@@ -73,7 +73,7 @@ export function DevPreconsRoute() {
   const { view, account, play } = useSearch({ from: '/dev/precons' })
   const api = useMemo(() => devApi(view), [view])
   const games = useMemo(() => devGames(play === 'refused'), [play])
-  const favorites = useMemo(devFavorites, [])
+  const favorites = useMemo(() => devFavorites(), [])
   const auth = useMemo(
     () =>
       createAuthStore({

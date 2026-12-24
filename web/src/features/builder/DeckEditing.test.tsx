@@ -224,7 +224,7 @@ describe('targets and layout of the lines', () => {
     const format = pane().getByRole('combobox', { name: 'Format' })
     expect(format).toHaveClass('pointer-coarse:h-11')
     expect(format.getAttribute('data-size')).not.toBe('sm')
-    expect(pane().getByRole('button', { name: 'Save' })).toHaveClass('pointer-coarse:h-11')
+    expect(pane().getByRole('button', { name: 'Save' })).toHaveClass('pointer-coarse:min-h-11')
     for (const name of [
       'Add one Lightning Bolt',
       'Remove one Lightning Bolt',

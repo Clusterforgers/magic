@@ -120,7 +120,7 @@ function candidateOf(element: EventTarget | null): ObjectId | null {
  * reaches one card, the arrow keys, Home and End move along the grid, the first ten have number keys, and a long list
  * and a search of a library get a search box over name, type line and rules text (`CardSearchField`). The card under
  * the pointer or focus is large at the side (the table's preview), and so is the last one chosen while none is
- * hovered, which is how a tap on a phone shows its card. Equal cards stand once with their count (`equalCards`): a press
+ * hovered (not on a phone, where it would cover the choice). Equal cards stand once with their count (`equalCards`): a press
  * takes one more of them until no more can be taken, and the minus at the corner, the minus key or Delete puts one back.
  */
 export function CardChoices({

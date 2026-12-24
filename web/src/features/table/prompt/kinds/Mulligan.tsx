@@ -9,7 +9,7 @@ import { useSeatNamer } from '../../names'
 import { OpeningStatus } from '../../OpeningStatus'
 import { OwnAdvice } from '../../TeamConsult'
 import { useOpeningOverlay, useOverlayRoom } from '../choiceOverlay'
-import { decidingText, mulliganText, othersDeciding } from '../mulliganText'
+import { decidingText, mulliganText, othersDeciding, shortMulliganText } from '../mulliganText'
 import { usePrompt } from '../PromptContext'
 import { OpeningHand, openingHandIds } from '../OpeningHand'
 import { openingCardPx } from '../openingCard'
@@ -102,9 +102,13 @@ export const MulliganPrompt: PromptComponent<'Mulligan'> = ({ options }) => {
     </>
   )
   if (host === null) {
+    const docked = home === 'bar' || home === 'dock'
     return (
-      // A phone's hand dock shows the hand being judged: the bar holds the question and the answers alone.
-      <PromptLayout text={mulliganText(options)} choices={home === 'bar' ? undefined : <OpeningHand />}>
+      // A phone's hand dock shows the hand being judged: the bar (on its side the dock) holds the question and the answers alone.
+      <PromptLayout
+        text={docked ? shortMulliganText(options) : mulliganText(options)}
+        choices={docked ? undefined : <OpeningHand />}
+      >
         {buttons}
       </PromptLayout>
     )

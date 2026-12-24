@@ -5,7 +5,7 @@ import type { Answer, MulliganOptions, MulliganStatus, ObjectId } from '@/protoc
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from '../dev/fixture'
-import { decidingText, mulliganText } from './mulliganText'
+import { decidingText, mulliganText, shortMulliganText } from './mulliganText'
 
 const hand = must(buildFixture({ seats: 2 }).view.players[0]?.hand.cards)
 const options = (over: Partial<MulliganOptions> = {}): MulliganOptions => ({
@@ -28,13 +28,17 @@ interface Others {
 }
 
 /** The table of seat 0 (of `seats`) facing the Mulligan decision, with an `answer` spy that accepts everything. */
-function renderMulligan(given: MulliganOptions, { status = [], lost = [], own = 'Deciding' }: Others = {}) {
+function renderMulligan(
+  given: MulliganOptions,
+  { status = [], lost = [], own = 'Deciding' }: Others = {},
+  viewport = { width: 390, height: 844 },
+) {
   const answer = vi.fn((_answer: Answer) => true)
   const table = renderTable({
     seats: Math.max(2, status.length + 1),
     session: { answer },
     // A phone keeps the decision in the strip with its waiting line; elsewhere it floats (`bossRoom.test.tsx`).
-    options: { viewport: { width: 390, height: 844 } },
+    options: { viewport },
     state: (state) => {
       const view = clone(must(state.view))
       view.stage = 'Mulligan'
@@ -89,7 +93,7 @@ describe('the words', () => {
   ])(
     'with no free mulligan, after %i taken, keeping bottoms %i and the next mulligan %i',
     (taken, keep, next, words) => {
-      const { text } = renderMulligan(
+      const text = mulliganText(
         options({
           mulligans_taken: taken,
           free_mulligans: 0,
@@ -97,7 +101,7 @@ describe('the words', () => {
           bottom_if_mulligan: next,
         }),
       )
-      expect(text()).toBe(words)
+      expect(text).toBe(words)
     },
   )
 
@@ -119,7 +123,7 @@ describe('the words', () => {
   ])(
     'with one free mulligan, after %i taken, keeping bottoms %i and the next mulligan %i',
     (taken, keep, next, words) => {
-      const { text } = renderMulligan(
+      const text = mulliganText(
         options({
           mulligans_taken: taken,
           free_mulligans: 1,
@@ -127,22 +131,22 @@ describe('the words', () => {
           bottom_if_mulligan: next,
         }),
       )
-      expect(text()).toBe(words)
+      expect(text).toBe(words)
     },
   )
 
   it('calls a mulligan free when it adds no card to the bottom, even after another free one', () => {
-    const { text } = renderMulligan(
+    const text = mulliganText(
       options({ mulligans_taken: 1, free_mulligans: 2, bottom_if_keep: 0, bottom_if_mulligan: 0 }),
     )
-    expect(text()).toBe(`${HEAD} You have taken 1 mulligan so far (1 free). Another ${FREE_NEXT}`)
+    expect(text).toBe(`${HEAD} You have taken 1 mulligan so far (1 free). Another ${FREE_NEXT}`)
   })
 
   it('never says more free mulligans were taken than the format allows', () => {
-    const { text } = renderMulligan(
+    const text = mulliganText(
       options({ mulligans_taken: 3, free_mulligans: 1, bottom_if_keep: 2, bottom_if_mulligan: 3 }),
     )
-    expect(text()).toContain('You have taken 3 mulligans so far (1 free).')
+    expect(text).toContain('You have taken 3 mulligans so far (1 free).')
   })
 
   it.each([
@@ -152,7 +156,7 @@ describe('the words', () => {
       'Keep this hand of 7 cards? You have taken 7 mulligans so far. Keeping it puts 7 cards on the bottom of your library. You cannot take another.',
     ],
   ])('says a mulligan is no longer possible when it is not (keeping bottoms %i)', (keep, words) => {
-    const { text } = renderMulligan(
+    const text = mulliganText(
       options({
         mulligans_taken: 7,
         can_mulligan: false,
@@ -160,7 +164,7 @@ describe('the words', () => {
         bottom_if_mulligan: keep + 1,
       }),
     )
-    expect(text()).toBe(words)
+    expect(text).toBe(words)
   })
 
   it.each([
@@ -206,6 +210,49 @@ describe('the words', () => {
     expect(line).toHaveTextContent('Your decision: Mulligan')
     expect(line.querySelectorAll('[aria-live]')).toHaveLength(1)
     expect(must(line.querySelector('[aria-live]'))).toHaveAttribute('aria-atomic', 'true')
+  })
+})
+
+describe('the question in a phone`s two lines', () => {
+  it.each([
+    ['a first London mulligan', {}, 'Keep 7 cards? A mulligan puts 1 card on the bottom.'],
+    ['a free one', { free_mulligans: 1, bottom_if_mulligan: 0 }, 'Keep 7 cards? A mulligan is free.'],
+    [
+      'the second London mulligan',
+      { mulligans_taken: 1, bottom_if_keep: 1, bottom_if_mulligan: 2 },
+      'Keep 7 cards and put 1 card on the bottom? Another mulligan puts 2 cards on the bottom.',
+    ],
+    [
+      'the last one',
+      { mulligans_taken: 7, bottom_if_keep: 7, can_mulligan: false },
+      'Keep 7 cards and put 7 cards on the bottom? You cannot take another mulligan.',
+    ],
+    [
+      'a Vancouver mulligan',
+      { hand_if_mulligan: 6, bottom_if_mulligan: 0, scry_if_keep: 1, scry_if_mulligan: 1 },
+      'Keep 7 cards and scry 1? A mulligan deals 6 cards, then scries 1.',
+    ],
+    ['no hand', { hand: [], can_mulligan: false }, 'Keep this hand? You cannot take another mulligan.'],
+  ] as [string, Partial<MulliganOptions>, string][])('of %s', (_name, over, words) => {
+    expect(shortMulliganText(options(over))).toBe(words)
+  })
+})
+
+describe('where the opening hand is answered', () => {
+  // [the window, the hand and its answers float over the table]
+  it.each([
+    [390, 844, false],
+    [844, 390, false],
+    [740, 360, false],
+    [820, 1180, true],
+    [1024, 600, true],
+    [1400, 900, true],
+  ])('at %ix%i: over the table %s, one Keep and one Stops button either way', (width, height, floats) => {
+    const { container, unmount } = renderMulligan(options(), {}, { width, height })
+    expect(container.querySelector('[data-opening]') !== null).toBe(floats)
+    expect(screen.getAllByRole('button', { name: 'Keep' })).toHaveLength(1)
+    expect(container.querySelectorAll('[data-slot="stops-button"]').length).toBeLessThanOrEqual(1)
+    unmount()
   })
 })
 
@@ -329,7 +376,7 @@ describe('Keep and Mulligan', () => {
 describe('a new decision', () => {
   it('shows the new hand and count when the engine asks again after a mulligan', () => {
     const { text, update, answer } = renderMulligan(options())
-    expect(text()).toContain('You have not taken a mulligan yet.')
+    expect(text()).toBe('Keep 7 cards? A mulligan puts 1 card on the bottom.')
     update(() => ({
       pending: {
         id: 4,
@@ -339,7 +386,7 @@ describe('a new decision', () => {
         },
       },
     }))
-    expect(text()).toContain('You have taken 1 mulligan so far.')
+    expect(text()).toContain('Keep 7 cards and put 1 card on the bottom?')
     expect(text()).toContain('puts 2 cards on the bottom')
     expect(answer).not.toHaveBeenCalled()
   })

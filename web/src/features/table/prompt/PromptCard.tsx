@@ -193,7 +193,7 @@ export function PromptCard({
         <kbd
           aria-hidden="true"
           data-slot="key-hint"
-          className="absolute bottom-1 left-1 inline-flex min-w-5 items-center justify-center rounded border border-border-strong bg-background px-1 font-mono text-xs text-foreground"
+          className="absolute bottom-1 left-1 inline-flex min-w-5 items-center justify-center rounded border border-border-strong bg-background px-1 font-mono text-xs text-foreground pointer-coarse:hidden"
         >
           {hotkey}
         </kbd>

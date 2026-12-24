@@ -239,7 +239,7 @@ describe('a replaced decision', () => {
 describe('the words', () => {
   it('says what to do before a blocker is chosen and is one live region', () => {
     const { text, container } = block(must(SPECS[0]))
-    expect(text()).toBe('Click a blocker, then the attacker it blocks.')
+    expect(text()).toBe('Choose a blocker, then the attacker it blocks.')
     const line = must(container.querySelector<HTMLElement>('[data-slot="decision-line"]'))
     expect(within(line).getByText('Your decision: Declare blockers')).toBeInTheDocument()
     expect(line.querySelectorAll('[aria-live]')).toHaveLength(1)

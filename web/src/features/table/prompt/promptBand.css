@@ -79,6 +79,9 @@
     min-width: min(4.5rem, 100%);
     max-width: min(16rem, 60cqi, 100%);
   }
+  &[data-home='bar'] > [data-slot='prompt-asker'] {
+    max-width: min(16rem, 60cqi, 100%);
+  }
   &[data-home='dock'] > [data-slot='response-clock'] {
     justify-self: end;
   }
@@ -113,6 +116,7 @@
     height: 100%;
     padding-block: 0;
     gap: 0.25rem 0.5rem;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto auto;
     grid-template-rows: auto auto auto 1fr auto;
     grid-template-areas:
       'chip clock stops stack'
@@ -133,7 +137,7 @@
   }
   /* The combat prompts are one box with the stops beside its sentence: no row or gap for what they never hold. */
   &[data-home='bar']:has(> [data-slot='combat-bar']) {
-    grid-template-rows: auto;
+    grid-template-rows: minmax(0, 1fr);
     grid-template-areas: 'chip clock stops stack';
     & > [data-slot='combat-bar'] {
       grid-row: 1;
@@ -164,6 +168,40 @@
     min-width: 0;
     min-height: 2.75rem;
     overflow: hidden;
+  }
+  /* Four answers and more take the width of their words, so none of them is cut. */
+  &[data-home='bar'] > [data-slot='prompt-actions'] > button:first-child:nth-last-child(n + 4),
+  &[data-home='bar'] > [data-slot='prompt-actions'] > button:first-child:nth-last-child(n + 4) ~ button {
+    flex: 1 1 auto;
+    padding-inline: 0.5rem;
+  }
+  /* Beside a line that says how a division stands, the answers keep their words whole and the line wraps. */
+  &[data-home='bar'] > [data-slot='prompt-actions']:has(> [role='status']) > button {
+    flex: 0 1 auto;
+    min-width: 6.5rem;
+  }
+  &[data-home='bar'] > [data-slot='prompt-actions'] > [role='status'] {
+    flex: 1 1 0;
+    min-width: 6rem;
+    font-size: 0.75rem;
+    line-height: 0.9375rem;
+  }
+  /* The players a target may be, beside Cancel; a crowd scrolls sideways. */
+  &[data-home='bar'] > [data-slot='prompt-actions']:has(> [data-slot='player-answers']) > button {
+    flex: 0 1 auto;
+  }
+  &[data-home='bar'] > [data-slot='prompt-actions'] > [data-slot='player-answers'] {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 0.375rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    & > button {
+      flex: 1 0 auto;
+      max-width: 9rem;
+      padding-inline: 0.5rem;
+    }
   }
   /*
    * Show choices (`PickOnBoardButton`) is its icon alone in the dock and the bar, so the answers keep their one row
@@ -215,6 +253,76 @@
   /* The combat prompts: the sentence and the buttons on one row where it fits. */
   & > [data-slot='combat-bar'] [data-slot='prompt-actions'] {
     justify-content: flex-start;
+  }
+
+  /*
+   * A phone's combat bar: the sentence and the stops on top, what helps to choose under it, and the answers on the last
+   * line sharing the width, the main one at the right end. The answers keep their place whatever comes and goes above.
+   */
+  &[data-home='bar'] > [data-slot='combat-bar'] {
+    height: 100%;
+    align-content: space-between;
+    & [data-slot='prompt-actions'] {
+      flex: 1 0 100%;
+      flex-direction: row;
+      &::before {
+        content: '';
+        order: 1;
+        flex: 1 0 100%;
+      }
+      & > [data-answers] {
+        order: 3;
+        flex: 1 1 0;
+        min-height: 2.75rem;
+      }
+      /* The main answer stands where the pass button comes next, and nearly as wide. */
+      & > [data-answers='other'] {
+        order: 2;
+        flex: 0 0 auto;
+        padding-inline: 0.5rem;
+        & > svg {
+          display: none;
+        }
+      }
+      & > [data-slot='combat-meter'] {
+        order: 0;
+      }
+      & > [data-slot='native-select-wrapper'] {
+        flex: 1 1 6rem;
+        min-width: 4rem;
+      }
+      /* Beside the choice of whom to attack, and from three helpers on, they stand as their icons and keep one line. */
+      &:has(> [data-slot='native-select-wrapper']) [data-slot='bar-word']:not([data-keep]),
+      &:has(> button:not([data-answers]) ~ button:not([data-answers]) ~ button:not([data-answers]))
+        [data-slot='bar-word']:not([data-keep]) {
+        display: none;
+      }
+    }
+  }
+
+  /*
+   * The dock with a choice of whom to attack needs two lines: what helps to choose, then the answers with the main one
+   * at the right end, where the pass button comes next.
+   */
+  &[data-home='dock']
+    > [data-slot='combat-bar']
+    [data-slot='prompt-actions']:has(> [data-slot='native-select-wrapper']) {
+    flex-direction: row;
+    justify-content: flex-end;
+    &::before {
+      content: '';
+      order: 1;
+      flex: 1 0 100%;
+    }
+    & > [data-answers] {
+      order: 3;
+    }
+    & > [data-answers='other'] {
+      order: 2;
+    }
+    & > [data-slot='combat-meter'] {
+      order: 0;
+    }
   }
 
   /* A narrow home leaves out the answers' key hints and the rest of "Cancel the spell"; the keys still work. */
@@ -363,8 +471,10 @@
 }
 /* View table (V): the scrim goes and the table takes presses; the window keeps its foot to come back. */
 [data-slot='choice-host']:has(> [data-slot='decision-window'][data-peek]) {
-  background: transparent;
   pointer-events: none;
+  &::before {
+    display: none;
+  }
   & > [data-slot='decision-window'] {
     pointer-events: auto;
     background: transparent;
@@ -377,8 +487,10 @@
  * question, the count and the answers with Show choices. The host keeps its place, so no board moves.
  */
 [data-slot='choice-host']:has(> [data-slot='choice-overlay'][data-peek]) {
-  background: transparent;
   pointer-events: none;
+  &::before {
+    display: none;
+  }
 }
 
 /*

@@ -62,6 +62,11 @@
   will-change: transform, opacity;
 }
 
+/* A choice window over the boards comes first: the spell is in the asking chip and on the stack already. */
+:root:has([data-slot='choice-host']:not([hidden]) > :not([data-peek])) .fx-spotlight {
+  visibility: hidden;
+}
+
 .fx-spotlight-caption {
   width: 100%;
   padding: 0.25rem 0.5rem;

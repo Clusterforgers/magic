@@ -27,9 +27,7 @@ export function pileWords(at: number, names: readonly string[]): string {
   return `Pile ${at + 1}: ${names.length === 0 ? 'empty' : names.join(', ')}`
 }
 
-/** The confirming button: how many creatures the piles hold. */
+/** The confirming button; the window says what each pile holds, so its words keep one length while piles fill. */
 export function confirmPilesLabel(piles: readonly ObjectId[][]): string {
-  const creatures = new Set(piles.flat()).size
-  if (creatures === 0) return 'Confirm empty piles'
-  return `Confirm piles (${creatures} ${creatures === 1 ? 'creature' : 'creatures'})`
+  return piles.every((pile) => pile.length === 0) ? 'Confirm empty piles' : 'Confirm piles'
 }

@@ -35,7 +35,7 @@ export const MANUAL: Lesson = {
       id: 'menu',
       kind: 'do',
       title: 'The card menu',
-      text: 'A shortcut for one card: right-click it or press and hold it on touch. Tap a Forest from its menu.',
+      text: 'A shortcut for one card: {menu}. Tap a Forest from its menu.',
       presses: ['board:Forest'],
       allow: { kind: 'manual' },
       done: (facts) => (facts.page.byHand ?? 0) >= 2,

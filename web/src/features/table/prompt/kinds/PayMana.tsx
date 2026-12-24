@@ -618,8 +618,16 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
         </Button>
       ) : null}
       {options.auto_available && !nothingChosen && !covered && restCanBePaid ? (
-        <Button className="h-10 px-4" variant="outline" data-slot="pay-rest" onClick={payTheRest}>
-          Pay the rest for me
+        <Button
+          className="h-10 px-4 max-sm:min-w-fit max-sm:px-2 max-sm:text-[0.8125rem]"
+          variant="outline"
+          data-slot="pay-rest"
+          aria-label="Pay the rest for me"
+          onClick={payTheRest}
+        >
+          <span>
+            Pay the rest<span className="max-sm:hidden"> for me</span>
+          </span>
         </Button>
       ) : null}
       <Button

@@ -4,8 +4,9 @@ import { LoaderCircleIcon } from 'lucide-react'
 import { cn } from 'cn'
 
 // Heights are the target sizes of the design system: 32, 36 and 44 px, and 24 px for dense rows. Under a coarse
-// pointer every control that people press often grows to 44 px and every button hits at 44 px (`hit-area`); `press`
-// squashes it in the frame it is pressed and springs it back (docs/ui-design.md, Feel).
+// pointer every control that people press often grows to at least 44 px (`min-h`, so `h-auto` still fits its lines)
+// and every button hits at 44 px (`hit-area`); `press` squashes it in the frame it is pressed and springs it back
+// (docs/ui-design.md, Feel).
 const buttonStyles = cva(
   "group/button press hit-area relative inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-sm font-medium whitespace-nowrap select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -22,9 +23,9 @@ const buttonStyles = cva(
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
-        xs: 'h-6 gap-1 px-2 text-xs pointer-coarse:h-8',
-        sm: 'h-8 px-3 pointer-coarse:h-11',
-        default: 'h-9 px-4 pointer-coarse:h-11',
+        xs: 'h-6 gap-1 px-2 text-xs pointer-coarse:min-h-8',
+        sm: 'h-8 px-3 pointer-coarse:min-h-11',
+        default: 'h-9 px-4 pointer-coarse:min-h-11',
         lg: 'h-11 px-6 text-base',
         'icon-xs': 'size-6 pointer-coarse:size-8',
         'icon-sm': "size-8 pointer-coarse:size-11 [&_svg:not([class*='size-'])]:size-5",

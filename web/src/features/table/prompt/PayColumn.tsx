@@ -1,5 +1,5 @@
 import { anchor } from '@/features/learn/anchors'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
@@ -293,7 +293,13 @@ export function PayColumn({
   children,
 }: PayColumnProps) {
   const objects = usePlay((state) => state.objectsById)
-  const groups = groupByMade(sources, nameOf)
+  // What pays comes first, then what could help, then the rest; settled once, so no row moves under a press.
+  const [places] = useState(() => {
+    const place = (id: ObjectId): number => (taken.includes(id) ? 0 : fitting(id).length > 0 ? 1 : 2)
+    return new Map([...sources.keys()].map((id) => [id, place(id)]))
+  })
+  const ordered = [...sources].sort(([a], [b]) => (places.get(a) ?? 1) - (places.get(b) ?? 1))
+  const groups = groupByMade(new Map(ordered), nameOf)
   const coachRow = groups
     .flatMap((group) => group.rows)
     .find((row) => row.ids.some((id) => !taken.includes(id)))

@@ -1,4 +1,4 @@
-// Goal: a card opens its manual menu by right click, long press and keyboard, lists the entries by group, sends the exact Manual message for each choice and each filled form at any time, closes with the focus back on the card, and says why a seat that lost can do nothing.
+// Goal: a card opens its manual menu by right click, keyboard and, for a finger, the preview a held press opens, lists the entries by group, sends the exact Manual message for each choice and each filled form at any time, closes with the focus back on the card, and says why a seat that lost can do nothing.
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Answer, ManualAction, ObjectView } from '@/protocol/generated'
@@ -9,11 +9,12 @@ import { clone, must } from '@/test-utils/batches'
 import { decisionFor } from '@/test-utils/decisions'
 import { renderTable } from '@/test-utils/tableHarness'
 import { Card } from '../Card'
+import { CardPreview } from '../CardPreview'
 import { buildFixture } from '../dev/fixture'
 import { ManualMenuProvider } from './ManualMenu'
 import type { ManualResult } from '@/play/manualLedger'
 import { usePick } from './panel/pick'
-import { LONG_PRESS_MS } from './useManualMenu'
+import { HOLD_MS } from '../fingerHold'
 
 /** Says where the table's pick is, for a test to read. */
 function PickProbe() {
@@ -32,6 +33,8 @@ interface Shown {
   /** Changes the play state before the first render. */
   state?: (state: PlayState) => PlayState
   spectator?: boolean
+  /** Draws the table's card preview too. */
+  preview?: boolean
 }
 
 /** One card (object 900) among the few permanents of a small fixture, inside the manual menu's provider. */
@@ -41,6 +44,7 @@ function renderMenu({
   answer = { ok: true },
   state,
   spectator,
+  preview = false,
 }: Shown = {}) {
   const sent: ManualAction[] = []
   const answered: Answer[] = []
@@ -50,6 +54,7 @@ function renderMenu({
       <ManualMenuProvider>
         <Card id={ID} />
         <PickProbe />
+        {preview ? <CardPreview /> : null}
       </ManualMenuProvider>
     ),
     session: {
@@ -119,20 +124,24 @@ describe('opening the menu', () => {
     expect(screen.queryByRole('menu')).toBeNull()
   })
 
-  it('opens after a long press of a finger and swallows the click that ends it', () => {
+  it('reads the card after a long press of a finger, and the preview leads on to the menu', () => {
     vi.useFakeTimers()
-    renderMenu()
+    renderMenu({ preview: true })
     fireEvent.pointerDown(cardButton(), { pointerType: 'touch', clientX: 20, clientY: 20 })
     act(() => {
-      vi.advanceTimersByTime(LONG_PRESS_MS - 1)
+      vi.advanceTimersByTime(HOLD_MS - 1)
     })
-    expect(screen.queryByRole('menu')).toBeNull()
+    expect(screen.queryByTestId('card-preview')).toBeNull()
     act(() => {
       vi.advanceTimersByTime(2)
     })
-    expect(menu()).toBeInTheDocument()
     fireEvent.pointerUp(cardButton(), { pointerType: 'touch' })
     fireEvent.click(cardButton())
+    // The click that ends the hold neither plays the card nor closes what it opened.
+    expect(screen.getByTestId('card-preview')).toHaveAttribute('data-pinned')
+    expect(screen.queryByRole('menu')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Commands for this card', hidden: true }))
+    expect(menu()).toBeInTheDocument()
     expect(screen.queryByTestId('card-preview')).toBeNull()
   })
 
@@ -149,7 +158,7 @@ describe('opening the menu', () => {
     fireEvent.pointerDown(cardButton(), { pointerType: 'touch', clientX: 20, clientY: 20 })
     end(cardButton())
     act(() => {
-      vi.advanceTimersByTime(LONG_PRESS_MS * 2)
+      vi.advanceTimersByTime(HOLD_MS * 2)
     })
     expect(screen.queryByRole('menu')).toBeNull()
   })
@@ -159,7 +168,7 @@ describe('opening the menu', () => {
     renderMenu()
     fireEvent.pointerDown(cardButton(), { pointerType: 'mouse', clientX: 20, clientY: 20 })
     act(() => {
-      vi.advanceTimersByTime(LONG_PRESS_MS * 2)
+      vi.advanceTimersByTime(HOLD_MS * 2)
     })
     expect(screen.queryByRole('menu')).toBeNull()
   })

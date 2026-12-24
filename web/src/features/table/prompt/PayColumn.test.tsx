@@ -41,6 +41,41 @@ const paid = (): string | null =>
 const captions = (): string[] =>
   [...column().querySelectorAll('[data-slot="pay-caption"]')].map((caption) => caption.textContent ?? '')
 
+describe('the order of the sources', () => {
+  const states = (): string[] =>
+    rows().map((el) => {
+      if (el.querySelector('[data-slot="pay-untap"], button[aria-label^="Untap"]') !== null) return 'pays'
+      return el.querySelector('[data-slot="row-why"]') === null ? 'helps' : 'idle'
+    })
+
+  it.each(['pay', 'pay-sources', 'pay-hybrid', 'pay-crowd', 'pay-lotus'])(
+    'puts what pays first, then what could help, then the rest in %s',
+    (name) => {
+      open(name, true)
+      const rank = ['pays', 'helps', 'idle']
+      const first = rows().map((_, at) => at)
+      const groups = [...column().querySelectorAll<HTMLElement>('[data-slot="pay-group"]')]
+      const all = states()
+      // A group stands where its best row does.
+      const best = groups.map((group) =>
+        Math.min(
+          ...first.filter((at) => group.contains(must(rows()[at]))).map((at) => rank.indexOf(must(all[at]))),
+        ),
+      )
+      expect(best).toEqual([...best].sort((a, b) => a - b))
+    },
+  )
+
+  it('keeps every row in its place while the payment changes', async () => {
+    const { user } = open('pay-sources', true)
+    const before = labels()
+    await user.click(must(screen.queryAllByRole('button', { name: 'Clear, to pay by hand' })[0]))
+    expect(labels()).toEqual(before)
+    await user.click(must(within(column()).getAllByRole('button', { name: /^Tap / })[0]))
+    expect(labels()).toEqual(before)
+  })
+})
+
 describe('the sources of ?prompt=pay-sources', () => {
   it('groups them by what a tap gives: basic lands, Sol Ring, a Signet, a Treasure, a Command Tower and a bounce land', () => {
     open()

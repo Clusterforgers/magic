@@ -87,7 +87,12 @@ function PileCard({
         <span className="text-muted-foreground">{place + 1}.</span>
         <span className="sr-only"> {label}</span>
       </span>
-      <span onPointerEnter={preview.onPointerEnter} onPointerLeave={preview.onPointerLeave}>
+      {/* A tap reads the card, as a finger has no hover. */}
+      <span
+        onClick={preview.onClick}
+        onPointerEnter={preview.onPointerEnter}
+        onPointerLeave={preview.onPointerLeave}
+      >
         <PromptPicture
           object={object}
           size={size}
@@ -100,34 +105,39 @@ function PileCard({
         />
       </span>
       <span className="flex shrink-0 gap-1">
+        {/* A card alone in its pile has no place to move to: only the way across, in words. */}
+        {count < 2 ? null : (
+          <>
+            <Button
+              size="icon-xs"
+              variant="outline"
+              data-card={id}
+              data-move="up"
+              aria-label={`Move ${label} up`}
+              title="Toward the top"
+              disabled={place === 0}
+              focusableWhenDisabled
+              onClick={() => onMove(id, -1)}
+            >
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+            <Button
+              size="icon-xs"
+              variant="outline"
+              data-card={id}
+              data-move="down"
+              aria-label={`Move ${label} down`}
+              title="Toward the bottom"
+              disabled={place === count - 1}
+              focusableWhenDisabled
+              onClick={() => onMove(id, 1)}
+            >
+              <ChevronRight aria-hidden="true" />
+            </Button>
+          </>
+        )}
         <Button
-          size="icon-xs"
-          variant="outline"
-          data-card={id}
-          data-move="up"
-          aria-label={`Move ${label} up`}
-          title="Toward the top"
-          disabled={place === 0}
-          focusableWhenDisabled
-          onClick={() => onMove(id, -1)}
-        >
-          <ChevronLeft aria-hidden="true" />
-        </Button>
-        <Button
-          size="icon-xs"
-          variant="outline"
-          data-card={id}
-          data-move="down"
-          aria-label={`Move ${label} down`}
-          title="Toward the bottom"
-          disabled={place === count - 1}
-          focusableWhenDisabled
-          onClick={() => onMove(id, 1)}
-        >
-          <ChevronRight aria-hidden="true" />
-        </Button>
-        <Button
-          size="icon-xs"
+          size={count < 2 ? 'xs' : 'icon-xs'}
           variant="outline"
           data-card={id}
           data-move="cross"
@@ -136,6 +146,7 @@ function PileCard({
           onClick={() => onCross(id)}
         >
           {pile === 'top' ? <ChevronsDown aria-hidden="true" /> : <ChevronsUp aria-hidden="true" />}
+          {count < 2 ? <span aria-hidden="true">{pile === 'top' ? 'Bottom' : 'Top'}</span> : null}
         </Button>
       </span>
     </li>

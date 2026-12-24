@@ -116,6 +116,9 @@ export function handRowPx(count: number, commanders: number): number {
   return head + cards * HAND_FLOOR_PX + (cards - 1) * HAND_GAP_PX + HAND_DOCK_SIDES_PX
 }
 
+/** The least of a card in px that shows beside the card lying over it on a touch screen: a finger's press area. */
+export const HAND_TUCK_LEAST_PX = 44
+
 /** What `handLayout` needs. */
 export interface HandInput {
   /** The room for the line in px, less the padding kept round it. */
@@ -123,7 +126,7 @@ export interface HandInput {
   /** The height the cards may take in px, less the padding. */
   height: number
   count: number
-  /** A touch screen: a hand that does not fit keeps the full card size and scrolls, since a thumb needs the room. */
+  /** A touch screen: a hand that does not fit keeps the full card size and lies card over card, `HAND_TUCK_LEAST_PX` of each in reach. */
   coarse?: boolean
   /** The widest card in px; `FIT_LIMITS.maxWidth` when left out. */
   cap?: number
@@ -133,7 +136,7 @@ export interface HandInput {
 export interface HandLayout {
   /** One card's box in px, 5:7. */
   box: { width: number; height: number }
-  /** The space between neighbours of a row in px. */
+  /** The space between neighbours of a row in px; negative where each lies over the one before it (a touch screen). */
   gap: number
   /** The rows the hand wraps into; the cards are in reading order, row by row. */
   rows: number
@@ -150,7 +153,8 @@ export interface HandLayout {
 /**
  * The cards as tall as the dock allows in one row, none under another. A hand that does not fit shrinks the cards down
  * to `HAND_FLOOR_PX` first, then wraps into two or three balanced rows, each lying over the one before it so that its
- * top (name and cost) shows, and scrolls only when even that does not hold it.
+ * top (name and cost) shows, and scrolls only when even that does not hold it. Under a finger the cards keep their full
+ * size and each lies over the one before it as far as the line needs, down to `HAND_TUCK_LEAST_PX`, then the line scrolls.
  */
 export function handLayout({ width, height, count, coarse = false, cap }: HandInput): HandLayout {
   const widest = handCardWidth(height, cap)
@@ -182,7 +186,10 @@ export function handLayout({ width, height, count, coarse = false, cap }: HandIn
       if (cardWidth === floor) break
     }
   }
-  return make(coarse ? widest : floor, 1, cards, true)
+  if (!coarse) return make(floor, 1, cards, true)
+  const step = Math.max(HAND_TUCK_LEAST_PX, Math.floor((room - widest) / Math.max(1, cards - 1)))
+  const whole = make(widest, 1, cards, widest + (cards - 1) * step > room)
+  return { ...whole, gap: Math.min(HAND_GAP_PX, step - widest) }
 }
 
 /** The whole cards a hand keeps beside a head that does not fit the line (a large Satchel). */
@@ -224,19 +231,20 @@ export function dockLayouts({ commanders, pick = false, ...input }: DockInput): 
 /** The shared line: the commanders' whole head where the hand keeps its whole cards beside it (`dockLayouts`). */
 function sharedLayouts(commanders: number, input: HandInput): DockLayouts {
   const all = handLayout({ ...input, count: input.count + commanders })
-  const card = all.box.width + all.gap
+  const card = all.box.width + HAND_GAP_PX
   const head = commanders * card + COMMAND_GAP_PX
   // A touch screen's hand that scrolls keeps the full card size, so that is the card it must hold.
   const whole = input.coarse === true ? handCardWidth(input.height, input.cap) : all.box.width
   // Two whole cards where the line holds them beside one of the head's, else one.
-  const roomy = input.width >= (HAND_KEPT_BESIDE_HEAD + 1) * (whole + all.gap) + COMMAND_GAP_PX
+  const roomy = input.width >= (HAND_KEPT_BESIDE_HEAD + 1) * (whole + HAND_GAP_PX) + COMMAND_GAP_PX
   const kept = Math.min(input.count, roomy ? HAND_KEPT_BESIDE_HEAD : 1)
-  const keep = kept > 0 ? kept * whole + (kept - 1) * all.gap : 0
+  const keep = kept > 0 ? kept * whole + (kept - 1) * HAND_GAP_PX : 0
   const most = Math.max(card + COMMAND_GAP_PX, input.width - keep)
   const commandWidth = Math.min(head, most)
   const hand = handLayout({ ...input, width: Math.max(0, input.width - commandWidth) })
   const command: HandLayout = {
     ...hand,
+    gap: HAND_GAP_PX,
     rows: 1,
     perRow: commanders,
     scrolls: commandWidth < head,
@@ -258,11 +266,12 @@ function handFirst(commanders: number, input: HandInput): DockLayouts {
   const hand = first.scrolls ? first : handBeside(first.box.width)
   const room = Math.max(0, input.width - (hand.box.width + HAND_GAP_PX + COMMAND_GAP_PX))
   const row = hand.scrolls ? room : hand.perRow * hand.box.width + (hand.perRow - 1) * hand.gap
-  const card = hand.box.width + hand.gap
+  const card = hand.box.width + HAND_GAP_PX
   const head = commanders * card + COMMAND_GAP_PX
   const commandWidth = Math.min(head, Math.max(card + COMMAND_GAP_PX, input.width - row))
   const command: HandLayout = {
     ...hand,
+    gap: HAND_GAP_PX,
     rows: 1,
     perRow: commanders,
     scrolls: commandWidth < head,

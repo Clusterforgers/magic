@@ -93,9 +93,9 @@ export function shareWords(share: number, lethal: number | undefined): string {
 
 /** What a press on a target with `share` does, for its tip: one more, or the target back once none is `spare`. */
 export function shareTip(noun: string, lethal: number | undefined, share: number, spare: number): string {
-  if (share > 0 && spare === 0) return 'Click to take it back'
+  if (share > 0 && spare === 0) return 'Press to take it back'
   const lead =
-    share > 0 ? 'Click to give it 1 more' : `Click to give it 1 ${noun === 'counters' ? 'counter' : noun}`
+    share > 0 ? 'Press to give it 1 more' : `Press to give it 1 ${noun === 'counters' ? 'counter' : noun}`
   if (lethal !== undefined && share >= lethal) return lead
   return lethal === undefined ? lead : `${lead} · ${lethal} destroys it`
 }

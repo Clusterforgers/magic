@@ -87,7 +87,7 @@ export function twinStyle(numbers: ReadonlyMap<ObjectId, number>, pointed: Objec
     )
   }
   if (pointed !== null) {
-    // Lifted over the overlay's scrim, so the object shows wherever the panel leaves it in view.
+    // Lifted over the overlay's scrim (15) and under its window (17), so the object shows wherever the window leaves it in view.
     rules.push(
       `${tableCard(pointed)}{z-index:16;outline:3px solid var(--selected);outline-offset:3px;filter:none}`,
     )

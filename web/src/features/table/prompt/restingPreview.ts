@@ -3,6 +3,7 @@ import { useCallback, useEffect } from 'react'
 import type { RefObject } from 'react'
 import type { ObjectId } from '@/protocol/generated'
 import { anchorOf, usePreviewStore } from '../preview'
+import { useDecisionHome } from './useDecisionHome'
 
 /** The card that rests in the preview while nothing is hovered or focused: the last one chosen, or none. */
 export function restingCard(chosen: readonly ObjectId[]): ObjectId | null {
@@ -27,14 +28,16 @@ export interface RestingPreview {
  * Keeps the last card of `chosen` large at the side while the choice is open, so a card chosen by touch or key stays
  * readable and the card under the pointer replaces it only while it is hovered. The picture is the table's preview
  * (`CardPreview`, `previewFit`); it takes no pointer, Escape dismisses it, and it goes with the choice. A card that is
- * not on the screen (a long list scrolled away, a filter) has no box to dock from and shows nothing.
+ * not on the screen (a long list scrolled away, a filter) has no box to dock from and shows nothing. On a phone the
+ * picture would lie over the cards still to choose from, so nothing rests there: a held press shows a card.
  */
 export function useRestingPreview(
   chosen: readonly ObjectId[],
   root?: RefObject<HTMLElement | null>,
 ): RestingPreview {
   const preview = usePreviewStore()
-  const rest = restingCard(chosen)
+  const { home } = useDecisionHome()
+  const rest = home === 'bar' ? null : restingCard(chosen)
   useEffect(() => {
     if (rest === null) return undefined
     const element = elementOf(rest, root?.current ?? null)

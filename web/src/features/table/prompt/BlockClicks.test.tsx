@@ -114,7 +114,7 @@ describe('the clicks of a block', () => {
     expect(t.card(b2)).not.toHaveAttribute('data-cue')
     expect(t.marks().get(a1)).toBe('legal')
     expect(t.marks().get(a3)).toBe('dimmed')
-    expect(t.text()).toMatch(/^Click the attacker .* blocks\.$/)
+    expect(t.text()).toMatch(/^Choose the attacker .* blocks\.$/)
     await t.user.click(t.card(b1))
     expect(t.card(b1)).not.toHaveAttribute('data-cue')
   })

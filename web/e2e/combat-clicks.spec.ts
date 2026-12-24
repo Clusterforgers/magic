@@ -44,14 +44,14 @@ function clicking(players: readonly Player[], found: Found): Hooks {
         await expect(card(page, first.id)).toHaveAttribute('data-highlight', 'selected')
         if (several) {
           // The creature waits for a click on the player it attacks; the click sends it there.
-          await expect(prompt(page)).toContainText('Click a player')
+          await expect(prompt(page)).toContainText('Choose what')
           await pod(page, at).click()
           await expect(pod(page, at)).toHaveAttribute('data-defender', 'chosen')
         }
-        // A second click takes the creature out again: nothing is declared and Confirm waits.
+        // A second click takes the creature out again: nothing is declared and Confirm is gone.
         await card(page, first.id).click()
         await expect(card(page, first.id)).toHaveAttribute('data-highlight', 'legal')
-        await expect(button(page, 'Confirm attack')).toBeDisabled()
+        await expect(button(page, 'Confirm attack')).toHaveCount(0)
         await card(page, first.id).click()
         await expect(card(page, first.id)).toHaveAttribute('data-highlight', 'selected')
         if (several) {

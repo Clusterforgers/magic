@@ -222,7 +222,11 @@ export function Coach({
 
   // The preview stays closed while the coach lights anything but the preview itself or a card to look at, so it never covers
   // the band or the part to press (a tap pins it on a phone).
-  const looking = step?.allow?.kind === 'look' || targets.includes('preview')
+  // Under a finger a card's preview is also the way to its menu, so a step by hand leaves it open there.
+  const looking =
+    step?.allow?.kind === 'look' ||
+    targets.includes('preview') ||
+    (page.coarse && step?.allow?.kind === 'manual')
   const held = !playOn && !ended && !looking && targets.length > 0
   useEffect(() => {
     holdPreview(held)

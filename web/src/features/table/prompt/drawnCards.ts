@@ -22,6 +22,7 @@ const same = (a: ReadonlySet<ObjectId>, b: ReadonlySet<ObjectId>): boolean =>
  */
 export function useDrawnCards(ids: readonly ObjectId[]): ReadonlySet<ObjectId> {
   const [drawn, setDrawn] = useState(NONE)
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- read after every render; the same set is kept
   useLayoutEffect(() => {
     const now = new Set(ids.filter((id) => drawnOnTable(id)))
     setDrawn((was) => (same(was, now) ? was : now))

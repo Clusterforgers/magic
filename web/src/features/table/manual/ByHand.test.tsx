@@ -13,7 +13,7 @@ import { buildFixture } from '../dev/fixture'
 import { setDetailFetcher } from '../printed'
 import { ByHandMark } from './ByHand'
 import { ManualMenuProvider } from './ManualMenu'
-import { LONG_PRESS_MS } from './useManualMenu'
+import { HOLD_MS } from '../fingerHold'
 
 const ID = 900
 const STASIS: ManualClause[] = [
@@ -231,12 +231,12 @@ describe('the touch and mouse path', () => {
     expect(onSelect).toHaveBeenCalledTimes(1)
   })
 
-  it('is not the long press of the card, which opens the menu', () => {
+  it('is not the long press of the card, which reads it', () => {
     vi.useFakeTimers()
     renderHand({ object: card({ manual: ONE }) })
     fireEvent.pointerDown(must(mark()), { pointerType: 'touch', clientX: 20, clientY: 20 })
     act(() => {
-      vi.advanceTimersByTime(LONG_PRESS_MS * 2)
+      vi.advanceTimersByTime(HOLD_MS * 2)
     })
     expect(screen.queryByRole('menu')).toBeNull()
   })

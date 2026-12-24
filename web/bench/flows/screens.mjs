@@ -162,13 +162,13 @@ export const SCREENS = [
       {
         name: 'a phone keeps it behind More',
         since: 'f0fcbfc7',
-        until: '10801e9d8',
+        until: 'fa41641d9',
         steps: ['button Delete Kitchen Table Elves', 'button Delete deck'],
         touch: ['button More for Kitchen Table Elves', 'menuitem Delete*', 'button Delete deck'],
       },
       {
         name: 'a button in the row at every size',
-        since: '10801e9d8',
+        since: 'fa41641d9',
         steps: ['button Delete Kitchen Table Elves', 'button Delete deck'],
       },
     ],
@@ -249,7 +249,7 @@ export const SCREENS = [
     ways: [
       {
         name: 'read, then name',
-        until: '10801e9d8',
+        until: 'fa41641d9',
         steps: [
           'button Import deck',
           'css #import-text << 4 Lightening Bolt|4 Goblin Guide|20 Mountain',
@@ -261,7 +261,7 @@ export const SCREENS = [
       },
       {
         name: 'a paste is read at once',
-        since: '10801e9d8',
+        since: 'fa41641d9',
         steps: [
           'button Import deck',
           'css #import-text << 4 Lightening Bolt|4 Goblin Guide|20 Mountain',
@@ -327,8 +327,8 @@ export const SCREENS = [
     ],
     shows: 'link Back to Play',
     ways: [
-      { name: 'the quick game form', until: '10801e9d8', steps: ['button Quick game', 'button Start game'] },
-      { name: 'play again', since: '10801e9d8', steps: ['button Play again'] },
+      { name: 'the quick game form', until: 'fa41641d9', steps: ['button Quick game', 'button Start game'] },
+      { name: 'play again', since: 'fa41641d9', steps: ['button Play again'] },
     ],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => (await page.locator('[data-region="hand"]').count()) > 0,

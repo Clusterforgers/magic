@@ -14,7 +14,7 @@ export function topChipName(name: string, legal: boolean): string {
 
 /** What the open card says under its title. */
 export function topDialogLine(legal: boolean): string {
-  return legal ? 'Only you see it. Click the card to cast or play it.' : 'Only you see it.'
+  return legal ? 'Only you see it. Press the card to cast or play it.' : 'Only you see it.'
 }
 
 /** The words of the top card of your library at the head of the hand dock. */

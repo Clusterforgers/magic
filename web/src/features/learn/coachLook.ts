@@ -103,6 +103,7 @@ export function useLooking(on: boolean, onLook?: () => void): void {
 /** The open size of the coach card at `card`; a folded bar keeps the size it had open. */
 export function useCardSize(card: RefObject<HTMLElement | null>): { width: number; height: number } {
   const [size, setSize] = useState({ width: CARD_W, height: 160 })
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- measured after every render; only a new size is set
   useLayoutEffect(() => {
     const element = card.current
     // Folding and unfolding would chase each other if a folded bar placed itself by its folded size.

@@ -90,6 +90,7 @@ export function LogPanel() {
         },
         { seats, players, viewer },
       ),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `printedVersion` tells that `knownDoorFaces` learned a card
     [log, objects, logNames, seat, seats, players, viewer, printedVersion],
   )
   const scroller = useRef<HTMLDivElement>(null)

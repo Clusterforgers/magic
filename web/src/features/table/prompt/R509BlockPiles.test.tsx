@@ -46,7 +46,7 @@ describe.each<[number, TableMode | undefined]>([
     await user.click(screen.getByRole('button', { name: `${nameOf(seats, first)} in pile 1` }))
     await user.click(screen.getByRole('button', { name: `${nameOf(seats, second)} in pile 2` }))
     expect(screen.getByText(new RegExp(`Pile 1: ${nameOf(seats, first)}`))).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Confirm piles (2 creatures)' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm piles' }))
     expect(answer).toHaveBeenCalledWith({ R509BlockPiles: [[first], [second]] })
   })
 
@@ -83,8 +83,8 @@ describe('the piles', () => {
 
   it.each<[ObjectId[][], string]>([
     [[[], []], 'Confirm empty piles'],
-    [[[7], [7]], 'Confirm piles (1 creature)'],
-    [[[7], [8]], 'Confirm piles (2 creatures)'],
+    [[[7], [7]], 'Confirm piles'],
+    [[[7], [8]], 'Confirm piles'],
   ])('labels %j', (piles, label) => {
     expect(confirmPilesLabel(piles)).toBe(label)
   })

@@ -245,6 +245,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
     return (keptFit.fit?.cardWidth ?? 0) >= (coveredFit.fit?.cardWidth ?? 0)
       ? { box: kept, alone: keptFit }
       : { box: covered, alone: coveredFit }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `notchMoved` and `held` are read when `notch` changes, never a reason to fit again
   }, [content, notch, shown, facing, opened, marked, creatureGhosts, otherGhosts, landGhosts, least])
   const aloneWidth = alone.fit?.cardWidth ?? null
   const layout = useMemo(

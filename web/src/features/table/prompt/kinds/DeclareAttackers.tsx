@@ -1,5 +1,5 @@
 import { anchor } from '@/features/learn/anchors'
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Check, Eraser, Link2, Swords, Unlink, UsersRound, X, Zap } from 'lucide-react'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import type { AttackerOption, AttackTarget, ObjectId, PlayerId } from '@/protocol/generated'
@@ -42,6 +42,9 @@ function aimedAt(option: AttackerOption, aim: AttackTarget | undefined): AttackT
   )
 }
 
+/** How soon after "Attack with all" a press on the button that took its place counts as the same press doubled. */
+const SECOND_PRESS_MS = 300
+
 /**
  * DeclareAttackers: creatures that may attack are legal, the rest of the hand and battlefield dimmed. A click, Enter
  * or Space puts a creature in the attack or takes it out; its arrow to the defender says it attacks, no label is
@@ -50,7 +53,8 @@ function aimedAt(option: AttackerOption, aim: AttackTarget | undefined): AttackT
  * creatures go, as is the one chosen in the list of the bar; the last choice is where the next attack starts. A
  * creature a rule requires to attack starts in the attack, reads "Must attack" and cannot be taken out. With an attacker
  * that has banding, Band starts a band: clicks on attackers pick its members, Done forms it and aims them together (CR
- * 702.22c), and each member reads "Band". Confirm sends the attack, No attack an empty one.
+ * 702.22c), and each member reads "Band". With nothing chosen the main button puts every creature in the attack; from
+ * then on it sends the attack. No attack sends an empty one.
  */
 export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ options }) => {
   const { id, answer, selection } = usePrompt()
@@ -210,7 +214,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
         object === held
           ? {
               ...(label === undefined ? {} : { label }),
-              words: `attacking ${names.long(target)}${owed}; click a player, planeswalker or battle to send it there`,
+              words: `attacking ${names.long(target)}${owed}; choose a player, planeswalker or battle to send it there`,
               cue: 'active' as const,
             }
           : required.includes(object)
@@ -285,10 +289,18 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
     selection.set(required)
   })
 
+  const left = legal.filter((id) => !selection.has(id))
+  // When everything was put in the attack by one press: the same press doubled must not send it.
+  const [settling, setSettling] = useState(false)
+  useEffect(() => {
+    if (!settling) return
+    const timer = setTimeout(() => setSettling(false), SECOND_PRESS_MS)
+    return () => clearTimeout(timer)
+  }, [settling])
   const attackWithAll = (): void => {
-    const fresh = legal.filter((id) => !selection.has(id))
-    aimAll(fresh, aim)
-    selection.set([...selection.ids, ...fresh])
+    setSettling(true)
+    aimAll(left, aim)
+    selection.set([...selection.ids, ...left])
   }
   const allAt = (): void => aimAll(declaredIds, aim)
   const clear = (): void => {
@@ -392,7 +404,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
     legal.length === 0
       ? 'None of your creatures can attack. Choose No attack to go on.'
       : building !== null
-        ? `Click the attackers that attack together in a band (${building.length} picked), then Done. A band is blocked as a group.`
+        ? `Choose the attackers that attack together in a band (${building.length} picked), then Done. A band is blocked as a group.`
         : cannotAim !== undefined
           ? cannotAim
           : missing.length > 0
@@ -401,10 +413,12 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
               ? `${attackSummary(
                   declared.map((entry) => entry.target),
                   names,
-                )}.${several && heldTarget !== undefined ? ` Click a player, planeswalker or battle to send ${heldCreature?.name ?? 'it'} there.` : ''}`
+                )}.${several && heldTarget !== undefined ? ` Choose what ${heldCreature?.name ?? 'it'} attacks.` : ''}`
               : several && aim !== undefined
-                ? `Click a creature, then what it attacks (${names.short(aim)} until then).`
+                ? `Choose a creature, then what it attacks (${names.short(aim)} until then).`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
+  // One of the two "Attack with all" is drawn at a time: the main button, or the helper beside a choice begun.
+  const allAnchor = anchor('attack.all')
   const cleared = selection.ids.size === required.length && missing.length === 0
 
   return (
@@ -464,15 +478,6 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           ))}
         </NativeSelect>
       ) : null}
-      <BarButton
-        variant="outline"
-        icon={Swords}
-        label="Attack with all"
-        {...anchor('attack.all')}
-        word="All"
-        disabled={legal.length === 0}
-        onClick={attackWithAll}
-      />
       {several && aim !== undefined && elsewhere ? (
         <BarButton
           variant="outline"
@@ -519,6 +524,16 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           />
         </>
       )}
+      {declared.length === 0 || left.length === 0 ? null : (
+        <BarButton
+          variant="outline"
+          icon={Swords}
+          label="Attack with all"
+          {...allAnchor}
+          word="All"
+          onClick={attackWithAll}
+        />
+      )}
       {exertable.map((object, index) => {
         const name = exertableCreatures[index]?.name ?? 'creature'
         const on = exertedSet.has(object)
@@ -557,15 +572,30 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           />
         )
       })}
-      <BarButton
-        icon={Check}
-        label="Confirm attack"
-        {...anchor('attack.confirm')}
-        word="Attack"
-        keepWord
-        disabled={declared.length === 0 || brokenJoins(options.joins, declaredIds).length > 0}
-        onClick={confirm}
-      />
+      {/* As in Arena the main button attacks with everything while nothing is chosen, and sends what is chosen after. */}
+      {declared.length === 0 && legal.length > 0 ? (
+        <BarButton
+          icon={Swords}
+          label="Attack with all"
+          {...allAnchor}
+          word="Attack with all"
+          keepWord
+          onClick={attackWithAll}
+        />
+      ) : (
+        <BarButton
+          icon={Check}
+          label="Confirm attack"
+          {...anchor('attack.confirm')}
+          word={declared.length > 1 ? `Attack (${declared.length})` : 'Attack'}
+          keepWord
+          disabled={declared.length === 0 || brokenJoins(options.joins, declaredIds).length > 0}
+          style={settling ? { pointerEvents: 'none' } : undefined}
+          onClick={() => {
+            if (!settling) confirm()
+          }}
+        />
+      )}
       {/* A rule that requires an attacker, or one attacker at some defenders, leaves no empty attack to choose. */}
       {required.length > 0 || (options.at_least_one ?? []).length > 0 ? null : (
         <BarButton

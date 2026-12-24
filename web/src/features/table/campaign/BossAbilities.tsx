@@ -169,7 +169,7 @@ function AllAbilities({
       <PopoverTrigger
         data-slot="boss-abilities-all"
         aria-label={`All ${abilities.length} abilities of ${name}`}
-        className="flex h-7 shrink-0 items-center gap-1 rounded-full border border-boss/45 bg-card px-2 text-xs font-semibold text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative flex hit-area h-7 shrink-0 items-center gap-1 rounded-full border border-boss/45 bg-card px-2 text-xs font-semibold text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ListIcon aria-hidden="true" className="size-3.5 text-boss" />
         <span aria-hidden="true">{hidden > 0 ? `+${hidden}` : 'All'}</span>

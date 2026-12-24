@@ -63,9 +63,10 @@ describe('a coarse pointer at the top bar', () => {
       expect(bar().contains(zoomed)).toBe(false)
       expect(stops(zoomed)).toHaveLength(10)
       for (const button of stops(zoomed)) {
-        expect(button).toHaveClass('pointer-coarse:h-11', 'pointer-coarse:w-11')
-        // 20 px of mark and 12 px of margin each side: 44 px per mark, so no button lies over the next.
-        expect(button.parentElement).toHaveClass('w-5', 'pointer-coarse:mx-3')
+        expect(button).toHaveClass('h-11', 'w-14')
+        // 20 px of mark and 18 px of margin each side: 56 px per mark, so no button lies over the next.
+        expect(button.parentElement).toHaveClass('w-5', 'mx-4.5', 'mt-2', 'mb-6')
+        expect(button.parentElement?.querySelector('[data-slot="stop-word"]')).not.toBeEmptyDOMElement()
       }
       await user.click(must(zoomed.querySelector<HTMLElement>('button[data-step="Draw"]')))
       expect(setStop).toHaveBeenCalledExactlyOnceWith('Opponent', 'Draw', true, false)
@@ -80,7 +81,7 @@ describe('a fine pointer at the top bar', () => {
     ladder({ width: 1400, height: 900 })
     expect(stops(bar())).toHaveLength(10)
     expect(within(bar()).queryByRole('button', { name: /set stops$/ })).toBeNull()
-    for (const button of stops(bar())) expect(button.parentElement).not.toHaveClass('pointer-coarse:mx-3')
+    for (const button of stops(bar())) expect(button.parentElement).not.toHaveClass('mx-4.5')
   })
 })
 
@@ -92,6 +93,6 @@ describe('the stops popover below 1024 px', () => {
     await user.click(screen.getByRole('button', { name: /^Stops/ }))
     const popover = await screen.findByRole('dialog', { name: 'Stops and Full Control' })
     expect(stops(popover)).toHaveLength(10)
-    for (const button of stops(popover)) expect(button).toHaveClass('pointer-coarse:w-11')
+    for (const button of stops(popover)) expect(button).toHaveClass('h-11', 'w-14')
   })
 })

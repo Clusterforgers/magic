@@ -299,7 +299,7 @@ describe('targets', () => {
     expect(pane.getByRole('button', { name: 'Add Card 001 to another part of the deck' })).toHaveClass(
       'pointer-coarse:size-11',
     )
-    expect(pane.getByRole('button', { name: /Next/ })).toHaveClass('pointer-coarse:h-11')
+    expect(pane.getByRole('button', { name: /Next/ })).toHaveClass('pointer-coarse:min-h-11')
   })
 })
 

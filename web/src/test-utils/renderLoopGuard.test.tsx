@@ -19,12 +19,14 @@ class Catch extends Component<{ children: ReactNode }, { failed: boolean }> {
 
 function Flipping() {
   const [on, setOn] = useState(false)
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- the loop under test
   useLayoutEffect(() => setOn((was) => !was))
   return <span>{String(on)}</span>
 }
 
 function Settling() {
   const [width, setWidth] = useState(0)
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- an effect that settles, under test
   useLayoutEffect(() => setWidth((was) => (was === 120 ? was : 120)))
   return <span>{width}</span>
 }
