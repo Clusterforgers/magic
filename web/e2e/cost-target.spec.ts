@@ -48,7 +48,9 @@ for (const scene of SCENES) {
     await warned(page, 'Pay anyway')
     await page.keyboard.press('Escape')
     await expect(page.locator('[data-slot="cost-target-warning"]')).toHaveCount(0)
-    await expect(badge).toBeVisible()
+    // The card stays marked: the first press takes the mark off, the second picks it again.
+    await page.keyboard.press('1')
+    await expect(page.locator('[data-candidate][aria-pressed="true"]')).toHaveCount(0)
     await page.keyboard.press('1')
     await warned(page, 'Pay anyway')
     await page.getByRole('button', { name: 'Pay anyway' }).click()
