@@ -99,6 +99,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (um7) In a low window (1097x617 and less) the controls dock never lies over a choice window: its View table button and the end of its question stay clear
 - [ ] (um8) The turn label of the top bar shows whole words at every width: at 1280 px it ends in "Bo's turn · Round 1 · D…" while the room of the turn banner beside it stands empty (`TurnBadge.tsx`, `TurnBanner.tsx`)
 - [ ] (um9) In the Stops popover of a phone no stop's press area reaches over the switch "Stops for" (`StepLadder.tsx`; `learn-anchors.spec.ts`, turn at phone)
+- [ ] (um11) `pnpm lint` ends without a warning (about 110, most of them files that export more than components), and `-D warnings` then holds it there
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs
@@ -118,6 +119,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Product
 
+- [ ] (us6) Play on a deck row starts the game against the remembered bots with one press; the choice of opponents stands beside it (flow `deck-play`)
+- [ ] (us8) The layout gate (`e2e/layout.spec.ts`) covers the delve invite page (`/delves/join/$code`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more; Normal stops aiming Pacifism at a teammate in Two-Headed Giant
@@ -125,11 +128,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai55) Hard and Very Hard animate a manland before combat (`brain/deep.rs`, `brain/eval.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
-- [ ] (us1) A host finds the join code and the seat links again in any tab and on any device (the server keeps them, `docs/server.md`; today one tab's `sessionStorage` does)
-- [ ] (us2) A delve is joined by a link as well as by its code (`/delves/join/$code`)
-- [ ] (us3) The builder's deck pane on a phone shows the first card on the first screen
-- [ ] (us4) The web bench plays the flows of a daily player: a deck to the table, an import with a misspelled name, an invite copied, an old game found (`docs/ui-audit-screens.md`)
-- [ ] (us5) The replay page passes axe: the type line of a white card in the dark theme reaches 4.5:1 and its scrolling boxes take the keyboard
 
 ## Delves
 

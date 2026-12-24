@@ -1,6 +1,7 @@
 /** Plays one flow on one version at one size and measures every step. */
 import { broughtIn, buttons, exposed, instrument, locate, moved, newWords, survey } from './page.mjs'
 import { expertTime } from './klm.mjs'
+import { account, answerFrom } from './account.mjs'
 import { seatGame } from './table.mjs'
 
 export const SIZES = [
@@ -120,10 +121,12 @@ export function rooms(browser) {
 /** Opens the flow's start on `servers` in `room` and returns the page, ready to be pressed. */
 export async function open(room, servers, flow, size) {
   const context = await room(servers, size)
-  const page = await context.newPage()
+  let page = await context.newPage()
   const seen = { answers: [], decisions: 0, refused: [], errors: [], across: [], waits: false }
+  const world = flow.account === undefined ? null : account(flow.account)
+  if (world !== null) await answerFrom(page, world)
   page.on('pageerror', (error) => seen.errors.push(error.message))
-  page.on('websocket', (socket) => {
+  const heard = (socket) => {
     socket.on('framesent', ({ payload }) => {
       const message = JSON.parse(String(payload))
       if (message.type === 'Answer') {
@@ -137,7 +140,8 @@ export async function open(room, servers, flow, size) {
       if (message.type === 'Decision') seen.decisions += 1
       if (message.type === 'Error') seen.refused.push(message.message)
     })
-  })
+  }
+  page.on('websocket', heard)
   if (flow.table !== undefined) {
     const game = await seatGame(servers, flow)
     seen.across = game.across
@@ -145,6 +149,26 @@ export async function open(room, servers, flow, size) {
     await page.locator('[data-decision-id]').first().waitFor({ state: 'attached', timeout: 15_000 })
   } else {
     await page.goto(`${flow.dev === true ? servers.dev : servers.web}${flow.path}`)
+  }
+  if (flow.before !== undefined) {
+    // What the player did before the flow starts; none of it is measured.
+    for (const line of flow.before) {
+      const step = stepOf(line)
+      const locator = locate(page, step.target)
+      await locator.waitFor({ timeout: 15_000 })
+      await press(page, step, await reach(page, locator, step.target), size)
+      await rested(page)
+    }
+    if (flow.starts !== undefined) await locate(page, flow.starts).waitFor({ timeout: 15_000 })
+  }
+  if (flow.otherTab === true) {
+    // The same address in a tab that never saw the first one: only what the browser and the server keep is there.
+    const next = await context.newPage()
+    if (world !== null) await answerFrom(next, world)
+    next.on('websocket', heard)
+    await next.goto(page.url())
+    await page.close()
+    page = next
   }
   if (flow.shows !== undefined) await locate(page, flow.shows).waitFor({ timeout: 15_000 })
   await rested(page)
@@ -161,6 +185,16 @@ async function press(page, step, spot, size) {
   if (step.text !== undefined) {
     await page.keyboard.press('ControlOrMeta+a')
     await page.keyboard.type(step.text)
+  }
+  if (step.paste !== undefined) {
+    // The browser's own paste, without the clipboard the plays share.
+    await page.evaluate((text) => {
+      const field = document.activeElement
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/plain', text)
+      const paste = new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
+      if (field.dispatchEvent(paste)) document.execCommand('insertText', false, text)
+    }, step.paste)
   }
 }
 
@@ -181,12 +215,14 @@ async function restless(page) {
 }
 
 /**
- * `field Name = Ada` types after the press; `pick Elf until button Confirm*` presses again while Confirm stays off, for
+ * `css textarea << 4 Shock|20 Mountain` pastes the lines after the press; `field Name = Ada` types after the press; `pick Elf until button Confirm*` presses again while Confirm stays off, for
  * a version whose first press only shows the card; everything else is one press.
  */
 export function stepOf(line) {
   const again = /^(.*?) until (.*)$/.exec(line)
   if (again !== null) return { target: again[1], until: again[2] }
+  const pasted = /^((?:field|css) .*?) << (.*)$/.exec(line)
+  if (pasted !== null) return { target: pasted[1], paste: pasted[2].replaceAll('|', '\n') }
   const typed = /^((?:field|css) .*?) = (.*)$/.exec(line)
   return typed === null ? { target: line } : { target: typed[1], text: typed[2] }
 }

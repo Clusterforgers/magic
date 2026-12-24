@@ -15,6 +15,7 @@ import type { Brain, DelveAction, DelveView, Hero } from '@/protocol/generated'
 import { ColourPips, CommanderArt } from './CommanderArt'
 import { DeckPicker } from './DeckPicker'
 import type { LastPlayed } from './deckPicker'
+import { delveJoinUrl } from './joinLink'
 import { brainText, isReady } from './model'
 
 const BRAINS: Brain[] = ['Easy', 'Normal', 'Hard', 'VeryHard']
@@ -70,7 +71,7 @@ export function HeroCard({
         </span>
       </div>
       <div className="grid gap-2 p-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 truncate font-medium">{hero.name}</span>
           {you ? <span className="text-xs text-muted-foreground">(you)</span> : null}
@@ -154,13 +155,15 @@ export function PartyLobby({
             Up to six heroes, each with a Commander deck. Bot allies fill the gaps.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted-foreground">Invite code</span>
           <strong className="font-mono">{view.code}</strong>
-          <CopyButton text={view.code} label="Copy invite code" />
+          <CopyButton text={delveJoinUrl(window.location.origin, view.code)} label="Copy invite link">
+            Copy invite link
+          </CopyButton>
         </div>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {heroes.map((hero, i) => (
           <HeroCard
             key={`${hero.name}-${i}`}

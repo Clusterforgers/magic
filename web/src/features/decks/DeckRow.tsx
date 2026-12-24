@@ -41,7 +41,7 @@ const NO_GROUPS: readonly string[] = []
 /**
  * One deck of the list: its name (a link to the builder), the marker beside it (an icon and a word, or "Changed since
  * the last check"), format, card count and age, a line that says what the state means for this deck, and the actions
- * Play and Edit, the rest in a menu. Memoised: a dialog opening over the list draws no row again.
+ * Play, Edit and Delete, the rest in a menu. Memoised: a dialog opening over the list draws no row again.
  */
 export const DeckRow = memo(function DeckRow({
   deck,
@@ -170,7 +170,6 @@ export const DeckRow = memo(function DeckRow({
         <DeckMenu
           deck={deck}
           api={api}
-          onDelete={() => onDelete(deck)}
           grouping={
             groups !== undefined && onToggleGroup !== undefined && onNewGroup !== undefined
               ? {
@@ -187,7 +186,6 @@ export const DeckRow = memo(function DeckRow({
           variant="ghost"
           size="icon-sm"
           aria-label={`Delete ${deck.name}`}
-          className="max-sm:hidden"
           onClick={() => onDelete(deck)}
         >
           <Trash2Icon aria-hidden="true" />

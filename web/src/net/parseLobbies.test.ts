@@ -1,6 +1,13 @@
 // Goal: every answer of the game browser endpoints is read down to its leaves: a good body gives exactly its documented fields, and a missing, mistyped or impossible field gives null instead of a half-typed value.
 import { describe, expect, it } from 'vitest'
-import { isVisibility, readJoined, readLobbyGame, readLobbyList, readVisibility } from './parseLobbies'
+import {
+  isVisibility,
+  readHostInvites,
+  readJoined,
+  readLobbyGame,
+  readLobbyList,
+  readVisibility,
+} from './parseLobbies'
 
 const row = {
   game: '6f1e0c1a-3b1f-4d9e-8a3e-0d3c2d1b7a55',
@@ -145,6 +152,31 @@ describe('readLobbyList', () => {
     ['text', 'games'],
   ])('is null for %s', (_what, body) => {
     expect(readLobbyList(body)).toBeNull()
+  })
+})
+
+describe('readHostInvites', () => {
+  const seat = { seat: 1, name: 'Bo', token: 't1' }
+
+  it.each([
+    { code: 'K7M29QXA', seats: [] },
+    { code: null, seats: [seat] },
+    { code: 'K7M29QXA', seats: [seat, { ...seat, seat: 2 }] },
+  ])('reads %j', (body) => {
+    expect(readHostInvites(body)).toEqual(body)
+  })
+
+  it.each([
+    ['no code', { seats: [] }],
+    ['an empty code', { code: '', seats: [] }],
+    ['a number for a code', { code: 7, seats: [] }],
+    ['no seats', { code: null }],
+    ['a seat without a token', { code: null, seats: [{ seat: 1, name: 'Bo' }] }],
+    ['an empty token', { code: null, seats: [{ ...seat, token: '' }] }],
+    ['a seat that is no number', { code: null, seats: [{ ...seat, seat: '1' }] }],
+    ['nothing', null],
+  ])('is null for %s', (_, body) => {
+    expect(readHostInvites(body)).toBeNull()
   })
 })
 

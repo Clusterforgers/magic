@@ -1,4 +1,4 @@
-//! Goal: the join code of a recorded game is stored as its SHA-256 and nothing else, it finds the game again after a restart, a game stored before codes existed has none, and the database keeps the codes of games that can still be joined apart.
+//! Goal: the join code of a recorded game is stored with the game and its seats as its SHA-256 alone, it finds the game again after a restart, a game stored before codes existed has none, and the database keeps the codes of games that can still be joined apart.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;

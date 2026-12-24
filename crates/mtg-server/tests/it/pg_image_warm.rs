@@ -260,7 +260,7 @@ async fn the_printing_a_line_chose_is_fetched_in_place_of_the_newest(pool: PgPoo
     let table = table_with(&pool, Behavior::Serve, Lines::Printed).await;
     let older = [OLD_SOL_RING, OLD_BEARS].map(picture_of);
     assert!(older.iter().all(|path| table.pictures.contains(path)));
-    fetched_exactly_the_shown_pictures(&table).await;
+    Box::pin(fetched_exactly_the_shown_pictures(&table)).await;
 }
 
 #[sqlx::test(migrations = false)]
@@ -268,7 +268,7 @@ async fn seats_that_choose_differently_have_both_printings_fetched(pool: PgPool)
     let table = table_with(&pool, Behavior::Serve, Lines::Split).await;
     // Six cards in their newest printing and the two older printings besides.
     assert_eq!(table.pictures.len(), DECK.len() + OLDER.len());
-    fetched_exactly_the_shown_pictures(&table).await;
+    Box::pin(fetched_exactly_the_shown_pictures(&table)).await;
 }
 
 #[sqlx::test(migrations = false)]

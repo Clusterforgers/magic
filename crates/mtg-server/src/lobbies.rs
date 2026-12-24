@@ -18,8 +18,8 @@ use axum::response::{IntoResponse, Response};
 use mtg_core::ids::PlayerId;
 use mtg_protocol::SeatDeck;
 use mtg_protocol::rest::{
-    ChooseDeck, DeckChoiceErrorCode, JoinCodeRequest, JoinRequest, Joined, LobbyErrorCode,
-    LobbyGame, LobbyList, SeatTeamBody, TeamsBody, VisibilityBody,
+    ChooseDeck, DeckChoiceErrorCode, HostInvite, HostInvites, JoinCodeRequest, JoinRequest, Joined,
+    LobbyErrorCode, LobbyGame, LobbyList, SeatTeamBody, TeamsBody, VisibilityBody,
 };
 use sha2::{Digest, Sha256};
 
@@ -525,6 +525,28 @@ pub(crate) async fn choose_deck(
         .map_err(Refused::into_error)?;
     let note = app.registry().choose_deck(game, seat, by, deck).await?;
     Ok(Json(note))
+}
+
+/// `GET /api/games/{id}/invites`: the join code and the seat links, for the host alone and only before the game starts.
+/// They are secrets: never logged, never in another answer.
+pub(crate) async fn invites(
+    State(app): State<AppState>,
+    path: Result<Path<String>, PathRejection>,
+    headers: HeaderMap,
+) -> Result<Json<HostInvites>, ApiError> {
+    let game = game_of(path)?;
+    let by = as_host(&app, &headers, game).await?;
+    let (code, links) = app.registry().invites(game, by).await?;
+    let code = code.map(|code| code.expose().to_owned());
+    let seats = links
+        .into_iter()
+        .map(|link| HostInvite {
+            seat: link.seat,
+            name: link.name,
+            token: link.token.expose().to_owned(),
+        })
+        .collect();
+    Ok(Json(HostInvites { code, seats }))
 }
 
 /// `PATCH /api/games/{id}`: the host lists the game or hides it again before it starts.

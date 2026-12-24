@@ -33,6 +33,7 @@ import {
   StateChips,
 } from './PreviewParts'
 import { doingLines, PreviewDoing } from './PreviewDoing'
+import { MERGED_ROW_PX, MergedCards, MergedTexts, mergedParts } from './PreviewMerged'
 import { PreviewModifiers } from './PreviewModifiers'
 import { useCreatureOutlook } from './combat/drawn'
 import { outlookText } from './combat/forecastText'
@@ -212,6 +213,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
   const fit = usePreviewFit(target, clear, ROOM)
   const { faces, own, flips } = usePreviewFaces(object)
   const [turned, setTurned] = useState<number | null>(null)
+  const [part, setPart] = useState(0)
   const panel = useRef<HTMLDivElement>(null)
   usePreviewDismiss(target, panel, store)
   const [clipped, setClipped] = useState(false)
@@ -275,7 +277,14 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
       </p>
     )
   const under = !wide && !beside
-  const picture = pictureOver(fit, reason === undefined ? lines : [reason, ...lines], window.innerWidth)
+  const parts = mergedParts(object)
+  const picture = pictureOver(
+    fit,
+    reason === undefined ? lines : [reason, ...lines],
+    window.innerWidth,
+    parts.length === 0 ? 0 : MERGED_ROW_PX,
+  )
+  const merged = <MergedCards parts={parts} shown={pinned ? part : 0} onShow={pinned ? setPart : undefined} />
   const high = Math.ceil(picture * ASPECT) + PANEL_PADDING_PX
   return (
     <div
@@ -312,6 +321,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
       >
         <PreviewCard
           object={object}
+          under={pinned && part > 0 ? parts[part]?.card : undefined}
           role={role}
           size={beside ? 'medium' : 'large'}
           width={picture}
@@ -337,6 +347,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
         )}
       >
         {/* Under its picture only the first lines show while the card is hovered: why it can't be used now and what its marks stand for come first. */}
+        {under ? merged : null}
         {under ? why : null}
         {under ? now : null}
         <div
@@ -381,6 +392,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
           ) : null}
         </div>
         {under ? null : why}
+        {under ? null : merged}
         {flips && pinned ? <FaceSwitch faces={faces} own={own} shown={shown} onShow={setTurned} /> : null}
         {summary === null ? null : (
           <div data-slot="preview-stack" className="grid gap-1 rounded-md bg-muted px-2.5 py-2">
@@ -404,7 +416,11 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
             <AutoPassButton object={held} />
           </div>
         )}
-        <StateChips facts={facts} />
+        <StateChips
+          facts={
+            parts.length === 0 ? facts : facts.filter((fact) => !fact.key.startsWith('status-merged from'))
+          }
+        />
         {under ? null : now}
         {/* What the game adds to the card: each fact named in the quiet colour. */}
         {hasFacts ? (
@@ -454,6 +470,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
             <RuleLines label={printed === null ? 'Abilities' : 'Rules text'} lines={rules.lines} />
           </PreviewSection>
         )}
+        <MergedTexts parts={parts} />
         {rules.extra.length === 0 ? null : (
           <PreviewSection title="Activated abilities">
             {/* The ones offered now come first in the eye: an edge, and the words "Can activate now" after them. */}

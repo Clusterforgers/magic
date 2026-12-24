@@ -15,7 +15,7 @@ use crate::rest::{
     BulkApprovalResult, BulkReads, CardDetail, CardSearchPage, CheckRequest, ChooseDeck,
     ClientErrorReport, CreatedAccount, Credentials, DeckBlockedBody, DeckBody, DeckChoiceErrorCode,
     DeckErrorCode, DeckGroupChange, DeckGroupOrder, DeckGroups, DeckList, DeckView,
-    FavouritePrecons, FixMarkBody, FixMarkList, GameInfo, ImportRequest, ImportResult,
+    FavouritePrecons, FixMarkBody, FixMarkList, GameInfo, HostInvites, ImportRequest, ImportResult,
     JoinCodeRequest, JoinRequest, Joined, LinePrintingBody, LobbyErrorCode, LobbyList, MyGames,
     NewDeckGroup, PasswordChange, PasswordReset, PreconErrorCode, PreconList, PreconView,
     PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody, ReadCard, ReadQueue, Replay,
@@ -112,6 +112,7 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     JoinRequest::export_all(&config)?;
     JoinCodeRequest::export_all(&config)?;
     Joined::export_all(&config)?;
+    HostInvites::export_all(&config)?;
     VisibilityBody::export_all(&config)?;
     TeamsBody::export_all(&config)?;
     SeatTeamBody::export_all(&config)?;

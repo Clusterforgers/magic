@@ -49,6 +49,7 @@ import { Route as ReplayGameIdRouteImport } from './routes/replay.$gameId'
 import { Route as TournamentsTournamentIdRouteImport } from './routes/tournaments_.$tournamentId'
 import { Route as WatchGameIdRouteImport } from './routes/watch.$gameId'
 import { Route as DecksDeckIdUnvalidatedRouteImport } from './routes/decks_.$deckId_.unvalidated'
+import { Route as DelvesJoinCodeRouteImport } from './routes/delves_.join.$code'
 import { Route as TournamentsJoinCodeRouteImport } from './routes/tournaments_.join.$code'
 
 const IndexRoute = IndexRouteImport.update({
@@ -251,6 +252,11 @@ const DecksDeckIdUnvalidatedRoute = DecksDeckIdUnvalidatedRouteImport.update({
   path: '/decks/$deckId/unvalidated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DelvesJoinCodeRoute = DelvesJoinCodeRouteImport.update({
+  id: '/delves_/join/$code',
+  path: '/delves/join/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TournamentsJoinCodeRoute = TournamentsJoinCodeRouteImport.update({
   id: '/tournaments_/join/$code',
   path: '/tournaments/join/$code',
@@ -298,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/tournaments/$tournamentId': typeof TournamentsTournamentIdRoute
   '/watch/$gameId': typeof WatchGameIdRoute
   '/decks/$deckId/unvalidated': typeof DecksDeckIdUnvalidatedRoute
+  '/delves/join/$code': typeof DelvesJoinCodeRoute
   '/tournaments/join/$code': typeof TournamentsJoinCodeRoute
 }
 export interface FileRoutesByTo {
@@ -341,6 +348,7 @@ export interface FileRoutesByTo {
   '/tournaments/$tournamentId': typeof TournamentsTournamentIdRoute
   '/watch/$gameId': typeof WatchGameIdRoute
   '/decks/$deckId/unvalidated': typeof DecksDeckIdUnvalidatedRoute
+  '/delves/join/$code': typeof DelvesJoinCodeRoute
   '/tournaments/join/$code': typeof TournamentsJoinCodeRoute
 }
 export interface FileRoutesById {
@@ -385,6 +393,7 @@ export interface FileRoutesById {
   '/tournaments_/$tournamentId': typeof TournamentsTournamentIdRoute
   '/watch/$gameId': typeof WatchGameIdRoute
   '/decks_/$deckId_/unvalidated': typeof DecksDeckIdUnvalidatedRoute
+  '/delves_/join/$code': typeof DelvesJoinCodeRoute
   '/tournaments_/join/$code': typeof TournamentsJoinCodeRoute
 }
 export interface FileRouteTypes {
@@ -430,6 +439,7 @@ export interface FileRouteTypes {
     | '/tournaments/$tournamentId'
     | '/watch/$gameId'
     | '/decks/$deckId/unvalidated'
+    | '/delves/join/$code'
     | '/tournaments/join/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -473,6 +483,7 @@ export interface FileRouteTypes {
     | '/tournaments/$tournamentId'
     | '/watch/$gameId'
     | '/decks/$deckId/unvalidated'
+    | '/delves/join/$code'
     | '/tournaments/join/$code'
   id:
     | '__root__'
@@ -516,6 +527,7 @@ export interface FileRouteTypes {
     | '/tournaments_/$tournamentId'
     | '/watch/$gameId'
     | '/decks_/$deckId_/unvalidated'
+    | '/delves_/join/$code'
     | '/tournaments_/join/$code'
   fileRoutesById: FileRoutesById
 }
@@ -560,6 +572,7 @@ export interface RootRouteChildren {
   TournamentsTournamentIdRoute: typeof TournamentsTournamentIdRoute
   WatchGameIdRoute: typeof WatchGameIdRoute
   DecksDeckIdUnvalidatedRoute: typeof DecksDeckIdUnvalidatedRoute
+  DelvesJoinCodeRoute: typeof DelvesJoinCodeRoute
   TournamentsJoinCodeRoute: typeof TournamentsJoinCodeRoute
 }
 
@@ -845,6 +858,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DecksDeckIdUnvalidatedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/delves_/join/$code': {
+      id: '/delves_/join/$code'
+      path: '/delves/join/$code'
+      fullPath: '/delves/join/$code'
+      preLoaderRoute: typeof DelvesJoinCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tournaments_/join/$code': {
       id: '/tournaments_/join/$code'
       path: '/tournaments/join/$code'
@@ -896,6 +916,7 @@ const rootRouteChildren: RootRouteChildren = {
   TournamentsTournamentIdRoute: TournamentsTournamentIdRoute,
   WatchGameIdRoute: WatchGameIdRoute,
   DecksDeckIdUnvalidatedRoute: DecksDeckIdUnvalidatedRoute,
+  DelvesJoinCodeRoute: DelvesJoinCodeRoute,
   TournamentsJoinCodeRoute: TournamentsJoinCodeRoute,
 }
 export const routeTree = rootRouteImport

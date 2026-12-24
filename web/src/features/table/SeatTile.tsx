@@ -15,7 +15,8 @@ import { EnchantChips } from './EnchantChips'
 import { BankMark } from './BankMark'
 import {
   ACTIVE_EDGE,
-  ACTIVE_TINT,
+  NAME_PLATE,
+  TURN_PLATE,
   AwayMark,
   CountChip,
   PriorityDot,
@@ -62,7 +63,7 @@ interface SeatTileProps {
 /**
  * A compact stand-in for an opponent in focus mode, two lines high: the seat's dot, name and life, then the chips of its
  * zones and the mana floating. A press shows that seat's board large. The marks of the turn (`data-state`) are carried
- * like a pod's: the active seat has a 3 px edge inside the tile, and a seat that holds priority without the turn has a
+ * like a pod's: the active seat has its name on a plate and a 3 px edge inside the tile, and a seat that holds priority without the turn has a
  * dot beside its name. The chips are not buttons, as a tile has no button of its own inside.
  */
 export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, line = false }: SeatTileProps) {
@@ -157,15 +158,20 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
         attacked && ATTACKED_EDGE,
         eliminated && 'border-l-4 border-destructive',
         player.boss ? 'border-t-2 border-boss' : SEAT_EDGE,
-        flags.active && cn(ACTIVE_TINT, ACTIVE_EDGE),
+        flags.active && ACTIVE_EDGE,
         defenderOutline(defender.state),
       )}
     >
       <span className="flex h-6 items-center justify-between gap-2">
         {/* What does not fit is cut inside the name's side, never drawn under the life figures beside it. */}
-        <span data-slot="tile-name-row" className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-          <SeatDot seat={seat} />
-          <span className="min-w-10 truncate text-sm font-semibold">{name}</span>
+        <span
+          data-slot="tile-name-row"
+          className="-ml-1 flex min-w-0 items-center gap-1.5 overflow-hidden pl-1"
+        >
+          <span data-slot="name-plate" className={cn(NAME_PLATE, flags.active && TURN_PLATE.them)}>
+            <SeatDot seat={seat} className={flags.active ? 'ring-1 ring-current' : undefined} />
+            <span className="min-w-10 truncate text-sm font-semibold">{name}</span>
+          </span>
           {team === null || !team.badge ? null : <TeamBadge team={team.team} size="mini" />}
           {player.boss ? <BossChip compact /> : null}
           {player.spirit ? <SpiritMark compact /> : null}

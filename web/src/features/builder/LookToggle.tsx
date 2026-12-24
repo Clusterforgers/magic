@@ -9,22 +9,24 @@ export function LookToggle({ look, onChange }: { look: DeckLook; onChange: (look
       <Button
         type="button"
         size="sm"
+        className="pointer-coarse:min-w-11"
         variant={look === 'pictures' ? 'default' : 'ghost'}
         aria-pressed={look === 'pictures'}
         onClick={() => onChange('pictures')}
       >
         <LayoutGridIcon aria-hidden="true" />
-        Pictures
+        <span className="max-sm:sr-only">Pictures</span>
       </Button>
       <Button
         type="button"
         size="sm"
+        className="pointer-coarse:min-w-11"
         variant={look === 'list' ? 'default' : 'ghost'}
         aria-pressed={look === 'list'}
         onClick={() => onChange('list')}
       >
         <ListIcon aria-hidden="true" />
-        List
+        <span className="max-sm:sr-only">List</span>
       </Button>
     </div>
   )

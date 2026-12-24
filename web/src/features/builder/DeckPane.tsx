@@ -182,8 +182,9 @@ export function DeckPane({
         }}
         className="flex min-h-0 grow flex-col gap-0"
       >
-        <header className="grid gap-2 border-b p-3">
-          <div className="grid min-w-0 gap-1">
+        {/* On a phone the name and the format share a line and no count is said twice, so the first card is on the first screen. */}
+        <header className="grid gap-2 border-b p-3 max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:p-2">
+          <div className="grid min-w-0 content-start gap-1">
             <Input
               ref={nameRef}
               aria-label="Deck name"
@@ -200,11 +201,11 @@ export function DeckPane({
               </p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="flex flex-wrap items-start gap-x-3 gap-y-2 max-sm:contents sm:items-center">
             <NativeSelect
               aria-label="Format"
               value={draft.format}
-              className="w-44"
+              className="w-44 max-sm:w-36"
               onChange={(event) => actions.setFormat(event.target.value)}
             >
               {DECK_FORMATS.includes(draft.format) ? null : (
@@ -216,35 +217,40 @@ export function DeckPane({
                 </NativeSelectOption>
               ))}
             </NativeSelect>
-            <DeckMarker state={state} dirty={dirty} />
-            {dirty ? (
-              <Pill tone="warning">
-                <PencilIcon aria-hidden="true" />
-                Unsaved changes
-              </Pill>
-            ) : null}
-            <p className="text-sm text-muted-foreground tabular-nums">{cardsText(total)}</p>
+            <div className="flex flex-wrap items-center gap-2 max-sm:col-span-2 sm:contents">
+              <DeckMarker state={state} dirty={dirty} />
+              {dirty ? (
+                <Pill tone="warning">
+                  <PencilIcon aria-hidden="true" />
+                  Unsaved changes
+                </Pill>
+              ) : null}
+            </div>
+            <p className="text-sm text-muted-foreground tabular-nums max-sm:hidden">{cardsText(total)}</p>
             {total === 0 ? null : byHandCount > 0 || counts.unplayable > 0 ? (
               <Button
                 type="button"
                 variant="link"
                 size="sm"
                 data-slot="hand-summary"
-                className="h-auto px-0 py-1 tabular-nums"
+                className="h-auto px-0 py-1 tabular-nums max-sm:hidden"
                 onClick={showHand}
               >
                 <HandIcon aria-hidden="true" />
                 {handSentence(counts)}
               </Button>
             ) : (
-              <p data-slot="hand-summary" className="flex items-center gap-1 text-sm text-muted-foreground">
+              <p
+                data-slot="hand-summary"
+                className="flex items-center gap-1 text-sm text-muted-foreground max-sm:hidden"
+              >
                 <ShieldCheckIcon aria-hidden="true" className="size-4 text-support-verified" />
                 {handSentence(counts)}
               </p>
             )}
           </div>
           {saveError === null ? null : (
-            <Alert variant="destructive">
+            <Alert variant="destructive" className="max-sm:col-span-2">
               <CircleAlertIcon aria-hidden="true" />
               <AlertDescription className="text-foreground">{saveError.message}</AlertDescription>
               {saveError.sessionEnded ? (
@@ -261,11 +267,15 @@ export function DeckPane({
             </Alert>
           )}
           {room ? null : (
-            <p role="status" className="text-sm text-muted-foreground">
+            <p role="status" className="text-sm text-muted-foreground max-sm:col-span-2">
               The deck is at its limit of 250 cards.
             </p>
           )}
-          <TabsList aria-label="Deck views" data-slot="deck-views" className="w-full max-w-full sm:w-fit">
+          <TabsList
+            aria-label="Deck views"
+            data-slot="deck-views"
+            className="w-full max-w-full max-sm:col-span-2 sm:w-fit"
+          >
             <TabsTrigger value="cards" className="flex-1 gap-1 px-2 sm:flex-none sm:gap-2 sm:px-3">
               <LibraryIcon aria-hidden="true" className="size-4 max-sm:hidden" />
               Cards
@@ -302,7 +312,7 @@ export function DeckPane({
         </header>
         <div
           ref={bodyRef}
-          className="relative min-h-0 flex-1 p-3 sm:overflow-y-auto sm:[scrollbar-gutter:stable]"
+          className="relative min-h-0 flex-1 p-3 max-sm:p-2 sm:overflow-y-auto sm:[scrollbar-gutter:stable]"
         >
           <TabsContent value="cards" className="grid gap-4 outline-none">
             {total === 0 && !slot ? (

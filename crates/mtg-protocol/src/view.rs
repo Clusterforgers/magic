@@ -125,6 +125,10 @@ pub struct MergedCardView {
     pub id: ObjectId,
     /// The card's name.
     pub name: String,
+    /// Which printed card it is, for its picture and text; left out for a token.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub identity: Option<CardIdentity>,
 }
 
 /// A loyalty ability of a planeswalker and what activating it does to the loyalty counters.

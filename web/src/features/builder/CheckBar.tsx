@@ -70,7 +70,7 @@ export function CheckBar({
     <div
       data-slot="deck-check"
       {...anchor('builder.check')}
-      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 max-sm:col-span-2 max-sm:gap-y-1"
     >
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
         <p data-slot="check-counts" className="text-sm font-medium tabular-nums">
@@ -124,7 +124,7 @@ export function CheckBar({
           aria-label="Sort cards"
           size="sm"
           value={sort}
-          className="w-36"
+          className="w-36 max-sm:w-28"
           onChange={(event) => onSort(event.target.value === 'issues' ? 'issues' : 'name')}
         >
           <NativeSelectOption value="name">By name</NativeSelectOption>

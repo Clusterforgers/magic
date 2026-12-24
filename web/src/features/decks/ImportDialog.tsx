@@ -1,6 +1,6 @@
 import { CircleAlertIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { ChangeEvent, ClipboardEvent, FormEvent } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -10,7 +10,7 @@ import type { DecksApi } from '@/net/decks'
 import type { DeckBody, DeckReport, DeckView, ImportResult } from '@/protocol/generated'
 import { FormatField, NameField } from './DeckFields'
 import { describeDeckError } from './errors'
-import { DEFAULT_FORMAT, formatLabel, importSummary } from './format'
+import { DEFAULT_FORMAT, importSummary } from './format'
 import { ImportCheck } from './ImportCheck'
 import { ImportNotes } from './ImportNotes'
 import {
@@ -54,10 +54,14 @@ function Failure({ message }: { message: string }) {
   )
 }
 
+/** The name of a list that brings none: no commander and no file. The builder renames it. */
+const UNNAMED = 'Imported deck'
+
 /**
- * "Import deck" in two steps. First a pasted list or a chosen file and a format; the server reads it (nothing is saved)
- * and detects the kind of list. Then the review: what was read, how far the game runs it and what it breaks in the
- * format, what was left out or not found (a misspelled line is corrected in place), and the name to save the deck under.
+ * "Import deck" in two steps. First the list: a paste into the empty field or a chosen file is read at once, a typed one
+ * with the button; the server reads it (nothing is saved) and detects the kind of list. Then the review: what was read,
+ * how far the game runs it and what it breaks in the format, what was left out or not found (a misspelled line is
+ * corrected in place), and the name and the format to save the deck under.
  */
 export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
   const [open, setOpen] = useState(true)
@@ -73,6 +77,7 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
   const textRef = useRef<HTMLTextAreaElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
   const reviewRef = useRef<HTMLFormElement>(null)
+  const reviewing = step.kind === 'review'
   // How many lines were corrected from the review.
   const [fixes, setFixes] = useState(0)
 
@@ -84,24 +89,42 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
       setListError(problem)
       return
     }
+    let list: string
     try {
-      setText(await file.text())
-      setSuggested(nameFromFile(file.name))
-      setListError(null)
+      list = await file.text()
     } catch {
       setListError('That file could not be read. Paste the list instead.')
+      return
     }
+    setText(list)
+    const title = nameFromFile(file.name)
+    setSuggested(title)
+    await take(list, title)
+  }
+
+  /** A whole list pasted into the empty field is read at once; anything else is the player's typing. */
+  function pasted(event: ClipboardEvent<HTMLTextAreaElement>): void {
+    const list = event.clipboardData.getData('text')
+    if (pending || text !== '' || listProblem(list) !== null) return
+    event.preventDefault()
+    setText(list)
+    void take(list)
   }
 
   /** The check of what was read, so the review can name its support; null when the check does not answer. */
-  async function checked(result: ImportResult): Promise<DeckReport | null> {
+  async function checked(result: ImportResult, rules: string): Promise<DeckReport | null> {
     if (result.cards.length === 0) return null
     try {
-      return await api.check({ deck: null, format, cards: lines(result) })
+      return await api.check({ deck: null, format: rules, cards: lines(result) })
     } catch {
       return null
     }
   }
+
+  // The suggested name is replaced by typing.
+  useEffect(() => {
+    if (reviewing) nameRef.current?.select()
+  }, [reviewing])
 
   // The button that was pressed is gone with its line: the focus goes to the next line to fix, else to the name.
   useEffect(() => {
@@ -126,12 +149,14 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
         }
 
   /** Asks the server to read `list` and shows its review; false after a failure, which is shown. */
-  async function readList(list: string): Promise<boolean> {
+  async function readList(list: string, title = suggested, rules = format): Promise<boolean> {
     try {
-      const result = await api.importList({ text: list, source: null, format })
+      const result = await api.importList({ text: list, source: null, format: rules })
+      const report = await checked(result, rules)
       // A file name comes first; a pasted list has none, so its commanders name it.
-      setName((current) => (current !== '' ? current : suggested || nameFromCommanders(result.cards)))
-      setStep({ kind: 'review', result, report: await checked(result) })
+      const found = title || nameFromCommanders(result.cards) || UNNAMED
+      setName((current) => (current !== '' && current !== UNNAMED ? current : found))
+      setStep({ kind: 'review', result, report })
       return true
     } catch (error) {
       setFormError(describeDeckError(error))
@@ -139,10 +164,10 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
     }
   }
 
-  async function read(event: FormEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault()
+  /** Reads `list` once it can be one: what is wrong with it is said under the field. */
+  async function take(list: string, title?: string): Promise<void> {
     if (pending) return
-    const problem = listProblem(text)
+    const problem = listProblem(list)
     setListError(problem)
     setFormError(null)
     if (problem !== null) {
@@ -150,7 +175,18 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
       return
     }
     setPending(true)
-    await readList(text)
+    await readList(list, title)
+    setPending(false)
+  }
+
+  /** Another format reads the list again: it says which lines are commanders and what the deck breaks. */
+  async function changeFormat(next: string): Promise<void> {
+    if (pending) return
+    const before = format
+    setFormat(next)
+    setFormError(null)
+    setPending(true)
+    if (!(await readList(text, undefined, next))) setFormat(before)
     setPending(false)
   }
 
@@ -193,12 +229,19 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
     >
       <DialogContent className="max-w-xl">
         {step.kind === 'list' ? (
-          <form noValidate aria-busy={pending} className="grid gap-4" onSubmit={(event) => void read(event)}>
+          <form
+            noValidate
+            aria-busy={pending}
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void take(text)
+            }}
+          >
             <div className="grid gap-1">
               <DialogTitle>Import a deck</DialogTitle>
               <DialogDescription>
-                Paste a list from Arena, MTG Online, Moxfield or Archidekt, or choose a file. The server
-                detects which kind it is; nothing is saved until you have reviewed it.
+                Paste a list from Arena, MTG Online, Moxfield or Archidekt.
               </DialogDescription>
             </div>
             {formError === null ? null : <Failure message={formError} />}
@@ -215,6 +258,7 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
                 aria-invalid={listError !== null}
                 aria-describedby={listError === null ? undefined : 'import-text-problem'}
                 className={TEXTAREA}
+                onPaste={pasted}
                 onChange={(event) => {
                   setText(event.target.value)
                   setListError(null)
@@ -236,13 +280,6 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
                 onChange={(event) => void choose(event)}
               />
             </div>
-            <FormatField
-              id="import-format"
-              value={format}
-              disabled={pending}
-              onChange={setFormat}
-              hint="The rules the deck is checked against. For a Moxfield list, Commander reads the first line as the commander, and the second as well when it is its partner."
-            />
             <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
@@ -288,9 +325,12 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
                     setNameError(null)
                   }}
                 />
-                <p className="text-sm text-muted-foreground">
-                  Format: {formatLabel(format)}. Go back to change it.
-                </p>
+                <FormatField
+                  id="import-format"
+                  value={format}
+                  disabled={pending}
+                  onChange={(next) => void changeFormat(next)}
+                />
               </>
             )}
             <div className="flex flex-wrap justify-end gap-2">

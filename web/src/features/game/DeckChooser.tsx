@@ -81,7 +81,8 @@ function deckKinds(format: GameFormat, signedIn: boolean): { kind: Kind; label: 
  * The player's own deck: what the table is told of it and, until the seat is ready, the decks to choose among in tabs
  * (the account's stored decks, built-in decks in Normal games, precons). Each tab is a list and the preview of the
  * selected deck beside it (a dialog under 1000 px): its commanders, legality at this table, support summary, mana
- * curve and every card; "Use this deck" (or Enter or a double click on a row) takes it. A deck that breaks the table's
+ * curve and every card. A press on a row takes the deck; the arrow keys only select it, and "Use this deck" or Enter
+ * takes that one. A deck that breaks the table's
  * rules is taken with a warning, listed under the seat's deck. The choice shows at once with a spinner; a refusal puts
  * the old choice back and says why.
  */
@@ -132,8 +133,8 @@ export function DeckChooser({
   const warning = warned?.status === 'ready' ? warned.verdict.warning : null
   const select = useCallback((entry: DeckEntry) => setSelected(entry), [])
   const clear = useCallback(() => setSelected(null), [])
-  const use = (entry: DeckEntry): void => {
-    choice.choose({ id: entry.id, name: entry.name })
+  const take = (entry: DeckEntry): void => {
+    if (entry.id !== choice.pending?.id) choice.choose({ id: entry.id, name: entry.name })
     setSheet(false)
   }
   const pane = (locked: boolean) => (
@@ -145,7 +146,7 @@ export function DeckChooser({
       chosen={locked || (selected !== null && selected.id === choice.chosenId)}
       pending={selected !== null && choice.pending?.id === selected.id}
       waiting={busy}
-      onUse={use}
+      onUse={take}
       onRetryDetail={details.retry}
       onRetryVerdict={verdicts.retry}
       favourites={signedIn ? favourites : undefined}
@@ -170,8 +171,12 @@ export function DeckChooser({
     onSort: setSort,
     onSelect: select,
     onClear: clear,
-    onActivate: () => setSheet(!wide),
-    onChoose: use,
+    // A press takes the deck; one on the deck already taken shows its cards where they are not beside the list.
+    onActivate: (entry: DeckEntry) => {
+      if (choice.pending === null && entry.id === choice.chosenId) setSheet(!wide)
+      else take(entry)
+    },
+    onChoose: take,
   }
   return (
     <section

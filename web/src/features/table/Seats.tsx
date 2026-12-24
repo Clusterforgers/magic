@@ -17,8 +17,9 @@ import type { CardSize } from './cardSize'
 import { POD_COLUMN_PX, POD_LIFT_VARS } from './layout'
 import type { PodPlace, SeatPlan } from './layout'
 import { useSeatNamer } from './names'
-import { SeatDot } from './PodParts'
-import { playerOf } from './selectors'
+import { SeatDot, TURN_FRAME } from './PodParts'
+import type { TurnOf } from './PodParts'
+import { isActiveSeat, playerOf } from './selectors'
 import { PodRoomContext, PodScaleContext } from './podRoom'
 import { SeatPanel } from './SeatPanel'
 import { SeatTile } from './SeatTile'
@@ -123,12 +124,16 @@ export const SeatArea = memo(function SeatArea({
     [foldLands, open],
   )
   const owner = useSeatNamer()(seat)
+  const turn = usePlay((state): TurnOf =>
+    isActiveSeat(state, seat) ? (state.seat === seat ? 'you' : 'them') : null,
+  )
   return (
     <LandFoldContext value={fold}>
       <div
         data-slot="seat-area"
         data-seat-area={seat}
         data-defender-area={defender.state}
+        data-turn-of={turn ?? undefined}
         onClick={defender.onClick}
         className={cn(
           // A crowded grid's two-line pod stands close over its board, so a band of the smallest cards fits under it.
@@ -136,6 +141,7 @@ export const SeatArea = memo(function SeatArea({
           oneRow ? 'gap-1' : 'gap-2',
           aside ? 'flex-row' : 'flex-col',
           defender.state !== undefined && 'cursor-pointer',
+          turn !== null && TURN_FRAME[turn],
         )}
       >
         {pod === 'none' && zones ? (

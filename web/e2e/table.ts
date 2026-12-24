@@ -114,7 +114,7 @@ export async function precons(
 
 /**
  * Chooses `deck` in the lobby's chooser as `player` does: the Precons list, a search for its name, its row (which waits
- * for the table's verdict and must not be blocked), the row's click and the preview's "Use this deck", then waits for
+ * for the table's verdict and must not be blocked), one press on the row, then waits for
  * the server's answer.
  */
 export async function chooseTablePrecon(player: Player, deck: PreconListItem): Promise<void> {
@@ -125,13 +125,9 @@ export async function chooseTablePrecon(player: Player, deck: PreconListItem): P
   await expect(row).toBeVisible()
   await expect(row).not.toContainText('Checking at this table')
   await expect(row).not.toContainText('Cannot be taken')
-  // A click selects the row for the preview beside the list; "Use this deck" there takes it once the table's verdict is in.
   await row.click()
-  await expect(page.getByRole('heading', { level: 3, name: deck.name, exact: true })).toBeVisible()
-  const use = page.locator('[data-slot="use-deck"]')
-  await expect(use).toBeEnabled()
-  await use.click()
-  await expect(page.locator('[data-slot="deck-note"]')).toContainText('Your deck is now')
+  // An unoptimised server that has just started reads the deck's cards first, which takes seconds on a busy machine.
+  await expect(page.locator('[data-slot="deck-note"]')).toContainText('Your deck is now', { timeout: 30_000 })
 }
 
 /** A deck saved in an account, which the lobby's chooser lists under "Your decks". */
@@ -198,7 +194,7 @@ export async function saveOwnerDeck(browser: Browser, account: Account): Promise
 
 /**
  * Chooses a saved deck in the lobby's chooser as `player` does: the "Your decks" tab, the deck's row (which waits for
- * the table's verdict and must not be blocked), the row's click and the preview's "Use this deck", then waits for the
+ * the table's verdict and must not be blocked), one press on the row, then waits for the
  * server's answer.
  */
 export async function chooseSavedDeck(player: Player, deck: SavedDeck): Promise<void> {
@@ -209,10 +205,6 @@ export async function chooseSavedDeck(player: Player, deck: SavedDeck): Promise<
   await expect(row).not.toContainText('Checking at this table')
   await expect(row).not.toContainText('Cannot be taken')
   await row.click()
-  await expect(page.getByRole('heading', { level: 3, name: deck.name, exact: true })).toBeVisible()
-  const use = page.locator('[data-slot="use-deck"]')
-  await expect(use).toBeEnabled()
-  await use.click()
   await expect(page.locator('[data-slot="deck-note"]')).toContainText(`Your deck is now ${deck.name}`)
 }
 

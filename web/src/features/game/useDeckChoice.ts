@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { SeatCredential } from '@/net/api'
 import { describeLobbyError, LobbyError } from '@/net/lobbyErrors'
 import type { Issue, SeatDeck } from '@/protocol/generated'
@@ -59,7 +59,8 @@ const agrees = (a: SeatDeck | null | undefined, b: SeatDeck | null | undefined):
 /**
  * Sends the player's choice through `chooseDeck`. The choice shows at once with the request's pending state; a refusal
  * puts the old choice back and says why (a refused deck also lists its issues). An answer names the deck by the three
- * facts the table is told, and its id marks the pressed option for as long as the roster shows that very deck.
+ * facts the table is told, and its id marks the pressed option for as long as the roster shows that very deck. A deck
+ * pressed while another is on its way follows it, the last one pressed alone, so the deck in force is the last press.
  */
 export function useDeckChoice({ api, game, seat, credential, current, run, stop }: Options): DeckChoice {
   const [pending, setPending] = useState<DeckPick | null>(null)
@@ -75,12 +76,28 @@ export function useDeckChoice({ api, game, seat, credential, current, run, stop 
       ? chosen.id
       : null
 
+  const asking = useRef(false)
+  const next = useRef<DeckPick | null>(null)
+
   const choose = useCallback(
-    (pick: DeckPick): void => {
+    function send(pick: DeckPick): void {
       setProblem(null)
       setResult(null)
       setPending(pick)
+      if (asking.current) {
+        next.current = pick
+        return
+      }
+      asking.current = true
       void run(() => api.chooseDeck(game, seat, pick.id, credential)).then((outcome) => {
+        asking.current = false
+        const after = next.current
+        next.current = null
+        const over =
+          outcome.kind === 'failed' && outcome.error instanceof LobbyError && outcome.error.code === 'started'
+        if (after !== null && !over) {
+          if (after.id !== pick.id || outcome.kind !== 'done') return send(after)
+        }
         setPending(null)
         if (outcome.kind === 'busy') return
         if (outcome.kind === 'done') {

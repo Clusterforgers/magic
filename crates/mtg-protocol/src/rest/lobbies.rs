@@ -201,6 +201,49 @@ impl fmt::Debug for Joined {
     }
 }
 
+/// What the host of a lobby may hand out: `GET /api/games/{id}/invites`.
+///
+/// `Debug` never prints the code.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct HostInvites {
+    /// The join code; null where every seat has a link of its own, and for a game stored before invites were kept.
+    pub code: Option<String>,
+    /// The links of the seats made with the game that no account has taken yet.
+    pub seats: Vec<HostInvite>,
+}
+
+impl fmt::Debug for HostInvites {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("HostInvites")
+            .field("code", &self.code.as_ref().map(|_| "<redacted>"))
+            .field("seats", &self.seats)
+            .finish()
+    }
+}
+
+/// One seat link the host may hand out.
+///
+/// `Debug` never prints the token.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct HostInvite {
+    /// The seat.
+    pub seat: PlayerId,
+    /// What the lobby calls it.
+    pub name: String,
+    /// The token that opens it.
+    pub token: String,
+}
+
+impl fmt::Debug for HostInvite {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("HostInvite")
+            .field("seat", &self.seat)
+            .field("name", &self.name)
+            .field("token", &"<redacted>")
+            .finish()
+    }
+}
+
 /// The body of `PATCH /api/games/{id}` and its answer: who may find the game.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]

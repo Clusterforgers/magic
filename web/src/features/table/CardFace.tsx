@@ -178,7 +178,7 @@ const PARTS = {
   plain: {
     body: 'rounded-md border-2',
     name: 'px-1 pt-0.5',
-    type: 'px-1 text-muted-foreground',
+    type: 'px-1 text-foreground/85',
     rules: 'px-1',
     stat: 'self-end rounded-tl-md bg-foreground px-1.5 text-background',
   },
