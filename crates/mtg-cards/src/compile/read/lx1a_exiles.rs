@@ -99,8 +99,16 @@ pub(super) fn lx1a_single_graveyard(r: &mut Reader<'_>) -> Option<TargetSpec> {
     let kind = r.attempt(|r| card_type(r.take_word()?));
     r.need("cards")?;
     let mut selector = Selector(kind.map(Pred::Type).into_iter().collect());
-    r.need("from a single graveyard")?;
+    let theirs = r
+        .attempt(|r| r.need("from an opponent's graveyard"))
+        .is_some();
+    if !theirs {
+        r.need("from a single graveyard")?;
+    }
     selector.0.push(Pred::In(ZoneKind::Graveyard));
+    if theirs {
+        selector.0.push(Pred::OwnedBy(Ref::Opponents));
+    }
     Some(TargetSpec {
         what: Targetable::Together {
             what: Box::new(Targetable::Object(selector)),

@@ -1963,6 +1963,16 @@ pub enum ManaChange {
     },
 }
 
+/// What changing a die's result costs (`GameRule::R6402ChangeRoll`).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub enum R6402RollPay {
+    /// This much life (CR 119.4: only a player with that much life may pay it).
+    Life(u32),
+    /// One counter of this kind removed from the permanent with the rule.
+    RemoveCounter(CounterKind),
+}
+
 #[cfg(test)]
 mod tests {
     //! Goal: every modification belongs to the layer CR 613 gives it, and the JSON forms are stable.
@@ -2285,14 +2295,4 @@ mod tests {
             r#"{"ModifyPT":{"power":3,"toughness":3}}"#
         );
     }
-}
-
-/// What changing a die's result costs (`GameRule::R6402ChangeRoll`).
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub enum R6402RollPay {
-    /// This much life (CR 119.4: only a player with that much life may pay it).
-    Life(u32),
-    /// One counter of this kind removed from the permanent with the rule.
-    RemoveCounter(CounterKind),
 }

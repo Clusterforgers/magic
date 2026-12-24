@@ -593,6 +593,23 @@ pub(super) fn wf25_single_graveyard(
     let Targetable::Object(selector) = &**what else {
         return None;
     };
+    // "Two target cards from an opponent's graveyard": one opponent's, whichever.
+    let theirs = Pred::OwnedBy(Ref::Opponents);
+    if selector.0.contains(&Pred::In(ZoneKind::Graveyard))
+        && selector.0.contains(&theirs)
+        && !spec.bounds.is_one()
+    {
+        let mut cards = selector.clone();
+        cards.0.retain(|pred| *pred != theirs);
+        let text = written(&TargetSpec {
+            what: Targetable::Object(cards),
+            ..spec.clone()
+        })?;
+        return [" from a graveyard", " from graveyards"]
+            .iter()
+            .find_map(|graveyards| text.strip_suffix(graveyards))
+            .map(|cards| format!("{cards} from an opponent's graveyard"));
+    }
     // One graveyard of any player: a graveyard named by its owner is single already.
     if !selector.0.contains(&Pred::In(ZoneKind::Graveyard))
         || selector

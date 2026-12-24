@@ -1,0 +1,36 @@
+{
+  "oracle_id": "6fa78914-85b3-46fd-977a-0e5b4d29eca4",
+  "name": "Bioengineered Future",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Bioengineered Future",
+      "oracle_fingerprint": "1880cae879a3e4687362b8d3a38fd55f",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [{ "CreateToken": { "token": { "Named": "lander" } } }]
+          }
+        },
+        {
+          "Replacement": {
+            "when": { "Enters": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } },
+            "by": {
+              "WithCounters": {
+                "counter": "+1/+1",
+                "count": {
+                  "Tally": {
+                    "event": "Entered",
+                    "who": "EachPlayer",
+                    "filter": [{ "Type": "Land" }, { "ControlledBy": "You" }]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

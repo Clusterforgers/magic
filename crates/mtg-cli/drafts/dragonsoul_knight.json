@@ -16,7 +16,7 @@
                 "Continuous": {
                   "affected": "This",
                   "mods": [
-                    { "AddSubtype": "Dragon" },
+                    { "SetCreatureTypes": ["Dragon"] },
                     { "AddKeyword": "Flying" },
                     { "AddKeyword": "Trample" }
                   ],
