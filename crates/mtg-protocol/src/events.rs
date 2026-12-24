@@ -11,6 +11,7 @@ use mtg_engine::object::{GameObject, ObjectRef};
 use mtg_engine::resolve::Shown;
 use mtg_engine::snapshot::Snapshot;
 use mtg_engine::state::GameState;
+use mtg_engine::triggers::unrevealed_miracle;
 use mtg_engine::zones::Zone;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -290,7 +291,7 @@ pub struct EventBatch {
     #[ts(as = "Option<Vec<ObjectView>>", optional)]
     pub shown: Vec<ObjectView>,
     /// Log events the batch covers without listing them: the iterations of a loop shortcut, which its `LoopRepeated`
-    /// event sums up. The next batch starts at `from_seq` plus `events` plus this. Left out while zero.
+    /// event sums up, and what the viewer is not to learn of (a miracle its owner has not revealed). The next batch starts at `from_seq` plus `events` plus this. Left out while zero.
     #[serde(default, skip_serializing_if = "is_zero")]
     #[ts(as = "Option<u64>", optional)]
     pub folded: u64,
@@ -993,7 +994,7 @@ impl StepProjector {
             &self.state,
             self.viewer,
             self.from_seq,
-            skipped,
+            skipped.into_iter().sum(),
             views.into_iter().flatten().collect(),
             sightings.into_iter().flatten().collect(),
             &self.seen,
@@ -1020,17 +1021,10 @@ fn project_into(
         .iter()
         .zip(folded.views)
         .zip(folded.sightings)
+        .zip(folded.skipped)
         .zip(seen)
-        .map(|(((viewer, events), sighted), seen)| {
-            finish_batch(
-                state,
-                *viewer,
-                from_seq,
-                folded.skipped,
-                events,
-                sighted,
-                &seen,
-            )
+        .map(|((((viewer, events), sighted), skipped), seen)| {
+            finish_batch(state, *viewer, from_seq, skipped, events, sighted, &seen)
         })
         .unzip())
 }
@@ -1039,8 +1033,9 @@ fn project_into(
 struct Folded {
     views: Vec<Vec<EventView>>,
     sightings: Vec<Vec<ObjectView>>,
-    /// How many events a loop's summary stands for.
-    skipped: u64,
+    /// How many events each viewer's list leaves out: those a loop's summary stands for and those the viewer is not to
+    /// learn of.
+    skipped: Vec<u64>,
 }
 
 /// Folds `events` into `state`, judging each against the state just before it for each of `viewers`.
@@ -1053,8 +1048,8 @@ fn fold_for(
     let mut sightings: Vec<Vec<ObjectView>> = viewers.iter().map(|_| Vec::new()).collect();
     let mut known = shown_now(state);
     let folded = folded_by_loops(events);
-    let skipped =
-        u64::try_from(folded.iter().filter(|folded| **folded).count()).unwrap_or(u64::MAX);
+    let looped = u64::try_from(folded.iter().filter(|folded| **folded).count()).unwrap_or(u64::MAX);
+    let mut skipped = vec![looped; viewers.len()];
     for (event, folded) in events.iter().zip(&folded) {
         // A loop's iterations reach the client as its summary alone: the table and object diff carry their result.
         if *folded {
@@ -1067,7 +1062,17 @@ fn fold_for(
                 None => EventView::Public(event.clone()),
             });
         }
+        let leaving = unrevealed_miracle(state, event);
         apply_event(state, event)?;
+        // Whether to reveal a miracle is its owner's to decide, so the others are not told that one triggered.
+        if let Some(card) = leaving.or_else(|| unrevealed_miracle(state, event)) {
+            for ((list, viewer), skipped) in views.iter_mut().zip(viewers).zip(&mut skipped) {
+                if !knows(state, card, *viewer) {
+                    list.pop();
+                    *skipped += 1;
+                }
+            }
+        }
         record_sightings(state, &mut known, viewers, &mut sightings);
     }
     Ok(Folded {

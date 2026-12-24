@@ -40,6 +40,6 @@ gone: Array<ObjectId>,
 shown?: Array<ObjectView>, 
 /**
  * Log events the batch covers without listing them: the iterations of a loop shortcut, which its `LoopRepeated`
- * event sums up. The next batch starts at `from_seq` plus `events` plus this. Left out while zero.
+ * event sums up, and what the viewer is not to learn of (a miracle its owner has not revealed). The next batch starts at `from_seq` plus `events` plus this. Left out while zero.
  */
 folded?: number, };

@@ -90,3 +90,27 @@ pub(crate) fn fold_revealed(state: &mut GameState, cards: &[ObjectId]) {
         entry.mp5_revealed |= cards.contains(&entry.trigger.source.id);
     }
 }
+
+/// The drawn card whose miracle `event` puts in the queue or takes out of it while it is not revealed, read from the
+/// queue in `state`: the state after an ability triggered, the state before a trigger is removed. Who cannot identify
+/// that card is not to learn that anything triggered.
+pub fn unrevealed_miracle(state: &GameState, event: &Event) -> Option<ObjectId> {
+    let (source, ability, origin) = match event {
+        Event::AbilityTriggered(t) => (t.source, t.ability, t.origin),
+        Event::TriggerRemoved {
+            source,
+            ability,
+            origin,
+            ..
+        } => (*source, *ability, *origin),
+        _ => return None,
+    };
+    state
+        .pending_triggers()
+        .iter()
+        .any(|entry| {
+            let t = entry.trigger();
+            (t.source, t.ability, t.origin) == (source, ability, origin) && unrevealed(state, entry)
+        })
+        .then_some(source.id)
+}
