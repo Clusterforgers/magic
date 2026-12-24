@@ -16,15 +16,13 @@
               {
                 "Move": {
                   "what": { "Bound": "top" },
-                  "to": { "BattlefieldFaceDown": { "under": "You" } },
-                  "as": "cybermen"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "cybermen" },
-                  "mods": [{ "AddType": "Artifact" }, { "AddSubtype": "Cyberman" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddType": "Artifact" }, { "AddSubtype": "Cyberman" }],
+                      "under": "You",
+                      "face_down": true
+                    }
+                  }
                 }
               }
             ]

@@ -14,15 +14,12 @@
               {
                 "Move": {
                   "what": { "Target": 0 },
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddSubtype": "Zombie" }, { "AddColors": ["Black"] }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Zombie" }, { "AddColors": ["Black"] }],
+                      "under": "You"
+                    }
+                  }
                 }
               }
             ]

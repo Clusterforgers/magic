@@ -1,0 +1,98 @@
+{
+  "oracle_id": "18ed0c8a-db8f-4247-87c4-544b833f01bd",
+  "name": "Master of Ceremonies",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Master of Ceremonies",
+      "oracle_fingerprint": "01e427c2f09c34272a7d087d388c2297",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+            "effects": [
+              { "ChooseWords": { "who": "Opponents", "words": ["money", "friends", "secrets"] } },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "money" },
+                  "as": "rich",
+                  "effects": [
+                    {
+                      "Together": {
+                        "effects": [
+                          { "CreateToken": { "token": { "Named": "treasure" } } },
+                          {
+                            "CreateToken": {
+                              "who": { "Bound": "rich" },
+                              "token": { "Named": "treasure" }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "friends" },
+                  "as": "friend",
+                  "effects": [
+                    {
+                      "Together": {
+                        "effects": [
+                          {
+                            "CreateToken": {
+                              "token": {
+                                "Custom": {
+                                  "name": "Citizen",
+                                  "colors": ["Green", "White"],
+                                  "types": ["Creature"],
+                                  "subtypes": ["Citizen"],
+                                  "power": 1,
+                                  "toughness": 1
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "CreateToken": {
+                              "who": { "Bound": "friend" },
+                              "token": {
+                                "Custom": {
+                                  "name": "Citizen",
+                                  "colors": ["Green", "White"],
+                                  "types": ["Creature"],
+                                  "subtypes": ["Citizen"],
+                                  "power": 1,
+                                  "toughness": 1
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "secrets" },
+                  "as": "informed",
+                  "effects": [
+                    {
+                      "Together": {
+                        "effects": [{ "Draw": {} }, { "Draw": { "who": { "Bound": "informed" } } }]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

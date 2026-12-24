@@ -16,7 +16,8 @@
                     "Each": [
                       { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
                       { "AnyOf": [{ "In": "Graveyard" }, { "In": "Hand" }] },
-                      { "OwnedBy": "You" }
+                      { "OwnedBy": "You" },
+                      { "TotalAtMost": { "stat": "ManaValue", "most": 6 } }
                     ]
                   },
                   "count": { "min": 0, "max": 2 },
@@ -24,20 +25,11 @@
                 }
               },
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Total": { "of": [{ "Is": { "Bound": "spells" } }], "stat": "ManaValue" }
-                      },
-                      "op": "Le",
-                      "right": 6
-                    }
-                  },
-                  "then": [
-                    {
-                      "CastFromZone": { "what": { "Bound": "spells" }, "free": true, "as": "cast" }
-                    },
+                "RepeatEach": {
+                  "over": { "Bound": "spells" },
+                  "as": "one",
+                  "effects": [
+                    { "CastFromZone": { "what": { "Bound": "one" }, "free": true, "as": "cast" } },
                     {
                       "Shield": {
                         "when": {

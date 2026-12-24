@@ -114,6 +114,8 @@ fn reports(effect: &Effect) -> Reports {
         | Effect::PutSticker { .. }
         | Effect::Parade { .. }
         | Effect::ClaimPrize { .. }
+        | Effect::CleRoomHalf { .. }
+        | Effect::CleUnlockDoorOf { .. }
         | Effect::UnlockDoor { .. }
         | Effect::LockOrUnlockDoor { .. }
         | Effect::TakeInitiative { .. }
@@ -192,6 +194,7 @@ fn reports(effect: &Effect) -> Reports {
         | Effect::Planechase { .. }
         | Effect::Reattack { .. }
         | Effect::R112RollStore { .. }
+        | Effect::ClePutBack { .. }
         | Effect::R114StoreValue { .. } => Reports::Events,
         Effect::Pay { .. } => Reports::Paid,
         Effect::May { .. }

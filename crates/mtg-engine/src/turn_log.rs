@@ -33,6 +33,8 @@ pub(crate) struct Record {
     pub(crate) other_shot: Option<Snapshot>,
     /// How much: the damage dealt, the counters put; 1 for the rest.
     pub(crate) amount: u32,
+    /// Whether it is combat damage (CR 120.2a); false for every other kind.
+    pub(crate) combat: bool,
 }
 
 impl GameState {
@@ -70,6 +72,7 @@ impl GameState {
             .public_object(subject)
             .and_then(|_| crate::snapshot::snapshot(self, subject));
         let subject = self.public_object(subject);
+        let combat = event == TallyEvent::Damaged && crate::replace::in_combat_damage(self);
         self.tallies.records.push(Record {
             event,
             player,
@@ -78,6 +81,7 @@ impl GameState {
             other,
             other_shot,
             amount,
+            combat,
         });
     }
 
@@ -161,7 +165,8 @@ pub(crate) const fn is_record(event: TallyEvent) -> bool {
 }
 
 impl Scope<'_> {
-    /// Whether the object did the event this turn (this combat), for the players `by` names and to what `to` names.
+    /// Whether the object did the event this turn (this combat), for the players `by` names and to what `to` names. Of
+    /// damage `combat` asks for combat damage, in any combat of the turn.
     pub(crate) fn did_this_turn(
         &self,
         event: TallyEvent,
@@ -172,11 +177,17 @@ impl Scope<'_> {
         let players = by.map(|who| self.players(who).unwrap_or_default());
         let to = to.map(|what| self.refs(what).unwrap_or_default());
         let log = &self.state.tallies;
-        let from = if combat { log.combat_from } else { 0 };
+        let damage = event == TallyEvent::Damaged;
+        let from = if combat && !damage {
+            log.combat_from
+        } else {
+            0
+        };
         log.records[from.min(log.records.len())..]
             .iter()
             .any(|record| {
                 record.event == event
+                    && (record.combat || !(combat && damage))
                     && record.subject == Some(object)
                     && players.as_ref().is_none_or(|players| {
                         record
@@ -297,17 +308,42 @@ impl Scope<'_> {
                 record.event == TallyEvent::Damaged
                     && record.other.is_some_and(|other| to.contains(&other))
             })
-            .filter(|record| {
-                by.is_empty()
-                    || record.shot.as_ref().is_some_and(|shot| {
-                        let mut one = self.clone();
-                        one.as_was = true;
-                        one.snapshots.insert(0, shot);
-                        one.selects(by, shot.reference()).unwrap_or(false)
-                    })
-            })
+            .filter(|record| self.dealt_as(record, by))
             .map(|record| i64::from(record.amount))
             .sum()
+    }
+
+    /// Whether `by` selects the source of the damage as it was when it dealt it.
+    fn dealt_as(&self, record: &Record, by: &Selector) -> bool {
+        by.is_empty()
+            || record.shot.as_ref().is_some_and(|shot| {
+                let mut one = self.clone();
+                one.as_was = true;
+                one.snapshots.insert(0, shot);
+                one.selects(by, shot.reference()).unwrap_or(false)
+            })
+    }
+
+    /// The different sources `by` selects that dealt damage, or combat damage, this turn to what `to` names, each as it
+    /// was then (`Amount::DamageDealers`); a source no one could see counts for each of its hits.
+    pub(crate) fn damage_dealers(&self, to: &[Target], by: &Selector, combat: bool) -> i64 {
+        let mut seen: Vec<ObjectRef> = Vec::new();
+        let mut hidden = 0i64;
+        for record in &self.state.tallies.records {
+            if record.event != TallyEvent::Damaged
+                || (combat && !record.combat)
+                || !record.other.is_some_and(|other| to.contains(&other))
+                || record.subject.is_some_and(|dealer| seen.contains(&dealer))
+                || !self.dealt_as(record, by)
+            {
+                continue;
+            }
+            match record.subject {
+                Some(dealer) => seen.push(dealer),
+                None => hidden += 1,
+            }
+        }
+        i64::try_from(seen.len()).unwrap_or(i64::MAX) + hidden
     }
 
     /// The records of the kind this turn that count for the players and whose object the filter selects: events counted,

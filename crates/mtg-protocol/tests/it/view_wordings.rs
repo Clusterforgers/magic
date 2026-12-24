@@ -6,6 +6,7 @@ use mtg_engine::{Engine, Event, GameState};
 use mtg_protocol::{
     EventBatch, StateView, project_events, spectator_viewer, with_fresh_wordings, wordings_worded,
 };
+use mtg_testkit::bot::apply_answer;
 use mtg_testkit::{RandomBot, commander_fuzz_setup};
 use rstest::rstest;
 
@@ -51,7 +52,7 @@ fn play(seed: u64, answers: usize, mut step: impl FnMut(&Move<'_>)) {
         let answer = bots[decision.player.index()].choose(&decision);
         let before = engine.state().clone();
         let from_seq = engine.events().len() as u64;
-        let events = engine.apply(answer).expect("bot answers are legal");
+        let events = apply_answer(&mut engine, &decision, answer).expect("bot answers are legal");
         step(&Move {
             before: &before,
             events: &events,

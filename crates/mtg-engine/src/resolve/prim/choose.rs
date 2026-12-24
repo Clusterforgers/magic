@@ -4,9 +4,10 @@ use mtg_cards::effect::Effect;
 use mtg_cards::value::Amount;
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use super::an_opponent::one_of_opponents;
 use super::wrong_effect;
 use crate::choose::{
-    ChoiceOption, OptionChooser, Optioned, Picked, Selection, Target, pick_options,
+    ChoiceOption, OptionChooser, Optioned, Picked, Selection, Stop, Target, pick_options,
     pick_selections_within,
 };
 use crate::resolve::{Cx, Next, ResolveError, Run};
@@ -17,7 +18,8 @@ use crate::wording;
 /// chosen one at a time from a `ChooseOption` (a defending player, an opponent), objects from a `ChooseCards`. A
 /// player with nothing to choose between (the only opponent, or as many candidates as they must take) is not asked.
 /// Several players who choose each choose from the same set, or each from their own when `from` names `Ref::Chooser`
-/// ("each player chooses a creature they control"), and what they chose is bound together.
+/// ("each player chooses a creature they control"), and what they chose is bound together. `Ref::Opponents` choosing from
+/// one set is "an opponent": the controller picks which of several makes the choice.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Choose {
         who,
@@ -30,13 +32,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     else {
         return Err(wrong_effect("Choose"));
     };
-    let choosers: Vec<PlayerId> = cx
+    let mut choosers: Vec<PlayerId> = cx
         .scope
         .players(who)?
         .into_iter()
         .filter(|player| cx.state().is_alive(*player))
         .collect();
-    let (candidates, own) = candidates_of(cx, from, &choosers)?;
+    let (candidates, mut own) = candidates_of(cx, from, &choosers)?;
     let total = candidates.len();
     let min = at_most(cx, &count.min, total)?;
     let most = match &count.max {
@@ -44,9 +46,27 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Some(amount) => at_most(cx, amount, total)?,
     }
     .max(min);
+    let after_naming;
+    let mut asking = cx.clone();
+    if matches!(who, mtg_cards::refs::Ref::Opponents)
+        && choosers.len() > 1
+        && own.iter().all(|mine| *mine == own[0])
+        && min < total
+    {
+        match one_of_opponents(cx, &choosers) {
+            Ok((player, rest)) => {
+                choosers = vec![player];
+                own.truncate(1);
+                after_naming = rest;
+                asking.resolving = &after_naming;
+            }
+            Err(stop) => return Stop::settle(Err(stop)),
+        }
+    }
+    let cx = &asking;
     let players: Vec<PlayerId> = candidates.iter().filter_map(|t| t.player()).collect();
     let objects: Vec<_> = candidates.iter().filter_map(|t| t.object()).collect();
-    let mut chosen: Vec<Target> = if total == 0 {
+    let chosen: Vec<Target> = if total == 0 {
         Vec::new()
     } else if objects.is_empty() {
         if (min, most) != (1, 1) {
@@ -54,17 +74,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 "a choice among players takes exactly one".into(),
             ));
         }
-        let options: Vec<ChoiceOption> = players.iter().map(|p| ChoiceOption::Player(*p)).collect();
-        let text = wording::choose_player(from);
-        let choosers: Vec<OptionChooser> = choosers
-            .iter()
-            .map(|player| OptionChooser {
-                player: *player,
-                options: options.clone(),
-                text: text.clone(),
-            })
-            .collect();
-        match pick_options(cx, &choosers)? {
+        match ask_for_players(cx, from, &choosers, &players)? {
             Optioned::Ask(decision) => return Ok(Run::Ask(decision)),
             Optioned::Done(taken) => taken
                 .into_iter()
@@ -99,6 +109,36 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             "a choice is among players or among objects, not both".into(),
         ));
     };
+    Ok(settled(bind, rest_as.as_deref(), candidates, chosen))
+}
+
+/// Asks each of `choosers` for one of the `players`, whom `from` names.
+fn ask_for_players(
+    cx: &Cx<'_>,
+    from: &mtg_cards::refs::Ref,
+    choosers: &[PlayerId],
+    players: &[PlayerId],
+) -> Result<Optioned, ResolveError> {
+    let options: Vec<ChoiceOption> = players.iter().map(|p| ChoiceOption::Player(*p)).collect();
+    let text = wording::choose_player(from);
+    let choosers: Vec<OptionChooser> = choosers
+        .iter()
+        .map(|player| OptionChooser {
+            player: *player,
+            options: options.clone(),
+            text: text.clone(),
+        })
+        .collect();
+    pick_options(cx, &choosers)
+}
+
+/// The choice bound to `bind`, and what of the `candidates` was not chosen to `rest_as`.
+fn settled(
+    bind: &str,
+    rest_as: Option<&str>,
+    candidates: Vec<Target>,
+    mut chosen: Vec<Target>,
+) -> Run {
     // Players who chose alike chose once.
     let mut seen = Vec::with_capacity(chosen.len());
     chosen.retain(|target| {
@@ -106,20 +146,20 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         seen.push(*target);
         fresh
     });
-    let mut bound = vec![(bind.clone(), chosen.clone())];
+    let mut bound = vec![(bind.to_owned(), chosen.clone())];
     if let Some(rest) = rest_as {
         let others = candidates
             .into_iter()
             .filter(|target| !chosen.contains(target))
             .collect();
-        bound.push((rest.clone(), others));
+        bound.push((rest.to_owned(), others));
     }
-    Ok(Run::Done {
+    Run::Done {
         events: Vec::new(),
         bound,
         snapshots: Vec::new(),
         next: Next::Sibling,
-    })
+    }
 }
 
 /// The group of each object by what `rule` keeps apart: equal keys share a group, numbered in order of first sight.
@@ -382,10 +422,19 @@ mod tests {
         let done = bound(run_with(&game(3), vec![], &effect(json)).unwrap());
         assert_eq!(done, [("one".to_owned(), Vec::new())]);
         let json = r#"{"Choose":{"who":"Opponents","from":"EachPlayer","as":"one"}}"#;
-        let Run::Ask(decision) = run_with(&game(3), vec![], &effect(json)).unwrap() else {
+        // "An opponent chooses": the controller says which one, who is then asked alone.
+        let Run::Ask(naming) = run_with(&game(3), vec![], &effect(json)).unwrap() else {
+            panic!("the controller is asked");
+        };
+        assert_eq!(naming.player, ME);
+        let named = vec![(ME, Choice::Option(1))];
+        let Run::Ask(decision) = run_with(&game(3), named.clone(), &effect(json)).unwrap() else {
             panic!("the opponent is asked");
         };
-        assert_eq!(decision.player, PlayerId(1));
+        assert_eq!(decision.player, PlayerId(2));
+        let journal = [named, vec![(PlayerId(2), Choice::Option(0))]].concat();
+        let done = bound(run_with(&game(3), journal, &effect(json)).unwrap());
+        assert_eq!(done, [("one".to_owned(), players(&[0]))]);
         let DecisionKind::ChooseOption(options) = decision.kind else {
             panic!("a choice of option was expected");
         };

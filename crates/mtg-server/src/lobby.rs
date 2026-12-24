@@ -9,7 +9,7 @@ use mtg_cards::CardDefinition;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::Teams;
-use mtg_engine::{Engine, GameState};
+use mtg_engine::{Engine, GameSetup, GameState};
 use mtg_protocol::rest::LobbyCommander;
 use mtg_protocol::{ErrorCode, LobbySeat, RevealedDeck, SeatDeck, ServerMessage};
 
@@ -45,7 +45,7 @@ impl<S: EventStore> GameActor<S> {
         if self.in_lobby()
             && self
                 .decks
-                .as_ref()
+                .as_deref()
                 .is_some_and(|decks| !decks.has(seat.index()))
         {
             let reason = "choose a deck before you press Ready";
@@ -133,7 +133,7 @@ impl<S: EventStore> GameActor<S> {
             let default = self
                 .decks
                 .as_mut()
-                .and_then(|decks| decks.reset(seat.index()))
+                .and_then(|decks| Arc::make_mut(decks).reset(seat.index()))
                 .map(|deck| {
                     (
                         deck.cards().to_vec(),
@@ -141,9 +141,10 @@ impl<S: EventStore> GameActor<S> {
                         deck.companion().cloned(),
                     )
                 });
-            if let (Some((cards, commanders, companion)), Some(player)) =
-                (default, self.setup.players.get_mut(seat.index()))
-            {
+            if let (Some((cards, commanders, companion)), Some(player)) = (
+                default,
+                Arc::make_mut(&mut self.setup).players.get_mut(seat.index()),
+            ) {
                 player.library = cards;
                 player.commanders = commanders;
                 player.companion = companion;
@@ -164,8 +165,8 @@ impl<S: EventStore> GameActor<S> {
     /// Makes `deck` the one `seat` plays: the table's note and the library the engine will be given.
     fn play(&mut self, seat: PlayerId, deck: ChosenDeck) {
         let (Some(decks), Some(player)) = (
-            self.decks.as_mut(),
-            self.setup.players.get_mut(seat.index()),
+            self.decks.as_mut().map(Arc::make_mut),
+            Arc::make_mut(&mut self.setup).players.get_mut(seat.index()),
         ) else {
             return;
         };
@@ -182,7 +183,7 @@ impl<S: EventStore> GameActor<S> {
     /// Stores the recipe as the seats chose their decks so far, like the teams, so a restart before the start keeps
     /// them.
     async fn store_decks(&self) {
-        let recipe = self.decks.as_ref().and_then(SeatDecks::lobby_recipe);
+        let recipe = self.decks.as_deref().and_then(SeatDecks::lobby_recipe);
         if let (Some(recorder), Some(recipe)) = (&self.recorder, recipe) {
             recorder.lobby_recipe(&recipe).await;
         }
@@ -239,10 +240,10 @@ impl<S: EventStore> GameActor<S> {
     /// Puts `teams` into the setup, the seats' decks and the stops.
     fn install_teams(&mut self, teams: Option<Teams>) {
         self.stops.share_turns(teams.as_ref());
-        if let Some(decks) = self.decks.as_mut() {
+        if let Some(decks) = self.decks.as_mut().map(Arc::make_mut) {
             decks.set_teams(teams.clone());
         }
-        self.setup.house_rules.teams = teams;
+        Arc::make_mut(&mut self.setup).house_rules.teams = teams;
     }
 
     /// The chosen teams numbered without gaps and checked whole (CR 808, CR 810), installed for the start.
@@ -377,7 +378,7 @@ impl<S: EventStore> GameActor<S> {
                     // Nobody holds an open seat, so it plays nothing the table should hear about.
                     let deck = self
                         .decks
-                        .as_ref()
+                        .as_deref()
                         .filter(|_| !name.is_empty())
                         .and_then(|decks| decks.note(index))
                         .cloned();
@@ -396,13 +397,13 @@ impl<S: EventStore> GameActor<S> {
     /// Puts every seat on one definition per card before the game starts, so the one recipe, the fingerprints and a
     /// resume agree; false only when a deck cannot be fingerprinted.
     fn unify_decks(&mut self) -> bool {
-        let Some(decks) = self.decks.as_mut() else {
+        let Some(decks) = self.decks.as_mut().map(Arc::make_mut) else {
             return true;
         };
         match decks.unify() {
             Ok(changed) => {
                 for (seat, deck) in changed {
-                    if let Some(player) = self.setup.players.get_mut(seat) {
+                    if let Some(player) = Arc::make_mut(&mut self.setup).players.get_mut(seat) {
                         player.library = deck.cards().to_vec();
                         player.commanders = deck.commanders().to_vec();
                         player.companion = deck.companion().cloned();
@@ -412,7 +413,7 @@ impl<S: EventStore> GameActor<S> {
                         player.satchel = deck.satchel().to_vec();
                     }
                 }
-                self.setup.conjurable = std::sync::Arc::new(decks.conjured());
+                Arc::make_mut(&mut self.setup).conjurable = Arc::new(decks.conjured());
                 true
             }
             Err(error) => {
@@ -429,7 +430,7 @@ impl<S: EventStore> GameActor<S> {
         };
         let chosen = self
             .decks
-            .as_ref()
+            .as_deref()
             .and_then(SeatDecks::recipe)
             .map(|recipe| recipe.card_art());
         recorder.warm_images(chosen);
@@ -439,7 +440,7 @@ impl<S: EventStore> GameActor<S> {
     fn reveal_decks(&mut self) {
         let decks: Vec<RevealedDeck> = self
             .decks
-            .as_ref()
+            .as_deref()
             .map_or_default(SeatDecks::revealed)
             .into_iter()
             .map(|(seat, name)| RevealedDeck {
@@ -480,7 +481,7 @@ impl<S: EventStore> GameActor<S> {
             return Ok(());
         }
         let (Ok(engine), Ok(before)) = (
-            Engine::new(self.setup.clone()),
+            Engine::new(GameSetup::clone(&self.setup)),
             GameState::from_setup(&self.setup),
         ) else {
             let reason = "the game could not be started";
@@ -493,7 +494,7 @@ impl<S: EventStore> GameActor<S> {
         let manual_play = self.manual_play();
         let recipe = self
             .decks
-            .as_ref()
+            .as_deref()
             .filter(|decks| decks.changed())
             .and_then(SeatDecks::recipe);
         if let (Some(recorder), Some(recipe)) = (&mut self.recorder, &recipe) {
@@ -510,7 +511,10 @@ impl<S: EventStore> GameActor<S> {
         let opening = engine.events().to_vec();
         match self.persist(&before, &opening, 0).await {
             Ok(batches) => {
-                let public = self.decks.as_ref().map_or_default(SeatDecks::public_seats);
+                let public = self
+                    .decks
+                    .as_deref()
+                    .map_or_default(SeatDecks::public_seats);
                 let mut running = Running::new(engine, self.pace)
                     .with_manual_play(manual_play)
                     .with_public_lists(public);

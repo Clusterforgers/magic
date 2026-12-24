@@ -34,7 +34,7 @@
                           "left": {
                             "Tally": {
                               "event": "Attacked",
-                              "who": "EachPlayer",
+                              "who": "You",
                               "filter": [{ "Subtype": "Rogue" }]
                             }
                           },

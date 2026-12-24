@@ -28,13 +28,16 @@ pub(crate) enum CommitError {
     /// The engine failed while passing for seats that had nothing to do.
     #[error("engine failed: {0}")]
     Engine(#[from] EngineError),
+    /// The work was given up before it could save, and nobody waits for it any more.
+    #[error("given up")]
+    GivenUp,
 }
 
 impl CommitError {
     /// What the client is told; the details stay on the server.
     pub(crate) fn into_rejection(self) -> Rejection {
         let reason = match self {
-            CommitError::Projection(_) | CommitError::Engine(_) => {
+            CommitError::Projection(_) | CommitError::Engine(_) | CommitError::GivenUp => {
                 "the server failed to prepare the move; nothing happened"
             }
             CommitError::Store(_) => "the move could not be saved; nothing happened",
@@ -104,16 +107,14 @@ impl<S: EventStore> GameActor<S> {
         }
     }
 
-    /// Applies the manual actions that waited for a replacement question, once it is answered.
-    pub(crate) async fn flush_deferred(&mut self) -> Result<(), Fatal> {
-        loop {
-            let Phase::Running(running) = &mut self.phase else {
-                return Ok(());
-            };
-            let Some((seat, action)) = running.take_deferred() else {
-                return Ok(());
-            };
-            self.manual(seat, action).await?;
+    /// Applies the oldest manual action that waited for a replacement question, once it is answered.
+    pub(crate) async fn apply_deferred(&mut self) -> Result<(), Fatal> {
+        let Phase::Running(running) = &mut self.phase else {
+            return Ok(());
+        };
+        match running.take_deferred() {
+            Some((seat, action)) => self.manual(seat, action).await,
+            None => Ok(()),
         }
     }
 
@@ -166,6 +167,10 @@ impl<S: EventStore> GameActor<S> {
         };
         let skipped = running.skip_idle(&mut events, &mut stops, &mut yields);
         let halt = skipped.as_ref().ok().copied().unwrap_or(Halt::Ask);
+        let earlier = std::mem::take(&mut self.asked);
+        if skipped.is_ok() && halt == Halt::Ask {
+            self.rehearse();
+        }
         let committed = match skipped {
             Ok(_) if cut => self.persist_cut(&events, from_seq).await,
             Ok(_) => self.persist(&before, &events, from_seq).await,
@@ -211,6 +216,7 @@ impl<S: EventStore> GameActor<S> {
                 // Without the undo the game would run ahead of its record, so stop instead.
                 running.engine.restore(checkpoint).map_err(|_| Fatal)?;
                 running.restore_banks(banks, times);
+                self.asked = earlier;
                 if let CommitError::Store(StoreError::OutOfOrder { from_seq, stored }) = error {
                     self.reload(origin, from_seq, stored).await;
                 } else {
@@ -247,7 +253,7 @@ impl<S: EventStore> GameActor<S> {
         self.times.viewers += viewers.len();
         self.times.events += events.len();
         let started = Instant::now();
-        self.store.append(self.id, from_seq, events).await?;
+        self.append(from_seq, events).await?;
         self.times.append += started.elapsed();
         let started = Instant::now();
         self.record_failed_reads(before, events).await;
@@ -259,6 +265,28 @@ impl<S: EventStore> GameActor<S> {
         Ok(viewers.into_iter().zip(batches).collect())
     }
 
+    /// Appends `events` to the stored log, unless the work was given up meanwhile.
+    pub(crate) async fn append(&self, from_seq: u64, events: &[Event]) -> Result<(), CommitError> {
+        if !self.ticket.save() {
+            return Err(CommitError::GivenUp);
+        }
+        let appended = self.store.append(self.id, from_seq, events).await;
+        self.ticket.saved();
+        Ok(appended?)
+    }
+
+    /// Computes what asks the engine's decision, before the step that leads to it is saved: a card whose words never
+    /// end must stop the step while it can still be undone.
+    pub(crate) fn rehearse(&mut self) {
+        let Phase::Running(running) = &self.phase else {
+            return;
+        };
+        if let Some(decision) = running.engine.offered_decision() {
+            let asking = self.asking(&decision);
+            self.asked = vec![(decision, asking)];
+        }
+    }
+
     /// Cuts the stored log back to `from_seq` and saves `events` after it; nothing is projected, since every viewer gets
     /// a snapshot ([`announce_cut`](GameActor::announce_cut)).
     async fn persist_cut(
@@ -267,7 +295,12 @@ impl<S: EventStore> GameActor<S> {
         from_seq: u64,
     ) -> Result<Vec<(PlayerId, EventBatch)>, CommitError> {
         let started = Instant::now();
-        self.store.rewind(self.id, from_seq, events).await?;
+        if !self.ticket.save() {
+            return Err(CommitError::GivenUp);
+        }
+        let cut = self.store.rewind(self.id, from_seq, events).await;
+        self.ticket.saved();
+        cut?;
         self.times.append += started.elapsed();
         self.times.events += events.len();
         Ok(Vec::new())
@@ -358,7 +391,7 @@ impl<S: EventStore> GameActor<S> {
         {
             let seat = decision.player;
             self.tell_away(seat, deadline_ms);
-            let asking = self.asking(&decision);
+            let asking = self.rehearsed(&decision);
             self.seats.send(
                 seat,
                 ServerMessage::Decision {

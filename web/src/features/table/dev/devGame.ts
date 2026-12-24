@@ -292,6 +292,7 @@ export function fixtureSession(store: PlayStore, options: FixtureSessionOptions 
     },
     resync: () => false,
     dismissNotice: () => store.setState({ notice: null }),
+    dismissWorking: () => store.setState({ working: null }),
     clearDueLines: () => store.setState({ dueLines: [] }),
   }
 }

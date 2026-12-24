@@ -37,6 +37,7 @@ import { Lobby } from './Lobby'
 import { ReviewBar } from './ReviewBar'
 import { SeatLinkMissing } from './SeatLinkMissing'
 import { ServerNotice } from './ServerNotice'
+import { WorkingNotice } from './WorkingNotice'
 import { useGameInfo } from './useGameInfo'
 import { useTurnTitle } from './useTurnTitle'
 
@@ -155,6 +156,7 @@ const screenState = (state: PlayState) => ({
   phase: state.phase,
   result: state.result,
   notice: state.notice,
+  working: state.working,
 })
 
 /** The name sent in `Join`: the one the host gave the seat when this tab made the game, else "Seat N". */
@@ -259,6 +261,10 @@ function SeatedGame({
         onRetry={retry}
       />
     ) : null
+  const workingNotice =
+    state.working !== null && state.status === 'open' && screen !== null && !over ? (
+      <WorkingNotice stage={state.working} onDismiss={session.dismissWorking} />
+    ) : null
   const serverNotice =
     state.notice !== null && screen !== null && !over ? (
       <ServerNotice message={state.notice} onDismiss={session.dismissNotice} />
@@ -274,6 +280,7 @@ function SeatedGame({
           className="pointer-events-none fixed inset-x-0 top-11 z-50 mx-auto grid max-w-page gap-2 px-4 empty:hidden"
         >
           {connectionNotice === null ? null : <div className="pointer-events-auto">{connectionNotice}</div>}
+          {workingNotice}
           {serverNotice === null ? null : <div className="pointer-events-auto">{serverNotice}</div>}
           {looking ? (
             <div className="pointer-events-auto">
@@ -286,6 +293,7 @@ function SeatedGame({
           {connectionNotice === null ? null : (
             <PageShell className="pb-0 sm:pb-0">{connectionNotice}</PageShell>
           )}
+          {workingNotice === null ? null : <PageShell className="pb-0 sm:pb-0">{workingNotice}</PageShell>}
           {serverNotice === null ? null : <PageShell className="pb-0 sm:pb-0">{serverNotice}</PageShell>}
         </>
       )}

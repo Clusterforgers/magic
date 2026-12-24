@@ -30,6 +30,9 @@ mod choose_decisions;
 mod chooser_own;
 mod chosen_color_lands;
 mod chosen_values;
+mod cle_granted_costs;
+mod cle_liara;
+mod cle_resolution_riders;
 mod combination_mana;
 #[path = "../common/mod.rs"]
 mod common;

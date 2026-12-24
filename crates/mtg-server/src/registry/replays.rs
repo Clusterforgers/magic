@@ -6,6 +6,7 @@ use serde::Serialize;
 
 use super::Registry;
 use super::resume::decode;
+use crate::cards::off_runtime;
 use crate::game_id::GameId;
 use crate::records::{GameRecord, RecordStatus};
 use crate::replay::{Page, ReplayBuild};
@@ -167,14 +168,18 @@ impl Registry {
             .load(id)
             .await
             .map_err(|error| failed(error.to_string()))?;
-        let state =
-            mtg_engine::replay(&setup, &events).map_err(|error| failed(error.to_string()))?;
-        Ok(Some(
-            state
-                .players()
-                .iter()
-                .map(|player| (player.life(), player.is_spirit()))
-                .collect(),
-        ))
+        // A whole game is played again here, so it leaves the runtime's workers alone.
+        let ended = off_runtime(move || {
+            mtg_engine::replay(&setup, &events).map(|state| {
+                state
+                    .players()
+                    .iter()
+                    .map(|player| (player.life(), player.is_spirit()))
+                    .collect()
+            })
+        })
+        .await
+        .map_err(|error| failed(error.to_string()))?;
+        ended.map(Some).map_err(|error| failed(error.to_string()))
     }
 }

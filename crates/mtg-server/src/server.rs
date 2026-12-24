@@ -160,19 +160,28 @@ impl Server {
             .map_err(|error| RecordError::Unavailable(error.to_string()))?;
         let tournaments = Tournaments::new(pool.clone());
         let delves = Delves::new(pool.clone());
+        let late_delves = Delves::new(pool.clone());
         let registry = Registry::with_card_source(&config, pool, cards.clone());
-        let resumed = registry.resume().await?;
+        let (resumed, late) = registry.resume_and_late().await?;
         tracing::info!(
             resumed = resumed.resumed,
             lobbies = resumed.lobbies,
             finished = resumed.finished,
             expired = resumed.expired,
             failed = resumed.failed.len(),
+            late = resumed.late.len(),
             "stored games loaded"
         );
         let left = crate::delves::close_left_fights(&registry, &delves).await;
         if left > 0 {
             tracing::info!(left, "ended Delves fights their runs no longer wait for");
+        }
+        if !late.is_empty() {
+            let (registry, delves) = (registry.clone(), late_delves);
+            tokio::spawn(async move {
+                late.join_all().await;
+                crate::delves::close_left_fights(&registry, &delves).await;
+            });
         }
         let stores = Stores {
             cards: Some(cards),

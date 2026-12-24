@@ -515,9 +515,12 @@ fn check_counters_settled(state: &GameState) -> Result<(), Violation> {
         }
         // A planeswalker with no loyalty went to its owner's graveyard (CR 704.5i), unless a rule keeps its controller's.
         let walker = state.object(id).filter(|object| {
-            object.base_types().contains(CardType::Planeswalker)
+            // Printed as one but turned into a land, it is no planeswalker while that lasts.
+            mtg_engine::characteristics(state, id)
+                .is_some_and(|chars| chars.types.contains(CardType::Planeswalker))
                 && state.is_alive(object.controller())
-                && !mtg_engine::rules::r6500_zero_loyalty_stays(state, object.controller())
+                && !mtg_engine::characteristics::controller_of(state, id)
+                    .is_some_and(|c| mtg_engine::rules::r6500_zero_loyalty_stays(state, c))
         });
         if walker.is_some() && held(&CounterKind::Loyalty) == 0 {
             return Err(Violation::Counters(format!(

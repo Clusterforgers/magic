@@ -489,6 +489,7 @@ export type { VisibilityBody } from "./VisibilityBody";
 export type { W11dVentured } from "./W11dVentured";
 export type { WhenSpent } from "./WhenSpent";
 export type { Why } from "./Why";
+export type { WorkStage } from "./WorkStage";
 export type { YesNoChoice } from "./YesNoChoice";
 export type { YesNoOptions } from "./YesNoOptions";
 export type { YieldUntil } from "./YieldUntil";

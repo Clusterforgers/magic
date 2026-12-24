@@ -10,10 +10,11 @@
         {
           "Triggered": {
             "when": {
-              "Did": {
-                "action": "Activated",
-                "who": "You",
-                "what": [{ "In": "Hand" }, { "HasKeywordNamed": "Ninjutsu" }]
+              "R6701WhileActivating": {
+                "inner": {
+                  "ZoneChange": { "what": [{ "Type": "Creature" }], "from": "Battlefield" }
+                },
+                "kind": "Ninjutsu"
               }
             },
             "limit": "OncePerTurn",

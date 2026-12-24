@@ -1,7 +1,7 @@
 {
   "oracle_id": "626a979f-bed7-4cb1-9ab7-c3f2bbe37781",
   "name": "Lost Monarch of Ifnir",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Lost Monarch of Ifnir",
@@ -10,14 +10,39 @@
         { "Keyword": { "Afflict": 3 } },
         {
           "Static": {
-            "affected": { "Each": [{ "Subtype": "Zombie" }, "Other", { "ControlledBy": "You" }] },
+            "affected": { "Each": [{ "Subtype": "Zombie" }, { "ControlledBy": "You" }, "Other"] },
             "mods": [{ "AddKeyword": { "Afflict": 3 } }]
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 125, "end": 315 }
+          "Triggered": {
+            "when": { "StepBegins": { "step": "Main2", "whose": "You" } },
+            "if": {
+              "Compare": {
+                "left": {
+                  "DamageDealers": {
+                    "to": "EachPlayer",
+                    "by": [{ "Subtype": "Zombie" }],
+                    "combat": true
+                  }
+                },
+                "op": "Ge",
+                "right": 1
+              }
+            },
+            "effects": [
+              { "Mill": { "count": 3 } },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
+                  },
+                  "count": { "min": 0, "max": 1 },
+                  "as": "picked"
+                }
+              },
+              { "Move": { "what": { "Bound": "picked" }, "to": "Hand" } }
+            ]
           }
         }
       ]

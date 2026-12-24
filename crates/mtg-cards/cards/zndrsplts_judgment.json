@@ -1,0 +1,49 @@
+{
+  "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8",
+  "name": "Zndrsplt's Judgment",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Zndrsplt's Judgment",
+      "oracle_fingerprint": "c5773a3969b450869c4eabbf22897afa",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "ChooseWords": { "who": "You", "words": ["friend", "foe"], "about": "EachPlayer" } },
+              {
+                "Choose": {
+                  "who": { "Bound": "friend" },
+                  "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Chooser" }] },
+                  "as": "copied"
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "copied" },
+                  "as": "creature",
+                  "effects": [
+                    {
+                      "CreateToken": {
+                        "who": { "ControllerOf": { "Bound": "creature" } },
+                        "token": { "CopyOf": { "of": { "Bound": "creature" } } }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "Choose": {
+                  "who": { "Bound": "foe" },
+                  "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Chooser" }] },
+                  "as": "returned"
+                }
+              },
+              { "Move": { "what": { "Bound": "returned" }, "to": "Hand" } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,7 @@ use crate::store::EventStore;
 pub(crate) const TAKE_BACK_WAIT: Duration = Duration::from_secs(15);
 
 /// The open request and what each seat was last told it may take back. Never stored.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub(crate) struct TakeBacks {
     request: Option<Request>,
     told: Vec<Option<TakeBackOffer>>,

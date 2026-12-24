@@ -16,6 +16,26 @@ The `mtg-server` crate: one actor per game behind an axum REST and WebSocket tra
 - The janitor sweeps every 30 s: finished games go after 10 min, unstarted lobbies after 1 h (`Retention::lobby_after`), started games after `Retention::abandoned_after` with no person at a seat and no answer. A game with bots and people closes once no person has been connected for `Retention::bots_alone_after`, a practice game (Tutorial table) after `Retention::practice_alone_after`; an all-bot game keeps the idle rule. Closing sends 1001 and marks the record `expired` or `finished`; a game that gains a person or answer during the sweep is kept.
 - Lists never wait on a busy table: the actor publishes its status after every command (`GameHandle::glance`), and the game browser, admin list, `describe` and the janitor ask each table with `status_within` (`STATUS_WAIT`, 150 ms, all at once), falling back to the published status.
 
+## Game work
+
+Nothing whose time depends on a card, a deck or a game runs on the runtime's workers, so the sockets, `/healthz` and the other games answer whatever one computation does.
+
+| Computation | Where |
+|---|---|
+| Moves, auto passes, clocks that run out, views, forecasts, the words of a question, snapshots, manual actions, take-backs | Game pool, as one work of the game (`table.rs`, `game_pool.rs`) |
+| Resume and the rebuild after a lost log or a given-up work | Game pool, with four times the limit (`RESUME_LIMITS`) |
+| Bot answers | Blocking threads under the thinking slots (`Thinkers`), each with a deadline |
+| Deck checks and lists, precon index and pages, card libraries, reads, the end of a Delves fight | Blocking threads (`cards::off_runtime`) |
+| Replays | Threads of their own (`ReplayBuild`) |
+| Recipes, fingerprints and format checks when a game is made or loaded, Delves folds | Runtime workers: one pass over the deck or the run, with no words and no search |
+
+- The loop of a game (`table::play`) stays on the runtime and does one task at a time: a command, a clock that ran out, a held-back manual action, clients that left. The actor goes to the pool whole, as a future; each poll takes one of the pool's slots (`MTG_GAME_THREADS`, handed out in the order games ask) and runs on a blocking thread. A wait for the database holds no slot.
+- A work that computes for `notice` (1 s) gives its slot to one of 8 spare threads and the table hears `Working{Started}` ([protocol.md](protocol.md), Long moves). At `limit` (`MTG_MOVE_LIMIT_SECS`) it is given up: the game goes on from the copy the loop kept (the actor without its log, which the store still holds), the seat hears `Error{Unfinished}`, every pending decision is asked again under its id, and clocks get the lost time back. A clock's own answer is tried again after 60 s. A panic is treated the same.
+- A bot whose join or answer was given up waits 5 s and tries again; it concedes only after eight given-up answers to one question.
+- A work is never given up while it saves. One that had saved before it hung stands: the game is rebuilt from the log and everyone gets a snapshot. The words of the next question are computed before the save, so a card whose words never end stops the move that leads to it.
+- A thread cannot be stopped from outside. One given up runs on beside the pool, holding no slot; it can neither write to the store (`Ticket`) nor reach a client (`Seats::take_over`). With two of a game still running its moves are refused unheard until one ends, with four also joins and concessions, so one game costs at most four threads. When the spares are used up, slow threads keep their slots.
+- `/healthz` answers `ok`, `ok (N slow, M given up)` while games compute for long, and 503 `stuck: …` once slow threads hold every slot, which only a restart is sure to end. No answer at all means the runtime itself is stuck.
+
 ## Transport
 
 `Server::new(config)` keeps games in memory, `Server::open(config, pool)` also records them, `serve(listener, shutdown)` runs axum. Errors are `{error, message}`; every response is `no-store` (pictures set their own) and `nosniff`. JSON is gzipped for clients that accept it (`CompressionLayer`).
@@ -38,7 +58,7 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 | 1008 | Policy: rate limit, malformed run, no `Join` in time, no pong |
 | 1009 | Frame too big |
 | 1011 | A server message could not be serialised |
-| 1013 | Dropped as too slow: reconnect |
+| 1013 | Dropped as too slow, or the table is busy with a long move: reconnect |
 | 4000 | Replaced by a newer socket of the same seat: do not reconnect |
 | 4001 | The seat was taken away: its token opens nothing, do not reconnect |
 | 4002 | The host closed the game before it started: do not reconnect |
@@ -59,6 +79,7 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 - A recipe, seat rows or log that do not load (a replay panic included), a changed or lost deck or card, and a started game with an unheld seat mark the game `failed`; only an unreachable database stops boot. A `failed` game is never retried or loaded (fix the row and set `running` by hand), so its tokens and sockets answer 404.
 - A failure has two texts: `failure`, the operator's detail, also logged; `failure_reason`, one sentence for players from `Cause` (`registry/cause.rs`). My games shows "This game could not be restored, so it cannot continue." when there is no reason.
 - A save that finds the log ending elsewhere than the game (`OutOfOrder`: a database crash lost the last events, or another server wrote) reloads the running game in place (`reload.rs`): the log is replayed as on a resume, what the replay runs past is saved, and seats, stops, yields, extensions and turn times stay. Every seat and spectator is shown the table as stored (a `Snapshot` marked `rewound`, so the client drops the later log lines) and is asked its decision again under a new id; the seat whose move found it also reads that its answer was not used (`Error{StaleDecision}`). A take-back or go-back that finds it ends as `Withdrawn`. A log that does not load leaves the game as it was: the move is refused as not saved and the next one tries again.
+- The boot waits for one slow game at most a third of the limit, and after three such games 1 s each. A game that takes longer is rebuilt in the background (`ResumeReport::late`) and joins the others when it is done; past four times the limit it is marked `failed` (`Cause::TooLong`).
 - A lobby returns with its visibility, join code and claims, nobody ready; past `Retention::lobby_after` (database clock) it becomes `expired`. A running game gets a fresh `abandoned_after`.
 - The lobby's teams and chosen decks are written into the stored recipe at once (`GameRecords::set_lobby_teams`, `GameRecords::set_lobby_recipe`, `SeatDecks::lobby_recipe`), so a restarted lobby returns every seat on its deck (an oracle-id deck rebuilt from the database with its printings, by-hand cards, companion, Attractions, stickers and Satchel, under `DeckRef::Oracle.note`) and its teams as a draft.
 
@@ -130,7 +151,7 @@ A game has a visibility and each seat a state, so a visitor can claim an open se
 - `POST /api/tutorial` (no account needed) takes `{lesson}` (default `seat`; unknown is 400 `invalid_request`) and answers 201 `{game, seat, token}`: a running two-seat Commander game from the lesson's setup (`tutorial::LESSONS`, [tutorial.md](tutorial.md)) made by `Registry::register_tutorial`. It has no recipe, so it is never recorded or listed and is gone after a restart; it is invite only, every seat held, no clock. Seat 0 is the learner (the account's name or "Guest"), seat 1 "Practice bot".
 - A learner has one practice game at a time: a start ends the game its `replaces: {game, token}` names and the account's earlier ones. `POST /api/tutorial/end` takes `{game, token}` and ends that practice game (204; 404 for anything else): `EndedByAdmin` with "the lesson was left" (`registry/practice.rs`).
 - Every card is a printing of a Verified corpus card from `tutorial/scryfall.json`. Before answering, the request gives the learner the lesson's stops, so decisions never depend on saved preferences.
-- `tutorial::spawn_bot` joins seat 1, readies both seats and plays the lesson's script by turn and step (`tutorial/bot.rs`); anything unscripted is a pass, no attack or block, a kept hand, the automatic payment or `pace::fallback`. It waits `MTG_TUTORIAL_BEAT_MS` (700) before each answer. `tests/it/tutorial.rs` plays every script and writes the traces the web lessons are tested on (`web/src/features/learn/traces/<id>.json`, `MTG_UPDATE_BINDINGS=1`).
+- `tutorial::spawn_bot` joins seat 1 and readies both seats before the request is answered, so the learner always joins a running game, then plays the lesson's script by turn and step (`tutorial/bot.rs`); anything unscripted is a pass, no attack or block, a kept hand, the automatic payment or `pace::fallback`. It waits `MTG_TUTORIAL_BEAT_MS` (700) before each answer. `tests/it/tutorial.rs` plays every script and writes the traces the web lessons are tested on (`web/src/features/learn/traces/<id>.json`, `MTG_UPDATE_BINDINGS=1`).
 
 ### Bot seats
 
@@ -407,6 +428,8 @@ Blank values count as unset; any other malformed value refuses to start (`Config
 | `MTG_ALLOWED_ORIGINS` | none | Comma list of `http(s)://host[:port]` origins besides the server's own host. |
 | `MTG_MAX_GAMES` | 100 | Most games alive at once. |
 | `MTG_BOT_THINKERS` | half the cores | Bots searching at once; one per game. |
+| `MTG_GAME_THREADS` | the cores, at least 2 | Games computing at once (Game work). |
+| `MTG_MOVE_LIMIT_SECS` | 15 | Computing time after which a move is given up; 2 to 600. |
 | `MTG_IDLE_CLOSE_SECS` | 3600 | A started game with no person at a seat and no answer closes as `expired`; 60 to 604 800. |
 | `MTG_BOTS_ALONE_SECS` | 900 | A game with bot seats and no person connected closes as `expired`; 60 to 604 800. |
 | `MTG_PRACTICE_ALONE_SECS` | 180 | A practice game with no learner connected closes; 60 to 604 800. |
@@ -437,5 +460,6 @@ Blank values count as unset; any other malformed value refuses to start (`Config
 
 - Actor tests drive games through `GameHandle` with bot and manual clients (`tests/it/common`) and compare log, state hash and result with a bare engine; `tests/it/windows.rs` compares the actor with `mtg-testkit`'s `Windows` rule for 2 to 4 seats.
 - Clocks, the dwell and the leak tests run on tokio's paused time. `many_seat_pace.rs` runs clocks, the bank and hidden hands at 13, 32 and 64 seats; `clocked_manual.rs` holds a manual action to its clock and behind a replacement question. The leak tests (`pace_leak.rs`, `pay_leak.rs`) play two games differing in one fact and require identical messages to every other seat. `pace.rs` tables the clock and fallback of every kind.
+- `game_work.rs` hangs a game before its work, in an engine step and after its save (`WorkLimits::probe`, a format whose rules wait) and holds the other game and `/healthz` to a bound; `pg_slow_resume.rs` does so at the boot.
 - Transport tests (`tests/it/net`) use a real listener on port 0, raw TCP for hostile HTTP and tokio-tungstenite for sockets; `FlakyStore` fails writes on demand.
 - Each HTTP area has a fake-registry test and a Postgres one (`pg_*.rs`), scanning answers for tokens, codes and card names that must not appear. Postgres tests use the check's throwaway database ([testing.md](testing.md)) and `#[sqlx::test(migrations = false)]` with `migrate`. Pictures use a fake CDN. The ignored `pg_commander_real.rs` needs a compiled database in `MTG_REAL_DATABASE_URL`.

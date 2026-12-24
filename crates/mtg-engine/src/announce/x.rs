@@ -144,7 +144,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         && ctx.needs.x != Some(XCost::Parts)
         && !matches!(ctx.needs.x, Some(XCost::R110Chosen { .. }))
         && alternative_symbols(ctx, work.choices.way) == Some(0)
-        && super::optional::chosen_x(ctx, work.choices) == 0
+        && (super::optional::chosen_x(ctx, work.choices) == 0 || cle_has_own_x(ctx))
         && parts::most(ctx, work.choices).is_none()
     {
         work.choices.x = Some(0);
@@ -194,6 +194,9 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     while offer.max > offer.min && offer.except.contains(&offer.max) {
         offer.max -= 1;
     }
+    if offer.min == offer.max && offer.except.contains(&offer.min) {
+        return Some(no_target(ctx, work, max));
+    }
     offer.except.retain(|x| *x > offer.min && *x < offer.max);
     // Nothing to choose between: X is the one value left.
     if offer.min == offer.max {
@@ -217,6 +220,17 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         per_x: per_x(ctx, work.choices),
         secret: false,
     })))
+}
+
+/// Whether the mana cost of the spell holds an `{X}`: cast for neither it nor an alternative cost with one, its X is 0
+/// whatever its additional costs hold (CR 107.3b).
+fn cle_has_own_x(ctx: &Ctx<'_>) -> bool {
+    let What::Spell(spell) = ctx.what else {
+        return false;
+    };
+    ctx.state
+        .object(*spell)
+        .is_some_and(|spell| spell.card().x_in_cost > 0)
 }
 
 /// Takes the announcement back when no X up to `max` leaves a target, naming the target that reads X when there is one.
@@ -350,6 +364,20 @@ pub(crate) fn some_x_has_targets(
     (0..=MOST_X)
         .take_while(|x| affords(*x))
         .any(|x| targets_met_at(state, source, player, rules, x))
+}
+
+/// Whether the ability `rules` of `source` can be announced with some X that `affords`, for a cost that takes objects by
+/// X ("Sacrifice a creature with mana value X"): the values it can take need not follow each other (CR 601.2b, 602.2b).
+pub(crate) fn cle_some_picked_x(
+    state: &GameState,
+    player: PlayerId,
+    source: ObjectId,
+    rules: &Ability,
+    affords: impl Fn(u32) -> bool,
+) -> bool {
+    (0..=crate::parts::R301_MOST_X)
+        .filter(|x| affords(*x))
+        .any(|x| !targets_read_x(rules) || targets_met_at(state, source, player, rules, x))
 }
 
 /// The most X that `affords` accepts counting up from 0, the run [`some_x_has_targets`] tries.

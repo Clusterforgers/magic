@@ -107,6 +107,7 @@ mod dwell;
 mod favourites;
 mod fix_marks;
 mod game_id;
+mod game_pool;
 mod go_backs;
 mod handle;
 mod images;
@@ -145,6 +146,7 @@ mod session;
 mod stack_stops;
 mod stops;
 mod store;
+mod table;
 mod take_backs;
 mod throttle;
 mod tm1d_consult;
@@ -158,13 +160,14 @@ mod yields;
 
 pub use actor::{
     GameConfig, MAX_CHAT_CHARS, StartError, resume_game, resume_game_with, spawn_game,
-    spawn_game_with,
+    spawn_game_on, spawn_game_with,
 };
 pub use api::{BODY_LIMIT, GAME_BODY_LIMIT, MAX_NAME_CHARS, MIN_SEATS};
 pub use cards::{CardSource, CatalogError, printed_card};
 pub use config::{AuthConfig, ConfigError, ServerConfig};
 pub use dwell::{Dwell, MAX_DWELL_MS};
 pub use game_id::GameId;
+pub use game_pool::{GamePool, PoolHealth, Probe, WorkLimits};
 pub use handle::{GameClosed, GameHandle, GameStatus, JoinError};
 pub use images::{
     DEFAULT_CACHE_MIB, FetchError, IN_FLIGHT, ImageConfig, ImageError, ImageLink, Images,

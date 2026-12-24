@@ -1,7 +1,7 @@
 {
   "oracle_id": "19e302f8-6ddb-4a43-98bc-ee71a456ac5a",
   "name": "Archangel of Strife",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Archangel of Strife",
@@ -9,18 +9,37 @@
       "abilities": [
         { "Keyword": "Flying" },
         {
-          "Manual": { "reason": "you apply this clause by hand", "span": { "start": 7, "end": 65 } }
-        },
-        {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 66, "end": 122 }
+          "Replacement": {
+            "when": { "Enters": { "what": ["This"] } },
+            "by": {
+              "AsEnters": [
+                { "ChooseWords": { "words": ["war", "peace"] } },
+                { "Remember": { "what": { "Bound": "war" }, "slot": "war" } },
+                { "Remember": { "what": { "Bound": "peace" }, "slot": "peace" } }
+              ]
+            }
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 123, "end": 181 }
+          "Static": {
+            "affected": {
+              "Each": [
+                { "Type": "Creature" },
+                { "ControlledBy": { "Remembered": { "on": "This", "slot": "war" } } }
+              ]
+            },
+            "mods": [{ "ModifyPT": { "power": 3, "toughness": 0 } }]
+          }
+        },
+        {
+          "Static": {
+            "affected": {
+              "Each": [
+                { "Type": "Creature" },
+                { "ControlledBy": { "Remembered": { "on": "This", "slot": "peace" } } }
+              ]
+            },
+            "mods": [{ "ModifyPT": { "power": 0, "toughness": 3 } }]
           }
         }
       ]

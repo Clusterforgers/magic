@@ -24,7 +24,7 @@ pub const PREVIEW_BURST: u32 = 20;
 pub const PREVIEWS_PER_SECOND: u32 = 10;
 
 /// One token bucket per seat. It belongs to the game, not the connection, so reconnecting does not refill it.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct PreviewLimits {
     buckets: Vec<RateLimiter>,
 }

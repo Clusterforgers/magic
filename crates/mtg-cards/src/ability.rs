@@ -78,10 +78,13 @@ pub enum Limit {
 
 impl Limit {
     /// The limit of a triggered ability whose first step is a choice ("you may", "you may pay"): "do this only once
-    /// each turn" counts the times it is done; the same limit on a step that is always done is a plain once each turn.
+    /// each turn" counts the times it is done, whatever card it looks at before the choice; the same limit on a step that is always done is a plain once each turn.
     pub fn done_once(effects: &[crate::effect::Effect]) -> Self {
         use crate::effect::Effect;
-        match effects.first() {
+        let first = effects
+            .iter()
+            .find(|effect| !matches!(effect, Effect::LookAtTop { .. }));
+        match first {
             Some(Effect::May { .. } | Effect::Pay { .. }) => Limit::OncePerTurnDone,
             _ => Limit::OncePerTurn,
         }

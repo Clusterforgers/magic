@@ -1,29 +1,31 @@
 //! `Effect::OneOf`: a player chooses one of several lists of effects as the effect resolves, and the step goes into it.
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::Ref;
 
+use super::an_opponent::one_chooser;
 use super::w2d_villainous::w2d_option;
 use super::wrong_effect;
 use crate::characteristics::controller_of;
-use crate::choose::{OptionChooser, Optioned, pick_options};
+use crate::choose::{Questions, Stop};
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::zones::Zone;
 
-/// The first player the effect names who is still in the game chooses one of the options, a public choice labelled with
-/// the words of its effects, and the step goes into it; nobody in the game to choose is no choice. An option the player
-/// can't carry out is not offered while another one can be (CR 608.2d), so one left is taken unasked. A clock that runs
-/// out takes the first option, as for every question.
+/// The player the effect names (one opponent of the controller's choice for `Ref::Opponents`, else the first one still in
+/// the game) chooses one of the options, a public choice labelled with the words of its effects, and the step goes into
+/// it; nobody in the game to choose is no choice. An option the player can't carry out is not offered while another one
+/// can be (CR 608.2d), so one left is taken unasked. A clock that runs out takes the first option, as for every question.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::OneOf { who, options } = effect else {
         return Err(wrong_effect("OneOf"));
     };
-    let state = cx.state();
-    let Some(player) = cx
-        .scope
-        .players(who)?
-        .into_iter()
-        .find(|player| state.is_alive(*player))
-    else {
+    Stop::settle(pick(cx, who, options))
+}
+
+/// The option taken by the player who chooses, entered.
+fn pick(cx: &Cx<'_>, who: &Ref, options: &[Vec<Effect>]) -> Result<Run, Stop> {
+    let mut questions = Questions::new(cx);
+    let Some(player) = one_chooser(cx, &mut questions, who)? else {
         return Ok(Run::events(Vec::new()));
     };
     let mut offered = Vec::new();
@@ -35,30 +37,20 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if offered.is_empty() {
         offered = (0..options.len()).collect();
     }
-    let chooser = OptionChooser {
-        player,
-        options: offered
-            .iter()
-            .map(|at| {
-                let fallback = format!("Option {}", at + 1);
-                w2d_option(cx, player, &options[*at], &fallback)
-            })
-            .collect(),
-        text: "Choose one.".to_owned(),
-    };
-    Ok(match pick_options(cx, &[chooser])? {
-        Optioned::Ask(decision) => Run::Ask(decision),
-        Optioned::Done(taken) => Run::Done {
-            events: Vec::new(),
-            bound: Vec::new(),
-            snapshots: Vec::new(),
-            next: Next::Enter(
-                taken
-                    .first()
-                    .and_then(|(_, picked)| offered.get(*picked).copied())
-                    .unwrap_or(0),
-            ),
-        },
+    let labels = offered
+        .iter()
+        .map(|at| {
+            let fallback = format!("Option {}", at + 1);
+            w2d_option(cx, player, &options[*at], &fallback)
+        })
+        .collect();
+    let picked = questions.w9b_option(player, labels, "Choose one.".to_owned())?;
+    questions.end()?;
+    Ok(Run::Done {
+        events: Vec::new(),
+        bound: Vec::new(),
+        snapshots: Vec::new(),
+        next: Next::Enter(offered.get(picked).copied().unwrap_or(0)),
     })
 }
 

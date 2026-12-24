@@ -21,19 +21,17 @@
                       { "In": "Graveyard" }
                     ]
                   },
-                  "to": { "BattlefieldFaceDown": { "under": "You" } },
-                  "as": "cybermen"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "cybermen" },
-                  "mods": [
-                    { "SetPT": { "power": 2, "toughness": 2 } },
-                    { "AddType": "Artifact" },
-                    { "AddSubtype": "Cyberman" }
-                  ],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [
+                        { "SetPT": { "power": 2, "toughness": 2 } },
+                        { "AddType": "Artifact" },
+                        { "AddSubtype": "Cyberman" }
+                      ],
+                      "under": "You",
+                      "face_down": true
+                    }
+                  }
                 }
               }
             ]

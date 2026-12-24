@@ -1,6 +1,6 @@
 //! Goal: the changes of control the compiler reads (Mass Mutiny, Hideous Taskmaster, Blatant Thievery, Frenzied Fugue,
 //! a Threaten as an instant, Djinn of Infinite Deceits, Switcheroo, Vedalken Plotter) play through the engine at
-//! tables of two, three and four seats: a creature that changes controller leaves combat, an Aura or Equipment stays
+//! tables of two, three and four seats: a creature that changes controller leaves combat (the control an Aura gives included), an Aura or Equipment stays
 //! attached under its own controller, a creature exchanged twice ends with the right player, an exchange with an
 //! illegal target or one controller does nothing, a change for the turn ends with it (untapped and hasty while it
 //! lasts), a player who leaves takes their cards and their control effects with them, a stolen commander deals
@@ -24,6 +24,7 @@ use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_testkit::cards::{burn, free_creature, island, keyworded, mountain, plains};
 use mtg_testkit::commander_cards::legend;
+use mtg_testkit::corpus::card;
 use mtg_testkit::scenario::attached_to;
 use mtg_testkit::{Driver, Scenario, ScriptError, ready, tapped};
 use rstest::rstest;
@@ -293,6 +294,88 @@ fn w7d_a_stolen_attacker_leaves_combat(#[values(2, 3, 4)] seats: usize) -> W7dRe
         0,
         "the change ended with the turn"
     );
+    replays(&driver, &setup);
+    Ok(())
+}
+
+/// The control an Aura gives begins and ends in combat as that of a resolved spell does (CR 506.4).
+#[rstest]
+fn w7d_a_creature_an_aura_controls_leaves_combat_as_the_aura_comes_or_goes(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(true, false)] attacks: bool,
+    #[values(true, false)] goes: bool,
+) -> W7dResult {
+    // `Changed` attacks or blocks; the other side makes it change controller, by the Aura or by its destruction.
+    let (own, other) = if attacks { (0, 1) } else { (1, 0) };
+    let snip = w7d_oracle(
+        "Snip",
+        "{W}",
+        "Instant",
+        None,
+        "Destroy target enchantment.",
+    );
+    let mut boards = [Vec::new(), Vec::new()];
+    if !attacks {
+        boards[0].push(ready(free_creature("Raider", 3, 3)));
+    }
+    let home = if goes { other } else { own };
+    let place = boards[home].len();
+    // Haste, as a creature under new control is summoning sick.
+    boards[home].push(ready(keyworded("Changed", 2, 2, &[Keyword::Haste])));
+    if goes {
+        boards[own].push(attached_to(
+            ready(card("Mind Control").unwrap()),
+            home,
+            place,
+        ));
+    }
+    if goes {
+        boards[other].extend(w7d_lands(1, plains));
+    } else {
+        // The Orrery lets the Aura be cast in the middle of combat.
+        boards[other].push(ready(card("Vedalken Orrery").unwrap()));
+        boards[other].extend(w7d_lands(5, island));
+    }
+    let [mine, theirs] = boards;
+    let scenario = Scenario::new(seats)
+        .at(2, 0, Step::DeclareAttackers)
+        .hand(
+            other,
+            [if goes {
+                snip
+            } else {
+                card("Mind Control").unwrap()
+            }],
+        )
+        .battlefield(0, mine)
+        .battlefield(1, theirs);
+    let setup = scenario.clone().setup().unwrap();
+    let mut driver = Driver::from_scenario(scenario)?;
+    assert_eq!(w7d_holds(&driver, "Changed"), own);
+    if attacks {
+        driver.attack(&[("Changed", 1)])?;
+    } else {
+        driver.attack(&[("Raider", 1)])?;
+        w7d_until(&mut driver, 1, "declare-blockers")?;
+        driver.block(&[("Changed", "Raider")])?;
+    }
+    assert!(w7d_in_combat(&driver, "Changed"));
+    w7d_until(&mut driver, other, "priority")?;
+    let (spell, at) = if goes {
+        ("Snip", "Mind Control")
+    } else {
+        ("Mind Control", "Changed")
+    };
+    let target = driver.target_named(at)?;
+    w7d_cast(&mut driver, spell, vec![target])?;
+    assert_eq!(w7d_holds(&driver, "Changed"), other);
+    assert!(
+        !w7d_in_combat(&driver, "Changed"),
+        "it left combat (CR 506.4)"
+    );
+    driver.idle_until(2, Step::Main2)?;
+    // The attacker that left deals nothing, and the one whose blocker left stays blocked (CR 509.1h).
+    assert_eq!(w7d_life(&driver, 1), 20);
     replays(&driver, &setup);
     Ok(())
 }

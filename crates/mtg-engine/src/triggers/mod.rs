@@ -158,10 +158,15 @@ fn keyword_triggers(keyword: &Keyword) -> bool {
 pub(crate) fn triggers_something(ability: &Ability) -> bool {
     match ability {
         Ability::Triggered { .. } => true,
-        Ability::Keyword(keyword) => keyword_triggers(keyword),
-        Ability::Static { mods, .. } => {
-            grants_trigger(mods) || crate::r111_way_riders::r111_rides(ability, triggers_something)
+        Ability::Keyword(keyword) => {
+            keyword_triggers(keyword) || crate::cle_resolution_riders::cle_sets_up_by(ability)
         }
+        Ability::Static { mods, .. } => {
+            grants_trigger(mods)
+                || crate::r111_way_riders::r111_rides(ability, triggers_something)
+                || crate::cle_resolution_riders::cle_sets_up_by(ability)
+        }
+        Ability::AltCast { .. } if crate::cle_resolution_riders::cle_sets_up_by(ability) => true,
         Ability::AltCast { .. } => crate::r111_way_riders::r111_rides(ability, triggers_something),
         other => effects_trigger(other.effects()),
     }

@@ -4,6 +4,7 @@
 //! event log is the truth and boot repairs a status that lags behind it.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use mtg_core::ids::PlayerId;
 use mtg_db::{DraftKey, MAX_NOTE_CHARS, ReadRepo, Verdict};
@@ -17,7 +18,7 @@ use crate::recipe::GameRecipe;
 use crate::records::{GameRecords, RecordError};
 
 /// The actor's hook into the `games` and `seats` tables.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct Recorder {
     records: GameRecords,
     game: GameId,
@@ -28,11 +29,11 @@ pub(crate) struct Recorder {
     /// Fetches the pictures of the cards a game starts with; none without a picture cache.
     warmer: Option<Warmer>,
     /// The cards of the decks the game was made with, for a game whose seats do not choose.
-    art: Vec<CardArt>,
+    art: Arc<[CardArt]>,
     /// Where the server's own verdicts go; none without a card database.
     verdicts: Option<ReadRepo>,
     /// The draft each card that runs on a read plays on in this game, by oracle id.
-    reads: BTreeMap<String, String>,
+    reads: Arc<BTreeMap<String, String>>,
     /// Told the game's id once its end is written.
     ended: Option<tokio::sync::broadcast::Sender<GameId>>,
 }
@@ -52,9 +53,9 @@ impl Recorder {
             joined,
             manual_play,
             warmer: None,
-            art: Vec::new(),
+            art: Arc::default(),
             verdicts: None,
-            reads: BTreeMap::new(),
+            reads: Arc::default(),
             ended: None,
         }
     }
@@ -71,7 +72,7 @@ impl Recorder {
     #[must_use]
     pub(crate) fn with_warmer(mut self, warmer: Option<Warmer>, art: Vec<CardArt>) -> Recorder {
         self.warmer = warmer;
-        self.art = art;
+        self.art = art.into();
         self
     }
 
@@ -84,20 +85,20 @@ impl Recorder {
         reads: BTreeMap<String, String>,
     ) -> Recorder {
         self.verdicts = verdicts;
-        self.reads = reads;
+        self.reads = Arc::new(reads);
         self
     }
 
     /// Replaces the pinned drafts, for a game whose seats chose other decks than it was made with.
     pub(crate) fn set_reads(&mut self, reads: BTreeMap<String, String>) {
-        self.reads = reads;
+        self.reads = Arc::new(reads);
     }
 
     /// Starts fetching the pictures of the cards in the background: those of the decks the seats
     /// `chose`, else those of the decks the game was made with.
     pub(crate) fn warm_images(&self, chosen: Option<Vec<CardArt>>) {
         if let Some(warmer) = &self.warmer {
-            warmer.warm(chosen.unwrap_or_else(|| self.art.clone()));
+            warmer.warm(chosen.unwrap_or_else(|| self.art.to_vec()));
         }
     }
 

@@ -1,12 +1,12 @@
 //! The abilities a way of casting gives the permanent its spell becomes when the card does not print that way: a card
-//! given warp in a hand is exiled at the beginning of the next end step and may be cast from exile later (CR 702.185a),
-//! one given sneak enters tapped (CR 702.190a), a creature spell given blitz has haste, draws when it dies and is sacrificed
-//! at the next end step (CR 702.152a). A card that prints the way prints these riders with it.
+//! given sneak enters tapped (CR 702.190a), a creature spell given blitz has haste and draws when it dies (CR 702.152a). A
+//! card that prints the way prints these riders with it. What happens to a warped, dashed or blitzed permanent at the next
+//! end step is set up by its spell instead (`cle_resolution_riders.rs`).
 
 use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
-use mtg_cards::alt_riders::{sneak_riders, warp_riders};
+use mtg_cards::alt_riders::sneak_riders;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::value::CastWay;
 
@@ -17,7 +17,6 @@ use crate::object::GameObject;
 /// [`r111_rider_keywords`] lists.
 fn riders(way: CastWay) -> Vec<Ability> {
     match way {
-        CastWay::Warp => warp_riders(),
         CastWay::Sneak => sneak_riders(),
         CastWay::Blitz => blitz_riders()
             .into_iter()

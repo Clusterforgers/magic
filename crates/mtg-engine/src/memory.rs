@@ -89,7 +89,7 @@ pub(crate) fn fold(state: &mut GameState, change: &Remembered) {
 
 /// An object that changes zones is a new object: its place in any memory is gone, and what it remembered goes with it
 /// unless an ability of it can still read the memory: its leaves-the-battlefield trigger (Worldgorger Dragon returns the
-/// permanents it exiled) or a delayed trigger. That memory stays until the last such ability has ended, or, for a source
+/// permanents it exiled), one whose cost it left for (Dauntless Bodyguard) or a delayed trigger. That memory stays until the last such ability has ended, or, for a source
 /// no ability waits on, until the next step begins.
 pub(crate) fn forget_object(state: &mut GameState, event: &Event) {
     if let Event::SpellResolved { object } = event {
@@ -125,7 +125,7 @@ pub(crate) fn forget_object(state: &mut GameState, event: &Event) {
             }
             let forgotten = state.object(id).and_then(|left| {
                 let me = left.reference();
-                (!crate::ability_reader::has_triggered(left)
+                (!crate::ability_reader::cle_reads_after_leaving(left)
                     && !waiting(state, me, Waiting::default()))
                 .then_some(me)
             });
@@ -179,6 +179,11 @@ pub(crate) fn forget_object(state: &mut GameState, event: &Event) {
         _ => return,
     }
     state.memory.retain(|_, held| !held.is_empty());
+}
+
+/// Whether the slot is one that goes with an entering object to the permanent it becomes (`r113_carry_kept`).
+pub(crate) fn cle_is_lasting(slot: &str) -> bool {
+    slot.starts_with(R112_LASTING)
 }
 
 /// The numbers stored as a permanent enters (`ReplaceBy::AsEnters`, CR 614.12: "As this creature enters, roll a

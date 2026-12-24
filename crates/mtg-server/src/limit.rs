@@ -3,7 +3,7 @@
 use std::time::Instant;
 
 /// Allows `burst` messages at once and `per_second` more every second.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct RateLimiter {
     capacity: f64,
     per_second: f64,

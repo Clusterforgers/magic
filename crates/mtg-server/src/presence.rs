@@ -118,6 +118,57 @@ impl<S: EventStore> GameActor<S> {
         }
     }
 
+    /// [`asking`](GameActor::asking) as it was computed before the step was saved, else computed now and kept.
+    pub(crate) fn rehearsed(
+        &mut self,
+        decision: &mtg_engine::Decision,
+    ) -> Option<Box<mtg_protocol::AskingView>> {
+        if let Some((_, asking)) = self.asked.iter().find(|(asked, _)| asked == decision) {
+            return asking.clone();
+        }
+        let asking = self.asking(decision);
+        self.asked.push((decision.clone(), asking.clone()));
+        asking
+    }
+
+    /// Sends every seat its decision again with the time its clock has now, and tells the table of the seats that are
+    /// away; nothing is computed on the engine.
+    pub(crate) fn ask_again(&mut self) {
+        self.ask_those_again(|_| true);
+    }
+
+    /// Like [`ask_again`](GameActor::ask_again) for `seat` alone.
+    pub(crate) fn ask_again_of(&mut self, seat: PlayerId) {
+        self.ask_those_again(|asked| asked == seat);
+    }
+
+    fn ask_those_again(&mut self, wanted: impl Fn(PlayerId) -> bool) {
+        let Phase::Running(running) = &self.phase else {
+            return;
+        };
+        let mut asked = running.asked_again();
+        asked.retain(|issued| wanted(issued.decision.player));
+        for issued in asked {
+            let seat = issued.decision.player;
+            self.tell_away(seat, issued.deadline_ms);
+            let asking = self
+                .asked
+                .iter()
+                .find(|(asked, _)| *asked == issued.decision)
+                .and_then(|(_, asking)| asking.clone());
+            self.seats.send(
+                seat,
+                ServerMessage::Decision {
+                    id: issued.id,
+                    decision: issued.decision,
+                    deadline_ms: issued.deadline_ms,
+                    show_after_ms: issued.show_after_ms,
+                    asking,
+                },
+            );
+        }
+    }
+
     /// Tells the other seats and the spectators the time `seat` now has, when it is away: it was issued a decision or its clock grew.
     pub(crate) fn tell_away(&mut self, seat: PlayerId, deadline_ms: Option<u64>) {
         let connected = self.seats.connected();

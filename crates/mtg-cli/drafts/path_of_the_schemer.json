@@ -20,15 +20,9 @@
               {
                 "Move": {
                   "what": { "Bound": "card" },
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "it"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "it" },
-                  "mods": [{ "AddType": "Artifact" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": { "becomes": [{ "AddType": "Artifact" }], "under": "You" }
+                  }
                 }
               },
               { "Vote": { "options": { "Named": ["planeswalk", "chaos"] } } },

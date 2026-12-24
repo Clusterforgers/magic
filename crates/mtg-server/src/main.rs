@@ -13,14 +13,25 @@ const DB_CONNECTIONS: u32 = 10;
 /// How long a query waits for a free connection before the game it belongs to sees a failure.
 const DB_ACQUIRE_TIMEOUT: Duration = Duration::from_secs(10);
 
-#[tokio::main]
-async fn main() -> ExitCode {
+/// How long the exit waits for work on the blocking threads; a game's work that cannot be stopped would hold it for ever.
+const SHUTDOWN_WAIT: Duration = Duration::from_secs(5);
+
+fn main() -> ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .init();
-    match run().await {
+    let runtime = match tokio::runtime::Runtime::new() {
+        Ok(runtime) => runtime,
+        Err(error) => {
+            tracing::error!("cannot start the runtime: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let ended = runtime.block_on(run());
+    runtime.shutdown_timeout(SHUTDOWN_WAIT);
+    match ended {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
             tracing::error!("{message}");

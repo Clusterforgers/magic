@@ -43,6 +43,7 @@ use crate::choice_times::ChoiceCounts;
 use crate::config::{Retention, ServerConfig};
 use crate::demo::DemoDeck;
 use crate::game_id::GameId;
+use crate::game_pool::{GamePool, PoolHealth};
 use crate::handle::{GameHandle, GameStatus};
 use crate::images::Warmer;
 use crate::join_code::JoinCode;
@@ -396,6 +397,8 @@ struct Shared {
     max_games: usize,
     fixed_seed: Option<u64>,
     game: GameConfig,
+    /// The threads the games compute on.
+    pool: GamePool,
     retention: Retention,
     /// Where games are recorded; `None` keeps everything in memory.
     records: Option<GameRecords>,
@@ -459,6 +462,7 @@ impl Registry {
                 max_games: config.max_games,
                 fixed_seed: config.fixed_seed,
                 game: config.game,
+                pool: GamePool::new(config.work.clone()),
                 retention: config.retention,
                 records,
                 cards,
@@ -491,6 +495,11 @@ impl Registry {
             .games
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// What the threads the games compute on do right now.
+    pub fn pool_health(&self) -> PoolHealth {
+        self.shared.pool.health()
     }
 
     /// Number of games alive.
@@ -844,6 +853,7 @@ impl Registry {
                 None,
                 names,
                 decks,
+                self.shared.pool.for_game(id),
             )?);
         };
         let rows: Vec<NewSeat> = slots
@@ -868,6 +878,7 @@ impl Registry {
             Some(recorder),
             names,
             decks,
+            self.shared.pool.for_game(id),
         );
         match spawned {
             Ok(handle) => {

@@ -854,6 +854,13 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
             count,
             bind
         }),
+        (reference(), reference()).prop_map(|(who, what)| Effect::ClePutBack { who, what }),
+        reference().prop_map(|what| Effect::CleUnlockDoorOf { what }),
+        who().prop_map(|who| Effect::CleRoomHalf {
+            who,
+            from: vec!["Hall // Attic".to_owned()],
+            bind: Some("room".to_owned()),
+        }),
         reference().prop_map(|what| Effect::Reveal { what }),
         (
             who(),

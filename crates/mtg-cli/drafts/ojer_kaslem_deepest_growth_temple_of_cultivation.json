@@ -41,8 +41,17 @@
                   "as": "kept3"
                 }
               },
-              { "Move": { "what": { "Bound": "kept2" }, "to": { "Battlefield": {} } } },
-              { "Move": { "what": { "Bound": "kept3" }, "to": { "Battlefield": {} } } },
+              {
+                "Move": {
+                  "what": {
+                    "Each": [
+                      { "AnyOf": [{ "Is": { "Bound": "kept2" } }, { "Is": { "Bound": "kept3" } }] },
+                      { "In": "Library" }
+                    ]
+                  },
+                  "to": { "Battlefield": {} }
+                }
+              },
               {
                 "Move": {
                   "what": { "Bound": "top" },

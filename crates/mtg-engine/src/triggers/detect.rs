@@ -92,7 +92,12 @@ enum Happened {
     /// Creatures were declared as attackers of a player, once for the declaration (not for a planeswalker).
     PlayerAttacked { at: PlayerId },
     /// A player declared creatures as attackers of a player, once for each pair of players in the declaration.
-    PlayerAttacks { by: PlayerId, at: PlayerId },
+    PlayerAttacks {
+        by: PlayerId,
+        at: PlayerId,
+        /// How many of them.
+        with: u32,
+    },
     /// A player cast a spell, the `nth` of their turn, after `before` spells that every player cast this turn.
     Cast {
         player: PlayerId,
@@ -707,17 +712,19 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                     });
                 }
                 found.extend(c10_pa_attacked_players(pre, post, attackers));
-                let mut pairs: Vec<(PlayerId, PlayerId)> = Vec::new();
+                let mut pairs: Vec<(PlayerId, PlayerId, u32)> = Vec::new();
                 for (attacker, at) in attackers {
                     if let AttackTarget::Player(at) = at
                         && let Some(by) =
                             controller_of(post, *attacker).or_else(|| controller_of(pre, *attacker))
-                        && !pairs.contains(&(by, *at))
                     {
-                        pairs.push((by, *at));
+                        match pairs.iter_mut().find(|pair| (pair.0, pair.1) == (by, *at)) {
+                            Some(pair) => pair.2 += 1,
+                            None => pairs.push((by, *at, 1)),
+                        }
                     }
                 }
-                for (_, at) in &pairs {
+                for (_, at, _) in &pairs {
                     if !found.contains(&Happened::PlayerAttacked { at: *at }) {
                         found.push(Happened::PlayerAttacked { at: *at });
                     }
@@ -725,7 +732,7 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                 found.extend(
                     pairs
                         .into_iter()
-                        .map(|(by, at)| Happened::PlayerAttacks { by, at }),
+                        .map(|(by, at, with)| Happened::PlayerAttacks { by, at, with }),
                 );
                 if !attackers.is_empty() {
                     found.push(Happened::AttackedTogether {
@@ -1907,12 +1914,13 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             Happened::PlayerAttacks {
                 by: attacking,
                 at: defending,
+                with,
             },
         ) => (scope.players(by).ok()?.contains(attacking)
             && scope.players(at).ok()?.contains(defending))
         .then(|| Cause {
             against: Some(Target::Player(*defending)),
-            ..cause(state, vec![Target::Player(*attacking)])
+            ..counted(state, vec![Target::Player(*attacking)], *with)
         }),
         (
             TriggerPattern::PutOnStack { what },
@@ -3364,8 +3372,8 @@ fn object_triggers(
         if mana_trigger(&rules).is_some() {
             continue;
         }
-        // The delayed trigger of dash, blitz and warp came with the spell that resolved.
-        if crate::mp1_entry_delayed::set_up(&rules).is_some() {
+        // The delayed trigger of warp came with the spell that resolved.
+        if crate::cle_resolution_riders::cle_done_by_the_spell(&rules) {
             continue;
         }
         // Only the events that function in this zone trigger here (CR 113.6j): "When you cast this spell and whenever

@@ -8,6 +8,7 @@ use mtg_engine::manual::{CommonToken, ManualAction, ManualToken, ManualZone};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event};
 use mtg_protocol::{EventBatch, EventView, HiddenEvent, project_events};
+use mtg_testkit::bot::apply_answer;
 use mtg_testkit::cards::{forest, free_creature};
 use mtg_testkit::manual_cards::manual_creature;
 use mtg_testkit::{ManualScript, RandomBot, Scenario, manual_fuzz_setup, ready};
@@ -470,7 +471,7 @@ fn no_hidden_object_reaches_any_viewer_in_games_with_manual_actions(
         };
         let before = engine.state().clone();
         let from_seq = engine.events().len() as u64;
-        let events = engine.apply(answer).unwrap();
+        let events = apply_answer(&mut engine, &decision, answer).unwrap();
         let batches = project_events(&before, &events, &viewers, from_seq).unwrap();
         for (viewer, batch) in viewers.iter().zip(&batches) {
             let hidden = hidden_across_events(&before, engine.state(), &events, *viewer);

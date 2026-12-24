@@ -18,12 +18,14 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "moved" } },
               {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddSubtype": "Zombie" }, { "AddColors": ["Black"] }],
-                  "duration": "Forever"
+                "Move": {
+                  "what": { "Target": 0 },
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Zombie" }, { "AddColors": ["Black"] }]
+                    }
+                  }
                 }
               },
               { "Move": { "what": "This", "to": { "Library": { "place": "Bottom" } } } }

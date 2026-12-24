@@ -194,6 +194,15 @@ fn discard_text(ctx: &Ctx, effect: &Effect) -> Option<String> {
     ))
 }
 
+/// "look at their hand", "look at a card in their hand": a look at a hand or at one card of it.
+fn look_at_hand(ctx: &Ctx, of: &Ref, only: Option<&Ref>) -> String {
+    let hand = format!("{} hand", phrase::whose(ctx, of));
+    only.map_or_else(
+        || format!("look at {hand}"),
+        |only| format!("look at {} in {hand}", phrase::who(ctx, only)),
+    )
+}
+
 /// The effects about cards in hands and libraries, and about life and damage.
 fn cards(ctx: &Ctx, effect: &Effect) -> Option<String> {
     Some(match effect {
@@ -231,7 +240,7 @@ fn cards(ctx: &Ctx, effect: &Effect) -> Option<String> {
                 None => format!("deal {damage}"),
             }
         }
-        Effect::LookAtHand { of } => format!("look at {} hand", phrase::whose(ctx, of)),
+        Effect::LookAtHand { of, only } => look_at_hand(ctx, of, only.as_ref()),
         Effect::LookAtFaceDown { what } => format!("look at {}", phrase::who(ctx, what)),
         Effect::Reveal { what } => format!("reveal {}", phrase::who(ctx, what)),
         Effect::Shuffle { who } => act(
@@ -458,6 +467,8 @@ fn r6502_moved(ctx: &Ctx, what: &str, to: &Destination) -> String {
         r122_typed_counters,
         becomes,
         under,
+        tapped,
+        face_down,
     } = to
     else {
         return String::new();
@@ -488,10 +499,14 @@ fn r6502_moved(ctx: &Ctx, what: &str, to: &Destination) -> String {
     let under = under.as_ref().map_or_else(String::new, |who| {
         format!(" under the control of {}", phrase::who(ctx, who))
     });
+    let tapped = if *tapped { " tapped" } else { "" };
+    let down = if *face_down { " face down" } else { "" };
     if becomes.is_empty() {
-        format!("put {what} onto the battlefield{under}{with}")
+        format!("put {what} onto the battlefield{down}{tapped}{under}{with}")
     } else {
-        format!("put {what} onto the battlefield{under}{with}, as it enters and while it stays:")
+        format!(
+            "put {what} onto the battlefield{down}{tapped}{under}{with}, as it enters and while it stays:"
+        )
     }
 }
 

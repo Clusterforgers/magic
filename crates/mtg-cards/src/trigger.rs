@@ -1559,7 +1559,7 @@ pub enum ReplaceBy {
         counter: CounterKind,
         /// How many.
         count: Amount,
-        /// What it gets besides: a keyword or an ability.
+        /// What it gets besides: a keyword, an ability or one more type ("and as a Mutant in addition to its other types").
         mods: Vec<Modification>,
         /// Counters of other kinds it enters with besides ("two +1/+1 counters and a trample counter on it").
         #[serde(default, skip_serializing_if = "Vec::is_empty")]

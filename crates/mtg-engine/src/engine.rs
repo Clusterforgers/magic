@@ -2,6 +2,9 @@
 
 mod loop_run;
 mod preview_targets;
+mod resting;
+
+use std::sync::Arc;
 
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
@@ -86,7 +89,8 @@ fn applies(state: &GameState, events: &[Event]) -> bool {
 /// A running game: state, the event log that produced it, and the decision it is waiting on.
 #[derive(Debug, Clone)]
 pub struct Engine {
-    setup: GameSetup,
+    /// Shared, so a copy of the engine costs no copy of the decks.
+    setup: Arc<GameSetup>,
     state: GameState,
     events: Vec<Event>,
     decision: Option<Decision>,
@@ -123,6 +127,11 @@ impl Engine {
 
     /// Rebuilds a game from its setup and event log, then runs to the next decision.
     pub fn resume(setup: GameSetup, events: Vec<Event>) -> Result<Engine, EngineError> {
+        Engine::resume_shared(Arc::new(setup), events)
+    }
+
+    /// [`Engine::resume`] over a setup the engine may share.
+    fn resume_shared(setup: Arc<GameSetup>, events: Vec<Event>) -> Result<Engine, EngineError> {
         let state = replay(&setup, &events)?;
         let mut engine = Engine {
             setup,
@@ -424,7 +433,7 @@ impl Engine {
         let to = tap.to.min(self.events.len());
         let from = tap.from.min(to);
         let kept = [&self.events[..from], &self.events[to..]].concat();
-        let mut rebuilt = Engine::resume(self.setup.clone(), kept)?;
+        let mut rebuilt = Engine::resume_shared(Arc::clone(&self.setup), kept)?;
         rebuilt.commit(vec![Event::ManaUndone { player, source }])?;
         rebuilt.advance()?;
         let cut = self.events.split_off(from);
@@ -574,7 +583,8 @@ impl Engine {
     /// Rebuilds the game from the log up to `from`, logs `note` if any, and keeps the cut events for a restore.
     fn rewind(&mut self, from: usize, note: Option<Event>) -> Result<Vec<Event>, EngineError> {
         let from = from.min(self.events.len());
-        let mut rebuilt = Engine::resume(self.setup.clone(), self.events[..from].to_vec())?;
+        let mut rebuilt =
+            Engine::resume_shared(Arc::clone(&self.setup), self.events[..from].to_vec())?;
         if let Some(note) = note {
             rebuilt.commit(vec![note])?;
             rebuilt.advance()?;

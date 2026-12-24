@@ -12,9 +12,11 @@
           "Triggered": {
             "when": {
               "Batch": {
-                "DealsDamage": {
-                  "source": [{ "Subtype": "Pirate" }, { "ControlledBy": "You" }],
-                  "to": "Opponents"
+                "AllPlayers": {
+                  "DealsDamage": {
+                    "source": [{ "Subtype": "Pirate" }, { "ControlledBy": "You" }],
+                    "to": "Opponents"
+                  }
                 }
               }
             },

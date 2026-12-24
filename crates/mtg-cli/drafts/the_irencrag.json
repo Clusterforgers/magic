@@ -33,6 +33,7 @@
                       "Continuous": {
                         "affected": "This",
                         "mods": [
+                          { "SetName": "Everflame, Heroes' Legacy" },
                           { "AddSubtype": "Equipment" },
                           "LoseAbilities",
                           { "AddKeyword": { "Equip": "{3}" } },

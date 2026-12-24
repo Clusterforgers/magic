@@ -99,6 +99,7 @@ pub fn spell(
 }
 
 pub mod casting;
+pub mod cle_cards;
 pub mod combat;
 pub mod copying;
 pub mod forecast;

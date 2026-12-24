@@ -34,9 +34,9 @@ fn r4702_fixed(cx: &Cx<'_>, abilities: &[Ability]) -> Vec<Ability> {
         .collect()
 }
 
-/// The permanent that makes the emblem as it is on the battlefield: the source itself, or, as it enters (`AsEnters`:
+/// The permanent that makes the emblem or the token as it is on the battlefield: the source itself, or, as it enters (`AsEnters`:
 /// "As Tibalt enters, you get an emblem"), the permanent it becomes (CR 400.7).
-fn r6072_permanent(cx: &Cx<'_>) -> ObjectRef {
+pub(super) fn r6072_permanent(cx: &Cx<'_>) -> ObjectRef {
     let source = cx.scope.source;
     let entering = cx.state().object(source.id).is_some_and(|object| {
         object.counter() == source.counter && object.zone() != Zone::Battlefield

@@ -30,15 +30,13 @@
                     {
                       "Move": {
                         "what": { "Bound": "event" },
-                        "to": { "Battlefield": { "under": "You", "counters": [["+1/+1", 1]] } },
-                        "as": "moved2"
-                      }
-                    },
-                    {
-                      "Continuous": {
-                        "affected": { "Bound": "moved2" },
-                        "mods": [{ "AddSubtype": "Zombie" }, { "AddColors": ["Black"] }],
-                        "duration": "Forever"
+                        "to": {
+                          "R6502BattlefieldAs": {
+                            "becomes": [{ "AddSubtype": "Zombie" }, { "AddColors": ["Black"] }],
+                            "r110_counters": [["+1/+1", 1]],
+                            "under": "You"
+                          }
+                        }
                       }
                     }
                   ]

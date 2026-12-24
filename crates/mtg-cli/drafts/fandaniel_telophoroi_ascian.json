@@ -28,35 +28,73 @@
                   "as": "player",
                   "effects": [
                     {
-                      "Pay": {
+                      "Choose": {
                         "who": { "Bound": "player" },
-                        "cost": [
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "Not": "Token" },
+                            { "ControlledBy": { "Bound": "player" } }
+                          ]
+                        },
+                        "count": { "min": 0, "max": 1 },
+                        "as": "chosen"
+                      }
+                    },
+                    { "Bind": { "what": { "Bound": "chosen" }, "as": "picked", "adds": true } },
+                    {
+                      "If": {
+                        "condition": {
+                          "Compare": {
+                            "left": { "Count": [{ "Is": { "Bound": "chosen" } }] },
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        "then": [
                           {
-                            "Sacrifice": { "filter": [{ "Type": "Creature" }, { "Not": "Token" }] }
+                            "Bind": { "what": { "Bound": "player" }, "as": "takers", "adds": true }
                           }
                         ],
-                        "unpaid": [
+                        "otherwise": [
                           {
-                            "LoseLife": {
-                              "who": { "Bound": "player" },
-                              "amount": {
-                                "Times": {
-                                  "by": 2,
-                                  "of": {
-                                    "Count": [
-                                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                                      { "OwnedBy": "You" },
-                                      { "In": "Graveyard" }
-                                    ]
-                                  }
-                                }
-                              }
-                            }
+                            "Bind": { "what": { "Bound": "player" }, "as": "others", "adds": true }
                           }
                         ]
                       }
                     }
                   ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "takers" },
+                  "as": "taker",
+                  "effects": [
+                    {
+                      "Sacrifice": {
+                        "who": { "Bound": "taker" },
+                        "filter": [{ "Is": { "Bound": "picked" } }]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "LoseLife": {
+                  "who": { "Bound": "others" },
+                  "amount": {
+                    "Times": {
+                      "by": 2,
+                      "of": {
+                        "Count": [
+                          { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                          { "OwnedBy": "You" },
+                          { "In": "Graveyard" }
+                        ]
+                      }
+                    }
+                  }
                 }
               }
             ]

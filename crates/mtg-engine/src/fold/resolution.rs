@@ -196,11 +196,7 @@ fn renews(old: &[Target], new: &[Target]) -> bool {
 /// "Do this only once each turn": the limit of the resolving triggered ability is spent when its first step, a choice,
 /// was done.
 fn spend_when_done(state: &mut GameState, bound: &[(String, Vec<Target>)]) {
-    let first = crate::resolve::first_step_done();
-    if !bound
-        .iter()
-        .any(|(name, who)| *name == first && !who.is_empty())
-    {
+    if bound.is_empty() {
         return;
     }
     let Some(ability) = state
@@ -219,7 +215,12 @@ fn spend_when_done(state: &mut GameState, bound: &[(String, Vec<Target>)]) {
         }
     );
     let key = (ability.source(), ability.origin(), ability.index());
-    if counted {
+    if counted && {
+        let first = crate::resolve::first_step_done(ability.rules().effects());
+        bound
+            .iter()
+            .any(|(name, who)| *name == first && !who.is_empty())
+    } {
         state.spend_limit(Limit::OncePerTurnDone, key.0, key.1, key.2);
     }
 }

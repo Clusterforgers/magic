@@ -41,7 +41,7 @@
                   "as": "copies"
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "copies" } } }
+              { "P160CastWithin": { "from": { "Bound": "copies" } } }
             ]
           }
         }

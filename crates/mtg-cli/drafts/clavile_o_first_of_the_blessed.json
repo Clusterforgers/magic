@@ -17,7 +17,6 @@
                 "what": {
                   "Object": [
                     { "Subtype": "Vampire" },
-                    { "ControlledBy": "You" },
                     "Attacking",
                     { "Not": { "Subtype": "Demon" } }
                   ]

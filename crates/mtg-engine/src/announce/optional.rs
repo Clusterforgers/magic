@@ -47,7 +47,7 @@ pub(crate) struct Optional {
     /// Whether the engine pays it. A cost with a part it does not pay stays in the list, so the indices that name a cost
     /// are the same wherever they are read, and is never offered.
     pub(crate) offerable: bool,
-    /// The `{X}` symbols of a kicker paid once ("Kicker {X}"), whose X the spell announces once kicked (CR 601.2b).
+    /// The `{X}` symbols of a kicker or replicate cost ("Kicker {X}"), whose X the spell announces once chosen (CR 601.2b).
     pub(crate) x: u32,
     /// The least X such a kicker allows ("X can't be 0").
     pub(crate) least_x: u32,
@@ -152,8 +152,9 @@ fn read_cost(printed: Printed) -> Optional {
         return none(name.to_owned());
     };
     let mana = price.mana.clone().unwrap_or_default();
-    // A kicker paid once may hold `{X}`: the spell announces X once it is kicked.
-    let x = if kind == OptionalKind::Kicker && !repeatable {
+    // A kicker and a replicate cost equal to a mana cost may hold `{X}`: the spell announces one X for all of them once
+    // they are chosen (CR 107.3a).
+    let x = if matches!(kind, OptionalKind::Kicker | OptionalKind::Repeated) {
         price.x
     } else {
         0

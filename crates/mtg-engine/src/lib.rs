@@ -21,6 +21,7 @@ mod cant_named;
 mod card_facts;
 mod cast;
 mod circled;
+mod cle_resolution_riders;
 mod combat_quirks;
 mod commanders;
 pub mod cost_colors;
@@ -70,7 +71,6 @@ mod mana_snow_tests;
 #[cfg(test)]
 mod mana_sources_tests;
 mod mana_takes;
-mod mp1_entry_delayed;
 mod mp1_given_costs;
 mod mp1_ways_anywhere;
 mod mulligan;

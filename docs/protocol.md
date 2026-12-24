@@ -97,6 +97,12 @@ Wire protocol of `mtg-protocol`: messages, per-seat views, hidden information an
 - An extension is spent at the deadline: the same `Decision` (same id) comes again with a new `deadline_ms`, and everyone gets `Bank { seat, bank }`. `PlayerView.bank`, `turn_time_ms` and `turn_time_running` are public and written by the server.
 - `PlayerView.connected` is public and never stored or logged. `Presence { seat, connected, deadline_ms? }` goes to the others when a seat gains its first or loses its last connection, and for an away seat when it gets a decision or an extension.
 
+### Long moves
+
+- A move that computes for about a second is announced to every connected client, spectators included, with `Working{stage: Started}`; `Done` follows when it is finished and `GaveUp` when it was taken back. A client that joins meanwhile waits for the end.
+- A move given up changes nothing: no event is sent, its seat hears `Error{Unfinished}`, and every pending decision is sent again under its own id with the lost time added to its clock. A preview that is given up answers with no forecast. If the move was already saved it stands: `Done` comes with a `Snapshot`.
+- `Error{Unfinished}` without a `Working` before it: the table is still busy with an earlier move and did not try this one.
+
 ### Take-backs
 
 - `TakeBack` asks to undo the seat's last cast, activation or land play; `TakeBackOffer {offer}` says what that is (`None` when nothing). `TakeBackAsked {offer, waiting, deadline_ms}` goes to all, waiting seats answer `TakeBackVote {approve}`, and `TakeBackEnded {offer, outcome}` closes it (`Approved`, `Declined {by}`, `TimedOut {by}`, `Withdrawn`). `TakeBackRefused {reason}` carries a `TakeBackRefusal` ([engine.md](engine.md), Take-backs).

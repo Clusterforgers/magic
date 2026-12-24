@@ -12,10 +12,11 @@
           "Rule": {
             "rule": {
               "MayCast": {
-                "what": [{ "Type": "Creature" }],
-                "from": "Exile",
-                "free": true,
-                "once": true
+                "what": [{ "Type": "Creature" }, { "In": "Exile" }],
+                "once": true,
+                "any_turn": true,
+                "rather": "{0}",
+                "any_cast": true
               }
             }
           }

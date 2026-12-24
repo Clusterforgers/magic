@@ -115,7 +115,7 @@ pub(crate) struct Step {
 }
 
 /// The decision awaiting an answer, the id the client must echo and when its clock runs out.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Pending {
     id: DecisionId,
     decision: Decision,
@@ -208,6 +208,7 @@ fn asked(engine: &Engine) -> Vec<PlayerId> {
 
 mod manual;
 mod opening;
+mod resting;
 mod team;
 
 #[cfg(test)]

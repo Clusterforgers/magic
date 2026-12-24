@@ -1,0 +1,150 @@
+451	mardu_siegebreaker	edge	tokens are made one opponent at a time	left
+452	orcrist_goblin_cleaver	right		Verified
+453	breaching_dragonstorm	edge	reads the mana value of the card, not of the spell cast	left
+454	leyline_of_the_void	right		
+455	ozai_the_phoenix_king	right		
+456	neyali_suns_vanguard	wrong	"you attacked with a token" counts any player's attack	fixed
+457	sphinxs_tutelage	wrong	a card shares a color with itself: two colored nonland cards always repeat the mill	fixed
+458	grow_from_the_ashes	right		
+459	leyline_of_transformation	right		Verified
+460	krark_the_thumbless	right		
+461	clavile_o_first_of_the_blessed	edge	the target must be a Vampire you control; any attacking Vampire is legal	fixed
+462	aetherworks_marvel	right		
+463	hide_on_the_ceiling	right		
+464	selfless_safewright	right		Verified
+465	ral_monsoon_mage_ral_leyline_prodigy	right		
+466	the_mending_of_dominaria	right		
+467	white_lotus_tile	right		
+468	detection_tower	right		
+469	the_second_doctor	edge	the restriction starts with an upkeep trigger instead of from the start of the turn	left
+470	rose_room_treasurer	right		
+471	sephiroth_fallen_hero	right		
+472	shadow_of_the_second_sun	right		
+473	syncopate	edge	the exile shield stays when the counter fails	left
+474	nibelheim_aflame	right		
+475	guild_artisan	right		
+476	haunting_voyage	right		Verified
+477	nylea_keen_eyed	right		
+478	rise_and_shine	right		
+479	edgar_charmed_groom_edgar_markovs_coffin	edge	the remembered number can be of an earlier resolution	fixed
+480	shadow_in_the_warp	right		
+481	extinguisher_battleship	right		
+482	bonny_pall_clearcutter	right		
+483	transmute_artifact	right		
+484	papalymo_totolymo	edge	the opponents sacrifice one after another	left
+485	kefka_dancing_mad	wrong	the exiled cards are never cast (a stale name); life is lost between the casts, not after all of them	fixed
+486	flow_state	right		
+487	shadow_of_the_goblin	right		
+488	champions_of_the_perfect	right		
+489	rashmi_eternities_crafter	right		
+490	dread_summons	right		
+491	florian_voldaren_scion	right		
+492	scaled_nurturer	right		
+493	ghyrson_starn_kelermorph	right		
+494	hobgoblin_bandit_lord	right		
+495	bello_bard_of_the_brambles	right		
+496	calix_guided_by_fate	right		
+497	depthshaker_titan	edge	the animation ends at end of turn, before a delayed sacrifice that is late	fixed
+498	satoru_umezawa	wrong	triggers on any activation of a hand card with ninjutsu, misses commander ninjutsu	fixed
+499	the_spear_of_leonidas	right		
+500	invasion_of_zendikar_awakened_skyclave	right		
+501	astarion_the_decadent	right		
+502	teferi_temporal_archmage	right		
+503	diluvian_primordial	wrong	only one of the targeted cards is cast	fixed
+504	yes_man_personal_securitron	right		
+505	exhume	wrong	the players' cards enter one after another, not chosen first and put together	fixed, Verified
+506	will_of_the_temur	right		
+507	bramble_familiar_fetch_quest	right		
+508	fortune_tellers_talent	right		
+509	echoing_assault	right		
+510	laughing_jasper_flint	right		
+511	heartstone	right		
+512	evendo_brushrazer	right		
+513	astarions_thirst	right		
+514	another_round	right		
+515	palanis_hatcher	right		
+516	skullwinder	right		
+517	dinas_guidance	right		
+518	the_necrobloom	right		
+519	absolute_virtue	right		
+520	and_they_shall_know_no_fear	right		Verified
+521	desecrate_reality	right		
+522	jenova_ancient_calamity	right		
+523	felothar_the_steadfast	right		
+524	unctus_grand_metatect	right		
+525	gravebreaker_lamia	right		
+526	reins_of_power	right		
+527	druids_deliverance	right		
+528	stargaze	right		
+529	locke_treasure_hunter	right		
+530	afterlife_from_the_loam	right		
+531	blacksmiths_talent	right		
+532	noble_heritage	wrong	the protection names nobody once the ability has resolved; a player with no creature counts as having done it	fixed
+533	tevesh_szat_doom_of_fools	right		
+534	dion_bahamuts_dominant_bahamut_warden_of_light	right		
+535	unlicensed_hearse	right		
+536	windswift_slice	right		
+537	divine_reckoning	right		
+538	the_legend_of_yangchen_avatar_yangchen	right		
+539	selvalas_stampede	right		
+540	vonas_hunger	right		
+541	stonehewer_giant	right		
+542	vesuvan_duplimancy	edge	no token once the spell or its target has left	left
+543	muxus_goblin_grandee	right		
+544	molten_psyche	edge	the players discard and draw one after another	left
+545	inquisitors_flail	right		
+546	mana_echoes	edge	shares any subtype, not a creature type	fixed
+547	bottle_cap_blast	right		
+548	swift_reconfiguration	right		
+549	bronzebeak_foragers	right		
+550	minsc_boo_timeless_heroes	right		
+551	encroaching_mycosynth	right		
+552	dance_with_calamity	right		
+553	children_of_korlis	right		
+554	nahiris_lithoforming	right		
+555	demonic_junker	right		
+556	bag_of_holding	edge	a card already in exile by madness may be marked	left
+557	cori_steel_cutter	right		
+558	shared_summons	right		Verified
+559	rug_of_smothering	right		
+560	the_irencrag	wrong	the name Everflame, Heroes' Legacy is not given	fixed
+561	karmic_justice	right		
+562	spell_stutter	right		
+563	invoke_calamity	wrong	only one of the two spells is cast; a pair over the total casts none	fixed
+564	hushbringer	right		
+565	alania_divergent_storm	right		
+566	scion_of_draco	right		
+567	subtlety	right		
+568	orochi_soul_reaver	right		
+569	thalia_and_the_gitrog_monster	right		
+570	elder_brain	right		
+571	vines_of_vastwood	right		
+572	reach_the_horizon	right		
+573	vivien_reid	right		
+574	tezzeret_betrayer_of_flesh	wrong	the tally "first activated ability" is never recorded, so every activation costs less	fixed in part
+575	ajanis_chosen	right		
+576	barrowgoyf	right		
+577	nazgul_battle_mace	right		
+578	assault_suit	right		
+579	lilianas_contract	right		
+580	mirror_march	edge	tokens are made one at a time and haste is a copiable value	fixed
+581	tinybones_joins_up	right		
+582	turnabout	right		
+583	titanias_command	right		
+584	faldorn_dread_wolf_herald	right		
+585	mechanized_warfare	right		
+586	elesh_norn_the_argent_etchings	right		
+587	cloud_ex_soldier	edge	the count reads every attached Equipment, not those you control	fixed
+588	emberwilde_captain	right		
+589	tarrians_journal_the_tomb_of_aclazotz	right		
+590	realms_uncharted	wrong	every opponent chooses two cards at a table of three or more	fixed, Verified
+591	foil	right		
+592	vizier_of_the_menagerie	right		
+593	hall_of_echoes	right		
+594	unstable_amulet	edge	an empty library forgets the card exiled before	fixed
+595	norns_decree	right		
+596	azure_beastbinder	right		
+597	highway_robbery	right		
+598	baeloth_barrityl_entertainer	right		
+599	waterbending_lesson	right		
+600	teferi_mage_of_zhalfir	edge	flash is a permission to cast, not the keyword	left

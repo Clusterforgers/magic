@@ -19,10 +19,24 @@
                       "subject": { "Bound": "milled" },
                       "selector": [
                         { "Not": { "Type": "Land" } },
-                        { "SharesColor": { "Bound": "milled" } }
+                        {
+                          "Test": {
+                            "left": {
+                              "CountOf": {
+                                "of": { "Bound": "milled" },
+                                "filter": [
+                                  { "Not": { "Type": "Land" } },
+                                  { "SharesColor": "Candidate" }
+                                ]
+                              }
+                            },
+                            "op": "Ge",
+                            "right": 2
+                          }
+                        }
                       ],
                       "op": "Ge",
-                      "right": 2
+                      "right": 1
                     }
                   },
                   "effects": [{ "Mill": { "who": { "Target": 0 }, "count": 2, "as": "milled" } }],

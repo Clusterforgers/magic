@@ -509,6 +509,8 @@ struct Walker<'a> {
     amounting: Amounting,
     /// How many abilities deep the walk stands inside abilities that other abilities grant or tokens carry.
     nested: u32,
+    /// Whether the ability walked is one of a token an effect describes, which `Ref::CleMaker` reads.
+    cle_in_token: bool,
     /// The walk stands in the changes of a resolved effect (`Effect::Continuous`), whose granted static ability may grant
     /// abilities in turn (`Grant::R6701Nested` in the engine).
     r6701_effect_grant: bool,
@@ -574,6 +576,7 @@ impl<'a> Walker<'a> {
             r5523_spell_cap: false,
             amounting: Amounting::Other,
             nested: 0,
+            cle_in_token: false,
             r6701_effect_grant: false,
             r121_copy_grant: false,
             r6701_spell_grant: false,
@@ -749,6 +752,12 @@ impl<'a> Walker<'a> {
         if matches!(r, Ref::R111Object(_) | Ref::R6072Source { .. }) {
             self.problem("an object is fixed by the engine and never named in a card file");
         }
+        if *r == Ref::CleMaker {
+            self.uses("Ref", "CleMaker");
+            if !self.cle_in_token {
+                self.problem("`CleMaker` is read only by an ability of a described token");
+            }
+        }
         if matches!(r, Ref::R110Seat(_)) {
             self.problem("a seat is fixed by the engine and never named in a card file");
         }
@@ -793,6 +802,7 @@ impl<'a> Walker<'a> {
             | Ref::Attached
             | Ref::Granter
             | Ref::Convoked
+            | Ref::CleMaker
             | Ref::R111Object(_)
             | Ref::R6072Source { .. } => {
                 self.expect(Kind::Object, want);
@@ -1565,6 +1575,7 @@ impl<'a> Walker<'a> {
                 self.at("of", |w| w.reference(of, Kind::Object));
             }
             Amount::Destroyed(of) => self.w2c_selector_amount("Destroyed", of),
+            Amount::CleDied(of) => self.w2c_selector_amount("CleDied", of),
             Amount::Exiled(of) => self.w2c_selector_amount("Exiled", of),
             Amount::PhasedOut(of) => self.w2c_selector_amount("PhasedOut", of),
             Amount::Players(who) => self.player_amount("Players", who),
@@ -1662,8 +1673,23 @@ impl<'a> Walker<'a> {
             Amount::R110MostDamageToOne => self.uses("Amount", "R110MostDamageToOne"),
             Amount::R110RemovedThisWay(_) => self.uses("Amount", "R110RemovedThisWay"),
             Amount::R119PutThisWay(_) => self.uses("Amount", "R119PutThisWay"),
-            Amount::Tally { who, filter, .. } => {
+            Amount::Tally { who, filter, event } => {
                 self.player_amount("Tally", who);
+                // The turn's log keeps an activation under its own kind, never under a group of kinds.
+                if matches!(
+                    event,
+                    crate::value::TallyEvent::KindActivated(
+                        crate::ability::ActivationKind::Any
+                            | crate::ability::ActivationKind::AnyButLoyalty
+                            | crate::ability::ActivationKind::Every
+                            | crate::ability::ActivationKind::TapCost
+                            | crate::ability::ActivationKind::Mana
+                    )
+                ) {
+                    self.problem(
+                        "an activation is counted under its own kind; `Activated` counts them all",
+                    );
+                }
                 self.at("filter", |w| w.selector(filter));
             }
             Amount::R374AtMost(inner, _) => {
@@ -1756,6 +1782,11 @@ impl<'a> Walker<'a> {
             }
             Amount::DamageToFromSources { to, by } => {
                 self.uses("Amount", "DamageToFromSources");
+                self.at("to", |w| w.reference(to, Kind::Either));
+                self.at("by", |w| w.selector(by));
+            }
+            Amount::DamageDealers { to, by, combat: _ } => {
+                self.uses("Amount", "DamageDealers");
                 self.at("to", |w| w.reference(to, Kind::Either));
                 self.at("by", |w| w.selector(by));
             }
@@ -1898,6 +1929,7 @@ impl<'a> Walker<'a> {
             | Amount::R6702FlipStakes
             | Amount::DamageDealtThisWay
             | Amount::Destroyed(_)
+            | Amount::CleDied(_)
             | Amount::Exiled(_)
             | Amount::PhasedOut(_)
             | Amount::Kicks
@@ -4233,9 +4265,17 @@ impl Walker<'_> {
                 r110_counters,
                 r122_typed_counters,
                 under,
+                tapped,
+                face_down,
             } => {
                 if let Some(who) = under {
                     self.at("under", |w| w.reference(who, Kind::Player));
+                }
+                if *tapped {
+                    self.uses("Effect", "Move.AsTapped");
+                }
+                if *face_down {
+                    self.uses("Effect", "Move.AsFaceDown");
                 }
                 let effect_grant = std::mem::replace(&mut self.r6701_effect_grant, true);
                 // Counters alone are a return "with X +1/+1 counters on it" that changes nothing else.
@@ -4321,7 +4361,7 @@ impl Walker<'_> {
 
     /// The exceptions of a copy effect are changes to its copiable values; a modification that is not one waits.
     /// The exceptions of a copy that is not a permanent becoming a copy: keeping its own ability is not played there.
-    /// A permanent that enters with counters and with a keyword or an ability (`ReplaceBy::WithCountersAnd`).
+    /// A permanent that enters with counters and with a keyword, an ability or one more type (`ReplaceBy::WithCountersAnd`).
     fn enters_with_changes(
         &mut self,
         enters: bool,
@@ -4336,10 +4376,13 @@ impl Walker<'_> {
         if given.iter().any(|given| {
             !matches!(
                 given,
-                Modification::AddKeyword(_) | Modification::GrantAbility(_)
+                Modification::AddKeyword(_)
+                    | Modification::GrantAbility(_)
+                    | Modification::AddType(_)
+                    | Modification::AddSubtype(_)
             )
         }) {
-            self.problem("a permanent enters with a keyword or an ability only");
+            self.problem("a permanent enters with a keyword, an ability or one more type only");
         }
         // Counters of several kinds alone ("a +1/+1 counter, a flying counter, ... and a shield counter") need no change.
         if !(given.is_empty() && more_kinds) {
@@ -4439,11 +4482,13 @@ impl Walker<'_> {
             );
         }
         let saved = std::mem::take(&mut self.scope);
+        let outside = std::mem::replace(&mut self.cle_in_token, true);
         self.nested += 1;
         for (i, ability) in spec.abilities.iter().enumerate() {
             self.at(format!("abilities[{i}]"), |w| w.ability(ability));
         }
         self.nested -= 1;
+        self.cle_in_token = outside;
         self.scope = saved;
     }
 
@@ -4538,6 +4583,7 @@ impl Walker<'_> {
             | Ref::Departed(_)
             | Ref::SourceOf(_)
             | Ref::R111Object(_)
+            | Ref::CleMaker
             | Ref::R6072Source { .. }
             | Ref::Each(_) => Kind::Object,
             Ref::Target(index) => self
@@ -5056,7 +5102,16 @@ impl Walker<'_> {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("count", |w| w.amount(count));
             }
-            Effect::Meld { with, into } => {
+            Effect::CleRoomHalf { who, from, bind } => {
+                if from.is_empty() || from.iter().any(|name| name.trim().is_empty()) {
+                    w.problem("a Room picked at random is picked among named cards");
+                }
+                w.at("who", |w| w.reference(who, Kind::Player));
+                if let Some(name) = bind {
+                    w.at("as", |w| w.bind_moved(name));
+                }
+            }
+            Effect::Meld { with, into, .. } => {
                 if into.is_empty() {
                     w.problem("a meld names the card it melds into");
                 }
@@ -5109,6 +5164,10 @@ impl Walker<'_> {
                 w.at("of", |w| w.reference(of, Kind::Player));
                 w.at("count", |w| w.amount(count));
                 w.at("as", |w| w.bind(bind, Kind::Object));
+            }
+            Effect::ClePutBack { who, what } => {
+                w.at("who", |w| w.reference(who, Kind::Player));
+                w.at("what", |w| w.reference(what, Kind::Object));
             }
             Effect::LookAtTop { who, count, bind } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
@@ -5272,7 +5331,13 @@ impl Walker<'_> {
                     w.at("as", |w| w.bind(name, Kind::Object));
                 }
             }
-            Effect::LookAtHand { of } => w.at("of", |w| w.reference(of, Kind::Player)),
+            Effect::LookAtHand { of, only } => {
+                w.at("of", |w| w.reference(of, Kind::Player));
+                if let Some(only) = only {
+                    w.uses("Effect", "LookAtHand.Only");
+                    w.at("only", |w| w.reference(only, Kind::Object));
+                }
+            }
             Effect::LookAtFaceDown { what } => w.at("what", |w| w.reference(what, Kind::Object)),
             Effect::Reveal { what }
             | Effect::Untap { what }
@@ -5283,6 +5348,7 @@ impl Walker<'_> {
             | Effect::TurnFaceDown { what }
             | Effect::R6701TurnFaceDownHorror { what }
             | Effect::LockOrUnlockDoor { what }
+            | Effect::CleUnlockDoorOf { what }
             | Effect::Prepare { what }
             | Effect::Unprepare { what }
             | Effect::Suspect { what }
@@ -7081,6 +7147,7 @@ impl Walker<'_> {
         // A die rolled as a cost sets the X (`CostItem::R114RollDie`).
         self.x_free = cost.has_x()
             || cost.0.iter().any(r6602_discard_by_x)
+            || cost.0.iter().any(cle_sacrifice_by_x)
             || cost
                 .0
                 .iter()
@@ -7101,6 +7168,7 @@ impl Walker<'_> {
         }
         self.x_free = cost.has_x()
             || cost.0.iter().any(r6602_discard_by_x)
+            || cost.0.iter().any(cle_sacrifice_by_x)
             || cost
                 .0
                 .iter()
@@ -9065,7 +9133,21 @@ fn announces_x(cost: &Cost) -> bool {
                     | CostItem::R6702CollectEvidenceX
             ) || r4710_among_x(item)
                 || r6602_discard_by_x(item)
+                || cle_sacrifice_by_x(item)
         })
+}
+
+/// Whether the part sacrifices a permanent whose filter reads X ("Sacrifice an artifact with mana value X"): the X is
+/// announced with the activation and the permanent must match it (CR 107.3a, 601.2b).
+fn cle_sacrifice_by_x(item: &CostItem) -> bool {
+    matches!(
+        item,
+        CostItem::Sacrifice {
+            count: Amount::Fixed(1),
+            filter,
+            ..
+        } if filter.r301_reads_x()
+    )
 }
 
 /// Whether the part discards a card whose filter reads X ("Discard a card with mana value X"): the X is announced with

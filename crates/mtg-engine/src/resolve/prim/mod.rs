@@ -10,6 +10,7 @@ mod add_mana;
 mod add_phase;
 mod aims;
 mod amass;
+mod an_opponent;
 mod attach;
 mod become_copy;
 mod become_day_night;
@@ -24,6 +25,9 @@ mod choose;
 mod choose_at_random;
 mod choose_value;
 mod chooser_words;
+mod cle_maker;
+mod cle_put_back;
+mod cle_room_half;
 mod conjure;
 mod connive;
 pub(crate) mod continuous;
@@ -32,6 +36,7 @@ mod copy_ability;
 mod copy_card;
 mod copy_spell;
 mod crewed;
+pub(super) mod entering_together;
 mod join_attack;
 mod l31a_performed;
 mod let_amount;
@@ -59,9 +64,14 @@ mod w2d_villainous;
 mod w6e_exchange;
 pub(crate) use continuous::lower;
 
-/// The name under which the first step of a resolution binds whether it was done ("you may ...", "you may pay ...").
-pub(crate) fn first_step_done() -> String {
-    may::performed_name(&[0])
+/// The name under which the first choice of an ability with these steps binds whether it was done ("you may ...", "you
+/// may pay ..."): its first step, past the looks at a library that come before it.
+pub(crate) fn first_step_done(steps: &[Effect]) -> String {
+    let first = steps
+        .iter()
+        .position(|step| !matches!(step, Effect::LookAtTop { .. }))
+        .unwrap_or(0);
+    may::performed_name(&[first])
 }
 mod c6_kw_exploit;
 mod c6_kw_renown;
@@ -281,6 +291,7 @@ fn dispatch(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Effect::Discard { .. } => discard::run(cx, effect),
         Effect::Mill { .. } => mill::run(cx, effect),
         Effect::Scry { .. } => scry::run(cx, effect),
+        Effect::ClePutBack { .. } => cle_put_back::run(cx, effect),
         Effect::LookAtTop { .. } | Effect::PlayerLooksAtTop { .. } => look_at_top::run(cx, effect),
         Effect::Reveal { .. } => reveal::run(cx, effect),
         Effect::Search {
@@ -380,6 +391,8 @@ fn dispatch(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Effect::P170bAssemble { .. } => p170b_assemble::run(cx, effect),
         Effect::PutSticker { .. } | Effect::ClaimPrize { .. } => un34_stickers::run(cx, effect),
         Effect::Parade { .. } => r378_parade::run(cx, effect),
+        Effect::CleRoomHalf { .. } => cle_room_half::run(cx, effect),
+        Effect::CleUnlockDoorOf { .. } => cle_room_half::run_unlock(cx, effect),
         Effect::UnlockDoor { .. } => dk1c5_unlock::run(cx, effect),
         Effect::LockOrUnlockDoor { .. } => r281_lock_door::run(cx, effect),
         Effect::TakeInitiative { .. } => w15a_take_initiative::run(cx, effect),
@@ -509,7 +522,7 @@ mod tests {
 
     /// One effect of every variant of the vocabulary.
     const EFFECTS: &str = r#"[
-        {"Draw":{}}, {"Discard":{}}, {"Mill":{}}, {"Scry":{}}, {"LookAtTop":{"as":"top"}}, {"PlayerLooksAtTop":{"who":"Opponents","as":"top"}}, {"LookAtHand":{"of":"You"}}, {"LookAtFaceDown":{"what":"This"}},
+        {"Draw":{}}, {"Discard":{}}, {"Mill":{}}, {"Scry":{}}, {"LookAtTop":{"as":"top"}}, {"ClePutBack":{"who":"You","what":"This"}}, {"PlayerLooksAtTop":{"who":"Opponents","as":"top"}}, {"LookAtHand":{"of":"You"}}, {"LookAtFaceDown":{"what":"This"}},
         {"Reveal":{"what":"This"}}, {"Search":{"filter":[],"as":"found"}},
         {"Choose":{"from":"This","as":"chosen"}}, {"ChooseAtRandom":{"from":"This","as":"picked"}}, {"ChooseValue":{"kind":"Color","as":"hue"}}, {"Shuffle":{}}, {"Move":{"what":"This","to":"Hand"}},
         {"Destroy":{"what":"This"}}, {"Exile":{"what":"This"}}, {"Sacrifice":{"filter":[]}}, {"SacrificeUpTo":{"filter":[],"count":2}}, {"Balance":{"what":"Hand"}},
@@ -521,7 +534,7 @@ mod tests {
         {"TurnFaceDown":{"what":"This"}}, {"Harness":{"what":"This"}}, {"Plot":{"what":"This"}},
         {"Surveil":{}}, {"Proliferate":{}}, {"Goad":{"what":"This"}}, {"Fight":{"what":"This","with":"This"}},
         {"ControlPlayer":{"who":"Opponents"}}, {"RestartGame":{"keep":[]}},
-        {"BecomeMonarch":{}}, {"ReduceSpeed":{"who":"You"}}, {"RingTempts":{}}, {"CreateEmblem":{"abilities":[]}}, {"BecomeDayNight":{"to":"Night"}}, {"Amass":{"subtype":"Orc","count":1}}, {"Empower":{"count":1}}, {"ChooseWithin":{"from":"This","within":{"TotalPowerAtMost":1},"as":"kept"}}, {"Incubate":{"count":1}}, {"Conjure":{"name":"Island","zone":"Hand"}}, {"Meld":{"with":[{"Named":"Bruna"}],"into":"Brisela"}}, "AuraSwap", "R6501RedistributeLife", {"Seek":{"filter":[]}}, {"Venture":{}}, {"OpenAttraction":{}}, {"P170bAssemble":{}}, {"RollToVisit":{}}, {"PutSticker":{"on":[]}}, {"Parade":{"what":[]}}, {"ClaimPrize":{}}, {"TakeInitiative":{}}, {"Monstrosity":{"count":1}}, {"Renown":{"count":1}}, {"Exploit":{}}, {"Enlist":{"what":"This"}}, {"BecomeLevel":{"level":2}},
+        {"BecomeMonarch":{}}, {"ReduceSpeed":{"who":"You"}}, {"RingTempts":{}}, {"CreateEmblem":{"abilities":[]}}, {"BecomeDayNight":{"to":"Night"}}, {"Amass":{"subtype":"Orc","count":1}}, {"Empower":{"count":1}}, {"ChooseWithin":{"from":"This","within":{"TotalPowerAtMost":1},"as":"kept"}}, {"Incubate":{"count":1}}, {"Conjure":{"name":"Island","zone":"Hand"}}, {"Meld":{"with":[{"Named":"Bruna"}],"into":"Brisela"}}, "AuraSwap", "R6501RedistributeLife", {"Seek":{"filter":[]}}, {"CleRoomHalf":{"from":["Hall // Attic"]}}, {"CleUnlockDoorOf":{"what":"This"}}, {"Venture":{}}, {"OpenAttraction":{}}, {"P170bAssemble":{}}, {"RollToVisit":{}}, {"PutSticker":{"on":[]}}, {"Parade":{"what":[]}}, {"ClaimPrize":{}}, {"TakeInitiative":{}}, {"Monstrosity":{"count":1}}, {"Renown":{"count":1}}, {"Exploit":{}}, {"Enlist":{"what":"This"}}, {"BecomeLevel":{"level":2}},
         {"Adapt":{"count":1}}, {"Bolster":{"count":1}}, {"Fabricate":{"count":1}}, {"Learn":{}}, {"Crewed":{}}, {"Explore":{"what":"This"}}, {"Connive":{"what":"This"}},
         {"ExileUntil":{"filter":[],"as":"found","exiled_as":"exiled"}}, {"RevealUntil":{"filter":[],"as":"found","revealed_as":"revealed"}}, {"ExileTop":{"as":"top"}}, {"ExileHidden":{"what":"This"}}, {"Encode":{"what":"This","on":"This"}}, {"Remember":{"what":"This","slot":"s"}}, {"Forget":{"slot":"s"}}, {"Manifest":{}}, {"Cloak":{}}, {"FaceDownPile":{"what":"This","then":"Manifest"}}, {"BecomeForetold":{"what":"This"}}, {"CastFromZone":{"what":"This"}}, {"P160CastWithin":{"from":"This"}}, {"TimeTravel":{}}, {"GainSuspend":{"what":"This"}}, {"ExtraTurn":{}}, "EndTurn", "R117EndCombat", {"R117AnotherOfKind":{"on":"This"}},
         {"ChangeTargets":{"what":"This","to":"Another"}},
@@ -575,7 +588,7 @@ mod tests {
     #[test]
     fn the_capabilities_name_exactly_the_effects_that_run() {
         let effects: Vec<Effect> = serde_json::from_str(EFFECTS).unwrap();
-        assert_eq!(effects.len(), 186, "one sample for each variant of Effect");
+        assert_eq!(effects.len(), 189, "one sample for each variant of Effect");
         let game = state(
             vec![vec![], vec![]],
             vec![vec![creature("Bear", 2, 2)], vec![]],
@@ -615,6 +628,7 @@ mod tests {
         "Effect.Mill",
         "Effect.Scry",
         "Effect.LookAtTop",
+        "Effect.ClePutBack",
         "Effect.PlayerLooksAtTop",
         "Effect.LookAtHand",
         "Effect.LookAtFaceDown",
@@ -688,6 +702,8 @@ mod tests {
         "Effect.AuraSwap",
         "Effect.R6501RedistributeLife",
         "Effect.Seek",
+        "Effect.CleRoomHalf",
+        "Effect.CleUnlockDoorOf",
         "Effect.Venture",
         "Effect.OpenAttraction",
         "Effect.P170bAssemble",

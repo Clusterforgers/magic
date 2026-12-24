@@ -1,5 +1,5 @@
 //! What a permanent has besides its counters when it enters ("enters with two +1/+1 counters on it and with first strike",
-//! CR 614.1c): keywords and abilities it keeps while it stays on the battlefield, made with the events that bring it in.
+//! CR 614.1c): keywords, abilities and types it keeps while it stays on the battlefield, made with the events that bring it in.
 
 use mtg_cards::modify::{Duration, Modification};
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -10,7 +10,7 @@ use crate::error::EngineError;
 use crate::events::Event;
 
 impl Pass<'_> {
-    /// Gives the permanent the card `object` becomes each keyword or ability of `mods`; any other change is not one a
+    /// Gives the permanent the card `object` becomes each keyword, ability or type of `mods`; any other change is not one a
     /// permanent can enter with.
     pub(super) fn enter_with_changes(
         &mut self,
@@ -32,6 +32,8 @@ impl Pass<'_> {
                 Modification::GrantAbility(ability) => {
                     Change::GrantAbility(std::sync::Arc::clone(ability))
                 }
+                Modification::AddType(kind) => Change::AddType(*kind),
+                Modification::AddSubtype(kind) => Change::AddSubtype(kind.clone()),
                 other => {
                     return Err(Self::invalid(format!(
                         "{other:?} is no change a permanent enters with"

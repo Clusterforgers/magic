@@ -15,6 +15,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 use crate::choice_times::ChoiceCounts;
 use crate::game_id::GameId;
 use crate::seat_deck::ChosenDeck;
+use crate::table::Reply;
 
 /// Why a seat could not be joined.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
@@ -28,6 +29,9 @@ pub enum JoinError {
     /// A spectator came before the game started; there is no table to watch yet.
     #[error("the game has not started")]
     NotStarted,
+    /// The table could not be shown in time; the client may try again.
+    #[error("the table is busy")]
+    Busy,
 }
 
 /// Why a lobby did not take a deck for a seat.
@@ -86,11 +90,11 @@ pub struct GameStatus {
 pub(crate) enum Command {
     Join {
         seat: PlayerId,
-        reply: oneshot::Sender<Result<mpsc::Receiver<ServerMessage>, JoinError>>,
+        reply: Reply<Result<mpsc::Receiver<ServerMessage>, JoinError>>,
     },
     /// Connects one more spectator.
     Watch {
-        reply: oneshot::Sender<Result<mpsc::Receiver<ServerMessage>, JoinError>>,
+        reply: Reply<Result<mpsc::Receiver<ServerMessage>, JoinError>>,
     },
     Message {
         seat: PlayerId,
@@ -146,11 +150,11 @@ pub(crate) enum Command {
         reply: oneshot::Sender<bool>,
     },
     Status {
-        reply: oneshot::Sender<GameStatus>,
+        reply: Reply<GameStatus>,
     },
     /// A copy of the running engine, for a server bot to search; `None` in the lobby.
     Table {
-        reply: oneshot::Sender<Option<Box<Engine>>>,
+        reply: Reply<Option<Box<Engine>>>,
     },
     /// Ends the game for an admin: every seat and spectator hears why, and the actor stops.
     Abort {
@@ -193,7 +197,7 @@ impl GameHandle {
     /// The queue starts with `Welcome`, then (once the game runs) a snapshot and the seat's pending
     /// decision. It is bounded: a client that stops reading is dropped and must join again.
     pub async fn join(&self, seat: PlayerId) -> Result<mpsc::Receiver<ServerMessage>, JoinError> {
-        let (reply, answer) = oneshot::channel();
+        let (reply, answer) = Reply::new();
         self.commands
             .send(Command::Join { seat, reply })
             .await
@@ -204,7 +208,7 @@ impl GameHandle {
     /// Connects a spectator once the game runs and returns its queue: `Welcome` naming the spectator viewer, a
     /// snapshot of the spectator's view, then the spectators' batches. Bounded like a seat's queue.
     pub async fn watch(&self) -> Result<mpsc::Receiver<ServerMessage>, JoinError> {
-        let (reply, answer) = oneshot::channel();
+        let (reply, answer) = Reply::new();
         self.commands
             .send(Command::Watch { reply })
             .await
@@ -353,7 +357,7 @@ impl GameHandle {
     /// A copy of the running game's engine for a server bot to search (`bots.rs`), which reads it only as its seat may;
     /// `None` while the game is in its lobby.
     pub(crate) async fn table(&self) -> Result<Option<Box<Engine>>, GameClosed> {
-        let (reply, answer) = oneshot::channel();
+        let (reply, answer) = Reply::new();
         self.commands
             .send(Command::Table { reply })
             .await
@@ -363,7 +367,7 @@ impl GameHandle {
 
     /// The actor's view of the game right now.
     pub async fn status(&self) -> Result<GameStatus, GameClosed> {
-        let (reply, answer) = oneshot::channel();
+        let (reply, answer) = Reply::new();
         self.commands
             .send(Command::Status { reply })
             .await

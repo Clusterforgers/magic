@@ -763,7 +763,7 @@ pub(crate) fn unify_reads<'a>(
 }
 
 /// The choice of every seat of a lobby, and the decks the game was made with.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct SeatDecks {
     format: FormatKind,
     house_rules: HouseRules,

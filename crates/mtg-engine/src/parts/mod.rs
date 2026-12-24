@@ -1217,7 +1217,7 @@ impl Payer<'_> {
 }
 
 /// The largest X a pick whose filter reads X is tried with: more than any mana value or count a game has.
-const R301_MOST_X: u32 = 64;
+pub(crate) const R301_MOST_X: u32 = 64;
 
 impl Kind {
     /// Whether paying moves the object to another zone, so a target it was is a new object (CR 400.7); tapping,

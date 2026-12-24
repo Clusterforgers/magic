@@ -33,6 +33,31 @@
         },
         {
           "Triggered": {
+            "when": { "Chapter": { "number": 3 } },
+            "targets": [
+              {
+                "what": {
+                  "Object": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
+                }
+              }
+            ],
+            "effects": [
+              {
+                "Move": {
+                  "what": { "Target": 0 },
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Angel" }, { "AddSubtype": "Warrior" }],
+                      "r110_counters": [[{ "Other": "flying" }, 1]]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Triggered": {
             "when": { "Chapter": { "number": 2 } },
             "effects": [
               {
@@ -50,34 +75,6 @@
                   },
                   "by": { "Redirect": { "to": { "Bound": "card" } } },
                   "duration": "UntilYourNextTurn"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "Triggered": {
-            "when": { "Chapter": { "number": 3 } },
-            "targets": [
-              {
-                "what": {
-                  "Object": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
-                }
-              }
-            ],
-            "effects": [
-              {
-                "Move": {
-                  "what": { "Target": 0 },
-                  "to": { "Battlefield": { "counters": [[{ "Other": "flying" }, 1]] } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddSubtype": "Angel" }, { "AddSubtype": "Warrior" }],
-                  "duration": "Forever"
                 }
               }
             ]

@@ -3,4 +3,4 @@
 /**
  * What went wrong, in terms a client can act on.
  */
-export type ErrorCode = "UnsupportedVersion" | "BadMessage" | "UnknownGame" | "StaleDecision" | "IllegalAnswer" | "Internal";
+export type ErrorCode = "UnsupportedVersion" | "BadMessage" | "UnknownGame" | "StaleDecision" | "IllegalAnswer" | "Internal" | "Unfinished";

@@ -11,9 +11,8 @@
         { "Keyword": "Flying" },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": { "what": ["This", "Attacking"], "from": "Hand", "to": "Battlefield" }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "from": "Hand", "to": "Battlefield" } },
+            "if": { "Matches": { "subject": "This", "selector": ["Attacking"] } },
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }, "Other", "Attacking"] } }],
             "effects": [
               {

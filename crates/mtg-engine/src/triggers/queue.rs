@@ -174,9 +174,10 @@ fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: Run
 }
 
 /// What a triggered ability does in the words of its card, without the event it waits for: "You may pay {1}. If you
-/// do, draw a card." The whole text for any other ability; empty for one the card writer cannot word.
+/// do, draw a card." The whole text for any other ability; empty for one the card writer cannot word while a
+/// game waits.
 pub fn effect_words(rules: &Ability, name: &str) -> String {
-    let Some(text) = mtg_cards::compile::render_ability(rules) else {
+    let Some(text) = mtg_cards::compile::table_words(rules) else {
         return String::new();
     };
     let text = text.replace('~', name);

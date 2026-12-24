@@ -46,8 +46,8 @@ pub(crate) fn resolve_top(state: &GameState) -> Option<Vec<Event>> {
 }
 
 /// A permanent spell resolving: the spell, then the loyalty counters a planeswalker and the lore counter a Saga enter with, what the
-/// riders of the mana spent on it give it, the delayed trigger of the way it was cast, and the host an Aura
-/// enters attached to (CR 303.4f).
+/// riders of the mana spent on it give it, the host an Aura enters attached to (CR 303.4f), and the delayed trigger of the way
+/// it was cast.
 pub(crate) fn resolved(state: &GameState, id: ObjectId) -> Vec<Event> {
     let mut events = vec![Event::SpellResolved { object: id }];
     events.extend(entering_counters(state, id));
@@ -57,8 +57,8 @@ pub(crate) fn resolved(state: &GameState, id: ObjectId) -> Vec<Event> {
     events.extend(crate::spend_rider::entering(state, id));
     let ridden = crate::r401_riders::r401_entering(state, id, &events);
     events.extend(ridden);
-    events.extend(crate::mp1_entry_delayed::entering(state, id));
     events.extend(attach::entering(state, id));
+    events.extend(crate::cle_resolution_riders::cle_entering(state, id));
     events
 }
 

@@ -47,8 +47,8 @@ use mtg_engine::{Answer, Decision, Engine, Event};
 use mtg_protocol::{
     AutoChoices, AutoSkip, AutoYield, ClientMessage, DecidingView, DecisionId, DecisionName,
     ErrorCode, EventBatch, EventView, FullControlMode, HiddenEvent, LobbySeat, PROTOCOL_VERSION,
-    ServerMessage, StackStops, StateView, Stop, StopSide, TakeBackOutcome, TriggerKey, YieldUntil,
-    project_events,
+    ServerMessage, StackStops, StateView, Stop, StopSide, TakeBackOutcome, TriggerKey, WorkStage,
+    YieldUntil, project_events,
 };
 use mtg_testkit::fuzz_setup;
 use proptest::prelude::*;
@@ -58,7 +58,7 @@ use serde::de::DeserializeOwned;
 use serde_json::json;
 
 const CLIENT_VARIANTS: usize = 27;
-const SERVER_VARIANTS: usize = 32;
+const SERVER_VARIANTS: usize = 33;
 
 const YIELDS: [YieldUntil; 3] = [
     YieldUntil::Resolve,
@@ -161,6 +161,7 @@ fn server_index(message: &ServerMessage) -> usize {
         ServerMessage::GoBackAsked { .. } => 29,
         ServerMessage::GoBackEnded { .. } => 30,
         ServerMessage::Consulted { .. } => 31,
+        ServerMessage::Working { .. } => 32,
     }
 }
 
@@ -942,6 +943,10 @@ fn server_samples() -> Vec<ServerMessage> {
             deadline_ms,
         },
     ));
+    out.extend(
+        [WorkStage::Started, WorkStage::Done, WorkStage::GaveUp]
+            .map(|stage| ServerMessage::Working { stage }),
+    );
     out.push(ServerMessage::Deciding { seats: Vec::new() });
     out.push(ServerMessage::Spectators { count: 0 });
     out.push(ServerMessage::Spectators { count: 3 });
@@ -1079,6 +1084,7 @@ fn server_samples() -> Vec<ServerMessage> {
         ErrorCode::StaleDecision,
         ErrorCode::IllegalAnswer,
         ErrorCode::Internal,
+        ErrorCode::Unfinished,
     ] {
         out.push(ServerMessage::Error {
             code,

@@ -38,6 +38,7 @@ mod graveyards;
 mod group_becomes;
 mod hand_returns;
 mod has_counter;
+pub(super) mod if_texts;
 mod instead;
 mod l294_turn_window;
 mod library_steps;
@@ -704,6 +705,7 @@ fn written_variants_checked(ability: &Ability) -> Vec<String> {
     super::gn1jf_riders::gn1jf_keep_riders(ability, &mut texts);
     super::fm4_discards::fm4_say_graveyard(ability, &mut texts);
     said_again(&mut texts);
+    super::clread5_enters_as::clread5_keep(ability, &mut texts);
     texts
 }
 
@@ -781,6 +783,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r6008_wholes::r6008_wordings(ability, &mut texts);
     super::r6102_wholes::r6102_wordings(ability, &mut texts);
     super::r6502_wholes::r6502_wordings(ability, &mut texts);
+    super::clread5_enters_as::clread5_wordings(ability, written_variants, &mut texts);
     super::r5519_wholes::r5519_whole_texts(ability, &mut texts);
     super::r6003_wholes::r6003_whole_texts(ability, &mut texts);
     super::r5516_actions::r5516_wordings(ability, &mut texts);
@@ -887,6 +890,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r110_02_wholes::r110_02_add_wholes(ability, &mut texts);
     super::r6702_wholes::r6702_add_wholes(ability, &mut texts);
     super::r6703_wholes::r6703_add_wholes(ability, &mut texts);
+    super::cle_wholes::cle_add_wholes(ability, &mut texts);
     super::r109_05_wholes::r109_05_add_wholes(ability, &mut texts);
     super::r110_01_wholes::r110_01_add_wholes(ability, &mut texts);
     super::r111_01_wholes::r111_01_add_wholes(ability, &mut texts);
@@ -1697,6 +1701,7 @@ fn alternatives_anew(targets: &[TargetSpec], effects: &[Effect]) -> Vec<Vec<Stri
         vec![0, u32::MAX >> 1]
     };
     let wordings = wording_choices(effects);
+    let _outer = if_texts::keep();
     let mut found: Vec<Vec<String>> = masks
         .into_iter()
         .flat_map(|mask| wordings.iter().map(move |wording| (mask, *wording)))
@@ -3422,8 +3427,9 @@ impl Writer<'_> {
             } => self.returned_to_hand(what).or_else(|| self.moved(effect))?,
             Effect::AddMana { .. } => self.mana_added_by(effect)?,
             // "look at target player's hand" (wf26).
-            Effect::LookAtHand { of: Ref::You } => "look at your hand".to_owned(),
-            Effect::LookAtHand { of } => format!("look at {}'s hand", self.player(of)?),
+            Effect::LookAtHand { only: Some(_), .. } => return None,
+            Effect::LookAtHand { of: Ref::You, .. } => "look at your hand".to_owned(),
+            Effect::LookAtHand { of, .. } => format!("look at {}'s hand", self.player(of)?),
             // "look at target face-down creature" (r40-4).
             Effect::LookAtFaceDown { what } => format!("look at {}", self.object(what)?),
             Effect::RingTempts { who: Ref::You } => "the Ring tempts you".to_owned(),
@@ -3943,7 +3949,7 @@ impl Writer<'_> {
                 then,
                 otherwise,
             } if otherwise.is_empty() => {
-                let texts = super::gn1js_objects::gn1js_if_texts(condition, self.targets);
+                let texts = if_texts::of(condition, self.targets);
                 let text = texts.get(self.condition).or(texts.first())?;
                 format!("if {text}, {}", self.consequence(condition, then)?)
             }

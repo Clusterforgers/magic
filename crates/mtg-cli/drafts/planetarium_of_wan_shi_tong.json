@@ -23,12 +23,10 @@
             },
             "limit": "OncePerTurnDone",
             "effects": [
+              { "LookAtTop": { "as": "top" } },
               {
                 "May": {
-                  "effects": [
-                    { "LookAtTop": { "as": "top" } },
-                    { "CastFromZone": { "what": { "Bound": "top" }, "free": true } }
-                  ]
+                  "effects": [{ "CastFromZone": { "what": { "Bound": "top" }, "free": true } }]
                 }
               }
             ]

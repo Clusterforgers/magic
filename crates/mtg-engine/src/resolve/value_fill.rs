@@ -12,6 +12,7 @@ use mtg_core::mana::ManaType;
 use super::share::Share;
 use super::{ResolveError, Scope, Target};
 use crate::rng::GameRng;
+use crate::zones::Zone;
 
 /// Marks the substreams of random amounts, apart from the streams the shuffles and rolls number from zero.
 const RANDOM_AMOUNT: u64 = 1 << 63;
@@ -64,6 +65,16 @@ impl Scope<'_> {
                     .state
                     .player(player)
                     .map_or(0, |held| i64::from(held.counters_of(counter))),
+                // A maker that has phased out is treated as though it did not exist (CR 702.26b).
+                Target::Object(object)
+                    if matches!(on, Ref::R6072Source { .. })
+                        && self
+                            .state
+                            .object(object.id)
+                            .is_some_and(|maker| maker.zone() == Zone::PhasedOut) =>
+                {
+                    0
+                }
                 Target::Object(object) => self
                     .seen(object)
                     .map_or(0, |seen| i64::from(seen.counters.of(counter))),

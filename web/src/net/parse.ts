@@ -52,6 +52,7 @@ import type {
   RevealedDeck,
   SeatList,
   TokenPicture,
+  WorkStage,
   YieldUntil,
 } from '@/protocol/generated'
 import { isCount, isFlag, isInt, isListOf, isRecord, isText } from './check'
@@ -106,6 +107,7 @@ const MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   EndedByAdmin: true,
   DecksRevealed: true,
   DeckPictures: true,
+  Working: true,
 }
 
 const ERROR_CODES: Record<ErrorCode, true> = {
@@ -115,7 +117,10 @@ const ERROR_CODES: Record<ErrorCode, true> = {
   StaleDecision: true,
   IllegalAnswer: true,
   Internal: true,
+  Unfinished: true,
 }
+
+const WORK_STAGES: Record<WorkStage, true> = { Started: true, Done: true, GaveUp: true }
 
 const UNPLAYABLE: Record<Unplayable, true> = {
   Timing: true,
@@ -230,6 +235,7 @@ function isStopList(value: unknown): value is Stop[] {
 
 const isMessageType = (value: string): value is ServerMessage['type'] => Object.hasOwn(MESSAGE_TYPES, value)
 const isErrorCode = (value: unknown): value is ErrorCode => isText(value) && Object.hasOwn(ERROR_CODES, value)
+const isWorkStage = (value: unknown): value is WorkStage => isText(value) && Object.hasOwn(WORK_STAGES, value)
 
 const fail = (kind: FrameErrorKind, detail: string): ParsedFrame => ({ ok: false, error: { kind, detail } })
 
@@ -888,6 +894,9 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
     case 'Deciding':
       if (!isListOf(v.seats, isDeciding)) return '"seats" must be a list of seats (seat, kind)'
       return { type, seats: v.seats }
+    case 'Working':
+      if (!isWorkStage(v.stage)) return '"stage" must be Started, Done or GaveUp'
+      return { type, stage: v.stage }
     case 'Spectators':
       if (!isCount(v.count)) return '"count" must be a whole number'
       return { type, count: v.count }

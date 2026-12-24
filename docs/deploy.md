@@ -42,6 +42,8 @@ The CronJob `magic-ingest` runs `mtg-cli refresh` daily at 04:00 Europe/Copenhag
 Read-only checks from a machine that reaches the cluster:
 
 - State: `kubectl -n magic get deploy,pods`, `curl -s https://magic.hivemindcloud.dk/healthz`, logs with `kubectl -n magic logs deploy/magic-server -c server`. A move over 250 ms logs a `slow move` warning with the time of each stage (target `mtg_server::moves`; `docs/performance.md`, Profile).
+- `/healthz` body: `ok`; `ok (N slow, M given up)` while games compute for long and the rest plays on (look for `a game's work was given up` in the log, which names the game); 503 `stuck: …` when slow moves hold every game thread ([server.md](server.md), Game work).
+- Probes for the chart, all `GET /healthz` on the server: `startupProbe` `periodSeconds: 10`, `timeoutSeconds: 5`, `failureThreshold: 90` (the route answers once the cards and stored games are loaded, up to 15 minutes); `livenessProbe` `periodSeconds: 15`, `timeoutSeconds: 5`, `failureThreshold: 8` (a restart after 2 minutes, eight times the move limit, so no single slow move causes one); `readinessProbe` `periodSeconds: 10`, `timeoutSeconds: 5`, `failureThreshold: 3`. A restart loses no saved move: every game resumes from its log.
 - Cards marked to fix: `kubectl -n magic exec deploy/magic-server -c server -- mtg-cli fix-marks --limit 30`.
 - Failed games (each an engine or server bug to reproduce): `kubectl -n magic exec magic-db-0 -- psql -U magic -d magic -Atc "select id, failure_reason, failure from games where status = 'failed' order by created_at desc limit 10"`.
 - Backups: a nightly CronJob dumps the database to its own volume on queen and keeps the newest 14; copy a dump off the machine from time to time.
