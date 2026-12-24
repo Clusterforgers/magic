@@ -314,20 +314,24 @@ export async function attachFailure(testInfo: TestInfo, run: Run, players: reado
 }
 
 /**
- * The `count` playable Commander precons with the highest share of Verified copies whose only commander costs at most
- * `maxValue` and whose deck check has no issue, so that a commander is cast early and again with its tax. The list
- * says nothing of a commander's cost, so each candidate's detail is read.
+ * `count` playable Commander precons whose only commander costs at most `maxValue` and whose deck check has no issue, so
+ * that a commander is cast early and again with its tax: the ones named in `first` by code, so that the pinned seed plays
+ * the same game whichever cards are proven, then those with the highest share of Verified copies. The list says nothing of
+ * a commander's cost, so each candidate's detail is read.
  */
 export async function smallCommanderPrecons(
   browser: Browser,
   count: number,
   maxValue: number,
+  first: readonly string[] = [],
 ): Promise<PreconListItem[]> {
   const { verified } = await precons(browser)
+  const named = first.flatMap((code) => verified.filter((precon) => precon.code === code))
+  const others = verified.filter((precon) => !first.includes(precon.code))
   const context = await browser.newContext({ baseURL: ACCOUNTS_WEB_URL })
   try {
     const small: PreconListItem[] = []
-    for (const candidate of verified.slice(0, 60)) {
+    for (const candidate of [...named, ...others.slice(0, 60)]) {
       if (small.length === count) break
       const response = await context.request.get(`/api/precons/${candidate.code}`)
       if (response.status() !== 200) continue
