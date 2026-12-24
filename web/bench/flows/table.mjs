@@ -383,9 +383,10 @@ const FLOWS = [
         touch: ['hand Village Rites', 'pick Llanowar Elves', 'pick Llanowar Elves', 'button Confirm*'],
       },
       {
-        name: 'the creature on the table itself',
+        name: 'one press takes the creature',
         since: RESOLVES_IN_PLACE,
         steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
+        touch: ['hand Village Rites', 'pick Llanowar Elves', 'button Confirm*'],
       },
     ],
     fewest: { clicks: 2, questions: 2 },
