@@ -94,6 +94,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (um4) The interface measure plays the keyboard path, a spectator's table, the boss table and Two-Headed Giant (`docs/ui-measure.md`)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um7) In a low window (1097x617 and less) the controls dock never lies over a choice window: its View table button and the end of its question stay clear
+- [ ] (um8) The turn label of the top bar shows whole words at every width: at 1280 px it ends in "Bo's turn · Round 1 · D…" while the room of the turn banner beside it stands empty (`TurnBadge.tsx`, `TurnBanner.tsx`)
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2) A code-health pass: stricter lints, unused code and dependencies in Rust and TypeScript, and reviews of the server, the protocol and the engine core for bugs

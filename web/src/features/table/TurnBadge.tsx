@@ -82,7 +82,7 @@ export function TurnBadge() {
             // On a phone the rest wraps out of the one line shown when it has no room for a word, so no lone dot is left.
             <span className="min-w-0 truncate max-sm:flex max-sm:h-lh max-sm:shrink-[9999] max-sm:flex-wrap">
               <span aria-hidden="true" className="h-lh w-px sm:hidden" />
-              <span className="max-sm:min-w-0 max-sm:grow max-sm:basis-12 max-sm:truncate">{rest}</span>
+              <span className="block truncate max-sm:min-w-0 max-sm:grow max-sm:basis-12">{rest}</span>
             </span>
           )}
         </Pill>
