@@ -216,6 +216,10 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                 kind: DecisionKind::ChooseTargets(options),
             }));
         }
+        // A Flagbearer picked first is a question of its own, so the shares wait for all the targets.
+        if work.done.r5509_split == r5509_flagbearer::R5509Split::None {
+            options.divide = super::division::offered(ctx, work.choices, &specs[index], &options);
+        }
         return Some(ctx.ask(DecisionKind::ChooseTargets(options)));
     }
     None

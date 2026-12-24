@@ -346,9 +346,9 @@ The text of a card is a list of buttons where each choice is a line of it: activ
 | ChooseMode | The modes as printed at the card. One mode: a press answers. An exact number: the last pick answers, and no Confirm stands there. "One or more", pawprints: Confirm. A mode that cannot be chosen now stands with its reason |
 | ChooseNumber | Up to twelve numbers stand as a row of buttons and a press answers, each with its total cost in the tip; more keep the field with − and +, Home and End |
 | ChooseTargets | The question says what will happen to the target, from the asked mode or clause. An exact number answers with its last pick, "up to" with Confirm or when full. No bulk buttons where not all can be chosen |
-| DivideAmount | With the targets: the first press takes a target, more presses give it more, the share stands on the target with "dies" where it is lethal |
+| DivideAmount | With the targets: the first press takes a target, more presses give it more, the share stands on the target with "dies" where it is lethal; one button gives what is left, and Confirm sends it, since the last share is often moved |
 | ChooseCards for a cost | Pressed where they lie; an exact number answers with the last pick |
-| ChooseCards while resolving | Confirm, whose button says what it does ("Put 2 on top", "Sacrifice Grizzly Bears"). A search shows equal cards once with their count |
+| ChooseCards while resolving | Confirm, whose button says what it does ("Put 2 on top", "Sacrifice Grizzly Bears"). Equal cards stand once with their count, in a search, a sacrifice and a discard; one that differs stands apart and says how ("tapped", "exiled Serra Angel") |
 | PayMana | Laid out on the board before the press on Confirm; a press on another source takes it instead of one that pays the same. A source with another use (a creature, a Treasure, a land with an ability) says so and is taken last. Clear empties it for paying by hand |
 | Discard, BottomCards | Pressed in the hand, one Confirm |
 | Scry, surveil, piles, OrderCards | One pair of trays with their names; a press sends a card to the other tray; one Confirm |
@@ -368,7 +368,9 @@ The text of a card is a list of buttons where each choice is a line of it: activ
 | `AskingView.steps` | what the player answered so far, for the announcing seat alone: the way, costs, modes, number, targets, cards, each with its `n` while there is a way back |
 | a payment of nothing | answered by the table (`running.rs`) out of Full Control, as in [When the game answers](#when-the-game-answers) |
 | `AskingView.text` and `clause` | in every question, also of a trigger that is not on the stack yet |
-| targets with shares, one question for several mana | the announcement and the resolution ask them as one |
+| `TargetOptions.divide` | the amount the targets share, with the least share that destroys each; `TargetChoice::Shares` answers both |
+| `AskingView.as_one` | the questions about several mana or several cards that one `Answer::AsOne` answers |
+| `ObjectView.exiled_with` | what a permanent exiled, so two that hold different cards are not equal |
 
 #### Order of work
 
@@ -386,6 +388,10 @@ Each change is measured before and after with `web/bench` ([ui-measure.md](ui-me
 | How at the card | Cyclonic Rift overloaded | pointer travel | 1,240 px | about 1,000 px |
 | One optional cost is two lines | Rite of Replication kicked | presses; travel | 6; 2,190 px | 4; about 1,600 px |
 | Numbers as buttons | Curse of the Swine, X = 2 | presses | 9 | 5 |
+| Targets with their shares | Forked Bolt, 1 damage each to two creatures | presses in the questions; questions | 4; 2 | 3; 1 |
+| One question for several mana | Culling Ritual, four mana of one color | presses | 4 | 1 |
+| One question for several cards | Sylvan Library, both cards back | presses | 2 | 1 |
+| Equal cards stand once | Cultivate, 25 basic lands | pictures to read | 25 | 5 |
 | Chips | a wrong target of Kolaghan's Command, put right | presses | 5 (Cancel, the card, two modes, Confirm) | 1 |
 | The card's words | any question while something resolves | questions a reader understands | – | more; readers decide |
 

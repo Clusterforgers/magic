@@ -19,6 +19,7 @@ impl Answered {
             Outcome::Modes(_)
                 | Outcome::Way(_)
                 | Outcome::Targets(_)
+                | Outcome::Shares(_)
                 | Outcome::Number(_)
                 | Outcome::Costs(_)
                 | Outcome::Cards(_)
@@ -33,6 +34,7 @@ impl Answered {
             Outcome::Modes(modes) => Answered::Modes(modes),
             Outcome::Way(pick) => Answered::Way(pick),
             Outcome::Targets(targets) => Answered::Targets(targets),
+            Outcome::Shares(shares) => Answered::Shares(shares),
             Outcome::Number(number) => Answered::Number(number),
             Outcome::Costs(costs) => Answered::Costs(costs),
             Outcome::Cards(cards) => Answered::Cards(cards),
@@ -91,6 +93,9 @@ impl Pending {
                 .first_given(&first);
             let note = match &outcome {
                 Outcome::Targets(targets) => target_note(state, &decision, targets),
+                Outcome::Shares(shares) => {
+                    target_note(state, &decision, &super::division::shared(shares))
+                }
                 _ => None,
             };
             let Some(answered) = Answered::of(outcome) else {

@@ -1165,6 +1165,9 @@ pub enum Answer {
     /// Back out of the spell or ability being announced at a step that allows it (`DecisionKind::can_undo`): nothing
     /// is paid or moved until the payment, so the card stays where it was and no mana is spent (CR 601.2, 727.1).
     Undo,
+    /// One answer to several questions of a resolution that belong together (`Engine::as_one`): the answer to each, in
+    /// their order, as if each had been asked alone.
+    AsOne(Vec<Answer>),
     /// Go back in the spell or ability being announced: its first `n` answers (`AnnouncedStep.back`) are given again
     /// against the state of now and the next question is asked, with nothing chosen. Legal where `Undo` is, for the seat
     /// that announces, up to the last answer something random or hidden or another seat's choice came after.
@@ -1201,6 +1204,7 @@ impl Answer {
             Answer::R509BlockPiles(_) => "r509-block-piles",
             Answer::P170aAssignSectors(_) => "p170a-assign-sectors",
             Answer::Undo => "undo",
+            Answer::AsOne(_) => "as-one",
             Answer::Back(_) => "back",
         }
     }

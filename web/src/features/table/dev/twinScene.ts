@@ -1,6 +1,6 @@
 /**
- * The dev table's `?prompt=targets-twins`: the first opponent's second creature is a copy of its first, untapped and
- * alike in all a face shows, and the viewer's spell asks for one or two of every creature on the table, more than the
+ * The dev table's `?prompt=targets-twins`: the first opponent's second creature is a copy of its first, told apart by
+ * being tapped (equal ones stand as one), and the viewer's spell asks for one or two of every creature on the table, more than the
  * table chooses in place, so the targets stand in the choice overlay with the twins numbered (`twins.ts`).
  */
 import type { PendingDecision } from '@/play/store'
@@ -26,7 +26,7 @@ function twinTable(fixture: Fixture): Fixture {
     ...first,
     id: second.id,
     attachments: [],
-    permanent: first.permanent === null ? null : { ...first.permanent, tapped: false, damage: 0 },
+    permanent: first.permanent === null ? null : { ...first.permanent, tapped: true, damage: 0 },
   }
   const original: ObjectView = {
     ...first,

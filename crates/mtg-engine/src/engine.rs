@@ -337,6 +337,9 @@ impl Engine {
         if self.state.loop_offer().is_some() && !self.looping {
             return self.answer_loop(answer);
         }
+        if let Answer::AsOne(answers) = answer {
+            return self.apply_as_one(answers);
+        }
         self.apply_to(None, answer)
     }
 
@@ -994,7 +997,8 @@ impl Engine {
             }
             Outcome::Modes(modes) => self.announced(Answered::Modes(modes)),
             Outcome::Way(pick) => self.announced(Answered::Way(pick)),
-            Outcome::Targets(targets) => self.targets_announced(targets),
+            Outcome::Targets(targets) => self.targets_announced(Answered::Targets(targets)),
+            Outcome::Shares(shares) => self.targets_announced(Answered::Shares(shares)),
             Outcome::Number(number) => self.announced(Answered::Number(number)),
             Outcome::Costs(costs) => self.announced(Answered::Costs(costs)),
             Outcome::Cards(cards) => self.announced(Answered::Cards(cards)),
@@ -1033,11 +1037,16 @@ impl Engine {
     }
 
     /// Hands the targets chosen to the announcement, with the log note when a boss's side leaves the hero it eyes.
-    fn targets_announced(&mut self, targets: Vec<Target>) -> Result<(), EngineError> {
+    fn targets_announced(&mut self, answered: Answered) -> Result<(), EngineError> {
+        let targets: Vec<Target> = match &answered {
+            Answered::Targets(targets) => targets.clone(),
+            Answered::Shares(shares) => shares.iter().map(|(target, _)| *target).collect(),
+            _ => Vec::new(),
+        };
         let note = self.decision.as_ref().and_then(|decision| {
             crate::spotlight_aim::target_note(&self.state, decision, &targets)
         });
-        self.announced(Answered::Targets(targets))?;
+        self.announced(answered)?;
         if let Some(pending) = self.pending.as_mut() {
             pending.note_aim(note);
         }

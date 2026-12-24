@@ -484,7 +484,7 @@ export function TextFace({
           glyph={noteGlyph(note.label)}
           slot="card-note"
           className={cn(
-            'absolute top-0.5 right-0.5 z-10 bg-primary font-medium text-primary-foreground shadow-sm',
+            'absolute top-0.5 right-0.5 z-10 in-data-[highlight=selected]:right-4.5 bg-primary font-medium text-primary-foreground shadow-sm',
             classes.text,
           )}
         />
@@ -492,7 +492,7 @@ export function TextFace({
         <span
           data-slot="card-note"
           className={cn(
-            'absolute top-0.5 right-0.5 z-10 max-w-[90%] truncate rounded-sm bg-primary px-1 leading-snug font-medium text-primary-foreground shadow-sm',
+            'absolute top-0.5 right-0.5 z-10 in-data-[highlight=selected]:right-4.5 max-w-[80%] truncate rounded-sm bg-primary px-1 leading-snug font-medium text-primary-foreground shadow-sm',
             classes.text,
           )}
         >

@@ -4,10 +4,28 @@ import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { CHOSEN_BUTTON } from '../../ChosenMark'
 import { usePlay } from '@/features/game/gameContext'
-import type { ObjectId, Target } from '@/protocol/generated'
+import type { ObjectId, Target, TargetChoice } from '@/protocol/generated'
 import { useSeatNamer } from '../../names'
 import { CardChoices } from '../CardChoices'
 import { uniqueNames } from '../combatText'
+import { equalCards, equalNames } from '../equalCards'
+import { ShareRow } from '../ShareRow'
+import {
+  givenOf,
+  joins,
+  lethalFor,
+  pressedShare,
+  restGiven,
+  sharedNoun,
+  shareOf,
+  sharesFit,
+  sharesSentence,
+  shareTip,
+  shareWords,
+  spareOf,
+  withShare,
+} from '../shares'
+import type { ShareRule, Shares } from '../shares'
 import { markCards, useCardMarks } from '../marks'
 import { useOwnCardIds } from '../ownCards'
 import { usePrompt } from '../PromptContext'
@@ -28,7 +46,8 @@ import { PlayerFace } from '../PlayerFace'
 import { QuickSelect } from '../QuickSelect'
 import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
-import { answersOnPress, WINDOW_FROM, answersWhenFull } from '../home'
+import { answersOnPress, answersWhenFull, WINDOW_FROM } from '../home'
+import { useDecisionHome } from '../useDecisionHome'
 import { useDrawnCards } from '../drawnCards'
 import { useTargetTips } from '../targetTip'
 import { usePublishDefenders } from '../../combat/defender'
@@ -50,7 +69,9 @@ const NO_IDS: readonly ObjectId[] = []
  * take them back, Undo takes back the last one, and Confirm sends them once there are enough. A spell or an ability
  * can be backed out of with its Undo button or Escape, since nothing is paid yet; a triggered ability cannot, so it has
  * none and waits for a target. With room for several the quick selection buttons (`QuickSelect`) add every legal
- * target, the viewer's own or their teammates', or take all back. With a most for the total mana value the sentence tells the total so far, and a
+ * target, the viewer's own or their teammates', or take all back. Targets that share an amount
+ * (`divide`) take one of it with each press; the share stands on the target, with "dies" where it is lethal, a row each
+ * changes it by number, and one button gives what is left. With a most for the total mana value the sentence tells the total so far, and a
  * target that would go over it is neither marked nor taken.
  */
 export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options }) => {
@@ -59,6 +80,13 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   const seatName = useSeatNamer()
   const me = usePlay((state) => state.seat)
   const { min, max } = options
+  // Targets that share an amount take their shares with the press (`shares.ts`); a single one takes it all.
+  const divide = max > 1 ? (options.divide ?? undefined) : undefined
+  const rule = useMemo<ShareRule>(
+    () => ({ total: divide?.total ?? Number.POSITIVE_INFINITY, min, max }),
+    [divide, min, max],
+  )
+  const noun = divide === undefined ? '' : sharedNoun(divide)
   // One target, or up to one, answers on the press: no Confirm (`answersOnPress`).
   const onPress = answersOnPress(options)
   const triggered = options.triggered === true
@@ -75,9 +103,16 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     [known],
   )
 
-  // Each legal target as its button names it; objects with the same name are numbered.
+  // A target the cost of the same spell or ability takes is marked, and warned of once before it is sent (`costTarget.ts`).
+  const paid = options.paid ?? NO_IDS
+  const badges = useMemo(() => new Map(paid.map((id) => [id, PAYS_COST_BADGE] as const)), [paid])
+  // Each legal target as its button names it; objects with the same name are numbered, equal ones together.
   const labels = useMemo(() => {
-    const names = uniqueNames(objectIds.map((id) => ({ id, name: byId.get(id)?.name ?? 'an object' })))
+    const nameOf = (id: ObjectId): string => byId.get(id)?.name ?? 'an object'
+    const names =
+      divide === undefined
+        ? equalNames(equalCards(objectIds, byId, badges), nameOf)
+        : uniqueNames(objectIds.map((id) => ({ id, name: nameOf(id) })))
     const words = new Map<string, string>()
     for (const target of offered) {
       if ('Player' in target) {
@@ -91,17 +126,54 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       words.set(targetKey(target), object === undefined ? name : objectWords(object, name, seatName))
     }
     return words
-  }, [offered, objectIds, byId, seatName, me])
-  // A target the cost of the same spell or ability takes is marked, and warned of once before it is sent (`costTarget.ts`).
-  const paid = options.paid ?? NO_IDS
-  const badges = useMemo(() => new Map(paid.map((id) => [id, PAYS_COST_BADGE] as const)), [paid])
+  }, [offered, objectIds, byId, seatName, me, divide, badges])
   const paidNotes = useMemo<CardNotes>(
     () => new Map(paid.map((id) => [id, { label: PAYS_COST_BADGE, words: PAYS_COST_BADGE }] as const)),
     [paid],
   )
-  useTargetTips(decisionId, offered, paidNotes)
-  const [pending, setPending] = useState<{ warning: ClashWarning; targets: readonly Target[] } | null>(null)
-  const send = (targets: readonly Target[]): void => {
+  // The targets in the order they were chosen, each with its share (one where nothing is divided), and the choices before.
+  const [picked, setPicked] = useState<Shares>([])
+  const [past, setPast] = useState<readonly Shares[]>([])
+  const change = (next: Shares): void => {
+    setPending(null)
+    if (next === picked) return
+    setPast([...past, picked])
+    setPicked(next)
+  }
+  const notes = useMemo<CardNotes>(() => {
+    if (divide === undefined) return paidNotes
+    const all = new Map(paidNotes)
+    for (const [target, share] of picked) {
+      if (!('Object' in target)) continue
+      const words = shareWords(share, lethalFor(divide, options.legal, target))
+      all.set(target.Object.id, {
+        label: words,
+        words: `${share} ${noun}${words.endsWith('dies') ? ', dies' : ''}`,
+      })
+    }
+    return all
+  }, [divide, paidNotes, picked, options.legal, noun])
+  const say = useMemo(
+    () =>
+      divide === undefined
+        ? undefined
+        : (target: Target) =>
+            shareTip(
+              noun,
+              lethalFor(divide, options.legal, target),
+              shareOf(picked, target),
+              spareOf(picked, rule),
+            ),
+    [divide, noun, options.legal, picked, rule],
+  )
+  useTargetTips(decisionId, offered, notes, say)
+  const [pending, setPending] = useState<{ warning: ClashWarning; targets: Shares } | null>(null)
+  const answerOf = (shares: Shares): TargetChoice =>
+    divide === undefined || shares.length === 0
+      ? { Targets: shares.map(([target]) => target) }
+      : { Shares: shares.map(([target, share]) => [target, share]) }
+  const send = (shares: Shares): void => {
+    const targets = shares.map(([target]) => target)
     const ids = targets.flatMap((target) => ('Object' in target ? [target.Object.id] : []))
     const warning = clashWarning({
       chosen: ids,
@@ -110,8 +182,8 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       objects: (id) => byId.get(id),
       all: ids.length === targets.length && ids.every((id) => paid.includes(id)),
     })
-    if (warning === null) answer({ ChooseTargets: { Targets: [...targets] } })
-    else setPending({ warning, targets })
+    if (warning === null) answer({ ChooseTargets: answerOf(shares) })
+    else setPending({ warning, targets: shares })
   }
   const labelOf = (target: Target): string => labels.get(targetKey(target)) ?? 'a target'
   // Targets on the table are pressed there; only the ones it does not draw (a graveyard, the stack, exile) are pictures here.
@@ -122,7 +194,14 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     [objectIds, drawn],
   )
   // Twins are numbered over every legal object, as the labels are, so a picture and its label agree.
-  const twins = useMemo(() => twinNumbers(objectIds, byId), [objectIds, byId])
+  const twins = useMemo(
+    () =>
+      twinNumbers(
+        divide === undefined ? equalCards(objectIds, byId, badges).map(({ head }) => head) : objectIds,
+        byId,
+      ),
+    [divide, objectIds, byId, badges],
+  )
   const players = useMemo(() => offered.filter((target) => 'Player' in target), [offered])
   const cardLabels = useMemo(
     () =>
@@ -136,42 +215,38 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     [offered, labels],
   )
 
-  // The targets in the order they were chosen.
-  const [chosen, setChosen] = useState<readonly Target[]>([])
-  const has = (target: Target): boolean => chosen.some((picked) => sameTarget(picked, target))
+  const chosen = useMemo(() => picked.map(([target]) => target), [picked])
+  const has = (target: Target): boolean => shareOf(picked, target) > 0
   // With room for one a click on another target changes the choice; with room for several a full choice is closed.
-  const closed = max > 1 && chosen.length >= max
+  const closed = max > 1 && !joins(picked, rule)
   // A most for the total mana value: a target that would take the chosen ones over it cannot be added.
   const total = options.total ?? undefined
   const fits = (target: Target, current: readonly Target[]): boolean =>
     fitsTotal(options.legal, total, current, target)
   const pick = (target: Target): void => {
-    setPending(null)
-    setChosen((current) => {
-      if (current.some((picked) => sameTarget(picked, target))) {
-        return current.filter((picked) => !sameTarget(picked, target))
-      }
-      if (max === 1) return [target]
-      if (!fits(target, current)) return current
-      return current.length < max ? [...current, target] : current
-    })
+    if (divide !== undefined) {
+      if (has(target) || fits(target, chosen)) change(pressedShare(picked, target, rule))
+    } else if (has(target)) change(picked.filter(([other]) => !sameTarget(other, target)))
+    else if (max === 1) change([[target, 1]])
+    else if (fits(target, chosen) && chosen.length < max) change([...picked, [target, 1]])
   }
   // The press of a target answers when it is the only one to choose; otherwise it is added to the choice.
   const choose = (target: Target): void => {
     if (onPress) {
-      send([target])
+      send([[target, 1]])
       return
     }
     pick(target)
-    // The last target of an exact or full number answers while the cast can be taken back (`answersWhenFull`).
-    const next = [...chosen, target]
+    // The last target of an exact or full number answers while the cast can be taken back (`answersWhenFull`); shares
+    // wait for Confirm, since the last of them is often moved.
     if (
+      divide === undefined &&
       !has(target) &&
       !closed &&
       fits(target, chosen) &&
-      answersWhenFull(options, next.length, offered.length)
+      answersWhenFull(options, chosen.length + 1, offered.length)
     )
-      send(next)
+      send([...picked, [target, 1]])
   }
   // A player target is pressed on its pod or tile too, which wear the legal mark and a "Target" tag (`promptBand.css`).
   const playerSeats = useMemo(
@@ -216,35 +291,61 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   }
   useCardMarks(marks, onCard, { toggles: true })
 
-  const sentence = targetsSentence({
-    subject: subjectWords(source?.name, triggered),
-    wording: options.wording ?? '',
-    min,
-    max,
-    chosen: chosen.length,
-  })
+  const subject = subjectWords(source?.name, triggered)
+  const wording = options.wording ?? ''
+  const sentence =
+    divide === undefined
+      ? targetsSentence({ subject, wording, min, max, chosen: chosen.length })
+      : sharesSentence(subject, wording, noun, picked, rule)
   const totalText = totalWords(options.legal, total, chosen)
   const allies = useAllies()
   const quick = quickButtons<Target>({
     legal: offered,
     chosen,
-    max,
+    // Shares are given press by press: there is no whole group to choose.
+    max: divide === undefined ? max : 1,
     same: sameTarget,
     seatOf: (target) =>
       'Player' in target ? target.Player : (byId.get(target.Object.id)?.controller ?? null),
     me,
     allies,
-    breaks: (next) => {
+    fits: (next) => {
       let current = chosen
       for (const target of next.slice(chosen.length)) {
-        if (!fits(target, current)) return 'Together they pass the most total mana value'
+        if (!fits(target, current)) return false
         current = [...current, target]
       }
-      return undefined
+      return true
     },
   })
+  const rest = divide === undefined || givenOf(picked) === rule.total ? picked : restGiven(picked, rule)
+  const shareBadges = useMemo(() => {
+    if (divide === undefined) return badges
+    const all = new Map<ObjectId, string>(badges)
+    for (const [target, share] of picked) {
+      if ('Object' in target)
+        all.set(target.Object.id, shareWords(share, lethalFor(divide, options.legal, target)))
+    }
+    return all
+  }, [divide, badges, picked, options.legal])
   const asked = totalText === '' ? sentence : `${sentence} ${totalText}`
   const text = pending === null ? asked : <CostTargetText warning={pending.warning} />
+
+  // Over the rows of the shares where the panel shows them, else beside Confirm.
+  const { home } = useDecisionHome()
+  const giveRest =
+    divide === undefined || chosen.length === 0 ? null : (
+      <Button
+        size={home === 'panel' ? 'sm' : 'default'}
+        variant="outline"
+        data-slot="give-rest"
+        aria-disabled={rest === picked || undefined}
+        className="aria-disabled:opacity-50 pointer-coarse:h-11"
+        onClick={() => change(rest)}
+      >
+        {chosen.length === 1 ? `Give all ${divide.total}` : 'Split the rest'}
+      </Button>
+    )
 
   return (
     <PromptLayout
@@ -264,7 +365,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             </style>
           )}
           <CardChoices
-            quick={<QuickSelect buttons={quick} onSet={setChosen} />}
+            quick={<QuickSelect row={quick} onSet={(next) => change(next.map((target) => [target, 1]))} />}
             cards={offTable}
             chosen={chosenIds}
             closed={closed}
@@ -272,9 +373,11 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             objects={byId}
             onPress={onCard}
             label="Legal targets"
-            badges={badges}
+            badges={shareBadges}
             twins={twins}
-            rest={quick.length > 0 ? QUICK_ROW_REM : 0}
+            single={max === 1}
+            alone={divide !== undefined}
+            rest={quick.stands ? QUICK_ROW_REM : 0}
             lead={
               players.length === 0 ? undefined : (
                 // The players stand on a line of their own over the cards, so a player never reads as a card.
@@ -288,20 +391,21 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
                     Players
                   </span>
                   {players.map((target) => {
-                    const picked = has(target)
+                    const chosenNow = has(target)
                     return (
                       <Button
                         key={targetKey(target)}
                         size="sm"
                         variant="outline"
-                        aria-pressed={picked}
-                        disabled={(closed || !fits(target, chosen)) && !picked}
+                        aria-pressed={chosenNow}
+                        disabled={(closed || !fits(target, chosen)) && !chosenNow}
                         onClick={() => choose(target)}
-                        className={picked ? CHOSEN_BUTTON : undefined}
+                        className={chosenNow ? CHOSEN_BUTTON : undefined}
                       >
-                        {picked ? <Check aria-hidden="true" strokeWidth={3} /> : null}
+                        {chosenNow ? <Check aria-hidden="true" strokeWidth={3} /> : null}
                         {'Player' in target ? <PlayerFace seat={target.Player} /> : null}
                         {labelOf(target)}
+                        {divide !== undefined && chosenNow ? ` · ${shareOf(picked, target)}` : null}
                       </Button>
                     )
                   })}
@@ -309,7 +413,31 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
               )
             }
           />
-          {chosen.length === 0 ? null : (
+          {home === 'panel' ? giveRest : null}
+          {divide === undefined || chosen.length === 0 ? null : (
+            <ul
+              aria-label="Your targets and their shares"
+              data-slot="chosen-shares"
+              className="grid max-h-64 basis-full gap-1.5 overflow-y-auto"
+            >
+              {picked.map(([target, share]) => {
+                const words = shareWords(share, lethalFor(divide, options.legal, target))
+                return (
+                  <ShareRow
+                    key={targetKey(target)}
+                    target={target}
+                    label={labelOf(target)}
+                    share={share}
+                    min={0}
+                    max={share + spareOf(picked, rule)}
+                    note={words.endsWith('dies') ? 'dies' : undefined}
+                    onChange={(wanted) => change(withShare(picked, target, wanted, rule))}
+                  />
+                )
+              })}
+            </ul>
+          )}
+          {divide !== undefined || chosen.length === 0 ? null : (
             <ul
               aria-label="Your targets"
               data-slot="chosen-targets"
@@ -336,7 +464,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       {pending !== null ? (
         <CostTargetAnswers
           anyway="Target anyway"
-          onAnyway={() => answer({ ChooseTargets: { Targets: [...pending.targets] } })}
+          onAnyway={() => answer({ ChooseTargets: answerOf(pending.targets) })}
           onBack={() => setPending(null)}
         />
       ) : onPress ? (
@@ -356,16 +484,21 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
           <Button
             {...anchor('targets.confirm')}
             className="h-10 px-4"
-            disabled={chosen.length < min}
-            onClick={() => send(chosen)}
+            disabled={divide === undefined ? chosen.length < min : !sharesFit(picked, rule)}
+            onClick={() => send(picked)}
           >
             Confirm targets
           </Button>
+          {home === 'panel' ? null : giveRest}
           <Button
             variant="outline"
             className="h-10 px-4"
-            disabled={chosen.length === 0}
-            onClick={() => setChosen((current) => current.slice(0, -1))}
+            disabled={divide === undefined ? chosen.length === 0 : past.length === 0}
+            onClick={() => {
+              setPicked(divide === undefined ? picked.slice(0, -1) : (past.at(-1) ?? []))
+              setPast(past.slice(0, -1))
+              setPending(null)
+            }}
           >
             Undo
           </Button>

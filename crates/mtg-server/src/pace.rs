@@ -994,6 +994,7 @@ mod tests {
             total: None,
             paid: Box::default(),
             mode: None,
+            divide: None,
         })
     }
 
@@ -1013,6 +1014,7 @@ mod tests {
             total: None,
             paid: Box::default(),
             mode: None,
+            divide: None,
         })
     }
 

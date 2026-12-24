@@ -191,6 +191,26 @@ pub struct TargetOptions {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub mode: Option<(u16, u16)>,
+    /// For a specification whose targets share an amount (CR 601.2d), what is shared: the targets may be answered with
+    /// their shares (`TargetChoice::Shares`), which is then the whole division. `None` for any other.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub divide: Option<Box<SharedAmount>>,
+}
+
+/// An amount the targets of one specification share, each at least one (CR 601.2d).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct SharedAmount {
+    /// The amount; all of it is given out.
+    pub total: u32,
+    /// What is divided in the words of a card ("Divide 3 damage among the targets.").
+    pub text: String,
+    /// The least share that destroys each legal target, in the order of `legal`, with what it is now; `None` for a player
+    /// and one that a share of this size cannot destroy. Empty when no damage is divided.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Option<u32>>>", optional))]
+    pub lethal: Vec<Option<u32>>,
 }
 
 /// A target specification in the words of a card: "target creature you control", "any target".
@@ -236,6 +256,9 @@ impl TargetOptions {
 pub enum TargetChoice {
     /// These targets, each once, between `min` and `max` of them, all among the legal ones.
     Targets(Vec<Target>),
+    /// These targets with the share of each, for a specification that divides an amount (`divide`): the same targets as
+    /// with `Targets`, at least one for each and all of the amount in sum.
+    Shares(Vec<(Target, u32)>),
     /// Back out of the cast or activation (when `can_cancel`).
     Cancel,
     /// Choose no target for a triggered ability, which is then removed instead of going on the stack (when `triggered`).
@@ -631,6 +654,7 @@ pub(crate) fn options_for(
         total,
         paid: Box::default(),
         mode: None,
+        divide: None,
     })
 }
 
@@ -796,12 +820,25 @@ pub(crate) fn answer(
     choice: TargetChoice,
     announcing: bool,
 ) -> Result<Outcome, EngineError> {
-    let targets = match choice {
+    let (targets, shares) = match choice {
         TargetChoice::Cancel if options.can_cancel => return Ok(Outcome::CancelCast),
         TargetChoice::Cancel => return Err(IllegalAnswer::NotOffered("cancel").into()),
         TargetChoice::Remove if options.triggered => return Ok(Outcome::DropTrigger),
         TargetChoice::Remove => return Err(IllegalAnswer::NotOffered("remove").into()),
-        TargetChoice::Targets(targets) => targets,
+        TargetChoice::Targets(targets) => (targets, None),
+        TargetChoice::Shares(shares) if announcing => {
+            let total = options
+                .divide
+                .as_ref()
+                .ok_or(IllegalAnswer::NotOffered("shares"))?
+                .total;
+            check_shares(&shares, total)?;
+            (
+                shares.iter().map(|(target, _)| *target).collect(),
+                Some(shares),
+            )
+        }
+        TargetChoice::Shares(_) => return Err(IllegalAnswer::NotOffered("shares").into()),
     };
     for (at, target) in targets.iter().enumerate() {
         if targets[..at].contains(target) {
@@ -829,6 +866,9 @@ pub(crate) fn answer(
         }
         .into());
     }
+    if let Some(shares) = shares {
+        return Ok(Outcome::Shares(shares));
+    }
     if announcing {
         return Ok(Outcome::Targets(targets));
     }
@@ -836,6 +876,23 @@ pub(crate) fn answer(
         player,
         choice: Choice::Targets(targets),
     }]))
+}
+
+/// Checks that every target gets at least one and the shares add up to the whole amount; no target shares nothing.
+fn check_shares(shares: &[(Target, u32)], total: u32) -> Result<(), IllegalAnswer> {
+    if shares.iter().any(|(_, share)| *share == 0) {
+        return Err(IllegalAnswer::NotOffered("share of nothing"));
+    }
+    let got = shares
+        .iter()
+        .fold(0u32, |sum, (_, share)| sum.saturating_add(*share));
+    if got != total && !shares.is_empty() {
+        return Err(IllegalAnswer::WrongTotal {
+            expected: total,
+            got,
+        });
+    }
+    Ok(())
 }
 
 /// The player each legal target of a `PerPlayer` specification belongs to: the controller of a permanent, the owner of a
@@ -1263,6 +1320,7 @@ mod tests {
             total: None,
             paid: Box::default(),
             mode: None,
+            divide: None,
         }
     }
 

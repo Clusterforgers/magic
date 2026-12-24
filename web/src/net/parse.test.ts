@@ -570,7 +570,13 @@ describe('parseFrame checks the fields of each message', () => {
       cause: { object: 5, name: 'Bear', entered: true },
       run,
     }
-    for (const asking of [{}, { name: 'Brainstorm' }, whole]) {
+    for (const asking of [
+      {},
+      { name: 'Brainstorm' },
+      whole,
+      { as_one: { times: 4 } },
+      { as_one: { times: 2, cards: [3, 4], most_yes: 1 } },
+    ]) {
       const message = { ...samples.Decision, asking }
       expect(parseFrame(wire(message))).toEqual({ ok: true, message })
     }
@@ -586,6 +592,9 @@ describe('parseFrame checks the fields of each message', () => {
       { clause: 'x' },
       { cause: { object: 1 } },
       { run: { id: 1, index: 1 } },
+      { as_one: { cards: [1] } },
+      { as_one: { times: 2, cards: 'x' } },
+      { as_one: { times: 2, most_yes: -1 } },
       { run: { ...run, entries: [{ name: 3 }] } },
     ]) {
       expect(parseFrame(wire({ ...samples.Decision, asking: wrong })).ok, JSON.stringify(wrong)).toBe(false)

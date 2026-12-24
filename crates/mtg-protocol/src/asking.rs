@@ -11,7 +11,7 @@ use mtg_cards::compile::{AskedPlace, asked_clause, mode_line};
 use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{TargetOptions, spec_words};
-use mtg_engine::resolve::{AskedAt, AskedPart, asked_at, stack_rules};
+use mtg_engine::resolve::{AsOne, AskedAt, AskedPart, as_one, asked_at, stack_rules};
 use mtg_engine::state::GameState;
 use mtg_engine::triggers::{effect_words, public_cause};
 use mtg_engine::zones::Zone;
@@ -77,6 +77,11 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub run: Option<RunView>,
+    /// The questions that belong to the one asked and are answered with it (`Answer::AsOne`): the types of several mana
+    /// added at once, or the same choice about each of several cards. Left out for a question that stands alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub as_one: Option<AsOne>,
     /// What the seat answered so far to the spell or ability it is announcing, in order, each with the `n` of
     /// `Answer::Back` that asks it again; left out while there is none and at any other decision. No other seat is
     /// told of a step.
@@ -186,6 +191,7 @@ impl AskingView {
             view.foreign = true;
             view.clause = None;
         }
+        view.as_one = as_one(state, decision);
         Some(view)
     }
 
@@ -271,6 +277,7 @@ impl AskingView {
             cause,
             run: run_of(state, viewer, stack),
             foreign: false,
+            as_one: None,
             steps: Vec::new(),
         })
     }
@@ -628,6 +635,7 @@ mod tests {
             total: None,
             paid: Box::default(),
             mode,
+            divide: None,
         };
         let (start, end) =
             super::marked(text, None, Some(&rules), "Seer", Question::Target(&options))?;

@@ -27,7 +27,8 @@ import { PromptCard } from './PromptCard'
 import type { PromptCardSize } from './PromptCard'
 import { useRestingPreview } from './restingPreview'
 import { usePromptKeys } from './usePromptKeys'
-import { shownTwins, twinFacts, twinNumbers, twinStyle } from './twins'
+import { apartWords, equalCards, pressedOf } from './equalCards'
+import { shownTwins, twinNumbers, twinStyle } from './twins'
 
 /** What the search box and the players' row take of the panel, in px, for the layout to leave room for. */
 const SEARCH_PX = 44
@@ -95,9 +96,13 @@ export interface CardChoicesProps {
   search?: boolean
   /**
    * The number of each card whose name another offered card shares, as the caller's labels number them; by default
-   * counted over `cards` in order (`twinNumbers`).
+   * counted over the groups of equal cards in order (`twinNumbers`).
    */
   twins?: ReadonlyMap<ObjectId, number>
+  /** The choice takes one card: a press on another changes it, and a press on the chosen one takes it back. */
+  single?: boolean
+  /** Every card stands alone, equal or not (targets that each get a share of an amount). */
+  alone?: boolean
 }
 
 /** The card a focused element belongs to, or null. */
@@ -115,10 +120,11 @@ function candidateOf(element: EventTarget | null): ObjectId | null {
  * reaches one card, the arrow keys, Home and End move along the grid, the first ten have number keys, and a long list
  * and a search of a library get a search box over name, type line and rules text (`CardSearchField`). The card under
  * the pointer or focus is large at the side (the table's preview), and so is the last one chosen while none is
- * hovered, which is how a tap on a phone shows its card.
+ * hovered, which is how a tap on a phone shows its card. Equal cards stand once with their count (`equalCards`): a press
+ * takes one more of them until no more can be taken, and the minus at the corner, the minus key or Delete puts one back.
  */
 export function CardChoices({
-  cards,
+  cards: offered,
   chosen,
   closed,
   shut,
@@ -134,7 +140,19 @@ export function CardChoices({
   search = false,
   badges,
   twins,
+  single = false,
+  alone = false,
 }: CardChoicesProps) {
+  // Equal cards stand once with their count; from here on a card of the list is the first of its group.
+  const equal = useMemo(
+    () => (alone ? offered.map((id) => ({ head: id, ids: [id] })) : equalCards(offered, objects, badges)),
+    [alone, offered, objects, badges],
+  )
+  const groupOf = useMemo(() => new Map(equal.map((group) => [group.head, group] as const)), [equal])
+  const cards = useMemo(() => equal.map((group) => group.head), [equal])
+  // What a card wears or has exiled is seldom on offer itself, so its name comes from the table.
+  const table = usePlay((state) => state.objectsById)
+  const apart = useMemo(() => apartWords(equal, objects, (id) => table[id]?.name), [equal, objects, table])
   const total = cards.length
   const fit = useMemo(() => stripCardWidth(total), [total])
   const host = useChoiceOverlay(total)
@@ -164,19 +182,43 @@ export function CardChoices({
   const pick = usePickOnBoard(onBoard)
   const hidden = onBoard && pick?.hidden === true
   // Twins are numbered on their pictures and on the table; the one pointed at or focused is ringed on the table.
-  const numbers = useMemo(
-    () => shownTwins(twins ?? twinNumbers(cards, objects), objects),
-    [twins, cards, objects],
+  const numbers = useMemo(() => {
+    const heads = new Set(cards)
+    const given = twins === undefined ? twinNumbers(cards, objects) : twins
+    return shownTwins(new Map([...given].filter(([id]) => heads.has(id))), objects)
+  }, [twins, cards, objects])
+  // On the table every card of a group wears the group's number.
+  const tableNumbers = useMemo(
+    () =>
+      new Map(
+        [...numbers].flatMap(([head, nth]) =>
+          (groupOf.get(head)?.ids ?? [head]).map((id) => [id, nth] as const),
+        ),
+      ),
+    [numbers, groupOf],
   )
   const [pointed, setPointed] = useState<ObjectId | null>(null)
-  const style = twinStyle(numbers, hidden ? null : pointed)
-  const nameOf = (id: ObjectId): string | undefined => objects.get(id)?.name
+  const style = twinStyle(tableNumbers, hidden ? null : pointed)
+  const takenOf = (id: ObjectId): number =>
+    (groupOf.get(id)?.ids ?? [id]).filter((card) => chosen.includes(card)).length
   const spoken = (id: ObjectId): string => {
-    const base = labels.get(id) ?? 'A card'
-    const object = objects.get(id)
-    if (!numbers.has(id) || object === undefined) return base
-    const facts = twinFacts(object, nameOf)
-    return facts.length === 0 ? base : `${base}, ${facts.join(', ')}`
+    const count = groupOf.get(id)?.ids.length ?? 1
+    const taken = takenOf(id)
+    return [
+      labels.get(id) ?? 'A card',
+      ...(apart.has(id) ? [apart.get(id)] : []),
+      ...(count > 1 ? [taken === 0 ? `${count} of them` : `${taken} of ${count} chosen`] : []),
+    ].join(', ')
+  }
+  const press = (head: ObjectId): void => {
+    const group = groupOf.get(head)
+    const open = (id: ObjectId): boolean => !closed && shut?.has(id) !== true
+    const id = group === undefined ? head : pressedOf(group, chosen, open, single)
+    if (id !== undefined) onPress(id)
+  }
+  const putBack = (head: ObjectId): void => {
+    const last = groupOf.get(head)?.ids.findLast((id) => chosen.includes(id))
+    if (last !== undefined) onPress(last)
   }
   // In the overlay the cards stand in runs by the seat that controls them, so that order is the one keys and Tab follow.
   const room = useOverlayRoom()
@@ -204,7 +246,10 @@ export function CardChoices({
           ),
     [host, room, whole, filtering, lead, onBoard],
   )
-  const hiddenChosen = chosen.filter((id) => !visible.includes(id)).length
+  const hiddenChosen = useMemo(() => {
+    const seen = new Set(visible.flatMap((head) => groupOf.get(head)?.ids ?? [head]))
+    return chosen.filter((id) => !seen.has(id)).length
+  }, [visible, groupOf, chosen])
   // Tab reaches one card of the list (the last one focused, else the first); the arrow keys move along it.
   const [last, setLast] = useState<ObjectId | null>(null)
   const current = last !== null && shown.includes(last) ? last : (shown[0] ?? null)
@@ -230,6 +275,12 @@ export function CardChoices({
   }
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
+    const at = candidateOf(event.target)
+    if (at !== null && (event.key === '-' || event.key === 'Delete') && takenOf(at) > 0) {
+      event.preventDefault()
+      putBack(at)
+      return
+    }
     const buttons = [...event.currentTarget.querySelectorAll<HTMLElement>('button[data-candidate]')]
     const index = buttons.findIndex((card) => card === document.activeElement)
     const to = rovingTarget(event.key, Math.max(index, 0), buttons.length)
@@ -239,7 +290,7 @@ export function CardChoices({
   }
   usePromptKeys(
     keys
-      ? Object.fromEntries(shown.slice(0, 10).map((id, place) => [numberKey(place) ?? '', () => onPress(id)]))
+      ? Object.fromEntries(shown.slice(0, 10).map((id, place) => [numberKey(place) ?? '', () => press(id)]))
       : {},
     keys && !hidden,
   )
@@ -248,6 +299,11 @@ export function CardChoices({
   const size: PromptCardSize = host === null ? tileSizeFor(total) : 'normal'
   const card = (id: ObjectId, place: number) => {
     const key = keys ? numberKey(place) : undefined
+    const count = groupOf.get(id)?.ids.length ?? 1
+    const taken = takenOf(id)
+    const shutAll = (groupOf.get(id)?.ids ?? [id]).every(
+      (card) => shut?.has(card) === true || chosen.includes(card),
+    )
     return (
       <PromptCard
         key={id}
@@ -258,11 +314,15 @@ export function CardChoices({
         size={size}
         overlay={host !== null}
         badge={badges?.get(id)}
-        chosen={chosen.includes(id)}
-        closed={(closed || shut?.has(id) === true) && !chosen.includes(id)}
+        count={count}
+        taken={taken}
+        apart={apart.get(id)}
+        onLess={count > 1 && !single ? () => putBack(id) : undefined}
+        chosen={taken > 0}
+        closed={(closed || shutAll) && taken === 0}
         tabbable={id === current}
         hotkey={key}
-        onPress={onPress}
+        onPress={press}
       />
     )
   }

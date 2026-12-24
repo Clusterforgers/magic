@@ -873,7 +873,8 @@
   & [data-slot='card-row']:not([data-columns]) {
     overflow: visible;
   }
-  & [data-slot='card-row']:not([data-columns]) > [data-candidate] {
+  & [data-slot='card-row']:not([data-columns]) > [data-candidate],
+  & [data-slot='card-row']:not([data-columns]) > [data-slot='card-stack'] > [data-candidate] {
     --card-w: calc((100cqi - 1rem) / 3 - 1px) !important;
   }
 }

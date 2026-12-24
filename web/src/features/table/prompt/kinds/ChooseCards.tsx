@@ -16,7 +16,7 @@ import {
 import { CardChoices } from '../CardChoices'
 import { cardsTotalWords, fitsCardsTotal, overTotal } from '../cardsTotal'
 import { askerWords } from '../choiceText'
-import { uniqueNames } from '../combatText'
+import { equalCards, equalNames } from '../equalCards'
 import { awayOf, inLibrary } from '../lookText'
 import { markCards, useCardMarks, useCardNotes } from '../marks'
 import type { CardNotes } from '../marks'
@@ -64,10 +64,6 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   const known = useObjects(useMemo(() => [options.source, ...from], [options.source, from]))
   const source = known[0]
   const byId = useMemo(() => new Map(from.map((id, place) => [id, known[place + 1]] as const)), [from, known])
-  const labels = useMemo(
-    () => uniqueNames(from.map((id) => ({ id, name: byId.get(id)?.name ?? 'A card' }))),
-    [from, byId],
-  )
 
   const searching = from.length > 0 && from.every((id) => inLibrary(byId.get(id)?.zone))
   const fromSet = useMemo(() => new Set(from), [from])
@@ -100,6 +96,13 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     }
     return shut
   }, [options.one_per_name, options.groups, chosen, from, byId, cardsTotal])
+  // A pick that takes a target of the same spell or ability is warned of once, never refused (`costTarget.ts`).
+  const targeted = options.targeted ?? NONE
+  const badges = useMemo(() => new Map(targeted.map((id) => [id, TARGETED_BADGE] as const)), [targeted])
+  const labels = useMemo(
+    () => equalNames(equalCards(from, byId, badges), (id) => byId.get(id)?.name ?? 'A card'),
+    [from, byId, badges],
+  )
   const [warning, setWarning] = useState<ClashWarning | null>(null)
   const press = (id: ObjectId): void => {
     if (!fromSet.has(id) || sameName.has(id)) return
@@ -134,7 +137,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     seatOf: (id) => byId.get(id)?.controller ?? null,
     me,
     allies,
-    breaks: (next) => (fitsQuick(next) ? undefined : 'Together they break the rule of this choice'),
+    fits: fitsQuick,
   })
   const setQuick = (next: readonly ObjectId[]): void => {
     latest.current = next
@@ -155,9 +158,6 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   const isLegal = (ids: readonly ObjectId[]): boolean =>
     countFits(ids.length, bounds) && fitsCardsTotal(from, cardsTotal, ids)
   const legal = isLegal(chosen)
-  // A pick that takes a target of the same spell or ability is warned of once, never refused (`costTarget.ts`).
-  const targeted = options.targeted ?? NONE
-  const badges = useMemo(() => new Map(targeted.map((id) => [id, TARGETED_BADGE] as const)), [targeted])
   const notes = useMemo<CardNotes>(
     () => new Map(targeted.map((id) => [id, { label: TARGETED_BADGE, words: TARGETED_BADGE }] as const)),
     [targeted],
@@ -203,7 +203,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       choices={
         <>
           <CardChoices
-            quick={<QuickSelect buttons={quick} onSet={setQuick} />}
+            quick={<QuickSelect row={quick} onSet={setQuick} />}
             cards={from}
             chosen={chosen}
             closed={closed}
@@ -213,9 +213,10 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
             onPress={press}
             label="Cards to choose from"
             keys
+            single={hi === 1}
             focusFirst={first}
             search={searching}
-            rest={quick.length > 0 ? QUICK_ROW_REM : 0}
+            rest={quick.stands ? QUICK_ROW_REM : 0}
             badges={badges}
           />
         </>

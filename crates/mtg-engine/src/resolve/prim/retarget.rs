@@ -238,6 +238,7 @@ pub(super) fn ask(
                         total: None,
                         paid: Box::default(),
                         mode: None,
+                        divide: None,
                     }),
                 }));
             }
@@ -358,6 +359,7 @@ pub(super) fn one_to(
                         total: None,
                         paid: Box::default(),
                         mode: None,
+                        divide: None,
                     }),
                 }));
             }

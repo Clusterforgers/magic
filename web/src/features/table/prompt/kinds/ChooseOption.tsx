@@ -15,6 +15,8 @@ import { UndoButton } from '../UndoButton'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 import { useDecisionHome } from '../useDecisionHome'
+import { EachCard } from './EachCard'
+import { ManaMix } from './ManaMix'
 import { inlineOptions } from '../home'
 import { SymbolText } from '../../SymbolText'
 
@@ -22,13 +24,13 @@ import { SymbolText } from '../../SymbolText'
 const FILTER_FROM = 12
 
 /**
- * ChooseOption: one of a short list (a color, a player, a name). Each option is a big button that answers at once,
+ * One of a short list (a color, a player, a name). Each option is a big button that answers at once,
  * numbered 1 to 9 and 0 for the keyboard, and focus starts on the first, the option the response clock takes. A color
  * carries its mana symbol and the viewer's own seat says so. The list scrolls inside the strip when it is long, and a
  * list of more than 12 options (a card name) has a filter field above it that narrows the buttons by their words. A
  * choice made while a spell or ability is announced (the face or the way to cast it) has Undo, and Escape, to back out.
  */
-export const ChooseOptionPrompt: PromptComponent<'ChooseOption'> = ({ options }) => {
+const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
   const { answer } = usePrompt()
   const { home } = useDecisionHome()
   const seatName = useSeatNamer()
@@ -114,5 +116,22 @@ export const ChooseOptionPrompt: PromptComponent<'ChooseOption'> = ({ options })
         <UndoButton zone={source?.zone} onUndo={() => void answer('Undo')} />
       ) : null}
     </PromptLayout>
+  )
+}
+
+/** ChooseOption: one of a list, or, asked as one, the colours of several mana (`ManaMix`) or a choice about each of several cards (`EachCard`). */
+export const ChooseOptionPrompt: PromptComponent<'ChooseOption'> = ({ options }) => {
+  const asOne = usePrompt().asking?.as_one
+  const seatName = useSeatNamer()
+  const me = usePlay((state) => state.seat)
+  if (asOne === undefined) return <OneOption options={options} />
+  if ((asOne.cards?.length ?? 0) === 0) return <ManaMix options={options} asOne={asOne} />
+  return (
+    <EachCard
+      source={options.source}
+      text={options.text ?? ''}
+      asOne={asOne}
+      labels={options.options.map((option) => optionLabel(option, seatName, me))}
+    />
   )
 }

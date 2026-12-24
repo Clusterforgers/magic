@@ -91,6 +91,9 @@ const PROMPTS = [
   'scry',
   'order-cards',
   'divide',
+  'targets-shares',
+  'mana-mix',
+  'each-card',
   'costs',
   'replacement',
 ] as const

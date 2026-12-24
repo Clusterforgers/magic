@@ -14,8 +14,8 @@ use mtg_engine::choose::{
     CardsChoice, CardsOptions, Choice, ChoiceOption, Choices, CostsChoice, CostsOptions,
     DivideChoice, DivideOptions, ModeChoice, ModeOption, ModeOptions, NumberChoice, NumberOptions,
     OptionChoice, OptionOptions, OptionalCost, OrderChoice, OrderOptions, ReplacementCandidate,
-    ReplacementChoice, ReplacementOptions, Target, TargetChoice, TargetOptions, TriggerEntry,
-    TriggersChoice, TriggersOptions, YesNoChoice, YesNoOptions,
+    ReplacementChoice, ReplacementOptions, SharedAmount, Target, TargetChoice, TargetOptions,
+    TriggerEntry, TriggersChoice, TriggersOptions, YesNoChoice, YesNoOptions,
 };
 use mtg_engine::combat::{AttackTarget, DamageTarget};
 use mtg_engine::counters::CountersChanged;
@@ -221,6 +221,11 @@ fn answers() -> Vec<Answer> {
             Target::Object(ObjectRef { id: b, counter: 2 }),
         ])),
         Answer::ChooseTargets(TargetChoice::Targets(Vec::new())),
+        Answer::ChooseTargets(TargetChoice::Shares(vec![(Target::Player(PlayerId(1)), 3)])),
+        Answer::AsOne(vec![
+            Answer::YesNo(YesNoChoice(true)),
+            Answer::ChooseOption(OptionChoice(1)),
+        ]),
         Answer::ChooseTargets(TargetChoice::Cancel),
         Answer::ChooseMode(ModeChoice::Modes(vec![0, 2])),
         Answer::ChooseMode(ModeChoice::Cancel),
@@ -443,6 +448,11 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             total: None,
             paid: Box::default(),
             mode: None,
+            divide: Some(Box::new(SharedAmount {
+                total: 3,
+                text: "Divide 3 damage among the targets.".into(),
+                lethal: vec![None, Some(2)],
+            })),
         }),
         DecisionKind::ChooseMode(ModeOptions {
             source: b,
@@ -2182,6 +2192,7 @@ fn the_new_decisions_and_answers_have_their_documented_wire_shape() {
             total: None,
             paid: Box::default(),
             mode: None,
+            divide: None,
         }),
     };
     assert_eq!(
@@ -2199,6 +2210,17 @@ fn the_new_decisions_and_answers_have_their_documented_wire_shape() {
         (
             Answer::ChooseTargets(TargetChoice::Cancel),
             json!({"ChooseTargets": "Cancel"}),
+        ),
+        (
+            Answer::ChooseTargets(TargetChoice::Shares(vec![(target, 2)])),
+            json!({"ChooseTargets": {"Shares": [[{"Object": {"id": 9, "counter": 2}}, 2]]}}),
+        ),
+        (
+            Answer::AsOne(vec![
+                Answer::YesNo(YesNoChoice(false)),
+                Answer::YesNo(YesNoChoice(true)),
+            ]),
+            json!({"AsOne": [{"YesNo": false}, {"YesNo": true}]}),
         ),
         (
             Answer::ChooseMode(ModeChoice::Modes(vec![0, 2])),

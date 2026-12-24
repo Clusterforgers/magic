@@ -60,6 +60,8 @@ pub(crate) enum Outcome {
     Way(usize),
     /// These are the targets of the next specification of the cast or activation in progress.
     Targets(Vec<Target>),
+    /// These are the targets of the next specification with the share of each of the amount they divide.
+    Shares(Vec<(Target, u32)>),
     /// This is the value of X of the cast or activation in progress.
     Number(u32),
     /// These are the optional costs, by index, of the cast or activation in progress.

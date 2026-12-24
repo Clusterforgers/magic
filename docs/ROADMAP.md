@@ -54,6 +54,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
 - [ ] (fl4) On a phone a question stands once, not in its window and in the bar, and the cast spotlight never lies over a choice (`DecisionWindow` in `PromptLayout.tsx`, `fx/Spotlight.tsx`)
 - [ ] (fl5) The lines for a way to cast and an optional cost name the whole cost ("With kicker {7}{U}{U}"), and a mode that cannot be chosen stands with its reason (`CostsOptions`, `ModeOption`, `announce/`, `ChooseCosts.tsx`, `ChooseMode.tsx`)
+- [ ] (ub1) In a library search the number keys pick the numbered card while the search box is empty, or the numbers wait until the box is left (`ChooseCards.tsx`)
+- [ ] (ub2) When the response clock runs out on several questions asked as one, all of them are answered at once, not one per clock (`as_one`, `response_clock`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 - [ ] (dm1) A rule that lasts with no words of its own ("In effect now") says what it does, not only its card and until when (Fog, Teferi's Protection)
 - [ ] (dm2) The exile dialog groups its cards by the permanent that holds them and by who may play them

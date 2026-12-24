@@ -7,6 +7,7 @@
  */
 import type {
   AnnouncedStep,
+  AsOne,
   AskingView,
   RunEntryView,
   AbilityRef,
@@ -590,6 +591,12 @@ const isRunEntry = (value: unknown): value is RunEntryView =>
   [value.object, value.source].every((id) => id === undefined || isCount(id)) &&
   [value.name, value.text].every((words) => words === undefined || isText(words))
 
+/** A run of questions answered at once: how many, the card of each, and how many can be a yes. */
+const isAsOne = (value: unknown): value is AsOne =>
+  isRecord(value) &&
+  isCount(value.times) &&
+  (value.cards === undefined || isIdList(value.cards)) &&
+  (value.most_yes === undefined || isCount(value.most_yes))
 /** Whether `value` is a target and its share. */
 function isShare(value: unknown): value is [Target, number] {
   return Array.isArray(value) && value.length === 2 && isRecord(value[0]) && isCount(value[1])
@@ -632,7 +639,7 @@ function isAnnouncedStep(value: unknown): value is AnnouncedStep {
 /** What asks a decision: ids are whole numbers, words are text, the clause is a pair, a run has entries. */
 function isAsking(value: unknown): value is AskingView {
   if (!isRecord(value)) return false
-  const { clause, cause, run, steps } = value
+  const { clause, cause, run, steps, as_one } = value
   return (
     [value.stack, value.source, value.ability].every((id) => id === undefined || isCount(id)) &&
     [value.name, value.text].every((words) => words === undefined || isText(words)) &&
@@ -640,7 +647,8 @@ function isAsking(value: unknown): value is AskingView {
     (cause === undefined || (isRecord(cause) && isCount(cause.object) && isText(cause.name))) &&
     (run === undefined ||
       (isRecord(run) && isCount(run.id) && isCount(run.index) && isListOf(run.entries, isRunEntry))) &&
-    (steps === undefined || isListOf(steps, isAnnouncedStep))
+    (steps === undefined || isListOf(steps, isAnnouncedStep)) &&
+    (as_one === undefined || isAsOne(as_one))
   )
 }
 

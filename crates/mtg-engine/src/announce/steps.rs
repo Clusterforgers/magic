@@ -165,6 +165,10 @@ impl Pending {
             (
                 DecisionKind::DivideAmount(_),
                 Answer::DivideAmount(DivideChoice::Division(shares)),
+            )
+            | (
+                DecisionKind::ChooseTargets(_),
+                Answer::ChooseTargets(TargetChoice::Shares(shares)),
             ) => StepChoice::Shares(shares.clone()),
             (DecisionKind::ChooseCards(options), Answer::ChooseCards(CardsChoice(cards))) => {
                 StepChoice::Cards {

@@ -436,6 +436,14 @@ export async function legalTargets(page: Page): Promise<Locator> {
   return page.locator(`${group}, ${board}`)
 }
 
+/** Confirms the first answer for each of several cards, where they are asked as one question. */
+async function answersEach(page: Page): Promise<boolean> {
+  const confirm = page.locator('[data-slot="each-confirm"]')
+  if ((await confirm.count()) === 0) return false
+  await confirm.click()
+  return true
+}
+
 /** Each decision kind's answer; the string says what was done, for the trail. */
 const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   async Mulligan({ player, style, seen }) {
@@ -620,6 +628,9 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
       await pressShown(target)
       // Nor for the last one of a full choice that can be taken back, which answers too.
       if (onPress || (await answeredBy(page, asked))) return `targets ${names.join(', ')}`
+      // Targets with shares: what is left goes to those chosen.
+      const rest = page.locator('[data-slot="give-rest"]')
+      if ((await rest.count()) > 0 && (await rest.isEnabled())) await rest.click()
       if (await confirm.isEnabled()) break
     }
     await confirm.click()
@@ -627,6 +638,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   },
 
   async YesNo({ player }) {
+    if (await answersEach(player.page)) return 'answers for each card'
     // A question only No answers (a payment that cannot be made) disables Yes.
     const yes = prompt(player.page).getByRole('button', { name: 'Yes', exact: true })
     if ((await yes.count()) > 0 && (await yes.isEnabled())) {
@@ -665,6 +677,12 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   },
 
   async ChooseOption({ player }) {
+    if (await answersEach(player.page)) return 'answers for each card'
+    const mana = prompt(player.page).locator('[data-slot="mana-mix"] button')
+    if ((await mana.count()) > 0) {
+      await mana.first().click()
+      return 'takes all of the mana of the first kind'
+    }
     await prompt(player.page).locator('[data-slot="option-list"] button').first().click()
     return 'takes the first option'
   },

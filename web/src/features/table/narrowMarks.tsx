@@ -21,6 +21,7 @@ import {
   Shield,
   ShieldAlert,
   ShieldCheck,
+  Skull,
   Sparkles,
   Swords,
 } from 'lucide-react'
@@ -148,6 +149,8 @@ export function noteGlyph(label: string): Glyph {
   if (life !== null) return { icon: Heart, text: countText(Number(life[1])), words: label }
   const pay = /^Pay (.+)$/.exec(label)
   if (pay !== null) return { icon: Coins, text: short(pay[1] ?? ''), words: label }
+  const share = /^(\d+) · dies$/.exec(label)
+  if (share !== null) return { icon: Skull, text: countText(Number(share[1])), words: label }
   const text = short(label)
   return { icon: text === '' ? Info : null, text, words: label }
 }

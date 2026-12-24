@@ -400,6 +400,8 @@ pub(crate) struct Done {
     /// How many teammates of a team's combined attack paid for their own creatures, in turn order; their payments are
     /// kept in `assist_events` (`attack_tax`).
     pub(crate) party_paid: u8,
+    /// The shares chosen with the targets, each with the specification they are of; the division step takes them.
+    pub(crate) shares: Vec<(usize, Vec<(Target, u32)>)>,
     /// How many target specifications have their division settled.
     pub(crate) divided: usize,
     /// The kind of counter the player picked for the next permanent of a cost that removes a counter of any kind, by
@@ -642,7 +644,7 @@ impl Pending {
             Answered::Way(_) if self.done.asked == Some(Phase::Targets) => Phase::Targets,
             Answered::Way(_) if self.done.asked == Some(Phase::Payment) => Phase::Payment,
             Answered::Way(_) => Phase::Alternative,
-            Answered::Targets(_) => Phase::Targets,
+            Answered::Targets(_) | Answered::Shares(_) => Phase::Targets,
             // A number is asked for X, and for the times a repeatable optional cost is paid, which comes once the
             // costs that are paid once are settled.
             Answered::Number(_)
@@ -705,6 +707,12 @@ impl Pending {
                     self.choices.targets.push(targets);
                 }
             }
+            Answered::Shares(shares) => {
+                self.choices.targets.push(division::shared(&shares));
+                self.done
+                    .shares
+                    .push((self.choices.targets.len() - 1, shares));
+            }
             Answered::Number(times) if wanted == Phase::Optional => {
                 let paid = self
                     .needs
@@ -753,6 +761,8 @@ pub(crate) enum Answered {
     Way(usize),
     /// The targets of the next specification.
     Targets(Vec<Target>),
+    /// The targets of the next specification with the share of each.
+    Shares(Vec<(Target, u32)>),
     /// The value of X.
     Number(u32),
     /// The optional costs paid, by index.

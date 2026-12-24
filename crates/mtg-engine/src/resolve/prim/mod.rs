@@ -63,6 +63,7 @@ mod unattach;
 mod w2d_villainous;
 mod w6e_exchange;
 pub(crate) use continuous::lower;
+pub(super) use repeat_each::left_name;
 
 /// The name under which the first choice of an ability with these steps binds whether it was done ("you may ...", "you
 /// may pay ..."): its first step, past the looks at a library that come before it.

@@ -40,8 +40,8 @@ So the payment is the one step nearly every play has, and it takes two presses (
 | G | The words of an ability or mode are missing: "Activated ability 1", "Mode 2" | `mtg-protocol/src/wording.rs` where the writer has no words |
 | H | The question says less than the card: "Choose 2 cards in your hand", "Choose up to 4 targets", "Choose target permanent" for a spell | `CardsOptions.text`, `TargetOptions.wording` |
 | I | X and the times a cost is paid start at 0 and move by one | `CountedChoice.tsx` |
-| J | Targets, then their shares, are two questions with two Confirms | engine phases Targets and Division |
-| K | A search lists every copy: 25 Forests for Cultivate; the bulk buttons are all disabled | `CardChoices.tsx`, `QuickSelect.tsx` |
+| J | Targets, then their shares, are two questions with two Confirms | engine phases Targets and Division (mended: `TargetOptions.divide`, `TargetChoice::Shares`) |
+| K | A search lists every copy: 25 Forests for Cultivate; the bulk buttons are all disabled | `CardChoices.tsx`, `QuickSelect.tsx` (mended: `equalCards.ts`) |
 | L | An adventure in hand is offered as "Cast prepared", which the server refuses, so Stomp has no working line of its own; a split card names both halves and then asks for the face | `activations.ts` |
 | M | The ability menu has no edges or numbers and covers the pass button and the card's neighbours | `AbilityChooser.tsx` |
 | N | On a phone the same sentence stands in the window and in the bar; the row for X is cut by the answers; the spotlight covers the search | `PromptLayout.tsx`, `CastSpotlight` |

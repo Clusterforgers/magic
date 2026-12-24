@@ -3,6 +3,7 @@ import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { PlayState } from '@/play/store'
 import type {
+  AskingView,
   Answer,
   AutoChoices,
   AutoSkip,
@@ -45,13 +46,13 @@ function onTop(source: number, controller: number, spell = false) {
   }
 }
 
-function mount(kind: DecisionKind, patch: (state: PlayState) => PlayState = (s) => s) {
+function mount(kind: DecisionKind, patch: (state: PlayState) => PlayState = (s) => s, asking?: AskingView) {
   const answer = vi.fn((_answer: Answer) => true)
   const autoSkip = vi.fn((_rule: AutoSkip) => true)
   const table = renderTable({
     fixture,
     session: { answer, autoSkip },
-    state: (state) => ({ ...patch(state), pending: { id: 7, decision: { player: 0, kind } } }),
+    state: (state) => ({ ...patch(state), pending: { id: 7, decision: { player: 0, kind }, asking } }),
   })
   return { ...table, answer, autoSkip }
 }
@@ -71,6 +72,25 @@ describe('always answer', () => {
     })
     expect(answer).toHaveBeenCalledExactlyOnceWith({ YesNo: yes })
     expect(autoSkip.mock.invocationCallOrder[0]).toBeLessThan(must(answer.mock.invocationCallOrder[0]))
+  })
+
+  it.each([
+    [undefined, true],
+    [1, false],
+  ])('of a question about several cards answers each (at most %s yes)', async (most_yes, yes) => {
+    const as_one = { times: 2, cards: [mine, other], ...(most_yes === undefined ? {} : { most_yes }) }
+    const asking = { stack: ABILITY, source: mine, name: nameOf(mine), as_one }
+    const { user, answer, autoSkip } = mount(
+      { YesNo: { source: mine, text: 'Pay 4 life?' } },
+      onTop(mine, 0),
+      asking,
+    )
+    const always = screen.getByRole('button', { name: /^Always answer Yes/ })
+    if (yes) expect(always).toBeEnabled()
+    else expect(always).toBeDisabled()
+    await user.click(yes ? always : screen.getByRole('button', { name: /^Always answer No/ }))
+    expect(autoSkip.mock.calls[0]?.[0]).toMatchObject({ kind: 'Answer', yes })
+    expect(answer).toHaveBeenCalledExactlyOnceWith({ AsOne: [{ YesNo: yes }, { YesNo: yes }] })
   })
 
   it('cannot always say Yes to a payment that cannot be made', () => {

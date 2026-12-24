@@ -1,4 +1,4 @@
-/** Goal: the quick selection buttons of a choice of several objects: "Select all", "Select all owned" (the viewer's) and "Select all allied" (teammates' alone, shown only in a team mode) add their group to the choice so far, "Unselect all" empties it; each is off with a reason when it would pass the most or a rule, or adds nothing; none show for a choice of one; and in the target and card prompts a press chooses what Confirm sends. */
+/** Goal: the quick selection buttons of a choice of several objects: "Select all", "Select all owned" (the viewer's) and "Select all allied" (teammates' alone, shown only in a team mode) add their group to the choice so far, "Unselect all" empties it; only those that can be pressed show, so none that would pass the most or a rule or adds nothing, and no row where no group can be chosen whole; and in the target and card prompts a press chooses what Confirm sends. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Fixture } from '@/features/table/dev/fixture'
@@ -26,7 +26,7 @@ function input(over: Partial<QuickInput<number>> = {}): QuickInput<number> {
 }
 
 const byKind = (over: Partial<QuickInput<number>>, kind: QuickKind) =>
-  quickButtons(input(over)).find((button) => button.kind === kind)
+  quickButtons(input(over)).buttons.find((button) => button.kind === kind)
 
 describe('quickButtons', () => {
   it.each([
@@ -38,35 +38,44 @@ describe('quickButtons', () => {
     ['all', { chosen: [4] }, [4, 1, 2, 3, 5, 6]],
     ['none', { chosen: [4, 1] }, []],
   ] as const)('%s with %o makes %o', (kind, over, next) => {
-    const button = must(byKind(over, kind))
-    expect(button.next).toEqual(next)
-    expect(button.reason).toBeUndefined()
+    expect(must(byKind(over, kind)).next).toEqual(next)
   })
 
   it.each([
-    ['all', { max: 5 }, 'Only 5 can be chosen'],
-    ['owned', { max: 3, chosen: [3, 4] }, 'Only 3 can be chosen'],
-    ['allied', { allies: [2], chosen: [5, 6] }, 'All of them are chosen'],
-    ['none', {}, 'Nothing is chosen'],
-    ['all', { breaks: () => 'Too much power' }, 'Too much power'],
-  ] as const)('%s with %o is off: %s', (kind, over, reason) => {
-    expect(must(byKind(over, kind)).reason).toBe(reason)
+    ['all', { max: 5 }],
+    ['owned', { max: 3, chosen: [3, 4] }],
+    ['allied', { allies: [2], chosen: [5, 6] }],
+    ['none', {}],
+    ['all', { fits: (next: readonly number[]) => next.length < 6 }],
+    ['owned', { legal: [1, 2], max: 2 }],
+    ['owned', { legal: [1, 3, 4], max: 3 }],
+  ] as const)('leaves out %s with %o, which can not be pressed or says nothing new', (kind, over) => {
+    expect(byKind(over, kind)).toBeUndefined()
   })
 
   it.each([
     ['a choice of one', { max: 1 }],
     ['a single legal choice', { legal: [1] }],
-  ])('draws none for %s', (_, over) => {
-    expect(quickButtons(input(over))).toEqual([])
+    ['a choice that holds no group whole', { max: 1, chosen: [1] }],
+    ['a rule no group keeps', { fits: () => false, chosen: [1] }],
+  ])('has no row for %s', (_, over) => {
+    expect(quickButtons(input(over))).toEqual({ stands: false, buttons: [] })
+  })
+
+  it('keeps its row while the choice changes, once a group fits', () => {
+    expect(quickButtons(input({ max: 2, chosen: [3, 4] }))).toEqual({
+      stands: true,
+      buttons: [{ kind: 'none', label: 'Unselect all', next: [] }],
+    })
   })
 
   it('shows allied only in a team mode, and never for the viewer', () => {
     const kinds = (over: Partial<QuickInput<number>>) =>
-      quickButtons(input(over)).map((button) => button.kind)
-    expect(kinds({})).toEqual(['all', 'owned', 'none'])
-    expect(kinds({ allies: [2] })).toEqual(['all', 'owned', 'allied', 'none'])
-    expect(kinds({ allies: [0] })).toEqual(['all', 'owned', 'none'])
-    expect(kinds({ me: 3 })).toEqual(['all', 'none'])
+      quickButtons(input(over)).buttons.map((button) => button.kind)
+    expect(kinds({})).toEqual(['all', 'owned'])
+    expect(kinds({ allies: [2] })).toEqual(['all', 'owned', 'allied'])
+    expect(kinds({ allies: [0] })).toEqual(['all', 'owned'])
+    expect(kinds({ me: 3 })).toEqual(['all'])
   })
 })
 
@@ -114,23 +123,23 @@ describe('in the target prompt', () => {
   })
 
   it('selects all, and Unselect all takes everything back', async () => {
-    const { press, user, confirm, own, foe, ally } = mountTargets(TEAMS, 6)
+    const { quick, press, user, confirm, own, foe, ally } = mountTargets(TEAMS, 6)
     await user.click(press('Select all'))
-    expect(press('Select all')).toHaveAttribute('aria-disabled', 'true')
+    expect(within(quick()).queryByRole('button', { name: 'Select all' })).toBeNull()
+    expect(press('Unselect all')).toHaveFocus()
     await user.click(press('Unselect all'))
-    expect(press('Unselect all')).toHaveAttribute('aria-disabled', 'true')
+    expect(within(quick()).queryByRole('button', { name: 'Unselect all' })).toBeNull()
     await user.click(press('Select all'))
     expect(await confirm()).toEqual(sent([...own, ...foe, ...ally]))
   })
 
-  it('keeps "Select all" off with its reason when all pass the most', async () => {
-    const { press, user, answer } = mountTargets(TEAMS, 4)
-    const all = press('Select all')
-    expect(all).toHaveAttribute('aria-disabled', 'true')
-    expect(all).toHaveAccessibleDescription('Only 4 can be chosen')
-    await user.click(all)
-    await user.click(screen.getByRole('button', { name: 'Confirm targets' }))
-    expect(answer.mock.calls[0]?.[0]).toEqual(sent([]))
+  it('has no "Select all" when all pass the most', () => {
+    const { quick } = mountTargets(TEAMS, 4)
+    expect(
+      within(quick())
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Select all owned', 'Select all allied'])
   })
 
   it('has no allied button outside a team mode', () => {
@@ -140,7 +149,7 @@ describe('in the target prompt', () => {
       within(quick())
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual(['Select all', 'Select all owned', 'Unselect all'])
+    ).toEqual(['Select all', 'Select all owned'])
   })
 
   it('draws no quick buttons for a choice of one', () => {

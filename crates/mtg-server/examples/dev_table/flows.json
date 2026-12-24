@@ -2692,5 +2692,95 @@
    ],
    "step": "End"
   }
+ },
+ {
+  "id": "culling-ritual",
+  "play": "4 or more mana in black and green at once",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*3",
+      "Forest*3"
+     ],
+     "hand": [
+      "Culling Ritual"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Sol Ring",
+      "Elvish Mystic",
+      "Llanowar Elves",
+      "Grizzly Bears",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "sylvan-library",
+  "play": "Draw step: two more cards, then 4 life or back on top for each of two",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*3",
+      "Sylvan Library"
+     ],
+     "hand": [
+      "Lightning Bolt",
+      "Counterspell"
+     ],
+     "library": [
+      "Serra Angel",
+      "Ponder",
+      "Grizzly Bears",
+      "Opt",
+      "Forest*8"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Plains*3"
+     ]
+    }
+   ],
+   "step": "Upkeep"
+  }
+ },
+ {
+  "id": "equal-sacrifice",
+  "play": "Sacrifice a creature: equal tokens stand once",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*3",
+      "Mountain*2",
+      "Grizzly Bears*4",
+      "Llanowar Elves*2",
+      "Serra Angel"
+     ],
+     "hand": [
+      "Village Rites"
+     ],
+     "library": [
+      "Forest*8"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
  }
 ]
