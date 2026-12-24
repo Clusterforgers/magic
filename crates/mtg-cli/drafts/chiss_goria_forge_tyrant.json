@@ -26,6 +26,17 @@
                   },
                   "duration": "UntilEndOfTurn"
                 }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "NextSpell": {
+                      "what": [{ "SameCard": { "Bound": "exiled" } }, { "Type": "Artifact" }],
+                      "benefit": { "Keyword": { "Affinity": [{ "Type": "Artifact" }] } }
+                    }
+                  },
+                  "duration": "UntilEndOfTurn"
+                }
               }
             ]
           }

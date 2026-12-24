@@ -14,7 +14,8 @@
               "MayCast": {
                 "what": [{ "Type": "Artifact" }],
                 "from": "Graveyard",
-                "additional": [{ "PayLife": 3 }]
+                "additional": [{ "PayLife": 3 }],
+                "riders": [{ "EntersWithCounter": { "Other": "finality" } }]
               }
             }
           }

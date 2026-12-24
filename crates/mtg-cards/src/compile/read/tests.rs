@@ -1268,6 +1268,9 @@ mod r379_writers;
 mod r11w;
 // e10c
 mod cl6_shared_steps;
+mod clread11_fights;
+mod clread11_stands_for;
+mod clread11_steps;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;

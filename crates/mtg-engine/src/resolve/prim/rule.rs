@@ -329,12 +329,19 @@ pub(super) fn fix(scope: &Scope<'_>, value: &mut Value) -> bool {
                 && let Some(named) = fields.get("SameCard")
                 && let Ok(named) = serde_json::from_value::<mtg_cards::refs::Ref>(named.clone())
                 && !matches!(named, mtg_cards::refs::Ref::R111Object(_))
-                && let Ok([object]) = scope.objects(&named).as_deref()
+                && let Ok(objects) = scope.objects(&named)
+                && !objects.is_empty()
             {
-                fields.insert(
-                    "SameCard".to_owned(),
-                    serde_json::json!({ "R111Object": object.id }),
-                );
+                let mut each: Vec<Value> = objects
+                    .iter()
+                    .map(|object| serde_json::json!({"SameCard": {"R111Object": object.id}}))
+                    .collect();
+                // "An artifact spell from among them ... it has affinity": any one of the objects the name holds.
+                *value = if each.len() == 1 {
+                    each.remove(0)
+                } else {
+                    serde_json::json!({ "AnyOf": each })
+                };
                 return true;
             }
             let mut any = false;

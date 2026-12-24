@@ -20,11 +20,7 @@
                       "combat": true
                     }
                   },
-                  "by": {
-                    "Instead": [
-                      { "DealDamage": { "source": "Dealer", "to": "This", "amount": "Triggering" } }
-                    ]
-                  },
+                  "by": { "Redirect": { "to": "This" } },
                   "duration": "UntilEndOfTurn"
                 }
               }

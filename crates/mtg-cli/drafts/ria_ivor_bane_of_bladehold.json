@@ -23,7 +23,7 @@
                     }
                   },
                   "by": {
-                    "InsteadNext": [
+                    "PreventNextAnd": [
                       {
                         "CreateToken": {
                           "token": {

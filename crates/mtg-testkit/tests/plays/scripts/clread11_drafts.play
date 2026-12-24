@@ -1,0 +1,307 @@
+=== hone counters give the equipped creature power, and go with the Equipment
+players 2
+at 5 0 Main1
+bf 0 Dwalin, Weaponmaster; Hill Giant; Bonesplitter !a0.1; Forest*3; Mountain*3
+do
+pt Hill Giant 5/3
+until Att
+attack Dwalin, Weaponmaster>1
+settle
+on Bonesplitter hone 1
+pt Hill Giant 6/3
+until Main2
+act Bonesplitter > Dwalin, Weaponmaster
+settle
+pt Hill Giant 3/3
+=== Sting comes with a hone counter for each creature of the opponent
+players 2
+at 5 0 Main1
+bf 0 Hill Giant; Plains*2
+bf 1 Grizzly Bears; Grizzly Bears
+hand 0 Sting, Bilbo's Sword
+do
+cast Sting, Bilbo's Sword
+settle
+target p1 | Hill Giant
+settle
+on Sting, Bilbo's Sword hone 2
+pt Hill Giant 5/3
+=== a permanent card put into the graveyard takes a counter, a sorcery none
+players 2
+bf 0 Moonshadow !m6; Mountain*3
+hand 0 Shock; Mind Stone; Tormenting Voice
+do
+cast Shock > p1
+settle
+on Moonshadow -1/-1 6
+cast Tormenting Voice
+settle
+on Moonshadow -1/-1 5
+=== Grolnok exiles only permanent cards from the library
+players 2
+at 5 0 Main1
+bf 0 Grolnok, the Omnivore
+lib 0 Shock; Grizzly Bears; Forest; Island*4
+do
+until Att
+attack Grolnok, the Omnivore>1
+settle
+zone gy 0 Shock
+zone exile Grizzly Bears; Forest
+=== two mana or three energy reconfigure
+players 2
+bf 0 Razorfield Ripper; Grizzly Bears; Island*5
+hand 0 Hightide Hermit
+do
+act Razorfield Ripper > Grizzly Bears
+=== energy pays to reconfigure
+players 2
+bf 0 Razorfield Ripper; Grizzly Bears; Island*5
+hand 0 Hightide Hermit
+do
+cast Hightide Hermit
+settle
+counters 0 energy 4
+act Razorfield Ripper > Grizzly Bears
+settle
+counters 0 energy 1
+attached Razorfield Ripper to Grizzly Bears
+=== neither mana nor energy: no reconfigure
+players 2
+bf 0 Razorfield Ripper; Grizzly Bears; Island
+do
+cannot Razorfield Ripper
+=== an artifact spell exiled by Chiss-Goria costs less for each artifact, a creature is not cast
+players 2
+at 5 0 Main1
+bf 0 Chiss-Goria, Forge Tyrant; Ornithopter*4; Island*3
+lib 0 Shock; Hill Giant; Meteor Golem; Mind Stone; Grizzly Bears; Forest*4
+do
+until Att
+attack Chiss-Goria, Forge Tyrant>1
+settle
+until Main2
+cannot exile:Hill Giant
+cast exile:Meteor Golem
+taps 0 3
+settle
+cannot exile:Mind Stone
+=== the card cast by paying life for Noctis enters with a finality counter
+players 2
+bf 0 Noctis, Prince of Lucis; Island*2
+gy 0 Ornithopter; Hill Giant
+do
+cannot gy:Hill Giant
+cast gy:Ornithopter
+settle
+life 0 17
+on Ornithopter finality 1
+=== the creature the Shuttle takes attacks that player
+players 3
+at 7 0 Main1
+bf 0 Midnight Crusader Shuttle; Grizzly Bears
+bf 1 Hill Giant
+do
+act Midnight Crusader Shuttle
+settle
+until Att
+attack Midnight Crusader Shuttle>1
+settle
+opt 1
+settle
+count 0 Hill Giant 1
+tapped Hill Giant
+attacking Hill Giant>1
+=== Thorin hurts nothing where nothing became attached
+players 2
+bf 0 Mountain*4; Bonesplitter; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Thorin, Mountain-king
+do
+cast Thorin, Mountain-king
+resolve
+target - | Grizzly Bears
+settle
+stack 0
+damaged Hill Giant 0
+=== Thorin's creature strikes once an Equipment became attached
+players 2
+bf 0 Mountain*4; Bonesplitter; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Thorin, Mountain-king
+do
+cast Thorin, Mountain-king
+resolve
+target Bonesplitter | Grizzly Bears
+resolve
+target Hill Giant
+settle
+attached Bonesplitter to Grizzly Bears
+zone gy 1 Hill Giant
+=== a spell Urianger lets you cast from exile costs two less
+players 2
+at 5 0 Main1
+bf 0 Urianger Augurelt; Island; Mountain
+lib 0 Hill Giant; Forest*3
+do
+act Urianger Augurelt#1
+resolve
+y
+settle
+until 9.Main1
+cannot exile:Hill Giant
+act Urianger Augurelt#2
+settle
+cast exile:Hill Giant
+settle
+taps 0 2
+life 0 22
+count 0 Hill Giant 1
+=== a card from the hand costs as much as ever beside Urianger
+players 2
+at 5 0 Main1
+bf 0 Urianger Augurelt; Island; Mountain
+hand 0 Hill Giant
+do
+act Urianger Augurelt#2
+settle
+cannot Hill Giant
+=== exactly two creatures: with one Spry and Mighty does nothing
+players 2
+bf 0 Hill Giant; Forest*5
+lib 0 Island*9
+hand 0 Spry and Mighty
+do
+cast Spry and Mighty
+settle
+pt Hill Giant 3/3
+size hand 0 0
+=== exactly two creatures: the difference between their powers
+players 2
+bf 0 Hill Giant; Colossal Dreadmaw; Forest*5
+lib 0 Island*9
+hand 0 Spry and Mighty
+do
+cast Spry and Mighty
+settle
+pt Hill Giant 6/6
+pt Colossal Dreadmaw 9/9
+size hand 0 3
+=== the name chosen as the Hamlet enters binds its other abilities
+players 2
+bf 0 Forest*3
+bf 1 Ash Barrens
+hand 0 Petrified Hamlet; Ash Barrens
+do
+can Ash Barrens
+land Petrified Hamlet
+settle
+name Ash Barrens
+settle
+cannot Ash Barrens
+=== the merchant goes to the bottom of the library and you shuffle
+players 2
+bf 0 Forest*4
+lib 0 Plains*5
+hand 0 Unlucky Cabbage Merchant
+do
+cast Unlucky Cabbage Merchant
+settle
+act Food
+resolve
+y
+cards Plains
+settle
+count 0 Unlucky Cabbage Merchant 0
+count 0 Plains 1
+size lib 0 5
+event LibraryShuffled
+=== a player to choose may be a teammate
+players 4
+teams two_headed_giant
+at 1 0 Untap
+bf 0 Discerning Financier; Plains*3
+bf 2 Forest*4
+lib 0 Plains*5
+do
+until Upkeep
+settle
+count 0 Treasure 1
+act Discerning Financier > Treasure
+settle
+opt 0
+settle
+count 1 Treasure 1
+size hand 0 1
+=== Last Night Together: only the chosen creatures attack again
+players 2
+bf 0 Hill Giant; Colossal Dreadmaw; Grizzly Bears; Forest*4; Mountain*4
+hand 0 Last Night Together
+do
+cast Last Night Together > Hill Giant; Colossal Dreadmaw
+settle
+until Att
+refuse attack Grizzly Bears>1
+attack Hill Giant>1; Colossal Dreadmaw>1
+settle
+until EndC
+life 1 7
+until Att
+attack Grizzly Bears>1
+settle
+until Main2
+life 1 5
+=== Mavinda: eight more for a spell that targets no creature of yours
+players 2
+bf 0 Mavinda, Students' Advocate; Mountain*3
+gy 0 Shock
+do
+act Mavinda, Students' Advocate > gy:Shock
+settle
+refuse cast gy:Shock > p1
+=== Mavinda: a spell on your own creature costs what it costs
+players 2
+bf 0 Mavinda, Students' Advocate; Forest
+gy 0 Giant Growth
+do
+act Mavinda, Students' Advocate > gy:Giant Growth
+settle
+cast gy:Giant Growth > Mavinda, Students' Advocate
+settle
+taps 0 1
+zone exile Giant Growth
+=== the card a permission targets may be cast, and only that card
+players 2
+at 5 0 Main1
+bf 0 Silas Renn, Seeker Adept
+gy 0 Ornithopter; Mind Stone
+do
+until Att
+attack Silas Renn, Seeker Adept>1
+until Dmg
+target gy:Ornithopter
+settle
+until Main2
+cannot gy:Mind Stone
+cast gy:Ornithopter
+settle
+count 0 Ornithopter 1
+=== a targeted card in exile is cast for nothing and goes to the bottom
+players 2
+at 5 0 Main1
+bf 0 Quintorius, Loremaster; Mountain; Plains*2
+gy 0 Shock
+lib 0 Forest*5
+do
+until End
+settle
+target gy:Shock
+settle
+count 0 Spirit 1
+until 9.Main1
+act Quintorius, Loremaster > exile:Shock
+settle
+cast exile:Shock > p1
+settle
+life 1 18
+zone gy 0 -

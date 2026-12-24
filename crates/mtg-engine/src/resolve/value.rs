@@ -2397,6 +2397,12 @@ impl<'a> Scope<'a> {
         if !now {
             return Ok(false);
         }
+        // The cost of a cast is worked out while the card may still be in exile: it leaves with the cast.
+        if self.casting.is_some_and(|(spell, _)| spell == reference.id)
+            && self.exiled_with(named, reference)?
+        {
+            return Ok(true);
+        }
         Ok(self.objects(named)?.into_iter().any(|source| {
             crate::memory::p170_held_before(
                 self.state,

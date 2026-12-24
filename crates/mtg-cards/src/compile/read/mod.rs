@@ -70,6 +70,8 @@ mod choices;
 mod class;
 mod cle_died;
 mod cle_wholes;
+mod clread11_fights;
+mod clread11_stands_for;
 mod clread5_enters_as;
 mod clw_choose;
 mod clw_clauses;

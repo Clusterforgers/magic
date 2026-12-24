@@ -11,7 +11,8 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
-              { "ChooseValue": { "kind": { "CardName": [{ "Type": "Land" }] }, "as": "name" } }
+              { "ChooseValue": { "kind": { "CardName": [{ "Type": "Land" }] }, "as": "name" } },
+              { "R111KeepChosen": "name" }
             ]
           }
         },

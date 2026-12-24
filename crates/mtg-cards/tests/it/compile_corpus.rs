@@ -14,8 +14,10 @@ use mtg_cards::compile::{
     escalate_reads, forecast_lines, own_names, r304b_triple_texts, reinforce_line,
     same_written_text, static_pair_texts, written_variants,
 };
+use mtg_cards::cost::CostItem;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::load::Library;
+use mtg_cards::refs::Pred;
 use mtg_cards::support::PrintedCard;
 
 use common::{ADDING, Corpus, UPDATE, printed};
@@ -560,6 +562,28 @@ fn revealed_line(listed: &[(usize, &Ability)], face: usize, line: &str) -> bool 
     })
 }
 
+/// "f a Dragon was beheld", with the type the face's own additional cost beholds.
+fn beheld_words(listed: &[(usize, &Ability)], face: usize) -> Option<String> {
+    listed.iter().find_map(|(of, ability)| {
+        let Ability::AdditionalCost { cost, .. } = ability else {
+            return None;
+        };
+        let [CostItem::Behold { filter, .. }] = cost.0.as_slice() else {
+            return None;
+        };
+        let [Pred::Subtype(kind)] = filter.0.as_slice() else {
+            return None;
+        };
+        let kind = &kind.0;
+        let article = if kind.starts_with(['A', 'E', 'I', 'O', 'U']) {
+            "an"
+        } else {
+            "a"
+        };
+        (*of == face).then(|| format!("f {article} {kind} was beheld"))
+    })
+}
+
 /// How many abilities of the hand-written card the renderer writes, and each one not written as a clause of the card.
 #[allow(clippy::too_many_lines)]
 fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usize, Vec<String>) {
@@ -670,7 +694,7 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
             _ if is_draft_rule(ability) => &[ClauseKind::Static, ClauseKind::Spell],
             // "X can't be 0." of an instant or sorcery is a spell line (Ertai's Meddling).
             Ability::AdditionalCost { cost, .. }
-                if matches!(cost.0.as_slice(), [mtg_cards::cost::CostItem::XAtLeast(_)]) =>
+                if matches!(cost.0.as_slice(), [CostItem::XAtLeast(_)]) =>
             {
                 &[ClauseKind::Static, ClauseKind::Spell]
             }
@@ -766,19 +790,21 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
             }
         }
         // The checker reads "if evidence was collected" and "if a Dragon was beheld" as the paid additional cost of the face, as written.
+        let beheld = beheld_words(&listed, face);
         let paid: Vec<String> = wanted
             .iter()
             .filter(|text| {
-                text.contains("f evidence was collected") || text.contains("f a Dragon was beheld")
+                text.contains("f evidence was collected")
+                    || beheld.as_ref().is_some_and(|words| text.contains(words))
             })
             .map(|text| {
+                let text = beheld.as_ref().map_or_else(
+                    || text.clone(),
+                    |words| text.replace(words, "f this spell's additional cost was paid"),
+                );
                 text.replace("If evidence was", "If this spell's additional cost was")
                     .replace("if evidence was", "if this spell's additional cost was")
                     .replace("additional cost was collected", "additional cost was paid")
-                    .replace(
-                        "f a Dragon was beheld",
-                        "f this spell's additional cost was paid",
-                    )
             })
             .collect();
         wanted.extend(paid);

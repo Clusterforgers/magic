@@ -30,7 +30,7 @@
             "targets": [{ "what": { "Object": [{ "ControlledBy": "You" }] } }],
             "effects": [
               { "Draw": {} },
-              { "Choose": { "from": "Opponents", "as": "player" } },
+              { "Choose": { "from": "OtherPlayers", "as": "player" } },
               {
                 "May": {
                   "who": { "Bound": "player" },

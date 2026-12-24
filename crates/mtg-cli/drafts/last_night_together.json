@@ -26,7 +26,16 @@
                   "duration": "UntilEndOfTurn"
                 }
               },
-              { "AddPhase": { "phases": ["Combat"] } }
+              { "AddPhase": { "phases": ["Combat"] } },
+              {
+                "Continuous": {
+                  "affected": {
+                    "Each": [{ "Type": "Creature" }, { "Not": { "Is": { "Target": 0 } } }]
+                  },
+                  "mods": ["CantAttack"],
+                  "duration": { "R109ThatCombat": 0 }
+                }
+              }
             ]
           }
         }

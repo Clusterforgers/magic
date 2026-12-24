@@ -404,7 +404,7 @@ pub enum Pred {
     ExiledWith(Ref),
     /// Is a card that left exile with its latest zone change while it was a card exiled by one of the permanents the
     /// reference names: a spell cast or a land played from among the cards exiled with it ("whenever a player plays a
-    /// card exiled with ~").
+    /// card exiled with ~"). As the cost of a cast is worked out, the card being cast counts while still in exile.
     P170LeftExileWith(Ref),
     /// Is a card in exile that the player a cast permission or a look is worked out for exiled with one of the permanents the
     /// reference names (CR 607.2a), as its `exiled` memory kept for that player holds it (`Effect::Remember` with `per`): "cards

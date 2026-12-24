@@ -24,6 +24,8 @@ use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::{Duration, Modification as Wanted};
 use mtg_cards::refs::{Pred, Ref, Selector as Named, ZoneKind};
+use mtg_cards::value::CounterKind;
+use mtg_core::card::Subtype;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use crate::abilities::{AbilityRef, AbilitySource, Grant};
@@ -1234,7 +1236,9 @@ fn compute_with(state: &GameState, registered: &[&ContinuousEffect]) -> Layers {
             .iter()
             .filter_map(|id| state.object(*id)?.permanent())
             .any(|permanent| {
-                power_toughness_from_counters(permanent) != (0, 0) || has_keyword_counter(permanent)
+                power_toughness_from_counters(permanent) != (0, 0)
+                    || has_keyword_counter(permanent)
+                    || hone_counters(permanent) > 0
             });
     let suspected_in_play = state.possible.suspected
         && state
@@ -1401,6 +1405,31 @@ impl<'a> Pass<'a> {
                 .toughness
                 .map(|base| base.saturating_add(toughness));
         }
+        for (host, honed) in self.honed() {
+            if let Some(held) = self.held.get_mut(&host) {
+                held.chars.power = held.chars.power.map(|base| base.saturating_add(honed));
+            }
+        }
+    }
+
+    /// The power the hone counters of each Equipment grant the creature it is attached to: each counter +1/+0, whatever put
+    /// it there and whatever became of the Equipment's own abilities.
+    fn honed(&self) -> Vec<(ObjectId, i32)> {
+        self.held
+            .iter()
+            .filter_map(|(id, held)| {
+                let object = self.state.object(*id)?;
+                let permanent = object.permanent()?;
+                let honed = hone_counters(permanent);
+                let equipment = honed > 0
+                    && held
+                        .chars
+                        .has_subtype(&object.card().subtypes, &Subtype("Equipment".to_owned()));
+                let host = permanent.attached_to().filter(|_| equipment)?;
+                (self.state.object(host.id)?.reference() == host)
+                    .then(|| (host.id, i32::try_from(honed).unwrap_or(i32::MAX)))
+            })
+            .collect()
     }
 
     /// Puts the waiting effects in the order they apply in when nothing depends on anything, and finds out what each
@@ -2024,6 +2053,20 @@ fn has_keyword_counter(permanent: &PermanentState) -> bool {
     permanent
         .counters()
         .any(|(kind, _)| kind.keyword().is_some())
+}
+
+/// Whether a counter is a hone counter.
+pub(crate) fn is_hone(kind: &CounterKind) -> bool {
+    matches!(kind, CounterKind::Other(name) if name == "hone")
+}
+
+/// The hone counters on a permanent: on an Equipment each grants +1/+0 to the equipped creature.
+fn hone_counters(permanent: &PermanentState) -> u32 {
+    permanent
+        .counters()
+        .filter(|(kind, _)| is_hone(kind))
+        .map(|(_, count)| count)
+        .sum()
 }
 
 /// What the counters on a permanent add to its power and to its toughness, summed over every kind that carries numbers

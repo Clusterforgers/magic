@@ -24,9 +24,9 @@ pub struct CountersChanged {
 }
 
 /// Whether counters of this kind change the characteristics of the permanent that holds them: the power and toughness
-/// (CR 613.4c) or the keywords (CR 122.1b).
+/// (CR 613.4c), the keywords (CR 122.1b), or the power of the creature a honed Equipment is attached to.
 pub(crate) fn changes_characteristics(kind: &CounterKind) -> bool {
-    kind.power_toughness() != (0, 0) || kind.keyword().is_some()
+    kind.power_toughness() != (0, 0) || kind.keyword().is_some() || crate::layers::is_hone(kind)
 }
 
 /// Folds the event. Only a permanent on the battlefield, the very object that was named (CR 400.7), and a player who is
