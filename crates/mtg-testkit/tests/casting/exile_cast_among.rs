@@ -1,11 +1,11 @@
-//! Goal: Etali, Primal Storm exiles the top card of every library and its controller may cast any number of the exiled spells for free in the order they choose (CR 608.2g), at tables of two to four seats: with two or more castable cards the caster picks the next one or none, a single card left is asked yes or no, a land is never offered and stays in exile, the cards not cast stay in exile, the spells go on the stack in the order cast, and a spell with X is cast with X 0.
+//! Goal: Etali, Primal Storm exiles the top card of every library and its controller may cast any number of the exiled spells for free in the order they choose (CR 608.2g), at tables of two to four seats: with two or more castable cards the caster picks the next one or none, a single card left is offered in the same way, a land is never offered and stays in exile, the cards not cast stay in exile, the spells go on the stack in the order cast, and a spell with X is cast with X 0.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_engine::Event;
-use mtg_engine::choose::{CardsChoice, YesNoChoice};
+use mtg_engine::choose::CardsChoice;
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -26,8 +26,8 @@ fn top(spec: &str) -> Arc<CardDefinition> {
 }
 
 /// Etali attacks seat 1 and its controller casts `cast`, in that order: each pick takes the first of them not cast yet
-/// among the cards offered (none when there is none), and a single card is cast when it is one of them. Returns the game,
-/// the questions asked ("pick Alpha/Beta" with the names offered, "Cast Alpha") and the events of the answers.
+/// among the cards offered (none when there is none). Returns the game,
+/// the questions asked ("pick Alpha/Beta" with the names offered) and the events of the answers.
 fn attack(tops: &[&str], cast: &[&str]) -> Result<(Driver, Vec<String>, Vec<Event>), ScriptError> {
     let mut scenario = Scenario::new(tops.len())
         .at(1, 0, Step::Main1)
@@ -55,20 +55,6 @@ fn attack(tops: &[&str], cast: &[&str]) -> Result<(Driver, Vec<String>, Vec<Even
                 done.extend(next.map(|(name, _)| name.clone()));
                 events.extend(driver.answer(Answer::ChooseCards(CardsChoice(pick)))?);
             }
-            DecisionKind::YesNo(question) => {
-                let name = question
-                    .text
-                    .strip_prefix("Cast ")
-                    .and_then(|rest| rest.strip_suffix(" without paying its mana cost?"))
-                    .expect("a free cast is asked")
-                    .to_owned();
-                let yes = cast.contains(&name.as_str());
-                asked.push(format!("Cast {name}"));
-                if yes {
-                    done.push(name);
-                }
-                events.extend(driver.answer(Answer::YesNo(YesNoChoice(yes)))?);
-            }
             DecisionKind::ChooseTargets(_) => {
                 let foe = driver.target_player(1);
                 events.extend(driver.choose_targets(&[foe])?);
@@ -88,16 +74,16 @@ fn attack(tops: &[&str], cast: &[&str]) -> Result<(Driver, Vec<String>, Vec<Even
 
 #[rstest]
 #[case::two_seats_none(&["Alpha", "Beta"], &[], &["pick Alpha/Beta"])]
-#[case::two_seats_one(&["Alpha", "Beta"], &["Beta"], &["pick Alpha/Beta", "Cast Alpha"])]
-#[case::two_seats_both_last_found_first(&["Alpha", "Beta"], &["Beta", "Alpha"], &["pick Alpha/Beta", "Cast Alpha"])]
-#[case::land_is_not_offered(&["Alpha", "land", "Gamma"], &["Gamma", "Alpha"], &["pick Alpha/Gamma", "Cast Alpha"])]
+#[case::two_seats_one(&["Alpha", "Beta"], &["Beta"], &["pick Alpha/Beta", "pick Alpha"])]
+#[case::two_seats_both_last_found_first(&["Alpha", "Beta"], &["Beta", "Alpha"], &["pick Alpha/Beta", "pick Alpha"])]
+#[case::land_is_not_offered(&["Alpha", "land", "Gamma"], &["Gamma", "Alpha"], &["pick Alpha/Gamma", "pick Alpha"])]
 #[case::only_lands(&["land", "land"], &[], &[])]
 #[case::four_seats_some(
     &["Alpha", "land", "Gamma", "Delta"],
     &["Delta", "Alpha"],
-    &["pick Alpha/Gamma/Delta", "pick Alpha/Gamma", "Cast Gamma"]
+    &["pick Alpha/Gamma/Delta", "pick Alpha/Gamma", "pick Gamma"]
 )]
-#[case::an_x_spell_with_x_0(&["fireball", "Beta", "land"], &["Beta", "Fireball"], &["pick Fireball/Beta", "Cast Fireball"])]
+#[case::an_x_spell_with_x_0(&["fireball", "Beta", "land"], &["Beta", "Fireball"], &["pick Fireball/Beta", "pick Fireball"])]
 fn any_number_of_the_exiled_spells_are_cast_free_in_the_order_chosen(
     #[case] tops: &[&str],
     #[case] cast: &[&str],
