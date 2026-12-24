@@ -6,6 +6,7 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_core::ids::PlayerId;
 use mtg_engine::object::GameObject;
+use mtg_engine::sight::revealed_hand;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event, GameState};
@@ -19,6 +20,16 @@ use mtg_testkit::{Driver, RandomBot, Scenario, ready};
 const TWINS: [&str; 2] = ["Amber Twin", "Cobalt Twin"];
 
 const WATCHERS: [PlayerId; 3] = [PlayerId(1), PlayerId(2), PlayerId(3)];
+
+/// Who must not tell the games apart: of a card whose text has an opponent look at the hidden cards, the spectator alone.
+fn watchers(card: &CardDefinition) -> &'static [PlayerId] {
+    let rules = serde_json::to_string(card).unwrap();
+    if rules.contains("PlayerLooksAtTop") {
+        &WATCHERS[2..]
+    } else {
+        &WATCHERS
+    }
+}
 
 /// What the rules of a card name when it deals in hidden cards.
 const SECRETS: &[&str] = &[
@@ -88,9 +99,16 @@ fn shown(state: &GameState, events: &[Event]) -> bool {
             && !matches!(object.zone(), Zone::Library(_) | Zone::Hand(_))
             && object.face_down().is_none()
     });
-    open || events
-        .iter()
-        .any(|event| matches!(event, Event::Revealed(_) | Event::FirstDrawRevealed { .. }))
+    // A rule plays the hand or the top card of the library revealed to every seat.
+    let owner = PlayerId(0);
+    let by_rule = revealed_hand(state, owner)
+        .into_iter()
+        .chain(state.revealed_top(owner))
+        .any(|id| state.object(id).is_some_and(twin));
+    open || by_rule
+        || events
+            .iter()
+            .any(|event| matches!(event, Event::Revealed(_) | Event::FirstDrawRevealed { .. }))
 }
 
 /// What `viewer` is sent for `events`, and what it reads of the game after them.
@@ -140,7 +158,7 @@ fn compare(card: &Arc<CardDefinition>, seed: u64, answers: usize) -> Result<usiz
         if shown(games[0].state(), first) || shown(games[1].state(), second) {
             return Ok(step);
         }
-        for viewer in WATCHERS {
+        for &viewer in watchers(card) {
             let left = told(&befores[0], first, &games[0], viewer);
             let right = told(&befores[1], second, &games[1], viewer);
             if left != right {
