@@ -24,14 +24,32 @@ const overview = (id: number, automatic = 947): CardSupport => ({
     automatic,
     states: { verified: 800, read: 100, unverified: 47, waiting: 3, partial: 30, manual: 15, other: 5 },
     buckets: [
-      { label: 'top 100', cards: 100, verified: 95, automatic: 99 },
-      { label: 'all ranked', cards: 900, verified: 750, automatic: 860 },
+      {
+        label: 'top 100',
+        cards: 100,
+        verified: 95,
+        automatic: 99,
+        states: { verified: 95, read: 3, unverified: 1, waiting: 0, partial: 1, manual: 0, other: 0 },
+      },
+      { label: 'all ranked', cards: 900, verified: 750, automatic: 860, states: null },
     ],
     missing: 53,
   },
   history: [
-    { taken_at: '2026-11-20T04:00:00Z', release: 'v0.2.130', cards: 1000, automatic: 900 },
-    { taken_at: '2026-11-22T04:10:00Z', release: 'v0.2.131', cards: 1000, automatic },
+    {
+      taken_at: '2026-11-20T04:00:00Z',
+      release: 'v0.2.130',
+      cards: 1000,
+      automatic: 900,
+      states: { verified: 700, read: 120, unverified: 80, waiting: 20, partial: 40, manual: 30, other: 10 },
+    },
+    {
+      taken_at: '2026-11-22T04:10:00Z',
+      release: 'v0.2.131',
+      cards: 1000,
+      automatic,
+      states: { verified: 800, read: 100, unverified: 47, waiting: 3, partial: 30, manual: 15, other: 5 },
+    },
   ],
   last_check: {
     started_at: '2026-11-22T04:00:00Z',
@@ -113,8 +131,16 @@ describe('the Card support page', () => {
     const states = screen.getByRole('list', { name: 'Cards by state' })
     expect(within(states).getAllByRole('listitem')).toHaveLength(7)
     expect(within(states).getByText('800 · 80.0%')).toBeInTheDocument()
-    expect(screen.getByText('99.0%')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /From 90\.0% on 20 Nov to 94\.7% on 22 Nov/ })).toBeInTheDocument()
+    const buckets = [...document.querySelectorAll('[data-bucket]')].map((row) => row.textContent)
+    expect(buckets).toEqual([
+      'Top 100100 cardsVerified95.0%Read3.0%Unverified1.0%By hand1.0%',
+      'All ranked900 cardsVerified83.3%Read–Unverified–By hand4.4%',
+    ])
+    expect(
+      screen.getByRole('img', {
+        name: /^20 Nov: Verified 70\.0%, Read 12\.0%, Unverified 8\.0%, By hand 10\.0%\. 22 Nov: Verified 80\.0%/,
+      }),
+    ).toBeInTheDocument()
     const feed = within(screen.getByRole('region', { name: 'What changed' }))
       .getAllByRole('listitem')
       .map((item) => item.querySelector('p')?.textContent)
@@ -125,6 +151,25 @@ describe('the Card support page', () => {
     ])
     const list = await screen.findByRole('region', { name: 'What we are missing' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(PAGE_ROWS)
+  })
+
+  it('steps through the snapshots with the arrow keys and lists them all as a table', async () => {
+    const { api } = fakeApi({ overview: [overview(7)], missing: [missing(7)] })
+    await open(api)
+    const chart = await screen.findByRole('img', { name: /^20 Nov/ })
+    chart.focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(document.querySelector('[data-slot="trend-tip"]')?.textContent).toBe(
+      '20 Nov · v0.2.130Verified70.0%Read12.0%Unverified8.0%By hand10.0%',
+    )
+    await userEvent.keyboard('{Escape}')
+    expect(document.querySelector('[data-slot="trend-tip"]')).toBeNull()
+    const table = chart.closest('figure')?.querySelector('table')
+    expect([...(table?.rows ?? [])].map((row) => row.textContent)).toEqual([
+      'DateReleaseVerifiedReadUnverifiedBy hand',
+      '22 Novv0.2.13180.0%10.0%4.7%5.3%',
+      '20 Novv0.2.13070.0%12.0%8.0%10.0%',
+    ])
   })
 
   it('searches without accents, filters by state and pages the rows', async () => {

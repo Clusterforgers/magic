@@ -7,7 +7,7 @@
 use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
-use mtg_db::{CardFeedRepo, MissingCard, RefreshRun, RefreshStatus, Snapshot};
+use mtg_db::{CardFeedRepo, MissingCard, RefreshRun, RefreshStatus, Snapshot, StateCounts};
 use mtg_protocol::rest::{
     CardSupport, DeckErrorCode, FeedEvent, MAX_FEED_EVENTS, MAX_FEED_NAMES, MAX_SUPPORT_HISTORY,
     MissingCardView, MissingCards, MissingState, RefreshCheck, RefreshState, SupportBucket,
@@ -107,6 +107,7 @@ pub(crate) fn support_of(snapshots: &[Snapshot], runs: &[RefreshRun]) -> CardSup
                 release: snapshot.release.clone(),
                 cards: snapshot.cards,
                 automatic: snapshot.automatic,
+                states: states_view(snapshot.states),
             })
             .collect(),
         last_check: runs.first().map(check_view),
@@ -114,23 +115,26 @@ pub(crate) fn support_of(snapshots: &[Snapshot], runs: &[RefreshRun]) -> CardSup
     }
 }
 
+fn states_view(states: StateCounts) -> SupportStates {
+    SupportStates {
+        verified: states.verified,
+        read: states.read,
+        unverified: states.unverified,
+        waiting: states.waiting,
+        partial: states.partial,
+        manual: states.manual,
+        other: states.other,
+    }
+}
+
 fn snapshot_view(snapshot: &Snapshot) -> SupportSnapshot {
-    let states = snapshot.states;
     SupportSnapshot {
         id: id_of(snapshot.id),
         taken_at: snapshot.taken_at.clone(),
         release: snapshot.release.clone(),
         cards: snapshot.cards,
         automatic: snapshot.automatic,
-        states: SupportStates {
-            verified: states.verified,
-            read: states.read,
-            unverified: states.unverified,
-            waiting: states.waiting,
-            partial: states.partial,
-            manual: states.manual,
-            other: states.other,
-        },
+        states: states_view(snapshot.states),
         buckets: snapshot
             .buckets
             .iter()
@@ -139,6 +143,7 @@ fn snapshot_view(snapshot: &Snapshot) -> SupportSnapshot {
                 cards: bucket.cards,
                 verified: bucket.verified,
                 automatic: bucket.automatic,
+                states: bucket.states.map(states_view),
             })
             .collect(),
         missing: snapshot.missing_count,

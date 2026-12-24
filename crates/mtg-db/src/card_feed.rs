@@ -115,6 +115,9 @@ pub struct RankBucket {
     pub verified: u32,
     /// Cards in it that play automatically.
     pub automatic: u32,
+    /// The cards in it by state; none in a snapshot of an older release.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub states: Option<StateCounts>,
 }
 
 /// A card that does not play automatically, with what holds it back first.

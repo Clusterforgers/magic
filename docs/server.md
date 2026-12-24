@@ -302,7 +302,7 @@ Public and read-only (`card_api.rs`). `GET /api/cards` searches deck cards (neve
 
 `card_support.rs` and `CardFeedRepo` (`card_refresh_runs`, `coverage_snapshots`); signed-in only.
 
-- `GET /api/card-support` answers `CardSupport`: the newest snapshot (counts per state, popularity buckets, missing cards), the trend over the newest `MAX_SUPPORT_HISTORY` (120) snapshots, the newest refresh run (`last_check`) and the feed, at most `MAX_FEED_EVENTS` (40), each naming at most `MAX_FEED_NAMES` (30) cards.
+- `GET /api/card-support` answers `CardSupport`: the newest snapshot (counts per state, popularity buckets with theirs, missing cards), the trend over the newest `MAX_SUPPORT_HISTORY` (120) snapshots with the counts per state of each, the newest refresh run (`last_check`) and the feed, at most `MAX_FEED_EVENTS` (40), each naming at most `MAX_FEED_NAMES` (30) cards.
 - The feed: a refresh run gives `new_precons` and `new_cards`, or `check_failed`; a snapshot gives `now_automatic` when cards newly play automatically or its release changed.
 - `GET /api/card-support/missing` answers `MissingCards`: the newest snapshot's cards that do not play automatically, most played first, each with its first blocker.
 - `mtg-cli refresh` and `mtg-cli coverage --all --snapshot` write the rows; a snapshot is stored only when it differs, and only the newest two keep their missing cards.

@@ -118,19 +118,7 @@ pub fn snapshot_of<S: std::hash::BuildHasher>(
         .map(|card| (card, ranks.get(&card.oracle_id).copied()))
         .collect();
     ordered.sort_by(|a, b| (a.1.is_none(), a.1, &a.0.name).cmp(&(b.1.is_none(), b.1, &b.0.name)));
-    let mut states = StateCounts::default();
-    for (card, _) in &ordered {
-        let slot = match card.bucket() {
-            Bucket::Verified => &mut states.verified,
-            Bucket::Read => &mut states.read,
-            Bucket::Unverified => &mut states.unverified,
-            Bucket::Waiting => &mut states.waiting,
-            Bucket::Partial => &mut states.partial,
-            Bucket::Manual => &mut states.manual,
-            Bucket::Other => &mut states.other,
-        };
-        *slot += 1;
-    }
+    let states = states_of(&ordered);
     let missing: Vec<MissingCard> = ordered
         .iter()
         .filter(|(card, _)| !is_automatic(card.bucket()))
@@ -171,6 +159,24 @@ fn newly_supported(report: &Report, previous: Option<&[MissingCard]>) -> Vec<Str
         .collect()
 }
 
+/// How many of `part` are in each state.
+fn states_of(part: &[(&CardResult, Option<u32>)]) -> StateCounts {
+    let mut states = StateCounts::default();
+    for (card, _) in part {
+        let slot = match card.bucket() {
+            Bucket::Verified => &mut states.verified,
+            Bucket::Read => &mut states.read,
+            Bucket::Unverified => &mut states.unverified,
+            Bucket::Waiting => &mut states.waiting,
+            Bucket::Partial => &mut states.partial,
+            Bucket::Manual => &mut states.manual,
+            Bucket::Other => &mut states.other,
+        };
+        *slot += 1;
+    }
+    states
+}
+
 fn buckets(ordered: &[(&CardResult, Option<u32>)]) -> Vec<RankBucket> {
     let ranked = ordered.partition_point(|(_, rank)| rank.is_some());
     let bucket = |label: String, part: &[(&CardResult, Option<u32>)]| RankBucket {
@@ -186,6 +192,7 @@ fn buckets(ordered: &[(&CardResult, Option<u32>)]) -> Vec<RankBucket> {
                 .filter(|(card, _)| is_automatic(card.bucket()))
                 .count(),
         ),
+        states: Some(states_of(part)),
     };
     let mut all: Vec<RankBucket> = RANK_BUCKETS
         .iter()
@@ -386,6 +393,16 @@ mod tests {
             .map(|b| (b.label.as_str(), b.cards, b.verified, b.automatic))
             .collect();
         assert_eq!(rows, vec![("all ranked", 4, 1, 2), ("no rank", 2, 0, 1)]);
+        for bucket in &snapshot.buckets {
+            let states = bucket.states.unwrap();
+            assert_eq!(states.verified, bucket.verified);
+            assert_eq!(
+                states.verified + states.read + states.unverified,
+                bucket.automatic
+            );
+            let by_hand = states.waiting + states.partial + states.manual + states.other;
+            assert_eq!(bucket.automatic + by_hand, bucket.cards);
+        }
     }
 
     #[test]

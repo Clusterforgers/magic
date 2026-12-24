@@ -79,6 +79,8 @@ pub struct SupportBucket {
     pub verified: u32,
     /// Cards in it that play automatically.
     pub automatic: u32,
+    /// The cards in it by state; none in a snapshot of an older release.
+    pub states: Option<SupportStates>,
 }
 
 /// One point of the trend.
@@ -92,6 +94,8 @@ pub struct SupportPoint {
     pub cards: u32,
     /// Of them, the cards that play automatically.
     pub automatic: u32,
+    /// The cards in each state.
+    pub states: SupportStates,
 }
 
 /// How a refresh run ended.
