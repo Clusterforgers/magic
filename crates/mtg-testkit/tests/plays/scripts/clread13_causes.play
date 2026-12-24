@@ -1,0 +1,602 @@
+=== Archfiend of Spite: with fewer permanents than the damage the life is lost
+players 2
+at 5 1 Main1
+bf 0 Archfiend of Spite
+bf 1 Mountain
+hand 1 Shock
+do
+cast Shock > Archfiend of Spite
+settle
+n
+settle
+life 1 18
+count 1 Mountain 1
+=== Archfiend of Spite: that many permanents are sacrificed instead
+players 2
+at 5 1 Main1
+bf 0 Archfiend of Spite
+bf 1 Mountain; Forest; Swamp
+hand 1 Shock
+do
+cast Shock > Archfiend of Spite
+settle
+y
+cards Forest; Swamp
+settle
+life 1 20
+count 1 Mountain 1
+size gy 1 3
+=== Jace's Machinations: a Jace that comes with it works on another player's turn, once
+players 2
+at 5 1 Main1
+bf 0 Island*3
+hand 0 Jace's Machinations
+lib 0 Forest*5
+do
+pass
+cast Jace's Machinations
+settle
+on Jace loyalty 8
+pass
+act Jace#1
+settle
+on Jace loyalty 5
+size hand 0 1
+pass
+refuse act Jace#0
+=== Jace's Machinations: planeswalkers of another type stay sorcery slow
+players 2
+at 5 1 Main1
+bf 0 Island*3; Garruk, Curse Breaker !l5
+hand 0 Jace's Machinations
+do
+pass
+cast Jace's Machinations
+settle
+pass
+refuse act Garruk, Curse Breaker#2
+=== Eater of Virtue: every keyword of the list is passed on
+players 2
+bf 0 Eater of Virtue !a0.1; Serra Angel; Hill Giant; Swamp*3; Mountain
+hand 0 Murder
+do
+cast Murder > Serra Angel
+settle
+zone exile Serra Angel
+act Eater of Virtue > Hill Giant
+settle
+is Hill Giant Flying
+is Hill Giant Vigilance
+isnt Hill Giant Trample
+=== Urborg Scavengers: what it exiled gives vigilance, trample and flying alike
+players 2
+at 5 0 Main1
+bf 0 Urborg Scavengers
+gy 1 Serra Angel
+do
+until Att
+attack Urborg Scavengers>1
+settle
+target Serra Angel
+settle
+is Urborg Scavengers Vigilance
+is Urborg Scavengers Flying
+isnt Urborg Scavengers Haste
+=== Escaped Shapeshifter: first strike and trample of an opponent's creature, not your own
+players 2
+bf 0 Escaped Shapeshifter; Serra Angel
+bf 1 Escaped Shapeshifter; White Knight
+do
+is Escaped Shapeshifter@0 FirstStrike
+isnt Escaped Shapeshifter@0 Flying
+is Escaped Shapeshifter@1 Flying
+isnt Escaped Shapeshifter@1 FirstStrike
+=== Rayami: keywords of cards with a blood counter
+players 2
+bf 0 Rayami, First of the Fallen; Swamp*3
+bf 1 Serra Angel
+hand 0 Murder
+do
+cast Murder > Serra Angel
+settle
+zone exile Serra Angel
+is Rayami, First of the Fallen Vigilance
+is Rayami, First of the Fallen Flying
+=== Death-Mask Duplicant: keywords of what it exiled
+players 2
+bf 0 Death-Mask Duplicant; Forest
+gy 0 White Knight
+do
+act Death-Mask Duplicant > White Knight
+settle
+is Death-Mask Duplicant FirstStrike
+isnt Death-Mask Duplicant Flying
+=== Power Sink: lands with mana abilities are tapped, others stay, and unspent mana goes
+players 2
+at 5 1 Main1
+bf 0 Island*5
+bf 1 Forest*5; Maze of Ith
+hand 0 Power Sink
+hand 1 Grizzly Bears
+do
+cast Grizzly Bears
+pass
+cast Power Sink
+num 4
+target stack:Grizzly Bears
+settle
+n
+settle
+zone gy 1 Grizzly Bears
+untapped Maze of Ith
+tapped Forest~5
+=== Zurgo and Ojutai: one of the Dragons that dealt the damage goes back
+players 2
+at 5 0 Main1
+bf 0 Zurgo and Ojutai; Covetous Dragon; Mind Stone
+lib 0 Forest; Island; Swamp; Plains
+do
+until Att
+attack Zurgo and Ojutai>1; Covetous Dragon>1
+settle
+until Dmg
+settle
+cards Forest
+settle
+cards Island; Swamp
+y
+cards Covetous Dragon
+settle
+zone hand 0 Forest; Covetous Dragon
+=== The Horus Heresy: one creature of each opponent, never two of one
+players 3
+bf 0 Swamp*2; Island*2; Mountain*2
+bf 1 Hill Giant; Grizzly Bears
+bf 2 Serra Angel
+hand 0 The Horus Heresy
+do
+cast The Horus Heresy
+settle
+refuse target Hill Giant; Grizzly Bears
+target Hill Giant; Serra Angel
+settle
+count 0 Hill Giant 1
+count 0 Serra Angel 1
+count 1 Grizzly Bears 1
+=== Death in Heaven: the creature cards it exiled come back face down as Cybermen
+players 2
+bf 0 Swamp*4
+gy 1 Serra Angel; Shock
+lib 0 Swamp*9
+lib 1 Grizzly Bears; Forest; Hill Giant; Forest; Forest; Forest; Forest
+hand 0 Death in Heaven
+do
+cast Death in Heaven
+settle
+target p1
+settle
+zone exile Serra Angel; Shock; Grizzly Bears; Forest
+until 3.Main1
+target p0
+settle
+until 5.Main1
+settle
+count 0 ?Serra Angel 1
+count 0 ?Grizzly Bears 1
+is down:Serra Angel Artifact
+is down:Serra Angel Cyberman
+pt down:Serra Angel 2/2
+=== Avalanche of Sector 7: mana of an artifact counts, mana of a land does not
+players 2
+at 5 1 Main1
+bf 0 Avalanche of Sector 7
+bf 1 Sol Ring; Forest
+do
+mana Forest
+settle
+life 1 20
+mana Sol Ring
+settle
+life 1 19
+=== Omen Machine: the card is cast with no question
+players 2
+at 4 1 Main1
+bf 0 Omen Machine
+lib 0 Grizzly Bears; Forest*5
+lib 1 Forest*5
+do
+until 5.Main1
+count 0 Grizzly Bears 1
+size hand 0 0
+=== Wild Evocation: the card is cast with no question
+players 2
+at 4 1 Main1
+bf 1 Wild Evocation
+hand 0 Grizzly Bears
+lib 0 Forest*5
+do
+until 5.Main1
+count 0 Grizzly Bears 1
+=== Sentinel Tower: a spell cast in answer does not count for the one before it
+players 2
+bf 0 Sentinel Tower; Mountain*2
+hand 0 Shock; Shock
+do
+cast Shock > p1
+target p1
+cast Shock > p1
+target p1
+resolve
+life 1 18
+resolve
+resolve
+life 1 15
+resolve
+life 1 13
+=== Wheel of Potential: your own exiled cards may be played though an opponent went last
+players 2
+at 5 0 Main1
+bf 0 Mountain*3; Aetherworks Marvel
+hand 0 Wheel of Potential; Forest; Shock
+hand 1 Island; Opt
+lib 0 Swamp*20
+lib 1 Swamp*20
+do
+cast Wheel of Potential
+settle
+num 3
+y
+y
+settle
+size hand 0 3
+size hand 1 3
+zone exile Forest; Shock; Island; Opt
+=== Yosei: that player skips the next untap step
+players 2
+at 5 0 Main1
+bf 0 Yosei, the Morning Star; Swamp*3
+bf 1 Forest; Hill Giant
+hand 0 Murder
+lib 1 Forest*5
+lib 0 Forest*5
+do
+cast Murder > Yosei, the Morning Star
+settle
+target p1
+target Forest@1; Hill Giant
+settle
+tapped Hill Giant
+until 6.Main1
+tapped Hill Giant
+tapped Forest@1
+until 8.Main1
+untapped Hill Giant
+=== Ivory Gargoyle comes back and the next draw is skipped, that of Molten Firebird too
+players 2
+at 5 0 Main1
+bf 0 Ivory Gargoyle; Molten Firebird; Swamp*6
+hand 0 Murder; Murder
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Murder > Ivory Gargoyle
+settle
+until 6.Main1
+count 0 Ivory Gargoyle 1
+until 7.Main1
+size hand 0 1
+cast Murder > Molten Firebird
+settle
+until 9.Main1
+size hand 0 0
+until 11.Main1
+size hand 0 1
+=== Lucy MacLean: the controller of the token is no target
+players 2
+bf 0 Lucy MacLean, Positively Armed; Plains*2
+hand 0 Raise the Alarm
+lib 0 Forest*3
+do
+cast Raise the Alarm
+settle
+refuse target p0
+target p1
+target p1
+settle
+y
+settle
+count 1 Soldier 1
+size hand 0 1
+=== Oath of Lieges: only an opponent with more lands is chosen
+players 3
+at 4 2 Main1
+bf 0 Oath of Lieges; Forest
+bf 1 Forest*3
+bf 2 Forest*1
+lib 0 Plains; Island*4
+do
+until 5.Upkeep
+refuse target p2
+target p1
+settle
+=== Technomancer: a choice over six is refused, one of six comes back
+players 2
+bf 0 Swamp*7
+hand 0 Technomancer
+lib 0 Forest*5
+gy 0 Palladium Myr; Myr Enforcer; Memnite
+do
+cast Technomancer
+settle
+refuse cards Palladium Myr; Myr Enforcer
+cards Palladium Myr; Memnite
+settle
+count 0 Palladium Myr 1
+count 0 Memnite 1
+=== Smelting Vat: the second artifact has what the first leaves
+players 2
+bf 0 Smelting Vat; Mind Stone; Forest
+lib 0 Sol Ring; Bonesplitter; Mind Stone; Forest*6
+do
+act Smelting Vat
+settle
+cards Sol Ring
+cards Bonesplitter
+settle
+count 0 Sol Ring 1
+count 0 Bonesplitter 1
+=== Convert to Slime: an artifact creature that is two targets counts once
+players 2
+bf 0 Swamp*3; Forest*3
+bf 1 Palladium Myr; Pacifism !a1.0
+hand 0 Convert to Slime
+gy 0 Forest; Grizzly Bears; Sol Ring; Pacifism
+do
+cast Convert to Slime
+target Palladium Myr
+target Palladium Myr
+target Pacifism
+settle
+pt Ooze 5/5
+=== Vulpine Harvester: the power of an attacker that has died counts
+players 2
+at 5 0 Main1
+bf 0 Vulpine Harvester; Palladium Myr; Swamp*3
+hand 0 Murder
+gy 0 Mind Stone
+do
+until Att
+attack Vulpine Harvester>1
+settle
+target gy:Mind Stone
+cast Murder > Vulpine Harvester
+settle
+count 0 Mind Stone 1
+=== Sensational Spider-Man: the cards come after the last counter
+players 2
+at 5 0 Main1
+bf 0 Sensational Spider-Man
+bf 1 Hill Giant
+lib 0 Forest*5
+do
+until Att
+attack Sensational Spider-Man>1
+settle
+target Hill Giant
+settle
+y
+settle
+size hand 0 1
+=== Standstill with teams: only the opponents of the caster draw
+players 4
+teams two_headed_giant
+bf 1 Standstill
+bf 0 Mountain
+hand 0 Shock
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+lib 3 Forest*5
+do
+cast Shock > p1
+settle
+size hand 0 0
+=== Michelangelo: the creature and the land come together
+players 2
+at 5 0 Main1
+bf 0 Michelangelo, Improviser
+hand 0 Hill Giant; Forest; Shock
+do
+until Att
+attack Michelangelo, Improviser>1
+settle
+until Dmg
+settle
+cards Hill Giant
+cards Forest
+settle
+count 0 Hill Giant 1
+count 0 Forest 1
+zone hand 0 Shock
+=== Smoke Spirits' Aid: the creature that died deals the damage, with its lifelink
+players 2
+bf 0 Mountain*2; Swamp*3
+bf 1 Vampire Nighthawk
+hand 0 Smoke Spirits' Aid; Murder
+do
+cast Smoke Spirits' Aid
+num 1
+target Vampire Nighthawk
+settle
+cast Murder > Vampire Nighthawk
+settle
+count 0 Treasure 1
+life 1 20
+=== Northampton Farm: only a creature card returns to the battlefield
+players 2
+at 5 0 Main1
+bf 0 Northampton Farm; Forest*4; Mutavault
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Mutavault
+settle
+act Northampton Farm#0 > Mutavault
+settle
+zone exile Mutavault
+until 7.Main1
+act Northampton Farm#1
+settle
+count 0 Mutavault 0
+size hand 0 2
+=== Transmogrify: no order is asked of the cards shuffled in at once
+players 2
+bf 0 Mountain*4
+bf 1 Hill Giant
+hand 0 Transmogrify
+lib 1 Forest; Island; Swamp; Serra Angel; Plains*3
+do
+cast Transmogrify > Hill Giant
+resolve
+ask priority 0
+count 1 Serra Angel 1
+size lib 1 6
+=== Riptide Shapeshifter: nor of a card of the corpus
+players 2
+bf 0 Riptide Shapeshifter; Island*4
+lib 0 Forest; Island; Swamp; Hill Giant; Plains*3
+do
+act Riptide Shapeshifter
+resolve
+opt Giant
+ask priority 0
+count 0 Hill Giant 1
+=== Glissa's Retriever: once it is exiled as many cards return as opponents have three poison counters
+players 3
+poison 1 3
+poison 2 4
+bf 0 Glissa's Retriever
+bf 1 Swamp*3
+hand 1 Murder
+gy 0 Forest; Island; Swamp
+at 5 1 Main1
+do
+cast Murder > Glissa's Retriever
+settle
+target gy:Forest; gy:Island
+settle
+zone exile Glissa's Retriever
+size hand 0 2
+=== Wave of Rats: it returns only when it has dealt combat damage to a player this turn
+players 2
+at 5 0 Main1
+bf 0 Wave of Rats; Swamp*3
+hand 0 Murder
+do
+until Att
+attack Wave of Rats>1
+until 5.Main2
+cast Murder > Wave of Rats
+settle
+count 0 Wave of Rats 1
+=== Wave of Rats: without damage it stays dead
+players 2
+at 5 0 Main1
+bf 0 Wave of Rats; Swamp*3
+hand 0 Murder
+do
+cast Murder > Wave of Rats
+settle
+count 0 Wave of Rats 0
+=== Nissa, Worldwaker: the lands found become creatures for good
+players 2
+at 5 0 Main1
+bf 0 Nissa, Worldwaker !l7
+lib 0 Forest; Island; Hill Giant; Plains
+lib 1 Forest*5
+do
+act Nissa, Worldwaker#2
+settle
+cards Forest; Island
+settle
+pt Forest 4/4
+pt Island 4/4
+until 6.Main1
+pt Forest 4/4
+=== Hildibrand Manderville: dead it may be cast as an Adventure alone
+players 2
+at 5 0 Main1
+bf 0 Hildibrand Manderville // Gentleman's Rise; Swamp*8
+hand 0 Murder
+do
+cast Murder > Hildibrand Manderville
+settle
+cast Hildibrand Manderville
+zone stack Gentleman's Rise
+settle
+count 0 Zombie 1
+zone exile Hildibrand Manderville
+=== Forger's Foundry: the spell the mana paid for is exiled and may be cast again for nothing
+players 2
+at 5 0 Main1
+bf 0 Forger's Foundry; Island*5
+hand 0 Opt
+lib 0 Forest*9
+do
+mana Forger's Foundry
+cast Opt
+settle
+y
+settle
+scry
+settle
+zone exile Opt
+until 7.Main1
+act Forger's Foundry#1
+settle
+=== Mosswood Dreadknight: the card in the graveyard is cast as an Adventure, then the creature from exile
+players 2
+at 5 0 Main1
+bf 0 Mosswood Dreadknight // Dread Whispers; Swamp*6; Forest*4
+hand 0 Murder
+lib 0 Swamp*5
+do
+cast Murder > Mosswood Dreadknight
+settle
+cast Mosswood Dreadknight
+zone stack Dread Whispers
+settle
+life 0 19
+size hand 0 1
+cast Mosswood Dreadknight
+settle
+count 0 Mosswood Dreadknight 1
+=== Mosswood Dreadknight: not after the end of the next turn of its controller
+players 2
+at 5 0 Main1
+bf 0 Mosswood Dreadknight // Dread Whispers; Swamp*6; Forest*4
+hand 0 Murder
+lib 0 Swamp*9
+lib 1 Swamp*9
+do
+cast Murder > Mosswood Dreadknight
+settle
+until 9.Main1
+cannot Mosswood Dreadknight
+=== Heaven Sent: the exiled Saga may be cast this turn
+players 2
+at 5 0 Main1
+bf 0 Island*4; Mountain*4
+hand 0 Heaven Sent
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Heaven Sent
+settle
+until 9.Main1
+settle
+life 1 19
+zone exile Heaven Sent
+cast Heaven Sent
+settle
+count 0 Heaven Sent 1

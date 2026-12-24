@@ -449,6 +449,9 @@ pub enum Rule {
     R111RevealDraws(Vec<PlayerId>),
     /// The players may activate loyalty abilities of planeswalkers they control whenever they could cast an instant.
     LoyaltyAnyTime(Vec<PlayerId>),
+    /// The controller may activate loyalty abilities of the planeswalkers the selector picks whenever they could cast an
+    /// instant.
+    Clread13LoyaltyAnyTimeOf(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Selector),
     /// Each player's loyalty abilities cost this many more loyalty counters to activate.
     LoyaltyCostsMore(Vec<(PlayerId, u32)>),
     /// The players' maximum hand size is this many cards (CR 402.2).
@@ -1172,6 +1175,8 @@ pub(crate) struct RulesInForce {
     pub(crate) r111_reveal_draws: BTreeSet<PlayerId>,
     /// The players who may activate loyalty abilities whenever they could cast an instant.
     loyalty_any_time: BTreeSet<PlayerId>,
+    /// The planeswalkers whose loyalty abilities the controller of a rule may activate whenever they could cast an instant.
+    clread13_loyalty_any_time_of: Vec<NoLegendFor>,
     /// The loyalty counters each player's loyalty abilities cost in addition.
     loyalty_more: BTreeMap<PlayerId, u32>,
     skip_draw: BTreeSet<PlayerId>,
@@ -1490,6 +1495,15 @@ impl RulesInForce {
             Rule::AbilitiesAsThoughHaste(what) => {
                 if let Some(source) = source {
                     self.haste_for_abilities.push(NoLegendFor {
+                        controller,
+                        source,
+                        what: what.clone(),
+                    });
+                }
+            }
+            Rule::Clread13LoyaltyAnyTimeOf(what) => {
+                if let Some(source) = source {
+                    self.clread13_loyalty_any_time_of.push(NoLegendFor {
                         controller,
                         source,
                         what: what.clone(),
@@ -1933,6 +1947,7 @@ impl RulesInForce {
             | Rule::PayToIgnore(_)
             | Rule::PayToIgnoreBy { .. }
             | Rule::AbilitiesAsThoughHaste(_)
+            | Rule::Clread13LoyaltyAnyTimeOf(_)
             | Rule::UntapDuring { .. } => {
                 self.put_option(rule, controller, source);
             }
@@ -2250,6 +2265,28 @@ fn r116_bound_only(
     (what, only)
 }
 
+/// The objects a cast permission names: "it" of a triggered ability whose source or subject left the battlefield is the
+/// card in the graveyard or exile it became, one zone change on (CR 400.7).
+fn clread13_permitted(scope: &Scope<'_>, only: &Ref) -> Result<Vec<ObjectRef>, ResolveError> {
+    let mut named = scope.objects(only)?;
+    if matches!(only, Ref::This) && scope.cause.is_some() {
+        for seen in &mut named {
+            if let Some(now) = scope.state.object(seen.id)
+                && now.counter() == seen.counter + 1
+                && matches!(now.zone(), Zone::Graveyard(_) | Zone::Exile)
+            {
+                *seen = now.reference();
+            }
+        }
+    }
+    for card in scope.followed_cards(only) {
+        if !named.contains(&card.reference()) {
+            named.push(card.reference());
+        }
+    }
+    Ok(named)
+}
+
 /// What the data's references name in `scope`, as the engine plays the rule: the permanents, the spells or the players.
 /// A rule the engine does not play refuses by name.
 #[allow(clippy::too_many_lines)] // one arm for every rule
@@ -2543,7 +2580,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
                 flash: permission.flash,
                 only: only
                     .as_ref()
-                    .map(|named| scope.objects(named))
+                    .map(|named| clread13_permitted(scope, named))
                     .transpose()?,
                 play: permission.play,
                 once: permission.once,
@@ -2586,6 +2623,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         | GameRule::R114PayToDo { .. }
         | GameRule::PayToIgnoreBy { .. }
         | GameRule::AbilitiesAsThoughHaste(_)
+        | GameRule::Clread13LoyaltyAnyTimeOf(_)
         | GameRule::UntapDuring { .. } => lower_option(scope, wanted)?,
         GameRule::LookAtTopAnyTime(who) => Rule::LookAtTop(scope.players(who)?),
         GameRule::R605TapOthersLands { who, only } => Rule::R605TapOthersLands {
@@ -2762,6 +2800,7 @@ fn lower_option(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, ResolveErr
             cost: cost.clone(),
         },
         GameRule::AbilitiesAsThoughHaste(what) => Rule::AbilitiesAsThoughHaste(what.clone()),
+        GameRule::Clread13LoyaltyAnyTimeOf(what) => Rule::Clread13LoyaltyAnyTimeOf(what.clone()),
         GameRule::UntapDuring { what, whose } => Rule::UntapDuring {
             what: what.clone(),
             whose: scope.players(whose)?,
@@ -2904,6 +2943,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::PayToIgnore(_)
         | Rule::R114PayToDo { .. }
         | Rule::AbilitiesAsThoughHaste(_)
+        | Rule::Clread13LoyaltyAnyTimeOf(_)
         | Rule::ReverseTurnOrder
         | Rule::DamageAsWither
         | Rule::ManaBurn
@@ -3143,6 +3183,7 @@ static NONE: RulesInForce = RulesInForce {
     boast_twice: BTreeSet::new(),
     r111_reveal_draws: BTreeSet::new(),
     loyalty_any_time: BTreeSet::new(),
+    clread13_loyalty_any_time_of: Vec::new(),
     loyalty_more: BTreeMap::new(),
     skip_draw: BTreeSet::new(),
     exhaust_again: BTreeSet::new(),
@@ -3776,6 +3817,24 @@ pub(crate) fn echo_rather(state: &GameState, player: PlayerId) -> Vec<mtg_cards:
 /// Whether `player` may activate loyalty abilities whenever they could cast an instant (Teferi's Talent's emblem).
 pub fn loyalty_any_time(state: &GameState, player: PlayerId) -> bool {
     state.rules().loyalty_any_time.contains(&player)
+}
+
+/// Whether a rule of `player` lets them activate loyalty abilities of `object` whenever they could cast an instant.
+pub fn clread13_loyalty_any_time_of(
+    state: &GameState,
+    player: PlayerId,
+    object: &GameObject,
+) -> bool {
+    state
+        .rules()
+        .clread13_loyalty_any_time_of
+        .iter()
+        .any(|rule| {
+            rule.controller == player
+                && Scope::announcing(state, rule.controller, rule.source)
+                    .selects(&rule.what, object.reference())
+                    .unwrap_or(false)
+        })
 }
 
 /// The loyalty counters the loyalty abilities `player` activates cost in addition (Carth the Lion), 0 under no such rule.

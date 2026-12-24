@@ -25,6 +25,12 @@
                     { "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } }
                   ]
                 }
+              },
+              {
+                "Rule": {
+                  "rule": { "Cant": { "who": "You", "action": { "SkipStep": "Draw" } } },
+                  "duration": "UntilSkipped"
+                }
               }
             ]
           }

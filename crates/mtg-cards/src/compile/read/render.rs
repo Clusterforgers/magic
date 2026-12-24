@@ -1019,6 +1019,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::clw_wordings::clw_wordings(ability, written_variants, &mut texts);
     // Steps worded through a plain step that stands for them (clread11).
     super::clread11_stands_for::clread11_wordings(ability, written_variants, &mut texts);
+    // Keywords of a group, said of the first and carried to the others (clread13).
+    super::clread13_same_is_true::clread13_same_is_true(ability, written_variants, &mut texts);
+    super::clread13_until::clread13_until(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts

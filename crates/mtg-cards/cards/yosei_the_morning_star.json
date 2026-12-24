@@ -18,7 +18,15 @@
                 "bounds": { "min": 0, "max": 5 }
               }
             ],
-            "effects": [{ "Tap": { "what": { "Target": 1 } } }]
+            "effects": [
+              {
+                "Rule": {
+                  "rule": { "Cant": { "who": { "Target": 0 }, "action": { "SkipStep": "Untap" } } },
+                  "duration": "UntilSkipped"
+                }
+              },
+              { "Tap": { "what": { "Target": 1 } } }
+            ]
           }
         }
       ]

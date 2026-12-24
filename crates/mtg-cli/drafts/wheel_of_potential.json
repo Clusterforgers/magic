@@ -44,6 +44,13 @@
                             }
                           },
                           {
+                            "Bind": {
+                              "what": { "Bound": "exiled" },
+                              "as": "all_exiled",
+                              "adds": true
+                            }
+                          },
+                          {
                             "Draw": {
                               "who": { "Bound": "player" },
                               "count": { "ChosenAs": "paid" }
@@ -67,7 +74,7 @@
                           "MayCast": {
                             "what": [{ "OwnedBy": "You" }],
                             "from": "Exile",
-                            "only": { "Bound": "exiled" },
+                            "only": { "Bound": "all_exiled" },
                             "play": true
                           }
                         },

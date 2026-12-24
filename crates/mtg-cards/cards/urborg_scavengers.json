@@ -25,16 +25,27 @@
         {
           "Static": {
             "affected": "This",
-            "mods": [{ "AddKeyword": "Flying" }],
-            "condition": {
-              "Compare": {
-                "left": {
-                  "Count": [{ "In": "Exile" }, { "ExiledWith": "This" }, { "HasKeyword": "Flying" }]
-                },
-                "op": "Ge",
-                "right": 1
+            "mods": [
+              {
+                "KeywordsOf": {
+                  "from": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] },
+                  "keywords": [
+                    "Flying",
+                    "FirstStrike",
+                    "DoubleStrike",
+                    "Deathtouch",
+                    "Haste",
+                    "Hexproof",
+                    "Indestructible",
+                    "Lifelink",
+                    "Menace",
+                    "Reach",
+                    "Trample",
+                    "Vigilance"
+                  ]
+                }
               }
-            }
+            ]
           }
         }
       ]

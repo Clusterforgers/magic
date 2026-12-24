@@ -12,7 +12,7 @@
             "effects": [
               {
                 "RevealUntil": {
-                  "filter": [{ "Not": { "Type": "Land" } }, { "OwnedBy": "You" }],
+                  "filter": [{ "Not": { "Type": "Land" } }],
                   "count": 3,
                   "as": "found",
                   "revealed_as": "revealed2"

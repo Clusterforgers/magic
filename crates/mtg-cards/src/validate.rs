@@ -7457,7 +7457,11 @@ impl Walker<'_> {
             Ability::R115MulliganExile => w.uses("Ability", "R115MulliganExile"),
             Ability::R120DiscardAnyTime => w.uses("Ability", "R120DiscardAnyTime"),
             Ability::Sticker(sticker) => w.sticker(sticker),
-            Ability::OpeningReveal { when, effects } => w.opening_reveal(when, effects),
+            Ability::OpeningReveal {
+                when,
+                effects,
+                only_if,
+            } => w.opening_reveal(when, effects, only_if.as_ref()),
             Ability::Keyword(keyword) => w.keyword_ability(keyword),
             Ability::Manual { reason, span } => {
                 if reason.trim().is_empty() {
@@ -7923,6 +7927,7 @@ impl Walker<'_> {
             | GameRule::NoLegendRule(_)
             | GameRule::NoLegendRuleFor(_)
             | GameRule::AbilitiesAsThoughHaste(_)
+            | GameRule::Clread13LoyaltyAnyTimeOf(_)
             | GameRule::MaxHandSize { .. }
             | GameRule::HandSizeChange { .. }
             | GameRule::NextSpell { .. }
@@ -7974,7 +7979,9 @@ impl Walker<'_> {
             GameRule::NoLegendRule(who)
             | GameRule::ControlSearches(who)
             | GameRule::ExileFound(who) => self.at(tag, |w| w.reference(who, Kind::Player)),
-            GameRule::NoLegendRuleFor(what) | GameRule::AbilitiesAsThoughHaste(what) => {
+            GameRule::NoLegendRuleFor(what)
+            | GameRule::AbilitiesAsThoughHaste(what)
+            | GameRule::Clread13LoyaltyAnyTimeOf(what) => {
                 self.at(tag, |w| w.selector(what));
             }
             GameRule::NextSpell { who, what, benefit } => {
@@ -8560,10 +8567,18 @@ impl Walker<'_> {
     /// (`Keyword.TurnUp.Cost.Discard`).
     /// A card revealed from the opening hand: the pattern and effects of the delayed trigger it sets up, as those of a
     /// triggered ability.
-    fn opening_reveal(&mut self, when: &TriggerPattern, effects: &[Effect]) {
+    fn opening_reveal(
+        &mut self,
+        when: &TriggerPattern,
+        effects: &[Effect],
+        only_if: Option<&Condition>,
+    ) {
         self.at("when", |w| w.trigger_pattern(when));
         let saved = std::mem::replace(&mut self.scope.in_trigger, true);
         let outer = self.event.replace(binds(when));
+        if let Some(condition) = only_if {
+            self.at("only_if", |w| w.condition(condition));
+        }
         self.effect_list("effects", effects, false);
         self.event = outer;
         self.scope.in_trigger = saved;

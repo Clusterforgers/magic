@@ -27,7 +27,7 @@
                     {
                       "Move": {
                         "what": { "Bound": "aura" },
-                        "to": { "BattlefieldAttached": { "to": "Attached" } }
+                        "to": { "BattlefieldAttached": { "to": "Dealer" } }
                       }
                     }
                   ]

@@ -14,21 +14,10 @@
               {
                 "ModifyPT": {
                   "power": {
-                    "Sum": [
-                      {
-                        "Count": [
-                          { "Type": "Instant" },
-                          { "OwnedBy": "You" },
-                          { "In": "Graveyard" }
-                        ]
-                      },
-                      {
-                        "Count": [
-                          { "Type": "Sorcery" },
-                          { "OwnedBy": "You" },
-                          { "In": "Graveyard" }
-                        ]
-                      }
+                    "Count": [
+                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                      { "In": "Graveyard" },
+                      { "OwnedBy": "You" }
                     ]
                   },
                   "toughness": 0

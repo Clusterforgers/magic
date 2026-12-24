@@ -13,8 +13,8 @@
             "mods": [
               {
                 "SetPT": {
-                  "power": { "Count": [{ "OwnedBy": "Opponents" }, { "In": "Graveyard" }] },
-                  "toughness": { "Count": [{ "OwnedBy": "Opponents" }, { "In": "Graveyard" }] }
+                  "power": { "Count": [{ "In": "Graveyard" }, { "OwnedBy": "Opponents" }] },
+                  "toughness": { "Count": [{ "In": "Graveyard" }, { "OwnedBy": "Opponents" }] }
                 }
               }
             ],

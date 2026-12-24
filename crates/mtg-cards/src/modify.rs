@@ -1455,6 +1455,9 @@ pub enum GameRule {
     /// The players may activate loyalty abilities of planeswalkers they control on any player's turn any time they could
     /// cast an instant (Teferi's Talent's emblem).
     LoyaltyAnyTime(Ref),
+    /// The controller may activate loyalty abilities of the planeswalkers the selector picks on any player's turn any time
+    /// they could cast an instant ("loyalty abilities of Jace planeswalkers you control"), those that arrive later included.
+    Clread13LoyaltyAnyTimeOf(Selector),
     /// Loyalty abilities of planeswalkers the players activate cost an additional `[+plus]` to activate ("Planeswalkers'
     /// loyalty abilities you activate cost an additional [+1] to activate.").
     LoyaltyCostsMore {

@@ -11,53 +11,18 @@
           "Spell": {
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "Type": "Planeswalker" },
-                          { "Subtype": "Jace" },
-                          "Token",
-                          { "ControlledBy": "You" }
-                        ]
-                      },
-                      "op": "Eq",
-                      "right": 0
-                    }
+                "Rule": {
+                  "rule": {
+                    "Clread13LoyaltyAnyTimeOf": [
+                      { "Type": "Planeswalker" },
+                      { "Subtype": "Jace" },
+                      { "ControlledBy": "You" }
+                    ]
                   },
-                  "then": [
-                    {
-                      "CreateToken": {
-                        "token": {
-                          "Custom": {
-                            "name": "Jace",
-                            "colors": ["Blue"],
-                            "types": ["Planeswalker"],
-                            "subtypes": ["Jace"],
-                            "abilities": [
-                              {
-                                "Loyalty": {
-                                  "cost": { "Minus": 1 },
-                                  "effects": [{ "Surveil": {} }]
-                                }
-                              },
-                              { "Loyalty": { "cost": { "Minus": 3 }, "effects": [{ "Draw": {} }] } }
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  ]
+                  "duration": "UntilEndOfTurn"
                 }
               },
-              {
-                "Choose": {
-                  "from": { "Each": [{ "Subtype": "Jace" }, "Token", { "ControlledBy": "You" }] },
-                  "as": "jace"
-                }
-              },
-              { "PutCounters": { "on": { "Bound": "jace" }, "counter": "loyalty", "count": 8 } }
+              { "Empower": { "count": 8 } }
             ]
           }
         }

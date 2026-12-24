@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
+use mtg_cards::modify::Duration;
 use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -277,7 +278,12 @@ fn revealed_trigger(
     id: DelayedId,
 ) -> Option<DelayedCreated> {
     let (ability, rules) = reveal_ability(state, card)?;
-    let Ability::OpeningReveal { when, effects } = &*rules else {
+    let Ability::OpeningReveal {
+        when,
+        effects,
+        only_if,
+    } = &*rules
+    else {
         return None;
     };
     let object = state.object(card)?;
@@ -288,13 +294,14 @@ fn revealed_trigger(
         controller: player,
         ability,
         when: when.clone(),
-        once: true,
+        once: only_if.is_none(),
         this_turn: false,
-        until: None,
+        // One that may trigger again waits on for the whole game, not for the turn.
+        until: only_if.as_ref().map(|_| Duration::Forever),
         effects: effects.clone(),
         targets: Vec::new(),
         bindings: Vec::new(),
-        intervening_if: None,
+        intervening_if: only_if.clone(),
         kept: None,
         origin: crate::abilities::AbilitySource::default(),
     })

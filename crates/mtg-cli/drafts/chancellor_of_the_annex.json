@@ -12,28 +12,22 @@
             "when": { "SpellCast": { "by": "Opponents" } },
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Tallied": { "who": "TriggeringPlayer", "what": "SpellsCastThisGame" }
-                      },
-                      "op": "Eq",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Pay": {
-                        "who": "TriggeringPlayer",
-                        "cost": "{1}",
-                        "unpaid": [{ "Counter": { "what": "Triggering" } }]
-                      }
-                    }
-                  ]
+                "Pay": {
+                  "who": "TriggeringPlayer",
+                  "cost": "{1}",
+                  "unpaid": [{ "Counter": { "what": "Triggering" } }]
                 }
               }
-            ]
+            ],
+            "only_if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Tallied": { "who": "TriggeringPlayer", "what": "SpellsCastThisGame" } },
+                  "op": "Eq",
+                  "right": 1
+                }
+              }
+            }
           }
         },
         { "Keyword": "Flying" },

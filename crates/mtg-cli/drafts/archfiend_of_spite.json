@@ -13,23 +13,12 @@
             "when": { "DealsDamage": { "source": [{ "ControlledBy": "Opponents" }], "to": "This" } },
             "effects": [
               {
-                "OneOf": {
+                "Pay": {
                   "who": { "ControllerOf": "Dealer" },
-                  "options": [
-                    [
-                      {
-                        "Sacrifice": {
-                          "who": { "ControllerOf": "Dealer" },
-                          "filter": [],
-                          "count": "Triggering"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "LoseLife": { "who": { "ControllerOf": "Dealer" }, "amount": "Triggering" }
-                      }
-                    ]
+                  "cost": [{ "Sacrifice": { "filter": [] } }],
+                  "times": "Triggering",
+                  "unpaid": [
+                    { "LoseLife": { "who": { "ControllerOf": "Dealer" }, "amount": "Triggering" } }
                   ]
                 }
               }

@@ -74,6 +74,8 @@ mod cle_wholes;
 mod clread11_fights;
 mod clread11_stands_for;
 mod clread12_sizes;
+mod clread13_same_is_true;
+mod clread13_until;
 mod clread5_enters_as;
 mod clw_choose;
 mod clw_clauses;

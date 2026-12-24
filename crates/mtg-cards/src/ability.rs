@@ -588,6 +588,10 @@ pub enum Ability {
         when: TriggerPattern,
         /// What it does.
         effects: Vec<Effect>,
+        /// With a condition the trigger waits on after it triggered, and triggers at each event that finds the condition
+        /// true: "when each opponent casts their first spell of the game".
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        only_if: Option<Condition>,
     },
     /// One sticker of a sticker sheet (CR 123): a sheet's rules list its stickers, which do nothing until a player puts
     /// one on a permanent (`Effect::PutSticker`).

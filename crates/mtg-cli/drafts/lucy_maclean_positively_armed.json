@@ -11,7 +11,18 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["Token"], "to": "Battlefield" } },
             "limit": "OncePerTurnDone",
-            "targets": [{ "what": "Player" }],
+            "targets": [
+              {
+                "what": {
+                  "PlayerAmong": {
+                    "PlayersWhere": {
+                      "who": "EachPlayer",
+                      "test": { "Not": { "Among": { "ControllerOf": "Triggering" } } }
+                    }
+                  }
+                }
+              }
+            ],
             "effects": [
               {
                 "May": {

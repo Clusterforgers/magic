@@ -16,13 +16,13 @@
                 "left": {
                   "Players": {
                     "PlayersWhere": {
-                      "who": "Opponents",
+                      "who": { "OpponentsOf": "Triggering" },
                       "test": { "Not": { "AttackedThisCombat": "You" } }
                     }
                   }
                 },
                 "op": "Ge",
-                "right": 2
+                "right": 1
               }
             },
             "effects": [

@@ -26,7 +26,9 @@
             "effects": [
               {
                 "Choose": {
-                  "from": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "from": {
+                    "Each": [{ "Type": "Creature" }, { "ExiledWith": "This" }, { "In": "Exile" }]
+                  },
                   "as": "picked"
                 }
               },

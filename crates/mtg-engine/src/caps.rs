@@ -741,6 +741,7 @@ const RUNS: &[&str] = &[
     "Rule.RevealFirstDraw",
     "Rule.BoastTwice",
     "Rule.LoyaltyAnyTime",
+    "Rule.Clread13LoyaltyAnyTimeOf",
     "Rule.LoyaltyCostsMore",
     "Rule.MaxHandSize",
     "Rule.HandSizeChange",

@@ -78,6 +78,7 @@ pub(crate) fn r6603_can_activate(
     if object.zone() != Zone::Battlefield
         || !(sorcery_timing(state, player)
             || crate::rules::loyalty_any_time(state, player)
+            || crate::rules::clread13_loyalty_any_time_of(state, player, object)
             || mp4_own_any_time(state, player, object))
         || state.r6603_loyalty_spent_by(object.reference(), ability)
     {

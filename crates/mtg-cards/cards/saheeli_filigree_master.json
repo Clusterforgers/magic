@@ -60,7 +60,13 @@
                   "abilities": [
                     {
                       "Static": {
-                        "affected": { "Each": [{ "Type": "Artifact" }, { "ControlledBy": "You" }] },
+                        "affected": {
+                          "Each": [
+                            { "Type": "Artifact" },
+                            { "Type": "Creature" },
+                            { "ControlledBy": "You" }
+                          ]
+                        },
                         "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }]
                       }
                     },
