@@ -108,7 +108,7 @@ describe('an order decision from the server', () => {
     expect(shown()).toEqual([0, 2, 1])
     send(order(45, entries(2)))
     expect(shown()).toEqual([1, 0])
-    expect(screen.getByRole('button', { name: 'Default order' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Default order' })).toBeNull()
   })
 
   it('can be answered again when the server repeats it after a new snapshot', async () => {

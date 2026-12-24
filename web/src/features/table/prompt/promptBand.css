@@ -295,6 +295,26 @@
 }
 
 /*
+ * A low window's dock: a line a question does not have (its quote, its choices) takes no gap, so a short question fits
+ * the height the dock rests at.
+ */
+@media (max-height: 839.98px) {
+  .decision-home[data-home='dock']:not([data-decision='Priority']) {
+    row-gap: 0;
+    &
+      > :is(
+        [data-slot='prompt-steps'],
+        [data-slot='prompt-sentence'],
+        [data-slot='asked-quote'],
+        [data-slot='prompt-actions']
+      ),
+    & > [data-slot='prompt-choices']:not(:empty) {
+      margin-top: 0.25rem;
+    }
+  }
+}
+
+/*
  * Priority in the dock: its sentence stands on the pass controls, one line where the hand row is at its lowest, so the
  * head line, the sentence and the pass controls fit the dock's cell; two lines from a window high enough for them.
  */
