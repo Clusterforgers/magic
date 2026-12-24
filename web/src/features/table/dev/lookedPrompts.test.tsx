@@ -58,6 +58,8 @@ describe.each(PROMPTS)('?prompt=%s', (prompt, name, count) => {
     )
     const user = userEvent.setup()
     expect(document.querySelector(`[data-decision="${name}"]`)).not.toBeNull()
+    // One card answers with one press, which counts once the card has stood for a moment.
+    if (prompt === 'scry-one') await new Promise((resolve) => setTimeout(resolve, 350))
     if (name === 'ChooseReplacement') await user.keyboard('1')
     else await user.click(must(screen.getAllByRole('button', { name: /^(Confirm|Keep)/ })[0]))
     expect(document.querySelector('[data-decision]')).toBeNull()
