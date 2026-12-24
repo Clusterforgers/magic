@@ -270,6 +270,10 @@ pub fn texts(first: &Ability, second: &Ability) -> Vec<String> {
     if !otherwise.is_empty() {
         return otherwise;
     }
+    let otherwise = super::clw_otherwise::clw_pair_texts(first, second);
+    if !otherwise.is_empty() {
+        return otherwise;
+    }
     let paid_less = super::ep22_pairs::texts(first, second);
     let paid_less = if paid_less.is_empty() {
         super::ep30_paid::ep30_paid_texts(first, second)

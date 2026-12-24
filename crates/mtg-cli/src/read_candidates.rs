@@ -173,7 +173,7 @@ mod tests {
 
     use super::*;
 
-    const KNOWING: &str = include_str!("../drafts/knowing_half_the_battle.json");
+    const ELLIE: &str = include_str!("../drafts/ellie_vengeful_hunter.json");
     const AETHER: &str = include_str!("../drafts/aether_web.json");
     const MARKED: &str = r#"{"source": "forge", "oracle_matches": true, "differs": true}"#;
 
@@ -187,20 +187,20 @@ mod tests {
     fn a_wording_only_draft_is_a_candidate_and_a_dropped_clause_a_miss() {
         let cards = [
             printed(include_str!(
-                "../drafts/fixtures/knowing_half_the_battle.json"
+                "../drafts/fixtures/ellie_vengeful_hunter.json"
             )),
             printed(include_str!("../drafts/fixtures/aether_web.json")),
         ];
-        let files = [("aether_web", AETHER), ("knowing_half_the_battle", KNOWING)];
-        let meta = [("aether_web", MARKED), ("knowing_half_the_battle", MARKED)];
+        let files = [("aether_web", AETHER), ("ellie_vengeful_hunter", ELLIE)];
+        let meta = [("aether_web", MARKED), ("ellie_vengeful_hunter", MARKED)];
         let judged = judge(&files, &meta, &mtg_engine::caps(), &cards).unwrap();
         assert_eq!(judged.len(), 2);
-        let (aether, knowing) = (&judged[0], &judged[1]);
+        let (aether, ellie) = (&judged[0], &judged[1]);
         assert_eq!(aether.candidate, None);
         assert_eq!(aether.misses.len(), 1);
-        let clauses = knowing.candidate.as_ref().unwrap();
-        assert_eq!(clauses[0].rules, [Rule::Punctuation]);
-        assert_eq!(knowing.misses, Vec::<(String, String)>::new());
+        let clauses = ellie.candidate.as_ref().unwrap();
+        assert_eq!(clauses[0].rules, [Rule::Elision]);
+        assert_eq!(ellie.misses, Vec::<(String, String)>::new());
 
         let table = tsv(&judged);
         assert_eq!(table.lines().count(), 2);
@@ -209,15 +209,15 @@ mod tests {
                 .lines()
                 .nth(1)
                 .unwrap()
-                .starts_with("knowing_half_the_battle\tKnowing // Half the Battle\t")
+                .starts_with("ellie_vengeful_hunter\tEllie, Vengeful Hunter\t")
         );
-        assert!(table.trim_end().ends_with("\tpunctuation"));
+        assert!(table.trim_end().ends_with("\telision"));
         let counts = summary(&judged);
         assert!(
             counts.starts_with("2 drafts marked differs, 1 bulk candidates"),
             "{counts}"
         );
-        assert!(counts.contains("punctuation"), "{counts}");
+        assert!(counts.contains("elision"), "{counts}");
 
         let unmarked = judge(&files, &[], &mtg_engine::caps(), &cards).unwrap();
         assert_eq!(unmarked.len(), 0);

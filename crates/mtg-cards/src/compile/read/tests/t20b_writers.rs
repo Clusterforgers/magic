@@ -153,6 +153,8 @@ fn a_condition_on_a_replacement_is_said_with_its_event(#[case] json: &str) {
         texts
             .iter()
             .all(|text| text.contains(" while it's your turn, ")
+                || text.ends_with(" while it's your turn.")
+                || text.ends_with(" while it's your turn")
                 || text.starts_with("As long as it's your turn, ")),
         "{texts:?}"
     );
