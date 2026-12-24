@@ -2,7 +2,6 @@
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 import type { Page } from '@playwright/test'
-import { DEV_WEB_URL } from './ports'
 
 // `/dev/table` is on the dev server alone.
 test.use({ baseURL: DEV_WEB_URL })
