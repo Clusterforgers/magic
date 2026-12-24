@@ -134,14 +134,14 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 5611,
+  "edhrec_rank": 5602,
   "prices": {
-    "usd": "0.35",
+    "usd": "0.59",
     "usd_foil": null,
     "usd_etched": null,
-    "eur": "0.40",
+    "eur": "1.08",
     "eur_foil": null,
-    "tix": "0.93"
+    "tix": "1.05"
   },
   "related_uris": {
     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=620756&printed=false",
