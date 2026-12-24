@@ -1,4 +1,5 @@
-//! Goal: the writers write each ability once per outer call and join the parts of a static three deep at most, so a static with many changes has a bounded number of wordings and writes and keeps its wordings of two and three parts, and a four-part chain is not written; every writer runs once per ability and form while a write lasts, and the wordings kept are those written anew; the abilities whose wordings once took minutes keep to a number of writes and wordings; the words the table shows stop at a bounded amount of work.
+//! Goal: the writers write each ability once per outer call and join the parts of a static three deep at most, so a static with many changes has a bounded number of wordings and writes and keeps its wordings of two and three parts, and a four-part chain is not written; every writer runs once per ability and form while a write lasts, and the wordings kept are those written anew; the abilities whose wordings once took minutes keep to a number of writes and wordings; the wordings of a condition are worked out once for all the combinations a write tries; the words the table shows stop at a bounded amount of work.
+use super::super::render::if_texts::worked_count;
 use super::super::written_memo::{bounded, local_count, unkept, whole_count, written_count};
 use super::*;
 
@@ -124,6 +125,25 @@ fn the_wordings_kept_are_those_written_anew(#[case] card: &str) {
         local_count() > locals,
         "no write was local to its outer call"
     );
+}
+
+/// Triggers of several conditions in one resolution, each tried with every joint and wording of the effects: working the
+/// wordings out for each combination takes 272 works for Sigil of Myrkul.
+#[rstest]
+#[case::beza(corpus_card!("beza_the_bounding_spring"), 6)]
+#[case::vito(corpus_card!("vito_fanatic_of_aclazotz"), 6)]
+#[case::omnath(corpus_card!("omnath_locus_of_creation"), 6)]
+#[case::sigil(corpus_card!("sigil_of_myrkul"), 40)]
+fn the_wordings_of_a_condition_are_worked_out_once_a_write(
+    #[case] card: &str,
+    #[case] most: usize,
+) {
+    let before = worked_count();
+    for ability in abilities_of(card) {
+        written_variants(&ability);
+    }
+    let works = worked_count() - before;
+    assert!(works <= most, "{works} works");
 }
 
 /// Cards whose wordings take from a minute to many without a bound: the table shows no words instead of waiting.

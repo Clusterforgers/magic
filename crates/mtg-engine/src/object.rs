@@ -891,7 +891,13 @@ impl GameObject {
     /// The printed definition of the object: the face it is in use as (`face`), else the card as a whole.
     pub fn card(&self) -> &CardDefinition {
         if let Some(copy) = self.copy_effect() {
-            return copy.shown();
+            // A copy of a Room has doors of its own (CR 709.5a, 707.2).
+            let shown = copy.shown();
+            return self
+                .permanent
+                .as_ref()
+                .and_then(|permanent| permanent.doors.card(shown))
+                .unwrap_or(shown);
         }
         if let Some(merged) = self.merged() {
             return merged.definition();

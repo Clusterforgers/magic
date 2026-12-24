@@ -1244,10 +1244,20 @@ pub(super) fn attacking_wordings(texts: &[String]) -> Vec<String> {
             )
         })
     });
-    // The card that acts is also "it" in the copies of itself.
+    // The card that acts is also "it" in the copies of itself, unless the words before named another object: "Exile
+    // target creature card from a graveyard. Create a token that's a copy of it" copies the exiled card.
     let itself = texts
         .iter()
-        .filter(|text| text.contains("copy of ~") || text.contains("copies of ~"))
+        .filter(|text| {
+            let named = text.find("copy of ~").or_else(|| text.find("copies of ~"));
+            named.is_some_and(|at| {
+                let before = text[..at].to_lowercase();
+                before
+                    .split("target ")
+                    .skip(1)
+                    .all(|rest| rest.starts_with("opponent") || rest.starts_with("player"))
+            })
+        })
         .map(|text| {
             text.replace("copy of ~", "copy of it")
                 .replace("copies of ~", "copies of it")

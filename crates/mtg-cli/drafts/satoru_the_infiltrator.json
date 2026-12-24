@@ -16,7 +16,7 @@
                   "what": [
                     { "Type": "Creature" },
                     { "ControlledBy": "You" },
-                    { "Not": "Token" },
+                    { "AnyOf": ["This", { "Not": "Token" }] },
                     {
                       "AnyOf": [
                         { "Not": { "WasCast": {} } },

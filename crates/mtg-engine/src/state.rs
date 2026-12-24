@@ -81,6 +81,9 @@ pub(crate) struct Possible {
     pub(crate) pools: bool,
     /// Some card has a static ability that gives a supertype ("enchanted permanent is legendary").
     pub(crate) supertypes: bool,
+    /// Some card has a static ability that sets who controls a permanent ("you control enchanted creature"), so a
+    /// creature in combat may change sides as the ability comes or goes.
+    pub(crate) controls: bool,
     /// Some card or token made has a cost modifier, so the cost of a spell is worked out against the permanents.
     pub(crate) costs: bool,
     /// Some card has daybound or nightbound, so the day and night are watched.

@@ -526,8 +526,9 @@ pub(crate) fn activation(
             return Hindered(Unplayable::Mana, Some(why));
         }
     }
+    let picks_by_x = price.parts.iter().any(crate::parts::Part::r301_picks_by_x);
     let affords = |x: u32| {
-        x == 0
+        (x == 0 && !picks_by_x)
             || ((price.x > 0 || price.counted())
                 && price.at(x).claimed(state, player, object.id()).is_some()
                 && can_pay_x(state, player, object, &price, &claimed, x))
@@ -539,6 +540,14 @@ pub(crate) fn activation(
     }
     if !announceable(state, player, object.id(), rules) {
         return targets();
+    }
+    if picks_by_x {
+        // What the cost takes may fit X = 3 and not X = 2, so every X is tried.
+        return if crate::announce::cle_some_picked_x(state, player, object.id(), rules, affords) {
+            Ready
+        } else {
+            Hindered(Unplayable::Targets, None)
+        };
     }
     if some_x_has_targets(state, player, object.id(), rules, affords) {
         Ready

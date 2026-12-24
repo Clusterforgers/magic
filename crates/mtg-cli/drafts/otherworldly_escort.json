@@ -21,15 +21,12 @@
               {
                 "Move": {
                   "what": "Triggering",
-                  "to": { "Battlefield": { "counters": [["charge", 4]] } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "SetCreatureTypes": ["Spirit", "Detective"] }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "SetCreatureTypes": ["Spirit", "Detective"] }],
+                      "r110_counters": [["charge", 4]]
+                    }
+                  }
                 }
               }
             ]

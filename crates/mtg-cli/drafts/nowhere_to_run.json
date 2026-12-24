@@ -26,13 +26,16 @@
           }
         },
         {
-          "Rule": {
-            "rule": {
-              "IgnoreHexproof": {
-                "by": "EachPlayer",
-                "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] }
-              }
-            }
+          "Static": {
+            "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] },
+            "mods": [
+              {
+                "GrantAbility": {
+                  "Rule": { "rule": { "IgnoreHexproof": { "by": "EachPlayer", "what": "This" } } }
+                }
+              },
+              { "RemoveKeywordKind": "Ward" }
+            ]
           }
         }
       ]

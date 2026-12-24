@@ -12,7 +12,19 @@
             "applies_to": [
               "Spell",
               { "ControlledBy": "You" },
-              { "AnyOf": [{ "CastFrom": "Graveyard" }, { "CastFrom": "Exile" }] }
+              {
+                "AnyOf": [
+                  {
+                    "Not": {
+                      "AnyOf": [
+                        { "Not": { "CastFrom": "Graveyard" } },
+                        { "Not": { "OwnedBy": "You" } }
+                      ]
+                    }
+                  },
+                  { "CastFrom": "Exile" }
+                ]
+              }
             ],
             "change": "Reduce",
             "mana": "{2}"

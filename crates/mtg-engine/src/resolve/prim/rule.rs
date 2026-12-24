@@ -52,7 +52,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         player: cx.controller(),
         element: crate::events::Bending::Air,
     });
-    let wanted = fixed_choices(&cx.scope, wanted);
+    let wanted = cle_fixed_cost(&cx.scope, fixed_choices(&cx.scope, wanted))?;
     let rule = lower_rule(&cx.scope, &wanted)?;
     let rule =
         crate::later_arrivals::begin_rule(&cx.scope, &wanted, &rule, duration)?.unwrap_or(rule);
@@ -102,6 +102,20 @@ fn r5502_held_by(
     }
 }
 
+/// The rule with the number of times a cost changes fixed now: "spells you cast this turn cost {X} less to cast, where X is
+/// the amount of life you lost this turn" finds X once, as the ability resolves (CR 608.2h). A count of the targets of the
+/// spell being cast is known only then and stays live.
+fn cle_fixed_cost(scope: &Scope<'_>, mut rule: GameRule) -> Result<GameRule, ResolveError> {
+    if let GameRule::SpellCost { per, .. } = &mut rule
+        && !matches!(per, Amount::Fixed(_))
+        && !mtg_cards::compile::counts_targets(per)
+    {
+        let times = scope.amount(per)?.max(0);
+        *per = Amount::Fixed(i32::try_from(times).unwrap_or(i32::MAX));
+    }
+    Ok(rule)
+}
+
 /// The rule with each value the resolution chose (`Pred::ChosenAs`) written in as what was chosen: "spells with the chosen
 /// name can't be cast until your next turn" keeps the name after the resolution that chose it is over. A value that is no
 /// characteristic, or one not chosen, is left as it is and matches nothing, as before.
@@ -109,11 +123,42 @@ fn fixed_choices(scope: &Scope<'_>, rule: &GameRule) -> GameRule {
     let Ok(mut value) = serde_json::to_value(rule) else {
         return rule.clone();
     };
-    let chosen = fix(scope, &mut value);
+    let mut chosen = fix(scope, &mut value);
+    if matches!(rule, GameRule::PlayersHave { .. }) {
+        chosen |= fix_named_player(scope, &mut value);
+    }
     if !en1_fix_compared(scope, &mut value) && !chosen {
         return rule.clone();
     }
     serde_json::from_value(value).unwrap_or_else(|_| rule.clone())
+}
+
+/// Writes in the one player a quality of a player's keyword names by this resolution ("you gain protection from that
+/// player"), as a fixed seat: the keyword is read after the resolution is over.
+fn fix_named_player(scope: &Scope<'_>, value: &mut Value) -> bool {
+    match value {
+        Value::Object(fields) => {
+            if let Some(named) = fields.get("ControlledBy")
+                && (named.get("Bound").is_some() || named.get("Target").is_some())
+                && let Ok(named) = serde_json::from_value::<mtg_cards::refs::Ref>(named.clone())
+                && let Ok([player]) = scope.players(&named).as_deref()
+                && let Some(seat) = super::continuous::r110_seat_of(*player)
+            {
+                fields.insert(
+                    "ControlledBy".to_owned(),
+                    serde_json::json!({ "R110Seat": seat }),
+                );
+                return true;
+            }
+            fields
+                .values_mut()
+                .fold(false, |any, inner| fix_named_player(scope, inner) | any)
+        }
+        Value::Array(items) => items
+            .iter_mut()
+            .fold(false, |any, item| fix_named_player(scope, item) | any),
+        _ => false,
+    }
 }
 
 /// Writes in the number a quality compares with when an object of this resolution has it ("spells with the same mana value

@@ -473,6 +473,15 @@ impl CardDefinition {
                                 .map(str::to_owned),
                         );
                     }
+                    // A Room picked at random among named cards, for a token copy of one of its halves.
+                    if let Some(words) = map
+                        .get("CleRoomHalf")
+                        .and_then(|half| half.get("from"))
+                        .and_then(serde_json::Value::as_array)
+                    {
+                        let words = words.iter().filter_map(serde_json::Value::as_str);
+                        names.extend(words.map(str::to_owned));
+                    }
                     if let Some(name) = map
                         .get("Conjure")
                         .and_then(|conjure| conjure.get("name"))
@@ -646,11 +655,30 @@ impl CardDefinition {
         self
     }
 
+    /// The half `index` of a Room as a Room of that one door, whose "when you unlock this door" names it (CR 709.5,
+    /// 707.2): what a copy of one half is. `None` for a card that is no Room and a half it does not have.
+    pub fn cle_half(&self, index: usize) -> Option<CardDefinition> {
+        let mut half = self.faces.get(index).filter(|_| self.is_room())?.clone();
+        let rules = half.rules.iter().map(|rule| (**rule).clone()).collect();
+        half.rules = crate::dk1c5_rooms::dk1c5_this_door(rules, 0)
+            .into_iter()
+            .map(Arc::new)
+            .collect();
+        let mut room = half.clone();
+        room.layout = Layout::Split;
+        room.faces = vec![half];
+        Some(room)
+    }
+
     /// The copiable values of this face (CR 707.2): what it prints, as a card of one face. A copy of a face of a card
-    /// with several faces has the values of that face alone (CR 707.8).
+    /// with several faces has the values of that face alone (CR 707.8); a Room keeps both doors, since which half each
+    /// characteristic is in is a copiable value of its own (CR 709.5a).
     #[must_use]
     pub fn copiable(&self) -> CardDefinition {
         let mut values = self.clone();
+        if values.is_room() {
+            return values;
+        }
         values.layout = Layout::Normal;
         values.faces.clear();
         values
@@ -660,6 +688,17 @@ impl CardDefinition {
     /// keyword or an ability, colours set or added, a fixed power and toughness. False, with nothing changed, for any other
     /// modification.
     pub fn except(&mut self, modification: &Modification) -> bool {
+        // Each door of a copy of a Room is what the exception makes of it.
+        let doors = if self.is_room() {
+            self.faces.as_mut_slice()
+        } else {
+            &mut []
+        };
+        for door in doors {
+            if !door.except(modification) {
+                return false;
+            }
+        }
         match modification {
             Modification::AddType(ty) => {
                 self.types.insert(*ty);

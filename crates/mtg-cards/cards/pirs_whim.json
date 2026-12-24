@@ -1,0 +1,48 @@
+{
+  "oracle_id": "01c2b66a-66d1-4282-a078-b1fa737c57f4",
+  "name": "Pir's Whim",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Pir's Whim",
+      "oracle_fingerprint": "f6680c072405abc673769ec298d16a10",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "ChooseWords": { "who": "You", "words": ["friend", "foe"], "about": "EachPlayer" } },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "friend" },
+                  "as": "player",
+                  "effects": [
+                    {
+                      "Search": {
+                        "who": { "Bound": "player" },
+                        "filter": [{ "Type": "Land" }],
+                        "as": "land"
+                      }
+                    },
+                    {
+                      "Move": {
+                        "what": { "Bound": "land" },
+                        "to": { "Battlefield": { "tapped": true } }
+                      }
+                    },
+                    { "Shuffle": { "who": { "Bound": "player" } } }
+                  ]
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": { "Bound": "foe" },
+                  "filter": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

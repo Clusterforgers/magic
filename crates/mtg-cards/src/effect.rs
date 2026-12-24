@@ -231,6 +231,13 @@ pub enum Destination {
         /// control as a non-Aura enchantment").
         #[serde(default, skip_serializing_if = "Option::is_none")]
         under: Option<Ref>,
+        /// Enters tapped.
+        #[serde(default, skip_serializing_if = "is_false")]
+        tapped: bool,
+        /// Enters face down (CR 708.3), the changes on top of what a face-down permanent is ("return it to the
+        /// battlefield face down. It's a Forest land.").
+        #[serde(default, skip_serializing_if = "is_false")]
+        face_down: bool,
     },
     /// The battlefield under its owner's control, tapped, with the number and kind of counters an earlier
     /// `Effect::R122NoteCounters` noted under the name ("return that exiled card to the battlefield under its owner's
@@ -661,10 +668,21 @@ pub enum Effect {
         #[serde(rename = "as")]
         bind: String,
     },
+    /// A player the effect names puts cards back on top of their owners' libraries in any order ("that player looks at the
+    /// top three cards of your library, then puts them back in any order"): that player orders the cards of each library.
+    ClePutBack {
+        /// Who puts them back.
+        who: Ref,
+        /// The cards.
+        what: Ref,
+    },
     /// The controller looks at the whole hand of each player the reference names; only they learn the cards.
     LookAtHand {
         /// Whose hand.
         of: Ref,
+        /// Only these cards of it ("look at a card at random in target player's hand"); the whole hand when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        only: Option<Ref>,
     },
     /// The controller looks at each face-down permanent the reference names (CR 708.5): only they learn what it is, and
     /// they may identify it for as long as it stays that object; a face-up one is passed over.
@@ -711,7 +729,9 @@ pub enum Effect {
         #[serde(rename = "as")]
         bind: String,
     },
-    /// The player chooses some of a bound set and binds the choice (and optionally the rest).
+    /// The player chooses some of a bound set and binds the choice (and optionally the rest). Several players named each
+    /// choose, but `Opponents` choosing from one set (no `Ref::Chooser` in `from`) is "an opponent": the controller picks
+    /// which one chooses.
     Choose {
         /// Who chooses.
         #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
@@ -1624,6 +1644,25 @@ pub enum Effect {
         /// The Room.
         what: Ref,
     },
+    /// Each player named creates a token that is a copy of one half, which they choose, of a Room card picked at random
+    /// among `from` (CR 709.5, 707.2): a Room with that one door, which enters locked. A name the game cannot resolve is
+    /// no candidate.
+    CleRoomHalf {
+        /// Who creates the token and chooses the half.
+        #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
+        who: Ref,
+        /// The names of the Room cards.
+        from: Vec<String>,
+        /// The name the tokens are bound to.
+        #[serde(default, rename = "as", skip_serializing_if = "Option::is_none")]
+        bind: Option<String>,
+    },
+    /// The controller of the effect unlocks a locked door of each Room `what` names, the one they choose when both are
+    /// locked (CR 709.5e): "then unlock it".
+    CleUnlockDoorOf {
+        /// The Rooms.
+        what: Ref,
+    },
     /// The controller of the effect, or the player `by` names, controls the player during that player's next turn
     /// (CR 722): "You control target player during that player's next turn."
     ControlPlayer {
@@ -2215,7 +2254,7 @@ pub enum Effect {
         ask: Option<Ref>,
     },
     /// `who` separates the objects `what` names into two piles (CR 700.3), then `chooser` chooses one pile: that pile is
-    /// bound as `chosen_as`, the other as `rest_as`.
+    /// bound as `chosen_as`, the other as `rest_as`. `Opponents` as the chooser is one opponent the controller picks.
     SeparatePiles {
         /// Who separates the objects.
         #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
@@ -2367,7 +2406,7 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "is_false")]
         up_to: bool,
     },
-    /// Each player `who` names chooses one of the words, the controller first and the others in turn order; secret
+    /// Each player `who` names chooses one of the words, in turn order from the active player (CR 101.4); secret
     /// choices are made face down and revealed together ("each opponent secretly chooses silence or snitch"). Each word
     /// is bound to the players who chose it. No vote: nothing that counts votes sees it.
     ChooseWords {
@@ -2506,8 +2545,9 @@ pub enum Effect {
         /// The second option, after "or".
         second: Vec<Effect>,
     },
-    /// `who` chooses one of the lists as the effect resolves and only that one is done ("choose one of three ways"); the
-    /// first of several players named who is still in the game chooses, and the chooser is the controller by default. The
+    /// `who` chooses one of the lists as the effect resolves and only that one is done ("choose one of three ways"); one
+    /// opponent the controller picks for `Opponents`, else the first player named who is still in the game; the controller
+    /// by default. The
     /// choice is public, and an unanswered question takes the first option.
     OneOf {
         /// Who chooses.
@@ -2637,6 +2677,13 @@ pub enum Effect {
         with: Selector,
         /// The name of the melded card.
         into: String,
+        /// "It enters tapped and attacking": what its controller chooses among the defenders of their attack (CR 508.4).
+        #[serde(
+            rename = "attacking",
+            default,
+            skip_serializing_if = "std::ops::Not::not"
+        )]
+        cle_attacking: bool,
     },
     /// The permanents become copies of an object for a while ("becomes a copy of target creature until end of turn",
     /// CR 707.2): the copy effect is the first layer, and the permanent is what it was again when it ends.

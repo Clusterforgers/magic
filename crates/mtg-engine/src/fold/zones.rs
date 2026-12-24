@@ -352,10 +352,16 @@ fn keep_left_spell(state: &mut GameState, id: ObjectId) {
     };
     let mut choices = spell.choices().clone();
     choices.forget_cost_picks();
-    choices.face = None;
+    if crate::copies::cle_whole_room(spell).is_none() {
+        choices.face = None;
+    }
     let kept = crate::copies::KeptSpell {
         of: spell.reference(),
-        definition: std::sync::Arc::new(spell.card().copiable()),
+        definition: std::sync::Arc::new(
+            crate::copies::cle_whole_room(spell)
+                .unwrap_or(spell.card())
+                .copiable(),
+        ),
         choices,
     };
     state.tallies.left_spells.push(kept);

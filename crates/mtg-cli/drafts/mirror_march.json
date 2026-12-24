@@ -16,25 +16,25 @@
               }
             },
             "effects": [
+              { "FlipCoin": { "until": true, "won_as": "won" } },
               {
-                "FlipCoin": {
-                  "win": [
-                    {
-                      "CreateToken": {
-                        "token": {
-                          "CopyOf": { "of": "Triggering", "except": [{ "AddKeyword": "Haste" }] }
-                        },
-                        "as": "copy"
-                      }
-                    },
-                    {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "End" } },
-                        "effects": [{ "Exile": { "what": { "Bound": "copy" } } }]
-                      }
-                    }
-                  ],
-                  "until": true
+                "CreateToken": {
+                  "token": { "CopyOf": { "of": "Triggering" } },
+                  "count": { "Bound": "won" },
+                  "as": "copies"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Bound": "copies" },
+                  "mods": [{ "AddKeyword": "Haste" }],
+                  "duration": "Forever"
+                }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "End" } },
+                  "effects": [{ "Exile": { "what": { "Bound": "copies" } } }]
                 }
               }
             ]

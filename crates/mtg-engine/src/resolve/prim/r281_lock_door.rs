@@ -28,10 +28,14 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Some(doors) = state.dk1c5_doors(room) else {
         return Ok(Run::events(Vec::new()));
     };
-    let options = (0..2u8)
-        .map(|door| {
-            let name = dk1c5_door(state, room, door).map_or("", |face| face.name.as_str());
-            let verb = if doors[usize::from(door)] {
+    // A token copy of one half has only that door (CR 709.5).
+    let present: Vec<(u8, &str)> = (0..2u8)
+        .filter_map(|door| dk1c5_door(state, room, door).map(|face| (door, face.name.as_str())))
+        .collect();
+    let options = present
+        .iter()
+        .map(|(door, name)| {
+            let verb = if doors[usize::from(*door)] {
                 "Lock"
             } else {
                 "Unlock"
@@ -46,9 +50,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     let door = match pick_options(cx, &[chooser])? {
         Optioned::Ask(decision) => return Ok(Run::Ask(decision)),
-        Optioned::Done(taken) => taken.first().map_or(0, |(_, door)| *door),
+        Optioned::Done(taken) => taken.first().map_or(0, |(_, picked)| *picked),
     };
-    let door = u8::try_from(door).unwrap_or(0);
+    let Some((door, _)) = present.get(door).copied() else {
+        return Ok(Run::events(Vec::new()));
+    };
     let event = if doors[usize::from(door)] {
         Event::DoorLocked {
             object: room,

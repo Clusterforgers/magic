@@ -1326,6 +1326,49 @@ mod tests {
         assert_eq!(options.required_blocks(), pairs(expected));
     }
 
+    /// Creature 1 blocks only beside `others` of `among`, and attacker 10 must be blocked if able: a creature that can't
+    /// block without breaking its restriction owes no block, and some declaration is always legal (CR 509.1c).
+    #[rstest]
+    #[case::no_other_creature(&[(1, &[10][..])], 1, &[], &[], None, false)]
+    #[case::the_other_may_not_count(&[(1, &[10][..]), (2, &[11][..])], 1, &[], &[], None, false)]
+    #[case::the_other_blocks_elsewhere(&[(1, &[10][..]), (2, &[11][..])], 1, &[2], &[], None, true)]
+    #[case::the_other_blocks_beside_it(&[(1, &[10][..]), (2, &[10][..])], 1, &[2], &[], None, true)]
+    #[case::one_of_two_needed(&[(1, &[10][..]), (2, &[11][..])], 2, &[2], &[], None, false)]
+    #[case::two_of_two_needed(&[(1, &[10][..]), (2, &[11][..]), (3, &[11][..])], 2, &[2, 3], &[], None, true)]
+    #[case::the_other_faces_menace_alone(&[(1, &[10][..]), (2, &[11][..])], 1, &[2], &[(11, 2)], None, false)]
+    #[case::one_creature_may_block(&[(1, &[10][..]), (2, &[11][..])], 1, &[2], &[], Some(1), false)]
+    fn a_creature_that_blocks_only_beside_others_owes_a_block_when_they_can_join_it(
+        #[case] blockers: &[(u64, &[u64])],
+        #[case] others: u32,
+        #[case] among: &[u64],
+        #[case] menace: &[(u64, usize)],
+        #[case] most: Option<usize>,
+        #[case] owed: bool,
+    ) {
+        let options = BlockOptions {
+            must_be_blocked: vec![id(10)],
+            most,
+            joins: vec![crate::r286_joins::JoinRule {
+                object: id(1),
+                at_least: others,
+                among: among.iter().map(|other| id(*other)).collect(),
+                alone: false,
+            }],
+            ..blocking(blockers, menace, &[])
+        };
+        // Creature 2 blocks attacker 10 for the requirement where it can; without it only creature 1 could.
+        let alone = blockers
+            .iter()
+            .filter(|(object, _)| *object != 1)
+            .all(|(_, can_block)| !can_block.contains(&10));
+        if alone {
+            assert_eq!(options.accepts(&[]), !owed);
+        }
+        let given = options.legal_blocks();
+        assert!(options.accepts(&given), "{given:?}");
+        assert_eq!(given.iter().any(|(_, attacker)| *attacker == id(10)), owed);
+    }
+
     #[test]
     fn a_creature_that_is_not_offered_cannot_join() {
         let options = blocking(&[(2, &[10][..])], &[], &[]);

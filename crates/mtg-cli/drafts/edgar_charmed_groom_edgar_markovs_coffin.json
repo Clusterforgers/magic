@@ -69,14 +69,6 @@
                   },
                   "then": [
                     {
-                      "RememberValue": {
-                        "value": {
-                          "Counters": { "on": "This", "counter": { "Other": "bloodline" } }
-                        },
-                        "slot": "remembered_number"
-                      }
-                    },
-                    {
                       "RemoveCounters": {
                         "from": "This",
                         "counter": { "Other": "bloodline" },
@@ -84,20 +76,9 @@
                           "Counters": { "on": "This", "counter": { "Other": "bloodline" } }
                         }
                       }
-                    }
+                    },
+                    { "Transform": { "what": "This" } }
                   ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Remembered": { "on": "This", "slot": "remembered_number" } },
-                      "op": "Ge",
-                      "right": 3
-                    }
-                  },
-                  "then": [{ "Transform": { "what": "This" } }]
                 }
               }
             ]

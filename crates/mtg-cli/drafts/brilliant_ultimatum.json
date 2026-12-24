@@ -21,7 +21,15 @@
                   "rest_as": "other"
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "pile" }, "free": true, "play": true } }
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "pile" },
+                  "as": "one",
+                  "effects": [
+                    { "CastFromZone": { "what": { "Bound": "one" }, "free": true, "play": true } }
+                  ]
+                }
+              }
             ]
           }
         }

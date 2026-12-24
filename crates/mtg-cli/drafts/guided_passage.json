@@ -11,9 +11,10 @@
           "Spell": {
             "effects": [
               { "Reveal": { "what": { "Each": [{ "In": "Library" }, { "OwnedBy": "You" }] } } },
+              { "Choose": { "from": "Opponents", "as": "opponent" } },
               {
                 "Choose": {
-                  "who": "Opponents",
+                  "who": { "Bound": "opponent" },
                   "from": {
                     "Each": [{ "In": "Library" }, { "OwnedBy": "You" }, { "Type": "Creature" }]
                   },
@@ -22,7 +23,7 @@
               },
               {
                 "Choose": {
-                  "who": "Opponents",
+                  "who": { "Bound": "opponent" },
                   "from": {
                     "Each": [{ "In": "Library" }, { "OwnedBy": "You" }, { "Type": "Land" }]
                   },
@@ -31,7 +32,7 @@
               },
               {
                 "Choose": {
-                  "who": "Opponents",
+                  "who": { "Bound": "opponent" },
                   "from": {
                     "Each": [
                       { "In": "Library" },

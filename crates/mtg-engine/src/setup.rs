@@ -958,6 +958,7 @@ impl GameState {
         self.possible.states |= reader::definition_has_state_trigger(&stuck);
         self.possible.attachments |= crate::attach::definition_attaches(&stuck);
         self.possible.supertypes |= reader::definition_gives_supertype(&stuck);
+        self.possible.controls |= reader::definition_sets_controller(&stuck);
         self.possible.legends |= self.possible.supertypes;
         self.possible.pools |= reader::r5523_static_reads_pool(&stuck);
         self.possible.costs |= reader::definition_has_cost_modifier(&stuck);
@@ -965,8 +966,10 @@ impl GameState {
         self.possible.protection |= reader::definition_has_protection(&stuck);
     }
 
-    /// Notes whether some card can bring day and night, the city's blessing, an enduring story or speed.
+    /// Notes whether some card sets who controls a permanent or can bring day and night, the city's blessing, an
+    /// enduring story or speed.
     fn note_designations(&mut self) {
+        self.possible.controls = self.any_face(crate::ability_reader::definition_sets_controller);
         self.possible.day_night = self.any_face(crate::ability_reader::definition_has_day_night);
         self.possible.ascend = self.any_face(crate::ability_reader::definition_has_ascend);
         self.possible.storied = self.any_face(crate::ability_reader::definition_has_storied);

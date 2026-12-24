@@ -21,11 +21,13 @@ mod c8_eg_cards;
 mod campaign_seats;
 mod card_lists;
 mod cipher;
+mod cle_room_copies;
 #[path = "../common/mod.rs"]
 mod common;
 mod connive;
 mod countdown_keywords;
 mod counted_amounts;
+mod covered_walkers;
 mod cx8a_valki_tibalt;
 mod decayed;
 mod delves_modifiers;

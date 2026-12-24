@@ -16,6 +16,7 @@ mod c11d_modes;
 mod c4_combat;
 mod c4_first_combat;
 mod c9_fight_modes;
+mod cle_attacks_and_dealers;
 mod combat_damage;
 mod combat_damage_words;
 mod combat_declarations;

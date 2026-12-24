@@ -705,6 +705,7 @@ pub(crate) fn copiable_values(
         let prototyped = object.copy_effect().is_none()
             && object.merged().is_none()
             && object.prototype().is_some();
+        let printed = cle_whole_room(object).unwrap_or(printed);
         return may_be_copied(object).then(|| {
             let values = printed.copiable();
             if prototyped {
@@ -729,12 +730,24 @@ pub(crate) fn copiable_values(
         .source_object(reference.id)
         .filter(|card| card.kind() != ObjectKind::Ability)?;
     let whole = card.whole_card();
-    let values = whole.face(shot.face.unwrap_or(0)).copiable();
+    let values = if whole.is_room() {
+        whole.copiable()
+    } else {
+        whole.face(shot.face.unwrap_or(0)).copiable()
+    };
     Some(if shot.way == Some(mtg_cards::value::CastWay::Prototype) {
         crate::object::with_prototype_values(values)
     } else {
         values
     })
+}
+
+/// The whole Room the object is, in any zone and whichever doors are unlocked: both halves, and which half each
+/// characteristic is in, are copiable values of a Room, and that a door is unlocked is not (CR 709.5a, 707.2).
+pub(crate) fn cle_whole_room(object: &GameObject) -> Option<&CardDefinition> {
+    let hidden = object.copy_effect().is_none()
+        && (object.face_down().is_some() || object.merged().is_some());
+    Some(object.whole_card()).filter(|whole| !hidden && whole.is_room())
 }
 
 mod r707_static;

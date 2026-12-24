@@ -29,26 +29,24 @@
                     {
                       "Move": {
                         "what": "Triggering",
-                        "to": { "Battlefield": { "tapped": true, "under": "You" } },
-                        "as": "returned"
-                      }
-                    },
-                    {
-                      "Continuous": {
-                        "affected": { "Bound": "returned" },
-                        "mods": [
-                          { "SetTypes": ["Artifact"] },
-                          { "AddSubtype": "Treasure" },
-                          {
-                            "GrantAbility": {
-                              "Activated": {
-                                "cost": ["Tap", "SacrificeSelf"],
-                                "effects": [{ "AddMana": { "mana": { "AnyColor": 1 } } }]
+                        "to": {
+                          "R6502BattlefieldAs": {
+                            "becomes": [
+                              { "SetTypes": ["Artifact"] },
+                              { "AddSubtype": "Treasure" },
+                              {
+                                "GrantAbility": {
+                                  "Activated": {
+                                    "cost": ["Tap", "SacrificeSelf"],
+                                    "effects": [{ "AddMana": { "mana": { "AnyColor": 1 } } }]
+                                  }
+                                }
                               }
-                            }
+                            ],
+                            "under": "You",
+                            "tapped": true
                           }
-                        ],
-                        "duration": "Forever"
+                        }
                       }
                     }
                   ]

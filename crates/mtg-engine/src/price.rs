@@ -157,7 +157,7 @@ fn any_part(amount: &Amount, test: &impl Fn(&Amount) -> bool) -> bool {
 }
 
 /// Whether the amount is worked out from X (twice X, half of X), which no value stands for before X is announced.
-fn builds_on_x(amount: &Amount) -> bool {
+pub(crate) fn builds_on_x(amount: &Amount) -> bool {
     any_part(amount, &|part| matches!(part, Amount::X))
 }
 

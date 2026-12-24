@@ -237,6 +237,9 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 - A mana ability of a shape `mana_shape` does not read is announced (`r281_at_priority`): listed in `abilities`, resolves before priority (CR 605.3a), and while paying it is activated through `PayOptions.announced` and `PayChoice::Activate` (CR 601.2g); its mana counts for `castable` (`r281_mana`). One whose cost asks what to tap, sacrifice or exile (`mana_announced`: Holdout Settlement) is listed in `abilities` too, for the player to pick; a payment picks itself, and it never counts for `can_act`.
 - `Cost.OneOf` as an `Effect::Pay` asks each named player in turn (`r281_pay_one_of.rs`); `SpendFact::Kicked` mana pays a kicked spell (`r281_kicked_spend.rs`).
 - Multi-face cards (`CardDefinition.layout`, `faces`), face-down objects (`GameObject::face_down`), merged permanents (`merged.rs`; mutate and meld), flip, prepare and Rooms (`dk1c5_rooms.rs`) are modelled in the files named; `announce/face.rs` asks which face to cast (601.2a). `Effect::LockOrUnlockDoor`, `TurnFaceDown` and `Harness` have their own events.
+- The delayed exile or return an alternative cost sets up (warp, dash, blitz) belongs to the resolution of the spell (`cle_resolution_riders.rs`): it happens also when the permanent has lost its abilities.
+- An ability whose cost or target is measured by X (`XCost::Parts`) offers the X for which both a cost and a target exist.
+- What a permanent remembers "as it enters" is written to the permanent it becomes, whatever zone it enters from (`replace/r304_as_enters.rs`).
 - An Aura whose enchant restriction names a graveyard (Animate Dead) targets a card there and resolves attached to it (`fold_attached`, `host_of`, `legal_host`); on the battlefield the rest of its restriction applies. An Aura spell announces the one target it enchants (`attach::cast_target`, CR 303.4a); one cast face down targets nothing (CR 708.2a).
 - A new mechanic enters through one seam: an `Effect` variant with its `resolve/prim` file and `Caps` entry, a keyword file, or an `Event` with its fold and a `redact` rule.
 
@@ -350,6 +353,7 @@ A copy effect (CR 707) gives a permanent another object's copiable values (`copi
 - `ReplaceBy::AsCopy` (`must`, `except_if`, `r707_when_you_do`) copies as a permanent enters; a static copy (`Modification::R707CopyOf`, CR 613.2a) is kept in step by `copies::r707_static_copies`.
 - `CopySpell`/`CopyAbility` with `each_target` copy once per other legal target; `R114CopySpellOnto` aims one copy (`r114_sole_target.rs`). A departed spell is read as the turn kept it (`tallies.left_spells`, CR 608.2h).
 - Spell copies (CR 707.10) are `SpellCopied` tokens; the controller may choose new targets once per copy. Ability copies clone the `AbilityObject` (`AbilityCopied`).
+- A copy of a Room has both doors, and that a door is unlocked is no copiable value (CR 709.5, 707.2): a token copy and a permanent that becomes a copy have their own `Doors`, a copy of a Room spell keeps the door cast. `CleRoomHalf` makes a token that is a Room of one half, `CleUnlockDoorOf` unlocks a door of the Rooms named (`prim/cle_room_half.rs`).
 
 ## Rules of the game
 

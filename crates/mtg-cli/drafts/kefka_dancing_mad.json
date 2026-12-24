@@ -31,8 +31,8 @@
                         "as": "card"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "card" } } },
-                    { "Bind": { "what": { "Bound": "card" }, "as": "exiled", "adds": true } }
+                    { "Exile": { "what": { "Bound": "card" }, "as": "gone" } },
+                    { "Bind": { "what": { "Bound": "gone" }, "as": "exiled", "adds": true } }
                   ]
                 }
               },
@@ -42,10 +42,19 @@
                   "as": "c",
                   "effects": [
                     { "CastFromZone": { "what": { "Bound": "c" }, "free": true, "as": "spell" } },
+                    { "Bind": { "what": { "Bound": "spell" }, "as": "cast", "adds": true } }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "cast" },
+                  "as": "paid",
+                  "effects": [
                     {
                       "LoseLife": {
-                        "who": { "OwnerOf": { "Bound": "spell" } },
-                        "amount": { "Stat": { "of": { "Bound": "spell" }, "stat": "ManaValue" } }
+                        "who": { "OwnerOf": { "Bound": "paid" } },
+                        "amount": { "Stat": { "of": { "Bound": "paid" }, "stat": "ManaValue" } }
                       }
                     }
                   ]

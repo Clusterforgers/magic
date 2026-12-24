@@ -34,15 +34,12 @@
               {
                 "Move": {
                   "what": { "Bound": "card" },
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "moved2"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved2" },
-                  "mods": [{ "AddSubtype": "Nightmare" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Nightmare" }],
+                      "under": "You"
+                    }
+                  }
                 }
               }
             ]

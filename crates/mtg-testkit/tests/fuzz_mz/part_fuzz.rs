@@ -35,6 +35,8 @@ impl Seen {
             // The events of the cost are the ones right before the activation.
             for earlier in events[..at].iter().rev() {
                 match earlier {
+                    // A permanent notes the cards it exiled to pay as exiled with it (CR 607.2a), after their exile.
+                    Event::Remembered(_) => continue,
                     Event::LifePaid { .. } => self.kinds.insert("life"),
                     Event::CardDiscarded { .. } => self.kinds.insert("discard"),
                     Event::CountersChanged(changed) if changed.delta < 0 => {

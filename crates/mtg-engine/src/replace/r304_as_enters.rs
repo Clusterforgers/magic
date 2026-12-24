@@ -76,16 +76,27 @@ impl Pass<'_> {
     }
 }
 
-/// The counters `events` put on the permanent the entering card becomes, apart from the other events.
+/// What `events` do to the permanent the entering card becomes, apart from the other events: the counters they put on it
+/// and what they have it remember, which belongs to the permanent and not to the card it was (CR 400.7, 607.2d).
 fn r614_enters_with(
     events: Vec<Event>,
     entering: Option<(ObjectRef, ObjectRef)>,
 ) -> (Vec<Event>, Vec<Event>) {
-    let Some((_, permanent)) = entering else {
+    let Some((card, permanent)) = entering else {
         return (Vec::new(), events);
     };
+    let mut events = events;
+    for event in &mut events {
+        if let Event::Remembered(remembered) = event
+            && remembered.source == card
+            && !crate::memory::cle_is_lasting(&remembered.slot)
+        {
+            remembered.source = permanent;
+        }
+    }
     events.into_iter().partition(|event| {
         matches!(event, Event::CountersChanged(changed) if changed.on == Target::Object(permanent))
+            || matches!(event, Event::Remembered(remembered) if remembered.source == permanent)
     })
 }
 

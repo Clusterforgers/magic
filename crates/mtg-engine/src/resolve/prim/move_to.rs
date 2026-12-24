@@ -167,8 +167,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 }
             }
             let random = *order == Some(Order::Random);
-            let by_controller = *order == Some(Order::Chosen);
-            return Stop::settle(into_libraries(cx, *place, random, by_controller, &owners));
+            let by = (*order == Some(Order::Chosen)).then(|| cx.controller());
+            return Stop::settle(into_libraries(cx, *place, random, by, &owners));
         }
         Destination::Battlefield {
             tapped,
@@ -256,6 +256,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             r110_counters,
             r122_typed_counters,
             under,
+            tapped,
+            face_down,
         } => {
             let becomes = super::r6502_enters_as::lowered(cx, becomes)?;
             // "with X additional +1/+1 counters on it": the counters are counted as the cards move (CR 122.6).
@@ -274,6 +276,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 counters: &counters,
                 becomes: &becomes,
                 r122_typed: &typed,
+                tapped: *tapped,
+                face_down: *face_down,
                 ..Entry::plain()
             };
             return Stop::settle(onto_battlefield(cx, what, &objects, &entry));
@@ -680,12 +684,27 @@ fn shuffling(cx: &Cx<'_>, what: &Ref) -> Result<Vec<PlayerId>, ResolveError> {
     Ok(owners)
 }
 
+/// The objects `what` names go on top of their owners' libraries in the order `by` puts them.
+pub(super) fn cle_put_back(cx: &Cx<'_>, by: PlayerId, what: &Ref) -> Result<Run, ResolveError> {
+    let mut owners: Vec<(PlayerId, Vec<&GameObject>)> = Vec::new();
+    for object in movers(cx, what, true)? {
+        match owners
+            .iter_mut()
+            .find(|(owner, _)| *owner == object.owner())
+        {
+            Some((_, group)) => group.push(object),
+            None => owners.push((object.owner(), vec![object])),
+        }
+    }
+    Stop::settle(into_libraries(cx, Place::Top, false, Some(by), &owners))
+}
+
 /// The events that put each owner's cards into their library at `place`.
 fn into_libraries(
     cx: &Cx<'_>,
     place: Place,
     random: bool,
-    by_controller: bool,
+    by: Option<PlayerId>,
     owners: &[(PlayerId, Vec<&GameObject>)],
 ) -> Result<Run, Stop> {
     let state = cx.state();
@@ -718,12 +737,7 @@ fn into_libraries(
             }
         } else if place != Place::Shuffled && ids.len() > 1 {
             // Their owner puts them in any order (CR 401.4) unless the effect names the player who puts them.
-            let who = if by_controller {
-                cx.controller()
-            } else {
-                *owner
-            };
-            ids = questions.order(who, ids, wording::library_order(place))?;
+            ids = questions.order(by.unwrap_or(*owner), ids, wording::library_order(place))?;
         }
         let zone_of = |id: ObjectId| {
             group

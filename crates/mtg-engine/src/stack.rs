@@ -59,6 +59,7 @@ pub(crate) fn resolved(state: &GameState, id: ObjectId) -> Vec<Event> {
     events.extend(ridden);
     events.extend(crate::mp1_entry_delayed::entering(state, id));
     events.extend(attach::entering(state, id));
+    events.extend(crate::cle_resolution_riders::cle_entering(state, id));
     events
 }
 

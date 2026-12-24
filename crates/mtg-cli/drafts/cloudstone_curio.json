@@ -25,7 +25,19 @@
                           "Each": [
                             { "Not": { "Is": "Triggering" } },
                             { "ControlledBy": "You" },
-                            { "SharesType": "Triggering" }
+                            {
+                              "SharesTypeOf": {
+                                "with": "Triggering",
+                                "types": [
+                                  "Artifact",
+                                  "Battle",
+                                  "Creature",
+                                  "Enchantment",
+                                  "Land",
+                                  "Planeswalker"
+                                ]
+                              }
+                            }
                           ]
                         },
                         "as": "picked"

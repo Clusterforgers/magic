@@ -39,19 +39,16 @@
               {
                 "Move": {
                   "what": { "Bound": "cards" },
-                  "to": { "BattlefieldFaceDown": {} },
-                  "as": "facedown"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "facedown" },
-                  "mods": [
-                    { "SetPT": { "power": 5, "toughness": 5 } },
-                    { "AddType": "Artifact" },
-                    { "AddType": "Creature" }
-                  ],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [
+                        { "SetPT": { "power": 5, "toughness": 5 } },
+                        { "AddType": "Artifact" },
+                        { "AddType": "Creature" }
+                      ],
+                      "face_down": true
+                    }
+                  }
                 }
               }
             ]

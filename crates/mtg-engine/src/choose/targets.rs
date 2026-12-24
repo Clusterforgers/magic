@@ -117,7 +117,7 @@ fn without_x(what: &Targetable) -> Targetable {
             selector
                 .0
                 .iter()
-                .filter(|pred| !matches!(pred, Pred::Compare { to: Amount::X, .. }))
+                .filter(|pred| !matches!(pred, Pred::Compare { to, .. } if crate::price::builds_on_x(to)))
                 .cloned()
                 .collect(),
         )),

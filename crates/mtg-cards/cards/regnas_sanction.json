@@ -1,0 +1,48 @@
+{
+  "oracle_id": "b594f7f1-1db7-46e9-bbc7-42ccc16ce9a1",
+  "name": "Regna's Sanction",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Regna's Sanction",
+      "oracle_fingerprint": "693bc887fffdecf06fa87f447380ba76",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "ChooseWords": { "who": "You", "words": ["friend", "foe"], "about": "EachPlayer" } },
+              {
+                "PutCounters": {
+                  "on": {
+                    "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Bound": "friend" } }]
+                  },
+                  "counter": "+1/+1"
+                }
+              },
+              {
+                "Choose": {
+                  "who": { "Bound": "foe" },
+                  "from": {
+                    "Each": [{ "Type": "Creature" }, "Untapped", { "ControlledBy": "Chooser" }]
+                  },
+                  "as": "spared"
+                }
+              },
+              {
+                "Tap": {
+                  "what": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "ControlledBy": { "Bound": "foe" } },
+                      { "Not": { "Is": { "Bound": "spared" } } }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

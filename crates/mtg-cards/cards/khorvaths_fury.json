@@ -1,0 +1,59 @@
+{
+  "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d",
+  "name": "Khorvath's Fury",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Khorvath's Fury",
+      "oracle_fingerprint": "0f6bc5c9ca2d2b7aec4de7494b230fed",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "ChooseWords": { "who": "You", "words": ["friend", "foe"], "about": "EachPlayer" } },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "friend" },
+                  "as": "player",
+                  "effects": [
+                    {
+                      "Discard": {
+                        "who": { "Bound": "player" },
+                        "count": {
+                          "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }]
+                        },
+                        "as": "discarded"
+                      }
+                    },
+                    {
+                      "Draw": {
+                        "who": { "Bound": "player" },
+                        "count": { "Sum": [{ "Bound": "discarded~moved" }, 1] }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "foe" },
+                  "as": "hurt",
+                  "effects": [
+                    {
+                      "DealDamage": {
+                        "to": { "Bound": "hurt" },
+                        "amount": {
+                          "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "hurt" } }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

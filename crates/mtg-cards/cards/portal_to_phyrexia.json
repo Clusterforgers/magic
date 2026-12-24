@@ -25,15 +25,12 @@
               {
                 "Move": {
                   "what": { "Target": 0 },
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddSubtype": "Phyrexian" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddSubtype": "Phyrexian" }],
+                      "under": "You"
+                    }
+                  }
                 }
               }
             ]

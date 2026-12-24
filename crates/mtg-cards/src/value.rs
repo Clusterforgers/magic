@@ -756,6 +756,10 @@ pub enum Amount {
     /// existed ("for each creature destroyed this way", "creatures you controlled that were destroyed this way"); tokens
     /// count, and a permanent regenerated or indestructible was not destroyed.
     Destroyed(Selector),
+    /// How many of the permanents the resolving spell or ability has destroyed so far died (CR 700.4) and matched the
+    /// selector as they last existed ("for each creature that died this way", "if a white creature dies this way"): one a
+    /// replacement sent elsewhere was destroyed and did not die; tokens count.
+    CleDied(Selector),
     /// How many permanents the resolving spell or ability has exiled from the battlefield so far that matched the selector
     /// as they last existed ("the number of creatures exiled this way"); tokens count.
     Exiled(Selector),
@@ -932,6 +936,17 @@ pub enum Amount {
         to: Ref,
         /// The sources, judged as they were when they dealt it.
         by: Selector,
+    },
+    /// How many different sources the selector picks dealt damage this turn to a player or object the reference names, each
+    /// judged as it was when it dealt it and counted once however often it did ("a player who was dealt combat damage by
+    /// three or more Pirates this turn"): one that left since still counts.
+    DamageDealers {
+        /// The players and objects it was dealt to.
+        to: Ref,
+        /// The sources, judged as they were when they dealt it.
+        by: Selector,
+        /// Only combat damage.
+        combat: bool,
     },
     /// The number of the turn, counting from 1 (CR 500).
     TurnNumber,
@@ -1262,6 +1277,7 @@ enum Tagged {
     R6702FlipStakes,
     DamageDealtThisWay,
     Destroyed(Selector),
+    CleDied(Selector),
     Exiled(Selector),
     PhasedOut(Selector),
     Kicks,
@@ -1336,6 +1352,12 @@ enum Tagged {
     DamageToFromSources {
         to: Ref,
         by: Selector,
+    },
+    DamageDealers {
+        to: Ref,
+        by: Selector,
+        #[serde(default)]
+        combat: bool,
     },
     CommanderColors(Ref),
     TurnNumber,
@@ -1520,6 +1542,7 @@ enum TaggedRef<'a> {
     R6702FlipStakes,
     DamageDealtThisWay,
     Destroyed(&'a Selector),
+    CleDied(&'a Selector),
     Exiled(&'a Selector),
     PhasedOut(&'a Selector),
     Kicks,
@@ -1594,6 +1617,12 @@ enum TaggedRef<'a> {
     DamageToFromSources {
         to: &'a Ref,
         by: &'a Selector,
+    },
+    DamageDealers {
+        to: &'a Ref,
+        by: &'a Selector,
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        combat: bool,
     },
     CommanderColors(&'a Ref),
     TurnNumber,
@@ -1748,6 +1777,7 @@ impl From<Tagged> for Amount {
             Tagged::DamageDealtThisWay => Amount::DamageDealtThisWay,
             Tagged::Distinct { of, stat } => Amount::Distinct { of, stat },
             Tagged::Destroyed(of) => Amount::Destroyed(of),
+            Tagged::CleDied(of) => Amount::CleDied(of),
             Tagged::Exiled(of) => Amount::Exiled(of),
             Tagged::PhasedOut(of) => Amount::PhasedOut(of),
             Tagged::Kicks => Amount::Kicks,
@@ -1787,6 +1817,7 @@ impl From<Tagged> for Amount {
                 Amount::DamageToFromPlayers { to, players }
             }
             Tagged::DamageToFromSources { to, by } => Amount::DamageToFromSources { to, by },
+            Tagged::DamageDealers { to, by, combat } => Amount::DamageDealers { to, by, combat },
             Tagged::CommanderColors(who) => Amount::CommanderColors(who),
             Tagged::SourcesDealtDamage(who) => Amount::SourcesDealtDamage(who),
             Tagged::MostDamageBySource(who) => Amount::MostDamageBySource(who),
@@ -1916,6 +1947,7 @@ impl Serialize for Amount {
                 TaggedRef::Distinct { of, stat: *stat }.serialize(serializer)
             }
             Amount::Destroyed(of) => TaggedRef::Destroyed(of).serialize(serializer),
+            Amount::CleDied(of) => TaggedRef::CleDied(of).serialize(serializer),
             Amount::Exiled(of) => TaggedRef::Exiled(of).serialize(serializer),
             Amount::PhasedOut(of) => TaggedRef::PhasedOut(of).serialize(serializer),
             Amount::Kicks => TaggedRef::Kicks.serialize(serializer),
@@ -1985,6 +2017,10 @@ impl Serialize for Amount {
             }
             Amount::DamageToFromSources { to, by } => {
                 TaggedRef::DamageToFromSources { to, by }.serialize(serializer)
+            }
+            Amount::DamageDealers { to, by, combat } => {
+                let combat = *combat;
+                TaggedRef::DamageDealers { to, by, combat }.serialize(serializer)
             }
             Amount::DamageDealtByTo { by, to } => {
                 TaggedRef::DamageDealtByTo { by, to }.serialize(serializer)
@@ -2540,6 +2576,7 @@ mod tests {
     #[case::lowest_hand(Amount::LowestHand(Ref::EachPlayer), r#"{"LowestHand":"EachPlayer"}"#)]
     #[case::life_lost_this_way(Amount::LifeLostThisWay, r#""LifeLostThisWay""#)]
     #[case::damage_dealt_this_way(Amount::DamageDealtThisWay, r#""DamageDealtThisWay""#)]
+    #[case::died_this_way(Amount::CleDied(Selector(vec![Pred::Type(CardType::Creature)])), r#"{"CleDied":[{"Type":"Creature"}]}"#)]
     #[case::destroyed_this_way(Amount::Destroyed(Selector(vec![Pred::Type(CardType::Creature)])), r#"{"Destroyed":[{"Type":"Creature"}]}"#)]
     #[case::exiled_this_way(Amount::Exiled(Selector(vec![Pred::Type(CardType::Creature)])), r#"{"Exiled":[{"Type":"Creature"}]}"#)]
     #[case::distinct(Amount::Distinct { of: Selector(vec![Pred::Type(CardType::Creature)]), stat: StatKind::Power }, r#"{"Distinct":{"of":[{"Type":"Creature"}],"stat":"Power"}}"#)]
@@ -2558,6 +2595,14 @@ mod tests {
     #[case::r378d_damage_to_from_sources(
         Amount::DamageToFromSources { to: Ref::This, by: Selector(vec![Pred::Other, Pred::Named("Blazing Effigy".to_owned())]) },
         r#"{"DamageToFromSources":{"to":"This","by":["Other",{"Named":"Blazing Effigy"}]}}"#
+    )]
+    #[case::clread5_dealers_of_combat_damage(
+        Amount::DamageDealers { to: Ref::You, by: Selector(vec![Pred::Type(CardType::Creature)]), combat: true },
+        r#"{"DamageDealers":{"to":"You","by":[{"Type":"Creature"}],"combat":true}}"#
+    )]
+    #[case::clread5_dealers_of_damage(
+        Amount::DamageDealers { to: Ref::You, by: Selector(vec![]), combat: false },
+        r#"{"DamageDealers":{"to":"You","by":[]}}"#
     )]
     #[case::r6008_most_damage_by_one_source(
         Amount::MostDamageBySource(Ref::You),

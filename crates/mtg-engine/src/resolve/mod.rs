@@ -689,7 +689,11 @@ fn run_step(
         scope: scope.noting(&noted),
         resolving,
     };
-    match run(&cx, effect)? {
+    let ran = match prim::entering_together::keep_back(&cx, effects, chosen, effect)? {
+        Some(kept) => kept,
+        None => run(&cx, effect)?,
+    };
+    match ran {
         Run::Ask(decision) => Ok(Progress::Ask(decision)),
         Run::Cast(cast) => Ok(Progress::Cast(cast)),
         Run::Done {

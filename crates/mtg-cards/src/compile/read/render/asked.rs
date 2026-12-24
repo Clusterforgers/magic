@@ -104,10 +104,16 @@ pub fn mode_line(text: &str, mode: usize) -> Option<Range<usize>> {
 /// The most work the words of one ability may take while a game waits for them.
 const MOST_WORK: usize = 1_000;
 
-/// The words of an ability as the table shows them: the writer's, else the first of the wordings written for its
-/// effects as a whole (`written_variants`); `None` when neither words it within `MOST_WORK`.
+/// The writer's words of an ability, as `render_ability` gives them, for a game that waits for them; `None` also when
+/// they take over `MOST_WORK`.
+pub fn table_words(ability: &Ability) -> Option<String> {
+    bounded(MOST_WORK, || super::ability(ability)).flatten()
+}
+
+/// The words of an ability as the table shows them: the writer's (`table_words`), else the first of the wordings written
+/// for its effects as a whole (`written_variants`); `None` when neither words it within `MOST_WORK`.
 pub fn rules_words(ability: &Ability) -> Option<String> {
-    super::ability(ability).or_else(|| {
+    table_words(ability).or_else(|| {
         bounded(MOST_WORK, || super::written_variants(ability))?
             .into_iter()
             .next()

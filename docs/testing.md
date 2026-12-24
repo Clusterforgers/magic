@@ -24,6 +24,11 @@ How the checks run, what they select, and how a new worktree starts from a warm 
 - A slice holds whole tests, so a campaign keeps every seed of its range: split a long campaign into cases (table sizes, deck families, seed ranges) rather than growing it. A test of a sliced suite may take up to 20 s.
 - A failing test is printed with the command that runs it alone (`cargo test -p <crate> --test <binary> -- --exact <name>`) and the slice. A `for_each_seed` campaign prints its lowest failing seed: `MTG_FUZZ_SEED=<seed>` plays it alone, `MTG_FUZZ_FROM` shifts the seeds, `MTG_FUZZ_GAMES` resizes the campaign.
 
+## Campaigns
+
+- `cargo run --release -p mtg-testkit --example bot_campaign <seats> <first seed> [--games N] [--minutes M] [--slow MS] [--game-secs S]` plays seeded Commander bot games as a server table with auto-pass does, under every invariant, until the minutes (9) or the games are used up. It names each game before it starts and lists each fault with its seed: `FAULT` (a broken invariant, a refused answer with the question it answered, a game over its processor time or stopped by the watchdog), `PANIC`, `SLOW` (an answer over 250 ms of processor time) and `MEMORY` (a game that leaves over 400 MB behind).
+- Run it under a memory limit (`ulimit -v 12000000`): a run that dies names its seed on its last line. Several runs side by side take seat counts or seed ranges of their own.
+
 ## Running
 
 - The slow list `scripts/slow-tests.txt` names tests over 5 s (substrings of the test path, one per line). The gate passes them as `--skip`; `affected` and `all` run them. A test over 5 s not on the list (over 20 s in a sliced binary) is printed at the end with the 20 slowest tests and each binary's seconds.

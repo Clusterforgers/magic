@@ -25,19 +25,33 @@
           "Activated": {
             "cost": ["Tap", { "PayEnergy": 2 }],
             "effects": [
-              { "Forget": { "slot": "amulet" } },
               { "ExileTop": { "as": "impulse" } },
-              { "Remember": { "what": { "Bound": "impulse" }, "slot": "amulet" } },
               {
-                "Rule": {
-                  "rule": {
-                    "MayCast": {
-                      "from": "Exile",
-                      "only": { "Remembered": { "on": "This", "slot": "amulet" } },
-                      "play": true
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "impulse" },
+                      "selector": [],
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
-                  "duration": "Forever"
+                  "then": [
+                    { "Forget": { "slot": "amulet" } },
+                    { "Remember": { "what": { "Bound": "impulse" }, "slot": "amulet" } },
+                    {
+                      "Rule": {
+                        "rule": {
+                          "MayCast": {
+                            "from": "Exile",
+                            "only": { "Remembered": { "on": "This", "slot": "amulet" } },
+                            "play": true
+                          }
+                        },
+                        "duration": "Forever"
+                      }
+                    }
+                  ]
                 }
               }
             ]

@@ -21,7 +21,7 @@
                           "Count": [
                             { "Type": "Creature" },
                             { "ControlledBy": "You" },
-                            { "SharesSubtype": "Triggering" }
+                            { "SharesCreatureTypeWithEach": "Triggering" }
                           ]
                         }
                       }

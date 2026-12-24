@@ -24,6 +24,7 @@ Act of Treason
 Adaptive Snapjaw
 Adarkar Unicorn
 Adipose Offspring
+Admiral Beckett Brass
 Adorned Pouncer
 Adriana, Captain of the Guard
 Adric, Mathematical Genius
@@ -116,6 +117,7 @@ Arcane Heist
 Arcane Signet
 Arcanum Wings
 Arch of Orazca
+Archangel of Strife
 Archipelagore
 Archivist of Gondor
 Archmage Emeritus
@@ -327,6 +329,7 @@ Bloodline Pretender
 Bloom Hulk
 Blossoming Sands
 Blot Out the Sky
+Blu, Mansion Prince
 Blue, Loyal Raptor
 Blustersquall
 Boarding Action
@@ -522,6 +525,7 @@ Chromanticore
 Chromatic Armor
 Chromatic Lantern
 Churning Reservoir
+Cinder Cloud
 Cinder Glade
 Cinderhaze Wretch
 Circle of Dreams Druid
@@ -575,6 +579,7 @@ Combustion Technique
 Comet, Stellar Pup
 Command Tower
 Commandeer
+Commander Liara Portyr
 Commander Raffi Musiker
 Commander's Insignia
 Commander's Plate
@@ -991,6 +996,7 @@ Errand of Duty
 Esix, Fractal Bloom
 Essence Bottle
 Essence Flare
+Estinien Varlineau
 Etched Oracle
 Eternal Dragon
 Eternal Taskmaster
@@ -1386,6 +1392,7 @@ Guinan, Ancient Advisor
 Gul Dukat, Colonial Prefect
 Gurmag Angler
 Gurmag Drowner
+Gutter Grime
 Gwaihir, Greatest of the Eagles
 Gwyndala, the Progeny
 H.E.R.B.I.E., Lovable Robot
@@ -1433,6 +1440,7 @@ Heidar, Rimewind Master
 Heirloom Epic
 Heliod, God of the Sun
 Heliod, Sun-Crowned
+Hellfire
 Hellish Rebuke
 Hellkite Courser
 Hellkite Igniter
@@ -1556,6 +1564,7 @@ Indulging Patrician
 Infectious Inquiry
 Infernal Idol
 Inferno Project
+Inferno Trap
 Infesting Radroach
 Infiltration Lens
 Infinite Diversity
@@ -1596,6 +1605,7 @@ Invoke the Divine
 Iridescent Vinelasher
 Iroas, God of Victory
 Iron League Steed
+Island Sanctuary
 Isolated Chapel
 Isperia, Supreme Judge
 It's Clobberin' Time!
@@ -1651,11 +1661,13 @@ Jyoti, Moag Ancient
 Jötun Grunt
 Jötun Owl Keeper
 K'Vort-Class Raider
+Kaervek's Purge
 Kaervek's Torch
 Kai Winn, Faithless Leader
 Kaito's Pursuit
 Kalemne's Captain
 Kalemne, Disciple of Iroas
+Kalitas, Bloodchief of Ghet
 Kalitas, Traitor of Ghet
 Kalonian Hydra
 Kami of the Crescent Moon
@@ -1686,6 +1698,7 @@ Kessig Cagebreakers
 Kessig Naturalist // Lord of the Ulvenwald
 Kessig Wolf Run
 Khan, Despot by Design
+Khorvath's Fury
 Kiki-Jiki, Mirror Breaker
 Kill! Maim! Burn!
 Killian's Confidence
@@ -1923,6 +1936,7 @@ Massimo, the Magician
 Master Thief
 Master Trinketeer
 Master Warcraft
+Master of Ceremonies
 Master of Dark Rites
 Master of Death
 Master of Etherium
@@ -2014,6 +2028,7 @@ Mirrorweave
 Misery Charm
 Mishra's Workshop
 Mishra, Excavation Prodigy
+Mishra, Lost to Phyrexia
 Misleading Signpost
 Miss Highwater
 Mist Dancer
@@ -2024,6 +2039,7 @@ Moan of the Unhallowed
 Mob Verdict
 Mobilizer Mech
 Mocking Sprite
+Mogg Infestation
 Mogg War Marshal
 Mohiam, Imperial Truthsayer
 Moldervine Reclamation
@@ -2316,6 +2332,7 @@ Pillar of the Paruns
 Pinion Feast
 Piper of the Swarm
 Pippin, Warden of Isengard
+Pir's Whim
 Piracy
 Piston Sledge
 Pit Fight
@@ -2508,6 +2525,8 @@ Reforge the Soul
 Regal Behemoth
 Regal Imperiosaur
 Regisaur Alpha
+Regna's Sanction
+Reign of Terror
 Reiterate
 Rejuvenation Chamber
 Relentless Advance
@@ -2653,6 +2672,7 @@ Sanguine Bond
 Sanguine Sipper
 Sanitarium Skeleton
 Sapling Nursery
+Saproling Burst
 Saproling Symbiosis
 Sarah Jane Smith
 Sarcophagus, Ship of the Dead
@@ -2684,6 +2704,7 @@ Scion of Oona
 Scorn-Blade Berserker
 Scotty, Miracle Worker
 Scrabbling Claws
+Scrap Welder
 Scrapshooter
 Screeching Scorchbeast
 Scrounging Skyray
@@ -2718,6 +2739,7 @@ Seething Song
 Segovian Angel
 Seismic Sense
 Seize the Day
+Seize the Spotlight
 Selective Obliteration
 Selenia, the Cursed Heart
 Selesnya Guildgate
@@ -2779,6 +2801,7 @@ Shrouded Shepherd // Cleave Shadows
 Shu Cavalry
 Sibsig Appraiser
 Sickening Shoal
+Sidisi, Regent of the Mire
 Siege Smash
 Siege Wurm
 Siege-Gang Commander
@@ -3092,6 +3115,7 @@ Szadek, Lord of Secrets
 T'Pol, Vulcan Representative
 Tabaxi Toucaneers
 Tah-Crop Skirmisher
+Tahngarth's Glare
 Tahngarth, First Mate
 Taii Wakeen, Perfect Shot
 Tainted Adversary
@@ -3178,6 +3202,7 @@ Textbook Tabulator
 Teyo, Geometric Tactician
 Thalia, Guardian of Thraben
 Thassa, God of the Sea
+The Aetherspark
 The Beacon of Kahless
 The Best of Both Worlds
 The Birth of Meletis
@@ -3690,6 +3715,7 @@ Zevlor, Elturel Exile
 Zhang Fei, Fierce Warrior
 Zilortha, Strength Incarnate
 Zimone, Quandrix Prodigy
+Zndrsplt's Judgment
 Zndrsplt, Eye of Wisdom
 Zodiac Goat
 Zoetic Cavern

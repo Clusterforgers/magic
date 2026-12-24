@@ -18,13 +18,15 @@ use crate::events::Event;
 use crate::fold::invalid;
 use crate::mana::{ManaOption, ManaPool, can_afford};
 use crate::mana_takes::for_card;
+use crate::object::{GameObject, PermanentState};
 use crate::priority::sorcery_timing;
 use crate::spend::Spend;
 use crate::state::GameState;
 use crate::zones::Zone;
 
-/// The doors of a Room permanent: which are unlocked. A permanent that is not a Room has none and adds nothing to the
-/// hash of the game.
+/// The doors of a permanent: which are unlocked. That a door is unlocked is no copiable value (CR 707.2, 709.5a): a copy
+/// of a Room has the doors of the Room, each locked until it is unlocked on that copy. A permanent that is not a Room has
+/// none and adds nothing to the hash of the game.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Doors(pub(crate) u8);
 
@@ -51,11 +53,6 @@ impl Doors {
         Doors(ROOM | face.filter(|door| *door < 2).map_or(0, |door| 1 << door))
     }
 
-    /// Whether the permanent is a Room.
-    pub const fn is_room(self) -> bool {
-        self.0 & ROOM != 0
-    }
-
     /// Whether `door` is unlocked.
     pub const fn unlocked(self, door: u8) -> bool {
         door < 2 && self.0 & (1 << door) != 0
@@ -76,9 +73,9 @@ impl Doors {
     }
 
     /// The characteristics of a Room with these doors (CR 709.5c): the whole card when both are unlocked, the bare
-    /// Room when none is, the face of the one unlocked door otherwise; `None` for a permanent that is not a Room.
+    /// Room when none is, the face of the one unlocked door otherwise; `None` for a card that is not a Room.
     pub(crate) fn card(self, def: &CardDefinition) -> Option<&CardDefinition> {
-        if !self.is_room() {
+        if !def.is_room() {
             return None;
         }
         Some(match self.0 & BOTH {
@@ -89,14 +86,44 @@ impl Doors {
     }
 }
 
+impl GameObject {
+    /// The whole Room the permanent is, by its card or as a copy of one, with every door; `None` for anything else.
+    pub(crate) fn cle_room(&self) -> Option<&CardDefinition> {
+        self.permanent.as_ref()?;
+        let hidden = self.copy_effect().is_none() && self.face_down().is_some();
+        Some(self.whole_card()).filter(|whole| !hidden && whole.is_room())
+    }
+}
+
 impl GameState {
     /// Which doors of the Room permanent `id` are unlocked, `None` for anything else: public information.
     pub fn dk1c5_doors(&self, id: ObjectId) -> Option<[bool; 2]> {
-        let doors = self.object(id)?.permanent()?.doors;
-        doors
-            .is_room()
-            .then(|| [doors.unlocked(0), doors.unlocked(1)])
+        let object = self.object(id)?;
+        let doors = object.permanent()?.doors;
+        object
+            .cle_room()
+            .map(|_| [doors.unlocked(0), doors.unlocked(1)])
     }
+}
+
+/// The permanent, whether it is a Room with that door, and whether it is one as a copy, whose own card has no such face.
+fn cle_door_of(
+    state: &mut GameState,
+    object: ObjectId,
+    door: u8,
+) -> Result<(&mut PermanentState, bool, bool), EngineError> {
+    let found = state
+        .objects
+        .get_mut(&object)
+        .filter(|o| o.zone() == Zone::Battlefield);
+    let missing = || invalid(format!("{object:?} is not a permanent"));
+    let found = found.ok_or_else(missing)?;
+    let has_door = found
+        .cle_room()
+        .is_some_and(|room| usize::from(door) < room.faces.len().min(2));
+    let copied = found.copy_effect().is_some();
+    let permanent = found.permanent.as_mut().ok_or_else(missing)?;
+    Ok((permanent, has_door, copied))
 }
 
 /// Unlocks `door` of the Room `object` (CR 709.5e): the door must be locked.
@@ -105,20 +132,17 @@ pub(crate) fn dk1c5_fold_unlocked(
     object: ObjectId,
     door: u8,
 ) -> Result<(), EngineError> {
-    let permanent = state
-        .objects
-        .get_mut(&object)
-        .filter(|o| o.zone() == Zone::Battlefield)
-        .and_then(|o| o.permanent.as_mut())
-        .ok_or_else(|| invalid(format!("{object:?} is not a permanent")))?;
+    let (permanent, has_door, copied) = cle_door_of(state, object, door)?;
     let doors = permanent.doors;
-    if !doors.is_room() || door > 1 || doors.unlocked(door) {
+    if !has_door || doors.unlocked(door) {
         return Err(invalid(format!(
             "{object:?} has no locked door {door} to unlock"
         )));
     }
-    permanent.doors = Doors(doors.0 | 1 << door);
-    permanent.face = permanent.doors.face();
+    permanent.doors = Doors(doors.0 | ROOM | 1 << door);
+    if !copied {
+        permanent.face = permanent.doors.face();
+    }
     Ok(())
 }
 
@@ -128,20 +152,17 @@ pub(crate) fn r281_fold_locked(
     object: ObjectId,
     door: u8,
 ) -> Result<(), EngineError> {
-    let permanent = state
-        .objects
-        .get_mut(&object)
-        .filter(|o| o.zone() == Zone::Battlefield)
-        .and_then(|o| o.permanent.as_mut())
-        .ok_or_else(|| invalid(format!("{object:?} is not a permanent")))?;
+    let (permanent, has_door, copied) = cle_door_of(state, object, door)?;
     let doors = permanent.doors;
-    if !doors.is_room() || door > 1 || !doors.unlocked(door) {
+    if !has_door || !doors.unlocked(door) {
         return Err(invalid(format!(
             "{object:?} has no unlocked door {door} to lock"
         )));
     }
     permanent.doors = Doors(doors.0 & !(1 << door));
-    permanent.face = permanent.doors.face();
+    if !copied {
+        permanent.face = permanent.doors.face();
+    }
     Ok(())
 }
 
@@ -155,7 +176,9 @@ pub(crate) fn dk1c5_locked(state: &GameState, player: PlayerId) -> Vec<(ObjectId
         .flat_map(|id| {
             let doors = state.dk1c5_doors(id).unwrap_or([true, true]);
             (0..2u8)
-                .filter(move |door| !doors[usize::from(*door)])
+                .filter(move |door| {
+                    !doors[usize::from(*door)] && dk1c5_door(state, id, *door).is_some()
+                })
                 .map(move |door| (id, door))
         })
         .collect()
@@ -163,8 +186,7 @@ pub(crate) fn dk1c5_locked(state: &GameState, player: PlayerId) -> Vec<(ObjectId
 
 /// The name and mana cost of `door` of the Room `id`.
 pub(crate) fn dk1c5_door(state: &GameState, id: ObjectId, door: u8) -> Option<&CardDefinition> {
-    let def = &state.object(id)?.def;
-    def.faces.get(usize::from(door))
+    state.object(id)?.cle_room()?.faces.get(usize::from(door))
 }
 
 /// The locked doors `player` may unlock now as a special action (CR 116.2m): any time they could cast a sorcery, for

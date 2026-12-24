@@ -44,12 +44,10 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "moved" } },
               {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddSubtype": "Vampire" }],
-                  "duration": "Forever"
+                "Move": {
+                  "what": { "Target": 0 },
+                  "to": { "R6502BattlefieldAs": { "becomes": [{ "AddSubtype": "Vampire" }] } }
                 }
               }
             ]

@@ -19,6 +19,7 @@ mod battle_protector_view;
 mod bindings;
 mod blocked_reasons_wire;
 mod boss_rework_view;
+mod bot_blocks;
 mod c6_kw_renown_exploit_hidden;
 mod card_grants_games_hidden;
 mod card_grants_hidden;

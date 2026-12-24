@@ -68,6 +68,9 @@ mod changes;
 mod chapters;
 mod choices;
 mod class;
+mod cle_died;
+mod cle_wholes;
+mod clread5_enters_as;
 mod conditional;
 mod copies;
 mod copy_spells;
@@ -616,7 +619,7 @@ pub use r5g_lines::{
 pub use r303_forms::form_text;
 pub use r304b_writers::r304b_triple_texts;
 pub use r4708_reveal::r4708_reveal_group_texts;
-pub use render::asked::{AskedPlace, asked_clause, mode_line, rules_words};
+pub use render::asked::{AskedPlace, asked_clause, mode_line, rules_words, table_words};
 pub use render::{
     ability as render_ability, mode as render_mode, variants as render_variants, written_variants,
 };
@@ -1146,6 +1149,9 @@ fn clause_read(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Option<
         return Some(found);
     }
     if let Some(found) = r109_wholes::r109_whole_read(text) {
+        return Some(found);
+    }
+    if let Some(found) = cle_wholes::cle_whole_read(text) {
         return Some(found);
     }
     if let Some(found) = r6703_wholes::r6703_whole_read(text) {

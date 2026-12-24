@@ -28,15 +28,13 @@
                     {
                       "Move": {
                         "what": { "Arrived": { "of": "Triggering", "zone": "Graveyard" } },
-                        "to": { "BattlefieldFaceDown": { "under": { "OwnerOf": "Triggering" } } },
-                        "as": "back"
-                      }
-                    },
-                    {
-                      "Continuous": {
-                        "affected": { "Bound": "back" },
-                        "mods": [{ "SetTypes": ["Land"] }, { "SetLandTypes": ["Forest"] }],
-                        "duration": "Forever"
+                        "to": {
+                          "R6502BattlefieldAs": {
+                            "becomes": [{ "SetTypes": ["Land"] }, { "SetLandTypes": ["Forest"] }],
+                            "under": { "OwnerOf": "Triggering" },
+                            "face_down": true
+                          }
+                        }
                       }
                     }
                   ]

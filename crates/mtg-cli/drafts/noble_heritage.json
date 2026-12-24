@@ -75,7 +75,14 @@
                             },
                             {
                               "If": {
-                                "condition": "Performed",
+                                "condition": {
+                                  "CountOf": {
+                                    "subject": { "Bound": "c" },
+                                    "selector": [],
+                                    "op": "Ge",
+                                    "right": 1
+                                  }
+                                },
                                 "then": [
                                   {
                                     "Rule": {

@@ -2,23 +2,19 @@
 //! 'When this permanent is put into a graveyard from the battlefield, draw a card.' Sacrifice it at the beginning of the
 //! next end step."
 //!
-//! The cost is an alternative cost chosen with the cast (`ways.rs`). Like dash (`dash.rs`, whose helpers it shares) the
-//! keyword adds haste and an enters trigger that binds the permanent and sets up the delayed trigger, here a sacrifice;
-//! a third ability draws a card when the permanent dies. All three work only while the permanent was cast that way, so a
-//! copy has none of them and a permanent that left and came back is not sacrificed (CR 400.7).
+//! The cost is an alternative cost chosen with the cast (`ways.rs`). Like dash (`dash.rs`) the
+//! keyword adds haste, and an ability that draws a card when the permanent dies. Both work only while the permanent was
+//! cast that way, so a copy has neither; the resolving spell sets up the sacrifice (`cle_resolution_riders.rs`).
 
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
-use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
+use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_cards::value::{Amount, CastWay, Condition};
 
 use super::KeywordRules;
-use super::dash::{at_next_end_step, haste_when_cast};
-
-/// The name the permanent that was blitzed in is bound to.
-const BLITZED: &str = "blitzed";
+use super::dash::haste_when_cast;
 
 /// The rules of blitz.
 #[derive(Debug)]
@@ -29,11 +25,7 @@ impl KeywordRules for Blitz {
         if !matches!(keyword, Keyword::Blitz(_)) {
             return Vec::new();
         }
-        vec![
-            haste_when_cast(CastWay::Blitz),
-            draw_when_it_dies(),
-            at_next_end_step(CastWay::Blitz, BLITZED, sacrifice_it()),
-        ]
+        vec![haste_when_cast(CastWay::Blitz), draw_when_it_dies()]
     }
 }
 
@@ -58,23 +50,11 @@ fn draw_when_it_dies() -> Ability {
     }
 }
 
-/// "Sacrifice it": the controller of the permanent that was blitzed in sacrifices it, if it is still there.
-fn sacrifice_it() -> Effect {
-    let blitzed = Ref::Bound(BLITZED.to_owned());
-    Effect::Sacrifice {
-        who: Ref::ControllerOf(Box::new(blitzed.clone())),
-        filter: Selector(vec![Pred::Is(blitzed)]),
-        count: Amount::one(),
-        bind: None,
-    }
-}
-
 #[cfg(test)]
 mod tests {
-    //! Goal: Blitz adds haste, a trigger that draws a card when the permanent dies and an enters trigger that sets up the sacrifice at the next end step, each only for a permanent cast for its blitz cost, and no other keyword adds them.
+    //! Goal: Blitz adds haste and a trigger that draws a card when the permanent dies, each only for a permanent cast for its blitz cost, and no other keyword adds them.
     use mtg_cards::cost::Cost;
     use mtg_cards::modify::Modification;
-    use mtg_cards::trigger::Step;
     use rstest::rstest;
 
     use super::*;
@@ -87,7 +67,7 @@ mod tests {
     #[case::one_red("{R}")]
     #[case::generic_and_colored("{2}{R}")]
     #[case::two_colors("{3}{B}{R}")]
-    fn blitz_adds_haste_a_draw_on_death_and_a_sacrifice_at_the_end_step(#[case] mana: &str) {
+    fn blitz_adds_haste_and_a_draw_on_death(#[case] mana: &str) {
         let added = Blitz.adds_abilities(&Keyword::Blitz(cost_of(mana)));
         let [
             Ability::Static {
@@ -99,38 +79,16 @@ mod tests {
                 effects: draws,
                 ..
             },
-            Ability::Triggered {
-                intervening_if: enters_if,
-                effects: enters,
-                ..
-            },
         ] = added.as_slice()
         else {
-            panic!("a static and two triggers, got {added:?}");
+            panic!("a static and a trigger, got {added:?}");
         };
         assert_eq!(mods, &[Modification::AddKeyword(Keyword::Haste)]);
         let blitzed = Some(Condition::CastWith(CastWay::Blitz));
         assert_eq!(*condition, blitzed);
         assert_eq!(*draws_if, blitzed);
-        assert_eq!(*enters_if, blitzed);
         assert_eq!(*dies, Some(ZoneKind::Graveyard));
         assert!(matches!(draws.as_slice(), [Effect::Draw { .. }]));
-        assert!(matches!(
-            enters.as_slice(),
-            [
-                Effect::Choose { .. },
-                Effect::DelayedTrigger { intervening_if: None, until: None,
-                    when: TriggerPattern::StepBegins {
-                        step: Step::End,
-                        ..
-                    },
-                    once: true,
-                    this_turn: false,
-                    targets: _,
-                    effects,
-                }
-            ] if matches!(effects.as_slice(), [Effect::Sacrifice { .. }])
-        ));
     }
 
     #[rstest]

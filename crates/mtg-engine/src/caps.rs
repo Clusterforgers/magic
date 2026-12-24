@@ -148,6 +148,7 @@ const RUNS: &[&str] = &[
     "Amount.R6702FlipStakes",
     "Amount.DamageDealtThisWay",
     "Amount.Destroyed",
+    "Amount.CleDied",
     "Amount.Exiled",
     "Amount.PhasedOut",
     "Amount.Distinct",
@@ -287,7 +288,11 @@ const RUNS: &[&str] = &[
     "Effect.Scry",
     "Effect.LookAtTop",
     "Effect.PlayerLooksAtTop",
+    "Effect.ClePutBack",
     "Effect.LookAtHand",
+    "Effect.LookAtHand.Only",
+    "Effect.Move.AsTapped",
+    "Effect.Move.AsFaceDown",
     "Effect.LookAtFaceDown",
     "Effect.Reveal",
     "Effect.Search",
@@ -496,6 +501,8 @@ const RUNS: &[&str] = &[
     "Trigger.DoorUnlocked",
     "Effect.UnlockDoor",
     "Effect.LockOrUnlockDoor",
+    "Effect.CleRoomHalf",
+    "Effect.CleUnlockDoorOf",
     "Condition.CompletedDungeon",
     "Effect.TakeInitiative",
     "Trigger.TakesInitiative",
@@ -573,6 +580,7 @@ const RUNS: &[&str] = &[
     "Condition.R119StartingDeck",
     "Condition.R119ShareCardType",
     "Ref.R115Causer",
+    "Ref.CleMaker",
     "Ref.R6112FixedPlayer",
     "Ref.R406PileTop",
     "Condition.R111AttackedLastCombat",
@@ -1112,6 +1120,7 @@ const RUNS: &[&str] = &[
     "Amount.R119PutThisWay",
     "Amount.DamageToFromPlayers",
     "Amount.DamageToFromSources",
+    "Amount.DamageDealers",
     "Rule.SpendManaAs.AbilitiesOnly",
     "Amount.Drafted",
     "Amount.CommanderColors",
@@ -1563,6 +1572,9 @@ mod tests {
     #[case::milling("Effect.Mill", true)]
     #[case::scrying("Effect.Scry", true)]
     #[case::looking_at_the_top("Effect.LookAtTop", true)]
+    #[case::cle_a_half_of_a_room("Effect.CleRoomHalf", true)]
+    #[case::cle_a_door_of_a_room("Effect.CleUnlockDoorOf", true)]
+    #[case::cle_a_player_putting_back("Effect.ClePutBack", true)]
     #[case::a_player_looking_at_the_top("Effect.PlayerLooksAtTop", true)]
     #[case::looking_at_a_hand("Effect.LookAtHand", true)]
     #[case::looking_at_a_face_down_permanent("Effect.LookAtFaceDown", true)]
@@ -1848,6 +1860,7 @@ mod tests {
     #[case::commander_colors("Amount.CommanderColors", true)]
     #[case::turn_number("Amount.TurnNumber", true)]
     #[case::damage_dealt_by_to("Amount.DamageDealtByTo", true)]
+    #[case::damage_dealers("Amount.DamageDealers", true)]
     #[case::r378d_damage_to_from_sources("Amount.DamageToFromSources", true)]
     #[case::triggering_targets("Amount.TriggeringTargets", true)]
     #[case::starting_player("Condition.StartingPlayer", true)]
@@ -1855,6 +1868,7 @@ mod tests {
     #[case::cast_for_a_way("Amount.CastWith", true)]
     #[case::colors_spent("Amount.ColorsSpent", true)]
     #[case::destroyed_this_way("Amount.Destroyed", true)]
+    #[case::died_this_way("Amount.CleDied", true)]
     #[case::distinct_values("Amount.Distinct", true)]
     #[case::permanents_graved("Amount.PermanentsGraved", true)]
     #[case::commander_casts("Amount.CommanderCasts", true)]

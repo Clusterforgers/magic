@@ -22,7 +22,49 @@
                 "bounds": { "min": 0, "max": 1 }
               }
             ],
-            "effects": [{ "Counter": { "what": { "Target": 0 } } }]
+            "effects": [
+              { "Bind": { "what": { "SourceOf": { "Target": 0 } }, "as": "source" } },
+              { "Counter": { "what": { "Target": 0 } } },
+              {
+                "If": {
+                  "condition": {
+                    "All": [
+                      {
+                        "Compare": {
+                          "left": { "Count": [{ "In": "Stack" }, { "Is": { "Target": 0 } }] },
+                          "op": "Eq",
+                          "right": 0
+                        }
+                      },
+                      {
+                        "Matches": {
+                          "subject": { "Bound": "source" },
+                          "selector": [
+                            { "In": "Battlefield" },
+                            {
+                              "AnyOf": [
+                                { "Type": "Artifact" },
+                                { "Type": "Creature" },
+                                { "Type": "Planeswalker" }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": { "Bound": "source" },
+                        "mods": ["LoseAbilities"],
+                        "duration": "WhileSourceOnBattlefield"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

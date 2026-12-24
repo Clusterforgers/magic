@@ -11,12 +11,12 @@
           "Spell": {
             "effects": [
               { "Search": { "filter": [], "as": "card" } },
-              { "Exile": { "what": { "Bound": "card" } } },
+              { "Exile": { "what": { "Bound": "card" }, "as": "gone" } },
               { "Shuffle": {} },
               {
                 "May": {
                   "who": "Opponents",
-                  "effects": [{ "Move": { "what": { "Bound": "card" }, "to": "Hand" } }]
+                  "effects": [{ "Move": { "what": { "Bound": "gone" }, "to": "Hand" } }]
                 }
               },
               {

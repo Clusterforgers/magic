@@ -43,15 +43,12 @@
               {
                 "Move": {
                   "what": { "Target": 0 },
-                  "to": { "Battlefield": { "counters": [[{ "Other": "necrodermis" }, 1]] } },
-                  "as": "moved"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Bound": "moved" },
-                  "mods": [{ "AddType": "Artifact" }],
-                  "duration": "Forever"
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [{ "AddType": "Artifact" }],
+                      "r110_counters": [[{ "Other": "necrodermis" }, 1]]
+                    }
+                  }
                 }
               }
             ]
