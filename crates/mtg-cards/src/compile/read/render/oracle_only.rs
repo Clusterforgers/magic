@@ -562,6 +562,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     pass(texts);
     doubled::add(ability, texts);
     pass(texts);
+    add_middle(ability, texts);
+}
+
+/// The second third of the modules of `add`, up to those of the later batches.
+fn add_middle(ability: &Ability, texts: &mut Vec<String>) {
     double_self::add(ability, texts);
     pass(texts);
     draw_equal::add(ability, texts);
@@ -630,6 +635,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     pass(texts);
     add_c9_wr(ability, texts);
     pass(texts);
+    add_batches(ability, texts);
+}
+
+/// The last third of the modules of `add`: the batches.
+fn add_batches(ability: &Ability, texts: &mut Vec<String>) {
     add_c10_cen(ability, texts);
     pass(texts);
     add_c11g(ability, texts);
@@ -1373,6 +1383,11 @@ fn add_more(ability: &Ability, texts: &mut Vec<String>) {
     pass(texts);
     each_draw::add(ability, texts);
     pass(texts);
+    add_more_rest(ability, texts);
+}
+
+/// The second half of the modules of `add_more`.
+fn add_more_rest(ability: &Ability, texts: &mut Vec<String>) {
     entered_under::add(ability, texts);
     pass(texts);
     group_verbs::add(ability, texts);
