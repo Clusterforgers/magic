@@ -47,11 +47,11 @@
   "all_parts": [
     {
       "object": "related_card",
-      "id": "4b976756-e988-4211-95c2-0e3587118488",
+      "id": "2115c141-f2fb-4bfd-a8b5-2943bad9f418",
       "component": "token",
       "name": "Copy",
       "type_line": "Token",
-      "uri": "https://api.scryfall.com/cards/4b976756-e988-4211-95c2-0e3587118488"
+      "uri": "https://api.scryfall.com/cards/2115c141-f2fb-4bfd-a8b5-2943bad9f418"
     },
     {
       "object": "related_card",
@@ -131,12 +131,12 @@
   "textless": false,
   "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 1568,
+  "edhrec_rank": 1612,
   "prices": {
-    "usd": "1.24",
+    "usd": "1.42",
     "usd_foil": null,
     "usd_etched": null,
-    "eur": "0.87",
+    "eur": "1.33",
     "eur_foil": null,
     "tix": "4.23"
   },

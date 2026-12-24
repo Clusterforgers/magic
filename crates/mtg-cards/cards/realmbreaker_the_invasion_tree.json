@@ -58,16 +58,11 @@
               {
                 "Search": {
                   "filter": [{ "Subtype": "Praetor" }],
-                  "count": {
-                    "min": 0,
-                    "max": {
-                      "Count": [{ "Subtype": "Praetor" }, { "OwnedBy": "You" }, { "In": "Library" }]
-                    }
-                  },
-                  "as": "found"
+                  "count": { "min": 0, "max": null },
+                  "as": "card"
                 }
               },
-              { "Move": { "what": { "Bound": "found" }, "to": { "Battlefield": {} } } },
+              { "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } },
               { "Shuffle": {} }
             ]
           }

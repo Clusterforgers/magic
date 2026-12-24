@@ -145,18 +145,18 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 9003,
+  "edhrec_rank": 8969,
   "preview": {
     "source": "LoadingReadyRun",
     "source_uri": "https://www.youtube.com/watch?v=-hmaJkWtKzE",
     "previewed_at": "2023-06-07"
   },
   "prices": {
-    "usd": "0.24",
+    "usd": "0.20",
     "usd_foil": "0.31",
     "usd_etched": null,
-    "eur": "0.12",
-    "eur_foil": "0.15",
+    "eur": "0.19",
+    "eur_foil": "0.28",
     "tix": "0.03"
   },
   "related_uris": {
