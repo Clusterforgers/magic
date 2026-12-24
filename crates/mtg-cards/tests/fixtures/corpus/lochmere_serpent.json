@@ -116,8 +116,8 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 15015,
-  "penny_rank": 647,
+  "edhrec_rank": 15348,
+  "penny_rank": 655,
   "preview": {
     "source": "Tasca Do Magique",
     "source_uri": "https://www.youtube.com/watch?v=rGagRu_HW2w",
@@ -125,10 +125,10 @@
   },
   "prices": {
     "usd": "0.31",
-    "usd_foil": "0.48",
+    "usd_foil": "0.42",
     "usd_etched": null,
-    "eur": "0.19",
-    "eur_foil": "0.37",
+    "eur": "0.33",
+    "eur_foil": "0.33",
     "tix": "0.02"
   },
   "related_uris": {

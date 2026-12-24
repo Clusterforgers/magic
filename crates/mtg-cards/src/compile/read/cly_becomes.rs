@@ -480,13 +480,16 @@ impl Script<'_> {
                 _ => false,
             };
             if one {
-                for words in [
-                    "becomes equal to",
-                    "become equal to",
-                    "becomes",
-                    "become",
-                    "is equal to",
-                ] {
+                // "Becomes 4" names a number; what is counted or read off is "equal to" it.
+                let named = by.is_number() || by == "X";
+                let ways: [(&str, bool); 5] = [
+                    ("becomes equal to", false),
+                    ("become equal to", false),
+                    ("is equal to", false),
+                    ("becomes", true),
+                    ("become", true),
+                ];
+                for (words, _) in ways.into_iter().filter(|(_, number)| named || !number) {
                     if let Some(on) = self.lit(place, words) {
                         places.extend(self.amount(by, &on));
                     }
