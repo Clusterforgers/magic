@@ -19,6 +19,16 @@ Every pair is `<name>-before.png` (`origin/stage-r215`) and `<name>-after.png`. 
 - `mode-barred-phone`: the same question at 390 px.
 - `pay-creature-land`: a payment that needs Mutavault says that the land can do more than make mana.
 - `spare-creature-land`: a real game, Grizzly Bears with a Forest, a Mountain and Mutavault: the payment laid out leaves Mutavault untapped.
+- `name-card`: a real game, Sorcerous Spyglass enters: the question stands under the line of the card that asks it.
+
+## Measure
+
+`report.md` compares `origin/stage-r215` with this branch over all 62 flows, one play each: mixed.
+
+- Better: `spare-creature-land` takes 3 presses for 7 (6 on a phone) and 3.5 s less.
+- Over all flows no main measure is worse and none is better beyond doubt: one flow in 62 has a main measure that moves.
+- `name-card` has 13 to 16 more words to read: the line of the card that asks, which `asking.text` adds.
+- `may-trigger` reads worse in layout shift in this run; played again, the two versions do not differ (-0.01).
 
 ## Readers
 
