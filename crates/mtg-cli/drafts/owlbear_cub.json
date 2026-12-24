@@ -48,7 +48,7 @@
                   "as": "put"
                 }
               },
-              { "JoinAttack": { "what": { "Bound": "put" } } },
+              { "JoinAttack": { "what": { "Bound": "put" }, "against": "Defending" } },
               {
                 "Move": {
                   "what": { "Bound": "top" },

@@ -471,6 +471,7 @@ Readings of the rules:
 - What a replacement of damage takes off the battlefield (Dralnu, Lich Lord) is dealt the damage of the same batch first; two such replacements sacrifice different permanents.
 - The ways to pay a cost under a rule like "spend white mana as though it were red" are counted by how much of each type is spent (`r111_spend_as.rs`), and the most X is searched upward from 1: an X of one color has X + 1 ways, not 2^X.
 - A batch of `BecomesTarget` and `PlayerBecomesTarget` is the targets of one spell or ability: one trigger for each that targets, whoever controls it.
+- A target named without a zone is a permanent (CR 109.2, `targeted_as`): "a creature you control becomes the target" and "a spell that targets a creature" pass over creature spells and creature cards in a graveyard.
 - A creature that must block and can be added must be in the declaration; the maximum (CR 509.1c) is judged by adding, never moving, blockers. A requirement on an attacker (blocked, by two or more, by a creature of a kind) is unmet only while a creature could meet it by joining, by moving without giving up another, or in place of a free blocker of a full block; it never asks for more blockers than the attacker may have.
 - A granted static ability applies only in layers after 6.
 - There is no damage assignment order (CR 509.2, 510.1c): lethal damage matters only for trample.

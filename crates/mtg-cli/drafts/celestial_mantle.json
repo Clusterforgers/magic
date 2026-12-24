@@ -26,10 +26,8 @@
             "effects": [
               {
                 "SetLife": {
-                  "who": { "ControllerOf": "Attached" },
-                  "amount": {
-                    "Times": { "by": 2, "of": { "Life": { "ControllerOf": "Attached" } } }
-                  }
+                  "who": { "ControllerOf": "Dealer" },
+                  "amount": { "Times": { "by": 2, "of": { "Life": { "ControllerOf": "Dealer" } } } }
                 }
               }
             ]

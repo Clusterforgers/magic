@@ -28,7 +28,7 @@
                   "condition": {
                     "CountOf": {
                       "subject": { "Target": 1 },
-                      "selector": [],
+                      "selector": [{ "ControlledBy": { "Target": 0 } }],
                       "op": "Ge",
                       "right": 1
                     }

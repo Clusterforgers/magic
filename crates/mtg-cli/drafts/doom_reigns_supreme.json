@@ -44,21 +44,12 @@
                         "effects": [
                           { "ExileTop": { "who": { "Target": 0 }, "count": 5, "as": "exiled2" } },
                           {
-                            "Choose": {
+                            "P160CastWithin": {
                               "from": {
                                 "Each": [{ "Is": { "Bound": "exiled2" } }, { "In": "Exile" }]
                               },
-                              "count": { "min": 0, "max": 2 },
-                              "as": "picked3"
-                            }
-                          },
-                          {
-                            "RepeatEach": {
-                              "over": { "Bound": "picked3" },
-                              "as": "card4",
-                              "effects": [
-                                { "CastFromZone": { "what": { "Bound": "card4" }, "free": true } }
-                              ]
+                              "most": 2,
+                              "free": true
                             }
                           }
                         ]

@@ -36,7 +36,13 @@
                                   { "Sacrifice": { "filter": [{ "Not": { "Type": "Land" } }] } }
                                 ],
                                 "unpaid": [
-                                  { "LoseLife": { "who": { "Bound": "each" }, "amount": 3 } }
+                                  {
+                                    "Bind": {
+                                      "what": { "Bound": "each" },
+                                      "as": "losers",
+                                      "adds": true
+                                    }
+                                  }
                                 ]
                               }
                             }
@@ -47,7 +53,13 @@
                                 "who": { "Bound": "each" },
                                 "cost": [{ "Discard": {} }],
                                 "unpaid": [
-                                  { "LoseLife": { "who": { "Bound": "each" }, "amount": 3 } }
+                                  {
+                                    "Bind": {
+                                      "what": { "Bound": "each" },
+                                      "as": "losers",
+                                      "adds": true
+                                    }
+                                  }
                                 ]
                               }
                             }
@@ -57,7 +69,8 @@
                     }
                   ]
                 }
-              }
+              },
+              { "LoseLife": { "who": { "Bound": "losers" }, "amount": 3 } }
             ]
           }
         }

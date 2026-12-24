@@ -917,7 +917,7 @@ impl<'a> Scope<'a> {
             for target in crate::choose::legal_targets(self.state, spec, spell.id, caster) {
                 if let Target::Object(object) = target
                     && object.id != spell.id
-                    && self.selects(inner, object)?
+                    && self.targeted_as(inner, object)?
                 {
                     return Ok(true);
                 }
@@ -926,9 +926,6 @@ impl<'a> Scope<'a> {
         Ok(false)
     }
 
-    /// Whether the spell `seen` being cast, or on the stack, has a target an object `inner` selects: a spell being
-    /// cast reads what it announced, and before anything is announced a target is found where some object in play
-    /// matches; a spell or ability on the stack reads its own targets.
     /// Whether the spell or ability on the stack has a target and every one of its targets is an object `inner` names.
     fn r6104_targets_only(
         &self,
@@ -947,13 +944,16 @@ impl<'a> Scope<'a> {
             let Target::Object(object) = target else {
                 return Ok(false);
             };
-            if !self.selects(inner, object)? {
+            if !self.targeted_as(inner, object)? {
                 return Ok(false);
             }
         }
         Ok(true)
     }
 
+    /// Whether the spell `seen` being cast, or on the stack, has a target an object `inner` selects: a spell being
+    /// cast reads what it announced, and before anything is announced a target is found where some object in play
+    /// matches; a spell or ability on the stack reads its own targets.
     fn targets_match(
         &self,
         inner: &Selector,
@@ -975,7 +975,7 @@ impl<'a> Scope<'a> {
                 .map_or_else(Vec::new, Choices::targeted_objects),
         };
         for target in chosen {
-            if self.selects(inner, target)? {
+            if self.targeted_as(inner, target)? {
                 return Ok(true);
             }
         }
@@ -2346,6 +2346,25 @@ impl<'a> Scope<'a> {
             .iter()
             .find(|s| s.id == reference.id && s.counter + 1 == reference.counter)
             .map_or(reference, |s| s.reference())
+    }
+
+    /// Whether the selector names the object as a target: a selector without a zone names a permanent (CR 109.2), so "a
+    /// creature you control" is no creature spell and no creature card in a graveyard. An empty selector names any
+    /// object, and the source or an object known by name is itself wherever it is.
+    pub(crate) fn targeted_as(
+        &self,
+        selector: &Selector,
+        target: ObjectRef,
+    ) -> Result<bool, ResolveError> {
+        if !self.selects(selector, target)? {
+            return Ok(false);
+        }
+        let itself = |pred: &Pred| matches!(pred, Pred::This | Pred::Is(_));
+        if selector.0.is_empty() || selector.0.iter().any(itself) {
+            return Ok(true);
+        }
+        let zone = self.seen(target).map(|seen| seen.zone);
+        Ok(zone.is_some_and(|zone| self.zones_of(selector).contains(&zone)))
     }
 
     /// Whether the object satisfies every predicate of the selector.

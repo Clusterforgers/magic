@@ -15,32 +15,26 @@
               { "LookAtTop": { "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },
               {
-                "Move": {
-                  "what": {
-                    "Each": [
-                      { "In": "Library" },
-                      { "Is": { "Bound": "top" } },
-                      { "Type": "Creature" }
-                    ]
+                "If": {
+                  "condition": {
+                    "Matches": {
+                      "subject": { "Bound": "top" },
+                      "selector": [{ "Type": "Creature" }]
+                    }
                   },
-                  "to": "Hand",
-                  "as": "moved4"
-                }
-              },
-              {
-                "Move": {
-                  "what": { "Bound": "top" },
-                  "to": { "Library": { "place": "Top", "order": "Chosen" } }
-                }
-              },
-              {
-                "GainLife": {
-                  "amount": { "Stat": { "of": { "Bound": "moved4" }, "stat": "Toughness" } }
-                }
-              },
-              {
-                "LoseLife": {
-                  "amount": { "Stat": { "of": { "Bound": "moved4" }, "stat": "Power" } }
+                  "then": [
+                    {
+                      "GainLife": {
+                        "amount": { "Stat": { "of": { "Bound": "top" }, "stat": "Toughness" } }
+                      }
+                    },
+                    {
+                      "LoseLife": {
+                        "amount": { "Stat": { "of": { "Bound": "top" }, "stat": "Power" } }
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "top" }, "to": "Hand" } }
+                  ]
                 }
               }
             ]

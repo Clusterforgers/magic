@@ -145,6 +145,13 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clread8b) `JoinAttack` with the defenders the source's attack allows: "attacking defending player or a planeswalker they control" offers every defender in a game of three or more (Hans Eriksson)
 - [ ] (clread8c) A choice of a creature type that two groups read ("each creature you control", "each permanent you control") is not written as "of that type": `another_group_is_never_said_so::case_3_two_groups` holds
 - [ ] (clread8d) Four `differs` drafts read back as printed: "If excess damage was dealt to a permanent this way, create that many tapped Treasure tokens" (Bottle-Cap Blast), "Choose a color. ... creatures of that color" (Searing Rays), "When this enchantment enters and whenever an opponent loses the game" (Share the Spoils), a rule of its own in the paragraph of the spell ("X can't be 0", Mind Grind)
+- [ ] (clread9a) What the card of a face-down permanent is, as a predicate: "If it's a creature card, you may turn it face up" turns a manifested land up too (Hauntwoods Shrieker)
+- [ ] (clread9b) The creatures of one crewing, not of the turn's: "if it was crewed by exactly two creatures" (Mighty Servant of Leuk-o)
+- [ ] (clread9c) Coins flipped together before any result is dealt with (Yusri, Fortune's Flame)
+- [ ] (clread9d) Tokens that enter with counters: `CreateToken` puts them on afterwards (Ochre Jelly, Printlifter Ooze)
+- [ ] (clread9e) Free casts in the order you choose where the spells are named for a later step, come from a library or are copies (`P160CastWithin` covers bound and exiled cards): Kefka, Dancing Mad, Talent of the Telepath, Gix, Yawgmoth Praetor, Brilliant Ultimatum, Invoke Calamity
+- [ ] (clread9f) A static of a group that reads the defending player reads the one each creature attacks (Tanglewalker with three players)
+- [ ] (clread9g) How many times an ability has been activated this turn, not resolved: "If this ability has been activated four or more times this turn" (Dragon Whelp, Nalathni Dragon, Farrelite Priest, Initiates of the Ebon Hand)
 
 ## Compiler wordings
 

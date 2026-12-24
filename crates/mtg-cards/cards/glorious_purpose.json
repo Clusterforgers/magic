@@ -31,15 +31,7 @@
                   "condition": "Performed",
                   "then": [
                     { "ExileTop": { "count": 4, "as": "exiled" } },
-                    {
-                      "RepeatEach": {
-                        "over": { "Bound": "exiled" },
-                        "as": "card",
-                        "effects": [
-                          { "CastFromZone": { "what": { "Bound": "card" }, "free": true } }
-                        ]
-                      }
-                    },
+                    { "P160CastWithin": { "from": { "Bound": "exiled" }, "free": true } },
                     {
                       "Move": {
                         "what": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },

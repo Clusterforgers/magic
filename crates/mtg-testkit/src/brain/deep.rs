@@ -567,7 +567,13 @@ pub fn ismcts(
                 let offered = if step == 0 {
                     Vec::new()
                 } else if own {
-                    candidates(&world, seat, &decision, &[], deep.forecasts, deep.targets)
+                    let mut offered =
+                        candidates(&world, seat, &decision, &[], deep.forecasts, deep.targets);
+                    let view = Seen::new(world.state(), seat);
+                    offered.retain(|answer| {
+                        !matches!(answer, Answer::Priority(play) if super::aim::misaimed(&view, play))
+                    });
+                    offered
                 } else {
                     match &decision.kind {
                         DecisionKind::DeclareBlockers(options) => combat::block_candidates(

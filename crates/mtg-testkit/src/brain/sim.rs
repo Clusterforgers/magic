@@ -15,6 +15,7 @@ use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 
+use super::aim;
 use super::combat::{assign_lethal, quick_attack, quick_blocks, safe_attack};
 use super::deep::Deep;
 use super::eval::{Weights, evaluate_with};
@@ -528,7 +529,7 @@ impl Search {
                 Answer::DeclareBlockers(quick_blocks(engine, player, options, QUICK_FORECASTS))
             }
             DecisionKind::AssignDamage(options) => Answer::AssignDamage(assign_lethal(options)),
-            DecisionKind::ChooseTargets(options) if own || self.settings.fair => {
+            DecisionKind::ChooseTargets(options) => {
                 let seen = Seen::new(engine.state(), player);
                 let ranked = rank_targets(&seen, options);
                 let wanted = options.min.max(1) as usize;
@@ -585,7 +586,7 @@ impl Search {
                 true
             }
         });
-        let bar = evaluate_with(&seen, self.settings.weights) + JUDGED_MARGIN;
+        let bare = evaluate_with(&seen, self.settings.weights) + JUDGED_MARGIN;
         let saved = self.plays_left.clone();
         let turn = self.plays_turn;
         self.judging = true;
@@ -629,6 +630,7 @@ impl Search {
                 break;
             }
             let score = evaluate_with(&Seen::new(copy.state(), seat), self.settings.weights);
+            let bar = bare + aim::misaim_cost(&seen, &play);
             if score > bar && best.as_ref().is_none_or(|(held, _)| score > *held) {
                 best = Some((score, play));
             }
@@ -671,16 +673,22 @@ fn rollout_play(
     if main && let Some(land) = options.playable_lands.first() {
         return PriorityAction::PlayLand(*land);
     }
-    let cast = options
+    let mut casts: Vec<mtg_core::ids::ObjectId> = options
         .castable
         .iter()
+        .copied()
         .filter(|id| {
-            seen.chars(**id).is_some_and(|chars| {
+            seen.chars(*id).is_some_and(|chars| {
                 chars.types.contains(mtg_core::card::CardType::Instant) == their_end
             })
         })
-        .max_by_key(|id| (seen.mana_value(**id), std::cmp::Reverse(**id)))
-        .map_or(PriorityAction::Pass, |id| PriorityAction::CastSpell(*id));
+        .collect();
+    casts.sort_by_key(|id| (std::cmp::Reverse(seen.mana_value(*id)), *id));
+    let cast = casts
+        .into_iter()
+        .map(PriorityAction::CastSpell)
+        .find(|play| !aim::misaimed(&seen, play))
+        .unwrap_or(PriorityAction::Pass);
     match cast {
         PriorityAction::Pass if main => walker_play(&seen, options),
         cast => cast,
@@ -693,7 +701,7 @@ pub(crate) fn walker_play(
     seen: &Seen<'_>,
     options: &mtg_engine::decision::PriorityOptions,
 ) -> PriorityAction {
-    options
+    let mut abilities: Vec<_> = options
         .abilities
         .iter()
         .filter(|ability| {
@@ -702,10 +710,13 @@ pub(crate) fn walker_play(
                     chars.types.contains(mtg_core::card::CardType::Planeswalker)
                 })
         })
-        .min_by_key(|ability| (ability.object, ability.ability))
-        .map_or(PriorityAction::Pass, |ability| {
-            PriorityAction::Activate(*ability)
-        })
+        .collect();
+    abilities.sort_by_key(|ability| (ability.object, ability.ability));
+    abilities
+        .into_iter()
+        .map(|ability| PriorityAction::Activate(*ability))
+        .find(|play| !aim::misaimed(seen, play))
+        .unwrap_or(PriorityAction::Pass)
 }
 
 /// A seat's reply in a simulation to `top`, the object on top of the stack: a counterspell when it is an opposing

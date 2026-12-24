@@ -120,7 +120,7 @@ settle
 cards Lightning Bolt
 target p2
 settle
-n
+cards -
 settle
 life 2 17
 count 0 Memnite 1

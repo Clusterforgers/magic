@@ -72,3 +72,22 @@ settle
 cast Disfigure > Drudge Skeletons
 settle
 zone gy 0 Drudge Skeletons; Disfigure
+=== a creature that always regenerates: it lives through a destruction, tapped, and not through one that can't be regenerated
+players 4
+bf 0 Clergy of the Holy Nimbus; Swamp*3; Plains*4
+hand 0 Murder; Wrath of God
+do
+cast Murder > Clergy of the Holy Nimbus
+settle
+count 0 Clergy of the Holy Nimbus 1
+cast Wrath of God
+settle
+zone gy 0 Clergy of the Holy Nimbus; Murder; Wrath of God
+=== a creature that always regenerates dies with toughness 0
+players 2
+bf 0 Clergy of the Holy Nimbus; Swamp
+hand 0 Disfigure
+do
+cast Disfigure > Clergy of the Holy Nimbus
+settle
+zone gy 0 Clergy of the Holy Nimbus; Disfigure

@@ -28,33 +28,24 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": { "subject": "This", "selector": [], "op": "Ge", "right": 1 }
-                  },
-                  "then": [{ "Draw": { "count": "Triggering" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": { "subject": "This", "selector": [], "op": "Ge", "right": 1 }
+                    "CountOf": {
+                      "subject": "This",
+                      "selector": [{ "ControlledBy": "Triggering" }],
+                      "op": "Ge",
+                      "right": 1
+                    }
                   },
                   "then": [
+                    { "Draw": { "count": "Triggering" } },
                     {
                       "CreateToken": {
                         "token": { "Named": "treasure" },
                         "count": "Triggering",
                         "tapped": true
                       }
-                    }
+                    },
+                    { "LoseLife": { "amount": "Triggering" } }
                   ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": { "subject": "This", "selector": [], "op": "Ge", "right": 1 }
-                  },
-                  "then": [{ "LoseLife": { "amount": "Triggering" } }]
                 }
               }
             ]

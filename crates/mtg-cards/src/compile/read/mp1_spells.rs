@@ -13,6 +13,8 @@ use crate::ability::Ability;
 const PICKED: &str = "mp1_picked";
 /// The name a written repeat gives the card of a pass.
 const PASS: &str = "mp1_card";
+/// The name a written repeat over a whole group gives the card of a pass, as the readers name it.
+const GROUP_PASS: &str = "card";
 
 thread_local! {
     /// How many twins of [`texts`] are being written: their parts are written as the cards they speak of.
@@ -310,6 +312,12 @@ fn limit_at(effects: &[Value], whole: &Value) -> Option<(usize, Value)> {
         let name = repeat.get("as")?.as_str()?;
         let cast = cast_of(repeat.get("effects")?, name)?;
         let (places, spell) = split(repeat.get("over")?.get("Each")?.as_array()?)?;
+        // The player casts them in the order they choose (CR 608.2g).
+        if let Some(mut within) = budget(cast) {
+            within["from"] = json!({ "Each": places });
+            within["spell"] = Value::Array(spell);
+            return Some((1, json!({ "P160CastWithin": within })));
+        }
         let mut cast = cast.clone();
         cast["spell"] = Value::Array(spell);
         let mut repeat = repeat.clone();
@@ -555,6 +563,14 @@ fn unlimit_within(within: &Value, style: Style) -> Option<Vec<Value>> {
         Some(spell) => cards(from, spell, style)?,
         None => from.clone(),
     };
+    if within.get("most").is_none() && within.get("total").is_none() {
+        cast["what"] = json!({ "Bound": GROUP_PASS });
+        return (style != Style::If && within.get("spell").is_some()).then(|| {
+            vec![json!({ "RepeatEach": {
+                "over": from, "as": GROUP_PASS, "effects": [{ "CastFromZone": cast }]
+            } })]
+        });
+    }
     let choice = match (within.get("most"), within.get("total")) {
         (Some(most), None) => json!({ "Choose": {
             "from": from, "count": { "min": 0, "max": most }, "as": PICKED

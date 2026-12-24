@@ -44,42 +44,20 @@
                   "condition": { "Compare": { "left": "X", "op": "Ge", "right": 5 } },
                   "then": [
                     {
-                      "RepeatEach": {
-                        "over": { "Bound": "creature" },
-                        "as": "card",
-                        "effects": [
+                      "Either": {
+                        "first": [
                           {
-                            "Either": {
-                              "first": [
-                                {
-                                  "Move": {
-                                    "what": { "Bound": "card" },
-                                    "to": { "Battlefield": {} }
-                                  }
-                                }
-                              ],
-                              "second": [{ "Move": { "what": { "Bound": "card" }, "to": "Hand" } }]
+                            "Move": {
+                              "what": { "Union": [{ "Bound": "creature" }, { "Bound": "land" }] },
+                              "to": { "Battlefield": {} }
                             }
                           }
-                        ]
-                      }
-                    },
-                    {
-                      "RepeatEach": {
-                        "over": { "Bound": "land" },
-                        "as": "card2",
-                        "effects": [
+                        ],
+                        "second": [
                           {
-                            "Either": {
-                              "first": [
-                                {
-                                  "Move": {
-                                    "what": { "Bound": "card2" },
-                                    "to": { "Battlefield": {} }
-                                  }
-                                }
-                              ],
-                              "second": [{ "Move": { "what": { "Bound": "card2" }, "to": "Hand" } }]
+                            "Move": {
+                              "what": { "Union": [{ "Bound": "creature" }, { "Bound": "land" }] },
+                              "to": "Hand"
                             }
                           }
                         ]
@@ -87,8 +65,12 @@
                     }
                   ],
                   "otherwise": [
-                    { "Move": { "what": { "Bound": "creature" }, "to": "Hand" } },
-                    { "Move": { "what": { "Bound": "land" }, "to": "Hand" } }
+                    {
+                      "Move": {
+                        "what": { "Union": [{ "Bound": "creature" }, { "Bound": "land" }] },
+                        "to": "Hand"
+                      }
+                    }
                   ]
                 }
               },

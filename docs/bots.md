@@ -35,6 +35,7 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 - **Boss's side** (`brain/spotlight.rs`, `brain/combat.rs`, `brain/targets.rs`): each boss-side seat attacks and targets the hero it eyes by the engine's rule (`mtg_engine::spotlight_aim`: `attack_aim`, `target_aim`), so bots and the log's `Event::FocusShifted` read one rule; candidates at another hero are dropped (`combat::keep_bound`, `targets::rank_targets`) except for the engine's exceptions ([delves.md](delves.md), Spotlight). Blocks stay free. Under an attack tax a declaration is cut to the mana the seat surely has (`bot::affordable_attack`).
 - **Boss's Satchel** (`brain/satchel.rs`): each Satchel card waits for its cue (`mtg_core::cue::SatchelCue`: early turns, behind on board, a kill, lethal, protect, counter, combat, hand low, the heroes' end step, a mana threshold, the eyed hero's permanent, graveyard, board), set per card in the content (`cue`) or built in by name for the Drowned Spire. A reusable card's recast waits once its tax passes twice its mana value (two more for an urgent cue) or, for a calm cue, while the hand has a castable spell at least as big.
 - **Evaluation** (`brain/eval.rs`): life, cards, permanents and mana per team, the threat model's engine values, and interaction in hand at its hold value (4 plus 1.6 per card in the opponents' hands, up to five; wipes 1.4 of it, counters 1.0, removal 0.8, fogs 0.6, burn 0.5, tricks 0.35; each further piece half the one before). Spending an answer has to beat keeping it.
+- **Aim** (`brain/aim`): what a targeted card does to its target is read from its rules (`Aim::Good`, `Bad` or `Either`): a tally of what its effects, static changes, triggers and granted abilities give and take, and for whom, where one side has to outweigh the other 1.8 times. A drawback on a gift does not turn it; a card that pays its caster for the creature's death, a bonus that goads or a Vow is `Either`, and the search decides those. `targets::rank_targets` keeps a gift on the seat's own side (teammates and the boss's side included) and harm on the other while a legal target is there, at every level and with the clock run out. A card that finds targets only on the wrong side is held: `aim::misaimed` drops it from Easy's offers, the rollouts and the tree, and a judged play must gain `aim::MISAIMED` (20) more. The same reading aims copies, redirected spells, abilities and moved Auras, and picks the host of an Aura that enters without a target (`aim::placed`).
 - **Interaction policy** (`brain/priority.rs`): a main-phase play that taps below a held counterspell pays its hold value (a quarter for removal and tricks) unless the hand would overflow; instant-speed answers and flash wait for the opponents' turn; colour choices name the colour of the opposing spell on the stack.
 - **Opening hands** (`brain/choices.rs`): seven cards keep three to five lands, or two with a spell of mana value two or less; smaller hands keep two to their size less two.
 - **Loops** (`loop_answer.rs`, every level): a loop that never ends and asks no one to act is a draw; otherwise one iteration is worth the seat's tokens and life gained plus the opponents' life lost, less the opponents' gains. A worthwhile loop runs 100 times (to its cap when it ends by itself); a worthless one stops. A Delves boss runs at most `BOSS_LOOP_CAP` (5) and never draws (`loop_answer_in`).
@@ -49,18 +50,29 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 ## Measuring
 
 - **Suite**: `brain/suite.rs` holds hand-made positions with their acceptable answers; `cargo run --release -p mtg-testkit --example bot_suite [level]` scores each level and theme.
-- **Matches** (`examples/bot_tournament.rs`): each deal is played twice with sides swapped, so equal brains score exactly 50%. `DECKS=interaction` pairs the interaction decks (`Duel::INTERACTION`: Izzet, Dimir, Azorius) with every duel deck; mode `pod` seats four, two per side; `cpod` deals random Commander decks (`commander_cards::commander_fuzz_setup`). `SPRT=elo0,elo1` stops at 5% error rates; the summary gives Elo with a 95% interval, the longest answer, the budget-cut judgements and the search overrides (`deep::tally`). `old-<level>` plays the frozen brains of `examples/legacy_brain` (`bot_suite` takes them too). `MISSED=1` simulates every main-phase and end-step pass of the strong side and counts the plays that beat it (`MISSED=fast` walkers only, `MISSED_SHOW=1` names cards).
+- **Matches** (`examples/bot_tournament.rs`): each deal is played twice with sides swapped, so equal brains score exactly 50%. `DECKS=interaction` pairs the interaction decks (`Duel::INTERACTION`: Izzet, Dimir, Azorius) with every duel deck; `DECKS=auras` plays the Aura deck (`Duel::Selesnya`) against the decks that hold Auras; mode `pod` seats four, two per side; `cpod` deals random Commander decks (`commander_cards::commander_fuzz_setup`). `SPRT=elo0,elo1` stops at 5% error rates; the summary gives Elo with a 95% interval, the longest answer, the budget-cut judgements and the search overrides (`deep::tally`). `old-<level>` plays the frozen brains of `examples/legacy_brain` (`bot_suite` takes them too). `MISSED=1` simulates every main-phase and end-step pass of the strong side and counts the plays that beat it (`MISSED=fast` walkers only, `MISSED_SHOW=1` names cards).
+- **Sides**: `tests/game/brain_sides.rs` casts every Aura and single-target spell of the corpus and the drafts that helps or harms at three tables (an equal creature on each side, a far better one opposite, one only on the wrong side), at every level, judged and with the clock run out; none may go to the wrong side but for its `EXCEPTIONS`, each with a reason. Its ignored `measure` writes the list (`MTG_SIDES_OUT`, `MTG_SIDES_LEVELS`).
 - **Clock**: `tests/game/brain_clock.rs` plays timed Hard and Very Hard games and asserts every answer ends within `clock::DECISION_CAP`, and that an answer stopped 60 ms in (or by the flag) runs at most 250 ms past its stop.
 
 ## Measured
 
 | Level | Suite (77 cases, untimed, seed 7) | Abilities (11 of them) |
 | --- | --- | --- |
-| Easy | 40% | 5/11 |
+| Easy | 44% | 5/11 |
 | Normal | 97% | 11/11 |
 | Hard | 95% | 10/11 |
 | Very Hard | 95% | 11/11 |
 
+- Aim over the pool (4,003 castings of cards that help or harm, both creatures there; without `brain/aim` → with it), and the cards cast with only the wrong side to aim at:
+
+| Level | Wrong side, judged | Wrong side, clock run out | Cast with only the wrong side |
+| --- | --- | --- | --- |
+| Easy | 1392 → 0 | 1392 → 0 | not offered |
+| Normal | 491 → 0 | 1319 → 0 | 306 → 0 |
+| Hard | 424 → 0 | 1319 → 0 | 47 → 0 |
+| Very Hard | 369 → 0 | 1319 → 0 | 101 → 1 (Corrupted Conscience) |
+
+- With `DECKS=auras`, Normal against Normal without `brain/aim` scores 50.3% over 600 games (Elo +2, −26 to +30): the aim costs no strength.
 - The suite's longest Very Hard answer is 3.8 s. In timed Commander pods 4 to 18% of Hard's priority judgements run out of budget; the fallback still finds a play in 94% of them.
 - Against the legacy brains of the same level on the interaction pairings, untimed: Hard 1v1 59.1% over 232 games (+64 Elo, SPRT H1 accepted); Normal and Very Hard are even.
 - The search overrides the heuristic answer in about a fifth of its searches; 75 to 80% of deals split, each side winning from the same seat, so bot-against-bot win rates show judgement only weakly.

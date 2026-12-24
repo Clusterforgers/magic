@@ -13,7 +13,7 @@ const L291_WHOLES: [(&str, &str); 10] = [
     ),
     // glorious_purpose: the cards cast leave exile, so the rest are the exiled cards still there.
     (
-        r#"{"Triggered":{"when":{"NthCounterPut":{"counter":{"Other":"plan"},"number":6}},"effects":[{"Sacrifice":{"filter":["This"]}},{"If":{"condition":"Performed","then":[{"ExileTop":{"count":4,"as":"exiled"}},{"RepeatEach":{"over":{"Bound":"exiled"},"as":"card","effects":[{"CastFromZone":{"what":{"Bound":"card"},"free":true}}]}},{"Move":{"what":{"Each":[{"Is":{"Bound":"exiled"}},{"In":"Exile"}]},"to":"Hand"}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"NthCounterPut":{"counter":{"Other":"plan"},"number":6}},"effects":[{"Sacrifice":{"filter":["This"]}},{"If":{"condition":"Performed","then":[{"ExileTop":{"count":4,"as":"exiled"}},{"P160CastWithin":{"from":{"Bound":"exiled"},"free":true}},{"Move":{"what":{"Each":[{"Is":{"Bound":"exiled"}},{"In":"Exile"}]},"to":"Hand"}}]}}]}}"#,
         r"When the sixth plan counter is put on ~, sacrifice it. If you do, exile the top four cards of your library. You may cast any number of spells from among them without paying their mana costs. Put the rest into your hand.",
     ),
     // kros_defense_contractor: one trigger for each creature that gets counters (CR 603.2c).

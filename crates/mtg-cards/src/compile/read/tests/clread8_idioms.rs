@@ -73,8 +73,12 @@ fn a_spell_is_countered_the_first_time(
     let words = "for the first time each turn, counter that spell or ability.";
     let text = format!("Whenever ~ becomes the target of a spell or ability {words}");
     assert_eq!(says(&trigger, &text), said, "{:?}", wordings(&trigger));
-    assert_eq!(mentions(&trigger, words), said);
-    assert_eq!(mentions(&granted, words), said, "{:?}", wordings(&granted));
+    // The same words about another permanent are a sentence of their own.
+    for json in [&trigger, &granted] {
+        let written = wordings(json);
+        let own = |text: &&String| text.contains(words) && !text.contains("another permanent");
+        assert_eq!(written.iter().any(|text| own(&text)), said, "{written:?}");
+    }
 }
 
 /// Damage to a target of the kind whose excess is bound, then a step.

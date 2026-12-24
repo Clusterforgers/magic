@@ -49,7 +49,7 @@ impl<'a> Scope<'a> {
         if targets.any(|other| *other != Target::Object(only)) {
             return Ok(false);
         }
-        self.selects(inner, only)
+        self.targeted_as(inner, only)
     }
 
     /// Whether the object could be the target of one of the spells `named` names in place of its one target.

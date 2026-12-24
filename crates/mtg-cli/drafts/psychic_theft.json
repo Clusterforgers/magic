@@ -12,6 +12,9 @@
             "targets": [{ "what": "Player" }],
             "effects": [
               {
+                "Reveal": { "what": { "Each": [{ "OwnedBy": { "Target": 0 } }, { "In": "Hand" }] } }
+              },
+              {
                 "Choose": {
                   "from": {
                     "Each": [

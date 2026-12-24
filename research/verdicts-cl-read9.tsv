@@ -1,0 +1,191 @@
+number	slug	verdict	fault	fixed
+915	pia_nalaar_consul_of_revival	right		
+916	viewpoint_synchronization	right		
+917	gourmands_talent	right		
+918	elvish_mariner	right		
+919	wheel_and_deal	right		
+920	blinkmoth_urn	right		
+921	auntie_ool_cursewretch	right		
+922	day_of_black_sun	right		
+923	killing_wave	edge	creatures are sacrificed one by one	fixed
+925	owlbear_cub	wrong	lets you choose whom the creature attacks	fixed
+926	cybership	right		proven
+927	shelob_dread_weaver	right		
+928	the_ancient_one	right		
+929	campfire	right		
+930	rogue_class	edge	mana of any type pays, not of any color	fixed
+931	cultist_of_the_absolute	right		
+932	nissa_of_shadowed_boughs	right		
+933	memory_deluge	right		
+935	leveler	right		
+936	on_serras_wings	right		
+938	mindblade_render	wrong	triggers once for each opponent hit	fixed
+939	the_misty_mountains_cold	right		
+940	sirens_ruse	right		
+941	winnowing	edge	players sacrifice one after another	fixed
+942	vraska_the_silencer	right		
+943	varchild_betrayer_of_kjeldor	right		
+944	sarkhans_unsealing	edge	creatures and players are damaged in two steps	fixed
+945	world_war_hulk	right		
+946	heartless_conscription	right		
+947	michiko_konda_truth_seeker	right		
+949	dawn_blessed_pennant	wrong	a type chosen from a printed list is never the chosen type (engine)	fixed
+950	choco_seeker_of_paradise	right		
+951	security_bypass	right		
+952	the_speed_demon	right		proven
+953	minion_of_the_mighty	right		proven
+954	green_suns_twilight	wrong	with X 5 or more each card is asked for alone	fixed
+955	joined_researchers_secret_rendezvous	right		
+956	chocobo_kick	right		
+957	hauntwoods_shrieker	wrong	a manifested noncreature card may be turned face up	left, proven
+958	blessed_sanctuary	right		
+959	kagha_shadow_archdruid	right		
+960	golden_argosy	right		
+961	mazemind_tome	right		proven
+962	tenza_godos_maul	right		
+963	foray_of_orcs	right		
+964	ravenloft_adventurer	right		
+965	ivy_gleeful_spellthief	right		
+966	elven_passage	right		
+967	havengul_lich	right		
+968	sakashimas_protege	right		
+969	summoning_materia	right		
+971	sword_coast_sailor	right		
+972	vision_of_love	right		
+973	mighty_servant_of_leuk_o	edge	counts every crewing of the turn, not this one	left
+974	katilda_dawnhart_martyr_katildas_rising_dawn	right		
+975	kindred_charge	edge	haste is a copiable value of the tokens	fixed
+976	whisperwood_elemental	right		
+977	duskmantle_guildmage	right		
+978	kamahls_druidic_vow	right		
+979	omenpath_journey	right		
+980	kasmina_enigmatic_mentor	right		proven
+981	jubilant_skybonder	right		proven
+982	shadow_puppeteers	right		
+983	myrkuls_edict	right		
+984	banon_the_returners_leader	wrong	no card put into the graveyard this turn is ever castable	fixed
+985	temporal_extortion	right		proven
+986	nine_lives	right		proven
+987	revival_revenge	right		
+988	dino_dna	right		
+989	fractal_harness	right		
+990	cruelclaws_heist	edge	the hand is not revealed	fixed, proven
+991	dawnhand_dissident	right		
+992	ajani_unrelenting	right		
+993	grindstone	right		
+994	tomb_of_horrors_adventurer	right		
+995	willbreaker	right		proven
+996	rakdos_the_showstopper	edge	nothing is destroyed once Rakdos has left	fixed
+997	sokkas_charge	right		
+998	see_the_truth	edge	a copy of the spell gives three cards	fixed
+999	espers_to_magicite	right		
+1000	chaos_defiler	right		
+1001	champion_of_the_path	right		
+1002	whirlwind_denial	right		
+1003	wrenn_and_six	right		
+1004	sarkhan_unbroken	right		proven
+1005	lost_in_the_maze	right		
+1006	mizzix_of_the_izmagnus	right		
+1007	inferno_of_the_star_mounts	right		
+1008	tori_davenant_fury_rider	right		
+1009	hot_pursuit	right		
+1010	smeagol_helpful_guide	right		
+1011	echoing_return	right		
+1012	ereboss_intervention	right		
+1014	voja_jaws_of_the_conclave	right		
+1015	asmodeus_the_archfiend	right		proven
+1016	earthshape	right		
+1017	hunters_bow	right		
+1018	get_out	right		
+1019	skyfisher_spider	right		
+1020	abyssal_persecutor	wrong	"You can't win the game" is missing	fixed
+1021	perforating_artist	edge	the opponents lose life one after another	fixed
+1022	tlincalli_hunter_retrieve_prey	right		
+1023	disorienting_choice	wrong	an exiled permanent still counts as on the battlefield	fixed
+1024	glen_elendras_answer	right		
+1025	stiltzkin_moogle_merchant	edge	draws though the permanent was not given	fixed
+1026	long_river_lurker	right		
+1027	epic_experiment	edge	the spells are offered in a fixed order	fixed
+1028	glaring_spotlight	right		
+1029	superior_spider_man	wrong	the copied card is not exiled	fixed
+1030	knowledge_pool	right		
+1031	celestial_mantle	edge	doubles nothing once the Aura has left	fixed
+1032	battle_at_the_helvault	right		
+1033	calamity_galloping_inferno	right		
+1035	zariel_archduke_of_avernus	right		
+1037	jolted_awake	right		
+1039	jhoira_of_the_ghitu	right		
+1040	shaman_of_forgotten_ways	right		
+1041	yusri_fortunes_flame	edge	flips and their results are interleaved	left
+1042	the_peregrine_dynamo	right		
+1043	arcum_dagsson	right		
+1044	kimahri_valiant_guardian	right		
+1045	drana_the_last_bloodchief	edge	becomes a Vampire only after it entered	fixed
+1046	momo_friendly_flier	right		
+1047	sudden_substitution	wrong	you choose the new targets, not the spell's new controller	fixed
+1048	banes_contingency	right		
+1049	sapling_of_colfenor	edge	the card is in the hand before the life changes	fixed
+1050	benevolent_offering	right		
+1051	kaervek_the_punisher	right		
+1052	command_the_dreadhorde	right		
+1054	vivien_monsters_advocate	right		
+1055	requiem_monolith	right		
+1056	ochre_jelly	edge	the token gets its counters after it entered	left
+1057	gwaihir_the_windlord	right		proven
+1058	cosmic_rebirth	right		
+1059	balan_wandering_knight	right		
+1060	caustic_bronco	right		
+1061	memory_jar	right		
+1062	nexus_of_becoming	right		
+1064	lock_and_load	right		
+1065	azlask_the_swelling_scourge	right		
+1067	fatespinner	right		
+1068	ringwraiths	right		proven
+1069	sanctum_of_shattered_heights	right		
+1070	great_intelligences_plan	right		
+1071	satya_aetherflux_genius	right		
+1072	rocco_street_chef	wrong	each player may play the cards of the others	fixed
+1073	magister_sphinx	right		proven
+1074	kinscaer_sentry	right		proven
+1075	anrakyr_the_traveller	right		
+1076	cloud_planets_champion	right		
+1077	dire_fleet_ravager	right		
+1078	hylda_of_the_icy_crown	edge	the mode is chosen on resolution	fixed, proven
+1079	empty_the_laboratory	right		
+1081	path_of_the_pyromancer	right		
+1082	yunas_decision	right		
+1083	vronos_masked_inquisitor	right		
+1084	soul_partition	wrong	the {2} more for an opponent is missing	fixed
+1085	field_tested_frying_pan	right		
+-	ashiok_nightmare_muse	mate	shares the fault of a draft above	fixed
+-	captain_benjamin_sisko	mate	shares the fault of a draft above	fixed, proven
+-	dispossess	mate	shares the fault of a draft above	fixed, proven
+-	doom_reigns_supreme	mate	shares the fault of a draft above	fixed
+-	etali_primal_storm	mate	shares the fault of a draft above	fixed, proven
+-	extraordinary_journey	mate	shares the fault of a draft above	fixed
+-	ghastlord_of_fugue	mate	shares the fault of a draft above	fixed
+-	glorious_purpose	mate	shares the fault of a draft above	fixed, proven
+-	gorbag_of_minas_morgul	mate	shares the fault of a draft above	fixed
+-	infinite_obliteration	mate	shares the fault of a draft above	fixed, proven
+-	kaalia_of_the_vast	mate	shares the fault of a draft above	fixed, proven
+-	kain_traitorous_dragoon	mate	shares the fault of a draft above	fixed
+-	kylox_visionary_inventor	mate	shares the fault of a draft above	fixed
+-	loki_god_of_mischief	mate	shares the fault of a draft above	fixed
+-	lost_hours	mate	shares the fault of a draft above	fixed
+-	lost_legacy	mate	shares the fault of a draft above	fixed, proven
+-	memoricide	mate	shares the fault of a draft above	fixed, proven
+-	necromentia	mate	shares the fault of a draft above	fixed, proven
+-	no_one_left_behind	mate	shares the fault of a draft above	fixed
+-	null_summoner	mate	shares the fault of a draft above	fixed
+-	perplexing_chimera	mate	shares the fault of a draft above	fixed
+-	pick_the_brain	mate	shares the fault of a draft above	fixed
+-	predators_hour	mate	shares the fault of a draft above	fixed
+-	psychic_theft	mate	shares the fault of a draft above	fixed
+-	reap_intellect	mate	shares the fault of a draft above	fixed
+-	revoke_demise	mate	shares the fault of a draft above	fixed
+-	severance_priest	mate	shares the fault of a draft above	fixed
+-	slaughter_games	mate	shares the fault of a draft above	fixed, proven
+-	stain_the_mind	mate	shares the fault of a draft above	fixed, proven
+-	the_tale_of_tamiyo	mate	shares the fault of a draft above	fixed, proven
+-	treacherous_urge	mate	shares the fault of a draft above	fixed
+-	wand_of_wonder	mate	shares the fault of a draft above	fixed

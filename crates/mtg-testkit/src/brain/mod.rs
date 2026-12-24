@@ -9,6 +9,7 @@
 //! for its team: teammates are its own side in every evaluation. [`Deep`] is a determinized Monte Carlo search over a
 //! seat's candidate answers that a level's settings may add.
 
+pub mod aim;
 pub mod choices;
 pub mod clock;
 pub mod combat;
@@ -102,7 +103,7 @@ fn stream(seat: PlayerId) -> u64 {
     0xB07 + seat.index() as u64
 }
 
-/// Easy: a land whenever it can play one, otherwise a random legal answer.
+/// Easy: a land whenever it can play one, otherwise a random legal answer that aims nothing at the wrong side.
 #[derive(Debug, Clone)]
 pub struct EasyBrain {
     random: RandomBot,
@@ -118,13 +119,17 @@ impl EasyBrain {
 }
 
 impl SeatBrain for EasyBrain {
-    fn choose(&mut self, decision: &Decision, _table: Option<&Engine>) -> Answer {
+    fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
         if let DecisionKind::Priority(options) = &decision.kind
             && let Some(land) = options.playable_lands.first()
         {
             return Answer::Priority(PriorityAction::PlayLand(*land));
         }
-        self.random.choose(decision)
+        match table.and_then(|engine| aim::narrowed(engine, decision)) {
+            Some(aim::Narrowed::Answer(answer)) => answer,
+            Some(aim::Narrowed::Decision(decision)) => self.random.choose(&decision),
+            None => self.random.choose(decision),
+        }
     }
 }
 
@@ -499,6 +504,7 @@ impl HeuristicBot {
             .map(|answer| match answer {
                 Answer::Priority(play) => {
                     priority::hold_cost(self.settings.careful, &seen, window, play)
+                        + aim::misaim_cost(&seen, play)
                         - priority::ramp_bonus(&mut ramp, &world, window, play)
                 }
                 _ => 0.0,

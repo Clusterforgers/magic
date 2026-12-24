@@ -1,0 +1,52 @@
+{
+  "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056",
+  "name": "Lost Legacy",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Lost Legacy",
+      "oracle_fingerprint": "b3df1c1e85cb2d97731e605f31f87f17",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": "Player" }],
+            "effects": [
+              {
+                "ChooseValue": {
+                  "kind": {
+                    "CardName": [{ "Not": { "Type": "Land" } }, { "Not": { "Type": "Artifact" } }]
+                  },
+                  "as": "name"
+                }
+              },
+              {
+                "Search": {
+                  "of": { "Target": 0 },
+                  "zone": "Graveyard",
+                  "also": ["Hand", "Library"],
+                  "filter": [{ "ChosenAs": "name" }],
+                  "count": { "min": 0, "max": null },
+                  "as": "found"
+                }
+              },
+              { "Exile": { "what": { "Bound": "found" }, "as": "exiled" } },
+              { "Shuffle": { "who": { "Target": 0 } } },
+              {
+                "Draw": {
+                  "who": { "Target": 0 },
+                  "count": {
+                    "Count": [
+                      { "Is": { "Bound": "exiled" } },
+                      { "In": "Exile" },
+                      { "ArrivedFrom": "Hand" }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7",
+  "name": "Stain the Mind",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Stain the Mind",
+      "oracle_fingerprint": "b682987ecbbbfe914bb197f13e1c15ce",
+      "abilities": [
+        { "Keyword": "Convoke" },
+        {
+          "Spell": {
+            "targets": [{ "what": "Player" }],
+            "effects": [
+              {
+                "ChooseValue": {
+                  "kind": { "CardName": [{ "Not": { "Type": "Land" } }] },
+                  "as": "name"
+                }
+              },
+              {
+                "Search": {
+                  "of": { "Target": 0 },
+                  "zone": "Graveyard",
+                  "also": ["Hand", "Library"],
+                  "filter": [{ "ChosenAs": "name" }],
+                  "count": { "min": 0, "max": null },
+                  "as": "found"
+                }
+              },
+              { "Exile": { "what": { "Bound": "found" } } },
+              { "Shuffle": { "who": { "Target": 0 } } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

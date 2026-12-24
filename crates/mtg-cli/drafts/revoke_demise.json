@@ -14,7 +14,8 @@
               {
                 "Targeting": [
                   { "Type": "Creature" },
-                  { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } }
+                  { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } },
+                  { "In": "Graveyard" }
                 ]
               }
             ],

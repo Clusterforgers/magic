@@ -1,4 +1,4 @@
-//! `Effect::ExchangeControl`: two permanents exchange controllers (CR 701.12b).
+//! `Effect::ExchangeControl`: two permanents, or a permanent and a spell, exchange controllers (CR 701.12b).
 
 use mtg_cards::effect::Effect;
 use mtg_core::ids::EffectId;
@@ -11,8 +11,9 @@ use crate::object::GameObject;
 use crate::resolve::{Cx, ResolveError, Run};
 use crate::zones::Zone;
 
-/// The references name the two permanents still on the battlefield; each takes the controller the other has now, as two
-/// control effects that begin together with consecutive timestamps. Nothing happens unless exactly two permanents are
+/// The references name the two permanents still on the battlefield or spells still on the stack; each takes the
+/// controller the other has now, a permanent by a control effect (two begin together with consecutive timestamps), a
+/// spell at once (CR 110.2a: the permanent it becomes enters under that player). Nothing happens unless exactly two are
 /// named and two players control them (CR 701.12b), so one target that became illegal stops the whole exchange.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::ExchangeControl { what, duration } = effect else {
@@ -22,7 +23,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let mut named: Vec<&GameObject> = Vec::new();
     for reference in what {
         for object in cx.scope.live_objects(reference)? {
-            if object.zone() == Zone::Battlefield
+            if matches!(object.zone(), Zone::Battlefield | Zone::Stack)
                 && named.iter().all(|seen| seen.id() != object.id())
             {
                 named.push(object);
@@ -42,18 +43,26 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let events = [(first, other), (second, one)]
         .into_iter()
         .zip(0u64..)
-        .map(|((object, player), made)| Event::EffectCreated {
-            effect: Box::new(
-                ContinuousEffect::new(
-                    EffectId(state.next_effect + made),
-                    Selector::Objects(vec![object.reference()]),
-                    Modification::SetController(player),
-                    duration.clone(),
-                    state.next_timestamp + made,
-                )
-                .from_source(cx.scope.source)
-                .begun(cx.controller(), state.turn().number()),
-            ),
+        .map(|((object, player), made)| {
+            if object.zone() == Zone::Stack {
+                return Event::SpellControlGained {
+                    object: object.id(),
+                    player,
+                };
+            }
+            Event::EffectCreated {
+                effect: Box::new(
+                    ContinuousEffect::new(
+                        EffectId(state.next_effect + made),
+                        Selector::Objects(vec![object.reference()]),
+                        Modification::SetController(player),
+                        duration.clone(),
+                        state.next_timestamp + made,
+                    )
+                    .from_source(cx.scope.source)
+                    .begun(cx.controller(), state.turn().number()),
+                ),
+            }
         })
         .collect();
     Ok(Run::events(events))

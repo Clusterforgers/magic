@@ -12,6 +12,7 @@
           "Triggered": {
             "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
             "effects": [
+              { "Reveal": { "what": { "Each": [{ "OwnedBy": "Triggering" }, { "In": "Hand" }] } } },
               {
                 "Choose": {
                   "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": "Triggering" }] },

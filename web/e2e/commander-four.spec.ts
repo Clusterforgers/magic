@@ -29,6 +29,8 @@ const TURN_CAP = Number(process.env['E2E_TURN_CAP'] ?? 60)
 const MAX_DECISIONS = 4_000
 /** Time with no decision answered by any seat before the run is called stuck. */
 const STALL_MS = 40_000
+/** The decks the pinned seed plays to a winner with a commander cast twice; a missing one gives way to another precon. */
+const PINNED_DECKS = ['scd-token-triumph', 'blc-animated-army', 'moc-cavalry-charge', 'znc-lands-wrath']
 /** The commander of seats 2 and 3 goes back to the command zone once, by hand, so that its second cast shows the tax. */
 const RECALLING = OWNER_DECK ? [0, 1, 2, 3] : [2, 3]
 
@@ -227,7 +229,7 @@ test.describe('four-seat Commander', () => {
       for (const account of accounts) decks.push(await saveOwnerDeck(browser, account))
     } else {
       // Commanders of at most four mana: cast early, and again with the tax of {2}.
-      decks = await smallCommanderPrecons(browser, 4, 4)
+      decks = await smallCommanderPrecons(browser, 4, 4, PINNED_DECKS)
     }
   })
 

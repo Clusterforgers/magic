@@ -1,7 +1,7 @@
-//! Goal: a resolution that lets its controller cast several cards has them cast one at a time in the order the caster chooses (CR 608.2g), so a later spell can target one cast before it: Etali's Twincast, exiled first, waits until the Lightning Bolt it copies is on the stack, the caster picks among two or more castable cards, a single one is asked yes or no and a land is never offered, at two to four seats.
+//! Goal: a resolution that lets its controller cast several cards has them cast one at a time in the order the caster chooses (CR 608.2g), so a later spell can target one cast before it: Etali's Twincast, exiled first, waits until the Lightning Bolt it copies is on the stack, the caster picks among two or more castable cards, a single one is offered in the same way and a land is never offered, at two to four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use mtg_engine::choose::{CardsChoice, Target, YesNoChoice};
+use mtg_engine::choose::{CardsChoice, Target};
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -49,10 +49,6 @@ fn r6082g_etali(seats: usize) -> Result<(Driver, Vec<String>), ScriptError> {
                 });
                 driver.answer(Answer::ChooseCards(CardsChoice(next.into_iter().collect())))?;
             }
-            DecisionKind::YesNo(question) => {
-                asked.push(question.text.clone());
-                driver.answer(Answer::YesNo(YesNoChoice(true)))?;
-            }
             // The Bolt is cast first, at seat 1; Twincast after it, at the Bolt.
             DecisionKind::ChooseTargets(_) => {
                 let state = driver.state();
@@ -78,18 +74,18 @@ fn r6082g_etali(seats: usize) -> Result<(Driver, Vec<String>), ScriptError> {
 
 #[rstest]
 #[case::two_seats(2, &[
-    "Cast Lightning Bolt without paying its mana cost?",
-    "Cast Twincast without paying its mana cost?",
+    "pick Lightning Bolt",
+    "pick Twincast",
 ])]
 #[case::three_seats(3, &[
     "pick Lightning Bolt/Grizzly Bears",
     "pick Twincast/Grizzly Bears",
-    "Cast Grizzly Bears without paying its mana cost?",
+    "pick Grizzly Bears",
 ])]
 #[case::four_seats_with_a_land(4, &[
     "pick Lightning Bolt/Grizzly Bears",
     "pick Twincast/Grizzly Bears",
-    "Cast Grizzly Bears without paying its mana cost?",
+    "pick Grizzly Bears",
 ])]
 fn r6082g_a_spell_cast_later_targets_one_cast_before_it(
     #[case] seats: usize,

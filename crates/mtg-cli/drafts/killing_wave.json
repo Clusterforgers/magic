@@ -21,15 +21,23 @@
                         "cost": [{ "PayLife": "X" }],
                         "unpaid": [
                           {
-                            "Sacrifice": {
-                              "who": { "ControllerOf": { "Bound": "creature" } },
-                              "filter": [{ "Is": { "Bound": "creature" } }]
+                            "Bind": {
+                              "what": { "Bound": "creature" },
+                              "as": "unpaid_for",
+                              "adds": true
                             }
                           }
                         ]
                       }
                     }
                   ]
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": "EachPlayer",
+                  "filter": [{ "Is": { "Bound": "unpaid_for" } }],
+                  "count": { "Count": [{ "Is": { "Bound": "unpaid_for" } }] }
                 }
               }
             ]

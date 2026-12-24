@@ -10,13 +10,26 @@
         {
           "Triggered": {
             "when": {
-              "BecomesTarget": {
-                "what": [],
-                "by": [
-                  { "AnyOf": [{ "Ability": "Activated" }, { "Ability": "Triggered" }] },
-                  { "ControlledBy": "You" }
-                ]
-              }
+              "AnyOf": [
+                {
+                  "PlayerBecomesTarget": {
+                    "who": "EachPlayer",
+                    "by": [
+                      { "AnyOf": [{ "Ability": "Activated" }, { "Ability": "Triggered" }] },
+                      { "ControlledBy": "You" }
+                    ]
+                  }
+                },
+                {
+                  "BecomesTarget": {
+                    "what": [{ "In": "Battlefield" }],
+                    "by": [
+                      { "AnyOf": [{ "Ability": "Activated" }, { "Ability": "Triggered" }] },
+                      { "ControlledBy": "You" }
+                    ]
+                  }
+                }
+              ]
             },
             "limit": "OncePerTurn",
             "effects": [{ "Draw": {} }]

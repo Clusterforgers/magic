@@ -28,7 +28,9 @@
                     {
                       "FlipCoin": {
                         "lose": [
-                          { "Remember": { "what": { "Bound": "creature" }, "slot": "tails" } }
+                          {
+                            "Bind": { "what": { "Bound": "creature" }, "as": "tails", "adds": true }
+                          }
                         ],
                         "heads": true
                       }
@@ -36,8 +38,7 @@
                   ]
                 }
               },
-              { "Destroy": { "what": { "Remembered": { "on": "This", "slot": "tails" } } } },
-              { "Forget": { "slot": "tails" } }
+              { "Destroy": { "what": { "Bound": "tails" } } }
             ]
           }
         }

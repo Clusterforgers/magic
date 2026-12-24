@@ -20,11 +20,14 @@
                         "condition": {
                           "Matches": {
                             "subject": "This",
-                            "selector": [{ "WasCast": { "from": "Hand" } }, { "OwnedBy": "You" }]
+                            "selector": [
+                              { "WasCast": {} },
+                              { "Not": { "WasCast": { "from": "Hand" } } }
+                            ]
                           }
                         },
-                        "then": 1,
-                        "otherwise": 3
+                        "then": 3,
+                        "otherwise": 1
                       }
                     },
                     "max": {
@@ -32,11 +35,14 @@
                         "condition": {
                           "Matches": {
                             "subject": "This",
-                            "selector": [{ "WasCast": { "from": "Hand" } }, { "OwnedBy": "You" }]
+                            "selector": [
+                              { "WasCast": {} },
+                              { "Not": { "WasCast": { "from": "Hand" } } }
+                            ]
                           }
                         },
-                        "then": 1,
-                        "otherwise": 3
+                        "then": 3,
+                        "otherwise": 1
                       }
                     }
                   },

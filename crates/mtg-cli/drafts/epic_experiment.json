@@ -12,27 +12,19 @@
             "effects": [
               { "ExileTop": { "count": "X", "as": "exiled" } },
               {
-                "RepeatEach": {
-                  "over": {
+                "P160CastWithin": {
+                  "from": {
                     "Each": [
                       { "Is": { "Bound": "exiled" } },
                       { "OwnedBy": "You" },
                       { "In": "Exile" }
                     ]
                   },
-                  "as": "card2",
-                  "effects": [
-                    {
-                      "CastFromZone": {
-                        "what": { "Bound": "card2" },
-                        "free": true,
-                        "spell": [
-                          { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                          { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
-                        ]
-                      }
-                    }
-                  ]
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
+                  ],
+                  "free": true
                 }
               },
               {
