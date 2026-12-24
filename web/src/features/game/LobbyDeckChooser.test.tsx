@@ -108,10 +108,9 @@ const tile = (name: string | RegExp): HTMLElement =>
   screen.getByRole('option', {
     name: typeof name === 'string' ? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) : name,
   })
-// Chooses a deck the way a player does: select its row, then press Use this deck.
+// Chooses a deck the way a player does: one press on its row.
 async function pick(h: { user: ReturnType<typeof userEvent.setup> }, name: string | RegExp): Promise<void> {
   await h.user.click(tile(name))
-  await h.user.click(await screen.findByRole('button', { name: /^Use this deck$/ }))
 }
 const checked = (h: { server: { calls: readonly { url: string; init?: RequestInit }[] } }) =>
   h.server.calls
@@ -163,10 +162,7 @@ describe('the decks on offer', () => {
   it('takes a deck that is not legal at the table, with its warning, and sends the choice', async () => {
     const h = await openChooser({ signedIn: true })
     await h.user.click(await screen.findByRole('option', { name: /Pauper Affinity/ }))
-    const use = await screen.findByRole('button', { name: 'Use this deck' })
     expect(await screen.findByText(/^Not legal in Normal/)).toBeInTheDocument()
-    expect(use).not.toHaveAttribute('aria-disabled', 'true')
-    await h.user.click(use)
     await waitFor(() => expect(deckCalls(h)).toHaveLength(1))
   })
 
@@ -312,6 +308,33 @@ describe('a choice that goes through', () => {
     expect(within(pressed).queryByLabelText('Choosing this deck')).toBeNull()
     expect(ready()).toBeEnabled()
     expect(deckCalls(h)).toHaveLength(1)
+  })
+
+  it('sends the last deck pressed once the one on its way is answered, so the deck in force is the last press', async () => {
+    const gate = held()
+    const answers = [gate.answer]
+    const h = await openChooser({
+      table: WITH_DECK,
+      script: {
+        chooseDeck: () =>
+          answers.shift()?.() ??
+          jsonResponse(200, { name: 'Mono White Weenies', format: 'normal', manual_cards: 0, warnings: 0 }),
+      },
+    })
+    await screen.findByRole('listbox', { name: 'Built-in decks' })
+    await pick(h, 'Mono Red Giants')
+    await pick(h, 'Mono Green Stompers')
+    await pick(h, 'Mono White Weenies')
+    expect(note()).toHaveTextContent('Choosing Mono White Weenies…')
+    expect(deckCalls(h)).toHaveLength(1)
+    gate.release(
+      jsonResponse(200, { name: 'Mono Red Giants', format: 'normal', manual_cards: 0, warnings: 0 }),
+    )
+    await h.settle()
+    await waitFor(() => expect(deckCalls(h)).toHaveLength(2))
+    await waitFor(() => expect(note()).toHaveTextContent('Your deck is now Mono White Weenies'))
+    expect(tile('Mono White Weenies')).toHaveAttribute('data-chosen', 'true')
+    expect(ready()).toBeEnabled()
   })
 
   it('marks the deck the roster shows, and follows the roster when it moves to another', async () => {

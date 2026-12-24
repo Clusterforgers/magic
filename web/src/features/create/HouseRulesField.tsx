@@ -4,7 +4,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
-import { describeRules, HANDICAP_FIELDS, handicapId, requestRules, ruleGroups } from '@/lib/houseRules'
+import {
+  describeRules,
+  formatRuleWords,
+  HANDICAP_FIELDS,
+  handicapId,
+  requestRules,
+  ruleGroups,
+} from '@/lib/houseRules'
 import type { GameFormat, RuleSpec } from '@/lib/houseRules'
 import type { Draft } from './form'
 
@@ -186,6 +193,12 @@ export function HouseRulesField({ draft, problems, onChange }: HouseRulesFieldPr
         </span>
       </summary>
       <div className="grid gap-6 border-t px-4 py-4">
+        {format === 'commander' ? (
+          <p data-slot="format-rules" className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Commander rules: </span>
+            {formatRuleWords('commander').join(' · ')}.
+          </p>
+        ) : null}
         <p className="text-sm text-muted-foreground">
           Leave a field empty to play by the format’s rule. Only what you fill in changes the game, and every
           player sees it.

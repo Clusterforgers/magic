@@ -278,6 +278,7 @@ export function lobbyApi(
     },
     closeGame: async () => undefined,
     leaveGame: async () => undefined,
+    hostInvites: async () => ({ code: 'K7M29QXA', seats: [] }),
     releaseSeat: async (_game, seat) => {
       session.store.setState((state) => {
         if (state.lobby === null) return {}

@@ -54,7 +54,7 @@ export function BotsField({ value, most, level, onChange, onLevel }: BotsFieldPr
         </>
       ) : null}
       <p id="bot-count-help" className="text-sm text-muted-foreground">
-        Bots take the seats after yours with a deck of their own and play at a pace you can follow.
+        Bots take the seats after yours and bring their own decks.
       </p>
     </div>
   )

@@ -82,7 +82,6 @@ describe('/dev/lobby with decks', () => {
     expect(await screen.findByRole('option', { name: /Burn/ })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: /Atraxa Superfriends/ })).toBeNull()
     await user.click(screen.getByRole('option', { name: /Burn/ }))
-    await user.click(await screen.findByRole('button', { name: 'Use this deck' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Ready' })).toBeEnabled(), {
       timeout: scaled(5000),
     })

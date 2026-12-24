@@ -83,14 +83,29 @@ export function AwayMark({ className }: { className?: string }) {
 /** The ring a chip or picture with a card to play or use in it wears, as a legal card does (`HIGHLIGHT.legal`). */
 export const LEGAL_RING = 'ring-2 ring-primary'
 
-/** The 3 px edge of an opponent's pod or tile on its turn: the opponent's blue, inside the box so a column that clips its overflow keeps it. */
+/** The 3 px edge of an opponent's tile on its turn, inside the box; a pod stands in the frame of its board (`TURN_FRAME`). */
 export const ACTIVE_EDGE = 'inset-ring-3 inset-ring-turn-them'
-
-/** The faint tint of the active opponent's tile, in the colour of its edge; `cueTokens.test.ts` holds the text on it at 4.5:1. */
-export const ACTIVE_TINT = 'bg-turn-them/5'
 
 /** Your own pod on your turn: the gold glow of `your-turn-cue` with the 3 px gold edge drawn inside (`index.css`). */
 export const YOUR_TURN_EDGE = 'your-turn-cue [--cue-edge:3px]'
+
+/** Whose turn a seat has: the viewer's own, another's, or not this seat's. */
+export type TurnOf = 'you' | 'them' | null
+
+/** The box of a seat's dot and name. Its room for the plate is there on every turn, so a plate moves nothing. */
+export const NAME_PLATE = '-mx-1 flex min-w-0 items-center gap-x-1.5 rounded-sm px-1'
+
+/** The fill of that box while the seat has the turn: the turn colours of the badge in the top bar. */
+export const TURN_PLATE = {
+  you: 'bg-turn-you text-on-turn-you',
+  them: 'bg-turn-them text-on-turn-them',
+} as const
+
+/** The frame around the pod and the board of the seat that has the turn; an outline, so it takes no room. */
+export const TURN_FRAME = {
+  you: 'rounded-xl outline-solid outline-3 outline-turn-you-edge',
+  them: 'rounded-xl outline-solid outline-3 outline-turn-them',
+} as const
 
 /**
  * A dot beside the name of a seat that holds priority without the turn. It is an image with a name and a shape of

@@ -48,6 +48,7 @@ async fn the_server_alone_creates_only_its_own_tables_and_can_rerun(pool: PgPool
                 "delve_members",
                 "delves",
                 "game_events",
+                "game_invites",
                 "games",
                 "precon_judgements",
                 "seats",

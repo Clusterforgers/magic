@@ -94,6 +94,48 @@ export function saveLastDeck(deck: PlayDeck, store: KeyValueStore | null = local
   }
 }
 
+/** What a quick game was made from, so it can be played again. */
+export interface QuickSetup {
+  choice: QuickChoice
+  deck: PlayDeck
+  /** The name in the creator's seat. */
+  name: string
+  /** The precons the bots play in a Commander game; the same ones sit down again. */
+  botDecks: readonly string[]
+}
+
+const MADE_KEY = 'magic.quickPlay.made'
+
+function tabStore(): KeyValueStore | null {
+  try {
+    return window.sessionStorage
+  } catch {
+    return null
+  }
+}
+
+/** Notes what the newest quick game of this tab was made from; a browser that refuses is ignored. */
+export function saveSetup(game: string, setup: QuickSetup, store: KeyValueStore | null = tabStore()): void {
+  try {
+    store?.setItem(MADE_KEY, JSON.stringify({ game, setup }))
+  } catch {
+    // The end of the game offers the dialog instead.
+  }
+}
+
+/** What `game` was made from; null when this tab did not make it as a quick game against bots. */
+export function loadSetup(game: string, store: KeyValueStore | null = tabStore()): QuickSetup | null {
+  try {
+    const kept = JSON.parse(store?.getItem(MADE_KEY) ?? 'null') as { game: string; setup: QuickSetup } | null
+    if (kept === null || kept.game !== game || kept.setup.choice.against !== 'bots') return null
+    const { choice, deck, name, botDecks } = kept.setup
+    const whole = [deck.id, deck.name, deck.format, name].every((text) => typeof text === 'string')
+    return whole && Array.isArray(botDecks) ? { choice, deck, name, botDecks } : null
+  } catch {
+    return null
+  }
+}
+
 /** Whether a deck is a precon, which every visitor may play, rather than one an account owns. */
 export const isPrecon = (deck: Pick<PlayDeck, 'id'>): boolean => deck.id.startsWith('precon:')
 

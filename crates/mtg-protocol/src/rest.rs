@@ -71,9 +71,9 @@ pub use fix_marks::{
     FixMarkBody, FixMarkList, FixMarkView, MAX_FIX_MARKS_PER_USER, MAX_FIX_NOTE_CHARS,
 };
 pub use lobbies::{
-    ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameSeat, JoinCodeRequest,
-    JoinRequest, Joined, LobbyCommander, LobbyErrorCode, LobbyGame, LobbyList, SeatTeamBody,
-    TeamsBody, Visibility, VisibilityBody,
+    ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameSeat, HostInvite, HostInvites,
+    JoinCodeRequest, JoinRequest, Joined, LobbyCommander, LobbyErrorCode, LobbyGame, LobbyList,
+    SeatTeamBody, TeamsBody, Visibility, VisibilityBody,
 };
 pub use precons::{
     PRECON_DECK_PREFIX, PreconBoard, PreconCardView, PreconErrorCode, PreconList, PreconListItem,

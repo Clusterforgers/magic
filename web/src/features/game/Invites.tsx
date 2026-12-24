@@ -1,19 +1,17 @@
-import { useState } from 'react'
 import { SeatLinkRow } from '@/components/SeatLinkRow'
-import { loadInvites } from '@/lib/invites'
 import { seatLinkPath, seatLinkUrl } from '@/lib/seatLink'
+import type { HostInvites } from './useHostInvites'
 
 interface InvitesProps {
   game: string
+  invites: HostInvites
   /** The seat this page plays; its link is not an invitation to anyone else. */
   mine: number | null
 }
 
-/** The links of the other seats, when this tab created the game; a token is printed only in these share links. */
-export function Invites({ game, mine }: InvitesProps) {
-  // Read once: sessionStorage may be blocked, and the answer cannot change while the lobby is open.
-  const [invites] = useState(() => loadInvites(game))
-  const others = invites?.seats.filter((invite) => invite.seat !== mine) ?? []
+/** The links of the other seats, for the host; a token is printed only in these share links. */
+export function Invites({ game, invites, mine }: InvitesProps) {
+  const others = invites.seats.filter((invite) => invite.seat !== mine)
   if (others.length === 0) return null
   return (
     <section aria-labelledby="invites-title" className="grid gap-3">

@@ -427,6 +427,7 @@ fn game_routes() -> Router<AppState> {
                 .patch(lobbies::set_visibility)
                 .delete(lobbies::close),
         )
+        .route("/api/games/{id}/invites", get(lobbies::invites))
         .route("/api/games/{id}/teams", put(lobbies::set_teams))
         .route(
             "/api/games/{id}/seats/{seat}/team",

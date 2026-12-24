@@ -1,4 +1,4 @@
-// Goal: a new game starts as Commander and the form names the rules that format plays by, the house rules that change them and the deck rules of the format.
+// Goal: a new game starts as Commander and its house rules open with the rules that format plays by, which they change.
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { formatRuleWords } from '@/lib/houseRules'
@@ -26,7 +26,7 @@ describe('the form', () => {
     expect(line).toHaveTextContent(
       'Commander rules: Starting life 40 · 1 free mulligan · Commander tax 2 · Commander damage 21 · Singleton decks · Color identity enforced · Decks of 100 cards',
     )
-    expect(line).toHaveTextContent('House rules')
+    expect(line?.closest('details')).toHaveAttribute('data-slot', 'house-rules')
     await user.click(screen.getByRole('radio', { name: /^Normal/ }))
     expect(document.querySelector('[data-slot="format-rules"]')).toBeNull()
   })

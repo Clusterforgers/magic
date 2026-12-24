@@ -88,9 +88,23 @@ export function DeckOption({
             />
           ) : null}
         </span>
-        <span className="truncate text-xs text-muted-foreground">
-          {entryFacts(entry)}
-          {entry.commanderNames.length === 0 ? '' : `, ${entry.commanderNames.join(' and ')}`}
+        {/* The mark stands on the line of the facts, which gives way: a row keeps its height when it is chosen. */}
+        <span className="flex min-w-0 items-center gap-2 text-xs">
+          <span className="min-w-0 flex-1 truncate text-muted-foreground">
+            {entryFacts(entry)}
+            {entry.commanderNames.length === 0 ? '' : `, ${entry.commanderNames.join(' and ')}`}
+          </span>
+          {pending ? (
+            <LoaderCircleIcon aria-label="Choosing this deck" className="size-4 shrink-0 animate-spin" />
+          ) : chosen ? (
+            <span
+              data-slot="deck-chosen"
+              className="flex shrink-0 items-center gap-1 font-medium text-primary"
+            >
+              <CheckIcon aria-hidden="true" className="size-4" />
+              Chosen
+            </span>
+          ) : null}
         </span>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {entry.identity === null ? null : <IdentityPips identity={entry.identity} />}
@@ -104,17 +118,6 @@ export function DeckOption({
           )}
         </span>
       </span>
-      {pending ? (
-        <LoaderCircleIcon aria-label="Choosing this deck" className="size-5 shrink-0 animate-spin" />
-      ) : chosen ? (
-        <span
-          data-slot="deck-chosen"
-          className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary"
-        >
-          <CheckIcon aria-hidden="true" className="size-4" />
-          Chosen
-        </span>
-      ) : null}
     </li>
   )
 }

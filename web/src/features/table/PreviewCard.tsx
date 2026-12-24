@@ -8,7 +8,7 @@ import {
   imageSourceOf,
 } from '@/features/cards/images'
 import { cn } from '@/lib/utils'
-import type { ObjectView } from '@/protocol/generated'
+import type { MergedCardView, ObjectView } from '@/protocol/generated'
 import { CardFace } from './CardFace'
 import { CardWidthContext, SIZE_PX } from './ImageFace'
 import type { CombatRole } from './cardModel'
@@ -27,6 +27,8 @@ interface PreviewCardProps {
   shown?: number
   /** The name of the face drawn, for its picture's words. */
   shownName?: string | undefined
+  /** A card under the top one of a merged permanent, drawn in its place. */
+  under?: MergedCardView | undefined
 }
 
 /**
@@ -43,9 +45,14 @@ export function PreviewCard({
   revealed = false,
   shown,
   shownName,
+  under,
 }: PreviewCardProps) {
   const own = faceOf(object)
-  const source = imageSourceOf(object)
+  const source =
+    under?.identity === undefined
+      ? imageSourceOf(object)
+      : ({ kind: 'card', identity: under.identity } as const)
+  const drawn = under === undefined ? shown : 0
   const picture = imageSizeFor(SIZE_PX[size])
   // A width of its own sets the box the face fits (`--card-w`, `--card-h`) the way a row of the table does.
   const fit = width !== undefined
@@ -56,15 +63,22 @@ export function PreviewCard({
   return (
     <div data-slot="preview-card" className="grid grid-cols-[minmax(0,1fr)]" style={box}>
       <CardWidthContext.Provider value={width ?? null}>
-        {shown !== undefined && shown !== own && source !== null ? (
+        {source !== null && drawn !== undefined && (under?.identity !== undefined || drawn !== own) ? (
           <CardImage
-            src={cardImageUrl(source, shown, picture)}
-            fallback={cardImageFallbackUrl(source, shown, picture)}
-            alt={shownName ?? object.name}
+            src={cardImageUrl(source, drawn, picture)}
+            fallback={cardImageFallbackUrl(source, drawn, picture)}
+            alt={under?.name ?? shownName ?? object.name}
             eager
             className={cn('block aspect-[5/7] w-(--card-w)', fit ? null : SIZE[size].vars)}
           >
-            <CardFace object={object} role={role} size={size} fit={fit} upright />
+            {under === undefined ? (
+              <CardFace object={object} role={role} size={size} fit={fit} upright />
+            ) : (
+              // The face of the permanent would say the top card's name here.
+              <span className="block size-full rounded-lg border-2 border-border bg-popover p-3 font-semibold">
+                {under.name}
+              </span>
+            )}
           </CardImage>
         ) : (
           <CardFace

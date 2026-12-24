@@ -21,6 +21,7 @@ import type { DelveSummary, Timers } from '@/protocol/generated'
 import { cn } from '@/lib/utils'
 import { DelvesLeaderboard } from './DelvesLeaderboard'
 import { DelvesRules } from './DelvesRules'
+import { delveCodeOf } from './joinLink'
 import { HEAT_TIERS, heatWords } from './model'
 import { errorText, statusText } from './words'
 
@@ -58,10 +59,10 @@ export function NewDelveForm({ client }: { client: DelvesApi }) {
   const join = (event: FormEvent) => {
     event.preventDefault()
     if (code.trim() === '') {
-      setError('Enter the invite code your friend shared.')
+      setError('Enter the invite code or link your friend shared.')
       return
     }
-    run(client.join(code))
+    run(client.join(delveCodeOf(code)))
   }
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -122,7 +123,7 @@ export function NewDelveForm({ client }: { client: DelvesApi }) {
       >
         <h2 className="text-lg font-semibold">Join a friend</h2>
         <div className="grid gap-1">
-          <Label htmlFor="delve-code">Invite code</Label>
+          <Label htmlFor="delve-code">Invite code or link</Label>
           <Input id="delve-code" value={code} onChange={(e) => setCode(e.target.value)} />
         </div>
         <Button type="submit" variant="outline" disabled={busy}>
@@ -253,7 +254,7 @@ export function DelvesPage({ client = delvesApi }: { client?: DelvesApi }) {
           carried between fights, loot between bosses.
         </p>
       </div>
-      <SignedInOnly next="/delves">
+      <SignedInOnly next="/delves" what="delves">
         <DelveList client={client} />
         <NewDelveForm client={client} />
       </SignedInOnly>

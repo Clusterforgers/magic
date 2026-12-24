@@ -195,8 +195,8 @@ function mine(first: number, seat: number, rival: number): ObjectView[] {
       power: 6,
       toughness: 5,
       merged: [
-        { id: id(10), name: 'Gemrazer' },
-        { id: id(11), name: 'Hill Giant' },
+        { id: id(10), name: 'Gemrazer', identity: { oracle_id: 'st-gemrazer' } },
+        { id: id(11), name: 'Hill Giant', identity: { oracle_id: 'st-hill-giant' } },
       ],
     }),
     base(id(12), seat, {

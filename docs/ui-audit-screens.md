@@ -37,7 +37,7 @@ How often: 3 every visit, 2 most evenings, 1 now and then. How bad: 3 a dead end
 | 5     | Play on a deck row, a precon and in the builder has no border and reads as switched off beside the outlined Edit               | fixed |
 | 6     | The empty list of open games offers a lobby and a code, not the game against bots                                              | fixed |
 | 4     | The card search of the builder starts under 300 px of filters on a phone                                                       | fixed |
-| 4     | The host's join code lives in one tab: another tab or device cannot invite                                                     | us1   |
+| 4     | The host's join code lives in one tab: another tab or device cannot invite                                                     | fixed |
 | 3     | An address without a page shows two bare words and no way on                                                                   | fixed |
 | 3     | A misspelled line of an import is found, but correcting it means going back and searching the text                             | fixed |
 | 3     | A failed list of tournaments has no Retry                                                                                      | fixed |
@@ -46,8 +46,12 @@ How often: 3 every visit, 2 most evenings, 1 now and then. How bad: 3 a dead end
 | 2     | Small selects are 32 px high on touch                                                                                          | fixed |
 | 2     | The sign-in form lists the rules for new passwords                                                                             | fixed |
 | 2     | The Delves page opens with an empty box above its form, and its timers are cut off on a phone                                  | fixed |
-| 2     | A delve is joined only by typing its code                                                                                      | us2   |
-| 2     | The builder's deck pane on a phone holds about 470 px of controls above the first card                                         | us3   |
+| 2     | A delve is joined only by typing its code                                                                                      | fixed |
+| 2     | The builder's deck pane on a phone holds about 470 px of controls above the first card                                         | fixed |
+| 6     | A press on a deck in the lobby only shows it: Ready then plays the old deck unless "Use this deck" is pressed too              | fixed |
+| 4     | A rematch against the same bots goes through the quick game form again                                                         | fixed |
+| 3     | A pasted deck list waits for Read list, and then for a name                                                                    | fixed |
+| 2     | The create page explains each choice twice, and Seats start under the first screen at 1280x720                                 | fixed |
 | 1     | Names on plain spans, a skipped heading level and two contrasts under 4.5:1 in Delves, the builder and the lobby               | fixed |
 
 ## Predictions

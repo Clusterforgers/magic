@@ -213,6 +213,8 @@ export type { Hero } from "./Hero";
 export type { HeroDeck } from "./HeroDeck";
 export type { HiddenEvent } from "./HiddenEvent";
 export type { HostBy } from "./HostBy";
+export type { HostInvite } from "./HostInvite";
+export type { HostInvites } from "./HostInvites";
 export type { HouseRules } from "./HouseRules";
 export type { IgnoredCards } from "./IgnoredCards";
 export type { ImageLinks } from "./ImageLinks";

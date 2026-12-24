@@ -1,4 +1,4 @@
-// Goal: in each form a seat takes (the 168 px pod of a duel, the one-line pod of three or four seats, the tile of the focus strip) the active seat has a 3 px edge in the colour of its turn (your pod the gold glow with the edge inside, an opponent's blue), a seat that holds priority without the turn has a dot named "Bo has priority", the active seat that holds priority too shows the edge alone, nothing shows before or after the turns, the marks are the same under reduced motion and none of them moves, and they read the turn and priority alone, which every seat sees.
+// Goal: in each form a seat takes (the 168 px pod of a duel, the one-line pod of three or four seats, the tile of the focus strip) the active seat has its name on a plate in the colour of its turn (gold for you, blue for an opponent; your pod keeps its glow, a tile its 3 px edge) and its board stands in a frame of that colour, a seat that holds priority without the turn has a dot named "Bo has priority", the active seat that holds priority too shows the plate alone, nothing shows before or after the turns, the room of the plate is there on every turn, the marks are the same under reduced motion and none of them moves, and they read the turn and priority alone, which every seat sees.
 import { within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PlayState } from '@/play/store'
@@ -7,8 +7,9 @@ import type { Stage, StateView } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
-import { ACTIVE_TINT } from './PodParts'
+import { TURN_FRAME, TURN_PLATE } from './PodParts'
 import { SeatPanel } from './SeatPanel'
+import { SeatArea } from './Seats'
 import { SeatTile } from './SeatTile'
 
 type Form = 'panel' | 'line' | 'tile'
@@ -59,11 +60,14 @@ const root = (form: Form, seat: number): HTMLElement =>
 const dots = (form: Form, seat: number): HTMLElement[] => [
   ...root(form, seat).querySelectorAll<HTMLElement>('[data-slot="priority-dot"]'),
 ]
-/** What the edge of a seat is, read from its classes. */
-const edgeOf = (element: HTMLElement): 'yours' | 'theirs' | null =>
-  element.classList.contains('your-turn-cue')
+/** The box of a seat's dot and name. */
+const plate = (element: HTMLElement): HTMLElement =>
+  must(element.querySelector<HTMLElement>('[data-slot="name-plate"]'))
+/** Whose turn the plate under a seat's name says it is, read from its fill. */
+const turnOn = (element: HTMLElement): 'yours' | 'theirs' | null =>
+  plate(element).classList.contains('bg-turn-you')
     ? 'yours'
-    : element.classList.contains('inset-ring-3') && element.classList.contains('inset-ring-turn-them')
+    : plate(element).classList.contains('bg-turn-them')
       ? 'theirs'
       : null
 
@@ -79,11 +83,12 @@ function reduceMotion(): void {
 afterEach(() => vi.unstubAllGlobals())
 
 describe.each(FORMS)('the %s of the active opponent', (form) => {
-  it('has a 3 px edge in the blue of an opponent’s turn, and says so in its marks', () => {
+  it('has its name on a plate in the blue of an opponent’s turn, and says so in its marks', () => {
     show(form, 1)
     const seat = root(form, 1)
-    expect(edgeOf(seat)).toBe('theirs')
-    expect(seat).toHaveClass('inset-ring-3', 'inset-ring-turn-them')
+    expect(turnOn(seat)).toBe('theirs')
+    expect(plate(seat)).toHaveTextContent(/^Bo$/)
+    if (form === 'tile') expect(seat).toHaveClass('inset-ring-3', 'inset-ring-turn-them')
     expect(seat).not.toHaveClass('your-turn-cue', 'inset-ring-turn-you-edge')
     expect(seat).toHaveAttribute('data-state', 'active')
   })
@@ -95,7 +100,7 @@ describe.each(FORMS)('the %s of the active opponent', (form) => {
 
   it('has neither the edge nor a dot on a seat that has no turn and no priority', () => {
     show(form, 2)
-    expect(edgeOf(root(form, 2))).toBeNull()
+    expect(turnOn(root(form, 2))).toBeNull()
     expect(root(form, 2).className).not.toMatch(/inset-ring/)
     expect(dots(form, 2)).toHaveLength(0)
     expect(root(form, 2)).not.toHaveAttribute('data-state')
@@ -103,7 +108,7 @@ describe.each(FORMS)('the %s of the active opponent', (form) => {
 
   it('shows the edge alone on the active seat that also holds priority', () => {
     show(form, 1, { holder: 1 })
-    expect(edgeOf(root(form, 1))).toBe('theirs')
+    expect(turnOn(root(form, 1))).toBe('theirs')
     expect(dots(form, 1)).toHaveLength(0)
     expect(root(form, 1)).toHaveAttribute('data-state', 'active priority')
     // The words of a seat in both states are still there for a screen reader.
@@ -119,7 +124,7 @@ describe.each(FORMS)('the %s of a seat that holds priority without the turn', (f
     expect(more).toHaveLength(0)
     expect(within(root(form, 2)).getByRole('img', { name: 'Cy has priority' })).toBe(dot)
     expect(dot).toHaveAttribute('title', 'Cy has priority')
-    expect(edgeOf(root(form, 2))).toBeNull()
+    expect(turnOn(root(form, 2))).toBeNull()
     expect(root(form, 2)).toHaveAttribute('data-state', 'priority')
   })
 
@@ -149,14 +154,14 @@ describe.each(FORMS)('the %s of a seat that holds priority without the turn', (f
 describe.each(PODS)('the %s of the viewer', (form) => {
   it('holds a dot named "You have priority" while an opponent has the turn', () => {
     show(form, 0)
-    expect(edgeOf(root(form, 0))).toBeNull()
+    expect(turnOn(root(form, 0))).toBeNull()
     expect(within(root(form, 0)).getByRole('img', { name: 'You have priority' })).toBeInTheDocument()
   })
 
   it('has the gold glow with a 3 px edge inside on its own turn, in place of any ring', () => {
     show(form, 0, { active: 0 })
     const seat = root(form, 0)
-    expect(edgeOf(seat)).toBe('yours')
+    expect(turnOn(seat)).toBe('yours')
     expect(seat).toHaveClass('your-turn-cue', '[--cue-edge:3px]')
     expect(seat.className).not.toMatch(/(^|\s)(inset-)?ring-/)
     expect(seat).toHaveAttribute('data-state', 'active priority')
@@ -165,7 +170,7 @@ describe.each(PODS)('the %s of the viewer', (form) => {
 
   it('leaves an opponent who holds priority on the viewer’s turn with a dot and no edge', () => {
     show(form, 2, { active: 0, holder: 2 })
-    expect(edgeOf(root(form, 2))).toBeNull()
+    expect(turnOn(root(form, 2))).toBeNull()
     expect(dots(form, 2)).toHaveLength(1)
   })
 })
@@ -183,7 +188,7 @@ describe.each(FORMS)('the %s before and after the turns', (form) => {
         if (winner !== undefined) view.result = { Winner: winner }
       },
     })
-    expect(edgeOf(root(form, 1))).toBeNull()
+    expect(turnOn(root(form, 1))).toBeNull()
     expect(root(form, 1).className).not.toMatch(/inset-ring|your-turn-cue/)
     expect(root(form, 1)).not.toHaveAttribute('data-state')
     expect(dots(form, 1)).toHaveLength(0)
@@ -198,7 +203,7 @@ describe.each(PODS)('the %s of the viewer when the result is in', (form) => {
         view.result = 'Draw'
       },
     })
-    expect(edgeOf(root(form, 0))).toBeNull()
+    expect(turnOn(root(form, 0))).toBeNull()
     expect(root(form, 0).className).not.toMatch(/your-turn-cue/)
   })
 })
@@ -264,19 +269,58 @@ describe.each(FORMS)('the %s and what the marks read', (form) => {
           ),
       })
       expect(root(form, 2).getAttribute('data-state')).toBe('active')
-      expect(edgeOf(root(form, 2))).toBe('theirs')
+      expect(turnOn(root(form, 2))).toBe('theirs')
       document.body.innerHTML = ''
     }
   })
 })
 
-describe('the tint of an active tile', () => {
-  it('is the opponent’s turn colour at a few percent, with the edge, and only on the active tile', () => {
-    show('tile', 1)
-    expect(ACTIVE_TINT).toMatch(/^bg-turn-them\/\d$/)
-    expect(root('tile', 1)).toHaveClass(ACTIVE_TINT)
+describe.each(FORMS)('the name plate of the %s', (form) => {
+  it('changes its fill with the turn and nothing that takes room', () => {
+    const boxOf = (seat: number, turn: string): string[] => {
+      const fill = turn.split(' ')
+      return [...plate(root(form, seat)).classList].filter((name) => !fill.includes(name))
+    }
+    show(form, 1)
+    expect(plate(root(form, 1))).toHaveClass(...TURN_PLATE.them.split(' '))
+    const active = boxOf(1, TURN_PLATE.them)
     document.body.innerHTML = ''
-    show('tile', 2)
-    expect(root('tile', 2)).not.toHaveClass(ACTIVE_TINT)
+    show(form, 2)
+    expect(boxOf(2, TURN_PLATE.them)).toEqual(active)
+  })
+})
+
+describe('the frame of a board', () => {
+  const areas = (): (string | null)[] =>
+    [...document.querySelectorAll('[data-seat-area]')].map((area) => area.getAttribute('data-turn-of'))
+  const area = (seat: number) => (
+    <SeatArea seat={seat} size="medium" facing={seat === 0 ? 'near' : 'far'} pod="line" />
+  )
+
+  it.each([
+    ['an opponent’s turn', 1, [null, 'them', null]],
+    ['your turn', 0, ['you', null, null]],
+  ] as const)('stands around the pod and the board of the active seat alone on %s', (_, active, expected) => {
+    const fixture = buildFixture({ seats: 3, permanents: 2, active })
+    renderTable({
+      fixture,
+      ui: (
+        <>
+          {[0, 1, 2].map((seat) => (
+            <div key={seat}>{area(seat)}</div>
+          ))}
+        </>
+      ),
+    })
+    expect(areas()).toEqual(expected)
+    const framed = must(document.querySelector<HTMLElement>('[data-turn-of]'))
+    expect(framed).toHaveClass(...TURN_FRAME[active === 0 ? 'you' : 'them'].split(' '))
+    expect(framed.querySelector('[data-battlefield-seat]')).not.toBeNull()
+    expect(framed.querySelector(`section[data-seat="${active}"]`)).not.toBeNull()
+  })
+
+  it.each(['Mulligan', 'Finished'] as const)('is not drawn in the stage %s', (stage) => {
+    show('line', 1, { stage })
+    expect(turnOn(root('line', 1))).toBeNull()
   })
 })

@@ -30,7 +30,8 @@ import { CommanderPortrait } from './CommanderPortrait'
 import { LandSummary } from './LandSummary'
 import { ZoomButton } from './boardZoom'
 import {
-  ACTIVE_EDGE,
+  NAME_PLATE,
+  TURN_PLATE,
   AwayMark,
   CountChip,
   PriorityDot,
@@ -40,6 +41,7 @@ import {
   seatHueStyle,
   YOUR_TURN_EDGE,
 } from './PodParts'
+import type { TurnOf } from './PodParts'
 import { podCounts, podState, podStateWords, priorityName, showsPriorityDot } from './podFigures'
 import {
   commandCardsOf,
@@ -168,8 +170,8 @@ function Life({ seat, life, as, className, team, spirit = false }: LifeProps) {
  * The pod of a seat: its name with the seat's dot, life as the largest figure, the mana floating in the pool, chips
  * with the number of cards in the hand, library, graveyard and exile, and the commander once the command zone holds
  * one. A slot with nothing to say draws nothing. The root carries `data-seat` for the decision layer and `data-state`,
- * a list of `active` and `priority`. The active seat has a 3 px edge inside the pod, yours the your-turn glow with it,
- * and a seat that holds priority without the turn has a dot beside its name. As a `panel` it fits a column 168 px wide: the
+ * a list of `active` and `priority`. The active seat has its name on a plate of the turn's
+ * colour, your pod the your-turn glow with it, and a seat that holds priority without the turn has a dot beside its name. As a `panel` it fits a column 168 px wide: the
  * name, the life, the mana and the zones' pictures, laid out by the column's height (`planPod`); as a `line` it is three
  * rows (the name with the life, the zones, the mana), two in a crowded grid. Every row is one line of a fixed height, so
  * no figure that changes resizes the pod.
@@ -261,11 +263,9 @@ export const SeatPanel = memo(function SeatPanel({
   ]
     .filter((part) => part !== '')
     .join(' ')
+  const turn: TurnOf = flags.cue ? 'you' : flags.active ? 'them' : null
   // The glow carries its own ring and edge, so it stands in for the ring classes instead of adding to them.
-  const ring = cn(
-    flags.cue ? YOUR_TURN_EDGE : cn('ring-1 ring-foreground/10', flags.active && ACTIVE_EDGE),
-    attacked && ATTACKED_EDGE,
-  )
+  const ring = cn(flags.cue ? YOUR_TURN_EDGE : 'ring-1 ring-foreground/10', attacked && ATTACKED_EDGE)
   const line = variant === 'line'
   const mana = <LiveManaPool pool={player.mana} className={POOL_PILL} />
   const notes = (
@@ -292,10 +292,12 @@ export const SeatPanel = memo(function SeatPanel({
   // The name line is one row in every pod: a name too long for it is cut short, its title the whole name.
   const name = (
     <div data-slot="pod-name" className="flex min-w-0 flex-nowrap items-center gap-x-1.5">
-      <SeatDot seat={seat} />
-      <h3 title={owner} className="truncate font-display text-sm leading-5 font-semibold">
-        {owner}
-      </h3>
+      <span data-slot="name-plate" className={cn(NAME_PLATE, turn !== null && TURN_PLATE[turn])}>
+        <SeatDot seat={seat} className={turn === null ? undefined : 'ring-1 ring-current'} />
+        <h3 title={owner} className="truncate font-display text-sm leading-5 font-semibold">
+          {owner}
+        </h3>
+      </span>
       {/* A pod column's name row keeps one line, as in a duel: its badge is the dot and the number. */}
       {team === null || !team.badge ? null : <TeamBadge team={team.team} size={line ? 'chip' : 'mini'} />}
       {player.boss ? <BossChip compact={!line} /> : null}

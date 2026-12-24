@@ -202,10 +202,7 @@ export function CommanderSlot({
             data-slot="open-seat"
           >
             <p className="text-sm font-medium">Partner or Background</p>
-            <p className="text-xs text-muted-foreground">
-              Optional: a second commander with Partner, Friends forever or Doctor’s companion, or a
-              Background for a creature that chooses one.
-            </p>
+            <p className="text-xs text-muted-foreground">Optional, if your commander allows one.</p>
             <div className="flex flex-wrap gap-1">
               {find('partner', 'Find a partner')}
               {find('background', 'Find a Background')}
