@@ -56,10 +56,18 @@ function ExileRows({ ids, label }: { ids: readonly ObjectId[]; label: string }) 
   if (first.title === '') return <CardRow ids={first.ids} label={label} size="normal" />
   // Small groups stand side by side, so a pile of many groups needs little scrolling.
   return (
-    <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+    <div className="flex flex-wrap items-start gap-x-6 gap-y-3 max-sm:gap-x-4">
       {groups.map((group) => (
         <section key={group.key} data-slot="exile-group" className="max-w-full">
-          <h3 className="max-w-72 text-sm font-semibold text-balance">{group.title}</h3>
+          {/* On a phone the heading of one card is narrow, so two such groups share a row. */}
+          <h3
+            className={cn(
+              'max-w-72 text-sm font-semibold text-balance',
+              group.ids.length === 1 && 'max-sm:max-w-34',
+            )}
+          >
+            {group.title}
+          </h3>
           <CardRow ids={group.ids} label={group.title} size="normal" />
         </section>
       ))}

@@ -124,16 +124,7 @@ const PASS_WORK: usize = 3072;
 /// words the same abilities.
 pub(super) fn bounded<T>(most: usize, write: impl FnOnce() -> T) -> Option<T> {
     let _unbound = Unbound(LEFT.replace(Some(most)));
-    let t0 = std::time::Instant::now();
     let written = write();
-    if std::env::var("MW_LOG").is_ok() {
-        eprintln!(
-            "MW {} {} {:.2}",
-            most,
-            most - LEFT.get().unwrap_or(0),
-            t0.elapsed().as_secs_f64() * 1e3
-        );
-    }
     (LEFT.get() != Some(0)).then_some(written)
 }
 

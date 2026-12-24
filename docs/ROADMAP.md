@@ -53,6 +53,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
 - [ ] (fl4) On a phone a question stands once, not in its window and in the bar, and the cast spotlight never lies over a choice (`DecisionWindow` in `PromptLayout.tsx`, `fx/Spotlight.tsx`)
 - [ ] (ub1) In a library search the number keys pick the numbered card while the search box is empty, or the numbers wait until the box is left (`ChooseCards.tsx`)
+- [ ] (uw2a) The last 1.7 % of the corpus' triggers and 3.5 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
+- [ ] (dm4a) On cards under 60 px the owner's name, "goes back" and "can't attack you" stay words, not signs (four seats at 1280x720)
+- [ ] (dm7) The dungeon room, the monarch and the initiative say their word where a reader first looks: today the pod has the room's name and a badge without words
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards

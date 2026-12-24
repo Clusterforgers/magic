@@ -17,6 +17,12 @@ fn counted(json: &str) -> (Vec<String>, usize) {
     (texts, written_count() - before)
 }
 
+macro_rules! draft {
+    ($slug:literal) => {
+        include_str!(concat!("../../../../../mtg-cli/drafts/", $slug, ".json"))
+    };
+}
+
 #[rstest]
 #[case::zendikon(
     ZENDIKON,
@@ -149,12 +155,18 @@ fn the_wordings_of_a_condition_are_worked_out_once_a_write(
 /// Cards whose wordings take from a minute to many without a bound: the table shows no words instead of waiting.
 #[rstest]
 #[case::spinal_embrace(corpus_card!("spinal_embrace"))]
+#[case::doom_foretold(corpus_card!("doom_foretold"))]
+#[case::eshki(corpus_card!("eshki_temurs_roar"))]
+#[case::thief_of_sanity(corpus_card!("thief_of_sanity"))]
+#[case::yasova(corpus_card!("yasova_dragonclaw"))]
+#[case::kellan_the_kid(draft!("kellan_the_kid"))]
+#[case::saruman_of_many_colors(draft!("saruman_of_many_colors"))]
 fn the_words_the_table_shows_stop_at_the_bound(#[case] card: &str) {
     for ability in abilities_of(card) {
         let before = whole_count() + written_count();
         let _ = crate::compile::rules_words(&ability);
         let writes = whole_count() + written_count() - before;
-        assert!(writes <= 2_000, "{writes} writes: {ability:?}");
+        assert!(writes <= 200, "{writes} writes: {ability:?}");
     }
 }
 
@@ -165,13 +177,10 @@ fn a_write_past_its_bound_leaves_the_next_whole() {
     let whole = written_variants(&cagemail);
     assert_eq!(bounded(1, || written_variants(&cagemail)), None);
     assert_eq!(written_variants(&cagemail), whole);
-    assert_eq!(bounded(1_000, || written_variants(&cagemail)), Some(whole));
-}
-
-macro_rules! draft {
-    ($slug:literal) => {
-        include_str!(concat!("../../../../../mtg-cli/drafts/", $slug, ".json"))
-    };
+    assert_eq!(
+        bounded(100_000, || written_variants(&cagemail)),
+        Some(whole)
+    );
 }
 
 /// Holds each ability of the card to so many abilities written and so many wordings.
